@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "status": "independent-duration-gate-passed",
+  "verifiedAt": "2026-12-12T22:16:52.607573+00:00",
+  "sourceCommit": "e86f026c6094a0856395f72c7a000ffe932196c4",
+  "localEquivalent": "b5ecab211e0fb6ea186b60942107ed6ada99e507",
+  "runId": 49030085551,
+  "jobId": 150811754097,
+  "build": "f1a18ac265fb3e88b4ef7626",
+  "minutes": 30,
+  "sourceTree": "d5e8cdb4d2d1dc52f1c41363bcb0fa9768c9bc79",
+  "artifact": {
+    "id": 16640899326,
+    "name": "wut-web-021-owned-soak-30m-e86f026c6094a0856395f72c7a000ffe932196c4",
+    "bytes": 732823,
+    "sha256": "7933aa1b5b0f701e2ab0c8095ea885344c3afc1c88ab197913f3d89ab9ec57d8",
+    "originalFileEntries": 285
+  },
+  "rawWitnessReceiptSha256": "f48f20721411cf8defc10da4b0afee0026f113a7623d0a9b9567bb8ac02f5969",
+  "sourceProvenanceReceiptSha256": "0bc117a87240ef16fda4b8a8ff5e4d822b96056fa274e25594e66b301db30392",
+  "actualElapsedMs": 1800708.696596,
+  "reportedAssertions": 2085,
+  "checkpoints": 30,
+  "timedSavesVerified": 240,
+  "allSaveFilesVerified": 271,
+  "distributionFileHashes": 54,
+  "distributionReference": {
+    "type": "actual downloaded exact-main static artifact",
+    "artifactId": 16641241867,
+    "sha256": "c77e6089b8c0898fb9cf729e34e8c35bf85fa4a265d648d65bb9bce3c2436113",
+    "sourceCommit": "f99739f58ff2beb8272486852b834b27b738c433"
+  },
+  "workflowScope": "Only the completed30-minute job is verified. Separate60/120-minute jobs are not decided by this receipt; full run/release gate remains pending.",
+  "scope": "Owned Orbit Catch only, desktop headless Chromium, 1/2/4/8 actual Workers/WASM; actual admission confirmations and UI tab/pane operations; bounded 30-minute eight-running-Worker soak with intermediate elapsed-time checkpoints. No public game, physical device, installed PWA, background process or crash recovery qualification.",
+  "releaseAuthorizedByThisReceipt": false,
+  "performanceOrPhysicalDeviceClaim": false
+}

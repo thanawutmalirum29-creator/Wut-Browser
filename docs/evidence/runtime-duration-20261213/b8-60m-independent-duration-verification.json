@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "status": "independent-duration-gate-passed",
+  "verifiedAt": "2026-12-12T22:16:52.402590+00:00",
+  "sourceCommit": "a74f95f8f1d51cbc5fb95b1d652ce818e391ffe7",
+  "localEquivalent": "d2e528d795e28c631214d52605f602f3384198ad",
+  "runId": 49027015675,
+  "jobId": 150801828927,
+  "build": "b8d8d5df3e8be268ac7de208",
+  "minutes": 60,
+  "sourceTree": "c4e9442fb912a2cee14153905acf072aff5e9680",
+  "artifact": {
+    "id": 16642230526,
+    "name": "wut-owned-runtime-soak-60m-a74f95f8f1d51cbc5fb95b1d652ce818e391ffe7",
+    "bytes": 990384,
+    "sha256": "4bbf00f6f281d6819c1fc24d485e3fc4be292f8155963a9e3866508ccf743541",
+    "originalFileEntries": 526
+  },
+  "rawWitnessReceiptSha256": "897e778d3af028fb964785402b1508a40f7638d26e4269a4d73090beed2aecf1",
+  "sourceProvenanceReceiptSha256": "ccc177286b079ddec0136437fd346603d1dc55b350d0d51c77c979ea542c503c",
+  "actualElapsedMs": 3600719.572076,
+  "reportedAssertions": 3523,
+  "checkpoints": 60,
+  "timedSavesVerified": 480,
+  "allSaveFilesVerified": 511,
+  "distributionFileHashes": 38,
+  "distributionReference": {
+    "type": "actual downloaded published Web0.2.0 static ZIP",
+    "sha256": "79457148b6c543ffdc182a4519be392e774f48d6d8a39aba41cad060f323bb75",
+    "bytes": 151986,
+    "releaseTag": "web-v0.2.0"
+  },
+  "workflowScope": "Single-job independent b8 60-minute workflow completed successfully; does not replace any other duration.",
+  "scope": "Owned Orbit Catch only, desktop headless Chromium, 1/2/4/8 actual Workers/WASM; actual admission confirmations and UI tab/pane operations; bounded 60-minute eight-running-Worker soak with intermediate elapsed-time checkpoints. No public game, physical device, installed PWA, background process or crash recovery qualification.",
+  "releaseAuthorizedByThisReceipt": false,
+  "performanceOrPhysicalDeviceClaim": false
+}

@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "status": "independently-verified-awaiting-root-review",
+  "sourceCommit": "a74f95f8f1d51cbc5fb95b1d652ce818e391ffe7",
+  "runId": 49027015675,
+  "jobId": 150801828927,
+  "build": "b8d8d5df3e8be268ac7de208",
+  "minutes": 60,
+  "receipt": {
+    "path": "/workspace/shared/wut-duration-b8-60m-49027015675/independent-duration-verification.json",
+    "sha256": "bba5a2d3ab5215239d1995673a2f6c4268b5cd661f7af544e3f9c0b7ac959caa"
+  },
+  "manifest": {
+    "path": "/workspace/shared/wut-duration-b8-60m-49027015675/MANIFEST.json",
+    "sha256": "3cca4d33f3f0f4929b3656ebf046828ae257f76aded16a46e319faa98f2d05b7",
+    "payloadEntries": 542
+  },
+  "archive": {
+    "path": "/workspace/shared/wut-duration-b8-60m-49027015675-evidence.zip",
+    "sha256": "0ed630793b28e293032ccbfdf49fe16005f7c51b191eb6ffd222b8a422e4a6bf",
+    "bytes": 1980468,
+    "entries": 543
+  },
+  "workflowScope": "Single-job independent b8 60-minute workflow completed successfully; does not replace any other duration."
+}

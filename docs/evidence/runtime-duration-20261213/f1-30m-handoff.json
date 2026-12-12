@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "status": "independently-verified-awaiting-root-review",
+  "sourceCommit": "e86f026c6094a0856395f72c7a000ffe932196c4",
+  "runId": 49030085551,
+  "jobId": 150811754097,
+  "build": "f1a18ac265fb3e88b4ef7626",
+  "minutes": 30,
+  "receipt": {
+    "path": "/workspace/shared/wut-duration-f1-30m-49030085551/independent-duration-verification.json",
+    "sha256": "2dd25fe9396ac0337db6085a659cc61293015fe7198014da8da635982af31d44"
+  },
+  "manifest": {
+    "path": "/workspace/shared/wut-duration-f1-30m-49030085551/MANIFEST.json",
+    "sha256": "2e574a7374979413f7b7a5c8bb7cc04cf5e344d15653101ee9cf22cb7c5ae400",
+    "payloadEntries": 300
+  },
+  "archive": {
+    "path": "/workspace/shared/wut-duration-f1-30m-49030085551-evidence.zip",
+    "sha256": "066b5fb1984f5244eaca482f6a082a16f317aba748e0299596f87cd1b2f09c57",
+    "bytes": 1475422,
+    "entries": 301
+  },
+  "workflowScope": "Only the completed30-minute job is verified. Separate60/120-minute jobs are not decided by this receipt; full run/release gate remains pending."
+}
