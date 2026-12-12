@@ -5,6 +5,7 @@ The calling lane/release gate owns exact source, APK and complete JUnit inventor
 """
 import hashlib
 import json
+import math
 import re
 import struct
 from pathlib import Path
@@ -27,7 +28,7 @@ ADAPTIVE_CASES = {
 CAPTURES = {
     "fullscreen_choice": ("picker-cancel", "unremembered-tabs", "picker-remember", "remembered-after-recreate"),
     "resource_warning": ("warning-cancel", "warning-accept", "warning-accepted"),
-    "popup_return": ("popup-return-banner", "popup-returned", "external-explanation"),
+    "popup_return": ("popup-before-gesture", "popup-return-banner", "popup-returned", "external-explanation"),
 }
 SYSTEM_PHASES = {
     "gaming": ("gaming-unremembered-tabs", "gaming-remembered-plain", "gaming-remembered-entry", "gaming-restored-entry"),
@@ -477,6 +478,57 @@ def validate_return(row, roots):
             and not parsed.username and not parsed.password, "Popup controls must use the owned HTTPS loopback fixture")
     origin = f"https://127.0.0.1:{parsed.port}"
     before = observation(row.get("before"), url=url, label="popup opener")
+    geometry = row.get("popupButtonGeometry", {})
+    dom, native, gesture = geometry.get("dom", {}), geometry.get("native", {}), row.get("popupGesture", {})
+    require(geometry.get("visualStateCallbackCompleted") is True
+            and dom.get("documentId") == gesture.get("documentId") == before["documentId"]
+            and dom.get("url") == gesture.get("url") == url,
+            "Owned popup geometry and trusted input must belong to the exact opener document")
+    require(dom.get("tagName") == "BUTTON" and dom.get("className") == "HTMLButtonElement" and dom.get("id") == "open-popup"
+            and dom.get("text") == "Open owned popup" and dom.get("disabled") is False
+            and dom.get("hitTarget") is True and dom.get("visibility") == "visible"
+            and dom.get("display") not in (None, "none") and dom.get("pointerEvents") not in (None, "none")
+            and type(dom.get("opacity")) in (int, float) and 0 < dom["opacity"] <= 1,
+            "Owned popup geometry does not identify the visible enabled hit-tested HTML button")
+    rect, viewport, visible = dom.get("rect"), dom.get("viewport"), native.get("visible")
+    finite = lambda value: type(value) in (int, float) and math.isfinite(value)
+    require(all(isinstance(values, list) and len(values) == 4 and all(finite(value) for value in values)
+                for values in (rect, viewport, visible))
+            and rect[2] > rect[0] and rect[3] > rect[1] and viewport[2] > 0 and viewport[3] > 0
+            and all(type(native.get(key)) is int for key in ("x", "y", "width", "height"))
+            and native["width"] > 0 and native["height"] > 0 and nonempty(native.get("className")),
+            "Owned popup viewport/native geometry is invalid")
+    root_visible, root_location = native.get("rootVisible"), native.get("rootLocationOnScreen")
+    require(isinstance(root_visible, list) and len(root_visible) == 4 and all(type(v) is int for v in root_visible)
+            and isinstance(root_location, list) and len(root_location) == 2 and all(type(v) is int for v in root_location)
+            and visible == [value + root_location[index % 2] for index, value in enumerate(root_visible)],
+            "Root-relative clipping was not converted to the physical input screen coordinates")
+    scale_x, scale_y = native["width"] / viewport[2], native["height"] / viewport[3]
+    require(all(finite(geometry.get(key)) and math.isclose(geometry[key], expected, rel_tol=1e-9)
+                for key, expected in (("scaleX", scale_x), ("scaleY", scale_y))),
+            "Popup coordinate conversion differs from its current native and CSS viewport sizes")
+    expected_bounds = [math.ceil(native["x"] + (rect[0] - viewport[0]) * scale_x),
+                       math.ceil(native["y"] + (rect[1] - viewport[1]) * scale_y),
+                       math.floor(native["x"] + (rect[2] - viewport[0]) * scale_x),
+                       math.floor(native["y"] + (rect[3] - viewport[1]) * scale_y)]
+    action = row["actions"][0]
+    require(action.get("observer") == "owned_document_layout_and_hit_test"
+            and action.get("className") == "HTMLButtonElement" and action.get("bounds") == expected_bounds
+            and visible[0] <= expected_bounds[0] < expected_bounds[2] <= visible[2]
+            and visible[1] <= expected_bounds[1] < expected_bounds[3] <= visible[3],
+            "Physical popup input was not bound to its actual fully visible owned button")
+    require(gesture.get("isTrusted") is True and gesture.get("userActivation") is True
+            and type(gesture.get("count")) is int and gesture["count"] == 1
+            and finite(gesture.get("clientX")) and finite(gesture.get("clientY"))
+            and rect[0] <= gesture["clientX"] <= rect[2] and rect[1] <= gesture["clientY"] <= rect[3],
+            "The owned popup button did not receive exactly one trusted activated physical input")
+    expected_x = (((expected_bounds[0] + expected_bounds[2]) // 2) - native["x"]) / scale_x + viewport[0]
+    expected_y = (((expected_bounds[1] + expected_bounds[3]) // 2) - native["y"]) / scale_y + viewport[1]
+    require(abs(gesture["clientX"] - expected_x) <= 1 and abs(gesture["clientY"] - expected_y) <= 1,
+            "Trusted popup input coordinates do not match the sole recorded native click")
+    labels(roots["popup-before-gesture"], ("Owned opener", "Menu"), "owned popup before physical gesture")
+    require(any(node.get("class") == "android.webkit.WebView" for node in nodes(roots["popup-before-gesture"])),
+            "The pre-gesture capture has no native WebView")
     popup = observation(row.get("popup"), url=url + "?popup=owned", label="popup child", opener=before["tabId"])
     returned = observation(row.get("afterReturn"), url=url, label="native popup return")
     cancelled = observation(row.get("afterExternalCancellation"), url=url, label="external cancellation")
@@ -511,11 +563,12 @@ def validate_return(row, roots):
                 f"Wrong actual external-dialog action: {resource}")
     return {"status": "passed", "openerTabId": before["tabId"], "popupTabId": popup["tabId"],
             "sameNativeProfile": "Default", "retainedUrl": url, "externalBrowserLaunched": False,
-            "googleNavigationTested": False, "accountTransferClaimed": False}
+            "googleNavigationTested": False, "accountTransferClaimed": False,
+            "ownedButtonObserver": "owned_document_layout_and_hit_test", "trustedPhysicalPopupClicks": 1}
 
 
 def validate_gaming(evidence: Path, actual: dict):
-    """Require all three rendered UI cases and ten exact capture pairs in either CI lane."""
+    """Require all three rendered UI cases and eleven exact capture pairs in either CI lane."""
     evidence = Path(evidence)
     require_methods(actual, "GamingControlsDeviceTest", GAMING_CASES)
     require({method for klass, method in actual if klass == f"{PACKAGE}.GamingControlsDeviceTest"} == set(GAMING_CASES),
@@ -555,8 +608,8 @@ def validate_gaming(evidence: Path, actual: dict):
     return {"status": "passed", "outputVersion": 1, **provider, "webViewProvider": observed_provider,
             "hostProviderCheck": host_provider(evidence, observed_provider), "cases": summaries,
             "actualRequiredTests": len(GAMING_CASES), "physicalActions": action_count, "actionReplayObserved": False,
-            "physicalActionScope": "Wut application controls only", "systemFullscreenNotices": system,
-            "capturePairs": 10, "captureSha256": digests, "originalSessionRestored": True,
+            "physicalActionScope": "Wut controls and one owned HTML popup button", "systemFullscreenNotices": system,
+            "capturePairs": 11, "captureSha256": digests, "originalSessionRestored": True,
             "finalDurableJournalPreserved": True, "externalBrowserLaunched": False, "visualReviewRequired": True,
             "evidenceSha256": hashlib.sha256((evidence / "gaming-controls-evidence.json").read_bytes()).hexdigest()}
 
