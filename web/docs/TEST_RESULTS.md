@@ -26,6 +26,27 @@ Native foreground visibility was sampled at start and each checkpoint; this orig
 
 The separate [120minuteCI49023945763](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49023945763) is running on the same pinned b8product bytes with a new passive visibility witness and exact duration/checkpoint validation. Its build and initial1/2/4/8/100switch phase passed, followed by an observed first minute. The target full duration is not yet passed; the local30minute result is not substituted for it.
 
+## Separate capability prototype CI — source0f274d2
+
+[CI49025795749](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49025795749) passed **4/4 jobs** on13December2026 at04:03:07Asia/Bangkok. Source `0f274d2c5eb3258be5dd7194c2092717e9a2e2d5` and full tree `488e29f5e217ade40b7959e09ef382b9e53e617d` match the reviewed isolated prototype. Both artifact verification and the complete root review checked **four actual ZIPs,63 original entries,18 browser reports and3host suites**. [Durable evidence and manifest scopes](../../docs/evidence/runtime-capabilities-ci-49025795749/README.md) preserve all originals and the7,984,211-byte bundle.
+
+| Current prototype CI suite | Chromium151 | Firefox153 | Linux WebKit26.5 |
+| --- | --- | --- | --- |
+| Restricted WASI | 48 passed | 48 passed | 48 passed |
+| Owned packages | 93 passed | 93 passed | 93 passed |
+| Concurrent package writers | 80 passed | 80 passed | 80 passed |
+| Coordinator | 210 passed | 210 passed | 210 passed |
+| Saved library | 226 passed | 226 passed | 226 passed |
+| Optional capabilities | 188 passed | 187 passed | 187 passed |
+
+Browser totals are2,533, including222 repeated per-shard source hash checks. Host suites passed56+55+26=137; the combined reported total is **2,670**, not a count of unique user scenarios. CapabilityCI562 includes thirteen hash checks per shard; the earlier local536 counted those checks once.
+
+Actual SIMD execution and isolated SharedArrayBuffer/Atomics passed in allthree engines. WebGPU was `null-adapter` in Chromium and API-unavailable in Firefox/WebKit: **there is no positive GPU compute result**. Each capability engine observed15nativeWorkers, each terminated once. Actual requested15s deadlines measured15,012.6/15,459/15,021ms on the browser clock; console/page errors and off-origin requests were zero. Normal nonisolated shared memory remained unavailable. Native visibilitychange/pagehide and physical iOS/PWA remain Not Tested. Historical local497 with four WebKit CSP console errors and its native screenshot diagnostic are retained separately; no failed or dirty result is relabeled as this fresh CI pass.
+
+## Web0.2.1 integration candidate — local qualification, CI/Preview pending
+
+The opt-in Runtime Lab is separate from both the deployed0.2.0 product and the capability prototype CI above. Before the approved initial-load retry repair, candidate shell `a9d73…` recorded built222 and upgrade163 local assertions. Repaired local commit **`1c3a3fdb429683074ac65a1db7112241449ce654`**, shell **`2f852f0a6806a958158f4b65`**, closure `1eeeab575e5d6e6bda3bda82`, now passes fresh built/actual503-retry **310** and actual released-b8 upgrade **163** assertions, with54distribution files. The inspected raw report SHA-256 values are `b10700e832843a7dcbe641ed4dcc470e2fcaf5a30c201add77f9c86f85020ab3` and `ffe4e9781152853b3788dba186d195607a6b37a84b3837ebf05b4d94b4e72410`. Exact-source CI and Preview publication remain pending. The earlier candidate results remain historical; these local runs do not constitute Production promotion or physical-device proof. Cold saved profiles remain inactive until an explicit new run, and owned Wut notes do not isolate external-game cookies.
+
 ## Current primary HTTPS acceptance
 
 Current Cloudflare deployment **`9f8ccbe4-b61a-46cb-af65-b73350a5bc68`** is visibly **Production / main / `77bdf15`** in the live Dashboard. The [primary site](https://wut-browser-web.pages.dev/) passed a new strict-HTTPS binding of **37 assets and 7 header checks** to the exact current CI build; the [immutable deployment](https://9f8ccbe4.wut-browser-web.pages.dev/) returned the same shell manifest. Byte-binding report SHA-256: `7e9ee656f8b5963838703d6df37cb4ac482e63a20f6badcf7ff4be008d4cecd3`. This source change affects tests and documentation, so no redundant browser functional rerun was counted.
