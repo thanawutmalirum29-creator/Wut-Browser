@@ -4,6 +4,11 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// Local certificate trust exists only in explicitly opted-in disposable test builds.
+// Release builds and ordinary debug APKs never include the fixture manifest, CA or keys.
+val networkFixtures = providers.gradleProperty("wutNetworkFixtures").orNull == "true"
+val networkFixtureOutput = layout.buildDirectory.dir("generated/networkFixtures")
+
 android {
     namespace = "dev.wut.browser"
     compileSdk = 36
@@ -11,8 +16,8 @@ android {
         applicationId = "dev.wut.browser"
         minSdk = 26
         targetSdk = 36
-        versionCode = providers.gradleProperty("wutVersionCode").orNull?.toInt() ?: 2
-        versionName = providers.gradleProperty("wutVersionName").orNull ?: "0.1.1"
+        versionCode = providers.gradleProperty("wutVersionCode").orNull?.toInt() ?: 3
+        versionName = providers.gradleProperty("wutVersionName").orNull ?: "0.1.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {
@@ -27,8 +32,12 @@ android {
         }
     }
     buildTypes {
-        debug { isDebuggable = true }
+        debug {
+            isDebuggable = true
+            buildConfigField("boolean", "WUT_NETWORK_FIXTURES", networkFixtures.toString())
+        }
         release {
+            buildConfigField("boolean", "WUT_NETWORK_FIXTURES", "false")
             isMinifyEnabled = false
             signingConfig = signingConfigs.getByName("release")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -39,6 +48,27 @@ android {
     kotlinOptions { jvmTarget = "21" }
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
     lint { abortOnError = true }
+    if (networkFixtures) {
+        sourceSets.getByName("debug") {
+            manifest.srcFile("src/networkFixtures/AndroidManifest.xml")
+            res.srcDir("src/networkFixtures/res")
+            res.srcDir(networkFixtureOutput.map { it.dir("debugRes") })
+        }
+        sourceSets.getByName("androidTest").assets.srcDir(networkFixtureOutput.map { it.dir("testAssets") })
+    }
+}
+
+if (networkFixtures) {
+    val generateNetworkFixturePki by tasks.registering(Exec::class) {
+        description = "Generate short-lived loopback-only TLS fixtures for disposable Android tests"
+        commandLine("python3", rootProject.file("scripts/generate-network-fixture-pki.py"), networkFixtureOutput.get().asFile)
+        outputs.dir(networkFixtureOutput)
+        // Re-check expiry on each invocation, while retaining the same CA across install-r.
+        outputs.upToDateWhen { false }
+    }
+    tasks.configureEach {
+        if (name == "preDebugBuild" || name == "preDebugAndroidTestBuild") dependsOn(generateNetworkFixturePki)
+    }
 }
 
 dependencies {
@@ -61,4 +91,5 @@ dependencies {
     androidTestImplementation("androidx.test:rules:1.7.0")
     androidTestImplementation("androidx.test:core-ktx:1.7.0")
     androidTestImplementation("androidx.test.uiautomator:uiautomator:2.3.0")
+    androidTestImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
 }
