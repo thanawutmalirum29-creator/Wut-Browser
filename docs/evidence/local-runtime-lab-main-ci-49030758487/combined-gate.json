@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "status": "functional-ci-passed-duration-release-gates-pending",
+  "sourceHead": "f99739f58ff2beb8272486852b834b27b738c433",
+  "sourceTree": "ad86d1f734474c0168540b5939c17418b5f12b12",
+  "webTree": "8be12183389cedae4ea95db96fe130b182cd20d6",
+  "build": "f1a18ac265fb3e88b4ef7626",
+  "closure": "62e7a3003097312cd1a949e0",
+  "version": "0.2.1",
+  "webRun": 49030758487,
+  "prototypeRun": 49030758401,
+  "jobsPassed": 9,
+  "originalZipDigestsVerified": 9,
+  "originalEntriesVerified": 1713,
+  "rawBrowserSuiteReportsVerified": 52,
+  "staticFilesByteExact": 54,
+  "webReceiptSha256": "8a62f6fddfbdc5f6fc9b7073f0f2daf4b278204f518e393a44969e92bd584a8f",
+  "prototypeReceiptSha256": "386dfcbab1c3607bb52573f0b6f4623e5cbf9fb55a90f3593f4763793cb3a4b4",
+  "prototypeAssertions": {
+    "browser": 1995,
+    "engineBehavior": 1812,
+    "repeatedPerShardSourceHashChecks": 183,
+    "host": 111,
+    "combinedReported": 2106
+  },
+  "releaseGate": {
+    "status": "pending-independent-duration-results",
+    "workflowRun": 49030085551,
+    "source": "e86f026c6094a0856395f72c7a000ffe932196c4",
+    "build": "f1a18ac265fb3e88b4ef7626",
+    "independentMinutes": [
+      30,
+      60,
+      120
+    ],
+    "noDurationPassInferredFromShorterChecks": true,
+    "noReleaseOrTagCreatedByThisReview": true
+  },
+  "originalFailure": {
+    "head": "2d9dabc634dfcd874fd41adb04b5b62dfb77144f",
+    "run": 49029707300,
+    "job": 150810518181,
+    "reportSha256": "357d41632b43dc3cf66f9383cd720ead7f213c4ddc8ba4bf85a703a2084b9814",
+    "preserved": true
+  },
+  "notes": [
+    "All current ZIP API identities and bytes were verified. Browser suite counts include separately repeated source hashes, not unique test cases.",
+    "Passive timer identity, callback causality and native Worker cleanup are independently inspected. Browser elapsed readings remain diagnostic and Node timing includes queue/transport overhead.",
+    "Preview303 UI result is reused only because all54 source-bound built files are equal; Production current-head verification is separate.",
+    "Installed iOS/iPadOS, physical Safari, external game login/play, arbitrary APK/Roblox and general WASI remain outside this proof."
+  ],
+  "checkedAt": "2026-12-12T21:55:28.365584+00:00"
+}

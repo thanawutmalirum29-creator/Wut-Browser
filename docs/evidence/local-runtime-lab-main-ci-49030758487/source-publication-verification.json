@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "status": "source-published-fresh-ci-pending",
+  "remoteHead": "f99739f58ff2beb8272486852b834b27b738c433",
+  "tree": "ad86d1f734474c0168540b5939c17418b5f12b12",
+  "base": "2d9dabc634dfcd874fd41adb04b5b62dfb77144f",
+  "reviewedLocalCommit": "c00fc82d81f0ceae2e9c7480c382842140658c12",
+  "parents": [
+    "2d9dabc634dfcd874fd41adb04b5b62dfb77144f"
+  ],
+  "diff": [
+    {
+      "path": "web/experiments/runtime-coordinator/test-browser.mjs",
+      "blob": "6e17159258ca37fcc9a8fe0742a7b20802f06b17",
+      "status": "modified"
+    }
+  ],
+  "stageManifestSha256": "15f8effe71bd80ebf1918804bc8f7a3c695b34362c74779477b27faa89546205",
+  "harnessSha256": "398c8b9635725f44ff6058a4a403a48058267eb22f8c9bcf73644bd9c0e075ca",
+  "rootReviewSha256": "b7b37ab6c5686433eb509e3af658f3773d2705ca024f320926df2a0514371986",
+  "runs": [
+    {
+      "id": 49030758487,
+      "name": "Web CI",
+      "head": "f99739f58ff2beb8272486852b834b27b738c433",
+      "status": "in_progress",
+      "conclusion": null,
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49030758487"
+    },
+    {
+      "id": 49030758401,
+      "name": "Web runtime prototype CI",
+      "head": "f99739f58ff2beb8272486852b834b27b738c433",
+      "status": "in_progress",
+      "conclusion": null,
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49030758401"
+    }
+  ],
+  "observedAt": "2026-12-12T21:51:35.010Z",
+  "scope": "Exactly one test harness changed; original failed main2d9/raw357d preserved. No clock, requested timeout or product runtime change; actual local628 proof separately reviewed. Fresh exact-main9 gates remain pending."
+}

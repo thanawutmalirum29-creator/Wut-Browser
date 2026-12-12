@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "status": "functional-ci-passed-duration-release-gates-pending",
+  "source": "f99739f58ff2beb8272486852b834b27b738c433",
+  "gate": "combined-gate.json",
+  "gateSha256": "f26cbf2c69e5cfe4115a5f2e6cb7279b6ccd54f955717f73e8bc7622215a76b7",
+  "manifestSha256": "c56e539468e14c9cd0249a434f2f92b174aa4875b8e11ea2fd5d10ad4c1a5067",
+  "payloadFiles": 214,
+  "zipEntries": 215,
+  "zip": "/workspace/shared/wut-lab-main-f99739f-evidence.zip",
+  "zipBytes": 4288856,
+  "zipSha256": "73758296ce2e54eec6e7a5a0e0f837c002ba2679f55cf1465cdf51ba16f18651",
+  "staticCIArtifact": 16641241867,
+  "testsRerun": false
+}
