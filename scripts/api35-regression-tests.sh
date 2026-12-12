@@ -32,7 +32,7 @@ copy_private() {
 }
 
 collect_evidence() {
-  for name in device-test-evidence independent-session-evidence profile-operation-evidence network-test-evidence; do
+  for name in device-test-evidence independent-session-evidence profile-operation-evidence network-test-evidence gaming-controls-evidence; do
     copy_private "files/$name.json" "$out/$name.json" || true
   done
   copy_private files/localization-evidence.json "$out/localization/evidence.json" || true
@@ -49,11 +49,28 @@ collect_evidence() {
       done
     done
   done
-  for label in before open; do
+  for label in before open warning back google-return; do
     for extension in png xml; do
       copy_private "files/independent-popup-$label.$extension" "$out/independent-popup/$label.$extension" || true
     done
   done
+  for label in before after; do
+    for extension in png xml; do
+      copy_private "files/independent-zoom-$label.$extension" "$out/independent-zoom/$label.$extension" || true
+    done
+  done
+  for label in with-tabs plain; do
+    for extension in png xml; do
+      copy_private "files/adaptive-fullscreen-$label.$extension" "$out/adaptive-fullscreen/$label.$extension" || true
+    done
+  done
+  if timeout 10s adb shell run-as dev.wut.browser test -d files/gaming-controls >/dev/null 2>&1; then
+    if timeout 30s adb exec-out run-as dev.wut.browser tar -cf - files/gaming-controls \
+      > "$out/gaming-controls.tar" 2> "$out/gaming-controls-copy-error.txt"; then
+      mkdir -p "$out/gaming-controls"
+      tar -xf "$out/gaming-controls.tar" -C "$out/gaming-controls" --strip-components=2
+    fi
+  fi
   evidence_collected=1
 }
 
@@ -127,6 +144,7 @@ groups={
  'ProfileLocalizationDeviceTest':None,
  'IndependentSessionDeviceTest':None,
  'ProfileOperationDeviceTest':None,
+ 'GamingControlsDeviceTest':None,
 }
 excluded={'matchedTwoFourEightMatricesRetainAllStoresWorkersAndDocuments'}
 selected=[]
@@ -175,7 +193,8 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 adb shell run-as dev.wut.browser rm -f files/device-test-evidence.json files/independent-session-evidence.json \
   files/profile-operation-evidence.json files/network-test-evidence.json files/localization-evidence.json \
-  files/profile-localization-evidence.json
+  files/profile-localization-evidence.json files/gaming-controls-evidence.json
+adb shell run-as dev.wut.browser rm -rf files/gaming-controls
 python3 scripts/collect-process-metrics.py --out "$out/process-metrics" --interval-seconds 10 &
 metrics_pid=$!
 
@@ -197,7 +216,8 @@ python3 - "$out" <<'PY'
 import importlib.util,json,sys
 from pathlib import Path
 sys.path.insert(0,'scripts')
-from profile_evidence import INDEPENDENT_CASES, OPERATION_CASES, validate_operations, validate_popup
+from profile_evidence import INDEPENDENT_CASES, OPERATION_CASES, validate_operations, validate_popup, validate_zoom
+from gaming_evidence import validate_gaming, validate_adaptive
 spec=importlib.util.spec_from_file_location('release_evidence','scripts/verify-release-evidence.py')
 gate=importlib.util.module_from_spec(spec); spec.loader.exec_module(gate)
 out=Path(sys.argv[1])
@@ -223,6 +243,9 @@ for method,key in focused.items():
     assert actual.get(('dev.wut.browser.IndependentSessionDeviceTest',method)) is True
     assert row.get('status')=='passed' and row.get('requiredMultiProfileObserved') is True, key
 popup=validate_popup(out,independent['popup_profile_sharing'])
+zoom=validate_zoom(out,independent['zoom_multitouch'])
+gaming=validate_gaming(out,actual)
+adaptive=validate_adaptive(out,actual)
 profile_localization=gate.read_json(out/'profile-localization/evidence.json')
 assert profile_localization.get('status')=='passed'
 for language in ('en','th'):
@@ -233,7 +256,8 @@ network=gate.read_json(out/'network-test-evidence.json').get('profile_storage_ro
 assert network.get('status')=='passed' and network.get('appVersion')=='0.1.3'
 result=gate.read_json(out/'regression.json')
 result.update(summary=summary,profileOperations=operations,localization=localization,
-              profileLocalizationStatus=profile_localization['status'],websitePopup=popup,
+              profileLocalizationStatus=profile_localization['status'],websitePopup=popup,websiteZoom=zoom,
+              gamingControls=gaming,adaptiveControls=adaptive,
               selectedCases=selected,skippedCases=[{'class':klass,'method':method} for klass,method in sorted(skipped)],
               supportedIndependentCases=sorted(focused.values()),profileNetworkRouteChanges='passed',
               unsupportedCapabilitiesReportedWithoutSimulatedSuccess=True)

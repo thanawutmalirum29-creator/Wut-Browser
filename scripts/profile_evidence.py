@@ -1,6 +1,7 @@
 """Require real independent-profile results before an Android release can publish."""
 import hashlib
 import json
+import math
 import re
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -13,6 +14,7 @@ INDEPENDENT_CASES = {
     "matchedTwoFourEightMatricesRetainAllStoresWorkersAndDocuments": "matched_profile_matrix",
     "syntheticServerLoginAndLogoutRespectIndependentAndExplicitSharedSessions": "synthetic_auth_isolation",
     "userGesturePopupSharesItsOpenerProfileAndKeepsTheRetainedLocation": "popup_profile_sharing",
+    "disabledWebViewZoomPreservesTwoPointerGameInput": "zoom_multitouch",
     "renameDuplicateCloseAndReopenPreserveTheExactRetainedProfile": "retained_profile_lifecycle",
     "independentGameDocumentsSurviveCriticalPolicyAndOrdinaryReloadKeepsItsProfile": "independent_game_protection",
 }
@@ -95,6 +97,8 @@ def marked(value, label, expected=None, fixture_url=FIXTURE):
 
 
 def validate_popup(evidence, row):
+    require(row.get("status") == "passed" and row.get("requiredMultiProfileObserved") is True,
+            "Popup acceptance must run on an actually capable provider")
     url = row.get("retainedUrlBefore", "")
     parsed = urlsplit(url)
     require(parsed.scheme == "https" and parsed.hostname == "127.0.0.1" and parsed.port
@@ -113,17 +117,140 @@ def validate_popup(evidence, row):
     opener = row.get("openerReadbackAfterClose", {})
     marker = marked(popup, "popup stores", fixture_url=url)
     marked(opener, "opener after popup close", marker, fixture_url=url)
-    require(popup["worker"]["challenge"] != opener["worker"]["challenge"], "Popup worker readback reused an earlier challenge")
-    require(row.get("server", {}).get("activeServerSessions") == 1, "Popup authentication did not use the existing synthetic session")
-    expected_captures = {f"files/independent-popup-{name}.{extension}" for name in ("before", "open") for extension in ("xml", "png")}
-    require(set(row.get("captures", [])) == expected_captures, "Missing actual popup UI-capture provenance")
-    for name in ("before", "open"):
-        xml = evidence / "independent-popup" / f"{name}.xml"
-        png = evidence / "independent-popup" / f"{name}.png"
-        require(xml.is_file() and ET.parse(xml).getroot().find(".//node") is not None, "Missing popup hierarchy")
-        require(png.is_file() and png.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"), "Missing popup screenshot")
+    origin = f"https://127.0.0.1:{parsed.port}"
+    risk = row.get("riskWarning", {})
+    require(all(type(risk.get(key)) is int for key in ("requested", "recommended", "residentViewsBefore", "residentViewsAfterAccept"))
+            and risk["requested"] == risk["residentViewsBefore"] + 1 == risk["residentViewsAfterAccept"]
+            and 0 < risk["recommended"] < risk["requested"], "Popup did not actually exceed its resource recommendation")
+    require(all(risk.get(key) is True for key in ("noNativeChildBeforeDecision", "cancelPreservedOpener",
+                "acceptAdmittedAfterDurableMapping", "mappingObservedBeforeAccept", "separateRequestAfterCancel"))
+            and risk.get("acceptedPopupTabId") == row["popupTabId"]
+            and isinstance(risk.get("canceledPopupTabId"), str) and risk["canceledPopupTabId"]
+            and risk["canceledPopupTabId"] not in (row["openerTabId"], row["popupTabId"]),
+            "Popup risk cancellation/acceptance or durable-before-native ordering is unproven")
+    message = row.get("messageExchange", {})
+    require(isinstance(message.get("nonce"), str) and message["nonce"].startswith("owned-popup-message-")
+            and message.get("origin") == origin and message.get("sourceMatches") is True
+            and type(message.get("deliveryCount")) is int and message["deliveryCount"] == 1
+            and message.get("windowCloseReturnedToOpener") is True and row.get("openerReceivedMessage") is True,
+            "Actual postMessage nonce/origin/window source or window.close result was not verified")
+    back = row.get("uiBack", {})
+    require(back.get("gesture") == "UiDevice.pressBack" and back.get("nativeProfileId") == row["openerProfileId"]
+            and isinstance(back.get("popupTabId"), str) and back["popupTabId"]
+            and back["popupTabId"] not in (row["openerTabId"], row["popupTabId"], risk["canceledPopupTabId"])
+            and back.get("sameOpenerViewAndDocument") is True and back.get("selectedOpener") is True,
+            "Actual Android Back did not preserve the exact opener")
+    back_read = back.get("readback", {})
+    marked(back_read, "opener after Android Back", marker, fixture_url=url)
+    many = row.get("manySavedTabs", {})
+    require(all(type(many.get(key)) is int for key in ("savedTabCountBefore", "savedTabCountWithPopup",
+                "residentViewsBefore", "residentViewsWithPopup", "metadataOnlyTabs"))
+            and many["savedTabCountBefore"] >= 32 and many["savedTabCountWithPopup"] == many["savedTabCountBefore"] + 1
+            and many["residentViewsBefore"] == 2 and many["residentViewsWithPopup"] == 3
+            and many["metadataOnlyTabs"] == many["savedTabCountBefore"] - many["residentViewsBefore"]
+            and many.get("allMetadataMappingsDurable") is True and many.get("popupNativeProfileId") == row["openerProfileId"]
+            and row.get("syntheticGoogleReturnWith32SavedTabs") is True,
+            "The popup was not admitted beyond 32 durable saved-tab records")
+    additional = many.get("additionalWarning")
+    if additional is not None:
+        require(isinstance(additional, dict) and type(additional.get("requested")) is int
+                and type(additional.get("recommended")) is int and additional["requested"] == many["residentViewsWithPopup"]
+                and 0 < additional["recommended"] < additional["requested"], "Invalid additional resource-warning observation")
+    google = row.get("externalGoogleFallback", {})
+    require(google.get("trigger") == "owned_https_302" and google.get("redirectUrl") == origin + "/test/profiles/google-redirect"
+            and google.get("authorizationDestination") == "https://accounts.google.com/o/oauth2/v2/auth?state=owned-fixture-only"
+            and type(google.get("redirectResponses")) is int and google["redirectResponses"] == 1
+            and type(google.get("handoffCount")) is int and google["handoffCount"] == 1
+            and google.get("handoffTabId") == row["openerTabId"] and google.get("handoffStartUrl") == origin + "/"
+            and google.get("openerNativeProfileId") == row["openerProfileId"]
+            and google.get("sameOpenerViewAndDocument") is True and google.get("existingHttpOnlyAccountRetained") is True,
+            "Owned HTTPS redirect did not offer only the original site's public origin and preserve its session")
+    require(all(google.get(key) is False for key in ("detachedAuthorizationUrlOffered", "realGoogleLoginTested",
+                "externalBrowserLaunched", "cookieTransferClaimed")), "Controlled redirect evidence must not claim real Google sign-in or cookie transfer")
+    google_read = google.get("readback", {})
+    marked(google_read, "opener after Google fallback", marker, fixture_url=url)
+    readbacks = (popup, opener, back_read, google_read)
+    require(len({value["worker"]["challenge"] for value in readbacks}) == len(readbacks),
+            "Popup/Back/Google worker readback reused an earlier challenge")
+    require(isinstance(opener.get("documentId"), str) and opener["documentId"]
+            and opener["documentId"] == back_read.get("documentId") == google_read.get("documentId")
+            and popup.get("documentId") != opener["documentId"]
+            and opener.get("session") == back_read.get("session") == google_read.get("session") == "opener-tab-local",
+            "Opener document or tab-local state changed during popup return")
+    server = row.get("server", {})
+    require(server.get("origin") == origin and server.get("activeServerSessions") == 1
+            and server.get("googleRedirectResponses") == 1, "Popup authentication or owned redirect receipt is missing")
+    events = server.get("events", [])
+    logins = [event for event in events if event.get("operation") == "login" and event.get("accepted") is True]
+    require(len(logins) == 1 and events and events[-1].get("operation") == "whoami"
+            and events[-1].get("accepted") is True and events[-1].get("account") == logins[0].get("account"),
+            "Existing HttpOnly account was not rechecked after Google fallback")
+    validate_input_captures(evidence, row, "independent-popup", ("before", "open", "warning", "back", "google-return"))
     return {"status": "passed", "openerProfileSharedIntentionally": True, "realGesture": True,
-            "retainedLocationPreserved": True, "visualReviewRequired": True}
+            "retainedLocationPreserved": True, "riskDecisionAndDurableMapping": True, "actualPostMessageAndBack": True,
+            "savedTabsBeforePopup": many["savedTabCountBefore"], "ownedGoogleRedirect": True,
+            "realGoogleLoginTested": False, "cookieTransferClaimed": False, "visualReviewRequired": True}
+
+
+def validate_input_captures(evidence, row, prefix, stages):
+    expected = {f"files/{prefix}-{name}.{extension}" for name in stages for extension in ("xml", "png")}
+    captures = row.get("captures", [])
+    require(len(captures) == len(expected) and set(captures) == expected, f"Missing actual {prefix} capture provenance")
+    for name in stages:
+        xml = evidence / prefix / f"{name}.xml"
+        png = evidence / prefix / f"{name}.png"
+        require(xml.is_file() and ET.parse(xml).getroot().find(".//node") is not None, f"Missing {prefix} hierarchy: {name}")
+        require(png.is_file() and png.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"), f"Missing {prefix} screenshot: {name}")
+
+
+def validate_zoom(evidence, row):
+    require(row.get("status") == "passed" and row.get("requiredMultiProfileObserved") is True
+            and row.get("fixtureUrl") == FIXTURE and isinstance(row.get("nativeProfileId"), str)
+            and row["nativeProfileId"] not in ("", "Default") and isinstance(row.get("tabId"), str) and row["tabId"],
+            "Zoom/multitouch acceptance did not run in an actual independent fixture profile")
+    settings = row.get("settings", {})
+    require(all(settings.get(key) is False for key in ("supportZoom", "builtInZoomControls", "displayZoomControls")),
+            "Actual WebView gesture-zoom settings remain enabled")
+    require(row.get("inputSource") == "UiAutomation.injectInputEvent SOURCE_TOUCHSCREEN"
+            and row.get("pagePreventedDefault") is False and row.get("sameNativeProfileViewAndDocument") is True,
+            "Zoom test must use native touch input without suppressing page gestures")
+    before, pinch, double_tap = (row.get(key, {}) for key in ("before", "pinch", "doubleTap"))
+    initial = before.get("viewportScale")
+    require(type(initial) in (int, float) and math.isfinite(initial) and initial > 0,
+            "Initial viewport scale is unavailable")
+    document = before.get("documentId")
+    require(isinstance(document, str) and document, "Zoom fixture document identity is unavailable")
+    require(before.get("events") == [], "Input observations must start with an empty owned event list")
+    for label, observation in (("before", before), ("pinch", pinch), ("doubleTap", double_tap)):
+        scale = observation.get("viewportScale")
+        require(type(scale) in (int, float) and math.isfinite(scale) and abs(scale - initial) <= 0.01
+                and observation.get("documentId") == document and observation.get("touchAction") == "auto"
+                and observation.get("defaultPreventedByFixture") is False,
+                f"Viewport zoom, document replacement, or fixture-side gesture suppression occurred: {label}")
+        events = observation.get("events")
+        require(isinstance(events, list), f"Missing native input observations: {label}")
+        for event in events:
+            scale = event.get("scale")
+            require(event.get("trusted") is True and type(scale) in (int, float) and math.isfinite(scale)
+                    and abs(scale - initial) <= 0.01, f"Untrusted event or transient viewport zoom: {label}")
+    downs = [event for event in pinch["events"] if event.get("type") == "pointerdown"]
+    ids = [event.get("pointerId") for event in downs]
+    require(len(downs) == 2 and all(type(value) is int for value in ids) and len(set(ids)) == 2
+            and all(event.get("pointerType") == "touch" for event in downs)
+            and isinstance(row.get("pointerIds"), list) and len(row["pointerIds"]) == 2 and set(row["pointerIds"]) == set(ids)
+            and any(event.get("type") == "touchmove" and event.get("touches") == 2 for event in pinch["events"]),
+            "Two independent trusted touch pointers and their simultaneous movement did not reach the page")
+    require(sum(event.get("type") == "touchstart" and event.get("touches") == 1 for event in double_tap["events"]) == 2,
+            "Both physical taps did not reach page input handlers")
+    bounds = row.get("gestureBounds")
+    require(isinstance(bounds, list) and len(bounds) == 4 and all(type(value) is int for value in bounds)
+            and 0 <= bounds[0] < bounds[2] and 0 <= bounds[1] < bounds[3], "Native gesture bounds are missing or empty")
+    stored = row.get("readback", {})
+    marked(stored, "zoom/multitouch preserved stores")
+    require(stored.get("documentId") == document, "Zoom test reloaded the original document")
+    validate_input_captures(evidence, row, "independent-zoom", ("before", "after"))
+    return {"status": "passed", "nativeGestureZoomDisabled": True, "trustedTwoPointerInput": True,
+            "doubleTapZoomDisabled": True, "sameProfileViewAndDocument": True, "visualReviewRequired": True}
 
 
 def validate_profile_ui(evidence, actual, *, required):
@@ -315,6 +442,7 @@ def validate_profiles(evidence, actual, source_sha, source_root):
             and auth.get("sharedPositiveControls") == 2 and auth.get("server", {}).get("activeServerSessions") == 1,
             "Actual synthetic login/logout isolation and sharing controls must pass")
     popup = validate_popup(evidence, independent["popup_profile_sharing"])
+    zoom = validate_zoom(evidence, independent["zoom_multitouch"])
     operations = validate_operations(evidence, actual, required=True)
     profile_ui = validate_profile_ui(evidence, actual, required=True)
     upgrade = evidence / "profile-upgrade"
@@ -377,6 +505,9 @@ def validate_profiles(evidence, actual, source_sha, source_root):
                 and observed.get("runToken") == result.get("runToken") and observed.get("installedVersionCode") == code
                 and observed.get("installedApkSha256") == result.get(apk_key)
                 and observed.get("originalMetadataPreserved") is True, f"Wrong profile phase provenance: {phase}")
+        require(checkpoint.get("expectedFullscreenMode") == "WITH_TABS"
+                and observed.get("fullscreenMode") == checkpoint["expectedFullscreenMode"],
+                f"Remembered full-screen mode did not survive the profile phase: {phase}")
         phase_pids.append(observed.get("pid"))
         if phase == "seed":
             require(observed.get("seedCheckpointSha256") == checkpoint_sha, "Seed checkpoint digest differs")
@@ -418,8 +549,9 @@ def validate_profiles(evidence, actual, source_sha, source_root):
     require(all(isinstance(pid, int) and pid > 0 for pid in phase_pids) and len(set(phase_pids)) == 3,
             "Seed/preflight/update must run in three observed processes")
     return {"status": "passed", "populations": [2, 4, 8], "sharedDefaultControls": True,
-            "persistentStores": list(STORES), "actualIndependentSplit": True, "operations": operations, "websitePopup": popup,
+            "persistentStores": list(STORES), "actualIndependentSplit": True, "operations": operations, "websitePopup": popup, "websiteZoom": zoom,
             "profileUi": profile_ui,
             "profileUpgrade": "passed_code_4_to_5_eight_profiles", "closedProfileRetained": True,
             "unknownNativeProfilesPreserved": True,
+            "rememberedFullscreenModePreserved": True,
             "scope": "Owned fixtures; synthetic login is live-server evidence, persistent cookies are separately checked across process/update. No real-game session continuity claim."}

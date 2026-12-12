@@ -1,0 +1,488 @@
+"""Validate owned gaming-control UI and Adaptive evidence against mandatory JUnit cases.
+
+These checks consume instrumentation output; they do not manufacture a device result.
+The calling lane/release gate owns exact source, APK and complete JUnit inventory checks.
+"""
+import hashlib
+import json
+import re
+import struct
+from pathlib import Path
+from urllib.parse import urlsplit
+from xml.etree import ElementTree as ET
+
+
+PACKAGE = "dev.wut.browser"
+FIXTURE = "https://appassets.androidplatform.net/test/index.html"
+GAMING_CASES = {
+    "fullscreenPickerRepeatsUntilRememberedAndSurvivesActivityRecreation": "fullscreen_choice",
+    "resourceWarningCancellationAndAcceptanceUseTheVisibleControls": "resource_warning",
+    "popupReturnControlAndExternalSignInExplanationPreserveTheOpener": "popup_return",
+}
+ADAPTIVE_CASES = {
+    "fullscreenWithTabsSwitchesLiveDocumentsAndPlainModeHidesControls": "fullscreen_modes",
+    "unopenedMetadataDoesNotAllocateAndAFullBudgetPreservesGameDocuments": "lazy_admission",
+    "adaptiveSettingsAndGameFlagsSurviveEncryptedSaveAndActivityRecreation": "adaptive_settings_persistence",
+}
+CAPTURES = {
+    "fullscreen_choice": ("picker-cancel", "unremembered-tabs", "picker-remember", "remembered-after-recreate"),
+    "resource_warning": ("warning-cancel", "warning-accept", "warning-accepted"),
+    "popup_return": ("popup-return-banner", "popup-returned", "external-explanation"),
+}
+EXPLANATION = (
+    "Open the game in your browser, then tap Google there and continue playing in that window. "
+    "Close it to return to the original tab. Browser sign-in stays separate from Wut profiles. "
+    "Your browser uses its own network settings; Wut's proxy setting does not apply there. "
+    "To play inside Wut, use another sign-in method supported by the game."
+)
+# Ordered purposes bind each physical input to this source's control flow. The switch
+# has no text of its own; its actual checked state and the captured switch are checked.
+ACTIONS = {
+    "fullscreen_choice": (
+        ("tap", "enter fullscreen for first choice", "Gaming mode"),
+        ("tap", "cancel fullscreen choice", "Cancel"),
+        ("tap", "enter fullscreen for unremembered choice", "Gaming mode"),
+        ("tap", "choose fullscreen with tabs without remembering", "Full screen with tabs"),
+        ("tap", "exit unremembered fullscreen", "Exit full screen"),
+        ("tap", "enter fullscreen and ask again", "Gaming mode"),
+        ("tap", "remember this fullscreen choice", None),
+        ("tap", "choose and remember plain fullscreen", "Full screen"),
+        ("tap", "exit remembered plain fullscreen", "W"),
+        ("tap", "enter using remembered choice", "Gaming mode"),
+        ("tap", "leave fullscreen before Activity recreation", "W"),
+        ("tap", "enter remembered mode after Activity recreation", "Gaming mode"),
+        ("pressBack", "leave wrapper fullscreen", None),
+    ),
+    "resource_warning": (
+        ("tap", "request the deferred tab through the tab strip", "Controls B"),
+        ("tap", "decline the resource risk", "Cancel"),
+        ("tap", "request the same deferred tab again", "Controls B"),
+        ("tap", "accept this resource risk", "Accept risk and open"),
+    ),
+    "popup_return": (
+        ("tap", "open a popup with a real user gesture", "Open owned popup"),
+        ("tap", "return through the native popup banner", "Back to site"),
+        ("tap", "open the native menu", "Menu"),
+        ("tap", "request the external sign-in explanation", "Open game for Google sign-in"),
+        ("tap", "cancel external browser navigation", "Back to game"),
+    ),
+}
+
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit(message)
+
+
+def read(path):
+    require(path.is_file() and not path.is_symlink(), f"Missing required gaming evidence: {path}")
+    try:
+        result = json.loads(path.read_text())
+    except (ValueError, OSError) as error:
+        raise SystemExit(f"Invalid gaming evidence JSON: {path}: {error}") from error
+    require(isinstance(result, dict), f"Gaming evidence must be an object: {path}")
+    return result
+
+
+def nonempty(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def positive_integer(value):
+    return type(value) is int and value > 0
+
+
+def passed(row, label):
+    require(isinstance(row, dict) and row.get("status") == "passed"
+            and positive_integer(row.get("timestampEpochMs")), f"Missing actual passed result: {label}")
+    require(not any(key in row for key in ("failure", "cleanupFailure", "failureCaptureError")),
+            f"Passed evidence contains a failure: {label}")
+
+
+def flags(row, names, label):
+    require(all(row.get(name) is True for name in names), f"Missing required observation: {label}: {', '.join(names)}")
+
+
+def context(evidence):
+    metrics = read(evidence / "device-test-evidence.json")
+    require(type(metrics.get("sdk")) is int and metrics["sdk"] in (35, 37)
+            and nonempty(metrics.get("device"))
+            and isinstance(metrics.get("webViewVersion"), str)
+            and re.fullmatch(r"\d+\.\d+\.\d+\.\d+", metrics["webViewVersion"]),
+            "Gaming/Adaptive evidence lacks the actual supported-lane API, device or WebView provider version")
+    preserved = evidence / "main-suite-metrics.json"
+    if preserved.is_file():
+        require(read(preserved) == metrics, "Gaming/Adaptive input differs from the preserved full-suite metrics")
+    for filename, lane in (("device-run.json", "canonical"), ("regression.json", "api35-regression")):
+        path = evidence / filename
+        if path.is_file():
+            host = read(path)
+            require(host.get("androidApi") == metrics["sdk"] and host.get("lane") == lane,
+                    f"Gaming/Adaptive API disagrees with host lane provenance: {filename}")
+    return metrics, {key: metrics[key] for key in ("sdk", "device", "webViewVersion")}
+
+
+def require_methods(actual, klass, methods):
+    for method in methods:
+        require(actual.get((f"{PACKAGE}.{klass}", method)) is True,
+                f"Required gaming/Adaptive method did not actually pass (no skips): {klass}.{method}")
+
+
+def parse_engine_provider(value, label):
+    """BrowserEngine records packageName + one space + versionName, not versionName alone."""
+    match = re.fullmatch(r"([A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)+) ([0-9]+(?:\.[0-9]+){3})",
+                         value) if isinstance(value, str) else None
+    require(match is not None, f"Malformed actual engine WebView provider: {label}")
+    return {"raw": value, "package": match[1], "version": match[2]}
+
+
+def gaming_provider(rows, expected_version):
+    observed = None
+    for label, row in rows.items():
+        require(isinstance(row, dict), f"Invalid gaming case: {label}")
+        current = parse_engine_provider(row.get("webViewVersion"), label)
+        require(current["version"] == expected_version,
+                f"Case WebView numeric version differs from the actual suite: {label}")
+        if observed is None:
+            observed = current
+        require(current == observed, "Gaming cases report different native WebView providers")
+    require(observed is not None, "Gaming provider observations are missing")
+    return observed
+
+
+def host_provider(evidence, observed):
+    path = evidence / "webview-provider.txt"
+    if not path.exists():
+        return {"status": "not_present"}
+    require(path.is_file() and not path.is_symlink(), "Invalid host WebView provider evidence path")
+    matches = re.findall(r"^\s*Current WebView package \(name, version\): \(([^,\s]+), ([^)\s]+)\)\s*$",
+                         path.read_text(), re.MULTILINE)
+    require(len(matches) == 1, "Host dumpsys must identify exactly one current WebView package/version")
+    current = parse_engine_provider(" ".join(matches[0]), "host dumpsys")
+    require(current == observed, "Gaming provider package/version differs from the actual host WebView provider")
+    return {"status": "matched", "path": path.name, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+
+
+def xml_bounds(node):
+    match = re.fullmatch(r"\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]", node.get("bounds", ""))
+    if match is None:
+        return None
+    left, top, right, bottom = map(int, match.groups())
+    return (left, top, right, bottom) if right > left and bottom > top else None
+
+
+def nodes(root):
+    return [node for node in root.iter("node") if node.get("package") == PACKAGE and xml_bounds(node)]
+
+
+def has_label(root, label, *, contains=False, enabled=True):
+    for node in nodes(root):
+        if enabled and node.get("enabled") != "true":
+            continue
+        for value in (node.get("text", ""), node.get("content-desc", "")):
+            if (label in value) if contains else (label == value):
+                return True
+    return False
+
+
+def labels(root, required, description):
+    require(all(has_label(root, label) for label in required), f"Missing actual rendered labels: {description}")
+
+
+def capture_pair(evidence, relative, expected, description):
+    """Use only fixed collector paths; manifest values cannot select arbitrary files."""
+    require(expected == {"hierarchy": f"files/{relative}.xml", "screenshot": f"files/{relative}.png"},
+            f"Wrong capture provenance: {description}")
+    if relative.startswith("gaming-controls/"):
+        host = relative
+    else:
+        require(relative.startswith("adaptive-fullscreen-"), f"Unknown capture family: {description}")
+        host = "adaptive-fullscreen/" + relative.removeprefix("adaptive-fullscreen-")
+    xml = evidence / (host + ".xml")
+    png = evidence / (host + ".png")
+    require(xml.is_file() and png.is_file() and not xml.is_symlink() and not png.is_symlink(),
+            f"Missing XML/PNG pair: {description}")
+    try:
+        root = ET.parse(xml).getroot()
+    except (ET.ParseError, OSError) as error:
+        raise SystemExit(f"Invalid UI hierarchy: {description}: {error}") from error
+    require(root.tag == "hierarchy" and nodes(root), f"Capture contains no actual Wut hierarchy: {description}")
+    data = png.read_bytes()
+    require(len(data) >= 33 and data.startswith(b"\x89PNG\r\n\x1a\n") and data[12:16] == b"IHDR",
+            f"Invalid screenshot: {description}")
+    width, height = struct.unpack(">II", data[16:24])
+    require(width > 0 and height > 0 and b"IEND" in data[-16:], f"Incomplete screenshot: {description}")
+    return root, {str(path.relative_to(evidence)): hashlib.sha256(path.read_bytes()).hexdigest() for path in (xml, png)}
+
+
+def exact_capture_files(folder, stems):
+    require(folder.is_dir() and not folder.is_symlink(), f"Missing capture directory: {folder}")
+    expected = {stem + extension for stem in stems for extension in (".xml", ".png")}
+    observed = {str(path.relative_to(folder)) for path in folder.rglob("*") if path.suffix in (".xml", ".png")}
+    require(observed == expected, f"Capture set differs from the required source contract: {folder}")
+
+
+def observation(value, *, url, label, opener=None):
+    require(isinstance(value, dict) and nonempty(value.get("tabId"))
+            and nonempty(value.get("documentId")) and type(value.get("viewIdentity")) is int
+            and value.get("profileId") == value.get("nativeProfileName") == "Default"
+            and value.get("nativeProfileObserved") is True and value.get("url") == url
+            and "openerTabId" in value and value["openerTabId"] == opener,
+            f"Missing actual tab/document/native-profile observation: {label}")
+    return value
+
+
+def unchanged(before, after, label, *, document=True):
+    keys = ("tabId", "profileId", "nativeProfileName", "nativeProfileObserved", "url", "openerTabId")
+    if document:
+        keys += ("viewIdentity", "documentId")
+    require(all(before[key] == after[key] for key in keys), f"Tab, profile or document changed: {label}")
+
+
+def actions(row, key):
+    recorded = row.get("actions")
+    require(isinstance(recorded, list) and len(recorded) == len(ACTIONS[key]), f"Missing or repeated UI actions: {key}")
+    for item, (kind, purpose, label) in zip(recorded, ACTIONS[key]):
+        require(isinstance(item, dict) and item.get("action") == kind and item.get("purpose") == purpose
+                and item.get("replayed") is False, f"Unexpected/replayed action: {key}: {purpose}")
+        if kind == "pressBack":
+            require(set(item) == {"action", "purpose", "replayed"}, "Unexpected fullscreen Back action data")
+            continue
+        bounds = item.get("bounds")
+        require(isinstance(bounds, list) and len(bounds) == 4 and all(type(value) is int for value in bounds)
+                and bounds[0] >= 0 and bounds[1] >= 0 and bounds[2] > bounds[0] and bounds[3] > bounds[1]
+                and item.get("enabled") is True and item.get("clickable") is True
+                and nonempty(item.get("className")) and type(item.get("checked")) is bool,
+                f"Action was not bound to an enabled actual control: {key}: {purpose}")
+        if label is not None:
+            value = item.get("label")
+            require(isinstance(value, str) and (value.casefold() == label.casefold() if purpose == "cancel external browser navigation" else value == label),
+                    f"Action label differs from the intended control: {key}: {purpose}")
+        else:
+            require(item["checked"] is False, "Remember must be switched on from its unchecked state")
+    policy = row.get("observerRetryPolicy", {})
+    require(policy == {"maxStaleObservations": 5, "retryWindowMs": 5000,
+                       "retryWindowStartsAt": "first_stale_observation", "retryWindowAppliesTo": "starting_new_attempts",
+                       "retriedActions": False} and row.get("uiAutomatorIdleTimeoutMs") == 1000,
+            f"UI observation retry policy changed: {key}")
+    retries = row.get("observerRetries")
+    require(isinstance(retries, list), f"Missing UI observer retry record: {key}")
+    for item in retries:
+        require(isinstance(item, dict) and nonempty(item.get("description"))
+                and type(item.get("staleObservation")) is int and 1 <= item["staleObservation"] < 5
+                and type(item.get("elapsedSinceFirstStaleMs")) is int and 0 <= item["elapsedSinceFirstStaleMs"] < 5000,
+                f"Stale observation exceeded the successful source contract: {key}")
+    return len(recorded)
+
+
+def validate_fullscreen(row, roots):
+    before = observation(row.get("before"), url=FIXTURE, label="fullscreen before")
+    same = observation(row.get("beforeRecreation"), url=FIXTURE, label="fullscreen before recreation")
+    restored = observation(row.get("afterRecreation"), url=FIXTURE, label="fullscreen restored")
+    unchanged(before, same, "fullscreen entries/exits")
+    unchanged(before, restored, "fullscreen metadata recreation", document=False)
+    require(row.get("pickerEntriesObserved") == 3 and row.get("unrememberedMode") == "WITH_TABS"
+            and row.get("unrememberedPreference") == "ASK"
+            and row.get("rememberedMode") == row.get("persistedMode") == row.get("restoredMode") == "PLAIN",
+            "Fullscreen choice/persistence evidence is incomplete")
+    flags(row, ("cancelledEntryPreservedDocument", "rememberedEntryBypassedPicker", "restoredEntryBypassedPicker",
+                "sameViewAndDocumentBeforeRecreation", "backExitedFullscreen"), "fullscreen choice")
+    require(row.get("recreationScope") == "The setting and tab metadata are restored; live JavaScript state is only compared within each Activity lifetime",
+            "Fullscreen evidence must not claim live heap continuity across Activity recreation")
+    for name, checked in (("picker-cancel", "false"), ("picker-remember", "true")):
+        root = roots[name]
+        labels(root, ("Choose full screen mode", "Full screen", "Full screen with tabs", "Remember my choice", "Cancel"), name)
+        switches = [node for node in nodes(root) if node.get("checkable") == "true"]
+        require(len(switches) == 1 and switches[0].get("checked") == checked and switches[0].get("enabled") == "true",
+                f"The actual remember switch has the wrong state: {name}")
+    labels(roots["unremembered-tabs"], ("Controls A", "New tab", "Exit full screen"), "fullscreen with tabs")
+    labels(roots["remembered-after-recreate"], ("W",), "restored plain fullscreen")
+    require(not has_label(roots["remembered-after-recreate"], "New tab", enabled=False)
+            and not has_label(roots["remembered-after-recreate"], "Choose full screen mode", enabled=False),
+            "Restored plain mode still exposes the strip or picker")
+    return {"status": "passed", "tabId": before["tabId"], "documentPreservedWithinActivity": True,
+            "pickerEntries": 3, "persistedMode": "PLAIN", "restoredMode": "PLAIN", "liveStateAcrossRecreationClaimed": False}
+
+
+def validate_warning(row, roots):
+    before = observation(row.get("before"), url=FIXTURE, label="warning before")
+    cancelled = observation(row.get("afterCancel"), url=FIXTURE, label="warning after cancellation")
+    accepted = observation(row.get("afterAcceptOriginal"), url=FIXTURE, label="warning original after acceptance")
+    extra = observation(row.get("acceptedTab"), url=FIXTURE, label="warning accepted tab")
+    unchanged(before, cancelled, "warning cancellation")
+    unchanged(before, accepted, "warning acceptance preserves protected original")
+    require(extra["tabId"] != before["tabId"] and extra["documentId"] != before["documentId"]
+            and extra["viewIdentity"] != before["viewIdentity"], "Accepted tab must be a different live view/document")
+    require(row.get("requestedResidents") == row.get("acceptedResidentCount") == row.get("renderedPrompts") == 2
+            and row.get("recommendedResidents") == 1, "Resource warning counts do not describe the actual two requests")
+    flags(row, ("cancelPreservedSelection", "cancelAllocatedNoView", "configuredRecommendationUnchanged",
+                "protectedOriginalViewAndDocumentPreserved"), "resource warning")
+    require(row.get("scope") == "Actual UI consent with a custom resident recommendation; no simulated or actual OS memory-pressure claim",
+            "Resource warning scope must distinguish custom guidance from OS pressure")
+    for name in ("warning-cancel", "warning-accept"):
+        labels(roots[name], ("Above the recommended limit", "Cancel", "Accept risk and open"), name)
+        require(has_label(roots[name], "This will load 2 tabs. The current recommendation is 1.", contains=True)
+                and has_label(roots[name], "Android may close tabs or disconnect your game.", contains=True),
+                f"Missing rendered resource count or risk: {name}")
+    labels(roots["warning-accepted"], ("Controls B",), "accepted tab")
+    require(not has_label(roots["warning-accepted"], "Above the recommended limit", enabled=False),
+            "Accepted warning remains visible")
+    return {"status": "passed", "originalTabId": before["tabId"], "acceptedTabId": extra["tabId"],
+            "recommendedResidents": 1, "acceptedResidents": 2, "cancelPreservesDocument": True}
+
+
+def validate_return(row, roots):
+    url = row.get("fixtureUrl", "")
+    parsed = urlsplit(url)
+    require(parsed.scheme == "https" and parsed.hostname == "127.0.0.1" and parsed.port
+            and parsed.path == "/test/profiles/index.html" and not parsed.query and not parsed.fragment
+            and not parsed.username and not parsed.password, "Popup controls must use the owned HTTPS loopback fixture")
+    origin = f"https://127.0.0.1:{parsed.port}"
+    before = observation(row.get("before"), url=url, label="popup opener")
+    popup = observation(row.get("popup"), url=url + "?popup=owned", label="popup child", opener=before["tabId"])
+    returned = observation(row.get("afterReturn"), url=url, label="native popup return")
+    cancelled = observation(row.get("afterExternalCancellation"), url=url, label="external cancellation")
+    unchanged(before, returned, "native popup return")
+    unchanged(before, cancelled, "external explanation cancellation")
+    require(popup["tabId"] != before["tabId"] and popup["documentId"] != before["documentId"]
+            and popup["viewIdentity"] != before["viewIdentity"]
+            and row.get("popupOpenerId") == before["tabId"] and row.get("popupProfileId") == "Default"
+            and row.get("retainedProfileUrl") == url and row.get("externalStartUrl") == origin + "/"
+            and row.get("nativeReturnControl") == "Back to site", "Popup opener, profile or public return URL changed")
+    flags(row, ("returnedToExactOpener", "sameOpenerViewAndDocument", "externalConfirmationCancelled"), "popup native return")
+    require(row.get("renderedExplanation") == EXPLANATION and row.get("externalBrowserLaunched") is False
+            and str(row.get("externalNegativeLabel", "")).casefold() == "back to game"
+            and str(row.get("externalPositiveLabel", "")).casefold() == "open game", "External session explanation/cancellation is incomplete")
+    server = row.get("ownedServer", {})
+    require(server.get("origin") == origin and positive_integer(server.get("httpsRequests"))
+            and server.get("googleRedirectResponses") == 0 and server.get("activeServerSessions") == 0
+            and server.get("events") == [], "Native popup UI check must not perform Google redirects or synthetic account operations")
+    require(row.get("scope") == "Native popup return and rendered external sign-in explanation/cancellation; no Google request, external browser launch, or account-transfer claim",
+            "Popup controls evidence overstates external sign-in coverage")
+    labels(roots["popup-return-banner"], ("Back to site", origin), "native popup return banner")
+    labels(roots["popup-returned"], ("Owned opener", "Menu"), "returned opener")
+    require(not has_label(roots["popup-returned"], "Back to site", enabled=False), "Popup banner remains after return")
+    explanation = roots["external-explanation"]
+    labels(explanation, ("Sign in with Google",), "external sign-in explanation")
+    require(has_label(explanation, EXPLANATION, contains=True), "Separate browser/Wut session explanation is absent from actual UI")
+    for resource, label in (("android:id/button2", "back to game"), ("android:id/button1", "open game")):
+        matches = [node for node in nodes(explanation) if node.get("resource-id") == resource]
+        require(len(matches) == 1 and matches[0].get("text", "").casefold() == label
+                and matches[0].get("enabled") == matches[0].get("clickable") == "true",
+                f"Wrong actual external-dialog action: {resource}")
+    return {"status": "passed", "openerTabId": before["tabId"], "popupTabId": popup["tabId"],
+            "sameNativeProfile": "Default", "retainedUrl": url, "externalBrowserLaunched": False,
+            "googleNavigationTested": False, "accountTransferClaimed": False}
+
+
+def validate_gaming(evidence: Path, actual: dict):
+    """Require all three rendered UI cases and ten exact capture pairs in either CI lane."""
+    evidence = Path(evidence)
+    require_methods(actual, "GamingControlsDeviceTest", GAMING_CASES)
+    require({method for klass, method in actual if klass == f"{PACKAGE}.GamingControlsDeviceTest"} == set(GAMING_CASES),
+            "Every GamingControls method needs its reviewed evidence contract")
+    _, provider = context(evidence)
+    result = read(evidence / "gaming-controls-evidence.json")
+    passed(result, "gaming controls")
+    require(type(result.get("outputVersion")) is int and result["outputVersion"] == 1
+            and result.get("fixtureUrl") == FIXTURE and result.get("externalBrowserLaunched") is False,
+            "Gaming controls version, owned fixture or external-launch scope is invalid")
+    flags(result, ("originalSessionRestored", "visualReviewRequired"), "gaming controls")
+    rows = result.get("cases")
+    require(isinstance(rows, dict) and set(rows) == set(CAPTURES), "Gaming controls must contain exactly the three reviewed cases")
+    observed_provider = gaming_provider(rows, provider["webViewVersion"])
+    exact_capture_files(evidence / "gaming-controls", [f"{key}-{name}" for key, names in CAPTURES.items() for name in names])
+    summaries, digests, action_count = {}, {}, 0
+    for key, row in rows.items():
+        passed(row, key)
+        flags(row, ("originalSessionRestored", "finalDurableJournalPreserved", "multiProfileSupported"), key)
+        require(row.get("externalBrowserLaunched") is False
+                and all(row.get(name) == provider[name] for name in ("sdk", "device")),
+                f"Case API/device or external-launch scope differs from the actual suite: {key}")
+        require(row["timestampEpochMs"] <= result["timestampEpochMs"], f"Case postdates its final evidence record: {key}")
+        if key != "popup_return":
+            require(row.get("fixtureUrl") == FIXTURE, f"Wrong bundled fixture: {key}")
+        action_count += actions(row, key)
+        captured = row.get("captures")
+        require(isinstance(captured, dict) and set(captured) == set(CAPTURES[key]), f"Missing/extra capture manifests: {key}")
+        roots = {}
+        for name in CAPTURES[key]:
+            roots[name], hashes = capture_pair(evidence, f"gaming-controls/{key}-{name}", captured[name], f"{key}/{name}")
+            digests.update(hashes)
+        summaries[key] = {"fullscreen_choice": validate_fullscreen, "resource_warning": validate_warning, "popup_return": validate_return}[key](row, roots)
+    return {"status": "passed", "outputVersion": 1, **provider, "webViewProvider": observed_provider,
+            "hostProviderCheck": host_provider(evidence, observed_provider), "cases": summaries,
+            "actualRequiredTests": len(GAMING_CASES), "physicalActions": action_count, "actionReplayObserved": False,
+            "capturePairs": 10, "captureSha256": digests, "originalSessionRestored": True,
+            "finalDurableJournalPreserved": True, "externalBrowserLaunched": False, "visualReviewRequired": True,
+            "evidenceSha256": hashlib.sha256((evidence / "gaming-controls-evidence.json").read_bytes()).hexdigest()}
+
+
+def validate_adaptive(evidence: Path, actual: dict):
+    """Require rendered fullscreen, repeated admission consent and persisted mode evidence."""
+    evidence = Path(evidence)
+    require_methods(actual, "AdaptiveDeviceTest", ADAPTIVE_CASES)
+    metrics, provider = context(evidence)
+    for key in ADAPTIVE_CASES.values():
+        passed(metrics.get(key), key)
+    fullscreen = metrics["fullscreen_modes"]
+    require(fullscreen.get("method") == "fullscreenWithTabsSwitchesLiveDocumentsAndPlainModeHidesControls"
+            and fullscreen.get("modesObserved") == ["WITH_TABS", "PLAIN"]
+            and fullscreen.get("multiProfileSupported") is True and fullscreen.get("uiAutomatorIdleTimeoutMs") == 1000,
+            "Missing actual two-mode fullscreen observation")
+    records = fullscreen.get("records")
+    require(isinstance(records, list) and len(records) == 2 and all(isinstance(row, dict) for row in records),
+            "Fullscreen must preserve two recorded live documents")
+    require(all(nonempty(row.get("tabId")) for row in records) and len({row["tabId"] for row in records}) == 2
+            and fullscreen.get("selectedFromStrip") == "adaptive-fixture"
+            and fullscreen["selectedFromStrip"] in {row["tabId"] for row in records},
+            "Fullscreen strip did not select the recorded original tab")
+    for row in records:
+        require(row.get("profileId") == row.get("nativeProfileId") == "Default"
+                and nonempty(row.get("documentIdBefore")) and row["documentIdBefore"] == row.get("documentIdAfter")
+                and row.get("sameWebView") is True and all(row.get(key) is False for key in (
+                    "supportZoom", "builtInZoomControls", "displayZoomControls")),
+                "Fullscreen switching reloaded a document, substituted a profile or left WebView zoom enabled")
+    require(len({row["documentIdBefore"] for row in records}) == 2, "Fullscreen records repeat the same document")
+    retries = fullscreen.get("staleObservationRetries")
+    require(isinstance(retries, list), "Missing Adaptive fullscreen observer retry record")
+    for row in retries:
+        require(isinstance(row, dict) and nonempty(row.get("control"))
+                and type(row.get("attempt")) is int and 1 <= row["attempt"] < 5,
+                "Adaptive fullscreen retry exceeded the successful source contract")
+    captured = fullscreen.get("captures")
+    require(isinstance(captured, dict) and set(captured) == {"withTabs", "plain"}, "Missing Adaptive fullscreen capture manifests")
+    exact_capture_files(evidence / "adaptive-fullscreen", ("with-tabs", "plain"))
+    roots, digests = {}, {}
+    for key, suffix in (("withTabs", "with-tabs"), ("plain", "plain")):
+        roots[key], hashes = capture_pair(evidence, f"adaptive-fullscreen-{suffix}", captured[key], f"Adaptive/{key}")
+        digests.update(hashes)
+    labels(roots["withTabs"], ("First", "New tab", "Exit full screen"), "Adaptive fullscreen tab strip")
+    labels(roots["plain"], ("W",), "Adaptive plain fullscreen")
+    require(not has_label(roots["plain"], "New tab", enabled=False), "Adaptive plain fullscreen still exposes a tab strip")
+    lazy = metrics["lazy_admission"]
+    profiles = lazy.get("independentMetadataProfiles")
+    require(lazy.get("sessionMode") == "independent" and lazy.get("metadataTabs") == 8
+            and isinstance(profiles, list) and len(profiles) == 7
+            and all(nonempty(value) and value != "Default" for value in profiles) and len(set(profiles)) == 7
+            and lazy.get("pendingRegistrationsBeforeLoad") == 0 and lazy.get("residentBeforeExplicitLoad") == 1
+            and lazy.get("residentAfterExplicitLoad") == 2 and lazy.get("configuredResidentRecommendation") == 1
+            and lazy.get("subsequentRequestedResidents") == 3, "Lazy admission counts or independent mappings are incomplete")
+    flags(lazy, ("warningDeclinedPreservesSelection", "acceptedRequestLoadsExactProfile", "subsequentRequestWarnedAgain",
+                 "subsequentRequestDeclinedPreservesBothDocuments", "customResidentCapUnchanged"), "separate consent for each capacity request")
+    settings = metrics["adaptive_settings_persistence"]
+    require(settings.get("sessionMode") == "independent" and nonempty(settings.get("allocatedProfileId"))
+            and settings["allocatedProfileId"] != "Default"
+            and settings.get("fullscreenMode") == settings.get("storedFullscreenMode") == settings.get("restoredFullscreenMode") == "WITH_TABS"
+            and settings.get("scope") == "Encrypted storage and Activity recreation; separate host script covers process stop and relaunch",
+            "Fullscreen setting and independent mapping were not saved and restored with the required scope")
+    return {"status": "passed", **provider, "actualRequiredTests": len(ADAPTIVE_CASES),
+            "fullscreen": {"status": "passed", "modes": ["WITH_TABS", "PLAIN"], "liveDocumentsPreserved": 2,
+                           "selectedFromStrip": fullscreen["selectedFromStrip"], "zoomSettingsDisabled": True},
+            "lazyAdmission": {"status": "passed", "independentMetadataProfiles": profiles,
+                              "residentBefore": 1, "residentAfterConsent": 2, "nextRequestRequiresNewConsent": True,
+                              "documentPreservationProof": "Mandatory JUnit assertions; compact lazy-admission JSON records their outcome"},
+            "settingsPersistence": {"status": "passed", "allocatedProfileId": settings["allocatedProfileId"],
+                                    "storedMode": "WITH_TABS", "restoredMode": "WITH_TABS", "processRestartTestedHere": False},
+            "capturePairs": 2, "captureSha256": digests, "visualReviewRequired": True,
+            "evidenceSha256": hashlib.sha256((evidence / "device-test-evidence.json").read_bytes()).hexdigest()}

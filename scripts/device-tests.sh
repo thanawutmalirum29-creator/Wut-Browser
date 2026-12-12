@@ -33,7 +33,7 @@ copy_private() {
 }
 
 collect_suite() {
-  for name in network-test-evidence device-test-evidence independent-session-evidence profile-operation-evidence; do
+  for name in network-test-evidence device-test-evidence independent-session-evidence profile-operation-evidence gaming-controls-evidence; do
     copy_private "files/$name.json" "$out/$name.json" || true
   done
   if [[ -f "$out/device-test-evidence.json" ]]; then
@@ -53,11 +53,28 @@ collect_suite() {
       done
     done
   done
-  for label in before open; do
+  for label in before open warning back google-return; do
     for extension in png xml; do
       copy_private "files/independent-popup-$label.$extension" "$out/independent-popup/$label.$extension" || true
     done
   done
+  for label in before after; do
+    for extension in png xml; do
+      copy_private "files/independent-zoom-$label.$extension" "$out/independent-zoom/$label.$extension" || true
+    done
+  done
+  for label in with-tabs plain; do
+    for extension in png xml; do
+      copy_private "files/adaptive-fullscreen-$label.$extension" "$out/adaptive-fullscreen/$label.$extension" || true
+    done
+  done
+  if timeout 10s adb shell run-as dev.wut.browser test -d files/gaming-controls >/dev/null 2>&1; then
+    if timeout 30s adb exec-out run-as dev.wut.browser tar -cf - files/gaming-controls \
+      > "$out/gaming-controls.tar" 2> "$out/gaming-controls-copy-error.txt"; then
+      mkdir -p "$out/gaming-controls"
+      tar -xf "$out/gaming-controls.tar" -C "$out/gaming-controls" --strip-components=2
+    fi
+  fi
   for extension in png xml; do
     copy_private "files/network-untrusted-main-error.$extension" "$out/network-tls-error/main-error.$extension" || true
     for label in cancel-open cancel-final select-open select-final; do
@@ -174,8 +191,8 @@ adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 # These are test evidence only. Browser data, profiles and saved sessions remain intact.
 adb shell run-as dev.wut.browser rm -f files/network-test-evidence.json files/device-test-evidence.json \
   files/localization-evidence.json files/profile-localization-evidence.json \
-  files/independent-session-evidence.json files/profile-operation-evidence.json
-adb shell run-as dev.wut.browser rm -rf files/independent-session-metrics
+  files/independent-session-evidence.json files/profile-operation-evidence.json files/gaming-controls-evidence.json
+adb shell run-as dev.wut.browser rm -rf files/independent-session-metrics files/gaming-controls
 printf 'Wut Browser controlled upload fixture\nNo player data.\n' > "$out/wut-upload-fixture.txt"
 adb push "$out/wut-upload-fixture.txt" /sdcard/Download/wut-upload-fixture.txt
 python3 scripts/collect-process-metrics.py --out "$out/process-metrics" --interval-seconds 10 &
@@ -198,7 +215,8 @@ python3 - "$out" <<'PY'
 import importlib.util, json, re, sys
 from pathlib import Path
 sys.path.insert(0,'scripts')
-from profile_evidence import INDEPENDENT_CASES, validate_operations, validate_popup
+from profile_evidence import INDEPENDENT_CASES, validate_operations, validate_popup, validate_zoom
+from gaming_evidence import validate_gaming, validate_adaptive
 spec=importlib.util.spec_from_file_location('release_evidence','scripts/verify-release-evidence.py')
 gate=importlib.util.module_from_spec(spec); spec.loader.exec_module(gate)
 out=Path(sys.argv[1])
@@ -222,6 +240,10 @@ for method,key in INDEPENDENT_CASES.items():
     assert actual.get(('dev.wut.browser.IndependentSessionDeviceTest',method)) is True, method
     assert independent.get(key,{}).get('status')=='passed', key
 validate_popup(out,independent['popup_profile_sharing'])
+validate_zoom(out,independent['zoom_multitouch'])
+gaming=validate_gaming(out,actual)
+adaptive=validate_adaptive(out,actual)
+(out/'gaming-validation.json').write_text(json.dumps({'gamingControls':gaming,'adaptiveControls':adaptive},indent=2)+'\n')
 assert gate.read_json(out/'profile-localization/evidence.json').get('status')=='passed'
 for language in ('en','th'):
     for label in ('new-tab','profiles','clear','delete'):
