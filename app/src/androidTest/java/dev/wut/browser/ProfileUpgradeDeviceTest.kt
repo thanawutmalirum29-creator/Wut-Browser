@@ -24,6 +24,7 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
 import org.json.JSONArray
 import org.json.JSONObject
+import org.json.JSONTokener
 import org.junit.Assert.*
 import org.junit.Assume.assumeTrue
 import org.junit.Test
@@ -96,8 +97,8 @@ class ProfileUpgradeDeviceTest {
                 }
                 val marker = "profile-upgrade-" + UUID.randomUUID().toString()
                 val session = "temporary-" + UUID.randomUUID().toString()
-                assertEquals(JSONObject.quote(session),
-                    js(engine, id, "window.profileFixture.setSession(" + JSONObject.quote(session) + ")"))
+                assertEquals(session,
+                    jsString(engine, id, "window.profileFixture.setSession(" + JSONObject.quote(session) + ")"))
                 val row = JSONObject().put("index", index).put("tabId", id).put("profileId", profileId)
                     .put("profileName", profileName).put("userTitle", userTitle).put("url", URL)
                     .put("marker", marker).put("writtenSessionToken", session)
@@ -360,10 +361,10 @@ class ProfileUpgradeDeviceTest {
         waitFor("Owned profile fixture ready: $id") {
             js(engine, id, "document.readyState === 'complete' && window.profileFixtureReady === true && typeof window.profileDocumentId === 'string'") == "true"
         }
-        assertEquals(JSONObject.quote(URL), js(engine, id, "location.href"))
+        assertEquals("The owned fixture URL is exact", URL, jsString(engine, id, "location.href"))
         assertEquals("Actual native profile matches durable metadata", main { engine.tab(id)?.profileId }, actualProfile(engine, id))
         waitFor("Website title callback is reflected in metadata") {
-            JSONObject.quote(main { requireNotNull(engine.tab(id)).title }) == js(engine, id, "document.title")
+            main { requireNotNull(engine.tab(id)).title } == jsString(engine, id, "document.title")
         }
     }
 
@@ -490,6 +491,16 @@ class ProfileUpgradeDeviceTest {
         main { requireNotNull(engine.webView(id)).evaluateJavascript(script) { result.set(it); done.countDown() } }
         assertTrue("JavaScript callback completed", done.await(10, TimeUnit.SECONDS))
         return result.get()
+    }
+    private fun jsString(engine: BrowserEngine, id: String, script: String): String {
+        // WebView and Android's JSON encoder can choose different optional escapes (for
+        // example \/ versus /). Compare the complete decoded string, not encoder output.
+        val encoded = js(engine, id, script)
+        val parser = JSONTokener(encoded)
+        val decoded = parser.nextValue()
+        assertTrue("JavaScript must return one JSON string: $encoded",
+            encoded.trimStart().startsWith("\"") && decoded is String && parser.nextClean() == '\u0000')
+        return decoded as String
     }
     private fun waitFor(description: String, condition: () -> Boolean) {
         val deadline = SystemClock.elapsedRealtime() + 30_000
