@@ -1,6 +1,6 @@
 # Architecture
 
-Wut Browser v0.1.0 is an Android application. The Android System WebView installed on the device executes each website locally. Websites connect to their own servers directly; Wut Browser has no proxy or application backend.
+Wut Browser v0.1.1 is an Android application. The Android System WebView installed on the device executes each website locally. Websites connect to their own servers directly; Wut Browser has no proxy or application backend.
 
 ## Components and ownership
 
@@ -49,7 +49,7 @@ A tab is loaded lazily when needed. Explicit close, unload, profile reassignment
 | **Unloaded** | The view was destroyed or has not yet been created. Opening it constructs a view and attempts saved-history restoration, otherwise loading its stored URL. |
 | **Disconnected** | A main-page connection/TLS/Safe Browsing error or renderer failure was observed. Recovery is explicit, rather than an automatic retry loop. |
 
-Pinned, keep-running, active and visible tabs are protected from automatic eviction. ECO normally pauses eligible background tabs after 60 seconds idle; BALANCED after 300 seconds; PERFORMANCE has no normal idle pause. Moderate memory pressure can pause eligible idle tabs. Critical pressure can unload unprotected nonvisible tabs idle for at least 30 seconds. The idle clock is refreshed when a tab leaves active use. Policy runs periodically and on Android memory callbacks, so thresholds are not exact scheduling promises.
+The adaptive manager samples actual system memory, main-process CPU/PSS, thermal and battery APIs at bounded intervals while the app is foregrounded. A monotonic pressure tracker escalates promptly and requires sustained recovery before lowering pressure one level at a time. AUTO is the default; ECO, BALANCED, PERFORMANCE and CUSTOM remain user-selectable. Every mode responds to critical pressure. Visible, active and explicitly protected game tabs are never automatically suspended or destroyed. Ordinary background tabs are ranked by recency; critical pressure may reclaim even pinned/Keep-running ordinary tabs. Resident limits are soft when protected tabs exceed the budget, and new views can be deferred. See [adaptive policy](ADAPTIVE_PERFORMANCE.md).
 
 The app never calls global `pauseTimers()`: that would affect unrelated WebViews. Android retains authority to throttle or terminate the whole app regardless of the keep-running choice.
 
@@ -69,9 +69,9 @@ Restored tabs begin unloaded. Website-managed persistent sessions may survive th
 
 ## Split layout and diagnostics
 
-Two panes use a horizontal arrangement in landscape and vertical arrangement in portrait. Four panes use a two-by-two grid with linked column proportions and an adjustable row ratio. The four-pane chooser requires a smallest screen width of at least 600 dp, a device not classified as low-RAM, and at least 768 MiB available RAM at the chooser's check. These are conservative admission checks, not a performance guarantee.
+Two panes use a horizontal arrangement in landscape and vertical arrangement in portrait. Four panes use a two-by-two grid with linked column proportions and an adjustable row ratio. New split layouts use the adaptive maximum-pane guidance and require at least 600 dp smallest screen width for four panes. Existing visible views are retained when a budget falls. Admission checks are guidance, not a performance guarantee.
 
-Diagnostics run while the performance panel is displayed and stop when the Activity stops. PSS and CPU describe the main application process; separate renderer processes are excluded. CPU is elapsed process CPU time divided by measured wall time, with one core equal to 100%. Choreographer callbacks measure the UI callback cadence, not the game's presented frames. Renderer events are kept for the current app session only.
+Detailed diagnostics run only while the performance panel is displayed and stop when the Activity stops; PSS/package lookups run on a worker. The separate adaptive sampler runs at low frequency while foregrounded and unregisters listeners when stopped. PSS and CPU describe the main application process; separate renderer processes are excluded. CPU is elapsed process CPU time divided by measured wall time, with one core equal to 100%. Choreographer callbacks measure the UI callback cadence, not the game's presented frames. Renderer events are kept for the current app session only.
 
 ## Future platforms
 

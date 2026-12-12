@@ -1,4 +1,4 @@
-# v0.1.0 limitations and evidence boundaries
+# v0.1.1 limitations and evidence boundaries
 
 Wut Browser is an experimental Android browser. A feature's presence in source code, an APK building successfully, and a feature working on a particular device are different results. Use [TEST_RESULTS.md](TEST_RESULTS.md) and the corresponding Actions logs for executed checks; [TEST_PLAN.md](TEST_PLAN.md) lists the intended coverage.
 
@@ -24,7 +24,7 @@ The installed WebView determines web-platform capabilities. The wrapper enables 
 
 - Switching or resizing an existing live tab preserves its WebView. Explicit reload, unload, profile reassignment, clearing, renderer loss and process recreation can reload content.
 - `Suspended` means per-view `onPause()`. It is not a guaranteed stop of JavaScript, audio, WebSockets or all CPU use. Global timer pausing is deliberately avoided because it affects other tabs.
-- Keep running and pinning protect tabs from the app's automatic resource policy. They do not defeat Android's memory management, thermal limits, background restrictions or process termination.
+- Protected game tabs and visible/active views are retained by the automatic resource policy. Pinning and Keep running are preferences for ordinary background tabs, and may be overridden at critical pressure. None of these defeats Android memory management, thermal limits, background restrictions or process termination. If protected views alone exceed a safe budget, the app warns and defers new views instead of claiming that all active games can be guaranteed to survive.
 - Restoration preserves saved tab/profile/settings metadata and supported navigation history, not an arbitrary JavaScript heap, live connection or every in-memory form/game state. Website session expiration remains under the website's control.
 - Four-pane mode requires a qualifying large screen and a memory check. Available RAM can change after admission; this is not an eight-game or four-game performance promise.
 - A page's actual audio-playing state is unavailable through the chosen general WebView APIs. The UI reports unknown instead of inventing an activity indicator. Per-tab mute works only when `MUTE_AUDIO` is supported.
@@ -36,7 +36,7 @@ Isolation requires `MULTI_PROFILE`. Restored nondefault tabs are blocked if that
 
 Complete profile clearing requires `DELETE_BROWSING_DATA`. Deleting a loaded profile can defer physical storage deletion until a new app process. Merely closing and reopening an Activity may reuse the same process.
 
-App-owned metadata/history is encrypted with an Android Keystore key. WebView's own cookies/databases/cache remain managed by WebView and Android; this release does not add app-layer encryption to those files. Backup/transfer is disabled, and there is no profile export/sync or recovery of a lost Keystore key. Unreadable metadata is preserved and saving is blocked rather than silently replaced.
+App-owned metadata/history is encrypted with an Android Keystore key. WebView's own cookies/databases/cache remain managed by WebView and Android; this release does not add app-layer encryption to those files. Backup/transfer is disabled, and there is no profile export/sync or recovery of a lost Keystore key. An unreadable authenticated session snapshot is preserved and blocks replacement saves. An unreadable individual navigation-history file falls back to its saved URL without blocking unrelated saves.
 
 ## UI and platform scope
 
@@ -48,7 +48,7 @@ There are no iOS, iPadOS or Windows application builds. The Kotlin/JVM core and 
 
 ## Performance and validation
 
-Main-process PSS/CPU exclude separately hosted renderers. CPU can exceed 100% because the label uses one CPU core as 100%. Emulator instrumentation adds overhead. A memory sample is not a peak or a memory-leak diagnosis, and UI callback cadence is not a GPU or game-FPS measurement.
+Main-process PSS/CPU exclude separately hosted renderers. CPU can exceed 100% because the label uses one CPU core as 100%. Emulator instrumentation adds overhead. A memory sample is not a peak or a memory-leak diagnosis, and UI callback cadence is not a GPU or game-FPS measurement. Shared/isolated WebView renderer memory cannot be reliably attributed to individual games with the normal application APIs. A requested display refresh rate may be ignored by Android and does not control the game renderer. Thermal APIs can be unsupported or return no usable headroom; unknown values stay unavailable.
 
 Treat physical-device sustained performance, actual OS low-memory killing, long-session leak behavior, real-game network loss/reconnect and production-signed upgrade preservation as unverified unless the test report supplies matching evidence. Synthetic trim callbacks, Activity recreation and an upgrade using a debug signer answer narrower questions.
 
