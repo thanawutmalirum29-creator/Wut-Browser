@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Rect
 import android.os.Build
 import android.os.SystemClock
+import android.webkit.WebView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -205,13 +206,20 @@ class GamingControlsDeviceTest {
             assertEquals(fixture.pageUrl, before.getString("url"))
             val retainedBefore = main { engine.profiles.single { it.id == DEFAULT_PROFILE }.lastUrl }
             assertEquals("The owned opener establishes the retained site before its popup", fixture.pageUrl, retainedBefore)
-            tap(By.text("Open owned popup"), "open a popup with a real user gesture")
+            tapOwnedPopup(opener, fixture.pageUrl, openerDocument)
             waitFor("Popup is selected with the exact opener") {
                 main { engine.tabs.count { it.openerTabId == opener } == 1 && engine.tab(engine.selectedId)?.openerTabId == opener }
             }
             val popup = main { engine.tabs.single { it.openerTabId == opener }.id }
             ownedTabs += popup
             ready(popup, profileFixture = true)
+            val gesture = JSONObject(js(opener, "window.__wutOwnedPopupGesture"))
+            assertTrue("The popup button receives a trusted physical click", gesture.getBoolean("isTrusted"))
+            assertTrue("The physical click supplies browser user activation", gesture.getBoolean("userActivation"))
+            assertEquals("Exactly one popup click was delivered", 1, gesture.getInt("count"))
+            assertEquals(openerDocument, gesture.getString("documentId"))
+            assertEquals(fixture.pageUrl, gesture.getString("url"))
+            current.put("popupGesture", gesture)
             assertTrue(main { engine.isPopup(popup) })
             assertEquals(DEFAULT_PROFILE, main { requireNotNull(engine.tab(popup)).profileId })
             val opened = observation(popup, profileFixture = true)
@@ -404,6 +412,106 @@ class GamingControlsDeviceTest {
         assertTrue("Physical tap delivered: $description", device.click(control.bounds.centerX(), control.bounds.centerY()))
     }
 
+    /**
+     * WebView 124 can render the new document while its accessibility root omits every HTML
+     * descendant. The main CI failure retained both the actual pixels and that empty tree.
+     * Locate only this owned HTML button from its live layout, then send one native input.
+     * This does not invoke click()/window.open(), change zoom, scroll, reload, or retry input.
+     * Wut's native return controls continue to require their real accessibility nodes.
+     */
+    private fun tapOwnedPopup(id: String, expectedUrl: String, expectedDocument: String) {
+        val view = main { requireNotNull(engine.webView(id)) }
+        val visualReady = CountDownLatch(1)
+        main {
+            assertTrue("Owned WebView is attached and visible", view.isAttachedToWindow && view.isShown)
+            view.postVisualStateCallback(1, object : WebView.VisualStateCallback() {
+                override fun onComplete(requestId: Long) { visualReady.countDown() }
+            })
+        }
+        assertTrue("Owned document reached WebView's visual-state checkpoint", visualReady.await(10, TimeUnit.SECONDS))
+        assertEquals(expectedDocument, document(id, profileFixture = true))
+        assertEquals("null", js(id, """
+            (() => {
+              const button = document.getElementById('open-popup');
+              window.__wutOwnedPopupGesture = {count: 0};
+              button.addEventListener('click', event => {
+                window.__wutOwnedPopupGesture = {
+                  count: window.__wutOwnedPopupGesture.count + 1,
+                  isTrusted: event.isTrusted,
+                  userActivation: navigator.userActivation.isActive,
+                  documentId: window.profileDocumentId, url: location.href,
+                  clientX: event.clientX, clientY: event.clientY
+                };
+              }, {capture: true});
+              return null;
+            })()
+        """.trimIndent()))
+        capture("popup-before-gesture")
+        val dom = JSONObject(js(id, """
+            (() => {
+              const button = document.getElementById('open-popup');
+              const box = button.getBoundingClientRect(), viewport = visualViewport;
+              const style = getComputedStyle(button);
+              return {documentId: window.profileDocumentId, url: location.href,
+                tagName: button.tagName, className: button.constructor.name, id: button.id, text: button.textContent,
+                disabled: button.disabled, display: style.display, visibility: style.visibility,
+                opacity: Number(style.opacity), pointerEvents: style.pointerEvents,
+                rect: [box.left, box.top, box.right, box.bottom],
+                viewport: [viewport.offsetLeft, viewport.offsetTop, viewport.width, viewport.height],
+                hitTarget: document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2) === button};
+            })()
+        """.trimIndent()))
+        assertEquals(expectedUrl, dom.getString("url"))
+        assertEquals(expectedDocument, dom.getString("documentId"))
+        assertEquals("BUTTON", dom.getString("tagName"))
+        assertEquals("HTMLButtonElement", dom.getString("className"))
+        assertEquals("open-popup", dom.getString("id"))
+        assertEquals("Open owned popup", dom.getString("text"))
+        assertFalse(dom.getBoolean("disabled"))
+        assertTrue(dom.getBoolean("hitTarget"))
+        assertEquals("visible", dom.getString("visibility"))
+        assertTrue(dom.getString("display") != "none" && dom.getString("pointerEvents") != "none" && dom.getDouble("opacity") > 0)
+        val native = main {
+            assertSame(view, engine.webView(id))
+            assertEquals(expectedUrl, view.url)
+            assertTrue(view.isAttachedToWindow && view.isShown && view.hasWindowFocus())
+            val location = IntArray(2).also(view::getLocationOnScreen)
+            val rootLocation = IntArray(2).also(view.rootView::getLocationOnScreen)
+            val rootVisible = Rect()
+            assertTrue(view.getGlobalVisibleRect(rootVisible))
+            // getGlobalVisibleRect uses the root's coordinates, not the screen's.
+            val visible = Rect(rootVisible).apply { offset(rootLocation[0], rootLocation[1]) }
+            JSONObject().put("x", location[0]).put("y", location[1]).put("width", view.width).put("height", view.height)
+                .put("rootLocationOnScreen", JSONArray(rootLocation.toList()))
+                .put("rootVisible", JSONArray(listOf(rootVisible.left, rootVisible.top, rootVisible.right, rootVisible.bottom)))
+                .put("visible", JSONArray(listOf(visible.left, visible.top, visible.right, visible.bottom)))
+                .put("className", view.javaClass.name)
+        }
+        val rect = dom.getJSONArray("rect")
+        val viewport = dom.getJSONArray("viewport")
+        assertTrue((0..3).all { rect.getDouble(it).isFinite() && viewport.getDouble(it).isFinite() })
+        assertTrue(viewport.getDouble(2) > 0 && viewport.getDouble(3) > 0)
+        val scaleX = native.getInt("width") / viewport.getDouble(2)
+        val scaleY = native.getInt("height") / viewport.getDouble(3)
+        val bounds = Rect(
+            kotlin.math.ceil(native.getInt("x") + (rect.getDouble(0) - viewport.getDouble(0)) * scaleX).toInt(),
+            kotlin.math.ceil(native.getInt("y") + (rect.getDouble(1) - viewport.getDouble(1)) * scaleY).toInt(),
+            kotlin.math.floor(native.getInt("x") + (rect.getDouble(2) - viewport.getDouble(0)) * scaleX).toInt(),
+            kotlin.math.floor(native.getInt("y") + (rect.getDouble(3) - viewport.getDouble(1)) * scaleY).toInt(),
+        )
+        val visible = native.getJSONArray("visible").let { Rect(it.getInt(0), it.getInt(1), it.getInt(2), it.getInt(3)) }
+        assertTrue("The actual owned button is fully inside the visible WebView", !bounds.isEmpty && visible.contains(bounds))
+        assertEquals(context.packageName, device.currentPackageName)
+        current.put("popupButtonGeometry", JSONObject().put("dom", dom).put("native", native)
+            .put("scaleX", scaleX).put("scaleY", scaleY).put("visualStateCallbackCompleted", true))
+        actions.put(JSONObject().put("label", dom.getString("text")).put("className", dom.getString("className"))
+            .put("enabled", !dom.getBoolean("disabled")).put("clickable", dom.getBoolean("hitTarget"))
+            .put("checked", false).put("bounds", JSONArray(listOf(bounds.left, bounds.top, bounds.right, bounds.bottom)))
+            .put("observer", "owned_document_layout_and_hit_test").put("action", "tap")
+            .put("purpose", "open a popup with a real user gesture").put("replayed", false))
+        assertTrue("A single physical popup-button tap was delivered", device.click(bounds.centerX(), bounds.centerY()))
+    }
+
     private fun capture(name: String) {
         require(name == "failure" || name in CAPTURE_NAMES.getValue(caseKey))
         val relative = "gaming-controls/$caseKey-$name"
@@ -494,7 +602,7 @@ class GamingControlsDeviceTest {
         private val CAPTURE_NAMES = linkedMapOf(
             "fullscreen_choice" to listOf("picker-cancel", "unremembered-tabs", "picker-remember", "remembered-after-recreate"),
             "resource_warning" to listOf("warning-cancel", "warning-accept", "warning-accepted"),
-            "popup_return" to listOf("popup-return-banner", "popup-returned", "external-explanation"),
+            "popup_return" to listOf("popup-before-gesture", "popup-return-banner", "popup-returned", "external-explanation"),
         )
     }
 }
