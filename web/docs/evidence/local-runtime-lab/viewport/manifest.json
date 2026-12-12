@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "currentShell": "f1a18ac265fb3e88b4ef7626",
+  "historicalFailedShell": "2f852f0a6806a958158f4b65",
+  "scope": "Actual desktop engine viewport automation, not physical devices; retained native state; historical failure retained",
+  "files": [
+    {
+      "path": "probe.mjs",
+      "bytes": 10821,
+      "sha256": "554dfadfabe09529f6eef58a9b5e2d3ca7482f39890f744da88296f9036893d2"
+    },
+    {
+      "path": "README.md",
+      "bytes": 2868,
+      "sha256": "102f08482574cf7a01f5e04e2d74316d41ad781c923e3caaba4ea3b94cc68462"
+    },
+    {
+      "path": "failed-2f-report.json",
+      "bytes": 482345,
+      "sha256": "61134acb626906f8025b101662cb2d2283f9638370b0e657b6c24a20e19a58b5"
+    },
+    {
+      "path": "qualified-f1-report.json",
+      "bytes": 443875,
+      "sha256": "ccfe8f4f66b0beca26748b147a335285010728b131876773d610d81398494a04"
+    },
+    {
+      "path": "chromium-th-375.png",
+      "bytes": 76968,
+      "sha256": "cd141a7f8e6ecc322a86f66750d4b27c668c54567cf474cfbc35d0144b0fd0cc"
+    },
+    {
+      "path": "chromium-en-375.png",
+      "bytes": 95242,
+      "sha256": "24c8de823290b716cfae944f3da81f39c936e3d179686f153221184b16bdae74"
+    }
+  ]
+}
