@@ -36,6 +36,8 @@ class SessionStore(context: Context) {
     private val main = Handler(Looper.getMainLooper())
     var onStorageError: ((String) -> Unit)? = null
     val storageError: String? get() = worker.storageError
+    /** Read after load/loadAsync: a failed snapshot read must not be mistaken for new defaults. */
+    val snapshotReadable: Boolean get() = !worker.writesBlocked
 
     /** Blocking compatibility API for instrumentation/worker callers. Prefer loadAsync in UI. */
     fun load(): BrowserSnapshot = worker.call { readSnapshot() }
@@ -232,6 +234,11 @@ class SessionStore(context: Context) {
             put("customResidentCap", snapshot.settings.customResidentCap.coerceIn(1, 16))
             put("reduceBrowserEffects", snapshot.settings.reduceBrowserEffects)
             put("prefer60HzDisplay", snapshot.settings.prefer60HzDisplay)
+            put("network", JSONObject().apply {
+                put("mode", snapshot.settings.network.mode.name)
+                put("proxyHost", snapshot.settings.network.proxyHost)
+                put("proxyPort", snapshot.settings.network.proxyPort)
+            })
         })
     }
 
@@ -257,6 +264,28 @@ class SessionStore(context: Context) {
         } }.distinctBy { it.id }
         val settings = json.optJSONObject("settings") ?: JSONObject()
         val mode = runCatching { PerformanceMode.valueOf(settings.optString("performanceMode", "AUTO")) }.getOrDefault(PerformanceMode.AUTO)
+        val savedNetwork = settings.optJSONObject("network")
+        // Old releases have no network field. Unknown/newer or malformed configurations must
+        // never silently fall back to a different route and bypass the user's chosen proxy.
+        val network = if (!settings.has("network")) NetworkSettings()
+        else if (savedNetwork == null) NetworkSettings(mode = NetworkMode.UNAVAILABLE)
+        else {
+            val savedMode = runCatching { NetworkMode.valueOf(savedNetwork.getString("mode")) }.getOrDefault(NetworkMode.UNAVAILABLE)
+            val savedHost = savedNetwork.opt("proxyHost") as? String
+            val rawPort = savedNetwork.opt("proxyPort")
+            // optInt coerces fractions/strings and can wrap large numbers; never let a malformed
+            // port select a different valid proxy endpoint. Our schema writes an integer only.
+            val savedPort = when (rawPort) {
+                is Int -> rawPort.takeIf { it in 1..65535 }
+                is Long -> rawPort.takeIf { it in 1L..65535L }?.toInt()
+                else -> null
+            }
+            NetworkSettings(
+                mode = if (savedMode == NetworkMode.MANUAL_PROXY && (savedHost == null || savedPort == null)) NetworkMode.UNAVAILABLE else savedMode,
+                proxyHost = savedHost.orEmpty(),
+                proxyPort = savedPort ?: 0,
+            )
+        }
         return BrowserSnapshot(tabs = parsedTabs, profiles = parsedProfiles,
             favorites = (0 until favorites.length()).mapNotNull { index -> favorites.getJSONObject(index).let {
                 val url = UrlPolicy.normalize(it.getString("url"))
@@ -270,7 +299,8 @@ class SessionStore(context: Context) {
                 protectTabs = settings.optBoolean("protectTabs", true), thirdPartyCookies = settings.optBoolean("thirdPartyCookies"),
                 customResidentCap = settings.optInt("customResidentCap", 4).coerceIn(1, 16),
                 reduceBrowserEffects = settings.optBoolean("reduceBrowserEffects"),
-                prefer60HzDisplay = settings.optBoolean("prefer60HzDisplay")),
+                prefer60HzDisplay = settings.optBoolean("prefer60HzDisplay"),
+                network = network),
             selectedTabId = json.optString("selected").takeIf { selected -> parsedTabs.any { it.id == selected } }
                 ?: parsedTabs.firstOrNull()?.id)
     }
