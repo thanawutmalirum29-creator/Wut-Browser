@@ -1,5 +1,21 @@
 # Web 0.2.0 preview acceptance — 13 December 2026
 
+## Newly completed duration and local crash results — 05:50 Asia/Bangkok
+
+The independent f1 sixty-minute job passed3,555 assertions over3,600,722.612528ms; the b8 120-minute job passed6,463 over7,200,710.510524999ms. Root reviewed fresh GitHub job/commit/artifact data, original ZIPs and all1,502 native save files, with54f1/38b8 exact distribution files. [Original evidence and root review](../../docs/evidence/runtime-duration-60-120-20261213/README.md). f1 now has30/60 accepted; its independent120-minute result is still pending. b8 now has30/60/120 independently completed, never substituted for f1.
+
+The local owned Chromium crash test subsequently passed78 after correcting the native fieldset selection readiness observation within the original deadline. It verifies acknowledged IDB/OPFS data after one identity-checked owned SIGKILL and a new browser process. OriginalFAILED62 remains unchanged. [Full source-bound evidence, root and peer reviews](../../docs/evidence/runtime-crash-recovery-local-78/README.md). Remote isolated CI is pending; no power-loss/OS-reboot/physical-Apple/live-heap qualification is claimed.
+
+The combined Library Backup and Download candidate built66files once, but its fresh browser gates have not been accepted. Existing isolated feature results do not qualify this combination. Historical checkpoints below keep the status as observed at their timestamp.
+
+## Completed duration and isolated backup evidence — 05:35 Asia/Bangkok
+
+The f1 independent30-minute job passed2,085 assertions over1,800,708.696596ms with30 checkpoints/240timed saves. The released b8 independent60-minute job passed3,523 over3,600,719.572076ms with60 checkpoints/480timed saves. [Source-bound evidence and root archive/native-save review](../../docs/evidence/runtime-duration-20261213/README.md) preserve each exact product separately. f1 independent60/120 and b8 independent120 remain pending at this checkpoint; there is still no formal web-v0.2.1 release/tag.
+
+The isolated [Library backup CI49033743972](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49033743972) passed4/4 with2,020 assertions (1,818behavior+202source checks), native atomic restoration/conflict handling and24viewport/language cases. [Complete archive and root review](../../docs/evidence/library-backup-ci-49033743972/README.md) do not claim Product integration, physical Safari/iOS, positive BFCache restoration or external game session backup.
+
+Download integration retains FAILED271/178/384 and separately passed targeted107; its full published-source CI and Preview are pending. A new actual sandboxed Chromium crash test performed one owned SIGKILL, then restored Library data, but FAILED62 at the VFS UI row assertion. Native post-crash OPFS readback was not yet reached, so crash recovery is not yet qualified. Historical results below keep their original scope.
+
 ## Current 0.2.1 functional gate and pending duration gate
 
 Exact main **f99739f58ff2beb8272486852b834b27b738c433** passed [WebCI49030758487](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49030758487)5/5 and [prototypeCI49030758401](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49030758401)4/4. The original nine ZIPs have1,713 members; evidence review checks37Web+15prototype browser reports, two host suites and54distribution files against the immutable f1 Preview. [Final main evidence](../../docs/evidence/local-runtime-lab-main-ci-49030758487/README.md) distinguishes actual raw reports from compact archive counts and repeated source checks.
