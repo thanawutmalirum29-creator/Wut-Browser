@@ -1,6 +1,28 @@
-# Wut Browser v0.1.1 — actual verification record
+# Wut Browser — actual verification record
 
 Date: 2026-12-12 (Asia/Bangkok). This report separates executed checks from planned or unavailable validation. A compiled test is not a passed device test.
+
+## Current release and v0.1.3 acceptance status
+
+**v0.1.2 is published as an experimental preview. v0.1.3 remains under acceptance testing.** Read [PROJECT_STATUS.md](../PROJECT_STATUS.md) for the latest immutable source and run identifiers; the older v0.1.1 evidence below is retained as history.
+
+| Scope | Executed result |
+| --- | --- |
+| Published v0.1.2 exact-source CI | [48985050071](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48985050071): JVM37 passed, lint0 errors, full instrumentation38 =32 passed/6 phase or optional skips/0 failed; network12/12; EN/TH controls and same-source/actual-source migration phases passed. |
+| v0.1.2 production signer/update | [48986475735](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48986475735): actual published signed v0.1.1/code2 → signed v0.1.2/code3 in-place update passed. Old-APK seed, fresh-process preflight and installed-candidate verification retained Cookies/localStorage/IndexedDB/CacheStorage through actual UI. No test APK was installed in this production gate. |
+| v0.1.3 build after JSON reader repair | [48993579257](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48993579257), head `059170aa`: build/JVM41 passed, lint0 errors/46 warnings/1 hint. This is not a full-run pass. |
+| v0.1.3 canonical full suite already executed | [48991152329](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48991152329), source `207e1ef3`, API37/WebView145.0.7632.218:55 cases =47 passed/8 phase or optional skips/0 failed/0 incomplete. All five independent-session cases, both native clear/delete cases,11 encrypted SessionStore cases and EN/TH profile controls passed. A later profile-upgrade seed assertion failed before data seeding because equivalent JSON URL encodings were compared literally; that run did not pass overall. |
+| Older-provider v0.1.3 regression | API35/WebView124.0.6367.219 in run48991152329:30 cases =28 passed/2 unsupported scoped-operation skips/0 failed. In newer run48993579257:27 passed/2 skips/1 UiAutomator stale-node failure in English profile UI before Thai was reached. The four selected independent-session cases passed again. The failure is preserved and a bounded observer repair is being reviewed. |
+| Eight-profile process and upgrade | Run48993579257 canonical completed its full suite55=47 passed/8 phase or optional skips/0 failed, then profile4→5, actual published-source3→4 and ordinary4→5. The eight-profile result records exact IDs, all five stores, retained closed profile, exact pending deletion and unknown-profile preservation, with three distinct phase PIDs. Its artifact16625861156 is retained for exact-source verification. Overall workflow acceptance remains blocked by the separate API35 UI observation failure. |
+| Signed v0.1.3 production update | Pending full PR acceptance, exact-main CI and the production v0.1.2→v0.1.3 gate. No signed v0.1.3 release claim yet. |
+
+The successful canonical independent-session matrix used **shared and independent 2/4/8 resident WebViews**,100 switches per population (600 total), exact native profile identities and the same owned HTTPS origin and storage keys. Cookies, localStorage, IndexedDB, CacheStorage and Service Worker behavior were checked with fresh worker challenges; SessionStorage/document identity was checked only while those documents remained alive. Synthetic HttpOnly-auth logout revoked only the intended profile's account. Actual user-gesture popups shared their opener's profile as documented. Close/reopen retained the stored profile; duplicate created a fresh one.
+
+Native clear tests executed twice with distinct journal tokens and checked durable completion before success callbacks. Other profiles retained their markers. Loaded-profile deletion remained pending until its exact requested ID could be processed safely; unknown native profiles were retained. UI tests cancel destructive confirmations and separately prove that a provider's disabled clear control does nothing; those UI tests do not substitute for native operation tests.
+
+The matched matrix and process-attributed RAM observations are described in [RAM_CPU_REPORT.md](RAM_CPU_REPORT.md). One/two-pane rendering passed; a requested four-pane configuration was limited to two by the measured budget. This is not a four-pane-rendering pass. Physical-device heat/low-memory kills,30/60/120-minute gameplay and fully authenticated Wolvesville behavior remain untested. No game-RAM or FPS improvement is claimed.
+
+## Historical v0.1.1 evidence
 
 ## Local v0.1.1 checks
 

@@ -1,6 +1,29 @@
 # RAM and CPU evidence
 
-## Current conclusion
+## Independent-session observations — 12 December 2026
+
+[CI48991152329](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48991152329), source `207e1ef3b7a839a1111c8ac506f89369db63998b`, ran the matched profile matrix on API37/WebView145.0.7632.218, Google APIs x86_64, Pixel2 emulator, configured4096M RAM. Its canonical full suite passed47 of55 with8 phase/optional skips; a later separate profile-upgrade seed failed before data writes. These measurements belong to the successful matrix, **not to an overall successful release run**.
+
+Every row used the same owned HTTPS fixture and100 tab switches, checked exact profile/document/storage identities, and had measured NORMAL pressure with all requested2/4/8 views resident. The sample joins main-process PSS and only renderers whose live service binding, PID/process identity and meminfo identity agree. MiB divides Android's reported KB by1024.
+
+| Profile arrangement | Resident views | App plus instrumentation PSS, MiB | Attributed renderer PSS, MiB | Observed sum, MiB | Attributed renderer PIDs |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Shared | 2 | 263.38 | 121.52 | 384.90 | 3 |
+| Shared | 4 | 279.50 | 83.05 | 362.54 | 1 |
+| Shared | 8 | 272.20 | 86.77 | 358.97 | 1 |
+| Independent | 2 | 272.18 | 123.77 | 395.96 | 3 |
+| Independent | 4 | 274.22 | 127.72 | 401.94 | 4 |
+| Independent | 8 | 278.48 | 185.17 | 463.66 | 8 |
+
+The underlying KB tuples `(main, renderer, sum)` are `(269700,124437,394137)`, `(286203,85043,371246)`, `(278732,88853,367585)`, `(278714,126744,405458)`, `(280798,130786,411584)`, `(285168,189616,474784)`. Raw process lists, service bindings and per-PID meminfo files were independently reconciled with all60 collected inputs.
+
+These are sequential warm-process observations, with instrumentation and measurement overhead, allocator/cache history and some previously bound renderer processes. Thus two resident views can have three attributed renderer PIDs. The sum covers only processes verified by the collector; it is not total device RAM, every possible WebView cost, a peak, or the cost of a particular tab. The higher eight-profile observation demonstrates additional measured memory in this workload. It does not establish a fixed per-profile cost or any game-memory saving.
+
+Device `totalMem` was4,103,208,960 bytes, with available memory approximately1.994–2.153GB across samples. Those OS-wide figures are separate from the process PSS columns. Native thermal status was0; headroom0.9033333659 remained below the observed LIGHT threshold0.9333333373 (MODERATE0.9666666389,SEVERE1.0). [THERMAL_CALIBRATION.md](THERMAL_CALIBRATION.md) explains validation and fallback. No emulator exemption or test replacement of the measured pressure was used.
+
+One/two-pane changes passed with persistent document identities. A four-pane request admitted two because the measured pane budget was two. The critical-pressure fixture test preserved both protected game-marked documents and their stores while reclaiming an ordinary view; its policy input was controlled and is not evidence of an actual OS low-memory kill. **Actual Wolvesville gameplay, physical-device memory/heat, sustained sessions, battery gain, game FPS and game RAM reductions remain unmeasured.**
+
+## Historical v0.1.0/v0.1.1 conclusion
 
 Both the v0.1.0 baseline and the adaptive v0.1.1 controlled suite have usable measurements from actual Android emulator runs. The ordinary adaptive suite passed 17 cases. A first source-migration attempt stopped at the old baseline's CacheStorage preflight; a separately recorded targeted follow-up passed that preflight and the actual v0.1.0 → v0.1.1 migration under a documented teardown-grace condition. One official Wolvesville URL navigation also passed its loading checks, with the screenshot still showing **“Loading sounds.”** **No RAM reduction, CPU improvement, battery saving, thermal improvement or game-FPS gain is claimed.**
 
