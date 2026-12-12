@@ -2,12 +2,13 @@ import './style.css';
 import { createLauncherStore, validateUrl } from './model';
 import { APP_VERSION, createPwaController } from './pwa';
 import { copy, type CopyKey, type Language } from './i18n';
+import type { DiagnosticController } from './diagnostics/panel';
 
 const REPO = 'https://github.com/thanawutmalirum29-creator/Wut-Browser';
 const store = createLauncherStore();
 const pwa = createPwaController();
 type Card = (typeof store.state.cards)[number];
-type View = 'home' | 'library' | 'history' | 'workspace' | 'settings';
+type View = 'home' | 'library' | 'history' | 'workspace' | 'settings' | 'diagnostics';
 let view: View = 'home';
 let filter: 'all' | 'favorites' = 'all';
 let shown = 24;
@@ -17,6 +18,7 @@ let historySignature = '';
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 let dragId: string | null = null;
 let lastFocus: HTMLElement | null = null;
+let diagnosticPanel: DiagnosticController | null = null;
 let dialogAction: ((form: FormData) => void | Promise<void>) | null = null;
 const panes = new Map<string, HTMLElement>();
 const darkQuery = matchMedia('(prefers-color-scheme: dark)');
@@ -67,11 +69,12 @@ $('#app').innerHTML = `<div class="shell">
         <div class="section-heading"><div>${text('settings', 'h2')}${text('settingsHint', 'p')}</div></div>
         <div class="panel settings-grid"><div class="field"><label for="language" data-i18n="language"></label><select id="language"><option value="th">ไทย</option><option value="en">English</option></select></div><div class="field"><label for="theme" data-i18n="theme"></label><select id="theme">${option('system','system')}${option('dark','dark')}${option('light','light')}</select></div><div class="field"><label for="performance" data-i18n="performance"></label><select id="performance">${option('auto','auto')}${option('battery','batterySaver')}${option('balanced','balanced')}${option('performance','performanceMode')}</select>${text('performanceHint','small')}</div><div class="field"><label data-i18n="savedLabel"></label><p id="saved-count"></p>${text('noExternalControl','small')}</div></div>
         <div class="panel">${text('capabilitiesTitle','h3')}<dl class="metrics"><div class="metric">${text('hardware','dt')}<dd id="metric-cores"></dd></div><div class="metric">${text('deviceMemory','dt')}<dd id="metric-memory"></dd></div><div class="metric">${text('visibility','dt')}<dd id="metric-visibility"></dd></div><div class="metric">${text('effects','dt')}<dd id="metric-effects"></dd></div><div class="metric">${text('battery','dt')}<dd id="metric-battery"></dd></div></dl>${text('performanceLimit','p','class="hint"')}</div>
-        <div class="panel">${text('pwaTitle','h3')}<p id="pwa-status" class="hint"></p><div class="row pwa-actions"><button id="install-settings" hidden>${text('install')}</button><button id="check-update">${text('checkUpdate')}</button><button data-update id="apply-update" hidden>${text('updateNow')}</button></div>${text('installGuide','p','class="hint"')}</div>
+        <div class="panel" id="install-panel">${text('pwaTitle','h3')}<p id="install-context" role="status"></p><p id="install-reported" class="hint" hidden data-i18n="installReported"></p><p id="pwa-status" class="hint"></p><div class="row pwa-actions"><button id="install-settings" hidden>${text('install')}</button><button id="check-update">${text('checkUpdate')}</button><button data-update id="apply-update" hidden>${text('updateNow')}</button></div>${text('installUnknown','p','class="hint"')}<details id="apple-install-help"><summary data-i18n="appleInstallTitle"></summary><ol class="help-list"><li data-i18n="appleInstallOpen"></li><li data-i18n="appleInstallShare"></li><li data-i18n="appleInstallAdd"></li><li data-i18n="appleInstallWebApp"></li><li data-i18n="appleInstallLaunch"></li></ol>${text('appleInstallLimits','p','class="hint"')}<a href="https://support.apple.com/guide/iphone/iphea86e5236/ios" target="_blank" rel="noopener noreferrer" data-i18n="appleInstallSource"></a> · <a href="https://support.apple.com/guide/ipad/ipad8f1f7a29/ipados" target="_blank" rel="noopener noreferrer" data-i18n="appleInstallIpadSource"></a></details>${text('installGuide','p','class="hint"')}<p class="link-line"><button id="diagnostics-link" type="button" data-i18n="diagnostics"></button></p>${text('diagnosticsHint','p','class="hint"')}</div>
         <div class="panel">${text('sessionTitle','h3')}${text('sessionBody','p','class="hint"')}<p class="link-line"><a href="${REPO}/tree/feature/web-edition/extensions/firefox-containers" target="_blank" rel="noopener noreferrer" data-i18n="extension"></a></p></div>
         <div class="panel"><div class="row"><button id="export-data">${text('export')}</button><button id="import-data">${text('import')}</button><input id="import-file" type="file" accept="application/json,.json" hidden></div>${text('importHint','p','class="hint"')}</div>
         <div class="panel">${text('knownLimits','h3')}${text('limitsIntro','p','class="hint"')}<ul class="help-list"><li data-i18n="wolvesvilleLimit"></li><li data-i18n="mobileLimit"></li><li data-i18n="keyboard"></li></ul><div class="row"><a class="button" href="${REPO}/tree/feature/web-edition/web/docs" target="_blank" rel="noopener noreferrer" data-i18n="guide"></a><a class="button" href="${REPO}/releases" target="_blank" rel="noopener noreferrer" data-i18n="android"></a></div></div>
       </section>
+      <section data-views="diagnostics" hidden><div id="diagnostic-panel"></div></section>
       <footer>${text('footer')}<span><a href="${REPO}" target="_blank" rel="noopener noreferrer" data-i18n="source"></a> · ${text('footerScope')}</span></footer>
     </main>
   </div></div><button class="float-controls icon" id="float-top" aria-label="${esc(t('toTop'))}" hidden>↑</button><div id="toast" class="toast" role="status" hidden></div><dialog id="dialog"><form id="dialog-form"></form></dialog>`;
@@ -210,6 +213,7 @@ function applyPresentation(): void {
   document.documentElement.dataset.reduced = String(reducedEffects());
   document.documentElement.dataset.visible = String(!document.hidden);
   document.documentElement.lang = lang;
+  diagnosticPanel?.setLanguage(lang);
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', resolved === 'dark' ? '#101118' : '#f4f3fa');
   document.querySelectorAll<HTMLElement>('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n as CopyKey); });
   $<HTMLInputElement>('#address').placeholder = t('addressPlaceholder');
@@ -252,11 +256,13 @@ async function readBattery(): Promise<void> {
 
 function renderPwa(): void {
   const s = pwa.state;
-  $('#install-top').hidden = !s.installAvailable || s.installed;
-  $('#install-settings').hidden = !s.installAvailable || s.installed;
+  $('#install-top').hidden = !s.installAvailable || s.context.runningAsApp || s.installationReported;
+  $('#install-settings').hidden = !s.installAvailable || s.context.runningAsApp || s.installationReported;
   $('#update-banner').hidden = !s.updateAvailable || dismissedUpdate;
   $('#apply-update').hidden = !s.updateAvailable;
-  $('#pwa-status').textContent = [s.installed ? t('installed') : '', s.offlineReady ? t('offlineReady') : t(s.supported ? 'offlinePreparing' : 'offlineUnavailable'), s.error ?? ''].filter(Boolean).join(' · ');
+  $('#install-context').textContent = t(s.context.runningAsApp ? 'installContextApp' : s.context.fullscreenElement || s.context.displayMode === 'fullscreen' ? 'installContextFullscreen' : s.context.displayMode === 'browser' ? 'installContextBrowser' : 'installContextUnknown');
+  $('#install-reported').hidden = !s.installationReported;
+  $('#pwa-status').textContent = [s.offlineReady ? t('offlineReady') : t(s.supported ? 'offlinePreparing' : 'offlineUnavailable'), s.error ?? ''].filter(Boolean).join(' · ');
   $<HTMLButtonElement>('#check-update').disabled = !s.supported;
 }
 
@@ -383,7 +389,20 @@ $('#fullscreen').addEventListener('click',()=>{const action=document.fullscreenE
 document.addEventListener('fullscreenchange',applyPresentation);
 $('#update-later').addEventListener('click',()=>{dismissedUpdate=true;renderPwa();});
 $('#check-update').addEventListener('click',async()=>{toast(t('checkingUpdate'));try{await pwa.checkForUpdate();dismissedUpdate=false;renderPwa();toast(t(pwa.state.updateAvailable?'updateReady':'noUpdate'));}catch{toast(t('updateFailed'));}});
-for(const selector of ['#install-top','#install-settings']) $(selector).addEventListener('click',async()=>{try{if(!await pwa.requestInstall())toast(t('installDeclined'));}catch{toast(t('offlineUnavailable'));}});
+$('#diagnostics-link').addEventListener('click', async () => {
+  const button = $<HTMLButtonElement>('#diagnostics-link');
+  if (button.disabled) return;
+  button.disabled = true;
+  try {
+    if (!diagnosticPanel) {
+      const { mountDiagnostics } = await import('./diagnostics/panel');
+      diagnosticPanel = mountDiagnostics($('#diagnostic-panel'), { language: store.state.settings.lang, onClose: () => navigate('settings') });
+    }
+    navigate('diagnostics');
+  } catch { toast(t('diagnosticsUnavailable')); }
+  finally { button.disabled = false; }
+});
+for(const selector of ['#install-top','#install-settings']) $(selector).addEventListener('click',async()=>{try{toast(t(await pwa.requestInstall()?'installAccepted':'installDeclined'));}catch{toast(t('offlineUnavailable'));}});
 $('#export-data').addEventListener('click',async()=>{
   try { const data=await store.exportData(); const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const href=URL.createObjectURL(blob);const a=document.createElement('a');a.href=href;a.download=`wut-launcher-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(href),1000); }
   catch {toast(t('storageProblem'));}

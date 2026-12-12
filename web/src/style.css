@@ -30,6 +30,7 @@ small { font-size: 12px; }
 .skip-link { position: fixed; top: -80px; left: 16px; z-index: 100; padding: 12px; background: var(--surface); }
 .skip-link:focus { top: 12px; }
 .shell { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 100dvh; }
+.shell { min-height: 100vh; min-height: 100dvh; padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
 .rail { position: sticky; top: 0; align-self: start; height: 100dvh; display: flex; flex-direction: column; gap: 32px; padding: max(30px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom)); border-right: 1px solid var(--line); background: var(--surface); }
 .brand { display: flex; align-items: center; gap: 12px; color: var(--text); text-decoration: none; }
 .brand-mark { display: inline-flex; align-items: center; justify-content: center; width: 41px; height: 41px; border-radius: 13px; background: var(--accent); color: #101118; font-size: 25px; font-weight: 900; letter-spacing: -.12em; padding-right: 3px; }
@@ -48,6 +49,9 @@ small { font-size: 12px; }
 .top-actions { justify-content: end; }
 .filter-row { margin-bottom: 16px; }
 .pwa-actions { margin: 16px 0; }
+#install-panel > p { margin-top: 12px; }
+#apple-install-help { margin: 18px 0; padding: 14px; border: 1px solid var(--line); border-radius: 12px; }
+#apple-install-help summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
 .link-line { margin-top: 14px; }
 .version { border: 1px solid var(--line); color: var(--muted); font-size: 11px; border-radius: 20px; padding: 3px 10px; white-space: nowrap; }
 main { max-width: 1520px; margin: auto; padding: 36px clamp(20px, 4vw, 60px) 64px; }
@@ -131,3 +135,11 @@ html[data-reduced='true'] *, html[data-visible='false'] * { animation: none !imp
 @media(min-width: 761px) { .mobile-brand { display: none; } }
 @media(max-width: 380px) { .metrics { grid-template-columns: 1fr; } .topbar .eyebrow { max-width: 140px; } }
 @media(orientation: landscape) and (max-height: 550px) { .rail nav { padding-bottom: 4px; } .pane iframe { min-height: 260px; } dialog { max-height: 92dvh; } }
+
+/* Keep controls within the browser-reported safe area in either orientation. */
+input, select, textarea { font-size: max(16px, 1em); }
+.topbar { padding-top: max(18px, env(safe-area-inset-top, 0px)); }
+dialog { overflow: auto; overscroll-behavior: contain; max-width: min(520px, calc(100vw - 32px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))); max-height: calc(100dvh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
+@media(max-width: 1050px) and (min-width: 761px) { .rail { padding-top: max(24px, env(safe-area-inset-top, 0px)); padding-bottom: max(24px, env(safe-area-inset-bottom, 0px)); } }
+@media(max-width: 760px) { .rail nav { padding-left: calc(5px + env(safe-area-inset-left, 0px)); padding-right: calc(5px + env(safe-area-inset-right, 0px)); } }
+@media(orientation: landscape) and (max-height: 550px) { .rail nav { padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px)); } }

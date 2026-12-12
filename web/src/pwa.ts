@@ -1,7 +1,9 @@
+import { observeInstallContext, readInstallContext, type InstallContext } from './install-context';
+
 declare const __APP_VERSION__: string;
 export const APP_VERSION = __APP_VERSION__;
 export interface PwaState {
-  supported: boolean; offline: boolean; offlineReady: boolean; installed: boolean;
+  supported: boolean; offline: boolean; offlineReady: boolean; context: InstallContext; installationReported: boolean;
   installAvailable: boolean; updateAvailable: boolean; activating: boolean; error: string | null;
 }
 type InstallEvent = Event & { prompt(): Promise<void>; userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }> };
@@ -14,10 +16,9 @@ export interface PwaController {
   checkForUpdate(): Promise<void>; activateUpdate(): Promise<boolean>; requestInstall(): Promise<boolean>; close(): void;
 }
 export function createPwaController(): PwaController {
-  const standalone = matchMedia('(display-mode: standalone)');
   let state: PwaState = { supported: 'serviceWorker' in navigator && window.isSecureContext,
     offline: !navigator.onLine, offlineReady: false,
-    installed: standalone.matches || (navigator as Navigator & { standalone?: boolean }).standalone === true,
+    context: readInstallContext(), installationReported: false,
     installAvailable: false, updateAvailable: false, activating: false, error: null };
   const listeners = new Set<() => void>();
   let registration: ServiceWorkerRegistration | null = null, deferredInstall: InstallEvent | null = null, closed = false;
@@ -91,9 +92,16 @@ export function createPwaController(): PwaController {
   }
   listen(window, 'online', () => { publish({ offline: false }); void verifyOffline(); });
   listen(window, 'offline', () => { publish({ offline: true }); void verifyOffline(); });
-  listen(standalone, 'change', () => publish({ installed: standalone.matches || state.installed }));
-  listen(window, 'beforeinstallprompt', event => { event.preventDefault(); deferredInstall = event as InstallEvent; publish({ installAvailable: true }); });
-  listen(window, 'appinstalled', () => { deferredInstall = null; publish({ installed: true, installAvailable: false }); });
+  removers.push(observeInstallContext(context => publish({ context })));
+  listen(window, 'beforeinstallprompt', event => {
+    const candidate = event as Partial<InstallEvent>;
+    if (typeof candidate.prompt !== 'function' || typeof candidate.userChoice?.then !== 'function') return;
+    event.preventDefault(); deferredInstall = event as InstallEvent; publish({ installAvailable: true });
+  });
+  listen(window, 'appinstalled', () => {
+    deferredInstall = null;
+    publish({ context: readInstallContext(), installationReported: true, installAvailable: false });
+  });
   const ready = (async () => {
     if (!state.supported) return;
     if (import.meta.env.DEV) { publish({ error: 'Offline installation is available in the production build.' }); return; }
