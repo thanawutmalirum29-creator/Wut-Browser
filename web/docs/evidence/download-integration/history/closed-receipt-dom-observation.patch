@@ -1,0 +1,11 @@
+--- failed178/web/tests/local-runtime-downloads.mjs
++++ candidate/web/tests/local-runtime-downloads.mjs
+@@ -69,7 +69,7 @@
+    check((await workers(downloads)).some(w=>w.terminateCalls===1&&w.messages.some(m=>m.type==='result'&&m.trusted&&m.workerId===first.workerId)),'actual trusted Worker result/termination witness');
+    const beforeCloseRows=await downloadRows(downloads),beforeCloseRequests=host.requests.length,beforeCloseWorkers=await workers(downloads);
+    await downloads.locator('#close-all').click();await wait(async()=>await downloads.locator('#status').getAttribute('data-state')==='closed'&&await downloads.locator('#reopen-manager').isEnabled(),'actual close completed before explicit reopen admission');
+-   const closedSnapshot=JSON.parse(await downloads.locator('#events').innerText());eq([closedSnapshot.closed,closedSnapshot.entries.length],[true,0],'old manager actually closed with no pending entry');
++   row.closeObservation=await downloads.locator('#events').evaluate(node=>({textContent:node.textContent,innerText:node.innerText,detailsOpen:node.closest('details')?.open??null}));const closedSnapshot=JSON.parse(row.closeObservation.textContent);eq([closedSnapshot.closed,closedSnapshot.entries.length],[true,0],'old manager actually closed with no pending entry');
+    eq(await downloadRows(downloads),beforeCloseRows,'closing retains all durable jobs and prior receipts');eq(await workers(downloads),beforeCloseWorkers,'close creates no new Worker');eq(host.requests.length,beforeCloseRequests,'close makes no automatic network request');
+    await downloads.locator('#reopen-manager').click();await ready(downloads);eq(await downloads.locator('#reopen-manager').isHidden(),true,'reopened manager replaces only the completed controller');
+    eq(await downloadRows(downloads),beforeCloseRows,'explicit reopen preserves exact durable bytes and stages');eq(await workers(downloads),beforeCloseWorkers,'reopen reads data without starting any Worker');eq(host.requests.length,beforeCloseRequests,'reopen performs no automatic fetch');

@@ -1,0 +1,440 @@
+--- first/web/tests/local-runtime-download-fixture.mjs
++++ candidate/web/tests/local-runtime-download-fixture.mjs
+@@ -8,8 +8,8 @@
+ // Actual bounded HTTP encoders and streams for two owned catalog files. No
+ // browser Fetch/Response/IDB values are replaced by fabricated successful data.
+ export async function downloadOrigin(initial) {
+-  let build = initial;
+-  const queue = [], requests = [], sockets = new Set();
++  let build = initial, downloadFailure = null;
++  const queue = [], requests = [], faults = [], sockets = new Set();
+   const mime = { '.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.wasm':'application/wasm','.png':'image/png','.svg':'image/svg+xml' };
+   const server = createServer(async (req, res) => {
+     const serving = build, url = new URL(req.url, 'http://127.0.0.1');
+@@ -19,6 +19,11 @@
+     if (req.method!=='GET' || url.search) { res.writeHead(404).end(); return; }
+     const file = url.pathname==='/' ? 'index.html' : url.pathname.endsWith('/') ? url.pathname.slice(1)+'index.html' : url.pathname.slice(1);
+     if (!serving.files.some(entry=>entry.path===file)) { event.status=404;res.writeHead(404).end();return; }
++    if (url.pathname === downloadFailure) {
++      downloadFailure = null; event.status = 503; event.mode = 'owned-initial-download-http503'; faults.push(event);
++      res.writeHead(503, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
++      res.end('<!doctype html><html><title>Owned initial Download HTTP 503 fixture</title><body><h1>Owned unavailable response</h1></body></html>'); return;
++    }
+     try {
+       const source = await readFile(join(serving.snapshot,file));
+       res.setHeader('Content-Type',mime[extname(file)]??'application/octet-stream');
+@@ -57,8 +62,9 @@
+   });
+   server.on('connection',socket=>{sockets.add(socket);socket.once('close',()=>sockets.delete(socket));});
+   await new Promise(done=>server.listen(0,'127.0.0.1',done));const port=server.address().port;
+-  return {origin:'http://127.0.0.1:'+port,requests,
+-    setBuild(next){assert.equal(queue.length,0,'no queued response crosses build update');build=next;},
++  return {origin:'http://127.0.0.1:'+port,requests,faults,
++    setBuild(next){assert.equal(queue.length,0,'no queued response crosses build update');assert.equal(downloadFailure,null,'armed fault cannot cross build update');build=next;},
++    failDownloadOnce(path){assert.match(path,/^\/local-runtime\/[a-f0-9]{24}\/download-manager\/$/);assert.equal(downloadFailure,null,'previous actual HTTP fault consumed');downloadFailure=path;},
+     next(mode){assert(['br','gzip','deflate','br-overflow','gzip-short','deflate-corrupt','identity-hold','identity-range','gzip-hold'].includes(mode));assert.equal(queue.length,0,'prior explicit response consumed');queue.push(mode);},
+     get queued(){return queue.length;},get listening(){return server.listening;},
+     async stop(){if(server.listening)await new Promise(done=>{server.close(done);for(const socket of sockets)socket.destroy();});},
+--- first/web/tests/local-runtime-download-update.mjs
++++ candidate/web/tests/local-runtime-download-update.mjs
+@@ -2,19 +2,19 @@
+ 
+ // Existing actual f1 bytes are supplied by the caller, not synthesized by
+ // changing a version string. A second old page must retain its native objects.
+-export async function qualifyDownloadUpdate({ context, host, baseline, candidate, eq, check }) {
++export async function qualifyDownloadUpdate({ context, host, baseline, candidate, eq, check, observation }) {
+   host.setBuild(baseline);const origin=host.origin,page=await context.newPage();
+   await page.goto(origin);await appReady(page,'0.2.1');await shellReady(page,baseline.manifest.build);await page.reload();
+   eq(await page.locator('#open-local-downloads').count(),0,'actual f1 baseline has no Download UI');
+   const old=await context.newPage();await old.goto(origin);await appReady(old,'0.2.1');
+-  const lab=await showLab(old);await lab.locator('#install-v1').click();await labReady(lab);
++  observation.begin('update-old-library','library',baseline);const lab=await showLab(old);await observation.complete(old);await lab.locator('#install-v1').click();await labReady(lab);
+   await lab.locator('#new-label').fill('Before Download integration');await lab.locator('#create').click();await labReady(lab);
+   const item=(await libraryRows(lab))[0];await card(lab,item.instanceId).locator('.note-input').fill('Retained actual f1 profile note');await card(lab,item.instanceId).locator('[data-action=saveNote]').click();await labReady(lab);
+   const expected=await libraryRows(lab),oldDocument=await old.evaluateHandle(()=>document),labDocument=await lab.evaluateHandle(()=>document);
+-  await old.locator('[data-nav=home]').click();await old.locator('#open-owned-runtime').click();
++  await old.locator('[data-nav=home]').click();observation.begin('update-old-orbit','orbit',baseline);await old.locator('#open-owned-runtime').click();
+   await wait(()=>old.frames().some(f=>framePath(f)==='/runtime/'),'actual old Orbit frame');const orbit=old.frames().find(f=>framePath(f)==='/runtime/');
+   await orbit.locator('#add-game').click();await wait(async()=>(await orbit.locator('.game .status').innerText()).includes('65,536'),'old Orbit owned WASM');await orbit.locator('.pause-game').click();
+-  const orbitDocument=await orbit.evaluateHandle(()=>document),orbitId=await orbit.locator('.game').getAttribute('data-instance'),workers=await orbit.evaluate(()=>__ownedWorkerObservations.map(({url,terminateCalls})=>({url,terminateCalls})));
++  await observation.complete(old);const orbitDocument=await orbit.evaluateHandle(()=>document),orbitId=await orbit.locator('.game').getAttribute('data-instance'),workers=await orbit.evaluate(()=>__ownedWorkerObservations.map(({url,terminateCalls})=>({url,terminateCalls})));
+   const requester=await page.evaluateHandle(()=>document);
+   host.setBuild(candidate);await page.locator('[data-nav=settings]').click();await page.locator('#check-update').click();
+   await wait(async()=>(await shellStatus(page,'waiting'))?.build===candidate.manifest.build,'candidate genuinely waiting');
+@@ -27,12 +27,12 @@
+   eq(await orbit.evaluate(original=>original===document,orbitDocument),true,'old Orbit native Document retained');
+   eq(await orbit.locator('.game').getAttribute('data-instance'),orbitId,'old Orbit actual instance retained');
+   eq(await orbit.evaluate(()=>__ownedWorkerObservations.map(({url,terminateCalls})=>({url,terminateCalls}))),workers,'old Orbit Worker neither replaced nor terminated');
+-  const currentLab=await showLab(page);eq(await libraryRows(currentLab),expected,'actual f1 definitions and profile notes retained after explicit update');
++  observation.begin('update-new-library','library',candidate);const currentLab=await showLab(page);await observation.complete(page);eq(await libraryRows(currentLab),expected,'actual f1 definitions and profile notes retained after explicit update');
+   eq(await page.locator('#local-downloads').count(),0,'new Download frame still requires separate opt-in after upgrade');
+   const oldModule=baseline.files.find(f=>/^local-runtime\/[a-f0-9]{24}\/runtime-library\/main\.mjs$/.test(f.path));
+   const fetched=await old.evaluate(async path=>{const r=await fetch('/'+path),b=await r.arrayBuffer();return{status:r.status,sha256:[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(v=>v.toString(16).padStart(2,'0')).join('')};},oldModule.path);
+   eq(fetched,{status:200,sha256:oldModule.sha256},'exact prior-manifest module available for retained old Lab');
+   check(candidate.manifest.build!==baseline.manifest.build,'actual build changed without fabricating product version');
+-  await old.close();await page.close();
++  await observation.flush();await old.close();await page.close();
+   return {status:'passed',baseline:baseline.manifest.build,candidate:candidate.manifest.build,explicitActivation:true,savedRows:expected,oldOrbitId:orbitId,oldModule:fetched,versionUnchangedForCandidate:true};
+ }
+--- first/web/tests/local-runtime-downloads.mjs
++++ candidate/web/tests/local-runtime-downloads.mjs
+@@ -8,6 +8,8 @@
+ import { engines,selectEngines,hash,inventory,frozenBuild,wait,observe,appReady,shellReady,shellStatus,framePath,showLab,labReady,libraryRows,card } from './local-runtime-support.mjs';
+ import { downloadOrigin } from './local-runtime-download-fixture.mjs';
+ import { qualifyDownloadUpdate } from './local-runtime-download-update.mjs';
++import { downloadObservation, classifyDownloadConsole, rejectAlteredDownloadDiagnostics } from './local-runtime-download-observation.mjs';
++import { qualifyDownloadRetry } from './local-runtime-download-retry.mjs';
+ 
+ const root=resolve(dirname(fileURLToPath(import.meta.url)),'..'),output=process.env.WUT_LOCAL_DOWNLOAD_EVIDENCE,baselinePath=process.env.WUT_LOCAL_DOWNLOAD_BASE_DIST;
+ assert(output && baselinePath && isAbsolute(output) && isAbsolute(baselinePath) && !resolve(output).startsWith(root+sep));
+@@ -16,7 +18,7 @@
+ const baseline=await frozenBuild(baselinePath,join(output,'baseline'));assert.equal(baseline.manifest.build,'f1a18ac265fb3e88b4ef7626');assert.equal(baseline.files.length,54);
+ assert.equal(hash(JSON.stringify(baseline.files)),'0d99b144a98d332aa0f7e1b17db11f3ef0d43906318c918488be5ce6d05c0d99','all54 actual f1/Preview303 files, not just a version label');
+ const closure=localRuntimeSnapshot(),entry='/local-runtime/'+closure.build+'/download-manager/',selected=selectEngines(process.env.WUT_LOCAL_DOWNLOAD_ENGINES);
+-const sourcePaths=['tests/local-runtime-downloads.mjs','tests/local-runtime-download-fixture.mjs','tests/local-runtime-download-update.mjs','tests/local-runtime-support.mjs','scripts/local-runtime-files.mjs','scripts/build-local-runtime.mjs','scripts/build-shell.mjs','public/sw-source.js','src/main.ts','src/i18n.ts',...closure.files.map(f=>'experiments/'+f.path)];
++const sourcePaths=['tests/local-runtime-downloads.mjs','tests/local-runtime-download-fixture.mjs','tests/local-runtime-download-update.mjs','tests/local-runtime-download-observation.mjs','tests/local-runtime-download-retry.mjs','tests/local-runtime-support.mjs','scripts/local-runtime-files.mjs','scripts/build-local-runtime.mjs','scripts/build-shell.mjs','public/sw-source.js','src/main.ts','src/i18n.ts',...closure.files.map(f=>'experiments/'+f.path)];
+ const sources=Object.fromEntries(await Promise.all(sourcePaths.map(async p=>[p,hash(await readFile(join(root,p)))])));
+ let assertions=0;const eq=(a,b,n)=>{assert.deepEqual(a,b,n);assertions++;},check=(v,n)=>{assert.ok(v,n);assertions++;};
+ const report={schema:1,status:'running',started:new Date().toISOString(),candidate,baseline,closure:{build:closure.build,files:closure.files.map(f=>({path:f.path,bytes:f.bytes.length,sha256:f.sha256}))},sources,engines:[],scope:'Owned built Download integration: actual HTTP Brotli/gzip/deflate decoding and bounded native streams, IDB/Web Locks, explicit install/run, real cached full200 partial rejection, retained native Documents and Orbit Worker, manual actual f1 update, browser-process restart and stopped-origin offline. No public hosting resume, external games, throughput/RAM, physical Safari/iOS or arbitrary programs claim.'};
+@@ -32,12 +34,12 @@
+ const state=async(frame,id,expected)=>wait(async()=>(await one(frame,id))?.state===expected,'durable Download state '+expected);
+ async function showDownloads(page){await page.locator('#open-local-downloads').click();await wait(()=>page.frames().some(f=>framePath(f)===entry),'explicit Download iframe');const frame=page.frames().find(f=>framePath(f)===entry);await ready(frame);return frame;}
+ async function uiDownload(frame,version){await frame.locator('#version').selectOption(version);const prior=new Set((await downloadRows(frame)).map(x=>x.id));await frame.locator('#create').click();await ready(frame);const row=(await downloadRows(frame)).find(x=>!prior.has(x.id));await job(frame,row.id).locator('[data-action=resume]').click();await state(frame,row.id,'DOWNLOADED');return row.id;}
+-async function uiRun(frame,id){await job(frame,id).locator('[data-action=run]').click();await state(frame,id,'EXECUTION_VERIFIED');await ready(frame);return (await one(frame,id)).execution;}
++async function uiRun(frame,id){const previous=(await one(frame,id)).execution?.workerId;await job(frame,id).locator('[data-action=run]').click();await wait(async()=>{const row=await one(frame,id);return row.state==='EXECUTION_VERIFIED'&&row.execution?.workerId!==previous;},'actual fresh explicit execution receipt');await ready(frame);return (await one(frame,id)).execution;}
+ try{
+  for(const name of selected){
+-  const before=assertions,profiles=[];const row={engine:name,requestStart:host.requests.length,status:'running',pageErrors:[],console:[],offOriginRequests:[],launches:[],transport:[]};report.engines.push(row);let context,page;
++  const before=assertions,profiles=[];const row={engine:name,requestStart:host.requests.length,status:'running',pageErrors:[],console:[],offOriginRequests:[],launches:[],transport:[]};report.engines.push(row);let context,page,observation;const observations=[];
+   const executablePath=process.env['WUT_TEST_'+name.toUpperCase()+'_EXECUTABLE'];
+-  const launch=async profile=>{context=await engines[name].launchPersistentContext(profile,{headless:true,acceptDownloads:true,viewport:{width:1320,height:1000},ignoreHTTPSErrors:false,...(executablePath?{executablePath}:{})});row.launches.push({at:new Date().toISOString(),version:context.browser().version(),profile:profiles.indexOf(profile)});await observe(context,origin,row,false);return context;};
++  const launch=async profile=>{context=await engines[name].launchPersistentContext(profile,{headless:true,acceptDownloads:true,viewport:{width:1320,height:1000},ignoreHTTPSErrors:false,...(executablePath?{executablePath}:{})});row.launches.push({at:new Date().toISOString(),version:context.browser().version(),profile:profiles.indexOf(profile)});await observe(context,origin,row,false);observation=downloadObservation(context,origin,row);observations.push(observation);return context;};
+   try{
+    host.setBuild(candidate);await host.start();const profile=await mkdtemp(join(tmpdir(),'wut-download-integrated-'+name+'-'));profiles.push(profile);await launch(profile);
+    page=await context.newPage();await page.goto(origin+entry);await ready(page);
+@@ -55,28 +57,39 @@
+    const cachedPartial=await created();await begin(cachedPartial,'identity-hold');await wait(async()=>(await one(page,cachedPartial)).receivedBytes===128,'real partial before root SW');await page.evaluate(id=>__fixtureDM.pause(id),cachedPartial);const partialBefore=await one(page,cachedPartial);await page.evaluate(()=>__fixtureDM.close());await page.close();
+    page=await context.newPage();await page.goto(origin);await appReady(page,'0.2.1');await shellReady(page,candidate.manifest.build);await page.reload();
+    eq(await page.locator('#local-downloads').count(),0,'launcher never auto-creates Download page');
+-   await page.locator('[data-nav=settings]').click();await page.locator('#language').selectOption('en');await page.locator('[data-nav=home]').click();await page.locator('#open-owned-runtime').click();
+-   await wait(()=>page.frames().some(f=>framePath(f)==='/runtime/'),'actual Orbit alongside downloader');const orbit=page.frames().find(f=>framePath(f)==='/runtime/');await orbit.locator('#add-game').click();await wait(async()=>(await orbit.locator('.game .status').innerText()).includes('65,536'),'real Orbit WASM initialized');await orbit.locator('.pause-game').click();const orbitDocument=await nativeDoc(orbit),orbitId=await orbit.locator('.game').getAttribute('data-instance'),orbitBefore=(await workers(orbit)).map(({url,terminateCalls})=>({url,terminateCalls}));
+-   const lab=await showLab(page);await lab.locator('#new-label').fill('Unchanged sibling');await lab.locator('#create').click();await labReady(lab);const saved=(await libraryRows(lab))[0];await card(lab,saved.instanceId).locator('.note-input').fill('Owned note retained');await card(lab,saved.instanceId).locator('[data-action=saveNote]').click();await labReady(lab);const savedBefore=await libraryRows(lab);await card(lab,saved.instanceId).locator('.label-input').fill('Unsubmitted retained draft');const labDocument=await nativeDoc(lab),parentDocument=await nativeDoc(page);
+-   const downloads=await showDownloads(page),downloadDocument=await nativeDoc(downloads);eq(await downloads.locator('html').getAttribute('lang'),'en','initial language uses real owned UI handler');eq((await workers(downloads)).length,0,'opening/reading saved jobs never starts a Worker');
++   await page.locator('[data-nav=settings]').click();await page.locator('#language').selectOption('en');await page.locator('[data-nav=home]').click();observation.begin('ui-orbit','orbit',candidate);await page.locator('#open-owned-runtime').click();
++   await wait(()=>page.frames().some(f=>framePath(f)==='/runtime/'),'actual Orbit alongside downloader');const orbit=page.frames().find(f=>framePath(f)==='/runtime/');await orbit.locator('#add-game').click();await wait(async()=>(await orbit.locator('.game .status').innerText()).includes('65,536'),'real Orbit WASM initialized');await orbit.locator('.pause-game').click();await observation.complete(page);const orbitDocument=await nativeDoc(orbit),orbitId=await orbit.locator('.game').getAttribute('data-instance'),orbitBefore=(await workers(orbit)).map(({url,terminateCalls})=>({url,terminateCalls}));
++   observation.begin('ui-library','library',candidate);const lab=await showLab(page);await observation.complete(page);await lab.locator('#new-label').fill('Unchanged sibling');await lab.locator('#create').click();await labReady(lab);const saved=(await libraryRows(lab))[0];await card(lab,saved.instanceId).locator('.note-input').fill('Owned note retained');await card(lab,saved.instanceId).locator('[data-action=saveNote]').click();await labReady(lab);const savedBefore=await libraryRows(lab);await card(lab,saved.instanceId).locator('.label-input').fill('Unsubmitted retained draft');const labDocument=await nativeDoc(lab),parentDocument=await nativeDoc(page);
++   observation.begin('ui-download','downloads',candidate);const downloads=await showDownloads(page),downloadDocument=await nativeDoc(downloads);await observation.complete(page);eq(await downloads.locator('html').getAttribute('lang'),'en','initial language uses real owned UI handler');eq((await workers(downloads)).length,0,'opening/reading saved jobs never starts a Worker');
+    const catalogRequests=()=>host.requests.filter(r=>/\/wasi-packages\/packages\/hello-(?:1|2)\.0\.0\.wutpkg\.json$/.test(r.path)).length;const beforeCachedRequest=catalogRequests();await job(downloads,cachedPartial).locator('[data-action=resume]').click();await state(downloads,cachedPartial,'RESTART_REQUIRED');const partialAfter=await one(downloads,cachedPartial);
+    eq([partialAfter.receivedBytes,partialAfter.bytesSha256],[partialBefore.receivedBytes,partialBefore.bytesSha256],'cached full200 never appended to genuine partial bytes');eq(catalogRequests(),beforeCachedRequest,'cached refusal did not fabricate network resume');
+    await job(downloads,cachedPartial).locator('[data-action=restart]').click();await downloads.locator('#dismiss').click();eq((await one(downloads,cachedPartial)).bytesSha256,partialBefore.bytesSha256,'cancel restart retains actual prefix');
+    await job(downloads,cachedPartial).locator('[data-action=restart]').click();await downloads.locator('#confirm').click();await state(downloads,cachedPartial,'DOWNLOADED');eq((await one(downloads,cachedPartial)).bytesSha256,TRUSTED_PACKAGES[0].packageSha256,'explicit restart reads complete verified-shell file');
+    const id=await uiDownload(downloads,'2.0.0');eq((await one(downloads,id)).validationSha256,null,'cached complete bytes still need explicit validation');await job(downloads,id).locator('[data-action=validate]').click();await state(downloads,id,'VALIDATED');await job(downloads,id).locator('[data-action=install]').click();await state(downloads,id,'INSTALLED');const first=await uiRun(downloads,id);eq([first.stdout,first.packageSha256,first.exitCode],[TRUSTED_PACKAGES[1].expectedStdout,TRUSTED_PACKAGES[1].packageSha256,0],'actual installed v2 executes in fresh native Worker');
+    check((await workers(downloads)).some(w=>w.terminateCalls===1&&w.messages.some(m=>m.type==='result'&&m.trusted&&m.workerId===first.workerId)),'actual trusted Worker result/termination witness');
++   const beforeCloseRows=await downloadRows(downloads),beforeCloseRequests=host.requests.length,beforeCloseWorkers=await workers(downloads);
++   await downloads.locator('#close-all').click();await wait(async()=>await downloads.locator('#status').getAttribute('data-state')==='closed'&&await downloads.locator('#reopen-manager').isEnabled(),'actual close completed before explicit reopen admission');
++   const closedSnapshot=JSON.parse(await downloads.locator('#events').innerText());eq([closedSnapshot.closed,closedSnapshot.entries.length],[true,0],'old manager actually closed with no pending entry');
++   eq(await downloadRows(downloads),beforeCloseRows,'closing retains all durable jobs and prior receipts');eq(await workers(downloads),beforeCloseWorkers,'close creates no new Worker');eq(host.requests.length,beforeCloseRequests,'close makes no automatic network request');
++   await downloads.locator('#reopen-manager').click();await ready(downloads);eq(await downloads.locator('#reopen-manager').isHidden(),true,'reopened manager replaces only the completed controller');
++   eq(await downloadRows(downloads),beforeCloseRows,'explicit reopen preserves exact durable bytes and stages');eq(await workers(downloads),beforeCloseWorkers,'reopen reads data without starting any Worker');eq(host.requests.length,beforeCloseRequests,'reopen performs no automatic fetch');
++   eq(await downloads.evaluate(original=>original===document,downloadDocument),true,'explicit reopen preserves native Download Document');eq(await page.evaluate(original=>original===document,parentDocument),true,'explicit reopen preserves native parent Document');eq(await lab.evaluate(original=>original===document,labDocument),true,'explicit reopen preserves native Library Document');eq(await orbit.evaluate(original=>original===document,orbitDocument),true,'explicit reopen preserves native game Document');
++   eq(await libraryRows(lab),savedBefore,'explicit reopen preserves Library record and note');eq(await card(lab,saved.instanceId).locator('.label-input').inputValue(),'Unsubmitted retained draft','explicit reopen retains unsaved sibling draft');
++   await downloads.locator('#version').selectOption('1.0.0');await downloads.locator('#create').click();await ready(downloads);const reopenedCreated=(await downloadRows(downloads)).filter(value=>!beforeCloseRows.some(prior=>prior.id===value.id));eq(reopenedCreated.length,1,'new manager actually creates a fresh durable job');eq([reopenedCreated[0].state,reopenedCreated[0].receivedBytes],['PAUSED',0],'reopened manager admits an inactive job without automatic work');
++   const reopened=await uiRun(downloads,id);check(reopened.workerId!==first.workerId&&reopened.jobId!==first.jobId,'explicit run after reopen uses a new native Worker and job');eq([reopened.stdout,reopened.exitCode],[TRUSTED_PACKAGES[1].expectedStdout,0],'reopened manager actually runs installed owned bytes');check((await workers(downloads)).some(w=>w.terminateCalls===1&&w.messages.some(m=>m.type==='result'&&m.trusted&&m.workerId===reopened.workerId)),'reopened command has real trusted result and one termination');
+    await downloads.locator('#language').selectOption('th');await page.locator('#show-runtime-library').click();eq(await lab.evaluate(original=>original===document,labDocument),true,'switch keeps native Lab Document');eq(await card(lab,saved.instanceId).locator('.label-input').inputValue(),'Unsubmitted retained draft','switch keeps unsubmitted Lab draft');eq(await libraryRows(lab),savedBefore,'Download install does not change profile note/definition');await page.locator('#open-local-downloads').click();eq(await downloads.evaluate(original=>original===document,downloadDocument),true,'switch retains Download native Document');eq(await downloads.locator('html').getAttribute('lang'),'th','return does not overwrite inner language choice');
+    eq(await page.evaluate(original=>original===document,parentDocument),true,'parent native Document retained');eq(await orbit.evaluate(original=>original===document,orbitDocument),true,'Orbit native Document retained');eq(await orbit.locator('.game').getAttribute('data-instance'),orbitId,'Orbit actual Worker instance unchanged');eq((await workers(orbit)).map(({url,terminateCalls})=>({url,terminateCalls})),orbitBefore,'Download actions never replace or terminate Orbit Worker');
+    row.layouts=[];for(const width of [390,1320]){await page.setViewportSize({width,height:1000});const layout=await downloads.evaluate(()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,buttons:[...document.querySelectorAll('button')].filter(b=>b.getClientRects().length).map(b=>({height:b.getBoundingClientRect().height,left:b.getBoundingClientRect().left,right:b.getBoundingClientRect().right}))}));check(layout.scrollWidth<=layout.width+1,'Download page has no horizontal overflow at '+width);check(layout.buttons.every(b=>b.height>=44&&b.left>=0&&b.right<=layout.width+1),'visible Download buttons stay within viewport and44px at '+width);row.layouts.push({viewport:width,...layout});}
+-   row.ui={actualV2Receipt:first,partialBefore,partialAfter,notes:savedBefore,orbitId};const durable=await downloadRows(downloads);await context.close();context=null;await host.stop();eq(host.listening,false,'real listener/sockets stopped');let unreachable=false;try{await fetch(origin+'/uncached-owned-probe',{signal:AbortSignal.timeout(2000)});}catch{unreachable=true;}eq(unreachable,true,'independent host offline negative control');
+-   await launch(profile);page=await context.newPage();const cold=await page.goto(origin);eq(cold.status(),200,'actual new browser process opens shell offline');eq(cold.fromServiceWorker(),true,'cold shell actually served by owned SW');eq((await shellStatus(page,'controller')).build,candidate.manifest.build,'exact candidate controls cold launch');await showLab(page);const offline=await showDownloads(page);eq(await downloadRows(offline),durable,'durable downloaded bytes/stages survive actual browser-process restart');eq((await workers(offline)).length,0,'cold restore never auto-runs saved receipt');const second=await uiRun(offline,id);check(second.workerId!==first.workerId&&second.jobId!==first.jobId,'explicit offline execution uses new native Worker/job IDs');
++   row.ui={actualV2Receipt:first,reopenedReceipt:reopened,reopenedCreated,closedSnapshot,partialBefore,partialAfter,notes:savedBefore,orbitId};const durable=await downloadRows(downloads);await observation.flush();await context.close();context=null;await host.stop();eq(host.listening,false,'real listener/sockets stopped');let unreachable=false;try{await fetch(origin+'/uncached-owned-probe',{signal:AbortSignal.timeout(2000)});}catch{unreachable=true;}eq(unreachable,true,'independent host offline negative control');
++   await launch(profile);page=await context.newPage();const cold=await page.goto(origin);eq(cold.status(),200,'actual new browser process opens shell offline');eq(cold.fromServiceWorker(),true,'cold shell actually served by owned SW');eq((await shellStatus(page,'controller')).build,candidate.manifest.build,'exact candidate controls cold launch');observation.begin('cold-library','library',candidate);await showLab(page);await observation.complete(page);observation.begin('cold-download','downloads',candidate);const offline=await showDownloads(page);await observation.complete(page);eq(await downloadRows(offline),durable,'durable downloaded bytes/stages survive actual browser-process restart');eq((await workers(offline)).length,0,'cold restore never auto-runs saved receipt');const second=await uiRun(offline,id);check(second.workerId!==first.workerId&&second.jobId!==first.jobId&&second.workerId!==reopened.workerId&&second.jobId!==reopened.jobId,'explicit offline execution uses new native Worker/job IDs');
+    await job(offline,id).locator('[data-action=delete]').click();await offline.locator('#confirm').click();await wait(async()=>!(await downloadRows(offline)).some(r=>r.id===id),'scoped job delete commits');eq(await offline.locator('#active-version').innerText(),'2.0.0','scoped job deletion preserves installed package');const activeAfterDelete=await offline.evaluate(async()=>{const {OwnedPackageStore}=await import('../wasi-packages/store.mjs');const store=new OwnedPackageStore();try{const value=await store.readActive();return{version:value.version,packageSha256:value.packageSha256};}finally{await store.close();}});eq(activeAfterDelete,{version:'2.0.0',packageSha256:TRUSTED_PACKAGES[1].packageSha256},'native installed package bytes remain available after scopeddelete');await page.locator('#show-runtime-library').click();const coldLab=page.frames().find(f=>/\/runtime-library\/$/.test(framePath(f)));eq(await libraryRows(coldLab),savedBefore,'scoped download deletion preserves sibling profile data');row.offline={fromServiceWorker:cold.fromServiceWorker(),freshWorker:second,hostStopped:true};
+-   eq(row.pageErrors,[],'no product page errors');eq(row.offOriginRequests,[],'no external traffic');eq(row.console,[],'no warning/error console diagnostics');await context.close();context=null;
+-   await host.start();const updateProfile=await mkdtemp(join(tmpdir(),'wut-download-update-'+name+'-'));profiles.push(updateProfile);await launch(updateProfile);row.update=await qualifyDownloadUpdate({context,host,baseline,candidate,eq,check});
+-   eq(row.pageErrors,[],'no update product page errors');eq(row.offOriginRequests,[],'no update off-origin traffic');eq(row.console,[],'no update warning/error console diagnostics');
++   eq(row.pageErrors,[],'no product page errors');eq(row.offOriginRequests,[],'no external traffic');await observation.flush();row.consoleClassification=classifyDownloadConsole(row,origin);eq(row.consoleClassification.originalCount,row.console.length,'all original native diagnostics classified with exact scoped evidence');await context.close();context=null;
++   await host.start();const updateProfile=await mkdtemp(join(tmpdir(),'wut-download-update-'+name+'-'));profiles.push(updateProfile);await launch(updateProfile);row.update=await qualifyDownloadUpdate({context,host,baseline,candidate,eq,check,observation});
++   eq(row.pageErrors,[],'no update product page errors');eq(row.offOriginRequests,[],'no update off-origin traffic');await observation.flush();row.consoleClassification=classifyDownloadConsole(row,origin);eq(row.consoleClassification.originalCount,row.console.length,'update retains exact bounded native diagnostics and rejects unknown messages');row.consoleValidatorControls=rejectAlteredDownloadDiagnostics(row,origin);if(row.consoleValidatorControls.status==='passed')eq(row.consoleValidatorControls.controls.length,8,'eight explicitly synthetic classifier rejection controls');await context.close();context=null;
++   row.initialDownloadRetry=await qualifyDownloadRetry({name,host,candidate,closure,eq,check});eq(row.initialDownloadRetry.status,'passed','actual HTTP503-once and explicit Download Retry qualify');
+    row.requests=host.requests.filter(r=>r.sequence>(row.requestStart??0));check(!row.requests.some(r=>r.serverError),'actual fixture completed without server implementation errors');row.status='passed';
+   }catch(error){row.status='failed';row.error=String(error.stack||error);if(page&&name==='chromium')await page.screenshot({path:join(output,name+'-failure.png'),fullPage:true}).catch(()=>{});}
+-  finally{await context?.close();for(const p of profiles)await rm(p,{recursive:true,force:true});row.profilesRemoved=true;row.assertions=assertions-before;await writeFile(join(output,'report.json'),JSON.stringify(report,null,2)+'\n');}
++  finally{for(const observer of observations)await observer.flush();await context?.close();row.requests=host.requests.filter(r=>r.sequence>(row.requestStart??0));for(const p of profiles)await rm(p,{recursive:true,force:true});row.profilesRemoved=true;row.assertions=assertions-before;await writeFile(join(output,'report.json'),JSON.stringify(report,null,2)+'\n');}
+  }
+  eq(await inventory(candidate.snapshot),candidate.files,'candidate bytes immutable throughout');eq(await inventory(baseline.snapshot),baseline.files,'actual f1 baseline immutable');
+  for(const [p,h]of Object.entries(sources))eq(hash(await readFile(join(root,p))),h,'source frozen '+p);
+--- first/web/experiments/download-manager/index.html
++++ candidate/web/experiments/download-manager/index.html
+@@ -4,7 +4,7 @@
+ <body><main>
+ <header><p class="eyebrow">WUT · OWNED EXPERIMENT</p><h1 data-i18n="title"></h1><label><span data-i18n="language"></span><select id="language"><option value="th">ไทย</option><option value="en">English</option></select></label></header>
+ <section class="notice"><p data-i18n="scope"></p><p data-i18n="bounds"></p><p data-i18n="hosting"></p><p data-i18n="resumeLimit"></p><p data-i18n="inactive"></p><p id="support"></p></section>
+-<section><h2 data-i18n="catalog"></h2><div class="controls"><label><span data-i18n="version"></span><select id="version"><option value="1.0.0">Hello 1.0.0 · 647 bytes</option><option value="2.0.0">Hello 2.0.0 · 651 bytes</option></select></label><button id="create" data-i18n="create"></button><button id="refresh" data-i18n="refresh"></button><button id="close-all" data-i18n="closeAll"></button></div><p id="status" role="status" data-state="starting"></p><p><span data-i18n="installed"></span> <strong id="active-version">—</strong></p><p data-i18n="stageLimit"></p></section>
++<section><h2 data-i18n="catalog"></h2><div class="controls"><label><span data-i18n="version"></span><select id="version"><option value="1.0.0">Hello 1.0.0 · 647 bytes</option><option value="2.0.0">Hello 2.0.0 · 651 bytes</option></select></label><button id="create" data-i18n="create"></button><button id="refresh" data-i18n="refresh"></button><button id="close-all" data-i18n="closeAll"></button><button id="reopen-manager" data-i18n="reopen" hidden disabled></button></div><p id="status" role="status" data-state="starting"></p><p><span data-i18n="installed"></span> <strong id="active-version">—</strong></p><p data-i18n="stageLimit"></p></section>
+ <section id="jobs" aria-live="polite"></section><p id="empty" data-i18n="empty"></p>
+ <details><summary data-i18n="events"></summary><pre id="events"></pre></details>
+ <dialog id="confirm-dialog"><p id="confirm-text"></p><pre id="confirm-target"></pre><div class="controls"><button id="confirm" data-i18n="confirm"></button><button id="dismiss" data-i18n="dismiss"></button></div></dialog>
+--- first/web/experiments/download-manager/main.mjs
++++ candidate/web/experiments/download-manager/main.mjs
+@@ -1,14 +1,20 @@
+ import { DownloadManager } from './manager.mjs';
+ import { DOWNLOAD_LIMITS, locksAvailable, publicRecord } from './model.mjs';
+ const copy = {
+-  th: { title: 'ทดลองดาวน์โหลดไฟล์ของ Wut', language: 'ภาษา', scope: 'ดาวน์โหลดได้เฉพาะสองโปรแกรม Hello ที่ Wut เป็นเจ้าของ เก็บข้อมูลบนอุปกรณ์ ไม่รับ URL ภายนอก APK หรือเกมอื่น', hosting: 'ไฟล์อาจอ่านจากแคชที่ Wut เตรียมไว้หรือจากเว็บไซต์ ความคืบหน้าเป็นไบต์ที่อ่านและบันทึก ไม่ใช่ความเร็วเครือข่าย เว็บไซต์ปัจจุบันยังไม่ผ่านการยืนยัน Resume: ถ้าพักไฟล์ที่ส่งแบบบีบอัด ต้องกดเริ่มใหม่เอง', bounds: 'ขอบเขตทดลอง: เก็บได้ 16 รายการ ต่อหนึ่งหน้าดาวน์โหลดพร้อมกัน 1 งาน และรับเข้าคิวรวมไม่เกิน 4 งาน ข้อจำกัดนี้ไม่เกี่ยวกับจำนวนแท็บ Android', resumeLimit: 'ทำต่อได้เมื่อเซิร์ฟเวอร์ยืนยันช่วงข้อมูลและ ETag เดิม หากตอบไฟล์ใหม่หรือไม่รองรับ จะต้องกดเริ่มใหม่เอง ไม่มีการต่อข้อมูลคนละชุดหรือเริ่มใหม่อัตโนมัติ', inactive: 'เปิดหน้าใหม่แล้วรายการจะหยุดรอ ไม่เริ่มดาวน์โหลดหรือรันเอง ระบบอาจปิดหน้าและล้างพื้นที่จัดเก็บของเว็บได้ ไม่มีการรับประกันเบื้องหลัง', catalog: 'รายการที่ได้รับอนุญาต', version: 'โปรแกรม', create: 'สร้างรายการที่หยุดรอ', refresh: 'อ่านข้อมูลล่าสุด', closeAll: 'ปิดตัวจัดการหน้านี้', installed: 'เวอร์ชันที่ติดตั้งจริง:', stageLimit: 'ดาวน์โหลดครบ ≠ ตรวจสอบผ่าน ≠ ติดตั้งแล้ว ≠ ทดสอบรันแล้ว การรันเป็นคำสั่ง Hello สั้น ๆ ไม่ใช่เกมต่อเนื่อง', empty: 'ยังไม่มีรายการ', events: 'เหตุการณ์ภายในหน้านี้', supported: 'พร้อมใช้ IndexedDB, Fetch และ Web Locks สำหรับงานของ Wut', unsupported: 'อุปกรณ์นี้ไม่มี API ที่จำเป็น ตัวอย่างนี้จึงไม่เริ่มงานหรืออ้างว่าประสานงานข้ามหน้าได้', createDone: 'สร้างรายการที่ยังไม่ดาวน์โหลดแล้ว', done: 'ดำเนินการเสร็จ', failed: 'ทำไม่สำเร็จ: ', working: 'กำลังดำเนินการ', resume: 'ดาวน์โหลด / ทำต่อ', pause: 'พัก', cancel: 'ยกเลิกงานที่ค้าง', restart: 'เริ่มไฟล์ใหม่', validate: 'ตรวจสอบไฟล์', install: 'ติดตั้งไฟล์ที่ตรวจแล้ว', run: 'ทดสอบรันที่ติดตั้ง', delete: 'ลบรายการนี้', confirm: 'ยืนยัน', dismiss: 'ยกเลิก', deleteQuestion: 'ลบเฉพาะรายการดาวน์โหลดและไบต์ที่เก็บของรายการนี้ ไม่ลบโปรแกรมที่ติดตั้งหรือโน้ต', restartQuestion: 'ทิ้งไบต์บางส่วนของรายการนี้ แล้วดาวน์โหลดจากต้นใหม่? โปรแกรมที่ติดตั้งและโน้ตจะยังอยู่', revision: 'การแก้ไข', progress: 'ไบต์ที่บันทึกจริง', receipt: 'หลักฐานการรันครั้งก่อน ไม่ใช่งานที่ยังทำงานอยู่', PAUSED: 'หยุดรอ', QUEUED: 'เข้าคิว', DOWNLOADING: 'กำลังดาวน์โหลด', DOWNLOADED: 'ดาวน์โหลดครบ ยังไม่ตรวจสอบ', VALIDATED: 'ตรวจสอบไฟล์ผ่าน ยังไม่ติดตั้งจากรายการนี้', INSTALLED: 'ติดตั้งแล้ว ยังไม่ทดสอบรันจากรายการนี้', EXECUTION_VERIFIED: 'ทดสอบรันคำสั่งสำเร็จแล้ว', RESTART_REQUIRED: 'ต้องเริ่มไฟล์ใหม่โดยยืนยันเอง', FAILED: 'ไม่สำเร็จ', CANCELLED: 'ยกเลิกแล้ว เก็บไบต์บางส่วนไว้', closed: 'ปิดตัวจัดการแล้ว เปิดหน้าใหม่เพื่อทำงานต่อ' },
+-  en: { title: 'Owned download experiment', language: 'Language', scope: 'Only the two original Wut Hello programs are allowed. Data stays on this device. No external URLs, APKs or other games.', hosting: 'Files may be read from the prepared Wut cache or its website. Progress measures bytes read and stored, not network throughput. Resume is not verified on the current hosting: pausing an encoded response requires your explicit restart.', bounds: 'Experimental bounds: 16 saved jobs; one active download and at most four admitted jobs per page. These are unrelated to Android tab admission.', resumeLimit: 'Resume requires matching byte ranges and the same strong ETag. A new full response or unsupported range requires your explicit restart. Different representations are never appended and no restart is automatic.', inactive: 'Reopening keeps jobs inactive, with no automatic fetch or execution. The browser/OS can stop pages and evict site storage; background progress is not guaranteed.', catalog: 'Owned catalog', version: 'Program', create: 'Create inactive job', refresh: 'Read latest data', closeAll: 'Close this manager', installed: 'Actual active installed version:', stageLimit: 'Downloaded ≠ validated ≠ installed ≠ execution verified. Run executes a short Hello command, not a continuous game.', empty: 'No saved jobs', events: 'Events in this page', supported: 'IndexedDB, Fetch and Web Locks are available for the owned experiment.', unsupported: 'Required APIs are unavailable. This experiment cannot start jobs or claim cross-page coordination.', createDone: 'Saved an inactive job; no download started.', done: 'Operation completed', failed: 'Operation failed: ', working: 'Working', resume: 'Download / resume', pause: 'Pause', cancel: 'Cancel pending work', restart: 'Restart file', validate: 'Validate file', install: 'Install validated file', run: 'Run installed command', delete: 'Delete this job', confirm: 'Confirm', dismiss: 'Cancel', deleteQuestion: 'Delete only this download record and its bytes? Installed packages and notes remain.', restartQuestion: 'Discard this job’s partial bytes and download from the beginning? Installed packages and notes remain.', revision: 'Revision', progress: 'Actual durable bytes', receipt: 'Previous execution receipt; not a currently running job', PAUSED: 'Inactive / paused', QUEUED: 'Queued', DOWNLOADING: 'Downloading', DOWNLOADED: 'Downloaded; not yet validated', VALIDATED: 'Validated; not yet installed from this job', INSTALLED: 'Installed; not yet run from this job', EXECUTION_VERIFIED: 'Owned command execution verified', RESTART_REQUIRED: 'Explicit restart required', FAILED: 'Failed', CANCELLED: 'Cancelled; partial bytes retained', closed: 'Manager closed. Reopen the page to continue.' },
++  th: { title: 'ทดลองดาวน์โหลดไฟล์ของ Wut', language: 'ภาษา', scope: 'ดาวน์โหลดได้เฉพาะสองโปรแกรม Hello ที่ Wut เป็นเจ้าของ เก็บข้อมูลบนอุปกรณ์ ไม่รับ URL ภายนอก APK หรือเกมอื่น', hosting: 'ไฟล์อาจอ่านจากแคชที่ Wut เตรียมไว้หรือจากเว็บไซต์ ความคืบหน้าเป็นไบต์ที่อ่านและบันทึก ไม่ใช่ความเร็วเครือข่าย เว็บไซต์ปัจจุบันยังไม่ผ่านการยืนยัน Resume: ถ้าพักไฟล์ที่ส่งแบบบีบอัด ต้องกดเริ่มใหม่เอง', bounds: 'ขอบเขตทดลอง: เก็บได้ 16 รายการ ต่อหนึ่งหน้าดาวน์โหลดพร้อมกัน 1 งาน และรับเข้าคิวรวมไม่เกิน 4 งาน ข้อจำกัดนี้ไม่เกี่ยวกับจำนวนแท็บ Android', resumeLimit: 'ทำต่อได้เมื่อเซิร์ฟเวอร์ยืนยันช่วงข้อมูลและ ETag เดิม หากตอบไฟล์ใหม่หรือไม่รองรับ จะต้องกดเริ่มใหม่เอง ไม่มีการต่อข้อมูลคนละชุดหรือเริ่มใหม่อัตโนมัติ', inactive: 'เปิดหน้าใหม่แล้วรายการจะหยุดรอ ไม่เริ่มดาวน์โหลดหรือรันเอง ระบบอาจปิดหน้าและล้างพื้นที่จัดเก็บของเว็บได้ ไม่มีการรับประกันเบื้องหลัง', catalog: 'รายการที่ได้รับอนุญาต', version: 'โปรแกรม', create: 'สร้างรายการที่หยุดรอ', refresh: 'อ่านข้อมูลล่าสุด', closeAll: 'ปิดตัวจัดการหน้านี้', installed: 'เวอร์ชันที่ติดตั้งจริง:', stageLimit: 'ดาวน์โหลดครบ ≠ ตรวจสอบผ่าน ≠ ติดตั้งแล้ว ≠ ทดสอบรันแล้ว การรันเป็นคำสั่ง Hello สั้น ๆ ไม่ใช่เกมต่อเนื่อง', empty: 'ยังไม่มีรายการ', events: 'เหตุการณ์ภายในหน้านี้', supported: 'พร้อมใช้ IndexedDB, Fetch และ Web Locks สำหรับงานของ Wut', unsupported: 'อุปกรณ์นี้ไม่มี API ที่จำเป็น ตัวอย่างนี้จึงไม่เริ่มงานหรืออ้างว่าประสานงานข้ามหน้าได้', createDone: 'สร้างรายการที่ยังไม่ดาวน์โหลดแล้ว', done: 'ดำเนินการเสร็จ', failed: 'ทำไม่สำเร็จ: ', working: 'กำลังดำเนินการ', resume: 'ดาวน์โหลด / ทำต่อ', pause: 'พัก', cancel: 'ยกเลิกงานที่ค้าง', restart: 'เริ่มไฟล์ใหม่', validate: 'ตรวจสอบไฟล์', install: 'ติดตั้งไฟล์ที่ตรวจแล้ว', run: 'ทดสอบรันที่ติดตั้ง', delete: 'ลบรายการนี้', confirm: 'ยืนยัน', dismiss: 'ยกเลิก', deleteQuestion: 'ลบเฉพาะรายการดาวน์โหลดและไบต์ที่เก็บของรายการนี้ ไม่ลบโปรแกรมที่ติดตั้งหรือโน้ต', restartQuestion: 'ทิ้งไบต์บางส่วนของรายการนี้ แล้วดาวน์โหลดจากต้นใหม่? โปรแกรมที่ติดตั้งและโน้ตจะยังอยู่', revision: 'การแก้ไข', progress: 'ไบต์ที่บันทึกจริง', receipt: 'หลักฐานการรันครั้งก่อน ไม่ใช่งานที่ยังทำงานอยู่', PAUSED: 'หยุดรอ', QUEUED: 'เข้าคิว', DOWNLOADING: 'กำลังดาวน์โหลด', DOWNLOADED: 'ดาวน์โหลดครบ ยังไม่ตรวจสอบ', VALIDATED: 'ตรวจสอบไฟล์ผ่าน ยังไม่ติดตั้งจากรายการนี้', INSTALLED: 'ติดตั้งแล้ว ยังไม่ทดสอบรันจากรายการนี้', EXECUTION_VERIFIED: 'ทดสอบรันคำสั่งสำเร็จแล้ว', RESTART_REQUIRED: 'ต้องเริ่มไฟล์ใหม่โดยยืนยันเอง', FAILED: 'ไม่สำเร็จ', CANCELLED: 'ยกเลิกแล้ว เก็บไบต์บางส่วนไว้', reopen: 'เปิดตัวจัดการใหม่', closed: 'ปิดตัวจัดการแล้ว กดเปิดตัวจัดการใหม่ได้โดยไม่โหลดหน้าเกมหรือ Lab ใหม่' },
++  en: { title: 'Owned download experiment', language: 'Language', scope: 'Only the two original Wut Hello programs are allowed. Data stays on this device. No external URLs, APKs or other games.', hosting: 'Files may be read from the prepared Wut cache or its website. Progress measures bytes read and stored, not network throughput. Resume is not verified on the current hosting: pausing an encoded response requires your explicit restart.', bounds: 'Experimental bounds: 16 saved jobs; one active download and at most four admitted jobs per page. These are unrelated to Android tab admission.', resumeLimit: 'Resume requires matching byte ranges and the same strong ETag. A new full response or unsupported range requires your explicit restart. Different representations are never appended and no restart is automatic.', inactive: 'Reopening keeps jobs inactive, with no automatic fetch or execution. The browser/OS can stop pages and evict site storage; background progress is not guaranteed.', catalog: 'Owned catalog', version: 'Program', create: 'Create inactive job', refresh: 'Read latest data', closeAll: 'Close this manager', installed: 'Actual active installed version:', stageLimit: 'Downloaded ≠ validated ≠ installed ≠ execution verified. Run executes a short Hello command, not a continuous game.', empty: 'No saved jobs', events: 'Events in this page', supported: 'IndexedDB, Fetch and Web Locks are available for the owned experiment.', unsupported: 'Required APIs are unavailable. This experiment cannot start jobs or claim cross-page coordination.', createDone: 'Saved an inactive job; no download started.', done: 'Operation completed', failed: 'Operation failed: ', working: 'Working', resume: 'Download / resume', pause: 'Pause', cancel: 'Cancel pending work', restart: 'Restart file', validate: 'Validate file', install: 'Install validated file', run: 'Run installed command', delete: 'Delete this job', confirm: 'Confirm', dismiss: 'Cancel', deleteQuestion: 'Delete only this download record and its bytes? Installed packages and notes remain.', restartQuestion: 'Discard this job’s partial bytes and download from the beginning? Installed packages and notes remain.', revision: 'Revision', progress: 'Actual durable bytes', receipt: 'Previous execution receipt; not a currently running job', PAUSED: 'Inactive / paused', QUEUED: 'Queued', DOWNLOADING: 'Downloading', DOWNLOADED: 'Downloaded; not yet validated', VALIDATED: 'Validated; not yet installed from this job', INSTALLED: 'Installed; not yet run from this job', EXECUTION_VERIFIED: 'Owned command execution verified', RESTART_REQUIRED: 'Explicit restart required', FAILED: 'Failed', CANCELLED: 'Cancelled; partial bytes retained', reopen: 'Reopen manager', closed: 'Manager closed. Reopen it here without reloading your game or Lab.' },
+ };
+-const $ = selector => document.querySelector(selector), manager = new DownloadManager(), cards = new Map(); let lang = 'th', busy = false, rows = [], pending = null, refreshGeneration = 0, scheduled = false;
++const $ = selector => document.querySelector(selector), cards = new Map();
++let manager = new DownloadManager(), closeComplete = false;
++let lang = 'th', busy = false, rows = [], pending = null, refreshGeneration = 0, scheduled = false;
+ const supported = locksAvailable() && !!globalThis.indexedDB && typeof fetch === 'function' && typeof WebAssembly === 'object' && !!crypto.subtle;
+ const t = key => copy[lang][key] ?? key;
+ function status(state, message) { $('#status').dataset.state = state; $('#status').textContent = message; }
+-function controls() { const closed = manager.snapshot().closed; for (const id of ['create', 'refresh', 'version', 'close-all']) $('#' + id).disabled = !supported || busy || closed; }
++function controls() {
++  const closed = manager.snapshot().closed;
++  for (const id of ['create', 'refresh', 'version', 'close-all']) $('#' + id).disabled = !supported || busy || closed;
++  $('#reopen-manager').hidden = !closed; $('#reopen-manager').disabled = !supported || busy || !closeComplete;
++}
+ async function refresh() {
+   const generation = ++refreshGeneration; if (!supported || manager.snapshot().closed) { controls(); return; }
+   const [current, installed] = await Promise.all([manager.list(), manager.inspectInstalled()]); if (generation !== refreshGeneration || manager.snapshot().closed) return;
+@@ -55,12 +61,22 @@
+ function translate() { document.documentElement.lang = lang; document.querySelectorAll('[data-i18n]').forEach(node => { node.textContent = t(node.dataset.i18n); }); $('#support').textContent = t(supported ? 'supported' : 'unsupported'); schedule(); }
+ $('#language').onchange = event => { lang = event.target.value === 'en' ? 'en' : 'th'; translate(); };
+ $('#create').onclick = () => action(() => manager.create($('#version').value)); $('#refresh').onclick = () => action(() => manager.recoverInactive());
+-$('#close-all').onclick = async () => { if (busy) return; busy = true; controls(); try { await manager.close(); ++refreshGeneration; for (const card of cards.values()) for (const button of card.querySelectorAll('button')) button.disabled = true; $('#events').textContent = JSON.stringify(manager.snapshot(), null, 2); status('closed', t('closed')); } catch (error) { status('failed', t('failed') + error.message); } finally { busy = false; controls(); } };
++$('#close-all').onclick = async () => { if (busy || manager.snapshot().closed) return; busy = true; closeComplete = false; controls(); try { await manager.close(); closeComplete = true; ++refreshGeneration; for (const card of cards.values()) for (const button of card.querySelectorAll('button')) button.disabled = true; $('#events').textContent = JSON.stringify(manager.snapshot(), null, 2); status('closed', t('closed')); } catch (error) { status('failed', t('failed') + error.message); } finally { busy = false; controls(); } };
++$('#reopen-manager').onclick = () => {
++  // A new manager is admitted only after the old close promise has settled.
++  // No iframe, Document, installed package or other runtime is replaced.
++  if (busy || !closeComplete || !manager.snapshot().closed) return;
++  ++refreshGeneration; pending = null; $('#confirm-dialog').close();
++  manager = new DownloadManager(); closeComplete = false; manager.subscribe(schedule);
++  void action(() => manager.recoverInactive());
++};
+ $('#confirm').onclick = () => { const value = pending; pending = null; $('#confirm-dialog').close(); if (value) void action(() => value.action === 'delete' ? manager.deleteConfirmed(value.id, value.revision, value.id) : manager.enqueue(value.id, { restart: true, expectedRevision: value.revision })); };
+ $('#dismiss').onclick = () => { pending = null; $('#confirm-dialog').close(); }; $('#confirm-dialog').addEventListener('cancel', () => { pending = null; });
+ manager.subscribe(schedule); window.addEventListener('pagehide', () => {
+   // Cleanup must not create an unhandled rejection if a pending native IDB open
+   // fails after the document leaves. No success is reported from this handler.
+-  pending = null; ++refreshGeneration; void manager.close().catch(() => {});
++  pending = null; ++refreshGeneration; const closing = manager;
++  void closing.close().then(() => { if (manager === closing) { closeComplete = true; controls(); } }).catch(() => {});
+ });
++window.addEventListener('pageshow', () => controls());
+ translate(); controls(); if (supported) void action(() => manager.recoverInactive()); else status('unsupported', t('unsupported'));
+--- first/web/tests/local-runtime-download-observation.mjs
++++ candidate/web/tests/local-runtime-download-observation.mjs
+@@ -0,0 +1,136 @@
++import assert from 'node:assert/strict';
++
++const chromeSandbox = 'An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing.';
++const firefoxPolicy = '[JavaScript Warning: "Content-Security-Policy: Ignoring ‘x-frame-options’ because of ‘frame-ancestors’ directive."]';
++const unavailable503 = 'Failed to load resource: the server responded with a status of 503 (Service Unavailable)';
++const identities = {
++  orbit: { id: 'owned-runtime', sandbox: 'allow-scripts allow-same-origin allow-downloads allow-modals', allow: 'fullscreen; autoplay' },
++  library: { id: 'local-runtime-lab', sandbox: 'allow-scripts allow-same-origin', allow: '' },
++  downloads: { id: 'local-downloads', sandbox: 'allow-scripts allow-same-origin', allow: '' },
++};
++const framesOf = page => page.evaluate(() => [...document.querySelectorAll('iframe')].map(frame => {
++  let documentUrl = null; try { documentUrl = frame.contentDocument?.URL ?? null; } catch {}
++  return { id: frame.id, src: frame.src, sandbox: frame.getAttribute('sandbox') ?? '', allow: frame.getAttribute('allow') ?? '', documentUrl };
++}));
++
++// Passive diagnostics only. The shared observer still retains EVERY original
++// warning/error; neither browser APIs, security policies nor console are patched.
++export function downloadObservation(context, origin, row) {
++  row.consoleObservations ??= []; row.framePhases ??= []; row.documentResponses ??= [];
++  let phase = null; const pending = new Set();
++  const track = promise => { pending.add(promise); void promise.finally(() => pending.delete(promise)); };
++  context.on('page', page => {
++    page.on('console', message => {
++      if (!['warning', 'error'].includes(message.type())) return;
++      const entry = { index: row.console.length - 1, type: message.type(), text: message.text(), location: message.location(), pageUrl: page.url(), phase: phase?.name ?? null, at: new Date().toISOString(), frames: null };
++      row.consoleObservations.push(entry);
++      track(framesOf(page).then(frames => { entry.frames = frames; }, error => { entry.readError = String(error); }));
++    });
++    page.on('response', response => {
++      if (response.request().resourceType() !== 'document') return;
++      const entry = { url: response.url(), status: response.status(), fromServiceWorker: response.fromServiceWorker(), phase: phase?.name ?? null, at: new Date().toISOString() };
++      row.documentResponses.push(entry);
++      track(response.allHeaders().then(headers => { entry.csp = headers['content-security-policy'] ?? null; entry.xFrameOptions = headers['x-frame-options'] ?? null; }, error => { entry.readError = String(error); }));
++    });
++  });
++  return {
++    begin(name, kind, build, { expectedStatus = 200 } = {}) {
++      assert(identities[kind] && !row.framePhases.some(item => item.name === name), 'one explicit iframe creation per distinct diagnostic phase');
++      const path = kind === 'orbit' ? '/runtime/' : '/' + build.files.find(file => file.path.endsWith('/' + (kind === 'library' ? 'runtime-library' : 'download-manager') + '/index.html')).path.replace(/index\.html$/, '');
++      const main = build.files.filter(file => /^assets\/main-[^/]+\.js$/.test(file.path)); assert.equal(main.length, 1);
++      phase = { name, kind, path, expectedStatus, main: origin + '/' + main[0].path, started: new Date().toISOString(), completed: null, frame: null };
++      row.framePhases.push(phase); row.phase = name;
++    },
++    async complete(page) {
++      assert(phase && phase.completed === null, 'complete the actual current iframe creation once');
++      const frames = await framesOf(page), identity = identities[phase.kind];
++      const matches = frames.filter(frame => frame.id === identity.id); assert.equal(matches.length, 1);
++      const frame = matches[0], url = new URL(frame.src);
++      assert.equal(url.origin, origin); assert.equal(url.pathname, phase.path);
++      assert.equal(frame.sandbox, identity.sandbox); assert.equal(frame.allow, identity.allow);
++      assert.equal(frame.documentUrl, frame.src, 'native initialized/error Document belongs to this actual owned iframe');
++      if (phase.kind !== 'orbit') assert.equal(url.search, '');
++      else { assert.equal(url.searchParams.get('embedded'), '1'); assert(['en', 'th'].includes(url.searchParams.get('lang'))); assert.equal([...url.searchParams].length, 2); }
++      phase.frame = frame; phase.completed = new Date().toISOString();
++    },
++    async flush() { while (pending.size) await Promise.all([...pending]); },
++  };
++}
++
++// The three advisory families are supported by the preserved native diagnostic
++// bd83e312... . Each allowance additionally requires a real owned frame, its
++// exact original sandbox/allow attributes, actual response headers and a bounded
++// per-creation count. Unknown warnings/errors remain a failure, never ignored.
++export function classifyDownloadConsole(row, origin) {
++  assert.equal(row.consoleObservations.length, row.console.length, 'all original diagnostics have passive metadata');
++  const counts = new Map(), classified = [];
++  for (let index = 0; index < row.console.length; index++) {
++    const original = row.console[index], event = row.consoleObservations[index];
++    assert.deepEqual({ type: event.type, text: event.text }, original); assert.equal(event.index, index);
++    const phase = row.framePhases.find(value => value.name === event.phase);
++    assert(phase?.completed && phase.frame && !event.readError && Array.isArray(event.frames), 'diagnostic belongs to one completed, passively observed owned iframe creation');
++    const identity = identities[phase.kind], native = event.frames.find(frame => frame.id === identity.id && frame.src === phase.frame.src);
++    assert(native && native.sandbox === identity.sandbox && native.allow === identity.allow, 'same exact iframe attributes were present when the native diagnostic arrived');
++    assert.equal(event.pageUrl, origin + '/');
++    const response = row.documentResponses.find(value => value.phase === phase.name && new URL(value.url).origin === origin && new URL(value.url).pathname === phase.path && value.status === phase.expectedStatus && !value.readError);
++    assert(response && /(?:^|;)\s*frame-ancestors 'self'(?:\s*;|$)/.test(response.csp ?? '') && response.xFrameOptions === 'SAMEORIGIN', 'real response retained strict owned framing headers');
++    let family = null, maximum = 1;
++    if (row.engine === 'chromium' && event.type === 'warning' && event.text === chromeSandbox && event.location.url === phase.frame.src) family = 'trusted-owned-sandbox-advisory';
++    if (row.engine === 'firefox' && event.type === 'warning') {
++      if (event.text === firefoxPolicy && event.location.url === '') family = 'redundant-owned-framing-header-advisory';
++      const sandbox = '[JavaScript Warning: "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can remove its sandboxing." {file: "' + origin + '/" line: 0}]';
++      if (event.text === sandbox && event.location.url === origin + '/' && event.location.lineNumber === 0) family = 'trusted-owned-sandbox-advisory';
++      const autoplay = '[JavaScript Warning: "Feature Policy: Skipping unsupported feature name “autoplay”." {file: "' + phase.main + '" line: ' + event.location.lineNumber + '}]';
++      if (phase.kind === 'orbit' && event.text === autoplay && event.location.url === phase.main && Number.isInteger(event.location.lineNumber)) { family = 'unsupported-autoplay-policy-advisory'; maximum = 3; }
++    }
++    // A separate disposable profile deliberately requests one genuine HTTP503.
++    // The exact native failure text was previously observed in both engines;
++    // this does not permit any product error or other failing resource.
++    if (phase.expectedStatus === 503 && ['chromium', 'webkit'].includes(row.engine) && event.type === 'error' && event.text === unavailable503 && event.location.url === phase.frame.src) family = 'expected-owned-initial-http503-negative-control';
++    assert(family, 'unexpected console diagnostic: ' + JSON.stringify(event));
++    const key = phase.name + ':' + family, count = (counts.get(key) ?? 0) + 1; counts.set(key, count); assert(count <= maximum, 'native diagnostic count exceeds the observed bound for one creation');
++    classified.push({ index, phase: phase.name, family, maximumPerCreation: maximum });
++  }
++  return { status: 'qualified', originalCount: row.console.length, classified, counts: Object.fromEntries(counts), scope: 'Exact native diagnostics retained, not suppressed. Same-origin trusted iframes are not a hostile-code security boundary.' };
++}
++
++// Synthetic validator controls, never browser failures or generated native
++// diagnostics. Start from this run's actual, fully qualified advisory record;
++// change original+metadata together so rejection does not merely rely on a
++// mismatched duplicate log. The real row is never mutated.
++export function rejectAlteredDownloadDiagnostics(row, origin) {
++  const accepted = classifyDownloadConsole(row, origin);
++  const index = row.console.findIndex(event => event.type === 'warning');
++  if (index < 0) return { status: 'not-observed', scope: 'Synthetic rejection controls require an actual native advisory; none was observed in this engine normal path.', controls: [] };
++  const baseline = Object.fromEntries(['engine', 'console', 'consoleObservations', 'framePhases', 'documentResponses'].map(key => [key, row[key]]));
++  const actual = accepted.classified.find(value => value.index === index), controls = [];
++  const mutations = [
++    ['unknown-warning-text', value => { value.console[index].text = value.consoleObservations[index].text = 'Unknown synthetic validator warning'; }],
++    ['error-type-is-not-an-advisory', value => { value.console[index].type = value.consoleObservations[index].type = 'error'; }],
++    ['extra-family-exceeds-per-creation-bound', value => {
++      const current = accepted.counts[actual.phase + ':' + actual.family];
++      for (let added = current; added <= actual.maximumPerCreation; added++) {
++        const original = structuredClone(value.console[index]), event = structuredClone(value.consoleObservations[index]); event.index = value.console.length;
++        value.console.push(original); value.consoleObservations.push(event);
++      }
++    }],
++    ['foreign-parent-url', value => { value.consoleObservations[index].pageUrl = 'https://foreign.invalid/'; }],
++    ['foreign-source-url', value => { value.consoleObservations[index].location.url = 'https://foreign.invalid/unowned.js'; }],
++    ['wrong-actual-sandbox', value => {
++      const event = value.consoleObservations[index], phase = value.framePhases.find(item => item.name === event.phase);
++      for (const frame of event.frames) if (frame.src === phase.frame.src) frame.sandbox = 'allow-scripts';
++      phase.frame.sandbox = 'allow-scripts';
++    }],
++    ['missing-actual-framing-headers', value => {
++      for (const response of value.documentResponses) if (response.phase === value.consoleObservations[index].phase) { response.csp = null; response.xFrameOptions = null; }
++    }],
++    ['missing-creation-phase', value => { value.consoleObservations[index].phase = 'never-observed'; }],
++  ];
++  for (const [name, mutate] of mutations) {
++    const altered = structuredClone(baseline); mutate(altered); let rejected = false, reason = null;
++    try { classifyDownloadConsole(altered, origin); } catch (error) { rejected = true; reason = String(error.message).slice(0, 240); }
++    assert(rejected, 'synthetic classifier negative control accepted: ' + name);
++    controls.push({ name, synthetic: true, rejected, reason });
++  }
++  return { status: 'passed', scope: 'Synthetic validator-only mutations of a real native advisory from this same run; not extra browser error coverage.', actualDiagnosticIndex: index, actualPhase: actual.phase, actualFamily: actual.family, controls };
++}
+--- first/web/tests/local-runtime-download-retry.mjs
++++ candidate/web/tests/local-runtime-download-retry.mjs
+@@ -0,0 +1,71 @@
++import { mkdtemp, rm } from 'node:fs/promises';
++import { join } from 'node:path';
++import { tmpdir } from 'node:os';
++import { engines, observe, appReady, shellReady, wait, framePath, showLab, labReady, libraryRows, card } from './local-runtime-support.mjs';
++import { downloadObservation, classifyDownloadConsole } from './local-runtime-download-observation.mjs';
++
++// This disposable profile alone loses one known cached Download HTML entry.
++// It cannot contaminate the independent complete-shell cold-offline profile.
++export async function qualifyDownloadRetry({ name, host, candidate, closure, eq, check }) {
++  const profile = await mkdtemp(join(tmpdir(), 'wut-download-http503-' + name + '-'));
++  const result = { engine: name, kind: 'actual-owned-download-http503-once', status: 'running', separateDisposableProfile: true, pageErrors: [], console: [], offOriginRequests: [], started: new Date().toISOString() };
++  const path = '/local-runtime/' + closure.build + '/download-manager/';
++  const executablePath = process.env['WUT_TEST_' + name.toUpperCase() + '_EXECUTABLE'];
++  const requestStart = host.requests.length, faultStart = host.faults.length; let context, observation;
++  try {
++    host.setBuild(candidate);
++    context = await engines[name].launchPersistentContext(profile, { headless: true, viewport: { width: 1320, height: 1000 }, ignoreHTTPSErrors: false, ...(executablePath ? { executablePath } : {}) }); result.browser = context.browser().version();
++    await observe(context, host.origin, result, false); observation = downloadObservation(context, host.origin, result);
++    const page = await context.newPage(); await page.goto(host.origin); await appReady(page, '0.2.1'); await shellReady(page, candidate.manifest.build); await page.reload(); await appReady(page, '0.2.1');
++    await page.locator('[data-nav=settings]').click(); await page.locator('#language').selectOption('en'); await page.locator('[data-nav=home]').click();
++    observation.begin('retry-orbit', 'orbit', candidate); await page.locator('#open-owned-runtime').click();
++    await wait(() => page.frames().some(frame => framePath(frame) === '/runtime/'), 'actual Orbit before failed Download navigation');
++    const orbit = page.frames().find(frame => framePath(frame) === '/runtime/');
++    await orbit.locator('#add-game').click(); await wait(async () => (await orbit.locator('.game .status').innerText()).includes('65,536'), 'actual Orbit WASM before retry'); await orbit.locator('.pause-game').click(); await observation.complete(page);
++    const parentDocument = await page.evaluateHandle(() => document), orbitDocument = await orbit.evaluateHandle(() => document), orbitId = await orbit.locator('.game').getAttribute('data-instance');
++    const workerBefore = await orbit.evaluate(() => __ownedWorkerObservations.map(({ url, terminateCalls }) => ({ url, terminateCalls })));
++    eq(workerBefore.length, 1, 'one actual game Worker before failed Download'); eq(workerBefore[0].terminateCalls, 0, 'game Worker is still alive');
++    observation.begin('retry-library', 'library', candidate); const library = await showLab(page); await observation.complete(page);
++    await library.locator('#new-label').fill('Keep this Library row'); await library.locator('#create').click(); await labReady(library);
++    const saved = (await libraryRows(library))[0]; await card(library, saved.instanceId).locator('.note-input').fill('Keep this note'); await card(library, saved.instanceId).locator('[data-action=saveNote]').click(); await labReady(library);
++    const savedRows = await libraryRows(library), libraryDocument = await library.evaluateHandle(() => document);
++    await card(library, saved.instanceId).locator('.label-input').fill('Keep this unsaved draft');
++    result.cacheEviction = await page.evaluate(async ({ build, path }) => {
++      const name = 'wut-web-shell:/:' + build, cache = await caches.open(name), response = await cache.match(path); if (!response) throw new Error('missing-precondition-cached-download-html');
++      const bytes = await response.arrayBuffer(), sha256 = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(value => value.toString(16).padStart(2, '0')).join('');
++      return { name, path, originalSha256: sha256, deleted: await cache.delete(path), absent: !await cache.match(path) };
++    }, { build: candidate.manifest.build, path });
++    eq(result.cacheEviction.originalSha256, closure.files.find(file => file.path === 'download-manager/index.html').sha256, 'one evicted Download HTML matches actual integrity-checked source');
++    eq([result.cacheEviction.deleted, result.cacheEviction.absent], [true, true], 'exactly the targeted native cache entry is absent');
++    host.failDownloadOnce(path); observation.begin('retry-download503', 'downloads', candidate, { expectedStatus: 503 });
++    await page.locator('#open-local-downloads').click(); await page.locator('#retry-local-downloads').waitFor({ state: 'visible' });
++    eq(await page.locator('#retry-local-downloads').isEnabled(), true, 'actual failed initial load exposes explicit Retry');
++    const failedFrame = page.frames().find(frame => framePath(frame) === path), failedDocument = await failedFrame.evaluateHandle(() => document), failedElement = await page.locator('#local-downloads').elementHandle();
++    eq(await failedFrame.title(), 'Owned initial Download HTTP 503 fixture', 'actual server error Document was displayed'); await observation.complete(page);
++    eq(await failedFrame.evaluate(() => __ownedWorkerObservations.length), 0, 'error response never creates a Hello Worker');
++    const navigations = () => host.requests.slice(requestStart).filter(value => value.path === path);
++    eq(navigations().map(value => value.status), [503], 'one actual armed origin failure, no retry loop');
++    await page.locator('#show-runtime-library').click(); await page.locator('#open-local-downloads').click();
++    eq(await failedFrame.evaluate(original => original === document, failedDocument), true, 'changing inner views keeps failed Document until explicit retry'); eq(navigations().map(value => value.status), [503], 'view return performs no automatic retry');
++    observation.begin('retry-download200', 'downloads', candidate); await page.locator('#retry-local-downloads').click();
++    await wait(() => page.frames().some(frame => frame !== failedFrame && framePath(frame) === path), 'explicit retry replaces only failed Download iframe');
++    const recovered = page.frames().find(frame => frame !== failedFrame && framePath(frame) === path);
++    await wait(async () => !await recovered.locator('#create').isDisabled() && await recovered.locator('#status').getAttribute('data-state') !== 'working', 'recovered Download initialized'); await observation.complete(page);
++    await wait(async () => await page.locator('#retry-local-downloads').isHidden() && await page.locator('#retry-local-downloads').isDisabled(), 'ready frame disables and hides Retry');
++    eq(await page.locator('#local-downloads').count(), 1, 'exactly one Download frame after retry'); eq(failedFrame.isDetached(), true, 'failed frame alone detached'); eq(navigations().map(value => value.status), [503, 200], 'explicit click produces exactly one actual successful navigation');
++    eq(await recovered.locator('html').getAttribute('lang'), 'en', 'new Download uses actual first-open language handler'); eq(await recovered.evaluate(() => __ownedWorkerObservations.length), 0, 'retry only initializes UI, not execution');
++    eq(await page.evaluate(original => original === document, parentDocument), true, 'retry retains native parent Document'); eq(await library.evaluate(original => original === document, libraryDocument), true, 'retry retains native Library Document'); eq(await orbit.evaluate(original => original === document, orbitDocument), true, 'retry retains native game Document');
++    eq(await orbit.locator('.game').getAttribute('data-instance'), orbitId, 'actual game instance unchanged'); eq(await orbit.evaluate(() => __ownedWorkerObservations.map(({ url, terminateCalls }) => ({ url, terminateCalls }))), workerBefore, 'game Worker is never replaced or terminated');
++    eq(await libraryRows(library), savedRows, 'Library record and note unchanged'); eq(await card(library, saved.instanceId).locator('.label-input').inputValue(), 'Keep this unsaved draft', 'actual unsaved sibling draft retained');
++    const recoveredDocument = await recovered.evaluateHandle(() => document);
++    // These two explicitly synthetic stale-event probes supplement the actual
++    // trusted Retry click above; they are not claimed as real navigation input.
++    await page.locator('#retry-local-downloads').evaluate(button => button.dispatchEvent(new Event('click'))); await failedElement.evaluate(element => element.dispatchEvent(new Event('load')));
++    eq(await page.locator('#local-downloads-recovery').isHidden(), true, 'late failed-frame event cannot change healthy recovery UI'); eq(await recovered.evaluate(original => original === document, recoveredDocument), true, 'late synthetic retry cannot replace loaded Document'); eq(navigations().map(value => value.status), [503, 200], 'late synthetic events make no network request');
++    result.syntheticStaleEventControls = ['inactive retry click', 'removed failed iframe load']; result.retainedOrbitId = orbitId; result.workerBefore = workerBefore;
++    await observation.flush(); result.consoleClassification = classifyDownloadConsole(result, host.origin);
++    eq(result.pageErrors, [], 'no uncaught error during real failed navigation and explicit recovery'); eq(result.offOriginRequests, [], 'all retry traffic stays on owned origin'); check(result.documentResponses.some(response => response.url === host.origin + path && response.status === 503), 'native browser observed actual 503');
++    result.status = 'passed'; return result;
++  } catch (error) { result.status = 'failed'; result.error = String(error.stack || error); return result; }
++  finally { await observation?.flush(); await context?.close(); result.requests = host.requests.slice(requestStart); result.faults = host.faults.slice(faultStart); await rm(profile, { recursive: true, force: true }); result.profileRemoved = true; result.finished = new Date().toISOString(); }
++}

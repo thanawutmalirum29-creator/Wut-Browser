@@ -1,0 +1,21 @@
+--- failed384/web/tests/local-runtime-download-retry.mjs
++++ targeted/web/tests/local-runtime-download-retry.mjs
+@@ -37,13 +37,17 @@
+     }, { build: candidate.manifest.build, path });
+     eq(result.cacheEviction.originalSha256, closure.files.find(file => file.path === 'download-manager/index.html').sha256, 'one evicted Download HTML matches actual integrity-checked source');
+     eq([result.cacheEviction.deleted, result.cacheEviction.absent], [true, true], 'exactly the targeted native cache entry is absent');
++    const navigationStart = host.requests.length;
++    result.preparationRequests = host.requests.slice(requestStart, navigationStart).filter(value => value.path === path);
++    eq(result.preparationRequests.map(value => value.status), [200], 'actual shell preparation fetched this HTML before targeted eviction');
++    result.navigationStart = navigationStart;
+     host.failDownloadOnce(path); observation.begin('retry-download503', 'downloads', candidate, { expectedStatus: 503 });
+     await page.locator('#open-local-downloads').click(); await page.locator('#retry-local-downloads').waitFor({ state: 'visible' });
+     eq(await page.locator('#retry-local-downloads').isEnabled(), true, 'actual failed initial load exposes explicit Retry');
+     const failedFrame = page.frames().find(frame => framePath(frame) === path), failedDocument = await failedFrame.evaluateHandle(() => document), failedElement = await page.locator('#local-downloads').elementHandle();
+     eq(await failedFrame.title(), 'Owned initial Download HTTP 503 fixture', 'actual server error Document was displayed'); await observation.complete(page);
+     eq(await failedFrame.evaluate(() => __ownedWorkerObservations.length), 0, 'error response never creates a Hello Worker');
+-    const navigations = () => host.requests.slice(requestStart).filter(value => value.path === path);
++    const navigations = () => host.requests.slice(navigationStart).filter(value => value.path === path);
+     eq(navigations().map(value => value.status), [503], 'one actual armed origin failure, no retry loop');
+     await page.locator('#show-runtime-library').click(); await page.locator('#open-local-downloads').click();
+     eq(await failedFrame.evaluate(original => original === document, failedDocument), true, 'changing inner views keeps failed Document until explicit retry'); eq(navigations().map(value => value.status), [503], 'view return performs no automatic retry');

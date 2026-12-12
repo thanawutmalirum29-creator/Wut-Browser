@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "branch": "feature/web-local-download-lab",
+  "baseLocalCommit": "c00fc82d81f0ceae2e9c7480c382842140658c12",
+  "baseActualRemoteHead": "f99739f58ff2beb8272486852b834b27b738c433",
+  "sourceFiles": [
+    {
+      "path": "web/public/sw-source.js",
+      "bytes": 5340,
+      "sha256": "8deb89e1d15c0cfb4e7cf1f56c14edba1a9bcf2ed3f859268324cd6e3ad1b465"
+    },
+    {
+      "path": "web/scripts/local-runtime-files.mjs",
+      "bytes": 1863,
+      "sha256": "8edf53d2b89a75b4babd41ce83299077b6ada6debde34bfcbd248e5178622e0e"
+    },
+    {
+      "path": "web/src/main.ts",
+      "bytes": 47450,
+      "sha256": "bd3f712bfd2104daee7650c37176dd2812a52903e6e717fce0696fb0665726c1"
+    },
+    {
+      "path": "web/src/i18n.ts",
+      "bytes": 38062,
+      "sha256": "6d2f9658f8f42ce46072d8404d1f59129d7ee7bd996913b4e8663b365cc6ac88"
+    },
+    {
+      "path": "web/tests/local-runtime-download-contract.mjs",
+      "bytes": 2922,
+      "sha256": "f4da5f41c83b571dad30366ac0bd346b32732ed27b255b0d4efdfdd85c6ce808"
+    },
+    {
+      "path": "web/tests/local-runtime-download-fixture.mjs",
+      "bytes": 5523,
+      "sha256": "de4253eb2ee180df6a87c1c0761982d7d4a2dad27357162cc31bb4fb7c1f6039"
+    },
+    {
+      "path": "web/tests/local-runtime-download-update.mjs",
+      "bytes": 4721,
+      "sha256": "fff8852a73bd1f13bf85da8aa526b4a0eecb71e915c1ba0897151d73f75c45c7"
+    },
+    {
+      "path": "web/tests/local-runtime-downloads.mjs",
+      "bytes": 20230,
+      "sha256": "97debd9452e0b10f1f53c7a80fca90055dac610d36de38a6ae2c17a4cc8ab4c5"
+    },
+    {
+      "path": "web/experiments/download-manager/icon.svg",
+      "bytes": 310,
+      "sha256": "cfec182dd3b1b7bb024539a265c774ca0c975021ccc6d163aaee550c5a0f177b"
+    },
+    {
+      "path": "web/experiments/download-manager/index.html",
+      "bytes": 1789,
+      "sha256": "36c2e4c703afc5361c38cb1737e0e99ffc52d0f434f2d74da630de8873a99fa5"
+    },
+    {
+      "path": "web/experiments/download-manager/main.mjs",
+      "bytes": 16130,
+      "sha256": "2990158d88cba0947f07688b064560514fc77ad71632d5ee80198fe337ccbdf2"
+    },
+    {
+      "path": "web/experiments/download-manager/manager.mjs",
+      "bytes": 14433,
+      "sha256": "23f9f76917208105121c3a2b9a82fc5b7413bb3ea306a15687ece92cb9b1400c"
+    },
+    {
+      "path": "web/experiments/download-manager/model.mjs",
+      "bytes": 7620,
+      "sha256": "52d3ade6d6892b847d8ec229134b63c080db5e8bc28e544e12263aff8f3be290"
+    },
+    {
+      "path": "web/experiments/download-manager/store.mjs",
+      "bytes": 4717,
+      "sha256": "daa618b03152eb111e20dd00bbb9db14cbfdd66e832e9798197476fba640c0d5"
+    },
+    {
+      "path": "web/experiments/download-manager/style.css",
+      "bytes": 1805,
+      "sha256": "0714d8d611c68b7c9d72af5d02924b699977a7efdd4dd26c9c595595e5130703"
+    },
+    {
+      "path": "web/experiments/download-manager/test-host.mjs",
+      "bytes": 5767,
+      "sha256": "95d7f0252cf8cb478b081da5fa070920454d33d3387acaef7cee29231d30520a"
+    }
+  ],
+  "build": "318b747f48a9cc44916473e2",
+  "browserQualification": "not-yet-run",
+  "hostAssertions": {
+    "originalUnchangedTest": 33,
+    "newDecodedContract": 16
+  }
+}

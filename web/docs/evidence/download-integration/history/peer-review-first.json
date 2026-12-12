@@ -1,0 +1,188 @@
+{
+  "schema": 1,
+  "reviewType": "Independent read-only source and original-failure evidence review; no test, browser or HTTP rerun",
+  "disposition": "No blocking correctness defect found in reviewed decoded200/identity206 and retained-frame/cache integration. Actual overall browser gate remains failed and new Download retry is not yet runtime-qualified.",
+  "sourceFreeze": {
+    "path": "/workspace/scratch/42faeb953c7a/web-test-tools/download-integration-inspection/source-freeze-first.json",
+    "sha256": "540b1fcf2b7028b1c10da8cb9c33b15b81d60604f36c7dee45370e002d0cd951",
+    "exactInputsVerified": 16,
+    "baseLocalCommit": "c00fc82d81f0ceae2e9c7480c382842140658c12",
+    "baseActualRemoteHead": "f99739f58ff2beb8272486852b834b27b738c433"
+  },
+  "sourceRead": [
+    {
+      "path": "web/experiments/download-manager/model.mjs",
+      "bytes": 7620,
+      "sha256": "52d3ade6d6892b847d8ec229134b63c080db5e8bc28e544e12263aff8f3be290"
+    },
+    {
+      "path": "web/experiments/download-manager/manager.mjs",
+      "bytes": 14433,
+      "sha256": "23f9f76917208105121c3a2b9a82fc5b7413bb3ea306a15687ece92cb9b1400c"
+    },
+    {
+      "path": "web/experiments/download-manager/store.mjs",
+      "bytes": 4717,
+      "sha256": "daa618b03152eb111e20dd00bbb9db14cbfdd66e832e9798197476fba640c0d5"
+    },
+    {
+      "path": "web/experiments/download-manager/main.mjs",
+      "bytes": 16130,
+      "sha256": "2990158d88cba0947f07688b064560514fc77ad71632d5ee80198fe337ccbdf2"
+    },
+    {
+      "path": "web/experiments/download-manager/index.html",
+      "bytes": 1789,
+      "sha256": "36c2e4c703afc5361c38cb1737e0e99ffc52d0f434f2d74da630de8873a99fa5"
+    },
+    {
+      "path": "web/experiments/download-manager/style.css",
+      "bytes": 1805,
+      "sha256": "0714d8d611c68b7c9d72af5d02924b699977a7efdd4dd26c9c595595e5130703"
+    },
+    {
+      "path": "web/src/main.ts",
+      "bytes": 47450,
+      "sha256": "bd3f712bfd2104daee7650c37176dd2812a52903e6e717fce0696fb0665726c1"
+    },
+    {
+      "path": "web/src/i18n.ts",
+      "bytes": 38062,
+      "sha256": "6d2f9658f8f42ce46072d8404d1f59129d7ee7bd996913b4e8663b365cc6ac88"
+    },
+    {
+      "path": "web/scripts/local-runtime-files.mjs",
+      "bytes": 1863,
+      "sha256": "8edf53d2b89a75b4babd41ce83299077b6ada6debde34bfcbd248e5178622e0e"
+    },
+    {
+      "path": "web/scripts/build-local-runtime.mjs",
+      "bytes": 1233,
+      "sha256": "177788c8590c6b5be62c488475ae767999d65828eeffc03604e0dea72ac85101"
+    },
+    {
+      "path": "web/public/sw-source.js",
+      "bytes": 5340,
+      "sha256": "8deb89e1d15c0cfb4e7cf1f56c14edba1a9bcf2ed3f859268324cd6e3ad1b465"
+    },
+    {
+      "path": "web/tests/local-runtime-download-contract.mjs",
+      "bytes": 2922,
+      "sha256": "f4da5f41c83b571dad30366ac0bd346b32732ed27b255b0d4efdfdd85c6ce808"
+    },
+    {
+      "path": "web/tests/local-runtime-download-fixture.mjs",
+      "bytes": 5523,
+      "sha256": "de4253eb2ee180df6a87c1c0761982d7d4a2dad27357162cc31bb4fb7c1f6039"
+    },
+    {
+      "path": "web/tests/local-runtime-download-update.mjs",
+      "bytes": 4721,
+      "sha256": "fff8852a73bd1f13bf85da8aa526b4a0eecb71e915c1ba0897151d73f75c45c7"
+    },
+    {
+      "path": "web/tests/local-runtime-downloads.mjs",
+      "bytes": 20230,
+      "sha256": "97debd9452e0b10f1f53c7a80fca90055dac610d36de38a6ae2c17a4cc8ab4c5"
+    },
+    {
+      "path": "web/tests/local-runtime-support.mjs",
+      "bytes": 10715,
+      "sha256": "709c6ff431e30c431c22e8c564d3c99ea0d6897c8d1a0d7bb9857615d5d8cde8"
+    },
+    {
+      "path": "web/docs/DOWNLOAD_MANAGER_INTEGRATION.md",
+      "bytes": 10577,
+      "sha256": "142587a30a0a546d869d45b5ac3db436582787f30f8a7167d7788dbd9d9bd9e8"
+    }
+  ],
+  "buildVerification": {
+    "build": "318b747f48a9cc44916473e2",
+    "distributionFiles": 61,
+    "allDistributionBytesMatchedOriginalRun": true,
+    "integrityAssetsVerified": 53,
+    "closureBuild": "f410e7785ceab9197c26fdc2",
+    "closureFiles": 23,
+    "priorRuntimeFilesByteIdenticalToActualMainF997Dist": 16,
+    "addedDownloadFiles": 7,
+    "headersUnchangedSha256": "97df66e559636eb3c711842b2ad4f65cde2003fec7e71a895e30db0914f72b3b",
+    "testServerEvidenceScriptsNotAllowlisted": true
+  },
+  "acceptedSourceContracts": [
+    "Only same-origin exact catalog URLs with nonredirected basic response and application/json are accepted. Decoded br/gzip/deflate is allowed only for initial full200; its encoded Content-Length is not used as decoded size and no resume ETag is retained.",
+    "Every native decoded chunk is bounded against catalog expected bytes; completion requires exact total. SHA/schema verification is a separate explicit operation before install. Existing installed bytes are not replaced by transport failure.",
+    "Partial identity206 requires exact previous strong ETag and offset/end/total plus exact Content-Length. Full200 or encoded partial does not append to an existing prefix; explicit restart confirmation/CAS is required.",
+    "Current manager/store retain per-job native locks through work and cleanup, generation checks and versioned transactions; mutable byte inputs are copied before asynchronous database work.",
+    "Root creates Download iframe only on explicit click; exact owned URL and real onchange/create/status UI gates initial ready. Retry replaces only initial-failed frame; late events of replaced frames cannot mark current frame ready. Returning to a loaded frame retains its inner language and Document.",
+    "23-file explicit closure contains only production modules/owned catalog assets; prior16 bytes equal current published-main artifact. All current manifest SRI entries match actual dist bytes.",
+    "SW remains manual activation with no claim/reload. New Download canonical HTML and icon routes use current exact manifest or prior exact manifest allowlist; unmatched arbitrary paths are not added to cache. Global headers remain byte-identical.",
+    "HTTP fixture serves real bounded Brotli/gzip/deflate streams and identity206; current harness retains actual browser/native Document/Worker, IDB, stopped-origin cold launch and actual f1 update checks rather than replacing browser responses with successful stubs."
+  ],
+  "unprovenOrDisclosedLimits": [
+    {
+      "id": "download-initial-retry-coverage",
+      "kind": "coverage gap; no source bug found",
+      "detail": "New Download-specific recovery/retry path has no actual HTTP503-once/explicit retry test in the three new harnesses. The existing Lab retry test does not establish this new selector/path behavior. Do not claim Download retry tested until a scoped actual case exists."
+    },
+    {
+      "id": "terminal-close-retained-page",
+      "kind": "disclosed usability/lifecycle limit",
+      "detail": "Close this manager permanently closes its manager instance. Root keeps a ready iframe on menu return, so merely leaving/returning does not reopen it. Docs instruct reopening the page; no reset/reopen control or BFCache recovery is implemented here. No recovery without full page navigation is claimed."
+    },
+    {
+      "id": "same-origin-trusted-code",
+      "kind": "security boundary scope",
+      "detail": "allow-scripts plus allow-same-origin is only for trusted owned modules and is not a security boundary for arbitrary same-origin code. Native sandbox advisories are retained."
+    },
+    {
+      "id": "transport-scope",
+      "kind": "platform limit",
+      "detail": "Positive identity206 is an owned loopback fixture only. Current Pages resume is unverified/observed full200; progress is bytes read/stored, not network throughput. No physical Safari/iOS, external cookies, APK, game execution, RAM or duration claim."
+    }
+  ],
+  "originalBrowserAttempt": {
+    "path": "/workspace/scratch/42faeb953c7a/web-test-tools/download-integration-first/report.json",
+    "sha256": "e01da109ff3c5f891e05ed725a383fb83041dd61bded055ddd3302128dda0b79",
+    "bytes": 223815,
+    "status": "failed",
+    "assertions": 271,
+    "engineScope": [
+      {
+        "engine": "chromium",
+        "status": "failed",
+        "assertions": 65,
+        "consoleWarnings": 5,
+        "allConsoleEntriesAreWarnings": true,
+        "pageErrors": [],
+        "offOriginRequests": [],
+        "completedOfflineStage": true,
+        "completedManualUpdate": false
+      },
+      {
+        "engine": "firefox",
+        "status": "failed",
+        "assertions": 65,
+        "consoleWarnings": 13,
+        "allConsoleEntriesAreWarnings": true,
+        "pageErrors": [],
+        "offOriginRequests": [],
+        "completedOfflineStage": true,
+        "completedManualUpdate": false
+      },
+      {
+        "engine": "webkit",
+        "status": "passed",
+        "assertions": 82,
+        "consoleWarnings": 0,
+        "allConsoleEntriesAreWarnings": true,
+        "pageErrors": [],
+        "offOriginRequests": [],
+        "completedOfflineStage": true,
+        "completedManualUpdate": true
+      }
+    ],
+    "failureSummary": "Chrome and Firefox strict console-empty gate rejected only native sandbox / unsupported autoplay / frame-ancestors-vs-XFO warning strings. Both stopped before manual update; WebKit82 completed update. Overall FAILED271 is preserved, not relabelled as pass.",
+    "reviewOfProposedWarningRepair": "A proposed future exact contextual warning classification is not reviewed or approved by this receipt; original source and failed raw only."
+  },
+  "mutations": "Only this new external review receipt is written. No repository/source/test edits; no browser/HTTP/test rerun or CI polling."
+}
