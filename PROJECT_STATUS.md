@@ -17,9 +17,9 @@
 | Branch งานค้าง | `feature/network-mode-v0.1.2`; รับช่วงจาก `7744c145aafc3a19c9b10705dba7b31fb188da5c` |
 | v0.1.0 / v0.1.1 | เผยแพร่เป็น **prerelease/experimental preview** ทั้งคู่ ไม่ใช่ stable |
 | v0.1.1 APK | มี APK, SHA256SUMS, apk-signature.txt อยู่จริง ไม่ต้องสร้างใหม่ |
-| v0.1.2 | รอบแก้ผ่าน debug process/upgrade/source migration แล้ว; รอ full CI ของ source สุดท้ายและ production signed upgrade; ยังไม่เผยแพร่ |
+| v0.1.2 | PR #1 รวมเข้า main `6f877da115af4cffaabaad34c58c331fb1c08f8a` แล้ว; PR และ exact-main CI ผ่าน; production signed build ผ่าน แต่ UI helper ล้มเหลวก่อน seed ใน release gate ยังไม่เผยแพร่ กำลังแก้ harness และต้องรัน exact-source CI/gate ใหม่ |
 | Pull requests เมื่อรับช่วง | ไม่มี |
-| Independent Tab Session ค่าเริ่มต้น | ยังไม่ได้ดำเนินงานรุ่นใหม่; รุ่นเดิมมี Multi-Profile แบบเลือกใช้ ต้องตรวจและต่อยอด |
+| Independent Tab Session ค่าเริ่มต้น | กำลังเตรียมงานย่อยใน checkout/branch แยก `feature/independent-sessions-v0.1.3`; ยังไม่รวม main หรือเผยแพร่; รุ่นเดิมยังเป็น Multi-Profile แบบเลือกใช้ |
 | Web Edition / Cloudflare | ยังไม่ได้เริ่มพัฒนา/Deploy |
 
 [v0.1.1 Release](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.1)
@@ -48,9 +48,41 @@
 - Cloudflare Dashboard มี authorized session อยู่แล้ว ยังไม่ได้สร้าง project/deployment; เก็บโปรเจกต์อื่นทั้งหมดไว้ตามเดิม
 - v0.1.2 ยังไม่เผยแพร่ ไม่มีการประกาศ stable; debug migration ที่ผ่านไม่แทนการทดสอบ production signed APK
 
-เปิด [PR #1](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/1) แล้ว Source `b00b7511fc3d17978045762b6473f888a6bad4f0` ใน [push CI 48979891971](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48979891971) และ [PR CI 48979956492](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48979956492) ผ่าน unit/network แต่ไม่ผ่าน LocalizationDeviceTest ตอนเลื่อนลงหลังเปิด manual-proxy draft; รอบหนึ่งภาษาอังกฤษผ่านครบ อีกครั้งติดภาษาอังกฤษ จึงกำลังแก้การสังเกต/นำทาง scroll ของ harness โดยคงทุก assertion ไม่มีการ merge/publish หลังรอบล้มเหลว
+[PR #1](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/1) รวมเข้าสู่ main แล้วที่ `6f877da115af4cffaabaad34c58c331fb1c08f8a` หลังตรวจ artifact ของ [PR CI 48981228313](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48981228313) สำเร็จ:
 
-ขั้นตอนถัดไป: แก้ harness ตามภาพ/hierarchy จริง, ส่ง full CI ของ source สุดท้าย, รวมผ่าน PR แล้วใช้ผลของ exact release commit ใน Signed Android release workflow ซึ่งเก็บหลักฐาน controlled device และรายงาน build ไว้ใน Release ระยะยาว หาก gate ไม่ผ่านต้องแก้ก่อน publish
+- Unit 37/37; lint 0 errors/48 warnings/1 hint
+- Instrumentation 38 รายการ: ผ่าน 32, ข้าม 6 ด้วยเหตุผลที่บันทึกไว้, ล้มเหลว/ไม่จบ 0; Network 12/12 ผ่าน
+- ภาษาอังกฤษและไทยผ่าน persisted/restored locale, menu 5 labels และ Network 14 labels ต่อภาษา; ตรวจ screenshot จริงแล้ว; SYSTEM/IDLE, WebView/document เดิม และ original session คงอยู่
+- Same-source code 3→4 และ published-source v0.1.1/code 2→3 ผ่านทั้ง 6 phases; all-four-store markers ตรงกันและ metadata 8 แท็บคงอยู่
+- Checkout ของ PR คือ `571acded4d06995f379a67f904faa93aa644b3cb`, tree `3adfe434beb810785f6cfbd843e6486d8e5af046` ตรงกับ branch head `7189626a8288dd8ed76841da76b60641ccc1ef00` และ main ที่รวมแล้ว
+- Device artifact `16619653610`, SHA256 `46f79cdb70d547bf0fe66576fa2aa85bfdc00bf52c4530941e058effcc3b71dd`; checksum ของไฟล์ดาวน์โหลดตรงกับ GitHub
+
+เก็บรอบล้มเหลวเดิม [48979891971](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48979891971) / [48979956492](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48979956492) ไว้ในประวัติ ปัญหาเป็นการเลื่อนของ harness ที่อ้าง view เก่า/กลับทิศทางจาก boolean ที่ไม่ยืนยันขอบเขตหน้าจอ แก้ด้วย hierarchy และ bounds สด ตรวจการเคลื่อนจริงและการนิ่งของข้อความ คง assertions ทุกข้อ ไม่ได้นับรอบล้มเหลวเป็นผลผ่าน
+
+ตรวจผ่านแล้ว [exact-main CI 48982640917](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48982640917), event `workflow_dispatch`, full suite (ไม่ใช่ migration-only) และเปิด official-page smoke หนึ่งครั้งแยกจากผลทดสอบควบคุม Auto-push run ถูกแทนผ่าน concurrency ของ main ตามเดิม ห้ามใช้ PR evidence แทน exact-source release gate
+
+### Production release gate รอบแรกและงานแก้
+
+[Signed release 48984193061](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48984193061), source `6f877da`, รับ exact-main evidence `48982640917` ผ่าน สร้าง signed APK, package/version/checksum/production signer และ absence of test trust ผ่าน แต่หยุดก่อน seed ที่การอ่าน accessibility ครั้งแรก (`app_process` exit 137, `Killed`) จึงไม่มี seed/preflight/install-r result และ **ไม่ได้เผยแพร่ v0.1.2**
+
+- Failure capture ถัดมาอ่าน hierarchy และ screenshot ได้จริง จึงไม่ใช่หลักฐานว่า shell helper ใช้งานไม่ได้ทั้งหมด แต่รอบแรกไม่เก็บ Java stack/logcat จึงยังระบุ exception ต้นเหตุแน่ชัดไม่ได้
+- AOSP `RuntimeInit.KillApplicationHandler` สามารถ kill process เมื่อมี uncaught Java exception ได้; exit 137 เพียงอย่างเดียวจึงไม่ยืนยัน OOM
+- แก้ harness ให้จับ Throwable และรายงาน stderr/nonzero, รอเงื่อนไข active accessibility root ที่มองเห็นและมี bounds จริงในขอบเขต 5 วินาที, เก็บ first-failure logcat โดยคง nonce/selected fixture/complete four-store assertions ทั้งหมด
+- ภาพ failure พบหน้า Security Check ของเว็บไซต์ทางการ แม้สั่งปิด Wi-Fi/data แล้ว จึงเพิ่ม normal airplane-mode settings และตรวจ `Active default network: none` ให้สำเร็จก่อนเปิด APK รุ่นเดิม ไม่มีการโต้ตอบกับ challenge
+- Candidate ของรอบล้มเหลว SHA256 `0c1e9e9d5351965ec5c102a6af08605cdd4ce1cf2459f2a56efc8d4b015c43b2` เป็น artifact สำหรับตรวจสอบ ไม่ใช่ APK ที่ปล่อยแล้ว
+- Java/D8 ของ helper ที่แก้คอมไพล์ผ่านในเครื่อง แต่ runtime และการอัปเดต signed APK ยังต้องผ่าน gate จริง
+
+ขั้นตอนถัดไป: บันทึกเฉพาะ harness/เอกสารแก้ v0.1.2 → รัน full CI ของ main SHA ใหม่ → ตรวจ artifact → สั่ง Signed Android release อีกครั้ง → ผ่าน production signed install-r/checksum/signer จึงเผยแพร่ preview → กลับไปทดสอบ Independent Session รุ่นถัดไป
+
+## งานย่อยคู่ขนานที่แยกจาก v0.1.2
+
+`feature/independent-sessions-v0.1.3` เริ่มจาก main `6f877da`; ยังไม่รวม main/เผยแพร่ งานเตรียมใน checkout แยกไม่แก้ source ของ release ที่รอ CI:
+
+- พัฒนา default new-tab profile, durable tab/profile mapping, retained closed profiles และ operation journal ของ scoped clear/delete แล้วใน Branch แยก; ยังรอ device acceptance
+- UI เพิ่มชื่อแท็บ, เปิดโปรไฟล์คืน, สถานะการบันทึก/ล้าง/รอลบ, หน้าหยุดเมื่ออ่าน metadata ไม่ได้ และทางเลือกใช้ Default ร่วมกันอย่างชัดเจนเมื่อ provider ไม่รองรับแล้ว
+- ปรับ tests เดิมให้แยก shared-Default control จาก independent profile จริง และเพิ่ม encrypted-wire journal/migration tests 6 รายการ; local compilation, JVM 37/37 และ lint 0 errors/35 warnings/1 hint ผ่าน ชุด Android tests คอมไพล์แล้วแต่ยังไม่ได้รันบนอุปกรณ์สำหรับ source ใหม่นี้
+- Web Edition ยังไม่เริ่ม source/build/deploy; เตรียม toolchain และตรวจข้อจำกัดด้วย owned loopback fixture เท่านั้น: Chromium headless shell151.0.7922.34 กับ Playwright Firefox153.0 ผ่าน 34 assertions ต่อ engine ว่าสองแท็บใน context เดียวแชร์ Cookies/localStorage/IndexedDB/CacheStorage แต่แยก SessionStorage ผลนี้ไม่ใช่ isolation support ของผลิตภัณฑ์
+- Chrome Cloud Browser เปิด Wolvesville ทางการหนึ่งครั้งและแสดงหน้าข้อตกลง/การยินยอมแล้ว ยังไม่ได้ยอมรับข้อตกลง, Login หรือเล่นเกม; ไม่ใช้ผลนี้ประกาศว่าเล่นได้ครบ
 
 ## เกณฑ์ก่อนเผยแพร่ v0.1.2
 
