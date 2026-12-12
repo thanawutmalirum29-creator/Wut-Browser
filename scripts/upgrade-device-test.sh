@@ -10,15 +10,13 @@ run_phase() {
   local output="evidence/upgrade-${phase}.txt"
   adb shell am instrument -w -r -e class "dev.wut.browser.UpgradeDeviceTest#${method}" -e upgradePhase "$phase" dev.wut.browser.test/androidx.test.runner.AndroidJUnitRunner > "$output"
   cat "$output"
-  python3 - "$output" <<'PY'
-import sys
-from pathlib import Path
-text = Path(sys.argv[1]).read_text()
-assert 'OK (1 test)' in text and 'FAILURES' not in text and 'INSTRUMENTATION_FAILED' not in text, text
-PY
+  python3 scripts/parse-instrumentation.py "$output" "evidence/upgrade-${phase}.xml"
+  python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); assert r["passed"] == 1 and r["skipped"] == 0, r' "evidence/upgrade-${phase}.json"
 }
 
 run_phase seed seedUpgradeData
+# A fresh app process must prove seed durability before an APK replacement is attempted.
+run_phase preflight verifySeedBeforeUpgrade
 next_version=$(python3 - <<'PY'
 import json
 from pathlib import Path
