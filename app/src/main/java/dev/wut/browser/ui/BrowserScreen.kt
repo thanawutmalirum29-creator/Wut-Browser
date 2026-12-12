@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -118,6 +119,10 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
     var confirm by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }
     val selected = engine.tab(engine.selectedId)
     val reducedEffects by remember(engine) { derivedStateOf { engine.resourceGuidance.reduceBrowserEffects } }
+    val full = activity.gaming || activity.customView != null
+    val showTabs = full && activity.fullscreenTabs
+    val popup = selected?.takeIf { engine.isPopup(it.id) }
+    val lightweight by remember(engine) { derivedStateOf { ResourcePolicy.lightweight(engine.settings, engine.adaptiveState) } }
     val pressure by remember(engine) { derivedStateOf { engine.adaptiveState.pressure } }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -126,7 +131,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
         if (engine.multiProfileSupported) engine.addTab(url, isGame = isGame)
         else { newTabUrl = url; newTabGame = isGame; newTab = true }
     }
-    LaunchedEffect(activity.gaming, engine.settings.keepScreenOn, engine.settings.orientation, engine.settings.prefer60HzDisplay, pressure, activity.customView) { activity.applyWindowPreferences() }
+    LaunchedEffect(activity.gaming, lightweight, engine.settings.keepScreenOn, engine.settings.orientation, engine.settings.prefer60HzDisplay, pressure, activity.customView) { activity.applyWindowPreferences() }
     LaunchedEffect(engine.notice) { engine.notice?.let { snackbar.showSnackbar(it); engine.clearNotice() } }
     LaunchedEffect(engine.appliedNetworkRoute) { activity.networkDiagnostics.cancel("route_changed") }
     DisposableEffect(panel == "network") {
@@ -140,7 +145,8 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
     BackHandler {
         when {
             activity.customView != null -> activity.onHideCustomView()
-            activity.gaming -> activity.gaming = false
+            popup != null -> engine.back(popup.id)
+            activity.gaming -> activity.leaveFullscreen()
             panel != null -> panel = null
             selected != null && engine.back(selected.id) -> Unit
             else -> confirm = t("Leave Wut Browser? Your tabs will be restored when you return.", "ออกจาก Wut Browser หรือไม่? แอปจะจดจำแท็บไว้เมื่อกลับมา") to { activity.moveTaskToBack(true) }
@@ -149,37 +155,70 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
 
     MaterialTheme(colorScheme = colors) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            Box(Modifier.fillMaxSize().then(if (!activity.gaming) Modifier.safeDrawingPadding() else Modifier)) {
+            Box(Modifier.fillMaxSize().then(if (full) Modifier.displayCutoutPadding().imePadding() else Modifier.safeDrawingPadding())) {
                 Column(Modifier.fillMaxSize()) {
-                    if (!activity.gaming && tablet) TabStrip(engine, th, reducedEffects, onLongPress = { tabMenu = it }, onAdd = { newTabUrl = WOLVESVILLE_URL; newTabGame = true; newTab = true })
-                    if (!activity.gaming && tablet) AddressBar(engine, th, onLibrary = { panel = "games" }, onMenu = { panel = "menu" }, onGaming = { activity.gaming = true }, onSplit = { splitPicker = true })
-                    if (!engine.networkAvailable && !activity.gaming) Text(t("Offline · existing games may disconnect", "ออฟไลน์ · เกมอาจขาดการเชื่อมต่อ"), Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.errorContainer).padding(6.dp), fontSize = 12.sp)
-                    if (!engine.networkReady && !activity.gaming) Text(t("Network configuration is not ready · tap to review", "การตั้งค่าเครือข่ายยังไม่พร้อม · แตะเพื่อตรวจสอบ"),
+                    @Composable fun tabs() = TabStrip(engine, th, reducedEffects,
+                        onLongPress = { tabMenu = it },
+                        onAdd = { newTabUrl = WOLVESVILLE_URL; newTabGame = true; newTab = true },
+                        onExit = if (showTabs) activity::leaveFullscreen else null)
+                    @Composable fun tools() = AddressBar(engine, th, onLibrary = { panel = "games" }, onMenu = { panel = "menu" },
+                        onGaming = activity::requestFullscreen, onSplit = { splitPicker = true })
+                    if (showTabs || (!full && tablet)) tabs()
+                    if (!full && tablet) tools()
+                    if (!engine.networkAvailable && !full) Text(t("Offline · existing games may disconnect", "ออฟไลน์ · เกมอาจขาดการเชื่อมต่อ"), Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.errorContainer).padding(6.dp), fontSize = 12.sp)
+                    if (!engine.networkReady && !full) Text(t("Network configuration is not ready · tap to review", "การตั้งค่าเครือข่ายยังไม่พร้อม · แตะเพื่อตรวจสอบ"),
                         Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.secondaryContainer).clickable { panel = "network" }.padding(8.dp), fontSize = 12.sp)
-                    Box(Modifier.weight(1f).fillMaxWidth()) {
-                        SplitContent(engine, visible, th, activity.gaming, onChoose = { chooserSlot = it }, onExpand = { engine.setVisibleTabs(listOf(it)) })
+                    if (popup != null) {
+                        Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant).padding(horizontal = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Text(UrlPolicy.origin(popup.url) ?: t("Popup", "ป๊อปอัป"), Modifier.weight(1f),
+                                fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            TextButton(onClick = { engine.closeTab(popup.id, confirmed = true) }) {
+                                Icon(Icons.AutoMirrored.Filled.ArrowBack, null, Modifier.size(18.dp))
+                                Text(t("Back to site", "กลับเว็บเดิม"))
+                            }
+                        }
                     }
-                    if (!activity.gaming && !tablet) {
-                        TabStrip(engine, th, reducedEffects, onLongPress = { tabMenu = it }, onAdd = { newTabUrl = WOLVESVILLE_URL; newTabGame = true; newTab = true })
-                        AddressBar(engine, th, onLibrary = { panel = "games" }, onMenu = { panel = "menu" }, onGaming = { activity.gaming = true }, onSplit = { splitPicker = true })
+                    Box(Modifier.weight(1f).fillMaxWidth()) {
+                        SplitContent(engine, visible, th, full, onChoose = { chooserSlot = it }, onExpand = { engine.setVisibleTabs(listOf(it)) })
+                        if (activity.gaming && !showTabs && popup == null) FloatingControl(activity, th)
+                        activity.customView?.let { view ->
+                            Box(Modifier.fillMaxSize().background(Color.Black)) {
+                                AndroidView(factory = { FrameLayout(it) }, modifier = Modifier.fillMaxSize(), onReset = null, update = { frame ->
+                                    if (view.parent !== frame) { (view.parent as? ViewGroup)?.removeView(view); frame.removeAllViews(); frame.addView(view, FrameLayout.LayoutParams(-1, -1)) }
+                                }, onRelease = { it.removeAllViews() })
+                                if (!showTabs) IconButton(onClick = { activity.onHideCustomView() }, Modifier.align(Alignment.TopEnd).safeDrawingPadding().background(Color.Black.copy(alpha = .7f), CircleShape)) {
+                                    Icon(Icons.Default.CloseFullscreen, t("Exit full screen", "ออกจากเต็มจอ"), tint = Color.White)
+                                }
+                            }
+                        }
+                    }
+                    if (!full && !tablet) {
+                        tabs()
+                        tools()
                     }
                 }
-                if (activity.gaming) FloatingControl(activity, th)
                 if (engine.savingForExternal) Surface(Modifier.align(Alignment.TopCenter).safeDrawingPadding().padding(8.dp), shape = RoundedCornerShape(10.dp)) {
                     Text(t("Saving tabs before leaving…", "กำลังบันทึกแท็บก่อนเปิดแอปอื่น…"), Modifier.padding(10.dp), fontSize = 12.sp)
                 }
                 SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
-                activity.customView?.let { view ->
-                    Box(Modifier.fillMaxSize().background(Color.Black)) {
-                        AndroidView(factory = { FrameLayout(it) }, modifier = Modifier.fillMaxSize(), onReset = null, update = { frame ->
-                            if (view.parent !== frame) { (view.parent as? ViewGroup)?.removeView(view); frame.removeAllViews(); frame.addView(view, FrameLayout.LayoutParams(-1, -1)) }
-                        }, onRelease = { it.removeAllViews() })
-                        IconButton(onClick = { activity.onHideCustomView() }, Modifier.align(Alignment.TopEnd).safeDrawingPadding().background(Color.Black.copy(alpha = .7f), CircleShape)) {
-                            Icon(Icons.Default.CloseFullscreen, t("Exit full screen", "ออกจากเต็มจอ"), tint = Color.White)
-                        }
-                    }
-                }
             }
+        }
+
+        if (activity.fullscreenPicker) FullscreenPicker(activity, th)
+        engine.tabWarning?.let { warning ->
+            val count = if (warning.panes > warning.recommendedPanes)
+                t("Show ${warning.panes} panes? This device currently recommends ${warning.recommendedPanes}.",
+                    "จะแสดง ${warning.panes} ช่อง ขณะนี้แนะนำ ${warning.recommendedPanes} ช่อง")
+            else t("This will load ${warning.requested} tabs. The current recommendation is ${warning.recommended}.",
+                "จะโหลดพร้อมกัน ${warning.requested} แท็บ ขณะนี้แนะนำ ${warning.recommended} แท็บ")
+            AlertDialog(onDismissRequest = { engine.respondToTabWarning(false) },
+                title = { Text(if (warning.popup) t("Open an extra popup?", "เปิดป๊อปอัปเพิ่มหรือไม่?")
+                    else t("Above the recommended limit", "เกินจำนวนที่แนะนำ")) },
+                text = { Text(count + "\n\n" + t("Memory may run low, the phone may heat up, and Android may close tabs or disconnect your game.",
+                    "เครื่องอาจร้อนหรือหน่วยความจำไม่พอ ทำให้แอปช้า Android อาจปิดแท็บหรือทำให้เกมหลุดได้")) },
+                confirmButton = { TextButton(onClick = { engine.respondToTabWarning(true) }) { Text(t("Accept risk and open", "ยอมรับความเสี่ยงและเปิด")) } },
+                dismissButton = { TextButton(onClick = { engine.respondToTabWarning(false) }) { Text(t("Cancel", "ยกเลิก")) } })
         }
 
         if (panel != null) ModalBottomSheet(onDismissRequest = { panel = null }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
@@ -203,6 +242,14 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                         MenuRow(Icons.Default.Wifi, t("Network & connection checks", "เครือข่ายและตรวจการเชื่อมต่อ")) { panel = "network" }
                         MenuRow(Icons.Default.Settings, t("Settings & updates", "ตั้งค่าและอัปเดต")) { panel = "settings" }
                         MenuRow(Icons.Default.Science, t("Open local test lab", "เปิดเว็บทดสอบในเครื่อง")) { openIndependent(TEST_URL, isGame = false); panel = null }
+                        selected?.let { current ->
+                            engine.signInStart(current.id)?.takeIf { current.openerTabId == null }?.let { start ->
+                                MenuRow(Icons.Default.OpenInBrowser, t("Open game for Google sign-in", "เปิดเกมเพื่อล็อกอิน Google")) {
+                                    panel = null
+                                    activity.onBrowserSignIn(current.id, start)
+                                }
+                            }
+                        }
                         Text("v${BuildConfig.VERSION_NAME} · Android WebView", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 16.dp))
                     }
                 }
@@ -278,13 +325,22 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
 }
 
 @Composable
-private fun TabStrip(engine: BrowserEngine, th: Boolean, reducedEffects: Boolean, onLongPress: (String) -> Unit, onAdd: () -> Unit) {
+private fun TabStrip(engine: BrowserEngine, th: Boolean, reducedEffects: Boolean, onLongPress: (String) -> Unit,
+                     onAdd: () -> Unit, onExit: (() -> Unit)? = null) {
+    val list = rememberLazyListState()
+    val index = engine.tabs.indexOfFirst { it.id == engine.selectedId }
+    LaunchedEffect(index, engine.selectedId) {
+        val layout = list.layoutInfo
+        if (index >= 0 && layout.visibleItemsInfo.none {
+                it.index == index && it.offset >= layout.viewportStartOffset && it.offset + it.size <= layout.viewportEndOffset
+            }) list.scrollToItem(index)
+    }
     Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface), verticalAlignment = Alignment.CenterVertically) {
-        LazyRow(Modifier.weight(1f).height(48.dp), horizontalArrangement = Arrangement.spacedBy(5.dp), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 5.dp)) {
+        LazyRow(Modifier.weight(1f).height(48.dp), state = list, horizontalArrangement = Arrangement.spacedBy(5.dp), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 5.dp)) {
             items(engine.tabs, key = { it.id }) { tab ->
                 val profile = engine.profiles.find { it.id == tab.profileId }
                 val active = tab.id == engine.selectedId
-                Row(Modifier.widthIn(min = 100.dp, max = 190.dp).fillMaxHeight().clip(RoundedCornerShape(10.dp))
+                Row(Modifier.widthIn(min = 100.dp, max = if (onExit != null) 138.dp else 190.dp).fillMaxHeight().clip(RoundedCornerShape(10.dp))
                     .background(if (active) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant)
                     .combinedClickable(onClick = { engine.selectTab(tab.id) }, onLongClick = { onLongPress(tab.id) }).padding(horizontal = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(6.dp).background(Color(profile?.colorArgb ?: 0xFF8576FF), CircleShape))
@@ -306,6 +362,9 @@ private fun TabStrip(engine: BrowserEngine, th: Boolean, reducedEffects: Boolean
             }
         }
         IconButton(onClick = onAdd, Modifier.size(44.dp)) { Icon(Icons.Default.Add, if (th) "แท็บใหม่" else "New tab") }
+        if (onExit != null) IconButton(onClick = onExit, Modifier.size(44.dp)) {
+            Icon(Icons.Default.CloseFullscreen, if (th) "ออกจากเต็มจอ" else "Exit full screen")
+        }
     }
 }
 
@@ -442,6 +501,37 @@ private fun SplitContent(engine: BrowserEngine, ids: List<String>, th: Boolean, 
     }
 }
 
+@Composable
+private fun FullscreenOptions(th: Boolean, selected: FullscreenMode?, choose: (FullscreenMode) -> Unit) {
+    FullscreenMode.entries.forEach { mode ->
+        if (selected == null && mode == FullscreenMode.ASK) return@forEach
+        val label = when (mode) {
+            FullscreenMode.ASK -> if (th) "ถามทุกครั้ง" else "Ask every time"
+            FullscreenMode.PLAIN -> if (th) "เต็มจอปกติ" else "Full screen"
+            FullscreenMode.WITH_TABS -> if (th) "เต็มจอพร้อมแถบแท็บ" else "Full screen with tabs"
+        }
+        if (selected != null) {
+            Row(Modifier.fillMaxWidth().clickable { choose(mode) }.heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
+                RadioButton(selected == mode, onClick = null, modifier = Modifier.padding(horizontal = 12.dp))
+                Text(label)
+            }
+        } else MenuRow(if (mode == FullscreenMode.PLAIN) Icons.Default.Fullscreen else Icons.Default.Tab, label) { choose(mode) }
+    }
+}
+
+@Composable
+private fun FullscreenPicker(activity: MainActivity, th: Boolean) {
+    var save by remember { mutableStateOf(false) }
+    AlertDialog(onDismissRequest = activity::leaveFullscreen,
+        title = { Text(if (th) "เลือกโหมดเต็มจอ" else "Choose full screen mode") },
+        text = { Column(Modifier.verticalScroll(rememberScrollState())) {
+            FullscreenOptions(th, null) { activity.chooseFullscreen(it, save) }
+            HorizontalDivider()
+            Toggle(if (th) "จำตัวเลือกนี้" else "Remember my choice", save) { save = it }
+        } },
+        confirmButton = { TextButton(onClick = activity::leaveFullscreen) { Text(if (th) "ยกเลิก" else "Cancel") } })
+}
+
 @Composable private fun FloatingControl(activity: MainActivity, th: Boolean) {
     var x by rememberSaveable { mutableFloatStateOf(12f) }
     var y by rememberSaveable { mutableFloatStateOf(12f) }
@@ -507,12 +597,11 @@ private fun SplitContent(engine: BrowserEngine, ids: List<String>, th: Boolean, 
 
 @Composable private fun SplitPicker(engine: BrowserEngine, tablet: Boolean, activity: MainActivity, th: Boolean, onDismiss: () -> Unit) {
     val limit = engine.resourceGuidance.maxVisiblePanes
-    val quad = tablet && limit >= 4
     val existingPanes = engine.visibleIds.size
     var chosen by remember { mutableStateOf(engine.visibleIds.toList()) }
     var count by remember { mutableIntStateOf(if (chosen.size>=4) 4 else if(chosen.size>=2) 2 else 1) }
     AlertDialog(onDismissRequest=onDismiss,title={Text(if(th) "แบ่งพื้นที่เล่น" else "Split your play space")},text={Column {
-        Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) { listOf(1,2,4).forEach { n -> FilterChip(count==n,onClick={count=n},label={Text("$n")},enabled=(n <= limit && (n != 4 || quad)) || n <= existingPanes) } }
+        Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) { listOf(1,2,4).forEach { n -> FilterChip(count==n,onClick={count=n},label={Text("$n")},enabled=n != 4 || tablet || n <= existingPanes) } }
         Text(if(th) "แนะนำขณะนี้ $limit ช่องตาม RAM และความร้อน · 4 ช่องต้องใช้จอใหญ่" else "Current resource guidance: $limit panes. Four panes also require a large screen.",fontSize=11.sp)
         Text(if(th) "เลือก $count แท็บ · ลากตัวแบ่งเพื่อปรับขนาด" else "Choose $count tabs · drag dividers to resize",fontSize=12.sp,modifier=Modifier.padding(vertical=8.dp))
         LazyColumn(Modifier.heightIn(max=280.dp)) {items(engine.tabs,key={it.id}) {tab -> Row(Modifier.fillMaxWidth().clickable {chosen=if(tab.id in chosen)chosen-tab.id else (chosen+tab.id).takeLast(count)},verticalAlignment=Alignment.CenterVertically) {
@@ -738,8 +827,12 @@ private fun resourceReason(reason: String, th: Boolean): String {
         Text(t("Every mode responds to critical heat or low memory. Visible tabs and protected game tabs stay active; pinned or Keep running ordinary tabs can be reclaimed in a crisis.","ทุกโหมดมีการรับมือความร้อนและ RAM วิกฤต แท็บที่แสดงกับแท็บเกมได้รับการป้องกัน ส่วนแท็บทั่วไปที่ปักหมุดหรือคงการทำงานอาจถูกคืนหน่วยความจำในภาวะวิกฤต"),fontSize=11.sp)
         if (s.performanceMode == PerformanceMode.CUSTOM) {
             Metric(t("Resident WebView budget","งบจำนวน WebView"), s.customResidentCap.toString())
-            Slider(value = s.customResidentCap.toFloat(), onValueChange = { engine.updateSettings(s.copy(customResidentCap = it.roundToInt().coerceIn(1, 8))) }, valueRange = 1f..8f, steps = 6)
+            Slider(value = s.customResidentCap.toFloat(), onValueChange = { engine.updateSettings(s.copy(customResidentCap = it.roundToInt().coerceIn(1, 16))) }, valueRange = 1f..16f, steps = 14)
         }
+        Text(t("Save resources recommends one live tab, requests 60 Hz and pauses idle ordinary tabs after 15 seconds. Automatic uses these settings on low-RAM phones.",
+            "โหมดประหยัดแนะนำให้โหลดทีละแท็บ ขอใช้จอ 60 Hz และพักแท็บทั่วไปที่ไม่ได้ใช้งานหลัง 15 วินาที โหมดอัตโนมัติใช้การตั้งค่านี้บนเครื่อง RAM น้อย"), fontSize = 11.sp)
+        Text(t("Full screen", "เต็มจอ"), fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 12.dp))
+        FullscreenOptions(th, s.fullscreenMode) { engine.updateSettings(s.copy(fullscreenMode = it)) }
         Toggle(t("Reduce browser effects","ลดเอฟเฟกต์ของเบราว์เซอร์"),s.reduceBrowserEffects){engine.updateSettings(s.copy(reduceBrowserEffects=it))}
         Toggle(t("Prefer a 60 Hz display mode","ขอใช้หน้าจอ 60 Hz เพื่อประหยัดพลังงาน"),s.prefer60HzDisplay){engine.updateSettings(s.copy(prefer60HzDisplay=it))}
         Text(t("Constrained resource states also request 60 Hz. Display rate is a request to Android and may be ignored. It does not set game FPS or graphics quality. Use the game's own graphics settings when available.","เมื่อจำกัดทรัพยากร แอปจะขอ 60 Hz เช่นกัน อัตราจอเป็นคำขอไปยัง Android ซึ่งอาจไม่ทำตาม ไม่ได้ตั้ง FPS หรือคุณภาพภาพภายในเกม ให้ปรับคุณภาพผ่านเมนูของเกมเมื่อรองรับ"),fontSize=11.sp)
