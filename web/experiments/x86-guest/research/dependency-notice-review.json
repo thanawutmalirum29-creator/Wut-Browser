@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "upstreamCommit": "3d290f2fcdde31e41a70374fc87fc6ba19bc6849",
+  "choice": "Preserve v86 BSD2 + floppy MIT + all SoftFloat BSD3 notices; choose Zstandard v1.4.5 BSD3 option and retain all embedded copyright blocks. No test-only GPL guests/OS/BIOS images are redistributed.",
+  "inputs": [
+    {
+      "name": "softfloat",
+      "source": "https://raw.githubusercontent.com/copy/v86/3d290f2fcdde31e41a70374fc87fc6ba19bc6849/lib/softfloat/softfloat.c",
+      "sourceBytes": 1324966,
+      "sourceGitBlob": "a95347ed54b25b53c4b58189bb4ba853a13717a4",
+      "sourceSha256": "c03900abf111b5900303162bf06717c6bb5e4154f42b4980954674b273257367",
+      "distinctCopyrightBlocks": 15,
+      "saved": "vendor/SOFTFLOAT_ALL_NOTICES.txt",
+      "extraction": "All unique complete C comment blocks containing copyright; normalized LF only.",
+      "savedBytes": 27582,
+      "savedSha256": "3bacdccedf28c167914e871da690c35f2ad3c1da99c12b310468a485168f010f"
+    },
+    {
+      "name": "zstd",
+      "source": "https://raw.githubusercontent.com/copy/v86/3d290f2fcdde31e41a70374fc87fc6ba19bc6849/lib/zstd/zstddeclib.c",
+      "sourceBytes": 578415,
+      "sourceGitBlob": "e92027a98bf29eb6f9451ee7fa898edc1dcc6a42",
+      "sourceSha256": "eb2df1130f9a66d71c660b7d9c7e7a3c675bb12768f16765072c8c3327c1099d",
+      "distinctCopyrightBlocks": 11,
+      "saved": "vendor/ZSTD_NOTICES.txt",
+      "extraction": "All unique complete C comment blocks containing copyright; normalized LF only.",
+      "savedBytes": 6888,
+      "savedSha256": "82eea0a5700664d1fea0c423a9009cd8d0f92ff65385e12840e5a1725db34225"
+    },
+    {
+      "name": "zstd-license",
+      "source": "https://raw.githubusercontent.com/facebook/zstd/v1.4.5/LICENSE",
+      "sourceBytes": 1530,
+      "sourceGitBlob": "a793a802892567f17d464a831e2e531dc8833f55",
+      "sourceSha256": "2c1a7fa704df8f3a606f6fc010b8b5aaebf403f3aeec339a12048f1ba7331a0b",
+      "saved": "vendor/ZSTD_LICENSE.txt",
+      "savedBytes": 1530,
+      "savedSha256": "2c1a7fa704df8f3a606f6fc010b8b5aaebf403f3aeec339a12048f1ba7331a0b"
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "status": "actualNodeBootInputSaveObserved-RestoreFailed-NoBrowserQualification",
+  "upstreamCommit": "3d290f2fcdde31e41a70374fc87fc6ba19bc6849",
+  "files": [
+    {
+      "path": "build-guest.mjs",
+      "bytes": 4200,
+      "sha256": "6a68550a8b51c16d851644536b78e8cf9b3286c2fc4600f0a83d17ab440a64dc"
+    },
+    {
+      "path": "owned-counter.rom",
+      "bytes": 65536,
+      "sha256": "87d07d6a60b52727f051faa131a9e8bebe6c5d78385fcb95d03d8b89a12accff"
+    },
+    {
+      "path": "research/first-node-probe/diagnostic-report.json",
+      "bytes": 1808,
+      "sha256": "1c9edbb700b06eb80140f632caa97fbdafb5f6fb8d685c7e46a8f7223f3b55ce"
+    },
+    {
+      "path": "research/first-node-probe/diagnostic.mjs",
+      "bytes": 3400,
+      "sha256": "91514222978076ad087a7a17e188652b9b1c1a20670fb3f8142dccc82ad3d441"
+    },
+    {
+      "path": "research/first-node-probe/probe.mjs",
+      "bytes": 3037,
+      "sha256": "544ebb8b61d9b4170ac8e1e1c9f0cc70b82e274cdfee76a62b292329730694f4"
+    },
+    {
+      "path": "research/first-node-probe/report.json",
+      "bytes": 1606,
+      "sha256": "e85fe9aea6e3579e62f1020b64cb864bddb416a60eac8ad5a5dfc41ba4daa826"
+    },
+    {
+      "path": "research/upstream-pci.js",
+      "bytes": 17663,
+      "sha256": "ae827ffa8732a4a71319a17f6d3f46df37645b17eae2b1eb0491023e5294f4f6"
+    },
+    {
+      "path": "research/upstream-release.json",
+      "bytes": 16062,
+      "sha256": "453671643af37faf9c626568fbf8ff30e4111588338fdf55254928345d88bca7"
+    },
+    {
+      "path": "research/upstream-starter.js",
+      "bytes": 47624,
+      "sha256": "d91298199852dc55125ac1d818131a57f9a832663823a2342475c22d4e6f4637"
+    },
+    {
+      "path": "research/upstream-tag.json",
+      "bytes": 364,
+      "sha256": "deb6afcb182fda2ad1a7140614e3ff8e7e9145ee8bbd0056a6877bb11eb24025"
+    },
+    {
+      "path": "research/upstream-v86.d.ts",
+      "bytes": 24740,
+      "sha256": "e434bbc7e8365474c92f9662b3e3202581fa09740b44fe9cf0d7da692ad31084"
+    },
+    {
+      "path": "vendor/LICENSE",
+      "bytes": 1306,
+      "sha256": "3f61ba65e3215b09ef264ba8d777d73c19644309fbb705967634eb5147e500a0"
+    },
+    {
+      "path": "vendor/LICENSE.MIT",
+      "bytes": 1141,
+      "sha256": "be2a564f95c110b381fde87ea17b24adb50a5cd4c279ecb7991dee7821041069"
+    },
+    {
+      "path": "vendor/SOFTFLOAT_NOTICE.txt",
+      "bytes": 3636,
+      "sha256": "6cd34a977c46d394542b465b2a7a826478108fd0ce0fde46fb033d6f163372f8"
+    },
+    {
+      "path": "vendor/libv86.mjs",
+      "bytes": 360167,
+      "sha256": "65891be1bf55be4f6d77e29e0aedd3c661c723916063620b14432d321cbba1c9"
+    },
+    {
+      "path": "vendor/v86-fallback.wasm",
+      "bytes": 2026913,
+      "sha256": "bf0ad6785498c743803117ac2d2f780d1d193afe98627e353cc91a9ac736bfd2"
+    },
+    {
+      "path": "vendor/v86.wasm",
+      "bytes": 1994187,
+      "sha256": "89743e8a7cceb91f8a702b0bd84b975711e7feacff7803f577cde3cb4087502a"
+    }
+  ]
+}
