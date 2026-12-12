@@ -1,0 +1,553 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "started": "2026-12-12T19:12:20.135Z",
+  "hashes": {
+    "index.html": "7e2d13f7d6bdcf44daf96974dabf33864b5679966e7071aea746c6eeb3720e5b",
+    "main.mjs": "7c4b2ae9ac03d634c4fb07fe6e6696ad210d520c3081c6d15aef271eb6d36ec1",
+    "style.css": "91127737f46ca8a5eee09baafd45c30e4836e08a419d8c133a09e07e464c5fa1",
+    "session.mjs": "d70ceb6a72f325b63f53ffba097fb4b863cca5075d0922f305c4facbfdb1fb7b",
+    "worker.mjs": "fab387a18096884dd5887a4723412380ee78e6dac08d7a79a73b7cd5bfddeca7",
+    "console-host.mjs": "3b09877390ef9d60743fa2a3e26994ca96c24b43c10634406507059e25d94268",
+    "program-manifest.mjs": "b4d04c859af5b9f39b44535492a91de6217779f1acbbb57d658bc529df55e0bf",
+    "hello.wasm": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd"
+  },
+  "module": {
+    "id": "hello",
+    "bytes": 191,
+    "sha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+    "expectedStdout": "Wut owned WASI program\n",
+    "interface": "wasi_snapshot_preview1 console subset",
+    "memoryPages": 1
+  },
+  "engines": [
+    {
+      "engine": "chromium",
+      "status": "passed",
+      "pageErrors": [],
+      "offOriginRequests": [],
+      "version": "151.0.7922.34",
+      "parallel": [
+        {
+          "id": "1fbb6601-fefd-47ac-88d3-6c16380d3009",
+          "status": "completed",
+          "program": "hello",
+          "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+          "exitCode": 0,
+          "stdout": "Wut owned WASI program\n",
+          "stderr": "",
+          "outputBytes": 23,
+          "linearMemoryBytes": 65536,
+          "elapsedMs": 0.40000000037252903,
+          "workerId": "fd89398e-fd1d-4985-a676-15dee7473b0e",
+          "granted": [
+            "stdout",
+            "stderr",
+            "exit"
+          ],
+          "filesystem": false,
+          "network": false
+        },
+        {
+          "id": "b197cb79-a3ef-4b72-92d7-aa9f94960c57",
+          "status": "completed",
+          "program": "hello",
+          "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+          "exitCode": 0,
+          "stdout": "Wut owned WASI program\n",
+          "stderr": "",
+          "outputBytes": 23,
+          "linearMemoryBytes": 65536,
+          "elapsedMs": 0.2999999988824129,
+          "workerId": "0bc96a22-2320-4fad-96a6-76d6163cd6c9",
+          "granted": [
+            "stdout",
+            "stderr",
+            "exit"
+          ],
+          "filesystem": false,
+          "network": false
+        },
+        {
+          "id": "6de70066-b898-4f68-8143-bd5f10d23692",
+          "status": "completed",
+          "program": "hello",
+          "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+          "exitCode": 0,
+          "stdout": "Wut owned WASI program\n",
+          "stderr": "",
+          "outputBytes": 23,
+          "linearMemoryBytes": 65536,
+          "elapsedMs": 0.5,
+          "workerId": "c7ce6c38-cabc-44f7-9f9b-128f2bef6366",
+          "granted": [
+            "stdout",
+            "stderr",
+            "exit"
+          ],
+          "filesystem": false,
+          "network": false
+        },
+        {
+          "id": "c96c1556-3277-4c0b-b698-15408d5d7969",
+          "status": "completed",
+          "program": "hello",
+          "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+          "exitCode": 0,
+          "stdout": "Wut owned WASI program\n",
+          "stderr": "",
+          "outputBytes": 23,
+          "linearMemoryBytes": 65536,
+          "elapsedMs": 0.30000000074505806,
+          "workerId": "ffe509c8-89ba-4171-b3c0-c6925615e611",
+          "granted": [
+            "stdout",
+            "stderr",
+            "exit"
+          ],
+          "filesystem": false,
+          "network": false
+        },
+        {
+          "id": "06384a32-f24a-47db-8a84-6ebfb37aa36d",
+          "status": "completed",
+          "program": "hello",
+          "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+          "exitCode": 0,
+          "stdout": "Wut owned WASI program\n",
+          "stderr": "",
+          "outputBytes": 23,
+          "linearMemoryBytes": 65536,
+          "elapsedMs": 0.5,
+          "workerId": "cd0e5c2a-7313-4b95-bda7-9889c73eb541",
+          "granted": [
+            "stdout",
+            "stderr",
+            "exit"
+          ],
+          "filesystem": false,
+          "network": false
+        },
+        {
+          "id": "376a7aef-de25-4c70-bdf3-d1e86a49e85a",
+          "status": "completed",
+          "program": "hello",
+          "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+          "exitCode": 0,
+          "stdout": "Wut owned WASI program\n",
+          "stderr": "",
+          "outputBytes": 23,
+          "linearMemoryBytes": 65536,
+          "elapsedMs": 0.2000000011175871,
+          "workerId": "f3876dd7-e173-4d69-b848-8407c8ff58e1",
+          "granted": [
+            "stdout",
+            "stderr",
+            "exit"
+          ],
+          "filesystem": false,
+          "network": false
+        },
+        {
+          "id": "fd4f12fe-0f82-44f8-a1c2-97e07462d199",
+          "status": "completed",
+          "program": "hello",
+          "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+          "exitCode": 0,
+          "stdout": "Wut owned WASI program\n",
+          "stderr": "",
+          "outputBytes": 23,
+          "linearMemoryBytes": 65536,
+          "elapsedMs": 0.40000000037252903,
+          "workerId": "fc08da06-d435-44c8-b137-4e66089f6ff3",
+          "granted": [
+            "stdout",
+            "stderr",
+            "exit"
+          ],
+          "filesystem": false,
+          "network": false
+        },
+        {
+          "id": "3cd58c55-3b8e-479b-a381-45a7d76d4923",
+          "status": "completed",
+          "program": "hello",
+          "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+          "exitCode": 0,
+          "stdout": "Wut owned WASI program\n",
+          "stderr": "",
+          "outputBytes": 23,
+          "linearMemoryBytes": 65536,
+          "elapsedMs": 0.40000000037252903,
+          "workerId": "4df280ba-885c-453c-ab9b-01b120b81b8b",
+          "granted": [
+            "stdout",
+            "stderr",
+            "exit"
+          ],
+          "filesystem": false,
+          "network": false
+        }
+      ],
+      "screenshot": {
+        "path": "/workspace/scratch/42faeb953c7a/web-test-tools/wasi-prototype-qualified/chromium-wasi-console.png",
+        "sha256": "53f44513fe502ee5fe5611414e6d8df6fbfb9b1d3c77202cff836071883777a9"
+      },
+      "workerCount": 14,
+      "assertions": 40
+    },
+    {
+      "engine": "firefox",
+      "status": "passed",
+      "pageErrors": [],
+      "offOriginRequests": [],
+      "version": "153.0",
+      "parallel": [
+        {
+          "id": "d6baddb5-9c95-446a-bf99-0dd6fd90c075",
+          "status": "completed",
+          "program": "hello",
+          "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+          "exitCode": 0,
+          "stdout": "Wut owned WASI program\n",
+          "stderr": "",
+          "outputBytes": 23,
+          "linearMemoryBytes": 65536,
+          "elapsedMs": 0,
+          "workerId": "1f27855a-8d1a-4f48-9501-8cbf36524fb9",
+          "granted": [
+            "stdout",
+            "stderr",
+            "exit"
+          ],
+          "filesystem": false,
+          "network": false
+        },
+        {
+          "id": "68e00543-626b-4d5d-9b0f-50636a0a01fa",
+          "status": "completed",
+          "program": "hello",
+          "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+          "exitCode": 0,
+          "stdout": "Wut owned WASI program\n",
+          "stderr": "",
+          "outputBytes": 23,
+          "linearMemoryBytes": 65536,
+          "elapsedMs": 1,
+          "workerId": "0c1b82f3-1dea-47a5-8c0d-03e1ae3bc90e",
+          "granted": [
+            "stdout",
+            "stderr",
+            "exit"
+          ],
+          "filesystem": false,
+          "network": false
+        },
+        {
+          "id": "2630fc10-c936-41d8-9f62-747aa8b6fece",
+          "status": "completed",
+          "program": "hello",
+          "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+          "exitCode": 0,
+          "stdout": "Wut owned WASI program\n",
+          "stderr": "",
+          "outputBytes": 23,
+          "linearMemoryBytes": 65536,
+          "elapsedMs": 0,
+          "workerId": "b5cded9a-d29a-4439-aa8b-07a935f15cda",
+          "granted": [
+            "stdout",
+            "stderr",
+            "exit"
+          ],
+          "filesystem": false,
+          "network": false
+        },
+        {
+          "id": "1b26178c-5485-420e-b210-614a95cbaef3",
+          "status": "completed",
+          "program": "hello",
+          "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+          "exitCode": 0,
+          "stdout": "Wut owned WASI program\n",
+          "stderr": "",
+          "outputBytes": 23,
+          "linearMemoryBytes": 65536,
+          "elapsedMs": 0,
+          "workerId": "51986f00-4e5a-4aca-80ee-dc56cab3ce4f",
+          "granted": [
+            "stdout",
+            "stderr",
+            "exit"
+          ],
+          "filesystem": false,
+          "network": false
+        },
+        {
+          "id": "6473e7de-4882-49fd-ac10-68123f17528d",
+          "status": "completed",
+          "program": "hello",
+          "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+          "exitCode": 0,
+          "stdout": "Wut owned WASI program\n",
+          "stderr": "",
+          "outputBytes": 23,
+          "linearMemoryBytes": 65536,
+          "elapsedMs": 1,
+          "workerId": "3098e116-bb02-481a-8de5-b2538eadf61a",
+          "granted": [
+            "stdout",
+            "stderr",
+            "exit"
+          ],
+          "filesystem": false,
+          "network": false
+        },
+        {
+          "id": "6dd896a0-c387-41f8-9e74-1b626625c3b2",
+          "status": "completed",
+          "program": "hello",
+          "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+          "exitCode": 0,
+          "stdout": "Wut owned WASI program\n",
+          "stderr": "",
+          "outputBytes": 23,
+          "linearMemoryBytes": 65536,
+          "elapsedMs": 0,
+          "workerId": "83ca2fad-48c0-4410-80b2-11ca0bcbf2f7",
+          "granted": [
+            "stdout",
+            "stderr",
+            "exit"
+          ],
+          "filesystem": false,
+          "network": false
+        },
+        {
+          "id": "fdfae0ea-5b96-4ad3-b9ff-3e94317916c9",
+          "status": "completed",
+          "program": "hello",
+          "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+          "exitCode": 0,
+          "stdout": "Wut owned WASI program\n",
+          "stderr": "",
+          "outputBytes": 23,
+          "linearMemoryBytes": 65536,
+          "elapsedMs": 0,
+          "workerId": "8958623a-8b1f-42fb-bb4e-0b5cf370478d",
+          "granted": [
+            "stdout",
+            "stderr",
+            "exit"
+          ],
+          "filesystem": false,
+          "network": false
+        },
+        {
+          "id": "ed9fe4ac-783c-4a0a-a78b-19f8d058cb79",
+          "status": "completed",
+          "program": "hello",
+          "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+          "exitCode": 0,
+          "stdout": "Wut owned WASI program\n",
+          "stderr": "",
+          "outputBytes": 23,
+          "linearMemoryBytes": 65536,
+          "elapsedMs": 1,
+          "workerId": "9ba14b20-5fbf-42c4-bddc-2502d0d161c5",
+          "granted": [
+            "stdout",
+            "stderr",
+            "exit"
+          ],
+          "filesystem": false,
+          "network": false
+        }
+      ],
+      "screenshot": {
+        "path": "/workspace/scratch/42faeb953c7a/web-test-tools/wasi-prototype-qualified/firefox-wasi-console.png",
+        "sha256": "3096d18aee0c2cd764d170efd2dbc96b557d46cd87fce0353e97b09724d1beb9"
+      },
+      "workerCount": 14,
+      "assertions": 40
+    },
+    {
+      "engine": "webkit",
+      "status": "passed",
+      "pageErrors": [],
+      "offOriginRequests": [],
+      "version": "26.5",
+      "parallel": [
+        {
+          "id": "1aca5195-168f-4a88-b52b-c72377d776c3",
+          "status": "completed",
+          "program": "hello",
+          "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+          "exitCode": 0,
+          "stdout": "Wut owned WASI program\n",
+          "stderr": "",
+          "outputBytes": 23,
+          "linearMemoryBytes": 65536,
+          "elapsedMs": 1,
+          "workerId": "9975d9d3-7ede-4ab2-bd64-54addfb89d25",
+          "granted": [
+            "stdout",
+            "stderr",
+            "exit"
+          ],
+          "filesystem": false,
+          "network": false
+        },
+        {
+          "id": "ba68e85e-62b1-4988-9a58-50c744b7b1c2",
+          "status": "completed",
+          "program": "hello",
+          "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+          "exitCode": 0,
+          "stdout": "Wut owned WASI program\n",
+          "stderr": "",
+          "outputBytes": 23,
+          "linearMemoryBytes": 65536,
+          "elapsedMs": 0,
+          "workerId": "6e5bd424-cab7-4511-b267-078cd0ba0f63",
+          "granted": [
+            "stdout",
+            "stderr",
+            "exit"
+          ],
+          "filesystem": false,
+          "network": false
+        },
+        {
+          "id": "ea234d74-5f9e-466a-b353-a425c719137b",
+          "status": "completed",
+          "program": "hello",
+          "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+          "exitCode": 0,
+          "stdout": "Wut owned WASI program\n",
+          "stderr": "",
+          "outputBytes": 23,
+          "linearMemoryBytes": 65536,
+          "elapsedMs": 0,
+          "workerId": "b6117203-b9cf-4ec1-bfcd-5b723d7447a8",
+          "granted": [
+            "stdout",
+            "stderr",
+            "exit"
+          ],
+          "filesystem": false,
+          "network": false
+        },
+        {
+          "id": "e634053d-6736-421e-b5f9-a0e6fca2d4ef",
+          "status": "completed",
+          "program": "hello",
+          "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+          "exitCode": 0,
+          "stdout": "Wut owned WASI program\n",
+          "stderr": "",
+          "outputBytes": 23,
+          "linearMemoryBytes": 65536,
+          "elapsedMs": 2,
+          "workerId": "9ba117d3-87c7-4488-a71e-753960ae5f08",
+          "granted": [
+            "stdout",
+            "stderr",
+            "exit"
+          ],
+          "filesystem": false,
+          "network": false
+        },
+        {
+          "id": "0c24829c-2c1a-4502-9758-0fdfd5608306",
+          "status": "completed",
+          "program": "hello",
+          "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+          "exitCode": 0,
+          "stdout": "Wut owned WASI program\n",
+          "stderr": "",
+          "outputBytes": 23,
+          "linearMemoryBytes": 65536,
+          "elapsedMs": 1,
+          "workerId": "c892ff7f-abd9-476d-8719-964eb058b735",
+          "granted": [
+            "stdout",
+            "stderr",
+            "exit"
+          ],
+          "filesystem": false,
+          "network": false
+        },
+        {
+          "id": "87128853-7ef8-4079-bf8a-ba9f292c09f3",
+          "status": "completed",
+          "program": "hello",
+          "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+          "exitCode": 0,
+          "stdout": "Wut owned WASI program\n",
+          "stderr": "",
+          "outputBytes": 23,
+          "linearMemoryBytes": 65536,
+          "elapsedMs": 2,
+          "workerId": "4dfa00df-8ac6-4276-a2a8-627ce3c3f159",
+          "granted": [
+            "stdout",
+            "stderr",
+            "exit"
+          ],
+          "filesystem": false,
+          "network": false
+        },
+        {
+          "id": "78ac6b1a-1ab3-49a4-a4a0-57d42d20302b",
+          "status": "completed",
+          "program": "hello",
+          "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+          "exitCode": 0,
+          "stdout": "Wut owned WASI program\n",
+          "stderr": "",
+          "outputBytes": 23,
+          "linearMemoryBytes": 65536,
+          "elapsedMs": 1,
+          "workerId": "c299bca3-72d8-470b-a672-9c82f1de71cf",
+          "granted": [
+            "stdout",
+            "stderr",
+            "exit"
+          ],
+          "filesystem": false,
+          "network": false
+        },
+        {
+          "id": "f3275eec-3868-4d9c-b00f-f66a903df491",
+          "status": "completed",
+          "program": "hello",
+          "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+          "exitCode": 0,
+          "stdout": "Wut owned WASI program\n",
+          "stderr": "",
+          "outputBytes": 23,
+          "linearMemoryBytes": 65536,
+          "elapsedMs": 1,
+          "workerId": "63d6a343-42df-4285-b422-0167a5b8a874",
+          "granted": [
+            "stdout",
+            "stderr",
+            "exit"
+          ],
+          "filesystem": false,
+          "network": false
+        }
+      ],
+      "screenshot": {
+        "path": "/workspace/scratch/42faeb953c7a/web-test-tools/wasi-prototype-qualified/webkit-wasi-console.png",
+        "sha256": "09e1f43a0a0f1b9ba517097b80b1dbb2f21e9e6f40c78aa47892111a6419e58a"
+      },
+      "workerCount": 14,
+      "assertions": 40
+    }
+  ],
+  "scope": "Actual bundled WASM console adapter and dedicated browser Workers. Limited Preview1 subset; no game, arbitrary program, physical Safari/iOS, APK, external session or OS isolation claim.",
+  "assertions": 128,
+  "finished": "2026-12-12T19:12:25.664Z"
+}

@@ -1,0 +1,6 @@
+{
+  "status": "passed",
+  "assertions": 56,
+  "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+  "scope": "Actual owned WASM execution and bounded console host; not browser/device/WASI-wide compatibility"
+}
