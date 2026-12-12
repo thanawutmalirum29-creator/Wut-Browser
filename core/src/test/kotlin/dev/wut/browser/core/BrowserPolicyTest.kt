@@ -12,6 +12,28 @@ class BrowserPolicyTest {
         assertTrue(UrlPolicy.isAllowedNavigation(TEST_URL))
     }
 
+    @Test fun `sign-in starts at the game and omits arbitrary redirects and query data`() {
+        assertEquals(WOLVESVILLE_URL, UrlPolicy.browserSignInStart("https://www.wolvesville.com/?code=fake#state"))
+        assertEquals(WOLVESVILLE_URL, UrlPolicy.browserSignInStart("https://wolvesville.com:443/game"))
+        assertEquals("https://game.example:8443/", UrlPolicy.browserSignInStart("https://game.example:8443/callback/token?key=x#secret"))
+        assertEquals("https://wolvesville.com.example/", UrlPolicy.browserSignInStart("https://wolvesville.com.example/auth"))
+        listOf(TEST_URL, "https://accounts.google.com/o/oauth2/auth?state=demo", "https://user@game.example/",
+            "about:blank", "http://game.example", "javascript:alert(1)").forEach { assertNull(UrlPolicy.browserSignInStart(it)) }
+    }
+
+    @Test fun `popup close restores the opener in its own pane and preserves unrelated focus`() {
+        val tabs = listOf("other", "game", "second").map { BrowserTab(id = it) }
+        fun close(visible: Set<String>, focus: String, opener: String? = "game") =
+            TabOrder.afterClose(tabs, visible, focus, "popup", opener)
+        assertEquals(setOf("game") to "game", close(setOf("popup"), "popup"))
+        val split = linkedSetOf("popup", "second")
+        assertEquals(listOf("game", "second"), close(split, "popup").first.toList())
+        assertEquals("second", close(split, "second").second)
+        assertEquals(setOf("second") to "second", close(split, "popup", "gone"))
+        assertEquals(setOf("game") to "game", close(setOf("game", "popup"), "popup"))
+        assertEquals(setOf("other") to "other", close(setOf("other"), "other"))
+    }
+
     @Test fun `unsafe schemes credentials and control characters are rejected`() {
         val blocked = listOf("javascript:alert(1)", "data:text/html,hi", "file:///data/data/app", "content://secret",
             "http://example.com", "https://name:password@example.org/", "https://safe.example@evil.example/",
@@ -34,8 +56,8 @@ class BrowserPolicyTest {
 
     @Test fun `modes have distinct conservative pause thresholds`() {
         val tab = BrowserTab(id = "background", url = TEST_URL, state = TabLifecycle.Background, lastSelectedAt = 0)
-        assertTrue(ResourcePolicy.plan(listOf(tab), emptySet(), PerformanceMode.ECO, 59_999).isEmpty())
-        assertEquals(TabLifecycle.Suspended, ResourcePolicy.plan(listOf(tab), emptySet(), PerformanceMode.ECO, 60_000).single().target)
+        assertTrue(ResourcePolicy.plan(listOf(tab), emptySet(), PerformanceMode.ECO, 14_999).isEmpty())
+        assertEquals(TabLifecycle.Suspended, ResourcePolicy.plan(listOf(tab), emptySet(), PerformanceMode.ECO, 15_000).single().target)
         assertTrue(ResourcePolicy.plan(listOf(tab), emptySet(), PerformanceMode.BALANCED, 299_999).isEmpty())
         assertEquals(TabLifecycle.Suspended, ResourcePolicy.plan(listOf(tab), emptySet(), PerformanceMode.BALANCED, 300_000).single().target)
         assertTrue(ResourcePolicy.plan(listOf(tab), emptySet(), PerformanceMode.PERFORMANCE, 100_000_000).isEmpty())
