@@ -1,16 +1,18 @@
 import './style.css';
 import './library/navigation.css';
+import './runtime-launcher.css';
 import { createLauncherStore, validateUrl } from './model';
 import { APP_VERSION, createPwaController } from './pwa';
 import { copy, type CopyKey, type Language } from './i18n';
 import type { DiagnosticController } from './diagnostics/panel';
 import type { LocalLibraryController } from './library';
+import { isOrbitSave } from './runtime/session';
 
 const REPO = 'https://github.com/thanawutmalirum29-creator/Wut-Browser';
 const store = createLauncherStore();
 const pwa = createPwaController();
 type Card = (typeof store.state.cards)[number];
-type View = 'home' | 'library' | 'localFiles' | 'history' | 'workspace' | 'settings' | 'diagnostics';
+type View = 'home' | 'library' | 'localFiles' | 'history' | 'workspace' | 'settings' | 'diagnostics' | 'runtime';
 let view: View = 'home';
 let filter: 'all' | 'favorites' = 'all';
 let shown = 24;
@@ -23,6 +25,7 @@ let lastFocus: HTMLElement | null = null;
 let diagnosticPanel: DiagnosticController | null = null;
 let localLibraryPanel: LocalLibraryController | null = null;
 let localLibraryLoading: Promise<void> | null = null;
+let ownedRuntime: HTMLIFrameElement | null = null;
 let dialogAction: ((form: FormData) => void | Promise<void>) | null = null;
 const panes = new Map<string, HTMLElement>();
 const darkQuery = matchMedia('(prefers-color-scheme: dark)');
@@ -67,6 +70,7 @@ $('#app').innerHTML = `<div class="shell">
         <div class="notice"><strong data-i18n="externalTitle"></strong>${text('externalBody', 'p')}</div>
       </section>
       <section data-views="home"><div class="capabilities"><div class="capability"><span class="symbol" aria-hidden="true">◉</span>${text('deviceTitle', 'h3')}${text('deviceText', 'p')}</div><div class="capability"><span class="symbol" aria-hidden="true">↓</span>${text('installTitle', 'h3')}${text('installText', 'p')}</div><div class="capability"><span class="symbol" aria-hidden="true">◫</span>${text('splitTitle', 'h3')}${text('splitText', 'p')}</div></div></section>
+      <section data-views="home"><div class="panel owned-runtime-entry">${text('runtime', 'h2')}${text('runtimeIntro', 'p')}<button class="primary" id="open-owned-runtime">${text('runtimeOpen')}</button>${text('runtimeLimit', 'p', 'class="hint"')}</div></section>
       <section data-views="history" hidden><div class="section-heading"><div>${text('history', 'h2')}${text('historyHint', 'p')}</div><button id="clear-history" class="quiet">${text('clearHistory')}</button></div><div class="panel"><ol id="history-list" class="history-list"></ol><p id="history-empty" class="empty" data-i18n="emptyHistory"></p></div></section>
       <section data-views="workspace" hidden><div class="section-heading"><div>${text('workspace', 'h2')}${text('workspaceHint', 'p')}</div><div class="row"><button id="open-playground">${text('playground')}</button><button id="choose-pane" class="primary">${text('chooseSite')}</button></div></div><div class="notice">${text('embedBody', 'p')}</div><div class="workspace"><p id="workspace-empty" class="empty" data-i18n="workspaceEmpty"></p><div id="panes" class="panes"></div></div></section>
       <section data-views="settings" hidden>
@@ -74,12 +78,13 @@ $('#app').innerHTML = `<div class="shell">
         <div class="panel settings-grid"><div class="field"><label for="language" data-i18n="language"></label><select id="language"><option value="th">ไทย</option><option value="en">English</option></select></div><div class="field"><label for="theme" data-i18n="theme"></label><select id="theme">${option('system','system')}${option('dark','dark')}${option('light','light')}</select></div><div class="field"><label for="performance" data-i18n="performance"></label><select id="performance">${option('auto','auto')}${option('battery','batterySaver')}${option('balanced','balanced')}${option('performance','performanceMode')}</select>${text('performanceHint','small')}</div><div class="field"><label data-i18n="savedLabel"></label><p id="saved-count"></p>${text('noExternalControl','small')}</div></div>
         <div class="panel">${text('capabilitiesTitle','h3')}<dl class="metrics"><div class="metric">${text('hardware','dt')}<dd id="metric-cores"></dd></div><div class="metric">${text('deviceMemory','dt')}<dd id="metric-memory"></dd></div><div class="metric">${text('visibility','dt')}<dd id="metric-visibility"></dd></div><div class="metric">${text('effects','dt')}<dd id="metric-effects"></dd></div><div class="metric">${text('battery','dt')}<dd id="metric-battery"></dd></div></dl>${text('performanceLimit','p','class="hint"')}</div>
         <div class="panel" id="install-panel">${text('pwaTitle','h3')}<p id="install-context" role="status"></p><p id="install-reported" class="hint" hidden data-i18n="installReported"></p><p id="pwa-status" class="hint"></p><div class="row pwa-actions"><button id="install-settings" hidden>${text('install')}</button><button id="check-update">${text('checkUpdate')}</button><button data-update id="apply-update" hidden>${text('updateNow')}</button></div>${text('installUnknown','p','class="hint"')}<details id="apple-install-help"><summary data-i18n="appleInstallTitle"></summary><ol class="help-list"><li data-i18n="appleInstallOpen"></li><li data-i18n="appleInstallShare"></li><li data-i18n="appleInstallAdd"></li><li data-i18n="appleInstallWebApp"></li><li data-i18n="appleInstallLaunch"></li></ol>${text('appleInstallLimits','p','class="hint"')}<a href="https://support.apple.com/guide/iphone/iphea86e5236/ios" target="_blank" rel="noopener noreferrer" data-i18n="appleInstallSource"></a> · <a href="https://support.apple.com/guide/ipad/ipad8f1f7a29/ipados" target="_blank" rel="noopener noreferrer" data-i18n="appleInstallIpadSource"></a></details>${text('installGuide','p','class="hint"')}<p class="link-line"><button id="diagnostics-link" type="button" data-i18n="diagnostics"></button></p>${text('diagnosticsHint','p','class="hint"')}</div>
-        <div class="panel">${text('sessionTitle','h3')}${text('sessionBody','p','class="hint"')}<p class="link-line"><a href="${REPO}/tree/feature/web-edition/extensions/firefox-containers" target="_blank" rel="noopener noreferrer" data-i18n="extension"></a></p></div>
+        <div class="panel">${text('sessionTitle','h3')}${text('sessionBody','p','class="hint"')}<p class="link-line"><a href="${REPO}/tree/feature/web-edition/extensions/firefox-containers" target="_blank" rel="noopener noreferrer" data-i18n="extension"></a></p><p class="link-line"><a id="session-lab-link" href="/session-lab/" target="_blank" rel="noopener noreferrer" data-i18n="sessionLab"></a></p>${text('sessionLabHint','p','class="hint"')}</div>
         <div class="panel"><div class="row"><button id="export-data">${text('export')}</button><button id="import-data">${text('import')}</button><input id="import-file" type="file" accept="application/json,.json" hidden></div>${text('importHint','p','class="hint"')}</div>
         <div class="panel">${text('knownLimits','h3')}${text('limitsIntro','p','class="hint"')}<ul class="help-list"><li data-i18n="wolvesvilleLimit"></li><li data-i18n="mobileLimit"></li><li data-i18n="keyboard"></li></ul><div class="row"><a class="button" href="${REPO}/tree/feature/web-edition/web/docs" target="_blank" rel="noopener noreferrer" data-i18n="guide"></a><a class="button" href="${REPO}/releases" target="_blank" rel="noopener noreferrer" data-i18n="android"></a></div></div>
       </section>
       <section data-views="diagnostics" hidden><div id="diagnostic-panel"></div></section>
       <section data-views="localFiles" hidden><div id="local-library-panel"></div></section>
+      <section data-views="runtime" hidden><div class="section-heading"><div>${text('runtime', 'h2')}${text('runtimeRetained', 'p')}</div></div><div id="owned-runtime-host"></div></section>
       <footer>${text('footer')}<span><a href="${REPO}" target="_blank" rel="noopener noreferrer" data-i18n="source"></a> · ${text('footerScope')}</span></footer>
     </main>
   </div></div><button class="float-controls icon" id="float-top" aria-label="${esc(t('toTop'))}" hidden>↑</button><div id="toast" class="toast" role="status" hidden></div><dialog id="dialog"><form id="dialog-form"></form></dialog>`;
@@ -103,9 +108,44 @@ function navigate(next: View): void {
   $('#section-name').textContent = t(view);
   $('#float-top').hidden = view !== 'workspace';
   if (view === 'settings') void readBattery();
+  if (view === 'runtime') showOwnedRuntime();
   if (view === 'localFiles') void showLocalLibrary(); else localLibraryPanel?.hide();
   render();
 }
+
+function showOwnedRuntime(): void {
+  if (ownedRuntime) return;
+  const frame = document.createElement('iframe');
+  frame.id = 'owned-runtime'; frame.className = 'owned-runtime-frame';
+  frame.title = 'Wut Orbit Catch'; frame.referrerPolicy = 'no-referrer';
+  frame.sandbox.add('allow-scripts', 'allow-same-origin', 'allow-downloads', 'allow-modals');
+  frame.allow = 'fullscreen; autoplay';
+  frame.src = new URL(`/runtime/?lang=${store.state.settings.lang}&embedded=1`, location.origin).href;
+  $('#owned-runtime-host').append(frame); ownedRuntime = frame;
+}
+
+window.addEventListener('message', event => {
+  if (event.origin !== location.origin || event.source !== ownedRuntime?.contentWindow) return;
+  if (event.data?.schema === 1 && event.data.type === 'wut-owned-runtime-return') navigate('home');
+  if (event.data?.schema !== 1 || event.data.type !== 'wut-owned-runtime-export') return;
+  const requestId: unknown = event.data.requestId;
+  if (typeof requestId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(requestId)) return;
+  let prepared = false;
+  try {
+    const value: unknown = event.data.save;
+    if (!isOrbitSave(value)) throw new Error('invalid-owned-save');
+    // Copy bounded numeric fields only. Never relay paths, URLs, scripts or arbitrary files.
+    const save = { schema: 1, runtime: 'wut-orbit-v1', x: value.x, y: value.y, vx: value.vx, vy: value.vy,
+      score: value.score, misses: value.misses, elapsedSeconds: value.elapsedSeconds };
+    const bytes = new TextEncoder().encode(JSON.stringify(save, null, 2) + '\n');
+    if (bytes.byteLength > 16_384) throw new Error('owned-save-too-large');
+    const href = URL.createObjectURL(new Blob([bytes], { type: 'application/json' }));
+    const link = document.createElement('a'); link.href = href; link.download = 'wut-orbit-save.json';
+    document.body.append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(href), 30_000); prepared = true;
+  } catch { /* Reply reports preparation failure; it never claims that a download completed. */ }
+  ownedRuntime?.contentWindow?.postMessage({ schema: 1, type: 'wut-owned-runtime-export-result', requestId, prepared }, location.origin);
+});
 
 async function showLocalLibrary(): Promise<void> {
   if (!localLibraryPanel && !localLibraryLoading) {
@@ -403,6 +443,7 @@ $('#performance').addEventListener('change',event=>{
   void commit(()=>store.updateSettings({performance:mode}));
 });
 $('#open-playground').addEventListener('click',()=>requestPane(new URL(`/lab/?pane=${panes.size+1}`,location.origin).href,'Wut Playground',true));
+$('#open-owned-runtime').addEventListener('click',()=>navigate('runtime'));
 $('#choose-pane').addEventListener('click',choosePane);
 $('#float-top').addEventListener('click',()=>window.scrollTo({top:0,behavior:reducedEffects()?'instant':'smooth'}));
 $('#fullscreen').addEventListener('click',()=>{const action=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();void action.catch(()=>toast(t('fullscreenFailed')));});

@@ -1,5 +1,10 @@
 export const copy = {
   th: {
+    runtime: 'เกมในเครื่อง · ทดลอง', runtimeOpen: 'เปิด Orbit Catch',
+    runtimeIntro: 'เล่นเกมตัวอย่างของ Wut ด้วย Worker และ WebAssembly บนอุปกรณ์นี้ แบ่งได้ 2 หรือ 4 ช่อง และบันทึกเซฟในคลังไฟล์',
+    runtimeLimit: 'รันเฉพาะเกมตัวอย่างที่มาพร้อม Wut ยังไม่รัน APK, Roblox, Wolvesville หรือไฟล์โปรแกรมที่อัปโหลดเอง',
+    runtimeRetained: 'เปลี่ยนเมนูแล้วกลับมาได้โดยคงหน้าต่างเกมเดิม ภาษาตามค่าที่เลือกตอนเปิด เบราว์เซอร์หรือระบบยังอาจพักหรือปิดแอปได้ ควรบันทึกเซฟก่อนปิด',
+    sessionLab: 'เปิดห้องทดลองเซสชัน', sessionLabHint: 'เปิดหน้าทดสอบแยกสำหรับข้อมูลจำลองของคุณเท่านั้น ตรวจว่าแต่ละหน้าต่างใช้ข้อมูลร่วมกันหรือไม่ ไม่ใช่การสร้างโปรไฟล์แยกให้บัญชีเกม',
     localFiles: 'ไฟล์เกม', localFilesUnavailable: 'ยังเปิดคลังไฟล์ไม่ได้ โปรดลองอีกครั้งเมื่อไฟล์แอปพร้อม ข้อมูลเดิมไม่ได้ถูกรีเซ็ต',
     home: 'หน้าเริ่มต้น', library: 'รายการที่บันทึก', history: 'ประวัติการเปิด', workspace: 'แบ่งมุมมอง', settings: 'ตั้งค่า',
     local: 'ข้อมูลอยู่บนอุปกรณ์', localHint: 'เกมเชื่อมต่อกับเว็บไซต์โดยตรง', preview: 'Web Preview',
@@ -65,6 +70,11 @@ export const copy = {
     footer: 'Wut Browser Web · ประมวลผลบนอุปกรณ์', footerScope: 'Launcher preview · เกมเชื่อมต่อโดยตรง',
   },
   en: {
+    runtime: 'Local games · preview', runtimeOpen: 'Open Orbit Catch',
+    runtimeIntro: 'Play Wut’s included sample using Workers and WebAssembly on this device. Use two or four panes and save progress in Local files.',
+    runtimeLimit: 'Runs only the bundled sample. It does not run APKs, Roblox, Wolvesville or uploaded programs.',
+    runtimeRetained: 'Return after changing menus to the same game window. Language follows the choice when opened. The browser or OS can still pause or close the app; save before closing.',
+    sessionLab: 'Open Session Lab', sessionLabHint: 'Opens a separate test page for your synthetic markers only. Observe which windows share data; this does not create isolated external game accounts.',
     localFiles: 'Local files', localFilesUnavailable: 'The local library view could not open. Try again when the app files are available. Existing data was not reset.',
     home: 'Home', library: 'Saved sites', history: 'Launch history', workspace: 'Split view', settings: 'Settings',
     local: 'Stored on this device', localHint: 'Games connect to their sites directly', preview: 'Web Preview',
