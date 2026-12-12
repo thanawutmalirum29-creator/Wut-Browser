@@ -8,7 +8,8 @@ const dist = join(root, 'dist');
 const base = process.env.WUT_WEB_BASE || '/';
 if (!/^\/(?:[A-Za-z0-9_-]+\/)*$/.test(base)) throw new Error('Invalid WUT_WEB_BASE.');
 const required = ['index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png',
-  'icons/icon-512.png', 'icons/icon-maskable-512.png', 'lab/index.html', 'lab/style.css', 'lab/playground.js', 'diagnostics/index.html'];
+  'icons/icon-512.png', 'icons/icon-maskable-512.png', 'lab/index.html', 'lab/style.css', 'lab/playground.js', 'diagnostics/index.html',
+  'runtime/index.html', 'runtime/orbit-worker.js', 'runtime/orbit-core.wasm', 'runtime/orbit-core.json'];
 async function walk(folder) {
   const result = [];
   for (const item of await readdir(folder, { withFileTypes: true })) {
