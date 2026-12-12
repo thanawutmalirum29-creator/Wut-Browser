@@ -1,0 +1,22 @@
+{
+  "name": "wut-browser-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.12.0" },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run test:storage && npm run test:pwa && npm run test:browser",
+    "test:storage": "node tests/storage.mjs",
+    "test:pwa": "node tests/pwa-lifecycle.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "build": "tsc --noEmit && vite build && node scripts/build-shell.mjs",
+    "preview": "vite preview --host 127.0.0.1"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.2"
+  }
+}
