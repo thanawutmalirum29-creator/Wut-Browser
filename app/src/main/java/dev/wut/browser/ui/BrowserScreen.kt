@@ -102,6 +102,10 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
     val visible = engine.visibleIds.filter { engine.tab(it) != null }
     LaunchedEffect(activity.gaming, engine.settings.keepScreenOn, engine.settings.orientation, engine.settings.prefer60HzDisplay, pressure, activity.customView) { activity.applyWindowPreferences() }
     LaunchedEffect(engine.notice) { engine.notice?.let { snackbar.showSnackbar(it); engine.clearNotice() } }
+    LaunchedEffect(engine.appliedNetworkRoute) { activity.networkDiagnostics.cancel("route_changed") }
+    DisposableEffect(panel == "network") {
+        onDispose { activity.networkDiagnostics.cancel("panel_closed") }
+    }
     DisposableEffect(panel == "performance") {
         activity.monitorVisible = panel == "performance"
         if (panel == "performance") diagnostics.start() else diagnostics.stop()
@@ -124,6 +128,8 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                     if (!activity.gaming && tablet) TabStrip(engine, th, reducedEffects, onLongPress = { tabMenu = it }, onAdd = { newTab = true })
                     if (!activity.gaming && tablet) AddressBar(engine, th, onLibrary = { panel = "games" }, onMenu = { panel = "menu" }, onGaming = { activity.gaming = true }, onSplit = { splitPicker = true })
                     if (!engine.networkAvailable && !activity.gaming) Text(t("Offline · existing games may disconnect", "ออฟไลน์ · เกมอาจขาดการเชื่อมต่อ"), Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.errorContainer).padding(6.dp), fontSize = 12.sp)
+                    if (!engine.networkReady && !activity.gaming) Text(t("Network configuration is not ready · tap to review", "การตั้งค่าเครือข่ายยังไม่พร้อม · แตะเพื่อตรวจสอบ"),
+                        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.secondaryContainer).clickable { panel = "network" }.padding(8.dp), fontSize = 12.sp)
                     Box(Modifier.weight(1f).fillMaxWidth()) {
                         SplitContent(engine, visible, th, activity.gaming, onChoose = { chooserSlot = it }, onExpand = { engine.setVisibleTabs(listOf(it)) })
                     }
@@ -153,13 +159,14 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
         if (panel != null) ModalBottomSheet(onDismissRequest = { panel = null }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
             Column(Modifier.fillMaxWidth().heightIn(max = (config.screenHeightDp * .86f).dp).padding(horizontal = 20.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(when (panel) { "settings" -> t("Settings", "ตั้งค่า"); "profiles" -> t("Profiles", "โปรไฟล์"); "performance" -> t("Performance", "ประสิทธิภาพ"); "games" -> t("Your games", "เกมของคุณ"); else -> "WUT BROWSER" }, fontWeight = FontWeight.Bold, fontSize = 23.sp, modifier = Modifier.weight(1f))
+                    Text(when (panel) { "settings" -> t("Settings", "ตั้งค่า"); "network" -> t("Network", "เครือข่าย"); "profiles" -> t("Profiles", "โปรไฟล์"); "performance" -> t("Performance", "ประสิทธิภาพ"); "games" -> t("Your games", "เกมของคุณ"); else -> "WUT BROWSER" }, fontWeight = FontWeight.Bold, fontSize = 23.sp, modifier = Modifier.weight(1f))
                     IconButton(onClick = { panel = null }) { Icon(Icons.Default.Close, t("Close", "ปิด")) }
                 }
                 when (panel) {
                     "settings" -> SettingsPanel(activity, engine, th)
                     "profiles" -> ProfilesPanel(engine, th, onConfirm = { text, action -> confirm = text to action })
                     "performance" -> PerformancePanel(engine, diagnostics, th)
+                    "network" -> NetworkPanel(activity, engine, th)
                     "games" -> GamesPanel(engine, th, onOpen = { url -> engine.addTab(url, selected?.profileId ?: DEFAULT_PROFILE, isGame = true); panel = null })
                     else -> Column(Modifier.verticalScroll(rememberScrollState())) {
                         Text(t("Space for your next game.", "พื้นที่สำหรับเกมถัดไปของคุณ"), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 12.dp))
@@ -167,6 +174,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                         MenuRow(Icons.Default.Person, t("Browser profiles", "โปรไฟล์เบราว์เซอร์")) { panel = "profiles" }
                         MenuRow(Icons.Default.GridView, t("Split view", "แบ่งหน้าจอ")) { panel = null; splitPicker = true }
                         MenuRow(Icons.Default.Speed, t("Performance monitor", "ตรวจประสิทธิภาพ")) { panel = "performance" }
+                        MenuRow(Icons.Default.Wifi, t("Network & connection checks", "เครือข่ายและตรวจการเชื่อมต่อ")) { panel = "network" }
                         MenuRow(Icons.Default.Settings, t("Settings & updates", "ตั้งค่าและอัปเดต")) { panel = "settings" }
                         MenuRow(Icons.Default.Science, t("Open local test lab", "เปิดเว็บทดสอบในเครื่อง")) { engine.addTab(TEST_URL, selected?.profileId ?: DEFAULT_PROFILE); panel = null }
                         Text("v${BuildConfig.VERSION_NAME} · Android WebView", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 16.dp))
@@ -363,8 +371,9 @@ private fun SplitContent(engine: BrowserEngine, ids: List<String>, th: Boolean, 
                     Icon(Icons.Default.Memory, null, Modifier.size(32.dp), tint = MaterialTheme.colorScheme.primary)
                     Text(if (id in engine.restoringTabIds) { if (th) "กำลังกู้คืนแท็บ…" else "Restoring tab…" }
                         else if (th) "แท็บนี้ยังไม่ใช้ WebView" else "This tab has no resident WebView", fontWeight = FontWeight.SemiBold)
-                    Text(engine.deferredTabs[id]?.let { resourceReason(it, th) } ?: if (th) "เก็บรายการแท็บไว้แล้ว กดโหลดเมื่อพร้อม" else "The tab is saved. Load it when ready.", fontSize = 12.sp, modifier = Modifier.padding(vertical = 12.dp))
-                    Button(onClick = { engine.loadDeferredTab(id) }, enabled = id !in engine.restoringTabIds) { Text(if (th) "โหลดแท็บนี้" else "Load this tab") }
+                    Text(if (!engine.networkReady) { if (th) "เปิดเมนูเครือข่ายเพื่อตรวจการตั้งค่าก่อนโหลด" else "Review Network settings before loading." }
+                        else engine.deferredTabs[id]?.let { resourceReason(it, th) } ?: if (th) "เก็บรายการแท็บไว้แล้ว กดโหลดเมื่อพร้อม" else "The tab is saved. Load it when ready.", fontSize = 12.sp, modifier = Modifier.padding(vertical = 12.dp))
+                    Button(onClick = { engine.loadDeferredTab(id) }, enabled = engine.networkReady && id !in engine.restoringTabIds) { Text(if (th) "โหลดแท็บนี้" else "Load this tab") }
                 }
             }
             if (tab.state == TabLifecycle.Disconnected || tab.error != null) Surface(Modifier.align(Alignment.TopCenter).padding(8.dp), shape = RoundedCornerShape(12.dp), tonalElevation = if (engine.resourceGuidance.reduceBrowserEffects) 0.dp else 6.dp) {
@@ -545,7 +554,8 @@ private fun resourceReason(reason: String, th: Boolean): String {
     fun t(en:String,thai:String)=if(th)thai else en
     val s=engine.settings
     val scope=rememberCoroutineScope()
-    val updater=remember{ReleaseUpdater(activity)}
+    val updater=remember(s.network){ReleaseUpdater(activity,s.network)}
+    DisposableEffect(updater) { onDispose { updater.close() } }
     var status by remember{mutableStateOf("")}
     var busy by remember{mutableStateOf(false)}
     var release by remember{mutableStateOf<ReleaseInfo?>(null)}
@@ -575,9 +585,10 @@ private fun resourceReason(reason: String, th: Boolean): String {
         HorizontalDivider(Modifier.padding(vertical=14.dp))
         Text(t("Updates from GitHub Releases","อัปเดตจาก GitHub Releases"),fontWeight=FontWeight.SemiBold)
         Text(t("Checks and downloads happen only when requested. Installation requires a matching package, checksum, signing certificate and newer version code.","ตรวจและดาวน์โหลดเมื่อคุณสั่งเท่านั้น การติดตั้งต้องผ่านการตรวจแพ็กเกจ checksum ใบรับรองลายเซ็น และหมายเลขรุ่นที่ใหม่กว่า"),fontSize=11.sp)
-        Button(onClick={busy=true;status=t("Checking…","กำลังตรวจ…");scope.launch{try{val check=updater.checkForUpdate();release=check.latest.takeIf{check.updateAvailable};status=if(check.updateAvailable)t("Available: ${check.latest?.tag}","มีรุ่นใหม่: ${check.latest?.tag}")else t("No newer release is available.","ยังไม่มีรุ่นที่ใหม่กว่า")}catch(e:Exception){status=e.message?:"Update check failed"}finally{busy=false}}},enabled=!busy,modifier=Modifier.padding(top=8.dp)){Text(t("Check for updates","ตรวจสอบอัปเดต"))}
+        Text(if(s.network.mode==NetworkMode.MANUAL_PROXY)t("Update downloads use the selected proxy with normal HTTPS verification.","ดาวน์โหลดอัปเดตผ่าน Proxy ที่เลือก พร้อมตรวจ HTTPS ตามปกติ")else t("Updates follow Android's network and proxy settings.","อัปเดตผ่านเครือข่ายและ Proxy ตามการตั้งค่าของ Android"),fontSize=11.sp)
+        Button(onClick={busy=true;status=t("Checking…","กำลังตรวจ…");scope.launch{try{val check=updater.checkForUpdate();release=check.latest.takeIf{check.updateAvailable};status=if(check.updateAvailable)t("Available: ${check.latest?.tag}","มีรุ่นใหม่: ${check.latest?.tag}")else t("No newer release is available.","ยังไม่มีรุ่นที่ใหม่กว่า")}catch(e:Exception){status=e.message?:"Update check failed"}finally{busy=false}}},enabled=!busy&&engine.networkReady,modifier=Modifier.padding(top=8.dp)){Text(t("Check for updates","ตรวจสอบอัปเดต"))}
         if(status.isNotBlank())Text(status,fontSize=12.sp,modifier=Modifier.padding(vertical=8.dp))
-        release?.let{r->OutlinedButton(onClick={busy=true;status=t("Downloading and verifying…","กำลังดาวน์โหลดและตรวจสอบ…");scope.launch{try{apk=updater.downloadAndVerify(r);status=t("Verified. Ready to install.","ตรวจสอบผ่าน พร้อมติดตั้ง")}catch(e:Exception){status=e.message?:"Verification failed"}finally{busy=false}}},enabled=!busy){Text(t("Download ${r.tag}","ดาวน์โหลด ${r.tag}"))}}
+        release?.let{r->OutlinedButton(onClick={busy=true;status=t("Downloading and verifying…","กำลังดาวน์โหลดและตรวจสอบ…");scope.launch{try{apk=updater.downloadAndVerify(r);status=t("Verified. Ready to install.","ตรวจสอบผ่าน พร้อมติดตั้ง")}catch(e:Exception){status=e.message?:"Verification failed"}finally{busy=false}}},enabled=!busy&&engine.networkReady){Text(t("Download ${r.tag}","ดาวน์โหลด ${r.tag}"))}}
         apk?.let { verified ->
             Button(onClick = {
                 scope.launch {
