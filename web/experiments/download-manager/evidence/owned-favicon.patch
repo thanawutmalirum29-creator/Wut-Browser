@@ -1,0 +1,47 @@
+--- first/index.html
++++ candidate/index.html
+@@ -1,6 +1,6 @@
+ <!doctype html>
+ <html lang="th">
+-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Wut owned download experiment</title><link rel="stylesheet" href="./style.css"><script type="module" src="./main.mjs"></script></head>
++<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Wut owned download experiment</title><link rel="icon" type="image/svg+xml" href="./icon.svg"><link rel="stylesheet" href="./style.css"><script type="module" src="./main.mjs"></script></head>
+ <body><main>
+ <header><p class="eyebrow">WUT · OWNED EXPERIMENT</p><h1 data-i18n="title"></h1><label><span data-i18n="language"></span><select id="language"><option value="th">ไทย</option><option value="en">English</option></select></label></header>
+ <section class="notice"><p data-i18n="scope"></p><p data-i18n="bounds"></p><p data-i18n="resumeLimit"></p><p data-i18n="inactive"></p><p id="support"></p></section>
+--- first/server.mjs
++++ candidate/server.mjs
+@@ -5,10 +5,10 @@
+ import { TRUSTED_PACKAGES } from '../wasi-packages/catalog.mjs';
+ const root = dirname(fileURLToPath(import.meta.url));
+ export const PREFIX = '/experiments/download-manager/';
+-export const PRODUCTION_FILES = Object.freeze(['index.html', 'style.css', 'main.mjs', 'model.mjs', 'store.mjs', 'manager.mjs',
++export const PRODUCTION_FILES = Object.freeze(['index.html', 'style.css', 'icon.svg', 'main.mjs', 'model.mjs', 'store.mjs', 'manager.mjs',
+   '../wasi-packages/catalog.mjs', '../wasi-packages/store.mjs', '../wasi-packages/validation.mjs', '../runtime-coordinator/wasi-adapter.mjs', '../runtime-coordinator/wasi-worker.mjs', '../wasi-preview1/console-host.mjs',
+   ...TRUSTED_PACKAGES.map(value => '../wasi-packages/packages/' + value.filename)]);
+-const CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; worker-src 'self'; img-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
++const CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; worker-src 'self'; img-src __OWNED_ICON__; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+ 
+ /** A loopback development server. Fault controls exist only in this Node API;
+  * no browser HTTP route can arm them. The normal server serves pinned originals.
+@@ -21,8 +21,11 @@
+     try {
+       const path = new URL(request.url, 'http://localhost').pathname, file = allowed.get(path);
+       if (request.method !== 'GET' || !file) { response.writeHead(404).end(); return; }
+-      response.setHeader('Content-Security-Policy', CSP); response.setHeader('Cache-Control', 'no-store'); response.setHeader('X-Content-Type-Options', 'nosniff'); response.setHeader('Referrer-Policy', 'no-referrer');
+-      response.setHeader('Content-Type', file.endsWith('.mjs') ? 'text/javascript; charset=utf-8' : file.endsWith('.json') ? 'application/json' : file.endsWith('.css') ? 'text/css; charset=utf-8' : 'text/html; charset=utf-8');
++      // Permit only this exact original Wut icon. No data/inline/external image
++      // source is added to accommodate the browser's native favicon loader.
++      const iconUrl = 'http://127.0.0.1:' + server.address().port + PREFIX + 'icon.svg';
++      response.setHeader('Content-Security-Policy', CSP.replace('__OWNED_ICON__', iconUrl)); response.setHeader('Cache-Control', 'no-store'); response.setHeader('X-Content-Type-Options', 'nosniff'); response.setHeader('Referrer-Policy', 'no-referrer');
++      response.setHeader('Content-Type', file.endsWith('.mjs') ? 'text/javascript; charset=utf-8' : file.endsWith('.json') ? 'application/json' : file.endsWith('.css') ? 'text/css; charset=utf-8' : file.endsWith('.svg') ? 'image/svg+xml' : 'text/html; charset=utf-8');
+       const bytes = await readFile(file), expected = catalog.get(path);
+       if (!expected) { response.end(bytes); return; }
+       const mode = modes.shift() ?? 'normal', etag = '"sha256-' + expected.packageSha256 + '"';
+--- first/icon.svg
++++ candidate/icon.svg
+@@ -0,0 +1,5 @@
++<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
++  <rect width="512" height="512" rx="112" fill="#101118"/>
++  <path d="M98 151h63l36 151 37-105h44l37 105 36-151h63l-66 210h-58l-34-95-34 95h-58z" fill="#a494ff"/>
++  <circle cx="401" cy="111" r="22" fill="#65e1c5"/>
++</svg>

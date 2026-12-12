@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "readDate": "2026-12-13",
+  "timeZone": "Asia/Bangkok",
+  "kind": "primary specifications used to choose a deliberately narrow owned-package transport contract",
+  "references": [
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-13.1.5",
+      "sourceRef": "turn217195179view0",
+      "use": "Strong If-Range equality; weak entity tags are not sent. A failed validator can yield a full response, which this prototype treats as an explicit restart decision."
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-14",
+      "sourceRef": "turn822288956view2",
+      "use": "Range can be ignored. Accept-Ranges is advisory; actual status/range metadata determine resume acceptance."
+    },
+    {
+      "url": "https://fetch.spec.whatwg.org/#http-network-fetch",
+      "sourceRef": "turn822288956view3",
+      "use": "Fetch applies content codings before stream consumption. Encoded representations are outside this strict byte-offset prototype."
+    },
+    {
+      "url": "https://www.w3.org/TR/2026/WD-web-locks-20261112/",
+      "sourceRef": "turn310769068view0",
+      "status": "W3C Working Draft",
+      "use": "Cooperative storage-bucket scope; callback waiting promise versus released request promise. The job lock covers cleanup before manager release notification."
+    }
+  ],
+  "limits": [
+    "The implementation is more restrictive than all standards-permitted HTTP responses.",
+    "These source readings do not establish browser feature or physical iOS qualification."
+  ]
+}

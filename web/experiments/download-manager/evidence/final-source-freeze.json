@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "kind": "second source candidate; narrow owned favicon/CSP repair only",
+  "files": {
+    "README.md": {
+      "bytes": 10053,
+      "sha256": "d1c9d3b61f6adf1ac4988d6dbfe18e1eb31240c37351f957d7899b94a06fd5e1"
+    },
+    "icon.svg": {
+      "bytes": 310,
+      "sha256": "cfec182dd3b1b7bb024539a265c774ca0c975021ccc6d163aaee550c5a0f177b"
+    },
+    "index.html": {
+      "bytes": 1762,
+      "sha256": "88c471e965d1e35c67908d97cc09323c829b114ce25baf73043313954376bd15"
+    },
+    "main.mjs": {
+      "bytes": 15097,
+      "sha256": "5f4becd30ac3a10c19a414755827de9b168c3c7fb6a38b50b35841d20abe5379"
+    },
+    "manager.mjs": {
+      "bytes": 14433,
+      "sha256": "23f9f76917208105121c3a2b9a82fc5b7413bb3ea306a15687ece92cb9b1400c"
+    },
+    "model.mjs": {
+      "bytes": 7022,
+      "sha256": "64852e34f24162a6492bf2e8b96f9cc4d01fdf882670afef6690ddbd0dda54e2"
+    },
+    "server.mjs": {
+      "bytes": 6722,
+      "sha256": "800626b807f2100b3ac4627e14aef4a5aee60cb7242a6f915c573de23778c79e"
+    },
+    "store.mjs": {
+      "bytes": 4717,
+      "sha256": "daa618b03152eb111e20dd00bbb9db14cbfdd66e832e9798197476fba640c0d5"
+    },
+    "style.css": {
+      "bytes": 1805,
+      "sha256": "0714d8d611c68b7c9d72af5d02924b699977a7efdd4dd26c9c595595e5130703"
+    },
+    "test-browser.mjs": {
+      "bytes": 31035,
+      "sha256": "49387bc30a5278437fcd389d2345d56babaecf3f70657ff7e6dd8a1a01122486"
+    },
+    "test-host.mjs": {
+      "bytes": 5767,
+      "sha256": "95d7f0252cf8cb478b081da5fa070920454d33d3387acaef7cee29231d30520a"
+    }
+  }
+}

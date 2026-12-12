@@ -1,0 +1,375 @@
+{
+  "schema": 1,
+  "kind": "source-bound local prototype evidence; no remote CI/deployment claim",
+  "baseCommit": "305079c5893dda4e780c69a620537ca72cd0648e",
+  "status": "locally qualified",
+  "hostAssertions": 33,
+  "finalBrowserAssertions": 299,
+  "sharedBrowserSourceChecks": 17,
+  "behaviorAssertionsPerEngine": 94,
+  "originalFailurePreserved": {
+    "status": "failed",
+    "assertions": 297,
+    "receipt": "initial-failed/report.json",
+    "sha256": "233df5d87829b6533daabbaddab2e77d34812adb0b7297a7ae177e5242197549"
+  },
+  "currentExecutableInputs": [
+    {
+      "receipt": "browser-report.json",
+      "input": "index.html",
+      "currentRepositoryPath": "web/experiments/download-manager/index.html",
+      "sha256": "88c471e965d1e35c67908d97cc09323c829b114ce25baf73043313954376bd15",
+      "bytes": 1762
+    },
+    {
+      "receipt": "browser-report.json",
+      "input": "style.css",
+      "currentRepositoryPath": "web/experiments/download-manager/style.css",
+      "sha256": "0714d8d611c68b7c9d72af5d02924b699977a7efdd4dd26c9c595595e5130703",
+      "bytes": 1805
+    },
+    {
+      "receipt": "browser-report.json",
+      "input": "icon.svg",
+      "currentRepositoryPath": "web/experiments/download-manager/icon.svg",
+      "sha256": "cfec182dd3b1b7bb024539a265c774ca0c975021ccc6d163aaee550c5a0f177b",
+      "bytes": 310
+    },
+    {
+      "receipt": "browser-report.json",
+      "input": "main.mjs",
+      "currentRepositoryPath": "web/experiments/download-manager/main.mjs",
+      "sha256": "5f4becd30ac3a10c19a414755827de9b168c3c7fb6a38b50b35841d20abe5379",
+      "bytes": 15097
+    },
+    {
+      "receipt": "browser-report.json",
+      "input": "model.mjs",
+      "currentRepositoryPath": "web/experiments/download-manager/model.mjs",
+      "sha256": "64852e34f24162a6492bf2e8b96f9cc4d01fdf882670afef6690ddbd0dda54e2",
+      "bytes": 7022
+    },
+    {
+      "receipt": "browser-report.json",
+      "input": "store.mjs",
+      "currentRepositoryPath": "web/experiments/download-manager/store.mjs",
+      "sha256": "daa618b03152eb111e20dd00bbb9db14cbfdd66e832e9798197476fba640c0d5",
+      "bytes": 4717
+    },
+    {
+      "receipt": "browser-report.json",
+      "input": "manager.mjs",
+      "currentRepositoryPath": "web/experiments/download-manager/manager.mjs",
+      "sha256": "23f9f76917208105121c3a2b9a82fc5b7413bb3ea306a15687ece92cb9b1400c",
+      "bytes": 14433
+    },
+    {
+      "receipt": "browser-report.json",
+      "input": "../wasi-packages/catalog.mjs",
+      "currentRepositoryPath": "web/experiments/wasi-packages/catalog.mjs",
+      "sha256": "bdcfa204aeaa989725d9cd652cac6934935abf78edde618211c7c0a4013a5476",
+      "bytes": 979
+    },
+    {
+      "receipt": "browser-report.json",
+      "input": "../wasi-packages/store.mjs",
+      "currentRepositoryPath": "web/experiments/wasi-packages/store.mjs",
+      "sha256": "ff91c886ccd5b5156f4e48eb80a065532939a52d2bf8fa07df55868a9c9eb2a4",
+      "bytes": 7358
+    },
+    {
+      "receipt": "browser-report.json",
+      "input": "../wasi-packages/validation.mjs",
+      "currentRepositoryPath": "web/experiments/wasi-packages/validation.mjs",
+      "sha256": "cc5fe895717560b4e0271568b7c0bf7f7d12682c95ae1a94fbbab2f23b81c01d",
+      "bytes": 4739
+    },
+    {
+      "receipt": "browser-report.json",
+      "input": "../runtime-coordinator/wasi-adapter.mjs",
+      "currentRepositoryPath": "web/experiments/runtime-coordinator/wasi-adapter.mjs",
+      "sha256": "1a86dc46e38bef3ce1d26ab02297cc4ee0754c961ba2c6fb5cbfe628aebb72fa",
+      "bytes": 5360
+    },
+    {
+      "receipt": "browser-report.json",
+      "input": "../runtime-coordinator/wasi-worker.mjs",
+      "currentRepositoryPath": "web/experiments/runtime-coordinator/wasi-worker.mjs",
+      "sha256": "5d0111da6c8b1b28992818ea3d7449c621ea8b88c383370641f3113ad9d48e4e",
+      "bytes": 2201
+    },
+    {
+      "receipt": "browser-report.json",
+      "input": "../wasi-preview1/console-host.mjs",
+      "currentRepositoryPath": "web/experiments/wasi-preview1/console-host.mjs",
+      "sha256": "3b09877390ef9d60743fa2a3e26994ca96c24b43c10634406507059e25d94268",
+      "bytes": 3065
+    },
+    {
+      "receipt": "browser-report.json",
+      "input": "../wasi-packages/packages/hello-1.0.0.wutpkg.json",
+      "currentRepositoryPath": "web/experiments/wasi-packages/packages/hello-1.0.0.wutpkg.json",
+      "sha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+      "bytes": 647
+    },
+    {
+      "receipt": "browser-report.json",
+      "input": "../wasi-packages/packages/hello-2.0.0.wutpkg.json",
+      "currentRepositoryPath": "web/experiments/wasi-packages/packages/hello-2.0.0.wutpkg.json",
+      "sha256": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec",
+      "bytes": 651
+    },
+    {
+      "receipt": "browser-report.json",
+      "input": "server.mjs",
+      "currentRepositoryPath": "web/experiments/download-manager/server.mjs",
+      "sha256": "800626b807f2100b3ac4627e14aef4a5aee60cb7242a6f915c573de23778c79e",
+      "bytes": 6722
+    },
+    {
+      "receipt": "browser-report.json",
+      "input": "test-browser.mjs",
+      "currentRepositoryPath": "web/experiments/download-manager/test-browser.mjs",
+      "sha256": "49387bc30a5278437fcd389d2345d56babaecf3f70657ff7e6dd8a1a01122486",
+      "bytes": 31035
+    },
+    {
+      "receipt": "host-report.json",
+      "input": "model.mjs",
+      "currentRepositoryPath": "web/experiments/download-manager/model.mjs",
+      "sha256": "64852e34f24162a6492bf2e8b96f9cc4d01fdf882670afef6690ddbd0dda54e2",
+      "bytes": 7022
+    },
+    {
+      "receipt": "host-report.json",
+      "input": "test-host.mjs",
+      "currentRepositoryPath": "web/experiments/download-manager/test-host.mjs",
+      "sha256": "95d7f0252cf8cb478b081da5fa070920454d33d3387acaef7cee29231d30520a",
+      "bytes": 5767
+    },
+    {
+      "receipt": "host-report.json",
+      "input": "../wasi-packages/catalog.mjs",
+      "currentRepositoryPath": "web/experiments/wasi-packages/catalog.mjs",
+      "sha256": "bdcfa204aeaa989725d9cd652cac6934935abf78edde618211c7c0a4013a5476",
+      "bytes": 979
+    },
+    {
+      "receipt": "host-report.json",
+      "input": "../wasi-packages/validation.mjs",
+      "currentRepositoryPath": "web/experiments/wasi-packages/validation.mjs",
+      "sha256": "cc5fe895717560b4e0271568b7c0bf7f7d12682c95ae1a94fbbab2f23b81c01d",
+      "bytes": 4739
+    }
+  ],
+  "firstSourceReconstruction": [
+    {
+      "input": "README.md",
+      "storedAt": "evidence/initial-failed/source/README.md",
+      "sha256": "d1c9d3b61f6adf1ac4988d6dbfe18e1eb31240c37351f957d7899b94a06fd5e1",
+      "bytes": 10053
+    },
+    {
+      "input": "index.html",
+      "storedAt": "evidence/initial-failed/source/index.html",
+      "sha256": "8199b5ead88b66aeab862f66ffc2f8c1fd43d087d41e1afc7b56710801183c01",
+      "bytes": 1706
+    },
+    {
+      "input": "main.mjs",
+      "storedAt": "main.mjs",
+      "sha256": "5f4becd30ac3a10c19a414755827de9b168c3c7fb6a38b50b35841d20abe5379",
+      "bytes": 15097
+    },
+    {
+      "input": "manager.mjs",
+      "storedAt": "manager.mjs",
+      "sha256": "23f9f76917208105121c3a2b9a82fc5b7413bb3ea306a15687ece92cb9b1400c",
+      "bytes": 14433
+    },
+    {
+      "input": "model.mjs",
+      "storedAt": "model.mjs",
+      "sha256": "64852e34f24162a6492bf2e8b96f9cc4d01fdf882670afef6690ddbd0dda54e2",
+      "bytes": 7022
+    },
+    {
+      "input": "server.mjs",
+      "storedAt": "evidence/initial-failed/source/server.mjs",
+      "sha256": "dbb1e280de5b3f97e8afb409ac0077a5489e0a5efa5030e63c08de8219315625",
+      "bytes": 6378
+    },
+    {
+      "input": "store.mjs",
+      "storedAt": "store.mjs",
+      "sha256": "daa618b03152eb111e20dd00bbb9db14cbfdd66e832e9798197476fba640c0d5",
+      "bytes": 4717
+    },
+    {
+      "input": "style.css",
+      "storedAt": "style.css",
+      "sha256": "0714d8d611c68b7c9d72af5d02924b699977a7efdd4dd26c9c595595e5130703",
+      "bytes": 1805
+    },
+    {
+      "input": "test-browser.mjs",
+      "storedAt": "test-browser.mjs",
+      "sha256": "49387bc30a5278437fcd389d2345d56babaecf3f70657ff7e6dd8a1a01122486",
+      "bytes": 31035
+    },
+    {
+      "input": "test-host.mjs",
+      "storedAt": "test-host.mjs",
+      "sha256": "95d7f0252cf8cb478b081da5fa070920454d33d3387acaef7cee29231d30520a",
+      "bytes": 5767
+    }
+  ],
+  "finalFreezeReconstruction": [
+    {
+      "input": "README.md",
+      "storedAt": "evidence/initial-failed/source/README.md",
+      "sha256": "d1c9d3b61f6adf1ac4988d6dbfe18e1eb31240c37351f957d7899b94a06fd5e1",
+      "bytes": 10053
+    },
+    {
+      "input": "icon.svg",
+      "storedAt": "icon.svg",
+      "sha256": "cfec182dd3b1b7bb024539a265c774ca0c975021ccc6d163aaee550c5a0f177b",
+      "bytes": 310
+    },
+    {
+      "input": "index.html",
+      "storedAt": "index.html",
+      "sha256": "88c471e965d1e35c67908d97cc09323c829b114ce25baf73043313954376bd15",
+      "bytes": 1762
+    },
+    {
+      "input": "main.mjs",
+      "storedAt": "main.mjs",
+      "sha256": "5f4becd30ac3a10c19a414755827de9b168c3c7fb6a38b50b35841d20abe5379",
+      "bytes": 15097
+    },
+    {
+      "input": "manager.mjs",
+      "storedAt": "manager.mjs",
+      "sha256": "23f9f76917208105121c3a2b9a82fc5b7413bb3ea306a15687ece92cb9b1400c",
+      "bytes": 14433
+    },
+    {
+      "input": "model.mjs",
+      "storedAt": "model.mjs",
+      "sha256": "64852e34f24162a6492bf2e8b96f9cc4d01fdf882670afef6690ddbd0dda54e2",
+      "bytes": 7022
+    },
+    {
+      "input": "server.mjs",
+      "storedAt": "server.mjs",
+      "sha256": "800626b807f2100b3ac4627e14aef4a5aee60cb7242a6f915c573de23778c79e",
+      "bytes": 6722
+    },
+    {
+      "input": "store.mjs",
+      "storedAt": "store.mjs",
+      "sha256": "daa618b03152eb111e20dd00bbb9db14cbfdd66e832e9798197476fba640c0d5",
+      "bytes": 4717
+    },
+    {
+      "input": "style.css",
+      "storedAt": "style.css",
+      "sha256": "0714d8d611c68b7c9d72af5d02924b699977a7efdd4dd26c9c595595e5130703",
+      "bytes": 1805
+    },
+    {
+      "input": "test-browser.mjs",
+      "storedAt": "test-browser.mjs",
+      "sha256": "49387bc30a5278437fcd389d2345d56babaecf3f70657ff7e6dd8a1a01122486",
+      "bytes": 31035
+    },
+    {
+      "input": "test-host.mjs",
+      "storedAt": "test-host.mjs",
+      "sha256": "95d7f0252cf8cb478b081da5fa070920454d33d3387acaef7cee29231d30520a",
+      "bytes": 5767
+    }
+  ],
+  "postRunChanges": "Only README result wording and new TEST_RESULTS/evidence files are written after final browser qualification; all 17 executable/browser inputs and all 4 host inputs were rehashed exactly.",
+  "parentModules": "Unchanged from the qualified base; no pre-existing tracked file differs from base at this module checkpoint.",
+  "evidenceFiles": [
+    {
+      "path": "browser-report.json",
+      "bytes": 421080,
+      "sha256": "bbc97512c7aace78db6068fbae6445992cb18c2edb77e465ab917fd853afbf30"
+    },
+    {
+      "path": "chromium-ui.png",
+      "bytes": 342614,
+      "sha256": "6852a53b3cc722143e32169d6a6f804e8b62be80b227b9824ca437e3d43114a8"
+    },
+    {
+      "path": "final-source-freeze.json",
+      "bytes": 1556,
+      "sha256": "cd61d9081e8a7b0d01fc84ec6fcc56d805a8f28deee10ba1117749c5ca80c705"
+    },
+    {
+      "path": "firefox-ui.png",
+      "bytes": 386092,
+      "sha256": "dec6680432704920bdbf8d4b9cd877b6b4832e3d9005b259a9ec7d7a1b44e481"
+    },
+    {
+      "path": "host-report.json",
+      "bytes": 644,
+      "sha256": "85aa9e32c2e14dffd8066a9ac83671327e3b08ab9da3893a2e5848e15ef63b65"
+    },
+    {
+      "path": "initial-failed/report.json",
+      "bytes": 496658,
+      "sha256": "233df5d87829b6533daabbaddab2e77d34812adb0b7297a7ae177e5242197549"
+    },
+    {
+      "path": "initial-failed/source-freeze.json",
+      "bytes": 1412,
+      "sha256": "1f75925073a13de1cf3ce6ff2b718069da4bf694234a3bef0b11efa86a397fc9"
+    },
+    {
+      "path": "initial-failed/source/README.md",
+      "bytes": 10053,
+      "sha256": "d1c9d3b61f6adf1ac4988d6dbfe18e1eb31240c37351f957d7899b94a06fd5e1"
+    },
+    {
+      "path": "initial-failed/source/index.html",
+      "bytes": 1706,
+      "sha256": "8199b5ead88b66aeab862f66ffc2f8c1fd43d087d41e1afc7b56710801183c01"
+    },
+    {
+      "path": "initial-failed/source/server.mjs",
+      "bytes": 6378,
+      "sha256": "dbb1e280de5b3f97e8afb409ac0077a5489e0a5efa5030e63c08de8219315625"
+    },
+    {
+      "path": "owned-favicon.patch",
+      "bytes": 4573,
+      "sha256": "0860b47daa7aba09696d45363cb39ef3a18684355716841761ae67a7d43b97fe"
+    },
+    {
+      "path": "peer-final-review.json",
+      "bytes": 5148,
+      "sha256": "a1f6e0ec6b28bc3ebffdf711758ad70c01ca44d598d8810842032fd47c627d11"
+    },
+    {
+      "path": "peer-source-review.json",
+      "bytes": 4722,
+      "sha256": "fa11419a22665c2cc8635392b7c54469c08d35ae10cdc9efc3489cfaae82e72d"
+    },
+    {
+      "path": "primary-references.json",
+      "bytes": 1553,
+      "sha256": "4497edc2688f1f1418e8d44e53f294f20030a61dd7e34b67ba4d6e8811a3cad4"
+    }
+  ],
+  "qualifications": [
+    "Desktop Chromium/Firefox/Linux WPE only; not physical Safari/iOS or installed PWA.",
+    "Expected real network-break console messages are retained exactly; all other console errors fail.",
+    "Two tiny owned packages only; no arbitrary URLs, external game, APK, large-file, background, storage-eviction or performance claim.",
+    "All persistent browser profiles were removed by the harness; evidence contains owned fixture data only."
+  ]
+}
