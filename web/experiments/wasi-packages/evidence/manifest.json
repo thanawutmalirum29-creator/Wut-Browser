@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "scope": "Owned local package source prototype only; outside production Vite/PWA/Android. All evidence comes from actual local tests; physical iOS not tested.",
+  "baseCommit": "568f6fb",
+  "branch": "feature/web-wasi-package-prototype",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 11260,
+      "sha256": "c36d3f50b93a2388623faac6317a86538e43b76098c964c34fb3bd3c511ecbd6"
+    },
+    {
+      "path": "build-packages.mjs",
+      "bytes": 3508,
+      "sha256": "f5fbad04c1c306af52f725d2922a341382e1151830925d47472b5e76e61aa33b"
+    },
+    {
+      "path": "catalog.mjs",
+      "bytes": 979,
+      "sha256": "bdcfa204aeaa989725d9cd652cac6934935abf78edde618211c7c0a4013a5476"
+    },
+    {
+      "path": "evidence/browser-report.json",
+      "bytes": 24450,
+      "sha256": "44901afabe56437d398ec3b5266764fb022a54e50c763b26e1e7502bbbe68526"
+    },
+    {
+      "path": "evidence/chromium-installed-package.png",
+      "bytes": 178103,
+      "sha256": "47534545956d4c17c69915755853c25374171067f46607749e83b3f1a086556a"
+    },
+    {
+      "path": "evidence/host-report.json",
+      "bytes": 2374,
+      "sha256": "a47463a67107cc0f414adf769c8fc236d50b7eef259448e536fbdb0d93dbaf35"
+    },
+    {
+      "path": "index.html",
+      "bytes": 2719,
+      "sha256": "305a5ac73958172b0ea2f3fb9445e3dae45324de157d88e7767cfcf721039880"
+    },
+    {
+      "path": "main.mjs",
+      "bytes": 9714,
+      "sha256": "bef403d1d0bb60daf35f7a2d28ba6c3ac7ed2b10cd6c9163f8fd274fa1c84517"
+    },
+    {
+      "path": "packages/hello-1.0.0.wutpkg.json",
+      "bytes": 647,
+      "sha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263"
+    },
+    {
+      "path": "packages/hello-2.0.0.wutpkg.json",
+      "bytes": 651,
+      "sha256": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec"
+    },
+    {
+      "path": "session.mjs",
+      "bytes": 2943,
+      "sha256": "5d66328925cdb3da8643071ab650d32c59ca55c27ebcd2abaf9c415fcb68869e"
+    },
+    {
+      "path": "store.mjs",
+      "bytes": 7358,
+      "sha256": "ff91c886ccd5b5156f4e48eb80a065532939a52d2bf8fa07df55868a9c9eb2a4"
+    },
+    {
+      "path": "style.css",
+      "bytes": 1586,
+      "sha256": "db2b15702c9aa29119f70ce6f57d1b08bc49eae86dce560dda3a99de3e98e5ed"
+    },
+    {
+      "path": "test-browser.mjs",
+      "bytes": 21222,
+      "sha256": "4e6ae80f093a1750052435c13cd3ddfecfb692e38af63a5e48b116b83068bf1e"
+    },
+    {
+      "path": "test-host.mjs",
+      "bytes": 8897,
+      "sha256": "82c1a147b4d02e94b06127a24582ba812e984701a7b123dd5f5e66169dac6b3a"
+    },
+    {
+      "path": "validation.mjs",
+      "bytes": 4739,
+      "sha256": "cc5fe895717560b4e0271568b7c0bf7f7d12682c95ae1a94fbbab2f23b81c01d"
+    },
+    {
+      "path": "worker.mjs",
+      "bytes": 1698,
+      "sha256": "50039c143876868383ca9d622e0a0ef9ce90d900c78aa309a4255eb8a09ab14e"
+    }
+  ],
+  "unchangedDependency": {
+    "path": "web/experiments/wasi-preview1/console-host.mjs",
+    "sha256": "3b09877390ef9d60743fa2a3e26994ca96c24b43c10634406507059e25d94268"
+  },
+  "evidence": {
+    "hostAssertions": 55,
+    "browserAssertions": 251,
+    "engines": [
+      "Chromium 151.0.7922.34",
+      "Firefox 153.0",
+      "Linux WPE WebKit 26.5"
+    ],
+    "browserProcessLaunchesPerEngine": 2,
+    "physicalIOS": "Not Tested",
+    "offlineAppLaunch": "Not Tested",
+    "powerLoss": "Not Tested"
+  }
+}
