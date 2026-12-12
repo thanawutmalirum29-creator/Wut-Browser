@@ -2,6 +2,8 @@
 
 **Web 0.1.0 preview** is a static, local launcher for real websites. It uses the user's browser engine and stores Wut settings, saved entries and launch requests on that device. Wolvesville opens at its [official address](https://www.wolvesville.com/?play).
 
+Open the deployed preview: **[wut-browser-web.pages.dev](https://wut-browser-web.pages.dev/)**. The [initial immutable deployment](https://6bee9362.wut-browser-web.pages.dev/) was built from `19e256f829336e5f09534bf6f657b5b2c1e305df` after [Web CI passed](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48991873507). This remains a preview; the device and game limitations below still apply.
+
 There is no game backend, remote browser, game rendering service, central account database, reverse proxy, analytics collector or credential relay. Cloudflare serves this app's static files. Game requests go directly from the user's browser to the game site.
 
 ## What is implemented
