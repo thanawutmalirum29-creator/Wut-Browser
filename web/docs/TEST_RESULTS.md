@@ -1,3 +1,27 @@
+# Web 0.2.0 candidate acceptance — 13 December 2026
+
+The candidate shell **`2981ffb659953e247ba73067`** has local combined acceptance below. GitHub CI and live HTTPS promotion are separate pending gates. Every report is indexed with exact SHA-256 in [the evidence manifest](evidence/runtime-integration/manifest.json); prior failures and earlier checkpoint reports are retained.
+
+| Current candidate check | Executed result | Scope |
+| --- | --- | --- |
+| Full retained game runtime | 192 assertions passed | Chromium 151.0.7922.34, Firefox 153, Linux WebKit 26.5 |
+| Launcher/runtime/file integration | 73 passed | Same three engines; retained documents and real downloads |
+| Adaptive product UI | 109 passed | Actual Canvas drawing counts, manual modes and retained Workers |
+| Adaptive policy and real pressure diagnostic | 107 passed | Pure bounded traces plus native rAF/Canvas sampling; separate from game benchmark |
+| Three-version manual update migration | 866 passed | Real 0.1.1→0.1.2→0.2.0, three browser processes per engine, cold offline readback |
+| Root/narrow Service Worker coexistence | 224 passed | Exact root document/controller/cache preservation and scoped nested-worker reset |
+| Existing product regression | 124 passed | Current candidate, Chromium/Firefox |
+| Current hosting/offline routes | 223 passed | Current generated assets, Chromium/Firefox |
+| Current PWA compatibility | 172 passed | Chromium/Firefox; Linux WebKit runs in its separate CI lane |
+| Current local file core/UI | 306/188 passed | Chromium/Firefox; previous unchanged module three-engine evidence431/281 retained separately |
+| Existing transactional storage and manual worker lifecycle | Passed both engines | All7 storage cases per engine and actual manual/failed/held update protocols |
+
+The combined `npm test` command exited0 against the current distribution. The prior full Session lab suite passed1,601 assertions on its unchanged source; the new224-assertion coexistence suite tests that lab integrated into this candidate. These counts overlap in feature coverage and are not a number of distinct user scenarios or a whole-project completion percentage.
+
+Physical iPhone/iPad, installed iOS PWA, macOS Safari, Edge, real Google login, sustained Wolvesville gameplay, audible device output and hardware gamepad operation remain **Not Tested/Not Verified**. WebKit automation is labeled separately. No current result demonstrates general APK/EXE execution, Roblox in Wut, independent external-game cookies, device-total RAM, GPU utilization or external-game FPS.
+
+## Historical Web 0.1.0 evidence
+
 # Web Edition test results
 
 Checkpoint: **12 December 2026**. These are executed results, not a feature wish list. Web **0.1.0 preview**, shell build `639d1c2675a1028ef41f0419`, passed local acceptance and GitHub Web CI and is deployed at [wut-browser-web.pages.dev](https://wut-browser-web.pages.dev/). The initial deployed source is `19e256f829336e5f09534bf6f657b5b2c1e305df`; device and public-game limits remain explicit below.

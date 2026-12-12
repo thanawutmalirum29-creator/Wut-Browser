@@ -1,16 +1,35 @@
 # Wut Web roadmap — proposed acceptance gates
 
-This is a proposed sequence, not a promise that later features already work. Web versions are independent of Android versions. This branch includes the reviewed v0.1.1 compatibility work and the v0.1.2 local file module and UI. Later runtime experiments require their own review and evidence before integration. No milestone means that an APK or an arbitrary native application can run in a web page.
+This is a proposed sequence, not a promise that later features already work. Web versions are independent of Android and the long-term platform milestones in [Issue #3](https://github.com/thanawutmalirum29-creator/Wut-Browser/issues/3). This 0.2.0 candidate includes the reviewed PWA compatibility and local file library, owned Session lab and an original WebAssembly sample. No milestone means that an APK or arbitrary native application can run in a web page.
 
 ## Checkpoint — 13 December 2026, Asia/Bangkok
 
 - **PWA 0.1.1:** [PR #6](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/6), Web CI [49007560988](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49007560988), and the dedicated [HTTPS Preview](https://ee363529.wut-browser-web.pages.dev/) passed their recorded desktop-engine checks. Root separately matched all served shell bytes to CI and passed 126 live HTTPS/offline assertions in Chromium and Firefox. Production has not been replaced by this preview.
 - **Local files 0.1.2:** storage core passed 431 assertions and its real product UI passed 281 across Chromium, Firefox and Linux WebKit. The actual before-fix UI refresh-race failure is retained alongside the corrected result in [local-files-v012 evidence](evidence/local-files-v012/manifest.json). See [LOCAL_FILES.md](LOCAL_FILES.md) and [LOCAL_LIBRARY_UI.md](LOCAL_LIBRARY_UI.md).
-- The complete remote storage checkpoint `ca4ca321d3175af43622db4e6dfaef4043ff9bf5` has the same Git tree `02813f7b64d6a763c887d493558364232d2336e1` as reviewed local checkpoint `db8cf9c8a2303e9408e530064c537e39f60cf2e3`. This documentation update follows that checkpoint. The separate Web CI workflow now retains both local-file lanes. A GitHub CI result for this new branch and production deployment are still pending; local test results are not relabeled as CI.
-- **Runtime and session research:** separate branches are being tested. They are not part of this local-files preview. A whole-browser app-shell update sequence is also being exercised separately; a successful stored-file read does not itself prove update migration.
+- The final remote storage checkpoint `2c81d9d2bfdbd208bbb6a8c12b566fb679579142` matches reviewed local tree `d83d49bd7315a9bbfe9984eb22c32c8e7d0f78dc`. Its [real HTTPS Preview](https://c7c9fab0.wut-browser-web.pages.dev/) passed 142 live assertions in Chromium/Firefox against the reviewed local build. That result is not relabeled as GitHub CI.
+- **Owned runtime candidate:** shell `2981ffb659953e247ba73067` passed runtime 192, retained Launcher/export 73, actual adaptive UI 109 and bounded policy/Canvas diagnostic 107 assertions across the three tested desktop engines. The included sample has real Workers, WASM, Canvas/WebGL rendering and explicit local saves. It does not execute imported game binaries.
+- **Session research:** the final owned Session lab passed 1,601 assertions, including 2/4/8 contexts, five durable stores, fresh worker challenges and real process restarts. Same-origin contexts shared their origin data; separate controlled hostnames were distinct. Physical multiple Home Screen installs remain untested. This is not an external-game cookie isolation claim.
+- **Actual update migration:** the unchanged real 0.1.1 → 0.1.2 → 0.2.0 distributions passed 866 assertions, retained old live panes, byte-exact files/archives/saves and cold offline recovery across three independently launched processes per engine. See [PWA_UPDATE_MIGRATION.md](PWA_UPDATE_MIGRATION.md). The candidate still needs GitHub CI and live HTTPS acceptance before production promotion.
 - Physical iPhone/iPad, installed iOS PWA and macOS Safari remain **Not Tested**. Owner diagnostics are available in the app. No Google account login, Wolvesville gameplay, Roblox execution or arbitrary APK support is implied by any result above.
 
-ไทย: ส่งซอร์สและหลักฐานขึ้นสาขาแยกแล้ว ระบบไฟล์เก็บข้อมูลที่ผู้ใช้เลือกไว้ภายในเครื่องและตรวจแฮชก่อนเขียน/อ่าน ไม่รันไฟล์เกมที่อัปโหลดเอง การลบไฟล์ต้องระบุเกมและรุ่นข้อมูลตรงกัน ระบบ Android และเว็บไซต์ Production เดิมยังไม่ถูกแทนที่จากสาขานี้
+ไทย: PWA และคลังไฟล์มีซอร์สและ Preview บนสาขาแยกแล้ว งาน Runtime และ Session lab รวมเป็น candidate ที่ทดสอบในเครื่องและกำลังเตรียมส่งขึ้น CI ระบบไฟล์เก็บข้อมูลที่ผู้ใช้เลือกไว้ภายในเครื่องและตรวจแฮชก่อนเขียน/อ่าน ไม่รันไฟล์เกมที่อัปโหลดเอง การลบไฟล์ต้องระบุเกมและรุ่นข้อมูลตรงกัน ระบบ Android และเว็บไซต์ Production เดิมยังไม่ถูกแทนที่จากสาขานี้
+
+## Relationship to the master plan in Issue #3
+
+The owner’s issue was reread on 13 December 2026. Its platform version numbers and the later Web-specific proposal describe separate tracks; neither is a promise to publish an unqualified feature. Android 0.1.3 release repair remains first. Independent Web source/tests continue on their own branch and must not change the source identity under the Android signing gate.
+
+| Master milestone | Existing concrete work | Remaining acceptance |
+| --- | --- | --- |
+| Platform 0.1.x stabilization | Android profile/network/control tests and preserved production upgrade gates | Exact final-source API35/API37 CI and production-signed 0.1.2 → 0.1.3 update |
+| Platform 0.2 library and clone manager | Saved websites, local game folders, stable file IDs, native WebView profiles and separate Firefox prototype | A virtual file namespace is not a third-party cookie store; physical PWA instance behavior and broader clone workflows remain separate |
+| Platform 0.3 parallel runtime | Dedicated owned-game Workers, bounded messages/timeouts, retained panes, focus and saved recovery | Broader runtime adapters, crash recovery, sustained 30/60/120-minute qualification and physical-device pressure measurements |
+| Platform 0.4 virtual installation/storage | Atomic local files, checked hashes, scoped deletion and backup/import | Verified package format, authorized download queue, installation/update/rollback transactions and actual runnable-package validation |
+| Platform 0.5 Web/PWA | Owned app shell, local library/runtime and three-version update evidence | Exact CI/deployment, real Home Screen device results and remaining capability modules |
+| Platform 0.6 Roblox | Official route and eligibility documented below | Authorized account/gameplay proof; no embedded iOS or arbitrary Roblox runtime claim |
+| Platform 0.7/0.8 Android/desktop runtime | Feasibility boundary documented; modules are not part of the current runtime | Licensed owned guest/program, real execution/input/display/isolation proof and acceptable device cost before enabling |
+| Platform 0.9/1.0 integration/stable | Modules are independently testable and evidence is source-bound | Complete scoped compatibility, security/performance/upgrade proof; experimental work may remain excluded |
+
+The proposed 15 architectural responsibilities are implemented only where supported: Launcher/core, library, owned instance manager, renderer, local files, session storage, network boundaries, diagnostics and bounded presentation policy already have concrete modules. A general virtual package manager, Android/Windows execution engine and arbitrary runtime permission manager are not implemented. Issue #3 remains open for that unfinished work.
 
 แผนนี้เป็นลำดับงานที่เสนอ ไม่ใช่รายการความสามารถที่ทำสำเร็จแล้ว เลขรุ่น Web แยกจาก Android ทุกขั้นต้องมีหลักฐานจริงตามขอบเขต ไม่ใช้ผลจากเครื่องมือจำลองแทนผลบน iPhone/iPad จริง และไม่อ้างว่าเปิด APK ได้ในเว็บ
 
@@ -30,7 +49,7 @@ This is a proposed sequence, not a promise that later features already work. Web
 
 Future modules may examine WebAssembly, WebGPU, WebGL1/2, Workers, SIMD, SharedArrayBuffer, WebAudio, Gamepad and touch. Every entry must distinguish API exposure, a completed owned workload, performance measurement and a physical input/device test. Cross-origin isolation and an actual SharedArrayBuffer workload need a separately reviewed hosting policy; this compatibility branch does not change COOP/COEP or relax script CSP.
 
-The current diagnostic performs only an empty WASM compile attempt, a challenged bundled Worker echo and creation/release of tiny GL contexts. It does not certify graphics output, WASM SIMD, WASI, gamepad hardware or game compatibility. A CSP-blocked WASM attempt is recorded as an exposed API with a blocked/failed probe, not as an unsupported platform. The [WebAssembly security model](https://webassembly.org/docs/security/) and the [WebGPU specification](https://www.w3.org/TR/webgpu/) describe capabilities and boundaries, not Wut test results.
+The 0.1.1 diagnostic performs only an empty WASM compile attempt, a challenged bundled Worker echo and creation/release of tiny GL contexts. Its historical CSP-blocked attempt is recorded as an exposed API with a blocked/failed probe, not as an unsupported platform. The 0.2.0 sample separately verifies actual owned WASM execution and rendered GL pixels while permitting only the specific `wasm-unsafe-eval` CSP token. Neither result certifies WASM SIMD, WASI, WebGPU, gamepad hardware or external game compatibility. The [WebAssembly security model](https://webassembly.org/docs/security/) and the [WebGPU specification](https://www.w3.org/TR/webgpu/) describe capabilities and boundaries, not Wut test results.
 
 ## Storage acceptance
 
