@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "created": "2026-12-12T22:32:53.006444+00:00",
+  "status": "accepted-as-scoped-evidence-not-full-local-or-release-PASS",
+  "priorSourceRawPeer": {
+    "path": "peer-review-reopen-retry.json",
+    "sha256": "082cc01782faf370937941de0d9eb662b34a0edd538b490da18e4d3dacf764a8"
+  },
+  "package": {
+    "manifestSha256": "00a4ed37095fee08eb3aab8b013ae4c9e66baf483e1a455ea5a7af5b5e8ae41e",
+    "proofSha256": "facaa571bc38a90861bf785da272ae757659e4028701caa99682919b8ad9822f",
+    "payloads": 29,
+    "payloadHashSizeParity": true,
+    "failed384AndTargeted107ByteExact": true,
+    "archives": [
+      {
+        "path": "history/first-source-271.zip",
+        "entries": 17,
+        "sha256": "08ef5eb1082e39f2bbcb88a076570d1694e5618e21cdea3b113bb25778ff1116",
+        "safeUniquePathsAndCRC": true
+      },
+      {
+        "path": "history/reopen-source-178.zip",
+        "entries": 19,
+        "sha256": "bd40789828e4c3a287d785f1d220cb1ce9e24a6b1f28873ebfc3936443d42877",
+        "safeUniquePathsAndCRC": true
+      },
+      {
+        "path": "history/dom-receipt-source-384.zip",
+        "entries": 19,
+        "sha256": "21457bfc54b9a7a9a78aba50328ff25f44a88b7eb589b4d5d6f8ba54b1fb5b85",
+        "safeUniquePathsAndCRC": true
+      }
+    ]
+  },
+  "qualification": "Read-only artifact/hash/source review. No browser, HTTP or source mutation. Three prior full raw runs remain failed; targeted107 is a separate passing scope. Complete CI and Preview still required."
+}

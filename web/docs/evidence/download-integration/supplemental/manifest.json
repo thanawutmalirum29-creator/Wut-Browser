@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "scope": "Supplemental peer receipts; original 30-file evidence checkpoint remains byte-identical.",
+  "originalManifestSha256": "00a4ed37095fee08eb3aab8b013ae4c9e66baf483e1a455ea5a7af5b5e8ae41e",
+  "files": [
+    {
+      "path": "root-review.json",
+      "bytes": 2707,
+      "sha256": "e3a9a720a998e1d829546e60943a0ab8112583312d38517a9781e2364cac6cb6"
+    },
+    {
+      "path": "qa-source-raw-review.json",
+      "bytes": 7582,
+      "sha256": "082cc01782faf370937941de0d9eb662b34a0edd538b490da18e4d3dacf764a8"
+    },
+    {
+      "path": "qa-package-review.json",
+      "bytes": 1482,
+      "sha256": "64baa2958d31cd447d20a3c9dd369a88faa1d705237110bd0484962cefdbff1a"
+    }
+  ]
+}

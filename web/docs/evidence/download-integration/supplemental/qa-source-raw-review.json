@@ -1,0 +1,217 @@
+{
+  "schema": 1,
+  "created": "2026-12-12T22:32:24.341078+00:00",
+  "status": "accepted-source-and-scoped-local-evidence-for-fresh-complete-CI-not-release-PASS",
+  "reviewer": "web_migration_qa",
+  "actions": "Read-only source, raw-report parsing and byte/hash checks. No source edits, browser, HTTP or repeated qualification.",
+  "inputs": [
+    {
+      "path": "/workspace/scratch/42faeb953c7a/web-test-tools/download-integration-inspection/source-freeze-targeted-retry.json",
+      "bytes": 15129,
+      "sha256": "1758c0dcc63587c48147c56874ead962cf6ab574ffeebbe68ea0bb37be152929"
+    },
+    {
+      "path": "/workspace/scratch/42faeb953c7a/web-test-tools/download-integration-dom-receipt-qualified/report.json",
+      "bytes": 714178,
+      "sha256": "95b888b44542716b4c415bad10f12b60c253c7c18e4b79f62e47135b3e30ad57"
+    },
+    {
+      "path": "/workspace/scratch/42faeb953c7a/web-test-tools/download-integration-retry-targeted-first/report.json",
+      "bytes": 150000,
+      "sha256": "b8b067f04bd69c120056477b98c140f59c73d36218bf579473cfca4327d25cab"
+    }
+  ],
+  "currentBinding": {
+    "sourceFiles": 19,
+    "distributionFiles": 61,
+    "shell": "15b86338429cde467b7b5721",
+    "closure": "97a4bf8b50e7504007a1c431",
+    "rawCandidateInventoriesMatchByExactPathSizeHash": true,
+    "onlyChangedCoreHarnessSinceFailed384": [
+      {
+        "path": "tests/local-runtime-download-retry.mjs",
+        "recordedSHA": "7b2778d1b0733d091d4852f4467d1d5cfb7f1a635bfdf140e9dbc046313f55fd",
+        "currentSHA": "7ddac8f38f84062352d9612ac1af19705881b757d95b8727a695556c57ab86d3"
+      }
+    ]
+  },
+  "findings": {
+    "terminalCloseResolved": "Reopen admitted only after close settles; replaces controller only, retains four Documents/Orbit Worker/draft, no automatic fetch/Worker. Raw records actual new inactive job and later new Worker success.",
+    "strictConsoleContract": "Original diagnostics retained. Exact text, source location, owned frame attrs, native framing headers and per-creation count required. Unknown warning/error fails; eight synthetic validator cases labelled separately.",
+    "retryCoverageResolved": "Actual503 once then explicitRetry in separate profile. Originalprecache200 kept; postarm503/200 bounded. Sibling native Documents, Orbit Worker and draft retained. Two extra stale-event controls labelled synthetic.",
+    "concreteRemainingSourceBlockers": []
+  },
+  "coreBeforeFinalFixtureFailure": [
+    {
+      "engine": "chromium",
+      "overallStatus": "failed",
+      "nativeClosed": true,
+      "pendingAtClose": 0,
+      "detailsOpen": false,
+      "actualVisibleTextBytes": 0,
+      "distinctActualWorkerIds": [
+        "df1e0e41-31c6-4fb7-be09-ccb5b75bacde",
+        "ae05a0a9-2b79-45f6-a575-5f5d048b8f7d",
+        "1c3decfb-9567-4038-a3d0-aa545f0e2830"
+      ],
+      "newInactiveJobs": 1,
+      "actualStoppedOriginOffline": true,
+      "actualManualF1Update": "passed",
+      "retainedConsoleDiagnostics": 8,
+      "syntheticClassifierRejectControls": 8,
+      "pageErrors": 0,
+      "offOriginRequests": 0,
+      "remainingFailure": "Retry fixture originally counted precache200 with armed503. Raw stays failed.",
+      "assertionsBeforeOverallFailure": 108
+    },
+    {
+      "engine": "firefox",
+      "overallStatus": "failed",
+      "nativeClosed": true,
+      "pendingAtClose": 0,
+      "detailsOpen": false,
+      "actualVisibleTextBytes": 0,
+      "distinctActualWorkerIds": [
+        "8d663cc9-4f13-4398-8052-822dd0953366",
+        "d29c5ee2-66a3-421c-bafc-352643af9016",
+        "bc7484b1-ee64-4180-9596-f43a633d1fe0"
+      ],
+      "newInactiveJobs": 1,
+      "actualStoppedOriginOffline": true,
+      "actualManualF1Update": "passed",
+      "retainedConsoleDiagnostics": 22,
+      "syntheticClassifierRejectControls": 8,
+      "pageErrors": 0,
+      "offOriginRequests": 0,
+      "remainingFailure": "Retry fixture originally counted precache200 with armed503. Raw stays failed.",
+      "assertionsBeforeOverallFailure": 108
+    },
+    {
+      "engine": "webkit",
+      "overallStatus": "failed",
+      "nativeClosed": true,
+      "pendingAtClose": 0,
+      "detailsOpen": false,
+      "actualVisibleTextBytes": 0,
+      "distinctActualWorkerIds": [
+        "b45794f6-e676-4172-81de-f97d1615e46e",
+        "a5d6784b-89f5-42f7-87f4-280e6426d041",
+        "c660f6c3-bf86-4627-acc9-3dff0f69ec85"
+      ],
+      "newInactiveJobs": 1,
+      "actualStoppedOriginOffline": true,
+      "actualManualF1Update": "passed",
+      "retainedConsoleDiagnostics": 0,
+      "syntheticClassifierRejectControls": 0,
+      "pageErrors": 0,
+      "offOriginRequests": 0,
+      "remainingFailure": "Retry fixture originally counted precache200 with armed503. Raw stays failed.",
+      "assertionsBeforeOverallFailure": 107
+    }
+  ],
+  "targetedRetry": [
+    {
+      "engine": "chromium",
+      "status": "passed",
+      "assertions": 29,
+      "allActualHtmlStatuses": [
+        200,
+        503,
+        200
+      ],
+      "preparationStatus": [
+        200
+      ],
+      "armedNavigationStatuses": [
+        503,
+        200
+      ],
+      "actualFaults": 1,
+      "nativeWorkerBefore": [
+        {
+          "url": "http://127.0.0.1:44637/runtime/orbit-worker.js",
+          "terminateCalls": 0
+        }
+      ],
+      "retainedConsoleDiagnostics": 5,
+      "syntheticStaleControls": [
+        "inactive retry click",
+        "removed failed iframe load"
+      ],
+      "pageErrors": 0,
+      "offOriginRequests": 0,
+      "disposableProfileRemoved": true
+    },
+    {
+      "engine": "firefox",
+      "status": "passed",
+      "assertions": 29,
+      "allActualHtmlStatuses": [
+        200,
+        503,
+        200
+      ],
+      "preparationStatus": [
+        200
+      ],
+      "armedNavigationStatuses": [
+        503,
+        200
+      ],
+      "actualFaults": 1,
+      "nativeWorkerBefore": [
+        {
+          "url": "http://127.0.0.1:44637/runtime/orbit-worker.js",
+          "terminateCalls": 0
+        }
+      ],
+      "retainedConsoleDiagnostics": 11,
+      "syntheticStaleControls": [
+        "inactive retry click",
+        "removed failed iframe load"
+      ],
+      "pageErrors": 0,
+      "offOriginRequests": 0,
+      "disposableProfileRemoved": true
+    },
+    {
+      "engine": "webkit",
+      "status": "passed",
+      "assertions": 29,
+      "allActualHtmlStatuses": [
+        200,
+        503,
+        200
+      ],
+      "preparationStatus": [
+        200
+      ],
+      "armedNavigationStatuses": [
+        503,
+        200
+      ],
+      "actualFaults": 1,
+      "nativeWorkerBefore": [
+        {
+          "url": "http://127.0.0.1:44637/runtime/orbit-worker.js",
+          "terminateCalls": 0
+        }
+      ],
+      "retainedConsoleDiagnostics": 1,
+      "syntheticStaleControls": [
+        "inactive retry click",
+        "removed failed iframe load"
+      ],
+      "pageErrors": 0,
+      "offOriginRequests": 0,
+      "disposableProfileRemoved": true
+    }
+  ],
+  "qualificationLimits": [
+    "Full local FAILED384 remains FAILED. TargetedPASS107 does not turn it into one full passing run. Exactsource completeCI required.",
+    "Freeze status fields are historical pre-run records; this receipt scopes later results to originalraw.",
+    "No public-host Range resume, deployment, arbitrary download, throughput/RAM or physicalSafari/iOS claim.",
+    "Original FAILED271/178 histories are preserved, not rewritten."
+  ],
+  "reviewerParserNote": "Initial path inventory array-order comparison rejected different sort order. Exact unique path/size/hash maps all61 matched; no product change or browser rerun."
+}

@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "reviewedAt": "2026-12-12T22:33:04.745551+00:00",
+  "scope": "Read-only source/raw-evidence review; no browser or product test run by root in this review. Approves isolated source checkpoint and full four-job CI publication only.",
+  "decision": "accepted-for-isolated-full-ci",
+  "manifestSha256": "00a4ed37095fee08eb3aab8b013ae4c9e66baf483e1a455ea5a7af5b5e8ae41e",
+  "payloadFiles": 29,
+  "proofSha256": "facaa571bc38a90861bf785da272ae757659e4028701caa99682919b8ad9822f",
+  "targetedRetrySha256": "b8b067f04bd69c120056477b98c140f59c73d36218bf579473cfca4327d25cab",
+  "targetedAssertions": 107,
+  "targetedBreakdown": "29 behavior x 3 engines +20 source/immutable checks",
+  "sourceFilesVerified": 19,
+  "distributionFilesVerified": 61,
+  "shell": "15b86338429cde467b7b5721",
+  "closure": "97a4bf8b50e7504007a1c431",
+  "workflowSha256": "0574d5e0a729ee1ddc64277f299874d37d802db489fa76e60fc3830005eef76a",
+  "engines": [
+    {
+      "engine": "chromium",
+      "browser": "151.0.7922.34",
+      "assertions": 29,
+      "nativeHttpStatuses": [
+        200,
+        503,
+        200
+      ],
+      "afterArmStatuses": [
+        503,
+        200
+      ],
+      "rawConsoleMessages": 5,
+      "nativeWorkerRetained": "ea422ba0-d2a4-4739-a545-94f7f45b7985",
+      "pageErrors": 0,
+      "offOriginRequests": 0
+    },
+    {
+      "engine": "firefox",
+      "browser": "153.0",
+      "assertions": 29,
+      "nativeHttpStatuses": [
+        200,
+        503,
+        200
+      ],
+      "afterArmStatuses": [
+        503,
+        200
+      ],
+      "rawConsoleMessages": 11,
+      "nativeWorkerRetained": "4a1f2065-e8b4-4ab7-acea-ee628a21dc12",
+      "pageErrors": 0,
+      "offOriginRequests": 0
+    },
+    {
+      "engine": "webkit",
+      "browser": "26.5",
+      "assertions": 29,
+      "nativeHttpStatuses": [
+        200,
+        503,
+        200
+      ],
+      "afterArmStatuses": [
+        503,
+        200
+      ],
+      "rawConsoleMessages": 1,
+      "nativeWorkerRetained": "04b4419e-21bd-40ec-a035-45eb101db4ad",
+      "pageErrors": 0,
+      "offOriginRequests": 0
+    }
+  ],
+  "fullLocalResult": "FAILED384 unchanged; scoped successful observations are not a full suite pass",
+  "priorFullFailures": [
+    271,
+    178,
+    384
+  ],
+  "requirementsRemaining": [
+    "actual published source four-job full CI",
+    "qualified Preview before integration",
+    "no change to main/Production or release gate"
+  ],
+  "reviewedSource": [
+    "local-runtime-download-retry.mjs",
+    "local-runtime-download-retry-only.mjs",
+    "evidence verifier",
+    "integration protocol",
+    "previous full product/Reopen/warning observation review retained"
+  ],
+  "originalEvidenceModified": false
+}
