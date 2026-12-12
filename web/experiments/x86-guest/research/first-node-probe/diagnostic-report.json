@@ -1,0 +1,42 @@
+{
+  "scope": "Actual Node-hosted upstream WASM CPU and original 16-bit Wut firmware feasibility only, not browser/Android qualification",
+  "started": "2026-12-12T21:29:36.325Z",
+  "status": "failed",
+  "observations": [
+    {
+      "phase": "boot",
+      "stdout": "WUT-X86 READY\n",
+      "instructions": 71,
+      "guestCounter": [
+        0
+      ],
+      "running": true
+    },
+    {
+      "phase": "input-and-native-save",
+      "stdout": "WUT-X86 READY\nCOUNT=1\nCOUNT=2\nCOUNT=2\n",
+      "guestCounter": [
+        2
+      ],
+      "instructions": 181,
+      "stateBytes": 3202592,
+      "stateSha256": "6ac88283695c38163e393b28c1d124f4a31a80d783bdfd5cb05610fef354b1e7"
+    }
+  ],
+  "badBars": [
+    {
+      "i": 240,
+      "bar": 0,
+      "value": 1,
+      "deviceName": "ide"
+    },
+    {
+      "i": 240,
+      "bar": 1,
+      "value": 1,
+      "deviceName": "ide"
+    }
+  ],
+  "error": "TypeError: Cannot read properties of undefined (reading 'original_bar')\n    at Jc.set_state (file:///workspace/scratch/42faeb953c7a/Wut-Browser-web-x86-guest/web/experiments/x86-guest/vendor/libv86.mjs:363:385)\n    at S.set_state (file:///workspace/scratch/42faeb953c7a/Wut-Browser-web-x86-guest/web/experiments/x86-guest/vendor/libv86.mjs:617:308)\n    at fb (file:///workspace/scratch/42faeb953c7a/Wut-Browser-web-x86-guest/web/experiments/x86-guest/vendor/libv86.mjs:110:392)\n    at G.restore_state (file:///workspace/scratch/42faeb953c7a/Wut-Browser-web-x86-guest/web/experiments/x86-guest/vendor/libv86.mjs:341:20)\n    at Q.restore_state (file:///workspace/scratch/42faeb953c7a/Wut-Browser-web-x86-guest/web/experiments/x86-guest/vendor/libv86.mjs:320:241)\n    at file:///workspace/scratch/42faeb953c7a/web-test-tools/x86-first-proof/diagnostic.mjs:22:18",
+  "finished": "2026-12-12T21:29:36.644Z"
+}
