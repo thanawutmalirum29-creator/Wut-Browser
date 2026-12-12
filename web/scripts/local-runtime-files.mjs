@@ -3,7 +3,7 @@ import { lstatSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// This is the complete production dependency closure of the qualified library.
+// Complete explicit production closure of the owned library and download UI.
 // Test harnesses, evidence, Node tools and unrelated experiment pages stay out.
 export const LOCAL_RUNTIME_FILES = Object.freeze([
   'runtime-library/index.html', 'runtime-library/style.css', 'runtime-library/main.mjs',
@@ -12,6 +12,8 @@ export const LOCAL_RUNTIME_FILES = Object.freeze([
   'wasi-packages/catalog.mjs', 'wasi-packages/validation.mjs', 'wasi-packages/store.mjs',
   'wasi-packages/packages/hello-1.0.0.wutpkg.json', 'wasi-packages/packages/hello-2.0.0.wutpkg.json',
   'wasi-preview1/console-host.mjs',
+  'download-manager/index.html', 'download-manager/style.css', 'download-manager/icon.svg',
+  'download-manager/main.mjs', 'download-manager/model.mjs', 'download-manager/store.mjs', 'download-manager/manager.mjs',
 ].sort());
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
