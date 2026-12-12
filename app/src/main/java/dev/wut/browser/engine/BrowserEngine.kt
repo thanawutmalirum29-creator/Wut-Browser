@@ -83,6 +83,14 @@ import java.util.UUID
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
+data class TabWarning(
+    val requested: Int,
+    val recommended: Int,
+    val panes: Int,
+    val recommendedPanes: Int,
+    val popup: Boolean,
+)
+
 /**
  * Owns WebViews independently of Compose hosts. Removing an AndroidView host only detaches a
  * WebView: select, split, resize and orientation changes never reload or destroy the instance.
@@ -135,7 +143,10 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     val clearDataSupported = supports(WebViewFeature.DELETE_BROWSING_DATA)
     val webViewVersion: String = runCatching { WebViewCompat.getCurrentWebViewPackage(activity)?.let { "${it.packageName} ${it.versionName}" } }.getOrNull() ?: "Unavailable"
     private val views = linkedMapOf<String, WebView>()
-    private val popupOpeners = mutableMapOf<String, String>()
+    private val popupOpeners = mutableStateMapOf<String, String>()
+    private var approvedResidents = 0
+    var tabWarning by mutableStateOf<TabWarning?>(null); private set
+    private var warningDecision: ((Boolean) -> Unit)? = null
     private var customViewTabId: String? = null
     private val handler = Handler(Looper.getMainLooper())
     private var foreground = true
@@ -143,7 +154,8 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     private var ownsSession = false
     private val pendingTabTokens = mutableMapOf<String, String>()
     private val requestedTabLoads = mutableSetOf<String>()
-    private data class PendingPopup(val openerId: String, val openerView: WebView, val message: Message)
+    private data class PendingPopup(val openerId: String, val openerView: WebView, val message: Message,
+                                    val openerUrl: String? = openerView.url)
     private val pendingPopups = mutableMapOf<String, PendingPopup>()
     private val operationJournal = linkedMapOf<String, ProfileOperation>()
     private val operationSubscriptions = mutableMapOf<String, () -> Unit>()
@@ -337,9 +349,10 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         tabs.add(record)
         rememberProfileLocation(record)
         pendingTabIds = pendingTabIds + record.id
-        if (select) selectTab(record.id)
-        else deferredTabs[record.id] = "Not loaded yet. Select this tab to open it. / ยังไม่โหลด เลือกแท็บเพื่อเปิด"
-        checkpointTab(record.id, requestLoad = select)
+        // Keep the opener visible while saving an over-budget tab. Cancellation leaves only metadata.
+        val askAfterSave = select && views.size >= resourceGuidance.residentCap
+        if (select && !askAfterSave) selectTab(record.id)
+        checkpointTab(record.id, requestLoad = select && !askAfterSave, selectAfterSave = askAfterSave)
     }
 
     /** Reserve metadata only. The provider first sees this ID after a tab mapping is durable. */
@@ -366,7 +379,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         return record
     }
 
-    private fun checkpointTab(id: String, requestLoad: Boolean) {
+    private fun checkpointTab(id: String, requestLoad: Boolean, selectAfterSave: Boolean = false) {
         val record = tab(id) ?: return
         val token = UUID.randomUUID().toString()
         pendingTabTokens[id] = token
@@ -392,6 +405,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             deferredTabs[id] = "Not loaded yet. Select Load to open this tab. / ยังไม่โหลด เลือกโหลดเพื่อเปิดแท็บ"
             if (id in pendingPopups) completePendingPopup(id)
             else if (id in requestedTabLoads) resumeRequestedTabLoad(id)
+            else if (selectAfterSave && foreground) selectTab(id)
         }
     }
 
@@ -408,7 +422,52 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         requestedTabLoads.remove(id)
     }
 
+    fun isPopup(id: String) = id in popupOpeners
+    fun signInStart(id: String) = tab(id)?.let { UrlPolicy.browserSignInStart(it.url) }
+
+    /** No automatic allocation, permanent opt-out, or approval shared with a later request. */
+    private fun requestCapacity(
+        additional: Int,
+        panes: Int = 0,
+        popup: Boolean = false,
+        decide: (Boolean) -> Unit,
+    ) {
+        val budget = resourceGuidance
+        val projected = views.size + additional
+        if ((additional == 0 || projected <= budget.residentCap) && panes <= budget.maxVisiblePanes) {
+            decide(true)
+            return
+        }
+        if (warningDecision != null || !foreground) {
+            decide(false)
+            return
+        }
+        tabWarning = TabWarning(projected, budget.residentCap, panes, budget.maxVisiblePanes, popup)
+        warningDecision = { accepted ->
+            val proceed = accepted && usable() && foreground && networkReady
+            decide(proceed)
+            if (proceed) approvedResidents = views.size
+        }
+    }
+
+    fun respondToTabWarning(accept: Boolean) {
+        val decision = warningDecision ?: return
+        warningDecision = null
+        tabWarning = null
+        decision(accept)
+    }
+
     fun selectTab(id: String) {
+        if (!usable()) return
+        val record = tab(id) ?: return
+        if (id in pendingPopups) return
+        if (networkReady && id !in views && id !in pendingTabIds && record.state != TabLifecycle.Disconnected) {
+            if (views.size >= resourceGuidance.residentCap) deferForCapacity(id)
+            requestCapacity(1) { if (it) showTab(id) }
+        } else showTab(id)
+    }
+
+    private fun showTab(id: String) {
         if (!usable()) return
         if (tab(id) == null) return
         val previous = selectedId
@@ -423,25 +482,24 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             ordered.toSet()
         }
         syncLifecycle()
-        loadTab(id, userRequested = true)
+        loadTab(id, userRequested = true, approved = true)
         persistSoon()
     }
 
     fun setVisibleTabs(ids: List<String>) {
         if (!usable()) return
-        val valid = ids.distinct().filter { tab(it) != null }.take(4)
+        val valid = ids.distinct().filter { tab(it) != null && it !in pendingPopups }.take(4)
         if (valid.isEmpty()) return
-        // A lowered budget never removes already-visible panes. It only gates an expansion.
-        val current = visibleIds.filter { tab(it) != null }
-        if (valid.size > current.size && valid.size > resourceGuidance.maxVisiblePanes) {
-            message("This resource budget allows ${resourceGuidance.maxVisiblePanes} panes. Existing panes stay open. / งบทรัพยากรปัจจุบันแนะนำ ${resourceGuidance.maxVisiblePanes} ช่อง โดยไม่ปิดช่องที่เปิดอยู่")
-            return
+        val additional = valid.count { it !in views && tab(it)?.state != TabLifecycle.Disconnected }
+        val expansion = if (valid.size > visibleIds.size) valid.size else 0
+        requestCapacity(additional, panes = expansion) { accepted ->
+            if (!accepted || valid.any { tab(it) == null }) return@requestCapacity
+            visibleIds = valid.toSet()
+            if (selectedId !in visibleIds) selectedId = valid.first()
+            syncLifecycle()
+            valid.forEach { loadTab(it, userRequested = true, approved = true) }
+            persistSoon()
         }
-        visibleIds = valid.toSet()
-        if (selectedId !in visibleIds) selectedId = valid.first()
-        syncLifecycle()
-        valid.forEach { loadTab(it, userRequested = true) }
-        persistSoon()
     }
 
     /** Lazily loads restored/unloaded tabs, but never reloads a disconnected tab automatically. */
@@ -455,8 +513,9 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     /** A deliberate request; no recovery tick silently reloads a discarded document. */
     fun loadDeferredTab(id: String): Boolean = loadTab(id, userRequested = true) != null
 
-    private fun loadTab(id: String, userRequested: Boolean, load: Boolean = true): WebView? {
+    private fun loadTab(id: String, userRequested: Boolean, approved: Boolean = false): WebView? {
         if (!usable()) return null
+        if (id in pendingPopups) return null
         if (id in pendingTabIds) {
             if (userRequested) {
                 requestedTabLoads.add(id)
@@ -476,40 +535,28 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         }
         if (record.state == TabLifecycle.Disconnected) return null
         if (!userRequested && id in deferredTabs) return null
-        if (!admitView(record, userRequested)) return null
+        if (!approved && views.size >= resourceGuidance.residentCap) {
+            deferForCapacity(id)
+            if (userRequested) requestCapacity(1) { accepted ->
+                if (accepted && tab(id)?.profileId == record.profileId) loadTab(id, userRequested = true, approved = true)
+            }
+            return null
+        }
         deferredTabs.remove(id)
-        return createView(record, load)
+        return createView(record)
     }
 
-    /** A budget limits new allocations; it never authorizes destroying a protected session. */
-    private fun admitView(record: BrowserTab, userRequested: Boolean): Boolean {
-        val cap = resourceGuidance.residentCap
-        if (views.size < cap) return true
-        val critical = adaptiveState.pressure == PressureLevel.CRITICAL
-        val candidates = tabs.filter {
-            it.id in views && it.id !in visibleIds && it.state != TabLifecycle.Active && !it.isGame &&
-                (critical || (!it.keepAlive && !it.pinned))
-        }.sortedBy { it.lastSelectedAt }
-        // Do not discard an ordinary tab if the remaining protected set already fills the budget.
-        if (userRequested && candidates.isNotEmpty() && views.size - candidates.size < cap) {
-            val victim = candidates.first()
-            val reason = if (critical && (victim.keepAlive || victim.pinned))
-                "Critical pressure: released an ordinary background tab despite pin/keep-running preference; game tabs stay protected. / ทรัพยากรวิกฤต คืนหน่วยความจำแท็บทั่วไปเบื้องหลังแม้ปักหมุดหรือคงการทำงาน โดยคงแท็บเกมไว้"
-            else "Released the least-recently-used ordinary background tab to open the requested tab. / คืนหน่วยความจำแท็บทั่วไปเบื้องหลังที่ใช้น้อยสุดเพื่อเปิดแท็บที่เลือก"
-            if (reclaimOrdinaryTab(victim.id, reason) && critical && (victim.keepAlive || victim.pinned)) message(reason)
-            if (views.size < cap) return true
-        }
-        val reason = "Resident budget $cap is full (${views.size} WebViews). Games and visible tabs remain open. Close an unused tab or adjust the budget, then choose Load. / ใช้งบ WebView $cap เต็มแล้ว (${views.size} รายการ) คงเกมและแท็บที่มองเห็นไว้ ปิดแท็บที่ไม่ใช้หรือปรับงบแล้วเลือกโหลด"
-        deferredTabs[record.id] = reason
-        update(record.id) { it.copy(state = TabLifecycle.Unloaded, progress = 0) }
+    private fun deferForCapacity(id: String) {
+        val reason = "Loading another tab needs more memory. Select Load to review the risk. / แท็บนี้จะใช้หน่วยความจำเพิ่ม กดโหลดเพื่อดูความเสี่ยง"
+        deferredTabs[id] = reason
         lastResourceAction = reason
-        if (userRequested) message(reason)
-        return false
     }
+
+    private fun inPopupSession(id: String) = id in popupOpeners || id in popupOpeners.values
 
     private fun reclaimOrdinaryTab(id: String, reason: String): Boolean {
         val record = tab(id) ?: return false
-        if (id in visibleIds || record.state == TabLifecycle.Active || record.isGame || id !in views) return false
+        if (id in visibleIds || record.state == TabLifecycle.Active || record.isGame || inPopupSession(id) || id !in views) return false
         destroyView(id, saveState = true)
         update(id) { it.copy(state = TabLifecycle.Unloaded, progress = 0) }
         deferredTabs[id] = "$reason\nSelect Load to restore this tab. / เลือกโหลดเพื่อเปิดแท็บอีกครั้ง"
@@ -545,8 +592,15 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         viewGenerations.remove(id)
         tabs.removeAll { it.id == id }
         val opener = popupOpeners.remove(id)
-        visibleIds = visibleIds - id
-        if (selectedId == id) selectedId = opener?.takeIf { tab(it) != null } ?: tabs.firstOrNull()?.id
+        if (tabs.isEmpty()) {
+            visibleIds = emptySet()
+            selectedId = null
+        } else {
+            val parent = opener?.takeIf { tab(it)?.profileId == record.profileId }
+            val (panes, focus) = TabOrder.afterClose(tabs, visibleIds, selectedId, id, parent)
+            visibleIds = panes
+            selectedId = focus
+        }
     }
 
     /** Duplicate the address/label into a fresh session; never copy storage or a live document. */
@@ -678,7 +732,8 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         persistSoon()
         return true
     }
-    fun back(id: String): Boolean = navigateHistory(id, -1)
+    fun back(id: String): Boolean =
+        navigateHistory(id, -1) || (isPopup(id) && closeTab(id, confirmed = true))
     fun forward(id: String): Boolean = navigateHistory(id, 1)
 
     private fun navigateHistory(id: String, offset: Int): Boolean {
@@ -692,7 +747,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         return true
     }
     fun reload(id: String) { recoverTab(id) }
-    fun canGoBack(id: String) = views[id]?.canGoBack() == true
+    fun canGoBack(id: String) = isPopup(id) || views[id]?.canGoBack() == true
     fun canGoForward(id: String) = views[id]?.canGoForward() == true
 
     fun toggleMute(id: String): Boolean {
@@ -709,6 +764,8 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     fun updateSettings(value: BrowserSettings) {
         if (!usable()) return
         if (value.network != settings.network) message("Use Apply network settings to change the route. / ใช้ปุ่มนำการตั้งค่าเครือข่ายไปใช้เพื่อเปลี่ยนเส้นทาง")
+        if (value.performanceMode != settings.performanceMode || value.customResidentCap != settings.customResidentCap)
+            approvedResidents = 0
         settings = value.copy(network = settings.network)
         views.forEach { (id, view) -> cookieManager(tab(id)?.profileId ?: DEFAULT_PROFILE).setAcceptThirdPartyCookies(view, value.thirdPartyCookies) }
         syncLifecycle()
@@ -1007,13 +1064,14 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     }
     fun onStop() {
         foreground = false
+        respondToTabWarning(false)
         adaptiveManager.stop()
         if (!sessionReady) return
         views.forEach { (id, view) ->
             val record = tab(id) ?: return@forEach
             if (record.state == TabLifecycle.Disconnected) return@forEach
             val leftActiveAt = if (record.state == TabLifecycle.Active) System.currentTimeMillis() else record.lastSelectedAt
-            if (id !in visibleIds && record.state != TabLifecycle.Active && !record.isGame && !record.keepAlive && !record.pinned) {
+            if (id !in visibleIds && record.state != TabLifecycle.Active && !record.isGame && !inPopupSession(id) && !record.keepAlive && !record.pinned) {
                 view.onPause()
                 if (record.state != TabLifecycle.Suspended) policySuspendedIds.add(id)
                 update(id) { it.copy(state = TabLifecycle.Suspended, lastSelectedAt = leftActiveAt) }
@@ -1082,6 +1140,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         pendingPopups.keys.toList().forEach { cancelPendingPopup(it, persist = false) }
         saveAllWebStates()
         persistNow()
+        respondToTabWarning(false)
         disposed = true
         operationSubscriptions.values.toList().forEach { it() }
         operationSubscriptions.clear()
@@ -1146,7 +1205,8 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
                 mediaPlaybackRequiresUserGesture = true
                 javaScriptCanOpenWindowsAutomatically = false
                 setSupportMultipleWindows(true)
-                builtInZoomControls = true
+                setSupportZoom(false)
+                builtInZoomControls = false
                 displayZoomControls = false
                 useWideViewPort = true
                 loadWithOverviewMode = true
@@ -1195,8 +1255,21 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
                     return true
                 }
                 if (uri.host.equals("accounts.google.com", ignoreCase = true)) {
-                    host?.onExternalNavigation(uri.toString())
-                    message("Google sign-in may reject embedded WebViews. External browser sign-in does not automatically transfer its session. / การเข้าสู่ระบบภายนอกไม่ย้ายเซสชันกลับโดยอัตโนมัติ")
+                    // A detached authorization URL cannot post back to window.opener.
+                    // Finish WebView's callback before removing the popup that requested it.
+                    val parent = popupOpeners[id]?.takeIf { tab(it)?.profileId == tab(id)?.profileId }
+                    val source = parent ?: id
+                    val page = tab(source) ?: return true
+                    val start = UrlPolicy.browserSignInStart(page.url)
+                    if (isPopup(id) || page.isGame || uri.path.orEmpty().startsWith("/o/oauth2/")) {
+                        handler.post {
+                            if (!usable() || views[id] !== view || id !in visibleIds || !foreground) return@post
+                            if (isPopup(id)) closeTab(id, confirmed = true)
+                            if (source in visibleIds && start != null && signInStart(source) == start)
+                                host?.onBrowserSignIn(source, start)
+                            else message("Return to the original site to sign in. / กลับไปที่เว็บไซต์ต้นทางเพื่อเข้าสู่ระบบ")
+                        }
+                    } else if (foreground && id in visibleIds) host?.onExternalNavigation(uri.toString())
                     return true
                 }
                 beginMainFrameNavigation(id, uri.toString(), mayBeFragment = true)
@@ -1309,6 +1382,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             if (views[id] === view) {
                 (view.parent as? ViewGroup)?.removeView(view)
                 views.remove(id)
+                approvedResidents = minOf(approvedResidents, views.size)
                 webViewCount = views.size
                 view.destroy()
             }
@@ -1329,7 +1403,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             persistSoon()
         }
         override fun onCreateWindow(view: WebView, isDialog: Boolean, isUserGesture: Boolean, resultMsg: Message): Boolean {
-            if (views[id] !== view || !networkReady || !isUserGesture || tabs.size >= 32) return false
+            if (views[id] !== view || !foreground || id !in visibleIds || !networkReady || !isUserGesture) return false
             val opener = tab(id) ?: return false
             if (opener.profileId in profileOperationStates || pendingPopups.values.any { it.openerView === view } ||
                 resultMsg.obj !is WebView.WebViewTransport) return false
@@ -1345,7 +1419,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         }
         override fun onCloseWindow(window: WebView) {
             if (views[id] !== window) return
-            if (tab(id)?.openerTabId != null) closeTab(id, confirmed = true)
+            if (isPopup(id)) closeTab(id, confirmed = true)
             else message("The page requested closing. Use the tab menu to confirm. / หน้าเว็บขอปิดแท็บ กรุณายืนยันจากเมนูแท็บ")
         }
         override fun onShowFileChooser(webView: WebView, filePathCallback: ValueCallback<Array<Uri>>, fileChooserParams: FileChooserParams): Boolean {
@@ -1404,17 +1478,19 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     }
 
     private fun syncLifecycle() {
+        if (customViewTabId != null && customViewTabId != selectedId) host?.onHideCustomView()
         views.forEach { (id, view) ->
             val record = tab(id) ?: return@forEach
             if (record.state == TabLifecycle.Disconnected) return@forEach
             if (foreground && id in visibleIds) {
-                view.onResume()
+                if (record.state != TabLifecycle.Active) view.onResume()
                 policySuspendedIds.remove(id)
                 update(id) { it.copy(state = TabLifecycle.Active) }
             } else if (((record.isGame || record.keepAlive || id in visibleIds) &&
                     (record.state != TabLifecycle.Suspended || id in policySuspendedIds)) ||
                 (foreground && record.state != TabLifecycle.Suspended)) {
-                view.onResume()
+                if (record.state == TabLifecycle.Background) return@forEach
+                if (record.state == TabLifecycle.Suspended) view.onResume()
                 policySuspendedIds.remove(id)
                 update(id) { it.copy(state = TabLifecycle.Background, lastSelectedAt = if (record.state == TabLifecycle.Active) System.currentTimeMillis() else it.lastSelectedAt) }
             }
@@ -1441,13 +1517,16 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     }
 
     private fun applyAdaptiveDecision(state: AdaptivePerformanceState, instrumentation: Boolean) {
-        val decisions = ResourcePolicy.planAdaptive(tabs.toList(), visibleIds, settings, state,
-            System.currentTimeMillis(), residentIds = views.keys.toSet(), resumableIds = policySuspendedIds.toSet())
+        if (state.pressure != PressureLevel.NORMAL && !instrumentation) approvedResidents = 0
+        val protectedIds = if (popupOpeners.isEmpty()) visibleIds else visibleIds + popupOpeners.keys + popupOpeners.values
+        val decisions = ResourcePolicy.planAdaptive(tabs.toList(), protectedIds, settings, state,
+            System.currentTimeMillis(), residentIds = views.keys.toSet(), resumableIds = policySuspendedIds.toSet(),
+            approvedResidents = approvedResidents)
         val decision = decisions.firstOrNull() ?: return
         val record = tab(decision.tabId) ?: return
         val view = views[record.id] ?: return
         // Defence in depth: a stale policy decision cannot discard a newly visible/game tab.
-        if (record.id in visibleIds || record.state == TabLifecycle.Active || record.isGame) return
+        if (record.id in protectedIds || record.state == TabLifecycle.Active || record.isGame) return
         if (decision.target in setOf(TabLifecycle.Suspended, TabLifecycle.Unloaded) &&
             state.pressure != PressureLevel.CRITICAL && (record.pinned || record.keepAlive)) return
         val reason = if (instrumentation) "Instrumentation policy scenario: ${decision.reason}" else decision.reason
@@ -1618,6 +1697,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         cancelRestore(id)
         policySuspendedIds.remove(id)
         val view = views.remove(id) ?: return
+        approvedResidents = minOf(approvedResidents, views.size)
         if (customViewTabId == id) { customViewTabId = null; host?.onHideCustomView() }
         if (saveState && !wasRestoring) saveWebState(id, view)
         (view.parent as? ViewGroup)?.removeView(view)
@@ -1661,27 +1741,34 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     }
     private fun completePendingPopup(id: String) {
         val pending = pendingPopups[id] ?: return
-        val record = tab(id)
-        if (!usable() || !networkReady || record == null || views[pending.openerId] !== pending.openerView ||
-            tab(pending.openerId)?.profileId != record.profileId || record.profileId in profileOperationStates) {
-            cancelPendingPopup(id)
-            return
-        }
-        val view = loadTab(id, userRequested = true, load = false) ?: run { cancelPendingPopup(id); return }
-        // Admission can reclaim an ordinary background view. Never deliver a transport whose
-        // opener disappeared while admitting the child, even within this same main-thread turn.
-        if (views[pending.openerId] !== pending.openerView || tab(pending.openerId)?.profileId != record.profileId) {
-            cancelPendingPopup(id)
-            return
-        }
-        val transport = pending.message.obj as? WebView.WebViewTransport ?: run { cancelPendingPopup(id); return }
-        pendingPopups.remove(id)
-        runCatching {
-            transport.webView = view
-            pending.message.sendToTarget()
-        }.onSuccess { selectTab(id) }.onFailure {
-            removeTabRecord(id)
-            persistNow()
+        requestCapacity(1, popup = true) { accepted ->
+            if (pendingPopups[id] !== pending) return@requestCapacity
+            val record = tab(id)
+            val source = pending.openerId
+            if (!accepted || !usable() || !foreground || !networkReady || record == null ||
+                source !in visibleIds || views[source] !== pending.openerView || pending.openerView.url != pending.openerUrl ||
+                tab(source)?.profileId != record.profileId || record.profileId in profileOperationStates) {
+                cancelPendingPopup(id)
+                return@requestCapacity
+            }
+            // The mapping is durable. WebViewTransport requires a new view with no prior navigation.
+            val view = createView(record, load = false) ?: run {
+                cancelPendingPopup(id)
+                return@requestCapacity
+            }
+            deferredTabs.remove(id)
+            pendingPopups.remove(id)
+            runCatching {
+                (pending.message.obj as WebView.WebViewTransport).webView = view
+                pending.message.sendToTarget()
+            }.onSuccess {
+                if (customViewTabId != null) host?.onHideCustomView()
+                if (selectedId != source) showTab(source)
+                showTab(id)
+            }.onFailure {
+                removeTabRecord(id)
+                persistNow()
+            }
         }
     }
 
