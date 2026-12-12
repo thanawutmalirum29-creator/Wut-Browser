@@ -133,6 +133,8 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     private val policySuspendedIds = mutableSetOf<String>()
     private val viewGenerations = mutableMapOf<String, Long>()
     private val pendingMainFrameUrls = mutableMapOf<String, String>()
+    private data class RejectedMainFrame(val url: String, val message: String)
+    private val rejectedMainFrames = mutableMapOf<String, RejectedMainFrame>()
     private val waitingForNetworkRestore = mutableSetOf<String>()
     private var stopObservingNetwork: (() -> Unit)? = null
     private var safeBrowsingStarted = false
@@ -460,7 +462,15 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             policySuspendedIds.remove(id)
             update(id) { it.copy(state = if (id in visibleIds) TabLifecycle.Active else TabLifecycle.Background, error = null) }
             views[id]?.onResume()
-            if (wasRestoring) views[id]?.loadUrl(record.url) else views[id]?.reload()
+            views[id]?.let { view ->
+                // A rejected pre-commit navigation can leave WebView.url at its previous page.
+                // Explicit recovery retries the requested address instead of reloading that page.
+                val failedBeforeCommit = record.error != null && canonicalMainUrl(view.url) != canonicalMainUrl(record.url)
+                if (wasRestoring || failedBeforeCommit) loadMainFrame(id, view, record.url) else {
+                    beginMainFrameNavigation(id, view.url ?: record.url)
+                    view.reload()
+                }
+            }
         } else {
             update(id) { it.copy(state = TabLifecycle.Unloaded, error = null) }
             loadTab(id, userRequested = true)
@@ -478,12 +488,22 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         update(id) { it.copy(url = url, isGame = it.isGame || knownGame, error = null,
             state = if (id in views && id in visibleIds && foreground) TabLifecycle.Active else if (id in views) TabLifecycle.Background else TabLifecycle.Unloaded) }
         val existing = views[id]
-        if (existing != null) existing.loadUrl(url) else loadTab(id, userRequested = true)
+        if (existing != null) loadMainFrame(id, existing, url) else loadTab(id, userRequested = true)
         persistSoon()
         return true
     }
-    fun back(id: String): Boolean = if (usable() && networkReady) views[id]?.let { if (it.canGoBack()) { it.goBack(); true } else false } ?: false else false
-    fun forward(id: String): Boolean = if (usable() && networkReady) views[id]?.let { if (it.canGoForward()) { it.goForward(); true } else false } ?: false else false
+    fun back(id: String): Boolean = navigateHistory(id, -1)
+    fun forward(id: String): Boolean = navigateHistory(id, 1)
+
+    private fun navigateHistory(id: String, offset: Int): Boolean {
+        if (!usable() || !networkReady) return false
+        val view = views[id] ?: return false
+        if (!view.canGoBackOrForward(offset)) return false
+        val history = view.copyBackForwardList()
+        beginMainFrameNavigation(id, history.getItemAtIndex(history.currentIndex + offset)?.url, mayBeFragment = true)
+        view.goBackOrForward(offset)
+        return true
+    }
     fun reload(id: String) { recoverTab(id) }
     fun canGoBack(id: String) = views[id]?.canGoBack() == true
     fun canGoForward(id: String) = views[id]?.canGoForward() == true
@@ -806,9 +826,15 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
                     message("Google sign-in may reject embedded WebViews. External browser sign-in does not automatically transfer its session. / การเข้าสู่ระบบภายนอกไม่ย้ายเซสชันกลับโดยอัตโนมัติ")
                     return true
                 }
+                beginMainFrameNavigation(id, uri.toString(), mayBeFragment = true)
                 return false
             }
-            if (uri.toString() == "about:blank") return false
+            if (uri.toString() == "about:blank") {
+                // An explicit accepted blank navigation is different from a delayed initial
+                // blank callback: it intentionally replaces the previous navigation/error.
+                beginMainFrameNavigation(id, uri.toString())
+                return false
+            }
             if (request.hasGesture() && uri.scheme in setOf("mailto", "tel", "market")) host?.onExternalNavigation(uri.toString())
             else message("Unsafe or unsupported navigation was blocked. / บล็อกการเปิด URL ที่ไม่รองรับ")
             return true
@@ -816,9 +842,14 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
 
         override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
             if (views[id] !== view) return
-            pendingMainFrameUrls.remove(id)
-            canonicalMainUrl(url)?.let { pendingMainFrameUrls[id] = it }
-            update(id) { it.copy(url = url ?: it.url, progress = 0, error = null, state = when {
+            val canonical = canonicalMainUrl(url)
+            // A delayed initial about:blank callback must not replace an armed HTTPS attempt.
+            if (canonical == null && (id in pendingMainFrameUrls || id in rejectedMainFrames)) return
+            val rejected = rejectedMainFrames[id]?.takeIf { it.url == canonical }
+            if (rejected == null) rejectedMainFrames.remove(id)
+            if (canonical != null) pendingMainFrameUrls[id] = canonical else pendingMainFrameUrls.remove(id)
+            update(id) { it.copy(url = url ?: it.url, progress = 0, error = rejected?.message, state = when {
+                rejected != null && it.state == TabLifecycle.Disconnected -> TabLifecycle.Disconnected
                 id in visibleIds && foreground -> TabLifecycle.Active
                 it.state == TabLifecycle.Suspended -> TabLifecycle.Suspended
                 else -> TabLifecycle.Background
@@ -827,16 +858,18 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         }
         override fun onPageFinished(view: WebView, url: String?) {
             if (views[id] !== view) return
-            pendingMainFrameUrls.remove(id)
+            if (!matchesPendingMainFrame(id, url)) return
+            clearMatchingMainFrame(id, url)
             update(id) { it.copy(url = url ?: it.url, progress = 100) }
             saveWebState(id, view)
             persistSoon()
         }
         override fun onPageCommitVisible(view: WebView, url: String?) {
-            if (views[id] === view) pendingMainFrameUrls.remove(id)
+            if (views[id] === view) clearMatchingMainFrame(id, url)
         }
         override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
             if (views[id] !== view) return
+            if (!matchesPendingMainFrame(id, url)) return
             if (url != null) update(id) { it.copy(url = url) }
             persistSoon()
         }
@@ -861,8 +894,10 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
                     "Validity UTC / ช่วงอายุ UTC: $notBefore → $notAfter\n$classification")
             // onReceivedSslError can also describe a subresource. Only a later callback with
             // request.isForMainFrame may authoritatively mark the whole tab Disconnected.
-            if (scope == NetworkFrameScope.LIKELY_MAIN_FRAME) update(id) {
-                it.copy(error = "TLS certificate rejected (main page inferred). / ปฏิเสธใบรับรอง TLS (คาดว่าเป็นหน้าหลัก)\n$reasons")
+            if (scope == NetworkFrameScope.LIKELY_MAIN_FRAME && failedUrl != null) {
+                val detail = "TLS certificate rejected (main page inferred). / ปฏิเสธใบรับรอง TLS (คาดว่าเป็นหน้าหลัก)\n$reasons"
+                rejectedMainFrames[id] = RejectedMainFrame(failedUrl, detail)
+                update(id) { it.copy(error = detail) }
             }
         }
         override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
@@ -871,7 +906,9 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             val scope = if (request.isForMainFrame) NetworkFrameScope.MAIN_FRAME else NetworkFrameScope.RESOURCE_OR_UNKNOWN
             recordNetworkIssue(id, request.url.toString(), kind, error.errorCode, scope, detail)
             if (request.isForMainFrame) {
-                pendingMainFrameUrls.remove(id)
+                // A late failed request must not disconnect a newer, explicitly armed navigation.
+                if (!matchesPendingMainFrame(id, request.url.toString())) return
+                clearMatchingMainFrame(id, request.url.toString())
                 update(id) { it.copy(state = TabLifecycle.Disconnected, error = "$detail (${error.errorCode})") }
             }
         }
@@ -1084,8 +1121,15 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             }
             waitingForNetworkRestore.remove(id)
             restoringTabIds = restoringTabIds - id
-            val restored = state != null && runCatching { view.restoreState(state) != null }.getOrDefault(false)
-            if (!restored) tab(id)?.let { view.loadUrl(it.url) }
+            val target = tab(id)?.url ?: return@readWebViewStateAsync
+            // Certificate callbacks can precede onPageStarted, including during restoration.
+            beginMainFrameNavigation(id, target)
+            val history = if (state != null) runCatching { view.restoreState(state) }.getOrNull() else null
+            if (history == null) loadMainFrame(id, view, target)
+            else history.currentItem?.url?.let { restoredUrl ->
+                if (canonicalMainUrl(restoredUrl) != pendingMainFrameUrls[id]) beginMainFrameNavigation(id, restoredUrl)
+                update(id) { it.copy(url = restoredUrl) }
+            }
         }
     }
 
@@ -1095,6 +1139,36 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             if (view == null || tab(id) == null) waitingForNetworkRestore.remove(id)
             else restoreNavigation(id, view, viewGenerations[id])
         }
+    }
+
+    private fun loadMainFrame(id: String, view: WebView, url: String) {
+        beginMainFrameNavigation(id, url, mayBeFragment = true)
+        view.loadUrl(url)
+    }
+
+    /** Arm exact intent before invoking WebView: TLS rejection may precede onPageStarted. */
+    private fun beginMainFrameNavigation(id: String, url: String?, mayBeFragment: Boolean = false) {
+        val canonical = canonicalMainUrl(url)
+        val current = views[id]?.url
+        val fragmentOnly = mayBeFragment && canonical != null && id !in pendingMainFrameUrls &&
+            id !in rejectedMainFrames && canonicalMainUrl(current) == canonical &&
+            current != null && url != null && Uri.parse(current).fragment != Uri.parse(url).fragment
+        rejectedMainFrames.remove(id)
+        if (canonical == null || fragmentOnly) pendingMainFrameUrls.remove(id)
+        else pendingMainFrameUrls[id] = canonical
+        update(id) { it.copy(error = null) }
+    }
+
+    private fun matchesPendingMainFrame(id: String, url: String?): Boolean {
+        val pending = pendingMainFrameUrls[id]
+        if (pending != null) return pending == canonicalMainUrl(url)
+        // Initial blank events after a rejected HTTPS attempt do not replace its address/error.
+        return id !in rejectedMainFrames || canonicalMainUrl(url) != null
+    }
+
+    private fun clearMatchingMainFrame(id: String, url: String?) {
+        if (pendingMainFrameUrls[id] != null && pendingMainFrameUrls[id] == canonicalMainUrl(url))
+            pendingMainFrameUrls.remove(id)
     }
 
     private fun recordNetworkIssue(id: String, url: String?, kind: NetworkIssueKind, code: Int?, scope: NetworkFrameScope, detail: String) {
@@ -1160,6 +1234,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     private fun cancelRestore(id: String) {
         viewGenerations[id] = (viewGenerations[id] ?: 0L) + 1L
         pendingMainFrameUrls.remove(id)
+        rejectedMainFrames.remove(id)
         waitingForNetworkRestore.remove(id)
         restoringTabIds = restoringTabIds - id
     }
