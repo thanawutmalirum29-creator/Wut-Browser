@@ -244,8 +244,8 @@ private fun TabStrip(engine: BrowserEngine, th: Boolean, reducedEffects: Boolean
                     Spacer(Modifier.width(6.dp))
                     if (tab.pinned) Icon(Icons.Default.PushPin, if (th) "ปักหมุด" else "Pinned", Modifier.size(12.dp))
                     Column(Modifier.weight(1f, fill = false)) {
-                        Text(tab.title.ifEmpty { "Wut" }, fontSize = 12.sp, fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(profile?.name ?: tab.profileId, fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                        Text(tab.title.ifEmpty { "Wut" }, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(profile?.name ?: tab.profileId, fontSize = 9.sp, lineHeight = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                     }
                     if (tab.progress in 1..99) {
                         if (reducedEffects) Text("${tab.progress}%", fontSize = 9.sp, modifier = Modifier.padding(start = 4.dp))
