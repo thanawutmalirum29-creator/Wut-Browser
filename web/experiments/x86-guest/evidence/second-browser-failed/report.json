@@ -1,0 +1,2994 @@
+{
+  "schema": 1,
+  "status": "failed",
+  "started": "2026-12-12T21:46:45.011Z",
+  "hashes": {
+    "index.html": "434abb263aa4417c6ddc3245737ae1c7b379f609bb86e41baa5cd5059785d535",
+    "main.mjs": "7f55c2e9260a8135cf98bb7b26773b1e54d631ce9aaf611f1bf0eb7a1a0dd6f0",
+    "controller.mjs": "c2d905b1800951f8a8439be88ce9d70d3927883f0da4900b6d9e24cb746335b3",
+    "contract.mjs": "029000dd3c95e333f153c410d4c31e72481640ec736f306cf27f2c76abff3915",
+    "guest-worker.mjs": "67eacbe28ddd6483004f171dabee17044978627f9b36283322143540650aa687",
+    "style.css": "285d3f3580cc527988a096b7f4a00d839289d8e34c3777332710046341bfb1ef",
+    "icon.svg": "cfec182dd3b1b7bb024539a265c774ca0c975021ccc6d163aaee550c5a0f177b",
+    "owned-counter.rom": "87d07d6a60b52727f051faa131a9e8bebe6c5d78385fcb95d03d8b89a12accff",
+    "vendor/libv86.mjs": "65891be1bf55be4f6d77e29e0aedd3c661c723916063620b14432d321cbba1c9",
+    "vendor/v86.wasm": "89743e8a7cceb91f8a702b0bd84b975711e7feacff7803f577cde3cb4087502a",
+    "vendor/v86-fallback.wasm": "bf0ad6785498c743803117ac2d2f780d1d193afe98627e353cc91a9ac736bfd2",
+    "LICENSE.OWNED.txt": "38aae4f1d835ff216c4bb91450b7a8a1b56095e8e59bc1702366c89316263b25",
+    "vendor/LICENSE": "3f61ba65e3215b09ef264ba8d777d73c19644309fbb705967634eb5147e500a0",
+    "vendor/LICENSE.MIT": "be2a564f95c110b381fde87ea17b24adb50a5cd4c279ecb7991dee7821041069",
+    "vendor/SOFTFLOAT_NOTICE.txt": "6cd34a977c46d394542b465b2a7a826478108fd0ce0fde46fb033d6f163372f8",
+    "vendor/SOFTFLOAT_ALL_NOTICES.txt": "3bacdccedf28c167914e871da690c35f2ad3c1da99c12b310468a485168f010f",
+    "vendor/ZSTD_LICENSE.txt": "2c1a7fa704df8f3a606f6fc010b8b5aaebf403f3aeec339a12048f1ba7331a0b",
+    "vendor/ZSTD_NOTICES.txt": "82eea0a5700664d1fea0c423a9009cd8d0f92ff65385e12840e5a1725db34225",
+    "server.mjs": "689b0c7a4b52b69b52e5608b4a4abb9aae02ff3760dcc64b2755afcd216b3640",
+    "build-guest.mjs": "6a68550a8b51c16d851644536b78e8cf9b3286c2fc4600f0a83d17ab440a64dc",
+    "test-browser.mjs": "58884e81840be7d22d5a096158e960d44930e9597893cf453b96a9170b5360ec"
+  },
+  "engines": [
+    {
+      "engine": "chromium",
+      "status": "passed",
+      "phase": "actual-15000ms-deadline",
+      "pageErrors": [],
+      "console": [],
+      "offOriginRequests": [],
+      "nonGetRequests": [],
+      "observations": [
+        {
+          "phase": "two-real-guests-and-native-restore",
+          "guests": [
+            {
+              "id": "e69e14dc-6ac8-4912-ab64-009f809baa78",
+              "generation": "3096703e-d138-4835-8765-34778bb37db2",
+              "workerId": "145184ca-4890-4f36-8e8a-7248e0776091",
+              "state": "PAUSED",
+              "busy": false,
+              "error": null,
+              "observation": {
+                "type": "result",
+                "id": "1b9b316b-4a1b-49d3-a630-35f9c0cea8fa",
+                "instanceId": "e69e14dc-6ac8-4912-ab64-009f809baa78",
+                "generation": "3096703e-d138-4835-8765-34778bb37db2",
+                "workerId": "145184ca-4890-4f36-8e8a-7248e0776091",
+                "state": "PAUSED",
+                "running": false,
+                "counter": 2,
+                "instructions": 252,
+                "stdout": "WUT-X86 READY\nCOUNT=1\nCOUNT=2\nCOUNT=3\nCOUNT=2\n",
+                "serialLines": 5,
+                "backend": "wasm",
+                "wasmSha256": "89743e8a7cceb91f8a702b0bd84b975711e7feacff7803f577cde3cb4087502a",
+                "romSha256": "87d07d6a60b52727f051faa131a9e8bebe6c5d78385fcb95d03d8b89a12accff",
+                "guestMemoryConfiguredBytes": 8388608,
+                "diskConfiguredBytes": 1048576,
+                "networkRelayConfigured": false
+              },
+              "snapshot": {
+                "bytes": 4382676,
+                "sha256": "4e407ee949659ac2e2511277d351249acecd2116af8c17aefab20ae8febb8c24",
+                "counter": 2
+              }
+            },
+            {
+              "id": "4bd0e7c0-1ed1-4a03-b065-f7faeba80041",
+              "generation": "658cda7f-a02e-4a28-afe3-63d320a18d91",
+              "workerId": "8bc19133-1acb-491c-9a35-207bcef8ed99",
+              "state": "RUNNING",
+              "busy": false,
+              "error": null,
+              "observation": {
+                "type": "result",
+                "id": "4454b399-4b9d-46de-bb35-93399eb7db84",
+                "instanceId": "4bd0e7c0-1ed1-4a03-b065-f7faeba80041",
+                "generation": "658cda7f-a02e-4a28-afe3-63d320a18d91",
+                "workerId": "8bc19133-1acb-491c-9a35-207bcef8ed99",
+                "state": "RUNNING",
+                "running": true,
+                "counter": 5,
+                "instructions": 296,
+                "stdout": "WUT-X86 READY\nCOUNT=1\nCOUNT=2\nCOUNT=3\nCOUNT=4\nCOUNT=5\n",
+                "serialLines": 6,
+                "backend": "wasm",
+                "wasmSha256": "89743e8a7cceb91f8a702b0bd84b975711e7feacff7803f577cde3cb4087502a",
+                "romSha256": "87d07d6a60b52727f051faa131a9e8bebe6c5d78385fcb95d03d8b89a12accff",
+                "guestMemoryConfiguredBytes": 8388608,
+                "diskConfiguredBytes": 1048576,
+                "networkRelayConfigured": false
+              },
+              "snapshot": null
+            }
+          ],
+          "nativeWorkers": [
+            {
+              "url": "http://127.0.0.1:41557/experiments/x86-guest/guest-worker.mjs",
+              "terminateCalls": 0,
+              "posted": [
+                {
+                  "command": "boot",
+                  "id": "aa01d0e6-c8f3-48f8-b75a-56235eba3e74",
+                  "snapshotBytes": null
+                },
+                {
+                  "command": "input",
+                  "id": "7870f85b-cf63-41ff-9ee8-203544f8fe6e",
+                  "snapshotBytes": null
+                },
+                {
+                  "command": "input",
+                  "id": "a520143f-4ec4-4057-b301-2c2df8dbaf5f",
+                  "snapshotBytes": null
+                },
+                {
+                  "command": "pause",
+                  "id": "00243fab-bd3d-498d-aa65-f02ec26d3719",
+                  "snapshotBytes": null
+                },
+                {
+                  "command": "inspect",
+                  "id": "cba36dc8-7976-4825-a297-ecbf543d72b7",
+                  "snapshotBytes": null
+                },
+                {
+                  "command": "snapshot",
+                  "id": "c82f2630-fa68-48e8-b2d9-3f1fc25a42cb",
+                  "snapshotBytes": null
+                },
+                {
+                  "command": "resume",
+                  "id": "8aa7ea50-ba6d-440c-a81d-92c26e1dbe90",
+                  "snapshotBytes": null
+                },
+                {
+                  "command": "input",
+                  "id": "f32651ec-a2c1-45c5-bb98-c7c0a68f9514",
+                  "snapshotBytes": null
+                },
+                {
+                  "command": "pause",
+                  "id": "c39c8a0b-ad03-40f2-81fc-1c3ca7ff365d",
+                  "snapshotBytes": null
+                },
+                {
+                  "command": "restore",
+                  "id": "80d44e88-d961-4254-be6d-4bd6afa154f9",
+                  "snapshotBytes": 4382676
+                },
+                {
+                  "command": "resume",
+                  "id": "3dae6ea6-c787-453f-a64b-38cf971efbfc",
+                  "snapshotBytes": null
+                },
+                {
+                  "command": "input",
+                  "id": "cf4a5fc6-2f49-4761-b839-0e2286f99913",
+                  "snapshotBytes": null
+                },
+                {
+                  "command": "pause",
+                  "id": "1b9b316b-4a1b-49d3-a630-35f9c0cea8fa",
+                  "snapshotBytes": null
+                }
+              ],
+              "messages": [
+                {
+                  "trusted": true,
+                  "type": "result",
+                  "id": "aa01d0e6-c8f3-48f8-b75a-56235eba3e74",
+                  "workerId": "145184ca-4890-4f36-8e8a-7248e0776091",
+                  "state": "RUNNING",
+                  "counter": 0,
+                  "instructions": 71,
+                  "error": null,
+                  "snapshotBytes": null,
+                  "snapshotSha256": null
+                },
+                {
+                  "trusted": true,
+                  "type": "result",
+                  "id": "7870f85b-cf63-41ff-9ee8-203544f8fe6e",
+                  "workerId": "145184ca-4890-4f36-8e8a-7248e0776091",
+                  "state": "RUNNING",
+                  "counter": 1,
+                  "instructions": 116,
+                  "error": null,
+                  "snapshotBytes": null,
+                  "snapshotSha256": null
+                },
+                {
+                  "trusted": true,
+                  "type": "result",
+                  "id": "a520143f-4ec4-4057-b301-2c2df8dbaf5f",
+                  "workerId": "145184ca-4890-4f36-8e8a-7248e0776091",
+                  "state": "RUNNING",
+                  "counter": 2,
+                  "instructions": 161,
+                  "error": null,
+                  "snapshotBytes": null,
+                  "snapshotSha256": null
+                },
+                {
+                  "trusted": true,
+                  "type": "result",
+                  "id": "00243fab-bd3d-498d-aa65-f02ec26d3719",
+                  "workerId": "145184ca-4890-4f36-8e8a-7248e0776091",
+                  "state": "PAUSED",
+                  "counter": 2,
+                  "instructions": 161,
+                  "error": null,
+                  "snapshotBytes": null,
+                  "snapshotSha256": null
+                },
+                {
+                  "trusted": true,
+                  "type": "result",
+                  "id": "cba36dc8-7976-4825-a297-ecbf543d72b7",
+                  "workerId": "145184ca-4890-4f36-8e8a-7248e0776091",
+                  "state": "PAUSED",
+                  "counter": 2,
+                  "instructions": 161,
+                  "error": null,
+                  "snapshotBytes": null,
+                  "snapshotSha256": null
+                },
+                {
+                  "trusted": true,
+                  "type": "result",
+                  "id": "c82f2630-fa68-48e8-b2d9-3f1fc25a42cb",
+                  "workerId": "145184ca-4890-4f36-8e8a-7248e0776091",
+                  "state": "PAUSED",
+                  "counter": 2,
+                  "instructions": 161,
+                  "error": null,
+                  "snapshotBytes": 4382676,
+                  "snapshotSha256": "4e407ee949659ac2e2511277d351249acecd2116af8c17aefab20ae8febb8c24"
+                },
+                {
+                  "trusted": true,
+                  "type": "result",
+                  "id": "8aa7ea50-ba6d-440c-a81d-92c26e1dbe90",
+                  "workerId": "145184ca-4890-4f36-8e8a-7248e0776091",
+                  "state": "RUNNING",
+                  "counter": 2,
+                  "instructions": 161,
+                  "error": null,
+                  "snapshotBytes": null,
+                  "snapshotSha256": null
+                },
+                {
+                  "trusted": true,
+                  "type": "result",
+                  "id": "f32651ec-a2c1-45c5-bb98-c7c0a68f9514",
+                  "workerId": "145184ca-4890-4f36-8e8a-7248e0776091",
+                  "state": "RUNNING",
+                  "counter": 3,
+                  "instructions": 206,
+                  "error": null,
+                  "snapshotBytes": null,
+                  "snapshotSha256": null
+                },
+                {
+                  "trusted": true,
+                  "type": "result",
+                  "id": "c39c8a0b-ad03-40f2-81fc-1c3ca7ff365d",
+                  "workerId": "145184ca-4890-4f36-8e8a-7248e0776091",
+                  "state": "PAUSED",
+                  "counter": 3,
+                  "instructions": 206,
+                  "error": null,
+                  "snapshotBytes": null,
+                  "snapshotSha256": null
+                },
+                {
+                  "trusted": true,
+                  "type": "result",
+                  "id": "80d44e88-d961-4254-be6d-4bd6afa154f9",
+                  "workerId": "145184ca-4890-4f36-8e8a-7248e0776091",
+                  "state": "PAUSED",
+                  "counter": 2,
+                  "instructions": 206,
+                  "error": null,
+                  "snapshotBytes": null,
+                  "snapshotSha256": null
+                },
+                {
+                  "trusted": true,
+                  "type": "result",
+                  "id": "3dae6ea6-c787-453f-a64b-38cf971efbfc",
+                  "workerId": "145184ca-4890-4f36-8e8a-7248e0776091",
+                  "state": "RUNNING",
+                  "counter": 2,
+                  "instructions": 206,
+                  "error": null,
+                  "snapshotBytes": null,
+                  "snapshotSha256": null
+                },
+                {
+                  "trusted": true,
+                  "type": "result",
+                  "id": "cf4a5fc6-2f49-4761-b839-0e2286f99913",
+                  "workerId": "145184ca-4890-4f36-8e8a-7248e0776091",
+                  "state": "RUNNING",
+                  "counter": 2,
+                  "instructions": 252,
+                  "error": null,
+                  "snapshotBytes": null,
+                  "snapshotSha256": null
+                },
+                {
+                  "trusted": true,
+                  "type": "result",
+                  "id": "1b9b316b-4a1b-49d3-a630-35f9c0cea8fa",
+                  "workerId": "145184ca-4890-4f36-8e8a-7248e0776091",
+                  "state": "PAUSED",
+                  "counter": 2,
+                  "instructions": 252,
+                  "error": null,
+                  "snapshotBytes": null,
+                  "snapshotSha256": null
+                }
+              ]
+            },
+            {
+              "url": "http://127.0.0.1:41557/experiments/x86-guest/guest-worker.mjs",
+              "terminateCalls": 0,
+              "posted": [
+                {
+                  "command": "boot",
+                  "id": "36b6965a-599c-4d61-b643-a3bf3bd27e5a",
+                  "snapshotBytes": null
+                },
+                {
+                  "command": "input",
+                  "id": "55c27806-7739-40ad-a502-9e73654406e0",
+                  "snapshotBytes": null
+                },
+                {
+                  "command": "input",
+                  "id": "2294a539-d619-42a2-ba25-5f413e84fcea",
+                  "snapshotBytes": null
+                },
+                {
+                  "command": "input",
+                  "id": "8bb4e392-b96a-4d54-ba99-0ace336eabb7",
+                  "snapshotBytes": null
+                },
+                {
+                  "command": "input",
+                  "id": "055fba81-5a29-466a-a4b8-75aad543b06d",
+                  "snapshotBytes": null
+                },
+                {
+                  "command": "input",
+                  "id": "aa921084-8726-4c28-82c0-bd66dd14cc2f",
+                  "snapshotBytes": null
+                },
+                {
+                  "command": "inspect",
+                  "id": "4454b399-4b9d-46de-bb35-93399eb7db84",
+                  "snapshotBytes": null
+                }
+              ],
+              "messages": [
+                {
+                  "trusted": true,
+                  "type": "result",
+                  "id": "36b6965a-599c-4d61-b643-a3bf3bd27e5a",
+                  "workerId": "8bc19133-1acb-491c-9a35-207bcef8ed99",
+                  "state": "RUNNING",
+                  "counter": 0,
+                  "instructions": 71,
+                  "error": null,
+                  "snapshotBytes": null,
+                  "snapshotSha256": null
+                },
+                {
+                  "trusted": true,
+                  "type": "result",
+                  "id": "55c27806-7739-40ad-a502-9e73654406e0",
+                  "workerId": "8bc19133-1acb-491c-9a35-207bcef8ed99",
+                  "state": "RUNNING",
+                  "counter": 1,
+                  "instructions": 116,
+                  "error": null,
+                  "snapshotBytes": null,
+                  "snapshotSha256": null
+                },
+                {
+                  "trusted": true,
+                  "type": "result",
+                  "id": "2294a539-d619-42a2-ba25-5f413e84fcea",
+                  "workerId": "8bc19133-1acb-491c-9a35-207bcef8ed99",
+                  "state": "RUNNING",
+                  "counter": 2,
+                  "instructions": 161,
+                  "error": null,
+                  "snapshotBytes": null,
+                  "snapshotSha256": null
+                },
+                {
+                  "trusted": true,
+                  "type": "result",
+                  "id": "8bb4e392-b96a-4d54-ba99-0ace336eabb7",
+                  "workerId": "8bc19133-1acb-491c-9a35-207bcef8ed99",
+                  "state": "RUNNING",
+                  "counter": 3,
+                  "instructions": 206,
+                  "error": null,
+                  "snapshotBytes": null,
+                  "snapshotSha256": null
+                },
+                {
+                  "trusted": true,
+                  "type": "result",
+                  "id": "055fba81-5a29-466a-a4b8-75aad543b06d",
+                  "workerId": "8bc19133-1acb-491c-9a35-207bcef8ed99",
+                  "state": "RUNNING",
+                  "counter": 4,
+                  "instructions": 251,
+                  "error": null,
+                  "snapshotBytes": null,
+                  "snapshotSha256": null
+                },
+                {
+                  "trusted": true,
+                  "type": "result",
+                  "id": "aa921084-8726-4c28-82c0-bd66dd14cc2f",
+                  "workerId": "8bc19133-1acb-491c-9a35-207bcef8ed99",
+                  "state": "RUNNING",
+                  "counter": 5,
+                  "instructions": 296,
+                  "error": null,
+                  "snapshotBytes": null,
+                  "snapshotSha256": null
+                },
+                {
+                  "trusted": true,
+                  "type": "result",
+                  "id": "4454b399-4b9d-46de-bb35-93399eb7db84",
+                  "workerId": "8bc19133-1acb-491c-9a35-207bcef8ed99",
+                  "state": "RUNNING",
+                  "counter": 5,
+                  "instructions": 296,
+                  "error": null,
+                  "snapshotBytes": null,
+                  "snapshotSha256": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "phase": "late-native-snapshot-after-close",
+          "gate": "Only listener delivery is delayed; actual trusted event and unchanged ArrayBuffer retained.",
+          "witness": {
+            "trusted": true,
+            "bytes": 4382676,
+            "counter": 2,
+            "sha256": "6645088978b775bc4eab2af58e907bdd2d321a34d57bd253b2753dd99ec790da"
+          },
+          "result": {
+            "status": "rejected",
+            "error": "guest-closed"
+          },
+          "after": [],
+          "publishesBeforeRelease": 2,
+          "publishesAfterRelease": 2,
+          "termination": 1
+        },
+        {
+          "phase": "corrupt-owned-rom",
+          "result": {
+            "id": "59949569-9682-44cd-a46c-7a9391cb64cd",
+            "generation": "cd4a1f9e-3844-46a8-9e0b-4c22a5997172",
+            "workerId": null,
+            "state": "FAILED",
+            "busy": false,
+            "error": "asset-integrity-rejected",
+            "observation": null,
+            "snapshot": null
+          }
+        },
+        {
+          "phase": "actual-15000ms-deadline",
+          "hostElapsedMs": 15048.296502000001,
+          "pageElapsedMs": 15048.29999999702,
+          "result": {
+            "id": "4e06fd6f-94c2-421e-b435-d0896be84952",
+            "generation": "bd501249-567b-4fca-912b-2cab54530b5a",
+            "workerId": null,
+            "state": "FAILED",
+            "busy": false,
+            "error": "guest-operation-deadline",
+            "observation": null,
+            "snapshot": null
+          }
+        }
+      ],
+      "version": "151.0.7922.34",
+      "layout": {
+        "width": 1100,
+        "scrollWidth": 1100,
+        "heights": [
+          44,
+          44.796875,
+          44.796875,
+          44.796875,
+          44.796875,
+          44.796875,
+          44.796875,
+          44.796875,
+          44.796875,
+          44.796875,
+          44.796875,
+          44.796875,
+          44.796875,
+          44.796875,
+          44.796875,
+          44.796875,
+          44.796875,
+          44.796875,
+          44.796875,
+          44.796875,
+          44.796875,
+          44.796875,
+          44.796875,
+          44.796875
+        ],
+        "externalCss": "rgba(0, 0, 0, 0)",
+        "guestColumns": "522px 522px"
+      },
+      "nativeWorkers": [
+        {
+          "url": "http://127.0.0.1:41557/experiments/x86-guest/guest-worker.mjs",
+          "terminateCalls": 1,
+          "posted": [
+            {
+              "command": "boot",
+              "id": "aa01d0e6-c8f3-48f8-b75a-56235eba3e74",
+              "snapshotBytes": null
+            },
+            {
+              "command": "input",
+              "id": "7870f85b-cf63-41ff-9ee8-203544f8fe6e",
+              "snapshotBytes": null
+            },
+            {
+              "command": "input",
+              "id": "a520143f-4ec4-4057-b301-2c2df8dbaf5f",
+              "snapshotBytes": null
+            },
+            {
+              "command": "pause",
+              "id": "00243fab-bd3d-498d-aa65-f02ec26d3719",
+              "snapshotBytes": null
+            },
+            {
+              "command": "inspect",
+              "id": "cba36dc8-7976-4825-a297-ecbf543d72b7",
+              "snapshotBytes": null
+            },
+            {
+              "command": "snapshot",
+              "id": "c82f2630-fa68-48e8-b2d9-3f1fc25a42cb",
+              "snapshotBytes": null
+            },
+            {
+              "command": "resume",
+              "id": "8aa7ea50-ba6d-440c-a81d-92c26e1dbe90",
+              "snapshotBytes": null
+            },
+            {
+              "command": "input",
+              "id": "f32651ec-a2c1-45c5-bb98-c7c0a68f9514",
+              "snapshotBytes": null
+            },
+            {
+              "command": "pause",
+              "id": "c39c8a0b-ad03-40f2-81fc-1c3ca7ff365d",
+              "snapshotBytes": null
+            },
+            {
+              "command": "restore",
+              "id": "80d44e88-d961-4254-be6d-4bd6afa154f9",
+              "snapshotBytes": 4382676
+            },
+            {
+              "command": "resume",
+              "id": "3dae6ea6-c787-453f-a64b-38cf971efbfc",
+              "snapshotBytes": null
+            },
+            {
+              "command": "input",
+              "id": "cf4a5fc6-2f49-4761-b839-0e2286f99913",
+              "snapshotBytes": null
+            },
+            {
+              "command": "pause",
+              "id": "1b9b316b-4a1b-49d3-a630-35f9c0cea8fa",
+              "snapshotBytes": null
+            }
+          ],
+          "messages": [
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "aa01d0e6-c8f3-48f8-b75a-56235eba3e74",
+              "workerId": "145184ca-4890-4f36-8e8a-7248e0776091",
+              "state": "RUNNING",
+              "counter": 0,
+              "instructions": 71,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "7870f85b-cf63-41ff-9ee8-203544f8fe6e",
+              "workerId": "145184ca-4890-4f36-8e8a-7248e0776091",
+              "state": "RUNNING",
+              "counter": 1,
+              "instructions": 116,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "a520143f-4ec4-4057-b301-2c2df8dbaf5f",
+              "workerId": "145184ca-4890-4f36-8e8a-7248e0776091",
+              "state": "RUNNING",
+              "counter": 2,
+              "instructions": 161,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "00243fab-bd3d-498d-aa65-f02ec26d3719",
+              "workerId": "145184ca-4890-4f36-8e8a-7248e0776091",
+              "state": "PAUSED",
+              "counter": 2,
+              "instructions": 161,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "cba36dc8-7976-4825-a297-ecbf543d72b7",
+              "workerId": "145184ca-4890-4f36-8e8a-7248e0776091",
+              "state": "PAUSED",
+              "counter": 2,
+              "instructions": 161,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "c82f2630-fa68-48e8-b2d9-3f1fc25a42cb",
+              "workerId": "145184ca-4890-4f36-8e8a-7248e0776091",
+              "state": "PAUSED",
+              "counter": 2,
+              "instructions": 161,
+              "error": null,
+              "snapshotBytes": 4382676,
+              "snapshotSha256": "4e407ee949659ac2e2511277d351249acecd2116af8c17aefab20ae8febb8c24"
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "8aa7ea50-ba6d-440c-a81d-92c26e1dbe90",
+              "workerId": "145184ca-4890-4f36-8e8a-7248e0776091",
+              "state": "RUNNING",
+              "counter": 2,
+              "instructions": 161,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "f32651ec-a2c1-45c5-bb98-c7c0a68f9514",
+              "workerId": "145184ca-4890-4f36-8e8a-7248e0776091",
+              "state": "RUNNING",
+              "counter": 3,
+              "instructions": 206,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "c39c8a0b-ad03-40f2-81fc-1c3ca7ff365d",
+              "workerId": "145184ca-4890-4f36-8e8a-7248e0776091",
+              "state": "PAUSED",
+              "counter": 3,
+              "instructions": 206,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "80d44e88-d961-4254-be6d-4bd6afa154f9",
+              "workerId": "145184ca-4890-4f36-8e8a-7248e0776091",
+              "state": "PAUSED",
+              "counter": 2,
+              "instructions": 206,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "3dae6ea6-c787-453f-a64b-38cf971efbfc",
+              "workerId": "145184ca-4890-4f36-8e8a-7248e0776091",
+              "state": "RUNNING",
+              "counter": 2,
+              "instructions": 206,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "cf4a5fc6-2f49-4761-b839-0e2286f99913",
+              "workerId": "145184ca-4890-4f36-8e8a-7248e0776091",
+              "state": "RUNNING",
+              "counter": 2,
+              "instructions": 252,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "1b9b316b-4a1b-49d3-a630-35f9c0cea8fa",
+              "workerId": "145184ca-4890-4f36-8e8a-7248e0776091",
+              "state": "PAUSED",
+              "counter": 2,
+              "instructions": 252,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            }
+          ]
+        },
+        {
+          "url": "http://127.0.0.1:41557/experiments/x86-guest/guest-worker.mjs",
+          "terminateCalls": 1,
+          "posted": [
+            {
+              "command": "boot",
+              "id": "36b6965a-599c-4d61-b643-a3bf3bd27e5a",
+              "snapshotBytes": null
+            },
+            {
+              "command": "input",
+              "id": "55c27806-7739-40ad-a502-9e73654406e0",
+              "snapshotBytes": null
+            },
+            {
+              "command": "input",
+              "id": "2294a539-d619-42a2-ba25-5f413e84fcea",
+              "snapshotBytes": null
+            },
+            {
+              "command": "input",
+              "id": "8bb4e392-b96a-4d54-ba99-0ace336eabb7",
+              "snapshotBytes": null
+            },
+            {
+              "command": "input",
+              "id": "055fba81-5a29-466a-a4b8-75aad543b06d",
+              "snapshotBytes": null
+            },
+            {
+              "command": "input",
+              "id": "aa921084-8726-4c28-82c0-bd66dd14cc2f",
+              "snapshotBytes": null
+            },
+            {
+              "command": "inspect",
+              "id": "4454b399-4b9d-46de-bb35-93399eb7db84",
+              "snapshotBytes": null
+            },
+            {
+              "command": "input",
+              "id": "98e2f482-e46b-4423-a82b-f8c349b37def",
+              "snapshotBytes": null
+            }
+          ],
+          "messages": [
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "36b6965a-599c-4d61-b643-a3bf3bd27e5a",
+              "workerId": "8bc19133-1acb-491c-9a35-207bcef8ed99",
+              "state": "RUNNING",
+              "counter": 0,
+              "instructions": 71,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "55c27806-7739-40ad-a502-9e73654406e0",
+              "workerId": "8bc19133-1acb-491c-9a35-207bcef8ed99",
+              "state": "RUNNING",
+              "counter": 1,
+              "instructions": 116,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "2294a539-d619-42a2-ba25-5f413e84fcea",
+              "workerId": "8bc19133-1acb-491c-9a35-207bcef8ed99",
+              "state": "RUNNING",
+              "counter": 2,
+              "instructions": 161,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "8bb4e392-b96a-4d54-ba99-0ace336eabb7",
+              "workerId": "8bc19133-1acb-491c-9a35-207bcef8ed99",
+              "state": "RUNNING",
+              "counter": 3,
+              "instructions": 206,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "055fba81-5a29-466a-a4b8-75aad543b06d",
+              "workerId": "8bc19133-1acb-491c-9a35-207bcef8ed99",
+              "state": "RUNNING",
+              "counter": 4,
+              "instructions": 251,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "aa921084-8726-4c28-82c0-bd66dd14cc2f",
+              "workerId": "8bc19133-1acb-491c-9a35-207bcef8ed99",
+              "state": "RUNNING",
+              "counter": 5,
+              "instructions": 296,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "4454b399-4b9d-46de-bb35-93399eb7db84",
+              "workerId": "8bc19133-1acb-491c-9a35-207bcef8ed99",
+              "state": "RUNNING",
+              "counter": 5,
+              "instructions": 296,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "98e2f482-e46b-4423-a82b-f8c349b37def",
+              "workerId": "8bc19133-1acb-491c-9a35-207bcef8ed99",
+              "state": "RUNNING",
+              "counter": 5,
+              "instructions": 342,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            }
+          ]
+        },
+        {
+          "url": "http://127.0.0.1:41557/experiments/x86-guest/guest-worker.mjs",
+          "terminateCalls": 1,
+          "posted": [
+            {
+              "command": "boot",
+              "id": "fe17c5d0-c6eb-46e8-8144-186b2533f74e",
+              "snapshotBytes": null
+            }
+          ],
+          "messages": [
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "fe17c5d0-c6eb-46e8-8144-186b2533f74e",
+              "workerId": "f5e7106b-81b8-4e1b-9d86-757fea5e6848",
+              "state": "RUNNING",
+              "counter": 0,
+              "instructions": 71,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            }
+          ]
+        },
+        {
+          "url": "http://127.0.0.1:41557/experiments/x86-guest/guest-worker.mjs",
+          "terminateCalls": 1,
+          "posted": [
+            {
+              "command": "boot",
+              "id": "c76ef82a-8629-491a-9e75-4e9cb34e8124",
+              "snapshotBytes": null
+            }
+          ],
+          "messages": [
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "c76ef82a-8629-491a-9e75-4e9cb34e8124",
+              "workerId": "3a10bc2f-fd10-4add-95ed-88c4729df9ab",
+              "state": "RUNNING",
+              "counter": 0,
+              "instructions": 71,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            }
+          ]
+        },
+        {
+          "url": "http://127.0.0.1:41557/experiments/x86-guest/guest-worker.mjs",
+          "terminateCalls": 1,
+          "posted": [
+            {
+              "command": "boot",
+              "id": "1b809f74-c18b-4d1d-9fb8-672accedf131",
+              "snapshotBytes": null
+            },
+            {
+              "command": "input",
+              "id": "df39406c-4891-4350-a074-b8e291ad284d",
+              "snapshotBytes": null
+            },
+            {
+              "command": "pause",
+              "id": "f7d61c82-11b0-4fe2-83f2-9d140d451a0e",
+              "snapshotBytes": null
+            },
+            {
+              "command": "snapshot",
+              "id": "77f33d58-0fc8-44b2-aab4-53a25e2bf0d1",
+              "snapshotBytes": null
+            }
+          ],
+          "messages": [
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "1b809f74-c18b-4d1d-9fb8-672accedf131",
+              "workerId": "62c77037-e96b-41e6-bbd5-dde79308a1e4",
+              "state": "RUNNING",
+              "counter": 0,
+              "instructions": 71,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "df39406c-4891-4350-a074-b8e291ad284d",
+              "workerId": "62c77037-e96b-41e6-bbd5-dde79308a1e4",
+              "state": "RUNNING",
+              "counter": 2,
+              "instructions": 148,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "f7d61c82-11b0-4fe2-83f2-9d140d451a0e",
+              "workerId": "62c77037-e96b-41e6-bbd5-dde79308a1e4",
+              "state": "PAUSED",
+              "counter": 2,
+              "instructions": 148,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "77f33d58-0fc8-44b2-aab4-53a25e2bf0d1",
+              "workerId": "62c77037-e96b-41e6-bbd5-dde79308a1e4",
+              "state": "PAUSED",
+              "counter": 2,
+              "instructions": 148,
+              "error": null,
+              "snapshotBytes": 4382676,
+              "snapshotSha256": "6645088978b775bc4eab2af58e907bdd2d321a34d57bd253b2753dd99ec790da"
+            }
+          ]
+        },
+        {
+          "url": "http://127.0.0.1:41557/experiments/x86-guest/guest-worker.mjs",
+          "terminateCalls": 1,
+          "posted": [
+            {
+              "command": "boot",
+              "id": "92bcf752-4f54-4e7a-9f05-7a2641a7a0f6",
+              "snapshotBytes": null
+            }
+          ],
+          "messages": [
+            {
+              "trusted": true,
+              "type": "error",
+              "id": "92bcf752-4f54-4e7a-9f05-7a2641a7a0f6",
+              "workerId": "293047c8-fd52-4d8c-bde8-ae8351edc18d",
+              "state": null,
+              "counter": null,
+              "instructions": null,
+              "error": "asset-integrity-rejected",
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            }
+          ]
+        },
+        {
+          "url": "http://127.0.0.1:41557/experiments/x86-guest/guest-worker.mjs",
+          "terminateCalls": 1,
+          "posted": [
+            {
+              "command": "boot",
+              "id": "e952d4c8-ae1d-4899-8506-522f2599c5a7",
+              "snapshotBytes": null
+            }
+          ],
+          "messages": []
+        },
+        {
+          "url": "http://127.0.0.1:41557/experiments/x86-guest/guest-worker.mjs",
+          "terminateCalls": 1,
+          "posted": [
+            {
+              "command": "boot",
+              "id": "4b13971e-480f-43c1-861a-282230cebbe2",
+              "snapshotBytes": null
+            }
+          ],
+          "messages": [
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "4b13971e-480f-43c1-861a-282230cebbe2",
+              "workerId": "add2e029-b303-4ac5-8cae-d73afad80a0e",
+              "state": "RUNNING",
+              "counter": 0,
+              "instructions": 71,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            }
+          ]
+        },
+        {
+          "url": "http://127.0.0.1:41557/experiments/x86-guest/guest-worker.mjs",
+          "terminateCalls": 1,
+          "posted": [
+            {
+              "command": "boot",
+              "id": "56218048-be83-4810-83a5-176d82975d63",
+              "snapshotBytes": null
+            }
+          ],
+          "messages": []
+        },
+        {
+          "url": "http://127.0.0.1:41557/experiments/x86-guest/guest-worker.mjs",
+          "terminateCalls": 1,
+          "posted": [
+            {
+              "command": "boot",
+              "id": "d9883582-f697-4f7a-8405-4137b7976444",
+              "snapshotBytes": null
+            },
+            {
+              "command": "input",
+              "id": "399e5df9-ffe0-4bd1-87e4-f37304045022",
+              "snapshotBytes": null
+            }
+          ],
+          "messages": [
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "d9883582-f697-4f7a-8405-4137b7976444",
+              "workerId": "6c22601d-e14e-4345-9f7f-d53b14a153a9",
+              "state": "RUNNING",
+              "counter": 0,
+              "instructions": 71,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "399e5df9-ffe0-4bd1-87e4-f37304045022",
+              "workerId": "6c22601d-e14e-4345-9f7f-d53b14a153a9",
+              "state": "RUNNING",
+              "counter": 0,
+              "instructions": 116,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            }
+          ]
+        }
+      ],
+      "http": [
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/style.css",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/main.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/controller.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/contract.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/guest-worker.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/vendor/libv86.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/contract.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/owned-counter.rom",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/vendor/v86.wasm",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/guest-worker.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/vendor/libv86.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/contract.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/owned-counter.rom",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/vendor/v86.wasm",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/guest-worker.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/vendor/libv86.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/contract.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/owned-counter.rom",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/vendor/v86.wasm",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/guest-worker.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/vendor/libv86.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/contract.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/owned-counter.rom",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/vendor/v86.wasm",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/guest-worker.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/vendor/libv86.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/contract.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/owned-counter.rom",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/vendor/v86.wasm",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/guest-worker.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/vendor/libv86.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/contract.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/owned-counter.rom",
+          "status": 200,
+          "closed": true,
+          "fixture": "actual-corrupt-owned-response"
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/guest-worker.mjs",
+          "status": 200,
+          "closed": true,
+          "fixture": "actual-held-owned-response",
+          "releasedAfterClose": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/guest-worker.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/vendor/libv86.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/contract.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/owned-counter.rom",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/vendor/v86.wasm",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/guest-worker.mjs",
+          "status": 200,
+          "closed": true,
+          "fixture": "actual-held-owned-response",
+          "releasedAfterClose": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/guest-worker.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/vendor/libv86.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/contract.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/owned-counter.rom",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/vendor/v86.wasm",
+          "status": 200,
+          "closed": true
+        }
+      ],
+      "assertions": 62
+    },
+    {
+      "engine": "firefox",
+      "status": "passed",
+      "phase": "actual-15000ms-deadline",
+      "pageErrors": [],
+      "console": [],
+      "offOriginRequests": [],
+      "nonGetRequests": [],
+      "observations": [
+        {
+          "phase": "two-real-guests-and-native-restore",
+          "guests": [
+            {
+              "id": "3e090dcb-cb7b-4e67-8fe3-0e04cebf2a57",
+              "generation": "ceebe380-2202-45aa-93f4-94fcf2284317",
+              "workerId": "56a592c6-e775-4508-9011-0947f7756a05",
+              "state": "PAUSED",
+              "busy": false,
+              "error": null,
+              "observation": {
+                "type": "result",
+                "id": "dc70b541-f2ce-4a38-81e1-49510dbc0d91",
+                "instanceId": "3e090dcb-cb7b-4e67-8fe3-0e04cebf2a57",
+                "generation": "ceebe380-2202-45aa-93f4-94fcf2284317",
+                "workerId": "56a592c6-e775-4508-9011-0947f7756a05",
+                "state": "PAUSED",
+                "running": false,
+                "counter": 2,
+                "instructions": 252,
+                "stdout": "WUT-X86 READY\nCOUNT=1\nCOUNT=2\nCOUNT=3\nCOUNT=2\n",
+                "serialLines": 5,
+                "backend": "wasm",
+                "wasmSha256": "89743e8a7cceb91f8a702b0bd84b975711e7feacff7803f577cde3cb4087502a",
+                "romSha256": "87d07d6a60b52727f051faa131a9e8bebe6c5d78385fcb95d03d8b89a12accff",
+                "guestMemoryConfiguredBytes": 8388608,
+                "diskConfiguredBytes": 1048576,
+                "networkRelayConfigured": false
+              },
+              "snapshot": {
+                "bytes": 4382676,
+                "sha256": "4ad2a892189a203d3941ca879e09310cf34d518378cae82af57588c1b864587c",
+                "counter": 2
+              }
+            },
+            {
+              "id": "7bc0431a-6117-4cb4-b523-796a13fb5dae",
+              "generation": "6c0fd7e9-b499-4ee5-8c90-6c510b5df0a1",
+              "workerId": "57b01948-840a-4337-871e-db80b21dc385",
+              "state": "RUNNING",
+              "busy": false,
+              "error": null,
+              "observation": {
+                "type": "result",
+                "id": "ffec5a23-8e89-450e-9b19-a2a80d8c3e92",
+                "instanceId": "7bc0431a-6117-4cb4-b523-796a13fb5dae",
+                "generation": "6c0fd7e9-b499-4ee5-8c90-6c510b5df0a1",
+                "workerId": "57b01948-840a-4337-871e-db80b21dc385",
+                "state": "RUNNING",
+                "running": true,
+                "counter": 5,
+                "instructions": 296,
+                "stdout": "WUT-X86 READY\nCOUNT=1\nCOUNT=2\nCOUNT=3\nCOUNT=4\nCOUNT=5\n",
+                "serialLines": 6,
+                "backend": "wasm",
+                "wasmSha256": "89743e8a7cceb91f8a702b0bd84b975711e7feacff7803f577cde3cb4087502a",
+                "romSha256": "87d07d6a60b52727f051faa131a9e8bebe6c5d78385fcb95d03d8b89a12accff",
+                "guestMemoryConfiguredBytes": 8388608,
+                "diskConfiguredBytes": 1048576,
+                "networkRelayConfigured": false
+              },
+              "snapshot": null
+            }
+          ],
+          "nativeWorkers": [
+            {
+              "url": "http://127.0.0.1:44461/experiments/x86-guest/guest-worker.mjs",
+              "terminateCalls": 0,
+              "posted": [
+                {
+                  "command": "boot",
+                  "id": "a1bf010e-63cc-4251-b65b-123c8113b5e8",
+                  "snapshotBytes": null
+                },
+                {
+                  "command": "input",
+                  "id": "71036e2e-a297-435d-ba8c-5af61c134e53",
+                  "snapshotBytes": null
+                },
+                {
+                  "command": "input",
+                  "id": "a386d0e4-309e-46e8-b5c0-9c4754d4c530",
+                  "snapshotBytes": null
+                },
+                {
+                  "command": "pause",
+                  "id": "2294e686-2bec-4c40-86ab-5b87596816c7",
+                  "snapshotBytes": null
+                },
+                {
+                  "command": "inspect",
+                  "id": "828c2a40-d573-42ab-a148-572de9f0546c",
+                  "snapshotBytes": null
+                },
+                {
+                  "command": "snapshot",
+                  "id": "013dc5de-ce3c-4b61-a83d-c10a4396eb97",
+                  "snapshotBytes": null
+                },
+                {
+                  "command": "resume",
+                  "id": "99975b51-d748-4679-b90d-fef16d0efaa7",
+                  "snapshotBytes": null
+                },
+                {
+                  "command": "input",
+                  "id": "4c33c724-966d-451d-ac5a-540409aa62d5",
+                  "snapshotBytes": null
+                },
+                {
+                  "command": "pause",
+                  "id": "8f0f9830-4b91-4b94-9bf0-0dd2a3734eb5",
+                  "snapshotBytes": null
+                },
+                {
+                  "command": "restore",
+                  "id": "b357e177-215f-4dda-9c48-658ab0807979",
+                  "snapshotBytes": 4382676
+                },
+                {
+                  "command": "resume",
+                  "id": "ab593f9c-5263-42a8-93f6-a10ac6b7a8a5",
+                  "snapshotBytes": null
+                },
+                {
+                  "command": "input",
+                  "id": "52f87914-1191-4045-9af5-c29a15cf3b8e",
+                  "snapshotBytes": null
+                },
+                {
+                  "command": "pause",
+                  "id": "dc70b541-f2ce-4a38-81e1-49510dbc0d91",
+                  "snapshotBytes": null
+                }
+              ],
+              "messages": [
+                {
+                  "trusted": true,
+                  "type": "result",
+                  "id": "a1bf010e-63cc-4251-b65b-123c8113b5e8",
+                  "workerId": "56a592c6-e775-4508-9011-0947f7756a05",
+                  "state": "RUNNING",
+                  "counter": 0,
+                  "instructions": 71,
+                  "error": null,
+                  "snapshotBytes": null,
+                  "snapshotSha256": null
+                },
+                {
+                  "trusted": true,
+                  "type": "result",
+                  "id": "71036e2e-a297-435d-ba8c-5af61c134e53",
+                  "workerId": "56a592c6-e775-4508-9011-0947f7756a05",
+                  "state": "RUNNING",
+                  "counter": 1,
+                  "instructions": 116,
+                  "error": null,
+                  "snapshotBytes": null,
+                  "snapshotSha256": null
+                },
+                {
+                  "trusted": true,
+                  "type": "result",
+                  "id": "a386d0e4-309e-46e8-b5c0-9c4754d4c530",
+                  "workerId": "56a592c6-e775-4508-9011-0947f7756a05",
+                  "state": "RUNNING",
+                  "counter": 2,
+                  "instructions": 161,
+                  "error": null,
+                  "snapshotBytes": null,
+                  "snapshotSha256": null
+                },
+                {
+                  "trusted": true,
+                  "type": "result",
+                  "id": "2294e686-2bec-4c40-86ab-5b87596816c7",
+                  "workerId": "56a592c6-e775-4508-9011-0947f7756a05",
+                  "state": "PAUSED",
+                  "counter": 2,
+                  "instructions": 161,
+                  "error": null,
+                  "snapshotBytes": null,
+                  "snapshotSha256": null
+                },
+                {
+                  "trusted": true,
+                  "type": "result",
+                  "id": "828c2a40-d573-42ab-a148-572de9f0546c",
+                  "workerId": "56a592c6-e775-4508-9011-0947f7756a05",
+                  "state": "PAUSED",
+                  "counter": 2,
+                  "instructions": 161,
+                  "error": null,
+                  "snapshotBytes": null,
+                  "snapshotSha256": null
+                },
+                {
+                  "trusted": true,
+                  "type": "result",
+                  "id": "013dc5de-ce3c-4b61-a83d-c10a4396eb97",
+                  "workerId": "56a592c6-e775-4508-9011-0947f7756a05",
+                  "state": "PAUSED",
+                  "counter": 2,
+                  "instructions": 161,
+                  "error": null,
+                  "snapshotBytes": 4382676,
+                  "snapshotSha256": "4ad2a892189a203d3941ca879e09310cf34d518378cae82af57588c1b864587c"
+                },
+                {
+                  "trusted": true,
+                  "type": "result",
+                  "id": "99975b51-d748-4679-b90d-fef16d0efaa7",
+                  "workerId": "56a592c6-e775-4508-9011-0947f7756a05",
+                  "state": "RUNNING",
+                  "counter": 2,
+                  "instructions": 161,
+                  "error": null,
+                  "snapshotBytes": null,
+                  "snapshotSha256": null
+                },
+                {
+                  "trusted": true,
+                  "type": "result",
+                  "id": "4c33c724-966d-451d-ac5a-540409aa62d5",
+                  "workerId": "56a592c6-e775-4508-9011-0947f7756a05",
+                  "state": "RUNNING",
+                  "counter": 3,
+                  "instructions": 206,
+                  "error": null,
+                  "snapshotBytes": null,
+                  "snapshotSha256": null
+                },
+                {
+                  "trusted": true,
+                  "type": "result",
+                  "id": "8f0f9830-4b91-4b94-9bf0-0dd2a3734eb5",
+                  "workerId": "56a592c6-e775-4508-9011-0947f7756a05",
+                  "state": "PAUSED",
+                  "counter": 3,
+                  "instructions": 206,
+                  "error": null,
+                  "snapshotBytes": null,
+                  "snapshotSha256": null
+                },
+                {
+                  "trusted": true,
+                  "type": "result",
+                  "id": "b357e177-215f-4dda-9c48-658ab0807979",
+                  "workerId": "56a592c6-e775-4508-9011-0947f7756a05",
+                  "state": "PAUSED",
+                  "counter": 2,
+                  "instructions": 206,
+                  "error": null,
+                  "snapshotBytes": null,
+                  "snapshotSha256": null
+                },
+                {
+                  "trusted": true,
+                  "type": "result",
+                  "id": "ab593f9c-5263-42a8-93f6-a10ac6b7a8a5",
+                  "workerId": "56a592c6-e775-4508-9011-0947f7756a05",
+                  "state": "RUNNING",
+                  "counter": 2,
+                  "instructions": 206,
+                  "error": null,
+                  "snapshotBytes": null,
+                  "snapshotSha256": null
+                },
+                {
+                  "trusted": true,
+                  "type": "result",
+                  "id": "52f87914-1191-4045-9af5-c29a15cf3b8e",
+                  "workerId": "56a592c6-e775-4508-9011-0947f7756a05",
+                  "state": "RUNNING",
+                  "counter": 2,
+                  "instructions": 252,
+                  "error": null,
+                  "snapshotBytes": null,
+                  "snapshotSha256": null
+                },
+                {
+                  "trusted": true,
+                  "type": "result",
+                  "id": "dc70b541-f2ce-4a38-81e1-49510dbc0d91",
+                  "workerId": "56a592c6-e775-4508-9011-0947f7756a05",
+                  "state": "PAUSED",
+                  "counter": 2,
+                  "instructions": 252,
+                  "error": null,
+                  "snapshotBytes": null,
+                  "snapshotSha256": null
+                }
+              ]
+            },
+            {
+              "url": "http://127.0.0.1:44461/experiments/x86-guest/guest-worker.mjs",
+              "terminateCalls": 0,
+              "posted": [
+                {
+                  "command": "boot",
+                  "id": "93a1cff2-2b18-4cb3-866a-368dffe005f3",
+                  "snapshotBytes": null
+                },
+                {
+                  "command": "input",
+                  "id": "1dea6814-9179-43c1-9055-7f44458dcae7",
+                  "snapshotBytes": null
+                },
+                {
+                  "command": "input",
+                  "id": "a4a4e144-d8e5-4dca-9a75-dba4b0c24615",
+                  "snapshotBytes": null
+                },
+                {
+                  "command": "input",
+                  "id": "be321d33-baba-48ff-afd8-ef23f9fddab6",
+                  "snapshotBytes": null
+                },
+                {
+                  "command": "input",
+                  "id": "11a073a4-3122-4284-a4f9-c48eaf4ace16",
+                  "snapshotBytes": null
+                },
+                {
+                  "command": "input",
+                  "id": "a573ebde-b5d6-429c-9dba-4393891eaf54",
+                  "snapshotBytes": null
+                },
+                {
+                  "command": "inspect",
+                  "id": "ffec5a23-8e89-450e-9b19-a2a80d8c3e92",
+                  "snapshotBytes": null
+                }
+              ],
+              "messages": [
+                {
+                  "trusted": true,
+                  "type": "result",
+                  "id": "93a1cff2-2b18-4cb3-866a-368dffe005f3",
+                  "workerId": "57b01948-840a-4337-871e-db80b21dc385",
+                  "state": "RUNNING",
+                  "counter": 0,
+                  "instructions": 71,
+                  "error": null,
+                  "snapshotBytes": null,
+                  "snapshotSha256": null
+                },
+                {
+                  "trusted": true,
+                  "type": "result",
+                  "id": "1dea6814-9179-43c1-9055-7f44458dcae7",
+                  "workerId": "57b01948-840a-4337-871e-db80b21dc385",
+                  "state": "RUNNING",
+                  "counter": 1,
+                  "instructions": 116,
+                  "error": null,
+                  "snapshotBytes": null,
+                  "snapshotSha256": null
+                },
+                {
+                  "trusted": true,
+                  "type": "result",
+                  "id": "a4a4e144-d8e5-4dca-9a75-dba4b0c24615",
+                  "workerId": "57b01948-840a-4337-871e-db80b21dc385",
+                  "state": "RUNNING",
+                  "counter": 2,
+                  "instructions": 161,
+                  "error": null,
+                  "snapshotBytes": null,
+                  "snapshotSha256": null
+                },
+                {
+                  "trusted": true,
+                  "type": "result",
+                  "id": "be321d33-baba-48ff-afd8-ef23f9fddab6",
+                  "workerId": "57b01948-840a-4337-871e-db80b21dc385",
+                  "state": "RUNNING",
+                  "counter": 3,
+                  "instructions": 206,
+                  "error": null,
+                  "snapshotBytes": null,
+                  "snapshotSha256": null
+                },
+                {
+                  "trusted": true,
+                  "type": "result",
+                  "id": "11a073a4-3122-4284-a4f9-c48eaf4ace16",
+                  "workerId": "57b01948-840a-4337-871e-db80b21dc385",
+                  "state": "RUNNING",
+                  "counter": 4,
+                  "instructions": 251,
+                  "error": null,
+                  "snapshotBytes": null,
+                  "snapshotSha256": null
+                },
+                {
+                  "trusted": true,
+                  "type": "result",
+                  "id": "a573ebde-b5d6-429c-9dba-4393891eaf54",
+                  "workerId": "57b01948-840a-4337-871e-db80b21dc385",
+                  "state": "RUNNING",
+                  "counter": 5,
+                  "instructions": 296,
+                  "error": null,
+                  "snapshotBytes": null,
+                  "snapshotSha256": null
+                },
+                {
+                  "trusted": true,
+                  "type": "result",
+                  "id": "ffec5a23-8e89-450e-9b19-a2a80d8c3e92",
+                  "workerId": "57b01948-840a-4337-871e-db80b21dc385",
+                  "state": "RUNNING",
+                  "counter": 5,
+                  "instructions": 296,
+                  "error": null,
+                  "snapshotBytes": null,
+                  "snapshotSha256": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "phase": "late-native-snapshot-after-close",
+          "gate": "Only listener delivery is delayed; actual trusted event and unchanged ArrayBuffer retained.",
+          "witness": {
+            "trusted": true,
+            "bytes": 4382676,
+            "counter": 2,
+            "sha256": "03918900f73556a97462b07362f8eb1a7452b6f8159298fa9e340d8e4374f80d"
+          },
+          "result": {
+            "status": "rejected",
+            "error": "guest-closed"
+          },
+          "after": [],
+          "publishesBeforeRelease": 2,
+          "publishesAfterRelease": 2,
+          "termination": 1
+        },
+        {
+          "phase": "corrupt-owned-rom",
+          "result": {
+            "id": "4859deaa-e1e4-4a26-bd69-1bb8b1b11057",
+            "generation": "ddf79461-159b-4d0d-8438-19cb46c8b94e",
+            "workerId": null,
+            "state": "FAILED",
+            "busy": false,
+            "error": "asset-integrity-rejected",
+            "observation": null,
+            "snapshot": null
+          }
+        },
+        {
+          "phase": "actual-15000ms-deadline",
+          "hostElapsedMs": 15446.668029,
+          "pageElapsedMs": 15446,
+          "result": {
+            "id": "d190b36d-beca-4aaa-b3af-b02076fcd4cf",
+            "generation": "d860222a-6f57-4a1d-8a6b-77abed3ed71f",
+            "workerId": null,
+            "state": "FAILED",
+            "busy": false,
+            "error": "guest-operation-deadline",
+            "observation": null,
+            "snapshot": null
+          }
+        }
+      ],
+      "version": "153.0",
+      "layout": {
+        "width": 1100,
+        "scrollWidth": 1100,
+        "heights": [
+          45,
+          44.80000305175781,
+          44.80000305175781,
+          44.80000305175781,
+          44.79998779296875,
+          44.79998779296875,
+          44.79998779296875,
+          44.79998779296875,
+          44.79998779296875,
+          44.80000305175781,
+          44.80000305175781,
+          44.80000305175781,
+          44.80000305175781,
+          45.30000305175781,
+          44.79998779296875,
+          44.79998779296875,
+          44.79998779296875,
+          44.79998779296875,
+          44.79998779296875,
+          44.80000305175781,
+          44.80000305175781,
+          44.80000305175781,
+          44.80000305175781,
+          45.29998779296875
+        ],
+        "externalCss": "rgba(0, 0, 0, 0)",
+        "guestColumns": "522px 522px"
+      },
+      "nativeWorkers": [
+        {
+          "url": "http://127.0.0.1:44461/experiments/x86-guest/guest-worker.mjs",
+          "terminateCalls": 1,
+          "posted": [
+            {
+              "command": "boot",
+              "id": "a1bf010e-63cc-4251-b65b-123c8113b5e8",
+              "snapshotBytes": null
+            },
+            {
+              "command": "input",
+              "id": "71036e2e-a297-435d-ba8c-5af61c134e53",
+              "snapshotBytes": null
+            },
+            {
+              "command": "input",
+              "id": "a386d0e4-309e-46e8-b5c0-9c4754d4c530",
+              "snapshotBytes": null
+            },
+            {
+              "command": "pause",
+              "id": "2294e686-2bec-4c40-86ab-5b87596816c7",
+              "snapshotBytes": null
+            },
+            {
+              "command": "inspect",
+              "id": "828c2a40-d573-42ab-a148-572de9f0546c",
+              "snapshotBytes": null
+            },
+            {
+              "command": "snapshot",
+              "id": "013dc5de-ce3c-4b61-a83d-c10a4396eb97",
+              "snapshotBytes": null
+            },
+            {
+              "command": "resume",
+              "id": "99975b51-d748-4679-b90d-fef16d0efaa7",
+              "snapshotBytes": null
+            },
+            {
+              "command": "input",
+              "id": "4c33c724-966d-451d-ac5a-540409aa62d5",
+              "snapshotBytes": null
+            },
+            {
+              "command": "pause",
+              "id": "8f0f9830-4b91-4b94-9bf0-0dd2a3734eb5",
+              "snapshotBytes": null
+            },
+            {
+              "command": "restore",
+              "id": "b357e177-215f-4dda-9c48-658ab0807979",
+              "snapshotBytes": 4382676
+            },
+            {
+              "command": "resume",
+              "id": "ab593f9c-5263-42a8-93f6-a10ac6b7a8a5",
+              "snapshotBytes": null
+            },
+            {
+              "command": "input",
+              "id": "52f87914-1191-4045-9af5-c29a15cf3b8e",
+              "snapshotBytes": null
+            },
+            {
+              "command": "pause",
+              "id": "dc70b541-f2ce-4a38-81e1-49510dbc0d91",
+              "snapshotBytes": null
+            }
+          ],
+          "messages": [
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "a1bf010e-63cc-4251-b65b-123c8113b5e8",
+              "workerId": "56a592c6-e775-4508-9011-0947f7756a05",
+              "state": "RUNNING",
+              "counter": 0,
+              "instructions": 71,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "71036e2e-a297-435d-ba8c-5af61c134e53",
+              "workerId": "56a592c6-e775-4508-9011-0947f7756a05",
+              "state": "RUNNING",
+              "counter": 1,
+              "instructions": 116,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "a386d0e4-309e-46e8-b5c0-9c4754d4c530",
+              "workerId": "56a592c6-e775-4508-9011-0947f7756a05",
+              "state": "RUNNING",
+              "counter": 2,
+              "instructions": 161,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "2294e686-2bec-4c40-86ab-5b87596816c7",
+              "workerId": "56a592c6-e775-4508-9011-0947f7756a05",
+              "state": "PAUSED",
+              "counter": 2,
+              "instructions": 161,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "828c2a40-d573-42ab-a148-572de9f0546c",
+              "workerId": "56a592c6-e775-4508-9011-0947f7756a05",
+              "state": "PAUSED",
+              "counter": 2,
+              "instructions": 161,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "013dc5de-ce3c-4b61-a83d-c10a4396eb97",
+              "workerId": "56a592c6-e775-4508-9011-0947f7756a05",
+              "state": "PAUSED",
+              "counter": 2,
+              "instructions": 161,
+              "error": null,
+              "snapshotBytes": 4382676,
+              "snapshotSha256": "4ad2a892189a203d3941ca879e09310cf34d518378cae82af57588c1b864587c"
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "99975b51-d748-4679-b90d-fef16d0efaa7",
+              "workerId": "56a592c6-e775-4508-9011-0947f7756a05",
+              "state": "RUNNING",
+              "counter": 2,
+              "instructions": 161,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "4c33c724-966d-451d-ac5a-540409aa62d5",
+              "workerId": "56a592c6-e775-4508-9011-0947f7756a05",
+              "state": "RUNNING",
+              "counter": 3,
+              "instructions": 206,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "8f0f9830-4b91-4b94-9bf0-0dd2a3734eb5",
+              "workerId": "56a592c6-e775-4508-9011-0947f7756a05",
+              "state": "PAUSED",
+              "counter": 3,
+              "instructions": 206,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "b357e177-215f-4dda-9c48-658ab0807979",
+              "workerId": "56a592c6-e775-4508-9011-0947f7756a05",
+              "state": "PAUSED",
+              "counter": 2,
+              "instructions": 206,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "ab593f9c-5263-42a8-93f6-a10ac6b7a8a5",
+              "workerId": "56a592c6-e775-4508-9011-0947f7756a05",
+              "state": "RUNNING",
+              "counter": 2,
+              "instructions": 206,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "52f87914-1191-4045-9af5-c29a15cf3b8e",
+              "workerId": "56a592c6-e775-4508-9011-0947f7756a05",
+              "state": "RUNNING",
+              "counter": 2,
+              "instructions": 252,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "dc70b541-f2ce-4a38-81e1-49510dbc0d91",
+              "workerId": "56a592c6-e775-4508-9011-0947f7756a05",
+              "state": "PAUSED",
+              "counter": 2,
+              "instructions": 252,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            }
+          ]
+        },
+        {
+          "url": "http://127.0.0.1:44461/experiments/x86-guest/guest-worker.mjs",
+          "terminateCalls": 1,
+          "posted": [
+            {
+              "command": "boot",
+              "id": "93a1cff2-2b18-4cb3-866a-368dffe005f3",
+              "snapshotBytes": null
+            },
+            {
+              "command": "input",
+              "id": "1dea6814-9179-43c1-9055-7f44458dcae7",
+              "snapshotBytes": null
+            },
+            {
+              "command": "input",
+              "id": "a4a4e144-d8e5-4dca-9a75-dba4b0c24615",
+              "snapshotBytes": null
+            },
+            {
+              "command": "input",
+              "id": "be321d33-baba-48ff-afd8-ef23f9fddab6",
+              "snapshotBytes": null
+            },
+            {
+              "command": "input",
+              "id": "11a073a4-3122-4284-a4f9-c48eaf4ace16",
+              "snapshotBytes": null
+            },
+            {
+              "command": "input",
+              "id": "a573ebde-b5d6-429c-9dba-4393891eaf54",
+              "snapshotBytes": null
+            },
+            {
+              "command": "inspect",
+              "id": "ffec5a23-8e89-450e-9b19-a2a80d8c3e92",
+              "snapshotBytes": null
+            },
+            {
+              "command": "input",
+              "id": "4a8286fa-8794-4ce8-be10-ab2be3f2450c",
+              "snapshotBytes": null
+            }
+          ],
+          "messages": [
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "93a1cff2-2b18-4cb3-866a-368dffe005f3",
+              "workerId": "57b01948-840a-4337-871e-db80b21dc385",
+              "state": "RUNNING",
+              "counter": 0,
+              "instructions": 71,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "1dea6814-9179-43c1-9055-7f44458dcae7",
+              "workerId": "57b01948-840a-4337-871e-db80b21dc385",
+              "state": "RUNNING",
+              "counter": 1,
+              "instructions": 116,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "a4a4e144-d8e5-4dca-9a75-dba4b0c24615",
+              "workerId": "57b01948-840a-4337-871e-db80b21dc385",
+              "state": "RUNNING",
+              "counter": 2,
+              "instructions": 161,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "be321d33-baba-48ff-afd8-ef23f9fddab6",
+              "workerId": "57b01948-840a-4337-871e-db80b21dc385",
+              "state": "RUNNING",
+              "counter": 3,
+              "instructions": 206,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "11a073a4-3122-4284-a4f9-c48eaf4ace16",
+              "workerId": "57b01948-840a-4337-871e-db80b21dc385",
+              "state": "RUNNING",
+              "counter": 4,
+              "instructions": 251,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "a573ebde-b5d6-429c-9dba-4393891eaf54",
+              "workerId": "57b01948-840a-4337-871e-db80b21dc385",
+              "state": "RUNNING",
+              "counter": 5,
+              "instructions": 296,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "ffec5a23-8e89-450e-9b19-a2a80d8c3e92",
+              "workerId": "57b01948-840a-4337-871e-db80b21dc385",
+              "state": "RUNNING",
+              "counter": 5,
+              "instructions": 296,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "4a8286fa-8794-4ce8-be10-ab2be3f2450c",
+              "workerId": "57b01948-840a-4337-871e-db80b21dc385",
+              "state": "RUNNING",
+              "counter": 5,
+              "instructions": 342,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            }
+          ]
+        },
+        {
+          "url": "http://127.0.0.1:44461/experiments/x86-guest/guest-worker.mjs",
+          "terminateCalls": 1,
+          "posted": [
+            {
+              "command": "boot",
+              "id": "c4da8fa3-f4a0-4abc-8913-77bfeaa212b3",
+              "snapshotBytes": null
+            }
+          ],
+          "messages": [
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "c4da8fa3-f4a0-4abc-8913-77bfeaa212b3",
+              "workerId": "36bea4a8-b1c4-4197-be3b-34646fa1baab",
+              "state": "RUNNING",
+              "counter": 0,
+              "instructions": 71,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            }
+          ]
+        },
+        {
+          "url": "http://127.0.0.1:44461/experiments/x86-guest/guest-worker.mjs",
+          "terminateCalls": 1,
+          "posted": [
+            {
+              "command": "boot",
+              "id": "33e0fc4c-d5e8-4d17-9252-830fdfaf1644",
+              "snapshotBytes": null
+            }
+          ],
+          "messages": [
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "33e0fc4c-d5e8-4d17-9252-830fdfaf1644",
+              "workerId": "9aefc81a-d0a9-40d8-93ac-d20c4b17e71b",
+              "state": "RUNNING",
+              "counter": 0,
+              "instructions": 71,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            }
+          ]
+        },
+        {
+          "url": "http://127.0.0.1:44461/experiments/x86-guest/guest-worker.mjs",
+          "terminateCalls": 1,
+          "posted": [
+            {
+              "command": "boot",
+              "id": "eaecc179-eebf-4771-b12d-5779968da5af",
+              "snapshotBytes": null
+            },
+            {
+              "command": "input",
+              "id": "f154dc6f-e2b4-477e-868a-54dbcb829e96",
+              "snapshotBytes": null
+            },
+            {
+              "command": "pause",
+              "id": "779cde41-1e0c-40fc-a203-5387b5c8e8c1",
+              "snapshotBytes": null
+            },
+            {
+              "command": "snapshot",
+              "id": "73eb1cc3-45d2-40a7-b208-ff8b41bc1646",
+              "snapshotBytes": null
+            }
+          ],
+          "messages": [
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "eaecc179-eebf-4771-b12d-5779968da5af",
+              "workerId": "f6a2f3b3-1233-4d5e-bcc0-ed628b302343",
+              "state": "RUNNING",
+              "counter": 0,
+              "instructions": 71,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "f154dc6f-e2b4-477e-868a-54dbcb829e96",
+              "workerId": "f6a2f3b3-1233-4d5e-bcc0-ed628b302343",
+              "state": "RUNNING",
+              "counter": 2,
+              "instructions": 148,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "779cde41-1e0c-40fc-a203-5387b5c8e8c1",
+              "workerId": "f6a2f3b3-1233-4d5e-bcc0-ed628b302343",
+              "state": "PAUSED",
+              "counter": 2,
+              "instructions": 148,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "73eb1cc3-45d2-40a7-b208-ff8b41bc1646",
+              "workerId": "f6a2f3b3-1233-4d5e-bcc0-ed628b302343",
+              "state": "PAUSED",
+              "counter": 2,
+              "instructions": 148,
+              "error": null,
+              "snapshotBytes": 4382676,
+              "snapshotSha256": "03918900f73556a97462b07362f8eb1a7452b6f8159298fa9e340d8e4374f80d"
+            }
+          ]
+        },
+        {
+          "url": "http://127.0.0.1:44461/experiments/x86-guest/guest-worker.mjs",
+          "terminateCalls": 1,
+          "posted": [
+            {
+              "command": "boot",
+              "id": "b7f83ad9-0fe8-4eaf-a702-e27b4de3d607",
+              "snapshotBytes": null
+            }
+          ],
+          "messages": [
+            {
+              "trusted": true,
+              "type": "error",
+              "id": "b7f83ad9-0fe8-4eaf-a702-e27b4de3d607",
+              "workerId": "8676e197-cc93-4824-9664-473bd8077ca3",
+              "state": null,
+              "counter": null,
+              "instructions": null,
+              "error": "asset-integrity-rejected",
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            }
+          ]
+        },
+        {
+          "url": "http://127.0.0.1:44461/experiments/x86-guest/guest-worker.mjs",
+          "terminateCalls": 1,
+          "posted": [
+            {
+              "command": "boot",
+              "id": "f981fad8-d9fa-4f55-b087-7f1a32f8fb63",
+              "snapshotBytes": null
+            }
+          ],
+          "messages": []
+        },
+        {
+          "url": "http://127.0.0.1:44461/experiments/x86-guest/guest-worker.mjs",
+          "terminateCalls": 1,
+          "posted": [
+            {
+              "command": "boot",
+              "id": "48ecd3c3-115f-4edf-a7c9-d15d3db8d790",
+              "snapshotBytes": null
+            }
+          ],
+          "messages": [
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "48ecd3c3-115f-4edf-a7c9-d15d3db8d790",
+              "workerId": "b6b3d9ef-1a10-4291-8238-dae4967e923f",
+              "state": "RUNNING",
+              "counter": 0,
+              "instructions": 71,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            }
+          ]
+        },
+        {
+          "url": "http://127.0.0.1:44461/experiments/x86-guest/guest-worker.mjs",
+          "terminateCalls": 1,
+          "posted": [
+            {
+              "command": "boot",
+              "id": "d663381e-13c1-469e-9b0a-fcbd2fb7bf93",
+              "snapshotBytes": null
+            }
+          ],
+          "messages": []
+        },
+        {
+          "url": "http://127.0.0.1:44461/experiments/x86-guest/guest-worker.mjs",
+          "terminateCalls": 1,
+          "posted": [
+            {
+              "command": "boot",
+              "id": "99d8a303-0779-4a2d-bf91-8472e1cee4f5",
+              "snapshotBytes": null
+            },
+            {
+              "command": "input",
+              "id": "bf103362-ee05-463f-a72e-fd27879e0101",
+              "snapshotBytes": null
+            }
+          ],
+          "messages": [
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "99d8a303-0779-4a2d-bf91-8472e1cee4f5",
+              "workerId": "779dcddd-f497-4bd1-80a1-7903981b1fd3",
+              "state": "RUNNING",
+              "counter": 0,
+              "instructions": 71,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            },
+            {
+              "trusted": true,
+              "type": "result",
+              "id": "bf103362-ee05-463f-a72e-fd27879e0101",
+              "workerId": "779dcddd-f497-4bd1-80a1-7903981b1fd3",
+              "state": "RUNNING",
+              "counter": 0,
+              "instructions": 116,
+              "error": null,
+              "snapshotBytes": null,
+              "snapshotSha256": null
+            }
+          ]
+        }
+      ],
+      "http": [
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/style.css",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/main.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/controller.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/contract.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/icon.svg",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/guest-worker.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/vendor/libv86.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/contract.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/owned-counter.rom",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/vendor/v86.wasm",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/guest-worker.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/vendor/libv86.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/contract.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/owned-counter.rom",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/vendor/v86.wasm",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/guest-worker.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/vendor/libv86.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/contract.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/owned-counter.rom",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/vendor/v86.wasm",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/guest-worker.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/vendor/libv86.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/contract.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/owned-counter.rom",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/vendor/v86.wasm",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/guest-worker.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/vendor/libv86.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/contract.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/owned-counter.rom",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/vendor/v86.wasm",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/guest-worker.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/vendor/libv86.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/contract.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/owned-counter.rom",
+          "status": 200,
+          "closed": true,
+          "fixture": "actual-corrupt-owned-response"
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/guest-worker.mjs",
+          "status": 200,
+          "closed": true,
+          "fixture": "actual-held-owned-response",
+          "releasedAfterClose": false
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/vendor/libv86.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/contract.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/guest-worker.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/vendor/libv86.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/contract.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/owned-counter.rom",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/vendor/v86.wasm",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/guest-worker.mjs",
+          "status": 200,
+          "closed": true,
+          "fixture": "actual-held-owned-response",
+          "releasedAfterClose": false
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/vendor/libv86.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/contract.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/guest-worker.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/vendor/libv86.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/contract.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/owned-counter.rom",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/vendor/v86.wasm",
+          "status": 200,
+          "closed": true
+        }
+      ],
+      "assertions": 62
+    },
+    {
+      "engine": "webkit",
+      "status": "failed",
+      "phase": "startup",
+      "pageErrors": [],
+      "console": [
+        {
+          "phase": "startup",
+          "type": "error",
+          "text": "Failed to load resource",
+          "location": {
+            "url": "blob:http://127.0.0.1:41229/c728998f-d255-4f01-810a-61abc6548959",
+            "line": 0,
+            "column": 0,
+            "lineNumber": 0,
+            "columnNumber": 0
+          }
+        }
+      ],
+      "offOriginRequests": [],
+      "nonGetRequests": [],
+      "observations": [],
+      "version": "26.5",
+      "error": "Error: test-observation-deadline: first real x86 boot\n    at wait (file:///workspace/scratch/42faeb953c7a/Wut-Browser-web-x86-guest/web/experiments/x86-guest/test-browser.mjs:19:138)\n    at async file:///workspace/scratch/42faeb953c7a/Wut-Browser-web-x86-guest/web/experiments/x86-guest/test-browser.mjs:71:46",
+      "nativeWorkers": [
+        {
+          "url": "http://127.0.0.1:41229/experiments/x86-guest/guest-worker.mjs",
+          "terminateCalls": 1,
+          "posted": [
+            {
+              "command": "boot",
+              "id": "915929cb-9183-4084-b467-36782f8ada88",
+              "snapshotBytes": null
+            }
+          ],
+          "messages": []
+        }
+      ],
+      "lastUi": "WUT · OWNED EXPERIMENT\n\nทดลองรันโปรแกรม x86 ของ Wut\nภาษา\n\nรันเฉพาะโปรแกรมตัวนับ 16 บิตที่ Wut เขียนเองบน CPU x86 จำลอง ไม่ใช่ Android, APK, Roblox หรือเกมภายนอก ไม่มีระบบอัปโหลดโค้ดหรืออิมเมจระบบปฏิบัติการ จำกัดสองอินสแตนซ์สำหรับต้นแบบนี้ ไม่เกี่ยวกับจำนวนแท็บ Android\n\nกำหนดหน่วยความจำ guest 8 MiB, VGA 2 MiB และดิสก์เปล่าที่สร้างขึ้นเอง 1 MiB ต่ออินสแตนซ์ ตัวเลขนี้เป็นขนาดอุปกรณ์จำลอง ไม่ใช่ RAM ของเบราว์เซอร์หรือโปรเซสที่วัดได้ หน้านี้ไม่มีค่า RAM โปรเซส, CPU Usage หรือ FPS เกม\n\nพัก guest ก่อนบันทึกหรือคืน snapshot ของ CPU เก็บได้หนึ่ง snapshot ต่ออินสแตนซ์ในหน่วยความจำของหน้านี้เท่านั้น การปิดอินสแตนซ์หรือโหลดหน้าใหม่ทำให้ snapshot หาย ไม่มีการนำเข้าไฟล์ บันทึกถาวร PWA หรือการรับรองออฟไลน์\n\nI เพิ่มค่าตัวนับวน 0–15, Z รีเซ็ต, Q ให้ guest พิมพ์ค่า โปรแกรมใช้ HLT รอ UART interrupt เบราว์เซอร์หรือ OS อาจพักงานเบื้องหลังได้ แต่ละ guest Worker อาจมี Blob timer Worker ของ upstream อีกตัว ตัวระบุเหล่านี้ไม่ใช่ OS Process ID\n\nWorker ตรวจขนาดและ SHA-256 ของ ROM และ WASM ก่อนสร้าง CPU ส่วน JavaScript เป็น source ที่ตรึงไว้และตรวจโดย local server กับชุดทดสอบ ไม่ใช่การตรวจแฮชแยกในเบราว์เซอร์ก่อน import JavaScript แต่ละไฟล์\n\nมี Worker, WebAssembly และระบบแฮชใน secure context จะยืนยันการรันหลังบูตและได้รับผลจริงเท่านั้น\n\nเริ่มโปรแกรมของ Wut\nดาวน์โหลดรายงานในเครื่อง\nปิด guest ทั้งหมด\n\nguest-operation-deadline\n\nโปรแกรมตัวนับ 1\n\nInstance: b59d7218-2000-4eec-9af1-c518498e3e7b · Worker: —\n\nล้มเหลวและหยุด Worker แล้ว · guest-operation-deadline\n\nค่าไบต์ guest ที่อ่านจริงจาก 0x500: —\n\nจำนวนคำสั่ง guest ที่อ่านจริง: —\n\nI · เพิ่มค่า\nZ · รีเซ็ต\nQ · พิมพ์ค่า\nพัก guest\nทำงานต่อ\nอ่านสถานะ guest\nเก็บ snapshot\nคืน snapshot\nปิดและทิ้ง snapshot\n\nยังไม่มี snapshot\n\nข้อความจาก serial จริง\nผลจริงล่าสุดจาก Worker\n\nใช้ v86 prerelease ที่ระบุ commit โดยไม่แก้โค้ด vendor การจำลอง CPU และโปรแกรมทำงานในอุปกรณ์ ไม่มีการตั้งค่า network relay ต้นแบบนี้แยกจาก Wut ที่เผยแพร่แล้ว\n\nใบอนุญาตโปรแกรมของ Wut · v86 BSD · MIT · SoftFloat · Zstandard BSD · Zstandard notices",
+      "http": [
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/style.css",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/main.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/controller.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/contract.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/guest-worker.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/vendor/libv86.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/contract.mjs",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/owned-counter.rom",
+          "status": 200,
+          "closed": true
+        },
+        {
+          "method": "GET",
+          "path": "/experiments/x86-guest/vendor/v86.wasm",
+          "status": 200,
+          "closed": true
+        }
+      ],
+      "assertions": 2
+    }
+  ],
+  "scope": "Two original owned 16-bit x86 counter guests in real page-created Workers. Pinned upstream CPU, SHA-verified ROM/WASM, actual UART/memory, pause/resume/native same-guest snapshot, explicit close and bounded lifecycle fault fixtures. No external OS/game/APK, physical iOS, live process RAM or performance claim. Upstream nested timer Workers are not counted as page-created guest Workers.",
+  "assertions": 147,
+  "finished": "2026-12-12T21:47:45.569Z"
+}
