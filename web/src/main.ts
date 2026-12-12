@@ -29,6 +29,9 @@ let localLibraryLoading: Promise<void> | null = null;
 let ownedRuntime: HTMLIFrameElement | null = null;
 let ownedRuntimeLab: HTMLIFrameElement | null = null;
 let ownedRuntimeLabState: 'idle' | 'loading' | 'failed' | 'ready' = 'idle';
+let ownedDownloads: HTMLIFrameElement | null = null;
+let ownedDownloadsState: 'idle' | 'loading' | 'failed' | 'ready' = 'idle';
+let localRuntimePage: 'library' | 'downloads' = 'library';
 let dialogAction: ((form: FormData) => void | Promise<void>) | null = null;
 const panes = new Map<string, HTMLElement>();
 const darkQuery = matchMedia('(prefers-color-scheme: dark)');
@@ -89,7 +92,7 @@ $('#app').innerHTML = `<div class="shell">
       <section data-views="diagnostics" hidden><div id="diagnostic-panel"></div></section>
       <section data-views="localFiles" hidden><div id="local-library-panel"></div></section>
       <section data-views="runtime" hidden><div class="section-heading"><div>${text('runtime', 'h2')}${text('runtimeRetained', 'p')}</div></div><div id="owned-runtime-host"></div></section>
-      <section data-views="runtimeLab" hidden><div class="section-heading"><div>${text('runtimeLab', 'h2')}${text('runtimeLabRetained', 'p')}</div><button data-home>${text('home')}</button></div>${text('runtimeLabLimit', 'p', 'class="notice"')}<div id="local-runtime-lab-recovery" class="notice" role="alert" hidden>${text('runtimeLabUnavailable', 'p')}<button id="retry-local-runtime-lab" hidden disabled>${text('runtimeLabRetry')}</button></div><div id="local-runtime-lab-host"></div></section>
+      <section data-views="runtimeLab" hidden><div class="section-heading"><div>${text('runtimeLab', 'h2')}${text('runtimeLabRetained', 'p')}</div><button data-home>${text('home')}</button></div>${text('runtimeLabLimit', 'p', 'class="notice"')}<div class="row"><button id="show-runtime-library" aria-pressed="true">${text('runtimeLabLibrary')}</button><button id="open-local-downloads" aria-pressed="false">${text('runtimeLabDownloads')}</button></div><div id="local-runtime-library-panel"><div id="local-runtime-lab-recovery" class="notice" role="alert" hidden>${text('runtimeLabUnavailable', 'p')}<button id="retry-local-runtime-lab" hidden disabled>${text('runtimeLabRetry')}</button></div><div id="local-runtime-lab-host"></div></div><div id="local-downloads-panel" hidden>${text('runtimeDownloadIntro', 'p')}${text('runtimeDownloadLimit', 'p', 'class="notice"')}<div id="local-downloads-recovery" class="notice" role="alert" hidden>${text('runtimeDownloadUnavailable', 'p')}<button id="retry-local-downloads" hidden disabled>${text('runtimeDownloadRetry')}</button></div><div id="local-downloads-host"></div></div></section>
       <footer>${text('footer')}<span><a href="${REPO}" target="_blank" rel="noopener noreferrer" data-i18n="source"></a> · ${text('footerScope')}</span></footer>
     </main>
   </div></div><button class="float-controls icon" id="float-top" aria-label="${esc(t('toTop'))}" hidden>↑</button><div id="toast" class="toast" role="status" hidden></div><dialog id="dialog"><form id="dialog-form"></form></dialog>`;
@@ -114,7 +117,7 @@ function navigate(next: View): void {
   $('#float-top').hidden = view !== 'workspace';
   if (view === 'settings') void readBattery();
   if (view === 'runtime') showOwnedRuntime();
-  if (view === 'runtimeLab') showLocalRuntimeLab();
+  if (view === 'runtimeLab') showLocalRuntimePage(localRuntimePage);
   if (view === 'localFiles') void showLocalLibrary(); else localLibraryPanel?.hide();
   render();
 }
@@ -161,6 +164,44 @@ function showLocalRuntimeLab(): void {
   frame.addEventListener('load', initialLanguage); frame.addEventListener('error', failed);
   frame.src = destination.href;
   ownedRuntimeLab = frame; $('#local-runtime-lab-host').append(frame);
+}
+
+function showLocalRuntimePage(page: 'library' | 'downloads'): void {
+  localRuntimePage = page;
+  $('#local-runtime-library-panel').hidden = page !== 'library';
+  $('#local-downloads-panel').hidden = page !== 'downloads';
+  $('#show-runtime-library').setAttribute('aria-pressed', String(page === 'library'));
+  $('#open-local-downloads').setAttribute('aria-pressed', String(page === 'downloads'));
+  if (page === 'library') showLocalRuntimeLab(); else showLocalDownloads();
+}
+
+function showLocalDownloads(): void {
+  if (ownedDownloads) return;
+  const frame = document.createElement('iframe'), language = store.state.settings.lang;
+  const destination = new URL('../download-manager/', new URL(__LOCAL_RUNTIME_LAB_PATH__, location.origin));
+  const recovery = $('#local-downloads-recovery'), retry = $<HTMLButtonElement>('#retry-local-downloads');
+  ownedDownloadsState = 'loading'; recovery.hidden = true; retry.hidden = true; retry.disabled = true;
+  frame.id = 'local-downloads'; frame.className = 'owned-runtime-frame';
+  frame.title = t('runtimeLabDownloads'); frame.referrerPolicy = 'no-referrer';
+  frame.sandbox.add('allow-scripts', 'allow-same-origin');
+  const failed = () => {
+    if (frame !== ownedDownloads || ownedDownloadsState === 'ready') return;
+    ownedDownloadsState = 'failed'; recovery.hidden = false; retry.hidden = false; retry.disabled = false;
+  };
+  const initialLanguage = () => {
+    if (frame !== ownedDownloads || ownedDownloadsState === 'ready') return;
+    try {
+      const childDocument = frame.contentDocument;
+      if (!childDocument || new URL(childDocument.URL).href !== destination.href) { failed(); return; }
+      const choice = childDocument.querySelector<HTMLSelectElement>('#language');
+      if (!choice || typeof choice.onchange !== 'function' || !childDocument.querySelector('#create') || !childDocument.querySelector('#status')) { failed(); return; }
+      choice.value = language; choice.dispatchEvent(new Event('change', { bubbles: true }));
+      ownedDownloadsState = 'ready'; recovery.hidden = true; retry.hidden = true; retry.disabled = true;
+      frame.removeEventListener('load', initialLanguage); frame.removeEventListener('error', failed);
+    } catch { failed(); }
+  };
+  frame.addEventListener('load', initialLanguage); frame.addEventListener('error', failed);
+  frame.src = destination.href; ownedDownloads = frame; $('#local-downloads-host').append(frame);
 }
 
 window.addEventListener('message', event => {
@@ -485,6 +526,12 @@ $('#performance').addEventListener('change',event=>{
 $('#open-playground').addEventListener('click',()=>requestPane(new URL(`/lab/?pane=${panes.size+1}`,location.origin).href,'Wut Playground',true));
 $('#open-owned-runtime').addEventListener('click',()=>navigate('runtime'));
 $('#open-local-runtime-lab').addEventListener('click',()=>navigate('runtimeLab'));
+$('#show-runtime-library').addEventListener('click',()=>showLocalRuntimePage('library'));
+$('#open-local-downloads').addEventListener('click',()=>showLocalRuntimePage('downloads'));
+$('#retry-local-downloads').addEventListener('click',()=>{
+  if (ownedDownloadsState !== 'failed' || !ownedDownloads) return;
+  ownedDownloads.remove(); ownedDownloads = null; ownedDownloadsState = 'idle'; showLocalDownloads();
+});
 $('#retry-local-runtime-lab').addEventListener('click',()=>{
   if (ownedRuntimeLabState !== 'failed' || !ownedRuntimeLab) return;
   ownedRuntimeLab.remove(); ownedRuntimeLab = null; ownedRuntimeLabState = 'idle'; showLocalRuntimeLab();
