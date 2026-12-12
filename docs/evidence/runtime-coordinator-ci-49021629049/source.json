@@ -1,0 +1,11 @@
+{
+  "sourceCommit": "c8ecca8ebd9110127ebe3c270709f325f0832eeb",
+  "sourceTree": "010c143df0cd93f9c057fabfdc2a879243c7c066",
+  "parents": [
+    "593261ecc69f8074ef1fbf2ec84bc5094396aa5d"
+  ],
+  "reviewedLocalCommit": "95a29f6ae87cae7e3eda1135fe07489d9128a755",
+  "reviewedLocalTree": "010c143df0cd93f9c057fabfdc2a879243c7c066",
+  "sourcePublicationReceiptSha256": "ec05d73edea3d228fea4e2c1914c561fa41cdb33288f835e932e317cd983dcff",
+  "publicSource": "https://github.com/thanawutmalirum29-creator/Wut-Browser/tree/c8ecca8ebd9110127ebe3c270709f325f0832eeb/web/experiments/runtime-coordinator"
+}

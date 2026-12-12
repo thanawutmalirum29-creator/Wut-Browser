@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "scope": "Isolated experimental branch CI and actual artifact verification; no main or Production qualification",
+  "run": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49021629049",
+  "sourceCommit": "c8ecca8ebd9110127ebe3c270709f325f0832eeb",
+  "sourceTree": "010c143df0cd93f9c057fabfdc2a879243c7c066",
+  "experimentsTree": "a8b56965f0375c236b86a8f6d125e1084e9ab039",
+  "jobsPassed": 4,
+  "downloadedArtifacts": 4,
+  "browserReports": 12,
+  "hostSuites": 2,
+  "originalArtifactEntries": 46,
+  "assertionTotals": {
+    "browser": 1293,
+    "engineBehavior": 1161,
+    "repeatedPerShardSourceHashChecks": 132,
+    "host": 111,
+    "combinedReported": 1404
+  },
+  "coordinatorCountQualification": "CI executes one engine per suite process, repeating each source-stability hash check in each shard. Coordinator 3 x (197 + 13) = 630; historical local three-engine process was 3 x 197 + 13 = 604. Counts are assertions, not unique test cases.",
+  "receipt": {
+    "path": "independent-ci-verification.json",
+    "sha256": "80efd876ca4cd847466dcc8cb744e03be341bf613cef89e135c4a7188b230ea5"
+  },
+  "rawReports": [
+    {
+      "path": "raw/chromium/wasi/report.json",
+      "sha256": "5402fc0de01777c2806f70ed9bfc78f5333bf9ba848d7445601f49a7cca55cb2"
+    },
+    {
+      "path": "raw/chromium/packages/report.json",
+      "sha256": "b12c6a9f431e4c6c3669752bcac3511811398ce1c5f5abfa0684d95dbb8a72d7"
+    },
+    {
+      "path": "raw/chromium/concurrency/report.json",
+      "sha256": "1758eefc00dcaad6b9f2951dcc837fa3f6705c07c8326ff7402c395f7e6c2303"
+    },
+    {
+      "path": "raw/chromium/coordinator/report.json",
+      "sha256": "0ec4fdc003a93f735a6ed0b593786f3d07606cf31c777e677f541b4a03208c08"
+    },
+    {
+      "path": "raw/firefox/wasi/report.json",
+      "sha256": "cabb2a74fab3d9f72e4aa49c0a7d8b70a07e0d5a20dadab6c34e27d8f03b7ee1"
+    },
+    {
+      "path": "raw/firefox/packages/report.json",
+      "sha256": "06122411b6672d8d83f19c02c67f944fde36bc1fb79bf9c9eabbc8bf2b4303fd"
+    },
+    {
+      "path": "raw/firefox/concurrency/report.json",
+      "sha256": "576aa3aba5e755a2a8210cdeafc775d94936e83b14cb72707989b38f06c93b75"
+    },
+    {
+      "path": "raw/firefox/coordinator/report.json",
+      "sha256": "b1e90f3573a81a5a557a1a58ae0c8eff695182cf3d28fa1cd09e5faca6c10794"
+    },
+    {
+      "path": "raw/webkit/wasi/report.json",
+      "sha256": "09f38bfb4a9ba9dede716b07dc76668c21ba8fdddb16d79fa530bf6844b1fd7d"
+    },
+    {
+      "path": "raw/webkit/packages/report.json",
+      "sha256": "f6195bce7cdd90e351d531713fdd14fd61652b686e8ee02bb6188f09f9088854"
+    },
+    {
+      "path": "raw/webkit/concurrency/report.json",
+      "sha256": "459aa0ff088d2fb68887ca89ef9086c7cb711aac33609808a2165a994b2329e7"
+    },
+    {
+      "path": "raw/webkit/coordinator/report.json",
+      "sha256": "042d33bf62a44bef56becc9d0a8a89886b70b065be854993efe0dba5614dbf16"
+    },
+    {
+      "path": "raw/host/host.txt",
+      "sha256": "36657d74cc0980c15c2292d4eec9dd0a6ed4777bcd71c01a74ff83f986efb0a5"
+    },
+    {
+      "path": "raw/host/packages/report.json",
+      "sha256": "8bfe13e58044af40575ecf2f46b692149725cece759d5c12371f3f2de8a49eb0"
+    }
+  ],
+  "limits": [
+    "Prototype branch only; no main, product build, Production or release mutation.",
+    "Desktop Playwright Chromium, Firefox and WebKit; no physical iOS/iPadOS/Safari or installed-PWA qualification.",
+    "Owned pinned WASM console packages only; no arbitrary APK, Roblox, Wolvesville, full WASI or external-cookie isolation claim.",
+    "Real Workers/IndexedDB with explicit owned response holds, input injection and three synthetic adapter fixtures retained in raw reports.",
+    "Visibility-state tests hold delivery of an actual completed result; no continuous-game computation, RAM/FPS, OS-priority or background-survival claim.",
+    "WASI host stdout has a 56-assertion summary and source-bound harness; it does not provide individual per-case log records. Package host has four raw cases plus one source-stability assertion."
+  ],
+  "noProductTestReruns": true,
+  "publicMutationDuringVerification": false
+}

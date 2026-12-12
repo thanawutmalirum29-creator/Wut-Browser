@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "sourceCommit": "c8ecca8ebd9110127ebe3c270709f325f0832eeb",
+  "run": 49021629049,
+  "status": "passed",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 3967,
+      "sha256": "b0f7bafe9fff83491302932d747c6e50bec4bdcb0a3032dad07899033f0b18d3"
+    },
+    {
+      "path": "ROOT_REVIEW.json",
+      "bytes": 4641,
+      "sha256": "aad9e066f0f43a2913d868c687770437c7a6ed112a4a465cac6cd8e84053d2c3"
+    },
+    {
+      "path": "artifacts.json",
+      "bytes": 3699,
+      "sha256": "d90100bbef3b57f0d4288c4ba325af8bb8a357387763f2ea245ddcf42c6680b7"
+    },
+    {
+      "path": "handoff.json",
+      "bytes": 4143,
+      "sha256": "dba6e2236d3c7e40c92e1bd7df188c9b8893065282bdcda6c3893254ea44634f"
+    },
+    {
+      "path": "independent-ci-verification.json",
+      "bytes": 25385,
+      "sha256": "80efd876ca4cd847466dcc8cb744e03be341bf613cef89e135c4a7188b230ea5"
+    },
+    {
+      "path": "jobs.json",
+      "bytes": 9456,
+      "sha256": "da5f22119e79a11b9484ab5e456cd26081232702540451043be339e255c807fb"
+    },
+    {
+      "path": "run.json",
+      "bytes": 593,
+      "sha256": "1df27cb913884c639023d92acff8acb5b18e8ab617f0f12336657e235b4fb8b5"
+    },
+    {
+      "path": "source-publication-verification.json",
+      "bytes": 9374,
+      "sha256": "ec05d73edea3d228fea4e2c1914c561fa41cdb33288f835e932e317cd983dcff"
+    },
+    {
+      "path": "source.json",
+      "bytes": 592,
+      "sha256": "6b3975271f6b672b9d570a65f6abdf48acce6ddd142f00e60aa3548f8d9c83e8"
+    },
+    {
+      "path": "wut-coordinator-ci-49021629049-evidence.zip",
+      "bytes": 3588260,
+      "sha256": "25d498c98c071f734bda9f54bd7e21d1e29901eb58860f31545dbdfcfdaa83aa"
+    }
+  ],
+  "fullEvidencePreservedInBundle": true
+}

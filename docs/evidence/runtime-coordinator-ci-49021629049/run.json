@@ -1,0 +1,17 @@
+{
+  "id": 49021629049,
+  "name": "Web runtime prototype CI",
+  "node_id": "WFR_kwLOWQmS-c8AAAALaeqyeQ",
+  "head_branch": "feature/web-runtime-coordinator-prototype",
+  "head_sha": "c8ecca8ebd9110127ebe3c270709f325f0832eeb",
+  "path": ".github/workflows/web-experiments.yml",
+  "run_number": 1,
+  "event": "push",
+  "status": "completed",
+  "conclusion": "success",
+  "workflow_id": 451497451,
+  "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49021629049",
+  "created_at": "2026-12-12T20:20:29Z",
+  "updated_at": "2026-12-12T20:21:44Z",
+  "run_attempt": 1
+}

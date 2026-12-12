@@ -1,0 +1,134 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "reviewedAt": "2026-12-12T20:29:04.596876+00:00",
+  "sourceCommit": "c8ecca8ebd9110127ebe3c270709f325f0832eeb",
+  "sourceTree": "010c143df0cd93f9c057fabfdc2a879243c7c066",
+  "run": {
+    "id": 49021629049,
+    "status": "completed",
+    "conclusion": "success",
+    "head_sha": "c8ecca8ebd9110127ebe3c270709f325f0832eeb",
+    "updated_at": "2026-12-12T20:21:44Z"
+  },
+  "jobsPassed": 4,
+  "archiveVerification": [
+    {
+      "lane": "webkit",
+      "artifactId": 16637356097,
+      "bytes": 626439,
+      "sha256": "91c77340cb7ddeaf3ac5e88e0cf5832b4a2a149b5edf6bacc63da57ae2fed597",
+      "crcPassed": true,
+      "entriesMatchOriginal": true
+    },
+    {
+      "lane": "chromium",
+      "artifactId": 16637175781,
+      "bytes": 547123,
+      "sha256": "7b36911333452a550886698de85aa0073d427b88a31b4d37424842e3bfbf5fc6",
+      "crcPassed": true,
+      "entriesMatchOriginal": true
+    },
+    {
+      "lane": "host",
+      "artifactId": 16637135864,
+      "bytes": 2499,
+      "sha256": "8ce102ca4f23da7aa8f14aff8ddfe2247130b296147309cf07ea249d651b8a58",
+      "crcPassed": true,
+      "entriesMatchOriginal": true
+    },
+    {
+      "lane": "firefox",
+      "artifactId": 16636378593,
+      "bytes": 609669,
+      "sha256": "fca4aa7c0bd9c49a95ea2f1cdb4a1b8728053bfc865cbb10c6bd5efbf80cf89d",
+      "crcPassed": true,
+      "entriesMatchOriginal": true
+    }
+  ],
+  "originalEntriesReadAndMatched": 46,
+  "browserReports": [
+    {
+      "path": "raw/chromium/wasi/report.json",
+      "sha256": "5402fc0de01777c2806f70ed9bfc78f5333bf9ba848d7445601f49a7cca55cb2",
+      "assertions": 48,
+      "sourceHashesMatchReviewedTree": true
+    },
+    {
+      "path": "raw/chromium/packages/report.json",
+      "sha256": "b12c6a9f431e4c6c3669752bcac3511811398ce1c5f5abfa0684d95dbb8a72d7",
+      "assertions": 93,
+      "sourceHashesMatchReviewedTree": true
+    },
+    {
+      "path": "raw/chromium/concurrency/report.json",
+      "sha256": "1758eefc00dcaad6b9f2951dcc837fa3f6705c07c8326ff7402c395f7e6c2303",
+      "assertions": 80,
+      "sourceHashesMatchReviewedTree": true
+    },
+    {
+      "path": "raw/chromium/coordinator/report.json",
+      "sha256": "0ec4fdc003a93f735a6ed0b593786f3d07606cf31c777e677f541b4a03208c08",
+      "assertions": 210,
+      "sourceHashesMatchReviewedTree": true
+    },
+    {
+      "path": "raw/firefox/wasi/report.json",
+      "sha256": "cabb2a74fab3d9f72e4aa49c0a7d8b70a07e0d5a20dadab6c34e27d8f03b7ee1",
+      "assertions": 48,
+      "sourceHashesMatchReviewedTree": true
+    },
+    {
+      "path": "raw/firefox/packages/report.json",
+      "sha256": "06122411b6672d8d83f19c02c67f944fde36bc1fb79bf9c9eabbc8bf2b4303fd",
+      "assertions": 93,
+      "sourceHashesMatchReviewedTree": true
+    },
+    {
+      "path": "raw/firefox/concurrency/report.json",
+      "sha256": "576aa3aba5e755a2a8210cdeafc775d94936e83b14cb72707989b38f06c93b75",
+      "assertions": 80,
+      "sourceHashesMatchReviewedTree": true
+    },
+    {
+      "path": "raw/firefox/coordinator/report.json",
+      "sha256": "b1e90f3573a81a5a557a1a58ae0c8eff695182cf3d28fa1cd09e5faca6c10794",
+      "assertions": 210,
+      "sourceHashesMatchReviewedTree": true
+    },
+    {
+      "path": "raw/webkit/wasi/report.json",
+      "sha256": "09f38bfb4a9ba9dede716b07dc76668c21ba8fdddb16d79fa530bf6844b1fd7d",
+      "assertions": 48,
+      "sourceHashesMatchReviewedTree": true
+    },
+    {
+      "path": "raw/webkit/packages/report.json",
+      "sha256": "f6195bce7cdd90e351d531713fdd14fd61652b686e8ee02bb6188f09f9088854",
+      "assertions": 93,
+      "sourceHashesMatchReviewedTree": true
+    },
+    {
+      "path": "raw/webkit/concurrency/report.json",
+      "sha256": "459aa0ff088d2fb68887ca89ef9086c7cb711aac33609808a2165a994b2329e7",
+      "assertions": 80,
+      "sourceHashesMatchReviewedTree": true
+    },
+    {
+      "path": "raw/webkit/coordinator/report.json",
+      "sha256": "042d33bf62a44bef56becc9d0a8a89886b70b065be854993efe0dba5614dbf16",
+      "assertions": 210,
+      "sourceHashesMatchReviewedTree": true
+    }
+  ],
+  "repeatedPerShardSourceHashChecks": 132,
+  "hostAssertions": 111,
+  "reportedTotalAssertions": 1404,
+  "durableBundle": {
+    "path": "wut-coordinator-ci-49021629049-evidence.zip",
+    "bytes": 3588260,
+    "entries": 61,
+    "sha256": "25d498c98c071f734bda9f54bd7e21d1e29901eb58860f31545dbdfcfdaa83aa"
+  },
+  "scope": "Root independently read the actual downloaded ZIPs, matched fresh GitHub API metadata and source hashes, and inspected passed raw reports. Evidence verification only; no tests rerun and no main/Production integration or physical Safari/iOS/gameplay claim."
+}

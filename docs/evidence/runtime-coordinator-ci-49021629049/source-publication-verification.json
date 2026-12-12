@@ -1,0 +1,236 @@
+{
+  "schema": 1,
+  "status": "source-publication-passed",
+  "branch": "feature/web-runtime-coordinator-prototype",
+  "publishedBase": "4156f307f9e6f55f9da4ebe5fb0169b1345582ee",
+  "baseTree": "eecf3b735be007c338726f4376e47a8cc403bd91",
+  "remoteHead": "c8ecca8ebd9110127ebe3c270709f325f0832eeb",
+  "remoteTree": "010c143df0cd93f9c057fabfdc2a879243c7c066",
+  "reviewedLocalCommit": "95a29f6ae87cae7e3eda1135fe07489d9128a755",
+  "reviewedLocalTree": "010c143df0cd93f9c057fabfdc2a879243c7c066",
+  "sourceManifestSha256": "6161d4f008601310f8a90444e7c2cfa41752171a531bb03eaa57eb9c2d2e898a",
+  "files": [
+    {
+      "path": ".github/workflows/web-experiments.yml",
+      "bytes": 5413,
+      "sha256": "eb77ff51d4a5e8dfacee9e32b521bebe854c547130e88a2413e2091c83b84d66",
+      "gitBlob": "875af1e460eabefc0973937bad82c0ba2cf9b185",
+      "remoteBlob": "875af1e460eabefc0973937bad82c0ba2cf9b185",
+      "remoteBytes": 5413,
+      "verified": true
+    },
+    {
+      "path": "web/experiments/runtime-coordinator/README.md",
+      "bytes": 27381,
+      "sha256": "fce80e5a296c80cbbb3206c73a2e75ea9982a2ba7217ef2bfad4dc4eb0a6f3a4",
+      "gitBlob": "d281935874761732d1c3acfea97047f1f44b6ab6",
+      "remoteBlob": "d281935874761732d1c3acfea97047f1f44b6ab6",
+      "remoteBytes": 27381,
+      "verified": true
+    },
+    {
+      "path": "web/experiments/runtime-coordinator/coordinator.mjs",
+      "bytes": 11083,
+      "sha256": "b0e5734b00baa0fe77a027c71e9f18c1a967428d4db1bbf3bf4790908a0d8cf9",
+      "gitBlob": "d48bf0112bc03e7408dd00ed74a540d7908ba4b6",
+      "remoteBlob": "d48bf0112bc03e7408dd00ed74a540d7908ba4b6",
+      "remoteBytes": 11083,
+      "verified": true
+    },
+    {
+      "path": "web/experiments/runtime-coordinator/evidence/436-to-475.patch",
+      "bytes": 8142,
+      "sha256": "15be318a084d5466b0a52dd3b118397c3b47689792caddd56ca1fded01ad2120",
+      "gitBlob": "332db5f81291e0f7775d827ba19d6f24c2dda1e1",
+      "remoteBlob": "332db5f81291e0f7775d827ba19d6f24c2dda1e1",
+      "remoteBytes": 8142,
+      "verified": true
+    },
+    {
+      "path": "web/experiments/runtime-coordinator/evidence/475-to-604.patch",
+      "bytes": 15891,
+      "sha256": "11c5551984c6aef626ac7283e9b465911c8f481b5c0eb22c626c32e1ea53b455",
+      "gitBlob": "8504d0fa48a163148763d92d43a100ac22ecac5c",
+      "remoteBlob": "8504d0fa48a163148763d92d43a100ac22ecac5c",
+      "remoteBytes": 15891,
+      "verified": true
+    },
+    {
+      "path": "web/experiments/runtime-coordinator/evidence/browser-report.json",
+      "bytes": 717669,
+      "sha256": "ffd3f43e25a7bdb0d84981c60a188827e64f056951f944b0c125859684e7c5d4",
+      "gitBlob": "747f49af50801f45f3e8c8746752c746fc4528ff",
+      "remoteBlob": "747f49af50801f45f3e8c8746752c746fc4528ff",
+      "remoteBytes": 717669,
+      "verified": true
+    },
+    {
+      "path": "web/experiments/runtime-coordinator/evidence/chromium-ui.png",
+      "bytes": 214674,
+      "sha256": "da483daf28b25a6f427c076ff0861f5e44f167cc8136390c9a9e4d6af268f23e",
+      "gitBlob": "b93b7165cc400ad463e094e6cf57f425f14178de",
+      "remoteBlob": "b93b7165cc400ad463e094e6cf57f425f14178de",
+      "remoteBytes": 214674,
+      "verified": true
+    },
+    {
+      "path": "web/experiments/runtime-coordinator/evidence/initial-436-report.json",
+      "bytes": 612209,
+      "sha256": "b95963e22285c13204503ef3102c3145d11b11ccb1bb65f145563a645e44a22d",
+      "gitBlob": "cf25955e249bda028f4d97dfd58b77f7502d1a39",
+      "remoteBlob": "cf25955e249bda028f4d97dfd58b77f7502d1a39",
+      "remoteBytes": 612209,
+      "verified": true
+    },
+    {
+      "path": "web/experiments/runtime-coordinator/evidence/manifest.json",
+      "bytes": 9788,
+      "sha256": "49597710192ce6a49cb1f2e890d298220b28e8d399e2ebce676d752db58c9b30",
+      "gitBlob": "3337e9b5805b92c7c385c20380db71c7d59896c4",
+      "remoteBlob": "3337e9b5805b92c7c385c20380db71c7d59896c4",
+      "remoteBytes": 9788,
+      "verified": true
+    },
+    {
+      "path": "web/experiments/runtime-coordinator/evidence/peer-review-web-qa.json",
+      "bytes": 4731,
+      "sha256": "6fa2b35c82a05a0b1f120d9514e049313c33a5a6cc3114e0ad87bf6640be19fe",
+      "gitBlob": "3d844bc202d73b0cf1a5b3cb378f13bbc3de1e8e",
+      "remoteBlob": "3d844bc202d73b0cf1a5b3cb378f13bbc3de1e8e",
+      "remoteBytes": 4731,
+      "verified": true
+    },
+    {
+      "path": "web/experiments/runtime-coordinator/evidence/transport-475-report.json",
+      "bytes": 638907,
+      "sha256": "ef7fb5a1794947c1341ad155911774ece13c3273cf67e8deb27336ca750d8407",
+      "gitBlob": "f8ce9eb314077e117ee327d1bfd0b840403b7562",
+      "remoteBlob": "f8ce9eb314077e117ee327d1bfd0b840403b7562",
+      "remoteBytes": 638907,
+      "verified": true
+    },
+    {
+      "path": "web/experiments/runtime-coordinator/index.html",
+      "bytes": 2077,
+      "sha256": "c472ce1ddcecae3623f5a0d3781745ab1b0ca21ff8170fcb807e5d8ae1fbd903",
+      "gitBlob": "972da0decdda3c21641e3cf781243eeccce8eeab",
+      "remoteBlob": "972da0decdda3c21641e3cf781243eeccce8eeab",
+      "remoteBytes": 2077,
+      "verified": true
+    },
+    {
+      "path": "web/experiments/runtime-coordinator/main.mjs",
+      "bytes": 12596,
+      "sha256": "405420dc46214758a3e2335818e12cf2c5c1fcda1162874a018e436789f07aef",
+      "gitBlob": "fb1d25d5027757dbc36c13306e7eafbcfcd664a4",
+      "remoteBlob": "fb1d25d5027757dbc36c13306e7eafbcfcd664a4",
+      "remoteBytes": 12596,
+      "verified": true
+    },
+    {
+      "path": "web/experiments/runtime-coordinator/style.css",
+      "bytes": 1671,
+      "sha256": "c6983b2f56255a8b987b7df0d6c6541e8f85cb8b4e8cf3bdf6a3719aeb30dcd4",
+      "gitBlob": "19f2d32a87d66765ae8863087edeafcbed34a730",
+      "remoteBlob": "19f2d32a87d66765ae8863087edeafcbed34a730",
+      "remoteBytes": 1671,
+      "verified": true
+    },
+    {
+      "path": "web/experiments/runtime-coordinator/test-browser.mjs",
+      "bytes": 39623,
+      "sha256": "d253f6d5acf97d7633784571bdb24c257ffbcab9f08843eb5bdab082b7f7a85b",
+      "gitBlob": "e5a92d1039c1555e60f2ded27b93fe17ee596b95",
+      "remoteBlob": "e5a92d1039c1555e60f2ded27b93fe17ee596b95",
+      "remoteBytes": 39623,
+      "verified": true
+    },
+    {
+      "path": "web/experiments/runtime-coordinator/wasi-adapter.mjs",
+      "bytes": 5360,
+      "sha256": "1a86dc46e38bef3ce1d26ab02297cc4ee0754c961ba2c6fb5cbfe628aebb72fa",
+      "gitBlob": "35ffa2cbd7d500dc6674af665175cda0308cdc44",
+      "remoteBlob": "35ffa2cbd7d500dc6674af665175cda0308cdc44",
+      "remoteBytes": 5360,
+      "verified": true
+    },
+    {
+      "path": "web/experiments/runtime-coordinator/wasi-worker.mjs",
+      "bytes": 2201,
+      "sha256": "5d0111da6c8b1b28992818ea3d7449c621ea8b88c383370641f3113ad9d48e4e",
+      "gitBlob": "130aee00d9d59406a04ceb1a42973d31f4c335f2",
+      "remoteBlob": "130aee00d9d59406a04ceb1a42973d31f4c335f2",
+      "remoteBytes": 2201,
+      "verified": true
+    }
+  ],
+  "commits": [
+    {
+      "sha": "758610411f083d8edd74a5748b6d35074ef73a15",
+      "parents": [
+        "4156f307f9e6f55f9da4ebe5fb0169b1345582ee"
+      ],
+      "tree": "77e7cbdc7f940d687ebe6380ab36c3036c6b5dd8",
+      "subject": "prototype(web): stage reviewed runtime coordinator [skip ci]"
+    },
+    {
+      "sha": "593261ecc69f8074ef1fbf2ec84bc5094396aa5d",
+      "parents": [
+        "758610411f083d8edd74a5748b6d35074ef73a15"
+      ],
+      "tree": "a4ea2e0be52acd7685820841b417f003af0fe79d",
+      "subject": "test(web): preserve actual coordinator evidence [skip ci]"
+    },
+    {
+      "sha": "c8ecca8ebd9110127ebe3c270709f325f0832eeb",
+      "parents": [
+        "593261ecc69f8074ef1fbf2ec84bc5094396aa5d"
+      ],
+      "tree": "010c143df0cd93f9c057fabfdc2a879243c7c066",
+      "subject": "ci(web): qualify owned runtime prototypes"
+    }
+  ],
+  "intermediate16FileGate": {
+    "schema": 1,
+    "status": "passed",
+    "branch": "feature/web-runtime-coordinator-prototype",
+    "base": "4156f307f9e6f55f9da4ebe5fb0169b1345582ee",
+    "head": "593261ecc69f8074ef1fbf2ec84bc5094396aa5d",
+    "tree": "a4ea2e0be52acd7685820841b417f003af0fe79d",
+    "reviewedModuleCommit": "847bbaf513afcde9fc8f48ac0ec5e31dc55118c8",
+    "reviewedModuleTree": "a4ea2e0be52acd7685820841b417f003af0fe79d",
+    "files": 16,
+    "all16BlobsAndSizesMatched": true,
+    "only16Additions": true,
+    "workflowAbsent": true,
+    "commitsBothSkipCI": true,
+    "readyForWorkflowLastUpload": true
+  },
+  "checks": {
+    "targetBranchAbsentBeforeCreation": true,
+    "createdFromExactPublishedCASBase": true,
+    "all17BlobsAndSizesMatch": true,
+    "fullTreeMatchesReviewedLocal": true,
+    "only17AdditivePaths": true,
+    "allPreexistingBlobsAndModesUnchanged": true,
+    "moduleAndEvidenceBeforeWorkflow": true,
+    "workflowLastWithoutSkipCI": true,
+    "noPRMainReleaseTagOrProductionMutation": true,
+    "noLocalTestReruns": true
+  },
+  "observedActions": [
+    {
+      "id": 49021629049,
+      "name": "Web runtime prototype CI",
+      "event": "push",
+      "headSha": "c8ecca8ebd9110127ebe3c270709f325f0832eeb",
+      "headBranch": "feature/web-runtime-coordinator-prototype",
+      "status": "in_progress",
+      "conclusion": null,
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49021629049",
+      "path": ".github/workflows/web-experiments.yml",
+      "createdAt": "2026-12-12T20:20:29Z"
+    }
+  ],
+  "ciConclusion": "Not yet verified complete; source publication is not a CI-pass claim."
+}
