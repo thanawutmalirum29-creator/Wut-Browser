@@ -46,6 +46,8 @@ class MainActivity : ComponentActivity(), BrowserHost {
     private var fileOrigin: String? = null
     private var permissionCompletion: ((Map<String, Boolean>) -> Unit)? = null
     private val siteDialogs = mutableSetOf<AlertDialog>()
+    private val activeWebPermissions = mutableSetOf<PermissionRequest>()
+    private val permissionDialogs = mutableMapOf<PermissionRequest, AlertDialog>()
 
     private val picker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val callback = fileCallback
@@ -92,6 +94,9 @@ class MainActivity : ComponentActivity(), BrowserHost {
         permissionCompletion = null
         siteDialogs.toList().forEach { it.dismiss() }
         siteDialogs.clear()
+        activeWebPermissions.toList().forEach { runCatching { it.deny() } }
+        activeWebPermissions.clear()
+        permissionDialogs.clear()
         onHideCustomView()
         if (::diagnostics.isInitialized) diagnostics.stop()
         if (::engine.isInitialized) { engine.host = null; engine.dispose() }
@@ -172,14 +177,26 @@ class MainActivity : ComponentActivity(), BrowserHost {
         }
         val resources = request.resources.toList()
         val names = resources.map { if (it == PermissionRequest.RESOURCE_VIDEO_CAPTURE) tr("camera", "กล้อง") else tr("microphone", "ไมโครโฟน") }
-        siteDialog(requestOrigin ?: "", tr("Allow access to ${names.joinToString()} for this visit?", "อนุญาตใช้${names.joinToString()}ในการเข้าชมครั้งนี้หรือไม่?"),
-            deny = { runCatching { request.deny() } }) {
+        activeWebPermissions.add(request)
+        permissionDialogs[request] = siteDialog(requestOrigin ?: "", tr("Allow access to ${names.joinToString()} for this visit?", "อนุญาตใช้${names.joinToString()}ในการเข้าชมครั้งนี้หรือไม่?"),
+            deny = {
+                permissionDialogs.remove(request)
+                if (activeWebPermissions.remove(request)) runCatching { request.deny() }
+            }) {
+            permissionDialogs.remove(request)
+            if (request !in activeWebPermissions) return@siteDialog
             requestAndroid(resources.mapNotNull { mapping[it] }) { grants ->
+                if (!activeWebPermissions.remove(request)) return@requestAndroid
                 if (!isVisibleOrigin(tabId, requestOrigin)) { runCatching { request.deny() }; return@requestAndroid }
                 val allowed = resources.filter { grants[mapping[it]] == true }
                 runCatching { if (allowed.isEmpty()) request.deny() else request.grant(allowed.toTypedArray()) }
             }
         }
+    }
+
+    override fun onPermissionRequestCanceled(tabId: String, request: PermissionRequest) {
+        activeWebPermissions.remove(request)
+        permissionDialogs.remove(request)?.dismiss()
     }
 
     override fun onGeolocationPrompt(tabId: String, origin: String, callback: GeolocationPermissions.Callback) {
@@ -202,7 +219,7 @@ class MainActivity : ComponentActivity(), BrowserHost {
         permissions.launch(required.toTypedArray())
     }
 
-    private fun siteDialog(title: String, message: String, deny: () -> Unit, allow: () -> Unit) {
+    private fun siteDialog(title: String, message: String, deny: () -> Unit, allow: () -> Unit): AlertDialog {
         var decided = false
         val dialog = AlertDialog.Builder(this).setTitle(title).setMessage(message)
             .setNegativeButton(tr("Deny", "ไม่อนุญาต")) { _, _ -> decided = true; deny() }
@@ -210,6 +227,7 @@ class MainActivity : ComponentActivity(), BrowserHost {
         dialog.setOnDismissListener { siteDialogs.remove(dialog); if (!decided) deny() }
         siteDialogs.add(dialog)
         dialog.show()
+        return dialog
     }
 
     fun openExternal(url: String) = onExternalNavigation(url)
@@ -219,7 +237,7 @@ class MainActivity : ComponentActivity(), BrowserHost {
             onMessage(tr("This external link is not supported.", "ไม่รองรับลิงก์ภายนอกนี้")); return
         }
         val label = uri.host ?: uri.scheme ?: ""
-        AlertDialog.Builder(this).setTitle(tr("Open outside Wut Browser?", "เปิดนอก Wut Browser หรือไม่?"))
+        val dialog = AlertDialog.Builder(this).setTitle(tr("Open outside Wut Browser?", "เปิดนอก Wut Browser หรือไม่?"))
             .setMessage(label + "\n\n" + tr(
                 "External sign-in uses the system browser. Its login is not automatically transferred to a Wut profile. Use the site's email sign-in when available, or continue playing in the external browser.",
                 "การเข้าสู่ระบบภายนอกใช้เบราว์เซอร์ระบบ และไม่ย้ายการล็อกอินกลับสู่โปรไฟล์ Wut อัตโนมัติ ใช้ล็อกอินอีเมลของเว็บไซต์เมื่อรองรับ หรือเล่นต่อในเบราว์เซอร์ภายนอก"))
@@ -229,7 +247,10 @@ class MainActivity : ComponentActivity(), BrowserHost {
                     if (uri.scheme == "https") CustomTabsIntent.Builder().build().launchUrl(this, uri)
                     else startActivity(Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE))
                 }.onFailure { onMessage(tr("No app can open this link.", "ไม่มีแอปที่เปิดลิงก์นี้ได้")) }
-            }.show()
+            }.create()
+        dialog.setOnDismissListener { siteDialogs.remove(dialog) }
+        siteDialogs.add(dialog)
+        dialog.show()
     }
 
     override fun onShowCustomView(view: View, callback: WebChromeClient.CustomViewCallback) {
@@ -238,9 +259,11 @@ class MainActivity : ComponentActivity(), BrowserHost {
         applyWindowPreferences()
     }
     override fun onHideCustomView() {
+        val callback = customCallback
+        customCallback = null
         (customView?.parent as? android.view.ViewGroup)?.removeView(customView)
         customView = null
-        customCallback?.onCustomViewHidden(); customCallback = null
+        callback?.onCustomViewHidden()
         if (::engine.isInitialized) applyWindowPreferences()
     }
 
