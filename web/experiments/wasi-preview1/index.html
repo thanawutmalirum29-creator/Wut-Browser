@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Wut · Owned WASI console experiment</title><link rel="stylesheet" href="./style.css"></head>
+<body><main><p class="eyebrow">WUT · EXPERIMENT / สาขาทดลอง</p><h1>โปรแกรมเล็ก ๆ ที่รันบนเครื่องคุณ</h1>
+<p lang="en">Run Wut’s bundled WebAssembly command in its own Worker, through a restricted WASI Preview 1 console adapter.</p>
+<p>โมดูลต้นฉบับของ Wut เรียก <code>fd_write</code> และ <code>proc_exit</code> จริง แต่ยังไม่ใช่ WASI เต็มรูปแบบ ไม่รัน APK, Roblox หรือโปรแกรมที่นำเข้าเอง</p>
+<p>สิทธิ์ของโปรแกรม: ข้อความ stdout/stderr รวมไม่เกิน 4 KiB และการจบงาน ไม่มีไฟล์ เครือข่าย คุกกี้ หรือสิทธิ์เว็บไซต์ภายนอก แต่ละงานใช้ Worker และหน่วยความจำแยกกัน</p>
+<button id="run" type="button">รันโปรแกรมที่ให้มา / Run bundled program</button>
+<p id="support" role="status"></p><section id="runs" aria-label="ผลการรัน / Program runs"></section>
+<p>คำสั่งทดลองตั้งเวลาตัดงาน 15 วินาทีผ่าน Timer ของเบราว์เซอร์ การพักแอปอาจทำให้ Timer ทำงานช้า จึงไม่ใช่ขีดจำกัด CPU แบบเรียลไทม์ ยกเลิกเฉพาะงานที่เลือกได้ นี่เป็นคำสั่งสั้น ไม่ใช่นโยบายหยุดเกม การกู้คืนและการบันทึกไฟล์ยังไม่อยู่ใน prototype นี้</p>
+<p lang="en">Linear memory is not total process RAM. Elapsed time covers only the synchronous owned command, not download, compile, GPU or system performance. No data is uploaded.</p>
+</main><script type="module" src="./main.mjs"></script></body></html>
