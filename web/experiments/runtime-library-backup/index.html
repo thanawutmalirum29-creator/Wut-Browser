@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Wut Local Runtime Library Backup</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./main.mjs"></script>
+</head>
+<body>
+  <header><h1 data-i18n="title">สำรองคลัง Runtime ของ Wut</h1><label><span data-i18n="language">ภาษา</span><select id="language"><option value="th">ไทย</option><option value="en">English</option></select></label></header>
+  <main>
+    <p class="notice" data-i18n="scope"></p>
+    <p data-i18n="privacy"></p>
+    <p><a href="../runtime-library/index.html" data-i18n="library"></a></p>
+    <section aria-labelledby="export-title">
+      <h2 id="export-title" data-i18n="exportTitle"></h2>
+      <button id="export" type="button" data-i18n="export"></button>
+      <p id="export-detail"></p><a id="download" hidden download="wut-runtime-library-backup.json" data-i18n="download"></a>
+    </section>
+    <section aria-labelledby="import-title">
+      <h2 id="import-title" data-i18n="importTitle"></h2>
+      <p data-i18n="mergePolicy"></p>
+      <label><span data-i18n="choose"></span><input id="file" type="file" accept=".json,application/json"></label>
+      <p id="review" aria-live="polite"></p>
+      <button id="restore" type="button" data-i18n="restore" disabled></button>
+    </section>
+    <section aria-labelledby="saved-title">
+      <h2 id="saved-title" data-i18n="savedTitle"></h2>
+      <button id="refresh" type="button" data-i18n="refresh"></button>
+      <ul id="saved"></ul>
+    </section>
+    <p id="status" role="status"></p>
+    <details><summary data-i18n="limitsTitle"></summary><p data-i18n="limits"></p></details>
+  </main>
+</body>
+</html>
