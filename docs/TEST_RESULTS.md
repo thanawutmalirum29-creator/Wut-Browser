@@ -1,10 +1,49 @@
 # Wut Browser — actual verification record
 
-Date: 2026-12-12 (Asia/Bangkok). This report separates executed checks from planned or unavailable validation. A compiled test is not a passed device test.
+Latest verified release: 2026-12-13 (Asia/Bangkok). This report separates executed checks from planned or unavailable validation. A compiled test is not a passed device test. Earlier dated checkpoints remain below as history.
 
-## Current release and v0.1.3 acceptance status
+## Verified v0.1.3 preview release — 13 December 2026
 
-**v0.1.2 is published as an experimental preview. v0.1.3 remains under acceptance testing.** Read [PROJECT_STATUS.md](../PROJECT_STATUS.md) for the latest immutable source and run identifiers; the older v0.1.1 evidence below is retained as history.
+**v0.1.3 was published as a Preview at 02:35:22 Asia/Bangkok on 13 December 2026.** The immutable release tag points to `f878fd6e770963c336ff9739f97ca1493b086d7b`. [Full Android CI 49013782478](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49013782478) and [signed release 49016293729](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49016293729) both completed successfully on that exact source. Their original evidence was independently downloaded and checked; earlier failed runs below retain their original outcomes.
+
+| Gate | Executed result |
+| --- | --- |
+| Source identity | All 110 tracked file contents matched the immutable Git tree `49f6f5b6bc4668745b714444cacc5c4c28b224af`. The six uploaded repair/checkpoint files matched the reviewed local source. CI explicitly restored two shell scripts' executable modes. |
+| Debug build and JVM tests | 45 passed, 0 failed, 0 skipped; both test tasks executed and all 88 Gradle tasks ran. Debug lint had 0 errors, 46 warnings and 1 hint. |
+| API35 / WebView 124.0.6367.219 | Focused regression: 35 tests = 33 passed, 0 failed, 2 capability skips. Scoped native clear operations remain unsupported on this provider and were not counted as a pass. |
+| API37 / WebView 145.0.7632.218 | Canonical suite: 60 tests = 52 passed, 0 failed, 8 skips, runner completed with no incomplete tests. Seven upgrade methods were executed successfully in their separately orchestrated stages; one opt-in official-game smoke was not run. |
+| Network behavior | All 12 required owned-fixture scenarios passed, including HTTPS/WSS routes, proxy failure without silent direct fallback, certificate rejection, subresource isolation, profile storage across route changes and updater routing/cancellation. |
+| Independent profiles | Shared/independent 2, 4 and 8-view populations passed with exact native profile identities, synthetic login/logout, five persistent stores including Service Worker data, live document retention and actual split-pane checks. |
+| Profile operations | On API37, scoped clearing completed twice with durable completion before success, while unrelated profile data remained intact. Loaded deletion remained pending until the exact requested profile could be safely deleted; unknown native profiles were preserved. English/Thai confirmation cancellation passed. |
+| Popup, fullscreen and resource controls | Both lanes passed all three GamingControls cases with 22 physical actions and 11 PNG/XML pairs per lane. A single trusted native tap opened the owned popup; opener/return identity and the external-browser limitation explanation passed. Fullscreen selection, remembered choice and resource-warning cancellation/acceptance passed. |
+| Eight-profile debug upgrade | Code 4 seed, fresh-process preflight and code 5 `install -r` passed for eight profiles and five persistent stores. Retained closed profile, exact pending deletion, unknown native profile and remembered fullscreen choice were preserved as specified. |
+| Published-source migration | Unmodified v0.1.2 source `a3e712cb0b453e82c5f61dc9fef2f998c54c7012`, code 3 → exact v0.1.3 source/code 4 passed; four stores and encrypted metadata/eight tabs survived. |
+| Ordinary same-source upgrade | Code 4 → code 5 passed with separate seed, fresh-process preflight and four-store readback. |
+| Signed build and release checks | 45 fresh JVM tests passed, all 87 Gradle tasks executed, release lint had 0 errors/46 warnings/1 hint. Production APK contained no test fixture CA/config or private fixture key. |
+| Actual production-signed update | Published v0.1.2/code 3 → signed v0.1.3/code 4 passed `adb install -r` on API35. Baseline restart and post-update reads retained Cookies, localStorage, IndexedDB, CacheStorage and the selected owned fixture tab, with no uninstall or app-data clear. |
+| Published distribution | APK, SHA256SUMS and Release Notes were downloaded from the public release. All 11 release assets' sizes and API digests matched the verified distribution; the APK was independently checked with `apksigner`. |
+
+The signed APK is `dev.wut.browser`, version `0.1.3`/code `4`, non-debuggable, minimum API26 and target API36, **12,350,508 bytes**. Its SHA-256 is `d8a4a294e116e2c5b54865db0e2dbe98ce8d9149ed746d51ad7cb4cf3372caae`; its production certificate SHA-256 is `ed720ec7c91be313ee8ea4bc401e82aa1229abacd2353de7ebea0f49164aed71`, matching the published v0.1.2 APK.
+
+The production update uses 35 seconds of live fixture settling and 5 seconds in background before the preflight stop. The complete four-key responses were independently read from three fresh, distinct UI hierarchies. All three original screenshots were inspected; part of the rendered response extends below the viewport, so the images alone are not presented as proof that all four values are simultaneously visible. This gate uses production APKs without a test APK, target debugging or app-private-data reads. It is not an immediate-crash durability guarantee.
+
+### Popup observer repair and preserved failure
+
+[Earlier exact-main run 49010665795](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49010665795), source `1ca8f4f3b9d9d46c5ef9512f14877ec329b54e63`, **failed overall**: API35 had 32 passes, one failure and two capability skips, although build and API37 passed. Its original PNG showed the owned popup button, while the accessibility hierarchy had no HTML descendants. The failure happened before any tap; it did not demonstrate that the app's popup operation itself failed.
+
+The reviewed test/harness repair observes the owned document's actual layout and hit target after a visual-state checkpoint, maps WebView/root coordinates to screen coordinates, and performs exactly one native tap. A passive event witness verifies `isTrusted`, transient user activation, document identity and the physical click. Popup/opener assertions stayed intact; there was no JavaScript click, replay, blind timeout increase or production-code change in this repair. Both new device lanes exercised the repaired test successfully. [Original failure diagnosis](evidence/v0.1.3-main-api35-popup-observer.json) remains available.
+
+The owner cancelled the disable-zoom feature. Natural WebView zoom behavior applies; no-zoom assertions are excluded by that explicit scope decision. This is not a claim that pinch or double-tap zoom is disabled.
+
+### Evidence and remaining scope
+
+Compact, redacted proof receipts are in [evidence/v0.1.3-release/manifest.json](evidence/v0.1.3-release/manifest.json). The [public controlled evidence archive](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.1.3/controlled-device-evidence.zip) retains all 1,112 original canonical files and 740 API35 files byte-for-byte. The [signed update archive](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.1.3/signed-upgrade-evidence.zip) and [release build reports](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.1.3/release-build-reports.zip) retain the production proof beyond temporary Actions retention.
+
+**Not Tested in this release qualification:** physical phones/tablets, real Google account sign-in, completed Wolvesville startup/login/gameplay, physical-device heat or OS low-memory killing, and sustained gameplay. Owned redirect/popup evidence does not establish external-browser cookie transfer. SessionStorage and live JavaScript state are not promised after process death or APK replacement. The measured RAM values in [RAM_CPU_REPORT.md](RAM_CPU_REPORT.md) describe owned fixtures and instrumentation, not a game benchmark. The release remains Preview.
+
+## Historical v0.1.2 and early v0.1.3 checkpoints
+
+The following was the recorded state before the final v0.1.3 qualification above. Pending or failed outcomes in this historical table are preserved as history, not current blockers.
 
 | Scope | Executed result |
 | --- | --- |
@@ -108,7 +147,7 @@ The tab's profile label is fully visible after the line-height fix. The official
 - Sustained 30/60/120-minute game sessions, memory-leak analysis, cumulative CPU/battery comparison and game reconnect after actual network loss.
 - Android game login, completed matches, provider-specific Google/OAuth and native callback flows.
 - Full camera/microphone/location acceptance, external mouse/keyboard and accessibility coverage.
-- Modern WebView full-profile-clearing capability on a provider that supports the API.
-- Production-release-signer in-place upgrade on a physical device. Debug-signer emulator migrations answer narrower questions.
+- Additional provider and physical-device coverage beyond the actual WebView145 scoped-clear passes recorded above.
+- Production-release-signer in-place upgrade on a physical device. The current signed API35 emulator gate passed and does not substitute for physical-device testing.
 
 No synthetic metric is displayed as a real measurement. Injected pressure states test policy decisions; they do not simulate physical heat. UI frame callbacks do not measure game FPS, and main-process PSS/CPU do not include every renderer or establish per-game attribution.

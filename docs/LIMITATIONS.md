@@ -2,6 +2,8 @@
 
 Wut Browser is an experimental Android browser. A feature's presence in source code, an APK building successfully, and a feature working on a particular device are different results. Use [TEST_RESULTS.md](TEST_RESULTS.md) and the corresponding Actions logs for executed checks; [TEST_PLAN.md](TEST_PLAN.md) lists the intended coverage.
 
+**Current Android release:** [v0.1.3 Preview](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.3), published 13 December 2026, passed exact-source API35/API37 CI and the actual signed v0.1.2 → v0.1.3 emulator update gate. It remains Preview because real Google account sign-in, completed Wolvesville login/gameplay and physical-device acceptance were not established by those owned-fixture tests. See the [compact release evidence](evidence/v0.1.3-release/manifest.json) for the precise tested source, public APK and remaining scope.
+
 ## ข้อจำกัดที่ควรรู้ก่อนใช้งาน
 
 - **รายงานล็อกอิน Wolvesville ใน Chrome เป็นบันทึกที่รับช่วงจาก session ก่อนหน้า** ไม่ได้ทำซ้ำในการทำงานรอบนี้ และไม่ใช่ผลทดสอบ Wut บน Android; รอบนี้เห็นเพียงการโหลด/หน้าข้อตกลง ต้องตรวจผลของแต่ละแพลตฟอร์มแยกกัน
@@ -11,6 +13,8 @@ Wut Browser is an experimental Android browser. A feature's presence in source c
 - **FPS ที่แสดงเป็นจังหวะ callback ของ UI** ไม่ใช่ FPS เกม และ RAM/CPU ในแอปไม่รวมโปรเซส Renderer แยก
 - **Google/OAuth บางช่องทางใช้ WebView ไม่ได้** เบราว์เซอร์ภายนอกมีคุกกี้ของตัวเองและไม่ย้ายการล็อกอินกลับเข้า Wut อัตโนมัติ
 - **APK ต่างลายเซ็นอัปเดตทับกันไม่ได้** อย่าถอนการติดตั้งเพื่อแก้ปัญหาหากต้องการเก็บข้อมูลเดิม อ่านรายละเอียดไฟล์ใน Release ก่อนติดตั้ง
+- **v0.1.3 ยังเป็น Preview** การอัปเดต APK ที่ลงลายเซ็นจริงผ่านบน emulator แล้ว แต่ผลนี้ไม่ใช่การทดสอบล็อกอิน Google หรือเล่น Wolvesville บนโทรศัพท์จริง
+- **ยกเลิกฟีเจอร์ปิดซูมตามคำสั่งเจ้าของโครงการแล้ว** ใช้พฤติกรรมซูมตามปกติของ WebView และไม่อ้างว่าปิด pinch/double-tap zoom ได้
 
 ## Game compatibility
 
@@ -54,7 +58,7 @@ The in-app main-process PSS/CPU values exclude separately hosted renderers. The 
 
 A requested display refresh rate may be ignored by Android and does not control the game renderer. Thermal APIs can be unsupported or return no usable headroom; unknown values stay unavailable. Provider-calibrated thermal policy does not establish physical-device heat, battery or sustained-play performance.
 
-Controlled independent-profile runtime checks have executed: the canonical API37 lane of [run 48993579257](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48993579257) passed its full suite and the profile/source/ordinary upgrade phases. Its separate API35 lane had a UI observation failure, so that run did not pass overall. This is a historical checkpoint, not a claim about a later commit's acceptance or publication. [TEST_RESULTS.md](TEST_RESULTS.md) records the source/provider, successes and failures; release approval requires full exact-source evidence from both lanes and the separate signed UI gate in [UPDATES.md](UPDATES.md).
+Current controlled independent-profile qualification is [full CI 49013782478](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49013782478), exact release source `f878fd6e770963c336ff9739f97ca1493b086d7b`. API37/WebView145 passed 52 of 60 ordinary cases with seven separately exercised upgrade methods and one unrun optional official-game smoke; all profile/source/ordinary upgrade stages passed. API35/WebView124 passed 33 of 35 focused cases with two unsupported native-operation skips. The newer provider's scoped clears passed twice; the older provider's disabled control is not a simulated success. [TEST_RESULTS.md](TEST_RESULTS.md) retains earlier failed runs, including the old API35 accessibility observer failure, with their original outcomes.
 
 Treat physical-device sustained performance, actual OS low-memory killing, long-session leak behavior and real-game network loss/reconnect as unverified unless a matching report supplies those results. Synthetic pressure, Activity recreation, debug-signed migration and production-signed settled-fixture updates each answer different questions. No one of them guarantees a live match survives an app or provider update.
 
@@ -62,7 +66,7 @@ Treat physical-device sustained performance, actual OS low-memory killing, long-
 
 Checks and installation are user initiated. Installing an update can stop the app and disconnect a live game. The in-app verifier requires the same signer and a higher version code; signing-key rotation is not supported. Debug builds from different machines may have different keys. GitHub availability/rate limits and missing release digests can prevent automatic download/installation. There is no forced, silent or delta update flow.
 
-The reviewed v0.1.3/code 4 publication contract uses the published v0.1.2/code 3 production APK as its signed-update baseline. It requires exact-source full CI on the merged source, both device lanes, eight-profile debug process/update evidence, actual published-source migration and a separate production-signed four-store UI update. The contract describes what must pass; publication and the observed APK/signer results must be checked in the tagged release and its attached evidence. It does not promise live JavaScript, SessionStorage, connections or authenticated game state across installation.
+The published v0.1.3/code 4 release uses the actual published v0.1.2/code 3 production APK as its signed-update baseline. [Signed release 49016293729](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49016293729) passed the exact-source full CI gate, production package/signature checks and an actual four-store UI update with a separate baseline process restart. Both APKs have the same production certificate, and no uninstall or data clear occurred. Data was allowed to settle for 35 seconds live and 5 seconds in background; this is not immediate-crash durability. APK, checksum and notes were downloaded from the public release and verified independently. This result does not promise live JavaScript, SessionStorage, connections or authenticated game state across installation, and it does not substitute for a physical-device update test.
 
 For exact implementation boundaries, see [ARCHITECTURE.md](ARCHITECTURE.md), [SECURITY.md](SECURITY.md) and [UPDATES.md](UPDATES.md).
 

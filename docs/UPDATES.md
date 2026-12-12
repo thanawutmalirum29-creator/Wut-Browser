@@ -2,6 +2,24 @@
 
 Wut Browser checks the public GitHub repository `thanawutmalirum29-creator/Wut-Browser` directly. It has no application backend and sends no game session data to the update endpoint. Checks, downloads and installation are user initiated. Gameplay is never interrupted by an automatic update.
 
+## Published v0.1.3 verification — 13 December 2026
+
+[v0.1.3 Preview](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.3) was published at **02:35:22 Asia/Bangkok on 13 December 2026**. The tag points to `f878fd6e770963c336ff9739f97ca1493b086d7b`, the exact source that passed [full CI 49013782478](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49013782478) and [signed release 49016293729](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49016293729). This is an executed publication result; the contract below explains its gates.
+
+| Published item | Independently verified value |
+| --- | --- |
+| APK | [wut-browser-0.1.3.apk](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.1.3/wut-browser-0.1.3.apk), 12,350,508 bytes |
+| Package/version | `dev.wut.browser`, `0.1.3`, versionCode `4`, non-debuggable, minimum API26 / target API36 |
+| APK SHA-256 | `d8a4a294e116e2c5b54865db0e2dbe98ce8d9149ed746d51ad7cb4cf3372caae` |
+| Matching production certificate SHA-256 | `ed720ec7c91be313ee8ea4bc401e82aa1229abacd2353de7ebea0f49164aed71` |
+| Published baseline | v0.1.2/code 3, SHA-256 `622d40651975e0f5c47f76d9e0f65f0fbf8d234166b10541db29984aaa7e1d91` |
+| Production in-place update | API35 emulator, actual signed code 3 → 4 `install -r`, baseline fresh-process preflight and post-update four-store readback passed; no uninstall or app-data clear |
+| Public delivery | APK, [SHA256SUMS](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.1.3/SHA256SUMS) and [Release Notes](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.1.3/RELEASE_NOTES.md) downloaded successfully; public APK signature checked independently |
+
+All 11 published assets' sizes and API digests matched the inspected distribution. The release body matched its attached notes. The signed build reran all 45 JVM tests and all 87 Gradle tasks, with 0 lint errors, 46 warnings and 1 hint. Production packaging checks confirmed absence of the test fixture CA/config and private fixture keys. The release archives preserve the original controlled-device results and actual signed-update captures beyond temporary Actions artifact retention. Compact receipts and their digests are indexed in [the release evidence manifest](evidence/v0.1.3-release/manifest.json).
+
+The selected owned fixture and all four Cookies/localStorage/IndexedDB/CacheStorage markers survived the production update under the recorded 35-second live / 5-second background settling condition. This result does not promise a live game, arbitrary last-millisecond writes, SessionStorage or JavaScript state survives installation. Physical-device upgrade, real Google sign-in and Wolvesville gameplay remain Not Tested in this qualification, so the release remains Preview.
+
 ## App flow
 
 1. Read `GET /repos/thanawutmalirum29-creator/Wut-Browser/releases/latest` over HTTPS. Preview builds also inspect the first 20 published releases because GitHub's latest endpoint omits prereleases.
@@ -36,7 +54,7 @@ The ordinary CI workflow uploads a clearly labelled debug APK as a short-lived a
 
 ## Reviewed publication contract
 
-This section describes the reviewed v0.1.3 release configuration. It is a publication requirement, not evidence that a release has been published. Consult the tagged [GitHub Releases](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases), their attached verification files, and [TEST_RESULTS.md](TEST_RESULTS.md) for executed outcomes.
+This section describes the reviewed v0.1.3 release configuration. The executed result is recorded above and in [TEST_RESULTS.md](TEST_RESULTS.md); the requirements remain useful for auditing the tagged source. A later documentation checkpoint does not change the published tag or APK.
 
 | Item | Reviewed value |
 | --- | --- |
@@ -56,7 +74,7 @@ The verifier reads the actual JSON and JUnit results and inventories test method
 - **Canonical API37.0/google_apis/x86_64:** full source inventory, all 12 critical network scenarios, rendered English/Thai menu/network/profile controls, and actual `MULTI_PROFILE` plus `DELETE_BROWSING_DATA` capability. Critical independent-profile and native-operation cases must pass without skips. The six shared/independent 2/4/8-tab populations require actual resident views, five persistent store readbacks, fresh Service Worker challenge responses, tab-local SessionStorage, preserved live documents, and measured main-process memory. Synthetic login/logout, user-gesture popup sharing, retained-profile lifecycle and resource protection have separate assertions. Scoped clear must complete twice with a durable checkpoint before success, while unrelated data remains intact.
 - **Focused API35/google_apis/x86_64:** the selected regression inventory must agree with the source and JUnit output, including every focused independent-session case in the current source, profile route changes, storage and English/Thai UI. Its smaller scope excludes the 2/4/8 matrix. Unsupported native profile operations may be explicitly skipped only with matching capability evidence; an allowed renderer-termination skip is also reported. These skips do not count as native-clear success.
 
-Both lanes additionally require the three actual GamingControls UI cases and their ten hierarchy/screenshot pairs: fullscreen choice/cancellation/remembering and restoration, resource-warning cancellation/acceptance, and popup return/external-login explanation. The independent popup contract requires native opener/postMessage, window.close, Android Back, durable child mapping, a popup above 32 saved metadata rows, and an owned HTTPS redirect to the browser-only Google destination. The owner cancelled the disable-zoom feature on 13 December 2026; natural WebView zoom behavior is restored, and the associated no-zoom assertions are no longer release gates. Historical failed runs remain recorded in PROJECT_STATUS.md. Adaptive evidence independently verifies both fullscreen modes, preserved live documents, per-request admission and persisted choice. A real Google account, a completed external-browser sign-in, and transfer of browser cookies are not covered or claimed.
+Both lanes additionally require the three actual GamingControls UI cases and their eleven hierarchy/screenshot pairs: fullscreen choice/cancellation/remembering and restoration, resource-warning cancellation/acceptance, and popup return/external-login explanation, including the owned page before its popup gesture. The repaired observer requires actual document layout/hit testing, correct root-to-screen geometry and one native tap with a trusted event/activation witness; it does not invoke a JavaScript click or replay the input. The independent popup contract requires native opener/postMessage, window.close, Android Back, durable child mapping, a popup above 32 saved metadata rows, and an owned HTTPS redirect to the browser-only Google destination. The owner cancelled the disable-zoom feature on 13 December 2026; natural WebView zoom behavior is restored, and the associated no-zoom assertions are no longer release gates. Historical failed runs remain recorded in PROJECT_STATUS.md and TEST_RESULTS.md. Adaptive evidence independently verifies both fullscreen modes, preserved live documents, per-request admission and persisted choice. A real Google account, a completed external-browser sign-in, and transfer of browser cookies are not covered or claimed.
 
 The encrypted SessionStore case restores 65 tab/profile mappings in each fullscreen preference and verifies missing/future preference migration. This is metadata persistence, not 65 simultaneously running games. The eight-profile upgrade also preserves the remembered fullscreen value across its fresh-process and code-5 phases.
 

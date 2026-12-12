@@ -1,6 +1,29 @@
 # RAM and CPU evidence
 
-## Independent-session observations — 12 December 2026
+## Released v0.1.3 observations — 13 December 2026
+
+These observations belong to the exact release source `f878fd6e770963c336ff9739f97ca1493b086d7b` in successful [full CI 49013782478](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49013782478). Its canonical lane used API37 / WebView145.0.7632.218, Google APIs x86_64, a Pixel2 emulator and configured 4096M RAM. The full suite passed 52 of 60, with seven separately exercised upgrade methods and one opt-in official-game smoke skipped in the ordinary suite. Both device lanes and [signed release 49016293729](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49016293729) subsequently passed; this section supersedes the older unqualified-run measurements as the current release checkpoint.
+
+The same owned HTTPS fixture ran 100 switches in each shared/independent 2/4/8-view population, 600 switches total. Every row recorded NORMAL measured pressure, requested/effective resident cap 8, the requested resident view count, and retained native views/document identities. Memory reads were independently reconciled with every included PID's original process list, `meminfo` identity/PSS and exact app-client service binding. The public [controlled evidence archive](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.1.3/controlled-device-evidence.zip) preserves the raw inputs under `canonical/evidence/independent-session-metrics/`; the compact [memory receipt](evidence/v0.1.3-release/memory-provenance.json) contains the reported values and provenance.
+
+| Profile arrangement | Resident views | App plus instrumentation PSS, MiB | Verified renderer PSS, MiB | Observed sum, MiB | Verified renderer PIDs | Main CPU, one core = 100% |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Shared | 2 | 271.95 | 168.71 | 440.66 | 6 | 104.19% |
+| Shared | 4 | 265.27 | 126.57 | 391.84 | 3 | 99.51% |
+| Shared | 8 | 289.34 | 89.05 | 378.39 | 1 | 99.37% |
+| Independent | 2 | 277.60 | 121.92 | 399.52 | 3 | 114.01% |
+| Independent | 4 | 264.79 | 153.64 | 418.43 | 5 | 124.22% |
+| Independent | 8 | 272.17 | 190.48 | 462.64 | 8 | 109.22% |
+
+Underlying KiB tuples `(main, renderer, sum)` in table order are `(278472,172760,451232)`, `(271635,129609,401244)`, `(296288,91183,387471)`, `(284261,124844,409105)`, `(271144,157328,428472)` and `(278699,195048,473747)`. MiB is KiB divided by 1024. Each memory capture spans approximately 333–1814 ms rather than one atomic instant. Main CPU percentages are the recorded process CPU-time delta divided by each 100-switch wall interval: `(6520/6258)`, `(6329/6360)`, `(6262/6302)`, `(7934/6959)`, `(9036/7274)` and `(8317/7615)` milliseconds, multiplied by 100. They include instrumentation and switching work; renderer CPU and game-only CPU are not inferred.
+
+These are sequential warm-process observations with allocator/GC history, preceding fixtures and some still-bound renderer processes. The number of attributed renderer PIDs therefore need not equal the number of live tabs. The sum includes only the main process and the renderer PIDs actually verified through service/process identity; it is not total-device RAM, a peak, or all graphics/driver costs. The non-monotonic shared rows do not demonstrate optimization, a fixed cost per profile or memory savings for a game.
+
+The separate game-protection fixture recorded main/renderer/sum PSS of **267.76 / 138.84 / 406.60 MiB before** its controlled policy transition and **266.60 / 140.21 / 406.82 MiB after**, with four verified renderer PIDs in each observation. Its lifecycle/storage assertions passed. These numbers are supporting observations of protected owned documents, not a RAM-reduction result, a physical thermal test or an actual Android low-memory kill.
+
+The original kernel report gives device `MemTotal` **4,007,040 KiB (3,913.125 MiB)**, separate from process PSS. The initial device-wide `dumpsys meminfo` timed out and is explicitly **unavailable**, not zero. Emulator thermal HAL values are recorded in the raw archive but do not measure physical-device heat or establish thermal/battery gains. The in-app UI callback metric does not measure game FPS. Physical-device memory pressure, sustained Wolvesville performance, GPU use, battery improvement and per-game RAM reduction remain **Not Tested / not established**.
+
+## Historical independent-session observations — 12 December 2026
 
 [CI48991152329](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48991152329), source `207e1ef3b7a839a1111c8ac506f89369db63998b`, ran the matched profile matrix on API37/WebView145.0.7632.218, Google APIs x86_64, Pixel2 emulator, configured4096M RAM. Its canonical full suite passed47 of55 with8 phase/optional skips; a later separate profile-upgrade seed failed before data writes. These measurements belong to the successful matrix, **not to an overall successful release run**.
 
