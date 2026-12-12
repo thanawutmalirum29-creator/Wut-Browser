@@ -1,0 +1,1415 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "started": "2026-12-12T19:28:03.416Z",
+  "origin": "https://18b76618.wut-browser-web.pages.dev",
+  "scope": "Actual explicitly supplied HTTPS deployment, byte-matched to the explicitly qualified build before UI actions; fresh disposable browser contexts; owned launcher, Playground, local file UI and included WASM sample only. Manual update check observes the immutable current deployment; actual earlier-version update acceptance is separately covered by the pinned migration suite. No public game navigation, account session or physical-device claim.",
+  "harnessSha256": "863a90e02509bbcd3e9254effafaab8c4670e51de7a3155ba36b62c672fa91f9",
+  "tls": "Existing host-managed CA only in fresh task-local NSS databases; current environment proxy; browser ignoreHTTPSErrors:false; no global trust changes",
+  "http": [
+    {
+      "path": "/assets/capability-worker-CSZ9B_br.js",
+      "status": 200,
+      "sha256": "62f89b135848726d9ea97d398b6f00e407d1bf6a741ec4d25e5955f99bcfad3a",
+      "bytes": 206,
+      "headers": {
+        "access-control-allow-origin": "*",
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cache-control": "public, max-age=31536000, immutable",
+        "cf-ray": "a68f216f2f11b6a2-LAX",
+        "content-encoding": "br",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "application/javascript",
+        "date": "Sat, 12 Dec 2026 19:28:10 GMT",
+        "etag": "W/\"89c3ff1ce4fb56dc7dd0a7007715d787\"",
+        "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "referrer-policy": "no-referrer",
+        "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=kv6%2BOZyaoTl2sIGKWM6JKH3%2BL8CY1rvHbOMx%2BfxtkS7ZGoDhTyz284nSqGMvruAn9YYyI3FDzwA1DmPE38qAnTXUbjb76sISNCpIyhm21tYDCF%2F%2FG7EpUafIAcuMrrTV6YYpyNflICuO7268Zyvx1J5%2FoR33MYY1b67eZZcLqMUD\"}]}",
+        "server": "envoy",
+        "transfer-encoding": "chunked",
+        "x-content-type-options": "nosniff",
+        "x-envoy-upstream-service-time": "208",
+        "x-frame-options": "SAMEORIGIN",
+        "x-robots-tag": "noindex"
+      }
+    },
+    {
+      "path": "/assets/diagnostics-BjpsQLWo.js",
+      "status": 200,
+      "sha256": "9b2785e876bebd378ac325d16cadebb75c59a4c3cc81ab5e9d798019cdc4e00a",
+      "bytes": 407,
+      "headers": {
+        "access-control-allow-origin": "*",
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cache-control": "public, max-age=31536000, immutable",
+        "cf-ray": "a68f21704a18b6a2-LAX",
+        "content-encoding": "br",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "application/javascript",
+        "date": "Sat, 12 Dec 2026 19:28:10 GMT",
+        "etag": "W/\"39546ae9b48ba0dc2531ff25ba012f80\"",
+        "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "referrer-policy": "no-referrer",
+        "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=ttpNo0JL9k%2BbBwOjZGtu7OsTT6h8gBsnIRQqTQPZuo9giUcEIrak6rPcRifmbR8CpJYbXCxK6GRda7F7sVBNijcmXx3XZYE%2Bmfk2lje7uM7o0Ed9HRvFAdHirNASw%2B8y%2B8Yav%2FhFnA3D3eoHVzbv8zeCkE4qPfzw9M%2BTQMkGCOyf\"}]}",
+        "server": "envoy",
+        "transfer-encoding": "chunked",
+        "x-content-type-options": "nosniff",
+        "x-envoy-upstream-service-time": "32",
+        "x-frame-options": "SAMEORIGIN",
+        "x-robots-tag": "noindex"
+      }
+    },
+    {
+      "path": "/assets/library-DbDgEzgI.css",
+      "status": 200,
+      "sha256": "4d6e1e73b18d99e79577c6f6a2fdbf0dc29daffd4093cb74a84dfad2872ad38c",
+      "bytes": 3195,
+      "headers": {
+        "access-control-allow-origin": "*",
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cache-control": "public, max-age=31536000, immutable",
+        "cf-ray": "a68f21709ae9b6a2-LAX",
+        "content-encoding": "br",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "text/css; charset=utf-8",
+        "date": "Sat, 12 Dec 2026 19:28:10 GMT",
+        "etag": "W/\"462cad1ddc9ccfbcca539e340c09fba2\"",
+        "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "referrer-policy": "no-referrer",
+        "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=QPJUp5j5KA5bHTQ7BxHGKLMprRDmeLhTHqHL87AhOrS7O5VEEaaduKAzsXW9lonClXPaFdQV8Q1i4wHtWBpPXw4Xv1NWcxa3TwQRM%2BJQ4fC6050SqiPYTrP9BeYTZy2%2Fd2AEaN8yIKOr7ozuMsXsN1omYojx%2BoD6TEYUZ%2Bze8Ja7\"}]}",
+        "server": "envoy",
+        "transfer-encoding": "chunked",
+        "x-content-type-options": "nosniff",
+        "x-envoy-upstream-service-time": "39",
+        "x-frame-options": "SAMEORIGIN",
+        "x-robots-tag": "noindex"
+      }
+    },
+    {
+      "path": "/assets/library-HWyJQA_B.js",
+      "status": 200,
+      "sha256": "45d8f0e2846f88021bfaf870598bcad27e5d2b6c1b230e50673c4122815d8220",
+      "bytes": 32964,
+      "headers": {
+        "access-control-allow-origin": "*",
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cache-control": "public, max-age=31536000, immutable",
+        "cf-ray": "a68f2170eb9db6a2-LAX",
+        "content-encoding": "br",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "application/javascript",
+        "date": "Sat, 12 Dec 2026 19:28:10 GMT",
+        "etag": "W/\"b526a3cfe191a93378d290c18cff357f\"",
+        "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "referrer-policy": "no-referrer",
+        "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=t7PnCiK4MRGv%2BvtKqjBGWikL2R4zjaDidJfKDefT6r%2FO2rmOhvqf64aUxbtmMy6XEtwypIA61mKvFc3PnWqY0dC5cZGIBM%2BTMFOGdYWA9S5ZjcDlyKuytIbPo4ghtGSJvzgNYLFfV%2FcAZJq1mEp0glXB3CKGlGLxysaMqXAgruLt\"}]}",
+        "server": "envoy",
+        "transfer-encoding": "chunked",
+        "x-content-type-options": "nosniff",
+        "x-envoy-upstream-service-time": "36",
+        "x-frame-options": "SAMEORIGIN",
+        "x-robots-tag": "noindex"
+      }
+    },
+    {
+      "path": "/assets/main-iVZZsX1t.js",
+      "status": 200,
+      "sha256": "b401a42f8d44b2f5b8eb2afc8a92dd1069ca7f986fe0a8e8ea0b71258cf8cc37",
+      "bytes": 74174,
+      "headers": {
+        "access-control-allow-origin": "*",
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cache-control": "public, max-age=31536000, immutable",
+        "cf-ray": "a68f21717d08b6a2-LAX",
+        "content-encoding": "br",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "application/javascript",
+        "date": "Sat, 12 Dec 2026 19:28:10 GMT",
+        "etag": "W/\"c1f9704d5bab31082878ca73c957d4e3\"",
+        "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "referrer-policy": "no-referrer",
+        "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=r5ayWr%2Fy%2FYrIR11yncMz057hGzxVxca1gOmQD49Px6p9h2HlOEIod5kwJm1SK1tZyk0he8ko2HUrDz61xAoToywfNiVo8PkiRpac0F3gta2AeZ1Ml7WDTR%2BSbyjISaatC2Hgltv5eFXi5aj2gDtIxFuqO961plGgc%2BkS%2BnnC%2FDg5\"}]}",
+        "server": "envoy",
+        "transfer-encoding": "chunked",
+        "x-content-type-options": "nosniff",
+        "x-envoy-upstream-service-time": "42",
+        "x-frame-options": "SAMEORIGIN",
+        "x-robots-tag": "noindex"
+      }
+    },
+    {
+      "path": "/assets/main-oJHQ7Rcs.css",
+      "status": 200,
+      "sha256": "19e42f5eefc73c8a6828bdd918497e868b6e7ba6cb285a3e1c2e24c9733f2cd9",
+      "bytes": 522,
+      "headers": {
+        "access-control-allow-origin": "*",
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cache-control": "public, max-age=31536000, immutable",
+        "cf-ray": "a68f21721e93b6a2-LAX",
+        "content-encoding": "br",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "text/css; charset=utf-8",
+        "date": "Sat, 12 Dec 2026 19:28:10 GMT",
+        "etag": "W/\"993ad0a0ea6726ace302e6d71b9355be\"",
+        "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "referrer-policy": "no-referrer",
+        "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=5%2BWENrFjwLokINIZLSQoaLkKFypUc%2BphQO72sfRhGTNEItvy5Q9rH8b455U%2BYN6%2B3AyDwXdAfHE1VHIy1L0ponIdL7t15nXGBj61o1t%2FIavbBNJv5aDSkIlCld2ZA%2F7VmkbPANkhr%2F8H91oF4DMKGRZ%2Fqw3w%2BlF7xKHRnWhRlYGB\"}]}",
+        "server": "envoy",
+        "transfer-encoding": "chunked",
+        "x-content-type-options": "nosniff",
+        "x-envoy-upstream-service-time": "235",
+        "x-frame-options": "SAMEORIGIN",
+        "x-robots-tag": "noindex"
+      }
+    },
+    {
+      "path": "/assets/modulepreload-polyfill-P2Xu9kJm.js",
+      "status": 200,
+      "sha256": "418c206484b89b68ef5f067277831e583fc9193a62aadf4de269acaaeb12a85f",
+      "bytes": 670,
+      "headers": {
+        "access-control-allow-origin": "*",
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cache-control": "public, max-age=31536000, immutable",
+        "cf-ray": "a68f21739a84b6a2-LAX",
+        "content-encoding": "br",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "application/javascript",
+        "date": "Sat, 12 Dec 2026 19:28:10 GMT",
+        "etag": "W/\"5247bf0dca32832c78daf358889bfab2\"",
+        "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "referrer-policy": "no-referrer",
+        "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=trIIKFVdV0Sne9f7KRMglngnMU164gir%2FpybTN7LfuSJWaTAL6k6xk9s4BxHAoSeJUKYf9PMNRLJSKnwhmAxRxtaGb0t9HAuYUHr21qMr72LQe%2FmMdIKqvjz%2B0amFDgpYXG9DbeYUj56iJt0PysfidEsC7D7s6h1pHqSAgd4wHIb\"}]}",
+        "server": "envoy",
+        "transfer-encoding": "chunked",
+        "x-content-type-options": "nosniff",
+        "x-envoy-upstream-service-time": "40",
+        "x-frame-options": "SAMEORIGIN",
+        "x-robots-tag": "noindex"
+      }
+    },
+    {
+      "path": "/assets/opfs-worker-BlzTAKnr.js",
+      "status": 200,
+      "sha256": "18d2bd0a02649d036bb1b57a0000a091234fb5d33bb3b97edee37fb9f149bcbf",
+      "bytes": 3067,
+      "headers": {
+        "access-control-allow-origin": "*",
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cache-control": "public, max-age=31536000, immutable",
+        "cf-ray": "a68f2173eb4bb6a2-LAX",
+        "content-encoding": "br",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "application/javascript",
+        "date": "Sat, 12 Dec 2026 19:28:10 GMT",
+        "etag": "W/\"65c5c547fcd6842b477114efb0eda106\"",
+        "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "referrer-policy": "no-referrer",
+        "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=AOUCY2YbVggHsnJXnC%2B7Nli4eCkcUyiQWPMdwvV%2FIejJMfIUzzRUcXNRjr6Plqv4014JvJ%2B8vDg9LJ9mFZU7rCtW7SkTwgmjceu%2BkBAaU8bZI8P4eepkLRqmJB3eZ2ptlMcqpsBUunRWtr%2F7%2BrsaAvgwhOZsw9%2Fb4zsOXvKQDy2y\"}]}",
+        "server": "envoy",
+        "transfer-encoding": "chunked",
+        "x-content-type-options": "nosniff",
+        "x-envoy-upstream-service-time": "22",
+        "x-frame-options": "SAMEORIGIN",
+        "x-robots-tag": "noindex"
+      }
+    },
+    {
+      "path": "/assets/panel-BMS2HD6C.css",
+      "status": 200,
+      "sha256": "3740f364423277542627f10630e96ae7536c946dbfec95e1b0d5f7578feddda7",
+      "bytes": 1274,
+      "headers": {
+        "access-control-allow-origin": "*",
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cache-control": "public, max-age=31536000, immutable",
+        "cf-ray": "a68f21741bcdb6a2-LAX",
+        "content-encoding": "br",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "text/css; charset=utf-8",
+        "date": "Sat, 12 Dec 2026 19:28:10 GMT",
+        "etag": "W/\"c9a8e280df75c55360779c31c0fb72b1\"",
+        "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "referrer-policy": "no-referrer",
+        "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=7VpUl7FyIGgaxdW0ZvjGh2L7ALkD%2B613UzqRun63VyZDLChGGup3tTBo6%2FKJrzwaHYoq0zOIQeZSxvYDR35IOfvtOqsHNNM7Y1buvwmyc428AyJZ559iJD6gTJ7qQSvzqPyP%2F4ugE9nMWLShCW56zqYIRrnBCy46rOrMCBg0uyte\"}]}",
+        "server": "envoy",
+        "transfer-encoding": "chunked",
+        "x-content-type-options": "nosniff",
+        "x-envoy-upstream-service-time": "37",
+        "x-frame-options": "SAMEORIGIN",
+        "x-robots-tag": "noindex"
+      }
+    },
+    {
+      "path": "/assets/panel-D_Seehka.js",
+      "status": 200,
+      "sha256": "f36f80b75b667b685c174aa10dde0efba47561a4adcf37170fc5a6006951d33d",
+      "bytes": 23972,
+      "headers": {
+        "access-control-allow-origin": "*",
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cache-control": "public, max-age=31536000, immutable",
+        "cf-ray": "a68f21745c91b6a2-LAX",
+        "content-encoding": "br",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "application/javascript",
+        "date": "Sat, 12 Dec 2026 19:28:10 GMT",
+        "etag": "W/\"16ac22f5587c2775a072178c7f8d05c4\"",
+        "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "referrer-policy": "no-referrer",
+        "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=6L5C36HBB7Tc2dI7oJJaKQjsO7DAxCNfOln2BvfVBTetoZst5fu1SC2NfsDg67eHa5a5KkiBvXqXr6s6Z%2B6OO75EmE5tDqEUufDOxkf2Tfvhwq8%2BvopR9VBpOoFWlyRXS6%2Fo1mUJ%2BHILXbzmB3w5VzVZeQPo58t075WrsD6zXWhL\"}]}",
+        "server": "envoy",
+        "transfer-encoding": "chunked",
+        "x-content-type-options": "nosniff",
+        "x-envoy-upstream-service-time": "22",
+        "x-frame-options": "SAMEORIGIN",
+        "x-robots-tag": "noindex"
+      }
+    },
+    {
+      "path": "/assets/pwa-C-hEpgHC.js",
+      "status": 200,
+      "sha256": "2626e58c19fdef062a245f247d5d606ca7e388105ba5b4693542b157cebec87d",
+      "bytes": 5942,
+      "headers": {
+        "access-control-allow-origin": "*",
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cache-control": "public, max-age=31536000, immutable",
+        "cf-ray": "a68f2174ddfdb6a2-LAX",
+        "content-encoding": "br",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "application/javascript",
+        "date": "Sat, 12 Dec 2026 19:28:11 GMT",
+        "etag": "W/\"01b61eed6fd344c0b2c1ad4eaff077de\"",
+        "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "referrer-policy": "no-referrer",
+        "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=XIV2%2FUVUmrQOHcywTeOETx1aJMycRsYXybFXrkhBsmo1CC5tt8mxFVSD4kN39Q55Hr4DzkGHO3%2FQ%2BdP68wdes6LwV5LDZBCseUoCiTkbA0HXhSOxSoI0GqSZzxh%2BNvz%2FMHnBIlsgcK%2BRPoJyPxv%2FPxP8sqwrXhZEsWB7SID6ycXM\"}]}",
+        "server": "envoy",
+        "transfer-encoding": "chunked",
+        "x-content-type-options": "nosniff",
+        "x-envoy-upstream-service-time": "21",
+        "x-frame-options": "SAMEORIGIN",
+        "x-robots-tag": "noindex"
+      }
+    },
+    {
+      "path": "/assets/pwa-C48BFO3T.css",
+      "status": 200,
+      "sha256": "3c183e95f7ec069e18e35d6308e52f0cd4d504550efef3a5f0b8b7e860cfb9ab",
+      "bytes": 13847,
+      "headers": {
+        "access-control-allow-origin": "*",
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cache-control": "public, max-age=31536000, immutable",
+        "cf-ray": "a68f21750e71b6a2-LAX",
+        "content-encoding": "br",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "text/css; charset=utf-8",
+        "date": "Sat, 12 Dec 2026 19:28:11 GMT",
+        "etag": "W/\"4fcb6645ff0d72adaa51a4859dc272bb\"",
+        "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "referrer-policy": "no-referrer",
+        "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=qA86UjnUQPMyF4DPvAKrgTjeqLzPwUyKFDXDQjLGgSVHBwSJIjt4aHfgeQhKob7yeYLIel%2BYACVI1zk5UbXMw%2B20h0yHpjI%2FPdbaKugym%2Fdbc1dZOG%2BCmJ53KljVoLMqV7tk32OdHGc6X%2Bs%2BS8gBYGEB2ZvHrMVWQIvcHHtt%2FTy0\"}]}",
+        "server": "envoy",
+        "transfer-encoding": "chunked",
+        "x-content-type-options": "nosniff",
+        "x-envoy-upstream-service-time": "22",
+        "x-frame-options": "SAMEORIGIN",
+        "x-robots-tag": "noindex"
+      }
+    },
+    {
+      "path": "/assets/runtime-ZCSvJurP.css",
+      "status": 200,
+      "sha256": "1f5f168d65b3fcbbe34e30a9432da339ffd326b9e476a0dddeaab891efca538f",
+      "bytes": 6230,
+      "headers": {
+        "access-control-allow-origin": "*",
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cache-control": "public, max-age=31536000, immutable",
+        "cf-ray": "a68f21753ef9b6a2-LAX",
+        "content-encoding": "br",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "text/css; charset=utf-8",
+        "date": "Sat, 12 Dec 2026 19:28:11 GMT",
+        "etag": "W/\"7c08547403b8191e026312bcea7bb6f7\"",
+        "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "referrer-policy": "no-referrer",
+        "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=c5WTf2sNwU1G%2BJNkMEMspRw6WJ96I6IwwLTt6S6H5q5e91AyIz7SgyysRETUOdLOFEihljCn9VxwAilEGwWssl00TtULea62GOfo5Yp8zQUtKgiVV4oXw1iEbv6OZ6vooJUQ3DVar6h8WDyhls9cavZ9faziuEEjZ7tdYaPFUW2I\"}]}",
+        "server": "envoy",
+        "transfer-encoding": "chunked",
+        "x-content-type-options": "nosniff",
+        "x-envoy-upstream-service-time": "22",
+        "x-frame-options": "SAMEORIGIN",
+        "x-robots-tag": "noindex"
+      }
+    },
+    {
+      "path": "/assets/runtime-mVCMF6ws.js",
+      "status": 200,
+      "sha256": "fce98e23241ff8c5188d7c0b76ebad440bee1ef1cc7ad2920e93c19d392716cd",
+      "bytes": 30553,
+      "headers": {
+        "access-control-allow-origin": "*",
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cache-control": "public, max-age=31536000, immutable",
+        "cf-ray": "a68f21756fa6b6a2-LAX",
+        "content-encoding": "br",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "application/javascript",
+        "date": "Sat, 12 Dec 2026 19:28:11 GMT",
+        "etag": "W/\"bd69357076f920ea4058a28ab943fbb9\"",
+        "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "referrer-policy": "no-referrer",
+        "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=pDcx4LPrBFPzCuZVJY2JF7fPLY90Iat%2Fw57Pd%2FAPY5736h6mW7JV8fOuOEBgRHCWNTVqOQ6B57EZTmLr%2FYSXpImVcrHD88Ln7GLKd%2FcYu%2Fu4u8T0mky6tOnn0wI6PlkQ5tHVze8TI%2FYf%2BdxYBcVwPir%2BiXsZfzDnXqecxYgVq4pq\"}]}",
+        "server": "envoy",
+        "transfer-encoding": "chunked",
+        "x-content-type-options": "nosniff",
+        "x-envoy-upstream-service-time": "123",
+        "x-frame-options": "SAMEORIGIN",
+        "x-robots-tag": "noindex"
+      }
+    },
+    {
+      "path": "/assets/session-j9_zhPPj.js",
+      "status": 200,
+      "sha256": "311cbdec48a3ef6847583070ef2ef56e6055e958b190d0b5425a891c661ceb59",
+      "bytes": 2754,
+      "headers": {
+        "access-control-allow-origin": "*",
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cache-control": "public, max-age=31536000, immutable",
+        "cf-ray": "a68f21768b28b6a2-LAX",
+        "content-encoding": "br",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "application/javascript",
+        "date": "Sat, 12 Dec 2026 19:28:11 GMT",
+        "etag": "W/\"2a0aaecd010bc65930e90963ff0cd0ad\"",
+        "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "referrer-policy": "no-referrer",
+        "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=574PLQBIbR045WrQr%2FCjYWNggqDKYXVkuw9TdvB9r6WTtL8XrAc%2B%2BVnNJ8KzsEO%2FKM5MTOw2BYAenz7Kt6V8AF826hL0hmlMU%2BzrbiMSPtphTX%2F0hnfYLDQsShZVEkCVKE254JmHV7uD9Dlp2Air01A4fQPKddU4LRlA3VlK8Gtp\"}]}",
+        "server": "envoy",
+        "transfer-encoding": "chunked",
+        "x-content-type-options": "nosniff",
+        "x-envoy-upstream-service-time": "41",
+        "x-frame-options": "SAMEORIGIN",
+        "x-robots-tag": "noindex"
+      }
+    },
+    {
+      "path": "/assets/storage-DFtQk2Ei.js",
+      "status": 200,
+      "sha256": "a7524ea267910ee3b77f522d50596b0eecbc7a9bd06767cde2c8642941e1141e",
+      "bytes": 23353,
+      "headers": {
+        "access-control-allow-origin": "*",
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cache-control": "public, max-age=31536000, immutable",
+        "cf-ray": "a68f2176dc13b6a2-LAX",
+        "content-encoding": "br",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "application/javascript",
+        "date": "Sat, 12 Dec 2026 19:28:11 GMT",
+        "etag": "W/\"1640ad7d077ed8c5579b42e76b302139\"",
+        "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "referrer-policy": "no-referrer",
+        "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=UEJoDxHY9miOLxL%2FbRmF%2Fearh%2BYtFdavucdAyHpTz%2BQzazt5Yo5P1WSqW906DV85TZMxWlIQNSj3ehJC2An4RHZdHgbBLLSqLCn1IxRj%2BPv94THaylaE9trcaaMgkld4mu%2FzMmJOsb1DgZgcEPVLwcWpNw%2B4bkL7B%2BORRH311Mqr\"}]}",
+        "server": "envoy",
+        "transfer-encoding": "chunked",
+        "x-content-type-options": "nosniff",
+        "x-envoy-upstream-service-time": "40",
+        "x-frame-options": "SAMEORIGIN",
+        "x-robots-tag": "noindex"
+      }
+    },
+    {
+      "path": "/diagnostics/",
+      "status": 200,
+      "sha256": "4a7feaa22e6c1433d1041af209f7b52f50ed0c292a9607246f01eb6aaba492a3",
+      "bytes": 1446,
+      "headers": {
+        "access-control-allow-origin": "*",
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "cf-ray": "a68f21776e0eb6a2-LAX",
+        "content-encoding": "br",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Sat, 12 Dec 2026 19:28:11 GMT",
+        "etag": "W/\"99edb38bbb6b8f3f80a8fa76445ab425\"",
+        "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "referrer-policy": "no-referrer",
+        "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=cIpy3KAm%2BKYEeAzfh8iXn3vK0HMdSBn%2BcK99SpHTwa2qsjVRuDoClQw2avgA6CRDvmq31FSsp0VR1CnsLsOXSXjraWUAbAiIzGw0391khSIFgPWwPpO%2B%2B0OqEjV3cbN8PgEdWCjU8TOD8kQyM%2B2DTog0dBADg1AOKFKKRpTuoAc1\"}]}",
+        "server": "envoy",
+        "transfer-encoding": "chunked",
+        "x-content-type-options": "nosniff",
+        "x-envoy-upstream-service-time": "44",
+        "x-frame-options": "SAMEORIGIN",
+        "x-robots-tag": "noindex"
+      }
+    },
+    {
+      "path": "/icons/icon-192.png",
+      "status": 200,
+      "sha256": "f6477296e940128706e69066a2c81d160719adda48878493b2bd859e72bec77e",
+      "bytes": 9237,
+      "headers": {
+        "access-control-allow-origin": "*",
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "cf-ray": "a68f2177bf39b6a2-LAX",
+        "content-length": "9237",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "image/png",
+        "date": "Sat, 12 Dec 2026 19:28:11 GMT",
+        "etag": "\"cf54728c13551e29f801b6e673c10a09\"",
+        "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "referrer-policy": "no-referrer",
+        "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=YfeSrcPSO6FsJD5Lp6kB5Z5UKUMgwLbgiftjZXi3FXtRziVmOlK%2FPKV%2FgN27MnDShO%2B1oG2ncJ1duFIzchjNqlnVvA2WSMsvt%2BwcIEtW7ma%2FD9MMGRKAOZTp7duGqN1qlcGzQ%2BbVsQgzNIbP95cB1GJ9IQ07OtQMeKfn5rg9s14r\"}]}",
+        "server": "envoy",
+        "x-content-type-options": "nosniff",
+        "x-envoy-upstream-service-time": "22",
+        "x-frame-options": "SAMEORIGIN",
+        "x-robots-tag": "noindex"
+      }
+    },
+    {
+      "path": "/icons/icon-512.png",
+      "status": 200,
+      "sha256": "7091854adf8c83a8a52eacfcde9b9ebd3fa01467f3cd87a54b66de1879046787",
+      "bytes": 27933,
+      "headers": {
+        "access-control-allow-origin": "*",
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "cf-ray": "a68f217838dbb6a2-LAX",
+        "content-length": "27933",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "image/png",
+        "date": "Sat, 12 Dec 2026 19:28:11 GMT",
+        "etag": "\"433ad652cb36b7a359052f2e470bf08b\"",
+        "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "referrer-policy": "no-referrer",
+        "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=2uHlV9JO%2BEtr1St6yPxtNTzsxdyJ82aefVtl8FLcvzkqzw%2FPyc2WTmQa0O3wHMD7F3DDIVSso8Ydfui%2BE%2BPy0B5JdUxAdv0Fg4pICMGlqTAu3k6qQTeTt1pfkm4jjmzJwMAtnNRpMmlq2TSONJvFv6fNVLb5R070anilHyOP56SU\"}]}",
+        "server": "envoy",
+        "x-content-type-options": "nosniff",
+        "x-envoy-upstream-service-time": "36",
+        "x-frame-options": "SAMEORIGIN",
+        "x-robots-tag": "noindex"
+      }
+    },
+    {
+      "path": "/icons/icon-maskable-512.png",
+      "status": 200,
+      "sha256": "782869ba871ba062e3da147e1cefc84ff928f30dbf6672fbfa749cbc0e86500f",
+      "bytes": 16946,
+      "headers": {
+        "access-control-allow-origin": "*",
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "cf-ray": "a68f2178baa4b6a2-LAX",
+        "content-length": "16946",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "image/png",
+        "date": "Sat, 12 Dec 2026 19:28:11 GMT",
+        "etag": "\"c7b9bba552b2aa04f389f69008f96e3c\"",
+        "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "referrer-policy": "no-referrer",
+        "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=63lJ%2B5YQP%2FkOalIKDHIkHQA4%2FcPH%2FGXlDkYKwr6E0FLS64GWzP2ZtsnGFDtXpJ4BGJ%2BG5XExF5ZAIeeRm4kYONf8eygWGYT0fgYd2q%2BCIcXa1WWQVx4NywhFMIj5sps4ZNkVJAO9e%2F3QnK9VMP%2FAGbN7v3Pnr36DuSVu43N6solk\"}]}",
+        "server": "envoy",
+        "x-content-type-options": "nosniff",
+        "x-envoy-upstream-service-time": "20",
+        "x-frame-options": "SAMEORIGIN",
+        "x-robots-tag": "noindex"
+      }
+    },
+    {
+      "path": "/icons/icon.svg",
+      "status": 200,
+      "sha256": "cfec182dd3b1b7bb024539a265c774ca0c975021ccc6d163aaee550c5a0f177b",
+      "bytes": 310,
+      "headers": {
+        "access-control-allow-origin": "*",
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "cf-ray": "a68f21796cc8b6a2-LAX",
+        "content-encoding": "br",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "image/svg+xml",
+        "date": "Sat, 12 Dec 2026 19:28:11 GMT",
+        "etag": "W/\"d4213edf71163944310a69a3e63f6896\"",
+        "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "referrer-policy": "no-referrer",
+        "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=GauSmQBqK5K3x%2FiibV18yH5qZj9VbaVtpbHN14k79UOQM6kyQU9cqKCjFyxhoKWMVjCXUDDbwEyALdLLHt4RmNFQ8WxVKM57WU3F2CgYVFjj3bkgjnf6CPMyRu9%2FIU7rPjG44n4mGzXyjkiklR3UH6CpVJPmSll068%2BdB3FYHd%2Fy\"}]}",
+        "server": "envoy",
+        "transfer-encoding": "chunked",
+        "x-content-type-options": "nosniff",
+        "x-envoy-upstream-service-time": "36",
+        "x-frame-options": "SAMEORIGIN",
+        "x-robots-tag": "noindex"
+      }
+    },
+    {
+      "path": "/",
+      "status": 200,
+      "sha256": "8ac88f5ed33d956f8599a281f344a0b7741f29f238f0297a45c0ad1d136216e3",
+      "bytes": 1718,
+      "headers": {
+        "access-control-allow-origin": "*",
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "cf-ray": "a68f2179adbeb6a2-LAX",
+        "content-encoding": "br",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Sat, 12 Dec 2026 19:28:11 GMT",
+        "etag": "W/\"96acee5885bb335ecd85a4e2ffd19298\"",
+        "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "referrer-policy": "no-referrer",
+        "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=fKvjLGFJg2Dc9tdGFDEBNePirmW%2BcHO8FjE3iYm7iWTqh0wW0Nu5WOXhZqDuMSNExIHXBCRsyRwvs6rkg4%2BJFR70A6u%2BV23Q1guaAHoI5OSg7ytApQO02QbAw97VYrXzHTSH4PkKwR6Qryjh2aeT7fNo188TNj6JuOpOz8iMPjP6\"}]}",
+        "server": "envoy",
+        "transfer-encoding": "chunked",
+        "x-content-type-options": "nosniff",
+        "x-envoy-upstream-service-time": "29",
+        "x-frame-options": "SAMEORIGIN",
+        "x-robots-tag": "noindex"
+      }
+    },
+    {
+      "path": "/lab/",
+      "status": 200,
+      "sha256": "15784819f8ac2c933fbec320ae303ff3bf699eed560ef09581e4711a3e21d1c8",
+      "bytes": 2037,
+      "headers": {
+        "access-control-allow-origin": "*",
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "cf-ray": "a68f2179ee5cb6a2-LAX",
+        "content-encoding": "br",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Sat, 12 Dec 2026 19:28:11 GMT",
+        "etag": "W/\"aeb095ce948f722454dbf5aa8e25c3a8\"",
+        "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "referrer-policy": "no-referrer",
+        "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=mP3VQmDLh%2BArGd87lMecEXFFz4MrLorp4qrqN1%2FuDikQPFtzLSjHDDMS9DMaYP5sOft8%2BM9ToZS1yzVNstvrSYGEhfoTZD%2B8MIYgKPY236G0DaI5tQNlWRP2ROF25QL1lQtl5scWU7RJF8hm7Xc6jmc%2FW4WRlv5qmkMWJqALL7WW\"}]}",
+        "server": "envoy",
+        "transfer-encoding": "chunked",
+        "x-content-type-options": "nosniff",
+        "x-envoy-upstream-service-time": "32",
+        "x-frame-options": "SAMEORIGIN",
+        "x-robots-tag": "noindex"
+      }
+    },
+    {
+      "path": "/lab/playground.js",
+      "status": 200,
+      "sha256": "94f743d22efffabb6dcbe728d6f31652d90a7aec8c7f46d201815f5df6cb0ac9",
+      "bytes": 4729,
+      "headers": {
+        "access-control-allow-origin": "*",
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "cf-ray": "a68f217a2f31b6a2-LAX",
+        "content-encoding": "br",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "application/javascript",
+        "date": "Sat, 12 Dec 2026 19:28:11 GMT",
+        "etag": "W/\"fa95abe85baeeab14ea08132967de91d\"",
+        "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "referrer-policy": "no-referrer",
+        "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=XXO042kqWyHZZ7YH9lW93jlEQrwb%2FKYtebZ0w9Mt5ffR2BFVGe3H1ZmyQbCqBdNo5spKyd0%2BLGXtDxWtd5XV9ayzdMpJOgAFZQsvEbAOOFfYTeq07NQ2Qj7Z%2B6%2BtWo0J4rkkbiXnuYm9qSbXIBchmoWsFPPtnQtyPpaGqUv4eiK%2F\"}]}",
+        "server": "envoy",
+        "transfer-encoding": "chunked",
+        "x-content-type-options": "nosniff",
+        "x-envoy-upstream-service-time": "26",
+        "x-frame-options": "SAMEORIGIN",
+        "x-robots-tag": "noindex"
+      }
+    },
+    {
+      "path": "/lab/style.css",
+      "status": 200,
+      "sha256": "2416a7b78c1c3732e03f8499a6870e903a6773a17397449df77bc527a22f8a94",
+      "bytes": 1321,
+      "headers": {
+        "access-control-allow-origin": "*",
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "cf-ray": "a68f217a5fc8b6a2-LAX",
+        "content-encoding": "br",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "text/css; charset=utf-8",
+        "date": "Sat, 12 Dec 2026 19:28:11 GMT",
+        "etag": "W/\"c55f0cd0833956da60d24cd93d71b43b\"",
+        "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "referrer-policy": "no-referrer",
+        "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=UKRPkdoOfJ%2BmAqoRMjJaFPzt2wqnCWBhrOdOJRbByYbsx3%2Bmn%2FMG677YbblDyHdNgDf757naUqY5Qh0UbIsPQkWlHp5zlnNknQyL1EDKa0c9ro8AfaD9qJWRNLsCUACIXwthzEKIrZ8Eu3iaIpXfEGQJvfHN0x1hRO8JVSD3BDVT\"}]}",
+        "server": "envoy",
+        "transfer-encoding": "chunked",
+        "x-content-type-options": "nosniff",
+        "x-envoy-upstream-service-time": "21",
+        "x-frame-options": "SAMEORIGIN",
+        "x-robots-tag": "noindex"
+      }
+    },
+    {
+      "path": "/manifest.webmanifest",
+      "status": 200,
+      "sha256": "345c8cca0e2260322c808cfc6588d2794b4757c6698f8114eae2e9a803e19579",
+      "bytes": 720,
+      "headers": {
+        "access-control-allow-origin": "*",
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "cf-ray": "a68f217a7845b6a2-LAX",
+        "content-encoding": "br",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "application/manifest+json",
+        "date": "Sat, 12 Dec 2026 19:28:11 GMT",
+        "etag": "W/\"442a389fa7c836be038aaff2188b4157\"",
+        "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "referrer-policy": "no-referrer",
+        "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=W9iLS1SP%2B5AmL6VhPcc8cceZBAGXRDJvd4LZmHHOUO%2B8sz1iYJkIxpuXtqZqADmLZUD%2F0Cymd4M8MIbZnPepUFjVIElmz06G7pMEr%2FP9uFwK9cim4SStms9soctM2dwk%2B76CF97GKFspoSI4WCUPbM2iEwVQFLoJXbjGiufpWynU\"}]}",
+        "server": "envoy",
+        "transfer-encoding": "chunked",
+        "x-content-type-options": "nosniff",
+        "x-envoy-upstream-service-time": "22",
+        "x-frame-options": "SAMEORIGIN",
+        "x-robots-tag": "noindex"
+      }
+    },
+    {
+      "path": "/runtime/",
+      "status": 200,
+      "sha256": "24045332043211815992770a57f0d64e0201dd196a046eea3e4f0d35015b4949",
+      "bytes": 739,
+      "headers": {
+        "access-control-allow-origin": "*",
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "cf-ray": "a68f217aa8d8b6a2-LAX",
+        "content-encoding": "br",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Sat, 12 Dec 2026 19:28:12 GMT",
+        "etag": "W/\"34557af52a9382e7a073c8e4206a9517\"",
+        "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "referrer-policy": "no-referrer",
+        "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=Yu7YPLWzlIogtXn8wx4p4gWG3w54EoSQBYk2FSiky16M%2B8sryzF%2BQvTA1qiHLzP3XhLD290LjUkqI5nr6twmIAjI%2F1as1TFav%2FS7vuE6er0STqoJI%2Bcd0aDUXShzFP4VLCSP%2FnJAZBYYvqtxxx02h%2BN841QVXXtIqB9i8Khj6GH5\"}]}",
+        "server": "envoy",
+        "transfer-encoding": "chunked",
+        "x-content-type-options": "nosniff",
+        "x-envoy-upstream-service-time": "173",
+        "x-frame-options": "SAMEORIGIN",
+        "x-robots-tag": "noindex"
+      }
+    },
+    {
+      "path": "/runtime/orbit-core.json",
+      "status": 200,
+      "sha256": "c22d9b9921f84d872a004dd1432b3781daafb7eb7722f87b6212490ff7864640",
+      "bytes": 320,
+      "headers": {
+        "access-control-allow-origin": "*",
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "cf-ray": "a68f217bcbb4b6a2-LAX",
+        "content-encoding": "br",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "application/json",
+        "date": "Sat, 12 Dec 2026 19:28:12 GMT",
+        "etag": "W/\"1153275013469ecad48ed185da8d4280\"",
+        "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "referrer-policy": "no-referrer",
+        "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=j0m%2BsXZiobE3qQ5x%2Bqr541mifohIE0zRX83zVUoRtMFD%2Fw%2BHgAQfJCClJo4ndzF6uYQELV51QneD63jjwgMUcW8c8tdF7vNXAPWz1f3LDYRVe7Q%2BB935UFtjxChVPAk0vaMyPcjmXv34GsT%2BOmHwHt7xRXteO53qsOvE2PQ2ZNv4\"}]}",
+        "server": "envoy",
+        "transfer-encoding": "chunked",
+        "x-content-type-options": "nosniff",
+        "x-envoy-upstream-service-time": "21",
+        "x-frame-options": "SAMEORIGIN",
+        "x-robots-tag": "noindex"
+      }
+    },
+    {
+      "path": "/runtime/orbit-core.wasm",
+      "status": 200,
+      "sha256": "aba2ac162bff4e37eb6ac38218e7bab97fe1661a2ff41081a85611a01a1d7209",
+      "bytes": 143,
+      "headers": {
+        "access-control-allow-origin": "*",
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "cf-ray": "a68f217c0c60b6a2-LAX",
+        "content-encoding": "br",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "application/wasm",
+        "date": "Sat, 12 Dec 2026 19:28:12 GMT",
+        "etag": "W/\"55a7f7b3da7aeaecb8f6cd879351c3d2\"",
+        "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "referrer-policy": "no-referrer",
+        "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=dKgkyhY%2FoFcRHQb32ktnU7JZut%2BUhsGu%2BSZAc1%2FAyBvh4DESg0z3OODmtFyNw4ppkg%2FJ4aB%2FaPQgxb%2F8zL7lK%2B26DuAZ%2F6oQqT4A8GFPT1snGqEnPLSTCxIlgXdjpV5V3287B%2BiP1aujFjbh9cMgdFEeHZZj6ivhgVdp5ot4sfGv\"}]}",
+        "server": "envoy",
+        "transfer-encoding": "chunked",
+        "x-content-type-options": "nosniff",
+        "x-envoy-upstream-service-time": "21",
+        "x-frame-options": "SAMEORIGIN",
+        "x-robots-tag": "noindex"
+      }
+    },
+    {
+      "path": "/runtime/orbit-worker.js",
+      "status": 200,
+      "sha256": "96ce8f52ca002283355d049bc5d9b9dcea3862fa4a8e58b0d1cea8113947c1c8",
+      "bytes": 4616,
+      "headers": {
+        "access-control-allow-origin": "*",
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "cf-ray": "a68f217c3cc4b6a2-LAX",
+        "content-encoding": "br",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "application/javascript",
+        "date": "Sat, 12 Dec 2026 19:28:12 GMT",
+        "etag": "W/\"bbfa2104453f85dbd41cecbd00b7e291\"",
+        "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "referrer-policy": "no-referrer",
+        "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=4T4BZ%2FyWigFEtL4viTc%2FiSMpMEpbB6voLFfzOErqtDRVTUwSz8tLgQD39cfBUUxnEROdy46fhcY51%2FGGkX8uavePy9kEJAsisR%2BQ%2BHWu6uMvOYb8clCZcsMYiO0fT%2B3BIh0p9ZaE%2BoVNzCXSa23pRRdaRsSMIilxPR%2Be%2FEERQUAG\"}]}",
+        "server": "envoy",
+        "transfer-encoding": "chunked",
+        "x-content-type-options": "nosniff",
+        "x-envoy-upstream-service-time": "24",
+        "x-frame-options": "SAMEORIGIN",
+        "x-robots-tag": "noindex"
+      }
+    },
+    {
+      "path": "/shell-manifest.json",
+      "status": 200,
+      "sha256": "78ac594fbf1fd3ac95bc6b62a16397fb3732d48fb60d3de6d0d419f40dbeb15c",
+      "bytes": 3896,
+      "headers": {
+        "access-control-allow-origin": "*",
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cache-control": "no-cache",
+        "cf-ray": "a68f217c6d42b6a2-LAX",
+        "content-encoding": "br",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "application/json",
+        "date": "Sat, 12 Dec 2026 19:28:12 GMT",
+        "etag": "W/\"224ff82f872a95bac40f1699294420e1\"",
+        "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "referrer-policy": "no-referrer",
+        "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=L4vxbhvhI%2B7%2FFuzfol38LwwbV3Kw%2Ft%2BAQnr%2B58Nx4dzxNwwTN8YmWS9lVHNcGhAzy8jeoSCkovb1%2BIuL3yd9Z7MsxrWxZ%2F2WSd1YRWXRyN45kVowt8So621kXWelM%2FzJspbATL0jAOT3uXg0FIO9wJPVljOob9nyvUiay2KxhYmQ\"}]}",
+        "server": "envoy",
+        "transfer-encoding": "chunked",
+        "x-content-type-options": "nosniff",
+        "x-envoy-upstream-service-time": "114",
+        "x-frame-options": "SAMEORIGIN",
+        "x-robots-tag": "noindex"
+      }
+    },
+    {
+      "path": "/sw.js",
+      "status": 200,
+      "sha256": "268e06de3b96b4ed86e5490ffb3ee8742e8e5763e8d6d900052efdb1d7e72b44",
+      "bytes": 7531,
+      "headers": {
+        "access-control-allow-origin": "*",
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cache-control": "no-cache",
+        "cf-ray": "a68f217d2f3fb6a2-LAX",
+        "content-encoding": "br",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "application/javascript",
+        "date": "Sat, 12 Dec 2026 19:28:12 GMT",
+        "etag": "W/\"c10cdd88fd20d60c9db3a3a77ebe773f\"",
+        "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "referrer-policy": "no-referrer",
+        "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=m9xczwArvCH0sku7ZCyCJFkknrZx8WCf3VkkZ6%2B4cc72yHx8bh5Yd8lUf%2Br0zdr7EY5Q7%2BTzTzSBkVR5cWHgjiuhtRVya3kHupdMIpKBvG4TlBIp%2B7rdGS8KLH1R0zCbq7cVapL1WU4M7VV2qk2coY2%2FcopqUhMkXjZe6pY%2Fa%2F%2B%2F\"}]}",
+        "server": "envoy",
+        "transfer-encoding": "chunked",
+        "x-content-type-options": "nosniff",
+        "x-envoy-upstream-service-time": "129",
+        "x-frame-options": "SAMEORIGIN",
+        "x-robots-tag": "noindex"
+      }
+    },
+    {
+      "path": "/session-lab/",
+      "status": 200,
+      "sha256": "336817709af68467ac62f6a425889cf2f2fd85232b241a328495e1c341447763",
+      "bytes": 1297,
+      "headers": {
+        "access-control-allow-origin": "*",
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "cf-ray": "a68f217df989b6a2-LAX",
+        "content-encoding": "br",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Sat, 12 Dec 2026 19:28:12 GMT",
+        "etag": "W/\"af9dd372aab6b05d8b4a4fc0d469bcfb\"",
+        "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "referrer-policy": "no-referrer",
+        "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=4O6RYhbSRh4%2BQWP%2BFGMEH4%2BfYrm0kWfO68KiZBmRLMNxeCVzmBF5aAHotAmUI0YQNLxPyXF7RHn4gjZWbC0WcUOlgw9yEi%2BWxKoDjvAmWIXv7iXfu6dOwOxB%2BDSbI1%2BrBXUO%2FiloxcFkpgZdgjlZZ7EfaViMCk496qUNwHibXkUX\"}]}",
+        "server": "envoy",
+        "transfer-encoding": "chunked",
+        "x-content-type-options": "nosniff",
+        "x-envoy-upstream-service-time": "42",
+        "x-frame-options": "SAMEORIGIN",
+        "x-robots-tag": "noindex"
+      }
+    },
+    {
+      "path": "/session-lab/main.js",
+      "status": 200,
+      "sha256": "7d206a9339dd9164053accf4231ca6a3cc4830c3bd3daa747aeff7adfce36dde",
+      "bytes": 8767,
+      "headers": {
+        "access-control-allow-origin": "*",
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "cf-ray": "a68f217e4a38b6a2-LAX",
+        "content-encoding": "br",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "application/javascript",
+        "date": "Sat, 12 Dec 2026 19:28:12 GMT",
+        "etag": "W/\"195f3948941a54a9c510169c412853c7\"",
+        "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "referrer-policy": "no-referrer",
+        "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=Cch6bao54%2BYG0xzWbel3v%2FwHDzUckVGegK5%2F9l9WSIHerUSCLbrVAu%2Bu93ndFOPt6M0OCMcw%2BZM%2Fzo6wrS7vMQZjLRgStDAaTuTE%2B62iGeovnVKye54hipbZq9y1XlYpIOFOVMdee3Y9Hptc%2FU286pNJ4xqSYKfaJBFebu5tu%2BdO\"}]}",
+        "server": "envoy",
+        "transfer-encoding": "chunked",
+        "x-content-type-options": "nosniff",
+        "x-envoy-upstream-service-time": "21",
+        "x-frame-options": "SAMEORIGIN",
+        "x-robots-tag": "noindex"
+      }
+    },
+    {
+      "path": "/session-lab/storage.js",
+      "status": 200,
+      "sha256": "5c241f1879f3bae280f377b5012343322a30dc538eb1cbf2bf46a747993b2b57",
+      "bytes": 15954,
+      "headers": {
+        "access-control-allow-origin": "*",
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "cf-ray": "a68f217e6a93b6a2-LAX",
+        "content-encoding": "br",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "application/javascript",
+        "date": "Sat, 12 Dec 2026 19:28:12 GMT",
+        "etag": "W/\"e2a5afd410b5acd3b6da7b252e8c8f51\"",
+        "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "referrer-policy": "no-referrer",
+        "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=P7bfIvpGY2Gfcc1kyWjsIyY0qr8%2F5bdu6cX0TgaJymwC%2FOFNyyhsHtxKJItglzkGyAomsUvccw2xcCdSn1lYLqN10aSkrjRcM7tEt%2BKhP9K2%2FuTX3SbTyUi77VRtrJP%2FBRY%2FBML%2BbHqwHWORhDNAKhSIRrexXK9dj0eOjEDmjWWx\"}]}",
+        "server": "envoy",
+        "transfer-encoding": "chunked",
+        "x-content-type-options": "nosniff",
+        "x-envoy-upstream-service-time": "31",
+        "x-frame-options": "SAMEORIGIN",
+        "x-robots-tag": "noindex"
+      }
+    },
+    {
+      "path": "/session-lab/style.css",
+      "status": 200,
+      "sha256": "730debc544e0916856ea055e0c10828c63397babcd7a7ae767bd0555cf050bb9",
+      "bytes": 996,
+      "headers": {
+        "access-control-allow-origin": "*",
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "cf-ray": "a68f217eab33b6a2-LAX",
+        "content-encoding": "br",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "text/css; charset=utf-8",
+        "date": "Sat, 12 Dec 2026 19:28:12 GMT",
+        "etag": "W/\"cb0fd59d633ba60b543924880c7be82a\"",
+        "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "referrer-policy": "no-referrer",
+        "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=quuzyyyoWYcl%2BTzBTiWB9JMzZ4ruNEKGnoQ7yXpJPgnL2lxAeH%2B4yoyg42GBpzhsrSPOSrefXjNvZmXrTJdt5i34npslJhL7Vw8vGrydfCOCLs%2BflKd6nLXUHulfHjuaIZ8dakoOIXem9GtOEBGDz3rY3ZsJ3IEyMoxCbP6fbOWV\"}]}",
+        "server": "envoy",
+        "transfer-encoding": "chunked",
+        "x-content-type-options": "nosniff",
+        "x-envoy-upstream-service-time": "21",
+        "x-frame-options": "SAMEORIGIN",
+        "x-robots-tag": "noindex"
+      }
+    },
+    {
+      "path": "/session-lab/sw.js",
+      "status": 200,
+      "sha256": "6926e2bbca2f35d0a9a46edb1ae1250b0738f6df947212d533a3ffe80871e93f",
+      "bytes": 4686,
+      "headers": {
+        "access-control-allow-origin": "*",
+        "alt-svc": "h3=\":443\"; ma=86400",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "cf-ray": "a68f217edba6b6a2-LAX",
+        "content-encoding": "br",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "application/javascript",
+        "date": "Sat, 12 Dec 2026 19:28:12 GMT",
+        "etag": "W/\"2f69ea677f98ab7584f62f41682e9a38\"",
+        "nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "referrer-policy": "no-referrer",
+        "report-to": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=t8ytYewnehcZBBdhytIy2G6v6%2BGUneeqlQoOul18diQzgtTSiJAXC%2BXnhEsf283ossDiIv%2B67xv8UAUXxxLHVW2Oma9zByCQR9l34lvPGsp3YnUmL2ZzGF%2FZJhtXrJKitpJMev8UCeejmEmHm9m%2F163GoBjxTqshNw55Pd3JqGoi\"}]}",
+        "server": "envoy",
+        "transfer-encoding": "chunked",
+        "x-content-type-options": "nosniff",
+        "x-envoy-upstream-service-time": "44",
+        "x-frame-options": "SAMEORIGIN",
+        "x-robots-tag": "noindex"
+      }
+    }
+  ],
+  "engines": [
+    {
+      "name": "chromium",
+      "status": "passed",
+      "pageErrors": [],
+      "blockedRequests": [],
+      "screenshots": [
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-sparse-b8d8/live-preview/chromium-en-home.png",
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-sparse-b8d8/live-preview/chromium-th-reloaded.png",
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-sparse-b8d8/live-preview/chromium-owned-panes.png",
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-sparse-b8d8/live-preview/chromium-runtime-fullscreen-tabs.png",
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-sparse-b8d8/live-preview/chromium-offline-launcher.png",
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-sparse-b8d8/live-preview/chromium-offline-local-files.png",
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-sparse-b8d8/live-preview/chromium-offline-runtime-restored.png"
+      ],
+      "version": "151.0.7922.34",
+      "launchOptions": {
+        "headless": true,
+        "proxy": {
+          "server": "http://127.0.0.1:33229",
+          "bypass": "localhost,127.0.0.1,[::1]"
+        },
+        "ignoreHTTPSErrors": false,
+        "locale": "en-US",
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        },
+        "executablePath": "/workspace/scratch/42faeb953c7a/web-test-tools/vendor/chrome-headless-shell-linux64/chrome-headless-shell"
+      },
+      "profile": "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-sparse-b8d8/live-preview/chromium-profile",
+      "trustDatabase": "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-sparse-b8d8/live-preview/chromium-xdg/pki/nssdb",
+      "environmentOverrides": {
+        "XDG_DATA_HOME": "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-sparse-b8d8/live-preview/chromium-xdg"
+      },
+      "localFiles": {
+        "savedGameId": "f3e227f5-9c27-4ea6-b696-cae17326bdc8",
+        "binarySha256": "34db40ce7c801a63a17cf69783c0408eb2cc890ff31d560a41dbfa8e38c68d86",
+        "runtimeSaveSha256": "92290173d1ea7764a5d63e1e7703ce73056162ca8028ce69c987bb5df576d686",
+        "archiveSha256": "41b6ceab1c92faeb34b8504a8e3da36945a9b5ccf1a9837cc74051062449862a",
+        "backendText": "Stored byte backend\nOPFS\nApproximate origin usage\n578,359 bytes\nApproximate origin quota\n10,737,996,599 bytes\nBrowser reports persistent storage\nNo\nUncommitted staged writes\n0\nOwned blobs awaiting cleanup\n0"
+      },
+      "manualUpdateCheck": {
+        "outcome": "no waiting update on immutable current deployment",
+        "reloaded": false,
+        "actualUpgradeEvidence": "separate pinned 0.1.1 -> 0.1.2 -> 0.2.0 suite"
+      },
+      "runtime": {
+        "workerIds": [
+          "a53db367-8b91-4478-97a9-f5e290194d9c",
+          "0d057f05-9a6b-4c3b-a334-724a2060ba4f"
+        ],
+        "launcherTime": 1797103698294.6,
+        "runtimeTime": 1797103699158.9,
+        "savedGameId": "f3e227f5-9c27-4ea6-b696-cae17326bdc8",
+        "fullscreen": "actual iframe full screen with tabs granted"
+      },
+      "cachedAssets": [
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/assets/capability-worker-CSZ9B_br.js"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/assets/diagnostics-BjpsQLWo.js"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/assets/library-DbDgEzgI.css"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/assets/library-HWyJQA_B.js"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/assets/main-iVZZsX1t.js"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/assets/main-oJHQ7Rcs.css"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/assets/modulepreload-polyfill-P2Xu9kJm.js"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/assets/opfs-worker-BlzTAKnr.js"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/assets/panel-BMS2HD6C.css"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/assets/panel-D_Seehka.js"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/assets/pwa-C-hEpgHC.js"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/assets/pwa-C48BFO3T.css"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/assets/runtime-ZCSvJurP.css"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/assets/runtime-mVCMF6ws.js"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/assets/session-j9_zhPPj.js"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/assets/storage-DFtQk2Ei.js"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/diagnostics/"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/icons/icon-192.png"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/icons/icon-512.png"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/icons/icon-maskable-512.png"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/icons/icon.svg"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/lab/"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/lab/playground.js"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/lab/style.css"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/manifest.webmanifest"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/runtime/"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/runtime/orbit-core.json"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/runtime/orbit-core.wasm"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/runtime/orbit-worker.js"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/shell-manifest.json"
+        }
+      ],
+      "paneDocumentIds": [
+        "f3e9c364-2240-493c-ac44-b95e6abc4cf4",
+        "c9bf8739-5d14-478f-9942-779368144c55"
+      ],
+      "offline": {
+        "navigatorOnLine": true,
+        "uncachedRequestFailed": true,
+        "method": "browser offline mode after removing interception; fresh navigation queries"
+      },
+      "disposableProfilesRemoved": true,
+      "assertions": 50
+    },
+    {
+      "name": "firefox",
+      "status": "passed",
+      "pageErrors": [],
+      "blockedRequests": [],
+      "screenshots": [
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-sparse-b8d8/live-preview/firefox-en-home.png",
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-sparse-b8d8/live-preview/firefox-th-reloaded.png",
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-sparse-b8d8/live-preview/firefox-owned-panes.png",
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-sparse-b8d8/live-preview/firefox-runtime-fullscreen-tabs.png",
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-sparse-b8d8/live-preview/firefox-offline-launcher.png",
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-sparse-b8d8/live-preview/firefox-offline-local-files.png",
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-sparse-b8d8/live-preview/firefox-offline-runtime-restored.png"
+      ],
+      "version": "153.0",
+      "launchOptions": {
+        "headless": true,
+        "proxy": {
+          "server": "http://127.0.0.1:33229",
+          "bypass": "localhost,127.0.0.1,[::1]"
+        },
+        "ignoreHTTPSErrors": false,
+        "locale": "en-US",
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        }
+      },
+      "profile": "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-sparse-b8d8/live-preview/firefox-profile",
+      "trustDatabase": "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-sparse-b8d8/live-preview/firefox-profile",
+      "environmentOverrides": {},
+      "localFiles": {
+        "savedGameId": "0020bbcc-cabb-4bb4-9fbf-7e9c8561c40e",
+        "binarySha256": "34db40ce7c801a63a17cf69783c0408eb2cc890ff31d560a41dbfa8e38c68d86",
+        "runtimeSaveSha256": "e80969ca2fa08e131cb6c497f9d1f8f17401053d51bea6b5f5e2b7026f5fe003",
+        "archiveSha256": "e119fbd6fff779f7afee00fe0c43c9ad43fcd7941e8dbb7decab3c359e411e54",
+        "backendText": "Stored byte backend\nOPFS\nApproximate origin usage\n1,108,317 bytes\nApproximate origin quota\n2,095,744,614 bytes\nBrowser reports persistent storage\nNo\nUncommitted staged writes\n0\nOwned blobs awaiting cleanup\n0"
+      },
+      "manualUpdateCheck": {
+        "outcome": "no waiting update on immutable current deployment",
+        "reloaded": false,
+        "actualUpgradeEvidence": "separate pinned 0.1.1 -> 0.1.2 -> 0.2.0 suite"
+      },
+      "runtime": {
+        "workerIds": [
+          "8f217fb1-e9ff-4362-a4df-82ff081a3602",
+          "b2fec510-de18-4781-bf47-bfc9112eda58"
+        ],
+        "launcherTime": 1797103709415,
+        "runtimeTime": 1797103710284,
+        "savedGameId": "0020bbcc-cabb-4bb4-9fbf-7e9c8561c40e",
+        "fullscreen": "actual iframe full screen with tabs granted"
+      },
+      "cachedAssets": [
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/assets/capability-worker-CSZ9B_br.js"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/assets/diagnostics-BjpsQLWo.js"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/assets/library-DbDgEzgI.css"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/assets/library-HWyJQA_B.js"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/assets/main-iVZZsX1t.js"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/assets/main-oJHQ7Rcs.css"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/assets/modulepreload-polyfill-P2Xu9kJm.js"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/assets/opfs-worker-BlzTAKnr.js"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/assets/panel-BMS2HD6C.css"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/assets/panel-D_Seehka.js"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/assets/pwa-C-hEpgHC.js"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/assets/pwa-C48BFO3T.css"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/assets/runtime-ZCSvJurP.css"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/assets/runtime-mVCMF6ws.js"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/assets/session-j9_zhPPj.js"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/assets/storage-DFtQk2Ei.js"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/diagnostics/"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/icons/icon-192.png"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/icons/icon-512.png"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/icons/icon-maskable-512.png"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/icons/icon.svg"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/lab/"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/lab/playground.js"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/lab/style.css"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/manifest.webmanifest"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/runtime/"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/runtime/orbit-core.json"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/runtime/orbit-core.wasm"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/runtime/orbit-worker.js"
+        },
+        {
+          "cache": "wut-web-shell:/:b8d8d5df3e8be268ac7de208",
+          "url": "https://18b76618.wut-browser-web.pages.dev/shell-manifest.json"
+        }
+      ],
+      "paneDocumentIds": [
+        "18776094-2019-4823-9feb-7489c0dcde2e",
+        "6efe8cba-6427-4eb7-b19f-ba2299e6c973"
+      ],
+      "offline": {
+        "navigatorOnLine": false,
+        "uncachedRequestFailed": true,
+        "method": "browser offline mode after removing interception; fresh navigation queries"
+      },
+      "disposableProfilesRemoved": true,
+      "assertions": 50
+    }
+  ],
+  "qualification": {
+    "reportSha256": "f8326a413f5187730310bf61eec223b4802ff19271b530fd79658dec186541b2",
+    "fingerprint256": "C7:1B:4D:1E:9D:77:75:C5:38:C6:88:AB:10:CE:A9:CE:41:7D:73:12:E8:98:38:F9:D1:5F:F7:32:56:CD:7F:C3",
+    "negativeControlPassedBothEngines": true,
+    "proxy": {
+      "server": "http://127.0.0.1:33229",
+      "bypass": "localhost,127.0.0.1,[::1]"
+    },
+    "freshProfiles": true
+  },
+  "buildProvenance": {
+    "evidenceKind": "Actual GitHub CI static artifact source and byte verification; entire workflow failed on later UI readiness assertions",
+    "runId": 49015807264,
+    "branchHead": "d767a60c470b80e914c4dacdb3bb2d301a705f31",
+    "testedCheckout": "f877beb11c9550bccfab1156799e8286cb3d2043",
+    "archiveSha256": "35489be1f7d9ee12c37baf4817f47a2b925962e7b43474b3dcfed0525e72dbd4",
+    "webTree": "4d63f55e0e5bf18bd4ce2e191184235f32e95d9b"
+  },
+  "build": "b8d8d5df3e8be268ac7de208",
+  "assertions": 259,
+  "finished": "2026-12-12T19:28:35.956Z"
+}

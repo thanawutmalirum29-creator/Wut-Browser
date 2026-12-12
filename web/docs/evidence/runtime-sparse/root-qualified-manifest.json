@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "status": "qualified_local_checks_and_prior_live_baseline_binding",
+  "dateBangkok": "2026-12-13",
+  "candidateBuild": "b8d8d5df3e8be268ac7de208",
+  "scope": "Owned synthetic data only. Browser profile directories, cookies, account information, and private keys are not copied. Full remote CI and production promotion are independent gates.",
+  "files": [
+    {
+      "file": "production-direct-upgrade-report.json",
+      "sha256": "6f88c21ea57dfd4d60c3fbc38378b8a2babbfac04acb76da9cf03d3e92e2aec1",
+      "bytes": 29801
+    },
+    {
+      "file": "production-direct-upgrade-peer-review.json",
+      "sha256": "27257bb8ff52775ffb0e51ee6f542dc721d0324ddbf3213f0a71f09f0f8caa55",
+      "bytes": 1911
+    },
+    {
+      "file": "policy-146-qualified-report.json",
+      "sha256": "628a8e2027289a3d183f3e5eceb01b0fd816679dbbd1407f876f0ea1e41dda3e",
+      "bytes": 605857
+    },
+    {
+      "file": "policy-original-trace-replay.json",
+      "sha256": "80c6ecafba0ffedc866b63caa7a8c4f582a3fea62936b33102eef270c1709eca",
+      "bytes": 6319
+    },
+    {
+      "file": "core-browser-report.json",
+      "sha256": "6e50cf9b6cdacbab57cfe45522d14377021d6017439f355bee77b6034dd7e234",
+      "bytes": 3595
+    },
+    {
+      "file": "core-hosting-report.json",
+      "sha256": "a7e5c03a5bfaadad19a84a31daee8fd1388a22dec9774a104422ccaa30906455",
+      "bytes": 30012
+    },
+    {
+      "file": "core-pwa-report.json",
+      "sha256": "31f0b133bdd620e570a9d611e9c3856ec8a4c99752d4d2a299ad8dc69a3dbca0",
+      "bytes": 43042
+    },
+    {
+      "file": "core-storage-report.json",
+      "sha256": "41c2bbd9e7504064f2d4805c89bfa32929c80fa444c2f2849b794b9109064842",
+      "bytes": 15697
+    },
+    {
+      "file": "core-pwa-compat-report.json",
+      "sha256": "94f276735e2b4b64cb4d89a6fed77182693994e1bef70241ec95a6b2829e8855",
+      "bytes": 39307
+    },
+    {
+      "file": "core-local-files-report.json",
+      "sha256": "56d619498c5115a7ef4f1589d2d3e34b49f5a82b1d56599f16a58e4a51b2ccc0",
+      "bytes": 37963
+    },
+    {
+      "file": "core-local-files-ui-report.json",
+      "sha256": "2ab03287c2c685c0ea418e8e499af1296358b73fab24607a9f5c0b3117b91ba1",
+      "bytes": 14120
+    },
+    {
+      "file": "production-direct-chromium-offline.png",
+      "sha256": "9a39688a94cdd46a8859cbc505309d4be22e4fb5be919b3fdb234fb355a7c4d8",
+      "bytes": 195654
+    },
+    {
+      "file": "production-direct-firefox-offline.png",
+      "sha256": "16d1f65c8b44652ac4d62c5f57cd4678075e5f060f7b3f7a7ea1c5ede8118c29",
+      "bytes": 281908
+    },
+    {
+      "file": "production-direct-webkit-offline.png",
+      "sha256": "8e705e9acdbcb2882dcfd69853c7d5bcbdb9cc6cc4452a4e7556fec250c78550",
+      "bytes": 271743
+    },
+    {
+      "file": "production-direct-baseline-binding.json",
+      "sha256": "c7659049c7f0f89e2b05045671df070794057c4af390db242121d05175054321",
+      "bytes": 3304
+    }
+  ],
+  "visualReview": {
+    "file": "production-direct-webkit-offline.png",
+    "observation": "Root reviewed the actual Linux WPE cold-offline Thai Settings capture. Version0.2.0, retained Thai/dark/battery settings, honest unavailable memory/battery APIs and browser-tab installation status are visible and legible. This is not physical iOS or installed PWA evidence."
+  }
+}

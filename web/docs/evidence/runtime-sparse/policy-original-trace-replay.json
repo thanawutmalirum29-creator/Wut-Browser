@@ -1,0 +1,222 @@
+{
+  "schema": 1,
+  "status": "diagnostic_replay_completed",
+  "sourceSha256": "59edbf23fbc75e105c883d677ac9b05ccb48a95c6fc9a6d590a5b7fff8dc445c",
+  "proposedSourceSha256": "7ada494228687a4f244f2df6da3348e5f3bbc24db36e7d9fbd57889553eb26a9",
+  "originalBrowserReportSha256": "c64738e539251531c3174537d721177111186b7dac1dbc07e9e95bc49a91c1ba",
+  "scope": "Deterministic replay of preserved real WebKit observations; candidate source is external to repository and not a new browser or product-build test.",
+  "sourceProposal": "Allow pressure-only sparse windows with >=3 actual samples spanning >=1000 ms, all with measured native rAF gaps >45 ms. Keep dense >=12 prerequisite for recovery and all original holds/reset/manual rules.",
+  "actualVisible": true,
+  "visibilityEvents": [],
+  "inputSamples": 85,
+  "original": {
+    "transitions": [
+      {
+        "at": 1682,
+        "phase": "pressure",
+        "state": {
+          "mode": "auto",
+          "target": 30,
+          "autoTarget": 30,
+          "hintTarget": 30,
+          "liveInstances": 1,
+          "visible": true,
+          "hints": {
+            "hardwareConcurrency": 4,
+            "deviceMemory": null
+          },
+          "reason": "auto-workload-changed",
+          "sampleCount": 62,
+          "observedWindowMs": 1595,
+          "rejectedSamples": 0,
+          "measured": {
+            "rafGapP90Ms": 17,
+            "drawDurationP90Ms": 24,
+            "rafSamples": 61,
+            "drawingSamples": 24
+          },
+          "pressureSinceMs": 1682,
+          "recoverySinceMs": null,
+          "lastChangeMs": null,
+          "unavailable": {
+            "totalProcessMemoryBytes": null,
+            "gpuDurationMs": null,
+            "thermalStatus": null,
+            "externalGameFps": null
+          }
+        }
+      },
+      {
+        "at": 3300,
+        "phase": "pressure",
+        "state": {
+          "mode": "auto",
+          "target": 30,
+          "autoTarget": 30,
+          "hintTarget": 30,
+          "liveInstances": 1,
+          "visible": true,
+          "hints": {
+            "hardwareConcurrency": 4,
+            "deviceMemory": null
+          },
+          "reason": "auto-workload-changed",
+          "sampleCount": 8,
+          "observedWindowMs": 1894,
+          "rejectedSamples": 0,
+          "measured": {
+            "rafGapP90Ms": 300,
+            "drawDurationP90Ms": 24,
+            "rafSamples": 8,
+            "drawingSamples": 8
+          },
+          "pressureSinceMs": null,
+          "recoverySinceMs": null,
+          "lastChangeMs": null,
+          "unavailable": {
+            "totalProcessMemoryBytes": null,
+            "gpuDurationMs": null,
+            "thermalStatus": null,
+            "externalGameFps": null
+          }
+        }
+      }
+    ],
+    "final": {
+      "mode": "auto",
+      "target": 30,
+      "autoTarget": 30,
+      "hintTarget": 30,
+      "liveInstances": 1,
+      "visible": true,
+      "hints": {
+        "hardwareConcurrency": 4,
+        "deviceMemory": null
+      },
+      "reason": "auto-workload-changed",
+      "sampleCount": 7,
+      "observedWindowMs": 1841,
+      "rejectedSamples": 0,
+      "measured": {
+        "rafGapP90Ms": 345,
+        "drawDurationP90Ms": 24,
+        "rafSamples": 7,
+        "drawingSamples": 7
+      },
+      "pressureSinceMs": null,
+      "recoverySinceMs": null,
+      "lastChangeMs": null,
+      "unavailable": {
+        "totalProcessMemoryBytes": null,
+        "gpuDurationMs": null,
+        "thermalStatus": null,
+        "externalGameFps": null
+      }
+    }
+  },
+  "candidate": {
+    "transitions": [
+      {
+        "at": 1682,
+        "phase": "pressure",
+        "state": {
+          "mode": "auto",
+          "target": 30,
+          "autoTarget": 30,
+          "hintTarget": 30,
+          "liveInstances": 1,
+          "visible": true,
+          "hints": {
+            "hardwareConcurrency": 4,
+            "deviceMemory": null
+          },
+          "reason": "auto-workload-changed",
+          "sampleCount": 62,
+          "observedWindowMs": 1595,
+          "rejectedSamples": 0,
+          "measured": {
+            "rafGapP90Ms": 17,
+            "drawDurationP90Ms": 24,
+            "rafSamples": 61,
+            "drawingSamples": 24
+          },
+          "pressureSinceMs": 1682,
+          "recoverySinceMs": null,
+          "lastChangeMs": null,
+          "unavailable": {
+            "totalProcessMemoryBytes": null,
+            "gpuDurationMs": null,
+            "thermalStatus": null,
+            "externalGameFps": null
+          }
+        }
+      },
+      {
+        "at": 3885,
+        "phase": "pressure",
+        "state": {
+          "mode": "auto",
+          "target": 15,
+          "autoTarget": 15,
+          "hintTarget": 30,
+          "liveInstances": 1,
+          "visible": true,
+          "hints": {
+            "hardwareConcurrency": 4,
+            "deviceMemory": null
+          },
+          "reason": "sustained-own-frame-pressure",
+          "sampleCount": 8,
+          "observedWindowMs": 1929,
+          "rejectedSamples": 0,
+          "measured": {
+            "rafGapP90Ms": 310,
+            "drawDurationP90Ms": 24,
+            "rafSamples": 8,
+            "drawingSamples": 8
+          },
+          "pressureSinceMs": 1682,
+          "recoverySinceMs": null,
+          "lastChangeMs": 3885,
+          "unavailable": {
+            "totalProcessMemoryBytes": null,
+            "gpuDurationMs": null,
+            "thermalStatus": null,
+            "externalGameFps": null
+          }
+        }
+      }
+    ],
+    "final": {
+      "mode": "auto",
+      "target": 15,
+      "autoTarget": 15,
+      "hintTarget": 30,
+      "liveInstances": 1,
+      "visible": true,
+      "hints": {
+        "hardwareConcurrency": 4,
+        "deviceMemory": null
+      },
+      "reason": "sustained-own-frame-pressure",
+      "sampleCount": 7,
+      "observedWindowMs": 1841,
+      "rejectedSamples": 0,
+      "measured": {
+        "rafGapP90Ms": 345,
+        "drawDurationP90Ms": 24,
+        "rafSamples": 7,
+        "drawingSamples": 7
+      },
+      "pressureSinceMs": 1682,
+      "recoverySinceMs": null,
+      "lastChangeMs": 3885,
+      "unavailable": {
+        "totalProcessMemoryBytes": null,
+        "gpuDurationMs": null,
+        "thermalStatus": null,
+        "externalGameFps": null
+      }
+    }
+  }
+}

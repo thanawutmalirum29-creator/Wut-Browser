@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "status": "read_only_review_passed",
+  "reviewer": "runtime_adaptive_integration",
+  "harnessSha256": "7046e7e2690e65eae5d864e95ce056bbecbaf775359e7473fcfa368b4187e73d",
+  "reportSha256": "6f88c21ea57dfd4d60c3fbc38378b8a2babbfac04acb76da9cf03d3e92e2aec1",
+  "assertionsReported": 370,
+  "reviewMethod": "Read actual harness and existing run report; no rerun or product edits by reviewer.",
+  "reviewedBehavior": [
+    "Seeds actual UI site/favorite/pin/history/preferences and owned lab data; exports and reads back actual baseline values.",
+    "Uses real registration waiting worker, verifies update cancel preserves requester, and requires explicit user-driven activation.",
+    "Keeps exact old sibling document/time origin and iframe instance identity; verifies old cached asset hash while newer deployment is served.",
+    "Launches three actual persistent browser contexts per engine; offline phase starts after listener and every socket are stopped with host and browser uncached negative controls.",
+    "Cold document is strictly controlled by active root worker and receives exact candidate-build readiness acknowledgement; recorded navigationFromServiceWorker is true in all three engines.",
+    "Cleanup removes only the unique mkdtemp profile created for that engine and preserves evidence/input distributions."
+  ],
+  "resolvedFinding": "Initial draft did not qualify the cold controlling worker. Root added actual controller identity, direct controller message acknowledgement, shell readiness and navigation response provenance before the inspected 370-assertion run.",
+  "materialBlockers": [],
+  "limits": [
+    "Baseline provenance is bound by the caller to known production bytes; harness pins shell identity and inventories immutable copies.",
+    "Owned data on desktop Chromium, Firefox and Linux WebKit only; no physical iOS or third-party game account claim."
+  ]
+}

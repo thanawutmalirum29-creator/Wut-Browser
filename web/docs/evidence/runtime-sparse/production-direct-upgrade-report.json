@@ -1,0 +1,734 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "started": "2026-12-12T19:25:55.162Z",
+  "harnessSha256": "7046e7e2690e65eae5d864e95ce056bbecbaf775359e7473fcfa368b4187e73d",
+  "scope": "Real published-build Web0.1.0 directly to the actual candidate; owned launcher history/preferences and lab data, manual activation/cancel, old live client, real browser restarts and cold stopped-origin recovery. No real game/account or physical iOS result.",
+  "builds": [
+    {
+      "version": "0.1.0",
+      "source": "/workspace/scratch/42faeb953c7a/Wut-Browser-web/web/dist",
+      "snapshot": "/workspace/scratch/42faeb953c7a/web-test-tools/production-direct-upgrade-b8d8/snapshots/0.1.0",
+      "build": "639d1c2675a1028ef41f0419",
+      "files": [
+        {
+          "path": "_headers",
+          "bytes": 671,
+          "sha256": "27dd9b2c8e155978611f314bd64b912f5f7e7fb4fbc53e1088b6bf52fc7c7238"
+        },
+        {
+          "path": "assets/index-BosVX-5P.js",
+          "bytes": 64668,
+          "sha256": "79e7792d6bb615648c891c27bdf1cc0ab8c4362600bdd7c23b40bab0d201cf72"
+        },
+        {
+          "path": "assets/index-D_FJahhE.css",
+          "bytes": 12742,
+          "sha256": "ae51618bfb2cf6adbe47f070947f10047e3f3d6c9863dff829bc08e2f5d0b980"
+        },
+        {
+          "path": "icons/icon-192.png",
+          "bytes": 9237,
+          "sha256": "f6477296e940128706e69066a2c81d160719adda48878493b2bd859e72bec77e"
+        },
+        {
+          "path": "icons/icon-512.png",
+          "bytes": 27933,
+          "sha256": "7091854adf8c83a8a52eacfcde9b9ebd3fa01467f3cd87a54b66de1879046787"
+        },
+        {
+          "path": "icons/icon-maskable-512.png",
+          "bytes": 16946,
+          "sha256": "782869ba871ba062e3da147e1cefc84ff928f30dbf6672fbfa749cbc0e86500f"
+        },
+        {
+          "path": "icons/icon.svg",
+          "bytes": 310,
+          "sha256": "cfec182dd3b1b7bb024539a265c774ca0c975021ccc6d163aaee550c5a0f177b"
+        },
+        {
+          "path": "index.html",
+          "bytes": 1183,
+          "sha256": "d06b4e674dcafcadff46bcfb9a562202074c2df4c9de1fd1a97e043c94522743"
+        },
+        {
+          "path": "lab/index.html",
+          "bytes": 2037,
+          "sha256": "15784819f8ac2c933fbec320ae303ff3bf699eed560ef09581e4711a3e21d1c8"
+        },
+        {
+          "path": "lab/playground.js",
+          "bytes": 4729,
+          "sha256": "94f743d22efffabb6dcbe728d6f31652d90a7aec8c7f46d201815f5df6cb0ac9"
+        },
+        {
+          "path": "lab/style.css",
+          "bytes": 1321,
+          "sha256": "2416a7b78c1c3732e03f8499a6870e903a6773a17397449df77bc527a22f8a94"
+        },
+        {
+          "path": "manifest.webmanifest",
+          "bytes": 696,
+          "sha256": "1c2a9a12954b5a32de36bca1384f461bfe67e3b2bfd16a4848c11a950d4a45ef"
+        },
+        {
+          "path": "shell-manifest.json",
+          "bytes": 1425,
+          "sha256": "5236faa8b28087259e7538019f848b493544158d66e109d8c151faf6fd97741a"
+        },
+        {
+          "path": "sw.js",
+          "bytes": 5082,
+          "sha256": "4c668736118dfdbdd99d00879197000117800ac99048f02641716cb22ede5468"
+        }
+      ],
+      "manifest": {
+        "schema": 1,
+        "build": "639d1c2675a1028ef41f0419",
+        "base": "/",
+        "assets": [
+          {
+            "path": "/assets/index-BosVX-5P.js",
+            "integrity": "sha256-eed5LWu2FWSMiRwnvfHMCrjENiYAvdfCO0C6sNIBz3I="
+          },
+          {
+            "path": "/assets/index-D_FJahhE.css",
+            "integrity": "sha256-rlFhi/ss9q2+R/BwlH8QBH4/PWyYY9/4KbwI4vXQuYA="
+          },
+          {
+            "path": "/icons/icon-192.png",
+            "integrity": "sha256-9kdylulAEocG5pBmosgdFgcZrdpIh4STsr2FnnK+x34="
+          },
+          {
+            "path": "/icons/icon-512.png",
+            "integrity": "sha256-cJGFSt+Mg6ilLqz83puevT+gFGfzzYelS2beGHkEZ4c="
+          },
+          {
+            "path": "/icons/icon-maskable-512.png",
+            "integrity": "sha256-eChpuocboGLj2hR+HO/IT/ko8w2/ZnL7+nScvA6GUA8="
+          },
+          {
+            "path": "/icons/icon.svg",
+            "integrity": "sha256-z+wYLdOxt7sCRTmiZcd0ygyXUCHMxtFjqu5VDFoPF3s="
+          },
+          {
+            "path": "/",
+            "integrity": "sha256-0GtOZ03K/K3/Rrz7mlYiAgdMLfTJ3h/RqX4EPJRSJ0M="
+          },
+          {
+            "path": "/lab/",
+            "integrity": "sha256-FXhIGfisLJM/vsMgrjA/879pnu1WDvCVgeRxGj4h0cg="
+          },
+          {
+            "path": "/lab/playground.js",
+            "integrity": "sha256-lPdD0i7/+rtty+co1vMWUtkKeuyMf0bSAYFfXfbLCsk="
+          },
+          {
+            "path": "/lab/style.css",
+            "integrity": "sha256-JBant4wcNzLgP4SZpocOkDpnc6Fzl0Sd93vFJ6IvipQ="
+          },
+          {
+            "path": "/manifest.webmanifest",
+            "integrity": "sha256-HCqaEpVLWjLeNryhOE9GG/5n47K/0WpISMEalQ1KRe8="
+          }
+        ]
+      },
+      "rules": [
+        {
+          "path": "/*",
+          "headers": {
+            "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+            "X-Content-Type-Options": "nosniff",
+            "Referrer-Policy": "no-referrer",
+            "X-Frame-Options": "SAMEORIGIN",
+            "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+          }
+        },
+        {
+          "path": "/sw.js",
+          "headers": {
+            "Cache-Control": "no-cache"
+          }
+        },
+        {
+          "path": "/index.html",
+          "headers": {
+            "Cache-Control": "no-cache"
+          }
+        },
+        {
+          "path": "/shell-manifest.json",
+          "headers": {
+            "Cache-Control": "no-cache"
+          }
+        },
+        {
+          "path": "/assets/*",
+          "headers": {
+            "Cache-Control": "public, max-age=31536000, immutable"
+          }
+        }
+      ]
+    },
+    {
+      "version": "0.2.0",
+      "source": "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-adaptive-sparse-final-b8d8d5df/dist",
+      "snapshot": "/workspace/scratch/42faeb953c7a/web-test-tools/production-direct-upgrade-b8d8/snapshots/0.2.0",
+      "build": "b8d8d5df3e8be268ac7de208",
+      "files": [
+        {
+          "path": "_headers",
+          "bytes": 690,
+          "sha256": "97df66e559636eb3c711842b2ad4f65cde2003fec7e71a895e30db0914f72b3b"
+        },
+        {
+          "path": "assets/capability-worker-CSZ9B_br.js",
+          "bytes": 206,
+          "sha256": "62f89b135848726d9ea97d398b6f00e407d1bf6a741ec4d25e5955f99bcfad3a"
+        },
+        {
+          "path": "assets/diagnostics-BjpsQLWo.js",
+          "bytes": 407,
+          "sha256": "9b2785e876bebd378ac325d16cadebb75c59a4c3cc81ab5e9d798019cdc4e00a"
+        },
+        {
+          "path": "assets/library-DbDgEzgI.css",
+          "bytes": 3195,
+          "sha256": "4d6e1e73b18d99e79577c6f6a2fdbf0dc29daffd4093cb74a84dfad2872ad38c"
+        },
+        {
+          "path": "assets/library-HWyJQA_B.js",
+          "bytes": 32964,
+          "sha256": "45d8f0e2846f88021bfaf870598bcad27e5d2b6c1b230e50673c4122815d8220"
+        },
+        {
+          "path": "assets/main-iVZZsX1t.js",
+          "bytes": 74174,
+          "sha256": "b401a42f8d44b2f5b8eb2afc8a92dd1069ca7f986fe0a8e8ea0b71258cf8cc37"
+        },
+        {
+          "path": "assets/main-oJHQ7Rcs.css",
+          "bytes": 522,
+          "sha256": "19e42f5eefc73c8a6828bdd918497e868b6e7ba6cb285a3e1c2e24c9733f2cd9"
+        },
+        {
+          "path": "assets/modulepreload-polyfill-P2Xu9kJm.js",
+          "bytes": 670,
+          "sha256": "418c206484b89b68ef5f067277831e583fc9193a62aadf4de269acaaeb12a85f"
+        },
+        {
+          "path": "assets/opfs-worker-BlzTAKnr.js",
+          "bytes": 3067,
+          "sha256": "18d2bd0a02649d036bb1b57a0000a091234fb5d33bb3b97edee37fb9f149bcbf"
+        },
+        {
+          "path": "assets/panel-BMS2HD6C.css",
+          "bytes": 1274,
+          "sha256": "3740f364423277542627f10630e96ae7536c946dbfec95e1b0d5f7578feddda7"
+        },
+        {
+          "path": "assets/panel-D_Seehka.js",
+          "bytes": 23972,
+          "sha256": "f36f80b75b667b685c174aa10dde0efba47561a4adcf37170fc5a6006951d33d"
+        },
+        {
+          "path": "assets/pwa-C-hEpgHC.js",
+          "bytes": 5942,
+          "sha256": "2626e58c19fdef062a245f247d5d606ca7e388105ba5b4693542b157cebec87d"
+        },
+        {
+          "path": "assets/pwa-C48BFO3T.css",
+          "bytes": 13847,
+          "sha256": "3c183e95f7ec069e18e35d6308e52f0cd4d504550efef3a5f0b8b7e860cfb9ab"
+        },
+        {
+          "path": "assets/runtime-mVCMF6ws.js",
+          "bytes": 30553,
+          "sha256": "fce98e23241ff8c5188d7c0b76ebad440bee1ef1cc7ad2920e93c19d392716cd"
+        },
+        {
+          "path": "assets/runtime-ZCSvJurP.css",
+          "bytes": 6230,
+          "sha256": "1f5f168d65b3fcbbe34e30a9432da339ffd326b9e476a0dddeaab891efca538f"
+        },
+        {
+          "path": "assets/session-j9_zhPPj.js",
+          "bytes": 2754,
+          "sha256": "311cbdec48a3ef6847583070ef2ef56e6055e958b190d0b5425a891c661ceb59"
+        },
+        {
+          "path": "assets/storage-DFtQk2Ei.js",
+          "bytes": 23353,
+          "sha256": "a7524ea267910ee3b77f522d50596b0eecbc7a9bd06767cde2c8642941e1141e"
+        },
+        {
+          "path": "diagnostics/index.html",
+          "bytes": 1446,
+          "sha256": "4a7feaa22e6c1433d1041af209f7b52f50ed0c292a9607246f01eb6aaba492a3"
+        },
+        {
+          "path": "icons/icon-192.png",
+          "bytes": 9237,
+          "sha256": "f6477296e940128706e69066a2c81d160719adda48878493b2bd859e72bec77e"
+        },
+        {
+          "path": "icons/icon-512.png",
+          "bytes": 27933,
+          "sha256": "7091854adf8c83a8a52eacfcde9b9ebd3fa01467f3cd87a54b66de1879046787"
+        },
+        {
+          "path": "icons/icon-maskable-512.png",
+          "bytes": 16946,
+          "sha256": "782869ba871ba062e3da147e1cefc84ff928f30dbf6672fbfa749cbc0e86500f"
+        },
+        {
+          "path": "icons/icon.svg",
+          "bytes": 310,
+          "sha256": "cfec182dd3b1b7bb024539a265c774ca0c975021ccc6d163aaee550c5a0f177b"
+        },
+        {
+          "path": "index.html",
+          "bytes": 1718,
+          "sha256": "8ac88f5ed33d956f8599a281f344a0b7741f29f238f0297a45c0ad1d136216e3"
+        },
+        {
+          "path": "lab/index.html",
+          "bytes": 2037,
+          "sha256": "15784819f8ac2c933fbec320ae303ff3bf699eed560ef09581e4711a3e21d1c8"
+        },
+        {
+          "path": "lab/playground.js",
+          "bytes": 4729,
+          "sha256": "94f743d22efffabb6dcbe728d6f31652d90a7aec8c7f46d201815f5df6cb0ac9"
+        },
+        {
+          "path": "lab/style.css",
+          "bytes": 1321,
+          "sha256": "2416a7b78c1c3732e03f8499a6870e903a6773a17397449df77bc527a22f8a94"
+        },
+        {
+          "path": "manifest.webmanifest",
+          "bytes": 720,
+          "sha256": "345c8cca0e2260322c808cfc6588d2794b4757c6698f8114eae2e9a803e19579"
+        },
+        {
+          "path": "runtime/index.html",
+          "bytes": 739,
+          "sha256": "24045332043211815992770a57f0d64e0201dd196a046eea3e4f0d35015b4949"
+        },
+        {
+          "path": "runtime/orbit-core.json",
+          "bytes": 320,
+          "sha256": "c22d9b9921f84d872a004dd1432b3781daafb7eb7722f87b6212490ff7864640"
+        },
+        {
+          "path": "runtime/orbit-core.wasm",
+          "bytes": 143,
+          "sha256": "aba2ac162bff4e37eb6ac38218e7bab97fe1661a2ff41081a85611a01a1d7209"
+        },
+        {
+          "path": "runtime/orbit-worker.js",
+          "bytes": 4616,
+          "sha256": "96ce8f52ca002283355d049bc5d9b9dcea3862fa4a8e58b0d1cea8113947c1c8"
+        },
+        {
+          "path": "session-lab/index.html",
+          "bytes": 1297,
+          "sha256": "336817709af68467ac62f6a425889cf2f2fd85232b241a328495e1c341447763"
+        },
+        {
+          "path": "session-lab/main.js",
+          "bytes": 8767,
+          "sha256": "7d206a9339dd9164053accf4231ca6a3cc4830c3bd3daa747aeff7adfce36dde"
+        },
+        {
+          "path": "session-lab/storage.js",
+          "bytes": 15954,
+          "sha256": "5c241f1879f3bae280f377b5012343322a30dc538eb1cbf2bf46a747993b2b57"
+        },
+        {
+          "path": "session-lab/style.css",
+          "bytes": 996,
+          "sha256": "730debc544e0916856ea055e0c10828c63397babcd7a7ae767bd0555cf050bb9"
+        },
+        {
+          "path": "session-lab/sw.js",
+          "bytes": 4686,
+          "sha256": "6926e2bbca2f35d0a9a46edb1ae1250b0738f6df947212d533a3ffe80871e93f"
+        },
+        {
+          "path": "shell-manifest.json",
+          "bytes": 3896,
+          "sha256": "78ac594fbf1fd3ac95bc6b62a16397fb3732d48fb60d3de6d0d419f40dbeb15c"
+        },
+        {
+          "path": "sw.js",
+          "bytes": 7531,
+          "sha256": "268e06de3b96b4ed86e5490ffb3ee8742e8e5763e8d6d900052efdb1d7e72b44"
+        }
+      ],
+      "manifest": {
+        "schema": 1,
+        "build": "b8d8d5df3e8be268ac7de208",
+        "base": "/",
+        "assets": [
+          {
+            "path": "/assets/capability-worker-CSZ9B_br.js",
+            "integrity": "sha256-YvibE1hIcm2eqX05i28A5AfRv2p0HsTSXllV+ZvPrTo="
+          },
+          {
+            "path": "/assets/diagnostics-BjpsQLWo.js",
+            "integrity": "sha256-myeF6Ha+vTeKwyXRbK3rt1xZpMPMgatenXmAGc3E4Ao="
+          },
+          {
+            "path": "/assets/library-DbDgEzgI.css",
+            "integrity": "sha256-TW4ec7GNmeeVd8b2ov2/DcKdr/1Ak8t0qE360ocq04w="
+          },
+          {
+            "path": "/assets/library-HWyJQA_B.js",
+            "integrity": "sha256-Rdjw4oRviAIb+vhwWYvK0n5dK2wbIw5QZzxBIoFdgiA="
+          },
+          {
+            "path": "/assets/main-iVZZsX1t.js",
+            "integrity": "sha256-tAGkL41EsvW46yr8ipLdEGnKf5hv4Kjo6gtxJYz4zDc="
+          },
+          {
+            "path": "/assets/main-oJHQ7Rcs.css",
+            "integrity": "sha256-GeQvXu/HPIpoKL3ZGEl+hotue6bLKFo+HC4kyXM/LNk="
+          },
+          {
+            "path": "/assets/modulepreload-polyfill-P2Xu9kJm.js",
+            "integrity": "sha256-QYwgZIS4m2jvXwZyd4MeWD/JGTpiqt9N4mmsqusSqF8="
+          },
+          {
+            "path": "/assets/opfs-worker-BlzTAKnr.js",
+            "integrity": "sha256-GNK9CgJknQNrsbV6AACgkSNPtdM7s7l+3uN/ufFJvL8="
+          },
+          {
+            "path": "/assets/panel-BMS2HD6C.css",
+            "integrity": "sha256-N0DzZEIyd1QmJ/EGMOlq51NslG2/7JXhsNX3V4/t3ac="
+          },
+          {
+            "path": "/assets/panel-D_Seehka.js",
+            "integrity": "sha256-82+At1tme2hcF0qhDd4O+6R1YaStzzcXD8WmAGlR0z0="
+          },
+          {
+            "path": "/assets/pwa-C-hEpgHC.js",
+            "integrity": "sha256-JibljBn97wYqJF8kfV1gbKfjiBBbpbRpNUKxV86+yH0="
+          },
+          {
+            "path": "/assets/pwa-C48BFO3T.css",
+            "integrity": "sha256-PBg+lffsBp4Y411jCOUvDNTVBFUO/vOl8Li36GDPuas="
+          },
+          {
+            "path": "/assets/runtime-ZCSvJurP.css",
+            "integrity": "sha256-H18WjWWz/LvjTjCpQy2jOf/TJrnkdqDd3qq4ke/KU48="
+          },
+          {
+            "path": "/assets/runtime-mVCMF6ws.js",
+            "integrity": "sha256-/OmOIyQf+MUYjXwLduutRAvuHvHMetKSDpPBnTknFs0="
+          },
+          {
+            "path": "/assets/session-j9_zhPPj.js",
+            "integrity": "sha256-MRy97Eij72hHWDBw7y71bmBV6VixkNC1QlqJHGYc61k="
+          },
+          {
+            "path": "/assets/storage-DFtQk2Ei.js",
+            "integrity": "sha256-p1JOomeRDuO3f1ItUFlrDuy8epvQZ2fN4shkKUHhFB4="
+          },
+          {
+            "path": "/diagnostics/",
+            "integrity": "sha256-Sn/qoi5sFDPRBBryCfe1L1DtDCkqlgckbwHraqukkqM="
+          },
+          {
+            "path": "/icons/icon-192.png",
+            "integrity": "sha256-9kdylulAEocG5pBmosgdFgcZrdpIh4STsr2FnnK+x34="
+          },
+          {
+            "path": "/icons/icon-512.png",
+            "integrity": "sha256-cJGFSt+Mg6ilLqz83puevT+gFGfzzYelS2beGHkEZ4c="
+          },
+          {
+            "path": "/icons/icon-maskable-512.png",
+            "integrity": "sha256-eChpuocboGLj2hR+HO/IT/ko8w2/ZnL7+nScvA6GUA8="
+          },
+          {
+            "path": "/icons/icon.svg",
+            "integrity": "sha256-z+wYLdOxt7sCRTmiZcd0ygyXUCHMxtFjqu5VDFoPF3s="
+          },
+          {
+            "path": "/",
+            "integrity": "sha256-isiPXtM9lW+FmaKB80Sgt3QfKfI48Cl6RcCtHRNiFuM="
+          },
+          {
+            "path": "/lab/",
+            "integrity": "sha256-FXhIGfisLJM/vsMgrjA/879pnu1WDvCVgeRxGj4h0cg="
+          },
+          {
+            "path": "/lab/playground.js",
+            "integrity": "sha256-lPdD0i7/+rtty+co1vMWUtkKeuyMf0bSAYFfXfbLCsk="
+          },
+          {
+            "path": "/lab/style.css",
+            "integrity": "sha256-JBant4wcNzLgP4SZpocOkDpnc6Fzl0Sd93vFJ6IvipQ="
+          },
+          {
+            "path": "/manifest.webmanifest",
+            "integrity": "sha256-NFyMyg4iYDIsgIz8ZYjSeUtHV8Zpj4EU6uLpqAPhlXk="
+          },
+          {
+            "path": "/runtime/",
+            "integrity": "sha256-JARTMgQyEYFZkncKV/DWTgIB3RlqBG7qPk8NNQFbSUk="
+          },
+          {
+            "path": "/runtime/orbit-core.json",
+            "integrity": "sha256-wi2bmSH4TYcqAE3RQys3gdqvt+t3Ivh7YhJJD/eGRkA="
+          },
+          {
+            "path": "/runtime/orbit-core.wasm",
+            "integrity": "sha256-q6KsFiv/TjfrasOCGOe6uX/hZhov9BCBqFYRoBodcgk="
+          },
+          {
+            "path": "/runtime/orbit-worker.js",
+            "integrity": "sha256-ls6PUsoAIoM1XQSbxdm53Oo4YvpKjliw0c6oETlHwcg="
+          }
+        ]
+      },
+      "rules": [
+        {
+          "path": "/*",
+          "headers": {
+            "Content-Security-Policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+            "X-Content-Type-Options": "nosniff",
+            "Referrer-Policy": "no-referrer",
+            "X-Frame-Options": "SAMEORIGIN",
+            "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+          }
+        },
+        {
+          "path": "/sw.js",
+          "headers": {
+            "Cache-Control": "no-cache"
+          }
+        },
+        {
+          "path": "/index.html",
+          "headers": {
+            "Cache-Control": "no-cache"
+          }
+        },
+        {
+          "path": "/shell-manifest.json",
+          "headers": {
+            "Cache-Control": "no-cache"
+          }
+        },
+        {
+          "path": "/assets/*",
+          "headers": {
+            "Cache-Control": "public, max-age=31536000, immutable"
+          }
+        }
+      ]
+    }
+  ],
+  "engines": [
+    {
+      "engine": "chromium",
+      "status": "passed",
+      "pageErrors": [],
+      "offOriginRequests": [],
+      "processLaunches": 3,
+      "version": "151.0.7922.34",
+      "seed": {
+        "documentId": "8cc994e7-cf75-4e2b-aeeb-4d496a8c0c56",
+        "cookie": "owned-production-jump-6217d375-4984-4218-9c0c-653a4c5f79a4",
+        "localStorage": "owned-production-jump-6217d375-4984-4218-9c0c-653a4c5f79a4",
+        "sessionStorage": "owned-production-jump-6217d375-4984-4218-9c0c-653a4c5f79a4",
+        "indexedDB": "owned-production-jump-6217d375-4984-4218-9c0c-653a4c5f79a4",
+        "cacheStorage": "owned-production-jump-6217d375-4984-4218-9c0c-653a4c5f79a4"
+      },
+      "activationDisclosure": "มี Launcher เวอร์ชันใหม่พร้อมใช้งาน\n\nอัปเดตจะโหลด Launcher หน้านี้ใหม่ มุมมองที่ฝังอยู่ในหน้านี้จะปิดและต้องเปิดใหม่ โปรดหยุดใช้งานมุมมองก่อน แท็บเกมภายนอกและ Launcher หน้าต่างอื่นจะไม่ถูกสั่งโหลดใหม่\n\nยกเลิก\nอัปเดตหน้านี้",
+      "afterUpdate": {
+        "documentId": "3c9548fc-d85e-4686-8f86-80d5f4eedab1",
+        "cookie": "owned-production-jump-6217d375-4984-4218-9c0c-653a4c5f79a4",
+        "localStorage": "owned-production-jump-6217d375-4984-4218-9c0c-653a4c5f79a4",
+        "sessionStorage": "owned-production-jump-6217d375-4984-4218-9c0c-653a4c5f79a4",
+        "indexedDB": "owned-production-jump-6217d375-4984-4218-9c0c-653a4c5f79a4",
+        "cacheStorage": "owned-production-jump-6217d375-4984-4218-9c0c-653a4c5f79a4"
+      },
+      "afterProcessRestart": {
+        "documentId": "a8dd4d0a-51c8-4496-af87-e4562cc728ba",
+        "cookie": null,
+        "localStorage": "owned-production-jump-6217d375-4984-4218-9c0c-653a4c5f79a4",
+        "sessionStorage": null,
+        "indexedDB": "owned-production-jump-6217d375-4984-4218-9c0c-653a4c5f79a4",
+        "cacheStorage": "owned-production-jump-6217d375-4984-4218-9c0c-653a4c5f79a4"
+      },
+      "offline": {
+        "method": "real-stopped-origin-and-sockets-no-routing",
+        "hostOffline": true,
+        "browserOffline": true,
+        "navigationFromServiceWorker": true,
+        "controller": {
+          "scriptURL": "http://127.0.0.1:35715/sw.js",
+          "state": "activated",
+          "controlsWithActiveWorker": true,
+          "scope": "http://127.0.0.1:35715/"
+        },
+        "controllerStatus": {
+          "type": "WUT_SHELL_STATUS",
+          "ready": true,
+          "build": "b8d8d5df3e8be268ac7de208",
+          "state": "activated"
+        },
+        "lab": {
+          "documentId": "d6022a8d-eb8a-4cdb-bff6-c8434c906023",
+          "cookie": null,
+          "localStorage": "owned-production-jump-6217d375-4984-4218-9c0c-653a4c5f79a4",
+          "sessionStorage": null,
+          "indexedDB": "owned-production-jump-6217d375-4984-4218-9c0c-653a4c5f79a4",
+          "cacheStorage": "owned-production-jump-6217d375-4984-4218-9c0c-653a4c5f79a4"
+        }
+      },
+      "screenshot": {
+        "path": "/workspace/scratch/42faeb953c7a/web-test-tools/production-direct-upgrade-b8d8/chromium-production-upgrade-offline.png",
+        "sha256": "9a39688a94cdd46a8859cbc505309d4be22e4fb5be919b3fdb234fb355a7c4d8"
+      },
+      "ownedProfileRemoved": true,
+      "assertions": 60
+    },
+    {
+      "engine": "firefox",
+      "status": "passed",
+      "pageErrors": [],
+      "offOriginRequests": [],
+      "processLaunches": 3,
+      "version": "153.0",
+      "seed": {
+        "documentId": "9c6357af-bb94-4059-9d71-cfdc87b9dd88",
+        "cookie": "owned-production-jump-41cbb502-1104-4149-9977-5039511e3448",
+        "localStorage": "owned-production-jump-41cbb502-1104-4149-9977-5039511e3448",
+        "sessionStorage": "owned-production-jump-41cbb502-1104-4149-9977-5039511e3448",
+        "indexedDB": "owned-production-jump-41cbb502-1104-4149-9977-5039511e3448",
+        "cacheStorage": "owned-production-jump-41cbb502-1104-4149-9977-5039511e3448"
+      },
+      "activationDisclosure": "มี Launcher เวอร์ชันใหม่พร้อมใช้งาน\n\nอัปเดตจะโหลด Launcher หน้านี้ใหม่ มุมมองที่ฝังอยู่ในหน้านี้จะปิดและต้องเปิดใหม่ โปรดหยุดใช้งานมุมมองก่อน แท็บเกมภายนอกและ Launcher หน้าต่างอื่นจะไม่ถูกสั่งโหลดใหม่\n\nยกเลิก\nอัปเดตหน้านี้",
+      "afterUpdate": {
+        "documentId": "361d7306-1917-4474-9b05-6f64a856d866",
+        "cookie": "owned-production-jump-41cbb502-1104-4149-9977-5039511e3448",
+        "localStorage": "owned-production-jump-41cbb502-1104-4149-9977-5039511e3448",
+        "sessionStorage": "owned-production-jump-41cbb502-1104-4149-9977-5039511e3448",
+        "indexedDB": "owned-production-jump-41cbb502-1104-4149-9977-5039511e3448",
+        "cacheStorage": "owned-production-jump-41cbb502-1104-4149-9977-5039511e3448"
+      },
+      "afterProcessRestart": {
+        "documentId": "5e44d10e-3d8d-41b3-a087-b5e1fdf8aaba",
+        "cookie": null,
+        "localStorage": "owned-production-jump-41cbb502-1104-4149-9977-5039511e3448",
+        "sessionStorage": null,
+        "indexedDB": "owned-production-jump-41cbb502-1104-4149-9977-5039511e3448",
+        "cacheStorage": "owned-production-jump-41cbb502-1104-4149-9977-5039511e3448"
+      },
+      "offline": {
+        "method": "real-stopped-origin-and-sockets-no-routing",
+        "hostOffline": true,
+        "browserOffline": true,
+        "navigationFromServiceWorker": true,
+        "controller": {
+          "scriptURL": "http://127.0.0.1:35715/sw.js",
+          "state": "activated",
+          "controlsWithActiveWorker": true,
+          "scope": "http://127.0.0.1:35715/"
+        },
+        "controllerStatus": {
+          "type": "WUT_SHELL_STATUS",
+          "ready": true,
+          "build": "b8d8d5df3e8be268ac7de208",
+          "state": "activated"
+        },
+        "lab": {
+          "documentId": "94c8727e-4720-428f-92bc-b25d65c8c71e",
+          "cookie": null,
+          "localStorage": "owned-production-jump-41cbb502-1104-4149-9977-5039511e3448",
+          "sessionStorage": null,
+          "indexedDB": "owned-production-jump-41cbb502-1104-4149-9977-5039511e3448",
+          "cacheStorage": "owned-production-jump-41cbb502-1104-4149-9977-5039511e3448"
+        }
+      },
+      "screenshot": {
+        "path": "/workspace/scratch/42faeb953c7a/web-test-tools/production-direct-upgrade-b8d8/firefox-production-upgrade-offline.png",
+        "sha256": "16d1f65c8b44652ac4d62c5f57cd4678075e5f060f7b3f7a7ea1c5ede8118c29"
+      },
+      "ownedProfileRemoved": true,
+      "assertions": 60
+    },
+    {
+      "engine": "webkit",
+      "status": "passed",
+      "pageErrors": [],
+      "offOriginRequests": [],
+      "processLaunches": 3,
+      "version": "26.5",
+      "seed": {
+        "documentId": "9cf61e7b-4943-4bef-ac66-9af72b6b0380",
+        "cookie": "owned-production-jump-72ac29ff-4aeb-4ae3-9af2-04cae4e7c0b6",
+        "localStorage": "owned-production-jump-72ac29ff-4aeb-4ae3-9af2-04cae4e7c0b6",
+        "sessionStorage": "owned-production-jump-72ac29ff-4aeb-4ae3-9af2-04cae4e7c0b6",
+        "indexedDB": "owned-production-jump-72ac29ff-4aeb-4ae3-9af2-04cae4e7c0b6",
+        "cacheStorage": "owned-production-jump-72ac29ff-4aeb-4ae3-9af2-04cae4e7c0b6"
+      },
+      "activationDisclosure": "มี Launcher เวอร์ชันใหม่พร้อมใช้งาน\n\nอัปเดตจะโหลด Launcher หน้านี้ใหม่ มุมมองที่ฝังอยู่ในหน้านี้จะปิดและต้องเปิดใหม่ โปรดหยุดใช้งานมุมมองก่อน แท็บเกมภายนอกและ Launcher หน้าต่างอื่นจะไม่ถูกสั่งโหลดใหม่\n\nยกเลิก\nอัปเดตหน้านี้",
+      "afterUpdate": {
+        "documentId": "b516c484-8ee0-4f15-9d00-58ca5bb9f06c",
+        "cookie": "owned-production-jump-72ac29ff-4aeb-4ae3-9af2-04cae4e7c0b6",
+        "localStorage": "owned-production-jump-72ac29ff-4aeb-4ae3-9af2-04cae4e7c0b6",
+        "sessionStorage": "owned-production-jump-72ac29ff-4aeb-4ae3-9af2-04cae4e7c0b6",
+        "indexedDB": "owned-production-jump-72ac29ff-4aeb-4ae3-9af2-04cae4e7c0b6",
+        "cacheStorage": "owned-production-jump-72ac29ff-4aeb-4ae3-9af2-04cae4e7c0b6"
+      },
+      "afterProcessRestart": {
+        "documentId": "497ca491-d08f-4778-a7ee-fb0272698e74",
+        "cookie": null,
+        "localStorage": "owned-production-jump-72ac29ff-4aeb-4ae3-9af2-04cae4e7c0b6",
+        "sessionStorage": null,
+        "indexedDB": "owned-production-jump-72ac29ff-4aeb-4ae3-9af2-04cae4e7c0b6",
+        "cacheStorage": "owned-production-jump-72ac29ff-4aeb-4ae3-9af2-04cae4e7c0b6"
+      },
+      "offline": {
+        "method": "real-stopped-origin-and-sockets-no-routing",
+        "hostOffline": true,
+        "browserOffline": true,
+        "navigationFromServiceWorker": true,
+        "controller": {
+          "scriptURL": "http://127.0.0.1:35715/sw.js",
+          "state": "activated",
+          "controlsWithActiveWorker": true,
+          "scope": "http://127.0.0.1:35715/"
+        },
+        "controllerStatus": {
+          "type": "WUT_SHELL_STATUS",
+          "ready": true,
+          "build": "b8d8d5df3e8be268ac7de208",
+          "state": "activated"
+        },
+        "lab": {
+          "documentId": "6df0dae2-e7ae-4c9a-9af1-22778da59eb9",
+          "cookie": null,
+          "localStorage": "owned-production-jump-72ac29ff-4aeb-4ae3-9af2-04cae4e7c0b6",
+          "sessionStorage": null,
+          "indexedDB": "owned-production-jump-72ac29ff-4aeb-4ae3-9af2-04cae4e7c0b6",
+          "cacheStorage": "owned-production-jump-72ac29ff-4aeb-4ae3-9af2-04cae4e7c0b6"
+        }
+      },
+      "screenshot": {
+        "path": "/workspace/scratch/42faeb953c7a/web-test-tools/production-direct-upgrade-b8d8/webkit-production-upgrade-offline.png",
+        "sha256": "8e705e9acdbcb2882dcfd69853c7d5bcbdb9cc6cc4452a4e7556fec250c78550"
+      },
+      "ownedProfileRemoved": true,
+      "assertions": 60
+    }
+  ],
+  "assertions": 370,
+  "finished": "2026-12-12T19:26:21.936Z"
+}

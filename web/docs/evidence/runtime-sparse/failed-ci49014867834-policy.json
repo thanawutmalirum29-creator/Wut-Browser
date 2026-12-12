@@ -1,0 +1,947 @@
+{
+  "schema": 1,
+  "status": "failed",
+  "started": "2026-12-12T19:15:40.797Z",
+  "sourceSha256": "59edbf23fbc75e105c883d677ac9b05ccb48a95c6fc9a6d590a5b7fff8dc445c",
+  "testSha256": "98d02d7567f71bb6f9d6a1921cedd4cff10b532b0d0a17f69a2f318624b163df",
+  "scope": "Pure bounded-policy traces plus optional actual native rAF/Canvas2D sampling of the same module. The sampling page is an owned diagnostic, not integrated runtime UI or physical-device evidence. No system RAM/GPU/thermal/external-game metrics, accounts or network services.",
+  "limits": {
+    "windowMs": 2000,
+    "maxSamples": 180,
+    "assessmentIntervalMs": 250,
+    "minimumSamples": 12,
+    "pressureHoldMs": 2000,
+    "recoveryHoldMs": 8000,
+    "discontinuityMs": 5000,
+    "referenceBudgetMs": 33.333333333333336,
+    "pressureRafGapMs": 45,
+    "pressureDrawingMs": 20,
+    "recoveryRafGapMs": 37.5,
+    "recoveryDrawingMs": 10
+  },
+  "cases": [
+    {
+      "name": "missing/coarse hints retain null and do not imply RAM or an instance cap",
+      "status": "passed",
+      "assertions": 5
+    },
+    {
+      "name": "coarse hints affect only presentation under actual instance load",
+      "status": "passed",
+      "assertions": 7
+    },
+    {
+      "name": "manual Battery15/Balanced30/Performance60 override every coarse or measured input",
+      "status": "passed",
+      "assertions": 11
+    },
+    {
+      "name": "isolated stalls do not lower Auto; sustained pressure does",
+      "status": "passed",
+      "assertions": 5
+    },
+    {
+      "name": "recovery is delayed and neutral windows cannot manufacture stability",
+      "status": "passed",
+      "assertions": 6
+    },
+    {
+      "name": "visibility and clock discontinuities clear evidence without promising recovery",
+      "status": "passed",
+      "assertions": 8
+    },
+    {
+      "name": "invalid observations interrupt pressure/recovery evidence and never fabricate a reading",
+      "status": "passed",
+      "assertions": 17
+    },
+    {
+      "name": "no drawing measurement cannot certify recovery and the window is bounded",
+      "status": "passed",
+      "assertions": 5
+    },
+    {
+      "name": "invalid choices and non-monotonic timestamps preserve safe explicit state",
+      "status": "passed",
+      "assertions": 5
+    }
+  ],
+  "engines": [
+    {
+      "engine": "webkit",
+      "status": "failed",
+      "pageErrors": [],
+      "offOriginRequests": [],
+      "version": "26.5",
+      "preconditions": {
+        "visibility": "visible",
+        "focused": true,
+        "source": "actual page after bringToFront"
+      },
+      "error": "page.evaluate: Error: pressure-criterion-not-reached\n    at /home/runner/work/Wut-Browser/Wut-Browser/web/tests/runtime-adaptive.mjs:157:144",
+      "failureObservation": {
+        "hints": {
+          "hardwareConcurrency": 4,
+          "deviceMemory": null
+        },
+        "visible": true,
+        "documentVisibility": "visible",
+        "focused": true,
+        "state": {
+          "mode": "auto",
+          "target": 30,
+          "autoTarget": 30,
+          "hintTarget": 30,
+          "liveInstances": 1,
+          "visible": true,
+          "hints": {
+            "hardwareConcurrency": 4,
+            "deviceMemory": null
+          },
+          "reason": "auto-workload-changed",
+          "sampleCount": 7,
+          "observedWindowMs": 1841,
+          "rejectedSamples": 0,
+          "measured": {
+            "rafGapP90Ms": 345,
+            "drawDurationP90Ms": 24,
+            "rafSamples": 7,
+            "drawingSamples": 7
+          },
+          "pressureSinceMs": null,
+          "recoverySinceMs": null,
+          "lastChangeMs": null,
+          "unavailable": {
+            "totalProcessMemoryBytes": null,
+            "gpuDurationMs": null,
+            "thermalStatus": null,
+            "externalGameFps": null
+          }
+        },
+        "phases": [
+          {
+            "name": "warm",
+            "started": 87,
+            "maxMs": 2500,
+            "stress": false,
+            "status": "passed",
+            "elapsedMs": 1015,
+            "received": 57,
+            "state": {
+              "mode": "auto",
+              "target": 30,
+              "autoTarget": 30,
+              "hintTarget": 30,
+              "liveInstances": 1,
+              "visible": true,
+              "hints": {
+                "hardwareConcurrency": 4,
+                "deviceMemory": null
+              },
+              "reason": "auto-workload-changed",
+              "sampleCount": 57,
+              "observedWindowMs": 1015,
+              "rejectedSamples": 0,
+              "measured": {
+                "rafGapP90Ms": 17,
+                "drawDurationP90Ms": 0,
+                "rafSamples": 41,
+                "drawingSamples": 16
+              },
+              "pressureSinceMs": null,
+              "recoverySinceMs": null,
+              "lastChangeMs": null,
+              "unavailable": {
+                "totalProcessMemoryBytes": null,
+                "gpuDurationMs": null,
+                "thermalStatus": null,
+                "externalGameFps": null
+              }
+            },
+            "firstRecovery": null
+          },
+          {
+            "name": "pressure",
+            "started": 1102,
+            "maxMs": 7000,
+            "stress": true,
+            "status": "failed",
+            "reason": "pressure-criterion-not-reached",
+            "elapsedMs": 7310,
+            "received": 28,
+            "state": {
+              "mode": "auto",
+              "target": 30,
+              "autoTarget": 30,
+              "hintTarget": 30,
+              "liveInstances": 1,
+              "visible": true,
+              "hints": {
+                "hardwareConcurrency": 4,
+                "deviceMemory": null
+              },
+              "reason": "auto-workload-changed",
+              "sampleCount": 7,
+              "observedWindowMs": 1841,
+              "rejectedSamples": 0,
+              "measured": {
+                "rafGapP90Ms": 345,
+                "drawDurationP90Ms": 24,
+                "rafSamples": 7,
+                "drawingSamples": 7
+              },
+              "pressureSinceMs": null,
+              "recoverySinceMs": null,
+              "lastChangeMs": null,
+              "unavailable": {
+                "totalProcessMemoryBytes": null,
+                "gpuDurationMs": null,
+                "thermalStatus": null,
+                "externalGameFps": null
+              }
+            }
+          }
+        ],
+        "visibilityEvents": [],
+        "raw": [
+          {
+            "phase": "warm",
+            "nowMs": 87,
+            "rafGapMs": null,
+            "drawDurationMs": 0,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 175,
+            "rafGapMs": 88,
+            "drawDurationMs": 0,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 233,
+            "rafGapMs": 58,
+            "drawDurationMs": 1,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 249,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 265,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 281,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 297,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 313,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 329,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 345,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 361,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 377,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 393,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 410,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 426,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 442,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 458,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 474,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 490,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 506,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 522,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 538,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 554,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 571,
+            "rafGapMs": 17,
+            "drawDurationMs": 0,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 587,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 603,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 619,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 635,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 651,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 667,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 683,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 699,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 715,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 731,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 748,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 764,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 780,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 796,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 812,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 828,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 844,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 860,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 876,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 893,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 909,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 925,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 941,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 957,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 973,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 989,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 1005,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 1021,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 1037,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 1054,
+            "rafGapMs": 17,
+            "drawDurationMs": 0,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 1070,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 1086,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 1102,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 1118,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 1134,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 1150,
+            "rafGapMs": 16,
+            "drawDurationMs": 24,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 1406,
+            "rafGapMs": 256,
+            "drawDurationMs": 24,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 1682,
+            "rafGapMs": 276,
+            "drawDurationMs": 24,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 1956,
+            "rafGapMs": 274,
+            "drawDurationMs": 24,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 2184,
+            "rafGapMs": 228,
+            "drawDurationMs": 24,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 2468,
+            "rafGapMs": 284,
+            "drawDurationMs": 24,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 2768,
+            "rafGapMs": 300,
+            "drawDurationMs": 24,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 3008,
+            "rafGapMs": 240,
+            "drawDurationMs": 24,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 3300,
+            "rafGapMs": 292,
+            "drawDurationMs": 24,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 3575,
+            "rafGapMs": 275,
+            "drawDurationMs": 24,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 3885,
+            "rafGapMs": 310,
+            "drawDurationMs": 24,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 4168,
+            "rafGapMs": 283,
+            "drawDurationMs": 24,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 4467,
+            "rafGapMs": 299,
+            "drawDurationMs": 24,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 4735,
+            "rafGapMs": 268,
+            "drawDurationMs": 24,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 5034,
+            "rafGapMs": 299,
+            "drawDurationMs": 24,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 5331,
+            "rafGapMs": 297,
+            "drawDurationMs": 24,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 5648,
+            "rafGapMs": 317,
+            "drawDurationMs": 24,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 5954,
+            "rafGapMs": 306,
+            "drawDurationMs": 24,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 6245,
+            "rafGapMs": 291,
+            "drawDurationMs": 24,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 6547,
+            "rafGapMs": 302,
+            "drawDurationMs": 24,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 6862,
+            "rafGapMs": 315,
+            "drawDurationMs": 24,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 7165,
+            "rafGapMs": 303,
+            "drawDurationMs": 24,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 7498,
+            "rafGapMs": 333,
+            "drawDurationMs": 24,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 7789,
+            "rafGapMs": 291,
+            "drawDurationMs": 24,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 8043,
+            "rafGapMs": 254,
+            "drawDurationMs": 24,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 8388,
+            "rafGapMs": 345,
+            "drawDurationMs": 24,
+            "target": 30
+          }
+        ],
+        "states": [
+          {
+            "phase": "warm",
+            "at": 426,
+            "mode": "auto",
+            "target": 30,
+            "autoTarget": 30,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "auto-workload-changed",
+            "sampleCount": 15,
+            "observedWindowMs": 339,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 88,
+              "drawDurationP90Ms": 1,
+              "rafSamples": 9,
+              "drawingSamples": 5
+            },
+            "pressureSinceMs": null,
+            "recoverySinceMs": null,
+            "lastChangeMs": null,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "warm",
+            "at": 667,
+            "mode": "auto",
+            "target": 30,
+            "autoTarget": 30,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "auto-workload-changed",
+            "sampleCount": 30,
+            "observedWindowMs": 580,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 17,
+              "drawDurationP90Ms": 0,
+              "rafSamples": 25,
+              "drawingSamples": 10
+            },
+            "pressureSinceMs": null,
+            "recoverySinceMs": null,
+            "lastChangeMs": null,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "warm",
+            "at": 909,
+            "mode": "auto",
+            "target": 30,
+            "autoTarget": 30,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "auto-workload-changed",
+            "sampleCount": 45,
+            "observedWindowMs": 822,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 17,
+              "drawDurationP90Ms": 0,
+              "rafSamples": 41,
+              "drawingSamples": 16
+            },
+            "pressureSinceMs": null,
+            "recoverySinceMs": null,
+            "lastChangeMs": null,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "pressure",
+            "at": 4467,
+            "mode": "auto",
+            "target": 30,
+            "autoTarget": 30,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "auto-workload-changed",
+            "sampleCount": 8,
+            "observedWindowMs": 1999,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 310,
+              "drawDurationP90Ms": 24,
+              "rafSamples": 8,
+              "drawingSamples": 8
+            },
+            "pressureSinceMs": null,
+            "recoverySinceMs": null,
+            "lastChangeMs": null,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          }
+        ]
+      },
+      "failureScreenshot": {
+        "path": "/home/runner/work/Wut-Browser/Wut-Browser/web/test-results/runtime-adaptive-webkit/webkit-adaptive-failure.png",
+        "sha256": "b23ac7529d5456cb226e5f035cc3baddebb079a68a8f236e37cafa84baae77cd"
+      },
+      "assertions": 0
+    }
+  ],
+  "assertions": 71,
+  "finished": "2026-12-12T19:15:49.986Z"
+}
