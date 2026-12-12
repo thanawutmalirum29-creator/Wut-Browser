@@ -1,0 +1,13 @@
+:root {color-scheme: dark light; font-family: system-ui, sans-serif; background: #10101b; color: #e9e7ff}
+* {box-sizing: border-box} body {margin: 0; padding: 20px; max-width: 960px; margin-inline: auto}
+header {padding: 10px 0 20px} .eyebrow {font-size: 12px; font-weight: 700; letter-spacing: .16em; color: #ac9cff}
+h1 {font-size: clamp(28px, 5vw, 48px); letter-spacing: -.04em; margin: 10px 0} h2 {font-size: 19px; margin: 0 0 10px}
+p {line-height: 1.55; color: #c3bedc} section {border: 1px solid #363049; border-radius: 16px; padding: 20px; margin-bottom: 16px; background: #1b1929}
+dl {display: grid; grid-template-columns: minmax(110px, 1fr) 2fr; gap: 10px; font-size: 13px} dt {color: #c3bedc} dd {margin: 0; overflow-wrap: anywhere}
+canvas {display: block; width: 100%; max-height: 160px; border-radius: 10px; background: #0b0a13}
+button, input {font: inherit; border-radius: 10px; padding: 10px 12px; border: 1px solid #514573; background: #2a2340; color: #f4efff; max-width: 100%}
+button {cursor: pointer; background: #493780; margin-top: 8px} button:focus-visible,input:focus-visible {outline: 3px solid #b0edda; outline-offset: 3px}
+.actions {display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px} label {display: block; margin: 10px 0} input {display: block; width: 100%; margin-top: 6px}
+pre {background: #100e19; padding: 12px; border-radius: 10px; overflow-wrap: anywhere; white-space: pre-wrap; font-size: 12px; line-height: 1.5}
+.note,footer {font-size: 12px; color: #a29ab9} footer {padding: 16px 0 32px}
+@media(prefers-color-scheme:light){:root{background:#f5f2ff;color:#211a33}section{background:#fff;border-color:#d9d1e9}p,dt{color:#514962}.eyebrow{color:#6041ac}.note,footer{color:#61586f}}

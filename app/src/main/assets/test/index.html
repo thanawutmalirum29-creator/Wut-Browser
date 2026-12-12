@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' wss://localhost:* wss://127.0.0.1:*; img-src 'self' data:; worker-src 'self'">
+  <title>Wut Browser · Local test lab</title>
+  <link rel="stylesheet" href="test.css">
+  <script src="fixture.js" defer></script>
+</head>
+<body>
+  <header><p class="eyebrow">WUT BROWSER / LOCAL TEST LAB</p><h1>Proof, on your device.</h1>
+    <p>This bundled page makes no network requests by default. It never contacts Wolvesville. Test 1, 2, 4 or 8 copies here.</p>
+  </header>
+  <main>
+    <section><h2>Page lifetime</h2><p>Switch tabs or resize panes. The instance ID should stay the same until a genuine reload, unload or recovery.</p>
+      <dl><dt>Instance ID</dt><dd id="instance"></dd><dt>Timer ticks</dt><dd id="ticks">0</dd><dt>Canvas frame callbacks</dt><dd id="frames">0</dd>
+      <dt>Visibility</dt><dd id="visibility"></dd><dt>Viewport</dt><dd id="viewport"></dd><dt>WebGL</dt><dd id="webgl"></dd></dl>
+      <canvas id="canvas" width="640" height="160" aria-label="Moving purple test bar"></canvas>
+      <button id="animate">Pause local animation</button><p class="note">Canvas callback count is a test-page measurement, not actual game FPS. Timers may be throttled by the engine or OS.</p>
+    </section>
+    <section><h2>Profile storage</h2><p>Write a marker in profile A, open this page in profile B, and read. B should have no marker. A's tabs should share it.</p>
+      <label>Marker <input id="marker" value="profile-A" maxlength="80"></label>
+      <div class="actions"><button id="write">Write local storage, cookie, IndexedDB, cache</button><button id="read">Read marker</button><button id="clear">Clear fixture marker</button></div>
+      <pre id="storage">Not read yet.</pre>
+    </section>
+    <section><h2>Browser features</h2><div class="actions"><button id="popup">Open same-profile popup</button><button id="audio">Play test tone</button><button id="service-worker">Register local service worker</button><button id="fullscreen">Request full screen</button></div>
+      <label>Choose a file <input id="upload" type="file" multiple></label><p id="file-result">No file selected. Contents are never uploaded.</p>
+      <pre id="features">No actions yet.</pre>
+    </section>
+    <section><h2>Permission requests</h2><p>Each action is user initiated and should show an origin prompt before Android requests permission.</p>
+      <div class="actions"><button id="camera">Request camera</button><button id="microphone">Request microphone</button><button id="location">Request location</button></div><pre id="permissions">No permission requested.</pre>
+    </section>
+    <section><h2>Controlled WebSocket echo</h2><p>Optional: requires your own secure echo server on this test device's loopback. No server is bundled. Only localhost/127.0.0.1 with WSS is accepted.</p>
+      <label>WSS URL <input id="socket-url" value="wss://localhost:9443/" autocomplete="off"></label>
+      <button id="socket">Connect once and send one test message</button><pre id="socket-result">Not connected.</pre>
+    </section>
+  </main>
+  <footer>Wut Browser v0.1.0 · Controlled fixture · Do not use public game servers for load tests.</footer>
+</body>
+</html>
