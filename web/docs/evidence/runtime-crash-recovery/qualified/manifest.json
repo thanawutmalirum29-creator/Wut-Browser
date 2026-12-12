@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "files": [
+    {
+      "path": "source-and-distribution.json",
+      "bytes": 10462,
+      "sha256": "5f314c82e8e7b8914c4544bdf0bc247670e122e4c6f1b9d9cb3df04060b1d921"
+    },
+    {
+      "path": "committed-library.json",
+      "bytes": 1191,
+      "sha256": "7979501af4e92d3ec420c753ddcb6eb8a49fffcedcca650cd7b4c5a9553a3fd6"
+    },
+    {
+      "path": "pre-crash-native-observations.json",
+      "bytes": 21960,
+      "sha256": "55016d10fb164c7244da824eeace4b13180b8ede501a71b44f22c2a9c8d36f15"
+    },
+    {
+      "path": "acknowledged-before-signal.json",
+      "bytes": 6256,
+      "sha256": "8686520418309b3a3461465d6724ae03394ade787f88c546aa3155cfaa2fc712"
+    },
+    {
+      "path": "pre-signal-native-identity.json",
+      "bytes": 871,
+      "sha256": "dd9b908edc18988a79489a4dee1bad42926a6357622f3ebb06d90396aede3a04"
+    },
+    {
+      "path": "actual-crash.json",
+      "bytes": 3957,
+      "sha256": "4d6d049b86bd49ff402e21e5384ecef7063e3ceae892ff822dde20e7dc18b3c0"
+    },
+    {
+      "path": "recovered-vfs-metadata.json",
+      "bytes": 1800,
+      "sha256": "7a8b08633b276961e5cb3a512836478eb1bd21386cb9dad04a3347634e8ebef5"
+    },
+    {
+      "path": "recovered-opfs-file.json",
+      "bytes": 2472,
+      "sha256": "0f16f1b14c56cb6e64ea64ebdd4e09f4785c6f595645f841dcb4b63da24fe3c9"
+    },
+    {
+      "path": "recovered-native-data.json",
+      "bytes": 6118,
+      "sha256": "71740d9748532c2bb4d0489dc1f9d43c603285d4914304b32e9f213490465add"
+    },
+    {
+      "path": "post-recovery-native-observations.json",
+      "bytes": 10872,
+      "sha256": "0ad074f84a0519317ee414aa8856b699db7a1a1457327510fabe94263e7769f6"
+    },
+    {
+      "path": "report.json",
+      "bytes": 39434,
+      "sha256": "90c4f7ad7bbe38a2847aa7860397d6e3bf4ae8ae2be16daa79440079e6b098c2"
+    }
+  ]
+}

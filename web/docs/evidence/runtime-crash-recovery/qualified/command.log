@@ -1,0 +1,17 @@
+{"step":"bind the exact qualified production candidate bytes before any browser starts","status":"running"}
+{"step":"create two definitions and commit their independent notes through the real Lab UI","status":"running"}
+{"native":"native-child-identity","label":"before-crash"}
+{"step":"store the owned binary through FileChooser and prove OPFS and metadata acknowledgements","status":"running"}
+{"step":"SIGKILL only the exact directly-owned native browser PID after settled commit evidence","status":"running"}
+{"native":"native-child-identity","label":"before-crash"}
+{"native":"native-child-identity","label":"before-crash"}
+{"native":"native-child-signal","label":"before-crash"}
+{"native":"native-child-exit","label":"before-crash"}
+{"native":"native-CDP-disconnected","label":"before-crash"}
+{"step":"relaunch the same profile and verify exact committed IDB/OPFS data with inactive runtime rows","status":"running"}
+{"native":"native-child-identity","label":"after-crash"}
+{"step":"explicitly run one restored definition in a fresh real Worker and leave the other inactive","status":"running"}
+{"native":"native-child-identity","label":"after-crash"}
+{"native":"native-CDP-disconnected","label":"after-crash"}
+{"native":"native-child-exit","label":"after-crash"}
+{"status":"passed","assertions":78,"actualForcedExitCompleted":true,"output":"/workspace/scratch/42faeb953c7a/web-test-tools/runtime-crash-recovery-native-readiness-first"}

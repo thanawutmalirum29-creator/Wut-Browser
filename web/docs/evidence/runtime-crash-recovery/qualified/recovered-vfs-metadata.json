@@ -1,0 +1,54 @@
+{
+  "meta": [
+    {
+      "key": "header",
+      "schema": 1,
+      "backend": "opfs",
+      "reason": "The dedicated worker opened this origin’s OPFS.",
+      "libraryId": "4fda4518-2e48-4c24-8696-f8a0c3f3ca49",
+      "createdAt": 1797114972830
+    }
+  ],
+  "games": [
+    {
+      "profileId": "local-owner",
+      "gameId": "d18cd067-6aba-456c-af42-36f1ed9c3db8",
+      "key": "[\"local-owner\",\"d18cd067-6aba-456c-af42-36f1ed9c3db8\"]",
+      "schema": 1,
+      "title": "Owned committed crash fixture",
+      "generation": "86546344-9afd-40c7-9896-022c5fe7bf3d",
+      "revision": "1b50c958-96f9-437e-8f86-e34cfef3c0e1",
+      "createdAt": 1797114972935,
+      "updatedAt": 1797114973146
+    }
+  ],
+  "files": [
+    {
+      "key": "[\"local-owner\",\"d18cd067-6aba-456c-af42-36f1ed9c3db8\",\"saves/acknowledged-before-crash.bin\"]",
+      "schema": 1,
+      "namespace": "[\"local-owner\",\"d18cd067-6aba-456c-af42-36f1ed9c3db8\"]",
+      "generation": "86546344-9afd-40c7-9896-022c5fe7bf3d",
+      "blobId": "03281588-f13e-4804-b322-4a72de2d1688",
+      "path": "saves/acknowledged-before-crash.bin",
+      "mediaType": "application/octet-stream",
+      "size": 256,
+      "sha256": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880",
+      "revision": "96abc4c8-dd1c-4563-b6c4-9d8427947139",
+      "updatedAt": 1797114973146
+    }
+  ],
+  "blobs": [
+    {
+      "key": "03281588-f13e-4804-b322-4a72de2d1688",
+      "schema": 1,
+      "namespace": "[\"local-owner\",\"d18cd067-6aba-456c-af42-36f1ed9c3db8\"]",
+      "generation": "86546344-9afd-40c7-9896-022c5fe7bf3d",
+      "sha256": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880",
+      "size": 256,
+      "state": "live",
+      "owner": null,
+      "createdAt": 1797114973139
+    }
+  ],
+  "bytes": []
+}

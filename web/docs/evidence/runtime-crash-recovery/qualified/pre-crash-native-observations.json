@@ -1,0 +1,886 @@
+{
+  "parent": {
+    "document": "2324827982-1568974581-2648185124-935002783",
+    "storage": [
+      {
+        "kind": "indexeddb",
+        "database": "wut-web-launcher",
+        "mode": "readonly",
+        "stores": [
+          "records"
+        ],
+        "durability": "default",
+        "createdAt": 215,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 216
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-web-launcher",
+        "mode": "readwrite",
+        "stores": [
+          "records"
+        ],
+        "durability": "strict",
+        "createdAt": 576,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 580.5999999977648
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-web-launcher",
+        "mode": "readonly",
+        "stores": [
+          "records"
+        ],
+        "durability": "default",
+        "createdAt": 1302.2999999970198,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 1314.699999999255
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-web-local-files",
+        "mode": "readonly",
+        "stores": [
+          "blobs",
+          "bytes",
+          "files",
+          "games",
+          "meta"
+        ],
+        "durability": "default",
+        "createdAt": 1347.199999999255,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 1348.2999999970198
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-web-local-files",
+        "mode": "readonly",
+        "stores": [
+          "blobs",
+          "bytes",
+          "files",
+          "games",
+          "meta"
+        ],
+        "durability": "default",
+        "createdAt": 1348.8999999985099,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 1349.2999999970198
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-web-local-files",
+        "mode": "readonly",
+        "stores": [
+          "blobs",
+          "bytes",
+          "files",
+          "games",
+          "meta"
+        ],
+        "durability": "default",
+        "createdAt": 1349.0999999977648,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 1349.3999999985099
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-web-local-files",
+        "mode": "readonly",
+        "stores": [
+          "blobs",
+          "bytes",
+          "files",
+          "games",
+          "meta"
+        ],
+        "durability": "default",
+        "createdAt": 1349.699999999255,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 1350.199999999255
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-web-local-files",
+        "mode": "readonly",
+        "stores": [
+          "blobs",
+          "bytes",
+          "files",
+          "games",
+          "meta"
+        ],
+        "durability": "default",
+        "createdAt": 1349.8999999985099,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 1350.2999999970198
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-web-local-files",
+        "mode": "readwrite",
+        "stores": [
+          "blobs",
+          "bytes",
+          "files",
+          "games",
+          "meta"
+        ],
+        "durability": "strict",
+        "createdAt": 1427.8999999985099,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 1446.2999999970198
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-web-local-files",
+        "mode": "readonly",
+        "stores": [
+          "blobs",
+          "bytes",
+          "files",
+          "games",
+          "meta"
+        ],
+        "durability": "default",
+        "createdAt": 1446.5,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 1447
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-web-local-files",
+        "mode": "readonly",
+        "stores": [
+          "blobs",
+          "bytes",
+          "files",
+          "games",
+          "meta"
+        ],
+        "durability": "default",
+        "createdAt": 1446.699999999255,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 1447.0999999977648
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-web-local-files",
+        "mode": "readonly",
+        "stores": [
+          "blobs",
+          "bytes",
+          "files",
+          "games",
+          "meta"
+        ],
+        "durability": "default",
+        "createdAt": 1447.0999999977648,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 1447.5
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-web-local-files",
+        "mode": "readonly",
+        "stores": [
+          "blobs",
+          "bytes",
+          "files",
+          "games",
+          "meta"
+        ],
+        "durability": "default",
+        "createdAt": 1448,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 1448.199999999255
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-web-local-files",
+        "mode": "readonly",
+        "stores": [
+          "blobs",
+          "bytes",
+          "files",
+          "games",
+          "meta"
+        ],
+        "durability": "default",
+        "createdAt": 1629.699999999255,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 1642.7999999970198
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-web-local-files",
+        "mode": "readwrite",
+        "stores": [
+          "blobs",
+          "bytes",
+          "files",
+          "games",
+          "meta"
+        ],
+        "durability": "strict",
+        "createdAt": 1649.8999999985099,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 1651.7999999970198
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-web-local-files",
+        "mode": "readonly",
+        "stores": [
+          "blobs",
+          "bytes",
+          "files",
+          "games",
+          "meta"
+        ],
+        "durability": "default",
+        "createdAt": 1652.199999999255,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 1652.7999999970198
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-web-local-files",
+        "mode": "readonly",
+        "stores": [
+          "blobs",
+          "bytes",
+          "files",
+          "games",
+          "meta"
+        ],
+        "durability": "default",
+        "createdAt": 1652.7999999970198,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 1653.199999999255
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-web-local-files",
+        "mode": "readonly",
+        "stores": [
+          "blobs",
+          "bytes",
+          "files",
+          "games",
+          "meta"
+        ],
+        "durability": "default",
+        "createdAt": 1653.5999999977648,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 1654
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-web-local-files",
+        "mode": "readwrite",
+        "stores": [
+          "blobs",
+          "bytes",
+          "files",
+          "games",
+          "meta"
+        ],
+        "durability": "strict",
+        "createdAt": 1656.7999999970198,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 1657.699999999255
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-web-local-files",
+        "mode": "readonly",
+        "stores": [
+          "blobs",
+          "bytes",
+          "files",
+          "games",
+          "meta"
+        ],
+        "durability": "default",
+        "createdAt": 1657.8999999985099,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 1659.0999999977648
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-web-local-files",
+        "mode": "readonly",
+        "stores": [
+          "blobs",
+          "bytes",
+          "files",
+          "games",
+          "meta"
+        ],
+        "durability": "default",
+        "createdAt": 1658,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 1659.0999999977648
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-web-local-files",
+        "mode": "readonly",
+        "stores": [
+          "blobs",
+          "bytes",
+          "files",
+          "games",
+          "meta"
+        ],
+        "durability": "default",
+        "createdAt": 1658.199999999255,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 1659.0999999977648
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-web-local-files",
+        "mode": "readonly",
+        "stores": [
+          "blobs",
+          "bytes",
+          "files",
+          "games",
+          "meta"
+        ],
+        "durability": "default",
+        "createdAt": 1658.3999999985099,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 1659.199999999255
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-web-local-files",
+        "mode": "readonly",
+        "stores": [
+          "blobs",
+          "bytes",
+          "files",
+          "games",
+          "meta"
+        ],
+        "durability": "default",
+        "createdAt": 1659.199999999255,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 1659.5
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-web-local-files",
+        "mode": "readonly",
+        "stores": [
+          "blobs",
+          "bytes",
+          "files",
+          "games",
+          "meta"
+        ],
+        "durability": "default",
+        "createdAt": 1660,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 1660.199999999255
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-web-local-files",
+        "mode": "readonly",
+        "stores": [
+          "blobs",
+          "bytes",
+          "files",
+          "games",
+          "meta"
+        ],
+        "durability": "default",
+        "createdAt": 1707.3999999985099,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 1707.7999999970198
+      }
+    ],
+    "fileWorkers": [
+      {
+        "url": "http://127.0.0.1:37619/assets/opfs-worker-BlzTAKnr.js",
+        "requests": [
+          {
+            "id": 1,
+            "op": "probe",
+            "size": null,
+            "sha256": null
+          },
+          {
+            "id": 2,
+            "op": "write",
+            "size": 256,
+            "sha256": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880"
+          }
+        ],
+        "responses": [
+          {
+            "id": 1,
+            "ok": true,
+            "trusted": true,
+            "written": null,
+            "size": null,
+            "sha256": null,
+            "method": "sync-access-handle"
+          },
+          {
+            "id": 2,
+            "ok": true,
+            "trusted": true,
+            "written": true,
+            "size": 256,
+            "sha256": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880",
+            "method": "sync-access-handle"
+          }
+        ]
+      }
+    ],
+    "workers": [
+      {
+        "url": "http://127.0.0.1:37619/assets/opfs-worker-BlzTAKnr.js",
+        "messages": [
+          {
+            "workerId": null,
+            "status": null,
+            "trusted": true
+          },
+          {
+            "workerId": null,
+            "status": null,
+            "trusted": true
+          }
+        ],
+        "terminateCalls": 0
+      }
+    ]
+  },
+  "lab": {
+    "document": "2428539750-3189564291-778042646-3952451008",
+    "storage": [
+      {
+        "kind": "indexeddb",
+        "database": "wut-owned-wasi-packages-preview1",
+        "mode": "readonly",
+        "stores": [
+          "active",
+          "appData",
+          "packages"
+        ],
+        "durability": "default",
+        "createdAt": 78.90000000223517,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 83.90000000223517
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-owned-runtime-library-v1",
+        "mode": "readonly",
+        "stores": [
+          "instances",
+          "profileData"
+        ],
+        "durability": "default",
+        "createdAt": 79.30000000074506,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 84.10000000149012
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-owned-runtime-library-v1",
+        "mode": "readonly",
+        "stores": [
+          "instances",
+          "profileData"
+        ],
+        "durability": "default",
+        "createdAt": 88.30000000074506,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 88.60000000149012
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-owned-runtime-library-v1",
+        "mode": "readwrite",
+        "stores": [
+          "instances",
+          "profileData"
+        ],
+        "durability": "default",
+        "createdAt": 208.10000000149012,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 210.5
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-owned-runtime-library-v1",
+        "mode": "readonly",
+        "stores": [
+          "instances",
+          "profileData"
+        ],
+        "durability": "default",
+        "createdAt": 210.5,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 211.30000000074506
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-owned-wasi-packages-preview1",
+        "mode": "readonly",
+        "stores": [
+          "active",
+          "appData",
+          "packages"
+        ],
+        "durability": "default",
+        "createdAt": 210.5,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 211.40000000223517
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-owned-runtime-library-v1",
+        "mode": "readonly",
+        "stores": [
+          "instances",
+          "profileData"
+        ],
+        "durability": "default",
+        "createdAt": 220.80000000074506,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 221.30000000074506
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-owned-runtime-library-v1",
+        "mode": "readwrite",
+        "stores": [
+          "instances",
+          "profileData"
+        ],
+        "durability": "default",
+        "createdAt": 373.80000000074506,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 380.4000000022352
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-owned-runtime-library-v1",
+        "mode": "readonly",
+        "stores": [
+          "instances",
+          "profileData"
+        ],
+        "durability": "default",
+        "createdAt": 380.6000000014901,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 381.4000000022352
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-owned-wasi-packages-preview1",
+        "mode": "readonly",
+        "stores": [
+          "active",
+          "appData",
+          "packages"
+        ],
+        "durability": "default",
+        "createdAt": 380.69999999925494,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 381.4000000022352
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-owned-runtime-library-v1",
+        "mode": "readonly",
+        "stores": [
+          "instances",
+          "profileData"
+        ],
+        "durability": "default",
+        "createdAt": 385,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 385.5
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-owned-runtime-library-v1",
+        "mode": "readwrite",
+        "stores": [
+          "instances",
+          "profileData"
+        ],
+        "durability": "default",
+        "createdAt": 439.5,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 444.30000000074506
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-owned-runtime-library-v1",
+        "mode": "readonly",
+        "stores": [
+          "instances",
+          "profileData"
+        ],
+        "durability": "default",
+        "createdAt": 444.4000000022352,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 445.1000000014901
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-owned-wasi-packages-preview1",
+        "mode": "readonly",
+        "stores": [
+          "active",
+          "appData",
+          "packages"
+        ],
+        "durability": "default",
+        "createdAt": 444.6000000014901,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 445.19999999925494
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-owned-runtime-library-v1",
+        "mode": "readonly",
+        "stores": [
+          "instances",
+          "profileData"
+        ],
+        "durability": "default",
+        "createdAt": 463.19999999925494,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 463.6000000014901
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-owned-runtime-library-v1",
+        "mode": "readwrite",
+        "stores": [
+          "instances",
+          "profileData"
+        ],
+        "durability": "default",
+        "createdAt": 506.5,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 511.30000000074506
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-owned-runtime-library-v1",
+        "mode": "readonly",
+        "stores": [
+          "instances",
+          "profileData"
+        ],
+        "durability": "default",
+        "createdAt": 511.5,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 512
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-owned-wasi-packages-preview1",
+        "mode": "readonly",
+        "stores": [
+          "active",
+          "appData",
+          "packages"
+        ],
+        "durability": "default",
+        "createdAt": 511.5,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 512.1000000014901
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-owned-runtime-library-v1",
+        "mode": "readonly",
+        "stores": [
+          "instances",
+          "profileData"
+        ],
+        "durability": "default",
+        "createdAt": 530.1000000014901,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 530.6999999992549
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-owned-runtime-library-v1",
+        "mode": "readonly",
+        "stores": [
+          "instances",
+          "profileData"
+        ],
+        "durability": "default",
+        "createdAt": 532.3000000007451,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 532.6000000014901
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-owned-wasi-packages-preview1",
+        "mode": "readonly",
+        "stores": [
+          "active",
+          "appData",
+          "packages"
+        ],
+        "durability": "default",
+        "createdAt": 579.1999999992549,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 580.1000000014901
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-owned-wasi-packages-preview1",
+        "mode": "readwrite",
+        "stores": [
+          "active",
+          "packages"
+        ],
+        "durability": "default",
+        "createdAt": 580.1999999992549,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 581.1000000014901
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-owned-runtime-library-v1",
+        "mode": "readonly",
+        "stores": [
+          "instances",
+          "profileData"
+        ],
+        "durability": "default",
+        "createdAt": 581.1000000014901,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 581.6000000014901
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-owned-wasi-packages-preview1",
+        "mode": "readonly",
+        "stores": [
+          "active",
+          "appData",
+          "packages"
+        ],
+        "durability": "default",
+        "createdAt": 581.1999999992549,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 581.6999999992549
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-owned-wasi-packages-preview1",
+        "mode": "readonly",
+        "stores": [
+          "active",
+          "appData",
+          "packages"
+        ],
+        "durability": "default",
+        "createdAt": 599.5,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 599.9000000022352
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-owned-wasi-packages-preview1",
+        "mode": "readonly",
+        "stores": [
+          "active",
+          "appData",
+          "packages"
+        ],
+        "durability": "default",
+        "createdAt": 600,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 600.3000000007451
+      },
+      {
+        "kind": "indexeddb",
+        "database": "wut-owned-wasi-packages-preview1",
+        "mode": "readonly",
+        "stores": [
+          "packages"
+        ],
+        "durability": "default",
+        "createdAt": 600.3000000007451,
+        "result": "complete",
+        "trusted": true,
+        "finishedAt": 600.5
+      }
+    ],
+    "workers": []
+  }
+}

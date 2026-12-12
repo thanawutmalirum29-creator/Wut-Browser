@@ -1,0 +1,26 @@
+{
+  "reason": "commit-evidence-ready-for-reviewed-crash",
+  "at": "2026-12-12T22:36:13.389Z",
+  "pid": 17,
+  "ppid": 5,
+  "startTicks": "2148584",
+  "executable": "/workspace/scratch/42faeb953c7a/web-test-tools/vendor/chrome-headless-shell-linux64/chrome-headless-shell",
+  "argv": [
+    "/workspace/scratch/42faeb953c7a/web-test-tools/vendor/chrome-headless-shell-linux64/chrome-headless-shell",
+    "--headless=new",
+    "--remote-debugging-port=0",
+    "--remote-debugging-address=127.0.0.1",
+    "--user-data-dir=/tmp/wut-owned-crash-9uDPk3",
+    "--no-first-run",
+    "--no-default-browser-check",
+    "--disable-background-networking",
+    "--disable-component-update",
+    "--disable-sync",
+    "--disable-default-apps",
+    "--disable-extensions",
+    "--metrics-recording-only",
+    "about:blank"
+  ],
+  "uid": 1000,
+  "profile": "/tmp/wut-owned-crash-9uDPk3"
+}
