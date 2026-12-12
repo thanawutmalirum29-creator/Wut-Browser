@@ -4,11 +4,13 @@ Wut Browser's security goal is to provide ordinary, local web browsing without c
 
 ## Data flow
 
-Game pages send their normal network requests directly to the game's services. The app has no Wut account, analytics endpoint, password database or backend. It does not extract passwords, cookies, OAuth tokens or private game state for a Wut service. Websites still receive the information a normal browser sends and any information the player submits to them.
+Game pages send their normal network requests to the game's services through Android's assigned network or an explicitly selected administrator-approved HTTP proxy. The app has no Wut account, analytics endpoint, password database or backend. It does not extract passwords, cookies, OAuth tokens or private game state for a Wut service. Websites still receive the information a normal browser sends and any information the player submits to them.
 
 The update feature contacts the public GitHub repository and its release delivery hosts. It does not attach browser cookies or game tokens. No GitHub access token is embedded in the app. Opening a link outside the app is a user-confirmed action.
 
 ## Storage
+
+Network Mode never creates a VPN service, binds traffic to an alternative network, discovers public proxies, disables HTTPS verification or adds direct fallback after manual proxy failure. The configured proxy replaces the system HTTP proxy for all WebViews/profiles; the OS VPN and network policy still govern app traffic. Only use a proxy the network administrator permits. Native update downloads explicitly use the same selected proxy; external apps use their own route. In-memory network events retain sanitized origins, not paths/queries/tokens. Manual diagnostic sockets only perform DNS, TCP, optional CONNECT and verified TLS; they do not send page cookies or an HTTP game request. See [NETWORK_MODE.md](NETWORK_MODE.md).
 
 | Data | Protection and boundary |
 | --- | --- |
