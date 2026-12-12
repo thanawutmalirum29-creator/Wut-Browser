@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "kind": "separate focused viewport evidence; original functional evidence unchanged",
+  "files": [
+    {
+      "path": "viewport-895-report.json",
+      "bytes": 114935,
+      "sha256": "b7e4c418499f82786aaf48c8893bcca4165100e45d0f071f2731f350ded02081"
+    },
+    {
+      "path": "PROTOCOL.md",
+      "bytes": 2745,
+      "sha256": "daf46609db6dddd2ccbd697e53f1e824a7055cbb658b77e4147a443830ac13d9"
+    },
+    {
+      "path": "prepared-source-freeze.json",
+      "bytes": 4546,
+      "sha256": "f6df75134750d9fe743ac0de0cd38f1b88a23e41886c7cb399e5ab472e411af4"
+    },
+    {
+      "path": "chromium-th-375x812.png",
+      "bytes": 132851,
+      "sha256": "e35e881661172798696f5b5665de932e8743af32c245bafb0f2271fd3e49412f"
+    },
+    {
+      "path": "chromium-en-1024x768.png",
+      "bytes": 162028,
+      "sha256": "8a6db98f58b9b366d4a28b20a024e439da9875771c6b23f929ea163942643076"
+    },
+    {
+      "path": "chromium-synthetic-selected-backup.json",
+      "bytes": 1068,
+      "sha256": "283f01cf2302895fe524956544e5a61bd55d5901db0be88699b7970c6ae3baf0"
+    },
+    {
+      "path": "firefox-synthetic-selected-backup.json",
+      "bytes": 1068,
+      "sha256": "90e0b9399a9544181c8752584fbc09e5ba2c9ad8b1058b8dbd02a13946ad597e"
+    },
+    {
+      "path": "webkit-synthetic-selected-backup.json",
+      "bytes": 1068,
+      "sha256": "fc29c138e56b4a3f799a7eeece5042fd8a10c02485e481aae1f743374dcb996d"
+    },
+    {
+      "path": "QUALIFICATION.json",
+      "bytes": 8080,
+      "sha256": "1e8b26a7af7f75a23dca4d6c5a2afbf73abb97c2503a8e78ccc70da9845d342d"
+    },
+    {
+      "path": "README.md",
+      "bytes": 2567,
+      "sha256": "471062bccb580dd8862afa4ec1a093e6b1e78610c55bea4de3e090d1c855a23d"
+    }
+  ],
+  "sourceHarness": {
+    "path": "../test-viewport.mjs",
+    "bytes": 12848,
+    "sha256": "cbd690d35bdc059ab640cd8a3bdcad6db48e78324ea931153d5b30a6ad4de269"
+  },
+  "privateData": "Only synthetic owned rows and notes; no browser profile directories, cookies, credentials or external account data."
+}

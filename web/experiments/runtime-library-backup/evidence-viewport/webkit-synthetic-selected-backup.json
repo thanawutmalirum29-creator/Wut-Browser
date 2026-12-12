@@ -1,0 +1,31 @@
+{
+  "format": "wut-owned-runtime-library",
+  "schema": 1,
+  "rows": [
+    {
+      "schema": 1,
+      "instanceId": "29932c00-3cd1-4167-8deb-a0133a7360d9",
+      "profileId": "f9a494fa-d690-4cf6-a0f5-6f79b55683f4",
+      "gameId": "wut.owned.hello",
+      "packageId": "wut.owned.hello",
+      "version": "2.0.0",
+      "runtimeId": "wut-owned-wasi-console-v1",
+      "label": "ชื่อที่บันทึกไว้สำหรับตรวจหน้าจอ",
+      "revision": 1,
+      "note": ""
+    },
+    {
+      "schema": 1,
+      "instanceId": "dbe7bf8b-a8d8-4aaa-9029-8aa7641c2af5",
+      "profileId": "db167262-7406-4982-ba8a-01db0f6ca761",
+      "gameId": "wut.owned.hello",
+      "packageId": "wut.owned.hello",
+      "version": "1.0.0",
+      "runtimeId": "wut-owned-wasi-console-v1",
+      "label": "Owned long label xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "revision": 1,
+      "note": ""
+    }
+  ],
+  "sha256": "41117762973415a9c5f4517423feaae527dcdc632f3cc5c6eb4b1266df97e640"
+}
