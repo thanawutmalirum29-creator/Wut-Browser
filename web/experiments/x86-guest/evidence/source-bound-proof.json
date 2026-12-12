@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "scope": "Original Wut counter firmware only; isolated source prototype, no production merge/deployment or external OS/game qualification.",
+  "recordedAtUtc": "2026-12-12T21:52:16.903709+00:00",
+  "baseCommit": "bfd9a74b2817be8061421fb8161da505a4577fb0",
+  "upstreamCommit": "3d290f2fcdde31e41a70374fc87fc6ba19bc6849",
+  "originalInventoryFilesVerifiedUnchanged": 17,
+  "currentExecutableAndServedSourceHashes": {
+    "index.html": "434abb263aa4417c6ddc3245737ae1c7b379f609bb86e41baa5cd5059785d535",
+    "main.mjs": "7f55c2e9260a8135cf98bb7b26773b1e54d631ce9aaf611f1bf0eb7a1a0dd6f0",
+    "controller.mjs": "c2d905b1800951f8a8439be88ce9d70d3927883f0da4900b6d9e24cb746335b3",
+    "contract.mjs": "029000dd3c95e333f153c410d4c31e72481640ec736f306cf27f2c76abff3915",
+    "guest-worker.mjs": "67eacbe28ddd6483004f171dabee17044978627f9b36283322143540650aa687",
+    "style.css": "285d3f3580cc527988a096b7f4a00d839289d8e34c3777332710046341bfb1ef",
+    "icon.svg": "cfec182dd3b1b7bb024539a265c774ca0c975021ccc6d163aaee550c5a0f177b",
+    "owned-counter.rom": "87d07d6a60b52727f051faa131a9e8bebe6c5d78385fcb95d03d8b89a12accff",
+    "vendor/libv86.mjs": "65891be1bf55be4f6d77e29e0aedd3c661c723916063620b14432d321cbba1c9",
+    "vendor/v86.wasm": "89743e8a7cceb91f8a702b0bd84b975711e7feacff7803f577cde3cb4087502a",
+    "vendor/v86-fallback.wasm": "bf0ad6785498c743803117ac2d2f780d1d193afe98627e353cc91a9ac736bfd2",
+    "LICENSE.OWNED.txt": "38aae4f1d835ff216c4bb91450b7a8a1b56095e8e59bc1702366c89316263b25",
+    "vendor/LICENSE": "3f61ba65e3215b09ef264ba8d777d73c19644309fbb705967634eb5147e500a0",
+    "vendor/LICENSE.MIT": "be2a564f95c110b381fde87ea17b24adb50a5cd4c279ecb7991dee7821041069",
+    "vendor/SOFTFLOAT_NOTICE.txt": "6cd34a977c46d394542b465b2a7a826478108fd0ce0fde46fb033d6f163372f8",
+    "vendor/SOFTFLOAT_ALL_NOTICES.txt": "3bacdccedf28c167914e871da690c35f2ad3c1da99c12b310468a485168f010f",
+    "vendor/ZSTD_LICENSE.txt": "2c1a7fa704df8f3a606f6fc010b8b5aaebf403f3aeec339a12048f1ba7331a0b",
+    "vendor/ZSTD_NOTICES.txt": "82eea0a5700664d1fea0c423a9009cd8d0f92ff65385e12840e5a1725db34225",
+    "server.mjs": "689b0c7a4b52b69b52e5608b4a4abb9aae02ff3760dcc64b2755afcd216b3640",
+    "build-guest.mjs": "6a68550a8b51c16d851644536b78e8cf9b3286c2fc4600f0a83d17ab440a64dc",
+    "test-browser.mjs": "34e0d2e4103357137b832ec3e0aad755d128f0bc5c86bd52de9e053bdd0136e7"
+  },
+  "currentHostInputHashes": {
+    "owned-counter.rom": "87d07d6a60b52727f051faa131a9e8bebe6c5d78385fcb95d03d8b89a12accff",
+    "vendor/v86.wasm": "89743e8a7cceb91f8a702b0bd84b975711e7feacff7803f577cde3cb4087502a",
+    "vendor/v86-fallback.wasm": "bf0ad6785498c743803117ac2d2f780d1d193afe98627e353cc91a9ac736bfd2",
+    "vendor/libv86.mjs": "65891be1bf55be4f6d77e29e0aedd3c661c723916063620b14432d321cbba1c9",
+    "contract.mjs": "029000dd3c95e333f153c410d4c31e72481640ec736f306cf27f2c76abff3915",
+    "build-guest.mjs": "6a68550a8b51c16d851644536b78e8cf9b3286c2fc4600f0a83d17ab440a64dc",
+    "test-host.mjs": "e19caee9a1f16b3e1c06d7c86aa3c0e9d4b453530c45d92f5ab7c1285090f452"
+  },
+  "results": {
+    "host": {
+      "assertions": 44,
+      "sha256": "c797d0ba8ab37d248fcc6fa68666dc53e70462308f708b50d9526a367eb38c56"
+    },
+    "browser": {
+      "assertions": 207,
+      "sharedSourceChecks": 21,
+      "sha256": "51dbb1095597c1428761071c183b78a5502600665318f2abba986c4c5caaaeed",
+      "startedUtc": "2026-12-12T21:49:43.737Z",
+      "finishedUtc": "2026-12-12T21:50:41.666Z",
+      "engines": [
+        {
+          "engine": "chromium",
+          "version": "151.0.7922.34",
+          "behaviorAssertions": 62,
+          "pageCreatedGuestWorkers": 10,
+          "allTerminateOnce": true,
+          "actualSnapshotBytes": 4382676,
+          "actualSnapshotSha256": "51fa160e6305a275d9988e875df64c7340ead096906284c8ef9dfdac482cac48",
+          "deadlineHostObservedMs": 15040.70172,
+          "deadlinePageObservedMs": 15040.800000000745,
+          "lateSnapshotNativeTrusted": true,
+          "lateSnapshotPublishesBefore": 2,
+          "lateSnapshotPublishesAfter": 2,
+          "pageConsoleOffOriginNonGetCounts": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "engine": "firefox",
+          "version": "153.0",
+          "behaviorAssertions": 62,
+          "pageCreatedGuestWorkers": 10,
+          "allTerminateOnce": true,
+          "actualSnapshotBytes": 4382676,
+          "actualSnapshotSha256": "e2203544253863855f981dbbacf75a2ce2d40f14dae18f8312150ae1b98bda1d",
+          "deadlineHostObservedMs": 15091.756961,
+          "deadlinePageObservedMs": 15092,
+          "lateSnapshotNativeTrusted": true,
+          "lateSnapshotPublishesBefore": 2,
+          "lateSnapshotPublishesAfter": 2,
+          "pageConsoleOffOriginNonGetCounts": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "engine": "webkit",
+          "version": "26.5",
+          "behaviorAssertions": 62,
+          "pageCreatedGuestWorkers": 10,
+          "allTerminateOnce": true,
+          "actualSnapshotBytes": 4382676,
+          "actualSnapshotSha256": "1224c27ea41ffe1dd46f9b012b0f497b076ae02e0f42aae6b437d5cdbf47d4cd",
+          "deadlineHostObservedMs": 15058.103344999996,
+          "deadlinePageObservedMs": 15061,
+          "lateSnapshotNativeTrusted": true,
+          "lateSnapshotPublishesBefore": 2,
+          "lateSnapshotPublishesAfter": 2,
+          "pageConsoleOffOriginNonGetCounts": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "preservedFailedAttempts": [
+    {
+      "path": "first-browser-failed/report.json",
+      "sha256": "5f29426f8425fafe408875e9e1cfc3404c9f4d36d94e364942dc3890630f42f2",
+      "status": "failed",
+      "assertionsObserved": 147,
+      "harnessSha256": "019c5163a9e667c5aca2ac79c7ebedd2ede33c6413575195972054a2c50b3c6b"
+    },
+    {
+      "path": "second-browser-failed/report.json",
+      "sha256": "43e72fe1f3be047cff087948244e5303cedb5cf7afb0b012d7e1a116ad46b13b",
+      "status": "failed",
+      "assertionsObserved": 147,
+      "harnessSha256": "58884e81840be7d22d5a096158e960d44930e9597893cf453b96a9170b5360ec"
+    }
+  ],
+  "testTransportDiagnosis": {
+    "firstNativeDiagnosticSha256": "4877032cf90dee6bc4c0fb9086ec921871ec803028cf323e023a5073f04cd780",
+    "httpOnlyNativeDiagnosticSha256": "c4cda34139c3625b56f99d71c6869d70b0781196d5faa7f5c3c77a5e0fc72054",
+    "installedSourceReviewSha256": "be3f317ab14017572b47916f64b70abcb6d1f93901242645ae440d1da990baba",
+    "productVendorCspUnchangedAcrossAllThreeBrowserAttempts": true,
+    "finalHarnessInterception": "Chromium/Firefox only; WebKit native networking, unchanged strict local CSP and actual all-engine network/error assertions.",
+    "dependencyOrBrowserApiPatched": false
+  },
+  "historicalFreezeMapping": {
+    "README.md": "pre-results-README.md",
+    "firstHarness": "first-browser-failed/test-browser.mjs",
+    "secondHarness": "second-browser-failed/test-browser.mjs",
+    "qualifiedHarness": "../test-browser.mjs"
+  },
+  "limits": [
+    "Page-created Workers are not all nested Workers or OS processes.",
+    "Virtual device sizes and snapshot bytes are not measured process RAM.",
+    "Actual browser same-guest snapshot only; fresh-second restore is separately observed Node feasibility.",
+    "No physical Safari/iPhone/iPad, PWA/offline, native pagehide, OS crash/background duration, external game/Android/APK/Roblox or fallback CPU execution qualification.",
+    "Archived original diagnostics retain their original absolute tooling paths; the current host/browser harnesses use repository dependencies and explicit output environment variables."
+  ]
+}
