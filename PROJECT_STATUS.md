@@ -4,6 +4,22 @@
 
 ## สถานะล่าสุด — 13 ธันวาคม 2026 (Asia/Bangkok)
 
+### Checkpoint 06:24 น. — Download CI และ crash recovery ตรวจรับแล้ว
+
+อ่านแผนใน [Issue #3](https://github.com/thanawutmalirum29-creator/Wut-Browser/issues/3) อีกครั้งเมื่อ06:10น. และทำงานต่อโดยไม่ยกเลิก build/test/release เดิม Android v0.1.3 Preview และเว็บหลักยังให้บริการตามลิงก์เดิม; งานปิดซูมยกเลิกแล้วตามคำสั่งเจ้าของ
+
+| สายงาน | หลักฐานล่าสุด | ขั้นต่อไป |
+| --- | --- | --- |
+| Web0.2.1 f1 | Functional CI9/9 และ duration30/60นาทีผ่าน; รอบ120 [CI49030085551](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49030085551) ยัง in progress ณ06:22น. | รอผลจริงเร็วที่สุด06:44:55น. ตรวจ artifact ก่อน formal tag/Release |
+| Crash recovery | [CI49039291484](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49039291484), source1b1a2ab:78assertionsผ่าน; native sandbox witnessทั้ง2process, acknowledged IDB/OPFS recoveryและ54f1bytesตรวจอิสระแล้ว | รวมหลักฐานใน Release; ไม่ใช้แทน physical OS-reboot test |
+| Download integration | [CI49039388391](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49039388391), source3c13e85/tree746682:4/4jobsผ่าน; original4ZIP/424membersตรวจครบ | รวมกับ Backup บน branch แยกแล้วทดสอบ interaction/update/CI อีกชุด |
+| Combined Library/Download/Backup | branch `feature/web-local-runtime-tools`: Build66files shell02e96c7ecb63417b56b60d81 และ local cross-pane1,444assertions/3enginesผ่าน; native export/import, cold offline, retainedDocuments/Workerและ30TH/ENviewportcasesตรวจแล้ว | standalone regressions และ actual-f1 update; เตรียม Web0.2.2 Preview หลัง exact final-source CI ไม่ยืมผลคนละ build |
+| Android duration ตาม Issue #3 | พัฒนา5ไฟล์ใน branch `test/android-v0.1.3-endurance`; pin emulator/fresh-session guard, แยก selection requestsจากactualtransitions,แก้ checksum pathแล้ว; ผ่านเฉพาะ syntax/source review ณเวลานี้ | Compile→1-minute protocol→independent30/60/120-minute CI; ยังไม่มีผล Android duration ให้ประกาศ |
+
+[Crash evidence](docs/evidence/runtime-crash-ci-49039291484/README.md) และ [Download evidence](docs/evidence/download-ci-49039388391/README.md) รวม original ZIP, source bindings, raw results และ root review ไว้ครบ การแก้ Download เป็น test attribution contract เท่านั้น candidate61productfilesไม่เปลี่ยน ผล Firefox107เดิมยัง FAILEDและยังพิสูจน์initiatorของrequest85ไม่ได้ ไม่ใช้ผลใหม่ลบประวัตินั้น
+
+**ข้อจำกัดที่ตรวจพบในเว็บ f1 ปัจจุบัน:** Chromiumที่viewport812×375 ปุ่มSettingsบนแถบซ้ายอยู่เลยขอบจอและแถบไม่เลื่อน [raw geometry/probe](docs/evidence/f1-navigation-limitation/README_TH_EN.md) เก็บ exact54file binding ไว้แล้ว การแก้แถบเลื่อนอยู่ใน combined branchและผ่านการทดสอบ375/580pxพร้อมไทย/อังกฤษ แต่ยังไม่อยู่ใน Production ณcheckpointนี้ ให้ระบุใน release notesจนกว่าจะเผยแพร่รุ่นแก้ Physical iPhone/iPad/installedPWA/GoogleLogin/Wolvesvilleครบวงจรยัง Not Tested
+
 ### Checkpoint 05:50 น. — f1 60 นาที / b8 120 นาที และ crash recovery ในเครื่อง
 
 Web0.2.1 f1 รอบ60นาทีจบแล้วที่05:45:06น. [job150811753688](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49030085551/job/150811753688): **3,555 assertions / 60 checkpoints / 480 timed saves** และเวลา3,600,722.612528ms ส่วน Web0.2.0 b8 รอบ120นาทีจบที่05:44:11น. [job150791905165](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49023945763/job/150791905165): **6,463 assertions / 120 checkpoints / 960 timed saves** เวลา7,200,710.510524999ms Root ตรวจ ZIP ต้นฉบับ, source trees,54/38product files และ save files รวม1,502ไฟล์ตรงกันแล้ว ดู [หลักฐานใหม่](docs/evidence/runtime-duration-60-120-20261213/README.md)

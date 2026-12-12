@@ -6,6 +6,14 @@
 
 ## Checkpoint เพิ่มเติม — Web0.2.1 / Issue #3
 
+### ผลตรวจเพิ่ม 06:24 น. — 13 ธันวาคม 2026
+
+- **Crash recovery:** source1b1a2abผ่าน actualUbuntuCI78assertionsแล้ว รวม positive native namespace sandbox witnessทั้งสองprocessและ acknowledged IDB/OPFS dataหลังownedSIGKILLหนึ่งครั้ง [หลักฐานและrootreview](docs/evidence/runtime-crash-ci-49039291484/README.md). ประวัติสองCIpreflightfailและlocalsocketfailคงเดิม;ไม่อ้างOSrebootหรือphysicaliOS
+- **Download integration:** source3c13e85/tree746682ผ่านCI4/4 ตรวจ original4ZIP/424membersและcandidate61/baseline54filesครบ [หลักฐาน](docs/evidence/download-ci-49039388391/README.md). ข้อผิดพลาดrequest85เดิมยังไม่ทราบinitiator; newstrictnative-fetch/SWclassifierไม่ลด unknownrequest gate
+- **Web0.2.2 Preview ถัดไป:** รวม Library/Download/Backup พร้อม native export relayและแก้landscape navigationบน `feature/web-local-runtime-tools`. Local1,444assertions/3enginesผ่านจริง แต่ standalone regression, update, final-versionBuild/CI/Previewและdurationยังต้องผ่านก่อนเผยแพร่ ไม่เปลี่ยนf1ที่กำลังทดสอบ120นาที
+- **Androidเพิ่มเติม:** สายQA `test/android-v0.1.3-endurance` เตรียมfreshAPI37/1minuteprotocol→independent30/60/120. ยังเป็น source development ไม่มีcompileหรือdevicePASS;แยกจากsignedv0.1.3ที่เผยแพร่แล้ว ไม่แตะAPKเดิมหรือฟื้นข้อกำหนดanti-zoom
+- **Known current f1 limitation:** Settingsไม่อยู่ในพื้นที่แตะได้ที่812×375 Chromium [diagnostic](docs/evidence/f1-navigation-limitation/README_TH_EN.md); fixผ่านในcombinedcandidateแต่ยังไม่Production. PhysicalSafari/PWAและexternal-gamequalificationยังต้องรายงาน Not Tested
+
 ### ผลตรวจเพิ่ม 05:50 น. — 13 ธันวาคม 2026
 
 - f1 Web0.2.1: รอบ30และ60นาทีผ่านและrootตรวจต้นฉบับครบแล้ว (2/3 duration gates); รอบ120ยังไม่มีผลfinalที่ตรวจรับ จึงยังไม่สร้าง formal tag/Release
