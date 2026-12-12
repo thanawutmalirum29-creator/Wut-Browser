@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Wut · Owned x86 guest experiment</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./main.mjs"></script>
+</head>
+<body>
+  <main>
+    <header><div><p class="eyebrow">WUT · OWNED EXPERIMENT</p><h1 data-i18n="title"></h1></div><label><span data-i18n="language"></span><select id="language"><option value="th">ไทย</option><option value="en">English</option></select></label></header>
+    <section class="limits"><p data-i18n="scope"></p><p data-i18n="memory"></p><p data-i18n="snapshotScope"></p><p data-i18n="lifecycle"></p><p data-i18n="integrityScope"></p><p id="capability"></p></section>
+    <nav aria-label="Owned guest controls"><button id="create" data-i18n="create"></button><button id="export" data-i18n="export"></button><button id="close-all" data-i18n="closeAll"></button></nav>
+    <p id="status" role="status" aria-live="polite"></p>
+    <section id="guests" aria-label="Owned guest instances"></section>
+    <footer><p data-i18n="upstream"></p><a href="./LICENSE.OWNED.txt" data-i18n="ownedLicense"></a> · <a href="./vendor/LICENSE">v86 BSD</a> · <a href="./vendor/LICENSE.MIT">MIT</a> · <a href="./vendor/SOFTFLOAT_ALL_NOTICES.txt">SoftFloat</a> · <a href="./vendor/ZSTD_LICENSE.txt">Zstandard BSD</a> · <a href="./vendor/ZSTD_NOTICES.txt">Zstandard notices</a></footer>
+  </main>
+</body>
+</html>
