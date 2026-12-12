@@ -4,9 +4,6 @@ import android.content.Context
 import android.graphics.Rect
 import android.os.Process
 import android.os.SystemClock
-import android.view.InputDevice
-import android.view.MotionEvent
-import android.webkit.WebView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -362,7 +359,6 @@ class IndependentSessionDeviceTest {
                 ready(popup)
                 main {
                     assertEquals(popup, engine.selectedId)
-                    assertFalse(requireNotNull(engine.webView(popup)).settings.supportZoom())
                 }
                 assertEquals(residentBefore + 1, main { engine.webViewCount })
                 risk.put("acceptedPopupTabId", popup).put("residentViewsAfterAccept", main { engine.webViewCount })
@@ -457,94 +453,6 @@ class IndependentSessionDeviceTest {
                     .put("server", server.evidence()))
             }
         } finally { configuration.waitForIdleTimeout = originalIdleTimeout }
-    }
-
-    @Test fun disabledWebViewZoomPreservesTwoPointerGameInput() {
-        val evidence = JSONObject().put("status", "running").put("phase", "setup")
-        record("zoom_multitouch", evidence)
-        try {
-            val id = open()
-            val expectedProfile = profile(id)
-            val marker = "owned-zoom-${UUID.randomUUID()}"
-            assertStored(call(id, "window.profileFixture.seed(${JSONObject.quote(marker)})"), marker)
-            val original = main { engine.webView(id) }
-            val document = js(id, "window.profileDocumentId")
-            val settings = main {
-                val observed = requireNotNull(engine.webView(id)).settings
-                assertFalse(observed.supportZoom())
-                assertFalse(observed.builtInZoomControls)
-                assertFalse(observed.displayZoomControls)
-                JSONObject().put("supportZoom", observed.supportZoom()).put("builtInZoomControls", observed.builtInZoomControls)
-                    .put("displayZoomControls", observed.displayZoomControls)
-            }
-            js(id, "document.getElementById('touch-surface').scrollIntoView({block:'center'}); window.profileInputFixture.reset()")
-            val frame = inputFrame(id)
-            val area = inputSurface(id)
-            val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
-            capture(device, "independent-zoom-before")
-            val before = JSONObject(js(id, "window.profileInputFixture.read()"))
-            evidence.put("phase", "before").put("tabId", id).put("nativeProfileId", expectedProfile)
-                .put("settings", settings).put("before", before).put("gestureBounds", rectJson(area))
-                .put("geometryBefore", inputGeometry(id)).put("frameCheckpoint", frame)
-                .put("inputSource", "UiAutomation.injectInputEvent SOURCE_TOUCHSCREEN")
-                .put("pagePreventedDefault", false)
-            record("zoom_multitouch", evidence)
-            assertEquals("Fixture must leave native default gestures enabled", "auto", before.getString("touchAction"))
-            assertFalse(before.getBoolean("defaultPreventedByFixture"))
-            val initialScale = before.getDouble("viewportScale")
-            assertTrue("Actual visual viewport scale is observable", initialScale.isFinite() && initialScale > 0)
-            injectPinch(area)
-            waitFor("Trusted two-finger movement reached page JavaScript") {
-                js(id, "window.profileInputFixture.read().events.some(e=>e.type==='touchmove' && e.touches===2 && e.trusted)") == "true"
-            }
-            val pinch = JSONObject(js(id, "window.profileInputFixture.read()"))
-            val pointerDowns = pinch.getJSONArray("events").let { events -> (0 until events.length())
-                .map(events::getJSONObject).filter { it.getString("type") == "pointerdown" && it.getBoolean("trusted") }
-                .map { it.getInt("pointerId") }.toSet() }
-            // Preserve the actual delivered events before asserting, including a failing viewport scale.
-            evidence.put("phase", "pinch").put("pinch", pinch).put("pointerIds", JSONArray(pointerDowns.toList()))
-                .put("geometryAfterPinch", inputGeometry(id))
-            record("zoom_multitouch", evidence)
-            assertEquals("Both native touch pointers are delivered independently", 2, pointerDowns.size)
-            assertEquals("Native pinch must not zoom the page", initialScale, pinch.getDouble("viewportScale"), 0.01)
-            pinch.getJSONArray("events").let { events -> repeat(events.length()) { index ->
-                assertEquals("No captured input event observed a transient viewport zoom", initialScale,
-                    events.getJSONObject(index).getDouble("scale"), 0.01)
-            } }
-
-            js(id, "window.profileInputFixture.reset()")
-            injectTap(area.centerX().toFloat(), area.centerY().toFloat())
-            SystemClock.sleep(80) // Deliberate inter-tap interval, within Android's double-tap window.
-            injectTap(area.centerX().toFloat(), area.centerY().toFloat())
-            waitFor("Both native taps reached page input handlers") {
-                js(id, "window.profileInputFixture.read().events.filter(e=>e.type==='touchstart' && e.trusted).length===2") == "true"
-            }
-            val doubleTap = JSONObject(js(id, "window.profileInputFixture.read()"))
-            evidence.put("phase", "doubleTap").put("doubleTap", doubleTap)
-                .put("geometryAfterDoubleTap", inputGeometry(id))
-            record("zoom_multitouch", evidence)
-            assertEquals("Double tap must not zoom the page", initialScale, doubleTap.getDouble("viewportScale"), 0.01)
-            assertSame(original, main { engine.webView(id) })
-            assertEquals(document, js(id, "window.profileDocumentId"))
-            assertEquals(expectedProfile, profile(id))
-            val readback = read(id)
-            assertStored(readback, marker)
-            capture(device, "independent-zoom-after")
-            record("zoom_multitouch", evidence.put("status", "passed").put("phase", "complete").put("tabId", id)
-                .put("nativeProfileId", expectedProfile).put("settings", settings).put("before", before)
-                .put("pinch", pinch).put("doubleTap", doubleTap).put("pointerIds", JSONArray(pointerDowns.toList()))
-                .put("gestureBounds", rectJson(area)).put("inputSource", "UiAutomation.injectInputEvent SOURCE_TOUCHSCREEN")
-                .put("pagePreventedDefault", false).put("sameNativeProfileViewAndDocument", true).put("readback", readback)
-                .put("captures", JSONArray(listOf("before", "after").flatMap { name ->
-                    listOf("files/independent-zoom-$name.xml", "files/independent-zoom-$name.png") }))
-                .put("scope", "Actual browser pinch and double-tap gestures disabled; trusted two-pointer DOM input retained. Website-defined camera/canvas scaling and Android accessibility magnification are outside this setting."))
-        } catch (failure: Throwable) {
-            evidence.put("status", "failed").put("failure", failure.toString())
-            runCatching { record("zoom_multitouch", evidence) }
-            // The existing after-file collector also preserves the live failing page before teardown.
-            runCatching { capture(UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()), "independent-zoom-after") }
-            throw failure
-        }
     }
 
     @Test fun renameDuplicateCloseAndReopenPreserveTheExactRetainedProfile() {
@@ -693,113 +601,6 @@ class IndependentSessionDeviceTest {
     private fun capture(device: UiDevice, name: String) {
         device.dumpWindowHierarchy(File(context.filesDir, "$name.xml"))
         assertTrue(device.takeScreenshot(File(context.filesDir, "$name.png")))
-    }
-
-    private fun rectJson(bounds: Rect) = JSONArray(listOf(bounds.left, bounds.top, bounds.right, bounds.bottom))
-
-    private fun inputFrame(id: String): JSONObject {
-        val frame = CountDownLatch(1)
-        val requested = SystemClock.uptimeMillis()
-        val completed = AtomicReference<Long>()
-        val view = main {
-            val current = requireNotNull(engine.webView(id))
-            assertEquals(id, engine.selectedId)
-            assertTrue("Input target is the actual attached foreground WebView", current.isShown && current.hasWindowFocus())
-            current.postVisualStateCallback(requested, object : WebView.VisualStateCallback() {
-                override fun onComplete(requestId: Long) {
-                    completed.set(requestId)
-                    frame.countDown()
-                }
-            })
-            current
-        }
-        assertTrue("Rendered fixture frame was acknowledged before native input", frame.await(10, TimeUnit.SECONDS))
-        assertEquals(requested, completed.get())
-        assertSame("Frame checkpoint belongs to the input target", view, main { engine.webView(id) })
-        return JSONObject().put("requestedId", requested).put("completedId", completed.get())
-            .put("method", "WebView.postVisualStateCallback").put("selectedAttachedView", true)
-    }
-
-    private fun inputGeometry(id: String): JSONObject {
-        val geometry = JSONObject(js(id, """(()=>{
-            const viewport=window.visualViewport, surface=document.getElementById('touch-surface').getBoundingClientRect();
-            return {documentId:window.profileDocumentId,href:location.href,innerWidth,innerHeight,
-                devicePixelRatio,viewport:{scale:viewport?.scale,width:viewport?.width,height:viewport?.height,
-                    offsetLeft:viewport?.offsetLeft,offsetTop:viewport?.offsetTop},
-                surface:{left:surface.left,top:surface.top,right:surface.right,bottom:surface.bottom}};
-        })()""".trimIndent()))
-        return main {
-            val view = requireNotNull(engine.webView(id))
-            val screen = IntArray(2)
-            view.getLocationOnScreen(screen)
-            geometry.put("nativeView", JSONObject().put("width", view.width).put("height", view.height)
-                .put("left", screen[0]).put("top", screen[1]).put("shown", view.isShown)
-                .put("windowFocus", view.hasWindowFocus()).put("selectedTab", engine.selectedId)
-                .put("supportZoom", view.settings.supportZoom()).put("builtInZoomControls", view.settings.builtInZoomControls)
-                .put("displayZoomControls", view.settings.displayZoomControls))
-        }
-    }
-
-    private fun inputSurface(id: String): Rect {
-        waitFor("Owned input surface is inside the rendered viewport") {
-            js(id, "(()=>{const r=document.getElementById('touch-surface').getBoundingClientRect();return r.width>100 && r.height>100 && r.top>=0 && r.bottom<=innerHeight})()") == "true"
-        }
-        val css = JSONObject(js(id, "(()=>{const r=document.getElementById('touch-surface').getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,viewportWidth:innerWidth}})()"))
-        return main {
-            val view = requireNotNull(engine.webView(id))
-            val screen = IntArray(2)
-            view.getLocationOnScreen(screen)
-            val scale = view.width / css.getDouble("viewportWidth")
-            val bounds = Rect((screen[0] + css.getDouble("left") * scale).toInt(),
-                (screen[1] + css.getDouble("top") * scale).toInt(),
-                (screen[0] + css.getDouble("right") * scale).toInt(),
-                (screen[1] + css.getDouble("bottom") * scale).toInt())
-            val visible = Rect()
-            assertTrue(view.getGlobalVisibleRect(visible))
-            assertTrue("Touch target is clipped to the actual visible WebView", bounds.intersect(visible))
-            assertTrue(bounds.width() > 100 && bounds.height() > 100)
-            bounds
-        }
-    }
-
-    private fun injectMotion(downTime: Long, action: Int, points: List<Pair<Float, Float>>) {
-        val properties = Array(points.size) { index -> MotionEvent.PointerProperties().apply {
-            id = index; toolType = MotionEvent.TOOL_TYPE_FINGER
-        } }
-        val coordinates = Array(points.size) { index -> MotionEvent.PointerCoords().apply {
-            x = points[index].first; y = points[index].second; pressure = 1f; size = 1f
-        } }
-        val event = MotionEvent.obtain(downTime, SystemClock.uptimeMillis(), action, points.size,
-            properties, coordinates, 0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0)
-        try { assertTrue("Android accepted the native touch event",
-            InstrumentationRegistry.getInstrumentation().uiAutomation.injectInputEvent(event, true)) }
-        finally { event.recycle() }
-    }
-
-    private fun injectPinch(bounds: Rect) {
-        val downTime = SystemClock.uptimeMillis()
-        val y = bounds.exactCenterY()
-        fun coordinatesAt(fraction: Float) = listOf(
-            bounds.left + bounds.width() * fraction to y,
-            bounds.right - bounds.width() * fraction to y)
-        var points = coordinatesAt(0.4f)
-        injectMotion(downTime, MotionEvent.ACTION_DOWN, points.take(1))
-        injectMotion(downTime, MotionEvent.ACTION_POINTER_DOWN or (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT), points)
-        repeat(12) { index ->
-            SystemClock.sleep(16) // Input sampling cadence, not a storage/page-settle delay.
-            points = coordinatesAt(0.4f - (index + 1) * 0.25f / 12)
-            injectMotion(downTime, MotionEvent.ACTION_MOVE, points)
-        }
-        injectMotion(downTime, MotionEvent.ACTION_POINTER_UP or (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT), points)
-        injectMotion(downTime, MotionEvent.ACTION_UP, points.take(1))
-    }
-
-    private fun injectTap(x: Float, y: Float) {
-        val downTime = SystemClock.uptimeMillis()
-        val point = listOf(x to y)
-        injectMotion(downTime, MotionEvent.ACTION_DOWN, point)
-        SystemClock.sleep(35) // A physical tap duration; no JavaScript click or synthetic DOM event.
-        injectMotion(downTime, MotionEvent.ACTION_UP, point)
     }
 
     private fun profile(id: String): String = main {

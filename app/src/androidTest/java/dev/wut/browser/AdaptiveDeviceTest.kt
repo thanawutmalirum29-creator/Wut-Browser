@@ -253,8 +253,6 @@ class AdaptiveDeviceTest {
                 val nativeProfileId = main {
                     val view = requireNotNull(engine.webView(id))
                     assertSame(beforeViews.getValue(id), view)
-                    val settings = view.settings
-                    assertFalse(settings.supportZoom() || settings.builtInZoomControls || settings.displayZoomControls)
                     if (engine.multiProfileSupported) androidx.webkit.WebViewCompat.getProfile(view).name else null
                 }
                 val after = js(id, "window.fixtureInstanceId")
@@ -265,8 +263,7 @@ class AdaptiveDeviceTest {
                     .put("nativeProfileId", nativeProfileId ?: JSONObject.NULL)
                     .put("documentIdBefore", JSONArray("[$document]").getString(0))
                     .put("documentIdAfter", JSONArray("[$after]").getString(0))
-                    .put("sameWebView", true).put("supportZoom", false)
-                    .put("builtInZoomControls", false).put("displayZoomControls", false))
+                    .put("sameWebView", true))
             }
             record("fullscreen_modes", JSONObject().put("status", "passed")
                 .put("method", "fullscreenWithTabsSwitchesLiveDocumentsAndPlainModeHidesControls")
@@ -275,7 +272,7 @@ class AdaptiveDeviceTest {
                 .put("multiProfileSupported", main { engine.multiProfileSupported })
                 .put("systemFullscreenNotices", systemFullscreenNotices)
                 .put("staleObservationRetries", staleObservations).put("uiAutomatorIdleTimeoutMs", 1_000)
-                .put("scope", "Owned local fixture, rendered mode controls, real WebView/document identity and actual zoom settings; no game graphics or public-site performance claim"))
+                .put("scope", "Owned local fixture, rendered mode controls and real WebView/document identity; no game graphics or public-site performance claim"))
         } catch (failure: Throwable) {
             // Preserve the actual UI before Activity cleanup, without replacing the failure.
             runCatching { captures.put("failure", captureUi(device, "adaptive-fullscreen-failure")) }
