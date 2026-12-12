@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "status": "prepared-for-review-not-executed",
+  "created": "2026-12-12T22:30:22.036341+00:00",
+  "scope": "New tests, isolated workflow and protocol only. No browser process, signal, product build or qualification run.",
+  "base": "5741d48bb3b133c34c5bf0db8e99bd5105aae224",
+  "baseTree": "d20431a347f3752b41cc4a506f163dd4b90d442e",
+  "files": [
+    {
+      "path": "web/tests/runtime-crash-process.mjs",
+      "bytes": 9220,
+      "sha256": "7813038ee8a72baa784269c4cb3badd2526c51fdda7f6a8a5f824676f3e49a32"
+    },
+    {
+      "path": "web/tests/runtime-crash-recovery.mjs",
+      "bytes": 24828,
+      "sha256": "fec7dbbd0af87cb62bd3cf339c39be83e049144795c2115d8218da5e4f12e125"
+    },
+    {
+      "path": "web/docs/RUNTIME_CRASH_RECOVERY.md",
+      "bytes": 9184,
+      "sha256": "16fb2777864a1d7b300ee97de4c19d392b71a7559bb48ed6ec898cdf8e7b2e34"
+    },
+    {
+      "path": ".github/workflows/web-runtime-crash-recovery.yml",
+      "bytes": 3138,
+      "sha256": "b0c973cd8b8be8177b1c4ff5b751a6d8130fdd4b820e93ce286877ea8e089c08"
+    }
+  ],
+  "staticValidation": {
+    "nodeCheck": "both mjs files passed",
+    "yamlParse": "passed; single readonly uncancelled job; explicit bash"
+  },
+  "browserExecution": false,
+  "forcedSignals": 0,
+  "productFilesChanged": 0,
+  "knownPrerequisite": "Native browser sandbox must launch; no --no-sandbox fallback. OPFS is required for this specific gate.",
+  "priorProposalSha256": "3555fc48f0b102e08c70ddc9caa71dce4bda92da52bb5c70832672349ca1f782",
+  "reviewedDraftChanges": [
+    "Bound CDP cleanup operations with five-second deadlines; never used for write flushing.",
+    "Label exact distribution as qualified production candidate, not a published 0.2.1 release tag."
+  ]
+}

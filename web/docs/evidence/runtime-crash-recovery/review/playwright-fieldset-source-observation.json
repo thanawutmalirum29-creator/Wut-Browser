@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "status": "source-observation-not-retrospective-live-state-proof",
+  "created": "2026-12-12T22:35:42.218169+00:00",
+  "playwrightCore": {
+    "version": "1.62.1",
+    "bundle": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright-core/lib/coreBundle.js",
+    "bundleSha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac",
+    "function": "isNativelyDisabled",
+    "nativeElementTags": [
+      "BUTTON",
+      "INPUT",
+      "SELECT",
+      "TEXTAREA",
+      "OPTION",
+      "OPTGROUP"
+    ],
+    "fieldsetExcluded": true
+  },
+  "product": {
+    "source": "/workspace/scratch/42faeb953c7a/Wut-Browser-web-crash-recovery/web/src/library/index.ts",
+    "sha256": "1aecb743c30403ab7df019c88d0f56bcfb2b44e703011e6907b9ae287c245c40",
+    "readiness": "renderState sets fieldset.disabled = library.status != ready OR busy OR selectionLoading; selection handler sets selectionLoading before async refresh, and refresh clears it only after reading selected game and files."
+  },
+  "qualification": "First failed62 raw did not capture native fieldset.disabled, so source discrepancy does not establish its exact original live value. The corrected native predicate is reviewed before another attempt."
+}

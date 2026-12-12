@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "status": "source-review-accepted-no-new-blocker",
+  "reviewer": "runtime_adaptive_integration",
+  "reviewedAtUtc": "2026-12-12T22:30:48.278446+00:00",
+  "proposalSha256": "6133816d4ab6d9b97f25302f97aeab348ecf478076cbac5fd1324dbe5a690653",
+  "filesReadInFull": [
+    {
+      "path": "web/tests/runtime-crash-process.mjs",
+      "bytes": 9220,
+      "sha256": "7813038ee8a72baa784269c4cb3badd2526c51fdda7f6a8a5f824676f3e49a32"
+    },
+    {
+      "path": "web/tests/runtime-crash-recovery.mjs",
+      "bytes": 24828,
+      "sha256": "fec7dbbd0af87cb62bd3cf339c39be83e049144795c2115d8218da5e4f12e125"
+    }
+  ],
+  "reviewScope": [
+    "Exact spawned native ChildProcess PID, direct PPID, UID, executable, argv, unique owned profile marker and process startTicks rechecked before each single-process signal. No PID enumeration, process-group signal, sandbox/TLS/origin bypass.",
+    "Native IndexedDB trusted transaction complete, OPFS trusted Worker acknowledgement and independent full-byte OPFS reread precede forced exit. No manufactured completion event or timer-based write completion.",
+    "Cold reopening uses same owned profile/origin and actual new native process identity. Saved rows, note revisions and OPFS metadata/bytes are compared exactly; no live Hello heap or gameplay restoration is claimed.",
+    "Five-second deadlines bound CDP Browser.close/disconnect cleanup. A stuck graceful close falls back only to identity-rechecked SIGTERM of the exact owned child. Spawn/identity failure remains a failed gate and does not signal an unidentified process."
+  ],
+  "limitations": [
+    "No browser launch, forced signal, runtime test or filesystem flush experiment was performed by this reviewer.",
+    "Native sandbox/OPFS prerequisites still must succeed in the actual qualified environment; no unsafe fallback is accepted.",
+    "This gate concerns acknowledged committed data, not uncommitted-write crash behavior, OS reboot, power loss, hardware persistence guarantees, real games or physical iOS."
+  ],
+  "findings": []
+}

@@ -1,0 +1,101 @@
+--- reviewed/web/tests/runtime-crash-recovery.mjs
++++ readiness/web/tests/runtime-crash-recovery.mjs
+@@ -78,7 +78,22 @@
+   return { ...result, page, row };
+ }
+ 
+-const fileIdle = page => wait(async () => await page.locator('[data-local-library]').getAttribute('data-busy') === 'false' && !await page.locator('[data-lf-controls]').isDisabled(), 'native local-file controls ready');
++// The product's selectionLoading flag is exposed by HTMLFieldSetElement.disabled.
++// Playwright's isDisabled(fieldset) is not that native property; use one atomic
++// DOM observation, including exact selection identity when one was requested.
++const fileIdle = (page, selection = null) => wait(() => page.evaluate(selection => {
++  const root = document.querySelector('[data-local-library]'), controls = root?.querySelector('[data-lf-controls]');
++  return root?.dataset.state === 'ready' && root.dataset.busy === 'false' && controls instanceof HTMLFieldSetElement && controls.disabled === false &&
++    (!selection || root.dataset.selectedGame === selection.gameId && root.querySelector('[data-lf-game-title]')?.textContent === selection.title);
++}, selection), 'native local-file controls and exact requested selection ready');
++const fileUiSnapshot = page => page.evaluate(() => {
++  const root = document.querySelector('[data-local-library]'), controls = root?.querySelector('[data-lf-controls]');
++  return root ? { state: root.dataset.state, busy: root.dataset.busy, selectedGame: root.dataset.selectedGame,
++    nativeFieldsetDisabled: controls instanceof HTMLFieldSetElement ? controls.disabled : null,
++    disabledAttribute: controls?.hasAttribute('disabled') ?? null, title: root.querySelector('[data-lf-game-title]')?.textContent ?? null,
++    status: root.querySelector('[data-lf-status]')?.textContent ?? null, result: root.querySelector('[data-lf-status]')?.getAttribute('data-result') ?? null,
++    files: [...root.querySelectorAll('[data-lf-file-path]')].map(node => ({ path: node.getAttribute('data-lf-file-path'), revision: node.getAttribute('data-revision') })) } : null;
++});
+ async function showFiles(page) { await page.locator('[data-nav="localFiles"]').click(); await wait(async () => await page.locator('[data-local-library]').getAttribute('data-state') === 'ready', 'real local-file library ready'); await fileIdle(page); }
+ async function vfsSnapshot(page) {
+   return page.evaluate(async () => {
+@@ -201,11 +216,18 @@
+     }
+     check(await page.evaluate(() => __wutCrashDocument) !== expected.documents.parent, 'new native parent Document after actual process exit');
+     check(await lab.evaluate(() => __wutCrashDocument) !== expected.documents.lab, 'new native Lab Document after actual process exit');
+-    await showFiles(page); await page.locator('[data-lf-game-id="' + expected.vfs.games[0].gameId + '"]').click(); await fileIdle(page);
++    await showFiles(page); report.recoveryUiObservations = [{ phase: 'before-selection', state: await fileUiSnapshot(page) }];
++    await page.locator('[data-lf-game-id="' + expected.vfs.games[0].gameId + '"]').click();
++    report.recoveryUiObservations.push({ phase: 'after-native-click', state: await fileUiSnapshot(page) });
++    await fileIdle(page, expected.vfs.games[0]); report.recoveryUiObservations.push({ phase: 'native-selection-ready', state: await fileUiSnapshot(page) });
++    // Preserve actual native post-crash data before a presentation assertion can
++    // stop the attempt. A missing file is still a failure, never substituted.
++    const recovered = await vfsSnapshot(page); await write('recovered-vfs-metadata.json', recovered);
++    equal(recovered, expected.vfs, 'all native VFS tables, generations, revisions and blob identities survived exactly');
++    const actual = await opfsReadback(page, recovered); await write('recovered-opfs-file.json', actual);
++    equal(actual, expected.file, 'same native OPFS blob and every byte survived the forced browser exit');
++    await write('recovered-native-data.json', { rows: await libraryRows(lab), installed: await packageState(lab), vfs: recovered, file: actual });
+     equal(await page.locator('[data-lf-file-path]').count(), 1, 'actual VFS UI shows the recovered file');
+-    const recovered = await vfsSnapshot(page); equal(recovered, expected.vfs, 'all native VFS tables, generations, revisions and blob identities survived exactly');
+-    const actual = await opfsReadback(page, recovered); equal(actual, expected.file, 'same native OPFS blob and every byte survived the forced browser exit');
+-    await write('recovered-native-data.json', { rows: await libraryRows(lab), installed: await packageState(lab), vfs: recovered, file: actual });
+   });
+ 
+   await step('explicitly run one restored definition in a fresh real Worker and leave the other inactive', async () => {
+@@ -224,6 +246,24 @@
+   report.status = 'passed';
+ } catch (error) {
+   report.status = 'failed'; report.errors.push(String(error?.stack ?? error)); if (error.ownedBrowserRecord) report.processes.push(error.ownedBrowserRecord);
++  // Read-only failure diagnostics cannot change the original verdict or count
++  // as an assertion. Keep a separate failure for each unavailable observation.
++  report.failureDiagnostics = [];
++  if (page && !page.isClosed()) {
++    for (const [name, read] of [
++      ['failure-ui-state.json', () => fileUiSnapshot(page)],
++      ...(expected?.vfs ? [['failure-vfs-metadata.json', () => vfsSnapshot(page)]] : []),
++    ]) {
++      let timer;
++      try {
++        const value = await Promise.race([read(), new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('read-only failure diagnostic deadline')), 5000); })]);
++        await write(name, value); report.failureDiagnostics.push({ path: name, status: 'captured' });
++      } catch (diagnosticError) { report.failureDiagnostics.push({ path: name, status: 'unavailable', error: String(diagnosticError) }); }
++      finally { clearTimeout(timer); }
++    }
++    try { await page.screenshot({ path: join(output, 'failure-ui.png'), timeout: 5000 }); report.failureDiagnostics.push({ path: 'failure-ui.png', status: 'captured' }); }
++    catch (diagnosticError) { report.failureDiagnostics.push({ path: 'failure-ui.png', status: 'unavailable', error: String(diagnosticError) }); }
++  }
+   process.exitCode = 1;
+ } finally {
+   for (const owned of ownedProcesses.toReversed()) try { await owned.close(); } catch (error) { report.status = 'failed'; report.errors.push('owned cleanup: ' + String(error)); process.exitCode = 1; }
+@@ -236,7 +276,7 @@
+   } catch (error) { report.status = 'failed'; report.errors.push(String(error)); process.exitCode = 1; }
+   report.actualForcedExitCompleted = processOneFinished;
+   report.finished = new Date().toISOString(); await write('report.json', report);
+-  const payloads = ['source-and-distribution.json', 'committed-library.json', 'pre-crash-native-observations.json', 'acknowledged-before-signal.json', 'pre-signal-native-identity.json', 'actual-crash.json', 'recovered-native-data.json', 'post-recovery-native-observations.json', 'report.json'];
++  const payloads = ['source-and-distribution.json', 'committed-library.json', 'pre-crash-native-observations.json', 'acknowledged-before-signal.json', 'pre-signal-native-identity.json', 'actual-crash.json', 'recovered-vfs-metadata.json', 'recovered-opfs-file.json', 'recovered-native-data.json', 'post-recovery-native-observations.json', 'failure-ui-state.json', 'failure-vfs-metadata.json', 'failure-ui.png', 'report.json'];
+   const files = []; for (const name of payloads) try { const bytes = await readFile(join(output, name)); files.push({ path: name, bytes: bytes.length, sha256: hash(bytes) }); } catch (error) { if (error.code !== 'ENOENT') throw error; }
+   await write('manifest.json', { schema: 1, status: report.status, files });
+   console.log(JSON.stringify({ status: report.status, assertions: report.assertions, actualForcedExitCompleted: processOneFinished, output }));
+--- reviewed/web/docs/RUNTIME_CRASH_RECOVERY.md
++++ readiness/web/docs/RUNTIME_CRASH_RECOVERY.md
+@@ -1,6 +1,14 @@
+ # Actual owned Chromium process crash recovery — proposed gate
+ 
+-Status at preparation: **source and protocol awaiting review; no browser has been launched or signalled by this gate.** This is an isolated QA branch, not a product or dependency change. A passing graceful browser close is not used as crash evidence.
++Status: **first actual attempt failed after a real owned browser SIGKILL; a narrow test-observation correction is awaiting review before another attempt.** This is an isolated QA branch, not a product or dependency change. A passing graceful browser close is not used as crash evidence.
++
++## First actual attempt and observation correction
++
++On 13 December 2026 at 05:33 Bangkok, the sandbox-enabled native Chromium attempt made the reviewed forced exit and reopened the same profile. Exact Library rows/notes and installed package bytes were observed after the restart. The original report remains **FAILED, 62 assertions** (`d3bb03c626b6b27b064f1554b557b500b8e1ff62d40d1ca8afa654134c82943c`): its VFS UI row-count assertion saw zero rather than one. It stopped before the native post-crash VFS/OPFS readback, so that report proves neither post-crash OPFS loss nor post-crash OPFS preservation.
++
++Source review found that the UI exposes selection loading through the native `HTMLFieldSetElement.disabled` property. The original predicate called Playwright `isDisabled()` on the fieldset itself; the installed Playwright implementation treats native disabled form controls as button/input/select/textarea/option/optgroup, rather than the fieldset element. The corrected test reads the native property atomically with the product's ready/busy state and requires the exact selected game ID and title. This is a source-supported readiness defect; the original failed run did not record the fieldset property, so its exact live state is not retrospectively invented.
++
++The next attempt will retain before-click, after-click and ready UI observations and write actual post-crash VFS/OPFS readbacks before the unchanged row-count assertion. Failure-only snapshots and a screenshot preserve the next failing state if any. No product code, expected stored data, signal safeguard, security setting, timeout for a product operation or flush delay changes.
+ 
+ ## ขอบเขตและสิ่งที่ตรวจ
+ 

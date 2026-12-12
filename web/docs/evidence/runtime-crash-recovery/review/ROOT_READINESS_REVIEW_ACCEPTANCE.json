@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "recorded": "2026-12-12T22:36:10.375964+00:00",
+  "authority": "Parent /root approval message in this session",
+  "approved": "ONE actual owned-process rerun on unchanged f1 with new profile/evidence; helper and security flags unchanged. Preserve first failed62/raw.",
+  "proposalSha256": "cd64bb7889b6f09e4b6c93330fc835a085676b50737bcab68c59eb0eba5b94b3",
+  "patchSha256": "bb9354c9f1df472fd4ad39d9c1224927b907ec8c93706088aa7c0da959d4a8fc",
+  "firstRawSha256": "d3bb03c626b6b27b064f1554b557b500b8e1ff62d40d1ca8afa654134c82943c",
+  "files": [
+    {
+      "path": "web/tests/runtime-crash-process.mjs",
+      "bytes": 9220,
+      "sha256": "7813038ee8a72baa784269c4cb3badd2526c51fdda7f6a8a5f824676f3e49a32"
+    },
+    {
+      "path": "web/tests/runtime-crash-recovery.mjs",
+      "bytes": 28279,
+      "sha256": "88f9a40f3be9ad61cd9090b97c39b0d4369a972e800ddef3991e9b3f92a12b6d"
+    },
+    {
+      "path": "web/docs/RUNTIME_CRASH_RECOVERY.md",
+      "bytes": 10875,
+      "sha256": "e8adb7f798150918e0bc63a535412b39bd345ffb0e1a709b006f7c0b64a79f34"
+    },
+    {
+      "path": ".github/workflows/web-runtime-crash-recovery.yml",
+      "bytes": 3138,
+      "sha256": "b0c973cd8b8be8177b1c4ff5b751a6d8130fdd4b820e93ce286877ea8e089c08"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "recorded": "2026-12-12T22:33:13.169443+00:00",
+  "authority": "Parent /root review message in this session",
+  "approved": "ONE local actual owned Chromium crash attempt on exact f1 with reviewed sandbox-enabled flags and a NEW evidence directory; native launch failure must be preserved without configuration retries. No other local browser workloads reported.",
+  "finalProposalSha256": "6133816d4ab6d9b97f25302f97aeab348ecf478076cbac5fd1324dbe5a690653",
+  "peerReviewSha256": "615333d9aada8e0f0835ed908e07b0bafbaf0eb1387c5c75cb73bc565c72b5bc",
+  "sourceFiles": [
+    {
+      "path": "web/tests/runtime-crash-process.mjs",
+      "bytes": 9220,
+      "sha256": "7813038ee8a72baa784269c4cb3badd2526c51fdda7f6a8a5f824676f3e49a32"
+    },
+    {
+      "path": "web/tests/runtime-crash-recovery.mjs",
+      "bytes": 24828,
+      "sha256": "fec7dbbd0af87cb62bd3cf339c39be83e049144795c2115d8218da5e4f12e125"
+    },
+    {
+      "path": "web/docs/RUNTIME_CRASH_RECOVERY.md",
+      "bytes": 9184,
+      "sha256": "16fb2777864a1d7b300ee97de4c19d392b71a7559bb48ed6ec898cdf8e7b2e34"
+    },
+    {
+      "path": ".github/workflows/web-runtime-crash-recovery.yml",
+      "bytes": 3138,
+      "sha256": "b0c973cd8b8be8177b1c4ff5b751a6d8130fdd4b820e93ce286877ea8e089c08"
+    }
+  ],
+  "next": "Run once, preserve raw success/failure, freeze source/evidence, prepare isolated CI stage for root review."
+}
