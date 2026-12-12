@@ -8,7 +8,7 @@ const dist = join(root, 'dist');
 const base = process.env.WUT_WEB_BASE || '/';
 if (!/^\/(?:[A-Za-z0-9_-]+\/)*$/.test(base)) throw new Error('Invalid WUT_WEB_BASE.');
 const required = ['index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png',
-  'icons/icon-512.png', 'icons/icon-maskable-512.png', 'lab/index.html', 'lab/style.css', 'lab/playground.js'];
+  'icons/icon-512.png', 'icons/icon-maskable-512.png', 'lab/index.html', 'lab/style.css', 'lab/playground.js', 'diagnostics/index.html'];
 async function walk(folder) {
   const result = [];
   for (const item of await readdir(folder, { withFileTypes: true })) {
@@ -28,7 +28,7 @@ const assets = [];
 for (const path of paths) {
   const bytes = await readFile(join(dist, path));
   // Pages redirects HTML filenames. Request the canonical route while hashing the exact file.
-  const requestPath = path === 'index.html' ? base : path === 'lab/index.html' ? base + 'lab/' : base + path;
+  const requestPath = path === 'index.html' ? base : path.endsWith('/index.html') ? base + path.slice(0, -'index.html'.length) : base + path;
   assets.push({ path: requestPath, integrity: 'sha256-' + createHash('sha256').update(bytes).digest('base64') });
 }
 const source = await readFile(join(root, 'public/sw-source.js'), 'utf8');
