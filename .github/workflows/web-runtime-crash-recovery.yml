@@ -43,10 +43,39 @@ jobs:
         run: npm ci
       - name: Verify the runner's native Chrome installation without changing its sandbox
         run: |
-          test -x "$WUT_TEST_CHROMIUM_EXECUTABLE"
-          test -u /opt/google/chrome/chrome-sandbox
-          test "$(stat -c '%u' /opt/google/chrome/chrome-sandbox)" = '0'
           mkdir -p ../crash-recovery-evidence
+          native_report=../crash-recovery-evidence/native-chrome-preflight.txt
+          {
+            for native_path in "$WUT_TEST_CHROMIUM_EXECUTABLE" /opt/google/chrome/chrome-sandbox; do
+              printf 'path=%s\n' "$native_path"
+              for native_flag in e x u; do
+                if test "-$native_flag" "$native_path"; then
+                  printf 'test_-%s=true\n' "$native_flag"
+                else
+                  printf 'test_-%s=false\n' "$native_flag"
+                fi
+              done
+              if test -e "$native_path"; then
+                if native_resolved=$(readlink -f -- "$native_path"); then
+                  printf 'resolved_path=%s\n' "$native_resolved"
+                else
+                  printf 'resolved_path=unavailable\n'
+                fi
+                if ! stat -c 'owner_uid=%u mode=%a' -- "$native_path"; then
+                  printf 'owner_and_mode=unavailable\n'
+                fi
+              fi
+            done
+          } > "$native_report"
+          native_guard=chrome-executable
+          trap 'printf "failed_guard=%s\n" "$native_guard" >> "$native_report"' ERR
+          test -x "$WUT_TEST_CHROMIUM_EXECUTABLE"
+          native_guard=sandbox-setuid-bit
+          test -u /opt/google/chrome/chrome-sandbox
+          native_guard=sandbox-root-owner
+          test "$(stat -c '%u' /opt/google/chrome/chrome-sandbox)" = '0'
+          trap - ERR
+          printf 'guards=passed\n' >> "$native_report"
           "$WUT_TEST_CHROMIUM_EXECUTABLE" --version > ../crash-recovery-evidence/browser-version.txt
           stat -c '%n %U %a' /opt/google/chrome/chrome /opt/google/chrome/chrome-sandbox > ../crash-recovery-evidence/browser-files.txt
           sha256sum /opt/google/chrome/chrome /opt/google/chrome/chrome-sandbox > ../crash-recovery-evidence/browser-sha256.txt
