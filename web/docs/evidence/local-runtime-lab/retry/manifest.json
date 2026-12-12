@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "scope": "Post-retry candidate; exact raw reports, no private browser profiles; local gates only until remote CI/Preview. Historical parent evidence unchanged.",
+  "shell": "2f852f0a6806a958158f4b65",
+  "files": [
+    {
+      "path": "built-qualified-report.json",
+      "bytes": 79091,
+      "sha256": "b10700e832843a7dcbe641ed4dcc470e2fcaf5a30c201add77f9c86f85020ab3"
+    },
+    {
+      "path": "upgrade-qualified-report.json",
+      "bytes": 64321,
+      "sha256": "ffe4e9781152853b3788dba186d195607a6b37a84b3837ebf05b4d94b4e72410"
+    },
+    {
+      "path": "source-bound-proof.json",
+      "bytes": 5865,
+      "sha256": "520a283701a75376c7aa79ae5faa1e2f508338c985fa042d69f494c07a85ca83"
+    }
+  ]
+}
