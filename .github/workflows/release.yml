@@ -148,6 +148,8 @@ jobs:
           profiles = ci['independentProfiles']
           older = ci['api35Regression']
           assert profiles['status'] == older['status'] == 'passed'
+          for lane in (ci, older):
+              assert lane['gamingControls']['status'] == lane['adaptiveControls']['status'] == 'passed'
           source_url = 'https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/' + ci['source']
           evidence = [
               '## Release validation evidence', '',
@@ -159,6 +161,15 @@ jobs:
               'including cookies, localStorage, IndexedDB, CacheStorage and encrypted app metadata.',
               '- Independent sessions passed actual shared/independent 2, 4 and 8-tab populations, five persistent stores '
               '(including service-worker-owned data), synthetic login/logout, opener-profile popup sharing and real split panes.',
+              '- On both API35 and API37, owned HTTPS popup tests verified native window.opener/postMessage, '
+              'window.close, Android Back and the visible return control without replacing the opener document. '
+              'A controlled Google-destination redirect verified return to the original site and an origin-only external handoff; '
+              'the separate-session and external-network explanation was checked independently in the UI. '
+              'no real Google account login or external-browser cookie transfer was performed.',
+              '- Both device lanes exercised the real fullscreen picker, both modes, optional remembered selection, '
+              'Activity restoration, visible resource-warning cancellation/acceptance and trusted two-finger/double-tap input '
+              'with WebView zoom disabled. The encrypted metadata test restored 65 tab/profile mappings; '
+              'this does not mean 65 games were loaded concurrently.',
               '- Eight independent profiles passed a separate code 4 seed, fresh-process preflight and same-source code 5 install-r, '
               'including reopening one retained closed profile, completing the exact pending deletion and preserving an unregistered native profile.',
               '- Scoped profile clearing passed twice around Activity recreation, with a durable completion checkpoint before success '
