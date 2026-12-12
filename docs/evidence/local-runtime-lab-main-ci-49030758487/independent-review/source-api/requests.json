@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "source": "fresh read-only GitHub connector GET requests by independent reviewer",
+  "requests": [
+    {
+      "name": "web-run",
+      "method": "GET",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49030758487",
+      "retrievedAtUtc": "2026-12-12 21:59:09 UTC",
+      "file": "source-api/web-run.json",
+      "connectorError": false
+    },
+    {
+      "name": "web-jobs",
+      "method": "GET",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49030758487/jobs?per_page=100",
+      "retrievedAtUtc": "2026-12-12 21:59:09 UTC",
+      "file": "source-api/web-jobs.json",
+      "connectorError": false
+    },
+    {
+      "name": "web-artifacts",
+      "method": "GET",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49030758487/artifacts?per_page=100",
+      "retrievedAtUtc": "2026-12-12 21:59:09 UTC",
+      "file": "source-api/web-artifacts.json",
+      "connectorError": false
+    },
+    {
+      "name": "prototype-run",
+      "method": "GET",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49030758401",
+      "retrievedAtUtc": "2026-12-12 21:59:09 UTC",
+      "file": "source-api/prototype-run.json",
+      "connectorError": false
+    },
+    {
+      "name": "prototype-jobs",
+      "method": "GET",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49030758401/jobs?per_page=100",
+      "retrievedAtUtc": "2026-12-12 21:59:09 UTC",
+      "file": "source-api/prototype-jobs.json",
+      "connectorError": false
+    },
+    {
+      "name": "prototype-artifacts",
+      "method": "GET",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49030758401/artifacts?per_page=100",
+      "retrievedAtUtc": "2026-12-12 21:59:09 UTC",
+      "file": "source-api/prototype-artifacts.json",
+      "connectorError": false
+    },
+    {
+      "name": "commit",
+      "method": "GET",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/git/commits/f99739f58ff2beb8272486852b834b27b738c433",
+      "retrievedAtUtc": "2026-12-12 21:59:09 UTC",
+      "file": "source-api/commit.json",
+      "connectorError": false
+    }
+  ]
+}
