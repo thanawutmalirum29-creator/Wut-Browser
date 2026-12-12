@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "status": "accepted-local-owned-browser-crash-78-for-isolated-CI",
+  "reviewedAt": "2026-12-12T22:36:57.194344+00:00",
+  "rawSha256": "90c4f7ad7bbe38a2847aa7860397d6e3bf4ae8ae2be16daa79440079e6b098c2",
+  "firstFailedRawSha256": "d3bb03c626b6b27b064f1554b557b500b8e1ff62d40d1ca8afa654134c82943c",
+  "sourceMainSha256": "88f9a40f3be9ad61cd9090b97c39b0d4369a972e800ddef3991e9b3f92a12b6d",
+  "processHelperSha256": "7813038ee8a72baa784269c4cb3badd2526c51fdda7f6a8a5f824676f3e49a32",
+  "nativeBrowser": "151.0.7922.34",
+  "actualSignal": "SIGKILL",
+  "actualAcknowledgedLibraryWrites": 4,
+  "actualStrictVfsWrites": 3,
+  "restoredLibraryRows": 2,
+  "restoredFileBytes": 256,
+  "restoredFileSha256": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880",
+  "sourceFilesVerified": 5,
+  "distributionFilesVerified": 54,
+  "retainedNativeWarnings": [
+    1,
+    1
+  ],
+  "reviewMethod": "Read-only comparison of raw before/after metadata, exact bytes, trusted native events, actual child identity and exit, DOM readiness, source and frozen distribution; no browser rerun by root.",
+  "limits": [
+    "Linux Chromium only, not physical Safari/iOS",
+    "Acknowledged writes only, not hardware power-loss or OS reboot guarantee",
+    "New manual Worker execution, not live heap/session restoration",
+    "FirstFAILED62 unchanged and cannot retrospectively establish its missing live fieldset property",
+    "Isolated published source CI remains required"
+  ],
+  "releaseMutation": false
+}

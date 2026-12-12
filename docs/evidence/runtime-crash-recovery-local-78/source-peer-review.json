@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "reviewer": "runtime_adaptive_integration",
+  "createdUtc": "2026-12-12T22:41:45.166180+00:00",
+  "verdict": "accepted-for-observed-owned-Chromium-crash-scope",
+  "method": "Read-only source/delta review and independent recomputation of current source, all 11 raw payload hashes, 54 immutable f1 distribution bytes, pre/post data equality and native process/acknowledgement/lifecycle receipts. No browser launched, signal sent, HTTP requested, source edited or test rerun by this review.",
+  "raw": {
+    "path": "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-crash-recovery-native-readiness-first/report.json",
+    "sha256": "90c4f7ad7bbe38a2847aa7860397d6e3bf4ae8ae2be16daa79440079e6b098c2",
+    "status": "passed",
+    "assertions": 78
+  },
+  "sources": [
+    {
+      "path": "tests/runtime-crash-recovery.mjs",
+      "sha256": "88f9a40f3be9ad61cd9090b97c39b0d4369a972e800ddef3991e9b3f92a12b6d",
+      "bytes": 28279
+    },
+    {
+      "path": "tests/runtime-crash-process.mjs",
+      "sha256": "7813038ee8a72baa784269c4cb3badd2526c51fdda7f6a8a5f824676f3e49a32",
+      "bytes": 9220
+    },
+    {
+      "path": "tests/local-runtime-support.mjs",
+      "sha256": "709c6ff431e30c431c22e8c564d3c99ea0d6897c8d1a0d7bb9857615d5d8cde8",
+      "bytes": 10715
+    },
+    {
+      "path": "package.json",
+      "sha256": "21ec7846d74c00d19b3dbd4dcc074aaafab0df9d29c1ea564e66a446059b42af",
+      "bytes": 1666
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "50b44f100c664363d055f62c5685649a278ad0d53e633e0e25acc803aa709957",
+      "bytes": 40428
+    }
+  ],
+  "rawManifest": {
+    "path": "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-crash-recovery-native-readiness-first/manifest.json",
+    "sha256": "8b9381822b322c4ff679ada9944e1eca45fec4175ed240e95f103019e502f172",
+    "verifiedPayloads": 11
+  },
+  "distribution": {
+    "shell": "f1a18ac265fb3e88b4ef7626",
+    "verifiedFiles": 54,
+    "inventorySha256": "0d99b144a98d332aa0f7e1b17db11f3ef0d43906318c918488be5ce6d05c0d99"
+  },
+  "sourceDelta": {
+    "patchSha256": "bb9354c9f1df472fd4ad39d9c1224927b907ec8c93706088aa7c0da959d4a8fc",
+    "review": "Native HTMLFieldSetElement.disabled/ready/busy/exact-selection predicate replaces the framework fieldset isDisabled observation. Expected file count, all byte/metadata comparisons, signal safeguards and operation deadlines remain. Read-only failure diagnostics and pre-assertion readbacks strengthen evidence; no storage substitutes or flush delays."
+  },
+  "observed": {
+    "nativeOwnedBeforePid": 17,
+    "nativeOwnedAfterPid": 104,
+    "beforeExit": {
+      "code": null,
+      "signal": "SIGKILL",
+      "at": "2026-12-12T22:36:13.403Z"
+    },
+    "afterExit": {
+      "code": 0,
+      "signal": null,
+      "at": "2026-12-12T22:36:14.312Z"
+    },
+    "actualSignalCount": 1,
+    "sameDisposableProfile": true,
+    "distinctNativeStartTicks": true,
+    "writeTransactionsBeforeSignal": {
+      "wut-web-local-files": 3,
+      "wut-owned-runtime-library-v1": 4
+    },
+    "opfsMethod": "sync-access-handle",
+    "opfsBytesPreserved": 256,
+    "exactCommittedLibraryRowsPreserved": 2,
+    "freshExplicitHelloWorkers": 1,
+    "helloTerminateCalls": 1,
+    "newNativeDocumentsAfterExit": 2,
+    "nativeSelectionTrace": [
+      {
+        "phase": "before-selection",
+        "state": {
+          "state": "ready",
+          "busy": "false",
+          "selectedGame": "",
+          "nativeFieldsetDisabled": false,
+          "disabledAttribute": false,
+          "title": "",
+          "status": "Local library ready.",
+          "result": "ready",
+          "files": []
+        }
+      },
+      {
+        "phase": "after-native-click",
+        "state": {
+          "state": "ready",
+          "busy": "false",
+          "selectedGame": "d18cd067-6aba-456c-af42-36f1ed9c3db8",
+          "nativeFieldsetDisabled": true,
+          "disabledAttribute": true,
+          "title": "",
+          "status": "Local library ready.",
+          "result": "ready",
+          "files": []
+        }
+      },
+      {
+        "phase": "native-selection-ready",
+        "state": {
+          "state": "ready",
+          "busy": "false",
+          "selectedGame": "d18cd067-6aba-456c-af42-36f1ed9c3db8",
+          "nativeFieldsetDisabled": false,
+          "disabledAttribute": false,
+          "title": "Owned committed crash fixture",
+          "status": "Local library ready.",
+          "result": "ready",
+          "files": [
+            {
+              "path": "saves/acknowledged-before-crash.bin",
+              "revision": "96abc4c8-dd1c-4563-b6c4-9d8427947139"
+            }
+          ]
+        }
+      }
+    ],
+    "pageErrors": 0,
+    "offOriginRequests": 0,
+    "retainedConsoleWarnings": 2
+  },
+  "history": {
+    "firstFailurePath": "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-crash-recovery-first/report.json",
+    "sha256": "d3bb03c626b6b27b064f1554b557b500b8e1ff62d40d1ca8afa654134c82943c",
+    "status": "failed",
+    "assertions": 62,
+    "qualification": "Original first run did not observe native fieldset state and stopped before post-crash OPFS readback. New trace supports the corrected readiness premise; it does not retroactively prove that first run's live state or OPFS outcome."
+  },
+  "limitations": [
+    "OS reboot",
+    "power loss or hardware flush guarantees",
+    "crash during an uncommitted write",
+    "physical iPhone/iPad/Safari",
+    "external games, cookies, authentication or sockets",
+    "device memory pressure or performance",
+    "No live Worker heap/game session restoration; explicit post-restart Hello creates a new Worker.",
+    "Console warnings are retained; this receipt does not assert an empty warning log.",
+    "Native Chromium process exit is not an OS restart, power-loss or storage hardware-durability guarantee."
+  ],
+  "blockingFindings": []
+}
