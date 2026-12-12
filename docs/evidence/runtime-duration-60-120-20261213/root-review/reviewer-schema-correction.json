@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "initialError": "KeyError: fileCount in reviewer script before any acceptance",
+  "previousScriptSha256": "5e9379757804c0b56bba4410a7ef852486e43b73cea56ea1bb512d41dc522429",
+  "actualSchema": "Manifest contains files array; its exact length plus MANIFEST.json is checked against actual ZIP and handoff entries.",
+  "changed": "Only root review reader; actual payloads, hashes, tests, jobs and reports unchanged."
+}

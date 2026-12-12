@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "verifiedAt": "2026-12-12T22:48:39.493190+00:00",
+  "results": [
+    {
+      "sourceCommit": "a34cd3ca6f1c3502fc43be5ec3071bf4b0ef7dbf",
+      "runId": 49023945763,
+      "jobId": 150791905165,
+      "build": "b8d8d5df3e8be268ac7de208",
+      "minutes": 120,
+      "actualElapsedMs": 7200710.510524999,
+      "compactSha256": "cb523909c9bf89940ea780fef5697d158a1d6acf3990dfb89e51fe9212dbcaaf",
+      "compactPayloadFilesVerified": 1034,
+      "originalArtifactFilesVerified": 1007,
+      "originalArtifactSha256": "0dbf1f332b87c4859b8aa5ff267c660cb9658ff00b5e8c7717aec6c30418f56f",
+      "distributionFilesVerified": 38,
+      "allSaveFilesVerified": 991,
+      "timedSavesVerified": 960,
+      "status": "root-independent-archive-source-and-native-evidence-accepted"
+    },
+    {
+      "sourceCommit": "e86f026c6094a0856395f72c7a000ffe932196c4",
+      "runId": 49030085551,
+      "jobId": 150811753688,
+      "build": "f1a18ac265fb3e88b4ef7626",
+      "minutes": 60,
+      "actualElapsedMs": 3600722.612528,
+      "compactSha256": "fc6e5c162ffd127a904bb1552d357d4c61cd9100d3e3d270eb1a550ade19ebf0",
+      "compactPayloadFilesVerified": 553,
+      "originalArtifactFilesVerified": 526,
+      "originalArtifactSha256": "01655da6672fbacf01440d30e56be887f780db14a7a3881dd4a1f8cec3b998e4",
+      "distributionFilesVerified": 54,
+      "allSaveFilesVerified": 511,
+      "timedSavesVerified": 480,
+      "status": "root-independent-archive-source-and-native-evidence-accepted"
+    }
+  ],
+  "rootApiSha256": "129d367c4bad264cb0311878ba0892ad61fab94129418b9b0c8770f5751c0485",
+  "nativeSaveReviewSha256": "b181c60769568db70eb2220b7c738bc2e1f773333a5a33c036c88b8514374a10",
+  "scope": "No tests rerun. Reviewed actual ZIP/API/source/build/save/visibility/event data. b8=120minutes and f1=60minutes only. f1 independent120 remains pending and no new release is authorized by this review.",
+  "reviewerInventoryCorrection": "Uses the previous reviewed save inventory including all eight new-worker saves. Initial reviewer manifest reader expected an obsolete fileCount field; changed to the actual files array length and cross-checked against handoff entries. Original script and explanation retained. No change to original current reports, bundles or tests."
+}
