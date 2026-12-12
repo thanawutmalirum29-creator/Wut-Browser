@@ -1,0 +1,104 @@
+name: Original x86 Guest Prototype
+
+on:
+  push:
+    branches: ['feature/web-x86-guest-prototype', 'main']
+    paths: ['web/experiments/x86-guest/**', '.github/workflows/web-x86-guest.yml']
+  pull_request:
+    paths: ['web/experiments/x86-guest/**', '.github/workflows/web-x86-guest.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: owned-x86-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  host:
+    name: Pinned CPU and owned firmware contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      WUT_X86_HOST_EVIDENCE: ${{ github.workspace }}/web/test-results/x86-host/host
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+      - name: Prepare a fresh host evidence parent
+        run: mkdir -p web/test-results/x86-host
+      - name: Verify actual pinned WASM, reproducible ROM and bounded contracts
+        run: node web/experiments/x86-guest/test-host.mjs
+      - name: Preserve exact host source provenance
+        if: always()
+        run: |
+          mkdir -p web/test-results/x86-host
+          git rev-parse HEAD > web/test-results/x86-host/source-sha.txt
+          git rev-parse HEAD:web/experiments/x86-guest > web/test-results/x86-host/module-tree-sha.txt
+          node --version > web/test-results/x86-host/node-version.txt
+          sha256sum .github/workflows/web-x86-guest.yml > web/test-results/x86-host/workflow-sha256.txt
+          git ls-files -z -- web/experiments/x86-guest | xargs -0 sha256sum > web/test-results/x86-host/source-sha256.txt
+          git diff --exit-code -- web/experiments/x86-guest web/package.json web/package-lock.json
+      - name: Upload host results even after a failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wut-x86-host-${{ github.sha }}
+          path: web/test-results/x86-host
+          if-no-files-found: error
+          retention-days: 30
+
+  browser:
+    name: Original x86 guest on ${{ matrix.engine }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    env:
+      WUT_X86_ENGINES: ${{ matrix.engine }}
+      WUT_X86_EVIDENCE: ${{ github.workspace }}/web/test-results/x86-${{ matrix.engine }}/browser
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install existing locked browser-test dependencies
+        working-directory: web
+        run: npm ci
+      - name: Install only the selected actual desktop engine
+        working-directory: web
+        run: npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Prepare a fresh browser evidence parent
+        run: mkdir -p web/test-results/x86-${{ matrix.engine }}
+      - name: Verify two real owned CPUs, snapshot restore and bounded lifecycle
+        run: node web/experiments/x86-guest/test-browser.mjs
+      - name: Preserve exact browser source and dependency provenance
+        if: always()
+        run: |
+          mkdir -p web/test-results/x86-${{ matrix.engine }}
+          git rev-parse HEAD > web/test-results/x86-${{ matrix.engine }}/source-sha.txt
+          git rev-parse HEAD:web/experiments/x86-guest > web/test-results/x86-${{ matrix.engine }}/module-tree-sha.txt
+          node --version > web/test-results/x86-${{ matrix.engine }}/node-version.txt
+          npm --version > web/test-results/x86-${{ matrix.engine }}/npm-version.txt
+          sha256sum .github/workflows/web-x86-guest.yml > web/test-results/x86-${{ matrix.engine }}/workflow-sha256.txt
+          sha256sum web/package.json web/package-lock.json > web/test-results/x86-${{ matrix.engine }}/dependency-sha256.txt
+          git ls-files -z -- web/experiments/x86-guest | xargs -0 sha256sum > web/test-results/x86-${{ matrix.engine }}/source-sha256.txt
+          git diff --exit-code -- web/experiments/x86-guest web/package.json web/package-lock.json
+      - name: Upload actual browser results even after a failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wut-x86-${{ matrix.engine }}-${{ github.sha }}
+          path: web/test-results/x86-${{ matrix.engine }}
+          if-no-files-found: error
+          retention-days: 30
