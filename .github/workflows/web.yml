@@ -63,3 +63,46 @@ jobs:
             web/test-results
           if-no-files-found: error
           retention-days: 30
+
+  pwa-webkit:
+    name: PWA compatibility on Linux WebKit
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: web
+    env:
+      WUT_PWA_COMPAT_ENGINES: webkit
+      WUT_PWA_COMPAT_EVIDENCE: ${{ github.workspace }}/web/test-results/pwa-webkit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install locked web dependencies
+        run: npm ci
+      - name: Build the identical static app
+        run: npm run build
+      - name: Install actual Linux WebKit engine
+        run: npx playwright install --with-deps webkit
+      - name: Verify PWA compatibility in Linux WebKit, not physical Safari
+        run: npm run test:pwa-compat
+      - name: Preserve source and build provenance
+        if: always()
+        run: |
+          mkdir -p test-results/pwa-webkit
+          git rev-parse HEAD > test-results/pwa-webkit/source-sha.txt
+          git rev-parse HEAD:web > test-results/pwa-webkit/web-tree-sha.txt
+          node --version > test-results/pwa-webkit/node-version.txt
+          npm --version > test-results/pwa-webkit/npm-version.txt
+          sha256sum package-lock.json dist/sw.js dist/shell-manifest.json > test-results/pwa-webkit/build-sha256.txt
+      - name: Upload Linux WebKit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wut-webkit-pwa-${{ github.sha }}
+          path: web/test-results/pwa-webkit
+          if-no-files-found: error
+          retention-days: 30
