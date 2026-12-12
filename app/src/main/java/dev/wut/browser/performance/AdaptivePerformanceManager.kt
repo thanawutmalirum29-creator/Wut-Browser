@@ -14,16 +14,20 @@ import android.os.Looper
 import android.os.PowerManager
 import android.os.Process
 import android.os.SystemClock
+import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
+import dev.wut.browser.BuildConfig
 import dev.wut.browser.core.AdaptivePerformanceState
 import dev.wut.browser.core.DeviceMetrics
 import dev.wut.browser.core.PressureLevel
 import dev.wut.browser.core.PressureTracker
 import java.util.concurrent.Executors
+import org.json.JSONArray
+import org.json.JSONObject
 
 /**
  * Foreground-only, low-frequency observation of actual Android APIs. No game scripts, frame
@@ -53,6 +57,7 @@ class AdaptivePerformanceManager(context: Context, onSample: (AdaptivePerformanc
     private var lastPss: Int? = null
     private var lastHeadroomAt: Long? = null
     private var lastHeadroom: Double? = null
+    private var lastHeadroomThresholds: Map<Int, Double>? = null
     private var lastRequestAt = Long.MIN_VALUE
     private var workerGeneration = -1L
     var state by mutableStateOf(AdaptivePerformanceState())
@@ -164,6 +169,9 @@ class AdaptivePerformanceManager(context: Context, onSample: (AdaptivePerformanc
         }
         if (Build.VERSION.SDK_INT >= 30 && (lastHeadroomAt == null || now - lastHeadroomAt!! >= HEADROOM_INTERVAL_MS)) {
             lastHeadroom = runCatching { powerManager.getThermalHeadroom(10).toDouble().takeIf { it.isFinite() && it >= 0 } }.getOrNull()
+            // API36+ thresholds may change. Observe them with each headroom sample rather
+            // than caching one boot-time calibration or inferring it from the OS version.
+            lastHeadroomThresholds = if (Build.VERSION.SDK_INT >= 35) readHeadroomThresholds() else null
             lastHeadroomAt = now
         }
         val status = if (Build.VERSION.SDK_INT >= 29) runCatching { powerManager.currentThermalStatus }.getOrNull() else null
@@ -184,8 +192,14 @@ class AdaptivePerformanceManager(context: Context, onSample: (AdaptivePerformanc
             thermalStatus = status,
             thermalHeadroom = lastHeadroom,
             thermalHeadroomSampledAtElapsedMs = lastHeadroomAt,
+            thermalHeadroomThresholds = lastHeadroomThresholds,
         )
     }
+
+    @RequiresApi(35)
+    private fun readHeadroomThresholds(): Map<Int, Double>? = runCatching {
+        powerManager.thermalHeadroomThresholds.mapValues { (_, value) -> value.toDouble() }
+    }.getOrNull()
 
     @RequiresApi(29)
     private fun registerThermalListener() {
@@ -217,7 +231,41 @@ class AdaptivePerformanceManager(context: Context, onSample: (AdaptivePerformanc
         }
     }
 
-    private fun publish(value: AdaptivePerformanceState) { state = value; callback?.invoke(value) }
+    private fun publish(value: AdaptivePerformanceState) {
+        state = value
+        if (BuildConfig.DEBUG) {
+            // CI retains logcat. These are actual API observations, not inputs to policy;
+            // omit page/session identifiers and keep unsupported values explicitly null.
+            val metrics = value.metrics
+            val thresholds = metrics.thermalHeadroomThresholds?.let { values ->
+                JSONObject().apply {
+                    values.forEach { (status, headroom) ->
+                        put(status.toString(), headroom.takeIf(Double::isFinite) ?: JSONObject.NULL)
+                    }
+                }
+            }
+            val observation = JSONObject().put("sampledAtElapsedMs", metrics.sampledAtElapsedMs)
+                .put("pressure", value.pressure.name).put("recommendedResidentCap", value.recommendedResidentCap)
+                .put("reasons", JSONArray(value.reasons))
+                .put("totalMemoryBytes", metrics.totalMemoryBytes ?: JSONObject.NULL)
+                .put("availableMemoryBytes", metrics.availableMemoryBytes ?: JSONObject.NULL)
+                .put("lowMemory", metrics.lowMemory ?: JSONObject.NULL)
+                .put("memoryThresholdBytes", metrics.memoryThresholdBytes ?: JSONObject.NULL)
+                .put("isLowRamDevice", metrics.isLowRamDevice ?: JSONObject.NULL)
+                .put("appCpuPercentOneCore", metrics.appCpuPercentOneCore?.takeIf(Double::isFinite) ?: JSONObject.NULL)
+                .put("appPssKb", metrics.appPssKb ?: JSONObject.NULL)
+                .put("pssSampledAtElapsedMs", metrics.pssSampledAtElapsedMs ?: JSONObject.NULL)
+                .put("batteryPercent", metrics.batteryPercent ?: JSONObject.NULL)
+                .put("charging", metrics.charging ?: JSONObject.NULL)
+                .put("powerSaveMode", metrics.powerSaveMode ?: JSONObject.NULL)
+                .put("thermalStatus", metrics.thermalStatus ?: JSONObject.NULL)
+                .put("thermalHeadroom", metrics.thermalHeadroom?.takeIf(Double::isFinite) ?: JSONObject.NULL)
+                .put("thermalHeadroomSampledAtElapsedMs", metrics.thermalHeadroomSampledAtElapsedMs ?: JSONObject.NULL)
+                .put("thermalHeadroomThresholds", thresholds ?: JSONObject.NULL)
+            Log.i("WutPressure", observation.toString())
+        }
+        callback?.invoke(value)
+    }
     private fun checkMain() = check(Looper.myLooper() == Looper.getMainLooper()) { "Sampler lifecycle must run on main thread" }
 
     companion object {
