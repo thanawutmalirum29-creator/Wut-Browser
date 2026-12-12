@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "type": "historical_owned_runtime_soak_handoff",
+  "date": "2026-12-13",
+  "timezone": "Asia/Bangkok",
+  "status": "passed",
+  "build": "2981ffb659953e247ba73067",
+  "notQualificationForBuild": "b8d8d5df3e8be268ac7de208",
+  "actualSoakMs": 1800715.554082,
+  "assertions": 2014,
+  "checkpoints": 30,
+  "actualTabSwitches": 100,
+  "actualAdmissions": 4,
+  "browser": {
+    "engine": "chromium",
+    "version": "151.0.7922.34"
+  },
+  "sourceHashes": {
+    "src/runtime/main.ts": "a9b04215aa445e64773cf7b3b25e5b4d0db89c3150890f45c42d6b6f06e9b905",
+    "src/runtime/adaptive.ts": "59edbf23fbc75e105c883d677ac9b05ccb48a95c6fc9a6d590a5b7fff8dc445c",
+    "src/runtime/style.css": "6f83387154029b9e5e8bcd198bd3ea73d232d79239adb6fb0865407f0dc976ab",
+    "tests/runtime-adaptive-ui.mjs": "befa12a3bc94386579fa2b255047fa18973824bce9d144105daf39db6ab28ede"
+  },
+  "originalHarnessSha256": "fbd26095cd4a942af249722c4ac9fa0d9a754e9ca0434c5a2a17da9e5a3c277e",
+  "originalSnapshotManifestSha256": "ced2839f9d8b87f774056d7a5081dce3f9451c2f2364c8f3a71df6c2fd502994",
+  "originalRawReportSha256": "fbe54197fe499291e470ca6ffec8c629c07eb91f7f4976bb43ebf17a3d70ead1",
+  "productAssetCount": 38,
+  "metrics": {
+    "processRamBytes": null,
+    "rendererRamBytes": null,
+    "totalDeviceRamBytes": null,
+    "cpuUsagePercent": null,
+    "gpuUsagePercent": null,
+    "whyUnavailable": "This harness does not have verified OS-process attribution or system resource sampling; no inferred or fabricated values. WASM linear-memory bytes are not RAM."
+  },
+  "includedPngCount": 1,
+  "suggestedRepositoryPrefix": "docs/evidence/web-runtime-2981-soak",
+  "packagingScope": "Documentation and existing evidence only. No new tests, active-worktree edits, current-build qualification or deployment changes. Original inputs/harness/report copied byte for byte. Manifest file list excludes this manifest itself.",
+  "files": [
+    {
+      "path": "REPORT_EN.md",
+      "bytes": 2940,
+      "sha256": "0e79c3975fb7b7f343a9651cf795f115372c82aa046e87e638d6ae5883c1b83c"
+    },
+    {
+      "path": "REPORT_TH.md",
+      "bytes": 5280,
+      "sha256": "c69881c63dd160d59f6a90fc1ee1bb4a3cb5f22895cfaf9a744be3e064917e8f"
+    },
+    {
+      "path": "REPRODUCE.md",
+      "bytes": 2617,
+      "sha256": "66dafe39376c95ec7dad4e9ea9466d44d622bf8b485d6e0fbacf2da653ba6035"
+    },
+    {
+      "path": "evidence/events.ndjson",
+      "bytes": 5279,
+      "sha256": "ed2921eeac42948fd06a7d489ca60f37ee97a6a44e02003f65e6665212c2fae3"
+    },
+    {
+      "path": "evidence/report.json",
+      "bytes": 68463,
+      "sha256": "fbe54197fe499291e470ca6ffec8c629c07eb91f7f4976bb43ebf17a3d70ead1"
+    },
+    {
+      "path": "evidence/soak-30-minutes.png",
+      "bytes": 176425,
+      "sha256": "e3d0f388c8770966933bd8e51785ab3f3c04ab121f0554c197108ec48faa3b55"
+    },
+    {
+      "path": "reproduce/runtime-adaptive-final-2981ffb6/snapshot.json",
+      "bytes": 4205,
+      "sha256": "ced2839f9d8b87f774056d7a5081dce3f9451c2f2364c8f3a71df6c2fd502994"
+    },
+    {
+      "path": "reproduce/runtime-eight-instance-soak-2981/soak.mjs",
+      "bytes": 16163,
+      "sha256": "fbd26095cd4a942af249722c4ac9fa0d9a754e9ca0434c5a2a17da9e5a3c277e"
+    }
+  ]
+}
