@@ -1,0 +1,1163 @@
+{
+  "schema": 1,
+  "startedAt": "2026-12-12T17:42:27.949Z",
+  "status": "failed",
+  "scope": "Real desktop engines, owned loopback routes and disposable persistent browser profiles. Responsive viewports are not physical devices. No public game or account navigation.",
+  "physicalSafariOrIOS": "not_tested",
+  "installedHomeScreenApp": "not_tested",
+  "nativeInstallPrompt": "not_exercised",
+  "engines": [
+    {
+      "name": "chromium",
+      "status": "passed",
+      "requests": [
+        {
+          "path": "/",
+          "status": 200
+        },
+        {
+          "path": "/assets/main-DQ8ZvSND.js",
+          "status": 200
+        },
+        {
+          "path": "/assets/pwa-DxOtqaaS.js",
+          "status": 200
+        },
+        {
+          "path": "/assets/pwa-C48BFO3T.css",
+          "status": 200
+        },
+        {
+          "path": "/sw.js",
+          "status": 200
+        },
+        {
+          "path": "/assets/capability-worker-CSZ9B_br.js",
+          "status": 200
+        },
+        {
+          "path": "/assets/diagnostics-LQgYdaMk.js",
+          "status": 200
+        },
+        {
+          "path": "/assets/main-DQ8ZvSND.js",
+          "status": 200
+        },
+        {
+          "path": "/assets/panel-BMS2HD6C.css",
+          "status": 200
+        },
+        {
+          "path": "/assets/panel-CdgPcVVR.js",
+          "status": 200
+        },
+        {
+          "path": "/assets/pwa-C48BFO3T.css",
+          "status": 200
+        },
+        {
+          "path": "/assets/pwa-DxOtqaaS.js",
+          "status": 200
+        },
+        {
+          "path": "/diagnostics/",
+          "status": 200
+        },
+        {
+          "path": "/icons/icon-192.png",
+          "status": 200
+        },
+        {
+          "path": "/icons/icon-512.png",
+          "status": 200
+        },
+        {
+          "path": "/icons/icon-maskable-512.png",
+          "status": 200
+        },
+        {
+          "path": "/icons/icon.svg",
+          "status": 200
+        },
+        {
+          "path": "/",
+          "status": 200
+        },
+        {
+          "path": "/lab/",
+          "status": 200
+        },
+        {
+          "path": "/lab/playground.js",
+          "status": 200
+        },
+        {
+          "path": "/lab/style.css",
+          "status": 200
+        },
+        {
+          "path": "/manifest.webmanifest",
+          "status": 200
+        },
+        {
+          "path": "/shell-manifest.json",
+          "status": 200
+        },
+        {
+          "path": "/assets/panel-BMS2HD6C.css",
+          "status": 200
+        },
+        {
+          "path": "/assets/panel-CdgPcVVR.js",
+          "status": 200
+        },
+        {
+          "path": "/diagnostics/",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [
+        "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      ],
+      "offOriginRequests": [],
+      "screenshots": [
+        {
+          "file": "chromium-install-help-en.png",
+          "sha256": "c325e27a67f26ea4f4a26cc0a1f66e7840449685c071688b48e7bbcf428ff573"
+        },
+        {
+          "file": "chromium-install-help-th.png",
+          "sha256": "777c0551ab692c3a75570bd381dd315d54cac1cf9ccb054c3f2152ea7604a68b"
+        },
+        {
+          "file": "chromium-diagnostics-390x844.png",
+          "sha256": "2adde55fea27536a8a81221da1ddab85b54c26b6afcb9e806b5c8ee112e5c010"
+        },
+        {
+          "file": "chromium-diagnostics-844x390.png",
+          "sha256": "fae6c1f43ed1fd3def5a8db5d99edb82acdbf370034070fda09dae6665494eea"
+        },
+        {
+          "file": "chromium-diagnostics-1024x1366.png",
+          "sha256": "edb6fef18448f4d0fb324095d2f1472d0acc08b2cccb433b1eb39e320e538f78"
+        },
+        {
+          "file": "chromium-diagnostics-th.png",
+          "sha256": "08702c33fd2cff005c40e1b66cc470fa042a991d57364606fc3a1df66d6c53c9"
+        },
+        {
+          "file": "chromium-offline-diagnostics-th.png",
+          "sha256": "1af06e545396133e928847ff839e18b366571e8cb93b4c2aece3c57573b143cd"
+        }
+      ],
+      "startedAt": "2026-12-12T17:42:28.031Z",
+      "launch": {
+        "headless": true,
+        "ignoreHTTPSErrors": false,
+        "securityBypassFlags": [],
+        "persistentProfile": "new disposable task-owned directory",
+        "executablePath": "/workspace/scratch/42faeb953c7a/web-test-tools/vendor/chrome-headless-shell-linux64/chrome-headless-shell"
+      },
+      "version": "151.0.7922.34",
+      "capabilities": {
+        "capabilities": {
+          "snapshot": {
+            "schema": 1,
+            "secureContext": true,
+            "crossOriginIsolated": false,
+            "apiExposed": {
+              "serviceWorker": true,
+              "indexedDB": true,
+              "storageEstimate": true,
+              "storagePersisted": true,
+              "storagePersist": true,
+              "opfsDirectory": true,
+              "webAssembly": true,
+              "worker": true,
+              "webGPU": true,
+              "webGL": true,
+              "webGL2": true,
+              "sharedArrayBuffer": false,
+              "webAudio": true,
+              "gamepad": true,
+              "pointerEvents": true,
+              "touchCapability": false,
+              "visualViewport": true,
+              "fullscreen": true
+            },
+            "wasmSimd": "not_probed",
+            "wasiRuntime": "not_bundled",
+            "scope": "API exposure only; not a successful workload, physical input, graphics benchmark, permission or physical Safari/iOS installation result"
+          },
+          "checks": {
+            "wasm": {
+              "status": "blocked_or_failed",
+              "evidence": "API exists but the owned module was blocked or failed; the page CSP may prohibit WASM compilation",
+              "errorName": "CompileError"
+            },
+            "worker": {
+              "status": "passed",
+              "evidence": "A bundled same-origin Worker returned the fresh owned challenge and was terminated"
+            },
+            "webgl": {
+              "status": "passed",
+              "evidence": "Owned 1×1 context created and released; no renderer identity, game or performance measurement"
+            },
+            "webgl2": {
+              "status": "passed",
+              "evidence": "Owned 1×1 context created and released; no renderer identity, game or performance measurement"
+            }
+          }
+        },
+        "storagePolicy": {
+          "estimateScope": "Browser-reported approximate origin usage/quota, rounded to MiB; not free disk space or guaranteed capacity",
+          "estimate": {
+            "usageMiB": 0,
+            "quotaMiB": 5120
+          },
+          "persisted": false,
+          "persistRequestAvailable": true
+        }
+      },
+      "write": {
+        "indexedDB": {
+          "status": "write_read_passed"
+        },
+        "opfsWrite": {
+          "status": "written"
+        },
+        "readback": {
+          "database": "wut-pwa-diagnostics-v1",
+          "opfsDirectory": "wut-pwa-diagnostics",
+          "indexedDB": {
+            "status": "present"
+          },
+          "opfs": {
+            "status": "present"
+          },
+          "markersMatch": true,
+          "createdAt": "2026-12-12T17:42:29.379Z",
+          "scope": "Owned diagnostic checkpoints only; no external-game/session isolation or persistence guarantee"
+        },
+        "nextStep": "Close/reopen or reload, then explicitly read the saved marker. This write alone is not restart proof."
+      },
+      "opfsSentinel": {
+        "supported": true,
+        "value": "owned-unrelated-c3704d36-c56f-4347-9edb-89976986906b"
+      },
+      "ownerReport": {
+        "file": "chromium-owner-report.json",
+        "sha256": "eb5c1db2766d9588a89a1dc820d4092d548d2c26dc4eafd0740d436a86e44038"
+      },
+      "persistenceDecision": {
+        "status": "not_granted",
+        "observed": {
+          "estimateScope": "Browser-reported approximate origin usage/quota, rounded to MiB; not free disk space or guaranteed capacity",
+          "estimate": {
+            "usageMiB": 0,
+            "quotaMiB": 5120
+          },
+          "persisted": false,
+          "persistRequestAvailable": true
+        },
+        "scope": "Browser decision for this origin; users and the OS can still clear data. No install or future retention guarantee."
+      },
+      "liveDocuments": {
+        "before": [
+          "4c42a037-7c96-43ed-baad-5ea99eaebd5c",
+          "c4f93d49-3a0e-4d21-9446-a66db0cc4895"
+        ],
+        "after": [
+          "4c42a037-7c96-43ed-baad-5ea99eaebd5c",
+          "c4f93d49-3a0e-4d21-9446-a66db0cc4895"
+        ],
+        "sameMainDocument": true
+      },
+      "afterReload": {
+        "database": "wut-pwa-diagnostics-v1",
+        "opfsDirectory": "wut-pwa-diagnostics",
+        "indexedDB": {
+          "status": "present"
+        },
+        "opfs": {
+          "status": "present"
+        },
+        "markersMatch": true,
+        "createdAt": "2026-12-12T17:42:29.379Z",
+        "scope": "Owned diagnostic checkpoints only; no external-game/session isolation or persistence guarantee"
+      },
+      "afterBrowserRestart": {
+        "database": "wut-pwa-diagnostics-v1",
+        "opfsDirectory": "wut-pwa-diagnostics",
+        "indexedDB": {
+          "status": "present"
+        },
+        "opfs": {
+          "status": "present"
+        },
+        "markersMatch": true,
+        "createdAt": "2026-12-12T17:42:29.379Z",
+        "scope": "Owned diagnostic checkpoints only; no external-game/session isolation or persistence guarantee"
+      },
+      "restartScope": "Closed the entire disposable persistent context/browser and launched it again; no storageState import, no install/OS-reboot/lifecycle guarantee",
+      "invalidCheckpoint": {
+        "status": "blocked_or_failed",
+        "errorName": "DataError"
+      },
+      "removal": {
+        "indexedDB": {
+          "status": "checkpoint_removed_or_absent"
+        },
+        "opfs": {
+          "status": "checkpoint_removed"
+        },
+        "readback": {
+          "database": "wut-pwa-diagnostics-v1",
+          "opfsDirectory": "wut-pwa-diagnostics",
+          "indexedDB": {
+            "status": "absent"
+          },
+          "opfs": {
+            "status": "absent"
+          },
+          "markersMatch": null,
+          "createdAt": null,
+          "scope": "Owned diagnostic checkpoints only; no external-game/session isolation or persistence guarantee"
+        },
+        "scope": "Removed only the exact diagnostic IDB key and OPFS checkpoint file; no database, origin, cache, cookie or game cleanup"
+      },
+      "offlineRead": {
+        "database": "wut-pwa-diagnostics-v1",
+        "opfsDirectory": "wut-pwa-diagnostics",
+        "indexedDB": {
+          "status": "absent"
+        },
+        "opfs": {
+          "status": "absent"
+        },
+        "markersMatch": null,
+        "createdAt": null,
+        "scope": "Owned diagnostic checkpoints only; no external-game/session isolation or persistence guarantee"
+      },
+      "offline": {
+        "stoppedListener": true,
+        "socketsDestroyed": true,
+        "interceptionRemoved": true,
+        "browserOffline": true,
+        "diagnosticRoutePassed": true,
+        "uncachedFailed": true
+      },
+      "assertions": 64,
+      "finishedAt": "2026-12-12T17:42:31.146Z"
+    },
+    {
+      "name": "firefox",
+      "status": "failed",
+      "requests": [
+        {
+          "path": "/",
+          "status": 200
+        },
+        {
+          "path": "/assets/main-DQ8ZvSND.js",
+          "status": 200
+        },
+        {
+          "path": "/assets/pwa-DxOtqaaS.js",
+          "status": 200
+        },
+        {
+          "path": "/assets/pwa-C48BFO3T.css",
+          "status": 200
+        },
+        {
+          "path": "/sw.js",
+          "status": 200
+        },
+        {
+          "path": "/icons/icon-192.png",
+          "status": 200
+        },
+        {
+          "path": "/icons/icon.svg",
+          "status": 200
+        },
+        {
+          "path": "/assets/capability-worker-CSZ9B_br.js",
+          "status": 200
+        },
+        {
+          "path": "/assets/diagnostics-LQgYdaMk.js",
+          "status": 200
+        },
+        {
+          "path": "/assets/main-DQ8ZvSND.js",
+          "status": 200
+        },
+        {
+          "path": "/assets/panel-BMS2HD6C.css",
+          "status": 200
+        },
+        {
+          "path": "/assets/panel-CdgPcVVR.js",
+          "status": 200
+        },
+        {
+          "path": "/assets/pwa-C48BFO3T.css",
+          "status": 200
+        },
+        {
+          "path": "/assets/pwa-DxOtqaaS.js",
+          "status": 200
+        },
+        {
+          "path": "/diagnostics/",
+          "status": 200
+        },
+        {
+          "path": "/icons/icon-192.png",
+          "status": 200
+        },
+        {
+          "path": "/icons/icon-512.png",
+          "status": 200
+        },
+        {
+          "path": "/icons/icon-maskable-512.png",
+          "status": 200
+        },
+        {
+          "path": "/icons/icon.svg",
+          "status": 200
+        },
+        {
+          "path": "/",
+          "status": 200
+        },
+        {
+          "path": "/lab/",
+          "status": 200
+        },
+        {
+          "path": "/lab/playground.js",
+          "status": 200
+        },
+        {
+          "path": "/lab/style.css",
+          "status": 200
+        },
+        {
+          "path": "/manifest.webmanifest",
+          "status": 200
+        },
+        {
+          "path": "/shell-manifest.json",
+          "status": 200
+        },
+        {
+          "path": "/assets/panel-CdgPcVVR.js",
+          "status": 200
+        },
+        {
+          "path": "/assets/panel-BMS2HD6C.css",
+          "status": 200
+        },
+        {
+          "path": "/sw.js",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [
+        "[JavaScript Error: \"Content-Security-Policy: The page’s settings blocked WebAssembly (script-src) from being executed because it violates the following directive: “script-src 'self'” (Missing 'wasm-unsafe-eval' or 'unsafe-eval')\" {file: \"http://127.0.0.1:36863/assets/panel-CdgPcVVR.js\" line: 1}]"
+      ],
+      "offOriginRequests": [],
+      "screenshots": [
+        {
+          "file": "firefox-install-help-en.png",
+          "sha256": "afbe3ff8873089c5173f15bc4c147af246f79d41ddaf4d1cbedc144e94f889a6"
+        },
+        {
+          "file": "firefox-install-help-th.png",
+          "sha256": "167d90cb08aca5984211aa146900dd24807975143ffcac063d0b406aae375737"
+        },
+        {
+          "file": "firefox-diagnostics-390x844.png",
+          "sha256": "0dc7acfd40f019affefa2e230c18d9469b8a0eefb2717ee93db2a0c78b13e973"
+        },
+        {
+          "file": "firefox-diagnostics-844x390.png",
+          "sha256": "f2f561b26f0da7b2083424647af6285746ff4f45f5518b614c7286a503d5c099"
+        },
+        {
+          "file": "firefox-diagnostics-1024x1366.png",
+          "sha256": "78a901fd1aa5fad0d74711ab0f291245e034620950c363933126af927e813257"
+        },
+        {
+          "file": "firefox-diagnostics-th.png",
+          "sha256": "2ef522412656de8cee9f3d64d3830a2c9f93feedccc820e395609a976a4744c8"
+        },
+        {
+          "file": "firefox-failure.png",
+          "sha256": "c10290bdfd8242a7f5f4d7c31157f72227c115900ea1a59402904bba76290a90"
+        }
+      ],
+      "startedAt": "2026-12-12T17:42:31.146Z",
+      "launch": {
+        "headless": true,
+        "ignoreHTTPSErrors": false,
+        "securityBypassFlags": [],
+        "persistentProfile": "new disposable task-owned directory",
+        "executablePath": "/workspace/scratch/42faeb953c7a/web-test-tools/browsers/firefox-1538/firefox/firefox"
+      },
+      "version": "153.0",
+      "capabilities": {
+        "capabilities": {
+          "snapshot": {
+            "schema": 1,
+            "secureContext": true,
+            "crossOriginIsolated": false,
+            "apiExposed": {
+              "serviceWorker": true,
+              "indexedDB": true,
+              "storageEstimate": true,
+              "storagePersisted": true,
+              "storagePersist": true,
+              "opfsDirectory": true,
+              "webAssembly": true,
+              "worker": true,
+              "webGPU": false,
+              "webGL": true,
+              "webGL2": true,
+              "sharedArrayBuffer": false,
+              "webAudio": true,
+              "gamepad": true,
+              "pointerEvents": true,
+              "touchCapability": false,
+              "visualViewport": true,
+              "fullscreen": true
+            },
+            "wasmSimd": "not_probed",
+            "wasiRuntime": "not_bundled",
+            "scope": "API exposure only; not a successful workload, physical input, graphics benchmark, permission or physical Safari/iOS installation result"
+          },
+          "checks": {
+            "wasm": {
+              "status": "blocked_or_failed",
+              "evidence": "API exists but the owned module was blocked or failed; the page CSP may prohibit WASM compilation",
+              "errorName": "CompileError"
+            },
+            "worker": {
+              "status": "passed",
+              "evidence": "A bundled same-origin Worker returned the fresh owned challenge and was terminated"
+            },
+            "webgl": {
+              "status": "unavailable",
+              "evidence": "The browser did not provide an owned 1×1 canvas context"
+            },
+            "webgl2": {
+              "status": "unavailable",
+              "evidence": "The browser did not provide an owned 1×1 canvas context"
+            }
+          }
+        },
+        "storagePolicy": {
+          "estimateScope": "Browser-reported approximate origin usage/quota, rounded to MiB; not free disk space or guaranteed capacity",
+          "estimate": {
+            "usageMiB": 0,
+            "quotaMiB": 498
+          },
+          "persisted": false,
+          "persistRequestAvailable": true
+        }
+      },
+      "write": {
+        "indexedDB": {
+          "status": "write_read_passed"
+        },
+        "opfsWrite": {
+          "status": "written"
+        },
+        "readback": {
+          "database": "wut-pwa-diagnostics-v1",
+          "opfsDirectory": "wut-pwa-diagnostics",
+          "indexedDB": {
+            "status": "present"
+          },
+          "opfs": {
+            "status": "present"
+          },
+          "markersMatch": true,
+          "createdAt": "2026-12-12T17:42:34.164Z",
+          "scope": "Owned diagnostic checkpoints only; no external-game/session isolation or persistence guarantee"
+        },
+        "nextStep": "Close/reopen or reload, then explicitly read the saved marker. This write alone is not restart proof."
+      },
+      "opfsSentinel": {
+        "supported": true,
+        "value": "owned-unrelated-c0a3f4c6-07fc-4c13-b93b-71987433119c"
+      },
+      "ownerReport": {
+        "file": "firefox-owner-report.json",
+        "sha256": "5277f8c7a60a145cf59b1a454f2e85c9fee9bbdf3342c99013b29faa7c9b8440"
+      },
+      "error": "Error: Timed out: diagnostic action persist\n    at wait (file:///workspace/scratch/42faeb953c7a/Wut-Browser-web-ios/web/tests/pwa-compat.mjs:24:9)\n    at async action (file:///workspace/scratch/42faeb953c7a/Wut-Browser-web-ios/web/tests/pwa-compat.mjs:71:3)\n    at async file:///workspace/scratch/42faeb953c7a/Wut-Browser-web-ios/web/tests/pwa-compat.mjs:231:38",
+      "assertions": 41,
+      "finishedAt": "2026-12-12T17:42:55.375Z"
+    },
+    {
+      "name": "webkit",
+      "status": "failed",
+      "requests": [
+        {
+          "path": "/",
+          "status": 200
+        },
+        {
+          "path": "/manifest.webmanifest",
+          "status": 200
+        },
+        {
+          "path": "/assets/main-DQ8ZvSND.js",
+          "status": 200
+        },
+        {
+          "path": "/assets/pwa-DxOtqaaS.js",
+          "status": 200
+        },
+        {
+          "path": "/assets/pwa-C48BFO3T.css",
+          "status": 200
+        },
+        {
+          "path": "/sw.js",
+          "status": 200
+        },
+        {
+          "path": "/assets/capability-worker-CSZ9B_br.js",
+          "status": 200
+        },
+        {
+          "path": "/assets/diagnostics-LQgYdaMk.js",
+          "status": 200
+        },
+        {
+          "path": "/assets/main-DQ8ZvSND.js",
+          "status": 200
+        },
+        {
+          "path": "/assets/panel-BMS2HD6C.css",
+          "status": 200
+        },
+        {
+          "path": "/assets/panel-CdgPcVVR.js",
+          "status": 200
+        },
+        {
+          "path": "/assets/pwa-C48BFO3T.css",
+          "status": 200
+        },
+        {
+          "path": "/assets/pwa-DxOtqaaS.js",
+          "status": 200
+        },
+        {
+          "path": "/diagnostics/",
+          "status": 200
+        },
+        {
+          "path": "/icons/icon-192.png",
+          "status": 200
+        },
+        {
+          "path": "/icons/icon-512.png",
+          "status": 200
+        },
+        {
+          "path": "/icons/icon-maskable-512.png",
+          "status": 200
+        },
+        {
+          "path": "/icons/icon.svg",
+          "status": 200
+        },
+        {
+          "path": "/",
+          "status": 200
+        },
+        {
+          "path": "/lab/",
+          "status": 200
+        },
+        {
+          "path": "/lab/playground.js",
+          "status": 200
+        },
+        {
+          "path": "/lab/style.css",
+          "status": 200
+        },
+        {
+          "path": "/manifest.webmanifest",
+          "status": 200
+        },
+        {
+          "path": "/shell-manifest.json",
+          "status": 200
+        },
+        {
+          "path": "/assets/panel-CdgPcVVR.js",
+          "status": 200
+        },
+        {
+          "path": "/assets/panel-BMS2HD6C.css",
+          "status": 200
+        },
+        {
+          "path": "/sw.js",
+          "status": 200
+        },
+        {
+          "path": "/diagnostics/",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "consoleErrors": [
+        "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.",
+        "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.",
+        "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.",
+        "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.",
+        "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.",
+        "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.",
+        "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.",
+        "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.",
+        "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.",
+        "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.",
+        "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.",
+        "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.",
+        "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.",
+        "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.",
+        "Failed to load resource: WebKit encountered an internal error",
+        "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy."
+      ],
+      "offOriginRequests": [],
+      "screenshots": [
+        {
+          "file": "webkit-install-help-en.png",
+          "sha256": "62b1bd58e9a4a459c2c29fe32499bed4135162cc4e50cf809e4b9e25979d607b"
+        },
+        {
+          "file": "webkit-install-help-th.png",
+          "sha256": "effa738a37d7e90d01be7f2d8e70694ecda98a30acda23111b17dc34685a2535"
+        },
+        {
+          "file": "webkit-diagnostics-390x844.png",
+          "sha256": "91fe16c15cad7577560f1582b1fbb88c91fe3aaac1aad2279f5f6e357230733d"
+        },
+        {
+          "file": "webkit-diagnostics-844x390.png",
+          "sha256": "285d8654eac96d503606f66e1cb5f49ccc1d3be9d54a8b997a886691ba8bd9e0"
+        },
+        {
+          "file": "webkit-diagnostics-1024x1366.png",
+          "sha256": "71616f616ca41d780994e710e131eb76f794c50cc063e6903c4d160c196cb6ee"
+        },
+        {
+          "file": "webkit-diagnostics-th.png",
+          "sha256": "2c65ad80f3ea9c0e54bb2560b0e45722acb7987acb0f0d46ed247511e6538fbd"
+        },
+        {
+          "file": "webkit-failure.png",
+          "sha256": "52e4f478a4ff335ea692aa65cf64658e259fea457a7936055d96f3e467f81d46"
+        }
+      ],
+      "startedAt": "2026-12-12T17:42:55.376Z",
+      "launch": {
+        "headless": true,
+        "ignoreHTTPSErrors": false,
+        "securityBypassFlags": [],
+        "persistentProfile": "new disposable task-owned directory",
+        "executablePath": "/workspace/scratch/42faeb953c7a/web-test-tools/browsers/webkit-2336/pw_run.sh"
+      },
+      "version": "26.5",
+      "capabilities": {
+        "capabilities": {
+          "snapshot": {
+            "schema": 1,
+            "secureContext": true,
+            "crossOriginIsolated": false,
+            "apiExposed": {
+              "serviceWorker": true,
+              "indexedDB": true,
+              "storageEstimate": false,
+              "storagePersisted": false,
+              "storagePersist": false,
+              "opfsDirectory": false,
+              "webAssembly": true,
+              "worker": true,
+              "webGPU": false,
+              "webGL": true,
+              "webGL2": true,
+              "sharedArrayBuffer": false,
+              "webAudio": true,
+              "gamepad": true,
+              "pointerEvents": true,
+              "touchCapability": false,
+              "visualViewport": true,
+              "fullscreen": true
+            },
+            "wasmSimd": "not_probed",
+            "wasiRuntime": "not_bundled",
+            "scope": "API exposure only; not a successful workload, physical input, graphics benchmark, permission or physical Safari/iOS installation result"
+          },
+          "checks": {
+            "wasm": {
+              "status": "blocked_or_failed",
+              "evidence": "API exists but the owned module was blocked or failed; the page CSP may prohibit WASM compilation",
+              "errorName": "CompileError"
+            },
+            "worker": {
+              "status": "passed",
+              "evidence": "A bundled same-origin Worker returned the fresh owned challenge and was terminated"
+            },
+            "webgl": {
+              "status": "passed",
+              "evidence": "Owned 1×1 context created and released; no renderer identity, game or performance measurement"
+            },
+            "webgl2": {
+              "status": "passed",
+              "evidence": "Owned 1×1 context created and released; no renderer identity, game or performance measurement"
+            }
+          }
+        },
+        "storagePolicy": {
+          "estimateScope": "Browser-reported approximate origin usage/quota, rounded to MiB; not free disk space or guaranteed capacity",
+          "estimate": {
+            "status": "unavailable"
+          },
+          "persisted": null,
+          "persistRequestAvailable": false
+        }
+      },
+      "write": {
+        "indexedDB": {
+          "status": "write_read_passed"
+        },
+        "opfsWrite": {
+          "status": "unavailable"
+        },
+        "readback": {
+          "database": "wut-pwa-diagnostics-v1",
+          "opfsDirectory": "wut-pwa-diagnostics",
+          "indexedDB": {
+            "status": "present"
+          },
+          "opfs": {
+            "status": "unavailable"
+          },
+          "markersMatch": null,
+          "createdAt": "2026-12-12T17:43:04.952Z",
+          "scope": "Owned diagnostic checkpoints only; no external-game/session isolation or persistence guarantee"
+        },
+        "nextStep": "Close/reopen or reload, then explicitly read the saved marker. This write alone is not restart proof."
+      },
+      "opfsSentinel": {
+        "supported": false
+      },
+      "ownerReport": {
+        "file": "webkit-owner-report.json",
+        "sha256": "c745c22c63d448b8d580a671009cafac44299b445021b424d3b0a15554e838f0"
+      },
+      "liveDocuments": {
+        "before": [
+          "0752f051-1ea2-43f1-93f5-d8592ac13a76",
+          "874fe878-cb6a-483f-bfdc-9671557cb062"
+        ],
+        "after": [
+          "0752f051-1ea2-43f1-93f5-d8592ac13a76",
+          "874fe878-cb6a-483f-bfdc-9671557cb062"
+        ],
+        "sameMainDocument": true
+      },
+      "afterReload": {
+        "database": "wut-pwa-diagnostics-v1",
+        "opfsDirectory": "wut-pwa-diagnostics",
+        "indexedDB": {
+          "status": "present"
+        },
+        "opfs": {
+          "status": "unavailable"
+        },
+        "markersMatch": null,
+        "createdAt": "2026-12-12T17:43:04.952Z",
+        "scope": "Owned diagnostic checkpoints only; no external-game/session isolation or persistence guarantee"
+      },
+      "afterBrowserRestart": {
+        "database": "wut-pwa-diagnostics-v1",
+        "opfsDirectory": "wut-pwa-diagnostics",
+        "indexedDB": {
+          "status": "present"
+        },
+        "opfs": {
+          "status": "unavailable"
+        },
+        "markersMatch": null,
+        "createdAt": "2026-12-12T17:43:04.952Z",
+        "scope": "Owned diagnostic checkpoints only; no external-game/session isolation or persistence guarantee"
+      },
+      "restartScope": "Closed the entire disposable persistent context/browser and launched it again; no storageState import, no install/OS-reboot/lifecycle guarantee",
+      "invalidCheckpoint": {
+        "status": "blocked_or_failed",
+        "errorName": "DataError"
+      },
+      "removal": {
+        "indexedDB": {
+          "status": "checkpoint_removed_or_absent"
+        },
+        "opfs": {
+          "status": "absent_or_unavailable"
+        },
+        "readback": {
+          "database": "wut-pwa-diagnostics-v1",
+          "opfsDirectory": "wut-pwa-diagnostics",
+          "indexedDB": {
+            "status": "absent"
+          },
+          "opfs": {
+            "status": "unavailable"
+          },
+          "markersMatch": null,
+          "createdAt": null,
+          "scope": "Owned diagnostic checkpoints only; no external-game/session isolation or persistence guarantee"
+        },
+        "scope": "Removed only the exact diagnostic IDB key and OPFS checkpoint file; no database, origin, cache, cookie or game cleanup"
+      },
+      "error": "page.goto: WebKit encountered an internal error\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:43539/diagnostics/?lang=th\", waiting until \"domcontentloaded\"\u001b[22m\n\n    at /workspace/scratch/42faeb953c7a/Wut-Browser-web-ios/web/tests/pwa-compat.mjs:264:18",
+      "assertions": 56,
+      "finishedAt": "2026-12-12T17:43:06.941Z"
+    }
+  ],
+  "syntheticContextCases": [
+    {
+      "modes": [
+        "browser"
+      ],
+      "legacy": null,
+      "fullscreen": false,
+      "observed": {
+        "displayMode": "browser",
+        "runningAsApp": false,
+        "legacyStandalone": null,
+        "fullscreenElement": false,
+        "installationElsewhere": "unknown"
+      },
+      "scope": "Pure signal mapping; not installed-app or device evidence"
+    },
+    {
+      "modes": [
+        "browser"
+      ],
+      "legacy": false,
+      "fullscreen": true,
+      "observed": {
+        "displayMode": "browser",
+        "runningAsApp": false,
+        "legacyStandalone": false,
+        "fullscreenElement": true,
+        "installationElsewhere": "unknown"
+      },
+      "scope": "Pure signal mapping; not installed-app or device evidence"
+    },
+    {
+      "modes": [
+        "fullscreen"
+      ],
+      "legacy": false,
+      "fullscreen": true,
+      "observed": {
+        "displayMode": "fullscreen",
+        "runningAsApp": false,
+        "legacyStandalone": false,
+        "fullscreenElement": true,
+        "installationElsewhere": "unknown"
+      },
+      "scope": "Pure signal mapping; not installed-app or device evidence"
+    },
+    {
+      "modes": [
+        "standalone"
+      ],
+      "legacy": null,
+      "fullscreen": false,
+      "observed": {
+        "displayMode": "standalone",
+        "runningAsApp": true,
+        "legacyStandalone": null,
+        "fullscreenElement": false,
+        "installationElsewhere": "unknown"
+      },
+      "scope": "Pure signal mapping; not installed-app or device evidence"
+    },
+    {
+      "modes": [
+        "minimal-ui"
+      ],
+      "legacy": null,
+      "fullscreen": false,
+      "observed": {
+        "displayMode": "minimal-ui",
+        "runningAsApp": true,
+        "legacyStandalone": null,
+        "fullscreenElement": false,
+        "installationElsewhere": "unknown"
+      },
+      "scope": "Pure signal mapping; not installed-app or device evidence"
+    },
+    {
+      "modes": [
+        "window-controls-overlay"
+      ],
+      "legacy": null,
+      "fullscreen": false,
+      "observed": {
+        "displayMode": "window-controls-overlay",
+        "runningAsApp": true,
+        "legacyStandalone": null,
+        "fullscreenElement": false,
+        "installationElsewhere": "unknown"
+      },
+      "scope": "Pure signal mapping; not installed-app or device evidence"
+    },
+    {
+      "modes": [
+        "browser"
+      ],
+      "legacy": true,
+      "fullscreen": false,
+      "observed": {
+        "displayMode": "browser",
+        "runningAsApp": true,
+        "legacyStandalone": true,
+        "fullscreenElement": false,
+        "installationElsewhere": "unknown"
+      },
+      "scope": "Pure signal mapping; not installed-app or device evidence"
+    },
+    {
+      "modes": [],
+      "legacy": null,
+      "fullscreen": false,
+      "observed": {
+        "displayMode": "unknown",
+        "runningAsApp": false,
+        "legacyStandalone": null,
+        "fullscreenElement": false,
+        "installationElsewhere": "unknown"
+      },
+      "scope": "Pure signal mapping; not installed-app or device evidence"
+    },
+    {
+      "modes": [
+        "standalone",
+        "fullscreen"
+      ],
+      "legacy": true,
+      "fullscreen": true,
+      "observed": {
+        "displayMode": "standalone",
+        "runningAsApp": true,
+        "legacyStandalone": true,
+        "fullscreenElement": true,
+        "installationElsewhere": "unknown"
+      },
+      "scope": "Pure signal mapping; not installed-app or device evidence"
+    }
+  ],
+  "dist": [
+    {
+      "path": "_headers",
+      "sha256": "27dd9b2c8e155978611f314bd64b912f5f7e7fb4fbc53e1088b6bf52fc7c7238"
+    },
+    {
+      "path": "assets/capability-worker-CSZ9B_br.js",
+      "sha256": "62f89b135848726d9ea97d398b6f00e407d1bf6a741ec4d25e5955f99bcfad3a"
+    },
+    {
+      "path": "assets/diagnostics-LQgYdaMk.js",
+      "sha256": "4455940f5273fe9a26674bede658eb7810a3cb5de05eb5ef7d9fb515d0bff5fe"
+    },
+    {
+      "path": "assets/main-DQ8ZvSND.js",
+      "sha256": "a518a8ca4fb0496db9aa3b770d1a6ddbfff7b959a8f0dcae6303d3ac08bec223"
+    },
+    {
+      "path": "assets/panel-BMS2HD6C.css",
+      "sha256": "3740f364423277542627f10630e96ae7536c946dbfec95e1b0d5f7578feddda7"
+    },
+    {
+      "path": "assets/panel-CdgPcVVR.js",
+      "sha256": "33a74f37f1302e4c10f0bf539f0ac4616c18837a4c848b3d6fb028d4bfcc6c33"
+    },
+    {
+      "path": "assets/pwa-C48BFO3T.css",
+      "sha256": "3c183e95f7ec069e18e35d6308e52f0cd4d504550efef3a5f0b8b7e860cfb9ab"
+    },
+    {
+      "path": "assets/pwa-DxOtqaaS.js",
+      "sha256": "dc4efa97bda84bbcb0eded498cc8f37627c616ef968dbb2a46b796aa3608d359"
+    },
+    {
+      "path": "diagnostics/index.html",
+      "sha256": "f2e422287000d3b1fd582bcbc9a929eb648458351ef080cbad6888c5eb291853"
+    },
+    {
+      "path": "icons/icon-192.png",
+      "sha256": "f6477296e940128706e69066a2c81d160719adda48878493b2bd859e72bec77e"
+    },
+    {
+      "path": "icons/icon-512.png",
+      "sha256": "7091854adf8c83a8a52eacfcde9b9ebd3fa01467f3cd87a54b66de1879046787"
+    },
+    {
+      "path": "icons/icon-maskable-512.png",
+      "sha256": "782869ba871ba062e3da147e1cefc84ff928f30dbf6672fbfa749cbc0e86500f"
+    },
+    {
+      "path": "icons/icon.svg",
+      "sha256": "cfec182dd3b1b7bb024539a265c774ca0c975021ccc6d163aaee550c5a0f177b"
+    },
+    {
+      "path": "index.html",
+      "sha256": "a36744dce5d3f869d53fc75dbc040e729156ca86e8671e446a9c13eb06e95776"
+    },
+    {
+      "path": "lab/index.html",
+      "sha256": "15784819f8ac2c933fbec320ae303ff3bf699eed560ef09581e4711a3e21d1c8"
+    },
+    {
+      "path": "lab/playground.js",
+      "sha256": "94f743d22efffabb6dcbe728d6f31652d90a7aec8c7f46d201815f5df6cb0ac9"
+    },
+    {
+      "path": "lab/style.css",
+      "sha256": "2416a7b78c1c3732e03f8499a6870e903a6773a17397449df77bc527a22f8a94"
+    },
+    {
+      "path": "manifest.webmanifest",
+      "sha256": "345c8cca0e2260322c808cfc6588d2794b4757c6698f8114eae2e9a803e19579"
+    },
+    {
+      "path": "shell-manifest.json",
+      "sha256": "ade197ac5f359e9f108abd8f70854492915afaef8b6885dbd48ab0dcc2d022eb"
+    },
+    {
+      "path": "sw.js",
+      "sha256": "d4871d53c055c40c7bfb761d0ee252421061229be69a661de091552f2bd8d475"
+    }
+  ],
+  "shellBuild": "ac2c9773f0dbad71ee38d9c6",
+  "assertions": 186,
+  "finishedAt": "2026-12-12T17:43:06.942Z"
+}
