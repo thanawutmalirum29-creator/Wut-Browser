@@ -29,6 +29,14 @@ CAPTURES = {
     "resource_warning": ("warning-cancel", "warning-accept", "warning-accepted"),
     "popup_return": ("popup-return-banner", "popup-returned", "external-explanation"),
 }
+SYSTEM_PHASES = {
+    "gaming": ("gaming-unremembered-tabs", "gaming-remembered-plain", "gaming-remembered-entry", "gaming-restored-entry"),
+    "adaptive": ("adaptive-with-tabs", "adaptive-plain"),
+}
+SYSTEM_PACKAGES = ("android", "com.android.systemui")
+SYSTEM_TITLE = "Viewing full screen"
+SYSTEM_DESCRIPTION = "To exit, swipe down from the top of your screen"
+SYSTEM_READ_COMMAND = "settings --user current get secure immersive_mode_confirmations"
 EXPLANATION = (
     "Open the game in your browser, then tap Google there and continue playing in that window. "
     "Close it to return to the original tab. Browser sign-in stays separate from Wut profiles. "
@@ -189,11 +197,11 @@ def labels(root, required, description):
     require(all(has_label(root, label) for label in required), f"Missing actual rendered labels: {description}")
 
 
-def capture_pair(evidence, relative, expected, description):
+def capture_pair(evidence, relative, expected, description, *, require_app=True):
     """Use only fixed collector paths; manifest values cannot select arbitrary files."""
     require(expected == {"hierarchy": f"files/{relative}.xml", "screenshot": f"files/{relative}.png"},
             f"Wrong capture provenance: {description}")
-    if relative.startswith("gaming-controls/"):
+    if relative.startswith(("gaming-controls/", "system-fullscreen-notices/")):
         host = relative
     else:
         require(relative.startswith("adaptive-fullscreen-"), f"Unknown capture family: {description}")
@@ -206,7 +214,8 @@ def capture_pair(evidence, relative, expected, description):
         root = ET.parse(xml).getroot()
     except (ET.ParseError, OSError) as error:
         raise SystemExit(f"Invalid UI hierarchy: {description}: {error}") from error
-    require(root.tag == "hierarchy" and nodes(root), f"Capture contains no actual Wut hierarchy: {description}")
+    require(root.tag == "hierarchy" and (nodes(root) if require_app else list(root.iter("node"))),
+            f"Capture contains no required actual hierarchy: {description}")
     data = png.read_bytes()
     require(len(data) >= 33 and data.startswith(b"\x89PNG\r\n\x1a\n") and data[12:16] == b"IHDR",
             f"Invalid screenshot: {description}")
@@ -220,6 +229,116 @@ def exact_capture_files(folder, stems):
     expected = {stem + extension for stem in stems for extension in (".xml", ".png")}
     observed = {str(path.relative_to(folder)) for path in folder.rglob("*") if path.suffix in (".xml", ".png")}
     require(observed == expected, f"Capture set differs from the required source contract: {folder}")
+
+
+def system_notice_record(row, phase):
+    """Check a one-shot OS acknowledgement separately from the application's exact actions."""
+    require(isinstance(row, dict) and row.get("status") == "passed" and row.get("phase") == phase
+            and not any(key in row for key in ("failure", "cleanupFailure")),
+            f"Missing passed Android tutorial observation: {phase}")
+    require(row.get("settingReadCommand") == SYSTEM_READ_COMMAND
+            and row.get("settingBefore") in ("null", "confirmed") and row.get("settingAfter") == "confirmed"
+            and type(row.get("settingReadCount")) is int and row["settingReadCount"] >= 2
+            and row.get("settingWritePerformed") is False and row.get("actionsReplayed") is False,
+            f"Android tutorial confirmation was not a read-only, confirmed observation: {phase}")
+    flags(row, ("noticeAbsentAfter", "settingConfirmedBeforeAppAssertions"), phase)
+    require(row.get("uiAutomatorIdleTimeoutMs") == 1000 and row.get("waitTimeoutMs") == 15000
+            and row.get("pollIntervalMs") == 100 and row.get("waitScope") == "starting_new_observation_attempts"
+            and type(row.get("elapsedMs")) is int and row["elapsedMs"] >= 0,
+            f"Android tutorial observation bounds changed: {phase}")
+    retries = row.get("observerRetries")
+    require(isinstance(retries, list), f"Missing Android tutorial observation retries: {phase}")
+    for item in retries:
+        require(isinstance(item, dict) and type(item.get("staleObservation")) is int
+                and 1 <= item["staleObservation"] < 5
+                and type(item.get("elapsedSinceFirstStaleMs")) is int
+                and 0 <= item["elapsedSinceFirstStaleMs"] < 5000,
+                f"Android tutorial retried observations outside the successful contract: {phase}")
+    recorded, captured = row.get("actions"), row.get("captures")
+    require(isinstance(recorded, list) and len(recorded) <= 1 and isinstance(captured, dict),
+            f"Android tutorial input was repeated or unrecorded: {phase}")
+    if not recorded:
+        require(row.get("outcome") == "already_confirmed" and row["settingBefore"] == "confirmed" and captured == {},
+                f"An unconfirmed tutorial cannot be skipped merely because Wut was initially visible: {phase}")
+        return None
+    action = recorded[0]
+    require(row.get("outcome") == "acknowledged" and row["settingBefore"] == "null"
+            and set(captured) == {"before", "after"} and isinstance(action, dict),
+            f"Missing conditional before/after tutorial evidence: {phase}")
+    package = action.get("packageName")
+    require(package in SYSTEM_PACKAGES and action.get("titleResourceId") == f"{package}:id/immersive_cling_title"
+            and action.get("descriptionResourceId") == f"{package}:id/immersive_cling_description"
+            and action.get("buttonResourceId") == f"{package}:id/ok"
+            and action.get("title") == SYSTEM_TITLE and action.get("description") == SYSTEM_DESCRIPTION
+            and action.get("label") == "Got it" and action.get("className") == "android.widget.Button",
+            f"Tutorial action was not scoped to either actually observed Android OS panel: {phase}")
+    bounds = action.get("bounds")
+    require(isinstance(bounds, list) and len(bounds) == 4 and all(type(value) is int for value in bounds)
+            and bounds[0] >= 0 and bounds[1] >= 0 and bounds[2] > bounds[0] and bounds[3] > bounds[1]
+            and action.get("action") == "tap" and action.get("purpose") == "acknowledge observed Android fullscreen education"
+            and action.get("enabled") is True and action.get("clickable") is True
+            and action.get("delivered") is True and action.get("replayed") is False,
+            f"Tutorial input did not use a single enabled visible OS button: {phase}")
+    return action
+
+
+def system_fullscreen_notices(evidence, rows, family):
+    phases = SYSTEM_PHASES[family]
+    require(isinstance(rows, list) and len(rows) == len(phases),
+            f"Every fullscreen entry requires an Android tutorial observation: {family}")
+    digests, stems, count = {}, [], 0
+    for index, (phase, row) in enumerate(zip(phases, rows)):
+        action = system_notice_record(row, phase)
+        if index:
+            require(row["settingBefore"] == "confirmed", "Fullscreen education cannot be reset or acknowledged repeatedly")
+        if action is None:
+            continue
+        count += 1
+        roots = {}
+        for state in ("before", "after"):
+            stem = f"{phase}-{state}"
+            roots[state], hashes = capture_pair(evidence, f"system-fullscreen-notices/{stem}",
+                row["captures"][state], f"Android tutorial/{stem}", require_app=state == "after")
+            digests.update(hashes)
+            stems.append(stem)
+        before = roots["before"]
+        package = action["packageName"]
+        parents = {child: parent for parent in before.iter() for child in parent}
+        def exact(resource, text):
+            matches = [node for node in before.iter("node") if node.get("package") == package
+                       and node.get("resource-id") == resource and node.get("text") == text and xml_bounds(node)]
+            require(len(matches) == 1, f"Missing unique observed OS tutorial node: {phase}: {resource}")
+            return matches[0]
+        title = exact(action["titleResourceId"], SYSTEM_TITLE)
+        description = exact(action["descriptionResourceId"], SYSTEM_DESCRIPTION)
+        button = exact(action["buttonResourceId"], "Got it")
+        require(parents.get(title) is not None and parents.get(title) is parents.get(description)
+                and parents.get(title) is parents.get(button) and button.get("enabled") == button.get("clickable") == "true"
+                and button.get("class") == "android.widget.Button",
+                f"Acknowledgement was not the real button in the same observed Android tutorial: {phase}")
+        left, top, right, bottom = xml_bounds(button)
+        x = (action["bounds"][0] + action["bounds"][2]) // 2
+        y = (action["bounds"][1] + action["bounds"][3]) // 2
+        require(left <= x < right and top <= y < bottom, f"OS acknowledgement tap is outside its captured button: {phase}")
+        require(not any(node.get("package") in SYSTEM_PACKAGES and node.get("resource-id") in (
+            f'{node.get("package")}:id/immersive_cling_title', f'{node.get("package")}:id/immersive_cling_description')
+            for node in roots["after"].iter("node")), f"Android fullscreen tutorial remains after acknowledgement: {phase}")
+    require(count <= 1, f"Repeated physical acknowledgement of Android fullscreen education: {family}")
+    folder = evidence / "system-fullscreen-notices"
+    if folder.exists():
+        require(folder.is_dir() and not folder.is_symlink(), "Invalid Android tutorial capture directory")
+        all_phases = tuple(phase for group in SYSTEM_PHASES.values() for phase in group)
+        observed = {str(path.relative_to(folder)) for path in folder.rglob("*") if path.suffix in (".xml", ".png")}
+        require(all(name in {f"{phase}-{state}{ext}" for phase in all_phases for state in ("before", "after")
+                             for ext in (".xml", ".png")} for name in observed), "Unexpected Android tutorial capture path")
+        owned = {name for name in observed if any(name.startswith(phase + "-") for phase in phases)}
+        require(owned == {stem + ext for stem in stems for ext in (".xml", ".png")},
+                f"Android tutorial capture files disagree with its actual acknowledgements: {family}")
+    else:
+        require(not stems, f"Missing observed Android tutorial captures: {family}")
+    return {"status": "passed", "phases": list(phases), "systemPhysicalActions": count,
+            "settingWritePerformed": False, "capturePairs": len(stems), "captureSha256": digests,
+            "scope": "Android fullscreen education only; Wut control actions and assertions are checked separately"}
 
 
 def observation(value, *, url, label, opener=None):
@@ -347,7 +466,8 @@ def validate_return(row, roots):
     require(popup["tabId"] != before["tabId"] and popup["documentId"] != before["documentId"]
             and popup["viewIdentity"] != before["viewIdentity"]
             and row.get("popupOpenerId") == before["tabId"] and row.get("popupProfileId") == "Default"
-            and row.get("retainedProfileUrl") == url and row.get("externalStartUrl") == origin + "/"
+            and row.get("retainedProfileUrlBeforePopup") == row.get("retainedProfileUrl") == url
+            and row.get("externalStartUrl") == origin + "/"
             and row.get("nativeReturnControl") == "Back to site", "Popup opener, profile or public return URL changed")
     flags(row, ("returnedToExactOpener", "sameOpenerViewAndDocument", "externalConfirmationCancelled"), "popup native return")
     require(row.get("renderedExplanation") == EXPLANATION and row.get("externalBrowserLaunched") is False
@@ -403,6 +523,8 @@ def validate_gaming(evidence: Path, actual: dict):
         if key != "popup_return":
             require(row.get("fixtureUrl") == FIXTURE, f"Wrong bundled fixture: {key}")
         action_count += actions(row, key)
+        if key != "fullscreen_choice":
+            require(row.get("systemFullscreenNotices") == [], f"Unexpected OS tutorial acknowledgement outside fullscreen: {key}")
         captured = row.get("captures")
         require(isinstance(captured, dict) and set(captured) == set(CAPTURES[key]), f"Missing/extra capture manifests: {key}")
         roots = {}
@@ -410,9 +532,11 @@ def validate_gaming(evidence: Path, actual: dict):
             roots[name], hashes = capture_pair(evidence, f"gaming-controls/{key}-{name}", captured[name], f"{key}/{name}")
             digests.update(hashes)
         summaries[key] = {"fullscreen_choice": validate_fullscreen, "resource_warning": validate_warning, "popup_return": validate_return}[key](row, roots)
+    system = system_fullscreen_notices(evidence, rows["fullscreen_choice"].get("systemFullscreenNotices"), "gaming")
     return {"status": "passed", "outputVersion": 1, **provider, "webViewProvider": observed_provider,
             "hostProviderCheck": host_provider(evidence, observed_provider), "cases": summaries,
             "actualRequiredTests": len(GAMING_CASES), "physicalActions": action_count, "actionReplayObserved": False,
+            "physicalActionScope": "Wut application controls only", "systemFullscreenNotices": system,
             "capturePairs": 10, "captureSha256": digests, "originalSessionRestored": True,
             "finalDurableJournalPreserved": True, "externalBrowserLaunched": False, "visualReviewRequired": True,
             "evidenceSha256": hashlib.sha256((evidence / "gaming-controls-evidence.json").read_bytes()).hexdigest()}
@@ -426,6 +550,7 @@ def validate_adaptive(evidence: Path, actual: dict):
     for key in ADAPTIVE_CASES.values():
         passed(metrics.get(key), key)
     fullscreen = metrics["fullscreen_modes"]
+    system = system_fullscreen_notices(evidence, fullscreen.get("systemFullscreenNotices"), "adaptive")
     require(fullscreen.get("method") == "fullscreenWithTabsSwitchesLiveDocumentsAndPlainModeHidesControls"
             and fullscreen.get("modesObserved") == ["WITH_TABS", "PLAIN"]
             and fullscreen.get("multiProfileSupported") is True and fullscreen.get("uiAutomatorIdleTimeoutMs") == 1000,
@@ -478,7 +603,8 @@ def validate_adaptive(evidence: Path, actual: dict):
             "Fullscreen setting and independent mapping were not saved and restored with the required scope")
     return {"status": "passed", **provider, "actualRequiredTests": len(ADAPTIVE_CASES),
             "fullscreen": {"status": "passed", "modes": ["WITH_TABS", "PLAIN"], "liveDocumentsPreserved": 2,
-                           "selectedFromStrip": fullscreen["selectedFromStrip"], "zoomSettingsDisabled": True},
+                           "selectedFromStrip": fullscreen["selectedFromStrip"], "zoomSettingsDisabled": True,
+                           "systemFullscreenNotices": system},
             "lazyAdmission": {"status": "passed", "independentMetadataProfiles": profiles,
                               "residentBefore": 1, "residentAfterConsent": 2, "nextRequestRequiresNewConsent": True,
                               "documentPreservationProof": "Mandatory JUnit assertions; compact lazy-admission JSON records their outcome"},

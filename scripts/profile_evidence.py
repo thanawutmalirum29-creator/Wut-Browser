@@ -214,12 +214,32 @@ def validate_zoom(evidence, row):
     require(row.get("inputSource") == "UiAutomation.injectInputEvent SOURCE_TOUCHSCREEN"
             and row.get("pagePreventedDefault") is False and row.get("sameNativeProfileViewAndDocument") is True,
             "Zoom test must use native touch input without suppressing page gestures")
+    frame = row.get("frameCheckpoint", {})
+    require(frame.get("method") == "WebView.postVisualStateCallback"
+            and type(frame.get("requestedId")) is int and frame["requestedId"] > 0
+            and type(frame.get("completedId")) is int and frame["completedId"] == frame["requestedId"]
+            and frame.get("selectedAttachedView") is True,
+            "Native input must follow the actual selected WebView's acknowledged visual frame")
     before, pinch, double_tap = (row.get(key, {}) for key in ("before", "pinch", "doubleTap"))
     initial = before.get("viewportScale")
     require(type(initial) in (int, float) and math.isfinite(initial) and initial > 0,
             "Initial viewport scale is unavailable")
     document = before.get("documentId")
     require(isinstance(document, str) and document, "Zoom fixture document identity is unavailable")
+    for key, observation in (("geometryBefore", before), ("geometryAfterPinch", pinch),
+                             ("geometryAfterDoubleTap", double_tap)):
+        geometry = row.get(key, {})
+        native_view = geometry.get("nativeView", {})
+        geometry_scale = geometry.get("viewport", {}).get("scale")
+        observation_scale = observation.get("viewportScale")
+        require(geometry.get("documentId") == document and geometry.get("href") == FIXTURE
+                and type(geometry_scale) in (int, float) and math.isfinite(geometry_scale)
+                and type(observation_scale) in (int, float) and math.isfinite(observation_scale)
+                and abs(geometry_scale - observation_scale) <= 0.01
+                and native_view.get("selectedTab") == row["tabId"] and native_view.get("shown") is True
+                and native_view.get("windowFocus") is True
+                and all(native_view.get(name) is False for name in ("supportZoom", "builtInZoomControls", "displayZoomControls")),
+                f"Input target, native zoom policy, or observed viewport changed: {key}")
     require(before.get("events") == [], "Input observations must start with an empty owned event list")
     for label, observation in (("before", before), ("pinch", pinch), ("doubleTap", double_tap)):
         scale = observation.get("viewportScale")

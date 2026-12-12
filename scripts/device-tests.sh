@@ -63,11 +63,18 @@ collect_suite() {
       copy_private "files/independent-zoom-$label.$extension" "$out/independent-zoom/$label.$extension" || true
     done
   done
-  for label in with-tabs plain; do
+  for label in with-tabs plain failure; do
     for extension in png xml; do
       copy_private "files/adaptive-fullscreen-$label.$extension" "$out/adaptive-fullscreen/$label.$extension" || true
     done
   done
+  if timeout 10s adb shell run-as dev.wut.browser test -d files/system-fullscreen-notices >/dev/null 2>&1; then
+    if timeout 30s adb exec-out run-as dev.wut.browser tar -cf - files/system-fullscreen-notices \
+      > "$out/system-fullscreen-notices.tar" 2> "$out/system-fullscreen-notices-copy-error.txt"; then
+      mkdir -p "$out/system-fullscreen-notices"
+      tar -xf "$out/system-fullscreen-notices.tar" -C "$out/system-fullscreen-notices" --strip-components=2
+    fi
+  fi
   if timeout 10s adb shell run-as dev.wut.browser test -d files/gaming-controls >/dev/null 2>&1; then
     if timeout 30s adb exec-out run-as dev.wut.browser tar -cf - files/gaming-controls \
       > "$out/gaming-controls.tar" 2> "$out/gaming-controls-copy-error.txt"; then
@@ -192,7 +199,10 @@ adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 adb shell run-as dev.wut.browser rm -f files/network-test-evidence.json files/device-test-evidence.json \
   files/localization-evidence.json files/profile-localization-evidence.json \
   files/independent-session-evidence.json files/profile-operation-evidence.json files/gaming-controls-evidence.json
-adb shell run-as dev.wut.browser rm -rf files/independent-session-metrics files/gaming-controls
+adb shell run-as dev.wut.browser rm -rf files/independent-session-metrics files/gaming-controls files/system-fullscreen-notices
+for label in with-tabs plain failure; do
+  adb shell run-as dev.wut.browser rm -f "files/adaptive-fullscreen-$label.xml" "files/adaptive-fullscreen-$label.png"
+done
 printf 'Wut Browser controlled upload fixture\nNo player data.\n' > "$out/wut-upload-fixture.txt"
 adb push "$out/wut-upload-fixture.txt" /sdcard/Download/wut-upload-fixture.txt
 python3 scripts/collect-process-metrics.py --out "$out/process-metrics" --interval-seconds 10 &
