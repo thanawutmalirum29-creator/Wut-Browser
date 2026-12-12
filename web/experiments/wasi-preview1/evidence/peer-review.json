@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "status": "read_only_source_review_passed",
+  "date": "2026-12-13",
+  "timezone": "Asia/Bangkok",
+  "reviewer": "runtime_adaptive_integration",
+  "scope": "Separate owned WASI Preview 1 console prototype only. Not part of frozen Web 0.2.0 build or deployment.",
+  "reviewMethod": "Read host, worker, session, module encoding/build fixture, UI, tests and README; inspected existing actual browser reports. No production edits or repeated tests by this reviewer.",
+  "sourceHashes": {
+    "README.md": "d06feb38f643f38d76ded84691253b1d40de6b00cd30c8a973f0060669505ac3",
+    "build-fixture.mjs": "67c18ac73c1d6c31acb0038eae6648814fcabdae00359594078844b656205c66",
+    "console-host.mjs": "3b09877390ef9d60743fa2a3e26994ca96c24b43c10634406507059e25d94268",
+    "hello.wasm": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+    "hello.wat": "3becace269e4b52ac0d78c329348602bb6e18a8a1563f4d8f21f8584e50facc6",
+    "index.html": "7e2d13f7d6bdcf44daf96974dabf33864b5679966e7071aea746c6eeb3720e5b",
+    "main.mjs": "7c4b2ae9ac03d634c4fb07fe6e6696ad210d520c3081c6d15aef271eb6d36ec1",
+    "program-manifest.mjs": "b4d04c859af5b9f39b44535492a91de6217779f1acbbb57d658bc529df55e0bf",
+    "session.mjs": "d70ceb6a72f325b63f53ffba097fb4b863cca5075d0922f305c4facbfdb1fb7b",
+    "style.css": "91127737f46ca8a5eee09baafd45c30e4836e08a419d8c133a09e07e464c5fa1",
+    "test-browser.mjs": "c30f7a02a555d8788a4a27a160cc9ec1697fa76da5685d9f61c5ccd74bf894b5",
+    "test-host.mjs": "54d94bdb76bec1bb11b0f20ade3840ee226d4a3c6f511011cbb21de84d6a8f6a",
+    "worker.mjs": "fab387a18096884dd5887a4723412380ee78e6dac08d7a79a73b7cd5bfddeca7"
+  },
+  "browserReport": {
+    "path": "report.json",
+    "sha256": "485b846cdb4450a959af770910cad9bab9f9fa39349df0a39d0ab3d428721e38",
+    "status": "passed",
+    "assertions": 128,
+    "engines": [
+      {
+        "engine": "chromium",
+        "version": "151.0.7922.34",
+        "assertions": 40,
+        "pageErrors": [],
+        "offOriginRequests": []
+      },
+      {
+        "engine": "firefox",
+        "version": "153.0",
+        "assertions": 40,
+        "pageErrors": [],
+        "offOriginRequests": []
+      },
+      {
+        "engine": "webkit",
+        "version": "26.5",
+        "assertions": 40,
+        "pageErrors": [],
+        "offOriginRequests": []
+      }
+    ]
+  },
+  "observations": [
+    "191-byte pinned module imports only fd_write and proc_exit; fixed one-page 65,536-byte linear memory is not a process RAM measurement.",
+    "All iovec spans, output quota and guest result pointer are validated before writes; combined stdout/stderr is bounded to 4 KiB.",
+    "Exact module length, SHA-256 and import list are checked before execution. The first-party fetch forbids redirects and omits credentials.",
+    "Guest imports grant console and exit only. Arbitrary program identifiers are rejected before Worker creation; guest filesystem and network are unavailable.",
+    "Per-command cancellation or requested deadline affects only that command Worker. Output is rendered with textContent.",
+    "Reviewed report records eight simultaneous actual Worker executions, cancellation isolation, corrupt/oversized binary rejection, a held fetch reaching its deadline and successful subsequent execution."
+  ],
+  "followUp": "Root clarified README and visible UI after review: the 15-second browser Timer may be delayed by background/OS suspension and is not a hard real-time CPU quota. The qualified 128-assertion rerun matches the current served resources. Only index.html differs among the eight served resources from the first browser receipt; functional modules are unchanged.",
+  "materialBlockers": [],
+  "limits": [
+    "Two-function console subset, not full WASI conformance or arbitrary application compatibility.",
+    "No APK, Roblox, external website session isolation or physical Safari/iOS qualification.",
+    "Dedicated JavaScript Workers are not an authority boundary for arbitrary hostile JavaScript; the prototype accepts only its pinned owned guest."
+  ]
+}
