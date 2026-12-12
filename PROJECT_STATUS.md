@@ -4,6 +4,16 @@
 
 ## สถานะล่าสุด — 13 ธันวาคม 2026 (Asia/Bangkok)
 
+### รับช่วงต่อ: แก้ตัวตรวจปุ่มเว็บใน API35 หลังรวม PR #5
+
+[PR #5](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/5) รวมแล้วที่ main `1ca8f4f3b9d9d46c5ef9512f14877ec329b54e63`; PR CI `49006764623` ผ่านทั้งสามงาน แต่ [exact-main CI 49010665795](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49010665795) พบ API35 ล้มเหลว 1 ข้อจาก35ข้อ (32ผ่าน/2ข้ามตาม capability) ขณะรอหา HTML button ก่อนส่ง gesture ไม่ใช่ผลล้มเหลวหลังเปิด popup Build ผ่าน และ canonical API37 ยังทำงาน ณ checkpoint นี้ ไม่ยกเลิกงานเดิมและยังไม่เปิด release gate
+
+ดาวน์โหลด artifact `16633525008` ผ่าน GitHub connector และตรวจ SHA256 `8cbd99a065d7f2f05df9b813ca7cc74c60cc5f7bd512eff49685a50dca4ce6f9` แล้ว ภาพต้นฉบับแสดงปุ่ม **Open owned popup** ชัดเจนบนเว็บทดสอบของเรา แต่ XML มีเพียง WebView root/title ไม่มี HTML descendants; native controls ของ Wut ยังอยู่ ผลเป็นความไม่ตรงกันระหว่างภาพกับ accessibility subtree บน WebView124 ไม่เพียงพอระบุว่าเป็นบั๊กภายใน provider หรือ Android cache และไม่มีการส่ง input ในเคสนี้
+
+แก้เฉพาะ test และตัวตรวจหลักฐาน: ใช้ visual-state checkpoint, DOM layout/hit-test ของปุ่มใน fixture ที่โครงการควบคุมเอง, แปลงพิกัด viewport และ root view เป็น screen coordinates จริง แล้วกดผ่าน UiDevice เพียงครั้งเดียว บันทึก `isTrusted`, user activation, document ID และตำแหน่ง input; เพิ่มภาพก่อนกด ส่วน popup/opener/session/native Back to site และคำอธิบาย external Google login ยังตรวจครบตามเดิม ไม่แก้ production/zoom, ไม่เรียก click/window.open ผ่าน JavaScript, ไม่เพิ่ม timeout และไม่ข้าม test
+
+Source review อิสระผ่านหลังแก้ root-to-screen mapping; local fixture-enabled Debug app และ AndroidTest APK build ผ่านรอบสุดท้าย24วินาที (5 tasksรันใหม่/68 up-to-date; Kotlin AndroidTest compile รันจริง) และ validator ปฏิเสธข้อมูลสังเคราะห์ผิด16กรณี การตรวจ validator นี้ **ไม่ใช่ผล Android device test** ต้องส่ง source สุดท้ายหลัง run เดิมจบ แล้วผ่าน full API35/37 บน main และ production-signed v0.1.2→v0.1.3 ก่อนเผยแพร่ ดู [หลักฐานและข้อจำกัด](docs/evidence/v0.1.3-main-api35-popup-observer.json) การส่งตรง main รอบนี้เป็นการแก้ test ที่ผ่าน peer review เพื่อให้รัน exact-main gate รอบเดียว ไม่มีการลดเงื่อนไข release
+
 ### Checkpoint ก่อน full CI รอบใหม่
 
 Native candidate ที่ตรวจ Build แล้วคือ local `eba01453e87bee0847137fef1e07efabf969a7c6` ส่งขึ้น PR #5 หลัง run เดิมจบครบทุกงานโดยไม่มีการยกเลิก ส่วน README และ Release Notes แก้ข้อความเก่าที่เคยอ้างปิดซูมให้ตรงกับ source จริงแล้ว การเปลี่ยนเอกสารนี้ไม่เปลี่ยน 66 native build inputs ของ v5 และไม่ใช้แทนผล device CI

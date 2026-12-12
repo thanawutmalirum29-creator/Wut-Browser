@@ -2,6 +2,8 @@
 
 อัปเดต 13 ธันวาคม 2026 (Asia/Bangkok) ตามคำสั่งเจ้าของโครงการ เลข Web version เป็นเป้าหมายที่ปรับได้ตามผลตรวจจริง ไม่ใช่การประกาศว่าฟีเจอร์พร้อมแล้ว
 
+Checkpoint Android ล่าสุด: PR #5 รวมที่ main `1ca8f4f3b9d9d46c5ef9512f14877ec329b54e63` แล้ว แต่ exact-main CI `49010665795` พบ WebView124 แสดงปุ่มของ fixture ในภาพแต่ไม่ส่ง HTML descendants ให้ accessibility ใน API35 จึงแก้เฉพาะตัวสังเกตปุ่มและตรวจ trusted physical gesture อย่างเข้มงวดหลัง peer review Build ของ test ใหม่ผ่านแล้ว; API35/37 บน source สุดท้ายและ signed upgrade ยังเป็นงานถัดไป ห้ามใช้ PR CI เก่าหรือ local compilation แทน release gate ดู [รายละเอียดพร้อม SHA256](docs/evidence/v0.1.3-main-api35-popup-observer.json)
+
 ## ลำดับที่ต้องรักษา
 
 1. Android v0.1.2 เผยแพร่ preview พร้อม signed APK และหลักฐาน in-place update แล้ว เก็บ release เดิม
