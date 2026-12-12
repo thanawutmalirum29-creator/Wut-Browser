@@ -120,3 +120,13 @@ The repository includes a KVM-backed Android emulator job in `.github/workflows/
 Before changing any pending row to passed, record the exact commit SHA, run URL, Android/WebView versions, test XML pass/fail/skip counts, device metric JSON and upgrade logs. Unsupported `MULTI_PROFILE`, clearing or renderer capabilities must remain explicit skips. CI engine tests and debug-signer upgrade tests must retain their scope; they do not automatically certify physical-device Wolvesville gameplay or production signing.
 
 The Release's final evidence may append a completed CI run here. A later result should update only the checks it actually exercised.
+
+## Initial KVM CI run — investigation record
+
+Run [48967744359](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48967744359), source `9f71e4d60276d726f759e1485452a3e157916cb3`, executed on Android 15/API 35 with WebView `124.0.6367.219`. The build/unit/lint/APK job passed. The ordinary instrumentation suite reported **13 tests, 10 passed, 3 skipped, 0 failures**: profile-specific clearing was unsupported, and the two upgrade phases are intentionally invoked separately. The four tab-count cases each performed 100 switches without replacing their live WebViews/documents. Renderer termination/recovery, profile isolation, split/rotation, metadata recreation, encrypted-storage integrity and engine ownership checks passed.
+
+The separate package-upgrade verification failed: its first Local Storage assertion read `null` after replacement. This remains a release gate until the corrected test is executed. A same-version process restart is being added before replacement to distinguish seed durability from update behavior; the four storage assertions are retained. The seed previously ended its instrumentation process shortly after writing browser storage, which is not an immediate on-disk durability guarantee.
+
+The Gradle Unified Test Platform uninstalled the tested app before the post-test evidence copy (`deletePackageX` in logcat). As a result, the first JSON evidence file contains a missing-file error, the post-test memory output has no running process, and its screenshot shows only the launch splash. **Those files are not RAM/CPU measurements or a rendered-app screenshot.** The collector is corrected to run the real AndroidJUnitRunner directly, preserve installation/data, retain failure/skip statuses and collect evidence before the upgrade phase.
+
+A later passing run must be identified explicitly below; this investigation record is not a substitute for it.
