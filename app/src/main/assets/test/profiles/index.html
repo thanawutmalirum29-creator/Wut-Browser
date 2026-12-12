@@ -4,13 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Owned independent-session fixture</title>
-  <style>body{background:#101520;color:#eef;font:16px sans-serif;padding:20px}button{font:inherit;padding:12px;margin:8px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style>
+  <style>body{background:#101520;color:#eef;font:16px sans-serif;padding:20px}button{font:inherit;padding:12px;margin:8px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere}#touch-surface{height:180px;margin:16px 0;border:2px solid #8ac;background:#182536;display:flex;align-items:center;justify-content:center;touch-action:auto}</style>
 </head>
 <body>
   <h1>Owned independent-session fixture</h1>
   <p>Controlled storage and worker checks. No player accounts or external requests.</p>
   <p id="document"></p>
   <button id="open-popup" type="button">Open owned popup</button>
+  <div id="touch-surface">Owned two-finger input surface</div>
   <pre id="result">Ready for an explicit test operation.</pre>
   <script src="fixture.js"></script>
 </body>

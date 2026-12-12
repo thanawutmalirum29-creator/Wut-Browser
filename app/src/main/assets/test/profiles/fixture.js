@@ -22,6 +22,28 @@
     window.__ownedPopup = window.open(target.href, '_blank');
   });
 
+  // Observe browser-delivered events without preventing defaults or changing touch behavior.
+  // The native WebView settings, rather than this fixture, must prevent viewport zoom.
+  const touchSurface = document.getElementById('touch-surface');
+  let inputEvents = [];
+  for (const type of ['touchstart', 'touchmove', 'touchend', 'touchcancel',
+    'pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'click', 'dblclick']) {
+    touchSurface.addEventListener(type, event => {
+      inputEvents.push({type, trusted: event.isTrusted, pointerId: event.pointerId ?? null,
+        pointerType: event.pointerType ?? null, touches: event.touches?.length ?? null,
+        scale: window.visualViewport?.scale ?? null, time: performance.now()});
+      if (inputEvents.length > 300) inputEvents.shift();
+    }, {passive: true});
+  }
+  window.profileInputFixture = {
+    reset() { inputEvents = []; },
+    read() {
+      return {events: inputEvents.slice(), viewportScale: window.visualViewport?.scale ?? null,
+        touchAction: getComputedStyle(touchSurface).touchAction,
+        defaultPreventedByFixture: false, documentId: window.profileDocumentId};
+    },
+  };
+
   function checkedMarker(value) {
     if (typeof value !== 'string' || !value || value.length > 160) throw new Error('invalid_owned_marker');
     return value;
