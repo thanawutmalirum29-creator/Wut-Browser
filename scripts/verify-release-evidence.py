@@ -70,6 +70,64 @@ def marker_values(record, label):
     return values[0]
 
 
+def validate_localization(evidence, actual):
+    require(actual.get(("dev.wut.browser.LocalizationDeviceTest",
+                        "persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations")) is True,
+            "Rendered English/Thai localization test must pass without a skip")
+    folder = evidence / "localization"
+    result = read_json(folder / "evidence.json")
+    require(result.get("status") == "passed" and result.get("originalSessionRestored") is True,
+            "Localization test or original-session restoration failed")
+    require(result.get("fixtureUrl") == "https://appassets.androidplatform.net/test/index.html"
+            and all(result.get(key) is False for key in ("externalNavigation", "networkProbeStarted", "proxyApplied")),
+            "Localization evidence must describe the owned fixture without a probe or route change")
+    rows = result.get("languages", [])
+    require(isinstance(rows, list) and len(rows) == 2 and {row.get("language") for row in rows} == {"en", "th"},
+            "Localization evidence must contain exactly English and Thai")
+    labels = {
+        "en": {"menu": {"Games & favorites", "Browser profiles", "Performance monitor",
+                        "Network & connection checks", "Settings & updates"},
+               "network": {"Network", "Connection", "Android network", "Android VPN", "Connection mode",
+                           "Follow Android · default", "Administrator-approved HTTP proxy", "Check the selected website"},
+               "supported": {"Proxy host or IP", "Port"},
+               "unsupported": {"This WebView does not support app proxy overrides. System networking remains available."}},
+        "th": {"menu": {"เกมและรายการโปรด", "โปรไฟล์เบราว์เซอร์", "ตรวจประสิทธิภาพ",
+                        "เครือข่ายและตรวจการเชื่อมต่อ", "ตั้งค่าและอัปเดต"},
+               "network": {"เครือข่าย", "สถานะการเชื่อมต่อ", "เครือข่าย Android", "VPN ของ Android", "โหมดการเชื่อมต่อ",
+                           "ตามการตั้งค่า Android · ค่าเริ่มต้น", "HTTP Proxy ที่ผู้ดูแลอนุญาต", "ตรวจการเชื่อมต่อเว็บไซต์ที่เลือก"},
+               "supported": {"ชื่อโฮสต์หรือ IP ของ Proxy", "พอร์ต"},
+               "unsupported": {"WebView รุ่นนี้ไม่รองรับการตั้ง Proxy ภายในแอป ยังใช้เครือข่ายตามระบบ Android ได้"}},
+    }
+    for row in rows:
+        language = row["language"]
+        require(row.get("status") == "passed" and row.get("persistedLanguage") == language
+                and row.get("restoredLanguage") == language, f"Persisted/restored locale did not pass: {language}")
+        require(row.get("sameDocumentAndWebView") is True and row.get("appliedMode") == "SYSTEM"
+                and row.get("probeStatus") == "IDLE", f"Localization changed the document or route: {language}")
+        supported = row.get("proxyOverrideSupported")
+        require(type(supported) is bool, f"Missing actual proxy capability: {language}")
+        explanation = "supported_manual_proxy_draft" if supported else "unsupported_proxy_override_system_available"
+        require(row.get("capabilityExplanation") == explanation, f"Wrong capability explanation: {language}")
+        expected = labels[language]
+        require(expected["menu"].issubset(set(row.get("renderedMenuLabels", []))), f"Missing rendered menu labels: {language}")
+        branch = expected["supported" if supported else "unsupported"]
+        require((expected["network"] | branch).issubset(set(row.get("renderedNetworkLabels", []))),
+                f"Missing rendered Network/capability labels: {language}")
+        for kind, suffix in (("menuCapture", "-menu"), ("networkCapture", "")):
+            metadata = row.get(kind, {})
+            for extension, field in (("xml", "hierarchy"), ("png", "screenshot")):
+                require(metadata.get(field) == f"files/localization-{language}{suffix}.{extension}",
+                        f"Wrong localization capture provenance: {language} {kind}")
+                capture = folder / f"{language}{suffix}.{extension}"
+                require(capture.is_file(), f"Missing localization capture: {capture}")
+                if extension == "xml":
+                    require(ET.parse(capture).getroot().find(".//node") is not None, f"Empty UI hierarchy: {capture}")
+                else:
+                    require(capture.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"), f"Invalid screenshot: {capture}")
+    return {"status": "passed", "languages": ["en", "th"], "originalSessionRestored": True,
+            "sdk": result.get("sdk"), "webViewVersion": result.get("webViewVersion"), "visualReviewRequired": True}
+
+
 def validate_evidence(evidence, source_sha, source_root):
     ordinary = summary(evidence / "android-tests.json")
     actual = cases(evidence / "android-tests.xml")
@@ -84,6 +142,7 @@ def validate_evidence(evidence, source_sha, source_root):
         require(package is not None and klass is not None, f"Cannot inventory Android test source: {path}")
         expected.update((f"{package[1]}.{klass[1]}", method) for method in methods)
     require(expected and set(actual) == expected, "Evidence must contain every Android test from this exact source")
+    localization = validate_localization(evidence, actual)
     network = read_json(evidence / "network-test-evidence.json")
     for method, key in NETWORK_CASES.items():
         require(actual.get(("dev.wut.browser.NetworkDeviceTest", method)) is True,
@@ -125,6 +184,7 @@ def validate_evidence(evidence, source_sha, source_root):
             and observations.get("afterVersionName") == "0.1.2" and observations.get("networkMode") == "SYSTEM"
             and observations.get("restoredTabCount") == 8, "Migration observations do not demonstrate v0.1.2 restoration")
     return {"fullSuite": ordinary, "requiredNetworkScenarios": sorted(NETWORK_CASES.values()),
+            "localization": localization,
             "sameSourceUpgrade": "passed_code_3_to_4", "actualSourceMigration": "passed_code_2_to_3",
             "baselineSource": BASELINE_SOURCE,
             "scope": "Exact-source debug instrumentation; production signer/install-r has a separate release gate"}
