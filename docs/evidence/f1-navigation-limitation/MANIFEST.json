@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "scope": "Explicit compact actual-f1 geometry diagnostic for release limitation evidence; no repeated test or product changes",
+  "files": [
+    {
+      "path": "README_TH_EN.md",
+      "bytes": 2761,
+      "sha256": "54097c54faab2ba409c66b93782242978683a458a608cb0984e9a52a73d3b12f"
+    },
+    {
+      "path": "chromium-landscape.png",
+      "bytes": 46224,
+      "sha256": "de1dd497b2cc29624645e319d3cb49d568cbfd51135385286bc1ac6df914e2ad"
+    },
+    {
+      "path": "inventory-binding.json",
+      "bytes": 11142,
+      "sha256": "ef40b000aed5bef0c49e6ca2d63ca028bab74dffd8cf7cca503008a36ca48f7d"
+    },
+    {
+      "path": "probe.mjs",
+      "bytes": 4702,
+      "sha256": "764123f0547cc04adae8bfc6c2b99d1c54a197e39442e8dbbbcb55237d1f40b8"
+    },
+    {
+      "path": "report.json",
+      "bytes": 45947,
+      "sha256": "9c764cfa4d108e237167cc22218b75bb7240d50dc15300abcd4656f7a248599d"
+    },
+    {
+      "path": "source/local-runtime-support.mjs",
+      "bytes": 10715,
+      "sha256": "709c6ff431e30c431c22e8c564d3c99ea0d6897c8d1a0d7bb9857615d5d8cde8"
+    },
+    {
+      "path": "source/local-runtime-tools-fixture.mjs",
+      "bytes": 2984,
+      "sha256": "7ae2ac9602fbc53e4b886aea992fbf1f5c58348a4ebfe88ba37ff01576ff9fec"
+    }
+  ],
+  "fileCount": 7,
+  "bytes": 124475
+}
