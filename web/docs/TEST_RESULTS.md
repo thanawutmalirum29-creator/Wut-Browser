@@ -1,8 +1,36 @@
-# Web 0.2.0 candidate acceptance — 13 December 2026
+# Web 0.2.0 preview acceptance — 13 December 2026
 
-The candidate shell **`2981ffb659953e247ba73067`** has local combined acceptance below. GitHub CI and live HTTPS promotion are separate pending gates. Every report is indexed with exact SHA-256 in [the evidence manifest](evidence/runtime-integration/manifest.json); prior failures and earlier checkpoint reports are retained.
+**The primary website is deployed and passed live acceptance.** [PR #7 CI 49017062468](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49017062468) passed all **5/5 jobs** at source `48473ddee336d0b4510f72700c93f7c4b26dc7e7`. The tested PR merge `be3e208fd0332caf4dd29a8af182ff51653e4e8f` and actual main merge `15812c74963aa6b8aca86dd3089c73c90b6b759a` have the same full tree, `6986b562e6175b0bc6d05862bb1066448de9d370`. Their Web tree is `5ba9b10b9fefd402f0df27ae3123e5234ffecc69`; product shell is **`b8d8d5df3e8be268ac7de208`**.
 
-| Current candidate check | Executed result | Scope |
+The independently downloaded CI artifacts contain **31 checked raw reports**. All **38 distribution files** match the reviewed build. These are actual final remote results; repeated common assertions within separate CI shards must not be added up as distinct user scenarios.
+
+| Final PR CI report | Chromium 151.0.7922.34 | Firefox 153 | Linux Playwright WebKit 26.5 |
+| --- | --- | --- | --- |
+| Owned runtime | 65 passed | 64 passed | 65 passed |
+| Retained Launcher/runtime integration | 25 passed | 25 passed | 25 passed |
+| Adaptive product UI, including native fullscreen entry/exit | 37 passed | 37 passed | 37 passed |
+| Adaptive policy and actual pressure diagnostic | 122 passed | 122 passed | 122 passed |
+| Owned Session lab | 535 passed | 535 passed | 535 passed |
+| Root/narrow-worker coexistence | 82 passed | 82 passed | 82 passed |
+| Real three-version update migration | 454 passed | 454 passed | 454 passed |
+
+The separate static lane passed product UI **124**, hosting **223**, PWA compatibility **172**, local-files core **306** and local-files UI **188** assertions across Chromium/Firefox, plus the actual storage and manual worker-lifecycle protocols. The dedicated WebKit PWA/file lane passed compatibility **87**, file core **125** and file UI **94** assertions. See the [exact gate bundle](../../docs/evidence/web-release-0.2.0/handoff.json), [runtime/PWA report verification](../../docs/evidence/web-release-0.2.0/runtime-pwa-verification.json) and [static artifact verification](../../docs/evidence/web-release-0.2.0/static-artifact-verification.json).
+
+## Current primary HTTPS acceptance
+
+Cloudflare deployment `252d12ae-f7d6-42da-834d-9bf7d546e0ad` succeeded from the exact main merge above. [The primary site](https://wut-browser-web.pages.dev/) passed **259 assertions** on **13 December 2026, 02:44:25–02:45:02 Asia/Bangkok**. The [immutable URL](https://252d12ae.wut-browser-web.pages.dev/) identifies that deployment. The live report SHA-256 is `8f06f4ae213c9f6b74d99410e2099750dec1ac6d68dd90a15742a18cde4ed967`.
+
+Chromium 151.0.7922.34 and Firefox 153 used strict TLS validation. All **37 HTTP resources** matched the qualified CI artifact; actual owned-game Workers/WASM, retained views, local binary files, saves, backup, offline reads and restored instances passed with no page errors or off-origin requests. The same-origin file checks and worker states are owned-fixture evidence, not external-game isolation. Cloud Browser separately performed an explicit 0.1.0 → 0.2.0 update with no iframe open and observed Thai/dark/Auto plus one saved item preserved.
+
+[Main push CI 49017891008](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49017891008) has observed failures in the Firefox runtime lane (hidden plain-fullscreen menu) and WebKit migration lane (`timeOrigin` observation differing by 1 ms while the document/token/frame identities remained the same). Root-cause review and the new static artifact binding are still in progress. These observations are not yet a diagnosed product or harness cause. The completed primary test uses the independently verified PR artifact whose tested full tree exactly equals the actual main merge; the later push run is not reported as passed, and the deployed preview is not labeled Stable.
+
+The final CI fixes preserve earlier failures: runs 49013794231 and 49014867834 exposed the sparse native-callback policy gap; run 49015807264 exercised the repaired policy but failed later fullscreen observation readiness. The final source waits for the real fullscreen event and layout predicate while retaining the original native transition and Worker-retention assertions. No failed run is relabeled as successful.
+
+## Historical integrated candidate `2981…`
+
+The earlier candidate shell **`2981ffb659953e247ba73067`** had the local combined acceptance below. Its CI and live HTTPS promotion were still pending at that checkpoint. These reports remain bound to those earlier bytes, not the deployed `b8d8…` shell. Every report is indexed with exact SHA-256 in [the evidence manifest](evidence/runtime-integration/manifest.json); prior failures and earlier checkpoint reports are retained.
+
+| Historical candidate check | Executed result | Scope |
 | --- | --- | --- |
 | Full retained game runtime | 192 assertions passed | Chromium 151.0.7922.34, Firefox 153, Linux WebKit 26.5 |
 | Launcher/runtime/file integration | 73 passed | Same three engines; retained documents and real downloads |
@@ -16,17 +44,17 @@ The candidate shell **`2981ffb659953e247ba73067`** has local combined acceptance
 | Current local file core/UI | 306/188 passed | Chromium/Firefox; previous unchanged module three-engine evidence431/281 retained separately |
 | Existing transactional storage and manual worker lifecycle | Passed both engines | All7 storage cases per engine and actual manual/failed/held update protocols |
 
-The combined `npm test` command exited0 against the current distribution. The prior full Session lab suite passed1,601 assertions on its unchanged source; the new224-assertion coexistence suite tests that lab integrated into this candidate. These counts overlap in feature coverage and are not a number of distinct user scenarios or a whole-project completion percentage.
+The combined `npm test` command exited0 against that historical distribution. The prior full Session lab suite passed1,601 assertions on its unchanged source; the224-assertion coexistence suite tested that lab integrated into that candidate. These counts overlap in feature coverage and are not a number of distinct user scenarios or a whole-project completion percentage.
 
 Physical iPhone/iPad, installed iOS PWA, macOS Safari, Edge, real Google login, sustained Wolvesville gameplay, audible device output and hardware gamepad operation remain **Not Tested/Not Verified**. WebKit automation is labeled separately. No current result demonstrates general APK/EXE execution, Roblox in Wut, independent external-game cookies, device-total RAM, GPU utilization or external-game FPS.
 
 ## Historical Web 0.1.0 evidence
 
-# Web Edition test results
+### First Web Edition test checkpoint
 
-Checkpoint: **12 December 2026**. These are executed results, not a feature wish list. Web **0.1.0 preview**, shell build `639d1c2675a1028ef41f0419`, passed local acceptance and GitHub Web CI and is deployed at [wut-browser-web.pages.dev](https://wut-browser-web.pages.dev/). The initial deployed source is `19e256f829336e5f09534bf6f657b5b2c1e305df`; device and public-game limits remain explicit below.
+Historical checkpoint: **12 December 2026**. Web **0.1.0 preview**, shell build `639d1c2675a1028ef41f0419`, passed local acceptance and GitHub Web CI and was first deployed at [wut-browser-web.pages.dev](https://wut-browser-web.pages.dev/). The initial deployed source was `19e256f829336e5f09534bf6f657b5b2c1e305df`; these results do not replace the newer source-bound acceptance above.
 
-## Current evidence
+## Historical 0.1.0 evidence
 
 | Gate | Actual result | Evidence |
 | --- | --- | --- |

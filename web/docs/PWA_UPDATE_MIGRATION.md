@@ -1,6 +1,16 @@
 # PWA updates and saved data acceptance
 
-This acceptance test exercises actual built Web **0.1.1 → 0.1.2 → 0.2.0** distributions at one disposable loopback origin. It is separate from publication and from installing the app on a physical device. **The corrected candidate `b8d8d5df3e8be268ac7de208` passed 866 assertions across Chromium, Firefox and Linux Playwright WebKit.** No result below implies that Web 0.2.0 has been released.
+This acceptance test exercises actual built Web **0.1.1 → 0.1.2 → 0.2.0** distributions at one disposable loopback origin. It is separate from publication and from installing the app on a physical device. **The corrected shell `b8d8d5df3e8be268ac7de208` passed 866 local assertions across Chromium, Firefox and Linux Playwright WebKit.** The separate current deployment is a Web 0.2.0 preview; its exact PR CI, live proof and later post-merge failures are recorded below.
+
+## Current CI and actual deployment checkpoint
+
+[PR #7 CI 49017062468](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49017062468) passed all **5/5 jobs** at source `48473ddee336d0b4510f72700c93f7c4b26dc7e7`. Its migration protocol passed **454 assertions in each Chromium, Firefox and Linux WebKit shard**, including actual version transitions, process restarts and cold offline readback. Those per-shard counts repeat shared integrity checks and must not be treated as 1,362 distinct scenarios. [The raw-report verification](../../docs/evidence/web-release-0.2.0/runtime-pwa-verification.json) records their exact hashes.
+
+The tested PR merge `be3e208fd0332caf4dd29a8af182ff51653e4e8f` and actual main merge `15812c74963aa6b8aca86dd3089c73c90b6b759a` have equal full trees, `6986b562e6175b0bc6d05862bb1066448de9d370`. Cloudflare deployment `252d12ae-f7d6-42da-834d-9bf7d546e0ad` succeeded from that main merge. The [primary HTTPS site](https://wut-browser-web.pages.dev/) passed **259 assertions** at **02:44:25–02:45:02 Bangkok, 13 December 2026**, matching 37 served resources to the qualified PR artifact and exercising actual owned local files, saves, two Workers/WASM, offline reads and restore. Production report SHA-256: `8f06f4ae213c9f6b74d99410e2099750dec1ac6d68dd90a15742a18cde4ed967`.
+
+Cloud Browser separately observed an old 0.1.0 client discover the waiting update; explicit confirmation changed it to 0.2.0 while preserving Thai/dark/Auto settings and one saved item. No owned iframe was open in that manual observation. The controlled protocols below establish the separate retained-client and process-restart cases; the live observation does not infer game continuity or physical PWA installation.
+
+The later main push [CI 49017891008](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49017891008) has a Firefox runtime failure and a WebKit migration failure under investigation. WebKit observed a 1 ms difference in a `timeOrigin` reading while the recorded document/token/frame identities remained the same; that is an observation requiring root-cause review, not permission to remove a retention assertion. Post-merge acceptance is still open. The successful PR/primary results and this later failure are all retained; the preview is not called Stable.
 
 ## What the test checks
 
@@ -87,9 +97,9 @@ The actual corrected Preview at [18b76618.wut-browser-web.pages.dev](https://18b
 
 ## Limits and current status
 
-- The three-engine candidate update result is **passed**. Rebuilding to different asset bytes requires qualifying that new candidate.
+- The three-engine local update result and the exact PR CI are **passed**; the later main WebKit migration failure remains open. Rebuilding to different asset bytes requires qualifying those new bytes.
 - Linux Playwright WebKit is an engine test. Physical installed iOS/iPadOS PWA and macOS Safari updates are **not tested** by this protocol.
-- The origin is owned loopback. Live deployment HTTPS, hosting configuration and production-branch transitions need their own receipts.
+- The migration origin is owned loopback. The separately observed main deployment and primary HTTPS acceptance have their own receipts; neither substitutes for a physical installed-PWA update.
 - The test neither requests persistent-storage permission nor promises protection from browser eviction, OS cleanup or user deletion.
 - No public game, login, popup authentication, player account, APK execution or browser-container isolation is tested here.
 
@@ -97,8 +107,8 @@ The actual corrected Preview at [18b76618.wut-browser-web.pages.dev](https://18b
 
 ชุดทดสอบนี้ใช้ไฟล์ build จริงของ Web 0.1.1 → 0.1.2 → 0.2.0 บน origin ทดสอบเดียวกัน ตรวจว่าอัปเดตที่กำลังรอไม่รีโหลดหน้าหรือ pane ที่ยังเปิดอยู่ ต้องกดยืนยันอัปเดตจริงจึงเปลี่ยนเวอร์ชัน และ launcher อีกหน้าต้องยังอยู่เหมือนเดิม
 
-ตรวจการตั้งค่า ประวัติการกดเปิดเว็บ ข้อมูล Playground และไฟล์/ไฟล์สำรองของสองโฟลเดอร์เกมผ่าน UI จริง รวมถึงปิดแล้วเปิดโปรเซสเบราว์เซอร์ใหม่และอ่านข้อมูลเมื่อหยุดเซิร์ฟเวอร์จริง ข้อมูลทั้งหมดเป็นของชุดทดสอบ ไม่มีบัญชีผู้เล่นหรือเกมภายนอก **candidate ที่ตรวจรอบแรก `2981ffb659953e247ba73067` ผ่าน 866 assertions ใน Chromium, Firefox และ WebKit บน Linux** โดย Chrome/Firefox ใช้ OPFS ส่วน WebKit รุ่นทดสอบใช้ IndexedDB สำรอง แต่ละเอนจินเปิดโปรเซสใหม่จริงสามครั้ง ข้อมูลถาวรคงอยู่ ส่วน session cookie และ sessionStorage หายหลังปิดโปรเซสตามผลที่สังเกตจริง การทดสอบนี้ไม่ใช่ผล Safari หรือ PWA บน iPhone/iPad จริง และไม่ได้อ้างว่า Web 0.2.0 เผยแพร่แล้ว
+ตรวจการตั้งค่า ประวัติการกดเปิดเว็บ ข้อมูล Playground และไฟล์/ไฟล์สำรองของสองโฟลเดอร์เกมผ่าน UI จริง รวมถึงปิดแล้วเปิดโปรเซสเบราว์เซอร์ใหม่และอ่านข้อมูลเมื่อหยุดเซิร์ฟเวอร์จริง ข้อมูลทั้งหมดเป็นของชุดทดสอบ ไม่มีบัญชีผู้เล่นหรือเกมภายนอก **candidate ที่ตรวจรอบแรก `2981ffb659953e247ba73067` ผ่าน 866 assertions ใน Chromium, Firefox และ WebKit บน Linux** โดย Chrome/Firefox ใช้ OPFS ส่วน WebKit รุ่นทดสอบใช้ IndexedDB สำรอง แต่ละเอนจินเปิดโปรเซสใหม่จริงสามครั้ง ข้อมูลถาวรคงอยู่ ส่วน session cookie และ sessionStorage หายหลังปิดโปรเซสตามผลที่สังเกตจริง การทดสอบนี้ไม่ใช่ผล Safari หรือ PWA บน iPhone/iPad จริง และเป็นหลักฐานของ candidate รุ่นก่อนเท่านั้น
 
-หลังแก้นโยบาย Adaptive ได้ตรวจ build ใหม่ `b8d8d5df3e8be268ac7de208` ซ้ำตาม protocol เดิมครบทั้งสามเอนจิน ผ่าน 866 assertions รวมการเปิดโปรเซสใหม่จริงและ cold offline ไม่ได้นำผลรุ่นก่อนมารายงานแทนรุ่นแก้ และยังต้องผ่าน CI/การตรวจเว็บไซต์จริงส่วนอื่นก่อนเผยแพร่
+หลังแก้นโยบาย Adaptive ได้ตรวจ build ใหม่ `b8d8d5df3e8be268ac7de208` ซ้ำตาม protocol เดิมครบทั้งสามเอนจิน ผ่าน 866 assertions รวมการเปิดโปรเซสใหม่จริงและ cold offline ไม่ได้นำผลรุ่นก่อนมารายงานแทนรุ่นแก้ จากนั้น PR #7 ผ่าน CI ทั้ง 5 งาน และเว็บไซต์หลักเผยแพร่ Web 0.2.0 แบบ Preview พร้อมผล HTTPS จริง 259 assertions
 
-การอัปเดตตรงจาก Production 0.1.0 ไปยัง build แก้ใหม่ผ่านอีก 370 assertions ในสามเอนจิน และ Preview จริงผ่าน 259 assertions ใน Chromium/Firefox โดยตรวจไฟล์ตรงกับ CI artifact ทุกไฟล์ ผลเหล่านี้แยกจากสถานะ CI รวมและไม่ใช่ประกาศ Stable Release ต้องอ่านร่วมกับผล CI ของ commit ที่เผยแพร่จริง
+การอัปเดตตรงจาก Production 0.1.0 ไปยัง build แก้ใหม่ผ่านอีก 370 assertions ในสามเอนจิน ผลตรวจ Preview เดิมและ Production ใหม่เป็นคนละรอบและมีแฮชรายงานของตนเอง ส่วน CI หลัง merge 49017891008 พบปัญหา Firefox runtime และ WebKit migration ที่กำลังตรวจต้นเหตุ จึงยังไม่ประกาศ Stable หรือว่าผ่าน main CI ทั้งหมด ผลที่ผ่านและผลที่ล้มเหลวเก็บแยกกันตาม source และการทดสอบจริง

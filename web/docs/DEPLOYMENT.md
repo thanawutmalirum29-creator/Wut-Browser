@@ -1,8 +1,30 @@
 # Static deployment and maintenance
 
-Status checkpoint: **12 December 2026**. The dedicated **`wut-browser-web`** Cloudflare Pages project is deployed and serves the Web 0.1.0 preview at **[https://wut-browser-web.pages.dev/](https://wut-browser-web.pages.dev/)**. Existing projects were left intact. The account plan screen was checked: **Free, $0, Current plan**. No paid upgrade, custom domain, Functions, database or storage binding was created.
+Status checkpoint: **13 December 2026 (Asia/Bangkok)**. The dedicated **`wut-browser-web`** Cloudflare Pages project serves **Web 0.2.0 preview** at **[https://wut-browser-web.pages.dev/](https://wut-browser-web.pages.dev/)**. Existing projects were left intact. The account plan screen was checked during the initial 12 December deployment: **Free, $0, Current plan**. This release adds no paid upgrade, custom domain, Functions, database or storage binding.
 
-## Observed first deployment
+## Current production deployment
+
+| Item | Verified value |
+| --- | --- |
+| Primary URL | <https://wut-browser-web.pages.dev/> |
+| Immutable URL | <https://252d12ae.wut-browser-web.pages.dev/> |
+| Deployment ID / result | `252d12ae-f7d6-42da-834d-9bf7d546e0ad` / **Success** |
+| Main source | `15812c74963aa6b8aca86dd3089c73c90b6b759a` |
+| Reviewed PR source | `48473ddee336d0b4510f72700c93f7c4b26dc7e7` / [PR #7](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/7) |
+| Tested PR merge | `be3e208fd0332caf4dd29a8af182ff51653e4e8f`; its full tree equals the actual main merge: `6986b562e6175b0bc6d05862bb1066448de9d370` |
+| Web tree / shell | `5ba9b10b9fefd402f0df27ae3123e5234ffecc69` / `b8d8d5df3e8be268ac7de208` |
+| PR Web CI | [49017062468 — all 5 jobs passed](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49017062468); 31 raw reports checked, 38 distribution files matched |
+| Reviewed Preview | <https://7880b2c0.wut-browser-web.pages.dev/>; 37 HTTP resources and 7 header checks matched the CI artifact |
+| Primary live acceptance | **259 assertions passed**, Chromium 151.0.7922.34 / Firefox 153; **13 December, 02:44:25–02:45:02 Bangkok** |
+| Main push CI | [49017891008](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49017891008): Firefox runtime and WebKit migration failures observed; post-merge acceptance remains open |
+
+The primary live test used strict certificate validation and matched all 37 served resources to the qualified CI artifact. It exercised two real owned Worker/WASM instances, retained documents, local binary/save/backup operations, offline reads and a restored instance, with no page errors or off-origin requests. The production report SHA-256 is `8f06f4ae213c9f6b74d99410e2099750dec1ac6d68dd90a15742a18cde4ed967`. The [PR gate bundle](../../docs/evidence/web-release-0.2.0/handoff.json) identifies the independently downloaded evidence. Its original production-pending field describes the earlier pre-merge checkpoint and is preserved as history.
+
+Cloud Browser also observed a real existing 0.1.0 client discover the pending update. With no owned iframe open, the explicit confirmation activated 0.2.0 and preserved Thai/dark/Auto settings and one saved item. This is an observed desktop update, not physical iOS installation or continuous-gameplay proof. See [the complete test scope](TEST_RESULTS.md) and [migration protocol](PWA_UPDATE_MIGRATION.md).
+
+The subsequent main CI failures are being investigated separately from the successful PR and primary-site receipts. No failed run is discarded, and the deployed preview is not labeled Stable. Any repair must retain the relevant assertions and obtain its own required CI evidence before closing the post-merge gate.
+
+## Historical first deployment — 12 December 2026
 
 | Item | Actual value |
 | --- | --- |
@@ -21,7 +43,7 @@ The primary URL's 12 shell resources and worker matched the CI artifact byte for
 
 A separate strict-HTTPS live run finished at **22:45:09 Asia/Bangkok /15:45:09 UTC** with **102 assertions passed** across Chromium151 and Firefox153. Both loaded the actual root app and owned Playground offline, while an uncached network request failed; there were no page errors or off-origin page requests. Fresh disposable trust databases used only the CA already trusted by this managed host. Certificate validation stayed enabled and separate negative certificate controls passed. The initial environment-blocked attempts remain documented in the test report.
 
-**Remaining branch-management step at this checkpoint:** after Android's pending release gate and the Web PR review finish, merge Web into `main`, change the dedicated Pages production branch to `main`, and record that deployment separately. The initial deployment above is real; it is not evidence that the main-branch transition has already happened.
+At that first checkpoint the reviewed `main` transition was still pending. It is now recorded separately above: Android v0.1.3 completed its signed Preview release, PR #7 merged, and the dedicated Pages project deployed the exact main merge. The first-deployment results remain evidence only for the earlier shell.
 
 ## Configuration contract
 
@@ -30,7 +52,7 @@ A separate strict-HTTPS live run finished at **22:45:09 Asia/Bangkok /15:45:09 U
 | Repository | `thanawutmalirum29-creator/Wut-Browser` |
 | Dedicated project | `wut-browser-web`; never reuse ZombiesVsTowers or another site |
 | Plan | Free, no paid upgrade or domain purchase |
-| Production branch | Target `main` after reviewed merge; initial deployed preview uses `feature/web-edition` |
+| Production branch | `main`; the initial deployment used `feature/web-edition` |
 | Preview branch | `feature/web-edition`, then explicit web feature branches |
 | Root directory | `web` |
 | Node version | `24.24.0` |

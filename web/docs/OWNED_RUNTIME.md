@@ -1,6 +1,6 @@
 # Owned local runtime preview
 
-Status on 13 December 2026 (Asia/Bangkok): implemented and exercised in desktop browser engines; this branch is not a released iOS game platform. Physical iPhone, iPad, Safari, Home Screen installation, audible output and hardware gamepad operation remain **Not Tested**.
+Status on 13 December 2026 (Asia/Bangkok): the owned runtime is deployed in **Web 0.2.0 preview** at [the primary site](https://wut-browser-web.pages.dev/), shell `b8d8d5df3e8be268ac7de208`. Final PR #7 CI passed all five jobs and the primary site passed 259 strict-HTTPS assertions in Chromium and Firefox. Post-merge CI failures are tracked separately below; this is not a Stable or qualified physical iOS game platform release. Physical iPhone, iPad, Safari, Home Screen installation, audible output and hardware gamepad operation remain **Not Tested**.
 
 ## What runs
 
@@ -25,7 +25,7 @@ This is not an APK loader, Android emulator, WASI implementation, Roblox runtime
 
 “Save locally” takes a snapshot from the actual Worker and stores a bounded JSON file at `saves/orbit-v1.json` through the reviewed Local files module. Each first save receives a new game-folder ID in the `local-owner` namespace. Subsequent writes use the last displayed operation's exact file revision, so a stale writer cannot silently overwrite a concurrent change. A failed write preserves the existing file and reports the failure.
 
-“Open saved game” validates stored bytes, their hash, the listed revision and the strict sample save schema. It opens a **new paused instance**. The original saved file and any other live instances remain unchanged. Saving that copy allocates a separate folder. Closing a live game does not delete a saved folder. The Launcher’s Local files screen supplies file deletion and backup management after that branch is integrated.
+“Open saved game” validates stored bytes, their hash, the listed revision and the strict sample save schema. It opens a **new paused instance**. The original saved file and any other live instances remain unchanged. Saving that copy allocates a separate folder. Closing a live game does not delete a saved folder. The integrated Launcher’s Local files screen supplies file deletion and backup management.
 
 Reloading or losing the runtime document does not restore a running Worker automatically. Only explicitly saved state can be reopened. Browser storage can be evicted or cleared; export a separate backup for valuable data. Importing a save checks its 16 KiB bound and schema before creating a new game. Invalid or future versions are rejected without changing existing games.
 
@@ -41,7 +41,7 @@ Actual WebGL 2 drawing was verified through composited screenshot pixels in Chro
 
 Run `node scripts/build-owned-wasm.mjs --check`, `npm run build`, and `node tests/runtime.mjs` from `web/` with the three Playwright engines installed. Runtime evidence defaults to `web/test-results/runtime`; `WUT_RUNTIME_EVIDENCE` selects a different output folder. Existing PWA, storage, hosting and product tests remain required when integrating this branch.
 
-## Remaining release work
+## Integration history and current delivery
 
 ### Reviewed integration checkpoint
 
@@ -51,13 +51,13 @@ The Launcher now opens one retained first-party runtime iframe. Moving to Local 
 
 Actual integration exposed a Firefox/WebKit CSP interaction: a Blob download initiated within the iframe was treated as a frame load and rejected by the existing `frame-src` policy. A controlled reproduction retained all failures; attached anchors, a synchronous click and popup permissions did not resolve it. The implementation keeps that policy and sandbox unchanged. A bounded, source-and-origin checked parent request validates the owned save format, copies only its numeric fields and prepares a top-level download. The reply says only that a download was prepared, not that the user saved a file. It accepts no arbitrary URL, path or uploaded program. The first corrected product integration passed 64 assertions across Chromium, Firefox and Linux WebKit, including exact Worker-to-file-manager bytes, retained documents, delegated fullscreen and actual downloads. The source-bound report is recorded separately from the earlier direct-runtime evidence.
 
-### Integrated candidate — 13 December 2026
+### Historical integrated candidate — 13 December 2026
 
-The exact shell `2981ffb659953e247ba73067` now integrates the retained Launcher, Local files UI, final Session lab and adaptive policy. Full runtime checks passed **192 assertions**, retained Launcher/export checks **73**, real adaptive UI checks **109**, and the bounded policy plus actual Canvas pressure/recovery diagnostic **107** across Chromium 151.0.7922.34, Firefox 153 and Linux WebKit 26.5. These four receipts are stored under `evidence/runtime-integration/`; they distinguish actual product checks from the separate pressure diagnostic.
+The earlier shell `2981ffb659953e247ba73067` integrated the retained Launcher, Local files UI, final Session lab and adaptive policy. Full runtime checks passed **192 assertions**, retained Launcher/export checks **73**, real adaptive UI checks **109**, and the bounded policy plus actual Canvas pressure/recovery diagnostic **107** across Chromium 151.0.7922.34, Firefox 153 and Linux WebKit 26.5. These four receipts are stored under `evidence/runtime-integration/`; they distinguish actual product checks from the separate pressure diagnostic and remain bound to the earlier shell.
 
 In comparable two-second windows with two owned Workers and one game paused, actual full-canvas drawing calls were Battery/Performance: Chromium **27/81**, Firefox **25/66**, WebKit **25/67**. Both exact Worker identities and the paused save were retained. These are observed drawing calls of this sample, not game FPS, GPU time or a RAM benchmark.
 
-The real 0.1.1 → 0.1.2 → 0.2.0 update protocol passed **866 assertions** with three independent process launches per engine, preserved live old clients, exact local files/archives and a migrated paused WASM save, including a cold offline restart. See [PWA_UPDATE_MIGRATION.md](PWA_UPDATE_MIGRATION.md). The current candidate still needs GitHub CI and a real HTTPS deployment receipt before production promotion.
+The real 0.1.1 → 0.1.2 → 0.2.0 update protocol passed **866 assertions** with three independent process launches per engine, preserved live old clients, exact local files/archives and a migrated paused WASM save, including a cold offline restart. See [PWA_UPDATE_MIGRATION.md](PWA_UPDATE_MIGRATION.md). At that historical checkpoint CI and HTTPS promotion were still pending; the deployed shell and later gates are recorded separately below.
 
 The current evidence does not qualify arbitrary games, physical Safari/iOS, Android emulation, WebGPU, SIMD, SharedArrayBuffer, WASI, gamepad hardware or audible playback. These remain separately tracked work rather than implied capabilities.
 
@@ -98,9 +98,16 @@ Run `node tests/production-launcher-upgrade.mjs` with explicit absolute
 published `639d1c2675a1028ef41f0419` shell; never replace it with a fabricated
 older-looking document. Use an empty evidence directory to preserve failed runs.
 
-The new [real HTTPS Preview](https://18b76618.wut-browser-web.pages.dev/) passed
+The earlier [real HTTPS Preview](https://18b76618.wut-browser-web.pages.dev/) passed
 259 assertions in Chromium and Firefox with strict certificate validation and
 37 served resources matched to the actual CI artifact. CI 49015807264 still
-failed its later fullscreen-readiness checks on Firefox and WebKit; promotion
-requires the repaired test's complete run. The older `2981…` reports above
+failed its later fullscreen-readiness checks on Firefox and WebKit. The older `2981…` reports above
 remain historical and are not relabeled as this new product build.
+
+### PR acceptance and live production — 13 December 2026
+
+The completed [PR #7 CI 49017062468](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49017062468) passed **5/5 jobs**. Its source is `48473ddee336d0b4510f72700c93f7c4b26dc7e7`; the tested merge `be3e208fd0332caf4dd29a8af182ff51653e4e8f` and actual main merge `15812c74963aa6b8aca86dd3089c73c90b6b759a` have the identical full tree `6986b562e6175b0bc6d05862bb1066448de9d370`. Product shell remains `b8d8d5df3e8be268ac7de208`. All 31 raw reports were independently checked, including actual fullscreen event/layout readiness, native entry/exit and retained Worker assertions in each engine. Per-shard counts and receipt hashes are in [TEST_RESULTS.md](TEST_RESULTS.md) and [the gate bundle](../../docs/evidence/web-release-0.2.0/handoff.json).
+
+The dedicated Pages deployment `252d12ae-f7d6-42da-834d-9bf7d546e0ad` succeeded from that main merge. The primary site passed **259 strict-HTTPS assertions** in Chromium/Firefox, including all 37 served resources, two real Workers/WASM, retained views, local file/save/backup operations, offline reads and a restored owned instance. These results establish the stated owned-runtime preview scope; they do not establish Wolvesville or Roblox gameplay.
+
+The later [main push run 49017891008](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49017891008) exposed a Firefox fullscreen-menu failure and a WebKit migration observation failure. Root-cause review is in progress. The post-merge gate remains open, and neither that run nor this preview is described as Stable. The earlier PR success and actual primary acceptance remain recorded without hiding the new failures.

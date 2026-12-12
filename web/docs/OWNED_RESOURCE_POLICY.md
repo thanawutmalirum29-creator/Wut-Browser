@@ -110,6 +110,10 @@ that whole run is **not** recorded as passed. The actual product shell is
 `b8d8d5df3e8be268ac7de208`. New source-bound receipts are under
 [`evidence/runtime-sparse/`](evidence/runtime-sparse/).
 
+The later [PR #7 CI 49017062468](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49017062468) passed all **five jobs** at source `48473ddee336d0b4510f72700c93f7c4b26dc7e7`, with the same `b8d8…` product shell. Each Chromium, Firefox and Linux WebKit shard passed its policy/pressure report (**122 assertions per shard**) and actual adaptive product UI (**37 per shard**), including native fullscreen event/layout completion and the unchanged Worker-retention assertions. Common policy checks repeat between shards, so these counts are not distinct scenarios. [The checked raw-report manifest](../../docs/evidence/web-release-0.2.0/runtime-pwa-verification.json) binds each result to its source and artifact hash.
+
+The full-tree-equivalent main merge is `15812c74963aa6b8aca86dd3089c73c90b6b759a`, deployed as a Web 0.2.0 preview. Its primary HTTPS acceptance passed separately. The subsequent main push CI [49017891008](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49017891008) has new Firefox runtime and WebKit migration failures under investigation; this document does not relabel that post-merge gate as passed. A live-site pass or a policy diagnostic alone does not establish whole-release or physical-device acceptance.
+
 ## Historical initial validation
 
 On 12 December 2026, the strict TypeScript check passed. The complete harness
