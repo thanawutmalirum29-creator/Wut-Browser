@@ -60,6 +60,6 @@ metadata = json.loads(Path('app/build/outputs/apk/debug/output-metadata.json').r
 print(int(metadata['elements'][0]['versionCode']) + 1)
 PY
 )
-bash ./gradlew --no-daemon --console=plain :app:assembleDebug -PwutVersionCode="$next_version"
+bash ./gradlew --no-daemon --console=plain :app:assembleDebug -PwutNetworkFixtures=true -PwutVersionCode="$next_version"
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 run_phase verify verifyUpgradeData

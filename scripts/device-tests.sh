@@ -7,7 +7,9 @@ adb shell dumpsys meminfo > evidence/device-memory-before.txt
 adb logcat -c
 # AGP's connected-test UTP runner uninstalls target/test packages after execution. Run the
 # same AndroidJUnitRunner directly so evidence and storage survive for collection.
-bash ./gradlew --no-daemon --console=plain :app:assembleDebug :app:assembleDebugAndroidTest || exit $?
+bash ./gradlew --no-daemon --console=plain -PwutNetworkFixtures=true :app:assembleDebug :app:assembleDebugAndroidTest || exit $?
+python3 scripts/verify-network-fixture-packaging.py app/build/outputs/apk/debug/app-debug.apk --expect-fixtures yes --test-apk app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk > evidence/network-fixture-packaging.json || exit $?
+cp app/build/generated/networkFixtures/testAssets/network-fixtures/provenance.json evidence/network-fixture-pki.json
 adb install -r app/build/outputs/apk/debug/app-debug.apk || exit $?
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk || exit $?
 mkdir -p app/build/source-migration-input
@@ -26,6 +28,10 @@ trap stop_metrics EXIT
 adb shell am instrument -w -r -e wutUploadFixture true dev.wut.browser.test/androidx.test.runner.AndroidJUnitRunner > evidence/instrumentation-raw.txt
 python3 scripts/parse-instrumentation.py evidence/instrumentation-raw.txt evidence/android-tests.xml
 test_status=$?
+adb exec-out run-as dev.wut.browser cat files/network-test-evidence.json > evidence/network-test-evidence.json 2> evidence/network-evidence-copy-error.txt
+if [[ "$test_status" -eq 0 ]]; then
+  python3 -c 'import json; r=json.load(open("evidence/network-test-evidence.json")); assert all(r[k]["status"] == "passed" for k in ("subresource_failure", "untrusted_tls", "updater_proxy_route", "saved_unavailable_route"))' || test_status=1
+fi
 mkdir -p evidence/file-picker
 for label in cancel-open cancel-final select-open select-final; do
   for extension in png xml; do

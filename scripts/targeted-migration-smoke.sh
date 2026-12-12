@@ -5,7 +5,7 @@ adb shell getprop ro.build.fingerprint > evidence/device-fingerprint.txt
 adb shell dumpsys webviewupdate > evidence/webview-provider.txt
 adb shell dumpsys meminfo > evidence/device-memory-before.txt
 adb logcat -c
-bash ./gradlew --no-daemon --console=plain :app:assembleDebug :app:assembleDebugAndroidTest || exit $?
+bash ./gradlew --no-daemon --console=plain -PwutNetworkFixtures=true :app:assembleDebug :app:assembleDebugAndroidTest || exit $?
 cp app/build/outputs/apk/debug/app-debug.apk app/build/source-migration-input/app-debug.apk
 cp app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk app/build/source-migration-input/app-debug-androidTest.apk
 cp app/build/outputs/apk/debug/output-metadata.json app/build/source-migration-input/output-metadata.json
@@ -29,7 +29,7 @@ import json,sys,time
 from pathlib import Path
 Path('evidence/targeted-run.json').write_text(json.dumps({
     'scope':'pinned-source-migration-and-optional-official-navigation',
-    'fullControlledSuite':'not rerun; prior run 48970014105 contains 23 cases,17 passed,0 failed,6 skipped',
+    'fullControlledSuite':'not rerun by this targeted path; consult version-specific full-suite evidence separately',
     'migrationScriptExitStatus':int(sys.argv[1]), 'officialSmokeScriptExitStatus':sys.argv[2],
     'timestampEpochMs':int(time.time()*1000),
     'note':'External-page failure is reported separately and does not turn into a login/gameplay pass',
