@@ -1,0 +1,486 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
+
+package dev.wut.browser.ui
+
+import android.app.ActivityManager
+import android.view.MotionEvent
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import dev.wut.browser.BuildConfig
+import dev.wut.browser.MainActivity
+import dev.wut.browser.core.*
+import dev.wut.browser.diagnostics.DiagnosticsSampler
+import dev.wut.browser.engine.BrowserEngine
+import dev.wut.browser.update.ReleaseInfo
+import dev.wut.browser.update.ReleaseUpdater
+import dev.wut.browser.update.VerifiedApk
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
+
+private val Violet = Color(0xFFA494FF)
+private val Mint = Color(0xFF65E1C5)
+
+@Composable
+fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: DiagnosticsSampler) {
+    val config = LocalConfiguration.current
+    val th = engine.settings.language == "th" || (engine.settings.language == "system" && config.locales[0].language == "th")
+    fun t(en: String, thai: String) = if (th) thai else en
+    val tablet = config.smallestScreenWidthDp >= 600
+    val dark = when (engine.settings.theme) { "light" -> false; "dark" -> true; else -> isSystemInDarkTheme() }
+    val colors = if (dark) darkColorScheme(primary = Violet, secondary = Mint,
+        background = Color(0xFF101118), surface = Color(0xFF191B26), surfaceVariant = Color(0xFF282B3A))
+    else lightColorScheme(primary = Color(0xFF6150BD), secondary = Color(0xFF087C68), background = Color(0xFFF4F3FA), surface = Color.White)
+    var panel by rememberSaveable { mutableStateOf<String?>(null) }
+    var tabMenu by remember { mutableStateOf<String?>(null) }
+    var newTab by remember { mutableStateOf(false) }
+    var chooserSlot by remember { mutableStateOf<Int?>(null) }
+    var splitPicker by remember { mutableStateOf(false) }
+    var profilePicker by remember { mutableStateOf<String?>(null) }
+    var confirm by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }
+    val selected = engine.tab(engine.selectedId)
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val visible = engine.visibleIds.filter { engine.tab(it) != null }
+    LaunchedEffect(activity.gaming, engine.settings.keepScreenOn, engine.settings.orientation, activity.customView) { activity.applyWindowPreferences() }
+    LaunchedEffect(engine.notice) { engine.notice?.let { snackbar.showSnackbar(it); engine.clearNotice() } }
+    DisposableEffect(panel == "performance") {
+        activity.monitorVisible = panel == "performance"
+        if (panel == "performance") diagnostics.start() else diagnostics.stop()
+        onDispose { activity.monitorVisible = false; diagnostics.stop() }
+    }
+    BackHandler {
+        when {
+            activity.customView != null -> activity.onHideCustomView()
+            activity.gaming -> activity.gaming = false
+            panel != null -> panel = null
+            selected != null && engine.back(selected.id) -> Unit
+            else -> confirm = t("Leave Wut Browser? Your tabs will be restored when you return.", "ออกจาก Wut Browser หรือไม่? แอปจะจดจำแท็บไว้เมื่อกลับมา") to { activity.moveTaskToBack(true) }
+        }
+    }
+
+    MaterialTheme(colorScheme = colors) {
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Box(Modifier.fillMaxSize().then(if (!activity.gaming) Modifier.safeDrawingPadding() else Modifier)) {
+                Column(Modifier.fillMaxSize()) {
+                    if (!activity.gaming && tablet) TabStrip(engine, th, onLongPress = { tabMenu = it }, onAdd = { newTab = true })
+                    if (!activity.gaming && tablet) AddressBar(engine, th, onLibrary = { panel = "games" }, onMenu = { panel = "menu" }, onGaming = { activity.gaming = true }, onSplit = { splitPicker = true })
+                    if (!engine.networkAvailable && !activity.gaming) Text(t("Offline · existing games may disconnect", "ออฟไลน์ · เกมอาจขาดการเชื่อมต่อ"), Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.errorContainer).padding(6.dp), fontSize = 12.sp)
+                    Box(Modifier.weight(1f).fillMaxWidth()) {
+                        SplitContent(engine, visible, th, activity.gaming, onChoose = { chooserSlot = it }, onExpand = { engine.setVisibleTabs(listOf(it)) })
+                    }
+                    if (!activity.gaming && !tablet) {
+                        TabStrip(engine, th, onLongPress = { tabMenu = it }, onAdd = { newTab = true })
+                        AddressBar(engine, th, onLibrary = { panel = "games" }, onMenu = { panel = "menu" }, onGaming = { activity.gaming = true }, onSplit = { splitPicker = true })
+                    }
+                }
+                if (activity.gaming) FloatingControl(activity, th)
+                SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
+                activity.customView?.let { view ->
+                    Box(Modifier.fillMaxSize().background(Color.Black)) {
+                        AndroidView(factory = { FrameLayout(it) }, modifier = Modifier.fillMaxSize(), onReset = null, update = { frame ->
+                            if (view.parent !== frame) { (view.parent as? ViewGroup)?.removeView(view); frame.removeAllViews(); frame.addView(view, FrameLayout.LayoutParams(-1, -1)) }
+                        }, onRelease = { it.removeAllViews() })
+                        IconButton(onClick = { activity.onHideCustomView() }, Modifier.align(Alignment.TopEnd).safeDrawingPadding().background(Color.Black.copy(alpha = .7f), CircleShape)) {
+                            Icon(Icons.Default.CloseFullscreen, t("Exit full screen", "ออกจากเต็มจอ"), tint = Color.White)
+                        }
+                    }
+                }
+            }
+        }
+
+        if (panel != null) ModalBottomSheet(onDismissRequest = { panel = null }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+            Column(Modifier.fillMaxWidth().heightIn(max = (config.screenHeightDp * .86f).dp).padding(horizontal = 20.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(when (panel) { "settings" -> t("Settings", "ตั้งค่า"); "profiles" -> t("Profiles", "โปรไฟล์"); "performance" -> t("Performance", "ประสิทธิภาพ"); "games" -> t("Your games", "เกมของคุณ"); else -> "WUT BROWSER" }, fontWeight = FontWeight.Bold, fontSize = 23.sp, modifier = Modifier.weight(1f))
+                    IconButton(onClick = { panel = null }) { Icon(Icons.Default.Close, t("Close", "ปิด")) }
+                }
+                when (panel) {
+                    "settings" -> SettingsPanel(activity, engine, th)
+                    "profiles" -> ProfilesPanel(engine, th, onConfirm = { text, action -> confirm = text to action })
+                    "performance" -> PerformancePanel(engine, diagnostics, th)
+                    "games" -> GamesPanel(engine, th, onOpen = { url -> engine.addTab(url, selected?.profileId ?: DEFAULT_PROFILE); panel = null })
+                    else -> Column(Modifier.verticalScroll(rememberScrollState())) {
+                        Text(t("Space for your next game.", "พื้นที่สำหรับเกมถัดไปของคุณ"), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 12.dp))
+                        MenuRow(Icons.Default.SportsEsports, t("Games & favorites", "เกมและรายการโปรด")) { panel = "games" }
+                        MenuRow(Icons.Default.Person, t("Browser profiles", "โปรไฟล์เบราว์เซอร์")) { panel = "profiles" }
+                        MenuRow(Icons.Default.GridView, t("Split view", "แบ่งหน้าจอ")) { panel = null; splitPicker = true }
+                        MenuRow(Icons.Default.Speed, t("Performance monitor", "ตรวจประสิทธิภาพ")) { panel = "performance" }
+                        MenuRow(Icons.Default.Settings, t("Settings & updates", "ตั้งค่าและอัปเดต")) { panel = "settings" }
+                        MenuRow(Icons.Default.Science, t("Open local test lab", "เปิดเว็บทดสอบในเครื่อง")) { engine.addTab(TEST_URL, selected?.profileId ?: DEFAULT_PROFILE); panel = null }
+                        Text("v${BuildConfig.VERSION_NAME} · Android WebView", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 16.dp))
+                    }
+                }
+                Spacer(Modifier.height(24.dp))
+            }
+        }
+
+        tabMenu?.let { id -> engine.tab(id)?.let { tab ->
+            AlertDialog(onDismissRequest = { tabMenu = null }, title = { Text(tab.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                text = { Column(Modifier.verticalScroll(rememberScrollState())) {
+                    Text("${engine.profiles.find { it.id == tab.profileId }?.name ?: tab.profileId} · ${tab.state}", fontSize = 12.sp)
+                    MenuRow(Icons.Default.ContentCopy, t("Duplicate tab", "ทำสำเนาแท็บ")) { engine.duplicateTab(id); tabMenu = null }
+                    MenuRow(Icons.Default.PushPin, if (tab.pinned) t("Unpin", "เลิกปักหมุด") else t("Pin tab", "ปักหมุด")) { engine.togglePin(id); tabMenu = null }
+                    MenuRow(Icons.Default.Bolt, if (tab.keepAlive) t("Allow resource management", "อนุญาตให้จัดการทรัพยากร") else t("Keep running", "คงการทำงาน")) { engine.toggleKeepAlive(id); tabMenu = null }
+                    Row { TextButton(onClick = { engine.moveTab(id, -1) }) { Text(t("Move left", "ย้ายซ้าย")) }; TextButton(onClick = { engine.moveTab(id, 1) }) { Text(t("Move right", "ย้ายขวา")) } }
+                    MenuRow(if (tab.muted) Icons.Default.VolumeUp else Icons.Default.VolumeOff, if (tab.muted) t("Unmute tab", "เปิดเสียงแท็บ") else t("Mute tab", "ปิดเสียงแท็บ"), enabled = engine.muteSupported) { engine.toggleMute(id); tabMenu = null }
+                    Text(t("Playback status: unavailable to this WebView API", "สถานะกำลังเล่นเสียง: API นี้ตรวจไม่ได้"), fontSize = 11.sp)
+                    MenuRow(Icons.Default.Person, t("Change profile…", "เปลี่ยนโปรไฟล์…")) { tabMenu = null; profilePicker = id }
+                    if (id !in engine.visibleIds) {
+                        MenuRow(Icons.Default.Pause, t("Suspend tab", "พักแท็บ")) { engine.suspendTab(id); tabMenu = null }
+                        MenuRow(Icons.Default.Memory, t("Unload tab…", "คืนหน่วยความจำแท็บ…")) { tabMenu = null; confirm = t("Unload this tab? Returning will reload the page and may disconnect the game.", "คืนหน่วยความจำแท็บนี้หรือไม่? เมื่อกลับมาจะโหลดหน้าใหม่และเกมอาจหลุด") to { engine.unloadTab(id, true) } }
+                    }
+                    MenuRow(Icons.Default.Close, t("Close tab", "ปิดแท็บ")) { tabMenu = null; activity.closeRequested = id }
+                } }, confirmButton = { TextButton(onClick = { tabMenu = null }) { Text(t("Done", "เสร็จ")) } })
+        } }
+        activity.closeRequested?.let { id ->
+            LaunchedEffect(id) { if (engine.closeTab(id)) activity.closeRequested = null }
+            if (engine.tab(id) != null) AlertDialog(onDismissRequest = { activity.closeRequested = null }, title = { Text(t("Close this game tab?", "ปิดแท็บเกมนี้หรือไม่?")) },
+                text = { Text(t("Your session may disconnect. Profile cookies will remain.", "การเชื่อมต่อเกมอาจสิ้นสุด คุกกี้ของโปรไฟล์ยังคงอยู่")) },
+                confirmButton = { TextButton(onClick = { engine.closeTab(id, true); activity.closeRequested = null }) { Text(t("Close tab", "ปิดแท็บ")) } },
+                dismissButton = { TextButton(onClick = { activity.closeRequested = null }) { Text(t("Keep playing", "เล่นต่อ")) } })
+        }
+        if (newTab) NewTabDialog(engine, th, onDismiss = { newTab = false })
+        if (splitPicker) SplitPicker(engine, tablet, activity, th, onDismiss = { splitPicker = false })
+        chooserSlot?.let { slot ->
+            AlertDialog(onDismissRequest = { chooserSlot = null }, title = { Text(t("Choose a tab", "เลือกแท็บ")) }, text = {
+                LazyColumn { items(engine.tabs, key = { it.id }) { tab ->
+                    ListItem(headlineContent = { Text(tab.title) }, supportingContent = { Text(engine.profiles.find { it.id == tab.profileId }?.name ?: tab.profileId) }, modifier = Modifier.clickable {
+                        val ids = engine.visibleIds.toMutableList()
+                        val other = ids.indexOf(tab.id)
+                        if (other >= 0 && other != slot) { val previous = ids.getOrNull(slot); if (previous != null) ids[other] = previous }
+                        if (slot < ids.size) ids[slot] = tab.id
+                        engine.setVisibleTabs(ids); chooserSlot = null
+                    })
+                } }
+            }, confirmButton = { TextButton(onClick = { chooserSlot = null }) { Text(t("Cancel", "ยกเลิก")) } })
+        }
+        profilePicker?.let { id -> AlertDialog(onDismissRequest = { profilePicker = null }, title = { Text(t("Choose profile", "เลือกโปรไฟล์")) },
+            text = { Column { Text(t("Changing the profile reloads this tab in the chosen session.", "การเปลี่ยนโปรไฟล์จะโหลดแท็บใหม่ในเซสชันที่เลือก")); engine.profiles.forEach { profile ->
+                TextButton(onClick = { profilePicker = null; confirm = t("Reload this tab in ${profile.name}?", "โหลดแท็บนี้ใหม่ในโปรไฟล์ ${profile.name} หรือไม่?") to { engine.assignProfile(id, profile.id) } }, enabled = profile.id == DEFAULT_PROFILE || engine.multiProfileSupported) { Text(profile.name) }
+            } } }, confirmButton = { TextButton(onClick = { profilePicker = null }) { Text(t("Cancel", "ยกเลิก")) } }) }
+        confirm?.let { (message, action) -> AlertDialog(onDismissRequest = { confirm = null }, title = { Text(t("Please confirm", "ยืนยันการดำเนินการ")) }, text = { Text(message) },
+            confirmButton = { TextButton(onClick = { confirm = null; action() }) { Text(t("Continue", "ดำเนินการ")) } }, dismissButton = { TextButton(onClick = { confirm = null }) { Text(t("Cancel", "ยกเลิก")) } }) }
+    }
+}
+
+@Composable
+private fun TabStrip(engine: BrowserEngine, th: Boolean, onLongPress: (String) -> Unit, onAdd: () -> Unit) {
+    Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface), verticalAlignment = Alignment.CenterVertically) {
+        LazyRow(Modifier.weight(1f).height(48.dp), horizontalArrangement = Arrangement.spacedBy(5.dp), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 5.dp)) {
+            items(engine.tabs, key = { it.id }) { tab ->
+                val profile = engine.profiles.find { it.id == tab.profileId }
+                val active = tab.id == engine.selectedId
+                Row(Modifier.widthIn(min = 100.dp, max = 190.dp).fillMaxHeight().clip(RoundedCornerShape(10.dp))
+                    .background(if (active) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant)
+                    .combinedClickable(onClick = { engine.selectTab(tab.id) }, onLongClick = { onLongPress(tab.id) }).padding(horizontal = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(6.dp).background(Color(profile?.colorArgb ?: 0xFF8576FF), CircleShape))
+                    Spacer(Modifier.width(6.dp))
+                    if (tab.pinned) Icon(Icons.Default.PushPin, if (th) "ปักหมุด" else "Pinned", Modifier.size(12.dp))
+                    Column(Modifier.weight(1f, fill = false)) {
+                        Text(tab.title.ifEmpty { "Wut" }, fontSize = 12.sp, fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(profile?.name ?: tab.profileId, fontSize = 9.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                    }
+                    if (tab.progress in 1..99) CircularProgressIndicator(Modifier.padding(start = 5.dp).size(12.dp), strokeWidth = 1.5.dp)
+                    if (tab.muted) Icon(Icons.Default.VolumeOff, if (th) "ปิดเสียง" else "Muted", Modifier.padding(start = 4.dp).size(13.dp))
+                    if (tab.state == TabLifecycle.Disconnected) Icon(Icons.Default.ErrorOutline, if (th) "มีปัญหา" else "Disconnected", Modifier.size(14.dp), tint = MaterialTheme.colorScheme.error)
+                    if (tab.keepAlive) Icon(Icons.Default.Bolt, if (th) "คงการทำงาน" else "Keep running", Modifier.size(12.dp), tint = MaterialTheme.colorScheme.secondary)
+                }
+            }
+        }
+        IconButton(onClick = onAdd, Modifier.size(44.dp)) { Icon(Icons.Default.Add, if (th) "แท็บใหม่" else "New tab") }
+    }
+}
+
+@Composable
+private fun AddressBar(engine: BrowserEngine, th: Boolean, onLibrary: () -> Unit, onMenu: () -> Unit, onGaming: () -> Unit, onSplit: () -> Unit) {
+    val tab = engine.tab(engine.selectedId)
+    var address by remember(tab?.id, tab?.url) { mutableStateOf(tab?.url ?: "") }
+    val focus = LocalFocusManager.current
+    Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            val secure = tab?.url?.startsWith("https://") == true && tab.error == null && tab.progress == 100
+            Icon(if (secure) Icons.Default.Lock else Icons.Default.Public, if (secure) "HTTPS" else if (th) "สถานะเว็บไซต์" else "Website status", Modifier.size(14.dp), tint = if (secure) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant)
+            TextField(address, onValueChange = { address = it }, modifier = Modifier.weight(1f).heightIn(min = 48.dp), singleLine = true,
+                textStyle = LocalTextStyle.current.copy(fontSize = 12.sp), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
+                keyboardActions = KeyboardActions(onGo = { tab?.id?.let { engine.navigate(it, address) }; focus.clearFocus() }),
+                colors = TextFieldDefaults.colors(focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent, focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent))
+            IconButton(onClick = { tab?.id?.let { engine.reload(it) } }, Modifier.size(40.dp)) { Icon(Icons.Default.Refresh, if (th) "โหลดใหม่" else "Reload", Modifier.size(20.dp)) }
+        }
+        Row(Modifier.fillMaxWidth().height(42.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+            Tool(Icons.AutoMirrored.Filled.ArrowBack, if (th) "ย้อนกลับ" else "Back") { tab?.id?.let { engine.back(it) } }
+            Tool(Icons.AutoMirrored.Filled.ArrowForward, if (th) "ถัดไป" else "Forward") { tab?.id?.let { engine.forward(it) } }
+            Tool(Icons.Default.SportsEsports, if (th) "เกม" else "Games", onLibrary)
+            Tool(Icons.Default.VerticalSplit, if (th) "แบ่งจอ" else "Split", onSplit)
+            Tool(Icons.Default.Fullscreen, if (th) "โหมดเกม" else "Gaming mode", onGaming)
+            Tool(Icons.Default.Menu, if (th) "เมนู" else "Menu", onMenu)
+        }
+    }
+}
+
+@Composable private fun Tool(icon: ImageVector, label: String, onClick: () -> Unit) { IconButton(onClick, Modifier.size(40.dp)) { Icon(icon, label, Modifier.size(21.dp)) } }
+@Composable private fun MenuRow(icon: ImageVector, title: String, enabled: Boolean = true, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(enabled = enabled, onClick = onClick).padding(vertical = 12.dp, horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null, Modifier.size(22.dp), tint = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = .3f))
+        Spacer(Modifier.width(14.dp)); Text(title, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else .4f))
+    }
+}
+
+@Composable
+private fun SplitContent(engine: BrowserEngine, ids: List<String>, th: Boolean, gaming: Boolean, onChoose: (Int) -> Unit, onExpand: (String) -> Unit) {
+    var ratio by rememberSaveable { mutableFloatStateOf(.5f) }
+    var rowRatio by rememberSaveable { mutableFloatStateOf(.5f) }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val landscape = maxWidth > maxHeight
+        val widthPx = constraints.maxWidth.toFloat().coerceAtLeast(1f)
+        val heightPx = constraints.maxHeight.toFloat().coerceAtLeast(1f)
+        @Composable fun pane(index: Int, modifier: Modifier) { ids.getOrNull(index)?.let { id -> key(id) { WebPane(engine, id, th, !gaming && ids.size > 1, modifier, { onChoose(index) }, { onExpand(id) }) } } }
+        when {
+            ids.size <= 1 -> pane(0, Modifier.fillMaxSize())
+            ids.size == 2 && landscape -> Row(Modifier.fillMaxSize()) {
+                pane(0, Modifier.weight(ratio).fillMaxHeight())
+                SplitHandle(true) { ratio = (ratio + it / widthPx).coerceIn(.2f, .8f) }
+                pane(1, Modifier.weight(1 - ratio).fillMaxHeight())
+            }
+            ids.size == 2 -> Column(Modifier.fillMaxSize()) {
+                pane(0, Modifier.weight(ratio).fillMaxWidth())
+                SplitHandle(false) { ratio = (ratio + it / heightPx).coerceIn(.2f, .8f) }
+                pane(1, Modifier.weight(1 - ratio).fillMaxWidth())
+            }
+            else -> Column(Modifier.fillMaxSize()) {
+                Row(Modifier.weight(rowRatio).fillMaxWidth()) {
+                    pane(0, Modifier.weight(ratio).fillMaxHeight()); SplitHandle(true) { ratio = (ratio + it / widthPx).coerceIn(.2f,.8f) }; pane(1, Modifier.weight(1-ratio).fillMaxHeight())
+                }
+                SplitHandle(false) { rowRatio = (rowRatio + it / heightPx).coerceIn(.2f,.8f) }
+                Row(Modifier.weight(1-rowRatio).fillMaxWidth()) {
+                    pane(2, Modifier.weight(ratio).fillMaxHeight()); SplitHandle(true) { ratio = (ratio + it / widthPx).coerceIn(.2f,.8f) }; pane(3, Modifier.weight(1-ratio).fillMaxHeight())
+                }
+            }
+        }
+    }
+}
+
+@Composable private fun SplitHandle(vertical: Boolean, onDrag: (Float) -> Unit) {
+    val latest by rememberUpdatedState(onDrag)
+    Box((if (vertical) Modifier.width(12.dp).fillMaxHeight() else Modifier.height(12.dp).fillMaxWidth())
+        .background(MaterialTheme.colorScheme.surfaceVariant).pointerInput(vertical) { detectDragGestures { change, delta -> change.consume(); latest(if (vertical) delta.x else delta.y) } }, contentAlignment = Alignment.Center) {
+        Box((if (vertical) Modifier.width(3.dp).height(28.dp) else Modifier.height(3.dp).width(28.dp)).background(MaterialTheme.colorScheme.primary, CircleShape))
+    }
+}
+
+@Composable private fun WebPane(engine: BrowserEngine, id: String, th: Boolean, header: Boolean, modifier: Modifier, onChoose: () -> Unit, onExpand: () -> Unit) {
+    val tab = engine.tab(id) ?: return
+    val active = engine.selectedId == id
+    Column(modifier.then(if (header) Modifier.border(1.dp, if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant) else Modifier)) {
+        if (header) Row(Modifier.fillMaxWidth().height(32.dp).background(MaterialTheme.colorScheme.surface).clickable { engine.selectTab(id) }, verticalAlignment = Alignment.CenterVertically) {
+            Text(tab.title, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 8.dp))
+            IconButton(onClick = onChoose, Modifier.size(30.dp)) { Icon(Icons.Default.SwapHoriz, if (th) "เลือกแท็บ" else "Choose tab", Modifier.size(17.dp)) }
+            IconButton(onClick = onExpand, Modifier.size(30.dp)) { Icon(Icons.Default.OpenInFull, if (th) "ขยาย" else "Expand", Modifier.size(16.dp)) }
+        }
+        if (tab.progress in 1..99) LinearProgressIndicator(progress = { tab.progress / 100f }, Modifier.fillMaxWidth().height(2.dp))
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            AndroidView(factory = { FrameLayout(it) }, modifier = Modifier.fillMaxSize(), onReset = null, update = { frame ->
+                val view = engine.webView(id)
+                if (view != null && view.parent !== frame) {
+                    (view.parent as? ViewGroup)?.removeView(view)
+                    frame.removeAllViews()
+                    frame.addView(view, FrameLayout.LayoutParams(-1, -1))
+                    view.setOnTouchListener { _, event -> if (event.actionMasked == MotionEvent.ACTION_DOWN && engine.selectedId != id) engine.selectTab(id); false }
+                } else if (view == null) frame.removeAllViews()
+            }, onRelease = { frame -> frame.removeAllViews() })
+            if (tab.state == TabLifecycle.Disconnected || tab.error != null) Surface(Modifier.align(Alignment.TopCenter).padding(8.dp), shape = RoundedCornerShape(12.dp), tonalElevation = 6.dp) {
+                Column(Modifier.padding(12.dp)) {
+                    Text(tab.error ?: if (th) "การเชื่อมต่อมีปัญหา" else "Disconnected", fontSize = 12.sp)
+                    TextButton(onClick = { engine.recoverTab(id) }) { Text(if (th) "ลองใหม่ / กู้คืน" else "Retry / recover") }
+                }
+            }
+        }
+    }
+}
+
+@Composable private fun FloatingControl(activity: MainActivity, th: Boolean) {
+    var x by rememberSaveable { mutableFloatStateOf(12f) }
+    var y by rememberSaveable { mutableFloatStateOf(12f) }
+    val density = LocalDensity.current
+    BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
+        val maximumX = with(density) { (maxWidth - 44.dp).toPx() }.coerceAtLeast(0f)
+        val maximumY = with(density) { (maxHeight - 44.dp).toPx() }.coerceAtLeast(0f)
+        Surface(Modifier.offset { IntOffset(x.coerceIn(0f,maximumX).roundToInt(), y.coerceIn(0f,maximumY).roundToInt()) }.size(44.dp)
+            .pointerInput(maximumX, maximumY) { detectDragGestures { change, delta -> change.consume(); x = (x + delta.x).coerceIn(0f,maximumX); y = (y + delta.y).coerceIn(0f,maximumY) } },
+            shape = CircleShape, color = Color(0xDD242334), border = BorderStroke(1.dp, Violet)) {
+            Box(Modifier.fillMaxSize().clickable { activity.gaming = false }, contentAlignment = Alignment.Center) { Text("W", color = Violet, fontWeight = FontWeight.Black, fontSize = 19.sp) }
+        }
+        var drag by remember { mutableFloatStateOf(0f) }
+        Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp).width(100.dp).height(18.dp)
+            .pointerInput(Unit) { detectHorizontalDragGestures(onDragStart = { drag=0f }, onDragEnd = { if (kotlin.math.abs(drag)>35) activity.switchTab(if (drag>0) -1 else 1) }) { change, amount -> change.consume(); drag += amount } }, contentAlignment = Alignment.Center) {
+            Box(Modifier.width(42.dp).height(3.dp).background(Violet.copy(alpha=.65f), CircleShape))
+        }
+    }
+}
+
+@Composable private fun NewTabDialog(engine: BrowserEngine, th: Boolean, onDismiss: () -> Unit) {
+    var url by remember { mutableStateOf(WOLVESVILLE_URL) }
+    var profile by remember { mutableStateOf(engine.tab(engine.selectedId)?.profileId ?: DEFAULT_PROFILE) }
+    AlertDialog(onDismissRequest = onDismiss, title = { Text(if (th) "แท็บใหม่" else "New tab") }, text = { Column(Modifier.verticalScroll(rememberScrollState())) {
+        OutlinedTextField(url, { url=it }, label = { Text("HTTPS URL") }, singleLine=true, keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Uri))
+        Spacer(Modifier.height(10.dp))
+        Text(if (th) "โปรไฟล์" else "Profile", fontSize=12.sp)
+        engine.profiles.forEach { p -> Row(Modifier.fillMaxWidth().clickable(enabled=p.id==DEFAULT_PROFILE||engine.multiProfileSupported) {profile=p.id}, verticalAlignment=Alignment.CenterVertically) {
+            RadioButton(profile==p.id,{profile=p.id},enabled=p.id==DEFAULT_PROFILE||engine.multiProfileSupported); Text(p.name)
+        } }
+        engine.favorites.take(5).forEach { favorite -> TextButton(onClick={url=favorite.url}) { Text(favorite.name) } }
+    } }, confirmButton = { TextButton(onClick = { if(UrlPolicy.normalize(url)!=null) {engine.addTab(url,profile);onDismiss()} }) { Text(if(th) "เปิด" else "Open") } }, dismissButton = { TextButton(onClick=onDismiss) { Text(if(th) "ยกเลิก" else "Cancel") } })
+}
+
+@Composable private fun SplitPicker(engine: BrowserEngine, tablet: Boolean, activity: MainActivity, th: Boolean, onDismiss: () -> Unit) {
+    val manager = activity.getSystemService(ActivityManager::class.java)
+    val memory = remember { ActivityManager.MemoryInfo().also { manager.getMemoryInfo(it) } }
+    val quad = tablet && !manager.isLowRamDevice && memory.availMem >= 768L*1024*1024
+    var chosen by remember { mutableStateOf(engine.visibleIds.toList()) }
+    var count by remember { mutableIntStateOf(if (chosen.size>=4) 4 else if(chosen.size>=2) 2 else 1) }
+    AlertDialog(onDismissRequest=onDismiss,title={Text(if(th) "แบ่งพื้นที่เล่น" else "Split your play space")},text={Column {
+        Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) { listOf(1,2,4).forEach { n -> FilterChip(count==n,onClick={count=n},label={Text("$n")},enabled=n!=4||quad) } }
+        if(!quad) Text(if(th) "4 ช่องต้องใช้จอใหญ่และมี RAM ว่างเพียงพอ" else "Four panes require a large screen and enough available RAM.",fontSize=11.sp)
+        Text(if(th) "เลือก $count แท็บ · ลากตัวแบ่งเพื่อปรับขนาด" else "Choose $count tabs · drag dividers to resize",fontSize=12.sp,modifier=Modifier.padding(vertical=8.dp))
+        LazyColumn(Modifier.heightIn(max=280.dp)) {items(engine.tabs,key={it.id}) {tab -> Row(Modifier.fillMaxWidth().clickable {chosen=if(tab.id in chosen)chosen-tab.id else (chosen+tab.id).takeLast(count)},verticalAlignment=Alignment.CenterVertically) {
+            Checkbox(tab.id in chosen,{chosen=if(tab.id in chosen)chosen-tab.id else (chosen+tab.id).takeLast(count)});Text(tab.title,maxLines=1,overflow=TextOverflow.Ellipsis)
+        } } }
+    }},confirmButton={TextButton(onClick={engine.setVisibleTabs(chosen.take(count));onDismiss()},enabled=chosen.size>=count) {Text(if(th) "แสดง" else "Show")}},dismissButton={TextButton(onClick=onDismiss){Text(if(th) "ยกเลิก" else "Cancel")}})
+}
+
+@Composable private fun GamesPanel(engine: BrowserEngine, th: Boolean, onOpen: (String) -> Unit) {
+    var editing by remember {mutableStateOf<Favorite?>(null)}
+    var adding by remember {mutableStateOf(false)}
+    var name by remember {mutableStateOf("")}
+    var url by remember {mutableStateOf("https://")}
+    Column(Modifier.verticalScroll(rememberScrollState())) {
+        Text(if(th) "เกมทำงานบนเครื่องคุณและเชื่อมต่อผู้ให้บริการโดยตรง" else "Games run on your device and connect directly to their providers.",fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+        engine.favorites.forEach {favorite ->
+            Card(Modifier.fillMaxWidth().padding(top=12.dp)) {Column(Modifier.padding(12.dp)) {
+                Row(verticalAlignment=Alignment.CenterVertically) { Icon(Icons.Default.SportsEsports,null,tint=MaterialTheme.colorScheme.secondary);Spacer(Modifier.width(12.dp));Column(Modifier.weight(1f)){Text(favorite.name,fontWeight=FontWeight.SemiBold);Text(favorite.url,fontSize=10.sp,maxLines=1,overflow=TextOverflow.Ellipsis)};IconButton(onClick={onOpen(favorite.url)}){Icon(Icons.Default.PlayArrow,if(th) "เปิดเกม" else "Open game")} }
+                Row {TextButton(onClick={editing=favorite;name=favorite.name;url=favorite.url}){Text(if(th) "แก้ไข" else "Edit")};IconButton(onClick={engine.moveFavorite(favorite.id,-1)}){Icon(Icons.Default.ArrowUpward,if(th) "เลื่อนขึ้น" else "Move up",Modifier.size(17.dp))};IconButton(onClick={engine.moveFavorite(favorite.id,1)}){Icon(Icons.Default.ArrowDownward,if(th) "เลื่อนลง" else "Move down",Modifier.size(17.dp))};IconButton(onClick={engine.removeFavorite(favorite.id)}){Icon(Icons.Default.DeleteOutline,if(th) "ลบ" else "Delete",Modifier.size(17.dp))}}
+            }}
+        }
+        OutlinedButton(onClick={adding=true;name="";url="https://"},Modifier.fillMaxWidth().padding(top=16.dp)){Icon(Icons.Default.Add,null);Text(if(th) "เพิ่มเว็บไซต์เกม" else "Add a game website")}
+        if(adding||editing!=null) {OutlinedTextField(name,{name=it},label={Text(if(th) "ชื่อเกม" else "Name")},modifier=Modifier.fillMaxWidth());OutlinedTextField(url,{url=it},label={Text("HTTPS URL")},modifier=Modifier.fillMaxWidth());Row{TextButton(onClick={val okay=editing?.let{engine.editFavorite(it.id,name,url)}?:engine.addFavorite(name,url);if(okay){adding=false;editing=null}}){Text(if(th) "บันทึก" else "Save")};TextButton(onClick={adding=false;editing=null}){Text(if(th) "ยกเลิก" else "Cancel")}}}
+    }
+}
+
+@Composable private fun ProfilesPanel(engine: BrowserEngine, th: Boolean, onConfirm: (String,()->Unit)->Unit) {
+    var name by remember {mutableStateOf("")}
+    var editing by remember {mutableStateOf<String?>(null)}
+    var color by remember {mutableLongStateOf(0xFF8576FF)}
+    Column(Modifier.verticalScroll(rememberScrollState())) {
+        Text(if(engine.multiProfileSupported) {if(th) "แยกข้อมูลด้วย AndroidX WebKit Multi-Profile" else "Isolated using AndroidX WebKit Multi-Profile"} else {if(th) "WebView เครื่องนี้ไม่รองรับการแยกโปรไฟล์ ใช้ได้เฉพาะ Default กรุณาอัปเดต Android System WebView" else "This WebView cannot isolate profiles. Only Default is available. Update Android System WebView."},fontSize=12.sp,color=MaterialTheme.colorScheme.secondary)
+        engine.profiles.forEach{profile ->
+            Row(Modifier.fillMaxWidth().padding(top=14.dp),verticalAlignment=Alignment.CenterVertically){Box(Modifier.size(12.dp).background(Color(profile.colorArgb),CircleShape));Spacer(Modifier.width(10.dp));Text(profile.name,Modifier.weight(1f));IconButton(onClick={editing=profile.id;name=profile.name}){Icon(Icons.Default.Edit,if(th) "เปลี่ยนชื่อ" else "Rename",Modifier.size(18.dp))}}
+            Row { TextButton(onClick={onConfirm(if(th) "ล้างข้อมูลโปรไฟล์ ${profile.name}? คุณจะออกจากระบบในโปรไฟล์นี้" else "Clear ${profile.name}? You will be signed out of this profile."){engine.clearProfile(profile.id)}},enabled=engine.clearDataSupported){Text(if(th) "ล้างข้อมูล" else "Clear data")};if(profile.id!=DEFAULT_PROFILE) TextButton(onClick={onConfirm(if(th) "ลบโปรไฟล์ ${profile.name} และแท็บทั้งหมดของโปรไฟล์นี้?" else "Delete ${profile.name} and all its tabs?"){engine.deleteProfile(profile.id)}}){Text(if(th) "ลบโปรไฟล์" else "Delete profile")} }
+        }
+        if(!engine.clearDataSupported) Text(if(th) "WebView รุ่นนี้ยังไม่มี API ล้างข้อมูลโปรไฟล์อย่างครบถ้วน จึงปิดปุ่มล้างไว้" else "Complete profile clearing is unavailable on this WebView; clearing is disabled.",fontSize=11.sp)
+        HorizontalDivider(Modifier.padding(vertical=12.dp))
+        OutlinedTextField(name,{name=it},label={Text(if(editing!=null){if(th) "ชื่อใหม่" else "New name"}else{if(th) "ชื่อโปรไฟล์ใหม่" else "New profile name"})},modifier=Modifier.fillMaxWidth())
+        Row(horizontalArrangement=Arrangement.spacedBy(12.dp),modifier=Modifier.padding(vertical=12.dp)){ listOf(0xFF8576FF,0xFF38BEA7,0xFFEE9A51,0xFFE57FA7,0xFF60A5FA).forEach{c-> Box(Modifier.size(28.dp).border(if(color==c)3.dp else 0.dp,MaterialTheme.colorScheme.onSurface,CircleShape).padding(4.dp).background(Color(c),CircleShape).clickable{color=c})} }
+        Button(onClick={if(editing!=null)engine.renameProfile(editing!!,name)else engine.createProfile(name,color);name="";editing=null},enabled=name.isNotBlank()&&(editing!=null||engine.multiProfileSupported)){Text(if(editing!=null){if(th) "บันทึก" else "Save"}else{if(th) "สร้างโปรไฟล์" else "Create profile"})}
+    }
+}
+
+@Composable private fun PerformancePanel(engine: BrowserEngine, diagnostics: DiagnosticsSampler, th: Boolean) {
+    val s=diagnostics.sample
+    fun value(number:Double?,suffix:String)=number?.let{"%.1f%s".format(it,suffix)}?:"—"
+    Column(Modifier.verticalScroll(rememberScrollState())) {
+        Text(if(th) "ค่าจริงของกระบวนการแอปหลัก ไม่รวม Renderer ภายนอก" else "Measured main-app process values; separate renderers excluded.",fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+        Metric("RAM · PSS",s.memoryPssKb?.let{"%.1f MB".format(it/1024.0)}?:"—")
+        Metric("CPU · 1 core = 100%",value(s.cpuPercentOneCore,"%"))
+        Metric(if(th) "หน่วยความจำ Java/Kotlin" else "Managed heap",s.heapUsedBytes?.let{"%.1f MB".format(it/1048576.0)}?:"—")
+        Metric(if(th) "จังหวะเฟรม UI (ไม่ใช่ FPS เกม)" else "UI frame callback cadence (not game FPS)",value(s.uiFrameCallbacksPerSecond," /s"))
+        Metric("WebViews",engine.webViewCount.toString())
+        Metric("Active / Background", "${engine.tabs.count{it.state==TabLifecycle.Active}} / ${engine.tabs.count{it.state==TabLifecycle.Background}}")
+        Metric("Suspended / Unloaded", "${engine.tabs.count{it.state==TabLifecycle.Suspended}} / ${engine.tabs.count{it.state==TabLifecycle.Unloaded}}")
+        Text("WebView: ${engine.webViewVersion}",fontSize=11.sp,modifier=Modifier.padding(vertical=8.dp))
+        Text(if(th) "การพักใช้ onPause ของ WebView ไม่รับประกันว่าจะหยุด JavaScript, เสียง หรือ WebSocket ทั้งหมด ระบบ Android อาจปิดแอปได้แม้เลือกคงการทำงาน" else "Suspension uses per-view onPause; it does not guarantee stopping all JavaScript, audio or WebSockets. Android may stop the process even with Keep running enabled.",fontSize=11.sp)
+        HorizontalDivider(Modifier.padding(vertical=12.dp))
+        Text(if(th) "เหตุการณ์ Renderer" else "Renderer events",fontWeight=FontWeight.SemiBold)
+        if(engine.rendererEvents.isEmpty()) Text(if(th) "ยังไม่พบเหตุการณ์ในรอบการเปิดนี้" else "No events observed in this app session.",fontSize=12.sp)
+        engine.rendererEvents.take(8).forEach{event->Text("${java.text.DateFormat.getTimeInstance().format(java.util.Date(event.timestamp))} · ${event.detail}",fontSize=11.sp)}
+    }
+}
+@Composable private fun Metric(name:String,value:String){Row(Modifier.fillMaxWidth().padding(vertical=8.dp),verticalAlignment=Alignment.CenterVertically){Text(name,Modifier.weight(1f),fontSize=12.sp);Text(value,fontWeight=FontWeight.SemiBold,color=MaterialTheme.colorScheme.secondary)}}
+
+@Composable private fun SettingsPanel(activity:MainActivity,engine:BrowserEngine,th:Boolean){
+    fun t(en:String,thai:String)=if(th)thai else en
+    val s=engine.settings
+    val scope=rememberCoroutineScope()
+    val updater=remember{ReleaseUpdater(activity)}
+    var status by remember{mutableStateOf("")}
+    var busy by remember{mutableStateOf(false)}
+    var release by remember{mutableStateOf<ReleaseInfo?>(null)}
+    var apk by remember{mutableStateOf<VerifiedApk?>(null)}
+    Column(Modifier.verticalScroll(rememberScrollState())){
+        Text("Wut Browser ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",fontWeight=FontWeight.SemiBold,color=MaterialTheme.colorScheme.secondary)
+        Text(t("Appearance","รูปแบบ"),Modifier.padding(top=16.dp),fontWeight=FontWeight.SemiBold)
+        Row(horizontalArrangement=Arrangement.spacedBy(5.dp)){listOf("dark" to t("Dark","มืด"),"light" to t("Light","สว่าง"),"system" to t("System","ระบบ")).forEach{(key,label)->FilterChip(s.theme==key,{engine.updateSettings(s.copy(theme=key))},label={Text(label)})}}
+        Text(t("Language","ภาษา"),fontWeight=FontWeight.SemiBold)
+        Row(horizontalArrangement=Arrangement.spacedBy(5.dp)){listOf("th" to "ไทย","en" to "English","system" to t("System","ระบบ")).forEach{(key,label)->FilterChip(s.language==key,{engine.updateSettings(s.copy(language=key))},label={Text(label)})}}
+        Text(t("Resource mode","โหมดทรัพยากร"),fontWeight=FontWeight.SemiBold)
+        PerformanceMode.entries.forEach{mode->Row(Modifier.fillMaxWidth().clickable{engine.updateSettings(s.copy(performanceMode=mode))},verticalAlignment=Alignment.CenterVertically){RadioButton(s.performanceMode==mode,{engine.updateSettings(s.copy(performanceMode=mode))});Text(when(mode){PerformanceMode.ECO->t("Save resources","ประหยัดทรัพยากร");PerformanceMode.BALANCED->t("Balanced","สมดุล");PerformanceMode.PERFORMANCE->t("High performance","ประสิทธิภาพสูง")})}}
+        Text(t("Visible tabs stay active. Keep running protects background tabs from automatic unloading; the OS still controls process lifetime.","แท็บที่แสดงอยู่จะคงทำงาน ตัวเลือกคงการทำงานช่วยป้องกันการคืนหน่วยความจำแท็บเบื้องหลัง แต่ Android ยังควบคุมอายุของกระบวนการ"),fontSize=11.sp)
+        Toggle(t("Keep screen awake in Gaming mode","ไม่ให้จอดับในโหมดเกม"),s.keepScreenOn){engine.updateSettings(s.copy(keepScreenOn=it))}
+        Toggle(t("Confirm before closing tabs","ยืนยันก่อนปิดแท็บ"),s.protectTabs){engine.updateSettings(s.copy(protectTabs=it))}
+        Toggle(t("Allow third-party cookies","อนุญาตคุกกี้ของบุคคลที่สาม"),s.thirdPartyCookies){engine.updateSettings(s.copy(thirdPartyCookies=it))}
+        Text(t("Orientation","ทิศทางหน้าจอ"),fontWeight=FontWeight.SemiBold)
+        Row(horizontalArrangement=Arrangement.spacedBy(5.dp)){listOf("auto" to t("Auto","อัตโนมัติ"),"portrait" to t("Portrait","แนวตั้ง"),"landscape" to t("Landscape","แนวนอน")).forEach{(key,label)->FilterChip(s.orientation==key,{engine.updateSettings(s.copy(orientation=key))},label={Text(label)})}}
+        Text(t("Large-screen Android versions may ignore orientation locks.","Android บางรุ่นบนจอใหญ่อาจไม่ใช้การล็อกทิศทาง"),fontSize=11.sp)
+        HorizontalDivider(Modifier.padding(vertical=14.dp))
+        Text(t("Updates from GitHub Releases","อัปเดตจาก GitHub Releases"),fontWeight=FontWeight.SemiBold)
+        Text(t("Checks and downloads happen only when requested. Installation requires a matching package, checksum, signing certificate and newer version code.","ตรวจและดาวน์โหลดเมื่อคุณสั่งเท่านั้น การติดตั้งต้องผ่านการตรวจแพ็กเกจ checksum ใบรับรองลายเซ็น และหมายเลขรุ่นที่ใหม่กว่า"),fontSize=11.sp)
+        Button(onClick={busy=true;status=t("Checking…","กำลังตรวจ…");scope.launch{try{val check=updater.checkForUpdate();release=check.latest.takeIf{check.updateAvailable};status=if(check.updateAvailable)t("Available: ${check.latest?.tag}","มีรุ่นใหม่: ${check.latest?.tag}")else t("No newer release is available.","ยังไม่มีรุ่นที่ใหม่กว่า")}catch(e:Exception){status=e.message?:"Update check failed"}finally{busy=false}}},enabled=!busy,modifier=Modifier.padding(top=8.dp)){Text(t("Check for updates","ตรวจสอบอัปเดต"))}
+        if(status.isNotBlank())Text(status,fontSize=12.sp,modifier=Modifier.padding(vertical=8.dp))
+        release?.let{r->OutlinedButton(onClick={busy=true;status=t("Downloading and verifying…","กำลังดาวน์โหลดและตรวจสอบ…");scope.launch{try{apk=updater.downloadAndVerify(r);status=t("Verified. Ready to install.","ตรวจสอบผ่าน พร้อมติดตั้ง")}catch(e:Exception){status=e.message?:"Verification failed"}finally{busy=false}}},enabled=!busy){Text(t("Download ${r.tag}","ดาวน์โหลด ${r.tag}"))}}
+        apk?.let{verified->Button(onClick={scope.launch{try{activity.startActivity(updater.installIntent(verified))}catch(e:Exception){status=e.message?:"Installer unavailable"}}}){Text(t("Install verified update","ติดตั้งอัปเดตที่ตรวจสอบแล้ว"))}}
+        MenuRow(Icons.Default.OpenInNew,t("Open release page","เปิดหน้า Release")){activity.openExternal("https://github.com/thanawutmalirum29-creator/Wut-Browser/releases")}
+        Text(t("Keyboard: Ctrl+Tab / Ctrl+Shift+Tab switch · Ctrl+T new · Ctrl+W close · F11 Gaming mode. Swipe the small bottom handle in Gaming mode to switch tabs; drag W to move it.","คีย์บอร์ด: Ctrl+Tab / Ctrl+Shift+Tab สลับแท็บ · Ctrl+T เพิ่ม · Ctrl+W ปิด · F11 โหมดเกม ปัดแถบเล็กด้านล่างในโหมดเกมเพื่อสลับแท็บ และลากปุ่ม W เพื่อย้าย"),fontSize=11.sp)
+    }
+}
+@Composable private fun Toggle(title:String,checked:Boolean,onChange:(Boolean)->Unit){Row(Modifier.fillMaxWidth().padding(vertical=6.dp),verticalAlignment=Alignment.CenterVertically){Text(title,Modifier.weight(1f),fontSize=13.sp);Switch(checked,onChange)}}
