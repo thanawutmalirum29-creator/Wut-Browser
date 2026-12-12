@@ -1,0 +1,3 @@
+:root { --bg: #101118; --surface: #191b26; --raised: #252837; --line: #2d3040; --text: #f3f2fa; --muted: #a8abbd; --accent: #afa0ff; --accent-soft: #afa0ff16; --mint: #65e1c5; --mint-soft: #65e1c511; --warning: #edc574; --danger: #ffa6a9; }
+:root[data-theme='light'] { color-scheme: light; --bg: #f4f3fa; --surface: #ffffff; --raised: #eeecf9; --line: #dddce8; --text: #202131; --muted: #656778; --accent: #6150bd; --accent-soft: #6150bd0e; --mint: #65e1c5; --mint-soft: #087c6810; --warning: #9a6a13; --danger: #ba2b46; }
+:root[data-theme='light'] .accent, :root[data-theme='light'] .capability .symbol, :root[data-theme='light'] .card-tools button[aria-pressed='true'] { color: #087c68; }
