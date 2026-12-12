@@ -1,0 +1,178 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "reviewedAt": "2026-12-12T20:41:29.522940+00:00",
+  "sourceCommit": "0e61252d9c593e8c7bc27f4697082d4fe1ba6c50",
+  "sourceTree": "6c12c5e8b9551dd60f4dfd4f561efc2df513de9d",
+  "run": {
+    "id": 49023244618,
+    "status": "completed",
+    "conclusion": "success",
+    "head_sha": "0e61252d9c593e8c7bc27f4697082d4fe1ba6c50",
+    "updated_at": "2026-12-12T20:37:39Z"
+  },
+  "jobsPassed": 4,
+  "archiveVerification": [
+    {
+      "lane": "firefox",
+      "artifactId": 16637887269,
+      "bytes": 914951,
+      "sha256": "edb265e757d07cdccfddd40e0bc8b4425c14d28be5a4829ac463e722e1fcf785",
+      "crcPassed": true,
+      "entriesMatchOriginal": true
+    },
+    {
+      "lane": "chromium",
+      "artifactId": 16637626741,
+      "bytes": 829921,
+      "sha256": "38e24da2b6849b0f286f901285bc960b181520f60059c56bc3cd1f7541038a69",
+      "crcPassed": true,
+      "entriesMatchOriginal": true
+    },
+    {
+      "lane": "webkit",
+      "artifactId": 16637438996,
+      "bytes": 934932,
+      "sha256": "2d1f0b958500454a34eb2b35b0bf0aa7f90f4cb5929d38a19232aea0f3895aba",
+      "crcPassed": true,
+      "entriesMatchOriginal": true
+    },
+    {
+      "lane": "host",
+      "artifactId": 16637282536,
+      "bytes": 2497,
+      "sha256": "58f6a57269de3e5a3c89780b72a8724607052b16dfbd5bfe7bcabafaca87fabd",
+      "crcPassed": true,
+      "entriesMatchOriginal": true
+    }
+  ],
+  "originalEntriesReadAndMatched": 52,
+  "browserReports": [
+    {
+      "path": "raw/chromium/wasi/report.json",
+      "sha256": "899bf7cb85913d830ca50be6a8edae638528a9a98ff9c7c92b943fc682978438",
+      "assertions": 48,
+      "sourceHashesMatchReviewedTree": true
+    },
+    {
+      "path": "raw/chromium/packages/report.json",
+      "sha256": "8354921ae27fba704e5f88efe5a5a114e6aab758f45b6e619e715b0be1898add",
+      "assertions": 93,
+      "sourceHashesMatchReviewedTree": true
+    },
+    {
+      "path": "raw/chromium/concurrency/report.json",
+      "sha256": "5c2b7bb44805f2e342f7064726fd5121a42f5dbb16151a75b3b50351855d719a",
+      "assertions": 80,
+      "sourceHashesMatchReviewedTree": true
+    },
+    {
+      "path": "raw/chromium/coordinator/report.json",
+      "sha256": "ffb520ea4e3512b34652ae411e2fc624affedca638d9f250a32aa60f8c4eb34b",
+      "assertions": 210,
+      "sourceHashesMatchReviewedTree": true
+    },
+    {
+      "path": "raw/firefox/wasi/report.json",
+      "sha256": "07ef73a410e30dc62120c4eac9bc02d2d21311bd8e1fcab128dc293f3dbeda34",
+      "assertions": 48,
+      "sourceHashesMatchReviewedTree": true
+    },
+    {
+      "path": "raw/firefox/packages/report.json",
+      "sha256": "6f0b951dc867feb908d82add9549b65b96de43ec03c4d816b77aba2c6b04cdcb",
+      "assertions": 93,
+      "sourceHashesMatchReviewedTree": true
+    },
+    {
+      "path": "raw/firefox/concurrency/report.json",
+      "sha256": "c959aaa5fe2c9221d4ad3b146f08f7d4a2dcc4db7cdb7753212d2fddf32db946",
+      "assertions": 80,
+      "sourceHashesMatchReviewedTree": true
+    },
+    {
+      "path": "raw/firefox/coordinator/report.json",
+      "sha256": "c9478e9c5e2a604b0f88e50f5523d9889e7e2ccf6ac1ea61b4d4eb8dd00f6e49",
+      "assertions": 210,
+      "sourceHashesMatchReviewedTree": true
+    },
+    {
+      "path": "raw/webkit/wasi/report.json",
+      "sha256": "e6f9d5fb7f573973ecb0547460aa08a7fb245e24ed593e7ec727e84f4274a2ac",
+      "assertions": 48,
+      "sourceHashesMatchReviewedTree": true
+    },
+    {
+      "path": "raw/webkit/packages/report.json",
+      "sha256": "cb7059b1daa77beccb9e0c036e61cc71208f96a893d57878f7d9392b952f8416",
+      "assertions": 93,
+      "sourceHashesMatchReviewedTree": true
+    },
+    {
+      "path": "raw/webkit/concurrency/report.json",
+      "sha256": "1e1244a2ff8aacf39374adba35f3be466b9df0e17b26176e75a25f2bcaa8a864",
+      "assertions": 80,
+      "sourceHashesMatchReviewedTree": true
+    },
+    {
+      "path": "raw/webkit/coordinator/report.json",
+      "sha256": "55483d546ace634a1dce18273234c68f6e0821f3935184294555104bc9ce17e7",
+      "assertions": 210,
+      "sourceHashesMatchReviewedTree": true
+    },
+    {
+      "path": "raw/chromium/library/report.json",
+      "sha256": "2b40a3b2f76887f1f3f83e5b9ce55a34d745a62cc471cbbb4bc094d23489762d",
+      "assertions": 226,
+      "sourceHashesMatchReviewedTree": true
+    },
+    {
+      "path": "raw/firefox/library/report.json",
+      "sha256": "392c154f17306c0dfc8daf4150e8768a7f65522de28fda73ed2c4940d92a6d1f",
+      "assertions": 226,
+      "sourceHashesMatchReviewedTree": true
+    },
+    {
+      "path": "raw/webkit/library/report.json",
+      "sha256": "5ab658cc233af45f08380a0d722302d2752590855020ee371b35d406a6eb98ce",
+      "assertions": 226,
+      "sourceHashesMatchReviewedTree": true
+    }
+  ],
+  "repeatedPerShardSourceHashChecks": 183,
+  "hostAssertions": 111,
+  "reportedTotalAssertions": 2082,
+  "libraryEvidence": [
+    {
+      "engine": "chromium",
+      "nativeWorkers": 19,
+      "completedCommands": 17,
+      "recordedTerminateCalls": 18,
+      "restoredRows": 7,
+      "inactiveRestoreAndActualReentrancyEvidenceRead": true
+    },
+    {
+      "engine": "firefox",
+      "nativeWorkers": 19,
+      "completedCommands": 17,
+      "recordedTerminateCalls": 18,
+      "restoredRows": 7,
+      "inactiveRestoreAndActualReentrancyEvidenceRead": true
+    },
+    {
+      "engine": "webkit",
+      "nativeWorkers": 19,
+      "completedCommands": 17,
+      "recordedTerminateCalls": 18,
+      "restoredRows": 7,
+      "inactiveRestoreAndActualReentrancyEvidenceRead": true
+    }
+  ],
+  "durableBundle": {
+    "path": "wut-library-ci-49023244618-evidence.zip",
+    "bytes": 5383223,
+    "entries": 67,
+    "sha256": "f39d2fae5aa6157320f62ef17341cfaf4e02d7f1841f606d29852c01bf5dd8a7"
+  },
+  "scope": "Root read actual downloaded ZIPs against fresh API metadata, original entries and raw reports/source hashes. Evidence verification only; tests not rerun. Experimental owned-profile notes/definitions only; no Production, live-execution restore, third-party cookie, APK, Roblox or physical Safari/iOS qualification."
+}

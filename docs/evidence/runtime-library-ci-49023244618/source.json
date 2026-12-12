@@ -1,0 +1,11 @@
+{
+  "sourceCommit": "0e61252d9c593e8c7bc27f4697082d4fe1ba6c50",
+  "sourceTree": "6c12c5e8b9551dd60f4dfd4f561efc2df513de9d",
+  "parents": [
+    "15317900671600aec80964c040deae7ab377bed3"
+  ],
+  "reviewedLocalCommit": "305079c5893dda4e780c69a620537ca72cd0648e",
+  "reviewedLocalTree": "6c12c5e8b9551dd60f4dfd4f561efc2df513de9d",
+  "sourcePublicationReceiptSha256": "569ce6b99b9d8c30a3a58e7a6a4422429b59523ca4582a3123c2aede0824f61d",
+  "publicSource": "https://github.com/thanawutmalirum29-creator/Wut-Browser/tree/0e61252d9c593e8c7bc27f4697082d4fe1ba6c50/web/experiments/runtime-library"
+}

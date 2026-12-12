@@ -1,0 +1,253 @@
+{
+  "schema": 1,
+  "status": "passed-source-publication",
+  "observedAt": "2026-12-12 20:36:27 UTC",
+  "repository": "thanawutmalirum29-creator/Wut-Browser",
+  "branch": "feature/web-runtime-library-prototype",
+  "branchAbsentBeforeCreation": true,
+  "createdAtExactParent": "c8ecca8ebd9110127ebe3c270709f325f0832eeb",
+  "baseTree": "010c143df0cd93f9c057fabfdc2a879243c7c066",
+  "reviewedLocalCommit": "305079c5893dda4e780c69a620537ca72cd0648e",
+  "reviewedLocalTree": "6c12c5e8b9551dd60f4dfd4f561efc2df513de9d",
+  "finalCommit": "0e61252d9c593e8c7bc27f4697082d4fe1ba6c50",
+  "finalTree": "6c12c5e8b9551dd60f4dfd4f561efc2df513de9d",
+  "fullTreeExactlyEqualsReviewedLocal": true,
+  "manifestSha256": "a431aa0f9fe5749a561424d96e5f016b6a238dfc77686232a3dad7146e2adb87",
+  "files": [
+    {
+      "path": ".github/workflows/web-experiments.yml",
+      "bytes": 5794,
+      "sha256": "f26ea900eb57653ff8b379ce27556e95a70f043586edd81f36fe0bc517eef897",
+      "gitBlob": "a0edae2446248bb3104013779a28f0d36e6eebd8",
+      "expectedPreviousBlob": "875af1e460eabefc0973937bad82c0ba2cf9b185",
+      "remoteBlobAndSizeMatched": true
+    },
+    {
+      "path": "web/experiments/runtime-library/README.md",
+      "bytes": 17411,
+      "sha256": "9fe33898d557d986ba05e59d40bb97dd7c81eb1098da5909752dfc0865206ed6",
+      "gitBlob": "3054a6be38aec2444d72c01612ff7e7d85bb8f06",
+      "expectedPreviousBlob": null,
+      "remoteBlobAndSizeMatched": true
+    },
+    {
+      "path": "web/experiments/runtime-library/evidence/browser-report.json",
+      "bytes": 647117,
+      "sha256": "dae0fd83a25f97c5addec19baaded15c2fea0f86c854eb62f12e093aa0f30504",
+      "gitBlob": "670dbac69201af301e1c22919d7259eea364190c",
+      "expectedPreviousBlob": null,
+      "remoteBlobAndSizeMatched": true
+    },
+    {
+      "path": "web/experiments/runtime-library/evidence/chromium-ui.png",
+      "bytes": 253800,
+      "sha256": "34a8e475e59b9432d0c031a0a5298ccc1802365fae608e5743348d27b4858ba3",
+      "gitBlob": "c0b9f2184242fedc52f895010a4a81427929f6cd",
+      "expectedPreviousBlob": null,
+      "remoteBlobAndSizeMatched": true
+    },
+    {
+      "path": "web/experiments/runtime-library/evidence/manifest.json",
+      "bytes": 5467,
+      "sha256": "4e161fe020ff846ee220a8eb7aca51b4c6e058b221e54521b6e97465e02a5f9e",
+      "gitBlob": "d529ae296ae27078ecdbf8c4ce067610715b1e4d",
+      "expectedPreviousBlob": null,
+      "remoteBlobAndSizeMatched": true
+    },
+    {
+      "path": "web/experiments/runtime-library/evidence/peer-review-web-qa.json",
+      "bytes": 7476,
+      "sha256": "bc470645bfb4df8adae7bcb55d9e3f11381c85e644012c4124661796bc10d27f",
+      "gitBlob": "2e1093f2da4679a72ec3b1bb781ff381626b2d78",
+      "expectedPreviousBlob": null,
+      "remoteBlobAndSizeMatched": true
+    },
+    {
+      "path": "web/experiments/runtime-library/index.html",
+      "bytes": 2455,
+      "sha256": "0cde8c75ea6757beb23add8ecc39cb2b566dd9bc78524e82a0310f1e69d0bdbb",
+      "gitBlob": "e188f3d34d0d3be30294f9e146095ec81e94c713",
+      "expectedPreviousBlob": null,
+      "remoteBlobAndSizeMatched": true
+    },
+    {
+      "path": "web/experiments/runtime-library/locks.mjs",
+      "bytes": 708,
+      "sha256": "254f116f0936c79417a0d16ad9979e74c96a6e7c406b6a4d6177acd323ae8900",
+      "gitBlob": "bb3fc03e901eb91ee3bf5ec7816df6b90d71b78f",
+      "expectedPreviousBlob": null,
+      "remoteBlobAndSizeMatched": true
+    },
+    {
+      "path": "web/experiments/runtime-library/main.mjs",
+      "bytes": 15746,
+      "sha256": "a76ea2e227f232ff52b49a1d5f646d12f502090d4815ec8f1d011fc064028a1c",
+      "gitBlob": "55ac2353f1fed2089b2a4ee3bd21d31da1376812",
+      "expectedPreviousBlob": null,
+      "remoteBlobAndSizeMatched": true
+    },
+    {
+      "path": "web/experiments/runtime-library/model.mjs",
+      "bytes": 2554,
+      "sha256": "ed698dae1aa2e28e8321af0527d127e77744f3fcf0e1dcfd5b4a312e8b544d3d",
+      "gitBlob": "77353b8383162685438ae138a3df220fe86dee81",
+      "expectedPreviousBlob": null,
+      "remoteBlobAndSizeMatched": true
+    },
+    {
+      "path": "web/experiments/runtime-library/runner.mjs",
+      "bytes": 8098,
+      "sha256": "747d776d0758672ca6599b723107d0df47b31ca0b30762c4362b2e13ec3a903a",
+      "gitBlob": "dfaa89c1505cd547b9cea1ad480d3de3c8ac8b22",
+      "expectedPreviousBlob": null,
+      "remoteBlobAndSizeMatched": true
+    },
+    {
+      "path": "web/experiments/runtime-library/store.mjs",
+      "bytes": 6551,
+      "sha256": "e8bb97415bfaa12071fae3ec1bc3137bfdb6f3c63fa0a083a89874f180411acd",
+      "gitBlob": "81a543b2119ac58126d4a3ba1abaa169a27a892c",
+      "expectedPreviousBlob": null,
+      "remoteBlobAndSizeMatched": true
+    },
+    {
+      "path": "web/experiments/runtime-library/style.css",
+      "bytes": 1971,
+      "sha256": "50a55541f9b9e77e6adbde021d0e793edce8b758b63fbc1ebb18ef2a426a17ac",
+      "gitBlob": "ad3b9277c3889380a582e986e9f5fc489012f94c",
+      "expectedPreviousBlob": null,
+      "remoteBlobAndSizeMatched": true
+    },
+    {
+      "path": "web/experiments/runtime-library/test-browser.mjs",
+      "bytes": 38092,
+      "sha256": "6574d35082fae857d093ac78d0aed209719123eb567da93108af9f71f2b4bab6",
+      "gitBlob": "3ac199a8b30ae82bb6959ffd7edee4e8ba36a8e1",
+      "expectedPreviousBlob": null,
+      "remoteBlobAndSizeMatched": true
+    }
+  ],
+  "changedPaths": [
+    ".github/workflows/web-experiments.yml",
+    "web/experiments/runtime-library/README.md",
+    "web/experiments/runtime-library/evidence/browser-report.json",
+    "web/experiments/runtime-library/evidence/chromium-ui.png",
+    "web/experiments/runtime-library/evidence/manifest.json",
+    "web/experiments/runtime-library/evidence/peer-review-web-qa.json",
+    "web/experiments/runtime-library/index.html",
+    "web/experiments/runtime-library/locks.mjs",
+    "web/experiments/runtime-library/main.mjs",
+    "web/experiments/runtime-library/model.mjs",
+    "web/experiments/runtime-library/runner.mjs",
+    "web/experiments/runtime-library/store.mjs",
+    "web/experiments/runtime-library/style.css",
+    "web/experiments/runtime-library/test-browser.mjs"
+  ],
+  "commits": [
+    {
+      "sha": "869411cc93fb3746f1a3e0306639e10ba941318b",
+      "parents": [
+        "c8ecca8ebd9110127ebe3c270709f325f0832eeb"
+      ],
+      "message": "feat(web): add owned local library prototype [skip ci]\n\nPublish nine reviewed module files from local305079c on a new branch created at exact public c8ecca8. Persist Wut-owned profile notes and runtime definitions with explicit run/close/scoped deletion, real Web Locks and inactive restore after browser process reopen. Preserve unsaved-draft guidance and external-session limitations. Actual local644 evidence follows before the workflow trigger. No main, product build, Production, release or dependency change."
+    },
+    {
+      "sha": "15317900671600aec80964c040deae7ab377bed3",
+      "parents": [
+        "869411cc93fb3746f1a3e0306639e10ba941318b"
+      ],
+      "message": "test(web): preserve actual local library evidence [skip ci]\n\nPreserve the original local644 report SHA256 dae0fd83a25f97c5addec19baaded15c2fea0f86c854eb62f12e093aa0f30504, screenshot, manifest and independent QA review. The reviewed owned fixture records real Web Locks, Workers and IndexedDB with browser process reopen; it does not qualify physical iOS, external accounts, installed PWA, continuous games or Production. This completes thirteen isolated module/evidence files before the reviewed CI workflow is published."
+    },
+    {
+      "sha": "0e61252d9c593e8c7bc27f4697082d4fe1ba6c50",
+      "parents": [
+        "15317900671600aec80964c040deae7ab377bed3"
+      ],
+      "message": "ci(web): qualify owned library prototype\n\nPublish the separately reviewed workflow last after independent verification of all thirteen module/evidence files at remote1531790. Expected complete source tree 6c12c5e8b9551dd60f4dfd4f561efc2df513de9d equals reviewed local305079c. Start one isolated four-job CI run: two host suites plus the four existing browser suites and new Library suite in each Chromium/Firefox/WebKit shard. Read-only contents, no persisted checkout credentials, cancel-in-progress false, no product build or deploy. Main, releases and Production remain unchanged."
+    }
+  ],
+  "intermediateVerification": {
+    "status": "passed",
+    "head": "15317900671600aec80964c040deae7ab377bed3",
+    "tree": "f4ca8d2e89784ac58c2343a8c601c4fe6098de72",
+    "branch": "feature/web-runtime-library-prototype",
+    "base": "c8ecca8ebd9110127ebe3c270709f325f0832eeb",
+    "changedPaths": [
+      "web/experiments/runtime-library/README.md",
+      "web/experiments/runtime-library/evidence/browser-report.json",
+      "web/experiments/runtime-library/evidence/chromium-ui.png",
+      "web/experiments/runtime-library/evidence/manifest.json",
+      "web/experiments/runtime-library/evidence/peer-review-web-qa.json",
+      "web/experiments/runtime-library/index.html",
+      "web/experiments/runtime-library/locks.mjs",
+      "web/experiments/runtime-library/main.mjs",
+      "web/experiments/runtime-library/model.mjs",
+      "web/experiments/runtime-library/runner.mjs",
+      "web/experiments/runtime-library/store.mjs",
+      "web/experiments/runtime-library/style.css",
+      "web/experiments/runtime-library/test-browser.mjs"
+    ],
+    "moduleFilesVerified": 13,
+    "workflowStillPreviousBlob": "875af1e460eabefc0973937bad82c0ba2cf9b185",
+    "parents": [
+      {
+        "sha": "15317900671600aec80964c040deae7ab377bed3",
+        "parents": [
+          "869411cc93fb3746f1a3e0306639e10ba941318b"
+        ],
+        "summary": "test(web): preserve actual local library evidence [skip ci]"
+      },
+      {
+        "sha": "869411cc93fb3746f1a3e0306639e10ba941318b",
+        "parents": [
+          "c8ecca8ebd9110127ebe3c270709f325f0832eeb"
+        ],
+        "summary": "feat(web): add owned local library prototype [skip ci]"
+      }
+    ]
+  },
+  "initialCiObservation": {
+    "id": 49023244618,
+    "name": "Web runtime prototype CI",
+    "head_branch": "feature/web-runtime-library-prototype",
+    "head_sha": "0e61252d9c593e8c7bc27f4697082d4fe1ba6c50",
+    "path": ".github/workflows/web-experiments.yml",
+    "run_number": 2,
+    "event": "push",
+    "status": "in_progress",
+    "conclusion": null,
+    "workflow_id": 451497451,
+    "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49023244618",
+    "created_at": "2026-12-12T20:36:20Z",
+    "updated_at": "2026-12-12T20:36:24Z",
+    "run_attempt": 1
+  },
+  "initialJobs": [
+    {
+      "id": 150789632760,
+      "name": "Owned runtime contracts on webkit",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 150789632987,
+      "name": "Owned runtime contracts on firefox",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 150789633032,
+      "name": "Owned WASI host and package contracts",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150789633222,
+      "name": "Owned runtime contracts on chromium",
+      "status": "in_progress",
+      "conclusion": null
+    }
+  ],
+  "qualification": "This receipt verifies publication and the first CI observation. It does not claim the new CI is complete. Local644 remains separate historical evidence until actual source-bound CI artifacts are downloaded and verified.",
+  "scope": "Only thirteen isolated module/evidence paths plus the reviewed experimental workflow; no main, release, issue comment or Production mutation."
+}

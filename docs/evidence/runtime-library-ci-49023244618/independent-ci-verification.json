@@ -1,0 +1,890 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "verifiedAt": "2026-12-12T20:38:41.310363+00:00",
+  "run": {
+    "id": 49023244618,
+    "name": "Web runtime prototype CI",
+    "head_branch": "feature/web-runtime-library-prototype",
+    "head_sha": "0e61252d9c593e8c7bc27f4697082d4fe1ba6c50",
+    "path": ".github/workflows/web-experiments.yml",
+    "run_number": 2,
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "workflow_id": 451497451,
+    "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49023244618",
+    "created_at": "2026-12-12T20:36:20Z",
+    "updated_at": "2026-12-12T20:37:39Z",
+    "run_attempt": 1
+  },
+  "source": {
+    "sourceCommit": "0e61252d9c593e8c7bc27f4697082d4fe1ba6c50",
+    "sourceTree": "6c12c5e8b9551dd60f4dfd4f561efc2df513de9d",
+    "parents": [
+      "15317900671600aec80964c040deae7ab377bed3"
+    ],
+    "reviewedLocalCommit": "305079c5893dda4e780c69a620537ca72cd0648e",
+    "reviewedLocalTree": "6c12c5e8b9551dd60f4dfd4f561efc2df513de9d",
+    "sourcePublicationReceiptSha256": "569ce6b99b9d8c30a3a58e7a6a4422429b59523ca4582a3123c2aede0824f61d",
+    "publicSource": "https://github.com/thanawutmalirum29-creator/Wut-Browser/tree/0e61252d9c593e8c7bc27f4697082d4fe1ba6c50/web/experiments/runtime-library"
+  },
+  "experimentsTree": "55ccc02afc06bbb01bfc4eb7aa2d85efbcb63a03",
+  "jobsPassed": 4,
+  "artifacts": [
+    {
+      "lane": "firefox",
+      "id": 16637887269,
+      "name": "wut-runtime-prototype-firefox-0e61252d9c593e8c7bc27f4697082d4fe1ba6c50",
+      "bytes": 914951,
+      "sha256": "edb265e757d07cdccfddd40e0bc8b4425c14d28be5a4829ac463e722e1fcf785",
+      "entries": 15,
+      "crcPassed": true,
+      "sourceIdentityPassed": true,
+      "harnesses": [
+        "package-lock.json",
+        "experiments/wasi-preview1/test-browser.mjs",
+        "experiments/wasi-packages/test-browser.mjs",
+        "experiments/wasi-packages/test-concurrency.mjs",
+        "experiments/runtime-coordinator/test-browser.mjs",
+        "experiments/runtime-library/test-browser.mjs"
+      ],
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16637887269",
+      "createdAt": "2026-12-12T20:37:34Z",
+      "expiresAt": "2027-01-11T20:37:33Z"
+    },
+    {
+      "lane": "chromium",
+      "id": 16637626741,
+      "name": "wut-runtime-prototype-chromium-0e61252d9c593e8c7bc27f4697082d4fe1ba6c50",
+      "bytes": 829921,
+      "sha256": "38e24da2b6849b0f286f901285bc960b181520f60059c56bc3cd1f7541038a69",
+      "entries": 15,
+      "crcPassed": true,
+      "sourceIdentityPassed": true,
+      "harnesses": [
+        "package-lock.json",
+        "experiments/wasi-preview1/test-browser.mjs",
+        "experiments/wasi-packages/test-browser.mjs",
+        "experiments/wasi-packages/test-concurrency.mjs",
+        "experiments/runtime-coordinator/test-browser.mjs",
+        "experiments/runtime-library/test-browser.mjs"
+      ],
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16637626741",
+      "createdAt": "2026-12-12T20:37:01Z",
+      "expiresAt": "2027-01-11T20:37:00Z"
+    },
+    {
+      "lane": "webkit",
+      "id": 16637438996,
+      "name": "wut-runtime-prototype-webkit-0e61252d9c593e8c7bc27f4697082d4fe1ba6c50",
+      "bytes": 934932,
+      "sha256": "2d1f0b958500454a34eb2b35b0bf0aa7f90f4cb5929d38a19232aea0f3895aba",
+      "entries": 15,
+      "crcPassed": true,
+      "sourceIdentityPassed": true,
+      "harnesses": [
+        "package-lock.json",
+        "experiments/wasi-preview1/test-browser.mjs",
+        "experiments/wasi-packages/test-browser.mjs",
+        "experiments/wasi-packages/test-concurrency.mjs",
+        "experiments/runtime-coordinator/test-browser.mjs",
+        "experiments/runtime-library/test-browser.mjs"
+      ],
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16637438996",
+      "createdAt": "2026-12-12T20:37:16Z",
+      "expiresAt": "2027-01-11T20:37:15Z"
+    },
+    {
+      "lane": "host",
+      "id": 16637282536,
+      "name": "wut-runtime-prototype-host-0e61252d9c593e8c7bc27f4697082d4fe1ba6c50",
+      "bytes": 2497,
+      "sha256": "58f6a57269de3e5a3c89780b72a8724607052b16dfbd5bfe7bcabafaca87fabd",
+      "entries": 7,
+      "crcPassed": true,
+      "sourceIdentityPassed": true,
+      "harnesses": [
+        "experiments/wasi-preview1/test-host.mjs",
+        "experiments/wasi-packages/test-host.mjs"
+      ],
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16637282536",
+      "createdAt": "2026-12-12T20:36:32Z",
+      "expiresAt": "2027-01-11T20:36:31Z"
+    }
+  ],
+  "rawBrowserReports": [
+    {
+      "path": "raw/chromium/wasi/report.json",
+      "sha256": "899bf7cb85913d830ca50be6a8edae638528a9a98ff9c7c92b943fc682978438",
+      "engine": "chromium",
+      "version": "151.0.7922.34",
+      "suite": "wasi",
+      "status": "passed",
+      "assertions": 48,
+      "engineAssertions": 40,
+      "sourceHashAssertions": 8,
+      "started": "2026-12-12T20:36:49.110Z",
+      "finished": "2026-12-12T20:36:50.204Z"
+    },
+    {
+      "path": "raw/chromium/packages/report.json",
+      "sha256": "8354921ae27fba704e5f88efe5a5a114e6aab758f45b6e619e715b0be1898add",
+      "engine": "chromium",
+      "version": "151.0.7922.34",
+      "suite": "packages",
+      "status": "passed",
+      "assertions": 93,
+      "engineAssertions": 79,
+      "sourceHashAssertions": 14,
+      "started": "2026-12-12T20:36:50.668Z",
+      "finished": "2026-12-12T20:36:52.264Z"
+    },
+    {
+      "path": "raw/chromium/concurrency/report.json",
+      "sha256": "5c2b7bb44805f2e342f7064726fd5121a42f5dbb16151a75b3b50351855d719a",
+      "engine": "chromium",
+      "version": "151.0.7922.34",
+      "suite": "concurrency",
+      "status": "passed",
+      "assertions": 80,
+      "engineAssertions": 71,
+      "sourceHashAssertions": 9,
+      "started": "2026-12-12T20:36:52.530Z",
+      "finished": "2026-12-12T20:36:53.237Z"
+    },
+    {
+      "path": "raw/chromium/coordinator/report.json",
+      "sha256": "ffb520ea4e3512b34652ae411e2fc624affedca638d9f250a32aa60f8c4eb34b",
+      "engine": "chromium",
+      "version": "151.0.7922.34",
+      "suite": "coordinator",
+      "status": "passed",
+      "assertions": 210,
+      "engineAssertions": 197,
+      "sourceHashAssertions": 13,
+      "started": "2026-12-12T20:36:53.519Z",
+      "finished": "2026-12-12T20:36:56.972Z"
+    },
+    {
+      "path": "raw/firefox/wasi/report.json",
+      "sha256": "07ef73a410e30dc62120c4eac9bc02d2d21311bd8e1fcab128dc293f3dbeda34",
+      "engine": "firefox",
+      "version": "153.0",
+      "suite": "wasi",
+      "status": "passed",
+      "assertions": 48,
+      "engineAssertions": 40,
+      "sourceHashAssertions": 8,
+      "started": "2026-12-12T20:37:02.693Z",
+      "finished": "2026-12-12T20:37:07.847Z"
+    },
+    {
+      "path": "raw/firefox/packages/report.json",
+      "sha256": "6f0b951dc867feb908d82add9549b65b96de43ec03c4d816b77aba2c6b04cdcb",
+      "engine": "firefox",
+      "version": "153.0",
+      "suite": "packages",
+      "status": "passed",
+      "assertions": 93,
+      "engineAssertions": 79,
+      "sourceHashAssertions": 14,
+      "started": "2026-12-12T20:37:08.236Z",
+      "finished": "2026-12-12T20:37:14.194Z"
+    },
+    {
+      "path": "raw/firefox/concurrency/report.json",
+      "sha256": "c959aaa5fe2c9221d4ad3b146f08f7d4a2dcc4db7cdb7753212d2fddf32db946",
+      "engine": "firefox",
+      "version": "153.0",
+      "suite": "concurrency",
+      "status": "passed",
+      "assertions": 80,
+      "engineAssertions": 71,
+      "sourceHashAssertions": 9,
+      "started": "2026-12-12T20:37:14.588Z",
+      "finished": "2026-12-12T20:37:18.726Z"
+    },
+    {
+      "path": "raw/firefox/coordinator/report.json",
+      "sha256": "c9478e9c5e2a604b0f88e50f5523d9889e7e2ccf6ac1ea61b4d4eb8dd00f6e49",
+      "engine": "firefox",
+      "version": "153.0",
+      "suite": "coordinator",
+      "status": "passed",
+      "assertions": 210,
+      "engineAssertions": 197,
+      "sourceHashAssertions": 13,
+      "started": "2026-12-12T20:37:19.106Z",
+      "finished": "2026-12-12T20:37:24.692Z"
+    },
+    {
+      "path": "raw/webkit/wasi/report.json",
+      "sha256": "e6f9d5fb7f573973ecb0547460aa08a7fb245e24ed593e7ec727e84f4274a2ac",
+      "engine": "webkit",
+      "version": "26.5",
+      "suite": "wasi",
+      "status": "passed",
+      "assertions": 48,
+      "engineAssertions": 40,
+      "sourceHashAssertions": 8,
+      "started": "2026-12-12T20:37:00.798Z",
+      "finished": "2026-12-12T20:37:03.606Z"
+    },
+    {
+      "path": "raw/webkit/packages/report.json",
+      "sha256": "cb7059b1daa77beccb9e0c036e61cc71208f96a893d57878f7d9392b952f8416",
+      "engine": "webkit",
+      "version": "26.5",
+      "suite": "packages",
+      "status": "passed",
+      "assertions": 93,
+      "engineAssertions": 79,
+      "sourceHashAssertions": 14,
+      "started": "2026-12-12T20:37:04.074Z",
+      "finished": "2026-12-12T20:37:06.338Z"
+    },
+    {
+      "path": "raw/webkit/concurrency/report.json",
+      "sha256": "1e1244a2ff8aacf39374adba35f3be466b9df0e17b26176e75a25f2bcaa8a864",
+      "engine": "webkit",
+      "version": "26.5",
+      "suite": "concurrency",
+      "status": "passed",
+      "assertions": 80,
+      "engineAssertions": 71,
+      "sourceHashAssertions": 9,
+      "started": "2026-12-12T20:37:06.577Z",
+      "finished": "2026-12-12T20:37:07.910Z"
+    },
+    {
+      "path": "raw/webkit/coordinator/report.json",
+      "sha256": "55483d546ace634a1dce18273234c68f6e0821f3935184294555104bc9ce17e7",
+      "engine": "webkit",
+      "version": "26.5",
+      "suite": "coordinator",
+      "status": "passed",
+      "assertions": 210,
+      "engineAssertions": 197,
+      "sourceHashAssertions": 13,
+      "started": "2026-12-12T20:37:08.153Z",
+      "finished": "2026-12-12T20:37:11.560Z"
+    },
+    {
+      "path": "raw/chromium/library/report.json",
+      "sha256": "2b40a3b2f76887f1f3f83e5b9ce55a34d745a62cc471cbbb4bc094d23489762d",
+      "engine": "chromium",
+      "version": "151.0.7922.34",
+      "suite": "library",
+      "status": "passed",
+      "assertions": 226,
+      "engineAssertions": 209,
+      "sourceHashAssertions": 17,
+      "started": "2026-12-12T20:36:57.240Z",
+      "finished": "2026-12-12T20:37:00.256Z"
+    },
+    {
+      "path": "raw/firefox/library/report.json",
+      "sha256": "392c154f17306c0dfc8daf4150e8768a7f65522de28fda73ed2c4940d92a6d1f",
+      "engine": "firefox",
+      "version": "153.0",
+      "suite": "library",
+      "status": "passed",
+      "assertions": 226,
+      "engineAssertions": 209,
+      "sourceHashAssertions": 17,
+      "started": "2026-12-12T20:37:25.080Z",
+      "finished": "2026-12-12T20:37:32.881Z"
+    },
+    {
+      "path": "raw/webkit/library/report.json",
+      "sha256": "5ab658cc233af45f08380a0d722302d2752590855020ee371b35d406a6eb98ce",
+      "engine": "webkit",
+      "version": "26.5",
+      "suite": "library",
+      "status": "passed",
+      "assertions": 226,
+      "engineAssertions": 209,
+      "sourceHashAssertions": 17,
+      "started": "2026-12-12T20:37:11.794Z",
+      "finished": "2026-12-12T20:37:15.103Z"
+    }
+  ],
+  "host": {
+    "console": {
+      "assertions": 56,
+      "scope": "Actual owned WASM execution and bounded console host; not browser/device/WASI-wide compatibility",
+      "path": "raw/host/host.txt"
+    },
+    "packages": {
+      "assertions": 55,
+      "cases": [
+        {
+          "name": "two exact catalog packages really call the restricted host",
+          "status": "passed",
+          "assertions": 27
+        },
+        {
+          "name": "malformed, unknown, modified and excessive packages are rejected",
+          "status": "passed",
+          "assertions": 15
+        },
+        {
+          "name": "local import and app data boundaries remain explicit",
+          "status": "passed",
+          "assertions": 10
+        },
+        {
+          "name": "validation owns bytes across asynchronous work",
+          "status": "passed",
+          "assertions": 2
+        }
+      ],
+      "sourceStabilityAssertions": 1,
+      "scope": "Actual package validation and owned WASM execution in Node; no IndexedDB or browser persistence claim.",
+      "path": "raw/host/packages/report.json"
+    }
+  },
+  "casWitnesses": [
+    {
+      "engine": "chromium",
+      "scenario": "stale-install",
+      "status": "passed",
+      "rejectedWriter": "A",
+      "actualTransactionAborts": 1,
+      "winnerRevision": 2,
+      "recoveredRevision": 3,
+      "appDataPreserved": true
+    },
+    {
+      "engine": "chromium",
+      "scenario": "simultaneous-install",
+      "status": "passed",
+      "rejectedWriter": "B",
+      "actualTransactionAborts": 1,
+      "winnerRevision": 2,
+      "recoveredRevision": 3,
+      "appDataPreserved": true
+    },
+    {
+      "engine": "chromium",
+      "scenario": "stale-rollback",
+      "status": "passed",
+      "rejectedWriter": "A",
+      "actualTransactionAborts": 1,
+      "winnerRevision": 3,
+      "recoveredRevision": 4,
+      "appDataPreserved": true
+    },
+    {
+      "engine": "firefox",
+      "scenario": "stale-install",
+      "status": "passed",
+      "rejectedWriter": "A",
+      "actualTransactionAborts": 1,
+      "winnerRevision": 2,
+      "recoveredRevision": 3,
+      "appDataPreserved": true
+    },
+    {
+      "engine": "firefox",
+      "scenario": "simultaneous-install",
+      "status": "passed",
+      "rejectedWriter": "B",
+      "actualTransactionAborts": 1,
+      "winnerRevision": 2,
+      "recoveredRevision": 3,
+      "appDataPreserved": true
+    },
+    {
+      "engine": "firefox",
+      "scenario": "stale-rollback",
+      "status": "passed",
+      "rejectedWriter": "A",
+      "actualTransactionAborts": 1,
+      "winnerRevision": 3,
+      "recoveredRevision": 4,
+      "appDataPreserved": true
+    },
+    {
+      "engine": "webkit",
+      "scenario": "stale-install",
+      "status": "passed",
+      "rejectedWriter": "A",
+      "actualTransactionAborts": 1,
+      "winnerRevision": 2,
+      "recoveredRevision": 3,
+      "appDataPreserved": true
+    },
+    {
+      "engine": "webkit",
+      "scenario": "simultaneous-install",
+      "status": "passed",
+      "rejectedWriter": "B",
+      "actualTransactionAborts": 1,
+      "winnerRevision": 2,
+      "recoveredRevision": 3,
+      "appDataPreserved": true
+    },
+    {
+      "engine": "webkit",
+      "scenario": "stale-rollback",
+      "status": "passed",
+      "rejectedWriter": "A",
+      "actualTransactionAborts": 1,
+      "winnerRevision": 3,
+      "recoveredRevision": 4,
+      "appDataPreserved": true
+    }
+  ],
+  "coordinatorWitnesses": [
+    {
+      "engine": "chromium",
+      "cases": [
+        "bounded-queue-and-close",
+        "late-real-prepared-handle",
+        "native-crash-and-manual-recovery",
+        "native-initial-postmessage-datacloneerror",
+        "adapter-contract-non-callable-close",
+        "adapter-contract-throwing-cleanup",
+        "adapter-contract-late-throwing-cleanup",
+        "actual-preparation-timeout",
+        "queued-version-guard",
+        "presentation-visibility-and-unsupported-suspension",
+        "explicit-dispose"
+      ],
+      "actualWorkerEvents": 18,
+      "timeoutRequestedMs": 2000,
+      "timeoutObservedMs": 2000.2999999998137,
+      "nativeWorkerTerminationWitnessesChecked": true,
+      "manualRecoveryWitnessChecked": true,
+      "syntheticFixtureLabelsRetained": true,
+      "continuousComputationClaim": false
+    },
+    {
+      "engine": "firefox",
+      "cases": [
+        "bounded-queue-and-close",
+        "late-real-prepared-handle",
+        "native-crash-and-manual-recovery",
+        "native-initial-postmessage-datacloneerror",
+        "adapter-contract-non-callable-close",
+        "adapter-contract-throwing-cleanup",
+        "adapter-contract-late-throwing-cleanup",
+        "actual-preparation-timeout",
+        "queued-version-guard",
+        "presentation-visibility-and-unsupported-suspension",
+        "explicit-dispose"
+      ],
+      "actualWorkerEvents": 21,
+      "timeoutRequestedMs": 2000,
+      "timeoutObservedMs": 2001,
+      "nativeWorkerTerminationWitnessesChecked": true,
+      "manualRecoveryWitnessChecked": true,
+      "syntheticFixtureLabelsRetained": true,
+      "continuousComputationClaim": false
+    },
+    {
+      "engine": "webkit",
+      "cases": [
+        "bounded-queue-and-close",
+        "late-real-prepared-handle",
+        "native-crash-and-manual-recovery",
+        "native-initial-postmessage-datacloneerror",
+        "adapter-contract-non-callable-close",
+        "adapter-contract-throwing-cleanup",
+        "adapter-contract-late-throwing-cleanup",
+        "actual-preparation-timeout",
+        "queued-version-guard",
+        "presentation-visibility-and-unsupported-suspension",
+        "explicit-dispose"
+      ],
+      "actualWorkerEvents": 18,
+      "timeoutRequestedMs": 2000,
+      "timeoutObservedMs": 2000,
+      "nativeWorkerTerminationWitnessesChecked": true,
+      "manualRecoveryWitnessChecked": true,
+      "syntheticFixtureLabelsRetained": true,
+      "continuousComputationClaim": false
+    }
+  ],
+  "libraryWitnesses": [
+    {
+      "engine": "chromium",
+      "cases": [
+        "native-idb-cas",
+        "active-version-fail-closed",
+        "unsupported-persisted-runtime",
+        "real-two-page-profile-lock-and-scoped-delete",
+        "api-unavailable-policy",
+        "closed-runner-late-actual-read",
+        "actual-subscriber-reentrancy-close-at-lock",
+        "actual-subscriber-reentrancy-close-during-real-create",
+        "actual-subscriber-reentrancy-close-at-queued"
+      ],
+      "waveSizes": [
+        2,
+        4,
+        8
+      ],
+      "actualNativeWorkers": 19,
+      "completedWorkerResults": 17,
+      "explicitTerminateCalls": 18,
+      "remainingWorkerEndedWithBrowserProcess": 1,
+      "exactReopenedRows": 7,
+      "inactiveRowsBeforeExplicitNewRun": 7,
+      "separateBrowserLaunches": 2,
+      "actualCasAborts": 2,
+      "actualExclusiveProfileLockObserved": true,
+      "scopedDeletionPreservedSevenOtherRows": true,
+      "packageDataPreserved": true,
+      "playwrightWorkerEventsAsObserved": 17,
+      "syntheticCapabilityAndCorruptionFixtureLabelsPreserved": true
+    },
+    {
+      "engine": "firefox",
+      "cases": [
+        "native-idb-cas",
+        "active-version-fail-closed",
+        "unsupported-persisted-runtime",
+        "real-two-page-profile-lock-and-scoped-delete",
+        "api-unavailable-policy",
+        "closed-runner-late-actual-read",
+        "actual-subscriber-reentrancy-close-at-lock",
+        "actual-subscriber-reentrancy-close-during-real-create",
+        "actual-subscriber-reentrancy-close-at-queued"
+      ],
+      "waveSizes": [
+        2,
+        4,
+        8
+      ],
+      "actualNativeWorkers": 19,
+      "completedWorkerResults": 17,
+      "explicitTerminateCalls": 18,
+      "remainingWorkerEndedWithBrowserProcess": 1,
+      "exactReopenedRows": 7,
+      "inactiveRowsBeforeExplicitNewRun": 7,
+      "separateBrowserLaunches": 2,
+      "actualCasAborts": 2,
+      "actualExclusiveProfileLockObserved": true,
+      "scopedDeletionPreservedSevenOtherRows": true,
+      "packageDataPreserved": true,
+      "playwrightWorkerEventsAsObserved": 19,
+      "syntheticCapabilityAndCorruptionFixtureLabelsPreserved": true
+    },
+    {
+      "engine": "webkit",
+      "cases": [
+        "native-idb-cas",
+        "active-version-fail-closed",
+        "unsupported-persisted-runtime",
+        "real-two-page-profile-lock-and-scoped-delete",
+        "api-unavailable-policy",
+        "closed-runner-late-actual-read",
+        "actual-subscriber-reentrancy-close-at-lock",
+        "actual-subscriber-reentrancy-close-during-real-create",
+        "actual-subscriber-reentrancy-close-at-queued"
+      ],
+      "waveSizes": [
+        2,
+        4,
+        8
+      ],
+      "actualNativeWorkers": 19,
+      "completedWorkerResults": 17,
+      "explicitTerminateCalls": 18,
+      "remainingWorkerEndedWithBrowserProcess": 1,
+      "exactReopenedRows": 7,
+      "inactiveRowsBeforeExplicitNewRun": 7,
+      "separateBrowserLaunches": 2,
+      "actualCasAborts": 2,
+      "actualExclusiveProfileLockObserved": true,
+      "scopedDeletionPreservedSevenOtherRows": true,
+      "packageDataPreserved": true,
+      "playwrightWorkerEventsAsObserved": 17,
+      "syntheticCapabilityAndCorruptionFixtureLabelsPreserved": true
+    }
+  ],
+  "originalArtifactEntries": [
+    {
+      "path": "raw/firefox/concurrency/report.json",
+      "bytes": 97345,
+      "sha256": "c959aaa5fe2c9221d4ad3b146f08f7d4a2dcc4db7cdb7753212d2fddf32db946"
+    },
+    {
+      "path": "raw/firefox/coordinator/firefox-ui.png",
+      "bytes": 254538,
+      "sha256": "2bcc68ca85150f13f5c44ca79ed34db97deba2420a25a7e7420596683d2cbe1f"
+    },
+    {
+      "path": "raw/firefox/coordinator/report.json",
+      "bytes": 238989,
+      "sha256": "c9478e9c5e2a604b0f88e50f5523d9889e7e2ccf6ac1ea61b4d4eb8dd00f6e49"
+    },
+    {
+      "path": "raw/firefox/experiments-tree-sha.txt",
+      "bytes": 41,
+      "sha256": "bf4133429130906fa917e22fad2f9c2493b9dcc66e912e0f24fd53bb01e099ac"
+    },
+    {
+      "path": "raw/firefox/harness-sha256.txt",
+      "bytes": 641,
+      "sha256": "927c7f9b277ebb70bfb3d26f5890b57912099cba9a4811d094ae55343ec781d2"
+    },
+    {
+      "path": "raw/firefox/library/firefox-ui.png",
+      "bytes": 312916,
+      "sha256": "9be58bc20e343e3a512790d6c1e86b0ee238fda58089e07f11ccde615d64a385"
+    },
+    {
+      "path": "raw/firefox/library/report.json",
+      "bytes": 215887,
+      "sha256": "392c154f17306c0dfc8daf4150e8768a7f65522de28fda73ed2c4940d92a6d1f"
+    },
+    {
+      "path": "raw/firefox/node-version.txt",
+      "bytes": 9,
+      "sha256": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466"
+    },
+    {
+      "path": "raw/firefox/npm-version.txt",
+      "bytes": 8,
+      "sha256": "7e4aa9d98050b37cb1b6c15be8025386cf609c8be5b990b91f5385f4cbd53a11"
+    },
+    {
+      "path": "raw/firefox/packages/firefox-download.wutpkg.json",
+      "bytes": 647,
+      "sha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263"
+    },
+    {
+      "path": "raw/firefox/packages/firefox-installed-package.png",
+      "bytes": 225210,
+      "sha256": "a52b468246d6883e314898fc287c0b2a521ed7a74001b2d68fc87b199c339fa0"
+    },
+    {
+      "path": "raw/firefox/packages/report.json",
+      "bytes": 9863,
+      "sha256": "6f0b951dc867feb908d82add9549b65b96de43ec03c4d816b77aba2c6b04cdcb"
+    },
+    {
+      "path": "raw/firefox/source-sha.txt",
+      "bytes": 41,
+      "sha256": "ce6ca25897a016f328ed2bdb4aab270e3a26b99b406c8fde2c2991e53dcfe155"
+    },
+    {
+      "path": "raw/firefox/wasi/firefox-wasi-console.png",
+      "bytes": 150991,
+      "sha256": "1ef323480d2576375fb1670647ed3d4e989d5931dd91f4c01c510d4562cd51cd"
+    },
+    {
+      "path": "raw/firefox/wasi/report.json",
+      "bytes": 6958,
+      "sha256": "07ef73a410e30dc62120c4eac9bc02d2d21311bd8e1fcab128dc293f3dbeda34"
+    },
+    {
+      "path": "raw/chromium/concurrency/report.json",
+      "bytes": 100491,
+      "sha256": "5c2b7bb44805f2e342f7064726fd5121a42f5dbb16151a75b3b50351855d719a"
+    },
+    {
+      "path": "raw/chromium/coordinator/chromium-ui.png",
+      "bytes": 231464,
+      "sha256": "ab888d9d298192fed919ab0aaed2ab789aaf95ee6ae9b6c71b97bf6d86bc1a72"
+    },
+    {
+      "path": "raw/chromium/coordinator/report.json",
+      "bytes": 246037,
+      "sha256": "ffb520ea4e3512b34652ae411e2fc624affedca638d9f250a32aa60f8c4eb34b"
+    },
+    {
+      "path": "raw/chromium/experiments-tree-sha.txt",
+      "bytes": 41,
+      "sha256": "bf4133429130906fa917e22fad2f9c2493b9dcc66e912e0f24fd53bb01e099ac"
+    },
+    {
+      "path": "raw/chromium/harness-sha256.txt",
+      "bytes": 641,
+      "sha256": "927c7f9b277ebb70bfb3d26f5890b57912099cba9a4811d094ae55343ec781d2"
+    },
+    {
+      "path": "raw/chromium/library/report.json",
+      "bytes": 219479,
+      "sha256": "2b40a3b2f76887f1f3f83e5b9ce55a34d745a62cc471cbbb4bc094d23489762d"
+    },
+    {
+      "path": "raw/chromium/library/chromium-ui.png",
+      "bytes": 283479,
+      "sha256": "a74da40eb7818d3c9f7d75a4ed1adf1c6d0fe8031d214b2ab852b79c43620a07"
+    },
+    {
+      "path": "raw/chromium/node-version.txt",
+      "bytes": 9,
+      "sha256": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466"
+    },
+    {
+      "path": "raw/chromium/npm-version.txt",
+      "bytes": 8,
+      "sha256": "7e4aa9d98050b37cb1b6c15be8025386cf609c8be5b990b91f5385f4cbd53a11"
+    },
+    {
+      "path": "raw/chromium/packages/chromium-download.wutpkg.json",
+      "bytes": 647,
+      "sha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263"
+    },
+    {
+      "path": "raw/chromium/packages/chromium-installed-package.png",
+      "bytes": 197792,
+      "sha256": "d9d355a8bbbd5f717a4c77befe20962266796eb22bcfede999d535c6e544a6ec"
+    },
+    {
+      "path": "raw/chromium/packages/report.json",
+      "bytes": 9970,
+      "sha256": "8354921ae27fba704e5f88efe5a5a114e6aab758f45b6e619e715b0be1898add"
+    },
+    {
+      "path": "raw/chromium/source-sha.txt",
+      "bytes": 41,
+      "sha256": "ce6ca25897a016f328ed2bdb4aab270e3a26b99b406c8fde2c2991e53dcfe155"
+    },
+    {
+      "path": "raw/chromium/wasi/chromium-wasi-console.png",
+      "bytes": 121429,
+      "sha256": "6ebe728d58c352eeeea6e3b4fe70be7087ecd70edcad6981ef77b512a4b0b05a"
+    },
+    {
+      "path": "raw/chromium/wasi/report.json",
+      "bytes": 7111,
+      "sha256": "899bf7cb85913d830ca50be6a8edae638528a9a98ff9c7c92b943fc682978438"
+    },
+    {
+      "path": "raw/webkit/concurrency/report.json",
+      "bytes": 97096,
+      "sha256": "1e1244a2ff8aacf39374adba35f3be466b9df0e17b26176e75a25f2bcaa8a864"
+    },
+    {
+      "path": "raw/webkit/coordinator/webkit-ui.png",
+      "bytes": 257231,
+      "sha256": "f6125dd09e9dd514b35ee6f11703ce75b250a220be6adb21043582435c9a7e64"
+    },
+    {
+      "path": "raw/webkit/coordinator/report.json",
+      "bytes": 238748,
+      "sha256": "55483d546ace634a1dce18273234c68f6e0821f3935184294555104bc9ce17e7"
+    },
+    {
+      "path": "raw/webkit/experiments-tree-sha.txt",
+      "bytes": 41,
+      "sha256": "bf4133429130906fa917e22fad2f9c2493b9dcc66e912e0f24fd53bb01e099ac"
+    },
+    {
+      "path": "raw/webkit/harness-sha256.txt",
+      "bytes": 641,
+      "sha256": "927c7f9b277ebb70bfb3d26f5890b57912099cba9a4811d094ae55343ec781d2"
+    },
+    {
+      "path": "raw/webkit/library/report.json",
+      "bytes": 215781,
+      "sha256": "5ab658cc233af45f08380a0d722302d2752590855020ee371b35d406a6eb98ce"
+    },
+    {
+      "path": "raw/webkit/library/webkit-ui.png",
+      "bytes": 313080,
+      "sha256": "66c97e9855f905ccdd48aa66a6e47afc805f7cbabe5aac8192a6cb127e40571e"
+    },
+    {
+      "path": "raw/webkit/node-version.txt",
+      "bytes": 9,
+      "sha256": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466"
+    },
+    {
+      "path": "raw/webkit/npm-version.txt",
+      "bytes": 8,
+      "sha256": "7e4aa9d98050b37cb1b6c15be8025386cf609c8be5b990b91f5385f4cbd53a11"
+    },
+    {
+      "path": "raw/webkit/packages/report.json",
+      "bytes": 9858,
+      "sha256": "cb7059b1daa77beccb9e0c036e61cc71208f96a893d57878f7d9392b952f8416"
+    },
+    {
+      "path": "raw/webkit/packages/webkit-download.wutpkg.json",
+      "bytes": 647,
+      "sha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263"
+    },
+    {
+      "path": "raw/webkit/packages/webkit-installed-package.png",
+      "bytes": 221651,
+      "sha256": "34cb9657280cb56440a8c9d1226e55a39defe858a43f2fd2dfb6c5c1ed6422f6"
+    },
+    {
+      "path": "raw/webkit/source-sha.txt",
+      "bytes": 41,
+      "sha256": "ce6ca25897a016f328ed2bdb4aab270e3a26b99b406c8fde2c2991e53dcfe155"
+    },
+    {
+      "path": "raw/webkit/wasi/webkit-wasi-console.png",
+      "bytes": 157936,
+      "sha256": "9469d87f8a31762fc98c91296c9d5db671b391520da1efb4efa38c7c89a4dbae"
+    },
+    {
+      "path": "raw/webkit/wasi/report.json",
+      "bytes": 6954,
+      "sha256": "e6f9d5fb7f573973ecb0547460aa08a7fb245e24ed593e7ec727e84f4274a2ac"
+    },
+    {
+      "path": "raw/host/experiments-tree-sha.txt",
+      "bytes": 41,
+      "sha256": "bf4133429130906fa917e22fad2f9c2493b9dcc66e912e0f24fd53bb01e099ac"
+    },
+    {
+      "path": "raw/host/harness-sha256.txt",
+      "bytes": 212,
+      "sha256": "23394f86049b44c426a30d822c9b1840de69f621480d440a33f1d7cf438b326b"
+    },
+    {
+      "path": "raw/host/host.txt",
+      "bytes": 242,
+      "sha256": "36657d74cc0980c15c2292d4eec9dd0a6ed4777bcd71c01a74ff83f986efb0a5"
+    },
+    {
+      "path": "raw/host/node-version.txt",
+      "bytes": 9,
+      "sha256": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466"
+    },
+    {
+      "path": "raw/host/packages/report.json",
+      "bytes": 2374,
+      "sha256": "cdec5735a0ecb2508245a04f5fcf3cc63ac7f8342b76a3edeb659f4b6f14348f"
+    },
+    {
+      "path": "raw/host/packages.txt",
+      "bytes": 155,
+      "sha256": "dbf5a1dbc2b6e687cde09facecb564d19eeff73d9249276119389de1825f94eb"
+    },
+    {
+      "path": "raw/host/source-sha.txt",
+      "bytes": 41,
+      "sha256": "ce6ca25897a016f328ed2bdb4aab270e3a26b99b406c8fde2c2991e53dcfe155"
+    }
+  ],
+  "assertionTotals": {
+    "browser": 1971,
+    "engineBehavior": 1788,
+    "repeatedPerShardSourceHashChecks": 183,
+    "host": 111,
+    "combinedReported": 2082
+  },
+  "countQualification": "One engine per CI suite process repeats source stability hashes per shard. Coordinator 3 x (197 + 13) = 630 versus historical local604; Library 3 x (209 + 17) = 678 versus historical local644. Assertion counts include 183 repeated per-shard hash checks, not unique test cases.",
+  "workerObservationQualification": "Playwright worker-event observations are recorded per report, with a positive-observation source contract rather than an equal cross-engine count. Native constructor/termination and result witnesses are independently checked. Library has nineteen native Workers and seventeen completed results per engine; the unfinished Worker ends with the first browser process, while eighteen explicit terminate calls are recorded.",
+  "limits": [
+    "Isolated Library prototype branch only; Wut-owned notes/definitions do not isolate external game cookies or restore a live runtime. Save drafts before metadata actions as documented; no main, product build, Production or release mutation.",
+    "Desktop Playwright Chromium, Firefox and WebKit; no physical iOS/iPadOS/Safari or installed-PWA qualification.",
+    "Owned pinned WASM console packages only; no arbitrary APK, Roblox, Wolvesville, full WASI or external-cookie isolation claim.",
+    "Real Workers/IndexedDB with explicit owned response holds, input injection and three synthetic adapter fixtures retained in raw reports.",
+    "Visibility-state tests hold delivery of an actual completed result; no continuous-game computation, RAM/FPS, OS-priority or background-survival claim.",
+    "WASI host stdout has a 56-assertion summary and source-bound harness; it does not provide individual per-case log records. Package host has four raw cases plus one source-stability assertion."
+  ],
+  "verificationOnly": true,
+  "testsRerun": false
+}
