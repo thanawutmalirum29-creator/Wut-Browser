@@ -37,7 +37,17 @@
 - งานแก้: assert seed readback ทั้ง 4 stores, เก็บข้อผิดพลาด Promise/เหตุการณ์ teardown, แยกข้อความ preflight/update, ให้ seed runner มีช่วงหลัง teardown ตามขอบเขต scheduler ของ provider แล้วบังคับตรวจซ้ำในโปรเซสใหม่ **ไม่ลบหรือข้าม assertion**
 - `scripts/source-migration-device-test.sh` มี seed runner delay 30,000 ms อยู่ก่อนแล้ว แต่ ordinary upgrade path ไม่มี กำลังทำให้เงื่อนไขทั้งสองสอดคล้องและบันทึกข้อจำกัดให้ชัดเจน
 
-ผลการแก้ครั้งใหม่นี้ยังไม่ใช่ผลทดสอบผ่าน จนกว่าจะมี run ใหม่และตรวจรายงานจริง
+## ความคืบหน้ารอบแก้ไข 12 ธันวาคม 2026
+
+- Commit `8a02e55282aec6979e5be1395f7f2160ea750a58`: ส่ง seed readback, Promise/teardown evidence, non-mutating CacheStorage read และ seed runner grace เข้า Branch จริงแล้ว
+- [CI 48978236350](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48978236350): Build ผ่าน, Unit tests 37 ผ่าน, lint 0 errors/48 warnings/1 hint; emulator กำลังทำงานขณะบันทึก ยังไม่อ้างว่าการคงข้อมูล/อัปเดตผ่าน
+- Local Gradle ผ่านครบ Debug APK, instrumentation APK, unit tests 37 และ lint (0 errors/37 warnings/1 hint); ไม่มี local device/KVM จึงใช้ผล GitHub emulator เป็น acceptance
+- Commit `85593acc1bc5319f6a5fd423fba82d672e33247c`: Release workflow และ scripts บังคับ full CI ของ exact source SHA, package/version/signer/checksum และการอัปเดต signed production APK จาก v0.1.1 ผ่าน UI ก่อนเผยแพร่
+- เพิ่มการตรวจ UI ไทย/อังกฤษจริงพร้อม screenshots, ทดสอบการ persist/restore ภาษา และตรวจว่าเปิด Network panel ไม่เปลี่ยน route/เริ่ม probe; คอมไพล์และ lint ผ่าน แต่ยังรอ device run
+- Cloudflare Dashboard มี authorized session อยู่แล้ว ยังไม่ได้สร้าง project/deployment; เก็บโปรเจกต์อื่นทั้งหมดไว้ตามเดิม
+- v0.1.2 ยังไม่เผยแพร่ ไม่มีการประกาศ stable หรือผล migration ที่ยังไม่ได้ตรวจ
+
+ขั้นตอนถัดไป: ตรวจ artifact ของ emulator, แก้ข้อผิดพลาดที่พบ, ส่ง full CI ของ source สุดท้าย, รวมผ่าน PR แล้วใช้ผลของ exact release commit ใน Signed Android release workflow หาก gate ไม่ผ่านต้องแก้ก่อน publish
 
 ## เกณฑ์ก่อนเผยแพร่ v0.1.2
 
