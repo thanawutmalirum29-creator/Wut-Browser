@@ -1,0 +1,604 @@
+{
+  "schema": 1,
+  "updatedDateBangkok": "2026-12-13",
+  "scope": "Observed total-suite runtime budget; this does not change any per-control observation deadline, allowed skip, action count or acceptance result. Log events after the killed instrumentation owner are NOT completed JUnit results.",
+  "previousSuiteTimeoutSeconds": 720,
+  "newSuiteTimeoutSeconds": 1200,
+  "previousJobTimeoutMinutes": 25,
+  "newJobTimeoutMinutes": 35,
+  "reason": "The two passing locale tests took203.901+305.335=509.236 seconds in run49003827047; the720-second host timer killed instrumentation14.4seconds into the first GamingControls method, before three required gaming cases could complete. Allocate time for the whole selected suite plus ordinary CI variance, while retaining bounded UI observations.",
+  "newExpectedSelectedMethodCount": 35,
+  "ownerCancelledZoomOnly": true,
+  "runs": [
+    {
+      "runId": 49000935973,
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49000935973",
+      "runnerSummary": {
+        "tests": 36,
+        "passed": 30,
+        "failed": 4,
+        "skipped": 2,
+        "runnerCompleted": true,
+        "incompleteTests": 0
+      },
+      "logcatSha256": "2ca9d95da29c1576a89f631c7f102cfeebf8d627bb63f904f84148199c5f4426",
+      "testRunnerLogDurations": [
+        {
+          "class": "dev.wut.browser.BrowserDeviceTest",
+          "method": "backgroundResumeAndMemoryPressureDoNotUnloadVisibleOrProtectedTabs",
+          "startedLogTimestamp": "12-12 17:03:34.742",
+          "finishedLogTimestamp": "12-12 17:03:46.075",
+          "seconds": 11.333,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.BrowserDeviceTest",
+          "method": "sameProfileSharesStorageAndDifferentProfilesIsolateStorage",
+          "startedLogTimestamp": "12-12 17:03:46.093",
+          "finishedLogTimestamp": "12-12 17:03:57.066",
+          "seconds": 10.973,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.BrowserDeviceTest",
+          "method": "metadataRestoresAfterActivityRecreationWithSameProfileAndTabSettings",
+          "startedLogTimestamp": "12-12 17:03:57.069",
+          "finishedLogTimestamp": "12-12 17:04:03.666",
+          "seconds": 6.597,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.BrowserDeviceTest",
+          "method": "splitVisibilityAndOrientationKeepTheSameDocuments",
+          "startedLogTimestamp": "12-12 17:04:03.675",
+          "finishedLogTimestamp": "12-12 17:04:13.494",
+          "seconds": 9.819,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.BrowserDeviceTest",
+          "method": "rendererTerminationIsReportedAndRecoveryRequiresExplicitAction",
+          "startedLogTimestamp": "12-12 17:04:13.495",
+          "finishedLogTimestamp": "12-12 17:04:17.894",
+          "seconds": 4.399,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.AdaptiveDeviceTest",
+          "method": "unopenedMetadataDoesNotAllocateAndAFullBudgetPreservesGameDocuments",
+          "startedLogTimestamp": "12-12 17:04:17.895",
+          "finishedLogTimestamp": "12-12 17:04:23.985",
+          "seconds": 6.09,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.AdaptiveDeviceTest",
+          "method": "fullscreenWithTabsSwitchesLiveDocumentsAndPlainModeHidesControls",
+          "startedLogTimestamp": "12-12 17:04:23.993",
+          "finishedLogTimestamp": "12-12 17:05:05.761",
+          "seconds": 41.768,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.AdaptiveDeviceTest",
+          "method": "criticalPolicyReclaimsOrdinaryBackgroundButRetainsVisibleAndGameSessions",
+          "startedLogTimestamp": "12-12 17:05:05.775",
+          "finishedLogTimestamp": "12-12 17:05:12.622",
+          "seconds": 6.847,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.AdaptiveDeviceTest",
+          "method": "adaptiveSettingsAndGameFlagsSurviveEncryptedSaveAndActivityRecreation",
+          "startedLogTimestamp": "12-12 17:05:12.632",
+          "finishedLogTimestamp": "12-12 17:05:19.052",
+          "seconds": 6.42,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.AdaptiveDeviceTest",
+          "method": "repeatedOpenCloseReleasesOwnershipAndKeepsProtectedDocument",
+          "startedLogTimestamp": "12-12 17:05:19.054",
+          "finishedLogTimestamp": "12-12 17:05:43.798",
+          "seconds": 24.744,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.AdaptiveDeviceTest",
+          "method": "normalRecoveryDoesNotOverrideManualSuspension",
+          "startedLogTimestamp": "12-12 17:05:43.800",
+          "finishedLogTimestamp": "12-12 17:05:49.071",
+          "seconds": 5.271,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.SessionStoreDeviceTest",
+          "method": "authenticatedMissingProfileIdIsPreservedAndOnlyAbsentLegacyFieldUsesDefault",
+          "startedLogTimestamp": "12-12 17:05:49.097",
+          "finishedLogTimestamp": "12-12 17:05:49.297",
+          "seconds": 0.2,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.SessionStoreDeviceTest",
+          "method": "encryptedMetadataAndNavigationStateRoundTrip",
+          "startedLogTimestamp": "12-12 17:05:49.317",
+          "finishedLogTimestamp": "12-12 17:05:49.361",
+          "seconds": 0.044,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.SessionStoreDeviceTest",
+          "method": "schemaTwoLabelsRetainedLocationAndExactOperationRoundTrip",
+          "startedLogTimestamp": "12-12 17:05:49.363",
+          "finishedLogTimestamp": "12-12 17:05:49.433",
+          "seconds": 0.07,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.SessionStoreDeviceTest",
+          "method": "authenticatedMalformedLegacyDeletionIntentPreservesBothSourcesAndBlocksSaving",
+          "startedLogTimestamp": "12-12 17:05:49.438",
+          "finishedLogTimestamp": "12-12 17:05:49.455",
+          "seconds": 0.017,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.SessionStoreDeviceTest",
+          "method": "corruptCiphertextIsPreservedAndCannotBeSilentlyOverwritten",
+          "startedLogTimestamp": "12-12 17:05:49.456",
+          "finishedLogTimestamp": "12-12 17:05:49.463",
+          "seconds": 0.007,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.SessionStoreDeviceTest",
+          "method": "malformedOrUnavailableSavedNetworkNeverBecomesSystemRouting",
+          "startedLogTimestamp": "12-12 17:05:49.464",
+          "finishedLogTimestamp": "12-12 17:05:49.479",
+          "seconds": 0.015,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.SessionStoreDeviceTest",
+          "method": "moreThanThirtyTwoTabsAndFullscreenChoicesSurviveEncryptedRestoration",
+          "startedLogTimestamp": "12-12 17:05:49.480",
+          "finishedLogTimestamp": "12-12 17:05:49.627",
+          "seconds": 0.147,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.SessionStoreDeviceTest",
+          "method": "legacyDeletionIntentMigratesWithRemovedReferencesInOneDurableSnapshot",
+          "startedLogTimestamp": "12-12 17:05:49.628",
+          "finishedLogTimestamp": "12-12 17:05:49.671",
+          "seconds": 0.043,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.SessionStoreDeviceTest",
+          "method": "tabStateIdentifiersCannotEscapeTheirPrivateDirectory",
+          "startedLogTimestamp": "12-12 17:05:49.672",
+          "finishedLogTimestamp": "12-12 17:05:49.673",
+          "seconds": 0.001,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.SessionStoreDeviceTest",
+          "method": "authenticatedVersionOneSchemaRejectsCoercedPortsAndUnknownModes",
+          "startedLogTimestamp": "12-12 17:05:49.674",
+          "finishedLogTimestamp": "12-12 17:05:49.715",
+          "seconds": 0.041,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.SessionStoreDeviceTest",
+          "method": "corruptLegacyDeletionIntentPreservesBothSourcesAndBlocksSaving",
+          "startedLogTimestamp": "12-12 17:05:49.716",
+          "finishedLogTimestamp": "12-12 17:05:49.726",
+          "seconds": 0.01,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.SessionStoreDeviceTest",
+          "method": "schemaTwoRetirementNormalizesOldReferencesDurablyBeforeCleanup",
+          "startedLogTimestamp": "12-12 17:05:49.727",
+          "finishedLogTimestamp": "12-12 17:05:49.739",
+          "seconds": 0.012,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.NetworkDeviceTest",
+          "method": "isolatedProfileStoresAndWebViewsSurviveBothRouteChanges",
+          "startedLogTimestamp": "12-12 17:05:49.740",
+          "finishedLogTimestamp": "12-12 17:05:56.224",
+          "seconds": 6.484,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.LocalizationDeviceTest",
+          "method": "persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations",
+          "startedLogTimestamp": "12-12 17:05:56.226",
+          "finishedLogTimestamp": "12-12 17:08:42.281",
+          "seconds": 166.055,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.ProfileLocalizationDeviceTest",
+          "method": "englishAndThaiExplainProfilesAndCancelDestructiveActions",
+          "startedLogTimestamp": "12-12 17:08:42.304",
+          "finishedLogTimestamp": "12-12 17:10:25.905",
+          "seconds": 103.601,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.IndependentSessionDeviceTest",
+          "method": "userGesturePopupSharesItsOpenerProfileAndKeepsTheRetainedLocation",
+          "startedLogTimestamp": "12-12 17:10:25.915",
+          "finishedLogTimestamp": "12-12 17:10:42.982",
+          "seconds": 17.067,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.IndependentSessionDeviceTest",
+          "method": "independentGameDocumentsSurviveCriticalPolicyAndOrdinaryReloadKeepsItsProfile",
+          "startedLogTimestamp": "12-12 17:10:42.987",
+          "finishedLogTimestamp": "12-12 17:10:53.559",
+          "seconds": 10.572,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.IndependentSessionDeviceTest",
+          "method": "syntheticServerLoginAndLogoutRespectIndependentAndExplicitSharedSessions",
+          "startedLogTimestamp": "12-12 17:10:53.562",
+          "finishedLogTimestamp": "12-12 17:11:08.312",
+          "seconds": 14.75,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.IndependentSessionDeviceTest",
+          "method": "disabledWebViewZoomPreservesTwoPointerGameInput",
+          "startedLogTimestamp": "12-12 17:11:08.314",
+          "finishedLogTimestamp": "12-12 17:11:15.905",
+          "seconds": 7.591,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.IndependentSessionDeviceTest",
+          "method": "renameDuplicateCloseAndReopenPreserveTheExactRetainedProfile",
+          "startedLogTimestamp": "12-12 17:11:15.915",
+          "finishedLogTimestamp": "12-12 17:11:26.163",
+          "seconds": 10.248,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.ProfileOperationDeviceTest",
+          "method": "scopedClearCheckpointsCompletionAndCanRepeatAfterActivityRecreation",
+          "startedLogTimestamp": "12-12 17:11:26.166",
+          "finishedLogTimestamp": "12-12 17:11:26.258",
+          "seconds": 0.092,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.ProfileOperationDeviceTest",
+          "method": "deletingLoadedProfileRetainsNamedIntentAndPreservesOtherNativeProfiles",
+          "startedLogTimestamp": "12-12 17:11:26.274",
+          "finishedLogTimestamp": "12-12 17:11:26.305",
+          "seconds": 0.031,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.GamingControlsDeviceTest",
+          "method": "fullscreenPickerRepeatsUntilRememberedAndSurvivesActivityRecreation",
+          "startedLogTimestamp": "12-12 17:11:26.311",
+          "finishedLogTimestamp": "12-12 17:12:35.858",
+          "seconds": 69.547,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.GamingControlsDeviceTest",
+          "method": "popupReturnControlAndExternalSignInExplanationPreserveTheOpener",
+          "startedLogTimestamp": "12-12 17:12:35.859",
+          "finishedLogTimestamp": "12-12 17:12:45.493",
+          "seconds": 9.634,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.GamingControlsDeviceTest",
+          "method": "resourceWarningCancellationAndAcceptanceUseTheVisibleControls",
+          "startedLogTimestamp": "12-12 17:12:45.497",
+          "finishedLogTimestamp": "12-12 17:13:11.741",
+          "seconds": 26.244,
+          "finishedAfterHostOwnerTermination": false
+        }
+      ]
+    },
+    {
+      "runId": 49003827047,
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49003827047",
+      "runnerSummary": {
+        "tests": 33,
+        "passed": 30,
+        "failed": 1,
+        "skipped": 2,
+        "runnerCompleted": false,
+        "incompleteTests": 1
+      },
+      "logcatSha256": "ab2c6c692d5a11f752026167dd3491903f91ab10073a83133690aa497937a175",
+      "testRunnerLogDurations": [
+        {
+          "class": "dev.wut.browser.BrowserDeviceTest",
+          "method": "backgroundResumeAndMemoryPressureDoNotUnloadVisibleOrProtectedTabs",
+          "startedLogTimestamp": "12-12 17:31:17.866",
+          "finishedLogTimestamp": "12-12 17:31:28.980",
+          "seconds": 11.114,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.BrowserDeviceTest",
+          "method": "sameProfileSharesStorageAndDifferentProfilesIsolateStorage",
+          "startedLogTimestamp": "12-12 17:31:28.983",
+          "finishedLogTimestamp": "12-12 17:31:39.789",
+          "seconds": 10.806,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.BrowserDeviceTest",
+          "method": "metadataRestoresAfterActivityRecreationWithSameProfileAndTabSettings",
+          "startedLogTimestamp": "12-12 17:31:39.821",
+          "finishedLogTimestamp": "12-12 17:31:47.593",
+          "seconds": 7.772,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.BrowserDeviceTest",
+          "method": "splitVisibilityAndOrientationKeepTheSameDocuments",
+          "startedLogTimestamp": "12-12 17:31:47.632",
+          "finishedLogTimestamp": "12-12 17:31:59.436",
+          "seconds": 11.804,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.BrowserDeviceTest",
+          "method": "rendererTerminationIsReportedAndRecoveryRequiresExplicitAction",
+          "startedLogTimestamp": "12-12 17:31:59.548",
+          "finishedLogTimestamp": "12-12 17:32:03.566",
+          "seconds": 4.018,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.AdaptiveDeviceTest",
+          "method": "unopenedMetadataDoesNotAllocateAndAFullBudgetPreservesGameDocuments",
+          "startedLogTimestamp": "12-12 17:32:03.569",
+          "finishedLogTimestamp": "12-12 17:32:10.034",
+          "seconds": 6.465,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.AdaptiveDeviceTest",
+          "method": "fullscreenWithTabsSwitchesLiveDocumentsAndPlainModeHidesControls",
+          "startedLogTimestamp": "12-12 17:32:10.039",
+          "finishedLogTimestamp": "12-12 17:32:28.468",
+          "seconds": 18.429,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.AdaptiveDeviceTest",
+          "method": "criticalPolicyReclaimsOrdinaryBackgroundButRetainsVisibleAndGameSessions",
+          "startedLogTimestamp": "12-12 17:32:28.584",
+          "finishedLogTimestamp": "12-12 17:32:37.755",
+          "seconds": 9.171,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.AdaptiveDeviceTest",
+          "method": "adaptiveSettingsAndGameFlagsSurviveEncryptedSaveAndActivityRecreation",
+          "startedLogTimestamp": "12-12 17:32:37.756",
+          "finishedLogTimestamp": "12-12 17:32:44.534",
+          "seconds": 6.778,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.AdaptiveDeviceTest",
+          "method": "repeatedOpenCloseReleasesOwnershipAndKeepsProtectedDocument",
+          "startedLogTimestamp": "12-12 17:32:44.541",
+          "finishedLogTimestamp": "12-12 17:33:11.960",
+          "seconds": 27.419,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.AdaptiveDeviceTest",
+          "method": "normalRecoveryDoesNotOverrideManualSuspension",
+          "startedLogTimestamp": "12-12 17:33:11.969",
+          "finishedLogTimestamp": "12-12 17:33:18.784",
+          "seconds": 6.815,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.SessionStoreDeviceTest",
+          "method": "authenticatedMissingProfileIdIsPreservedAndOnlyAbsentLegacyFieldUsesDefault",
+          "startedLogTimestamp": "12-12 17:33:18.799",
+          "finishedLogTimestamp": "12-12 17:33:19.375",
+          "seconds": 0.576,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.SessionStoreDeviceTest",
+          "method": "encryptedMetadataAndNavigationStateRoundTrip",
+          "startedLogTimestamp": "12-12 17:33:19.389",
+          "finishedLogTimestamp": "12-12 17:33:19.524",
+          "seconds": 0.135,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.SessionStoreDeviceTest",
+          "method": "schemaTwoLabelsRetainedLocationAndExactOperationRoundTrip",
+          "startedLogTimestamp": "12-12 17:33:19.525",
+          "finishedLogTimestamp": "12-12 17:33:19.633",
+          "seconds": 0.108,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.SessionStoreDeviceTest",
+          "method": "authenticatedMalformedLegacyDeletionIntentPreservesBothSourcesAndBlocksSaving",
+          "startedLogTimestamp": "12-12 17:33:19.656",
+          "finishedLogTimestamp": "12-12 17:33:19.696",
+          "seconds": 0.04,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.SessionStoreDeviceTest",
+          "method": "corruptCiphertextIsPreservedAndCannotBeSilentlyOverwritten",
+          "startedLogTimestamp": "12-12 17:33:19.705",
+          "finishedLogTimestamp": "12-12 17:33:19.726",
+          "seconds": 0.021,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.SessionStoreDeviceTest",
+          "method": "malformedOrUnavailableSavedNetworkNeverBecomesSystemRouting",
+          "startedLogTimestamp": "12-12 17:33:19.726",
+          "finishedLogTimestamp": "12-12 17:33:19.860",
+          "seconds": 0.134,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.SessionStoreDeviceTest",
+          "method": "moreThanThirtyTwoTabsAndFullscreenChoicesSurviveEncryptedRestoration",
+          "startedLogTimestamp": "12-12 17:33:19.862",
+          "finishedLogTimestamp": "12-12 17:33:20.380",
+          "seconds": 0.518,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.SessionStoreDeviceTest",
+          "method": "legacyDeletionIntentMigratesWithRemovedReferencesInOneDurableSnapshot",
+          "startedLogTimestamp": "12-12 17:33:20.381",
+          "finishedLogTimestamp": "12-12 17:33:20.444",
+          "seconds": 0.063,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.SessionStoreDeviceTest",
+          "method": "tabStateIdentifiersCannotEscapeTheirPrivateDirectory",
+          "startedLogTimestamp": "12-12 17:33:20.451",
+          "finishedLogTimestamp": "12-12 17:33:20.455",
+          "seconds": 0.004,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.SessionStoreDeviceTest",
+          "method": "authenticatedVersionOneSchemaRejectsCoercedPortsAndUnknownModes",
+          "startedLogTimestamp": "12-12 17:33:20.456",
+          "finishedLogTimestamp": "12-12 17:33:20.527",
+          "seconds": 0.071,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.SessionStoreDeviceTest",
+          "method": "corruptLegacyDeletionIntentPreservesBothSourcesAndBlocksSaving",
+          "startedLogTimestamp": "12-12 17:33:20.528",
+          "finishedLogTimestamp": "12-12 17:33:20.539",
+          "seconds": 0.011,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.SessionStoreDeviceTest",
+          "method": "schemaTwoRetirementNormalizesOldReferencesDurablyBeforeCleanup",
+          "startedLogTimestamp": "12-12 17:33:20.540",
+          "finishedLogTimestamp": "12-12 17:33:20.555",
+          "seconds": 0.015,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.NetworkDeviceTest",
+          "method": "isolatedProfileStoresAndWebViewsSurviveBothRouteChanges",
+          "startedLogTimestamp": "12-12 17:33:20.557",
+          "finishedLogTimestamp": "12-12 17:33:28.420",
+          "seconds": 7.863,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.LocalizationDeviceTest",
+          "method": "persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations",
+          "startedLogTimestamp": "12-12 17:33:28.569",
+          "finishedLogTimestamp": "12-12 17:36:52.470",
+          "seconds": 203.901,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.ProfileLocalizationDeviceTest",
+          "method": "englishAndThaiExplainProfilesAndCancelDestructiveActions",
+          "startedLogTimestamp": "12-12 17:36:52.486",
+          "finishedLogTimestamp": "12-12 17:41:57.821",
+          "seconds": 305.335,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.IndependentSessionDeviceTest",
+          "method": "userGesturePopupSharesItsOpenerProfileAndKeepsTheRetainedLocation",
+          "startedLogTimestamp": "12-12 17:41:57.823",
+          "finishedLogTimestamp": "12-12 17:42:14.494",
+          "seconds": 16.671,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.IndependentSessionDeviceTest",
+          "method": "independentGameDocumentsSurviveCriticalPolicyAndOrdinaryReloadKeepsItsProfile",
+          "startedLogTimestamp": "12-12 17:42:14.496",
+          "finishedLogTimestamp": "12-12 17:42:25.278",
+          "seconds": 10.782,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.IndependentSessionDeviceTest",
+          "method": "syntheticServerLoginAndLogoutRespectIndependentAndExplicitSharedSessions",
+          "startedLogTimestamp": "12-12 17:42:25.302",
+          "finishedLogTimestamp": "12-12 17:42:41.150",
+          "seconds": 15.848,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.IndependentSessionDeviceTest",
+          "method": "disabledWebViewZoomPreservesTwoPointerGameInput",
+          "startedLogTimestamp": "12-12 17:42:41.152",
+          "finishedLogTimestamp": "12-12 17:42:49.313",
+          "seconds": 8.161,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.IndependentSessionDeviceTest",
+          "method": "renameDuplicateCloseAndReopenPreserveTheExactRetainedProfile",
+          "startedLogTimestamp": "12-12 17:42:49.316",
+          "finishedLogTimestamp": "12-12 17:43:01.627",
+          "seconds": 12.311,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.ProfileOperationDeviceTest",
+          "method": "scopedClearCheckpointsCompletionAndCanRepeatAfterActivityRecreation",
+          "startedLogTimestamp": "12-12 17:43:01.645",
+          "finishedLogTimestamp": "12-12 17:43:02.100",
+          "seconds": 0.455,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.ProfileOperationDeviceTest",
+          "method": "deletingLoadedProfileRetainsNamedIntentAndPreservesOtherNativeProfiles",
+          "startedLogTimestamp": "12-12 17:43:02.102",
+          "finishedLogTimestamp": "12-12 17:43:02.114",
+          "seconds": 0.012,
+          "finishedAfterHostOwnerTermination": false
+        },
+        {
+          "class": "dev.wut.browser.GamingControlsDeviceTest",
+          "method": "fullscreenPickerRepeatsUntilRememberedAndSurvivesActivityRecreation",
+          "startedLogTimestamp": "12-12 17:43:02.122",
+          "finishedLogTimestamp": "12-12 17:43:19.725",
+          "seconds": 17.603,
+          "finishedAfterHostOwnerTermination": true
+        }
+      ]
+    }
+  ]
+}
