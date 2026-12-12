@@ -2,26 +2,56 @@
 
 อัปเดต 13 ธันวาคม 2026 (Asia/Bangkok) ตามคำสั่งเจ้าของโครงการ เลข Web version เป็นเป้าหมายที่ปรับได้ตามผลตรวจจริง ไม่ใช่การประกาศว่าฟีเจอร์พร้อมแล้ว
 
-Checkpoint Android ล่าสุด: PR #5 รวมที่ main `1ca8f4f3b9d9d46c5ef9512f14877ec329b54e63` แล้ว แต่ exact-main CI `49010665795` พบ WebView124 แสดงปุ่มของ fixture ในภาพแต่ไม่ส่ง HTML descendants ให้ accessibility ใน API35 จึงแก้เฉพาะตัวสังเกตปุ่มและตรวจ trusted physical gesture อย่างเข้มงวดหลัง peer review Build ของ test ใหม่ผ่านแล้ว; API35/37 บน source สุดท้ายและ signed upgrade ยังเป็นงานถัดไป ห้ามใช้ PR CI เก่าหรือ local compilation แทน release gate ดู [รายละเอียดพร้อม SHA256](docs/evidence/v0.1.3-main-api35-popup-observer.json)
+**Checkpoint ปัจจุบัน:** [Android v0.1.3 Preview เผยแพร่แล้ว](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.3) หลัง exact-source CI49013782478, API35/37, signed release49016293729 และ production v0.1.2→v0.1.3 ผ่าน รวมทั้งตรวจ public APK/signature/11assets จริงแล้ว [Web PR #7](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/7) รวม main `15812c7` หลัง CI49017062468ครบ5/5 และ Cloudflare main deployment สำเร็จ; Production259ผ่านแล้ว แต่ main CI49017891008 พบFirefox runtime/WebKit migration failuresที่กำลังซ่อม ต้องผ่านmaingateก่อนWeb GitHub Release ดู [PROJECT_STATUS.md](PROJECT_STATUS.md) และ [Web deployment](web/docs/DEPLOYMENT.md) สำหรับสถานะล่าสุด ประวัติ API35 observer failure ยังคงอยู่ใน [รายงานเดิม](docs/evidence/v0.1.3-main-api35-popup-observer.json)
 
 ## ลำดับที่ต้องรักษา
 
 1. Android v0.1.2 เผยแพร่ preview พร้อม signed APK และหลักฐาน in-place update แล้ว เก็บ release เดิม
-2. Android v0.1.3: รักษา Independent Sessions พร้อม Popup/Login return, Fullscreen สองแบบ, ยกเลิก hard tab cap และ Adaptive Performance รัน full API35/37 และ production-signed upgrade ก่อนเผยแพร่ ฟีเจอร์ปิดซูมถูกเจ้าของยกเลิกเมื่อ13ธันวาคม ไม่เป็น release gate
-3. Web v0.1.0: รักษาเว็บไซต์ Cloudflare ปัจจุบัน รวม PR4 หลัง Android exact-main/release gate จบ ตรวจ main deployment/HTTPS/PWA/static bytes และจัด release evidence ให้ครบ
-4. พัฒนา Web/PWA ช่วงถัดไปบน branch แยก งานที่ไม่กระทบ Android ทำขนานได้ แต่ไม่ปะปน source/release evidence
+2. Android v0.1.3: เผยแพร่แล้ว รักษา Independent Sessions, Popup/Login return, Fullscreen สองแบบ, ไม่มี hard tab cap และ Adaptive Performance ฟีเจอร์ปิดซูมถูกยกเลิกตามคำสั่งเจ้าของ ไม่กลับมาเป็น release gate; physical-device/gameplay qualification เป็นงานถัดไปก่อน Stable
+3. Web0.2.0: รวม PWA/library/session-lab/runtime ที่ผ่านเกณฑ์จากสาขาเดิมใน PR7 แล้ว รักษา main deployment/HTTPS/manual PWA update และตรวจไฟล์ Production เทียบ artifactจริง; PR4/6 เป็นประวัติงานที่รวมอยู่แล้ว ไม่ mergeซ้ำ
+4. พัฒนา Virtual Package/Runtime ช่วงถัดไปบน branch แยก งานไม่ปะปน source/release evidence และไม่ยกเลิก CI ที่กำลังรัน ทดลองที่ยังไม่ผ่านเกณฑ์ไม่รวมเข้ารุ่นใช้งาน
 
 ## Web PWA และ Local Virtual Game Platform
 
 | รุ่นเป้าหมาย | ความสามารถ | เกณฑ์ก่อนประกาศรองรับ | สถานะ ณ checkpoint |
 | --- | --- | --- | --- |
-| Web0.1.1 | Safari/iPadOS PWA compatibility: A2HS ไทย/อังกฤษ, standalone, safe area, orientation, icons, offline shell, manual update และ owner diagnostics | Chromium/Firefox/WebKit automation แยกผล; อุปกรณ์ iPhone/iPad/macSafari/installed PWA ที่ไม่ได้เข้าถึงระบุ Not Tested; ไม่มีปุ่มติดตั้งหรือสถานะสำเร็จปลอม | เริ่มพัฒนาบน feature/web-ios-pwa-v0.1.1 |
-| Web0.1.2 | Local Virtual File System/Game Library: OPFS เมื่อรองรับ, IndexedDB fallback, owned runtime/files/saves, quota estimate, per-game deletion, cache management, backup/import | ทดสอบ bytes/hash, namespace isolation, reopen, interrupted writes, migration, backup validation; ไม่รับประกัน OS eviction/restartเครื่องหากไม่มีผลทดสอบจริง | รอ implementation แยกต่อจาก compatibility |
-| Web0.1.3 | Virtual Profile/Multi-instance Research | cookies, localStorage, IndexedDB, CacheStorage, Service Worker ทดสอบจริงต่อ origin/install context; แยก Wut namespaces ออกจาก external-game cookies | รอ controlled harness และอุปกรณ์จริง; Firefox container prototype มีหลักฐานแยกเดิม |
-| Web0.2.0 | โมดูล WebAssembly Game Runtime ใช้ทรัพยากรอุปกรณ์ | โปรแกรม/เกมที่ได้รับอนุญาต, ตรวจ capabilities/asset integrity, worker lifecycle, input/audio/save/restore; WASI capabilities จำกัดตาม implementationจริง | ยังไม่ได้พัฒนา |
-| Web0.3.0 | WebGL/WebGL2/WebGPU ที่รองรับและ Adaptive Resource Scheduler | วัด frame timing ของ owned runtime, foreground/background, quota/CPU/RAM hints เท่าที่ API ให้; ไม่สร้าง GPU/thermal/game FPS ปลอม | Launcher performance modes มีแล้ว; runtime scheduler ยังไม่ได้พัฒนา |
-| Web0.4.0 | Virtual Application Runtime Prototype/Android-emulation feasibility | รันโปรแกรมที่มีสิทธิ์จริงพร้อมหลักฐาน; การเก็บ APK ไม่เท่ากับรัน APK; ไม่ข้าม DRM/anti-cheat/device integrity | ยังไม่ได้พัฒนา; ความเป็นไปได้ยังไม่ยืนยัน |
+| Web0.1.1 | Safari/iPadOS PWA compatibility: A2HS ไทย/อังกฤษ, standalone, safe area, orientation, icons, offline shell, manual update และ owner diagnostics | Chromium/Firefox/LinuxWebKit แยกผลจากอุปกรณ์จริง; ไม่มีปุ่มติดตั้งหรือสถานะสำเร็จปลอม | พัฒนาและรวมในWeb0.2.0แล้ว ผ่านdesktop-engine/CI; physical iPhone/iPad/macSafari/installedPWA Not Tested |
+| Web0.1.2 | Local Virtual File System/Game Library: OPFS เมื่อรองรับ, IndexedDB fallback, owned runtime/files/saves, quota estimate, per-game deletion, backup/import | bytes/hash, namespace, reopen, interrupted writes, migration และbackup validation; ไม่รับประกันOS eviction | พัฒนาและรวมแล้ว; CI storage/UIและactual-version migrationผ่าน แยกAPIที่ไม่รองรับตามจริง |
+| Web0.1.3 | Virtual Profile/Multi-instance Research | cookies/localStorage/IndexedDB/CacheStorage/ServiceWorkerจริง; Wut namespaces ไม่ใช่external-game cookies | ownedSessionLab1601assertionsและFirefoxContainer1159ผ่าน; physical multiplePWA installs Not Tested; เว็บไซต์ปกติไม่รองรับcookie storeอิสระรายแท็บภายนอก |
+| Web0.2.0 | โมดูล WebAssembly Game Runtime ใช้ทรัพยากรอุปกรณ์ | ownedโปรแกรม, asset integrity, actualexecution/render/input, worker lifecycle, local save/restore | OrbitCatchพร้อมWorkers/retainedpanes/adaptive/manualupdateผ่านและรวมmainแล้ว; realhardware audio/gamepad/iOSยังไม่รับรอง |
+| Web0.3.0 | WebGL/WebGL2/WebGPU และ Adaptive Resource Scheduler | actualrender/readback/frame timing, foreground/background, CPU/RAM hintsตามAPI; ไม่สร้างGPU/thermal/gameFPSปลอม | ownedWebGL/Canvasและadaptivepresentationมีหลักฐานแล้ว; WebGPU/SIMD/SAB/thermalที่ไม่มีAPI/physicalGPUcoverageยังไม่ประกาศรองรับ |
+| Web0.4.0 | Virtual Application Runtime Prototype/Android-emulation feasibility | โปรแกรมมีสิทธิ์จริง; เก็บAPKไม่เท่ากับรัน; ไม่ข้ามDRM/anti-cheat/deviceintegrity | restrictedWASIสองhostcallsผ่าน56host+128browserassertionsบนbranchแยก; atomicpackageprototypeกำลังทำ; Android/Windowsguestยังไม่ได้พัฒนา |
 | Web0.5.0 | Game compatibility/platform integration | ทดสอบ Wolvesville login/popup/audio/render/background และเกมที่ได้รับอนุญาต; Robloxตรวจช่องทางทางการก่อน; ไม่ประกาศรองรับจากหน้าโหลดอย่างเดียว | Wolvesville external launcher ใช้ได้ในขอบเขตเปิดลิงก์; gameplay/authยังไม่ยืนยัน; Wutยังไม่รองรับ Roblox runtime; ทางการมี Web Play Beta สำหรับ Chrome บน Windows/macOS/Android แต่ยังไม่รองรับ iPhone/iPad |
+
+## แผน Platform จาก Issue #3 — แยกจากเลขรุ่น Web
+
+อ่าน [คำสั่งเจ้าของใน Issue #3](https://github.com/thanawutmalirum29-creator/Wut-Browser/issues/3) เมื่อ13ธันวาคม2026 แผนระยะยาวนี้ยังเปิดอยู่ ไม่ใช้เลขรุ่นในตารางเป็นหลักฐานว่าฟีเจอร์เสร็จแล้ว
+
+| Platform milestone | ของที่มีและสถานะ | งานถัดไปและเกณฑ์จริง |
+| --- | --- | --- |
+| 0.1.x Stabilization | v0.1.2/v0.1.3signedPreviewและupgradeผ่าน; failuresเก็บครบ | physical-device/Wolvesvillelogin/gameplay, networkrecoveryและlongdurationก่อนเรียกStable |
+| 0.2 Library/Clone Manager | savedsites/localfolders/stablefileIDs,Androidprofiles,Firefoxcontainersแยกต้นแบบ | unifiedGame/Instance/ProfileIDs, rename/move/open/close/deleteและ1/2/4/8ownedinstances; ไม่คัดลอกcredentialข้ามprofile |
+| 0.3 Parallel Runtime | ownedWorkers,retainedpanes,focus,save/recovery,timeout/cancellation | runtimeadapterinterface,stateCREATED/QUEUED/PREPARING/RUNNING_VISIBLE/RUNNING_BACKGROUND/SUSPENDED/STOPPED/FAILED/RECOVERING, boundedqueue, crashrecovery;30/60/120minตามsourceจริง |
+| 0.4 Virtual Installation/Storage | atomicVFS/hash/backup/scopeddelete; packageprototypeแยกbranchกำลังทำ | catalog/size/type/SHAvalidation,atomicinstall/update/rollback,แยกplayerdata,authorizeddownloadqueue/pause-resumeตามserverจริง; download≠installed≠runnable |
+| 0.5 Web/PWA | PWA/ownedWASM/library/sessionlabรวมmainและstaticdeploymentแล้ว | physicalSafari/PWA/OSrestart/eviction, optionalmoduleproofและcompatibilitymatrixต่อรุ่น |
+| 0.6 Roblox | officialWebPlayrouteตรวจแล้ว;ไม่มีWutRobloxruntime | authorizedaccount/actualgameplay/input/audio/returnตามeligibility; iOSไม่อ้างรองรับเมื่อทางการไม่รองรับ |
+| 0.7 Android Virtual Runtime | feasibilityboundaryและrestrictedWASIprototypeเท่านั้น | optionalowned/licensedguest+APK, realinstall/start/display/input/isolation/resourcecost; ไม่มีDRM/PlayIntegritybypass |
+| 0.8 Desktop Runtime Research | ยังไม่ได้พัฒนา | ownedprogram/architecture/graphics/input/filesystemsecurity;ไม่รันEXEไม่ตรวจสอบบนhost |
+| 0.9 Integration | modulesแยกกันและมีsource-boundevidence | unifiedlibrary/runtime/scheduler/download/storage/diagnostics,UIไทยอังกฤษ,RCและfailure/recoveryqualification |
+| 1.0 Stable | ยังไม่ประกาศStable | scopedcompatibility/security/performance/upgradeครบ,physicaldeviceproofตามclaim;experimentที่ไม่ผ่านยังแยกไว้ |
+
+### ขอบเขตโมดูลและเจ้าของงาน
+
+| กลุ่ม | implementation ที่มี | สิ่งที่ยังขาด |
+| --- | --- | --- |
+| Core/Library/Instances | Androidcore/model/ProfileController; Webmodel,library,runtime/session | unifiedcross-runtimeinstancecatalogไม่ใช่sharedcredentials |
+| Runtime/Parallel Manager | ownedOrbitWorkers/renderer,restrictedWASIhostแยกexperiment | generaladapter/queue/statecontractและadditionalruntimeproof |
+| Resource/Graphics | Androidadaptive/trim/thermal; Webownedframepolicy/Canvas/WebGL | actualWebGPU/SIMD/SABworkload,physicalthermal/batteryและgame-onlymetrics |
+| VFS/Packages/Download | OPFS/IDB/hash/revision/backup,prototypecatalogpackages | productionpackageUI,authorizedresumabledownloads,permissioncapabilityreview |
+| Profile/Network/Security | WebViewMultiProfile,proxy/TLS,ownednamespaces,origincheckedmessages | physicalPWAisolationและgeneralguestsandbox;เว็บปกติสร้างexternalcookiestoreไม่ได้ |
+| Session/Recovery/Diagnostics | durablemetadata,savedpausedinstances,ownerlocalreport | OS-crash/lifecyclecoverageบนอุปกรณ์จริง ไม่อ้างrestoreเป็นcontinuationสด |
+
+แยกสายงานและworktreeตามAndroid,Web/PWA,Storage/Packages,Runtime/Performance,QA/Release ผู้รวมงานเป็นผู้ตรวจdiffและsourceidentityก่อนmerge ไม่แก้ไฟล์เดียวกันพร้อมกัน ไม่forcepushmain ไม่ยกเลิกbuild/testที่กำลังรัน และไม่ให้ทดลองruntimeเปลี่ยนreleaseที่ผ่านแล้ว
 
 ## งานร่วมในแต่ละช่วง
 

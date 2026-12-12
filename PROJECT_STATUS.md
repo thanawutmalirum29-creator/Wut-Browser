@@ -4,6 +4,62 @@
 
 ## สถานะล่าสุด — 13 ธันวาคม 2026 (Asia/Bangkok)
 
+### Android v0.1.3 เผยแพร่แล้ว — ปิด release gate ครบ
+
+[Release v0.1.3 Preview](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.3) เผยแพร่เวลา **02:35:22 น.** จาก tag/source `f878fd6e770963c336ff9739f97ca1493b086d7b` ตรงกับ [full CI 49013782478](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49013782478) และ [signed release 49016293729](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49016293729) ที่สำเร็จแล้ว ไม่มีการเผยแพร่ v0.1.1/v0.1.2 ซ้ำ
+
+| ด่าน | ผลที่ตรวจจริง |
+| --- | --- |
+| Build/Unit/Lint | Debug และ Signed Release ผ่าน; JVM 45/45 รันใหม่; lint 0 errors, 46 warnings, 1 hint |
+| API35 / WebView124 | 35 ข้อ: ผ่าน33/ไม่ผ่าน0/ข้าม2 ตาม capability ที่บันทึกจริง |
+| API37 / WebView145 | 60 ข้อ: ผ่าน52/ไม่ผ่าน0/ข้าม8; 7 เป็น upgrade methods ที่รันแยก และ1เป็น optional official-game smoke ที่ไม่ได้รัน |
+| Network | 12/12 ผ่าน รวม TLS refusal, proxy และขอบเขต main/subresource error |
+| Independent Sessions | 2/4/8 resident profiles, five-store isolation, logout เฉพาะโปรไฟล์, scoped clear, retained profiles, split/switch และ8-profile fresh-process upgrade ผ่าน |
+| Popup/Fullscreen | native trusted gesture, opener/postMessage/window.close/Back/กลับเว็บเดิม; เต็มจอสองแบบและจำตัวเลือกผ่าน โดยรักษา view/document เดิม |
+| Production upgrade | APK v0.1.2/code3 → v0.1.3/code4 ด้วย production signer และ install-r ผ่านบน API35; baseline fresh-process preflight และ Cookies/localStorage/IndexedDB/CacheStorage หลังอัปเดตตรงกัน ไม่มี uninstall/clear data |
+| Public delivery | ดาวน์โหลด APK/checksum/notes จริง; ตรวจ apksigner และตรวจขนาด/API digest ของ11assets ตรงกับ distribution; เก็บ original CI evidence1,852ไฟล์ใน Release |
+
+[APK](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.1.3/wut-browser-0.1.3.apk): `dev.wut.browser`, version0.1.3/code4, non-debuggable, minAPI26/target36, 12,350,508bytes. SHA256 **`d8a4a294e116e2c5b54865db0e2dbe98ce8d9149ed746d51ad7cb4cf3372caae`**; production certificate **`ed720ec7c91be313ee8ea4bc401e82aa1229abacd2353de7ebea0f49164aed71`** ตรงกับรุ่นก่อนหน้า
+
+ดู [หลักฐานย่อและ manifest](docs/evidence/v0.1.3-release/manifest.json), [ผลทดสอบ](docs/TEST_RESULTS.md), [การอัปเดต](docs/UPDATES.md), [RAM/CPU จริง](docs/RAM_CPU_REPORT.md) การอัปเดตทดสอบภายใต้ fixture live35วินาที/background5วินาทีก่อน preflight ไม่รับประกันข้อมูลเขียนวินาทีสุดท้าย, SessionStorage หรือเกมสดหลัง process death การวัด PSS เป็น owned fixtures รวม instrumentation ไม่ใช่หลักฐานว่า RAM ของ Wolvesville ลดลง
+
+ฟีเจอร์ปิดซูมยกเลิกตามคำสั่งเจ้าของแล้ว คืน WebView zoom ตามธรรมชาติและนำเฉพาะ test ของข้อกำหนดนั้นออก ข้อทดสอบอื่นและประวัติ failure คงอยู่ทั้งหมด รุ่นนี้ **Preview** เพราะยังไม่ได้ยืนยัน physical-device gameplay, real Google login และ Wolvesville ครบวงจร
+
+### Web/PWA 0.2.0 — Production ผ่าน ตรวจแก้ CI หลังรวม main
+
+[PR #7](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/7) รวมแล้วที่ **`15812c74963aa6b8aca86dd3089c73c90b6b759a`**; tree `6986b562e6175b0bc6d05862bb1066448de9d370` ตรงกับ PR merge ที่ผ่าน [CI49017062468](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49017062468) ครบ5/5jobs ทุกไฟล์ Web tree `5ba9b10b9fefd402f0df27ae3123e5234ffecc69` ไม่เปลี่ยน Android source/workflow
+
+Cloudflare deployment `252d12ae-f7d6-42da-834d-9bf7d546e0ad` ของ main สำเร็จแล้วที่ [Production](https://wut-browser-web.pages.dev/), shell **`b8d8d5df3e8be268ac7de208`** ผ่าน strict-HTTPS functional **259 assertions** ที่ URL จริง เวลา02:44:25–02:45:02น. ใน Chromium151/Firefox153 พร้อม37HTTPassetsตรงb8, localfiles/backup/readback,2Workers/WASM,save/fullscreen/manualcheck/offline ไม่มีpageerrors/off-origin requests ส่วน main CI49017891008 พบFirefox runtimeและWebKit migrationล้มเหลว จึงยังไม่ออก Web GitHub Releaseและกำลังแก้ที่ต้นเหตุ ผลPRและProductionที่ผ่านยังเป็นหลักฐานตามscopeเดิม ไม่เปลี่ยนผลmainfailedเป็นผ่าน
+
+สิ่งที่พัฒนาและผ่าน desktop-engine gates แล้ว:
+
+- PWA ไทย/อังกฤษ, Safari Add to Home Screen guidance, current display context, safe areas, diagnostics, offline app shell และ manual updates
+- Local file library: OPFS เมื่อ API ใช้ได้/IndexedDB fallback, hash/revision checks, atomic commit, backup/import, scoped deletion และ storage estimate ตามจริง
+- Owned Orbit Catch: WebAssembly จริงใน Workers, input/render/save/restore, retained1/2/4 panes, fullscreenสองแบบ และ adaptive presentation จาก actual frame timing
+- Session Lab แยก origin sharing/namespace/independent cookie store ชัดเจน; Firefox Containers prototype มีหลักฐานจริงแยกจาก PWA
+- Final CI static38ไฟล์ตรง immutable build; Preview37HTTPassets+7headersตรงกัน; local runtime192/launcher73/coexist224/migration866ผ่าน และ direct production0.1.0→0.2.0 อีก370assertionsผ่านใน Chromium/Firefox/LinuxWebKit
+- Strict HTTPS Preview259assertionsผ่าน; adaptive policy146 และfullscreen UI109ผ่าน โดยรอ native event/class/layout จริง ไม่ลด assertion หรือแก้ production CSS ให้ผ่าน test
+
+หลักฐาน final CI/Preview อยู่ใน `docs/evidence/web-release-0.2.0/` ของ checkpoint นี้ ผลล้มเหลว CI49013794231/49014867834/49015807264 เก็บแยกตามจริง การแก้ sparse native frame sampling รักษา pressure2s/recovery8s; การแก้fullscreen testรักษา timeoutเดิมและWorker identity ดู [ผล Web](web/docs/TEST_RESULTS.md)
+
+### งานถัดไปตาม Issue #3 และขอบเขตที่ยังไม่ผ่าน
+
+อ่าน [Issue #3](https://github.com/thanawutmalirum29-creator/Wut-Browser/issues/3) ล่าสุดแล้วและ map ทุกช่วงไว้ใน [ROADMAP.md](ROADMAP.md) **ไม่ปิด Issue ทั้งหมดเพียงเพราะเผยแพร่รุ่นนี้** Native v0.1.3 gates จบแล้ว งานเสริมแยก branch ต่อได้
+
+- Restricted WASI Preview1 prototype: branch `feature/web-wasi-preview-prototype`, remote `c1c89b3ef6811113cac22d6980b8a925c86742d8`; owned191-byte module, exact hash/import restrictions, fd_write/proc_exit, bounded Worker execution; host56/browser128assertionsผ่าน ตัวอย่างแยกนอก Vite Production ไม่ใช่ full WASI/APK/Android/Windows runtime
+- Virtual Package prototype: local commit `865b177e0f143043169cd41ce84e40359ed3aa33` บน branch `feature/web-wasi-package-prototype` พัฒนาและผ่าน55host/251browserassertionsใน3enginesแล้ว: catalog-pinned ownedHello2รุ่น, atomic install/update/rollback, realIDBabortหลังputสำเร็จโดยไม่เหลือorphan, แยกnote appdata, browser-processreopenและรันinstalledbytesโดยไม่fetchpackageใหม่ กำลัง independent review/ส่งขึ้นbranchแยก ไม่ใช่offlinePWA/APK/Roblox/physicaliOSproof
+- 30-minute owned-runtime soak ของ **shellเก่า2981ffb659953e247ba73067** ผ่าน2014assertions,8Workers,100switches,30checkpoints,1,800,715.554msจริง ดู `docs/evidence/web-runtime-2981-soak/` ไม่ใช่ผล soak ของb8หรือ60/120นาที
+- Physical iPhone/iPad, installed PWA, macOS Safari, Edge, physical Android browser และ Google/Wolvesville/Roblox gameplay ยัง **Not Tested** มีหน้า owner diagnostics ให้ผู้ใช้เก็บรายงาน local-only ไม่มีข้อมูลบัญชีเกม
+- ไม่รองรับ arbitrary APK/EXE execution หรือ independent third-party cookie stores ผ่านเว็บไซต์ปกติ; ไม่ข้าม anti-cheat/DRM/TLS และไม่ใช้ cloud game processing
+
+### วิธีรับช่วงต่อ
+
+อ่านสถานะล่าสุดส่วนนี้ก่อนประวัติด้านล่าง ตรวจ main/PR/Actions/Release/Cloudflare จริงอีกครั้งก่อนแก้ source รักษา tagv0.1.3/f878และAPKเดิม ห้ามใช้ผล2981แทนb8หรือLinuxWebKitแทนiOS อัปเดตเอกสารเมื่อซ่อม main WebCI ผ่านแล้ว โดยรักษา raw failures และ Production259 จากนั้นส่ง tested docs checkpoint และ prototypeแยกbranch โดยไม่ยกเลิก CI ที่กำลังทำงาน
+
+## ประวัติ checkpoint ก่อนเผยแพร่ v0.1.3
+
+ข้อความ pending/failed ในส่วนต่อไปเป็นสถานะในอดีต ผลล่าสุดด้านบนเป็นสถานะปัจจุบัน ไม่มีการเปลี่ยนผลล้มเหลวเดิมให้เป็นผ่าน
+
 ### รับช่วงต่อ: แก้ตัวตรวจปุ่มเว็บใน API35 หลังรวม PR #5
 
 [PR #5](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/5) รวมแล้วที่ main `1ca8f4f3b9d9d46c5ef9512f14877ec329b54e63`; PR CI `49006764623` ผ่านทั้งสามงาน แต่ [exact-main CI 49010665795](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49010665795) พบ API35 ล้มเหลว 1 ข้อจาก35ข้อ (32ผ่าน/2ข้ามตาม capability) ขณะรอหา HTML button ก่อนส่ง gesture ไม่ใช่ผลล้มเหลวหลังเปิด popup Build ผ่าน และ canonical API37 ยังทำงาน ณ checkpoint นี้ ไม่ยกเลิกงานเดิมและยังไม่เปิด release gate

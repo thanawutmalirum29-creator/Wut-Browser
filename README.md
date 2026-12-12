@@ -1,12 +1,24 @@
 # Wut Browser
 
-**An experimental Android browser with more room for web games.**
+**A local-processing Android browser and Web/PWA launcher with an owned game-runtime preview.**
+
+## ใช้งานรุ่นที่เผยแพร่แล้ว
+
+- **Android v0.1.3 Preview:** [ดาวน์โหลด Signed APK](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.1.3/wut-browser-0.1.3.apk) · [Release Notes และ SHA256](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.3) เผยแพร่ 13 ธันวาคม 2026 หลัง full API35/37 CI และการติดตั้งทับ APK v0.1.2 ด้วยลายเซ็นจริงผ่าน
+- **Web 0.2.0 Preview:** [เปิดเว็บไซต์](https://wut-browser-web.pages.dev/) · [คู่มือภาษาไทย](web/docs/USER_GUIDE_TH.md) · [ข้อมูล Web/PWA](web/README.md) รวมจาก PR #7 และ Cloudflare เผยแพร่จาก main `15812c7` แล้ว ดูผลตรวจ Production ล่าสุดใน [DEPLOYMENT.md](web/docs/DEPLOYMENT.md)
+- **สถานะงานและงานที่ยังเหลือ:** [PROJECT_STATUS.md](PROJECT_STATUS.md) · [ROADMAP.md](ROADMAP.md) · [แผน Platform ใน Issue #3](https://github.com/thanawutmalirum29-creator/Wut-Browser/issues/3)
+
+Web Edition มี Launcher, คลังไฟล์ในเครื่อง, PWA/Offline App Shell, หน้า diagnostics และเกมตัวอย่าง Orbit Catch ที่โครงการสร้างเองและประมวลผลด้วย WebAssembly/Workers บนอุปกรณ์ ไม่ได้แปลง APK หรือ Roblox ให้เล่นได้บน iPhone และไม่สร้าง Cookie Store อิสระให้ทุกแท็บของเกมภายนอก การทดสอบ Linux WebKit แยกจาก Safari/iPhone/iPad จริงที่ยัง Not Tested
+
+## Android Edition
 
 Wut Browser uses Kotlin, Jetpack Compose, Android System WebView and AndroidX WebKit. Pages run on the player's device and connect to websites through Android's assigned network or an explicitly selected administrator-approved proxy. There is no Wut backend, remote browser, cloud gaming service, account system or telemetry endpoint.
 
 The first target game is **Wolvesville**. The starting address is [`https://www.wolvesville.com/?play`](https://www.wolvesville.com/?play), reached through the official site's Play in browser control. Wut Browser is an independent project and is not affiliated with or endorsed by Wolvesville.
 
-**Development version:** `0.1.3` (release acceptance pending; published downloads are listed below) · **Application ID:** `dev.wut.browser` · **Minimum Android:** 8.0 / API 26
+**Published preview:** `0.1.3` / versionCode `4` · **Application ID:** `dev.wut.browser` · **Minimum Android:** 8.0 / API 26
+
+APK SHA-256: `d8a4a294e116e2c5b54865db0e2dbe98ce8d9149ed746d51ad7cb4cf3372caae`. The actual published APK and its matching v0.1.2 production certificate were independently verified. Owned fixtures cover popup return, both fullscreen modes, independent profiles and in-place upgrade. Physical-device gaming and real Google account sign-in remain unqualified; this is a Preview.
 
 [Releases and APK downloads](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases) · [Build and device test runs](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions) · [Test results](docs/TEST_RESULTS.md) · [Known limitations](docs/LIMITATIONS.md)
 
@@ -139,4 +151,4 @@ WebView forwards ordinary mouse, keyboard and touch events to the site. Game-spe
 - [Test results](docs/TEST_RESULTS.md)
 - [Update/signing contract](docs/UPDATES.md)
 
-The core model and policy module is separate from Android adapters to support future platform work. There are currently **no iOS, iPadOS or Windows builds**, and `core` is a Kotlin/JVM module, not an existing Kotlin Multiplatform implementation.
+The core model and policy module is separate from Android adapters. There are currently **no native iOS, iPadOS or Windows builds**, and `core` is a Kotlin/JVM module, not an existing Kotlin Multiplatform implementation. The separate [Web/PWA Edition](web/README.md) uses the user's browser engine and has its own dependencies, tests, version and static deployment. It does not replace the native operating system or guarantee external-game compatibility.
