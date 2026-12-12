@@ -6,6 +6,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.UiDevice
 import dev.wut.browser.core.*
 import dev.wut.browser.data.SessionStore
 import dev.wut.browser.engine.BrowserEngine
@@ -165,11 +166,31 @@ class NetworkDeviceTest {
         waitFor("Platform rejected untrusted TLS certificate") { main {
             engine.networkIssues.any { it.tabId == id && it.kind in setOf(NetworkIssueKind.CERTIFICATE, NetworkIssueKind.TLS_HANDSHAKE) }
         } }
+        val documentResult = js(id, "typeof window.networkDocumentId === 'string'")
+        val observation = main {
+            JSONObject().put("status", "observed_before_assertions").put("ownedHttpRequests", bad.requestCount)
+                .put("documentPresenceResult", documentResult)
+                .put("tabError", engine.tab(id)?.error ?: JSONObject.NULL)
+                .put("tabState", engine.tab(id)?.state?.name ?: JSONObject.NULL)
+                .put("issues", JSONArray(engine.networkIssues.filter { it.tabId == id }.map {
+                    JSONObject().put("kind", it.kind.name).put("origin", it.origin)
+                        .put("scope", it.frameScope.name).put("errorCode", it.errorCode ?: JSONObject.NULL)
+                        .put("message", it.message)
+                }))
+        }
+        // Preserve observed callback/frame state even if the following regression assertion fails.
+        record("untrusted_tls", observation)
         assertEquals("TLS must be rejected before the server receives HTTP", 0, bad.requestCount)
-        assertNotEquals("Untrusted document is never executed", "true", js(id, "typeof window.networkDocumentId === 'string'"))
+        assertNotEquals("Untrusted document is never executed", "true", documentResult)
         assertNotNull(main { engine.tab(id)?.error })
-        record("untrusted_tls", JSONObject().put("status", "passed").put("ownedHttpRequests", bad.requestCount)
-            .put("certificateAccepted", false))
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+        val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        observation.put("screenshotCaptured", runCatching {
+            device.takeScreenshot(File(context.filesDir, "network-untrusted-main-error.png"))
+        }.getOrDefault(false)).put("hierarchyCaptured", runCatching {
+            device.dumpWindowHierarchy(File(context.filesDir, "network-untrusted-main-error.xml")); true
+        }.getOrDefault(false)).put("visualReviewRequired", true)
+        record("untrusted_tls", observation.put("status", "passed").put("certificateAccepted", false))
     }
 
     @Test fun untrustedTlsSubresourceDoesNotDisconnectTheHealthyDocument() {
