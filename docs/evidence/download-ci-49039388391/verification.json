@@ -1,0 +1,141 @@
+{
+  "schema": 1,
+  "status": "passed-original-artifacts-verified",
+  "observedAt": "2026-12-12T23:22:20.022002+00:00",
+  "runId": 49039388391,
+  "remoteHead": "3c13e85f9ce03090b2793604c055073e6f4f6854",
+  "localEquivalent": "92a7dca9c6b503f64d25ccf1efdf84136fa99a89",
+  "tree": "74668216681aeabfda8888741f937a540eb5d7b0",
+  "successfulJobs": 4,
+  "failedJobs": 0,
+  "archives": [
+    {
+      "id": 16644691879,
+      "name": "wut-local-download-chromium-3c13e85f9ce03090b2793604c055073e6f4f6854",
+      "bytes": 448995,
+      "sha256": "6459dd6b223ad488ceaa9abc75e8a2f740cbfa873ef94df8ed73eaf3d9a84c6f",
+      "entries": 137,
+      "crcPassed": true,
+      "safeUniqueRegularMembers": true
+    },
+    {
+      "id": 16644687316,
+      "name": "wut-local-download-firefox-3c13e85f9ce03090b2793604c055073e6f4f6854",
+      "bytes": 451556,
+      "sha256": "9b9685c67cf564da6e47c757cfc93cd359b87dda3a9fefd76cdff47d340172b8",
+      "entries": 137,
+      "crcPassed": true,
+      "safeUniqueRegularMembers": true
+    },
+    {
+      "id": 16644775774,
+      "name": "wut-local-download-host-3c13e85f9ce03090b2793604c055073e6f4f6854",
+      "bytes": 4024,
+      "sha256": "2211d3dc99a3632fa325d57dda629837232a625643a382b4469819c17b9515f8",
+      "entries": 13,
+      "crcPassed": true,
+      "safeUniqueRegularMembers": true
+    },
+    {
+      "id": 16644202249,
+      "name": "wut-local-download-webkit-3c13e85f9ce03090b2793604c055073e6f4f6854",
+      "bytes": 459036,
+      "sha256": "6ec34f168e06404089d712be59605ad98180a31dfa188ee163db0edc3930a1a2",
+      "entries": 137,
+      "crcPassed": true,
+      "safeUniqueRegularMembers": true
+    }
+  ],
+  "results": [
+    {
+      "engine": "chromium",
+      "status": "passed",
+      "assertions": 198,
+      "engineAssertions": 136,
+      "repeatedSetupSourceAssertions": 62,
+      "browserProcesses": 3,
+      "candidateFiles": 61,
+      "baselineFiles": 54,
+      "sourceHashes": 36,
+      "reportSha256": "be61d43539e2518d878ebbfce98f0866439146cd729ee56f89394dcdb27c5b81",
+      "hostBoundaryCounts": [
+        82,
+        82,
+        82
+      ],
+      "ownedFetchCalls": 3,
+      "newOwnedFetchCallsAcrossCloseReopen": 0,
+      "attributedRootScriptRequests": 0,
+      "nativePositiveMetadataControls": 8,
+      "originalConsoleObservations": 8,
+      "unknownConsoleMessages": 0
+    },
+    {
+      "engine": "firefox",
+      "status": "passed",
+      "assertions": 198,
+      "engineAssertions": 136,
+      "repeatedSetupSourceAssertions": 62,
+      "browserProcesses": 3,
+      "candidateFiles": 61,
+      "baselineFiles": 54,
+      "sourceHashes": 36,
+      "reportSha256": "52a53d8d91ccce393828b8e99232854c40528d1708067afeaf14d6f8984f64cd",
+      "hostBoundaryCounts": [
+        86,
+        86,
+        86
+      ],
+      "ownedFetchCalls": 3,
+      "newOwnedFetchCallsAcrossCloseReopen": 0,
+      "attributedRootScriptRequests": 0,
+      "nativePositiveMetadataControls": 8,
+      "originalConsoleObservations": 22,
+      "unknownConsoleMessages": 0
+    },
+    {
+      "host": "original",
+      "status": "passed",
+      "assertions": 33,
+      "reportSha256": "5ea96009d3260196f4041edcd6ced153b2c634ffc1354cad1eecb92062cafcd7"
+    },
+    {
+      "host": "decoded",
+      "status": "passed",
+      "assertions": 16,
+      "reportSha256": "d04e0da12caabb2837e5ed4a8e213805cc14ca7f65876d3a840c1a6a5c0a0505"
+    },
+    {
+      "engine": "webkit",
+      "status": "passed",
+      "assertions": 197,
+      "engineAssertions": 135,
+      "repeatedSetupSourceAssertions": 62,
+      "browserProcesses": 3,
+      "candidateFiles": 61,
+      "baselineFiles": 54,
+      "sourceHashes": 36,
+      "reportSha256": "d80c7d64d3af81438f17f57425a6654e23acd9845727c1102ddabf870cd7db8c",
+      "hostBoundaryCounts": [
+        85,
+        85,
+        85
+      ],
+      "ownedFetchCalls": 3,
+      "newOwnedFetchCallsAcrossCloseReopen": 0,
+      "attributedRootScriptRequests": 0,
+      "nativePositiveMetadataControls": 8,
+      "originalConsoleObservations": 0,
+      "unknownConsoleMessages": 0
+    }
+  ],
+  "provenanceSourceHashChecks": 511,
+  "rawReportSourceHashChecks": 108,
+  "rawReportCount": 5,
+  "candidateBuild": "15b86338429cde467b7b5721",
+  "baselineBuild": "f1a18ac265fb3e88b4ef7626",
+  "baselineScope": "Rebuilt pinned f997; all54 actual files equal independently downloaded original artifact16641241867. This CI does not download a release.",
+  "candidateScope": "All61 actual files equal the original d6 candidate; only test/evidence source changed.",
+  "historicalFailure": "Original CI49036994367 Firefox107 and unknown request85 initiator remain preserved. This proof does not retroactively attribute that old request.",
+  "limits": "Four isolated branch CI jobs; no main/Production promotion, real Safari/iOS, arbitrary APKs or game benchmark claim. Counts include repeated setup/source and synthetic validator inputs."
+}

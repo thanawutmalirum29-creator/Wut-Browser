@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "kind": "verified-label-correction-not-test-rerun",
+  "observedAt": "2026-12-12T23:23:04.376982+00:00",
+  "originalReceiptSha256": "7381246a4be084bbd39a18188d688804ed50160be04423137d6cfc337da77cd0",
+  "originalBundleSha256": "01a35119e5be90e318d48902936b578fb69208e976e8913f5a4c461369bcb83c",
+  "supersededReceiptField": "results[].nativePositiveMetadataControls",
+  "explanation": "The frozen receipt label incorrectly described the count8 as native-positive metadata controls. Each engine actually records one real native browser service-worker script request and eight explicitly synthetic modified-input negative validation cases. Original reports and source assertions were correct; they remain byte-for-byte unchanged. Use the two explicit fields in this correction for docs and release claims. No tests, browser, network or artifacts were rerun or changed.",
+  "correctedResults": [
+    {
+      "engine": "chromium",
+      "reportSha256": "be61d43539e2518d878ebbfce98f0866439146cd729ee56f89394dcdb27c5b81",
+      "actualNativePositiveMetadataRequests": 1,
+      "syntheticNegativeMetadataControls": 8,
+      "actualPositiveSequence": 28,
+      "controls": [
+        "missing-native-service-worker-header",
+        "author-fetch-destination",
+        "other-path",
+        "other-method",
+        "failed-response",
+        "other-build",
+        "changed-response-hash",
+        "changed-response-size"
+      ]
+    },
+    {
+      "engine": "firefox",
+      "reportSha256": "52a53d8d91ccce393828b8e99232854c40528d1708067afeaf14d6f8984f64cd",
+      "actualNativePositiveMetadataRequests": 1,
+      "syntheticNegativeMetadataControls": 8,
+      "actualPositiveSequence": 29,
+      "controls": [
+        "missing-native-service-worker-header",
+        "author-fetch-destination",
+        "other-path",
+        "other-method",
+        "failed-response",
+        "other-build",
+        "changed-response-hash",
+        "changed-response-size"
+      ]
+    },
+    {
+      "engine": "webkit",
+      "reportSha256": "d80c7d64d3af81438f17f57425a6654e23acd9845727c1102ddabf870cd7db8c",
+      "actualNativePositiveMetadataRequests": 1,
+      "syntheticNegativeMetadataControls": 8,
+      "actualPositiveSequence": 29,
+      "controls": [
+        "missing-native-service-worker-header",
+        "author-fetch-destination",
+        "other-path",
+        "other-method",
+        "failed-response",
+        "other-build",
+        "changed-response-hash",
+        "changed-response-size"
+      ]
+    }
+  ],
+  "gateOutcomeChanged": false
+}

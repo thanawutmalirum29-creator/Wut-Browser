@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "verifiedUtc": "2026-12-12T23:20:10.909268+00:00",
+  "status": "published-tree-matches-reviewed-local-tree",
+  "remoteHead": "3c13e85f9ce03090b2793604c055073e6f4f6854",
+  "tree": "74668216681aeabfda8888741f937a540eb5d7b0",
+  "localHead": "92a7dca9c6b503f64d25ccf1efdf84136fa99a89",
+  "parentChain": [
+    {
+      "sha": "3c13e85f9ce03090b2793604c055073e6f4f6854",
+      "tree": "74668216681aeabfda8888741f937a540eb5d7b0",
+      "parents": [
+        "9595ef3fe5b0ad093134f49382e41fc4d420ca06"
+      ],
+      "subject": "test(web): verify Download idle network ownership with native evidence"
+    },
+    {
+      "sha": "9595ef3fe5b0ad093134f49382e41fc4d420ca06",
+      "tree": "c5a032042c55596ee7642089859708ed08977b8c",
+      "parents": [
+        "d6dff1d2206627e1858205129e2e275dec2f5dbb"
+      ],
+      "subject": "docs(qa): preserve Download idle network diagnosis and qualification [skip ci]"
+    }
+  ],
+  "blobCount": 639,
+  "recursiveEntries": 773,
+  "truncated": false,
+  "allBlobHashesModesAndSizesMatch": true,
+  "stageManifestSha256": "7724ceb0ed9c2c33db8b7ad022e953fffdeea230317820c0d0dbf7a32e510888",
+  "limits": "Source publication verification only; CI must be independently collected. No main merge or Production promotion. Initial verifier incorrectly selected the local evidence-only commit, failed its first tree check, then corrected to the source commit explicitly named by the frozen manifest."
+}

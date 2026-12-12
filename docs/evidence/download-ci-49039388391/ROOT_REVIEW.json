@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "status": "accepted-actual-four-job-ci-qualification",
+  "reviewedUtc": "2026-12-12T23:23:23.390274+00:00",
+  "source": "3c13e85f9ce03090b2793604c055073e6f4f6854",
+  "tree": "74668216681aeabfda8888741f937a540eb5d7b0",
+  "ci": 49039388391,
+  "originalArchives": [
+    {
+      "id": 16644691879,
+      "name": "wut-local-download-chromium-3c13e85f9ce03090b2793604c055073e6f4f6854",
+      "bytes": 448995,
+      "sha256": "6459dd6b223ad488ceaa9abc75e8a2f740cbfa873ef94df8ed73eaf3d9a84c6f",
+      "entries": 137,
+      "crcPassed": true,
+      "safeUniqueRegularMembers": true
+    },
+    {
+      "id": 16644687316,
+      "name": "wut-local-download-firefox-3c13e85f9ce03090b2793604c055073e6f4f6854",
+      "bytes": 451556,
+      "sha256": "9b9685c67cf564da6e47c757cfc93cd359b87dda3a9fefd76cdff47d340172b8",
+      "entries": 137,
+      "crcPassed": true,
+      "safeUniqueRegularMembers": true
+    },
+    {
+      "id": 16644775774,
+      "name": "wut-local-download-host-3c13e85f9ce03090b2793604c055073e6f4f6854",
+      "bytes": 4024,
+      "sha256": "2211d3dc99a3632fa325d57dda629837232a625643a382b4469819c17b9515f8",
+      "entries": 13,
+      "crcPassed": true,
+      "safeUniqueRegularMembers": true
+    },
+    {
+      "id": 16644202249,
+      "name": "wut-local-download-webkit-3c13e85f9ce03090b2793604c055073e6f4f6854",
+      "bytes": 459036,
+      "sha256": "6ec34f168e06404089d712be59605ad98180a31dfa188ee163db0edc3930a1a2",
+      "entries": 137,
+      "crcPassed": true,
+      "safeUniqueRegularMembers": true
+    }
+  ],
+  "rawReportSourceChecks": 108,
+  "provenanceSourceChecks": 511,
+  "actualCandidateFiles": 61,
+  "actualBaselineFiles": 54,
+  "rawBehaviorAssertions": 407,
+  "repeatedSetupAssertions": 186,
+  "hostAssertions": 49,
+  "frozenBundleSha256": "01a35119e5be90e318d48902936b578fb69208e976e8913f5a4c461369bcb83c",
+  "correction": {
+    "path": "/workspace/shared/wut-download-ci-3c13e85-label-correction.json",
+    "sha256": "483681bdf11e2af8ff41a11c6aeb9eef15ad4191afb468e389f47799b15d5b32",
+    "actualNativePositiveMetadataRequestsPerEngine": 1,
+    "syntheticNegativeMetadataControlsPerEngine": 8
+  },
+  "checks": [
+    "FreshGitHub4originalartifactdigests,size,CRC,and424memberbytes",
+    "Readcompleteverify.py and reran onlyread-onlyassertionprefix without replacingoriginalfrozenfiles",
+    "All36sourcehashes perbrowser andworkflow/dependencies",
+    "Candidate61unchanged15b andbaseline54exactactualf1",
+    "ActualunmodifiednativeFetch3calls; close/reopen adds no fetch or manager work",
+    "StrictnativeSWmetadata positive and8explicitlysynthetic negatives",
+    "Actualcoldoffline andmanualf1update; true503thenexplicit200Retry",
+    "Every100compactZIPentry identical to frozenfiles"
+  ],
+  "limits": [
+    "No originalFirefoxrequest85causeattribution; failure remains preserved",
+    "IsolatedbranchCI only, no main/Productionpromote",
+    "LinuxChrome/Firefox/WebKit, notphysicaliPhone/iPad/Safari"
+  ]
+}
