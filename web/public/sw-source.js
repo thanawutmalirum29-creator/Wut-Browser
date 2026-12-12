@@ -7,6 +7,7 @@ const urls = new Set(SHELL.assets.map(asset => new URL(asset.path, self.location
 const appEntry = new URL(SHELL.base, self.location.origin).href;
 const labEntry = new URL(SHELL.base + 'lab/', self.location.origin).href;
 const diagnosticsEntry = new URL(SHELL.base + 'diagnostics/', self.location.origin).href;
+const runtimeEntry = new URL(SHELL.base + 'runtime/', self.location.origin).href;
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -65,6 +66,7 @@ self.addEventListener('fetch', event => {
     if ([SHELL.base, SHELL.base + 'index.html'].includes(url.pathname)) key = appEntry;
     else if ([SHELL.base + 'lab/', SHELL.base + 'lab', SHELL.base + 'lab/index.html'].includes(url.pathname)) key = labEntry;
     else if ([SHELL.base + 'diagnostics/', SHELL.base + 'diagnostics', SHELL.base + 'diagnostics/index.html'].includes(url.pathname)) key = diagnosticsEntry;
+    else if ([SHELL.base + 'runtime/', SHELL.base + 'runtime', SHELL.base + 'runtime/index.html'].includes(url.pathname)) key = runtimeEntry;
     else return;
   } else if (url.search) return;
   if (urls.has(key)) {
