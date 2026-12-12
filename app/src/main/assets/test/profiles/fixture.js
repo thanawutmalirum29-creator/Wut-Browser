@@ -15,6 +15,12 @@
   const resultElement = document.getElementById('result');
   window.profileDocumentId = crypto.randomUUID();
   document.getElementById('document').textContent = window.profileDocumentId;
+  if (new URL(location.href).searchParams.get('popup') === 'owned') document.title = 'Owned independent-session popup';
+  document.getElementById('open-popup').addEventListener('click', () => {
+    const target = new URL('index.html', location.href);
+    target.search = 'popup=owned';
+    window.__ownedPopup = window.open(target.href, '_blank');
+  });
 
   function checkedMarker(value) {
     if (typeof value !== 'string' || !value || value.length > 160) throw new Error('invalid_owned_marker');
