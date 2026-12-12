@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "assertions": 44,
+  "hashes": {
+    "owned-counter.rom": "87d07d6a60b52727f051faa131a9e8bebe6c5d78385fcb95d03d8b89a12accff",
+    "vendor/v86.wasm": "89743e8a7cceb91f8a702b0bd84b975711e7feacff7803f577cde3cb4087502a",
+    "vendor/v86-fallback.wasm": "bf0ad6785498c743803117ac2d2f780d1d193afe98627e353cc91a9ac736bfd2",
+    "vendor/libv86.mjs": "65891be1bf55be4f6d77e29e0aedd3c661c723916063620b14432d321cbba1c9",
+    "contract.mjs": "029000dd3c95e333f153c410d4c31e72481640ec736f306cf27f2c76abff3915",
+    "build-guest.mjs": "6a68550a8b51c16d851644536b78e8cf9b3286c2fc4600f0a83d17ab440a64dc",
+    "test-host.mjs": "e19caee9a1f16b3e1c06d7c86aa3c0e9d4b453530c45d92f5ab7c1285090f452"
+  },
+  "scope": "Host contract/bounds, original ROM reproducibility and real native WASM compile checks only. Contract fixtures do not prove browser execution, isolation, lifecycle or fallback CPU execution."
+}
