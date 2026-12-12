@@ -12,6 +12,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Configurator
 import androidx.test.uiautomator.Direction
+import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.webkit.WebViewCompat
@@ -43,6 +44,8 @@ class ProfileLocalizationDeviceTest {
     private val ownedName = "Owned profile " + suffix.take(8)
     private val marker = "owned-ui-marker-$suffix"
     private val ownedTabs = linkedSetOf(anchor)
+    private val observerRetries = JSONArray()
+    private var observationLanguage: String? = null
     private var markerSeeded = false
     private lateinit var engine: BrowserEngine
 
@@ -59,6 +62,11 @@ class ProfileLocalizationDeviceTest {
             .put("fixtureUrl", FIXTURE).put("sdk", Build.VERSION.SDK_INT).put("device", Build.MODEL)
             .put("requiredByRun", required).put("externalNavigation", false).put("destructiveActionsConfirmed", false)
             .put("visualReviewRequired", true).put("ownedProfileId", ownedProfile)
+            .put("observerRetries", observerRetries)
+            .put("observerRetryPolicy", JSONObject().put("maxAttempts", OBSERVER_ATTEMPTS)
+                .put("retryWindowMs", OBSERVER_RETRY_WINDOW_MS)
+                .put("retryWindowStartsAt", "first_stale_observation")
+                .put("retryWindowAppliesTo", "starting_new_attempts").put("retriedActions", false))
             .put("scope", "Actual English/Thai controls, retained-profile reopening and confirmation cancellation; no native clear/delete is requested")
         var scenario: ActivityScenario<MainActivity>? = null
         var failure: Throwable? = null
@@ -93,6 +101,7 @@ class ProfileLocalizationDeviceTest {
             if (required) assertTrue("Canonical profile UI lane requires actual Multi-Profile and scoped-clear support", multi && clear)
             for (language in listOf("en", "th")) {
                 currentLanguage = language
+                observationLanguage = language
                 val row = JSONObject().put("language", language).put("status", "running")
                     .put("multiProfileSupported", multi).put("clearDataSupported", clear)
                 languages.put(row)
@@ -182,7 +191,8 @@ class ProfileLocalizationDeviceTest {
         val newTabState = beforeCancellation(anchor)
         visibleDescription(device, t("New tab", "แท็บใหม่")).click()
         visibleText(device, t("New tab", "แท็บใหม่"))
-        val newTabScroll = scrollParentClass(visibleText(device, "HTTPS URL"))
+        visibleText(device, "HTTPS URL")
+        val newTabScroll = scrollParentClass(device, "HTTPS URL")
         newTabLabels.put(revealText(device, t("New independent profile · default", "โปรไฟล์อิสระใหม่ · ค่าเริ่มต้น"), newTabScroll, gestures).text)
         val explanation = if (multi)
             t("The new profile starts with its own website data. You can rename or reopen it from Profiles.", "โปรไฟล์ใหม่มีข้อมูลเว็บไซต์ของตัวเอง ตั้งชื่อหรือเปิดคืนได้จากเมนูโปรไฟล์")
@@ -209,7 +219,7 @@ class ProfileLocalizationDeviceTest {
         profileLabels.put(open.text)
         assertEquals("Retained profile action reflects actual capability", multi, open.isEnabled)
         val observedTab = if (multi) {
-            open.click()
+            clickProfileAction(device, openLabel, profileScroll, gestures)
             var reopened: String? = null
             waitFor("Actual profile button creates its retained tab") {
                 reopened = main { engine.tabs.singleOrNull { it.profileId == ownedProfile }?.id }
@@ -239,7 +249,7 @@ class ProfileLocalizationDeviceTest {
             val message = t("Clear $ownedName? This closes its live pages and erases this profile's cookies, logins, website storage, caches and service workers. All tabs using this profile are affected.",
                 "ล้างข้อมูล $ownedName หรือไม่? หน้าเว็บที่กำลังทำงานจะปิด และลบคุกกี้ บัญชีล็อกอิน ข้อมูลเว็บไซต์ แคช และ Service Worker ของโปรไฟล์นี้ ทุกแท็บที่ใช้โปรไฟล์นี้ได้รับผลด้วย")
             val before = beforeCancellation(observedTab)
-            revealProfileAction(device, t("Clear data", "ล้างข้อมูล"), profileScroll, gestures).click()
+            clickProfileAction(device, t("Clear data", "ล้างข้อมูล"), profileScroll, gestures)
             row.put("clearCancellation", cancelConfirmation(device, language, "clear", message, before, captures))
         } else {
             val unsupported = assertDisabledActionDoesNothing(device, language, "clear",
@@ -265,7 +275,7 @@ class ProfileLocalizationDeviceTest {
             val message = t("Permanently delete $ownedName, its website data and all of its tabs? If WebView keeps the profile loaded, final removal waits for the next app process start.",
                 "ลบ $ownedName ข้อมูลเว็บไซต์ และแท็บทั้งหมดของโปรไฟล์นี้อย่างถาวรหรือไม่? หาก WebView ยังเก็บโปรไฟล์ไว้ การลบขั้นสุดท้ายจะรอเมื่อเริ่มโปรเซสแอปใหม่")
             val before = beforeCancellation(observedTab)
-            revealProfileAction(device, t("Delete profile", "ลบโปรไฟล์"), profileScroll, gestures).click()
+            clickProfileAction(device, t("Delete profile", "ลบโปรไฟล์"), profileScroll, gestures)
             row.put("deleteCancellation", cancelConfirmation(device, language, "delete", message, before, captures))
         } else {
             row.put("deleteCancellation", assertDisabledActionDoesNothing(device, language, "delete",
@@ -284,9 +294,9 @@ class ProfileLocalizationDeviceTest {
         visibleText(device, t("Please confirm", "ยืนยันการดำเนินการ"))
         val rendered = visibleText(device, message).text
         visibleText(device, t("Continue", "ดำเนินการ"))
-        val cancel = visibleText(device, t("Cancel", "ยกเลิก"))
+        visibleText(device, t("Cancel", "ยกเลิก"))
         captures.put(action, capture(device, "profile-localization-$language-$action"))
-        cancel.click()
+        visibleText(device, t("Cancel", "ยกเลิก")).click()
         waitFor("$action confirmation dismissed") { findVisibleText(device, t("Please confirm", "ยืนยันการดำเนินการ")) == null }
         assertCancellationUnchanged(before)
         assertEquals(JSONObject.quote(marker), javascript(before.tabId, "localStorage.getItem('wut-profile-localization-owned')"))
@@ -300,12 +310,11 @@ class ProfileLocalizationDeviceTest {
         val before = beforeCancellation(tabId)
         val observed = revealProfileAction(device, label, scrollClass, gestures)
         assertFalse("The actual $action action, not its text child, is disabled", observed.isEnabled)
-        val bounds = observed.control.visibleBounds
+        val bounds = observed.controlBounds
         assertFalse("The disabled action is actually visible", bounds.isEmpty)
         val result = JSONObject().put("status", "unsupported").put("buttonEnabled", observed.isEnabled)
-            .put("controlClass", observed.control.className).put("controlClickable", observed.control.isClickable)
+            .put("controlClass", observed.controlClass).put("controlClickable", observed.controlClickable)
             .put("controlBounds", bounds.toShortString()).put("labelEnabled", observed.labelEnabled)
-        captures.put(action, capture(device, "profile-localization-$language-$action"))
         // A real tap at fresh accessibility bounds proves disabled input has no effect;
         // this is not an invocation of the engine's clear/delete implementation.
         assertTrue("Disabled control tap was injected", device.click(bounds.centerX(), bounds.centerY()))
@@ -316,6 +325,7 @@ class ProfileLocalizationDeviceTest {
             assertEquals(JSONObject.quote(marker), javascript(tabId, "localStorage.getItem('wut-profile-localization-owned')"))
             result.put("storedMarkerUnchanged", true)
         }
+        captures.put(action, capture(device, "profile-localization-$language-$action"))
         return result.put("disabledTapHadNoEffect", true).put("profileIdsUnchanged", true)
             .put("tabProfileIdsUnchanged", true).put("sameWebViewAndDocument", true).put("noTargetOperation", true)
     }
@@ -349,13 +359,15 @@ class ProfileLocalizationDeviceTest {
     private fun openProfiles(device: UiDevice, language: String, gestures: JSONArray): String? {
         fun t(en: String, th: String) = if (language == "th") th else en
         visibleDescription(device, t("Menu", "เมนู")).click()
-        val menu = visibleText(device, t("Space for your next game.", "พื้นที่สำหรับเกมถัดไปของคุณ"))
-        revealText(device, t("Browser profiles", "โปรไฟล์เบราว์เซอร์"), scrollParentClass(menu), gestures).click()
+        val menuTitle = t("Space for your next game.", "พื้นที่สำหรับเกมถัดไปของคุณ")
+        visibleText(device, menuTitle)
+        revealText(device, t("Browser profiles", "โปรไฟล์เบราว์เซอร์"), scrollParentClass(device, menuTitle), gestures).click()
         visibleText(device, t("Profiles", "โปรไฟล์"))
         val explanation = if (main { engine.multiProfileSupported })
             t("New tabs use independent profiles by default. Tabs you deliberately open in the same profile, and a website's popups, share that profile's accounts and data.", "แท็บใหม่ใช้โปรไฟล์อิสระเป็นค่าเริ่มต้น แท็บที่คุณเลือกเปิดในโปรไฟล์เดียวกันและหน้าต่างย่อยของเว็บไซต์ใช้บัญชีและข้อมูลของโปรไฟล์นั้นร่วมกัน")
         else t("This WebView cannot isolate profiles. Only shared Default is available. Update Android System WebView to use independent profiles.", "WebView เครื่องนี้แยกโปรไฟล์ไม่ได้ ใช้ได้เฉพาะ Default ที่แชร์ข้อมูล อัปเดต Android System WebView เพื่อใช้งานโปรไฟล์อิสระ")
-        return scrollParentClass(visibleText(device, explanation))
+        visibleText(device, explanation)
+        return scrollParentClass(device, explanation)
     }
 
     private fun closeProfiles(device: UiDevice, language: String) {
@@ -374,52 +386,111 @@ class ProfileLocalizationDeviceTest {
         return requireNotNull(findVisibleText(device, text))
     }
 
-    private fun findVisibleText(device: UiDevice, text: String): UiObject2? =
+    private fun findVisibleText(device: UiDevice, text: String): UiObject2? = observeFresh("Visible text: $text") {
         device.findObject(By.pkg(context.packageName).text(text))?.takeIf { !it.visibleBounds.isEmpty }
+    }
 
-    private fun findProfileAction(device: UiDevice, label: String): UiObject2? {
-        var node = device.findObject(By.pkg(context.packageName).text(ownedName))
+    private fun findProfileAction(device: UiDevice, label: String): ProfileAction? = observeFresh("$ownedName / $label") {
+        val owners = device.findObjects(By.pkg(context.packageName).text(ownedName))
+        assertTrue("The owned profile label must be unambiguous", owners.size <= 1)
+        var node = owners.singleOrNull()
         while (node != null && !node.isScrollable) {
             val actions = node.findObjects(By.text(label)).filter { !it.visibleBounds.isEmpty }
-            if (actions.size == 1) return actions.single()
+            assertTrue("The owned profile action must be unambiguous: $label", actions.size <= 1)
+            if (actions.size == 1) return@observeFresh profileActionSnapshot(actions.single(), label)
             node = node.parent
         }
-        return null
+        null
     }
 
-    private data class ProfileAction(val text: String, val control: UiObject2, val labelEnabled: Boolean) {
-        val isEnabled: Boolean get() = control.isEnabled
-        fun click() = control.click()
-    }
+    private data class ProfileAction(val text: String, val isEnabled: Boolean, val labelEnabled: Boolean,
+        val controlClass: String, val controlClickable: Boolean, val controlBounds: Rect)
 
-    private fun revealProfileAction(device: UiDevice, label: String, scrollClass: String?, gestures: JSONArray): ProfileAction {
-        val rendered = reveal(device, "$ownedName / $label", scrollClass, gestures) { findProfileAction(device, label) }
+    private fun profileActionSnapshot(rendered: UiObject2, label: String): ProfileAction? {
         var control: UiObject2? = rendered
         while (control != null && !control.isScrollable) {
             // Compose exposes an enabled TextView child inside a disabled clickable View.
-            // Read and operate the nearest actual action while preserving its rendered label.
-            if (control.isClickable || control.className == "android.widget.Button") {
-                return ProfileAction(requireNotNull(rendered.text), control, rendered.isEnabled)
+            // Materialize every field inside the fresh observation, so no handle survives it.
+            val clickable = control.isClickable
+            val className = control.className
+            if (clickable || className == "android.widget.Button") {
+                val bounds = Rect(control.visibleBounds)
+                if (bounds.isEmpty) return null
+                val text = requireNotNull(rendered.text)
+                assertEquals("The observed action still has the exact requested label", label, text)
+                return ProfileAction(text, control.isEnabled, rendered.isEnabled, className, clickable, bounds)
             }
             control = control.parent
         }
         throw AssertionError("Rendered profile label has no actual action control: $label")
     }
 
+    private fun revealProfileAction(device: UiDevice, label: String, scrollClass: String?, gestures: JSONArray): ProfileAction =
+        reveal(device, "$ownedName / $label", scrollClass, gestures) { findProfileAction(device, label) }
+
+    private fun clickProfileAction(device: UiDevice, label: String, scrollClass: String?, gestures: JSONArray) {
+        // Reacquire after any prior lookup, screenshot or model update; inject exactly one tap.
+        val fresh = revealProfileAction(device, label, scrollClass, gestures)
+        assertTrue("The actual profile action is enabled before tapping: $label", fresh.isEnabled)
+        assertTrue("Profile action tap was injected: $label",
+            device.click(fresh.controlBounds.centerX(), fresh.controlBounds.centerY()))
+    }
+
     private fun revealText(device: UiDevice, text: String, scrollClass: String?, gestures: JSONArray): UiObject2 =
         reveal(device, text, scrollClass, gestures) { findVisibleText(device, text) }
 
-    private fun scrollParentClass(anchor: UiObject2): String? {
-        var node: UiObject2? = anchor
+    private fun scrollParentClass(device: UiDevice, anchorText: String): String? = observeFresh("Scroll parent: $anchorText") {
+        var node = device.findObject(By.pkg(context.packageName).text(anchorText))
         while (node != null) {
-            if (node.isScrollable) return node.className
+            if (node.isScrollable) return@observeFresh node.className
             node = node.parent
         }
-        return null
+        null
     }
 
-    private fun reveal(device: UiDevice, target: String, scrollClass: String?, gestures: JSONArray,
-                       find: () -> UiObject2?): UiObject2 {
+    private fun <T> observeFresh(target: String, read: () -> T): T {
+        val started = SystemClock.elapsedRealtime()
+        var firstStaleAt: Long? = null
+        var recovery: JSONObject? = null
+        val staleAttempts = JSONArray()
+        for (attempt in 1..OBSERVER_ATTEMPTS) {
+            val retryStarted = firstStaleAt
+            val attemptStarted = SystemClock.elapsedRealtime()
+            if (retryStarted != null && attemptStarted - retryStarted >= OBSERVER_RETRY_WINDOW_MS) {
+                recovery?.put("status", "exhausted")?.put("attempts", attempt - 1)
+                    ?.put("elapsedMs", attemptStarted - started)
+                throw AssertionError("Accessibility observation retry window expired: $target")
+            }
+            try {
+                val value = read()
+                recovery?.put("status", "reacquired")?.put("attempts", attempt)
+                    ?.put("result", if (value == null) "absent" else "found")
+                    ?.put("elapsedMs", SystemClock.elapsedRealtime() - started)
+                return value
+            } catch (stale: StaleObjectException) {
+                val now = SystemClock.elapsedRealtime()
+                val elapsed = now - started
+                val staleStarted = firstStaleAt ?: now.also { firstStaleAt = it }
+                if (recovery == null) {
+                    recovery = JSONObject().put("target", target).put("language", observationLanguage ?: JSONObject.NULL)
+                        .put("status", "retrying").put("staleAttempts", staleAttempts)
+                    observerRetries.put(recovery)
+                }
+                staleAttempts.put(JSONObject().put("attempt", attempt).put("elapsedMs", elapsed)
+                    .put("retryElapsedMs", now - staleStarted))
+                if (attempt == OBSERVER_ATTEMPTS || now - staleStarted >= OBSERVER_RETRY_WINDOW_MS) {
+                    recovery.put("status", "exhausted").put("attempts", attempt).put("elapsedMs", elapsed)
+                    throw AssertionError("Accessibility observation remained stale: $target", stale)
+                }
+                // Rerun the entire selector from UiDevice; its existing idle wait is bounded.
+                // Add no sleep or unbounded idle wait, and never replay a tap or assertion.
+            }
+        }
+        throw AssertionError("Accessibility observation exhausted its attempt bound: $target")
+    }
+
+    private fun <T : Any> reveal(device: UiDevice, target: String, scrollClass: String?, gestures: JSONArray,
+                       find: () -> T?): T {
         find()?.let { return it }
         val panelClass = scrollClass ?: throw AssertionError("Text/control absent from the visible panel: $target")
         val limit = main { (engine.profiles.size * 3 + 12).coerceIn(12, 120) }
@@ -545,5 +616,9 @@ class ProfileLocalizationDeviceTest {
         File(context.filesDir, "profile-localization-evidence.json").writeText(evidence.toString(2))
     }
 
-    companion object { private const val FIXTURE = "https://appassets.androidplatform.net/test/profiles/index.html" }
+    companion object {
+        private const val FIXTURE = "https://appassets.androidplatform.net/test/profiles/index.html"
+        private const val OBSERVER_ATTEMPTS = 5
+        private const val OBSERVER_RETRY_WINDOW_MS = 5_000L
+    }
 }
