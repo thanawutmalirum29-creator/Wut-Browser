@@ -59,12 +59,14 @@ class ProfileUpgradeDeviceTest {
             selectedTabId = firstTab.id,
             settings = original.settings.copy(language = "en", theme = "light", orientation = "portrait",
                 performanceMode = PerformanceMode.CUSTOM, customResidentCap = 3,
-                reduceBrowserEffects = true, network = NetworkSettings())))
+                reduceBrowserEffects = true, fullscreenMode = FullscreenMode.WITH_TABS,
+                network = NetworkSettings())))
         assertTrue("Controlled first mapping is durable before launch", store.awaitIdle())
         val state = JSONObject().put("runToken", args.getString("profileUpgradeRun"))
             .put("seedPid", Process.myPid()).put("seedVersionCode", installedVersionCode())
             .put("seedApkSha256", evidence.getString("installedApkSha256"))
             .put("fixtureUrl", URL).put("ownedProfileCount", 8)
+            .put("expectedFullscreenMode", FullscreenMode.WITH_TABS.name)
             .put("originalTabFingerprints", tabFingerprints(original.tabs))
             .put("originalProfileFingerprints", profileFingerprints(original.profiles))
         val rows = JSONArray()
@@ -186,6 +188,9 @@ class ProfileUpgradeDeviceTest {
             main { engine.selectTab(firstTab.id) }
             checkpoint(engine)
             val saved = store.load()
+            assertEquals("Remembered full-screen choice is durable before process stop",
+                FullscreenMode.WITH_TABS, saved.settings.fullscreenMode)
+            evidence.put("fullscreenMode", saved.settings.fullscreenMode.name)
             assertPreservedOriginalMetadata(saved, state)
             assertEquals(retirement.token, saved.profileOperations.single { it.profileId == retiredProfile }.token)
             assertEquals(7, saved.tabs.count { it.profileId in ids })
@@ -232,6 +237,9 @@ class ProfileUpgradeDeviceTest {
         assertFalse(expectedIds.contains(DEFAULT_PROFILE))
         val before = store.load()
         assertTrue("Saved profile mapping remains readable", store.snapshotReadable)
+        assertEquals("Remembered full-screen choice survives process restart and APK update",
+            state.getString("expectedFullscreenMode"), before.settings.fullscreenMode.name)
+        evidence.put("fullscreenMode", before.settings.fullscreenMode.name)
         assertPreservedOriginalMetadata(before, state)
         assertEquals(7, before.tabs.count { it.profileId in expectedIds })
         objects(rows).forEach { assertSavedProfile(before, it) }
@@ -297,6 +305,8 @@ class ProfileUpgradeDeviceTest {
             main { engine.selectTab(firstOpen) }
             checkpoint(engine)
             val after = store.load()
+            assertEquals("Read-only profile verification preserves full-screen preference",
+                state.getString("expectedFullscreenMode"), after.settings.fullscreenMode.name)
             assertPreservedOriginalMetadata(after, state)
             assertEquals(7, after.tabs.count { it.profileId in expectedIds })
             objects(rows).forEach { assertSavedProfile(after, it) }
@@ -356,7 +366,17 @@ class ProfileUpgradeDeviceTest {
     private fun ready(engine: BrowserEngine, id: String) {
         main { engine.selectTab(id) }
         waitFor("Durable profile mapping and resident fixture view: $id") {
-            main { engine.tab(id) != null && id !in engine.pendingTabIds && id !in engine.restoringTabIds && engine.webView(id) != null }
+            main {
+                // The fixture deliberately opens eight profiles with a recommendation of three.
+                engine.tabWarning?.let { warning ->
+                    assertFalse(warning.popup)
+                    assertTrue(warning.requested > warning.recommended)
+                    assertEquals(URL, engine.tab(id)?.url)
+                    engine.respondToTabWarning(true)
+                }
+                engine.selectedId == id && engine.tab(id) != null && id !in engine.pendingTabIds &&
+                    id !in engine.restoringTabIds && engine.webView(id) != null
+            }
         }
         waitFor("Owned profile fixture ready: $id") {
             js(engine, id, "document.readyState === 'complete' && window.profileFixtureReady === true && typeof window.profileDocumentId === 'string'") == "true"

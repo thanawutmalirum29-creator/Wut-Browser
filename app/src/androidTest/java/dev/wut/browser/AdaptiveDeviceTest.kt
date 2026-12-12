@@ -1,6 +1,7 @@
 package dev.wut.browser
 
 import android.content.Context
+import android.graphics.Rect
 import android.os.Debug
 import android.os.Process
 import android.os.SystemClock
@@ -12,6 +13,12 @@ import dev.wut.browser.core.BrowserSettings
 import dev.wut.browser.core.BrowserSnapshot
 import dev.wut.browser.core.BrowserTab
 import dev.wut.browser.core.DEFAULT_PROFILE
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.Configurator
+import androidx.test.uiautomator.StaleObjectException
+import androidx.test.uiautomator.UiDevice
+import dev.wut.browser.core.FullscreenMode
 import dev.wut.browser.core.PerformanceMode
 import dev.wut.browser.core.PressureLevel
 import dev.wut.browser.core.TEST_URL
@@ -88,18 +95,50 @@ class AdaptiveDeviceTest {
         assertTrue(main { metadata.first() in engine.deferredTabs })
         assertSame(original, main { engine.webView(seed) })
         assertEquals(document, js(seed, "window.fixtureInstanceId"))
-        main { engine.updateSettings(engine.settings.copy(customResidentCap = 2)) }
-        assertTrue("Increasing available budget allows an explicit load", main { engine.loadDeferredTab(metadata.first()) })
+        main {
+            assertEquals(2, engine.tabWarning?.requested)
+            engine.respondToTabWarning(false)
+            assertEquals(seed, engine.selectedId)
+            assertNull(engine.webView(metadata.first()))
+            engine.selectTab(metadata.first())
+            assertEquals(1, engine.tabWarning?.recommended)
+            engine.respondToTabWarning(true)
+            assertEquals(metadata.first(), engine.selectedId)
+            assertEquals(1, engine.settings.customResidentCap)
+        }
         ready(metadata.first())
         assertEquals("Explicit admission uses the tab's allocated profile", allocatedProfiles.getValue(metadata.first()),
             main { androidx.webkit.WebViewCompat.getProfile(requireNotNull(engine.webView(metadata.first()))).name })
         assertEquals(2, main { engine.webViewCount })
         assertSame(original, main { engine.webView(seed) })
         assertEquals(document, js(seed, "window.fixtureInstanceId"))
+        val acceptedView = main { requireNotNull(engine.webView(metadata.first())) }
+        val acceptedDocument = js(metadata.first(), "window.fixtureInstanceId")
+        main {
+            engine.selectTab(metadata[1])
+            assertEquals("An earlier approval cannot admit a later request", 3, engine.tabWarning?.requested)
+            assertEquals(1, engine.tabWarning?.recommended)
+            assertEquals(metadata.first(), engine.selectedId)
+            assertNull(engine.webView(metadata[1]))
+            engine.respondToTabWarning(false)
+            assertNull(engine.tabWarning)
+            assertEquals(metadata.first(), engine.selectedId)
+            assertEquals(2, engine.webViewCount)
+            assertNull(engine.webView(metadata[1]))
+            assertSame(original, engine.webView(seed))
+            assertSame(acceptedView, engine.webView(metadata.first()))
+            assertEquals("Approval must not rewrite the configured recommendation", 1, engine.settings.customResidentCap)
+        }
+        assertEquals(document, js(seed, "window.fixtureInstanceId"))
+        assertEquals(acceptedDocument, js(metadata.first(), "window.fixtureInstanceId"))
         record("lazy_admission", JSONObject().put("status", "passed").put("metadataTabs", 8)
             .put("sessionMode", "independent").put("independentMetadataProfiles", JSONArray(allocatedProfiles.values.toList()))
             .put("pendingRegistrationsBeforeLoad", 0)
-            .put("residentBeforeExplicitLoad", 1).put("residentAfterExplicitLoad", 2))
+            .put("residentBeforeExplicitLoad", 1).put("residentAfterExplicitLoad", 2)
+            .put("warningDeclinedPreservesSelection", true).put("acceptedRequestLoadsExactProfile", true)
+            .put("subsequentRequestWarnedAgain", true).put("subsequentRequestDeclinedPreservesBothDocuments", true)
+            .put("customResidentCapUnchanged", true).put("configuredResidentRecommendation", 1)
+            .put("subsequentRequestedResidents", 3))
     }
 
     @Test fun criticalPolicyReclaimsOrdinaryBackgroundButRetainsVisibleAndGameSessions() {
@@ -144,6 +183,99 @@ class AdaptiveDeviceTest {
             .put("automaticReloadsAfterRecovery", 0))
     }
 
+    @Test fun fullscreenWithTabsSwitchesLiveDocumentsAndPlainModeHidesControls() {
+        main {
+            engine.updateSettings(engine.settings.copy(language = "en"))
+            engine.renameTab(seed, "First")
+        }
+        val second = main { engine.addTab(TEST_URL, profileId = DEFAULT_PROFILE, isGame = true) }
+        ready(second)
+        main { engine.renameTab(second, "Second") }
+        val before = listOf(seed, second).associateWith { js(it, "window.fixtureInstanceId") }
+        val beforeViews = main { listOf(seed, second).associateWith { requireNotNull(engine.webView(it)) } }
+        val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        val configurator = Configurator.getInstance()
+        val originalIdleTimeout = configurator.waitForIdleTimeout
+        val staleObservations = JSONArray()
+        val captures = JSONObject()
+        // Only observation is retried. A physical tap is sent once, after its immutable bounds exist.
+        fun bounds(selector: BySelector, description: String): Rect {
+            var result: Rect? = null
+            var staleCount = 0
+            var firstStaleAt: Long? = null
+            waitFor(description) {
+                firstStaleAt?.let { assertTrue("Stale observation recovery: $description",
+                    SystemClock.elapsedRealtime() - it < 5_000) }
+                try {
+                    val matches = device.findObjects(selector).mapNotNull { node ->
+                        val rect = Rect(node.visibleBounds)
+                        rect.takeIf { !it.isEmpty && node.isEnabled }
+                    }
+                    assertTrue("Ambiguous rendered control: $description", matches.size <= 1)
+                    result = matches.singleOrNull()
+                    result != null
+                } catch (stale: StaleObjectException) {
+                    if (firstStaleAt == null) firstStaleAt = SystemClock.elapsedRealtime()
+                    staleCount += 1
+                    staleObservations.put(JSONObject().put("control", description).put("attempt", staleCount))
+                    if (staleCount >= 5) throw stale
+                    false
+                }
+            }
+            return requireNotNull(result)
+        }
+        fun control(label: String) = bounds(By.pkg(context.packageName).desc(label), label)
+        fun text(label: String) = bounds(By.pkg(context.packageName).text(label), label)
+        fun tap(rect: Rect) { assertTrue("Physical tap delivered", device.click(rect.centerX(), rect.centerY())) }
+        try {
+            configurator.waitForIdleTimeout = 1_000
+            tap(control("Gaming mode"))
+            tap(text("Full screen with tabs"))
+            control("Exit full screen")
+            tap(text("First"))
+            waitFor("First tab selected from the full-screen strip") { main { engine.selectedId == seed } }
+            scenario.onActivity { assertTrue(it.gaming); assertTrue(it.fullscreenTabs) }
+            captures.put("withTabs", captureUi(device, "adaptive-fullscreen-with-tabs"))
+            tap(control("Exit full screen"))
+            tap(control("Gaming mode"))
+            tap(text("Full screen"))
+            text("W")
+            assertFalse(device.hasObject(By.pkg(context.packageName).desc("New tab")))
+            scenario.onActivity { assertTrue(it.gaming); assertFalse(it.fullscreenTabs) }
+            captures.put("plain", captureUi(device, "adaptive-fullscreen-plain"))
+            scenario.onActivity { it.leaveFullscreen() }
+            val records = JSONArray()
+            before.forEach { (id, document) ->
+                val nativeProfileId = main {
+                    val view = requireNotNull(engine.webView(id))
+                    assertSame(beforeViews.getValue(id), view)
+                    val settings = view.settings
+                    assertFalse(settings.supportZoom() || settings.builtInZoomControls || settings.displayZoomControls)
+                    if (engine.multiProfileSupported) androidx.webkit.WebViewCompat.getProfile(view).name else null
+                }
+                val after = js(id, "window.fixtureInstanceId")
+                assertEquals(document, after)
+                val profileId = main { requireNotNull(engine.tab(id)).profileId }
+                if (nativeProfileId != null) assertEquals(profileId, nativeProfileId)
+                records.put(JSONObject().put("tabId", id).put("profileId", profileId)
+                    .put("nativeProfileId", nativeProfileId ?: JSONObject.NULL)
+                    .put("documentIdBefore", JSONArray("[$document]").getString(0))
+                    .put("documentIdAfter", JSONArray("[$after]").getString(0))
+                    .put("sameWebView", true).put("supportZoom", false)
+                    .put("builtInZoomControls", false).put("displayZoomControls", false))
+            }
+            record("fullscreen_modes", JSONObject().put("status", "passed")
+                .put("method", "fullscreenWithTabsSwitchesLiveDocumentsAndPlainModeHidesControls")
+                .put("captures", captures).put("records", records).put("selectedFromStrip", seed)
+                .put("modesObserved", JSONArray(listOf("WITH_TABS", "PLAIN")))
+                .put("multiProfileSupported", main { engine.multiProfileSupported })
+                .put("staleObservationRetries", staleObservations).put("uiAutomatorIdleTimeoutMs", 1_000)
+                .put("scope", "Owned local fixture, rendered mode controls, real WebView/document identity and actual zoom settings; no game graphics or public-site performance claim"))
+        } finally {
+            configurator.waitForIdleTimeout = originalIdleTimeout
+        }
+    }
+
     @Test fun normalRecoveryDoesNotOverrideManualSuspension() {
         val ordinary = main { engine.addTab(TEST_URL, profileId = DEFAULT_PROFILE, isGame = false) }
         ready(ordinary)
@@ -170,7 +302,7 @@ class AdaptiveDeviceTest {
         assertNotEquals("A default new tab allocates an independent profile", DEFAULT_PROFILE, allocatedProfileId)
         val expected = main { engine.settings.copy(language = "th", theme = "light",
             performanceMode = PerformanceMode.CUSTOM, customResidentCap = 3,
-            reduceBrowserEffects = true, prefer60HzDisplay = true) }
+            reduceBrowserEffects = true, prefer60HzDisplay = true, fullscreenMode = FullscreenMode.WITH_TABS) }
         main { engine.updateSettings(expected); engine.persistNow() }
         assertTrue("Adaptive preference checkpoint completed", SessionStore(context).awaitIdle())
         val stored = SessionStore(context).load()
@@ -192,6 +324,9 @@ class AdaptiveDeviceTest {
         assertTrue(main { engine.profiles.any { it.id == allocatedProfileId } })
         record("adaptive_settings_persistence", JSONObject().put("status", "passed")
             .put("sessionMode", "independent").put("allocatedProfileId", allocatedProfileId)
+            .put("fullscreenMode", expected.fullscreenMode.name)
+            .put("storedFullscreenMode", stored.settings.fullscreenMode.name)
+            .put("restoredFullscreenMode", main { engine.settings.fullscreenMode.name })
             .put("scope", "Encrypted storage and Activity recreation; separate host script covers process stop and relaunch"))
     }
 
@@ -282,5 +417,15 @@ class AdaptiveDeviceTest {
         value.put("timestampEpochMs", System.currentTimeMillis())
         root.put(name, value)
         file.writeText(root.toString(2))
+    }
+
+    private fun captureUi(device: UiDevice, name: String): JSONObject {
+        val hierarchy = File(context.filesDir, "$name.xml")
+        val screenshot = File(context.filesDir, "$name.png")
+        device.dumpWindowHierarchy(hierarchy)
+        assertTrue("Capture $name", device.takeScreenshot(screenshot))
+        assertTrue(hierarchy.length() > 0 && screenshot.length() > 0)
+        return JSONObject().put("hierarchy", "files/${hierarchy.name}")
+            .put("screenshot", "files/${screenshot.name}")
     }
 }

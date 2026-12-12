@@ -130,6 +130,52 @@ class SessionStoreDeviceTest {
             sessionFile().readBytes().toString(Charsets.UTF_8).contains(requireNotNull(tab.userTitle)))
     }
 
+    @Test fun moreThanThirtyTwoTabsAndFullscreenChoicesSurviveEncryptedRestoration() {
+        // Metadata only: do not allocate 65 WebViews or native profiles to test persistence.
+        val profiles = listOf(BrowserProfile()) + (0 until 65).map { index ->
+            BrowserProfile("retained-profile-$index", "Retained account $index", 0xFF55AA88,
+                lastUrl = "$TEST_URL?retained=$index", lastUserTitle = "Saved tab $index")
+        }
+        val tabs = (0 until 65).map { index ->
+            BrowserTab(id = "retained-tab-$index", url = "$TEST_URL?retained=$index",
+                profileId = profiles[index + 1].id, userTitle = "Saved tab $index",
+                state = TabLifecycle.Unloaded, isGame = index % 2 == 0)
+        }
+        val original = BrowserSnapshot(tabs = tabs, profiles = profiles, selectedTabId = tabs.last().id,
+            settings = BrowserSettings(language = "th", performanceMode = PerformanceMode.CUSTOM,
+                customResidentCap = 1, network = NetworkSettings(NetworkMode.MANUAL_PROXY, "proxy.example", 8443)))
+        FullscreenMode.entries.forEach { mode ->
+            val expected = original.copy(settings = original.settings.copy(fullscreenMode = mode))
+            val writer = SessionStore(context)
+            writer.save(expected)
+            assertTrue("The 65-tab snapshot and $mode choice reached the encrypted checkpoint", writer.awaitIdle())
+            assertNull(writer.storageError)
+            val reader = SessionStore(context)
+            val actual = reader.load()
+            assertTrue(reader.snapshotReadable)
+            assertNull(reader.storageError)
+            assertEquals("No fixed tab cap may truncate restored profile mappings", expected, actual)
+            assertEquals(65, actual.tabs.size)
+            assertEquals(tabs.map { it.id }, actual.tabs.map { it.id })
+            assertEquals(tabs.map { it.profileId }, actual.tabs.map { it.profileId })
+            assertFalse("Saved profile labels remain encrypted",
+                sessionFile().readBytes().toString(Charsets.UTF_8).contains("Saved tab 64"))
+        }
+
+        // Older snapshots and unknown future preferences must ask again without losing accounts.
+        for (saved in listOf<String?>(null, "FUTURE_FULLSCREEN_MODE")) {
+            val wire = readAuthenticatedSnapshot()
+            if (saved == null) wire.getJSONObject("settings").remove("fullscreenMode")
+            else wire.getJSONObject("settings").put("fullscreenMode", saved)
+            writeAuthenticatedSchemaFixture(wire)
+            val reader = SessionStore(context)
+            val actual = reader.load()
+            assertTrue(reader.snapshotReadable)
+            assertNull(reader.storageError)
+            assertEquals("Missing or future fullscreen preferences select ASK only", original, actual)
+        }
+    }
+
     @Test fun legacyDeletionIntentMigratesWithRemovedReferencesInOneDurableSnapshot() {
         val store = initializedWireStore()
         store.saveWebViewState("legacy-retired-tab", Bundle().apply { putString("marker", "retired-history") })

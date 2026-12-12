@@ -145,7 +145,10 @@ class BrowserDeviceTest {
                 val budget = engine.resourceGuidance.maxVisiblePanes
                 engine.setVisibleTabs(ids.take(count))
                 if (count > previous.size && count > budget) {
-                    assertEquals("Budget-gated expansion must retain the existing panes", previous, engine.visibleIds)
+                    assertEquals("Pending confirmation must retain the existing panes", previous, engine.visibleIds)
+                    assertEquals(count, engine.tabWarning?.panes)
+                    engine.respondToTabWarning(true)
+                    assertEquals("User-approved expansion", ids.take(count).toSet(), engine.visibleIds)
                 } else {
                     assertEquals("Admitted pane count must match the request", count, engine.visibleIds.size)
                 }
