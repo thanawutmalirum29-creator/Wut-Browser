@@ -1,0 +1,73 @@
+name: Web owned Chromium crash recovery
+
+on:
+  push:
+    branches: ['feature/web-crash-recovery-ci']
+    paths:
+      - 'web/tests/runtime-crash-recovery.mjs'
+      - 'web/tests/runtime-crash-process.mjs'
+      - 'web/docs/RUNTIME_CRASH_RECOVERY.md'
+      - '.github/workflows/web-runtime-crash-recovery.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-owned-crash-recovery-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  native-chromium-crash:
+    name: Acknowledged IDB and OPFS after one owned browser SIGKILL
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: bash
+        working-directory: web
+    env:
+      WUT_CRASH_RECOVERY_REVIEWED: '1'
+      WUT_CRASH_RECOVERY_EVIDENCE: ${{ github.workspace }}/crash-recovery-evidence/qualification
+      WUT_TEST_CHROMIUM_EXECUTABLE: /opt/google/chrome/chrome
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install only the existing locked test and build dependencies
+        run: npm ci
+      - name: Verify the runner's native Chrome installation without changing its sandbox
+        run: |
+          test -x "$WUT_TEST_CHROMIUM_EXECUTABLE"
+          test -u /opt/google/chrome/chrome-sandbox
+          test "$(stat -c '%u' /opt/google/chrome/chrome-sandbox)" = '0'
+          mkdir -p ../crash-recovery-evidence
+          "$WUT_TEST_CHROMIUM_EXECUTABLE" --version > ../crash-recovery-evidence/browser-version.txt
+          stat -c '%n %U %a' /opt/google/chrome/chrome /opt/google/chrome/chrome-sandbox > ../crash-recovery-evidence/browser-files.txt
+          sha256sum /opt/google/chrome/chrome /opt/google/chrome/chrome-sandbox > ../crash-recovery-evidence/browser-sha256.txt
+      - name: Build the unchanged exact f1 product
+        run: npm run build
+      - name: Verify settled native commits, force only the owned child to exit, and reopen its profile
+        run: node tests/runtime-crash-recovery.mjs
+      - name: Preserve source identity and every success or failure receipt
+        if: always()
+        run: |
+          mkdir -p ../crash-recovery-evidence
+          git rev-parse HEAD > ../crash-recovery-evidence/source-sha.txt
+          git rev-parse HEAD:web > ../crash-recovery-evidence/web-tree-sha.txt
+          node --version > ../crash-recovery-evidence/node-version.txt
+          sha256sum tests/runtime-crash-recovery.mjs tests/runtime-crash-process.mjs tests/local-runtime-support.mjs package-lock.json > ../crash-recovery-evidence/harness-sha256.txt
+          git diff --exit-code -- src public scripts experiments package.json package-lock.json tests
+      - name: Upload owned crash evidence without disposable profiles
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wut-owned-crash-recovery-${{ github.sha }}
+          path: crash-recovery-evidence
+          if-no-files-found: error
+          retention-days: 30
