@@ -34,6 +34,8 @@ class SessionStore(context: Context) {
     private val directory = File(context.noBackupFilesDir, "browser-session")
     private val worker = synchronized(workers) { workers.getOrPut(directory.absolutePath) { StorageWorker() } }
     private val main = Handler(Looper.getMainLooper())
+    /** Process coordination only; never a native profile name or an instruction to scan its files. */
+    internal val coordinationKey: String get() = directory.absolutePath
     var onStorageError: ((String) -> Unit)? = null
     val storageError: String? get() = worker.storageError
     /** Read after load/loadAsync: a failed snapshot read must not be mistaken for new defaults. */
@@ -47,7 +49,8 @@ class SessionStore(context: Context) {
     }
 
     fun save(snapshot: BrowserSnapshot) {
-        val owned = snapshot.copy(tabs = snapshot.tabs.toList(), profiles = snapshot.profiles.toList(), favorites = snapshot.favorites.toList())
+        val owned = snapshot.copy(tabs = snapshot.tabs.toList(), profiles = snapshot.profiles.toList(),
+            favorites = snapshot.favorites.toList(), profileOperations = snapshot.profileOperations.map { it.copy(affectedTabIds = it.affectedTabIds.toList()) })
         worker.write("session") {
             if (worker.writesBlocked) return@write
             try { writeEncrypted(File(directory, "session.bin"), encodeSnapshot(owned).toString().toByteArray()); worker.failedWrites.remove("session") }
@@ -93,17 +96,34 @@ class SessionStore(context: Context) {
         }
     }
 
-    fun pendingProfileDeletions(): Set<String> = worker.call { readPendingDeletions() }
+    /** Compatibility accessors for older callers. Production operations live in the atomic snapshot. */
+    fun pendingProfileDeletions(): Set<String> = worker.call { readSnapshot().profileOperations
+        .filter { it.kind == ProfileOperationKind.DELETE }.map { it.profileId }.toSet() }
     fun pendingProfileDeletionsAsync(callback: (Set<String>) -> Unit) = worker.read {
-        val value = readPendingDeletions()
+        val value = readSnapshot().profileOperations.filter { it.kind == ProfileOperationKind.DELETE }.map { it.profileId }.toSet()
         main.post { callback(value) }
     }
+    @Deprecated("Save profileOperations with the tab/profile snapshot; a separate deletion file is not atomic")
     fun setPendingProfileDeletions(ids: Set<String>) {
         val owned = ids.toSet()
-        worker.write("profile-deletions") {
-            if (worker.writesBlocked) return@write
-            try { writeEncrypted(File(directory, "profile-deletions.bin"), JSONArray(owned.toList()).toString().toByteArray()); worker.failedWrites.remove("profile-deletions") }
-            catch (_: Exception) { worker.failedWrites.add("profile-deletions"); reportError("Profile cleanup could not be saved securely.") }
+        worker.read {
+            if (worker.writesBlocked) return@read
+            try {
+                require(owned.all { validIdentifier(it) && it != DEFAULT_PROFILE })
+                val current = readSnapshot()
+                if (worker.writesBlocked) return@read
+                val existing = current.profileOperations.associateBy { it.profileId }
+                val operations = current.profileOperations.filter { it.kind != ProfileOperationKind.DELETE } + owned.map { id ->
+                    existing[id]?.also { require(it.kind == ProfileOperationKind.DELETE) }
+                        ?: ProfileOperation(id, current.profiles.firstOrNull { it.id == id }?.name ?: id,
+                            ProfileOperationKind.DELETE, affectedTabIds = current.tabs.filter { it.profileId == id }.map { it.id })
+                }
+                val retired = operations.filter { it.kind == ProfileOperationKind.DELETE }.map { it.profileId }.toSet()
+                val saved = current.copy(tabs = current.tabs.filter { it.profileId !in retired },
+                    profiles = current.profiles.filter { it.id !in retired }, profileOperations = operations)
+                writeEncrypted(File(directory, "session.bin"), encodeSnapshot(saved).toString().toByteArray())
+                worker.failedWrites.remove("session")
+            } catch (_: Exception) { worker.failedWrites.add("session"); reportError("Profile cleanup could not be saved securely.") }
         }
     }
 
@@ -132,12 +152,49 @@ class SessionStore(context: Context) {
     private fun readSnapshot(): BrowserSnapshot {
         val file = File(directory, "session.bin")
         return try {
-            if (!exists(file)) BrowserSnapshot()
-            else decodeSnapshot(JSONObject(readEncrypted(file).toString(Charsets.UTF_8)))
+            val json = if (exists(file)) JSONObject(readEncrypted(file).toString(Charsets.UTF_8)) else null
+            val saved = json?.let(::decodeSnapshot) ?: BrowserSnapshot()
+            val legacyFile = File(directory, "profile-deletions.bin")
+            val hasLegacy = exists(legacyFile)
+            val legacy = if (hasLegacy) readLegacyPendingDeletions(legacyFile) else emptySet()
+            val operations = saved.profileOperations.toMutableList()
+            legacy.forEach { id ->
+                val existing = operations.firstOrNull { it.profileId == id }
+                require(existing == null || existing.kind == ProfileOperationKind.DELETE) { "Conflicting profile operations" }
+                if (existing == null) operations.add(ProfileOperation(id,
+                    saved.profiles.firstOrNull { it.id == id }?.name ?: id, ProfileOperationKind.DELETE))
+            }
+            operations.indices.forEach { index ->
+                val operation = operations[index]
+                require(saved.tabs.none { it.id in operation.affectedTabIds && it.profileId != operation.profileId }) {
+                    "Cleanup history identifier belongs to another profile"
+                }
+                operations[index] = operation.copy(affectedTabIds = (operation.affectedTabIds +
+                    saved.tabs.filter { it.profileId == operation.profileId }.map { it.id }).distinct())
+            }
+            val retired = operations.filter { it.kind == ProfileOperationKind.DELETE }.map { it.profileId }.toSet()
+            val remainingTabs = saved.tabs.filter { it.profileId !in retired }
+            val migrated = saved.copy(tabs = remainingTabs, profiles = saved.profiles.filter { it.id !in retired },
+                selectedTabId = saved.selectedTabId?.takeIf { id -> remainingTabs.any { it.id == id } }
+                    ?: remainingTabs.firstOrNull()?.id, profileOperations = operations)
+            val normalizedRetirements = remainingTabs != saved.tabs || migrated.profiles != saved.profiles ||
+                migrated.selectedTabId != saved.selectedTabId || operations != saved.profileOperations
+            if (hasLegacy || (json != null && json.getInt("schema") == 1) || normalizedRetirements) {
+                check(!worker.writesBlocked) { "Session writes are blocked" }
+                // The old queue remains authoritative until its intent AND the removed references
+                // are in one durable snapshot. No native profile API is called by this migration.
+                writeEncrypted(file, encodeSnapshot(migrated).toString().toByteArray())
+                worker.failedWrites.remove("session")
+                if (hasLegacy) {
+                    AtomicFile(legacyFile).delete()
+                    check(!exists(legacyFile)) { "Legacy cleanup journal could not be retired" }
+                }
+            }
+            migrated
         }
         catch (_: Exception) {
             worker.writesBlocked = true
-            reportError("Saved tabs could not be decrypted or read. Existing data has been preserved; session saving is paused.")
+            reportError("Saved tabs or profile cleanup could not be read safely. Existing data has been preserved; session loading and saving are paused. / อ่านข้อมูลแท็บหรือรายการล้างโปรไฟล์อย่างปลอดภัยไม่ได้ จึงคงข้อมูลเดิมไว้และหยุดโหลดหรือบันทึกเซสชัน")
             BrowserSnapshot()
         }
     }
@@ -154,17 +211,15 @@ class SessionStore(context: Context) {
             null
         } finally { parcel.recycle() }
     }
-    private fun readPendingDeletions(): Set<String> {
-        val file = File(directory, "profile-deletions.bin")
-        return try {
-            if (!exists(file)) return emptySet()
-            val array = JSONArray(readEncrypted(file).toString(Charsets.UTF_8))
-            (0 until array.length()).map { array.getString(it) }.toSet()
-        } catch (_: Exception) {
-            reportError("Pending profile cleanup could not be restored. Existing profile files have been preserved.")
-            emptySet()
-        }
+    private fun readLegacyPendingDeletions(file: File): Set<String> {
+        val array = JSONArray(readEncrypted(file).toString(Charsets.UTF_8))
+        return (0 until array.length()).map { index ->
+            val id = array.get(index) as? String ?: error("Invalid legacy profile identifier")
+            require(validIdentifier(id) && id != DEFAULT_PROFILE) { "Invalid legacy retirement" }
+            id
+        }.toSet()
     }
+    private fun validIdentifier(id: String) = id.matches(Regex("[A-Za-z0-9_-]{1,120}"))
     private fun exists(file: File) = file.exists() || File(file.path + ".bak").exists()
     private fun reportError(message: String) {
         worker.storageError = message
@@ -212,16 +267,37 @@ class SessionStore(context: Context) {
     }
 
     private fun encodeSnapshot(snapshot: BrowserSnapshot): JSONObject = JSONObject().apply {
-        put("schema", 1)
+        require(snapshot.profileOperations.distinctBy { it.profileId }.size == snapshot.profileOperations.size)
+        require(snapshot.profileOperations.distinctBy { it.token }.size == snapshot.profileOperations.size)
+        require(snapshot.tabs.distinctBy { it.id }.size == snapshot.tabs.size && snapshot.profiles.distinctBy { it.id }.size == snapshot.profiles.size)
+        snapshot.profileOperations.forEach {
+            require(validIdentifier(it.profileId) && validIdentifier(it.token))
+            require(it.kind != ProfileOperationKind.DELETE || it.profileId != DEFAULT_PROFILE)
+            require(it.affectedTabIds.all(::validIdentifier))
+            require(snapshot.tabs.none { tab -> tab.id in it.affectedTabIds && tab.profileId != it.profileId }) { "Cleanup references another profile's history" }
+        }
+        val retired = snapshot.profileOperations.filter { it.kind == ProfileOperationKind.DELETE }.map { it.profileId }.toSet()
+        require(snapshot.profiles.none { it.id in retired } && snapshot.tabs.none { it.profileId in retired }) { "Retired profile still has active references" }
+        put("schema", 2)
         put("selected", snapshot.selectedTabId)
         put("tabs", JSONArray().apply { snapshot.tabs.forEach { tab -> put(JSONObject().apply {
             put("id", tab.id); put("url", tab.url); put("title", tab.title); put("profileId", tab.profileId)
             put("pinned", tab.pinned); put("keepAlive", tab.keepAlive); put("muted", tab.muted)
             put("isGame", tab.isGame)
             put("lastSelectedAt", tab.lastSelectedAt)
+            put("userTitle", tab.userTitle ?: JSONObject.NULL)
+            put("openerTabId", tab.openerTabId ?: JSONObject.NULL)
         }) } })
         put("profiles", JSONArray().apply { snapshot.profiles.forEach { profile -> put(JSONObject().apply {
             put("id", profile.id); put("name", profile.name); put("colorArgb", profile.colorArgb)
+            put("lastUrl", profile.lastUrl); put("lastTitle", profile.lastTitle)
+            put("lastUserTitle", profile.lastUserTitle ?: JSONObject.NULL)
+        }) } })
+        put("profileOperations", JSONArray().apply { snapshot.profileOperations.forEach { operation -> put(JSONObject().apply {
+            put("profileId", operation.profileId); put("profileName", operation.profileName)
+            put("token", operation.token); put("kind", operation.kind.name); put("status", operation.status.name)
+            put("nativeComplete", operation.nativeComplete); put("error", operation.error ?: JSONObject.NULL)
+            put("affectedTabIds", JSONArray(operation.affectedTabIds))
         }) } })
         put("favorites", JSONArray().apply { snapshot.favorites.forEach { favorite -> put(JSONObject().apply {
             put("id", favorite.id); put("name", favorite.name); put("url", favorite.url)
@@ -243,25 +319,67 @@ class SessionStore(context: Context) {
     }
 
     private fun decodeSnapshot(json: JSONObject): BrowserSnapshot {
-        require(json.getInt("schema") == 1) { "Unknown session schema" }
+        val schema = json.getInt("schema")
+        require(schema in 1..2) { "Unknown session schema" }
         val tabs = json.optJSONArray("tabs") ?: JSONArray()
         val profiles = json.optJSONArray("profiles") ?: JSONArray()
         val favorites = json.optJSONArray("favorites") ?: JSONArray()
+        val operations = if (schema >= 2) json.getJSONArray("profileOperations") else JSONArray()
+        val parsedOperations = (0 until operations.length()).map { index -> operations.getJSONObject(index).let {
+            val profileId = it.getString("profileId")
+            val token = it.getString("token")
+            val kind = ProfileOperationKind.valueOf(it.getString("kind"))
+            require(validIdentifier(profileId) && validIdentifier(token)) { "Invalid profile operation identifier" }
+            require(kind != ProfileOperationKind.DELETE || profileId != DEFAULT_PROFILE) { "Default cannot be retired" }
+            val affected = if (!it.has("affectedTabIds")) JSONArray() else it.getJSONArray("affectedTabIds")
+            val affectedTabIds = (0 until affected.length()).map { index ->
+                (affected.get(index) as? String)?.also { id -> require(validIdentifier(id)) } ?: error("Invalid affected tab identifier")
+            }.distinct()
+            ProfileOperation(profileId = profileId, profileName = it.getString("profileName").take(160),
+                token = token, kind = kind, status = ProfileOperationStatus.valueOf(it.getString("status")),
+                nativeComplete = it.get("nativeComplete") as? Boolean ?: error("Invalid completion state"),
+                error = optionalString(it, "error")?.take(1000), affectedTabIds = affectedTabIds)
+        } }
+        require(parsedOperations.distinctBy { it.profileId }.size == parsedOperations.size) { "Conflicting profile operations" }
+        require(parsedOperations.distinctBy { it.token }.size == parsedOperations.size) { "Conflicting operation tokens" }
         val parsedProfiles = (0 until profiles.length()).map { index -> profiles.getJSONObject(index).let {
-            BrowserProfile(it.getString("id"), it.getString("name"), it.optLong("colorArgb", 0xFF8576FF))
-        } }.distinctBy { it.id }.toMutableList().apply {
+            val id = it.getString("id")
+            require(validIdentifier(id)) { "Invalid profile identifier" }
+            BrowserProfile(id, it.getString("name"), it.optLong("colorArgb", 0xFF8576FF),
+                lastUrl = optionalString(it, "lastUrl")?.let(UrlPolicy::normalize) ?: WOLVESVILLE_URL,
+                lastTitle = optionalString(it, "lastTitle")?.take(160) ?: "Wolvesville",
+                lastUserTitle = optionalString(it, "lastUserTitle")?.trim()?.take(160)?.takeIf(String::isNotEmpty))
+        } }.also { require(it.distinctBy { profile -> profile.id }.size == it.size) { "Duplicate profile identifiers" } }.toMutableList().apply {
             if (none { it.id == DEFAULT_PROFILE }) add(0, BrowserProfile())
         }
         val validProfiles = parsedProfiles.map { it.id }.toSet()
+        require(parsedOperations.none { it.kind == ProfileOperationKind.CLEAR && it.profileId !in validProfiles }) { "Clear operation has no profile" }
         val parsedTabs = (0 until tabs.length()).mapNotNull { index -> tabs.getJSONObject(index).let {
             val url = it.getString("url")
-            val profile = it.optString("profileId", DEFAULT_PROFILE)
-            if (!UrlPolicy.isAllowedNavigation(url) || profile !in validProfiles) null
-            else BrowserTab(id = it.getString("id"), url = url, title = it.optString("title", "Tab"), profileId = profile,
+            val profile = if (!it.has("profileId")) DEFAULT_PROFILE else it.get("profileId") as? String
+                ?: error("Invalid saved profile identifier")
+            val id = it.getString("id")
+            val opener = optionalString(it, "openerTabId")
+            require(validIdentifier(id) && validIdentifier(profile) && (opener == null || validIdentifier(opener))) { "Invalid tab/profile identifier" }
+            // Preserve an explicit missing profile reference for a truthful blocked tab. Dropping
+            // the last such tab would silently turn restoration into a fresh-session bootstrap.
+            if (!UrlPolicy.isAllowedNavigation(url) && !(url == "about:blank" && opener != null)) null
+            else BrowserTab(id = id, url = url, title = it.optString("title", "Tab"), profileId = profile,
                 pinned = it.optBoolean("pinned"), keepAlive = it.optBoolean("keepAlive"), muted = it.optBoolean("muted"),
                 lastSelectedAt = it.optLong("lastSelectedAt", 0), state = TabLifecycle.Unloaded,
-                isGame = it.optBoolean("isGame", isKnownGameUrl(url)))
-        } }.distinctBy { it.id }
+                isGame = it.optBoolean("isGame", isKnownGameUrl(url)), openerTabId = opener,
+                userTitle = optionalString(it, "userTitle")?.trim()?.take(160)?.takeIf(String::isNotEmpty))
+        } }.also { require(it.distinctBy { tab -> tab.id }.size == it.size) { "Duplicate tab identifiers" } }
+        // Older snapshots have no retained location. Seed it from their own top-level tabs,
+        // without assigning a new profile or materializing any native profile.
+        parsedProfiles.indices.forEach { index ->
+            val profile = parsedProfiles[index]
+            val wire = (0 until profiles.length()).map { profiles.getJSONObject(it) }.firstOrNull { it.getString("id") == profile.id }
+            if (wire?.has("lastUrl") != true) parsedTabs.filter { it.profileId == profile.id && it.openerTabId == null }
+                .maxByOrNull { it.lastSelectedAt }?.let { tab ->
+                    parsedProfiles[index] = profile.copy(lastUrl = tab.url, lastTitle = tab.title, lastUserTitle = tab.userTitle)
+                }
+        }
         val settings = json.optJSONObject("settings") ?: JSONObject()
         val mode = runCatching { PerformanceMode.valueOf(settings.optString("performanceMode", "AUTO")) }.getOrDefault(PerformanceMode.AUTO)
         val savedNetwork = settings.optJSONObject("network")
@@ -302,7 +420,12 @@ class SessionStore(context: Context) {
                 prefer60HzDisplay = settings.optBoolean("prefer60HzDisplay"),
                 network = network),
             selectedTabId = json.optString("selected").takeIf { selected -> parsedTabs.any { it.id == selected } }
-                ?: parsedTabs.firstOrNull()?.id)
+                ?: parsedTabs.firstOrNull()?.id, profileOperations = parsedOperations)
+    }
+
+    private fun optionalString(json: JSONObject, key: String): String? {
+        if (!json.has(key) || json.isNull(key)) return null
+        return json.get(key) as? String ?: error("Invalid $key value")
     }
 
     /** One serialized queue per app storage directory, without retaining an Activity/Context. */
