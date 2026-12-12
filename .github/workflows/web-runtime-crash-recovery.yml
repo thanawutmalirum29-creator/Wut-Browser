@@ -70,12 +70,14 @@ jobs:
           native_guard=chrome-executable
           trap 'printf "failed_guard=%s\n" "$native_guard" >> "$native_report"' ERR
           test -x "$WUT_TEST_CHROMIUM_EXECUTABLE"
-          native_guard=sandbox-setuid-bit
-          test -u /opt/google/chrome/chrome-sandbox
+          native_guard=chrome-root-owner
+          test "$(stat -c '%u' "$WUT_TEST_CHROMIUM_EXECUTABLE")" = '0'
+          native_guard=non-root-test-user
+          test "$(id -u)" != '0'
           native_guard=sandbox-root-owner
           test "$(stat -c '%u' /opt/google/chrome/chrome-sandbox)" = '0'
           trap - ERR
-          printf 'guards=passed\n' >> "$native_report"
+          printf 'file_guards=passed\nnative_sandbox=required-before-product-in-each-owned-browser\n' >> "$native_report"
           "$WUT_TEST_CHROMIUM_EXECUTABLE" --version > ../crash-recovery-evidence/browser-version.txt
           stat -c '%n %U %a' /opt/google/chrome/chrome /opt/google/chrome/chrome-sandbox > ../crash-recovery-evidence/browser-files.txt
           sha256sum /opt/google/chrome/chrome /opt/google/chrome/chrome-sandbox > ../crash-recovery-evidence/browser-sha256.txt
