@@ -14,6 +14,12 @@ The AOSP example AIDL thermal service reports a skin temperature of 30.1°C and 
 
 Debug builds now emit actual sampled metrics, native thresholds and policy reasons under the `WutPressure` logcat tag. Both CI lanes retain bounded `dumpsys thermalservice`, `/proc/meminfo` and system `dumpsys meminfo` captures before and after the run under `resource-provenance/`. Unsupported readings remain null and failed diagnostic commands remain visible in their files. These diagnostics do not alter policy inputs or decide test success.
 
+## Measured follow-up: CI48991152329
+
+The API37 run at source `207e1ef3b7a839a1111c8ac506f89369db63998b` retained actual `WutPressure` observations: thermal status **0**, headroom **0.9033333659**, native LIGHT **0.9333333373**, MODERATE **0.9666666389** and SEVERE **1.0**. The calibrated policy reported **NORMAL**. The captured total device RAM was **4,103,208,960 bytes**. These are measured emulator conditions; they do not retroactively establish the missing readings from the first failed run, represent a physical phone, or prove game-memory savings.
+
+The unchanged full instrumentation suite passed **47 of 55 methods**, with **8 expected phase/optional-smoke skips and no failures or incomplete tests**. It exercised all shared/independent 2/4/8 populations and real profile operations. The overall job subsequently failed in the separate profile-upgrade seed because the test compared two different JSON slash-escape representations of the same URL. That test decoding repair and a successful complete new workflow remain required; the full-suite success alone is not release approval.
+
 ## Primary references
 
 - [PowerManager API, including getThermalHeadroomThresholds](https://developer.android.com/reference/android/os/PowerManager#getThermalHeadroomThresholds()) — API 35; device-specific status thresholds and API 36 changes.
