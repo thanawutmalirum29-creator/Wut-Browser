@@ -4,8 +4,8 @@ const PREFIX = `wut-web-shell:${SHELL.base}:`;
 const CACHE = PREFIX + SHELL.build;
 const manifestUrl = new URL(SHELL.base + 'shell-manifest.json', self.location.origin).href;
 const urls = new Set(SHELL.assets.map(asset => new URL(asset.path, self.location.origin).href));
-const appEntry = new URL(SHELL.base + 'index.html', self.location.origin).href;
-const labEntry = new URL(SHELL.base + 'lab/index.html', self.location.origin).href;
+const appEntry = new URL(SHELL.base, self.location.origin).href;
+const labEntry = new URL(SHELL.base + 'lab/', self.location.origin).href;
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
