@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Wut · Owned local package experiment</title><link rel="stylesheet" href="./style.css"></head>
+<body><main><header><p class="eyebrow">WUT · EXPERIMENT</p><label><span data-i18n="language">ภาษา</span> <select id="language"><option value="th">ไทย</option><option value="en">English</option></select></label></header>
+<h1 data-i18n="title">แพ็กเกจเล็ก ๆ ที่ติดตั้งในเครื่อง</h1><p data-i18n="scope"></p>
+<p class="notice" data-i18n="limits"></p><p id="support" role="status"></p>
+<section><h2 data-i18n="library"></h2><dl><dt data-i18n="active"></dt><dd id="active-version">—</dd><dt data-i18n="previous"></dt><dd id="previous-version">—</dd><dt data-i18n="stored"></dt><dd id="installed-versions">—</dd></dl>
+<div class="controls"><button id="install-v1" data-i18n="install1" disabled></button><button id="install-v2" data-i18n="install2" disabled></button><button id="rollback" data-i18n="rollback" disabled></button></div>
+<p data-i18n="importHint"></p><label class="import"><span data-i18n="import"></span> <input id="import-file" type="file" accept=".wutpkg.json,application/json" disabled></label>
+<p class="downloads"><a id="download-v1" href="./packages/hello-1.0.0.wutpkg.json" download>Owned package v1</a> · <a id="download-v2" href="./packages/hello-2.0.0.wutpkg.json" download>Owned package v2</a></p>
+<p id="status" role="status"></p><button id="cancel-action" data-i18n="cancel" disabled></button></section>
+<section><h2 data-i18n="dataTitle"></h2><p data-i18n="dataScope"></p><label><span data-i18n="note"></span><textarea id="app-note" rows="3" disabled></textarea></label><button id="save-note" data-i18n="saveNote" disabled></button></section>
+<section><h2 data-i18n="runTitle"></h2><button id="run" data-i18n="run" disabled></button><button id="cancel-run" data-i18n="cancelRun" disabled></button><p data-i18n="runtimeLimits"></p>
+<p><span data-i18n="ranVersion"></span> <output id="ran-version">—</output> · Exit <output id="exit-code">—</output></p><h3>stdout</h3><pre id="stdout"></pre><h3>stderr</h3><pre id="stderr"></pre><details><summary data-i18n="receipt"></summary><pre id="run-receipt"></pre></details></section>
+<footer data-i18n="persistence"></footer></main><script type="module" src="./main.mjs"></script></body></html>
