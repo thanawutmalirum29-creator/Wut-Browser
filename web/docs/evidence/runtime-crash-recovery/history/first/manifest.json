@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "status": "failed",
+  "files": [
+    {
+      "path": "source-and-distribution.json",
+      "bytes": 10462,
+      "sha256": "45bf2724ee79917f57c7d18b44dcad583f60626c839255a3ded189da7313b768"
+    },
+    {
+      "path": "committed-library.json",
+      "bytes": 1191,
+      "sha256": "61bfe6a91391f56fd70bd7396480de3dcc40c07e56c00db451a945e1b64120d3"
+    },
+    {
+      "path": "pre-crash-native-observations.json",
+      "bytes": 21972,
+      "sha256": "456acc4c81db0555ac17f7800e5120cb57724c981267588ef4bf07ec5030574a"
+    },
+    {
+      "path": "acknowledged-before-signal.json",
+      "bytes": 6257,
+      "sha256": "e47d2edc1c0f777a5fb70156982501c3e16cf5c281d176c72bebb096741b7fad"
+    },
+    {
+      "path": "pre-signal-native-identity.json",
+      "bytes": 871,
+      "sha256": "bc837c5ed3853aa523ccca734255abdd37c08b2120be7d68b3fe4bf76e3c20bf"
+    },
+    {
+      "path": "actual-crash.json",
+      "bytes": 3957,
+      "sha256": "0352e50e3a642da72abcfb8ba18fabbe752640220e60547098771d051a8aaa22"
+    },
+    {
+      "path": "report.json",
+      "bytes": 36592,
+      "sha256": "d3bb03c626b6b27b064f1554b557b500b8e1ff62d40d1ca8afa654134c82943c"
+    }
+  ]
+}

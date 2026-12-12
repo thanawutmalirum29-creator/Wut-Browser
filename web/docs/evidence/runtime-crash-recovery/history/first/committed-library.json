@@ -1,0 +1,41 @@
+{
+  "rows": [
+    {
+      "schema": 1,
+      "instanceId": "3c3b7c53-9e1d-496b-a2ac-d0e1d3c1ff19",
+      "profileId": "a0edb9f3-2d99-4034-a81e-0eeea3eda65c",
+      "gameId": "wut.owned.hello",
+      "packageId": "wut.owned.hello",
+      "version": "2.0.0",
+      "runtimeId": "wut-owned-wasi-console-v1",
+      "label": "Crash recovery Beta",
+      "revision": 2,
+      "note": "Independent committed Beta note"
+    },
+    {
+      "schema": 1,
+      "instanceId": "5ec62f6d-8e3c-43ed-911a-3e7fd82462be",
+      "profileId": "66957787-0191-4801-9219-d54d01cd720b",
+      "gameId": "wut.owned.hello",
+      "packageId": "wut.owned.hello",
+      "version": "1.0.0",
+      "runtimeId": "wut-owned-wasi-console-v1",
+      "label": "Crash recovery Alpha",
+      "revision": 2,
+      "note": "โน้ตที่บันทึกก่อน process crash / committed Alpha"
+    }
+  ],
+  "installed": {
+    "active": {
+      "id": "wut.owned.hello",
+      "version": "1.0.0",
+      "previousVersion": null,
+      "revision": 1
+    },
+    "installedVersions": [
+      "1.0.0"
+    ],
+    "note": "",
+    "activeBytesSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263"
+  }
+}

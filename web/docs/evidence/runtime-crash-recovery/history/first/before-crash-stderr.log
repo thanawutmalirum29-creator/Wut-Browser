@@ -1,0 +1,18 @@
+[1213/053314.182195:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to open socket: Operation not permitted
+[1213/053314.189433:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to open socket: Operation not permitted
+[1213/053314.189569:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to open socket: Operation not permitted
+[1213/053314.189670:ERROR:net/base/address_tracker_linux.cc:224] Could not create NETLINK socket: Operation not permitted (1)
+[1213/053314.191755:ERROR:device/udev_linux/udev_watcher.cc:51] Failed to initialize a udev monitor.
+[1213/053314.204946:WARNING:media/gpu/vaapi/vaapi_wrapper.cc:1655] drmGetDevices2() has not found any devices
+[1213/053314.206480:WARNING:sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.
+
+DevTools listening on ws://127.0.0.1:36831/devtools/browser/8463ee6a-99c9-4171-83ef-c91525a72a89
+[1213/053314.220910:WARNING:device/bluetooth/dbus/bluez_dbus_manager.cc:209] Floss manager service not available, cannot set Floss enable/disable.
+[1213/053314.332965:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[1213/053314.333055:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[1213/053314.665655:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to open socket: Operation not permitted
+[1213/053314.665698:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to open socket: Operation not permitted
+[1213/053314.665701:WARNING:dbus/property.cc:94] Failed to connect to PropertiesChangedsignal.
+[1213/053314.665719:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.Properties.GetAll: object_path= /org/freedesktop/UPower/devices/DisplayDevice: unknown error type: 
+[1213/053314.665725:WARNING:dbus/property.cc:174] GetAll request failed for: org.freedesktop.UPower.Device
+[1213/053314.775326:INFO:CONSOLE:0] "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing.", source: http://127.0.0.1:39441/local-runtime/62e7a3003097312cd1a949e0/runtime-library/ (0)
