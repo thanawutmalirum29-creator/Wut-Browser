@@ -32,6 +32,12 @@ adb exec-out run-as dev.wut.browser cat files/network-test-evidence.json > evide
 if [[ "$test_status" -eq 0 ]]; then
   python3 -c 'import json; r=json.load(open("evidence/network-test-evidence.json")); assert all(r[k]["status"] == "passed" for k in ("subresource_failure", "untrusted_tls", "updater_proxy_route", "saved_unavailable_route"))' || test_status=1
 fi
+mkdir -p evidence/network-tls-error
+for extension in png xml; do
+  if adb shell run-as dev.wut.browser test -f "files/network-untrusted-main-error.${extension}"; then
+    adb exec-out run-as dev.wut.browser cat "files/network-untrusted-main-error.${extension}" > "evidence/network-tls-error/main-error.${extension}"
+  fi
+done
 mkdir -p evidence/file-picker
 for label in cancel-open cancel-final select-open select-final; do
   for extension in png xml; do
