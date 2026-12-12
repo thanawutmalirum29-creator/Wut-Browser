@@ -1,0 +1,283 @@
+package dev.wut.browser
+
+import android.content.Context
+import android.os.Build
+import android.os.SystemClock
+import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Configurator
+import androidx.test.uiautomator.Direction
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiObject2
+import androidx.webkit.WebViewCompat
+import dev.wut.browser.core.BrowserSettings
+import dev.wut.browser.core.BrowserSnapshot
+import dev.wut.browser.core.BrowserTab
+import dev.wut.browser.core.DiagnosticStatus
+import dev.wut.browser.core.NetworkSettings
+import dev.wut.browser.core.TEST_URL
+import dev.wut.browser.data.SessionStore
+import dev.wut.browser.engine.BrowserEngine
+import java.io.File
+import java.util.UUID
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** Real accessibility/rendering checks, using only the bundled page and no network probe. */
+@RunWith(AndroidJUnit4::class)
+class LocalizationDeviceTest {
+    private val context: Context get() = ApplicationProvider.getApplicationContext()
+    private lateinit var engine: BrowserEngine
+    private val seed = "localization-${UUID.randomUUID()}"
+
+    @Test fun persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations() {
+        val store = SessionStore(context)
+        val original = store.load()
+        assertTrue("Existing session must be readable before the UI test", store.snapshotReadable)
+        val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        val uiConfiguration = Configurator.getInstance()
+        val originalIdleTimeout = uiConfiguration.waitForIdleTimeout
+        val observations = JSONArray()
+        val evidence = JSONObject().put("status", "running").put("languages", observations)
+            .put("fixtureUrl", TEST_URL).put("sdk", Build.VERSION.SDK_INT).put("device", Build.MODEL)
+            .put("scope", "Rendered menu and Network panel after encrypted language save and Activity recreation")
+            .put("externalNavigation", false).put("networkProbeStarted", false).put("proxyApplied", false)
+            .put("visualReviewRequired", true)
+        var scenario: ActivityScenario<MainActivity>? = null
+        var failure: Throwable? = null
+        var currentLanguage: String? = null
+        try {
+            // The owned page updates counters every 250 ms. Bound accessibility idle waits;
+            // readiness still depends on the actual UI nodes, never a fixed rendering sleep.
+            uiConfiguration.setWaitForIdleTimeout(1_000)
+            evidence.put("uiAutomatorIdleTimeoutMs", 1_000)
+            File(context.filesDir, "localization-evidence.json").writeText(evidence.toString(2))
+            for (language in listOf("en", "th")) {
+                for (suffix in listOf("", "-menu", "-failure")) {
+                    for (extension in listOf("png", "xml")) {
+                        File(context.filesDir, "localization-$language$suffix.$extension").delete()
+                    }
+                }
+            }
+            store.save(BrowserSnapshot(
+                tabs = listOf(BrowserTab(id = seed, url = TEST_URL, title = "Localization fixture")),
+                selectedTabId = seed,
+                settings = BrowserSettings(language = "en", orientation = "portrait", reduceBrowserEffects = true),
+            ))
+            assertTrue("Controlled session checkpoint completed", store.awaitIdle())
+            scenario = ActivityScenario.launch(MainActivity::class.java)
+            scenario.onActivity { engine = it.engine }
+            ready()
+            evidence.put("webViewVersion", main { WebViewCompat.getCurrentWebViewPackage(context)?.versionName ?: "unavailable" })
+
+            for (language in listOf("en", "th")) {
+                currentLanguage = language
+                val observation = JSONObject().put("language", language).put("status", "running")
+                observations.put(observation)
+                main { engine.updateSettings(engine.settings.copy(language = language)); engine.persistNow() }
+                assertTrue("$language language checkpoint completed", store.awaitIdle())
+                assertEquals("Language is persisted, not only recomposed", language, store.load().settings.language)
+                scenario.recreate()
+                scenario.onActivity { engine = it.engine }
+                ready()
+                assertEquals("Recreated Activity restores $language", language, main { engine.settings.language })
+                observation.put("persistedLanguage", language).put("restoredLanguage", main { engine.settings.language })
+                    .put("proxyOverrideSupported", main { engine.proxyOverrideSupported })
+                verifyRenderedLanguage(device, scenario, language, observation)
+                observation.put("status", "passed")
+                File(context.filesDir, "localization-evidence.json").writeText(evidence.toString(2))
+            }
+            evidence.put("status", "passed")
+        } catch (error: Throwable) {
+            failure = error
+            evidence.put("status", "failed").put("failedLanguage", currentLanguage ?: JSONObject.NULL)
+                .put("failure", "${error.javaClass.simpleName}: ${error.message}")
+            currentLanguage?.let { language ->
+                runCatching { capture(device, "localization-$language-failure") }
+                    .onSuccess { evidence.put("failureCapture", it) }
+            }
+        } finally {
+            try {
+                scenario?.close()
+                assertTrue("UI Activity teardown checkpoint completed", store.awaitIdle())
+                store.deleteWebViewState(seed)
+                store.save(original)
+                assertTrue("Original session restored after localization test", store.awaitIdle())
+                evidence.put("originalSessionRestored", true)
+            } catch (cleanupError: Throwable) {
+                evidence.put("status", "failed").put("originalSessionRestored", false)
+                    .put("cleanupFailure", "${cleanupError.javaClass.simpleName}: ${cleanupError.message}")
+                if (failure == null) failure = cleanupError else failure.addSuppressed(cleanupError)
+            }
+            uiConfiguration.setWaitForIdleTimeout(originalIdleTimeout)
+            evidence.put("timestampEpochMs", System.currentTimeMillis())
+            File(context.filesDir, "localization-evidence.json").writeText(evidence.toString(2))
+        }
+        failure?.let { throw it }
+    }
+
+    private fun verifyRenderedLanguage(device: UiDevice, scenario: ActivityScenario<MainActivity>, language: String, observation: JSONObject) {
+        fun text(en: String, th: String) = if (language == "th") th else en
+        val document = javascript("window.fixtureInstanceId")
+        val view = main { engine.webView(seed) }
+        val menuLabels = JSONArray()
+        val networkLabels = JSONArray()
+        observation.put("renderedMenuLabels", menuLabels).put("renderedNetworkLabels", networkLabels)
+
+        val menuDescription = text("Menu", "เมนู")
+        waitFor("$language menu control rendered") { device.findObject(By.desc(menuDescription)) != null }
+        device.findObject(By.desc(menuDescription)).click()
+        val menuAnchor = visibleText(device, text("Space for your next game.", "พื้นที่สำหรับเกมถัดไปของคุณ"))
+        val menuScroll = scrollParent(menuAnchor)
+        for (label in listOf(
+            text("Games & favorites", "เกมและรายการโปรด"),
+            text("Browser profiles", "โปรไฟล์เบราว์เซอร์"),
+            text("Performance monitor", "ตรวจประสิทธิภาพ"),
+            text("Network & connection checks", "เครือข่ายและตรวจการเชื่อมต่อ"),
+            text("Settings & updates", "ตั้งค่าและอัปเดต"),
+        )) menuLabels.put(revealText(device, label, menuScroll).text)
+        observation.put("menuCapture", capture(device, "localization-$language-menu"))
+        revealText(device, text("Network & connection checks", "เครือข่ายและตรวจการเชื่อมต่อ"), menuScroll).click()
+
+        networkLabels.put(visibleText(device, text("Network", "เครือข่าย")).text)
+        val networkAnchor = visibleText(device, text("Connection", "สถานะการเชื่อมต่อ"))
+        networkLabels.put(networkAnchor.text)
+        val networkScroll = scrollParent(networkAnchor)
+        fun observe(en: String, th: String): UiObject2 = revealText(device, text(en, th), networkScroll).also {
+            networkLabels.put(it.text)
+        }
+        observe("Android network", "เครือข่าย Android")
+        observe("Android VPN", "VPN ของ Android")
+        observe("Connection mode", "โหมดการเชื่อมต่อ")
+        observe("Follow Android · default", "ตามการตั้งค่า Android · ค่าเริ่มต้น")
+        observe("Connect directly when no system proxy is configured; use Android's assigned VPN/proxy when present.",
+            "เชื่อมต่อโดยตรงเมื่อระบบไม่ได้ตั้ง Proxy และใช้ VPN/Proxy ตามที่ Android กำหนดเมื่อมีการตั้งค่า")
+        val manual = observe("Administrator-approved HTTP proxy", "HTTP Proxy ที่ผู้ดูแลอนุญาต")
+        if (main { engine.proxyOverrideSupported }) {
+            // Selecting this draft reveals its explanation; Apply is never pressed.
+            manual.click()
+            observe("Proxy host or IP", "ชื่อโฮสต์หรือ IP ของ Proxy")
+            observe("Port", "พอร์ต")
+            observe("HTTPS and secure WebSockets use an HTTP CONNECT tunnel. This preview has no proxy password, SOCKS or PAC editor, and no direct fallback if the selected proxy fails.",
+                "HTTPS และ WebSocket แบบปลอดภัยใช้ HTTP CONNECT รุ่นนี้ยังไม่รองรับรหัสผ่าน Proxy, SOCKS หรือการกรอก PAC และไม่สลับไปต่อโดยตรงเมื่อ Proxy ที่เลือกใช้ไม่ได้")
+            observation.put("capabilityExplanation", "supported_manual_proxy_draft")
+        } else {
+            observe("This WebView does not support app proxy overrides. System networking remains available.",
+                "WebView รุ่นนี้ไม่รองรับการตั้ง Proxy ภายในแอป ยังใช้เครือข่ายตามระบบ Android ได้")
+            observation.put("capabilityExplanation", "unsupported_proxy_override_system_available")
+        }
+        observation.put("networkCapture", capture(device, "localization-$language"))
+        observe("The chosen proxy applies to every Wut tab and profile, and to Wut's update downloads. External apps keep their own Android network settings. Existing game pages are not reloaded; route changes can still affect their next requests or reconnects.",
+            "Proxy ที่เลือกใช้กับทุกแท็บ ทุกโปรไฟล์ และการดาวน์โหลดอัปเดตของ Wut ส่วนแอปภายนอกใช้การตั้งค่าของตนเอง แอปจะไม่รีโหลดหน้าเกม แต่การเปลี่ยนเส้นทางยังอาจมีผลกับคำขอครั้งถัดไปหรือการเชื่อมต่อใหม่")
+        observe("Check the selected website", "ตรวจการเชื่อมต่อเว็บไซต์ที่เลือก")
+        observe("One bounded DNS/TCP/TLS check when you tap the button. No game page, cookies or credentials are sent. Times are this probe's elapsed time, not game ping, FPS or a bandwidth test.",
+            "ตรวจ DNS/TCP/TLS แบบจำกัดเวลาเมื่อกดปุ่ม ไม่ส่งหน้าเกม คุกกี้ หรือรหัสผ่าน ตัวเลขเป็นเวลาที่ใช้ตรวจครั้งนี้ ไม่ใช่ค่า ping, FPS หรือการทดสอบความเร็วอินเทอร์เน็ตของเกม")
+        assertEquals("Opening the panel must not apply its proxy draft", NetworkSettings(), main { engine.settings.network })
+        assertEquals("Actual route remains SYSTEM", NetworkSettings(), main { engine.appliedNetworkRoute?.settings })
+        scenario.onActivity { assertEquals("Viewing explanations must not start a probe", DiagnosticStatus.IDLE, it.networkDiagnosticState.status) }
+        assertSame("UI inspection retains the existing WebView", view, main { engine.webView(seed) })
+        assertEquals("UI inspection retains the local document", document, javascript("window.fixtureInstanceId"))
+        assertEquals(TEST_URL, main { engine.webView(seed)?.url })
+        assertEquals(listOf(seed), main { engine.tabs.map { it.id } })
+        observation.put("sameDocumentAndWebView", true).put("appliedMode", "SYSTEM").put("probeStatus", "IDLE")
+        val closeDescription = text("Close", "ปิด")
+        visibleDescription(device, closeDescription).click()
+        waitFor("$language panel dismissed") {
+            device.findObject(By.desc(closeDescription)) == null && device.findObject(By.desc(menuDescription)) != null
+        }
+    }
+
+    private fun visibleText(device: UiDevice, expected: String): UiObject2 {
+        waitFor("Rendered text: $expected") { findVisibleText(device, expected) != null }
+        return requireNotNull(findVisibleText(device, expected))
+    }
+
+    private fun visibleDescription(device: UiDevice, description: String): UiObject2 {
+        waitFor("Rendered control: $description") { device.findObject(By.desc(description)) != null }
+        return requireNotNull(device.findObject(By.desc(description)))
+    }
+
+    private fun findVisibleText(device: UiDevice, text: String): UiObject2? =
+        device.findObject(By.pkg(context.packageName).text(text))?.takeIf {
+            it.visibleBounds.width() > 0 && it.visibleBounds.height() > 0
+        }
+
+    private fun scrollParent(anchor: UiObject2): UiObject2? {
+        var node: UiObject2? = anchor
+        while (node != null) {
+            if (node.isScrollable) return node
+            node = node.parent
+        }
+        // A short menu can fit completely and correctly expose no scrolling action.
+        return null
+    }
+
+    private fun revealText(device: UiDevice, expected: String, scroll: UiObject2?): UiObject2 {
+        findVisibleText(device, expected)?.let { return it }
+        val panel = scroll ?: throw AssertionError("Localized text is absent from the visible panel: $expected")
+        for (direction in listOf(Direction.DOWN, Direction.UP)) {
+            for (step in 0 until 12) {
+                val moved = panel.scroll(direction, 0.6f)
+                findVisibleText(device, expected)?.let { return it }
+                if (!moved) break
+            }
+        }
+        throw AssertionError("Localized text was not rendered in the panel: $expected")
+    }
+
+    private fun capture(device: UiDevice, name: String): JSONObject {
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+        val hierarchy = File(context.filesDir, "$name.xml")
+        val screenshot = File(context.filesDir, "$name.png")
+        device.dumpWindowHierarchy(hierarchy)
+        assertTrue("UI hierarchy captured for $name", hierarchy.length() > 0)
+        assertTrue("Screenshot captured for $name", device.takeScreenshot(screenshot) && screenshot.length() > 0)
+        return JSONObject().put("hierarchy", "files/${hierarchy.name}").put("screenshot", "files/${screenshot.name}")
+    }
+
+    private fun ready() {
+        waitFor("Controlled session and route ready") { main { engine.sessionReady && engine.networkReady } }
+        main { engine.selectTab(seed) }
+        waitFor("Bundled fixture rendered") {
+            main { engine.webView(seed) != null && seed !in engine.restoringTabIds } &&
+                javascript("document.readyState === 'complete' && typeof window.fixtureInstanceId === 'string'") == "true"
+        }
+        assertEquals(TEST_URL, main { engine.webView(seed)?.url })
+    }
+
+    private fun javascript(script: String): String {
+        val result = AtomicReference<String>()
+        val complete = CountDownLatch(1)
+        main { requireNotNull(engine.webView(seed)).evaluateJavascript(script) { result.set(it); complete.countDown() } }
+        assertTrue("Local fixture callback completed", complete.await(10, TimeUnit.SECONDS))
+        return result.get()
+    }
+
+    private fun waitFor(description: String, predicate: () -> Boolean) {
+        val deadline = SystemClock.elapsedRealtime() + 20_000
+        while (SystemClock.elapsedRealtime() < deadline) {
+            if (predicate()) return
+            SystemClock.sleep(100)
+        }
+        throw AssertionError(description)
+    }
+
+    private fun <T> main(block: () -> T): T {
+        val result = AtomicReference<T>()
+        val failure = AtomicReference<Throwable?>()
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            try { result.set(block()) } catch (error: Throwable) { failure.set(error) }
+        }
+        failure.get()?.let { throw it }
+        return result.get()
+    }
+}
