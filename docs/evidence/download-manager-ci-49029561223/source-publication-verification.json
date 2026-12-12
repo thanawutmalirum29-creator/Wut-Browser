@@ -1,0 +1,219 @@
+{
+  "schema": 1,
+  "status": "source-published-ci-pending",
+  "verifiedAt": "2026-12-12T21:39:15.782541+00:00",
+  "branch": "feature/web-download-manager-prototype",
+  "base": "0e61252d9c593e8c7bc27f4697082d4fe1ba6c50",
+  "publishedCommit": "74ff831bc14f37a0ff9e7599554ce5a4593df05a",
+  "publishedTree": "27c280bf25d961dae5edad988b84799340250e2c",
+  "reviewedLocalCommit": "f7bb9f76a453031425180d58006cb733578d2dd5",
+  "all28BlobsMatch": true,
+  "fullTreeExact": true,
+  "unlistedContentAndModesPreserved": true,
+  "moduleBeforeWorkflow": true,
+  "noMainOrProductionChange": true,
+  "manifestSha256": "6a090418d669bbf5947e54897a8120ab8c02ea9721eb671a34444a73b4b87efd",
+  "parentChain": [
+    {
+      "sha": "74ff831bc14f37a0ff9e7599554ce5a4593df05a",
+      "tree": "27c280bf25d961dae5edad988b84799340250e2c",
+      "parents": [
+        "62e58f564be01cdcfcf01c8d735d4a099ff015c5"
+      ],
+      "message": "ci(web): qualify isolated owned download manager\n\nPublish the reviewed final workflow only after all27 module/evidence paths match local02a44b3 at remote62e58f5/treee51c3e8. Final localf7bb9f76a453031425180d58006cb733578d2dd5/tree27c280bf25d961dae5edad988b84799340250e2c preserves Library base0e61252, adds owned HTTP download gates to four prototype jobs, and retains read-only credentials/no-cancel. Actual local host33/browser299 and firstfailed297 are retained. This commit starts one remoteCI; no main/Production/Lab-release change or remotePASS claim."
+    },
+    {
+      "sha": "62e58f564be01cdcfcf01c8d735d4a099ff015c5",
+      "tree": "e51c3e8bb8885b38a272e5b7fc1a101fda01a91d",
+      "parents": [
+        "47be8a7027110b2ab50fd17807a439397be68add"
+      ],
+      "message": "test(web): bind original download failure source [skip ci]\n\nPublish only the reviewed allowlisted files from local f7bb9f76a453031425180d58006cb733578d2dd5. Preserve original failures and exact raw evidence. Isolated download prototype only; workflow last and remote CI still unqualified. No main, Lab release or Production changes."
+    },
+    {
+      "sha": "47be8a7027110b2ab50fd17807a439397be68add",
+      "tree": "5bba5fd967904fc2f5ce6984038498bd1246198d",
+      "parents": [
+        "9d3b09a5fb89745f5a570b18df0387ec6c53bb4d"
+      ],
+      "message": "test(web): preserve first download failure evidence [skip ci]\n\nPublish only the reviewed allowlisted files from local f7bb9f76a453031425180d58006cb733578d2dd5. Preserve original failures and exact raw evidence. Isolated download prototype only; workflow last and remote CI still unqualified. No main, Lab release or Production changes."
+    },
+    {
+      "sha": "9d3b09a5fb89745f5a570b18df0387ec6c53bb4d",
+      "tree": "a104da57c97db0312a70ff845fe9db3690a23e0e",
+      "parents": [
+        "929fbc74ac97e720435ef29e4fad488cc75adec0"
+      ],
+      "message": "test(web): retain download runtime acceptance proof [skip ci]\n\nPublish only the reviewed allowlisted files from local f7bb9f76a453031425180d58006cb733578d2dd5. Preserve original failures and exact raw evidence. Isolated download prototype only; workflow last and remote CI still unqualified. No main, Lab release or Production changes."
+    },
+    {
+      "sha": "929fbc74ac97e720435ef29e4fad488cc75adec0",
+      "tree": "0f7758a1bdeb149c696cd5485fabbda454807a80",
+      "parents": [
+        "0e61252d9c593e8c7bc27f4697082d4fe1ba6c50"
+      ],
+      "message": "experiment: preserve reviewed owned download manager [skip ci]\n\nReviewed local f7bb9f76a453031425180d58006cb733578d2dd5, isolated Library parent 0e61252d9c593e8c7bc27f4697082d4fe1ba6c50. Add only the twelve allowlisted module files. Actual local host33/browser299 evidence is preserved in following commits. The workflow will be published last; no new remote CI result or main/Production claim."
+    },
+    {
+      "sha": "0e61252d9c593e8c7bc27f4697082d4fe1ba6c50",
+      "tree": "6c12c5e8b9551dd60f4dfd4f561efc2df513de9d",
+      "parents": [
+        "15317900671600aec80964c040deae7ab377bed3"
+      ],
+      "message": "ci(web): qualify owned library prototype\n\nPublish the separately reviewed workflow last after independent verification of all thirteen module/evidence files at remote1531790. Expected complete source tree 6c12c5e8b9551dd60f4dfd4f561efc2df513de9d equals reviewed local305079c. Start one isolated four-job CI run: two host suites plus the four existing browser suites and new Library suite in each Chromium/Firefox/WebKit shard. Read-only contents, no persisted checkout credentials, cancel-in-progress false, no product build or deploy. Main, releases and Production remain unchanged."
+    }
+  ],
+  "files": [
+    {
+      "path": ".github/workflows/web-experiments.yml",
+      "blob": "8e073a11511645205bf6e4a3432a2462c07ec0c4",
+      "status": "modified"
+    },
+    {
+      "path": "web/experiments/download-manager/README.md",
+      "blob": "2f4e1628c71195bd3e8db4c582d6fd572315a5a9",
+      "status": "added"
+    },
+    {
+      "path": "web/experiments/download-manager/TEST_RESULTS.md",
+      "blob": "b3163212df1acb1076ae8516341e712a639da195",
+      "status": "added"
+    },
+    {
+      "path": "web/experiments/download-manager/evidence/browser-report.json",
+      "blob": "6d9054eff65d56af4e84b7d257d3eede5c9ea9f6",
+      "status": "added"
+    },
+    {
+      "path": "web/experiments/download-manager/evidence/chromium-ui.png",
+      "blob": "6f4a7e124f2833eb916a6c167b3ec65fe937e6a3",
+      "status": "added"
+    },
+    {
+      "path": "web/experiments/download-manager/evidence/final-source-freeze.json",
+      "blob": "e5125988e2aed4c17408fe246da7849a98e25aa9",
+      "status": "added"
+    },
+    {
+      "path": "web/experiments/download-manager/evidence/firefox-ui.png",
+      "blob": "55cad510667b66f3512ff11223ee10135243e585",
+      "status": "added"
+    },
+    {
+      "path": "web/experiments/download-manager/evidence/host-report.json",
+      "blob": "6fdfbd6f3929a7f86831e3b8b5456132334025db",
+      "status": "added"
+    },
+    {
+      "path": "web/experiments/download-manager/evidence/initial-failed/report.json",
+      "blob": "d88f20f697f4e59419ea0837a0be998d1574d47d",
+      "status": "added"
+    },
+    {
+      "path": "web/experiments/download-manager/evidence/initial-failed/source-freeze.json",
+      "blob": "6a5a85ef329591e4d4efaad81ea08a3765197714",
+      "status": "added"
+    },
+    {
+      "path": "web/experiments/download-manager/evidence/initial-failed/source/README.md",
+      "blob": "8b3db87f895d2a4252cae545ce64346a8ba715d7",
+      "status": "added"
+    },
+    {
+      "path": "web/experiments/download-manager/evidence/initial-failed/source/index.html",
+      "blob": "45e880c712ca54a3e20acb989285688d602a08b2",
+      "status": "added"
+    },
+    {
+      "path": "web/experiments/download-manager/evidence/initial-failed/source/server.mjs",
+      "blob": "2d755d237d83335cde9fbc04437238092f0625dd",
+      "status": "added"
+    },
+    {
+      "path": "web/experiments/download-manager/evidence/owned-favicon.patch",
+      "blob": "e81c3bc1ecc3ebdbada7969a4e5b5f33c957901f",
+      "status": "added"
+    },
+    {
+      "path": "web/experiments/download-manager/evidence/peer-final-review.json",
+      "blob": "3d36ec66ee0e03e3d96cbb8d6a1879b201c1c908",
+      "status": "added"
+    },
+    {
+      "path": "web/experiments/download-manager/evidence/peer-source-review.json",
+      "blob": "ae5f5f4b033755d7e83d7eb938a55f92c946b55e",
+      "status": "added"
+    },
+    {
+      "path": "web/experiments/download-manager/evidence/primary-references.json",
+      "blob": "25a5cdb594550618815e3dfc3637f09b1c29f5a9",
+      "status": "added"
+    },
+    {
+      "path": "web/experiments/download-manager/evidence/source-bound-proof.json",
+      "blob": "808791f756f30a2dc0df954595e396c5dd5672b5",
+      "status": "added"
+    },
+    {
+      "path": "web/experiments/download-manager/icon.svg",
+      "blob": "4de8089035468aaec4d197977212285a5a1afc8c",
+      "status": "added"
+    },
+    {
+      "path": "web/experiments/download-manager/index.html",
+      "blob": "9c9b885b6453d926f782058d8340adf673a55b49",
+      "status": "added"
+    },
+    {
+      "path": "web/experiments/download-manager/main.mjs",
+      "blob": "f6533691ea922f39370127f2fc96e6c02d0ccf19",
+      "status": "added"
+    },
+    {
+      "path": "web/experiments/download-manager/manager.mjs",
+      "blob": "ad1d1cee04815bd1a2aa24ba5606bdf535413ccf",
+      "status": "added"
+    },
+    {
+      "path": "web/experiments/download-manager/model.mjs",
+      "blob": "a764f665b8a4a73de83b8296cf457f32c7eaf7de",
+      "status": "added"
+    },
+    {
+      "path": "web/experiments/download-manager/server.mjs",
+      "blob": "689a5cff7f41f0dabcdc3bcf11850d0cff10f122",
+      "status": "added"
+    },
+    {
+      "path": "web/experiments/download-manager/store.mjs",
+      "blob": "148964c2b678ddc8c9f2e388344aa66238b820f9",
+      "status": "added"
+    },
+    {
+      "path": "web/experiments/download-manager/style.css",
+      "blob": "7b20ea2eb1f33868f7c35febada8086c345eb135",
+      "status": "added"
+    },
+    {
+      "path": "web/experiments/download-manager/test-browser.mjs",
+      "blob": "1d760fc139212458ed96c457a10f9fe94ae2be54",
+      "status": "added"
+    },
+    {
+      "path": "web/experiments/download-manager/test-host.mjs",
+      "blob": "c3f47e5d9aeb747b6de0ceda64fb44edf253b8bd",
+      "status": "added"
+    }
+  ],
+  "ci": [
+    {
+      "id": 49029561223,
+      "name": "Web runtime prototype CI",
+      "status": "in_progress",
+      "event": "push",
+      "head": "74ff831bc14f37a0ff9e7599554ce5a4593df05a",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49029561223"
+    }
+  ],
+  "ciPassed": false
+}

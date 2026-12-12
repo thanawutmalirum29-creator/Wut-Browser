@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "scope": "Verified isolated Download Manager prototype4/4 CI, all59 original entries; not a main/Production release.",
+  "manifest": "/workspace/shared/wut-download-ci-74ff831/MANIFEST.json",
+  "manifestSha256": "b93b859a75994bbe5575d83e35b087cf8b19aae070af519a9078ec28ef8191f8",
+  "zip": "/workspace/shared/wut-download-ci-74ff831-evidence.zip",
+  "zipBytes": 3484452,
+  "zipSha256": "4a6a9faff65ae620823276f4766f37d6156990afdeea8f6b22ffeecb86fa4956",
+  "payloadFiles": 70,
+  "zipEntries": 71,
+  "sourceFilesChanged": false,
+  "testsRerun": false
+}

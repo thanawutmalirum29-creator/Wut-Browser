@@ -1,0 +1,361 @@
+{
+  "schema": 1,
+  "scope": "Verified isolated Download Manager prototype4/4 CI, all59 original entries; not a main/Production release.",
+  "fileCount": 70,
+  "totalBytes": 5828585,
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 1371,
+      "sha256": "6c2254b716bb9e2512f0bf0f33b5b8de49fba1c059f709e68a313488eb352374"
+    },
+    {
+      "path": "artifacts.json",
+      "bytes": 3921,
+      "sha256": "3c29bff012cc690fb9453456e4dbdc76c238af81c3e01777f095a8a59570bbf5"
+    },
+    {
+      "path": "download_witnesses.py",
+      "bytes": 8318,
+      "sha256": "af267b0cffc50f2e5dffbbcc819e58fc3376573784e27d19273d72f54f3f4187"
+    },
+    {
+      "path": "independent-ci-verification.json",
+      "bytes": 53500,
+      "sha256": "3c6ede8e23cfec281d2e345712f2720b90aaba33abe5255a21fa6a450cfb3ef8"
+    },
+    {
+      "path": "jobs.json",
+      "bytes": 20627,
+      "sha256": "a521abfdf6000cbd647e1532946269eb444905519dc1545dab7bd1a11fbaa1af"
+    },
+    {
+      "path": "library_witnesses.py",
+      "bytes": 8625,
+      "sha256": "0cdff9f3caf06bfcce914d2b2a0d5eb016bcc90bf7dd126ce8c30a39616e2571"
+    },
+    {
+      "path": "raw/chromium/concurrency/report.json",
+      "bytes": 100508,
+      "sha256": "d03b97fef8ed150b15814bdaad1e333600a26f47c8fd2e2b43535dd641786106"
+    },
+    {
+      "path": "raw/chromium/coordinator/chromium-ui.png",
+      "bytes": 232234,
+      "sha256": "fefa90b1f4ea62f7af77951e7ede5d867e0e6ea60900885f7bacc92c01b1d6b2"
+    },
+    {
+      "path": "raw/chromium/coordinator/report.json",
+      "bytes": 245869,
+      "sha256": "549e14fc3170fc1b0d1f26be6bc57e7cc826878f9623fd5a785d613d07c40b6c"
+    },
+    {
+      "path": "raw/chromium/downloads/chromium-ui.png",
+      "bytes": 381955,
+      "sha256": "ccbec4f07cd61a5282c97564b1d0bf72c6f47037f1c531afc45f423885c86772"
+    },
+    {
+      "path": "raw/chromium/downloads/report.json",
+      "bytes": 142727,
+      "sha256": "c2e7374a0a60f9d776d7a385e56eb7bff23b3c6f17505fb392430aae398f14da"
+    },
+    {
+      "path": "raw/chromium/experiments-tree-sha.txt",
+      "bytes": 41,
+      "sha256": "367b4242fd33992993ddca193ce8580877a458e260c4f6ec516ff46ab28745f1"
+    },
+    {
+      "path": "raw/chromium/harness-sha256.txt",
+      "bytes": 753,
+      "sha256": "96de8881acffaa04c276d2af9a37e6936945ee12aa1ff2cd4f66002e49560cca"
+    },
+    {
+      "path": "raw/chromium/library/chromium-ui.png",
+      "bytes": 283781,
+      "sha256": "18715a92ca70fb2800ed597b902c13efc513235b3d6f9a5fc822549252cf33a5"
+    },
+    {
+      "path": "raw/chromium/library/report.json",
+      "bytes": 219640,
+      "sha256": "2b9bd29b338ef860f7791e587d79937e532b2edcbbe32c10769c47175600e808"
+    },
+    {
+      "path": "raw/chromium/node-version.txt",
+      "bytes": 9,
+      "sha256": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466"
+    },
+    {
+      "path": "raw/chromium/npm-version.txt",
+      "bytes": 8,
+      "sha256": "7e4aa9d98050b37cb1b6c15be8025386cf609c8be5b990b91f5385f4cbd53a11"
+    },
+    {
+      "path": "raw/chromium/packages/chromium-download.wutpkg.json",
+      "bytes": 647,
+      "sha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263"
+    },
+    {
+      "path": "raw/chromium/packages/chromium-installed-package.png",
+      "bytes": 197792,
+      "sha256": "d9d355a8bbbd5f717a4c77befe20962266796eb22bcfede999d535c6e544a6ec"
+    },
+    {
+      "path": "raw/chromium/packages/report.json",
+      "bytes": 9968,
+      "sha256": "81b3373ce73078dee83e2eae20777da1af197b6755d36aac4c846ef3e5b5fba2"
+    },
+    {
+      "path": "raw/chromium/source-sha.txt",
+      "bytes": 41,
+      "sha256": "90d810af3145acccce65029d2f878d59dfda5bf36a586062ad0814edd8bb000e"
+    },
+    {
+      "path": "raw/chromium/wasi/chromium-wasi-console.png",
+      "bytes": 121592,
+      "sha256": "1b7e373ae31eb1ccb543087e53f63ef023fb749e4aa90631edfd31009344ccc2"
+    },
+    {
+      "path": "raw/chromium/wasi/report.json",
+      "bytes": 7106,
+      "sha256": "20023f11f5a0657c46609d077728cc6a78d9044aa8d4e5ac4665415eee95eb12"
+    },
+    {
+      "path": "raw/firefox/concurrency/report.json",
+      "bytes": 97436,
+      "sha256": "744d226d4f2df532db5ae752944ddb925bdd7bab039e6dbc2bf1343fb9f5c455"
+    },
+    {
+      "path": "raw/firefox/coordinator/firefox-ui.png",
+      "bytes": 255042,
+      "sha256": "21a0f698113243aa81d6d1d5b6193cd7566ee8092757019e1455f3ed9a7e660d"
+    },
+    {
+      "path": "raw/firefox/coordinator/report.json",
+      "bytes": 238998,
+      "sha256": "22f89e3a366ab916b07b1bdb3474c9c842c30c03e24018f6dbfbd7512c6dac71"
+    },
+    {
+      "path": "raw/firefox/downloads/firefox-ui.png",
+      "bytes": 419273,
+      "sha256": "08e1aaea075578872fbe8b9e737bcc987e27b0faa0bc84bb3497b749b51c2d79"
+    },
+    {
+      "path": "raw/firefox/downloads/report.json",
+      "bytes": 140996,
+      "sha256": "9f739e8bfc01fcaa978697e848d7c70f09a77daa37001614434da04dcda3612c"
+    },
+    {
+      "path": "raw/firefox/experiments-tree-sha.txt",
+      "bytes": 41,
+      "sha256": "367b4242fd33992993ddca193ce8580877a458e260c4f6ec516ff46ab28745f1"
+    },
+    {
+      "path": "raw/firefox/harness-sha256.txt",
+      "bytes": 753,
+      "sha256": "96de8881acffaa04c276d2af9a37e6936945ee12aa1ff2cd4f66002e49560cca"
+    },
+    {
+      "path": "raw/firefox/library/firefox-ui.png",
+      "bytes": 312378,
+      "sha256": "5aefdfe2a45e7459ee9c5c0454fd9888d9eae38af1edb314659e15a9ed156af9"
+    },
+    {
+      "path": "raw/firefox/library/report.json",
+      "bytes": 216023,
+      "sha256": "484a5dbacb10c95619bfd9cbdb224cc310e3ad7640ce66d84d021bb7971d3050"
+    },
+    {
+      "path": "raw/firefox/node-version.txt",
+      "bytes": 9,
+      "sha256": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466"
+    },
+    {
+      "path": "raw/firefox/npm-version.txt",
+      "bytes": 8,
+      "sha256": "7e4aa9d98050b37cb1b6c15be8025386cf609c8be5b990b91f5385f4cbd53a11"
+    },
+    {
+      "path": "raw/firefox/packages/firefox-download.wutpkg.json",
+      "bytes": 647,
+      "sha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263"
+    },
+    {
+      "path": "raw/firefox/packages/firefox-installed-package.png",
+      "bytes": 225210,
+      "sha256": "a52b468246d6883e314898fc287c0b2a521ed7a74001b2d68fc87b199c339fa0"
+    },
+    {
+      "path": "raw/firefox/packages/report.json",
+      "bytes": 9863,
+      "sha256": "1be319281d268ff6cd5794372807d0481ab63748934a711f947ba15ad74061d6"
+    },
+    {
+      "path": "raw/firefox/source-sha.txt",
+      "bytes": 41,
+      "sha256": "90d810af3145acccce65029d2f878d59dfda5bf36a586062ad0814edd8bb000e"
+    },
+    {
+      "path": "raw/firefox/wasi/firefox-wasi-console.png",
+      "bytes": 150991,
+      "sha256": "1ef323480d2576375fb1670647ed3d4e989d5931dd91f4c01c510d4562cd51cd"
+    },
+    {
+      "path": "raw/firefox/wasi/report.json",
+      "bytes": 6958,
+      "sha256": "de125539fc7f4ce142f78128c50cf0bd20a82d74f3b216fe109440065c12dd6a"
+    },
+    {
+      "path": "raw/host/downloads.txt",
+      "bytes": 644,
+      "sha256": "85aa9e32c2e14dffd8066a9ac83671327e3b08ab9da3893a2e5848e15ef63b65"
+    },
+    {
+      "path": "raw/host/downloads/report.json",
+      "bytes": 644,
+      "sha256": "85aa9e32c2e14dffd8066a9ac83671327e3b08ab9da3893a2e5848e15ef63b65"
+    },
+    {
+      "path": "raw/host/experiments-tree-sha.txt",
+      "bytes": 41,
+      "sha256": "367b4242fd33992993ddca193ce8580877a458e260c4f6ec516ff46ab28745f1"
+    },
+    {
+      "path": "raw/host/harness-sha256.txt",
+      "bytes": 321,
+      "sha256": "75580e3a3a74cf7ca763838907d66f3ebdb590115f0fcffdf14982fab047ac7a"
+    },
+    {
+      "path": "raw/host/host.txt",
+      "bytes": 242,
+      "sha256": "36657d74cc0980c15c2292d4eec9dd0a6ed4777bcd71c01a74ff83f986efb0a5"
+    },
+    {
+      "path": "raw/host/node-version.txt",
+      "bytes": 9,
+      "sha256": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466"
+    },
+    {
+      "path": "raw/host/packages.txt",
+      "bytes": 155,
+      "sha256": "dbf5a1dbc2b6e687cde09facecb564d19eeff73d9249276119389de1825f94eb"
+    },
+    {
+      "path": "raw/host/packages/report.json",
+      "bytes": 2374,
+      "sha256": "5f548705dba2af35325b401bf58f30749ce8809dd663348ab8f04999cb3a5033"
+    },
+    {
+      "path": "raw/host/source-sha.txt",
+      "bytes": 41,
+      "sha256": "90d810af3145acccce65029d2f878d59dfda5bf36a586062ad0814edd8bb000e"
+    },
+    {
+      "path": "raw/webkit/concurrency/report.json",
+      "bytes": 97192,
+      "sha256": "e0e7c802ac08dc36e48b82fa98184b9120146e368672b49cba320f7fbe8250a2"
+    },
+    {
+      "path": "raw/webkit/coordinator/report.json",
+      "bytes": 238757,
+      "sha256": "b74fac1a2f62326f0faf81a3ce61c509e2ce2afc0b9a9bce4180e87451f7acb8"
+    },
+    {
+      "path": "raw/webkit/coordinator/webkit-ui.png",
+      "bytes": 257033,
+      "sha256": "91b70834d234d3c3512ea9f5b53d7f2eac678444d1c25a33d5885f6c65cf8508"
+    },
+    {
+      "path": "raw/webkit/downloads/report.json",
+      "bytes": 141748,
+      "sha256": "6313cccd25aacb2f6d1f13b144826fa5238c7d026bde2803ea058b9bdc0c94b1"
+    },
+    {
+      "path": "raw/webkit/experiments-tree-sha.txt",
+      "bytes": 41,
+      "sha256": "367b4242fd33992993ddca193ce8580877a458e260c4f6ec516ff46ab28745f1"
+    },
+    {
+      "path": "raw/webkit/harness-sha256.txt",
+      "bytes": 753,
+      "sha256": "96de8881acffaa04c276d2af9a37e6936945ee12aa1ff2cd4f66002e49560cca"
+    },
+    {
+      "path": "raw/webkit/library/report.json",
+      "bytes": 215785,
+      "sha256": "b9b56f2f93604e823564fac6396e637b223e482e7fc415d47659b2404e639302"
+    },
+    {
+      "path": "raw/webkit/library/webkit-ui.png",
+      "bytes": 313487,
+      "sha256": "be298c51069af01b40603387d6c8650a42de27792d3b6a6e64c0a444fb0e29d1"
+    },
+    {
+      "path": "raw/webkit/node-version.txt",
+      "bytes": 9,
+      "sha256": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466"
+    },
+    {
+      "path": "raw/webkit/npm-version.txt",
+      "bytes": 8,
+      "sha256": "7e4aa9d98050b37cb1b6c15be8025386cf609c8be5b990b91f5385f4cbd53a11"
+    },
+    {
+      "path": "raw/webkit/packages/report.json",
+      "bytes": 9858,
+      "sha256": "694004a997ea0ba7fa4b53a9e6fc5372b1286f2c30b0e537e997baa311e89f89"
+    },
+    {
+      "path": "raw/webkit/packages/webkit-download.wutpkg.json",
+      "bytes": 647,
+      "sha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263"
+    },
+    {
+      "path": "raw/webkit/packages/webkit-installed-package.png",
+      "bytes": 221651,
+      "sha256": "34cb9657280cb56440a8c9d1226e55a39defe858a43f2fd2dfb6c5c1ed6422f6"
+    },
+    {
+      "path": "raw/webkit/source-sha.txt",
+      "bytes": 41,
+      "sha256": "90d810af3145acccce65029d2f878d59dfda5bf36a586062ad0814edd8bb000e"
+    },
+    {
+      "path": "raw/webkit/wasi/report.json",
+      "bytes": 6954,
+      "sha256": "cb1d22bfc50fe6be6766e28243ef32d22eaf47ac9cc233c708a8547446e22a5d"
+    },
+    {
+      "path": "raw/webkit/wasi/webkit-wasi-console.png",
+      "bytes": 157936,
+      "sha256": "9469d87f8a31762fc98c91296c9d5db671b391520da1efb4efa38c7c89a4dbae"
+    },
+    {
+      "path": "run.json",
+      "bytes": 16539,
+      "sha256": "ffdc00795510717171659f9b532db5f3c158eb2b2665be51629693def94fd5c3"
+    },
+    {
+      "path": "source-publication-verification.json",
+      "bytes": 9653,
+      "sha256": "cb510fb5b6ad15236122305bb275658e3b53556407426a74559d8f32739fefff"
+    },
+    {
+      "path": "source.json",
+      "bytes": 377,
+      "sha256": "ff41dc8c90ec92b1dfc92779fa6df5378f28d995dc9a44c09037fbdf57c8ab3d"
+    },
+    {
+      "path": "verifier-correction.json",
+      "bytes": 1079,
+      "sha256": "b0d52721fcc0ab40d4498149b844062aca37aea33be28be3e04b7628a927a699"
+    },
+    {
+      "path": "verify_evidence.py",
+      "bytes": 18866,
+      "sha256": "6895315e4e86d623fb5114a6f4b77c540d9f41c66e8b0ba6b625ac16a9f624c6"
+    }
+  ],
+  "createdAt": "2026-12-12T21:47:15.199990+00:00",
+  "privateRuntimeStateIncluded": false,
+  "originalRawBytesUnmodified": true
+}

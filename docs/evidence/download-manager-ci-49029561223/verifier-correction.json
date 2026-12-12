@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "kind": "verification-script-correction-only",
+  "sourceTestsChanged": false,
+  "testsRerun": false,
+  "originalVerifierSha256": "ff2ecdf9782ac2f665918ce555e5bb2bdbd3f28763a5c8d80647bd9227e72f1c",
+  "correctedVerifierSha256": "0cdff9f3caf06bfcce914d2b2a0d5eb016bcc90bf7dd126ce8c30a39616e2571",
+  "observed": "Actual Download CI WebKit Library report passes226. First and later UI runs may target the same persisted instance because later selection uses saved ID order, not guaranteed creation order. The previous external verifier assumed two UI profile IDs differ without a source contract.",
+  "correction": "Bind all three UI receipts to actual saved definitions by instance/profile ID and require distinct transient job IDs. Preserve independent2/4/8-wave distinct profile assertions, native lock, scoped deletion and process reopen witnesses. No raw or product test edited.",
+  "raw": "raw/webkit/library/report.json",
+  "rawSha256": "b9b56f2f93604e823564fac6396e637b223e482e7fc415d47659b2404e639302",
+  "recordedAt": "2026-12-12T21:46:15.681911+00:00"
+}
