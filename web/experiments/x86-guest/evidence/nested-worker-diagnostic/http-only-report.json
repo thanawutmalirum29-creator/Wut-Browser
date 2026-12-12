@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "status": "diagnostic-complete",
+  "started": "2026-12-12T21:48:54.944Z",
+  "scope": "Diagnostic only. Two original tiny message Workers, with the same CSP as the x86 prototype and real native Blob creation/revocation. Immediate revocation mirrors the upstream timer Worker lifecycle; after-message revocation is a separate owned control fixture, not a vendor patch or product workaround. Route interception on/off compares test transport effects. No x86/emulator performance result is claimed.",
+  "sourceSha256": "cd1b7d2948db72c2c28e36d7d07ad1d950fb26ebad9b00281211af65dff3228c",
+  "parentSource": "self.addEventListener('message', event => {\n  const mode = event.data.mode, nonce = event.data.nonce;\n  const source = \"self.addEventListener('message', event => postMessage({ nonce: event.data.nonce, trustedInput: event.isTrusted }));\";\n  const url = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));\n  const child = new Worker(url);\n  let closed = false, revoked = false, childTerminations = 0;\n  const revoke = () => { if (!revoked) { revoked = true; URL.revokeObjectURL(url); } };\n  const finish = value => { if (closed) return; closed = true; clearTimeout(timer); child.terminate(); childTerminations++; revoke(); postMessage({ ...value, mode, url, childTerminations, revoked }); };\n  child.addEventListener('message', response => finish({ status: 'echo', isTrusted: response.isTrusted, data: response.data }));\n  child.addEventListener('error', error => { finish({ status: 'native-error', isTrusted: error.isTrusted, message: error.message, filename: error.filename }); });\n  const timer = setTimeout(() => finish({ status: 'no-native-result-within-3000ms' }), 3000);\n  if (mode === 'immediate') revoke();\n  child.postMessage({ nonce });\n});",
+  "parentSourceSha256": "0c07b8ecf13daef72401a3e7f7bbb4bfa6e5027d5b7b11a0690e2a95d73d0858",
+  "rows": [
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "routeInterception": "http-only",
+      "mode": "immediate",
+      "outcome": {
+        "nativeParentMessage": true,
+        "result": {
+          "status": "native-error",
+          "isTrusted": true,
+          "mode": "immediate",
+          "url": "blob:http://127.0.0.1:33315/f8279a2f-0aa3-49b8-9cbc-4369fd66bc20",
+          "childTerminations": 1,
+          "revoked": true
+        },
+        "nonce": "67a41864-728a-47a0-b67e-22d5b3488f2d",
+        "elapsedMs": 18,
+        "topTerminations": 1
+      },
+      "console": [
+        {
+          "type": "error",
+          "text": "Failed to load resource",
+          "location": {
+            "url": "blob:http://127.0.0.1:33315/f8279a2f-0aa3-49b8-9cbc-4369fd66bc20",
+            "line": 0,
+            "column": 0,
+            "lineNumber": 0,
+            "columnNumber": 0
+          }
+        }
+      ],
+      "pageErrors": [],
+      "offOrigin": []
+    },
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "routeInterception": "none",
+      "mode": "immediate",
+      "outcome": {
+        "nativeParentMessage": true,
+        "result": {
+          "status": "echo",
+          "isTrusted": true,
+          "data": {
+            "nonce": "a39b05d0-7a27-4198-94b7-46138dd918e5",
+            "trustedInput": true
+          },
+          "mode": "immediate",
+          "url": "blob:http://127.0.0.1:33315/5fbc37a4-feb1-4ae6-bb26-1121a3d02a58",
+          "childTerminations": 1,
+          "revoked": true
+        },
+        "nonce": "a39b05d0-7a27-4198-94b7-46138dd918e5",
+        "elapsedMs": 8,
+        "topTerminations": 1
+      },
+      "console": [],
+      "pageErrors": [],
+      "offOrigin": []
+    }
+  ],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/parent.mjs",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/parent.mjs",
+      "status": 200
+    }
+  ],
+  "finished": "2026-12-12T21:48:55.681Z"
+}

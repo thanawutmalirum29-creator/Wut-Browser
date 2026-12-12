@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "kind": "Read-only installed primary dependency source inspection; no dependency mutation or private protocol calls",
+  "package": "playwright-core",
+  "version": "1.62.1",
+  "sourcePath": "/workspace/scratch/42faeb953c7a/Wut-Browser-web/web/node_modules/playwright-core/lib/coreBundle.js",
+  "sourceBytes": 3425603,
+  "sourceSha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac",
+  "excerpts": [
+    {
+      "lines": [
+        22177,
+        22179
+      ],
+      "text": "      needsRequestInterception() {\n        return this.requestInterceptors.length > 0 || this.browserContext.requestInterceptors.length > 0;\n      }"
+    },
+    {
+      "lines": [
+        46585,
+        46589
+      ],
+      "text": "        if (this._page.needsRequestInterception()) {\n          promises2.push(session2.send(\"Network.setInterceptionEnabled\", { enabled: true }));\n          promises2.push(session2.send(\"Network.setResourceCachingDisabled\", { disabled: true }));\n          promises2.push(session2.send(\"Network.addInterception\", { url: \".*\", stage: \"request\", isRegex: true }));\n        }"
+    },
+    {
+      "lines": [
+        47110,
+        47117
+      ],
+      "text": "      async updateRequestInterception() {\n        const enabled = this._page.needsRequestInterception();\n        await Promise.all([\n          this._updateState(\"Network.setInterceptionEnabled\", { enabled }),\n          this._updateState(\"Network.setResourceCachingDisabled\", { disabled: enabled }),\n          this._updateState(\"Network.addInterception\", { url: \".*\", stage: \"request\", isRegex: true })\n        ]);\n      }"
+    }
+  ],
+  "conclusion": "The WebKit implementation sets request-stage protocol interception to .* whenever any page/context route exists. The JavaScript handler pattern does not narrow the native interception registration. Actual fixture results are recorded separately."
+}

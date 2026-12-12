@@ -1,0 +1,308 @@
+{
+  "schema": 1,
+  "status": "diagnostic-complete",
+  "started": "2026-12-12T21:45:52.737Z",
+  "scope": "Diagnostic only. Two original tiny message Workers, with the same CSP as the x86 prototype and real native Blob creation/revocation. Immediate revocation mirrors the upstream timer Worker lifecycle; after-message revocation is a separate owned control fixture, not a vendor patch or product workaround. Route interception on/off compares test transport effects. No x86/emulator performance result is claimed.",
+  "sourceSha256": "ef303cd036d3f0735a7c5bfa6f68820bd43934fa43dceee15f9eee5b6d60b9f3",
+  "parentSource": "self.addEventListener('message', event => {\n  const mode = event.data.mode, nonce = event.data.nonce;\n  const source = \"self.addEventListener('message', event => postMessage({ nonce: event.data.nonce, trustedInput: event.isTrusted }));\";\n  const url = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));\n  const child = new Worker(url);\n  let closed = false, revoked = false, childTerminations = 0;\n  const revoke = () => { if (!revoked) { revoked = true; URL.revokeObjectURL(url); } };\n  const finish = value => { if (closed) return; closed = true; clearTimeout(timer); child.terminate(); childTerminations++; revoke(); postMessage({ ...value, mode, url, childTerminations, revoked }); };\n  child.addEventListener('message', response => finish({ status: 'echo', isTrusted: response.isTrusted, data: response.data }));\n  child.addEventListener('error', error => { finish({ status: 'native-error', isTrusted: error.isTrusted, message: error.message, filename: error.filename }); });\n  const timer = setTimeout(() => finish({ status: 'no-native-result-within-3000ms' }), 3000);\n  if (mode === 'immediate') revoke();\n  child.postMessage({ nonce });\n});",
+  "parentSourceSha256": "0c07b8ecf13daef72401a3e7f7bbb4bfa6e5027d5b7b11a0690e2a95d73d0858",
+  "rows": [
+    {
+      "engine": "firefox",
+      "version": "153.0",
+      "routeInterception": true,
+      "mode": "immediate",
+      "outcome": {
+        "nativeParentMessage": true,
+        "result": {
+          "status": "echo",
+          "isTrusted": true,
+          "data": {
+            "nonce": "bd490fb3-e28f-47e0-9045-8abee873b98a",
+            "trustedInput": true
+          },
+          "mode": "immediate",
+          "url": "blob:http://127.0.0.1:41851/baa3917c-1761-42e0-b03a-b55669c0625b",
+          "childTerminations": 1,
+          "revoked": true
+        },
+        "nonce": "bd490fb3-e28f-47e0-9045-8abee873b98a",
+        "elapsedMs": 156,
+        "topTerminations": 1
+      },
+      "console": [],
+      "pageErrors": [],
+      "offOrigin": []
+    },
+    {
+      "engine": "firefox",
+      "version": "153.0",
+      "routeInterception": true,
+      "mode": "after-message",
+      "outcome": {
+        "nativeParentMessage": true,
+        "result": {
+          "status": "echo",
+          "isTrusted": true,
+          "data": {
+            "nonce": "f8804887-392f-4d67-b5ef-5d07a9c9f639",
+            "trustedInput": true
+          },
+          "mode": "after-message",
+          "url": "blob:http://127.0.0.1:41851/3e605b95-a9a8-4c8c-9103-f1eede7244e1",
+          "childTerminations": 1,
+          "revoked": true
+        },
+        "nonce": "f8804887-392f-4d67-b5ef-5d07a9c9f639",
+        "elapsedMs": 58,
+        "topTerminations": 1
+      },
+      "console": [],
+      "pageErrors": [],
+      "offOrigin": []
+    },
+    {
+      "engine": "firefox",
+      "version": "153.0",
+      "routeInterception": false,
+      "mode": "immediate",
+      "outcome": {
+        "nativeParentMessage": true,
+        "result": {
+          "status": "echo",
+          "isTrusted": true,
+          "data": {
+            "nonce": "ffce04b4-275b-4106-8274-05944ab1679c",
+            "trustedInput": true
+          },
+          "mode": "immediate",
+          "url": "blob:http://127.0.0.1:41851/0c262903-00f5-432c-8e73-db5f535efb24",
+          "childTerminations": 1,
+          "revoked": true
+        },
+        "nonce": "ffce04b4-275b-4106-8274-05944ab1679c",
+        "elapsedMs": 49,
+        "topTerminations": 1
+      },
+      "console": [],
+      "pageErrors": [],
+      "offOrigin": []
+    },
+    {
+      "engine": "firefox",
+      "version": "153.0",
+      "routeInterception": false,
+      "mode": "after-message",
+      "outcome": {
+        "nativeParentMessage": true,
+        "result": {
+          "status": "echo",
+          "isTrusted": true,
+          "data": {
+            "nonce": "fa2c46f9-f2f0-46a2-b8cd-4cd94f79894e",
+            "trustedInput": true
+          },
+          "mode": "after-message",
+          "url": "blob:http://127.0.0.1:41851/25b903ad-0d7f-43b3-bfa6-e13bb01992c1",
+          "childTerminations": 1,
+          "revoked": true
+        },
+        "nonce": "fa2c46f9-f2f0-46a2-b8cd-4cd94f79894e",
+        "elapsedMs": 29,
+        "topTerminations": 1
+      },
+      "console": [],
+      "pageErrors": [],
+      "offOrigin": []
+    },
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "routeInterception": true,
+      "mode": "immediate",
+      "outcome": {
+        "nativeParentMessage": true,
+        "result": {
+          "status": "native-error",
+          "isTrusted": true,
+          "mode": "immediate",
+          "url": "blob:http://127.0.0.1:41851/5feabaad-e98e-4dba-a528-c90484fc2a5f",
+          "childTerminations": 1,
+          "revoked": true
+        },
+        "nonce": "1a4dd0e3-69b0-42be-8416-14ebe7843cbd",
+        "elapsedMs": 7,
+        "topTerminations": 1
+      },
+      "console": [
+        {
+          "type": "error",
+          "text": "Failed to load resource",
+          "location": {
+            "url": "blob:http://127.0.0.1:41851/5feabaad-e98e-4dba-a528-c90484fc2a5f",
+            "line": 0,
+            "column": 0,
+            "lineNumber": 0,
+            "columnNumber": 0
+          }
+        }
+      ],
+      "pageErrors": [],
+      "offOrigin": []
+    },
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "routeInterception": true,
+      "mode": "after-message",
+      "outcome": {
+        "nativeParentMessage": true,
+        "result": {
+          "status": "echo",
+          "isTrusted": true,
+          "data": {
+            "nonce": "0c753983-9f95-474e-b030-51da8629568e",
+            "trustedInput": true
+          },
+          "mode": "after-message",
+          "url": "blob:http://127.0.0.1:41851/71bb76b7-9b81-4b28-971f-b47ce2c0e2de",
+          "childTerminations": 1,
+          "revoked": true
+        },
+        "nonce": "0c753983-9f95-474e-b030-51da8629568e",
+        "elapsedMs": 8,
+        "topTerminations": 1
+      },
+      "console": [],
+      "pageErrors": [],
+      "offOrigin": []
+    },
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "routeInterception": false,
+      "mode": "immediate",
+      "outcome": {
+        "nativeParentMessage": true,
+        "result": {
+          "status": "echo",
+          "isTrusted": true,
+          "data": {
+            "nonce": "9ebada7d-4bf4-4f69-823d-b2ca100818b0",
+            "trustedInput": true
+          },
+          "mode": "immediate",
+          "url": "blob:http://127.0.0.1:41851/ade9badc-410e-458a-b6b5-2fd577881465",
+          "childTerminations": 1,
+          "revoked": true
+        },
+        "nonce": "9ebada7d-4bf4-4f69-823d-b2ca100818b0",
+        "elapsedMs": 7,
+        "topTerminations": 1
+      },
+      "console": [],
+      "pageErrors": [],
+      "offOrigin": []
+    },
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "routeInterception": false,
+      "mode": "after-message",
+      "outcome": {
+        "nativeParentMessage": true,
+        "result": {
+          "status": "echo",
+          "isTrusted": true,
+          "data": {
+            "nonce": "c493f679-c39c-40b1-ba1f-84bd88218db3",
+            "trustedInput": true
+          },
+          "mode": "after-message",
+          "url": "blob:http://127.0.0.1:41851/09f49ac0-9380-453a-84be-1ef15f7c4141",
+          "childTerminations": 1,
+          "revoked": true
+        },
+        "nonce": "c493f679-c39c-40b1-ba1f-84bd88218db3",
+        "elapsedMs": 6,
+        "topTerminations": 1
+      },
+      "console": [],
+      "pageErrors": [],
+      "offOrigin": []
+    }
+  ],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/icon.svg",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/parent.mjs",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/parent.mjs",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/icon.svg",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/parent.mjs",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/parent.mjs",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/parent.mjs",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/parent.mjs",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/parent.mjs",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/parent.mjs",
+      "status": 200
+    }
+  ],
+  "finished": "2026-12-12T21:45:55.934Z"
+}
