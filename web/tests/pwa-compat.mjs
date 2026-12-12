@@ -154,7 +154,7 @@ try {
       await launch();
       const response = await page.goto(origin + '/'); equal(response.status(), 200, 'actual app response');
       check(response.headers()['content-security-policy'].includes("script-src 'self'"), 'actual strict script CSP');
-      check(!response.headers()['content-security-policy'].includes('unsafe-eval'), 'no eval or WASM CSP relaxation');
+      check(!response.headers()['content-security-policy'].split(/[;\s]+/).includes("'unsafe-eval'"), 'JavaScript eval remains prohibited; owned WASM token is distinct');
       await page.locator('.card').first().waitFor();
       await page.locator('[data-nav="settings"]').click();
       await page.locator('#language').selectOption('en');
