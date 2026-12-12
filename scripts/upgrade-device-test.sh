@@ -8,13 +8,39 @@ run_phase() {
   local phase="$1"
   local method="$2"
   local output="evidence/upgrade-${phase}.txt"
-  adb shell am instrument -w -r -e class "dev.wut.browser.UpgradeDeviceTest#${method}" -e upgradePhase "$phase" dev.wut.browser.test/androidx.test.runner.AndroidJUnitRunner > "$output"
+  local runner_args=()
+  # AndroidJUnitRunner normally kills the target process immediately after testFinished.
+  # The failed run killed it 57 ms after Activity destruction, before Chromium 124's
+  # asynchronous background CacheStorage index flush (150 ms) could be assumed complete.
+  # Keep the seed process alive across the provider's longest foreground index delay
+  # (20,050 ms) plus scheduling margin. AndroidX DelayInjector applies this 30s grace
+  # AFTER the test/Activity teardown, as well as before the run; it is not a flush API.
+  # Seed readback, a separate process preflight and all four post-upgrade stores remain
+  # mandatory. This tests settled data, not crash durability of a just-completed write.
+  if [[ "$phase" == seed ]]; then runner_args=(-e delay_msec 30000); fi
+  adb shell am instrument -w -r "${runner_args[@]}" -e class "dev.wut.browser.UpgradeDeviceTest#${method}" -e upgradePhase "$phase" dev.wut.browser.test/androidx.test.runner.AndroidJUnitRunner > "$output"
   cat "$output"
   python3 scripts/parse-instrumentation.py "$output" "evidence/upgrade-${phase}.xml"
   python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); assert r["passed"] == 1 and r["skipped"] == 0, r' "evidence/upgrade-${phase}.json"
 }
 
+python3 - <<'PY'
+import json
+from pathlib import Path
+Path('evidence/upgrade-test-conditions.json').write_text(json.dumps({
+    'scope': 'Settled owned fixture, explicit process death, then install-r',
+    'seedRunnerInitialDelayMs': 30000,
+    'seedRunnerPostTestTeardownGraceMs': 30000,
+    'basis': 'Chromium 124 CacheStorage foreground index delay 20050 ms; async background flush 150 ms; AndroidX Test 1.7.0 DelayInjector',
+    'nativeFlushAcknowledgementAvailable': False,
+    'seedReadbackRequired': True,
+    'freshProcessPreflightRequired': True,
+    'allFourStorageAssertionsRequired': True,
+    'immediateCrashDurabilityClaimed': False,
+}, indent=2) + '\n')
+PY
 run_phase seed seedUpgradeData
+adb exec-out run-as dev.wut.browser cat files/upgrade-observations-seed.json > evidence/upgrade-observations-seed.json
 # Relaunch the production Activity, observe the controlled fixture, then explicitly stop the
 # entire app process from outside instrumentation. This is a process-death check, not a claim
 # that the Android low-memory killer was exercised.

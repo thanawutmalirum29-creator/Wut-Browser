@@ -12,6 +12,9 @@ python3 scripts/verify-network-fixture-packaging.py app/build/outputs/apk/debug/
 cp app/build/generated/networkFixtures/testAssets/network-fixtures/provenance.json evidence/network-fixture-pki.json
 adb install -r app/build/outputs/apk/debug/app-debug.apk || exit $?
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk || exit $?
+# Clear only prior test evidence, never cookies, profile data or user metadata. The
+# per-test recorder merges JSON, so stale passing keys must not survive a suite rerun.
+adb shell run-as dev.wut.browser rm -f files/network-test-evidence.json files/device-test-evidence.json || exit $?
 mkdir -p app/build/source-migration-input
 cp app/build/outputs/apk/debug/app-debug.apk app/build/source-migration-input/app-debug.apk
 cp app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk app/build/source-migration-input/app-debug-androidTest.apk
@@ -30,7 +33,7 @@ python3 scripts/parse-instrumentation.py evidence/instrumentation-raw.txt eviden
 test_status=$?
 adb exec-out run-as dev.wut.browser cat files/network-test-evidence.json > evidence/network-test-evidence.json 2> evidence/network-evidence-copy-error.txt
 if [[ "$test_status" -eq 0 ]]; then
-  python3 -c 'import json; r=json.load(open("evidence/network-test-evidence.json")); assert all(r[k]["status"] == "passed" for k in ("subresource_failure", "untrusted_tls", "updater_proxy_route", "saved_unavailable_route"))' || test_status=1
+  python3 -c 'import json; r=json.load(open("evidence/network-test-evidence.json")); required=("https_wss_route_changes", "profile_storage_route_changes", "subresource_failure", "untrusted_tls", "tls_subresource_failure", "manual_proxy_no_fallback", "native_tls_diagnostic", "native_untrusted_tls", "diagnostic_cancellation", "updater_proxy_route", "updater_cancellation", "saved_unavailable_route"); assert all(r.get(k, {}).get("status") == "passed" for k in required), {k:r.get(k, {}).get("status", "missing") for k in required}' || test_status=1
 fi
 mkdir -p evidence/network-tls-error
 for extension in png xml; do
@@ -55,7 +58,7 @@ if [[ "$test_status" -eq 0 ]]; then
   test_status=$?
 fi
 adb exec-out run-as dev.wut.browser cat files/device-test-evidence.json > evidence/device-test-evidence.json 2> evidence/evidence-copy-error.txt
-for phase in preflight verify; do
+for phase in seed preflight verify; do
   adb exec-out run-as dev.wut.browser cat "files/upgrade-observations-${phase}.json" > "evidence/upgrade-observations-${phase}.json" 2> "evidence/upgrade-observations-${phase}-copy-error.txt"
 done
 adb shell am start -W -n dev.wut.browser/.MainActivity > evidence/launch-result.txt
