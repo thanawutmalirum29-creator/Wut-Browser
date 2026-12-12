@@ -33,6 +33,14 @@
 
 CI ข้างต้นเป็นของ commit ที่แก้ persistence ก่อนเพิ่มชุดภาษาและปรับ release gate ต้องรัน full suite ของ source สุดท้ายอีกครั้งก่อนเผยแพร่ และ production signed upgrade ยังเป็น gate แยกที่ต้องผ่าน ไม่ใช้ debug migration แทนผล signed APK
 
+### การตรวจ source สุดท้ายพร้อม UI สองภาษา
+
+Source `b00b7511fc3d17978045762b6473f888a6bad4f0` ผ่าน Build/Unit 37 และ lint แต่ [push CI 48979891971](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48979891971) และ [PR CI 48979956492](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48979956492) ไม่ผ่านชุดภาษา: instrumentation 38 รายการ ผ่าน 31/ไม่ผ่าน 1/ข้าม 6 ในทั้งสองรอบ Network ทั้ง 12 ยังผ่าน
+
+Push run เลื่อนไม่ถึงหัวข้อ diagnostics ภาษาอังกฤษ ส่วน PR run ผ่านอังกฤษครบและติดที่หัวข้อเดียวกันภาษาไทย ทั้งสองรอบบันทึก/กู้คืนภาษาและเมนูได้ และคืน session เดิมแล้ว ภาพ failure อยู่กลางแบบฟอร์ม Proxy ไม่ใช่จุดท้ายแผง จึงต้องแก้การนำทาง/สังเกตการเลื่อนของ test harness โดยตรวจ state ที่เห็นจริง ไม่ใช้เพียงค่าบูลีนของคำสั่ง scroll เป็นข้อสรุปว่าเลื่อนไม่ได้ ไม่มีการตัด assertion ของข้อความหรือเปลี่ยนเป็น skip
+
+รอบที่ล้มเหลวทั้งสองหยุดก่อน ordinary upgrade และ source migration จึงไม่นำผล migration ของรอบเก่ามาอ้างว่ารอบนี้ผ่าน หลังแก้ต้องรัน full suite และทุก migration phase ใหม่ก่อนรวม [PR #1](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/1)
+
 ## Acceptance ที่บังคับใน Release
 
 | ขอบเขต | สิ่งที่ต้องตรวจผ่าน |
