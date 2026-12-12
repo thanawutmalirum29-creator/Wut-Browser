@@ -48,7 +48,7 @@ class AdaptiveDeviceTest {
         assertTrue("Seed metadata checkpoint completed", store.awaitIdle())
         scenario = ActivityScenario.launch(MainActivity::class.java)
         scenario.onActivity { engine = it.engine }
-        waitFor("Seed session startup completed") { main { engine.sessionReady } }
+        waitFor("Seed session startup completed") { main { engine.sessionReady && engine.networkReady } }
         main { engine.selectTab(seed) }
         ready(seed)
     }
@@ -151,7 +151,7 @@ class AdaptiveDeviceTest {
         assertFalse(stored.tabs.first { it.id == unloaded }.isGame)
         scenario.recreate()
         scenario.onActivity { engine = it.engine }
-        waitFor("Recreated session startup completed") { main { engine.sessionReady } }
+        waitFor("Recreated session startup completed") { main { engine.sessionReady && engine.networkReady } }
         ready(seed)
         assertEquals(expected, main { engine.settings })
         assertEquals(1, main { engine.webViewCount })

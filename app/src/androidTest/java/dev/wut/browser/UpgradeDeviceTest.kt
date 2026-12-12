@@ -12,6 +12,7 @@ import dev.wut.browser.core.BrowserSnapshot
 import dev.wut.browser.core.BrowserTab
 import dev.wut.browser.core.Favorite
 import dev.wut.browser.core.PerformanceMode
+import dev.wut.browser.core.NetworkSettings
 import dev.wut.browser.core.TEST_URL
 import dev.wut.browser.data.SessionStore
 import dev.wut.browser.engine.BrowserEngine
@@ -51,7 +52,7 @@ class UpgradeDeviceTest {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             lateinit var engine: BrowserEngine
             scenario.onActivity { engine = it.engine }
-            waitFor("Upgrade seed session startup completed") { main { engine.sessionReady } }
+            waitFor("Upgrade seed session startup completed") { main { engine.sessionReady && engine.networkReady } }
             main {
                 if (engine.multiProfileSupported) {
                     profile = requireNotNull(engine.createProfile("Upgrade profile", 0xFF006A6A))
@@ -88,34 +89,38 @@ class UpgradeDeviceTest {
         assumeTrue("Run through source-migration-device-test.sh", phase() == "source-migration")
         assertTrue("Baseline checkpoint survives package replacement", checkpoint.exists())
         val previous = JSONObject(checkpoint.readText())
-        assertEquals("The pinned baseline version was actually seeded", "0.1.0", previous.getString("oldVersionName"))
-        assertEquals(1L, previous.getLong("oldVersionCode"))
-        assertEquals("Adaptive v0.1.1 was actually installed", "0.1.1", BuildConfig.VERSION_NAME)
-        assertEquals(2L, installedVersionCode())
+        assertEquals("The published adaptive baseline was actually seeded", "0.1.1", previous.getString("oldVersionName"))
+        assertEquals(2L, previous.getLong("oldVersionCode"))
+        assertEquals("Network v0.1.2 was actually installed", "0.1.2", BuildConfig.VERSION_NAME)
+        assertEquals(3L, installedVersionCode())
         val store = SessionStore(context)
         val snapshot = store.load()
         assertNull("Existing encrypted metadata remains readable", store.storageError)
-        val tab = snapshot.tabs.single()
+        assertEquals("All adaptive metadata tabs survive the source update", 8, snapshot.tabs.size)
+        val tab = snapshot.tabs.single { it.id == tabId }
         assertEquals(tabId, tab.id)
         assertEquals(TEST_URL, tab.url)
         assertEquals(previous.getString("profile"), tab.profileId)
         assertTrue(tab.pinned)
         assertTrue(tab.keepAlive)
-        assertFalse("Previously unmarked local fixture defaults to an ordinary tab", tab.isGame)
+        assertTrue("Existing explicit game protection is preserved", tab.isGame)
         assertEquals("light", snapshot.settings.theme)
         assertEquals("Existing explicit English preference is preserved", "en", snapshot.settings.language)
         assertTrue(snapshot.settings.keepScreenOn)
-        assertEquals("Existing explicit performance mode is preserved", PerformanceMode.BALANCED, snapshot.settings.performanceMode)
-        assertEquals("Missing new custom cap uses its documented default", 4, snapshot.settings.customResidentCap)
-        assertFalse(snapshot.settings.reduceBrowserEffects)
-        assertFalse(snapshot.settings.prefer60HzDisplay)
+        assertEquals("Existing explicit performance mode is preserved", PerformanceMode.CUSTOM, snapshot.settings.performanceMode)
+        assertEquals(3, snapshot.settings.customResidentCap)
+        assertTrue(snapshot.settings.reduceBrowserEffects)
+        assertTrue(snapshot.settings.prefer60HzDisplay)
+        assertEquals("A v0.1.1 session without a network field uses the existing system route", NetworkSettings(), snapshot.settings.network)
         assertTrue(snapshot.favorites.any { it.id == "upgrade-favorite" && it.url == TEST_URL })
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             lateinit var engine: BrowserEngine
             scenario.onActivity { engine = it.engine }
-            waitFor("Migrated session startup completed") { main { engine.sessionReady } }
+            waitFor("Migrated session startup completed") { main { engine.sessionReady && engine.networkReady } }
             main { engine.selectTab(tabId) }
             ready(engine)
+            assertEquals("Only the selected migration tab allocates a WebView", 1, main { engine.webViewCount })
+            assertEquals("Other restored records remain metadata only", 7, main { engine.deferredTabs.size })
             if (main { engine.multiProfileSupported }) {
                 assertEquals(previous.getString("profile"),
                     main { androidx.webkit.WebViewCompat.getProfile(requireNotNull(engine.webView(tabId))).name })
@@ -131,6 +136,7 @@ class UpgradeDeviceTest {
                 .put("customResidentCap", snapshot.settings.customResidentCap)
                 .put("reduceBrowserEffects", snapshot.settings.reduceBrowserEffects)
                 .put("prefer60HzDisplay", snapshot.settings.prefer60HzDisplay).put("isGame", tab.isGame)
+                .put("networkMode", snapshot.settings.network.mode.name).put("restoredTabCount", snapshot.tabs.size)
                 .put("timestampEpochMs", System.currentTimeMillis()).toString(2))
             for (field in listOf("local", "cookie", "indexed", "cache")) {
                 assertEquals("$field survives the actual source-version migration", previous.getString("marker"), storage.optString(field))
@@ -162,7 +168,7 @@ class UpgradeDeviceTest {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             lateinit var engine: BrowserEngine
             scenario.onActivity { engine = it.engine }
-            waitFor("Upgrade restored session startup completed") { main { engine.sessionReady } }
+            waitFor("Upgrade restored session startup completed") { main { engine.sessionReady && engine.networkReady } }
             main { engine.selectTab(tabId) }
             ready(engine)
             assertEquals("Only selected restored tab creates a WebView", 1, main { engine.webViewCount })

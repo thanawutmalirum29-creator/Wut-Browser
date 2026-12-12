@@ -60,7 +60,7 @@ class BrowserDeviceTest {
         assertTrue("Initial encrypted session checkpoint completed", store.awaitIdle())
         scenario = ActivityScenario.launch(MainActivity::class.java)
         scenario.onActivity { engine = it.engine }
-        waitFor("Encrypted session startup completed") { main { engine.sessionReady } }
+        waitFor("Encrypted session startup completed") { main { engine.sessionReady && engine.networkReady } }
         main { engine.selectTab(seed); engine.webView(seed) }
         ready(seed)
     }
@@ -228,7 +228,7 @@ class BrowserDeviceTest {
         main { engine.togglePin(extra); engine.toggleKeepAlive(extra) }
         scenario.recreate()
         scenario.onActivity { engine = it.engine }
-        waitFor("Recreated session startup completed") { main { engine.sessionReady } }
+        waitFor("Recreated session startup completed") { main { engine.sessionReady && engine.networkReady } }
         val restored = main { engine.tabs.firstOrNull { it.id == extra } }
         assertNotNull(restored)
         assertTrue(restored!!.pinned)
@@ -391,7 +391,7 @@ class BrowserDeviceTest {
     } == true
 
     private fun ready(id: String) {
-        waitFor("Session ready before page lookup") { main { engine.sessionReady } }
+        waitFor("Session ready before page lookup") { main { engine.sessionReady && engine.networkReady } }
         main { engine.webView(id) }
         waitFor("Asynchronous view restoration completed for $id") {
             main { id !in engine.restoringTabIds && engine.webView(id) != null }
