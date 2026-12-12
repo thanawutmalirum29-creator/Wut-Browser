@@ -1,0 +1,14 @@
+{
+  "manifest_version": 2,
+  "name": "Wut Containers — developer prototype",
+  "version": "0.1.0",
+  "description": "Open websites in independent Firefox containers and retain those containers when tabs close.",
+  "permissions": ["contextualIdentities", "cookies", "storage"],
+  "background": {"scripts": ["background.js"], "persistent": true},
+  "browser_action": {"default_title": "Wut Containers"},
+  "options_ui": {"page": "manager.html", "open_in_tab": true},
+  "content_security_policy": "script-src 'self'; object-src 'none'; base-uri 'none'",
+  "browser_specific_settings": {
+    "gecko": {"id": "wut-containers-prototype@example.invalid", "strict_min_version": "153.0"}
+  }
+}

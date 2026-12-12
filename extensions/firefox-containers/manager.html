@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wut Containers</title>
+  <link rel="stylesheet" href="manager.css">
+  <script src="manager.js" defer></script>
+</head>
+<body>
+  <main>
+    <header><span class="eyebrow">FIREFOX · DEVELOPER PROTOTYPE</span><h1>Wut Containers</h1>
+      <p>Give each website session its own Firefox container. Close its tabs now and reopen the same session later.</p></header>
+    <section aria-labelledby="new-heading">
+      <h2 id="new-heading">Start an independent session</h2>
+      <form id="create-form">
+        <label>Session name<input id="session-name" name="name" maxlength="80" required placeholder="Work, personal, or a name you choose" autocomplete="off"></label>
+        <label>Website address<input id="session-url" name="url" type="url" required placeholder="https://…" autocomplete="off"></label>
+        <button type="submit">Open in a new container</button>
+      </form>
+      <p class="help">Each launch creates a separate container. Websites open as ordinary Firefox tabs.</p>
+    </section>
+    <div id="status" role="status" aria-live="polite">Checking Firefox Containers…</div>
+    <section aria-labelledby="sessions-heading">
+      <div class="section-heading"><h2 id="sessions-heading">Retained sessions</h2><button id="refresh" class="secondary" type="button">Refresh</button></div>
+      <div id="sessions"></div>
+      <p class="help">Reopen selects an existing tab or opens your saved launch address. “Open shared tab” deliberately shares that container. Closing tabs keeps its website data.</p>
+    </section>
+    <footer>This manager remembers the names and launch addresses you enter. It does not read your cookies or browsing history. It manages only containers it created. Container deletion and store distribution are outside this prototype.</footer>
+  </main>
+</body>
+</html>
