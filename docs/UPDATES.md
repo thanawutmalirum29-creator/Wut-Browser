@@ -34,6 +34,16 @@ Run **Signed Android release** with the requested version tag. If the tag alread
 
 The ordinary CI workflow uploads a clearly labelled debug APK as a short-lived artifact. Android debug keystores are not a long-term distribution identity; debug APKs built on different machines may be signed differently. Users who install a debug preview cannot upgrade in place to a release signed with a different key. Keep test-only installations distinct from any supported release distribution and explicitly document the APK's signing identity in release notes.
 
+## v0.1.2 release gate
+
+The current workflow requires `tag=v0.1.2`, `prerelease=true`, and `evidence_run_id` from a successful **full** `Android build and device tests` run for the exact dispatch source commit. It reads the named artifact and checks the actual JUnit cases, all 12 critical network scenarios, same-source upgrade, and unmodified published-source v0.1.1 migration. A green targeted migration-only run or a run from a different SHA is insufficient. Run full CI again after a merge changes the release SHA.
+
+Before publication, the workflow downloads the existing v0.1.1 production APK, verifies its pinned bytes, checks both actual APK packages/versions/certificates, and tests `adb install -r` on a fresh disposable Android emulator. The signed upgrade test uses the bundled fixture UI to seed and read cookies, localStorage, IndexedDB and CacheStorage across a baseline process restart and the actual production update. It refuses an emulator that already contains Wut rather than removing an existing installation. No debug bridge, test certificate trust or copied game credentials are involved.
+
+The workflow appends observed source/run/test counts/checksums to its Release Notes after all gates pass. Public evidence files and controlled-fixture screenshots accompany the APK. Failure artifacts are retained even if publication is blocked. The private signing file is removed before the emulator step and is never part of an uploaded directory.
+
+For a later version, update the reviewed baseline tag/source/APK digest, expected version transition, migration assertions, and corresponding release gates together. Preserve the existing production signer; never relax an equality or replace a failing migration assertion merely to publish. The v0.1.2 guard intentionally refuses an unreviewed later tag or stable-channel claim.
+
 ## v0.1.0 limitations
 
 - Signing-key rotation is intentionally rejected by the in-app verifier. Supporting rotation needs a separately tested signing-lineage policy; accepting any unrelated certificate is unsafe.

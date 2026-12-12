@@ -1,5 +1,57 @@
-# Network Mode v0.1.2 — execution record
+# Network Mode v0.1.2 — ผลทดสอบและขอบเขต
 
-Status: development and verification in progress. No v0.1.2 Release has been published. This file must be updated from completed build and Android instrumentation evidence before publishing.
+อัปเดต 12 ธันวาคม 2026 (Asia/Bangkok)
 
-The published and independently verified v0.1.1 remains at [its immutable release tag](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.1). Its tests remain documented separately; they are not evidence that new network behavior passed.
+## สถานะการเผยแพร่
+
+อยู่ระหว่างผ่านเกณฑ์เผยแพร่ v0.1.2 บน `feature/network-mode-v0.1.2` ข้อความนี้ไม่ประกาศว่าเป็น Stable และไม่ใช้เพียง Build สำเร็จแทนการทดสอบการทำงานจริง
+
+เมื่อ Release ถูกเผยแพร่แล้ว ให้ดู `ci-evidence.json`, `version-and-signer-continuity.json`, `signed-upgrade.json`, ภาพ/UI hierarchy และ Release Notes ที่ workflow สร้างจากผลจริงใน assets ของ Release เครื่องมือเผยแพร่ปฏิเสธหลักฐานคนละ Commit, migration-only run, Network case ที่ข้าม, ลายเซ็นผิด และ signed install-r ที่ไม่ผ่าน
+
+## ปัญหาที่ตรวจพบและแก้ไข
+
+[CI 48975389358](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48975389358) ของ `7744c145aafc3a19c9b10705dba7b31fb188da5c` ผ่าน Build และ instrumentation 31/37 รายการ (ข้าม 6; ไม่ผ่าน 0 ในชุดหลัก) แต่ ordinary upgrade preflight ล้มเหลวก่อนเปลี่ยน APK เนื่องจาก CacheStorage ไม่พบ marker ส่วน Cookies/localStorage/IndexedDB และ Profile ID ยังตรงกัน
+
+แก้กระบวนการทดสอบโดยตรวจ readback ทั้งสี่ประเภทก่อน teardown เก็บ Promise errors/ต้นทาง/Provider และเวลาปิด Activity รอ callback ของ app checkpoint และรักษา seed process ให้มีช่วงเขียน native index หลัง teardownตามขอบเขต scheduler ที่ตรวจจาก Chromium ไม่ลบหรือข้าม assertion และยังต้องผ่าน fresh-process preflight ก่อน install-r ทุกครั้ง
+
+[รายละเอียดการตรวจสาเหตุและหลักฐาน upstream](CACHE_PERSISTENCE_INVESTIGATION.md)
+
+## รอบตรวจชุดแก้ไข
+
+- Source: `8a02e55282aec6979e5be1395f7f2160ea750a58`
+- Run: [48978236350](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48978236350)
+- Build job ผ่านแล้ว: Unit tests 37 ผ่าน, 0 ล้มเหลว/ข้าม; CI lint 0 errors, 48 warnings, 1 hint ตรวจ XML ใน artifact จริงแล้ว
+- Device suite ยังทำงานขณะบันทึก ผลการคงข้อมูลและ source migration ยังไม่นับเป็นผ่านจนกว่าจะตรวจ artifact
+- การตรวจ local ที่เสร็จแล้ว: syntax ของ JavaScript/Python/Shell, whitespace diff; behavioral checks ของ fixture ที่ cache/entry มีหรือไม่มี และ failure-path checks ของตัวตรวจ release evidence
+- Full local Gradle validation ผ่าน: `:core:test` 34 และ `:app:testDebugUnitTest` 3, `:app:lintDebug`, `:app:assembleDebug`, `:app:assembleDebugAndroidTest`; local lint 0 errors, 37 warnings, 1 hint จำนวน warnings เป็นของ local run แยกจาก CI
+- เพิ่ม `LocalizationDeviceTest` เพื่อตรวจ UI ภาษาอังกฤษ/ไทยหลังบันทึกภาษาและสร้าง Activity ใหม่ ตรวจเมนู/Network explanation และยืนยันว่าไม่มีการ apply Proxy หรือเริ่ม diagnostics โดยพลการ; รุ่นสุดท้ายคอมไพล์และ lint ผ่านแล้ว แต่ยังรอ device execution
+- ไม่มี Android device หรือ KVM ในเครื่องพัฒนานี้ ผล emulator ต้องมาจาก GitHub Actions จริง ไม่มีการอ้าง local device test
+
+## Acceptance ที่บังคับใน Release
+
+| ขอบเขต | สิ่งที่ต้องตรวจผ่าน |
+| --- | --- |
+| Build | Unit tests, lint, Debug APK, Android test APK, Release APK |
+| Main suite | ทุก test method จาก source ปัจจุบันต้องมีผลใน XML; failure/incomplete runner ทำให้ gate ล้มเหลว |
+| Network 12 กรณี | HTTPS/WSS route, Profile stores during route changes, HTTP subresource, main TLS rejection, subresource TLS rejection, no direct fallback, native TLS, native untrusted TLS, diagnostic cancellation, updater route, updater cancellation, saved unavailable mode |
+| UI ไทย/อังกฤษ | บันทึกภาษา → Activity recreation → เมนูและ Network explanation ที่ render จริง; เก็บ screenshots/UI hierarchy และ JSON ของทั้งสองภาษา; ผู้ตรวจต้องดูภาพประกอบด้วย |
+| Process persistence | Seed readback → Activity teardown/grace → force-stop/new process → all-four-store preflight |
+| Same-source upgrade | Code 3 → 4 ผ่าน install-r; สี่ storage values และข้อมูลแอปคงอยู่ |
+| Published-source migration | Unmodified v0.1.1 source/code 2 → v0.1.2/code 3; ใช้ signer debug ที่ตรงกัน; Profile/tab/settings/favorites และ storage คงอยู่ |
+| Signed production upgrade | Published v0.1.1 APK → candidate signed APK; package/signer/version/bytes ตรวจจริง และ UI ของ fixture ตรวจสี่ markers ก่อน/หลัง restart และ install-r |
+| Packaging | Release/debug ปกติไม่มี fixture trust หรือ private test keys; opted-in test buildจำกัด trust ที่ loopback |
+
+ผลที่เป็น skip ไม่ใช่ pass โดยเฉพาะ release gateกำหนดให้ทั้ง 12 Network cases ต้องผ่านจริงบน provider ที่ใช้รับรองรุ่นนี้
+
+## ขอบเขตที่ยังไม่ยืนยัน
+
+- Wolvesville Android login, match, game audio, long-running play, background return/reconnect ครบวงจร: **Not Tested ในรอบนี้**
+- VPN จริง, system PAC/Proxy หลายผู้ให้บริการ, mobile network transitions: ยังต้องทดสอบเพิ่มเติม ไม่สรุปจาก loopback fixtures
+- DNS timing บนระบบจริง: fixtures ส่วนใหญ่ใช้ loopback IP; numerical endpoints แสดง skipped และการ resolve ผ่าน Proxy แสดง unavailable ตามจริง
+- Certificate mismatch ทุกชนิดและ rejected WSS certificate เพิ่มเติม: ไม่กล่าวอ้างเกิน case ที่มีในรายงาน
+- อุปกรณ์ Android จริงหลายรุ่น/หลาย WebView version, 30/60/120-minute gameplay, battery/thermal sustained load: ยังไม่ยืนยัน
+- RAM/CPU จาก main process ไม่รวมทุก renderer และไม่ใช่ RAM/FPS/Ping เกม ค่าใดที่ API เข้าถึงไม่ได้ต้องแสดง unavailable
+
+## ขอบเขต Storage
+
+การผ่าน process/upgrade fixture เป็นผลภายใต้เงื่อนไขให้ระบบบันทึกข้อมูลแล้ว ไม่รับประกัน write ล่าสุดเมื่อ process ถูกฆ่าทันที, CacheStorage eviction, พื้นที่เต็ม หรือผู้ใช้ล้างข้อมูล SessionStorage, JavaScript heap และ WebSocket เดิมไม่อยู่ในคำรับประกันการกู้คืน

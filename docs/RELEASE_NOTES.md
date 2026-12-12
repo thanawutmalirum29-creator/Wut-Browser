@@ -1,62 +1,53 @@
-# Wut Browser v0.1.1 — Adaptive performance preview
+# Wut Browser v0.1.2 — Network Mode preview
 
-รุ่นทดลอง Android ที่เพิ่มการจัดการทรัพยากรตามสภาพเครื่อง โดยให้ความสำคัญกับการรักษาแท็บเกมและข้อมูลผู้ใช้ เกมยังประมวลผลบนอุปกรณ์และเชื่อมต่อบริการเกมโดยตรง ไม่มี Cloud Gaming หรือเซิร์ฟเวอร์ Wut
+รุ่นทดลอง Android ที่เพิ่มการเลือกเส้นทางเครือข่ายและตรวจสาเหตุการเชื่อมต่อ โดยคงการประมวลผลบนอุปกรณ์ ไม่มี Cloud Gaming, Wut Proxy, Remote Browser หรือเซิร์ฟเวอร์เก็บบัญชีเกม
 
-**Android 8.0 / API 26 ขึ้นไป · `dev.wut.browser` · versionCode 2**
+**Android 8.0 / API 26 ขึ้นไป · `dev.wut.browser` · versionName 0.1.2 · versionCode 3**
 
-## สิ่งที่เปลี่ยนในรุ่นนี้
+## สิ่งที่ใช้งานได้ในรุ่นนี้
 
-- เพิ่มโหมด **อัตโนมัติ**, ประหยัดทรัพยากร, สมดุล, ประสิทธิภาพสูง และกำหนดเอง การติดตั้งใหม่ใช้โหมดอัตโนมัติและภาษาไทย; การอัปเดตเก็บการตั้งค่าเดิม
-- ใช้ RAM ที่เหลือจริง, สัญญาณหน่วยความจำต่ำ, CPU ของโปรเซสหลัก, Thermal API, แบตเตอรี่ และสถานะประหยัดพลังงานตาม API ที่เครื่องรองรับ มี hysteresis และ cooldown ก่อนลดระดับแรงกดดันกลับ
-- ปรับจำนวน WebView ที่รับโหลดเพิ่มตามสภาพเครื่อง แท็บในรายการสร้างได้โดยยังไม่โหลด และเปิดแอปใหม่จะไม่สร้าง WebView ของทุกแท็บพร้อมกัน
-- **แท็บที่มองเห็นและแท็บที่ระบุว่าเป็นเกมได้รับการป้องกันจากการพักหรือทำลายอัตโนมัติ** หากพื้นที่ไม่พอ แอปชะลอแท็บใหม่และแจ้งเหตุผลก่อน
-- เลือกแท็บทั่วไปที่ไม่ได้ใช้ตาม LRU คืนทรัพยากรทีละรายการ และผ่อนการจำกัดกลับอย่างค่อยเป็นค่อยไป ในภาวะวิกฤตแท็บทั่วไปที่ปักหมุดหรือเปิด Keep running อาจถูกคืนหน่วยความจำ แต่กฎป้องกันแท็บเกมยังใช้
-- เพิ่มตัวเลือกลดเอฟเฟกต์เบราว์เซอร์และขอจอ 60 Hz เมื่อเหมาะสม คำขอนี้ขึ้นกับ Android/อุปกรณ์ **ไม่ใช่การบังคับ FPS หรือกราฟิกภายในเกม**
-- ย้ายการอ่าน/เข้ารหัส/เขียนสถานะไปงานเบื้องหลัง ใช้ไฟล์ Atomic และลำดับการบันทึกที่ป้องกันข้อมูลเก่าทับข้อมูลใหม่ บันทึกสถานะก่อนเปิดตัวเลือกไฟล์ เบราว์เซอร์ภายนอก หรือตัวติดตั้ง
-- เพิ่มหน้าประสิทธิภาพที่ระบุขอบเขตของ RAM/CPU, RAM ระบบที่เหลือ, ความร้อน, แบตเตอรี่, เหตุผลที่จำกัดทรัพยากร และจำนวนแท็บในแต่ละสถานะ
-- คง Multi-Tab, โปรไฟล์แยกจริงเมื่อรองรับ, Split View, โหมดเกม, รายการโปรด, การอัปโหลดไฟล์, ระบบตรวจ APK และมาตรการรักษาความปลอดภัยของ WebView
+- **ตามการตั้งค่า Android เป็นค่าเริ่มต้น** เชื่อมต่อโดยตรงเมื่อไม่มี system proxy และใช้ VPN/Proxy ที่ Android กำหนดให้แอปอยู่แล้ว ไม่เลือกเส้นทางเพื่อข้าม VPN
+- **Manual HTTP Proxy เมื่อ WebView รองรับ `PROXY_OVERRIDE`** ใช้กับทุก WebView และทุก Profile ในแอป; HTTPS/WSS ใช้ CONNECT ไม่ใช่ Proxy แยกแท็บ ไม่มี direct fallback หาก Proxy ที่เลือกใช้งานไม่ได้
+- **DNS / TCP / CONNECT / TLS Diagnostics ตามที่ผู้ใช้กดตรวจ** จำกัดเวลา ขนาดข้อมูล และจำนวนงาน ไม่ใช่ ping เกม ไม่ส่ง cookies/password/session ของเกม และไม่เรียกตรวจเกมซ้ำเป็นวงรอบ
+- **แยกข้อผิดพลาดหน้าหลักและทรัพยากรย่อย** ไม่ทำลายหรือรีโหลดหน้าเกมเพียงเพราะภาพ/เสียง/iframe บางรายการล้มเหลว กรณี TLS API ไม่ระบุ frame จะแสดงว่าเป็นการประเมิน ไม่รายงานเป็นข้อเท็จจริงเกิน API
+- **ปฏิเสธใบรับรอง TLS ที่ไม่ผ่าน** ไม่มีปุ่มข้าม ไม่มี trust-all และไม่ปิดความปลอดภัย WebView
+- **Updater ใช้เส้นทางที่เลือก** พร้อมตรวจแพ็กเกจ รุ่น SHA256 และลายเซ็นตามเดิม
+- รักษา Multi-Tab, Multi-Profile ที่รองรับ, Split View, Adaptive Performance, การป้องกันแท็บเกม, ภาษาไทย/อังกฤษ และข้อมูลเดิม
 
-## ผลตรวจที่ใช้เผยแพร่
+เปิด **เมนู → เครือข่ายและตรวจการเชื่อมต่อ** เพื่อดูสถานะหรือเลือก Proxy ระบบจะไม่เปลี่ยนค่าหรือสั่งตรวจเครือข่ายโดยไม่ได้กดเลือก การเปลี่ยน route อาจกระทบ socket เดิมตามพฤติกรรม Android/WebView/เซิร์ฟเวอร์ จึงควรทำระหว่างพักเกม
 
-- Build, Unit Test **28 รายการ** และ Lint ผ่าน; Lint มี 0 errors, 35 warnings และ 1 hint
-- ชุด Android หลัก **23 รายการ: ผ่าน 17, ข้าม 6, ไม่ผ่าน 0** รวมถึง 1/2/4/8 แท็บและสลับรวม 400 ครั้ง การป้องกันแท็บเกม การเลือก/ยกเลิกไฟล์จริง การแยกโปรไฟล์ และการกู้คืน Renderer
-- อัปเดตโค้ดจาก v0.1.0/code 1 เป็น v0.1.1/code 2 บน emulator ผ่าน โดยคุกกี้, Local Storage, IndexedDB, CacheStorage และข้อมูลแอปยังอยู่ ใช้คู่ APK debug ที่ลายเซ็นตรงกัน; APK สำหรับผู้ใช้ใช้ signing identity Release เดิม
-- เก็บประวัติกรณีแรกที่ CacheStorage ของ baseline หายหลังบังคับหยุดโปรเซสไว้ในรายงาน การตรวจซ้ำผ่านเมื่อมีช่วงเผื่อบันทึกหลังปิด Activity 30 วินาทีในตัวรันทดสอบ จึงยังไม่รับประกันข้อมูลเว็บที่เพิ่งเขียนก่อนถูกระบบปิดทันที
-- เปิดหน้า Wolvesville ทางการบน Android จริงแล้วหนึ่งแท็บ ภาพหลักฐานอยู่ที่ **Loading sounds** หลังประมาณ 13 วินาที จึงยังไม่ใช่ผลผ่านการล็อกอิน ล็อบบี้ หรือเล่นแมตช์
-- ผล RAM/CPU เป็นค่าที่วัดจริงของแต่ละสถานการณ์ ยังไม่มีหลักฐานเพียงพอสำหรับอ้างว่าลด RAM/CPU ในการเล่นเกมจริงได้กี่เปอร์เซ็นต์
+## Storage และการอัปเดต
 
-[ผลทดสอบหลัก](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48970014105) · [รอบตรวจย้ายรุ่นและหน้าเกมที่ผ่าน](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48971207344)
+การตรวจอัปเดตแบ่งเป็น seed, ตรวจในโปรเซสใหม่ก่อนเปลี่ยน APK, และตรวจหลัง `adb install -r` โดยคง assertion Cookies, localStorage, IndexedDB และ CacheStorage ทั้งสี่ประเภท รวมถึง Tab/Profile ID และข้อมูลแอป
 
-## ขอบเขตผลทดสอบ
+รอบ CI ก่อนแก้พบ CacheStorage เป็น null **ก่อนติดตั้งรุ่นใหม่** จึงไม่สรุปว่า migration เป็นสาเหตุ Logcat แสดงว่าตัวรันทดสอบหยุดโปรเซส 57 ms หลัง Activity ถูกทำลาย รุ่นนี้ปรับ test harness ให้ตรวจ readback ก่อน teardown เก็บข้อผิดพลาด Promise และรอช่วง persistence หลัง teardown ตาม scheduler ของ WebView ที่ทดสอบ จากนั้นบังคับตรวจในโปรเซสใหม่อีกครั้ง
 
-ผลที่ตรวจเสร็จและข้อจำกัดแสดงใน [TEST_RESULTS.md](https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/v0.1.1/docs/TEST_RESULTS.md) และ [RAM_CPU_REPORT.md](https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/v0.1.1/docs/RAM_CPU_REPORT.md) พร้อมแหล่งอ้างอิง run/commit ไม่ใช้ตัวเลขจำลองเป็นผลวัดจริง
+การผ่านเงื่อนไขดังกล่าวเป็นหลักฐานของ **ข้อมูลที่มีช่วงให้ระบบบันทึกแล้ว** ไม่ใช่การรับประกันว่าทุก write จะรอดจากการฆ่าโปรเซสทันที, storage eviction, พื้นที่เต็ม หรือการล้างข้อมูลของระบบ/ผู้ใช้
 
-ชุดโหลดหนักใช้หน้าเว็บที่อยู่ในแอป การเปิดหน้าเกมทางการเป็นการตรวจหน้าเดียวและช่วงเริ่มโหลด ส่วนการล็อกอิน เล่นแมตช์ และความต่อเนื่องระยะยาวยังต้องทดสอบเพิ่ม
+Release workflow บังคับใช้หลักฐาน full-suite ของ source ที่เผยแพร่, source migration จาก v0.1.1, package/version/signer continuity และการติดตั้ง **production signed APK** ทับ APK v0.1.1 จริงบน emulator โดยตรวจ marker ผ่าน UI ของเว็บทดสอบที่อยู่ในแอป จำนวนผลทดสอบ Run URL และ SHA256 จริงจะเพิ่มท้ายข้อความนี้โดย workflow หลัง gate ผ่านเท่านั้น
 
-รุ่นนี้มีเฉพาะงาน Adaptive Performance และการแก้ความเสถียรที่ตรวจแล้ว งาน Network Mode จัดไว้สำหรับ v0.1.2 แยกจาก Release นี้
+## ติดตั้ง
 
-## ติดตั้งและอัปเดต
+ดาวน์โหลด `wut-browser-0.1.2.apk` พร้อม `SHA256SUMS` และ `apk-signature.txt` จาก assets ของ Release นี้ ติดตั้งทับแอปเดิมที่ใช้ package และ signing identity เดียวกันเพื่อเก็บข้อมูล ไม่จำเป็นต้องถอนการติดตั้งก่อน
 
-ดาวน์โหลด **`wut-browser-0.1.1.apk`** พร้อม `SHA256SUMS` และ `apk-signature.txt` จาก assets ของ Release นี้ APK ใช้ signing identity เฉพาะ Wut Browser เดียวกับ v0.1.0:
+Public certificate SHA-256:
 
 ```text
-SHA-256 certificate: ed720ec7c91be313ee8ea4bc401e82aa1229abacd2353de7ebea0f49164aed71
+ed720ec7c91be313ee8ea4bc401e82aa1229abacd2353de7ebea0f49164aed71
 ```
 
-ติดตั้งทับรุ่นที่ใช้แพ็กเกจและลายเซ็นเดียวกันเพื่อรักษาข้อมูล ไม่ถอนแอปที่ยังต้องการข้อมูลเดิม APK debug จากเครื่องอื่นอาจใช้ลายเซ็นต่างกัน ระบบ Android จะถามก่อนติดตั้ง ควรอัปเดตหลังจบเกมเพราะการติดตั้งอาจหยุดโปรเซสแอป
+ค่า certificate นี้ระบุตัวผู้เซ็น ไม่ใช่ checksum ของไฟล์ APK Android จะขออนุญาตติดตั้งตามปกติ และการติดตั้งอาจหยุดเกมที่กำลังเปิดอยู่ ควรอัปเดตหลังจบเกม
 
-Signing Key และรหัสผ่านเก็บผ่าน GitHub Secrets ไม่อยู่ใน Repository หรือ assets สาธารณะ
+## ข้อจำกัดที่ยังคงอยู่
 
-## ข้อจำกัดสำคัญ
+- รุ่นนี้เป็น **experimental preview** ยังไม่อ้างความพร้อมแบบ stable หรือการเล่น Wolvesville ครบวงจร
+- Android Wolvesville login, การเล่นแมตช์, เสียง, การกลับเข้าห้องเกมและความต่อเนื่องระยะยาวยังไม่ได้ยืนยันครบถ้วน ผลเก่าที่ถึง Loading sounds ไม่ใช่ผลผ่านการเล่นเกม
+- Manual Proxy เป็นทั้งแอป ไม่ใช่รายแท็บ; ยังไม่รองรับ SOCKS, การกรอกรหัสผ่าน Proxy หรือ PAC override ใน Wut
+- Controlled network fixtures ทดสอบ HTTPS/WSS/TLS และการไม่ fallback จริง แต่ผลไม่ได้ครอบคลุม VPN/PAC/Proxy ทุกยี่ห้อหรือเครือข่ายมือถือจริง ค่า DNS อาจเป็น unavailable/skipped อย่างถูกต้องเมื่อ resolve ที่ Proxy หรือใช้ IP ตรง
+- ชุด Network ใช้ certificate ของ fixture เฉพาะ debug build ที่ opt-in เท่านั้น Release และ debug ปกติไม่บรรจุ fixture trust หรือ private test keys
+- Multi-Profile/การล้างข้อมูลราย Profile ขึ้นกับ WebViewFeature อุปกรณ์ที่ไม่รองรับแสดงข้อจำกัด ไม่จำลองการแยกบัญชี
+- การสร้าง Independent Profile เป็นค่าเริ่มต้นทุกแท็บเป็นงานรุ่นถัดไป; รุ่นนี้ยังใช้วิธีเลือก/สร้าง Profile ที่มีอยู่เดิม
+- Android/WebView สามารถหยุด process/renderer ได้ การกู้คืน Tab/Profile metadata ไม่ใช่การกู้คืน JavaScript heap, SessionStorage หรือ WebSocket เดิม
+- RAM ของ process หลักไม่ใช่ RAM รวมเกม/renderer; ไม่มีคำกล่าวอ้างว่าลด RAM เกมจริงกี่เปอร์เซ็นต์
 
-- การป้องกันแท็บเกมของแอปไม่สามารถรับประกันว่า Android, WebView Renderer หรือเซิร์ฟเวอร์เกมจะไม่ปิดการทำงานหรือการเชื่อมต่อ หากเครื่องไม่พออาจต้องลดจำนวนเกมที่เปิดพร้อมกันเอง
-- RAM/CPU ในหน้าประสิทธิภาพเป็นค่าของ **โปรเซสหลัก** ไม่รวมทุก Renderer และไม่ใช่ RAM ของแต่ละเกม UI frame callback ไม่ใช่ FPS เกม
-- Wut ไม่แก้ JavaScript เกมเพื่อบังคับลดคุณภาพ ให้ใช้เมนูคุณภาพของเว็บไซต์เกมเองเมื่อมี API/ตัวเลือกที่บริการอนุญาต
-- `WebView.onPause()` ไม่รับประกันว่าจะหยุด JavaScript, WebSocket หรือเสียงทั้งหมด ไม่มีการใช้ `pauseTimers()` แบบเหมารวม
-- กู้คืนข้อมูลแท็บ/โปรไฟล์ที่บันทึกได้ ไม่ใช่การกู้คืน JavaScript heap หรือแมตช์เดิม Android ไม่มี public API สำหรับสั่ง flush Local Storage/IndexedDB ทั้งหมดแบบรับประกันก่อนฆ่าโปรเซส
-- การแยกโปรไฟล์ การล้างโปรไฟล์ และการปิดเสียงรายแท็บขึ้นกับ WebViewFeature ที่ผู้ให้บริการรองรับ ไม่มีการทำโปรไฟล์ปลอมเมื่อไม่รองรับ
-- Google/OAuth บางบริการไม่อนุญาต Embedded WebView การเปิดเบราว์เซอร์ภายนอกไม่ย้ายคุกกี้กลับเข้า Wut อัตโนมัติ
-- ยังต้องทดสอบโทรศัพท์สเปกต่ำจริง, การเล่น 30/60/120 นาที, ความร้อน/แบตเตอรี่ระยะยาว, leak analysis, การหลุดและเชื่อมต่อเกมจริง และการยืนยันตัวตนใน Android เพิ่มเติมตามรายงาน
-- ยังไม่มีแอป iOS/iPadOS หรือ Windows
-
-[วิธี Build](https://github.com/thanawutmalirum29-creator/Wut-Browser/tree/v0.1.1#readme) · [นโยบายประสิทธิภาพ](https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/v0.1.1/docs/ADAPTIVE_PERFORMANCE.md) · [ข้อจำกัดทั้งหมด](https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/v0.1.1/docs/LIMITATIONS.md)
+[รายละเอียด Network Mode](https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/v0.1.2/docs/NETWORK_MODE.md) · [ผลทดสอบและข้อจำกัด](https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/v0.1.2/docs/NETWORK_TEST_RESULTS.md) · [สถานะรับช่วง](https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/v0.1.2/PROJECT_STATUS.md)
