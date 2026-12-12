@@ -52,12 +52,23 @@ object SystemFullscreenNotice {
         val retries = JSONArray()
         val actions = JSONArray()
         val captures = JSONObject()
+        val settingReadbacks = JSONArray()
         var reads = 0
         fun setting(): String {
-            val value = device.executeShellCommand(READ_SETTING).trim()
+            val raw = device.executeShellCommand(READ_SETTING)
+            // Remove only the command's terminal line ending, never whitespace
+            // inside the stored value: Android compares "confirmed" exactly.
+            val value = raw.removeSuffix("\n").removeSuffix("\r")
             reads += 1
-            assertTrue("Read-only Android fullscreen confirmation has a known value: $value",
-                value == "null" || value == "confirmed")
+            settingReadbacks.put(JSONObject().put("read", reads).put("rawOutput", raw)
+                .put("normalizedValue", value).put("confirmed", value == "confirmed")
+                .put("elapsedMs", SystemClock.elapsedRealtime() - started))
+            // Android 15 ImmersiveModeConfirmation.loadSetting uses
+            // CONFIRMED.equals(value): null and an empty value are unconfirmed.
+            // Preserve raw output; an empty transport response can never pass the
+            // final exact-confirmed check or replace observing and tapping the OS UI.
+            assertTrue("Read-only Android fullscreen confirmation has a known value; raw=${JSONObject.quote(raw)}",
+                value.isEmpty() || value == "null" || value == "confirmed")
             return value
         }
         val initial = setting()
@@ -72,6 +83,8 @@ object SystemFullscreenNotice {
                     .put("outcome", if (actions.length() == 0) "already_confirmed" else "acknowledged")
                     .put("settingReadCommand", READ_SETTING).put("settingBefore", initial)
                     .put("settingAfter", value).put("settingReadCount", reads).put("settingWritePerformed", false)
+                    .put("settingReadbacks", settingReadbacks)
+                    .put("confirmationSemantics", "only_exact_confirmed_is_confirmed")
                     .put("noticeAbsentAfter", true).put("settingConfirmedBeforeAppAssertions", true)
                     .put("actions", actions).put("actionsReplayed", false).put("captures", captures)
                     .put("observerRetries", retries).put("uiAutomatorIdleTimeoutMs", 1_000)
