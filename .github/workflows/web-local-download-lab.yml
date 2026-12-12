@@ -1,0 +1,211 @@
+name: Local Download Lab qualification
+
+on:
+  push:
+    branches: ['feature/web-local-download-lab']
+    paths: ['web/**', '.github/workflows/web-local-download-lab.yml']
+  pull_request:
+    paths: ['web/**', '.github/workflows/web-local-download-lab.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-local-download-lab-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+    working-directory: web
+
+jobs:
+  host:
+    name: Download and decoded-response contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      WUT_DOWNLOAD_CI_ROOT: ${{ github.workspace }}/evidence/local-download-host
+      WUT_DOWNLOAD_HOST_EVIDENCE: ${{ github.workspace }}/evidence/local-download-host/original
+      WUT_LOCAL_DOWNLOAD_HOST_EVIDENCE: ${{ github.workspace }}/evidence/local-download-host/decoded
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Reserve a fresh evidence parent without precreating harness outputs
+        run: |
+          test ! -e "$WUT_DOWNLOAD_CI_ROOT"
+          mkdir -p "$WUT_DOWNLOAD_CI_ROOT"
+      - name: Install the existing locked dependencies
+        run: npm ci 2>&1 | tee "$WUT_DOWNLOAD_CI_ROOT/npm-ci.txt"
+      - name: Verify the original 33 download input and package contracts
+        run: node experiments/download-manager/test-host.mjs 2>&1 | tee "$WUT_DOWNLOAD_CI_ROOT/original-console.txt"
+      - name: Verify the 16 decoded-response contracts
+        run: node tests/local-runtime-download-contract.mjs 2>&1 | tee "$WUT_DOWNLOAD_CI_ROOT/decoded-console.txt"
+      - name: Preserve original host evidence and exact source provenance
+        if: always()
+        run: |
+          mkdir -p "$WUT_DOWNLOAD_CI_ROOT"
+          git rev-parse HEAD > "$WUT_DOWNLOAD_CI_ROOT/source-sha.txt"
+          git rev-parse HEAD:web > "$WUT_DOWNLOAD_CI_ROOT/web-tree-sha.txt"
+          git rev-parse HEAD:web/experiments > "$WUT_DOWNLOAD_CI_ROOT/experiments-tree-sha.txt"
+          node --version > "$WUT_DOWNLOAD_CI_ROOT/node-version.txt"
+          npm --version > "$WUT_DOWNLOAD_CI_ROOT/npm-version.txt"
+          sha256sum ../.github/workflows/web-local-download-lab.yml > "$WUT_DOWNLOAD_CI_ROOT/workflow-sha256.txt"
+          sha256sum package.json package-lock.json > "$WUT_DOWNLOAD_CI_ROOT/dependency-sha256.txt"
+          sha256sum experiments/download-manager/test-host.mjs experiments/download-manager/model.mjs experiments/wasi-packages/catalog.mjs experiments/wasi-packages/validation.mjs experiments/wasi-packages/packages/hello-1.0.0.wutpkg.json experiments/wasi-packages/packages/hello-2.0.0.wutpkg.json tests/local-runtime-download-contract.mjs > "$WUT_DOWNLOAD_CI_ROOT/source-sha256.txt"
+          git diff --exit-code -- experiments/download-manager experiments/wasi-packages tests/local-runtime-download-contract.mjs package.json package-lock.json ../.github/workflows/web-local-download-lab.yml
+      - name: Upload original host reports even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wut-local-download-host-${{ github.sha }}
+          path: evidence/local-download-host
+          if-no-files-found: error
+          retention-days: 30
+
+  browser:
+    name: Built Download Lab on ${{ matrix.engine }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    env:
+      WUT_DOWNLOAD_CI_ROOT: ${{ github.workspace }}/evidence/local-download-${{ matrix.engine }}
+      WUT_LOCAL_DOWNLOAD_EVIDENCE: ${{ github.workspace }}/evidence/local-download-${{ matrix.engine }}/browser
+      WUT_LOCAL_DOWNLOAD_BASE_DIST: ${{ github.workspace }}/baselines/f1/web/dist
+      WUT_LOCAL_DOWNLOAD_DIST: ${{ github.workspace }}/web/dist
+      WUT_LOCAL_DOWNLOAD_ENGINES: ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Reserve a fresh evidence parent without precreating browser output
+        run: |
+          test ! -e "$WUT_DOWNLOAD_CI_ROOT"
+          mkdir -p "$WUT_DOWNLOAD_CI_ROOT"
+      - name: Install the candidate's locked dependencies
+        run: npm ci 2>&1 | tee "$WUT_DOWNLOAD_CI_ROOT/candidate-npm-ci.txt"
+      - name: Build the actual candidate static application
+        run: npm run build 2>&1 | tee "$WUT_DOWNLOAD_CI_ROOT/candidate-build.txt"
+      - name: Check out the exact qualified f1 source baseline
+        uses: actions/checkout@v4
+        with:
+          ref: 'f99739f58ff2beb8272486852b834b27b738c433'
+          path: baselines/f1
+          persist-credentials: false
+      - name: Rebuild the pinned baseline using its own locked dependencies
+        run: |
+          test "$(git -C ../baselines/f1 rev-parse HEAD)" = 'f99739f58ff2beb8272486852b834b27b738c433'
+          test "$(git -C ../baselines/f1 rev-parse 'HEAD^{tree}')" = 'ad86d1f734474c0168540b5939c17418b5f12b12'
+          npm --prefix ../baselines/f1/web ci 2>&1 | tee "$WUT_DOWNLOAD_CI_ROOT/baseline-npm-ci.txt"
+          npm --prefix ../baselines/f1/web run build 2>&1 | tee "$WUT_DOWNLOAD_CI_ROOT/baseline-build.txt"
+      - name: Require all 54 rebuilt files to equal the actual qualified f1 artifact
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { readFile, writeFile } from 'node:fs/promises';
+          import { join } from 'node:path';
+          import { execFileSync } from 'node:child_process';
+          import { inventory, hash } from './tests/local-runtime-support.mjs';
+          const baseline = process.env.WUT_LOCAL_DOWNLOAD_BASE_DIST;
+          const files = await inventory(baseline);
+          const manifest = JSON.parse(await readFile(join(baseline, 'shell-manifest.json'), 'utf8'));
+          const source = execFileSync('git', ['-C', '../baselines/f1', 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+          const tree = execFileSync('git', ['-C', '../baselines/f1', 'rev-parse', 'HEAD^{tree}'], { encoding: 'utf8' }).trim();
+          assert.equal(source, 'f99739f58ff2beb8272486852b834b27b738c433');
+          assert.equal(tree, 'ad86d1f734474c0168540b5939c17418b5f12b12');
+          assert.equal(manifest.build, 'f1a18ac265fb3e88b4ef7626');
+          assert.equal(files.length, 54);
+          const inventorySha256 = hash(JSON.stringify(files));
+          assert.equal(inventorySha256, '0d99b144a98d332aa0f7e1b17db11f3ef0d43906318c918488be5ce6d05c0d99');
+          const receipt = {
+            schema: 1, status: 'passed',
+            origin: 'Rebuilt pinned source; byte-equivalent to previously downloaded and verified CI artifact. This workflow did not download a Release.',
+            sourceCommit: source, sourceTree: tree, build: manifest.build,
+            qualifiedRunId: 49030758487, qualifiedArtifactId: 16641241867,
+            qualifiedArtifactSha256: 'c77e6089b8c0898fb9cf729e34e8c35bf85fa4a265d648d65bb9bce3c2436113',
+            downloadedRelease: false, inventorySha256, files,
+          };
+          await writeFile(join(process.env.WUT_DOWNLOAD_CI_ROOT, 'baseline-build-verification.json'), JSON.stringify(receipt, null, 2) + '\n', { flag: 'wx' });
+          console.log(JSON.stringify({ status: receipt.status, source, build: manifest.build, files: files.length, inventorySha256, downloadedRelease: false }));
+          NODE
+      - name: Install the selected actual desktop engine
+        run: npx playwright install --with-deps ${{ matrix.engine }} 2>&1 | tee "$WUT_DOWNLOAD_CI_ROOT/browser-install.txt"
+      - name: Verify native transport, explicit actions, manual update and cold offline recovery
+        run: node tests/local-runtime-downloads.mjs 2>&1 | tee "$WUT_DOWNLOAD_CI_ROOT/browser-console.txt"
+      - name: Preserve candidate and baseline source, dependencies and distribution provenance
+        if: always()
+        run: |
+          mkdir -p "$WUT_DOWNLOAD_CI_ROOT"
+          git rev-parse HEAD > "$WUT_DOWNLOAD_CI_ROOT/source-sha.txt"
+          git rev-parse HEAD:web > "$WUT_DOWNLOAD_CI_ROOT/web-tree-sha.txt"
+          git rev-parse HEAD:web/experiments > "$WUT_DOWNLOAD_CI_ROOT/experiments-tree-sha.txt"
+          node --version > "$WUT_DOWNLOAD_CI_ROOT/node-version.txt"
+          npm --version > "$WUT_DOWNLOAD_CI_ROOT/npm-version.txt"
+          sha256sum ../.github/workflows/web-local-download-lab.yml > "$WUT_DOWNLOAD_CI_ROOT/workflow-sha256.txt"
+          sha256sum package.json package-lock.json > "$WUT_DOWNLOAD_CI_ROOT/dependency-sha256.txt"
+          git ls-files -z -- src public scripts tests experiments/download-manager experiments/runtime-library experiments/runtime-coordinator experiments/wasi-packages experiments/wasi-preview1 index.html package.json package-lock.json tsconfig.json vite.config.ts | xargs -0 sha256sum > "$WUT_DOWNLOAD_CI_ROOT/source-sha256.txt"
+          if [ -e ../baselines/f1/.git ]; then
+            git -C ../baselines/f1 rev-parse HEAD > "$WUT_DOWNLOAD_CI_ROOT/baseline-source-sha.txt"
+            git -C ../baselines/f1 rev-parse 'HEAD^{tree}' > "$WUT_DOWNLOAD_CI_ROOT/baseline-source-tree-sha.txt"
+            git -C ../baselines/f1 rev-parse HEAD:web > "$WUT_DOWNLOAD_CI_ROOT/baseline-web-tree-sha.txt"
+            sha256sum ../baselines/f1/web/package.json ../baselines/f1/web/package-lock.json > "$WUT_DOWNLOAD_CI_ROOT/baseline-dependency-sha256.txt"
+            git -C ../baselines/f1 diff --exit-code -- web
+          else
+            printf '%s\n' 'Pinned baseline checkout was not available; this is not a baseline qualification.' > "$WUT_DOWNLOAD_CI_ROOT/baseline-unavailable.txt"
+          fi
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { readFile, readdir, writeFile } from 'node:fs/promises';
+          import { createHash } from 'node:crypto';
+          import { join, relative, sep } from 'node:path';
+          async function inventory(root) {
+            const files = [];
+            async function walk(folder) {
+              for (const entry of await readdir(folder, { withFileTypes: true })) {
+                assert(!entry.isSymbolicLink(), 'distribution must not contain symlinks');
+                const path = join(folder, entry.name);
+                if (entry.isDirectory()) await walk(path);
+                else {
+                  assert(entry.isFile()); const bytes = await readFile(path);
+                  files.push({ path: relative(root, path).split(sep).join('/'), bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') });
+                }
+              }
+            }
+            await walk(root); return files.sort((a, b) => a.path.localeCompare(b.path));
+          }
+          for (const [name, path] of [['candidate', process.env.WUT_LOCAL_DOWNLOAD_DIST], ['baseline', process.env.WUT_LOCAL_DOWNLOAD_BASE_DIST]]) {
+            let result;
+            try {
+              const files = await inventory(path);
+              result = { schema: 1, available: true, files, inventorySha256: createHash('sha256').update(JSON.stringify(files)).digest('hex') };
+            } catch (error) {
+              if (error.code !== 'ENOENT') throw error;
+              result = { schema: 1, available: false, reason: 'Distribution was not available after an earlier failing step; no build or test success is claimed.' };
+            }
+            await writeFile(join(process.env.WUT_DOWNLOAD_CI_ROOT, name + '-distribution.json'), JSON.stringify(result, null, 2) + '\n', { flag: 'wx' });
+          }
+          NODE
+          git diff --exit-code -- src public scripts tests experiments package.json package-lock.json index.html tsconfig.json vite.config.ts ../.github/workflows/web-local-download-lab.yml
+      - name: Upload the original selected-engine evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wut-local-download-${{ matrix.engine }}-${{ github.sha }}
+          path: evidence/local-download-${{ matrix.engine }}
+          if-no-files-found: error
+          retention-days: 30
