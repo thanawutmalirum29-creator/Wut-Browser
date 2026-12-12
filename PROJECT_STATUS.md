@@ -17,7 +17,7 @@
 | Branch งานค้าง | `feature/network-mode-v0.1.2`; รับช่วงจาก `7744c145aafc3a19c9b10705dba7b31fb188da5c` |
 | v0.1.0 / v0.1.1 | เผยแพร่เป็น **prerelease/experimental preview** ทั้งคู่ ไม่ใช่ stable |
 | v0.1.1 APK | มี APK, SHA256SUMS, apk-signature.txt อยู่จริง ไม่ต้องสร้างใหม่ |
-| v0.1.2 | PR #1 รวมเข้า main `6f877da115af4cffaabaad34c58c331fb1c08f8a` แล้ว; PR full CI ผ่าน รอ exact-main CI และ production signed upgrade ก่อนเผยแพร่ |
+| v0.1.2 | PR #1 รวมเข้า main `6f877da115af4cffaabaad34c58c331fb1c08f8a` แล้ว; PR และ exact-main CI ผ่าน; production signed build ผ่าน แต่ UI helper ล้มเหลวก่อน seed ใน release gate ยังไม่เผยแพร่ กำลังแก้ harness และต้องรัน exact-source CI/gate ใหม่ |
 | Pull requests เมื่อรับช่วง | ไม่มี |
 | Independent Tab Session ค่าเริ่มต้น | กำลังเตรียมงานย่อยใน checkout/branch แยก `feature/independent-sessions-v0.1.3`; ยังไม่รวม main หรือเผยแพร่; รุ่นเดิมยังเป็น Multi-Profile แบบเลือกใช้ |
 | Web Edition / Cloudflare | ยังไม่ได้เริ่มพัฒนา/Deploy |
@@ -59,17 +59,28 @@
 
 เก็บรอบล้มเหลวเดิม [48979891971](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48979891971) / [48979956492](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48979956492) ไว้ในประวัติ ปัญหาเป็นการเลื่อนของ harness ที่อ้าง view เก่า/กลับทิศทางจาก boolean ที่ไม่ยืนยันขอบเขตหน้าจอ แก้ด้วย hierarchy และ bounds สด ตรวจการเคลื่อนจริงและการนิ่งของข้อความ คง assertions ทุกข้อ ไม่ได้นับรอบล้มเหลวเป็นผลผ่าน
 
-กำลังรัน [exact-main CI 48982640917](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48982640917), event `workflow_dispatch`, full suite (ไม่ใช่ migration-only) และเปิด official-page smoke หนึ่งครั้งแยกจากผลทดสอบควบคุม Auto-push run ถูกแทนผ่าน concurrency ของ main ตามเดิม ห้ามใช้ PR evidence แทน exact-source release gate
+ตรวจผ่านแล้ว [exact-main CI 48982640917](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48982640917), event `workflow_dispatch`, full suite (ไม่ใช่ migration-only) และเปิด official-page smoke หนึ่งครั้งแยกจากผลทดสอบควบคุม Auto-push run ถูกแทนผ่าน concurrency ของ main ตามเดิม ห้ามใช้ PR evidence แทน exact-source release gate
 
-ขั้นตอนถัดไป: ตรวจ exact-main artifact → สั่ง Signed Android release พร้อม run ID นี้เมื่อผ่านจริง → ตรวจ production signed install-r/checksum/signer → เผยแพร่ preview v0.1.2 → รวมและทดสอบงาน Independent Session รุ่นถัดไป
+### Production release gate รอบแรกและงานแก้
+
+[Signed release 48984193061](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48984193061), source `6f877da`, รับ exact-main evidence `48982640917` ผ่าน สร้าง signed APK, package/version/checksum/production signer และ absence of test trust ผ่าน แต่หยุดก่อน seed ที่การอ่าน accessibility ครั้งแรก (`app_process` exit 137, `Killed`) จึงไม่มี seed/preflight/install-r result และ **ไม่ได้เผยแพร่ v0.1.2**
+
+- Failure capture ถัดมาอ่าน hierarchy และ screenshot ได้จริง จึงไม่ใช่หลักฐานว่า shell helper ใช้งานไม่ได้ทั้งหมด แต่รอบแรกไม่เก็บ Java stack/logcat จึงยังระบุ exception ต้นเหตุแน่ชัดไม่ได้
+- AOSP `RuntimeInit.KillApplicationHandler` สามารถ kill process เมื่อมี uncaught Java exception ได้; exit 137 เพียงอย่างเดียวจึงไม่ยืนยัน OOM
+- แก้ harness ให้จับ Throwable และรายงาน stderr/nonzero, รอเงื่อนไข active accessibility root ที่มองเห็นและมี bounds จริงในขอบเขต 5 วินาที, เก็บ first-failure logcat โดยคง nonce/selected fixture/complete four-store assertions ทั้งหมด
+- ภาพ failure พบหน้า Security Check ของเว็บไซต์ทางการ แม้สั่งปิด Wi-Fi/data แล้ว จึงเพิ่ม normal airplane-mode settings และตรวจ `Active default network: none` ให้สำเร็จก่อนเปิด APK รุ่นเดิม ไม่มีการโต้ตอบกับ challenge
+- Candidate ของรอบล้มเหลว SHA256 `0c1e9e9d5351965ec5c102a6af08605cdd4ce1cf2459f2a56efc8d4b015c43b2` เป็น artifact สำหรับตรวจสอบ ไม่ใช่ APK ที่ปล่อยแล้ว
+- Java/D8 ของ helper ที่แก้คอมไพล์ผ่านในเครื่อง แต่ runtime และการอัปเดต signed APK ยังต้องผ่าน gate จริง
+
+ขั้นตอนถัดไป: บันทึกเฉพาะ harness/เอกสารแก้ v0.1.2 → รัน full CI ของ main SHA ใหม่ → ตรวจ artifact → สั่ง Signed Android release อีกครั้ง → ผ่าน production signed install-r/checksum/signer จึงเผยแพร่ preview → กลับไปทดสอบ Independent Session รุ่นถัดไป
 
 ## งานย่อยคู่ขนานที่แยกจาก v0.1.2
 
 `feature/independent-sessions-v0.1.3` เริ่มจาก main `6f877da`; ยังไม่รวม main/เผยแพร่ งานเตรียมใน checkout แยกไม่แก้ source ของ release ที่รอ CI:
 
-- กำลังปรับ default new-tab profile, durable tab/profile mapping, retained closed profiles และ operation journal ของ scoped clear/delete
-- UI กำลังเพิ่มชื่อแท็บ, เปิดโปรไฟล์คืน, สถานะการบันทึก/ล้าง/รอลบ และทางเลือกใช้ Default ร่วมกันอย่างชัดเจนเมื่อ provider ไม่รองรับ
-- กำลังปรับ tests เดิมให้แยก shared-Default control จากการพิสูจน์ independent profile จริง ยังไม่มี device-pass ของรุ่นใหม่นี้
+- พัฒนา default new-tab profile, durable tab/profile mapping, retained closed profiles และ operation journal ของ scoped clear/delete แล้วใน Branch แยก; ยังรอ device acceptance
+- UI เพิ่มชื่อแท็บ, เปิดโปรไฟล์คืน, สถานะการบันทึก/ล้าง/รอลบ, หน้าหยุดเมื่ออ่าน metadata ไม่ได้ และทางเลือกใช้ Default ร่วมกันอย่างชัดเจนเมื่อ provider ไม่รองรับแล้ว
+- ปรับ tests เดิมให้แยก shared-Default control จาก independent profile จริง และเพิ่ม encrypted-wire journal/migration tests 6 รายการ; local compilation, JVM 37/37 และ lint 0 errors/35 warnings/1 hint ผ่าน ชุด Android tests คอมไพล์แล้วแต่ยังไม่ได้รันบนอุปกรณ์สำหรับ source ใหม่นี้
 - Web Edition ยังไม่เริ่ม source/build/deploy; เตรียม toolchain และตรวจข้อจำกัดด้วย owned loopback fixture เท่านั้น: Chromium headless shell151.0.7922.34 กับ Playwright Firefox153.0 ผ่าน 34 assertions ต่อ engine ว่าสองแท็บใน context เดียวแชร์ Cookies/localStorage/IndexedDB/CacheStorage แต่แยก SessionStorage ผลนี้ไม่ใช่ isolation support ของผลิตภัณฑ์
 - Chrome Cloud Browser เปิด Wolvesville ทางการหนึ่งครั้งและแสดงหน้าข้อตกลง/การยินยอมแล้ว ยังไม่ได้ยอมรับข้อตกลง, Login หรือเล่นเกม; ไม่ใช้ผลนี้ประกาศว่าเล่นได้ครบ
 
@@ -104,3 +115,16 @@ CacheStorage/ข้อมูลเว็บอยู่ภายใต้นโ�
 ## วิธีรับช่วงต่อ
 
 อ่านไฟล์นี้กับ `docs/NETWORK_TEST_RESULTS.md`, `docs/TEST_RESULTS.md`, `docs/TEST_PLAN.md`, `docs/UPDATES.md` แล้วตรวจ remote branch/head และ Actions ใหม่ก่อนแก้ไข เก็บหลักฐาน failure ไว้ ใช้ fixture ในเครื่องสำหรับการทดสอบซ้ำ ห้ามบันทึก token, cookies, password หรือ signing material ในเอกสาร/artifact สาธารณะ
+
+
+## Checkpoint งานโปรไฟล์แยก (Branch รุ่นถัดไป)
+
+12 ธันวาคม 2026 เวลา 21:31 น. Asia/Bangkok — Branch `feature/independent-sessions-v0.1.3`, checkpoint โค้ดหลัก `a117d18946c00c63c2115fc40e9b73b44ee0132c`:
+
+- เผยแพร่ source ของ default independent profile, durable operation journal, scoped clear/delete, retained profiles, UI และ legacy-test adaptations บน Branch จริงแล้ว ยังไม่รวม main หรือเผยแพร่รุ่นใหม่
+- Build ของโค้ดและชุด instrumentation ใหม่ผ่านจริง (14:28:40–14:30:36 UTC): Debug APK, instrumentation APK, lint 0 errors/35 warnings/1 hint; ตรวจ packaging ปกติแล้วไม่มี fixture CA/config/private keys
+- APK ที่ทดสอบ compile รอบนี้ยังใช้ 0.1.2/code 3 จึงเป็น development build เท่านั้น ไม่ใช่ APK ของ Release v0.1.2 และไม่ใช่ Release v0.1.3
+- เพิ่มเว็บทดสอบ origin เดียวและ Service Worker จริงสำหรับ 2/4/8 profiles, synthetic login/logout, lifecycle, game protection, scoped clear และ loaded-profile deletion; instrumentation ใหม่คอมไพล์แล้ว แต่ยังไม่ได้รันบน Emulator
+- เพิ่ม protocol แยก 8 profiles (7 เปิด + 1 ปิดเก็บไว้), code 4 seed → fresh-process preflight → code 5 install-r; ตรวจ 5 persistent stores, pending deletion แบบระบุ ID และคง native profile ที่ไม่อยู่ใน registry ไม่ใช้ broad cleanup
+- ไม่มีการรับประกัน SessionStorage/document/WebSocket หลัง process restart และไม่มีผลผ่านด้านเกมจริงหรือ performance benefit ของรุ่นใหม่
+- งานถัดไปหลัง v0.1.2 เผยแพร่: ตั้ง version 0.1.3/code 4, canonical provider ที่รองรับ scoped clear, API35 regression, full runtime/upgrade evidence, production signed update และ Release preview เมื่อ gate ผ่าน
