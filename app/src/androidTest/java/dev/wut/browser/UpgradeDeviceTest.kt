@@ -11,6 +11,7 @@ import dev.wut.browser.core.BrowserSettings
 import dev.wut.browser.core.BrowserSnapshot
 import dev.wut.browser.core.BrowserTab
 import dev.wut.browser.core.Favorite
+import dev.wut.browser.core.PerformanceMode
 import dev.wut.browser.core.TEST_URL
 import dev.wut.browser.data.SessionStore
 import dev.wut.browser.engine.BrowserEngine
@@ -25,7 +26,7 @@ import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Two phases orchestrated by scripts/upgrade-device-test.sh across an actual adb install -r. */
+/** Seed, fresh-process preflight, then verification across an actual adb install -r. */
 @RunWith(AndroidJUnit4::class)
 class UpgradeDeviceTest {
     private val context: Context get() = ApplicationProvider.getApplicationContext()
@@ -35,17 +36,23 @@ class UpgradeDeviceTest {
     @Test fun seedUpgradeData() {
         assumeTrue("Run through upgrade-device-test.sh", phase() == "seed")
         val marker = "upgrade-${UUID.randomUUID()}"
-        SessionStore(context).save(BrowserSnapshot(
-            tabs = listOf(BrowserTab(id = tabId, url = TEST_URL, title = "Upgrade fixture", pinned = true, keepAlive = true)),
+        val store = SessionStore(context)
+        store.save(BrowserSnapshot(
+            tabs = listOf(BrowserTab(id = tabId, url = TEST_URL, title = "Upgrade fixture", pinned = true, keepAlive = true, isGame = true)) +
+                (1..7).map { BrowserTab(id = "restore-metadata-$it", url = TEST_URL, title = "Deferred fixture $it") },
             selectedTabId = tabId,
             favorites = listOf(Favorite("upgrade-favorite", "Upgrade fixture", TEST_URL)),
-            settings = BrowserSettings(theme = "light", language = "en", keepScreenOn = true),
+            settings = BrowserSettings(theme = "light", language = "en", keepScreenOn = true,
+                performanceMode = PerformanceMode.CUSTOM, customResidentCap = 3,
+                reduceBrowserEffects = true, prefer60HzDisplay = true),
         ))
+        assertTrue("Upgrade seed metadata durably saved", store.awaitIdle())
         var profile = "Default"
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             lateinit var engine: BrowserEngine
-            scenario.onActivity {
-                engine = it.engine
+            scenario.onActivity { engine = it.engine }
+            waitFor("Upgrade seed session startup completed") { main { engine.sessionReady } }
+            main {
                 if (engine.multiProfileSupported) {
                     profile = requireNotNull(engine.createProfile("Upgrade profile", 0xFF006A6A))
                     assertTrue(engine.assignProfile(tabId, profile))
@@ -62,6 +69,7 @@ class UpgradeDeviceTest {
             SystemClock.sleep(10_000)
             main { engine.persistNow() }
         }
+        assertTrue("Upgrade seed final checkpoint completed", store.awaitIdle())
         checkpoint.writeText(JSONObject().put("marker", marker).put("profile", profile)
             .put("oldVersionCode", installedVersionCode()).put("oldVersionName", BuildConfig.VERSION_NAME).toString())
     }
@@ -76,6 +84,61 @@ class UpgradeDeviceTest {
         assertPersistentData(requireUpgrade = false)
     }
 
+    @Test fun verifyBaselineSourceMigration() {
+        assumeTrue("Run through source-migration-device-test.sh", phase() == "source-migration")
+        assertTrue("Baseline checkpoint survives package replacement", checkpoint.exists())
+        val previous = JSONObject(checkpoint.readText())
+        assertEquals("The pinned baseline version was actually seeded", "0.1.0", previous.getString("oldVersionName"))
+        assertEquals(1L, previous.getLong("oldVersionCode"))
+        assertEquals("Adaptive v0.1.1 was actually installed", "0.1.1", BuildConfig.VERSION_NAME)
+        assertEquals(2L, installedVersionCode())
+        val store = SessionStore(context)
+        val snapshot = store.load()
+        assertNull("Existing encrypted metadata remains readable", store.storageError)
+        val tab = snapshot.tabs.single()
+        assertEquals(tabId, tab.id)
+        assertEquals(TEST_URL, tab.url)
+        assertEquals(previous.getString("profile"), tab.profileId)
+        assertTrue(tab.pinned)
+        assertTrue(tab.keepAlive)
+        assertFalse("Previously unmarked local fixture defaults to an ordinary tab", tab.isGame)
+        assertEquals("light", snapshot.settings.theme)
+        assertEquals("Existing explicit English preference is preserved", "en", snapshot.settings.language)
+        assertTrue(snapshot.settings.keepScreenOn)
+        assertEquals("Existing explicit performance mode is preserved", PerformanceMode.BALANCED, snapshot.settings.performanceMode)
+        assertEquals("Missing new custom cap uses its documented default", 4, snapshot.settings.customResidentCap)
+        assertFalse(snapshot.settings.reduceBrowserEffects)
+        assertFalse(snapshot.settings.prefer60HzDisplay)
+        assertTrue(snapshot.favorites.any { it.id == "upgrade-favorite" && it.url == TEST_URL })
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            lateinit var engine: BrowserEngine
+            scenario.onActivity { engine = it.engine }
+            waitFor("Migrated session startup completed") { main { engine.sessionReady } }
+            main { engine.selectTab(tabId) }
+            ready(engine)
+            if (main { engine.multiProfileSupported }) {
+                assertEquals(previous.getString("profile"),
+                    main { androidx.webkit.WebViewCompat.getProfile(requireNotNull(engine.webView(tabId))).name })
+            }
+            js(engine, "window.__migrationRead = null; window.fixtureStorage.read().then(r => window.__migrationRead = r); 'started'")
+            waitFor("Migrated profile storage read") { js(engine, "window.__migrationRead !== null") == "true" }
+            val storage = JSONObject(js(engine, "window.__migrationRead"))
+            File(context.filesDir, "source-migration-observations.json").writeText(JSONObject()
+                .put("storage", storage).put("profile", tab.profileId)
+                .put("beforeVersionCode", previous.getLong("oldVersionCode"))
+                .put("afterVersionCode", installedVersionCode()).put("afterVersionName", BuildConfig.VERSION_NAME)
+                .put("language", snapshot.settings.language).put("performanceMode", snapshot.settings.performanceMode.name)
+                .put("customResidentCap", snapshot.settings.customResidentCap)
+                .put("reduceBrowserEffects", snapshot.settings.reduceBrowserEffects)
+                .put("prefer60HzDisplay", snapshot.settings.prefer60HzDisplay).put("isGame", tab.isGame)
+                .put("timestampEpochMs", System.currentTimeMillis()).toString(2))
+            for (field in listOf("local", "cookie", "indexed", "cache")) {
+                assertEquals("$field survives the actual source-version migration", previous.getString("marker"), storage.optString(field))
+            }
+        }
+        assertTrue("Migrated metadata checkpoint completed", store.awaitIdle())
+    }
+
     private fun assertPersistentData(requireUpgrade: Boolean) {
         assertTrue("Seed phase checkpoint survives installation", checkpoint.exists())
         val state = JSONObject(checkpoint.readText())
@@ -86,14 +149,24 @@ class UpgradeDeviceTest {
         assertEquals(state.getString("profile"), tab.profileId)
         assertTrue(tab.pinned)
         assertTrue(tab.keepAlive)
+        assertTrue(tab.isGame)
+        assertEquals(8, snapshot.tabs.size)
         assertEquals("light", snapshot.settings.theme)
         assertEquals("en", snapshot.settings.language)
         assertTrue(snapshot.settings.keepScreenOn)
+        assertEquals(PerformanceMode.CUSTOM, snapshot.settings.performanceMode)
+        assertEquals(3, snapshot.settings.customResidentCap)
+        assertTrue(snapshot.settings.reduceBrowserEffects)
+        assertTrue(snapshot.settings.prefer60HzDisplay)
         assertTrue(snapshot.favorites.any { it.id == "upgrade-favorite" })
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             lateinit var engine: BrowserEngine
-            scenario.onActivity { engine = it.engine; engine.selectTab(tabId) }
+            scenario.onActivity { engine = it.engine }
+            waitFor("Upgrade restored session startup completed") { main { engine.sessionReady } }
+            main { engine.selectTab(tabId) }
             ready(engine)
+            assertEquals("Only selected restored tab creates a WebView", 1, main { engine.webViewCount })
+            assertEquals("Other restored tabs remain metadata only", 7, main { engine.deferredTabs.size })
             if (main { engine.multiProfileSupported }) {
                 assertEquals("Actual WebView profile must match persisted profile", state.getString("profile"),
                     main { androidx.webkit.WebViewCompat.getProfile(requireNotNull(engine.webView(tabId))).name })
@@ -129,6 +202,9 @@ class UpgradeDeviceTest {
 
     private fun ready(engine: BrowserEngine) {
         main { engine.webView(tabId) }
+        waitFor("Upgrade asynchronous restore completed") {
+            main { tabId !in engine.restoringTabIds && engine.webView(tabId) != null }
+        }
         waitFor("Upgrade fixture ready") { js(engine, "typeof window.fixtureStorage === 'object'") == "true" }
     }
 

@@ -1,22 +1,30 @@
 package dev.wut.browser
 
 import android.content.Context
+import android.net.Uri
 import android.os.Debug
 import android.os.Process
 import android.os.SystemClock
 import android.webkit.WebView
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
 import dev.wut.browser.core.BrowserSnapshot
+import dev.wut.browser.core.BrowserSettings
 import dev.wut.browser.core.BrowserTab
 import dev.wut.browser.core.DEFAULT_PROFILE
 import dev.wut.browser.core.TEST_URL
+import dev.wut.browser.core.PerformanceMode
 import dev.wut.browser.core.TabLifecycle
 import dev.wut.browser.data.SessionStore
 import dev.wut.browser.engine.BrowserEngine
+import dev.wut.browser.engine.BrowserHost
 import java.io.File
 import java.util.UUID
 import java.util.concurrent.CountDownLatch
@@ -43,18 +51,23 @@ class BrowserDeviceTest {
     private val seed = "fixture-seed"
 
     @Before fun prepareControlledSession() {
-        SessionStore(context).save(BrowserSnapshot(
+        val store = SessionStore(context)
+        store.save(BrowserSnapshot(
             tabs = listOf(BrowserTab(id = seed, url = TEST_URL, title = "Controlled test")),
             selectedTabId = seed,
+            settings = BrowserSettings(performanceMode = PerformanceMode.CUSTOM, customResidentCap = 8),
         ))
+        assertTrue("Initial encrypted session checkpoint completed", store.awaitIdle())
         scenario = ActivityScenario.launch(MainActivity::class.java)
         scenario.onActivity { engine = it.engine }
+        waitFor("Encrypted session startup completed") { main { engine.sessionReady } }
         main { engine.selectTab(seed); engine.webView(seed) }
         ready(seed)
     }
 
     @After fun finish() {
         if (::scenario.isInitialized) scenario.close()
+        assertTrue("Final encrypted session checkpoint completed", SessionStore(context).awaitIdle())
     }
 
     @Test fun oneTwoFourEightTabsAndOneHundredSwitchesRetainWebViewsAndDocuments() {
@@ -82,6 +95,9 @@ class BrowserDeviceTest {
                 .put("elapsedMs", elapsed).put("appProcessCpuMs", cpu)
                 .put("appProcessCpuPercentOneCore", 100.0 * cpu / elapsed.coerceAtLeast(1))
                 .put("appProcessPssKb", memory.totalPss)
+                .put("performanceMode", "CUSTOM").put("requestedResidentCap", 8)
+                .put("measuredPressure", main { engine.adaptiveState.pressure.name })
+                .put("effectiveResidentCap", main { engine.resourceGuidance.residentCap })
                 .put("scope", "App/instrumentation process only; excludes out-of-process WebView renderers"))
         }
         record("tabs_and_switches", JSONObject().put("status", "passed").put("samples", metrics))
@@ -118,8 +134,20 @@ class BrowserDeviceTest {
         ids.forEach(::ready)
         val views = main { ids.associateWith { engine.webView(it) } }
         val documents = ids.associateWith { javascript(it, "window.fixtureInstanceId") }
+        val visibility = JSONArray()
         for (count in listOf(1, 2, 4, 2, 1)) {
-            main { engine.setVisibleTabs(ids.take(count)) }
+            main {
+                val previous = engine.visibleIds.toSet()
+                val budget = engine.resourceGuidance.maxVisiblePanes
+                engine.setVisibleTabs(ids.take(count))
+                if (count > previous.size && count > budget) {
+                    assertEquals("Budget-gated expansion must retain the existing panes", previous, engine.visibleIds)
+                } else {
+                    assertEquals("Admitted pane count must match the request", count, engine.visibleIds.size)
+                }
+                visibility.put(JSONObject().put("requested", count).put("visible", engine.visibleIds.size)
+                    .put("measuredPaneBudget", budget))
+            }
             for (id in ids) assertSame(views[id], main { engine.webView(id) })
         }
         scenario.onActivity { engine.updateSettings(engine.settings.copy(orientation = "landscape")); it.applyWindowPreferences() }
@@ -136,7 +164,8 @@ class BrowserDeviceTest {
             assertEquals(documents[id], javascript(id, "window.fixtureInstanceId"))
         }
         record("split_and_rotation", JSONObject().put("status", "passed")
-            .put("scope", "Engine visibility and Activity orientation; not a four-pane visual assertion"))
+            .put("visibility", visibility)
+            .put("scope", "Engine visibility, adaptive expansion gates and Activity orientation; a gated four-pane request is not a four-pane pass"))
     }
 
     @Test fun clearingOneProfilePreservesAnotherProfilesStorageAndDocument() {
@@ -157,6 +186,7 @@ class BrowserDeviceTest {
         main { engine.clearProfile(profileA) { cleared.set(it); complete.countDown() } }
         assertTrue("Profile deletion callback timed out", complete.await(30, TimeUnit.SECONDS))
         assertTrue("Profile data deletion succeeded", cleared.get())
+        main { assertTrue("Cleared profile requires an explicit reload", engine.loadDeferredTab(a)) }
         ready(a)
         for (id in listOf(a, b)) {
             javascript(id, "window.__clearRead = null; window.fixtureStorage.read().then(r => window.__clearRead = r); 'started'")
@@ -175,7 +205,7 @@ class BrowserDeviceTest {
     }
 
     @Test fun backgroundResumeAndMemoryPressureDoNotUnloadVisibleOrProtectedTabs() {
-        val protected = main { engine.addTab(TEST_URL) }
+        val protected = main { engine.addTab(TEST_URL, isGame = true) }
         ready(protected)
         main { engine.toggleKeepAlive(protected); engine.selectTab(seed) }
         val seedView = main { engine.webView(seed) }
@@ -189,7 +219,7 @@ class BrowserDeviceTest {
         assertEquals(document, javascript(seed, "window.fixtureInstanceId"))
         assertNotEquals(TabLifecycle.Unloaded, main { engine.tabs.first { it.id == seed }.state })
         record("background_and_memory_pressure", JSONObject().put("status", "passed")
-            .put("scope", "Synthetic Android trim callback, not an actual OS low-memory kill"))
+            .put("scope", "Synthetic Android trim callback; protected fixture explicitly marked as a game; not an actual OS low-memory kill"))
     }
 
     @Test fun metadataRestoresAfterActivityRecreationWithSameProfileAndTabSettings() {
@@ -198,6 +228,7 @@ class BrowserDeviceTest {
         main { engine.togglePin(extra); engine.toggleKeepAlive(extra) }
         scenario.recreate()
         scenario.onActivity { engine = it.engine }
+        waitFor("Recreated session startup completed") { main { engine.sessionReady } }
         val restored = main { engine.tabs.firstOrNull { it.id == extra } }
         assertNotNull(restored)
         assertTrue(restored!!.pinned)
@@ -240,8 +271,131 @@ class BrowserDeviceTest {
             .put("scope", "Engine WebView ownership count; a long-running heap leak analysis is still required"))
     }
 
+    @Test fun canceledFilePickerReturnsNullAfterDurableCheckpointWithoutReloadingThePage() {
+        val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        val original = main { engine.webView(seed) }
+        val document = javascript(seed, "window.fixtureInstanceId")
+        val callback = watchFileCallback()
+        main { engine.togglePin(seed) }
+        try {
+            tapFixtureFileInput(device)
+            waitFor("System file picker opened") { pickerIsVisible(device) }
+            capturePicker(device, "cancel-open")
+            val saved = SessionStore(context).load()
+            assertTrue("Tab changes were durably saved before leaving the app", saved.tabs.first { it.id == seed }.pinned)
+            repeat(3) {
+                if (callback.first.count > 0) {
+                    device.pressBack()
+                    callback.first.await(2, TimeUnit.SECONDS)
+                }
+            }
+            assertTrue("Cancel returns the pending WebView callback", callback.first.await(10, TimeUnit.SECONDS))
+            assertNull("Cancel must not grant any content URI", callback.second.get())
+            waitFor("Browser returned after cancel") { device.currentPackageName == context.packageName }
+            assertFalse(main { engine.savingForExternal })
+            assertSame(original, main { engine.webView(seed) })
+            assertEquals(document, javascript(seed, "window.fixtureInstanceId"))
+            assertEquals("0", javascript(seed, "document.getElementById('upload').files.length"))
+            record("file_picker_cancel", JSONObject().put("status", "passed")
+                .put("scope", "Real fixture input gesture, system picker, encrypted checkpoint and null cancellation callback"))
+        } finally {
+            capturePicker(device, "cancel-final")
+        }
+    }
+
+    @Test fun selectingControlledDownloadReturnsAContentUriAndTheFixtureFilename() {
+        assumeTrue("Controlled file is seeded only by scripts/device-tests.sh",
+            InstrumentationRegistry.getArguments().getString("wutUploadFixture") == "true")
+        val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        val callback = watchFileCallback()
+        val document = javascript(seed, "window.fixtureInstanceId")
+        try {
+            tapFixtureFileInput(device)
+            waitFor("System picker opened for fixture selection") { pickerIsVisible(device) }
+            capturePicker(device, "select-open")
+            // ACTION_GET_CONTENT may first expose Android's app chooser on a fresh emulator.
+            waitFor("Documents UI or Files app choice appeared") {
+                device.currentPackageName.orEmpty().endsWith("documentsui") || device.findObject(By.text("Files")) != null
+            }
+            val filesApp = device.findObject(By.text("Files"))
+            if (device.currentPackageName == "android" && filesApp != null) filesApp.click()
+            waitFor("Documents UI opened") { device.currentPackageName.orEmpty().endsWith("documentsui") }
+            if (device.findObject(By.text("wut-upload-fixture.txt")) == null) {
+                val roots = device.findObject(By.desc("Show roots")) ?: device.findObject(By.desc("Navigate up"))
+                if (roots != null) roots.click()
+                waitFor("Downloads root available") { device.findObject(By.text("Downloads")) != null }
+                device.findObject(By.text("Downloads")).click()
+            }
+            waitFor("Owned fixture appears in Downloads") { device.findObject(By.text("wut-upload-fixture.txt")) != null }
+            device.findObject(By.text("wut-upload-fixture.txt")).click()
+            if (!callback.first.await(2, TimeUnit.SECONDS)) {
+                val confirm = device.findObject(By.text("OPEN")) ?: device.findObject(By.text("SELECT"))
+                confirm?.click()
+            }
+            assertTrue("Selected file returned to the WebView", callback.first.await(15, TimeUnit.SECONDS))
+            val uris = requireNotNull(callback.second.get())
+            assertEquals(1, uris.size)
+            assertEquals("content", uris.single().scheme)
+            waitFor("Controlled filename appears in the page") {
+                javascript(seed, "document.getElementById('file-result').textContent.includes('wut-upload-fixture.txt')") == "true"
+            }
+            assertEquals(document, javascript(seed, "window.fixtureInstanceId"))
+            assertEquals("1", javascript(seed, "document.getElementById('upload').files.length"))
+            record("file_picker_selection", JSONObject().put("status", "passed")
+                .put("scope", "One host-seeded synthetic Downloads file selected through Android UI; local fixture displayed its filename; no contents transmitted"))
+        } finally {
+            capturePicker(device, "select-final")
+        }
+    }
+
+    private fun watchFileCallback(): Pair<CountDownLatch, AtomicReference<Array<Uri>?>> {
+        val complete = CountDownLatch(1)
+        val received = AtomicReference<Array<Uri>?>(null)
+        main {
+            val original = requireNotNull(engine.host)
+            engine.host = object : BrowserHost by original {
+                override fun onFileChooser(tabId: String, callback: ValueCallback<Array<Uri>>, params: WebChromeClient.FileChooserParams): Boolean {
+                    return original.onFileChooser(tabId, ValueCallback { uris ->
+                        received.set(uris)
+                        callback.onReceiveValue(uris)
+                        complete.countDown()
+                    }, params)
+                }
+            }
+        }
+        return complete to received
+    }
+
+    @Suppress("DEPRECATION")
+    private fun tapFixtureFileInput(device: UiDevice) {
+        javascript(seed, "document.getElementById('upload').scrollIntoView({block:'center'}); true")
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+        val center = JSONObject(javascript(seed,
+            "(() => { const r = document.getElementById('upload').getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2}; })()"))
+        val point = main {
+            val view = requireNotNull(engine.webView(seed))
+            val origin = IntArray(2).also(view::getLocationOnScreen)
+            (origin[0] + center.getDouble("x") * view.scale).toInt() to
+                (origin[1] + center.getDouble("y") * view.scale).toInt()
+        }
+        assertTrue("A real user gesture reaches the owned fixture input", device.click(point.first, point.second))
+    }
+
+    private fun capturePicker(device: UiDevice, label: String) {
+        runCatching { device.takeScreenshot(File(context.filesDir, "picker-$label.png")) }
+        runCatching { device.dumpWindowHierarchy(File(context.filesDir, "picker-$label.xml")) }
+    }
+
+    private fun pickerIsVisible(device: UiDevice): Boolean = device.currentPackageName?.let {
+        it == "android" || it.endsWith("documentsui")
+    } == true
+
     private fun ready(id: String) {
+        waitFor("Session ready before page lookup") { main { engine.sessionReady } }
         main { engine.webView(id) }
+        waitFor("Asynchronous view restoration completed for $id") {
+            main { id !in engine.restoringTabIds && engine.webView(id) != null }
+        }
         waitFor("Controlled page loaded for $id") {
             javascript(id, "document.readyState === 'complete' && typeof window.fixtureInstanceId === 'string'") == "true"
         }
