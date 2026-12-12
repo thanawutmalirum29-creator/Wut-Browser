@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       real_game_smoke:
-        description: 'Open one official Wolvesville page for visual review; no login or gameplay'
+        description: 'Open one official Wolvesville page plus one TLS-only diagnostic; no login or gameplay'
         type: boolean
         required: false
         default: false
@@ -43,7 +43,9 @@ jobs:
       - name: Install pinned Android platform
         run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
       - name: Build and verify
-        run: ./gradlew --no-daemon --console=plain :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest
+        run: |
+          ./gradlew --no-daemon --console=plain :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest
+          python3 scripts/verify-network-fixture-packaging.py app/build/outputs/apk/debug/app-debug.apk --expect-fixtures no --test-apk app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
       - name: Upload build reports and test-installable APK
         if: always()
         uses: actions/upload-artifact@v4

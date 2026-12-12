@@ -77,6 +77,7 @@ jobs:
         run: |
           ./gradlew --no-daemon --console=plain :core:test :app:testDebugUnitTest :app:lintRelease :app:assembleRelease
           mkdir -p distribution
+          python3 scripts/verify-network-fixture-packaging.py app/build/outputs/apk/release/app-release.apk --expect-fixtures no > distribution/production-network-security.json
           cp app/build/outputs/apk/release/app-release.apk "distribution/wut-browser-${RELEASE_TAG#v}.apk"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "distribution/wut-browser-${RELEASE_TAG#v}.apk" > distribution/apk-signature.txt
           python3 scripts/verify-release-version.py "${RELEASE_TAG#v}" app/build/outputs/apk/release/output-metadata.json
