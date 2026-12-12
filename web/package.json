@@ -7,9 +7,10 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "typecheck": "tsc --noEmit",
-    "test": "npm run test:storage && npm run test:pwa && npm run test:browser",
+    "test": "npm run test:storage && npm run test:pwa && npm run test:hosting && npm run test:browser",
     "test:storage": "node tests/storage.mjs",
     "test:pwa": "node tests/pwa-lifecycle.mjs",
+    "test:hosting": "node tests/hosting.mjs",
     "test:browser": "node tests/browser.mjs",
     "build": "tsc --noEmit && vite build && node scripts/build-shell.mjs",
     "preview": "vite preview --host 127.0.0.1"

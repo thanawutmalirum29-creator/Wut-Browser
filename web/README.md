@@ -49,7 +49,7 @@ npx playwright install --with-deps chromium firefox
 npm test
 ```
 
-`test:storage` exercises actual IndexedDB races and preservation; `test:pwa` exercises real worker installation, failed/held downloads, manual activation and existing clients; `test:browser` drives the actual application. They use disposable profiles and loopback fixtures. No public-game stress or automated gameplay is performed. Executable overrides `WUT_TEST_CHROMIUM_EXECUTABLE` and `WUT_TEST_FIREFOX_EXECUTABLE` are available for qualified local environments.
+`test:storage` exercises actual IndexedDB races and preservation; `test:pwa` exercises real worker installation, failed/held downloads, manual activation and existing clients; `test:hosting` verifies Pages-style HTML redirects and offline routes after stopping the server; `test:browser` drives the actual application. They use disposable profiles and loopback fixtures. No public-game stress or automated gameplay is performed. Executable overrides `WUT_TEST_CHROMIUM_EXECUTABLE` and `WUT_TEST_FIREFOX_EXECUTABLE` are available for qualified local environments.
 
 `npm run build` type-checks TypeScript, produces Vite assets, and generates a worker with exact SHA-256 integrity values. Serve `dist/` at the origin root over HTTPS (loopback HTTP is suitable for local testing). The deployment requires no server-side code or database. Do not upload source tests, extension test evidence or `node_modules` as the static site.
 
