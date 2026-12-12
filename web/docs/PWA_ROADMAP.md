@@ -1,6 +1,16 @@
 # Wut Web roadmap — proposed acceptance gates
 
-This is a proposed sequence, not a promise that later features already work. Web versions are independent of Android versions. This branch implements the v0.1.1 compatibility and owner-diagnostics work; later storage and runtime experiments require their own review and evidence before integration. No milestone means that an APK or an arbitrary native application can run in a web page.
+This is a proposed sequence, not a promise that later features already work. Web versions are independent of Android versions. This branch includes the reviewed v0.1.1 compatibility work and the v0.1.2 local file module and UI. Later runtime experiments require their own review and evidence before integration. No milestone means that an APK or an arbitrary native application can run in a web page.
+
+## Checkpoint — 13 December 2026, Asia/Bangkok
+
+- **PWA 0.1.1:** [PR #6](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/6), Web CI [49007560988](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49007560988), and the dedicated [HTTPS Preview](https://ee363529.wut-browser-web.pages.dev/) passed their recorded desktop-engine checks. Root separately matched all served shell bytes to CI and passed 126 live HTTPS/offline assertions in Chromium and Firefox. Production has not been replaced by this preview.
+- **Local files 0.1.2:** storage core passed 431 assertions and its real product UI passed 281 across Chromium, Firefox and Linux WebKit. The actual before-fix UI refresh-race failure is retained alongside the corrected result in [local-files-v012 evidence](evidence/local-files-v012/manifest.json). See [LOCAL_FILES.md](LOCAL_FILES.md) and [LOCAL_LIBRARY_UI.md](LOCAL_LIBRARY_UI.md).
+- The complete remote storage checkpoint `ca4ca321d3175af43622db4e6dfaef4043ff9bf5` has the same Git tree `02813f7b64d6a763c887d493558364232d2336e1` as reviewed local checkpoint `db8cf9c8a2303e9408e530064c537e39f60cf2e3`. This documentation update follows that checkpoint. The separate Web CI workflow now retains both local-file lanes. A GitHub CI result for this new branch and production deployment are still pending; local test results are not relabeled as CI.
+- **Runtime and session research:** separate branches are being tested. They are not part of this local-files preview. A whole-browser app-shell update sequence is also being exercised separately; a successful stored-file read does not itself prove update migration.
+- Physical iPhone/iPad, installed iOS PWA and macOS Safari remain **Not Tested**. Owner diagnostics are available in the app. No Google account login, Wolvesville gameplay, Roblox execution or arbitrary APK support is implied by any result above.
+
+ไทย: ส่งซอร์สและหลักฐานขึ้นสาขาแยกแล้ว ระบบไฟล์เก็บข้อมูลที่ผู้ใช้เลือกไว้ภายในเครื่องและตรวจแฮชก่อนเขียน/อ่าน ไม่รันไฟล์เกมที่อัปโหลดเอง การลบไฟล์ต้องระบุเกมและรุ่นข้อมูลตรงกัน ระบบ Android และเว็บไซต์ Production เดิมยังไม่ถูกแทนที่จากสาขานี้
 
 แผนนี้เป็นลำดับงานที่เสนอ ไม่ใช่รายการความสามารถที่ทำสำเร็จแล้ว เลขรุ่น Web แยกจาก Android ทุกขั้นต้องมีหลักฐานจริงตามขอบเขต ไม่ใช้ผลจากเครื่องมือจำลองแทนผลบน iPhone/iPad จริง และไม่อ้างว่าเปิด APK ได้ในเว็บ
 
