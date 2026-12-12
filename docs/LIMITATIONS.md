@@ -57,3 +57,9 @@ Treat physical-device sustained performance, actual OS low-memory killing, long-
 Checks and installation are user initiated. Installing an update can stop the app and disconnect a live game. The in-app verifier requires the same signer and a higher version code; signing-key rotation is not supported. Debug builds from different machines may have different keys. GitHub availability/rate limits and missing release digests can prevent automatic download/installation. There is no forced, silent or delta update flow.
 
 For exact implementation boundaries, see [ARCHITECTURE.md](ARCHITECTURE.md), [SECURITY.md](SECURITY.md) and [UPDATES.md](UPDATES.md).
+
+## Observed WebView storage boundary
+
+In the first adaptive source-migration preparation, the unchanged baseline WebView124 lost a CacheStorage test marker after instrumentation stopped the process shortly after Activity destruction. Cookies, Local Storage, IndexedDB and encrypted metadata passed preceding checks; adaptive was not yet installed. The targeted follow-up passed all four markers before and after the actual version migration after adding a documented 30-second post-test teardown grace to the unchanged baseline test runner. It preserves every marker assertion and is evidence for that settled starting state only. See [TEST_RESULTS.md](TEST_RESULTS.md) for both outcomes. Android exposes no general public WebView API that guarantees an immediate durable flush of all web storage; the app's atomic metadata/cookie checkpoint cannot make that promise.
+
+The official Android page smoke reached the Wolvesville “Loading sounds” screen after approximately 13 seconds with no reported main-frame load error. Login, a lobby, a completed match and sustained gameplay remain unverified. See the actual screenshot and separate result in [TEST_RESULTS.md](TEST_RESULTS.md).

@@ -1,0 +1,593 @@
+{
+  "schemaVersion": 1,
+  "appVersion": "0.1.1",
+  "observedDateAsiaBangkok": "2026-12-12",
+  "fullSuiteRun": {
+    "id": 48970014105,
+    "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48970014105",
+    "source": "21e4a0869f8701ad9190a276bd6b175776a97b2f",
+    "buildJobConclusion": "success",
+    "deviceJobConclusion": "failure",
+    "deviceJobFailureScope": "Pinned baseline CacheStorage preflight before adaptive source install; ordinary suite passed",
+    "artifactId": 16615177727,
+    "artifactBytes": 4366967,
+    "artifactSha256": "7e532932b83d0eecb46658b7b70f2c6d88c2581f137a2a6e536bcefaf1e50a10"
+  },
+  "device": {
+    "model": "sdk_gphone64_x86_64",
+    "androidApi": 35,
+    "webViewVersion": "124.0.6367.219",
+    "configuredEmulatorRam": "4096M",
+    "physicalDevice": false
+  },
+  "ordinarySuite": {
+    "tests": 23,
+    "passed": 17,
+    "failed": 0,
+    "skipped": 6,
+    "runnerCompleted": true,
+    "incompleteTests": 0,
+    "skips": [
+      {
+        "test": "clearingOneProfilePreservesAnotherProfilesStorageAndDocument",
+        "reason": "org.junit.AssumptionViolatedException: Profile clearing APIs unavailable"
+      },
+      {
+        "test": "openOneOfficialWolvesvillePageForVisualReview",
+        "reason": "org.junit.AssumptionViolatedException: Official network smoke is opt-in only"
+      },
+      {
+        "test": "seedUpgradeData",
+        "reason": "org.junit.AssumptionViolatedException: Run through upgrade-device-test.sh"
+      },
+      {
+        "test": "verifySeedBeforeUpgrade",
+        "reason": "org.junit.AssumptionViolatedException: Run through upgrade-device-test.sh"
+      },
+      {
+        "test": "verifyBaselineSourceMigration",
+        "reason": "org.junit.AssumptionViolatedException: Run through source-migration-device-test.sh"
+      },
+      {
+        "test": "verifyUpgradeData",
+        "reason": "org.junit.AssumptionViolatedException: Run through upgrade-device-test.sh"
+      }
+    ]
+  },
+  "sameSourceUpgrade": {
+    "seed": {
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "runnerCompleted": true,
+      "incompleteTests": 0
+    },
+    "preflight": {
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "runnerCompleted": true,
+      "incompleteTests": 0
+    },
+    "verify": {
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "runnerCompleted": true,
+      "incompleteTests": 0
+    },
+    "observedVersionCodes": [
+      2,
+      3
+    ],
+    "externalProcessStop": {
+      "operation": "adb shell am force-stop dev.wut.browser",
+      "beforePid": 6478,
+      "afterPid": null,
+      "fixtureRenderingConfirmed": true,
+      "timestampEpochMs": 1797076056177,
+      "scope": "Explicit host-controlled process stop; not an actual OS low-memory kill"
+    },
+    "storageTypesVerified": [
+      "cookies",
+      "localStorage",
+      "IndexedDB",
+      "CacheStorage",
+      "encrypted settings/tabs/favorites"
+    ],
+    "restorationAssertions": "8 records, 1 resident WebView, 7 deferred; adaptive settings and game flag retained"
+  },
+  "actualSourceMigration": {
+    "status": "passed_under_documented_settle_conditions",
+    "firstAttempt": {
+      "status": "blocked_before_adaptive_install",
+      "baselineSource": "1f26ac68cc362e54413c23938d0af0d133d7319e",
+      "intendedAdaptiveSource": "21e4a0869f8701ad9190a276bd6b175776a97b2f",
+      "observedInstalledVersionBeforeFailure": "0.1.0/code1",
+      "baselineSeed": {
+        "tests": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "runnerCompleted": true,
+        "incompleteTests": 0
+      },
+      "baselinePreflight": {
+        "tests": 1,
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "runnerCompleted": true,
+        "incompleteTests": 0
+      },
+      "failingAssertion": "CacheStorage expected the synthetic marker but read null; local/cookie/indexed assertions before it passed",
+      "adaptiveInstallObserved": false,
+      "matchingDebugSignersVerified": true,
+      "baselineApkSha256": "b61b0924b5f02816dadacb8e905652c8c8746a593751b4af1937d0d012d40d99",
+      "intendedAdaptiveApkSha256": "ef5db64f39cc848c31fb048c39899c165997893543c2e5a06872d1b3826ecdb6",
+      "initialSeedConditions": {
+        "liveFixtureSettleMs": 10000,
+        "observedActivityDestroyToProcessKillMs": 253
+      },
+      "targetedFollowUp": "completed successfully in targeted run 48971207344; original 10s fixture settle plus supported runner 30s post-teardown grace, unchanged baseline assertions/app/test sources; see sibling targeted results"
+    },
+    "targetedRunId": 48971207344,
+    "baselineSource": "1f26ac68cc362e54413c23938d0af0d133d7319e",
+    "adaptiveSource": "e94c89c6364460fa1f1a42ca04cfd2200fdfbced",
+    "baselineSeed": {
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "runnerCompleted": true,
+      "incompleteTests": 0
+    },
+    "baselinePreflight": {
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "runnerCompleted": true,
+      "incompleteTests": 0
+    },
+    "adaptiveVerify": {
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "runnerCompleted": true,
+      "incompleteTests": 0
+    },
+    "observedVersionCodes": [
+      1,
+      2
+    ],
+    "observedAfterVersionName": "0.1.1",
+    "allFourSyntheticMarkersMatch": true,
+    "actualWebViewProfileMatchesSavedProfile": true,
+    "preservedSettings": {
+      "language": "en",
+      "theme": "light",
+      "keepScreenOn": true,
+      "performanceMode": "BALANCED"
+    },
+    "newDefaults": {
+      "customResidentCap": 4,
+      "reduceBrowserEffects": false,
+      "prefer60HzDisplay": false,
+      "isGame": false
+    },
+    "baselineProductionAndTestSourcesUnmodified": true,
+    "seedDurabilityProbe": {
+      "liveFixtureSettleMs": 10000,
+      "runnerDelayArgumentMs": 30000,
+      "runnerInitialDelayMs": 30000,
+      "postTestTeardownGraceMs": 30000,
+      "reason": "Chromium 124 index writes can be delayed20.05s and Activity-stop flushing is asynchronous; this is a test condition, not a cache durability guarantee"
+    },
+    "baselineApkSha256": "69fd87db267648f05945bbe003616dd6ac3633d990fd0da208171757aaeb89e0",
+    "adaptiveApkSha256": "5e9bd3fe765a1fbe4199d767c41e2692f34f99faae00132568ba9ebc08d7cd5e",
+    "matchingDebugSignerSha256": [
+      "93517fc473a46db757404fdda0a497f2f63c66ce00ab1bc8058a3d4f36e76d5a"
+    ],
+    "productionSignerOnDeviceUpgrade": "not tested",
+    "limit": "Passing with documented grace does not guarantee arbitrary immediate-kill cache durability or prove the first failure cause"
+  },
+  "officialSmoke": {
+    "status": "navigation_checks_passed",
+    "testResult": {
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "runnerCompleted": true,
+      "incompleteTests": 0
+    },
+    "requestedUrl": "https://www.wolvesville.com/?play",
+    "observedUrl": "https://www.wolvesville.com/?play",
+    "title": "Wolvesville",
+    "progress": 100,
+    "mainFrameError": null,
+    "elapsedMs": 13190,
+    "tabCount": 1,
+    "screenshotCaptured": true,
+    "hierarchyCaptured": true,
+    "visuallyObservedState": "Loading sounds panel; no login/lobby/match shown",
+    "tabLabelLayout": "Title and Default profile label visible without clipping",
+    "login": "not tested",
+    "lobbyReadiness": "not tested",
+    "gameplay": "not tested",
+    "actions": "One official URL navigation only; no clicks, game JavaScript or credentials",
+    "interval": {
+      "phase": "one-official-navigation",
+      "startedEpochMs": 1797076856003,
+      "endedEpochMs": 1797076872645,
+      "testExitStatus": 0,
+      "scope": "Navigation and screenshot phase only; process samples overlapping this interval are not game-only memory or sustained-gameplay measurements"
+    },
+    "officialStageProcessSamples": [
+      {
+        "timestampEpochMs": 1797076860523,
+        "sampleIndex": 14,
+        "main": {
+          "pid": 5217,
+          "processName": "dev.wut.browser",
+          "pssKb": 210697,
+          "cpuPercentDumpsys": null,
+          "memoryIdentityVerified": true,
+          "cpuPercentOneCoreFromProc": null,
+          "cpuCounterTicks": 504,
+          "processStartTicks": 25378,
+          "clockTicksPerSecond": 100,
+          "counterReadLatencyMs": 63.405189999969025
+        },
+        "renderers": [
+          {
+            "pid": 5245,
+            "processName": "com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0",
+            "pssKb": 51696,
+            "cpuPercentDumpsys": null,
+            "memoryIdentityVerified": true,
+            "cpuPercentOneCoreFromProc": null,
+            "cpuCounterTicks": 143,
+            "processStartTicks": 25494,
+            "clockTicksPerSecond": 100,
+            "counterReadLatencyMs": 93.91683299998022,
+            "associationProof": "ServiceRecord app PID and Client AppBindRecord of exact main PID; names checked against ps"
+          }
+        ],
+        "rendererAttribution": "verified-service-bindings",
+        "scope": "App main process and only renderers with a verified live service binding; not per-tab or game-only usage",
+        "cpuMeasurementWindow": "CPU usage from 231941ms to 221737ms ago (2026-12-12 11:57:07.748 to 2026-12-12 11:57:17.952):"
+      },
+      {
+        "timestampEpochMs": 1797076870620,
+        "sampleIndex": 15,
+        "main": {
+          "pid": 5217,
+          "processName": "dev.wut.browser",
+          "pssKb": 216745,
+          "cpuPercentDumpsys": null,
+          "memoryIdentityVerified": true,
+          "cpuPercentOneCoreFromProc": 60.519273052895045,
+          "cpuCounterTicks": 1133,
+          "processStartTicks": 25378,
+          "clockTicksPerSecond": 100,
+          "counterReadLatencyMs": 30.057214000009935,
+          "cpuDeltaTicks": 629,
+          "cpuIntervalMs": 10393.383268999969
+        },
+        "renderers": [
+          {
+            "pid": 5245,
+            "processName": "com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0",
+            "pssKb": null,
+            "cpuPercentDumpsys": null,
+            "memoryIdentityVerified": true,
+            "cpuPercentOneCoreFromProc": null,
+            "procCpuUnavailableReason": "Process stat could not be read or identity was not verified",
+            "associationProof": "ServiceRecord app PID and Client AppBindRecord of exact main PID; names checked against ps"
+          }
+        ],
+        "rendererAttribution": "verified-service-bindings",
+        "scope": "App main process and only renderers with a verified live service binding; not per-tab or game-only usage",
+        "cpuMeasurementWindow": "CPU usage from 242060ms to 231856ms ago (2026-12-12 11:57:07.748 to 2026-12-12 11:57:17.952):"
+      }
+    ],
+    "processScope": "App/instrumentation and associated renderer during navigation/render allowance/screenshot/teardown; not game-only or sustained gameplay",
+    "screenshotFile": "evidence/official-game-smoke/official-page.png"
+  },
+  "performance": {
+    "scope": "Main app/instrumentation process; CPU one logical core = 100%; controlled fixture, not gameplay",
+    "baselineRunId": 48968717500,
+    "baselineMatrix": [
+      {
+        "tabCount": 1,
+        "switchCount": 100,
+        "elapsedMs": 4017,
+        "appProcessCpuMs": 3360,
+        "appProcessCpuPercentOneCore": 83.64451082897685,
+        "appProcessPssKb": 218347,
+        "scope": "App/instrumentation process only; excludes out-of-process WebView renderers"
+      },
+      {
+        "tabCount": 2,
+        "switchCount": 100,
+        "elapsedMs": 4627,
+        "appProcessCpuMs": 4998,
+        "appProcessCpuPercentOneCore": 108.01815431164901,
+        "appProcessPssKb": 220950,
+        "scope": "App/instrumentation process only; excludes out-of-process WebView renderers"
+      },
+      {
+        "tabCount": 4,
+        "switchCount": 100,
+        "elapsedMs": 4408,
+        "appProcessCpuMs": 4499,
+        "appProcessCpuPercentOneCore": 102.0644283121597,
+        "appProcessPssKb": 215363,
+        "scope": "App/instrumentation process only; excludes out-of-process WebView renderers"
+      },
+      {
+        "tabCount": 8,
+        "switchCount": 100,
+        "elapsedMs": 4389,
+        "appProcessCpuMs": 4799,
+        "appProcessCpuPercentOneCore": 109.34153565732512,
+        "appProcessPssKb": 220271,
+        "scope": "App/instrumentation process only; excludes out-of-process WebView renderers"
+      }
+    ],
+    "adaptiveMatrix": [
+      {
+        "tabCount": 1,
+        "switchCount": 100,
+        "elapsedMs": 3868,
+        "appProcessCpuMs": 2927,
+        "appProcessCpuPercentOneCore": 75.67218200620475,
+        "appProcessPssKb": 226441,
+        "performanceMode": "CUSTOM",
+        "requestedResidentCap": 8,
+        "measuredPressure": "NORMAL",
+        "effectiveResidentCap": 8,
+        "scope": "App/instrumentation process only; excludes out-of-process WebView renderers"
+      },
+      {
+        "tabCount": 2,
+        "switchCount": 100,
+        "elapsedMs": 4500,
+        "appProcessCpuMs": 4987,
+        "appProcessCpuPercentOneCore": 110.82222222222222,
+        "appProcessPssKb": 229085,
+        "performanceMode": "CUSTOM",
+        "requestedResidentCap": 8,
+        "measuredPressure": "NORMAL",
+        "effectiveResidentCap": 8,
+        "scope": "App/instrumentation process only; excludes out-of-process WebView renderers"
+      },
+      {
+        "tabCount": 4,
+        "switchCount": 100,
+        "elapsedMs": 4630,
+        "appProcessCpuMs": 5247,
+        "appProcessCpuPercentOneCore": 113.32613390928725,
+        "appProcessPssKb": 225666,
+        "performanceMode": "CUSTOM",
+        "requestedResidentCap": 8,
+        "measuredPressure": "NORMAL",
+        "effectiveResidentCap": 8,
+        "scope": "App/instrumentation process only; excludes out-of-process WebView renderers"
+      },
+      {
+        "tabCount": 8,
+        "switchCount": 100,
+        "elapsedMs": 4742,
+        "appProcessCpuMs": 5142,
+        "appProcessCpuPercentOneCore": 108.43525938422607,
+        "appProcessPssKb": 227707,
+        "performanceMode": "CUSTOM",
+        "requestedResidentCap": 8,
+        "measuredPressure": "NORMAL",
+        "effectiveResidentCap": 8,
+        "scope": "App/instrumentation process only; excludes out-of-process WebView renderers"
+      }
+    ],
+    "causalGainClaim": false,
+    "comparisonLimitations": [
+      "Different earlier suite cases/order and process warm-up",
+      "Adaptive adds adb process collector",
+      "Adaptive requests CUSTOM cap 8; this is not AUTO savings",
+      "Short sequential busy-switch intervals; no physical-device or sustained-gameplay inference"
+    ],
+    "repeatedOpenClose": {
+      "status": "passed",
+      "cycles": 20,
+      "samples": [
+        {
+          "completedCycles": 5,
+          "appProcessPssKb": 220594,
+          "appProcessCpuMs": 2535,
+          "elapsedMs": 2217,
+          "appProcessCpuPercentOneCore": 114.34370771312585
+        },
+        {
+          "completedCycles": 10,
+          "appProcessPssKb": 222064,
+          "appProcessCpuMs": 5315,
+          "elapsedMs": 4987,
+          "appProcessCpuPercentOneCore": 106.57710046119912
+        },
+        {
+          "completedCycles": 15,
+          "appProcessPssKb": 221046,
+          "appProcessCpuMs": 7769,
+          "elapsedMs": 7335,
+          "appProcessCpuPercentOneCore": 105.91683708248125
+        },
+        {
+          "completedCycles": 20,
+          "appProcessPssKb": 220584,
+          "appProcessCpuMs": 10466,
+          "elapsedMs": 9980,
+          "appProcessCpuPercentOneCore": 104.86973947895791
+        }
+      ],
+      "scope": "Main app/instrumentation process. Ownership release verified; PSS trend alone cannot prove absence of leaks.",
+      "timestampEpochMs": 1797075959849
+    },
+    "rawProcessEvidence": {
+      "pipelineSnapshots": 26,
+      "pipelineIncludesBaselineAfterReset": true,
+      "ordinaryAdaptiveMainPid": 4497,
+      "ordinaryAdaptiveSampleIndices": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "ordinaryMainPssKb": [
+        227843,
+        221872,
+        223436,
+        222613,
+        235651,
+        229790,
+        227735,
+        229469,
+        226428
+      ],
+      "usableOrdinaryRendererPssKb": [
+        44313,
+        48584,
+        38707,
+        40436,
+        50640,
+        61997,
+        41452
+      ],
+      "stableOrdinaryRendererCpuIntervals": [
+        {
+          "sampleIndex": 7,
+          "pid": 5543,
+          "processName": "com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:11",
+          "pssKb": 61997,
+          "cpuPercentDumpsys": null,
+          "memoryIdentityVerified": true,
+          "cpuPercentOneCoreFromProc": 7.504875923195017,
+          "cpuCounterTicks": 136,
+          "processStartTicks": 17485,
+          "clockTicksPerSecond": 100,
+          "counterReadLatencyMs": 12.677507000034893,
+          "cpuDeltaTicks": 76,
+          "cpuIntervalMs": 10126.749699500011,
+          "associationProof": "ServiceRecord app PID and Client AppBindRecord of exact main PID; names checked against ps"
+        }
+      ],
+      "unavailableOrdinaryRendererSamples": {
+        "5": "No verified live binding",
+        "8": "Binding found but memory identity changed; PSS null"
+      },
+      "attribution": "Exact service binding to main PID plus ps and meminfo name/PID identity; CPU PID/start counters and measured CLK_TCK",
+      "baselineSourceSampleIndices": [
+        24,
+        25
+      ],
+      "officialGameSamples": {
+        "targetedRunId": 48971207344,
+        "sampleIndices": [
+          14,
+          15
+        ],
+        "mainPssKb": [
+          210697,
+          216745
+        ],
+        "rendererPssKb": [
+          51696
+        ],
+        "label": "One official-page loading observation; no signed-in game/match"
+      }
+    }
+  },
+  "filePicker": {
+    "cancel": "passed",
+    "selection": "passed",
+    "selectedSyntheticFileBytes": 54,
+    "selectionEvidence": [
+      "Real callback content URI",
+      "DOM filename contains owned fixture name",
+      "FileList.length==1",
+      "select-final.xml includes synthetic filename and 54 bytes"
+    ],
+    "screenshotLimitation": "select-final.png precedes updated rendered frame; not visual proof of selected filename"
+  },
+  "split": [
+    {
+      "requested": 1,
+      "visible": 1,
+      "measuredPaneBudget": 2
+    },
+    {
+      "requested": 2,
+      "visible": 2,
+      "measuredPaneBudget": 2
+    },
+    {
+      "requested": 4,
+      "visible": 2,
+      "measuredPaneBudget": 2
+    },
+    {
+      "requested": 2,
+      "visible": 2,
+      "measuredPaneBudget": 2
+    },
+    {
+      "requested": 1,
+      "visible": 1,
+      "measuredPaneBudget": 2
+    }
+  ],
+  "importantNotTested": [
+    "Actual OS low-memory kill",
+    "Four-pane rendering on qualifying hardware",
+    "30/60/120 minute soak",
+    "Physical-device thermal/power/battery behavior",
+    "Unbiased causal before-after benchmark",
+    "Absence of all memory leaks",
+    "Wolvesville login and gameplay"
+  ],
+  "selectedEvidenceFiles": [
+    "evidence/controlled-test-screen.png",
+    "evidence/process-restart-before.png",
+    "evidence/file-picker/select-final.xml",
+    "evidence/file-picker/cancel-final.png",
+    "evidence/main-suite-metrics.json",
+    "evidence/process-metrics/samples.jsonl",
+    "evidence/source-migration/baseline-preflight.txt",
+    "targeted:evidence/source-migration/observations.json",
+    "targeted:evidence/source-migration/provenance.json",
+    "targeted:evidence/official-game-smoke/official-page.png",
+    "targeted:evidence/official-game-smoke/interval.json"
+  ],
+  "targetedRun": {
+    "id": 48971207344,
+    "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48971207344",
+    "source": "e94c89c6364460fa1f1a42ca04cfd2200fdfbced",
+    "buildJobConclusion": "success",
+    "deviceJobConclusion": "success",
+    "fullSuiteRerun": false,
+    "productionDeltaSinceFullSuite": "Two TabStrip text lineHeight declarations only; no engine/core/storage changes",
+    "artifactId": 16614939738,
+    "artifactBytes": 1749907,
+    "artifactSha256": "ebe3c953d63d910818ac2eec831aea1a7e4c4bf578b0f004b0a5c85e7dfc821b"
+  }
+}

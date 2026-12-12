@@ -20,7 +20,7 @@ The update feature contacts the public GitHub repository and its release deliver
 
 The app does not implement its own plaintext password storage. **It does not add encryption to every WebView-managed database or promise that website data is unreadable on a compromised/rooted device.** Android/WebView control those file formats and the OS storage protections. Encrypted metadata alone is not evidence that all browser storage has additional app-layer encryption.
 
-Backup is disabled in the manifest, with explicit cloud-backup and device-transfer exclusions. Loss of the Keystore key can make saved metadata unrecoverable; the app preserves unreadable ciphertext and stops overwriting it. There is no cloud sync or supported cross-device profile migration in v0.1.0. See [Android backup behavior](https://developer.android.com/identity/data/autobackup) and [Keystore](https://developer.android.com/privacy-and-security/keystore).
+Backup is disabled in the manifest, with explicit cloud-backup and device-transfer exclusions. Loss of the Keystore key can make saved metadata unrecoverable; the app preserves unreadable ciphertext and stops overwriting it. There is no cloud sync or supported cross-device profile migration in this preview. See [Android backup behavior](https://developer.android.com/identity/data/autobackup) and [Keystore](https://developer.android.com/privacy-and-security/keystore).
 
 ## Website boundary
 
