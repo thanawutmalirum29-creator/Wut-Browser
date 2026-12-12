@@ -6,11 +6,15 @@ data class ResourceDecision(val tabId: String, val target: TabLifecycle, val rea
 
 /** Pure, bounded decisions. The engine must repeat protection checks immediately before applying. */
 object ResourcePolicy {
+    fun lightweight(settings: BrowserSettings, state: AdaptivePerformanceState): Boolean =
+        settings.performanceMode == PerformanceMode.ECO ||
+            (settings.performanceMode == PerformanceMode.AUTO && PressureTracker.baseResidentCap(state.metrics) == 1)
+
     fun guidance(settings: BrowserSettings, state: AdaptivePerformanceState): ResourceGuidance {
         val base = PressureTracker.baseResidentCap(state.metrics)
         val requested = when (settings.performanceMode) {
             PerformanceMode.AUTO -> state.recommendedResidentCap
-            PerformanceMode.ECO -> minOf(base, 2)
+            PerformanceMode.ECO -> 1
             PerformanceMode.BALANCED -> minOf(base, 4)
             PerformanceMode.PERFORMANCE -> (base + 2).coerceIn(2, 10)
             PerformanceMode.CUSTOM -> settings.customResidentCap.coerceIn(1, 16)
@@ -25,7 +29,7 @@ object ResourcePolicy {
         return ResourceGuidance(
             residentCap = cap,
             maxVisiblePanes = minOf(paneBudget, state.suggestedMaxVisiblePanes.coerceIn(1, 4)),
-            reduceBrowserEffects = settings.reduceBrowserEffects || settings.performanceMode == PerformanceMode.ECO ||
+            reduceBrowserEffects = settings.reduceBrowserEffects || lightweight(settings, state) ||
                 state.metrics.isLowRamDevice == true || state.pressure != PressureLevel.NORMAL,
             reason = "${settings.performanceMode.name} resident budget $cap; ${state.pressure.name} pressure",
         )
@@ -46,12 +50,14 @@ object ResourcePolicy {
         nowMillis: Long,
         residentIds: Set<String>? = null,
         resumableIds: Set<String>? = null,
+        approvedResidents: Int = 0,
     ): List<ResourceDecision> {
         val resident = residentIds ?: tabs.filter {
             it.state in setOf(TabLifecycle.Active, TabLifecycle.Background, TabLifecycle.Suspended)
         }.map { it.id }.toSet()
         val critical = state.pressure == PressureLevel.CRITICAL
-        val cap = residentCap(settings, state)
+        // Extra live tabs were explicitly requested. Revisit that choice under pressure.
+        val cap = maxOf(residentCap(settings, state), if (state.pressure == PressureLevel.NORMAL) approvedResidents else 0)
         val ordinary = tabs.filter {
             it.id in resident && it.id !in visibleIds && it.state != TabLifecycle.Active && !it.isGame &&
                 it.state in setOf(TabLifecycle.Background, TabLifecycle.Suspended, TabLifecycle.Disconnected)
@@ -73,10 +79,10 @@ object ResourcePolicy {
                 return listOf(ResourceDecision(victim.id, TabLifecycle.Unloaded, reason))
             }
         }
-        val pauseAfter = when (settings.performanceMode) {
-            PerformanceMode.ECO -> 60_000L
-            PerformanceMode.AUTO, PerformanceMode.BALANCED -> 300_000L
-            PerformanceMode.PERFORMANCE, PerformanceMode.CUSTOM -> Long.MAX_VALUE
+        val pauseAfter = when {
+            lightweight(settings, state) -> 15_000L
+            settings.performanceMode == PerformanceMode.BALANCED || settings.performanceMode == PerformanceMode.AUTO -> 300_000L
+            else -> Long.MAX_VALUE
         }
         val pauseCandidate = ordinary.firstOrNull {
             it.state == TabLifecycle.Background && !it.keepAlive && !it.pinned &&

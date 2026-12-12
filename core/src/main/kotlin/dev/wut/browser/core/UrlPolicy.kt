@@ -29,4 +29,11 @@ object UrlPolicy {
         val port = if (uri.port == -1 || uri.port == 443) "" else ":${uri.port}"
         return "https://$host$port"
     }
+
+    // Never forward an OAuth URL, redirect, room ID or fragment into another profile.
+    fun browserSignInStart(pageUrl: String): String? = when (val site = origin(pageUrl)) {
+        null, "https://accounts.google.com", "https://appassets.androidplatform.net" -> null
+        "https://wolvesville.com", "https://www.wolvesville.com" -> WOLVESVILLE_URL
+        else -> "$site/"
+    }
 }
