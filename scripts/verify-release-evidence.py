@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """Fetch and require full, successful Android evidence for the exact release commit."""
 import argparse
+import hashlib
 import json
 import re
 import subprocess
 from pathlib import Path
 from xml.etree import ElementTree as ET
+from profile_evidence import INDEPENDENT_CASES, OPERATION_CASES, validate_operations, validate_profiles, validate_popup, validate_profile_ui
 
 
 REPOSITORY = "thanawutmalirum29-creator/Wut-Browser"
-BASELINE_SOURCE = "33e56de09b5e8bc87579efe39e6ad55034e1d5b6"
+BASELINE_SOURCE = "a3e712cb0b453e82c5f61dc9fef2f998c54c7012"
 NETWORK_CASES = {
     "systemAndManualProxyUseRealTlsAndKeepTheExistingDocument": "https_wss_route_changes",
     "isolatedProfileStoresAndWebViewsSurviveBothRouteChanges": "profile_storage_route_changes",
@@ -23,6 +25,17 @@ NETWORK_CASES = {
     "updaterUsesTheSelectedProxyAndStopsOnItsRejection": "updater_proxy_route",
     "closingUpdaterCancelsItsStalledConnectionAndPreventsFutureRequests": "updater_cancellation",
     "unavailableSavedModeBlocksInitialWebViewsUntilExplicitSystemSelection": "saved_unavailable_route",
+}
+REGRESSION_CASES = {
+    "BrowserDeviceTest": {"sameProfileSharesStorageAndDifferentProfilesIsolateStorage",
+        "splitVisibilityAndOrientationKeepTheSameDocuments",
+        "backgroundResumeAndMemoryPressureDoNotUnloadVisibleOrProtectedTabs",
+        "metadataRestoresAfterActivityRecreationWithSameProfileAndTabSettings",
+        "rendererTerminationIsReportedAndRecoveryRequiresExplicitAction"},
+    "AdaptiveDeviceTest": None, "SessionStoreDeviceTest": None,
+    "NetworkDeviceTest": {"isolatedProfileStoresAndWebViewsSurviveBothRouteChanges"},
+    "LocalizationDeviceTest": None, "ProfileLocalizationDeviceTest": None,
+    "IndependentSessionDeviceTest": None, "ProfileOperationDeviceTest": None,
 }
 
 
@@ -68,6 +81,76 @@ def marker_values(record, label):
     require(all(isinstance(value, str) and value for value in values) and len(set(values)) == 1,
             f"All four storage markers must match: {label}")
     return values[0]
+
+
+def source_cases(source_root):
+    expected = set()
+    for path in (source_root / "app/src/androidTest/java").rglob("*Test.kt"):
+        source = path.read_text()
+        package = re.search(r"^package\s+([\w.]+)", source, re.M)
+        klass = re.search(r"\bclass\s+(\w+)", source)
+        methods = re.findall(r"@Test\s+fun\s+(\w+)\s*\(", source)
+        require(package is not None and klass is not None, f"Cannot inventory Android test source: {path}")
+        expected.update((f"{package[1]}.{klass[1]}", method) for method in methods)
+    require(expected, "No Android test source inventory")
+    return expected
+
+
+def validate_api35_regression(evidence, source_sha, source_root):
+    result = read_json(evidence / "regression.json")
+    require(result.get("status") == "passed" and result.get("finishedStage") == "complete"
+            and result.get("exitCode") == 0 and result.get("source") == source_sha
+            and result.get("lane") == "api35-regression" and result.get("androidApi") == 35 and result.get("abi") == "x86_64"
+            and result.get("fullControlledSuite") is False and result.get("externalGameNavigation") is False
+            and result.get("appVersion") == "0.1.3" and result.get("versionCode") == 4,
+            "API35 regression is incomplete or belongs to another source/version")
+    expected = set()
+    inventory = source_cases(source_root)
+    for klass, methods in REGRESSION_CASES.items():
+        available = {case for case in inventory if case[0] == f"dev.wut.browser.{klass}"}
+        require(available, f"Missing regression source class: {klass}")
+        if methods is not None:
+            required = {(f"dev.wut.browser.{klass}", method) for method in methods}
+            require(required.issubset(available), f"Missing focused regression source methods: {klass}")
+            available = required
+        if klass == "IndependentSessionDeviceTest":
+            available.discard((f"dev.wut.browser.{klass}", "matchedTwoFourEightMatricesRetainAllStoresWorkersAndDocuments"))
+        expected.update(available)
+    ordinary = summary(evidence / "android-tests.json")
+    actual = cases(evidence / "android-tests.xml")
+    selected = read_json(evidence / "selected-cases.json")
+    require(len(selected) == len(expected) and {(row.get("class"), row.get("method")) for row in selected} == expected
+            and set(actual) == expected and len(actual) == ordinary["tests"]
+            and sum(actual.values()) == ordinary["passed"], "API35 selected source cases and actual runner disagree")
+    operations = validate_operations(evidence, actual, required=False)
+    allowed_skips = {("dev.wut.browser.BrowserDeviceTest", "rendererTerminationIsReportedAndRecoveryRequiresExplicitAction")}
+    if operations["status"] == "unsupported":
+        allowed_skips.update(("dev.wut.browser.ProfileOperationDeviceTest", method) for method in OPERATION_CASES)
+    require({case for case, passed in actual.items() if not passed}.issubset(allowed_skips),
+            "API35 skipped a required regression")
+    independent = read_json(evidence / "independent-session-evidence.json")
+    focused = {method: key for method, key in INDEPENDENT_CASES.items()
+               if method != "matchedTwoFourEightMatricesRetainAllStoresWorkersAndDocuments"}
+    require({method for klass, method in actual if klass == "dev.wut.browser.IndependentSessionDeviceTest"} == set(focused),
+            "An independent-profile regression lacks a machine-readable evidence contract")
+    for method, key in focused.items():
+        row = independent.get(key, {})
+        require(actual.get(("dev.wut.browser.IndependentSessionDeviceTest", method)) is True
+                and row.get("status") == "passed" and row.get("requiredMultiProfileObserved") is True,
+                f"Missing older-provider independent result: {key}")
+    popup = validate_popup(evidence, independent["popup_profile_sharing"])
+    profile_ui = validate_profile_ui(evidence, actual, required=False)
+    network = read_json(evidence / "network-test-evidence.json").get("profile_storage_route_changes", {})
+    require(network.get("status") == "passed" and network.get("appVersion") == "0.1.3",
+            "API35 profile storage and route-change regression did not pass")
+    image_path = evidence / "emulator-image-package.xml"
+    require(image_path.is_file() and hashlib.sha256(image_path.read_bytes()).hexdigest() == result.get("systemImageMetadataSha256")
+            and result.get("systemImagePackage") == "system-images;android-35;google_apis;x86_64",
+            "API35 emulator provenance is missing")
+    return {"status": "passed", "source": source_sha, "androidApi": 35, "summary": ordinary,
+            "profileOperations": operations, "websitePopup": popup, "localization": validate_localization(evidence, actual),
+            "profileUi": profile_ui,
+            "scope": "Focused older-provider regression; unsupported native operations remain explicitly skipped"}
 
 
 def validate_localization(evidence, actual):
@@ -129,25 +212,38 @@ def validate_localization(evidence, actual):
 
 
 def validate_evidence(evidence, source_sha, source_root):
+    device = read_json(evidence / "device-run.json")
+    require(device.get("status") == "passed" and device.get("finishedStage") == "complete" and device.get("exitCode") == 0
+            and device.get("source") == source_sha and device.get("lane") == "canonical"
+            and device.get("androidApi") == 37 and device.get("abi") == "x86_64"
+            and device.get("requiredProfileOperations") is True and device.get("profileCapabilitiesMustActuallyPass") is True,
+            "Canonical device provenance is incomplete or belongs to another source/provider lane")
+    image_path = evidence / "emulator-image-package.xml"
+    require(image_path.is_file() and hashlib.sha256(image_path.read_bytes()).hexdigest() == device.get("systemImageMetadataSha256")
+            and device.get("systemImagePackage") == "system-images;android-37.0;google_apis;x86_64",
+            "Canonical emulator image provenance is missing")
+    image = ET.parse(image_path).getroot()
+    require(any(item.tag.rsplit("}", 1)[-1] == "localPackage" and item.get("path") == device["systemImagePackage"]
+                for item in image.iter()), "Canonical emulator metadata describes another package")
+    require(device.get("sequence") == ["full-suite-code4", "profile-upgrade-4-to-5", "published-source-3-to-4", "same-source-4-to-5"],
+            "Canonical proof sequence differs from the reviewed no-downgrade protocol")
+    preserved = read_json(evidence / "preserved-code4-inputs.json")
+    require(preserved == read_json(evidence / "restored-code4-inputs.json")
+            and set(preserved) == {"app-debug.apk", "app-debug-androidTest.apk", "output-metadata.json"}
+            and all(re.fullmatch(r"[0-9a-f]{64}", value) for value in preserved.values()),
+            "The original code4 app/test/metadata inputs were not restored exactly")
     ordinary = summary(evidence / "android-tests.json")
     actual = cases(evidence / "android-tests.xml")
     require(len(actual) == ordinary["tests"] and sum(actual.values()) == ordinary["passed"],
             "JUnit XML and full-suite summary disagree")
-    expected = set()
-    for path in (source_root / "app/src/androidTest/java").rglob("*Test.kt"):
-        source = path.read_text()
-        package = re.search(r"^package\s+([\w.]+)", source, re.M)
-        klass = re.search(r"\bclass\s+(\w+)", source)
-        methods = re.findall(r"@Test\s+fun\s+(\w+)\s*\(", source)
-        require(package is not None and klass is not None, f"Cannot inventory Android test source: {path}")
-        expected.update((f"{package[1]}.{klass[1]}", method) for method in methods)
+    expected = source_cases(source_root)
     require(expected and set(actual) == expected, "Evidence must contain every Android test from this exact source")
     localization = validate_localization(evidence, actual)
     network = read_json(evidence / "network-test-evidence.json")
     for method, key in NETWORK_CASES.items():
         require(actual.get(("dev.wut.browser.NetworkDeviceTest", method)) is True,
                 f"Critical network test did not pass (skips are insufficient): {method}")
-        require(network.get(key, {}).get("status") == "passed" and network[key].get("appVersion") == "0.1.2",
+        require(network.get(key, {}).get("status") == "passed" and network[key].get("appVersion") == "0.1.3",
                 f"Missing current network scenario evidence: {key}")
     packaging = read_json(evidence / "network-fixture-packaging.json")
     require(packaging.get("fixtureCaPresent") is True and packaging.get("fixtureConfigPresent") is True
@@ -159,8 +255,8 @@ def validate_evidence(evidence, source_sha, source_root):
                 f"Wrong same-source upgrade test: {name}")
     before = read_json(evidence / "upgrade-observations-preflight.json")
     after = read_json(evidence / "upgrade-observations-verify.json")
-    require(before.get("installedVersionCode") == 3 and after.get("installedVersionCode") == 4,
-            "Same-source upgrade must demonstrate code 3 to code 4")
+    require(before.get("installedVersionCode") == 4 and after.get("installedVersionCode") == 5,
+            "Same-source upgrade must demonstrate code 4 to code 5")
     require(marker_values(before, "upgrade preflight") == marker_values(after, "upgrade verify"),
             "Same-source upgrade changed the stored markers")
     migration = evidence / "source-migration"
@@ -172,20 +268,23 @@ def validate_evidence(evidence, source_sha, source_root):
     provenance = read_json(migration / "provenance.json")
     require(provenance.get("baselineSource") == BASELINE_SOURCE and provenance.get("networkSource") == source_sha,
             "Migration source commits do not match the published baseline and exact release source")
-    require(provenance.get("beforeVersionCode") == 2 and provenance.get("afterVersionCode") == 3,
-            "Migration must demonstrate published source code 2 to code 3")
+    require(provenance.get("beforeVersionCode") == 3 and provenance.get("afterVersionCode") == 4,
+            "Migration must demonstrate published source code 3 to code 4")
     require(provenance.get("baselineProductionAndTestSourcesUnmodified") is True,
             "Migration must use the unmodified published baseline sources")
     checkpoint = read_json(migration / "baseline-checkpoint.json")
     observations = read_json(migration / "observations.json")
     require(marker_values(observations, "actual-source migration") == checkpoint.get("marker"),
             "Migration markers do not match the baseline checkpoint")
-    require(observations.get("beforeVersionCode") == 2 and observations.get("afterVersionCode") == 3
-            and observations.get("afterVersionName") == "0.1.2" and observations.get("networkMode") == "SYSTEM"
-            and observations.get("restoredTabCount") == 8, "Migration observations do not demonstrate v0.1.2 restoration")
+    require(observations.get("beforeVersionCode") == 3 and observations.get("afterVersionCode") == 4
+            and observations.get("afterVersionName") == "0.1.3" and observations.get("networkMode") == "SYSTEM"
+            and observations.get("restoredTabCount") == 8, "Migration observations do not demonstrate v0.1.3 restoration")
+    profiles = validate_profiles(evidence, actual, source_sha, source_root)
     return {"fullSuite": ordinary, "requiredNetworkScenarios": sorted(NETWORK_CASES.values()),
+            "canonicalDevice": {key: device[key] for key in ("androidApi", "abi", "systemImagePackage", "systemImageRevision", "systemImageMetadataSha256")},
+            "independentProfiles": profiles,
             "localization": localization,
-            "sameSourceUpgrade": "passed_code_3_to_4", "actualSourceMigration": "passed_code_2_to_3",
+            "sameSourceUpgrade": "passed_code_4_to_5", "actualSourceMigration": "passed_code_3_to_4",
             "baselineSource": BASELINE_SOURCE,
             "scope": "Exact-source debug instrumentation; production signer/install-r has a separate release gate"}
 
@@ -215,19 +314,28 @@ def main():
     require(run.get("repository", {}).get("full_name") == REPOSITORY
             and run.get("head_repository", {}).get("full_name") == REPOSITORY, "CI evidence came from another repository")
     jobs = gh_json(f"repos/{REPOSITORY}/actions/runs/{args.run_id}/jobs?filter=latest&per_page=100").get("jobs", [])
-    for name in ("build", "device-tests"):
+    for name in ("build", "device-tests", "device-tests-api35-regression"):
         require(any(job.get("name") == name and job.get("conclusion") == "success" for job in jobs),
                 f"Required successful CI job is absent: {name}")
     artifacts = gh_json(f"repos/{REPOSITORY}/actions/runs/{args.run_id}/artifacts?per_page=100").get("artifacts", [])
-    selected = [item for item in artifacts if item.get("name") == "android-device-test-evidence" and not item.get("expired")]
-    require(len(selected) == 1, "Expected one unexpired device evidence artifact")
-    artifact = selected[0]
-    require(artifact.get("workflow_run", {}).get("head_sha") == args.source_sha, "Artifact source differs from release source")
-    subprocess.run(["gh", "run", "download", args.run_id, "--repo", REPOSITORY,
-                    "--name", artifact["name"], "--dir", str(args.download_dir)], check=True)
-    roots = [path.parent for path in args.download_dir.rglob("android-tests.json")]
+    def download(name, folder):
+        selected = [item for item in artifacts if item.get("name") == name and not item.get("expired")]
+        require(len(selected) == 1, f"Expected one unexpired evidence artifact: {name}")
+        artifact = selected[0]
+        require(artifact.get("workflow_run", {}).get("head_sha") == args.source_sha,
+                "Artifact source differs from release source")
+        subprocess.run(["gh", "run", "download", args.run_id, "--repo", REPOSITORY,
+                        "--name", name, "--dir", str(folder)], check=True)
+        return artifact
+    artifact = download("android-device-test-evidence", args.download_dir / "canonical")
+    roots = [path.parent for path in (args.download_dir / "canonical").rglob("android-tests.json")]
     require(len(roots) == 1, "Full controlled-suite artifact is absent or ambiguous (migration-only is insufficient)")
     result = validate_evidence(roots[0], args.source_sha, source_root)
+    regression_artifact = download("android-api35-regression-evidence", args.download_dir / "api35")
+    regression_roots = [path.parent for path in (args.download_dir / "api35").rglob("regression.json")]
+    require(len(regression_roots) == 1, "API35 regression artifact is absent or ambiguous")
+    result["api35Regression"] = validate_api35_regression(regression_roots[0], args.source_sha, source_root)
+    result["api35Regression"].update(artifactId=regression_artifact["id"], artifactDigest=regression_artifact.get("digest"))
     result.update({"status": "verified", "source": args.source_sha, "runId": int(args.run_id),
                    "runUrl": run["html_url"], "runAttempt": run.get("run_attempt"),
                    "artifactId": artifact["id"], "artifactDigest": artifact.get("digest")})

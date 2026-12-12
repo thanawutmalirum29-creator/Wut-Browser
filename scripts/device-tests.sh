@@ -1,110 +1,319 @@
 #!/usr/bin/env bash
-set -uo pipefail
-mkdir -p evidence
-adb shell getprop ro.build.fingerprint > evidence/device-fingerprint.txt
-adb shell dumpsys webviewupdate > evidence/webview-provider.txt
-adb shell dumpsys meminfo > evidence/device-memory-before.txt
+# Canonical API37.0 suite. Preserve every phase before the explicit disposable reset.
+set -euo pipefail
+repo_dir=$(cd -- "$(dirname -- "$0")/.." && pwd)
+cd "$repo_dir"
+out=evidence
+mkdir -p "$out"
+stage=initialization
+metrics_pid=
+suite_started=0
+suite_collected=0
+legacy_started=0
+
+copy_private() {
+  local source=$1
+  local destination=$2
+  mkdir -p "$(dirname -- "$destination")"
+  if timeout 10s adb shell run-as dev.wut.browser test -f "$source" >/dev/null 2>&1; then
+    if timeout 20s adb exec-out run-as dev.wut.browser cat "$source" > "$destination.part" 2> "$destination-copy-error.txt"; then
+      mv "$destination.part" "$destination"
+      return 0
+    fi
+  fi
+  return 1
+}
+
+collect_suite() {
+  for name in network-test-evidence device-test-evidence independent-session-evidence profile-operation-evidence; do
+    copy_private "files/$name.json" "$out/$name.json" || true
+  done
+  if [[ -f "$out/device-test-evidence.json" ]]; then
+    cp "$out/device-test-evidence.json" "$out/main-suite-metrics.json"
+  fi
+  copy_private files/localization-evidence.json "$out/localization/evidence.json" || true
+  copy_private files/profile-localization-evidence.json "$out/profile-localization/evidence.json" || true
+  for language in en th; do
+    for suffix in '' -menu -failure; do
+      for extension in png xml; do
+        copy_private "files/localization-$language$suffix.$extension" "$out/localization/$language$suffix.$extension" || true
+      done
+    done
+    for label in new-tab profiles clear delete failure; do
+      for extension in png xml; do
+        copy_private "files/profile-localization-$language-$label.$extension" "$out/profile-localization/$language-$label.$extension" || true
+      done
+    done
+  done
+  for label in before open; do
+    for extension in png xml; do
+      copy_private "files/independent-popup-$label.$extension" "$out/independent-popup/$label.$extension" || true
+    done
+  done
+  for extension in png xml; do
+    copy_private "files/network-untrusted-main-error.$extension" "$out/network-tls-error/main-error.$extension" || true
+    for label in cancel-open cancel-final select-open select-final; do
+      copy_private "files/picker-$label.$extension" "$out/file-picker/$label.$extension" || true
+    done
+  done
+  if timeout 10s adb shell run-as dev.wut.browser test -d files/independent-session-metrics >/dev/null 2>&1; then
+    if timeout 30s adb exec-out run-as dev.wut.browser tar -cf - files/independent-session-metrics \
+      > "$out/independent-session-metrics.tar" 2> "$out/independent-session-metrics-copy-error.txt"; then
+      mkdir -p "$out/independent-session-metrics"
+      tar -xf "$out/independent-session-metrics.tar" -C "$out/independent-session-metrics" --strip-components=2
+    fi
+  fi
+  timeout 20s adb logcat -d -v threadtime > "$out/main-suite-logcat.txt" 2>&1 || true
+  suite_collected=1
+}
+
+collect_legacy() {
+  for phase in seed preflight verify; do
+    copy_private "files/upgrade-observations-$phase.json" "$out/upgrade-observations-$phase.json" || true
+  done
+  copy_private files/device-test-evidence.json "$out/legacy-upgrade-metrics.json" || true
+}
+
+finish() {
+  local status=$?
+  set +e
+  if [[ "$suite_started" == 1 && "$suite_collected" == 0 ]]; then collect_suite; fi
+  if [[ "$legacy_started" == 1 ]]; then collect_legacy; fi
+  if [[ -n "$metrics_pid" ]]; then
+    kill -TERM "$metrics_pid" 2>/dev/null || true
+    wait "$metrics_pid" 2>/dev/null || true
+  fi
+  timeout 20s adb logcat -d -v threadtime > "$out/logcat.txt" 2>&1
+  timeout 15s adb shell dumpsys cpuinfo > "$out/cpu-after.txt" 2>&1
+  if [[ "$status" != 0 ]]; then
+    timeout 15s adb exec-out screencap -p > "$out/failure-final.png" 2> "$out/failure-screen-error.txt"
+  fi
+  python3 - "$out" "$stage" "$status" <<'PY'
+import json, sys, time
+from pathlib import Path
+out, stage, status = sys.argv[1:]
+path = Path(out, 'device-run.json')
+value = json.loads(path.read_text()) if path.is_file() else {}
+value.update(status='passed' if int(status) == 0 and stage == 'complete' else 'failed',
+             finishedStage=stage, exitCode=int(status), finishedEpochMs=int(time.time()*1000))
+path.write_text(json.dumps(value, indent=2)+'\n')
+PY
+  return "$status"
+}
+trap finish EXIT
+
+stage=device-provenance
+adb shell getprop ro.build.fingerprint > "$out/device-fingerprint.txt"
+adb shell dumpsys webviewupdate > "$out/webview-provider.txt"
+adb shell dumpsys meminfo > "$out/device-memory-before.txt"
 adb logcat -c
-# AGP's connected-test UTP runner uninstalls target/test packages after execution. Run the
-# same AndroidJUnitRunner directly so evidence and storage survive for collection.
-bash ./gradlew --no-daemon --console=plain -PwutNetworkFixtures=true :app:assembleDebug :app:assembleDebugAndroidTest || exit $?
-python3 scripts/verify-network-fixture-packaging.py app/build/outputs/apk/debug/app-debug.apk --expect-fixtures yes --test-apk app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk > evidence/network-fixture-packaging.json || exit $?
-cp app/build/generated/networkFixtures/testAssets/network-fixtures/provenance.json evidence/network-fixture-pki.json
-adb install -r app/build/outputs/apk/debug/app-debug.apk || exit $?
-adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk || exit $?
-# Clear only prior test evidence, never cookies, profile data or user metadata. The
-# per-test recorder merges JSON, so stale passing keys must not survive a suite rerun.
-adb shell run-as dev.wut.browser rm -f files/network-test-evidence.json files/device-test-evidence.json files/localization-evidence.json || exit $?
+image_api=$(printenv WUT_SYSTEM_IMAGE_API || printf '37.0')
+sdk_root=$(printenv ANDROID_SDK_ROOT || printenv ANDROID_HOME || true)
+python3 - "$out" "$image_api" "$sdk_root" <<'PY'
+import hashlib, json, subprocess, sys, time, xml.etree.ElementTree as ET
+from pathlib import Path
+out, image_api, sdk = sys.argv[1:]
+root = Path(out)
+def prop(name):
+    return subprocess.check_output(['adb','shell','getprop',name],text=True,timeout=15).strip()
+api = int(prop('ro.build.version.sdk'))
+assert image_api == '37.0' and api == 37, (image_api, api)
+image = Path(sdk, 'system-images', 'android-'+image_api, 'google_apis', 'x86_64', 'package.xml')
+assert image.is_file(), image
+image_bytes = image.read_bytes()
+(root/'emulator-image-package.xml').write_bytes(image_bytes)
+xml = ET.fromstring(image_bytes)
+local = next(item for item in xml.iter() if item.tag.rsplit('}',1)[-1] == 'localPackage')
+revision = next(item for item in local if item.tag.rsplit('}',1)[-1] == 'revision')
+revision = '.'.join((item.text or '0') for item in revision)
+emulator = subprocess.run([str(Path(sdk,'emulator','emulator')),'-version'],capture_output=True,text=True,timeout=20)
+(root/'emulator-version.txt').write_text(emulator.stdout+emulator.stderr)
+value = {'status':'running','lane':'canonical','source':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+         'androidApi':api,'sdkFull':prop('ro.build.version.sdk_full'),'abi':prop('ro.product.cpu.abi'),
+         'systemImagePackage':local.get('path'),'systemImageRevision':revision,
+         'systemImageMetadataSha256':hashlib.sha256(image_bytes).hexdigest(),
+         'requiredProfileOperations':True,'profileCapabilitiesMustActuallyPass':True,
+         'sequence':['full-suite-code4','profile-upgrade-4-to-5','published-source-3-to-4','same-source-4-to-5'],
+         'startedEpochMs':int(time.time()*1000)}
+assert value['systemImagePackage'] == 'system-images;android-37.0;google_apis;x86_64'
+assert value['abi'] == 'x86_64', value['abi']
+(root/'device-run.json').write_text(json.dumps(value,indent=2)+'\n')
+PY
+
+stage=build-code4-full-suite
+bash ./gradlew --no-daemon --console=plain -PwutNetworkFixtures=true :app:assembleDebug :app:assembleDebugAndroidTest
+python3 scripts/verify-network-fixture-packaging.py app/build/outputs/apk/debug/app-debug.apk --expect-fixtures yes \
+  --test-apk app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk > "$out/network-fixture-packaging.json"
+cp app/build/generated/networkFixtures/testAssets/network-fixtures/provenance.json "$out/network-fixture-pki.json"
 mkdir -p app/build/source-migration-input
 cp app/build/outputs/apk/debug/app-debug.apk app/build/source-migration-input/app-debug.apk
 cp app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk app/build/source-migration-input/app-debug-androidTest.apk
 cp app/build/outputs/apk/debug/output-metadata.json app/build/source-migration-input/output-metadata.json
-printf 'Wut Browser controlled upload fixture\nNo player data.\n' > evidence/wut-upload-fixture.txt
-adb push evidence/wut-upload-fixture.txt /sdcard/Download/wut-upload-fixture.txt || exit $?
-python3 scripts/collect-process-metrics.py --out evidence/process-metrics --interval-seconds 10 &
+python3 - "$out" <<'PY'
+import hashlib, json, sys
+from pathlib import Path
+saved=Path('app/build/source-migration-input')
+metadata=json.loads((saved/'output-metadata.json').read_text())['elements']
+assert len(metadata)==1 and metadata[0]['versionCode']==4 and metadata[0]['versionName']=='0.1.3', metadata
+rows={name:hashlib.sha256((saved/name).read_bytes()).hexdigest()
+      for name in ('app-debug.apk','app-debug-androidTest.apk','output-metadata.json')}
+Path(sys.argv[1],'preserved-code4-inputs.json').write_text(json.dumps(rows,indent=2)+'\n')
+PY
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+# These are test evidence only. Browser data, profiles and saved sessions remain intact.
+adb shell run-as dev.wut.browser rm -f files/network-test-evidence.json files/device-test-evidence.json \
+  files/localization-evidence.json files/profile-localization-evidence.json \
+  files/independent-session-evidence.json files/profile-operation-evidence.json
+adb shell run-as dev.wut.browser rm -rf files/independent-session-metrics
+printf 'Wut Browser controlled upload fixture\nNo player data.\n' > "$out/wut-upload-fixture.txt"
+adb push "$out/wut-upload-fixture.txt" /sdcard/Download/wut-upload-fixture.txt
+python3 scripts/collect-process-metrics.py --out "$out/process-metrics" --interval-seconds 10 &
 metrics_pid=$!
-stop_metrics() {
-  kill -TERM "$metrics_pid" 2>/dev/null || true
-  wait "$metrics_pid" 2>/dev/null || true
-}
-trap stop_metrics EXIT
-adb shell am instrument -w -r -e wutUploadFixture true dev.wut.browser.test/androidx.test.runner.AndroidJUnitRunner > evidence/instrumentation-raw.txt
-python3 scripts/parse-instrumentation.py evidence/instrumentation-raw.txt evidence/android-tests.xml
-test_status=$?
-mkdir -p evidence/localization
-adb exec-out run-as dev.wut.browser cat files/localization-evidence.json > evidence/localization/evidence.json 2> evidence/localization/copy-error.txt
-for language in en th; do
-  for suffix in '' -menu -failure; do
-    for extension in png xml; do
-      if adb shell run-as dev.wut.browser test -f "files/localization-${language}${suffix}.${extension}"; then
-        adb exec-out run-as dev.wut.browser cat "files/localization-${language}${suffix}.${extension}" > "evidence/localization/${language}${suffix}.${extension}"
-      fi
-    done
-  done
-done
-if [[ "$test_status" -eq 0 ]]; then
-  python3 -c 'import json; r=json.load(open("evidence/localization/evidence.json")); rows=r.get("languages", []); assert r.get("status") == "passed" and r.get("originalSessionRestored") is True; assert len(rows) == 2 and {x.get("language") for x in rows} == {"en", "th"}; assert all(x.get("status") == "passed" and x.get("persistedLanguage") == x.get("language") and x.get("restoredLanguage") == x.get("language") for x in rows)' || test_status=1
-fi
-adb exec-out run-as dev.wut.browser cat files/network-test-evidence.json > evidence/network-test-evidence.json 2> evidence/network-evidence-copy-error.txt
-if [[ "$test_status" -eq 0 ]]; then
-  python3 -c 'import json; r=json.load(open("evidence/network-test-evidence.json")); required=("https_wss_route_changes", "profile_storage_route_changes", "subresource_failure", "untrusted_tls", "tls_subresource_failure", "manual_proxy_no_fallback", "native_tls_diagnostic", "native_untrusted_tls", "diagnostic_cancellation", "updater_proxy_route", "updater_cancellation", "saved_unavailable_route"); assert all(r.get(k, {}).get("status") == "passed" for k in required), {k:r.get(k, {}).get("status", "missing") for k in required}' || test_status=1
-fi
-mkdir -p evidence/network-tls-error
-for extension in png xml; do
-  if adb shell run-as dev.wut.browser test -f "files/network-untrusted-main-error.${extension}"; then
-    adb exec-out run-as dev.wut.browser cat "files/network-untrusted-main-error.${extension}" > "evidence/network-tls-error/main-error.${extension}"
-  fi
-done
-mkdir -p evidence/file-picker
-for label in cancel-open cancel-final select-open select-final; do
-  for extension in png xml; do
-    if adb shell run-as dev.wut.browser test -f "files/picker-${label}.${extension}"; then
-      adb exec-out run-as dev.wut.browser cat "files/picker-${label}.${extension}" > "evidence/file-picker/${label}.${extension}"
-    fi
-  done
-done
-adb exec-out run-as dev.wut.browser cat files/device-test-evidence.json > evidence/main-suite-metrics.json 2> evidence/main-suite-copy-error.txt
-if [[ "$test_status" -eq 0 ]]; then
-  python3 -c 'import json; data=json.load(open("evidence/main-suite-metrics.json")); assert "tabs_and_switches" in data' || test_status=1
-fi
-if [[ "$test_status" -eq 0 ]]; then
-  bash scripts/upgrade-device-test.sh
-  test_status=$?
-fi
-adb exec-out run-as dev.wut.browser cat files/device-test-evidence.json > evidence/device-test-evidence.json 2> evidence/evidence-copy-error.txt
-for phase in seed preflight verify; do
-  adb exec-out run-as dev.wut.browser cat "files/upgrade-observations-${phase}.json" > "evidence/upgrade-observations-${phase}.json" 2> "evidence/upgrade-observations-${phase}-copy-error.txt"
-done
-adb shell am start -W -n dev.wut.browser/.MainActivity > evidence/launch-result.txt
-# Observe a rendered fixture label, not merely an Activity launch or splash screen.
+
+stage=full-suite
+suite_started=1
+runner_status=0
+timeout 1200s adb shell am instrument -w -r -e wutUploadFixture true -e wutRequireProfileOperations true \
+  dev.wut.browser.test/androidx.test.runner.AndroidJUnitRunner > "$out/instrumentation-raw.txt" 2>&1 || runner_status=$?
+cat "$out/instrumentation-raw.txt"
+parser_status=0
+python3 scripts/parse-instrumentation.py "$out/instrumentation-raw.txt" "$out/android-tests.xml" || parser_status=$?
+collect_suite
+if [[ "$runner_status" != 0 ]]; then exit "$runner_status"; fi
+if [[ "$parser_status" != 0 ]]; then exit "$parser_status"; fi
+
+stage=validate-full-suite
+python3 - "$out" <<'PY'
+import importlib.util, json, re, sys
+from pathlib import Path
+sys.path.insert(0,'scripts')
+from profile_evidence import INDEPENDENT_CASES, validate_operations, validate_popup
+spec=importlib.util.spec_from_file_location('release_evidence','scripts/verify-release-evidence.py')
+gate=importlib.util.module_from_spec(spec); spec.loader.exec_module(gate)
+out=Path(sys.argv[1])
+summary=gate.summary(out/'android-tests.json')
+actual=gate.cases(out/'android-tests.xml')
+expected=set()
+for source in Path('app/src/androidTest/java').rglob('*Test.kt'):
+    text=source.read_text()
+    package=re.search(r'^package\s+([\w.]+)',text,re.M)
+    klass=re.search(r'\bclass\s+(\w+)',text)
+    assert package and klass, source
+    expected.update((package[1]+'.'+klass[1],name) for name in re.findall(r'@Test\s+fun\s+(\w+)\s*\(',text))
+assert set(actual)==expected and len(actual)==summary['tests'] and sum(actual.values())==summary['passed']
+gate.validate_localization(out,actual)
+network=gate.read_json(out/'network-test-evidence.json')
+for method,key in gate.NETWORK_CASES.items():
+    assert actual.get(('dev.wut.browser.NetworkDeviceTest',method)) is True, method
+    assert network.get(key,{}).get('status')=='passed' and network[key].get('appVersion')=='0.1.3', key
+independent=gate.read_json(out/'independent-session-evidence.json')
+for method,key in INDEPENDENT_CASES.items():
+    assert actual.get(('dev.wut.browser.IndependentSessionDeviceTest',method)) is True, method
+    assert independent.get(key,{}).get('status')=='passed', key
+validate_popup(out,independent['popup_profile_sharing'])
+assert gate.read_json(out/'profile-localization/evidence.json').get('status')=='passed'
+for language in ('en','th'):
+    for label in ('new-tab','profiles','clear','delete'):
+        for extension in ('xml','png'):
+            assert (out/'profile-localization'/f'{language}-{label}.{extension}').is_file()
+validate_operations(out,actual,required=True)
+assert 'tabs_and_switches' in gate.read_json(out/'main-suite-metrics.json')
+for mode in ('shareddefault','independent'):
+    for count in (2,4,8):
+        folder=out/'independent-session-metrics'/f'{mode}-{count}'
+        for filename in ('sample.json','process-list.txt','service-bindings.txt'):
+            assert (folder/filename).is_file(), folder/filename
+PY
+
+stage=profile-upgrade-4-to-5
+bash scripts/profile-upgrade-device-test.sh
+stage=validate-profile-upgrade
+python3 - "$out" <<'PY'
+import importlib.util, json, subprocess, sys
+from pathlib import Path
+sys.path.insert(0,'scripts')
+from profile_evidence import validate_profiles
+spec=importlib.util.spec_from_file_location('release_evidence','scripts/verify-release-evidence.py')
+gate=importlib.util.module_from_spec(spec); spec.loader.exec_module(gate)
+root=Path.cwd(); out=Path(sys.argv[1])
+result=validate_profiles(out,gate.cases(out/'android-tests.xml'),
+    subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),root)
+(out/'profile-validation.json').write_text(json.dumps(result,indent=2)+'\n')
+PY
+
+# All suite, localization, profile operations, population metrics and profile-upgrade
+# evidence are now on the host. This is the only intentional package reset boundary.
+stage=published-source-3-to-4
+bash scripts/source-migration-device-test.sh
+
+# The independent upgrade left Gradle output files at code5. Restore all three immutable
+# original inputs, so the existing same-source harness actually starts at code4, then builds5.
+stage=restore-code4-for-original-upgrade
+cp app/build/source-migration-input/app-debug.apk app/build/outputs/apk/debug/app-debug.apk
+cp app/build/source-migration-input/app-debug-androidTest.apk app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+cp app/build/source-migration-input/output-metadata.json app/build/outputs/apk/debug/output-metadata.json
+python3 - "$out" <<'PY'
+import hashlib,json,sys
+from pathlib import Path
+expected=json.loads(Path(sys.argv[1],'preserved-code4-inputs.json').read_text())
+paths={'app-debug.apk':Path('app/build/outputs/apk/debug/app-debug.apk'),
+       'app-debug-androidTest.apk':Path('app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk'),
+       'output-metadata.json':Path('app/build/outputs/apk/debug/output-metadata.json')}
+actual={name:hashlib.sha256(path.read_bytes()).hexdigest() for name,path in paths.items()}
+assert actual==expected, 'Original code4 app, test APK and metadata must all be restored'
+Path(sys.argv[1],'restored-code4-inputs.json').write_text(json.dumps(actual,indent=2)+'\n')
+PY
+adb shell run-as dev.wut.browser rm -f files/upgrade-observations-seed.json \
+  files/upgrade-observations-preflight.json files/upgrade-observations-verify.json
+stage=original-same-source-4-to-5
+legacy_started=1
+bash scripts/upgrade-device-test.sh
+collect_legacy
+python3 - "$out" <<'PY'
+import json,sys
+from pathlib import Path
+out=Path(sys.argv[1])
+before=json.loads((out/'upgrade-observations-preflight.json').read_text())
+after=json.loads((out/'upgrade-observations-verify.json').read_text())
+assert before['installedVersionCode']==4 and after['installedVersionCode']==5, (before,after)
+PY
+
+stage=rendered-fixture-summary
+adb shell am start -W -n dev.wut.browser/.MainActivity > "$out/launch-result.txt"
 render_ready=0
-for attempt in {1..15}; do
-  adb shell uiautomator dump /sdcard/wut-window.xml > /dev/null 2>&1
-  adb exec-out cat /sdcard/wut-window.xml > evidence/window.xml
-  if python3 -c 'from pathlib import Path; s=Path("evidence/window.xml").read_text(); assert "Proof, on your device." in s or "Page lifetime" in s' 2>/dev/null; then
-    render_ready=1
-    break
+render_deadline=$((SECONDS + 45))
+render_adb() {
+  local limit=$1
+  shift
+  local remaining=$((render_deadline - SECONDS))
+  if ((remaining <= 0)); then return 124; fi
+  if ((limit > remaining)); then limit=$remaining; fi
+  timeout "$limit"s adb "$@"
+}
+for attempt in {1..3}; do
+  if ((SECONDS >= render_deadline)); then break; fi
+  if render_adb 3 shell rm -f /sdcard/wut-window.xml \
+    && render_adb 12 shell uiautomator dump /sdcard/wut-window.xml >/dev/null 2>&1 \
+    && render_adb 3 exec-out cat /sdcard/wut-window.xml > "$out/window.xml"; then
+    if python3 -c 'from pathlib import Path; s=Path("evidence/window.xml").read_text(); assert "Proof, on your device." in s or "Page lifetime" in s' 2>/dev/null; then
+      render_ready=1
+      break
+    fi
   fi
-  sleep 1
 done
-if [[ "$render_ready" -eq 1 ]]; then
-  adb exec-out screencap -p > evidence/controlled-test-screen.png
-  adb shell dumpsys meminfo dev.wut.browser > evidence/app-memory-after.txt
+if [[ "$render_ready" == 1 ]]; then
+  adb exec-out screencap -p > "$out/controlled-test-screen.png"
+  adb shell dumpsys meminfo dev.wut.browser > "$out/app-memory-after.txt"
 else
-  echo 'Fixture rendering was not confirmed; no ready-state screenshot or memory sample claimed.' > evidence/screenshot-unavailable.txt
+  printf '%s\n' 'Fixture rendering was not confirmed; no ready-state screenshot or memory sample claimed.' > "$out/screenshot-unavailable.txt"
 fi
-adb logcat -d -v threadtime > evidence/logcat.txt
-adb shell dumpsys cpuinfo > evidence/cpu-after.txt
 adb shell am force-stop dev.wut.browser
-if [[ "$test_status" -eq 0 ]]; then
-  # Main-suite, same-source upgrade, screenshots and private data evidence are already copied.
-  bash scripts/source-migration-device-test.sh
-  test_status=$?
-fi
-if [[ "$test_status" -eq 0 && "${WUT_REAL_GAME_SMOKE:-0}" == 1 ]]; then
-  # External availability is reported separately; it must not rewrite controlled-suite results.
+game_smoke=$(printenv WUT_REAL_GAME_SMOKE || printf '0')
+if [[ "$game_smoke" == 1 ]]; then
+  stage=optional-official-page-smoke
   if ! bash scripts/official-game-smoke.sh; then
-    echo 'Optional official-page smoke could not confirm the load. See its separate evidence; login/gameplay were not tested.' >&2
+    printf '%s\n' 'Optional official-page smoke could not confirm the load. No login/gameplay result is claimed.' >&2
   fi
 fi
-exit "$test_status"
+stage=complete
