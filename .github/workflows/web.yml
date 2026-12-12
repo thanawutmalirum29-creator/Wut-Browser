@@ -1,0 +1,65 @@
+name: Web CI
+
+on:
+  push:
+    branches: ['main']
+    paths: ['web/**', 'extensions/firefox-containers/**', '.github/workflows/web.yml']
+  pull_request:
+    paths: ['web/**', 'extensions/firefox-containers/**', '.github/workflows/web.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static-web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: web
+    env:
+      WUT_WEB_EVIDENCE: ${{ github.workspace }}/web/test-results/browser
+      WUT_WEB_STORAGE_EVIDENCE: ${{ github.workspace }}/web/test-results/storage
+      WUT_WEB_PWA_EVIDENCE: ${{ github.workspace }}/web/test-results/pwa
+      WUT_WEB_HOSTING_EVIDENCE: ${{ github.workspace }}/web/test-results/hosting
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install locked web dependencies
+        run: npm ci
+      - name: Build the static app and integrity-checked offline shell
+        run: npm run build
+      - name: Install real desktop test engines
+        run: npx playwright install --with-deps chromium firefox
+      - name: Check storage, manual update lifecycle and real product UI
+        run: npm test
+      - name: Package the separate unsigned Firefox prototype
+        run: python3 ../extensions/firefox-containers/tests/package_extension.py --output test-results/wut-containers-unsigned.zip
+      - name: Preserve exact source and build provenance
+        if: always()
+        run: |
+          mkdir -p test-results
+          git rev-parse HEAD > test-results/source-sha.txt
+          git rev-parse HEAD:web > test-results/web-tree-sha.txt
+          node --version > test-results/node-version.txt
+          npm --version > test-results/npm-version.txt
+          sha256sum package-lock.json dist/sw.js dist/shell-manifest.json > test-results/build-sha256.txt
+      - name: Upload static build and browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wut-web-${{ github.sha }}
+          path: |
+            web/dist
+            web/test-results
+          if-no-files-found: error
+          retention-days: 30
