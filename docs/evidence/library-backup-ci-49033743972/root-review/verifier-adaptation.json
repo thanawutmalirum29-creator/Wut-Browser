@@ -1,0 +1,5 @@
+{
+  "verifier": "3ed8e6399bfcb307457a7ba9dabcfb4f208378241416bb1000930379a2cb3f4f",
+  "libraryWitnesses": "0cdff9f3caf06bfcce914d2b2a0d5eb016bcc90bf7dd126ce8c30a39616e2571",
+  "adaptation": "Only read-directory and output path changed for a separate root receipt; native checks unchanged. Original CI files and original receipt remain read-only."
+}

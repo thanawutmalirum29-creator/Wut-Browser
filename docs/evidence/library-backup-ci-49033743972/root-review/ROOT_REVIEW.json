@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "status": "root-reviewed-isolated-prototype-ci-passed",
+  "verifiedAt": "2026-12-12T22:29:47.595632+00:00",
+  "sourceCommit": "0a2f41feec2b2c0e19888fad28f146ae516df385",
+  "sourceTree": "1e37fdfb51ab00c9a0424703f2908fe129f6f292",
+  "runId": 49033743972,
+  "jobs": 4,
+  "originalZipCount": 4,
+  "originalFileEntriesVerified": 66,
+  "rawReports": 10,
+  "compactPayloadFilesVerified": 122,
+  "compactArchiveSha256": "0d2e40f8273069f8ea84ed558ea090bc8bf608ea6f11b287beea1ede4dfadfaa",
+  "assertions": 2020,
+  "behaviorAssertions": 1818,
+  "sourceHashChecks": 202,
+  "rootFreshApiSha256": "d5b0a5b243497b6123a73aa3c4d57cec262c5def0377ca93d570dfb1e362e07c",
+  "rootNativeWitnessReceiptSha256": "beb3f1f2a390e230535ddccaaeae546651ac0597687cadb6aaa619b2a752a755",
+  "reviewMethod": "Root read both verifier source files in full and reused their unchanged native checks with only read-directory/output-path adaptation. Independently bound fresh GitHub run/jobs/artifacts/source to original ZIPs, full Git tree and all compact payload bytes. No browser rerun, original receipt or raw mutation.",
+  "limits": [
+    "Linux browser engines and viewport tests are not physical iOS/iPadOS/Safari or touch hardware.",
+    "All native navigation-back cases observed fresh documents; positive BFCache behavior was not observed.",
+    "No OS reboot, browser eviction, disk failure, arbitrary crash, or online-game authentication/session proof.",
+    "Backups are bounded plaintext Wut-owned Library definitions and notes. SHA-256 is not encryption or authenticity.",
+    "No external game cookies, APK/runtime executable package, memory snapshot, or third-party game data backup.",
+    "This isolated prototype has not been merged into main or the current PWA release. Independent duration gates remain separate."
+  ],
+  "productIntegrationQualified": false,
+  "releaseOrProductionMutation": false
+}
