@@ -1,0 +1,52 @@
+{
+  "status": "passed",
+  "finished": "2026-12-12T15:43:26.487Z",
+  "scope": "Disposable local Playwright browser processes only; user-owned deployed shell manifest and untrusted owned loopback HTTPS negative control. No cloud/browser account interaction, public game traffic, repository source edits, global trust changes, certificate exceptions, verification bypass, or HOME override.",
+  "versions": {
+    "chromium": "151.0.7922.34",
+    "firefox": "153.0"
+  },
+  "hostCaVerifiedAgainstOsBundle": true,
+  "verifiedDeployedManifestSha256": "5236faa8b28087259e7538019f848b493544158d66e109d8c151faf6fd97741a",
+  "positiveBodiesMatchPriorVerifiedHttpBytes": true,
+  "negative": {
+    "chromium": {
+      "rejected": true,
+      "error": "Error: page.goto: net::ERR_CERT_AUTHORITY_INVALID at https://127.0.0.1:34177/\nCall log:\n\u001b[2m  - navigating to \"https://127.0.0.1:34177/\", waiting until \"load\"\u001b[22m\n",
+      "httpRequestsReceived": 0,
+      "serverTlsErrors": [
+        {
+          "code": "ERR_SSL_SSL/TLS_ALERT_CERTIFICATE_UNKNOWN",
+          "message": "C05268EE9D7F0000:error:0A000416:SSL routines:ssl3_read_bytes:ssl/tls alert certificate unknown:../deps/openssl/openssl/ssl/record/rec_layer_s3.c:918:SSL alert number 46\n"
+        }
+      ],
+      "expectedCertificateError": true
+    },
+    "firefox": {
+      "rejected": true,
+      "error": "Error: page.goto: SSL_ERROR_UNKNOWN\nCall log:\n\u001b[2m  - navigating to \"https://127.0.0.1:34177/\", waiting until \"load\"\u001b[22m\n",
+      "httpRequestsReceived": 0,
+      "serverTlsErrors": [
+        {
+          "code": "ERR_SSL_SSL/TLS_ALERT_BAD_CERTIFICATE",
+          "message": "C05268EE9D7F0000:error:0A000412:SSL routines:ssl3_read_bytes:ssl/tls alert bad certificate:../deps/openssl/openssl/ssl/record/rec_layer_s3.c:918:SSL alert number 42\n"
+        }
+      ],
+      "expectedCertificateError": true
+    }
+  },
+  "sources": [
+    "https://chromium.googlesource.com/chromium/src/+/main/docs/linux/cert_management.md",
+    "https://chromium.googlesource.com/chromium/src/+/main/crypto/nss_util.cc",
+    "https://support.mozilla.org/en-US/kb/setting-certificate-authorities-firefox",
+    "https://playwright.dev/docs/api/class-browsertype#browser-type-launch-persistent-context"
+  ],
+  "evidenceSha256": {
+    "probe.mjs": "6ec19d61e2d499f76f4433983147ecca39b0d012dadf25e5e158c951c7369198",
+    "proxy-only-report.json": "eb1b602980841cdd9445bc6878d7c008ecfeb4c5a5da8aacbed292201daae6a0",
+    "host-ca-report.json": "f8326a413f5187730310bf61eec223b4802ff19271b530fd79658dec186541b2",
+    "chromium-nss_util.cc": "2f7324a6ef2249bfe110ca575f1c56054ea8af7d500b0657f237639942120fdf",
+    "negative-cert.pem": "22b9610949174e94b72526c4bc9f8682f6e2c3fce64c4b47f18d0131db6c5271"
+  },
+  "trustedAuthority": "Only the existing OS-trusted managed host CA; task-local disposable browser trust databases, no global trust changes."
+}

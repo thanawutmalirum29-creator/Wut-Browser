@@ -1,0 +1,165 @@
+{
+  "status": "passed",
+  "runId": 48991873507,
+  "artifactId": 16623764785,
+  "archiveSha256": "a6ce5d2d163279ca10d82c077329795867d39c3eaba110b88225f43eb698cafc",
+  "branchHead": "19e256f829336e5f09534bf6f657b5b2c1e305df",
+  "testedCheckout": "c8e34f05ab646fe809789fd0c5d692bed8b75594",
+  "testedAndBranchRootTree": "9fa1424c76fe86f12b98fa06a49d2c0044147ed9",
+  "webTree": "3b19e36894d43787f45af159058c1ec74d102037",
+  "node": "v24.24.0",
+  "npm": "11.21.3",
+  "staticFileCount": 14,
+  "allStaticFilesMatchFrozenLocalBuild": true,
+  "shellBuild": "639d1c2675a1028ef41f0419",
+  "workerSha256": "4c668736118dfdbdd99d00879197000117800ac99048f02641716cb22ede5468",
+  "manifestSha256": "5236faa8b28087259e7538019f848b493544158d66e109d8c151faf6fd97741a",
+  "reports": {
+    "browser": {
+      "status": "passed",
+      "assertions": 124,
+      "engines": [
+        {
+          "name": "chromium",
+          "version": "151.0.7922.34",
+          "status": "passed",
+          "assertions": 62
+        },
+        {
+          "name": "firefox",
+          "version": "153.0",
+          "status": "passed",
+          "assertions": 62
+        }
+      ]
+    },
+    "hosting": {
+      "status": "passed",
+      "assertions": 109,
+      "engines": [
+        {
+          "name": "chromium",
+          "version": "151.0.7922.34",
+          "status": "passed",
+          "assertions": 51
+        },
+        {
+          "name": "firefox",
+          "version": "153.0",
+          "status": "passed",
+          "assertions": 51
+        }
+      ]
+    },
+    "storage": {
+      "status": "passed",
+      "assertions": null,
+      "engines": [
+        {
+          "name": "chromium",
+          "version": "151.0.7922.34",
+          "status": "passed",
+          "assertions": null,
+          "cases": [
+            {
+              "title": "concurrent windows preserve committed cards, fields, settings and history",
+              "status": "passed"
+            },
+            {
+              "title": "future row schema preserves every record and blocks later writes",
+              "status": "passed"
+            },
+            {
+              "title": "malformed saved URL preserves every record and blocks later writes",
+              "status": "passed"
+            },
+            {
+              "title": "future database version remains intact when old launcher opens",
+              "status": "passed"
+            },
+            {
+              "title": "a pending commit cannot erase another window's database-version blocker",
+              "status": "passed"
+            },
+            {
+              "title": "a late initial read cannot erase another window's database-version blocker",
+              "status": "passed"
+            },
+            {
+              "title": "closing a committed store from its observer still settles the mutation",
+              "status": "passed"
+            }
+          ]
+        },
+        {
+          "name": "firefox",
+          "version": "153.0",
+          "status": "passed",
+          "assertions": null,
+          "cases": [
+            {
+              "title": "concurrent windows preserve committed cards, fields, settings and history",
+              "status": "passed"
+            },
+            {
+              "title": "future row schema preserves every record and blocks later writes",
+              "status": "passed"
+            },
+            {
+              "title": "malformed saved URL preserves every record and blocks later writes",
+              "status": "passed"
+            },
+            {
+              "title": "future database version remains intact when old launcher opens",
+              "status": "passed"
+            },
+            {
+              "title": "a pending commit cannot erase another window's database-version blocker",
+              "status": "passed"
+            },
+            {
+              "title": "a late initial read cannot erase another window's database-version blocker",
+              "status": "passed"
+            },
+            {
+              "title": "closing a committed store from its observer still settles the mutation",
+              "status": "passed"
+            }
+          ]
+        }
+      ]
+    },
+    "pwa": {
+      "status": "passed",
+      "assertions": null,
+      "engines": [
+        {
+          "name": "chromium",
+          "version": "151.0.7922.34",
+          "status": "passed",
+          "assertions": null,
+          "offlineWithRouting": "passed",
+          "offlineWithoutRouting": "passed",
+          "originUnavailable": "passed"
+        },
+        {
+          "name": "firefox",
+          "version": "153.0",
+          "status": "passed",
+          "assertions": null,
+          "offlineWithRouting": "failed",
+          "offlineWithoutRouting": "passed",
+          "originUnavailable": "passed"
+        }
+      ]
+    }
+  },
+  "extensionZipSha256": "f733c09c25e6652bae1320a2c3d483bae7c0d4ee0e5bc7bf491525a85a0db1bf",
+  "extensionRuntime": {
+    "manifest.json": "0835c96765a7d97c5fb5f6897d089eb80b981f5ea625aa9f2d4b4f7f6e111874",
+    "background.js": "3773d75855787c364673d7f3ed0c42491199a70486632474866ea6b536d99ab4",
+    "manager.html": "affd6d41f87062c526545385434650f6c1a1140948db95e1f10517e1d7cc7aa2",
+    "manager.css": "ae0ed9dbbfadd1eda38478a563d5a1823ae983e3a73a27f8d054073e48fb4df3",
+    "manager.js": "57780f95bb078dd0d680594a88945fcb7912a5711ec4899170b9a167ec66bb28"
+  }
+}

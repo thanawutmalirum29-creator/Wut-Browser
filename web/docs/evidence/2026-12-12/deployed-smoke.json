@@ -1,0 +1,408 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "started": "2026-12-12T15:44:42.209Z",
+  "finished": "2026-12-12T15:45:09.049Z",
+  "origin": "https://wut-browser-web.pages.dev",
+  "scope": "Actual explicitly supplied HTTPS deployment, byte-matched to verified CI before UI actions; fresh disposable browser contexts, owned launcher/Playground only, no game navigation or account session.",
+  "harnessSha256": "a69fd946f1016289346216bfbaef4ebe45988d9d463aad21ef184feff5a015ff",
+  "tls": "Existing host-managed CA only in fresh task-local NSS databases; current environment proxy; browser ignoreHTTPSErrors:false; no global trust changes",
+  "ci": {
+    "runId": 48991873507,
+    "branchHead": "19e256f829336e5f09534bf6f657b5b2c1e305df",
+    "testedCheckout": "c8e34f05ab646fe809789fd0c5d692bed8b75594",
+    "archiveSha256": "a6ce5d2d163279ca10d82c077329795867d39c3eaba110b88225f43eb698cafc",
+    "webTree": "3b19e36894d43787f45af159058c1ec74d102037"
+  },
+  "build": "639d1c2675a1028ef41f0419",
+  "assertions": 102,
+  "originalReportSha256": "cd08d7d597be5b91680959b40536cfde1ea8dafd20243a5a353c430527a14bf3",
+  "publicationNote": "Derived from the original executed report; omits disposable profile paths, local proxy port and incidental transport headers. No test outcomes or asset hashes are changed.",
+  "http": [
+    {
+      "path": "/assets/index-BosVX-5P.js",
+      "status": 200,
+      "sha256": "79e7792d6bb615648c891c27bdf1cc0ab8c4362600bdd7c23b40bab0d201cf72",
+      "bytes": 64668,
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "application/javascript",
+        "cache-control": "public, max-age=31536000, immutable",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "SAMEORIGIN",
+        "referrer-policy": "no-referrer",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+      }
+    },
+    {
+      "path": "/assets/index-D_FJahhE.css",
+      "status": 200,
+      "sha256": "ae51618bfb2cf6adbe47f070947f10047e3f3d6c9863dff829bc08e2f5d0b980",
+      "bytes": 12742,
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "text/css; charset=utf-8",
+        "cache-control": "public, max-age=31536000, immutable",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "SAMEORIGIN",
+        "referrer-policy": "no-referrer",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+      }
+    },
+    {
+      "path": "/icons/icon-192.png",
+      "status": 200,
+      "sha256": "f6477296e940128706e69066a2c81d160719adda48878493b2bd859e72bec77e",
+      "bytes": 9237,
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "image/png",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "SAMEORIGIN",
+        "referrer-policy": "no-referrer",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+      }
+    },
+    {
+      "path": "/icons/icon-512.png",
+      "status": 200,
+      "sha256": "7091854adf8c83a8a52eacfcde9b9ebd3fa01467f3cd87a54b66de1879046787",
+      "bytes": 27933,
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "image/png",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "SAMEORIGIN",
+        "referrer-policy": "no-referrer",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+      }
+    },
+    {
+      "path": "/icons/icon-maskable-512.png",
+      "status": 200,
+      "sha256": "782869ba871ba062e3da147e1cefc84ff928f30dbf6672fbfa749cbc0e86500f",
+      "bytes": 16946,
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "image/png",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "SAMEORIGIN",
+        "referrer-policy": "no-referrer",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+      }
+    },
+    {
+      "path": "/icons/icon.svg",
+      "status": 200,
+      "sha256": "cfec182dd3b1b7bb024539a265c774ca0c975021ccc6d163aaee550c5a0f177b",
+      "bytes": 310,
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "image/svg+xml",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "SAMEORIGIN",
+        "referrer-policy": "no-referrer",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+      }
+    },
+    {
+      "path": "/",
+      "status": 200,
+      "sha256": "d06b4e674dcafcadff46bcfb9a562202074c2df4c9de1fd1a97e043c94522743",
+      "bytes": 1183,
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "SAMEORIGIN",
+        "referrer-policy": "no-referrer",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+      }
+    },
+    {
+      "path": "/lab/",
+      "status": 200,
+      "sha256": "15784819f8ac2c933fbec320ae303ff3bf699eed560ef09581e4711a3e21d1c8",
+      "bytes": 2037,
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "SAMEORIGIN",
+        "referrer-policy": "no-referrer",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+      }
+    },
+    {
+      "path": "/lab/playground.js",
+      "status": 200,
+      "sha256": "94f743d22efffabb6dcbe728d6f31652d90a7aec8c7f46d201815f5df6cb0ac9",
+      "bytes": 4729,
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "application/javascript",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "SAMEORIGIN",
+        "referrer-policy": "no-referrer",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+      }
+    },
+    {
+      "path": "/lab/style.css",
+      "status": 200,
+      "sha256": "2416a7b78c1c3732e03f8499a6870e903a6773a17397449df77bc527a22f8a94",
+      "bytes": 1321,
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "text/css; charset=utf-8",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "SAMEORIGIN",
+        "referrer-policy": "no-referrer",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+      }
+    },
+    {
+      "path": "/manifest.webmanifest",
+      "status": 200,
+      "sha256": "1c2a9a12954b5a32de36bca1384f461bfe67e3b2bfd16a4848c11a950d4a45ef",
+      "bytes": 696,
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "application/manifest+json",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "SAMEORIGIN",
+        "referrer-policy": "no-referrer",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+      }
+    },
+    {
+      "path": "/shell-manifest.json",
+      "status": 200,
+      "sha256": "5236faa8b28087259e7538019f848b493544158d66e109d8c151faf6fd97741a",
+      "bytes": 1425,
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "application/json",
+        "cache-control": "no-cache",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "SAMEORIGIN",
+        "referrer-policy": "no-referrer",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+      }
+    },
+    {
+      "path": "/sw.js",
+      "status": 200,
+      "sha256": "4c668736118dfdbdd99d00879197000117800ac99048f02641716cb22ede5468",
+      "bytes": 5082,
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "content-type": "application/javascript",
+        "cache-control": "no-cache",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "SAMEORIGIN",
+        "referrer-policy": "no-referrer",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+      }
+    }
+  ],
+  "engines": [
+    {
+      "name": "chromium",
+      "status": "passed",
+      "version": "151.0.7922.34",
+      "pageErrors": [],
+      "blockedRequests": [],
+      "cachedAssets": [
+        {
+          "cache": "wut-web-shell:/:639d1c2675a1028ef41f0419",
+          "url": "https://wut-browser-web.pages.dev/assets/index-BosVX-5P.js"
+        },
+        {
+          "cache": "wut-web-shell:/:639d1c2675a1028ef41f0419",
+          "url": "https://wut-browser-web.pages.dev/assets/index-D_FJahhE.css"
+        },
+        {
+          "cache": "wut-web-shell:/:639d1c2675a1028ef41f0419",
+          "url": "https://wut-browser-web.pages.dev/icons/icon-192.png"
+        },
+        {
+          "cache": "wut-web-shell:/:639d1c2675a1028ef41f0419",
+          "url": "https://wut-browser-web.pages.dev/icons/icon-512.png"
+        },
+        {
+          "cache": "wut-web-shell:/:639d1c2675a1028ef41f0419",
+          "url": "https://wut-browser-web.pages.dev/icons/icon-maskable-512.png"
+        },
+        {
+          "cache": "wut-web-shell:/:639d1c2675a1028ef41f0419",
+          "url": "https://wut-browser-web.pages.dev/icons/icon.svg"
+        },
+        {
+          "cache": "wut-web-shell:/:639d1c2675a1028ef41f0419",
+          "url": "https://wut-browser-web.pages.dev/"
+        },
+        {
+          "cache": "wut-web-shell:/:639d1c2675a1028ef41f0419",
+          "url": "https://wut-browser-web.pages.dev/lab/"
+        },
+        {
+          "cache": "wut-web-shell:/:639d1c2675a1028ef41f0419",
+          "url": "https://wut-browser-web.pages.dev/lab/playground.js"
+        },
+        {
+          "cache": "wut-web-shell:/:639d1c2675a1028ef41f0419",
+          "url": "https://wut-browser-web.pages.dev/lab/style.css"
+        },
+        {
+          "cache": "wut-web-shell:/:639d1c2675a1028ef41f0419",
+          "url": "https://wut-browser-web.pages.dev/manifest.webmanifest"
+        },
+        {
+          "cache": "wut-web-shell:/:639d1c2675a1028ef41f0419",
+          "url": "https://wut-browser-web.pages.dev/shell-manifest.json"
+        }
+      ],
+      "paneDocumentIds": [
+        "659caa4e-067a-4318-85e6-bf1d660e7385",
+        "6486c1ac-b17f-4bd9-aa34-42f64f60beb1"
+      ],
+      "offline": {
+        "navigatorOnLine": true,
+        "uncachedRequestFailed": true,
+        "method": "browser offline mode after removing interception; fresh navigation queries"
+      },
+      "assertions": 18,
+      "ignoreHTTPSErrors": false,
+      "headless": true,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "screenshots": [
+        {
+          "file": "deployed-chromium-en-home.png",
+          "sha256": "7df1cc2a90e19fab94350a29e1006a99323d473028468c1d38133c3804ccb68c"
+        },
+        {
+          "file": "deployed-chromium-th-reloaded.png",
+          "sha256": "8d149fbdac3b9998dbfc272219d15ba901b3c0a7926802cf3a86125cd7e73d57"
+        },
+        {
+          "file": "deployed-chromium-owned-panes.png",
+          "sha256": "5729f84d57bc812fc1b7e620e574d182bc6d0dcf27575ddad708b53d99eb7ece"
+        },
+        {
+          "file": "deployed-chromium-offline-launcher.png",
+          "sha256": "8d149fbdac3b9998dbfc272219d15ba901b3c0a7926802cf3a86125cd7e73d57"
+        }
+      ]
+    },
+    {
+      "name": "firefox",
+      "status": "passed",
+      "version": "153.0",
+      "pageErrors": [],
+      "blockedRequests": [],
+      "cachedAssets": [
+        {
+          "cache": "wut-web-shell:/:639d1c2675a1028ef41f0419",
+          "url": "https://wut-browser-web.pages.dev/assets/index-BosVX-5P.js"
+        },
+        {
+          "cache": "wut-web-shell:/:639d1c2675a1028ef41f0419",
+          "url": "https://wut-browser-web.pages.dev/assets/index-D_FJahhE.css"
+        },
+        {
+          "cache": "wut-web-shell:/:639d1c2675a1028ef41f0419",
+          "url": "https://wut-browser-web.pages.dev/icons/icon-192.png"
+        },
+        {
+          "cache": "wut-web-shell:/:639d1c2675a1028ef41f0419",
+          "url": "https://wut-browser-web.pages.dev/icons/icon-512.png"
+        },
+        {
+          "cache": "wut-web-shell:/:639d1c2675a1028ef41f0419",
+          "url": "https://wut-browser-web.pages.dev/icons/icon-maskable-512.png"
+        },
+        {
+          "cache": "wut-web-shell:/:639d1c2675a1028ef41f0419",
+          "url": "https://wut-browser-web.pages.dev/icons/icon.svg"
+        },
+        {
+          "cache": "wut-web-shell:/:639d1c2675a1028ef41f0419",
+          "url": "https://wut-browser-web.pages.dev/"
+        },
+        {
+          "cache": "wut-web-shell:/:639d1c2675a1028ef41f0419",
+          "url": "https://wut-browser-web.pages.dev/lab/"
+        },
+        {
+          "cache": "wut-web-shell:/:639d1c2675a1028ef41f0419",
+          "url": "https://wut-browser-web.pages.dev/lab/playground.js"
+        },
+        {
+          "cache": "wut-web-shell:/:639d1c2675a1028ef41f0419",
+          "url": "https://wut-browser-web.pages.dev/lab/style.css"
+        },
+        {
+          "cache": "wut-web-shell:/:639d1c2675a1028ef41f0419",
+          "url": "https://wut-browser-web.pages.dev/manifest.webmanifest"
+        },
+        {
+          "cache": "wut-web-shell:/:639d1c2675a1028ef41f0419",
+          "url": "https://wut-browser-web.pages.dev/shell-manifest.json"
+        }
+      ],
+      "paneDocumentIds": [
+        "b3b74d72-8428-4d5a-92f0-30678dc3256b",
+        "9c030aba-4ffe-447a-b6ce-6b1c5bf5f77e"
+      ],
+      "offline": {
+        "navigatorOnLine": false,
+        "uncachedRequestFailed": true,
+        "method": "browser offline mode after removing interception; fresh navigation queries"
+      },
+      "assertions": 18,
+      "ignoreHTTPSErrors": false,
+      "headless": true,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "screenshots": [
+        {
+          "file": "deployed-firefox-en-home.png",
+          "sha256": "c605e98819fff662a3a306bbbcfd01c03213f23d0045ffb12750748ca7703d9e"
+        },
+        {
+          "file": "deployed-firefox-th-reloaded.png",
+          "sha256": "2dc2728776ec895ab473e14e84300eca4bd44e509d73b66be9165fd88053670f"
+        },
+        {
+          "file": "deployed-firefox-owned-panes.png",
+          "sha256": "99dbcb2c592ec5aa26c552c94592b43a23ac9c602a18028832def03186cdd86b"
+        },
+        {
+          "file": "deployed-firefox-offline-launcher.png",
+          "sha256": "fbccfa6c67976976448e12b5369df1f981d77dc178e7bc3ab8fdc2cb3becf287"
+        }
+      ]
+    }
+  ],
+  "qualification": {
+    "reportSha256": "f8326a413f5187730310bf61eec223b4802ff19271b530fd79658dec186541b2",
+    "fingerprint256": "C7:1B:4D:1E:9D:77:75:C5:38:C6:88:AB:10:CE:A9:CE:41:7D:73:12:E8:98:38:F9:D1:5F:F7:32:56:CD:7F:C3",
+    "negativeControlPassedBothEngines": true,
+    "freshProfiles": true
+  }
+}
