@@ -30,7 +30,7 @@
 | Platform milestone | ของที่มีและสถานะ | งานถัดไปและเกณฑ์จริง |
 | --- | --- | --- |
 | 0.1.x Stabilization | v0.1.2/v0.1.3signedPreviewและupgradeผ่าน; failuresเก็บครบ | physical-device/Wolvesvillelogin/gameplay, networkrecoveryและlongdurationก่อนเรียกStable |
-| 0.2 Library/Clone Manager | savedsites/localfolders/stablefileIDs,Androidprofiles,Firefoxcontainers; saved owned Runtime Library0e61252ผ่านCI49023244618ครบ4/4 | opt-in Preview integration, offlineและ0.2.0upgrade gate; virtualprofileแยกWutnotes ไม่คัดลอกcredentialหรือแยกexternalcookiestore |
+| 0.2 Library/Clone Manager | savedsites/localfolders/stablefileIDs, Androidprofiles, Firefoxcontainers; saved owned Runtime Library0e61252 ผ่าน CI49023244618ครบ4/4 | Web0.2.1 opt-in candidate shell2f852 ผ่าน local310/163 หลังแก้ initial-load retry แต่ CI/Preview ยังรอ; built222/upgrade163ของa9d73เป็นประวัติเดิม; virtualprofileแยก Wut notes ไม่แยก external cookie store |
 | 0.3 Parallel Runtime | coordinator/libraryต้นแบบผ่านCI4/4; productb8soak30minผ่าน2,014assertions/8Workers/240savesจริง | ต้นแบบยังนอกProduction; CI49023945763ขอ120minกำลังรันและผ่านcheckpointแรก ต้องรอactualduration/artifacts ไม่ใช้30min/preflight/2981แทนผล120min |
 | 0.4 Virtual Installation/Storage | atomicVFS/hash/backup/scopeddelete; sourcepackageprototype7e5cc2ผ่าน55host/251browser; เพิ่ม222assertionsconcurrentwritersผ่านและreviewแล้ว | productionpackageUI/integration,authorizeddownloadqueue/pause-resumeตามserverจริง,ข้อจำกัดstorage/permission; download≠installed≠runnable |
 | 0.5 Web/PWA | PWA/ownedWASM/library/sessionlabรวมmainและstaticdeploymentแล้ว | physicalSafari/PWA/OSrestart/eviction, optionalmoduleproofและcompatibilitymatrixต่อรุ่น |
@@ -46,10 +46,12 @@
 | --- | --- | --- |
 | Core/Library/Instances | Androidcore/model/ProfileController; Webmodel,library,runtime/session | unifiedcross-runtimeinstancecatalogไม่ใช่sharedcredentials |
 | Runtime/Parallel Manager | ownedOrbitWorkers/renderer,restrictedWASIhostและboundedcoordinatorผ่านCIบนbranchแยก | library integration, adapterเพิ่มและcontinuous-runtime/deviceproof; prototypeHelloไม่ใช่เกมต่อเนื่อง |
-| Resource/Graphics | Androidadaptive/trim/thermal; Webownedframepolicy/Canvas/WebGL; กำลังพัฒนาoptionalSIMD/WebGPU/SABprobesบนbranchแยก | browserexecutionproofตามcapabilityจริง,physicalthermal/batteryและgame-onlymetrics; no adapterไม่ถือว่าcomputeผ่าน |
+| Resource/Graphics | Android adaptive/trim/thermal; Web owned frame policy/Canvas/WebGL; optional SIMD และ isolated SAB/Atomics ต้นแบบ0f274d2ผ่าน CI49025795749ครบ4/4 | positive WebGPU compute ยังไม่ผ่านเพราะ null-adapter/API unavailable; native visibility/pagehide, physical thermal/battery และ game-only metrics ยังไม่มีผล |
 | VFS/Packages/Download | OPFS/IDB/hash/revision/backup,prototypecatalogpackages | productionpackageUI,authorizedresumabledownloads,permissioncapabilityreview |
 | Profile/Network/Security | WebViewMultiProfile,proxy/TLS,ownednamespaces,origincheckedmessages | physicalPWAisolationและgeneralguestsandbox;เว็บปกติสร้างexternalcookiestoreไม่ได้ |
 | Session/Recovery/Diagnostics | durablemetadata,savedpausedinstances,ownerlocalreport | OS-crash/lifecyclecoverageบนอุปกรณ์จริง ไม่อ้างrestoreเป็นcontinuationสด |
+
+[Capability CI checkpoint](docs/evidence/runtime-capabilities-ci-49025795749/README.md) เก็บ actual4ZIP/63entries/18browserreports/3hostsuites รวม2,670assertionsซึ่งมี222 repeated source-hash checks พร้อม root review และ archive ถาวร 7,984,211bytes ผลนี้เป็นต้นแบบแยก ไม่ใช่การรับรอง Web0.2.1 integration, GPU hardware, physical iOS หรือระยะ120นาที
 
 แยกสายงานและworktreeตามAndroid,Web/PWA,Storage/Packages,Runtime/Performance,QA/Release ผู้รวมงานเป็นผู้ตรวจdiffและsourceidentityก่อนmerge ไม่แก้ไฟล์เดียวกันพร้อมกัน ไม่forcepushmain ไม่ยกเลิกbuild/testที่กำลังรัน และไม่ให้ทดลองruntimeเปลี่ยนreleaseที่ผ่านแล้ว
 
