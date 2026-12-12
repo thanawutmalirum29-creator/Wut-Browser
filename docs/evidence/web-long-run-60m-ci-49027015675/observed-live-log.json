@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "observedVia": "Rendered GitHub Actions job DOM; read-only extraction, not a downloaded complete log",
+  "jobUrl": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49027015675/job/150801828927",
+  "observedAt": "2026-12-12 21:15:57 UTC",
+  "buildLines": [
+    "Offline shell b8d8d5df3e8be268ac7de208: 31 exact local assets; manual activation only."
+  ],
+  "events": [
+    {
+      "at": "2026-12-12T21:14:26.158Z",
+      "phase": "population-pass",
+      "instances": 1,
+      "acceptedWarnings": 0
+    },
+    {
+      "at": "2026-12-12T21:14:26.507Z",
+      "phase": "population-pass",
+      "instances": 2,
+      "acceptedWarnings": 0
+    },
+    {
+      "at": "2026-12-12T21:14:27.206Z",
+      "phase": "population-pass",
+      "instances": 4,
+      "acceptedWarnings": 0
+    },
+    {
+      "at": "2026-12-12T21:14:28.623Z",
+      "phase": "population-pass",
+      "instances": 8,
+      "acceptedWarnings": 4
+    },
+    {
+      "at": "2026-12-12T21:14:32.773Z",
+      "phase": "stress-pass",
+      "instances": 8,
+      "switches": 100,
+      "assertions": 517
+    },
+    {
+      "at": "2026-12-12T21:14:33.344Z",
+      "phase": "soak-started",
+      "targetMs": 3600000,
+      "instances": 8
+    },
+    {
+      "at": "2026-12-12T21:15:34.060Z",
+      "phase": "soak-checkpoint",
+      "checkpoint": 1,
+      "elapsedMs": 60711.14124799999,
+      "liveWorkers": 8,
+      "pageErrors": 0,
+      "paneCount": 2
+    }
+  ]
+}

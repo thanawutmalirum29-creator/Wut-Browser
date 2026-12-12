@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "status": "in-progress-not-duration-pass",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 1680,
+      "sha256": "b5dbe27e808e9c3469916138d22a88e66b23b538bf982970210a6708f2d71d42"
+    },
+    {
+      "path": "ci-job-at-first-checkpoint.json",
+      "bytes": 2796,
+      "sha256": "54bebeef61e9c309df30759374d5fbb97a01da29c9caad53c77aebe6665714ec"
+    },
+    {
+      "path": "ci-run-at-first-checkpoint.json",
+      "bytes": 543,
+      "sha256": "c726d14367d083890592e3e8b3865420c866e455157514e148d35c42a987b11e"
+    },
+    {
+      "path": "launch-first-checkpoint.json",
+      "bytes": 2654,
+      "sha256": "9b906859727f1990af12adbb25575c0be3e529447836dc4e76f3c5ac31febe82"
+    },
+    {
+      "path": "manifest.json",
+      "bytes": 1445,
+      "sha256": "624cbaf31de6ffd24ee32d4c67a5dfecbd2851e837f2bbbdb124485076734083"
+    },
+    {
+      "path": "observed-live-log.json",
+      "bytes": 1462,
+      "sha256": "bd6849365328792ba50f2c7898d16bde1a413ea47b64fc9693577285977097cf"
+    },
+    {
+      "path": "source-publication-verification.json",
+      "bytes": 3938,
+      "sha256": "9af616a308cc987c91f53974967426fe4562f5c710d9cf6fb9afaa066e0eac0f"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "status": "started-first-checkpoint-observed-full-duration-pending",
+  "sourceCommit": "a74f95f8f1d51cbc5fb95b1d652ce818e391ffe7",
+  "sourceTree": "c4e9442fb912a2cee14153905acf072aff5e9680",
+  "branch": "feature/web-long-run-60m-ci",
+  "runUrl": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49027015675",
+  "runId": 49027015675,
+  "jobId": 150801828927,
+  "ciStatus": "in_progress",
+  "ciConclusion": null,
+  "requestedMinutes": 60,
+  "buildAndTypecheck": "passed",
+  "productBuild": "b8d8d5df3e8be268ac7de208",
+  "actualTimedStartUtc": "2026-12-12T21:14:33.344Z",
+  "actualTimedStartBangkok": "2026-12-13T04:14:33.344+07:00",
+  "earliestRequestedDurationEndBangkok": "2026-12-13T05:14:33.344+07:00",
+  "preliminaryAssertions": 517,
+  "observedFirstCheckpoint": {
+    "at": "2026-12-12T21:15:34.060Z",
+    "phase": "soak-checkpoint",
+    "checkpoint": 1,
+    "elapsedMs": 60711.14124799999,
+    "liveWorkers": 8,
+    "pageErrors": 0,
+    "paneCount": 2
+  },
+  "fullDurationPassed": false,
+  "finalArtifactsDownloaded": false,
+  "monitoringOwner": "/root",
+  "other120MinuteRun": {
+    "runId": 49023945763,
+    "unchangedByThisPublication": true,
+    "scope": "Independent existing run; not cancelled, replaced, restarted or shortened."
+  },
+  "files": [
+    {
+      "path": "source-publication-verification.json",
+      "bytes": 3938,
+      "sha256": "9af616a308cc987c91f53974967426fe4562f5c710d9cf6fb9afaa066e0eac0f"
+    },
+    {
+      "path": "ci-run-at-first-checkpoint.json",
+      "bytes": 543,
+      "sha256": "c726d14367d083890592e3e8b3865420c866e455157514e148d35c42a987b11e"
+    },
+    {
+      "path": "ci-job-at-first-checkpoint.json",
+      "bytes": 2796,
+      "sha256": "54bebeef61e9c309df30759374d5fbb97a01da29c9caad53c77aebe6665714ec"
+    },
+    {
+      "path": "observed-live-log.json",
+      "bytes": 1462,
+      "sha256": "bd6849365328792ba50f2c7898d16bde1a413ea47b64fc9693577285977097cf"
+    },
+    {
+      "path": "manifest.json",
+      "bytes": 1445,
+      "sha256": "624cbaf31de6ffd24ee32d4c67a5dfecbd2851e837f2bbbdb124485076734083"
+    }
+  ],
+  "limitations": [
+    "Launch and initial checkpoint only; no60-minute PASS until actual monotonic full duration,60checkpoints/480save files and final source/distribution/artifact verification.",
+    "Live log events were read from rendered GitHub DOM; no full raw-log download or future test outcome inferred.",
+    "Owned pinned desktop runtime only; not physical-device, installed-PWA, external-game, RAM/FPS, OS background or performance qualification.",
+    "No main, Production, app source, test harness, release or tag changes."
+  ]
+}

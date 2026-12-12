@@ -1,0 +1,101 @@
+{
+  "id": 150801828927,
+  "run_id": 49027015675,
+  "head_sha": "a74f95f8f1d51cbc5fb95b1d652ce818e391ffe7",
+  "name": "Eight owned Workers for 60 actual minutes",
+  "status": "in_progress",
+  "conclusion": null,
+  "started_at": "2026-12-12T21:13:50Z",
+  "completed_at": null,
+  "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49027015675/job/150801828927",
+  "steps": [
+    {
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 1,
+      "started_at": "2026-12-12T21:13:51Z",
+      "completed_at": "2026-12-12T21:13:52Z"
+    },
+    {
+      "name": "Run actions/checkout@v4",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 2,
+      "started_at": "2026-12-12T21:13:52Z",
+      "completed_at": "2026-12-12T21:13:55Z"
+    },
+    {
+      "name": "Run actions/setup-node@v4",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 3,
+      "started_at": "2026-12-12T21:13:55Z",
+      "completed_at": "2026-12-12T21:14:00Z"
+    },
+    {
+      "name": "Install the locked test dependencies",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 4,
+      "started_at": "2026-12-12T21:14:00Z",
+      "completed_at": "2026-12-12T21:14:01Z"
+    },
+    {
+      "name": "Install the selected desktop Chromium engine",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 5,
+      "started_at": "2026-12-12T21:14:01Z",
+      "completed_at": "2026-12-12T21:14:24Z"
+    },
+    {
+      "name": "Build and typecheck the source under test",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 6,
+      "started_at": "2026-12-12T21:14:24Z",
+      "completed_at": "2026-12-12T21:14:25Z"
+    },
+    {
+      "name": "Exercise actual tabs, panes, Workers and advancing saves",
+      "status": "in_progress",
+      "conclusion": null,
+      "number": 7,
+      "started_at": "2026-12-12T21:14:25Z",
+      "completed_at": null
+    },
+    {
+      "name": "Preserve exact source and distribution provenance",
+      "status": "pending",
+      "conclusion": null,
+      "number": 8,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "name": "Preserve the actual completed or failed attempt",
+      "status": "pending",
+      "conclusion": null,
+      "number": 9,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "name": "Post Run actions/setup-node@v4",
+      "status": "pending",
+      "conclusion": null,
+      "number": 17,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "name": "Post Run actions/checkout@v4",
+      "status": "pending",
+      "conclusion": null,
+      "number": 18,
+      "started_at": null,
+      "completed_at": null
+    }
+  ]
+}
