@@ -46,6 +46,7 @@ Install **JDK 21**, Android SDK Platform **36**, Build Tools **36.0.0**, and And
 ```sh
 git clone https://github.com/thanawutmalirum29-creator/Wut-Browser.git
 cd Wut-Browser
+chmod +x gradlew scripts/*.sh
 ./gradlew :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 ```
 
