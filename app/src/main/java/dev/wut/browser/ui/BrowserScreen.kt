@@ -214,6 +214,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
             AlertDialog(onDismissRequest = { tabMenu = null }, title = { Text(tab.displayTitle, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 text = { Column(Modifier.verticalScroll(rememberScrollState())) {
                     Text("${engine.profiles.find { it.id == tab.profileId }?.name ?: tab.profileId} · ${tab.state}", fontSize = 12.sp)
+                    if (tab.openerTabId != null) Text(t("This website popup shares the session of the tab that opened it.", "หน้าต่างย่อยของเว็บไซต์นี้ใช้เซสชันร่วมกับแท็บที่เปิดมา"), fontSize = 12.sp)
                     MenuRow(Icons.Default.Edit, t("Rename tab", "ตั้งชื่อแท็บ")) { tabName = tab.userTitle.orEmpty(); renamingTab = id; tabMenu = null }
                     MenuRow(Icons.Default.ContentCopy, t("Duplicate into a new profile", "ทำสำเนาในโปรไฟล์ใหม่"), enabled = engine.multiProfileSupported) { engine.duplicateTab(id); tabMenu = null }
                     MenuRow(Icons.Default.PushPin, if (tab.pinned) t("Unpin", "เลิกปักหมุด") else t("Pin tab", "ปักหมุด")) { engine.togglePin(id); tabMenu = null }
@@ -547,7 +548,7 @@ private fun SplitContent(engine: BrowserEngine, ids: List<String>, th: Boolean, 
     LazyColumn {
         item {
             Text(if (engine.multiProfileSupported)
-                t("New tabs get an independent profile by default. Tabs that you explicitly open in the same profile share its logins and website data.", "แท็บใหม่ใช้โปรไฟล์อิสระเป็นค่าเริ่มต้น แท็บที่คุณเลือกเปิดในโปรไฟล์เดียวกันจะใช้บัญชีและข้อมูลเว็บไซต์ร่วมกัน")
+                t("New tabs use independent profiles by default. Tabs you deliberately open in the same profile, and a website's popups, share that profile's accounts and data.", "แท็บใหม่ใช้โปรไฟล์อิสระเป็นค่าเริ่มต้น แท็บที่คุณเลือกเปิดในโปรไฟล์เดียวกันและหน้าต่างย่อยของเว็บไซต์ใช้บัญชีและข้อมูลของโปรไฟล์นั้นร่วมกัน")
             else t("This WebView cannot isolate profiles. Only shared Default is available. Update Android System WebView to use independent profiles.", "WebView เครื่องนี้แยกโปรไฟล์ไม่ได้ ใช้ได้เฉพาะ Default ที่แชร์ข้อมูล อัปเดต Android System WebView เพื่อใช้งานโปรไฟล์อิสระ"),
                 fontSize = 12.sp, color = MaterialTheme.colorScheme.secondary)
             Text(t("Closing a tab keeps its profile. Open a retained profile here to return to its saved website. A page's temporary state and live connection may need to start again.", "การปิดแท็บเก็บโปรไฟล์ไว้ เปิดโปรไฟล์คืนที่นี่เพื่อกลับไปยังเว็บไซต์ที่บันทึก สถานะชั่วคราวในหน้าเว็บและการเชื่อมต่ออาจต้องเริ่มใหม่"),
