@@ -1,0 +1,146 @@
+{
+  "status": "PASS_TO_DISPATCH_SIGNED_PREVIEW_RELEASE",
+  "dateBangkok": "2026-12-13",
+  "source": "f878fd6e770963c336ff9739f97ca1493b086d7b",
+  "sourceTree": "49f6f5b6bc4668745b714444cacc5c4c28b224af",
+  "runId": 49013782478,
+  "runUrl": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49013782478",
+  "runAttempt": 1,
+  "wholeWorkflow": "completed_success",
+  "jobs": [
+    {
+      "id": 150759001889,
+      "name": "device-tests",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150759002139,
+      "name": "build",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150759002181,
+      "name": "device-tests-api35-regression",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "exactSource": "All 110 tracked file contents match immutable main tree; six uploaded changes also match reviewed local source; CI restores known shell executable modes.",
+  "build": "45 JVM tests passed with zero failures/skips; lint zero errors. Ordinary debug APK verified free of test-only fixture CA/config and private keys.",
+  "canonical": {
+    "suite": {
+      "tests": 60,
+      "passed": 52,
+      "failed": 0,
+      "skipped": 8,
+      "runnerCompleted": true,
+      "incompleteTests": 0
+    },
+    "networkScenariosPassed": 12,
+    "profilePopulations": [
+      2,
+      4,
+      8
+    ],
+    "persistentStores": [
+      "cookie",
+      "local",
+      "indexed",
+      "cache",
+      "serviceWorker"
+    ],
+    "profileUpgrade": "passed_code_4_to_5_eight_profiles",
+    "sourceMigration": "passed_code_3_to_4",
+    "sameSourceUpgrade": "passed_code_4_to_5",
+    "scopedOperations": {
+      "status": "passed",
+      "providerVersion": "145.0.7632.218",
+      "scopedClears": 2,
+      "durableCompletionBeforeSuccess": true,
+      "loadedDeletion": "pending_restart"
+    },
+    "skippedCases": [
+      {
+        "class": "dev.wut.browser.OfficialGameSmokeDeviceTest",
+        "method": "openOneOfficialWolvesvillePageForVisualReview",
+        "reason": "org.junit.AssumptionViolatedException: Official network smoke is opt-in only"
+      },
+      {
+        "class": "dev.wut.browser.ProfileUpgradeDeviceTest",
+        "method": "verifyIndependentProfilesAfterUpgrade",
+        "reason": "org.junit.AssumptionViolatedException: Run via scripts/profile-upgrade-device-test.sh"
+      },
+      {
+        "class": "dev.wut.browser.ProfileUpgradeDeviceTest",
+        "method": "seedIndependentProfiles",
+        "reason": "org.junit.AssumptionViolatedException: Run via scripts/profile-upgrade-device-test.sh"
+      },
+      {
+        "class": "dev.wut.browser.ProfileUpgradeDeviceTest",
+        "method": "verifyIndependentProfilesBeforeUpgrade",
+        "reason": "org.junit.AssumptionViolatedException: Run via scripts/profile-upgrade-device-test.sh"
+      },
+      {
+        "class": "dev.wut.browser.UpgradeDeviceTest",
+        "method": "seedUpgradeData",
+        "reason": "org.junit.AssumptionViolatedException: Run through upgrade-device-test.sh"
+      },
+      {
+        "class": "dev.wut.browser.UpgradeDeviceTest",
+        "method": "verifySeedBeforeUpgrade",
+        "reason": "org.junit.AssumptionViolatedException: Run through upgrade-device-test.sh"
+      },
+      {
+        "class": "dev.wut.browser.UpgradeDeviceTest",
+        "method": "verifyBaselineSourceMigration",
+        "reason": "org.junit.AssumptionViolatedException: Run through source-migration-device-test.sh"
+      },
+      {
+        "class": "dev.wut.browser.UpgradeDeviceTest",
+        "method": "verifyUpgradeData",
+        "reason": "org.junit.AssumptionViolatedException: Run through upgrade-device-test.sh"
+      }
+    ]
+  },
+  "api35": {
+    "suite": {
+      "tests": 35,
+      "passed": 33,
+      "failed": 0,
+      "skipped": 2,
+      "runnerCompleted": true,
+      "incompleteTests": 0
+    },
+    "profileOperations": {
+      "status": "unsupported",
+      "providerVersion": "124.0.6367.219"
+    },
+    "gamingControls": "passed all 3 cases, one trusted physical popup click; no input replay",
+    "visualReview": "representative images independently reviewed"
+  },
+  "limitations": [
+    "Full-suite skips include seven methods exercised in explicit upgrade stages and one opt-in official game smoke that was not run.",
+    "No real Google account login, Wolvesville gameplay, physical phone or iOS/Safari claim.",
+    "Preview only; no stable-release claim.",
+    "WebView platform/API capability skips are explicit; provider124 lacks scoped clear operations.",
+    "Storage evidence is settled owned data; SessionStorage and live documents are not promised across process death."
+  ],
+  "checkpointStage": "Pre-publication exact-main acceptance; publication later completed in release49016293729.",
+  "reviewReceiptHashes": {
+    "source-parity.json": "ac54f4f9ebe0ccfb6da6581d9aff3a99b9259a858cfc39033040a5b0b5fe64f6",
+    "build-verification.json": "3aedf984c43c70f4d40cc2a8234f25e0573a6707acc633155787b5f109affeb8",
+    "api35-data-review.json": "ffed4cc50e433f4c0951dcfb9cc2fb4051860780de1f434155bf500493d68518",
+    "api35-visual-review.json": "0b39018496f555b8ca50bdfe62ee7a8afd357aa84e670adf07933eb5e37b1a64",
+    "canonical-data-review.json": "06e3d23bc98640b1bd10b499975f2d7cd6cd84be75075a986d2c594e5dd3e0a3",
+    "canonical-visual-review.json": "463df47a2c4e70679637a8f328cba591d13e45d4813fb6fef8399ebfd94e4bfe",
+    "fullscreen-profile-visual-review.json": "23e1ebaa703ba30d8fec51c312264a452448087ee0482cbddfdd7b5d935c2d46",
+    "run-final.json": "1f18ced3aef15311fd8f0b2e345fe706fc6e46153d8786c82cd9195f76a126eb",
+    "jobs-final.json": "7ebbf7aeb8c92acbc23cc026bfea76d9e767dc6e2a77d618edde6e4400f4b9c3",
+    "main-ref-verified.json": "13b4828c272d534600d905d171874a8438169142ac1ab0c14f833b3000d57774"
+  },
+  "independentReviewReceiptSha256": "cc2393622fce642e7f572ce895728c68884717ffde9db396318b7869bf9b1623",
+  "publicationReceipt": "independent-production-verification.json",
+  "receiptScope": "Compact derivative of pre-publication acceptance receipt; preserves all test counts and skip reasons while replacing transient local proof-file paths with names and digests."
+}

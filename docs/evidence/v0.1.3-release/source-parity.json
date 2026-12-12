@@ -1,0 +1,65 @@
+{
+  "status": "passed",
+  "remoteSource": "f878fd6e770963c336ff9739f97ca1493b086d7b",
+  "remoteTree": "49f6f5b6bc4668745b714444cacc5c4c28b224af",
+  "localCommit": "a1ed47e2e4f80d9e98a7d269d9600a86a03541f1",
+  "allTrackedContentsMatch": true,
+  "trackedFileCount": 110,
+  "sixChangedFilesMatch": [
+    {
+      "path": "PROJECT_STATUS.md",
+      "bytes": 81158,
+      "gitBlobSha": "e1db9c60f31e66806224ba4740427dfb5c5d36fd",
+      "sha256": "cc28b777ab44290756a2ae90dfc5ea51bd6e9eaeae8eb8e5b6697825f88a8b23"
+    },
+    {
+      "path": "README.md",
+      "bytes": 18695,
+      "gitBlobSha": "2fef32d466d79fe42619c27a656f0ed0ad7d4fb9",
+      "sha256": "e5d65ea2953c4f74b98c16fac9e49f673191eb9d1a7f722f33b44525e6f5aca1"
+    },
+    {
+      "path": "ROADMAP.md",
+      "bytes": 10857,
+      "gitBlobSha": "9d78b52f9855686a269ccb89edae27f5ed0ac7a8",
+      "sha256": "3c523953cbe4aa22bb5f7bad393f0bae8ddde18e7eabdba9bbe82df986c9d5d6"
+    },
+    {
+      "path": "app/src/androidTest/java/dev/wut/browser/GamingControlsDeviceTest.kt",
+      "bytes": 39782,
+      "gitBlobSha": "bdb388656b2c03be7b301287ba9abed3e8f62779",
+      "sha256": "241fa4ab3401eee214eabc1d88355d7625d4809295e353474415d481955c0ac1"
+    },
+    {
+      "path": "docs/evidence/v0.1.3-main-api35-popup-observer.json",
+      "bytes": 3515,
+      "gitBlobSha": "536555bb04e0071f78094d131b2cf2b70f00902d",
+      "sha256": "e45b07857bfcd64f2049de67a9448352eea7a5224b31857dae026c3b6e2bdc23"
+    },
+    {
+      "path": "scripts/gaming_evidence.py",
+      "bytes": 47207,
+      "gitBlobSha": "c20eea5c6883afd784856821e5e8fff9ac3b911f",
+      "sha256": "7e4453fa170d31f0e7fee23cfa28b50bea23180529bdacdca6a1845839d14548"
+    }
+  ],
+  "modeDifferences": [
+    {
+      "path": "scripts/api35-regression-tests.sh",
+      "local": "100755",
+      "remote": "100644"
+    },
+    {
+      "path": "scripts/profile-upgrade-device-test.sh",
+      "local": "100755",
+      "remote": "100644"
+    }
+  ],
+  "modeRestoration": "CI chmod +x gradlew scripts/*.sh restores executable bits before build",
+  "trackedManifestHashAlgorithm": "SHA-256 over UTF-8 JSON of all 110 original file entries, sorted keys, compact separators and original path order",
+  "allTrackedFileManifestSha256": "75ef30607052f47e05d5e52bd324a4d78ee3bc42724018ab18a5441f028a5209",
+  "independentReviewReceiptSha256": "ac54f4f9ebe0ccfb6da6581d9aff3a99b9259a858cfc39033040a5b0b5fe64f6",
+  "sourceCommitUrl": "https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/f878fd6e770963c336ff9739f97ca1493b086d7b",
+  "sourceTreeUrl": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/git/trees/49f6f5b6bc4668745b714444cacc5c4c28b224af",
+  "scope": "Immutable published source tree, not later main documentation or Web commits. The six changed-file rows and two executable-mode differences are retained; the full original 110-entry manifest is represented by its digest."
+}

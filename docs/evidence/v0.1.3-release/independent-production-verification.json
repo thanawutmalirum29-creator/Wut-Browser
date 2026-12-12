@@ -1,0 +1,189 @@
+{
+  "status": "PASS_PUBLISHED_SIGNED_ANDROID_PREVIEW_VERIFIED",
+  "dateBangkok": "2026-12-13",
+  "publishedBangkok": "2026-12-13T02:35:22+07:00",
+  "tag": "v0.1.3",
+  "prerelease": true,
+  "source": "f878fd6e770963c336ff9739f97ca1493b086d7b",
+  "releaseUrl": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.3",
+  "releaseRunId": 49016293729,
+  "releaseRunUrl": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49016293729",
+  "ciRunId": 49013782478,
+  "ciRunUrl": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49013782478",
+  "publicApkUrl": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.1.3/wut-browser-0.1.3.apk",
+  "publicChecksumUrl": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.1.3/SHA256SUMS",
+  "publicNotesUrl": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.1.3/RELEASE_NOTES.md",
+  "apk": {
+    "applicationId": "dev.wut.browser",
+    "versionCode": 4,
+    "versionName": "0.1.3",
+    "sha256": "d8a4a294e116e2c5b54865db0e2dbe98ce8d9149ed746d51ad7cb4cf3372caae",
+    "signerSha256": "ed720ec7c91be313ee8ea4bc401e82aa1229abacd2353de7ebea0f49164aed71",
+    "bytes": 12350508,
+    "debuggable": false,
+    "minSdk": 26,
+    "targetSdk": 36,
+    "publicDownloadActuallyCompleted": true,
+    "publicBytesMatchSignedArtifact": true,
+    "publicSignatureIndependentlyVerified": true
+  },
+  "publicAssets": {
+    "count": 11,
+    "allSizesAndApiDigestsMatchActualDistributionBytes": true,
+    "filesActuallyDownloadedFromPublicRelease": [
+      "wut-browser-0.1.3.apk",
+      "SHA256SUMS",
+      "RELEASE_NOTES.md"
+    ],
+    "releaseBodyEqualsAttachedNotes": true,
+    "tagPointsToExactCiSource": true
+  },
+  "build": {
+    "unitTests": 45,
+    "failed": 0,
+    "skipped": 0,
+    "all87TasksExecuted": true,
+    "unitXmlTimestampsBelongToThisReleaseRun": true,
+    "lintErrors": 0,
+    "lintWarnings": 46,
+    "lintHints": 1
+  },
+  "signedUpgrade": {
+    "status": "passed",
+    "beforeVersionCode": 3,
+    "afterVersionCode": 4,
+    "androidApi": 35,
+    "seedSettleSeconds": 35,
+    "backgroundSettleSeconds": 5,
+    "noDataClearOrUninstall": true,
+    "freshUiCaptures": 28,
+    "observations": [
+      {
+        "phase": "baseline-seeded",
+        "capturedElapsedMillis": 103609,
+        "fourValuesDirectlyReadFromOwnedFreshXml": true,
+        "xmlSha256": "b9409f082a8eff061328bf55ab905fff0fbc4c44a10cbf4c01cb591067f5a2d7",
+        "pngSha256": "3bf6007a73ae661ba73f8c8e32e4cc58727f4311558a1c5e44b292c8be32ab7c"
+      },
+      {
+        "phase": "baseline-restarted",
+        "capturedElapsedMillis": 165120,
+        "fourValuesDirectlyReadFromOwnedFreshXml": true,
+        "xmlSha256": "83dd913fe31322386aa0eae41d0ec394e3f8f3945143ba285f6bcd60683cf1a9",
+        "pngSha256": "efea669394b470fd9a9198807e7b489632c3a0d1a54af5b5de8bb69e32544bcc"
+      },
+      {
+        "phase": "candidate-restored",
+        "capturedElapsedMillis": 194599,
+        "fourValuesDirectlyReadFromOwnedFreshXml": true,
+        "xmlSha256": "19aae76f836754bb21086a45ddc2161450d81175c0925faff36b8e6544e03463",
+        "pngSha256": "d824acca21937a534ff1e635ea4a111a3b5e0d48be926d1e3ff9d6be961ac24c"
+      }
+    ],
+    "fourStoreReadbackVerified": true,
+    "targetInstrumentation": false,
+    "targetDebugging": false,
+    "appPrivateDataRead": false
+  },
+  "productionVisualReview": {
+    "allThreeOriginalPngsActuallyViewed": true,
+    "captures": [
+      "baseline-seeded.png",
+      "baseline-restarted.png",
+      "candidate-restored.png"
+    ],
+    "selectedOwnedFixtureVisible": true,
+    "offlineBannerAndAirplaneIconVisible": true,
+    "fourStorageValuesProvenFromFreshOwnedXml": true,
+    "allFourValuesFullyVisibleTogetherInScreenshot": false,
+    "notes": "The rendered result extends below the viewport. Complete matching four-key JSON was independently checked in the exact fresh hierarchy, not inferred from truncated pixels."
+  },
+  "controlledEvidence": {
+    "canonicalFilesPreserved": 1112,
+    "api35FilesPreserved": 740,
+    "exactFullCiGateSha256": "cc2393622fce642e7f572ce895728c68884717ffde9db396318b7869bf9b1623",
+    "compactGateReceipt": "exact-main-gate.json"
+  },
+  "artifact": {
+    "id": 16634368082,
+    "sha256": "f4a2b53b95b34bb462116e15f2d1bffc874708ec5551a24c87f0c91c3f509947",
+    "bytes": 44714323
+  },
+  "limitations": [
+    "Preview release; real Google account login and Wolvesville gameplay remain unverified.",
+    "API35/API37 evidence uses emulator-owned fixtures, not physical devices or iOS/Safari.",
+    "Signed production upgrade retained settled four-store data after35seconds live and5seconds background; it is not an immediate-crash durability guarantee.",
+    "SessionStorage/live document identity across process death is not promised.",
+    "WebView124 scoped native data clearing remains unsupported; capability is explicitly reported."
+  ],
+  "releaseAssets": [
+    {
+      "name": "apk-signature.txt",
+      "size": 977,
+      "digest": "sha256:a854fbceb98db49340e94830cd64524a8abf4e4c7214251a6f63c55e745fb71d",
+      "browser_download_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.1.3/apk-signature.txt"
+    },
+    {
+      "name": "ci-evidence.json",
+      "size": 21869,
+      "digest": "sha256:7f250fcb283d53d6f05b0d2eb5a1fe15c07a68f31c663a2cadbe2894aa147e4a",
+      "browser_download_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.1.3/ci-evidence.json"
+    },
+    {
+      "name": "controlled-device-evidence.zip",
+      "size": 31911288,
+      "digest": "sha256:06dfe88c0ac65a1fc64fcc9ab671006f67cce1604828bd4190c4da555a2358d7",
+      "browser_download_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.1.3/controlled-device-evidence.zip"
+    },
+    {
+      "name": "production-network-security.json",
+      "size": 211,
+      "digest": "sha256:76874ed2886aba648599576bf52921512cb4190e835315a36052ef77d39d3930",
+      "browser_download_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.1.3/production-network-security.json"
+    },
+    {
+      "name": "release-build-reports.zip",
+      "size": 72858,
+      "digest": "sha256:2569cacd959d87144f1e4841c69087a9a2ab109e8f69c3455fa3d76a8160db8f",
+      "browser_download_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.1.3/release-build-reports.zip"
+    },
+    {
+      "name": "RELEASE_NOTES.md",
+      "size": 18833,
+      "digest": "sha256:a412863f123f9a6face0210bc09f83258501e808a0a6cf476540ca1b257656de",
+      "browser_download_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.1.3/RELEASE_NOTES.md"
+    },
+    {
+      "name": "SHA256SUMS",
+      "size": 90,
+      "digest": "sha256:12887644e1f299af8e944c26d55415c82bbcf741e9f7763d9fffee34441cb5bc",
+      "browser_download_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.1.3/SHA256SUMS"
+    },
+    {
+      "name": "signed-upgrade-evidence.zip",
+      "size": 749290,
+      "digest": "sha256:11266a5dbf95e625a219d5ea0c5b5908cad2bc563cdacab0babd13eb57384a2e",
+      "browser_download_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.1.3/signed-upgrade-evidence.zip"
+    },
+    {
+      "name": "signed-upgrade.json",
+      "size": 3283,
+      "digest": "sha256:15d8832d529ef038783d2073fea3e26cca7d240bc8d50094287d908afa2bd885",
+      "browser_download_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.1.3/signed-upgrade.json"
+    },
+    {
+      "name": "version-and-signer-continuity.json",
+      "size": 588,
+      "digest": "sha256:130372b310e69902ea07f1797b9df8e17a28bee6086c0a5c648d4916d6b3e4d3",
+      "browser_download_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.1.3/version-and-signer-continuity.json"
+    },
+    {
+      "name": "wut-browser-0.1.3.apk",
+      "size": 12350508,
+      "digest": "sha256:d8a4a294e116e2c5b54865db0e2dbe98ce8d9149ed746d51ad7cb4cf3372caae",
+      "browser_download_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.1.3/wut-browser-0.1.3.apk"
+    }
+  ],
+  "independentReviewReceiptSha256": "635c03941845305269d97d1710c20ecf85ee8b1f7b78d37f2024d814df7420cd",
+  "receiptScope": "Compact derivative of independently verified publication receipt; excludes transient paths and opaque fixture capture tokens. Raw owned evidence is attached to the public release."
+}

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "dateBangkok": "2026-12-13",
+  "scope": "Documentation-only checkpoint of the published Android v0.1.3 Preview; no application, test, workflow or deployment change.",
+  "releaseSource": "f878fd6e770963c336ff9739f97ca1493b086d7b",
+  "releaseTree": "49f6f5b6bc4668745b714444cacc5c4c28b224af",
+  "documentationBaseLocalCommit": "a1ed47e2e4f80d9e98a7d269d9600a86a03541f1",
+  "branch": "docs/native-v0.1.3-verification",
+  "releaseUrl": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.3",
+  "ciRunId": 49013782478,
+  "releaseRunId": 49016293729,
+  "receipts": [
+    {
+      "path": "independent-production-verification.json",
+      "bytes": 8618,
+      "sha256": "fa05b0ea45d68323c1739ebd2b3c581c7912637cfb35318dc2aa77cf6970c41b",
+      "derivedFromIndependentReceiptSha256": "635c03941845305269d97d1710c20ecf85ee8b1f7b78d37f2024d814df7420cd"
+    },
+    {
+      "path": "exact-main-gate.json",
+      "bytes": 6185,
+      "sha256": "fd92958f4dbb842d31d2069dea6a331bf03e40e035d5ea5b74fc28ecb906479e",
+      "derivedFromIndependentReceiptSha256": "cc2393622fce642e7f572ce895728c68884717ffde9db396318b7869bf9b1623"
+    },
+    {
+      "path": "memory-provenance.json",
+      "bytes": 8195,
+      "sha256": "caee123fa485110cca39793b928247e4190c820aef0e631247bfa25249d55f17",
+      "derivedFromIndependentReceiptSha256": "c1e7c24903a97cd6ae35496541984252c516b42eebf537b53028d95c12aee511"
+    },
+    {
+      "path": "source-parity.json",
+      "bytes": 2898,
+      "sha256": "f9af0fa32943ca486e55c87549421a3551d000a794520f33b073a5c4f88dc437",
+      "derivedFromIndependentReceiptSha256": "ac54f4f9ebe0ccfb6da6581d9aff3a99b9259a858cfc39033040a5b0b5fe64f6"
+    }
+  ],
+  "receiptPolicy": "Receipts are explicitly compact derivatives, not byte-for-byte copies of the original local review receipts. Original digests retain provenance; repository receipts omit transient workspace paths, fixture profile identifiers/markers and capture tokens. Public signing certificate fingerprints are public verification data, not signing keys.",
+  "rawEvidence": "All 11 original release assets remain public. Full device evidence, signed-upgrade evidence and build reports are linked in independent-production-verification.json; no APK, ZIP, account/session data or private signing material is committed here.",
+  "outcome": "Preview published and independently verified; physical devices, real Google login and Wolvesville gameplay not qualified by these owned-fixture tests."
+}
