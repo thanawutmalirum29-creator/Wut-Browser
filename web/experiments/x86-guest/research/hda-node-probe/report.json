@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "started": "2026-12-12T21:31:27.823Z",
+  "scope": "Node feasibility: unchanged pinned upstream CPU, original Wut ROM, documented hda ArrayBuffer option; no private-state mutation, vendor patch, browser or OS qualification.",
+  "hashes": {
+    "vendor/libv86.mjs": "65891be1bf55be4f6d77e29e0aedd3c661c723916063620b14432d321cbba1c9",
+    "vendor/v86.wasm": "89743e8a7cceb91f8a702b0bd84b975711e7feacff7803f577cde3cb4087502a",
+    "owned-counter.rom": "87d07d6a60b52727f051faa131a9e8bebe6c5d78385fcb95d03d8b89a12accff"
+  },
+  "hda": {
+    "bytes": 1048576,
+    "content": "owned zero-filled buffer generated in memory",
+    "sha256": "30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58"
+  },
+  "observations": [
+    {
+      "label": "first",
+      "stdout": "WUT-X86 READY\nCOUNT=1\nCOUNT=2\nCOUNT=2\nCOUNT=3\nCOUNT=2\n",
+      "phase": "restore-same-instance",
+      "guestCounter": 2,
+      "instructions": 272,
+      "running": false
+    },
+    {
+      "label": "fresh-second",
+      "stdout": "WUT-X86 READY\nCOUNT=3\n",
+      "phase": "restore-fresh-instance-and-continue",
+      "guestCounter": 3,
+      "firstGuestStill": 2,
+      "running": false
+    }
+  ],
+  "snapshot": {
+    "bytes": 4382676,
+    "sha256": "84f2bfa16f94c40a50d09ffda8f311a651a0a58ad9a255fba82fed6a66b71a5e",
+    "guestCounter": 2
+  },
+  "finished": "2026-12-12T21:31:28.591Z"
+}
