@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "status": "local-qualified isolated prototype; remote CI not yet run",
+  "sourceBaseCommit": "c00fc82d81f0ceae2e9c7480c382842140658c12",
+  "sourceBaseMatchesRemoteMain": "f99739f58ff2beb8272486852b834b27b738c433",
+  "finalProductMainSha256": "dec9481bcb8bfd4724d124ebc1571e7e724a74b4721b99dd3c5ed933027414fe",
+  "finalStoreSha256": "3e878fe52484a06bc1b516447682a7f5cb27b63cfb2e207cb507bf63a67ecc90",
+  "codecSha256": "b62e3d7639277c7ee04a5176f9ab0ed62ae0a3b310d052e2377a2ba6c7042cc4",
+  "host": {
+    "assertions": 67,
+    "sourceChecksIncluded": 4,
+    "sha256": "183eaaf88e9b96fc7cabd255db08a54d05ed7109eb3f45b6a873563fab17575d",
+    "rerunAfterUiOnlyRepair": false
+  },
+  "backupBrowser": {
+    "assertions": 282,
+    "perEngine": 86,
+    "sharedSourceChecksIncluded": 24,
+    "sha256": "05aa9ba3f7f9bb241acd15d3cc3052067625c2d1243aff33afa340156224ab4f",
+    "actualProcessLaunchesPerEngine": 3,
+    "actualWorkers": 0
+  },
+  "existingLibraryRegression": {
+    "assertions": 644,
+    "perEngine": 209,
+    "sharedSourceChecksIncluded": 17,
+    "sha256": "e2a6bd11ce1735f598a553e052bb6a4b0c8bcb3b242e3b118be1bec097ddeadd",
+    "harnessChanged": false
+  },
+  "firstFailure": {
+    "status": "failed",
+    "assertions": 254,
+    "sha256": "c0f8c9d0e0039b751e571398b3081050c9c3d70646a3cde9086ecbba583e353c",
+    "affectedEngine": "webkit",
+    "observed": "fresh native pageshow persisted=false restored the old file selection while restore remained disabled",
+    "oldMainSha256": "b0912b20243559d15dc8d2fba538a63e4b5b024c244a402ea06789dee95680a5",
+    "sourcePreserved": "historical-first-product-source/manifest.json; old main reconstructed only by reversing exact reviewed pageshow block and requiring original SHA"
+  },
+  "qualifiedBehaviors": [
+    "Actual completed browser downloads and actual FileChooser selection",
+    "Reviewed file requires separate explicit restore",
+    "Separate initially empty browser profile restores exact saved IDs, revisions, versions and Wut notes",
+    "Identical records skipped; mismatch or existing profile collision rejects whole transaction without overwriting",
+    "Original native transaction abort after trusted first-add success rolls back both stores; explicit retry succeeds",
+    "Second real page holds native Web Lock; restore refuses until actual release",
+    "Two real native IDB connections contend for one remaining capacity slot: one complete, one abort, total exactly128",
+    "Three real process launches per engine retain exact128rows; no package installed or runtime started by backup",
+    "Real away/back navigation clears old selection; all observed native pageshow events persisted=false"
+  ],
+  "notTestedOrNotClaimed": [
+    "Positive BFCache restoration path (not observed in this qualification)",
+    "Physical Safari/iPhone/iPad/installed PWA",
+    "OS reboot, eviction, disk failure or arbitrary device crash",
+    "Encrypted/authenticated backup",
+    "External cookies, credentials, third-party account sessions, executable packages or live Worker heaps",
+    "Production f1 integration or release",
+    "Game memory/performance or long-duration play"
+  ],
+  "all24SourcesUnchangedDuringQualifiedRun": true,
+  "sourceHashes": {
+    "index.html": "f0a71be979bf1a86fb5927da7b7282cd4182b902c3e9d67d4293afb9642209de",
+    "style.css": "4caa0fc601b08a0ec24a79598b9cef15404c1b382b291b2a6f902bee0f35376e",
+    "main.mjs": "dec9481bcb8bfd4724d124ebc1571e7e724a74b4721b99dd3c5ed933027414fe",
+    "icon.svg": "cfec182dd3b1b7bb024539a265c774ca0c975021ccc6d163aaee550c5a0f177b",
+    "../runtime-library/index.html": "0cde8c75ea6757beb23add8ecc39cb2b566dd9bc78524e82a0310f1e69d0bdbb",
+    "../runtime-library/style.css": "e4d3e7d76a1a0370159d7abf1a64044b61d53fb75b106301392b4ce662b0639a",
+    "../runtime-library/main.mjs": "130cc150fc30cd3cead4e8db7a9a88189f76021514629fca3c427d3078814477",
+    "../runtime-library/model.mjs": "ed698dae1aa2e28e8321af0527d127e77744f3fcf0e1dcfd5b4a312e8b544d3d",
+    "../runtime-library/locks.mjs": "254f116f0936c79417a0d16ad9979e74c96a6e7c406b6a4d6177acd323ae8900",
+    "../runtime-library/store.mjs": "3e878fe52484a06bc1b516447682a7f5cb27b63cfb2e207cb507bf63a67ecc90",
+    "../runtime-library/backup-format.mjs": "b62e3d7639277c7ee04a5176f9ab0ed62ae0a3b310d052e2377a2ba6c7042cc4",
+    "../runtime-library/runner.mjs": "747d776d0758672ca6599b723107d0df47b31ca0b30762c4362b2e13ec3a903a",
+    "../runtime-coordinator/coordinator.mjs": "b0e5734b00baa0fe77a027c71e9f18c1a967428d4db1bbf3bf4790908a0d8cf9",
+    "../runtime-coordinator/wasi-adapter.mjs": "1a86dc46e38bef3ce1d26ab02297cc4ee0754c961ba2c6fb5cbfe628aebb72fa",
+    "../runtime-coordinator/wasi-worker.mjs": "5d0111da6c8b1b28992818ea3d7449c621ea8b88c383370641f3113ad9d48e4e",
+    "../wasi-packages/catalog.mjs": "bdcfa204aeaa989725d9cd652cac6934935abf78edde618211c7c0a4013a5476",
+    "../wasi-packages/store.mjs": "ff91c886ccd5b5156f4e48eb80a065532939a52d2bf8fa07df55868a9c9eb2a4",
+    "../wasi-packages/validation.mjs": "cc5fe895717560b4e0271568b7c0bf7f7d12682c95ae1a94fbbab2f23b81c01d",
+    "../wasi-preview1/console-host.mjs": "3b09877390ef9d60743fa2a3e26994ca96c24b43c10634406507059e25d94268",
+    "../wasi-packages/packages/hello-1.0.0.wutpkg.json": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+    "../wasi-packages/packages/hello-2.0.0.wutpkg.json": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec",
+    "server.mjs": "eebd6cbc2148d3144c5dffdd42543546e2fb4094262aaebda933d126ba5cd780",
+    "test-host.mjs": "f8f2d320b49a0e5857d15104abb2f67eb101289b097afb681debbf9a2104ba95",
+    "test-browser.mjs": "e615df8f81c7a1dc33ea25ce69d3b93bc4e9b754b24e472ddc8ed610946bd11d"
+  }
+}

@@ -1,0 +1,17 @@
+--- a/web/experiments/runtime-library-backup/main.mjs
++++ b/web/experiments/runtime-library-backup/main.mjs
+@@ -106,8 +106,12 @@
+   void store.close().catch(() => {});
+ });
+ addEventListener('pageshow', event => {
+-  if (!event.persisted) return;
+-  disposed = false; ++lifecycle; busy = false; $('#file').value = ''; $('#review').textContent = ''; $('#export-detail').textContent = ''; controls();
++  // History navigation can restore a native file selection even when this is
++  // a fresh document, not a BFCache restore. The new document has not inspected
++  // that file. Always clear the selection and require a fresh explicit choice.
++  ++generation; pending = null; $('#file').value = ''; $('#review').textContent = '';
++  if (!event.persisted) { controls(); return; }
++  disposed = false; ++lifecycle; busy = false; $('#export-detail').textContent = ''; controls();
+   if (supported) void run(refresh);
+ });
+ translate();

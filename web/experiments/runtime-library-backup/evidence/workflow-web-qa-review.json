@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "status": "read-only-source-review-accepted; no remote CI run claimed",
+  "workflowSha256": "b79a6abcf5ab5ab5362cd95f6e3bcd2c92042a535e18215b76b34e5b1186a80b",
+  "jobs": 4,
+  "checks": [
+    "one dependency-free host job plus selected three-engine shards",
+    "all required harness paths and environment selectors match actual scripts",
+    "fresh evidence child directories are created by harnesses, not precreated by provenance",
+    "Bash defaults preserve actual command failures",
+    "fail-fast false and cancel-in-progress false",
+    "always source/dependency provenance and failure artifacts",
+    "read-only contents and checkout credentials disabled; no secrets/deployment",
+    "existing locked dependencies only"
+  ],
+  "runtimeExecutionFromReview": false
+}

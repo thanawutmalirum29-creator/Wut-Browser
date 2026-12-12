@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "started": "2026-12-12T21:59:29.628Z",
+  "hashes": {
+    "test-host.mjs": "f8f2d320b49a0e5857d15104abb2f67eb101289b097afb681debbf9a2104ba95",
+    "../runtime-library/backup-format.mjs": "b62e3d7639277c7ee04a5176f9ab0ed62ae0a3b310d052e2377a2ba6c7042cc4",
+    "../runtime-library/model.mjs": "ed698dae1aa2e28e8321af0527d127e77744f3fcf0e1dcfd5b4a312e8b544d3d",
+    "../wasi-packages/catalog.mjs": "bdcfa204aeaa989725d9cd652cac6934935abf78edde618211c7c0a4013a5476"
+  },
+  "cases": [
+    {
+      "name": "canonical-unicode-roundtrip",
+      "records": 2,
+      "bytes": 957,
+      "sha256": "3b8ac8e8b38997e48395c9f9f21c5753e975b64993863eeed1db800015ee7b3f"
+    },
+    {
+      "name": "record-and-byte-boundaries",
+      "records": 128,
+      "acceptedBytes": 1048576,
+      "overLimitBytes": 1048577
+    },
+    {
+      "name": "strict-schema-identity-note-and-integrity-rejection",
+      "noEncryptionOrAuthenticityClaim": true
+    }
+  ],
+  "scope": "Pure owned backup JSON trust-boundary qualification. No browser, storage durability, signing/authenticity, encryption or external game claim.",
+  "assertions": 67,
+  "finished": "2026-12-12T21:59:29.647Z"
+}

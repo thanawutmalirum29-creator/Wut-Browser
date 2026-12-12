@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "status": "static-delta-review-passed",
+  "reviewedAt": "2026-12-12T22:15:06.368157+00:00",
+  "workflowSha256": "3ca12f22d55bf4ee345effb828a518e559428dd94438edd5107dff0b80841115",
+  "previousAcceptedWorkflowSha256": "b79a6abcf5ab5ab5362cd95f6e3bcd2c92042a535e18215b76b34e5b1186a80b",
+  "previousPeerReceiptSha256": "13689597483aef3ce068a7efe9cb3f40b9667738c9c6ce0d2281bc82995e7521",
+  "onlyDelta": [
+    "WUT_LIBRARY_BACKUP_VIEWPORT_ENGINES uses exact matrix.engine",
+    "WUT_LIBRARY_BACKUP_VIEWPORT_EVIDENCE uses unique viewport child in current artifact directory",
+    "one node test-viewport.mjs step after existing Library regression and before always provenance"
+  ],
+  "expandedJobs": 4,
+  "runBlocks": [
+    {
+      "job": "host",
+      "name": "Check actual canonical encoding, schema and byte limits",
+      "bashSyntaxExit": 0
+    },
+    {
+      "job": "host",
+      "name": "Preserve exact host source provenance",
+      "bashSyntaxExit": 0
+    },
+    {
+      "job": "browser",
+      "name": "Install existing locked browser-test dependencies",
+      "bashSyntaxExit": 0
+    },
+    {
+      "job": "browser",
+      "name": "Install only the selected actual desktop engine",
+      "bashSyntaxExit": 0
+    },
+    {
+      "job": "browser",
+      "name": "Check download, explicit restore, native abort and process reopen",
+      "bashSyntaxExit": 0
+    },
+    {
+      "job": "browser",
+      "name": "Check existing saved runtime, clones and scoped operations",
+      "bashSyntaxExit": 0
+    },
+    {
+      "job": "browser",
+      "name": "Check translated layouts and native retained file selection",
+      "bashSyntaxExit": 0
+    },
+    {
+      "job": "browser",
+      "name": "Preserve exact browser source and dependency provenance",
+      "bashSyntaxExit": 0
+    }
+  ],
+  "newHarnessSha256": "cbd690d35bdc059ab640cd8a3bdcad6db48e78324ea931153d5b30a6ad4de269",
+  "harnessContract": "Viewport engine/evidence variable names match; fresh directory exclusive creation, report with exclusive write, nonempty all-passed engine list and nonzero failed exit. Uses only existing locked dependencies. Committed prior282 report is an explicit test input, not a new current result.",
+  "preserved": [
+    "explicit bash pipefail",
+    "always source/provenance/upload",
+    "read-only permissions",
+    "no checkout credentials",
+    "no cancellation",
+    "existing source dependency path filters"
+  ],
+  "scope": "Read-only workflow and harness environment contract inspection plus bash -n only; no browser tests, runtime execution, publication or new gate claims."
+}

@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "status": "accepted-read-only-source-followup",
+  "reviewedAt": "2026-12-12T22:03:36.907509+00:00",
+  "source": "/workspace/scratch/42faeb953c7a/Wut-Browser-web-library-backup/web/experiments/runtime-library-backup/main.mjs",
+  "sha256": "dec9481bcb8bfd4724d124ebc1571e7e724a74b4721b99dd3c5ed933027414fe",
+  "previousMainSha256": "b0912b20243559d15dc8d2fba538a63e4b5b024c244a402ea06789dee95680a5",
+  "scope": "Only the new pageshow event block, following the earlier complete six-file review. No source edits or browser tests by this reviewer.",
+  "findings": [
+    "Every pageshow invalidates pending import generation, clears native file input and inspection details, so a fresh history-restored document cannot display a selected but uninspected backup.",
+    "The nonpersisted branch only updates controls. It does not claim BFCache restoration or replay a pending import.",
+    "The persisted branch preserves the existing explicit lifecycle/busy reset and performs a fresh read; it does not automatically restore any selected backup.",
+    "The pagehide cleanup rejection guard from the earlier review remains in place."
+  ],
+  "qualificationBoundary": "QA owns the actual three-engine repair qualification. Its status/counts are not independently recertified by this source-only receipt.",
+  "newBlockers": []
+}

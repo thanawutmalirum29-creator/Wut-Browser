@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "status": "static-review-passed",
+  "reviewedAt": "2026-12-12T22:05:41.304995+00:00",
+  "workflow": ".github/workflows/web-library-backup.yml",
+  "workflowSha256": "b79a6abcf5ab5ab5362cd95f6e3bcd2c92042a535e18215b76b34e5b1186a80b",
+  "priorWorkflowSha256": "5fba0fb1bbfe07787ce3172a8ec40ce5f0351f15011e487ed1ce5302661b8ce7",
+  "onlyWorkflowCorrection": "Top-level defaults.run.shell:bash explicitly enables GitHub bash pipefail. Prior bytes reconstructed exactly by removing this block.",
+  "primaryReference": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idstepsshell",
+  "expandedJobs": 4,
+  "engineMatrix": [
+    "chromium",
+    "firefox",
+    "webkit"
+  ],
+  "runBlocks": [
+    {
+      "job": "host",
+      "name": "Check actual canonical encoding, schema and byte limits",
+      "bashSyntaxExit": 0,
+      "effectiveShell": "bash",
+      "containsPipeline": false
+    },
+    {
+      "job": "host",
+      "name": "Preserve exact host source provenance",
+      "bashSyntaxExit": 0,
+      "effectiveShell": "bash",
+      "containsPipeline": true
+    },
+    {
+      "job": "browser",
+      "name": "Install existing locked browser-test dependencies",
+      "bashSyntaxExit": 0,
+      "effectiveShell": "bash",
+      "containsPipeline": false
+    },
+    {
+      "job": "browser",
+      "name": "Install only the selected actual desktop engine",
+      "bashSyntaxExit": 0,
+      "effectiveShell": "bash",
+      "containsPipeline": false
+    },
+    {
+      "job": "browser",
+      "name": "Check download, explicit restore, native abort and process reopen",
+      "bashSyntaxExit": 0,
+      "effectiveShell": "bash",
+      "containsPipeline": false
+    },
+    {
+      "job": "browser",
+      "name": "Check existing saved runtime, clones and scoped operations",
+      "bashSyntaxExit": 0,
+      "effectiveShell": "bash",
+      "containsPipeline": false
+    },
+    {
+      "job": "browser",
+      "name": "Preserve exact browser source and dependency provenance",
+      "bashSyntaxExit": 0,
+      "effectiveShell": "bash",
+      "containsPipeline": true
+    }
+  ],
+  "shellNegativeControl": {
+    "unspecifiedBashE": 0,
+    "explicitBashPipefail": 1
+  },
+  "sourceInputs": {
+    "web/experiments/runtime-library-backup/test-host.mjs": "f8f2d320b49a0e5857d15104abb2f67eb101289b097afb681debbf9a2104ba95",
+    "web/experiments/runtime-library-backup/test-browser.mjs": "e615df8f81c7a1dc33ea25ce69d3b93bc4e9b754b24e472ddc8ed610946bd11d",
+    "web/experiments/runtime-library/test-browser.mjs": "6574d35082fae857d093ac78d0aed209719123eb567da93108af9f71f2b4bab6"
+  },
+  "checks": [
+    "Selected engine variables match both backup and existing Library harnesses.",
+    "Explicit independent output paths; backup host/browser mkdir parents then exclusively create fresh output directory, preserving previous attempts. Existing Library uses a distinct fresh CI workspace/output path and is invoked once.",
+    "Existing locked npm dependencies and pinned Node24.24; no new dependency/service/deployment or credential mutation.",
+    "Source/dependency/experiments-tree/workflow provenance and uploads use always(); no-file artifacts fail. Test failure retains failed report and subsequent existing Library step is skipped by normal GitHub failure semantics.",
+    "Push/PR path filters cover backup, Library, Coordinator, WASI packages/preview and package manifests. New workflow does not change older workflows.",
+    "Read-only repository permission, no persisted checkout credentials, cancel-in-progress false."
+  ],
+  "scope": "YAML structure, seven bash syntax checks, native shell failure-propagation control and source inspection only. No product test/browser run, upload, main mutation or release performed by this review. Host67/browser results supplied by QA are not re-certified here."
+}

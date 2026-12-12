@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "status": "accepted-local-behavior-and-focused-final-layout",
+  "verifiedAt": "2026-12-12T22:15:31.085629+00:00",
+  "scope": "Independent root review of original raw data and frozen source; no browser test rerun.",
+  "manifestSha256": "8ee8c15b9eb39dc63a9e606528f204ff42beebc718a34c299fbc44b0bbe961da",
+  "payloadFilesVerified": 10,
+  "rawSha256": "b7e4c418499f82786aaf48c8893bcca4165100e45d0f071f2731f350ded02081",
+  "assertions": 895,
+  "sourceInputs": 25,
+  "priorFunctionalAssertions": 282,
+  "priorFunctionalSha256": "05aa9ba3f7f9bb241acd15d3cc3052067625c2d1243aff33afa340156224ab4f",
+  "earlierFunctionalSourceDelta": {
+    "unchanged": 23,
+    "changed": [
+      "style.css"
+    ]
+  },
+  "engines": [
+    {
+      "engine": "chromium",
+      "version": "151.0.7922.34",
+      "cases": 8,
+      "minimumControlHeight": 44
+    },
+    {
+      "engine": "firefox",
+      "version": "153.0",
+      "cases": 8,
+      "minimumControlHeight": 44
+    },
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "cases": 8,
+      "minimumControlHeight": 44
+    }
+  ],
+  "actualWindowUtc": [
+    "2026-12-12T22:14:05.593Z",
+    "2026-12-12T22:14:11.266Z"
+  ],
+  "screenshotReview": "Root opened both original Chromium PNGs. Thai narrow and English wide views wrap long labels/checksum, keep the chosen native filename within its control, and show two real saved records.",
+  "nativeObjects": "All24 layouts retain the exact Document and selected File object.",
+  "workflowSha256": "3ca12f22d55bf4ee345effb828a518e559428dd94438edd5107dff0b80841115",
+  "remoteCI": "Pending first isolated branch publication; not passed yet.",
+  "limits": [
+    "Desktop engines and viewport automation are not physical iOS/iPadOS/Safari or touch hardware.",
+    "No new backend/worker/storage migration/offline qualification is claimed by this layout run.",
+    "Earlier67/282/644 and first failed254 remain separate unchanged original reports."
+  ]
+}

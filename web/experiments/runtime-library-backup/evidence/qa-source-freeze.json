@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "status": "frozen QA after root requested changes; authorized first qualification not yet started",
+  "productFreezeSha256": "025a941ca9a86d3254985306d1bbb3c034076f597a4cfdc4b779461e74895448",
+  "productFilesUnchanged": true,
+  "qaFiles": {
+    "web/experiments/runtime-library-backup/server.mjs": {
+      "bytes": 3385,
+      "sha256": "eebd6cbc2148d3144c5dffdd42543546e2fb4094262aaebda933d126ba5cd780"
+    },
+    "web/experiments/runtime-library-backup/test-host.mjs": {
+      "bytes": 10137,
+      "sha256": "f8f2d320b49a0e5857d15104abb2f67eb101289b097afb681debbf9a2104ba95"
+    },
+    "web/experiments/runtime-library-backup/test-browser.mjs": {
+      "bytes": 30526,
+      "sha256": "e615df8f81c7a1dc33ea25ce69d3b93bc4e9b754b24e472ddc8ed610946bd11d"
+    }
+  },
+  "historicalPrequalificationManifestSha256": "9df9609281b27c549ed8efb5c4fbf9eda113721c8553ce346f0241eaf040dbc0",
+  "changes": [
+    "fresh/nonexistent output folder required; report writes use wx",
+    "decoder invalid-schema cases use independently recomputed SHA, bypassing exporter validation",
+    "checksum authenticity limitation demonstrated by accepting otherwise valid modified data after recomputation"
+  ],
+  "nodeSyntaxChecks": "passed",
+  "physicalSafariTested": false
+}

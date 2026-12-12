@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "reviewer": "runtime_adaptive_integration",
+  "reviewedAtUtc": "2026-12-12T21:57:17.146503+00:00",
+  "status": "accepted-read-only-before-qualification",
+  "scope": "Independent complete source review of six frozen backup product files, relevant existing model/native lock/runtime runner dependencies and three QA server/host/browser harness files. No source edits, browser execution, HTTP requests or new test run by this reviewer.",
+  "productFreezeSha256": "025a941ca9a86d3254985306d1bbb3c034076f597a4cfdc4b779461e74895448",
+  "productFiles": {
+    "web/experiments/runtime-library/store.mjs": {
+      "bytes": 8988,
+      "sha256": "3e878fe52484a06bc1b516447682a7f5cb27b63cfb2e207cb507bf63a67ecc90"
+    },
+    "web/experiments/runtime-library/backup-format.mjs": {
+      "bytes": 3035,
+      "sha256": "b62e3d7639277c7ee04a5176f9ab0ed62ae0a3b310d052e2377a2ba6c7042cc4"
+    },
+    "web/experiments/runtime-library-backup/index.html": {
+      "bytes": 1874,
+      "sha256": "f0a71be979bf1a86fb5927da7b7282cd4182b902c3e9d67d4293afb9642209de"
+    },
+    "web/experiments/runtime-library-backup/style.css": {
+      "bytes": 1591,
+      "sha256": "4caa0fc601b08a0ec24a79598b9cef15404c1b382b291b2a6f902bee0f35376e"
+    },
+    "web/experiments/runtime-library-backup/main.mjs": {
+      "bytes": 12983,
+      "sha256": "b0912b20243559d15dc8d2fba538a63e4b5b024c244a402ea06789dee95680a5"
+    },
+    "web/experiments/runtime-library-backup/icon.svg": {
+      "bytes": 310,
+      "sha256": "cfec182dd3b1b7bb024539a265c774ca0c975021ccc6d163aaee550c5a0f177b"
+    }
+  },
+  "additionalReadFiles": {
+    "web/experiments/runtime-library/model.mjs": {
+      "bytes": 2554,
+      "sha256": "ed698dae1aa2e28e8321af0527d127e77744f3fcf0e1dcfd5b4a312e8b544d3d"
+    },
+    "web/experiments/runtime-library/locks.mjs": {
+      "bytes": 708,
+      "sha256": "254f116f0936c79417a0d16ad9979e74c96a6e7c406b6a4d6177acd323ae8900"
+    },
+    "web/experiments/runtime-library/runner.mjs": {
+      "bytes": 8098,
+      "sha256": "747d776d0758672ca6599b723107d0df47b31ca0b30762c4362b2e13ec3a903a"
+    },
+    "web/experiments/runtime-library-backup/server.mjs": {
+      "bytes": 3385,
+      "sha256": "eebd6cbc2148d3144c5dffdd42543546e2fb4094262aaebda933d126ba5cd780"
+    },
+    "web/experiments/runtime-library-backup/test-host.mjs": {
+      "bytes": 8351,
+      "sha256": "4b2a75508591b4f8fe5e9f6a3beb4345398d6ebc0a5b7a339bce705914624dbd"
+    },
+    "web/experiments/runtime-library-backup/test-browser.mjs": {
+      "bytes": 30349,
+      "sha256": "f22a8dbed86816cfb5608e67c9bb6f9b528bd2c7bb747744be2a71f1e95c2823"
+    }
+  },
+  "resolvedFinding": {
+    "originalFreezeSha256": "58f4265f7adbe4f28b521a636ecabf7e425962b7739501f2aa6497481cd60160",
+    "location": "web/experiments/runtime-library-backup/main.mjs pagehide cleanup",
+    "finding": "An in-flight native IDB.open rejection could reject the separate store.close() Promise after pagehide without an observer; the originating UI action catch does not handle this second Promise. This was a concrete code exception path, not a locally reproduced browser failure.",
+    "resolution": "Root added a catch only to disposed-page close cleanup. Its comment correctly makes no successful close/write claim; normal action errors remain handled. Current main SHA b0912b20243559d15dc8d2fba538a63e4b5b024c244a402ea06789dee95680a5 verified."
+  },
+  "sourceFindings": [
+    "restoreMissing validates and copies every incoming definition/note before awaits, rejects duplicate identities, acquires deterministic sorted native exclusive ifAvailable locks for all imported profiles and retains nested callbacks through the actual transaction Promise. A failed lock acquisition unwinds previously acquired locks; no steal or mock lock is used.",
+    "Fresh current records and profile data are read inside one native readwrite transaction spanning both stores. Entire existing map, every conflict and final128-record capacity are validated before any add. Identical records skip; mismatches reject; writes use add only. Success is resolved only from tx.oncomplete; request/native failures abort the shared transaction, so no partial restore or silent overwrite is presented.",
+    "backup-format enforces exact envelope/row fields, owned runtime/package IDs and supported versions, valid UUIDs/revisions, bounded UTF8 labels/notes, at most128records and1MiB input. Canonical rows are copied/frozen/sorted and SHA covers canonical data rather than whole-file bytes, signing or encryption; UI wording matches that scope.",
+    "UI explicitly prepares then downloads a Blob file; actual file selection performs inspection only, followed by a distinct restore confirmation click. Labels/notes render through textContent. Missing locks disables restore; actual native-call rejection has a failure path. Restore does not install or run packages.",
+    "Lifecycle/generation guards prevent delayed export/inspection/refresh completions from publishing into a departed/restored document. pagehide revokes Blob URL and clears pending review; native persisted pageshow clears stale controls and refreshes. Review does not claim a real BFCache or delayed-close exception was exercised.",
+    "QA harness uses actual FileChooser/download bytes, passive native IDB/Web Lock observations, explicit native abort after a trusted successful add, real two-connection capacity contention, scoped temporary browser profiles and actual close/relaunch. Native navigation records whether BFCache actually occurred instead of treating a fresh document as BFCache proof.",
+    "The harnesses preserve errors/raw receipts and unchanged-source checks. The sole deliberate abort injection is labeled; no stored data, native event/result, clock or execution success is fabricated. Server is a fixed owned-file GET allowlist with unchanged security enforcement and no upload endpoint."
+  ],
+  "blockingFindings": [],
+  "requiredQualificationNotPerformedHere": [
+    "Host boundary suite and actual serial three-engine browser suite on the current source.",
+    "Native BFCache coverage must follow observed persisted pageshow; unavailable BFCache stays Not Observed.",
+    "Physical Safari/iPhone/iPad, PWA/offline, OS crash and game sessions remain outside this prototype/source review."
+  ]
+}

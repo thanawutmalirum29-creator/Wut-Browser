@@ -1,0 +1,31 @@
+{
+  "format": "wut-owned-runtime-library",
+  "schema": 1,
+  "rows": [
+    {
+      "schema": 1,
+      "instanceId": "23aef84b-2134-4809-818d-7f35bfbb5a2b",
+      "profileId": "fb2c4aa0-84d3-4245-a17e-bc1317c79c5b",
+      "gameId": "wut.owned.hello",
+      "packageId": "wut.owned.hello",
+      "version": "2.0.0",
+      "runtimeId": "wut-owned-wasi-console-v1",
+      "label": "เจ้าของโน้ตสอง",
+      "revision": 2,
+      "note": "Second profile owned note"
+    },
+    {
+      "schema": 1,
+      "instanceId": "e5727d42-d501-4bb9-b57e-2b20ecc4bc29",
+      "profileId": "4cf9b166-0827-4a6a-9b2b-1b94456852ce",
+      "gameId": "wut.owned.hello",
+      "packageId": "wut.owned.hello",
+      "version": "1.0.0",
+      "runtimeId": "wut-owned-wasi-console-v1",
+      "label": "Owned source <img src=x>",
+      "revision": 2,
+      "note": "ไทย 🎮 <script>plain text</script>"
+    }
+  ],
+  "sha256": "a6729ae39d38bad99473616daeff18202e4b68bf2e118132021c9befd5310aad"
+}

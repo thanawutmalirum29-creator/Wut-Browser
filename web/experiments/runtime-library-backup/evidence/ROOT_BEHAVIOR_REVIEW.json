@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "status": "accepted-local-behavior-evidence-layout-gate-pending",
+  "reviewer": "root",
+  "recordedAt": "2026-12-12T22:09:34.917346+00:00",
+  "manifestSha256": "063bddc45b21a097c7f2fb1ba4606e3211ba3e1db1b14f9817bbfc4c7fca0d23",
+  "manifestFilesVerified": 23,
+  "hostAssertions": 67,
+  "backupBrowserAssertions": 282,
+  "backupBehaviorAssertions": 258,
+  "backupSourceChecks": 24,
+  "libraryRegressionAssertions": 644,
+  "libraryBehaviorAssertions": 627,
+  "librarySourceChecks": 17,
+  "nativeBackupWitnesses": [
+    {
+      "engine": "chromium",
+      "version": "151.0.7922.34",
+      "assertions": 86,
+      "realProcessLaunches": 3,
+      "nativeWorkers": 0,
+      "actualDownloadBytes": 998,
+      "nativeAbortAfterFirstTrustedAdd": true,
+      "nativeTwoPageProfileLock": true,
+      "actualTwoConnectionCapacityComplete": 1,
+      "actualTwoConnectionCapacityAbort": 1,
+      "durableExactRows": 128,
+      "positiveBFCacheObserved": false
+    },
+    {
+      "engine": "firefox",
+      "version": "153.0",
+      "assertions": 86,
+      "realProcessLaunches": 3,
+      "nativeWorkers": 0,
+      "actualDownloadBytes": 998,
+      "nativeAbortAfterFirstTrustedAdd": true,
+      "nativeTwoPageProfileLock": true,
+      "actualTwoConnectionCapacityComplete": 1,
+      "actualTwoConnectionCapacityAbort": 1,
+      "durableExactRows": 128,
+      "positiveBFCacheObserved": false
+    },
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "assertions": 86,
+      "realProcessLaunches": 3,
+      "nativeWorkers": 0,
+      "actualDownloadBytes": 998,
+      "nativeAbortAfterFirstTrustedAdd": true,
+      "nativeTwoPageProfileLock": true,
+      "actualTwoConnectionCapacityComplete": 1,
+      "actualTwoConnectionCapacityAbort": 1,
+      "durableExactRows": 128,
+      "positiveBFCacheObserved": false
+    }
+  ],
+  "libraryRegressionWitnesses": [
+    {
+      "engine": "chromium",
+      "actualNativeWorkers": 19,
+      "explicitTerminations": 18,
+      "remainingWorkerEndedWithBrowserProcess": 1,
+      "actualCompletedResults": 17,
+      "waveSizes": [
+        2,
+        4,
+        8
+      ],
+      "unchangedReopenedDefinitions": 7
+    },
+    {
+      "engine": "firefox",
+      "actualNativeWorkers": 19,
+      "explicitTerminations": 18,
+      "remainingWorkerEndedWithBrowserProcess": 1,
+      "actualCompletedResults": 17,
+      "waveSizes": [
+        2,
+        4,
+        8
+      ],
+      "unchangedReopenedDefinitions": 7
+    },
+    {
+      "engine": "webkit",
+      "actualNativeWorkers": 19,
+      "explicitTerminations": 18,
+      "remainingWorkerEndedWithBrowserProcess": 1,
+      "actualCompletedResults": 17,
+      "waveSizes": [
+        2,
+        4,
+        8
+      ],
+      "unchangedReopenedDefinitions": 7
+    }
+  ],
+  "originalFailed254Preserved": true,
+  "currentCssDelta": [
+    {
+      "path": "style.css",
+      "qualifiedOriginal": "4caa0fc601b08a0ec24a79598b9cef15404c1b382b291b2a6f902bee0f35376e",
+      "current": "ea316c84beb906d81ef6c55546123ef71f1472e40e5e63cca4a3ecd9e405204f",
+      "scope": "One native Library-link touch-target CSS rule; separate viewport qualification pending, no behavioral source changed."
+    }
+  ],
+  "desktopScreenshotReviewed": "chromium-backup-ui.png; readable controls and clear plaintext/privacy/import scope at1100x900; not a mobile or physical-device result",
+  "sourceReview": "Runtime peer reviews and root full store/codec/UI review accepted; source failure and narrow pageshow repair retained.",
+  "testsRerun": false,
+  "remoteCIQualified": false,
+  "productIntegration": false,
+  "limits": [
+    "Positive BFCache not observed",
+    "Physical Safari/iOS/iPadOS not tested",
+    "No OS reboot, eviction, disk failure or arbitrary crash proof",
+    "No external credentials/cookies, executable packages or live game heap backup",
+    "Plaintext checksum is not encryption or authentication",
+    "Final mobile viewport and isolated GitHub CI gates pending"
+  ]
+}

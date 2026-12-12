@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "status": "QA accepted narrow native-pageshow repair before affected-suite rerun",
+  "files": {
+    "web/experiments/runtime-library/store.mjs": {
+      "bytes": 8988,
+      "sha256": "3e878fe52484a06bc1b516447682a7f5cb27b63cfb2e207cb507bf63a67ecc90"
+    },
+    "web/experiments/runtime-library/backup-format.mjs": {
+      "bytes": 3035,
+      "sha256": "b62e3d7639277c7ee04a5176f9ab0ed62ae0a3b310d052e2377a2ba6c7042cc4"
+    },
+    "web/experiments/runtime-library-backup/index.html": {
+      "bytes": 1874,
+      "sha256": "f0a71be979bf1a86fb5927da7b7282cd4182b902c3e9d67d4293afb9642209de"
+    },
+    "web/experiments/runtime-library-backup/style.css": {
+      "bytes": 1591,
+      "sha256": "4caa0fc601b08a0ec24a79598b9cef15404c1b382b291b2a6f902bee0f35376e"
+    },
+    "web/experiments/runtime-library-backup/main.mjs": {
+      "bytes": 13270,
+      "sha256": "dec9481bcb8bfd4724d124ebc1571e7e724a74b4721b99dd3c5ed933027414fe"
+    },
+    "web/experiments/runtime-library-backup/icon.svg": {
+      "bytes": 310,
+      "sha256": "cfec182dd3b1b7bb024539a265c774ca0c975021ccc6d163aaee550c5a0f177b"
+    }
+  },
+  "changedProductPaths": [
+    "web/experiments/runtime-library-backup/main.mjs"
+  ],
+  "unchangedQAHarness": "e615df8f81c7a1dc33ea25ce69d3b93bc4e9b754b24e472ddc8ed610946bd11d",
+  "originalFailedRawSha256": "c0f8c9d0e0039b751e571398b3081050c9c3d70646a3cde9086ecbba583e353c",
+  "originalSourceManifestSha256": "a07e436a1874e5ba5149a2e49c22d0bf947790aef8e80d7919044de3dd50d172",
+  "repairPatchSha256": "a8f78e0b9b13425124d1c1b8740b457b13896e210267260e4dc4df9f8b131dee",
+  "scope": "On every actual pageshow invalidate pending file-generation and clear restored native file selection. Fresh document keeps initial busy/lifecycle/refresh. Persisted document retains reopen/refresh. No timer, CSP, API override or assertion change. No physical Safari/BFCache availability claim."
+}
