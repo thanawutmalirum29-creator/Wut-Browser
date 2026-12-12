@@ -3,7 +3,6 @@ package dev.wut.browser.engine
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
-import android.content.ComponentCallbacks2
 import android.graphics.Bitmap
 import android.net.ConnectivityManager
 import android.net.Network
@@ -14,6 +13,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.Message
+import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.CookieManager
@@ -39,6 +39,7 @@ import android.widget.EditText
 import androidx.annotation.RequiresApi
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.webkit.ProfileStore
@@ -51,17 +52,23 @@ import dev.wut.browser.core.BrowserProfile
 import dev.wut.browser.core.BrowserSettings
 import dev.wut.browser.core.BrowserSnapshot
 import dev.wut.browser.core.BrowserTab
+import dev.wut.browser.core.AdaptivePerformanceState
+import dev.wut.browser.core.DeviceMetrics
 import dev.wut.browser.core.DEFAULT_PROFILE
 import dev.wut.browser.core.Favorite
-import dev.wut.browser.core.MemoryPressure
+import dev.wut.browser.core.PressureLevel
 import dev.wut.browser.core.RendererEvent
 import dev.wut.browser.core.ResourcePolicy
+import dev.wut.browser.core.ResourceGuidance
 import dev.wut.browser.core.TabLifecycle
 import dev.wut.browser.core.TabOrder
 import dev.wut.browser.core.WOLVESVILLE_URL
 import dev.wut.browser.core.UrlPolicy
 import dev.wut.browser.data.SessionStore
+import dev.wut.browser.performance.AdaptivePerformanceManager
 import java.util.UUID
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Owns WebViews independently of Compose hosts. Removing an AndroidView host only detaches a
@@ -80,6 +87,15 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     var networkAvailable by mutableStateOf(true); private set
     var webViewCount by mutableStateOf(0); private set
     var notice by mutableStateOf<String?>(null); private set
+    var sessionReady by mutableStateOf(false); private set
+    var adaptiveState by mutableStateOf(AdaptivePerformanceState()); private set
+    val adaptiveSample: DeviceMetrics get() = adaptiveState.metrics
+    val resourceGuidance: ResourceGuidance get() = ResourcePolicy.guidance(settings, adaptiveState)
+    val reducedEffects: Boolean get() = resourceGuidance.reduceBrowserEffects
+    var lastResourceAction by mutableStateOf<String?>(null); private set
+    val deferredTabs = mutableStateMapOf<String, String>()
+    var restoringTabIds by mutableStateOf<Set<String>>(emptySet()); private set
+    var savingForExternal by mutableStateOf(false); private set
     var host: BrowserHost? = null
     val multiProfileSupported = supports(WebViewFeature.MULTI_PROFILE)
     val muteSupported = supports(WebViewFeature.MUTE_AUDIO)
@@ -94,12 +110,21 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     private val clearingProfiles = mutableSetOf<String>()
     private val managedServiceWorkers = mutableSetOf<String>()
     private val dialogs = mutableSetOf<AlertDialog>()
+    private val policySuspendedIds = mutableSetOf<String>()
+    private val viewGenerations = mutableMapOf<String, Long>()
+    private val knownCookieManagers = mutableMapOf<String, CookieManager>()
+    private val checkpointBusy = AtomicBoolean(false)
+    private var lastDurableCheckpointAt = 0L
+    private var lastCriticalMetadataCheckpointAt: Long? = null
+    private var pendingProfileDeletionIds = emptySet<String>()
+    private val checkpointExecutor = Executors.newSingleThreadExecutor { task ->
+        Thread(task, "Wut-cookie-checkpoint").apply { isDaemon = true }
+    }
     private val saveRunnable = Runnable { persistNow() }
-    private val policyRunnable = object : Runnable {
-        override fun run() {
-            if (disposed) return
-            if (foreground) applyPolicy(MemoryPressure.NONE)
-            handler.postDelayed(this, 15_000)
+    private val adaptiveManager = AdaptivePerformanceManager(activity.applicationContext) { state ->
+        if (!disposed) {
+            adaptiveState = state
+            applyAdaptivePolicy(state)
         }
     }
     private val connectivity = activity.getSystemService(ConnectivityManager::class.java)
@@ -124,37 +149,50 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         }.build()
 
     init {
-        processPendingProfileDeletions()
-        val snapshot = store.load()
-        settings = snapshot.settings
-        profiles.addAll(snapshot.profiles.ifEmpty { listOf(BrowserProfile()) })
-        if (profiles.none { it.id == DEFAULT_PROFILE }) profiles.add(0, BrowserProfile())
-        favorites.addAll(snapshot.favorites)
-        tabs.addAll(snapshot.tabs.map { it.copy(state = TabLifecycle.Unloaded, progress = 0, error = null) })
-        if (tabs.isEmpty()) tabs.add(BrowserTab())
-        selectedId = snapshot.selectedTabId?.takeIf { id -> tabs.any { it.id == id } } ?: tabs.first().id
-        visibleIds = setOfNotNull(selectedId)
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
         if (supports(WebViewFeature.START_SAFE_BROWSING)) WebViewCompat.startSafeBrowsing(activity) { }
         runCatching { connectivity.registerDefaultNetworkCallback(connectivityCallback) }
         updateNetwork()
-        handler.postDelayed(policyRunnable, 15_000)
-        store.storageError?.let { message(it) }
+        store.onStorageError = { if (!disposed) message(it) }
+        processPendingProfileDeletions {
+            store.loadAsync { snapshot ->
+                if (!disposed) {
+                    settings = snapshot.settings
+                    profiles.addAll(snapshot.profiles.ifEmpty { listOf(BrowserProfile()) })
+                    if (profiles.none { it.id == DEFAULT_PROFILE }) profiles.add(0, BrowserProfile())
+                    favorites.addAll(snapshot.favorites)
+                    tabs.addAll(snapshot.tabs.map { it.copy(state = TabLifecycle.Unloaded, progress = 0, error = null) })
+                    if (tabs.isEmpty()) tabs.add(BrowserTab())
+                    selectedId = snapshot.selectedTabId?.takeIf { id -> tabs.any { it.id == id } } ?: tabs.first().id
+                    visibleIds = setOfNotNull(selectedId)
+                    tabs.filter { it.id != selectedId }.forEach {
+                        deferredTabs[it.id] = "Restored tab metadata. Select this tab to load it. / คืนรายการแท็บแล้ว เลือกแท็บเพื่อโหลด"
+                    }
+                    sessionReady = true
+                    if (foreground) adaptiveManager.start()
+                    store.storageError?.let { message(it) }
+                }
+            }
+        }
     }
 
     fun tab(id: String?) = tabs.firstOrNull { it.id == id }
     fun clearNotice() { notice = null }
 
-    fun addTab(url: String = WOLVESVILLE_URL, profileId: String = DEFAULT_PROFILE): String {
+    fun addTab(url: String = WOLVESVILLE_URL, profileId: String = DEFAULT_PROFILE, isGame: Boolean? = null, select: Boolean = true): String {
+        if (!usable()) return ""
         val safeUrl = normalizeUrl(url) ?: WOLVESVILLE_URL
         val record = BrowserTab(url = safeUrl, title = Uri.parse(safeUrl).host ?: "New tab", profileId = profileId)
+            .let { if (isGame == null) it else it.copy(isGame = isGame) }
         tabs.add(record)
-        selectTab(record.id)
+        if (select) selectTab(record.id)
+        else deferredTabs[record.id] = "Not loaded yet. Select this tab to open it. / ยังไม่โหลด เลือกแท็บเพื่อเปิด"
         persistSoon()
         return record.id
     }
 
     fun selectTab(id: String) {
+        if (!usable()) return
         if (tab(id) == null) return
         val previous = selectedId
         selectedId = id
@@ -167,34 +205,96 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             }
             ordered.toSet()
         }
-        webView(id)
         syncLifecycle()
+        loadTab(id, userRequested = true)
         persistSoon()
     }
 
     fun setVisibleTabs(ids: List<String>) {
+        if (!usable()) return
         val valid = ids.distinct().filter { tab(it) != null }.take(4)
         if (valid.isEmpty()) return
+        // A lowered budget never removes already-visible panes. It only gates an expansion.
+        val current = visibleIds.filter { tab(it) != null }
+        if (valid.size > current.size && valid.size > resourceGuidance.maxVisiblePanes) {
+            message("This resource budget allows ${resourceGuidance.maxVisiblePanes} panes. Existing panes stay open. / งบทรัพยากรปัจจุบันแนะนำ ${resourceGuidance.maxVisiblePanes} ช่อง โดยไม่ปิดช่องที่เปิดอยู่")
+            return
+        }
         visibleIds = valid.toSet()
         if (selectedId !in visibleIds) selectedId = valid.first()
-        valid.forEach { webView(it) }
         syncLifecycle()
+        valid.forEach { loadTab(it, userRequested = true) }
         persistSoon()
     }
 
     /** Lazily loads restored/unloaded tabs, but never reloads a disconnected tab automatically. */
     fun webView(id: String): WebView? {
+        if (!usable()) return null
+        views[id]?.let { return it }
+        if (id in deferredTabs) return null
+        return loadTab(id, userRequested = false)
+    }
+
+    /** A deliberate request; no recovery tick silently reloads a discarded document. */
+    fun loadDeferredTab(id: String): Boolean = loadTab(id, userRequested = true) != null
+
+    private fun loadTab(id: String, userRequested: Boolean, load: Boolean = true): WebView? {
+        if (!usable()) return null
         views[id]?.let { return it }
         val record = tab(id) ?: return null
-        if (record.state == TabLifecycle.Disconnected || record.profileId in clearingProfiles) return null
-        return createView(record)
+        if (disposed || record.state == TabLifecycle.Disconnected || record.profileId in clearingProfiles) return null
+        if (!userRequested && id in deferredTabs) return null
+        if (!admitView(record, userRequested)) return null
+        deferredTabs.remove(id)
+        return createView(record, load)
+    }
+
+    /** A budget limits new allocations; it never authorizes destroying a protected session. */
+    private fun admitView(record: BrowserTab, userRequested: Boolean): Boolean {
+        val cap = resourceGuidance.residentCap
+        if (views.size < cap) return true
+        val critical = adaptiveState.pressure == PressureLevel.CRITICAL
+        val candidates = tabs.filter {
+            it.id in views && it.id !in visibleIds && it.state != TabLifecycle.Active && !it.isGame &&
+                (critical || (!it.keepAlive && !it.pinned))
+        }.sortedBy { it.lastSelectedAt }
+        // Do not discard an ordinary tab if the remaining protected set already fills the budget.
+        if (userRequested && candidates.isNotEmpty() && views.size - candidates.size < cap) {
+            val victim = candidates.first()
+            val reason = if (critical && (victim.keepAlive || victim.pinned))
+                "Critical pressure: released an ordinary background tab despite pin/keep-running preference; game tabs stay protected. / ทรัพยากรวิกฤต คืนหน่วยความจำแท็บทั่วไปเบื้องหลังแม้ปักหมุดหรือคงการทำงาน โดยคงแท็บเกมไว้"
+            else "Released the least-recently-used ordinary background tab to open the requested tab. / คืนหน่วยความจำแท็บทั่วไปเบื้องหลังที่ใช้น้อยสุดเพื่อเปิดแท็บที่เลือก"
+            if (reclaimOrdinaryTab(victim.id, reason) && critical && (victim.keepAlive || victim.pinned)) message(reason)
+            if (views.size < cap) return true
+        }
+        val reason = "Resident budget $cap is full (${views.size} WebViews). Games and visible tabs remain open. Close an unused tab or adjust the budget, then choose Load. / ใช้งบ WebView $cap เต็มแล้ว (${views.size} รายการ) คงเกมและแท็บที่มองเห็นไว้ ปิดแท็บที่ไม่ใช้หรือปรับงบแล้วเลือกโหลด"
+        deferredTabs[record.id] = reason
+        update(record.id) { it.copy(state = TabLifecycle.Unloaded, progress = 0) }
+        lastResourceAction = reason
+        if (userRequested) message(reason)
+        return false
+    }
+
+    private fun reclaimOrdinaryTab(id: String, reason: String): Boolean {
+        val record = tab(id) ?: return false
+        if (id in visibleIds || record.state == TabLifecycle.Active || record.isGame || id !in views) return false
+        destroyView(id, saveState = true)
+        update(id) { it.copy(state = TabLifecycle.Unloaded, progress = 0) }
+        deferredTabs[id] = "$reason\nSelect Load to restore this tab. / เลือกโหลดเพื่อเปิดแท็บอีกครั้ง"
+        lastResourceAction = reason
+        persistSoon()
+        return true
     }
 
     fun closeTab(id: String, confirmed: Boolean = false): Boolean {
+        if (!usable()) return false
         val record = tab(id) ?: return false
         if (!confirmed && (settings.protectTabs || record.pinned || record.keepAlive)) return false
         destroyView(id, saveState = false)
         store.deleteWebViewState(id)
+        deferredTabs.remove(id)
+        policySuspendedIds.remove(id)
+        viewGenerations.remove(id)
         tabs.removeAll { it.id == id }
         val opener = popupOpeners.remove(id)
         visibleIds = visibleIds - id
@@ -210,26 +310,36 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         return true
     }
 
-    fun duplicateTab(id: String): String? = tab(id)?.let { addTab(it.url, it.profileId) }
+    fun duplicateTab(id: String): String? = if (usable()) tab(id)?.let { addTab(it.url, it.profileId, isGame = it.isGame) } else null
     fun moveTab(id: String, delta: Int) {
+        if (!usable()) return
         val reordered = TabOrder.move(tabs.toList(), id, delta)
         tabs.clear()
         tabs.addAll(reordered)
         persistSoon()
     }
     fun togglePin(id: String) {
+        if (!usable()) return
         update(id) { it.copy(pinned = !it.pinned) }
         val reordered = TabOrder.pinnedFirst(tabs.toList())
         tabs.clear()
         tabs.addAll(reordered)
         persistSoon()
     }
-    fun toggleKeepAlive(id: String) { update(id) { it.copy(keepAlive = !it.keepAlive) }; syncLifecycle(); persistSoon() }
+    fun toggleKeepAlive(id: String) { if (!usable()) return; update(id) { it.copy(keepAlive = !it.keepAlive) }; syncLifecycle(); persistSoon() }
+    fun toggleGame(id: String) {
+        if (!usable()) return
+        update(id) { it.copy(isGame = !it.isGame) }
+        syncLifecycle()
+        persistSoon()
+    }
 
     fun suspendTab(id: String): Boolean {
+        if (!usable()) return false
         if (id in visibleIds) { message("Visible tabs cannot be suspended. / พักแท็บที่กำลังแสดงไม่ได้"); return false }
         if (tab(id)?.keepAlive == true) { message("Turn off Keep alive before suspending this tab. / ปิดตัวเลือกคงการทำงานก่อนพักแท็บ"); return false }
         val view = views[id] ?: return false
+        policySuspendedIds.remove(id)
         view.onPause()
         update(id) { it.copy(state = TabLifecycle.Suspended) }
         persistSoon()
@@ -237,46 +347,58 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     }
 
     fun unloadTab(id: String, forced: Boolean = false): Boolean {
+        if (!usable()) return false
         val record = tab(id) ?: return false
-        if (id in visibleIds || (!forced && (record.keepAlive || record.pinned))) return false
+        if (id in visibleIds || (!forced && (record.keepAlive || record.pinned || record.isGame))) return false
         destroyView(id, saveState = true)
         update(id) { it.copy(state = TabLifecycle.Unloaded, progress = 0) }
+        deferredTabs[id] = "Memory released. Select Load to restore this tab. / คืนหน่วยความจำแล้ว เลือกโหลดเพื่อเปิดแท็บอีกครั้ง"
         persistSoon()
         return true
     }
 
     fun recoverTab(id: String) {
+        if (!usable()) return
         val record = tab(id) ?: return
         if (record.profileId != DEFAULT_PROFILE && !multiProfileSupported) {
             message("This WebView does not support isolated profiles. Update Android System WebView. / กรุณาอัปเดต WebView เพื่อใช้โปรไฟล์แยก")
             return
         }
         if (views.containsKey(id)) {
+            val wasRestoring = id in restoringTabIds
+            cancelRestore(id)
+            policySuspendedIds.remove(id)
             update(id) { it.copy(state = if (id in visibleIds) TabLifecycle.Active else TabLifecycle.Background, error = null) }
-            views[id]?.reload()
+            views[id]?.onResume()
+            if (wasRestoring) views[id]?.loadUrl(record.url) else views[id]?.reload()
         } else {
             update(id) { it.copy(state = TabLifecycle.Unloaded, error = null) }
-            webView(id)
+            loadTab(id, userRequested = true)
         }
     }
 
     fun navigate(id: String, input: String): Boolean {
+        if (!usable()) return false
         val url = normalizeUrl(input)
         if (url == null) { message("Only HTTPS website URLs are supported. / รองรับเฉพาะ URL เว็บไซต์ HTTPS"); return false }
+        cancelRestore(id)
         store.deleteWebViewState(id)
-        update(id) { it.copy(url = url, error = null, state = TabLifecycle.Unloaded) }
+        val knownGame = BrowserTab(url = url).isGame
+        update(id) { it.copy(url = url, isGame = it.isGame || knownGame, error = null,
+            state = if (id in views && id in visibleIds && foreground) TabLifecycle.Active else if (id in views) TabLifecycle.Background else TabLifecycle.Unloaded) }
         val existing = views[id]
-        if (existing != null) existing.loadUrl(url) else webView(id)
+        if (existing != null) existing.loadUrl(url) else loadTab(id, userRequested = true)
         persistSoon()
         return true
     }
-    fun back(id: String): Boolean = views[id]?.let { if (it.canGoBack()) { it.goBack(); true } else false } ?: false
-    fun forward(id: String): Boolean = views[id]?.let { if (it.canGoForward()) { it.goForward(); true } else false } ?: false
+    fun back(id: String): Boolean = if (usable()) views[id]?.let { if (it.canGoBack()) { it.goBack(); true } else false } ?: false else false
+    fun forward(id: String): Boolean = if (usable()) views[id]?.let { if (it.canGoForward()) { it.goForward(); true } else false } ?: false else false
     fun reload(id: String) { recoverTab(id) }
     fun canGoBack(id: String) = views[id]?.canGoBack() == true
     fun canGoForward(id: String) = views[id]?.canGoForward() == true
 
     fun toggleMute(id: String): Boolean {
+        if (!usable()) return false
         if (!muteSupported) { message("Per-tab audio mute is unavailable in this WebView. / WebView นี้ไม่รองรับการปิดเสียงรายแท็บ"); return false }
         val view = webView(id) ?: return false
         val muted = !(tab(id)?.muted ?: false)
@@ -287,19 +409,23 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     }
 
     fun updateSettings(value: BrowserSettings) {
+        if (!usable()) return
         settings = value
         views.forEach { (id, view) -> cookieManager(tab(id)?.profileId ?: DEFAULT_PROFILE).setAcceptThirdPartyCookies(view, value.thirdPartyCookies) }
         syncLifecycle()
+        applyAdaptivePolicy(adaptiveState)
         persistSoon()
     }
 
     fun addFavorite(name: String, url: String): Boolean {
+        if (!usable()) return false
         val valid = normalizeUrl(url) ?: return false
         favorites.add(Favorite(name = name.trim().ifEmpty { Uri.parse(valid).host ?: "Game" }, url = valid))
         persistSoon()
         return true
     }
     fun editFavorite(id: String, name: String, url: String): Boolean {
+        if (!usable()) return false
         val valid = normalizeUrl(url) ?: return false
         val index = favorites.indexOfFirst { it.id == id }
         if (index < 0) return false
@@ -307,8 +433,9 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         persistSoon()
         return true
     }
-    fun removeFavorite(id: String) { favorites.removeAll { it.id == id }; persistSoon() }
+    fun removeFavorite(id: String) { if (!usable()) return; favorites.removeAll { it.id == id }; persistSoon() }
     fun moveFavorite(id: String, delta: Int) {
+        if (!usable()) return
         val index = favorites.indexOfFirst { it.id == id }
         if (index < 0) return
         favorites.add((index + delta).coerceIn(0, favorites.lastIndex), favorites.removeAt(index))
@@ -316,6 +443,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     }
 
     fun createProfile(name: String, colorArgb: Long = 0xFF8576FF): String? {
+        if (!usable()) return null
         if (!multiProfileSupported) { message("MULTI_PROFILE is unavailable; only the default profile is safe. / เครื่องนี้รองรับเฉพาะโปรไฟล์เริ่มต้น"); return null }
         val id = "wut_" + UUID.randomUUID().toString().replace("-", "")
         if (runCatching { ProfileStore.getInstance().getOrCreateProfile(id) }.isFailure) {
@@ -327,6 +455,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         return id
     }
     fun renameProfile(id: String, name: String) {
+        if (!usable()) return
         val index = profiles.indexOfFirst { it.id == id }
         if (index >= 0 && name.isNotBlank()) profiles[index] = profiles[index].copy(name = name.trim())
         persistSoon()
@@ -334,17 +463,20 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
 
     /** An explicit profile assignment is a new browsing context and therefore must reload. */
     fun assignProfile(id: String, profileId: String): Boolean {
+        if (!usable()) return false
         if (profiles.none { it.id == profileId } || (profileId != DEFAULT_PROFILE && !multiProfileSupported)) return false
         if (tab(id)?.profileId == profileId) return true
         destroyView(id, saveState = false)
         store.deleteWebViewState(id)
         update(id) { it.copy(profileId = profileId, state = TabLifecycle.Unloaded, error = null, progress = 0) }
-        if (id in visibleIds) webView(id)
+        deferredTabs[id] = "Profile changed. Load this tab to start the chosen session. / เปลี่ยนโปรไฟล์แล้ว โหลดแท็บเพื่อเริ่มเซสชันที่เลือก"
+        if (id in visibleIds) loadTab(id, userRequested = true)
         persistSoon()
         return true
     }
 
     fun clearProfile(profileId: String, onComplete: (Boolean) -> Unit = {}) {
+        if (!usable()) { onComplete(false); return }
         if (!clearDataSupported || (profileId != DEFAULT_PROFILE && !multiProfileSupported)) {
             message("Complete profile clearing is not supported by this WebView. / WebView นี้ยังล้างข้อมูลโปรไฟล์ทั้งหมดไม่ได้")
             onComplete(false)
@@ -356,6 +488,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             destroyView(it.id, saveState = false)
             store.deleteWebViewState(it.id)
             update(it.id) { tab -> tab.copy(state = TabLifecycle.Unloaded, progress = 0, error = null) }
+            deferredTabs[it.id] = "Profile data cleared. Load this tab to continue. / ล้างข้อมูลโปรไฟล์แล้ว เลือกโหลดเพื่อใช้งานต่อ"
         }
         runCatching {
             val storage = if (multiProfileSupported) ProfileStore.getInstance().getOrCreateProfile(profileId).webStorage else WebStorage.getInstance()
@@ -374,14 +507,20 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
 
     /** Loaded WebKit profiles cannot be deleted in-process on all engines. Queue exact ID deletion. */
     fun deleteProfile(id: String): Boolean {
+        if (!usable()) return false
         if (id == DEFAULT_PROFILE || !multiProfileSupported || profiles.none { it.id == id }) return false
         tabs.filter { it.profileId == id }.map { it.id }.forEach { closeTab(it, confirmed = true) }
         detachServiceWorker(id)
         profiles.removeAll { it.id == id }
-        val pending = store.pendingProfileDeletions() + id
+        val pending = pendingProfileDeletionIds + id
+        pendingProfileDeletionIds = pending
         store.setPendingProfileDeletions(pending)
         val deleted = runCatching { ProfileStore.getInstance().deleteProfile(id); true }.getOrDefault(false)
-        if (deleted) store.setPendingProfileDeletions(pending - id)
+        if (deleted) {
+            knownCookieManagers.remove(id)
+            pendingProfileDeletionIds = pending - id
+            store.setPendingProfileDeletions(pendingProfileDeletionIds)
+        }
         else message("Profile removed. WebView will delete its remaining storage after the app process restarts. / ลบโปรไฟล์แล้ว ข้อมูลคงค้างจะถูกลบเมื่อเริ่มโปรเซสแอปใหม่")
         persistNow()
         return true
@@ -390,47 +529,104 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     fun onStart() {
         foreground = true
         syncLifecycle()
+        if (sessionReady) adaptiveManager.start()
     }
     fun onStop() {
         foreground = false
+        adaptiveManager.stop()
+        if (!sessionReady) return
         views.forEach { (id, view) ->
-            val record = tab(id)
-            if (record?.state == TabLifecycle.Disconnected) { view.onPause(); return@forEach }
-            val leftActiveAt = if (record?.state == TabLifecycle.Active) System.currentTimeMillis() else record?.lastSelectedAt ?: System.currentTimeMillis()
-            if (tab(id)?.keepAlive != true) {
+            val record = tab(id) ?: return@forEach
+            if (record.state == TabLifecycle.Disconnected) return@forEach
+            val leftActiveAt = if (record.state == TabLifecycle.Active) System.currentTimeMillis() else record.lastSelectedAt
+            if (id !in visibleIds && record.state != TabLifecycle.Active && !record.isGame && !record.keepAlive && !record.pinned) {
                 view.onPause()
+                if (record.state != TabLifecycle.Suspended) policySuspendedIds.add(id)
                 update(id) { it.copy(state = TabLifecycle.Suspended, lastSelectedAt = leftActiveAt) }
-            } else update(id) { it.copy(state = TabLifecycle.Background, lastSelectedAt = leftActiveAt) }
+            } else if (record.state != TabLifecycle.Suspended) {
+                // Preserve game/visible contexts. Android may still throttle or terminate the process.
+                update(id) { it.copy(state = TabLifecycle.Background, lastSelectedAt = leftActiveAt) }
+            }
         }
-        saveAllWebStates()
-        flushCookies()
-        persistNow()
+        if (SystemClock.elapsedRealtime() - lastDurableCheckpointAt < 1_500) persistNow()
+        else prepareForExternalNavigation()
     }
-    fun onMemoryPressure(level: Int) {
-        val pressure = when {
-            level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL || level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND -> MemoryPressure.CRITICAL
-            level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW || level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_MODERATE -> MemoryPressure.MODERATE
-            else -> MemoryPressure.NONE
+    fun onMemoryPressure(level: Int) { adaptiveManager.onTrimMemory(level) }
+
+    /**
+     * Durable app metadata/history + cookies checkpoint, without blocking the UI. The public
+     * WebView API has no LocalStorage/IndexedDB flush guarantee; those stores remain engine-owned.
+     */
+    fun prepareForExternalNavigation(onSaved: () -> Unit = {}) = prepareForExternalNavigation(onSaved, onFailure = {})
+
+    fun prepareForExternalNavigation(onSaved: () -> Unit, onFailure: () -> Unit) {
+        if (!usable()) { onFailure(); return }
+        if (!checkpointBusy.compareAndSet(false, true)) {
+            message("A secure checkpoint is still in progress. Try again shortly. / กำลังบันทึกข้อมูลอย่างปลอดภัย กรุณาลองใหม่สักครู่")
+            onFailure()
+            return
         }
-        applyPolicy(pressure)
+        savingForExternal = true
+        saveAllWebStates()
+        persistNow()
+        val cookies = knownCookieManagers.values.toList()
+        var complete = false
+        var cookiesInFlight = false
+        lateinit var watchdog: Runnable
+        fun finish(success: Boolean) {
+            if (complete || disposed) return
+            complete = true
+            savingForExternal = false
+            handler.removeCallbacks(watchdog)
+            if (!cookiesInFlight) checkpointBusy.set(false)
+            if (success) {
+                lastDurableCheckpointAt = SystemClock.elapsedRealtime()
+                onSaved()
+            } else {
+                message("The checkpoint could not finish safely. The external action was not opened; please retry. / บันทึกข้อมูลไม่สำเร็จ จึงยังไม่เปิดแอปภายนอก กรุณาลองใหม่")
+                onFailure()
+            }
+        }
+        watchdog = Runnable { finish(false) }
+        handler.postDelayed(watchdog, 5_000)
+        store.flushAsync(3_000) { saved ->
+            if (complete || disposed) { if (!cookiesInFlight) checkpointBusy.set(false); return@flushAsync }
+            if (!saved) { finish(false); return@flushAsync }
+            cookiesInFlight = true
+            checkpointExecutor.execute {
+                val flushed = runCatching { cookies.forEach { it.flush() }; true }.getOrDefault(false)
+                handler.post {
+                    cookiesInFlight = false
+                    checkpointBusy.set(false)
+                    finish(flushed)
+                }
+            }
+        }
     }
     fun dispose() {
         if (disposed) return
         saveAllWebStates()
-        flushCookies()
         persistNow()
         disposed = true
+        adaptiveManager.dispose()
+        store.onStorageError = null
         handler.removeCallbacksAndMessages(null)
         runCatching { connectivity.unregisterNetworkCallback(connectivityCallback) }
         managedServiceWorkers.toList().forEach { detachServiceWorker(it) }
         dialogs.toList().forEach { it.dismiss() }
         dialogs.clear()
         views.keys.toList().forEach { destroyView(it, saveState = false) }
+        // onDestroy can immediately follow onStop before its queued checkpoint callback runs.
+        // Preserve the supported cookie flush even then; do not hold the UI while it writes.
+        val cookies = knownCookieManagers.values.toList()
+        checkpointExecutor.execute { cookies.forEach { runCatching { it.flush() } } }
+        knownCookieManagers.clear()
+        checkpointExecutor.shutdown()
         host = null
     }
 
     fun persistNow() {
-        if (disposed) return
+        if (!usable()) return
         handler.removeCallbacks(saveRunnable)
         store.save(BrowserSnapshot(tabs.toList(), profiles.toList(), favorites.toList(), settings, selectedId))
         store.storageError?.let { if (notice != it) message(it) }
@@ -441,8 +637,10 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             update(record.id) { it.copy(state = TabLifecycle.Disconnected, error = "Isolated profile unavailable; default profile was not substituted. / โปรไฟล์แยกไม่พร้อมใช้งาน") }
             return null
         }
+        var created: WebView? = null
         return runCatching {
             val view = WebView(activity)
+            created = view
             // MUST be the first WebView operation. Settings access initializes the default profile.
             if (record.profileId != DEFAULT_PROFILE) WebViewCompat.setProfile(view, record.profileId)
             views[record.id] = view
@@ -479,14 +677,22 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
                 else message("This download scheme is unsupported. / ไม่รองรับรูปแบบลิงก์ดาวน์โหลดนี้")
             }
             if (muteSupported) WebViewCompat.setAudioMuted(view, record.muted)
+            cancelRestore(record.id)
+            val generation = viewGenerations[record.id]
+            update(record.id) { it.copy(state = if (foreground && record.id in visibleIds) TabLifecycle.Active else TabLifecycle.Background, error = null) }
             if (load) {
-                val state = store.readWebViewState(record.id)
-                val restored = state != null && runCatching { view.restoreState(state) != null }.getOrDefault(false)
-                if (!restored) view.loadUrl(record.url)
+                restoringTabIds = restoringTabIds + record.id
+                store.readWebViewStateAsync(record.id) { state ->
+                    if (!disposed && views[record.id] === view && viewGenerations[record.id] == generation) {
+                        restoringTabIds = restoringTabIds - record.id
+                        val restored = state != null && runCatching { view.restoreState(state) != null }.getOrDefault(false)
+                        if (!restored) view.loadUrl(tab(record.id)?.url ?: record.url)
+                    }
+                }
             }
-            update(record.id) { it.copy(state = if (record.id in visibleIds) TabLifecycle.Active else TabLifecycle.Background, error = null) }
             view
         }.getOrElse {
+            if (views[record.id] == null) runCatching { created?.destroy() }
             destroyView(record.id, saveState = false)
             update(record.id) { tab -> tab.copy(state = TabLifecycle.Disconnected, error = "WebView could not start: ${it.javaClass.simpleName}") }
             null
@@ -497,6 +703,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? = assetLoader.shouldInterceptRequest(request.url)
 
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+            if (views[id] !== view) return true
             if (!request.isForMainFrame) return request.url.scheme !in setOf("https", "about")
             val uri = request.url
             if (uri.scheme == "https") {
@@ -518,6 +725,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         }
 
         override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
+            if (views[id] !== view) return
             update(id) { it.copy(url = url ?: it.url, progress = 0, error = null, state = when {
                 id in visibleIds && foreground -> TabLifecycle.Active
                 it.state == TabLifecycle.Suspended -> TabLifecycle.Suspended
@@ -526,27 +734,35 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             persistSoon()
         }
         override fun onPageFinished(view: WebView, url: String?) {
+            if (views[id] !== view) return
             update(id) { it.copy(url = url ?: it.url, progress = 100) }
             saveWebState(id, view)
             persistSoon()
         }
         override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
+            if (views[id] !== view) return
             if (url != null) update(id) { it.copy(url = url) }
             persistSoon()
         }
         override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {
             handler.cancel()
+            if (views[id] !== view) return
             update(id) { it.copy(state = TabLifecycle.Disconnected, error = "TLS certificate rejected. / ใบรับรอง HTTPS ไม่ผ่านการตรวจสอบ") }
         }
         override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+            if (views[id] !== view) return
             if (request.isForMainFrame) update(id) { it.copy(state = TabLifecycle.Disconnected, error = "Page connection failed (${error.errorCode}). / เชื่อมต่อหน้าเว็บไม่สำเร็จ") }
         }
         @RequiresApi(27)
         override fun onSafeBrowsingHit(view: WebView, request: WebResourceRequest, threatType: Int, callback: SafeBrowsingResponse) {
             callback.backToSafety(true)
+            if (views[id] !== view) return
             update(id) { it.copy(state = TabLifecycle.Disconnected, error = "Safe Browsing blocked this page. / Safe Browsing บล็อกหน้านี้") }
         }
         override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+            if (views[id] !== view) return true
+            cancelRestore(id)
+            policySuspendedIds.remove(id)
             if (customViewTabId == id) { customViewTabId = null; host?.onHideCustomView() }
             if (views[id] === view) {
                 (view.parent as? ViewGroup)?.removeView(view)
@@ -564,17 +780,22 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     }
 
     private fun chromeClient(id: String) = object : WebChromeClient() {
-        override fun onProgressChanged(view: WebView, newProgress: Int) { update(id) { it.copy(progress = newProgress) } }
+        override fun onProgressChanged(view: WebView, newProgress: Int) { if (views[id] === view) update(id) { it.copy(progress = newProgress) } }
         override fun onReceivedTitle(view: WebView, title: String?) {
+            if (views[id] !== view) return
             if (!title.isNullOrBlank()) update(id) { it.copy(title = title.take(160)) }
             persistSoon()
         }
         override fun onCreateWindow(view: WebView, isDialog: Boolean, isUserGesture: Boolean, resultMsg: Message): Boolean {
-            if (!isUserGesture || tabs.size >= 32) return false
+            if (views[id] !== view || !isUserGesture || tabs.size >= 32) return false
             val opener = tab(id) ?: return false
-            val popup = BrowserTab(url = "about:blank", title = "Popup", profileId = opener.profileId)
+            val popup = BrowserTab(url = "about:blank", title = "Popup", profileId = opener.profileId, isGame = opener.isGame)
             tabs.add(popup)
-            val popupView = createView(popup, load = false) ?: run { tabs.removeAll { it.id == popup.id }; return false }
+            val popupView = loadTab(popup.id, userRequested = true, load = false) ?: run {
+                tabs.removeAll { it.id == popup.id }
+                deferredTabs.remove(popup.id)
+                return false
+            }
             popupOpeners[popup.id] = id
             val transport = resultMsg.obj as? WebView.WebViewTransport ?: run { closeTab(popup.id, true); return false }
             transport.webView = popupView
@@ -647,26 +868,91 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             if (record.state == TabLifecycle.Disconnected) return@forEach
             if (foreground && id in visibleIds) {
                 view.onResume()
+                policySuspendedIds.remove(id)
                 update(id) { it.copy(state = TabLifecycle.Active) }
-            } else if (record.keepAlive || (foreground && record.state != TabLifecycle.Suspended)) {
+            } else if (((record.isGame || record.keepAlive || id in visibleIds) &&
+                    (record.state != TabLifecycle.Suspended || id in policySuspendedIds)) ||
+                (foreground && record.state != TabLifecycle.Suspended)) {
                 view.onResume()
+                policySuspendedIds.remove(id)
                 update(id) { it.copy(state = TabLifecycle.Background, lastSelectedAt = if (record.state == TabLifecycle.Active) System.currentTimeMillis() else it.lastSelectedAt) }
             }
         }
     }
-    private fun applyPolicy(pressure: MemoryPressure) {
-        ResourcePolicy.plan(tabs.toList(), visibleIds, settings.performanceMode, System.currentTimeMillis(), pressure).forEach {
-            when (it.target) {
-                TabLifecycle.Suspended -> suspendTab(it.tabId)
-                TabLifecycle.Unloaded -> unloadTab(it.tabId)
-                else -> Unit
+
+    private fun applyAdaptivePolicy(state: AdaptivePerformanceState, instrumentation: Boolean = false) {
+        if (!usable()) return
+        try {
+            applyAdaptiveDecision(state, instrumentation)
+        } finally {
+            if (state.pressure == PressureLevel.CRITICAL) {
+                val now = SystemClock.elapsedRealtime()
+                val previous = lastCriticalMetadataCheckpointAt
+                if (previous == null || now - previous >= 30_000) {
+                    lastCriticalMetadataCheckpointAt = now
+                    // Queue the small session snapshot even if all views are protected. Any
+                    // reclaimed view's history was already queued; do not capture every Bundle.
+                    // This is not a durability acknowledgement: abrupt process death can interrupt it.
+                    persistNow()
+                }
             }
         }
     }
+
+    private fun applyAdaptiveDecision(state: AdaptivePerformanceState, instrumentation: Boolean) {
+        val decisions = ResourcePolicy.planAdaptive(tabs.toList(), visibleIds, settings, state,
+            System.currentTimeMillis(), residentIds = views.keys.toSet(), resumableIds = policySuspendedIds.toSet())
+        val decision = decisions.firstOrNull() ?: return
+        val record = tab(decision.tabId) ?: return
+        val view = views[record.id] ?: return
+        // Defence in depth: a stale policy decision cannot discard a newly visible/game tab.
+        if (record.id in visibleIds || record.state == TabLifecycle.Active || record.isGame) return
+        if (decision.target in setOf(TabLifecycle.Suspended, TabLifecycle.Unloaded) &&
+            state.pressure != PressureLevel.CRITICAL && (record.pinned || record.keepAlive)) return
+        val reason = if (instrumentation) "Instrumentation policy scenario: ${decision.reason}" else decision.reason
+        when (decision.target) {
+            TabLifecycle.Suspended -> {
+                if (record.state != TabLifecycle.Background) return
+                view.onPause()
+                policySuspendedIds.add(record.id)
+                update(record.id) { it.copy(state = TabLifecycle.Suspended) }
+                lastResourceAction = reason
+                persistSoon()
+            }
+            TabLifecycle.Unloaded -> {
+                if (reclaimOrdinaryTab(record.id, reason) && state.pressure == PressureLevel.CRITICAL && (record.pinned || record.keepAlive))
+                    message("$reason / ทรัพยากรวิกฤต ระบบคืนหน่วยความจำแท็บทั่วไปแม้ตั้งค่าปักหมุดหรือคงการทำงาน โดยคงเกมไว้")
+            }
+            TabLifecycle.Background -> {
+                if (record.id !in policySuspendedIds || record.state != TabLifecycle.Suspended) return
+                view.onResume()
+                policySuspendedIds.remove(record.id)
+                update(record.id) { it.copy(state = TabLifecycle.Background) }
+                lastResourceAction = reason
+                persistSoon()
+            }
+            else -> Unit
+        }
+    }
+
+    /** Tests inject policy inputs only; the performance UI continues to show real device samples. */
+    fun applyAdaptivePolicyForTesting(state: AdaptivePerformanceState) {
+        check(BuildConfig.DEBUG) { "Instrumentation policy inputs are unavailable in release builds" }
+        applyAdaptivePolicy(state, instrumentation = true)
+    }
+
+    private fun cancelRestore(id: String) {
+        viewGenerations[id] = (viewGenerations[id] ?: 0L) + 1L
+        restoringTabIds = restoringTabIds - id
+    }
+
     private fun destroyView(id: String, saveState: Boolean) {
+        val wasRestoring = id in restoringTabIds
+        cancelRestore(id)
+        policySuspendedIds.remove(id)
         val view = views.remove(id) ?: return
         if (customViewTabId == id) { customViewTabId = null; host?.onHideCustomView() }
-        if (saveState) saveWebState(id, view)
+        if (saveState && !wasRestoring) saveWebState(id, view)
         (view.parent as? ViewGroup)?.removeView(view)
         view.stopLoading()
         view.onPause()
@@ -677,14 +963,16 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         webViewCount = views.size
     }
     private fun saveWebState(id: String, view: WebView) {
+        if (id in restoringTabIds) return
         runCatching {
             val bundle = Bundle()
             if (view.saveState(bundle) != null) store.saveWebViewState(id, bundle)
         }
     }
     private fun saveAllWebStates() { views.forEach { (id, view) -> saveWebState(id, view) } }
-    private fun cookieManager(profileId: String): CookieManager = if (multiProfileSupported) ProfileStore.getInstance().getOrCreateProfile(profileId).cookieManager else CookieManager.getInstance()
-    private fun flushCookies() { profiles.forEach { if (it.id == DEFAULT_PROFILE || multiProfileSupported) runCatching { cookieManager(it.id).flush() } } }
+    private fun cookieManager(profileId: String): CookieManager = knownCookieManagers.getOrPut(profileId) {
+        if (multiProfileSupported) ProfileStore.getInstance().getOrCreateProfile(profileId).cookieManager else CookieManager.getInstance()
+    }
     private fun configureServiceWorker(profileId: String) {
         if (profileId in managedServiceWorkers || !supports(WebViewFeature.SERVICE_WORKER_BASIC_USAGE)) return
         val controller = if (multiProfileSupported) ProfileStore.getInstance().getOrCreateProfile(profileId).serviceWorkerController else ServiceWorkerController.getInstance()
@@ -702,11 +990,18 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             controller.setServiceWorkerClient(null)
         }
     }
-    private fun processPendingProfileDeletions() {
-        if (!multiProfileSupported) return
-        val pending = store.pendingProfileDeletions()
-        val remaining = pending.filter { id -> runCatching { ProfileStore.getInstance().deleteProfile(id); false }.getOrDefault(true) }.toSet()
-        if (remaining != pending) store.setPendingProfileDeletions(remaining)
+    private fun processPendingProfileDeletions(onComplete: () -> Unit) {
+        store.pendingProfileDeletionsAsync { pending ->
+            if (!disposed) {
+                pendingProfileDeletionIds = pending
+                if (multiProfileSupported) {
+                    val remaining = pending.filter { id -> runCatching { ProfileStore.getInstance().deleteProfile(id); false }.getOrDefault(true) }.toSet()
+                    pendingProfileDeletionIds = remaining
+                    if (remaining != pending) store.setPendingProfileDeletions(remaining)
+                }
+                onComplete()
+            }
+        }
     }
     private fun updateNetwork() {
         val connected = runCatching {
@@ -715,10 +1010,12 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         handler.post { if (!disposed) networkAvailable = connected }
     }
     private fun update(id: String, transform: (BrowserTab) -> BrowserTab) {
+        if (!usable()) return
         val index = tabs.indexOfFirst { it.id == id }
         if (index >= 0) tabs[index] = transform(tabs[index])
     }
-    private fun persistSoon() { handler.removeCallbacks(saveRunnable); handler.postDelayed(saveRunnable, 350) }
+    private fun persistSoon() { if (!usable()) return; handler.removeCallbacks(saveRunnable); handler.postDelayed(saveRunnable, 350) }
+    private fun usable() = sessionReady && !disposed
     private fun message(value: String) { notice = value; host?.onMessage(value) }
     private fun supports(feature: String) = runCatching { WebViewFeature.isFeatureSupported(feature) }.getOrDefault(false)
     private fun normalizeUrl(value: String): String? = UrlPolicy.normalize(value)
