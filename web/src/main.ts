@@ -1,14 +1,16 @@
 import './style.css';
+import './library/navigation.css';
 import { createLauncherStore, validateUrl } from './model';
 import { APP_VERSION, createPwaController } from './pwa';
 import { copy, type CopyKey, type Language } from './i18n';
 import type { DiagnosticController } from './diagnostics/panel';
+import type { LocalLibraryController } from './library';
 
 const REPO = 'https://github.com/thanawutmalirum29-creator/Wut-Browser';
 const store = createLauncherStore();
 const pwa = createPwaController();
 type Card = (typeof store.state.cards)[number];
-type View = 'home' | 'library' | 'history' | 'workspace' | 'settings' | 'diagnostics';
+type View = 'home' | 'library' | 'localFiles' | 'history' | 'workspace' | 'settings' | 'diagnostics';
 let view: View = 'home';
 let filter: 'all' | 'favorites' = 'all';
 let shown = 24;
@@ -19,6 +21,8 @@ let toastTimer: ReturnType<typeof setTimeout> | undefined;
 let dragId: string | null = null;
 let lastFocus: HTMLElement | null = null;
 let diagnosticPanel: DiagnosticController | null = null;
+let localLibraryPanel: LocalLibraryController | null = null;
+let localLibraryLoading: Promise<void> | null = null;
 let dialogAction: ((form: FormData) => void | Promise<void>) | null = null;
 const panes = new Map<string, HTMLElement>();
 const darkQuery = matchMedia('(prefers-color-scheme: dark)');
@@ -40,7 +44,7 @@ const nav = (id: View, key: CopyKey, icon: string) => `<button class="nav-button
 $('#app').innerHTML = `<div class="shell">
   <aside class="rail" aria-label="Wut Browser">
     <a class="brand" href="#home" data-home><span class="brand-mark" aria-hidden="true">W</span><span><strong>WUT</strong><small>BROWSER · WEB</small></span></a>
-    <nav aria-label="Main navigation">${nav('home', 'home', '⌂')}${nav('library', 'library', '▦')}${nav('history', 'history', '◷')}${nav('workspace', 'workspace', '◫')}${nav('settings', 'settings', '⚙')}</nav>
+    <nav aria-label="Main navigation">${nav('home', 'home', '⌂')}${nav('library', 'library', '▦')}${nav('localFiles', 'localFiles', '▤')}${nav('history', 'history', '◷')}${nav('workspace', 'workspace', '◫')}${nav('settings', 'settings', '⚙')}</nav>
     <div class="rail-bottom"><small><span class="local-dot"></span>${text('local')}</small>${text('localHint', 'p', 'class="hint"')}</div>
   </aside>
   <div class="main-wrap">
@@ -75,6 +79,7 @@ $('#app').innerHTML = `<div class="shell">
         <div class="panel">${text('knownLimits','h3')}${text('limitsIntro','p','class="hint"')}<ul class="help-list"><li data-i18n="wolvesvilleLimit"></li><li data-i18n="mobileLimit"></li><li data-i18n="keyboard"></li></ul><div class="row"><a class="button" href="${REPO}/tree/feature/web-edition/web/docs" target="_blank" rel="noopener noreferrer" data-i18n="guide"></a><a class="button" href="${REPO}/releases" target="_blank" rel="noopener noreferrer" data-i18n="android"></a></div></div>
       </section>
       <section data-views="diagnostics" hidden><div id="diagnostic-panel"></div></section>
+      <section data-views="localFiles" hidden><div id="local-library-panel"></div></section>
       <footer>${text('footer')}<span><a href="${REPO}" target="_blank" rel="noopener noreferrer" data-i18n="source"></a> · ${text('footerScope')}</span></footer>
     </main>
   </div></div><button class="float-controls icon" id="float-top" aria-label="${esc(t('toTop'))}" hidden>↑</button><div id="toast" class="toast" role="status" hidden></div><dialog id="dialog"><form id="dialog-form"></form></dialog>`;
@@ -98,7 +103,21 @@ function navigate(next: View): void {
   $('#section-name').textContent = t(view);
   $('#float-top').hidden = view !== 'workspace';
   if (view === 'settings') void readBattery();
+  if (view === 'localFiles') void showLocalLibrary(); else localLibraryPanel?.hide();
   render();
+}
+
+async function showLocalLibrary(): Promise<void> {
+  if (!localLibraryPanel && !localLibraryLoading) {
+    localLibraryLoading = (async () => {
+      const { mountLocalLibrary } = await import('./library');
+      localLibraryPanel = mountLocalLibrary($('#local-library-panel'), { language: store.state.settings.lang, onClose: () => navigate('home') });
+      if (view !== 'localFiles') localLibraryPanel.hide();
+      await localLibraryPanel.ready;
+    })().finally(() => { localLibraryLoading = null; });
+  }
+  try { await localLibraryLoading; if (view === 'localFiles') localLibraryPanel?.show(); }
+  catch { toast(t('localFilesUnavailable')); }
 }
 
 function userUrl(input: string): string {
@@ -214,6 +233,7 @@ function applyPresentation(): void {
   document.documentElement.dataset.visible = String(!document.hidden);
   document.documentElement.lang = lang;
   diagnosticPanel?.setLanguage(lang);
+  localLibraryPanel?.setLanguage(lang);
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', resolved === 'dark' ? '#101118' : '#f4f3fa');
   document.querySelectorAll<HTMLElement>('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n as CopyKey); });
   $<HTMLInputElement>('#address').placeholder = t('addressPlaceholder');

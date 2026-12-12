@@ -1,5 +1,6 @@
 export const copy = {
   th: {
+    localFiles: 'ไฟล์เกม', localFilesUnavailable: 'ยังเปิดคลังไฟล์ไม่ได้ โปรดลองอีกครั้งเมื่อไฟล์แอปพร้อม ข้อมูลเดิมไม่ได้ถูกรีเซ็ต',
     home: 'หน้าเริ่มต้น', library: 'รายการที่บันทึก', history: 'ประวัติการเปิด', workspace: 'แบ่งมุมมอง', settings: 'ตั้งค่า',
     local: 'ข้อมูลอยู่บนอุปกรณ์', localHint: 'เกมเชื่อมต่อกับเว็บไซต์โดยตรง', preview: 'Web Preview',
     heroTop: 'พื้นที่สำหรับเกมถัดไปของคุณ', heroA: 'เปิดเกมที่ชอบ', heroB: 'ในพื้นที่ของคุณ',
@@ -64,6 +65,7 @@ export const copy = {
     footer: 'Wut Browser Web · ประมวลผลบนอุปกรณ์', footerScope: 'Launcher preview · เกมเชื่อมต่อโดยตรง',
   },
   en: {
+    localFiles: 'Local files', localFilesUnavailable: 'The local library view could not open. Try again when the app files are available. Existing data was not reset.',
     home: 'Home', library: 'Saved sites', history: 'Launch history', workspace: 'Split view', settings: 'Settings',
     local: 'Stored on this device', localHint: 'Games connect to their sites directly', preview: 'Web Preview',
     heroTop: 'Space for your next game', heroA: 'Your favorite games.', heroB: 'Your own space.',
