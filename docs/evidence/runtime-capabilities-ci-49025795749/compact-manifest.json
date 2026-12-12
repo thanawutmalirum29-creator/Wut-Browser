@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "status": "verified-evidence-inventory",
+  "runId": 49025795749,
+  "sourceCommit": "0f274d2c5eb3258be5dd7194c2092717e9a2e2d5",
+  "sourceTree": "488e29f5e217ade40b7959e09ef382b9e53e617d",
+  "scope": "Loose repository checkpoint files only, excluding this manifest. MANIFEST.json separately describes 80 payload files inside the original 81-entry durable archive, not the loose directory. Original JSON and ZIP bytes are preserved. ROOT_REVIEW.json is the later complete independent review.",
+  "fileCount": 12,
+  "totalBytes": 8109542,
+  "files": [
+    {
+      "path": "MANIFEST.json",
+      "bytes": 14132,
+      "sha256": "c60e1746b0396d05ae792ed76dd3e13a77600307c838977172af5c0e988362ec"
+    },
+    {
+      "path": "README.md",
+      "bytes": 6012,
+      "sha256": "27280ab0d9f000b3c1497f78e92068386a401cb3fd4f9d9bbeabe4b3e3e71657"
+    },
+    {
+      "path": "ROOT_REVIEW.json",
+      "bytes": 4831,
+      "sha256": "2c40f572f1761e8a8a0d2369729fb0fff08e6970c2a4462326644750bcbb88f8"
+    },
+    {
+      "path": "artifacts.json",
+      "bytes": 3169,
+      "sha256": "2ac76b6e7ff58bcdf2175b1b4b59cdfbbeb8ab7fa70ecf837d8d36c2a4c73449"
+    },
+    {
+      "path": "handoff.json",
+      "bytes": 12093,
+      "sha256": "b1d83b4adcab8d85fa3ff71f5731bdf724891189a56513c2d9bd80930739595f"
+    },
+    {
+      "path": "independent-ci-verification.json",
+      "bytes": 37755,
+      "sha256": "26c6746233475b983f42cbd718816ffce177567e099b629e00c20685c73ef67a"
+    },
+    {
+      "path": "jobs.json",
+      "bytes": 10684,
+      "sha256": "9eea751a1325b922a9ee2709d261d4b91edea816807f342d29c2041f038d3c3a"
+    },
+    {
+      "path": "local-source-peer-review.json",
+      "bytes": 7451,
+      "sha256": "5172abffa05820688b35908e4fae34c01977bcfa81d87f7ca17735801dd3e6f9"
+    },
+    {
+      "path": "run.json",
+      "bytes": 567,
+      "sha256": "2d052ee3ee87a358d5bae6aa856d793a6829cd00442fd4fbf7a4e6ceb6adf182"
+    },
+    {
+      "path": "source-publication-verification.json",
+      "bytes": 28033,
+      "sha256": "6ff3d45f4362027c305eeb7ca0e21ccd856c360f48366ab4f0021cc8b2800d4b"
+    },
+    {
+      "path": "source.json",
+      "bytes": 604,
+      "sha256": "ee4bb6f40e2a63ff4029fd62ee50613f7f03d23d4af59bf9fb7b8515ae072bca"
+    },
+    {
+      "path": "wut-capabilities-ci-49025795749-evidence.zip",
+      "bytes": 7984211,
+      "sha256": "9053a93489ecb90f3990362c13e2eb8ae9085ae5c1cd9b90ec78574a2a9b390b"
+    }
+  ]
+}

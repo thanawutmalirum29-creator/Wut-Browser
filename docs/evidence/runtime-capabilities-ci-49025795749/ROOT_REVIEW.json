@@ -1,0 +1,162 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "verifiedAt": "2026-12-12T21:05:23.240196+00:00",
+  "run": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49025795749",
+  "source": "0f274d2c5eb3258be5dd7194c2092717e9a2e2d5",
+  "sourceTree": "488e29f5e217ade40b7959e09ef382b9e53e617d",
+  "originalArtifacts": [
+    {
+      "id": 16638621793,
+      "lane": "chromium",
+      "bytes": 1427574,
+      "sha256": "e48c27fafdb907770ff9d0631a5490861e4a1483f72ac1a5ce9bf96d3502182b",
+      "entries": 19
+    },
+    {
+      "id": 16638483818,
+      "lane": "firefox",
+      "bytes": 1611707,
+      "sha256": "7f57dde82cd2688b4314c1362103cb702fbf4170cbde3ce2fa9b33abfc40c89d",
+      "entries": 19
+    },
+    {
+      "id": 16638379330,
+      "lane": "webkit",
+      "bytes": 940783,
+      "sha256": "99892c8bd086d72994743183880d7dcd0b2db8d363a471c3560d6cf00d3bf2c2",
+      "entries": 17
+    },
+    {
+      "id": 16638359217,
+      "lane": "host",
+      "bytes": 2897,
+      "sha256": "5ddb768018bc9a9e86b5712a7aa5da4d4180e17bfa391a6c58b31d321ad8186e",
+      "entries": 8
+    }
+  ],
+  "originalEntries": 63,
+  "rawBrowserReports": [
+    {
+      "lane": "chromium",
+      "suite": "capabilities",
+      "assertions": 188,
+      "sha256": "f74be0876ce254b7e9aa67d82426a2a3ce3d28fe506c568c676f1fa3094ffbd0"
+    },
+    {
+      "lane": "chromium",
+      "suite": "concurrency",
+      "assertions": 80,
+      "sha256": "83eacab100dd4cadfe948a0eb460c4dfa09601b6bea3fdf234b44884968aaeef"
+    },
+    {
+      "lane": "chromium",
+      "suite": "coordinator",
+      "assertions": 210,
+      "sha256": "d96816303ba474f09028a0f5350e760466bc39c061e071861ce081f9fbcfb34b"
+    },
+    {
+      "lane": "chromium",
+      "suite": "library",
+      "assertions": 226,
+      "sha256": "1b18b922b3803a3843aab2b2fd979370a52ba9cccad55c6b4e4e1b03bf51b8d4"
+    },
+    {
+      "lane": "chromium",
+      "suite": "packages",
+      "assertions": 93,
+      "sha256": "2b58ee127754c62a1284d1facd08f7551752c9ca14ce4cccad3af7dfb49ecc9b"
+    },
+    {
+      "lane": "chromium",
+      "suite": "wasi",
+      "assertions": 48,
+      "sha256": "e813a8483d30b9843f639ac42c88592050bf210a5383dc3cf50d21fb9a8e5b28"
+    },
+    {
+      "lane": "firefox",
+      "suite": "capabilities",
+      "assertions": 187,
+      "sha256": "6d8e57a646e14cdbfd8c09d38290e883ee2603cfdb60e700ad9ae013eea87b82"
+    },
+    {
+      "lane": "firefox",
+      "suite": "concurrency",
+      "assertions": 80,
+      "sha256": "fd119e5d3a51918714f996e4b56dce56fae54948586d0c2b67a8663827859cb6"
+    },
+    {
+      "lane": "firefox",
+      "suite": "coordinator",
+      "assertions": 210,
+      "sha256": "43666fe6149cf3544f47585618bd5cd6208c74d8ec638a6f796566f229c07c77"
+    },
+    {
+      "lane": "firefox",
+      "suite": "library",
+      "assertions": 226,
+      "sha256": "9cf40f91c3f012ffa9ce4a041783cfb3cd008e89100efc49d178bb139a1e518c"
+    },
+    {
+      "lane": "firefox",
+      "suite": "packages",
+      "assertions": 93,
+      "sha256": "b6370cd3d1007ce2f593de011dff9fa86a3dfc752dd69dd48c200e7097a967de"
+    },
+    {
+      "lane": "firefox",
+      "suite": "wasi",
+      "assertions": 48,
+      "sha256": "116e8ac1d3d254d75c11ec749d8567d8b319d21ed7523699a9a130c7e46241ab"
+    },
+    {
+      "lane": "webkit",
+      "suite": "concurrency",
+      "assertions": 80,
+      "sha256": "1f816f1231e8b0a15ecea909b5d475eeb3dc753d95faa9edeb56d113094c0414"
+    },
+    {
+      "lane": "webkit",
+      "suite": "capabilities",
+      "assertions": 187,
+      "sha256": "02bfa944bac4a18067e1fa9cbc5fc947975ab664791836286e6f3515c0ec66d9"
+    },
+    {
+      "lane": "webkit",
+      "suite": "coordinator",
+      "assertions": 210,
+      "sha256": "23d8607012312a5090a3f5082a94cbc00fd11fc2fecc1dbe3f470280ce3472be"
+    },
+    {
+      "lane": "webkit",
+      "suite": "library",
+      "assertions": 226,
+      "sha256": "719ad11b2dd3fd7a7a30851e453420605cfdee00c281a72fbe2cfac6d079a9bf"
+    },
+    {
+      "lane": "webkit",
+      "suite": "packages",
+      "assertions": 93,
+      "sha256": "c63d0e9329d7e759a9d264891874dd257fc8bf6ebbcf8f5555dd0ca6f155b88f"
+    },
+    {
+      "lane": "webkit",
+      "suite": "wasi",
+      "assertions": 48,
+      "sha256": "1f71f396c1c0fafb6b0272c3cf1d5776498b66da1b86c419099bcbd8f207febf"
+    }
+  ],
+  "browserAssertions": 2533,
+  "sourceHashChecks": 222,
+  "scope": "Independent read/hash/CRC/source/result verification only; no test rerun. SIMD and isolated SAB execution qualified; GPU compute not verified and no physical-device claim.",
+  "hostAssertions": 137,
+  "combinedReportedAssertions": 2670,
+  "durableEvidence": {
+    "files": 80,
+    "zipEntries": 81,
+    "bytes": 7984211,
+    "sha256": "9053a93489ecb90f3990362c13e2eb8ae9085ae5c1cd9b90ec78574a2a9b390b",
+    "allBytesAndCrcMatch": true
+  },
+  "additionalVerifiedAt": "2026-12-12T21:06:04.289641+00:00"
+}

@@ -1,0 +1,302 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "scope": "Isolated owned capability prototype CI and original-artifact verification; no main/Production/game/physical-device qualification",
+  "run": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49025795749",
+  "sourceCommit": "0f274d2c5eb3258be5dd7194c2092717e9a2e2d5",
+  "sourceTree": "488e29f5e217ade40b7959e09ef382b9e53e617d",
+  "experimentsTree": "c07041e9a2e5b269b21f435ca9ae3ac439a431ce",
+  "jobsPassed": 4,
+  "downloadedArtifacts": 4,
+  "browserReports": 18,
+  "hostSuites": 3,
+  "originalArtifactEntries": 63,
+  "assertionTotals": {
+    "browser": 2533,
+    "engineBehavior": 2311,
+    "repeatedPerShardSourceHashChecks": 222,
+    "host": 137,
+    "combinedReported": 2670
+  },
+  "countQualification": "One engine per CI suite process repeats source stability hashes per shard. Coordinator 3 x (197 + 13) = 630 versus historical local604; Library 3 x (209 + 17) = 678 versus historical local644. Capability CI repeats thirteen source hash checks in each shard versus once in local536. Assertion counts include 222 repeated per-shard hash checks, not unique test cases.",
+  "capabilityWitnesses": [
+    {
+      "engine": "chromium",
+      "version": "151.0.7922.34",
+      "simdExecutionVerified": true,
+      "normalSharedMemory": "unavailable",
+      "isolatedSharedMemory": "execution-verified",
+      "gpuStatus": "null-adapter",
+      "gpuExecutionVerified": false,
+      "gpuFallbackFlag": null,
+      "physicalGpuClaim": false,
+      "nativeWorkers": 15,
+      "eachNativeWorkerTerminatedOnce": true,
+      "actualDeadlineBrowserMs": 15012.599999999991,
+      "actualDeadlineHostMs": 15037.193360000001,
+      "strictConsoleErrors": 0,
+      "pageErrors": 0,
+      "offOriginRequests": 0,
+      "syntheticFixtureLabelsPreserved": true,
+      "nativeVisibilityPagehideTested": false,
+      "optionalWebKitScreenshotOmitted": false
+    },
+    {
+      "engine": "firefox",
+      "version": "153.0",
+      "simdExecutionVerified": true,
+      "normalSharedMemory": "unavailable",
+      "isolatedSharedMemory": "execution-verified",
+      "gpuStatus": "unavailable",
+      "gpuExecutionVerified": false,
+      "gpuFallbackFlag": null,
+      "physicalGpuClaim": false,
+      "nativeWorkers": 15,
+      "eachNativeWorkerTerminatedOnce": true,
+      "actualDeadlineBrowserMs": 15459,
+      "actualDeadlineHostMs": 15515.088491999999,
+      "strictConsoleErrors": 0,
+      "pageErrors": 0,
+      "offOriginRequests": 0,
+      "syntheticFixtureLabelsPreserved": true,
+      "nativeVisibilityPagehideTested": false,
+      "optionalWebKitScreenshotOmitted": false
+    },
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "simdExecutionVerified": true,
+      "normalSharedMemory": "unavailable",
+      "isolatedSharedMemory": "execution-verified",
+      "gpuStatus": "unavailable",
+      "gpuExecutionVerified": false,
+      "gpuFallbackFlag": null,
+      "physicalGpuClaim": false,
+      "nativeWorkers": 15,
+      "eachNativeWorkerTerminatedOnce": true,
+      "actualDeadlineBrowserMs": 15021,
+      "actualDeadlineHostMs": 15045.047994,
+      "strictConsoleErrors": 0,
+      "pageErrors": 0,
+      "offOriginRequests": 0,
+      "syntheticFixtureLabelsPreserved": true,
+      "nativeVisibilityPagehideTested": false,
+      "optionalWebKitScreenshotOmitted": true
+    }
+  ],
+  "libraryWitnesses": [
+    {
+      "engine": "chromium",
+      "cases": [
+        "native-idb-cas",
+        "active-version-fail-closed",
+        "unsupported-persisted-runtime",
+        "real-two-page-profile-lock-and-scoped-delete",
+        "api-unavailable-policy",
+        "closed-runner-late-actual-read",
+        "actual-subscriber-reentrancy-close-at-lock",
+        "actual-subscriber-reentrancy-close-during-real-create",
+        "actual-subscriber-reentrancy-close-at-queued"
+      ],
+      "waveSizes": [
+        2,
+        4,
+        8
+      ],
+      "actualNativeWorkers": 19,
+      "completedWorkerResults": 17,
+      "explicitTerminateCalls": 18,
+      "remainingWorkerEndedWithBrowserProcess": 1,
+      "exactReopenedRows": 7,
+      "inactiveRowsBeforeExplicitNewRun": 7,
+      "separateBrowserLaunches": 2,
+      "actualCasAborts": 2,
+      "actualExclusiveProfileLockObserved": true,
+      "scopedDeletionPreservedSevenOtherRows": true,
+      "packageDataPreserved": true,
+      "playwrightWorkerEventsAsObserved": 17,
+      "syntheticCapabilityAndCorruptionFixtureLabelsPreserved": true
+    },
+    {
+      "engine": "firefox",
+      "cases": [
+        "native-idb-cas",
+        "active-version-fail-closed",
+        "unsupported-persisted-runtime",
+        "real-two-page-profile-lock-and-scoped-delete",
+        "api-unavailable-policy",
+        "closed-runner-late-actual-read",
+        "actual-subscriber-reentrancy-close-at-lock",
+        "actual-subscriber-reentrancy-close-during-real-create",
+        "actual-subscriber-reentrancy-close-at-queued"
+      ],
+      "waveSizes": [
+        2,
+        4,
+        8
+      ],
+      "actualNativeWorkers": 19,
+      "completedWorkerResults": 17,
+      "explicitTerminateCalls": 18,
+      "remainingWorkerEndedWithBrowserProcess": 1,
+      "exactReopenedRows": 7,
+      "inactiveRowsBeforeExplicitNewRun": 7,
+      "separateBrowserLaunches": 2,
+      "actualCasAborts": 2,
+      "actualExclusiveProfileLockObserved": true,
+      "scopedDeletionPreservedSevenOtherRows": true,
+      "packageDataPreserved": true,
+      "playwrightWorkerEventsAsObserved": 19,
+      "syntheticCapabilityAndCorruptionFixtureLabelsPreserved": true
+    },
+    {
+      "engine": "webkit",
+      "cases": [
+        "native-idb-cas",
+        "active-version-fail-closed",
+        "unsupported-persisted-runtime",
+        "real-two-page-profile-lock-and-scoped-delete",
+        "api-unavailable-policy",
+        "closed-runner-late-actual-read",
+        "actual-subscriber-reentrancy-close-at-lock",
+        "actual-subscriber-reentrancy-close-during-real-create",
+        "actual-subscriber-reentrancy-close-at-queued"
+      ],
+      "waveSizes": [
+        2,
+        4,
+        8
+      ],
+      "actualNativeWorkers": 19,
+      "completedWorkerResults": 17,
+      "explicitTerminateCalls": 18,
+      "remainingWorkerEndedWithBrowserProcess": 1,
+      "exactReopenedRows": 7,
+      "inactiveRowsBeforeExplicitNewRun": 7,
+      "separateBrowserLaunches": 2,
+      "actualCasAborts": 2,
+      "actualExclusiveProfileLockObserved": true,
+      "scopedDeletionPreservedSevenOtherRows": true,
+      "packageDataPreserved": true,
+      "playwrightWorkerEventsAsObserved": 17,
+      "syntheticCapabilityAndCorruptionFixtureLabelsPreserved": true
+    }
+  ],
+  "receipt": {
+    "path": "independent-ci-verification.json",
+    "sha256": "26c6746233475b983f42cbd718816ffce177567e099b629e00c20685c73ef67a"
+  },
+  "sourcePublication": {
+    "path": "source-publication-verification.json",
+    "sha256": "6ff3d45f4362027c305eeb7ca0e21ccd856c360f48366ab4f0021cc8b2800d4b"
+  },
+  "localSourcePeerReview": {
+    "path": "local-source-peer-review.json",
+    "sha256": "5172abffa05820688b35908e4fae34c01977bcfa81d87f7ca17735801dd3e6f9",
+    "scope": "Prepublication source and local536/host26 proof; distinct from this fresh CI result."
+  },
+  "rootSourceReview": {
+    "path": "ROOT_SOURCE_REVIEW.json",
+    "sha256": "2300bb0f5fe307a1a9b69b70ba50ee4dbe8b820e0e6e88080a323b8e95aa656c",
+    "scope": "Original root review of source/workflow before publication; not a claim of root approval of this new artifact gate."
+  },
+  "rawReports": [
+    {
+      "path": "raw/chromium/wasi/report.json",
+      "sha256": "e813a8483d30b9843f639ac42c88592050bf210a5383dc3cf50d21fb9a8e5b28"
+    },
+    {
+      "path": "raw/chromium/packages/report.json",
+      "sha256": "2b58ee127754c62a1284d1facd08f7551752c9ca14ce4cccad3af7dfb49ecc9b"
+    },
+    {
+      "path": "raw/chromium/concurrency/report.json",
+      "sha256": "83eacab100dd4cadfe948a0eb460c4dfa09601b6bea3fdf234b44884968aaeef"
+    },
+    {
+      "path": "raw/chromium/coordinator/report.json",
+      "sha256": "d96816303ba474f09028a0f5350e760466bc39c061e071861ce081f9fbcfb34b"
+    },
+    {
+      "path": "raw/firefox/wasi/report.json",
+      "sha256": "116e8ac1d3d254d75c11ec749d8567d8b319d21ed7523699a9a130c7e46241ab"
+    },
+    {
+      "path": "raw/firefox/packages/report.json",
+      "sha256": "b6370cd3d1007ce2f593de011dff9fa86a3dfc752dd69dd48c200e7097a967de"
+    },
+    {
+      "path": "raw/firefox/concurrency/report.json",
+      "sha256": "fd119e5d3a51918714f996e4b56dce56fae54948586d0c2b67a8663827859cb6"
+    },
+    {
+      "path": "raw/firefox/coordinator/report.json",
+      "sha256": "43666fe6149cf3544f47585618bd5cd6208c74d8ec638a6f796566f229c07c77"
+    },
+    {
+      "path": "raw/webkit/wasi/report.json",
+      "sha256": "1f71f396c1c0fafb6b0272c3cf1d5776498b66da1b86c419099bcbd8f207febf"
+    },
+    {
+      "path": "raw/webkit/packages/report.json",
+      "sha256": "c63d0e9329d7e759a9d264891874dd257fc8bf6ebbcf8f5555dd0ca6f155b88f"
+    },
+    {
+      "path": "raw/webkit/concurrency/report.json",
+      "sha256": "1f816f1231e8b0a15ecea909b5d475eeb3dc753d95faa9edeb56d113094c0414"
+    },
+    {
+      "path": "raw/webkit/coordinator/report.json",
+      "sha256": "23d8607012312a5090a3f5082a94cbc00fd11fc2fecc1dbe3f470280ce3472be"
+    },
+    {
+      "path": "raw/chromium/library/report.json",
+      "sha256": "1b18b922b3803a3843aab2b2fd979370a52ba9cccad55c6b4e4e1b03bf51b8d4"
+    },
+    {
+      "path": "raw/firefox/library/report.json",
+      "sha256": "9cf40f91c3f012ffa9ce4a041783cfb3cd008e89100efc49d178bb139a1e518c"
+    },
+    {
+      "path": "raw/webkit/library/report.json",
+      "sha256": "719ad11b2dd3fd7a7a30851e453420605cfdee00c281a72fbe2cfac6d079a9bf"
+    },
+    {
+      "path": "raw/chromium/capabilities/report.json",
+      "sha256": "f74be0876ce254b7e9aa67d82426a2a3ce3d28fe506c568c676f1fa3094ffbd0"
+    },
+    {
+      "path": "raw/firefox/capabilities/report.json",
+      "sha256": "6d8e57a646e14cdbfd8c09d38290e883ee2603cfdb60e700ad9ae013eea87b82"
+    },
+    {
+      "path": "raw/webkit/capabilities/report.json",
+      "sha256": "02bfa944bac4a18067e1fa9cbc5fc947975ab664791836286e6f3515c0ec66d9"
+    },
+    {
+      "path": "raw/host/host.txt",
+      "sha256": "36657d74cc0980c15c2292d4eec9dd0a6ed4777bcd71c01a74ff83f986efb0a5"
+    },
+    {
+      "path": "raw/host/packages/report.json",
+      "sha256": "785810b0cc6b653e11259462f32297516d7179144fbc500f7919dc30ac48bb1e"
+    },
+    {
+      "path": "raw/host/capabilities.txt",
+      "sha256": "9a83e38facd0aca23118e9b8473917cc3c04c6b3e0f4351a0043e9b6d9f35c46"
+    }
+  ],
+  "limits": [
+    "Isolated capability prototype branch only; Wut-owned notes/definitions do not isolate external game cookies or restore a live runtime. Save drafts before metadata actions as documented; no main, product build, Production or release mutation.",
+    "Desktop Playwright Chromium, Firefox and WebKit; no physical iOS/iPadOS/Safari or installed-PWA qualification.",
+    "Owned pinned WASM console packages only; no arbitrary APK, Roblox, Wolvesville, full WASI or external-cookie isolation claim.",
+    "Real Workers/IndexedDB with explicit owned response holds, input injection and three synthetic adapter fixtures retained in raw reports.",
+    "Visibility-state tests hold delivery of an actual completed result; no continuous-game computation, RAM/FPS, OS-priority or background-survival claim.",
+    "WASI host stdout has a 56-assertion summary and source-bound harness; it does not provide individual per-case log records. Package host has four raw cases plus one source-stability assertion.",
+    "Capabilities verify actual SIMD and isolated SAB/Atomics plus honest conditional WebGPU outcomes. No GPU hardware/performance claim; positive GPU execution is claimed only where original CI reports actual readback.",
+    "Capability native visibilitychange/pagehide paths remain untested. Real15s requested foreground timer is not an OS hard deadline; GPU memory release is not measured."
+  ],
+  "ciAttempt": 1,
+  "testsRerunByVerifier": false,
+  "publicMutationDuringVerification": false
+}

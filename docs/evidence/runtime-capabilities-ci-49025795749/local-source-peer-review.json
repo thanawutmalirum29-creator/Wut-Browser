@@ -1,0 +1,157 @@
+{
+  "schema": 1,
+  "status": "passed-independent-source-and-existing-evidence-review",
+  "reviewer": "native_release_verification",
+  "observedAt": "2026-12-12T20:58:34Z",
+  "sourceModuleCommit": "d7132f55cf2d50c7065b84ba8e7dda9f0478bea6",
+  "newTestsRunByReviewer": false,
+  "sourceMutatedByReviewer": false,
+  "binding": {
+    "finalSourceFiles": {
+      "index.html": "763b5f937fadb556cd25935600bd356d7f502bab9fd282b48f999c7bf00f8350",
+      "style.css": "8dd6fdc924227786318c38c187ae230f82ef6bd41c4d2a7598ec61747bf63575",
+      "main.mjs": "6704ce31f208b40e7a3920e3db848d72c87fd540810596245528d53520e28315",
+      "runner.mjs": "81075a5ca89c6dbd6f84253b3db0d710292a783fc22bc475ccbfa62b4ae5a5d3",
+      "contract.mjs": "7ed2ef1f445734c8a757dfd46e38b6b8d4d57bdbe9e5f67932bbc90deb2817da",
+      "probe-worker.mjs": "21658eb833c72d5c847d5ba0504908067be6e8e77cbe95bdb83d690a007987e2",
+      "simd-manifest.mjs": "5b5797634369939ca23955fc8f1e14daeb037528abcc1a4e3d25789e6e7560af",
+      "simd.wasm": "e05371e934fb1fa678d26b59563c9fc3038e6624fc26d3c833e69edb9a3568bc",
+      "build-fixture.mjs": "1eeb2cf361d0167c9127b13d4faeb2a5798b2dad0f0ff7b889c50170184960c5",
+      "simd.wat": "c7dbfe45e3aa2ac29321d62bd71e9229850474885818e522b8fbece73cada58c",
+      "serve.mjs": "270367b16f889ab3193474a62f2677e8165223c63d9ef8e69c11c135092b3d5c",
+      "test-host.mjs": "c6a4192b2cbf37dd0b53df77d80f4512080469b6b9e3e2c81b7e125818bb05cd",
+      "test-browser.mjs": "f6bb158f7bb1d390f9704fd43192128faf535169e48684698016cdcf602e1d3c"
+    },
+    "allThirteenCurrentSourceHashesMatched": true,
+    "coreUnchangedFromPriorPeerReview": true,
+    "onlyHarnessChangedSinceFirstBrowserRun": true
+  },
+  "evidence": {
+    "final": {
+      "path": "runtime-capabilities-final/browser/report.json",
+      "bytes": 140244,
+      "sha256": "8f76d1a8459d380a794e5622c354e88fc47aafa2ab9f70c71ba8bcdb7a912863"
+    },
+    "first": {
+      "path": "runtime-capabilities-first/browser/report.json",
+      "bytes": 137943,
+      "sha256": "864f685128eae16e7ab030f25e0732a861c80073767dc6f36d8b7ff0120c9971"
+    },
+    "diagnostic": {
+      "path": "runtime-capabilities-wpe-csp-diagnostic/report.json",
+      "bytes": 8531,
+      "sha256": "4c670fc39b48ae24eff1193dcb52aefd3c9205b0113fe51c19935552fce68fd4"
+    },
+    "host": {
+      "path": "runtime-capabilities-first/host-report.json",
+      "bytes": 270,
+      "sha256": "9a83e38facd0aca23118e9b8473917cc3c04c6b3e0f4351a0043e9b6d9f35c46"
+    },
+    "rebuild": {
+      "path": "runtime-capabilities-first/build-fixture-check.json",
+      "bytes": 214,
+      "sha256": "81e03d47d1eed9c011f815892ef3feeca10b47024bc9ed87021ff86687b52423"
+    }
+  },
+  "assertionAccounting": {
+    "browserPerEngine": 523,
+    "endOfRunSourceHashChecks": 13,
+    "browserTotal": 536,
+    "host": 26,
+    "qualification": "Mixed behavioral, receipt-contract, privacy-field and source-integrity checks; this count is not a performance metric."
+  },
+  "engines": [
+    {
+      "engine": "chromium",
+      "version": "151.0.7922.34",
+      "assertions": 175,
+      "simd": "execution-verified",
+      "isolatedSharedMemory": "execution-verified",
+      "nonIsolatedSharedMemory": "unavailable",
+      "gpu": "null-adapter",
+      "gpuExecutionVerified": false,
+      "nativeWorkers": 15,
+      "eachWorkerTerminatedExactlyOnce": true,
+      "deadlineBrowserElapsedMs": 15022,
+      "deadlineHostElapsedMs": 15048.519487,
+      "pageErrors": 0,
+      "consoleErrors": 0,
+      "offOriginRequests": 0,
+      "nonGetRequests": 0,
+      "optionalScreenshotOmitted": false
+    },
+    {
+      "engine": "firefox",
+      "version": "153.0",
+      "assertions": 174,
+      "simd": "execution-verified",
+      "isolatedSharedMemory": "execution-verified",
+      "nonIsolatedSharedMemory": "unavailable",
+      "gpu": "unavailable",
+      "gpuExecutionVerified": false,
+      "nativeWorkers": 15,
+      "eachWorkerTerminatedExactlyOnce": true,
+      "deadlineBrowserElapsedMs": 15126,
+      "deadlineHostElapsedMs": 15180.277228999996,
+      "pageErrors": 0,
+      "consoleErrors": 0,
+      "offOriginRequests": 0,
+      "nonGetRequests": 0,
+      "optionalScreenshotOmitted": false
+    },
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "assertions": 174,
+      "simd": "execution-verified",
+      "isolatedSharedMemory": "execution-verified",
+      "nonIsolatedSharedMemory": "unavailable",
+      "gpu": "unavailable",
+      "gpuExecutionVerified": false,
+      "nativeWorkers": 15,
+      "eachWorkerTerminatedExactlyOnce": true,
+      "deadlineBrowserElapsedMs": 15016,
+      "deadlineHostElapsedMs": 15043.072602,
+      "pageErrors": 0,
+      "consoleErrors": 0,
+      "offOriginRequests": 0,
+      "nonGetRequests": 0,
+      "optionalScreenshotOmitted": true
+    }
+  ],
+  "cspHistory": {
+    "firstRawStatus": "passed",
+    "firstRawAssertions": 497,
+    "firstWpeConsoleErrorCount": 4,
+    "firstAttemptIsCleanQualification": false,
+    "diagnosticConsoleCounts": [
+      0,
+      2,
+      4
+    ],
+    "nativeTrustedStyleSrcElemViolationsObserved": true,
+    "insertedStyleObserved": "body {}",
+    "unchangedExternalCssObserved": true,
+    "installedPlaywrightSourceSha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac",
+    "review": "Read the installed screenshot helper and WebKit delegate. Inline animation-sync style is inserted before the public caret/animation early-return condition. Final harness omits only optional WPE screenshots, retains functional assertions, checks actual external CSS/geometry and adds an unfiltered empty-console gate for all engines. No CSP relaxation, dependency patch, unsafe flags or ignored errors."
+  },
+  "sourceReview": [
+    "Only three allowlisted original owned probes; no arbitrary guest/APK/shader admission.",
+    "69-byte SHA-pinned SIMD module contains actual SIMD operations and has no imports, memory or loop.",
+    "Fixed WebGPU 16-u32 readback and resource cleanup are implemented and strictly verified in source; these environments did not execute the positive GPU path.",
+    "Actual 16-byte SAB/Atomics challenge is read from the same page memory, with real isolation headers and API observation.",
+    "Single admission, explicit cancellation, preserved known support, malformed identity/serialization guards, native-error handling and rejection of late original results remain intact.",
+    "Thai/English UI and downloaded report do not claim hardware identity, GPU performance, arbitrary APK/Roblox support or physical iOS qualification."
+  ],
+  "remainingNotTested": [
+    "Native visibilitychange/pagehide cancellation.",
+    "Positive WebGPU adapter/device/compute/readback, device-loss path and in-flight native GPU cleanup in an adapter-granting environment.",
+    "Physical Safari/macOS, iPhone/iPad Safari or installed PWA, game compatibility, offline/restart, memory pressure, hardware performance."
+  ],
+  "limitations": [
+    "Existing raw evidence was independently read and validated; no browser or host test was rerun for this review.",
+    "Deadline is a requested browser timer measured during this foreground fixture, not an OS hard deadline or CPU quota.",
+    "Visual observations inspected here are recorded computed CSS/geometry; this receipt does not claim a new manual screenshot review.",
+    "The original first run and CSP diagnostic are preserved unchanged; historical raw passed status does not erase its observed console errors."
+  ]
+}

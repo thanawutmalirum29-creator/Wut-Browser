@@ -1,0 +1,717 @@
+{
+  "schema": 1,
+  "status": "passed-source-publication",
+  "ciQualification": "pending-actual-run-artifact-verification",
+  "observedAt": "2026-12-12 21:01:45 UTC",
+  "repository": "thanawutmalirum29-creator/Wut-Browser",
+  "branch": "feature/web-runtime-capabilities-prototype",
+  "branchAbsentBeforeCreation": true,
+  "createdAtExactParent": "0e61252d9c593e8c7bc27f4697082d4fe1ba6c50",
+  "baseTree": "6c12c5e8b9551dd60f4dfd4f561efc2df513de9d",
+  "reviewedLocalCommit": "12704d0e0d554f89d98626b1575a8ca16074ff33",
+  "reviewedLocalTree": "488e29f5e217ade40b7959e09ef382b9e53e617d",
+  "finalCommit": "0f274d2c5eb3258be5dd7194c2092717e9a2e2d5",
+  "finalTree": "488e29f5e217ade40b7959e09ef382b9e53e617d",
+  "fullTreeExactlyEqualsReviewedLocal": true,
+  "exact28PathDiff": true,
+  "allNonAllowlistedBytesAndModesPreserved": true,
+  "manifestSha256": "20e54903df41eef11b40cb5311a08dd0a6bf9885141a34be694db706a8899967",
+  "peerReview": {
+    "path": "runtime-capabilities-final/browser/peer-review-native.json",
+    "sha256": "5172abffa05820688b35908e4fae34c01977bcfa81d87f7ca17735801dd3e6f9"
+  },
+  "files": [
+    {
+      "path": ".github/workflows/web-experiments.yml",
+      "bytes": 6401,
+      "sha256": "5785a3b44e81d3e250300f7ee4f0aadee6446d24d52d7117dcb8876efcb33073",
+      "gitBlob": "e33ddeb57c200b3a967165d6ccaa684a758706e7",
+      "expectedPreviousBlob": "a0edae2446248bb3104013779a28f0d36e6eebd8",
+      "remoteMode": "100644",
+      "verified": true
+    },
+    {
+      "path": "web/experiments/runtime-capabilities/README.md",
+      "bytes": 18536,
+      "sha256": "1f864106936d62e94b4f5d16c2e7fc4312cc3ff064c8fcc61f5425dad3b1ea51",
+      "gitBlob": "410f3875db34e51fa73474ee73d803345f143813",
+      "expectedPreviousBlob": null,
+      "remoteMode": "100644",
+      "verified": true
+    },
+    {
+      "path": "web/experiments/runtime-capabilities/build-fixture.mjs",
+      "bytes": 2054,
+      "sha256": "1eeb2cf361d0167c9127b13d4faeb2a5798b2dad0f0ff7b889c50170184960c5",
+      "gitBlob": "aab21aa06eafdef8cc198bf491d46fdd21467018",
+      "expectedPreviousBlob": null,
+      "remoteMode": "100644",
+      "verified": true
+    },
+    {
+      "path": "web/experiments/runtime-capabilities/contract.mjs",
+      "bytes": 2569,
+      "sha256": "7ed2ef1f445734c8a757dfd46e38b6b8d4d57bdbe9e5f67932bbc90deb2817da",
+      "gitBlob": "1e04f42aba161784356cbc304f0913036304a3da",
+      "expectedPreviousBlob": null,
+      "remoteMode": "100644",
+      "verified": true
+    },
+    {
+      "path": "web/experiments/runtime-capabilities/evidence/browser-report.json",
+      "bytes": 140244,
+      "sha256": "8f76d1a8459d380a794e5622c354e88fc47aafa2ab9f70c71ba8bcdb7a912863",
+      "gitBlob": "71a4a5fa488c0a60aebdeee6e0c590e446c86ce6",
+      "expectedPreviousBlob": null,
+      "remoteMode": "100644",
+      "verified": true
+    },
+    {
+      "path": "web/experiments/runtime-capabilities/evidence/build-fixture-check.json",
+      "bytes": 214,
+      "sha256": "81e03d47d1eed9c011f815892ef3feeca10b47024bc9ed87021ff86687b52423",
+      "gitBlob": "d49170f2b02a17c4efae4662ef2b78b1d75bbc7a",
+      "expectedPreviousBlob": null,
+      "remoteMode": "100644",
+      "verified": true
+    },
+    {
+      "path": "web/experiments/runtime-capabilities/evidence/chromium-isolated.png",
+      "bytes": 256424,
+      "sha256": "785be49e9bab22ef3fb0733f1a41ee63e10c89824a43d5baa61075bdc98348e6",
+      "gitBlob": "575e119ea6c3b6b10e2794ad156d2eda78667015",
+      "expectedPreviousBlob": null,
+      "remoteMode": "100644",
+      "verified": true
+    },
+    {
+      "path": "web/experiments/runtime-capabilities/evidence/chromium-ui.png",
+      "bytes": 358765,
+      "sha256": "44597ecab57240514df2f04616f44e8a27f146ef95ab82d032103c687cc2d227",
+      "gitBlob": "f1211d992b687815cbfdd75c9e484195d1c16bdc",
+      "expectedPreviousBlob": null,
+      "remoteMode": "100644",
+      "verified": true
+    },
+    {
+      "path": "web/experiments/runtime-capabilities/evidence/history/first-browser-report.json",
+      "bytes": 137943,
+      "sha256": "864f685128eae16e7ab030f25e0732a861c80073767dc6f36d8b7ff0120c9971",
+      "gitBlob": "90fbc337b5e65287084020bd664533b5b68be4f7",
+      "expectedPreviousBlob": null,
+      "remoteMode": "100644",
+      "verified": true
+    },
+    {
+      "path": "web/experiments/runtime-capabilities/evidence/history/first-source-freeze.json",
+      "bytes": 2247,
+      "sha256": "a7daaf869771035243ba47b24ee78997c1ed72547de922f5d183de041ed597d3",
+      "gitBlob": "d89999aa1176dd23088cafc339b31443ad3c24c1",
+      "expectedPreviousBlob": null,
+      "remoteMode": "100644",
+      "verified": true
+    },
+    {
+      "path": "web/experiments/runtime-capabilities/evidence/history/first-test-browser.mjs",
+      "bytes": 30921,
+      "sha256": "ae607f8ff64e8ca8c29213d3ac031860ad53ff7bdc81671291ad1d54345a2156",
+      "gitBlob": "b863f74759cb3e26024cddb70019feb845b6b940",
+      "expectedPreviousBlob": null,
+      "remoteMode": "100644",
+      "verified": true
+    },
+    {
+      "path": "web/experiments/runtime-capabilities/evidence/history/first-webkit-isolated.png",
+      "bytes": 286630,
+      "sha256": "28a43f7002b05b024942175f247941414da41cb8426870c7f8342b858d73c91c",
+      "gitBlob": "4508ae371cb23cadabe2f9cfff4aed1bc854c90a",
+      "expectedPreviousBlob": null,
+      "remoteMode": "100644",
+      "verified": true
+    },
+    {
+      "path": "web/experiments/runtime-capabilities/evidence/history/first-webkit-ui.png",
+      "bytes": 406245,
+      "sha256": "4a3eff7f4ca14ab3ea11024198a94c23568feb0d196a6a783b0ccdc1434f29ce",
+      "gitBlob": "9fe2d632a34f8423e6be5b3b02c470723b2a3138",
+      "expectedPreviousBlob": null,
+      "remoteMode": "100644",
+      "verified": true
+    },
+    {
+      "path": "web/experiments/runtime-capabilities/evidence/history/wpe-csp-probe.mjs",
+      "bytes": 5322,
+      "sha256": "abfae78ec5695f3e0a5002533ce4d4d73887bc1996ad26be515abfb8c568948e",
+      "gitBlob": "8828b89a8dabf953aabf1b3fe137f909cfb2cb96",
+      "expectedPreviousBlob": null,
+      "remoteMode": "100644",
+      "verified": true
+    },
+    {
+      "path": "web/experiments/runtime-capabilities/evidence/history/wpe-csp-report.json",
+      "bytes": 8531,
+      "sha256": "4c670fc39b48ae24eff1193dcb52aefd3c9205b0113fe51c19935552fce68fd4",
+      "gitBlob": "f433fd02124fa7ff54d00b807ac9f7b2add5def2",
+      "expectedPreviousBlob": null,
+      "remoteMode": "100644",
+      "verified": true
+    },
+    {
+      "path": "web/experiments/runtime-capabilities/evidence/host-report.json",
+      "bytes": 270,
+      "sha256": "9a83e38facd0aca23118e9b8473917cc3c04c6b3e0f4351a0043e9b6d9f35c46",
+      "gitBlob": "fd72ca376c8da1bde71fbb000338ba2371fbcf33",
+      "expectedPreviousBlob": null,
+      "remoteMode": "100644",
+      "verified": true
+    },
+    {
+      "path": "web/experiments/runtime-capabilities/evidence/manifest.json",
+      "bytes": 11214,
+      "sha256": "92f5942f5b2dacf5999637d8baf7b7263afd746fcdcc24cce30e69b7b92e2cb9",
+      "gitBlob": "562d75e5c7703de0baaffdf79f0067bdf9242cab",
+      "expectedPreviousBlob": null,
+      "remoteMode": "100644",
+      "verified": true
+    },
+    {
+      "path": "web/experiments/runtime-capabilities/index.html",
+      "bytes": 1981,
+      "sha256": "763b5f937fadb556cd25935600bd356d7f502bab9fd282b48f999c7bf00f8350",
+      "gitBlob": "b764f5d544b8c594db21d0d290a2c0babc53196f",
+      "expectedPreviousBlob": null,
+      "remoteMode": "100644",
+      "verified": true
+    },
+    {
+      "path": "web/experiments/runtime-capabilities/main.mjs",
+      "bytes": 9724,
+      "sha256": "6704ce31f208b40e7a3920e3db848d72c87fd540810596245528d53520e28315",
+      "gitBlob": "8d97662670e1f78b1ae0f2bff9ed553f5956a30b",
+      "expectedPreviousBlob": null,
+      "remoteMode": "100644",
+      "verified": true
+    },
+    {
+      "path": "web/experiments/runtime-capabilities/probe-worker.mjs",
+      "bytes": 8303,
+      "sha256": "21658eb833c72d5c847d5ba0504908067be6e8e77cbe95bdb83d690a007987e2",
+      "gitBlob": "4fe44a108c2e70d8ffb9016cd0f67a14157d311e",
+      "expectedPreviousBlob": null,
+      "remoteMode": "100644",
+      "verified": true
+    },
+    {
+      "path": "web/experiments/runtime-capabilities/runner.mjs",
+      "bytes": 7019,
+      "sha256": "81075a5ca89c6dbd6f84253b3db0d710292a783fc22bc475ccbfa62b4ae5a5d3",
+      "gitBlob": "4650ab29167c739ff2be3e3af6ec5b3810117dec",
+      "expectedPreviousBlob": null,
+      "remoteMode": "100644",
+      "verified": true
+    },
+    {
+      "path": "web/experiments/runtime-capabilities/serve.mjs",
+      "bytes": 2633,
+      "sha256": "270367b16f889ab3193474a62f2677e8165223c63d9ef8e69c11c135092b3d5c",
+      "gitBlob": "288d8f2a6de0092ffb7a8f90f8934747b4a5b2f2",
+      "expectedPreviousBlob": null,
+      "remoteMode": "100644",
+      "verified": true
+    },
+    {
+      "path": "web/experiments/runtime-capabilities/simd-manifest.mjs",
+      "bytes": 364,
+      "sha256": "5b5797634369939ca23955fc8f1e14daeb037528abcc1a4e3d25789e6e7560af",
+      "gitBlob": "bbab1c21df961b9458b230efa11fdbae27a1ee9b",
+      "expectedPreviousBlob": null,
+      "remoteMode": "100644",
+      "verified": true
+    },
+    {
+      "path": "web/experiments/runtime-capabilities/simd.wasm",
+      "bytes": 69,
+      "sha256": "e05371e934fb1fa678d26b59563c9fc3038e6624fc26d3c833e69edb9a3568bc",
+      "gitBlob": "921356154e49b1b3484e7b3b28c740975d70f618",
+      "expectedPreviousBlob": null,
+      "remoteMode": "100644",
+      "verified": true
+    },
+    {
+      "path": "web/experiments/runtime-capabilities/simd.wat",
+      "bytes": 307,
+      "sha256": "c7dbfe45e3aa2ac29321d62bd71e9229850474885818e522b8fbece73cada58c",
+      "gitBlob": "2b060dcd98c2d9614c8c54fc750c6a856e09bfe2",
+      "expectedPreviousBlob": null,
+      "remoteMode": "100644",
+      "verified": true
+    },
+    {
+      "path": "web/experiments/runtime-capabilities/style.css",
+      "bytes": 1443,
+      "sha256": "8dd6fdc924227786318c38c187ae230f82ef6bd41c4d2a7598ec61747bf63575",
+      "gitBlob": "955e6efc6d546c90f10a4dff867d7f72dd521bd5",
+      "expectedPreviousBlob": null,
+      "remoteMode": "100644",
+      "verified": true
+    },
+    {
+      "path": "web/experiments/runtime-capabilities/test-browser.mjs",
+      "bytes": 33270,
+      "sha256": "f6bb158f7bb1d390f9704fd43192128faf535169e48684698016cdcf602e1d3c",
+      "gitBlob": "c8bc0f88f1586beeb35832423051930c6c0d6dbe",
+      "expectedPreviousBlob": null,
+      "remoteMode": "100644",
+      "verified": true
+    },
+    {
+      "path": "web/experiments/runtime-capabilities/test-host.mjs",
+      "bytes": 4194,
+      "sha256": "c6a4192b2cbf37dd0b53df77d80f4512080469b6b9e3e2c81b7e125818bb05cd",
+      "gitBlob": "41848cb92df4955af8b8fd2943a9761b6e837ad1",
+      "expectedPreviousBlob": null,
+      "remoteMode": "100644",
+      "verified": true
+    }
+  ],
+  "commits": [
+    {
+      "sha": "7542264caf0b3808510ac68b1663cf5c44591164",
+      "tree": "60b86ffe5309f662c2d78498f44c799ca4cb42cb",
+      "parent": "0e61252d9c593e8c7bc27f4697082d4fe1ba6c50",
+      "message": "feat(web): add bounded capability probes [skip ci]\n\nPublish fourteen independently reviewed experiment files from local12704d0 on exact public parent0e61252. Dedicated owned Workers execute hash-pinned SIMD and real isolated shared-memory challenges; fixed WebGPU compute remains conditional and unqualified where no adapter/API is granted. Preserve one-at-a-time admission, cancellation, native-event/result guards, requested15s timer and truthful Thai/English scope. No arbitrary APK/guest, identifying GPU strings, product build, main or Production changes."
+    },
+    {
+      "sha": "3be2429ac9f6dcd3bef01e7d66d99532043004ee",
+      "tree": "3d899b19af8b84fbf1491a8ba76ea2de8e3aede6",
+      "parent": "7542264caf0b3808510ac68b1663cf5c44591164",
+      "message": "test(web): retain actual capability proof [skip ci]\n\nPreserve original local browser536 and host26 evidence with thirteen exact source hashes. All three desktop engines execute SIMD and isolated SAB; Chromium returns null GPU adapter and Firefox/WPE expose no Worker GPU API, so no positive GPU compute claim. Real requested15-second deadline, cancellation and late-result guards are checked; native visibility/pagehide and physical iOS remain untested."
+    },
+    {
+      "sha": "e5d184160c7c7a88ae7fbdb920cff97a7aad0b54",
+      "tree": "d957eaadcb1004b08d81f5ade2410707b0cce804",
+      "parent": "3be2429ac9f6dcd3bef01e7d66d99532043004ee",
+      "message": "test(web): preserve original CSP diagnosis [skip ci]\n\nKeep the first497 behavior report, exact original harness and WPE screenshots with all four observed CSP console errors. Preserve the native diagnostic attributing optional Playwright WebKit screenshot inline styles to strict CSP violations. The final harness retains all behavior checks, adds unfiltered console and computed-CSS gates, and omits only optional WPE screenshot artifacts without changing security policy or dependencies."
+    },
+    {
+      "sha": "0f274d2c5eb3258be5dd7194c2092717e9a2e2d5",
+      "tree": "488e29f5e217ade40b7959e09ef382b9e53e617d",
+      "parent": "e5d184160c7c7a88ae7fbdb920cff97a7aad0b54",
+      "message": "ci(web): qualify bounded capability prototype\n\nPublish the reviewed workflow last after independently verifying all twenty-seven module/evidence paths at e5d1841. Expected complete tree488e29f5e217ade40b7959e09ef382b9e53e617d equals local12704d0. Start one isolated four-job run with three host contracts and six browser suites per Chromium/Firefox/WebKit lane. Read-only contents, no persisted checkout credentials, fail-fast false, cancel-in-progress false and no product build/deploy. Preserve history and report actual conditional GPU outcomes without a physical GPU or iOS claim."
+    }
+  ],
+  "intermediateVerification": {
+    "schema": 1,
+    "status": "passed-before-workflow-publication",
+    "branch": "feature/web-runtime-capabilities-prototype",
+    "head": "e5d184160c7c7a88ae7fbdb920cff97a7aad0b54",
+    "tree": "d957eaadcb1004b08d81f5ade2410707b0cce804",
+    "exactBase": "0e61252d9c593e8c7bc27f4697082d4fe1ba6c50",
+    "verifiedFiles": 27,
+    "exact27PathDiff": true,
+    "workflowStillUnchanged": true,
+    "commits": [
+      {
+        "sha": "e5d184160c7c7a88ae7fbdb920cff97a7aad0b54",
+        "parent": "3be2429ac9f6dcd3bef01e7d66d99532043004ee",
+        "message": "test(web): preserve original CSP diagnosis [skip ci]\n\nKeep the first497 behavior report, exact original harness and WPE screenshots with all four observed CSP console errors. Preserve the native diagnostic attributing optional Playwright WebKit screenshot inline styles to strict CSP violations. The final harness retains all behavior checks, adds unfiltered console and computed-CSS gates, and omits only optional WPE screenshot artifacts without changing security policy or dependencies."
+      },
+      {
+        "sha": "3be2429ac9f6dcd3bef01e7d66d99532043004ee",
+        "parent": "7542264caf0b3808510ac68b1663cf5c44591164",
+        "message": "test(web): retain actual capability proof [skip ci]\n\nPreserve original local browser536 and host26 evidence with thirteen exact source hashes. All three desktop engines execute SIMD and isolated SAB; Chromium returns null GPU adapter and Firefox/WPE expose no Worker GPU API, so no positive GPU compute claim. Real requested15-second deadline, cancellation and late-result guards are checked; native visibility/pagehide and physical iOS remain untested."
+      },
+      {
+        "sha": "7542264caf0b3808510ac68b1663cf5c44591164",
+        "parent": "0e61252d9c593e8c7bc27f4697082d4fe1ba6c50",
+        "message": "feat(web): add bounded capability probes [skip ci]\n\nPublish fourteen independently reviewed experiment files from local12704d0 on exact public parent0e61252. Dedicated owned Workers execute hash-pinned SIMD and real isolated shared-memory challenges; fixed WebGPU compute remains conditional and unqualified where no adapter/API is granted. Preserve one-at-a-time admission, cancellation, native-event/result guards, requested15s timer and truthful Thai/English scope. No arbitrary APK/guest, identifying GPU strings, product build, main or Production changes."
+      }
+    ],
+    "manifestSha256": "20e54903df41eef11b40cb5311a08dd0a6bf9885141a34be694db706a8899967"
+  },
+  "initialCiObservation": {
+    "id": 49025795749,
+    "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49025795749",
+    "headSha": "0f274d2c5eb3258be5dd7194c2092717e9a2e2d5",
+    "event": "push",
+    "status": "queued",
+    "conclusion": null,
+    "runAttempt": 1,
+    "createdAt": "2026-12-12T21:01:38Z"
+  },
+  "initialJobs": {
+    "jobs": [
+      {
+        "id": 150797857353,
+        "name": "Owned WASI, package and capability contracts",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 49025795749,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Check the restricted host, pinned packages and bounded capability contracts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Preserve the exact source identity",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Upload host evidence without a product build",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13
+          }
+        ]
+      },
+      {
+        "id": 150797857579,
+        "name": "Owned runtime contracts on chromium",
+        "status": "in_progress",
+        "conclusion": null,
+        "run_id": 49025795749,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "in_progress",
+            "conclusion": null,
+            "number": 3
+          },
+          {
+            "name": "Install the existing locked test dependencies",
+            "status": "pending",
+            "conclusion": null,
+            "number": 4
+          },
+          {
+            "name": "Install the selected desktop test engine",
+            "status": "pending",
+            "conclusion": null,
+            "number": 5
+          },
+          {
+            "name": "Check actual owned WASM execution and cancellation",
+            "status": "pending",
+            "conclusion": null,
+            "number": 6
+          },
+          {
+            "name": "Check atomic install, rollback and process reopen",
+            "status": "pending",
+            "conclusion": null,
+            "number": 7
+          },
+          {
+            "name": "Check competing real IndexedDB transactions",
+            "status": "pending",
+            "conclusion": null,
+            "number": 8
+          },
+          {
+            "name": "Check actual Worker lifecycle, queue and manual recovery",
+            "status": "pending",
+            "conclusion": null,
+            "number": 9
+          },
+          {
+            "name": "Check durable owned profiles, native locks and process reopen",
+            "status": "pending",
+            "conclusion": null,
+            "number": 10
+          },
+          {
+            "name": "Check bounded SIMD, conditional WebGPU and real isolated shared memory",
+            "status": "pending",
+            "conclusion": null,
+            "number": 11
+          },
+          {
+            "name": "Preserve exact source and harness provenance",
+            "status": "pending",
+            "conclusion": null,
+            "number": 12
+          },
+          {
+            "name": "Upload bounded prototype evidence",
+            "status": "pending",
+            "conclusion": null,
+            "number": 13
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "pending",
+            "conclusion": null,
+            "number": 25
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "pending",
+            "conclusion": null,
+            "number": 26
+          }
+        ]
+      },
+      {
+        "id": 150797857603,
+        "name": "Owned runtime contracts on webkit",
+        "status": "in_progress",
+        "conclusion": null,
+        "run_id": 49025795749,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Install the existing locked test dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Install the selected desktop test engine",
+            "status": "in_progress",
+            "conclusion": null,
+            "number": 5
+          },
+          {
+            "name": "Check actual owned WASM execution and cancellation",
+            "status": "pending",
+            "conclusion": null,
+            "number": 6
+          },
+          {
+            "name": "Check atomic install, rollback and process reopen",
+            "status": "pending",
+            "conclusion": null,
+            "number": 7
+          },
+          {
+            "name": "Check competing real IndexedDB transactions",
+            "status": "pending",
+            "conclusion": null,
+            "number": 8
+          },
+          {
+            "name": "Check actual Worker lifecycle, queue and manual recovery",
+            "status": "pending",
+            "conclusion": null,
+            "number": 9
+          },
+          {
+            "name": "Check durable owned profiles, native locks and process reopen",
+            "status": "pending",
+            "conclusion": null,
+            "number": 10
+          },
+          {
+            "name": "Check bounded SIMD, conditional WebGPU and real isolated shared memory",
+            "status": "pending",
+            "conclusion": null,
+            "number": 11
+          },
+          {
+            "name": "Preserve exact source and harness provenance",
+            "status": "pending",
+            "conclusion": null,
+            "number": 12
+          },
+          {
+            "name": "Upload bounded prototype evidence",
+            "status": "pending",
+            "conclusion": null,
+            "number": 13
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "pending",
+            "conclusion": null,
+            "number": 25
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "pending",
+            "conclusion": null,
+            "number": 26
+          }
+        ]
+      },
+      {
+        "id": 150797857679,
+        "name": "Owned runtime contracts on firefox",
+        "status": "in_progress",
+        "conclusion": null,
+        "run_id": 49025795749,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Install the existing locked test dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Install the selected desktop test engine",
+            "status": "in_progress",
+            "conclusion": null,
+            "number": 5
+          },
+          {
+            "name": "Check actual owned WASM execution and cancellation",
+            "status": "pending",
+            "conclusion": null,
+            "number": 6
+          },
+          {
+            "name": "Check atomic install, rollback and process reopen",
+            "status": "pending",
+            "conclusion": null,
+            "number": 7
+          },
+          {
+            "name": "Check competing real IndexedDB transactions",
+            "status": "pending",
+            "conclusion": null,
+            "number": 8
+          },
+          {
+            "name": "Check actual Worker lifecycle, queue and manual recovery",
+            "status": "pending",
+            "conclusion": null,
+            "number": 9
+          },
+          {
+            "name": "Check durable owned profiles, native locks and process reopen",
+            "status": "pending",
+            "conclusion": null,
+            "number": 10
+          },
+          {
+            "name": "Check bounded SIMD, conditional WebGPU and real isolated shared memory",
+            "status": "pending",
+            "conclusion": null,
+            "number": 11
+          },
+          {
+            "name": "Preserve exact source and harness provenance",
+            "status": "pending",
+            "conclusion": null,
+            "number": 12
+          },
+          {
+            "name": "Upload bounded prototype evidence",
+            "status": "pending",
+            "conclusion": null,
+            "number": 13
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "pending",
+            "conclusion": null,
+            "number": 25
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "pending",
+            "conclusion": null,
+            "number": 26
+          }
+        ]
+      }
+    ]
+  },
+  "scope": "27 isolated capability source/evidence paths plus experimental CI expansion. Production/Android/dependencies/previous modules unchanged. GPU compute and physical Safari not qualified.",
+  "qualification": [
+    "Existing local536+host26 evidence remains separately scoped. This receipt does not pre-claim the fresh remote CI passed.",
+    "Only isolated branch changed; no main, production, tag, release, active long-duration run or physical-device/game claim.",
+    "GPU positive execution remains unqualified in local evidence; current CI outcomes must be read independently.",
+    "All original first497/CSP diagnostic bytes remain unchanged."
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "repository": "thanawutmalirum29-creator/Wut-Browser",
+  "branch": "feature/web-runtime-capabilities-prototype",
+  "sourceCommit": "0f274d2c5eb3258be5dd7194c2092717e9a2e2d5",
+  "sourceTree": "488e29f5e217ade40b7959e09ef382b9e53e617d",
+  "reviewedLocalCommit": "12704d0e0d554f89d98626b1575a8ca16074ff33",
+  "reviewedLocalTree": "488e29f5e217ade40b7959e09ef382b9e53e617d",
+  "publicParent": "0e61252d9c593e8c7bc27f4697082d4fe1ba6c50",
+  "manifestSha256": "20e54903df41eef11b40cb5311a08dd0a6bf9885141a34be694db706a8899967",
+  "exactFullTreeVerified": true,
+  "explicitChangedPaths": 28
+}

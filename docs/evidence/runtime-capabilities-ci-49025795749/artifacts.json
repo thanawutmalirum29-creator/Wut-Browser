@@ -1,0 +1,76 @@
+{
+  "artifacts": [
+    {
+      "id": 16638621793,
+      "name": "wut-runtime-prototype-chromium-0f274d2c5eb3258be5dd7194c2092717e9a2e2d5",
+      "size_in_bytes": 1427574,
+      "digest": "sha256:e48c27fafdb907770ff9d0631a5490861e4a1483f72ac1a5ce9bf96d3502182b",
+      "expired": false,
+      "created_at": "2026-12-12T21:02:57Z",
+      "updated_at": "2026-12-12T21:02:57Z",
+      "expires_at": "2027-01-11T21:02:55Z",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16638621793",
+      "workflow_run": {
+        "id": 49025795749,
+        "repository_id": 1493799673,
+        "head_repository_id": 1493799673,
+        "head_branch": "feature/web-runtime-capabilities-prototype",
+        "head_sha": "0f274d2c5eb3258be5dd7194c2092717e9a2e2d5"
+      }
+    },
+    {
+      "id": 16638483818,
+      "name": "wut-runtime-prototype-firefox-0f274d2c5eb3258be5dd7194c2092717e9a2e2d5",
+      "size_in_bytes": 1611707,
+      "digest": "sha256:7f57dde82cd2688b4314c1362103cb702fbf4170cbde3ce2fa9b33abfc40c89d",
+      "expired": false,
+      "created_at": "2026-12-12T21:03:02Z",
+      "updated_at": "2026-12-12T21:03:02Z",
+      "expires_at": "2027-01-11T21:03:01Z",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16638483818",
+      "workflow_run": {
+        "id": 49025795749,
+        "repository_id": 1493799673,
+        "head_repository_id": 1493799673,
+        "head_branch": "feature/web-runtime-capabilities-prototype",
+        "head_sha": "0f274d2c5eb3258be5dd7194c2092717e9a2e2d5"
+      }
+    },
+    {
+      "id": 16638379330,
+      "name": "wut-runtime-prototype-webkit-0f274d2c5eb3258be5dd7194c2092717e9a2e2d5",
+      "size_in_bytes": 940783,
+      "digest": "sha256:99892c8bd086d72994743183880d7dcd0b2db8d363a471c3560d6cf00d3bf2c2",
+      "expired": false,
+      "created_at": "2026-12-12T21:03:04Z",
+      "updated_at": "2026-12-12T21:03:04Z",
+      "expires_at": "2027-01-11T21:03:03Z",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16638379330",
+      "workflow_run": {
+        "id": 49025795749,
+        "repository_id": 1493799673,
+        "head_repository_id": 1493799673,
+        "head_branch": "feature/web-runtime-capabilities-prototype",
+        "head_sha": "0f274d2c5eb3258be5dd7194c2092717e9a2e2d5"
+      }
+    },
+    {
+      "id": 16638359217,
+      "name": "wut-runtime-prototype-host-0f274d2c5eb3258be5dd7194c2092717e9a2e2d5",
+      "size_in_bytes": 2897,
+      "digest": "sha256:5ddb768018bc9a9e86b5712a7aa5da4d4180e17bfa391a6c58b31d321ad8186e",
+      "expired": false,
+      "created_at": "2026-12-12T21:01:50Z",
+      "updated_at": "2026-12-12T21:01:50Z",
+      "expires_at": "2027-01-11T21:01:50Z",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16638359217",
+      "workflow_run": {
+        "id": 49025795749,
+        "repository_id": 1493799673,
+        "head_repository_id": 1493799673,
+        "head_branch": "feature/web-runtime-capabilities-prototype",
+        "head_sha": "0f274d2c5eb3258be5dd7194c2092717e9a2e2d5"
+      }
+    }
+  ]
+}
