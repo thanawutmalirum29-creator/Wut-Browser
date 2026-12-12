@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Run only on a disposable test device. All existing evidence must be copied before this
+# script resets these two application packages; no other device packages or files are reset.
+baseline_sha=1f26ac68cc362e54413c23938d0af0d133d7319e
+evidence_dir="$PWD/evidence/source-migration"
+input_dir="$PWD/app/build/source-migration-input"
+temp_dir=$(mktemp -d)
+baseline_dir="$temp_dir/baseline"
+mkdir -p "$evidence_dir"
+
+cleanup() {
+  adb exec-out run-as dev.wut.browser cat files/source-migration-observations.json > "$evidence_dir/observations.json" 2> "$evidence_dir/observations-copy-error.txt" || true
+  adb logcat -d -v threadtime > "$evidence_dir/logcat.txt" || true
+  if [[ -d "$baseline_dir" ]]; then git worktree remove --force "$baseline_dir" || true; fi
+  rmdir "$temp_dir" 2>/dev/null || true
+}
+trap cleanup EXIT
+
+test -f "$input_dir/app-debug.apk"
+test -f "$input_dir/app-debug-androidTest.apk"
+git fetch --no-tags --depth=1 origin "$baseline_sha"
+git worktree add --detach "$baseline_dir" FETCH_HEAD
+observed_baseline=$(git -C "$baseline_dir" rev-parse HEAD)
+test "$observed_baseline" = "$baseline_sha"
+(
+  cd "$baseline_dir"
+  bash ./gradlew --no-daemon --console=plain :app:assembleDebug :app:assembleDebugAndroidTest
+) > "$evidence_dir/baseline-build.log" 2>&1
+
+baseline_apk="$baseline_dir/app/build/outputs/apk/debug/app-debug.apk"
+baseline_test_apk="$baseline_dir/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk"
+wut_sdk_root="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+wut_apksigner="$wut_sdk_root/build-tools/36.0.0/apksigner"
+"$wut_apksigner" verify --verbose --print-certs "$baseline_apk" > "$evidence_dir/baseline-apk-signature.txt"
+"$wut_apksigner" verify --verbose --print-certs "$input_dir/app-debug.apk" > "$evidence_dir/adaptive-apk-signature.txt"
+cp "$baseline_dir/app/build/outputs/apk/debug/output-metadata.json" "$evidence_dir/baseline-apk-metadata.json"
+cp "$input_dir/output-metadata.json" "$evidence_dir/adaptive-apk-metadata.json"
+python3 - "$evidence_dir" "$baseline_sha" "$(git rev-parse HEAD)" "$baseline_apk" "$input_dir/app-debug.apk" <<'PY'
+import hashlib,json,re,sys,time
+from pathlib import Path
+out=Path(sys.argv[1])
+def signer(name):
+    values=re.findall(r'^Signer #\d+ certificate SHA-256 digest: (\S+)$',(out/name).read_text(),re.M)
+    assert values, f'Missing verified signing digest in {name}'
+    return sorted(values)
+before=signer('baseline-apk-signature.txt'); after=signer('adaptive-apk-signature.txt')
+assert before==after, 'Baseline and adaptive APKs must use the same debug signing certificate'
+old=json.loads((out/'baseline-apk-metadata.json').read_text())['elements'][0]
+new=json.loads((out/'adaptive-apk-metadata.json').read_text())['elements'][0]
+assert old['versionCode']==1 and old['versionName']=='0.1.0', old
+assert new['versionCode']==2 and new['versionName']=='0.1.1', new
+record={'baselineSource':sys.argv[2], 'adaptiveSource':sys.argv[3],
+        'baselineApkSha256':hashlib.sha256(Path(sys.argv[4]).read_bytes()).hexdigest(),
+        'adaptiveApkSha256':hashlib.sha256(Path(sys.argv[5]).read_bytes()).hexdigest(),
+        'matchingDebugSignerSha256':before, 'beforeVersionCode':old['versionCode'],
+        'afterVersionCode':new['versionCode'], 'timestampEpochMs':int(time.time()*1000),
+        'scope':'Actual pinned baseline source to adaptive v0.1.1 install-r; disposable test data only'}
+(out/'provenance.json').write_text(json.dumps(record,indent=2))
+PY
+
+run_phase() {
+  local phase="$1"
+  local method="$2"
+  local name="$3"
+  local output="$evidence_dir/${name}.txt"
+  adb shell am instrument -w -r -e class "dev.wut.browser.UpgradeDeviceTest#${method}" -e upgradePhase "$phase" \
+    dev.wut.browser.test/androidx.test.runner.AndroidJUnitRunner > "$output"
+  cat "$output"
+  python3 scripts/parse-instrumentation.py "$output" "$evidence_dir/${name}.xml"
+  python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); assert r["passed"]==1 and r["skipped"]==0, r' "$evidence_dir/${name}.json"
+}
+
+adb shell am force-stop dev.wut.browser
+adb uninstall dev.wut.browser.test || true
+adb uninstall dev.wut.browser || true
+adb install "$baseline_apk"
+adb install "$baseline_test_apk"
+run_phase seed seedUpgradeData baseline-seed
+run_phase preflight verifySeedBeforeUpgrade baseline-preflight
+adb exec-out run-as dev.wut.browser cat files/upgrade-checkpoint.json > "$evidence_dir/baseline-checkpoint.json"
+adb exec-out run-as dev.wut.browser cat files/upgrade-observations-preflight.json > "$evidence_dir/baseline-preflight-observations.json"
+# No uninstall, clear or reset is allowed between this seed and the adaptive verification.
+adb install -r "$input_dir/app-debug.apk"
+adb install -r "$input_dir/app-debug-androidTest.apk"
+run_phase source-migration verifyBaselineSourceMigration adaptive-verify

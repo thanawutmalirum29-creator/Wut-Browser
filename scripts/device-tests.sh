@@ -10,9 +10,30 @@ adb logcat -c
 bash ./gradlew --no-daemon --console=plain :app:assembleDebug :app:assembleDebugAndroidTest || exit $?
 adb install -r app/build/outputs/apk/debug/app-debug.apk || exit $?
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk || exit $?
-adb shell am instrument -w -r dev.wut.browser.test/androidx.test.runner.AndroidJUnitRunner > evidence/instrumentation-raw.txt
+mkdir -p app/build/source-migration-input
+cp app/build/outputs/apk/debug/app-debug.apk app/build/source-migration-input/app-debug.apk
+cp app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk app/build/source-migration-input/app-debug-androidTest.apk
+cp app/build/outputs/apk/debug/output-metadata.json app/build/source-migration-input/output-metadata.json
+printf 'Wut Browser controlled upload fixture\nNo player data.\n' > evidence/wut-upload-fixture.txt
+adb push evidence/wut-upload-fixture.txt /sdcard/Download/wut-upload-fixture.txt || exit $?
+python3 scripts/collect-process-metrics.py --out evidence/process-metrics --interval-seconds 10 &
+metrics_pid=$!
+stop_metrics() {
+  kill -TERM "$metrics_pid" 2>/dev/null || true
+  wait "$metrics_pid" 2>/dev/null || true
+}
+trap stop_metrics EXIT
+adb shell am instrument -w -r -e wutUploadFixture true dev.wut.browser.test/androidx.test.runner.AndroidJUnitRunner > evidence/instrumentation-raw.txt
 python3 scripts/parse-instrumentation.py evidence/instrumentation-raw.txt evidence/android-tests.xml
 test_status=$?
+mkdir -p evidence/file-picker
+for label in cancel-open cancel-final select-open select-final; do
+  for extension in png xml; do
+    if adb shell run-as dev.wut.browser test -f "files/picker-${label}.${extension}"; then
+      adb exec-out run-as dev.wut.browser cat "files/picker-${label}.${extension}" > "evidence/file-picker/${label}.${extension}"
+    fi
+  done
+done
 adb exec-out run-as dev.wut.browser cat files/device-test-evidence.json > evidence/main-suite-metrics.json 2> evidence/main-suite-copy-error.txt
 if [[ "$test_status" -eq 0 ]]; then
   python3 -c 'import json; data=json.load(open("evidence/main-suite-metrics.json")); assert "tabs_and_switches" in data' || test_status=1
@@ -46,4 +67,15 @@ fi
 adb logcat -d -v threadtime > evidence/logcat.txt
 adb shell dumpsys cpuinfo > evidence/cpu-after.txt
 adb shell am force-stop dev.wut.browser
+if [[ "$test_status" -eq 0 ]]; then
+  # Main-suite, same-source upgrade, screenshots and private data evidence are already copied.
+  bash scripts/source-migration-device-test.sh
+  test_status=$?
+fi
+if [[ "$test_status" -eq 0 && "${WUT_REAL_GAME_SMOKE:-0}" == 1 ]]; then
+  # External availability is reported separately; it must not rewrite controlled-suite results.
+  if ! bash scripts/official-game-smoke.sh; then
+    echo 'Optional official-page smoke could not confirm the load. See its separate evidence; login/gameplay were not tested.' >&2
+  fi
+fi
 exit "$test_status"

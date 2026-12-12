@@ -15,6 +15,42 @@ run_phase() {
 }
 
 run_phase seed seedUpgradeData
+# Relaunch the production Activity, observe the controlled fixture, then explicitly stop the
+# entire app process from outside instrumentation. This is a process-death check, not a claim
+# that the Android low-memory killer was exercised.
+adb shell am start -W -n dev.wut.browser/.MainActivity > evidence/process-restart-launch.txt
+ready=0
+for attempt in {1..20}; do
+  adb shell uiautomator dump /sdcard/wut-process-window.xml > /dev/null 2>&1
+  adb exec-out cat /sdcard/wut-process-window.xml > evidence/process-restart-window.xml
+  if python3 -c 'from pathlib import Path; s=Path("evidence/process-restart-window.xml").read_text(); assert "Proof, on your device." in s or "Page lifetime" in s' 2>/dev/null; then
+    ready=1
+    break
+  fi
+  sleep 1
+done
+if [[ "$ready" -ne 1 ]]; then
+  echo 'Process-restart test could not confirm a rendered controlled fixture.' >&2
+  exit 1
+fi
+before_pid=$(adb shell pidof dev.wut.browser | tr -d '\r')
+adb shell dumpsys activity processes > evidence/processes-before-stop.txt
+adb exec-out screencap -p > evidence/process-restart-before.png
+adb shell am force-stop dev.wut.browser
+after_pid=$(adb shell pidof dev.wut.browser | tr -d '\r' || true)
+python3 - "$before_pid" "$after_pid" <<'PY'
+import json, sys, time
+from pathlib import Path
+before, after = sys.argv[1:]
+assert before.strip().isdigit(), f'Expected one live main-process PID, got {before!r}'
+assert not after.strip(), f'App process is still running after force-stop: {after!r}'
+Path('evidence/process-restart.json').write_text(json.dumps({
+    'operation': 'adb shell am force-stop dev.wut.browser',
+    'beforePid': int(before), 'afterPid': None, 'fixtureRenderingConfirmed': True,
+    'timestampEpochMs': int(time.time() * 1000),
+    'scope': 'Explicit host-controlled process stop; not an actual OS low-memory kill',
+}, indent=2))
+PY
 # A fresh app process must prove seed durability before an APK replacement is attempted.
 run_phase preflight verifySeedBeforeUpgrade
 next_version=$(python3 - <<'PY'
