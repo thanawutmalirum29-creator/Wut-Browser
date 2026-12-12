@@ -1,0 +1,47 @@
+import { createHash } from 'node:crypto';
+import { readFile, readdir, writeFile, rm } from 'node:fs/promises';
+import { dirname, join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = dirname(dirname(fileURLToPath(import.meta.url)));
+const dist = join(root, 'dist');
+const base = process.env.WUT_WEB_BASE || '/';
+if (!/^\/(?:[A-Za-z0-9_-]+\/)*$/.test(base)) throw new Error('Invalid WUT_WEB_BASE.');
+const required = ['index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png',
+  'icons/icon-512.png', 'icons/icon-maskable-512.png', 'lab/index.html', 'lab/style.css', 'lab/playground.js'];
+async function walk(folder) {
+  const result = [];
+  for (const item of await readdir(folder, { withFileTypes: true })) {
+    const path = join(folder, item.name);
+    if (item.isDirectory()) result.push(...await walk(path));
+    else if (item.isFile()) result.push(relative(dist, path).replaceAll('\\', '/'));
+    else throw new Error('Non-file asset in build output.');
+  }
+  return result;
+}
+const generated = (await walk(join(dist, 'assets'))).filter(path => {
+  if (!/^assets\/[A-Za-z0-9_.-]+-[A-Za-z0-9_-]{6,}\.(?:js|css|woff2?|svg|png|webp)$/.test(path)) throw new Error(`Unexpected generated asset: ${path}`);
+  return true;
+});
+const paths = [...required, ...generated].sort();
+const assets = [];
+for (const path of paths) {
+  const bytes = await readFile(join(dist, path));
+  // Pages redirects HTML filenames. Request the canonical route while hashing the exact file.
+  const requestPath = path === 'index.html' ? base : path === 'lab/index.html' ? base + 'lab/' : base + path;
+  assets.push({ path: requestPath, integrity: 'sha256-' + createHash('sha256').update(bytes).digest('base64') });
+}
+const source = await readFile(join(root, 'public/sw-source.js'), 'utf8');
+const build = createHash('sha256').update(JSON.stringify(assets)).update(source).digest('hex').slice(0, 24);
+const manifest = JSON.stringify({ schema: 1, build, base, assets }, null, 2) + '\n';
+await writeFile(join(dist, 'shell-manifest.json'), manifest);
+assets.push({ path: base + 'shell-manifest.json', integrity: 'sha256-' + createHash('sha256').update(manifest).digest('base64') });
+const marker = '/*__WUT_SHELL__*/ null';
+if (source.split(marker).length !== 2) throw new Error('Service worker build marker is ambiguous.');
+await writeFile(join(dist, 'sw.js'), source.replace(marker, JSON.stringify({ schema: 1, build, base, assets })));
+await rm(join(dist, 'sw-source.js'), { force: true });
+if (base !== '/') {
+  const headers = await readFile(join(root, 'public/_headers'), 'utf8');
+  await writeFile(join(dist, '_headers'), headers.replace(/^\/(sw\.js|index\.html|shell-manifest\.json|assets\/\*)$/gm, base + '$1'));
+}
+console.log(`Offline shell ${build}: ${assets.length} exact local assets; manual activation only.`);
