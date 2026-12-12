@@ -1,0 +1,57 @@
+# Security and data boundaries
+
+Wut Browser's security goal is to provide ordinary, local web browsing without collecting player credentials, weakening TLS checks, modifying games, or confusing separate browser profiles. This preview is not a security certification or a substitute for updating Android and Android System WebView.
+
+## Data flow
+
+Game pages send their normal network requests directly to the game's services. The app has no Wut account, analytics endpoint, password database or backend. It does not extract passwords, cookies, OAuth tokens or private game state for a Wut service. Websites still receive the information a normal browser sends and any information the player submits to them.
+
+The update feature contacts the public GitHub repository and its release delivery hosts. It does not attach browser cookies or game tokens. No GitHub access token is embedded in the app. Opening a link outside the app is a user-confirmed action.
+
+## Storage
+
+| Data | Protection and boundary |
+| --- | --- |
+| Tab URLs/titles, favorites, settings, profile definitions | AES-256-GCM encrypted app-owned metadata; Android Keystore key; private `noBackupFilesDir` |
+| Saved WebView navigation Bundles | Same encrypted storage; treated as sensitive because history may contain query parameters or form/navigation state |
+| Cookies, local storage, IndexedDB, cache, service workers | Managed by Android System WebView in app-private profile storage; isolation only when the real profile API is supported |
+| APK downloads | App-private cache, exact FileProvider subtree, temporary read grant only when handing a verified file to Android's installer |
+| Signing private key | Developer-controlled secure storage / GitHub Secrets; never a repository file or build artifact |
+
+The app does not implement its own plaintext password storage. **It does not add encryption to every WebView-managed database or promise that website data is unreadable on a compromised/rooted device.** Android/WebView control those file formats and the OS storage protections. Encrypted metadata alone is not evidence that all browser storage has additional app-layer encryption.
+
+Backup is disabled in the manifest, with explicit cloud-backup and device-transfer exclusions. Loss of the Keystore key can make saved metadata unrecoverable; the app preserves unreadable ciphertext and stops overwriting it. There is no cloud sync or supported cross-device profile migration in v0.1.0. See [Android backup behavior](https://developer.android.com/identity/data/autobackup) and [Keystore](https://developer.android.com/privacy-and-security/keystore).
+
+## Website boundary
+
+- HTTPS navigation only; typed addresses, redirects and popup navigation are validated. Credential-bearing URLs and executable/local-file schemes are rejected.
+- SSL certificate errors are cancelled. There is no “proceed anyway” path.
+- Cleartext traffic and mixed content are disabled. Safe Browsing is enabled where available.
+- File/content access from page scripts is disabled. No `addJavascriptInterface` bridge is exposed to sites.
+- JavaScript and DOM storage are enabled for games. No game script or resource is rewritten or instrumented by the application.
+- Popups require a user gesture and inherit the originating profile. Third-party cookies are off by default and require an explicit settings change.
+- File selection uses Android's document picker. Only user-selected content URIs are returned, and the tab/origin is checked again before delivery.
+- Camera, microphone and location require a visible-page origin check, a site consent prompt and the relevant Android permission. Unsupported permission resources are denied. The app does not silently grant access to arbitrary origins.
+- WebView debugging is enabled only in debug builds. Install a release-signed build for normal distribution.
+
+The local test lab is served through `WebViewAssetLoader`. Its test scripts belong to the app's own fixture and are never injected into game pages. Its optional WebSocket control accepts only secure loopback URLs and sends one fixed test message.
+
+## Profiles and clearing
+
+The app calls `WebViewCompat.setProfile` before configuring a nondefault view. If `MULTI_PROFILE` is unavailable, additional isolated profiles cannot be created or loaded. The app does not simulate isolation using cookie deletion or a different UI label.
+
+The default profile is retained. Deleting another profile closes its tabs and requests engine deletion; an already loaded profile may require a process restart before its remaining files can be deleted. Clearing requires the supported profile-specific `DELETE_BROWSING_DATA` API. The UI does not claim a complete clear succeeded when the provider cannot perform it.
+
+Reference: [WebViewCompat](https://developer.android.com/reference/androidx/webkit/WebViewCompat), [ProfileStore](https://developer.android.com/reference/androidx/webkit/ProfileStore), [WebStorageCompat](https://developer.android.com/reference/androidx/webkit/WebStorageCompat).
+
+## Authentication and game rules
+
+Wut Browser does not pretend to be a different browser/device to bypass provider restrictions. Google authorization navigation is offered in an external browser after confirmation. The external browser has its own session storage; successful sign-in there does not automatically sign in a Wut profile. Use a website-supported login method or continue in the permitted external browser. This follows [Google's OAuth browser policy](https://developers.google.com/identity/protocols/oauth2/policies).
+
+There is no bot, macro, automated gameplay, anti-cheat bypass or hidden-state reader. Tabs and profiles are ordinary browser tools, not permission to coordinate multiple accounts or gain an unfair competitive advantage. Respect the game's rules and permitted session limits.
+
+## Update verification
+
+The updater requires an APK asset from this repository, a matching GitHub SHA-256 digest and length, the exact app package, a higher version code, and the same installed signing-certificate set. It verifies again before installer handoff. Android performs its own final package/signature verification and obtains installation consent. Missing digest, unrelated key, old version or invalid package causes rejection. See [UPDATES.md](UPDATES.md).
+
+When reporting a defect, include the app/WebView/Android versions and steps on the local fixture. Do not place passwords, cookies, tokens, private screenshots or signing keys in a public issue or CI log.
