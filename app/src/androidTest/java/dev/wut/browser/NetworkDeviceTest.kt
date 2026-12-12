@@ -161,7 +161,7 @@ class NetworkDeviceTest {
     @Test fun untrustedCertificateNeverLoadsOwnedHttpContent() {
         val bad = server(trusted = false)
         main { engine.clearNetworkIssues() }
-        val id = main { engine.addTab(bad.pageUrl, isGame = true) }
+        val id = main { engine.addTab(bad.pageUrl, profileId = DEFAULT_PROFILE, isGame = true) }
         assertTrue(id.isNotEmpty())
         waitFor("Platform rejected untrusted TLS certificate") { main {
             engine.networkIssues.any { it.tabId == id && it.kind in setOf(NetworkIssueKind.CERTIFICATE, NetworkIssueKind.TLS_HANDSHAKE) }
@@ -225,7 +225,7 @@ class NetworkDeviceTest {
         val rejecting = proxy(behavior = ConnectBehavior.REJECT)
         apply(manual(rejecting))
         main { engine.clearNetworkIssues() }
-        val id = main { engine.addTab(origin.pageUrl, isGame = true) }
+        val id = main { engine.addTab(origin.pageUrl, profileId = DEFAULT_PROFILE, isGame = true) }
         waitFor("Owned proxy observed requested CONNECT") { rejecting.authorities.contains("127.0.0.1:${origin.port}") }
         waitFor("Navigation reports the real proxy connection failure") { main { engine.tab(id)?.error != null } }
         assertEquals(0, origin.requestCount)
@@ -373,6 +373,9 @@ class NetworkDeviceTest {
     private fun open(url: String, profile: String = DEFAULT_PROFILE): String {
         val id = main { engine.addTab(url, profileId = profile, isGame = true) }
         assertTrue(id.isNotEmpty())
+        waitFor("Tab mapping is durable and the owned WebView is ready") {
+            main { id !in engine.pendingTabIds && engine.webView(id) != null && id !in engine.restoringTabIds }
+        }
         waitFor("Owned HTTPS document loaded") { js(id, "typeof window.networkFixture === 'object'") == "true" }
         return id
     }

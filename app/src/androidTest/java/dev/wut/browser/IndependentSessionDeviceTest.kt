@@ -1,0 +1,512 @@
+package dev.wut.browser
+
+import android.content.Context
+import android.os.Process
+import android.os.SystemClock
+import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Configurator
+import androidx.test.uiautomator.UiDevice
+import androidx.webkit.WebViewCompat
+import dev.wut.browser.core.*
+import dev.wut.browser.data.SessionStore
+import dev.wut.browser.engine.BrowserEngine
+import dev.wut.browser.fixtures.LocalProfileFixture
+import dev.wut.browser.fixtures.ProfileProcessMetrics
+import java.io.File
+import java.util.UUID
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.After
+import org.junit.Assert.*
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** Canonical capable-provider tests. Unsupported independent sessions fail instead of becoming a skipped pass. */
+@RunWith(AndroidJUnit4::class)
+class IndependentSessionDeviceTest {
+    private val context: Context get() = ApplicationProvider.getApplicationContext()
+    private val seed = "independent-fixture-${UUID.randomUUID()}"
+    private lateinit var scenario: ActivityScenario<MainActivity>
+    private lateinit var engine: BrowserEngine
+    private val challenges = mutableSetOf<String>()
+
+    @Before fun prepare() {
+        val store = SessionStore(context)
+        assertTrue("Previous metadata checkpoint completed", store.awaitIdle())
+        val previous = store.load()
+        store.save(BrowserSnapshot(
+            tabs = listOf(BrowserTab(id = seed, url = FIXTURE, title = "Owned profile fixture", isGame = true)),
+            profiles = previous.profiles,
+            profileOperations = previous.profileOperations,
+            selectedTabId = seed,
+            settings = BrowserSettings(performanceMode = PerformanceMode.CUSTOM, customResidentCap = 8),
+        ))
+        assertTrue("Controlled snapshot and any pending retirement intents saved", store.awaitIdle())
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+        scenario.onActivity { engine = it.engine }
+        waitFor("Session and acknowledged system route ready") { main { engine.sessionReady && engine.networkReady } }
+        assertTrue("Canonical independent-session lane requires MULTI_PROFILE", main { engine.multiProfileSupported })
+        main { engine.selectTab(seed) }
+        ready(seed)
+    }
+
+    @After fun finish() {
+        if (::scenario.isInitialized) scenario.close()
+        assertTrue("Final encrypted metadata checkpoint completed", SessionStore(context).awaitIdle())
+    }
+
+    @Test fun matchedTwoFourEightMatricesRetainAllStoresWorkersAndDocuments() {
+        val samples = JSONArray()
+        record("matched_profile_matrix", JSONObject().put("status", "running").put("samples", samples))
+        var ids = mutableListOf(seed)
+        for (mode in listOf("sharedDefault", "independent")) {
+            if (mode == "independent") {
+                val anchor = ids.last()
+                main { ids.dropLast(1).forEach { assertTrue(engine.closeTab(it, confirmed = true)) } }
+                val first = open()
+                main { assertTrue(engine.closeTab(anchor, confirmed = true)) }
+                ids = mutableListOf(first)
+            }
+            val markers = mutableMapOf<String, String>()
+            val sessions = mutableMapOf<String, String>()
+            val sharedMarker = "owned-shared-${UUID.randomUUID()}"
+            for (count in listOf(2, 4, 8)) {
+                while (ids.size < count) ids += open(profileId = if (mode == "sharedDefault") DEFAULT_PROFILE else null)
+                ids.forEach { id ->
+                    if (id !in markers) {
+                        if (mode == "independent") assertEmpty(read(id))
+                        val marker = if (mode == "sharedDefault") sharedMarker else "owned-independent-${UUID.randomUUID()}"
+                        markers[id] = marker
+                        sessions[id] = "tab-session-${UUID.randomUUID()}"
+                        assertStored(call(id, "window.profileFixture.seed(${JSONObject.quote(marker)})"), marker)
+                        js(id, "window.profileFixture.setSession(${JSONObject.quote(sessions.getValue(id))})")
+                    }
+                }
+                val profileIds = ids.associateWith(::profile)
+                if (mode == "independent") {
+                    assertEquals(count, profileIds.values.toSet().size)
+                    assertTrue(profileIds.values.none { it == DEFAULT_PROFILE })
+                } else assertEquals(setOf(DEFAULT_PROFILE), profileIds.values.toSet())
+                assertEquals("Requested population is actually resident", count, main { engine.webViewCount })
+                val views = main { ids.associateWith { requireNotNull(engine.webView(it)) } }
+                val documents = ids.associateWith { js(it, "window.profileDocumentId") }
+                val cpuStart = Process.getElapsedCpuTime()
+                val wallStart = SystemClock.elapsedRealtime()
+                repeat(100) { index -> main { engine.selectTab(ids[index % count]) } }
+                InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+                SystemClock.sleep(500)
+                val elapsed = SystemClock.elapsedRealtime() - wallStart
+                val cpu = Process.getElapsedCpuTime() - cpuStart
+                val panes = JSONArray()
+                for (requested in listOf(1, 2, minOf(4, count), 1)) {
+                    main {
+                        val before = engine.visibleIds.toSet()
+                        val budget = engine.resourceGuidance.maxVisiblePanes
+                        engine.setVisibleTabs(ids.take(requested))
+                        val gated = requested > before.size && requested > budget
+                        if (gated) assertEquals(before, engine.visibleIds)
+                        else assertEquals(ids.take(requested).toSet(), engine.visibleIds)
+                        panes.put(JSONObject().put("requested", requested).put("observed", engine.visibleIds.size)
+                            .put("measuredPaneBudget", budget).put("expansionGated", gated))
+                    }
+                }
+                val readings = JSONArray()
+                ids.forEach { id ->
+                    assertSame(views[id], main { engine.webView(id) })
+                    assertEquals(documents[id], js(id, "window.profileDocumentId"))
+                    val snapshot = read(id)
+                    assertStored(snapshot, markers.getValue(id))
+                    assertEquals(sessions.getValue(id), snapshot.getString("session"))
+                    readings.put(JSONObject().put("tabId", id).put("profileId", profileIds.getValue(id)).put("snapshot", snapshot))
+                }
+                val memory = ProfileProcessMetrics(context).capture("${mode.lowercase()}-$count")
+                samples.put(JSONObject().put("mode", mode).put("tabCount", count).put("actualResidentViews", count)
+                    .put("profileCount", profileIds.values.toSet().size).put("switches", 100).put("sameViewsAndDocuments", true)
+                    .put("paneRequests", panes).put("readbacks", readings).put("memory", memory)
+                    .put("switchIntervalMs", elapsed).put("appProcessCpuMs", cpu)
+                    .put("appProcessCpuPercentOneCore", 100.0 * cpu / elapsed.coerceAtLeast(1))
+                    .put("requestedResidentCap", 8).put("effectiveResidentCap", main { engine.resourceGuidance.residentCap })
+                    .put("measuredPressure", main { engine.adaptiveState.pressure.name }))
+                record("matched_profile_matrix", JSONObject().put("status", "running").put("samples", samples))
+            }
+        }
+        record("matched_profile_matrix", JSONObject().put("status", "passed").put("samples", samples)
+            .put("stores", JSONArray(STORES)).put("tabLocalSessionStorage", true)
+            .put("scope", "Same fixture, cap, counts and switch workload in one process; shared Default then independent. Warm caches, retained profile metadata and process ordering remain, so this is measured scenario evidence rather than a universal memory multiplier. CPU excludes renderer processes. Gated panes are reported, not counted as opened."))
+    }
+
+    @Test fun syntheticServerLoginAndLogoutRespectIndependentAndExplicitSharedSessions() {
+        assertTrue("Owned HTTPS fixture trust must be explicitly opted in for this lane", BuildConfig.WUT_NETWORK_FIXTURES)
+        record("synthetic_auth_isolation", JSONObject().put("status", "running"))
+        LocalProfileFixture().use { server ->
+            val a = open(server.pageUrl)
+            val b = open(server.pageUrl)
+            val sharedA = open(server.pageUrl, profile(a))
+            val default = open(server.pageUrl, DEFAULT_PROFILE)
+            val sharedDefault = open(server.pageUrl, DEFAULT_PROFILE)
+            val identities = mapOf(a to "owned-A-${UUID.randomUUID()}", b to "owned-B-${UUID.randomUUID()}",
+                default to "owned-Default-${UUID.randomUUID()}")
+            listOf(a, b, default).forEach { assertAuth(call(it, "window.profileFixture.whoami()"), null) }
+            val markers = identities.mapValues { (_, name) -> "marker-$name" }
+            identities.forEach { (id, account) ->
+                assertStored(call(id, "window.profileFixture.seed(${JSONObject.quote(markers.getValue(id))})"), markers.getValue(id))
+                assertAuth(call(id, "window.profileFixture.login(${JSONObject.quote(account)})"), account)
+                js(id, "window.profileFixture.setSession(${JSONObject.quote("session-$account")})")
+            }
+            assertAuth(call(sharedA, "window.profileFixture.whoami()"), identities.getValue(a))
+            assertAuth(call(sharedDefault, "window.profileFixture.whoami()"), identities.getValue(default))
+            assertStored(read(sharedA), markers.getValue(a))
+            assertStored(read(sharedDefault), markers.getValue(default))
+            assertTrue("Same-profile new tab has its own sessionStorage", read(sharedA).isNull("session"))
+            assertTrue(read(sharedDefault).isNull("session"))
+            val protectedIds = listOf(b, default, sharedDefault)
+            val documents = protectedIds.associateWith { js(it, "window.profileDocumentId") }
+            val views = main { protectedIds.associateWith { engine.webView(it) } }
+            val logout = call(a, "window.profileFixture.logout()")
+            assertTrue("Logout revokes the actual server-side session", logout.getBoolean("serverSessionRevoked"))
+            listOf(a, sharedA).forEach { assertAuth(call(it, "window.profileFixture.whoami()"), null) }
+            assertAuth(call(b, "window.profileFixture.whoami()"), identities.getValue(b))
+            listOf(default, sharedDefault).forEach { assertAuth(call(it, "window.profileFixture.whoami()"), identities.getValue(default)) }
+            protectedIds.forEach { id ->
+                assertSame(views[id], main { engine.webView(id) })
+                assertEquals(documents[id], js(id, "window.profileDocumentId"))
+            }
+            assertStored(read(a), markers.getValue(a))
+            assertStored(read(b), markers.getValue(b))
+            assertStored(read(default), markers.getValue(default))
+            val defaultLogout = call(sharedDefault, "window.profileFixture.logout()")
+            assertTrue(defaultLogout.getBoolean("serverSessionRevoked"))
+            listOf(default, sharedDefault).forEach { assertAuth(call(it, "window.profileFixture.whoami()"), null) }
+            assertAuth(call(b, "window.profileFixture.whoami()"), identities.getValue(b))
+            assertEquals("Only B's synthetic server session remains", 1, server.evidence().getInt("activeServerSessions"))
+            record("synthetic_auth_isolation", JSONObject().put("status", "passed")
+                .put("independentProfiles", JSONArray(listOf(profile(a), profile(b))))
+                .put("explicitSharedA", profile(sharedA)).put("explicitDefault", profile(default))
+                .put("sharedPositiveControls", 2).put("separateTabSessionStorage", true)
+                .put("aLogoutPreservesBAndDefault", true).put("defaultLogoutPreservesB", true)
+                .put("unaffectedViewsAndDocumentsRetained", true).put("server", server.evidence()))
+        }
+    }
+
+    @Test fun userGesturePopupSharesItsOpenerProfileAndKeepsTheRetainedLocation() {
+        assertTrue("Owned HTTPS fixture trust must be explicitly opted in", BuildConfig.WUT_NETWORK_FIXTURES)
+        record("popup_profile_sharing", JSONObject().put("status", "running"))
+        val configuration = Configurator.getInstance()
+        val originalIdleTimeout = configuration.waitForIdleTimeout
+        configuration.waitForIdleTimeout = 1000
+        try {
+            LocalProfileFixture().use { server ->
+                val opener = open(server.pageUrl)
+                val profileId = profile(opener)
+                val marker = "popup-marker-${UUID.randomUUID()}"
+                val account = "owned-popup-${UUID.randomUUID()}"
+                val initial = call(opener, "window.profileFixture.seed(${JSONObject.quote(marker)})")
+                assertStored(initial, marker)
+                assertAuth(call(opener, "window.profileFixture.login(${JSONObject.quote(account)})"), account)
+                js(opener, "window.profileFixture.setSession('opener-tab-local')")
+                main { assertTrue(engine.renameTab(opener, "Owned opener label")); engine.selectTab(opener) }
+                waitFor("Owned opener has completed loading and published its title") {
+                    main { engine.tab(opener)?.progress == 100 && engine.tab(opener)?.title == "Owned independent-session fixture" }
+                }
+                val openerView = main { requireNotNull(engine.webView(opener)) }
+                val openerDocument = js(opener, "window.profileDocumentId")
+                val retainedBefore = main { engine.profiles.single { it.id == profileId } }
+                assertEquals(server.pageUrl, retainedBefore.lastUrl)
+                val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+                val selector = By.pkg(context.packageName).text("Open owned popup")
+                waitFor("Actual owned HTML button is visible") { device.findObject(selector)?.visibleBounds?.let { it.width() > 0 && it.height() > 0 } == true }
+                val control = requireNotNull(device.findObject(selector))
+                val bounds = control.visibleBounds
+                device.dumpWindowHierarchy(File(context.filesDir, "independent-popup-before.xml"))
+                assertTrue(device.takeScreenshot(File(context.filesDir, "independent-popup-before.png")))
+                control.click() // Native UI tap supplies the real browser user gesture; no JavaScript click() shortcut.
+                waitFor("Browser accepted one owned popup linked to the opener") {
+                    main { engine.tabs.count { it.openerTabId == opener } == 1 }
+                }
+                val popup = main { engine.tabs.single { it.openerTabId == opener }.id }
+                ready(popup)
+                val popupUrl = server.pageUrl + "?popup=owned"
+                waitFor("Popup navigation and distinct page title completed") {
+                    main { engine.tab(popup)?.url == popupUrl && engine.tab(popup)?.title == "Owned independent-session popup" }
+                }
+                val popupNativeProfileId = profile(popup)
+                assertEquals(profileId, popupNativeProfileId)
+                assertEquals(opener, main { engine.tab(popup)?.openerTabId })
+                assertNotEquals(openerDocument, js(popup, "window.profileDocumentId"))
+                val popupRead = read(popup)
+                assertStored(popupRead, marker)
+                assertAuth(call(popup, "window.profileFixture.whoami()"), account)
+                js(popup, "window.profileFixture.setSession('popup-tab-local')")
+                assertEquals(JSONObject.quote("opener-tab-local"), js(opener, "sessionStorage.getItem('wut-profile-tab-session')"))
+                val retainedDuring = main { engine.profiles.single { it.id == profileId } }
+                assertEquals(retainedBefore.lastUrl, retainedDuring.lastUrl)
+                assertEquals(retainedBefore.lastTitle, retainedDuring.lastTitle)
+                assertEquals(retainedBefore.lastUserTitle, retainedDuring.lastUserTitle)
+                main { engine.persistNow() }
+                assertTrue(SessionStore(context).awaitIdle())
+                val savedPopup = SessionStore(context).load().tabs.single { it.id == popup }
+                assertEquals(profileId, savedPopup.profileId)
+                assertEquals(opener, savedPopup.openerTabId)
+                device.dumpWindowHierarchy(File(context.filesDir, "independent-popup-open.xml"))
+                assertTrue(device.takeScreenshot(File(context.filesDir, "independent-popup-open.png")))
+                main { requireNotNull(engine.webView(popup)).evaluateJavascript("window.close()", null) }
+                waitFor("Owned popup close removed only its tab") { main { engine.tab(popup) == null } }
+                assertSame(openerView, main { engine.webView(opener) })
+                assertEquals(openerDocument, js(opener, "window.profileDocumentId"))
+                val openerAfter = read(opener)
+                assertStored(openerAfter, marker)
+                assertAuth(call(opener, "window.profileFixture.whoami()"), account)
+                val retainedAfter = main { engine.profiles.single { it.id == profileId } }
+                assertEquals(retainedBefore.lastUrl, retainedAfter.lastUrl)
+                assertEquals(retainedBefore.lastTitle, retainedAfter.lastTitle)
+                assertEquals(retainedBefore.lastUserTitle, retainedAfter.lastUserTitle)
+                record("popup_profile_sharing", JSONObject().put("status", "passed").put("openerTabId", opener)
+                    .put("popupTabId", popup).put("openerProfileId", profileId).put("popupNativeProfileId", popupNativeProfileId)
+                    .put("realUserGesture", true).put("gestureMethod", "UiAutomator visible HTML button tap")
+                    .put("tapBounds", JSONArray(listOf(bounds.left, bounds.top, bounds.right, bounds.bottom)))
+                    .put("durableOpenerLink", true).put("popupReadback", popupRead).put("openerReadbackAfterClose", openerAfter)
+                    .put("popupRequestedUrl", popupUrl).put("retainedUrlBefore", retainedBefore.lastUrl)
+                    .put("retainedUrlDuringPopup", retainedDuring.lastUrl).put("retainedUrlAfterClose", retainedAfter.lastUrl)
+                    .put("retainedTitleAndLabelUnchanged", true).put("popupAuthShared", true)
+                    .put("tabLocalSessionChangesSeparate", true).put("popupClosedOpenerViewAndDocumentRetained", true)
+                    .put("captures", JSONArray(listOf("files/independent-popup-before.xml", "files/independent-popup-before.png",
+                        "files/independent-popup-open.xml", "files/independent-popup-open.png")))
+                    .put("server", server.evidence()))
+            }
+        } finally { configuration.waitForIdleTimeout = originalIdleTimeout }
+    }
+
+    @Test fun renameDuplicateCloseAndReopenPreserveTheExactRetainedProfile() {
+        record("retained_profile_lifecycle", JSONObject().put("status", "running"))
+        val a = open()
+        val b = open()
+        val profileA = profile(a)
+        val profileB = profile(b)
+        val markerA = "retained-A-${UUID.randomUUID()}"
+        val markerB = "retained-B-${UUID.randomUUID()}"
+        assertStored(call(a, "window.profileFixture.seed(${JSONObject.quote(markerA)})"), markerA)
+        assertStored(call(b, "window.profileFixture.seed(${JSONObject.quote(markerB)})"), markerB)
+        js(a, "window.profileFixture.setSession('original-tab-only')")
+        val originalView = main { engine.webView(a) }
+        val originalDocument = js(a, "window.profileDocumentId")
+        val bView = main { engine.webView(b) }
+        val bDocument = js(b, "window.profileDocumentId")
+        main { engine.renameProfile(profileA, "Owned retained A"); assertTrue(engine.renameTab(a, "Owned manual label")) }
+        js(a, "document.title='Updated owned page title'; true")
+        waitFor("Website title callback arrived") { main { engine.tab(a)?.title == "Updated owned page title" } }
+        assertEquals("Owned manual label", main { engine.tab(a)?.displayTitle })
+        assertEquals(a, main { engine.reopenProfile(profileA) })
+        assertSame(originalView, main { engine.webView(a) })
+        assertEquals(originalDocument, js(a, "window.profileDocumentId"))
+        main { assertTrue(engine.renameTab(a, "   ")) }
+        assertNull(main { engine.tab(a)?.userTitle })
+        assertEquals("Updated owned page title", main { engine.tab(a)?.displayTitle })
+        main { assertTrue(engine.renameTab(a, "Owned manual label")) }
+        val duplicate = main { requireNotNull(engine.duplicateTab(a)) }
+        ready(duplicate)
+        assertNotEquals(profileA, profile(duplicate))
+        assertNotEquals(profileB, profile(duplicate))
+        assertEquals("Owned manual label", main { engine.tab(duplicate)?.userTitle })
+        assertEmpty(read(duplicate))
+        main { assertTrue(engine.closeTab(duplicate, confirmed = true)); assertTrue(engine.closeTab(a, confirmed = true)) }
+        assertTrue(SessionStore(context).awaitIdle())
+        val closed = SessionStore(context).load()
+        assertFalse(closed.tabs.any { it.id == a })
+        val retained = closed.profiles.first { it.id == profileA }
+        assertEquals("Owned retained A", retained.name)
+        assertEquals(FIXTURE, retained.lastUrl)
+        assertEquals("Owned manual label", retained.lastUserTitle)
+        val reopened = main { requireNotNull(engine.reopenProfile(profileA)) }
+        assertNotEquals(a, reopened)
+        ready(reopened)
+        assertEquals(profileA, profile(reopened))
+        assertEquals("Owned manual label", main { engine.tab(reopened)?.userTitle })
+        assertNotEquals(originalDocument, js(reopened, "window.profileDocumentId"))
+        val reopenedRead = read(reopened)
+        assertStored(reopenedRead, markerA)
+        assertTrue("Closing and opening a new tab does not copy tab-local sessionStorage", reopenedRead.isNull("session"))
+        assertSame(bView, main { engine.webView(b) })
+        assertEquals(bDocument, js(b, "window.profileDocumentId"))
+        assertStored(read(b), markerB)
+        main { engine.persistNow() }
+        assertTrue(SessionStore(context).awaitIdle())
+        scenario.recreate()
+        scenario.onActivity { engine = it.engine }
+        waitFor("Recreated engine ready") { main { engine.sessionReady && engine.networkReady } }
+        main { engine.selectTab(reopened) }
+        ready(reopened)
+        assertEquals(profileA, profile(reopened))
+        assertEquals("Owned manual label", main { engine.tab(reopened)?.userTitle })
+        assertEquals("Owned retained A", main { engine.profiles.first { it.id == profileA }.name })
+        assertStored(read(reopened), markerA)
+        record("retained_profile_lifecycle", JSONObject().put("status", "passed").put("profileId", profileA)
+            .put("originalTabId", a).put("reopenedTabId", reopened).put("newTabLocalSessionEmpty", true)
+            .put("duplicateProfileFresh", true).put("manualLabelOverridesWebsiteTitle", true)
+            .put("blankRenameRestoresWebsiteTitle", true).put("activityRecreationPreservedExactProfile", true)
+            .put("unaffectedProfileId", profileB).put("unaffectedDocumentRetainedDuringCloseReopen", true)
+            .put("scope", "Real WebView close/reopen and Activity recreation; separate host phases establish fresh-process and install-r behavior"))
+    }
+
+    @Test fun independentGameDocumentsSurviveCriticalPolicyAndOrdinaryReloadKeepsItsProfile() {
+        record("independent_game_protection", JSONObject().put("status", "running"))
+        val visible = open()
+        main { assertTrue(engine.closeTab(seed, confirmed = true)) }
+        val backgroundGame = open()
+        val ordinary = open(isGame = false)
+        val ids = listOf(visible, backgroundGame, ordinary)
+        val markers = ids.associateWith { "protected-${UUID.randomUUID()}" }
+        ids.forEach { assertStored(call(it, "window.profileFixture.seed(${JSONObject.quote(markers.getValue(it))})"), markers.getValue(it)) }
+        val profiles = ids.associateWith(::profile)
+        val views = main { ids.associateWith { engine.webView(it) } }
+        val documents = ids.associateWith { js(it, "window.profileDocumentId") }
+        val beforeMemory = ProfileProcessMetrics(context).capture("game-protection-before")
+        main {
+            engine.togglePin(ordinary)
+            engine.toggleKeepAlive(ordinary)
+            engine.selectTab(visible)
+            val past = System.currentTimeMillis() - 120_000
+            engine.tabs.indices.forEach { index ->
+                val tab = engine.tabs[index]
+                if (tab.id !in engine.visibleIds) engine.tabs[index] = tab.copy(lastSelectedAt = past)
+            }
+            val measured = engine.adaptiveState
+            engine.applyAdaptivePolicyForTesting(measured.copy(pressure = PressureLevel.CRITICAL,
+                recommendedResidentCap = 1, suggestedMaxVisiblePanes = 1))
+            assertSame("Injected policy must not replace measured UI state", measured, engine.adaptiveState)
+            assertNull(engine.webView(ordinary))
+            assertEquals(TabLifecycle.Unloaded, engine.tab(ordinary)?.state)
+            assertEquals(profiles.getValue(ordinary), engine.tab(ordinary)?.profileId)
+            assertTrue(ordinary in engine.deferredTabs)
+            listOf(visible, backgroundGame).forEach { assertSame(views[it], engine.webView(it)) }
+            repeat(3) {
+                engine.applyAdaptivePolicyForTesting(measured.copy(pressure = PressureLevel.NORMAL,
+                    recommendedResidentCap = 8, suggestedMaxVisiblePanes = 4))
+            }
+            assertEquals(2, engine.webViewCount)
+            assertNull(engine.webView(ordinary))
+        }
+        listOf(visible, backgroundGame).forEach { id ->
+            assertEquals(documents[id], js(id, "window.profileDocumentId"))
+            assertStored(read(id), markers.getValue(id))
+        }
+        val afterMemory = ProfileProcessMetrics(context).capture("game-protection-after")
+        main { assertTrue("Ordinary tab requires an explicit admitted reload", engine.loadDeferredTab(ordinary)) }
+        ready(ordinary)
+        assertEquals(profiles.getValue(ordinary), profile(ordinary))
+        assertStored(read(ordinary), markers.getValue(ordinary))
+        record("independent_game_protection", JSONObject().put("status", "passed")
+            .put("protectedProfiles", JSONArray(listOf(profiles.getValue(visible), profiles.getValue(backgroundGame))))
+            .put("ordinaryProfile", profiles.getValue(ordinary)).put("protectedViewsAndDocumentsRetained", 2)
+            .put("ordinaryPinnedKeepAliveReclaimed", true).put("automaticReloadsAfterRecovery", 0)
+            .put("ordinaryExplicitReloadRetainedAllStores", true).put("beforeMemory", beforeMemory).put("afterMemory", afterMemory)
+            .put("scope", "Injected critical policy with actual native lifecycle and five-store readbacks; no actual OS low-memory-kill or real game performance claim"))
+    }
+
+    private fun open(url: String = FIXTURE, profileId: String? = null, isGame: Boolean = true): String {
+        val id = main { engine.addTab(url, profileId, isGame = isGame) }
+        assertTrue("Tab creation accepted", id.isNotEmpty())
+        ready(id)
+        return id
+    }
+
+    private fun profile(id: String): String = main {
+        val expected = requireNotNull(engine.tab(id)).profileId
+        assertEquals("Native WebView must use its exact durable profile", expected,
+            WebViewCompat.getProfile(requireNotNull(engine.webView(id))).name)
+        expected
+    }
+
+    private fun ready(id: String) {
+        waitFor("Tab $id reached its durable mapping checkpoint") { main { engine.tab(id) != null && id !in engine.pendingTabIds } }
+        waitFor("View $id admitted and restored") { main { engine.webView(id) != null && id !in engine.restoringTabIds } }
+        waitFor("Owned profile fixture ready in $id") { js(id, "window.profileFixtureReady === true") == "true" }
+    }
+
+    private fun read(id: String) = call(id, "window.profileFixture.read()")
+
+    private fun assertStored(data: JSONObject, marker: String) {
+        STORES.forEach { key -> assertEquals("Exact owned value in $key", marker, data.getString(key)) }
+        val worker = data.getJSONObject("worker")
+        assertTrue(worker.getBoolean("registered"))
+        assertTrue(worker.getBoolean("controlling"))
+        assertTrue(worker.getBoolean("fetchHandled"))
+        val challenge = worker.getString("challenge")
+        assertEquals(challenge, worker.getString("replyChallenge"))
+        assertTrue("Every asserted SW fetch uses a fresh challenge", challenges.add(challenge))
+        assertEquals(marker, worker.getString("indexedMarker"))
+        assertEquals(marker, worker.getString("cacheMarker"))
+        assertTrue(worker.getString("scope").endsWith("/test/profiles/"))
+        assertTrue(worker.getString("scriptUrl").endsWith("/test/profiles/sw.js"))
+    }
+
+    private fun assertEmpty(data: JSONObject) {
+        STORES.forEach { key -> assertTrue("Fresh profile has explicit null $key", data.has(key) && data.isNull(key)) }
+        assertFalse(data.getJSONObject("worker").getBoolean("registered"))
+        assertFalse(data.getJSONObject("worker").getBoolean("fetchHandled"))
+    }
+
+    private fun assertAuth(data: JSONObject, account: String?) {
+        assertEquals(account != null, data.getBoolean("authenticated"))
+        assertEquals(if (account == null) 401 else 200, data.getInt("httpStatus"))
+        if (account == null) assertTrue(data.has("account") && data.isNull("account")) else assertEquals(account, data.getString("account"))
+        assertTrue("HttpOnly synthetic session cookie is unavailable to page script", data.getBoolean("httpOnlyCookieHiddenFromDocument"))
+    }
+
+    private fun call(id: String, expression: String): JSONObject {
+        js(id, "window.__profileTestCall={done:false}; Promise.resolve().then(()=>$expression).then(value=>window.__profileTestCall={done:true,value},error=>window.__profileTestCall={done:true,error:String(error)}); 'started'")
+        waitFor("Owned asynchronous fixture result in $id") { js(id, "window.__profileTestCall.done") == "true" }
+        val result = JSONObject(js(id, "window.__profileTestCall"))
+        assertFalse(result.toString(), result.has("error"))
+        return result.getJSONObject("value")
+    }
+
+    private fun js(id: String, expression: String): String {
+        val result = AtomicReference<String>()
+        val done = CountDownLatch(1)
+        main { requireNotNull(engine.webView(id)).evaluateJavascript(expression) { result.set(it); done.countDown() } }
+        assertTrue("JavaScript callback timed out for $id", done.await(10, TimeUnit.SECONDS))
+        return result.get()
+    }
+
+    private fun waitFor(description: String, check: () -> Boolean) {
+        val deadline = SystemClock.elapsedRealtime() + 45_000
+        while (SystemClock.elapsedRealtime() < deadline) {
+            if (check()) return
+            SystemClock.sleep(100)
+        }
+        fail(description)
+    }
+
+    private fun <T> main(block: () -> T): T {
+        val result = AtomicReference<T>()
+        val error = AtomicReference<Throwable?>()
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            try { result.set(block()) } catch (failure: Throwable) { error.set(failure) }
+        }
+        error.get()?.let { throw it }
+        return result.get()
+    }
+
+    private fun record(name: String, data: JSONObject) {
+        val file = File(context.filesDir, "independent-session-evidence.json")
+        val all = runCatching { JSONObject(file.readText()) }.getOrDefault(JSONObject())
+        data.put("timestampEpochMs", System.currentTimeMillis()).put("sdk", android.os.Build.VERSION.SDK_INT)
+            .put("device", android.os.Build.MODEL).put("webViewVersion", main { engine.webViewVersion })
+            .put("fixtureUrl", FIXTURE).put("requiredMultiProfileObserved", main { engine.multiProfileSupported })
+        all.put(name, data)
+        file.writeText(all.toString(2))
+    }
+
+    companion object {
+        const val FIXTURE = "https://appassets.androidplatform.net/test/profiles/index.html"
+        private val STORES = listOf("cookie", "local", "indexed", "cache", "serviceWorker")
+    }
+}

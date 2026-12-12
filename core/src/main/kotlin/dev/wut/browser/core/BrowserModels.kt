@@ -32,12 +32,37 @@ data class BrowserTab(
     val lastSelectedAt: Long = System.currentTimeMillis(),
     val error: String? = null,
     val isGame: Boolean = isKnownGameUrl(url),
-)
+    /** A user label is independent from the title supplied by the current website. */
+    val userTitle: String? = null,
+    /** Popups share their opener's profile and do not replace its retained reopening address. */
+    val openerTabId: String? = null,
+) {
+    val displayTitle: String get() = userTitle?.takeIf { it.isNotBlank() } ?: title
+}
 
 data class BrowserProfile(
     val id: String = DEFAULT_PROFILE,
     val name: String = "Default",
     val colorArgb: Long = 0xFF8576FF,
+    val lastUrl: String = WOLVESVILLE_URL,
+    val lastTitle: String = "Wolvesville",
+    val lastUserTitle: String? = null,
+)
+
+enum class ProfileOperationKind { CLEAR, DELETE }
+enum class ProfileOperationStatus { SAVING, CLEARING, FINALIZING, PENDING_RESTART, UNSUPPORTED, FAILED }
+
+/** An exact-ID journal entry. A missing registry row never authorizes deleting other native profiles. */
+data class ProfileOperation(
+    val profileId: String,
+    val profileName: String,
+    val kind: ProfileOperationKind,
+    val token: String = UUID.randomUUID().toString(),
+    val status: ProfileOperationStatus = ProfileOperationStatus.SAVING,
+    val nativeComplete: Boolean = false,
+    val error: String? = null,
+    /** Exact app-owned history files to retire; never inferred by scanning a directory. */
+    val affectedTabIds: List<String> = emptyList(),
 )
 
 data class Favorite(
@@ -66,6 +91,7 @@ data class BrowserSnapshot(
     val favorites: List<Favorite> = listOf(Favorite(id = "wolvesville", name = "Wolvesville", url = WOLVESVILLE_URL)),
     val settings: BrowserSettings = BrowserSettings(),
     val selectedTabId: String? = null,
+    val profileOperations: List<ProfileOperation> = emptyList(),
 )
 
 data class RendererEvent(val tabId: String, val timestamp: Long, val crashed: Boolean, val detail: String)

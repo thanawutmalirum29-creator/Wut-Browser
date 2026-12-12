@@ -3,7 +3,7 @@ set -euo pipefail
 
 # Run only on a disposable test device. All existing evidence must be copied before this
 # script resets these two application packages; no other device packages or files are reset.
-baseline_sha=33e56de09b5e8bc87579efe39e6ad55034e1d5b6
+baseline_sha=a3e712cb0b453e82c5f61dc9fef2f998c54c7012
 evidence_dir="$PWD/evidence/source-migration"
 input_dir="$PWD/app/build/source-migration-input"
 temp_dir=$(mktemp -d)
@@ -52,14 +52,14 @@ before=signer('baseline-apk-signature.txt'); after=signer('network-apk-signature
 assert before==after, 'Baseline and network APKs must use the same debug signing certificate'
 old=json.loads((out/'baseline-apk-metadata.json').read_text())['elements'][0]
 new=json.loads((out/'network-apk-metadata.json').read_text())['elements'][0]
-assert old['versionCode']==2 and old['versionName']=='0.1.1', old
-assert new['versionCode']==3 and new['versionName']=='0.1.2', new
+assert old['versionCode']==3 and old['versionName']=='0.1.2', old
+assert new['versionCode']==4 and new['versionName']=='0.1.3', new
 record={'baselineSource':sys.argv[2], 'networkSource':sys.argv[3],
         'baselineApkSha256':hashlib.sha256(Path(sys.argv[4]).read_bytes()).hexdigest(),
         'networkApkSha256':hashlib.sha256(Path(sys.argv[5]).read_bytes()).hexdigest(),
         'matchingDebugSignerSha256':before, 'beforeVersionCode':old['versionCode'],
         'afterVersionCode':new['versionCode'], 'timestampEpochMs':int(time.time()*1000),
-        'scope':'Published adaptive v0.1.1 source to network v0.1.2 install-r; disposable test data only',
+        'scope':'Published Network Mode v0.1.2 source to Independent Sessions v0.1.3 install-r; disposable test data only',
         'currentAppTestTrust':'Explicit loopback-only debug fixture configuration; released APK uses platform trust',
         'baselineProductionAndTestSourcesUnmodified':True,
         'seedDurabilityProbe':{'liveFixtureSettleMs':10000, 'runnerDelayArgumentMs':30000,

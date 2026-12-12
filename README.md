@@ -6,7 +6,7 @@ Wut Browser uses Kotlin, Jetpack Compose, Android System WebView and AndroidX We
 
 The first target game is **Wolvesville**. The starting address is [`https://www.wolvesville.com/?play`](https://www.wolvesville.com/?play), reached through the official site's Play in browser control. Wut Browser is an independent project and is not affiliated with or endorsed by Wolvesville.
 
-**Version:** `0.1.2` · **Application ID:** `dev.wut.browser` · **Minimum Android:** 8.0 / API 26
+**Development version:** `0.1.3` (release acceptance pending; published downloads are listed below) · **Application ID:** `dev.wut.browser` · **Minimum Android:** 8.0 / API 26
 
 [Releases and APK downloads](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases) · [Build and device test runs](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions) · [Test results](docs/TEST_RESULTS.md) · [Known limitations](docs/LIMITATIONS.md)
 
@@ -27,7 +27,7 @@ The first target game is **Wolvesville**. The starting address is [`https://www.
 1. เปิดหน้า **Releases** ดาวน์โหลด APK และอ่านชนิดการเซ็นไฟล์กับข้อจำกัดของรุ่นนั้นก่อนติดตั้ง อนุญาตการติดตั้งจากแหล่งนี้เมื่อ Android ถาม
 2. เปิด Wut Browser เพื่อเข้าหน้าเล่น Wolvesville ใช้ช่องทางเข้าสู่ระบบที่เว็บไซต์รองรับ การเข้าสู่ระบบผ่านเบราว์เซอร์ภายนอกจะไม่ย้ายคุกกี้กลับเข้าโปรไฟล์ Wut โดยอัตโนมัติ
 3. กด **+** เพื่อเปิดแท็บใหม่ กดค้างบนแท็บเพื่อทำสำเนา ปักหมุด ย้าย เปลี่ยนโปรไฟล์ หรือจัดการทรัพยากร
-4. เปิด **เมนู → โปรไฟล์เบราว์เซอร์** เพื่อสร้างโปรไฟล์แยก หาก WebView ในเครื่องไม่รองรับ แอปจะแสดงข้อจำกัดและใช้ได้เฉพาะโปรไฟล์เริ่มต้น
+4. แท็บใหม่ใช้โปรไฟล์อิสระเป็นค่าเริ่มต้นเมื่อ WebView รองรับ เปิด **เมนู → โปรไฟล์เบราว์เซอร์** เพื่อตั้งชื่อ เปิดโปรไฟล์ที่ปิดเก็บไว้ หรือล้าง/ลบเฉพาะโปรไฟล์ การปิดแท็บเก็บข้อมูลโปรไฟล์ไว้; หน้าต่างย่อยของเว็บไซต์ใช้โปรไฟล์ของแท็บต้นทาง หากไม่รองรับ แอปแสดงข้อจำกัดและให้เลือก Default ร่วมกันโดยตรง
 5. ใช้ **แบ่งหน้าจอ** เพื่อเลือกสองแท็บ หรือสี่แท็บบนจอใหญ่ที่ผ่านเงื่อนไขหน่วยความจำ ลากตัวแบ่งเพื่อปรับขนาด แตะหน้าต่างเพื่อเลือกควบคุม
 6. เข้า **โหมดเกม** เพื่อซ่อนเครื่องมือ ลากปุ่ม **W** เพื่อย้ายตำแหน่ง และแตะเพื่อกลับสู่เบราว์เซอร์ ปัดแถบเล็กด้านล่างเพื่อสลับแท็บ
 
@@ -42,7 +42,7 @@ The first target game is **Wolvesville**. The starting address is [`https://www.
 | Websites | HTTPS navigation, editable/reorderable favorites, JavaScript and DOM storage enabled, user-initiated popups, upload picker and explicit permission prompts |
 | Network | Android system routing/VPN; feature-gated app-wide authorized HTTP proxy; on-demand bounded DNS/TCP/CONNECT/TLS diagnostics; scoped WebView error reporting |
 | Tabs | Multiple live WebViews; switching and resizing reuse existing instances; duplicate, pin, reorder, close protection, last-session metadata and navigation-history restoration |
-| Profiles | Real `ProfileStore` / `WebViewCompat.setProfile` isolation behind `MULTI_PROFILE`; profile name/color; same-profile sharing; supported per-profile clearing and deferred deletion |
+| Profiles | Independent new tabs behind `MULTI_PROFILE`; durable tab/profile mapping; rename and reopen retained profiles; intentional same-profile/popup sharing; scoped clearing and exact pending deletion with honest capability gating |
 | Split view | Two panes on phones/tablets; four panes on qualifying large screens; draggable proportions, pane focus, tab selection and expand-to-single-pane |
 | Gaming mode | Compact movable return control, optional screen-awake setting, orientation preference, bottom-handle tab gesture and keyboard shortcuts |
 | Resources | Active / Background / Suspended / Unloaded / Disconnected states, five resource modes with AUTO default, thermal/RAM adaptation, lazy resident views, protected game tabs and explicit renderer recovery |
@@ -96,7 +96,7 @@ See [TEST_PLAN.md](docs/TEST_PLAN.md) for precise acceptance checks and [TEST_RE
 
 ## Continuous integration and signing
 
-`.github/workflows/ci.yml` runs unit tests, lint, debug APK assembly and a controlled Android emulator test job. It retains reports and explicitly labelled debug APK artifacts.
+`.github/workflows/ci.yml` runs unit tests, lint, debug APK assembly, the full canonical API37.0 emulator suite with required real profile capabilities, and a focused API35 regression lane. Web-only changes are excluded from Android automatic CI. It retains reports and explicitly labelled debug APK artifacts.
 
 `.github/workflows/release.yml` builds a version tag using a dedicated signing key supplied through **GitHub Secrets**. It refuses to publish when signing secrets are absent. See [UPDATES.md](docs/UPDATES.md) for exact secret names, verification rules and release instructions. No signing key or password belongs in the repository.
 
@@ -119,6 +119,8 @@ WebView forwards ordinary mouse, keyboard and touch events to the site. Game-spe
 
 ## Documentation
 
+- [Independent Sessions and evidence requirements](docs/INDEPENDENT_SESSIONS.md)
+- [Thai project handoff and release status](PROJECT_STATUS.md)
 - [Architecture and lifecycle](docs/ARCHITECTURE.md)
 - [Security and data boundaries](docs/SECURITY.md)
 - [Limitations and unverified behavior](docs/LIMITATIONS.md)

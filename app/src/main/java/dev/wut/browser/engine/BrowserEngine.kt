@@ -58,6 +58,9 @@ import dev.wut.browser.core.NetworkMode
 import dev.wut.browser.core.NetworkPolicy
 import dev.wut.browser.core.NetworkSettings
 import dev.wut.browser.core.PressureLevel
+import dev.wut.browser.core.ProfileOperation
+import dev.wut.browser.core.ProfileOperationKind
+import dev.wut.browser.core.ProfileOperationStatus
 import dev.wut.browser.core.RendererEvent
 import dev.wut.browser.core.ResourcePolicy
 import dev.wut.browser.core.ResourceGuidance
@@ -74,6 +77,7 @@ import dev.wut.browser.network.WebViewNetworkController
 import dev.wut.browser.network.WebViewNetworkIssue
 import dev.wut.browser.network.WebViewNetworkState
 import java.net.URI
+import java.lang.ref.WeakReference
 import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.Executors
@@ -98,12 +102,13 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     var webViewCount by mutableStateOf(0); private set
     var notice by mutableStateOf<String?>(null); private set
     var sessionReady by mutableStateOf(false); private set
+    var startupFailureReason by mutableStateOf<String?>(null); private set
     var networkState by mutableStateOf(WebViewNetworkState()); private set
     private var networkConfigurationPending by mutableStateOf(true)
     // Process-wide proxy observations cannot prove that this engine saved its configuration.
     // Keep that local durability decision independent from the controller's mutable status.
     private var durableNetworkConfiguration by mutableStateOf(false)
-    val networkReady: Boolean get() = sessionReady && !disposed && durableNetworkConfiguration && !networkConfigurationPending &&
+    val networkReady: Boolean get() = usable() && durableNetworkConfiguration && !networkConfigurationPending &&
         networkState.status == NetworkApplyStatus.READY && networkState.applied == settings.network
     val appliedNetworkRoute: AppliedNetworkRoute? get() = if (networkReady)
         networkState.applied?.let { AppliedNetworkRoute(it, networkState.revision) } else null
@@ -115,6 +120,14 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     var lastResourceAction by mutableStateOf<String?>(null); private set
     val deferredTabs = mutableStateMapOf<String, String>()
     var restoringTabIds by mutableStateOf<Set<String>>(emptySet()); private set
+    /** No native profile or WebView is created while its tab/profile mapping is unacknowledged. */
+    var pendingTabIds by mutableStateOf<Set<String>>(emptySet()); private set
+    var failedPendingTabIds by mutableStateOf<Set<String>>(emptySet()); private set
+    var profileOperationStates by mutableStateOf<Map<String, ProfileOperation>>(emptyMap()); private set
+    val clearingProfileIds: Set<String> get() = profileOperationStates.values
+        .filter { it.kind == ProfileOperationKind.CLEAR }.map { it.profileId }.toSet()
+    val pendingProfileDeletionIds: Set<String> get() = profileOperationStates.values
+        .filter { it.kind == ProfileOperationKind.DELETE }.map { it.profileId }.toSet()
     var savingForExternal by mutableStateOf(false); private set
     var host: BrowserHost? = null
     val multiProfileSupported = supports(WebViewFeature.MULTI_PROFILE)
@@ -127,7 +140,16 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     private val handler = Handler(Looper.getMainLooper())
     private var foreground = true
     private var disposed = false
-    private val clearingProfiles = mutableSetOf<String>()
+    private var ownsSession = false
+    private val pendingTabTokens = mutableMapOf<String, String>()
+    private val requestedTabLoads = mutableSetOf<String>()
+    private data class PendingPopup(val openerId: String, val openerView: WebView, val message: Message)
+    private val pendingPopups = mutableMapOf<String, PendingPopup>()
+    private val operationJournal = linkedMapOf<String, ProfileOperation>()
+    private val operationSubscriptions = mutableMapOf<String, () -> Unit>()
+    private val operationCallbacks = mutableMapOf<String, (Boolean) -> Unit>()
+    private val operationTimeouts = mutableMapOf<String, Runnable>()
+    private val operationCheckpoints = mutableSetOf<String>()
     private val managedServiceWorkers = mutableSetOf<String>()
     private val dialogs = mutableSetOf<AlertDialog>()
     private val policySuspendedIds = mutableSetOf<String>()
@@ -143,7 +165,6 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     private val checkpointBusy = AtomicBoolean(false)
     private var lastDurableCheckpointAt = 0L
     private var lastCriticalMetadataCheckpointAt: Long? = null
-    private var pendingProfileDeletionIds = emptySet<String>()
     private val checkpointExecutor = Executors.newSingleThreadExecutor { task ->
         Thread(task, "Wut-cookie-checkpoint").apply { isDaemon = true }
     }
@@ -171,24 +192,53 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
 
     init {
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
-        stopObservingNetwork = WebViewNetworkController.observe { if (!disposed) networkState = it }
-        store.onStorageError = { if (!disposed) message(it) }
-        processPendingProfileDeletions {
+        ownsSession = SessionEngineOwner.claim(store.coordinationKey, this)
+        if (!ownsSession) {
+            // Two Activity instances must not write competing snapshots or continue using a
+            // profile while its other owner clears it. Preserve the existing owner's game.
+            sessionReady = true
+            networkConfigurationPending = false
+            networkState = WebViewNetworkState(status = NetworkApplyStatus.BLOCKED,
+                message = "Another browser window owns this session. Return to that window. / มีหน้าต่างเบราว์เซอร์อื่นใช้เซสชันนี้อยู่ กรุณากลับไปที่หน้าต่างนั้น")
+            startupFailureReason = networkState.message
+            notice = networkState.message
+        } else {
+            stopObservingNetwork = WebViewNetworkController.observe { if (!disposed) networkState = it }
+            store.onStorageError = { if (!disposed) message(it) }
             store.loadAsync { snapshot ->
                 if (!disposed) {
-                    settings = if (store.snapshotReadable) snapshot.settings else snapshot.settings.copy(
-                        network = NetworkSettings(mode = NetworkMode.UNAVAILABLE))
+                    if (!store.snapshotReadable) {
+                        settings = snapshot.settings.copy(network = NetworkSettings(mode = NetworkMode.UNAVAILABLE))
+                        sessionReady = true
+                        networkConfigurationPending = false
+                        networkState = WebViewNetworkState(status = NetworkApplyStatus.BLOCKED,
+                            message = store.storageError ?: "Session storage is unavailable. / ไม่สามารถอ่านข้อมูลเซสชัน")
+                        startupFailureReason = networkState.message
+                        message(networkState.message)
+                        return@loadAsync
+                    }
+                    settings = snapshot.settings
                     profiles.addAll(snapshot.profiles.ifEmpty { listOf(BrowserProfile()) })
                     if (profiles.none { it.id == DEFAULT_PROFILE }) profiles.add(0, BrowserProfile())
+                    snapshot.profileOperations.forEach(::putProfileOperation)
                     favorites.addAll(snapshot.favorites)
-                    tabs.addAll(snapshot.tabs.map { it.copy(state = TabLifecycle.Unloaded, progress = 0, error = null) })
-                    if (tabs.isEmpty()) tabs.add(BrowserTab())
+                    tabs.addAll(snapshot.tabs.map { tab ->
+                        val unavailable = profiles.none { it.id == tab.profileId } || (tab.profileId != DEFAULT_PROFILE && !multiProfileSupported)
+                        tab.copy(state = if (unavailable) TabLifecycle.Disconnected else TabLifecycle.Unloaded, progress = 0,
+                            error = if (unavailable) "The saved profile is unavailable. Its ID was preserved; no replacement session was opened. / โปรไฟล์ที่บันทึกไว้ไม่พร้อมใช้งาน คงรหัสเดิมไว้และไม่ได้เปิดเซสชันอื่นแทน" else null)
+                    })
+                    tabs.forEach { tab -> tab.openerTabId?.let { popupOpeners[tab.id] = it } }
+                    sessionReady = true
+                    val bootstrap = ensureTabRecord()
                     selectedId = snapshot.selectedTabId?.takeIf { id -> tabs.any { it.id == id } } ?: tabs.first().id
                     visibleIds = setOfNotNull(selectedId)
                     tabs.filter { it.id != selectedId }.forEach {
                         deferredTabs[it.id] = "Restored tab metadata. Select this tab to load it. / คืนรายการแท็บแล้ว เลือกแท็บเพื่อโหลด"
                     }
-                    sessionReady = true
+                    // Migration has already checkpointed the combined journal and removed
+                    // retired references. Resolve only exact recorded IDs before any view loads.
+                    profileOperationStates.values.toList().forEach { checkpointProfileOperation(it) }
+                    if (bootstrap != null) checkpointTab(bootstrap.id, requestLoad = true)
                     applyNetworkConfiguration(settings.network, saveAfterAcknowledgement = false)
                     if (foreground) adaptiveManager.start()
                     store.storageError?.let { message(it) }
@@ -266,16 +316,96 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         }
     }
 
-    fun addTab(url: String = WOLVESVILLE_URL, profileId: String = DEFAULT_PROFILE, isGame: Boolean? = null, select: Boolean = true): String {
+    /** null allocates an independent profile; a non-null ID is an explicit shared-session choice. */
+    fun addTab(url: String = WOLVESVILLE_URL, profileId: String? = null, isGame: Boolean? = null, select: Boolean = true): String {
         if (!usable()) return ""
-        val safeUrl = normalizeUrl(url) ?: WOLVESVILLE_URL
-        val record = BrowserTab(url = safeUrl, title = Uri.parse(safeUrl).host ?: "New tab", profileId = profileId)
+        val safeUrl = normalizeUrl(url) ?: run { message("Only HTTPS website URLs are supported. / รองรับเฉพาะ URL เว็บไซต์ HTTPS"); return "" }
+        val profile = if (profileId == null) {
+            if (!multiProfileSupported) { independentProfileUnavailable(); return "" }
+            reserveProfile(nextSessionName(), lastUrl = safeUrl)
+        } else {
+            if (!canUseProfile(profileId)) return ""
+            profiles.first { it.id == profileId }
+        }
+        val record = BrowserTab(url = safeUrl, title = Uri.parse(safeUrl).host ?: "New tab", profileId = profile.id)
             .let { if (isGame == null) it else it.copy(isGame = isGame) }
+        addTabRecord(record, select)
+        return record.id
+    }
+
+    private fun addTabRecord(record: BrowserTab, select: Boolean) {
         tabs.add(record)
+        rememberProfileLocation(record)
+        pendingTabIds = pendingTabIds + record.id
         if (select) selectTab(record.id)
         else deferredTabs[record.id] = "Not loaded yet. Select this tab to open it. / ยังไม่โหลด เลือกแท็บเพื่อเปิด"
-        persistSoon()
-        return record.id
+        checkpointTab(record.id, requestLoad = select)
+    }
+
+    /** Reserve metadata only. The provider first sees this ID after a tab mapping is durable. */
+    private fun reserveProfile(name: String, colorArgb: Long = 0xFF8576FF, lastUrl: String = WOLVESVILLE_URL): BrowserProfile {
+        var id: String
+        do { id = "wut_" + UUID.randomUUID().toString().replace("-", "") }
+        while (profiles.any { it.id == id } || id in profileOperationStates)
+        return BrowserProfile(id, name.trim().take(160).ifEmpty { nextSessionName() }, colorArgb,
+            lastUrl = lastUrl, lastTitle = Uri.parse(lastUrl).host ?: "New tab").also(profiles::add)
+    }
+
+    private fun nextSessionName(): String = if (settings.language == "th") "เซสชัน ${profiles.count { it.id != DEFAULT_PROFILE } + 1}"
+        else "Session ${profiles.count { it.id != DEFAULT_PROFILE } + 1}"
+
+    /** The first/last-tab bootstrap is independent when supported; unsupported first use stays usable. */
+    private fun ensureTabRecord(): BrowserTab? {
+        if (tabs.isNotEmpty()) return null
+        val profile = if (multiProfileSupported) reserveProfile(nextSessionName()) else profiles.first { it.id == DEFAULT_PROFILE }
+        val record = BrowserTab(profileId = profile.id)
+        tabs.add(record)
+        pendingTabIds = pendingTabIds + record.id
+        rememberProfileLocation(record)
+        if (!multiProfileSupported) notice = "This WebView uses the shared Default session. Independent sessions require an updated WebView. / WebView นี้ใช้เซสชัน Default ร่วมกัน ต้องอัปเดต WebView เพื่อแยกเซสชัน"
+        return record
+    }
+
+    private fun checkpointTab(id: String, requestLoad: Boolean) {
+        val record = tab(id) ?: return
+        val token = UUID.randomUUID().toString()
+        pendingTabTokens[id] = token
+        pendingTabIds = pendingTabIds + id
+        failedPendingTabIds = failedPendingTabIds - id
+        if (requestLoad) requestedTabLoads.add(id)
+        update(id) { it.copy(error = null, state = TabLifecycle.Unloaded, progress = 0) }
+        deferredTabs[id] = "Saving this tab's profile before loading. / กำลังบันทึกโปรไฟล์ของแท็บก่อนโหลด"
+        persistNow()
+        store.flushAsync(5_000) { saved ->
+            if (!usable() || pendingTabTokens[id] != token || tab(id)?.profileId != record.profileId) return@flushAsync
+            if (!saved) {
+                failedPendingTabIds = failedPendingTabIds + id
+                val reason = "The tab's profile could not be saved. Retry saving before loading. / บันทึกโปรไฟล์ของแท็บไม่สำเร็จ กรุณาลองบันทึกอีกครั้งก่อนโหลด"
+                update(id) { it.copy(error = reason) }
+                deferredTabs[id] = reason
+                if (id in pendingPopups) cancelPendingPopup(id)
+                return@flushAsync
+            }
+            pendingTabTokens.remove(id)
+            pendingTabIds = pendingTabIds - id
+            failedPendingTabIds = failedPendingTabIds - id
+            deferredTabs[id] = "Not loaded yet. Select Load to open this tab. / ยังไม่โหลด เลือกโหลดเพื่อเปิดแท็บ"
+            if (id in pendingPopups) completePendingPopup(id)
+            else if (id in requestedTabLoads) resumeRequestedTabLoad(id)
+        }
+    }
+
+    private fun resumeRequestedTabLoad(id: String) {
+        if (id !in requestedTabLoads || id in pendingTabIds || id in pendingPopups || !networkReady) return
+        requestedTabLoads.remove(id)
+        loadTab(id, userRequested = true)
+    }
+
+    private fun forgetPendingTab(id: String) {
+        pendingTabTokens.remove(id)
+        pendingTabIds = pendingTabIds - id
+        failedPendingTabIds = failedPendingTabIds - id
+        requestedTabLoads.remove(id)
     }
 
     fun selectTab(id: String) {
@@ -327,13 +457,24 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
 
     private fun loadTab(id: String, userRequested: Boolean, load: Boolean = true): WebView? {
         if (!usable()) return null
+        if (id in pendingTabIds) {
+            if (userRequested) {
+                requestedTabLoads.add(id)
+                if (id in failedPendingTabIds) checkpointTab(id, requestLoad = true)
+            }
+            return null
+        }
+        val record = tab(id) ?: return null
+        if (record.profileId in profileOperationStates) {
+            if (userRequested) message(profileBlockedMessage(record.profileId))
+            return null
+        }
         views[id]?.let { return it }
         if (!networkReady) {
             if (userRequested) message(networkState.message)
             return null
         }
-        val record = tab(id) ?: return null
-        if (disposed || record.state == TabLifecycle.Disconnected || record.profileId in clearingProfiles) return null
+        if (record.state == TabLifecycle.Disconnected) return null
         if (!userRequested && id in deferredTabs) return null
         if (!admitView(record, userRequested)) return null
         deferredTabs.remove(id)
@@ -381,6 +522,22 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         if (!usable()) return false
         val record = tab(id) ?: return false
         if (!confirmed && (settings.protectTabs || record.pinned || record.keepAlive)) return false
+        removeTabRecord(id)
+        val replacement = ensureTabRecord()
+        if (selectedId == null) selectedId = tabs.firstOrNull()?.id
+        if (visibleIds.isEmpty()) visibleIds = setOfNotNull(selectedId)
+        syncLifecycle()
+        if (replacement != null) checkpointTab(replacement.id, requestLoad = true) else persistNow()
+        return true
+    }
+
+    /** Remove only the tab. Its profile and top-level reopening location remain owned metadata. */
+    private fun removeTabRecord(id: String) {
+        val record = tab(id) ?: return
+        rememberProfileLocation(record)
+        pendingPopups.filterValues { it.openerId == id }.keys.toList().forEach { cancelPendingPopup(it, persist = false) }
+        pendingPopups.remove(id)?.let(::rejectPopupTransport)
+        forgetPendingTab(id)
         destroyView(id, saveState = false)
         store.deleteWebViewState(id)
         deferredTabs.remove(id)
@@ -390,18 +547,42 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         val opener = popupOpeners.remove(id)
         visibleIds = visibleIds - id
         if (selectedId == id) selectedId = opener?.takeIf { tab(it) != null } ?: tabs.firstOrNull()?.id
-        if (tabs.isEmpty()) {
-            val newTab = BrowserTab()
-            tabs.add(newTab)
-            selectedId = newTab.id
-        }
-        if (visibleIds.isEmpty()) visibleIds = setOfNotNull(selectedId)
-        syncLifecycle()
-        persistSoon()
+    }
+
+    /** Duplicate the address/label into a fresh session; never copy storage or a live document. */
+    fun duplicateTab(id: String): String? {
+        if (!usable()) return null
+        val original = tab(id) ?: return null
+        val url = normalizeUrl(original.url) ?: return null
+        if (!multiProfileSupported) { independentProfileUnavailable(); return null }
+        val profile = reserveProfile(nextSessionName(), lastUrl = url)
+        val duplicate = BrowserTab(url = url, title = original.title, profileId = profile.id,
+            isGame = original.isGame, userTitle = original.userTitle)
+        addTabRecord(duplicate, select = true)
+        return duplicate.id
+    }
+
+    fun renameTab(id: String, name: String): Boolean {
+        if (!usable() || tab(id) == null) return false
+        val label = name.filterNot(Char::isISOControl).trim().take(160).takeIf(String::isNotEmpty)
+        update(id) { it.copy(userTitle = label) }
+        persistNow()
         return true
     }
 
-    fun duplicateTab(id: String): String? = if (usable()) tab(id)?.let { addTab(it.url, it.profileId, isGame = it.isGame) } else null
+    /** Reuse exactly this retained profile, preferring its existing top-level tab when present. */
+    fun reopenProfile(id: String): String? {
+        if (!usable() || !canUseProfile(id)) return null
+        tabs.filter { it.profileId == id && it.openerTabId == null }.maxByOrNull { it.lastSelectedAt }?.let {
+            selectTab(it.id)
+            return it.id
+        }
+        val profile = profiles.first { it.id == id }
+        val url = normalizeUrl(profile.lastUrl) ?: return null
+        val record = BrowserTab(url = url, title = profile.lastTitle, profileId = id, userTitle = profile.lastUserTitle)
+        addTabRecord(record, select = true)
+        return record.id
+    }
     fun moveTab(id: String, delta: Int) {
         if (!usable()) return
         val reordered = TabOrder.move(tabs.toList(), id, delta)
@@ -450,6 +631,8 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
 
     fun recoverTab(id: String) {
         if (!usable()) return
+        if (id in pendingTabIds) { loadDeferredTab(id); return }
+        tab(id)?.profileId?.let { if (!canUseProfile(it)) return }
         if (!networkReady) { message(networkState.message); return }
         val record = tab(id) ?: return
         if (record.profileId != DEFAULT_PROFILE && !multiProfileSupported) {
@@ -479,6 +662,8 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
 
     fun navigate(id: String, input: String): Boolean {
         if (!usable()) return false
+        val record = tab(id) ?: return false
+        if (!canUseProfile(record.profileId)) return false
         if (!networkReady) { message(networkState.message); return false }
         val url = normalizeUrl(input)
         if (url == null) { message("Only HTTPS website URLs are supported. / รองรับเฉพาะ URL เว็บไซต์ HTTPS"); return false }
@@ -487,6 +672,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         val knownGame = BrowserTab(url = url).isGame
         update(id) { it.copy(url = url, isGame = it.isGame || knownGame, error = null,
             state = if (id in views && id in visibleIds && foreground) TabLifecycle.Active else if (id in views) TabLifecycle.Background else TabLifecycle.Unloaded) }
+        if (id in pendingTabIds) { checkpointTab(id, requestLoad = true); return true }
         val existing = views[id]
         if (existing != null) loadMainFrame(id, existing, url) else loadTab(id, userRequested = true)
         persistSoon()
@@ -497,6 +683,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
 
     private fun navigateHistory(id: String, offset: Int): Boolean {
         if (!usable() || !networkReady) return false
+        if (id in pendingTabIds || tab(id)?.profileId in profileOperationStates) return false
         val view = views[id] ?: return false
         if (!view.canGoBackOrForward(offset)) return false
         val history = view.copyBackForwardList()
@@ -556,92 +743,267 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
 
     fun createProfile(name: String, colorArgb: Long = 0xFF8576FF): String? {
         if (!usable()) return null
-        if (!multiProfileSupported) { message("MULTI_PROFILE is unavailable; only the default profile is safe. / เครื่องนี้รองรับเฉพาะโปรไฟล์เริ่มต้น"); return null }
-        val id = "wut_" + UUID.randomUUID().toString().replace("-", "")
-        if (runCatching { ProfileStore.getInstance().getOrCreateProfile(id) }.isFailure) {
-            message("WebView could not create the profile. / WebView สร้างโปรไฟล์ไม่สำเร็จ")
-            return null
-        }
-        profiles.add(BrowserProfile(id, name.trim().ifEmpty { "Profile ${profiles.size + 1}" }, colorArgb))
-        persistSoon()
-        return id
+        if (!multiProfileSupported) { independentProfileUnavailable(); return null }
+        val profile = reserveProfile(name, colorArgb)
+        persistNow()
+        return profile.id
     }
     fun renameProfile(id: String, name: String) {
         if (!usable()) return
+        if (id in profileOperationStates) { message(profileBlockedMessage(id)); return }
         val index = profiles.indexOfFirst { it.id == id }
-        if (index >= 0 && name.isNotBlank()) profiles[index] = profiles[index].copy(name = name.trim())
+        if (index >= 0 && name.isNotBlank()) profiles[index] = profiles[index].copy(name = name.filterNot(Char::isISOControl).trim().take(160))
         persistSoon()
     }
 
     /** An explicit profile assignment is a new browsing context and therefore must reload. */
     fun assignProfile(id: String, profileId: String): Boolean {
         if (!usable()) return false
-        if (profiles.none { it.id == profileId } || (profileId != DEFAULT_PROFILE && !multiProfileSupported)) return false
-        if (tab(id)?.profileId == profileId) return true
+        val original = tab(id) ?: return false
+        if (original.profileId in profileOperationStates || ProfileClearCoordinator.isRunning(store.coordinationKey, original.profileId)) {
+            message(profileBlockedMessage(original.profileId)); return false
+        }
+        // Explicit reassignment also recovers a blocked missing/unsupported source profile.
+        // The destination must itself be known, supported and free of pending operations.
+        if (!canUseProfile(profileId)) return false
+        if (original.profileId == profileId) return true
+        rememberProfileLocation(original)
+        pendingPopups.filterValues { it.openerId == id }.keys.toList().forEach { cancelPendingPopup(it, persist = false) }
+        pendingPopups.remove(id)?.let(::rejectPopupTransport)
+        popupOpeners.remove(id)
+        forgetPendingTab(id)
         destroyView(id, saveState = false)
         store.deleteWebViewState(id)
-        update(id) { it.copy(profileId = profileId, state = TabLifecycle.Unloaded, error = null, progress = 0) }
-        deferredTabs[id] = "Profile changed. Load this tab to start the chosen session. / เปลี่ยนโปรไฟล์แล้ว โหลดแท็บเพื่อเริ่มเซสชันที่เลือก"
-        if (id in visibleIds) loadTab(id, userRequested = true)
-        persistSoon()
+        update(id) { it.copy(profileId = profileId, openerTabId = null, state = TabLifecycle.Unloaded, error = null, progress = 0) }
+        checkpointTab(id, requestLoad = id in visibleIds)
         return true
     }
 
     fun clearProfile(profileId: String, onComplete: (Boolean) -> Unit = {}) {
         if (!usable()) { onComplete(false); return }
-        if (!clearDataSupported || (profileId != DEFAULT_PROFILE && !multiProfileSupported)) {
+        if (!canUseProfile(profileId)) { onComplete(false); return }
+        if (!clearDataSupported) {
             message("Complete profile clearing is not supported by this WebView. / WebView นี้ยังล้างข้อมูลโปรไฟล์ทั้งหมดไม่ได้")
             onComplete(false)
             return
         }
-        if (profileId in clearingProfiles) { onComplete(false); return }
-        clearingProfiles.add(profileId)
-        tabs.filter { it.profileId == profileId }.forEach {
-            destroyView(it.id, saveState = false)
-            store.deleteWebViewState(it.id)
-            update(it.id) { tab -> tab.copy(state = TabLifecycle.Unloaded, progress = 0, error = null) }
-            deferredTabs[it.id] = "Profile data cleared. Load this tab to continue. / ล้างข้อมูลโปรไฟล์แล้ว เลือกโหลดเพื่อใช้งานต่อ"
-        }
-        runCatching {
-            val storage = if (multiProfileSupported) ProfileStore.getInstance().getOrCreateProfile(profileId).webStorage else WebStorage.getInstance()
-            WebStorageCompat.deleteBrowsingData(storage) {
-                clearingProfiles.remove(profileId)
-                persistSoon()
-                message("Profile data cleared. Reopen a tab to continue. / ล้างข้อมูลโปรไฟล์แล้ว เปิดแท็บอีกครั้งเพื่อใช้งาน")
-                onComplete(true)
+        val profile = profiles.first { it.id == profileId }
+        val operation = ProfileOperation(profileId, profile.name, ProfileOperationKind.CLEAR,
+            affectedTabIds = tabs.filter { it.profileId == profileId }.map { it.id })
+        putProfileOperation(operation)
+        operationCallbacks[operation.token] = onComplete
+        tabs.filter { it.profileId == profileId }.map { it.id }.forEach { id ->
+            if (id in pendingPopups) cancelPendingPopup(id, persist = false)
+            else {
+                forgetPendingTab(id)
+                destroyView(id, saveState = false)
+                store.deleteWebViewState(id)
+                update(id) { it.copy(state = TabLifecycle.Unloaded, progress = 0, error = null) }
+                deferredTabs[id] = "Profile clearing is pending. Loading is blocked until completion is saved. / รอการล้างข้อมูลโปรไฟล์และบันทึกผล จึงยังโหลดไม่ได้"
             }
-        }.onFailure {
-            clearingProfiles.remove(profileId)
-            message("WebView could not clear all profile data. / WebView ล้างข้อมูลโปรไฟล์ไม่สำเร็จ")
-            onComplete(false)
         }
+        detachServiceWorker(profileId)
+        knownCookieManagers.remove(profileId)
+        checkpointProfileOperation(operation)
     }
 
     /** Loaded WebKit profiles cannot be deleted in-process on all engines. Queue exact ID deletion. */
     fun deleteProfile(id: String): Boolean {
         if (!usable()) return false
-        if (id == DEFAULT_PROFILE || !multiProfileSupported || profiles.none { it.id == id }) return false
-        tabs.filter { it.profileId == id }.map { it.id }.forEach { closeTab(it, confirmed = true) }
+        if (id == DEFAULT_PROFILE || !canUseProfile(id)) return false
+        val profile = profiles.first { it.id == id }
+        val operation = ProfileOperation(id, profile.name, ProfileOperationKind.DELETE,
+            affectedTabIds = tabs.filter { it.profileId == id }.map { it.id })
+        putProfileOperation(operation)
+        tabs.filter { it.profileId == id }.map { it.id }.forEach(::removeTabRecord)
         detachServiceWorker(id)
+        knownCookieManagers.remove(id)
         profiles.removeAll { it.id == id }
-        val pending = pendingProfileDeletionIds + id
-        pendingProfileDeletionIds = pending
-        store.setPendingProfileDeletions(pending)
-        val deleted = runCatching { ProfileStore.getInstance().deleteProfile(id); true }.getOrDefault(false)
-        if (deleted) {
-            knownCookieManagers.remove(id)
-            pendingProfileDeletionIds = pending - id
-            store.setPendingProfileDeletions(pendingProfileDeletionIds)
-        }
-        else message("Profile removed. WebView will delete its remaining storage after the app process restarts. / ลบโปรไฟล์แล้ว ข้อมูลคงค้างจะถูกลบเมื่อเริ่มโปรเซสแอปใหม่")
-        persistNow()
+        val replacement = ensureTabRecord()
+        if (selectedId == null) selectedId = tabs.firstOrNull()?.id
+        if (visibleIds.isEmpty()) visibleIds = setOfNotNull(selectedId)
+        syncLifecycle()
+        // This checkpoint atomically contains the retirement, removed references and replacement.
+        // A native deletion is never attempted merely because a profile is absent from the UI.
+        checkpointProfileOperation(operation)
+        if (replacement != null) checkpointTab(replacement.id, requestLoad = true)
         return true
+    }
+
+    fun retryProfileOperation(id: String): Boolean {
+        if (!usable()) return false
+        val operation = profileOperationStates[id] ?: return false
+        if (operation.token in operationCheckpoints) return false
+        val native = ProfileClearCoordinator.result(store.coordinationKey, id, operation.token)
+        if (native == ProfileClearCoordinator.Result.RUNNING) {
+            message("The provider has not finished clearing this profile. It remains blocked. / WebView ยังล้างโปรไฟล์ไม่เสร็จ จึงยังบล็อกการใช้งาน")
+            return false
+        }
+        if (native == ProfileClearCoordinator.Result.FAILED && !operation.nativeComplete) {
+            message("The clearing result is uncertain. Restart the app process before retrying. / ผลการล้างยังไม่แน่นอน กรุณาเริ่มโปรเซสแอปใหม่ก่อนลองอีกครั้ง")
+            return false
+        }
+        if (operation.nativeComplete) finalizeProfileOperation(operation)
+        else {
+            val retry = operation.copy(status = ProfileOperationStatus.SAVING, error = null)
+            putProfileOperation(retry)
+            checkpointProfileOperation(retry)
+        }
+        return true
+    }
+
+    private fun putProfileOperation(operation: ProfileOperation) {
+        operationJournal[operation.profileId] = operation
+        profileOperationStates = profileOperationStates + (operation.profileId to operation)
+    }
+
+    private fun currentOperation(operation: ProfileOperation): ProfileOperation? =
+        profileOperationStates[operation.profileId]?.takeIf { it.token == operation.token }
+
+    private fun checkpointProfileOperation(operation: ProfileOperation) {
+        if (!operationCheckpoints.add(operation.token)) return
+        if (operation.affectedTabIds.any { id -> tab(id)?.let { it.profileId != operation.profileId } == true }) {
+            failProfileOperation(operation, "A saved history identifier now belongs to another profile. Cleanup was blocked. / รหัสประวัติที่บันทึกไว้เป็นของโปรไฟล์อื่น จึงหยุดการล้างข้อมูล")
+            return
+        }
+        operation.affectedTabIds.forEach(store::deleteWebViewState)
+        persistNow()
+        store.flushAsync(5_000) { saved ->
+            if (!usable() || currentOperation(operation) == null) return@flushAsync
+            operationCheckpoints.remove(operation.token)
+            if (saved) resumeProfileOperation(requireNotNull(currentOperation(operation)))
+            else failProfileOperation(operation, "Profile changes could not be saved. Retry saving before continuing. / บันทึกการเปลี่ยนแปลงโปรไฟล์ไม่สำเร็จ กรุณาลองบันทึกอีกครั้ง")
+        }
+    }
+
+    /** Called only for a durable intent, including intents recovered before startup loads views. */
+    private fun resumeProfileOperation(operation: ProfileOperation) {
+        if (!usable() || currentOperation(operation) == null) return
+        if (operation.nativeComplete) { finalizeProfileOperation(operation); return }
+        if (!multiProfileSupported && operation.profileId != DEFAULT_PROFILE ||
+            operation.kind == ProfileOperationKind.CLEAR && !clearDataSupported) {
+            putProfileOperation(operation.copy(status = ProfileOperationStatus.UNSUPPORTED,
+                error = "This WebView cannot finish this profile operation. Update WebView and restart. / WebView นี้ดำเนินการกับโปรไฟล์ไม่สำเร็จ กรุณาอัปเดตและเริ่มใหม่"))
+            persistNow()
+            operationCallbacks.remove(operation.token)?.invoke(false)
+            return
+        }
+        if (operation.kind == ProfileOperationKind.DELETE) {
+            if (operation.profileId == DEFAULT_PROFILE || profiles.any { it.id == operation.profileId } ||
+                tabs.any { it.profileId == operation.profileId } || ProfileClearCoordinator.isRunning(store.coordinationKey, operation.profileId)) {
+                failProfileOperation(operation, "Profile retirement conflicts with an active reference. Its storage was preserved. / พบโปรไฟล์ที่ยังใช้งานอยู่ จึงคงข้อมูลไว้")
+                return
+            }
+            runCatching {
+                val nativeProfiles = ProfileStore.getInstance()
+                val deleted = nativeProfiles.deleteProfile(operation.profileId)
+                // false is documented as absent. Confirm that exact ID with the names-only API;
+                // never load/create a profile to test absence, and never prune unrecorded names.
+                check(deleted || operation.profileId !in nativeProfiles.allProfileNames) { "Provider still lists the retired profile" }
+            }
+                .onSuccess { finalizeProfileOperation(operation.copy(nativeComplete = true)) }
+                .onFailure {
+                    putProfileOperation(operation.copy(status = ProfileOperationStatus.PENDING_RESTART,
+                        error = "WebView kept this profile loaded or rejected deletion. Cleanup remains queued for a process restart. / WebView ยังถือโปรไฟล์อยู่หรือปฏิเสธการลบ จึงรอลบเมื่อเริ่มโปรเซสใหม่"))
+                    persistNow()
+                }
+            return
+        }
+        if (profiles.none { it.id == operation.profileId }) {
+            failProfileOperation(operation, "The recorded profile is unavailable. No other profile was cleared. / ไม่พบโปรไฟล์ที่ระบุ จึงไม่ได้ล้างโปรไฟล์อื่น")
+            return
+        }
+        val clearing = operation.copy(status = ProfileOperationStatus.CLEARING, error = null)
+        putProfileOperation(clearing)
+        persistNow()
+        val accepted = ProfileClearCoordinator.start(store.coordinationKey, operation.profileId, operation.token) { done ->
+            val storage = if (multiProfileSupported) ProfileStore.getInstance().getOrCreateProfile(operation.profileId).webStorage
+                else WebStorage.getInstance()
+            WebStorageCompat.deleteBrowsingData(storage) { done() }
+        }
+        if (!accepted) {
+            failProfileOperation(operation, "Another clear operation still owns this profile. Restart before retrying. / ยังมีการล้างโปรไฟล์ครั้งก่อนอยู่ กรุณาเริ่มใหม่ก่อนลองอีกครั้ง")
+            return
+        }
+        operationSubscriptions.remove(operation.profileId)?.invoke()
+        operationTimeouts.remove(operation.token)?.let(handler::removeCallbacks)
+        val timeout = Runnable {
+            val current = currentOperation(operation) ?: return@Runnable
+            if (!usable() || current.nativeComplete) return@Runnable
+            putProfileOperation(current.copy(error = "The provider has not acknowledged completion. This profile remains blocked. / WebView ยังไม่ยืนยันว่าล้างเสร็จ จึงยังบล็อกโปรไฟล์นี้"))
+            persistNow()
+            operationCallbacks.remove(operation.token)?.invoke(false)
+        }
+        operationTimeouts[operation.token] = timeout
+        handler.postDelayed(timeout, 30_000)
+        operationSubscriptions[operation.profileId] = ProfileClearCoordinator.observe(store.coordinationKey, operation.profileId, operation.token) { result ->
+            if (!usable() || currentOperation(operation) == null) return@observe
+            when (result) {
+                ProfileClearCoordinator.Result.RUNNING -> Unit
+                ProfileClearCoordinator.Result.COMPLETE -> {
+                    operationTimeouts.remove(operation.token)?.let(handler::removeCallbacks)
+                    finalizeProfileOperation(requireNotNull(currentOperation(operation)).copy(nativeComplete = true))
+                }
+                ProfileClearCoordinator.Result.FAILED -> {
+                    operationTimeouts.remove(operation.token)?.let(handler::removeCallbacks)
+                    failProfileOperation(operation, "WebView did not confirm a complete clear. This profile remains blocked until recovery. / WebView ไม่ยืนยันว่าล้างข้อมูลครบ จึงยังบล็อกโปรไฟล์ไว้")
+                }
+            }
+        }
+    }
+
+    private fun failProfileOperation(operation: ProfileOperation, reason: String) {
+        if (!usable()) return
+        val current = currentOperation(operation) ?: return
+        operationCheckpoints.remove(operation.token)
+        putProfileOperation(current.copy(status = ProfileOperationStatus.FAILED, error = reason,
+            nativeComplete = current.nativeComplete || operation.nativeComplete))
+        persistNow()
+        message(reason)
+        operationCallbacks.remove(operation.token)?.invoke(false)
+    }
+
+    private fun finalizeProfileOperation(operation: ProfileOperation) {
+        if (!usable() || currentOperation(operation) == null || !operationCheckpoints.add(operation.token)) return
+        val completed = operation.copy(status = ProfileOperationStatus.FINALIZING, nativeComplete = true, error = null)
+        putProfileOperation(completed)
+        // Persist native completion first. If journal removal fails or the Activity disappears,
+        // recovery finalizes this record without clearing newly written data a second time.
+        persistNow()
+        store.flushAsync(5_000) first@{ saved ->
+            if (!usable() || currentOperation(operation) == null) return@first
+            if (!saved) {
+                failProfileOperation(completed, "Completion could not be saved. The profile remains blocked; retry saving. / บันทึกผลไม่สำเร็จ จึงยังบล็อกโปรไฟล์ กรุณาลองบันทึกอีกครั้ง")
+                return@first
+            }
+            operationJournal.remove(operation.profileId)
+            persistNow()
+            store.flushAsync(5_000) final@{ removed ->
+                if (!usable() || currentOperation(operation) == null) return@final
+                if (!removed) {
+                    failProfileOperation(completed, "The completion checkpoint is pending. Retry saving to unlock this profile. / ยังบันทึกผลขั้นสุดท้ายไม่สำเร็จ กรุณาลองบันทึกเพื่อปลดบล็อกโปรไฟล์")
+                    return@final
+                }
+                profileOperationStates = profileOperationStates - operation.profileId
+                operationCheckpoints.remove(operation.token)
+                operationSubscriptions.remove(operation.profileId)?.invoke()
+                operationTimeouts.remove(operation.token)?.let(handler::removeCallbacks)
+                ProfileClearCoordinator.forget(store.coordinationKey, operation.profileId, operation.token)
+                if (operation.kind == ProfileOperationKind.CLEAR) {
+                    tabs.filter { it.profileId == operation.profileId }.forEach { tab ->
+                        deferredTabs[tab.id] = "Profile data cleared. Select Load to continue. / ล้างข้อมูลโปรไฟล์แล้ว เลือกโหลดเพื่อใช้งานต่อ"
+                    }
+                    message("Profile data cleared and completion saved. Reopen a tab to continue. / ล้างข้อมูลโปรไฟล์และบันทึกผลแล้ว เปิดแท็บอีกครั้งเพื่อใช้งาน")
+                }
+                operationCallbacks.remove(operation.token)?.invoke(true)
+            }
+        }
     }
 
     fun onStart() {
         foreground = true
         syncLifecycle()
-        if (sessionReady) adaptiveManager.start()
+        if (usable()) adaptiveManager.start()
     }
     fun onStop() {
         foreground = false
@@ -717,9 +1079,16 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     }
     fun dispose() {
         if (disposed) return
+        pendingPopups.keys.toList().forEach { cancelPendingPopup(it, persist = false) }
         saveAllWebStates()
         persistNow()
         disposed = true
+        operationSubscriptions.values.toList().forEach { it() }
+        operationSubscriptions.clear()
+        operationCallbacks.clear()
+        operationTimeouts.clear()
+        pendingTabTokens.clear()
+        requestedTabLoads.clear()
         networkApplicationGeneration++
         stopObservingNetwork?.invoke()
         stopObservingNetwork = null
@@ -737,17 +1106,21 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         knownCookieManagers.clear()
         checkpointExecutor.shutdown()
         host = null
+        if (ownsSession) SessionEngineOwner.release(store.coordinationKey, this)
+        ownsSession = false
     }
 
     fun persistNow() {
         if (!usable()) return
         handler.removeCallbacks(saveRunnable)
-        store.save(BrowserSnapshot(tabs.toList(), profiles.toList(), favorites.toList(), settings, selectedId))
+        store.save(BrowserSnapshot(tabs.toList(), profiles.toList(), favorites.toList(), settings, selectedId,
+            profileOperations = operationJournal.values.toList()))
         store.storageError?.let { if (notice != it) message(it) }
     }
 
     private fun createView(record: BrowserTab, load: Boolean = true): WebView? {
-        if (!networkReady) return null
+        if (!networkReady || record.id in pendingTabIds || record.profileId in profileOperationStates ||
+            ProfileClearCoordinator.isRunning(store.coordinationKey, record.profileId)) return null
         if (record.profileId != DEFAULT_PROFILE && (!multiProfileSupported || profiles.none { it.id == record.profileId })) {
             update(record.id) { it.copy(state = TabLifecycle.Disconnected, error = "Isolated profile unavailable; default profile was not substituted. / โปรไฟล์แยกไม่พร้อมใช้งาน") }
             return null
@@ -958,22 +1331,21 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         override fun onCreateWindow(view: WebView, isDialog: Boolean, isUserGesture: Boolean, resultMsg: Message): Boolean {
             if (views[id] !== view || !networkReady || !isUserGesture || tabs.size >= 32) return false
             val opener = tab(id) ?: return false
-            val popup = BrowserTab(url = "about:blank", title = "Popup", profileId = opener.profileId, isGame = opener.isGame)
+            if (opener.profileId in profileOperationStates || pendingPopups.values.any { it.openerView === view } ||
+                resultMsg.obj !is WebView.WebViewTransport) return false
+            val popup = BrowserTab(url = "about:blank", title = "Popup", profileId = opener.profileId,
+                isGame = opener.isGame, openerTabId = id)
             tabs.add(popup)
-            val popupView = loadTab(popup.id, userRequested = true, load = false) ?: run {
-                tabs.removeAll { it.id == popup.id }
-                deferredTabs.remove(popup.id)
-                return false
-            }
             popupOpeners[popup.id] = id
-            val transport = resultMsg.obj as? WebView.WebViewTransport ?: run { closeTab(popup.id, true); return false }
-            transport.webView = popupView
-            resultMsg.sendToTarget()
-            selectTab(popup.id)
+            pendingPopups[popup.id] = PendingPopup(id, view, resultMsg)
+            // Accept the request, then answer its transport only after its exact mapping is saved.
+            // Closing/reassigning the opener or leaving this Activity rejects the pending transport.
+            checkpointTab(popup.id, requestLoad = false)
             return true
         }
         override fun onCloseWindow(window: WebView) {
-            if (id in popupOpeners) closeTab(id, confirmed = true)
+            if (views[id] !== window) return
+            if (tab(id)?.openerTabId != null) closeTab(id, confirmed = true)
             else message("The page requested closing. Use the tab menu to confirm. / หน้าเว็บขอปิดแท็บ กรุณายืนยันจากเมนูแท็บ")
         }
         override fun onShowFileChooser(webView: WebView, filePathCallback: ValueCallback<Array<Uri>>, fileChooserParams: FileChooserParams): Boolean {
@@ -1139,9 +1511,11 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             if (view == null || tab(id) == null) waitingForNetworkRestore.remove(id)
             else restoreNavigation(id, view, viewGenerations[id])
         }
+        requestedTabLoads.toList().forEach(::resumeRequestedTabLoad)
     }
 
     private fun loadMainFrame(id: String, view: WebView, url: String) {
+        if (!usable() || views[id] !== view || id in pendingTabIds || tab(id)?.profileId in profileOperationStates) return
         beginMainFrameNavigation(id, url, mayBeFragment = true)
         view.loadUrl(url)
     }
@@ -1264,10 +1638,12 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     }
     private fun saveAllWebStates() { views.forEach { (id, view) -> saveWebState(id, view) } }
     private fun cookieManager(profileId: String): CookieManager = knownCookieManagers.getOrPut(profileId) {
+        check(profileId == DEFAULT_PROFILE || multiProfileSupported) { "Isolated cookies cannot use Default" }
         if (multiProfileSupported) ProfileStore.getInstance().getOrCreateProfile(profileId).cookieManager else CookieManager.getInstance()
     }
     private fun configureServiceWorker(profileId: String) {
         if (profileId in managedServiceWorkers || !supports(WebViewFeature.SERVICE_WORKER_BASIC_USAGE)) return
+        check(profileId == DEFAULT_PROFILE || multiProfileSupported) { "Isolated service workers cannot use Default" }
         val controller = if (multiProfileSupported) ProfileStore.getInstance().getOrCreateProfile(profileId).serviceWorkerController else ServiceWorkerController.getInstance()
         if (supports(WebViewFeature.SERVICE_WORKER_FILE_ACCESS)) controller.serviceWorkerWebSettings.allowFileAccess = false
         if (supports(WebViewFeature.SERVICE_WORKER_CONTENT_ACCESS)) controller.serviceWorkerWebSettings.allowContentAccess = false
@@ -1283,27 +1659,154 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             controller.setServiceWorkerClient(null)
         }
     }
-    private fun processPendingProfileDeletions(onComplete: () -> Unit) {
-        store.pendingProfileDeletionsAsync { pending ->
-            if (!disposed) {
-                pendingProfileDeletionIds = pending
-                if (multiProfileSupported) {
-                    val remaining = pending.filter { id -> runCatching { ProfileStore.getInstance().deleteProfile(id); false }.getOrDefault(true) }.toSet()
-                    pendingProfileDeletionIds = remaining
-                    if (remaining != pending) store.setPendingProfileDeletions(remaining)
-                }
-                onComplete()
-            }
+    private fun completePendingPopup(id: String) {
+        val pending = pendingPopups[id] ?: return
+        val record = tab(id)
+        if (!usable() || !networkReady || record == null || views[pending.openerId] !== pending.openerView ||
+            tab(pending.openerId)?.profileId != record.profileId || record.profileId in profileOperationStates) {
+            cancelPendingPopup(id)
+            return
+        }
+        val view = loadTab(id, userRequested = true, load = false) ?: run { cancelPendingPopup(id); return }
+        // Admission can reclaim an ordinary background view. Never deliver a transport whose
+        // opener disappeared while admitting the child, even within this same main-thread turn.
+        if (views[pending.openerId] !== pending.openerView || tab(pending.openerId)?.profileId != record.profileId) {
+            cancelPendingPopup(id)
+            return
+        }
+        val transport = pending.message.obj as? WebView.WebViewTransport ?: run { cancelPendingPopup(id); return }
+        pendingPopups.remove(id)
+        runCatching {
+            transport.webView = view
+            pending.message.sendToTarget()
+        }.onSuccess { selectTab(id) }.onFailure {
+            removeTabRecord(id)
+            persistNow()
         }
     }
+
+    private fun cancelPendingPopup(id: String, persist: Boolean = true) {
+        val pending = pendingPopups.remove(id) ?: return
+        rejectPopupTransport(pending)
+        removeTabRecord(id)
+        if (persist) persistNow()
+    }
+
+    private fun rejectPopupTransport(pending: PendingPopup) {
+        runCatching {
+            (pending.message.obj as? WebView.WebViewTransport)?.webView = null
+            pending.message.sendToTarget()
+        }
+    }
+
+    private fun rememberProfileLocation(tab: BrowserTab) {
+        if (tab.openerTabId != null || normalizeUrl(tab.url) == null) return
+        val index = profiles.indexOfFirst { it.id == tab.profileId }
+        if (index >= 0) profiles[index] = profiles[index].copy(lastUrl = tab.url,
+            lastTitle = tab.title.take(160), lastUserTitle = tab.userTitle)
+    }
+
+    private fun independentProfileUnavailable() = message(
+        "This WebView cannot create an independent session. Choose the shared Default profile explicitly or update Android System WebView. / WebView นี้แยกเซสชันไม่ได้ เลือกโปรไฟล์ Default แบบใช้ร่วมกันอย่างชัดเจนหรืออัปเดต Android System WebView")
+
+    private fun canUseProfile(id: String): Boolean {
+        if (id in profileOperationStates || ProfileClearCoordinator.isRunning(store.coordinationKey, id)) {
+            message(profileBlockedMessage(id)); return false
+        }
+        if (profiles.none { it.id == id }) {
+            message("This saved profile is unavailable. Default was not substituted. / ไม่พบโปรไฟล์ที่บันทึกไว้ จึงไม่ได้ใช้ Default แทน")
+            return false
+        }
+        if (id != DEFAULT_PROFILE && !multiProfileSupported) { independentProfileUnavailable(); return false }
+        return true
+    }
+
+    private fun profileBlockedMessage(id: String): String = profileOperationStates[id]?.error
+        ?: "This profile is being saved, cleared or retired. Loading is blocked until completion. / โปรไฟล์กำลังบันทึก ล้างข้อมูล หรือลบ จึงยังโหลดไม่ได้"
+
     private fun update(id: String, transform: (BrowserTab) -> BrowserTab) {
         if (!usable()) return
         val index = tabs.indexOfFirst { it.id == id }
-        if (index >= 0) tabs[index] = transform(tabs[index])
+        if (index >= 0) {
+            val before = tabs[index]
+            val after = transform(before)
+            tabs[index] = after
+            if (before.url != after.url || before.title != after.title || before.userTitle != after.userTitle || before.profileId != after.profileId)
+                rememberProfileLocation(after)
+        }
     }
     private fun persistSoon() { if (!usable()) return; handler.removeCallbacks(saveRunnable); handler.postDelayed(saveRunnable, 350) }
-    private fun usable() = sessionReady && !disposed
+    private fun usable() = ownsSession && sessionReady && !disposed && store.snapshotReadable
     private fun message(value: String) { notice = value; host?.onMessage(value) }
     private fun supports(feature: String) = runCatching { WebViewFeature.isFeatureSupported(feature) }.getOrDefault(false)
     private fun normalizeUrl(value: String): String? = UrlPolicy.normalize(value)
+}
+
+/** Single metadata writer per directory; a second Activity must not overwrite the owner's state. */
+private object SessionEngineOwner {
+    private val owners = mutableMapOf<String, WeakReference<BrowserEngine>>()
+    fun claim(key: String, engine: BrowserEngine): Boolean {
+        if (owners[key]?.get()?.let { it !== engine } == true) return false
+        owners[key] = WeakReference(engine)
+        return true
+    }
+    fun release(key: String, engine: BrowserEngine) {
+        if (owners[key]?.get() === engine) owners.remove(key)
+    }
+}
+
+/**
+ * Owns only provider completion state, never an Activity, WebView or snapshot. An Activity can
+ * detach while a clear runs; its replacement observes the same token instead of starting another
+ * non-atomic deletion. A new process resumes the still-durable blocked operation before loading.
+ */
+private object ProfileClearCoordinator {
+    enum class Result { RUNNING, COMPLETE, FAILED }
+    private data class Entry(val token: String, var result: Result = Result.RUNNING,
+        val listeners: MutableMap<String, (Result) -> Unit> = linkedMapOf())
+    private val entries = mutableMapOf<Pair<String, String>, Entry>()
+    private val main = Handler(Looper.getMainLooper())
+
+    fun start(directory: String, profileId: String, token: String, invoke: (() -> Unit) -> Unit): Boolean {
+        val key = directory to profileId
+        entries[key]?.let {
+            if (it.token == token) return true
+            // Disposal can follow durable journal removal before the old observer forgets this
+            // completed entry. A newly journaled token may replace COMPLETE, never an uncertain
+            // RUNNING/FAILED operation. Its old callback cannot publish into the new token.
+            if (it.result != Result.COMPLETE) return false
+        }
+        val entry = Entry(token)
+        entries[key] = entry
+        try { invoke { publish(key, token, Result.COMPLETE) } }
+        catch (_: Exception) { publish(key, token, Result.FAILED) }
+        return true
+    }
+
+    fun result(directory: String, profileId: String, token: String): Result? =
+        entries[directory to profileId]?.takeIf { it.token == token }?.result
+
+    fun isRunning(directory: String, profileId: String): Boolean = entries[directory to profileId]?.result == Result.RUNNING
+
+    fun observe(directory: String, profileId: String, token: String, listener: (Result) -> Unit): () -> Unit {
+        val key = directory to profileId
+        val entry = entries[key]?.takeIf { it.token == token } ?: return {}
+        val subscription = UUID.randomUUID().toString()
+        entry.listeners[subscription] = listener
+        listener(entry.result)
+        return { entries[key]?.takeIf { it.token == token }?.listeners?.remove(subscription); Unit }
+    }
+
+    fun forget(directory: String, profileId: String, token: String) {
+        val key = directory to profileId
+        entries[key]?.takeIf { it.token == token && it.result != Result.RUNNING }?.let { entries.remove(key) }
+    }
+
+    private fun publish(key: Pair<String, String>, token: String, result: Result) {
+        if (Looper.myLooper() != Looper.getMainLooper()) { main.post { publish(key, token, result) }; return }
+        val entry = entries[key]?.takeIf { it.token == token } ?: return
+        if (entry.result == Result.COMPLETE) return
+        entry.result = result
+        entry.listeners.values.toList().forEach { it(result) }
+    }
 }

@@ -408,7 +408,7 @@ def main():
     marker = "signed-upgrade-" + uuid.uuid4().hex
     result = {"status": "running", "baselineApkSha256": hashlib.sha256(args.baseline.read_bytes()).hexdigest(),
               "candidateApkSha256": hashlib.sha256(args.candidate.read_bytes()).hexdigest(),
-              "beforeVersionCode": 2, "afterVersionCode": 3, "marker": marker,
+              "beforeVersionCode": 3, "afterVersionCode": 4, "marker": marker,
               "scope": "Production signed APKs, default-profile bundled fixture, actual adb install-r; no login or gameplay",
               "seedSettleSeconds": 35, "backgroundSettleSeconds": 5,
               "startedEpochMs": int(time.time() * 1000)}
@@ -427,7 +427,7 @@ def main():
         (args.output / "webview-provider.txt").write_text(device.adb("shell", "dumpsys", "webviewupdate"))
         installed = device.adb("install", str(args.baseline.resolve()), timeout=90)
         require("Success" in installed, "Published production baseline installation failed")
-        (args.output / "baseline-package.txt").write_text(device.version(2))
+        (args.output / "baseline-package.txt").write_text(device.version(3))
         device.launch()
         device.tap(device.find({"Menu", "เมนู"}))
         device.tap(device.find({"Open local test lab", "เปิดเว็บทดสอบในเครื่อง"}))
@@ -453,7 +453,7 @@ def main():
         installed = device.adb("install", "-r", str(args.candidate.resolve()), timeout=90)
         (args.output / "install-r.txt").write_text(installed)
         require("Success" in installed, "Production signed in-place update failed")
-        (args.output / "candidate-package.txt").write_text(device.version(3))
+        (args.output / "candidate-package.txt").write_text(device.version(4))
         device.launch()
         result["upgradedStorage"] = device.marker(marker, "candidate-restored", require_unread=True)
         result["status"] = "passed"

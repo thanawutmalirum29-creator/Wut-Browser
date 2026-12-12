@@ -169,7 +169,12 @@ internal fun NetworkPanel(activity: MainActivity, engine: BrowserEngine, th: Boo
 }
 
 internal fun networkReason(reason: String, th: Boolean): String {
-    if (!th) return reason.replace('_', ' ')
+    if (!th) return when (reason) {
+        "proxy_host_invalid" -> "Enter a hostname or IP address only, without https://, a username, password, or path."
+        "proxy_port_invalid" -> "Enter a port number from 1 to 65535."
+        "network_mode_unavailable" -> "The saved network mode is unavailable. Choose the connection mode you want to use."
+        else -> reason.replace('_', ' ')
+    }
     return when (reason) {
         "network_mode_unavailable" -> "รูปแบบเครือข่ายที่บันทึกยังใช้ไม่ได้ กรุณาเลือกค่าที่ต้องการใหม่"
         "proxy_host_invalid" -> "กรอกชื่อโฮสต์หรือ IP เท่านั้น ไม่ใส่ https:// ชื่อผู้ใช้ รหัสผ่าน หรือเส้นทาง"
