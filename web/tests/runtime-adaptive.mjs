@@ -80,6 +80,87 @@ try {
     equal(policy.getTarget(), 15, 'RAF alone does not prove cheap owned drawing'); equal(policy.getState().measured.drawDurationP90Ms, null, 'unobserved drawing remains null');
     time.feed(120_000, 5, 1); check(policy.getState().sampleCount <= limits.maxSamples, 'dense long-running history is bounded'); check(policy.getState().observedWindowMs <= limits.windowMs, 'time history is bounded too'); equal(policy.getTarget(), 30, 'high-rate valid evidence can recover without unbounded history');
   });
+  test('preserved WebKit slow-callback trace lowers Auto without a dense sample window', () => {
+    // Actual foreground observations from Web CI 49014867834. This is a
+    // deterministic regression replay, separate from the live browser demo.
+    const captured = [
+      [87,null,0], [175,88,0], [233,58,1], [249,16,null], [265,16,null],
+      [281,16,0], [297,16,null], [313,16,null], [329,16,0], [345,16,null],
+      [361,16,null], [377,16,0], [393,16,null], [410,17,null], [426,16,0],
+      [442,16,null], [458,16,null], [474,16,0], [490,16,null], [506,16,null],
+      [522,16,0], [538,16,null], [554,16,null], [571,17,0], [587,16,null],
+      [603,16,null], [619,16,0], [635,16,null], [651,16,null], [667,16,0],
+      [683,16,null], [699,16,null], [715,16,0], [731,16,null], [748,17,null],
+      [764,16,0], [780,16,null], [796,16,null], [812,16,0], [828,16,null],
+      [844,16,null], [860,16,0], [876,16,null], [893,17,null], [909,16,0],
+      [925,16,null], [941,16,null], [957,16,0], [973,16,null], [989,16,null],
+      [1005,16,0], [1021,16,null], [1037,16,null], [1054,17,0], [1070,16,null],
+      [1086,16,null], [1102,16,0], [1118,16,null], [1134,16,null], [1150,16,24],
+      [1406,256,24], [1682,276,24], [1956,274,24], [2184,228,24], [2468,284,24],
+      [2768,300,24], [3008,240,24], [3300,292,24], [3575,275,24], [3885,310,24],
+      [4168,283,24], [4467,299,24], [4735,268,24], [5034,299,24], [5331,297,24],
+      [5648,317,24], [5954,306,24], [6245,291,24], [6547,302,24], [6862,315,24],
+      [7165,303,24], [7498,333,24], [7789,291,24], [8043,254,24], [8388,345,24]
+    ];
+    const policy = create({ hardwareConcurrency: 4, deviceMemory: null }); policy.choose('auto', 1);
+    let reduction = null;
+    for (const [nowMs, rafGapMs, drawDurationMs] of captured) {
+      const state = policy.observe({ nowMs, rafGapMs, drawDurationMs, visible: true });
+      if (state.target === 15) reduction ??= state;
+    }
+    const state = policy.getState();
+    equal(state.target, 15, 'real captured 228–345 ms callback pressure is not blocked by dense minimum');
+    check(reduction !== null && reduction.lastChangeMs - reduction.pressureSinceMs >= limits.pressureHoldMs, 'captured pressure still observes the full hold');
+    equal(state.reason, 'sustained-own-frame-pressure', 'reduction retains measured pressure provenance');
+    check(state.sampleCount < limits.minimumSamples, 'regression exercises a genuinely sparse window');
+    check(state.observedWindowMs <= limits.windowMs, 'sparse eligibility does not expand the history');
+    equal(state.rejectedSamples, 0, 'the preserved actual observations are valid');
+  });
+  test('isolated slow callbacks and insufficient sparse time coverage never lower Auto', () => {
+    for (const [duration, gap] of [[1800, 1800], [600, 300], [900, 300]]) {
+      const policy = create(hints(null)); policy.choose('auto', 1); const time = clock(policy);
+      time.feed(duration, gap, 24);
+      equal(policy.getTarget(), 30, 'one stall or a short sequence cannot lower Auto');
+      equal(policy.getState().pressureSinceMs, null, 'insufficient sparse observations do not start a pressure hold');
+      time.feed(4000); equal(policy.getTarget(), 30, 'later clean observations cannot extend an isolated stall into pressure');
+    }
+  });
+  test('every sparse gap must be measured and slow; cheap sparse drawing cannot certify recovery', () => {
+    for (const interruptingGap of [null, 40]) {
+      const policy = create(hints(null)); policy.choose('auto', 1); const time = clock(policy);
+      for (let index = 0; index < 30; index++) { time.now += 300; policy.observe({ nowMs: time.now, rafGapMs: index % 3 === 2 ? interruptingGap : 300, drawDurationMs: 1, visible: true }); }
+      equal(policy.getTarget(), 30, 'unknown or below-threshold gaps break sparse pressure qualification');
+      equal(policy.getState().pressureSinceMs, null, 'mixed sparse window cannot accumulate a pressure hold');
+      check(policy.getState().sampleCount < limits.minimumSamples, 'mixed case cannot use dense eligibility');
+    }
+    const policy = create(hints(null)); policy.choose('auto', 1); const time = clock(policy);
+    time.feed(6000, 300, null);
+    equal(policy.getTarget(), 15, 'actual slow native gaps are pressure evidence even when drawing is unmeasured');
+    equal(policy.getState().measured.drawDurationP90Ms, null, 'unmeasured drawing stays null');
+    for (let index = 0; index < 40; index++) { time.now += 300; policy.observe({ nowMs: time.now, rafGapMs: null, drawDurationMs: 1, visible: true }); }
+    equal(policy.getTarget(), 15, 'cheap sparse drawing without native-gap evidence cannot certify recovery');
+    equal(policy.getState().recoverySinceMs, null, 'sparse samples cannot start dense recovery hold');
+    time.feed(11000, 16, null); equal(policy.getTarget(), 15, 'even dense clean gaps without drawing cannot certify recovery');
+    time.feed(11000, 16, 1); equal(policy.getTarget(), 30, 'full dense measured recovery still works');
+  });
+  test('hidden and invalid observations interrupt sparse pressure proof', () => {
+    const policy = create(hints(null)); policy.choose('auto', 1); const time = clock(policy);
+    time.feed(2100, 300, 24); equal(policy.getTarget(), 30, 'initial sparse evidence has not completed pressure hold');
+    time.sample({ visible: false }); equal(policy.getState().sampleCount, 0, 'hidden lifecycle clears sparse evidence');
+    time.now += 60_000; time.sample({ rafGapMs: 60_000 });
+    time.feed(2100, 300, 24); equal(policy.getTarget(), 30, 'hidden interval cannot bridge sparse pressure hold');
+    time.sample({ drawDurationMs: NaN }); equal(policy.getState().sampleCount, 0, 'invalid observation clears sparse evidence');
+    time.feed(2100, 300, 24); equal(policy.getTarget(), 30, 'invalid interval cannot bridge sparse pressure hold');
+    time.feed(2500, 300, 24); equal(policy.getTarget(), 15, 'fresh sustained valid sparse observations eventually lower Auto');
+  });
+  test('explicit modes retain priority under sparse sustained native pressure', () => {
+    const policy = create(hints(null)), time = clock(policy);
+    for (const [mode, target] of [['battery', 15], ['balanced', 30], ['performance', 60]]) {
+      policy.choose(mode, 8); time.feed(7000, 300, 24);
+      equal(policy.getTarget(), target, 'sparse pressure never overrides explicit presentation mode');
+      equal(policy.getState().pressureSinceMs, null, 'manual mode does not accumulate an automatic pressure transition');
+    }
+  });
   test('invalid choices and non-monotonic timestamps preserve safe explicit state', () => {
     const policy = create(hints(null)); const original = policy.getState();
     throws(() => policy.choose('turbo', 1), /unknown-presentation-mode/, 'reject unrecognized mode'); throws(() => policy.choose('auto', -1), /invalid-live-instance-count/, 'reject invalid live count'); equal(policy.getState(), original, 'invalid choice has no state mutation');
