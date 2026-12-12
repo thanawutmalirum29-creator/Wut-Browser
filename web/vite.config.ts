@@ -14,7 +14,9 @@ const headers = {
 export default defineConfig({
   base,
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
-  build: { target: ['chrome109', 'firefox115', 'safari16.4'], sourcemap: false, assetsInlineLimit: 0 },
+  build: { target: ['chrome109', 'firefox115', 'safari16.4'], sourcemap: false, assetsInlineLimit: 0,
+    rollupOptions: { input: { main: new URL('./index.html', import.meta.url).pathname,
+      diagnostics: new URL('./diagnostics/index.html', import.meta.url).pathname } } },
   server: { host: '127.0.0.1', strictPort: true },
   preview: { host: '127.0.0.1', strictPort: true, headers },
 });
