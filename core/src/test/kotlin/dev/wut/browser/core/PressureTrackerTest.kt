@@ -5,6 +5,7 @@ import org.junit.Test
 
 class PressureTrackerTest {
     private val gib = 1024L * 1024 * 1024
+    private val calibratedThresholds = mapOf(1 to .9333333333333333, 2 to .9666666666666667, 3 to 1.0)
     private fun normal(at: Long) = DeviceMetrics(
         sampledAtElapsedMs = at, totalMemoryBytes = 4 * gib, availableMemoryBytes = 2 * gib,
         memoryThresholdBytes = 128 * 1024 * 1024, lowMemory = false, isLowRamDevice = false,
@@ -20,6 +21,70 @@ class PressureTrackerTest {
         assertEquals(PressureLevel.CRITICAL, thermalTracker.update(normal(1).copy(thermalStatus = 3)).pressure)
         val headroomTracker = PressureTracker()
         assertEquals(PressureLevel.CRITICAL, headroomTracker.update(normal(1).copy(thermalHeadroom = 1.1)).pressure)
+    }
+
+    @Test fun `device calibration keeps observed below-light headroom at normal pressure`() {
+        val metrics = normal(0).copy(
+            totalMemoryBytes = 12 * gib, availableMemoryBytes = 8 * gib,
+            thermalHeadroom = .9033333333333333, thermalHeadroomThresholds = calibratedThresholds,
+        )
+        val state = PressureTracker().update(metrics)
+        assertEquals(PressureLevel.NORMAL, state.pressure)
+        assertEquals(8, state.recommendedResidentCap)
+        assertEquals(metrics, state.metrics)
+        assertTrue(state.reasons.isEmpty())
+    }
+
+    @Test fun `valid device thresholds classify their actual boundaries and severe remains critical`() {
+        val light = calibratedThresholds.getValue(1)
+        val moderate = calibratedThresholds.getValue(2)
+        val cases = listOf(
+            Math.nextDown(light) to PressureLevel.NORMAL,
+            light to PressureLevel.ELEVATED,
+            Math.nextDown(moderate) to PressureLevel.ELEVATED,
+            moderate to PressureLevel.CONSTRAINED,
+            Math.nextDown(1.0) to PressureLevel.CONSTRAINED,
+            1.0 to PressureLevel.CRITICAL,
+            1.1 to PressureLevel.CRITICAL,
+        )
+        for ((headroom, expected) in cases) {
+            val actual = PressureTracker().update(normal(0).copy(
+                thermalHeadroom = headroom, thermalHeadroomThresholds = calibratedThresholds,
+            ))
+            assertEquals("Headroom $headroom uses the reported device thresholds", expected, actual.pressure)
+        }
+    }
+
+    @Test fun `missing partial and invalid device thresholds retain conservative fallback`() {
+        val invalidMaps: List<Map<Int, Double>?> = listOf(
+            null,
+            emptyMap(),
+            mapOf(1 to .9333333333333333, 3 to 1.0),
+            calibratedThresholds + (1 to Double.NaN),
+            calibratedThresholds + (1 to calibratedThresholds.getValue(2)),
+            calibratedThresholds + (3 to .99),
+            calibratedThresholds + (7 to 1.2),
+        )
+        for (thresholds in invalidMaps) {
+            for ((headroom, expected) in listOf(.6 to PressureLevel.ELEVATED, .9 to PressureLevel.CONSTRAINED, 1.0 to PressureLevel.CRITICAL)) {
+                val state = PressureTracker().update(normal(0).copy(
+                    thermalHeadroom = headroom, thermalHeadroomThresholds = thresholds,
+                ))
+                assertEquals("Unusable calibration $thresholds preserves fallback at $headroom", expected, state.pressure)
+            }
+        }
+    }
+
+    @Test fun `calibration never overrides actual thermal status memory pressure or recovery cooldown`() {
+        val cool = normal(0).copy(thermalHeadroom = .9033333333333333, thermalHeadroomThresholds = calibratedThresholds)
+        assertEquals(PressureLevel.CONSTRAINED, PressureTracker().update(cool.copy(thermalStatus = 2)).pressure)
+        assertEquals(PressureLevel.CRITICAL, PressureTracker().update(cool.copy(thermalStatus = 3)).pressure)
+        assertEquals(PressureLevel.CRITICAL, PressureTracker().update(cool.copy(lowMemory = true)).pressure)
+        val tracker = PressureTracker()
+        tracker.update(cool.copy(thermalHeadroom = 1.0))
+        tracker.update(cool.copy(sampledAtElapsedMs = 1))
+        assertEquals(PressureLevel.CRITICAL, tracker.update(cool.copy(sampledAtElapsedMs = 45_000)).pressure)
+        assertEquals(PressureLevel.CONSTRAINED, tracker.update(cool.copy(sampledAtElapsedMs = 45_001)).pressure)
     }
 
     @Test fun `recovery needs stable cooldown for every level rather than jumping back to normal`() {
