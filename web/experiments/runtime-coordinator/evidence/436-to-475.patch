@@ -1,0 +1,82 @@
+--- a/wasi-adapter.mjs
++++ b/wasi-adapter.mjs
+@@ -20,6 +20,9 @@
+     const worker = new Worker(new URL('./wasi-worker.mjs', import.meta.url), { type: 'module', name: 'wut-coordinated-owned-command-' + id });
+     let done = false, phase = 'preparing', timer, receipt, readyResolve, readyReject, startedResolve, startedReject, resultResolve;
+     const ready = new Promise((resolve, reject) => { readyResolve = resolve; readyReject = reject; });
++    // An initial postMessage exception can reach cleanup before await ready.
++    // Observe that rejection immediately; await ready still receives the error.
++    void ready.catch(() => {});
+     const started = new Promise((resolve, reject) => { startedResolve = resolve; startedReject = reject; });
+     // start() may never be called after cancellation; keep its rejection handled.
+     void started.catch(() => {});
+--- a/test-browser.mjs
++++ b/test-browser.mjs
+@@ -55,7 +55,7 @@
+   eq([value.linearMemoryBytes, value.granted, value.filesystem, value.network], [65536, ['stdout', 'stderr', 'exit'], false, false], label + ': bounded guest capabilities');
+   check(/^[0-9a-f-]{36}$/.test(value.workerId) && value.workerId !== value.id, label + ': actual unique Worker receipt');
+ };
+-const probe = page => page.evaluate(() => ({ workers: window.__probe.workers.map(({ heldResult, worker, ...value }) => value), heldResults: window.__probe.held.length }));
++const probe = page => page.evaluate(() => ({ workers: window.__probe.workers.map(({ heldResult, worker, ...value }) => value), heldResults: window.__probe.held.length, transportErrors: window.__probe.transportErrors }));
+ const snapshot = page => page.evaluate(() => window.__coordinator.snapshot());
+ const settled = page => page.waitForFunction(() => { const value = window.__coordinator.snapshot(); return value.preparing === 0 && value.queued === 0 && value.running === 0 && value.instances.every(instance => ['STOPPED', 'FAILED', 'CREATED'].includes(instance.state)); }, null, { timeout: 15000 });
+ const reset = async (page, options = {}) => {
+@@ -64,7 +64,7 @@
+     window.__coordinator?.dispose(); await window.__adapter?.close();
+     const { RuntimeCoordinator } = await import('./coordinator.mjs'), { OwnedWasiAdapter } = await import('./wasi-adapter.mjs');
+     window.__adapter = new OwnedWasiAdapter(); window.__coordinator = new RuntimeCoordinator({ adapter: window.__adapter, ...options });
+-    window.__probe.holdResults = false; window.__probe.releaseResults(); window.__probe.workers.length = 0;
++    window.__probe.holdResults = false; window.__probe.releaseResults(); window.__probe.workers.length = 0; window.__probe.corruptNextPrepare = false; window.__probe.transportErrors.length = 0;
+     window.__ids = []; return window.__coordinator.snapshot();
+   }, options);
+ };
+@@ -88,7 +88,7 @@
+       // an explicit delivery gate for ALREADY RECEIVED trusted result events are added.
+       await context.addInitScript(() => {
+         const NativeWorker = window.Worker, nativeTerminate = NativeWorker.prototype.terminate, nativePost = NativeWorker.prototype.postMessage, byWorker = new WeakMap();
+-        const probe = window.__probe = { workers: [], held: [], holdResults: false, releaseResults() { const items = this.held.splice(0); for (const { worker, event } of items) worker.onmessage?.call(worker, event); } };
++        const probe = window.__probe = { workers: [], held: [], holdResults: false, corruptNextPrepare: false, transportErrors: [], releaseResults() { const items = this.held.splice(0); for (const { worker, event } of items) worker.onmessage?.call(worker, event); } };
+         window.Worker = new Proxy(NativeWorker, { construct(target, args) {
+           const worker = Reflect.construct(target, args), record = { number: probe.workers.length + 1, url: String(args[0]), name: args[1]?.name ?? '', createdAt: performance.now(), terminateCalls: 0, sent: [], received: [], errors: [] };
+           byWorker.set(worker, record); probe.workers.push(record);
+@@ -99,7 +99,18 @@
+           }); return worker;
+         } });
+         NativeWorker.prototype.terminate = function(...args) { const record = byWorker.get(this); if (record) { record.terminateCalls++; record.terminatedAt = performance.now(); } return Reflect.apply(nativeTerminate, this, args); };
+-        NativeWorker.prototype.postMessage = function(data, ...args) { const record = byWorker.get(this); if (record) record.sent.push({ type: data?.type, id: data?.id, at: performance.now() }); return Reflect.apply(nativePost, this, [data, ...args]); };
++        NativeWorker.prototype.postMessage = function(data, ...args) {
++          const record = byWorker.get(this); if (record) record.sent.push({ type: data?.type, id: data?.id, at: performance.now() });
++          if (probe.corruptNextPrepare && data?.type === 'prepare') {
++            probe.corruptNextPrepare = false;
++            // Test-only input injection. The ORIGINAL native method rejects a
++            // function field with a real DataCloneError. Normal owned bytes do
++            // not include this field; no exception or Worker result is fabricated.
++            try { return Reflect.apply(nativePost, this, [{ ...data, testOnlyNonCloneable() {} }, ...args]); }
++            catch (error) { probe.transportErrors.push({ name: error.name, message: error.message, nativeDOMException: error instanceof DOMException, at: performance.now() }); throw error; }
++          }
++          return Reflect.apply(nativePost, this, [data, ...args]);
++        };
+       });
+       page = await context.newPage(); page.on('pageerror', error => entry.pageErrors.push(String(error))); page.on('worker', () => entry.actualWorkerEvents++);
+       await page.goto(url); await page.waitForFunction(() => !document.querySelector('#install-v1').disabled);
+@@ -220,6 +231,20 @@
+       eq(recoveryNative.workers.map(value => value.terminateCalls), [1, 1, 1], 'crash, sibling and recovery Workers each terminate once');
+       check(recoveryNative.workers[0].name !== recoveryNative.workers[2].name, 'manual recovery constructed a fresh actual Worker command');
+       entry.cases.push({ name: 'native-crash-and-manual-recovery', crashed, recovered, native: recoveryNative });
++
++      await reset(page, { maxPreparing: 1, maxQueued: 2 }); await page.evaluate(() => { window.__probe.corruptNextPrepare = true; }); await create(page, 2, 2); await settled(page);
++      const transport = await snapshot(page), transportNative = await probe(page);
++      eq(transportNative.transportErrors.length, 1, 'one explicitly injected non-cloneable transport input');
++      const transportError = transportNative.transportErrors[0];
++      eq([transportError.name, transportError.nativeDOMException], ['DataCloneError', true], 'initial native postMessage actually throws DOMException DataCloneError');
++      eq([transport.instances[0].state, transport.instances[0].error], ['FAILED', transportError.message.slice(0, 160)], 'synchronous native transport failure remains a visible failure');
++      eq(transport.instances[0].attempt, 1, 'synchronous transport error does not automatically retry');
++      receipt(transport.instances[1].result, TRUSTED_PACKAGES[0], 'sibling after native DataCloneError');
++      eq([transport.preparing, transport.queued, transport.running], [0, 0, 0], 'synchronous postMessage failure returns preparation slot');
++      eq(transportNative.workers.length, 2, 'only failed transport Worker and requested sibling are constructed');
++      eq(transportNative.workers.map(value => value.terminateCalls), [1, 1], 'initial send cleanup terminates each real Worker once');
++      eq(transportNative.workers[0].received, [], 'serialization failure cannot execute the owned program');
++      entry.cases.push({ name: 'native-initial-postmessage-datacloneerror', testOnlyInputInjection: true, normalOwnedBytesCauseClaim: false, final: transport, native: transportNative });
+ 
+       await reset(page, { maxPreparing: 1, maxQueued: 2, prepareTimeoutMs: 2000 }); holdNextWorkers = 1;
+       await create(page, 2, 2); await waitServer(() => held.length === 1); await settled(page);

@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "status": "read_only_review_accepted",
+  "reviewer": "web_migration_qa",
+  "at": "2026-12-12T20:16:54.581385+00:00",
+  "scope": "Source and existing raw-result peer review only. No additional test or product mutation. Trusted built-in adapter and separate experimental branch only.",
+  "rawReport": "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-coordinator-final/report.json",
+  "rawReportSha256": "ffd3f43e25a7bdb0d84981c60a188827e64f056951f944b0c125859684e7c5d4",
+  "reportedAssertions": 604,
+  "sharedSourceAssertions": 13,
+  "engines": [
+    {
+      "engine": "chromium",
+      "version": "151.0.7922.34",
+      "assertions": 197,
+      "caseCount": 11,
+      "errors": [],
+      "offOriginRequests": [],
+      "unexpectedMethods": [],
+      "dataCloneErrorAndCleanupContractsReviewed": true
+    },
+    {
+      "engine": "firefox",
+      "version": "153.0",
+      "assertions": 197,
+      "caseCount": 11,
+      "errors": [],
+      "offOriginRequests": [],
+      "unexpectedMethods": [],
+      "dataCloneErrorAndCleanupContractsReviewed": true
+    },
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "assertions": 197,
+      "caseCount": 11,
+      "errors": [],
+      "offOriginRequests": [],
+      "unexpectedMethods": [],
+      "dataCloneErrorAndCleanupContractsReviewed": true
+    }
+  ],
+  "sourceHashes": {
+    "index.html": "c472ce1ddcecae3623f5a0d3781745ab1b0ca21ff8170fcb807e5d8ae1fbd903",
+    "style.css": "c6983b2f56255a8b987b7df0d6c6541e8f85cb8b4e8cf3bdf6a3719aeb30dcd4",
+    "main.mjs": "405420dc46214758a3e2335818e12cf2c5c1fcda1162874a018e436789f07aef",
+    "coordinator.mjs": "b0e5734b00baa0fe77a027c71e9f18c1a967428d4db1bbf3bf4790908a0d8cf9",
+    "wasi-adapter.mjs": "1a86dc46e38bef3ce1d26ab02297cc4ee0754c961ba2c6fb5cbfe628aebb72fa",
+    "wasi-worker.mjs": "5d0111da6c8b1b28992818ea3d7449c621ea8b88c383370641f3113ad9d48e4e",
+    "test-browser.mjs": "d253f6d5acf97d7633784571bdb24c257ffbcab9f08843eb5bdab082b7f7a85b",
+    "../wasi-packages/catalog.mjs": "bdcfa204aeaa989725d9cd652cac6934935abf78edde618211c7c0a4013a5476",
+    "../wasi-packages/store.mjs": "ff91c886ccd5b5156f4e48eb80a065532939a52d2bf8fa07df55868a9c9eb2a4",
+    "../wasi-packages/validation.mjs": "cc5fe895717560b4e0271568b7c0bf7f7d12682c95ae1a94fbbab2f23b81c01d",
+    "../wasi-preview1/console-host.mjs": "3b09877390ef9d60743fa2a3e26994ca96c24b43c10634406507059e25d94268",
+    "../wasi-packages/packages/hello-1.0.0.wutpkg.json": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+    "../wasi-packages/packages/hello-2.0.0.wutpkg.json": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec"
+  },
+  "resolvedConcreteFindings": [
+    {
+      "issue": "Synchronous initial native postMessage throw could reject ready before it had an observer.",
+      "fix": "Immediate handled ready observer preserves awaited rejection.",
+      "evidence": "Actual native DOMException DataCloneError caused by explicit test-only non-cloneable input in all three engines; FAILED record, real sibling completion, no unhandled page error, exactly one termination per Worker."
+    },
+    {
+      "issue": "Calling a malformed/non-callable close in preparation catch could escape the fire-and-forget promise and leave PREPARING state.",
+      "fix": "Central callable cleanup guard, bounded cleanup diagnostics, attempt-once handling, no false STOPPED after unconfirmed cleanup.",
+      "evidence": "Three explicitly synthetic adapter-contract fixtures per engine; native sibling completes, preparation slots return to zero, malformed handle yields FAILED, throwing/late cleanup remains visibly unconfirmed and recovery is rejected."
+    }
+  ],
+  "remainingConcreteDefectsFound": [],
+  "reviewedInvariants": [
+    "Generation/record guards reject stale prepared handles and late results.",
+    "Preparation admission remains bounded until actual start receipt or terminal interruption.",
+    "Actual trusted native started/result/termination observations remain asserted.",
+    "Completion status is from actual owned WASM output and bounded result validation.",
+    "Visibility fixture is disclosed as held delivery of an already-completed result.",
+    "Cleanup failures do not silently declare a successful stop or retry unknown live work.",
+    "UI listener disposal and original package storage assertions remain intact."
+  ],
+  "notQualified": [
+    "Arbitrary third-party adapters or untrusted code loading",
+    "Continuous game/runtime performance",
+    "RAM or CPU/GPU usage comparison",
+    "OS scheduling, priority, process isolation or crash survival",
+    "Physical Safari, iPhone/iPad, installed PWA",
+    "Production deployment or release of this experimental coordinator"
+  ]
+}
