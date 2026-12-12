@@ -26,6 +26,8 @@ One terminal GET at 13:18:46 UTC returned HTTP 403 with a BunnyShield challenge 
 
 One authorized Cloud Chrome top-level visit progressed from “Loading sounds” to an unchecked terms/age-consent screen. Terms were not accepted, no account was logged in during this continuation, and no match was played. An Android API35 page smoke reached “Loading sounds”; this also does not establish initialized gameplay.
 
+A further single authorized top-level visit on **13 December 2026 around 03:20 Asia/Bangkok** progressed from the loading-sounds screen to the authentication-choice page, showing Google/Facebook/Apple/email options and an existing-account sign-in control. No account or terms action was taken. This is a direct Cloud Chrome observation, not an embedded Wut pane, Android WebView or installed iOS PWA result. See the [minimal observation receipt](../../docs/evidence/wolvesville-web-20261213/official-page-observation.json), SHA-256 `c537dc6389c626ce8785230259a53cbdd3d5323c239cd7db385696e0ae352dbe`.
+
 At this checkpoint, actual game-document CSP/frame-ancestors/X-Frame-Options, successful embedding, login redirects, authenticated WSS, audible sound, WebGL gameplay, background recovery and sustained gameplay remain **Not Verified**. Wut's default Wolvesville action is an external link to the official site. Header observations from a challenge, viewport simulation or ordinary page loading cannot replace those tests. No public game site is used for repeated isolation or stress tests.
 
 ## Performance and lifecycle

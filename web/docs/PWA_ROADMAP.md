@@ -25,9 +25,9 @@ The owner’s issue was reread on 13 December 2026. Its platform version numbers
 | Master milestone | Existing concrete work | Remaining acceptance |
 | --- | --- | --- |
 | Platform 0.1.x stabilization | Android v0.1.3 Preview released; exact-source CI 49013782478 and signed release 49016293729 passed, including real production-signed 0.1.2 → 0.1.3 update | Physical phone/game/Google-login qualification remains separate; current Web main CI passed with retained historical failures |
-| Platform 0.2 library and clone manager | Saved websites, local game folders, stable file IDs, native WebView profiles and separate Firefox prototype | A virtual file namespace is not a third-party cookie store; physical PWA instance behavior and broader clone workflows remain separate |
-| Platform 0.3 parallel runtime | Dedicated owned-game Workers, bounded messages/timeouts, retained panes, focus and saved recovery | Broader runtime adapters, crash recovery, sustained 30/60/120-minute qualification and physical-device pressure measurements |
-| Platform 0.4 virtual installation/storage | Atomic local files, checked hashes, scoped deletion and backup/import | Verified package format, authorized download queue, installation/update/rollback transactions and actual runnable-package validation |
+| Platform 0.2 library and clone manager | Saved websites, local folders, stable IDs, native profiles and Firefox prototype; durable owned Runtime Library under development on a separate branch | Qualify native IDB CAS, actual Web Locks, clone-with-empty-note, scoped deletion and process reopen. Wut namespaces do not isolate external game cookies; no new prototype result claimed yet |
+| Platform 0.3 parallel runtime | Owned-game Workers, retained panes and recovery; separate RuntimeCoordinator source `c8ecca8` passed CI 49021629049, all 4 jobs and actual artifact verification | Production integration and broader adapters remain pending. Current shell b8 eight-instance 30-minute soak is running; do not substitute historical shell 2981 or claim 60/120-minute or physical-device results |
+| Platform 0.4 virtual installation/storage | Atomic local files/backup and a separately qualified owned package prototype with update/rollback, native CAS and actual installed-byte execution | Production package UI, authorized download queue, server-supported pause/resume, and broader package compatibility remain separate |
 | Platform 0.5 Web/PWA | Owned shell/library/runtime, actual update evidence, current main CI 5/5 and exact primary HTTPS byte binding | Obtain real Home Screen device results and qualify remaining capability modules |
 | Platform 0.6 Roblox | Official route and eligibility documented below | Authorized account/gameplay proof; no embedded iOS or arbitrary Roblox runtime claim |
 | Platform 0.7/0.8 Android/desktop runtime | Feasibility boundary documented; modules are not part of the current runtime | Licensed owned guest/program, real execution/input/display/isolation proof and acceptable device cost before enabling |
@@ -52,6 +52,14 @@ command and two host operations, not arbitrary WASI applications, Android APKs,
 Windows programs or Roblox. Physical Safari/iOS remains untested. Its source,
 screenshots, exact test receipts and independent review are committed on that
 branch; no broader capability is inferred from successfully storing a binary.
+
+### RuntimeCoordinator and durable instance work
+
+[Prototype CI 49021629049](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49021629049) passed 4/4 jobs on `c8ecca8ebd9110127ebe3c270709f325f0832eeb`, full tree `010c143df0cd93f9c057fabfdc2a879243c7c066`. It tests owned WASI, atomic packages, real IndexedDB concurrency and the bounded RuntimeCoordinator in Chromium, Firefox and Playwright WebKit, plus two Node host suites. Root independently matched the actual four ZIPs, 46 original entries, 12 browser reports and source hashes to fresh GitHub metadata. The 1,404 reported assertions include 132 repeated per-shard source hash checks. [Durable source-bound evidence](../../docs/evidence/runtime-coordinator-ci-49021629049/README.md) includes the original artifacts rather than relying only on expiring Actions downloads.
+
+The coordinator handles bounded preparation, native Worker close/failure/manual recovery, generation guards, explicit cleanup failure and pinned-version changes. Test-only held responses/results and synthetic adapter fixtures are labeled in the raw reports. These short owned Hello commands do not prove continuous gameplay, OS process isolation, full WASI, RAM/FPS or physical iOS behavior. The module remains outside the Production build.
+
+The next isolated branch, `feature/web-runtime-library-prototype`, is developing saved instance/profile IDs, labels and Wut-only notes, fresh-profile clones, atomic revision checks, and cooperative Web Locks for run/delete across pages. An admission/close race found during review was repaired and covered by actual subscriber cancellation tests; browser qualification is starting and has no result claimed yet. Restart restores inactive definitions and requires an explicit fresh Worker run; it does not restore a live guest heap, login session or socket.
 
 แผนนี้เป็นลำดับงานที่เสนอ ไม่ใช่รายการความสามารถที่ทำสำเร็จแล้ว เลขรุ่น Web แยกจาก Android ทุกขั้นต้องมีหลักฐานจริงตามขอบเขต ไม่ใช้ผลจากเครื่องมือจำลองแทนผลบน iPhone/iPad จริง และไม่อ้างว่าเปิด APK ได้ในเว็บ
 
@@ -92,7 +100,7 @@ Physical iOS/iPadOS installed-PWA behavior and macOS Safari remain **NotTested**
 
 ## External games and official routes
 
-Wolvesville's real authentication popup/return and gameplay are still unverified in Wut Web. The previously observed direct loading/terms screen and the single failed cloud-browser iframe attempt are limited observations, not a compatibility pass and not proof of a specific response-header cause. This roadmap authorizes no new game probe or account action.
+Wolvesville's real authentication popup/return and gameplay are still unverified in Wut Web. The earlier direct loading/terms screen and single failed iframe attempt remain limited observations. A single authorized Cloud Chrome top-level visit on 13 December 2026 reached authentication choices; no account was entered or match joined. The [recorded observation](../../docs/evidence/wolvesville-web-20261213/official-page-observation.json) does not establish embedded compatibility, Android WebView behavior, a specific response-header cause or authenticated play.
 
 Roblox has an official Web Play beta. As checked on 12 December 2026, its support page describes Chrome on Windows, macOS and Android with account/device eligibility; iPhone/iPad and Safari are not yet supported by that beta. A future Wut launcher can link to the official route, while leaving eligibility and execution to Roblox. This does not imply embedded iOS support. Sources: [Roblox Support — Web Play beta](https://en.help.roblox.com/hc/en-us/articles/56268653893524-Play-Roblox-in-Your-Web-Browser-Web-Play-Beta), [official rollout announcement](https://devforum.roblox.com/t/web-play-public-beta-now-rolling-out/5011667), and [official WebGPU rendering update](https://devforum.roblox.com/t/sharper-web-play-rendering-with-webgpu/4996719).
 
