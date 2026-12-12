@@ -71,7 +71,18 @@ public final class WutUiDump {
         xml.endTag(null, "node");
     }
 
-    public static void main(String[] args) throws Exception {
+    public static void main(String[] args) {
+        try { capture(args); }
+        catch (Throwable failure) {
+            // app_process otherwise delegates an uncaught exception to RuntimeInit,
+            // which kills this process and hides the Java cause behind shell exit 137.
+            failure.printStackTrace(System.err);
+            System.err.flush();
+            System.exit(2);
+        }
+    }
+
+    private static void capture(String[] args) throws Exception {
         if (args.length != 2) throw new IllegalArgumentException("Expected output path and capture token");
         File output = new File(args[0]);
         if (output.exists()) throw new IllegalStateException("Capture path must be fresh");
@@ -82,12 +93,23 @@ public final class WutUiDump {
             UiAutomation ui = (UiAutomation) type.getMethod("getUiAutomation").invoke(wrapper);
             try { ui.waitForIdle(100, 1000); }
             catch (TimeoutException busy) { /* Capture the live tree even while counters update. */ }
-            AccessibilityNodeInfo root = ui.getRootInActiveWindow();
-            if (root == null) throw new IllegalStateException("Active accessibility root is unavailable");
+            // Activity launch can finish before its first accessible window exists.
+            // Poll the actual root/bounds condition; do not treat an empty tree as evidence.
+            AccessibilityNodeInfo root = null;
+            Rect viewport = new Rect();
+            long deadline = SystemClock.uptimeMillis() + 5000;
+            while (SystemClock.uptimeMillis() < deadline) {
+                root = ui.getRootInActiveWindow();
+                if (root != null) {
+                    root.getBoundsInScreen(viewport);
+                    if (root.isVisibleToUser() && !viewport.isEmpty()) break;
+                    root.recycle();
+                    root = null;
+                }
+                SystemClock.sleep(100);
+            }
+            if (root == null) throw new IllegalStateException("No visible active accessibility root within 5000 ms");
             try (FileOutputStream stream = new FileOutputStream(output)) {
-                Rect viewport = new Rect();
-                root.getBoundsInScreen(viewport);
-                if (viewport.isEmpty()) throw new IllegalStateException("Active root has no visible bounds");
                 XmlSerializer xml = Xml.newSerializer();
                 xml.setOutput(stream, "UTF-8");
                 xml.startDocument("UTF-8", true);
@@ -166,6 +188,7 @@ class Device:
             "targetDebugging": False, "appPrivateDataRead": False,
             "helperSha256": hashlib.sha256(archive.read_bytes()).hexdigest(),
             "idleQuietMillis": 100, "idleTimeoutMillis": 1000,
+            "visibleRootTimeoutMillis": 5000, "visibleRootPollMillis": 100,
             "captureProcessTimeoutSeconds": 15, "freshCaptureTokenRequired": True,
         }
 
@@ -187,6 +210,16 @@ class Device:
             self.last_xml = xml
             self.capture_count += 1
             return tree
+        except Exception as error:
+            # Preserve the first failing attempt even when a later failure screenshot
+            # can read the now-ready window. A retry/screenshot never counts as a pass.
+            (self.output / f"ui-capture-error-{token}.txt").write_text(f"{type(error).__name__}: {error}\n")
+            try:
+                (self.output / f"ui-capture-logcat-{token}.txt").write_text(
+                    self.adb("logcat", "-d", "-v", "threadtime", check=False, timeout=10))
+            except Exception as logging_error:
+                (self.output / f"ui-capture-log-error-{token}.txt").write_text(str(logging_error))
+            raise
         finally:
             self.adb("shell", "rm", "-f", path, check=False, timeout=5)
 
@@ -275,6 +308,23 @@ class Device:
 
     def launch(self):
         self.adb("shell", "am", "start", "-W", "-n", COMPONENT)
+
+    def isolate_network(self):
+        # These are normal settings on this disposable emulator, not app routing
+        # changes. Commands are asynchronous: require the observed default route to
+        # disappear before the baseline's normal first-launch website can open.
+        (self.output / "network-before.txt").write_text(self.adb("shell", "dumpsys", "connectivity"))
+        self.adb("shell", "cmd", "connectivity", "airplane-mode", "enable")
+        self.adb("shell", "svc", "wifi", "disable")
+        self.adb("shell", "svc", "data", "disable")
+        deadline = time.monotonic() + 30
+        while time.monotonic() < deadline:
+            state = self.adb("shell", "dumpsys", "connectivity")
+            (self.output / "network-offline.txt").write_text(state)
+            if re.search(r"^\s*Active default network:\s*none\s*$", state, re.M):
+                return
+            time.sleep(0.2)
+        raise RuntimeError("The disposable emulator still has a default network; refusing first app launch")
 
     def fixture_top(self):
         deadline = time.monotonic() + 35
@@ -368,8 +418,8 @@ def main():
         require(not device.adb("shell", "pm", "path", PACKAGE, check=False).strip(),
                 "Emulator must be fresh; refusing to remove any existing Wut installation")
         # The local fixture needs no network. Keep the default first-launch game request offline.
-        device.adb("shell", "svc", "wifi", "disable")
-        device.adb("shell", "svc", "data", "disable")
+        device.isolate_network()
+        result["noDefaultNetworkBeforeFirstLaunch"] = True
         device.prepare_capture()
         result["androidApi"] = int(device.adb("shell", "getprop", "ro.build.version.sdk").strip())
         result["physicalDevice"] = False
