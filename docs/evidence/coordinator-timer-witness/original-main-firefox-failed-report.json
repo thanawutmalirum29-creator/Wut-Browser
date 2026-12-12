@@ -1,0 +1,3306 @@
+{
+  "schema": 1,
+  "status": "failed",
+  "started": "2026-12-12T21:41:03.239Z",
+  "hashes": {
+    "index.html": "c472ce1ddcecae3623f5a0d3781745ab1b0ca21ff8170fcb807e5d8ae1fbd903",
+    "style.css": "c6983b2f56255a8b987b7df0d6c6541e8f85cb8b4e8cf3bdf6a3719aeb30dcd4",
+    "main.mjs": "405420dc46214758a3e2335818e12cf2c5c1fcda1162874a018e436789f07aef",
+    "coordinator.mjs": "b0e5734b00baa0fe77a027c71e9f18c1a967428d4db1bbf3bf4790908a0d8cf9",
+    "wasi-adapter.mjs": "1a86dc46e38bef3ce1d26ab02297cc4ee0754c961ba2c6fb5cbfe628aebb72fa",
+    "wasi-worker.mjs": "5d0111da6c8b1b28992818ea3d7449c621ea8b88c383370641f3113ad9d48e4e",
+    "test-browser.mjs": "d253f6d5acf97d7633784571bdb24c257ffbcab9f08843eb5bdab082b7f7a85b",
+    "../wasi-packages/catalog.mjs": "bdcfa204aeaa989725d9cd652cac6934935abf78edde618211c7c0a4013a5476",
+    "../wasi-packages/store.mjs": "ff91c886ccd5b5156f4e48eb80a065532939a52d2bf8fa07df55868a9c9eb2a4",
+    "../wasi-packages/validation.mjs": "cc5fe895717560b4e0271568b7c0bf7f7d12682c95ae1a94fbbab2f23b81c01d",
+    "../wasi-preview1/console-host.mjs": "3b09877390ef9d60743fa2a3e26994ca96c24b43c10634406507059e25d94268",
+    "../wasi-packages/packages/hello-1.0.0.wutpkg.json": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+    "../wasi-packages/packages/hello-2.0.0.wutpkg.json": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec"
+  },
+  "catalog": [
+    {
+      "id": "wut.owned.hello",
+      "version": "1.0.0",
+      "filename": "hello-1.0.0.wutpkg.json",
+      "packageBytes": 647,
+      "packageSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+      "moduleBytes": 191,
+      "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+      "expectedStdout": "Wut owned WASI program\n"
+    },
+    {
+      "id": "wut.owned.hello",
+      "version": "2.0.0",
+      "filename": "hello-2.0.0.wutpkg.json",
+      "packageBytes": 651,
+      "packageSha256": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec",
+      "moduleBytes": 194,
+      "moduleSha256": "b43f87b7f42256de76bf4c241415d6a18e0c1e80986f57872622677d479c68d1",
+      "expectedStdout": "Wut owned WASI program v2\n"
+    }
+  ],
+  "engines": [
+    {
+      "engine": "firefox",
+      "status": "failed",
+      "cases": [
+        {
+          "name": "bounded-queue-and-close",
+          "boundary": {
+            "errors": [
+              "preparation-queue-full",
+              "instance-list-full"
+            ],
+            "snapshot": {
+              "disposed": false,
+              "limits": {
+                "maxPreparing": 2,
+                "maxQueued": 2,
+                "maxInstances": 5,
+                "prepareTimeoutMs": 15000
+              },
+              "preparing": 2,
+              "queued": 2,
+              "running": 0,
+              "instances": [
+                {
+                  "id": "f5be90d3-b601-472e-9e8e-fe6e33cfff07",
+                  "spec": {
+                    "packageId": "wut.owned.hello",
+                    "version": "1.0.0"
+                  },
+                  "state": "PREPARING",
+                  "generation": 1,
+                  "attempt": 1,
+                  "visible": true,
+                  "reason": null,
+                  "error": null,
+                  "cleanupError": null,
+                  "result": null,
+                  "worker": null
+                },
+                {
+                  "id": "f0cdb516-39a9-4a19-b699-b907bdaf6140",
+                  "spec": {
+                    "packageId": "wut.owned.hello",
+                    "version": "1.0.0"
+                  },
+                  "state": "PREPARING",
+                  "generation": 1,
+                  "attempt": 1,
+                  "visible": true,
+                  "reason": null,
+                  "error": null,
+                  "cleanupError": null,
+                  "result": null,
+                  "worker": null
+                },
+                {
+                  "id": "84e9862e-b5f0-4cf8-a5bf-af49f2422f1b",
+                  "spec": {
+                    "packageId": "wut.owned.hello",
+                    "version": "1.0.0"
+                  },
+                  "state": "QUEUED",
+                  "generation": 1,
+                  "attempt": 1,
+                  "visible": true,
+                  "reason": null,
+                  "error": null,
+                  "cleanupError": null,
+                  "result": null,
+                  "worker": null
+                },
+                {
+                  "id": "99cc7b63-30ee-4b67-a8dd-a27ebe4b4cc6",
+                  "spec": {
+                    "packageId": "wut.owned.hello",
+                    "version": "1.0.0"
+                  },
+                  "state": "QUEUED",
+                  "generation": 1,
+                  "attempt": 1,
+                  "visible": true,
+                  "reason": null,
+                  "error": null,
+                  "cleanupError": null,
+                  "result": null,
+                  "worker": null
+                },
+                {
+                  "id": "0a8c1dba-bbbc-45c5-a70e-9aa6cb436753",
+                  "spec": {
+                    "packageId": "wut.owned.hello",
+                    "version": "1.0.0"
+                  },
+                  "state": "CREATED",
+                  "generation": 0,
+                  "attempt": 0,
+                  "visible": true,
+                  "reason": null,
+                  "error": null,
+                  "cleanupError": null,
+                  "result": null,
+                  "worker": null
+                }
+              ],
+              "events": [
+                {
+                  "sequence": 1,
+                  "id": "f5be90d3-b601-472e-9e8e-fe6e33cfff07",
+                  "attempt": 0,
+                  "generation": 0,
+                  "from": null,
+                  "state": "CREATED",
+                  "reason": null,
+                  "atMs": 1006
+                },
+                {
+                  "sequence": 2,
+                  "id": "f0cdb516-39a9-4a19-b699-b907bdaf6140",
+                  "attempt": 0,
+                  "generation": 0,
+                  "from": null,
+                  "state": "CREATED",
+                  "reason": null,
+                  "atMs": 1006
+                },
+                {
+                  "sequence": 3,
+                  "id": "84e9862e-b5f0-4cf8-a5bf-af49f2422f1b",
+                  "attempt": 0,
+                  "generation": 0,
+                  "from": null,
+                  "state": "CREATED",
+                  "reason": null,
+                  "atMs": 1006
+                },
+                {
+                  "sequence": 4,
+                  "id": "99cc7b63-30ee-4b67-a8dd-a27ebe4b4cc6",
+                  "attempt": 0,
+                  "generation": 0,
+                  "from": null,
+                  "state": "CREATED",
+                  "reason": null,
+                  "atMs": 1006
+                },
+                {
+                  "sequence": 5,
+                  "id": "0a8c1dba-bbbc-45c5-a70e-9aa6cb436753",
+                  "attempt": 0,
+                  "generation": 0,
+                  "from": null,
+                  "state": "CREATED",
+                  "reason": null,
+                  "atMs": 1006
+                },
+                {
+                  "sequence": 6,
+                  "id": "f5be90d3-b601-472e-9e8e-fe6e33cfff07",
+                  "attempt": 1,
+                  "generation": 1,
+                  "from": "CREATED",
+                  "state": "QUEUED",
+                  "reason": null,
+                  "atMs": 1006
+                },
+                {
+                  "sequence": 7,
+                  "id": "f0cdb516-39a9-4a19-b699-b907bdaf6140",
+                  "attempt": 1,
+                  "generation": 1,
+                  "from": "CREATED",
+                  "state": "QUEUED",
+                  "reason": null,
+                  "atMs": 1006
+                },
+                {
+                  "sequence": 8,
+                  "id": "f5be90d3-b601-472e-9e8e-fe6e33cfff07",
+                  "attempt": 1,
+                  "generation": 1,
+                  "from": "QUEUED",
+                  "state": "PREPARING",
+                  "reason": null,
+                  "atMs": 1006
+                },
+                {
+                  "sequence": 9,
+                  "id": "f0cdb516-39a9-4a19-b699-b907bdaf6140",
+                  "attempt": 1,
+                  "generation": 1,
+                  "from": "QUEUED",
+                  "state": "PREPARING",
+                  "reason": null,
+                  "atMs": 1006
+                },
+                {
+                  "sequence": 10,
+                  "id": "84e9862e-b5f0-4cf8-a5bf-af49f2422f1b",
+                  "attempt": 1,
+                  "generation": 1,
+                  "from": "CREATED",
+                  "state": "QUEUED",
+                  "reason": null,
+                  "atMs": 1029
+                },
+                {
+                  "sequence": 11,
+                  "id": "99cc7b63-30ee-4b67-a8dd-a27ebe4b4cc6",
+                  "attempt": 1,
+                  "generation": 1,
+                  "from": "CREATED",
+                  "state": "QUEUED",
+                  "reason": null,
+                  "atMs": 1029
+                }
+              ],
+              "cleanupFailures": []
+            }
+          },
+          "middle": {
+            "disposed": false,
+            "limits": {
+              "maxPreparing": 2,
+              "maxQueued": 2,
+              "maxInstances": 5,
+              "prepareTimeoutMs": 15000
+            },
+            "preparing": 2,
+            "queued": 1,
+            "running": 0,
+            "instances": [
+              {
+                "id": "f5be90d3-b601-472e-9e8e-fe6e33cfff07",
+                "spec": {
+                  "packageId": "wut.owned.hello",
+                  "version": "1.0.0"
+                },
+                "state": "STOPPED",
+                "generation": 2,
+                "attempt": 1,
+                "visible": true,
+                "reason": "explicit-user-close",
+                "error": null,
+                "cleanupError": null,
+                "result": null,
+                "worker": null
+              },
+              {
+                "id": "f0cdb516-39a9-4a19-b699-b907bdaf6140",
+                "spec": {
+                  "packageId": "wut.owned.hello",
+                  "version": "1.0.0"
+                },
+                "state": "PREPARING",
+                "generation": 1,
+                "attempt": 1,
+                "visible": true,
+                "reason": null,
+                "error": null,
+                "cleanupError": null,
+                "result": null,
+                "worker": null
+              },
+              {
+                "id": "84e9862e-b5f0-4cf8-a5bf-af49f2422f1b",
+                "spec": {
+                  "packageId": "wut.owned.hello",
+                  "version": "1.0.0"
+                },
+                "state": "STOPPED",
+                "generation": 2,
+                "attempt": 1,
+                "visible": true,
+                "reason": "explicit-user-close",
+                "error": null,
+                "cleanupError": null,
+                "result": null,
+                "worker": null
+              },
+              {
+                "id": "99cc7b63-30ee-4b67-a8dd-a27ebe4b4cc6",
+                "spec": {
+                  "packageId": "wut.owned.hello",
+                  "version": "1.0.0"
+                },
+                "state": "PREPARING",
+                "generation": 1,
+                "attempt": 1,
+                "visible": true,
+                "reason": null,
+                "error": null,
+                "cleanupError": null,
+                "result": null,
+                "worker": null
+              },
+              {
+                "id": "0a8c1dba-bbbc-45c5-a70e-9aa6cb436753",
+                "spec": {
+                  "packageId": "wut.owned.hello",
+                  "version": "1.0.0"
+                },
+                "state": "QUEUED",
+                "generation": 1,
+                "attempt": 1,
+                "visible": true,
+                "reason": null,
+                "error": null,
+                "cleanupError": null,
+                "result": null,
+                "worker": null
+              }
+            ],
+            "events": [
+              {
+                "sequence": 1,
+                "id": "f5be90d3-b601-472e-9e8e-fe6e33cfff07",
+                "attempt": 0,
+                "generation": 0,
+                "from": null,
+                "state": "CREATED",
+                "reason": null,
+                "atMs": 1006
+              },
+              {
+                "sequence": 2,
+                "id": "f0cdb516-39a9-4a19-b699-b907bdaf6140",
+                "attempt": 0,
+                "generation": 0,
+                "from": null,
+                "state": "CREATED",
+                "reason": null,
+                "atMs": 1006
+              },
+              {
+                "sequence": 3,
+                "id": "84e9862e-b5f0-4cf8-a5bf-af49f2422f1b",
+                "attempt": 0,
+                "generation": 0,
+                "from": null,
+                "state": "CREATED",
+                "reason": null,
+                "atMs": 1006
+              },
+              {
+                "sequence": 4,
+                "id": "99cc7b63-30ee-4b67-a8dd-a27ebe4b4cc6",
+                "attempt": 0,
+                "generation": 0,
+                "from": null,
+                "state": "CREATED",
+                "reason": null,
+                "atMs": 1006
+              },
+              {
+                "sequence": 5,
+                "id": "0a8c1dba-bbbc-45c5-a70e-9aa6cb436753",
+                "attempt": 0,
+                "generation": 0,
+                "from": null,
+                "state": "CREATED",
+                "reason": null,
+                "atMs": 1006
+              },
+              {
+                "sequence": 6,
+                "id": "f5be90d3-b601-472e-9e8e-fe6e33cfff07",
+                "attempt": 1,
+                "generation": 1,
+                "from": "CREATED",
+                "state": "QUEUED",
+                "reason": null,
+                "atMs": 1006
+              },
+              {
+                "sequence": 7,
+                "id": "f0cdb516-39a9-4a19-b699-b907bdaf6140",
+                "attempt": 1,
+                "generation": 1,
+                "from": "CREATED",
+                "state": "QUEUED",
+                "reason": null,
+                "atMs": 1006
+              },
+              {
+                "sequence": 8,
+                "id": "f5be90d3-b601-472e-9e8e-fe6e33cfff07",
+                "attempt": 1,
+                "generation": 1,
+                "from": "QUEUED",
+                "state": "PREPARING",
+                "reason": null,
+                "atMs": 1006
+              },
+              {
+                "sequence": 9,
+                "id": "f0cdb516-39a9-4a19-b699-b907bdaf6140",
+                "attempt": 1,
+                "generation": 1,
+                "from": "QUEUED",
+                "state": "PREPARING",
+                "reason": null,
+                "atMs": 1006
+              },
+              {
+                "sequence": 10,
+                "id": "84e9862e-b5f0-4cf8-a5bf-af49f2422f1b",
+                "attempt": 1,
+                "generation": 1,
+                "from": "CREATED",
+                "state": "QUEUED",
+                "reason": null,
+                "atMs": 1029
+              },
+              {
+                "sequence": 11,
+                "id": "99cc7b63-30ee-4b67-a8dd-a27ebe4b4cc6",
+                "attempt": 1,
+                "generation": 1,
+                "from": "CREATED",
+                "state": "QUEUED",
+                "reason": null,
+                "atMs": 1029
+              },
+              {
+                "sequence": 12,
+                "id": "84e9862e-b5f0-4cf8-a5bf-af49f2422f1b",
+                "attempt": 1,
+                "generation": 2,
+                "from": "QUEUED",
+                "state": "STOPPED",
+                "reason": "explicit-user-close",
+                "atMs": 1033
+              },
+              {
+                "sequence": 13,
+                "id": "0a8c1dba-bbbc-45c5-a70e-9aa6cb436753",
+                "attempt": 1,
+                "generation": 1,
+                "from": "CREATED",
+                "state": "QUEUED",
+                "reason": null,
+                "atMs": 1033
+              },
+              {
+                "sequence": 14,
+                "id": "f5be90d3-b601-472e-9e8e-fe6e33cfff07",
+                "attempt": 1,
+                "generation": 2,
+                "from": "PREPARING",
+                "state": "STOPPED",
+                "reason": "explicit-user-close",
+                "atMs": 1039
+              },
+              {
+                "sequence": 15,
+                "id": "99cc7b63-30ee-4b67-a8dd-a27ebe4b4cc6",
+                "attempt": 1,
+                "generation": 1,
+                "from": "QUEUED",
+                "state": "PREPARING",
+                "reason": null,
+                "atMs": 1039
+              }
+            ],
+            "cleanupFailures": []
+          },
+          "final": {
+            "disposed": false,
+            "limits": {
+              "maxPreparing": 2,
+              "maxQueued": 2,
+              "maxInstances": 5,
+              "prepareTimeoutMs": 15000
+            },
+            "preparing": 0,
+            "queued": 0,
+            "running": 0,
+            "instances": [
+              {
+                "id": "f5be90d3-b601-472e-9e8e-fe6e33cfff07",
+                "spec": {
+                  "packageId": "wut.owned.hello",
+                  "version": "1.0.0"
+                },
+                "state": "STOPPED",
+                "generation": 2,
+                "attempt": 1,
+                "visible": true,
+                "reason": "explicit-user-close",
+                "error": null,
+                "cleanupError": null,
+                "result": null,
+                "worker": null
+              },
+              {
+                "id": "f0cdb516-39a9-4a19-b699-b907bdaf6140",
+                "spec": {
+                  "packageId": "wut.owned.hello",
+                  "version": "1.0.0"
+                },
+                "state": "STOPPED",
+                "generation": 1,
+                "attempt": 1,
+                "visible": true,
+                "reason": "command-completed",
+                "error": null,
+                "cleanupError": null,
+                "result": {
+                  "id": "eb19c834-f382-49f5-9f81-5b1d4cc6c0ec",
+                  "type": "result",
+                  "status": "completed",
+                  "workerId": "2a517fc1-a943-40c6-b542-44650440464a",
+                  "packageId": "wut.owned.hello",
+                  "version": "1.0.0",
+                  "packageSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+                  "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+                  "stdout": "Wut owned WASI program\n",
+                  "stderr": "",
+                  "outputBytes": 23,
+                  "exitCode": 0,
+                  "elapsedMs": 1,
+                  "linearMemoryBytes": 65536,
+                  "granted": [
+                    "stdout",
+                    "stderr",
+                    "exit"
+                  ],
+                  "filesystem": false,
+                  "network": false
+                },
+                "worker": {
+                  "id": "eb19c834-f382-49f5-9f81-5b1d4cc6c0ec",
+                  "workerId": "2a517fc1-a943-40c6-b542-44650440464a",
+                  "version": "1.0.0"
+                }
+              },
+              {
+                "id": "84e9862e-b5f0-4cf8-a5bf-af49f2422f1b",
+                "spec": {
+                  "packageId": "wut.owned.hello",
+                  "version": "1.0.0"
+                },
+                "state": "STOPPED",
+                "generation": 2,
+                "attempt": 1,
+                "visible": true,
+                "reason": "explicit-user-close",
+                "error": null,
+                "cleanupError": null,
+                "result": null,
+                "worker": null
+              },
+              {
+                "id": "99cc7b63-30ee-4b67-a8dd-a27ebe4b4cc6",
+                "spec": {
+                  "packageId": "wut.owned.hello",
+                  "version": "1.0.0"
+                },
+                "state": "STOPPED",
+                "generation": 1,
+                "attempt": 1,
+                "visible": true,
+                "reason": "command-completed",
+                "error": null,
+                "cleanupError": null,
+                "result": {
+                  "id": "20792032-1e84-43d0-a958-7c97ca0645a4",
+                  "type": "result",
+                  "status": "completed",
+                  "workerId": "1b95f6d9-49a0-470e-949c-a4ed56ed3885",
+                  "packageId": "wut.owned.hello",
+                  "version": "1.0.0",
+                  "packageSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+                  "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+                  "stdout": "Wut owned WASI program\n",
+                  "stderr": "",
+                  "outputBytes": 23,
+                  "exitCode": 0,
+                  "elapsedMs": 1,
+                  "linearMemoryBytes": 65536,
+                  "granted": [
+                    "stdout",
+                    "stderr",
+                    "exit"
+                  ],
+                  "filesystem": false,
+                  "network": false
+                },
+                "worker": {
+                  "id": "20792032-1e84-43d0-a958-7c97ca0645a4",
+                  "workerId": "1b95f6d9-49a0-470e-949c-a4ed56ed3885",
+                  "version": "1.0.0"
+                }
+              },
+              {
+                "id": "0a8c1dba-bbbc-45c5-a70e-9aa6cb436753",
+                "spec": {
+                  "packageId": "wut.owned.hello",
+                  "version": "1.0.0"
+                },
+                "state": "STOPPED",
+                "generation": 1,
+                "attempt": 1,
+                "visible": true,
+                "reason": "command-completed",
+                "error": null,
+                "cleanupError": null,
+                "result": {
+                  "id": "c9a03dfa-6a75-407f-a6a8-4086de8664c9",
+                  "type": "result",
+                  "status": "completed",
+                  "workerId": "6acd0065-9e09-41dc-b898-acfb1c18130a",
+                  "packageId": "wut.owned.hello",
+                  "version": "1.0.0",
+                  "packageSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+                  "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+                  "stdout": "Wut owned WASI program\n",
+                  "stderr": "",
+                  "outputBytes": 23,
+                  "exitCode": 0,
+                  "elapsedMs": 1,
+                  "linearMemoryBytes": 65536,
+                  "granted": [
+                    "stdout",
+                    "stderr",
+                    "exit"
+                  ],
+                  "filesystem": false,
+                  "network": false
+                },
+                "worker": {
+                  "id": "c9a03dfa-6a75-407f-a6a8-4086de8664c9",
+                  "workerId": "6acd0065-9e09-41dc-b898-acfb1c18130a",
+                  "version": "1.0.0"
+                }
+              }
+            ],
+            "events": [
+              {
+                "sequence": 1,
+                "id": "f5be90d3-b601-472e-9e8e-fe6e33cfff07",
+                "attempt": 0,
+                "generation": 0,
+                "from": null,
+                "state": "CREATED",
+                "reason": null,
+                "atMs": 1006
+              },
+              {
+                "sequence": 2,
+                "id": "f0cdb516-39a9-4a19-b699-b907bdaf6140",
+                "attempt": 0,
+                "generation": 0,
+                "from": null,
+                "state": "CREATED",
+                "reason": null,
+                "atMs": 1006
+              },
+              {
+                "sequence": 3,
+                "id": "84e9862e-b5f0-4cf8-a5bf-af49f2422f1b",
+                "attempt": 0,
+                "generation": 0,
+                "from": null,
+                "state": "CREATED",
+                "reason": null,
+                "atMs": 1006
+              },
+              {
+                "sequence": 4,
+                "id": "99cc7b63-30ee-4b67-a8dd-a27ebe4b4cc6",
+                "attempt": 0,
+                "generation": 0,
+                "from": null,
+                "state": "CREATED",
+                "reason": null,
+                "atMs": 1006
+              },
+              {
+                "sequence": 5,
+                "id": "0a8c1dba-bbbc-45c5-a70e-9aa6cb436753",
+                "attempt": 0,
+                "generation": 0,
+                "from": null,
+                "state": "CREATED",
+                "reason": null,
+                "atMs": 1006
+              },
+              {
+                "sequence": 6,
+                "id": "f5be90d3-b601-472e-9e8e-fe6e33cfff07",
+                "attempt": 1,
+                "generation": 1,
+                "from": "CREATED",
+                "state": "QUEUED",
+                "reason": null,
+                "atMs": 1006
+              },
+              {
+                "sequence": 7,
+                "id": "f0cdb516-39a9-4a19-b699-b907bdaf6140",
+                "attempt": 1,
+                "generation": 1,
+                "from": "CREATED",
+                "state": "QUEUED",
+                "reason": null,
+                "atMs": 1006
+              },
+              {
+                "sequence": 8,
+                "id": "f5be90d3-b601-472e-9e8e-fe6e33cfff07",
+                "attempt": 1,
+                "generation": 1,
+                "from": "QUEUED",
+                "state": "PREPARING",
+                "reason": null,
+                "atMs": 1006
+              },
+              {
+                "sequence": 9,
+                "id": "f0cdb516-39a9-4a19-b699-b907bdaf6140",
+                "attempt": 1,
+                "generation": 1,
+                "from": "QUEUED",
+                "state": "PREPARING",
+                "reason": null,
+                "atMs": 1006
+              },
+              {
+                "sequence": 10,
+                "id": "84e9862e-b5f0-4cf8-a5bf-af49f2422f1b",
+                "attempt": 1,
+                "generation": 1,
+                "from": "CREATED",
+                "state": "QUEUED",
+                "reason": null,
+                "atMs": 1029
+              },
+              {
+                "sequence": 11,
+                "id": "99cc7b63-30ee-4b67-a8dd-a27ebe4b4cc6",
+                "attempt": 1,
+                "generation": 1,
+                "from": "CREATED",
+                "state": "QUEUED",
+                "reason": null,
+                "atMs": 1029
+              },
+              {
+                "sequence": 12,
+                "id": "84e9862e-b5f0-4cf8-a5bf-af49f2422f1b",
+                "attempt": 1,
+                "generation": 2,
+                "from": "QUEUED",
+                "state": "STOPPED",
+                "reason": "explicit-user-close",
+                "atMs": 1033
+              },
+              {
+                "sequence": 13,
+                "id": "0a8c1dba-bbbc-45c5-a70e-9aa6cb436753",
+                "attempt": 1,
+                "generation": 1,
+                "from": "CREATED",
+                "state": "QUEUED",
+                "reason": null,
+                "atMs": 1033
+              },
+              {
+                "sequence": 14,
+                "id": "f5be90d3-b601-472e-9e8e-fe6e33cfff07",
+                "attempt": 1,
+                "generation": 2,
+                "from": "PREPARING",
+                "state": "STOPPED",
+                "reason": "explicit-user-close",
+                "atMs": 1039
+              },
+              {
+                "sequence": 15,
+                "id": "99cc7b63-30ee-4b67-a8dd-a27ebe4b4cc6",
+                "attempt": 1,
+                "generation": 1,
+                "from": "QUEUED",
+                "state": "PREPARING",
+                "reason": null,
+                "atMs": 1039
+              },
+              {
+                "sequence": 16,
+                "id": "99cc7b63-30ee-4b67-a8dd-a27ebe4b4cc6",
+                "attempt": 1,
+                "generation": 1,
+                "from": "PREPARING",
+                "state": "RUNNING_VISIBLE",
+                "reason": "actual-worker-started",
+                "atMs": 1064
+              },
+              {
+                "sequence": 17,
+                "id": "0a8c1dba-bbbc-45c5-a70e-9aa6cb436753",
+                "attempt": 1,
+                "generation": 1,
+                "from": "QUEUED",
+                "state": "PREPARING",
+                "reason": null,
+                "atMs": 1065
+              },
+              {
+                "sequence": 18,
+                "id": "99cc7b63-30ee-4b67-a8dd-a27ebe4b4cc6",
+                "attempt": 1,
+                "generation": 1,
+                "from": "RUNNING_VISIBLE",
+                "state": "STOPPED",
+                "reason": "command-completed",
+                "atMs": 1065
+              },
+              {
+                "sequence": 19,
+                "id": "f0cdb516-39a9-4a19-b699-b907bdaf6140",
+                "attempt": 1,
+                "generation": 1,
+                "from": "PREPARING",
+                "state": "RUNNING_VISIBLE",
+                "reason": "actual-worker-started",
+                "atMs": 1065
+              },
+              {
+                "sequence": 20,
+                "id": "f0cdb516-39a9-4a19-b699-b907bdaf6140",
+                "attempt": 1,
+                "generation": 1,
+                "from": "RUNNING_VISIBLE",
+                "state": "STOPPED",
+                "reason": "command-completed",
+                "atMs": 1065
+              },
+              {
+                "sequence": 21,
+                "id": "0a8c1dba-bbbc-45c5-a70e-9aa6cb436753",
+                "attempt": 1,
+                "generation": 1,
+                "from": "PREPARING",
+                "state": "RUNNING_VISIBLE",
+                "reason": "actual-worker-started",
+                "atMs": 1081
+              },
+              {
+                "sequence": 22,
+                "id": "0a8c1dba-bbbc-45c5-a70e-9aa6cb436753",
+                "attempt": 1,
+                "generation": 1,
+                "from": "RUNNING_VISIBLE",
+                "state": "STOPPED",
+                "reason": "command-completed",
+                "atMs": 1081
+              }
+            ],
+            "cleanupFailures": []
+          },
+          "native": {
+            "workers": [
+              {
+                "number": 1,
+                "url": "http://127.0.0.1:42719/experiments/runtime-coordinator/wasi-worker.mjs",
+                "name": "wut-coordinated-owned-command-eb19c834-f382-49f5-9f81-5b1d4cc6c0ec",
+                "createdAt": 1009,
+                "terminateCalls": 1,
+                "sent": [
+                  {
+                    "type": "prepare",
+                    "id": "eb19c834-f382-49f5-9f81-5b1d4cc6c0ec",
+                    "at": 1009
+                  },
+                  {
+                    "type": "start",
+                    "id": "eb19c834-f382-49f5-9f81-5b1d4cc6c0ec",
+                    "at": 1065
+                  }
+                ],
+                "received": [
+                  {
+                    "type": "prepared",
+                    "id": "eb19c834-f382-49f5-9f81-5b1d4cc6c0ec",
+                    "workerId": "2a517fc1-a943-40c6-b542-44650440464a",
+                    "isTrusted": true,
+                    "at": 1065
+                  },
+                  {
+                    "type": "started",
+                    "id": "eb19c834-f382-49f5-9f81-5b1d4cc6c0ec",
+                    "workerId": "2a517fc1-a943-40c6-b542-44650440464a",
+                    "isTrusted": true,
+                    "at": 1065
+                  },
+                  {
+                    "type": "result",
+                    "id": "eb19c834-f382-49f5-9f81-5b1d4cc6c0ec",
+                    "workerId": "2a517fc1-a943-40c6-b542-44650440464a",
+                    "status": "completed",
+                    "stdout": "Wut owned WASI program\n",
+                    "isTrusted": true,
+                    "at": 1065
+                  }
+                ],
+                "errors": [],
+                "terminatedAt": 1065
+              },
+              {
+                "number": 2,
+                "url": "http://127.0.0.1:42719/experiments/runtime-coordinator/wasi-worker.mjs",
+                "name": "wut-coordinated-owned-command-9f7fa2f7-0ace-49a1-b0f7-3af8f9154429",
+                "createdAt": 1009,
+                "terminateCalls": 1,
+                "sent": [
+                  {
+                    "type": "prepare",
+                    "id": "9f7fa2f7-0ace-49a1-b0f7-3af8f9154429",
+                    "at": 1009
+                  }
+                ],
+                "received": [],
+                "errors": [],
+                "terminatedAt": 1039
+              },
+              {
+                "number": 3,
+                "url": "http://127.0.0.1:42719/experiments/runtime-coordinator/wasi-worker.mjs",
+                "name": "wut-coordinated-owned-command-20792032-1e84-43d0-a958-7c97ca0645a4",
+                "createdAt": 1042,
+                "terminateCalls": 1,
+                "sent": [
+                  {
+                    "type": "prepare",
+                    "id": "20792032-1e84-43d0-a958-7c97ca0645a4",
+                    "at": 1042
+                  },
+                  {
+                    "type": "start",
+                    "id": "20792032-1e84-43d0-a958-7c97ca0645a4",
+                    "at": 1064
+                  }
+                ],
+                "received": [
+                  {
+                    "type": "prepared",
+                    "id": "20792032-1e84-43d0-a958-7c97ca0645a4",
+                    "workerId": "1b95f6d9-49a0-470e-949c-a4ed56ed3885",
+                    "isTrusted": true,
+                    "at": 1064
+                  },
+                  {
+                    "type": "started",
+                    "id": "20792032-1e84-43d0-a958-7c97ca0645a4",
+                    "workerId": "1b95f6d9-49a0-470e-949c-a4ed56ed3885",
+                    "isTrusted": true,
+                    "at": 1064
+                  },
+                  {
+                    "type": "result",
+                    "id": "20792032-1e84-43d0-a958-7c97ca0645a4",
+                    "workerId": "1b95f6d9-49a0-470e-949c-a4ed56ed3885",
+                    "status": "completed",
+                    "stdout": "Wut owned WASI program\n",
+                    "isTrusted": true,
+                    "at": 1065
+                  }
+                ],
+                "errors": [],
+                "terminatedAt": 1065
+              },
+              {
+                "number": 4,
+                "url": "http://127.0.0.1:42719/experiments/runtime-coordinator/wasi-worker.mjs",
+                "name": "wut-coordinated-owned-command-c9a03dfa-6a75-407f-a6a8-4086de8664c9",
+                "createdAt": 1068,
+                "terminateCalls": 1,
+                "sent": [
+                  {
+                    "type": "prepare",
+                    "id": "c9a03dfa-6a75-407f-a6a8-4086de8664c9",
+                    "at": 1068
+                  },
+                  {
+                    "type": "start",
+                    "id": "c9a03dfa-6a75-407f-a6a8-4086de8664c9",
+                    "at": 1081
+                  }
+                ],
+                "received": [
+                  {
+                    "type": "prepared",
+                    "id": "c9a03dfa-6a75-407f-a6a8-4086de8664c9",
+                    "workerId": "6acd0065-9e09-41dc-b898-acfb1c18130a",
+                    "isTrusted": true,
+                    "at": 1081
+                  },
+                  {
+                    "type": "started",
+                    "id": "c9a03dfa-6a75-407f-a6a8-4086de8664c9",
+                    "workerId": "6acd0065-9e09-41dc-b898-acfb1c18130a",
+                    "isTrusted": true,
+                    "at": 1081
+                  },
+                  {
+                    "type": "result",
+                    "id": "c9a03dfa-6a75-407f-a6a8-4086de8664c9",
+                    "workerId": "6acd0065-9e09-41dc-b898-acfb1c18130a",
+                    "status": "completed",
+                    "stdout": "Wut owned WASI program\n",
+                    "isTrusted": true,
+                    "at": 1081
+                  }
+                ],
+                "errors": [],
+                "terminatedAt": 1081
+              }
+            ],
+            "heldResults": 0,
+            "transportErrors": []
+          }
+        },
+        {
+          "name": "late-real-prepared-handle",
+          "final": {
+            "disposed": false,
+            "limits": {
+              "maxPreparing": 1,
+              "maxQueued": 2,
+              "maxInstances": 32,
+              "prepareTimeoutMs": 15000
+            },
+            "preparing": 0,
+            "queued": 0,
+            "running": 0,
+            "instances": [
+              {
+                "id": "0bce66b9-1a25-4919-aae6-0ed247f62ffc",
+                "spec": {
+                  "packageId": "wut.owned.hello",
+                  "version": "1.0.0"
+                },
+                "state": "STOPPED",
+                "generation": 2,
+                "attempt": 1,
+                "visible": true,
+                "reason": "explicit-user-close",
+                "error": null,
+                "cleanupError": null,
+                "result": null,
+                "worker": null
+              },
+              {
+                "id": "be7a2968-b8f3-44d0-bf34-fd4acb068456",
+                "spec": {
+                  "packageId": "wut.owned.hello",
+                  "version": "1.0.0"
+                },
+                "state": "STOPPED",
+                "generation": 1,
+                "attempt": 1,
+                "visible": true,
+                "reason": "command-completed",
+                "error": null,
+                "cleanupError": null,
+                "result": {
+                  "id": "2c39bbbd-fcb0-40cb-9fd8-c7195311ded4",
+                  "type": "result",
+                  "status": "completed",
+                  "workerId": "cb46ec96-fb97-4480-8e7e-7d4f4c04dde4",
+                  "packageId": "wut.owned.hello",
+                  "version": "1.0.0",
+                  "packageSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+                  "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+                  "stdout": "Wut owned WASI program\n",
+                  "stderr": "",
+                  "outputBytes": 23,
+                  "exitCode": 0,
+                  "elapsedMs": 0,
+                  "linearMemoryBytes": 65536,
+                  "granted": [
+                    "stdout",
+                    "stderr",
+                    "exit"
+                  ],
+                  "filesystem": false,
+                  "network": false
+                },
+                "worker": {
+                  "id": "2c39bbbd-fcb0-40cb-9fd8-c7195311ded4",
+                  "workerId": "cb46ec96-fb97-4480-8e7e-7d4f4c04dde4",
+                  "version": "1.0.0"
+                }
+              }
+            ],
+            "events": [
+              {
+                "sequence": 1,
+                "id": "0bce66b9-1a25-4919-aae6-0ed247f62ffc",
+                "attempt": 0,
+                "generation": 0,
+                "from": null,
+                "state": "CREATED",
+                "reason": null,
+                "atMs": 1106
+              },
+              {
+                "sequence": 2,
+                "id": "be7a2968-b8f3-44d0-bf34-fd4acb068456",
+                "attempt": 0,
+                "generation": 0,
+                "from": null,
+                "state": "CREATED",
+                "reason": null,
+                "atMs": 1106
+              },
+              {
+                "sequence": 3,
+                "id": "0bce66b9-1a25-4919-aae6-0ed247f62ffc",
+                "attempt": 1,
+                "generation": 1,
+                "from": "CREATED",
+                "state": "QUEUED",
+                "reason": null,
+                "atMs": 1106
+              },
+              {
+                "sequence": 4,
+                "id": "be7a2968-b8f3-44d0-bf34-fd4acb068456",
+                "attempt": 1,
+                "generation": 1,
+                "from": "CREATED",
+                "state": "QUEUED",
+                "reason": null,
+                "atMs": 1106
+              },
+              {
+                "sequence": 5,
+                "id": "0bce66b9-1a25-4919-aae6-0ed247f62ffc",
+                "attempt": 1,
+                "generation": 1,
+                "from": "QUEUED",
+                "state": "PREPARING",
+                "reason": null,
+                "atMs": 1106
+              },
+              {
+                "sequence": 6,
+                "id": "0bce66b9-1a25-4919-aae6-0ed247f62ffc",
+                "attempt": 1,
+                "generation": 2,
+                "from": "PREPARING",
+                "state": "STOPPED",
+                "reason": "explicit-user-close",
+                "atMs": 1132
+              },
+              {
+                "sequence": 7,
+                "id": "be7a2968-b8f3-44d0-bf34-fd4acb068456",
+                "attempt": 1,
+                "generation": 1,
+                "from": "QUEUED",
+                "state": "PREPARING",
+                "reason": null,
+                "atMs": 1132
+              },
+              {
+                "sequence": 8,
+                "id": "be7a2968-b8f3-44d0-bf34-fd4acb068456",
+                "attempt": 1,
+                "generation": 1,
+                "from": "PREPARING",
+                "state": "RUNNING_VISIBLE",
+                "reason": "actual-worker-started",
+                "atMs": 1146
+              },
+              {
+                "sequence": 9,
+                "id": "be7a2968-b8f3-44d0-bf34-fd4acb068456",
+                "attempt": 1,
+                "generation": 1,
+                "from": "RUNNING_VISIBLE",
+                "state": "STOPPED",
+                "reason": "command-completed",
+                "atMs": 1146
+              }
+            ],
+            "cleanupFailures": []
+          },
+          "native": {
+            "workers": [
+              {
+                "number": 1,
+                "url": "http://127.0.0.1:42719/experiments/runtime-coordinator/wasi-worker.mjs",
+                "name": "wut-coordinated-owned-command-edfb8db6-2363-4d3a-853c-336ca88ba09a",
+                "createdAt": 1108,
+                "terminateCalls": 1,
+                "sent": [
+                  {
+                    "type": "prepare",
+                    "id": "edfb8db6-2363-4d3a-853c-336ca88ba09a",
+                    "at": 1108
+                  }
+                ],
+                "received": [
+                  {
+                    "type": "prepared",
+                    "id": "edfb8db6-2363-4d3a-853c-336ca88ba09a",
+                    "workerId": "66377453-ad95-4bd4-a88c-443870c210b9",
+                    "isTrusted": true,
+                    "at": 1121
+                  }
+                ],
+                "errors": [],
+                "terminatedAt": 1132
+              },
+              {
+                "number": 2,
+                "url": "http://127.0.0.1:42719/experiments/runtime-coordinator/wasi-worker.mjs",
+                "name": "wut-coordinated-owned-command-2c39bbbd-fcb0-40cb-9fd8-c7195311ded4",
+                "createdAt": 1135,
+                "terminateCalls": 1,
+                "sent": [
+                  {
+                    "type": "prepare",
+                    "id": "2c39bbbd-fcb0-40cb-9fd8-c7195311ded4",
+                    "at": 1135
+                  },
+                  {
+                    "type": "start",
+                    "id": "2c39bbbd-fcb0-40cb-9fd8-c7195311ded4",
+                    "at": 1146
+                  }
+                ],
+                "received": [
+                  {
+                    "type": "prepared",
+                    "id": "2c39bbbd-fcb0-40cb-9fd8-c7195311ded4",
+                    "workerId": "cb46ec96-fb97-4480-8e7e-7d4f4c04dde4",
+                    "isTrusted": true,
+                    "at": 1146
+                  },
+                  {
+                    "type": "started",
+                    "id": "2c39bbbd-fcb0-40cb-9fd8-c7195311ded4",
+                    "workerId": "cb46ec96-fb97-4480-8e7e-7d4f4c04dde4",
+                    "isTrusted": true,
+                    "at": 1146
+                  },
+                  {
+                    "type": "result",
+                    "id": "2c39bbbd-fcb0-40cb-9fd8-c7195311ded4",
+                    "workerId": "cb46ec96-fb97-4480-8e7e-7d4f4c04dde4",
+                    "status": "completed",
+                    "stdout": "Wut owned WASI program\n",
+                    "isTrusted": true,
+                    "at": 1146
+                  }
+                ],
+                "errors": [],
+                "terminatedAt": 1146
+              }
+            ],
+            "heldResults": 0,
+            "transportErrors": []
+          }
+        },
+        {
+          "name": "native-crash-and-manual-recovery",
+          "crashed": {
+            "disposed": false,
+            "limits": {
+              "maxPreparing": 1,
+              "maxQueued": 2,
+              "maxInstances": 32,
+              "prepareTimeoutMs": 15000
+            },
+            "preparing": 0,
+            "queued": 0,
+            "running": 0,
+            "instances": [
+              {
+                "id": "495d728f-3a11-4bb2-8fe3-7035ec147481",
+                "spec": {
+                  "packageId": "wut.owned.hello",
+                  "version": "1.0.0"
+                },
+                "state": "FAILED",
+                "generation": 1,
+                "attempt": 1,
+                "visible": true,
+                "reason": "owned-worker-crashed-or-blocked",
+                "error": "owned-worker-crashed-or-blocked",
+                "cleanupError": null,
+                "result": null,
+                "worker": null
+              },
+              {
+                "id": "944cdda5-0bfb-4ec7-b221-91a6bcd26cfb",
+                "spec": {
+                  "packageId": "wut.owned.hello",
+                  "version": "1.0.0"
+                },
+                "state": "STOPPED",
+                "generation": 1,
+                "attempt": 1,
+                "visible": true,
+                "reason": "command-completed",
+                "error": null,
+                "cleanupError": null,
+                "result": {
+                  "id": "f78a7d87-492c-4485-a406-ba700784405d",
+                  "type": "result",
+                  "status": "completed",
+                  "workerId": "60be3662-4894-472d-8322-ed8bda1c9ad6",
+                  "packageId": "wut.owned.hello",
+                  "version": "1.0.0",
+                  "packageSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+                  "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+                  "stdout": "Wut owned WASI program\n",
+                  "stderr": "",
+                  "outputBytes": 23,
+                  "exitCode": 0,
+                  "elapsedMs": 1,
+                  "linearMemoryBytes": 65536,
+                  "granted": [
+                    "stdout",
+                    "stderr",
+                    "exit"
+                  ],
+                  "filesystem": false,
+                  "network": false
+                },
+                "worker": {
+                  "id": "f78a7d87-492c-4485-a406-ba700784405d",
+                  "workerId": "60be3662-4894-472d-8322-ed8bda1c9ad6",
+                  "version": "1.0.0"
+                }
+              }
+            ],
+            "events": [
+              {
+                "sequence": 1,
+                "id": "495d728f-3a11-4bb2-8fe3-7035ec147481",
+                "attempt": 0,
+                "generation": 0,
+                "from": null,
+                "state": "CREATED",
+                "reason": null,
+                "atMs": 1156
+              },
+              {
+                "sequence": 2,
+                "id": "944cdda5-0bfb-4ec7-b221-91a6bcd26cfb",
+                "attempt": 0,
+                "generation": 0,
+                "from": null,
+                "state": "CREATED",
+                "reason": null,
+                "atMs": 1156
+              },
+              {
+                "sequence": 3,
+                "id": "495d728f-3a11-4bb2-8fe3-7035ec147481",
+                "attempt": 1,
+                "generation": 1,
+                "from": "CREATED",
+                "state": "QUEUED",
+                "reason": null,
+                "atMs": 1156
+              },
+              {
+                "sequence": 4,
+                "id": "944cdda5-0bfb-4ec7-b221-91a6bcd26cfb",
+                "attempt": 1,
+                "generation": 1,
+                "from": "CREATED",
+                "state": "QUEUED",
+                "reason": null,
+                "atMs": 1156
+              },
+              {
+                "sequence": 5,
+                "id": "495d728f-3a11-4bb2-8fe3-7035ec147481",
+                "attempt": 1,
+                "generation": 1,
+                "from": "QUEUED",
+                "state": "PREPARING",
+                "reason": null,
+                "atMs": 1156
+              },
+              {
+                "sequence": 6,
+                "id": "495d728f-3a11-4bb2-8fe3-7035ec147481",
+                "attempt": 1,
+                "generation": 1,
+                "from": "PREPARING",
+                "state": "FAILED",
+                "reason": "owned-worker-crashed-or-blocked",
+                "atMs": 1166
+              },
+              {
+                "sequence": 7,
+                "id": "944cdda5-0bfb-4ec7-b221-91a6bcd26cfb",
+                "attempt": 1,
+                "generation": 1,
+                "from": "QUEUED",
+                "state": "PREPARING",
+                "reason": null,
+                "atMs": 1166
+              },
+              {
+                "sequence": 8,
+                "id": "944cdda5-0bfb-4ec7-b221-91a6bcd26cfb",
+                "attempt": 1,
+                "generation": 1,
+                "from": "PREPARING",
+                "state": "RUNNING_VISIBLE",
+                "reason": "actual-worker-started",
+                "atMs": 1179
+              },
+              {
+                "sequence": 9,
+                "id": "944cdda5-0bfb-4ec7-b221-91a6bcd26cfb",
+                "attempt": 1,
+                "generation": 1,
+                "from": "RUNNING_VISIBLE",
+                "state": "STOPPED",
+                "reason": "command-completed",
+                "atMs": 1179
+              }
+            ],
+            "cleanupFailures": []
+          },
+          "recovered": {
+            "disposed": false,
+            "limits": {
+              "maxPreparing": 1,
+              "maxQueued": 2,
+              "maxInstances": 32,
+              "prepareTimeoutMs": 15000
+            },
+            "preparing": 0,
+            "queued": 0,
+            "running": 0,
+            "instances": [
+              {
+                "id": "495d728f-3a11-4bb2-8fe3-7035ec147481",
+                "spec": {
+                  "packageId": "wut.owned.hello",
+                  "version": "1.0.0"
+                },
+                "state": "STOPPED",
+                "generation": 2,
+                "attempt": 2,
+                "visible": true,
+                "reason": "command-completed",
+                "error": null,
+                "cleanupError": null,
+                "result": {
+                  "id": "f464d508-27e1-4558-af72-b2df8b67ae27",
+                  "type": "result",
+                  "status": "completed",
+                  "workerId": "5203521b-3c84-4c68-8167-f016d333073f",
+                  "packageId": "wut.owned.hello",
+                  "version": "1.0.0",
+                  "packageSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+                  "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+                  "stdout": "Wut owned WASI program\n",
+                  "stderr": "",
+                  "outputBytes": 23,
+                  "exitCode": 0,
+                  "elapsedMs": 0,
+                  "linearMemoryBytes": 65536,
+                  "granted": [
+                    "stdout",
+                    "stderr",
+                    "exit"
+                  ],
+                  "filesystem": false,
+                  "network": false
+                },
+                "worker": {
+                  "id": "f464d508-27e1-4558-af72-b2df8b67ae27",
+                  "workerId": "5203521b-3c84-4c68-8167-f016d333073f",
+                  "version": "1.0.0"
+                }
+              },
+              {
+                "id": "944cdda5-0bfb-4ec7-b221-91a6bcd26cfb",
+                "spec": {
+                  "packageId": "wut.owned.hello",
+                  "version": "1.0.0"
+                },
+                "state": "STOPPED",
+                "generation": 1,
+                "attempt": 1,
+                "visible": true,
+                "reason": "command-completed",
+                "error": null,
+                "cleanupError": null,
+                "result": {
+                  "id": "f78a7d87-492c-4485-a406-ba700784405d",
+                  "type": "result",
+                  "status": "completed",
+                  "workerId": "60be3662-4894-472d-8322-ed8bda1c9ad6",
+                  "packageId": "wut.owned.hello",
+                  "version": "1.0.0",
+                  "packageSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+                  "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+                  "stdout": "Wut owned WASI program\n",
+                  "stderr": "",
+                  "outputBytes": 23,
+                  "exitCode": 0,
+                  "elapsedMs": 1,
+                  "linearMemoryBytes": 65536,
+                  "granted": [
+                    "stdout",
+                    "stderr",
+                    "exit"
+                  ],
+                  "filesystem": false,
+                  "network": false
+                },
+                "worker": {
+                  "id": "f78a7d87-492c-4485-a406-ba700784405d",
+                  "workerId": "60be3662-4894-472d-8322-ed8bda1c9ad6",
+                  "version": "1.0.0"
+                }
+              }
+            ],
+            "events": [
+              {
+                "sequence": 1,
+                "id": "495d728f-3a11-4bb2-8fe3-7035ec147481",
+                "attempt": 0,
+                "generation": 0,
+                "from": null,
+                "state": "CREATED",
+                "reason": null,
+                "atMs": 1156
+              },
+              {
+                "sequence": 2,
+                "id": "944cdda5-0bfb-4ec7-b221-91a6bcd26cfb",
+                "attempt": 0,
+                "generation": 0,
+                "from": null,
+                "state": "CREATED",
+                "reason": null,
+                "atMs": 1156
+              },
+              {
+                "sequence": 3,
+                "id": "495d728f-3a11-4bb2-8fe3-7035ec147481",
+                "attempt": 1,
+                "generation": 1,
+                "from": "CREATED",
+                "state": "QUEUED",
+                "reason": null,
+                "atMs": 1156
+              },
+              {
+                "sequence": 4,
+                "id": "944cdda5-0bfb-4ec7-b221-91a6bcd26cfb",
+                "attempt": 1,
+                "generation": 1,
+                "from": "CREATED",
+                "state": "QUEUED",
+                "reason": null,
+                "atMs": 1156
+              },
+              {
+                "sequence": 5,
+                "id": "495d728f-3a11-4bb2-8fe3-7035ec147481",
+                "attempt": 1,
+                "generation": 1,
+                "from": "QUEUED",
+                "state": "PREPARING",
+                "reason": null,
+                "atMs": 1156
+              },
+              {
+                "sequence": 6,
+                "id": "495d728f-3a11-4bb2-8fe3-7035ec147481",
+                "attempt": 1,
+                "generation": 1,
+                "from": "PREPARING",
+                "state": "FAILED",
+                "reason": "owned-worker-crashed-or-blocked",
+                "atMs": 1166
+              },
+              {
+                "sequence": 7,
+                "id": "944cdda5-0bfb-4ec7-b221-91a6bcd26cfb",
+                "attempt": 1,
+                "generation": 1,
+                "from": "QUEUED",
+                "state": "PREPARING",
+                "reason": null,
+                "atMs": 1166
+              },
+              {
+                "sequence": 8,
+                "id": "944cdda5-0bfb-4ec7-b221-91a6bcd26cfb",
+                "attempt": 1,
+                "generation": 1,
+                "from": "PREPARING",
+                "state": "RUNNING_VISIBLE",
+                "reason": "actual-worker-started",
+                "atMs": 1179
+              },
+              {
+                "sequence": 9,
+                "id": "944cdda5-0bfb-4ec7-b221-91a6bcd26cfb",
+                "attempt": 1,
+                "generation": 1,
+                "from": "RUNNING_VISIBLE",
+                "state": "STOPPED",
+                "reason": "command-completed",
+                "atMs": 1179
+              },
+              {
+                "sequence": 10,
+                "id": "495d728f-3a11-4bb2-8fe3-7035ec147481",
+                "attempt": 1,
+                "generation": 1,
+                "from": "FAILED",
+                "state": "RECOVERING",
+                "reason": "explicit-user-recovery",
+                "atMs": 1185
+              },
+              {
+                "sequence": 11,
+                "id": "495d728f-3a11-4bb2-8fe3-7035ec147481",
+                "attempt": 2,
+                "generation": 2,
+                "from": "RECOVERING",
+                "state": "QUEUED",
+                "reason": null,
+                "atMs": 1185
+              },
+              {
+                "sequence": 12,
+                "id": "495d728f-3a11-4bb2-8fe3-7035ec147481",
+                "attempt": 2,
+                "generation": 2,
+                "from": "QUEUED",
+                "state": "PREPARING",
+                "reason": null,
+                "atMs": 1185
+              },
+              {
+                "sequence": 13,
+                "id": "495d728f-3a11-4bb2-8fe3-7035ec147481",
+                "attempt": 2,
+                "generation": 2,
+                "from": "PREPARING",
+                "state": "RUNNING_VISIBLE",
+                "reason": "actual-worker-started",
+                "atMs": 1199
+              },
+              {
+                "sequence": 14,
+                "id": "495d728f-3a11-4bb2-8fe3-7035ec147481",
+                "attempt": 2,
+                "generation": 2,
+                "from": "RUNNING_VISIBLE",
+                "state": "STOPPED",
+                "reason": "command-completed",
+                "atMs": 1199
+              }
+            ],
+            "cleanupFailures": []
+          },
+          "native": {
+            "workers": [
+              {
+                "number": 1,
+                "url": "http://127.0.0.1:42719/experiments/runtime-coordinator/wasi-worker.mjs",
+                "name": "wut-coordinated-owned-command-95251214-8b82-4c65-a94b-c0c41f7302d6",
+                "createdAt": 1159,
+                "terminateCalls": 1,
+                "sent": [
+                  {
+                    "type": "prepare",
+                    "id": "95251214-8b82-4c65-a94b-c0c41f7302d6",
+                    "at": 1159
+                  }
+                ],
+                "received": [],
+                "errors": [
+                  {
+                    "message": "Error: owned-coordinator-test-crash",
+                    "isTrusted": true,
+                    "at": 1166
+                  }
+                ],
+                "terminatedAt": 1166
+              },
+              {
+                "number": 2,
+                "url": "http://127.0.0.1:42719/experiments/runtime-coordinator/wasi-worker.mjs",
+                "name": "wut-coordinated-owned-command-f78a7d87-492c-4485-a406-ba700784405d",
+                "createdAt": 1167,
+                "terminateCalls": 1,
+                "sent": [
+                  {
+                    "type": "prepare",
+                    "id": "f78a7d87-492c-4485-a406-ba700784405d",
+                    "at": 1167
+                  },
+                  {
+                    "type": "start",
+                    "id": "f78a7d87-492c-4485-a406-ba700784405d",
+                    "at": 1179
+                  }
+                ],
+                "received": [
+                  {
+                    "type": "prepared",
+                    "id": "f78a7d87-492c-4485-a406-ba700784405d",
+                    "workerId": "60be3662-4894-472d-8322-ed8bda1c9ad6",
+                    "isTrusted": true,
+                    "at": 1179
+                  },
+                  {
+                    "type": "started",
+                    "id": "f78a7d87-492c-4485-a406-ba700784405d",
+                    "workerId": "60be3662-4894-472d-8322-ed8bda1c9ad6",
+                    "isTrusted": true,
+                    "at": 1179
+                  },
+                  {
+                    "type": "result",
+                    "id": "f78a7d87-492c-4485-a406-ba700784405d",
+                    "workerId": "60be3662-4894-472d-8322-ed8bda1c9ad6",
+                    "status": "completed",
+                    "stdout": "Wut owned WASI program\n",
+                    "isTrusted": true,
+                    "at": 1179
+                  }
+                ],
+                "errors": [],
+                "terminatedAt": 1179
+              },
+              {
+                "number": 3,
+                "url": "http://127.0.0.1:42719/experiments/runtime-coordinator/wasi-worker.mjs",
+                "name": "wut-coordinated-owned-command-f464d508-27e1-4558-af72-b2df8b67ae27",
+                "createdAt": 1187,
+                "terminateCalls": 1,
+                "sent": [
+                  {
+                    "type": "prepare",
+                    "id": "f464d508-27e1-4558-af72-b2df8b67ae27",
+                    "at": 1187
+                  },
+                  {
+                    "type": "start",
+                    "id": "f464d508-27e1-4558-af72-b2df8b67ae27",
+                    "at": 1199
+                  }
+                ],
+                "received": [
+                  {
+                    "type": "prepared",
+                    "id": "f464d508-27e1-4558-af72-b2df8b67ae27",
+                    "workerId": "5203521b-3c84-4c68-8167-f016d333073f",
+                    "isTrusted": true,
+                    "at": 1199
+                  },
+                  {
+                    "type": "started",
+                    "id": "f464d508-27e1-4558-af72-b2df8b67ae27",
+                    "workerId": "5203521b-3c84-4c68-8167-f016d333073f",
+                    "isTrusted": true,
+                    "at": 1199
+                  },
+                  {
+                    "type": "result",
+                    "id": "f464d508-27e1-4558-af72-b2df8b67ae27",
+                    "workerId": "5203521b-3c84-4c68-8167-f016d333073f",
+                    "status": "completed",
+                    "stdout": "Wut owned WASI program\n",
+                    "isTrusted": true,
+                    "at": 1199
+                  }
+                ],
+                "errors": [],
+                "terminatedAt": 1199
+              }
+            ],
+            "heldResults": 0,
+            "transportErrors": []
+          }
+        },
+        {
+          "name": "native-initial-postmessage-datacloneerror",
+          "testOnlyInputInjection": true,
+          "normalOwnedBytesCauseClaim": false,
+          "final": {
+            "disposed": false,
+            "limits": {
+              "maxPreparing": 1,
+              "maxQueued": 2,
+              "maxInstances": 32,
+              "prepareTimeoutMs": 15000
+            },
+            "preparing": 0,
+            "queued": 0,
+            "running": 0,
+            "instances": [
+              {
+                "id": "d5d85d68-cbeb-4b87-94e5-009e7e9841f0",
+                "spec": {
+                  "packageId": "wut.owned.hello",
+                  "version": "1.0.0"
+                },
+                "state": "FAILED",
+                "generation": 1,
+                "attempt": 1,
+                "visible": true,
+                "reason": "Function object could not be cloned.",
+                "error": "Function object could not be cloned.",
+                "cleanupError": null,
+                "result": null,
+                "worker": null
+              },
+              {
+                "id": "05ad9cb8-a805-45c7-8311-66c8c2a4401b",
+                "spec": {
+                  "packageId": "wut.owned.hello",
+                  "version": "1.0.0"
+                },
+                "state": "STOPPED",
+                "generation": 1,
+                "attempt": 1,
+                "visible": true,
+                "reason": "command-completed",
+                "error": null,
+                "cleanupError": null,
+                "result": {
+                  "id": "13583012-2b0b-48eb-8d2e-bd78f5c64a1e",
+                  "type": "result",
+                  "status": "completed",
+                  "workerId": "060eb016-4084-4ebe-bf6c-08e01f0b1831",
+                  "packageId": "wut.owned.hello",
+                  "version": "1.0.0",
+                  "packageSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+                  "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+                  "stdout": "Wut owned WASI program\n",
+                  "stderr": "",
+                  "outputBytes": 23,
+                  "exitCode": 0,
+                  "elapsedMs": 0,
+                  "linearMemoryBytes": 65536,
+                  "granted": [
+                    "stdout",
+                    "stderr",
+                    "exit"
+                  ],
+                  "filesystem": false,
+                  "network": false
+                },
+                "worker": {
+                  "id": "13583012-2b0b-48eb-8d2e-bd78f5c64a1e",
+                  "workerId": "060eb016-4084-4ebe-bf6c-08e01f0b1831",
+                  "version": "1.0.0"
+                }
+              }
+            ],
+            "events": [
+              {
+                "sequence": 1,
+                "id": "d5d85d68-cbeb-4b87-94e5-009e7e9841f0",
+                "attempt": 0,
+                "generation": 0,
+                "from": null,
+                "state": "CREATED",
+                "reason": null,
+                "atMs": 1219
+              },
+              {
+                "sequence": 2,
+                "id": "05ad9cb8-a805-45c7-8311-66c8c2a4401b",
+                "attempt": 0,
+                "generation": 0,
+                "from": null,
+                "state": "CREATED",
+                "reason": null,
+                "atMs": 1219
+              },
+              {
+                "sequence": 3,
+                "id": "d5d85d68-cbeb-4b87-94e5-009e7e9841f0",
+                "attempt": 1,
+                "generation": 1,
+                "from": "CREATED",
+                "state": "QUEUED",
+                "reason": null,
+                "atMs": 1219
+              },
+              {
+                "sequence": 4,
+                "id": "05ad9cb8-a805-45c7-8311-66c8c2a4401b",
+                "attempt": 1,
+                "generation": 1,
+                "from": "CREATED",
+                "state": "QUEUED",
+                "reason": null,
+                "atMs": 1219
+              },
+              {
+                "sequence": 5,
+                "id": "d5d85d68-cbeb-4b87-94e5-009e7e9841f0",
+                "attempt": 1,
+                "generation": 1,
+                "from": "QUEUED",
+                "state": "PREPARING",
+                "reason": null,
+                "atMs": 1219
+              },
+              {
+                "sequence": 6,
+                "id": "d5d85d68-cbeb-4b87-94e5-009e7e9841f0",
+                "attempt": 1,
+                "generation": 1,
+                "from": "PREPARING",
+                "state": "FAILED",
+                "reason": "Function object could not be cloned.",
+                "atMs": 1222
+              },
+              {
+                "sequence": 7,
+                "id": "05ad9cb8-a805-45c7-8311-66c8c2a4401b",
+                "attempt": 1,
+                "generation": 1,
+                "from": "QUEUED",
+                "state": "PREPARING",
+                "reason": null,
+                "atMs": 1222
+              },
+              {
+                "sequence": 8,
+                "id": "05ad9cb8-a805-45c7-8311-66c8c2a4401b",
+                "attempt": 1,
+                "generation": 1,
+                "from": "PREPARING",
+                "state": "RUNNING_VISIBLE",
+                "reason": "actual-worker-started",
+                "atMs": 1236
+              },
+              {
+                "sequence": 9,
+                "id": "05ad9cb8-a805-45c7-8311-66c8c2a4401b",
+                "attempt": 1,
+                "generation": 1,
+                "from": "RUNNING_VISIBLE",
+                "state": "STOPPED",
+                "reason": "command-completed",
+                "atMs": 1236
+              }
+            ],
+            "cleanupFailures": []
+          },
+          "native": {
+            "workers": [
+              {
+                "number": 1,
+                "url": "http://127.0.0.1:42719/experiments/runtime-coordinator/wasi-worker.mjs",
+                "name": "wut-coordinated-owned-command-dd081eca-cfce-4962-a616-c8ae2486bcd5",
+                "createdAt": 1222,
+                "terminateCalls": 1,
+                "sent": [
+                  {
+                    "type": "prepare",
+                    "id": "dd081eca-cfce-4962-a616-c8ae2486bcd5",
+                    "at": 1222
+                  }
+                ],
+                "received": [],
+                "errors": [],
+                "terminatedAt": 1222
+              },
+              {
+                "number": 2,
+                "url": "http://127.0.0.1:42719/experiments/runtime-coordinator/wasi-worker.mjs",
+                "name": "wut-coordinated-owned-command-13583012-2b0b-48eb-8d2e-bd78f5c64a1e",
+                "createdAt": 1223,
+                "terminateCalls": 1,
+                "sent": [
+                  {
+                    "type": "prepare",
+                    "id": "13583012-2b0b-48eb-8d2e-bd78f5c64a1e",
+                    "at": 1223
+                  },
+                  {
+                    "type": "start",
+                    "id": "13583012-2b0b-48eb-8d2e-bd78f5c64a1e",
+                    "at": 1236
+                  }
+                ],
+                "received": [
+                  {
+                    "type": "prepared",
+                    "id": "13583012-2b0b-48eb-8d2e-bd78f5c64a1e",
+                    "workerId": "060eb016-4084-4ebe-bf6c-08e01f0b1831",
+                    "isTrusted": true,
+                    "at": 1235
+                  },
+                  {
+                    "type": "started",
+                    "id": "13583012-2b0b-48eb-8d2e-bd78f5c64a1e",
+                    "workerId": "060eb016-4084-4ebe-bf6c-08e01f0b1831",
+                    "isTrusted": true,
+                    "at": 1236
+                  },
+                  {
+                    "type": "result",
+                    "id": "13583012-2b0b-48eb-8d2e-bd78f5c64a1e",
+                    "workerId": "060eb016-4084-4ebe-bf6c-08e01f0b1831",
+                    "status": "completed",
+                    "stdout": "Wut owned WASI program\n",
+                    "isTrusted": true,
+                    "at": 1236
+                  }
+                ],
+                "errors": [],
+                "terminatedAt": 1236
+              }
+            ],
+            "heldResults": 0,
+            "transportErrors": [
+              {
+                "name": "DataCloneError",
+                "message": "Function object could not be cloned.",
+                "nativeDOMException": true,
+                "at": 1222
+              }
+            ]
+          }
+        },
+        {
+          "name": "adapter-contract-non-callable-close",
+          "syntheticAdapterFixture": true,
+          "nativeWorkerFailureClaim": false,
+          "final": {
+            "disposed": false,
+            "limits": {
+              "maxPreparing": 1,
+              "maxQueued": 2,
+              "maxInstances": 32,
+              "prepareTimeoutMs": 15000
+            },
+            "preparing": 0,
+            "queued": 0,
+            "running": 0,
+            "instances": [
+              {
+                "id": "9020548d-30ae-465b-8075-3c63967fbb2c",
+                "spec": {
+                  "packageId": "wut.owned.hello",
+                  "version": "1.0.0"
+                },
+                "state": "FAILED",
+                "generation": 1,
+                "attempt": 1,
+                "visible": true,
+                "reason": "invalid-prepared-handle",
+                "error": "invalid-prepared-handle",
+                "cleanupError": null,
+                "result": null,
+                "worker": null
+              },
+              {
+                "id": "13c00bf1-aa43-4312-99d6-58b8264535ef",
+                "spec": {
+                  "packageId": "wut.owned.hello",
+                  "version": "1.0.0"
+                },
+                "state": "STOPPED",
+                "generation": 1,
+                "attempt": 1,
+                "visible": true,
+                "reason": "command-completed",
+                "error": null,
+                "cleanupError": null,
+                "result": {
+                  "id": "73c917f1-ee66-49b8-9f52-941124b4ab25",
+                  "type": "result",
+                  "status": "completed",
+                  "workerId": "56e54e0f-6a8d-4e6f-b683-3201bc476e95",
+                  "packageId": "wut.owned.hello",
+                  "version": "1.0.0",
+                  "packageSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+                  "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+                  "stdout": "Wut owned WASI program\n",
+                  "stderr": "",
+                  "outputBytes": 23,
+                  "exitCode": 0,
+                  "elapsedMs": 1,
+                  "linearMemoryBytes": 65536,
+                  "granted": [
+                    "stdout",
+                    "stderr",
+                    "exit"
+                  ],
+                  "filesystem": false,
+                  "network": false
+                },
+                "worker": {
+                  "id": "73c917f1-ee66-49b8-9f52-941124b4ab25",
+                  "workerId": "56e54e0f-6a8d-4e6f-b683-3201bc476e95",
+                  "version": "1.0.0"
+                }
+              }
+            ],
+            "events": [
+              {
+                "sequence": 1,
+                "id": "9020548d-30ae-465b-8075-3c63967fbb2c",
+                "attempt": 0,
+                "generation": 0,
+                "from": null,
+                "state": "CREATED",
+                "reason": null,
+                "atMs": 1254
+              },
+              {
+                "sequence": 2,
+                "id": "13c00bf1-aa43-4312-99d6-58b8264535ef",
+                "attempt": 0,
+                "generation": 0,
+                "from": null,
+                "state": "CREATED",
+                "reason": null,
+                "atMs": 1254
+              },
+              {
+                "sequence": 3,
+                "id": "9020548d-30ae-465b-8075-3c63967fbb2c",
+                "attempt": 1,
+                "generation": 1,
+                "from": "CREATED",
+                "state": "QUEUED",
+                "reason": null,
+                "atMs": 1254
+              },
+              {
+                "sequence": 4,
+                "id": "13c00bf1-aa43-4312-99d6-58b8264535ef",
+                "attempt": 1,
+                "generation": 1,
+                "from": "CREATED",
+                "state": "QUEUED",
+                "reason": null,
+                "atMs": 1254
+              },
+              {
+                "sequence": 5,
+                "id": "9020548d-30ae-465b-8075-3c63967fbb2c",
+                "attempt": 1,
+                "generation": 1,
+                "from": "QUEUED",
+                "state": "PREPARING",
+                "reason": null,
+                "atMs": 1254
+              },
+              {
+                "sequence": 6,
+                "id": "9020548d-30ae-465b-8075-3c63967fbb2c",
+                "attempt": 1,
+                "generation": 1,
+                "from": "PREPARING",
+                "state": "FAILED",
+                "reason": "invalid-prepared-handle",
+                "atMs": 1254
+              },
+              {
+                "sequence": 7,
+                "id": "13c00bf1-aa43-4312-99d6-58b8264535ef",
+                "attempt": 1,
+                "generation": 1,
+                "from": "QUEUED",
+                "state": "PREPARING",
+                "reason": null,
+                "atMs": 1254
+              },
+              {
+                "sequence": 8,
+                "id": "13c00bf1-aa43-4312-99d6-58b8264535ef",
+                "attempt": 1,
+                "generation": 1,
+                "from": "PREPARING",
+                "state": "RUNNING_VISIBLE",
+                "reason": "actual-worker-started",
+                "atMs": 1269
+              },
+              {
+                "sequence": 9,
+                "id": "13c00bf1-aa43-4312-99d6-58b8264535ef",
+                "attempt": 1,
+                "generation": 1,
+                "from": "RUNNING_VISIBLE",
+                "state": "STOPPED",
+                "reason": "command-completed",
+                "atMs": 1269
+              }
+            ],
+            "cleanupFailures": []
+          },
+          "calls": {
+            "cleanup": 0,
+            "start": 0
+          },
+          "native": {
+            "workers": [
+              {
+                "number": 1,
+                "url": "http://127.0.0.1:42719/experiments/runtime-coordinator/wasi-worker.mjs",
+                "name": "wut-coordinated-owned-command-73c917f1-ee66-49b8-9f52-941124b4ab25",
+                "createdAt": 1256,
+                "terminateCalls": 1,
+                "sent": [
+                  {
+                    "type": "prepare",
+                    "id": "73c917f1-ee66-49b8-9f52-941124b4ab25",
+                    "at": 1256
+                  },
+                  {
+                    "type": "start",
+                    "id": "73c917f1-ee66-49b8-9f52-941124b4ab25",
+                    "at": 1269
+                  }
+                ],
+                "received": [
+                  {
+                    "type": "prepared",
+                    "id": "73c917f1-ee66-49b8-9f52-941124b4ab25",
+                    "workerId": "56e54e0f-6a8d-4e6f-b683-3201bc476e95",
+                    "isTrusted": true,
+                    "at": 1269
+                  },
+                  {
+                    "type": "started",
+                    "id": "73c917f1-ee66-49b8-9f52-941124b4ab25",
+                    "workerId": "56e54e0f-6a8d-4e6f-b683-3201bc476e95",
+                    "isTrusted": true,
+                    "at": 1269
+                  },
+                  {
+                    "type": "result",
+                    "id": "73c917f1-ee66-49b8-9f52-941124b4ab25",
+                    "workerId": "56e54e0f-6a8d-4e6f-b683-3201bc476e95",
+                    "status": "completed",
+                    "stdout": "Wut owned WASI program\n",
+                    "isTrusted": true,
+                    "at": 1269
+                  }
+                ],
+                "errors": [],
+                "terminatedAt": 1269
+              }
+            ],
+            "heldResults": 0,
+            "transportErrors": []
+          }
+        },
+        {
+          "name": "adapter-contract-throwing-cleanup",
+          "syntheticAdapterFixture": true,
+          "nativeWorkerFailureClaim": false,
+          "final": {
+            "disposed": false,
+            "limits": {
+              "maxPreparing": 1,
+              "maxQueued": 2,
+              "maxInstances": 32,
+              "prepareTimeoutMs": 15000
+            },
+            "preparing": 0,
+            "queued": 0,
+            "running": 0,
+            "instances": [
+              {
+                "id": "a1dd9f58-632f-4594-9dd3-f431597e4b0f",
+                "spec": {
+                  "packageId": "wut.owned.hello",
+                  "version": "1.0.0"
+                },
+                "state": "FAILED",
+                "generation": 1,
+                "attempt": 1,
+                "visible": true,
+                "reason": "fixture-start-rejected",
+                "error": "fixture-start-rejected",
+                "cleanupError": "fixture-cleanup-threw",
+                "result": null,
+                "worker": null
+              },
+              {
+                "id": "c1c03375-e24f-4e42-ba1b-f84fb81936ac",
+                "spec": {
+                  "packageId": "wut.owned.hello",
+                  "version": "1.0.0"
+                },
+                "state": "STOPPED",
+                "generation": 1,
+                "attempt": 1,
+                "visible": true,
+                "reason": "command-completed",
+                "error": null,
+                "cleanupError": null,
+                "result": {
+                  "id": "01a14fcb-b516-45cc-b77c-d14c69790763",
+                  "type": "result",
+                  "status": "completed",
+                  "workerId": "dd669805-3307-45f3-b292-a246798ea113",
+                  "packageId": "wut.owned.hello",
+                  "version": "1.0.0",
+                  "packageSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+                  "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+                  "stdout": "Wut owned WASI program\n",
+                  "stderr": "",
+                  "outputBytes": 23,
+                  "exitCode": 0,
+                  "elapsedMs": 0,
+                  "linearMemoryBytes": 65536,
+                  "granted": [
+                    "stdout",
+                    "stderr",
+                    "exit"
+                  ],
+                  "filesystem": false,
+                  "network": false
+                },
+                "worker": {
+                  "id": "01a14fcb-b516-45cc-b77c-d14c69790763",
+                  "workerId": "dd669805-3307-45f3-b292-a246798ea113",
+                  "version": "1.0.0"
+                }
+              }
+            ],
+            "events": [
+              {
+                "sequence": 1,
+                "id": "a1dd9f58-632f-4594-9dd3-f431597e4b0f",
+                "attempt": 0,
+                "generation": 0,
+                "from": null,
+                "state": "CREATED",
+                "reason": null,
+                "atMs": 1286
+              },
+              {
+                "sequence": 2,
+                "id": "c1c03375-e24f-4e42-ba1b-f84fb81936ac",
+                "attempt": 0,
+                "generation": 0,
+                "from": null,
+                "state": "CREATED",
+                "reason": null,
+                "atMs": 1286
+              },
+              {
+                "sequence": 3,
+                "id": "a1dd9f58-632f-4594-9dd3-f431597e4b0f",
+                "attempt": 1,
+                "generation": 1,
+                "from": "CREATED",
+                "state": "QUEUED",
+                "reason": null,
+                "atMs": 1286
+              },
+              {
+                "sequence": 4,
+                "id": "c1c03375-e24f-4e42-ba1b-f84fb81936ac",
+                "attempt": 1,
+                "generation": 1,
+                "from": "CREATED",
+                "state": "QUEUED",
+                "reason": null,
+                "atMs": 1286
+              },
+              {
+                "sequence": 5,
+                "id": "a1dd9f58-632f-4594-9dd3-f431597e4b0f",
+                "attempt": 1,
+                "generation": 1,
+                "from": "QUEUED",
+                "state": "PREPARING",
+                "reason": null,
+                "atMs": 1286
+              },
+              {
+                "sequence": 6,
+                "id": "a1dd9f58-632f-4594-9dd3-f431597e4b0f",
+                "attempt": 1,
+                "generation": 1,
+                "from": "PREPARING",
+                "state": "FAILED",
+                "reason": "fixture-start-rejected",
+                "atMs": 1286
+              },
+              {
+                "sequence": 7,
+                "id": "c1c03375-e24f-4e42-ba1b-f84fb81936ac",
+                "attempt": 1,
+                "generation": 1,
+                "from": "QUEUED",
+                "state": "PREPARING",
+                "reason": null,
+                "atMs": 1286
+              },
+              {
+                "sequence": 8,
+                "id": "c1c03375-e24f-4e42-ba1b-f84fb81936ac",
+                "attempt": 1,
+                "generation": 1,
+                "from": "PREPARING",
+                "state": "RUNNING_VISIBLE",
+                "reason": "actual-worker-started",
+                "atMs": 1300
+              },
+              {
+                "sequence": 9,
+                "id": "c1c03375-e24f-4e42-ba1b-f84fb81936ac",
+                "attempt": 1,
+                "generation": 1,
+                "from": "RUNNING_VISIBLE",
+                "state": "STOPPED",
+                "reason": "command-completed",
+                "atMs": 1300
+              }
+            ],
+            "cleanupFailures": [
+              {
+                "id": "a1dd9f58-632f-4594-9dd3-f431597e4b0f",
+                "generation": 1,
+                "error": "fixture-cleanup-threw",
+                "atMs": 1286
+              }
+            ]
+          },
+          "calls": {
+            "cleanup": 1,
+            "start": 1
+          },
+          "native": {
+            "workers": [
+              {
+                "number": 1,
+                "url": "http://127.0.0.1:42719/experiments/runtime-coordinator/wasi-worker.mjs",
+                "name": "wut-coordinated-owned-command-01a14fcb-b516-45cc-b77c-d14c69790763",
+                "createdAt": 1288,
+                "terminateCalls": 1,
+                "sent": [
+                  {
+                    "type": "prepare",
+                    "id": "01a14fcb-b516-45cc-b77c-d14c69790763",
+                    "at": 1289
+                  },
+                  {
+                    "type": "start",
+                    "id": "01a14fcb-b516-45cc-b77c-d14c69790763",
+                    "at": 1300
+                  }
+                ],
+                "received": [
+                  {
+                    "type": "prepared",
+                    "id": "01a14fcb-b516-45cc-b77c-d14c69790763",
+                    "workerId": "dd669805-3307-45f3-b292-a246798ea113",
+                    "isTrusted": true,
+                    "at": 1299
+                  },
+                  {
+                    "type": "started",
+                    "id": "01a14fcb-b516-45cc-b77c-d14c69790763",
+                    "workerId": "dd669805-3307-45f3-b292-a246798ea113",
+                    "isTrusted": true,
+                    "at": 1300
+                  },
+                  {
+                    "type": "result",
+                    "id": "01a14fcb-b516-45cc-b77c-d14c69790763",
+                    "workerId": "dd669805-3307-45f3-b292-a246798ea113",
+                    "status": "completed",
+                    "stdout": "Wut owned WASI program\n",
+                    "isTrusted": true,
+                    "at": 1300
+                  }
+                ],
+                "errors": [],
+                "terminatedAt": 1300
+              }
+            ],
+            "heldResults": 0,
+            "transportErrors": []
+          }
+        },
+        {
+          "name": "adapter-contract-late-throwing-cleanup",
+          "syntheticAdapterFixture": true,
+          "nativeWorkerFailureClaim": false,
+          "final": {
+            "disposed": false,
+            "limits": {
+              "maxPreparing": 1,
+              "maxQueued": 2,
+              "maxInstances": 32,
+              "prepareTimeoutMs": 15000
+            },
+            "preparing": 0,
+            "queued": 0,
+            "running": 0,
+            "instances": [
+              {
+                "id": "476344d8-1a1d-402d-9cbb-c3c53e29c1e8",
+                "spec": {
+                  "packageId": "wut.owned.hello",
+                  "version": "1.0.0"
+                },
+                "state": "FAILED",
+                "generation": 2,
+                "attempt": 1,
+                "visible": true,
+                "reason": "runtime-cleanup-unconfirmed",
+                "error": "runtime-cleanup-unconfirmed",
+                "cleanupError": "fixture-cleanup-threw",
+                "result": null,
+                "worker": null
+              },
+              {
+                "id": "08634f19-7891-465d-987c-af4b7c2158ae",
+                "spec": {
+                  "packageId": "wut.owned.hello",
+                  "version": "1.0.0"
+                },
+                "state": "STOPPED",
+                "generation": 1,
+                "attempt": 1,
+                "visible": true,
+                "reason": "command-completed",
+                "error": null,
+                "cleanupError": null,
+                "result": {
+                  "id": "b72f5bd6-986a-464a-96db-b9aa0e0bf908",
+                  "type": "result",
+                  "status": "completed",
+                  "workerId": "a08eb803-a520-43d8-aa77-8ecd94adeded",
+                  "packageId": "wut.owned.hello",
+                  "version": "1.0.0",
+                  "packageSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+                  "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+                  "stdout": "Wut owned WASI program\n",
+                  "stderr": "",
+                  "outputBytes": 23,
+                  "exitCode": 0,
+                  "elapsedMs": 0,
+                  "linearMemoryBytes": 65536,
+                  "granted": [
+                    "stdout",
+                    "stderr",
+                    "exit"
+                  ],
+                  "filesystem": false,
+                  "network": false
+                },
+                "worker": {
+                  "id": "b72f5bd6-986a-464a-96db-b9aa0e0bf908",
+                  "workerId": "a08eb803-a520-43d8-aa77-8ecd94adeded",
+                  "version": "1.0.0"
+                }
+              }
+            ],
+            "events": [
+              {
+                "sequence": 1,
+                "id": "476344d8-1a1d-402d-9cbb-c3c53e29c1e8",
+                "attempt": 0,
+                "generation": 0,
+                "from": null,
+                "state": "CREATED",
+                "reason": null,
+                "atMs": 1322
+              },
+              {
+                "sequence": 2,
+                "id": "08634f19-7891-465d-987c-af4b7c2158ae",
+                "attempt": 0,
+                "generation": 0,
+                "from": null,
+                "state": "CREATED",
+                "reason": null,
+                "atMs": 1322
+              },
+              {
+                "sequence": 3,
+                "id": "476344d8-1a1d-402d-9cbb-c3c53e29c1e8",
+                "attempt": 1,
+                "generation": 1,
+                "from": "CREATED",
+                "state": "QUEUED",
+                "reason": null,
+                "atMs": 1322
+              },
+              {
+                "sequence": 4,
+                "id": "08634f19-7891-465d-987c-af4b7c2158ae",
+                "attempt": 1,
+                "generation": 1,
+                "from": "CREATED",
+                "state": "QUEUED",
+                "reason": null,
+                "atMs": 1322
+              },
+              {
+                "sequence": 5,
+                "id": "476344d8-1a1d-402d-9cbb-c3c53e29c1e8",
+                "attempt": 1,
+                "generation": 1,
+                "from": "QUEUED",
+                "state": "PREPARING",
+                "reason": null,
+                "atMs": 1322
+              },
+              {
+                "sequence": 6,
+                "id": "476344d8-1a1d-402d-9cbb-c3c53e29c1e8",
+                "attempt": 1,
+                "generation": 2,
+                "from": "PREPARING",
+                "state": "STOPPED",
+                "reason": "explicit-user-close",
+                "atMs": 1324
+              },
+              {
+                "sequence": 7,
+                "id": "08634f19-7891-465d-987c-af4b7c2158ae",
+                "attempt": 1,
+                "generation": 1,
+                "from": "QUEUED",
+                "state": "PREPARING",
+                "reason": null,
+                "atMs": 1324
+              },
+              {
+                "sequence": 8,
+                "id": "08634f19-7891-465d-987c-af4b7c2158ae",
+                "attempt": 1,
+                "generation": 1,
+                "from": "PREPARING",
+                "state": "RUNNING_VISIBLE",
+                "reason": "actual-worker-started",
+                "atMs": 1339
+              },
+              {
+                "sequence": 9,
+                "id": "08634f19-7891-465d-987c-af4b7c2158ae",
+                "attempt": 1,
+                "generation": 1,
+                "from": "RUNNING_VISIBLE",
+                "state": "STOPPED",
+                "reason": "command-completed",
+                "atMs": 1339
+              },
+              {
+                "sequence": 10,
+                "id": "476344d8-1a1d-402d-9cbb-c3c53e29c1e8",
+                "attempt": 1,
+                "generation": 2,
+                "from": "STOPPED",
+                "state": "FAILED",
+                "reason": "runtime-cleanup-unconfirmed",
+                "atMs": 1349
+              }
+            ],
+            "cleanupFailures": [
+              {
+                "id": "476344d8-1a1d-402d-9cbb-c3c53e29c1e8",
+                "generation": 1,
+                "error": "fixture-cleanup-threw",
+                "atMs": 1349
+              }
+            ]
+          },
+          "calls": {
+            "cleanup": 1,
+            "start": 0
+          },
+          "native": {
+            "workers": [
+              {
+                "number": 1,
+                "url": "http://127.0.0.1:42719/experiments/runtime-coordinator/wasi-worker.mjs",
+                "name": "wut-coordinated-owned-command-b72f5bd6-986a-464a-96db-b9aa0e0bf908",
+                "createdAt": 1327,
+                "terminateCalls": 1,
+                "sent": [
+                  {
+                    "type": "prepare",
+                    "id": "b72f5bd6-986a-464a-96db-b9aa0e0bf908",
+                    "at": 1327
+                  },
+                  {
+                    "type": "start",
+                    "id": "b72f5bd6-986a-464a-96db-b9aa0e0bf908",
+                    "at": 1339
+                  }
+                ],
+                "received": [
+                  {
+                    "type": "prepared",
+                    "id": "b72f5bd6-986a-464a-96db-b9aa0e0bf908",
+                    "workerId": "a08eb803-a520-43d8-aa77-8ecd94adeded",
+                    "isTrusted": true,
+                    "at": 1339
+                  },
+                  {
+                    "type": "started",
+                    "id": "b72f5bd6-986a-464a-96db-b9aa0e0bf908",
+                    "workerId": "a08eb803-a520-43d8-aa77-8ecd94adeded",
+                    "isTrusted": true,
+                    "at": 1339
+                  },
+                  {
+                    "type": "result",
+                    "id": "b72f5bd6-986a-464a-96db-b9aa0e0bf908",
+                    "workerId": "a08eb803-a520-43d8-aa77-8ecd94adeded",
+                    "status": "completed",
+                    "stdout": "Wut owned WASI program\n",
+                    "isTrusted": true,
+                    "at": 1339
+                  }
+                ],
+                "errors": [],
+                "terminatedAt": 1339
+              }
+            ],
+            "heldResults": 0,
+            "transportErrors": []
+          }
+        }
+      ],
+      "pageErrors": [],
+      "offOriginRequests": [],
+      "unexpectedMethods": [],
+      "actualWorkerEvents": 17,
+      "version": "153.0",
+      "ui": {
+        "events": [
+          {
+            "sequence": 1,
+            "id": "a590f0b7-e3df-48c4-88b8-e619de3ba4da",
+            "attempt": 0,
+            "generation": 0,
+            "from": null,
+            "state": "CREATED",
+            "reason": null,
+            "atMs": 481
+          },
+          {
+            "sequence": 2,
+            "id": "a590f0b7-e3df-48c4-88b8-e619de3ba4da",
+            "attempt": 1,
+            "generation": 1,
+            "from": "CREATED",
+            "state": "QUEUED",
+            "reason": null,
+            "atMs": 483
+          },
+          {
+            "sequence": 3,
+            "id": "a590f0b7-e3df-48c4-88b8-e619de3ba4da",
+            "attempt": 1,
+            "generation": 1,
+            "from": "QUEUED",
+            "state": "PREPARING",
+            "reason": null,
+            "atMs": 483
+          },
+          {
+            "sequence": 4,
+            "id": "a590f0b7-e3df-48c4-88b8-e619de3ba4da",
+            "attempt": 1,
+            "generation": 1,
+            "from": "PREPARING",
+            "state": "RUNNING_VISIBLE",
+            "reason": "actual-worker-started",
+            "atMs": 506
+          },
+          {
+            "sequence": 5,
+            "id": "a590f0b7-e3df-48c4-88b8-e619de3ba4da",
+            "attempt": 1,
+            "generation": 1,
+            "from": "RUNNING_VISIBLE",
+            "state": "STOPPED",
+            "reason": "command-completed",
+            "atMs": 508
+          },
+          {
+            "sequence": 6,
+            "id": "39f923e6-cdbe-47e2-b2b7-dba7db6cb4e0",
+            "attempt": 0,
+            "generation": 0,
+            "from": null,
+            "state": "CREATED",
+            "reason": null,
+            "atMs": 732
+          },
+          {
+            "sequence": 7,
+            "id": "39f923e6-cdbe-47e2-b2b7-dba7db6cb4e0",
+            "attempt": 1,
+            "generation": 1,
+            "from": "CREATED",
+            "state": "QUEUED",
+            "reason": null,
+            "atMs": 732
+          },
+          {
+            "sequence": 8,
+            "id": "39f923e6-cdbe-47e2-b2b7-dba7db6cb4e0",
+            "attempt": 1,
+            "generation": 1,
+            "from": "QUEUED",
+            "state": "PREPARING",
+            "reason": null,
+            "atMs": 733
+          },
+          {
+            "sequence": 9,
+            "id": "39f923e6-cdbe-47e2-b2b7-dba7db6cb4e0",
+            "attempt": 1,
+            "generation": 1,
+            "from": "PREPARING",
+            "state": "RUNNING_VISIBLE",
+            "reason": "actual-worker-started",
+            "atMs": 751
+          },
+          {
+            "sequence": 10,
+            "id": "39f923e6-cdbe-47e2-b2b7-dba7db6cb4e0",
+            "attempt": 1,
+            "generation": 1,
+            "from": "RUNNING_VISIBLE",
+            "state": "STOPPED",
+            "reason": "command-completed",
+            "atMs": 752
+          }
+        ],
+        "workers": [
+          {
+            "number": 1,
+            "url": "http://127.0.0.1:42719/experiments/runtime-coordinator/wasi-worker.mjs",
+            "name": "wut-coordinated-owned-command-4cbe1067-230f-47d4-b673-d1d547c5c8ea",
+            "createdAt": 490,
+            "terminateCalls": 1,
+            "sent": [
+              {
+                "type": "prepare",
+                "id": "4cbe1067-230f-47d4-b673-d1d547c5c8ea",
+                "at": 490
+              },
+              {
+                "type": "start",
+                "id": "4cbe1067-230f-47d4-b673-d1d547c5c8ea",
+                "at": 506
+              }
+            ],
+            "received": [
+              {
+                "type": "prepared",
+                "id": "4cbe1067-230f-47d4-b673-d1d547c5c8ea",
+                "workerId": "b6a94ff1-72fd-43bd-bb2d-a4ba1106e2dd",
+                "isTrusted": true,
+                "at": 506
+              },
+              {
+                "type": "started",
+                "id": "4cbe1067-230f-47d4-b673-d1d547c5c8ea",
+                "workerId": "b6a94ff1-72fd-43bd-bb2d-a4ba1106e2dd",
+                "isTrusted": true,
+                "at": 506
+              },
+              {
+                "type": "result",
+                "id": "4cbe1067-230f-47d4-b673-d1d547c5c8ea",
+                "workerId": "b6a94ff1-72fd-43bd-bb2d-a4ba1106e2dd",
+                "status": "completed",
+                "stdout": "Wut owned WASI program\n",
+                "isTrusted": true,
+                "at": 507
+              }
+            ],
+            "errors": [],
+            "terminatedAt": 507
+          },
+          {
+            "number": 2,
+            "url": "http://127.0.0.1:42719/experiments/runtime-coordinator/wasi-worker.mjs",
+            "name": "wut-coordinated-owned-command-33f32ad9-9c24-4722-a726-e7d9ad0a682c",
+            "createdAt": 736,
+            "terminateCalls": 1,
+            "sent": [
+              {
+                "type": "prepare",
+                "id": "33f32ad9-9c24-4722-a726-e7d9ad0a682c",
+                "at": 736
+              },
+              {
+                "type": "start",
+                "id": "33f32ad9-9c24-4722-a726-e7d9ad0a682c",
+                "at": 751
+              }
+            ],
+            "received": [
+              {
+                "type": "prepared",
+                "id": "33f32ad9-9c24-4722-a726-e7d9ad0a682c",
+                "workerId": "de3bd271-b7e6-480e-8acc-115c6c3b0f6d",
+                "isTrusted": true,
+                "at": 751
+              },
+              {
+                "type": "started",
+                "id": "33f32ad9-9c24-4722-a726-e7d9ad0a682c",
+                "workerId": "de3bd271-b7e6-480e-8acc-115c6c3b0f6d",
+                "isTrusted": true,
+                "at": 751
+              },
+              {
+                "type": "result",
+                "id": "33f32ad9-9c24-4722-a726-e7d9ad0a682c",
+                "workerId": "de3bd271-b7e6-480e-8acc-115c6c3b0f6d",
+                "status": "completed",
+                "stdout": "Wut owned WASI program v2\n",
+                "isTrusted": true,
+                "at": 752
+              }
+            ],
+            "errors": [],
+            "terminatedAt": 752
+          }
+        ]
+      },
+      "bounds": {
+        "errors": [
+          "unsupported-runtime-spec",
+          "unsupported-runtime-spec",
+          "unsupported-runtime-spec"
+        ],
+        "snapshot": {
+          "disposed": false,
+          "limits": {
+            "maxPreparing": 2,
+            "maxQueued": 2,
+            "maxInstances": 5,
+            "prepareTimeoutMs": 15000
+          },
+          "preparing": 0,
+          "queued": 0,
+          "running": 0,
+          "instances": [],
+          "events": [],
+          "cleanupFailures": []
+        }
+      },
+      "error": "AssertionError [ERR_ASSERTION]: timer qualification records actual elapsed time, without a fake clock\n    at check (file:///home/runner/work/Wut-Browser/Wut-Browser/web/experiments/runtime-coordinator/test-browser.mjs:42:42)\n    at file:///home/runner/work/Wut-Browser/Wut-Browser/web/experiments/runtime-coordinator/test-browser.mjs:301:7",
+      "assertions": 157,
+      "serverEvents": [
+        {
+          "type": "actual-worker-response-held",
+          "index": 0,
+          "at": 1797111665081
+        },
+        {
+          "type": "actual-worker-response-held",
+          "index": 1,
+          "at": 1797111665081
+        },
+        {
+          "type": "actual-worker-response-held",
+          "index": 2,
+          "at": 1797111665113
+        },
+        {
+          "type": "held-response-released",
+          "index": 0,
+          "alreadyDestroyed": false,
+          "at": 1797111665119
+        },
+        {
+          "type": "held-response-released",
+          "index": 1,
+          "alreadyDestroyed": false,
+          "at": 1797111665119
+        },
+        {
+          "type": "held-response-released",
+          "index": 2,
+          "alreadyDestroyed": false,
+          "at": 1797111665119
+        },
+        {
+          "type": "actual-worker-script-crash",
+          "at": 1797111665229
+        },
+        {
+          "type": "actual-worker-response-held",
+          "index": 0,
+          "at": 1797111665432
+        },
+        {
+          "type": "held-response-released",
+          "index": 0,
+          "alreadyDestroyed": false,
+          "at": 1797111667507
+        }
+      ],
+      "failureSnapshot": {
+        "disposed": false,
+        "limits": {
+          "maxPreparing": 1,
+          "maxQueued": 2,
+          "maxInstances": 32,
+          "prepareTimeoutMs": 2000
+        },
+        "preparing": 0,
+        "queued": 0,
+        "running": 0,
+        "instances": [
+          {
+            "id": "61fd3137-4443-45a0-ad11-149ef46bc12b",
+            "spec": {
+              "packageId": "wut.owned.hello",
+              "version": "1.0.0"
+            },
+            "state": "FAILED",
+            "generation": 1,
+            "attempt": 1,
+            "visible": true,
+            "reason": "preparation-deadline-exceeded",
+            "error": "preparation-deadline-exceeded",
+            "cleanupError": null,
+            "result": null,
+            "worker": null
+          },
+          {
+            "id": "9894135d-79bc-4f97-a378-e633172809a0",
+            "spec": {
+              "packageId": "wut.owned.hello",
+              "version": "1.0.0"
+            },
+            "state": "STOPPED",
+            "generation": 1,
+            "attempt": 1,
+            "visible": true,
+            "reason": "command-completed",
+            "error": null,
+            "cleanupError": null,
+            "result": {
+              "id": "e195d0be-a994-46d8-a9d4-5b8f9416368b",
+              "type": "result",
+              "status": "completed",
+              "workerId": "92beddb6-199d-42b9-ace7-a491233f3d46",
+              "packageId": "wut.owned.hello",
+              "version": "1.0.0",
+              "packageSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+              "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+              "stdout": "Wut owned WASI program\n",
+              "stderr": "",
+              "outputBytes": 23,
+              "exitCode": 0,
+              "elapsedMs": 0,
+              "linearMemoryBytes": 65536,
+              "granted": [
+                "stdout",
+                "stderr",
+                "exit"
+              ],
+              "filesystem": false,
+              "network": false
+            },
+            "worker": {
+              "id": "e195d0be-a994-46d8-a9d4-5b8f9416368b",
+              "workerId": "92beddb6-199d-42b9-ace7-a491233f3d46",
+              "version": "1.0.0"
+            }
+          }
+        ],
+        "events": [
+          {
+            "sequence": 1,
+            "id": "61fd3137-4443-45a0-ad11-149ef46bc12b",
+            "attempt": 0,
+            "generation": 0,
+            "from": null,
+            "state": "CREATED",
+            "reason": null,
+            "atMs": 1360
+          },
+          {
+            "sequence": 2,
+            "id": "9894135d-79bc-4f97-a378-e633172809a0",
+            "attempt": 0,
+            "generation": 0,
+            "from": null,
+            "state": "CREATED",
+            "reason": null,
+            "atMs": 1360
+          },
+          {
+            "sequence": 3,
+            "id": "61fd3137-4443-45a0-ad11-149ef46bc12b",
+            "attempt": 1,
+            "generation": 1,
+            "from": "CREATED",
+            "state": "QUEUED",
+            "reason": null,
+            "atMs": 1360
+          },
+          {
+            "sequence": 4,
+            "id": "9894135d-79bc-4f97-a378-e633172809a0",
+            "attempt": 1,
+            "generation": 1,
+            "from": "CREATED",
+            "state": "QUEUED",
+            "reason": null,
+            "atMs": 1360
+          },
+          {
+            "sequence": 5,
+            "id": "61fd3137-4443-45a0-ad11-149ef46bc12b",
+            "attempt": 1,
+            "generation": 1,
+            "from": "QUEUED",
+            "state": "PREPARING",
+            "reason": null,
+            "atMs": 1360
+          },
+          {
+            "sequence": 6,
+            "id": "61fd3137-4443-45a0-ad11-149ef46bc12b",
+            "attempt": 1,
+            "generation": 1,
+            "from": "PREPARING",
+            "state": "FAILED",
+            "reason": "preparation-deadline-exceeded",
+            "atMs": 3359
+          },
+          {
+            "sequence": 7,
+            "id": "9894135d-79bc-4f97-a378-e633172809a0",
+            "attempt": 1,
+            "generation": 1,
+            "from": "QUEUED",
+            "state": "PREPARING",
+            "reason": null,
+            "atMs": 3359
+          },
+          {
+            "sequence": 8,
+            "id": "9894135d-79bc-4f97-a378-e633172809a0",
+            "attempt": 1,
+            "generation": 1,
+            "from": "PREPARING",
+            "state": "RUNNING_VISIBLE",
+            "reason": "actual-worker-started",
+            "atMs": 3375
+          },
+          {
+            "sequence": 9,
+            "id": "9894135d-79bc-4f97-a378-e633172809a0",
+            "attempt": 1,
+            "generation": 1,
+            "from": "RUNNING_VISIBLE",
+            "state": "STOPPED",
+            "reason": "command-completed",
+            "atMs": 3376
+          }
+        ],
+        "cleanupFailures": []
+      },
+      "failureNative": {
+        "workers": [
+          {
+            "number": 1,
+            "url": "http://127.0.0.1:42719/experiments/runtime-coordinator/wasi-worker.mjs",
+            "name": "wut-coordinated-owned-command-3ab1ed37-59f1-4b46-814f-c4bc2836cc6c",
+            "createdAt": 1362,
+            "terminateCalls": 1,
+            "sent": [
+              {
+                "type": "prepare",
+                "id": "3ab1ed37-59f1-4b46-814f-c4bc2836cc6c",
+                "at": 1362
+              }
+            ],
+            "received": [],
+            "errors": [],
+            "terminatedAt": 3359
+          },
+          {
+            "number": 2,
+            "url": "http://127.0.0.1:42719/experiments/runtime-coordinator/wasi-worker.mjs",
+            "name": "wut-coordinated-owned-command-e195d0be-a994-46d8-a9d4-5b8f9416368b",
+            "createdAt": 3361,
+            "terminateCalls": 1,
+            "sent": [
+              {
+                "type": "prepare",
+                "id": "e195d0be-a994-46d8-a9d4-5b8f9416368b",
+                "at": 3361
+              },
+              {
+                "type": "start",
+                "id": "e195d0be-a994-46d8-a9d4-5b8f9416368b",
+                "at": 3375
+              }
+            ],
+            "received": [
+              {
+                "type": "prepared",
+                "id": "e195d0be-a994-46d8-a9d4-5b8f9416368b",
+                "workerId": "92beddb6-199d-42b9-ace7-a491233f3d46",
+                "isTrusted": true,
+                "at": 3375
+              },
+              {
+                "type": "started",
+                "id": "e195d0be-a994-46d8-a9d4-5b8f9416368b",
+                "workerId": "92beddb6-199d-42b9-ace7-a491233f3d46",
+                "isTrusted": true,
+                "at": 3375
+              },
+              {
+                "type": "result",
+                "id": "e195d0be-a994-46d8-a9d4-5b8f9416368b",
+                "workerId": "92beddb6-199d-42b9-ace7-a491233f3d46",
+                "status": "completed",
+                "stdout": "Wut owned WASI program\n",
+                "isTrusted": true,
+                "at": 3376
+              }
+            ],
+            "errors": [],
+            "terminatedAt": 3376
+          }
+        ],
+        "heldResults": 0,
+        "transportErrors": []
+      }
+    }
+  ],
+  "scope": "Experimental bounded preparation coordinator with actual native Workers, pinned installed WASM and actual IDB. Server response holds, one owned script crash and actual-result delivery gates are explicitly test fixtures. Not continuous games, performance/RAM, OS priority, process isolation, physical iOS, PWA/offline or persisted-instance qualification.",
+  "finished": "2026-12-12T21:41:08.533Z",
+  "assertions": 170
+}

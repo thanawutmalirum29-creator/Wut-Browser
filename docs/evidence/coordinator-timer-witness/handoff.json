@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "status": "local-focused-qualified-awaiting-remote-gate",
+  "localCommit": "c00fc82d81f0ceae2e9c7480c382842140658c12",
+  "baseCommit": "25a57ddaa2e2787ef15f8cb09a5c1bb3d4423d7f",
+  "sourceFile": "web/experiments/runtime-coordinator/test-browser.mjs",
+  "sourceSha256": "398c8b9635725f44ff6058a4a403a48058267eb22f8c9bcf73644bd9c0e075ca",
+  "originalFailureRun": 49029707300,
+  "originalFailureRawSha256": "357d41632b43dc3cf66f9383cd720ead7f213c4ddc8ba4bf85a703a2084b9814",
+  "qualifiedRawSha256": "2e628080400c85b13d246383b38eb4a874bb8229d8a6eda40143b96910342ba4",
+  "assertions": 628,
+  "engineAssertions": {
+    "chromium": 205,
+    "firefox": 205,
+    "webkit": 205
+  },
+  "syntheticValidatorChecksIncluded": 18,
+  "unchangedSourceChecksIncluded": 13,
+  "product54FilesEqualBeforeAndAfter": true,
+  "productBuild": "f1a18ac265fb3e88b4ef7626",
+  "closure": "62e7a3003097312cd1a949e0",
+  "qualificationStarted": "2026-12-12T21:49:08.810Z",
+  "qualificationFinished": "2026-12-12T21:49:21.994Z",
+  "browserProcessesClosed": true,
+  "sourceChangedOnly": [
+    "web/experiments/runtime-coordinator/test-browser.mjs"
+  ],
+  "notClaimed": [
+    "physical early expiry cause of original 1999ms",
+    "fresh remote CI passed",
+    "physical Safari/iOS",
+    "new offline/update/duration test"
+  ]
+}

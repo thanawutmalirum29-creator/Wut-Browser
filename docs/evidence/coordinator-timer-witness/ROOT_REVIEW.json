@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "reviewer": "root",
+  "status": "passed",
+  "sourceReview": "398c8b9635725f44ff6058a4a403a48058267eb22f8c9bcf73644bd9c0e075ca",
+  "rawSha256": "2e628080400c85b13d246383b38eb4a874bb8229d8a6eda40143b96910342ba4",
+  "originalFailureSha256": "357d41632b43dc3cf66f9383cd720ead7f213c4ddc8ba4bf85a703a2084b9814",
+  "unchangedInputs": 12,
+  "changedInput": [
+    "test-browser.mjs"
+  ],
+  "engines": [
+    {
+      "engine": "chromium",
+      "assertions": 205,
+      "browserObservedMs": 2002.5,
+      "nodeEndToEndMs": 2043.529334,
+      "timerWitnessEvents": 19,
+      "nativeRequestedMs": [
+        2000,
+        2000
+      ],
+      "negativeValidatorInputs": 6
+    },
+    {
+      "engine": "firefox",
+      "assertions": 205,
+      "browserObservedMs": 2004,
+      "nodeEndToEndMs": 2056.602971,
+      "timerWitnessEvents": 19,
+      "nativeRequestedMs": [
+        2000,
+        2000
+      ],
+      "negativeValidatorInputs": 6
+    },
+    {
+      "engine": "webkit",
+      "assertions": 205,
+      "browserObservedMs": 2015,
+      "nodeEndToEndMs": 2178.007409,
+      "timerWitnessEvents": 19,
+      "nativeRequestedMs": [
+        2000,
+        2000
+      ],
+      "negativeValidatorInputs": 6
+    }
+  ],
+  "testsRerun": false,
+  "limitation": "Native timer request/callback/order contract plus independent Node overall elapsed bound. Original coarse1999ms reading retained as historical failed evidence; no internal browser timing claim, epsilon or clock replacement.",
+  "all54BuiltFilesMatchActualMainArtifact16639984074": true,
+  "productShellUnchanged": "f1a18ac265fb3e88b4ef7626"
+}

@@ -1,0 +1,125 @@
+diff --git a/web/experiments/runtime-coordinator/test-browser.mjs b/web/experiments/runtime-coordinator/test-browser.mjs
+index e5a92d1..6e17159 100644
+--- a/web/experiments/runtime-coordinator/test-browser.mjs
++++ b/web/experiments/runtime-coordinator/test-browser.mjs
+@@ -73,6 +73,69 @@ const create = (page, count, queued, version = '1.0.0') => page.evaluate(({ coun
+   ids.slice(0, queued).forEach(id => window.__coordinator.enqueue(id)); return ids;
+ }, { count, queued, version, packageId: PACKAGE_ID });
+ 
++// Observe the original native timer instead of treating privacy-coarsened
++// performance.now() readings as an exact lower bound on its internal clock.
++// No delay, clock, callback argument, receiver or returned native ID is changed.
++const startTimerWitness = page => page.evaluate(() => {
++  const originalSet = window.setTimeout, originalClear = window.clearTimeout, originalTerminate = Worker.prototype.terminate;
++  const events = [], requests = [], byId = new Map(); let sequence = 0, lastState = 0, activeRequest = null, overflow = 0;
++  const record = value => { const event = { sequence: ++sequence, atMs: performance.now(), activeRequest, ...value }; if (events.length < 128) events.push(event); else overflow++; return event; };
++  const unsubscribe = window.__coordinator.subscribe(snapshot => {
++    for (const event of snapshot.events) if (event.sequence > lastState) { lastState = event.sequence; record({ kind: 'state', instanceId: event.id, generation: event.generation, state: event.state, reason: event.reason, coordinatorSequence: event.sequence }); }
++  });
++  window.setTimeout = function(handler, delay, ...args) {
++    if (delay !== 2000 || typeof handler !== 'function') return Reflect.apply(originalSet, this, [handler, delay, ...args]);
++    const preparing = window.__coordinator.snapshot().instances.filter(value => value.state === 'PREPARING');
++    const request = { request: requests.length + 1, instanceId: preparing[0]?.id, generation: preparing[0]?.generation, preparingCount: preparing.length, requestedMs: delay, argumentCount: args.length, nativeId: null };
++    requests.push(request); record({ kind: 'request', ...request });
++    const nativeId = Reflect.apply(originalSet, this, [function(...callbackArgs) {
++      const previous = activeRequest; activeRequest = request.request;
++      record({ kind: 'callback-enter', request: request.request, nativeId: request.nativeId, instanceId: request.instanceId, generation: request.generation, thisIsWindow: this === window, argumentCount: callbackArgs.length, state: window.__coordinator.get(request.instanceId).state });
++      try { return Reflect.apply(handler, this, callbackArgs); }
++      finally { record({ kind: 'callback-exit', request: request.request, nativeId: request.nativeId }); activeRequest = previous; }
++    }, delay, ...args]);
++    request.nativeId = nativeId; byId.set(nativeId, request); record({ kind: 'return', request: request.request, nativeId }); return nativeId;
++  };
++  window.clearTimeout = function(...args) {
++    const result = Reflect.apply(originalClear, this, args), request = byId.get(args[0]);
++    if (request) record({ kind: 'clear-return', request: request.request, nativeId: request.nativeId }); return result;
++  };
++  Worker.prototype.terminate = function(...args) {
++    const before = window.__probe.workers.map(value => value.terminateCalls), result = Reflect.apply(originalTerminate, this, args);
++    for (const [index, worker] of window.__probe.workers.entries()) if (worker.terminateCalls !== before[index]) record({ kind: 'terminate-return', number: worker.number, terminateCalls: worker.terminateCalls });
++    return result;
++  };
++  window.__timerWitness = {
++    read: () => ({ requests: requests.map(value => ({ ...value })), events: events.map(value => ({ ...value })), overflow }),
++    stop() { unsubscribe(); window.setTimeout = originalSet; window.clearTimeout = originalClear; Worker.prototype.terminate = originalTerminate; },
++  };
++});
++const validateTimerWitness = (witness, snapshot) => {
++  assert.equal(witness.overflow, 0, 'bounded passive witness did not overflow');
++  assert.deepEqual(witness.requests.map(({ instanceId, generation, preparingCount, requestedMs, argumentCount }) => ({ instanceId, generation, preparingCount, requestedMs, argumentCount })), snapshot.instances.map(value => ({ instanceId: value.id, generation: value.generation, preparingCount: 1, requestedMs: 2000, argumentCount: 0 })), 'each exact preparation generation requested the native 2000 ms timer');
++  assert(witness.requests.every(value => Number.isSafeInteger(value.nativeId) && value.nativeId > 0));
++  assert.deepEqual(witness.requests.map(value => value.request), [1, 2], 'exact two preparation requests; a browser may reuse an already cleared native ID');
++  assert.deepEqual(witness.events.map(value => value.sequence), witness.events.map((_, index) => index + 1));
++  const one = predicate => { const values = witness.events.filter(predicate); assert.equal(values.length, 1, 'one exact passive event'); return values[0]; };
++  const first = witness.requests[0], successor = witness.requests[1];
++  for (const request of witness.requests) {
++    const prepared = one(value => value.kind === 'state' && value.instanceId === request.instanceId && value.state === 'PREPARING');
++    const scheduled = one(value => value.kind === 'request' && value.request === request.request), returned = one(value => value.kind === 'return' && value.request === request.request);
++    const cleared = one(value => value.kind === 'clear-return' && value.request === request.request);
++    assert(prepared.sequence < scheduled.sequence && scheduled.sequence < returned.sequence && returned.sequence < cleared.sequence);
++    assert.deepEqual([returned.nativeId, cleared.nativeId], [request.nativeId, request.nativeId], 'original native ID returned and later cleared');
++  }
++  const entered = one(value => value.kind === 'callback-enter' && value.request === first.request), exited = one(value => value.kind === 'callback-exit' && value.request === first.request);
++  assert.deepEqual([entered.nativeId, entered.instanceId, entered.generation, entered.thisIsWindow, entered.argumentCount, entered.state], [first.nativeId, first.instanceId, first.generation, true, 0, 'PREPARING']);
++  assert(one(value => value.kind === 'return' && value.request === first.request).sequence < entered.sequence, 'only the later native callback invokes the original handler');
++  const terminated = one(value => value.kind === 'terminate-return' && value.number === 1), failed = one(value => value.kind === 'state' && value.instanceId === first.instanceId && value.state === 'FAILED');
++  assert.deepEqual([terminated.activeRequest, terminated.terminateCalls, failed.reason], [first.request, 1, 'preparation-deadline-exceeded']);
++  assert(entered.sequence < terminated.sequence && terminated.sequence < exited.sequence && exited.sequence < failed.sequence, 'real native callback aborts and terminates the held Worker before its failed transition');
++  assert.equal(witness.events.filter(value => value.kind.startsWith('callback-') && value.request === successor.request).length, 0, 'successful successor never runs its cancelled deadline callback');
++  const next = one(value => value.kind === 'request' && value.request === successor.request), running = one(value => value.kind === 'state' && value.instanceId === successor.instanceId && value.state === 'RUNNING_VISIBLE'), cleared = one(value => value.kind === 'clear-return' && value.request === successor.request);
++  assert(failed.sequence < next.sequence && running.sequence < cleared.sequence, 'slot returns after failure and successor clears its timer after actual start');
++};
++
+ try {
+   for (const [engine, launcher] of [['chromium', chromium], ['firefox', firefox], ['webkit', webkit]]) {
+     if (process.env.WUT_COORDINATOR_ENGINES && !process.env.WUT_COORDINATOR_ENGINES.split(',').includes(engine)) continue;
+@@ -290,17 +353,37 @@ try {
+         entry.cases.push({ name: 'adapter-contract-' + fixture, syntheticAdapterFixture: true, nativeWorkerFailureClaim: false, final: contract, calls, native: contractNative });
+       }
+ 
+-      await reset(page, { maxPreparing: 1, maxQueued: 2, prepareTimeoutMs: 2000 }); holdNextWorkers = 1;
++      await reset(page, { maxPreparing: 1, maxQueued: 2, prepareTimeoutMs: 2000 }); holdNextWorkers = 1; await startTimerWitness(page);
++      const nodeStarted = process.hrtime.bigint();
+       await create(page, 2, 2); await waitServer(() => held.length === 1); await settled(page);
+-      const timeout = await snapshot(page), timeoutNative = await probe(page);
++      const nodeEndToEndMs = Number(process.hrtime.bigint() - nodeStarted) / 1e6;
++      const timeout = await snapshot(page), timeoutNative = await probe(page), timerWitness = await page.evaluate(() => { const value = window.__timerWitness.read(); window.__timerWitness.stop(); return value; });
++      entry.timerObservation = { requestedMs: 2000, nodeEndToEndMs, nodeScope: 'Monotonic Node interval from before sending enqueue through receiving the settled observation; includes transport, preparation, successor work and observation queueing. Not an exact measurement of the browser internal timer.', timerWitness };
+       eq(timeout.instances[0].error, 'preparation-deadline-exceeded', 'actual requested preparation timer aborts held work');
+       eq(timeout.instances[0].state, 'FAILED', 'preparation timeout is a failure rather than fake completion');
+       receipt(timeout.instances[1].result, TRUSTED_PACKAGES[0], 'sibling after requested timeout');
+       eq(timeoutNative.workers.map(value => value.terminateCalls), [1, 1], 'timed-out Worker and successor each terminate once');
++      eq(timeoutNative.workers[0].received, [], 'held native Worker supplies no fabricated prepared/started/result message');
+       const began = timeout.events.find(value => value.id === timeout.instances[0].id && value.state === 'PREPARING'), ended = timeout.events.find(value => value.id === timeout.instances[0].id && value.state === 'FAILED');
+-      check(ended.atMs - began.atMs >= 2000, 'timer qualification records actual elapsed time, without a fake clock');
++      entry.timerObservation.browserObservedMs = ended.atMs - began.atMs;
++      entry.timerObservation.browserClockScope = 'Unmodified performance.now() PREPARING-to-FAILED readings are diagnostic: exposed clocks may be coarsened/jittered; no epsilon, precision override or fake clock is used.';
++      assert.doesNotThrow(() => validateTimerWitness(timerWitness, timeout), 'exact requested native timer/callback/order/identity contract'); assertions++;
++      check(nodeEndToEndMs >= 2000, 'independent monotonic end-to-end interval covers the requested wait, including transport and queueing');
++      const invalidWitnesses = [
++        ['changed-native-delay', value => { value.requests[0].requestedMs = 1000; }],
++        ['wrong-generation', value => { value.requests[0].generation++; }],
++        ['missing-actual-callback', value => { value.events = value.events.filter(event => event.kind !== 'callback-enter'); }],
++        ['failure-before-callback', value => { value.events.find(event => event.kind === 'state' && event.state === 'FAILED').sequence = 0; }],
++        ['termination-outside-callback', value => { value.events.find(event => event.kind === 'terminate-return' && event.number === 1).activeRequest = null; }],
++        ['successor-deadline-fired', value => { value.events.push({ kind: 'callback-enter', sequence: value.events.length + 1, request: value.requests[1].request }); }],
++      ];
++      entry.timerObservation.validatorNegativeControls = invalidWitnesses.map(([name, mutate]) => {
++        const invalid = structuredClone(timerWitness); mutate(invalid);
++        assert.throws(() => validateTimerWitness(invalid, timeout), assert.AssertionError, 'validator rejects synthetic invalid witness: ' + name); assertions++;
++        return { name, rejected: true, scope: 'Node-side validator input only; never supplied to the browser or counted as an actual runtime failure.' };
++      });
+       releaseHeld(); eq((await snapshot(page)).instances[0], timeout.instances[0], 'late response cannot overwrite timeout failure');
+-      entry.cases.push({ name: 'actual-preparation-timeout', requestedMs: 2000, observedMs: ended.atMs - began.atMs, final: timeout, native: timeoutNative });
++      entry.cases.push({ name: 'actual-preparation-timeout', requestedMs: 2000, observedMs: ended.atMs - began.atMs, observation: entry.timerObservation, final: timeout, native: timeoutNative });
+ 
+       await reset(page, { maxPreparing: 1, maxQueued: 2 }); holdNextWorkers = 1; await create(page, 2, 2); await waitServer(() => held.length === 1);
+       await page.evaluate(async () => { const { OwnedPackageStore } = await import('../wasi-packages/store.mjs'), { downloadPackage } = await import('../wasi-packages/validation.mjs'); const store = new OwnedPackageStore(); try { await store.install(await downloadPackage('2.0.0')); } finally { await store.close(); } });
+@@ -355,7 +438,7 @@ try {
+       console.log(engine + ': PASS ' + entry.assertions);
+     } catch (error) {
+       entry.status = 'failed'; entry.error = String(error.stack ?? error); entry.assertions = assertions - before; entry.serverEvents = serverEvents;
+-      if (page) { entry.failureSnapshot = await snapshot(page).catch(cause => ({ unavailable: String(cause) })); entry.failureNative = await probe(page).catch(cause => ({ unavailable: String(cause) })); await page.screenshot({ path: join(out, engine + '-failure.png'), fullPage: true }).catch(() => {}); }
++      if (page) { entry.failureSnapshot = await snapshot(page).catch(cause => ({ unavailable: String(cause) })); entry.failureNative = await probe(page).catch(cause => ({ unavailable: String(cause) })); entry.failureTimerWitness = await page.evaluate(() => window.__timerWitness?.read() ?? null).catch(cause => ({ unavailable: String(cause) })); await page.screenshot({ path: join(out, engine + '-failure.png'), fullPage: true }).catch(() => {}); }
+       console.error(engine + ': FAIL ' + error.message);
+     } finally { holdNextWorkers = 0; crashNextWorkers = 0; releaseHeld(); held = []; await context?.close(); await browser?.close(); }
+   }

@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 4243,
+      "sha256": "fcafdba3c47c238b1b7faf29076e7e43fdd4895105460ef49229b5c5aa9b7b47"
+    },
+    {
+      "path": "handoff.json",
+      "bytes": 1311,
+      "sha256": "07513df4c27ad4dc27957fca4edc4b279f29c8e54ee80661cfa2911672e189cf"
+    },
+    {
+      "path": "original-main-firefox-failed-report.json",
+      "bytes": 114071,
+      "sha256": "357d41632b43dc3cf66f9383cd720ead7f213c4ddc8ba4bf85a703a2084b9814"
+    },
+    {
+      "path": "proposed-test-only.patch",
+      "bytes": 14358,
+      "sha256": "7c347f2e2e5917296857624e6cfa06b803f907bf173af217177f0a7a616e5bd3"
+    },
+    {
+      "path": "qualified-three-engine-report.json",
+      "bytes": 773948,
+      "sha256": "2e628080400c85b13d246383b38eb4a874bb8229d8a6eda40143b96910342ba4"
+    },
+    {
+      "path": "source-before-qualification.json",
+      "bytes": 13891,
+      "sha256": "338b8f787a469b31bf43f48fe12020fc34411b38c0c69cfb89a1b2f2da728697"
+    },
+    {
+      "path": "test-browser.mjs",
+      "bytes": 49522,
+      "sha256": "398c8b9635725f44ff6058a4a403a48058267eb22f8c9bcf73644bd9c0e075ca"
+    }
+  ]
+}
