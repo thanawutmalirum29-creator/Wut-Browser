@@ -52,18 +52,52 @@ async function measure(page) {
     requestAnimationFrame(sample);
   }));
 }
+async function fullscreenState(page) {
+  return page.evaluate(() => {
+    const budget = document.querySelector('#runtime-budget-status'), rect = budget?.getBoundingClientRect();
+    return { at: performance.now(), fullscreenElement: document.fullscreenElement?.tagName ?? null,
+      bodyClass: document.body.className, visible: !document.hidden,
+      budget: budget ? { display: getComputedStyle(budget).display, visibility: getComputedStyle(budget).visibility,
+        width: rect.width, height: rect.height } : null,
+      workerIds: [...document.querySelectorAll('.game')].map(node => node.dataset.instance),
+      status: document.querySelector('#global-status')?.textContent ?? null,
+      events: [...window.ownedFullscreenEvents] };
+  });
+}
+async function fullscreenReady(page, entering) {
+  // Native fullscreen state and the application's fullscreenchange-driven
+  // classes can become observable at different times. Wait for both and the
+  // actual computed layout within the same original 15 s readiness budget.
+  await page.waitForFunction(entering => {
+    const budget = document.querySelector('#runtime-budget-status'); if (!budget) return false;
+    const tabs = document.body.classList.contains('fullscreen-tabs'), plain = document.body.classList.contains('fullscreen-plain');
+    const style = getComputedStyle(budget), rect = budget.getBoundingClientRect();
+    return entering ? document.fullscreenElement === document.documentElement && tabs && !plain && style.display === 'none' :
+      !document.fullscreenElement && !tabs && !plain && style.display !== 'none' && style.visibility === 'visible' && rect.width > 0 && rect.height > 0;
+  }, entering, { timeout: 15000 });
+}
 try {
   for (const name of selected) {
     const first = assertions, row = { engine: name, status: 'running', pageErrors: [], offOriginRequests: [] }; report.engines.push(row);
-    let browser;
+    let browser, page;
     try {
       const options = { headless: true }, executable = process.env[`WUT_TEST_${name.toUpperCase()}_EXECUTABLE`]; if (executable) options.executablePath = executable;
       browser = await engines[name].launch(options); row.version = browser.version();
       const context = await browser.newContext({ viewport: { width: 1440, height: 1100 }, acceptDownloads: true }); context.setDefaultTimeout(15000);
       context.on('request', request => { const url = new URL(request.url()); if (url.origin !== origin && !['blob:', 'data:', 'about:'].includes(url.protocol)) row.offOriginRequests.push(url.origin); });
       await context.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
-      const page = await context.newPage(); page.on('pageerror', error => row.pageErrors.push(String(error)));
+      page = await context.newPage(); page.on('pageerror', error => row.pageErrors.push(String(error)));
       await page.addInitScript(() => {
+        window.ownedFullscreenEvents = [];
+        document.addEventListener('fullscreenchange', () => {
+          const observe = phase => {
+            const budget = document.querySelector('#runtime-budget-status');
+            window.ownedFullscreenEvents.push({ phase, at: performance.now(), fullscreenElement: document.fullscreenElement?.tagName ?? null,
+              bodyClass: document.body.className, budgetDisplay: budget ? getComputedStyle(budget).display : null });
+            if (window.ownedFullscreenEvents.length > 20) window.ownedFullscreenEvents.shift();
+          };
+          observe('event'); requestAnimationFrame(() => observe('next-native-frame'));
+        });
         window.ownedDrawingCalls = [];
         const actual = CanvasRenderingContext2D.prototype.fillRect;
         CanvasRenderingContext2D.prototype.fillRect = function (...args) {
@@ -103,15 +137,25 @@ try {
       await page.locator('#performance').selectOption('auto');
       equal(await budget.getAttribute('data-mode'), 'auto', 'Auto can be selected again');
       check(['15', '30'].includes(await budget.getAttribute('data-target')), 'Auto publishes a truthful supported owned cadence');
-      await page.locator('#fullscreen').click(); await page.locator('[data-mode="tabs"]').click(); await page.waitForFunction(() => !!document.fullscreenElement);
+      row.fullscreen = { beforeEnter: await fullscreenState(page) };
+      await page.locator('#fullscreen').click(); await page.locator('[data-mode="tabs"]').click(); await fullscreenReady(page, true);
+      row.fullscreen.entered = await fullscreenState(page);
       equal(await budget.isVisible(), false, 'budget readout leaves fullscreen geometry available to games');
       equal(await page.locator('.game').evaluateAll(nodes => nodes.map(node => node.dataset.instance)), identities, 'fullscreen preserves every worker');
-      await page.locator('.exit-fullscreen').click(); await page.waitForFunction(() => !document.fullscreenElement);
+      await page.locator('.exit-fullscreen').click(); await fullscreenReady(page, false);
+      row.fullscreen.exited = await fullscreenState(page);
       equal(await budget.isVisible(), true, 'measured budget is available after returning');
       const screenshot = join(output, name + '-adaptive-ui.png'); await page.screenshot({ path: screenshot, fullPage: true }); row.screenshot = { path: screenshot, sha256: digest(await readFile(screenshot)) };
       row.workerIds = identities; row.savedStateSha256 = digest(JSON.stringify(original));
       equal(row.pageErrors, [], 'no page errors'); equal(row.offOriginRequests, [], 'no game server or off-origin requests'); row.status = 'passed';
-    } catch (error) { row.status = 'failed'; row.error = String(error.stack || error); }
+    } catch (error) {
+      row.status = 'failed'; row.error = String(error.stack || error);
+      if (page && !page.isClosed()) {
+        try { row.failureState = await fullscreenState(page); } catch (capture) { row.failureStateError = String(capture); }
+        try { const path = join(output, name + '-adaptive-ui-failure.png'); await page.screenshot({ path, fullPage: true }); row.failureScreenshot = { path, sha256: digest(await readFile(path)) }; }
+        catch (capture) { row.failureScreenshotError = String(capture); }
+      }
+    }
     finally { await browser?.close(); row.assertions = assertions - first; await writeFile(join(output, 'report.json'), JSON.stringify(report, null, 2) + '\n'); }
   }
   equal(await hashes(), report.inputs, 'actual source and build unchanged across test');
