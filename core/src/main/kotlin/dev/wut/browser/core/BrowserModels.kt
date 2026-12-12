@@ -57,6 +57,7 @@ data class BrowserSettings(
     val customResidentCap: Int = 4,
     val reduceBrowserEffects: Boolean = false,
     val prefer60HzDisplay: Boolean = false,
+    val network: NetworkSettings = NetworkSettings(),
 )
 
 data class BrowserSnapshot(
