@@ -21,11 +21,17 @@
 - Source: `8a02e55282aec6979e5be1395f7f2160ea750a58`
 - Run: [48978236350](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48978236350)
 - Build job ผ่านแล้ว: Unit tests 37 ผ่าน, 0 ล้มเหลว/ข้าม; CI lint 0 errors, 48 warnings, 1 hint ตรวจ XML ใน artifact จริงแล้ว
-- Device suite ยังทำงานขณะบันทึก ผลการคงข้อมูลและ source migration ยังไม่นับเป็นผ่านจนกว่าจะตรวจ artifact
+- Device suite ผ่านและตรวจ artifact แล้ว: 37 รายการ, ผ่าน 31, ข้าม 6, ไม่ผ่าน 0; Network ทั้ง 12 กรณีผ่านจริง ไม่มี Network skip
+- Same-source upgrade code 3 → 4 ผ่าน seed/preflight/verify; Cookies/localStorage/IndexedDB/CacheStorage มี marker ตรงกันทั้งก่อนและหลัง install-r
+- Actual-source migration จาก source `33e56de09b5e8bc87579efe39e6ad55034e1d5b6` (v0.1.1/code 2) → code 3 ผ่านทั้งสาม phase และสี่ storage markers; กู้คืน 8 แท็บ, Profile ID, ภาษา, Performance settings และ SYSTEM route ได้
+- Provider ที่ทดสอบ: Android API 35, WebView `124.0.6367.219`; device artifact SHA256 `9e191b5281f2a0a9a3fef3a261ed73d9b0188b0230ba4a874a34aba22535edef`
+- 6 skips ในชุดหลักคือ Profile-clear API ที่ provider ไม่รองรับ, official-game smoke ที่ต้อง opt-in และ migration methods 4 รายการซึ่งรันแยกตาม phase ภายหลัง ทั้ง 6 migration phases ผ่าน 1/1 จริง ไม่ใช้ skip แทนผลผ่าน
 - การตรวจ local ที่เสร็จแล้ว: syntax ของ JavaScript/Python/Shell, whitespace diff; behavioral checks ของ fixture ที่ cache/entry มีหรือไม่มี และ failure-path checks ของตัวตรวจ release evidence
 - Full local Gradle validation ผ่าน: `:core:test` 34 และ `:app:testDebugUnitTest` 3, `:app:lintDebug`, `:app:assembleDebug`, `:app:assembleDebugAndroidTest`; local lint 0 errors, 37 warnings, 1 hint จำนวน warnings เป็นของ local run แยกจาก CI
 - เพิ่ม `LocalizationDeviceTest` เพื่อตรวจ UI ภาษาอังกฤษ/ไทยหลังบันทึกภาษาและสร้าง Activity ใหม่ ตรวจเมนู/Network explanation และยืนยันว่าไม่มีการ apply Proxy หรือเริ่ม diagnostics โดยพลการ; รุ่นสุดท้ายคอมไพล์และ lint ผ่านแล้ว แต่ยังรอ device execution
 - ไม่มี Android device หรือ KVM ในเครื่องพัฒนานี้ ผล emulator ต้องมาจาก GitHub Actions จริง ไม่มีการอ้าง local device test
+
+CI ข้างต้นเป็นของ commit ที่แก้ persistence ก่อนเพิ่มชุดภาษาและปรับ release gate ต้องรัน full suite ของ source สุดท้ายอีกครั้งก่อนเผยแพร่ และ production signed upgrade ยังเป็น gate แยกที่ต้องผ่าน ไม่ใช้ debug migration แทนผล signed APK
 
 ## Acceptance ที่บังคับใน Release
 
