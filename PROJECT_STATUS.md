@@ -19,10 +19,23 @@
 | v0.1.1 APK | มี APK, SHA256SUMS, apk-signature.txt อยู่จริง ไม่ต้องสร้างใหม่ |
 | v0.1.2 | **เผยแพร่ preview แล้ว** จาก `a3e712cb0b453e82c5f61dc9fef2f998c54c7012`; full CI 48985050071 และ signed production update/release 48986475735 ผ่าน; checksum/signer ของ public APK ตรวจตรงกัน ห้ามเผยแพร่ซ้ำ |
 | Pull requests เมื่อรับช่วง | ไม่มี |
-| Independent Tab Session ค่าเริ่มต้น | พัฒนาใน `feature/independent-sessions-v0.1.3`, PR #2; รอบแรกพบ API35 test-selector และ canonical API37 admission cap 2; แก้ selector และการอ่าน native thermal thresholds แล้ว กำลังตรวจ Build/รอ device rerun; ยังไม่รวม main/เผยแพร่ |
-| Web Edition / Cloudflare | แยก `feature/web-edition`; local build และ browser UI 124 assertions ผ่านสอง engine พร้อม storage/PWA lifecycle; Firefox Containers source/evidence push ถึง `7eb8ca98c46db17a4c16a1281fffab6a93eaac66`; ยังไม่ Deploy |
+| Independent Tab Session ค่าเริ่มต้น | `feature/independent-sessions-v0.1.3`, PR #2, source `207e1ef3`; CI 48991152329: API35 ผ่าน 28/ข้าม 2 ตาม capability; API37 full suite ผ่าน 47/ข้าม 8/ไม่ผ่าน 0 แต่ขั้น seed ของ profile-upgrade หยุดที่การเทียบ JSON URL; แก้เฉพาะการถอดรหัสข้อความใน test แล้ว รอผลรอบใหม่ ยังไม่รวม main/เผยแพร่ |
+| Web Edition / Cloudflare | `feature/web-edition`, PR #4, source `19e256f`; Web CI 48991873507 ผ่าน; เผยแพร่ Preview จริงที่ https://wut-browser-web.pages.dev/ บนโปรเจกต์ `wut-browser-web` Free Plan; strict-HTTPS live smoke 102 assertions ผ่าน Chromium151/Firefox153; ยังรอรวม main/เปลี่ยน production branch หลัง Android gate |
 
 [v0.1.1 Release](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.1)
+
+## Checkpoint 12 ธันวาคม 2026 — ผลรอบ API37 และเว็บไซต์จริง
+
+- Android source `207e1ef3b7a839a1111c8ac506f89369db63998b`, [CI 48991152329](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48991152329): Build ผ่าน; API35/WebView124.0.6367.219 ทดสอบ 30 รายการ ผ่าน 28 ข้าม 2 เพราะไม่รองรับ DELETE_BROWSING_DATA; ไม่มี failure/incomplete การกดปุ่มล้างที่ปิดใช้งานจริงทั้งไทย/อังกฤษไม่เปลี่ยนเอกสาร ข้อมูล หรือ mapping
+- API37/WebView145.0.7632.218 ชุดหลัก 55 รายการ ผ่าน 47 ข้าม 8 ตาม phase/optional smoke ไม่มี failure/incomplete; native scoped clear/delete, shared/independent 2/4/8 profiles, synthetic auth, popup และ bilingual profile UI ผ่านในชุดนี้ แต่ **ไม่ใช่ผลผ่านทั้ง workflow**
+- Workflow หยุดถัดมาที่ `profile-upgrade/seed`: `ProfileUpgradeDeviceTest.ready` เทียบ JSON ที่ `JSONObject.quote` escape `/` กับผล WebView ที่ไม่ escape `/` ทำให้ URL เดียวกันไม่เท่ากันในระดับ serialization ก่อน seed marker ของโปรไฟล์ใด ๆ จึงยังไม่มี preflight หรือ install-r ของแปดโปรไฟล์ในรอบนี้
+- แก้เฉพาะตัวอ่านข้อความ JavaScript ใน test: parse เป็น string เดียว ตรวจชนิดและไม่มีข้อมูลต่อท้าย แล้ว assert URL แบบตรงตัว; title/session readback ใช้หลักเดียวกัน คง capability, exact origin/profile ID, storage, fresh process และ install-r assertions ทั้งหมด ไม่แก้ production code เพื่อให้ test ผ่าน
+- ข้อมูลความร้อนรอบนี้วัดได้จริง: thermal status0, headroom0.9033333659; native LIGHT0.9333333373/MODERATE0.9666666389/SEVERE1.0; policy NORMAL ต่างจากการใช้ boundary0.8 แบบเดิม เก็บข้อสรุปรอบแรกไว้เป็น inference และแยกจากข้อมูลรอบนี้ใน `docs/THERMAL_CALIBRATION.md`
+- [Web CI 48991873507](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48991873507) ผ่านและทุกไฟล์ static ตรงกับ build ที่ตรวจ; Cloudflare deployment `6bee9362-4a4c-4181-92a7-1ec655490784` จาก `19e256f829336e5f09534bf6f657b5b2c1e305df` สำเร็จ 22:35:22 Asia/Bangkok ใช้ Node24.24.0/root `web`/build `npm run build`/output `dist`/watch `web/*` ไม่มี Functions หรือ resource bindings
+- เว็บไซต์จริง https://wut-browser-web.pages.dev/ และ immutable https://6bee9362.wut-browser-web.pages.dev/ เปิดได้และ bytes/headers ตรง CI; strict-HTTPS live smoke 102 assertions ผ่านสอง engine รวมภาษาไทย การรักษาเอกสารในสอง pane และ offline root/lab โดย request ที่ไม่ได้ cache ล้มเหลวตามจริง Browser ไม่มี TLS bypass และ negative certificate control ถูกปฏิเสธทั้งคู่
+- Cloudflare เป็น Free/$0 ตาม account plan ที่ตรวจจริง โปรเจกต์อื่นไม่ถูกแก้; production branch ใช้ `feature/web-edition` ชั่วคราวเพื่อเปิด Preview ก่อนรวมงาน เปลี่ยนเป็น `main` หลัง Android release และ Web review ผ่าน ห้ามกล่าวว่าขั้นนี้เสร็จแล้ว
+- ขั้นตอนถัดไป: compile/check test fix → push checkpoint บน branch Android → full CI รอบใหม่และตรวจ artifacts → merge → exact-main full CI → signed production v0.1.2→v0.1.3 upgrade/release → merge Web และย้าย Pages production branch → อัปเดตเอกสารส่งมอบ
+- ข้อจำกัดคงเดิม: ไม่ประกาศ Stable, ไม่ยืนยัน Wolvesville login/เล่นครบแมตช์/เสียง/WSS/WebGL; Safari/iPadOS/Edge และอุปกรณ์มือถือจริงยัง Not Tested
 
 ## ประวัติการแก้ CI และ CacheStorage ของ v0.1.2
 
