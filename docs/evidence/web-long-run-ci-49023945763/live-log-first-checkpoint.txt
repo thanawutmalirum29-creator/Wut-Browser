@@ -1,0 +1,11 @@
+> node scripts/build-owned-wasm.mjs --check && tsc --noEmit && vite build && node scripts/build-shell.mjs
+Owned WASM reproducibility and semantics passed: aba2ac162bff4e37eb6ac38218e7bab97fe1661a2ff41081a85611a01a1d7209
+✓ built in 185ms
+Offline shell b8d8d5df3e8be268ac7de208: 31 exact local assets; manual activation only.
+{"at":"2026-12-12T20:43:59.044Z","phase":"population-pass","instances":1,"acceptedWarnings":0}
+{"at":"2026-12-12T20:43:59.394Z","phase":"population-pass","instances":2,"acceptedWarnings":0}
+{"at":"2026-12-12T20:44:00.112Z","phase":"population-pass","instances":4,"acceptedWarnings":0}
+{"at":"2026-12-12T20:44:01.527Z","phase":"population-pass","instances":8,"acceptedWarnings":4}
+{"at":"2026-12-12T20:44:05.688Z","phase":"stress-pass","instances":8,"switches":100,"assertions":517}
+{"at":"2026-12-12T20:44:06.262Z","phase":"soak-started","targetMs":7200000,"instances":8}
+{"at":"2026-12-12T20:45:06.977Z","phase":"soak-checkpoint","checkpoint":1,"elapsedMs":60711.218521,"liveWorkers":8,"pageErrors":0,"paneCount":2}

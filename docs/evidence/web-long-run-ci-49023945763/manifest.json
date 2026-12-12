@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "status": "running-first-checkpoint-observed",
+  "run": 49023945763,
+  "durationPassed": false,
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 1323,
+      "sha256": "094df50141460129c4bcf2957a12839650c657f97b2a01a888fbe4de75b07abf"
+    },
+    {
+      "path": "independent-publication-verification.json",
+      "bytes": 14634,
+      "sha256": "5d3d8042a7f01cc68b51f866a25a4f1a2bed352df6ca72a2e476538be01c8b6a"
+    },
+    {
+      "path": "launch-first-checkpoint.json",
+      "bytes": 6560,
+      "sha256": "c72159cf5e53dec4aacf130ddac56b2a825e53d0a6908c83b8589fe31f345537"
+    },
+    {
+      "path": "live-log-first-checkpoint.txt",
+      "bytes": 1043,
+      "sha256": "be2c89b58863549048c2f46485ca7a53e7595021d2205b3a54aff8b6b3dda8f6"
+    }
+  ]
+}

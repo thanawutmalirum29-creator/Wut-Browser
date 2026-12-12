@@ -1,0 +1,189 @@
+{
+  "schema": "wut-owned-duration-launch-observation-v1",
+  "status": "launched-first-live-checkpoint-observed",
+  "finalDurationResult": "in_progress_not_qualified",
+  "observedAt": "2026-12-12T20:45:41Z",
+  "observedAtBangkok": "2026-12-13T03:45:41+07:00",
+  "repository": "thanawutmalirum29-creator/Wut-Browser",
+  "branch": "feature/web-long-run-ci",
+  "sourceCommit": "a34cd3ca6f1c3502fc43be5ec3071bf4b0ef7dbf",
+  "sourceTree": "2ee50458c026c7eccda4b84d21c34a3ac910f388",
+  "canonicalBaseCommit": "6b0b40fe632fe901a3a0096282b415b7563db82f",
+  "reviewedLocalCommit": "1a145b340c71fcb73a5d91b0f56a51bee8d4e1b6",
+  "publicationReceipt": {
+    "path": "independent-publication-verification.json",
+    "sha256": "5d3d8042a7f01cc68b51f866a25a4f1a2bed352df6ca72a2e476538be01c8b6a"
+  },
+  "ci": {
+    "runId": 49023945763,
+    "jobId": 150791905165,
+    "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49023945763",
+    "event": "push",
+    "runAttempt": 1,
+    "status": "in_progress",
+    "conclusion": null,
+    "headSha": "a34cd3ca6f1c3502fc43be5ec3071bf4b0ef7dbf",
+    "createdAt": "2026-12-12T20:43:19Z",
+    "jobs": [
+      {
+        "id": 150791905165,
+        "name": "Eight owned Workers for 120 actual minutes",
+        "status": "in_progress",
+        "conclusion": null,
+        "run_id": 49023945763,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Install the locked test dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Install the selected desktop Chromium engine",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Build and typecheck the source under test",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Exercise actual tabs, panes, Workers and advancing saves",
+            "status": "in_progress",
+            "conclusion": null,
+            "number": 7
+          },
+          {
+            "name": "Preserve exact source and distribution provenance",
+            "status": "pending",
+            "conclusion": null,
+            "number": 8
+          },
+          {
+            "name": "Preserve the actual completed or failed attempt",
+            "status": "pending",
+            "conclusion": null,
+            "number": 9
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "pending",
+            "conclusion": null,
+            "number": 17
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "pending",
+            "conclusion": null,
+            "number": 18
+          }
+        ]
+      }
+    ]
+  },
+  "observationSource": {
+    "kind": "GitHub live job UI DOM text plus authenticated API run/jobs",
+    "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49023945763/job/150791905165",
+    "logPath": "live-log-first-checkpoint.txt",
+    "archivedJobLogAvailableAtObservation": false
+  },
+  "build": {
+    "step": 6,
+    "status": "completed",
+    "conclusion": "success",
+    "shellBuild": "b8d8d5df3e8be268ac7de208",
+    "ownedWasmSha256": "aba2ac162bff4e37eb6ac38218e7bab97fe1661a2ff41081a85611a01a1d7209",
+    "offlineShellAssetCount": 31,
+    "artifactInventoryStatus": "full 38-file inventory remains subject to final actual artifact verification"
+  },
+  "observedEvents": [
+    {
+      "at": "2026-12-12T20:43:59.044Z",
+      "phase": "population-pass",
+      "instances": 1,
+      "acceptedWarnings": 0
+    },
+    {
+      "at": "2026-12-12T20:43:59.394Z",
+      "phase": "population-pass",
+      "instances": 2,
+      "acceptedWarnings": 0
+    },
+    {
+      "at": "2026-12-12T20:44:00.112Z",
+      "phase": "population-pass",
+      "instances": 4,
+      "acceptedWarnings": 0
+    },
+    {
+      "at": "2026-12-12T20:44:01.527Z",
+      "phase": "population-pass",
+      "instances": 8,
+      "acceptedWarnings": 4
+    },
+    {
+      "at": "2026-12-12T20:44:05.688Z",
+      "phase": "stress-pass",
+      "instances": 8,
+      "switches": 100,
+      "assertions": 517
+    },
+    {
+      "at": "2026-12-12T20:44:06.262Z",
+      "phase": "soak-started",
+      "targetMs": 7200000,
+      "instances": 8
+    },
+    {
+      "at": "2026-12-12T20:45:06.977Z",
+      "phase": "soak-checkpoint",
+      "checkpoint": 1,
+      "elapsedMs": 60711.218521,
+      "liveWorkers": 8,
+      "pageErrors": 0,
+      "paneCount": 2
+    }
+  ],
+  "requestedDuration": {
+    "minutes": 120,
+    "targetMs": 7200000,
+    "requiredCheckpoints": 120,
+    "earliestTargetFromObservedStartUtc": "2026-12-12T22:44:06.262Z",
+    "earliestTargetFromObservedStartBangkok": "2026-12-13T05:44:06.262+07:00",
+    "estimateQualification": "Earliest target only; not a guaranteed completion time or proof of duration."
+  },
+  "pending": [
+    "Complete all 120 real-minute checkpoints and required monotonic elapsed duration.",
+    "Download actual final artifact and verify API SHA256, size, source, full 38-file inventory, reports, event history and advancing saves for all eight Workers.",
+    "Preserve any failure and investigate before changes; no automatic rerun/cancellation."
+  ],
+  "limitations": [
+    "Current evidence verifies launch and first checkpoint only. It does not qualify the full duration gate.",
+    "Owned loopback runtime in desktop Chromium only; no game server traffic, Wolvesville/Roblox gameplay, physical Safari/iOS/PWA, RAM/FPS benchmark, background, memory-pressure or crash-recovery claim.",
+    "Hidden-transition negative control was not demonstrated because both actual headless pages stayed visible; the preflight preserves this limitation.",
+    "No main, release, production, external game or product-source mutations were made by this isolated branch publication.",
+    "The separately running local 30-minute soak was not cancelled or restarted."
+  ]
+}

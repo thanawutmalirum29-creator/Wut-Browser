@@ -1,0 +1,330 @@
+{
+  "schema": 1,
+  "status": "passed-source-publication",
+  "actualDurationResult": "in_progress_not_qualified",
+  "observedAt": "2026-12-12 20:43:23 UTC",
+  "repository": "thanawutmalirum29-creator/Wut-Browser",
+  "branch": "feature/web-long-run-ci",
+  "branchAbsentBeforeCreation": true,
+  "createdAtExactParent": "6b0b40fe632fe901a3a0096282b415b7563db82f",
+  "baseTree": "ccbfbf73caa06f5380692efd075726687722de3d",
+  "reviewedLocalCommit": "1a145b340c71fcb73a5d91b0f56a51bee8d4e1b6",
+  "reviewedLocalTree": "2ee50458c026c7eccda4b84d21c34a3ac910f388",
+  "finalCommit": "a34cd3ca6f1c3502fc43be5ec3071bf4b0ef7dbf",
+  "finalTree": "2ee50458c026c7eccda4b84d21c34a3ac910f388",
+  "fullTreeExactlyEqualsReviewedLocal": true,
+  "manifestSha256": "69f1c16694cbc8b46894fb1e2935bef7c61e509c326d9e1d64b251dbe862d4aa",
+  "files": [
+    {
+      "path": ".github/workflows/web-runtime-soak.yml",
+      "bytes": 2841,
+      "sha256": "106c66192fe29713bc93e6757e70b55bf7d589be607488a5e34b59864aa3f37b",
+      "gitBlob": "2cd9303cbf7216518758845b2c4519b033ea9e4e",
+      "expectedPreviousBlob": null,
+      "remoteBlobAndSizeMatched": true
+    },
+    {
+      "path": "docs/evidence/web-long-duration-ci-review/README.md",
+      "bytes": 2482,
+      "sha256": "c3b0fdd60f43363707ef0ca1046e340ee3f386b5c7f93143444912ff94fa3870",
+      "gitBlob": "fba9d84e575551890341f91d52a49e60da8b3916",
+      "expectedPreviousBlob": null,
+      "remoteBlobAndSizeMatched": true
+    },
+    {
+      "path": "docs/evidence/web-long-duration-ci-review/ROOT_REVIEW.json",
+      "bytes": 1812,
+      "sha256": "f0e9064d1003dcc798ee3fb4493ebf94376523aa36e41f7924bfd1ba11753bb8",
+      "gitBlob": "47b6038d7c937f715c71c3d15ce155472efa57d2",
+      "expectedPreviousBlob": null,
+      "remoteBlobAndSizeMatched": true
+    },
+    {
+      "path": "docs/evidence/web-long-duration-ci-review/manifest.json",
+      "bytes": 1493,
+      "sha256": "74a0f740facc0a458bcd55684aabce465dec4062d53ee01cf0a37b4e7b16c5ae",
+      "gitBlob": "fd386b6238a42283556e1dfff43bc61a13309765",
+      "expectedPreviousBlob": null,
+      "remoteBlobAndSizeMatched": true
+    },
+    {
+      "path": "docs/evidence/web-long-duration-ci-review/peer-review.json",
+      "bytes": 5355,
+      "sha256": "6846295d5e260187d7dbff1386a063ab08b0b99db27705c2f6cdc7e975a9a936",
+      "gitBlob": "869f7995461a630e446a4671ba19bbac8fe792f5",
+      "expectedPreviousBlob": null,
+      "remoteBlobAndSizeMatched": true
+    },
+    {
+      "path": "docs/evidence/web-long-duration-ci-review/pipeline-negative-control.log",
+      "bytes": 25,
+      "sha256": "c56d8bf68526604af1d427412feb10386dd719d1b3d4f23dbfaa397178b46ac4",
+      "gitBlob": "63d3633c6645c92ad34c04bd8cfd6a8d2279df06",
+      "expectedPreviousBlob": null,
+      "remoteBlobAndSizeMatched": true
+    },
+    {
+      "path": "docs/evidence/web-long-duration-ci-review/preflight-report.json",
+      "bytes": 31250,
+      "sha256": "bcc149274227c9ef7cd1295fea21120486399af56b3a7e4ffdd2b1a79fe73aea",
+      "gitBlob": "82a32e03ef70c0ecd1c4973276d2db5444142668",
+      "expectedPreviousBlob": null,
+      "remoteBlobAndSizeMatched": true
+    },
+    {
+      "path": "docs/evidence/web-long-duration-ci-review/reviewed-LONG_DURATION_TESTING.md",
+      "bytes": 5501,
+      "sha256": "9ee212b5fc8305ee97a6e6e8c10f425e1438149f4db0df7410f7c9c159f6969d",
+      "gitBlob": "efd124ab08634ec142e5ffbdc5d6a37e52a6027e",
+      "expectedPreviousBlob": null,
+      "remoteBlobAndSizeMatched": true
+    },
+    {
+      "path": "docs/evidence/web-long-duration-ci-review/validate-preflight.py",
+      "bytes": 8320,
+      "sha256": "91084d9b9dc1339a8d35cc4d192363c0d934aa53dc8889f56a191d648fd5b74a",
+      "gitBlob": "3e9a745ee4b639fc857666c86e5f1d25bfd502ff",
+      "expectedPreviousBlob": null,
+      "remoteBlobAndSizeMatched": true
+    },
+    {
+      "path": "docs/evidence/web-long-duration-ci-review/visibility-probe-report.json",
+      "bytes": 2795,
+      "sha256": "4a601b0924131e7dc65f562f769eaf0e01fb71a669f21358bc718ef671b668e8",
+      "gitBlob": "f7211a55fdb7919fb4c859becffe1a73fd673d73",
+      "expectedPreviousBlob": null,
+      "remoteBlobAndSizeMatched": true
+    },
+    {
+      "path": "docs/evidence/web-long-duration-ci-review/visibility-probe.mjs",
+      "bytes": 4348,
+      "sha256": "2ead12e2fb17c15cc50fffd9beeb7d945156faecab113e49910b96dc85c6a731",
+      "gitBlob": "d45d9972e5b0b203d366e48012fdaa3c5941faa2",
+      "expectedPreviousBlob": null,
+      "remoteBlobAndSizeMatched": true
+    },
+    {
+      "path": "web/docs/LONG_DURATION_TESTING.md",
+      "bytes": 5600,
+      "sha256": "61be4115e86c90678fef8185e6d5cc6731883b2921e458a71a1870614967ce59",
+      "gitBlob": "2a7626f1a8f370b541189066595e0cf2043d1a1d",
+      "expectedPreviousBlob": null,
+      "remoteBlobAndSizeMatched": true
+    },
+    {
+      "path": "web/tests/runtime-soak.mjs",
+      "bytes": 19958,
+      "sha256": "8aede1acdd4ec3a42fda1d726cc87df74d1168e4b1e8844b97ed5f218205ac42",
+      "gitBlob": "90a4d9592118741baf947cacbe0aed516bd70348",
+      "expectedPreviousBlob": null,
+      "remoteBlobAndSizeMatched": true
+    },
+    {
+      "path": "web/tests/runtime-visibility-witness.mjs",
+      "bytes": 884,
+      "sha256": "46159dba2fc853621a6108296110d72c4da612122057180878ae3b2ae52ecf14",
+      "gitBlob": "a20130bf0d2dbfb701809516e51f3cf91e3437e8",
+      "expectedPreviousBlob": null,
+      "remoteBlobAndSizeMatched": true
+    }
+  ],
+  "changedPaths": [
+    ".github/workflows/web-runtime-soak.yml",
+    "docs/evidence/web-long-duration-ci-review/README.md",
+    "docs/evidence/web-long-duration-ci-review/ROOT_REVIEW.json",
+    "docs/evidence/web-long-duration-ci-review/manifest.json",
+    "docs/evidence/web-long-duration-ci-review/peer-review.json",
+    "docs/evidence/web-long-duration-ci-review/pipeline-negative-control.log",
+    "docs/evidence/web-long-duration-ci-review/preflight-report.json",
+    "docs/evidence/web-long-duration-ci-review/reviewed-LONG_DURATION_TESTING.md",
+    "docs/evidence/web-long-duration-ci-review/validate-preflight.py",
+    "docs/evidence/web-long-duration-ci-review/visibility-probe-report.json",
+    "docs/evidence/web-long-duration-ci-review/visibility-probe.mjs",
+    "web/docs/LONG_DURATION_TESTING.md",
+    "web/tests/runtime-soak.mjs",
+    "web/tests/runtime-visibility-witness.mjs"
+  ],
+  "commits": [
+    {
+      "sha": "5500c7aafcd6755da902a98c44c3dee0bcd67525",
+      "parents": [
+        "6b0b40fe632fe901a3a0096282b415b7563db82f"
+      ],
+      "message": "test(web): add owned duration harness [skip ci]\n\nPublish two independently reviewed new harness files from local1a145b3 on isolated branch based at exact canonical main6b0b40f. Pin product build b8d8d5df3e8be268ac7de208 and exact38-file inventory; require actual full monotonic duration, real eight Workers, 1/2/4/8 population, 100 switches and minutely advancing WASM saves. Observe native visibility passively. This commit starts no duration run and makes no performance, physical-device or external-game claim. Existing tests and product source are unchanged."
+    },
+    {
+      "sha": "329dcad74604bba5a7cee2cdf788ae0204e9d748",
+      "parents": [
+        "5500c7aafcd6755da902a98c44c3dee0bcd67525"
+      ],
+      "message": "docs(web): define duration gate scope [skip ci]\n\nPreserve the reviewed actual-duration test contract, expected pinned b8 product, foreground-only scope, full monotonic duration and checkpoint requirements. Distinguish source/preflight approval from an actual long-run PASS. The hidden-transition negative control was not demonstrated because both native headless pages stayed visible; that limitation remains explicit. No existing run is cancelled and no product or Production change is made."
+    },
+    {
+      "sha": "5d87a6f0dd97a8d1041dbcb8d30d44caa828cdc8",
+      "parents": [
+        "329dcad74604bba5a7cee2cdf788ae0204e9d748"
+      ],
+      "message": "test(web): preserve duration preflight proof [skip ci]\n\nPreserve ten original reviewed evidence files: source-bound preflight, thirty input guards, independent/root reviews and actual pipefail/stderr exit7 negative control. Retain the unsuccessful hidden-transition demonstration honestly: both headless pages remained natively visible. This is approval to start the real120-minute foreground gate, not a claim that duration has passed. Original report bytes and source hashes remain unchanged; workflow is uploaded only after all thirteen source/docs/evidence paths are verified."
+    },
+    {
+      "sha": "a34cd3ca6f1c3502fc43be5ec3071bf4b0ef7dbf",
+      "parents": [
+        "5d87a6f0dd97a8d1041dbcb8d30d44caa828cdc8"
+      ],
+      "message": "ci(web): start actual 120-minute owned runtime gate\n\nPublish the reviewed separate workflow last after independently verifying all thirteen prerequisite paths at remote5d87a6f. Expected complete tree2ee50458c026c7eccda4b84d21c34a3ac910f388 equals local1a145b3 from the exact canonical main6b0b40f tree. This push starts one actual120-minute foreground CI job on pinned product b8d8d5df3e8be268ac7de208. Preserve pipefail and stderr, 150-minute job timeout, no cancellation, original success/failure artifacts and mandatory elapsed/checkpoint counts. Duration is not yet passed. No deployment, main, release or public-game traffic."
+    }
+  ],
+  "intermediateVerification": {
+    "schema": 1,
+    "status": "passed",
+    "head": "5d87a6f0dd97a8d1041dbcb8d30d44caa828cdc8",
+    "tree": "dde5d9cfd34b59e4c074bf5316a760a1e5bc6ecc",
+    "base": "6b0b40fe632fe901a3a0096282b415b7563db82f",
+    "baseTree": "ccbfbf73caa06f5380692efd075726687722de3d",
+    "branch": "feature/web-long-run-ci",
+    "filesVerified": 13,
+    "changedPaths": [
+      "docs/evidence/web-long-duration-ci-review/README.md",
+      "docs/evidence/web-long-duration-ci-review/ROOT_REVIEW.json",
+      "docs/evidence/web-long-duration-ci-review/manifest.json",
+      "docs/evidence/web-long-duration-ci-review/peer-review.json",
+      "docs/evidence/web-long-duration-ci-review/pipeline-negative-control.log",
+      "docs/evidence/web-long-duration-ci-review/preflight-report.json",
+      "docs/evidence/web-long-duration-ci-review/reviewed-LONG_DURATION_TESTING.md",
+      "docs/evidence/web-long-duration-ci-review/validate-preflight.py",
+      "docs/evidence/web-long-duration-ci-review/visibility-probe-report.json",
+      "docs/evidence/web-long-duration-ci-review/visibility-probe.mjs",
+      "web/docs/LONG_DURATION_TESTING.md",
+      "web/tests/runtime-soak.mjs",
+      "web/tests/runtime-visibility-witness.mjs"
+    ],
+    "workflowAbsent": true,
+    "nonAllowlistedBlobsAndModesUnchanged": true,
+    "commits": [
+      {
+        "sha": "5500c7aafcd6755da902a98c44c3dee0bcd67525",
+        "parents": [
+          "6b0b40fe632fe901a3a0096282b415b7563db82f"
+        ],
+        "summary": "test(web): add owned duration harness [skip ci]"
+      },
+      {
+        "sha": "329dcad74604bba5a7cee2cdf788ae0204e9d748",
+        "parents": [
+          "5500c7aafcd6755da902a98c44c3dee0bcd67525"
+        ],
+        "summary": "docs(web): define duration gate scope [skip ci]"
+      },
+      {
+        "sha": "5d87a6f0dd97a8d1041dbcb8d30d44caa828cdc8",
+        "parents": [
+          "329dcad74604bba5a7cee2cdf788ae0204e9d748"
+        ],
+        "summary": "test(web): preserve duration preflight proof [skip ci]"
+      }
+    ]
+  },
+  "initialCiObservation": {
+    "id": 49023945763,
+    "name": "Web owned runtime long-duration gate",
+    "head_branch": "feature/web-long-run-ci",
+    "head_sha": "a34cd3ca6f1c3502fc43be5ec3071bf4b0ef7dbf",
+    "path": ".github/workflows/web-runtime-soak.yml",
+    "run_number": 1,
+    "event": "push",
+    "status": "in_progress",
+    "conclusion": null,
+    "workflow_id": 451514152,
+    "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49023945763",
+    "created_at": "2026-12-12T20:43:19Z",
+    "updated_at": "2026-12-12T20:43:23Z",
+    "run_attempt": 1
+  },
+  "initialJobs": [
+    {
+      "id": 150791905165,
+      "name": "Eight owned Workers for 120 actual minutes",
+      "status": "in_progress",
+      "conclusion": null,
+      "run_id": 49023945763,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "status": "in_progress",
+          "conclusion": null,
+          "number": 3
+        },
+        {
+          "name": "Install the locked test dependencies",
+          "status": "pending",
+          "conclusion": null,
+          "number": 4
+        },
+        {
+          "name": "Install the selected desktop Chromium engine",
+          "status": "pending",
+          "conclusion": null,
+          "number": 5
+        },
+        {
+          "name": "Build and typecheck the source under test",
+          "status": "pending",
+          "conclusion": null,
+          "number": 6
+        },
+        {
+          "name": "Exercise actual tabs, panes, Workers and advancing saves",
+          "status": "pending",
+          "conclusion": null,
+          "number": 7
+        },
+        {
+          "name": "Preserve exact source and distribution provenance",
+          "status": "pending",
+          "conclusion": null,
+          "number": 8
+        },
+        {
+          "name": "Preserve the actual completed or failed attempt",
+          "status": "pending",
+          "conclusion": null,
+          "number": 9
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "status": "pending",
+          "conclusion": null,
+          "number": 17
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "pending",
+          "conclusion": null,
+          "number": 18
+        }
+      ]
+    }
+  ],
+  "configuration": {
+    "actualMinutes": 120,
+    "pinnedProductBuild": "b8d8d5df3e8be268ac7de208",
+    "jobTimeoutMinutes": 150,
+    "cancelInProgress": false,
+    "publicGameTraffic": false
+  },
+  "qualification": "Source/preflight approval and actual CI start only. No elapsed-duration PASS or first checkpoint is claimed in this publication receipt. Original preflight records explicitly retain that the hidden-transition negative control was not demonstrated.",
+  "scope": "Fourteen new source-harness/docs/evidence/workflow paths on an isolated branch. Existing main/product bytes, existing test sources and modes, releases and other active runs are unchanged."
+}
