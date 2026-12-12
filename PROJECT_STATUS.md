@@ -24,7 +24,7 @@
 
 [v0.1.1 Release](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.1)
 
-## CI และ CacheStorage ที่กำลังแก้
+## ประวัติการแก้ CI และ CacheStorage ของ v0.1.2
 
 รอบที่ล้มเหลว: [48975389358](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48975389358), source `7744c145aafc3a19c9b10705dba7b31fb188da5c`
 
@@ -37,7 +37,7 @@
 - งานแก้: assert seed readback ทั้ง 4 stores, เก็บข้อผิดพลาด Promise/เหตุการณ์ teardown, แยกข้อความ preflight/update, ให้ seed runner มีช่วงหลัง teardown ตามขอบเขต scheduler ของ provider แล้วบังคับตรวจซ้ำในโปรเซสใหม่ **ไม่ลบหรือข้าม assertion**
 - `scripts/source-migration-device-test.sh` มี seed runner delay 30,000 ms อยู่ก่อนแล้ว แต่ ordinary upgrade path ไม่มี กำลังทำให้เงื่อนไขทั้งสองสอดคล้องและบันทึกข้อจำกัดให้ชัดเจน
 
-## ความคืบหน้ารอบแก้ไข 12 ธันวาคม 2026
+## ประวัติ checkpoint ก่อนเผยแพร่ v0.1.2 — 12 ธันวาคม 2026
 
 - Commit `8a02e55282aec6979e5be1395f7f2160ea750a58`: ส่ง seed readback, Promise/teardown evidence, non-mutating CacheStorage read และ seed runner grace เข้า Branch จริงแล้ว
 - [CI 48978236350](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48978236350): ตรวจ artifact แล้ว Build ผ่าน, Unit tests 37 ผ่าน, lint 0 errors/48 warnings/1 hint; instrumentation 37 รายการ ผ่าน 31/ข้าม 6/ล้มเหลว 0; Network ทั้ง 12 ผ่าน ไม่มี Network skip
@@ -128,3 +128,31 @@ CacheStorage/ข้อมูลเว็บอยู่ภายใต้นโ�
 - เพิ่ม protocol แยก 8 profiles (7 เปิด + 1 ปิดเก็บไว้), code 4 seed → fresh-process preflight → code 5 install-r; ตรวจ 5 persistent stores, pending deletion แบบระบุ ID และคง native profile ที่ไม่อยู่ใน registry ไม่ใช้ broad cleanup
 - ไม่มีการรับประกัน SessionStorage/document/WebSocket หลัง process restart และไม่มีผลผ่านด้านเกมจริงหรือ performance benefit ของรุ่นใหม่
 - งานถัดไปหลัง v0.1.2 เผยแพร่: ตั้ง version 0.1.3/code 4, canonical provider ที่รองรับ scoped clear, API35 regression, full runtime/upgrade evidence, production signed update และ Release preview เมื่อ gate ผ่าน
+
+
+## v0.1.2 เผยแพร่สำเร็จแล้ว — 12 ธันวาคม 2026
+
+- [Release v0.1.2](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.2) เผยแพร่เวลา 21:43:37 น. Asia/Bangkok, public/non-draft/prerelease
+- [Signed release run 48986475735](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48986475735) สำเร็จ; source/tag `a3e712cb0b453e82c5f61dc9fef2f998c54c7012`
+- [Full exact-source CI 48985050071](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48985050071): Unit 37 ผ่าน; lint 0 errors/48 warnings/1 hint; instrumentation 38 = ผ่าน 32/ข้าม 6/ล้มเหลว 0/ไม่จบ 0; Network 12/12; locale en/th และ migration ทั้ง 6 phases ผ่าน
+- Device artifact `16622290137` ขนาด 6,354,887 bytes; SHA256 `84fb62df17d6c144048227516cab13e488529d895352d13ec2f8ea865a2375a9` ตรงกับ API และตรวจด้วย verifier จาก source เดียวกันแล้ว
+- [APK v0.1.2](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.1.2/wut-browser-0.1.2.apk) ขนาด 12,295,833 bytes; SHA256 `622d40651975e0f5c47f76d9e0f65f0fbf8d234166b10541db29984aaa7e1d91`
+- Release มี APK, SHA256SUMS, apk-signature.txt, ci-evidence.json, controlled-device-evidence.zip, signed-upgrade.json/zip, production-network-security.json, version-and-signer-continuity.json, release-build-reports.zip และ Release Notes
+- Gate ใช้ APK production ของ v0.1.1/code 2 seed → restart/preflight → `install -r` v0.1.2/code 3; ตรวจ Default fixture ที่เลือกและ Cookies/localStorage/IndexedDB/CacheStorage ผ่าน UI จริง ไม่ติดตั้ง instrumentation APK ใน production gate
+- ตัวช่วย UI ที่แก้ root-readiness พร้อม fresh capture และการยืนยันไม่มี default network ก่อนเปิดแอปผ่าน gate จริงแล้ว รอบล้มเหลวเดิมยังเก็บไว้ ไม่ใช้ผลเก่าที่ล้มเหลวเป็นผลผ่าน
+- **ห้ามเผยแพร่ v0.1.2 ซ้ำ** งานถัดไปเป็น Independent Sessions รุ่น 0.1.3/code 4 บน Branch แยก
+
+## Checkpoint เตรียม CI ของ v0.1.3
+
+- โค้ดโปรไฟล์/fixtures/compiled tests ชุดแรกอยู่บน remote ถึง `93dac4111fe30943285293db768a38c4442bee06` และตรวจ SHA ของไฟล์ที่ upload ตรงกับ local แล้ว
+- เพิ่ม actual user-gesture popup test, UI โปรไฟล์ภาษาไทย/อังกฤษพร้อมยกเลิกคำสั่งล้าง/ลบ, canonical API37.0 และ focused API35 ที่แยก artifact
+- Gate ใหม่ต้องเก็บหลักฐาน 2/4/8 profiles, five-store/worker isolation, synthetic logout, scoped clear, 8-profile fresh-process/install-r และ UI captures ก่อน reset disposable fixture package สำหรับ source migration
+- ลำดับ canonical: full suite → profile code4→5 → published-source code3→4 → คืน input APK/testAPK/metadata code4 ที่ตรวจ hash → ordinary code4→5; ไม่ใช้ downgrade และไม่ล้างข้อมูลระหว่าง seed/preflight/update ของแต่ละ proof
+- Version, source baseline และ checksum ของ release gate ปรับเป็น v0.1.3/code4 โดย pin v0.1.2 ที่เผยแพร่จริงด้านบนแล้ว ยังไม่รวม main/ยังไม่เผยแพร่ v0.1.3 และยังไม่อ้าง device-pass ของฟังก์ชันใหม่
+
+
+### ผล Build ของ v0.1.3 ก่อนส่ง device CI
+
+ตรวจ local combined gates หลังเพิ่ม popup/Profile UI และตั้งรุ่นจริง 0.1.3/code4: Debug APK และ instrumentation APK ผ่าน; Unit core34 + app3 ผ่าน (core outputs ใช้ cache ที่ input ไม่เปลี่ยน, app3 executed); lint 0 errors/35 warnings/1 hint; 64 Gradle input files ไม่เปลี่ยนระหว่าง Build; packaging ปกติไม่มี fixture CA/config/private keys
+
+App SHA256 `abf5ce8ec85d41dcfbb196068caff463e1ec720a4c24ec94f0deea2bbf0d314d`, instrumentation SHA256 `60d6a1f0139e61ffbd984699680c1e1259215f8bc63e422a2c3c59c50978f51e`; aapt และ output metadata ยืนยัน 0.1.3/code4 จริง ชุดเต็มจาก source มี 55 methods และ API35 focused 30 methods ตัวเลขนี้เป็น inventory/compile ไม่ใช่ runtime-pass
