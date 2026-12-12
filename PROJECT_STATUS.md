@@ -17,10 +17,10 @@
 | Branch งานค้าง | `feature/network-mode-v0.1.2`; รับช่วงจาก `7744c145aafc3a19c9b10705dba7b31fb188da5c` |
 | v0.1.0 / v0.1.1 | เผยแพร่เป็น **prerelease/experimental preview** ทั้งคู่ ไม่ใช่ stable |
 | v0.1.1 APK | มี APK, SHA256SUMS, apk-signature.txt อยู่จริง ไม่ต้องสร้างใหม่ |
-| v0.1.2 | PR #1 รวมเข้า main `6f877da115af4cffaabaad34c58c331fb1c08f8a` แล้ว; PR และ exact-main CI ผ่าน; production signed build ผ่าน แต่ UI helper ล้มเหลวก่อน seed ใน release gate ยังไม่เผยแพร่ กำลังแก้ harness และต้องรัน exact-source CI/gate ใหม่ |
+| v0.1.2 | **เผยแพร่ preview แล้ว** จาก `a3e712cb0b453e82c5f61dc9fef2f998c54c7012`; full CI 48985050071 และ signed production update/release 48986475735 ผ่าน; checksum/signer ของ public APK ตรวจตรงกัน ห้ามเผยแพร่ซ้ำ |
 | Pull requests เมื่อรับช่วง | ไม่มี |
-| Independent Tab Session ค่าเริ่มต้น | กำลังเตรียมงานย่อยใน checkout/branch แยก `feature/independent-sessions-v0.1.3`; ยังไม่รวม main หรือเผยแพร่; รุ่นเดิมยังเป็น Multi-Profile แบบเลือกใช้ |
-| Web Edition / Cloudflare | ยังไม่ได้เริ่มพัฒนา/Deploy |
+| Independent Tab Session ค่าเริ่มต้น | พัฒนาใน `feature/independent-sessions-v0.1.3`, PR #2; รอบแรกพบ API35 test-selector และ canonical API37 admission cap 2; แก้ selector และการอ่าน native thermal thresholds แล้ว กำลังตรวจ Build/รอ device rerun; ยังไม่รวม main/เผยแพร่ |
+| Web Edition / Cloudflare | แยก `feature/web-edition`; local build และ browser UI 124 assertions ผ่านสอง engine พร้อม storage/PWA lifecycle; Firefox Containers source/evidence push ถึง `7eb8ca98c46db17a4c16a1281fffab6a93eaac66`; ยังไม่ Deploy |
 
 [v0.1.1 Release](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.1)
 
@@ -156,3 +156,36 @@ CacheStorage/ข้อมูลเว็บอยู่ภายใต้นโ�
 ตรวจ local combined gates หลังเพิ่ม popup/Profile UI และตั้งรุ่นจริง 0.1.3/code4: Debug APK และ instrumentation APK ผ่าน; Unit core34 + app3 ผ่าน (core outputs ใช้ cache ที่ input ไม่เปลี่ยน, app3 executed); lint 0 errors/35 warnings/1 hint; 64 Gradle input files ไม่เปลี่ยนระหว่าง Build; packaging ปกติไม่มี fixture CA/config/private keys
 
 App SHA256 `abf5ce8ec85d41dcfbb196068caff463e1ec720a4c24ec94f0deea2bbf0d314d`, instrumentation SHA256 `60d6a1f0139e61ffbd984699680c1e1259215f8bc63e422a2c3c59c50978f51e`; aapt และ output metadata ยืนยัน 0.1.3/code4 จริง ชุดเต็มจาก source มี 55 methods และ API35 focused 30 methods ตัวเลขนี้เป็น inventory/compile ไม่ใช่ runtime-pass
+
+
+## Checkpoint PR #2 และข้อผิดพลาดตัวเลือก UI — 12 ธันวาคม 2026
+
+- Remote source `de3841713ef8425d9e13a917eb43d10656cfb8a5`, [PR #2](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/2), [CI 48988051452](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48988051452); checkout เป็น synthetic merge `241cd7b5be9e91c4ae9443e17442c659b3e1f053` ไม่ใช่ SHA ของ Branch โดยตรง
+- ตรวจแล้ว Gradle inputs 64 ไฟล์บน remote ตรงกับ Build ที่ผ่านในเครื่อง; CI Build job ผ่าน
+- API35 focused regression: 30 รายการ = ผ่าน 27 / ล้มเหลว 1 / ข้าม 2 เพราะ DELETE_BROWSING_DATA ไม่รองรับ; ห้ามนับ suite นี้ว่าผ่าน
+- Failure: `ProfileLocalizationDeviceTest` อ่าน `enabled=true` จาก child TextView ของปุ่มล้าง แต่อักษรนั้น `clickable=false`; XML ของ actual action ancestor เป็น `enabled=false/clickable=true`, screenshot ปุ่มสีเทา ตรงกับ capability และ production code
+- แก้เฉพาะ selector ให้หา action ancestor จริง, เก็บ class/bounds/enabled/clickable ที่อ่านจริง และเพิ่มการแตะปุ่ม disabled เพื่อ assert ว่าไม่มี confirmation/operation และ WebView/document/profile mapping/marker ไม่เปลี่ยน; ไม่ลด assertion ไม่เปลี่ยน production capability
+- Test patch คอมไพล์/assemble instrumentation ผ่าน 28 วินาที; new runtime rerun ยังไม่ผ่านจนกว่า Actions รอบใหม่ให้หลักฐานจริง
+- Release evidence verifier ผูกค่าปุ่ม disabled กับ node ใน XML ของ capture และกำหนดหลักฐาน disabled-tap no-op; ไม่ใช้ค่าจาก capability อย่างเดียว
+- API35 เคส independent ที่เลือกทั้ง 4 ผ่าน: real user-gesture popup/shared opener identity, synthetic login/logout boundaries, retained profile close/reopen/recreation และ game-protection policy; 2/4/8 matrix อยู่ใน canonical lane ไม่ได้นำเลข API35 ไปแทน
+- API35 artifact `16622409135`, SHA256 `712b56405b066cc50e737564bf6c992606bfb4ac2b060d7544dc5d885a264411`; ตรวจ checksum และ actual source/evidence แล้ว เก็บ failure ไว้
+- Canonical API37 จบแล้วตาม checkpoint ถัดไป; เก็บ artifact จริงครบก่อน push รอบแก้
+- Web source อยู่ checkout แยกจาก Android ไม่มีการแก้ dependencies หรือ build ของ Android; ยังไม่อ้าง production URL หรือผลเกมจริงเพิ่ม
+
+## Checkpoint thermal calibration และงานเว็บ — 12 ธันวาคม 2026
+
+- [CI 48988051452](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48988051452) canonical API37/WebView145.0.7632.218: 55 รายการ = ผ่าน35/ล้มเหลว12/ข้าม8; ไม่ผ่าน suite และยังไม่รัน profile/source/legacy upgrade phases
+- Artifact `16623117738` ดาวน์โหลดและตรวจ SHA256 แล้ว; shared-Default2-view sample ผ่าน100 switches และ five-store/worker readback แต่ `effectiveResidentCap=2`, `requestedResidentCap=8`, `CONSTRAINED` ทำให้การเพิ่ม view ต่อไปไม่ผ่าน ไม่ใช่หลักฐานว่า 2/4/8 independent matrix ผ่าน
+- Process list พบ AIDL example thermal HAL; แผนที่ threshold ของอุปกรณ์ทำให้ค่า headroom เดียวกันมีความหมายต่างกัน การอธิบาย failure รอบแรกด้วย thermal headroom ยังเป็น **inference** เพราะ artifact เดิมไม่มี native readings ครบ
+- แก้ทั่วไปโดยอ่าน `PowerManager.getThermalHeadroomThresholds()` บน API35+ พร้อม sample แล้วใช้ complete/finite/ordered LIGHT/MODERATE/SEVERE map; missing/invalid map ใช้ fallback เดิม, headroom>=1/OS severe/low-memory/game protection/cooldown คงเดิม ไม่มี emulator exemption หรือ forced test pressure
+- เพิ่ม4 unit cases สำหรับ calibration/boundaries/invalid-map/safety precedence และเก็บ actual debug `WutPressure` metrics/reasons พร้อม thermal/memory provenance ใน CI รอบใหม่ อ่าน [THERMAL_CALIBRATION.md](docs/THERMAL_CALIBRATION.md)
+- ตรวจ disabled-control verifier กับ XML ที่ล้มเหลวจริงและ scroll-clipping geometry ผ่าน6เงื่อนไข; ยืนยันจากผู้ตรวจอีกคนว่าแยก action ancestor ออกจาก child label ถูกต้อง
+- Web local product UI ผ่าน124 assertions: Chromium151.0.7922.34 + PlaywrightFirefox153.0, owned fixtures, launch history/pins/favorites/TH-EN/responsive/split documents/offline/manual updates/incompatible-data preservation; ไม่มี public-game traffic
+- Web storage 7 cases ต่อ engine ผ่าน รวม concurrent writes/close-on-commit/late versionchange/late initial-read; PWA lifecycle ผ่าน held/failed installs, timeoutจริง30วินาที, old client/asset preservation และ explicit activation โดยไม่ auto reload
+- Firefox request interception + emulated offline ทำให้ navigation ล้มเหลวเฉพาะ harness; เอา interception ออกใน offline navigation และทดสอบหยุด HTTP listener/socket จริงแล้ว Chromium/Firefox อ่าน shell จาก cache ได้ ไม่เปลี่ยน product worker เพื่อหลบปัญหา
+- Prototype Firefox162 ผ่าน1,159 assertions และ source18ไฟล์/evidence ถูกเก็บบน `feature/web-edition` ถึง `7eb8ca98c46db17a4c16a1281fffab6a93eaac66`; byte/Git object hashes/ZIP ตรวจตรงกันอิสระแล้ว ไม่ใช่ signed store extension หรือผลเล่น Wolvesville
+- ถัดไป: รวมผล Build ของ thermal/selector → push Branch Android → full device gates → exact-main/signed release เมื่อผ่าน; บันทึก Web source+CI → Web PR → dedicated Cloudflare Free static deployment → ตรวจ URLจริง; ยังไม่มี stable claim หรือ game-login/gameplay claim ใหม่
+
+### Build ของ thermal/selector fix ก่อนรัน CI รอบใหม่
+
+Local combined gates เสร็จ15:19:03UTC/22:19:03Asia/Bangkok: core38และapp3 unit tests, Debug APK, instrumentation APK และ lint ผ่าน; 64 Gradle inputs ไม่เปลี่ยนระหว่าง build, source-manifest SHA256 `35b7daacdc3a7aee274c7aae1cd199b34f2be77817dbca709e5cb5a9a3f059f3`; ตรวจ source/API/threshold safety อิสระแล้วไม่พบ blocking finding ผลนี้ยังไม่แทน real-device gates ของ source รอบแก้
