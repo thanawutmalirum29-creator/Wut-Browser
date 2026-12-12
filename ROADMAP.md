@@ -30,8 +30,8 @@
 | Platform milestone | ของที่มีและสถานะ | งานถัดไปและเกณฑ์จริง |
 | --- | --- | --- |
 | 0.1.x Stabilization | v0.1.2/v0.1.3signedPreviewและupgradeผ่าน; failuresเก็บครบ | physical-device/Wolvesvillelogin/gameplay, networkrecoveryและlongdurationก่อนเรียกStable |
-| 0.2 Library/Clone Manager | savedsites/localfolders/stablefileIDs, Androidprofiles, Firefoxcontainers; saved owned Runtime Library0e61252 ผ่าน CI49023244618ครบ4/4 | Web0.2.1 opt-in candidate shell2f852 ผ่าน local310/163 หลังแก้ initial-load retry แต่ CI/Preview ยังรอ; built222/upgrade163ของa9d73เป็นประวัติเดิม; virtualprofileแยก Wut notes ไม่แยก external cookie store |
-| 0.3 Parallel Runtime | coordinator/libraryต้นแบบผ่านCI4/4; productb8soak30minผ่าน2,014assertions/8Workers/240savesจริง | ต้นแบบยังนอกProduction; CI49023945763ขอ120minกำลังรันและผ่านcheckpointแรก ต้องรอactualduration/artifacts ไม่ใช้30min/preflight/2981แทนผล120min |
+| 0.2 Library/Clone Manager | savedsites/localfolders/stablefileIDs, Androidprofiles, Firefoxcontainers; saved owned Runtime Library0e61252 ผ่าน CI49023244618ครบ4/4 | Web0.2.1 candidatef1ผ่าน local built310/upgrade163/viewport309 หลังแก้retryและnative touch target; exact-source CI9งาน/Previewยังรอ ผลa9/2fเก่าคงไว้ ไม่แยก external cookie store |
+| 0.3 Parallel Runtime | coordinator/libraryต้นแบบผ่านCI4/4; releasedb8soak30minผ่าน2,014assertions/8Workers/240saves | CI120นาที49023945763และรอบอิสระ60นาที49027015675กำลังรัน; ยังต้องตรวจfull duration/artifacts ไม่ใช้checkpointระหว่างรอบแทนผลสำเร็จ |
 | 0.4 Virtual Installation/Storage | atomicVFS/hash/backup/scopeddelete; sourcepackageprototype7e5cc2ผ่าน55host/251browser; เพิ่ม222assertionsconcurrentwritersผ่านและreviewแล้ว | productionpackageUI/integration,authorizeddownloadqueue/pause-resumeตามserverจริง,ข้อจำกัดstorage/permission; download≠installed≠runnable |
 | 0.5 Web/PWA | PWA/ownedWASM/library/sessionlabรวมmainและstaticdeploymentแล้ว | physicalSafari/PWA/OSrestart/eviction, optionalmoduleproofและcompatibilitymatrixต่อรุ่น |
 | 0.6 Roblox | officialWebPlayrouteตรวจแล้ว;ไม่มีWutRobloxruntime | authorizedaccount/actualgameplay/input/audio/returnตามeligibility; iOSไม่อ้างรองรับเมื่อทางการไม่รองรับ |
