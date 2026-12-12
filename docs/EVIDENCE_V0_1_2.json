@@ -1,0 +1,87 @@
+{
+  "status": "published_experimental_preview",
+  "version": "0.1.2",
+  "versionCode": 3,
+  "applicationId": "dev.wut.browser",
+  "publishedAt": "2026-12-12T21:43:37+07:00",
+  "source": "a3e712cb0b453e82c5f61dc9fef2f998c54c7012",
+  "releaseUrl": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.2",
+  "apkUrl": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.1.2/wut-browser-0.1.2.apk",
+  "apkBytes": 12295833,
+  "apkSha256": "622d40651975e0f5c47f76d9e0f65f0fbf8d234166b10541db29984aaa7e1d91",
+  "signerSha256": "ed720ec7c91be313ee8ea4bc401e82aa1229abacd2353de7ebea0f49164aed71",
+  "releaseRunUrl": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48986475735",
+  "unitTests": {
+    "passed": 37,
+    "failed": 0
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 48,
+    "hints": 1
+  },
+  "exactSourceCI": {
+    "fullSuite": {
+      "tests": 38,
+      "passed": 32,
+      "failed": 0,
+      "skipped": 6,
+      "runnerCompleted": true,
+      "incompleteTests": 0
+    },
+    "requiredNetworkScenarios": [
+      "diagnostic_cancellation",
+      "https_wss_route_changes",
+      "manual_proxy_no_fallback",
+      "native_tls_diagnostic",
+      "native_untrusted_tls",
+      "profile_storage_route_changes",
+      "saved_unavailable_route",
+      "subresource_failure",
+      "tls_subresource_failure",
+      "untrusted_tls",
+      "updater_cancellation",
+      "updater_proxy_route"
+    ],
+    "localization": {
+      "status": "passed",
+      "languages": [
+        "en",
+        "th"
+      ],
+      "originalSessionRestored": true,
+      "sdk": 35,
+      "webViewVersion": "124.0.6367.219",
+      "visualReviewRequired": true
+    },
+    "sameSourceUpgrade": "passed_code_3_to_4",
+    "actualSourceMigration": "passed_code_2_to_3",
+    "baselineSource": "33e56de09b5e8bc87579efe39e6ad55034e1d5b6",
+    "scope": "Exact-source debug instrumentation; production signer/install-r has a separate release gate",
+    "status": "verified",
+    "source": "a3e712cb0b453e82c5f61dc9fef2f998c54c7012",
+    "runId": 48985050071,
+    "runUrl": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48985050071",
+    "runAttempt": 1,
+    "artifactId": 16622290137,
+    "artifactDigest": "sha256:84fb62df17d6c144048227516cab13e488529d895352d13ec2f8ea865a2375a9"
+  },
+  "signedProductionUpgrade": {
+    "status": "passed",
+    "beforeVersionCode": 2,
+    "afterVersionCode": 3,
+    "baselineApkSha256": "8a375387b4aa0f9bc9d74015e4f21ca0850bb796458ff6cee6d97e6f8eed56da",
+    "candidateApkSha256": "622d40651975e0f5c47f76d9e0f65f0fbf8d234166b10541db29984aaa7e1d91",
+    "androidApi": 35,
+    "physicalDevice": false,
+    "seedSettleSeconds": 35,
+    "backgroundSettleSeconds": 5,
+    "noDefaultNetworkBeforeFirstLaunch": true,
+    "selectedFixtureTabRestored": true,
+    "uninstallOrDataClearBetweenVersions": false
+  },
+  "uiEvidenceScope": "All four values were read from fresh, nonce-checked accessibility responses in seed/restart/update. PNGs show the selected owned fixture and partial response viewport; they do not show all four lines wholly at once.",
+  "independentPublicAssetChecks": "Downloaded public APK and all 11 release assets matched their published/artifact digests; apksigner/aapt and production-fixture exclusion were independently verified.",
+  "gameCompatibility": "Wolvesville login, gameplay, audio, reconnection and long-duration physical-device use are not verified end-to-end.",
+  "newDefaultIndependentTabs": "Reserved for0.1.3;0.1.2 retains explicit profile selection."
+}
