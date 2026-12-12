@@ -1,6 +1,7 @@
 package dev.wut.browser
 
 import android.content.Context
+import android.graphics.Rect
 import android.os.Build
 import android.os.SystemClock
 import androidx.test.core.app.ActivityScenario
@@ -21,16 +22,19 @@ import dev.wut.browser.core.NetworkSettings
 import dev.wut.browser.core.TEST_URL
 import dev.wut.browser.data.SessionStore
 import dev.wut.browser.engine.BrowserEngine
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.UUID
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
+import javax.xml.parsers.DocumentBuilderFactory
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.w3c.dom.Element
 
 /** Real accessibility/rendering checks, using only the bundled page and no network probe. */
 @RunWith(AndroidJUnit4::class)
@@ -131,28 +135,30 @@ class LocalizationDeviceTest {
         val view = main { engine.webView(seed) }
         val menuLabels = JSONArray()
         val networkLabels = JSONArray()
+        val scrollGestures = JSONArray()
         observation.put("renderedMenuLabels", menuLabels).put("renderedNetworkLabels", networkLabels)
+            .put("scrollGestures", scrollGestures)
 
         val menuDescription = text("Menu", "เมนู")
         waitFor("$language menu control rendered") { device.findObject(By.desc(menuDescription)) != null }
         device.findObject(By.desc(menuDescription)).click()
         val menuAnchor = visibleText(device, text("Space for your next game.", "พื้นที่สำหรับเกมถัดไปของคุณ"))
-        val menuScroll = scrollParent(menuAnchor)
+        val menuScroll = scrollParentClass(menuAnchor)
         for (label in listOf(
             text("Games & favorites", "เกมและรายการโปรด"),
             text("Browser profiles", "โปรไฟล์เบราว์เซอร์"),
             text("Performance monitor", "ตรวจประสิทธิภาพ"),
             text("Network & connection checks", "เครือข่ายและตรวจการเชื่อมต่อ"),
             text("Settings & updates", "ตั้งค่าและอัปเดต"),
-        )) menuLabels.put(revealText(device, label, menuScroll).text)
+        )) menuLabels.put(revealText(device, label, menuScroll, scrollGestures).text)
         observation.put("menuCapture", capture(device, "localization-$language-menu"))
-        revealText(device, text("Network & connection checks", "เครือข่ายและตรวจการเชื่อมต่อ"), menuScroll).click()
+        revealText(device, text("Network & connection checks", "เครือข่ายและตรวจการเชื่อมต่อ"), menuScroll, scrollGestures).click()
 
         networkLabels.put(visibleText(device, text("Network", "เครือข่าย")).text)
         val networkAnchor = visibleText(device, text("Connection", "สถานะการเชื่อมต่อ"))
         networkLabels.put(networkAnchor.text)
-        val networkScroll = scrollParent(networkAnchor)
-        fun observe(en: String, th: String): UiObject2 = revealText(device, text(en, th), networkScroll).also {
+        val networkScroll = scrollParentClass(networkAnchor)
+        fun observe(en: String, th: String): UiObject2 = revealText(device, text(en, th), networkScroll, scrollGestures).also {
             networkLabels.put(it.text)
         }
         observe("Android network", "เครือข่าย Android")
@@ -211,27 +217,91 @@ class LocalizationDeviceTest {
             it.visibleBounds.width() > 0 && it.visibleBounds.height() > 0
         }
 
-    private fun scrollParent(anchor: UiObject2): UiObject2? {
+    private fun scrollParentClass(anchor: UiObject2): String? {
         var node: UiObject2? = anchor
         while (node != null) {
-            if (node.isScrollable) return node
+            if (node.isScrollable) return node.className
             node = node.parent
         }
         // A short menu can fit completely and correctly expose no scrolling action.
         return null
     }
 
-    private fun revealText(device: UiDevice, expected: String, scroll: UiObject2?): UiObject2 {
+    private fun revealText(device: UiDevice, expected: String, scrollClass: String?, gestures: JSONArray): UiObject2 {
         findVisibleText(device, expected)?.let { return it }
-        val panel = scroll ?: throw AssertionError("Localized text is absent from the visible panel: $expected")
+        val panelClass = scrollClass ?: throw AssertionError("Localized text is absent from the visible panel: $expected")
         for (direction in listOf(Direction.DOWN, Direction.UP)) {
+            var unchangedGestures = 0
             for (step in 0 until 12) {
-                val moved = panel.scroll(direction, 0.6f)
+                // The proxy draft changes the scroll range. Do not retain its old UiObject2
+                // or treat UiObject2.scroll(false) as proof that the content reached an end.
+                val before = panelViewport(device, panelClass)
+                val bounds = before.bounds
+                val upper = bounds.top + bounds.height() / 4
+                val lower = bounds.bottom - bounds.height() / 4
+                val fromY = if (direction == Direction.DOWN) lower else upper
+                val toY = if (direction == Direction.DOWN) upper else lower
+                val gesture = JSONObject().put("target", expected).put("direction", direction.name)
+                    .put("before", before.evidence()).put("fromY", fromY).put("toY", toY)
+                    .put("status", "started")
+                gestures.put(gesture)
+                assertTrue("Panel swipe was injected", device.swipe(bounds.centerX(), fromY, bounds.centerX(), toY, 100))
+                val after = settledPanelViewport(device, panelClass)
+                val moved = after.signature != before.signature
+                gesture.put("after", after.evidence()).put("contentMoved", moved).put("status", "observed")
                 findVisibleText(device, expected)?.let { return it }
-                if (!moved) break
+                unchangedGestures = if (moved) 0 else unchangedGestures + 1
+                // Require two observed no-change gestures before trying the other direction.
+                if (unchangedGestures >= 2) break
             }
         }
         throw AssertionError("Localized text was not rendered in the panel: $expected")
+    }
+
+    private data class PanelViewport(val bounds: Rect, val signature: String, val texts: List<String>) {
+        fun evidence(): JSONObject = JSONObject().put("bounds", bounds.toShortString())
+            .put("firstVisibleText", texts.firstOrNull()?.take(160) ?: JSONObject.NULL)
+            .put("lastVisibleText", texts.lastOrNull()?.take(160) ?: JSONObject.NULL)
+    }
+
+    private fun panelViewport(device: UiDevice, className: String): PanelViewport {
+        val output = ByteArrayOutputStream()
+        device.dumpWindowHierarchy(output)
+        val nodes = DocumentBuilderFactory.newInstance().newDocumentBuilder()
+            .parse(output.toByteArray().inputStream()).getElementsByTagName("node")
+        val panels = (0 until nodes.length).map { nodes.item(it) as Element }.filter {
+            it.getAttribute("package") == context.packageName && it.getAttribute("class") == className &&
+                it.getAttribute("scrollable") == "true" && !nodeBounds(it).isEmpty
+        }
+        assertEquals("Exactly one visible scroll container must own the open panel", 1, panels.size)
+        val panel = panels.single()
+        val bounds = nodeBounds(panel)
+        val descendants = panel.getElementsByTagName("node")
+        val markers = (0 until descendants.length).map { descendants.item(it) as Element }.mapNotNull {
+            val text = it.getAttribute("text")
+            val visible = nodeBounds(it)
+            if (text.isBlank() || !visible.intersect(bounds)) null else text to visible.toShortString()
+        }
+        return PanelViewport(bounds, markers.joinToString("\n") { (text, rect) -> "$text@$rect" }, markers.map { it.first })
+    }
+
+    private fun nodeBounds(node: Element): Rect {
+        val match = Regex("\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]").matchEntire(node.getAttribute("bounds"))
+            ?: return Rect()
+        val values = match.groupValues.drop(1).map(String::toInt)
+        return Rect(values[0], values[1], values[2], values[3])
+    }
+
+    private fun settledPanelViewport(device: UiDevice, className: String): PanelViewport {
+        val deadline = SystemClock.elapsedRealtime() + 5_000
+        var previous: PanelViewport? = null
+        while (SystemClock.elapsedRealtime() < deadline) {
+            val current = panelViewport(device, className)
+            if (current.signature == previous?.signature && current.bounds == previous?.bounds) return current
+            previous = current
+            SystemClock.sleep(100)
+        }
+        throw AssertionError("Panel text and bounds did not settle after the scroll gesture")
     }
 
     private fun capture(device: UiDevice, name: String): JSONObject {
