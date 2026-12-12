@@ -1,8 +1,26 @@
 # Static deployment and maintenance
 
-Status checkpoint: **13 December 2026 (Asia/Bangkok)**. The dedicated **`wut-browser-web`** Cloudflare Pages project serves **Web 0.2.0 preview** at **[https://wut-browser-web.pages.dev/](https://wut-browser-web.pages.dev/)**. Existing projects were left intact. The account plan screen was checked during the initial 12 December deployment: **Free, $0, Current plan**. This release adds no paid upgrade, custom domain, Functions, database or storage binding.
+Status checkpoint: **13 December 2026 (Asia/Bangkok)**. The dedicated **`wut-browser-web`** Cloudflare Pages project serves **Web 0.2.1 Preview** at **[https://wut-browser-web.pages.dev/](https://wut-browser-web.pages.dev/)**. Existing projects were left intact. The account plan screen was checked during the initial 12 December deployment: **Free, $0, Current plan**. This release adds no paid upgrade, custom domain, Functions, database or storage binding.
 
-## Current production deployment
+## Current production deployment — 0.2.1 Preview
+
+| Item | Verified value |
+| --- | --- |
+| Primary URL | <https://wut-browser-web.pages.dev/> |
+| Immutable URL | <https://b22ffb9d.wut-browser-web.pages.dev/> |
+| Deployment | `b22ffb9d-5e85-487e-8ab5-b63af9b73b39`, Production/main, success at04:51Asia/Bangkok, displayed22s |
+| Exact source | `f99739f58ff2beb8272486852b834b27b738c433` |
+| Full tree / Web tree | `ad86d1f734474c0168540b5939c17418b5f12b12` / `8be12183389cedae4ea95db96fe130b182cd20d6` |
+| Product | Web0.2.1, shell`f1a18ac265fb3e88b4ef7626`, Lab closure`62e7a3003097312cd1a949e0`; 54build files/47owned offline assets |
+| Exact-main functional CI | [Web49030758487](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49030758487)5/5 and [prototype49030758401](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49030758401)4/4; all9original ZIPs checked |
+| Original current-product UI run | [Previewaa3ae431](https://aa3ae431.wut-browser-web.pages.dev/), actual303assertions in Chromium/Firefox; source and original dates retained |
+| Formal release/tag | Pending independent actual30/60/120minute [CI49030085551](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49030085551); not yet published |
+
+[Current main evidence](../../docs/evidence/local-runtime-lab-main-ci-49030758487/README.md) retains52raw browser reports, source manifests and the exact54-file distribution. [Fresh deployment observation](../../docs/evidence/local-runtime-lab-production-b22ffb9d/cloudflare-observation.json) and original Cloudflare log bind this deployment to f997. [Root-reviewed HTTP-only evidence](../../docs/evidence/local-runtime-lab-production-b22ffb9d/ROOT_REVIEW.json) binds53primary responses/7headers and3immutable responses to those exact CI files. The first attempt remainsFAILED286 after an immutable20s timeout; the scoped second attempt requested only the3missing immutable URLs with the same deadline/strictTLS and passed. There were0repeatedprimary requests and no new303-assertion UI run. The old main2d9 Firefox failure remains preserved along with its narrow timer-observer correction.
+
+Cloudflare settings were inspected: dedicated `wut-browser-web`, Production branch`main`, root`web`, build`npm run build`, output`dist`, Node24.24.0, build system3, cache disabled, no bindings/Functions. Existing projects and plan remain unchanged. [Settings observation](../../docs/evidence/local-runtime-lab-ci-49028174482/cloudflare-settings-observation.json) records Preview/Production branch configuration. The existing Web0.2.0 public assets below remain available as a rollback baseline.
+
+## Historical production deployment — released 0.2.0
 
 | Item | Verified value |
 | --- | --- |
@@ -27,7 +45,7 @@ Cloud Browser also observed a real existing 0.1.0 client discover the pending up
 
 The failed main run `49017891008` remains in the evidence history. Its Firefox fullscreen observation was repaired with bounded native-state/layout readiness and a single trusted menu action; the exact original event sequence remains unproven. The WebKit test had used a numeric `timeOrigin` reading as Document identity. The replacement retains the actual native Document handle, existing nonces/frames, raw clocks and real reload negative controls. These six test-only changes passed the fresh main gate without changing the `b8d8…` product build. This is still a preview with the device limits listed in [TEST_RESULTS.md](TEST_RESULTS.md).
 
-## Public release verification
+## Historical Web0.2.0 public release verification
 
 The published release has 10 assets with API sizes/digests matching the reviewed frozen files. The static ZIP, evidence ZIP and SHA256SUMS were independently downloaded through actual browser download events and checked: 38 static files, 116 evidence entries, 31 raw CI reports and nine checksum entries match. See the [postpublication receipt](../../docs/evidence/web-release-0.2.0/publication/independent-postpublication-verification.json), SHA-256 `bb9dbac6e3fc0c94109570328f6ad7ab2effef218be015d7ce856a3d41774a71`. This verifies public delivery; it adds no new functional, physical-device or external-game test claim.
 
