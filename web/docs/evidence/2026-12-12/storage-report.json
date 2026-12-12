@@ -1,0 +1,477 @@
+{
+  "schema": 1,
+  "started": "2026-12-12T15:14:36.291Z",
+  "scope": "Real IndexedDB, two same-origin windows, disposable headless desktop contexts; owned loopback traffic only.",
+  "sourceSha256": "3e6142ccfca0af0780b4ecd27c57e56f7f6f7ad7f6c79428e0ca201f1c87b050",
+  "engines": [
+    {
+      "name": "chromium",
+      "status": "passed",
+      "cases": [
+        {
+          "title": "concurrent windows preserve committed cards, fields, settings and history",
+          "status": "passed",
+          "observed": {
+            "cardCount": 3,
+            "historyCount": 2,
+            "concurrentFields": {
+              "id": "fbec995e-4a95-433d-b10b-bda6b8bf1efe",
+              "name": "Alpha renamed",
+              "url": "http://127.0.0.1:33383/alpha",
+              "pinned": false,
+              "favorite": true,
+              "order": 2,
+              "createdAt": 1797088476951,
+              "updatedAt": 1797088476964
+            },
+            "settings": {
+              "lang": "th",
+              "theme": "dark",
+              "performance": "auto"
+            },
+            "pinnedOrderUnchanged": true,
+            "automaticCrossWindowSync": true
+          },
+          "invalidImportsPreservedExactRows": true
+        },
+        {
+          "title": "future row schema preserves every record and blocks later writes",
+          "status": "passed",
+          "observed": {
+            "status": "blocked",
+            "error": {
+              "code": "future-schema",
+              "message": "This launcher data belongs to a newer version. Existing data was preserved.",
+              "preserved": true
+            },
+            "rejected": true
+          },
+          "exactRowsPreserved": true
+        },
+        {
+          "title": "malformed saved URL preserves every record and blocks later writes",
+          "status": "passed",
+          "observed": {
+            "status": "blocked",
+            "error": {
+              "code": "corrupt",
+              "message": "Invalid values in saved launcher data. Existing data was preserved.",
+              "preserved": true
+            },
+            "rejected": true
+          },
+          "exactRowsPreserved": true
+        },
+        {
+          "title": "future database version remains intact when old launcher opens",
+          "status": "passed",
+          "observed": {
+            "status": "blocked",
+            "error": {
+              "code": "future-schema",
+              "message": "A newer launcher database exists. Existing data was preserved.",
+              "preserved": true
+            }
+          },
+          "databaseVersion": 2,
+          "exactRowsPreserved": true
+        },
+        {
+          "title": "a pending commit cannot erase another window's database-version blocker",
+          "status": "passed",
+          "beforeCommit": {
+            "status": "blocked",
+            "error": {
+              "code": "future-schema",
+              "message": "Another version changed the launcher database. Reload this window; existing data was preserved.",
+              "preserved": true
+            }
+          },
+          "afterCommit": {
+            "status": "blocked",
+            "error": {
+              "code": "future-schema",
+              "message": "Another version changed the launcher database. Reload this window; existing data was preserved.",
+              "preserved": true
+            }
+          },
+          "saved": {
+            "version": 2,
+            "records": [
+              {
+                "key": "card:549c6b43-3fc2-443b-be76-caa67d74f9a3",
+                "schema": 1,
+                "kind": "card",
+                "value": {
+                  "id": "549c6b43-3fc2-443b-be76-caa67d74f9a3",
+                  "name": "Commit before upgrade",
+                  "url": "http://127.0.0.1:33383/queued",
+                  "pinned": false,
+                  "favorite": false,
+                  "order": 1,
+                  "createdAt": 1797088477505,
+                  "updatedAt": 1797088477505
+                }
+              },
+              {
+                "key": "card:wolvesville",
+                "schema": 1,
+                "kind": "card",
+                "value": {
+                  "id": "wolvesville",
+                  "name": "Wolvesville",
+                  "url": "https://www.wolvesville.com/?play",
+                  "pinned": false,
+                  "favorite": false,
+                  "order": 0,
+                  "createdAt": 1797088477496,
+                  "updatedAt": 1797088477496
+                }
+              },
+              {
+                "key": "future-version-marker",
+                "schema": 2,
+                "kind": "future",
+                "value": "preserve after upgrade"
+              },
+              {
+                "key": "meta",
+                "schema": 1,
+                "kind": "meta",
+                "value": {
+                  "createdAt": 1797088477496
+                }
+              },
+              {
+                "key": "settings",
+                "schema": 1,
+                "kind": "settings",
+                "value": {
+                  "lang": "en",
+                  "theme": "system",
+                  "performance": "auto"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": "a late initial read cannot erase another window's database-version blocker",
+          "status": "passed",
+          "beforeRead": {
+            "status": "blocked",
+            "error": {
+              "code": "future-schema",
+              "message": "Another version changed the launcher database. Reload this window; existing data was preserved.",
+              "preserved": true
+            }
+          },
+          "afterRead": {
+            "status": "blocked",
+            "error": {
+              "code": "future-schema",
+              "message": "Another version changed the launcher database. Reload this window; existing data was preserved.",
+              "preserved": true
+            }
+          },
+          "saved": {
+            "version": 2,
+            "records": [
+              {
+                "key": "card:wolvesville",
+                "schema": 1,
+                "kind": "card",
+                "value": {
+                  "id": "wolvesville",
+                  "name": "Wolvesville",
+                  "url": "https://www.wolvesville.com/?play",
+                  "pinned": false,
+                  "favorite": false,
+                  "order": 0,
+                  "createdAt": 1797088477687,
+                  "updatedAt": 1797088477687
+                }
+              },
+              {
+                "key": "future-version-marker",
+                "schema": 2,
+                "kind": "future",
+                "value": "preserve after initial read"
+              },
+              {
+                "key": "meta",
+                "schema": 1,
+                "kind": "meta",
+                "value": {
+                  "createdAt": 1797088477687
+                }
+              },
+              {
+                "key": "settings",
+                "schema": 1,
+                "kind": "settings",
+                "value": {
+                  "lang": "en",
+                  "theme": "system",
+                  "performance": "auto"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": "closing a committed store from its observer still settles the mutation",
+          "status": "passed",
+          "observed": {
+            "settlement": "resolved",
+            "id": "0f6e40ac-a06a-4672-941b-926dc1fac315"
+          },
+          "committedRowPresent": true
+        }
+      ],
+      "blockedRequests": [],
+      "pageErrors": [],
+      "version": "151.0.7922.34",
+      "options": {
+        "headless": true,
+        "executablePath": "/workspace/scratch/42faeb953c7a/web-test-tools/vendor/chrome-headless-shell-linux64/chrome-headless-shell"
+      }
+    },
+    {
+      "name": "firefox",
+      "status": "passed",
+      "cases": [
+        {
+          "title": "concurrent windows preserve committed cards, fields, settings and history",
+          "status": "passed",
+          "observed": {
+            "cardCount": 3,
+            "historyCount": 2,
+            "concurrentFields": {
+              "id": "25fa0ccc-0e82-4b5f-a486-857a87d97146",
+              "name": "Alpha renamed",
+              "url": "http://127.0.0.1:33383/alpha",
+              "pinned": false,
+              "favorite": true,
+              "order": 2,
+              "createdAt": 1797088480261,
+              "updatedAt": 1797088480290
+            },
+            "settings": {
+              "lang": "th",
+              "theme": "dark",
+              "performance": "auto"
+            },
+            "pinnedOrderUnchanged": true,
+            "automaticCrossWindowSync": true
+          },
+          "invalidImportsPreservedExactRows": true
+        },
+        {
+          "title": "future row schema preserves every record and blocks later writes",
+          "status": "passed",
+          "observed": {
+            "status": "blocked",
+            "error": {
+              "code": "future-schema",
+              "message": "This launcher data belongs to a newer version. Existing data was preserved.",
+              "preserved": true
+            },
+            "rejected": true
+          },
+          "exactRowsPreserved": true
+        },
+        {
+          "title": "malformed saved URL preserves every record and blocks later writes",
+          "status": "passed",
+          "observed": {
+            "status": "blocked",
+            "error": {
+              "code": "corrupt",
+              "message": "Invalid values in saved launcher data. Existing data was preserved.",
+              "preserved": true
+            },
+            "rejected": true
+          },
+          "exactRowsPreserved": true
+        },
+        {
+          "title": "future database version remains intact when old launcher opens",
+          "status": "passed",
+          "observed": {
+            "status": "blocked",
+            "error": {
+              "code": "future-schema",
+              "message": "A newer launcher database exists. Existing data was preserved.",
+              "preserved": true
+            }
+          },
+          "databaseVersion": 2,
+          "exactRowsPreserved": true
+        },
+        {
+          "title": "a pending commit cannot erase another window's database-version blocker",
+          "status": "passed",
+          "beforeCommit": {
+            "status": "blocked",
+            "error": {
+              "code": "future-schema",
+              "message": "Another version changed the launcher database. Reload this window; existing data was preserved.",
+              "preserved": true
+            }
+          },
+          "afterCommit": {
+            "status": "blocked",
+            "error": {
+              "code": "future-schema",
+              "message": "Another version changed the launcher database. Reload this window; existing data was preserved.",
+              "preserved": true
+            }
+          },
+          "saved": {
+            "version": 2,
+            "records": [
+              {
+                "key": "card:ebfdaabf-b69e-436e-a33c-224ae79dc7be",
+                "schema": 1,
+                "kind": "card",
+                "value": {
+                  "id": "ebfdaabf-b69e-436e-a33c-224ae79dc7be",
+                  "name": "Commit before upgrade",
+                  "url": "http://127.0.0.1:33383/queued",
+                  "pinned": false,
+                  "favorite": false,
+                  "order": 1,
+                  "createdAt": 1797088482298,
+                  "updatedAt": 1797088482298
+                }
+              },
+              {
+                "key": "card:wolvesville",
+                "schema": 1,
+                "kind": "card",
+                "value": {
+                  "id": "wolvesville",
+                  "name": "Wolvesville",
+                  "url": "https://www.wolvesville.com/?play",
+                  "pinned": false,
+                  "favorite": false,
+                  "order": 0,
+                  "createdAt": 1797088482281,
+                  "updatedAt": 1797088482281
+                }
+              },
+              {
+                "key": "future-version-marker",
+                "schema": 2,
+                "kind": "future",
+                "value": "preserve after upgrade"
+              },
+              {
+                "key": "meta",
+                "schema": 1,
+                "kind": "meta",
+                "value": {
+                  "createdAt": 1797088482281
+                }
+              },
+              {
+                "key": "settings",
+                "schema": 1,
+                "kind": "settings",
+                "value": {
+                  "lang": "en",
+                  "theme": "system",
+                  "performance": "auto"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": "a late initial read cannot erase another window's database-version blocker",
+          "status": "passed",
+          "beforeRead": {
+            "status": "blocked",
+            "error": {
+              "code": "future-schema",
+              "message": "Another version changed the launcher database. Reload this window; existing data was preserved.",
+              "preserved": true
+            }
+          },
+          "afterRead": {
+            "status": "blocked",
+            "error": {
+              "code": "future-schema",
+              "message": "Another version changed the launcher database. Reload this window; existing data was preserved.",
+              "preserved": true
+            }
+          },
+          "saved": {
+            "version": 2,
+            "records": [
+              {
+                "key": "card:wolvesville",
+                "schema": 1,
+                "kind": "card",
+                "value": {
+                  "id": "wolvesville",
+                  "name": "Wolvesville",
+                  "url": "https://www.wolvesville.com/?play",
+                  "pinned": false,
+                  "favorite": false,
+                  "order": 0,
+                  "createdAt": 1797088482839,
+                  "updatedAt": 1797088482839
+                }
+              },
+              {
+                "key": "future-version-marker",
+                "schema": 2,
+                "kind": "future",
+                "value": "preserve after initial read"
+              },
+              {
+                "key": "meta",
+                "schema": 1,
+                "kind": "meta",
+                "value": {
+                  "createdAt": 1797088482839
+                }
+              },
+              {
+                "key": "settings",
+                "schema": 1,
+                "kind": "settings",
+                "value": {
+                  "lang": "en",
+                  "theme": "system",
+                  "performance": "auto"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "title": "closing a committed store from its observer still settles the mutation",
+          "status": "passed",
+          "observed": {
+            "settlement": "resolved",
+            "id": "6add3ce3-6696-4d6e-aac2-2bf1e33215d8"
+          },
+          "committedRowPresent": true
+        }
+      ],
+      "blockedRequests": [],
+      "pageErrors": [],
+      "version": "153.0",
+      "options": {
+        "headless": true
+      }
+    }
+  ],
+  "status": "passed",
+  "origin": "http://127.0.0.1:33383",
+  "sourceUnchanged": true,
+  "finished": "2026-12-12T15:14:43.488Z"
+}
