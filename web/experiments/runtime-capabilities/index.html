@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Wut · Local capability execution</title><link rel="stylesheet" href="./style.css"></head>
+<body><main><header><p class="eyebrow">WUT · EXPERIMENT</p><label><span data-i18n="language"></span> <select id="language"><option value="th">ไทย</option><option value="en">English</option></select></label></header>
+<h1 data-i18n="title"></h1><p data-i18n="intro"></p><p class="notice" data-i18n="limits"></p>
+<section><h2 data-i18n="context"></h2><pre id="context"></pre><p data-i18n="isolation"></p></section>
+<section class="probe" data-kind="simd"><h2>WebAssembly SIMD</h2><p data-i18n="simdDescription"></p><button class="run" data-kind="simd" data-i18n="run"></button><p class="state" role="status"></p><pre class="receipt"></pre></section>
+<section class="probe" data-kind="webgpu"><h2>WebGPU compute</h2><p data-i18n="gpuDescription"></p><button class="run" data-kind="webgpu" data-i18n="run"></button><p class="state" role="status"></p><pre class="receipt"></pre></section>
+<section class="probe" data-kind="shared-memory"><h2>SharedArrayBuffer + Atomics</h2><p data-i18n="sharedDescription"></p><button class="run" data-kind="shared-memory" data-i18n="run"></button><p class="state" role="status"></p><pre class="receipt"></pre></section>
+<section><div class="controls"><button id="cancel" disabled data-i18n="cancel"></button><button id="download" disabled data-i18n="download"></button></div><p id="status" role="status"></p><p data-i18n="timer"></p><p data-i18n="privacy"></p></section>
+<footer data-i18n="scope"></footer></main><script type="module" src="./main.mjs"></script></body></html>
