@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "release": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/web-v0.2.0",
+  "files": [
+    {
+      "path": "public-release-final-api.json",
+      "bytes": 4042,
+      "sha256": "132a06cde06677f0b616d7c914cf04751695308622dabb6ea805812e08a4bce4"
+    },
+    {
+      "path": "public-tag-binding.json",
+      "bytes": 291,
+      "sha256": "20243b59c0305d9346276e75d28a3e01457fd78cc8054deb654a34f50d4a5030"
+    },
+    {
+      "path": "all-assets-api-verification.json",
+      "bytes": 2407,
+      "sha256": "f01cc1f29f08761690c97d43ef8ae0e2b0bcd33b9711e38c7601a776fa2ced6c"
+    },
+    {
+      "path": "published-release-body.md",
+      "bytes": 6330,
+      "sha256": "0c87cb56ab343676e1dad2c66e117625ae3976af13926710de7a8441693aee1d"
+    },
+    {
+      "path": "independent-postpublication-verification.json",
+      "bytes": 8290,
+      "sha256": "bb9dbac6e3fc0c94109570328f6ad7ab2effef218be015d7ce856a3d41774a71"
+    }
+  ],
+  "downloadedCopies": [
+    {
+      "name": "wut-web-0.2.0-static.zip",
+      "bytes": 151986,
+      "sha256": "79457148b6c543ffdc182a4519be392e774f48d6d8a39aba41cad060f323bb75",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/web-v0.2.0/wut-web-0.2.0-static.zip",
+      "downloadedCopy": "downloads/wut-web-0.2.0-static.zip",
+      "method": "Normal Cloud Browser navigation to the API-returned public asset URL; actual download event and completed path returned by the documented browser API.",
+      "browserDownloadEventObserved": true,
+      "downloadedBytesEqualFrozenLocalFile": true,
+      "downloadedDigestEqualsPublishedApiDigest": true
+    },
+    {
+      "name": "wut-web-0.2.0-evidence.zip",
+      "bytes": 708356,
+      "sha256": "3971f73880abd3c2ee60225b6f17c8834ea41ee74d84b11790cc0d7243863b37",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/web-v0.2.0/wut-web-0.2.0-evidence.zip",
+      "downloadedCopy": "downloads/wut-web-0.2.0-evidence.zip",
+      "method": "Normal Cloud Browser navigation to the API-returned public asset URL; actual download event and completed path returned by the documented browser API.",
+      "browserDownloadEventObserved": true,
+      "downloadedBytesEqualFrozenLocalFile": true,
+      "downloadedDigestEqualsPublishedApiDigest": true
+    },
+    {
+      "name": "SHA256SUMS",
+      "bytes": 816,
+      "sha256": "4df677ca074a1fe2f0e12edafe1e1d67191fcff8c67661bf1c7843eee072c6f4",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/web-v0.2.0/SHA256SUMS",
+      "downloadedCopy": "downloads/SHA256SUMS",
+      "method": "Normal Cloud Browser navigation to the API-returned public asset URL; actual download event and completed path returned by the documented browser API.",
+      "browserDownloadEventObserved": true,
+      "downloadedBytesEqualFrozenLocalFile": true,
+      "downloadedDigestEqualsPublishedApiDigest": true
+    }
+  ],
+  "compactReceiptsDoNotContainPrivateBrowserProfilePaths": true
+}

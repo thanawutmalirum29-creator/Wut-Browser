@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "method": "Read-only public GitHub release API after guide-link correction",
+  "release": {
+    "id": 479792823,
+    "tag": "web-v0.2.0",
+    "target": "77bdf15b382770bb06b3157335887b9f81a60c4c",
+    "draft": false,
+    "prerelease": true,
+    "publishedAt": "2026-12-12T20:09:03Z",
+    "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/web-v0.2.0",
+    "updatedAt": "2026-12-12T20:10:40Z"
+  },
+  "assets": [
+    {
+      "id": 871607007,
+      "name": "evidence-bundle-verification.json",
+      "state": "uploaded",
+      "bytes": 1616,
+      "apiDigest": "sha256:51d46e757b756de57025eec1e600c87a80ed04fc0b1b4de7d35991cdb6b99c45",
+      "browserDownloadURL": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/web-v0.2.0/evidence-bundle-verification.json"
+    },
+    {
+      "id": 871606972,
+      "name": "evidence-manifest.json",
+      "state": "uploaded",
+      "bytes": 53199,
+      "apiDigest": "sha256:1c32bc231b3cdd47351896401aeb1988638bb08ddd8bdbb7af09e441b04eedc4",
+      "browserDownloadURL": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/web-v0.2.0/evidence-manifest.json"
+    },
+    {
+      "id": 871606949,
+      "name": "EVIDENCE_README_TH_EN.md",
+      "state": "uploaded",
+      "bytes": 5563,
+      "apiDigest": "sha256:84cf32197fb25a7e5482446c8f550f6f4db2fa1978713131fd583d38ef21762d",
+      "browserDownloadURL": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/web-v0.2.0/EVIDENCE_README_TH_EN.md"
+    },
+    {
+      "id": 871606994,
+      "name": "release-gate.json",
+      "state": "uploaded",
+      "bytes": 4188,
+      "apiDigest": "sha256:84c3fa43fe6080d67a47cb0acefe6b769ac1b3fcbc872a41392568c5956cd11d",
+      "browserDownloadURL": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/web-v0.2.0/release-gate.json"
+    },
+    {
+      "id": 871606935,
+      "name": "RELEASE_NOTES_TH_EN.md",
+      "state": "uploaded",
+      "bytes": 20787,
+      "apiDigest": "sha256:fe336e2149bd736d855d1b5e4b3a6a48f8da3f0c7f8f663f976fcd54b0968c07",
+      "browserDownloadURL": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/web-v0.2.0/RELEASE_NOTES_TH_EN.md"
+    },
+    {
+      "id": 871607018,
+      "name": "ROOT_REVIEW.json",
+      "state": "uploaded",
+      "bytes": 2517,
+      "apiDigest": "sha256:a9491cd6ed5224625256f571dc1a4b84c4b59106811171501dcaed9674de7aba",
+      "browserDownloadURL": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/web-v0.2.0/ROOT_REVIEW.json"
+    },
+    {
+      "id": 871607025,
+      "name": "SHA256SUMS",
+      "state": "uploaded",
+      "bytes": 816,
+      "apiDigest": "sha256:4df677ca074a1fe2f0e12edafe1e1d67191fcff8c67661bf1c7843eee072c6f4",
+      "browserDownloadURL": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/web-v0.2.0/SHA256SUMS"
+    },
+    {
+      "id": 871606963,
+      "name": "static-artifact-manifest.json",
+      "state": "uploaded",
+      "bytes": 6762,
+      "apiDigest": "sha256:94e32fa4833e8582d386d9f01e7b2939e0b47c61e1a77e0a1401d3b56c510db7",
+      "browserDownloadURL": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/web-v0.2.0/static-artifact-manifest.json"
+    },
+    {
+      "id": 871606906,
+      "name": "wut-web-0.2.0-evidence.zip",
+      "state": "uploaded",
+      "bytes": 708356,
+      "apiDigest": "sha256:3971f73880abd3c2ee60225b6f17c8834ea41ee74d84b11790cc0d7243863b37",
+      "browserDownloadURL": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/web-v0.2.0/wut-web-0.2.0-evidence.zip"
+    },
+    {
+      "id": 871585468,
+      "name": "wut-web-0.2.0-static.zip",
+      "state": "uploaded",
+      "bytes": 151986,
+      "apiDigest": "sha256:79457148b6c543ffdc182a4519be392e774f48d6d8a39aba41cad060f323bb75",
+      "browserDownloadURL": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/web-v0.2.0/wut-web-0.2.0-static.zip"
+    }
+  ]
+}

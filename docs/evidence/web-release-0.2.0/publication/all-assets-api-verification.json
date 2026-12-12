@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "scope": "Metadata digest/size verification; does not claim an actual browser download yet",
+  "releaseId": 479792823,
+  "assetCount": 10,
+  "assets": [
+    {
+      "name": "evidence-bundle-verification.json",
+      "assetId": 871607007,
+      "bytes": 1616,
+      "sha256": "51d46e757b756de57025eec1e600c87a80ed04fc0b1b4de7d35991cdb6b99c45",
+      "matchesPublishedAPI": true
+    },
+    {
+      "name": "evidence-manifest.json",
+      "assetId": 871606972,
+      "bytes": 53199,
+      "sha256": "1c32bc231b3cdd47351896401aeb1988638bb08ddd8bdbb7af09e441b04eedc4",
+      "matchesPublishedAPI": true
+    },
+    {
+      "name": "EVIDENCE_README_TH_EN.md",
+      "assetId": 871606949,
+      "bytes": 5563,
+      "sha256": "84cf32197fb25a7e5482446c8f550f6f4db2fa1978713131fd583d38ef21762d",
+      "matchesPublishedAPI": true
+    },
+    {
+      "name": "release-gate.json",
+      "assetId": 871606994,
+      "bytes": 4188,
+      "sha256": "84c3fa43fe6080d67a47cb0acefe6b769ac1b3fcbc872a41392568c5956cd11d",
+      "matchesPublishedAPI": true
+    },
+    {
+      "name": "RELEASE_NOTES_TH_EN.md",
+      "assetId": 871606935,
+      "bytes": 20787,
+      "sha256": "fe336e2149bd736d855d1b5e4b3a6a48f8da3f0c7f8f663f976fcd54b0968c07",
+      "matchesPublishedAPI": true
+    },
+    {
+      "name": "ROOT_REVIEW.json",
+      "assetId": 871607018,
+      "bytes": 2517,
+      "sha256": "a9491cd6ed5224625256f571dc1a4b84c4b59106811171501dcaed9674de7aba",
+      "matchesPublishedAPI": true
+    },
+    {
+      "name": "SHA256SUMS",
+      "assetId": 871607025,
+      "bytes": 816,
+      "sha256": "4df677ca074a1fe2f0e12edafe1e1d67191fcff8c67661bf1c7843eee072c6f4",
+      "matchesPublishedAPI": true
+    },
+    {
+      "name": "static-artifact-manifest.json",
+      "assetId": 871606963,
+      "bytes": 6762,
+      "sha256": "94e32fa4833e8582d386d9f01e7b2939e0b47c61e1a77e0a1401d3b56c510db7",
+      "matchesPublishedAPI": true
+    },
+    {
+      "name": "wut-web-0.2.0-evidence.zip",
+      "assetId": 871606906,
+      "bytes": 708356,
+      "sha256": "3971f73880abd3c2ee60225b6f17c8834ea41ee74d84b11790cc0d7243863b37",
+      "matchesPublishedAPI": true
+    },
+    {
+      "name": "wut-web-0.2.0-static.zip",
+      "assetId": 871585468,
+      "bytes": 151986,
+      "sha256": "79457148b6c543ffdc182a4519be392e774f48d6d8a39aba41cad060f323bb75",
+      "matchesPublishedAPI": true
+    }
+  ]
+}
