@@ -1,0 +1,255 @@
+package dev.wut.browser
+
+import android.Manifest
+import android.app.AlertDialog
+import android.content.Intent
+import android.content.pm.ActivityInfo
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Bundle
+import android.view.KeyEvent
+import android.view.View
+import android.view.WindowManager
+import android.webkit.GeolocationPermissions
+import android.webkit.PermissionRequest
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.browser.customtabs.CustomTabsIntent
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import dev.wut.browser.data.SessionStore
+import dev.wut.browser.diagnostics.DiagnosticsSampler
+import dev.wut.browser.engine.BrowserEngine
+import dev.wut.browser.engine.BrowserHost
+import dev.wut.browser.ui.BrowserScreen
+
+class MainActivity : ComponentActivity(), BrowserHost {
+    lateinit var engine: BrowserEngine; private set
+    lateinit var diagnostics: DiagnosticsSampler; private set
+    var gaming by mutableStateOf(false)
+    var closeRequested by mutableStateOf<String?>(null)
+    var customView by mutableStateOf<View?>(null); private set
+    var monitorVisible = false
+    private var customCallback: WebChromeClient.CustomViewCallback? = null
+    private var fileCallback: ValueCallback<Array<Uri>>? = null
+    private var fileTabId: String? = null
+    private var fileOrigin: String? = null
+    private var permissionCompletion: ((Map<String, Boolean>) -> Unit)? = null
+    private val siteDialogs = mutableSetOf<AlertDialog>()
+
+    private val picker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val callback = fileCallback
+        fileCallback = null
+        val valid = isVisibleOrigin(fileTabId, fileOrigin)
+        val uris = if (result.resultCode == RESULT_OK && valid) {
+            WebChromeClient.FileChooserParams.parseResult(result.resultCode, result.data)
+                ?.filter { it.scheme == "content" }
+                ?.toTypedArray()?.takeIf { it.isNotEmpty() }
+        } else null
+        callback?.onReceiveValue(uris)
+        fileTabId = null
+        fileOrigin = null
+    }
+    private val permissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        val completion = permissionCompletion
+        permissionCompletion = null
+        completion?.invoke(it)
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        engine = BrowserEngine(this, SessionStore(this))
+        engine.host = this
+        diagnostics = DiagnosticsSampler(this)
+        setContent { BrowserScreen(this, engine, diagnostics) }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (::engine.isInitialized) engine.onStart()
+        if (::diagnostics.isInitialized && monitorVisible) diagnostics.start()
+    }
+    override fun onStop() {
+        if (::engine.isInitialized) engine.onStop()
+        if (::diagnostics.isInitialized) diagnostics.stop()
+        super.onStop()
+    }
+    override fun onDestroy() {
+        fileCallback?.onReceiveValue(null)
+        fileCallback = null
+        permissionCompletion?.invoke(emptyMap())
+        permissionCompletion = null
+        siteDialogs.toList().forEach { it.dismiss() }
+        siteDialogs.clear()
+        onHideCustomView()
+        if (::diagnostics.isInitialized) diagnostics.stop()
+        if (::engine.isInitialized) { engine.host = null; engine.dispose() }
+        super.onDestroy()
+    }
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (::engine.isInitialized) engine.onMemoryPressure(level)
+    }
+
+    @Suppress("DEPRECATION")
+    fun applyWindowPreferences() {
+        val full = gaming || customView != null
+        val controller = WindowCompat.getInsetsController(window, window.decorView)
+        controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        if (full) controller.hide(WindowInsetsCompat.Type.systemBars())
+        else controller.show(WindowInsetsCompat.Type.systemBars())
+        if (engine.settings.keepScreenOn && full) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        requestedOrientation = when (engine.settings.orientation) {
+            "portrait" -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+            "landscape" -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+            else -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        }
+    }
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        if (event.isCtrlPressed) {
+            when (keyCode) {
+                KeyEvent.KEYCODE_TAB -> { switchTab(if (event.isShiftPressed) -1 else 1); return true }
+                KeyEvent.KEYCODE_T -> { engine.addTab(); return true }
+                KeyEvent.KEYCODE_W -> { closeRequested = engine.selectedId; return true }
+                KeyEvent.KEYCODE_R -> { engine.selectedId?.let { engine.reload(it) }; return true }
+            }
+        }
+        if (keyCode == KeyEvent.KEYCODE_F11) { gaming = !gaming; return true }
+        if (keyCode == KeyEvent.KEYCODE_ESCAPE && (gaming || customView != null)) {
+            gaming = false; onHideCustomView(); return true
+        }
+        return super.onKeyDown(keyCode, event)
+    }
+
+    fun switchTab(direction: Int) {
+        val all = engine.tabs
+        if (all.isEmpty()) return
+        val index = all.indexOfFirst { it.id == engine.selectedId }.coerceAtLeast(0)
+        engine.selectTab(all[Math.floorMod(index + direction, all.size)].id)
+    }
+
+    override fun onMessage(message: String) {
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+    }
+
+    override fun onFileChooser(tabId: String, callback: ValueCallback<Array<Uri>>, params: WebChromeClient.FileChooserParams): Boolean {
+        fileCallback?.onReceiveValue(null)
+        fileCallback = null
+        if (tabId !in engine.visibleIds) return false
+        fileCallback = callback
+        fileTabId = tabId
+        fileOrigin = origin(engine.tab(tabId)?.url)
+        val accepted = params.acceptTypes.filter { it.isNotBlank() && '/' in it }.toTypedArray()
+        val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = accepted.singleOrNull() ?: "*/*"
+            if (accepted.isNotEmpty()) putExtra(Intent.EXTRA_MIME_TYPES, accepted)
+            putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.mode == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE)
+        }
+        return try { picker.launch(Intent.createChooser(intent, tr("Choose files", "เลือกไฟล์"))); true }
+        catch (_: Exception) { fileCallback = null; fileTabId = null; callback.onReceiveValue(null); true }
+    }
+
+    override fun onPermissionRequest(tabId: String, request: PermissionRequest) {
+        val requestOrigin = origin(request.origin.toString())
+        val mapping = mapOf(PermissionRequest.RESOURCE_VIDEO_CAPTURE to Manifest.permission.CAMERA,
+            PermissionRequest.RESOURCE_AUDIO_CAPTURE to Manifest.permission.RECORD_AUDIO)
+        if (!isVisibleOrigin(tabId, requestOrigin) || request.resources.any { it !in mapping } || permissionCompletion != null) {
+            request.deny(); return
+        }
+        val resources = request.resources.toList()
+        val names = resources.map { if (it == PermissionRequest.RESOURCE_VIDEO_CAPTURE) tr("camera", "กล้อง") else tr("microphone", "ไมโครโฟน") }
+        siteDialog(requestOrigin ?: "", tr("Allow access to ${names.joinToString()} for this visit?", "อนุญาตใช้${names.joinToString()}ในการเข้าชมครั้งนี้หรือไม่?"),
+            deny = { runCatching { request.deny() } }) {
+            requestAndroid(resources.mapNotNull { mapping[it] }) { grants ->
+                if (!isVisibleOrigin(tabId, requestOrigin)) { runCatching { request.deny() }; return@requestAndroid }
+                val allowed = resources.filter { grants[mapping[it]] == true }
+                runCatching { if (allowed.isEmpty()) request.deny() else request.grant(allowed.toTypedArray()) }
+            }
+        }
+    }
+
+    override fun onGeolocationPrompt(tabId: String, origin: String, callback: GeolocationPermissions.Callback) {
+        val siteOrigin = origin(origin)
+        if (!isVisibleOrigin(tabId, siteOrigin) || permissionCompletion != null) { callback.invoke(origin, false, false); return }
+        siteDialog(siteOrigin ?: "", tr("Allow location for this visit?", "อนุญาตใช้ตำแหน่งในการเข้าชมครั้งนี้หรือไม่?"),
+            deny = { callback.invoke(origin, false, false) }) {
+            requestAndroid(listOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION)) { grants ->
+                val allowed = isVisibleOrigin(tabId, siteOrigin) && grants.values.any { it }
+                callback.invoke(origin, allowed, false)
+            }
+        }
+    }
+
+    private fun requestAndroid(required: List<String>, complete: (Map<String, Boolean>) -> Unit) {
+        if (permissionCompletion != null) { complete(emptyMap()); return }
+        val granted = required.associateWith { ContextCompat.checkSelfPermission(this, it) == PackageManager.PERMISSION_GRANTED }
+        if (granted.values.all { it }) { complete(granted); return }
+        permissionCompletion = complete
+        permissions.launch(required.toTypedArray())
+    }
+
+    private fun siteDialog(title: String, message: String, deny: () -> Unit, allow: () -> Unit) {
+        var decided = false
+        val dialog = AlertDialog.Builder(this).setTitle(title).setMessage(message)
+            .setNegativeButton(tr("Deny", "ไม่อนุญาต")) { _, _ -> decided = true; deny() }
+            .setPositiveButton(tr("Allow", "อนุญาต")) { _, _ -> decided = true; allow() }.create()
+        dialog.setOnDismissListener { siteDialogs.remove(dialog); if (!decided) deny() }
+        siteDialogs.add(dialog)
+        dialog.show()
+    }
+
+    fun openExternal(url: String) = onExternalNavigation(url)
+    override fun onExternalNavigation(url: String) {
+        val uri = runCatching { Uri.parse(url) }.getOrNull() ?: return
+        if (uri.scheme !in setOf("https", "mailto", "tel", "market")) {
+            onMessage(tr("This external link is not supported.", "ไม่รองรับลิงก์ภายนอกนี้")); return
+        }
+        val label = uri.host ?: uri.scheme ?: ""
+        AlertDialog.Builder(this).setTitle(tr("Open outside Wut Browser?", "เปิดนอก Wut Browser หรือไม่?"))
+            .setMessage(label + "\n\n" + tr(
+                "External sign-in uses the system browser. Its login is not automatically transferred to a Wut profile. Use the site's email sign-in when available, or continue playing in the external browser.",
+                "การเข้าสู่ระบบภายนอกใช้เบราว์เซอร์ระบบ และไม่ย้ายการล็อกอินกลับสู่โปรไฟล์ Wut อัตโนมัติ ใช้ล็อกอินอีเมลของเว็บไซต์เมื่อรองรับ หรือเล่นต่อในเบราว์เซอร์ภายนอก"))
+            .setNegativeButton(tr("Cancel", "ยกเลิก"), null)
+            .setPositiveButton(tr("Open", "เปิด")) { _, _ ->
+                runCatching {
+                    if (uri.scheme == "https") CustomTabsIntent.Builder().build().launchUrl(this, uri)
+                    else startActivity(Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE))
+                }.onFailure { onMessage(tr("No app can open this link.", "ไม่มีแอปที่เปิดลิงก์นี้ได้")) }
+            }.show()
+    }
+
+    override fun onShowCustomView(view: View, callback: WebChromeClient.CustomViewCallback) {
+        if (customView != null) { callback.onCustomViewHidden(); return }
+        customView = view; customCallback = callback
+        applyWindowPreferences()
+    }
+    override fun onHideCustomView() {
+        (customView?.parent as? android.view.ViewGroup)?.removeView(customView)
+        customView = null
+        customCallback?.onCustomViewHidden(); customCallback = null
+        if (::engine.isInitialized) applyWindowPreferences()
+    }
+
+    private fun isVisibleOrigin(tabId: String?, expected: String?) = expected != null && tabId in engine.visibleIds && origin(engine.tab(tabId)?.url) == expected
+    private fun origin(value: String?): String? = runCatching {
+        val uri = Uri.parse(value ?: return null)
+        if (uri.scheme != "https" || uri.host == null || uri.userInfo != null) null
+        else "https://${uri.host!!.lowercase()}:${if (uri.port == -1) 443 else uri.port}"
+    }.getOrNull()
+    private fun tr(en: String, th: String): String = if (engine.settings.language == "th" ||
+        (engine.settings.language == "system" && resources.configuration.locales[0].language == "th")) th else en
+}
