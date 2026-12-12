@@ -1,6 +1,12 @@
 export const copy = {
   th: {
     runtime: 'เกมในเครื่อง · ทดลอง', runtimeOpen: 'เปิด Orbit Catch',
+    runtimeLab: 'Local Runtime Lab · ทดลอง', runtimeLabOpen: 'เปิดหน้าทดลองด้วยตัวเอง',
+    runtimeLabIntro: 'ลองรันโปรแกรม Hello ของ Wut บนอุปกรณ์นี้ บันทึกชื่อและโน้ตแยกโปรไฟล์ Clone รายการ และลบเฉพาะข้อมูลที่เลือกได้',
+    runtimeLabLimit: 'เป็นหน้าทดลองสำหรับสองโปรแกรม Hello ของ Wut เท่านั้น ไม่รัน APK, Roblox หรือเกมภายนอก โปรไฟล์แยกเฉพาะข้อมูลของ Wut ไม่แยก Cookies หรือบัญชีเว็บไซต์อื่น',
+    runtimeLabRetained: 'สลับเมนูแล้วกลับมาที่หน้าเดิมได้ ภาษาตามที่เลือกตอนเปิดและปรับในหน้าทดลองได้ เมื่อปิดแอปแล้วเปิดใหม่ รายการที่บันทึกจะยังไม่ทำงานจนกดรันอีกครั้ง',
+    runtimeLabUnavailable: 'โหลดหน้าทดลองไม่สำเร็จ ปุ่มลองใหม่จะเปิดเฉพาะหน้าทดลองที่โหลดไม่สำเร็จอีกครั้ง โดยเก็บหน้าอื่นที่เปิดอยู่ไว้',
+    runtimeLabRetry: 'ลองเปิดหน้าทดลองอีกครั้ง',
     runtimeIntro: 'เล่นเกมตัวอย่างของ Wut ด้วย Worker และ WebAssembly บนอุปกรณ์นี้ แบ่งได้ 2 หรือ 4 ช่อง และบันทึกเซฟในคลังไฟล์',
     runtimeLimit: 'รันเฉพาะเกมตัวอย่างที่มาพร้อม Wut ยังไม่รัน APK, Roblox, Wolvesville หรือไฟล์โปรแกรมที่อัปโหลดเอง',
     runtimeRetained: 'เปลี่ยนเมนูแล้วกลับมาได้โดยคงหน้าต่างเกมเดิม ภาษาตามค่าที่เลือกตอนเปิด เบราว์เซอร์หรือระบบยังอาจพักหรือปิดแอปได้ ควรบันทึกเซฟก่อนปิด',
@@ -71,6 +77,12 @@ export const copy = {
   },
   en: {
     runtime: 'Local games · preview', runtimeOpen: 'Open Orbit Catch',
+    runtimeLab: 'Local Runtime Lab · experiment', runtimeLabOpen: 'Choose to open the Lab',
+    runtimeLabIntro: 'Run Wut’s Hello programs on this device. Save a label and note per profile, clone definitions and delete only the selected data.',
+    runtimeLabLimit: 'An experiment for the two owned Wut Hello programs only. No APKs, Roblox or external games. Profiles separate Wut data, not external website cookies or accounts.',
+    runtimeLabRetained: 'Return after changing menus to the same Lab page. Language follows the choice when first opened and can be changed inside. After reopening the app, saved definitions stay inactive until you run them again.',
+    runtimeLabUnavailable: 'The Lab could not load. Retry reopens this failed Lab page while keeping your other open views in place.',
+    runtimeLabRetry: 'Retry the Lab page',
     runtimeIntro: 'Play Wut’s included sample using Workers and WebAssembly on this device. Use two or four panes and save progress in Local files.',
     runtimeLimit: 'Runs only the bundled sample. It does not run APKs, Roblox, Wolvesville or uploaded programs.',
     runtimeRetained: 'Return after changing menus to the same game window. Language follows the choice when opened. The browser or OS can still pause or close the app; save before closing.',

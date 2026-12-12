@@ -8,11 +8,12 @@ import type { DiagnosticController } from './diagnostics/panel';
 import type { LocalLibraryController } from './library';
 import { isOrbitSave } from './runtime/session';
 
+declare const __LOCAL_RUNTIME_LAB_PATH__: string;
 const REPO = 'https://github.com/thanawutmalirum29-creator/Wut-Browser';
 const store = createLauncherStore();
 const pwa = createPwaController();
 type Card = (typeof store.state.cards)[number];
-type View = 'home' | 'library' | 'localFiles' | 'history' | 'workspace' | 'settings' | 'diagnostics' | 'runtime';
+type View = 'home' | 'library' | 'localFiles' | 'history' | 'workspace' | 'settings' | 'diagnostics' | 'runtime' | 'runtimeLab';
 let view: View = 'home';
 let filter: 'all' | 'favorites' = 'all';
 let shown = 24;
@@ -26,6 +27,8 @@ let diagnosticPanel: DiagnosticController | null = null;
 let localLibraryPanel: LocalLibraryController | null = null;
 let localLibraryLoading: Promise<void> | null = null;
 let ownedRuntime: HTMLIFrameElement | null = null;
+let ownedRuntimeLab: HTMLIFrameElement | null = null;
+let ownedRuntimeLabState: 'idle' | 'loading' | 'failed' | 'ready' = 'idle';
 let dialogAction: ((form: FormData) => void | Promise<void>) | null = null;
 const panes = new Map<string, HTMLElement>();
 const darkQuery = matchMedia('(prefers-color-scheme: dark)');
@@ -71,6 +74,7 @@ $('#app').innerHTML = `<div class="shell">
       </section>
       <section data-views="home"><div class="capabilities"><div class="capability"><span class="symbol" aria-hidden="true">◉</span>${text('deviceTitle', 'h3')}${text('deviceText', 'p')}</div><div class="capability"><span class="symbol" aria-hidden="true">↓</span>${text('installTitle', 'h3')}${text('installText', 'p')}</div><div class="capability"><span class="symbol" aria-hidden="true">◫</span>${text('splitTitle', 'h3')}${text('splitText', 'p')}</div></div></section>
       <section data-views="home"><div class="panel owned-runtime-entry">${text('runtime', 'h2')}${text('runtimeIntro', 'p')}<button class="primary" id="open-owned-runtime">${text('runtimeOpen')}</button>${text('runtimeLimit', 'p', 'class="hint"')}</div></section>
+      <section data-views="home"><div class="panel owned-runtime-entry" id="runtime-lab-entry">${text('runtimeLab', 'h2')}${text('runtimeLabIntro', 'p')}<button id="open-local-runtime-lab">${text('runtimeLabOpen')}</button>${text('runtimeLabLimit', 'p', 'class="hint"')}</div></section>
       <section data-views="history" hidden><div class="section-heading"><div>${text('history', 'h2')}${text('historyHint', 'p')}</div><button id="clear-history" class="quiet">${text('clearHistory')}</button></div><div class="panel"><ol id="history-list" class="history-list"></ol><p id="history-empty" class="empty" data-i18n="emptyHistory"></p></div></section>
       <section data-views="workspace" hidden><div class="section-heading"><div>${text('workspace', 'h2')}${text('workspaceHint', 'p')}</div><div class="row"><button id="open-playground">${text('playground')}</button><button id="choose-pane" class="primary">${text('chooseSite')}</button></div></div><div class="notice">${text('embedBody', 'p')}</div><div class="workspace"><p id="workspace-empty" class="empty" data-i18n="workspaceEmpty"></p><div id="panes" class="panes"></div></div></section>
       <section data-views="settings" hidden>
@@ -85,6 +89,7 @@ $('#app').innerHTML = `<div class="shell">
       <section data-views="diagnostics" hidden><div id="diagnostic-panel"></div></section>
       <section data-views="localFiles" hidden><div id="local-library-panel"></div></section>
       <section data-views="runtime" hidden><div class="section-heading"><div>${text('runtime', 'h2')}${text('runtimeRetained', 'p')}</div></div><div id="owned-runtime-host"></div></section>
+      <section data-views="runtimeLab" hidden><div class="section-heading"><div>${text('runtimeLab', 'h2')}${text('runtimeLabRetained', 'p')}</div><button data-home>${text('home')}</button></div>${text('runtimeLabLimit', 'p', 'class="notice"')}<div id="local-runtime-lab-recovery" class="notice" role="alert" hidden>${text('runtimeLabUnavailable', 'p')}<button id="retry-local-runtime-lab" hidden disabled>${text('runtimeLabRetry')}</button></div><div id="local-runtime-lab-host"></div></section>
       <footer>${text('footer')}<span><a href="${REPO}" target="_blank" rel="noopener noreferrer" data-i18n="source"></a> · ${text('footerScope')}</span></footer>
     </main>
   </div></div><button class="float-controls icon" id="float-top" aria-label="${esc(t('toTop'))}" hidden>↑</button><div id="toast" class="toast" role="status" hidden></div><dialog id="dialog"><form id="dialog-form"></form></dialog>`;
@@ -109,6 +114,7 @@ function navigate(next: View): void {
   $('#float-top').hidden = view !== 'workspace';
   if (view === 'settings') void readBattery();
   if (view === 'runtime') showOwnedRuntime();
+  if (view === 'runtimeLab') showLocalRuntimeLab();
   if (view === 'localFiles') void showLocalLibrary(); else localLibraryPanel?.hide();
   render();
 }
@@ -122,6 +128,39 @@ function showOwnedRuntime(): void {
   frame.allow = 'fullscreen; autoplay';
   frame.src = new URL(`/runtime/?lang=${store.state.settings.lang}&embedded=1`, location.origin).href;
   $('#owned-runtime-host').append(frame); ownedRuntime = frame;
+}
+
+function showLocalRuntimeLab(): void {
+  if (ownedRuntimeLab) return;
+  const frame = document.createElement('iframe'), language = store.state.settings.lang;
+  const destination = new URL(__LOCAL_RUNTIME_LAB_PATH__, location.origin);
+  const recovery = $('#local-runtime-lab-recovery'), retry = $<HTMLButtonElement>('#retry-local-runtime-lab');
+  ownedRuntimeLabState = 'loading'; recovery.hidden = true; retry.hidden = true; retry.disabled = true;
+  frame.id = 'local-runtime-lab'; frame.className = 'owned-runtime-frame';
+  frame.title = t('runtimeLab'); frame.referrerPolicy = 'no-referrer';
+  frame.sandbox.add('allow-scripts', 'allow-same-origin');
+  const failed = () => {
+    if (frame !== ownedRuntimeLab || ownedRuntimeLabState === 'ready') return;
+    ownedRuntimeLabState = 'failed'; recovery.hidden = false; retry.hidden = false; retry.disabled = false;
+  };
+  const initialLanguage = () => {
+    if (frame !== ownedRuntimeLab || ownedRuntimeLabState === 'ready') return;
+    try {
+      const childDocument = frame.contentDocument;
+      if (!childDocument || new URL(childDocument.URL).href !== destination.href) { failed(); return; }
+      const choice = childDocument.querySelector<HTMLSelectElement>('#language');
+      if (!choice || typeof choice.onchange !== 'function' || !childDocument.querySelector('#create') || !childDocument.querySelector('#status')) { failed(); return; }
+      // Use the qualified page's existing UI handler; its modules stay byte-exact.
+      // Only this first-open language is inherited. Later choices belong to the Lab.
+      choice.value = language; choice.dispatchEvent(new Event('change', { bubbles: true }));
+      ownedRuntimeLabState = 'ready'; recovery.hidden = true; retry.hidden = true; retry.disabled = true;
+      frame.removeEventListener('load', initialLanguage);
+      frame.removeEventListener('error', failed);
+    } catch { failed(); }
+  };
+  frame.addEventListener('load', initialLanguage); frame.addEventListener('error', failed);
+  frame.src = destination.href;
+  ownedRuntimeLab = frame; $('#local-runtime-lab-host').append(frame);
 }
 
 window.addEventListener('message', event => {
@@ -274,6 +313,7 @@ function applyPresentation(): void {
   document.documentElement.lang = lang;
   diagnosticPanel?.setLanguage(lang);
   localLibraryPanel?.setLanguage(lang);
+  if (ownedRuntimeLab) ownedRuntimeLab.title = t('runtimeLab');
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', resolved === 'dark' ? '#101118' : '#f4f3fa');
   document.querySelectorAll<HTMLElement>('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n as CopyKey); });
   $<HTMLInputElement>('#address').placeholder = t('addressPlaceholder');
@@ -444,6 +484,11 @@ $('#performance').addEventListener('change',event=>{
 });
 $('#open-playground').addEventListener('click',()=>requestPane(new URL(`/lab/?pane=${panes.size+1}`,location.origin).href,'Wut Playground',true));
 $('#open-owned-runtime').addEventListener('click',()=>navigate('runtime'));
+$('#open-local-runtime-lab').addEventListener('click',()=>navigate('runtimeLab'));
+$('#retry-local-runtime-lab').addEventListener('click',()=>{
+  if (ownedRuntimeLabState !== 'failed' || !ownedRuntimeLab) return;
+  ownedRuntimeLab.remove(); ownedRuntimeLab = null; ownedRuntimeLabState = 'idle'; showLocalRuntimeLab();
+});
 $('#choose-pane').addEventListener('click',choosePane);
 $('#float-top').addEventListener('click',()=>window.scrollTo({top:0,behavior:reducedEffects()?'instant':'smooth'}));
 $('#fullscreen').addEventListener('click',()=>{const action=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();void action.catch(()=>toast(t('fullscreenFailed')));});
