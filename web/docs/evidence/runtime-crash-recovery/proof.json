@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "status": "local-qualified-isolated-CI-not-yet-run",
+  "created": "2026-12-12T22:37:38.357915+00:00",
+  "branch": "feature/web-crash-recovery-ci",
+  "baseLocalCommit": "5741d48bb3b133c34c5bf0db8e99bd5105aae224",
+  "baseActualRemoteDocsHead": "31b0b62af9bb00d2a769b0e152a80a24c36ff1cb",
+  "functionalProductSource": "f99739f58ff2beb8272486852b834b27b738c433",
+  "productShell": "f1a18ac265fb3e88b4ef7626",
+  "productFiles": 54,
+  "productInventorySha256": "0d99b144a98d332aa0f7e1b17db11f3ef0d43906318c918488be5ce6d05c0d99",
+  "executedInputs": {
+    "tests/runtime-crash-recovery.mjs": "88f9a40f3be9ad61cd9090b97c39b0d4369a972e800ddef3991e9b3f92a12b6d",
+    "tests/runtime-crash-process.mjs": "7813038ee8a72baa784269c4cb3badd2526c51fdda7f6a8a5f824676f3e49a32",
+    "tests/local-runtime-support.mjs": "709c6ff431e30c431c22e8c564d3c99ea0d6897c8d1a0d7bb9857615d5d8cde8",
+    "package.json": "21ec7846d74c00d19b3dbd4dcc074aaafab0df9d29c1ea564e66a446059b42af",
+    "package-lock.json": "50b44f100c664363d055f62c5685649a278ad0d53e633e0e25acc803aa709957"
+  },
+  "isolatedWorkflowSha256": "b0c973cd8b8be8177b1c4ff5b751a6d8130fdd4b820e93ce286877ea8e089c08",
+  "originalAttempt": {
+    "status": "failed",
+    "assertions": 62,
+    "path": "history/first/report.json",
+    "sha256": "d3bb03c626b6b27b064f1554b557b500b8e1ff62d40d1ca8afa654134c82943c",
+    "actualSIGKILL": true,
+    "postCrashOPFSReadback": "not-reached; neither loss nor preservation established by this report"
+  },
+  "qualifiedAttempt": {
+    "status": "passed",
+    "assertions": 78,
+    "path": "qualified/report.json",
+    "sha256": "90c4f7ad7bbe38a2847aa7860397d6e3bf4ae8ae2be16daa79440079e6b098c2",
+    "started": "2026-12-12T22:36:11.066Z",
+    "finished": "2026-12-12T22:36:14.348Z",
+    "browserVersion": "151.0.7922.34",
+    "actualSIGKILL": true,
+    "nativePIDOwnershipValidated": true,
+    "nativeLibraryWriteCompletions": 4,
+    "nativeVFSStrictWriteCompletions": 3,
+    "OPFSMethod": "sync-access-handle",
+    "recoveredOwnedFileBytes": 256,
+    "recoveredOwnedFileSha256": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880",
+    "libraryRows": 2,
+    "restoredRuntimeState": "INACTIVE; no automatic Hello Worker",
+    "explicitNewHelloWorkerCount": 1,
+    "nativeWorkerTerminationCount": 1,
+    "postCrashAllNativeReadbacksExact": true,
+    "pageErrors": 0,
+    "offOriginProductRequests": 0,
+    "consoleErrors": 0,
+    "retainedNativeSandboxWarningsPerContext": 1,
+    "disposableProfilesRemoved": true
+  },
+  "readinessCorrection": "Test-only native HTMLFieldSetElement.disabled observation and exact selected-game identity. Qualified run actually observed loading:true/files0 then loading:false/files1. Original first run lacked that value, so no retrospective state is invented.",
+  "allRootLevelAttemptFilesIncluded": {
+    "history/first": [
+      "acknowledged-before-signal.json",
+      "actual-crash.json",
+      "after-crash-stderr.log",
+      "after-crash-stdout.log",
+      "before-crash-stderr.log",
+      "before-crash-stdout.log",
+      "committed-library.json",
+      "manifest.json",
+      "owned-save-input.bin",
+      "pre-crash-native-observations.json",
+      "pre-signal-native-identity.json",
+      "report.json",
+      "source-and-distribution.json"
+    ],
+    "qualified": [
+      "acknowledged-before-signal.json",
+      "actual-crash.json",
+      "after-crash-stderr.log",
+      "after-crash-stdout.log",
+      "before-crash-stderr.log",
+      "before-crash-stdout.log",
+      "committed-library.json",
+      "manifest.json",
+      "owned-save-input.bin",
+      "post-recovery-native-observations.json",
+      "pre-crash-native-observations.json",
+      "pre-signal-native-identity.json",
+      "recovered-native-data.json",
+      "recovered-opfs-file.json",
+      "recovered-vfs-metadata.json",
+      "report.json",
+      "source-and-distribution.json"
+    ]
+  },
+  "distributionCopies": "Raw reports bind all54 bytes; identical dist subdirectories excluded from this compact repository proof. CI artifacts will retain its actual distribution. Original local attempt trees remain intact.",
+  "limits": [
+    "Observed already-acknowledged owned data across one actual process crash per attempt, not power loss/OS reboot/hardware flush guarantee.",
+    "No uncommitted-write, external-game/login/cookie/socket or live heap restore coverage.",
+    "Linux desktop Chromium only; physical Safari/iOS/iPadOS not tested.",
+    "No OS-memory-pressure or performance benchmark; no duration-gate substitution.",
+    "Isolated CI not run yet; no release, deployment or main-branch change from this task."
+  ],
+  "rootReview": {
+    "path": "review/ROOT_REVIEW.json",
+    "sha256": "0be85d91e33a6ae922747617a19d549bc77a575d1c1c7ff4f3e92744dd8029e2"
+  }
+}
