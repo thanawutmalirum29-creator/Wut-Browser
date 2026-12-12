@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "version": "0.1.1",
+  "status": "passed_local_automated_scope",
+  "publicationStatus": "development_branch_not_deployed_or_released",
+  "createdUtc": "2026-12-12T17:51:50.978378+00:00",
+  "baseCommit": "0a8966cdf0056bbb87a609fc0d6285367a4e6320",
+  "branch": "feature/web-ios-pwa-v0.1.1",
+  "shellBuild": "78ff61a73b7fcaa82f10937a",
+  "sourceInputsSha256": "e66c407c6bbc3764c6e24a1c46fd37ae4c236c8d682c1cbee0e91348a07c7ea7",
+  "finalBuiltOutputMatchesEveryReportedDistHash": true,
+  "runtimeInputsMatchFrozenManifest": true,
+  "toolchain": {
+    "node": "v24.24.0",
+    "playwright": "1.62.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.2"
+  },
+  "suites": {
+    "storage": {
+      "status": "passed",
+      "casesPerEngine": 7,
+      "engines": [
+        "chromium",
+        "firefox"
+      ],
+      "sourceScope": "model.ts unchanged by final instruction-copy update"
+    },
+    "pwaLifecycle": {
+      "status": "passed",
+      "engines": [
+        "chromium",
+        "firefox"
+      ],
+      "sourceScope": "pwa.ts/install-context.ts/sw-source.js unchanged by final instruction-copy update",
+      "firefoxRoutedOffline": "failed_and_recorded",
+      "bothUnroutedOfflineAndStoppedOrigin": "passed"
+    },
+    "hosting": {
+      "status": "passed",
+      "assertions": 145,
+      "engines": [
+        "chromium",
+        "firefox"
+      ]
+    },
+    "product": {
+      "status": "passed",
+      "assertions": 124,
+      "engines": [
+        "chromium",
+        "firefox"
+      ]
+    },
+    "compatibility": {
+      "status": "passed",
+      "assertions": 237,
+      "engines": [
+        {
+          "name": "chromium",
+          "version": "151.0.7922.34",
+          "assertions": 72,
+          "status": "passed",
+          "opfs": "written",
+          "persistence": {
+            "status": "not_granted",
+            "observed": {
+              "estimateScope": "Browser-reported approximate origin usage/quota, rounded to MiB; not free disk space or guaranteed capacity",
+              "estimate": {
+                "usageMiB": 0,
+                "quotaMiB": 5120
+              },
+              "persisted": false,
+              "persistRequestAvailable": true
+            },
+            "scope": "Browser decision for this origin; users and the OS can still clear data. No install or future retention guarantee."
+          },
+          "protocolOffline": "passed",
+          "stoppedOriginOffline": true
+        },
+        {
+          "name": "firefox",
+          "version": "153.0",
+          "assertions": 76,
+          "status": "passed",
+          "opfs": "written",
+          "persistence": {
+            "status": "pending_browser_decision",
+            "observationWindowMs": 5000,
+            "reusedPendingRequest": false,
+            "scope": "The browser has not answered. Check its permission UI or run the read-only capability check later. No approval, denial or automatic retry is inferred."
+          },
+          "protocolOffline": "passed",
+          "stoppedOriginOffline": true
+        },
+        {
+          "name": "webkit",
+          "version": "26.5",
+          "assertions": 64,
+          "status": "passed",
+          "opfs": "unavailable",
+          "persistence": {
+            "status": "unavailable"
+          },
+          "protocolOffline": "navigation_failed",
+          "stoppedOriginOffline": true
+        }
+      ]
+    }
+  },
+  "limits": {
+    "physicalIPhone": "not_tested",
+    "physicalIPad": "not_tested",
+    "installedIOSPwa": "not_tested",
+    "macOSSafari": "not_tested",
+    "nativeInstallPrompt": "not_exercised",
+    "webKitScope": "Linux Playwright WPE26.5; not Apple Safari",
+    "gameCompatibility": "not_tested",
+    "webGLScope": "context creation/release only; no pixel or GPU performance test",
+    "wasm": "API exposed; strict CSP blocked the empty compile attempt in all3engines",
+    "wpeStorage": "IndexedDB passed; OPFS/estimate/persistence unavailable in this build",
+    "wpeOfflineToggle": "navigation failed; separate stopped-server control passed; cause not attributed"
+  },
+  "evidenceSafety": {
+    "onlyAllowlistedReportsAndOwnedScreenshots": true,
+    "browserProfilesIncluded": false,
+    "keysOrNssIncluded": false,
+    "publicGameRequestsInSuite": false,
+    "automaticTelemetry": false
+  },
+  "historicalFailures": {
+    "report": "historical-before-fix/pwa-compat-report.json",
+    "scope": "Earlier development output; Firefox persistence pending and WPE offline-toggle failure; not current acceptance"
+  }
+}

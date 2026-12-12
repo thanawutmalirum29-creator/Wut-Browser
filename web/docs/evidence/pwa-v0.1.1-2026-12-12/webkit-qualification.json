@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "startedUtc": "2026-12-12T17:35:35.596Z",
+  "method": "Official Playwright WebKit WPE headless binary with executablePath; owned disposable loopback context",
+  "physicalSafariOrIOS": false,
+  "securityBypassFlags": [],
+  "systemPackagesChanged": false,
+  "executable": "/workspace/scratch/42faeb953c7a/web-test-tools/browsers/webkit-2336/pw_run.sh",
+  "version": "26.5",
+  "httpStatus": 200,
+  "domClickObserved": true,
+  "pageErrors": [],
+  "offOriginRequests": [],
+  "finishedUtc": "2026-12-12T17:35:37.032Z"
+}

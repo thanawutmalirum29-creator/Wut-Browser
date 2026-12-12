@@ -1,0 +1,266 @@
+{
+  "schema": 1,
+  "scope": "Explicit reports/screenshots only; no profiles, cookies database, NSS or private keys",
+  "files": [
+    {
+      "path": "acceptance.json",
+      "bytes": 4510,
+      "sha256": "af7b7cc3460a6adec9c2034e49f0c022ce1d44b6fc54ce5e5002e2dd5ecd93b2"
+    },
+    {
+      "path": "browser/browser-report.json",
+      "bytes": 3757,
+      "sha256": "0e37b6608ae46072c5b778e659f6d377b2be31044993ea862f89a4fe39b5f25c"
+    },
+    {
+      "path": "browser/chromium-desktop-en-dark.png",
+      "bytes": 144541,
+      "sha256": "f2f7834a33156b5d9fea43fca9181043e7ab4d3085064d2fc918e93ba619303d"
+    },
+    {
+      "path": "browser/chromium-desktop-th-light.png",
+      "bytes": 134158,
+      "sha256": "8ad2290ee9ce4588110bb58e9acf2da38387982b6af43eb65421bd9d6199e3c3"
+    },
+    {
+      "path": "browser/chromium-landscape-844-th.png",
+      "bytes": 134963,
+      "sha256": "43d821d26c9567bf3a249594c91ad45fc82d1dc82b27898426070730cf43be4a"
+    },
+    {
+      "path": "browser/chromium-launcher-export.json",
+      "bytes": 993,
+      "sha256": "6770ceb2c2d65175c367b9a24bf8aaedf8c56f372d69f9744a6d2bd048c7c5d6"
+    },
+    {
+      "path": "browser/chromium-mobile-390-th.png",
+      "bytes": 122860,
+      "sha256": "9783450e8c20d96db99c1aaaf14894fd4bd55d90a350a0b676b2af34c9435531"
+    },
+    {
+      "path": "browser/chromium-split-view.png",
+      "bytes": 147986,
+      "sha256": "be45bef0ec9789b937da65b26b9ec401af8c2cdbb0b04ad56da3e8ff6e872f1a"
+    },
+    {
+      "path": "browser/chromium-tablet-1024-th.png",
+      "bytes": 142366,
+      "sha256": "df1c193efcc0e2bd1ec2c587d7510949186a3c142313a6c678ba891f56fd84ed"
+    },
+    {
+      "path": "browser/firefox-desktop-en-dark.png",
+      "bytes": 170810,
+      "sha256": "8459eb3a42be4b0e2913c3347c3040b70378122deff65e851e2b25fefb103031"
+    },
+    {
+      "path": "browser/firefox-desktop-th-light.png",
+      "bytes": 194127,
+      "sha256": "4f136415ffb49c6499e61309083e65d9a369acb3f7c1b46e39fe8c4142826adb"
+    },
+    {
+      "path": "browser/firefox-landscape-844-th.png",
+      "bytes": 188318,
+      "sha256": "b690633e9ac2a3f8b2609b60b20bb338958dbcb661c0d1e1fb730cfffb861d6d"
+    },
+    {
+      "path": "browser/firefox-launcher-export.json",
+      "bytes": 993,
+      "sha256": "1012e8d904758a4f42289817e3a67183c15ed803e495e517d4d6c54d2310cf44"
+    },
+    {
+      "path": "browser/firefox-mobile-390-th.png",
+      "bytes": 161310,
+      "sha256": "e43815dc9b9b752b4b7111e08714fd23680f3c6f29b97d1a96abd39a6dbfd7aa"
+    },
+    {
+      "path": "browser/firefox-split-view.png",
+      "bytes": 228276,
+      "sha256": "cb13b21444bb86e4796b02e1117f086ee8301de553a4a1fa82c6c604dcc1ccf7"
+    },
+    {
+      "path": "browser/firefox-tablet-1024-th.png",
+      "bytes": 190304,
+      "sha256": "317c0d1831918812d5ed5b23398f524a566d4c429a57309dc396324f472a587d"
+    },
+    {
+      "path": "built-output-tasks.json",
+      "bytes": 498,
+      "sha256": "5d8e96a8836fa434053cf20c625d5b0b9de3756aff62a6ea274ef0d5e0109de5"
+    },
+    {
+      "path": "compat/chromium-diagnostics-1024x1366.png",
+      "bytes": 258073,
+      "sha256": "83562bee030ef97b6ed6ae63b516125bc84969f0172c77d0885bc90721d62def"
+    },
+    {
+      "path": "compat/chromium-diagnostics-390x844.png",
+      "bytes": 194898,
+      "sha256": "1498c44d956c158dbd7b67e522ce164d018e501d02de69eabd028671fd3523e6"
+    },
+    {
+      "path": "compat/chromium-diagnostics-844x390.png",
+      "bytes": 208646,
+      "sha256": "71fdd55641c0a398a5fef0d17af9041c0cf1c64f30c7ab942c33d1225e80afd0"
+    },
+    {
+      "path": "compat/chromium-diagnostics-th.png",
+      "bytes": 188865,
+      "sha256": "c5efca14d1ddb12035c33196ebf18f620823d41ec8b091aa49b2c0185ce3e8e5"
+    },
+    {
+      "path": "compat/chromium-install-help-en.png",
+      "bytes": 253763,
+      "sha256": "8bb612794ac6027d485129ca358a871d87c0513b32cf89ef222da792d4dc3921"
+    },
+    {
+      "path": "compat/chromium-install-help-th.png",
+      "bytes": 212345,
+      "sha256": "c36a6664e636a4107cffe9316b7dce55d3c571a9a65da84b26b5c7185820b261"
+    },
+    {
+      "path": "compat/chromium-offline-diagnostics-th.png",
+      "bytes": 157853,
+      "sha256": "0aedce5e27e5f1d630c59d6d7aaf30e3580fc7e577f2c5f199621985a3dcfa9b"
+    },
+    {
+      "path": "compat/chromium-owner-report.json",
+      "bytes": 5158,
+      "sha256": "2a051b58524535e5e7e6e29c9538c93c672c0414c940947dd1965ae9f77a60f9"
+    },
+    {
+      "path": "compat/firefox-diagnostics-1024x1366.png",
+      "bytes": 304473,
+      "sha256": "8094a443e47609347fffa212ab2c3fff4d245d31bded22bd0fc1ef965c71f5a8"
+    },
+    {
+      "path": "compat/firefox-diagnostics-390x844.png",
+      "bytes": 219829,
+      "sha256": "93335287ff8422174ad2bb387a4bfc2852334010ec2a062422e28a212745bfde"
+    },
+    {
+      "path": "compat/firefox-diagnostics-844x390.png",
+      "bytes": 237471,
+      "sha256": "5b3373d1b1ac553d88cb1347b499680241039f92a9a6809964e8cf5fc04a6e78"
+    },
+    {
+      "path": "compat/firefox-diagnostics-th.png",
+      "bytes": 263950,
+      "sha256": "f77fdd72a382ffe5eeb77fff24a25990f1ecb8687813ca7511a2298611ad10f4"
+    },
+    {
+      "path": "compat/firefox-install-help-en.png",
+      "bytes": 285750,
+      "sha256": "687d31397effa435c03ddb73c8e25a4bfba3c3b4b4cce08b4314babae55fe83f"
+    },
+    {
+      "path": "compat/firefox-install-help-th.png",
+      "bytes": 308741,
+      "sha256": "08feeb5a57542588c5869e5bd334acb58bd5a0f20a6db1ecc76e69fd96529c16"
+    },
+    {
+      "path": "compat/firefox-offline-diagnostics-th.png",
+      "bytes": 228744,
+      "sha256": "b17589496375737dd4c1f7647f76f86f8e0493e195b1c0ef7ba75d5a333d32b4"
+    },
+    {
+      "path": "compat/firefox-owner-report.json",
+      "bytes": 5092,
+      "sha256": "89d028a64b2a27bb684d1a05fb4996abbab03cbfb8bc5a54143ba6a773ee4168"
+    },
+    {
+      "path": "compat/pwa-compat-report.json",
+      "bytes": 47540,
+      "sha256": "d8f3b4851396b69243787aae574dd48c974dea4072535d3247e57701967ba531"
+    },
+    {
+      "path": "compat/webkit-diagnostics-1024x1366.png",
+      "bytes": 293218,
+      "sha256": "ce49d57f11633ee60b780e1e1b2c40c1b18897c5c0936e06d7a9c04bd6e9e0b8"
+    },
+    {
+      "path": "compat/webkit-diagnostics-390x844.png",
+      "bytes": 226532,
+      "sha256": "57f4819116cc172449e48b5bcb227f8f2a9abdd0fdb5be1a2edbca93959fe962"
+    },
+    {
+      "path": "compat/webkit-diagnostics-844x390.png",
+      "bytes": 235175,
+      "sha256": "048ee22a340e0726cb73a21f6f3febff4a54d86a70a737eb0206253bda8fbd2d"
+    },
+    {
+      "path": "compat/webkit-diagnostics-th.png",
+      "bytes": 258023,
+      "sha256": "6ae53087de6778730fc173313300484d97a1cec393a8ac63c465a7d0aa15d944"
+    },
+    {
+      "path": "compat/webkit-install-help-en.png",
+      "bytes": 284054,
+      "sha256": "bd1ce4198c6b9cf319caa100177711eb18c08205f2c72a20b758edb8f1b493c3"
+    },
+    {
+      "path": "compat/webkit-install-help-th.png",
+      "bytes": 303447,
+      "sha256": "85d187ea0da3432f9dd0f172492b71223066f270551ca7f9d1dafdd9d8c79b78"
+    },
+    {
+      "path": "compat/webkit-offline-diagnostics-th.png",
+      "bytes": 224364,
+      "sha256": "da91cfe8b41b7af06f840ac9880a35a6c5c65b59b1a40af59273a7a93605a5a7"
+    },
+    {
+      "path": "compat/webkit-owner-report.json",
+      "bytes": 5156,
+      "sha256": "d39984b57ee3b38cb5359105aff929bc229d8591db9141068cd819e54883d97b"
+    },
+    {
+      "path": "historical-before-fix/firefox-failure.png",
+      "bytes": 259795,
+      "sha256": "c10290bdfd8242a7f5f4d7c31157f72227c115900ea1a59402904bba76290a90"
+    },
+    {
+      "path": "historical-before-fix/pwa-compat-report.json",
+      "bytes": 38449,
+      "sha256": "77b8e1927605e0e402ae7bfe6e4eec20df9a30b7358de162a6beaf18037e8521"
+    },
+    {
+      "path": "historical-before-fix/webkit-failure.png",
+      "bytes": 216094,
+      "sha256": "52e4f478a4ff335ea692aa65cf64658e259fea457a7936055d96f3e467f81d46"
+    },
+    {
+      "path": "hosting/hosting-report.json",
+      "bytes": 19225,
+      "sha256": "0b1fe58f1f87d0cb5f096672d6005bbd002980dbda6f7c9a6d484886b37793f0"
+    },
+    {
+      "path": "pwa/chromium-manual-update.png",
+      "bytes": 35953,
+      "sha256": "af820fb4b0455d30ccfb68a1949f3a44cd0ab1d6ecbc04fc99c61e823d76849b"
+    },
+    {
+      "path": "pwa/firefox-manual-update.png",
+      "bytes": 41490,
+      "sha256": "8bfc34f50637e6477ab4527bd7aefaf8af33f95b5b4269b0cf0ea1961d549176"
+    },
+    {
+      "path": "pwa/pwa-lifecycle-report.json",
+      "bytes": 43155,
+      "sha256": "5c2d7a0f70a80354f7f27f596c7c0b66633bbef67d4ad2439cb959bb9e601fa6"
+    },
+    {
+      "path": "runtime-inputs.json",
+      "bytes": 3507,
+      "sha256": "e66c407c6bbc3764c6e24a1c46fd37ae4c236c8d682c1cbee0e91348a07c7ea7"
+    },
+    {
+      "path": "storage/storage-report.json",
+      "bytes": 15811,
+      "sha256": "a223a0441b06156bcb3f0500489341b478e054b5ef00706f239bf8ef9865dee5"
+    },
+    {
+      "path": "webkit-qualification.json",
+      "bytes": 555,
+      "sha256": "32575c675f71663a7443ff263e85295ad1ac1073a85b5dbfb4bfa577baa36f6f"
+    }
+  ]
+}
