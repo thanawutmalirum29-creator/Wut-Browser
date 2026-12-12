@@ -19,6 +19,8 @@ data class DeviceMetrics(
     val thermalStatus: Int? = null,
     val thermalHeadroom: Double? = null,
     val thermalHeadroomSampledAtElapsedMs: Long? = null,
+    /** Native API35+ status-to-headroom thresholds; absent/partial/invalid maps use the fallback. */
+    val thermalHeadroomThresholds: Map<Int, Double>? = null,
 )
 
 data class AdaptivePerformanceState(
@@ -169,13 +171,22 @@ class PressureTracker(private val recoveryCooldownMs: Long = 45_000L) {
                 add(Signal(SignalDomain.THERMAL_STATUS, statusLevel, "Android thermal status pressure"))
             }
             if (headroom != null) {
+                // A sub-1.0 headroom does not identify the same throttling status on every
+                // device. Use the platform's complete calibration when available; never
+                // substitute an assumed value for a missing, sparse or invalid native map.
+                val thresholds = m.thermalHeadroomThresholds?.takeIf { values ->
+                    (1..3).all(values::containsKey) && values[3] == 1.0 &&
+                        values.keys.all { it in 1..6 } && values.values.all { it.isFinite() && it > 0 } &&
+                        values.toSortedMap().values.zipWithNext().all { (lower, higher) -> lower < higher }
+                }
                 val headroomLevel = when {
                     headroom >= 1.0 -> PressureLevel.CRITICAL
-                    headroom >= .8 -> PressureLevel.CONSTRAINED
-                    headroom >= .5 -> PressureLevel.ELEVATED
+                    headroom >= (thresholds?.get(2) ?: .8) -> PressureLevel.CONSTRAINED
+                    headroom >= (thresholds?.get(1) ?: .5) -> PressureLevel.ELEVATED
                     else -> PressureLevel.NORMAL
                 }
-                add(Signal(SignalDomain.THERMAL_HEADROOM, headroomLevel, "Android thermal headroom pressure"))
+                val basis = if (thresholds == null) "fallback thresholds" else "device thresholds"
+                add(Signal(SignalDomain.THERMAL_HEADROOM, headroomLevel, "Android thermal headroom pressure ($basis)"))
             }
             m.appCpuPercentOneCore?.takeIf { it.isFinite() && it >= 0 }?.let {
                 add(Signal(SignalDomain.CPU, if (it >= 160) PressureLevel.ELEVATED else PressureLevel.NORMAL, "High measured main-process CPU usage"))
