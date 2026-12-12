@@ -33,7 +33,7 @@
 
 Release workflow ต้องตรวจ full-suite ของ source commit เดียวกับที่เผยแพร่, Network scenarios เดิม, UI ไทย/อังกฤษ, 2/4/8 independent/shared populations, Cookies/localStorage/IndexedDB/CacheStorage/Service Worker, synthetic login/logout, popup sharing, scoped clear และ profile lifecycle
 
-งานเพิ่มก่อนเผยแพร่ต้องผ่านทั้ง API35 และ API37: native `window.opener`/`postMessage`, ปิด popup ด้วยเว็บ/Android Back/ปุ่มกลับเว็บเดิมโดยรักษา WebView และ document เดิม, ยกเลิกและยอมรับคำเตือนทรัพยากรจากปุ่มจริง, picker เต็มจอสองแบบพร้อมการจำ/กู้คืนตัวเลือก และการฉีด touch events จริงสองนิ้ว/แตะสองครั้งโดยไม่มี JavaScript ป้องกัน zoom ใน fixture การทดสอบ metadata บันทึกและกู้คืน 65 คู่ Tab/Profile ไม่ใช่การอ้างว่าเปิดเกมพร้อมกัน 65 เกม
+งานเพิ่มก่อนเผยแพร่ต้องผ่านทั้ง API35 และ API37: native `window.opener`/`postMessage`, ปิด popup ด้วยเว็บ/Android Back/ปุ่มกลับเว็บเดิมโดยรักษา WebView และ document เดิม, ยกเลิกและยอมรับคำเตือนทรัพยากรจากปุ่มจริง, picker เต็มจอสองแบบพร้อมการจำ/กู้คืนตัวเลือก โดยผู้ใช้ยกเลิกฟีเจอร์ปิดซูมเมื่อ 13 ธันวาคม 2026 จึงคืนพฤติกรรม WebView เดิมและนำเฉพาะข้อทดสอบปิดซูมออก การทดสอบ metadata บันทึกและกู้คืน 65 คู่ Tab/Profile ไม่ใช่การอ้างว่าเปิดเกมพร้อมกัน 65 เกม
 
 Google fallback ตรวจด้วย HTTPS redirect ที่ควบคุมเองและหน้าต่างคำอธิบายของแอป ไม่ใช่การเข้าสู่บัญชี Google จริง เมื่อเว็บไซต์ไม่อนุญาต embedded login แอปเปิดหน้าเกมต้นทางในเบราว์เซอร์ระบบให้ผู้ใช้เข้าสู่ระบบและเล่นต่อที่นั่น ไม่มีการคัดลอก Cookies หรือ OAuth callback กลับเข้า WebView
 
