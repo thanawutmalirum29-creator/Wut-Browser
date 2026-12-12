@@ -27,6 +27,7 @@ export interface OwnedPresentationPolicy {
 }
 export const OWNED_PRESENTATION_LIMITS = Object.freeze({
   windowMs: 2000, maxSamples: 180, assessmentIntervalMs: 250, minimumSamples: 12,
+  sparsePressureMinimumSamples: 3, sparsePressureMinimumWindowMs: 1000,
   pressureHoldMs: 2000, recoveryHoldMs: 8000, discontinuityMs: 5000,
   referenceBudgetMs: 1000 / 30,
   pressureRafGapMs: 45, pressureDrawingMs: 20,
@@ -81,10 +82,17 @@ export function createOwnedPresentationPolicy(input: OwnedDeviceHints = readOwne
     const raf = samples.flatMap(sample => sample.raf === null ? [] : [sample.raf]);
     const draw = samples.flatMap(sample => sample.draw === null ? [] : [sample.draw]);
     measured = { rafGapP90Ms: percentile90(raf), drawDurationP90Ms: percentile90(draw), rafSamples: raf.length, drawingSamples: draw.length };
-    if (mode !== 'auto' || !liveInstances || samples.length < OWNED_PRESENTATION_LIMITS.minimumSamples) { pressureSince = null; recoverySince = null; return; }
+    const denseWindow = samples.length >= OWNED_PRESENTATION_LIMITS.minimumSamples;
+    // Severe native callback slowdown can leave fewer than 12 samples in 2 s.
+    // Only pressure may use this path: multiple measured slow gaps must span
+    // real observed time. A single stall, unknown gap or mixed window cannot.
+    const sparsePressureWindow = samples.length >= OWNED_PRESENTATION_LIMITS.sparsePressureMinimumSamples &&
+      samples.at(-1)!.at - samples[0]!.at >= OWNED_PRESENTATION_LIMITS.sparsePressureMinimumWindowMs &&
+      raf.length === samples.length && raf.every(gap => gap > OWNED_PRESENTATION_LIMITS.pressureRafGapMs);
+    if (mode !== 'auto' || !liveInstances || !denseWindow && !sparsePressureWindow) { pressureSince = null; recoverySince = null; return; }
     const pressure = measured.rafGapP90Ms !== null && measured.rafGapP90Ms > OWNED_PRESENTATION_LIMITS.pressureRafGapMs ||
       measured.drawDurationP90Ms !== null && measured.drawDurationP90Ms > OWNED_PRESENTATION_LIMITS.pressureDrawingMs;
-    const recovery = raf.length >= 8 && draw.length >= 4 && measured.rafGapP90Ms !== null && measured.drawDurationP90Ms !== null &&
+    const recovery = denseWindow && raf.length >= 8 && draw.length >= 4 && measured.rafGapP90Ms !== null && measured.drawDurationP90Ms !== null &&
       measured.rafGapP90Ms <= OWNED_PRESENTATION_LIMITS.recoveryRafGapMs && measured.drawDurationP90Ms <= OWNED_PRESENTATION_LIMITS.recoveryDrawingMs;
     if (pressure) {
       recoverySince = null; pressureSince ??= now;
