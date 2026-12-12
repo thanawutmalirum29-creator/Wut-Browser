@@ -310,6 +310,7 @@ class SessionStore(context: Context) {
             put("customResidentCap", snapshot.settings.customResidentCap.coerceIn(1, 16))
             put("reduceBrowserEffects", snapshot.settings.reduceBrowserEffects)
             put("prefer60HzDisplay", snapshot.settings.prefer60HzDisplay)
+            put("fullscreenMode", snapshot.settings.fullscreenMode.name)
             put("network", JSONObject().apply {
                 put("mode", snapshot.settings.network.mode.name)
                 put("proxyHost", snapshot.settings.network.proxyHost)
@@ -418,6 +419,8 @@ class SessionStore(context: Context) {
                 customResidentCap = settings.optInt("customResidentCap", 4).coerceIn(1, 16),
                 reduceBrowserEffects = settings.optBoolean("reduceBrowserEffects"),
                 prefer60HzDisplay = settings.optBoolean("prefer60HzDisplay"),
+                fullscreenMode = FullscreenMode.entries.firstOrNull { it.name == settings.optString("fullscreenMode") }
+                    ?: FullscreenMode.ASK,
                 network = network),
             selectedTabId = json.optString("selected").takeIf { selected -> parsedTabs.any { it.id == selected } }
                 ?: parsedTabs.firstOrNull()?.id, profileOperations = parsedOperations)

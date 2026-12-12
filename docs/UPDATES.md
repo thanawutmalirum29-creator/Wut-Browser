@@ -13,7 +13,7 @@ Wut Browser checks the public GitHub repository `thanawutmalirum29-creator/Wut-B
 7. Immediately before installation, recheck cached file digest and package/signature metadata. Share only that file through FileProvider, with a temporary URI read grant.
 8. Android's package installer verifies the APK itself and obtains the user's installation approval. The app does not grant itself permission to install unknown applications.
 
-The updater preserves profile and session data by updating the same package in place. It never uninstalls, clears app data, rotates the encryption key or deletes profile directories as part of updating. Android may stop the app process during installation, so live WebSocket connections and JavaScript state cannot survive an app replacement. Persisted profile storage and browser metadata should survive; verify this with the upgrade test described below.
+The updater uses an in-place update of the same package to retain existing app and profile data. It never uninstalls, clears app data, rotates the encryption key or deletes profile directories as part of updating. Android may stop the app process during installation, so live WebSocket connections and JavaScript state cannot survive an app replacement. Persisted profile storage and browser metadata require the separate upgrade proofs described below; their results apply to the tested provider and recorded conditions.
 
 ## Signing key setup
 
@@ -34,17 +34,55 @@ Run **Signed Android release** with the requested version tag. If the tag alread
 
 The ordinary CI workflow uploads a clearly labelled debug APK as a short-lived artifact. Android debug keystores are not a long-term distribution identity; debug APKs built on different machines may be signed differently. Users who install a debug preview cannot upgrade in place to a release signed with a different key. Keep test-only installations distinct from any supported release distribution and explicitly document the APK's signing identity in release notes.
 
-## v0.1.2 release gate
+## Reviewed publication contract
 
-The current workflow requires `tag=v0.1.2`, `prerelease=true`, and `evidence_run_id` from a successful **full** `Android build and device tests` run for the exact dispatch source commit. It reads the named artifact and checks the actual JUnit cases, all 12 critical network scenarios, same-source upgrade, and unmodified published-source v0.1.1 migration. A green targeted migration-only run or a run from a different SHA is insufficient. Run full CI again after a merge changes the release SHA.
+This section describes the reviewed v0.1.3 release configuration. It is a publication requirement, not evidence that a release has been published. Consult the tagged [GitHub Releases](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases), their attached verification files, and [TEST_RESULTS.md](TEST_RESULTS.md) for executed outcomes.
 
-Before publication, the workflow downloads the existing v0.1.1 production APK, verifies its pinned bytes, checks both actual APK packages/versions/certificates, and tests `adb install -r` on a fresh disposable Android emulator. The signed upgrade test uses the bundled fixture UI to seed and read cookies, localStorage, IndexedDB and CacheStorage across a baseline process restart and the actual production update. It refuses an emulator that already contains Wut rather than removing an existing installation. No debug bridge, test certificate trust or copied game credentials are involved.
+| Item | Reviewed value |
+| --- | --- |
+| Requested tag/channel | `v0.1.3`, with `prerelease=true`; the workflow rejects a stable-channel claim |
+| Candidate package/version | `dev.wut.browser`, `0.1.3`, versionCode `4`, non-debuggable universal APK |
+| Published production baseline | [v0.1.2](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.2), versionCode `3`, asset `wut-browser-0.1.2.apk` |
+| Published-source baseline | `a3e712cb0b453e82c5f61dc9fef2f998c54c7012` |
+| Baseline APK SHA-256 | `622d40651975e0f5c47f76d9e0f65f0fbf8d234166b10541db29984aaa7e1d91` |
+| Required production certificate SHA-256 | `ed720ec7c91be313ee8ea4bc401e82aa1229abacd2353de7ebea0f49164aed71` |
 
-The workflow appends observed source/run/test counts/checksums to its Release Notes after all gates pass. Public evidence files and controlled-fixture screenshots accompany the APK. Failure artifacts are retained even if publication is blocked. The private signing file is removed before the emulator step and is never part of an uploaded directory.
+### Exact-source CI and both device lanes
 
-For a later version, update the reviewed baseline tag/source/APK digest, expected version transition, migration assertions, and corresponding release gates together. Preserve the existing production signer; never relax an equality or replace a failing migration assertion merely to publish. The v0.1.2 guard intentionally refuses an unreviewed later tag or stable-channel claim.
+Merge the reviewed source, then run the full **Android build and device tests** workflow for that exact `main` commit. Supply its run ID as `evidence_run_id` to **Signed Android release**. The verifier requires a completed successful run from this repository's `ci.yml`, a `push` or `workflow_dispatch` event, the exact release source SHA, and successful `build`, `device-tests`, and `device-tests-api35-regression` jobs. A PR's synthetic merge run, a different commit, a targeted migration-only run, or a lone successful device job cannot satisfy this gate. Any change to the release source SHA requires matching full CI evidence, including a documentation-only change.
 
-## v0.1.0 limitations
+The verifier reads the actual JSON and JUnit results and inventories test methods from the checked-out source. It requires both unexpired artifacts and checks their source identity. A green status alone does not replace the evidence checks:
+
+- **Canonical API37.0/google_apis/x86_64:** full source inventory, all 12 critical network scenarios, rendered English/Thai menu/network/profile controls, and actual `MULTI_PROFILE` plus `DELETE_BROWSING_DATA` capability. Critical independent-profile and native-operation cases must pass without skips. The six shared/independent 2/4/8-tab populations require actual resident views, five persistent store readbacks, fresh Service Worker challenge responses, tab-local SessionStorage, preserved live documents, and measured main-process memory. Synthetic login/logout, user-gesture popup sharing, retained-profile lifecycle and resource protection have separate assertions. Scoped clear must complete twice with a durable checkpoint before success, while unrelated data remains intact.
+- **Focused API35/google_apis/x86_64:** the selected regression inventory must agree with the source and JUnit output, including every focused independent-session case in the current source, profile route changes, storage and English/Thai UI. Its smaller scope excludes the 2/4/8 matrix. Unsupported native profile operations may be explicitly skipped only with matching capability evidence; an allowed renderer-termination skip is also reported. These skips do not count as native-clear success.
+
+Both lanes additionally require the three actual GamingControls UI cases and their ten hierarchy/screenshot pairs: fullscreen choice/cancellation/remembering and restoration, resource-warning cancellation/acceptance, and popup return/external-login explanation. The independent popup contract requires native opener/postMessage, window.close, Android Back, durable child mapping, a popup above 32 saved metadata rows, and an owned HTTPS redirect to the browser-only Google destination. The owner cancelled the disable-zoom feature on 13 December 2026; natural WebView zoom behavior is restored, and the associated no-zoom assertions are no longer release gates. Historical failed runs remain recorded in PROJECT_STATUS.md. Adaptive evidence independently verifies both fullscreen modes, preserved live documents, per-request admission and persisted choice. A real Google account, a completed external-browser sign-in, and transfer of browser cookies are not covered or claimed.
+
+The encrypted SessionStore case restores 65 tab/profile mappings in each fullscreen preference and verifies missing/future preference migration. This is metadata persistence, not 65 simultaneously running games. The eight-profile upgrade also preserves the remembered fullscreen value across its fresh-process and code-5 phases.
+
+The canonical sequence is full suite at code 4, independent-profile upgrade 4→5, published-source migration 3→4, then ordinary same-source upgrade 4→5. The preserved code-4 app, test APK and metadata must be restored byte-for-byte for the later phases; no downgrade is used.
+
+| Persistence proof | Required observations |
+| --- | --- |
+| Eight independent profiles, same source, code 4→5 | Seed, fresh-process preflight and `adb install -r` verification in three observed processes; eight exact native profile IDs and distinct five-store markers; one retained closed profile reopened; original app metadata preserved; the exact pending deletion completed; an unregistered native profile left intact. Source manifests and the seed checkpoint must match, and readback must not reseed storage. |
+| Published v0.1.2 source, code 3→4 | Unmodified baseline production and test sources at the pinned commit; baseline seed/preflight and candidate verification; matching Cookies, localStorage, IndexedDB and CacheStorage markers; eight restored tabs and encrypted metadata; candidate network mode `SYSTEM`. |
+| Ordinary same-source, code 4→5 | Separate seed/preflight/update tests and matching four-store markers before and after the version increment. |
+
+These debug-instrumentation proofs establish the recorded settled fixture behavior and metadata preservation. They do not establish production signing continuity, survival of a JavaScript heap or live connection, or a real game's authenticated session.
+
+### Separate production-signed UI update
+
+Before publication, the workflow downloads the published v0.1.2 APK and verifies the pinned bytes. It checks both APKs' actual package IDs, versions, non-debuggable status and exact production certificate. It builds/tests/lints the signed candidate and verifies that test-only network trust and private fixture keys are absent from the production app.
+
+A fresh disposable API35 emulator then installs the published production APK, seeds the bundled Default-profile fixture through the UI, performs a separate baseline process-restart preflight, and runs `adb install -r` with the signed v0.1.3/code 4 candidate. It must restore the selected fixture tab and all four Cookies/localStorage/IndexedDB/CacheStorage markers. The harness refuses an existing Wut installation and verifies no default network before the first launch. It installs no instrumentation APK, reads no app-private data, enables no WebView debugging, and adds no TLS trust exception. A shell-owned accessibility helper requires fresh captures and fresh readback after restart/update; screenshots provide visual context, while the complete four-value check comes from the current accessible UI response and saved hierarchy.
+
+The signed fixture is allowed 35 seconds of live settle time and 5 seconds in the background before the preflight stop; the conditions are recorded in the result. This is not immediate-crash durability, Service Worker isolation, physical-device testing, or gameplay continuity. Those scopes must not be inferred from the four-store production gate.
+
+After every gate passes, the workflow appends the observed source/run/test counts, checksums, matching certificate and signed-update result to Release Notes. It attaches machine-readable evidence, controlled-fixture captures and build reports to the release. Failure artifacts are retained when publication is blocked. The private signing file is removed before the emulator step and is never part of an uploaded directory.
+
+For another version, review the tag/channel guard, baseline source and APK digest, expected version transitions, fixture assertions and evidence validators together. Preserve the production signer and all data-preservation assertions. The reviewed v0.1.3 gate intentionally rejects an unreviewed later tag or a stable-channel claim. The source of truth is [release.yml](../.github/workflows/release.yml), [verify-release-evidence.py](../scripts/verify-release-evidence.py), [profile_evidence.py](../scripts/profile_evidence.py), [verify-release-version.py](../scripts/verify-release-version.py) and [signed-upgrade-smoke.py](../scripts/signed-upgrade-smoke.py).
+
+## Update limitations
 
 - Signing-key rotation is intentionally rejected by the in-app verifier. Supporting rotation needs a separately tested signing-lineage policy; accepting any unrelated certificate is unsafe.
 - A SHA-256 digest is an integrity check against repository metadata. It does not replace APK signing or Android's final package verification.

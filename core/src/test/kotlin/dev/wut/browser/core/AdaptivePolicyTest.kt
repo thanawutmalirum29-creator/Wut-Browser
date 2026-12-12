@@ -22,6 +22,7 @@ class AdaptivePolicyTest {
         assertTrue(BrowserTab(url = TEST_URL, isGame = true).isGame)
         assertEquals("th", BrowserSettings().language)
         assertEquals(PerformanceMode.AUTO, BrowserSettings().performanceMode)
+        assertEquals(FullscreenMode.ASK, BrowserSettings().fullscreenMode)
     }
 
     @Test fun `critical pressure may reclaim ordinary pinned preferences but never a game or visible tab`() {
@@ -86,6 +87,49 @@ class AdaptivePolicyTest {
         assertTrue(ResourcePolicy.planAdaptive(tabs, emptySet(), custom, normal, 100_000, resumableIds = emptySet()).isEmpty())
         assertTrue(ResourcePolicy.planAdaptive(tabs, emptySet(), custom, normal.copy(pressure = PressureLevel.ELEVATED), 100_000,
             resumableIds = resumable).isEmpty())
+    }
+
+    @Test fun `low RAM auto and eco reduce UI work and pause only ordinary idle pages`() {
+        val small = PressureTracker().update(DeviceMetrics(totalMemoryBytes = 2L * 1024 * 1024 * 1024))
+        val reportedLowRam = PressureTracker().update(DeviceMetrics(
+            totalMemoryBytes = 8L * 1024 * 1024 * 1024, isLowRamDevice = true))
+        val threeGiB = PressureTracker().update(DeviceMetrics(totalMemoryBytes = 3L * 1024 * 1024 * 1024))
+        val auto = BrowserSettings()
+        assertEquals(1, ResourcePolicy.residentCap(auto, small))
+        assertTrue(ResourcePolicy.guidance(auto, small).reduceBrowserEffects)
+        assertTrue(ResourcePolicy.lightweight(auto, small))
+        assertTrue("Android's low-RAM classification also selects the conservative path",
+            ResourcePolicy.lightweight(auto, reportedLowRam))
+        assertEquals(1, ResourcePolicy.residentCap(auto, reportedLowRam))
+        assertFalse("The measured-memory threshold is below three GiB", ResourcePolicy.lightweight(auto, threeGiB))
+        assertFalse(ResourcePolicy.lightweight(auto, normal))
+        assertEquals(1, ResourcePolicy.residentCap(auto.copy(performanceMode = PerformanceMode.ECO), normal))
+        val tabs = listOf(ordinary("game").copy(isGame = true), ordinary("page"))
+        assertTrue(ResourcePolicy.planAdaptive(tabs, emptySet(), auto, small, 14_999, approvedResidents = 2).isEmpty())
+        val action = ResourcePolicy.planAdaptive(tabs, emptySet(), auto, small, 15_000, approvedResidents = 2).single()
+        assertEquals("page", action.tabId)
+        assertEquals(TabLifecycle.Suspended, action.target)
+    }
+
+    @Test fun `acceptance keeps extra tabs live under normal conditions until pressure warrants reclaim`() {
+        val tabs = (1..33).map { ordinary("page-$it") }.mapIndexed { index, tab ->
+            when (index) {
+                0 -> tab.copy(isGame = true)
+                1 -> tab.copy(state = TabLifecycle.Active)
+                else -> tab
+            }
+        }
+        val visible = setOf("page-3")
+        val one = custom.copy(customResidentCap = 1)
+        assertTrue(ResourcePolicy.planAdaptive(tabs, visible, one, normal, 90_000, approvedResidents = 33).isEmpty())
+        for (pressure in listOf(PressureLevel.ELEVATED, PressureLevel.CONSTRAINED, PressureLevel.CRITICAL)) {
+            val decision = ResourcePolicy.planAdaptive(tabs, visible, one, normal.copy(pressure = pressure),
+                90_000, approvedResidents = 33).single()
+            assertEquals("Pressure may reclaim only the first ordinary unprotected resident", "page-4", decision.tabId)
+            assertEquals(TabLifecycle.Unloaded, decision.target)
+            assertTrue(ResourcePolicy.planAdaptive(tabs.take(3), visible, one, normal.copy(pressure = pressure),
+                90_000, approvedResidents = 33).isEmpty())
+        }
     }
 
     @Test fun `guidance clamps custom requests under measured pressure and only adjusts browser effects`() {

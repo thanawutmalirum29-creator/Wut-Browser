@@ -17,6 +17,9 @@ interface BrowserHost {
         callback.invoke(origin, false, false)
     }
     fun onExternalNavigation(url: String) {}
+    /** Offer the originating site's public start page in an external browser. No OAuth URL,
+     * cookie, token, or window.opener relationship is transferred to that separate session. */
+    fun onBrowserSignIn(tabId: String, startUrl: String) {}
     fun onShowCustomView(view: View, callback: WebChromeClient.CustomViewCallback) { callback.onCustomViewHidden() }
     fun onHideCustomView() {}
 }

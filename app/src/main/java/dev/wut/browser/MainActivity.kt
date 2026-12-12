@@ -20,6 +20,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.browser.customtabs.CustomTabsClient
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,6 +30,8 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
+import dev.wut.browser.core.FullscreenMode
+import dev.wut.browser.core.ResourcePolicy
 import dev.wut.browser.core.PressureLevel
 import dev.wut.browser.core.NetworkSnapshot
 import dev.wut.browser.core.NetworkDiagnosticState
@@ -48,6 +51,8 @@ class MainActivity : ComponentActivity(), BrowserHost {
     var networkSnapshot by mutableStateOf(NetworkSnapshot()); private set
     var networkDiagnosticState by mutableStateOf(NetworkDiagnosticState()); private set
     var gaming by mutableStateOf(false)
+    var fullscreenPicker by mutableStateOf(false); private set
+    var fullscreenTabs by mutableStateOf(false); private set
     var closeRequested by mutableStateOf<String?>(null)
     var customView by mutableStateOf<View?>(null); private set
     var monitorVisible = false
@@ -83,6 +88,7 @@ class MainActivity : ComponentActivity(), BrowserHost {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         gaming = savedInstanceState?.getBoolean("wutGaming", false) ?: false
+        fullscreenTabs = savedInstanceState?.getBoolean("wutFullscreenTabs", false) ?: false
         engine = BrowserEngine(this, SessionStore(this))
         engine.host = this
         diagnostics = DiagnosticsSampler(this)
@@ -99,6 +105,7 @@ class MainActivity : ComponentActivity(), BrowserHost {
 
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putBoolean("wutGaming", gaming)
+        outState.putBoolean("wutFullscreenTabs", fullscreenTabs)
         super.onSaveInstanceState(outState)
     }
 
@@ -146,7 +153,8 @@ class MainActivity : ComponentActivity(), BrowserHost {
         else controller.show(WindowInsetsCompat.Type.systemBars())
         if (engine.settings.keepScreenOn && full) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        val request60Hz = engine.settings.prefer60HzDisplay || engine.adaptiveState.pressure >= PressureLevel.CONSTRAINED
+        val request60Hz = engine.settings.prefer60HzDisplay || engine.adaptiveState.pressure >= PressureLevel.CONSTRAINED ||
+            ResourcePolicy.lightweight(engine.settings, engine.adaptiveState)
         val preferredRate = if (request60Hz) 60f else 0f
         if (window.attributes.preferredRefreshRate != preferredRate) {
             window.attributes = window.attributes.apply { preferredRefreshRate = preferredRate }
@@ -156,6 +164,26 @@ class MainActivity : ComponentActivity(), BrowserHost {
             "landscape" -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
             else -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         }
+    }
+
+    fun requestFullscreen() {
+        val mode = engine.settings.fullscreenMode
+        if (mode == FullscreenMode.ASK) fullscreenPicker = true else chooseFullscreen(mode)
+    }
+
+    fun chooseFullscreen(mode: FullscreenMode, remember: Boolean = false) {
+        require(mode != FullscreenMode.ASK)
+        fullscreenPicker = false
+        fullscreenTabs = mode == FullscreenMode.WITH_TABS
+        if (remember) engine.updateSettings(engine.settings.copy(fullscreenMode = mode))
+        if (customView == null) gaming = true
+        applyWindowPreferences()
+    }
+
+    fun leaveFullscreen() {
+        fullscreenPicker = false
+        gaming = false
+        onHideCustomView()
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
@@ -168,9 +196,12 @@ class MainActivity : ComponentActivity(), BrowserHost {
                 KeyEvent.KEYCODE_R -> { engine.selectedId?.let { engine.reload(it) }; return true }
             }
         }
-        if (keyCode == KeyEvent.KEYCODE_F11) { gaming = !gaming; return true }
+        if (keyCode == KeyEvent.KEYCODE_F11) {
+            if (gaming || customView != null) leaveFullscreen() else requestFullscreen()
+            return true
+        }
         if (keyCode == KeyEvent.KEYCODE_ESCAPE && (gaming || customView != null)) {
-            gaming = false; onHideCustomView(); return true
+            leaveFullscreen(); return true
         }
         return super.onKeyDown(keyCode, event)
     }
@@ -288,23 +319,40 @@ class MainActivity : ComponentActivity(), BrowserHost {
     }
 
     fun openExternal(url: String) = onExternalNavigation(url)
-    override fun onExternalNavigation(url: String) {
+    override fun onExternalNavigation(url: String) = confirmExternal(url)
+
+    override fun onBrowserSignIn(tabId: String, startUrl: String) {
+        if (tabId in engine.visibleIds && engine.signInStart(tabId) == startUrl) confirmExternal(startUrl, tabId)
+    }
+
+    private fun confirmExternal(url: String, signInTab: String? = null) {
         val uri = runCatching { Uri.parse(url) }.getOrNull() ?: return
         if (uri.scheme !in setOf("https", "mailto", "tel", "market")) {
             onMessage(tr("This external link is not supported.", "ไม่รองรับลิงก์ภายนอกนี้")); return
         }
         val label = uri.host ?: uri.scheme ?: ""
-        val dialog = AlertDialog.Builder(this).setTitle(tr("Open outside Wut Browser?", "เปิดนอก Wut Browser หรือไม่?"))
-            .setMessage(label + "\n\n" + tr(
-                "External sign-in uses the system browser. Its login is not automatically transferred to a Wut profile. Use the site's email sign-in when available, or continue playing in the external browser.",
-                "การเข้าสู่ระบบภายนอกใช้เบราว์เซอร์ระบบ และไม่ย้ายการล็อกอินกลับสู่โปรไฟล์ Wut อัตโนมัติ ใช้ล็อกอินอีเมลของเว็บไซต์เมื่อรองรับ หรือเล่นต่อในเบราว์เซอร์ภายนอก"))
-            .setNegativeButton(tr("Cancel", "ยกเลิก"), null)
-            .setPositiveButton(tr("Open", "เปิด")) { _, _ ->
+        val title = if (signInTab != null) tr("Sign in with Google", "เข้าสู่ระบบด้วย Google")
+            else tr("Open outside Wut Browser?", "เปิดนอก Wut Browser หรือไม่?")
+        val explanation = if (signInTab != null) tr(
+            "Open the game in your browser, then tap Google there and continue playing in that window. Close it to return to the original tab. Browser sign-in stays separate from Wut profiles. Your browser uses its own network settings; Wut's proxy setting does not apply there. To play inside Wut, use another sign-in method supported by the game.",
+            "เปิดหน้าเกมในเบราว์เซอร์ระบบ แล้วกด Google อีกครั้งเพื่อเข้าสู่ระบบและเล่นต่อในหน้าต่างนั้น ปิดหน้าต่างเพื่อกลับแท็บเดิมใน Wut บัญชีที่ล็อกอินจะอยู่ในเบราว์เซอร์ระบบ เบราว์เซอร์ระบบใช้การตั้งค่าเครือข่ายของตัวเอง การตั้งค่าพร็อกซีของ Wut ไม่ได้ใช้กับหน้าต่างนั้น หากต้องการเล่นใน Wut ให้เลือกวิธีอื่นที่เกมรองรับ")
+        else tr("The external app uses its own session and network settings.",
+            "แอปภายนอกใช้เซสชันและการตั้งค่าเครือข่ายของตัวเอง")
+        val dialog = AlertDialog.Builder(this).setTitle(title)
+            .setMessage(label + "\n\n" + explanation)
+            .setNegativeButton(if (signInTab != null) tr("Back to game", "กลับเกม") else tr("Cancel", "ยกเลิก"), null)
+            .setPositiveButton(if (signInTab != null) tr("Open game", "เปิดหน้าเกม") else tr("Open", "เปิด")) { _, _ ->
                 engine.prepareForExternalNavigation {
                     if (isFinishing || isDestroyed) return@prepareForExternalNavigation
+                    if (signInTab != null && (!engine.networkReady || signInTab !in engine.visibleIds ||
+                            engine.signInStart(signInTab) != url || !lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)))
+                        return@prepareForExternalNavigation
                     runCatching {
-                        if (uri.scheme == "https") CustomTabsIntent.Builder().build().launchUrl(this, uri)
-                        else startActivity(Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE))
+                        if (uri.scheme == "https") {
+                            val browser = CustomTabsIntent.Builder().setShowTitle(true).build()
+                            if (signInTab != null) CustomTabsClient.getPackageName(this, null)?.let { browser.intent.setPackage(it) }
+                            browser.launchUrl(this, uri)
+                        } else startActivity(Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE))
                     }.onFailure { onMessage(tr("No app can open this link.", "ไม่มีแอปที่เปิดลิงก์นี้ได้")) }
                 }
             }.create()
@@ -316,9 +364,11 @@ class MainActivity : ComponentActivity(), BrowserHost {
     override fun onShowCustomView(view: View, callback: WebChromeClient.CustomViewCallback) {
         if (customView != null) { callback.onCustomViewHidden(); return }
         customView = view; customCallback = callback
+        if (!gaming) requestFullscreen()
         applyWindowPreferences()
     }
     override fun onHideCustomView() {
+        fullscreenPicker = false
         val callback = customCallback
         customCallback = null
         (customView?.parent as? android.view.ViewGroup)?.removeView(customView)

@@ -1,6 +1,7 @@
 package dev.wut.browser
 
 import android.content.Context
+import android.graphics.Rect
 import android.os.Process
 import android.os.SystemClock
 import androidx.test.core.app.ActivityScenario
@@ -14,12 +15,14 @@ import androidx.webkit.WebViewCompat
 import dev.wut.browser.core.*
 import dev.wut.browser.data.SessionStore
 import dev.wut.browser.engine.BrowserEngine
+import dev.wut.browser.engine.BrowserHost
 import dev.wut.browser.fixtures.LocalProfileFixture
 import dev.wut.browser.fixtures.ProfileProcessMetrics
 import java.io.File
 import java.util.UUID
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 import org.json.JSONArray
 import org.json.JSONObject
@@ -112,7 +115,12 @@ class IndependentSessionDeviceTest {
                         val budget = engine.resourceGuidance.maxVisiblePanes
                         engine.setVisibleTabs(ids.take(requested))
                         val gated = requested > before.size && requested > budget
-                        if (gated) assertEquals(before, engine.visibleIds)
+                        if (gated) {
+                            assertEquals(before, engine.visibleIds)
+                            assertEquals(requested, engine.tabWarning?.panes)
+                            engine.respondToTabWarning(false)
+                            assertEquals(before, engine.visibleIds)
+                        }
                         else assertEquals(ids.take(requested).toSet(), engine.visibleIds)
                         panes.put(JSONObject().put("requested", requested).put("observed", engine.visibleIds.size)
                             .put("measuredPaneBudget", budget).put("expansionGated", gated))
@@ -196,6 +204,83 @@ class IndependentSessionDeviceTest {
         }
     }
 
+    private fun verifyGoogleReturnWithManyTabs(opener: String, server: LocalProfileFixture, device: UiDevice): JSONObject {
+        val document = js(opener, "window.profileDocumentId")
+        val original = main { engine.webView(opener) }
+        val expectedProfile = profile(opener)
+        val saved = main {
+            engine.updateSettings(engine.settings.copy(customResidentCap = 8))
+            List(30) { engine.addTab(TEST_URL, profileId = DEFAULT_PROFILE, select = false) }
+        }
+        waitFor("32 saved tabs, only two live views") {
+            main { engine.tabs.size == 32 && engine.pendingTabIds.isEmpty() && engine.webViewCount == 2 }
+        }
+        assertTrue(main { saved.all { engine.webView(it) == null } })
+        val durable = SessionStore(context).load()
+        assertTrue(saved.all { id -> durable.tabs.any { it.id == id && it.profileId == DEFAULT_PROFILE } })
+        tapOwnedPopup(device)
+        waitFor("Popup allowed despite 32 tab records") { main { engine.tabs.any { it.openerTabId == opener } } }
+        val popup = main { engine.tabs.single { it.openerTabId == opener }.id }
+        waitFor("Large tab-list popup reached mapping and resource decision") {
+            main { popup !in engine.pendingTabIds && (engine.tabWarning != null || engine.webView(popup) != null) }
+        }
+        val additionalWarning = main { engine.tabWarning?.let {
+            assertTrue(it.popup)
+            JSONObject().put("requested", it.requested).put("recommended", it.recommended)
+                .also { engine.respondToTabWarning(true) }
+        } }
+        ready(popup)
+        assertEquals(expectedProfile, profile(popup))
+        assertEquals(33, main { engine.tabs.size })
+        assertEquals(3, main { engine.webViewCount })
+        val before = read(opener)
+        // Follow an actual owned HTTPS 302. Production WebViewClient must intercept the Google
+        // destination and return to the opener. No Google account or external browser is used.
+        val previousHost = main { engine.host }
+        val handoff = AtomicReference<Pair<String, String>>()
+        val handoffCount = AtomicInteger()
+        val unexpectedExternal = AtomicReference<String?>()
+        try {
+            main {
+                engine.host = object : BrowserHost {
+                    override fun onBrowserSignIn(tabId: String, startUrl: String) {
+                        handoffCount.incrementAndGet()
+                        handoff.set(tabId to startUrl)
+                    }
+                    override fun onExternalNavigation(url: String) { unexpectedExternal.set(url) }
+                }
+                assertTrue(engine.navigate(popup, server.googleRedirectUrl))
+            }
+            waitFor("Only the original site's public start URL is offered") { handoff.get() != null }
+            assertEquals(opener to server.baseUrl + "/", handoff.get())
+            assertEquals(1, handoffCount.get())
+            assertNull("Never detach an authorization URL from its original browsing context", unexpectedExternal.get())
+            assertEquals(1, server.evidence().getInt("googleRedirectResponses"))
+            assertEquals(opener, main { engine.selectedId })
+            assertNull(main { engine.tab(popup) })
+            assertSame(original, main { engine.webView(opener) })
+            assertEquals(document, js(opener, "window.profileDocumentId"))
+            assertEquals(expectedProfile, profile(opener))
+            val after = read(opener)
+            assertStored(after, before.getString("cookie"))
+            assertEquals(before.getString("session"), after.getString("session"))
+            capture(device, "independent-popup-google-return")
+            return JSONObject().put("manySavedTabs", JSONObject()
+                .put("savedTabCountBefore", 32).put("savedTabCountWithPopup", 33)
+                .put("residentViewsBefore", 2).put("residentViewsWithPopup", 3)
+                .put("metadataOnlyTabs", saved.size).put("allMetadataMappingsDurable", true)
+                .put("popupNativeProfileId", expectedProfile).put("additionalWarning", additionalWarning ?: JSONObject.NULL))
+                .put("externalGoogleFallback", JSONObject().put("trigger", "owned_https_302")
+                    .put("redirectUrl", server.googleRedirectUrl).put("authorizationDestination", server.googleAuthorizationUrl)
+                    .put("redirectResponses", 1).put("handoffCount", handoffCount.get())
+                    .put("handoffTabId", handoff.get().first).put("handoffStartUrl", handoff.get().second)
+                    .put("detachedAuthorizationUrlOffered", false).put("sameOpenerViewAndDocument", true)
+                    .put("openerNativeProfileId", expectedProfile).put("readback", after)
+                    .put("realGoogleLoginTested", false).put("externalBrowserLaunched", false)
+                    .put("cookieTransferClaimed", false))
+        } finally { main { engine.host = previousHost } }
+    }
+
     @Test fun userGesturePopupSharesItsOpenerProfileAndKeepsTheRetainedLocation() {
         assertTrue("Owned HTTPS fixture trust must be explicitly opted in", BuildConfig.WUT_NETWORK_FIXTURES)
         record("popup_profile_sharing", JSONObject().put("status", "running"))
@@ -218,21 +303,67 @@ class IndependentSessionDeviceTest {
                 }
                 val openerView = main { requireNotNull(engine.webView(opener)) }
                 val openerDocument = js(opener, "window.profileDocumentId")
+                // Simulate a single-view phone without allocating dozens of live renderers.
+                main { engine.updateSettings(engine.settings.copy(customResidentCap = 1)) }
+                val messageNonce = "owned-popup-message-${UUID.randomUUID()}"
+                js(opener, """
+                    window.receivedPopupMessages = [];
+                    window.addEventListener('message', event => {
+                        if (event.data && event.data.kind === 'owned-popup-complete') {
+                            window.receivedPopupMessages.push({nonce:event.data.nonce, origin:event.origin,
+                                sourceMatches:event.source === window.__ownedPopup});
+                        }
+                    })
+                """.trimIndent())
                 val retainedBefore = main { engine.profiles.single { it.id == profileId } }
                 assertEquals(server.pageUrl, retainedBefore.lastUrl)
                 val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
-                val selector = By.pkg(context.packageName).text("Open owned popup")
-                waitFor("Actual owned HTML button is visible") { device.findObject(selector)?.visibleBounds?.let { it.width() > 0 && it.height() > 0 } == true }
-                val control = requireNotNull(device.findObject(selector))
-                val bounds = control.visibleBounds
-                device.dumpWindowHierarchy(File(context.filesDir, "independent-popup-before.xml"))
-                assertTrue(device.takeScreenshot(File(context.filesDir, "independent-popup-before.png")))
-                control.click() // Native UI tap supplies the real browser user gesture; no JavaScript click() shortcut.
+                capture(device, "independent-popup-before")
+                val residentBefore = main { engine.webViewCount }
+                val bounds = tapOwnedPopup(device)
+                waitFor("Canceled request is durably recorded before the warning") {
+                    main { engine.tabs.any { it.openerTabId == opener && it.id !in engine.pendingTabIds } && engine.tabWarning?.popup == true }
+                }
+                val canceled = main { engine.tabs.single { it.openerTabId == opener }.id }
+                val risk = main {
+                    val warning = requireNotNull(engine.tabWarning)
+                    assertEquals(opener, engine.selectedId)
+                    assertNull(engine.webView(canceled))
+                    assertEquals(residentBefore + 1, warning.requested)
+                    JSONObject().put("requested", warning.requested).put("recommended", warning.recommended)
+                        .put("residentViewsBefore", residentBefore).put("noNativeChildBeforeDecision", true)
+                }
+                capture(device, "independent-popup-warning")
+                main { engine.respondToTabWarning(false) }
+                waitFor("Cancel removes only the unadmitted popup") { main { engine.tab(canceled) == null && engine.tabWarning == null } }
+                assertSame(openerView, main { engine.webView(opener) })
+                assertEquals(openerDocument, js(opener, "window.profileDocumentId"))
+                assertEquals(residentBefore, main { engine.webViewCount })
+                assertEquals(opener, main { engine.selectedId })
+                risk.put("cancelPreservedOpener", true).put("canceledPopupTabId", canceled)
+
+                tapOwnedPopup(device) // A new native user gesture must work after rejecting transport.
                 waitFor("Browser accepted one owned popup linked to the opener") {
                     main { engine.tabs.count { it.openerTabId == opener } == 1 }
                 }
                 val popup = main { engine.tabs.single { it.openerTabId == opener }.id }
+                waitFor("Prompt before exceeding the resident budget") { main { engine.tabWarning?.popup == true } }
+                val mappingBeforeAccept = SessionStore(context).load().tabs.single { it.id == popup }
+                assertEquals(profileId, mappingBeforeAccept.profileId)
+                assertEquals(opener, mappingBeforeAccept.openerTabId)
+                main {
+                    assertEquals(opener, engine.selectedId)
+                    assertNull(engine.webView(popup))
+                    engine.respondToTabWarning(true)
+                }
                 ready(popup)
+                main {
+                    assertEquals(popup, engine.selectedId)
+                }
+                assertEquals(residentBefore + 1, main { engine.webViewCount })
+                risk.put("acceptedPopupTabId", popup).put("residentViewsAfterAccept", main { engine.webViewCount })
+                    .put("acceptAdmittedAfterDurableMapping", true).put("mappingObservedBeforeAccept", true)
+                    .put("separateRequestAfterCancel", true)
                 val popupUrl = server.pageUrl + "?popup=owned"
                 waitFor("Popup navigation and distinct page title completed") {
                     main { engine.tab(popup)?.url == popupUrl && engine.tab(popup)?.title == "Owned independent-session popup" }
@@ -255,10 +386,18 @@ class IndependentSessionDeviceTest {
                 val savedPopup = SessionStore(context).load().tabs.single { it.id == popup }
                 assertEquals(profileId, savedPopup.profileId)
                 assertEquals(opener, savedPopup.openerTabId)
-                device.dumpWindowHierarchy(File(context.filesDir, "independent-popup-open.xml"))
-                assertTrue(device.takeScreenshot(File(context.filesDir, "independent-popup-open.png")))
+                capture(device, "independent-popup-open")
+                assertEquals("true", js(popup, "window.opener !== null && !window.opener.closed"))
+                js(popup, "window.opener.postMessage({kind:'owned-popup-complete',nonce:${JSONObject.quote(messageNonce)}}, location.origin)")
+                waitFor("The original opener received the actual window message") { js(opener, "window.receivedPopupMessages.length === 1") == "true" }
+                val receipt = JSONObject(js(opener, "window.receivedPopupMessages[0]"))
+                assertEquals(messageNonce, receipt.getString("nonce"))
+                assertEquals(server.baseUrl, receipt.getString("origin"))
+                assertTrue(receipt.getBoolean("sourceMatches"))
                 main { requireNotNull(engine.webView(popup)).evaluateJavascript("window.close()", null) }
-                waitFor("Owned popup close removed only its tab") { main { engine.tab(popup) == null } }
+                waitFor("Owned popup close restored the original tab") {
+                    main { engine.tab(popup) == null && engine.selectedId == opener && engine.visibleIds == setOf(opener) }
+                }
                 assertSame(openerView, main { engine.webView(opener) })
                 assertEquals(openerDocument, js(opener, "window.profileDocumentId"))
                 val openerAfter = read(opener)
@@ -268,7 +407,39 @@ class IndependentSessionDeviceTest {
                 assertEquals(retainedBefore.lastUrl, retainedAfter.lastUrl)
                 assertEquals(retainedBefore.lastTitle, retainedAfter.lastTitle)
                 assertEquals(retainedBefore.lastUserTitle, retainedAfter.lastUserTitle)
+                main { engine.updateSettings(engine.settings.copy(customResidentCap = 8)) }
+                tapOwnedPopup(device)
+                waitFor("A separate popup is available for the UI Back path") { main { engine.tabs.any { it.openerTabId == opener } } }
+                val backPopup = main { engine.tabs.single { it.openerTabId == opener }.id }
+                ready(backPopup)
+                assertEquals(profileId, profile(backPopup))
+                val backLabel = main { if (engine.settings.language == "th") "กลับเว็บเดิม" else "Back to site" }
+                waitFor("Popup is attached and its Back controls are rendered") {
+                    main { engine.selectedId == backPopup && engine.webView(backPopup)?.isShown == true } &&
+                        device.hasObject(By.pkg(context.packageName).text(backLabel))
+                }
+                assertFalse("First popup document has no previous page", main { requireNotNull(engine.webView(backPopup)).canGoBack() })
+                assertTrue("Real Android Back key accepted", device.pressBack())
+                waitFor("UI Back closes the popup and selects its original opener") {
+                    main { engine.tab(backPopup) == null && engine.selectedId == opener && engine.visibleIds == setOf(opener) }
+                }
+                assertSame(openerView, main { engine.webView(opener) })
+                assertEquals(openerDocument, js(opener, "window.profileDocumentId"))
+                assertEquals(profileId, profile(opener))
+                val backRead = read(opener)
+                assertStored(backRead, marker)
+                assertAuth(call(opener, "window.profileFixture.whoami()"), account)
+                capture(device, "independent-popup-back")
+                val extra = verifyGoogleReturnWithManyTabs(opener, server, device)
+                assertAuth(call(opener, "window.profileFixture.whoami()"), account)
+                extra.getJSONObject("externalGoogleFallback").put("existingHttpOnlyAccountRetained", true)
                 record("popup_profile_sharing", JSONObject().put("status", "passed").put("openerTabId", opener)
+                    .put("openerReceivedMessage", true).put("syntheticGoogleReturnWith32SavedTabs", true)
+                    .put("riskWarning", risk).put("messageExchange", receipt.put("deliveryCount", 1).put("windowCloseReturnedToOpener", true))
+                    .put("uiBack", JSONObject().put("popupTabId", backPopup).put("gesture", "UiDevice.pressBack")
+                        .put("nativeProfileId", profileId).put("sameOpenerViewAndDocument", true).put("selectedOpener", true).put("readback", backRead))
+                    .put("manySavedTabs", extra.getJSONObject("manySavedTabs"))
+                    .put("externalGoogleFallback", extra.getJSONObject("externalGoogleFallback"))
                     .put("popupTabId", popup).put("openerProfileId", profileId).put("popupNativeProfileId", popupNativeProfileId)
                     .put("realUserGesture", true).put("gestureMethod", "UiAutomator visible HTML button tap")
                     .put("tapBounds", JSONArray(listOf(bounds.left, bounds.top, bounds.right, bounds.bottom)))
@@ -277,8 +448,8 @@ class IndependentSessionDeviceTest {
                     .put("retainedUrlDuringPopup", retainedDuring.lastUrl).put("retainedUrlAfterClose", retainedAfter.lastUrl)
                     .put("retainedTitleAndLabelUnchanged", true).put("popupAuthShared", true)
                     .put("tabLocalSessionChangesSeparate", true).put("popupClosedOpenerViewAndDocumentRetained", true)
-                    .put("captures", JSONArray(listOf("files/independent-popup-before.xml", "files/independent-popup-before.png",
-                        "files/independent-popup-open.xml", "files/independent-popup-open.png")))
+                    .put("captures", JSONArray(listOf("before", "open", "warning", "back", "google-return")
+                        .flatMap { name -> listOf("files/independent-popup-$name.xml", "files/independent-popup-$name.png") }))
                     .put("server", server.evidence()))
             }
         } finally { configuration.waitForIdleTimeout = originalIdleTimeout }
@@ -415,6 +586,21 @@ class IndependentSessionDeviceTest {
         assertTrue("Tab creation accepted", id.isNotEmpty())
         ready(id)
         return id
+    }
+
+    private fun tapOwnedPopup(device: UiDevice): Rect {
+        val selector = By.pkg(context.packageName).text("Open owned popup")
+        waitFor("Actual owned HTML button is visible") {
+            device.findObject(selector)?.visibleBounds?.let { it.width() > 0 && it.height() > 0 } == true
+        }
+        val bounds = requireNotNull(device.findObject(selector)).visibleBounds
+        assertTrue("Native tap supplies a real browser user gesture", device.click(bounds.centerX(), bounds.centerY()))
+        return bounds
+    }
+
+    private fun capture(device: UiDevice, name: String) {
+        device.dumpWindowHierarchy(File(context.filesDir, "$name.xml"))
+        assertTrue(device.takeScreenshot(File(context.filesDir, "$name.png")))
     }
 
     private fun profile(id: String): String = main {

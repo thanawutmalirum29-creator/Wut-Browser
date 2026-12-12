@@ -9,6 +9,7 @@ const val TEST_URL = "https://appassets.androidplatform.net/test/index.html"
 
 enum class TabLifecycle { Active, Background, Suspended, Unloaded, Disconnected }
 enum class PerformanceMode { AUTO, ECO, BALANCED, PERFORMANCE, CUSTOM }
+enum class FullscreenMode { ASK, PLAIN, WITH_TABS }
 enum class AudioState { UNKNOWN, MUTED }
 
 /** Safe default for the first supported game; other games can be marked explicitly by the user. */
@@ -83,6 +84,7 @@ data class BrowserSettings(
     val reduceBrowserEffects: Boolean = false,
     val prefer60HzDisplay: Boolean = false,
     val network: NetworkSettings = NetworkSettings(),
+    val fullscreenMode: FullscreenMode = FullscreenMode.ASK,
 )
 
 data class BrowserSnapshot(

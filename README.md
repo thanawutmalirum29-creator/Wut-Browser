@@ -10,6 +10,14 @@ The first target game is **Wolvesville**. The starting address is [`https://www.
 
 [Releases and APK downloads](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases) · [Build and device test runs](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions) · [Test results](docs/TEST_RESULTS.md) · [Known limitations](docs/LIMITATIONS.md)
 
+## เล่นเกมใน v0.1.3
+
+- กด **โหมดเกม** แล้วเลือก **เต็มจอปกติ** หรือ **เต็มจอพร้อมแถบแท็บ** แถบด้านบนเลื่อนซ้ายขวาได้ แตะเพื่อสลับเกม กดค้างเพื่อจัดการแท็บ เลือก **จำตัวเลือกนี้** หรือไปที่ **เมนู → ตั้งค่าและอัปเดต → เต็มจอ** เพื่อเปลี่ยนหรือกลับมาถามทุกครั้ง
+- การซูมและการสัมผัสหลายจุดใช้พฤติกรรมปกติของเว็บไซต์และ Android WebView ตามคำสั่งยกเลิกฟีเจอร์ปิดซูม
+- ป๊อปอัปใช้โปรไฟล์เดียวกับแท็บที่เปิดมา กด **กลับเว็บเดิม** หากเว็บไม่ปิดหน้าต่างให้เอง การปิดเองยกเลิกขั้นตอนที่ยังไม่เสร็จ
+- หาก Google ไม่รับการล็อกอินใน WebView ให้เลือก **เปิดหน้าเกม** แล้วกด Google ใหม่ในเบราว์เซอร์ระบบ หรือเริ่มที่ **เมนู → เปิดเกมเพื่อล็อกอิน Google** ตั้งแต่แรก เมื่อปิดหน้าต่างจะกลับแท็บเดิมใน Wut การล็อกอินอยู่ในเบราว์เซอร์ระบบเท่านั้น หากต้องการเล่นใน Wut ให้ใช้ช่องทางที่เกมรองรับใน WebView
+- เมื่อเปิดเกินจำนวนแนะนำ กด **ยอมรับความเสี่ยงและเปิด** เพื่อโหลดต่อได้ การอนุมัติใช้กับคำขอนั้นครั้งเดียว แท็บที่บันทึกแต่ยังไม่โหลดไม่ใช้ WebView หากหน่วยความจำไม่พอ Android อาจปิดเกมหรือแอปได้
+
 ## โหมดเครือข่าย
 
 รุ่น 0.1.2 ต่อจาก v0.1.1 ที่เผยแพร่แล้ว เพิ่ม **เมนู → เครือข่ายและตรวจการเชื่อมต่อ** ค่าเริ่มต้นทำตาม Android รวมถึง VPN และ Proxy ของระบบ เมื่อ WebView รองรับ สามารถใช้ HTTP Proxy ที่ผู้ดูแลเครือข่ายอนุญาตได้กับทุกแท็บและทุกโปรไฟล์ การตรวจ DNS/TCP/TLS ทำเมื่อกดตรวจครั้งละหนึ่งงาน มีเวลาและขนาดข้อมูลจำกัด ตัวเลขเวลาเป็นผลของการตรวจ ไม่ใช่ ping เกม
@@ -28,8 +36,8 @@ The first target game is **Wolvesville**. The starting address is [`https://www.
 2. เปิด Wut Browser เพื่อเข้าหน้าเล่น Wolvesville ใช้ช่องทางเข้าสู่ระบบที่เว็บไซต์รองรับ การเข้าสู่ระบบผ่านเบราว์เซอร์ภายนอกจะไม่ย้ายคุกกี้กลับเข้าโปรไฟล์ Wut โดยอัตโนมัติ
 3. กด **+** เพื่อเปิดแท็บใหม่ กดค้างบนแท็บเพื่อทำสำเนา ปักหมุด ย้าย เปลี่ยนโปรไฟล์ หรือจัดการทรัพยากร
 4. แท็บใหม่ใช้โปรไฟล์อิสระเป็นค่าเริ่มต้นเมื่อ WebView รองรับ เปิด **เมนู → โปรไฟล์เบราว์เซอร์** เพื่อตั้งชื่อ เปิดโปรไฟล์ที่ปิดเก็บไว้ หรือล้าง/ลบเฉพาะโปรไฟล์ การปิดแท็บเก็บข้อมูลโปรไฟล์ไว้; หน้าต่างย่อยของเว็บไซต์ใช้โปรไฟล์ของแท็บต้นทาง หากไม่รองรับ แอปแสดงข้อจำกัดและให้เลือก Default ร่วมกันโดยตรง
-5. ใช้ **แบ่งหน้าจอ** เพื่อเลือกสองแท็บ หรือสี่แท็บบนจอใหญ่ที่ผ่านเงื่อนไขหน่วยความจำ ลากตัวแบ่งเพื่อปรับขนาด แตะหน้าต่างเพื่อเลือกควบคุม
-6. เข้า **โหมดเกม** เพื่อซ่อนเครื่องมือ ลากปุ่ม **W** เพื่อย้ายตำแหน่ง และแตะเพื่อกลับสู่เบราว์เซอร์ ปัดแถบเล็กด้านล่างเพื่อสลับแท็บ
+5. ใช้ **แบ่งหน้าจอ** เพื่อเลือกสองแท็บ หรือสี่แท็บบนจอใหญ่ ลากตัวแบ่งเพื่อปรับขนาด แตะหน้าต่างเพื่อเลือกควบคุม
+6. เลือก **เต็มจอปกติ** เพื่อซ่อนเครื่องมือ ลากปุ่ม **W** เพื่อย้ายตำแหน่ง และแตะเพื่อกลับสู่เบราว์เซอร์ ปัดแถบเล็กด้านล่างเพื่อสลับแท็บ
 
 สำหรับการทดสอบหลายแท็บ ให้ใช้ **เมนู → เปิดเว็บทดสอบในเครื่อง** ซึ่งไม่ส่งโหลดไปยังเซิร์ฟเวอร์เกม ห้ามใช้หลายแท็บหรือหลายโปรไฟล์เพื่อสมรู้ร่วมคิดหรือฝ่าฝืนกฎของเกม
 
@@ -44,7 +52,7 @@ The first target game is **Wolvesville**. The starting address is [`https://www.
 | Tabs | Multiple live WebViews; switching and resizing reuse existing instances; duplicate, pin, reorder, close protection, last-session metadata and navigation-history restoration |
 | Profiles | Independent new tabs behind `MULTI_PROFILE`; durable tab/profile mapping; rename and reopen retained profiles; intentional same-profile/popup sharing; scoped clearing and exact pending deletion with honest capability gating |
 | Split view | Two panes on phones/tablets; four panes on qualifying large screens; draggable proportions, pane focus, tab selection and expand-to-single-pane |
-| Gaming mode | Compact movable return control, optional screen-awake setting, orientation preference, bottom-handle tab gesture and keyboard shortcuts |
+| Gaming mode | Full screen with a scrollable tab strip or a floating return control, remembered mode, screen-awake setting, orientation and keyboard shortcuts |
 | Resources | Active / Background / Suspended / Unloaded / Disconnected states, five resource modes with AUTO default, thermal/RAM adaptation, lazy resident views, protected game tabs and explicit renderer recovery |
 | Diagnostics | Measured main-process RAM/CPU, available system RAM, thermal/battery state, WebView budgets, tab-state counts, UI callback cadence, WebView version and renderer events |
 | Updates | User-initiated GitHub release check, APK download, digest/package/version/signer checks and Android's installation confirmation |
@@ -85,12 +93,15 @@ The `-r` option requests an in-place update. Android requires a compatible signi
 The bundled lab uses `WebViewAssetLoader` at `https://appassets.androidplatform.net/test/index.html`; this address is served inside the app. Stress tests must use it instead of a public game server.
 
 ```sh
-./gradlew :app:assembleDebugAndroidTest :app:connectedDebugAndroidTest
-# Collect device/provider information, test results, measurements and upgrade evidence:
+# On a fresh disposable API37.0/google_apis/x86_64 emulator with the pinned CI provider:
 bash scripts/device-tests.sh
+# Separately, on a fresh disposable API35/google_apis/x86_64 emulator:
+bash scripts/api35-regression-tests.sh
 ```
 
-The device suite covers tab counts of 1/2/4/8, 100 switches at each count, document/WebView identity, supported profile storage isolation and clearing, resize/orientation/lifecycle transitions, renderer termination and recovery, secure persistence, and an in-place upgrade fixture. Feature-dependent tests can be skipped on unsupported providers. A listed test or a successful build is not evidence that a device test passed.
+These harnesses build their explicitly opted-in local HTTPS fixtures, record device/provider provenance and validate machine-readable evidence. Use the CI image and job configuration in [ci.yml](.github/workflows/ci.yml). Do not run the full harness on a personal installation: after completed evidence is collected, its published-source migration boundary resets only the two disposable Wut test packages. There is no uninstall, data clear or downgrade between the seed/preflight/update phases of an individual preservation proof.
+
+The canonical suite requires real Multi-Profile and scoped-clear capability and covers shared/independent 2/4/8 resident WebViews, live-document identity, all five persistent stores, trusted multi-touch, popup transport/return, visible fullscreen and resource-warning controls, 65 encrypted tab/profile metadata records, localization, network security and three distinct upgrade proofs. The separate older-provider lane reports unsupported scoped operations explicitly. A listed test, successful compilation or an allowed capability skip is not evidence that its device behavior passed. Real Google login and real-game compatibility are outside the owned fixture's acceptance claims.
 
 See [TEST_PLAN.md](docs/TEST_PLAN.md) for precise acceptance checks and [TEST_RESULTS.md](docs/TEST_RESULTS.md) for the recorded execution outcomes. Physical-device gaming performance, network recovery and long-duration leak analysis require their own evidence.
 

@@ -1,6 +1,112 @@
 # Wut Browser — สถานะและเอกสารรับช่วงงาน
 
-อัปเดต: 12 ธันวาคม 2026 (Asia/Bangkok)
+อัปเดต: 13 ธันวาคม 2026 (Asia/Bangkok)
+
+## สถานะล่าสุด — 13 ธันวาคม 2026 (Asia/Bangkok)
+
+### Checkpoint ก่อน full CI รอบใหม่
+
+Native candidate ที่ตรวจ Build แล้วคือ local `eba01453e87bee0847137fef1e07efabf969a7c6` ส่งขึ้น PR #5 หลัง run เดิมจบครบทุกงานโดยไม่มีการยกเลิก ส่วน README และ Release Notes แก้ข้อความเก่าที่เคยอ้างปิดซูมให้ตรงกับ source จริงแล้ว การเปลี่ยนเอกสารนี้ไม่เปลี่ยน 66 native build inputs ของ v5 และไม่ใช้แทนผล device CI
+
+Web/PWA แยก branch ต่อเนื่อง: ชุด compatibility ล่าสุดผ่าน237 assertions (Chromium72, Firefox76, WPE64 และ shared25), product124, hosting145, storage7เคสต่อ Chromium/Firefox และ manual lifecycle ทั้งสองengineผ่าน รายงานก่อนหน้า224เป็น checkpoint ประวัติ ไม่ใช่ผลสุดท้าย Local VFS ผ่าน413 assertions ก่อนพบ startup/versionchange race ใน peer review จึงกำลังแก้และทดสอบซ้ำ ยังไม่เชื่อม UI/เผยแพร่ Runtime เกมตัวอย่างที่โครงการสร้างเองผ่าน108 assertions หลังแก้การวาดจริงของ WebGL และพิสูจน์เปิด Worker/Wasm จาก cache ขณะหยุด server จริง ยังไม่ใช่ APK runtime หรือผลเกมบุคคลที่สาม ผลทั้งหมดนี้ไม่แทน Safari/iPhone/iPad จริงซึ่งยัง Not Tested
+
+### เปลี่ยนขอบเขตตามคำสั่งเจ้าของ: ยกเลิกฟีเจอร์ปิดซูม
+
+เจ้าของยกเลิกการปิด Pinch/Double-tap Zoom และสั่งนำเฉพาะข้อทดสอบปิดซูมออก ให้ WebView ทำงานตามธรรมชาติ จึงคืนการตั้งค่าเดิมจาก main `f3cee8715914a42a774ac03c24bd3c1167dd433f`: `builtInZoomControls=true`, `displayZoomControls=false`, ไม่ override `setSupportZoom` และไม่มีการส่ง disabled policy ซ้ำเมื่อหน้า commit การรักษา multitouch ใช้การส่ง input ปกติของ WebView ไม่มีการดัก gesture/ฉีด JavaScript/แก้ viewport ของเกม
+
+- นำเฉพาะ test `disabledWebViewZoomPreservesTwoPointerGameInput`, fixture/helpers ที่ใช้เฉพาะ test นี้, zoom evidence contract และ assertion ว่า settings/scale ต้องปิดซูม ออกตามคำสั่ง ไม่แก้ผล CI เก่าให้เป็นผ่าน
+- คง Popup/opener/postMessage/window.close/Android Back/กลับเว็บเดิม, Fullscreen ทั้งสองแบบ/จำตัวเลือก/ไม่ reload, per-request resource warning, Independent Sessions, network/TLS, storage และทุก upgrade/release gate
+- เก็บประวัติ CI ที่เคยล้มเหลวและหลักฐานด้านล่างครบ ผลของ candidate ปิดซูมเดิมยังเป็นประวัติเท่านั้น ไม่ใช่ฟีเจอร์ที่จะเผยแพร่
+- [CI 49003827047](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49003827047) ของ remote `af27af4e8923a2049027ce299aa1a3f3865d72cd` ยังทำงาน: Build ผ่าน, API35/37 กำลังทดสอบ ณ checkpoint นี้ **ไม่ยกเลิก run** การส่ง source ใหม่จะรอ run เดิมจบก่อนเพื่อไม่ให้ concurrency ยกเลิกงานที่กำลังรัน
+- Remote af27 และ local `945edaeb6d7d914620f8649f8c8e1cabf10953e0` มี107 tracked blobs/66 native inputs ตรงกันทั้งหมด ยกเว้น shell executable mode เดิม2ไฟล์; source verification SHA256 `66c43c379f74c8bace895488a64ecbecedb593319a3cc3d526470c8b5169228e` เป็นหลักฐาน candidate ก่อนเปลี่ยนขอบเขต
+- ชุดตัดปิดซูมกำลังแก้ใน `feature/independent-sessions-v0.1.3` / [PR #5](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/5) ต้อง Build/Unit/Lint และ full API35/37 ใหม่บน source สุดท้าย แล้ว exact-main CI และ production-signed v0.1.2→v0.1.3 ก่อนเผยแพร่
+- ยังไม่มี v0.1.3 Release; v0.1.2 ที่เผยแพร่แล้วต้องคงเดิม ไม่ rebuild/re-publish
+
+### Build หลังยกเลิกปิดซูม — 13 ธันวาคม 2026 เวลา 00:33 น.
+
+Local v4 ผ่านใน108.260วินาที: JVM45ผ่าน (core42 inputsไม่เปลี่ยนใช้ผล up-to-date; app3รันใหม่), Debug app/instrumentation APK, lint0errors/35warnings/1hint และตรวจordinary APK ไม่มี test fixture trust/private key ผ่าน ทั้ง66nativeinputsตรงกันก่อน/หลังbuild; manifest SHA256 `9cc9faab79381792cca250635476357a25a1e36449e4f50d409c665c4a046c41`, summary SHA256 `90fe89f8aacecdef29e437b129d27f378aee5c6787fb1611e99cd51b113effbc`
+
+Debugapp SHA256 `972f6cb0cf0ecad276675fb9c0f696355910e04dc406e7ecddc9c4b484acbdef`, testAPK SHA256 `50a6fe353aa62871908e45fe30a8606e7693968a3524f75ccfb7ac6cde918f07`; application ID `dev.wut.browser`, version0.1.3/code4 ไม่ใช่ production signer ความคืบหน้าการรับรองบน sourceที่เปลี่ยนขอบเขต **2/8หมวด =25%** (Build/Unit ผ่าน; API35/API37/Popup protocol/Fullscreen/Multi-session/actual production-signed updateยังรอรันใหม่) จำนวนmethodsหลังเอาเฉพาะanti-zoomtestออกคือ canonical60/API35focused35 ไม่ใช่การเปลี่ยนผลย้อนหลัง
+
+### แก้ข้อสังเกตจาก CI รอบ af27 — 13 ธันวาคม 2026 เวลา 00:49 น.
+
+ผล API35 ของ [run49003827047](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49003827047) **ไม่ผ่าน**: runner รายงาน33เคส =30ผ่าน/1ไม่ผ่าน/2ข้าม และอีก1เคสเริ่มแต่ไม่จบ ไม่มีผล Gaming Controls ครบทั้ง3ข้อ Artifact SHA256 `2674606057a372c6bdf208a9ad9165538023dfb23b7b0f9407311096a1a98d81` (6,991,772bytes/749entries), triage SHA256 `390f887d8ba0f06d5154e83ebd751280361108672e6c1b3ef3ea451c588ef0e9` การทดสอบปิดซูมใน run เก่านี้ผ่าน แต่ฟีเจอร์ยังยกเลิกตามคำสั่งเจ้าของ ไม่กลับมาเป็น requirement
+
+1. Helper fullscreen ปฏิเสธค่าตั้งต้นว่าง ทั้งที่ AOSP Android15 ใช้การเทียบเฉพาะข้อความ `confirmed`; ค่าอื่นยังไม่ยืนยัน ภาพและXML actualfailure ยังเห็นคำแนะนำ Android และปุ่ม Got it จริง แก้ให้ยอมรับค่าว่างเป็น unconfirmed เท่านั้น เก็บ raw stdout/normalized value/เวลาทุก read; ยังบังคับกดปุ่มจริงหนึ่งครั้งและต้องอ่าน exact confirmed พร้อมตรวจ prompt หายก่อนตรวจ UI ของแอป ไม่มีการเขียน settings หรือข้ามคำแนะนำ
+2. API35 หมดงบเวลารวม720วินาทีขณะ Gaming fullscreen เพิ่งทำงาน14.4วินาที จึงเกิด DeadObjectException หลังเจ้าของ instrumentation ถูกหยุด ไม่ใช่หลักฐานว่าเกมหรือปุ่มค้าง เทสภาษา2รายการผ่านแต่ใช้203.901+305.335=509.236วินาที แก้เฉพาะ whole-suite budget เป็น1200วินาที และ job35นาทีเพื่อให้เหลือเวลา boot/build/artifacts โดยไม่เพิ่มเวลารอแต่ละปุ่ม ไม่ replay input และไม่ลดข้อทดสอบ ดู [หลักฐานเวลา](docs/evidence/v0.1.3-api35-time-budget.json)
+
+Canonical API37 รอบเดียวกันจบครบ61เคส =51ผ่าน/2ไม่ผ่าน/8ข้าม โดยทั้ง2failureคือhelperอ่านค่าเริ่มต้นว่างของ Adaptive/Gaming fullscreen ไม่มี failure ใหม่ของproduction Popupที่แก้retainedURLและresourcewarningผ่าน แต่upgradeทุกช่วงยังไม่เริ่มเพราะfullsuiteไม่ผ่าน Artifact SHA256 `9c0c4e6368a1513949ad49e0ee57c31cbc8e55bb97d88b64bcf6d7512732d642` (15,694,701bytes/1,028entries) ทุกjobจบแล้วเวลา00:49น. โดยไม่ยกเลิกงานใด จึงส่งcandidateถัดไปได้
+
+Local v5 ผ่านใน46.349วินาที: compile/assemble AndroidTest ใหม่, ordinary app/45JVM reportsใช้ผล up-to-date ที่inputsไม่เปลี่ยน (ไม่อ้างว่ารัน JVM ใหม่), lint0errors/35warnings/1hint และordinaryfixturepackagingผ่าน ทั้ง66nativeinputsตรงก่อนหลัง โดยเปลี่ยนnativeเฉพาะhelper Manifest SHA256 `dde3f7137e64a6bea6d829d81eb82d1c8a44c232c4a1f9ead6ba3a61301318d8`, summary SHA256 `52b4a5e3dd62c004c50d05f1b4f1c1fbb73b4df7ec1fe5babd31b48636399e19`, testAPK SHA256 `baf8cd1bc428b47044e2ab9cc802fff8af3aa44ab526d899b6323dac3ccd8fce` Appdebug hashยังตรงv4 ยังต้องfullCIบน finalhead/exactmain และproduction-signedupgradeก่อนRelease
+
+Web PWA0.1.1 ชุดใหม่ผ่าน224assertionsใน Chromium151/Firefox153/LinuxWPEWebKit26.5 โดยไม่นับว่าเป็น Safariอุปกรณ์จริง Chromium/Firefoxพิสูจน์ OPFS+IDB ข้าม browserprocess; WPEbuildนี้ไม่มี OPFS จึงพิสูจน์เฉพาะIDBและรายงานAPIที่ไม่มีตามจริง การขอpersistentstorageที่browserยังรอการตัดสินใจแสดงpending ไม่รายงานสำเร็จหรือปฏิเสธแทนผู้ใช้ BranchWebยังอยู่ระหว่าง full regression/review ไม่ได้deployชุดใหม่นี้
+
+### สายงาน Web/PWA ใหม่ที่แยกจาก Android
+
+รับคำสั่ง iPhone/iPad PWA และ Local Virtual Game Platform แล้ว ดู [ROADMAP.md](ROADMAP.md) สำหรับช่วงรุ่นและเกณฑ์จริง สร้างสายงาน `feature/web-ios-pwa-v0.1.1` จาก Web source `0a8966cdf0056bbb87a609fc0d6285367a4e6320` โดยไม่เขียนทับ [PR #4](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/4) หรือชะลอ Android Release
+
+เริ่ม implement Safari/standalone detection, คำแนะนำ Add to Home Screen ไทย/อังกฤษ, safe-area/orientation และหน้า diagnostics สำหรับเจ้าของทดสอบบนอุปกรณ์จริง ตามด้วย local file system/game library และ runtime ที่พิสูจน์ได้จริง ห้ามอ้างว่า PWA แยก cookies ของเกมภายนอก รัน APK/Roblox ได้ หรือป้องกัน OS eviction โดยไม่มีผลทดสอบ
+
+[Web production](https://wut-browser-web.pages.dev/) ยังเป็น v0.1.0 จาก source0a8966 บน Cloudflare static Free Plan; Web PR4 CI/production smoke ผ่านตามหลักฐานเดิม แต่ first-main deployment และ Web release checkpoint ยังรอ Android release เสร็จ การทดสอบ Safari/iPhone/iPad/installed PWA จริงยัง **Not Tested**; Playwright WebKit จะรายงานแยกจากอุปกรณ์จริง
+
+## ประวัติการรับช่วงและการทดสอบ
+
+หัวข้อด้านล่างเป็นข้อมูล ณ เวลาที่ระบุ ฟีเจอร์ปิดซูม/ข้อกำหนดทดสอบนั้นถูกยกเลิกโดยคำสั่งเจ้าของด้านบนแล้ว ผลล้มเหลวเดิมยังเก็บตามจริง
+
+## งานด่วนก่อนเผยแพร่ v0.1.3 — เพิ่มเมื่อ 23:41 น.
+
+**ยังห้ามเผยแพร่ v0.1.3 จาก main `f3cee8715914a42a774ac03c24bd3c1167dd433f`**: ผู้ใช้เพิ่มงาน Popup/Google system-browser handoff, กลับแท็บต้นทางโดยไม่ reload, เต็มจอสองแบบพร้อมจำตัวเลือก, ปิด zoom โดยรักษา multitouch, ยอมรับความเสี่ยงเพื่อเปิดเกินจำนวนที่แนะนำ และการลดภาระบนเครื่องสเปกต่ำ ก่อนปล่อยรุ่นนี้ งาน Web และ Independent Sessions เดิมต้องคงอยู่ทั้งหมด
+
+- PR #2 รวมสำเร็จก่อนคำสั่งเพิ่มเข้ามา; [PR CI 48996052310](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48996052310) ผ่านทั้งสามงานและตรวจ artifact แล้ว: JVM41, API37 47ผ่าน/8ข้าม, API35 28ผ่าน/2ข้าม ไม่มี failure การข้ามชุดหลักคือ upgrade phase7ที่รันแยกและ optional game smoke1 ไม่ใช่การรับรองเกมจริง
+- [main CI 48999019680](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48999019680) เป็น baseline ของโค้ดชุดเดิมเท่านั้น **ห้ามใช้เป็น acceptance หรือ release evidence ของงานด่วนชุดใหม่**
+- รับ ZIP ที่ผู้ใช้แนบ SHA256 `420b96b78a4ee9b827224ad6c5369e4c974fcf9ea996d0eb45febcd72a2c1ee7`; รายงาน source `af413d0df95eda631855b87dc415216cd21b6b21` อ้างฐาน `e7c0632c91ae6c427476d279cce7be461971a5b4` มี patch21ไฟล์ ตรวจ apply และเทียบ104ไฟล์ตรงกับ source ใน ZIP แล้ว โดยคงฐาน main ที่รวมงานเดิมไว้ ไม่มี commit object ของ af413d0 ใน ZIP จึงยืนยันตัวตนด้วย archive/patch/file hashes แทนการอ้างว่า fetch commit นั้นได้
+- Patch SHA256 `e0596346a36186cfa47b144bf1ba65fe24c398df31ea3c7380089d3a07d49371`; source ไม่มีไฟล์หาย/เพิ่มนอก21ผลต่าง และไม่มี signing material
+- ผล45JVM/debug build ที่ผู้ส่ง ZIP แจ้งเป็นผลก่อนรับช่วง ไม่ใช่ผลรันใหม่ของเรา ผู้ส่งระบุ API33/WebView101 software emulator ล้มเหลวที่ JavaScript readiness ก่อนตรวจฟีเจอร์ทั้ง3เคส ต้องเก็บข้อจำกัดนี้ไว้และทดสอบ API35/37 ของโค้ดที่รวมจริง
+- การรับรองงานด่วน ณ checkpointนี้ **0/8หมวด = 0%**: Build, Unit, API35, API37, Popup/Login protocol, Fullscreen, Multi-session, actual signed v0.1.2→v0.1.3 update ยังต้องผ่านบน sourceใหม่ Google login จริงและการเล่นครบแมตช์ยังไม่ทดสอบ; owned OAuth/popup fixture ไม่ใช่หลักฐานบัญชี Google จริง
+- ทำต่อบน `feature/independent-sessions-v0.1.3` และเปิด follow-up PR เชื่อม #2 เพราะ PRที่ mergeแล้วไม่สามารถรับ commitใหม่ได้ ผู้ตรวจแยกไฟล์ engine/popup, UI/fullscreen, core/resource policy, persistence/release gates เพื่อไม่เขียนทับกัน
+- ขั้นตอนถัดไป: ปิดช่องว่าง tests/evidenceของทั้ง5ฟีเจอร์ → local build/unit/lint/instrumentation assembly → push checkpointและfollow-up PR → full API35/37 → exact-main fullCIใหม่ → signed production upgrade/release → Web main deployment/เอกสารส่งมอบตามงานเดิม
+
+ข้อจำกัดที่ต้องคงใน UI: OAuth ที่ผู้ให้บริการไม่อนุญาตใน WebView ให้เปิดหน้าเกมต้นทางใน browserระบบ ผู้ใช้กด loginที่นั่นและเล่นในหน้าต่างนั้น ไม่มีการโอน cookiesหรือบัญชีกลับสู่ Wut โดยอัตโนมัติ และไม่มี UA/TLS/security bypass
+
+## Checkpoint รวมงานด่วน — 12 ธันวาคม 2026 เวลา 23:57 น.
+
+- โค้ดหลักและเครื่องมือทดสอบส่งกลับสาขาเดิมแล้วถึง [`b1a1caea603108712e781d8a9f777710d00a3ee3`](https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/b1a1caea603108712e781d8a9f777710d00a3ee3); PR ต่อจาก #2 และ CI ของโค้ดชุดนี้ยังรอเปิดหลังส่ง validators/docs ครบ
+- Local gates รอบใหม่ผ่านจริง: JVM **45/45** (core42/app3), Debug app/instrumentation APK, lint **0 errors/35 warnings/1 hint** และ ordinary APK ไม่มี fixture CA/config/private keys; รอบสุดท้ายรักษา65 native input bytes ตรงกันก่อน/หลัง build
+- Native-input manifest SHA256 `86e40d2bad6f2f97d88f2f770ad1823b3141a5cef954617c32c9793b8f385cf0`; local summary SHA256 `994b14816531f6ad653e6295c6de671bfbbf6c77a5e37d07f15fd65ec856ad54`
+- Final local Debug APK `dev.wut.browser`, 0.1.3/code4, min26/target36, SHA256 `53ab4f67d7f80f1c2d7d37225ba6545a71d4b22d6cb3d4108aa8aa4990ba3caf`; ไม่ใช่ production signed release และไม่แทนผลติดตั้งทับ APK เดิม
+- ความคืบหน้าการรับรอง **2/8หมวด = 25%** (Build/Unit ผ่าน; API35/API37/Popup protocol/Fullscreen/Multi-session/actual production-signed update ยังรอ sourceใหม่)
+- Controlled tests เพิ่ม native postMessage/window.close/Android Back/ปุ่มกลับต้นทาง, HTTPS302ไปยัง Google-destination โดยไม่ส่งคำขอ Google จริง, trusted two-pointer/double-tap, ปุ่มยกเลิก/ยอมรับคำเตือนแต่ละครั้ง, fullscreen picker/remember/recreation,65 encrypted mappings และ preference ใน eight-profile upgrade ไม่มีการลด assertion ของเดิม
+- แก้ข้อความ Google fallback ไทย/อังกฤษให้ระบุว่า browserระบบมี sessionและnetworkของตัวเอง การตั้งค่า Proxy ของ Wut ไม่ได้ใช้ภายนอก ไม่มีการ transfer Cookies/OAuth callback หรือการข้ามนโยบายผู้ให้บริการ
+- Host validators บังคับ screenshots/XML19คู่จาก gaming/adaptive/popup/zoom และ actual JUnit inventory ทั้งสองlane; parser tests เป็นการตรวจเครื่องมือ ไม่ใช่ device test pass
+- ขั้นต่อไป: ส่ง validator/docs/workflowให้ครบ → ยืนยัน remote65ไฟล์ตรงlocal → เปิด follow-up PRและfullCI → ตรวจartifact → exact-main fullCI → production signed update/release → Webmain/Cloudflare/docs ตามลำดับเดิม
+
+## Checkpoint หลัง PR #5 รอบแรก — 13 ธันวาคม 2026 เวลา 00:23 น.
+
+[PR #5](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/5) เปิดจาก `95767bfa3f4b6c12a5220579b2d29b94d6fdad0d`; actual tested merge `c166ca17730fcd4ac2563ae05ee5c16ec73caa85` มี tree เดียวกัน ทั้ง106ไฟล์ตรงกับ local checkpoint `485341d87b2d56c3f1730674fd27c67d3d0441c6` ยกเว้น mode ของ shell2ไฟล์ที่ CI chmod ตามเดิม
+
+**CI [49000935973](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49000935973) ไม่ผ่าน จึงยังห้ามเผยแพร่ v0.1.3**:
+
+| Lane | ผลจริงจาก artifact |
+| --- | --- |
+| Build | JVM45/45, lint0errors/46warnings/1hint, Debug app/test APK, ordinary fixture packaging ผ่าน; warning11รายการที่มากกว่าlocalเป็นdependency/target notices ไม่ใช่error |
+| API35 / WebView124.0.6367.219 | 36tests = 30ผ่าน/4ไม่ผ่าน/2ข้าม; runnerจบครบ ไม่มีincomplete; ข้ามเฉพาะnative scoped-clear/deleteที่providerไม่รองรับ |
+| API37 / WebView145.0.7632.218 | 61tests = 49ผ่าน/4ไม่ผ่าน/8ข้าม; ชุดหลักไม่ผ่านจึงยังไม่ได้รันupgradeprotocols |
+
+- Build artifact16627608212 SHA256 `cdc5108703894648bf71e5a562a579b2dee8ad023399ff7d77ccf0224babf3ee`
+- API35 artifact16627859161:9,231,127bytes/611entries SHA256 `390206a103e07c9c53e17be62bf323d738012d9093bf3b04a44e6d9b3a1aab53`
+- API37 artifact16628816751:13,408,700bytes/831entries SHA256 `78220d6a66c68438171e076fab4a244261ca2e3818ee5ad800106e4ff466e376`
+- ทั้งสองproviderล้มเหลวเหมือนกัน4methods: Adaptive fullscreen, Gaming fullscreen picker, Gaming popup retainedURL และ nativepinchzoom. การผ่านcomponentอื่นไม่ทำให้laneที่ล้มเหลวผ่าน
+
+สาเหตุและชุดแก้ที่ต้องรันใหม่:
+
+1. ภาพ/XMLพบ Android first-use fullscreen tutorial บังแถบแท็บจริง: API35ใช้package`android`, API37ใช้`com.android.systemui`; ชื่อ`Viewing full screen`และปุ่ม`Got it`. Helperใหม่อ่านเฉพาะค่าconfirmation, รอpromptที่ระบุแน่ชัด, กดปุ่มจริงครั้งเดียว แล้วตรวจconfirmed+promptหาย เก็บภาพ/XMLก่อนหลัง ไม่มีการเขียนsettingsหรือปิดคำแนะนำล่วงหน้า และยังบังคับปุ่มExit/fullscreenทุกข้อเดิม
+2. Gaming popup fixture สร้างHTTPSopenerแล้วปิดseedอีกแท็บในDefaultprofileเดียวกัน การปิดseedจึงเปลี่ยนretainedURLกลับappassetsตามพฤติกรรมปกติ. แก้preconditionโดยnavigateแท็บทดสอบเดิมและตรวจexactURLก่อน/หลังpopup ไม่ตัดassertionหรือเปลี่ยนexpectedให้ตรงค่าผิด. ชุดIndependent popupหลักผ่านทั้งสองlaneอยู่แล้ว รวมpostMessage/window.close/AndroidBack/32→33mappings/owned302/HttpOnlyaccount แต่ยังไม่ใช่realGooglelogin
+3. Pinchจริงเปลี่ยนvisualViewport.scaleจาก1.0เป็น2.857511281967163เหมือนกันทั้งสองprovider แม้JavaWebSettingsทั้ง3getterเป็นfalse. Sourceinspectionพบการส่งgestureflagsแบบasyncและcurrent-native-view binding จึงเพิ่มcandidateแก้ใน`onPageCommitVisible`เพื่อส่งdisabledpolicyอีกครั้ง: supportZoomคงfalseตลอด, builtInZoomControlsเปลี่ยนtrue→falseและจบfalse ทำให้ส่งderivedfalseทั้งสองครั้ง. **Native timing raceยังเป็นสมมติฐาน ต้องให้strictgesturetestพิสูจน์** ไม่อ้างว่าaccessibilityเป็นสาเหตุ และไม่เปลี่ยนUiAutomation/accessibilitysettings, Touch events, JavaScriptหรือviewportของเกม
+4. Zoom testเพิ่มactualvisual-frame callbackก่อนgesture และบันทึกevents/geometry/settingsก่อนassertionพร้อมfailurecapture. Nativepinch/doubletap/trustedtwo-pointer/profile/document/storage assertionsเดิมอยู่ครบ; ไม่ยอมรับscaleที่เปลี่ยนและไม่ให้fixturepreventDefault
+
+Local v3ผ่านแล้วใน116.305วินาที: JVM45ไม่มีfail/error/skip (core42ใช้ผลเดิมที่inputsไม่เปลี่ยน/app3รันใหม่), Debug app/test APK, lint0errors/35warnings/1hint และordinaryfixturepackagingผ่าน. ทั้ง66nativeinputs (เพิ่มhelper1ไฟล์) ตรงกันก่อน/หลังbuild; manifest SHA256 `645580e2a9f95cd323e0938b508ba239c8eda5f2c53314114baa17c572dc0761`, summary SHA256 `b721ee3feddd27e7c3789eee9d4edc6f0b6e63bc2f4ecf8ab31d7749ea62cc2c`. Appdebug SHA256 `e0ac518eb950985211a499a9afc53a65b796b3ab35066cd8fc02f9e32b8d1ac1`, testAPK SHA256 `6650912c8f371c355fc8d607b88273e6711ac9bd47f1ed343f0e8e53a86cb4d2`. ไม่มีlocalemulatortestและไม่ใช่productionsigner; ยังไม่ใช่ผลdeviceผ่าน รอบถัดไปต้องผ่านfullAPI35/37 → exact-mainCI → actualproduction-signedv0.1.2→v0.1.3upgradeก่อนRelease
+
+WebยังแยกPR#4/Cloudflareเดิม. ทดลองWolvesvilleในiframeจากWebproductionหนึ่งครั้งเวลา17:10UTC12ธันวาคม: frameเป็น`chrome-error://chromewebdata/`, AXรายงาน`refused to connect`, ภาพแสดงbroken-frameicon. ไม่ได้เห็นtargetheaders/CSP/XFOหรือHTTPstatusของเกม จึงไม่สรุปสาเหตุถาวร. ปิดเฉพาะเฟรมทดสอบแล้ว; ทางหลักยังเป็นLauncherเปิดเว็บไซต์จริง ไม่มีการแก้header/proxy/bypass/login/เล่นเกมอัตโนมัติ
 
 ## เป้าหมายและลำดับที่ได้รับอนุญาต
 

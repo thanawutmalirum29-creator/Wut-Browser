@@ -48,7 +48,7 @@ Reference: [WebViewCompat](https://developer.android.com/reference/androidx/webk
 
 ## Authentication and game rules
 
-Wut Browser does not pretend to be a different browser/device to bypass provider restrictions. Google authorization navigation is offered in an external browser after confirmation. The external browser has its own session storage; successful sign-in there does not automatically sign in a Wut profile. Use a website-supported login method or continue in the permitted external browser. This follows [Google's OAuth browser policy](https://developers.google.com/identity/protocols/oauth2/policies).
+For Google authorization from a game or a popup, Wut offers a fresh start on the original site in the system browser. It closes the child and restores the opener before the handoff. The user confirms the site, then starts sign-in again there. The start URL is the official Wolvesville play page or another site's HTTPS origin. The handoff excludes the authorization request, redirects, and private path, query and fragment data. Browser cookies stay in the external browser. Other supported popup flows retain their WebView opener and profile. This follows [Google's OAuth browser policy](https://developers.google.com/identity/protocols/oauth2/policies).
 
 There is no bot, macro, automated gameplay, anti-cheat bypass or hidden-state reader. Tabs and profiles are ordinary browser tools, not permission to coordinate multiple accounts or gain an unfair competitive advantage. Respect the game's rules and permitted session limits.
 

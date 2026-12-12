@@ -28,8 +28,11 @@ class LocalProfileFixture : Closeable {
     private val sessions = ConcurrentHashMap<String, String>()
     private val observations = CopyOnWriteArrayList<JSONObject>()
     private val sequence = AtomicInteger()
+    private val googleRedirects = AtomicInteger()
     val baseUrl: String get() = "https://127.0.0.1:${server.port}"
     val pageUrl: String get() = "$baseUrl/test/profiles/index.html"
+    val googleRedirectUrl: String get() = "$baseUrl/test/profiles/google-redirect"
+    val googleAuthorizationUrl = "https://accounts.google.com/o/oauth2/v2/auth?state=owned-fixture-only"
 
     init {
         val assets = InstrumentationRegistry.getInstrumentation().targetContext.assets
@@ -41,6 +44,10 @@ class LocalProfileFixture : Closeable {
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 val path = request.path.orEmpty().substringBefore('?')
+                if (path == "/test/profiles/google-redirect") {
+                    googleRedirects.incrementAndGet()
+                    return response(302, "").setHeader("Location", googleAuthorizationUrl)
+                }
                 if (path.startsWith("/test/profiles/api/")) return auth(request, path.substringAfterLast('/'))
                 val name = path.removePrefix("/test/profiles/")
                 val body = resources[name]
@@ -104,6 +111,7 @@ class LocalProfileFixture : Closeable {
     }
 
     fun evidence(): JSONObject = JSONObject().put("origin", baseUrl).put("httpsRequests", server.requestCount)
+        .put("googleRedirectResponses", googleRedirects.get())
         .put("activeServerSessions", sessions.size).put("events", JSONArray(observations.toList()))
         .put("cookieAttributes", JSONArray(listOf("Secure", "HttpOnly", "SameSite=Lax", "Path=/test/profiles/")))
         .put("scope", "Disposable loopback HTTPS server and synthetic account names; session tokens and Cookie headers are not recorded")

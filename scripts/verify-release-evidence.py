@@ -8,6 +8,7 @@ import subprocess
 from pathlib import Path
 from xml.etree import ElementTree as ET
 from profile_evidence import INDEPENDENT_CASES, OPERATION_CASES, validate_operations, validate_profiles, validate_popup, validate_profile_ui
+from gaming_evidence import validate_gaming, validate_adaptive
 
 
 REPOSITORY = "thanawutmalirum29-creator/Wut-Browser"
@@ -36,6 +37,7 @@ REGRESSION_CASES = {
     "NetworkDeviceTest": {"isolatedProfileStoresAndWebViewsSurviveBothRouteChanges"},
     "LocalizationDeviceTest": None, "ProfileLocalizationDeviceTest": None,
     "IndependentSessionDeviceTest": None, "ProfileOperationDeviceTest": None,
+    "GamingControlsDeviceTest": None,
 }
 
 
@@ -102,6 +104,7 @@ def validate_api35_regression(evidence, source_sha, source_root):
             and result.get("exitCode") == 0 and result.get("source") == source_sha
             and result.get("lane") == "api35-regression" and result.get("androidApi") == 35 and result.get("abi") == "x86_64"
             and result.get("fullControlledSuite") is False and result.get("externalGameNavigation") is False
+            and result.get("instrumentationTimeoutSeconds") == 1200
             and result.get("appVersion") == "0.1.3" and result.get("versionCode") == 4,
             "API35 regression is incomplete or belongs to another source/version")
     expected = set()
@@ -139,6 +142,8 @@ def validate_api35_regression(evidence, source_sha, source_root):
                 and row.get("status") == "passed" and row.get("requiredMultiProfileObserved") is True,
                 f"Missing older-provider independent result: {key}")
     popup = validate_popup(evidence, independent["popup_profile_sharing"])
+    gaming = validate_gaming(evidence, actual)
+    adaptive = validate_adaptive(evidence, actual)
     profile_ui = validate_profile_ui(evidence, actual, required=False)
     network = read_json(evidence / "network-test-evidence.json").get("profile_storage_route_changes", {})
     require(network.get("status") == "passed" and network.get("appVersion") == "0.1.3",
@@ -148,7 +153,8 @@ def validate_api35_regression(evidence, source_sha, source_root):
             and result.get("systemImagePackage") == "system-images;android-35;google_apis;x86_64",
             "API35 emulator provenance is missing")
     return {"status": "passed", "source": source_sha, "androidApi": 35, "summary": ordinary,
-            "profileOperations": operations, "websitePopup": popup, "localization": validate_localization(evidence, actual),
+            "profileOperations": operations, "websitePopup": popup,
+            "gamingControls": gaming, "adaptiveControls": adaptive, "localization": validate_localization(evidence, actual),
             "profileUi": profile_ui,
             "scope": "Focused older-provider regression; unsupported native operations remain explicitly skipped"}
 
@@ -280,9 +286,12 @@ def validate_evidence(evidence, source_sha, source_root):
             and observations.get("afterVersionName") == "0.1.3" and observations.get("networkMode") == "SYSTEM"
             and observations.get("restoredTabCount") == 8, "Migration observations do not demonstrate v0.1.3 restoration")
     profiles = validate_profiles(evidence, actual, source_sha, source_root)
+    gaming = validate_gaming(evidence, actual)
+    adaptive = validate_adaptive(evidence, actual)
     return {"fullSuite": ordinary, "requiredNetworkScenarios": sorted(NETWORK_CASES.values()),
             "canonicalDevice": {key: device[key] for key in ("androidApi", "abi", "systemImagePackage", "systemImageRevision", "systemImageMetadataSha256")},
             "independentProfiles": profiles,
+            "gamingControls": gaming, "adaptiveControls": adaptive,
             "localization": localization,
             "sameSourceUpgrade": "passed_code_4_to_5", "actualSourceMigration": "passed_code_3_to_4",
             "baselineSource": BASELINE_SOURCE,
