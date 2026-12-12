@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "status": "ACTUAL_CI_PENDING_WITH_FAILED_HISTORY_PRESERVED",
+  "scope": "These are immutable historical failure bundles and source/sequence reviews. No entry is a fresh passing native sandbox or crash qualification.",
+  "approvedSourceFiles": [
+    {
+      "path": "web/tests/runtime-crash-process.mjs",
+      "sha256": "b98b6fe4dddc988faf0f78dbf1e41b137b03935492f98af600985eec5ee819bb"
+    },
+    {
+      "path": ".github/workflows/web-runtime-crash-recovery.yml",
+      "sha256": "8991cb93f284043c44b23d773c1afadf0386833e7fffefd40038d3b671bff6fa"
+    }
+  ],
+  "files": [
+    {
+      "path": "CI_ENVIRONMENT_APPROVAL.json",
+      "bytes": 1672,
+      "sha256": "fdedaf1fd7be9399079e7676aa031fb42df547f320c329727f74ccbb95ed043a"
+    },
+    {
+      "path": "PEER_SOURCE_REVIEW.json",
+      "bytes": 2475,
+      "sha256": "82f582f77072f8b226502b7579919432779f5610fc1e2662325d2ea712a3ce47"
+    },
+    {
+      "path": "ROOT_SOURCE_APPROVAL.json",
+      "bytes": 1605,
+      "sha256": "2e98f341a37c59c5d3a8a4cdd1b37451f7767409dd429cceb36ed1c921117c27"
+    },
+    {
+      "path": "history-ci-578bd41-verification.json",
+      "bytes": 1266,
+      "sha256": "64813e094ed1ba5eb2b06e62852f99c507ae65a615d63587893f47fd8bbc9bed"
+    },
+    {
+      "path": "history-ci-578bd41.zip",
+      "bytes": 14103,
+      "sha256": "8c0b4c5837433bb2b1e73a06136593c0868a1d1b1c2cb9be2630275478e71ee9"
+    },
+    {
+      "path": "history-ci-86d437d-verification.json",
+      "bytes": 1868,
+      "sha256": "166ffe826de9d20745827c514956df1c3c210c2f0d54722415368b3cdcf2e391"
+    },
+    {
+      "path": "history-ci-86d437d.zip",
+      "bytes": 18177,
+      "sha256": "272521af16f0d941bda268dbb88875d008e18334d7e428ee911fc2a3fe6b6a7f"
+    },
+    {
+      "path": "history-local-before-cdp-verification.json",
+      "bytes": 2467,
+      "sha256": "eb993dcaef3f57a7432927f802bb8ed4b861ce6664b99750c39edb50ddcef46f"
+    },
+    {
+      "path": "history-local-before-cdp.zip",
+      "bytes": 224443,
+      "sha256": "288c739147fb7c80018df10dbefea43a6232d12a1cb3c8e63d302b7afe0c3fcd"
+    }
+  ]
+}

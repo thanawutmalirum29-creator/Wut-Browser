@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "status": "verified-preflight-failure",
+  "observedAt": "2026-12-12T23:01:58.065464+00:00",
+  "runId": 49037596020,
+  "jobId": 150836070294,
+  "remoteHead": "578bd418c26cba045c3f1c47e2d39f2c0434a57f",
+  "localEquivalent": "6f6718df4421c5036aa5631272806148deeedb49",
+  "tree": "88c71d174fe2168e44a9ac0660fcb4d5f287972a",
+  "webTree": "934169c897c12b819e2e50bceedb1bff00f08056",
+  "actualArtifact": {
+    "id": 16643363637,
+    "bytes": 852,
+    "sha256": "ecd086a939e087a30ebd3ba2f02d81a761b560217f4a70ece724e2b2f5434513",
+    "rawEntries": 4
+  },
+  "harnessHashChecks": 4,
+  "failedStep": "Verify the runner's native Chrome installation without changing its sandbox",
+  "buildExecuted": false,
+  "browserTestExecuted": false,
+  "crashSignalExecuted": false,
+  "nativeChromeVersionRecorded": false,
+  "reasonScope": "The unchanged executable/setuid/owner guard group exited1. The original log has no execution trace identifying which guard failed. No security bypass, source change, or rerun performed.",
+  "notProven": [
+    "runner native Chrome availability and sandbox configuration",
+    "CI crash recovery behavior"
+  ],
+  "priorLocalQualification": "The separate original local78 result is historical; it does not change this CI failure."
+}

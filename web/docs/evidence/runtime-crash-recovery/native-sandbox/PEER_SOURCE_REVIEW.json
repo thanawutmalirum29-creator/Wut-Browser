@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "status": "accepted-source-review-for-required-native-qualification",
+  "reviewer": "runtime_adaptive_integration",
+  "reviewedUtc": "2026-12-12T23:12:50.682946+00:00",
+  "worktree": "/workspace/scratch/42faeb953c7a/Wut-Browser-web-crash-diagnostic",
+  "localHead": "72e63f7f5b80111b0d20505fa0ce65e45a10ad37",
+  "files": [
+    {
+      "path": "web/tests/runtime-crash-process.mjs",
+      "bytes": 12180,
+      "sha256": "b98b6fe4dddc988faf0f78dbf1e41b137b03935492f98af600985eec5ee819bb"
+    },
+    {
+      "path": ".github/workflows/web-runtime-crash-recovery.yml",
+      "bytes": 4599,
+      "sha256": "8991cb93f284043c44b23d773c1afadf0386833e7fffefd40038d3b671bff6fa"
+    },
+    {
+      "path": "web/docs/RUNTIME_CRASH_RECOVERY.md",
+      "bytes": 15802,
+      "sha256": "6036f9237c060c29c2cdad424a1c1685ce9fcd8cf7de221c62b689108a03cf3a"
+    }
+  ],
+  "readScope": [
+    "Full owned process helper including /proc identity, child signal and bounded cleanup paths",
+    "Exact3-file delta adding required native sandbox observation and truthful documentation"
+  ],
+  "findings": [],
+  "acceptedBoundaries": [
+    "Only exact directly spawned non-root owned ChildProcess/profile; unchanged explicit launch argument allowlist rejects sandbox/origin/TLS bypasses",
+    "Native chrome://sandbox/ URL and unique required namespace/PID/network/Seccomp rows plus adequate evaluation are required before product context is returned in each browser launch",
+    "Native owned process identity is read before/after the internal report; no process enumeration or Cloud Browser internal-page access",
+    "Report page closes before PASS emission; missing/negative/unreadable report fails into bounded owned-browser cleanup without a launch-flag fallback",
+    "Full native rows/raw identity and failure/cleanup records are retained; workflow file prerequisites are explicitly distinct from runtime sandbox proof",
+    "Historical78 no-bypass-argument receipt is not retrospectively certified by this new native gate; docs distinguish renderer report from full kernel/host audit"
+  ],
+  "limits": [
+    "Source-only review; no browser, crash, workflow or API run was performed by this reviewer",
+    "Current native UI field availability/positive sandbox outcome must still be observed by the required new run; source review is not that result",
+    "No independent per-thread kernel audit or physical-device claim"
+  ],
+  "sourceEdits": false,
+  "testReruns": false
+}

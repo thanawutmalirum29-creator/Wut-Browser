@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "status": "verified-diagnostic-failure",
+  "observedAt": "2026-12-12T23:05:45.329332+00:00",
+  "runId": 49037939115,
+  "jobId": 150837160402,
+  "remoteHead": "86d437df8c89f9ab44a0eb4d9da462bb7bbb96b4",
+  "localEquivalent": "72e63f7f5b80111b0d20505fa0ce65e45a10ad37",
+  "tree": "e3cb2230c2805f5c6e3f39746456359c34c7da2f",
+  "webTree": "934169c897c12b819e2e50bceedb1bff00f08056",
+  "actualArtifact": {
+    "id": 16643772253,
+    "bytes": 1117,
+    "sha256": "d7c7f67031bb9908dd3bb6860c3b8d910c37d954b7a2430b5028b1b1c9bf8da7",
+    "rawEntries": 5
+  },
+  "harnessHashChecks": 4,
+  "workflowSha256": "65d06a5c7f10d16eb880fa00bfaa4dc6557807e7af2a595e3b8a23b5c100056d",
+  "failedStep": "Verify the runner's native Chrome installation without changing its sandbox",
+  "failedGuard": "sandbox-setuid-bit",
+  "nativePathObservations": [
+    {
+      "path": "/opt/google/chrome/chrome",
+      "test_-e": "true",
+      "test_-x": "true",
+      "test_-u": "false",
+      "resolved_path": "/opt/google/chrome/chrome",
+      "owner_uid": "0 mode=777"
+    },
+    {
+      "path": "/opt/google/chrome/chrome-sandbox",
+      "test_-e": "true",
+      "test_-x": "true",
+      "test_-u": "false",
+      "resolved_path": "/opt/google/chrome/chrome-sandbox",
+      "owner_uid": "0 mode=777"
+    }
+  ],
+  "buildExecuted": false,
+  "browserTestExecuted": false,
+  "crashSignalExecuted": false,
+  "nativeChromeVersionRecorded": false,
+  "conclusion": "The existing native Chrome and chrome-sandbox files both report UID0/mode777; the sandbox setuid bit is absent, so the unchanged preflight gate stops. This proves the failing guard, not functional crash recovery. No permissions, flags, kernel, security settings or product files were changed.",
+  "priorFailureRun": 49037596020,
+  "releaseGate": "No CI crash recovery pass. Separate local78 evidence remains historical."
+}

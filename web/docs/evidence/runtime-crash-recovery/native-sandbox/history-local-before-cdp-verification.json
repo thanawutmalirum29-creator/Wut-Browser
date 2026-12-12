@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "verifiedAt": "2026-12-12T23:13:55.021427+00:00",
+  "status": "FAILED_LOCAL_BEFORE_CDP",
+  "rawReportSHA256": "6cadf056e455504409ddee3d6bd3e90937f15e7317f5f91633c3ad88cfd3b432",
+  "rawAssertions": 6,
+  "actualExit": {
+    "code": null,
+    "signal": "SIGABRT",
+    "at": "2026-12-12T23:13:21.694Z"
+  },
+  "sandboxObserved": false,
+  "productHTTPRequests": 0,
+  "testSignals": [],
+  "actualForcedExitCompleted": false,
+  "disposableProfileRemoved": true,
+  "firstNativeFailure": "process_singleton_posix.cc:297 socket() failed: Operation not permitted (1)",
+  "scope": "One root-approved full Chrome attempt; not a sandbox capability verdict because native Chrome exited before CDP and before chrome://sandbox observation. No automatic retry, alternate launch flags, permission changes, kernel changes or CI publication.",
+  "inputDistribution": {
+    "files": 54,
+    "shell": "f1a18ac265fb3e88b4ef7626",
+    "inventorySHA256": "0d99b144a98d332aa0f7e1b17db11f3ef0d43906318c918488be5ce6d05c0d99",
+    "matchesActualOriginalCIArtifact16641241867": true
+  },
+  "candidateFiles": [
+    {
+      "path": ".github/workflows/web-runtime-crash-recovery.yml",
+      "bytes": 4599,
+      "sha256": "8991cb93f284043c44b23d773c1afadf0386833e7fffefd40038d3b671bff6fa",
+      "gitBlob": "c03ed157d78393f6a52fe2233dc1e03a2a649a7f",
+      "expectedPreviousBlob": "9383625005d46784a2aff7bd06a35e00e944c6fe",
+      "stagedFile": "/workspace/shared/wut-crash-native-sandbox-candidate/files/.github/workflows/web-runtime-crash-recovery.yml"
+    },
+    {
+      "path": "web/docs/RUNTIME_CRASH_RECOVERY.md",
+      "bytes": 15802,
+      "sha256": "6036f9237c060c29c2cdad424a1c1685ce9fcd8cf7de221c62b689108a03cf3a",
+      "gitBlob": "e5bfe22b8c5eb67722f1353c45556bfbac788214",
+      "expectedPreviousBlob": "b68d45f7265c0b19b88d373c9e15ef36c2f762fe",
+      "stagedFile": "/workspace/shared/wut-crash-native-sandbox-candidate/files/web/docs/RUNTIME_CRASH_RECOVERY.md"
+    },
+    {
+      "path": "web/tests/runtime-crash-process.mjs",
+      "bytes": 12180,
+      "sha256": "b98b6fe4dddc988faf0f78dbf1e41b137b03935492f98af600985eec5ee819bb",
+      "gitBlob": "d9cbc6332cf2b6c303996cc1fe2bc2dcccd8b751",
+      "expectedPreviousBlob": "c50e1ddbb0deb6df4dcd5c35c9b4855a2f230790",
+      "stagedFile": "/workspace/shared/wut-crash-native-sandbox-candidate/files/web/tests/runtime-crash-process.mjs"
+    }
+  ],
+  "preservedPriorCIFailures": [
+    49037596020,
+    49037939115
+  ]
+}

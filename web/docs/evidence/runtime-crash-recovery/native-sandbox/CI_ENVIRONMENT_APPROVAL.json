@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "recordedAt": "2026-12-12T23:14:43.265284+00:00",
+  "reviewer": "/root",
+  "source": "Direct root approval after reading actual failed local report 6cadf056 and native stderr",
+  "status": "APPROVED_FOR_ONE_SEPARATE_UBUNTU_CI_QUALIFICATION",
+  "sourceFiles": [
+    {
+      "path": "web/tests/runtime-crash-process.mjs",
+      "sha256": "b98b6fe4dddc988faf0f78dbf1e41b137b03935492f98af600985eec5ee819bb"
+    },
+    {
+      "path": ".github/workflows/web-runtime-crash-recovery.yml",
+      "sha256": "8991cb93f284043c44b23d773c1afadf0386833e7fffefd40038d3b671bff6fa"
+    }
+  ],
+  "localAttempt": {
+    "status": "failed-before-CDP",
+    "assertions": 6,
+    "rawReportSha256": "6cadf056e455504409ddee3d6bd3e90937f15e7317f5f91633c3ad88cfd3b432",
+    "bundleSha256": "288c739147fb7c80018df10dbefea43a6232d12a1cb3c8e63d302b7afe0c3fcd",
+    "nativeSandboxObserved": false,
+    "productHTTPRequests": 0,
+    "testSignals": 0
+  },
+  "approvedSequence": [
+    "Preserve the failed local and prior two failed CI bundles without modifying their bytes.",
+    "Publish only the reviewed helper, workflow and truthful documentation/evidence on existing isolated feature/web-crash-recovery-ci, expected parent86d437df8c89f9ab44a0eb4d9da462bb7bbb96b4.",
+    "Evidence/docs/helper commits skip CI; workflow is the sole final unskipped trigger.",
+    "Run one actual Ubuntu CI qualification with both native positive sandbox reports required before product interaction.",
+    "No local retry, fallback, changed native launch arguments, permissions or kernel/security settings; no main merge or release qualification before actual positive CI evidence is verified."
+  ]
+}

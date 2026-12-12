@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "recordedAt": "2026-12-12T23:13:10.948354+00:00",
+  "reviewer": "/root",
+  "source": "Direct root agent approval message after full candidate.patch and manifest review",
+  "candidateManifestSha256": "22d971bfee3791053e18c351508f1299640102964b86630f71f1de6fd17ab747",
+  "candidatePatchSha256": "5756b316e0048d55f81bb7c98b89765bac311f02d94f8494e41dfa992f71ecb3",
+  "files": [
+    {
+      "path": ".github/workflows/web-runtime-crash-recovery.yml",
+      "sha256": "8991cb93f284043c44b23d773c1afadf0386833e7fffefd40038d3b671bff6fa",
+      "gitBlob": "c03ed157d78393f6a52fe2233dc1e03a2a649a7f"
+    },
+    {
+      "path": "web/docs/RUNTIME_CRASH_RECOVERY.md",
+      "sha256": "6036f9237c060c29c2cdad424a1c1685ce9fcd8cf7de221c62b689108a03cf3a",
+      "gitBlob": "e5bfe22b8c5eb67722f1353c45556bfbac788214"
+    },
+    {
+      "path": "web/tests/runtime-crash-process.mjs",
+      "sha256": "b98b6fe4dddc988faf0f78dbf1e41b137b03935492f98af600985eec5ee819bb",
+      "gitBlob": "d9cbc6332cf2b6c303996cc1fe2bc2dcccd8b751"
+    }
+  ],
+  "authorizedNextAction": "One fresh local full crash qualification with positive native namespace/PID/network/seccomp UI status in both exact owned child processes, unchanged native launch argv and actual f1 distribution. No automatic retry or fallback. Stage commit/publication only after actual PASS.",
+  "historicalResultsUnchanged": [
+    "CI49037596020 failed before launch",
+    "CI49037939115 failed missing helper SUID bit before launch",
+    "local78 did not collect a positive native sandbox witness"
+  ],
+  "status": "SOURCE_APPROVED_RUNTIME_UNTESTED"
+}
