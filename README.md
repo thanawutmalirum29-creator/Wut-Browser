@@ -6,9 +6,15 @@ Wut Browser uses Kotlin, Jetpack Compose, Android System WebView and AndroidX We
 
 The first target game is **Wolvesville**. The starting address is [`https://www.wolvesville.com/?play`](https://www.wolvesville.com/?play), reached through the official site's Play in browser control. Wut Browser is an independent project and is not affiliated with or endorsed by Wolvesville.
 
-**Version:** `0.1.0` · **Application ID:** `dev.wut.browser` · **Minimum Android:** 8.0 / API 26
+**Version:** `0.1.1` · **Application ID:** `dev.wut.browser` · **Minimum Android:** 8.0 / API 26
 
 [Releases and APK downloads](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases) · [Build and device test runs](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions) · [Test results](docs/TEST_RESULTS.md) · [Known limitations](docs/LIMITATIONS.md)
+
+## ปรับให้เหมาะกับเครื่องสเปกต่ำ
+
+รุ่น 0.1.1 เพิ่มโหมด **อัตโนมัติ** เป็นค่าเริ่มต้น ประเมิน RAM ที่เหลือ ความร้อน แบตเตอรี่ และ CPU ของกระบวนการแอป แล้วปรับงบ WebView พร้อมช่วงรอคืนระดับเพื่อลดการสลับไปมา รายการแท็บมีได้มากกว่าจำนวน WebView ที่โหลดอยู่ เปิดเมนูแท็บเพื่อกำหนด **แท็บเกม**; Wolvesville และเกมที่เปิดจากรายการโปรดได้รับการป้องกันเซสชัน เกมที่แสดงอยู่ไม่ถูกรีโหลดเพียงเพราะระบบปรับงบทรัพยากร
+
+การลดคุณภาพฝั่งเบราว์เซอร์มีตัวเลือกลดเอฟเฟกต์ UI และขอหน้าจอ 60 Hz เมื่อระบบรองรับ ส่วนกราฟิกภายในเกมต้องใช้ตัวเลือกของเกมเอง แอปไม่แก้ JavaScript ของเว็บไซต์หรืออ้างว่าตั้ง FPS ของเกมได้ อ่าน [นโยบายประสิทธิภาพ](docs/ADAPTIVE_PERFORMANCE.md) และ [ผลทดสอบจริง](docs/TEST_RESULTS.md) เพื่อดูขอบเขตที่ตรวจแล้ว
 
 ## เริ่มใช้งานภาษาไทย
 
@@ -32,8 +38,8 @@ The first target game is **Wolvesville**. The starting address is [`https://www.
 | Profiles | Real `ProfileStore` / `WebViewCompat.setProfile` isolation behind `MULTI_PROFILE`; profile name/color; same-profile sharing; supported per-profile clearing and deferred deletion |
 | Split view | Two panes on phones/tablets; four panes on qualifying large screens; draggable proportions, pane focus, tab selection and expand-to-single-pane |
 | Gaming mode | Compact movable return control, optional screen-awake setting, orientation preference, bottom-handle tab gesture and keyboard shortcuts |
-| Resources | Active / Background / Suspended / Unloaded / Disconnected states, three resource modes, keep-running choice, explicit renderer recovery |
-| Diagnostics | Measured main-process RAM and CPU, WebView count, tab-state counts, UI frame-callback cadence, WebView version and observed renderer events |
+| Resources | Active / Background / Suspended / Unloaded / Disconnected states, five resource modes with AUTO default, thermal/RAM adaptation, lazy resident views, protected game tabs and explicit renderer recovery |
+| Diagnostics | Measured main-process RAM/CPU, available system RAM, thermal/battery state, WebView budgets, tab-state counts, UI callback cadence, WebView version and renderer events |
 | Updates | User-initiated GitHub release check, APK download, digest/package/version/signer checks and Android's installation confirmation |
 | Appearance | Dark/light/system themes, Thai/English/system language, phone tools at the bottom and tablet tabs at the top |
 
