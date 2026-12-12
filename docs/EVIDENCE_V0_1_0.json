@@ -1,0 +1,167 @@
+{
+  "schemaVersion": 1,
+  "baselineVersion": "0.1.0",
+  "reportDate": "2026-12-12",
+  "reportTimezone": "Asia/Bangkok",
+  "ci": {
+    "runUrl": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48968717500",
+    "sourceCommit": "1f26ac68cc362e54413c23938d0af0d133d7319e",
+    "deviceArtifactName": "android-device-test-evidence",
+    "downloadedArchive": {
+      "fileName": "baseline-corrected-device-evidence.zip",
+      "sizeBytes": 1062477,
+      "sha256": "c2ac444e388b0a746c33d96bfef893194ba7e049f5dccd2e92cc2a2b25f023cb"
+    },
+    "scope": "Controlled debug-signed Android emulator tests of the v0.1.0 baseline. Not an Android Wolvesville session or adaptive v0.1.1 migration."
+  },
+  "device": {
+    "model": "sdk_gphone64_x86_64",
+    "apiLevel": 35,
+    "androidVersion": "15",
+    "fingerprint": "google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys",
+    "webViewPackage": "com.google.android.webview",
+    "webViewVersion": "124.0.6367.219",
+    "configuredEmulatorRamMiB": 4096,
+    "architecture": "x86_64",
+    "hardwareAcceleration": "KVM"
+  },
+  "testRuns": {
+    "ordinarySuite": {
+      "tests": 14,
+      "passed": 10,
+      "failed": 0,
+      "skipped": 4,
+      "runnerCompleted": true,
+      "incompleteTests": 0
+    },
+    "upgradeSeed": {
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "runnerCompleted": true,
+      "incompleteTests": 0
+    },
+    "sameVersionFreshProcessPreflight": {
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "runnerCompleted": true,
+      "incompleteTests": 0
+    },
+    "higherVersionCodeUpgrade": {
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "runnerCompleted": true,
+      "incompleteTests": 0
+    }
+  },
+  "ordinarySuiteSkipReasons": {
+    "unsupportedCompleteProfileClearing": 1,
+    "upgradeMethodsInvokedSeparately": 3
+  },
+  "rawInstrumentationStatusCountsIndependentlyChecked": true,
+  "measurementScope": "Main app/instrumentation process only; includes instrumentation overhead, excludes separate WebView renderer processes. CPU uses one core = 100%. Single PSS snapshot per switching scenario, not per-tab RAM, game memory, peak memory or sustained gameplay.",
+  "tabSwitchMeasurements": {
+    "status": "passed",
+    "samples": [
+      {
+        "tabCount": 1,
+        "switchCount": 100,
+        "elapsedMs": 4017,
+        "appProcessCpuMs": 3360,
+        "appProcessCpuPercentOneCore": 83.64451082897685,
+        "appProcessPssKb": 218347,
+        "scope": "App/instrumentation process only; excludes out-of-process WebView renderers"
+      },
+      {
+        "tabCount": 2,
+        "switchCount": 100,
+        "elapsedMs": 4627,
+        "appProcessCpuMs": 4998,
+        "appProcessCpuPercentOneCore": 108.01815431164901,
+        "appProcessPssKb": 220950,
+        "scope": "App/instrumentation process only; excludes out-of-process WebView renderers"
+      },
+      {
+        "tabCount": 4,
+        "switchCount": 100,
+        "elapsedMs": 4408,
+        "appProcessCpuMs": 4499,
+        "appProcessCpuPercentOneCore": 102.0644283121597,
+        "appProcessPssKb": 215363,
+        "scope": "App/instrumentation process only; excludes out-of-process WebView renderers"
+      },
+      {
+        "tabCount": 8,
+        "switchCount": 100,
+        "elapsedMs": 4389,
+        "appProcessCpuMs": 4799,
+        "appProcessCpuPercentOneCore": 109.34153565732512,
+        "appProcessPssKb": 220271,
+        "scope": "App/instrumentation process only; excludes out-of-process WebView renderers"
+      }
+    ],
+    "timestampEpochMs": 1797075111288
+  },
+  "postTestRenderedFixtureSnapshot": {
+    "source": "evidence/app-memory-after.txt",
+    "processId": 5609,
+    "processName": "dev.wut.browser",
+    "appProcessPssKb": 144358,
+    "reportedWebViewCount": 1,
+    "scope": "Separate post-test launch of a rendered controlled fixture. Not the switching interval, a whole-game memory measurement or a guaranteed idle benchmark."
+  },
+  "storagePersistence": {
+    "normalOperationBeforeSeedProcessEndsMs": 10000,
+    "preflight": {
+      "status": "passed",
+      "beforeVersionCode": 1,
+      "afterVersionCode": 1,
+      "isolatedProfile": true,
+      "storageChecked": "cookies, localStorage, IndexedDB, CacheStorage, encrypted tabs/settings/favorites",
+      "timestampEpochMs": 1797075148422
+    },
+    "upgrade": {
+      "status": "passed",
+      "beforeVersionCode": 1,
+      "afterVersionCode": 2,
+      "isolatedProfile": true,
+      "storageChecked": "cookies, localStorage, IndexedDB, CacheStorage, encrypted tabs/settings/favorites",
+      "timestampEpochMs": 1797075193159
+    },
+    "scope": "Fresh-process preflight on version code 1 precedes actual adb install -r from version code 1 to 2 with the same debug signer and baseline source. This does not prove immediate-write durability, release-signed update preservation, or adaptive v0.1.1 migration."
+  },
+  "localReleaseCandidate": {
+    "fileName": "wut-browser-0.1.0.apk",
+    "sizeBytes": 12180909,
+    "sha256": "2b6bcd92fe596e5998dad154c1f445024b06abfafb58645e3aa792f463e6440d",
+    "signingCertificateSha256": "ed720ec7c91be313ee8ea4bc401e82aa1229abacd2353de7ebea0f49164aed71",
+    "verification": "apksigner: Verifies; APK Signature Scheme v2; one RSA-4096 signer",
+    "publishedAssetChecksumAuthority": "The published Release SHA256SUMS; a fresh CI APK can have a different file hash."
+  },
+  "retainedEvidenceFileSha256": {
+    "android-tests.xml": "55f1be0e46161a03e3e4d563860d07c5e308daa00d95b99893a5a1f2c761892a",
+    "android-tests.json": "f8e8794a471e3f67551da01bd3845f33925f8458635f83e7c0c48ce8a9a099af",
+    "main-suite-metrics.json": "72a094e242520a80ac5f02ccfb2f67f8b94895c32724a49caf52aa98675ae325",
+    "device-test-evidence.json": "4c816464eb22a13f8aef4a6f4bb4be828a7a97f0b8fff500cc77542bfd9ebe26",
+    "upgrade-seed.json": "2afd211557d7df00612dc2470cded73cf35105d237dfa2c99b46a5fd48920aad",
+    "upgrade-preflight.json": "2afd211557d7df00612dc2470cded73cf35105d237dfa2c99b46a5fd48920aad",
+    "upgrade-verify.json": "2afd211557d7df00612dc2470cded73cf35105d237dfa2c99b46a5fd48920aad",
+    "upgrade-observations-preflight.json": "a766f800a43ecb2f27179155747d8d2cfb2baf22ed5fc1b4293eb7e309d63047",
+    "upgrade-observations-verify.json": "4917350305c9b6a948a79639a0d205154ad4dff8c4eae9dbed77712995c56b47",
+    "app-memory-after.txt": "de7e373bec942d33606d087c6f33856713aa9668f478905f8524508890655f2e",
+    "controlled-test-screen.png": "2c252a124882ce24d735bd3eb402cbace476341a86f3a5c056b1267bf3b3d7f8"
+  },
+  "limitations": [
+    "No Android Wolvesville login, completed match, sustained game performance or real-game network reconnect is established.",
+    "Complete per-profile clearing was unsupported by this WebView and remains skipped.",
+    "Synthetic memory pressure is not an actual OS low-memory-killer event; renderer termination is not a native crash injection.",
+    "Split/orientation checks validate engine and document retention, not four-pane visual or touch acceptance.",
+    "No game FPS, total renderer memory, physical-device thermal result or long-duration leak conclusion is established.",
+    "cpu-after.txt is a system-wide interval without a contemporaneous Wut process sample and was not used for app CPU reporting."
+  ]
+}

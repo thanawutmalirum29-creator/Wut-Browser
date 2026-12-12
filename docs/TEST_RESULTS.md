@@ -1,132 +1,120 @@
-# v0.1.0 test results
+# Wut Browser v0.1.0 — test results
 
-**Report date:** 12 December 2026 (Asia/Bangkok)
+**Report date:** 12 December 2026 (Asia/Bangkok). This report covers the **v0.1.0 baseline**, not the later adaptive-resource implementation.
 
-**Local result:** Android debug and instrumentation APKs built successfully; **11 JVM tests passed**; Android lint completed with no errors. **No Android instrumentation case executed in the local environment**, because its software-emulated Android device did not finish booting within the configured time limit. KVM-backed GitHub Actions device results are pending at this report's preparation and must be recorded separately below.
+**Result:** the corrected GitHub Actions run completed the Android build and controlled emulator checks. The ordinary Android suite reported **14 tests: 10 passed, 4 skipped, 0 failed**. Its separately invoked storage seed, fresh-process preflight and in-place upgrade verification each reported **1 passed, 0 skipped, 0 failed**. Local JVM verification passed **11 tests**. A signed release candidate was built and its APK signature verified.
 
-This report distinguishes compilation, JVM checks, a public website observation, and Android runtime validation. It does not treat an authored test or a successfully assembled APK as a device-test pass.
+**Evidence run:** [Actions run 48968717500](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48968717500), source commit [`1f26ac68cc362e54413c23938d0af0d133d7319e`](https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/1f26ac68cc362e54413c23938d0af0d133d7319e). Device evidence is in the run's `android-device-test-evidence` artifact; build reports are in `build-reports-and-debug-apk`. Download artifacts while GitHub retains them.
 
-## ภาษาไทย: สถานะที่ยืนยันได้
+[EVIDENCE_V0_1_0.json](EVIDENCE_V0_1_0.json) preserves the run/commit, downloaded artifact hash, exact counts and measurements, device/provider details, and selected evidence-file hashes in the repository without including player information or logcat.
 
-- Build APK ตัวแอปและ APK ชุดทดสอบสำเร็จ ตรวจลายเซ็น APK debug ผ่าน
-- Unit test ผ่าน **11 รายการ**: ระบบแกนกลาง 8 รายการ และตัวตรวจอัปเดต 3 รายการ
-- Lint ไม่มี Error แต่ยังมี Warning 36 รายการและ Hint 1 รายการตามรายละเอียดด้านล่าง
-- ตัวจำลอง Android ในเครื่องนี้บูตไม่สำเร็จภายใน 480 วินาที จึง **ยังไม่ได้ติดตั้งแอปหรือรันชุดทดสอบ Android ในเครื่องนี้**
-- พบทางเข้าเล่น Wolvesville จากเว็บไซต์ทางการ และล็อกอินด้วยช่องทางอีเมลที่ได้รับอนุญาตจนถึงล็อบบี้ใน Chrome บนคลาวด์แล้ว ผลนี้ไม่ใช่การยืนยันการเล่นใน WebView ของ Wut บน Android
-- **ยังไม่มีค่าการใช้ RAM/CPU/FPS ของแอปที่วัดได้จาก Android ในการทดสอบรอบนี้** ผลจาก CI หรืออุปกรณ์จริงต้องแนบแยก พร้อมรุ่นเครื่องและเวอร์ชัน WebView
+These results establish controlled WebView behavior on the recorded emulator. **Wolvesville login and gameplay inside Wut Browser on Android remain unverified.**
 
-## Local build environment and outputs
+## ภาษาไทย: ผลที่ยืนยันแล้ว
+
+- Build ตัวแอปและชุดทดสอบสำเร็จ; Unit test ผ่าน 11 รายการ และสร้าง APK รุ่นทดลองที่เซ็นด้วยกุญแจ Release แล้ว
+- Android CI ชุดปกติพบ 14 รายการ: **ผ่าน 10, ข้าม 4, ไม่ผ่าน 0** รายการที่ข้ามประกอบด้วย API ล้างโปรไฟล์ซึ่ง WebView รุ่นนี้ไม่รองรับ 1 รายการ และขั้นตอนอัปเดตที่ต้องรันแยก 3 รายการ
+- ขั้นตอนเตรียมข้อมูล ตรวจข้อมูลหลังเริ่มโปรเซสใหม่ก่อนอัปเดต และตรวจหลังติดตั้งทับ **ผ่านแยกกันทั้ง 3 ขั้นตอน**
+- ทดสอบ 1/2/4/8 แท็บ โดยสลับ 100 ครั้งต่อจำนวนแท็บ และตรวจว่า WebView กับเอกสารเดิมยังอยู่
+- มีค่า RAM/CPU ที่วัดจริงจากกระบวนการแอปพร้อม instrumentation บน emulator; **ไม่รวม Renderer แยก และไม่ใช่ผลวัดเกม Wolvesville**
+- การเก็บข้อมูลก่อนทดสอบอัปเดตปล่อยเว็บทดสอบทำงานตามปกติ 10 วินาที แล้วตรวจความคงอยู่ในโปรเซสใหม่ จึงไม่รับประกันข้อมูลเว็บไซต์ที่เพิ่งเขียนทันทีจะรอดจากการปิดโปรเซสฉับพลัน
+- ล็อกอินอีเมล Wolvesville ที่ได้รับอนุญาตจนถึงล็อบบี้ได้ใน Chrome บนคลาวด์ แต่ **ยังไม่ได้ยืนยันการล็อกอินหรือเล่นแมตช์ใน Wut บน Android**
+
+## Environment and build verification
 
 | Item | Recorded value |
 | --- | --- |
-| Application ID | `dev.wut.browser` |
-| App version | `0.1.0`, version code `1` |
+| Application / baseline version | `dev.wut.browser` / `0.1.0`, version code `1` |
 | Minimum / target / compile SDK | 26 / 36 / 36 |
-| Java / Gradle / AGP | JDK 21 / Gradle 8.13 / AGP 8.13.2 |
-| Kotlin / AndroidX WebKit | 2.2.20 / 1.14.0 |
-| Successful local build log | `verified-build.log` — `BUILD SUCCESSFUL in 3m 44s`; 81 tasks, 14 executed and 67 up-to-date |
-| Main debug APK | `app/build/outputs/apk/debug/app-debug.apk`; 18,786,701 bytes |
-| Instrumentation APK | `app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk`; 474,417 bytes |
+| Toolchain | JDK 21, Gradle 8.13, AGP 8.13.2, Kotlin 2.2.20 |
+| AndroidX WebKit | 1.14.0; runtime feature support is checked separately |
+| CI device | Android 15 / API 35, `sdk_gphone64_x86_64`, Google APIs x86_64 emulator, KVM, 4096 MiB configured RAM |
+| Device fingerprint | `google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys` |
+| Installed WebView | `com.google.android.webview` 124.0.6367.219 |
+| Core JVM tests | 8 passed; 0 failed/errors/skipped |
+| Updater JVM tests | 3 passed; 0 failed/errors/skipped |
+| Local debug lint | 0 errors, 36 warnings, 1 hint |
+| Local release lint | 0 errors, 35 warnings, 1 hint |
+| Local release assembly | `release-build.log`: `BUILD SUCCESSFUL in 3m 12s` |
 
-The successful verification invocation assembled both APKs and completed debug lint. An earlier `full-build.log` invocation ran the JVM tests but then failed lint on an API-27 Safe Browsing callback with minimum SDK 26. That API compatibility issue was corrected before the successful verification build. The earlier failed whole-build result is not described as a successful run.
+The retained lint warnings include indirect feature-check recognition, dependency/configuration suggestions and accessibility-related view handling. They are not reported as resolved. Physical-device and accessibility acceptance remain necessary.
 
-### Exact local debug-artifact verification
-
-| Artifact | SHA-256 |
-| --- | --- |
-| Local `app-debug.apk` | `750575848850d0b3f7a4a40fc81f1ce90d590d83d6f286466bd2687c94e458e0` |
-| Local `app-debug-androidTest.apk` | `c2614464890c46242f0877aa3e32f760cf5b2a508f8717a96eeba0918b2a09d1` |
-
-`apksigner verify --verbose --print-certs` on the main debug APK returned **Verifies**, with APK Signature Scheme v2 verification true and one Android Debug signer. The signer certificate SHA-256 is:
+The examined local release candidate was `wut-browser-0.1.0.apk`, 12,180,909 bytes, with SHA-256 `2b6bcd92fe596e5998dad154c1f445024b06abfafb58645e3aa792f463e6440d`. `apksigner verify --verbose --print-certs` returned **Verifies**, with APK Signature Scheme v2 verification true and one RSA-4096 signer. Its public signing-certificate SHA-256 is:
 
 ```text
-2c07b6d02da6a345da0583b8f82e1d1885171321fe183359cdacc6e586dc18f8
+ed720ec7c91be313ee8ea4bc401e82aa1229abacd2353de7ebea0f49164aed71
 ```
 
-These values identify the **local debug outputs examined for this report**, not a later independently built or release-signed APK. Use the published Release's own checksum/signature evidence for its downloadable assets. Successful package verification does not prove installation or rendering on an Android device.
+A fresh CI release build can have a different APK checksum. **The published Release's attached `SHA256SUMS` is authoritative for its downloaded APK.** The public certificate fingerprint identifies the signing identity; it is not the APK file hash. Device instrumentation below used debug-signed builds, not this release-signed candidate.
 
-## Result matrix
+## Android execution results
 
-| Check | Status | Evidence and scope |
+The collector invokes the real `AndroidJUnitRunner` directly and preserves the installed app for evidence collection. `parse-instrumentation.py` reads test status records, treats assumption/ignored statuses as skips, and rejects failures or incomplete runner execution. An independent count of the retained raw records matches these summaries:
+
+| Invocation | Tests | Passed | Skipped | Failed | Runner complete |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Ordinary suite — `android-tests.json` | 14 | 10 | 4 | 0 | Yes |
+| Upgrade seed — `upgrade-seed.json` | 1 | 1 | 0 | 0 | Yes |
+| Same-version fresh-process preflight — `upgrade-preflight.json` | 1 | 1 | 0 | 0 | Yes |
+| Higher-version package verification — `upgrade-verify.json` | 1 | 1 | 0 | 0 | Yes |
+
+These are separate invocations. The three upgrade methods skipped in the ordinary suite subsequently ran in their required phases; they must not be described as four unsupported features or as ordinary-suite passes.
+
+| Check | Result | Scope / evidence boundary |
 | --- | --- | --- |
-| Android debug compilation/assembly | **PASS** | Successful build log and APK output metadata |
-| Instrumentation-source compilation/assembly | **PASS** | `:app:assembleDebugAndroidTest` and generated test APK; runtime assertions were not executed locally |
-| Main debug APK signature verification | **PASS** | `apksigner` exit 0; v2 signature verified |
-| Core JVM tests | **PASS: 8/8** | `core/build/test-results/test/TEST-dev.wut.browser.core.BrowserPolicyTest.xml`; 0 failures, 0 errors, 0 skipped; 0.052 seconds |
-| Updater JVM tests | **PASS: 3/3** | `app/build/test-results/testDebugUnitTest/TEST-dev.wut.browser.update.ReleaseUpdaterTest.xml`; 0 failures, 0 errors, 0 skipped; 0.058 seconds |
-| Debug lint | **PASS with warnings** | `app/build/reports/lint-results-debug.xml`; 0 errors, 36 warnings, 1 hint |
-| Fixture JavaScript syntax | **PASS** | `node --check` on `fixture.js`, `popup.js`, `sw.js` |
-| Official Wolvesville play route | **OBSERVED in cloud Chrome** | Official site's browser-play control led to `https://www.wolvesville.com/?play` |
-| Wolvesville permitted email sign-in | **OBSERVED in cloud Chrome** | Authorized sign-in reached the lobby; no match or Android WebView login claimed |
-| Android install/launch | **NOT RUN locally** | Emulator boot timeout occurred before APK installation |
-| 1/2/4/8 live WebViews and 100 switches per count | **NOT RUN locally / CI pending** | Android test compiled; JVM selection-model checks are a narrower result |
-| Actual profile cookie/localStorage/IndexedDB/cache isolation and clearing | **NOT RUN locally / CI pending** | Feature-gated Android fixtures compiled |
-| Split visibility and orientation instance retention | **NOT RUN locally / CI pending** | Engine-level Android tests compiled; visual acceptance remains separate |
-| App background/resume and Activity recreation | **NOT RUN locally / CI pending** | Android tests compiled; Activity recreation is not OS process death |
-| Secure SessionStore roundtrip/tamper behavior | **NOT RUN locally / CI pending** | Android Keystore instrumentation tests compiled |
-| Synthetic critical-memory callback protection | **NOT RUN locally / CI pending** | Test exists; it is not an actual low-memory-killer event |
-| Real renderer termination and explicit recovery | **NOT RUN locally / CI pending** | AndroidX renderer-termination test compiled; unsupported providers may skip |
-| Repeated close/open ownership-count check | **NOT RUN locally / CI pending** | Does not by itself establish absence of a long-duration memory leak |
-| Higher-version in-place APK upgrade/data preservation | **NOT RUN locally / CI pending** | Two-phase script builds/installs with the same debug signer; production signer remains separate |
-| Real-game Android login/gameplay/audio/WebGL | **UNVERIFIED** | Cloud Chrome success is not equivalent Android evidence |
-| Controlled network loss/reconnect | **UNVERIFIED** | No connected Android test session was available locally |
-| Physical-device RAM/CPU/thermal behavior and long-duration leaks | **UNVERIFIED** | No representative physical-device run or heap/Perfetto study completed locally |
+| Install, launch and render the owned fixture | **PASS** | Android test execution plus `controlled-test-screen.png` showing the local test page, rather than only a splash screen |
+| 1/2/4/8 tabs, 100 switches per count | **PASS** | 400 switches total; live WebView references and fixture document IDs retained |
+| Same-profile sharing / different-profile isolation | **PASS** | Cookies, localStorage, IndexedDB and CacheStorage markers; not a separate HTTP-cache benchmark |
+| Per-profile complete clearing | **SKIPPED** | Required clearing API unavailable on this WebView provider |
+| Split visibility and orientation retention | **PASS** | Engine visibility changes and portrait/landscape transitions preserved views/documents; not a four-pane visual or touch-accuracy assertion |
+| Background/resume and synthetic memory pressure | **PASS** | Visible/protected tabs retained under the exercised trim callback; not an actual OS low-memory-killer event |
+| Activity recreation and metadata restoration | **PASS** | Tab/profile/settings restoration; Activity recreation alone is not process death |
+| Renderer termination and explicit recovery | **PASS** | Actual termination through AndroidX API; not an injected native renderer crash |
+| Repeated close/open ownership | **PASS** | Engine ownership counts and remaining-tab retention; not proof of absence of memory leaks |
+| Encrypted metadata/history roundtrip | **PASS** | Android Keystore and Bundle persistence |
+| Tampered ciphertext preservation | **PASS** | Corrupt saved session was detected and not silently overwritten |
+| Unsafe state-file identifiers | **PASS** | Invalid path-like identifiers rejected |
+| Same-version process persistence | **PASS** | Separate preflight retained seeded website storage and encrypted metadata in a fresh process |
+| In-place version-code upgrade | **PASS** | Actual `adb install -r`, version code 1 → 2, same debug signer and baseline source |
+| Production/release-signer upgrade | **NOT TESTED** | APK signing verification is separate from exercising a release-signed upgrade |
 
-### JVM coverage
+### Upgrade test: what the pass means
 
-Core tests exercised HTTPS normalization and unsafe URL rejection; visible/active/pinned/keep-running protection; resource-mode thresholds; critical memory eligibility; clock rollback; stable pin/reorder behavior; and 1/2/4/8 **model** tabs with 100 selections. These do not construct real WebViews.
+The controlled fixture writes cookies, localStorage, IndexedDB and CacheStorage in a real isolated WebView profile. The seed deliberately remains alive for **10 seconds of normal operation** before the instrumentation runner ends its process. The preflight then opens the original version code `1` in a fresh process and checks all four stores plus encrypted tabs, profile assignment, settings and favorites. Only after that succeeds does the script build a higher version code and perform `adb install -r`.
 
-Updater tests exercised numeric semantic-version ordering, release/prerelease ordering, and rejection of APK URLs outside the exact HTTPS repository asset path. They do not prove that a real downloaded update was installed.
+The post-install verification recorded version code `2` and checked the same storage markers and metadata again. Both observation JSON files contain the expected fixture values. The version-code increment uses the **same v0.1.0 baseline source**; it is not evidence of migration to the later v0.1.1 adaptive implementation.
 
-### Remaining lint output
+This establishes persistence after the tested normal-idle interval and package replacement on this provider. It does **not** prove that the latest Web Storage write survives an immediate kill, battery loss, storage failure or arbitrary future upgrade. WebView has no public wrapper-level synchronous flush for every localStorage/IndexedDB/CacheStorage operation. The normal-idle interval and successful fresh-process preflight are part of the result, not details to omit.
 
-| Lint ID | Count | Severity |
-| --- | ---: | --- |
-| `RequiresFeature` | 23 | Warning |
-| `GradleDependency` | 2 | Warning |
-| `ConfigurationScreenWidthHeight` | 1 | Warning |
-| `UseKtx` | 7 | Warning |
-| `ClickableViewAccessibility` | 3 | Warning |
-| `AutoboxingStateCreation` | 1 | Hint |
+## Measured RAM and CPU
 
-Feature use is guarded through the engine's runtime capability checks, but lint does not recognize every indirect guard. The warnings are recorded rather than reported as absent. The clickable-view/accessibility and configuration warnings reinforce the need for physical-device and accessibility acceptance testing.
+Source: `main-suite-metrics.json`, measured while exercising the owned local fixture. CPU uses the change in `Process.getElapsedCpuTime` divided by elapsed real time. Each interval covers 100 selections, UI-idle waiting and a 500 ms observation interval after switching. A single `Debug.MemoryInfo.totalPss` sample was then taken for each tab-count case.
 
-## Local emulator attempt
+| Fixture tabs | Switches | Measured interval | Process CPU time | CPU, one core = 100% | Process PSS | Process PSS, MiB |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 100 | 4,017 ms | 3,360 ms | 83.64% | 218,347 KiB | 213.23 |
+| 2 | 100 | 4,627 ms | 4,998 ms | 108.02% | 220,950 KiB | 215.77 |
+| 4 | 100 | 4,408 ms | 4,499 ms | 102.06% | 215,363 KiB | 210.32 |
+| 8 | 100 | 4,389 ms | 4,799 ms | 109.34% | 220,271 KiB | 215.11 |
 
-The host had no `/dev/kvm`. A software CPU-emulation attempt used Android Emulator `37.3.10-16970787`, Android 35 Google APIs x86_64 system image revision 9, 1,536 MiB configured RAM, SwiftShader graphics and an 800×1280 display at 160 dpi.
+**Scope:** the app/instrumentation process only, including test overhead and excluding separately hosted WebView renderers. Multiple busy app threads can exceed 100% on the one-core scale. These short emulator samples are neither total game memory nor per-tab memory estimates, steady-state gameplay CPU, peaks, capacity guarantees or statistically controlled comparisons. The nonmonotonic PSS values should not be interpreted as eight tabs needing less total memory than two.
 
-`attempt-summary.json` recorded a boot timeout after **481.2 seconds** against the 480-second limit. It recorded `apk_installed: false`, `android_test_cases_executed: 0`, and null RAM/CPU/FPS measurements. The supervisor stopped the emulator during cleanup. This is an infrastructure/boot limitation, not a failed application assertion, a successful installation, or a benchmark of Wut Browser.
+After the upgrade phases, a separate rendered-fixture launch produced `dumpsys meminfo dev.wut.browser` main-process PSS of **144,358 KiB (140.97 MiB)** with one WebView reported. It is a separate post-test sample, not an additional switching benchmark. `cpu-after.txt` contains a system-wide reporting interval that does not provide a contemporaneous Wut process sample; its percentages are not used here.
 
-## RAM and CPU report
+No game FPS result is available. The in-app Choreographer value measures **UI callback cadence**, not presented frames, GPU time or Wolvesville FPS. Renderer memory totals, physical-device thermal/power behavior, and long-duration heap/leak measurements have not been established by this run.
 
-There are no Android app-performance samples from this local attempt. No values are estimated or filled in for missing measurements.
+## Real-game observation and remaining work
 
-| Scenario | Main-process PSS | Main-process CPU | UI callback cadence | Outcome |
-| --- | --- | --- | --- | --- |
-| 1 local fixture tab | Not measured | Not measured | Not measured | Android test not run locally |
-| 2 local fixture tabs | Not measured | Not measured | Not measured | Android test not run locally |
-| 4 local fixture tabs | Not measured | Not measured | Not measured | Android test not run locally |
-| 8 local fixture tabs | Not measured | Not measured | Not measured | Android test not run locally |
-| Wolvesville in Wut Browser | Not measured | Not measured | Not measured | Android game session unverified |
+The official Wolvesville site's browser-play control led to `https://www.wolvesville.com/?play`. An authorized email sign-in reached the lobby in cloud Chrome during development. No player identity or credentials are retained in this report.
 
-When device evidence becomes available, retain raw samples, durations and device/WebView versions. The instrumentation JSON uses actual `Debug.MemoryInfo.totalPss` and process CPU-time deltas. Main-process PSS excludes out-of-process WebView renderers; CPU is measured with **one logical core equal to 100%** and can exceed 100%. Instrumentation overhead is included. These are not total device utilization or whole-game memory estimates.
+That confirms the observed website route and that Chrome session's sign-in. It does **not** verify Android WebView login, a played match, game-specific WebGL/audio/input, server reconnect, concurrent-session permission or sustained performance. Automated stress load stayed on the packaged fixture; no game-server stress test was performed.
 
-The in-app Choreographer metric is **UI frame-callback cadence**, not game FPS, actual presented-frame rate or GPU render time. A memory sample is not a memory-leak conclusion. See [TEST_PLAN.md](TEST_PLAN.md) for physical-device and extended measurement methods.
+Still unverified: physical low-end phones/tablets; 30/60/120-minute game sessions; real network loss/reconnection; actual OS low-memory killing; complete profile clearing on a supporting provider; external mouse/keyboard and accessibility acceptance; upload/camera/microphone/location user flows; native renderer crashes; release-signed package upgrades; and long-session leak behavior. See [LIMITATIONS.md](LIMITATIONS.md) and [TEST_PLAN.md](TEST_PLAN.md).
 
-## GitHub Actions evidence — pending
+## Earlier attempts and corrections
 
-The repository includes a KVM-backed Android emulator job in `.github/workflows/ci.yml`. **No completed run is cited in this section yet.** A configured workflow is not a completed test.
+The local host lacked KVM. Its software-emulated Android device timed out after **481.2 seconds** against a 480-second limit, before installation; zero local Android cases ran. The successful KVM CI results above supersede the earlier pending-device status, not that failed boot attempt.
 
-Before changing any pending row to passed, record the exact commit SHA, run URL, Android/WebView versions, test XML pass/fail/skip counts, device metric JSON and upgrade logs. Unsupported `MULTI_PROFILE`, clearing or renderer capabilities must remain explicit skips. CI engine tests and debug-signer upgrade tests must retain their scope; they do not automatically certify physical-device Wolvesville gameplay or production signing.
+[Earlier run 48967744359](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48967744359) had a passing ordinary suite but failed the package-upgrade localStorage assertion. Its original seed ended too soon to establish Web Storage durability. In addition, Gradle's connected-test runner removed the app before evidence copying, so that run's missing JSON, no-process memory output and splash image were not usable performance/render evidence.
 
-The Release's final evidence may append a completed CI run here. A later result should update only the checks it actually exercised.
-
-## Initial KVM CI run — investigation record
-
-Run [48967744359](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48967744359), source `9f71e4d60276d726f759e1485452a3e157916cb3`, executed on Android 15/API 35 with WebView `124.0.6367.219`. The build/unit/lint/APK job passed. The ordinary instrumentation suite reported **13 tests, 10 passed, 3 skipped, 0 failures**: profile-specific clearing was unsupported, and the two upgrade phases are intentionally invoked separately. The four tab-count cases each performed 100 switches without replacing their live WebViews/documents. Renderer termination/recovery, profile isolation, split/rotation, metadata recreation, encrypted-storage integrity and engine ownership checks passed.
-
-The separate package-upgrade verification failed: its first Local Storage assertion read `null` after replacement. This remains a release gate until the corrected test is executed. A same-version process restart is being added before replacement to distinguish seed durability from update behavior; the four storage assertions are retained. The seed previously ended its instrumentation process shortly after writing browser storage, which is not an immediate on-disk durability guarantee.
-
-The Gradle Unified Test Platform uninstalled the tested app before the post-test evidence copy (`deletePackageX` in logcat). As a result, the first JSON evidence file contains a missing-file error, the post-test memory output has no running process, and its screenshot shows only the launch splash. **Those files are not RAM/CPU measurements or a rendered-app screenshot.** The collector is corrected to run the real AndroidJUnitRunner directly, preserve installation/data, retain failure/skip statuses and collect evidence before the upgrade phase.
-
-A later passing run must be identified explicitly below; this investigation record is not a substitute for it.
+The corrected run retained the storage assertions, added the normal-idle seed interval and independent fresh-process preflight, invoked AndroidJUnitRunner directly, and captured data before teardown. Its evidence-copy error files are empty, raw status records agree with the XML/JSON counts, and the rendered fixture screenshot is available. The correction improves the validity of the controlled test; it does not create a guarantee of immediate Web Storage durability.
