@@ -17,7 +17,7 @@
 | Branch งานค้าง | `feature/network-mode-v0.1.2`; รับช่วงจาก `7744c145aafc3a19c9b10705dba7b31fb188da5c` |
 | v0.1.0 / v0.1.1 | เผยแพร่เป็น **prerelease/experimental preview** ทั้งคู่ ไม่ใช่ stable |
 | v0.1.1 APK | มี APK, SHA256SUMS, apk-signature.txt อยู่จริง ไม่ต้องสร้างใหม่ |
-| v0.1.2 | พัฒนาแล้ว แต่ยังไม่ผ่าน gate migration และยังไม่เผยแพร่ |
+| v0.1.2 | รอบแก้ผ่าน debug process/upgrade/source migration แล้ว; รอ full CI ของ source สุดท้ายและ production signed upgrade; ยังไม่เผยแพร่ |
 | Pull requests เมื่อรับช่วง | ไม่มี |
 | Independent Tab Session ค่าเริ่มต้น | ยังไม่ได้ดำเนินงานรุ่นใหม่; รุ่นเดิมมี Multi-Profile แบบเลือกใช้ ต้องตรวจและต่อยอด |
 | Web Edition / Cloudflare | ยังไม่ได้เริ่มพัฒนา/Deploy |
@@ -40,12 +40,13 @@
 ## ความคืบหน้ารอบแก้ไข 12 ธันวาคม 2026
 
 - Commit `8a02e55282aec6979e5be1395f7f2160ea750a58`: ส่ง seed readback, Promise/teardown evidence, non-mutating CacheStorage read และ seed runner grace เข้า Branch จริงแล้ว
-- [CI 48978236350](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48978236350): Build ผ่าน, Unit tests 37 ผ่าน, lint 0 errors/48 warnings/1 hint; emulator กำลังทำงานขณะบันทึก ยังไม่อ้างว่าการคงข้อมูล/อัปเดตผ่าน
+- [CI 48978236350](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48978236350): ตรวจ artifact แล้ว Build ผ่าน, Unit tests 37 ผ่าน, lint 0 errors/48 warnings/1 hint; instrumentation 37 รายการ ผ่าน 31/ข้าม 6/ล้มเหลว 0; Network ทั้ง 12 ผ่าน ไม่มี Network skip
+- รอบเดียวกันผ่าน seed → fresh-process preflight → same-source code 3→4 และ actual-source v0.1.1/code 2→3; Cookies/localStorage/IndexedDB/CacheStorage markers ตรงกัน รวมถึงข้อมูล 8 แท็บ/Profiles/settings; Android API35/WebView124.0.6367.219
 - Local Gradle ผ่านครบ Debug APK, instrumentation APK, unit tests 37 และ lint (0 errors/37 warnings/1 hint); ไม่มี local device/KVM จึงใช้ผล GitHub emulator เป็น acceptance
 - Commit `85593acc1bc5319f6a5fd423fba82d672e33247c`: Release workflow และ scripts บังคับ full CI ของ exact source SHA, package/version/signer/checksum และการอัปเดต signed production APK จาก v0.1.1 ผ่าน UI ก่อนเผยแพร่
 - เพิ่มการตรวจ UI ไทย/อังกฤษจริงพร้อม screenshots, ทดสอบการ persist/restore ภาษา และตรวจว่าเปิด Network panel ไม่เปลี่ยน route/เริ่ม probe; คอมไพล์และ lint ผ่าน แต่ยังรอ device run
 - Cloudflare Dashboard มี authorized session อยู่แล้ว ยังไม่ได้สร้าง project/deployment; เก็บโปรเจกต์อื่นทั้งหมดไว้ตามเดิม
-- v0.1.2 ยังไม่เผยแพร่ ไม่มีการประกาศ stable หรือผล migration ที่ยังไม่ได้ตรวจ
+- v0.1.2 ยังไม่เผยแพร่ ไม่มีการประกาศ stable; debug migration ที่ผ่านไม่แทนการทดสอบ production signed APK
 
 ขั้นตอนถัดไป: ตรวจ artifact ของ emulator, แก้ข้อผิดพลาดที่พบ, ส่ง full CI ของ source สุดท้าย, รวมผ่าน PR แล้วใช้ผลของ exact release commit ใน Signed Android release workflow หาก gate ไม่ผ่านต้องแก้ก่อน publish
 
