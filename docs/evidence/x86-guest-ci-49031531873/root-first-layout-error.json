@@ -1,0 +1,7 @@
+{
+  "status": "review-infrastructure-error-before-raw-witness-validation",
+  "recordedAt": "2026-12-12T22:04:14.632330+00:00",
+  "reason": "Root assumed compact payload under archive root; actual curated payload is under bundle/. README.md lookup raised FileNotFoundError. No artifact or runtime failure is inferred.",
+  "originalScriptSha256": "1a8223c81dbe5dea148ced4082622c2972073d7b0618711e644d0bbbba982c2d",
+  "correction": "Compare MANIFEST entries to root/bundle, keep original archives and raw validator rooted at root, write a new review folder."
+}

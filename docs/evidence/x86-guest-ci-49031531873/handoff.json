@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "status": "independently-verified-awaiting-root-review",
+  "sourceCommit": "f62189434904305d92d0e55a0709af8d84ada97d",
+  "runId": 49031531873,
+  "receipt": {
+    "path": "/workspace/shared/wut-x86-ci-f621894/independent-ci-verification.json",
+    "sha256": "a994f5ef63fb6dfb390511f9f701bbbf967683bd41f0090b7b4cdfb7b931509e"
+  },
+  "manifest": {
+    "path": "/workspace/shared/wut-x86-ci-f621894/MANIFEST.json",
+    "sha256": "a05389cbda45d702fbfe1884a6063e7a1251534516ebb469927321510e728fa0",
+    "payloadEntries": 63
+  },
+  "archive": {
+    "path": "/workspace/shared/wut-x86-ci-f621894-evidence.zip",
+    "bytes": 1275969,
+    "sha256": "77e68d6b0d5e800416ebfa068db890436525c027521bf39ab2e8e694e8566957",
+    "entries": 64
+  },
+  "scope": "Original16bit owned counter prototype only; no main/Production merge or release."
+}

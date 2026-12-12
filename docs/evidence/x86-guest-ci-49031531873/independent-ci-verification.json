@@ -1,0 +1,312 @@
+{
+  "schema": 1,
+  "status": "passed-isolated-prototype-ci",
+  "verifiedAt": "2026-12-12T22:01:51.067800+00:00",
+  "sourceCommit": "f62189434904305d92d0e55a0709af8d84ada97d",
+  "sourceTree": "8d1ac6cb60caccf1664007e590b09ed91e0aaea5",
+  "sourceModuleTree": "6dee1f2f2409ec5d9c4daf51673b16c4e41e1fdb",
+  "reviewedLocalEquivalent": "5e0ec5d7c915e539449914d722f608b995b4732f",
+  "workflowRunId": 49031531873,
+  "workflowRunURL": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49031531873",
+  "jobsPassed": 4,
+  "originalArchives": 4,
+  "originalArchiveEntries": 32,
+  "rawReports": 4,
+  "moduleSourceHashesPerArchive": 64,
+  "host": {
+    "assertions": 44,
+    "sourceHashes": 7,
+    "reportSha256": "c797d0ba8ab37d248fcc6fa68666dc53e70462308f708b50d9526a367eb38c56",
+    "scope": "Host contract/bounds, original ROM reproducibility and real native WASM compile checks only. Contract fixtures do not prove browser execution, isolation, lifecycle or fallback CPU execution."
+  },
+  "engines": [
+    {
+      "engine": "chromium",
+      "version": "151.0.7922.34",
+      "assertions": 83,
+      "behaviorAssertions": 62,
+      "sourceHashAssertions": 21,
+      "reportSha256": "4904db5d50232c58be4a111aa318b77dbaab6413d7cff898e19d6aa79416bd33",
+      "nativeTopLevelWorkers": 10,
+      "terminationCalls": 10,
+      "twoGuestCountersAfterRestore": [
+        2,
+        5
+      ],
+      "snapshotBytes": 4382676,
+      "snapshotSha256": "6390f387733632e03635c6dcb51c029721e93d35ca4a72204147822825b37b57",
+      "lateSnapshotRejected": true,
+      "corruptROMRejected": true,
+      "hostDeadlineElapsedMs": 15035.674076,
+      "browserDeadlineElapsedMs": 15035.799999999988,
+      "deadlineQualification": "End-to-end real monotonic observation includes native click/transport/scheduler time; not exact internal timer latency.",
+      "httpRequests": 46,
+      "pageErrors": 0,
+      "consoleEntries": 0,
+      "offOriginRequests": 0,
+      "nonGetRequests": 0
+    },
+    {
+      "engine": "firefox",
+      "version": "153.0",
+      "assertions": 83,
+      "behaviorAssertions": 62,
+      "sourceHashAssertions": 21,
+      "reportSha256": "d736f3399a579740ac53752720f5ade952f015d8170a28858ae09d54923d2f98",
+      "nativeTopLevelWorkers": 10,
+      "terminationCalls": 10,
+      "twoGuestCountersAfterRestore": [
+        2,
+        5
+      ],
+      "snapshotBytes": 4382676,
+      "snapshotSha256": "05f9af856f9e094c562c05dcd398d5b9ee323795f06329b351d095866623ad2a",
+      "lateSnapshotRejected": true,
+      "corruptROMRejected": true,
+      "hostDeadlineElapsedMs": 15237.516786999999,
+      "browserDeadlineElapsedMs": 15237,
+      "deadlineQualification": "End-to-end real monotonic observation includes native click/transport/scheduler time; not exact internal timer latency.",
+      "httpRequests": 51,
+      "pageErrors": 0,
+      "consoleEntries": 0,
+      "offOriginRequests": 0,
+      "nonGetRequests": 0
+    },
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "assertions": 83,
+      "behaviorAssertions": 62,
+      "sourceHashAssertions": 21,
+      "reportSha256": "b7d2b7546dcb4c727f55a3b7b51842d671c694415cf2af5953b2da54fc745af4",
+      "nativeTopLevelWorkers": 10,
+      "terminationCalls": 10,
+      "twoGuestCountersAfterRestore": [
+        2,
+        5
+      ],
+      "snapshotBytes": 4382676,
+      "snapshotSha256": "f191ed3c7da84d9edcb48147720edb59b8fb25a2c0c35420291bf193874462e8",
+      "lateSnapshotRejected": true,
+      "corruptROMRejected": true,
+      "hostDeadlineElapsedMs": 15043.046051000001,
+      "browserDeadlineElapsedMs": 15041,
+      "deadlineQualification": "End-to-end real monotonic observation includes native click/transport/scheduler time; not exact internal timer latency.",
+      "httpRequests": 46,
+      "pageErrors": 0,
+      "consoleEntries": 0,
+      "offOriginRequests": 0,
+      "nonGetRequests": 0
+    }
+  ],
+  "reportedAssertionTotal": 293,
+  "browserReportedAssertions": 249,
+  "browserBehaviorAssertions": 186,
+  "repeatedBrowserSourceHashAssertions": 63,
+  "hostAssertions": 44,
+  "archives": [
+    {
+      "id": 16641555506,
+      "lane": "chromium",
+      "bytes": 258450,
+      "sha256": "a8edbf18aa1abde4f88ad87c7eb64b041a7e6100182f4758b037eb0a92d2b1ef",
+      "entries": [
+        {
+          "path": "browser/chromium-ui.png",
+          "bytes": 262321,
+          "sha256": "822992c6e51b5eeee9faef0e56ca4600e75caec5ae650af05370087f97309688"
+        },
+        {
+          "path": "browser/report.json",
+          "bytes": 49403,
+          "sha256": "4904db5d50232c58be4a111aa318b77dbaab6413d7cff898e19d6aa79416bd33"
+        },
+        {
+          "path": "dependency-sha256.txt",
+          "bytes": 171,
+          "sha256": "27ac052cf614ff36134e71c09c927fb220e7addc2bcda3518c5afdb0aefd4d94"
+        },
+        {
+          "path": "module-tree-sha.txt",
+          "bytes": 41,
+          "sha256": "01730e9569d26361af45d3c81e0975b0721c8bb6e2d285bb6d8c7cb415dca4fa"
+        },
+        {
+          "path": "node-version.txt",
+          "bytes": 9,
+          "sha256": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466"
+        },
+        {
+          "path": "source-sha.txt",
+          "bytes": 41,
+          "sha256": "d93f21e82601e17d7c4d160cf255b36433e7013580f284f96ef3be03f76d106e"
+        },
+        {
+          "path": "npm-version.txt",
+          "bytes": 8,
+          "sha256": "7e4aa9d98050b37cb1b6c15be8025386cf609c8be5b990b91f5385f4cbd53a11"
+        },
+        {
+          "path": "source-sha256.txt",
+          "bytes": 7953,
+          "sha256": "8d296cf6828044e3a4a2143e2514a61b66d801d1732d4b632296038761523cb5"
+        },
+        {
+          "path": "workflow-sha256.txt",
+          "bytes": 102,
+          "sha256": "b0ff4afc8b948b94cec9f089207ac16757800ffe5b56e1b3b89203aaa73cbb5b"
+        }
+      ]
+    },
+    {
+      "id": 16641068496,
+      "lane": "webkit",
+      "bytes": 9593,
+      "sha256": "141954148635583db563bd4ea2e9e954666dd7f2f1ab077dfbb7c10cbff635b4",
+      "entries": [
+        {
+          "path": "dependency-sha256.txt",
+          "bytes": 171,
+          "sha256": "27ac052cf614ff36134e71c09c927fb220e7addc2bcda3518c5afdb0aefd4d94"
+        },
+        {
+          "path": "browser/report.json",
+          "bytes": 49387,
+          "sha256": "b7d2b7546dcb4c727f55a3b7b51842d671c694415cf2af5953b2da54fc745af4"
+        },
+        {
+          "path": "node-version.txt",
+          "bytes": 9,
+          "sha256": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466"
+        },
+        {
+          "path": "module-tree-sha.txt",
+          "bytes": 41,
+          "sha256": "01730e9569d26361af45d3c81e0975b0721c8bb6e2d285bb6d8c7cb415dca4fa"
+        },
+        {
+          "path": "npm-version.txt",
+          "bytes": 8,
+          "sha256": "7e4aa9d98050b37cb1b6c15be8025386cf609c8be5b990b91f5385f4cbd53a11"
+        },
+        {
+          "path": "source-sha.txt",
+          "bytes": 41,
+          "sha256": "d93f21e82601e17d7c4d160cf255b36433e7013580f284f96ef3be03f76d106e"
+        },
+        {
+          "path": "source-sha256.txt",
+          "bytes": 7953,
+          "sha256": "8d296cf6828044e3a4a2143e2514a61b66d801d1732d4b632296038761523cb5"
+        },
+        {
+          "path": "workflow-sha256.txt",
+          "bytes": 102,
+          "sha256": "b0ff4afc8b948b94cec9f089207ac16757800ffe5b56e1b3b89203aaa73cbb5b"
+        }
+      ]
+    },
+    {
+      "id": 16640812433,
+      "lane": "host",
+      "bytes": 4681,
+      "sha256": "9536adbf285f6ed7aca20492118dd2696eee6b9a9d36c598553ff56334c676e7",
+      "entries": [
+        {
+          "path": "host/report.json",
+          "bytes": 928,
+          "sha256": "c797d0ba8ab37d248fcc6fa68666dc53e70462308f708b50d9526a367eb38c56"
+        },
+        {
+          "path": "node-version.txt",
+          "bytes": 9,
+          "sha256": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466"
+        },
+        {
+          "path": "module-tree-sha.txt",
+          "bytes": 41,
+          "sha256": "01730e9569d26361af45d3c81e0975b0721c8bb6e2d285bb6d8c7cb415dca4fa"
+        },
+        {
+          "path": "source-sha.txt",
+          "bytes": 41,
+          "sha256": "d93f21e82601e17d7c4d160cf255b36433e7013580f284f96ef3be03f76d106e"
+        },
+        {
+          "path": "source-sha256.txt",
+          "bytes": 7953,
+          "sha256": "8d296cf6828044e3a4a2143e2514a61b66d801d1732d4b632296038761523cb5"
+        },
+        {
+          "path": "workflow-sha256.txt",
+          "bytes": 102,
+          "sha256": "b0ff4afc8b948b94cec9f089207ac16757800ffe5b56e1b3b89203aaa73cbb5b"
+        }
+      ]
+    },
+    {
+      "id": 16640624236,
+      "lane": "firefox",
+      "bytes": 316957,
+      "sha256": "382e8c32d1b1208d8a649ec7ba0e1236218d78813a912ee476c9ca523ce2439a",
+      "entries": [
+        {
+          "path": "dependency-sha256.txt",
+          "bytes": 171,
+          "sha256": "27ac052cf614ff36134e71c09c927fb220e7addc2bcda3518c5afdb0aefd4d94"
+        },
+        {
+          "path": "module-tree-sha.txt",
+          "bytes": 41,
+          "sha256": "01730e9569d26361af45d3c81e0975b0721c8bb6e2d285bb6d8c7cb415dca4fa"
+        },
+        {
+          "path": "browser/report.json",
+          "bytes": 50354,
+          "sha256": "d736f3399a579740ac53752720f5ade952f015d8170a28858ae09d54923d2f98"
+        },
+        {
+          "path": "browser/firefox-ui.png",
+          "bytes": 323388,
+          "sha256": "115043c1427e2b4df3ac882642614fd7ab7af697b6518dad68e6866f80cbaec7"
+        },
+        {
+          "path": "node-version.txt",
+          "bytes": 9,
+          "sha256": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466"
+        },
+        {
+          "path": "npm-version.txt",
+          "bytes": 8,
+          "sha256": "7e4aa9d98050b37cb1b6c15be8025386cf609c8be5b990b91f5385f4cbd53a11"
+        },
+        {
+          "path": "source-sha.txt",
+          "bytes": 41,
+          "sha256": "d93f21e82601e17d7c4d160cf255b36433e7013580f284f96ef3be03f76d106e"
+        },
+        {
+          "path": "source-sha256.txt",
+          "bytes": 7953,
+          "sha256": "8d296cf6828044e3a4a2143e2514a61b66d801d1732d4b632296038761523cb5"
+        },
+        {
+          "path": "workflow-sha256.txt",
+          "bytes": 102,
+          "sha256": "b0ff4afc8b948b94cec9f089207ac16757800ffe5b56e1b3b89203aaa73cbb5b"
+        }
+      ]
+    }
+  ],
+  "publicationReceiptSha256": "e377425620bdd2ffdee4b53d30730e52ba3f10e915f8314487d8229111c50eaf",
+  "reviewedStageManifestSha256": "016f4104f78d1a3c6e3c11b7a42d7b9139dd6fc3f9e6216e010dbc2c9b011437",
+  "scope": "Pinned unmodified CPU runs original 228-byte 16-bit Wut counter only. Two simultaneous native guest Workers, real UART/RAM, pause, same-guest snapshot/restore and bounded failure cleanup. Ten top-level guest Workers per engine across scenarios; nested upstream timer Workers are not counted. 8 MiB is configured guest RAM, not actual process RAM.",
+  "notTested": [
+    "Fallback CPU execution (host compile only)",
+    "External OS, game, APK or Roblox",
+    "Physical Safari/iPhone/iPad or installed PWA",
+    "Offline behavior or durable guest snapshots",
+    "OS process RAM and performance benchmark"
+  ],
+  "productionOrMainMutation": false
+}

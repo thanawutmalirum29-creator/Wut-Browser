@@ -1,0 +1,13 @@
+# Original x86 guest prototype — independent CI evidence
+
+Run49031531873 at sourcef62189434904305d92d0e55a0709af8d84ada97d completed successfully in all4jobs. Fulltree8d1ac6cb60caccf1664007e590b09ed91e0aaea5 matches reviewedlocal5e0ec5d. This branch remains isolated from main and Production.
+
+The four original GitHub artifact archives are retained byte-for-byte, together with all32 original file entries and their original4reports. API SHA256/size, ZIP CRC, sourceSHA, module tree, workflow/dependency hashes and all64 module hashes in every artifact were independently verified. MANIFEST.json enumerates this complete payload; its entry count differs from the32 original artifact entries because the payload also includes archives, provenance, verifier, source excerpts and historical evidence.
+
+Reported assertions293 comprise host44 and three browser shards83each. Each browser shard contains62behavior assertions and21source-hash assertions; source hashing is repeated in each shard. The prior local207 run used62×3+21sharedhashes and is historical, not an additional current CI result. Two earlier failed147assertion local attempts remain unchanged under history/.
+
+Current native evidence proves two simultaneous original16-bit Wut counter programs on pinned unmodified v86, actual UART/RAM counter state2/5 after same-guest snapshot restoration, and ten top-level native Workers per engine across success/failure/lifecycle scenarios. Each top-level Worker terminated exactly once. A trusted native snapshot delivered after close cannot resurrect state. Same-size corrupt ROM is rejected. Actual15,000ms unchanged deadline is exercised in Chromium,Firefox and PlaywrightLinuxWebKit; observed host durations include click/transport/scheduler time and are not exact internal timer latency. Upstream nested timer Workers are not included in the ten.
+
+The firmware program is228bytes inside a65,536byte ROM.8MiB denotes configured emulated guest memory, not measured browser/OSprocessRAM. FallbackWASM was compiled by host tests but fallbackCPUexecution was not observed. No external OS, APK, Roblox or other game is supported or tested here. PhysicaliOS/Safari, installedPWA, offline execution, persistent snapshots and game performance remain NotTested. No paid service, networkrelay or game backend was added.
+
+verify_evidence.py checks retained bytes and witnesses only; it does not rerun browsers or change product source. Its defaultstage/repopaths reflect the original shared workspace and can be overridden. The complete module sources and pinned binaries are durable on the isolated Git branch; the payload carries the verifier-related source excerpts and sourcehash manifests.

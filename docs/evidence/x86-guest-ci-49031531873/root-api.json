@@ -1,0 +1,835 @@
+{
+  "schema": 1,
+  "note": "Fresh root connector reads; response timestamps remain in original API payloads.",
+  "run": {
+    "id": 49031531873,
+    "name": "Original x86 Guest Prototype",
+    "node_id": "WFR_kwLOWQmS-c8AAAALaoHNYQ",
+    "head_branch": "feature/web-x86-guest-prototype",
+    "head_sha": "f62189434904305d92d0e55a0709af8d84ada97d",
+    "path": ".github/workflows/web-x86-guest.yml",
+    "display_title": "ci: qualify original owned x86 guests with four isolated jobs",
+    "run_number": 1,
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "workflow_id": 451570385,
+    "check_suite_id": 132552806956,
+    "check_suite_node_id": "CS_kwDOWQmS-c8AAAAe3MNSLA",
+    "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49031531873",
+    "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49031531873",
+    "pull_requests": [],
+    "created_at": "2026-12-12T21:59:01Z",
+    "updated_at": "2026-12-12T22:00:24Z",
+    "actor": {
+      "login": "thanawutmalirum29-creator",
+      "id": 294042780,
+      "node_id": "U_kgDOEYa8nA",
+      "avatar_url": "https://avatars.githubusercontent.com/u/294042780?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/thanawutmalirum29-creator",
+      "html_url": "https://github.com/thanawutmalirum29-creator",
+      "followers_url": "https://api.github.com/users/thanawutmalirum29-creator/followers",
+      "following_url": "https://api.github.com/users/thanawutmalirum29-creator/following{/other_user}",
+      "gists_url": "https://api.github.com/users/thanawutmalirum29-creator/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/thanawutmalirum29-creator/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/thanawutmalirum29-creator/subscriptions",
+      "organizations_url": "https://api.github.com/users/thanawutmalirum29-creator/orgs",
+      "repos_url": "https://api.github.com/users/thanawutmalirum29-creator/repos",
+      "events_url": "https://api.github.com/users/thanawutmalirum29-creator/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/thanawutmalirum29-creator/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "run_attempt": 1,
+    "referenced_workflows": [],
+    "run_started_at": "2026-12-12T21:59:01Z",
+    "triggering_actor": {
+      "login": "thanawutmalirum29-creator",
+      "id": 294042780,
+      "node_id": "U_kgDOEYa8nA",
+      "avatar_url": "https://avatars.githubusercontent.com/u/294042780?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/thanawutmalirum29-creator",
+      "html_url": "https://github.com/thanawutmalirum29-creator",
+      "followers_url": "https://api.github.com/users/thanawutmalirum29-creator/followers",
+      "following_url": "https://api.github.com/users/thanawutmalirum29-creator/following{/other_user}",
+      "gists_url": "https://api.github.com/users/thanawutmalirum29-creator/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/thanawutmalirum29-creator/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/thanawutmalirum29-creator/subscriptions",
+      "organizations_url": "https://api.github.com/users/thanawutmalirum29-creator/orgs",
+      "repos_url": "https://api.github.com/users/thanawutmalirum29-creator/repos",
+      "events_url": "https://api.github.com/users/thanawutmalirum29-creator/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/thanawutmalirum29-creator/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "jobs_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49031531873/jobs",
+    "logs_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49031531873/logs",
+    "check_suite_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-suites/132552806956",
+    "artifacts_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49031531873/artifacts",
+    "cancel_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49031531873/cancel",
+    "rerun_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49031531873/rerun",
+    "previous_attempt_url": null,
+    "workflow_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/workflows/451570385",
+    "head_commit": {
+      "id": "f62189434904305d92d0e55a0709af8d84ada97d",
+      "tree_id": "8d1ac6cb60caccf1664007e590b09ed91e0aaea5",
+      "message": "ci: qualify original owned x86 guests with four isolated jobs\n\nPublish the sole new workflow after independent verification of all64 module/evidence paths at e881d9b6b5659c259071e49b5400c550d55f81a3, tree7ad7ae79ad47c2104dc3037a8ff60340606da193. Expected final source tree8d1ac6cb60caccf1664007e590b09ed91e0aaea5 equals reviewed local5e0ec5d7c915e539449914d722f608b995b4732f. Exact historical parent7869 is preserved. One host and three actual browser jobs inspect pinned CPU bytes, reproducible original228-byte firmware, two real guest instances, UART/RAM observations, snapshots, cleanup and deadlines. Read-only permissions, no cancelled jobs, no deployment. Local44/207 results and both147 failed attempts remain distinct from this new remoteCI. No main, Production, release, arbitrary APK or external game claim.",
+      "timestamp": "2026-12-12T21:58:58Z",
+      "author": {
+        "name": "ZombiesVsTowers",
+        "email": "thanawutmalirum29@gmail.com"
+      },
+      "committer": {
+        "name": "GitHub",
+        "email": "noreply@github.com"
+      }
+    },
+    "repository": {
+      "id": 1493799673,
+      "node_id": "R_kgDOWQmS-Q",
+      "name": "Wut-Browser",
+      "full_name": "thanawutmalirum29-creator/Wut-Browser",
+      "private": false,
+      "owner": {
+        "login": "thanawutmalirum29-creator",
+        "id": 294042780,
+        "node_id": "U_kgDOEYa8nA",
+        "avatar_url": "https://avatars.githubusercontent.com/u/294042780?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/thanawutmalirum29-creator",
+        "html_url": "https://github.com/thanawutmalirum29-creator",
+        "followers_url": "https://api.github.com/users/thanawutmalirum29-creator/followers",
+        "following_url": "https://api.github.com/users/thanawutmalirum29-creator/following{/other_user}",
+        "gists_url": "https://api.github.com/users/thanawutmalirum29-creator/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/thanawutmalirum29-creator/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/thanawutmalirum29-creator/subscriptions",
+        "organizations_url": "https://api.github.com/users/thanawutmalirum29-creator/orgs",
+        "repos_url": "https://api.github.com/users/thanawutmalirum29-creator/repos",
+        "events_url": "https://api.github.com/users/thanawutmalirum29-creator/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/thanawutmalirum29-creator/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser",
+      "description": "Android gaming browser built with Kotlin, Jetpack Compose and Android System WebView. Local execution, isolated profiles and resource-aware tabs.",
+      "fork": false,
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser",
+      "forks_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/forks",
+      "keys_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/keys{/key_id}",
+      "collaborators_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/collaborators{/collaborator}",
+      "teams_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/teams",
+      "hooks_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/hooks",
+      "issue_events_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/issues/events{/number}",
+      "events_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/events",
+      "assignees_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/assignees{/user}",
+      "branches_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/branches{/branch}",
+      "tags_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/tags",
+      "blobs_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/git/blobs{/sha}",
+      "git_tags_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/git/tags{/sha}",
+      "git_refs_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/git/refs{/sha}",
+      "trees_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/git/trees{/sha}",
+      "statuses_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/statuses/{sha}",
+      "languages_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/languages",
+      "stargazers_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/stargazers",
+      "contributors_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/contributors",
+      "subscribers_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/subscribers",
+      "subscription_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/subscription",
+      "commits_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/commits{/sha}",
+      "git_commits_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/git/commits{/sha}",
+      "comments_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/comments{/number}",
+      "issue_comment_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/issues/comments{/number}",
+      "contents_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/contents/{+path}",
+      "compare_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/compare/{base}...{head}",
+      "merges_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/merges",
+      "archive_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/{archive_format}{/ref}",
+      "downloads_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/downloads",
+      "issues_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/issues{/number}",
+      "pulls_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/pulls{/number}",
+      "milestones_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/milestones{/number}",
+      "notifications_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/notifications{?since,all,participating}",
+      "labels_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/labels{/name}",
+      "releases_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/releases{/id}",
+      "deployments_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/deployments"
+    },
+    "head_repository": {
+      "id": 1493799673,
+      "node_id": "R_kgDOWQmS-Q",
+      "name": "Wut-Browser",
+      "full_name": "thanawutmalirum29-creator/Wut-Browser",
+      "private": false,
+      "owner": {
+        "login": "thanawutmalirum29-creator",
+        "id": 294042780,
+        "node_id": "U_kgDOEYa8nA",
+        "avatar_url": "https://avatars.githubusercontent.com/u/294042780?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/thanawutmalirum29-creator",
+        "html_url": "https://github.com/thanawutmalirum29-creator",
+        "followers_url": "https://api.github.com/users/thanawutmalirum29-creator/followers",
+        "following_url": "https://api.github.com/users/thanawutmalirum29-creator/following{/other_user}",
+        "gists_url": "https://api.github.com/users/thanawutmalirum29-creator/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/thanawutmalirum29-creator/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/thanawutmalirum29-creator/subscriptions",
+        "organizations_url": "https://api.github.com/users/thanawutmalirum29-creator/orgs",
+        "repos_url": "https://api.github.com/users/thanawutmalirum29-creator/repos",
+        "events_url": "https://api.github.com/users/thanawutmalirum29-creator/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/thanawutmalirum29-creator/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser",
+      "description": "Android gaming browser built with Kotlin, Jetpack Compose and Android System WebView. Local execution, isolated profiles and resource-aware tabs.",
+      "fork": false,
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser",
+      "forks_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/forks",
+      "keys_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/keys{/key_id}",
+      "collaborators_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/collaborators{/collaborator}",
+      "teams_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/teams",
+      "hooks_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/hooks",
+      "issue_events_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/issues/events{/number}",
+      "events_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/events",
+      "assignees_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/assignees{/user}",
+      "branches_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/branches{/branch}",
+      "tags_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/tags",
+      "blobs_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/git/blobs{/sha}",
+      "git_tags_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/git/tags{/sha}",
+      "git_refs_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/git/refs{/sha}",
+      "trees_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/git/trees{/sha}",
+      "statuses_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/statuses/{sha}",
+      "languages_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/languages",
+      "stargazers_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/stargazers",
+      "contributors_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/contributors",
+      "subscribers_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/subscribers",
+      "subscription_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/subscription",
+      "commits_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/commits{/sha}",
+      "git_commits_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/git/commits{/sha}",
+      "comments_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/comments{/number}",
+      "issue_comment_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/issues/comments{/number}",
+      "contents_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/contents/{+path}",
+      "compare_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/compare/{base}...{head}",
+      "merges_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/merges",
+      "archive_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/{archive_format}{/ref}",
+      "downloads_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/downloads",
+      "issues_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/issues{/number}",
+      "pulls_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/pulls{/number}",
+      "milestones_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/milestones{/number}",
+      "notifications_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/notifications{?since,all,participating}",
+      "labels_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/labels{/name}",
+      "releases_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/releases{/id}",
+      "deployments_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/deployments"
+    }
+  },
+  "jobs": {
+    "total_count": 4,
+    "jobs": [
+      {
+        "id": 150816444354,
+        "run_id": 49031531873,
+        "workflow_name": "Original x86 Guest Prototype",
+        "head_branch": "feature/web-x86-guest-prototype",
+        "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49031531873",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOWQmS-c8AAAAjHVxPwg",
+        "head_sha": "f62189434904305d92d0e55a0709af8d84ada97d",
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/150816444354",
+        "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49031531873/job/150816444354",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-12T21:59:01Z",
+        "started_at": "2026-12-12T21:59:04Z",
+        "completed_at": "2026-12-12T22:00:16Z",
+        "name": "Original x86 guest on firefox",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-12T21:59:04Z",
+            "completed_at": "2026-12-12T21:59:06Z"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-12T21:59:06Z",
+            "completed_at": "2026-12-12T21:59:14Z"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-12T21:59:14Z",
+            "completed_at": "2026-12-12T21:59:18Z"
+          },
+          {
+            "name": "Install existing locked browser-test dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-12T21:59:18Z",
+            "completed_at": "2026-12-12T21:59:19Z"
+          },
+          {
+            "name": "Install only the selected actual desktop engine",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-12T21:59:19Z",
+            "completed_at": "2026-12-12T21:59:50Z"
+          },
+          {
+            "name": "Prepare a fresh browser evidence parent",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-12-12T21:59:50Z",
+            "completed_at": "2026-12-12T21:59:50Z"
+          },
+          {
+            "name": "Verify two real owned CPUs, snapshot restore and bounded lifecycle",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-12T21:59:50Z",
+            "completed_at": "2026-12-12T22:00:13Z"
+          },
+          {
+            "name": "Preserve exact browser source and dependency provenance",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-12T22:00:13Z",
+            "completed_at": "2026-12-12T22:00:13Z"
+          },
+          {
+            "name": "Upload actual browser results even after a failure",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-12T22:00:13Z",
+            "completed_at": "2026-12-12T22:00:14Z"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17,
+            "started_at": "2026-12-12T22:00:14Z",
+            "completed_at": "2026-12-12T22:00:14Z"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 18,
+            "started_at": "2026-12-12T22:00:14Z",
+            "completed_at": "2026-12-12T22:00:14Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19,
+            "started_at": "2026-12-12T22:00:14Z",
+            "completed_at": "2026-12-12T22:00:14Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/150816444354",
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "runner_id": 1000000642,
+        "runner_name": "GitHub Actions 1000000642",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 150816444485,
+        "run_id": 49031531873,
+        "workflow_name": "Original x86 Guest Prototype",
+        "head_branch": "feature/web-x86-guest-prototype",
+        "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49031531873",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOWQmS-c8AAAAjHVxQRQ",
+        "head_sha": "f62189434904305d92d0e55a0709af8d84ada97d",
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/150816444485",
+        "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49031531873/job/150816444485",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-12T21:59:01Z",
+        "started_at": "2026-12-12T21:59:04Z",
+        "completed_at": "2026-12-12T22:00:23Z",
+        "name": "Original x86 guest on webkit",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-12T21:59:04Z",
+            "completed_at": "2026-12-12T21:59:05Z"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-12T21:59:05Z",
+            "completed_at": "2026-12-12T21:59:09Z"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-12T21:59:09Z",
+            "completed_at": "2026-12-12T21:59:15Z"
+          },
+          {
+            "name": "Install existing locked browser-test dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-12T21:59:15Z",
+            "completed_at": "2026-12-12T21:59:16Z"
+          },
+          {
+            "name": "Install only the selected actual desktop engine",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-12T21:59:16Z",
+            "completed_at": "2026-12-12T21:59:56Z"
+          },
+          {
+            "name": "Prepare a fresh browser evidence parent",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-12-12T21:59:56Z",
+            "completed_at": "2026-12-12T21:59:56Z"
+          },
+          {
+            "name": "Verify two real owned CPUs, snapshot restore and bounded lifecycle",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-12T21:59:56Z",
+            "completed_at": "2026-12-12T22:00:20Z"
+          },
+          {
+            "name": "Preserve exact browser source and dependency provenance",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-12T22:00:20Z",
+            "completed_at": "2026-12-12T22:00:20Z"
+          },
+          {
+            "name": "Upload actual browser results even after a failure",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-12T22:00:20Z",
+            "completed_at": "2026-12-12T22:00:21Z"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17,
+            "started_at": "2026-12-12T22:00:21Z",
+            "completed_at": "2026-12-12T22:00:21Z"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 18,
+            "started_at": "2026-12-12T22:00:21Z",
+            "completed_at": "2026-12-12T22:00:21Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19,
+            "started_at": "2026-12-12T22:00:21Z",
+            "completed_at": "2026-12-12T22:00:21Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/150816444485",
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "runner_id": 1000000643,
+        "runner_name": "GitHub Actions 1000000643",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 150816444487,
+        "run_id": 49031531873,
+        "workflow_name": "Original x86 Guest Prototype",
+        "head_branch": "feature/web-x86-guest-prototype",
+        "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49031531873",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOWQmS-c8AAAAjHVxQRw",
+        "head_sha": "f62189434904305d92d0e55a0709af8d84ada97d",
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/150816444487",
+        "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49031531873/job/150816444487",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-12T21:59:01Z",
+        "started_at": "2026-12-12T21:59:04Z",
+        "completed_at": "2026-12-12T22:00:06Z",
+        "name": "Original x86 guest on chromium",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-12T21:59:05Z",
+            "completed_at": "2026-12-12T21:59:06Z"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-12T21:59:06Z",
+            "completed_at": "2026-12-12T21:59:12Z"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-12T21:59:12Z",
+            "completed_at": "2026-12-12T21:59:18Z"
+          },
+          {
+            "name": "Install existing locked browser-test dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-12T21:59:18Z",
+            "completed_at": "2026-12-12T21:59:18Z"
+          },
+          {
+            "name": "Install only the selected actual desktop engine",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-12T21:59:18Z",
+            "completed_at": "2026-12-12T21:59:43Z"
+          },
+          {
+            "name": "Prepare a fresh browser evidence parent",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-12-12T21:59:43Z",
+            "completed_at": "2026-12-12T21:59:43Z"
+          },
+          {
+            "name": "Verify two real owned CPUs, snapshot restore and bounded lifecycle",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-12T21:59:43Z",
+            "completed_at": "2026-12-12T22:00:01Z"
+          },
+          {
+            "name": "Preserve exact browser source and dependency provenance",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-12T22:00:01Z",
+            "completed_at": "2026-12-12T22:00:01Z"
+          },
+          {
+            "name": "Upload actual browser results even after a failure",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-12T22:00:01Z",
+            "completed_at": "2026-12-12T22:00:03Z"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17,
+            "started_at": "2026-12-12T22:00:03Z",
+            "completed_at": "2026-12-12T22:00:03Z"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 18,
+            "started_at": "2026-12-12T22:00:03Z",
+            "completed_at": "2026-12-12T22:00:03Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19,
+            "started_at": "2026-12-12T22:00:03Z",
+            "completed_at": "2026-12-12T22:00:03Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/150816444487",
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "runner_id": 1000000644,
+        "runner_name": "GitHub Actions 1000000644",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 150816444597,
+        "run_id": 49031531873,
+        "workflow_name": "Original x86 Guest Prototype",
+        "head_branch": "feature/web-x86-guest-prototype",
+        "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49031531873",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOWQmS-c8AAAAjHVxQtQ",
+        "head_sha": "f62189434904305d92d0e55a0709af8d84ada97d",
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/150816444597",
+        "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49031531873/job/150816444597",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-12T21:59:01Z",
+        "started_at": "2026-12-12T21:59:05Z",
+        "completed_at": "2026-12-12T21:59:19Z",
+        "name": "Pinned CPU and owned firmware contracts",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-12T21:59:06Z",
+            "completed_at": "2026-12-12T21:59:07Z"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-12T21:59:07Z",
+            "completed_at": "2026-12-12T21:59:10Z"
+          },
+          {
+            "name": "Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-12T21:59:10Z",
+            "completed_at": "2026-12-12T21:59:14Z"
+          },
+          {
+            "name": "Prepare a fresh host evidence parent",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-12T21:59:14Z",
+            "completed_at": "2026-12-12T21:59:14Z"
+          },
+          {
+            "name": "Verify actual pinned WASM, reproducible ROM and bounded contracts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-12T21:59:14Z",
+            "completed_at": "2026-12-12T21:59:14Z"
+          },
+          {
+            "name": "Preserve exact host source provenance",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-12-12T21:59:14Z",
+            "completed_at": "2026-12-12T21:59:14Z"
+          },
+          {
+            "name": "Upload host results even after a failure",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-12T21:59:14Z",
+            "completed_at": "2026-12-12T21:59:16Z"
+          },
+          {
+            "name": "Post Run actions/setup-node@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-12-12T21:59:16Z",
+            "completed_at": "2026-12-12T21:59:16Z"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14,
+            "started_at": "2026-12-12T21:59:16Z",
+            "completed_at": "2026-12-12T21:59:16Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15,
+            "started_at": "2026-12-12T21:59:16Z",
+            "completed_at": "2026-12-12T21:59:16Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/150816444597",
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "runner_id": 1000000645,
+        "runner_name": "GitHub Actions 1000000645",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      }
+    ]
+  },
+  "artifacts": {
+    "total_count": 4,
+    "artifacts": [
+      {
+        "id": 16641555506,
+        "node_id": "MDg6QXJ0aWZhY3QxNjY0MTU1NTUwNg==",
+        "name": "wut-x86-chromium-f62189434904305d92d0e55a0709af8d84ada97d",
+        "size_in_bytes": 258450,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16641555506",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16641555506/zip",
+        "expired": false,
+        "digest": "sha256:a8edbf18aa1abde4f88ad87c7eb64b041a7e6100182f4758b037eb0a92d2b1ef",
+        "created_at": "2026-12-12T22:00:03Z",
+        "updated_at": "2026-12-12T22:00:03Z",
+        "expires_at": "2027-01-11T22:00:02Z",
+        "workflow_run": {
+          "id": 49031531873,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "feature/web-x86-guest-prototype",
+          "head_sha": "f62189434904305d92d0e55a0709af8d84ada97d"
+        }
+      },
+      {
+        "id": 16641068496,
+        "node_id": "MDg6QXJ0aWZhY3QxNjY0MTA2ODQ5Ng==",
+        "name": "wut-x86-webkit-f62189434904305d92d0e55a0709af8d84ada97d",
+        "size_in_bytes": 9593,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16641068496",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16641068496/zip",
+        "expired": false,
+        "digest": "sha256:141954148635583db563bd4ea2e9e954666dd7f2f1ab077dfbb7c10cbff635b4",
+        "created_at": "2026-12-12T22:00:20Z",
+        "updated_at": "2026-12-12T22:00:20Z",
+        "expires_at": "2027-01-11T22:00:20Z",
+        "workflow_run": {
+          "id": 49031531873,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "feature/web-x86-guest-prototype",
+          "head_sha": "f62189434904305d92d0e55a0709af8d84ada97d"
+        }
+      },
+      {
+        "id": 16640812433,
+        "node_id": "MDg6QXJ0aWZhY3QxNjY0MDgxMjQzMw==",
+        "name": "wut-x86-host-f62189434904305d92d0e55a0709af8d84ada97d",
+        "size_in_bytes": 4681,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16640812433",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16640812433/zip",
+        "expired": false,
+        "digest": "sha256:9536adbf285f6ed7aca20492118dd2696eee6b9a9d36c598553ff56334c676e7",
+        "created_at": "2026-12-12T21:59:15Z",
+        "updated_at": "2026-12-12T21:59:15Z",
+        "expires_at": "2027-01-11T21:59:14Z",
+        "workflow_run": {
+          "id": 49031531873,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "feature/web-x86-guest-prototype",
+          "head_sha": "f62189434904305d92d0e55a0709af8d84ada97d"
+        }
+      },
+      {
+        "id": 16640624236,
+        "node_id": "MDg6QXJ0aWZhY3QxNjY0MDYyNDIzNg==",
+        "name": "wut-x86-firefox-f62189434904305d92d0e55a0709af8d84ada97d",
+        "size_in_bytes": 316957,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16640624236",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16640624236/zip",
+        "expired": false,
+        "digest": "sha256:382e8c32d1b1208d8a649ec7ba0e1236218d78813a912ee476c9ca523ce2439a",
+        "created_at": "2026-12-12T22:00:14Z",
+        "updated_at": "2026-12-12T22:00:14Z",
+        "expires_at": "2027-01-11T22:00:13Z",
+        "workflow_run": {
+          "id": 49031531873,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "feature/web-x86-guest-prototype",
+          "head_sha": "f62189434904305d92d0e55a0709af8d84ada97d"
+        }
+      }
+    ]
+  },
+  "source": {
+    "sha": "f62189434904305d92d0e55a0709af8d84ada97d",
+    "node_id": "C_kwDOWQmS-doAKGY2MjE4OTQzNDkwNDMwNWQ5MmQwZTU1YTA3MDlhZjhkODRhZGE5N2Q",
+    "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/git/commits/f62189434904305d92d0e55a0709af8d84ada97d",
+    "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/f62189434904305d92d0e55a0709af8d84ada97d",
+    "author": {
+      "name": "ZombiesVsTowers",
+      "email": "thanawutmalirum29@gmail.com",
+      "date": "2026-12-12T21:58:58Z"
+    },
+    "committer": {
+      "name": "GitHub",
+      "email": "noreply@github.com",
+      "date": "2026-12-12T21:58:58Z"
+    },
+    "tree": {
+      "sha": "8d1ac6cb60caccf1664007e590b09ed91e0aaea5",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/git/trees/8d1ac6cb60caccf1664007e590b09ed91e0aaea5"
+    },
+    "message": "ci: qualify original owned x86 guests with four isolated jobs\n\nPublish the sole new workflow after independent verification of all64 module/evidence paths at e881d9b6b5659c259071e49b5400c550d55f81a3, tree7ad7ae79ad47c2104dc3037a8ff60340606da193. Expected final source tree8d1ac6cb60caccf1664007e590b09ed91e0aaea5 equals reviewed local5e0ec5d7c915e539449914d722f608b995b4732f. Exact historical parent7869 is preserved. One host and three actual browser jobs inspect pinned CPU bytes, reproducible original228-byte firmware, two real guest instances, UART/RAM observations, snapshots, cleanup and deadlines. Read-only permissions, no cancelled jobs, no deployment. Local44/207 results and both147 failed attempts remain distinct from this new remoteCI. No main, Production, release, arbitrary APK or external game claim.",
+    "parents": [
+      {
+        "sha": "e881d9b6b5659c259071e49b5400c550d55f81a3",
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/git/commits/e881d9b6b5659c259071e49b5400c550d55f81a3",
+        "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/e881d9b6b5659c259071e49b5400c550d55f81a3"
+      }
+    ],
+    "verification": {
+      "verified": true,
+      "reason": "valid",
+      "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrHcOiCRC1aQ7uu5UhlAAAWzsQAJwOQo7MpeOj6qlPPk+PleWE\n5XoKwWES4IOvl1ihO1/G0eBUwq+uIvvHUWEKwIrjTFUK/42tLcfrXYp8T8eH1uuz\nNxcwM5wyQ5SkY53P1WQmGVOXs/mxPs2gW9d2G/8nR6KDVqlZMJpGsb5wUEi0wf/D\nAqaWjf9GuqUb4qPXsK/oW1BvvTGRK/NQMa8BVX0HzzBngcnk99mMMA4bU+bVN2gU\nEwqEMS6P3fpQ/cOTARgiYt64+4+mI0Qo3LhD1jkurspYnN1TdWVkQLuPfoHOgLck\nIAGH6tlUPP7dwhnL4O8YwKwy5rHdNI8+GzVN+rbW2y79m7J14dDb3MMV6Zu6nq1K\nc68cY2XisHD1OfwGCoEfaY+KPClCcfseMC74eIMpRo+LRoIpMeEosE9AMfOtPQS2\nFJlg+BOM0z+PT0NOmo8nP7wCYQvQBvBiVQCa3FpqyTB22wbS/W3EJexIl8bTk4SK\nwanSBOCE8eCRwdxQLZ7cZ0il6jmK91NCtml5X1e6TQueBRLz6Hurl4sFkYv6DClC\nADmzQ/lBK36AAZYY+BmeZRHJzH+QpM4GtXsYsznpbfaUeSzfHOdrg50RE8MIKKFB\nzkd1dTf7z5USaqZD7NGLON/hDccjgc78CmPE3MJREZwwolTeMTlej8OgGQ3upiMU\n7rMUmBMc/3DYzLmis2tm\n=gtpz\n-----END PGP SIGNATURE-----\n",
+      "payload": "tree 8d1ac6cb60caccf1664007e590b09ed91e0aaea5\nparent e881d9b6b5659c259071e49b5400c550d55f81a3\nauthor ZombiesVsTowers <thanawutmalirum29@gmail.com> 1797112738 +0700\ncommitter GitHub <noreply@github.com> 1797112738 +0700\n\nci: qualify original owned x86 guests with four isolated jobs\n\nPublish the sole new workflow after independent verification of all64 module/evidence paths at e881d9b6b5659c259071e49b5400c550d55f81a3, tree7ad7ae79ad47c2104dc3037a8ff60340606da193. Expected final source tree8d1ac6cb60caccf1664007e590b09ed91e0aaea5 equals reviewed local5e0ec5d7c915e539449914d722f608b995b4732f. Exact historical parent7869 is preserved. One host and three actual browser jobs inspect pinned CPU bytes, reproducible original228-byte firmware, two real guest instances, UART/RAM observations, snapshots, cleanup and deadlines. Read-only permissions, no cancelled jobs, no deployment. Local44/207 results and both147 failed attempts remain distinct from this new remoteCI. No main, Production, release, arbitrary APK or external game claim.",
+      "verified_at": "2026-12-12T21:58:59Z"
+    }
+  },
+  "recordedAt": "2026-12-12T22:03:26.852953+00:00",
+  "observationTimeQualification": "Four responses were retrieved by root in this active review; individual request timestamps were not recorded."
+}
