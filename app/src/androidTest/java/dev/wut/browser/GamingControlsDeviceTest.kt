@@ -26,6 +26,7 @@ import dev.wut.browser.core.TEST_URL
 import dev.wut.browser.data.SessionStore
 import dev.wut.browser.engine.BrowserEngine
 import dev.wut.browser.fixtures.LocalProfileFixture
+import dev.wut.browser.fixtures.SystemFullscreenNotice
 import java.io.File
 import java.util.UUID
 import java.util.concurrent.CountDownLatch
@@ -52,6 +53,7 @@ class GamingControlsDeviceTest {
     private val observerRetries = JSONArray()
     private val actions = JSONArray()
     private val captures = JSONObject()
+    private val systemFullscreenNotices = JSONArray()
 
     @Test fun fullscreenPickerRepeatsUntilRememberedAndSurvivesActivityRecreation() = controlled("fullscreen_choice") {
         val view = main { requireNotNull(engine.webView(seed)) }
@@ -72,6 +74,7 @@ class GamingControlsDeviceTest {
         picker()
         tap(By.text("Full screen with tabs"), "choose fullscreen with tabs without remembering")
         waitFor("With-tabs mode is active") { activity { it.gaming && it.fullscreenTabs && !it.fullscreenPicker } }
+        systemFullscreenNotices.put(SystemFullscreenNotice.awaitAcknowledged(device, "gaming-unremembered-tabs"))
         requireControl(By.desc("Exit full screen"), "top-strip fullscreen exit")
         requireControl(By.text("Controls A"), "selected tab remains in fullscreen strip")
         assertEquals(FullscreenMode.ASK, main { engine.settings.fullscreenMode })
@@ -88,6 +91,7 @@ class GamingControlsDeviceTest {
         capture("picker-remember")
         tap(By.text("Full screen"), "choose and remember plain fullscreen")
         waitFor("Plain fullscreen is active") { activity { it.gaming && !it.fullscreenTabs && !it.fullscreenPicker } }
+        systemFullscreenNotices.put(SystemFullscreenNotice.awaitAcknowledged(device, "gaming-remembered-plain"))
         requireControl(By.text("W"), "plain fullscreen return control")
         assertNull("Plain mode hides the tab strip", observed(By.desc("New tab"), "plain mode has no tab strip"))
         assertEquals(FullscreenMode.PLAIN, main { engine.settings.fullscreenMode })
@@ -99,6 +103,7 @@ class GamingControlsDeviceTest {
 
         tap(By.desc("Gaming mode"), "enter using remembered choice")
         waitFor("Remembered entry bypasses the picker") { activity { it.gaming && !it.fullscreenPicker && !it.fullscreenTabs } }
+        systemFullscreenNotices.put(SystemFullscreenNotice.awaitAcknowledged(device, "gaming-remembered-entry"))
         requireControl(By.text("W"), "remembered plain fullscreen return control")
         assertNull(observed(By.text("Choose full screen mode"), "remembered entry has no picker"))
         assertSame("Mode entries and exits preserve the native view", view, main { engine.webView(seed) })
@@ -114,6 +119,7 @@ class GamingControlsDeviceTest {
         val afterRecreation = observation(seed)
         tap(By.desc("Gaming mode"), "enter remembered mode after Activity recreation")
         waitFor("Restored preference selects plain fullscreen") { activity { it.gaming && !it.fullscreenTabs && !it.fullscreenPicker } }
+        systemFullscreenNotices.put(SystemFullscreenNotice.awaitAcknowledged(device, "gaming-restored-entry"))
         requireControl(By.text("W"), "plain fullscreen control after recreation")
         assertNull(observed(By.text("Choose full screen mode"), "restored entry has no picker"))
         capture("remembered-after-recreate")
@@ -184,19 +190,21 @@ class GamingControlsDeviceTest {
     @Test fun popupReturnControlAndExternalSignInExplanationPreserveTheOpener() = controlled("popup_return") {
         assertTrue("Owned HTTPS fixture trust must be enabled in this test APK", BuildConfig.WUT_NETWORK_FIXTURES)
         LocalProfileFixture().use { fixture ->
-            val opener = main { engine.addTab(fixture.pageUrl, profileId = DEFAULT_PROFILE, isGame = true) }
-            assertTrue(opener.isNotEmpty())
-            ownedTabs += opener
-            ready(opener, profileFixture = true)
+            // Navigate the sole owned tab. Closing another Default tab here would legitimately
+            // replace Default's retained location and invalidate the popup-specific precondition.
+            val opener = seed
             main {
+                assertTrue(engine.navigate(opener, fixture.pageUrl))
                 assertTrue(engine.renameTab(opener, "Owned opener"))
-                assertTrue("Only the owned opener is resident before its popup", engine.closeTab(seed, confirmed = true))
             }
+            ready(opener, profileFixture = true)
             assertEquals(1, main { engine.webViewCount })
             val openerView = main { requireNotNull(engine.webView(opener)) }
             val openerDocument = document(opener, profileFixture = true)
             val before = observation(opener, profileFixture = true)
             assertEquals(fixture.pageUrl, before.getString("url"))
+            val retainedBefore = main { engine.profiles.single { it.id == DEFAULT_PROFILE }.lastUrl }
+            assertEquals("The owned opener establishes the retained site before its popup", fixture.pageUrl, retainedBefore)
             tap(By.text("Open owned popup"), "open a popup with a real user gesture")
             waitFor("Popup is selected with the exact opener") {
                 main { engine.tabs.count { it.openerTabId == opener } == 1 && engine.tab(engine.selectedId)?.openerTabId == opener }
@@ -243,6 +251,7 @@ class GamingControlsDeviceTest {
                 .put("popupOpenerId", opener).put("popupProfileId", DEFAULT_PROFILE)
                 .put("nativeReturnControl", "Back to site").put("returnedToExactOpener", true)
                 .put("sameOpenerViewAndDocument", true).put("retainedProfileUrl", fixture.pageUrl)
+                .put("retainedProfileUrlBeforePopup", retainedBefore)
                 .put("externalStartUrl", "${fixture.baseUrl}/").put("renderedExplanation", explanation)
                 .put("externalNegativeLabel", negative.label).put("externalPositiveLabel", positive.label)
                 .put("externalConfirmationCancelled", true).put("ownedServer", fixture.evidence())
@@ -261,6 +270,7 @@ class GamingControlsDeviceTest {
         current = JSONObject().put("status", "running").put("fixtureUrl", TEST_URL)
             .put("externalBrowserLaunched", false).put("sdk", Build.VERSION.SDK_INT).put("device", Build.MODEL)
             .put("captures", captures).put("actions", actions).put("observerRetries", observerRetries)
+            .put("systemFullscreenNotices", systemFullscreenNotices)
             .put("observerRetryPolicy", JSONObject().put("maxStaleObservations", 5).put("retryWindowMs", 5_000)
                 .put("retryWindowStartsAt", "first_stale_observation").put("retryWindowAppliesTo", "starting_new_attempts")
                 .put("retriedActions", false)).put("uiAutomatorIdleTimeoutMs", 1_000)

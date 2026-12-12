@@ -25,6 +25,7 @@ import dev.wut.browser.core.TEST_URL
 import dev.wut.browser.core.TabLifecycle
 import dev.wut.browser.data.SessionStore
 import dev.wut.browser.engine.BrowserEngine
+import dev.wut.browser.fixtures.SystemFullscreenNotice
 import java.io.File
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -198,6 +199,7 @@ class AdaptiveDeviceTest {
         val originalIdleTimeout = configurator.waitForIdleTimeout
         val staleObservations = JSONArray()
         val captures = JSONObject()
+        val systemFullscreenNotices = JSONArray()
         // Only observation is retried. A physical tap is sent once, after its immutable bounds exist.
         fun bounds(selector: BySelector, description: String): Rect {
             var result: Rect? = null
@@ -231,6 +233,7 @@ class AdaptiveDeviceTest {
             configurator.waitForIdleTimeout = 1_000
             tap(control("Gaming mode"))
             tap(text("Full screen with tabs"))
+            systemFullscreenNotices.put(SystemFullscreenNotice.awaitAcknowledged(device, "adaptive-with-tabs"))
             control("Exit full screen")
             tap(text("First"))
             waitFor("First tab selected from the full-screen strip") { main { engine.selectedId == seed } }
@@ -239,6 +242,7 @@ class AdaptiveDeviceTest {
             tap(control("Exit full screen"))
             tap(control("Gaming mode"))
             tap(text("Full screen"))
+            systemFullscreenNotices.put(SystemFullscreenNotice.awaitAcknowledged(device, "adaptive-plain"))
             text("W")
             assertFalse(device.hasObject(By.pkg(context.packageName).desc("New tab")))
             scenario.onActivity { assertTrue(it.gaming); assertFalse(it.fullscreenTabs) }
@@ -269,8 +273,19 @@ class AdaptiveDeviceTest {
                 .put("captures", captures).put("records", records).put("selectedFromStrip", seed)
                 .put("modesObserved", JSONArray(listOf("WITH_TABS", "PLAIN")))
                 .put("multiProfileSupported", main { engine.multiProfileSupported })
+                .put("systemFullscreenNotices", systemFullscreenNotices)
                 .put("staleObservationRetries", staleObservations).put("uiAutomatorIdleTimeoutMs", 1_000)
                 .put("scope", "Owned local fixture, rendered mode controls, real WebView/document identity and actual zoom settings; no game graphics or public-site performance claim"))
+        } catch (failure: Throwable) {
+            // Preserve the actual UI before Activity cleanup, without replacing the failure.
+            runCatching { captures.put("failure", captureUi(device, "adaptive-fullscreen-failure")) }
+                .onFailure { captures.put("captureFailure", it.toString()) }
+            runCatching { record("fullscreen_modes", JSONObject().put("status", "failed")
+                .put("method", "fullscreenWithTabsSwitchesLiveDocumentsAndPlainModeHidesControls")
+                .put("error", failure.toString()).put("captures", captures)
+                .put("systemFullscreenNotices", systemFullscreenNotices)
+                .put("staleObservationRetries", staleObservations)) }
+            throw failure
         } finally {
             configurator.waitForIdleTimeout = originalIdleTimeout
         }
