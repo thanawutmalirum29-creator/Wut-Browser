@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "status": "read_only_review_accepted",
+  "reviewer": "web_migration_qa",
+  "at": "2026-12-12T20:31:12.145708+00:00",
+  "operation": "Read-only review of the six candidate modules/harness and already-completed raw qualification. No additional browser run or source change.",
+  "rawReport": "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-library-first/report.json",
+  "rawReportSha256": "dae0fd83a25f97c5addec19baaded15c2fea0f86c854eb62f12e093aa0f30504",
+  "assertionsReported": 644,
+  "sharedSourceChecks": 17,
+  "sourceHashes": {
+    "index.html": "0cde8c75ea6757beb23add8ecc39cb2b566dd9bc78524e82a0310f1e69d0bdbb",
+    "style.css": "50a55541f9b9e77e6adbde021d0e793edce8b758b63fbc1ebb18ef2a426a17ac",
+    "main.mjs": "a76ea2e227f232ff52b49a1d5f646d12f502090d4815ec8f1d011fc064028a1c",
+    "model.mjs": "ed698dae1aa2e28e8321af0527d127e77744f3fcf0e1dcfd5b4a312e8b544d3d",
+    "locks.mjs": "254f116f0936c79417a0d16ad9979e74c96a6e7c406b6a4d6177acd323ae8900",
+    "store.mjs": "e8bb97415bfaa12071fae3ec1bc3137bfdb6f3c63fa0a083a89874f180411acd",
+    "runner.mjs": "747d776d0758672ca6599b723107d0df47b31ca0b30762c4362b2e13ec3a903a",
+    "test-browser.mjs": "6574d35082fae857d093ac78d0aed209719123eb567da93108af9f71f2b4bab6",
+    "../runtime-coordinator/coordinator.mjs": "b0e5734b00baa0fe77a027c71e9f18c1a967428d4db1bbf3bf4790908a0d8cf9",
+    "../runtime-coordinator/wasi-adapter.mjs": "1a86dc46e38bef3ce1d26ab02297cc4ee0754c961ba2c6fb5cbfe628aebb72fa",
+    "../runtime-coordinator/wasi-worker.mjs": "5d0111da6c8b1b28992818ea3d7449c621ea8b88c383370641f3113ad9d48e4e",
+    "../wasi-packages/store.mjs": "ff91c886ccd5b5156f4e48eb80a065532939a52d2bf8fa07df55868a9c9eb2a4",
+    "../wasi-packages/catalog.mjs": "bdcfa204aeaa989725d9cd652cac6934935abf78edde618211c7c0a4013a5476",
+    "../wasi-packages/validation.mjs": "cc5fe895717560b4e0271568b7c0bf7f7d12682c95ae1a94fbbab2f23b81c01d",
+    "../wasi-preview1/console-host.mjs": "3b09877390ef9d60743fa2a3e26994ca96c24b43c10634406507059e25d94268",
+    "../wasi-packages/packages/hello-1.0.0.wutpkg.json": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+    "../wasi-packages/packages/hello-2.0.0.wutpkg.json": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec"
+  },
+  "engines": [
+    {
+      "engine": "chromium",
+      "assertions": 209,
+      "actualLaunches": 2,
+      "versions": [
+        "151.0.7922.34",
+        "151.0.7922.34"
+      ],
+      "waves": [
+        2,
+        4,
+        8
+      ],
+      "cases": [
+        "native-idb-cas",
+        "active-version-fail-closed",
+        "unsupported-persisted-runtime",
+        "real-two-page-profile-lock-and-scoped-delete",
+        "api-unavailable-policy",
+        "closed-runner-late-actual-read",
+        "actual-subscriber-reentrancy-close-at-lock",
+        "actual-subscriber-reentrancy-close-during-real-create",
+        "actual-subscriber-reentrancy-close-at-queued"
+      ],
+      "errors": [],
+      "offOriginRequests": [],
+      "nonGetRequests": []
+    },
+    {
+      "engine": "firefox",
+      "assertions": 209,
+      "actualLaunches": 2,
+      "versions": [
+        "153.0",
+        "153.0"
+      ],
+      "waves": [
+        2,
+        4,
+        8
+      ],
+      "cases": [
+        "native-idb-cas",
+        "active-version-fail-closed",
+        "unsupported-persisted-runtime",
+        "real-two-page-profile-lock-and-scoped-delete",
+        "api-unavailable-policy",
+        "closed-runner-late-actual-read",
+        "actual-subscriber-reentrancy-close-at-lock",
+        "actual-subscriber-reentrancy-close-during-real-create",
+        "actual-subscriber-reentrancy-close-at-queued"
+      ],
+      "errors": [],
+      "offOriginRequests": [],
+      "nonGetRequests": []
+    },
+    {
+      "engine": "webkit",
+      "assertions": 209,
+      "actualLaunches": 2,
+      "versions": [
+        "26.5",
+        "26.5"
+      ],
+      "waves": [
+        2,
+        4,
+        8
+      ],
+      "cases": [
+        "native-idb-cas",
+        "active-version-fail-closed",
+        "unsupported-persisted-runtime",
+        "real-two-page-profile-lock-and-scoped-delete",
+        "api-unavailable-policy",
+        "closed-runner-late-actual-read",
+        "actual-subscriber-reentrancy-close-at-lock",
+        "actual-subscriber-reentrancy-close-during-real-create",
+        "actual-subscriber-reentrancy-close-at-queued"
+      ],
+      "errors": [],
+      "offOriginRequests": [],
+      "nonGetRequests": []
+    }
+  ],
+  "resolvedConcreteIssue": "Synchronous subscriber close while ADMITTING now records cancelRequested, guards job creation/enqueue/admission after notifications, tracks jobLive and awaits the native lock callback completion. Real subscribers in three phases confirm no Worker starts, lock releases, and saved state remains exact.",
+  "reviewedInvariants": [
+    "Native IDB revision compare-and-swap occurs within the readwrite transaction; losers abort without writes.",
+    "Clone creates distinct instance/profile identities and an empty Wut-only profile note.",
+    "Confirmed deletion rereads revision and identity inside the actual exclusive cooperative Web Lock.",
+    "Runner waits for real adapter preparation and finished cleanup before releasing a used profile lock.",
+    "Closed-runner late actual IDB read cannot recreate admission or a Worker.",
+    "Explicit browser process reopen restores definitions and notes as INACTIVE; actual subsequent run creates a fresh job/Worker.",
+    "Only the two pinned owned WASI packages can run; version mismatch and unsupported stored runtime fail closed.",
+    "UI text uses DOM textContent and explicitly separates Wut profile data from external cookie/account stores."
+  ],
+  "remainingConcreteDefectsFound": [],
+  "notQualified": [
+    "External website cookie/session isolation",
+    "Guest filesystem or game save compatibility",
+    "Continuous game execution/performance or resource pressure",
+    "Physical Safari/iPhone/iPad or installed PWA",
+    "Live runtime restoration across process loss",
+    "Production integration/deployment of this source prototype"
+  ],
+  "concurrency": "This short 16.420-second first qualification ran alongside the already-active immutable b8 continuity soak under parent approval after actual executor available-memory inspection. The soak was not stopped or modified; no performance comparison is claimed.",
+  "rawEvidenceReviewed": {
+    "eachEngine": {
+      "nativeIndependentCasConnections": 2,
+      "actualAbortedTransactions": 2,
+      "writesByAbortedTransactions": 0,
+      "concurrentWriterOutcome": [
+        "fulfilled",
+        "rejected"
+      ],
+      "scopedDeletePreservedSiblings": 7,
+      "explicitClosedPendingWorkerTerminateCalls": 1,
+      "wavesWithActualCleanupBeforeLockRelease": [
+        2,
+        4,
+        8
+      ],
+      "realBrowserProcessLaunches": 2,
+      "savedDefinitionsRestoredExactly": 7,
+      "reentrancyCasesWithoutNewWorkerOrHeldLock": 3
+    },
+    "interpretation": "These are observations independently read from the existing report. No new test execution or assertion-count addition."
+  },
+  "reviewedScreenshot": {
+    "path": "chromium-ui.png",
+    "sha256": "34a8e475e59b9432d0c031a0a5298ccc1802365fae608e5743348d27b4858ba3",
+    "observed": "Two distinct saved definition/profile identities, empty cloned note, literal HTML-like note text, actual Hello stdout, explicit inactive state and Wut-only/unsupported-platform limitations visible."
+  }
+}
