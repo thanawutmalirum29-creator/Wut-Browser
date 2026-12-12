@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "observedBy": "root",
+  "observationMethod": "Authorized Cloud Browser visible Cloudflare Deployment details and Download log; no API/private session extraction",
+  "recordedAtUtc": "2026-12-12T21:43:44.088619+00:00",
+  "dashboardUrl": "https://dash.cloudflare.com/75831f8d3b9b68c374052b0e3fb15c4f/pages/view/wut-browser-web/2c51a5e2-2b99-465c-89fa-33f139e88630",
+  "environment": "Production",
+  "branch": "main",
+  "head": "2d9dabc634dfcd874fd41adb04b5b62dfb77144f",
+  "deploymentId": "2c51a5e2-2b99-465c-89fa-33f139e88630",
+  "status": "success",
+  "displayedTime": "4:40AM December 13, 2026",
+  "displayedDuration": "23s",
+  "primaryUrl": "https://wut-browser-web.pages.dev/",
+  "immutableUrl": "https://2c51a5e2.wut-browser-web.pages.dev/",
+  "buildLog": {
+    "path": "/workspace/shared/wut-lab-production-2c51a5e2/cloudflare-build.log",
+    "bytes": 6775,
+    "sha256": "a2e007786407c9dadf7c72c911c2c01fccc986e264230eabbe625898f255a0d5"
+  },
+  "buildEvidence": {
+    "version": "0.2.1",
+    "shellId": "f1a18ac265fb3e88b4ef7626",
+    "labClosure": "62e7a3003097312cd1a949e0",
+    "labAllowlistedFiles": 16,
+    "offlineOwnedAssets": 47,
+    "uploadedHttpFiles": 53,
+    "validHeaderRules": 5,
+    "functionsDirectoryFound": false
+  },
+  "limitation": "Deployment success is not a test or release approval. Main Firefox prototype CI has a preserved failure and is being investigated. Primary HTTP byte rebind is pending."
+}

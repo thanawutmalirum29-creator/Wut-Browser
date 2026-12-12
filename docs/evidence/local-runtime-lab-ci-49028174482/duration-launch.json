@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "source": "e86f026c6094a0856395f72c7a000ffe932196c4",
+  "tree": "d5e8cdb4d2d1dc52f1c41363bcb0fa9768c9bc79",
+  "local": "b5ecab211e0fb6ea186b60942107ed6ada99e507",
+  "branch": "feature/web-lab-long-run-ci",
+  "run": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49030085551",
+  "jobs": {
+    "30": "150811754097",
+    "60": "150811753688",
+    "120": "150811753999"
+  },
+  "statusAtPublicationVerification": "in_progress",
+  "firstTimedCheckpointObservedByRoot": false,
+  "productShell": "f1a18ac265fb3e88b4ef7626",
+  "scope": "Full candidate distribution byte binding plus original Orbit duration; Lab Hello is not running during this soak. New three independent durations do not replace b8 runs. No completed duration claim."
+}

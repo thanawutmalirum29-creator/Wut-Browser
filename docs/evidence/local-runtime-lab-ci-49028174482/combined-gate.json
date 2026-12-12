@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "status": "passed-branch-ci-and-immutable-preview",
+  "verifiedAt": "2026-12-12T21:32:13.240079+00:00",
+  "repository": "thanawutmalirum29-creator/Wut-Browser",
+  "branch": "feature/web-local-runtime-lab",
+  "sourceCommit": "2b28ce045a6a85a29325d275f4d98153822df307",
+  "sourceTree": "7b4393f2c8615103dc7f62f4182b8a76b7f9b5f3",
+  "reviewedLocalCommit": "25a57ddaa2e2787ef15f8cb09a5c1bb3d4423d7f",
+  "webTree": "78fdfa334f19a55459075a1cafc88d00e6560d7a",
+  "version": "0.2.1 candidate",
+  "shell": "f1a18ac265fb3e88b4ef7626",
+  "closure": "62e7a3003097312cd1a949e0",
+  "sourcePublication": {
+    "path": "source-publication-verification.json",
+    "bytes": 50997,
+    "sha256": "ebd7aed9b9e3d3d070dddbcbdc092c9c6ee5c9a12795fd0d1670f9205f068a7e"
+  },
+  "sourcePublicationQualification": "Original receipt was made before CI/Preview completion and is retained byte-exact as publication history; this later receipt supplies completed gates.",
+  "web": {
+    "run": 49028174482,
+    "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49028174482",
+    "jobsPassed": 5,
+    "actualArchivesVerified": 5,
+    "originalEntriesVerified": 1661,
+    "rawSuiteReportsVerified": 37,
+    "receipt": {
+      "path": "web/all-artifacts-verified.json",
+      "bytes": 424321,
+      "sha256": "bbec421e6481499c4e4acdcf52deea28c85f08cc9d92bdf01ea2970e13211af0"
+    }
+  },
+  "prototype": {
+    "run": 49028174495,
+    "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49028174495",
+    "jobsPassed": 4,
+    "actualArchivesVerified": 4,
+    "originalEntriesVerified": 52,
+    "rawBrowserReportsVerified": 15,
+    "hostSuites": 2,
+    "assertionTotals": {
+      "browser": 1971,
+      "engineBehavior": 1788,
+      "repeatedPerShardSourceHashChecks": 183,
+      "host": 111,
+      "combinedReported": 2082
+    },
+    "receipt": {
+      "path": "prototype/independent-ci-verification.json",
+      "bytes": 31164,
+      "sha256": "e7e60b0600e3aaf66920b326e79a01f8afb4a8bc14e0c7612260387a693a8747"
+    }
+  },
+  "preview": {
+    "url": "https://aa3ae431.wut-browser-web.pages.dev",
+    "deployment": "aa3ae431-e641-4632-b70e-e712ee082257",
+    "status": "passed",
+    "assertions": 303,
+    "actualHttpFiles": 53,
+    "headers": 7,
+    "sameAsActualCiDistributionFiles": 54,
+    "rawSha256": "dd359914846e10f83cd9a8c275ce7f26bab510ed273948ebdb8f244cb35c4fde",
+    "report": "preview/preview-live-report.json",
+    "qualification": "Live browser qualification was performed by web_migration_qa; this verifier independently binds all 54 candidate inventory entries to actual CI bytes. No duplicate live browser run."
+  },
+  "builtLab": {
+    "engineShards": 3,
+    "reportedAssertionsPerShard": 130,
+    "engineBehaviorAssertionsPerShard": 90,
+    "repeatedSetupAndSourceAssertionsPerShard": 40,
+    "totalReported": 390,
+    "scope": "Three source-bound raw built Lab reports: real 503 then explicit retry to 200, pinned installed Hello WASM, native Workers, scoped notes and native profile locks, stopped-origin cold offline reopen."
+  },
+  "releasedBaselineUpgrade": {
+    "engineShards": 3,
+    "reportedAssertionsPerShard": 57,
+    "engineBehaviorAssertionsPerShard": 53,
+    "repeatedSetupAndSourceAssertionsPerShard": 4,
+    "totalReported": 171,
+    "release": "web-v0.2.0",
+    "baselineFiles": 38,
+    "archiveSha256": "79457148b6c543ffdc182a4519be392e774f48d6d8a39aba41cad060f323bb75"
+  },
+  "countsQualification": "Counts are actual per-report assertions, including repeated shard setup/source checks; they are not unique scenarios or added across all historical runs. Web also contains two suites without numerical assertion totals. Historical local built310/upgrade163 remain separate evidence.",
+  "limits": [
+    "These are branch gates only; this verification does not merge main, publish a release or promote Production.",
+    "Linux Playwright WebKit is not physical Safari, iPhone/iPad or installed home-screen PWA verification.",
+    "Owned console programs and Wut-only profile data do not run APK/Roblox or isolate external game cookies.",
+    "Two original WebKit page-error observations are retained for the deliberate offline unlisted-resource negative control and checked against exact phase/URL attribution; not a claim of zero console errors across all deliberate failures.",
+    "Cold session cookies and SessionStorage were observed absent; LocalStorage, IndexedDB and CacheStorage persisted. This does not guarantee OS eviction resistance or live Worker restoration.",
+    "Separate timed 60/120-minute CI is not qualified or replaced by these short gates."
+  ],
+  "testsRerunByVerifier": false
+}

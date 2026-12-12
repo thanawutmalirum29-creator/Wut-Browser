@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "scope": "Root live Cloudflare Dashboard observation plus original full downloaded build log; HTTP and browser qualification pending",
+  "observedAt": "2026-12-12T21:28:18.256806+00:00",
+  "environment": "Preview",
+  "project": "wut-browser-web",
+  "source": "2b28ce045a6a85a29325d275f4d98153822df307",
+  "branch": "feature/web-local-runtime-lab",
+  "deployment": "aa3ae431-e641-4632-b70e-e712ee082257",
+  "url": "https://aa3ae431.wut-browser-web.pages.dev/",
+  "status": "success",
+  "durationSecondsDisplayed": 23,
+  "priorSkippedDeployment": "f63bed9b-ef87-484c-956d-940c9a320010",
+  "action": "Authorized UI Retry deployment from exact skipped source; no Production promotion",
+  "branchAutomaticDeploymentAtRetry": false,
+  "productBuild": "f1a18ac265fb3e88b4ef7626",
+  "productionUnchanged": {
+    "source": "77bdf15b382770bb06b3157335887b9f81a60c4c",
+    "deployment": "9f8ccbe4-b61a-46cb-af65-b73350a5bc68"
+  },
+  "log": {
+    "path": "cloudflare-build.log",
+    "bytes": 6802,
+    "sha256": "9f3c88d2479c68ec4bbaffaf4ac2be1c512c16761c43b716bca4cbd704d92d9a"
+  }
+}

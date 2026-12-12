@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "status": "passed-branch-ci-and-immutable-preview",
+  "sourceCommit": "2b28ce045a6a85a29325d275f4d98153822df307",
+  "sourceTree": "7b4393f2c8615103dc7f62f4182b8a76b7f9b5f3",
+  "jobsPassed": 9,
+  "actualApiArchivesVerified": 9,
+  "rawWebReports": 37,
+  "rawPrototypeBrowserReports": 15,
+  "hostSuites": 2,
+  "originalWebEntriesVerified": 1661,
+  "originalPrototypeEntriesVerified": 52,
+  "compactPayloadFiles": 202,
+  "zipEntriesIncludingManifest": 203,
+  "compactPayloadBytes": 8078769,
+  "combinedGate": {
+    "path": "combined-gate.json",
+    "bytes": 4674,
+    "sha256": "b6d4cb58a68bd383074dd7fe4b2f13c0d789037ba59fdcea10532403f36d0320"
+  },
+  "manifest": {
+    "path": "MANIFEST.json",
+    "bytes": 38169,
+    "sha256": "4f1eb78acf73f2ab20a8cfb261aae285179ef5f71d1a371cb137a0d1bf679595"
+  },
+  "archive": {
+    "path": "/workspace/shared/wut-local-runtime-lab-2b28ce0-evidence.zip",
+    "bytes": 3381865,
+    "sha256": "5b1d7ef022d4b308469f3d206b1746e4990c6bdc55dcbc257454a718ea3edc6d"
+  },
+  "noSourceOrProductionMutation": true,
+  "testsRerun": false
+}

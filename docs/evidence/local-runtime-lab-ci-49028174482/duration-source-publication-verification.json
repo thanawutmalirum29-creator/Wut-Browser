@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "status": "source-published-exact-tree-duration-pending",
+  "base": "2b28ce045a6a85a29325d275f4d98153822df307",
+  "localCommit": "b5ecab211e0fb6ea186b60942107ed6ada99e507",
+  "remoteHead": "e86f026c6094a0856395f72c7a000ffe932196c4",
+  "tree": "d5e8cdb4d2d1dc52f1c41363bcb0fa9768c9bc79",
+  "commits": [
+    {
+      "sha": "e86f026c6094a0856395f72c7a000ffe932196c4",
+      "tree": "d5e8cdb4d2d1dc52f1c41363bcb0fa9768c9bc79",
+      "parents": [
+        "11d844a42c139848459d47f3b67bdf88fe782f3a"
+      ],
+      "message": "ci(web): qualify 0.2.1 for actual 30 60 and 120 minutes\n\nLaunch three independent actual-duration jobs for the exact f1a18ac265fb3e88b4ef7626 distribution. Reviewed b5ecab211e0fb6ea186b60942107ed6ada99e507 target tree d5e8cdb4d2d1dc52f1c41363bcb0fa9768c9bc79, based on qualified Lab2b28. Existing8aede1 soak and46159 visibility harnesses remain byte-identical. Read-only permissions, no-cancel concurrency and original raw failure artifacts retained. Owned Orbit Workers only; no external game traffic, device RAM or physical iOS claim. Existing b8 durations and main release gates remain independent."
+    },
+    {
+      "sha": "11d844a42c139848459d47f3b67bdf88fe782f3a",
+      "tree": "04cc592c97870801caa153cb40841d1a17dbb77d",
+      "parents": [
+        "2b28ce045a6a85a29325d275f4d98153822df307"
+      ],
+      "message": "test(web): preserve real duration harness for 0.2.1 [skip ci]\n\nAdd only the two unchanged reviewed owned-runtime duration and passive visibility harnesses from b5ecab211e0fb6ea186b60942107ed6ada99e507, based on exact Lab source2b28ce045a6a85a29325d275f4d98153822df307. No product, main, ongoing b8 job or Production changes. Independent30/60/120 qualification has not yet passed. The workflow follows separately after source publication."
+    }
+  ],
+  "diff": [
+    {
+      "path": ".github/workflows/web-runtime-lab-soak.yml",
+      "blob": "bad0dd661e529701e60cdadc33227b4076bed194",
+      "status": "added"
+    },
+    {
+      "path": "web/tests/runtime-soak.mjs",
+      "blob": "90a4d9592118741baf947cacbe0aed516bd70348",
+      "status": "added"
+    },
+    {
+      "path": "web/tests/runtime-visibility-witness.mjs",
+      "blob": "a20130bf0d2dbfb701809516e51f3cf91e3437e8",
+      "status": "added"
+    }
+  ],
+  "run": [
+    {
+      "id": 49030085551,
+      "head": "e86f026c6094a0856395f72c7a000ffe932196c4",
+      "status": "in_progress",
+      "conclusion": null,
+      "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49030085551",
+      "created_at": "2026-12-12T21:44:15Z"
+    }
+  ],
+  "jobs": [
+    {
+      "id": 150811753688,
+      "name": "Web 0.2.1 eight owned Workers for 60 actual minutes",
+      "status": "in_progress",
+      "conclusion": null,
+      "started_at": "2026-12-12T21:44:18Z"
+    },
+    {
+      "id": 150811753999,
+      "name": "Web 0.2.1 eight owned Workers for 120 actual minutes",
+      "status": "in_progress",
+      "conclusion": null,
+      "started_at": "2026-12-12T21:44:18Z"
+    },
+    {
+      "id": 150811754097,
+      "name": "Web 0.2.1 eight owned Workers for 30 actual minutes",
+      "status": "in_progress",
+      "conclusion": null,
+      "started_at": "2026-12-12T21:44:18Z"
+    }
+  ],
+  "checkedAt": "2026-12-12T21:44:31.353Z",
+  "scope": "Only two unchanged owned-runtime harnesses and one independent 30/60/120 workflow added. No main, release, Production or existing b8 duration changes. Duration success not yet claimed."
+}

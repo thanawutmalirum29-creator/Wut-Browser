@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "kind": "Curated branch gate checkpoint, excludes itself and later README",
+  "files": [
+    {
+      "path": "MANIFEST.json",
+      "bytes": 38169,
+      "sha256": "4f1eb78acf73f2ab20a8cfb261aae285179ef5f71d1a371cb137a0d1bf679595"
+    },
+    {
+      "path": "ROOT_REVIEW.json",
+      "bytes": 14504,
+      "sha256": "2c45bc2d0365551f0e3e54ad98e0c5ebcced8373dddc05a69b7fecac3f612150"
+    },
+    {
+      "path": "cloudflare-settings-observation.json",
+      "bytes": 1164,
+      "sha256": "a98220af496c4e4182082240db0cbc22cd7fc3c64cd0cc58cab3c531e702370a"
+    },
+    {
+      "path": "combined-gate.json",
+      "bytes": 4674,
+      "sha256": "b6d4cb58a68bd383074dd7fe4b2f13c0d789037ba59fdcea10532403f36d0320"
+    },
+    {
+      "path": "handoff.json",
+      "bytes": 1079,
+      "sha256": "3dd157b2de9a458aec6955122ff0815a5972632451969540d3f740d1e1bf0819"
+    },
+    {
+      "path": "preview-cloudflare-build.log",
+      "bytes": 6802,
+      "sha256": "9f3c88d2479c68ec4bbaffaf4ac2be1c512c16761c43b716bca4cbd704d92d9a"
+    },
+    {
+      "path": "preview-cloudflare-receipt.json",
+      "bytes": 1092,
+      "sha256": "5c3b0528ba12bc2c954162bbf72a69dce409ccce760b07c7a67260b6f1cff5f3"
+    },
+    {
+      "path": "root-api-artifacts.json",
+      "bytes": 9075,
+      "sha256": "38806f9b3fe9bf55037f9c1d8ee74150fd79b864e8db186eaa877ae9780c51f0"
+    },
+    {
+      "path": "root-review.py",
+      "bytes": 10388,
+      "sha256": "c00dfb86cbe5585e0c1b260b62bdf1e6ee8e3671b9c0af30f5e24af6023de085"
+    },
+    {
+      "path": "wut-local-runtime-lab-2b28ce0-evidence.zip",
+      "bytes": 3381865,
+      "sha256": "5b1d7ef022d4b308469f3d206b1746e4990c6bdc55dcbc257454a718ea3edc6d"
+    }
+  ]
+}

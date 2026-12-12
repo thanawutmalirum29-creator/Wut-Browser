@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "observedAtBangkok": "2026-12-13T04:40:00+07:00",
+  "observationPrecision": "minute-level observer note; not automated timestamp sampling",
+  "mechanism": "Read-only Cloudflare dashboard Settings UI; dialog cancelled, no configuration changes.",
+  "project": "wut-browser-web",
+  "productionBranch": "main",
+  "automaticProductionDeployments": true,
+  "rootDirectory": "web",
+  "buildCommand": "npm run build",
+  "buildOutputDirectory": "dist",
+  "nodeVersion": "24.24.0",
+  "buildSystemVersion": 3,
+  "buildCacheEnabled": false,
+  "watchInclude": [
+    "web/*"
+  ],
+  "previewMode": "custom",
+  "previewInclude": [
+    "*",
+    "feature/web-*"
+  ],
+  "previewExclude": [],
+  "deployHooks": 0,
+  "scope": "Existing static project only, no bindings added, no other project changed.",
+  "skipInterpretation": "The observed branch configuration includes the Lab branch. The final Lab commit changed workflows only, while watched paths are web/*. This is a possible explanation for the skipped deployment; the dashboard retry dialog alone is not evidence that the branch was disabled.",
+  "originalPreview": "aa3ae431-e641-4632-b70e-e712ee082257"
+}

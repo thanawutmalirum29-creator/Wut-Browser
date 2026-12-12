@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "observedBy": "root",
+  "method": "GitHub Actions live browser job logs; read only",
+  "recordedAtUtc": "2026-12-12T21:47:10.296669+00:00",
+  "source": "e86f026c6094a0856395f72c7a000ffe932196c4",
+  "runId": 49030085551,
+  "status": "in_progress",
+  "jobs": [
+    {
+      "minutes": 30,
+      "id": 150811754097,
+      "soakStartedUtc": "2026-12-12T21:45:04.269Z",
+      "targetMs": 1800000
+    },
+    {
+      "minutes": 60,
+      "id": 150811753688,
+      "soakStartedUtc": "2026-12-12T21:45:02.112Z",
+      "targetMs": 3600000
+    },
+    {
+      "minutes": 120,
+      "id": 150811753999,
+      "soakStartedUtc": "2026-12-12T21:44:55.126Z",
+      "targetMs": 7200000
+    }
+  ],
+  "eachObservedBeforeSoak": {
+    "populations": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "instances": 8,
+    "switches": 100,
+    "assertions": 533
+  },
+  "completedDurationClaim": false,
+  "separateOldB8Checkpoints": [
+    {
+      "runId": 49023945763,
+      "jobId": 150791905165,
+      "at": "2026-12-12T21:45:06.983Z",
+      "checkpoint": 61,
+      "elapsedMs": 3660716.8724120003,
+      "liveWorkers": 8,
+      "pageErrors": 0,
+      "paneCount": 2
+    },
+    {
+      "runId": 49027015675,
+      "jobId": 150801828927,
+      "at": "2026-12-12T21:45:34.053Z",
+      "checkpoint": 31,
+      "elapsedMs": 1860703.937689,
+      "liveWorkers": 8,
+      "pageErrors": 0,
+      "paneCount": 2
+    }
+  ]
+}
