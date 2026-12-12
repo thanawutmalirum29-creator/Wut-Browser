@@ -91,11 +91,19 @@ try {
 const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),policy=createOwnedPresentationPolicy(readOwnedDeviceHints());
 policy.choose('auto',1); let previous=null,lastPaint=-Infinity,drawIndex=0;
 const raw=[],states=[]; const note=document.querySelector('output');
+const phases=[],visibilityEvents=[];
+window.ownedAdaptiveDiagnostic=()=>({hints:readOwnedDeviceHints(),visible:!document.hidden,
+ documentVisibility:document.visibilityState,focused:document.hasFocus(),state:policy.getState(),
+ phases,visibilityEvents,raw,states});
+document.addEventListener('visibilitychange',()=>{visibilityEvents.push({at:performance.now(),state:document.visibilityState});if(visibilityEvents.length>20)visibilityEvents.shift();});
 async function phase(name,stop,maxMs,stress){
  const started=performance.now(); let firstRecovery=null,received=0;
+ const observation={name,started,maxMs,stress,status:'running'};phases.push(observation);
  return await new Promise((resolve,reject)=>{
-  const timeout=setTimeout(()=>reject(new Error(name+'-native-RAF-timeout')),maxMs+3000);
+  const fail=reason=>{observation.status='failed';observation.reason=reason;observation.elapsedMs=performance.now()-started;observation.received=received;observation.state=policy.getState();reject(new Error(reason));};
+  const timeout=setTimeout(()=>fail(name+'-native-RAF-timeout'),maxMs+3000);
   function frame(now){
+   if(observation.status!=='running')return;
    const gap=previous===null?null:now-previous; previous=now; let drawing=null;
    if(now-lastPaint>=1000/policy.getTarget()){
     const begin=performance.now(); let passes=0;
@@ -107,8 +115,8 @@ async function phase(name,stop,maxMs,stress){
    if(state.recoverySinceMs!==null)firstRecovery??=state.recoverySinceMs;
    if(received%15===0)states.push({phase:name,at:now,...state});
    note.textContent=name+' · target '+state.target+' · own rAF p90 '+state.measured.rafGapP90Ms+' · own drawing p90 '+state.measured.drawDurationP90Ms;
-   if(stop(state,now-started)){clearTimeout(timeout);resolve({name,elapsedMs:now-started,received,state,firstRecovery});}
-   else if(now-started>maxMs){clearTimeout(timeout);reject(new Error(name+'-criterion-not-reached'));}
+   if(stop(state,now-started)){clearTimeout(timeout);Object.assign(observation,{status:'passed',elapsedMs:now-started,received,state,firstRecovery});resolve({name,elapsedMs:now-started,received,state,firstRecovery});}
+   else if(now-started>maxMs){clearTimeout(timeout);fail(name+'-criterion-not-reached');}
    else requestAnimationFrame(frame);
   }requestAnimationFrame(frame);
  });
@@ -134,13 +142,18 @@ window.runOwnedAdaptiveDemo=async()=>{
       if (!requested.includes(engine)) continue;
       const entry = { engine, status: 'running', pageErrors: [], offOriginRequests: [] }, first = assertions; report.engines.push(entry);
       const options = { headless: true }; const executable = process.env['WUT_TEST_' + engine.toUpperCase() + '_EXECUTABLE']; if (executable) options.executablePath = executable;
-      let browser, context;
+      let browser, context, page;
       try {
         browser = await launcher.launch(options); entry.version = browser.version(); context = await browser.newContext({ viewport: { width: 1000, height: 700 }, ignoreHTTPSErrors: false });
         context.on('request', request => { if (new URL(request.url()).origin !== origin) entry.offOriginRequests.push(request.url()); });
         await context.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
-        const page = await context.newPage(); page.on('pageerror', error => entry.pageErrors.push(String(error)));
+        page = await context.newPage(); page.on('pageerror', error => entry.pageErrors.push(String(error)));
         await page.goto(origin); await page.waitForFunction(() => typeof window.runOwnedAdaptiveDemo === 'function');
+        // This diagnostic qualifies foreground presentation only. Activate the
+        // real page and require its real lifecycle state; never override it.
+        await page.bringToFront();
+        await page.waitForFunction(() => document.visibilityState === 'visible');
+        entry.preconditions = await page.evaluate(() => ({ visibility: document.visibilityState, focused: document.hasFocus(), source: 'actual page after bringToFront' }));
         console.log(JSON.stringify({ engine, step: 'actual own RAF/drawing pressure and recovery sampling' })); entry.observation = await page.evaluate(() => runOwnedAdaptiveDemo());
         const value = entry.observation; equal(value.visible, true, 'actual page is visible'); equal(value.warm.state.target, 30, 'real sampling begins at Auto30');
         equal(value.pressure.state.target, 15, 'real owned drawing pressure lowers presentation to15'); equal(value.pressure.state.reason, 'sustained-own-frame-pressure', 'actual transition has pressure reason');
@@ -151,7 +164,17 @@ window.runOwnedAdaptiveDemo=async()=>{
         equal(value.unavailable, { totalProcessMemoryBytes: null, gpuDurationMs: null, thermalStatus: null, externalGameFps: null }, 'demo does not manufacture broader metrics');
         equal(entry.pageErrors, [], 'no unexpected browser errors'); equal(entry.offOriginRequests, [], 'no off-origin requests');
         const screenshot = join(output, `${engine}-adaptive.png`); await page.screenshot({ path: screenshot, fullPage: true }); entry.screenshot = { path: screenshot, sha256: digest(await readFile(screenshot)) }; entry.status = 'passed';
-      } catch (error) { entry.status = 'failed'; entry.error = String(error.stack || error); }
+      } catch (error) {
+        entry.status = 'failed'; entry.error = String(error.stack || error);
+        // Retain the actual native callback/drawing observations even if a
+        // criterion throws. A failure is never replaced by generated timing.
+        if (page && !page.isClosed()) {
+          try { entry.failureObservation = await page.evaluate(() => typeof window.ownedAdaptiveDiagnostic === 'function' ? window.ownedAdaptiveDiagnostic() : { visible: !document.hidden, documentVisibility: document.visibilityState, diagnosticUnavailable: true }); }
+          catch (capture) { entry.failureObservationError = String(capture); }
+          try { const path = join(output, `${engine}-adaptive-failure.png`); await page.screenshot({ path, fullPage: true }); entry.failureScreenshot = { path, sha256: digest(await readFile(path)) }; }
+          catch (capture) { entry.failureScreenshotError = String(capture); }
+        }
+      }
       finally { await context?.close(); await browser?.close(); entry.assertions = assertions - first; await writeFile(join(output, 'report.json'), JSON.stringify(report, null, 2) + '\n'); }
     }
   }
