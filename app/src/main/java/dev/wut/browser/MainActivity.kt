@@ -27,6 +27,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import dev.wut.browser.core.PressureLevel
 import dev.wut.browser.data.SessionStore
 import dev.wut.browser.diagnostics.DiagnosticsSampler
 import dev.wut.browser.engine.BrowserEngine
@@ -71,10 +72,16 @@ class MainActivity : ComponentActivity(), BrowserHost {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        gaming = savedInstanceState?.getBoolean("wutGaming", false) ?: false
         engine = BrowserEngine(this, SessionStore(this))
         engine.host = this
         diagnostics = DiagnosticsSampler(this)
         setContent { BrowserScreen(this, engine, diagnostics) }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putBoolean("wutGaming", gaming)
+        super.onSaveInstanceState(outState)
     }
 
     override fun onStart() {
@@ -98,7 +105,7 @@ class MainActivity : ComponentActivity(), BrowserHost {
         activeWebPermissions.clear()
         permissionDialogs.clear()
         onHideCustomView()
-        if (::diagnostics.isInitialized) diagnostics.stop()
+        if (::diagnostics.isInitialized) diagnostics.dispose()
         if (::engine.isInitialized) { engine.host = null; engine.dispose() }
         super.onDestroy()
     }
@@ -116,6 +123,11 @@ class MainActivity : ComponentActivity(), BrowserHost {
         else controller.show(WindowInsetsCompat.Type.systemBars())
         if (engine.settings.keepScreenOn && full) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        val request60Hz = engine.settings.prefer60HzDisplay || engine.adaptiveState.pressure >= PressureLevel.CONSTRAINED
+        val preferredRate = if (request60Hz) 60f else 0f
+        if (window.attributes.preferredRefreshRate != preferredRate) {
+            window.attributes = window.attributes.apply { preferredRefreshRate = preferredRate }
+        }
         requestedOrientation = when (engine.settings.orientation) {
             "portrait" -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
             "landscape" -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
@@ -124,6 +136,7 @@ class MainActivity : ComponentActivity(), BrowserHost {
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        if (!::engine.isInitialized || !engine.sessionReady) return super.onKeyDown(keyCode, event)
         if (event.isCtrlPressed) {
             when (keyCode) {
                 KeyEvent.KEYCODE_TAB -> { switchTab(if (event.isShiftPressed) -1 else 1); return true }
@@ -164,8 +177,20 @@ class MainActivity : ComponentActivity(), BrowserHost {
             if (accepted.isNotEmpty()) putExtra(Intent.EXTRA_MIME_TYPES, accepted)
             putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.mode == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE)
         }
-        return try { picker.launch(Intent.createChooser(intent, tr("Choose files", "เลือกไฟล์"))); true }
-        catch (_: Exception) { fileCallback = null; fileTabId = null; callback.onReceiveValue(null); true }
+        engine.prepareForExternalNavigation(onSaved = saved@{
+            if (isFinishing || isDestroyed || fileCallback !== callback) return@saved
+            if (!isVisibleOrigin(tabId, fileOrigin)) {
+                fileCallback = null; fileTabId = null; fileOrigin = null; callback.onReceiveValue(null)
+                return@saved
+            }
+            try { picker.launch(Intent.createChooser(intent, tr("Choose files", "เลือกไฟล์"))) }
+            catch (_: Exception) { fileCallback = null; fileTabId = null; fileOrigin = null; callback.onReceiveValue(null) }
+        }, onFailure = {
+            if (fileCallback === callback) {
+                fileCallback = null; fileTabId = null; fileOrigin = null; callback.onReceiveValue(null)
+            }
+        })
+        return true
     }
 
     override fun onPermissionRequest(tabId: String, request: PermissionRequest) {
@@ -243,10 +268,13 @@ class MainActivity : ComponentActivity(), BrowserHost {
                 "การเข้าสู่ระบบภายนอกใช้เบราว์เซอร์ระบบ และไม่ย้ายการล็อกอินกลับสู่โปรไฟล์ Wut อัตโนมัติ ใช้ล็อกอินอีเมลของเว็บไซต์เมื่อรองรับ หรือเล่นต่อในเบราว์เซอร์ภายนอก"))
             .setNegativeButton(tr("Cancel", "ยกเลิก"), null)
             .setPositiveButton(tr("Open", "เปิด")) { _, _ ->
-                runCatching {
-                    if (uri.scheme == "https") CustomTabsIntent.Builder().build().launchUrl(this, uri)
-                    else startActivity(Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE))
-                }.onFailure { onMessage(tr("No app can open this link.", "ไม่มีแอปที่เปิดลิงก์นี้ได้")) }
+                engine.prepareForExternalNavigation {
+                    if (isFinishing || isDestroyed) return@prepareForExternalNavigation
+                    runCatching {
+                        if (uri.scheme == "https") CustomTabsIntent.Builder().build().launchUrl(this, uri)
+                        else startActivity(Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE))
+                    }.onFailure { onMessage(tr("No app can open this link.", "ไม่มีแอปที่เปิดลิงก์นี้ได้")) }
+                }
             }.create()
         dialog.setOnDismissListener { siteDialogs.remove(dialog) }
         siteDialogs.add(dialog)
