@@ -1,0 +1,8 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Wut Playground</title><link rel="stylesheet" href="/lab/style.css"><script src="/lab/playground.js" defer></script></head><body>
+<header><span class="badge">WUT · OWNED PLAYGROUND</span><h1>A real page, in your pane.</h1><p>หน้าทดลองของ Wut ใช้ตรวจมุมมอง เสียง และข้อมูลในเบราว์เซอร์ ไม่มีการเชื่อมต่อเว็บไซต์เกม</p></header>
+<canvas id="canvas" width="480" height="160" aria-label="WebGL triangle drawn by this playground"></canvas>
+<div class="actions"><button id="sound">Play a short tone / ทดสอบเสียง</button><button id="fullscreen">Fullscreen / เต็มจอ</button></div>
+<dl><dt>WebGL context</dt><dd id="webgl">Checking</dd><dt>Audio API</dt><dd id="audio">Not started</dd><dt>Document identity</dt><dd id="document"></dd><dt>Page visibility</dt><dd id="visibility"></dd><dt>Origin</dt><dd id="origin"></dd></dl>
+<section><h2>Storage boundary / ขอบเขตข้อมูล</h2><p>Two panes of this same site normally share persistent data. A pane ID is not a separate login profile. SessionStorage is keyed by origin and top-level tab; same-origin panes within this tab share it too.</p><label for="marker">Owned test marker / ข้อความทดสอบ</label><input id="marker" maxlength="80" autocomplete="off" placeholder="Try A in one pane, then B in another"><div class="actions"><button id="save">Write marker / บันทึก</button><button id="read">Read current / อ่านใหม่</button></div><pre id="result" aria-live="polite">No marker written by this page yet.</pre></section>
+<p id="error" role="alert"></p><footer>Only this Wut origin is used. No game RAM/FPS/ping measurement. Background activity remains controlled by your browser.</footer>
+</body></html>
