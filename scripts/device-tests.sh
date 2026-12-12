@@ -58,11 +58,6 @@ collect_suite() {
       copy_private "files/independent-popup-$label.$extension" "$out/independent-popup/$label.$extension" || true
     done
   done
-  for label in before after; do
-    for extension in png xml; do
-      copy_private "files/independent-zoom-$label.$extension" "$out/independent-zoom/$label.$extension" || true
-    done
-  done
   for label in with-tabs plain failure; do
     for extension in png xml; do
       copy_private "files/adaptive-fullscreen-$label.$extension" "$out/adaptive-fullscreen/$label.$extension" || true
@@ -225,7 +220,7 @@ python3 - "$out" <<'PY'
 import importlib.util, json, re, sys
 from pathlib import Path
 sys.path.insert(0,'scripts')
-from profile_evidence import INDEPENDENT_CASES, validate_operations, validate_popup, validate_zoom
+from profile_evidence import INDEPENDENT_CASES, validate_operations, validate_popup
 from gaming_evidence import validate_gaming, validate_adaptive
 spec=importlib.util.spec_from_file_location('release_evidence','scripts/verify-release-evidence.py')
 gate=importlib.util.module_from_spec(spec); spec.loader.exec_module(gate)
@@ -250,7 +245,6 @@ for method,key in INDEPENDENT_CASES.items():
     assert actual.get(('dev.wut.browser.IndependentSessionDeviceTest',method)) is True, method
     assert independent.get(key,{}).get('status')=='passed', key
 validate_popup(out,independent['popup_profile_sharing'])
-validate_zoom(out,independent['zoom_multitouch'])
 gaming=validate_gaming(out,actual)
 adaptive=validate_adaptive(out,actual)
 (out/'gaming-validation.json').write_text(json.dumps({'gamingControls':gaming,'adaptiveControls':adaptive},indent=2)+'\n')

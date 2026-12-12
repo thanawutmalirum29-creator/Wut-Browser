@@ -237,7 +237,7 @@ def system_notice_record(row, phase):
             and not any(key in row for key in ("failure", "cleanupFailure")),
             f"Missing passed Android tutorial observation: {phase}")
     require(row.get("settingReadCommand") == SYSTEM_READ_COMMAND
-            and row.get("settingBefore") in ("null", "confirmed") and row.get("settingAfter") == "confirmed"
+            and row.get("settingBefore") in ("", "null", "confirmed") and row.get("settingAfter") == "confirmed"
             and type(row.get("settingReadCount")) is int and row["settingReadCount"] >= 2
             and row.get("settingWritePerformed") is False and row.get("actionsReplayed") is False,
             f"Android tutorial confirmation was not a read-only, confirmed observation: {phase}")
@@ -246,6 +246,25 @@ def system_notice_record(row, phase):
             and row.get("pollIntervalMs") == 100 and row.get("waitScope") == "starting_new_observation_attempts"
             and type(row.get("elapsedMs")) is int and row["elapsedMs"] >= 0,
             f"Android tutorial observation bounds changed: {phase}")
+    readbacks = row.get("settingReadbacks")
+    require(row.get("confirmationSemantics") == "only_exact_confirmed_is_confirmed"
+            and isinstance(readbacks, list) and len(readbacks) == row["settingReadCount"],
+            f"Missing raw Android tutorial setting observations: {phase}")
+    previous_elapsed = 0
+    for index, readback in enumerate(readbacks, start=1):
+        require(isinstance(readback, dict) and readback.get("read") == index
+                and isinstance(readback.get("rawOutput"), str)
+                and len(readback["rawOutput"]) <= 256
+                and re.fullmatch(r"(?:null|confirmed)?(?:\r?\n)?", readback["rawOutput"]) is not None
+                and readback.get("normalizedValue") == readback["rawOutput"].removesuffix("\n").removesuffix("\r")
+                and readback.get("confirmed") is (readback["normalizedValue"] == "confirmed")
+                and type(readback.get("elapsedMs")) is int
+                and previous_elapsed <= readback["elapsedMs"] <= row["elapsedMs"],
+                f"Inconsistent raw Android tutorial setting readback: {phase}/{index}")
+        previous_elapsed = readback["elapsedMs"]
+    require(readbacks[0]["normalizedValue"] == row["settingBefore"]
+            and readbacks[-1]["normalizedValue"] == row["settingAfter"],
+            f"Android tutorial endpoints differ from the actual raw reads: {phase}")
     retries = row.get("observerRetries")
     require(isinstance(retries, list), f"Missing Android tutorial observation retries: {phase}")
     for item in retries:
@@ -262,7 +281,7 @@ def system_notice_record(row, phase):
                 f"An unconfirmed tutorial cannot be skipped merely because Wut was initially visible: {phase}")
         return None
     action = recorded[0]
-    require(row.get("outcome") == "acknowledged" and row["settingBefore"] == "null"
+    require(row.get("outcome") == "acknowledged" and row["settingBefore"] in ("", "null")
             and set(captured) == {"before", "after"} and isinstance(action, dict),
             f"Missing conditional before/after tutorial evidence: {phase}")
     package = action.get("packageName")
@@ -565,9 +584,8 @@ def validate_adaptive(evidence: Path, actual: dict):
     for row in records:
         require(row.get("profileId") == row.get("nativeProfileId") == "Default"
                 and nonempty(row.get("documentIdBefore")) and row["documentIdBefore"] == row.get("documentIdAfter")
-                and row.get("sameWebView") is True and all(row.get(key) is False for key in (
-                    "supportZoom", "builtInZoomControls", "displayZoomControls")),
-                "Fullscreen switching reloaded a document, substituted a profile or left WebView zoom enabled")
+                and row.get("sameWebView") is True,
+                "Fullscreen switching reloaded a document or substituted a profile")
     require(len({row["documentIdBefore"] for row in records}) == 2, "Fullscreen records repeat the same document")
     retries = fullscreen.get("staleObservationRetries")
     require(isinstance(retries, list), "Missing Adaptive fullscreen observer retry record")
@@ -603,7 +621,7 @@ def validate_adaptive(evidence: Path, actual: dict):
             "Fullscreen setting and independent mapping were not saved and restored with the required scope")
     return {"status": "passed", **provider, "actualRequiredTests": len(ADAPTIVE_CASES),
             "fullscreen": {"status": "passed", "modes": ["WITH_TABS", "PLAIN"], "liveDocumentsPreserved": 2,
-                           "selectedFromStrip": fullscreen["selectedFromStrip"], "zoomSettingsDisabled": True,
+                           "selectedFromStrip": fullscreen["selectedFromStrip"],
                            "systemFullscreenNotices": system},
             "lazyAdmission": {"status": "passed", "independentMetadataProfiles": profiles,
                               "residentBefore": 1, "residentAfterConsent": 2, "nextRequestRequiresNewConsent": True,

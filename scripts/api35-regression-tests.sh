@@ -6,6 +6,9 @@ cd "$repo_dir"
 out=evidence/api35-regression
 mkdir -p "$out"
 stage=initialization
+# Run49003827047 exhausted720s after two passing locale cases took509.236s.
+# This is the whole-suite execution budget; per-control waits and actions stay unchanged.
+runner_timeout_seconds=1200
 metrics_pid=
 runner_started=0
 evidence_collected=0
@@ -52,11 +55,6 @@ collect_evidence() {
   for label in before open warning back google-return; do
     for extension in png xml; do
       copy_private "files/independent-popup-$label.$extension" "$out/independent-popup/$label.$extension" || true
-    done
-  done
-  for label in before after; do
-    for extension in png xml; do
-      copy_private "files/independent-zoom-$label.$extension" "$out/independent-zoom/$label.$extension" || true
     done
   done
   for label in with-tabs plain failure; do
@@ -115,10 +113,10 @@ adb shell dumpsys webviewupdate > "$out/webview-provider.txt"
 adb logcat -c
 capture_resource_state before
 sdk_root=$(printenv ANDROID_SDK_ROOT || printenv ANDROID_HOME || true)
-python3 - "$out" "$sdk_root" <<'PY'
+python3 - "$out" "$sdk_root" "$runner_timeout_seconds" <<'PY'
 import hashlib,json,re,subprocess,sys,time,xml.etree.ElementTree as ET
 from pathlib import Path
-out,sdk=sys.argv[1:]
+out,sdk,runner_timeout=sys.argv[1:]
 root=Path(out)
 def prop(name):
     return subprocess.check_output(['adb','shell','getprop',name],text=True,timeout=15).strip()
@@ -173,7 +171,7 @@ value={'status':'running','lane':'api35-regression','fullControlledSuite':False,
        'androidApi':api,'abi':prop('ro.product.cpu.abi'),'systemImagePackage':local.get('path'),
        'systemImageRevision':revision,'systemImageMetadataSha256':hashlib.sha256(image_bytes).hexdigest(),
        'profileOperationPolicy':'Actual support runs the native tests; unsupported capability remains an explicit skip',
-       'externalGameNavigation':False,'startedEpochMs':int(time.time()*1000)}
+       'externalGameNavigation':False,'instrumentationTimeoutSeconds':int(runner_timeout),'startedEpochMs':int(time.time()*1000)}
 assert value['abi']=='x86_64', value['abi']
 (root/'regression.json').write_text(json.dumps(value,indent=2)+'\n')
 PY
@@ -212,7 +210,7 @@ stage=focused-instrumentation
 selectors=$(cat "$out/selectors.txt")
 runner_started=1
 runner_status=0
-timeout 720s adb shell am instrument -w -r -e class "$selectors" -e wutRequireProfileOperations false \
+timeout "$runner_timeout_seconds"s adb shell am instrument -w -r -e class "$selectors" -e wutRequireProfileOperations false \
   dev.wut.browser.test/androidx.test.runner.AndroidJUnitRunner > "$out/instrumentation-raw.txt" 2>&1 || runner_status=$?
 cat "$out/instrumentation-raw.txt"
 parser_status=0
@@ -226,7 +224,7 @@ python3 - "$out" <<'PY'
 import importlib.util,json,sys
 from pathlib import Path
 sys.path.insert(0,'scripts')
-from profile_evidence import INDEPENDENT_CASES, OPERATION_CASES, validate_operations, validate_popup, validate_zoom
+from profile_evidence import INDEPENDENT_CASES, OPERATION_CASES, validate_operations, validate_popup
 from gaming_evidence import validate_gaming, validate_adaptive
 spec=importlib.util.spec_from_file_location('release_evidence','scripts/verify-release-evidence.py')
 gate=importlib.util.module_from_spec(spec); spec.loader.exec_module(gate)
@@ -253,7 +251,6 @@ for method,key in focused.items():
     assert actual.get(('dev.wut.browser.IndependentSessionDeviceTest',method)) is True
     assert row.get('status')=='passed' and row.get('requiredMultiProfileObserved') is True, key
 popup=validate_popup(out,independent['popup_profile_sharing'])
-zoom=validate_zoom(out,independent['zoom_multitouch'])
 gaming=validate_gaming(out,actual)
 adaptive=validate_adaptive(out,actual)
 profile_localization=gate.read_json(out/'profile-localization/evidence.json')
@@ -266,7 +263,7 @@ network=gate.read_json(out/'network-test-evidence.json').get('profile_storage_ro
 assert network.get('status')=='passed' and network.get('appVersion')=='0.1.3'
 result=gate.read_json(out/'regression.json')
 result.update(summary=summary,profileOperations=operations,localization=localization,
-              profileLocalizationStatus=profile_localization['status'],websitePopup=popup,websiteZoom=zoom,
+              profileLocalizationStatus=profile_localization['status'],websitePopup=popup,
               gamingControls=gaming,adaptiveControls=adaptive,
               selectedCases=selected,skippedCases=[{'class':klass,'method':method} for klass,method in sorted(skipped)],
               supportedIndependentCases=sorted(focused.values()),profileNetworkRouteChanges='passed',

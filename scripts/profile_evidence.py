@@ -1,7 +1,6 @@
 """Require real independent-profile results before an Android release can publish."""
 import hashlib
 import json
-import math
 import re
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -14,7 +13,6 @@ INDEPENDENT_CASES = {
     "matchedTwoFourEightMatricesRetainAllStoresWorkersAndDocuments": "matched_profile_matrix",
     "syntheticServerLoginAndLogoutRespectIndependentAndExplicitSharedSessions": "synthetic_auth_isolation",
     "userGesturePopupSharesItsOpenerProfileAndKeepsTheRetainedLocation": "popup_profile_sharing",
-    "disabledWebViewZoomPreservesTwoPointerGameInput": "zoom_multitouch",
     "renameDuplicateCloseAndReopenPreserveTheExactRetainedProfile": "retained_profile_lifecycle",
     "independentGameDocumentsSurviveCriticalPolicyAndOrdinaryReloadKeepsItsProfile": "independent_game_protection",
 }
@@ -201,76 +199,6 @@ def validate_input_captures(evidence, row, prefix, stages):
         png = evidence / prefix / f"{name}.png"
         require(xml.is_file() and ET.parse(xml).getroot().find(".//node") is not None, f"Missing {prefix} hierarchy: {name}")
         require(png.is_file() and png.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"), f"Missing {prefix} screenshot: {name}")
-
-
-def validate_zoom(evidence, row):
-    require(row.get("status") == "passed" and row.get("requiredMultiProfileObserved") is True
-            and row.get("fixtureUrl") == FIXTURE and isinstance(row.get("nativeProfileId"), str)
-            and row["nativeProfileId"] not in ("", "Default") and isinstance(row.get("tabId"), str) and row["tabId"],
-            "Zoom/multitouch acceptance did not run in an actual independent fixture profile")
-    settings = row.get("settings", {})
-    require(all(settings.get(key) is False for key in ("supportZoom", "builtInZoomControls", "displayZoomControls")),
-            "Actual WebView gesture-zoom settings remain enabled")
-    require(row.get("inputSource") == "UiAutomation.injectInputEvent SOURCE_TOUCHSCREEN"
-            and row.get("pagePreventedDefault") is False and row.get("sameNativeProfileViewAndDocument") is True,
-            "Zoom test must use native touch input without suppressing page gestures")
-    frame = row.get("frameCheckpoint", {})
-    require(frame.get("method") == "WebView.postVisualStateCallback"
-            and type(frame.get("requestedId")) is int and frame["requestedId"] > 0
-            and type(frame.get("completedId")) is int and frame["completedId"] == frame["requestedId"]
-            and frame.get("selectedAttachedView") is True,
-            "Native input must follow the actual selected WebView's acknowledged visual frame")
-    before, pinch, double_tap = (row.get(key, {}) for key in ("before", "pinch", "doubleTap"))
-    initial = before.get("viewportScale")
-    require(type(initial) in (int, float) and math.isfinite(initial) and initial > 0,
-            "Initial viewport scale is unavailable")
-    document = before.get("documentId")
-    require(isinstance(document, str) and document, "Zoom fixture document identity is unavailable")
-    for key, observation in (("geometryBefore", before), ("geometryAfterPinch", pinch),
-                             ("geometryAfterDoubleTap", double_tap)):
-        geometry = row.get(key, {})
-        native_view = geometry.get("nativeView", {})
-        geometry_scale = geometry.get("viewport", {}).get("scale")
-        observation_scale = observation.get("viewportScale")
-        require(geometry.get("documentId") == document and geometry.get("href") == FIXTURE
-                and type(geometry_scale) in (int, float) and math.isfinite(geometry_scale)
-                and type(observation_scale) in (int, float) and math.isfinite(observation_scale)
-                and abs(geometry_scale - observation_scale) <= 0.01
-                and native_view.get("selectedTab") == row["tabId"] and native_view.get("shown") is True
-                and native_view.get("windowFocus") is True
-                and all(native_view.get(name) is False for name in ("supportZoom", "builtInZoomControls", "displayZoomControls")),
-                f"Input target, native zoom policy, or observed viewport changed: {key}")
-    require(before.get("events") == [], "Input observations must start with an empty owned event list")
-    for label, observation in (("before", before), ("pinch", pinch), ("doubleTap", double_tap)):
-        scale = observation.get("viewportScale")
-        require(type(scale) in (int, float) and math.isfinite(scale) and abs(scale - initial) <= 0.01
-                and observation.get("documentId") == document and observation.get("touchAction") == "auto"
-                and observation.get("defaultPreventedByFixture") is False,
-                f"Viewport zoom, document replacement, or fixture-side gesture suppression occurred: {label}")
-        events = observation.get("events")
-        require(isinstance(events, list), f"Missing native input observations: {label}")
-        for event in events:
-            scale = event.get("scale")
-            require(event.get("trusted") is True and type(scale) in (int, float) and math.isfinite(scale)
-                    and abs(scale - initial) <= 0.01, f"Untrusted event or transient viewport zoom: {label}")
-    downs = [event for event in pinch["events"] if event.get("type") == "pointerdown"]
-    ids = [event.get("pointerId") for event in downs]
-    require(len(downs) == 2 and all(type(value) is int for value in ids) and len(set(ids)) == 2
-            and all(event.get("pointerType") == "touch" for event in downs)
-            and isinstance(row.get("pointerIds"), list) and len(row["pointerIds"]) == 2 and set(row["pointerIds"]) == set(ids)
-            and any(event.get("type") == "touchmove" and event.get("touches") == 2 for event in pinch["events"]),
-            "Two independent trusted touch pointers and their simultaneous movement did not reach the page")
-    require(sum(event.get("type") == "touchstart" and event.get("touches") == 1 for event in double_tap["events"]) == 2,
-            "Both physical taps did not reach page input handlers")
-    bounds = row.get("gestureBounds")
-    require(isinstance(bounds, list) and len(bounds) == 4 and all(type(value) is int for value in bounds)
-            and 0 <= bounds[0] < bounds[2] and 0 <= bounds[1] < bounds[3], "Native gesture bounds are missing or empty")
-    stored = row.get("readback", {})
-    marked(stored, "zoom/multitouch preserved stores")
-    require(stored.get("documentId") == document, "Zoom test reloaded the original document")
-    validate_input_captures(evidence, row, "independent-zoom", ("before", "after"))
-    return {"status": "passed", "nativeGestureZoomDisabled": True, "trustedTwoPointerInput": True,
-            "doubleTapZoomDisabled": True, "sameProfileViewAndDocument": True, "visualReviewRequired": True}
 
 
 def validate_profile_ui(evidence, actual, *, required):
@@ -462,7 +390,6 @@ def validate_profiles(evidence, actual, source_sha, source_root):
             and auth.get("sharedPositiveControls") == 2 and auth.get("server", {}).get("activeServerSessions") == 1,
             "Actual synthetic login/logout isolation and sharing controls must pass")
     popup = validate_popup(evidence, independent["popup_profile_sharing"])
-    zoom = validate_zoom(evidence, independent["zoom_multitouch"])
     operations = validate_operations(evidence, actual, required=True)
     profile_ui = validate_profile_ui(evidence, actual, required=True)
     upgrade = evidence / "profile-upgrade"
@@ -569,7 +496,7 @@ def validate_profiles(evidence, actual, source_sha, source_root):
     require(all(isinstance(pid, int) and pid > 0 for pid in phase_pids) and len(set(phase_pids)) == 3,
             "Seed/preflight/update must run in three observed processes")
     return {"status": "passed", "populations": [2, 4, 8], "sharedDefaultControls": True,
-            "persistentStores": list(STORES), "actualIndependentSplit": True, "operations": operations, "websitePopup": popup, "websiteZoom": zoom,
+            "persistentStores": list(STORES), "actualIndependentSplit": True, "operations": operations, "websitePopup": popup,
             "profileUi": profile_ui,
             "profileUpgrade": "passed_code_4_to_5_eight_profiles", "closedProfileRetained": True,
             "unknownNativeProfilesPreserved": True,

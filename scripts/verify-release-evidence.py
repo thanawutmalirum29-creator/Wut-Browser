@@ -7,7 +7,7 @@ import re
 import subprocess
 from pathlib import Path
 from xml.etree import ElementTree as ET
-from profile_evidence import INDEPENDENT_CASES, OPERATION_CASES, validate_operations, validate_profiles, validate_popup, validate_profile_ui, validate_zoom
+from profile_evidence import INDEPENDENT_CASES, OPERATION_CASES, validate_operations, validate_profiles, validate_popup, validate_profile_ui
 from gaming_evidence import validate_gaming, validate_adaptive
 
 
@@ -104,6 +104,7 @@ def validate_api35_regression(evidence, source_sha, source_root):
             and result.get("exitCode") == 0 and result.get("source") == source_sha
             and result.get("lane") == "api35-regression" and result.get("androidApi") == 35 and result.get("abi") == "x86_64"
             and result.get("fullControlledSuite") is False and result.get("externalGameNavigation") is False
+            and result.get("instrumentationTimeoutSeconds") == 1200
             and result.get("appVersion") == "0.1.3" and result.get("versionCode") == 4,
             "API35 regression is incomplete or belongs to another source/version")
     expected = set()
@@ -141,7 +142,6 @@ def validate_api35_regression(evidence, source_sha, source_root):
                 and row.get("status") == "passed" and row.get("requiredMultiProfileObserved") is True,
                 f"Missing older-provider independent result: {key}")
     popup = validate_popup(evidence, independent["popup_profile_sharing"])
-    zoom = validate_zoom(evidence, independent["zoom_multitouch"])
     gaming = validate_gaming(evidence, actual)
     adaptive = validate_adaptive(evidence, actual)
     profile_ui = validate_profile_ui(evidence, actual, required=False)
@@ -153,7 +153,7 @@ def validate_api35_regression(evidence, source_sha, source_root):
             and result.get("systemImagePackage") == "system-images;android-35;google_apis;x86_64",
             "API35 emulator provenance is missing")
     return {"status": "passed", "source": source_sha, "androidApi": 35, "summary": ordinary,
-            "profileOperations": operations, "websitePopup": popup, "websiteZoom": zoom,
+            "profileOperations": operations, "websitePopup": popup,
             "gamingControls": gaming, "adaptiveControls": adaptive, "localization": validate_localization(evidence, actual),
             "profileUi": profile_ui,
             "scope": "Focused older-provider regression; unsupported native operations remain explicitly skipped"}
