@@ -17,6 +17,18 @@
 
 ข้อจำกัดที่ต้องคงใน UI: OAuth ที่ผู้ให้บริการไม่อนุญาตใน WebView ให้เปิดหน้าเกมต้นทางใน browserระบบ ผู้ใช้กด loginที่นั่นและเล่นในหน้าต่างนั้น ไม่มีการโอน cookiesหรือบัญชีกลับสู่ Wut โดยอัตโนมัติ และไม่มี UA/TLS/security bypass
 
+## Checkpoint รวมงานด่วน — 12 ธันวาคม 2026 เวลา 23:57 น.
+
+- โค้ดหลักและเครื่องมือทดสอบส่งกลับสาขาเดิมแล้วถึง [`b1a1caea603108712e781d8a9f777710d00a3ee3`](https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/b1a1caea603108712e781d8a9f777710d00a3ee3); PR ต่อจาก #2 และ CI ของโค้ดชุดนี้ยังรอเปิดหลังส่ง validators/docs ครบ
+- Local gates รอบใหม่ผ่านจริง: JVM **45/45** (core42/app3), Debug app/instrumentation APK, lint **0 errors/35 warnings/1 hint** และ ordinary APK ไม่มี fixture CA/config/private keys; รอบสุดท้ายรักษา65 native input bytes ตรงกันก่อน/หลัง build
+- Native-input manifest SHA256 `86e40d2bad6f2f97d88f2f770ad1823b3141a5cef954617c32c9793b8f385cf0`; local summary SHA256 `994b14816531f6ad653e6295c6de671bfbbf6c77a5e37d07f15fd65ec856ad54`
+- Final local Debug APK `dev.wut.browser`, 0.1.3/code4, min26/target36, SHA256 `53ab4f67d7f80f1c2d7d37225ba6545a71d4b22d6cb3d4108aa8aa4990ba3caf`; ไม่ใช่ production signed release และไม่แทนผลติดตั้งทับ APK เดิม
+- ความคืบหน้าการรับรอง **2/8หมวด = 25%** (Build/Unit ผ่าน; API35/API37/Popup protocol/Fullscreen/Multi-session/actual production-signed update ยังรอ sourceใหม่)
+- Controlled tests เพิ่ม native postMessage/window.close/Android Back/ปุ่มกลับต้นทาง, HTTPS302ไปยัง Google-destination โดยไม่ส่งคำขอ Google จริง, trusted two-pointer/double-tap, ปุ่มยกเลิก/ยอมรับคำเตือนแต่ละครั้ง, fullscreen picker/remember/recreation,65 encrypted mappings และ preference ใน eight-profile upgrade ไม่มีการลด assertion ของเดิม
+- แก้ข้อความ Google fallback ไทย/อังกฤษให้ระบุว่า browserระบบมี sessionและnetworkของตัวเอง การตั้งค่า Proxy ของ Wut ไม่ได้ใช้ภายนอก ไม่มีการ transfer Cookies/OAuth callback หรือการข้ามนโยบายผู้ให้บริการ
+- Host validators บังคับ screenshots/XML19คู่จาก gaming/adaptive/popup/zoom และ actual JUnit inventory ทั้งสองlane; parser tests เป็นการตรวจเครื่องมือ ไม่ใช่ device test pass
+- ขั้นต่อไป: ส่ง validator/docs/workflowให้ครบ → ยืนยัน remote65ไฟล์ตรงlocal → เปิด follow-up PRและfullCI → ตรวจartifact → exact-main fullCI → production signed update/release → Webmain/Cloudflare/docs ตามลำดับเดิม
+
 ## เป้าหมายและลำดับที่ได้รับอนุญาต
 
 แก้และเผยแพร่ Android v0.1.2 ก่อน → Independent Tab Session บน Branch แยก → ทดสอบและเผยแพร่ Android รุ่นถัดไป → Web Edition ใน `web/` บน `feature/web-edition` → ทดลอง session isolation ที่แพลตฟอร์มรองรับ → Cloudflare static Free Plan → ตรวจและส่งมอบ
