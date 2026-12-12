@@ -1,0 +1,261 @@
+{
+  "schema": 1,
+  "scope": "Input-only preflight and shell pipeline verification; no browser or long-duration run. Fixtures are deliberately invalid, not qualified product builds.",
+  "started": "2026-12-12T20:38:47.264101+00:00",
+  "source": {
+    "web/tests/runtime-soak.mjs": "8aede1acdd4ec3a42fda1d726cc87df74d1168e4b1e8844b97ed5f218205ac42",
+    "web/tests/runtime-visibility-witness.mjs": "46159dba2fc853621a6108296110d72c4da612122057180878ae3b2ae52ecf14",
+    "web/docs/LONG_DURATION_TESTING.md": "9ee212b5fc8305ee97a6e6e8c10f425e1438149f4db0df7410f7c9c159f6969d",
+    ".github/workflows/web-runtime-soak.yml": "106c66192fe29713bc93e6757e70b55bf7d589be607488a5e34b59864aa3f37b"
+  },
+  "cases": [
+    {
+      "label": "reject-duration-''",
+      "exitCode": 1,
+      "expectedFailureObserved": "WUT_SOAK_MINUTES must be exactly 30, 60 or 120",
+      "stdout": "",
+      "stderr": "file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:14\nif (![30, 60, 120].includes(minutes) || String(minutes) !== durationInput) throw new Error('WUT_SOAK_MINUTES must be exactly 30, 60 or 120; shorter runs cannot qualify this gate.');\n                                                                                 ^\n\nError: WUT_SOAK_MINUTES must be exactly 30, 60 or 120; shorter runs cannot qualify this gate.\n    at file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:14:82\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.24.0\n"
+    },
+    {
+      "label": "reject-duration-'0'",
+      "exitCode": 1,
+      "expectedFailureObserved": "WUT_SOAK_MINUTES must be exactly 30, 60 or 120",
+      "stdout": "",
+      "stderr": "file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:14\nif (![30, 60, 120].includes(minutes) || String(minutes) !== durationInput) throw new Error('WUT_SOAK_MINUTES must be exactly 30, 60 or 120; shorter runs cannot qualify this gate.');\n                                                                                 ^\n\nError: WUT_SOAK_MINUTES must be exactly 30, 60 or 120; shorter runs cannot qualify this gate.\n    at file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:14:82\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.24.0\n"
+    },
+    {
+      "label": "reject-duration-'1'",
+      "exitCode": 1,
+      "expectedFailureObserved": "WUT_SOAK_MINUTES must be exactly 30, 60 or 120",
+      "stdout": "",
+      "stderr": "file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:14\nif (![30, 60, 120].includes(minutes) || String(minutes) !== durationInput) throw new Error('WUT_SOAK_MINUTES must be exactly 30, 60 or 120; shorter runs cannot qualify this gate.');\n                                                                                 ^\n\nError: WUT_SOAK_MINUTES must be exactly 30, 60 or 120; shorter runs cannot qualify this gate.\n    at file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:14:82\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.24.0\n"
+    },
+    {
+      "label": "reject-duration-'29'",
+      "exitCode": 1,
+      "expectedFailureObserved": "WUT_SOAK_MINUTES must be exactly 30, 60 or 120",
+      "stdout": "",
+      "stderr": "file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:14\nif (![30, 60, 120].includes(minutes) || String(minutes) !== durationInput) throw new Error('WUT_SOAK_MINUTES must be exactly 30, 60 or 120; shorter runs cannot qualify this gate.');\n                                                                                 ^\n\nError: WUT_SOAK_MINUTES must be exactly 30, 60 or 120; shorter runs cannot qualify this gate.\n    at file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:14:82\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.24.0\n"
+    },
+    {
+      "label": "reject-duration-'31'",
+      "exitCode": 1,
+      "expectedFailureObserved": "WUT_SOAK_MINUTES must be exactly 30, 60 or 120",
+      "stdout": "",
+      "stderr": "file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:14\nif (![30, 60, 120].includes(minutes) || String(minutes) !== durationInput) throw new Error('WUT_SOAK_MINUTES must be exactly 30, 60 or 120; shorter runs cannot qualify this gate.');\n                                                                                 ^\n\nError: WUT_SOAK_MINUTES must be exactly 30, 60 or 120; shorter runs cannot qualify this gate.\n    at file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:14:82\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.24.0\n"
+    },
+    {
+      "label": "reject-duration-'59'",
+      "exitCode": 1,
+      "expectedFailureObserved": "WUT_SOAK_MINUTES must be exactly 30, 60 or 120",
+      "stdout": "",
+      "stderr": "file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:14\nif (![30, 60, 120].includes(minutes) || String(minutes) !== durationInput) throw new Error('WUT_SOAK_MINUTES must be exactly 30, 60 or 120; shorter runs cannot qualify this gate.');\n                                                                                 ^\n\nError: WUT_SOAK_MINUTES must be exactly 30, 60 or 120; shorter runs cannot qualify this gate.\n    at file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:14:82\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.24.0\n"
+    },
+    {
+      "label": "reject-duration-'61'",
+      "exitCode": 1,
+      "expectedFailureObserved": "WUT_SOAK_MINUTES must be exactly 30, 60 or 120",
+      "stdout": "",
+      "stderr": "file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:14\nif (![30, 60, 120].includes(minutes) || String(minutes) !== durationInput) throw new Error('WUT_SOAK_MINUTES must be exactly 30, 60 or 120; shorter runs cannot qualify this gate.');\n                                                                                 ^\n\nError: WUT_SOAK_MINUTES must be exactly 30, 60 or 120; shorter runs cannot qualify this gate.\n    at file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:14:82\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.24.0\n"
+    },
+    {
+      "label": "reject-duration-'119'",
+      "exitCode": 1,
+      "expectedFailureObserved": "WUT_SOAK_MINUTES must be exactly 30, 60 or 120",
+      "stdout": "",
+      "stderr": "file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:14\nif (![30, 60, 120].includes(minutes) || String(minutes) !== durationInput) throw new Error('WUT_SOAK_MINUTES must be exactly 30, 60 or 120; shorter runs cannot qualify this gate.');\n                                                                                 ^\n\nError: WUT_SOAK_MINUTES must be exactly 30, 60 or 120; shorter runs cannot qualify this gate.\n    at file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:14:82\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.24.0\n"
+    },
+    {
+      "label": "reject-duration-'121'",
+      "exitCode": 1,
+      "expectedFailureObserved": "WUT_SOAK_MINUTES must be exactly 30, 60 or 120",
+      "stdout": "",
+      "stderr": "file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:14\nif (![30, 60, 120].includes(minutes) || String(minutes) !== durationInput) throw new Error('WUT_SOAK_MINUTES must be exactly 30, 60 or 120; shorter runs cannot qualify this gate.');\n                                                                                 ^\n\nError: WUT_SOAK_MINUTES must be exactly 30, 60 or 120; shorter runs cannot qualify this gate.\n    at file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:14:82\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.24.0\n"
+    },
+    {
+      "label": "reject-duration-'120.0'",
+      "exitCode": 1,
+      "expectedFailureObserved": "WUT_SOAK_MINUTES must be exactly 30, 60 or 120",
+      "stdout": "",
+      "stderr": "file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:14\nif (![30, 60, 120].includes(minutes) || String(minutes) !== durationInput) throw new Error('WUT_SOAK_MINUTES must be exactly 30, 60 or 120; shorter runs cannot qualify this gate.');\n                                                                                 ^\n\nError: WUT_SOAK_MINUTES must be exactly 30, 60 or 120; shorter runs cannot qualify this gate.\n    at file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:14:82\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.24.0\n"
+    },
+    {
+      "label": "reject-duration-'030'",
+      "exitCode": 1,
+      "expectedFailureObserved": "WUT_SOAK_MINUTES must be exactly 30, 60 or 120",
+      "stdout": "",
+      "stderr": "file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:14\nif (![30, 60, 120].includes(minutes) || String(minutes) !== durationInput) throw new Error('WUT_SOAK_MINUTES must be exactly 30, 60 or 120; shorter runs cannot qualify this gate.');\n                                                                                 ^\n\nError: WUT_SOAK_MINUTES must be exactly 30, 60 or 120; shorter runs cannot qualify this gate.\n    at file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:14:82\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.24.0\n"
+    },
+    {
+      "label": "reject-duration-' 60'",
+      "exitCode": 1,
+      "expectedFailureObserved": "WUT_SOAK_MINUTES must be exactly 30, 60 or 120",
+      "stdout": "",
+      "stderr": "file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:14\nif (![30, 60, 120].includes(minutes) || String(minutes) !== durationInput) throw new Error('WUT_SOAK_MINUTES must be exactly 30, 60 or 120; shorter runs cannot qualify this gate.');\n                                                                                 ^\n\nError: WUT_SOAK_MINUTES must be exactly 30, 60 or 120; shorter runs cannot qualify this gate.\n    at file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:14:82\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.24.0\n"
+    },
+    {
+      "label": "reject-duration-'60 '",
+      "exitCode": 1,
+      "expectedFailureObserved": "WUT_SOAK_MINUTES must be exactly 30, 60 or 120",
+      "stdout": "",
+      "stderr": "file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:14\nif (![30, 60, 120].includes(minutes) || String(minutes) !== durationInput) throw new Error('WUT_SOAK_MINUTES must be exactly 30, 60 or 120; shorter runs cannot qualify this gate.');\n                                                                                 ^\n\nError: WUT_SOAK_MINUTES must be exactly 30, 60 or 120; shorter runs cannot qualify this gate.\n    at file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:14:82\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.24.0\n"
+    },
+    {
+      "label": "reject-duration-'NaN'",
+      "exitCode": 1,
+      "expectedFailureObserved": "WUT_SOAK_MINUTES must be exactly 30, 60 or 120",
+      "stdout": "",
+      "stderr": "file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:14\nif (![30, 60, 120].includes(minutes) || String(minutes) !== durationInput) throw new Error('WUT_SOAK_MINUTES must be exactly 30, 60 or 120; shorter runs cannot qualify this gate.');\n                                                                                 ^\n\nError: WUT_SOAK_MINUTES must be exactly 30, 60 or 120; shorter runs cannot qualify this gate.\n    at file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:14:82\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.24.0\n"
+    },
+    {
+      "label": "reject-duration-'Infinity'",
+      "exitCode": 1,
+      "expectedFailureObserved": "WUT_SOAK_MINUTES must be exactly 30, 60 or 120",
+      "stdout": "",
+      "stderr": "file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:14\nif (![30, 60, 120].includes(minutes) || String(minutes) !== durationInput) throw new Error('WUT_SOAK_MINUTES must be exactly 30, 60 or 120; shorter runs cannot qualify this gate.');\n                                                                                 ^\n\nError: WUT_SOAK_MINUTES must be exactly 30, 60 or 120; shorter runs cannot qualify this gate.\n    at file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:14:82\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.24.0\n"
+    },
+    {
+      "label": "reject-duration-'1e2'",
+      "exitCode": 1,
+      "expectedFailureObserved": "WUT_SOAK_MINUTES must be exactly 30, 60 or 120",
+      "stdout": "",
+      "stderr": "file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:14\nif (![30, 60, 120].includes(minutes) || String(minutes) !== durationInput) throw new Error('WUT_SOAK_MINUTES must be exactly 30, 60 or 120; shorter runs cannot qualify this gate.');\n                                                                                 ^\n\nError: WUT_SOAK_MINUTES must be exactly 30, 60 or 120; shorter runs cannot qualify this gate.\n    at file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:14:82\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.24.0\n"
+    },
+    {
+      "label": "valid-duration-stops-at-missing-dist-30",
+      "exitCode": 1,
+      "expectedFailureObserved": "ENOENT",
+      "stdout": "",
+      "stderr": "node:internal/fs/promises:1345\n  return new FileHandle(await PromisePrototypeThen(\n                        ^\n\nError: ENOENT: no such file or directory, open '/workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/missing-distribution/shell-manifest.json'\n    at async open (node:internal/fs/promises:1345:25)\n    at async readFile (node:internal/fs/promises:2003:14)\n    at async file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:19:26 {\n  errno: -2,\n  code: 'ENOENT',\n  syscall: 'open',\n  path: '/workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/missing-distribution/shell-manifest.json'\n}\n\nNode.js v24.24.0\n"
+    },
+    {
+      "label": "valid-duration-stops-at-missing-dist-60",
+      "exitCode": 1,
+      "expectedFailureObserved": "ENOENT",
+      "stdout": "",
+      "stderr": "node:internal/fs/promises:1345\n  return new FileHandle(await PromisePrototypeThen(\n                        ^\n\nError: ENOENT: no such file or directory, open '/workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/missing-distribution/shell-manifest.json'\n    at async open (node:internal/fs/promises:1345:25)\n    at async readFile (node:internal/fs/promises:2003:14)\n    at async file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:19:26 {\n  errno: -2,\n  code: 'ENOENT',\n  syscall: 'open',\n  path: '/workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/missing-distribution/shell-manifest.json'\n}\n\nNode.js v24.24.0\n"
+    },
+    {
+      "label": "valid-duration-stops-at-missing-dist-120",
+      "exitCode": 1,
+      "expectedFailureObserved": "ENOENT",
+      "stdout": "",
+      "stderr": "node:internal/fs/promises:1345\n  return new FileHandle(await PromisePrototypeThen(\n                        ^\n\nError: ENOENT: no such file or directory, open '/workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/missing-distribution/shell-manifest.json'\n    at async open (node:internal/fs/promises:1345:25)\n    at async readFile (node:internal/fs/promises:2003:14)\n    at async file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:19:26 {\n  errno: -2,\n  code: 'ENOENT',\n  syscall: 'open',\n  path: '/workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/missing-distribution/shell-manifest.json'\n}\n\nNode.js v24.24.0\n"
+    },
+    {
+      "label": "default-120-stops-at-missing-dist",
+      "exitCode": 1,
+      "expectedFailureObserved": "ENOENT",
+      "stdout": "",
+      "stderr": "node:internal/fs/promises:1345\n  return new FileHandle(await PromisePrototypeThen(\n                        ^\n\nError: ENOENT: no such file or directory, open '/workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/missing-distribution/shell-manifest.json'\n    at async open (node:internal/fs/promises:1345:25)\n    at async readFile (node:internal/fs/promises:2003:14)\n    at async file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:19:26 {\n  errno: -2,\n  code: 'ENOENT',\n  syscall: 'open',\n  path: '/workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/missing-distribution/shell-manifest.json'\n}\n\nNode.js v24.24.0\n"
+    },
+    {
+      "label": "reject-manifest-schema",
+      "exitCode": 1,
+      "expectedFailureObserved": "A valid root-path shell build is required.",
+      "stdout": "",
+      "stderr": "file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:20\nif (shell.schema !== 1 || shell.base !== '/' || typeof shell.build !== 'string' || !/^[0-9a-f]{24}$/.test(shell.build)) throw new Error('A valid root-path shell build is required.');\n                                                                                                                              ^\n\nError: A valid root-path shell build is required.\n    at file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:20:127\n\nNode.js v24.24.0\n"
+    },
+    {
+      "label": "reject-manifest-base",
+      "exitCode": 1,
+      "expectedFailureObserved": "A valid root-path shell build is required.",
+      "stdout": "",
+      "stderr": "file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:20\nif (shell.schema !== 1 || shell.base !== '/' || typeof shell.build !== 'string' || !/^[0-9a-f]{24}$/.test(shell.build)) throw new Error('A valid root-path shell build is required.');\n                                                                                                                              ^\n\nError: A valid root-path shell build is required.\n    at file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:20:127\n\nNode.js v24.24.0\n"
+    },
+    {
+      "label": "reject-manifest-array-build",
+      "exitCode": 1,
+      "expectedFailureObserved": "A valid root-path shell build is required.",
+      "stdout": "",
+      "stderr": "file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:20\nif (shell.schema !== 1 || shell.base !== '/' || typeof shell.build !== 'string' || !/^[0-9a-f]{24}$/.test(shell.build)) throw new Error('A valid root-path shell build is required.');\n                                                                                                                              ^\n\nError: A valid root-path shell build is required.\n    at file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:20:127\n\nNode.js v24.24.0\n"
+    },
+    {
+      "label": "reject-manifest-short-build",
+      "exitCode": 1,
+      "expectedFailureObserved": "A valid root-path shell build is required.",
+      "stdout": "",
+      "stderr": "file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:20\nif (shell.schema !== 1 || shell.base !== '/' || typeof shell.build !== 'string' || !/^[0-9a-f]{24}$/.test(shell.build)) throw new Error('A valid root-path shell build is required.');\n                                                                                                                              ^\n\nError: A valid root-path shell build is required.\n    at file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:20:127\n\nNode.js v24.24.0\n"
+    },
+    {
+      "label": "reject-manifest-uppercase-build",
+      "exitCode": 1,
+      "expectedFailureObserved": "A valid root-path shell build is required.",
+      "stdout": "",
+      "stderr": "file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:20\nif (shell.schema !== 1 || shell.base !== '/' || typeof shell.build !== 'string' || !/^[0-9a-f]{24}$/.test(shell.build)) throw new Error('A valid root-path shell build is required.');\n                                                                                                                              ^\n\nError: A valid root-path shell build is required.\n    at file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:20:127\n\nNode.js v24.24.0\n"
+    },
+    {
+      "label": "reject-evidence-equal-dist",
+      "exitCode": 1,
+      "expectedFailureObserved": "Evidence must be outside the immutable distribution.",
+      "stdout": "",
+      "stderr": "file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:17\nif (output === dist || output.startsWith(dist + '/')) throw new Error('Evidence must be outside the immutable distribution.');\n                                                            ^\n\nError: Evidence must be outside the immutable distribution.\n    at file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:17:61\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.24.0\n"
+    },
+    {
+      "label": "reject-evidence-inside-dist",
+      "exitCode": 1,
+      "expectedFailureObserved": "Evidence must be outside the immutable distribution.",
+      "stdout": "",
+      "stderr": "file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:17\nif (output === dist || output.startsWith(dist + '/')) throw new Error('Evidence must be outside the immutable distribution.');\n                                                            ^\n\nError: Evidence must be outside the immutable distribution.\n    at file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:17:61\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.24.0\n"
+    },
+    {
+      "label": "reject-substituted-build",
+      "exitCode": 1,
+      "expectedFailureObserved": "Unexpected distribution build; no gate runs on substituted product bytes.",
+      "stdout": "",
+      "stderr": "file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:21\nif (process.env.WUT_SOAK_EXPECT_BUILD && shell.build !== process.env.WUT_SOAK_EXPECT_BUILD) throw new Error('Unexpected distribution build; no gate runs on substituted product bytes.');\n                                                                                                  ^\n\nError: Unexpected distribution build; no gate runs on substituted product bytes.\n    at file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:21:99\n\nNode.js v24.24.0\n"
+    },
+    {
+      "label": "reject-nonempty-evidence",
+      "exitCode": 1,
+      "expectedFailureObserved": "Evidence directory is not empty;",
+      "stdout": "",
+      "stderr": "file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:34\nif ((await readdir(output)).length) throw new Error('Evidence directory is not empty; choose a new WUT_SOAK_EVIDENCE path to preserve earlier attempts.');\n                                          ^\n\nError: Evidence directory is not empty; choose a new WUT_SOAK_EVIDENCE path to preserve earlier attempts.\n    at file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:34:43\n\nNode.js v24.24.0\n"
+    },
+    {
+      "label": "reject-non-file-inventory-asset",
+      "exitCode": 1,
+      "expectedFailureObserved": "Non-file asset in immutable distribution.",
+      "stdout": "",
+      "stderr": "file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:28\n    else throw new Error('Non-file asset in immutable distribution.');\n               ^\n\nError: Non-file asset in immutable distribution.\n    at filesUnder (file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:28:16)\n    at async file:///workspace/scratch/42faeb953c7a/web-test-tools/long-duration-review-final/preflight-fixtures/web/tests/runtime-soak.mjs:32:59\n\nNode.js v24.24.0\n"
+    }
+  ],
+  "browserLaunchPreventedBy": "nonexistent executable path in every invocation",
+  "existingEvidencePreserved": {
+    "sha256": "c456b86b1c8d6389cbc04a79537dc1133f1b43e65e9f3acc1119c5337927c45b",
+    "files": 1
+  },
+  "syntaxChecks": [
+    "runtime-soak.mjs",
+    "runtime-visibility-witness.mjs"
+  ],
+  "workflowParse": {
+    "branch": "feature/web-long-run-ci",
+    "options": [
+      "120",
+      "60",
+      "30"
+    ],
+    "cancelInProgress": false,
+    "permission": "contents:read",
+    "timeoutMinutes": 150,
+    "stderrCapturedByTee": true,
+    "artifactAlways": true
+  },
+  "actualPipelineFailureControl": {
+    "exitCode": 7,
+    "stderrPreserved": true,
+    "stdout": "bounded-pipeline-failure\n",
+    "stderr": ""
+  },
+  "knownImmutableProductInventory": {
+    "build": "b8d8d5df3e8be268ac7de208",
+    "fileCount": 38,
+    "exactSnapshotMatch": true,
+    "snapshotSha256": "f7342d2cad120c8f75f53eaa9bb6bc152ab291085f878f9c3c3c87760c8a2274"
+  },
+  "sourceStillUnchanged": true,
+  "status": "passed-input-and-pipeline-checks-only",
+  "caseCount": 30,
+  "finished": "2026-12-12T20:38:57.688686+00:00"
+}

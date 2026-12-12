@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "scope": "Two actual blank localhost pages and native bringToFront operations; no game, Worker, performance benchmark, fabricated visibility event or API replacement.",
+  "started": "2026-12-12T20:39:24.290Z",
+  "observations": [
+    {
+      "phase": "page-a-active",
+      "a": {
+        "visible": true,
+        "visibilityState": "visible",
+        "witness": {
+          "active": true,
+          "startedAtMs": 27.199999999254942,
+          "startedVisible": true,
+          "finishedAtMs": null,
+          "finishedVisible": null,
+          "events": [],
+          "overflow": false,
+          "ignoredUntrustedEvents": 0
+        }
+      }
+    },
+    {
+      "phase": "actual-page-b-bringToFront",
+      "a": {
+        "visible": true,
+        "visibilityState": "visible",
+        "witness": {
+          "active": true,
+          "startedAtMs": 27.199999999254942,
+          "startedVisible": true,
+          "finishedAtMs": null,
+          "finishedVisible": null,
+          "events": [],
+          "overflow": false,
+          "ignoredUntrustedEvents": 0
+        }
+      },
+      "b": {
+        "visible": true,
+        "visibilityState": "visible",
+        "witness": {
+          "active": true,
+          "startedAtMs": 17.299999998882413,
+          "startedVisible": true,
+          "finishedAtMs": null,
+          "finishedVisible": null,
+          "events": [],
+          "overflow": false,
+          "ignoredUntrustedEvents": 0
+        }
+      }
+    },
+    {
+      "phase": "actual-page-a-bringToFront",
+      "a": {
+        "visible": true,
+        "visibilityState": "visible",
+        "witness": {
+          "active": true,
+          "startedAtMs": 27.199999999254942,
+          "startedVisible": true,
+          "finishedAtMs": null,
+          "finishedVisible": null,
+          "events": [],
+          "overflow": false,
+          "ignoredUntrustedEvents": 0
+        }
+      },
+      "b": {
+        "visible": true,
+        "visibilityState": "visible",
+        "witness": {
+          "active": true,
+          "startedAtMs": 17.299999998882413,
+          "startedVisible": true,
+          "finishedAtMs": null,
+          "finishedVisible": null,
+          "events": [],
+          "overflow": false,
+          "ignoredUntrustedEvents": 0
+        }
+      }
+    }
+  ],
+  "pageErrors": [],
+  "offOriginRequests": [],
+  "helperSha256": "46159dba2fc853621a6108296110d72c4da612122057180878ae3b2ae52ecf14",
+  "browserVersion": "151.0.7922.34",
+  "actualHiddenTransitionObserved": false,
+  "negativeControl": "Not demonstrated: headless Chromium kept both documents visible during real bringToFront operations. No claim that a hidden-transition negative control passed.",
+  "status": "completed-native-observation-only",
+  "finished": "2026-12-12T20:39:24.827Z"
+}

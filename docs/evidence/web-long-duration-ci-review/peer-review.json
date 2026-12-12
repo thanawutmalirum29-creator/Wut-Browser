@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "reviewer": "runtime_adaptive_integration",
+  "reviewedAt": "2026-12-12T20:39:50.298132+00:00",
+  "status": "accepted-for-actual-CI-qualification",
+  "qualification": "Read-only source review plus 30 real input rejection/preflight executions and real shell failure propagation; no new long-duration result.",
+  "sources": {
+    "web/tests/runtime-soak.mjs": "8aede1acdd4ec3a42fda1d726cc87df74d1168e4b1e8844b97ed5f218205ac42",
+    "web/tests/runtime-visibility-witness.mjs": "46159dba2fc853621a6108296110d72c4da612122057180878ae3b2ae52ecf14",
+    "web/docs/LONG_DURATION_TESTING.md": "9ee212b5fc8305ee97a6e6e8c10f425e1438149f4db0df7410f7c9c159f6969d",
+    ".github/workflows/web-runtime-soak.yml": "106c66192fe29713bc93e6757e70b55bf7d589be607488a5e34b59864aa3f37b"
+  },
+  "baselineHarnessSha256": "4defc610d13f6a780d5b0dac46b1bb8d22c5952519c7491400dafe18f5590998",
+  "checks": [
+    "Exact-only 30/60/120 durations; default120; shorter/noncanonical inputs rejected before evidence/browser.",
+    "Schema/base/string build validation and pinned expected-build rejection before browser.",
+    "Complete sorted distribution inventory: initial/full final bytes, no missing/extra/non-file assets, source and visibility-helper hashes unchanged at finish.",
+    "Real UI admissions, 1/2/4/8 retained Workers, exact paused saves,100 physical Playwright tab clicks,2/4panes and actual advancing WASM save clocks remain from baseline.",
+    "Node monotonic elapsed target and exact minute-checkpoint count prohibit short-pass or catching up only one late observation.",
+    "Native visibility witness observes only trusted events while timed phase active,64record bound,overflow/hidden fail;poll<=5s and finalvisible observed;no API override or event dispatch.",
+    "RAM/CPU/GPU are null and no linear-memory-as-RAM/FPS/OS-continuity claim.",
+    "Workflow separate branch/manual entry,contents-read,no deploy or service provisioning,cancel-in-progressfalse,150minute timeout.",
+    "Actual bash pipefail negative control returns7 while stderr is included in tee log;always artifact/provenance steps preserve failed attempts.",
+    "Known immutable b8 38-file inventory independently matches prior frozen receipt; no current product or long soak mutation."
+  ],
+  "findingsResolved": [
+    {
+      "finding": "Minute-only visibility observations could miss observed native hidden transitions.",
+      "resolution": "Separately hashed passive trusted-event witness bounded64 plus5s/final inspection; OS/delayed-event guarantees explicitly excluded."
+    },
+    {
+      "finding": "Early stderr preflight failures absent from tee artifact.",
+      "resolution": "2>&1 included before pipe;actual exit7/stderr control verified."
+    },
+    {
+      "finding": "Regex could coerce array build without optional expected pin.",
+      "resolution": "typeof build string guard;actual array fixture rejected."
+    }
+  ],
+  "evidence": {
+    "validate-preflight.py": {
+      "sha256": "91084d9b9dc1339a8d35cc4d192363c0d934aa53dc8889f56a191d648fd5b74a",
+      "bytes": 8320
+    },
+    "preflight-report.json": {
+      "sha256": "bcc149274227c9ef7cd1295fea21120486399af56b3a7e4ffdd2b1a79fe73aea",
+      "bytes": 31250
+    },
+    "pipeline-negative-control.log": {
+      "sha256": "c56d8bf68526604af1d427412feb10386dd719d1b3d4f23dbfaa397178b46ac4",
+      "bytes": 25
+    },
+    "visibility-probe.mjs": {
+      "sha256": "2ead12e2fb17c15cc50fffd9beeb7d945156faecab113e49910b96dc85c6a731",
+      "bytes": 4348
+    },
+    "visibility-probe-report.json": {
+      "sha256": "4a601b0924131e7dc65f562f769eaf0e01fb71a669f21358bc718ef671b668e8",
+      "bytes": 2795
+    }
+  },
+  "inputCases": 30,
+  "visibilityProbe": {
+    "started": "2026-12-12T20:39:24.290Z",
+    "finished": "2026-12-12T20:39:24.827Z",
+    "browserVersion": "151.0.7922.34",
+    "actualHiddenTransitionObserved": false,
+    "negativeControl": "Not demonstrated: headless Chromium kept both documents visible during real bringToFront operations. No claim that a hidden-transition negative control passed."
+  },
+  "limitations": [
+    "No new30/60/120minute run performed by reviewer. Actual new CI gate remains unqualified until complete raw run passes.",
+    "Two-page actual headless Chromium observation did not cause native hidden state; hidden-event negative control remains unproven rather than claimed passed.",
+    "Passive browser-document observations cannot prove OS process scheduling, event-delivery completeness, physical-device performance or background survival.",
+    "Concurrency configuration preserves active same-group runs; review makes no blanket promise of all-duration global serialization or all pending-job retention.",
+    "No physical Safari/iPhone/iPad, installedPWA, externalgame, auth, GPU/RAM/CPU performance qualification."
+  ],
+  "libraryWorkflow": {
+    "status": "accepted-read-only",
+    "commit": "305079c5893dda4e780c69a620537ca72cd0648e",
+    "sha256": "f26ea900eb57653ff8b379ce27556e95a70f043586edd81f36fe0bc517eef897",
+    "scope": "Added library branch, matrix-engine/evidence environment, fifth browser suite, source hash; existing3engine/fail-fastfalse/noautocancel/readpermission/deployment boundary preserved. Actual Library local644 remains separate prior receipt."
+  },
+  "sourceMutationByReviewer": false,
+  "newLongSoakStartedByReviewer": false
+}

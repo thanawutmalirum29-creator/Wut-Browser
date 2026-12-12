@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "status": "preflight-reviewed-duration-not-run",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 2482,
+      "sha256": "c3b0fdd60f43363707ef0ca1046e340ee3f386b5c7f93143444912ff94fa3870"
+    },
+    {
+      "path": "ROOT_REVIEW.json",
+      "bytes": 1812,
+      "sha256": "f0e9064d1003dcc798ee3fb4493ebf94376523aa36e41f7924bfd1ba11753bb8"
+    },
+    {
+      "path": "peer-review.json",
+      "bytes": 5355,
+      "sha256": "6846295d5e260187d7dbff1386a063ab08b0b99db27705c2f6cdc7e975a9a936"
+    },
+    {
+      "path": "pipeline-negative-control.log",
+      "bytes": 25,
+      "sha256": "c56d8bf68526604af1d427412feb10386dd719d1b3d4f23dbfaa397178b46ac4"
+    },
+    {
+      "path": "preflight-report.json",
+      "bytes": 31250,
+      "sha256": "bcc149274227c9ef7cd1295fea21120486399af56b3a7e4ffdd2b1a79fe73aea"
+    },
+    {
+      "path": "reviewed-LONG_DURATION_TESTING.md",
+      "bytes": 5501,
+      "sha256": "9ee212b5fc8305ee97a6e6e8c10f425e1438149f4db0df7410f7c9c159f6969d"
+    },
+    {
+      "path": "validate-preflight.py",
+      "bytes": 8320,
+      "sha256": "91084d9b9dc1339a8d35cc4d192363c0d934aa53dc8889f56a191d648fd5b74a"
+    },
+    {
+      "path": "visibility-probe-report.json",
+      "bytes": 2795,
+      "sha256": "4a601b0924131e7dc65f562f769eaf0e01fb71a669f21358bc718ef671b668e8"
+    },
+    {
+      "path": "visibility-probe.mjs",
+      "bytes": 4348,
+      "sha256": "2ead12e2fb17c15cc50fffd9beeb7d945156faecab113e49910b96dc85c6a731"
+    }
+  ]
+}

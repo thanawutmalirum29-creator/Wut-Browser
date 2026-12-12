@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "status": "approved-to-start-actual-CI-not-a-duration-pass",
+  "reviewedAt": "2026-12-12T20:40:44.456707+00:00",
+  "basePublishedCommit": "6b0b40fe632fe901a3a0096282b415b7563db82f",
+  "baseTree": "ccbfbf73caa06f5380692efd075726687722de3d",
+  "expectedProductBuild": "b8d8d5df3e8be268ac7de208",
+  "peerReceiptSha256": "6846295d5e260187d7dbff1386a063ab08b0b99db27705c2f6cdc7e975a9a936",
+  "sourceHashes": {
+    "web/tests/runtime-soak.mjs": "8aede1acdd4ec3a42fda1d726cc87df74d1168e4b1e8844b97ed5f218205ac42",
+    "web/tests/runtime-visibility-witness.mjs": "46159dba2fc853621a6108296110d72c4da612122057180878ae3b2ae52ecf14",
+    "web/docs/LONG_DURATION_TESTING.md": "61be4115e86c90678fef8185e6d5cc6731883b2921e458a71a1870614967ce59",
+    ".github/workflows/web-runtime-soak.yml": "106c66192fe29713bc93e6757e70b55bf7d589be607488a5e34b59864aa3f37b"
+  },
+  "inputPreflightCases": 30,
+  "peerSourceAndEvidenceHashesVerified": true,
+  "rootWorkflowParseAndFailurePropagationReviewed": true,
+  "docOnlyClarification": {
+    "oldSha256": "9ee212b5fc8305ee97a6e6e8c10f425e1438149f4db0df7410f7c9c159f6969d",
+    "newSha256": "61be4115e86c90678fef8185e6d5cc6731883b2921e458a71a1870614967ce59",
+    "reason": "Clarify that cancel-in-progress:false protects an active run, without promising retention of every pending run. Critical harness/helper/workflow bytes unchanged from peer review."
+  },
+  "nativeHiddenTransitionNegativeControl": "not demonstrated; both actual headless pages remained visible, preserved in original raw report",
+  "newDurationResult": "not_run",
+  "originalRunningThirtyMinuteHarnessChanged": false,
+  "productionCodeChanged": false,
+  "scope": "Preparation/source review only. Actual CI must run full requested monotonic duration and pass all checkpoints before qualification."
+}
