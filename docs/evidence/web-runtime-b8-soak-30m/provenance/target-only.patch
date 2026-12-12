@@ -1,0 +1,11 @@
+--- historical-2981/soak.mjs
++++ current-b8/soak.mjs
+@@ -7,7 +7,7 @@
+ import { fileURLToPath } from 'node:url';
+ 
+ const here = dirname(fileURLToPath(import.meta.url));
+-const snapshot = resolve(here, '../runtime-adaptive-final-2981ffb6');
++const snapshot = resolve(here, '../runtime-adaptive-sparse-final-b8d8d5df');
+ const dist = join(snapshot, 'dist'), output = join(here, 'evidence');
+ await mkdir(output, { recursive: true });
+ const sha = bytes => createHash('sha256').update(bytes).digest('hex');

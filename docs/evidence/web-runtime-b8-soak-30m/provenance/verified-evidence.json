@@ -1,0 +1,215 @@
+{
+  "schema": 1,
+  "status": "verified",
+  "verificationAt": "2026-12-12T20:46:44.611Z",
+  "operation": "Independent read of already completed raw evidence; no browser test rerun.",
+  "build": "b8d8d5df3e8be268ac7de208",
+  "releaseSource": "77bdf15b382770bb06b3157335887b9f81a60c4c",
+  "reportSha256": "2e187667057af5b4107e655f390582d12b607e63c8b9552a556fb8f3f887d9c2",
+  "eventsSha256": "ef999aab6a698a07d17d9e65f3490df02de29b54f754d6d84b53a3eb0cd4c531",
+  "harnessSha256": "4defc610d13f6a780d5b0dac46b1bb8d22c5952519c7491400dafe18f5590998",
+  "snapshotManifestSha256": "f7342d2cad120c8f75f53eaa9bb6bc152ab291085f878f9c3c3c87760c8a2274",
+  "assertionsReportedByOriginalProtocol": 2014,
+  "actualSoakElapsedMs": 1800711.3814629999,
+  "checkpoints": [
+    {
+      "index": 1,
+      "elapsedMs": 60733.365462,
+      "workers": 8,
+      "paneCount": 2
+    },
+    {
+      "index": 2,
+      "elapsedMs": 120717.516359,
+      "workers": 8,
+      "paneCount": 4
+    },
+    {
+      "index": 3,
+      "elapsedMs": 180726.56416,
+      "workers": 8,
+      "paneCount": 2
+    },
+    {
+      "index": 4,
+      "elapsedMs": 240760.484857,
+      "workers": 8,
+      "paneCount": 4
+    },
+    {
+      "index": 5,
+      "elapsedMs": 300723.11014600005,
+      "workers": 8,
+      "paneCount": 2
+    },
+    {
+      "index": 6,
+      "elapsedMs": 360772.04233300005,
+      "workers": 8,
+      "paneCount": 4
+    },
+    {
+      "index": 7,
+      "elapsedMs": 420751.857602,
+      "workers": 8,
+      "paneCount": 2
+    },
+    {
+      "index": 8,
+      "elapsedMs": 480716.360219,
+      "workers": 8,
+      "paneCount": 4
+    },
+    {
+      "index": 9,
+      "elapsedMs": 540712.567838,
+      "workers": 8,
+      "paneCount": 2
+    },
+    {
+      "index": 10,
+      "elapsedMs": 600711.045844,
+      "workers": 8,
+      "paneCount": 4
+    },
+    {
+      "index": 11,
+      "elapsedMs": 660708.138164,
+      "workers": 8,
+      "paneCount": 2
+    },
+    {
+      "index": 12,
+      "elapsedMs": 720724.168819,
+      "workers": 8,
+      "paneCount": 4
+    },
+    {
+      "index": 13,
+      "elapsedMs": 780720.144416,
+      "workers": 8,
+      "paneCount": 2
+    },
+    {
+      "index": 14,
+      "elapsedMs": 840737.1126659999,
+      "workers": 8,
+      "paneCount": 4
+    },
+    {
+      "index": 15,
+      "elapsedMs": 900713.8112069999,
+      "workers": 8,
+      "paneCount": 2
+    },
+    {
+      "index": 16,
+      "elapsedMs": 960846.839466,
+      "workers": 8,
+      "paneCount": 4
+    },
+    {
+      "index": 17,
+      "elapsedMs": 1020709.198373,
+      "workers": 8,
+      "paneCount": 2
+    },
+    {
+      "index": 18,
+      "elapsedMs": 1080706.723209,
+      "workers": 8,
+      "paneCount": 4
+    },
+    {
+      "index": 19,
+      "elapsedMs": 1140721.539638,
+      "workers": 8,
+      "paneCount": 2
+    },
+    {
+      "index": 20,
+      "elapsedMs": 1200889.787353,
+      "workers": 8,
+      "paneCount": 4
+    },
+    {
+      "index": 21,
+      "elapsedMs": 1260750.156767,
+      "workers": 8,
+      "paneCount": 2
+    },
+    {
+      "index": 22,
+      "elapsedMs": 1320718.458149,
+      "workers": 8,
+      "paneCount": 4
+    },
+    {
+      "index": 23,
+      "elapsedMs": 1380728.288891,
+      "workers": 8,
+      "paneCount": 2
+    },
+    {
+      "index": 24,
+      "elapsedMs": 1440731.837606,
+      "workers": 8,
+      "paneCount": 4
+    },
+    {
+      "index": 25,
+      "elapsedMs": 1500704.9579979999,
+      "workers": 8,
+      "paneCount": 2
+    },
+    {
+      "index": 26,
+      "elapsedMs": 1560725.800553,
+      "workers": 8,
+      "paneCount": 4
+    },
+    {
+      "index": 27,
+      "elapsedMs": 1620747.756674,
+      "workers": 8,
+      "paneCount": 2
+    },
+    {
+      "index": 28,
+      "elapsedMs": 1680718.985073,
+      "workers": 8,
+      "paneCount": 4
+    },
+    {
+      "index": 29,
+      "elapsedMs": 1740776.757024,
+      "workers": 8,
+      "paneCount": 2
+    },
+    {
+      "index": 30,
+      "elapsedMs": 1800711.3814629999,
+      "workers": 8,
+      "paneCount": 4
+    }
+  ],
+  "actualWorkerCount": 8,
+  "actualUiSwitches": 100,
+  "comparedCheckpointSaveFiles": 240,
+  "productFilesBeforeAfter": 38,
+  "browser": {
+    "engine": "chromium",
+    "version": "151.0.7922.34"
+  },
+  "metrics": {
+    "processRamBytes": null,
+    "rendererRamBytes": null,
+    "totalDeviceRamBytes": null,
+    "cpuUsagePercent": null,
+    "gpuUsagePercent": null,
+    "whyUnavailable": "This harness does not have verified OS-process attribution or system resource sampling; no inferred or fabricated values. WASM linear-memory bytes are not RAM."
+  },
+  "scope": "Owned Orbit Catch only, desktop headless Chromium, 1/2/4/8 actual Workers/WASM; actual admission confirmations and UI tab/pane operations; bounded 30-minute eight-running-Worker soak. No public game, physical device, installed PWA, background process or crash recovery qualification.",
+  "historical2981ResultReused": false,
+  "extraBrowserRun": false
+}
