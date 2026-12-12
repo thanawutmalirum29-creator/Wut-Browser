@@ -73,6 +73,9 @@ try {
       const runtime = page.frames().find(frame => frame.url().startsWith(origin + '/runtime/'));
       await runtime.locator('#add-game').waitFor();
       const parentTime = await page.evaluate(() => performance.timeOrigin), runtimeTime = await runtime.evaluate(() => performance.timeOrigin);
+      // A clock reading is diagnostic, not Document identity (WebKit CI exposed a 1 ms getter difference).
+      const parentDocument = await page.evaluateHandle(() => document), runtimeDocument = await runtime.evaluateHandle(() => document);
+      row.documentObservations = [{ stage: 'initial', parentTime, runtimeTime }];
       check(runtime.url().includes('embedded=1') && runtime.url().includes('lang=en'), 'owned route uses initial language and embedded return protocol');
       equal(await runtime.locator('html').getAttribute('lang'), 'en', 'actual runtime initial English UI');
       for (let index = 0; index < 2; index++) {
@@ -97,7 +100,8 @@ try {
       await page.waitForFunction(() => document.documentElement.lang === 'th');
       equal(await page.locator('html').getAttribute('lang'), 'th', 'launcher language really changes');
       await page.locator('[data-nav="home"]').click(); await page.locator('#open-owned-runtime').click();
-      equal(await runtime.evaluate(() => performance.timeOrigin), runtimeTime, 'language and library navigation retain the same runtime document');
+      row.documentObservations.push({ stage: 'after-library-navigation', runtimeTime: await runtime.evaluate(() => performance.timeOrigin) });
+      equal(await runtime.evaluate(original => original === document, runtimeDocument), true, 'language and library navigation retain the exact native Document');
       equal(await runtime.locator('.game').evaluateAll(nodes => nodes.map(node => node.dataset.instance)), identities, 'same two Workers retained');
       equal(await exported(page, runtime, 0, name + '-retained'), saved, 'paused state retained after real library navigation');
       equal(await Promise.all(labs.map(frame => frame.locator('#document').innerText())), labIds, 'both earlier Playground documents retained');
@@ -124,9 +128,11 @@ try {
       page.off('download', rejectedDownload);
       await runtime.locator('.top a.action').click();
       await wait(async () => await page.locator('#open-owned-runtime').isVisible(), 'bounded return message changes only launcher view');
-      equal(await page.evaluate(() => performance.timeOrigin), parentTime, 'return control does not reload the launcher');
+      row.documentObservations.push({ stage: 'after-return', parentTime: await page.evaluate(() => performance.timeOrigin) });
+      equal(await page.evaluate(original => original === document, parentDocument), true, 'return control retains the exact launcher Document');
       await page.locator('#open-owned-runtime').click();
-      equal(await runtime.evaluate(() => performance.timeOrigin), runtimeTime, 'return control does not reload its embedded document');
+      row.documentObservations.push({ stage: 'after-return-reopen', runtimeTime: await runtime.evaluate(() => performance.timeOrigin) });
+      equal(await runtime.evaluate(original => original === document, runtimeDocument), true, 'return control retains the exact embedded Document');
       equal(await runtime.locator('.game').evaluateAll(nodes => nodes.map(node => node.dataset.instance)), identities, 'return control preserves exact Worker identities');
       await runtime.locator('#fullscreen').click(); await runtime.locator('[data-mode="tabs"]').click();
       await wait(() => runtime.evaluate(() => !!document.fullscreenElement), 'actual delegated iframe fullscreen granted');

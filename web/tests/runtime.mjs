@@ -76,7 +76,39 @@ let assertions=0;
 const equal=(actual,expected,label)=>{assert.deepEqual(actual,expected,label);assertions++;};
 const check=(value,label)=>{assert.ok(value,label);assertions++;};
 const wait=async(fn,label,timeout=15000)=>{const end=Date.now()+timeout;while(Date.now()<end){if(await fn())return;await new Promise(done=>setTimeout(done,50));}throw new Error('Timed out: '+label);};
-async function saveOf(page,index,tag){const downloadPromise=page.waitForEvent('download');await page.locator('.game').nth(index).locator('.save-game').click();const download=await downloadPromise;const path=join(output,tag+'.json');await download.saveAs(path);return JSON.parse(await readFile(path,'utf8'));}
+const observations=new WeakMap();
+async function observeNativeState(page,label){
+ const result=observations.get(page);if(!result)return;
+ const value=await page.evaluate(label=>window.ownedRuntimeSnapshot?.({type:label},'harness'),label);
+ if(value){if(result.nativeObservation.length<1000)result.nativeObservation.push({...value,receivedAt:new Date().toISOString()});else result.nativeObservationDropped++;}
+}
+async function observeNativeLifecycle(page,result){
+ result.nativeObservation=[];result.nativeObservationDropped=0;observations.set(page,result);
+ await page.exposeBinding('ownedRuntimeObserve',({frame},value)=>{if(frame!==page.mainFrame())return;if(result.nativeObservation.length<1000)result.nativeObservation.push({...value,receivedAt:new Date().toISOString()});else result.nativeObservationDropped++;});
+ await page.addInitScript(()=>{
+  const documentId=crypto.randomUUID();
+  const snapshot=window.ownedRuntimeSnapshot=(event,phase)=>({documentId,event:event.type,phase,at:performance.now(),timeOrigin:performance.timeOrigin,
+   full:document.fullscreenElement?.tagName??null,rootFullscreen:document.fullscreenElement===document.documentElement,classes:document.body?.className??null,
+   dialogOpen:document.querySelector('#fullscreen-dialog')?.open??null,target:event.target?.id??null,targetClass:typeof event.target?.className==='string'?event.target.className:null,
+   targetMode:event.target?.dataset?.mode??null,trusted:event.isTrusted??null,visible:!document.hidden,focused:document.hasFocus(),viewport:{width:innerWidth,height:innerHeight},
+   visualViewport:visualViewport?{width:visualViewport.width,height:visualViewport.height,scale:visualViewport.scale}:null});
+  const send=(event,phase)=>{void window.ownedRuntimeObserve(snapshot(event,phase)).catch(()=>{});};
+  for(const name of ['fullscreenchange','click','close','cancel','resize'])addEventListener(name,event=>{send(event,'capture');requestAnimationFrame(()=>send(event,'next-frame'));},true);
+ });
+ result.downloads=[];page.on('download',download=>result.downloads.push({at:new Date().toISOString(),name:download.suggestedFilename()}));
+}
+async function saveOf(page,index,tag){await observeNativeState(page,'before-download:'+tag);const downloadPromise=page.waitForEvent('download');await page.locator('.game').nth(index).locator('.save-game').click();const download=await downloadPromise;await observeNativeState(page,'download-event:'+tag);const path=join(output,tag+'.json');await download.saveAs(path);await observeNativeState(page,'after-download:'+tag);return JSON.parse(await readFile(path,'utf8'));}
+async function waitFullscreenState(page,mode,viewport=null){
+ await wait(()=>page.evaluate(({mode,viewport})=>{
+  const plain=document.body.classList.contains('fullscreen-plain'),tabs=document.body.classList.contains('fullscreen-tabs');
+  const nativeReady=mode?document.fullscreenElement===document.documentElement:document.fullscreenElement===null;
+  const classesReady=mode==='plain'?plain&&!tabs:mode==='tabs'?tabs&&!plain:!plain&&!tabs;
+  const viewportReady=!viewport||innerWidth===viewport.width&&innerHeight===viewport.height;
+  const exit=document.querySelector('.exit-fullscreen'),exitVisible=!!exit&&getComputedStyle(exit).display!=='none'&&exit.getBoundingClientRect().height>0;
+  return nativeReady&&classesReady&&viewportReady&&!document.querySelector('#fullscreen-dialog').open&&exitVisible===!!mode;
+ },{mode,viewport}),'native fullscreen, application classes and actual viewport ready: '+(mode??'ordinary window'));
+ await observeNativeState(page,'ready:'+(mode??'ordinary')+(viewport?':'+viewport.width+'x'+viewport.height:''));
+}
 async function fullscreenGeometry(page){return page.evaluate(()=>({viewport:{width:innerWidth,height:innerHeight},panes:[...document.querySelectorAll('.game:not([hidden])')].map(game=>{const rect=node=>{const r=node.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom};};return {id:game.dataset.instance,card:rect(game),board:rect(game.querySelector('.game-board')),canvas:rect(game.querySelector('canvas'))};})}));}
 const geometryFits=value=>value.panes.length===4&&value.panes.every(({card,board,canvas})=>canvas.width>=40&&Math.abs(canvas.width-canvas.height)<1&&card.x>=0&&card.y>=0&&card.right<=value.viewport.width+1&&card.bottom<=value.viewport.height+1&&canvas.x>=board.x-.5&&canvas.y>=board.y-.5&&canvas.right<=board.right+.5&&canvas.bottom<=board.bottom+.5);
 async function dialogRegressions(browser,name){
@@ -136,12 +168,15 @@ try{
   context.on('request',request=>{const url=new URL(request.url());if(url.protocol!=='blob:'&&url.origin!==origin)result.blockedRequests.push(url.origin);});
   await context.route('**/*',route=>{const url=new URL(route.request().url());if(url.origin===origin)return route.continue();return route.abort();});
   const page=await context.newPage();page.on('pageerror',e=>result.pageErrors.push(String(e)));
+  await observeNativeLifecycle(page,result);
   page.on('dialog',async dialog=>{result.dialogs.push({type:dialog.type(),text:dialog.message()});if(dialog.type()==='confirm'&&(/device hint recommends|Close this live instance/.test(dialog.message())))await dialog.accept();else await dialog.dismiss();});
   try{
    const response=await page.goto(origin+'/runtime/');equal(response.status(),200,'built runtime route responds');
    check(response.headers()['content-security-policy'].includes("'wasm-unsafe-eval'"),'WASM compile policy explicit');
    check(!response.headers()['content-security-policy'].includes("'unsafe-eval'"),'JavaScript eval remains forbidden');
-   const timeOrigin=await page.evaluate(()=>performance.timeOrigin);
+   const initialDocument=await page.evaluateHandle(()=>document);
+   const documentNonce=await page.evaluate(()=>window.ownedRuntimeSnapshot({type:'identity'},'harness').documentId);
+   result.documentIdentity={initial:{nonce:documentNonce,timeOrigin:await page.evaluate(()=>performance.timeOrigin)}};
    await page.evaluate(()=>new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='/owned-csp-probe.js';script.onload=resolve;script.onerror=reject;document.head.append(script);}));
    equal(await page.evaluate(()=>window.ownedEvalResult),{allowed:false,name:'EvalError'},'real page CSP rejects JavaScript eval');
    await page.locator('#add-game').click();await wait(async()=> (await page.locator('.game .status').first().innerText()).includes('65,536'),'real WASM/worker initialized');
@@ -156,19 +191,24 @@ try{
    equal(new Set(ids).size,4,'four live instances distinct');await page.locator('#layout').selectOption('4');equal(await page.locator('.game:visible').count(),4,'four real panes');
    for(let i=1;i<4;i++)equal((await saveOf(page,i,`${name}-independent-${i}`)).score,0,'unrelated instance score preserved');
    await page.locator('.strip button').nth(0).click();await page.locator('#layout').selectOption('1');await page.locator('.strip button').nth(2).click();await page.locator('.strip button').nth(0).click();
-   equal((await saveOf(page,0,`${name}-after-switch`)).score,1,'switching retains game state');equal(await page.evaluate(()=>performance.timeOrigin),timeOrigin,'switching does not reload document');
+   equal((await saveOf(page,0,`${name}-after-switch`)).score,1,'switching retains game state');
+   result.documentIdentity.afterSwitch={sameDocument:await page.evaluate(original=>original===document,initialDocument),nonce:await page.evaluate(()=>window.ownedRuntimeSnapshot({type:'identity'},'harness').documentId),timeOrigin:await page.evaluate(()=>performance.timeOrigin)};
+   equal(result.documentIdentity.afterSwitch.sameDocument,true,'switching retains the actual original Document');equal(result.documentIdentity.afterSwitch.nonce,documentNonce,'switching preserves the per-document nonce');
    equal(await page.locator('.game').evaluateAll(nodes=>nodes.map(n=>n.dataset.instance)),ids,'switching preserves every live instance');
+   const ordinaryViewport=await page.evaluate(()=>({width:innerWidth,height:innerHeight}));
    await page.locator('#fullscreen').click();await page.locator('#fullscreen-dialog').waitFor({state:'visible'});await page.locator('[data-mode="tabs"]').click();
    await wait(async()=>await page.evaluate(()=>!!document.fullscreenElement)||/not granted|does not expose/.test(await page.locator('#global-status').innerText()),'fullscreen result');
    result.fullscreenGranted=await page.evaluate(()=>!!document.fullscreenElement);
     if(result.fullscreenGranted){
+     await waitFullscreenState(page,'tabs');
      await page.locator('#layout').selectOption('4');await wait(async()=>geometryFits(await fullscreenGeometry(page)),'four square panes fit fullscreen viewport');
      result.fullscreenFourPanes=await fullscreenGeometry(page);check(geometryFits(result.fullscreenFourPanes),'all four fullscreen panes are visible, square and within their actual boards');
      const tabsPath=join(output,`${name}-fullscreen-tabs.png`);await page.screenshot({path:tabsPath});result.screenshots.push(tabsPath);
      // Native window managers may reject resizing an already-fullscreen window.
      // Use the real Exit action, resize the ordinary window, then request fullscreen again.
-     await page.locator('.exit-fullscreen').click();await wait(async()=>!await page.evaluate(()=>!!document.fullscreenElement),'leave fullscreen before resizing its ordinary window');
-     await page.setViewportSize({width:640,height:900});await page.locator('#fullscreen').click();await page.locator('[data-mode="tabs"]').click();await page.waitForFunction(()=>!!document.fullscreenElement);
+     await page.locator('.exit-fullscreen').click();await waitFullscreenState(page,null,ordinaryViewport);
+     const compactWindow={width:640,height:900};await page.setViewportSize(compactWindow);await waitFullscreenState(page,null,compactWindow);
+     await page.locator('#fullscreen').click();await page.locator('#fullscreen-dialog').waitFor({state:'visible'});await page.locator('[data-mode="tabs"]').click();await waitFullscreenState(page,'tabs');
      await wait(async()=>geometryFits(await fullscreenGeometry(page)),'measured four-pane geometry after compact-window request');
      result.compactFullscreen=await fullscreenGeometry(page);result.compactFullscreen.requestedWindow={width:640,height:900};result.compactFullscreen.requestHonored=result.compactFullscreen.viewport.width===640&&result.compactFullscreen.viewport.height===900;
      check(geometryFits(result.compactFullscreen),'four panes fit the actual fullscreen viewport without distorting game coordinates');
@@ -176,9 +216,17 @@ try{
      const other=await saveOf(page,3,`${name}-compact-before-hit`),target=await page.locator('.game canvas').nth(3).boundingBox();
      await page.mouse.click(target.x+other.x*target.width,target.y+other.y*target.height);await wait(async()=>(await page.locator('.game .score').nth(3).innerText()).startsWith('Caught 1'),'letterboxed native pointer reaches the actual WASM orb');
      equal((await saveOf(page,3,`${name}-compact-after-hit`)).score,1,'letterboxed pointer mapping changes only the intended game');
-     await page.locator('.strip button').nth(1).click();await page.locator('.strip button').nth(0).click();await page.locator('#fullscreen-options').click();await page.locator('[data-mode="plain"]').click();equal(await page.locator('body').evaluate(body=>body.classList.contains('fullscreen-plain')),true,'mode changes while already fullscreen');equal(await page.locator('.strip').isVisible(),false,'plain mode actually hides strip');
+     await page.locator('.strip button').nth(1).click();await page.locator('.strip button').nth(0).click();
+     await waitFullscreenState(page,'tabs');await wait(async()=>geometryFits(await fullscreenGeometry(page)),'four measured panes remain native fullscreen before options');
+     const optionsClicks=()=>result.nativeObservation.filter(event=>event.phase==='capture'&&event.event==='click'&&event.target==='fullscreen-options'&&event.trusted===true&&event.documentId===documentNonce).length;
+     const clicksBefore=optionsClicks();await observeNativeState(page,'before-options-click');await page.locator('#fullscreen-options').click();
+     await wait(async()=>await page.locator('#fullscreen-dialog').evaluate(dialog=>dialog.open)&&await page.locator('[data-mode="plain"]').isVisible(),'single real options click opens the actual fullscreen dialog');
+     await wait(()=>optionsClicks()===clicksBefore+1,'trusted options click target recorded');equal(optionsClicks(),clicksBefore+1,'exactly one trusted click reached the options control');
+     await observeNativeState(page,'options-dialog-open');await page.locator('[data-mode="plain"]').click();await waitFullscreenState(page,'plain');equal(await page.locator('body').evaluate(body=>body.classList.contains('fullscreen-plain')),true,'mode changes while already fullscreen');equal(await page.locator('.strip').isVisible(),false,'plain mode actually hides strip');
      await wait(async()=>geometryFits(await fullscreenGeometry(page)),'plain fullscreen geometry');const plainPath=join(output,`${name}-fullscreen-plain.png`);await page.screenshot({path:plainPath});result.screenshots.push(plainPath);
-     await page.locator('.exit-fullscreen').click();await wait(async()=>!await page.evaluate(()=>!!document.fullscreenElement),'real fullscreen exit');await page.setViewportSize({width:1360,height:1100});equal(await page.locator('.game').evaluateAll(nodes=>nodes.map(n=>n.dataset.instance)),ids,'fullscreen switch retains live instances');
+     await page.locator('.exit-fullscreen').click();await waitFullscreenState(page,null,compactWindow);await page.setViewportSize(ordinaryViewport);await waitFullscreenState(page,null,ordinaryViewport);equal(await page.locator('.game').evaluateAll(nodes=>nodes.map(n=>n.dataset.instance)),ids,'fullscreen switch retains live instances');
+     result.documentIdentity.afterFullscreen={sameDocument:await page.evaluate(original=>original===document,initialDocument),nonce:await page.evaluate(()=>window.ownedRuntimeSnapshot({type:'identity'},'harness').documentId),timeOrigin:await page.evaluate(()=>performance.timeOrigin)};
+     equal(result.documentIdentity.afterFullscreen.sameDocument,true,'fullscreen transitions retain the actual original Document');equal(result.documentIdentity.afterFullscreen.nonce,documentNonce,'fullscreen transitions preserve the per-document nonce');
     }
    await page.locator('#layout').selectOption('4');const capture=join(output,`${name}-four-games.png`);await page.screenshot({path:capture,fullPage:true});result.screenshots.push(capture);
    await page.locator('#save-file').setInputFiles({name:'owned.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(first))});
@@ -214,6 +262,9 @@ try{
     const savedFolderIds=await page.locator('[data-saved-game]').evaluateAll(nodes=>nodes.map(node=>node.dataset.savedGame));
     equal(new Set(savedFolderIds).size,2,'two owned saves have distinct game folder identities');
     await page.locator('#close-local-saves').click();await page.reload();
+    let oldDocumentUsable=false,oldDocumentError=null;try{oldDocumentUsable=await page.evaluate(original=>original===document,initialDocument);}catch(error){oldDocumentError=String(error.message).slice(0,400);}
+    result.documentIdentity.afterRealReload={sameDocument:oldDocumentUsable,oldHandleError:oldDocumentError,nonce:await page.evaluate(()=>window.ownedRuntimeSnapshot({type:'identity'},'harness').documentId),timeOrigin:await page.evaluate(()=>performance.timeOrigin)};
+    equal(result.documentIdentity.afterRealReload.sameDocument,false,'actual explicit reload invalidates the old Document identity');check(result.documentIdentity.afterRealReload.nonce!==documentNonce,'actual explicit reload creates a different per-document nonce');await initialDocument.dispose();
     equal(await page.locator('.game').count(),0,'reload does not pretend live workers survived');
     await page.locator('#open-local-saves').click();await page.locator(`[data-saved-game="${originalSaveId}"]`).waitFor();
     await page.locator(`[data-saved-game="${originalSaveId}"]`).click();await wait(async()=>(await page.locator('.game .status').first().innerText()).includes('65,536'),'saved worker state reopens after new document');
@@ -236,7 +287,7 @@ try{
     await startOrigin();
    equal(result.pageErrors,[],'no unexpected page error');equal(result.blockedRequests,[],'zero off-origin requests');result.status='passed';
   }catch(error){result.status='failed';result.error=String(error.stack||error);await page.screenshot({path:join(output,`${name}-failure.png`),fullPage:true}).catch(()=>{});}
-   finally{await context.close();await startOrigin();}
+   finally{await observeNativeState(page,'end-main-scenario').catch(()=>{});await context.close();await startOrigin();}
   const bad=await browser.newContext();const badPage=await bad.newPage();
   try{corruptWasm=true;await badPage.goto(origin+'/runtime/');await badPage.locator('#add-game').click();await wait(async()=> (await badPage.locator('.game .status').innerText()).includes('owned-module-integrity-failed'),'corrupted module rejected');result.corruptedModuleRejected=true;assertions++;}
   catch(error){result.status='failed';result.integrityError=String(error.stack||error);}

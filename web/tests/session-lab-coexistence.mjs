@@ -118,6 +118,7 @@ try {
       await wait(async () => await page.locator('html').getAttribute('lang') === 'th' && await page.locator('html').getAttribute('data-theme') === 'dark', 'actual launcher preference update');
       const rootWorker = await page.evaluateHandle(async () => (await navigator.serviceWorker.getRegistration('/')).active);
       const document = await page.evaluate(() => { window.__ownedCoexistDocument = crypto.randomUUID(); return { id: window.__ownedCoexistDocument, timeOrigin: performance.timeOrigin }; });
+      const documentReference = await page.evaluateHandle(() => window.document);
       const baseline = await rootCaches(page); check(baseline.length > 0 && baseline.every(cache => cache.entries.length > 0), 'nonempty root offline cache baseline');
       check(baseline.every(cache => cache.entries.every(entry => !entry.path.startsWith('/session-lab/'))), 'no nested lab resource appears in root caches'); result.rootCachesBefore = baseline;
       const [opened] = await Promise.all([page.waitForEvent('popup'), page.locator('#session-lab-link').click()]); lab = opened; await lab.waitForLoadState('domcontentloaded'); await lab.locator('[data-action="read"]').waitFor();
@@ -146,7 +147,10 @@ try {
       equal(reset.stores.serviceWorker.controllerMatchesActiveRegistration, false, 'retained live controller is not presented as a registered binding');
       equal(await registrations(page), [{ scope: '/', script: '/sw.js', state: 'activated' }], 'root registration survives lab reset');
       equal(await rootCaches(page), baseline, 'lab reset preserves complete root cached bytes');
-      equal(await page.evaluate(() => ({ id: window.__ownedCoexistDocument, timeOrigin: performance.timeOrigin })), document, 'original launcher document survives read, write and reset');
+      const afterResetDocument = await page.evaluate(() => ({ id: window.__ownedCoexistDocument, timeOrigin: performance.timeOrigin }));
+      result.documentObservations = { before: document, afterReset: afterResetDocument };
+      equal(afterResetDocument.id, document.id, 'original launcher document nonce survives read, write and reset');
+      equal(await page.evaluate(original => original === window.document, documentReference), true, 'exact native launcher Document survives read, write and reset');
       equal(await page.evaluate(async worker => (await navigator.serviceWorker.getRegistration('/')).active === worker && navigator.serviceWorker.controller === worker, rootWorker), true, 'original root worker identity survives reset');
       await lab.reload(); const afterReload = await action(lab, 'read'); absent(afterReload); result.observations.afterResetNavigation = afterReload;
       result.controllerAfterResetNavigation = await lab.evaluate(() => navigator.serviceWorker.controller?.scriptURL ?? null);

@@ -156,6 +156,34 @@ async function liveReceipt(page) {
   });
   result.documents = await Promise.all(labFrames(page).map(frame => frame.locator('#document').innerText())); return result;
 }
+// A native Document reference proves retention directly. WebKit's observed
+// timeOrigin getter can differ by 1 ms for an otherwise identical live document;
+// keep every raw clock value as evidence rather than use an arbitrary epsilon.
+// No clock, navigation, service-worker or storage API is replaced.
+const retainedDocuments = new WeakMap();
+async function captureLiveReceipt(page) {
+  const document = await page.evaluateHandle(() => window.document);
+  const receipt = await liveReceipt(page);
+  equal(await page.evaluate(retained => retained === window.document, document), true, 'capture belongs to the actual current Document');
+  retainedDocuments.set(receipt, document); return receipt;
+}
+async function observeLiveReceipt(page, expected, label, observations) {
+  const document = retainedDocuments.get(expected);
+  if (!document) throw new Error('Missing captured native Document reference');
+  const actual = await liveReceipt(page);
+  const observation = { label, expectedTimeOrigin: expected.timeOrigin, actual, sameDocumentReference: false, referenceError: null };
+  try { observation.sameDocumentReference = await page.evaluate(retained => retained === window.document, document); }
+  catch (error) { observation.referenceError = String(error.message || error); }
+  observations.push(observation); return observation;
+}
+async function assertLiveReceipt(page, expected, label, observations) {
+  const observation = await observeLiveReceipt(page, expected, label, observations);
+  check(Number.isFinite(observation.actual.timeOrigin), label + ': actual clock observation remains available');
+  equal(observation.sameDocumentReference, true, label + ': actual native Document is unchanged');
+  const { timeOrigin: actualClock, ...actualIdentity } = observation.actual;
+  const { timeOrigin: expectedClock, ...expectedIdentity } = expected;
+  equal(actualIdentity, expectedIdentity, label);
+}
 async function readLab(frame, marker, durableOnly = false) {
   // Clear only the owned lab's displayed result, then demand a fresh real button
   // response. No cookie/storage API or successful read value is replaced.
@@ -197,7 +225,7 @@ try {
   for (const [name, launcher] of [['chromium', chromium], ['firefox', firefox], ['webkit', webkit]]) {
     if (!selectedEngines.includes(name)) continue;
     serving = distributions[0]; await startOrigin();
-    const initial = assertions, result = { engine: name, status: 'running', started: new Date().toISOString(), steps: [], updates: [], screenshots: [], offOriginRequests: [], pageErrors: [], processLaunches: 0 };
+    const initial = assertions, result = { engine: name, status: 'running', started: new Date().toISOString(), steps: [], updates: [], screenshots: [], offOriginRequests: [], pageErrors: [], processLaunches: 0, liveIdentityObservations: [] };
     report.engines.push(result);
     const profile = await mkdtemp(join(tmpdir(), `wut-platform-upgrade-${name}-`)); let context, page, sibling, external;
     const options = { headless: true, viewport: { width: 1360, height: 1050 }, locale: 'en-US', acceptDownloads: true, ignoreHTTPSErrors: false };
@@ -246,21 +274,21 @@ try {
     }
     async function upgrade(next, previous) {
       const entry = { from: previous.version, to: next.version, started: new Date().toISOString(), status: 'running' }; result.updates.push(entry);
-      await openPanes(page); const before = await liveReceipt(page); equal(await liveReceipt(sibling), originalSibling, 'old independent launcher remains alive before next deployment');
+      await openPanes(page); const before = await captureLiveReceipt(page); await assertLiveReceipt(sibling, originalSibling, 'old independent launcher remains alive before next deployment', result.liveIdentityObservations);
       entry.requesterBefore = before; serving = next; await settings(page); await page.locator('#check-update').click();
       await wait(async () => await page.locator('#update-banner').isVisible() && (await workerStatus(page, 'waiting'))?.build === next.build, `real waiting ${next.version} worker`, 40_000);
       entry.waiting = await workerStatus(page, 'waiting'); entry.activeBeforeDecision = await workerStatus(page);
       equal(entry.waiting.state, 'installed', 'candidate is installed and waiting'); equal(entry.waiting.ready, true, 'candidate complete cache acknowledged'); equal(entry.activeBeforeDecision.build, previous.build, 'prior active worker retained before decision');
-      equal(await liveReceipt(page), before, 'waiting update does not reload requester or either live pane'); equal(await liveReceipt(sibling), originalSibling, 'waiting update preserves old launcher and live pane');
+      await assertLiveReceipt(page, before, 'waiting update does not reload requester or either live pane', result.liveIdentityObservations); await assertLiveReceipt(sibling, originalSibling, 'waiting update preserves old launcher and live pane', result.liveIdentityObservations);
       await page.locator('#update-banner [data-update]').click(); await page.locator('#dialog').waitFor({ state: 'visible' });
       entry.disclosure = await page.locator('#dialog').innerText();
       check(entry.disclosure.includes('มุมมองที่ฝังอยู่ในหน้านี้จะปิดและต้องเปิดใหม่') && entry.disclosure.includes('Launcher หน้าต่างอื่นจะไม่ถูกสั่งโหลดใหม่'), 'actual localized dialog discloses requester pane loss and other-client preservation');
       await capture(page, result, `${next.version}-update-confirmation`); await page.locator('[data-cancel]').click();
-      equal(await liveReceipt(page), before, 'canceled activation preserves requester and panes'); equal((await workerStatus(page, 'waiting')).build, next.build, 'cancellation leaves actual candidate waiting');
+      await assertLiveReceipt(page, before, 'canceled activation preserves requester and panes', result.liveIdentityObservations); equal((await workerStatus(page, 'waiting')).build, next.build, 'cancellation leaves actual candidate waiting');
       await page.locator('#update-banner [data-update]').click(); const navigation = page.waitForNavigation({ waitUntil: 'domcontentloaded' }); await page.locator('#dialog-form button[type="submit"]').click(); await navigation;
       await launcherReady(page, next.version); entry.activeAfterDecision = await readyShell(page, next.build);
       check(await page.evaluate(token => window.__ownedUpgradeDocument !== token, before.token), 'only explicit accepted activation reloads requester'); equal(await page.locator('#panes iframe').count(), 0, 'disclosed requester reload does not pretend its live panes survived');
-      equal(await liveReceipt(sibling), originalSibling, 'accepted update does not reload other live launcher/pane'); equal(await external.title(), 'Owned upgrade target', 'owned separate target remains open');
+      await assertLiveReceipt(sibling, originalSibling, 'accepted update does not reload other live launcher/pane', result.liveIdentityObservations); equal(await external.title(), 'Owned upgrade target', 'owned separate target remains open');
       const oldAsset = distributions[0].manifest.assets.find(asset => /^\/assets\/.*\.js$/.test(asset.path));
       entry.oldAsset = await sibling.evaluate(async path => { const response = await fetch(path), bytes = await response.arrayBuffer(); return { status: response.status, sha256: [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(byte => byte.toString(16).padStart(2, '0')).join('') }; }, oldAsset.path);
       equal(entry.oldAsset.status, 200, 'old hashed asset request succeeds'); equal(entry.oldAsset.sha256, hash(await readFile(join(distributions[0].snapshot, oldAsset.path.slice(1)))), 'exact old hashed asset stays readable for old live client');
@@ -272,6 +300,21 @@ try {
       await launch(true); equal((await page.goto(origin + '/')).status(), 200, 'actual baseline document'); await launcherReady(page, '0.1.1');
       const capabilities = await page.evaluate(() => ({ secureContext: isSecureContext, serviceWorker: 'serviceWorker' in navigator, indexedDB: typeof indexedDB !== 'undefined', cacheStorage: 'caches' in window })); result.capabilities = capabilities;
       check(Object.values(capabilities).every(Boolean), 'engine supports required real update/storage primitives');
+      await step('native Document retention rejects an actual same-URL reload', async () => {
+        const control = await context.newPage(); await control.goto(origin + '/owned-upgrade-target?document-identity-control');
+        const before = await captureLiveReceipt(control);
+        await assertLiveReceipt(control, before, 'unchanged control document is accepted', result.liveIdentityObservations);
+        await control.reload({ waitUntil: 'domcontentloaded' });
+        const rejected = await observeLiveReceipt(control, before, 'same-URL reload negative control', result.liveIdentityObservations);
+        check(rejected.actual.token !== before.token, 'real reload creates a new owned document nonce');
+        equal(rejected.sameDocumentReference, false, 'real reload cannot pass the retained native Document check');
+        // Firefox exposes the stale object through Page.adoptNode; WebKit
+        // explicitly refuses adoption across Documents. Both were observed in
+        // this real reload control, after successful same-document comparison.
+        check(rejected.referenceError === null || /context.*destroyed|JSHandles can be evaluated only in the context|Cannot find context|Target page.*closed|Unable to adopt element handle from a different document|Protocol error \(Page\.adoptNode\):[\s\S]*Cannot find object with id/i.test(rejected.referenceError), 'negative control reports a real invalidated native reference');
+        result.documentReloadNegativeControl = { before, after: rejected.actual, sameUrlReload: true, rejected: true, referenceError: rejected.referenceError };
+        await control.close();
+      });
       await step('0.1.1 actual UI seeds preferences, launch history, owned storage and live panes', async () => {
         await page.locator('#add-site').click(); await page.locator('#site-name').fill('Owned upgrade card'); await page.locator('#site-url').fill(origin + '/owned-upgrade-target'); await page.locator('#dialog-form button[type="submit"]').click();
         const card = page.locator('.card').filter({ has: page.getByRole('heading', { name: 'Owned upgrade card', exact: true }) }); await card.waitFor(); await card.locator('[data-card-action="pin"]').click(); await wait(async () => await page.locator('.card h3').first().innerText() === 'Owned upgrade card', 'actual pin committed');
@@ -281,7 +324,7 @@ try {
         equal(expectedLauncher.settings, { lang: 'th', theme: 'dark', performance: 'battery' }, 'all requested preferences persisted'); equal(expectedLauncher.history.length, 1, 'one owned request history'); equal(expectedLauncher.history[0].navigationObserved, false, 'history retains honest launch-attempt semantics'); equal(expectedLauncher.history[0].kind, 'launch-attempt', 'history does not claim observed authentication/navigation');
         const frames = await openPanes(page); await frames[0].locator('#marker').fill(marker); await frames[0].locator('#save').click(); await wait(async () => { try { return JSON.parse(await frames[0].locator('#result').innerText()).cacheStorage === marker; } catch { return false; } }, 'actual lab bytes committed'); result.labSeed = await readLab(frames[1], marker);
         result.baselineWorker = await readyShell(page, distributions[0].build);
-        sibling = await context.newPage(); await sibling.goto(origin + '/'); await launcherReady(sibling, '0.1.1'); await openPanes(sibling, 1); originalSibling = await liveReceipt(sibling); result.oldClient = originalSibling;
+        sibling = await context.newPage(); await sibling.goto(origin + '/'); await launcherReady(sibling, '0.1.1'); await openPanes(sibling, 1); originalSibling = await captureLiveReceipt(sibling); result.oldClient = originalSibling;
         await capture(page, result, '0.1.1-live-panes');
       });
       await step('actual manual 0.1.1 → 0.1.2 update with old live client retained', () => upgrade(distributions[1], distributions[0]));
@@ -305,7 +348,7 @@ try {
       await step('actual manual 0.1.2 → 0.2.0 update and unchanged old live panes', () => upgrade(distributions[2], distributions[1]));
       await step('0.2.0 actual UI reads exact older files/archives and opens the imported bounded save', async () => {
         result.candidateFiles = await verifyLibrary('after-0.2.0'); result.runtimeMigration = await verifyRuntime('after-0.2.0'); await capture(page, result, '0.2.0-library');
-        equal(await liveReceipt(sibling), originalSibling, 'original 0.1.1 live document survives both accepted requester updates');
+        await assertLiveReceipt(sibling, originalSibling, 'original 0.1.1 live document survives both accepted requester updates', result.liveIdentityObservations);
         result.shellCacheInventory = await page.evaluate(async () => { const result = []; for (const name of await caches.keys()) if (name.startsWith('wut-web-shell:')) result.push({ name, urls: (await (await caches.open(name)).keys()).map(request => request.url) }); return result; });
         check(result.shellCacheInventory.every(cache => cache.urls.every(url => new URL(url).origin === origin && !url.includes('/owned-upgrade-target'))), 'shell caches contain only owned static resources, never history target or external game');
       });

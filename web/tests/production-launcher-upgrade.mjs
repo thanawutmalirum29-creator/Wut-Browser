@@ -83,6 +83,13 @@ async function pane(page) {
   await frame.locator('#document').waitFor(); return frame;
 }
 const live = page => page.evaluate(() => { window.__directUpgradeDocument ??= crypto.randomUUID(); return { id: window.__directUpgradeDocument, timeOrigin: performance.timeOrigin }; });
+async function sameLiveDocument(page, before, reference, label, row) {
+  const after = await live(page);
+  (row.documentObservations ??= []).push({ label, before, after });
+  eq(after.id, before.id, label + ': document nonce');
+  eq(await page.evaluate(original => original === document, reference), true, label + ': native Document identity');
+}
+
 async function labRead(frame, marker, freshProcess) {
   await frame.locator('#result').evaluate(node => node.replaceChildren()); await frame.locator('#read').click();
   await wait(async () => { try { return !!JSON.parse(await frame.locator('#result').innerText()).documentId; } catch { return false; } }, 'fresh owned marker read');
@@ -127,14 +134,15 @@ try {
       await wait(async () => { try { return JSON.parse(await frame.locator('#result').innerText()).cacheStorage === marker; } catch { return false; } }, 'baseline cache write settled');
       entry.seed = await labRead(frame, marker, false); await shellReady(page, report.builds[0].build);
       sibling = await context.newPage(); await sibling.goto(origin); await ready(sibling, '0.1.0'); const oldFrame = await pane(sibling), oldFrameId = await oldFrame.locator('#document').innerText(), siblingBefore = await live(sibling), requesterBefore = await live(page);
+      const siblingReference = await sibling.evaluateHandle(() => document), requesterReference = await page.evaluateHandle(() => document);
       serving = report.builds[1]; await settings(page); await page.locator('#check-update').click();
       await wait(async () => (await status(page, 'waiting'))?.build === candidateBuild, 'real newer worker waiting'); await page.locator('#update-banner [data-update]').waitFor();
-      eq(await live(page), requesterBefore, 'finding update does not reload requester'); eq(await live(sibling), siblingBefore, 'finding update does not reload sibling');
+      await sameLiveDocument(page, requesterBefore, requesterReference, 'finding update does not reload requester', entry); await sameLiveDocument(sibling, siblingBefore, siblingReference, 'finding update does not reload sibling', entry);
       await page.locator('#update-banner [data-update]').click(); await page.locator('#dialog').waitFor(); entry.activationDisclosure = await page.locator('#dialog').innerText(); await page.locator('[data-cancel]').click();
-      eq(await live(page), requesterBefore, 'cancel preserves requester'); eq((await status(page, 'waiting')).build, candidateBuild, 'cancel leaves candidate waiting');
+      await sameLiveDocument(page, requesterBefore, requesterReference, 'cancel preserves requester', entry); eq((await status(page, 'waiting')).build, candidateBuild, 'cancel leaves candidate waiting');
       await page.locator('#update-banner [data-update]').click(); const navigation = page.waitForNavigation({ waitUntil: 'domcontentloaded' }); await page.locator('#dialog-form button[type="submit"]').click(); await navigation;
       await ready(page, '0.2.0'); await shellReady(page, candidateBuild); check((await live(page)).id !== requesterBefore.id, 'explicit activation creates the new requester document');
-      eq(await live(sibling), siblingBefore, 'old live client not reloaded by update'); eq(await oldFrame.locator('#document').innerText(), oldFrameId, 'old live pane document retained'); eq(await target.title(), 'Owned direct upgrade target', 'external owned target stays open');
+      await sameLiveDocument(sibling, siblingBefore, siblingReference, 'old live client not reloaded by update', entry); eq(await oldFrame.locator('#document').innerText(), oldFrameId, 'old live pane document retained'); eq(await target.title(), 'Owned direct upgrade target', 'external owned target stays open');
       const oldAsset = report.builds[0].manifest.assets.find(asset => /^\/assets\/.*\.js$/.test(asset.path));
       const oldBytes = await sibling.evaluate(async path => { const response = await fetch(path), bytes = await response.arrayBuffer(); return { status: response.status, sha256: [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(value => value.toString(16).padStart(2, '0')).join('') }; }, oldAsset.path);
       eq(oldBytes.status, 200, 'old live client can still fetch old hashed asset'); eq(oldBytes.sha256, hash(await readFile(join(report.builds[0].snapshot, oldAsset.path.slice(1)))), 'old asset bytes retained');

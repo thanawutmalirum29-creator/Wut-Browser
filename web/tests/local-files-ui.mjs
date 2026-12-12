@@ -73,7 +73,7 @@ try {
   for (const [name, launcher] of engines) {
     if (requested && !requested.includes(name)) continue;
     const result = { engine: name, status: 'running', started: new Date().toISOString(), pageErrors: [], offOriginRequests: [], screenshots: [], downloads: [], steps: [] }; report.engines.push(result); const initial = assertions;
-    const profile = await mkdtemp(join(tmpdir(), `wut-library-ui-${name}-`)); let context, page;
+    const profile = await mkdtemp(join(tmpdir(), `wut-library-ui-${name}-`)); let context, page, documentReference;
     const options = { headless: true, viewport: { width: 1360, height: 1050 }, locale: 'en-US', acceptDownloads: true, hasTouch: true };
     const executable = process.env[`WUT_TEST_${name.toUpperCase()}_EXECUTABLE`]; if (executable) options.executablePath = executable;
     const observe = async () => {
@@ -93,7 +93,9 @@ try {
         result.livePanes = [];
         for (const frame of frames) { await frame.locator('#document').waitFor(); result.livePanes.push(await frame.locator('#document').innerText()); }
         await frames[0].locator('#marker').fill('owned-library-preserve'); await frames[0].locator('#save').click();
-        await page.evaluate(() => { window.ownedLibraryTimeOrigin = performance.timeOrigin; window.ownedLibraryFrames = [...document.querySelectorAll('.pane iframe')]; });
+        documentReference = await page.evaluateHandle(() => document);
+        result.documentObservations = [{ stage: 'initial', timeOrigin: await page.evaluate(() => performance.timeOrigin) }];
+        await page.evaluate(() => { window.ownedLibraryFrames = [...document.querySelectorAll('.pane iframe')]; });
         await show(page); await page.evaluate(() => { window.ownedLibraryElement = document.querySelector('[data-local-library]'); });
       });
       let alpha, beta, firstArchive, latestBytes = Buffer.from([11, 19, 0, 255]), inert = Buffer.from('<!doctype html><script>window.uploadedProgramRan=true;fetch("https://example.invalid/owned-negative")</script>');
@@ -190,7 +192,8 @@ try {
         await confirmAction(page, '[data-lf-action="delete-game"]'); equal(await page.locator('[data-lf-game-id]').count(), 1, 'only selected game removed');
         await select(page, alpha); equal((await fileDownload(page, 'saves/slot.bin', `${name}-surviving-game.bin`)).bytes, latestBytes, 'other game bytes survive deletion');
         await page.locator('[data-lf-action="recover"]').click(); await idle(page); equal(await page.locator('[data-lf-status]').getAttribute('data-result'), 'recovered', 'explicit owned recovery completed');
-        equal(await page.evaluate(() => performance.timeOrigin === ownedLibraryTimeOrigin && ownedLibraryFrames.every((frame, index) => frame === document.querySelectorAll('.pane iframe')[index])), true, 'all live iframe nodes and main document retained');
+        result.documentObservations.push({ stage: 'after-recovery', timeOrigin: await page.evaluate(() => performance.timeOrigin) });
+        equal(await page.evaluate(original => original === document && ownedLibraryFrames.every((frame, index) => frame === document.querySelectorAll('.pane iframe')[index]), documentReference), true, 'all live iframe nodes and the exact native main Document retained');
         const frames = page.frames().filter(frame => frame.url().startsWith(origin + '/lab/')); equal(await Promise.all(frames.map(frame => frame.locator('#document').innerText())), result.livePanes, 'both iframe documents unchanged');
         await page.locator('[data-nav="workspace"]').click(); await frames[0].locator('#read').click(); check((await frames[0].locator('#result').innerText()).includes('owned-library-preserve'), 'unrelated lab storage survives cleanup'); await show(page);
         const snapshot = await ownedSnapshot(page); equal(snapshot.games.map(game => game.profileId), ['local-owner'], 'single owned namespace only'); result.backend = snapshot.meta[0].backend; result.game = { id: alpha, generation: snapshot.games[0].generation, revision: snapshot.games[0].revision, expectedSha256: digest(latestBytes) };
@@ -210,7 +213,8 @@ try {
         await page.evaluate(() => window.scrollTo(0, 0)); const th = join(output, `${name}-library-th-390.png`); await page.screenshot({ path: th, fullPage: true }); result.screenshots.push(th);
         await page.locator('[data-lf-path]').fill('retained/draft.bin'); await page.locator('[data-lf-action="close"]').click(); await show(page);
         equal(await page.locator('[data-lf-path]').inputValue(), 'retained/draft.bin', 'closing/reopening view retains unsubmitted draft');
-        equal(await page.evaluate(() => ownedLibraryElement === document.querySelector('[data-local-library]') && performance.timeOrigin === ownedLibraryTimeOrigin), true, 'same mounted view and document survive close/reopen');
+        result.documentObservations.push({ stage: 'after-view-reopen', timeOrigin: await page.evaluate(() => performance.timeOrigin) });
+        equal(await page.evaluate(original => ownedLibraryElement === document.querySelector('[data-local-library]') && original === document, documentReference), true, 'same mounted view and exact native Document survive close/reopen');
       });
       await step('actual browser-process reopen and stopped-origin offline file download', async () => {
         await context.close(); context = await launcher.launchPersistentContext(profile, options); await observe(); page = await context.newPage(); await page.goto(origin + '/'); await show(page); await select(page, alpha);
