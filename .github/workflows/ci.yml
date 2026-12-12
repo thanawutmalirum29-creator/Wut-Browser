@@ -5,7 +5,33 @@ on:
     # PRs validate feature changes once; main is revalidated after merge for the
     # exact-source release gate. Avoid duplicate push+PR dependency downloads.
     branches: ['main']
+    paths:
+      - 'app/**'
+      - 'core/**'
+      - 'gradle/**'
+      - 'gradlew'
+      - 'gradlew.bat'
+      - 'build.gradle.kts'
+      - 'settings.gradle.kts'
+      - 'gradle.properties'
+      - 'scripts/**'
+      - '.github/workflows/ci.yml'
+      - '.github/workflows/release.yml'
+      - 'docs/RELEASE_NOTES.md'
   pull_request:
+    paths:
+      - 'app/**'
+      - 'core/**'
+      - 'gradle/**'
+      - 'gradlew'
+      - 'gradlew.bat'
+      - 'build.gradle.kts'
+      - 'settings.gradle.kts'
+      - 'gradle.properties'
+      - 'scripts/**'
+      - '.github/workflows/ci.yml'
+      - '.github/workflows/release.yml'
+      - 'docs/RELEASE_NOTES.md'
   workflow_dispatch:
     inputs:
       real_game_smoke:
@@ -85,17 +111,22 @@ jobs:
       - name: Install compile platform
         run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
       - name: Run controlled local WebView tests
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         env:
           WUT_REAL_GAME_SMOKE: ${{ github.event_name == 'workflow_dispatch' && inputs.real_game_smoke && '1' || '0' }}
+          WUT_SYSTEM_IMAGE_API: '37.0'
         with:
-          api-level: 35
+          api-level: '37.0'
+          system-image-api-level: '37.0'
           target: google_apis
           arch: x86_64
+          channel: stable
           profile: pixel_2
+          cores: 2
           ram-size: 4096M
           heap-size: 512M
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-boot-timeout: 300
+          emulator-options: -no-window -gpu software -no-snapshot -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: ${{ github.event_name == 'workflow_dispatch' && inputs.migration_only && 'bash scripts/targeted-migration-smoke.sh' || 'bash scripts/device-tests.sh' }}
       - name: Upload device evidence
@@ -108,3 +139,50 @@ jobs:
             app/build/reports/androidTests/
             app/build/outputs/androidTest-results/
             evidence/
+
+  device-tests-api35-regression:
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.migration_only) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore executable permissions after browser upload
+        run: chmod +x gradlew scripts/*.sh
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install compile platform
+        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Run focused API35 regression tests
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: '35'
+          system-image-api-level: '35'
+          target: google_apis
+          arch: x86_64
+          channel: stable
+          profile: pixel_2
+          cores: 2
+          ram-size: 4096M
+          heap-size: 512M
+          emulator-boot-timeout: 300
+          emulator-options: -no-window -gpu software -no-snapshot -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash scripts/api35-regression-tests.sh
+      - name: Upload focused API35 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-api35-regression-evidence
+          retention-days: 30
+          path: evidence/api35-regression/
