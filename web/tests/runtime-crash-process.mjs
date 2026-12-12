@@ -15,6 +15,7 @@ const deadline = async (promise, ms, label) => {
 // sends a signal to a process group, or reads another browser's profile.
 export async function launchOwnedBrowser({ executable, profile, marker, output, label, onEvent }) {
   assert.equal(process.platform, 'linux', 'exact native /proc identity is required');
+  assert.ok(Number.isInteger(process.getuid()) && process.getuid() > 0, 'the owned sandboxed browser must run as this non-root test user');
   assert.match(label, /^[a-z][a-z0-9-]{0,40}$/);
   executable = await realpath(executable); profile = await realpath(profile);
   const profileStat = await lstat(profile);
@@ -27,8 +28,8 @@ export async function launchOwnedBrowser({ executable, profile, marker, output, 
     '--disable-background-networking', '--disable-component-update', '--disable-sync',
     '--disable-default-apps', '--disable-extensions', '--metrics-recording-only', 'about:blank',
   ];
-  assert.ok(!args.some(value => /no-sandbox|disable-setuid-sandbox|disable-web-security|ignore-certificate|disable-site-isolation/.test(value)), 'no sandbox, origin or TLS validation bypass');
-  const record = { label, executable, args, ownerNodePid: process.pid, started: new Date().toISOString(), identities: [], signals: [], exit: null, disconnected: null, cleanup: [] };
+  assert.ok(!args.some(value => /no-sandbox|disable-setuid-sandbox|disable-namespace-sandbox|disable-seccomp-filter-sandbox|no-zygote-sandbox|single-process|disable-web-security|ignore-certificate|disable-site-isolation/.test(value)), 'no sandbox, origin or TLS validation bypass');
+  const record = { label, executable, args, ownerNodePid: process.pid, started: new Date().toISOString(), identities: [], sandbox: null, signals: [], exit: null, disconnected: null, cleanup: [] };
   const emit = (type, value) => onEvent?.({ type, label, at: new Date().toISOString(), ...value });
   const stdout = createWriteStream(join(output, label + '-stdout.log'), { flags: 'wx' });
   const stderr = createWriteStream(join(output, label + '-stderr.log'), { flags: 'wx' });
@@ -91,6 +92,46 @@ export async function launchOwnedBrowser({ executable, profile, marker, output, 
     return result;
   }
 
+  // Read Chrome's own renderer sandbox report in this exact disposable native
+  // browser, before its context is returned to the product harness. A missing
+  // SUID helper bit is not a user-namespace verdict; an unreadable or negative
+  // native report is a hard failure, never permission to change launch flags.
+  async function verifyNativeSandbox(context) {
+    const proof = record.sandbox = { status: 'running', requestedUrl: 'chrome://sandbox/',
+      started: new Date().toISOString(), before: await identity('before-native-sandbox-report') };
+    let page;
+    try {
+      page = await context.newPage();
+      await page.goto(proof.requestedUrl, { waitUntil: 'domcontentloaded', timeout: 10000 });
+      await page.locator('#evaluation').waitFor({ state: 'visible', timeout: 10000 });
+      proof.observation = await page.evaluate(() => ({ url: location.href, title: document.title,
+        evaluation: document.querySelector('#evaluation')?.textContent?.trim() ?? null,
+        rows: [...document.querySelectorAll('#sandbox-status tr')].map(row =>
+          [...row.children].map(cell => cell.textContent?.trim() ?? '')) }));
+      assert.equal(proof.observation.url, proof.requestedUrl, 'the report is Chrome internal UI, not a website fixture');
+      for (const [name, expected] of [['Layer 1 Sandbox', 'Namespace'], ['PID namespaces', 'Yes'],
+        ['Network namespaces', 'Yes'], ['Seccomp-BPF sandbox', 'Yes']]) {
+        const matching = proof.observation.rows.filter(row => row[0] === name);
+        assert.equal(matching.length, 1, 'native sandbox report has exactly one ' + name + ' row');
+        assert.deepEqual(matching[0], [name, expected], 'native Chrome positively reports ' + name);
+      }
+      assert.equal(proof.observation.evaluation, 'You are adequately sandboxed.', 'native Chrome reports both sandbox layers adequate');
+      proof.after = await identity('after-native-sandbox-report');
+      await deadline(page.close(), 5000, 'Native sandbox report page did not close');
+      proof.status = 'passed'; proof.finished = new Date().toISOString(); emit('native-sandbox-verified', proof);
+    } catch (error) {
+      proof.status = 'failed'; proof.error = String(error); proof.finished = new Date().toISOString();
+      if (page) proof.finalUrl = page.url();
+      emit('native-sandbox-failed', proof); throw error;
+    } finally {
+      if (page && !page.isClosed()) try { await deadline(page.close(), 5000, 'Native sandbox report page did not close'); }
+      catch (error) {
+        proof.cleanupError = String(error);
+        if (proof.status === 'passed') { proof.status = 'failed'; throw error; }
+      }
+    }
+  }
+
   async function close() {
     if (!exited) {
       await identity('normal-owned-cleanup');
@@ -117,6 +158,7 @@ export async function launchOwnedBrowser({ executable, profile, marker, output, 
     launching = false;
     assert.equal(browser.contexts().length, 1, 'the owned native browser has its one persistent default context');
     record.version = browser.version();
+    await verifyNativeSandbox(browser.contexts()[0]);
     return { browser, context: browser.contexts()[0], record, identity, close,
       async crash() {
         assert.equal(browser.isConnected(), true, 'browser is alive immediately before the forced crash');
