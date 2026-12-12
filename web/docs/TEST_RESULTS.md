@@ -1,6 +1,6 @@
 # Web Edition test results
 
-Checkpoint: **12 December 2026**. These are executed results, not a feature wish list. The local acceptance build is Web **0.1.0**, shell build `639d1c2675a1028ef41f0419`. GitHub CI and production deployment results will be added after they execute.
+Checkpoint: **12 December 2026**. These are executed results, not a feature wish list. Web **0.1.0 preview**, shell build `639d1c2675a1028ef41f0419`, passed local acceptance and GitHub Web CI and is deployed at [wut-browser-web.pages.dev](https://wut-browser-web.pages.dev/). The initial deployed source is `19e256f829336e5f09534bf6f657b5b2c1e305df`; device and public-game limits remain explicit below.
 
 ## Current evidence
 
@@ -13,8 +13,10 @@ Checkpoint: **12 December 2026**. These are executed results, not a feature wish
 | Actual service-worker lifecycle | Passed both engines, including failed/held downloads and real30-second timeout | [PWA report](evidence/2026-12-12/pwa-lifecycle-report.json) |
 | Pages-style HTML redirects and stopped-server offline routes | **109 assertions passed**:51 per engine plus7 shared checks | [Hosting report](evidence/2026-12-12/hosting-report.json) |
 | Separate Firefox Containers prototype | **1,159 assertions passed**, official Firefox162.0, GeckoDriver0.37.1 | [Extension evidence](../../extensions/firefox-containers/tests/evidence/firefox-162-2026-12-12/summary.json) |
-| GitHub Web CI | Pending at this checkpoint | No CI-pass claim yet |
-| Cloudflare production HTTPS/PWA smoke | Pending at this checkpoint | No deployment URL claimed yet |
+| GitHub Web CI | **Passed**; all 14 output files match the local acceptance build; UI124/hosting109/storage14 and both PWA lifecycle runs passed | [Run48991873507](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48991873507); [verified CI artifact](evidence/2026-12-12/ci-48991873507.json) |
+| Cloudflare HTTPS and deployed bytes | **Passed** for 13 primary URL resources and 4 immutable URL resources, including required headers | [Deployment observation](evidence/2026-12-12/deployment-initial.json) |
+| Live Cloud Chrome UI | Opened actual deployed app, offline-ready indicator observed, Thai/dark persisted after reload; fullscreen denied with correct message | Same deployment observation; physical installation and live offline navigation not inferred |
+| Live HTTPS app and offline smoke, Chromium151/Firefox153 | **102 assertions passed** in total, including 18 UI assertions per engine plus shared HTTP/asset checks; actual root and Playground load offline, uncached request fails | [Executed deployed-site report and captures](evidence/2026-12-12/deployed-smoke.json) |
 
 The final product UI run finished at **15:25:10.008UTC /22:25:10.008 Asia/Bangkok**. Storage ran15:14:36–15:14:43UTC against the unchanged model; final PWA lifecycle ran15:24:48–15:25:59UTC and hosting ran15:24:49–15:24:53UTC. These runs used owned loopback documents in disposable browser contexts. Playwright's Chromium launch has its usual headless test sandbox setting; it was used only for these owned fixtures, never for account sessions or public games.
 
@@ -36,9 +38,19 @@ A second owned static revision produces a real waiting worker. Neither launcher 
 2. A late transaction or initial read could clear a `versionchange` blocker after another window upgraded the database. Blockers are now permanent for that store instance; both controlled lock/upgrade races pass with exact newer rows preserved.
 3. `registration.update()` could resolve while the worker was still installing. The controller now waits for actual terminal worker state, retains failed installers observed through `updatefound`, reports redundant/download failure, and bounds waits with explicit retry messaging.
 4. The UI's explicit update previously required a successful refresh of potentially newer storage. It now allows code activation without reading or rewriting incompatible launcher data; actual UI coverage verifies this path.
-5. Cloudflare Pages redirects HTML filenames to clean routes. Precaching `/index.html` or `/lab/index.html` with `redirect: 'error'` would therefore fail on that host. The build now hashes the same exact HTML bytes under canonical `/` and `/lab/` keys. Both real engines installed all12 cache entries through a server issuing actual301 redirects, without requesting either redirecting alias. After the server stopped and every socket closed, fresh-query root and Playground navigations returned the exact built offline documents; an uncached request failed. Redirect refusal and integrity enforcement remain enabled. The live deployment still requires its own verification.
+5. Cloudflare Pages redirects HTML filenames to clean routes. Precaching `/index.html` or `/lab/index.html` with `redirect: 'error'` would therefore fail on that host. The build now hashes the same exact HTML bytes under canonical `/` and `/lab/` keys. Both real engines installed all12 cache entries through a server issuing actual301 redirects, without requesting either redirecting alias. After the server stopped and every socket closed, fresh-query root and Playground navigations returned the exact built offline documents; an uncached request failed. Redirect refusal and integrity enforcement remain enabled. The initial deployed worker and its offline-ready indicator were verified separately as recorded below.
 
 The storage suite also checks concurrent independent fields/settings/history, broadcast synchronization, pinned-group order, corrupted URLs, unknown schema rows and an already newer database version. The PWA suite preserves old hashed assets for existing clients, exercises simultaneous activation requests, tests failed first installation, and holds an actual required asset response for30seconds to verify timeout and late retry. Successful offline readiness of the old shell remains independent of a failed newer update.
+
+## CI and first deployed-site verification
+
+[Web CI48991873507](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48991873507) tested checkout `c8e34f05ab646fe809789fd0c5d692bed8b75594`, whose root tree exactly matches branch head `19e256f829336e5f09534bf6f657b5b2c1e305df`. Artifact16623764785 has SHA-256 `a6ce5d2d163279ca10d82c077329795867d39c3eaba110b88225f43eb698cafc`. Its 14 static files match the frozen local output; its extension archive matches the separately validated prototype. The verification report records engine versions and individual storage cases.
+
+The dedicated Cloudflare deployment completed at **22:35:22 Asia/Bangkok /15:35:22 UTC**, with the same shell build, exact worker and manifest. A separate strict-HTTPS HTTP check compared the served files with the CI artifact and verified the response headers. A real Cloud Chrome visit confirmed app rendering, the offline-ready indicator and Thai/dark persistence after reload. That indicator is not a substitute for a network-off offline navigation test. The browser denied a fullscreen request; the app reported the denial without claiming success.
+
+The first disposable CLI live-browser attempts stopped before UI actions: Chromium returned `ERR_EMPTY_RESPONSE`, and Firefox rejected an untrusted issuer. Those failed attempts remain recorded as environment-blocked. The managed CLI HTTP transport uses a CA already trusted by the host OS. Configuring that same existing CA only in fresh task-local browser trust databases, alongside the current environment proxy, qualified strict HTTPS on both engines. Both rejected an unrelated self-signed owned endpoint before any HTTP request reached it; `ignoreHTTPSErrors` remained false. No account profile, global trust store or repository runtime was changed. See [qualification evidence](evidence/2026-12-12/strict-tls-qualification.json).
+
+The subsequent single live smoke ran **15:44:42–15:45:09 UTC /22:44:42–22:45:09 Asia/Bangkok** against the primary Pages URL and passed **102 total assertions**. It verified English/Thai persistence, two actual owned Playground documents retained through a language change, all12 exact same-origin shell cache entries, and fresh-query root/Playground navigation with browser networking disabled and interception removed. Uncached network requests failed. Chromium still reported `navigator.onLine=true` in that test environment; the test correctly relies on the failed uncached request and actual offline navigations rather than that hint. Both engines had zero page errors and zero off-origin page request attempts. The owned Playground drew its WebGL triangle in Chromium but reported WebGL unavailable in headless Firefox; neither observation establishes game compatibility. Physical installation and real mobile behavior remain untested.
 
 ### Firefox offline harness observation
 
@@ -52,8 +64,9 @@ To verify actual cache behavior independently, the lifecycle suite **stopped the
 | --- | --- |
 | Headless Chromium151/Linux owned app | Tested as described above |
 | Playwright Firefox153/Linux owned app | Tested as described above |
+| Chromium151 and Firefox153, actual deployed HTTPS preview | 102 combined assertions passed; real owned UI, HTTPS byte checks and offline root/lab |
 | Official Firefox162/Linux Containers prototype | Tested separately; temporary unsigned developer add-on |
-| Live Cloud Chrome production app | Pending deployment smoke |
+| Live Cloud Chrome deployed preview | Real app/Thai/dark/reload/offline-ready indicator tested; fullscreen request denied; engine version not captured |
 | Microsoft Edge | **Not Tested** |
 | Safari/macOS | **Not Tested** |
 | Safari/iPhone/iPadOS/Home Screen installation | **Not Tested** |
