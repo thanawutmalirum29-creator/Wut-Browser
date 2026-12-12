@@ -239,15 +239,20 @@ class ProfileLocalizationDeviceTest {
             val message = t("Clear $ownedName? This closes its live pages and erases this profile's cookies, logins, website storage, caches and service workers. All tabs using this profile are affected.",
                 "ล้างข้อมูล $ownedName หรือไม่? หน้าเว็บที่กำลังทำงานจะปิด และลบคุกกี้ บัญชีล็อกอิน ข้อมูลเว็บไซต์ แคช และ Service Worker ของโปรไฟล์นี้ ทุกแท็บที่ใช้โปรไฟล์นี้ได้รับผลด้วย")
             val before = beforeCancellation(observedTab)
-            clearControl.click()
+            revealProfileAction(device, t("Clear data", "ล้างข้อมูล"), profileScroll, gestures).click()
             row.put("clearCancellation", cancelConfirmation(device, language, "clear", message, before, captures))
         } else {
-            if (!clear) profileLabels.put(revealText(device,
-                t("Complete profile clearing is unavailable on this WebView; the Clear data button is disabled.", "WebView รุ่นนี้ยังไม่มี API ล้างข้อมูลโปรไฟล์อย่างครบถ้วน จึงปิดปุ่มล้างข้อมูลไว้"),
-                profileScroll, gestures).text)
-            captures.put("clear", capture(device, "profile-localization-$language-clear"))
-            row.put("clearCancellation", JSONObject().put("status", "unsupported").put("buttonEnabled", false)
-                .put("reason", if (!clear) "DELETE_BROWSING_DATA unavailable" else "MULTI_PROFILE unavailable"))
+            val unsupported = assertDisabledActionDoesNothing(device, language, "clear",
+                t("Clear data", "ล้างข้อมูล"), profileScroll, gestures, observedTab, captures)
+                .put("reason", if (!clear) "DELETE_BROWSING_DATA unavailable" else "MULTI_PROFILE unavailable")
+            if (!clear) {
+                val explanation = revealText(device,
+                    t("Complete profile clearing is unavailable on this WebView; the Clear data button is disabled.", "WebView รุ่นนี้ยังไม่มี API ล้างข้อมูลโปรไฟล์อย่างครบถ้วน จึงปิดปุ่มล้างข้อมูลไว้"),
+                    profileScroll, gestures).text
+                profileLabels.put(explanation)
+                unsupported.put("renderedCapabilityExplanation", explanation)
+            }
+            row.put("clearCancellation", unsupported)
             // Reopening starts at the top even when many pre-existing profiles put the
             // unsupported-clear explanation near the bottom of the retained-profile list.
             closeProfiles(device, language)
@@ -260,11 +265,11 @@ class ProfileLocalizationDeviceTest {
             val message = t("Permanently delete $ownedName, its website data and all of its tabs? If WebView keeps the profile loaded, final removal waits for the next app process start.",
                 "ลบ $ownedName ข้อมูลเว็บไซต์ และแท็บทั้งหมดของโปรไฟล์นี้อย่างถาวรหรือไม่? หาก WebView ยังเก็บโปรไฟล์ไว้ การลบขั้นสุดท้ายจะรอเมื่อเริ่มโปรเซสแอปใหม่")
             val before = beforeCancellation(observedTab)
-            deleteControl.click()
+            revealProfileAction(device, t("Delete profile", "ลบโปรไฟล์"), profileScroll, gestures).click()
             row.put("deleteCancellation", cancelConfirmation(device, language, "delete", message, before, captures))
         } else {
-            captures.put("delete", capture(device, "profile-localization-$language-delete"))
-            row.put("deleteCancellation", JSONObject().put("status", "unsupported").put("buttonEnabled", false)
+            row.put("deleteCancellation", assertDisabledActionDoesNothing(device, language, "delete",
+                t("Delete profile", "ลบโปรไฟล์"), profileScroll, gestures, observedTab, captures)
                 .put("reason", "MULTI_PROFILE unavailable"))
         }
         closeProfiles(device, language)
@@ -288,6 +293,31 @@ class ProfileLocalizationDeviceTest {
         return JSONObject().put("status", "cancelled").put("renderedMessage", rendered)
             .put("profileIdsUnchanged", true).put("tabProfileIdsUnchanged", true).put("sameWebViewAndDocument", true)
             .put("noTargetOperation", true).put("storedMarkerUnchanged", true)
+    }
+
+    private fun assertDisabledActionDoesNothing(device: UiDevice, language: String, action: String,
+        label: String, scrollClass: String?, gestures: JSONArray, tabId: String, captures: JSONObject): JSONObject {
+        val before = beforeCancellation(tabId)
+        val observed = revealProfileAction(device, label, scrollClass, gestures)
+        assertFalse("The actual $action action, not its text child, is disabled", observed.isEnabled)
+        val bounds = observed.control.visibleBounds
+        assertFalse("The disabled action is actually visible", bounds.isEmpty)
+        val result = JSONObject().put("status", "unsupported").put("buttonEnabled", observed.isEnabled)
+            .put("controlClass", observed.control.className).put("controlClickable", observed.control.isClickable)
+            .put("controlBounds", bounds.toShortString()).put("labelEnabled", observed.labelEnabled)
+        captures.put(action, capture(device, "profile-localization-$language-$action"))
+        // A real tap at fresh accessibility bounds proves disabled input has no effect;
+        // this is not an invocation of the engine's clear/delete implementation.
+        assertTrue("Disabled control tap was injected", device.click(bounds.centerX(), bounds.centerY()))
+        assertCancellationUnchanged(before)
+        assertNull("A disabled action must not open a confirmation",
+            findVisibleText(device, if (language == "th") "ยืนยันการดำเนินการ" else "Please confirm"))
+        if (main { engine.tab(tabId)?.profileId == ownedProfile }) {
+            assertEquals(JSONObject.quote(marker), javascript(tabId, "localStorage.getItem('wut-profile-localization-owned')"))
+            result.put("storedMarkerUnchanged", true)
+        }
+        return result.put("disabledTapHadNoEffect", true).put("profileIdsUnchanged", true)
+            .put("tabProfileIdsUnchanged", true).put("sameWebViewAndDocument", true).put("noTargetOperation", true)
     }
 
     private data class CancellationState(val tabId: String, val view: WebView, val document: String,
@@ -357,8 +387,24 @@ class ProfileLocalizationDeviceTest {
         return null
     }
 
-    private fun revealProfileAction(device: UiDevice, label: String, scrollClass: String?, gestures: JSONArray): UiObject2 =
-        reveal(device, "$ownedName / $label", scrollClass, gestures) { findProfileAction(device, label) }
+    private data class ProfileAction(val text: String, val control: UiObject2, val labelEnabled: Boolean) {
+        val isEnabled: Boolean get() = control.isEnabled
+        fun click() = control.click()
+    }
+
+    private fun revealProfileAction(device: UiDevice, label: String, scrollClass: String?, gestures: JSONArray): ProfileAction {
+        val rendered = reveal(device, "$ownedName / $label", scrollClass, gestures) { findProfileAction(device, label) }
+        var control: UiObject2? = rendered
+        while (control != null && !control.isScrollable) {
+            // Compose exposes an enabled TextView child inside a disabled clickable View.
+            // Read and operate the nearest actual action while preserving its rendered label.
+            if (control.isClickable || control.className == "android.widget.Button") {
+                return ProfileAction(requireNotNull(rendered.text), control, rendered.isEnabled)
+            }
+            control = control.parent
+        }
+        throw AssertionError("Rendered profile label has no actual action control: $label")
+    }
 
     private fun revealText(device: UiDevice, text: String, scrollClass: String?, gestures: JSONArray): UiObject2 =
         reveal(device, text, scrollClass, gestures) { findVisibleText(device, text) }
