@@ -2,6 +2,21 @@
 
 อัปเดต: 12 ธันวาคม 2026 (Asia/Bangkok)
 
+## งานด่วนก่อนเผยแพร่ v0.1.3 — เพิ่มเมื่อ 23:41 น.
+
+**ยังห้ามเผยแพร่ v0.1.3 จาก main `f3cee8715914a42a774ac03c24bd3c1167dd433f`**: ผู้ใช้เพิ่มงาน Popup/Google system-browser handoff, กลับแท็บต้นทางโดยไม่ reload, เต็มจอสองแบบพร้อมจำตัวเลือก, ปิด zoom โดยรักษา multitouch, ยอมรับความเสี่ยงเพื่อเปิดเกินจำนวนที่แนะนำ และการลดภาระบนเครื่องสเปกต่ำ ก่อนปล่อยรุ่นนี้ งาน Web และ Independent Sessions เดิมต้องคงอยู่ทั้งหมด
+
+- PR #2 รวมสำเร็จก่อนคำสั่งเพิ่มเข้ามา; [PR CI 48996052310](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48996052310) ผ่านทั้งสามงานและตรวจ artifact แล้ว: JVM41, API37 47ผ่าน/8ข้าม, API35 28ผ่าน/2ข้าม ไม่มี failure การข้ามชุดหลักคือ upgrade phase7ที่รันแยกและ optional game smoke1 ไม่ใช่การรับรองเกมจริง
+- [main CI 48999019680](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48999019680) เป็น baseline ของโค้ดชุดเดิมเท่านั้น **ห้ามใช้เป็น acceptance หรือ release evidence ของงานด่วนชุดใหม่**
+- รับ ZIP ที่ผู้ใช้แนบ SHA256 `420b96b78a4ee9b827224ad6c5369e4c974fcf9ea996d0eb45febcd72a2c1ee7`; รายงาน source `af413d0df95eda631855b87dc415216cd21b6b21` อ้างฐาน `e7c0632c91ae6c427476d279cce7be461971a5b4` มี patch21ไฟล์ ตรวจ apply และเทียบ104ไฟล์ตรงกับ source ใน ZIP แล้ว โดยคงฐาน main ที่รวมงานเดิมไว้ ไม่มี commit object ของ af413d0 ใน ZIP จึงยืนยันตัวตนด้วย archive/patch/file hashes แทนการอ้างว่า fetch commit นั้นได้
+- Patch SHA256 `e0596346a36186cfa47b144bf1ba65fe24c398df31ea3c7380089d3a07d49371`; source ไม่มีไฟล์หาย/เพิ่มนอก21ผลต่าง และไม่มี signing material
+- ผล45JVM/debug build ที่ผู้ส่ง ZIP แจ้งเป็นผลก่อนรับช่วง ไม่ใช่ผลรันใหม่ของเรา ผู้ส่งระบุ API33/WebView101 software emulator ล้มเหลวที่ JavaScript readiness ก่อนตรวจฟีเจอร์ทั้ง3เคส ต้องเก็บข้อจำกัดนี้ไว้และทดสอบ API35/37 ของโค้ดที่รวมจริง
+- การรับรองงานด่วน ณ checkpointนี้ **0/8หมวด = 0%**: Build, Unit, API35, API37, Popup/Login protocol, Fullscreen, Multi-session, actual signed v0.1.2→v0.1.3 update ยังต้องผ่านบน sourceใหม่ Google login จริงและการเล่นครบแมตช์ยังไม่ทดสอบ; owned OAuth/popup fixture ไม่ใช่หลักฐานบัญชี Google จริง
+- ทำต่อบน `feature/independent-sessions-v0.1.3` และเปิด follow-up PR เชื่อม #2 เพราะ PRที่ mergeแล้วไม่สามารถรับ commitใหม่ได้ ผู้ตรวจแยกไฟล์ engine/popup, UI/fullscreen, core/resource policy, persistence/release gates เพื่อไม่เขียนทับกัน
+- ขั้นตอนถัดไป: ปิดช่องว่าง tests/evidenceของทั้ง5ฟีเจอร์ → local build/unit/lint/instrumentation assembly → push checkpointและfollow-up PR → full API35/37 → exact-main fullCIใหม่ → signed production upgrade/release → Web main deployment/เอกสารส่งมอบตามงานเดิม
+
+ข้อจำกัดที่ต้องคงใน UI: OAuth ที่ผู้ให้บริการไม่อนุญาตใน WebView ให้เปิดหน้าเกมต้นทางใน browserระบบ ผู้ใช้กด loginที่นั่นและเล่นในหน้าต่างนั้น ไม่มีการโอน cookiesหรือบัญชีกลับสู่ Wut โดยอัตโนมัติ และไม่มี UA/TLS/security bypass
+
 ## เป้าหมายและลำดับที่ได้รับอนุญาต
 
 แก้และเผยแพร่ Android v0.1.2 ก่อน → Independent Tab Session บน Branch แยก → ทดสอบและเผยแพร่ Android รุ่นถัดไป → Web Edition ใน `web/` บน `feature/web-edition` → ทดลอง session isolation ที่แพลตฟอร์มรองรับ → Cloudflare static Free Plan → ตรวจและส่งมอบ
