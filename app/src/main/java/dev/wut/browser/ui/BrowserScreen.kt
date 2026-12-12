@@ -72,6 +72,24 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
     val colors = if (dark) darkColorScheme(primary = Violet, secondary = Mint,
         background = Color(0xFF101118), surface = Color(0xFF191B26), surfaceVariant = Color(0xFF282B3A))
     else lightColorScheme(primary = Color(0xFF6150BD), secondary = Color(0xFF087C68), background = Color(0xFFF4F3FA), surface = Color.White)
+    engine.startupFailureReason?.let { reason ->
+        BackHandler { activity.finish() }
+        MaterialTheme(colorScheme = colors) {
+            Surface(Modifier.fillMaxSize()) {
+                Box(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp), contentAlignment = Alignment.Center) {
+                    Column(Modifier.widthIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        Text("WUT", fontSize = 32.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary)
+                        Text(t("This window cannot open the saved session", "หน้าต่างนี้ยังเปิดเซสชันที่บันทึกไว้ไม่ได้"), style = MaterialTheme.typography.titleLarge)
+                        Text(reason, style = MaterialTheme.typography.bodyMedium)
+                        Text(t("Your existing files have been preserved. If Wut Browser is already open, return to that window. Otherwise close and reopen the app; if the problem remains, keep its app data for recovery.",
+                            "แอปเก็บไฟล์เดิมไว้ หาก Wut Browser เปิดอยู่ในหน้าต่างอื่น ให้กลับไปที่หน้าต่างนั้น มิฉะนั้นให้ปิดแล้วเปิดแอปใหม่ หากยังพบปัญหา ให้เก็บข้อมูลแอปไว้เพื่อกู้คืน"), style = MaterialTheme.typography.bodyMedium)
+                        Button(onClick = { activity.finish() }) { Text(t("Close this window", "ปิดหน้าต่างนี้")) }
+                    }
+                }
+            }
+        }
+        return
+    }
     if (!engine.sessionReady) {
         MaterialTheme(colorScheme = colors) {
             Surface(Modifier.fillMaxSize()) {
@@ -90,6 +108,10 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
     var panel by rememberSaveable { mutableStateOf<String?>(null) }
     var tabMenu by remember { mutableStateOf<String?>(null) }
     var newTab by remember { mutableStateOf(false) }
+    var newTabUrl by remember { mutableStateOf(WOLVESVILLE_URL) }
+    var newTabGame by remember { mutableStateOf(true) }
+    var renamingTab by remember { mutableStateOf<String?>(null) }
+    var tabName by remember { mutableStateOf("") }
     var chooserSlot by remember { mutableStateOf<Int?>(null) }
     var splitPicker by remember { mutableStateOf(false) }
     var profilePicker by remember { mutableStateOf<String?>(null) }
@@ -100,6 +122,10 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val visible = engine.visibleIds.filter { engine.tab(it) != null }
+    fun openIndependent(url: String, isGame: Boolean) {
+        if (engine.multiProfileSupported) engine.addTab(url, isGame = isGame)
+        else { newTabUrl = url; newTabGame = isGame; newTab = true }
+    }
     LaunchedEffect(activity.gaming, engine.settings.keepScreenOn, engine.settings.orientation, engine.settings.prefer60HzDisplay, pressure, activity.customView) { activity.applyWindowPreferences() }
     LaunchedEffect(engine.notice) { engine.notice?.let { snackbar.showSnackbar(it); engine.clearNotice() } }
     LaunchedEffect(engine.appliedNetworkRoute) { activity.networkDiagnostics.cancel("route_changed") }
@@ -125,7 +151,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Box(Modifier.fillMaxSize().then(if (!activity.gaming) Modifier.safeDrawingPadding() else Modifier)) {
                 Column(Modifier.fillMaxSize()) {
-                    if (!activity.gaming && tablet) TabStrip(engine, th, reducedEffects, onLongPress = { tabMenu = it }, onAdd = { newTab = true })
+                    if (!activity.gaming && tablet) TabStrip(engine, th, reducedEffects, onLongPress = { tabMenu = it }, onAdd = { newTabUrl = WOLVESVILLE_URL; newTabGame = true; newTab = true })
                     if (!activity.gaming && tablet) AddressBar(engine, th, onLibrary = { panel = "games" }, onMenu = { panel = "menu" }, onGaming = { activity.gaming = true }, onSplit = { splitPicker = true })
                     if (!engine.networkAvailable && !activity.gaming) Text(t("Offline · existing games may disconnect", "ออฟไลน์ · เกมอาจขาดการเชื่อมต่อ"), Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.errorContainer).padding(6.dp), fontSize = 12.sp)
                     if (!engine.networkReady && !activity.gaming) Text(t("Network configuration is not ready · tap to review", "การตั้งค่าเครือข่ายยังไม่พร้อม · แตะเพื่อตรวจสอบ"),
@@ -134,7 +160,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                         SplitContent(engine, visible, th, activity.gaming, onChoose = { chooserSlot = it }, onExpand = { engine.setVisibleTabs(listOf(it)) })
                     }
                     if (!activity.gaming && !tablet) {
-                        TabStrip(engine, th, reducedEffects, onLongPress = { tabMenu = it }, onAdd = { newTab = true })
+                        TabStrip(engine, th, reducedEffects, onLongPress = { tabMenu = it }, onAdd = { newTabUrl = WOLVESVILLE_URL; newTabGame = true; newTab = true })
                         AddressBar(engine, th, onLibrary = { panel = "games" }, onMenu = { panel = "menu" }, onGaming = { activity.gaming = true }, onSplit = { splitPicker = true })
                     }
                 }
@@ -167,7 +193,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                     "profiles" -> ProfilesPanel(engine, th, onConfirm = { text, action -> confirm = text to action })
                     "performance" -> PerformancePanel(engine, diagnostics, th)
                     "network" -> NetworkPanel(activity, engine, th)
-                    "games" -> GamesPanel(engine, th, onOpen = { url -> engine.addTab(url, selected?.profileId ?: DEFAULT_PROFILE, isGame = true); panel = null })
+                    "games" -> GamesPanel(engine, th, onOpen = { url -> openIndependent(url, isGame = true); panel = null })
                     else -> Column(Modifier.verticalScroll(rememberScrollState())) {
                         Text(t("Space for your next game.", "พื้นที่สำหรับเกมถัดไปของคุณ"), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 12.dp))
                         MenuRow(Icons.Default.SportsEsports, t("Games & favorites", "เกมและรายการโปรด")) { panel = "games" }
@@ -176,7 +202,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                         MenuRow(Icons.Default.Speed, t("Performance monitor", "ตรวจประสิทธิภาพ")) { panel = "performance" }
                         MenuRow(Icons.Default.Wifi, t("Network & connection checks", "เครือข่ายและตรวจการเชื่อมต่อ")) { panel = "network" }
                         MenuRow(Icons.Default.Settings, t("Settings & updates", "ตั้งค่าและอัปเดต")) { panel = "settings" }
-                        MenuRow(Icons.Default.Science, t("Open local test lab", "เปิดเว็บทดสอบในเครื่อง")) { engine.addTab(TEST_URL, selected?.profileId ?: DEFAULT_PROFILE); panel = null }
+                        MenuRow(Icons.Default.Science, t("Open local test lab", "เปิดเว็บทดสอบในเครื่อง")) { openIndependent(TEST_URL, isGame = false); panel = null }
                         Text("v${BuildConfig.VERSION_NAME} · Android WebView", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 16.dp))
                     }
                 }
@@ -185,10 +211,11 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
         }
 
         tabMenu?.let { id -> engine.tab(id)?.let { tab ->
-            AlertDialog(onDismissRequest = { tabMenu = null }, title = { Text(tab.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            AlertDialog(onDismissRequest = { tabMenu = null }, title = { Text(tab.displayTitle, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 text = { Column(Modifier.verticalScroll(rememberScrollState())) {
                     Text("${engine.profiles.find { it.id == tab.profileId }?.name ?: tab.profileId} · ${tab.state}", fontSize = 12.sp)
-                    MenuRow(Icons.Default.ContentCopy, t("Duplicate tab", "ทำสำเนาแท็บ")) { engine.duplicateTab(id); tabMenu = null }
+                    MenuRow(Icons.Default.Edit, t("Rename tab", "ตั้งชื่อแท็บ")) { tabName = tab.userTitle.orEmpty(); renamingTab = id; tabMenu = null }
+                    MenuRow(Icons.Default.ContentCopy, t("Duplicate into a new profile", "ทำสำเนาในโปรไฟล์ใหม่"), enabled = engine.multiProfileSupported) { engine.duplicateTab(id); tabMenu = null }
                     MenuRow(Icons.Default.PushPin, if (tab.pinned) t("Unpin", "เลิกปักหมุด") else t("Pin tab", "ปักหมุด")) { engine.togglePin(id); tabMenu = null }
                     MenuRow(Icons.Default.SportsEsports, if (tab.isGame) t("Game session protected", "ป้องกันเซสชันเกมอยู่") else t("Protect as a game tab", "ตั้งเป็นแท็บเกม")) {
                         tabMenu = null
@@ -210,16 +237,26 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
         activity.closeRequested?.let { id ->
             LaunchedEffect(id) { if (engine.closeTab(id)) activity.closeRequested = null }
             if (engine.tab(id) != null) AlertDialog(onDismissRequest = { activity.closeRequested = null }, title = { Text(t("Close this game tab?", "ปิดแท็บเกมนี้หรือไม่?")) },
-                text = { Text(t("Your session may disconnect. Profile cookies will remain.", "การเชื่อมต่อเกมอาจสิ้นสุด คุกกี้ของโปรไฟล์ยังคงอยู่")) },
+                text = { Text(t("The live connection will close. Profile data and the saved website remain available in Profiles → Open profile. Closing a tab does not erase its profile.", "การเชื่อมต่อปัจจุบันจะปิด ข้อมูลโปรไฟล์และเว็บไซต์ที่บันทึกยังเปิดคืนได้จาก โปรไฟล์ → เปิดโปรไฟล์ การปิดแท็บไม่ลบข้อมูลโปรไฟล์")) },
                 confirmButton = { TextButton(onClick = { engine.closeTab(id, true); activity.closeRequested = null }) { Text(t("Close tab", "ปิดแท็บ")) } },
                 dismissButton = { TextButton(onClick = { activity.closeRequested = null }) { Text(t("Keep playing", "เล่นต่อ")) } })
         }
-        if (newTab) NewTabDialog(engine, th, onDismiss = { newTab = false })
+        if (newTab) NewTabDialog(engine, th, newTabUrl, newTabGame, onDismiss = { newTab = false })
+        renamingTab?.let { id ->
+            AlertDialog(onDismissRequest = { renamingTab = null }, title = { Text(t("Rename tab", "ตั้งชื่อแท็บ")) },
+                text = { Column {
+                    OutlinedTextField(tabName, { tabName = it.take(120) }, singleLine = true,
+                        label = { Text(t("Tab name", "ชื่อแท็บ")) }, modifier = Modifier.fillMaxWidth())
+                    Text(t("Leave blank to use the website title. This name does not change your website account or profile.", "เว้นว่างเพื่อใช้ชื่อจากเว็บไซต์ ชื่อนี้ไม่เปลี่ยนบัญชีเว็บไซต์หรือโปรไฟล์"), fontSize = 12.sp)
+                } },
+                confirmButton = { TextButton(onClick = { if (engine.renameTab(id, tabName)) renamingTab = null }) { Text(t("Save", "บันทึก")) } },
+                dismissButton = { TextButton(onClick = { renamingTab = null }) { Text(t("Cancel", "ยกเลิก")) } })
+        }
         if (splitPicker) SplitPicker(engine, tablet, activity, th, onDismiss = { splitPicker = false })
         chooserSlot?.let { slot ->
             AlertDialog(onDismissRequest = { chooserSlot = null }, title = { Text(t("Choose a tab", "เลือกแท็บ")) }, text = {
                 LazyColumn { items(engine.tabs, key = { it.id }) { tab ->
-                    ListItem(headlineContent = { Text(tab.title) }, supportingContent = { Text(engine.profiles.find { it.id == tab.profileId }?.name ?: tab.profileId) }, modifier = Modifier.clickable {
+                    ListItem(headlineContent = { Text(tab.displayTitle) }, supportingContent = { Text(engine.profiles.find { it.id == tab.profileId }?.name ?: tab.profileId) }, modifier = Modifier.clickable {
                         val ids = engine.visibleIds.toMutableList()
                         val other = ids.indexOf(tab.id)
                         if (other >= 0 && other != slot) { val previous = ids.getOrNull(slot); if (previous != null) ids[other] = previous }
@@ -231,7 +268,8 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
         }
         profilePicker?.let { id -> AlertDialog(onDismissRequest = { profilePicker = null }, title = { Text(t("Choose profile", "เลือกโปรไฟล์")) },
             text = { Column { Text(t("Changing the profile reloads this tab in the chosen session.", "การเปลี่ยนโปรไฟล์จะโหลดแท็บใหม่ในเซสชันที่เลือก")); engine.profiles.forEach { profile ->
-                TextButton(onClick = { profilePicker = null; confirm = t("Reload this tab in ${profile.name}?", "โหลดแท็บนี้ใหม่ในโปรไฟล์ ${profile.name} หรือไม่?") to { engine.assignProfile(id, profile.id) } }, enabled = profile.id == DEFAULT_PROFILE || engine.multiProfileSupported) { Text(profile.name) }
+                TextButton(onClick = { profilePicker = null; confirm = t("Reload this tab in ${profile.name}? Tabs in this profile share website accounts and data.", "โหลดแท็บนี้ใหม่ในโปรไฟล์ ${profile.name} หรือไม่? แท็บในโปรไฟล์นี้ใช้บัญชีและข้อมูลเว็บไซต์ร่วมกัน") to { engine.assignProfile(id, profile.id) } },
+                    enabled = (profile.id == DEFAULT_PROFILE || engine.multiProfileSupported) && profile.id !in engine.profileOperationStates && id !in engine.pendingTabIds) { Text(profile.name) }
             } } }, confirmButton = { TextButton(onClick = { profilePicker = null }) { Text(t("Cancel", "ยกเลิก")) } }) }
         confirm?.let { (message, action) -> AlertDialog(onDismissRequest = { confirm = null }, title = { Text(t("Please confirm", "ยืนยันการดำเนินการ")) }, text = { Text(message) },
             confirmButton = { TextButton(onClick = { confirm = null; action() }) { Text(t("Continue", "ดำเนินการ")) } }, dismissButton = { TextButton(onClick = { confirm = null }) { Text(t("Cancel", "ยกเลิก")) } }) }
@@ -252,7 +290,7 @@ private fun TabStrip(engine: BrowserEngine, th: Boolean, reducedEffects: Boolean
                     Spacer(Modifier.width(6.dp))
                     if (tab.pinned) Icon(Icons.Default.PushPin, if (th) "ปักหมุด" else "Pinned", Modifier.size(12.dp))
                     Column(Modifier.weight(1f, fill = false)) {
-                        Text(tab.title.ifEmpty { "Wut" }, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(tab.displayTitle.ifEmpty { "Wut" }, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(profile?.name ?: tab.profileId, fontSize = 9.sp, lineHeight = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                     }
                     if (tab.progress in 1..99) {
@@ -349,9 +387,14 @@ private fun SplitContent(engine: BrowserEngine, ids: List<String>, th: Boolean, 
 @Composable private fun WebPane(engine: BrowserEngine, id: String, th: Boolean, header: Boolean, modifier: Modifier, onChoose: () -> Unit, onExpand: () -> Unit) {
     val tab = engine.tab(id) ?: return
     val active = engine.selectedId == id
+    val pending = id in engine.pendingTabIds
+    val failedSave = id in engine.failedPendingTabIds
+    val operation = engine.profileOperationStates[tab.profileId]
+    val profileSupported = engine.profiles.any { it.id == tab.profileId } &&
+        (tab.profileId == DEFAULT_PROFILE || engine.multiProfileSupported)
     Column(modifier.then(if (header) Modifier.border(1.dp, if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant) else Modifier)) {
         if (header) Row(Modifier.fillMaxWidth().height(32.dp).background(MaterialTheme.colorScheme.surface).clickable { engine.selectTab(id) }, verticalAlignment = Alignment.CenterVertically) {
-            Text(tab.title, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 8.dp))
+            Text(tab.displayTitle, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 8.dp))
             IconButton(onClick = onChoose, Modifier.size(30.dp)) { Icon(Icons.Default.SwapHoriz, if (th) "เลือกแท็บ" else "Choose tab", Modifier.size(17.dp)) }
             IconButton(onClick = onExpand, Modifier.size(30.dp)) { Icon(Icons.Default.OpenInFull, if (th) "ขยาย" else "Expand", Modifier.size(16.dp)) }
         }
@@ -366,20 +409,32 @@ private fun SplitContent(engine: BrowserEngine, ids: List<String>, th: Boolean, 
                     view.setOnTouchListener { _, event -> if (event.actionMasked == MotionEvent.ACTION_DOWN && engine.selectedId != id) engine.selectTab(id); false }
                 } else if (view == null) frame.removeAllViews()
             }, onRelease = { frame -> frame.removeAllViews() })
-            if (tab.state == TabLifecycle.Unloaded && tab.error == null) Surface(Modifier.align(Alignment.Center).padding(20.dp), shape = RoundedCornerShape(16.dp)) {
+            if (operation != null) Surface(Modifier.align(Alignment.Center).padding(20.dp), shape = RoundedCornerShape(16.dp)) {
+                Column(Modifier.padding(20.dp)) {
+                    Text(operation.profileName, fontWeight = FontWeight.SemiBold)
+                    ProfileOperationNotice(engine, operation, th)
+                }
+            } else if (pending || (tab.state == TabLifecycle.Unloaded && tab.error == null)) Surface(Modifier.align(Alignment.Center).padding(20.dp), shape = RoundedCornerShape(16.dp)) {
                 Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Icon(Icons.Default.Memory, null, Modifier.size(32.dp), tint = MaterialTheme.colorScheme.primary)
-                    Text(if (id in engine.restoringTabIds) { if (th) "กำลังกู้คืนแท็บ…" else "Restoring tab…" }
+                    Text(if (failedSave) { if (th) "ยังบันทึกโปรไฟล์ของแท็บไม่สำเร็จ" else "The tab's profile could not be saved" }
+                        else if (pending) { if (th) "กำลังบันทึกโปรไฟล์ของแท็บ…" else "Saving the tab's profile…" }
+                        else if (id in engine.restoringTabIds) { if (th) "กำลังกู้คืนแท็บ…" else "Restoring tab…" }
                         else if (th) "แท็บนี้ยังไม่ใช้ WebView" else "This tab has no resident WebView", fontWeight = FontWeight.SemiBold)
-                    Text(if (!engine.networkReady) { if (th) "เปิดเมนูเครือข่ายเพื่อตรวจการตั้งค่าก่อนโหลด" else "Review Network settings before loading." }
+                    Text(if (pending) { if (th) "ต้องบันทึกความสัมพันธ์ของแท็บกับโปรไฟล์ให้สำเร็จก่อนเปิดเว็บไซต์" else "The tab and its profile must be saved before the website can open." }
+                        else if (!profileSupported) { if (th) "โปรไฟล์นี้ต้องใช้ WebView ที่รองรับ Multi-Profile ข้อมูลเดิมยังเก็บอยู่" else "This profile needs a WebView with Multi-Profile support. Its existing data is retained." }
+                        else if (!engine.networkReady) { if (th) "เปิดเมนูเครือข่ายเพื่อตรวจการตั้งค่าก่อนโหลด" else "Review Network settings before loading." }
                         else engine.deferredTabs[id]?.let { resourceReason(it, th) } ?: if (th) "เก็บรายการแท็บไว้แล้ว กดโหลดเมื่อพร้อม" else "The tab is saved. Load it when ready.", fontSize = 12.sp, modifier = Modifier.padding(vertical = 12.dp))
-                    Button(onClick = { engine.loadDeferredTab(id) }, enabled = engine.networkReady && id !in engine.restoringTabIds) { Text(if (th) "โหลดแท็บนี้" else "Load this tab") }
+                    Button(onClick = { engine.loadDeferredTab(id) }, enabled = profileSupported &&
+                        (failedSave || (!pending && engine.networkReady && id !in engine.restoringTabIds))) {
+                        Text(if (failedSave) { if (th) "ลองบันทึกแท็บอีกครั้ง" else "Retry saving tab" } else if (th) "โหลดแท็บนี้" else "Load this tab")
+                    }
                 }
             }
-            if (tab.state == TabLifecycle.Disconnected || tab.error != null) Surface(Modifier.align(Alignment.TopCenter).padding(8.dp), shape = RoundedCornerShape(12.dp), tonalElevation = if (engine.resourceGuidance.reduceBrowserEffects) 0.dp else 6.dp) {
+            if (!pending && operation == null && (tab.state == TabLifecycle.Disconnected || tab.error != null)) Surface(Modifier.align(Alignment.TopCenter).padding(8.dp), shape = RoundedCornerShape(12.dp), tonalElevation = if (engine.resourceGuidance.reduceBrowserEffects) 0.dp else 6.dp) {
                 Column(Modifier.padding(12.dp)) {
                     Text(tab.error ?: if (th) "การเชื่อมต่อมีปัญหา" else "Disconnected", fontSize = 12.sp)
-                    TextButton(onClick = { engine.recoverTab(id) }) { Text(if (th) "ลองใหม่ / กู้คืน" else "Retry / recover") }
+                    TextButton(onClick = { engine.recoverTab(id) }, enabled = profileSupported && engine.networkReady) { Text(if (th) "ลองใหม่ / กู้คืน" else "Retry / recover") }
                 }
             }
         }
@@ -406,22 +461,47 @@ private fun SplitContent(engine: BrowserEngine, ids: List<String>, th: Boolean, 
     }
 }
 
-@Composable private fun NewTabDialog(engine: BrowserEngine, th: Boolean, onDismiss: () -> Unit) {
-    var url by remember { mutableStateOf(WOLVESVILLE_URL) }
-    var profile by remember { mutableStateOf(engine.tab(engine.selectedId)?.profileId ?: DEFAULT_PROFILE) }
-    var game by remember { mutableStateOf(true) }
+@Composable private fun NewTabDialog(engine: BrowserEngine, th: Boolean, initialUrl: String, initialGame: Boolean, onDismiss: () -> Unit) {
+    fun t(en: String, thai: String) = if (th) thai else en
+    var url by remember { mutableStateOf(initialUrl) }
+    var profile by remember { mutableStateOf<String?>(null) }
+    var game by remember { mutableStateOf(initialGame) }
     var background by remember { mutableStateOf(false) }
-    AlertDialog(onDismissRequest = onDismiss, title = { Text(if (th) "แท็บใหม่" else "New tab") }, text = { Column(Modifier.verticalScroll(rememberScrollState())) {
-        OutlinedTextField(url, { url=it }, label = { Text("HTTPS URL") }, singleLine=true, keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Uri))
-        Toggle(if (th) "แท็บเกม · ป้องกันการพักอัตโนมัติ" else "Game tab · protect from automatic suspension", game) { game = it }
-        Toggle(if (th) "เพิ่มรายการไว้ก่อน ยังไม่โหลด" else "Add to tab list without loading", background) { background = it }
+    val validUrl = UrlPolicy.normalize(url) != null
+    val profileAvailable = profile?.let { id ->
+        engine.profiles.any { it.id == id } && id !in engine.clearingProfileIds &&
+            id !in engine.pendingProfileDeletionIds && (id == DEFAULT_PROFILE || engine.multiProfileSupported)
+    } ?: engine.multiProfileSupported
+    AlertDialog(onDismissRequest = onDismiss, title = { Text(t("New tab", "แท็บใหม่")) }, text = { Column(Modifier.verticalScroll(rememberScrollState())) {
+        OutlinedTextField(url, { url = it }, label = { Text("HTTPS URL") }, singleLine = true,
+            isError = !validUrl, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri))
+        Toggle(t("Game tab · protect from automatic suspension", "แท็บเกม · ป้องกันการพักอัตโนมัติ"), game) { game = it }
+        Toggle(t("Add to tab list without loading", "เพิ่มรายการไว้ก่อน ยังไม่โหลด"), background) { background = it }
         Spacer(Modifier.height(10.dp))
-        Text(if (th) "โปรไฟล์" else "Profile", fontSize=12.sp)
-        engine.profiles.forEach { p -> Row(Modifier.fillMaxWidth().clickable(enabled=p.id==DEFAULT_PROFILE||engine.multiProfileSupported) {profile=p.id}, verticalAlignment=Alignment.CenterVertically) {
-            RadioButton(profile==p.id,{profile=p.id},enabled=p.id==DEFAULT_PROFILE||engine.multiProfileSupported); Text(p.name)
-        } }
-        engine.favorites.take(5).forEach { favorite -> TextButton(onClick={url=favorite.url}) { Text(favorite.name) } }
-    } }, confirmButton = { TextButton(onClick = { if(UrlPolicy.normalize(url)!=null) {engine.addTab(url,profile,isGame=game,select=!background);onDismiss()} }) { Text(if(th) "เปิด" else "Open") } }, dismissButton = { TextButton(onClick=onDismiss) { Text(if(th) "ยกเลิก" else "Cancel") } })
+        Text(t("Profile", "โปรไฟล์"), fontWeight = FontWeight.SemiBold)
+        Row(Modifier.fillMaxWidth().clickable(enabled = engine.multiProfileSupported) { profile = null }, verticalAlignment = Alignment.CenterVertically) {
+            RadioButton(profile == null, { profile = null }, enabled = engine.multiProfileSupported)
+            Text(t("New independent profile · default", "โปรไฟล์อิสระใหม่ · ค่าเริ่มต้น"))
+        }
+        Text(if (engine.multiProfileSupported)
+            t("The new profile starts with its own website data. You can rename or reopen it from Profiles.", "โปรไฟล์ใหม่มีข้อมูลเว็บไซต์ของตัวเอง ตั้งชื่อหรือเปิดคืนได้จากเมนูโปรไฟล์")
+        else t("This WebView cannot create independent profiles. To continue, explicitly select Default below; its tabs share website accounts and data.", "WebView รุ่นนี้สร้างโปรไฟล์อิสระไม่ได้ หากต้องการเปิดแท็บ ให้เลือก Default ด้านล่างโดยตรง แท็บใน Default ใช้บัญชีและข้อมูลเว็บไซต์ร่วมกัน"), fontSize = 12.sp)
+        Text(t("Reuse an existing profile", "ใช้โปรไฟล์เดิมร่วมกัน"), fontSize = 12.sp, modifier = Modifier.padding(top = 12.dp))
+        engine.profiles.forEach { p ->
+            val available = p.id !in engine.clearingProfileIds && p.id !in engine.pendingProfileDeletionIds &&
+                (p.id == DEFAULT_PROFILE || engine.multiProfileSupported)
+            Row(Modifier.fillMaxWidth().clickable(enabled = available) { profile = p.id }, verticalAlignment = Alignment.CenterVertically) {
+                RadioButton(profile == p.id, { profile = p.id }, enabled = available)
+                Text(p.name)
+            }
+        }
+        if (profile != null) Text(t("Tabs in this profile share cookies, logins and website data. Clearing the profile affects all of them.", "แท็บในโปรไฟล์นี้ใช้คุกกี้ บัญชีล็อกอิน และข้อมูลเว็บไซต์ร่วมกัน การล้างโปรไฟล์มีผลต่อทุกแท็บที่ใช้โปรไฟล์นี้"), fontSize = 12.sp)
+        engine.favorites.take(5).forEach { favorite -> TextButton(onClick = { url = favorite.url; game = true }) { Text(favorite.name) } }
+    } }, confirmButton = {
+        TextButton(onClick = {
+            if (validUrl && profileAvailable && engine.addTab(url, profile, isGame = game, select = !background).isNotBlank()) onDismiss()
+        }, enabled = validUrl && profileAvailable) { Text(t("Open", "เปิด")) }
+    }, dismissButton = { TextButton(onClick = onDismiss) { Text(t("Cancel", "ยกเลิก")) } })
 }
 
 @Composable private fun SplitPicker(engine: BrowserEngine, tablet: Boolean, activity: MainActivity, th: Boolean, onDismiss: () -> Unit) {
@@ -435,7 +515,7 @@ private fun SplitContent(engine: BrowserEngine, ids: List<String>, th: Boolean, 
         Text(if(th) "แนะนำขณะนี้ $limit ช่องตาม RAM และความร้อน · 4 ช่องต้องใช้จอใหญ่" else "Current resource guidance: $limit panes. Four panes also require a large screen.",fontSize=11.sp)
         Text(if(th) "เลือก $count แท็บ · ลากตัวแบ่งเพื่อปรับขนาด" else "Choose $count tabs · drag dividers to resize",fontSize=12.sp,modifier=Modifier.padding(vertical=8.dp))
         LazyColumn(Modifier.heightIn(max=280.dp)) {items(engine.tabs,key={it.id}) {tab -> Row(Modifier.fillMaxWidth().clickable {chosen=if(tab.id in chosen)chosen-tab.id else (chosen+tab.id).takeLast(count)},verticalAlignment=Alignment.CenterVertically) {
-            Checkbox(tab.id in chosen,{chosen=if(tab.id in chosen)chosen-tab.id else (chosen+tab.id).takeLast(count)});Text(tab.title,maxLines=1,overflow=TextOverflow.Ellipsis)
+            Checkbox(tab.id in chosen,{chosen=if(tab.id in chosen)chosen-tab.id else (chosen+tab.id).takeLast(count)});Text(tab.displayTitle,maxLines=1,overflow=TextOverflow.Ellipsis)
         } } }
     }},confirmButton={TextButton(onClick={engine.setVisibleTabs(chosen.take(count));onDismiss()},enabled=chosen.size>=count) {Text(if(th) "แสดง" else "Show")}},dismissButton={TextButton(onClick=onDismiss){Text(if(th) "ยกเลิก" else "Cancel")}})
 }
@@ -459,20 +539,106 @@ private fun SplitContent(engine: BrowserEngine, ids: List<String>, th: Boolean, 
 }
 
 @Composable private fun ProfilesPanel(engine: BrowserEngine, th: Boolean, onConfirm: (String,()->Unit)->Unit) {
-    var name by remember {mutableStateOf("")}
-    var editing by remember {mutableStateOf<String?>(null)}
-    var color by remember {mutableLongStateOf(0xFF8576FF)}
-    Column(Modifier.verticalScroll(rememberScrollState())) {
-        Text(if(engine.multiProfileSupported) {if(th) "แยกข้อมูลด้วย AndroidX WebKit Multi-Profile" else "Isolated using AndroidX WebKit Multi-Profile"} else {if(th) "WebView เครื่องนี้ไม่รองรับการแยกโปรไฟล์ ใช้ได้เฉพาะ Default กรุณาอัปเดต Android System WebView" else "This WebView cannot isolate profiles. Only Default is available. Update Android System WebView."},fontSize=12.sp,color=MaterialTheme.colorScheme.secondary)
-        engine.profiles.forEach{profile ->
-            Row(Modifier.fillMaxWidth().padding(top=14.dp),verticalAlignment=Alignment.CenterVertically){Box(Modifier.size(12.dp).background(Color(profile.colorArgb),CircleShape));Spacer(Modifier.width(10.dp));Text(profile.name,Modifier.weight(1f));IconButton(onClick={editing=profile.id;name=profile.name}){Icon(Icons.Default.Edit,if(th) "เปลี่ยนชื่อ" else "Rename",Modifier.size(18.dp))}}
-            Row { TextButton(onClick={onConfirm(if(th) "ล้างข้อมูลโปรไฟล์ ${profile.name}? คุณจะออกจากระบบในโปรไฟล์นี้" else "Clear ${profile.name}? You will be signed out of this profile."){engine.clearProfile(profile.id)}},enabled=engine.clearDataSupported){Text(if(th) "ล้างข้อมูล" else "Clear data")};if(profile.id!=DEFAULT_PROFILE) TextButton(onClick={onConfirm(if(th) "ลบโปรไฟล์ ${profile.name} และแท็บทั้งหมดของโปรไฟล์นี้?" else "Delete ${profile.name} and all its tabs?"){engine.deleteProfile(profile.id)}}){Text(if(th) "ลบโปรไฟล์" else "Delete profile")} }
+    fun t(en: String, thai: String) = if (th) thai else en
+    var name by remember { mutableStateOf("") }
+    var editing by remember { mutableStateOf<String?>(null) }
+    var color by remember { mutableLongStateOf(0xFF8576FF) }
+    val operations = engine.profileOperationStates
+    LazyColumn {
+        item {
+            Text(if (engine.multiProfileSupported)
+                t("New tabs get an independent profile by default. Tabs that you explicitly open in the same profile share its logins and website data.", "แท็บใหม่ใช้โปรไฟล์อิสระเป็นค่าเริ่มต้น แท็บที่คุณเลือกเปิดในโปรไฟล์เดียวกันจะใช้บัญชีและข้อมูลเว็บไซต์ร่วมกัน")
+            else t("This WebView cannot isolate profiles. Only shared Default is available. Update Android System WebView to use independent profiles.", "WebView เครื่องนี้แยกโปรไฟล์ไม่ได้ ใช้ได้เฉพาะ Default ที่แชร์ข้อมูล อัปเดต Android System WebView เพื่อใช้งานโปรไฟล์อิสระ"),
+                fontSize = 12.sp, color = MaterialTheme.colorScheme.secondary)
+            Text(t("Closing a tab keeps its profile. Open a retained profile here to return to its saved website. A page's temporary state and live connection may need to start again.", "การปิดแท็บเก็บโปรไฟล์ไว้ เปิดโปรไฟล์คืนที่นี่เพื่อกลับไปยังเว็บไซต์ที่บันทึก สถานะชั่วคราวในหน้าเว็บและการเชื่อมต่ออาจต้องเริ่มใหม่"),
+                fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
         }
-        if(!engine.clearDataSupported) Text(if(th) "WebView รุ่นนี้ยังไม่มี API ล้างข้อมูลโปรไฟล์อย่างครบถ้วน จึงปิดปุ่มล้างไว้" else "Complete profile clearing is unavailable on this WebView; clearing is disabled.",fontSize=11.sp)
-        HorizontalDivider(Modifier.padding(vertical=12.dp))
-        OutlinedTextField(name,{name=it},label={Text(if(editing!=null){if(th) "ชื่อใหม่" else "New name"}else{if(th) "ชื่อโปรไฟล์ใหม่" else "New profile name"})},modifier=Modifier.fillMaxWidth())
-        Row(horizontalArrangement=Arrangement.spacedBy(12.dp),modifier=Modifier.padding(vertical=12.dp)){ listOf(0xFF8576FF,0xFF38BEA7,0xFFEE9A51,0xFFE57FA7,0xFF60A5FA).forEach{c-> Box(Modifier.size(28.dp).border(if(color==c)3.dp else 0.dp,MaterialTheme.colorScheme.onSurface,CircleShape).padding(4.dp).background(Color(c),CircleShape).clickable{color=c})} }
-        Button(onClick={if(editing!=null)engine.renameProfile(editing!!,name)else engine.createProfile(name,color);name="";editing=null},enabled=name.isNotBlank()&&(editing!=null||engine.multiProfileSupported)){Text(if(editing!=null){if(th) "บันทึก" else "Save"}else{if(th) "สร้างโปรไฟล์" else "Create profile"})}
+        items(engine.profiles, key = { it.id }) { profile ->
+            val operation = operations[profile.id]
+            val supported = profile.id == DEFAULT_PROFILE || engine.multiProfileSupported
+            val openCount = engine.tabs.count { it.profileId == profile.id }
+            Card(Modifier.fillMaxWidth().padding(top = 12.dp)) {
+                Column(Modifier.padding(12.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(12.dp).background(Color(profile.colorArgb), CircleShape))
+                        Spacer(Modifier.width(10.dp))
+                        Text(profile.name, Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+                        IconButton(onClick = { editing = profile.id; name = profile.name }, enabled = operation == null) {
+                            Icon(Icons.Default.Edit, t("Rename", "เปลี่ยนชื่อ"), Modifier.size(18.dp))
+                        }
+                    }
+                    Text(t("$openCount open tabs", "เปิดอยู่ $openCount แท็บ"), fontSize = 12.sp)
+                    Text(profile.lastUrl, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = { engine.reopenProfile(profile.id) }, enabled = supported && operation == null) {
+                            Text(if (openCount == 0) t("Open profile", "เปิดโปรไฟล์") else t("Go to tab", "ไปยังแท็บ"))
+                        }
+                        TextButton(onClick = {
+                            onConfirm(t("Clear ${profile.name}? This closes its live pages and erases this profile's cookies, logins, website storage, caches and service workers. All tabs using this profile are affected.",
+                                "ล้างข้อมูล ${profile.name} หรือไม่? หน้าเว็บที่กำลังทำงานจะปิด และลบคุกกี้ บัญชีล็อกอิน ข้อมูลเว็บไซต์ แคช และ Service Worker ของโปรไฟล์นี้ ทุกแท็บที่ใช้โปรไฟล์นี้ได้รับผลด้วย")) { engine.clearProfile(profile.id) }
+                        }, enabled = supported && engine.clearDataSupported && operation == null) { Text(t("Clear data", "ล้างข้อมูล")) }
+                    }
+                    if (profile.id != DEFAULT_PROFILE) TextButton(onClick = {
+                        onConfirm(t("Permanently delete ${profile.name}, its website data and all of its tabs? If WebView keeps the profile loaded, final removal waits for the next app process start.",
+                            "ลบ ${profile.name} ข้อมูลเว็บไซต์ และแท็บทั้งหมดของโปรไฟล์นี้อย่างถาวรหรือไม่? หาก WebView ยังเก็บโปรไฟล์ไว้ การลบขั้นสุดท้ายจะรอเมื่อเริ่มโปรเซสแอปใหม่")) { engine.deleteProfile(profile.id) }
+                    }, enabled = supported && operation == null) { Text(t("Delete profile", "ลบโปรไฟล์")) }
+                    operation?.let { ProfileOperationNotice(engine, it, th) }
+                }
+            }
+        }
+        items(operations.values.filter { operation -> engine.profiles.none { it.id == operation.profileId } }, key = { "operation-${it.token}" }) { operation ->
+            Card(Modifier.fillMaxWidth().padding(top = 12.dp)) {
+                Column(Modifier.padding(12.dp)) {
+                    Text(operation.profileName, fontWeight = FontWeight.SemiBold)
+                    ProfileOperationNotice(engine, operation, th)
+                }
+            }
+        }
+        item {
+            if (!engine.clearDataSupported) Text(t("Complete profile clearing is unavailable on this WebView; the Clear data button is disabled.", "WebView รุ่นนี้ยังไม่มี API ล้างข้อมูลโปรไฟล์อย่างครบถ้วน จึงปิดปุ่มล้างข้อมูลไว้"), fontSize = 11.sp, modifier = Modifier.padding(top = 12.dp))
+            HorizontalDivider(Modifier.padding(vertical = 12.dp))
+            OutlinedTextField(name, { name = it.take(120) }, label = { Text(if (editing != null) t("New name", "ชื่อใหม่") else t("New profile name", "ชื่อโปรไฟล์ใหม่")) }, modifier = Modifier.fillMaxWidth())
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(vertical = 12.dp)) {
+                listOf(0xFF8576FF, 0xFF38BEA7, 0xFFEE9A51, 0xFFE57FA7, 0xFF60A5FA).forEach { c ->
+                    Box(Modifier.size(28.dp).border(if (color == c) 3.dp else 0.dp, MaterialTheme.colorScheme.onSurface, CircleShape)
+                        .padding(4.dp).background(Color(c), CircleShape).clickable { color = c })
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = {
+                    val id = editing
+                    if (id != null) { engine.renameProfile(id, name); name = ""; editing = null }
+                    else if (engine.createProfile(name, color) != null) name = ""
+                }, enabled = name.isNotBlank() && if (editing != null) engine.profiles.any { it.id == editing } && editing !in operations else engine.multiProfileSupported) {
+                    Text(if (editing != null) t("Save", "บันทึก") else t("Create profile", "สร้างโปรไฟล์"))
+                }
+                if (editing != null) TextButton(onClick = { editing = null; name = "" }) { Text(t("Cancel", "ยกเลิก")) }
+            }
+            Spacer(Modifier.height(16.dp))
+        }
+    }
+}
+
+@Composable private fun ProfileOperationNotice(engine: BrowserEngine, operation: ProfileOperation, th: Boolean) {
+    fun t(en: String, thai: String) = if (th) thai else en
+    val message = when (operation.status) {
+        ProfileOperationStatus.SAVING -> t("Saving the profile change before continuing…", "กำลังบันทึกการเปลี่ยนแปลงโปรไฟล์ก่อนดำเนินการ…")
+        ProfileOperationStatus.CLEARING -> t("Clearing this profile's website data…", "กำลังล้างข้อมูลเว็บไซต์ของโปรไฟล์นี้…")
+        ProfileOperationStatus.FINALIZING -> t("Saving the completed operation…", "กำลังบันทึกผลการดำเนินการ…")
+        ProfileOperationStatus.PENDING_RESTART -> t("Removal is queued until the next app process start. This profile cannot be reopened while removal is pending.", "รอลบเมื่อเริ่มโปรเซสแอปครั้งถัดไป โปรไฟล์นี้เปิดคืนไม่ได้ระหว่างรอการลบ")
+        ProfileOperationStatus.UNSUPPORTED -> t("This WebView cannot finish the operation. Update Android System WebView; the profile stays blocked until cleanup finishes.", "WebView รุ่นนี้ดำเนินการต่อไม่ได้ กรุณาอัปเดต Android System WebView โปรไฟล์ยังถูกระงับการเปิดจนกว่าจะจัดการข้อมูลเสร็จ")
+        ProfileOperationStatus.FAILED -> t("The operation did not finish. Retry before using this profile again.", "การดำเนินการยังไม่เสร็จ โปรดลองใหม่ก่อนใช้งานโปรไฟล์นี้อีกครั้ง")
+    }
+    Text(message, fontSize = 12.sp, color = MaterialTheme.colorScheme.secondary, modifier = Modifier.padding(top = 8.dp))
+    operation.error?.takeIf { it.isNotBlank() }?.let { detail ->
+        Text(if (th && " / " in detail) detail.substringAfter(" / ") else detail.substringBefore(" / "), fontSize = 11.sp)
+    }
+    if (operation.status == ProfileOperationStatus.FAILED || operation.status == ProfileOperationStatus.UNSUPPORTED) {
+        TextButton(onClick = { engine.retryProfileOperation(operation.profileId) },
+            enabled = engine.multiProfileSupported && (operation.kind != ProfileOperationKind.CLEAR || engine.clearDataSupported)) {
+            Text(t("Retry profile operation", "ลองดำเนินการกับโปรไฟล์อีกครั้ง"))
+        }
     }
 }
 
@@ -518,7 +684,7 @@ private fun resourceReason(reason: String, th: Boolean): String {
     val metrics = adaptive.metrics
     val guidance = engine.resourceGuidance
     fun value(number: Double?, suffix: String) = number?.let { "%.1f%s".format(it, suffix) } ?: "—"
-    fun memory(bytes: Long?) = bytes?.let { "%.0f MB".format(it / 1048576.0) } ?: "—"
+    fun memory(bytes: Long?) = bytes?.let { "%.0f MiB".format(it / 1048576.0) } ?: "—"
     Column(Modifier.verticalScroll(rememberScrollState())) {
         Text(if (th) "การปรับอัตโนมัติ: ${pressureLabel(adaptive.pressure, true)}" else "Adaptive state: ${pressureLabel(adaptive.pressure, false)}", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
         Text(if (th) "ข้อมูลสภาพเครื่องตรวจเป็นช่วง ค่าไม่พร้อมแสดง —" else "Device conditions are sampled periodically; unavailable values show —.", fontSize = 11.sp)
@@ -530,7 +696,7 @@ private fun resourceReason(reason: String, th: Boolean): String {
         Text(if (th) "จำนวนที่แนะนำเป็นงบอ่อน: แท็บเกมและแท็บที่แสดงอยู่ยังได้รับการป้องกัน" else "The resident budget is soft: game sessions and visible tabs remain protected.", fontSize = 11.sp)
         HorizontalDivider(Modifier.padding(vertical = 10.dp))
         Text(if (th) "ค่ากระบวนการแอปหลัก ไม่รวม Renderer แยก จึงไม่ใช่ RAM หรือ CPU ของเกมแต่ละแท็บ" else "Main-app process only. Separate renderers are excluded; these are not per-game RAM or CPU measurements.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Metric("RAM · PSS", s.memoryPssKb?.let { "%.1f MB".format(it / 1024.0) } ?: "—")
+        Metric("RAM · PSS", s.memoryPssKb?.let { "%.1f MiB".format(it / 1024.0) } ?: "—")
         Metric("CPU · 1 core = 100%", value(s.cpuPercentOneCore, "%"))
         Metric(if (th) "หน่วยความจำ Java/Kotlin" else "Managed heap", memory(s.heapUsedBytes))
         Metric(if (th) "จังหวะเฟรม UI (ไม่ใช่ FPS เกม)" else "UI callback cadence (not game FPS)", value(s.uiFrameCallbacksPerSecond, " /s"))
