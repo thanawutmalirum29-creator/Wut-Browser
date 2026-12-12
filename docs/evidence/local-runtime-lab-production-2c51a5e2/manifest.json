@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "files": [
+    {
+      "path": "PROTOCOL.md",
+      "bytes": 2619,
+      "sha256": "27f42ee4db7a5278825e3b36043a732dc6d6b6072f36f353ed5a28f9d55cb973"
+    },
+    {
+      "path": "dashboard-build-receipt.json",
+      "bytes": 1449,
+      "sha256": "3c2200cd9162e7809161f9547fc419fee1b1502d4210b91c9a766c5c33f0a894"
+    },
+    {
+      "path": "handoff.json",
+      "bytes": 1364,
+      "sha256": "b9c7a680dea7b9280f92c559416a96219ecaf48184463fd99ac3b6551dad8dce"
+    },
+    {
+      "path": "main-web-all-artifacts-verified.json",
+      "bytes": 424364,
+      "sha256": "1d35c60f83df3d8ad9effd2119b7f5447349c7d7536725b1c8ce0c14240a35c1"
+    },
+    {
+      "path": "normalized-deployment-proof.json",
+      "bytes": 532,
+      "sha256": "e5ded43422e0e5b8958a0cbc3d520fc5e4a9bb6fca05d502c0d4a90fc3baf02f"
+    },
+    {
+      "path": "production-http-report.json",
+      "bytes": 57871,
+      "sha256": "b8ba84b51a722efd82491b731e8aea631002c6750fe137136d083037a33b08ef"
+    },
+    {
+      "path": "run.mjs",
+      "bytes": 10206,
+      "sha256": "82c52382705e504f99356253e21c4ca2c717f939bebc215e27f6cc4746f0fcd9"
+    },
+    {
+      "path": "source-peer-review.json",
+      "bytes": 2329,
+      "sha256": "622a78382a20959004d42ea21c8890ed63a672a0575790934b76c658bed93797"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "status": "passed-http-rebind",
+  "releaseGate": "blocked-by-prototype-Firefox-timer-observation; not all main gates passed",
+  "head": "2d9dabc634dfcd874fd41adb04b5b62dfb77144f",
+  "mainWebRun": 49029707265,
+  "mainPrototypeRun": 49029707300,
+  "build": "f1a18ac265fb3e88b4ef7626",
+  "closure": "62e7a3003097312cd1a949e0",
+  "deploymentId": "2c51a5e2-2b99-465c-89fa-33f139e88630",
+  "primary": "https://wut-browser-web.pages.dev/",
+  "immutable": "https://2c51a5e2.wut-browser-web.pages.dev/",
+  "measured": {
+    "independentMainArtifactFiles": 54,
+    "primaryHttpAssets": 53,
+    "immutableHttpAssets": 3,
+    "headers": 7,
+    "assertions": 297,
+    "strictTls": true,
+    "browserLaunched": false
+  },
+  "earlierFunctionalProof": {
+    "preview": "https://aa3ae431.wut-browser-web.pages.dev/",
+    "assertions": 303,
+    "sha256": "dd359914846e10f83cd9a8c275ce7f26bab510ed273948ebdb8f244cb35c4fde",
+    "repeatedHere": false
+  },
+  "limits": [
+    "HTTP/static/header/source rebinding only",
+    "No new browser, physical iOS, login, offline, migration or duration qualification",
+    "Separate supplied GitHub and observed Cloudflare provenance; exact bytes alone do not establish deployment metadata"
+  ],
+  "files": "manifest.json retains every included original byte hash; no browser profile, credential, token or game account data"
+}

@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "reviewer": "runtime_adaptive_integration",
+  "reviewedAtUtc": "2026-12-12T21:42:47.214030+00:00",
+  "status": "accepted-read-only",
+  "scope": "Complete source review of the prepared Production byte/header rebind harness. No HTTP requests, browser launch, script execution or independent deployment authentication performed by this reviewer.",
+  "source": {
+    "path": "/workspace/scratch/42faeb953c7a/web-test-tools/lab-production-rebind/run.mjs",
+    "bytes": 10206,
+    "sha256": "82c52382705e504f99356253e21c4ca2c717f939bebc215e27f6cc4746f0fcd9"
+  },
+  "observations": [
+    "Requires passed exact-main CI receipt with completed/success status, five jobs, five verified artifacts, 54 matching distribution files and at least 37 verified raw suite reports; actual observed Production head must equal that CI head.",
+    "Requires exact preserved root-observed deployment evidence bytes, explicit main/Production environment, expected owned primary origin and immutable deployment origin. These supplied upstream observations remain separate evidence, not inferred from HTTP bytes.",
+    "Reads the exact previously reviewed Preview303 receipt by SHA and requires the complete actual CI distribution to equal its 54-file inventory both before and after HTTP checks; symlink entries are rejected.",
+    "Fetches all 53 distinct previously qualified primary routes with normal TLS validation, redirect rejection, omitted credentials and bounded per-request AbortSignal; checks actual status, size and SHA plus root/Lab security headers, SW/manifest revalidation and WASM MIME.",
+    "Reads three actual immutable-deployment resources as additional shell binding; does not mislabel those three as a full immutable-origin functional or 53-file check.",
+    "Preserves status/error/partial HTTP rows in a fresh output directory; verifies input receipt/proof unchanged at finish. Explicitly does not rerun or newly claim prior303 browser, authentication, physical-device, offline, update or duration results."
+  ],
+  "limits": [
+    "Input CI and deployment observation authenticity must be independently established by their owning reviewers; this harness binds their supplied receipts and exact bytes.",
+    "No browser or HTTP execution was performed during this peer review."
+  ],
+  "blockingFindings": []
+}
