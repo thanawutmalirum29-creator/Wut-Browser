@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "status": "failed-preflight-before-any-http",
+  "harnessSha256": "6f01a6855550f6e9ea9f94add3758d0a6def7187eeb09f7b847c527356e8269d",
+  "originalRawSha256": "96ff760babab875e9f647c5e92219c13c7a0c39e2856778c869b6ec866090e78",
+  "error": "AssertionError: assert(original.headerChecks.every(value => value.expected === value.actual))",
+  "cause": "The two cache-control report entries use expectedToken:no-cache rather than expected. Their original actual values are no-cache. The uniform field check was wrong; five security entries correctly use expected.",
+  "httpRequestsIssued": 0,
+  "evidenceModified": false,
+  "fixScope": "Validate all five expected values exactly and the two named no-cache tokens with the original token assertion; no response or security requirement changes."
+}

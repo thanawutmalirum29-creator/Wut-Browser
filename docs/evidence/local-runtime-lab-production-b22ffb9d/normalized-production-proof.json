@@ -1,0 +1,14 @@
+{
+  "status": "success",
+  "environment": "Production",
+  "branch": "main",
+  "head": "f99739f58ff2beb8272486852b834b27b738c433",
+  "deploymentId": "b22ffb9d-5e85-487e-8ab5-b63af9b73b39",
+  "primaryUrl": "https://wut-browser-web.pages.dev/",
+  "immutableUrl": "https://b22ffb9d.wut-browser-web.pages.dev/",
+  "observedBy": "root",
+  "observedEvidence": {
+    "path": "/workspace/shared/wut-lab-production-b22ffb9d/cloudflare-observation.json",
+    "sha256": "ae2d18a1d6943c409cc277fdf9fcd2a7770224284ba87d883d83799e1d0d9f63"
+  }
+}

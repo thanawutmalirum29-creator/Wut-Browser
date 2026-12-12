@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "status": "accepted-combined-two-attempt-http-binding",
+  "reviewer": "root",
+  "recordedAt": "2026-12-12T22:05:26.086263+00:00",
+  "source": "f99739f58ff2beb8272486852b834b27b738c433",
+  "webJobsPassed": 5,
+  "prototypeJobsPassed": 4,
+  "exactDistFiles": 54,
+  "primaryActualResponses": 53,
+  "immutableActualResponses": 3,
+  "headerChecks": 7,
+  "originalFailedRawPreserved": true,
+  "originalPrimaryRequestsRepeated": 0,
+  "newBrowserTests": 0,
+  "manifestSha256": "f79663a21772e3e9397e0262bbc941dfc791ea961409e28706255f6745fe90e1",
+  "firstRawSha256": "96ff760babab875e9f647c5e92219c13c7a0c39e2856778c869b6ec866090e78",
+  "resumedRawSha256": "7f5a36cb325fc9423750938ac62ad23a3ced29a325c851e5cb307189e0402d4d",
+  "scope": "File/HTTP evidence review only; first failed286 remains failed, three missing immutable responses completed in separate scoped continuation. Original20s strictTLS deadline unchanged. No new303 UI run or actual duration PASS. FormalRelease remains pending f1 30/60/120 CI."
+}

@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "observedBy": "root",
+  "recordedAt": "2026-12-12T21:59:09.809946+00:00",
+  "observationMethod": "Authenticated Cloud Browser read-only Cloudflare deployment detail DOM; downloaded original build log retained byte-for-byte. No new deployment or settings mutation performed.",
+  "dashboardUrl": "https://dash.cloudflare.com/75831f8d3b9b68c374052b0e3fb15c4f/pages/view/wut-browser-web/b22ffb9d-5e85-487e-8ab5-b63af9b73b39",
+  "project": "wut-browser-web",
+  "environment": "Production",
+  "deploymentId": "b22ffb9d-5e85-487e-8ab5-b63af9b73b39",
+  "status": "success",
+  "branch": "main",
+  "head": "f99739f58ff2beb8272486852b834b27b738c433",
+  "commitHref": "https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/f99739f58ff2beb8272486852b834b27b738c433",
+  "immutableUrl": "https://b22ffb9d.wut-browser-web.pages.dev/",
+  "primaryUrl": "https://wut-browser-web.pages.dev/",
+  "displayedDeploymentTime": "4:51AM December 13, 2026",
+  "displayTimezone": "Asia/Bangkok",
+  "displayedDurationSeconds": 22,
+  "stepsDisplayedSeconds": {
+    "initialize": 2,
+    "cloneRepo": 4,
+    "build": 13,
+    "deploy": 4
+  },
+  "originalBuildLog": {
+    "file": "cloudflare-build.log",
+    "bytes": 6758,
+    "sha256": "5016db18dde4e4cd7bba9460a3f0ceee9de4f8bd4e0fdc50182296f161f8d674"
+  },
+  "buildLogFacts": {
+    "firstTimestamp": "2026-12-12T21:50:57.862866Z",
+    "publishedTimestamp": "2026-12-12T21:51:18.908496Z",
+    "packageVersion": "0.2.1",
+    "nodeVersion": "24.24.0",
+    "shell": "f1a18ac265fb3e88b4ef7626",
+    "runtimeLabClosure": "62e7a3003097312cd1a949e0",
+    "allowlistedLabFiles": 16,
+    "offlineAssets": 47,
+    "uploadedOrAlreadyUploadedFiles": 53,
+    "functionsDirectoryPresent": false
+  },
+  "scope": "Deployment observation only. Live primary/immutable byte binding delegated separately. Formal web-v0.2.1 release remains pending independent actual 30/60/120-minute run49030085551 and final artifact verification. No physical device or external game validation claim."
+}

@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "status": "combined-http-and-artifact-binding-passed",
+  "head": "f99739f58ff2beb8272486852b834b27b738c433",
+  "webCI": 49030758487,
+  "prototypeCI": 49030758401,
+  "ciJobsPassed": 9,
+  "cloudflareDeploymentId": "b22ffb9d-5e85-487e-8ab5-b63af9b73b39",
+  "primary": "https://wut-browser-web.pages.dev/",
+  "immutable": "https://b22ffb9d.wut-browser-web.pages.dev/",
+  "build": "f1a18ac265fb3e88b4ef7626",
+  "closure": "62e7a3003097312cd1a949e0",
+  "distributionFilesExact": 54,
+  "primaryResponses": 53,
+  "immutableResponses": 3,
+  "securityAndCacheHeaderChecks": 7,
+  "scope": "Two actual network attempts: original primary53+7header success followed by immutable timeout; one authorized scoped continuation answered only the missing3immutableURLs. The original FAILED286 report remains failed. No repeated primary or browser303 execution.",
+  "originalFailedRawSha256": "96ff760babab875e9f647c5e92219c13c7a0c39e2856778c869b6ec866090e78",
+  "resumptionRawSha256": "7f5a36cb325fc9423750938ac62ad23a3ced29a325c851e5cb307189e0402d4d",
+  "preflightOnlyFailureSha256": "162a521a4a655aaf9e43819e9e50aa91062b86b8c2241b6e30d2c70936b1d1ab",
+  "newBrowserTests": 0,
+  "earlierPreviewProof": {
+    "assertions": 303,
+    "sha256": "dd359914846e10f83cd9a8c275ce7f26bab510ed273948ebdb8f244cb35c4fde",
+    "unchanged54FileIdentityRequired": true
+  },
+  "formalReleaseStatus": "Still pending separate per-version f1 long-duration gates, not qualified by this HTTP bundle",
+  "noClaims": [
+    "physical Safari/iOS",
+    "new offline or migration qualification",
+    "long-duration PASS",
+    "single-run297PASS",
+    "absence of original timeout"
+  ]
+}

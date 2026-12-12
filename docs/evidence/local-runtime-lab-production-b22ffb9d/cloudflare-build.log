@@ -1,0 +1,86 @@
+2026-12-12T21:50:57.862866Z	Cloning repository...
+2026-12-12T21:51:01.260556Z	From https://github.com/thanawutmalirum29-creator/Wut-Browser
+2026-12-12T21:51:01.260887Z	 * branch            f99739f58ff2beb8272486852b834b27b738c433 -> FETCH_HEAD
+2026-12-12T21:51:01.260984Z	
+2026-12-12T21:51:01.466552Z	HEAD is now at f99739f test(web): bind preparation timeout to native timer evidence
+2026-12-12T21:51:01.467413Z	
+2026-12-12T21:51:01.506015Z	
+2026-12-12T21:51:01.506427Z	Using v2 root directory strategy
+2026-12-12T21:51:01.518413Z	Success: Finished cloning repository files
+2026-12-12T21:51:02.695211Z	Checking for configuration in a Wrangler configuration file (BETA)
+2026-12-12T21:51:02.695538Z	
+2026-12-12T21:51:02.796196Z	No Wrangler configuration file found. Continuing.
+2026-12-12T21:51:03.698164Z	Updating nodejs to master
+2026-12-12T21:51:03.698499Z	Already on 'master'
+2026-12-12T21:51:03.698563Z	Your branch is up to date with 'origin/master'.
+2026-12-12T21:51:05.625879Z	Updating nodejs to master
+2026-12-12T21:51:05.626088Z	Already on 'master'
+2026-12-12T21:51:05.626139Z	Your branch is up to date with 'origin/master'.
+2026-12-12T21:51:06.125522Z	Detected the following tools from environment: nodejs@24.24.0, npm@10.9.9
+2026-12-12T21:51:06.125799Z	Installing nodejs 24.24.0
+2026-12-12T21:51:07.290001Z	Trying to update node-build... ok
+2026-12-12T21:51:07.392004Z	==> Downloading node-v24.24.0-linux-x64.tar.gz...
+2026-12-12T21:51:07.443763Z	-> curl -q -fL -o node-v24.24.0-linux-x64.tar.gz https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-x64.tar.gz
+2026-12-12T21:51:07.448281Z	  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+2026-12-12T21:51:07.448439Z	                                 Dload  Upload   Total   Spent    Left  Speed
+2026-12-12T21:51:08.277315Z	  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0 54 55.8M   54 30.6M    0     0  75.6M      0 --:--:-- --:--:-- --:--:-- 75.5M100 55.8M  100 55.8M    0     0  67.3M      0 --:--:-- --:--:-- --:--:-- 67.3M
+2026-12-12T21:51:09.868222Z	
+2026-12-12T21:51:09.868548Z	WARNING: node-v24.24.0-linux-x64 is in LTS Maintenance mode and nearing its end of life.
+2026-12-12T21:51:09.868654Z	It only receives *critical* security updates, *critical* bug fixes and documentation updates.
+2026-12-12T21:51:09.868721Z	
+2026-12-12T21:51:09.868766Z	==> Installing node-v24.24.0-linux-x64...
+2026-12-12T21:51:10.319251Z	==> Installed node-v24.24.0-linux-x64 to /opt/buildhome/.asdf/installs/nodejs/24.24.0
+2026-12-12T21:51:10.836542Z	Installing project dependencies: npm clean-install --progress=false
+2026-12-12T21:51:12.205613Z	
+2026-12-12T21:51:12.205918Z	added 19 packages in 1s
+2026-12-12T21:51:12.206018Z	
+2026-12-12T21:51:12.206066Z	8 packages are looking for funding
+2026-12-12T21:51:12.206101Z	  run `npm fund` for details
+2026-12-12T21:51:12.246205Z	Executing user command: npm run build
+2026-12-12T21:51:12.480832Z	
+2026-12-12T21:51:12.481061Z	> wut-browser-web@0.2.1 build
+2026-12-12T21:51:12.481113Z	> node scripts/build-owned-wasm.mjs --check && tsc --noEmit && vite build && node scripts/build-local-runtime.mjs && node scripts/build-shell.mjs
+2026-12-12T21:51:12.481155Z	
+2026-12-12T21:51:12.522748Z	Owned WASM reproducibility and semantics passed: aba2ac162bff4e37eb6ac38218e7bab97fe1661a2ff41081a85611a01a1d7209
+2026-12-12T21:51:12.961876Z	[36mvite v8.4.2 [32mbuilding client environment for production...[36m[39m
+2026-12-12T21:51:12.974903Z	transforming...
+2026-12-12T21:51:13.101608Z	✓ 31 modules transformed.
+2026-12-12T21:51:13.124271Z	rendering chunks...
+2026-12-12T21:51:13.149805Z	computing gzip size...
+2026-12-12T21:51:13.151418Z	dist/assets/capability-worker-CSZ9B_br.js        0.20 kB
+2026-12-12T21:51:13.151548Z	dist/runtime/index.html                          0.73 kB │ gzip:  0.39 kB
+2026-12-12T21:51:13.151626Z	dist/diagnostics/index.html                      1.44 kB │ gzip:  0.68 kB
+2026-12-12T21:51:13.151689Z	dist/index.html                                  1.71 kB │ gzip:  0.80 kB
+2026-12-12T21:51:13.152045Z	dist/assets/opfs-worker-BlzTAKnr.js              3.06 kB
+2026-12-12T21:51:13.152134Z	dist/assets/main-oJHQ7Rcs.css                    0.52 kB │ gzip:  0.32 kB
+2026-12-12T21:51:13.15239Z	dist/assets/panel-BMS2HD6C.css                   1.27 kB │ gzip:  0.52 kB
+2026-12-12T21:51:13.152482Z	dist/assets/library-DbDgEzgI.css                 3.19 kB │ gzip:  1.07 kB
+2026-12-12T21:51:13.152639Z	dist/assets/runtime-ZCSvJurP.css                 6.23 kB │ gzip:  1.89 kB
+2026-12-12T21:51:13.152715Z	dist/assets/pwa-C48BFO3T.css                    13.84 kB │ gzip:  3.85 kB
+2026-12-12T21:51:13.152796Z	dist/assets/diagnostics-YRe-sGFZ.js              0.40 kB │ gzip:  0.29 kB
+2026-12-12T21:51:13.152856Z	dist/assets/modulepreload-polyfill-P2Xu9kJm.js   0.67 kB │ gzip:  0.38 kB
+2026-12-12T21:51:13.152911Z	dist/assets/session-j9_zhPPj.js                  2.75 kB │ gzip:  1.22 kB
+2026-12-12T21:51:13.152966Z	dist/assets/pwa-DfAk0s_Y.js                      5.94 kB │ gzip:  2.26 kB
+2026-12-12T21:51:13.153362Z	dist/assets/storage-DFtQk2Ei.js                 23.35 kB │ gzip:  8.07 kB
+2026-12-12T21:51:13.153457Z	dist/assets/panel-CsCwfy1v.js                   23.97 kB │ gzip:  8.43 kB
+2026-12-12T21:51:13.153527Z	dist/assets/runtime-mVCMF6ws.js                 30.55 kB │ gzip: 11.27 kB
+2026-12-12T21:51:13.153586Z	dist/assets/library-HWyJQA_B.js                 32.96 kB │ gzip: 10.06 kB
+2026-12-12T21:51:13.153642Z	dist/assets/main-Vi7rMKmo.js                    78.79 kB │ gzip: 23.63 kB
+2026-12-12T21:51:13.153697Z	
+2026-12-12T21:51:13.153756Z	[32m✓ built in 190ms[39m
+2026-12-12T21:51:13.215683Z	Local Runtime Lab 62e7a3003097312cd1a949e0: 16 byte-exact allowlisted files.
+2026-12-12T21:51:13.264148Z	Offline shell f1a18ac265fb3e88b4ef7626: 47 exact local assets; manual activation only.
+2026-12-12T21:51:13.278896Z	Finished
+2026-12-12T21:51:13.764992Z	Checking for configuration in a Wrangler configuration file (BETA)
+2026-12-12T21:51:13.765342Z	
+2026-12-12T21:51:13.864721Z	No Wrangler configuration file found. Continuing.
+2026-12-12T21:51:13.865233Z	Note: No functions dir at /functions found. Skipping.
+2026-12-12T21:51:13.865309Z	Validating asset output directory
+2026-12-12T21:51:14.912021Z	Deploying your site to Cloudflare's global network...
+2026-12-12T21:51:15.435878Z	Parsed 5 valid header rules.
+2026-12-12T21:51:16.379903Z	Uploading... (53/53)
+2026-12-12T21:51:16.380689Z	✨ Success! Uploaded 0 files (53 already uploaded) (0.31 sec)
+2026-12-12T21:51:16.380825Z	
+2026-12-12T21:51:16.788611Z	✨ Upload complete!
+2026-12-12T21:51:17.788888Z	Success: Assets published!
+2026-12-12T21:51:18.908496Z	Success: Your site was deployed!
