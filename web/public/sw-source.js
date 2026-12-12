@@ -12,11 +12,11 @@ const localRuntimePrefix = SHELL.base + 'local-runtime/';
 function localRuntimeEntry(pathname) {
   if (!pathname.startsWith(localRuntimePrefix)) return null;
   const relative = pathname.slice(localRuntimePrefix.length);
-  const match = /^([a-f0-9]{24})\/runtime-library(?:\/(?:index\.html)?)?$/.exec(relative);
-  return match ? new URL(localRuntimePrefix + match[1] + '/runtime-library/', self.location.origin).href : null;
+  const match = /^([a-f0-9]{24})\/(runtime-library|download-manager)(?:\/(?:index\.html)?)?$/.exec(relative);
+  return match ? new URL(localRuntimePrefix + match[1] + '/' + match[2] + '/', self.location.origin).href : null;
 }
 function localRuntimeAsset(pathname) {
-  return pathname.startsWith(localRuntimePrefix) && /^[a-f0-9]{24}\/(?:runtime-library|runtime-coordinator|wasi-packages|wasi-preview1)\/(?:[a-z0-9-]+\/)*[a-z0-9.-]+\.(?:mjs|css|json)$/.test(pathname.slice(localRuntimePrefix.length));
+  return pathname.startsWith(localRuntimePrefix) && /^[a-f0-9]{24}\/(?:runtime-library|runtime-coordinator|wasi-packages|wasi-preview1|download-manager)\/(?:[a-z0-9-]+\/)*[a-z0-9.-]+\.(?:mjs|css|json|svg)$/.test(pathname.slice(localRuntimePrefix.length));
 }
 
 self.addEventListener('install', event => {
