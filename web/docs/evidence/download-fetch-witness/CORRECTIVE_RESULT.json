@@ -1,0 +1,290 @@
+{
+  "schema": 1,
+  "diagnosticStatus": "no-count-race-reproduction-with-qualified-passive-frame-witness",
+  "originalSuiteStatus": "passed",
+  "assertions": 197,
+  "reportSha256": "cc5c421512a862c8b65623db6981fdc85d732701027da9d25f144c8ba33dc012",
+  "actualTimes": {
+    "started": "2026-12-12T23:04:41.861Z",
+    "finished": "2026-12-12T23:05:00.437Z"
+  },
+  "nativeFrame": {
+    "schema": 1,
+    "installed": true,
+    "overflow": false,
+    "documentUrl": "http://127.0.0.1:46579/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+    "entries": []
+  },
+  "beforeClose": {
+    "hostRequestCount": 85,
+    "fetch": {
+      "schema": 1,
+      "installed": true,
+      "overflow": false,
+      "documentUrl": "http://127.0.0.1:46579/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+      "entries": [
+        {
+          "sequence": 1,
+          "atMs": 170,
+          "documentUrl": "http://127.0.0.1:46579/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+          "url": "http://127.0.0.1:46579/local-runtime/97a4bf8b50e7504007a1c431/wasi-packages/packages/hello-1.0.0.wutpkg.json",
+          "method": "GET",
+          "returnedNativePromise": true
+        },
+        {
+          "sequence": 2,
+          "atMs": 542,
+          "documentUrl": "http://127.0.0.1:46579/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+          "url": "http://127.0.0.1:46579/local-runtime/97a4bf8b50e7504007a1c431/wasi-packages/packages/hello-1.0.0.wutpkg.json",
+          "method": "GET",
+          "returnedNativePromise": true
+        },
+        {
+          "sequence": 3,
+          "atMs": 803,
+          "documentUrl": "http://127.0.0.1:46579/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+          "url": "http://127.0.0.1:46579/local-runtime/97a4bf8b50e7504007a1c431/wasi-packages/packages/hello-2.0.0.wutpkg.json",
+          "method": "GET",
+          "returnedNativePromise": true
+        }
+      ]
+    }
+  },
+  "afterClose": {
+    "hostRequestCount": 85,
+    "sameFetchSnapshot": true,
+    "closed": true,
+    "entries": [],
+    "active": null
+  },
+  "afterReopen": {
+    "hostRequestCount": 85,
+    "sameFetchSnapshot": true,
+    "manager": {
+      "closed": false,
+      "supported": true,
+      "active": null,
+      "entries": [],
+      "events": []
+    }
+  },
+  "nativeServiceWorkerRequests": [
+    {
+      "sequence": 29,
+      "path": "/sw.js",
+      "method": "GET",
+      "range": null,
+      "ifRange": null,
+      "build": "15b86338429cde467b7b5721",
+      "status": 200,
+      "mode": null,
+      "closed": true,
+      "requestedAt": "2026-12-12T23:04:45.249Z",
+      "requestAtMs": 4018.148019,
+      "nativeHeaders": {
+        "service-worker": "script",
+        "sec-fetch-dest": "serviceworker",
+        "sec-fetch-mode": "same-origin",
+        "sec-fetch-site": "same-origin",
+        "referer": null
+      },
+      "servedBytes": 11868,
+      "servedSha256": "5f15eb3864fdf1f18c8fea87f02d77c0532a8b25a02138ca367d74f80b05379f",
+      "servedContentType": "text/javascript"
+    },
+    {
+      "sequence": 84,
+      "path": "/sw.js",
+      "method": "GET",
+      "range": null,
+      "ifRange": null,
+      "build": "15b86338429cde467b7b5721",
+      "status": 200,
+      "mode": null,
+      "closed": true,
+      "requestedAt": "2026-12-12T23:04:46.449Z",
+      "requestAtMs": 5218.454723,
+      "nativeHeaders": {
+        "service-worker": "script",
+        "sec-fetch-dest": "serviceworker",
+        "sec-fetch-mode": "same-origin",
+        "sec-fetch-site": "same-origin",
+        "referer": null
+      },
+      "servedBytes": 11868,
+      "servedSha256": "5f15eb3864fdf1f18c8fea87f02d77c0532a8b25a02138ca367d74f80b05379f",
+      "servedContentType": "text/javascript"
+    },
+    {
+      "sequence": 85,
+      "path": "/sw.js",
+      "method": "GET",
+      "range": null,
+      "ifRange": null,
+      "build": "15b86338429cde467b7b5721",
+      "status": 200,
+      "mode": null,
+      "closed": true,
+      "requestedAt": "2026-12-12T23:04:47.565Z",
+      "requestAtMs": 6334.120053,
+      "nativeHeaders": {
+        "service-worker": "script",
+        "sec-fetch-dest": "serviceworker",
+        "sec-fetch-mode": "same-origin",
+        "sec-fetch-site": "same-origin",
+        "referer": null
+      },
+      "servedBytes": 11868,
+      "servedSha256": "5f15eb3864fdf1f18c8fea87f02d77c0532a8b25a02138ca367d74f80b05379f",
+      "servedContentType": "text/javascript"
+    },
+    {
+      "sequence": 93,
+      "path": "/sw.js",
+      "method": "GET",
+      "range": null,
+      "ifRange": null,
+      "build": "f1a18ac265fb3e88b4ef7626",
+      "status": 200,
+      "mode": null,
+      "closed": true,
+      "requestedAt": "2026-12-12T23:04:52.706Z",
+      "requestAtMs": 11474.984834,
+      "nativeHeaders": {
+        "service-worker": "script",
+        "sec-fetch-dest": "serviceworker",
+        "sec-fetch-mode": "same-origin",
+        "sec-fetch-site": "same-origin",
+        "referer": null
+      },
+      "servedBytes": 10828,
+      "servedSha256": "dc65be913630653788c7817bf305e9b8fd47b4dffb2b56d59300a9194c33ed9f",
+      "servedContentType": "text/javascript"
+    },
+    {
+      "sequence": 141,
+      "path": "/sw.js",
+      "method": "GET",
+      "range": null,
+      "ifRange": null,
+      "build": "f1a18ac265fb3e88b4ef7626",
+      "status": 200,
+      "mode": null,
+      "closed": true,
+      "requestedAt": "2026-12-12T23:04:53.890Z",
+      "requestAtMs": 12658.937444,
+      "nativeHeaders": {
+        "service-worker": "script",
+        "sec-fetch-dest": "serviceworker",
+        "sec-fetch-mode": "same-origin",
+        "sec-fetch-site": "same-origin",
+        "referer": null
+      },
+      "servedBytes": 10828,
+      "servedSha256": "dc65be913630653788c7817bf305e9b8fd47b4dffb2b56d59300a9194c33ed9f",
+      "servedContentType": "text/javascript"
+    },
+    {
+      "sequence": 142,
+      "path": "/sw.js",
+      "method": "GET",
+      "range": null,
+      "ifRange": null,
+      "build": "15b86338429cde467b7b5721",
+      "status": 200,
+      "mode": null,
+      "closed": true,
+      "requestedAt": "2026-12-12T23:04:55.039Z",
+      "requestAtMs": 13808.132256,
+      "nativeHeaders": {
+        "service-worker": "script",
+        "sec-fetch-dest": "serviceworker",
+        "sec-fetch-mode": "same-origin",
+        "sec-fetch-site": "same-origin",
+        "referer": null
+      },
+      "servedBytes": 11868,
+      "servedSha256": "5f15eb3864fdf1f18c8fea87f02d77c0532a8b25a02138ca367d74f80b05379f",
+      "servedContentType": "text/javascript"
+    },
+    {
+      "sequence": 197,
+      "path": "/sw.js",
+      "method": "GET",
+      "range": null,
+      "ifRange": null,
+      "build": "15b86338429cde467b7b5721",
+      "status": 200,
+      "mode": null,
+      "closed": true,
+      "requestedAt": "2026-12-12T23:04:55.404Z",
+      "requestAtMs": 14173.51739,
+      "nativeHeaders": {
+        "service-worker": "script",
+        "sec-fetch-dest": "serviceworker",
+        "sec-fetch-mode": "same-origin",
+        "sec-fetch-site": "same-origin",
+        "referer": null
+      },
+      "servedBytes": 11868,
+      "servedSha256": "5f15eb3864fdf1f18c8fea87f02d77c0532a8b25a02138ca367d74f80b05379f",
+      "servedContentType": "text/javascript"
+    },
+    {
+      "sequence": 205,
+      "path": "/sw.js",
+      "method": "GET",
+      "range": null,
+      "ifRange": null,
+      "build": "15b86338429cde467b7b5721",
+      "status": 200,
+      "mode": null,
+      "closed": true,
+      "requestedAt": "2026-12-12T23:04:58.348Z",
+      "requestAtMs": 17117.324612,
+      "nativeHeaders": {
+        "service-worker": "script",
+        "sec-fetch-dest": "serviceworker",
+        "sec-fetch-mode": "same-origin",
+        "sec-fetch-site": "same-origin",
+        "referer": null
+      },
+      "servedBytes": 11868,
+      "servedSha256": "5f15eb3864fdf1f18c8fea87f02d77c0532a8b25a02138ca367d74f80b05379f",
+      "servedContentType": "text/javascript"
+    },
+    {
+      "sequence": 260,
+      "path": "/sw.js",
+      "method": "GET",
+      "range": null,
+      "ifRange": null,
+      "build": "15b86338429cde467b7b5721",
+      "status": 200,
+      "mode": null,
+      "closed": true,
+      "requestedAt": "2026-12-12T23:04:59.563Z",
+      "requestAtMs": 18332.089001,
+      "nativeHeaders": {
+        "service-worker": "script",
+        "sec-fetch-dest": "serviceworker",
+        "sec-fetch-mode": "same-origin",
+        "sec-fetch-site": "same-origin",
+        "referer": null
+      },
+      "servedBytes": 11868,
+      "servedSha256": "5f15eb3864fdf1f18c8fea87f02d77c0532a8b25a02138ca367d74f80b05379f",
+      "servedContentType": "text/javascript"
+    }
+  ],
+  "productBeforeAfter": {
+    "candidateFiles": 61,
+    "candidateBuild": "15b86338429cde467b7b5721",
+    "baselineFiles": 54,
+    "exact": true
+  },
+  "originalCIInitiator": "Unproved; no headers in original report5b1076. A later native request witness cannot establish original #85 cause.",
+  "originalAggregateAssertions": "Both preserved and passed this time. Any replacement acceptance predicate remains pending root source review.",
+  "firstProbe": "Original suite194 passed but observernull incomplete; preserved separately00bd07cb\u2026",
+  "browserProcessesClosed": true
+}

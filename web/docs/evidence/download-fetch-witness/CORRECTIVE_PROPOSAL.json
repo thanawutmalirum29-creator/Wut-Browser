@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "status": "awaiting-source-review-before-one-corrective-diagnostic",
+  "patchSha256": "cf28bfee251b790f1662f0814be14f4a07fef1793e82ff5568696405b13f78c6",
+  "files": {
+    "web/tests/local-runtime-downloads.mjs": "b52ef6904bc66fb31f90ddbb709415f4e6167e55d31851912a45132651f095fb",
+    "web/tests/local-runtime-download-fetch-observation.mjs": "56b15a26f4f90acdb967d8f933854b602cd3d966400fe79e267b6891f30f3c2c"
+  },
+  "originalAggregateAssertionsUnchanged": true,
+  "firstProbePreserved": "00bd07cbd9531ef8dd0a023b7f4e5440e376626275fb665ab99a989315138f26",
+  "scope": "Observer installed in the already-identified exact native Download Frame before existing three actual fetch actions; explicit nonoverflow/installed/native-Promise/URL positive checks. No acceptance predicate, product, delay, timeout, CSP or security changes."
+}

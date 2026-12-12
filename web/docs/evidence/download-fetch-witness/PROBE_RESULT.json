@@ -1,0 +1,246 @@
+{
+  "schema": 1,
+  "diagnosticStatus": "no-reproduction-and-frame-witness-incomplete",
+  "originalQualificationStatus": "passed",
+  "assertionsWithOriginalUnchangedPredicates": 194,
+  "rawReport": {
+    "path": "/workspace/scratch/42faeb953c7a/web-test-tools/download-fetch-witness-probe-first/report.json",
+    "bytes": 435199,
+    "sha256": "00bd07cbd9531ef8dd0a023b7f4e5440e376626275fb665ab99a989315138f26"
+  },
+  "actualTimes": {
+    "started": "2026-12-12T23:01:51.621Z",
+    "finished": "2026-12-12T23:02:10.629Z"
+  },
+  "closeReopenCounts": {
+    "beforeClose": 87,
+    "afterClose": 87,
+    "afterReopen": 87
+  },
+  "frameWitness": {
+    "beforeClose": null,
+    "afterClose": null,
+    "afterReopen": null
+  },
+  "actualNativeServiceWorkerRequests": [
+    {
+      "sequence": 29,
+      "path": "/sw.js",
+      "method": "GET",
+      "range": null,
+      "ifRange": null,
+      "build": "15b86338429cde467b7b5721",
+      "status": 200,
+      "mode": null,
+      "closed": true,
+      "requestedAt": "2026-12-12T23:01:55.142Z",
+      "requestAtMs": 4138.228448,
+      "nativeHeaders": {
+        "service-worker": "script",
+        "sec-fetch-dest": "serviceworker",
+        "sec-fetch-mode": "same-origin",
+        "sec-fetch-site": "same-origin",
+        "referer": null
+      },
+      "servedBytes": 11868,
+      "servedSha256": "5f15eb3864fdf1f18c8fea87f02d77c0532a8b25a02138ca367d74f80b05379f",
+      "servedContentType": "text/javascript"
+    },
+    {
+      "sequence": 86,
+      "path": "/sw.js",
+      "method": "GET",
+      "range": null,
+      "ifRange": null,
+      "build": "15b86338429cde467b7b5721",
+      "status": 200,
+      "mode": null,
+      "closed": true,
+      "requestedAt": "2026-12-12T23:01:56.472Z",
+      "requestAtMs": 5467.705618,
+      "nativeHeaders": {
+        "service-worker": "script",
+        "sec-fetch-dest": "serviceworker",
+        "sec-fetch-mode": "same-origin",
+        "sec-fetch-site": "same-origin",
+        "referer": null
+      },
+      "servedBytes": 11868,
+      "servedSha256": "5f15eb3864fdf1f18c8fea87f02d77c0532a8b25a02138ca367d74f80b05379f",
+      "servedContentType": "text/javascript"
+    },
+    {
+      "sequence": 87,
+      "path": "/sw.js",
+      "method": "GET",
+      "range": null,
+      "ifRange": null,
+      "build": "15b86338429cde467b7b5721",
+      "status": 200,
+      "mode": null,
+      "closed": true,
+      "requestedAt": "2026-12-12T23:01:57.583Z",
+      "requestAtMs": 6578.464067,
+      "nativeHeaders": {
+        "service-worker": "script",
+        "sec-fetch-dest": "serviceworker",
+        "sec-fetch-mode": "same-origin",
+        "sec-fetch-site": "same-origin",
+        "referer": null
+      },
+      "servedBytes": 11868,
+      "servedSha256": "5f15eb3864fdf1f18c8fea87f02d77c0532a8b25a02138ca367d74f80b05379f",
+      "servedContentType": "text/javascript"
+    },
+    {
+      "sequence": 95,
+      "path": "/sw.js",
+      "method": "GET",
+      "range": null,
+      "ifRange": null,
+      "build": "f1a18ac265fb3e88b4ef7626",
+      "status": 200,
+      "mode": null,
+      "closed": true,
+      "requestedAt": "2026-12-12T23:02:03.065Z",
+      "requestAtMs": 12061.151247,
+      "nativeHeaders": {
+        "service-worker": "script",
+        "sec-fetch-dest": "serviceworker",
+        "sec-fetch-mode": "same-origin",
+        "sec-fetch-site": "same-origin",
+        "referer": null
+      },
+      "servedBytes": 10828,
+      "servedSha256": "dc65be913630653788c7817bf305e9b8fd47b4dffb2b56d59300a9194c33ed9f",
+      "servedContentType": "text/javascript"
+    },
+    {
+      "sequence": 145,
+      "path": "/sw.js",
+      "method": "GET",
+      "range": null,
+      "ifRange": null,
+      "build": "f1a18ac265fb3e88b4ef7626",
+      "status": 200,
+      "mode": null,
+      "closed": true,
+      "requestedAt": "2026-12-12T23:02:04.407Z",
+      "requestAtMs": 13402.846676,
+      "nativeHeaders": {
+        "service-worker": "script",
+        "sec-fetch-dest": "serviceworker",
+        "sec-fetch-mode": "same-origin",
+        "sec-fetch-site": "same-origin",
+        "referer": null
+      },
+      "servedBytes": 10828,
+      "servedSha256": "dc65be913630653788c7817bf305e9b8fd47b4dffb2b56d59300a9194c33ed9f",
+      "servedContentType": "text/javascript"
+    },
+    {
+      "sequence": 146,
+      "path": "/sw.js",
+      "method": "GET",
+      "range": null,
+      "ifRange": null,
+      "build": "15b86338429cde467b7b5721",
+      "status": 200,
+      "mode": null,
+      "closed": true,
+      "requestedAt": "2026-12-12T23:02:05.476Z",
+      "requestAtMs": 14472.209599,
+      "nativeHeaders": {
+        "service-worker": "script",
+        "sec-fetch-dest": "serviceworker",
+        "sec-fetch-mode": "same-origin",
+        "sec-fetch-site": "same-origin",
+        "referer": null
+      },
+      "servedBytes": 11868,
+      "servedSha256": "5f15eb3864fdf1f18c8fea87f02d77c0532a8b25a02138ca367d74f80b05379f",
+      "servedContentType": "text/javascript"
+    },
+    {
+      "sequence": 201,
+      "path": "/sw.js",
+      "method": "GET",
+      "range": null,
+      "ifRange": null,
+      "build": "15b86338429cde467b7b5721",
+      "status": 200,
+      "mode": null,
+      "closed": true,
+      "requestedAt": "2026-12-12T23:02:05.846Z",
+      "requestAtMs": 14841.987375,
+      "nativeHeaders": {
+        "service-worker": "script",
+        "sec-fetch-dest": "serviceworker",
+        "sec-fetch-mode": "same-origin",
+        "sec-fetch-site": "same-origin",
+        "referer": null
+      },
+      "servedBytes": 11868,
+      "servedSha256": "5f15eb3864fdf1f18c8fea87f02d77c0532a8b25a02138ca367d74f80b05379f",
+      "servedContentType": "text/javascript"
+    },
+    {
+      "sequence": 209,
+      "path": "/sw.js",
+      "method": "GET",
+      "range": null,
+      "ifRange": null,
+      "build": "15b86338429cde467b7b5721",
+      "status": 200,
+      "mode": null,
+      "closed": true,
+      "requestedAt": "2026-12-12T23:02:08.540Z",
+      "requestAtMs": 17536.194532,
+      "nativeHeaders": {
+        "service-worker": "script",
+        "sec-fetch-dest": "serviceworker",
+        "sec-fetch-mode": "same-origin",
+        "sec-fetch-site": "same-origin",
+        "referer": null
+      },
+      "servedBytes": 11868,
+      "servedSha256": "5f15eb3864fdf1f18c8fea87f02d77c0532a8b25a02138ca367d74f80b05379f",
+      "servedContentType": "text/javascript"
+    },
+    {
+      "sequence": 267,
+      "path": "/sw.js",
+      "method": "GET",
+      "range": null,
+      "ifRange": null,
+      "build": "15b86338429cde467b7b5721",
+      "status": 200,
+      "mode": null,
+      "closed": true,
+      "requestedAt": "2026-12-12T23:02:09.950Z",
+      "requestAtMs": 18945.978513,
+      "nativeHeaders": {
+        "service-worker": "script",
+        "sec-fetch-dest": "serviceworker",
+        "sec-fetch-mode": "same-origin",
+        "sec-fetch-site": "same-origin",
+        "referer": null
+      },
+      "servedBytes": 11868,
+      "servedSha256": "5f15eb3864fdf1f18c8fea87f02d77c0532a8b25a02138ca367d74f80b05379f",
+      "servedContentType": "text/javascript"
+    }
+  ],
+  "nativeMetadataScope": "These new requests include browser Sec-Fetch-Dest:serviceworker and Service-Worker:script with exact frozen served bytes; none added during the observed close/reopen interval. They do not establish the original CI request85 initiator.",
+  "incompleteScope": "No Download-frame Fetch witness was obtained. The no-network boundary cannot yet be qualified using that witness. Original iframe URL is the expected trailing-directory URL; index.html mismatch is ruled out by response/frame source. Initializer failure cause not established.",
+  "productRehash": {
+    "candidateFiles": 61,
+    "candidateBuild": "15b86338429cde467b7b5721",
+    "baselineFiles": 54,
+    "baselineBuild": "f1a18ac265fb3e88b4ef7626",
+    "beforeAfterExact": true
+  },
+  "nextAction": "Stop probes. Ask root review of explicit install in the identified native Download Frame before existing real-fetch positive actions and require installed/positive evidence. No acceptance predicate change yet.",
+  "browserProcessesClosed": true,
+  "originalFailureRetainedSha256": "5b1076acac82fe18978b3b19caa0900ff2476eb52f782c6659b7da589b08ed22"
+}

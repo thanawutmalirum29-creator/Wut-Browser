@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "stage": "passive-attribution-only",
+  "baseCommit": "6225eb6b554d4ff22e25e1e32afb576fea027052",
+  "tree": "8fade2938300f030e8228e68eb55a66b0097bf79",
+  "files": {
+    "web/tests/local-runtime-downloads.mjs": {
+      "bytes": 26355,
+      "sha256": "cf97e2584ba32385efe0e8f1f722027e0c1e8a0e7726bc9ad913a85835326548"
+    },
+    "web/tests/local-runtime-download-fixture.mjs": {
+      "bytes": 6643,
+      "sha256": "f5010e3dbca839b04cd23632b52658adc421fb401868d73225bf770e123a171b"
+    },
+    "web/tests/local-runtime-download-fetch-observation.mjs": {
+      "bytes": 2003,
+      "sha256": "95d5a015d75bf076f985fd076ca0d92ffca773a213d5aabefea1dd2e5f4ceb2f"
+    }
+  },
+  "patchSha256": "62af047f3b2c1c15c3a836f968af4d2d5bbd859b3a8e62c297f1a31ce3836ee6",
+  "originalAggregateAssertionsUnchanged": true,
+  "originalRaw": {
+    "path": "/workspace/shared/wut-download-ci-d6dff1d/raw/16643117764/browser/report.json",
+    "sha256": "5b1076acac82fe18978b3b19caa0900ff2476eb52f782c6659b7da589b08ed22"
+  },
+  "probeRuns": 0,
+  "scope": "One Firefox unchanged-actions qualification with passive exact-owned-document Fetch delegation and native HTTP headers. Original aggregate predicate remains; no retry. Any newly observed UA request does not retrospectively prove original #85 initiator. No product, CSP, sandbox, timeout or native response changes."
+}

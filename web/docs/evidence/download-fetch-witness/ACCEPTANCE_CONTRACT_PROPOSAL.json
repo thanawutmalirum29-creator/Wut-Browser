@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "status": "proposal-only-no-acceptance-change-yet",
+  "evidence": {
+    "correctiveResultSha256": "5d67f919f1a1a2d8b675feb47d8035375878f84264ba11abe80a839395f537d4",
+    "raw": "cc5c421512a862c8b65623db6981fdc85d732701027da9d25f144c8ba33dc012",
+    "originalFailure": "5b1076acac82fe18978b3b19caa0900ff2476eb52f782c6659b7da589b08ed22"
+  },
+  "contract": [
+    "Require passive frame observer installed, nonoverflowing, exact expected native Document URL and positive three actual explicit package calls.",
+    "Capture a single native evaluation of Fetch witness and manager DOM snapshot before close, after close and after explicit reopen. Record complete server request count at each returned checkpoint.",
+    "Require before/after Fetch snapshots exact-equal; preserve all previous durable rows, Workers, four Document references, sibling drafts and subsequent explicit execution checks.",
+    "Before close: manager quiescent. After close: closed=true, no active/entries, event prefix unchanged and no fetch-started additions. After reopen: closed=false, no active/entries and events empty.",
+    "For any requests added between those measured checkpoints, preserve every raw record. Accept only positively identified native GET exact /sw.js with Service-Worker:script, Sec-Fetch-Dest:serviceworker, mode/site same-origin, expected shell, status200, exact served bytes/SHA/JavaScript MIME. Unknown, incomplete or other requests fail; no path-only exclusion.",
+    "Use actual observed native script records as positive classifier inputs and explicitly labelled modified-input negative controls. Missing native header, catalog path, author-fetch destination, altered method/build/hash/status must reject.",
+    "Original count-race was not reproduced; this corrects an overly broad ownership premise, not a claim of proven exact original initiator. Original failure remains failed and both diagnostic raw files retained."
+  ],
+  "productChanges": false,
+  "timeoutChanges": false,
+  "additionalRequestsForClassifier": false,
+  "furtherBrowserRuns": "None until reviewed acceptance patch is approved."
+}

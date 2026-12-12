@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "status": "verified-failure-preserved",
+  "observedAt": "2026-12-12T22:57:34.296444+00:00",
+  "runId": 49036994367,
+  "remoteHead": "d6dff1d2206627e1858205129e2e275dec2f5dbb",
+  "localEquivalent": "6225eb6b554d4ff22e25e1e32afb576fea027052",
+  "tree": "8fade2938300f030e8228e68eb55a66b0097bf79",
+  "overallConclusion": "failure",
+  "successfulJobs": 3,
+  "failedJobs": 1,
+  "archives": [
+    {
+      "id": 16643775078,
+      "bytes": 440286,
+      "sha256": "ee349d90bf38db4e8c2a4fb35878c5452b359582360da848b8451d6a3d39a039",
+      "entries": 137
+    },
+    {
+      "id": 16643337876,
+      "bytes": 450316,
+      "sha256": "68f098d9d08b3fad8bbef4ac479abfaf5c3d267f56f69b6e9f7f5016604aaab2",
+      "entries": 137
+    },
+    {
+      "id": 16643117764,
+      "bytes": 433556,
+      "sha256": "57cccc48925c9d9e5b8850e1256baa0a0d47bbf06226053c6542b3ff40c9309a",
+      "entries": 137
+    },
+    {
+      "id": 16642484300,
+      "bytes": 4022,
+      "sha256": "e73c79290edae149294f6ece57924d2aa1044fa146f0f97f81e51d579c7724f8",
+      "entries": 13
+    }
+  ],
+  "results": [
+    {
+      "engine": "chromium",
+      "status": "passed",
+      "assertions": 193,
+      "engineAssertions": 132,
+      "browserProcesses": 3,
+      "candidateFiles": 61,
+      "baselineFiles": 54,
+      "sourceHashes": 35,
+      "reportSha256": "976a5e83c37ce17087fbd2ecc91215d31588d4444bc6b541f27b9f748cb8034e"
+    },
+    {
+      "engine": "webkit",
+      "status": "passed",
+      "assertions": 192,
+      "engineAssertions": 131,
+      "browserProcesses": 3,
+      "candidateFiles": 61,
+      "baselineFiles": 54,
+      "sourceHashes": 35,
+      "reportSha256": "e4eb2c6a16448e686686663ee42b7b244f1550601f44d411716b2388c1ce6ba6"
+    },
+    {
+      "engine": "firefox",
+      "status": "failed",
+      "assertions": 107,
+      "engineAssertions": 46,
+      "browserProcesses": 1,
+      "candidateFiles": 61,
+      "baselineFiles": 54,
+      "sourceHashes": 35,
+      "reportSha256": "5b1076acac82fe18978b3b19caa0900ff2476eb52f782c6659b7da589b08ed22"
+    },
+    {
+      "host": "original",
+      "status": "passed",
+      "assertions": 33,
+      "reportSha256": "5ea96009d3260196f4041edcd6ced153b2c634ffc1354cad1eecb92062cafcd7"
+    },
+    {
+      "host": "decoded",
+      "status": "passed",
+      "assertions": 16,
+      "reportSha256": "d04e0da12caabb2837e5ed4a8e213805cc14ca7f65876d3a840c1a6a5c0a0505"
+    }
+  ],
+  "provenanceSourceHashChecks": 508,
+  "rawReportCount": 5,
+  "candidateBuild": "15b86338429cde467b7b5721",
+  "baselineBuild": "f1a18ac265fb3e88b4ef7626",
+  "baselineScope": "Rebuilt pinned f997 source; all54 bytes independently equal original downloaded16641241867 artifact; not a released asset.",
+  "failure": "Firefox all-host request counter increased84to85 during manager reopen; extra entry is GET/sw.js200. Raw request initiator is not proven. No source repair or rerun included.",
+  "releaseGate": "BLOCKED; separate branch only. Physical iOS, arbitrary APKs and external game compatibility not claimed."
+}

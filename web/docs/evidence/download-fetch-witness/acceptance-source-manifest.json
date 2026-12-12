@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "status": "frozen-awaiting-root-review-before-qualification",
+  "baseCommit": "6225eb6b554d4ff22e25e1e32afb576fea027052",
+  "baseTree": "8fade2938300f030e8228e68eb55a66b0097bf79",
+  "sources": [
+    {
+      "path": "web/tests/local-runtime-downloads.mjs",
+      "bytes": 28124,
+      "sha256": "173db32c43616d4c7befeb41679aba34d914c5e0e7d56fda9aaeef44994bd36d"
+    },
+    {
+      "path": "web/tests/local-runtime-download-fixture.mjs",
+      "bytes": 6643,
+      "sha256": "f5010e3dbca839b04cd23632b52658adc421fb401868d73225bf770e123a171b"
+    },
+    {
+      "path": "web/tests/local-runtime-download-fetch-observation.mjs",
+      "bytes": 7207,
+      "sha256": "1a338d29e531b0c43c3c69e745b2eba11aba26e41dfe5f57f6ad3e9c97a4359a"
+    }
+  ],
+  "patchSha256": "1219d7e1806e68e1c1d990fef322bda4bc4bad3b3a39aa8f861a8d2aa767b393",
+  "unchangedOriginalSources": {
+    "tests/local-runtime-download-update.mjs": "f861c320776d62a20d8f2c88f786898fbddfc90efb740c02218a7e80bf40854e",
+    "tests/local-runtime-download-observation.mjs": "6affe1ec5f08d70f2e741c25718315aaef05bd0e1ca091c3c292febeb5f00d10",
+    "tests/local-runtime-download-retry.mjs": "7ddac8f38f84062352d9612ac1af19705881b757d95b8727a695556c57ab86d3",
+    "tests/local-runtime-support.mjs": "709c6ff431e30c431c22e8c564d3c99ea0d6897c8d1a0d7bb9857615d5d8cde8",
+    "scripts/local-runtime-files.mjs": "8edf53d2b89a75b4babd41ce83299077b6ada6debde34bfcbd248e5178622e0e",
+    "scripts/build-local-runtime.mjs": "177788c8590c6b5be62c488475ae767999d65828eeffc03604e0dea72ac85101",
+    "scripts/build-shell.mjs": "0d640452e6a93321602c0fb3b60233e4fa9e98a8d8232ad7799abccf085a6357",
+    "public/sw-source.js": "8deb89e1d15c0cfb4e7cf1f56c14edba1a9bcf2ed3f859268324cd6e3ad1b465",
+    "src/main.ts": "bd3f712bfd2104daee7650c37176dd2812a52903e6e717fce0696fb0665726c1",
+    "src/i18n.ts": "6d2f9658f8f42ce46072d8404d1f59129d7ee7bd996913b4e8663b365cc6ac88",
+    "experiments/download-manager/icon.svg": "cfec182dd3b1b7bb024539a265c774ca0c975021ccc6d163aaee550c5a0f177b",
+    "experiments/download-manager/index.html": "87c5428671e86257ad960ffeffc1e3661a96d507a6741bfc31e38ae76e6633ec",
+    "experiments/download-manager/main.mjs": "cffea6a9940db51a04936e4f16905c3b8c494e4949d9d37202a2eafee5e76ea8",
+    "experiments/download-manager/manager.mjs": "23f9f76917208105121c3a2b9a82fc5b7413bb3ea306a15687ece92cb9b1400c",
+    "experiments/download-manager/model.mjs": "52d3ade6d6892b847d8ec229134b63c080db5e8bc28e544e12263aff8f3be290",
+    "experiments/download-manager/store.mjs": "daa618b03152eb111e20dd00bbb9db14cbfdd66e832e9798197476fba640c0d5",
+    "experiments/download-manager/style.css": "0714d8d611c68b7c9d72af5d02924b699977a7efdd4dd26c9c595595e5130703",
+    "experiments/runtime-coordinator/coordinator.mjs": "b0e5734b00baa0fe77a027c71e9f18c1a967428d4db1bbf3bf4790908a0d8cf9",
+    "experiments/runtime-coordinator/wasi-adapter.mjs": "1a86dc46e38bef3ce1d26ab02297cc4ee0754c961ba2c6fb5cbfe628aebb72fa",
+    "experiments/runtime-coordinator/wasi-worker.mjs": "5d0111da6c8b1b28992818ea3d7449c621ea8b88c383370641f3113ad9d48e4e",
+    "experiments/runtime-library/index.html": "0cde8c75ea6757beb23add8ecc39cb2b566dd9bc78524e82a0310f1e69d0bdbb",
+    "experiments/runtime-library/locks.mjs": "254f116f0936c79417a0d16ad9979e74c96a6e7c406b6a4d6177acd323ae8900",
+    "experiments/runtime-library/main.mjs": "130cc150fc30cd3cead4e8db7a9a88189f76021514629fca3c427d3078814477",
+    "experiments/runtime-library/model.mjs": "ed698dae1aa2e28e8321af0527d127e77744f3fcf0e1dcfd5b4a312e8b544d3d",
+    "experiments/runtime-library/runner.mjs": "747d776d0758672ca6599b723107d0df47b31ca0b30762c4362b2e13ec3a903a",
+    "experiments/runtime-library/store.mjs": "e8bb97415bfaa12071fae3ec1bc3137bfdb6f3c63fa0a083a89874f180411acd",
+    "experiments/runtime-library/style.css": "e4d3e7d76a1a0370159d7abf1a64044b61d53fb75b106301392b4ce662b0639a",
+    "experiments/wasi-packages/catalog.mjs": "bdcfa204aeaa989725d9cd652cac6934935abf78edde618211c7c0a4013a5476",
+    "experiments/wasi-packages/packages/hello-1.0.0.wutpkg.json": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+    "experiments/wasi-packages/packages/hello-2.0.0.wutpkg.json": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec",
+    "experiments/wasi-packages/store.mjs": "ff91c886ccd5b5156f4e48eb80a065532939a52d2bf8fa07df55868a9c9eb2a4",
+    "experiments/wasi-packages/validation.mjs": "cc5fe895717560b4e0271568b7c0bf7f7d12682c95ae1a94fbbab2f23b81c01d",
+    "experiments/wasi-preview1/console-host.mjs": "3b09877390ef9d60743fa2a3e26994ca96c24b43c10634406507059e25d94268"
+  },
+  "originalRawSha256": "5b1076acac82fe18978b3b19caa0900ff2476eb52f782c6659b7da589b08ed22",
+  "firstDiagnosticRawSha256": "00bd07cbd9531ef8dd0a023b7f4e5440e376626275fb665ab99a989315138f26",
+  "correctiveDiagnosticRawSha256": "cc5c421512a862c8b65623db6981fdc85d732701027da9d25f144c8ba33dc012",
+  "checks": [
+    "Node syntax allthree",
+    "git diff --check",
+    "all33 other original source inputs unchanged"
+  ],
+  "newBrowserRuns": 0,
+  "scope": "Only two broad total-count acceptance statements replaced by exact native-frame Fetch/event/queue invariants plus complete server ledger with strict positive root-SW script metadata/bytes. Boundary captures occur after original durable-row and Worker checks. Eight labelled synthetic negative metadata inputs, no added request or wait. Product/CSP/dependencies/version/timeouts unchanged."
+}

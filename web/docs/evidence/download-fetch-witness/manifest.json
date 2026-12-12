@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "status": "immutable-local-qualified-evidence-remote-ci-pending",
+  "files": [
+    {
+      "path": "original-ci-verification.json",
+      "bytes": 3023,
+      "sha256": "f6d20c66ebed6b15152251461dd7f5acc8f5ebaee3de90ae5221aa92d53e9861"
+    },
+    {
+      "path": "original-artifacts.json",
+      "bytes": 3211,
+      "sha256": "922de719f6fa0aba88bfc9589e22392b9406c975f45db184019a27b87956845b"
+    },
+    {
+      "path": "original-firefox-failed107-report.json",
+      "bytes": 119188,
+      "sha256": "5b1076acac82fe18978b3b19caa0900ff2476eb52f782c6659b7da589b08ed22"
+    },
+    {
+      "path": "passive-incomplete194-report.json",
+      "bytes": 435199,
+      "sha256": "00bd07cbd9531ef8dd0a023b7f4e5440e376626275fb665ab99a989315138f26"
+    },
+    {
+      "path": "corrective197-report.json",
+      "bytes": 435014,
+      "sha256": "cc5c421512a862c8b65623db6981fdc85d732701027da9d25f144c8ba33dc012"
+    },
+    {
+      "path": "qualified469-report.json",
+      "bytes": 1156595,
+      "sha256": "7a3c14f6b38e031f58e8479e8dd375e0ab148516adb869ffc05d85416728a500"
+    },
+    {
+      "path": "INITIAL_DIAGNOSIS.json",
+      "bytes": 4558,
+      "sha256": "20a9d0dca8f09e6390316d9b73df40b429bec9e8092a08409679b398ab70fca3"
+    },
+    {
+      "path": "PROPOSAL.json",
+      "bytes": 1365,
+      "sha256": "da082d8a46ffb8d4768469fe46c498f0c143a70ef2056d1d3519a0ce0fc441c4"
+    },
+    {
+      "path": "PROBE_RESULT.json",
+      "bytes": 8184,
+      "sha256": "362103654b73908679231744097513c1d9d56ba5120a4106c11f0163e63e0624"
+    },
+    {
+      "path": "CORRECTIVE_PROPOSAL.json",
+      "bytes": 848,
+      "sha256": "b12b32b36fe49f6a0d375e724ed39ec6dc1a68626efc15c7578d254f6c93fe6f"
+    },
+    {
+      "path": "CORRECTIVE_RESULT.json",
+      "bytes": 9216,
+      "sha256": "5d67f919f1a1a2d8b675feb47d8035375878f84264ba11abe80a839395f537d4"
+    },
+    {
+      "path": "ACCEPTANCE_CONTRACT_PROPOSAL.json",
+      "bytes": 2126,
+      "sha256": "d6877688fba4dda6baf3e02fcb14291e6111ba48937a1f30bafc3f7f7d13e16f"
+    },
+    {
+      "path": "acceptance-source-manifest.json",
+      "bytes": 5446,
+      "sha256": "a5ba15069addc8ded152602f17e9be24da416bacb38c481212248b4fd578c2d8"
+    },
+    {
+      "path": "ROOT_SOURCE_REVIEW.json",
+      "bytes": 1125,
+      "sha256": "8efc79ec2c74519c378e423416d6a58675027c06fa9ef099093b96919c923a1a"
+    },
+    {
+      "path": "native-header-contrast.json",
+      "bytes": 8046,
+      "sha256": "8b67bd407e4d0fc61f46a93ff5bb17d10765db49197ddd9d87b0244b8b4198b6"
+    },
+    {
+      "path": "source-history.zip",
+      "bytes": 60719,
+      "sha256": "3a80f7d07c88918e08185d4f130281fc5348e5c8ada9640104e4ae8f73f8f211"
+    },
+    {
+      "path": "source-repair.patch",
+      "bytes": 22841,
+      "sha256": "0d439b832ba697b0d4573865d3eabf7888f4c08ef1f3c9e32544aa372375e73f"
+    },
+    {
+      "path": "source-bound-proof.json",
+      "bytes": 9966,
+      "sha256": "c6aea2b5eb0c8a3e3f6c3a9e5f06da6abe5ec28bc51d795da511b3bc509aee8c"
+    },
+    {
+      "path": "README.md",
+      "bytes": 4163,
+      "sha256": "8bae34f54c1ed31b47f3bdf299ae7534e3614462168d567e76d3616ec6af142a"
+    }
+  ],
+  "payloadCount": 19,
+  "scope": "Only explicit raw reports, native API archive metadata, source histories and reviews. No disposable browser profile, credentials or unrelated prototype files."
+}

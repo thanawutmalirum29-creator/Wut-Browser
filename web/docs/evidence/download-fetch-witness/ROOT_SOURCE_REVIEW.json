@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "reviewedAtUtc": "2026-12-12T23:09:43.840756+00:00",
+  "reviewer": "root",
+  "status": "accepted-for-one-three-engine-qualification-only",
+  "manifestSha256": "a5ba15069addc8ded152602f17e9be24da416bacb38c481212248b4fd578c2d8",
+  "sourceFilesVerified": 3,
+  "unchangedSourceFilesVerified": 33,
+  "reviewed": [
+    "Full acceptance delta and entire transparent Fetch/native script helper",
+    "Prior corrective actual Fetch witness197 and preserved original107failure",
+    "Same native Promise, arguments/receiver preserved, positive3 owned package calls",
+    "Exact before/after Fetch snapshot and empty active/queue, manager event lifecycle",
+    "Complete server ledger retained; missing/unknown request metadata rejected",
+    "Strict positive browser root-SW header+exact response bytes/build with8 labelled synthetic negatives",
+    "Original durable rows, Workers and four native Documents remain required"
+  ],
+  "originalFailureInitiatorProven": false,
+  "productChanges": false,
+  "browserQualificationResult": "pending",
+  "ciQualificationResult": "pending",
+  "publicationAuthorized": false
+}

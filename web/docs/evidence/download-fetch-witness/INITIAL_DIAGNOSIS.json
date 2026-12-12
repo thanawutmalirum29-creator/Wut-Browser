@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "kind": "read-only-initial-diagnosis",
+  "status": "precise-original-request-initiator-unproved",
+  "original": {
+    "runId": 49036994367,
+    "artifactId": 16643117764,
+    "reportSha256": "5b1076acac82fe18978b3b19caa0900ff2476eb52f782c6659b7da589b08ed22",
+    "status": "failed",
+    "assertions": 107,
+    "engineAssertions": 46,
+    "error": "AssertionError [ERR_ASSERTION]: reopen performs no automatic fetch\n\n85 !== 84\n\n    at eq (file:///home/runner/work/Wut-Browser/Wut-Browser/web/tests/local-runtime-downloads.mjs:23:44)\n    at file:///home/runner/work/Wut-Browser/Wut-Browser/web/tests/local-runtime-downloads.mjs:75:209",
+    "lastRequests": [
+      {
+        "sequence": 82,
+        "path": "/runtime/orbit-worker.js",
+        "method": "GET",
+        "range": null,
+        "ifRange": null,
+        "build": "15b86338429cde467b7b5721",
+        "status": 200,
+        "mode": null,
+        "closed": true
+      },
+      {
+        "sequence": 83,
+        "path": "/shell-manifest.json",
+        "method": "GET",
+        "range": null,
+        "ifRange": null,
+        "build": "15b86338429cde467b7b5721",
+        "status": 200,
+        "mode": null,
+        "closed": true
+      },
+      {
+        "sequence": 84,
+        "path": "/sw.js",
+        "method": "GET",
+        "range": null,
+        "ifRange": null,
+        "build": "15b86338429cde467b7b5721",
+        "status": 200,
+        "mode": null,
+        "closed": true
+      },
+      {
+        "sequence": 85,
+        "path": "/sw.js",
+        "method": "GET",
+        "range": null,
+        "ifRange": null,
+        "build": "15b86338429cde467b7b5721",
+        "status": 200,
+        "mode": null,
+        "closed": true
+      }
+    ]
+  },
+  "source": {
+    "localCommit": "6225eb6b554d4ff22e25e1e32afb576fea027052",
+    "tree": "8fade2938300f030e8228e68eb55a66b0097bf79",
+    "files": {
+      "web/src/pwa.ts": "06ac1ec6ddc4e0bdfdf6538e93b7396ba069a98290605b62d02c1593923b6ae8",
+      "web/experiments/download-manager/manager.mjs": "23f9f76917208105121c3a2b9a82fc5b7413bb3ea306a15687ece92cb9b1400c",
+      "web/experiments/download-manager/main.mjs": "cffea6a9940db51a04936e4f16905c3b8c494e4949d9d37202a2eafee5e76ea8",
+      "web/tests/local-runtime-downloads.mjs": "a86e70185435b2f73cdeb16ffc6d08c04a1a9424220b42d49b862b5ca2e20044",
+      "web/tests/local-runtime-download-fixture.mjs": "29d8974e94c2d3cd538d6ddfe53549dbe85c6240f4032e97bd8926c2b807ca88"
+    }
+  },
+  "observedFacts": [
+    "The original failed total-count comparison is 85 vs 84. Request85 is GET /sw.js status200 on shell15b86338429cde467b7b5721.",
+    "The original server ledger did not capture request timestamps, Service-Worker or Sec-Fetch-Dest headers, or native initiator.",
+    "No new catalog package request appears in the one-record difference.",
+    "The reopened UI creates a new DownloadManager then recoverInactive reads/updates only IDB records. The manager has one Fetch call, reached from explicit download admission, and targets only the pinned package catalog.",
+    "The root PWA independently registers sw.js with updateViaCache:none.",
+    "Four retained Document checks are after the failed assertion, so their success cannot be inferred from this original Firefox run."
+  ],
+  "inference": "An independent browser service-worker update check is compatible with these observations and platform semantics; the precise source of original request85 remains unproved.",
+  "primaryReferences": [
+    {
+      "url": "https://w3c.github.io/ServiceWorker/#soft-update",
+      "claim": "User agents may request service-worker update checks independently."
+    },
+    {
+      "url": "https://w3c.github.io/ServiceWorker/#service-worker-script-request",
+      "claim": "Service worker script requests carry the Service-Worker request header."
+    },
+    {
+      "url": "https://w3c.github.io/webappsec-fetch-metadata/#sec-fetch-dest-header",
+      "claim": "Sec-Fetch-Dest reports the browser request destination."
+    },
+    {
+      "url": "https://fetch.spec.whatwg.org/#forbidden-request-header",
+      "claim": "Author fetch/XHR APIs cannot set Sec-prefixed request headers."
+    }
+  ],
+  "proposal": "Preserve total ledger; transparently witness actual owned Download-document Fetch calls and collect native request metadata. First run retains original aggregate assertion without acceptance changes. Any later predicate requires positive native attribution and strict zero manager fetch/queue/Worker/durable mutation. No path-only ignore, altered timeout or retry loop."
+}
