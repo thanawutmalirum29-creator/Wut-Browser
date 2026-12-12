@@ -1,6 +1,57 @@
 # Wut Browser — สถานะและเอกสารรับช่วงงาน
 
-อัปเดต: 12 ธันวาคม 2026 (Asia/Bangkok)
+อัปเดต: 13 ธันวาคม 2026 (Asia/Bangkok)
+
+## สถานะล่าสุด — 13 ธันวาคม 2026 (Asia/Bangkok)
+
+### Checkpoint ก่อน full CI รอบใหม่
+
+Native candidate ที่ตรวจ Build แล้วคือ local `eba01453e87bee0847137fef1e07efabf969a7c6` ส่งขึ้น PR #5 หลัง run เดิมจบครบทุกงานโดยไม่มีการยกเลิก ส่วน README และ Release Notes แก้ข้อความเก่าที่เคยอ้างปิดซูมให้ตรงกับ source จริงแล้ว การเปลี่ยนเอกสารนี้ไม่เปลี่ยน 66 native build inputs ของ v5 และไม่ใช้แทนผล device CI
+
+Web/PWA แยก branch ต่อเนื่อง: ชุด compatibility ล่าสุดผ่าน237 assertions (Chromium72, Firefox76, WPE64 และ shared25), product124, hosting145, storage7เคสต่อ Chromium/Firefox และ manual lifecycle ทั้งสองengineผ่าน รายงานก่อนหน้า224เป็น checkpoint ประวัติ ไม่ใช่ผลสุดท้าย Local VFS ผ่าน413 assertions ก่อนพบ startup/versionchange race ใน peer review จึงกำลังแก้และทดสอบซ้ำ ยังไม่เชื่อม UI/เผยแพร่ Runtime เกมตัวอย่างที่โครงการสร้างเองผ่าน108 assertions หลังแก้การวาดจริงของ WebGL และพิสูจน์เปิด Worker/Wasm จาก cache ขณะหยุด server จริง ยังไม่ใช่ APK runtime หรือผลเกมบุคคลที่สาม ผลทั้งหมดนี้ไม่แทน Safari/iPhone/iPad จริงซึ่งยัง Not Tested
+
+### เปลี่ยนขอบเขตตามคำสั่งเจ้าของ: ยกเลิกฟีเจอร์ปิดซูม
+
+เจ้าของยกเลิกการปิด Pinch/Double-tap Zoom และสั่งนำเฉพาะข้อทดสอบปิดซูมออก ให้ WebView ทำงานตามธรรมชาติ จึงคืนการตั้งค่าเดิมจาก main `f3cee8715914a42a774ac03c24bd3c1167dd433f`: `builtInZoomControls=true`, `displayZoomControls=false`, ไม่ override `setSupportZoom` และไม่มีการส่ง disabled policy ซ้ำเมื่อหน้า commit การรักษา multitouch ใช้การส่ง input ปกติของ WebView ไม่มีการดัก gesture/ฉีด JavaScript/แก้ viewport ของเกม
+
+- นำเฉพาะ test `disabledWebViewZoomPreservesTwoPointerGameInput`, fixture/helpers ที่ใช้เฉพาะ test นี้, zoom evidence contract และ assertion ว่า settings/scale ต้องปิดซูม ออกตามคำสั่ง ไม่แก้ผล CI เก่าให้เป็นผ่าน
+- คง Popup/opener/postMessage/window.close/Android Back/กลับเว็บเดิม, Fullscreen ทั้งสองแบบ/จำตัวเลือก/ไม่ reload, per-request resource warning, Independent Sessions, network/TLS, storage และทุก upgrade/release gate
+- เก็บประวัติ CI ที่เคยล้มเหลวและหลักฐานด้านล่างครบ ผลของ candidate ปิดซูมเดิมยังเป็นประวัติเท่านั้น ไม่ใช่ฟีเจอร์ที่จะเผยแพร่
+- [CI 49003827047](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49003827047) ของ remote `af27af4e8923a2049027ce299aa1a3f3865d72cd` ยังทำงาน: Build ผ่าน, API35/37 กำลังทดสอบ ณ checkpoint นี้ **ไม่ยกเลิก run** การส่ง source ใหม่จะรอ run เดิมจบก่อนเพื่อไม่ให้ concurrency ยกเลิกงานที่กำลังรัน
+- Remote af27 และ local `945edaeb6d7d914620f8649f8c8e1cabf10953e0` มี107 tracked blobs/66 native inputs ตรงกันทั้งหมด ยกเว้น shell executable mode เดิม2ไฟล์; source verification SHA256 `66c43c379f74c8bace895488a64ecbecedb593319a3cc3d526470c8b5169228e` เป็นหลักฐาน candidate ก่อนเปลี่ยนขอบเขต
+- ชุดตัดปิดซูมกำลังแก้ใน `feature/independent-sessions-v0.1.3` / [PR #5](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/5) ต้อง Build/Unit/Lint และ full API35/37 ใหม่บน source สุดท้าย แล้ว exact-main CI และ production-signed v0.1.2→v0.1.3 ก่อนเผยแพร่
+- ยังไม่มี v0.1.3 Release; v0.1.2 ที่เผยแพร่แล้วต้องคงเดิม ไม่ rebuild/re-publish
+
+### Build หลังยกเลิกปิดซูม — 13 ธันวาคม 2026 เวลา 00:33 น.
+
+Local v4 ผ่านใน108.260วินาที: JVM45ผ่าน (core42 inputsไม่เปลี่ยนใช้ผล up-to-date; app3รันใหม่), Debug app/instrumentation APK, lint0errors/35warnings/1hint และตรวจordinary APK ไม่มี test fixture trust/private key ผ่าน ทั้ง66nativeinputsตรงกันก่อน/หลังbuild; manifest SHA256 `9cc9faab79381792cca250635476357a25a1e36449e4f50d409c665c4a046c41`, summary SHA256 `90fe89f8aacecdef29e437b129d27f378aee5c6787fb1611e99cd51b113effbc`
+
+Debugapp SHA256 `972f6cb0cf0ecad276675fb9c0f696355910e04dc406e7ecddc9c4b484acbdef`, testAPK SHA256 `50a6fe353aa62871908e45fe30a8606e7693968a3524f75ccfb7ac6cde918f07`; application ID `dev.wut.browser`, version0.1.3/code4 ไม่ใช่ production signer ความคืบหน้าการรับรองบน sourceที่เปลี่ยนขอบเขต **2/8หมวด =25%** (Build/Unit ผ่าน; API35/API37/Popup protocol/Fullscreen/Multi-session/actual production-signed updateยังรอรันใหม่) จำนวนmethodsหลังเอาเฉพาะanti-zoomtestออกคือ canonical60/API35focused35 ไม่ใช่การเปลี่ยนผลย้อนหลัง
+
+### แก้ข้อสังเกตจาก CI รอบ af27 — 13 ธันวาคม 2026 เวลา 00:49 น.
+
+ผล API35 ของ [run49003827047](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49003827047) **ไม่ผ่าน**: runner รายงาน33เคส =30ผ่าน/1ไม่ผ่าน/2ข้าม และอีก1เคสเริ่มแต่ไม่จบ ไม่มีผล Gaming Controls ครบทั้ง3ข้อ Artifact SHA256 `2674606057a372c6bdf208a9ad9165538023dfb23b7b0f9407311096a1a98d81` (6,991,772bytes/749entries), triage SHA256 `390f887d8ba0f06d5154e83ebd751280361108672e6c1b3ef3ea451c588ef0e9` การทดสอบปิดซูมใน run เก่านี้ผ่าน แต่ฟีเจอร์ยังยกเลิกตามคำสั่งเจ้าของ ไม่กลับมาเป็น requirement
+
+1. Helper fullscreen ปฏิเสธค่าตั้งต้นว่าง ทั้งที่ AOSP Android15 ใช้การเทียบเฉพาะข้อความ `confirmed`; ค่าอื่นยังไม่ยืนยัน ภาพและXML actualfailure ยังเห็นคำแนะนำ Android และปุ่ม Got it จริง แก้ให้ยอมรับค่าว่างเป็น unconfirmed เท่านั้น เก็บ raw stdout/normalized value/เวลาทุก read; ยังบังคับกดปุ่มจริงหนึ่งครั้งและต้องอ่าน exact confirmed พร้อมตรวจ prompt หายก่อนตรวจ UI ของแอป ไม่มีการเขียน settings หรือข้ามคำแนะนำ
+2. API35 หมดงบเวลารวม720วินาทีขณะ Gaming fullscreen เพิ่งทำงาน14.4วินาที จึงเกิด DeadObjectException หลังเจ้าของ instrumentation ถูกหยุด ไม่ใช่หลักฐานว่าเกมหรือปุ่มค้าง เทสภาษา2รายการผ่านแต่ใช้203.901+305.335=509.236วินาที แก้เฉพาะ whole-suite budget เป็น1200วินาที และ job35นาทีเพื่อให้เหลือเวลา boot/build/artifacts โดยไม่เพิ่มเวลารอแต่ละปุ่ม ไม่ replay input และไม่ลดข้อทดสอบ ดู [หลักฐานเวลา](docs/evidence/v0.1.3-api35-time-budget.json)
+
+Canonical API37 รอบเดียวกันจบครบ61เคส =51ผ่าน/2ไม่ผ่าน/8ข้าม โดยทั้ง2failureคือhelperอ่านค่าเริ่มต้นว่างของ Adaptive/Gaming fullscreen ไม่มี failure ใหม่ของproduction Popupที่แก้retainedURLและresourcewarningผ่าน แต่upgradeทุกช่วงยังไม่เริ่มเพราะfullsuiteไม่ผ่าน Artifact SHA256 `9c0c4e6368a1513949ad49e0ee57c31cbc8e55bb97d88b64bcf6d7512732d642` (15,694,701bytes/1,028entries) ทุกjobจบแล้วเวลา00:49น. โดยไม่ยกเลิกงานใด จึงส่งcandidateถัดไปได้
+
+Local v5 ผ่านใน46.349วินาที: compile/assemble AndroidTest ใหม่, ordinary app/45JVM reportsใช้ผล up-to-date ที่inputsไม่เปลี่ยน (ไม่อ้างว่ารัน JVM ใหม่), lint0errors/35warnings/1hint และordinaryfixturepackagingผ่าน ทั้ง66nativeinputsตรงก่อนหลัง โดยเปลี่ยนnativeเฉพาะhelper Manifest SHA256 `dde3f7137e64a6bea6d829d81eb82d1c8a44c232c4a1f9ead6ba3a61301318d8`, summary SHA256 `52b4a5e3dd62c004c50d05f1b4f1c1fbb73b4df7ec1fe5babd31b48636399e19`, testAPK SHA256 `baf8cd1bc428b47044e2ab9cc802fff8af3aa44ab526d899b6323dac3ccd8fce` Appdebug hashยังตรงv4 ยังต้องfullCIบน finalhead/exactmain และproduction-signedupgradeก่อนRelease
+
+Web PWA0.1.1 ชุดใหม่ผ่าน224assertionsใน Chromium151/Firefox153/LinuxWPEWebKit26.5 โดยไม่นับว่าเป็น Safariอุปกรณ์จริง Chromium/Firefoxพิสูจน์ OPFS+IDB ข้าม browserprocess; WPEbuildนี้ไม่มี OPFS จึงพิสูจน์เฉพาะIDBและรายงานAPIที่ไม่มีตามจริง การขอpersistentstorageที่browserยังรอการตัดสินใจแสดงpending ไม่รายงานสำเร็จหรือปฏิเสธแทนผู้ใช้ BranchWebยังอยู่ระหว่าง full regression/review ไม่ได้deployชุดใหม่นี้
+
+### สายงาน Web/PWA ใหม่ที่แยกจาก Android
+
+รับคำสั่ง iPhone/iPad PWA และ Local Virtual Game Platform แล้ว ดู [ROADMAP.md](ROADMAP.md) สำหรับช่วงรุ่นและเกณฑ์จริง สร้างสายงาน `feature/web-ios-pwa-v0.1.1` จาก Web source `0a8966cdf0056bbb87a609fc0d6285367a4e6320` โดยไม่เขียนทับ [PR #4](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/4) หรือชะลอ Android Release
+
+เริ่ม implement Safari/standalone detection, คำแนะนำ Add to Home Screen ไทย/อังกฤษ, safe-area/orientation และหน้า diagnostics สำหรับเจ้าของทดสอบบนอุปกรณ์จริง ตามด้วย local file system/game library และ runtime ที่พิสูจน์ได้จริง ห้ามอ้างว่า PWA แยก cookies ของเกมภายนอก รัน APK/Roblox ได้ หรือป้องกัน OS eviction โดยไม่มีผลทดสอบ
+
+[Web production](https://wut-browser-web.pages.dev/) ยังเป็น v0.1.0 จาก source0a8966 บน Cloudflare static Free Plan; Web PR4 CI/production smoke ผ่านตามหลักฐานเดิม แต่ first-main deployment และ Web release checkpoint ยังรอ Android release เสร็จ การทดสอบ Safari/iPhone/iPad/installed PWA จริงยัง **Not Tested**; Playwright WebKit จะรายงานแยกจากอุปกรณ์จริง
+
+## ประวัติการรับช่วงและการทดสอบ
+
+หัวข้อด้านล่างเป็นข้อมูล ณ เวลาที่ระบุ ฟีเจอร์ปิดซูม/ข้อกำหนดทดสอบนั้นถูกยกเลิกโดยคำสั่งเจ้าของด้านบนแล้ว ผลล้มเหลวเดิมยังเก็บตามจริง
 
 ## งานด่วนก่อนเผยแพร่ v0.1.3 — เพิ่มเมื่อ 23:41 น.
 
