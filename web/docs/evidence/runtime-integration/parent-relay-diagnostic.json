@@ -1,0 +1,177 @@
+{
+  "schema": 1,
+  "started": "2026-12-12T18:25:56.855Z",
+  "scope": "Clearly separate owned Worker/Blob fixture testing a bounded parent relay; not product acceptance. Original immutable product CSP unchanged.",
+  "policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+  "headersSha256": "97df66e559636eb3c711842b2ad4f65cde2003fec7e71a895e30db0914f72b3b",
+  "engines": [
+    {
+      "engine": "chromium",
+      "console": [
+        {
+          "type": "warning",
+          "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."
+        }
+      ],
+      "pageErrors": [],
+      "offOrigin": [],
+      "version": "151.0.7922.34",
+      "download": {
+        "path": "/workspace/scratch/42faeb953c7a/web-test-tools/research/embedded-download-parent-relay/chromium-actual-worker-result.json",
+        "sha256": "4523bf58d06b88a7005c06fb3f67b8bb5f912a111e51efb3095cacc8e723114c",
+        "bytes": 105,
+        "exactActualWorkerPayload": true,
+        "suggestedFilename": "owned-parent-relay.json"
+      },
+      "childTrace": [
+        {
+          "phase": "actual-worker-result",
+          "value": {
+            "schema": 1,
+            "kind": "owned-relay-diagnostic",
+            "nonce": "9441ba5d-4f18-48be-a310-4576b8e70b77",
+            "sequence": 1
+          },
+          "active": true
+        },
+        {
+          "phase": "parent-ack",
+          "data": {
+            "schema": 1,
+            "requestDispatched": true
+          }
+        }
+      ],
+      "parentTrace": [
+        {
+          "phase": "validated-source-and-record",
+          "value": {
+            "schema": 1,
+            "kind": "owned-relay-diagnostic",
+            "nonce": "9441ba5d-4f18-48be-a310-4576b8e70b77",
+            "sequence": 1
+          },
+          "active": true
+        }
+      ],
+      "sandbox": "allow-scripts allow-same-origin allow-downloads allow-modals",
+      "status": "passed"
+    },
+    {
+      "engine": "firefox",
+      "console": [
+        {
+          "type": "warning",
+          "text": "[JavaScript Warning: \"Content-Security-Policy: Ignoring ‘x-frame-options’ because of ‘frame-ancestors’ directive.\"]"
+        },
+        {
+          "type": "warning",
+          "text": "[JavaScript Warning: \"An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can remove its sandboxing.\" {file: \"http://127.0.0.1:43865/\" line: 0}]"
+        }
+      ],
+      "pageErrors": [],
+      "offOrigin": [],
+      "version": "153.0",
+      "download": {
+        "path": "/workspace/scratch/42faeb953c7a/web-test-tools/research/embedded-download-parent-relay/firefox-actual-worker-result.json",
+        "sha256": "3fd2cf06be11a89c0f97df88bd806bf02df3437e9afea57824d0e0d282f8fc93",
+        "bytes": 105,
+        "exactActualWorkerPayload": true,
+        "suggestedFilename": "owned-parent-relay.json"
+      },
+      "childTrace": [
+        {
+          "phase": "actual-worker-result",
+          "value": {
+            "schema": 1,
+            "kind": "owned-relay-diagnostic",
+            "nonce": "80299fb4-2065-42b8-b84a-7950638908bb",
+            "sequence": 1
+          },
+          "active": true
+        },
+        {
+          "phase": "parent-ack",
+          "data": {
+            "schema": 1,
+            "requestDispatched": true
+          }
+        }
+      ],
+      "parentTrace": [
+        {
+          "phase": "validated-source-and-record",
+          "value": {
+            "schema": 1,
+            "kind": "owned-relay-diagnostic",
+            "nonce": "80299fb4-2065-42b8-b84a-7950638908bb",
+            "sequence": 1
+          },
+          "active": true
+        }
+      ],
+      "sandbox": "allow-scripts allow-same-origin allow-downloads allow-modals",
+      "status": "passed"
+    },
+    {
+      "engine": "webkit",
+      "console": [
+        {
+          "type": "error",
+          "text": "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy."
+        },
+        {
+          "type": "error",
+          "text": "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy."
+        }
+      ],
+      "pageErrors": [],
+      "offOrigin": [],
+      "version": "26.5",
+      "download": {
+        "path": "/workspace/scratch/42faeb953c7a/web-test-tools/research/embedded-download-parent-relay/webkit-actual-worker-result.json",
+        "sha256": "acda677c111b7ea85fa0e026e5172a1f7c2e2d0aa1ea3038cf0e5ec76a9bfafb",
+        "bytes": 105,
+        "exactActualWorkerPayload": true,
+        "suggestedFilename": "owned-parent-relay.json"
+      },
+      "childTrace": [
+        {
+          "phase": "actual-worker-result",
+          "value": {
+            "schema": 1,
+            "kind": "owned-relay-diagnostic",
+            "nonce": "57e84ee7-2a00-4aae-8661-edf8cd1e3aca",
+            "sequence": 1
+          },
+          "active": true
+        },
+        {
+          "phase": "parent-ack",
+          "data": {
+            "schema": 1,
+            "requestDispatched": true
+          }
+        }
+      ],
+      "parentTrace": [
+        {
+          "phase": "validated-source-and-record",
+          "value": {
+            "schema": 1,
+            "kind": "owned-relay-diagnostic",
+            "nonce": "57e84ee7-2a00-4aae-8661-edf8cd1e3aca",
+            "sequence": 1
+          },
+          "active": true
+        }
+      ],
+      "sandbox": "allow-scripts allow-same-origin allow-downloads allow-modals",
+      "status": "passed"
+    }
+  ],
+  "origin": "http://127.0.0.1:43865",
+  "finished": "2026-12-12T18:26:00.592Z",
+  "status": "passed",
+  "harnessSha256": "6a9988683ec42ed06eaf3c230a8025d9da523e3ecf894d79d23f5ba84960053f"
+}

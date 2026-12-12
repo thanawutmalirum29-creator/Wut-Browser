@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "workflowSha256": "f814edca13da574d72635d676a8778abf27cbdb099cccbae11e85b0023ecadc8",
+  "packageSha256": "e36f1b9e23e04f3cf824fadd88cefe2c838e3a2ebfce611d3aa221b44de77e9d",
+  "planScriptSha256": "547ccffc83a79efbf9149fe8251383db2a087a6f01a6f7b3b782a2435a92d7fd",
+  "checks": [
+    "YAML parsed with full three-engine matrix",
+    "All new package script targets exist",
+    "Lock name/version/dependencies/engines unchanged",
+    "New plan script passes node --check",
+    "Exact baseline source refs and shell pins match passed migration input plan",
+    "Each matrix engine environment matches its harness",
+    "always() artifact paths cover every new evidence directory",
+    "contents permission remains read-only",
+    "Vite only uses package.version; scripts-only edit changes no runtime build inputs",
+    "Adaptive native-rAF pre-throttle sampling, no invented measurements, visibility/discontinuity evidence reset, manual mode priority and retained Worker identity reviewed"
+  ],
+  "ciExecution": "not_executed_locally; actual historic checkout/build remains a GitHub CI gate",
+  "coexistence": {
+    "harnessSha256": "708446facc1a6b6b52ef6fe6b57dbd57e7991766131be8110161712e275482b1",
+    "reportSha256": "578cc9cd183c80530fe5ab6b9ef84676060d9aa3689b01ce6d579b1f32eca38d",
+    "assertions": 224,
+    "acceptance": "Read-only review of preserved failed receipts and actual root-or-null newly-opened lab controller observation; strict root identity/cache/document, narrow worker fetch, scoped reset and offline new-page assertions retained.",
+    "offlineQualification": "New page in same browser process after origin listener/sockets stop; separate platform migration provides cold browser process proof."
+  }
+}

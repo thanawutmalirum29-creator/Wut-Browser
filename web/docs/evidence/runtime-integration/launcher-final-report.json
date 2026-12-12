@@ -1,0 +1,338 @@
+{
+  "schema": 1,
+  "started": "2026-12-12T18:51:11.891Z",
+  "status": "passed",
+  "scope": "Actual built launcher, retained owned iframe, real Worker/WASM and local file UI. Desktop engines only; no external game, physical iOS or installed-app claim.",
+  "inputs": {
+    "src/main.ts": "ff3cad0084f039db2e8d968bfe997f55eacb057f9d957b44aade427c7ba08ecc",
+    "src/i18n.ts": "30d87bd5add6c0a700b73a2241317759599178cd88a88cd0fca089130f4f5c4b",
+    "src/runtime-launcher.css": "7a05e23f7c3b77a0d35049ede246c08c1872d310406f2fcf54b3fcd59b6cb97e",
+    "src/runtime/main.ts": "a9b04215aa445e64773cf7b3b25e5b4d0db89c3150890f45c42d6b6f06e9b905",
+    "src/runtime/local-saves.ts": "0dc99783be5a84a685ef73820d6be5594c8ec49b286318e1aed375248d819545",
+    "src/runtime/session.ts": "6f5d69127df4ad6d7e93fd9fea277690365d6299811c4f441f608d0c415f8ef8",
+    "src/library/index.ts": "1aecb743c30403ab7df019c88d0f56bcfb2b44e703011e6907b9ae287c245c40",
+    "src/storage/index.ts": "f39240968996e3aaa2723cbc977ba9c0a252c398cfd77f7460876c15a2e28641",
+    "tests/runtime-launcher.mjs": "7ab775e70b0f64e796811e1008e6b0ef495b410fa3360eab066b9e10e6b2637a",
+    "dist/shell-manifest.json": "df1bc58d66748212cf0b0e765cb583be4666e24f0fe51cf2f1b3d72ed9516687"
+  },
+  "shell": {
+    "schema": 1,
+    "build": "2981ffb659953e247ba73067",
+    "base": "/",
+    "assets": [
+      {
+        "path": "/assets/capability-worker-CSZ9B_br.js",
+        "integrity": "sha256-YvibE1hIcm2eqX05i28A5AfRv2p0HsTSXllV+ZvPrTo="
+      },
+      {
+        "path": "/assets/diagnostics-BjpsQLWo.js",
+        "integrity": "sha256-myeF6Ha+vTeKwyXRbK3rt1xZpMPMgatenXmAGc3E4Ao="
+      },
+      {
+        "path": "/assets/library-DbDgEzgI.css",
+        "integrity": "sha256-TW4ec7GNmeeVd8b2ov2/DcKdr/1Ak8t0qE360ocq04w="
+      },
+      {
+        "path": "/assets/library-HWyJQA_B.js",
+        "integrity": "sha256-Rdjw4oRviAIb+vhwWYvK0n5dK2wbIw5QZzxBIoFdgiA="
+      },
+      {
+        "path": "/assets/main-iVZZsX1t.js",
+        "integrity": "sha256-tAGkL41EsvW46yr8ipLdEGnKf5hv4Kjo6gtxJYz4zDc="
+      },
+      {
+        "path": "/assets/main-oJHQ7Rcs.css",
+        "integrity": "sha256-GeQvXu/HPIpoKL3ZGEl+hotue6bLKFo+HC4kyXM/LNk="
+      },
+      {
+        "path": "/assets/modulepreload-polyfill-P2Xu9kJm.js",
+        "integrity": "sha256-QYwgZIS4m2jvXwZyd4MeWD/JGTpiqt9N4mmsqusSqF8="
+      },
+      {
+        "path": "/assets/opfs-worker-BlzTAKnr.js",
+        "integrity": "sha256-GNK9CgJknQNrsbV6AACgkSNPtdM7s7l+3uN/ufFJvL8="
+      },
+      {
+        "path": "/assets/panel-BMS2HD6C.css",
+        "integrity": "sha256-N0DzZEIyd1QmJ/EGMOlq51NslG2/7JXhsNX3V4/t3ac="
+      },
+      {
+        "path": "/assets/panel-D_Seehka.js",
+        "integrity": "sha256-82+At1tme2hcF0qhDd4O+6R1YaStzzcXD8WmAGlR0z0="
+      },
+      {
+        "path": "/assets/pwa-C-hEpgHC.js",
+        "integrity": "sha256-JibljBn97wYqJF8kfV1gbKfjiBBbpbRpNUKxV86+yH0="
+      },
+      {
+        "path": "/assets/pwa-C48BFO3T.css",
+        "integrity": "sha256-PBg+lffsBp4Y411jCOUvDNTVBFUO/vOl8Li36GDPuas="
+      },
+      {
+        "path": "/assets/runtime-B1SKgKQK.js",
+        "integrity": "sha256-tngQVFZG9YjTe5v6LvdSSUxt5JMfEPcYBF6JdKqlP9Q="
+      },
+      {
+        "path": "/assets/runtime-ZCSvJurP.css",
+        "integrity": "sha256-H18WjWWz/LvjTjCpQy2jOf/TJrnkdqDd3qq4ke/KU48="
+      },
+      {
+        "path": "/assets/session-j9_zhPPj.js",
+        "integrity": "sha256-MRy97Eij72hHWDBw7y71bmBV6VixkNC1QlqJHGYc61k="
+      },
+      {
+        "path": "/assets/storage-DFtQk2Ei.js",
+        "integrity": "sha256-p1JOomeRDuO3f1ItUFlrDuy8epvQZ2fN4shkKUHhFB4="
+      },
+      {
+        "path": "/diagnostics/",
+        "integrity": "sha256-Sn/qoi5sFDPRBBryCfe1L1DtDCkqlgckbwHraqukkqM="
+      },
+      {
+        "path": "/icons/icon-192.png",
+        "integrity": "sha256-9kdylulAEocG5pBmosgdFgcZrdpIh4STsr2FnnK+x34="
+      },
+      {
+        "path": "/icons/icon-512.png",
+        "integrity": "sha256-cJGFSt+Mg6ilLqz83puevT+gFGfzzYelS2beGHkEZ4c="
+      },
+      {
+        "path": "/icons/icon-maskable-512.png",
+        "integrity": "sha256-eChpuocboGLj2hR+HO/IT/ko8w2/ZnL7+nScvA6GUA8="
+      },
+      {
+        "path": "/icons/icon.svg",
+        "integrity": "sha256-z+wYLdOxt7sCRTmiZcd0ygyXUCHMxtFjqu5VDFoPF3s="
+      },
+      {
+        "path": "/",
+        "integrity": "sha256-isiPXtM9lW+FmaKB80Sgt3QfKfI48Cl6RcCtHRNiFuM="
+      },
+      {
+        "path": "/lab/",
+        "integrity": "sha256-FXhIGfisLJM/vsMgrjA/879pnu1WDvCVgeRxGj4h0cg="
+      },
+      {
+        "path": "/lab/playground.js",
+        "integrity": "sha256-lPdD0i7/+rtty+co1vMWUtkKeuyMf0bSAYFfXfbLCsk="
+      },
+      {
+        "path": "/lab/style.css",
+        "integrity": "sha256-JBant4wcNzLgP4SZpocOkDpnc6Fzl0Sd93vFJ6IvipQ="
+      },
+      {
+        "path": "/manifest.webmanifest",
+        "integrity": "sha256-NFyMyg4iYDIsgIz8ZYjSeUtHV8Zpj4EU6uLpqAPhlXk="
+      },
+      {
+        "path": "/runtime/",
+        "integrity": "sha256-3s4f/Y7+4e7WbVjKBK2iCxHDcxye4cUujy6WJZqn/DU="
+      },
+      {
+        "path": "/runtime/orbit-core.json",
+        "integrity": "sha256-wi2bmSH4TYcqAE3RQys3gdqvt+t3Ivh7YhJJD/eGRkA="
+      },
+      {
+        "path": "/runtime/orbit-core.wasm",
+        "integrity": "sha256-q6KsFiv/TjfrasOCGOe6uX/hZhov9BCBqFYRoBodcgk="
+      },
+      {
+        "path": "/runtime/orbit-worker.js",
+        "integrity": "sha256-ls6PUsoAIoM1XQSbxdm53Oo4YvpKjliw0c6oETlHwcg="
+      }
+    ]
+  },
+  "engines": [
+    {
+      "engine": "chromium",
+      "status": "passed",
+      "pageErrors": [],
+      "consoleObservations": [
+        {
+          "type": "warning",
+          "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."
+        },
+        {
+          "type": "warning",
+          "text": "[.WebGL-0x9dc00b8f200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+        },
+        {
+          "type": "warning",
+          "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."
+        },
+        {
+          "type": "warning",
+          "text": "[.WebGL-0x9dc00b93a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+        },
+        {
+          "type": "warning",
+          "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."
+        }
+      ],
+      "offOriginRequests": [],
+      "screenshots": [
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-launcher-adaptive-final/chromium-embedded-fullscreen.png"
+      ],
+      "version": "151.0.7922.34",
+      "parentTimeOrigin": 1797101472020.5,
+      "runtimeTimeOrigin": 1797101472731.3,
+      "workerIds": [
+        "f494b266-b4d8-4d1d-92bc-a4ef897b37ec",
+        "07d22271-684e-473b-971b-41f1a2517051"
+      ],
+      "originalLabIds": [
+        "02ea77df-001c-48d0-a660-53d6c536d5d3",
+        "e0088699-49d5-4415-a3fa-93ee93e7c9b7"
+      ],
+      "savedStateSha256": "1a4943804699cc63aca98659a0863c74b970044dd5bb9b2f4a5e799894628ed4",
+      "assertions": 24
+    },
+    {
+      "engine": "firefox",
+      "status": "passed",
+      "pageErrors": [],
+      "consoleObservations": [
+        {
+          "type": "warning",
+          "text": "[JavaScript Warning: \"Feature Policy: Skipping unsupported feature name “autoplay”.\" {file: \"http://127.0.0.1:46787/assets/main-iVZZsX1t.js\" line: 46}]"
+        },
+        {
+          "type": "warning",
+          "text": "[JavaScript Warning: \"Feature Policy: Skipping unsupported feature name “autoplay”.\" {file: \"http://127.0.0.1:46787/assets/main-iVZZsX1t.js\" line: 46}]"
+        },
+        {
+          "type": "warning",
+          "text": "[JavaScript Warning: \"Feature Policy: Skipping unsupported feature name “autoplay”.\" {file: \"http://127.0.0.1:46787/assets/main-iVZZsX1t.js\" line: 46}]"
+        },
+        {
+          "type": "warning",
+          "text": "[JavaScript Warning: \"Content-Security-Policy: Ignoring ‘x-frame-options’ because of ‘frame-ancestors’ directive.\"]"
+        },
+        {
+          "type": "warning",
+          "text": "[JavaScript Warning: \"An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can remove its sandboxing.\" {file: \"http://127.0.0.1:46787/\" line: 0}]"
+        },
+        {
+          "type": "warning",
+          "text": "[JavaScript Warning: \"Failed to create WebGL context: WebGL creation failed: \n* WebglAllowWindowsNativeGl:false restricts context creation on this system. ()\n* Exhausted GL driver options. (FEATURE_FAILURE_WEBGL_EXHAUSTED_DRIVERS)\" {file: \"http://127.0.0.1:46787/lab/playground.js\" line: 10}]"
+        },
+        {
+          "type": "warning",
+          "text": "[JavaScript Warning: \"Feature Policy: Skipping unsupported feature name “autoplay”.\" {file: \"http://127.0.0.1:46787/assets/main-iVZZsX1t.js\" line: 46}]"
+        },
+        {
+          "type": "warning",
+          "text": "[JavaScript Warning: \"Feature Policy: Skipping unsupported feature name “autoplay”.\" {file: \"http://127.0.0.1:46787/assets/main-iVZZsX1t.js\" line: 46}]"
+        },
+        {
+          "type": "warning",
+          "text": "[JavaScript Warning: \"Feature Policy: Skipping unsupported feature name “autoplay”.\" {file: \"http://127.0.0.1:46787/assets/main-iVZZsX1t.js\" line: 46}]"
+        },
+        {
+          "type": "warning",
+          "text": "[JavaScript Warning: \"Content-Security-Policy: Ignoring ‘x-frame-options’ because of ‘frame-ancestors’ directive.\"]"
+        },
+        {
+          "type": "warning",
+          "text": "[JavaScript Warning: \"An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can remove its sandboxing.\" {file: \"http://127.0.0.1:46787/\" line: 0}]"
+        },
+        {
+          "type": "warning",
+          "text": "[JavaScript Warning: \"Failed to create WebGL context: WebGL creation failed: \n* WebglAllowWindowsNativeGl:false restricts context creation on this system. ()\n* Exhausted GL driver options. (FEATURE_FAILURE_WEBGL_EXHAUSTED_DRIVERS)\" {file: \"http://127.0.0.1:46787/lab/playground.js\" line: 10}]"
+        },
+        {
+          "type": "warning",
+          "text": "[JavaScript Warning: \"Feature Policy: Skipping unsupported feature name “autoplay”.\" {file: \"http://127.0.0.1:46787/assets/main-iVZZsX1t.js\" line: 45}]"
+        },
+        {
+          "type": "warning",
+          "text": "[JavaScript Warning: \"Feature Policy: Skipping unsupported feature name “autoplay”.\" {file: \"http://127.0.0.1:46787/assets/main-iVZZsX1t.js\" line: 45}]"
+        },
+        {
+          "type": "warning",
+          "text": "[JavaScript Warning: \"Feature Policy: Skipping unsupported feature name “autoplay”.\" {file: \"http://127.0.0.1:46787/assets/main-iVZZsX1t.js\" line: 45}]"
+        },
+        {
+          "type": "warning",
+          "text": "[JavaScript Warning: \"Content-Security-Policy: Ignoring ‘x-frame-options’ because of ‘frame-ancestors’ directive.\"]"
+        },
+        {
+          "type": "warning",
+          "text": "[JavaScript Warning: \"An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can remove its sandboxing.\" {file: \"http://127.0.0.1:46787/\" line: 0}]"
+        }
+      ],
+      "offOriginRequests": [],
+      "screenshots": [
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-launcher-adaptive-final/firefox-embedded-fullscreen.png"
+      ],
+      "version": "153.0",
+      "parentTimeOrigin": 1797101475601,
+      "runtimeTimeOrigin": 1797101476904,
+      "workerIds": [
+        "f12eb8ae-b45f-4fa8-96f5-e4a6c7d31c1d",
+        "2eaeda69-92ce-4c18-9552-51c7a485da0f"
+      ],
+      "originalLabIds": [
+        "e1f2bdbd-52dd-4d14-a621-915547fd82ee",
+        "0309d9d7-e37f-4b89-a696-5554e8419eb5"
+      ],
+      "savedStateSha256": "7b341b1cc01238204255d31e02023c6d065e870bfe40f06eef7bd1d530b40756",
+      "assertions": 24
+    },
+    {
+      "engine": "webkit",
+      "status": "passed",
+      "pageErrors": [],
+      "consoleObservations": [
+        {
+          "type": "error",
+          "text": "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy."
+        },
+        {
+          "type": "error",
+          "text": "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy."
+        },
+        {
+          "type": "error",
+          "text": "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy."
+        },
+        {
+          "type": "error",
+          "text": "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy."
+        }
+      ],
+      "offOriginRequests": [],
+      "screenshots": [
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-launcher-adaptive-final/webkit-embedded-fullscreen.png"
+      ],
+      "version": "26.5",
+      "parentTimeOrigin": 1797101479373,
+      "runtimeTimeOrigin": 1797101480382,
+      "workerIds": [
+        "7657d4b8-23b7-42b7-9f19-2ced4ac40249",
+        "1b712525-67b3-4e2a-8f44-9447d9b95843"
+      ],
+      "originalLabIds": [
+        "5a73581f-9932-47d1-9634-10b0300ff5e9",
+        "d61e68c0-c7af-46e3-826c-2b494606f4be"
+      ],
+      "savedStateSha256": "19ebfed22ad6bea81621696a6cd5f02390c1eb7a11d388f6554de315d3b7d657",
+      "assertions": 24
+    }
+  ],
+  "origin": "http://127.0.0.1:46787",
+  "inputsAfter": {
+    "src/main.ts": "ff3cad0084f039db2e8d968bfe997f55eacb057f9d957b44aade427c7ba08ecc",
+    "src/i18n.ts": "30d87bd5add6c0a700b73a2241317759599178cd88a88cd0fca089130f4f5c4b",
+    "src/runtime-launcher.css": "7a05e23f7c3b77a0d35049ede246c08c1872d310406f2fcf54b3fcd59b6cb97e",
+    "src/runtime/main.ts": "a9b04215aa445e64773cf7b3b25e5b4d0db89c3150890f45c42d6b6f06e9b905",
+    "src/runtime/local-saves.ts": "0dc99783be5a84a685ef73820d6be5594c8ec49b286318e1aed375248d819545",
+    "src/runtime/session.ts": "6f5d69127df4ad6d7e93fd9fea277690365d6299811c4f441f608d0c415f8ef8",
+    "src/library/index.ts": "1aecb743c30403ab7df019c88d0f56bcfb2b44e703011e6907b9ae287c245c40",
+    "src/storage/index.ts": "f39240968996e3aaa2723cbc977ba9c0a252c398cfd77f7460876c15a2e28641",
+    "tests/runtime-launcher.mjs": "7ab775e70b0f64e796811e1008e6b0ef495b410fa3360eab066b9e10e6b2637a",
+    "dist/shell-manifest.json": "df1bc58d66748212cf0b0e765cb583be4666e24f0fe51cf2f1b3d72ed9516687"
+  },
+  "assertions": 73,
+  "finished": "2026-12-12T18:51:22.729Z"
+}
