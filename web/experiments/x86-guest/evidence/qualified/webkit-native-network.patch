@@ -1,0 +1,11 @@
+--- second/test-browser.mjs
++++ qualified/test-browser.mjs
+@@ -39,7 +39,7 @@
+         if (url.origin !== server.origin && !['blob:', 'about:', 'data:'].includes(url.protocol)) row.offOriginRequests.push(url.href);
+         if (request.method() !== 'GET') row.nonGetRequests.push({ url: url.href, method: request.method() });
+       });
+-      await context.route(/^https?:\/\//, route => new URL(route.request().url()).origin === server.origin ? route.continue() : route.abort());
++      if (name !== 'webkit') await context.route(/^https?:\/\//, route => new URL(route.request().url()).origin === server.origin ? route.continue() : route.abort());
+       await context.addInitScript(() => {
+         const Native = Worker, originalAdd = Worker.prototype.addEventListener, originalPost = Worker.prototype.postMessage, originalTerminate = Worker.prototype.terminate;
+         window.__nativeGuests = []; window.__actualGuestWorkers = []; window.__heldNativeSnapshots = []; window.__holdNextNativeSnapshot = false;

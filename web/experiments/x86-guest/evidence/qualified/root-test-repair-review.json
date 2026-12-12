@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "kind": "Actual root collaboration approval",
+  "recordedBy": "runtime_adaptive_integration",
+  "reviewer": "root",
+  "status": "approved-for-once-full-three-engine-qualification",
+  "sourceFreezeSha256": "b0e90da95efb9a45cb1f64c8250e16eed0b7a88c8ea8b11f788ecdf242b7739e",
+  "reviewMessage": "Approve exact one-line if(name !== 'webkit') guard after actual diagnostic c4cda341 corroborates Playwright protocol .* interception; scoped harness-only, not weakening product CSP/native browser security. Keep all off-origin/nonGET/console + same-origin strict CSP and every behavior/deadline assertion. Run ONCE full3engines final to bind exact final harness; do not do WPE-only plus duplicate full. Preserve first/second147 + 2 diagnostics and source excerpt license receipt.",
+  "browserResultAtApproval": null
+}
