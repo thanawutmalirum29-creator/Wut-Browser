@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "files": [
+    {
+      "path": "official-page-observation.json",
+      "bytes": 1244,
+      "sha256": "c537dc6389c626ce8785230259a53cbdd3d5323c239cd7db385696e0ae352dbe"
+    }
+  ],
+  "scope": "Single direct official-page observation; not authenticated gameplay qualification."
+}

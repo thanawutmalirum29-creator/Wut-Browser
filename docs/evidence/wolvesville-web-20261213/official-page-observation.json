@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "recordedAtUTC": "2026-12-12T20:20:56Z",
+  "userTimezone": "Asia/Bangkok",
+  "userDate": "2026-12-13",
+  "url": "https://www.wolvesville.com/?play",
+  "environment": "Authorized Cloud Browser Chrome, one top-level page",
+  "method": "Live accessibility/DOM observation after one ordinary navigation; no script injection or account entry",
+  "observedSequence": [
+    "Initial loading-sounds screen",
+    "Authentication-choice page"
+  ],
+  "visibleAuthenticationMethods": [
+    "Google",
+    "Facebook",
+    "Apple",
+    "email"
+  ],
+  "existingAccountSignInControlVisible": true,
+  "authenticationCompleted": false,
+  "termsAcceptedDuringThisObservation": false,
+  "matchJoined": false,
+  "framePolicyConclusion": "Not established by this top-level observation",
+  "unverified": [
+    "Authenticated account/session persistence",
+    "Google popup return",
+    "Gameplay WebGL/audio/authenticated WSS",
+    "Background recovery and sustained match",
+    "Native Android WebView behavior",
+    "Physical Safari/iPhone/iPad or installed iOS PWA"
+  ],
+  "evidenceHandling": "Only relevant visible state is recorded. No cookies, credentials, ad identifiers, browser profiles or third-party iframe query strings are included."
+}
