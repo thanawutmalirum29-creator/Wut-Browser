@@ -11,7 +11,10 @@ baseline_dir="$temp_dir/baseline"
 mkdir -p "$evidence_dir"
 
 cleanup() {
+  adb exec-out run-as dev.wut.browser cat files/upgrade-checkpoint.json > "$evidence_dir/baseline-checkpoint.json" 2> "$evidence_dir/checkpoint-copy-error.txt" || true
+  adb exec-out run-as dev.wut.browser cat files/upgrade-observations-preflight.json > "$evidence_dir/baseline-preflight-observations.json" 2> "$evidence_dir/preflight-copy-error.txt" || true
   adb exec-out run-as dev.wut.browser cat files/source-migration-observations.json > "$evidence_dir/observations.json" 2> "$evidence_dir/observations-copy-error.txt" || true
+  adb shell df -h /data > "$evidence_dir/device-disk-after.txt" || true
   adb logcat -d -v threadtime > "$evidence_dir/logcat.txt" || true
   if [[ -d "$baseline_dir" ]]; then git worktree remove --force "$baseline_dir" || true; fi
   rmdir "$temp_dir" 2>/dev/null || true
@@ -56,7 +59,11 @@ record={'baselineSource':sys.argv[2], 'adaptiveSource':sys.argv[3],
         'adaptiveApkSha256':hashlib.sha256(Path(sys.argv[5]).read_bytes()).hexdigest(),
         'matchingDebugSignerSha256':before, 'beforeVersionCode':old['versionCode'],
         'afterVersionCode':new['versionCode'], 'timestampEpochMs':int(time.time()*1000),
-        'scope':'Actual pinned baseline source to adaptive v0.1.1 install-r; disposable test data only'}
+        'scope':'Actual pinned baseline source to adaptive v0.1.1 install-r; disposable test data only',
+        'baselineProductionAndTestSourcesUnmodified':True,
+        'seedDurabilityProbe':{'liveFixtureSettleMs':10000, 'runnerDelayArgumentMs':30000,
+            'runnerInitialDelayMs':30000, 'postTestTeardownGraceMs':30000,
+            'reason':'Chromium 124 index writes can be delayed20.05s and Activity-stop flushing is asynchronous; this is a test condition, not a cache durability guarantee'}}
 (out/'provenance.json').write_text(json.dumps(record,indent=2))
 PY
 
@@ -65,7 +72,12 @@ run_phase() {
   local method="$2"
   local name="$3"
   local output="$evidence_dir/${name}.txt"
-  adb shell am instrument -w -r -e class "dev.wut.browser.UpgradeDeviceTest#${method}" -e upgradePhase "$phase" \
+  local extra=()
+  # AndroidX Test 1.7.0 DelayInjector waits before the run and after testFinished. The
+  # seed still has its original 10s live-fixture wait; 30s after teardown keeps native IO
+  # alive before instrumentation kills the process. All four storage assertions remain.
+  if [[ "$phase" == seed ]]; then extra=(-e delay_msec 30000); fi
+  adb shell am instrument -w -r "${extra[@]}" -e class "dev.wut.browser.UpgradeDeviceTest#${method}" -e upgradePhase "$phase" \
     dev.wut.browser.test/androidx.test.runner.AndroidJUnitRunner > "$output"
   cat "$output"
   python3 scripts/parse-instrumentation.py "$output" "$evidence_dir/${name}.xml"
@@ -77,6 +89,7 @@ adb uninstall dev.wut.browser.test || true
 adb uninstall dev.wut.browser || true
 adb install "$baseline_apk"
 adb install "$baseline_test_apk"
+adb shell df -h /data > "$evidence_dir/device-disk-before-seed.txt"
 run_phase seed seedUpgradeData baseline-seed
 run_phase preflight verifySeedBeforeUpgrade baseline-preflight
 adb exec-out run-as dev.wut.browser cat files/upgrade-checkpoint.json > "$evidence_dir/baseline-checkpoint.json"
