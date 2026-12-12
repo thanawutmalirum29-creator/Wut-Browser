@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "status": "ready-for-independent-root-review",
+  "releaseAuthorized": false,
+  "report": {
+    "schema": 1,
+    "status": "independent-duration-gate-passed",
+    "verifiedAt": "2026-12-12T22:46:41.510264+00:00",
+    "sourceCommit": "a34cd3ca6f1c3502fc43be5ec3071bf4b0ef7dbf",
+    "localEquivalent": "1a145b340c71fcb73a5d91b0f56a51bee8d4e1b6",
+    "runId": 49023945763,
+    "jobId": 150791905165,
+    "build": "b8d8d5df3e8be268ac7de208",
+    "minutes": 120,
+    "sourceTree": "2ee50458c026c7eccda4b84d21c34a3ac910f388",
+    "artifact": {
+      "id": 16643062644,
+      "name": "wut-owned-runtime-soak-120m-a34cd3ca6f1c3502fc43be5ec3071bf4b0ef7dbf",
+      "bytes": 1325692,
+      "sha256": "0dbf1f332b87c4859b8aa5ff267c660cb9658ff00b5e8c7717aec6c30418f56f",
+      "originalFileEntries": 1007
+    },
+    "rawWitnessReceiptSha256": "273d3fbcb20a8490c29a26bd9c89394d16ba013268fc50af6755cfca40eb40c7",
+    "sourceProvenanceReceiptSha256": "c73222a594fd7eb6f0cf7fc6892c8d6810721d9d68d88e41780bfa756e81556b",
+    "actualElapsedMs": 7200710.510524999,
+    "reportedAssertions": 6463,
+    "checkpoints": 120,
+    "timedSavesVerified": 960,
+    "allSaveFilesVerified": 991,
+    "distributionFileHashes": 38,
+    "distributionReference": {
+      "type": "actual downloaded published Web0.2.0 static ZIP",
+      "sha256": "79457148b6c543ffdc182a4519be392e774f48d6d8a39aba41cad060f323bb75",
+      "bytes": 151986,
+      "releaseTag": "web-v0.2.0"
+    },
+    "workflowScope": "Only this actual 120-minute b8 job is evaluated by this receipt. It does not decide any other duration, version, full release or physical device gate.",
+    "scope": "Owned Orbit Catch only, desktop headless Chromium, 1/2/4/8 actual Workers/WASM; actual admission confirmations and UI tab/pane operations; bounded 120-minute eight-running-Worker soak with intermediate elapsed-time checkpoints. No public game, physical device, installed PWA, background process or crash recovery qualification.",
+    "releaseAuthorizedByThisReceipt": false,
+    "performanceOrPhysicalDeviceClaim": false
+  },
+  "bundle": {
+    "path": "/workspace/shared/wut-duration-b8-120m-49023945763-evidence.zip",
+    "bytes": 2661257,
+    "sha256": "cb523909c9bf89940ea780fef5697d158a1d6acf3990dfb89e51fe9212dbcaaf",
+    "entries": 1035,
+    "manifestSha256": "fc6572b65238953a4de3b81af7b7b90de1e02ba311a4bb5e6e43f6db550cbf05"
+  },
+  "originalArchiveRetained": true,
+  "originalRawMembersRetained": 1007
+}

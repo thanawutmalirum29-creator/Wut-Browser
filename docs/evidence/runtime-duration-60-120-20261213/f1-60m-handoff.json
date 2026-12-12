@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "status": "ready-for-independent-root-review",
+  "releaseAuthorized": false,
+  "report": {
+    "schema": 1,
+    "status": "independent-duration-gate-passed",
+    "verifiedAt": "2026-12-12T22:46:41.531238+00:00",
+    "sourceCommit": "e86f026c6094a0856395f72c7a000ffe932196c4",
+    "localEquivalent": "b5ecab211e0fb6ea186b60942107ed6ada99e507",
+    "runId": 49030085551,
+    "jobId": 150811753688,
+    "build": "f1a18ac265fb3e88b4ef7626",
+    "minutes": 60,
+    "sourceTree": "d5e8cdb4d2d1dc52f1c41363bcb0fa9768c9bc79",
+    "artifact": {
+      "id": 16643162549,
+      "name": "wut-web-021-owned-soak-60m-e86f026c6094a0856395f72c7a000ffe932196c4",
+      "bytes": 992617,
+      "sha256": "01655da6672fbacf01440d30e56be887f780db14a7a3881dd4a1f8cec3b998e4",
+      "originalFileEntries": 526
+    },
+    "rawWitnessReceiptSha256": "da8f910ef1ea42eecf24f6f27d4a9018e728124aad5d05093a12173344820fca",
+    "sourceProvenanceReceiptSha256": "25e022b4727c9b77e372ea78e874d0f3609d9996ed65397c3e101f89729acd9a",
+    "actualElapsedMs": 3600722.612528,
+    "reportedAssertions": 3555,
+    "checkpoints": 60,
+    "timedSavesVerified": 480,
+    "allSaveFilesVerified": 511,
+    "distributionFileHashes": 54,
+    "distributionReference": {
+      "type": "actual downloaded exact-main static artifact",
+      "artifactId": 16641241867,
+      "sha256": "c77e6089b8c0898fb9cf729e34e8c35bf85fa4a265d648d65bb9bce3c2436113",
+      "sourceCommit": "f99739f58ff2beb8272486852b834b27b738c433"
+    },
+    "workflowScope": "Only this actual 60-minute f1 job is evaluated by this receipt. It does not decide any other duration, version, full release or physical device gate.",
+    "scope": "Owned Orbit Catch only, desktop headless Chromium, 1/2/4/8 actual Workers/WASM; actual admission confirmations and UI tab/pane operations; bounded 60-minute eight-running-Worker soak with intermediate elapsed-time checkpoints. No public game, physical device, installed PWA, background process or crash recovery qualification.",
+    "releaseAuthorizedByThisReceipt": false,
+    "performanceOrPhysicalDeviceClaim": false
+  },
+  "bundle": {
+    "path": "/workspace/shared/wut-duration-f1-60m-49030085551-evidence.zip",
+    "bytes": 2019659,
+    "sha256": "fc6e5c162ffd127a904bb1552d357d4c61cd9100d3e3d270eb1a550ade19ebf0",
+    "entries": 554,
+    "manifestSha256": "96b368ce53c450dd09dc4a3219f7be0e467b0f0c641380d2ed91ca3ac294da86"
+  },
+  "originalArchiveRetained": true,
+  "originalRawMembersRetained": 526
+}
