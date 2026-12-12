@@ -1,0 +1,236 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "scope": "All three owned runtime CI lane reports and Linux WebKit PWA/file lane independently downloaded and digest-verified. Static build lane and overall workflow conclusion tracked separately.",
+  "runId": 49017062468,
+  "head": "48473ddee336d0b4510f72700c93f7c4b26dc7e7",
+  "testedCheckout": "be3e208fd0332caf4dd29a8af182ff51653e4e8f",
+  "webTree": "5ba9b10b9fefd402f0df27ae3123e5234ffecc69",
+  "shell": "b8d8d5df3e8be268ac7de208",
+  "artifacts": [
+    {
+      "directory": "runtime-chromium",
+      "artifactId": 16635216547,
+      "zipSha256": "54d7740658ebdb75c3e2cfb68eb9cce376af8c58ad55d05dc2fb7791571ce666",
+      "reports": [
+        {
+          "path": "runtime-chromium/evidence/platform-upgrade-chromium/report.json",
+          "sha256": "6db6561281d6e3809cb9062e3997f6ce47e7d09a1bf5950dea76716a8ebe47fa",
+          "status": "passed",
+          "assertions": 454
+        },
+        {
+          "path": "runtime-chromium/web/test-results/runtime-adaptive-chromium/report.json",
+          "sha256": "2f82a53cde46ca280f02311fa7cb513357204cef8cb96d13a679c96adba003b1",
+          "status": "passed",
+          "assertions": 122
+        },
+        {
+          "path": "runtime-chromium/web/test-results/runtime-adaptive-ui-chromium/report.json",
+          "sha256": "338eeb219df9a9998cd470356559846490b7f74bad7e40bc789172555b79b5c9",
+          "status": "passed",
+          "assertions": 37
+        },
+        {
+          "path": "runtime-chromium/web/test-results/runtime-chromium/report.json",
+          "sha256": "cde0a3688b921761d337110fcc0190ed94b1edb971b01f3436edec30f869de71",
+          "status": "passed",
+          "assertions": 65
+        },
+        {
+          "path": "runtime-chromium/web/test-results/runtime-launcher-chromium/report.json",
+          "sha256": "c3f1de13fed3830d24482caad3ad20d9c1d14340395969bdecdc1457924ee9d3",
+          "status": "passed",
+          "assertions": 25
+        },
+        {
+          "path": "runtime-chromium/web/test-results/session-lab-chromium/report.json",
+          "sha256": "92cadbae446d1c630fe2c33597313a50731d910d2b8eccfa89839eb77fe7fd16",
+          "status": "passed",
+          "assertions": 535
+        },
+        {
+          "path": "runtime-chromium/web/test-results/session-lab-coexistence-chromium/report.json",
+          "sha256": "89cf048862894fd90d8da30756b71f8fd6076aa8c718ab437d277531e5b5d27d",
+          "status": "passed",
+          "assertions": 82
+        }
+      ],
+      "nativeFullscreen": {
+        "engine": "chromium",
+        "version": "151.0.7922.34",
+        "sourceHarnessSha256": "d9ceeca9b6baa3462af097ada82043926d07302298e42013464a42aacb97c276",
+        "enteredElement": "HTML",
+        "enteredClass": "fullscreen-tabs",
+        "enteredDisplay": "none",
+        "exitedElement": null,
+        "exitedClass": "",
+        "exitedDisplay": "block",
+        "retainedWorkerIds": [
+          "d9cc3efb-5de9-4315-8e54-cd1cfe29d471",
+          "077f5bff-37fe-44d4-969b-e7f432816616"
+        ],
+        "noPageErrors": true,
+        "noOffOriginRequests": true
+      }
+    },
+    {
+      "directory": "runtime-firefox",
+      "artifactId": 16635376033,
+      "zipSha256": "5f50c6e72407eb5f7deb85d5bff32485d4254774ee91e573c7af5d71da081b93",
+      "reports": [
+        {
+          "path": "runtime-firefox/evidence/platform-upgrade-firefox/report.json",
+          "sha256": "eb3b676ea5137347b868fe083f97a4dc82c9f5bafc46a4ad77ef9e78dcc6b636",
+          "status": "passed",
+          "assertions": 454
+        },
+        {
+          "path": "runtime-firefox/web/test-results/runtime-adaptive-firefox/report.json",
+          "sha256": "adcf063aafe06361dab0964e081266ff10f7f83111c1b4bbff5b49c2cd98808d",
+          "status": "passed",
+          "assertions": 122
+        },
+        {
+          "path": "runtime-firefox/web/test-results/runtime-adaptive-ui-firefox/report.json",
+          "sha256": "7fdc145ab999ef305e556cfb67e93116ada661fcd8b79d845f01d6f2fc06dc1d",
+          "status": "passed",
+          "assertions": 37
+        },
+        {
+          "path": "runtime-firefox/web/test-results/runtime-firefox/report.json",
+          "sha256": "3c265ac5eb79018ff6b45660e416339d09b7c50b364c23eec99bd06abf581764",
+          "status": "passed",
+          "assertions": 64
+        },
+        {
+          "path": "runtime-firefox/web/test-results/runtime-launcher-firefox/report.json",
+          "sha256": "e497f2d965d9a95dcad35b894def3ecf1d1979290876a607bedb939be0dffaec",
+          "status": "passed",
+          "assertions": 25
+        },
+        {
+          "path": "runtime-firefox/web/test-results/session-lab-coexistence-firefox/report.json",
+          "sha256": "a9f35ac53ea37b75fb25c3a935bcab5dd4abbffce308aaffa468bb8f60d18a77",
+          "status": "passed",
+          "assertions": 82
+        },
+        {
+          "path": "runtime-firefox/web/test-results/session-lab-firefox/report.json",
+          "sha256": "693798ec75631eed655f975200db1d8596a8ccd838f649be695e13f746b10417",
+          "status": "passed",
+          "assertions": 535
+        }
+      ],
+      "nativeFullscreen": {
+        "engine": "firefox",
+        "version": "153.0",
+        "sourceHarnessSha256": "d9ceeca9b6baa3462af097ada82043926d07302298e42013464a42aacb97c276",
+        "enteredElement": "HTML",
+        "enteredClass": "fullscreen-tabs",
+        "enteredDisplay": "none",
+        "exitedElement": null,
+        "exitedClass": "",
+        "exitedDisplay": "block",
+        "retainedWorkerIds": [
+          "e0360dcc-a124-46f4-ba25-ab4181b2b504",
+          "b373d1cc-5376-4dc7-a294-d403c7e5b3f2"
+        ],
+        "noPageErrors": true,
+        "noOffOriginRequests": true
+      }
+    },
+    {
+      "directory": "runtime-webkit",
+      "artifactId": 16634684914,
+      "zipSha256": "64092ecc98d93ef51cf715855eb418a4915a3b2e0d0ee21b997d240d9122cb7f",
+      "reports": [
+        {
+          "path": "runtime-webkit/evidence/platform-upgrade-webkit/report.json",
+          "sha256": "247f7d70dd1b5e1efac1d77ac4303b0e19dee13b3f0dedf7c5694544a7dafc44",
+          "status": "passed",
+          "assertions": 454
+        },
+        {
+          "path": "runtime-webkit/web/test-results/runtime-adaptive-ui-webkit/report.json",
+          "sha256": "57445edefe422e9387ea465a7d29f4d942801d65bba216fdc631fb7bd6312970",
+          "status": "passed",
+          "assertions": 37
+        },
+        {
+          "path": "runtime-webkit/web/test-results/runtime-adaptive-webkit/report.json",
+          "sha256": "07ebc7cc226b7573e8c7c0c63cac01376c51935aeecacd40d742069f4ec63806",
+          "status": "passed",
+          "assertions": 122
+        },
+        {
+          "path": "runtime-webkit/web/test-results/runtime-launcher-webkit/report.json",
+          "sha256": "477efb037123c4bc7521bf2efb4058fe33add1cd4d8d9daf33204fd8fcaa1d44",
+          "status": "passed",
+          "assertions": 25
+        },
+        {
+          "path": "runtime-webkit/web/test-results/runtime-webkit/report.json",
+          "sha256": "4a8742d058c7b8d405e3e14101317d41b3685ec42867d60c0b85b6b26478546f",
+          "status": "passed",
+          "assertions": 65
+        },
+        {
+          "path": "runtime-webkit/web/test-results/session-lab-coexistence-webkit/report.json",
+          "sha256": "d8c5ec4c8d0b7440ef6e860c48226ae8d26387bda14570728f2f314a2e222de4",
+          "status": "passed",
+          "assertions": 82
+        },
+        {
+          "path": "runtime-webkit/web/test-results/session-lab-webkit/report.json",
+          "sha256": "b6b5c1e30f481068cd8beaefdd5305f8bcc8f22e37d8f46b6f960a51d9a7293e",
+          "status": "passed",
+          "assertions": 535
+        }
+      ],
+      "nativeFullscreen": {
+        "engine": "webkit",
+        "version": "26.5",
+        "sourceHarnessSha256": "d9ceeca9b6baa3462af097ada82043926d07302298e42013464a42aacb97c276",
+        "enteredElement": "HTML",
+        "enteredClass": "fullscreen-tabs",
+        "enteredDisplay": "none",
+        "exitedElement": null,
+        "exitedClass": "",
+        "exitedDisplay": "block",
+        "retainedWorkerIds": [
+          "87c26b2d-1373-4173-afc4-9294634dfa2a",
+          "1df2d98e-b6cd-4cce-b2dd-c5c48bfc9ec2"
+        ],
+        "noPageErrors": true,
+        "noOffOriginRequests": true
+      }
+    },
+    {
+      "directory": "pwa-webkit",
+      "artifactId": 16635375821,
+      "zipSha256": "6b59674cd4881d4cecadb07717383e2399db971540c27b185c140f9fa402ab58",
+      "reports": [
+        {
+          "path": "pwa-webkit/local-files-ui-webkit/report.json",
+          "sha256": "2495b9235b3cb844f3869dfcccbd49c9e74f5ae8054533e01238c0494a56df04",
+          "status": "passed",
+          "assertions": 94
+        },
+        {
+          "path": "pwa-webkit/local-files-webkit/report.json",
+          "sha256": "beae6aa7dd89aa72ea729cb2a92a1d3b1c21a1e2e199daa9bf4c368aa70186a4",
+          "status": "passed",
+          "assertions": 125
+        },
+        {
+          "path": "pwa-webkit/pwa-webkit/pwa-compat-report.json",
+          "sha256": "01b15add52f8623f8509c135b3ed0ac6893308acc999dfffb9f383d437b66884",
+          "status": "passed",
+          "assertions": 87
+        }
+      ]
+    }
+  ],
+  "verifiedAt": "2026-12-12T19:39:34.074309+00:00"
+}

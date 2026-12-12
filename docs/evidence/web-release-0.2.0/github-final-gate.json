@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "observedAt": "2026-12-12T19:40:21.138Z",
+  "runId": 49017062468,
+  "head": "48473ddee336d0b4510f72700c93f7c4b26dc7e7",
+  "status": "completed",
+  "conclusion": "success",
+  "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49017062468",
+  "attempt": 1,
+  "jobs": [
+    {
+      "id": 150769572942,
+      "name": "PWA and local files on Linux WebKit",
+      "status": "completed",
+      "conclusion": "success",
+      "started": "2026-12-12T19:35:44Z",
+      "finished": "2026-12-12T19:37:02Z",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49017062468/job/150769572942"
+    },
+    {
+      "id": 150769573151,
+      "name": "static-web",
+      "status": "completed",
+      "conclusion": "success",
+      "started": "2026-12-12T19:35:44Z",
+      "finished": "2026-12-12T19:39:26Z",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49017062468/job/150769573151"
+    },
+    {
+      "id": 150769573213,
+      "name": "Owned runtime on chromium",
+      "status": "completed",
+      "conclusion": "success",
+      "started": "2026-12-12T19:35:45Z",
+      "finished": "2026-12-12T19:37:29Z",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49017062468/job/150769573213"
+    },
+    {
+      "id": 150769573270,
+      "name": "Owned runtime on webkit",
+      "status": "completed",
+      "conclusion": "success",
+      "started": "2026-12-12T19:35:44Z",
+      "finished": "2026-12-12T19:37:53Z",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49017062468/job/150769573270"
+    },
+    {
+      "id": 150769573280,
+      "name": "Owned runtime on firefox",
+      "status": "completed",
+      "conclusion": "success",
+      "started": "2026-12-12T19:35:44Z",
+      "finished": "2026-12-12T19:37:59Z",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49017062468/job/150769573280"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16635376033,
+      "name": "wut-runtime-firefox-be3e208fd0332caf4dd29a8af182ff51653e4e8f",
+      "digest": "sha256:5f50c6e72407eb5f7deb85d5bff32485d4254774ee91e573c7af5d71da081b93",
+      "bytes": 4340565
+    },
+    {
+      "id": 16635375821,
+      "name": "wut-webkit-pwa-be3e208fd0332caf4dd29a8af182ff51653e4e8f",
+      "digest": "sha256:6b59674cd4881d4cecadb07717383e2399db971540c27b185c140f9fa402ab58",
+      "bytes": 2698961
+    },
+    {
+      "id": 16635216547,
+      "name": "wut-runtime-chromium-be3e208fd0332caf4dd29a8af182ff51653e4e8f",
+      "digest": "sha256:54d7740658ebdb75c3e2cfb68eb9cce376af8c58ad55d05dc2fb7791571ce666",
+      "bytes": 3687285
+    },
+    {
+      "id": 16634684914,
+      "name": "wut-runtime-webkit-be3e208fd0332caf4dd29a8af182ff51653e4e8f",
+      "digest": "sha256:64092ecc98d93ef51cf715855eb418a4915a3b2e0d0ee21b997d240d9122cb7f",
+      "bytes": 4491842
+    },
+    {
+      "id": 16634029426,
+      "name": "wut-web-be3e208fd0332caf4dd29a8af182ff51653e4e8f",
+      "digest": "sha256:198e79f068f0b2c04336ed1e58b9dfba52ea7692c2f7d95a914f274045beba37",
+      "bytes": 8007923
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "evidenceKind": "Manual CloudBrowser UI observations during authorized Production acceptance; no automated physical-device claim",
+  "sessionDate": "2026-12-13 Asia/Bangkok",
+  "origin": "https://wut-browser-web.pages.dev",
+  "priorVisibleVersion": "0.1.0",
+  "updatePromptObserved": true,
+  "automaticReloadBeforeDecision": false,
+  "ownedIframeCountBeforeAcceptance": 0,
+  "actions": [
+    "Open Settings on the existing old client",
+    "Choose Update this page",
+    "Read the disclosure that requester reloads and other launcher/external tabs are not instructed to reload",
+    "Explicitly confirm Update this page",
+    "Observe 0.2.0 and re-open Settings"
+  ],
+  "afterVisibleVersion": "0.2.0",
+  "visibleSettingsBeforeAndAfter": {
+    "language": "ไทย",
+    "theme": "มืด",
+    "performance": "อัตโนมัติ / Adaptive",
+    "savedItemCount": 1
+  },
+  "newControlsObserved": [
+    "ไฟล์เกม",
+    "เปิด Orbit Catch"
+  ],
+  "limitations": [
+    "Observed visible preferences/count, not an export comparison of all private data",
+    "No game iframe was open in this inspected launcher",
+    "No physical iPhone/iPad or installed PWA validation"
+  ]
+}

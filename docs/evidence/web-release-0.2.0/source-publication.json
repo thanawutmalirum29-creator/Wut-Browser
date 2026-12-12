@@ -1,0 +1,228 @@
+{
+  "schema": 1,
+  "observedAt": "2026-12-12T19:36:08.747Z",
+  "repo": "thanawutmalirum29-creator/Wut-Browser",
+  "branch": "feature/web-local-runtime-v0.2.0",
+  "remoteHead": "48473ddee336d0b4510f72700c93f7c4b26dc7e7",
+  "localHead": "1f869c130d077c4bfb418189723c85144e3c9344",
+  "fullTree": "b1e41d7fd5bc6b3b3dfce930e833ab0fab5a4df9",
+  "expectedFullTree": "b1e41d7fd5bc6b3b3dfce930e833ab0fab5a4df9",
+  "productShell": "b8d8d5df3e8be268ac7de208",
+  "priorRemote": "d767a60c470b80e914c4dacdb3bb2d301a705f31",
+  "commits": [
+    {
+      "sha": "3de5b12c6941aa6caf9993fc4385e92c65c7e1b3",
+      "message": "Record reviewed Web candidate limits [skip ci]"
+    },
+    {
+      "sha": "c7e049fcecce4656b7d44e205c944c1fea6a105d",
+      "message": "Preserve verified Web release evidence [skip ci]"
+    },
+    {
+      "sha": "48473ddee336d0b4510f72700c93f7c4b26dc7e7",
+      "message": "Qualify native fullscreen and production upgrade gates"
+    }
+  ],
+  "files": [
+    {
+      "path": "web/docs/OWNED_RESOURCE_POLICY.md",
+      "status": "modified",
+      "gitBlob": "6f18c3e83a3a56cae1726984490b44ca17f335dc"
+    },
+    {
+      "path": "web/docs/OWNED_RUNTIME.md",
+      "status": "modified",
+      "gitBlob": "afba2658bded12fd08b88b0c20e8cfa44512d9de"
+    },
+    {
+      "path": "web/docs/PWA_ROADMAP.md",
+      "status": "modified",
+      "gitBlob": "526137ca84562e7b3c635b5cf17ec47343fe19f7"
+    },
+    {
+      "path": "web/docs/PWA_UPDATE_MIGRATION.md",
+      "status": "modified",
+      "gitBlob": "981c6be7c00adeb63e9611e0c9340103f6768239"
+    },
+    {
+      "path": "web/docs/SESSION_LAB_COEXISTENCE.md",
+      "status": "modified",
+      "gitBlob": "751d4541f9dda3d40009abc93bb40257b3d30dfc"
+    },
+    {
+      "path": "web/docs/evidence/runtime-sparse/chromium-live-fullscreen-tabs.png",
+      "status": "added",
+      "gitBlob": "788f45bb86d169a49dea76d0efd4cd3af371c264"
+    },
+    {
+      "path": "web/docs/evidence/runtime-sparse/ci-static-artifact-verification.json",
+      "status": "added",
+      "gitBlob": "bd02ee40b2d2371781c3ffc35a9e66ea6c236ab2"
+    },
+    {
+      "path": "web/docs/evidence/runtime-sparse/ci49015807264-webkit-policy-passed.json",
+      "status": "added",
+      "gitBlob": "930b35133e1c3e8328779e7a915324c779b2565a"
+    },
+    {
+      "path": "web/docs/evidence/runtime-sparse/coexistence-report.json",
+      "status": "added",
+      "gitBlob": "a1afd41846f6421b244a59ed0dccb3fdb8607714"
+    },
+    {
+      "path": "web/docs/evidence/runtime-sparse/core-browser-report.json",
+      "status": "added",
+      "gitBlob": "20886e553106f06e1b8fa85cf73bf120741f1278"
+    },
+    {
+      "path": "web/docs/evidence/runtime-sparse/core-hosting-report.json",
+      "status": "added",
+      "gitBlob": "783b3e3196e3be01f51681fbd71eadcf1a27a4d9"
+    },
+    {
+      "path": "web/docs/evidence/runtime-sparse/core-local-files-report.json",
+      "status": "added",
+      "gitBlob": "4b6b395d677b8b06d600a0e612cc88bee149d266"
+    },
+    {
+      "path": "web/docs/evidence/runtime-sparse/core-local-files-ui-report.json",
+      "status": "added",
+      "gitBlob": "8f1ba29e7635e9c782ea4cdcd3339866aed4afc9"
+    },
+    {
+      "path": "web/docs/evidence/runtime-sparse/core-pwa-compat-report.json",
+      "status": "added",
+      "gitBlob": "851d00902f271abac3993dbbe2ebde12c407c118"
+    },
+    {
+      "path": "web/docs/evidence/runtime-sparse/core-pwa-report.json",
+      "status": "added",
+      "gitBlob": "1f43a6631fa3a80af36d3b08b451ea2cd0063246"
+    },
+    {
+      "path": "web/docs/evidence/runtime-sparse/core-storage-report.json",
+      "status": "added",
+      "gitBlob": "b700435ad3f8b92b531cba10dd58e24fc445078f"
+    },
+    {
+      "path": "web/docs/evidence/runtime-sparse/failed-ci49013794231-policy.json",
+      "status": "added",
+      "gitBlob": "afb213922761ba8ab4ff9d0692e7416cf669b2b7"
+    },
+    {
+      "path": "web/docs/evidence/runtime-sparse/failed-ci49014867834-policy.json",
+      "status": "added",
+      "gitBlob": "46dee3b91b4e544107eb6b714adce975891d2583"
+    },
+    {
+      "path": "web/docs/evidence/runtime-sparse/failed-ci49015807264-adaptive-ui-firefox.json",
+      "status": "added",
+      "gitBlob": "fb0724995b6eca70526a49edda71cbc4fbb250be"
+    },
+    {
+      "path": "web/docs/evidence/runtime-sparse/failed-ci49015807264-adaptive-ui-webkit.json",
+      "status": "added",
+      "gitBlob": "995318ae0550fe6605db5e22d24aa950a5c3ee5e"
+    },
+    {
+      "path": "web/docs/evidence/runtime-sparse/firefox-live-offline-local-files.png",
+      "status": "added",
+      "gitBlob": "f2cbe3886fcf164479d11ad4335ce50da06131b5"
+    },
+    {
+      "path": "web/docs/evidence/runtime-sparse/launcher-report.json",
+      "status": "added",
+      "gitBlob": "155200aaa08df79da410b973eb01198b41ce0478"
+    },
+    {
+      "path": "web/docs/evidence/runtime-sparse/live-preview-report.json",
+      "status": "added",
+      "gitBlob": "7d54bae002ba1520ec93a9fba6e3d43ee2b5f293"
+    },
+    {
+      "path": "web/docs/evidence/runtime-sparse/migration-report.json",
+      "status": "added",
+      "gitBlob": "d1b4362e425c452c7d8d30a04008ce42fd3cfdac"
+    },
+    {
+      "path": "web/docs/evidence/runtime-sparse/policy-146-qualified-report.json",
+      "status": "added",
+      "gitBlob": "fd5b31965bfe144651831d905fadc98df8b71bf3"
+    },
+    {
+      "path": "web/docs/evidence/runtime-sparse/policy-original-trace-replay.json",
+      "status": "added",
+      "gitBlob": "a89e3e44b5ac816c4496a9400d9d29b18b6ee39b"
+    },
+    {
+      "path": "web/docs/evidence/runtime-sparse/production-direct-baseline-binding.json",
+      "status": "added",
+      "gitBlob": "7b86c680fd1302baba253fccbf828962d1f62a44"
+    },
+    {
+      "path": "web/docs/evidence/runtime-sparse/production-direct-chromium-offline.png",
+      "status": "added",
+      "gitBlob": "d63b03240376142ec11b602355b091f532ebfe60"
+    },
+    {
+      "path": "web/docs/evidence/runtime-sparse/production-direct-firefox-offline.png",
+      "status": "added",
+      "gitBlob": "eebdd053587a788ed45e45f529c59b123a9847c4"
+    },
+    {
+      "path": "web/docs/evidence/runtime-sparse/production-direct-upgrade-peer-review.json",
+      "status": "added",
+      "gitBlob": "79acedb09db67637ea3ac2e2bb821d066c148927"
+    },
+    {
+      "path": "web/docs/evidence/runtime-sparse/production-direct-upgrade-report.json",
+      "status": "added",
+      "gitBlob": "7d9f7b22f3faa94867d3bd7309d76cab0c07b59c"
+    },
+    {
+      "path": "web/docs/evidence/runtime-sparse/production-direct-webkit-offline.png",
+      "status": "added",
+      "gitBlob": "f08218c593060003a99efaa66b95f783f0e08242"
+    },
+    {
+      "path": "web/docs/evidence/runtime-sparse/root-qualified-manifest.json",
+      "status": "added",
+      "gitBlob": "8a62be7019ee8f995344776283e1e1255220ed30"
+    },
+    {
+      "path": "web/docs/evidence/runtime-sparse/runtime-report.json",
+      "status": "added",
+      "gitBlob": "6e7277f60b31ff6d50dc952158f15816dcf881e0"
+    },
+    {
+      "path": "web/docs/evidence/runtime-sparse/ui-109-qualified-report.json",
+      "status": "added",
+      "gitBlob": "bd689518406f16ecc27d4370b2908072810d7ef4"
+    },
+    {
+      "path": "web/tests/production-launcher-upgrade.mjs",
+      "status": "added",
+      "gitBlob": "138f037717a2c670ba8c9cc7ed5927904ff81a00"
+    },
+    {
+      "path": "web/tests/runtime-adaptive-ui.mjs",
+      "status": "modified",
+      "gitBlob": "1662a8464ba0586e1013b13e3c0973bded09454d"
+    }
+  ],
+  "pr": {
+    "number": 7,
+    "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/7",
+    "base": "f878fd6e770963c336ff9739f97ca1493b086d7b",
+    "head": "48473ddee336d0b4510f72700c93f7c4b26dc7e7",
+    "merge": "be3e208fd0332caf4dd29a8af182ff51653e4e8f",
+    "changedFiles": 241,
+    "unexpected": []
+  },
+  "ci": {
+    "runId": 49017062468,
+    "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49017062468",
+    "status": "in_progress",
+    "releaseGate": "Pending complete actual results; old failure receipts remain preserved."
+  }
+}

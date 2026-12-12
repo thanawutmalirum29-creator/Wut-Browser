@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "verifiedAt": "2026-12-12T19:41:02.591266+00:00",
+  "head": "48473ddee336d0b4510f72700c93f7c4b26dc7e7",
+  "testedCheckout": "be3e208fd0332caf4dd29a8af182ff51653e4e8f",
+  "webTree": "5ba9b10b9fefd402f0df27ae3123e5234ffecc69",
+  "localReviewedHead": "1f869c130d077c4bfb418189723c85144e3c9344",
+  "fullBranchTree": "b1e41d7fd5bc6b3b3dfce930e833ab0fab5a4df9",
+  "shell": "b8d8d5df3e8be268ac7de208",
+  "pr": "https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/7",
+  "ci": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49017062468",
+  "jobsPassed": 5,
+  "preview": "https://7880b2c0.wut-browser-web.pages.dev",
+  "production": "Unchanged by this agent; root merges and deploys after native gate. Production acceptance remains a separate task.",
+  "staticArtifact": {
+    "id": 16634029426,
+    "sha256": "198e79f068f0b2c04336ed1e58b9dfba52ea7692c2f7d95a914f274045beba37",
+    "distFileParityCount": 38
+  },
+  "previewHttpFileParityCount": 37,
+  "previewHeadersVerified": 7,
+  "staticReports": [
+    {
+      "path": "/workspace/scratch/42faeb953c7a/web-ci-49017062468/static/artifact/test-results/browser/browser-report.json",
+      "status": "passed",
+      "assertions": 124,
+      "sha256": "a4563c5c3241dc4f0f3e6f81ff563f34c23240afada73c3eeadf9f29e5c510d0"
+    },
+    {
+      "path": "/workspace/scratch/42faeb953c7a/web-ci-49017062468/static/artifact/test-results/hosting/hosting-report.json",
+      "status": "passed",
+      "assertions": 223,
+      "sha256": "6e986cf7651d21fa3f428306b18250b03d1048327a885461eab02b350ec3cfd6"
+    },
+    {
+      "path": "/workspace/scratch/42faeb953c7a/web-ci-49017062468/static/artifact/test-results/storage/storage-report.json",
+      "status": "passed",
+      "assertions": null,
+      "sha256": "96c6fe2b5ed8a6cc42fc8c989efd95a341b4137e36c78e342330a0cba26ad5a8"
+    },
+    {
+      "path": "/workspace/scratch/42faeb953c7a/web-ci-49017062468/static/artifact/test-results/pwa/pwa-lifecycle-report.json",
+      "status": "passed",
+      "assertions": null,
+      "sha256": "439bc54b82e16052037fd65b4b6f1a021e9f317e6d66cfc6a4729bc54d87bc4d"
+    },
+    {
+      "path": "/workspace/scratch/42faeb953c7a/web-ci-49017062468/static/artifact/test-results/pwa-compat/pwa-compat-report.json",
+      "status": "passed",
+      "assertions": 172,
+      "sha256": "4f89c2ff55e0db5fc784fb0c061fae6d94dc2f879c723d77769cd6a3594b5811"
+    },
+    {
+      "path": "/workspace/scratch/42faeb953c7a/web-ci-49017062468/static/artifact/test-results/local-files/report.json",
+      "status": "passed",
+      "assertions": 306,
+      "sha256": "704caaa879c2d225df5f09d71de9d0cc834a1ea4e479f121b6d723764f8e0458"
+    },
+    {
+      "path": "/workspace/scratch/42faeb953c7a/web-ci-49017062468/static/artifact/test-results/local-files-ui/report.json",
+      "status": "passed",
+      "assertions": 188,
+      "sha256": "c14f9bec058582243432490121e868b4b6b500f4502c3bbdd219bdd404330b4d"
+    }
+  ],
+  "runtimeAndPwaReportCount": 24,
+  "limits": [
+    "No physical iPhone/iPad/macOS Safari acceptance",
+    "No Wolvesville/Roblox account or full gameplay acceptance",
+    "Prior 259 strict HTTPS UI assertions are from identical b8 bytes at the previous immutable Preview and explicitly rebound to the new exact-source deployment",
+    "Original failed CI receipts remain in the reviewed repository; no failure was relabeled or deleted"
+  ],
+  "proofFiles": [
+    {
+      "file": "github-final-gate.json",
+      "bytes": 3159,
+      "sha256": "875c831b7882eabcce454832eda65d0ae990ac864796ff7e85387c1279ef1cf4"
+    },
+    {
+      "file": "static-artifact-verification.json",
+      "bytes": 4571,
+      "sha256": "d65903ccadf09390dca6e6a4cb2f5a8f2261e5a8521ad5c62e175b92d3fc9ab9"
+    },
+    {
+      "file": "runtime-pwa-verification.json",
+      "bytes": 9215,
+      "sha256": "7d509dfbcc37afbf159af6d819f5b95b6d56aba250c7c708561b9175794e046e"
+    },
+    {
+      "file": "source-publication.json",
+      "bytes": 8003,
+      "sha256": "a98c12bf338bbc16ad1f6dbaa05d454151b89f19550aee4a3ddba9b98a21bc23"
+    },
+    {
+      "file": "preview-byte-binding.json",
+      "bytes": 34753,
+      "sha256": "91ea99299bc2b612f9a2b9bf3697ed01b31d694c2bad279ee229ccca7218ae8a"
+    }
+  ]
+}
