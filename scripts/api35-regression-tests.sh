@@ -10,6 +10,14 @@ metrics_pid=
 runner_started=0
 evidence_collected=0
 
+capture_resource_state() {
+  local label=$1
+  mkdir -p "$out/resource-provenance"
+  timeout 15s adb shell dumpsys -t 10 thermalservice > "$out/resource-provenance/thermal-$label.txt" 2>&1 || true
+  timeout 5s adb shell cat /proc/meminfo > "$out/resource-provenance/kernel-memory-$label.txt" 2>&1 || true
+  timeout 15s adb shell dumpsys -t 10 meminfo > "$out/resource-provenance/system-memory-$label.txt" 2>&1 || true
+}
+
 copy_private() {
   local source=$1
   local destination=$2
@@ -57,6 +65,7 @@ finish() {
     kill -TERM "$metrics_pid" 2>/dev/null || true
     wait "$metrics_pid" 2>/dev/null || true
   fi
+  capture_resource_state after
   timeout 20s adb logcat -d -v threadtime > "$out/logcat.txt" 2>&1
   timeout 15s adb shell dumpsys meminfo dev.wut.browser > "$out/app-memory-after.txt" 2>&1
   if [[ "$status" != 0 ]]; then
@@ -80,6 +89,7 @@ stage=device-provenance
 adb shell getprop ro.build.fingerprint > "$out/device-fingerprint.txt"
 adb shell dumpsys webviewupdate > "$out/webview-provider.txt"
 adb logcat -c
+capture_resource_state before
 sdk_root=$(printenv ANDROID_SDK_ROOT || printenv ANDROID_HOME || true)
 python3 - "$out" "$sdk_root" <<'PY'
 import hashlib,json,re,subprocess,sys,time,xml.etree.ElementTree as ET

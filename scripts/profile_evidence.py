@@ -37,6 +37,43 @@ def read(path):
     return json.loads(path.read_text())
 
 
+def disabled_control_matches(hierarchy, observed):
+    """Match UiObject2 visible bounds, including clipping by scrollable ancestors."""
+    root = ET.parse(hierarchy).getroot()
+    parents = {child: parent for parent in root.iter() for child in parent}
+
+    def rect(value):
+        match = re.fullmatch(r"\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]", value or "")
+        if not match:
+            return None
+        left, top, right, bottom = map(int, match.groups())
+        return (left, top, right, bottom) if right > left and bottom > top else None
+
+    expected = rect(observed.get("controlBounds"))
+    if expected is None:
+        return False
+    for node in root.iter("node"):
+        if (node.get("class") != observed.get("controlClass") or node.get("enabled") != "false"
+                or node.get("clickable") != str(observed.get("controlClickable")).lower()):
+            continue
+        visible = rect(node.get("bounds"))
+        ancestor = parents.get(node)
+        while visible is not None and ancestor is not None:
+            if ancestor.get("scrollable") == "true":
+                clip = rect(ancestor.get("bounds"))
+                if clip is None:
+                    visible = None
+                    break
+                visible = (max(visible[0], clip[0]), max(visible[1], clip[1]),
+                           min(visible[2], clip[2]), min(visible[3], clip[3]))
+                if visible[2] <= visible[0] or visible[3] <= visible[1]:
+                    visible = None
+            ancestor = parents.get(ancestor)
+        if visible == expected:
+            return True
+    return False
+
+
 def marked(value, label, expected=None, fixture_url=FIXTURE):
     values = [value.get(key) for key in STORES]
     require(all(isinstance(item, str) and item for item in values) and len(set(values)) == 1,
@@ -133,8 +170,19 @@ def validate_profile_ui(evidence, actual, *, required):
                         "tabProfileIdsUnchanged", "sameWebViewAndDocument", "noTargetOperation", "storedMarkerUnchanged")),
                         f"Destructive confirmation cancellation changed state: {language} {action}")
             else:
-                require(observed.get("status") == "unsupported" and observed.get("buttonEnabled") is False,
+                require(observed.get("status") == "unsupported" and observed.get("buttonEnabled") is False
+                        and all(observed.get(key) is True for key in ("disabledTapHadNoEffect", "profileIdsUnchanged",
+                        "tabProfileIdsUnchanged", "sameWebViewAndDocument", "noTargetOperation"))
+                        and (not multi or observed.get("storedMarkerUnchanged") is True),
                         f"Unsupported destructive operation must remain disabled: {language} {action}")
+                require(isinstance(observed.get("controlClass"), str) and observed["controlClass"]
+                        and type(observed.get("controlClickable")) is bool
+                        and isinstance(observed.get("controlBounds"), str) and observed["controlBounds"],
+                        f"Missing actual disabled action identity: {language} {action}")
+                hierarchy = folder / f"{language}-{action}.xml"
+                require(hierarchy.is_file(), f"Missing disabled-control hierarchy: {language} {action}")
+                require(disabled_control_matches(hierarchy, observed),
+                        f"The captured action is not actually disabled: {language} {action}")
         for key, suffix in (("newTab", "new-tab"), ("profiles", "profiles"), ("clear", "clear"), ("delete", "delete")):
             capture = row.get("captures", {}).get(key, {})
             for extension, field in (("xml", "hierarchy"), ("png", "screenshot")):
