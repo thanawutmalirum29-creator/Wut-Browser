@@ -11,6 +11,11 @@ on:
         type: boolean
         required: false
         default: false
+      migration_only:
+        description: 'Run only pinned-source migration and optional official smoke; retain prior full-suite evidence'
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -88,7 +93,7 @@ jobs:
           heap-size: 512M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: bash scripts/device-tests.sh
+          script: ${{ github.event_name == 'workflow_dispatch' && inputs.migration_only && 'bash scripts/targeted-migration-smoke.sh' || 'bash scripts/device-tests.sh' }}
       - name: Upload device evidence
         if: always()
         uses: actions/upload-artifact@v4
