@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "verifiedAt": "2026-12-12T22:20:05.274135+00:00",
+  "results": [
+    {
+      "sourceCommit": "a74f95f8f1d51cbc5fb95b1d652ce818e391ffe7",
+      "runId": 49027015675,
+      "jobId": 150801828927,
+      "build": "b8d8d5df3e8be268ac7de208",
+      "minutes": 60,
+      "actualElapsedMs": 3600719.572076,
+      "compactSha256": "0ed630793b28e293032ccbfdf49fe16005f7c51b191eb6ffd222b8a422e4a6bf",
+      "compactPayloadFilesVerified": 542,
+      "originalArtifactFilesVerified": 526,
+      "originalArtifactSha256": "4bbf00f6f281d6819c1fc24d485e3fc4be292f8155963a9e3866508ccf743541",
+      "distributionFilesVerified": 38,
+      "allSaveFilesVerified": 511,
+      "timedSavesVerified": 480,
+      "status": "root-independent-archive-source-and-native-evidence-accepted"
+    },
+    {
+      "sourceCommit": "e86f026c6094a0856395f72c7a000ffe932196c4",
+      "runId": 49030085551,
+      "jobId": 150811754097,
+      "build": "f1a18ac265fb3e88b4ef7626",
+      "minutes": 30,
+      "actualElapsedMs": 1800708.696596,
+      "compactSha256": "066b5fb1984f5244eaca482f6a082a16f317aba748e0299596f87cd1b2f09c57",
+      "compactPayloadFilesVerified": 300,
+      "originalArtifactFilesVerified": 285,
+      "originalArtifactSha256": "7933aa1b5b0f701e2ab0c8095ea885344c3afc1c88ab197913f3d89ab9ec57d8",
+      "distributionFilesVerified": 54,
+      "allSaveFilesVerified": 271,
+      "timedSavesVerified": 240,
+      "status": "root-independent-archive-source-and-native-evidence-accepted"
+    }
+  ],
+  "rootApiSha256": "469e5ae64bb3450d0f2cddaa8123b2b341850b1a87bc7dda2da2b895e02167b7",
+  "nativeSaveReviewSha256": "582061af48d74c011a406442a149b848a86e4d4fcb0fb015477e54f97bc1ce18",
+  "scope": "No tests rerun. Reviewed actual ZIP/API/source/build/save/visibility/event data. b8=60minutes and f1=30minutes only. f1 independent60/120 remain pending and no new release is authorized by this review.",
+  "reviewerInventoryCorrection": "Original review code omitted eight new-worker save files, then was corrected against the original harness call and original files. Both versions and explanation preserved. Original reports and tests unchanged."
+}

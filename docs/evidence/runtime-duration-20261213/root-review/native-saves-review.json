@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "results": [
+    {
+      "folder": "wut-duration-b8-60m-49027015675",
+      "status": "passed",
+      "reportSha256": "5f1a27c7ae65530d6ce60dca643cbc67a2f2cf6620e9b14419e8ca5e6198c1a6",
+      "minutes": 60,
+      "actualElapsedMs": 3600719.572076,
+      "checkpoints": 60,
+      "allSaveFilesVerified": 511,
+      "timedSavesVerified": 480,
+      "lastSimulationElapsedSeconds": [
+        3600.605999999891,
+        3600.6724999998914,
+        3600.6559999998913,
+        3600.6059999998915,
+        3600.689299999892,
+        3600.6892999998913,
+        3600.7393999998912,
+        3600.6892999998913
+      ],
+      "nativeVisibleIntervalMs": 3600884.6,
+      "limits": "Actual foreground owned Orbit workload only; no positive hidden transition, OS/background/crash, external game, RAM or physical-device qualification."
+    },
+    {
+      "folder": "wut-duration-f1-30m-49030085551",
+      "status": "passed",
+      "reportSha256": "a856bb7417c051117d625250fabff8c02fbd9faaea3a23241dbaeb1f9453d905",
+      "minutes": 30,
+      "actualElapsedMs": 1800708.696596,
+      "checkpoints": 30,
+      "allSaveFilesVerified": 271,
+      "timedSavesVerified": 240,
+      "lastSimulationElapsedSeconds": [
+        1800.6446999994557,
+        1800.6612999994559,
+        1800.6280999994558,
+        1800.6779999994558,
+        1800.6945999994555,
+        1800.7613999994555,
+        1800.6778999994558,
+        1800.8112999994557
+      ],
+      "nativeVisibleIntervalMs": 1800834.3,
+      "limits": "Actual foreground owned Orbit workload only; no positive hidden transition, OS/background/crash, external game, RAM or physical-device qualification."
+    }
+  ]
+}

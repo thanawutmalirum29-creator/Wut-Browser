@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "kind": "reviewer inventory correction, not a product or original test failure",
+  "firstVerifierSha256": "c462bf85baf015756abbcb3d39ba6f22374f9c48d5e69fd212b6a35f33ce74e8",
+  "firstError": "503 !== 511: the root verifier initially read population proof and timed/after states but omitted eight separately downloaded population-N-new-save.json files.",
+  "sourceFinding": "Original harness line143 saves every newly admitted Worker, including populations3/5/6/7; all eight original files exist.",
+  "correction": "Read and validate those eight original new-worker saves too; no raw report, gate, duration or source product is changed."
+}
