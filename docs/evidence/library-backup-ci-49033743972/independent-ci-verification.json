@@ -1,0 +1,772 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "scope": "Read-only independent verification of original isolated GitHub CI evidence, not a test rerun or product integration.",
+  "verifiedAt": "2026-12-12T22:25:49.776685+00:00",
+  "sourceCommit": "0a2f41feec2b2c0e19888fad28f146ae516df385",
+  "sourceTree": "1e37fdfb51ab00c9a0424703f2908fe129f6f292",
+  "reviewedLocalCommit": "51b26a3aa87f83bb751a68981eab205f406f5815",
+  "verifiedSourceRef": "51b26a3aa87f83bb751a68981eab205f406f5815",
+  "headBranch": "feature/web-library-backup-prototype",
+  "runId": 49033743972,
+  "runUrl": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49033743972",
+  "runAttempt": 1,
+  "jobsPassed": 4,
+  "archives": [
+    {
+      "lane": "chromium",
+      "id": 16641709300,
+      "name": "wut-library-backup-chromium-0a2f41feec2b2c0e19888fad28f146ae516df385",
+      "bytes": 762940,
+      "sha256": "c10102de7511ea9d59ca9a675dea4785fdeb87b3c88f8ed690cb8a33493eddf0",
+      "entries": 22,
+      "crcPassed": true,
+      "sourceIdentityPassed": true,
+      "trackedSourceHashes": 123,
+      "createdAt": "2026-12-12T22:21:46Z",
+      "expiresAt": "2027-01-11T22:21:45Z"
+    },
+    {
+      "lane": "firefox",
+      "id": 16641654648,
+      "name": "wut-library-backup-firefox-0a2f41feec2b2c0e19888fad28f146ae516df385",
+      "bytes": 363005,
+      "sha256": "a61281955a1fab087992bb0b4b48d44fb8d7c332b5410c3a4784463ee7319df0",
+      "entries": 19,
+      "crcPassed": true,
+      "sourceIdentityPassed": true,
+      "trackedSourceHashes": 123,
+      "createdAt": "2026-12-12T22:22:14Z",
+      "expiresAt": "2027-01-11T22:22:12Z"
+    },
+    {
+      "lane": "host",
+      "id": 16642341428,
+      "name": "wut-library-backup-host-0a2f41feec2b2c0e19888fad28f146ae516df385",
+      "bytes": 7262,
+      "sha256": "61faffd2069b8d400de3005ac953ddc25eaaff857233f412a3eb9e2b14a367fe",
+      "entries": 6,
+      "crcPassed": true,
+      "sourceIdentityPassed": true,
+      "trackedSourceHashes": 123,
+      "createdAt": "2026-12-12T22:21:12Z",
+      "expiresAt": "2027-01-11T22:21:12Z"
+    },
+    {
+      "lane": "webkit",
+      "id": 16642440939,
+      "name": "wut-library-backup-webkit-0a2f41feec2b2c0e19888fad28f146ae516df385",
+      "bytes": 366749,
+      "sha256": "182f3da02bfc89a12c14541fe21a37f19b09ea73035fa06fbad5f77dd6db5498",
+      "entries": 19,
+      "crcPassed": true,
+      "sourceIdentityPassed": true,
+      "trackedSourceHashes": 123,
+      "createdAt": "2026-12-12T22:22:13Z",
+      "expiresAt": "2027-01-11T22:22:11Z"
+    }
+  ],
+  "originalEntriesVerified": 66,
+  "trackedProvenanceSourcePathsPerLane": 123,
+  "trackedProvenanceHashChecks": 492,
+  "remoteSelectedBlobsVerified": 126,
+  "reports": [
+    {
+      "path": "raw/host/host/report.json",
+      "sha256": "7cdc47c04fb513e57915e485ccb879ef0f0c90acb127d75719d40a87f1fe80cb",
+      "suite": "host",
+      "status": "passed",
+      "assertions": 67,
+      "behaviorAssertions": 63,
+      "sourceHashAssertions": 4,
+      "started": "2026-12-12T22:21:11.768Z",
+      "finished": "2026-12-12T22:21:11.783Z"
+    },
+    {
+      "path": "raw/chromium/backup/report.json",
+      "sha256": "383ad58754965547ed7170909c3f2c9945211ec2bdaa8b1c62b140cf2dd3a9ea",
+      "engine": "chromium",
+      "version": "151.0.7922.34",
+      "suite": "backup",
+      "status": "passed",
+      "assertions": 110,
+      "behaviorAssertions": 86,
+      "sourceHashAssertions": 24,
+      "started": "2026-12-12T22:21:36.164Z",
+      "finished": "2026-12-12T22:21:40.393Z"
+    },
+    {
+      "path": "raw/chromium/viewport/report.json",
+      "sha256": "d3be87b5da9b827c4a22c7522a5c8aa9d70ab642ee0d14054bf761051c053c51",
+      "engine": "chromium",
+      "version": "151.0.7922.34",
+      "suite": "viewport",
+      "status": "passed",
+      "assertions": 315,
+      "behaviorAssertions": 290,
+      "sourceHashAssertions": 25,
+      "started": "2026-12-12T22:21:44.312Z",
+      "finished": "2026-12-12T22:21:45.342Z"
+    },
+    {
+      "path": "raw/firefox/backup/report.json",
+      "sha256": "f0e90c33bd4a86a29f27e959d2214aa2f6230703e6e3845384217d10e13d41f2",
+      "engine": "firefox",
+      "version": "153.0",
+      "suite": "backup",
+      "status": "passed",
+      "assertions": 110,
+      "behaviorAssertions": 86,
+      "sourceHashAssertions": 24,
+      "started": "2026-12-12T22:21:55.180Z",
+      "finished": "2026-12-12T22:22:04.441Z"
+    },
+    {
+      "path": "raw/firefox/viewport/report.json",
+      "sha256": "c6934ae60f77fe48ae89c279ad377fad65a033e7ab9b40240ef76b9e881fffe8",
+      "engine": "firefox",
+      "version": "153.0",
+      "suite": "viewport",
+      "status": "passed",
+      "assertions": 315,
+      "behaviorAssertions": 290,
+      "sourceHashAssertions": 25,
+      "started": "2026-12-12T22:22:10.638Z",
+      "finished": "2026-12-12T22:22:12.709Z"
+    },
+    {
+      "path": "raw/webkit/backup/report.json",
+      "sha256": "f37e347b15d7202e4365e45e2c8ddb417cec4c5b298d52eeca254a28bed64a42",
+      "engine": "webkit",
+      "version": "26.5",
+      "suite": "backup",
+      "status": "passed",
+      "assertions": 110,
+      "behaviorAssertions": 86,
+      "sourceHashAssertions": 24,
+      "started": "2026-12-12T22:21:57.837Z",
+      "finished": "2026-12-12T22:22:06.955Z"
+    },
+    {
+      "path": "raw/webkit/viewport/report.json",
+      "sha256": "253fc1167fe4d859cfe374cd09a3643ce65e20dbdf2e56fde9b653eae77bc702",
+      "engine": "webkit",
+      "version": "26.5",
+      "suite": "viewport",
+      "status": "passed",
+      "assertions": 315,
+      "behaviorAssertions": 290,
+      "sourceHashAssertions": 25,
+      "started": "2026-12-12T22:22:10.777Z",
+      "finished": "2026-12-12T22:22:11.570Z"
+    },
+    {
+      "path": "raw/chromium/library/report.json",
+      "sha256": "33f21c568db6836cbb7df4a7264fb9c254f1e69871daeeb6d445ee9855647a31",
+      "engine": "chromium",
+      "version": "151.0.7922.34",
+      "suite": "library",
+      "status": "passed",
+      "assertions": 226,
+      "sourceHashAssertions": 17,
+      "started": "2026-12-12T22:21:40.792Z",
+      "finished": "2026-12-12T22:21:43.931Z",
+      "behaviorAssertions": 209
+    },
+    {
+      "path": "raw/firefox/library/report.json",
+      "sha256": "11632118af427778a2bb225f6fabc26d878dac0fb27cf2323f588913f8ae1577",
+      "engine": "firefox",
+      "version": "153.0",
+      "suite": "library",
+      "status": "passed",
+      "assertions": 226,
+      "sourceHashAssertions": 17,
+      "started": "2026-12-12T22:22:04.705Z",
+      "finished": "2026-12-12T22:22:10.358Z",
+      "behaviorAssertions": 209
+    },
+    {
+      "path": "raw/webkit/library/report.json",
+      "sha256": "11d94803d290409a03c75b2f1e6cd0584dad8c20b6d2fc59577a431743fb4012",
+      "engine": "webkit",
+      "version": "26.5",
+      "suite": "library",
+      "status": "passed",
+      "assertions": 226,
+      "sourceHashAssertions": 17,
+      "started": "2026-12-12T22:22:07.220Z",
+      "finished": "2026-12-12T22:22:10.505Z",
+      "behaviorAssertions": 209
+    }
+  ],
+  "rawReportCount": 10,
+  "assertions": 2020,
+  "behaviorAssertions": 1818,
+  "sourceHashAssertions": 202,
+  "backupWitnesses": [
+    {
+      "engine": "chromium",
+      "cases": [
+        "actual-download-readonly-export",
+        "blank-profile-and-identical-restore",
+        "checksum-record-and-profile-conflicts",
+        "native-second-page-lock-refusal",
+        "native-abort-after-add-success",
+        "native-concurrent-overlapping-writers",
+        "actual-navigation-back",
+        "native-atomic-capacity-two-writers",
+        "actual-process-reopen-inactive"
+      ],
+      "actualProcessLaunches": 3,
+      "nativeWorkers": 0,
+      "actualDownloadBytes": 998,
+      "actualDownloadSha256": "64a5df7dc172b4251105f1424ef1dbe385d95f29852c19d228bf84837552699e",
+      "nativeAbortAfterTrustedAdd": true,
+      "twoStoresAtomicRollbackAndExplicitRetry": true,
+      "exclusiveOtherPageLockObserved": true,
+      "concurrentOverlapRows": 6,
+      "capacityActualConnections": 2,
+      "capacityTrustedComplete": 1,
+      "capacityTrustedAbort": 1,
+      "exactReopenedRows": 128,
+      "positiveBFCacheObserved": false
+    },
+    {
+      "engine": "firefox",
+      "cases": [
+        "actual-download-readonly-export",
+        "blank-profile-and-identical-restore",
+        "checksum-record-and-profile-conflicts",
+        "native-second-page-lock-refusal",
+        "native-abort-after-add-success",
+        "native-concurrent-overlapping-writers",
+        "actual-navigation-back",
+        "native-atomic-capacity-two-writers",
+        "actual-process-reopen-inactive"
+      ],
+      "actualProcessLaunches": 3,
+      "nativeWorkers": 0,
+      "actualDownloadBytes": 998,
+      "actualDownloadSha256": "9febe8545ccd5f41167bbec39d1d5db05b8f758e5e36f1a3fc8a426f97933335",
+      "nativeAbortAfterTrustedAdd": true,
+      "twoStoresAtomicRollbackAndExplicitRetry": true,
+      "exclusiveOtherPageLockObserved": true,
+      "concurrentOverlapRows": 6,
+      "capacityActualConnections": 2,
+      "capacityTrustedComplete": 1,
+      "capacityTrustedAbort": 1,
+      "exactReopenedRows": 128,
+      "positiveBFCacheObserved": false
+    },
+    {
+      "engine": "webkit",
+      "cases": [
+        "actual-download-readonly-export",
+        "blank-profile-and-identical-restore",
+        "checksum-record-and-profile-conflicts",
+        "native-second-page-lock-refusal",
+        "native-abort-after-add-success",
+        "native-concurrent-overlapping-writers",
+        "actual-navigation-back",
+        "native-atomic-capacity-two-writers",
+        "actual-process-reopen-inactive"
+      ],
+      "actualProcessLaunches": 3,
+      "nativeWorkers": 0,
+      "actualDownloadBytes": 998,
+      "actualDownloadSha256": "d8ef7900c4abd552f6043dc4e5a0efcc7d7441acc21c3ea0d42996f32fb5b3f1",
+      "nativeAbortAfterTrustedAdd": true,
+      "twoStoresAtomicRollbackAndExplicitRetry": true,
+      "exclusiveOtherPageLockObserved": true,
+      "concurrentOverlapRows": 6,
+      "capacityActualConnections": 2,
+      "capacityTrustedComplete": 1,
+      "capacityTrustedAbort": 1,
+      "exactReopenedRows": 128,
+      "positiveBFCacheObserved": false
+    }
+  ],
+  "retainedLibraryWitnesses": [
+    {
+      "engine": "chromium",
+      "cases": [
+        "native-idb-cas",
+        "active-version-fail-closed",
+        "unsupported-persisted-runtime",
+        "real-two-page-profile-lock-and-scoped-delete",
+        "api-unavailable-policy",
+        "closed-runner-late-actual-read",
+        "actual-subscriber-reentrancy-close-at-lock",
+        "actual-subscriber-reentrancy-close-during-real-create",
+        "actual-subscriber-reentrancy-close-at-queued"
+      ],
+      "waveSizes": [
+        2,
+        4,
+        8
+      ],
+      "actualNativeWorkers": 19,
+      "completedWorkerResults": 17,
+      "explicitTerminateCalls": 18,
+      "remainingWorkerEndedWithBrowserProcess": 1,
+      "exactReopenedRows": 7,
+      "inactiveRowsBeforeExplicitNewRun": 7,
+      "separateBrowserLaunches": 2,
+      "actualCasAborts": 2,
+      "actualExclusiveProfileLockObserved": true,
+      "scopedDeletionPreservedSevenOtherRows": true,
+      "packageDataPreserved": true,
+      "playwrightWorkerEventsAsObserved": 17,
+      "syntheticCapabilityAndCorruptionFixtureLabelsPreserved": true
+    },
+    {
+      "engine": "firefox",
+      "cases": [
+        "native-idb-cas",
+        "active-version-fail-closed",
+        "unsupported-persisted-runtime",
+        "real-two-page-profile-lock-and-scoped-delete",
+        "api-unavailable-policy",
+        "closed-runner-late-actual-read",
+        "actual-subscriber-reentrancy-close-at-lock",
+        "actual-subscriber-reentrancy-close-during-real-create",
+        "actual-subscriber-reentrancy-close-at-queued"
+      ],
+      "waveSizes": [
+        2,
+        4,
+        8
+      ],
+      "actualNativeWorkers": 19,
+      "completedWorkerResults": 17,
+      "explicitTerminateCalls": 18,
+      "remainingWorkerEndedWithBrowserProcess": 1,
+      "exactReopenedRows": 7,
+      "inactiveRowsBeforeExplicitNewRun": 7,
+      "separateBrowserLaunches": 2,
+      "actualCasAborts": 2,
+      "actualExclusiveProfileLockObserved": true,
+      "scopedDeletionPreservedSevenOtherRows": true,
+      "packageDataPreserved": true,
+      "playwrightWorkerEventsAsObserved": 19,
+      "syntheticCapabilityAndCorruptionFixtureLabelsPreserved": true
+    },
+    {
+      "engine": "webkit",
+      "cases": [
+        "native-idb-cas",
+        "active-version-fail-closed",
+        "unsupported-persisted-runtime",
+        "real-two-page-profile-lock-and-scoped-delete",
+        "api-unavailable-policy",
+        "closed-runner-late-actual-read",
+        "actual-subscriber-reentrancy-close-at-lock",
+        "actual-subscriber-reentrancy-close-during-real-create",
+        "actual-subscriber-reentrancy-close-at-queued"
+      ],
+      "waveSizes": [
+        2,
+        4,
+        8
+      ],
+      "actualNativeWorkers": 19,
+      "completedWorkerResults": 17,
+      "explicitTerminateCalls": 18,
+      "remainingWorkerEndedWithBrowserProcess": 1,
+      "exactReopenedRows": 7,
+      "inactiveRowsBeforeExplicitNewRun": 7,
+      "separateBrowserLaunches": 2,
+      "actualCasAborts": 2,
+      "actualExclusiveProfileLockObserved": true,
+      "scopedDeletionPreservedSevenOtherRows": true,
+      "packageDataPreserved": true,
+      "playwrightWorkerEventsAsObserved": 17,
+      "syntheticCapabilityAndCorruptionFixtureLabelsPreserved": true
+    }
+  ],
+  "viewportWitnesses": [
+    {
+      "engine": "chromium",
+      "languageViewportCases": 8,
+      "retainedNativeDocuments": 8,
+      "retainedNativeFiles": 8,
+      "actualSelectedFileBytes": 1068,
+      "actualSelectedFileSha256": "5d06ab7e71a56a26f7d62508c57e654bc9a59053dc6841544ec57d17f646be2f",
+      "actualBlobDownloadUrlRetained": true,
+      "noRestoreClick": true,
+      "nativeWorkers": 0,
+      "minimumControlWidth": 98,
+      "minimumControlHeight": 44
+    },
+    {
+      "engine": "firefox",
+      "languageViewportCases": 8,
+      "retainedNativeDocuments": 8,
+      "retainedNativeFiles": 8,
+      "actualSelectedFileBytes": 1068,
+      "actualSelectedFileSha256": "42b48e2760eac37903d260b84ce899c354fd5ea2a603a81e30373eb1760b7247",
+      "actualBlobDownloadUrlRetained": true,
+      "noRestoreClick": true,
+      "nativeWorkers": 0,
+      "minimumControlWidth": 90.14999389648438,
+      "minimumControlHeight": 44
+    },
+    {
+      "engine": "webkit",
+      "languageViewportCases": 8,
+      "retainedNativeDocuments": 8,
+      "retainedNativeFiles": 8,
+      "actualSelectedFileBytes": 1068,
+      "actualSelectedFileSha256": "a3887f92e5fb5358c13e260fbf525459b03ad4296f0846b4bfeda2243747450e",
+      "actualBlobDownloadUrlRetained": true,
+      "noRestoreClick": true,
+      "nativeWorkers": 0,
+      "minimumControlWidth": 104,
+      "minimumControlHeight": 44
+    }
+  ],
+  "originalEntries": [
+    {
+      "path": "raw/webkit/backup/webkit-abort-input.json",
+      "bytes": 905,
+      "sha256": "537891cda3268e1830bb657f240d1fff10825ca5892b3634ac1da8b1978b4f74"
+    },
+    {
+      "path": "raw/webkit/backup/webkit-actual-export.json",
+      "bytes": 998,
+      "sha256": "d8ef7900c4abd552f6043dc4e5a0efcc7d7441acc21c3ea0d42996f32fb5b3f1"
+    },
+    {
+      "path": "raw/webkit/backup/report.json",
+      "bytes": 344700,
+      "sha256": "f37e347b15d7202e4365e45e2c8ddb417cec4c5b298d52eeca254a28bed64a42"
+    },
+    {
+      "path": "raw/webkit/backup/webkit-capacity-127.json",
+      "bytes": 47851,
+      "sha256": "6e0e7b7e5b8cbf99c4c8b217397ddfc94f1761f178412890c6e988a2638efed1"
+    },
+    {
+      "path": "raw/webkit/backup/webkit-conflict.json",
+      "bytes": 983,
+      "sha256": "550deddfcadb26d960044e2cbf6f85898ea30dd17c965ac6afc45bc846245af5"
+    },
+    {
+      "path": "raw/webkit/backup/webkit-overflow-current-total.json",
+      "bytes": 524,
+      "sha256": "ec57eb4037edb1b91615cca41a19f41d4aeb48d66d4f47c670fb678afb1f009e"
+    },
+    {
+      "path": "raw/webkit/backup/webkit-profile-collision.json",
+      "bytes": 930,
+      "sha256": "73c74f9be8f730a018ad73beae2a3a92ce24f7ac7100f26e900d22dd841a591f"
+    },
+    {
+      "path": "raw/webkit/backup/webkit-tampered.json",
+      "bytes": 824,
+      "sha256": "5c38fdcd2ce2a36e914b53e246edbbc7136e86827ed55f29fb70b6a99d77fa1b"
+    },
+    {
+      "path": "raw/webkit/dependency-sha256.txt",
+      "bytes": 171,
+      "sha256": "911c65f7adea06e2c12d7f1e91044bd25f18bd3e3f3ada6450e7d7bfdbecdf11"
+    },
+    {
+      "path": "raw/webkit/experiments-tree-sha.txt",
+      "bytes": 41,
+      "sha256": "c5e67a5004a64880bdcdc97101f9bf98d3c823f01bae2be80f4adc47f07f8052"
+    },
+    {
+      "path": "raw/webkit/library/report.json",
+      "bytes": 215779,
+      "sha256": "11d94803d290409a03c75b2f1e6cd0584dad8c20b6d2fc59577a431743fb4012"
+    },
+    {
+      "path": "raw/webkit/library/webkit-ui.png",
+      "bytes": 314895,
+      "sha256": "c4b58bf878627eb19d30b06ce2d3cf9f6a722c2d67c50eb2cf607b50c032e632"
+    },
+    {
+      "path": "raw/webkit/node-version.txt",
+      "bytes": 9,
+      "sha256": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466"
+    },
+    {
+      "path": "raw/webkit/npm-version.txt",
+      "bytes": 8,
+      "sha256": "7e4aa9d98050b37cb1b6c15be8025386cf609c8be5b990b91f5385f4cbd53a11"
+    },
+    {
+      "path": "raw/webkit/source-sha.txt",
+      "bytes": 41,
+      "sha256": "79bc720c5f685bba2f3d65d8217cda70d3f13f2562190a665377e20e53e3f5af"
+    },
+    {
+      "path": "raw/webkit/source-sha256.txt",
+      "bytes": 15797,
+      "sha256": "8b10f144980f43d976cc414f36760a984c2edfba4be978466ffeafb89f1f097a"
+    },
+    {
+      "path": "raw/webkit/viewport/report.json",
+      "bytes": 40346,
+      "sha256": "253fc1167fe4d859cfe374cd09a3643ce65e20dbdf2e56fde9b653eae77bc702"
+    },
+    {
+      "path": "raw/webkit/viewport/webkit-wut-backup-long-name-long-name-long-name-long-name-long-name-long-name-long-name-long-name-long-name-long-name-long-name-long-name-ข้อมูลทดสอบ.json",
+      "bytes": 1068,
+      "sha256": "a3887f92e5fb5358c13e260fbf525459b03ad4296f0846b4bfeda2243747450e"
+    },
+    {
+      "path": "raw/webkit/workflow-sha256.txt",
+      "bytes": 107,
+      "sha256": "bb455fbfd88f849cbd653720a3d9f0658f20878a45ca761542cd461af11f60bf"
+    },
+    {
+      "path": "raw/host/experiments-tree-sha.txt",
+      "bytes": 41,
+      "sha256": "c5e67a5004a64880bdcdc97101f9bf98d3c823f01bae2be80f4adc47f07f8052"
+    },
+    {
+      "path": "raw/host/host/report.json",
+      "bytes": 1195,
+      "sha256": "7cdc47c04fb513e57915e485ccb879ef0f0c90acb127d75719d40a87f1fe80cb"
+    },
+    {
+      "path": "raw/host/node-version.txt",
+      "bytes": 9,
+      "sha256": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466"
+    },
+    {
+      "path": "raw/host/source-sha.txt",
+      "bytes": 41,
+      "sha256": "79bc720c5f685bba2f3d65d8217cda70d3f13f2562190a665377e20e53e3f5af"
+    },
+    {
+      "path": "raw/host/source-sha256.txt",
+      "bytes": 15797,
+      "sha256": "8b10f144980f43d976cc414f36760a984c2edfba4be978466ffeafb89f1f097a"
+    },
+    {
+      "path": "raw/host/workflow-sha256.txt",
+      "bytes": 107,
+      "sha256": "bb455fbfd88f849cbd653720a3d9f0658f20878a45ca761542cd461af11f60bf"
+    },
+    {
+      "path": "raw/chromium/backup/chromium-abort-input.json",
+      "bytes": 905,
+      "sha256": "1b099b1a84dfe7e9ddff7c27a8bf7b71372a37cfdc1befb4c4f522f0ab95b45e"
+    },
+    {
+      "path": "raw/chromium/backup/chromium-actual-export.json",
+      "bytes": 998,
+      "sha256": "64a5df7dc172b4251105f1424ef1dbe385d95f29852c19d228bf84837552699e"
+    },
+    {
+      "path": "raw/chromium/backup/chromium-backup-ui.png",
+      "bytes": 108900,
+      "sha256": "d2e2c790d85b6aadde83a547bccfb8e6ddda6506fc038d9428f2b45962200afb"
+    },
+    {
+      "path": "raw/chromium/backup/chromium-capacity-127.json",
+      "bytes": 47851,
+      "sha256": "8f06f7e2af92d16a647bc7013d26eb02142732852905a25e42a4e99ff0b9e23e"
+    },
+    {
+      "path": "raw/chromium/backup/chromium-conflict.json",
+      "bytes": 982,
+      "sha256": "c9debd87e27f5d6ce3de6c4832546ffb6a007657f6b6eb54127cce21b323838c"
+    },
+    {
+      "path": "raw/chromium/backup/chromium-overflow-current-total.json",
+      "bytes": 524,
+      "sha256": "1b0cd4ba15efc017e5f1cc20838bf513a7b4cb117c187be240f9a13b59f473c7"
+    },
+    {
+      "path": "raw/chromium/backup/chromium-profile-collision.json",
+      "bytes": 930,
+      "sha256": "6dd9587bf473616c213b58d8edd5f5c3ae8cdde7fa483903106a4b739e8b3c03"
+    },
+    {
+      "path": "raw/chromium/backup/chromium-tampered.json",
+      "bytes": 824,
+      "sha256": "9e0e00b3ea34cf789019f5c922ad0c1581265f73373f00358aaf86c0c2c0c770"
+    },
+    {
+      "path": "raw/chromium/backup/report.json",
+      "bytes": 344267,
+      "sha256": "383ad58754965547ed7170909c3f2c9945211ec2bdaa8b1c62b140cf2dd3a9ea"
+    },
+    {
+      "path": "raw/chromium/dependency-sha256.txt",
+      "bytes": 171,
+      "sha256": "911c65f7adea06e2c12d7f1e91044bd25f18bd3e3f3ada6450e7d7bfdbecdf11"
+    },
+    {
+      "path": "raw/chromium/experiments-tree-sha.txt",
+      "bytes": 41,
+      "sha256": "c5e67a5004a64880bdcdc97101f9bf98d3c823f01bae2be80f4adc47f07f8052"
+    },
+    {
+      "path": "raw/chromium/library/chromium-ui.png",
+      "bytes": 285427,
+      "sha256": "3fb4a50bfdb8ab0cb9e6a3ad9bbd01b0822a01829e30ecf54d6e57f92299604c"
+    },
+    {
+      "path": "raw/chromium/library/report.json",
+      "bytes": 219462,
+      "sha256": "33f21c568db6836cbb7df4a7264fb9c254f1e69871daeeb6d445ee9855647a31"
+    },
+    {
+      "path": "raw/chromium/node-version.txt",
+      "bytes": 9,
+      "sha256": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466"
+    },
+    {
+      "path": "raw/chromium/npm-version.txt",
+      "bytes": 8,
+      "sha256": "7e4aa9d98050b37cb1b6c15be8025386cf609c8be5b990b91f5385f4cbd53a11"
+    },
+    {
+      "path": "raw/chromium/source-sha.txt",
+      "bytes": 41,
+      "sha256": "79bc720c5f685bba2f3d65d8217cda70d3f13f2562190a665377e20e53e3f5af"
+    },
+    {
+      "path": "raw/chromium/source-sha256.txt",
+      "bytes": 15797,
+      "sha256": "8b10f144980f43d976cc414f36760a984c2edfba4be978466ffeafb89f1f097a"
+    },
+    {
+      "path": "raw/chromium/viewport/chromium-en-1024x768.png",
+      "bytes": 177609,
+      "sha256": "8947150ad54c66cef8ac394eacd9de59a5915f8ea1b7652ea70e13885cc31507"
+    },
+    {
+      "path": "raw/chromium/viewport/chromium-th-375x812.png",
+      "bytes": 157041,
+      "sha256": "a552232253beb7f1f25c7ffafea2f4ea99ace008f4ee5efab8e1fb4bb5758a32"
+    },
+    {
+      "path": "raw/chromium/viewport/chromium-wut-backup-long-name-long-name-long-name-long-name-long-name-long-name-long-name-long-name-long-name-long-name-long-name-long-name-ข้อมูลทดสอบ.json",
+      "bytes": 1068,
+      "sha256": "5d06ab7e71a56a26f7d62508c57e654bc9a59053dc6841544ec57d17f646be2f"
+    },
+    {
+      "path": "raw/chromium/viewport/report.json",
+      "bytes": 40183,
+      "sha256": "d3be87b5da9b827c4a22c7522a5c8aa9d70ab642ee0d14054bf761051c053c51"
+    },
+    {
+      "path": "raw/chromium/workflow-sha256.txt",
+      "bytes": 107,
+      "sha256": "bb455fbfd88f849cbd653720a3d9f0658f20878a45ca761542cd461af11f60bf"
+    },
+    {
+      "path": "raw/firefox/backup/firefox-abort-input.json",
+      "bytes": 905,
+      "sha256": "3d50888c8779ef3bfe57e18857ead35986338a203e127e9023c7c57d1b83c079"
+    },
+    {
+      "path": "raw/firefox/backup/firefox-actual-export.json",
+      "bytes": 998,
+      "sha256": "9febe8545ccd5f41167bbec39d1d5db05b8f758e5e36f1a3fc8a426f97933335"
+    },
+    {
+      "path": "raw/firefox/backup/firefox-capacity-127.json",
+      "bytes": 47851,
+      "sha256": "9ceac0775efbcd5cf7943b2bd0929d53ba3d7cbeafa234cadd7627165769dc47"
+    },
+    {
+      "path": "raw/firefox/backup/firefox-conflict.json",
+      "bytes": 982,
+      "sha256": "c86ba3c1a0c622a0ee2abf74420d66979e104f4f00b33a508e4bbaf1eb06facb"
+    },
+    {
+      "path": "raw/firefox/backup/firefox-overflow-current-total.json",
+      "bytes": 524,
+      "sha256": "58ab4492cbb3c7abd9da1482290618e89db01bb78f01b5992faf934a1b3fbba8"
+    },
+    {
+      "path": "raw/firefox/backup/firefox-profile-collision.json",
+      "bytes": 930,
+      "sha256": "a8840f82465183fb86a8647897ff7d4ed9a9f3a48af1849e44dba18d170a48c3"
+    },
+    {
+      "path": "raw/firefox/backup/firefox-tampered.json",
+      "bytes": 824,
+      "sha256": "69bb355580171c086d175b2d4314c698df5b2693f88530e32b4a215aa39c8924"
+    },
+    {
+      "path": "raw/firefox/backup/report.json",
+      "bytes": 345414,
+      "sha256": "f0e90c33bd4a86a29f27e959d2214aa2f6230703e6e3845384217d10e13d41f2"
+    },
+    {
+      "path": "raw/firefox/dependency-sha256.txt",
+      "bytes": 171,
+      "sha256": "911c65f7adea06e2c12d7f1e91044bd25f18bd3e3f3ada6450e7d7bfdbecdf11"
+    },
+    {
+      "path": "raw/firefox/experiments-tree-sha.txt",
+      "bytes": 41,
+      "sha256": "c5e67a5004a64880bdcdc97101f9bf98d3c823f01bae2be80f4adc47f07f8052"
+    },
+    {
+      "path": "raw/firefox/library/firefox-ui.png",
+      "bytes": 315794,
+      "sha256": "11ab2a608566530a193a44ecef5d64fe5d3812076411b822c3c39204210b5beb"
+    },
+    {
+      "path": "raw/firefox/library/report.json",
+      "bytes": 215788,
+      "sha256": "11632118af427778a2bb225f6fabc26d878dac0fb27cf2323f588913f8ae1577"
+    },
+    {
+      "path": "raw/firefox/node-version.txt",
+      "bytes": 9,
+      "sha256": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466"
+    },
+    {
+      "path": "raw/firefox/npm-version.txt",
+      "bytes": 8,
+      "sha256": "7e4aa9d98050b37cb1b6c15be8025386cf609c8be5b990b91f5385f4cbd53a11"
+    },
+    {
+      "path": "raw/firefox/source-sha.txt",
+      "bytes": 41,
+      "sha256": "79bc720c5f685bba2f3d65d8217cda70d3f13f2562190a665377e20e53e3f5af"
+    },
+    {
+      "path": "raw/firefox/source-sha256.txt",
+      "bytes": 15797,
+      "sha256": "8b10f144980f43d976cc414f36760a984c2edfba4be978466ffeafb89f1f097a"
+    },
+    {
+      "path": "raw/firefox/viewport/report.json",
+      "bytes": 41693,
+      "sha256": "c6934ae60f77fe48ae89c279ad377fad65a033e7ab9b40240ef76b9e881fffe8"
+    },
+    {
+      "path": "raw/firefox/viewport/firefox-wut-backup-long-name-long-name-long-name-long-name-long-name-long-name-long-name-long-name-long-name-long-name-long-name-long-name-ข้อมูลทดสอบ.json",
+      "bytes": 1068,
+      "sha256": "42b48e2760eac37903d260b84ce899c354fd5ea2a603a81e30373eb1760b7247"
+    },
+    {
+      "path": "raw/firefox/workflow-sha256.txt",
+      "bytes": 107,
+      "sha256": "bb455fbfd88f849cbd653720a3d9f0658f20878a45ca761542cd461af11f60bf"
+    }
+  ],
+  "testsRerun": false,
+  "productIntegrated": false,
+  "productionChanged": false,
+  "limits": [
+    "Linux browser engines and viewport tests are not physical iOS/iPadOS/Safari or touch hardware.",
+    "All native navigation-back cases observed fresh documents; positive BFCache behavior was not observed.",
+    "No OS reboot, browser eviction, disk failure, arbitrary crash, or online-game authentication/session proof.",
+    "Backups are bounded plaintext Wut-owned Library definitions and notes. SHA-256 is not encryption or authenticity.",
+    "No external game cookies, APK/runtime executable package, memory snapshot, or third-party game data backup.",
+    "This isolated prototype has not been merged into main or the current PWA release. Independent duration gates remain separate."
+  ]
+}

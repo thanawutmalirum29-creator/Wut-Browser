@@ -1,0 +1,506 @@
+{
+  "schema": 1,
+  "status": "source-published-exact-tree-ci-pending",
+  "verifiedAt": "2026-12-12T22:21:34.758950+00:00",
+  "branch": "feature/web-library-backup-prototype",
+  "sourceCommit": "0a2f41feec2b2c0e19888fad28f146ae516df385",
+  "sourceTree": "1e37fdfb51ab00c9a0424703f2908fe129f6f292",
+  "localEquivalent": "51b26a3aa87f83bb751a68981eab205f406f5815",
+  "baseCommit": "31b0b62af9bb00d2a769b0e152a80a24c36ff1cb",
+  "baseTree": "d20431a347f3752b41cc4a506f163dd4b90d442e",
+  "ahead": 8,
+  "behind": 0,
+  "filesVerified": 54,
+  "bytesVerified": 3170700,
+  "stageManifestSha256": "eb2c7c20d0643b0e6b0229753eeb1c56ca138fd36e80771977a2d609a66e1525",
+  "nonAllowlistedBlobOrModeChanges": [],
+  "prerequisite53SourceVerifiedBeforeWorkflow": {
+    "commit": "af1c4200dd25a98ddaf38bc1203466339880e756",
+    "tree": "8ddc9d4a59a3cffcdb528f3c72f30e7b5cfbc43f",
+    "receiptSha256": "45b7b8271026daeb67c9906031970aa87626aa1df0337f97977259da9e92c4e2"
+  },
+  "commits": [
+    {
+      "sha": "0a2f41feec2b2c0e19888fad28f146ae516df385",
+      "tree": "1e37fdfb51ab00c9a0424703f2908fe129f6f292",
+      "parents": [
+        "af1c4200dd25a98ddaf38bc1203466339880e756"
+      ],
+      "message": "ci(web): qualify owned library backups on three desktop engines\n\nPublish the reviewed workflow only after all53 prerequisite source/evidence files were verified at af1c4200dd25a98ddaf38bc1203466339880e756, exact module tree8ddc9d4a59a3cffcdb528f3c72f30e7b5cfbc43f. Final reviewed local51b26a3aa87f83bb751a68981eab205f406f5815/tree1e37fdfb51ab00c9a0424703f2908fe129f6f292, based on main31b0. Start one four-job host/Chromium/Firefox/WebKit gate with backup, existing Library regression and translated viewport checks. Explicit bash pipefail, read-only permission, no persisted credentials, no cancellation and original failure artifacts remain enabled. Owned definitions/labels/profile notes only; no external game cookies, live heaps or physical-device claims. This isolated prototype does not merge main, publish a tag/release or change Production."
+    },
+    {
+      "sha": "af1c4200dd25a98ddaf38bc1203466339880e756",
+      "tree": "8ddc9d4a59a3cffcdb528f3c72f30e7b5cfbc43f",
+      "parents": [
+        "59cdd1833e3c333f00067676c68550db226c1051"
+      ],
+      "message": "feat(web): preserve reviewed owned library backup and original evidence [skip ci]"
+    },
+    {
+      "sha": "59cdd1833e3c333f00067676c68550db226c1051",
+      "tree": "0a99c834cc461b33cf29c169061b0fd1e3aed2f5",
+      "parents": [
+        "ab34a49014c571e6694951145a6560d5f95692e4"
+      ],
+      "message": "feat(web): preserve reviewed owned library backup and original evidence [skip ci]"
+    },
+    {
+      "sha": "ab34a49014c571e6694951145a6560d5f95692e4",
+      "tree": "88767f177f93b047c5339320fadcbb943dad1340",
+      "parents": [
+        "f8dbae3356c5ca7d41c071a3bd2e8ded11dbdd42"
+      ],
+      "message": "feat(web): preserve reviewed owned library backup and original evidence [skip ci]"
+    },
+    {
+      "sha": "f8dbae3356c5ca7d41c071a3bd2e8ded11dbdd42",
+      "tree": "9df50997e81610a2f55b8c0233e6b840a13221e5",
+      "parents": [
+        "87a9083fd5aaf0333bf44de2a81a1ca7310b7c68"
+      ],
+      "message": "feat(web): preserve reviewed owned library backup and original evidence [skip ci]"
+    },
+    {
+      "sha": "87a9083fd5aaf0333bf44de2a81a1ca7310b7c68",
+      "tree": "ac4165110e9a6f056a21331505876aa385ad3978",
+      "parents": [
+        "e2ddafdaa697dd9cf8b1f7ab2fce48e716158df6"
+      ],
+      "message": "feat(web): preserve reviewed owned library backup and original evidence [skip ci]"
+    },
+    {
+      "sha": "e2ddafdaa697dd9cf8b1f7ab2fce48e716158df6",
+      "tree": "b779ddcb8f9370b0dd23f9b8555683f888f683d3",
+      "parents": [
+        "e507d15587691d8e27a54d7e9c168a5ec50c0a22"
+      ],
+      "message": "feat(web): preserve reviewed owned library backup and original evidence [skip ci]"
+    },
+    {
+      "sha": "e507d15587691d8e27a54d7e9c168a5ec50c0a22",
+      "tree": "cab0c383d2d31fd05a5bdc1c33c96f33d1f42657",
+      "parents": [
+        "31b0b62af9bb00d2a769b0e152a80a24c36ff1cb"
+      ],
+      "message": "feat(web): preserve reviewed owned library backup and original evidence [skip ci]"
+    }
+  ],
+  "files": [
+    {
+      "path": ".github/workflows/web-library-backup.yml",
+      "sha": "f7e997652614e3c29b42888294b1e3ca39a0f474",
+      "status": "added",
+      "mode": "100644",
+      "size": 6107
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/README.md",
+      "sha": "29380340d9e7213e483ead81f9405c65b0589853",
+      "status": "added",
+      "mode": "100644",
+      "size": 9109
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/evidence-viewport/PROTOCOL.md",
+      "sha": "a6695ec8d23485c7c16227b22cd34b1514c22152",
+      "status": "added",
+      "mode": "100644",
+      "size": 2745
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/evidence-viewport/QUALIFICATION.json",
+      "sha": "9174f170e4b9e3b911b23f7b5e0af2134c364fb1",
+      "status": "added",
+      "mode": "100644",
+      "size": 8080
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/evidence-viewport/README.md",
+      "sha": "f4bea6d6422833c6c4f7f376443881c4cf99dd27",
+      "status": "added",
+      "mode": "100644",
+      "size": 2567
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/evidence-viewport/chromium-en-1024x768.png",
+      "sha": "0a26fb3b05c9c010f671db9cb5fdaafbc385ecab",
+      "status": "added",
+      "mode": "100644",
+      "size": 162028
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/evidence-viewport/chromium-synthetic-selected-backup.json",
+      "sha": "71e4b63b9bfce3dc7f98817eb4e727a0c3d1cd33",
+      "status": "added",
+      "mode": "100644",
+      "size": 1068
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/evidence-viewport/chromium-th-375x812.png",
+      "sha": "fb4234ea648d68056e3bd3e8db9cb0a1b1716d4a",
+      "status": "added",
+      "mode": "100644",
+      "size": 132851
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/evidence-viewport/firefox-synthetic-selected-backup.json",
+      "sha": "3615573b0b65db05c77d03e6999fe6ec0b74616e",
+      "status": "added",
+      "mode": "100644",
+      "size": 1068
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/evidence-viewport/manifest.json",
+      "sha": "08c26b8170d750b57f66d4d6dcdac4674d9703b3",
+      "status": "added",
+      "mode": "100644",
+      "size": 2028
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/evidence-viewport/prepared-source-freeze.json",
+      "sha": "f0e554a66c5d5cf3f55673c38c9439a07473e327",
+      "status": "added",
+      "mode": "100644",
+      "size": 4546
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/evidence-viewport/viewport-895-report.json",
+      "sha": "098fa56724a9805a854e1e47357d23650ca0ff1d",
+      "status": "added",
+      "mode": "100644",
+      "size": 114935
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/evidence-viewport/webkit-synthetic-selected-backup.json",
+      "sha": "55c9015764ab4cbad8e5f9b0769aaade2c4531f1",
+      "status": "added",
+      "mode": "100644",
+      "size": 1068
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/evidence/QUALIFICATION.json",
+      "sha": "c323205bf2621f551ea40f5d5233e3b0869a7cdb",
+      "status": "added",
+      "mode": "100644",
+      "size": 5691
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/evidence/README.md",
+      "sha": "1c55696b1ffbaeda8acee6b9c99e6e9502b105c5",
+      "status": "added",
+      "mode": "100644",
+      "size": 4790
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/evidence/ROOT_BEHAVIOR_REVIEW.json",
+      "sha": "74257e6e1a7c8c213ecfeab4d4051ee229898313",
+      "status": "added",
+      "mode": "100644",
+      "size": 3959
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/evidence/ROOT_FINAL_LAYOUT_REVIEW.json",
+      "sha": "1435d5192dfc06de958cd2bf3244da59c9e2e426",
+      "status": "added",
+      "mode": "100644",
+      "size": 1954
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/evidence/browser-qualified-282-report.json",
+      "sha": "42945643ef071238cce9cf4b06ad6842334d9d2f",
+      "status": "added",
+      "mode": "100644",
+      "size": 1028285
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/evidence/chromium-actual-export.json",
+      "sha": "8a493cfe7bdbbeb671bd1ed48f5dc81488a3422d",
+      "status": "added",
+      "mode": "100644",
+      "size": 998
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/evidence/chromium-backup-ui.png",
+      "sha": "fc03d979fd98c4a3adc3f8c8a1c640b44df66293",
+      "status": "added",
+      "mode": "100644",
+      "size": 104033
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/evidence/firefox-actual-export.json",
+      "sha": "06bc5e31553d9b9726b67065738a3385154d81e8",
+      "status": "added",
+      "mode": "100644",
+      "size": 998
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/evidence/first-browser-failed-254-report.json",
+      "sha": "e362a26446f7206b6aadc142014d47798d24a327",
+      "status": "added",
+      "mode": "100644",
+      "size": 766031
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/evidence/first-product-freeze.json",
+      "sha": "cf2f77c867e9a7988cf802ed9f3e5923e244ba95",
+      "status": "added",
+      "mode": "100644",
+      "size": 2030
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/evidence/historical-first-product-source/manifest.json",
+      "sha": "148ba515b8ecf9290850556a657df852979831f4",
+      "status": "added",
+      "mode": "100644",
+      "size": 1429
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/evidence/historical-first-product-source/web/experiments/runtime-library-backup/icon.svg",
+      "sha": "4de8089035468aaec4d197977212285a5a1afc8c",
+      "status": "added",
+      "mode": "100644",
+      "size": 310
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/evidence/historical-first-product-source/web/experiments/runtime-library-backup/index.html",
+      "sha": "6e4ee2d570f150bec993c023cd0777b56411107d",
+      "status": "added",
+      "mode": "100644",
+      "size": 1874
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/evidence/historical-first-product-source/web/experiments/runtime-library-backup/main.mjs",
+      "sha": "2b3455b0a6ab95ac4533c4adad198b226b486dea",
+      "status": "added",
+      "mode": "100644",
+      "size": 12983
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/evidence/historical-first-product-source/web/experiments/runtime-library-backup/style.css",
+      "sha": "43791d27edb8847a2d697875bb0049d28c19b528",
+      "status": "added",
+      "mode": "100644",
+      "size": 1591
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/evidence/historical-first-product-source/web/experiments/runtime-library/backup-format.mjs",
+      "sha": "ae3c2a8a5ea2ca3c2030f4cf9cb81e6f023ac292",
+      "status": "added",
+      "mode": "100644",
+      "size": 3035
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/evidence/historical-first-product-source/web/experiments/runtime-library/store.mjs",
+      "sha": "8207f9f5a10bb1b7539259e06b976a68cd7f4e86",
+      "status": "added",
+      "mode": "100644",
+      "size": 8988
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/evidence/host-67-report.json",
+      "sha": "28a926a6a8a8c9902531aeed9fa08f80f2576767",
+      "status": "added",
+      "mode": "100644",
+      "size": 1195
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/evidence/library-regression-644-report.json",
+      "sha": "082a6c7416ab5fcbc7740e599f62184cb805f303",
+      "status": "added",
+      "mode": "100644",
+      "size": 646840
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/evidence/manifest.json",
+      "sha": "cde06ffae6fb31e36007c9f061cf36ce085155bd",
+      "status": "added",
+      "mode": "100644",
+      "size": 4071
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/evidence/pageshow-repair.patch",
+      "sha": "cc81fef60ae9bb277132b83e52dc270beb0db58a",
+      "status": "added",
+      "mode": "100644",
+      "size": 931
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/evidence/qa-source-freeze.json",
+      "sha": "ede03cece598fc6847616b1240cb3729b1acf292",
+      "status": "added",
+      "mode": "100644",
+      "size": 1270
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/evidence/qualified-product-freeze.json",
+      "sha": "58d4801b2750079468c20a518c4f868165930048",
+      "status": "added",
+      "mode": "100644",
+      "size": 1903
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/evidence/root-final-layout-review.py",
+      "sha": "dec2bfbf779274e73ec56c4172a0f9dbf4cc3987",
+      "status": "added",
+      "mode": "100644",
+      "size": 5113
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/evidence/root-review.py",
+      "sha": "d155d5f855e23b3738e1ed2aedd607b22db653f2",
+      "status": "added",
+      "mode": "100644",
+      "size": 10258
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/evidence/source-peer-review-initial.json",
+      "sha": "601181d801ce4b510df30e4299a2f70ec29834b2",
+      "status": "added",
+      "mode": "100644",
+      "size": 6294
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/evidence/source-peer-review-pageshow.json",
+      "sha": "7620fc1434fdbd425b7e0e215b3a31baeb16f166",
+      "status": "added",
+      "mode": "100644",
+      "size": 1338
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/evidence/webkit-actual-export.json",
+      "sha": "64dfd75372d8fe4bb462e3464c807519e088cc5b",
+      "status": "added",
+      "mode": "100644",
+      "size": 998
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/evidence/workflow-native-peer-review.json",
+      "sha": "464bdbf4849c7823a252046e96aea3cd2b26c737",
+      "status": "added",
+      "mode": "100644",
+      "size": 3854
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/evidence/workflow-viewport-native-peer-review.json",
+      "sha": "d7b452242662d820af01b34d7779cf00df6990b5",
+      "status": "added",
+      "mode": "100644",
+      "size": 2591
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/evidence/workflow-web-qa-review.json",
+      "sha": "b6250e55fb68942d14566815f38582288102881d",
+      "status": "added",
+      "mode": "100644",
+      "size": 791
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/icon.svg",
+      "sha": "4de8089035468aaec4d197977212285a5a1afc8c",
+      "status": "added",
+      "mode": "100644",
+      "size": 310
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/index.html",
+      "sha": "6e4ee2d570f150bec993c023cd0777b56411107d",
+      "status": "added",
+      "mode": "100644",
+      "size": 1874
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/main.mjs",
+      "sha": "a79c9740791c11d92f9e2932d7102c1730b6e854",
+      "status": "added",
+      "mode": "100644",
+      "size": 13270
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/server.mjs",
+      "sha": "f1e2cfd076faddfe0bf0ee5f8f3a0149ac486f1c",
+      "status": "added",
+      "mode": "100644",
+      "size": 3385
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/style.css",
+      "sha": "84abd166920717c33508ec1281aac324a0888db9",
+      "status": "added",
+      "mode": "100644",
+      "size": 1701
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/test-browser.mjs",
+      "sha": "1ad9e13a33d9158868e1ec12e8670b6f90f7c18f",
+      "status": "added",
+      "mode": "100644",
+      "size": 30526
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/test-host.mjs",
+      "sha": "b4b35c0dd58a75da51c289a0e420cc97654c5918",
+      "status": "added",
+      "mode": "100644",
+      "size": 10137
+    },
+    {
+      "path": "web/experiments/runtime-library-backup/test-viewport.mjs",
+      "sha": "be98a4f30a1bd121919bc5cc175ce1ddc7ae5870",
+      "status": "added",
+      "mode": "100644",
+      "size": 12848
+    },
+    {
+      "path": "web/experiments/runtime-library/backup-format.mjs",
+      "sha": "ae3c2a8a5ea2ca3c2030f4cf9cb81e6f023ac292",
+      "status": "added",
+      "mode": "100644",
+      "size": 3035
+    },
+    {
+      "path": "web/experiments/runtime-library/store.mjs",
+      "sha": "8207f9f5a10bb1b7539259e06b976a68cd7f4e86",
+      "status": "modified",
+      "mode": "100644",
+      "size": 8988
+    }
+  ],
+  "run": {
+    "id": 49033743972,
+    "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49033743972",
+    "sourceCommit": "0a2f41feec2b2c0e19888fad28f146ae516df385",
+    "firstObservedStatus": "queued",
+    "conclusion": null
+  },
+  "jobs": [
+    {
+      "id": 150823573974,
+      "name": "Backup format and untrusted input contracts",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 150823574170,
+      "name": "Backup and retained library on chromium",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 150823574208,
+      "name": "Backup and retained library on firefox",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 150823574263,
+      "name": "Backup and retained library on webkit",
+      "status": "in_progress",
+      "conclusion": null
+    }
+  ],
+  "mainMerged": false,
+  "releaseOrTagPublished": false,
+  "productionChanged": false,
+  "scope": "Owned definitions/labels/profile notes only; atomic no-overwrite missing-record restore. No external cookies/session, executable-package backup, installedPWA/physicalSafari proof, liveheap or OS eviction guarantee. No game/source/version/dependency/currentf1 changes on main.",
+  "qualification": "Local reviewed results are historical prerequisites only. Fresh remote4-job CI has started and is not declared passed by this source publication receipt."
+}
