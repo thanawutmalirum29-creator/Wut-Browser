@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "reviewer": "runtime_adaptive_integration",
+  "at": "2026-12-12T21:16:49.733048+00:00",
+  "decision": "read-only final f1 source/raw accepted; no browser rerun",
+  "shell": "f1a18ac265fb3e88b4ef7626",
+  "closure": "62e7a3003097312cd1a949e0",
+  "reviewedRaw": {
+    "viewport309": "ccfe8f4f66b0beca26748b147a335285010728b131876773d610d81398494a04",
+    "built310": "818081df8aa0832b1dc93949904c01f4dd77008c87364f59df5550ee51568e7b",
+    "upgrade163": "03b82004dffb2ecfccd83c6e84d77aa85ca05949547efc0a5d21e534aa2f898e"
+  },
+  "unchangedExperimentalClosureFiles": 14,
+  "exceptions": [
+    "web/experiments/runtime-library/main.mjs",
+    "web/experiments/runtime-library/style.css"
+  ],
+  "soleStyleAddition": "summary{min-height:44px;padding:10px 0;cursor:pointer}",
+  "geometry": [
+    {
+      "engine": "chromium",
+      "cases": 8,
+      "minimumObservedControlHeight": 44,
+      "pageErrors": 0,
+      "offOrigin": 0,
+      "retainedDocumentsDraftsWorkers": true
+    },
+    {
+      "engine": "firefox",
+      "cases": 8,
+      "minimumObservedControlHeight": 44,
+      "pageErrors": 0,
+      "offOrigin": 0,
+      "retainedDocumentsDraftsWorkers": true
+    },
+    {
+      "engine": "webkit",
+      "cases": 8,
+      "minimumObservedControlHeight": 44,
+      "pageErrors": 0,
+      "offOrigin": 0,
+      "retainedDocumentsDraftsWorkers": true
+    }
+  ],
+  "notes": [
+    "Read the complete viewport harness: actual layout reads and retained native Document handles, existing Worker records and unsaved drafts are asserted. No CSS/API override or clock-as-identity shortcut.",
+    "The earlier failed 2f report remains preserved and shows the under-44px summary issue; the current geometric checks require 44px or greater and no horizontal offscreen controls.",
+    "Both affected behavior reports bind the current 54-file f1 shell; this review does not add or repeat those test counts.",
+    "Physical device/Safari/native orientation, all keyboard behavior and performance are not proven by automated viewport sizes.",
+    "Current full experimental Library CI, Web CI and live immutable verification are separate parent-owned gates."
+  ]
+}

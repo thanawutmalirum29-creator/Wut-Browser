@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "status": "local-candidate-proof-verified-remote-gates-pending",
+  "verifiedAt": "2026-12-12T21:17:23.263617+00:00",
+  "sourceCommit": "df134efc9f2d269e36c900ff8a9abb070bc4eb35",
+  "shell": "f1a18ac265fb3e88b4ef7626",
+  "closure": "62e7a3003097312cd1a949e0",
+  "distributionFiles": 54,
+  "ownedManifestAssets": 46,
+  "shellManifestAdditional": 1,
+  "reports": [
+    {
+      "path": "web/docs/evidence/local-runtime-lab/touch/built-qualified-report.json",
+      "bytes": 79366,
+      "sha256": "818081df8aa0832b1dc93949904c01f4dd77008c87364f59df5550ee51568e7b",
+      "status": "passed",
+      "assertions": 310,
+      "candidateFilesVerified": 54,
+      "engines": [
+        {
+          "engine": "chromium",
+          "status": "passed",
+          "assertions": 90,
+          "rawPageErrors": [],
+          "scope": "No page errors"
+        },
+        {
+          "engine": "firefox",
+          "status": "passed",
+          "assertions": 90,
+          "rawPageErrors": [],
+          "scope": "No page errors"
+        },
+        {
+          "engine": "webkit",
+          "status": "passed",
+          "assertions": 90,
+          "rawPageErrors": [
+            "FetchEvent.respondWith received an error: TypeError: Load failed",
+            "Fetch API cannot load http: /127.0.0.1:39351/local-runtime/0123456789abcdef01234567/runtime-library/unlisted.mjs."
+          ],
+          "scope": "Bounded expected negative-control errors retained"
+        }
+      ]
+    },
+    {
+      "path": "web/docs/evidence/local-runtime-lab/touch/upgrade-qualified-report.json",
+      "bytes": 64293,
+      "sha256": "03b82004dffb2ecfccd83c6e84d77aa85ca05949547efc0a5d21e534aa2f898e",
+      "status": "passed",
+      "assertions": 163,
+      "candidateFilesVerified": 54,
+      "engines": [
+        {
+          "engine": "chromium",
+          "status": "passed",
+          "assertions": 53,
+          "rawPageErrors": [],
+          "scope": "No page errors"
+        },
+        {
+          "engine": "firefox",
+          "status": "passed",
+          "assertions": 53,
+          "rawPageErrors": [],
+          "scope": "No page errors"
+        },
+        {
+          "engine": "webkit",
+          "status": "passed",
+          "assertions": 53,
+          "rawPageErrors": [],
+          "scope": "No page errors"
+        }
+      ]
+    },
+    {
+      "path": "web/docs/evidence/local-runtime-lab/viewport/qualified-f1-report.json",
+      "bytes": 443875,
+      "sha256": "ccfe8f4f66b0beca26748b147a335285010728b131876773d610d81398494a04",
+      "status": "passed",
+      "assertions": 309,
+      "candidateFilesVerified": 54,
+      "engines": [
+        {
+          "engine": "chromium",
+          "status": "passed",
+          "assertions": 102,
+          "rawPageErrors": [],
+          "scope": "No page errors"
+        },
+        {
+          "engine": "firefox",
+          "status": "passed",
+          "assertions": 102,
+          "rawPageErrors": [],
+          "scope": "No page errors"
+        },
+        {
+          "engine": "webkit",
+          "status": "passed",
+          "assertions": 102,
+          "rawPageErrors": [],
+          "scope": "No page errors"
+        }
+      ]
+    }
+  ],
+  "actualPublishedBaseline": {
+    "sha256": "79457148b6c543ffdc182a4519be392e774f48d6d8a39aba41cad060f323bb75",
+    "bytes": 151986,
+    "filesMatched": 38
+  },
+  "qualifiedModuleBaseline": "305079c5893dda4e780c69a620537ca72cd0648e",
+  "closureFilesExact": 14,
+  "reviewedExceptions": [
+    "runtime-library/main.mjs",
+    "runtime-library/style.css"
+  ],
+  "sourceAndEvidenceHashesVerified": true,
+  "reviewNotes": [
+    "Native disclosure touch rule only; no runtime algorithm or security-header changes.",
+    "Initial reviewer script treated manifest directory URL as a file; corrected review path to the actual index.html. No product, source, raw report or assertion changed.",
+    "Built/upgrade/viewport reports retain raw warnings and bounded prior-manifest-negative-control page errors; no off-origin requests.",
+    "Historical a9/2f and initial viewport failure remain unchanged.",
+    "Current-style full Library suite and exact-source remote CI/Preview are still required.",
+    "Desktop engines and viewport dimensions do not constitute physical Safari/iOS or authenticated external-game evidence.",
+    "No APK, arbitrary WASI, guest heap, external cookie isolation or positive hardware GPU claim."
+  ]
+}
