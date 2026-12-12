@@ -7,6 +7,9 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Configurator
+import androidx.test.uiautomator.UiDevice
 import androidx.webkit.WebViewCompat
 import dev.wut.browser.core.*
 import dev.wut.browser.data.SessionStore
@@ -191,6 +194,94 @@ class IndependentSessionDeviceTest {
                 .put("aLogoutPreservesBAndDefault", true).put("defaultLogoutPreservesB", true)
                 .put("unaffectedViewsAndDocumentsRetained", true).put("server", server.evidence()))
         }
+    }
+
+    @Test fun userGesturePopupSharesItsOpenerProfileAndKeepsTheRetainedLocation() {
+        assertTrue("Owned HTTPS fixture trust must be explicitly opted in", BuildConfig.WUT_NETWORK_FIXTURES)
+        record("popup_profile_sharing", JSONObject().put("status", "running"))
+        val configuration = Configurator.getInstance()
+        val originalIdleTimeout = configuration.waitForIdleTimeout
+        configuration.waitForIdleTimeout = 1000
+        try {
+            LocalProfileFixture().use { server ->
+                val opener = open(server.pageUrl)
+                val profileId = profile(opener)
+                val marker = "popup-marker-${UUID.randomUUID()}"
+                val account = "owned-popup-${UUID.randomUUID()}"
+                val initial = call(opener, "window.profileFixture.seed(${JSONObject.quote(marker)})")
+                assertStored(initial, marker)
+                assertAuth(call(opener, "window.profileFixture.login(${JSONObject.quote(account)})"), account)
+                js(opener, "window.profileFixture.setSession('opener-tab-local')")
+                main { assertTrue(engine.renameTab(opener, "Owned opener label")); engine.selectTab(opener) }
+                waitFor("Owned opener has completed loading and published its title") {
+                    main { engine.tab(opener)?.progress == 100 && engine.tab(opener)?.title == "Owned independent-session fixture" }
+                }
+                val openerView = main { requireNotNull(engine.webView(opener)) }
+                val openerDocument = js(opener, "window.profileDocumentId")
+                val retainedBefore = main { engine.profiles.single { it.id == profileId } }
+                assertEquals(server.pageUrl, retainedBefore.lastUrl)
+                val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+                val selector = By.pkg(context.packageName).text("Open owned popup")
+                waitFor("Actual owned HTML button is visible") { device.findObject(selector)?.visibleBounds?.let { it.width() > 0 && it.height() > 0 } == true }
+                val control = requireNotNull(device.findObject(selector))
+                val bounds = control.visibleBounds
+                device.dumpWindowHierarchy(File(context.filesDir, "independent-popup-before.xml"))
+                assertTrue(device.takeScreenshot(File(context.filesDir, "independent-popup-before.png")))
+                control.click() // Native UI tap supplies the real browser user gesture; no JavaScript click() shortcut.
+                waitFor("Browser accepted one owned popup linked to the opener") {
+                    main { engine.tabs.count { it.openerTabId == opener } == 1 }
+                }
+                val popup = main { engine.tabs.single { it.openerTabId == opener }.id }
+                ready(popup)
+                val popupUrl = server.pageUrl + "?popup=owned"
+                waitFor("Popup navigation and distinct page title completed") {
+                    main { engine.tab(popup)?.url == popupUrl && engine.tab(popup)?.title == "Owned independent-session popup" }
+                }
+                val popupNativeProfileId = profile(popup)
+                assertEquals(profileId, popupNativeProfileId)
+                assertEquals(opener, main { engine.tab(popup)?.openerTabId })
+                assertNotEquals(openerDocument, js(popup, "window.profileDocumentId"))
+                val popupRead = read(popup)
+                assertStored(popupRead, marker)
+                assertAuth(call(popup, "window.profileFixture.whoami()"), account)
+                js(popup, "window.profileFixture.setSession('popup-tab-local')")
+                assertEquals(JSONObject.quote("opener-tab-local"), js(opener, "sessionStorage.getItem('wut-profile-tab-session')"))
+                val retainedDuring = main { engine.profiles.single { it.id == profileId } }
+                assertEquals(retainedBefore.lastUrl, retainedDuring.lastUrl)
+                assertEquals(retainedBefore.lastTitle, retainedDuring.lastTitle)
+                assertEquals(retainedBefore.lastUserTitle, retainedDuring.lastUserTitle)
+                main { engine.persistNow() }
+                assertTrue(SessionStore(context).awaitIdle())
+                val savedPopup = SessionStore(context).load().tabs.single { it.id == popup }
+                assertEquals(profileId, savedPopup.profileId)
+                assertEquals(opener, savedPopup.openerTabId)
+                device.dumpWindowHierarchy(File(context.filesDir, "independent-popup-open.xml"))
+                assertTrue(device.takeScreenshot(File(context.filesDir, "independent-popup-open.png")))
+                main { requireNotNull(engine.webView(popup)).evaluateJavascript("window.close()", null) }
+                waitFor("Owned popup close removed only its tab") { main { engine.tab(popup) == null } }
+                assertSame(openerView, main { engine.webView(opener) })
+                assertEquals(openerDocument, js(opener, "window.profileDocumentId"))
+                val openerAfter = read(opener)
+                assertStored(openerAfter, marker)
+                assertAuth(call(opener, "window.profileFixture.whoami()"), account)
+                val retainedAfter = main { engine.profiles.single { it.id == profileId } }
+                assertEquals(retainedBefore.lastUrl, retainedAfter.lastUrl)
+                assertEquals(retainedBefore.lastTitle, retainedAfter.lastTitle)
+                assertEquals(retainedBefore.lastUserTitle, retainedAfter.lastUserTitle)
+                record("popup_profile_sharing", JSONObject().put("status", "passed").put("openerTabId", opener)
+                    .put("popupTabId", popup).put("openerProfileId", profileId).put("popupNativeProfileId", popupNativeProfileId)
+                    .put("realUserGesture", true).put("gestureMethod", "UiAutomator visible HTML button tap")
+                    .put("tapBounds", JSONArray(listOf(bounds.left, bounds.top, bounds.right, bounds.bottom)))
+                    .put("durableOpenerLink", true).put("popupReadback", popupRead).put("openerReadbackAfterClose", openerAfter)
+                    .put("popupRequestedUrl", popupUrl).put("retainedUrlBefore", retainedBefore.lastUrl)
+                    .put("retainedUrlDuringPopup", retainedDuring.lastUrl).put("retainedUrlAfterClose", retainedAfter.lastUrl)
+                    .put("retainedTitleAndLabelUnchanged", true).put("popupAuthShared", true)
+                    .put("tabLocalSessionChangesSeparate", true).put("popupClosedOpenerViewAndDocumentRetained", true)
+                    .put("captures", JSONArray(listOf("files/independent-popup-before.xml", "files/independent-popup-before.png",
+                        "files/independent-popup-open.xml", "files/independent-popup-open.png")))
+                    .put("server", server.evidence()))
+            }
+        } finally { configuration.waitForIdleTimeout = originalIdleTimeout }
     }
 
     @Test fun renameDuplicateCloseAndReopenPreserveTheExactRetainedProfile() {

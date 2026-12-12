@@ -112,10 +112,10 @@ class UpgradeDeviceTest {
         assumeTrue("Run through source-migration-device-test.sh", phase() == "source-migration")
         assertTrue("Baseline checkpoint survives package replacement", checkpoint.exists())
         val previous = JSONObject(checkpoint.readText())
-        assertEquals("The published adaptive baseline was actually seeded", "0.1.1", previous.getString("oldVersionName"))
-        assertEquals(2L, previous.getLong("oldVersionCode"))
-        assertEquals("Network v0.1.2 was actually installed", "0.1.2", BuildConfig.VERSION_NAME)
-        assertEquals(3L, installedVersionCode())
+        assertEquals("The published Network Mode baseline was actually seeded", "0.1.2", previous.getString("oldVersionName"))
+        assertEquals(3L, previous.getLong("oldVersionCode"))
+        assertEquals("Independent Sessions v0.1.3 was actually installed", "0.1.3", BuildConfig.VERSION_NAME)
+        assertEquals(4L, installedVersionCode())
         val store = SessionStore(context)
         val snapshot = store.load()
         assertNull("Existing encrypted metadata remains readable", store.storageError)
@@ -134,7 +134,7 @@ class UpgradeDeviceTest {
         assertEquals(3, snapshot.settings.customResidentCap)
         assertTrue(snapshot.settings.reduceBrowserEffects)
         assertTrue(snapshot.settings.prefer60HzDisplay)
-        assertEquals("A v0.1.1 session without a network field uses the existing system route", NetworkSettings(), snapshot.settings.network)
+        assertEquals("The v0.1.2 system network preference is preserved", NetworkSettings(), snapshot.settings.network)
         assertTrue(snapshot.favorites.any { it.id == "upgrade-favorite" && it.url == TEST_URL })
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             lateinit var engine: BrowserEngine
