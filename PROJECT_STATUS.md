@@ -19,10 +19,24 @@
 | v0.1.1 APK | มี APK, SHA256SUMS, apk-signature.txt อยู่จริง ไม่ต้องสร้างใหม่ |
 | v0.1.2 | **เผยแพร่ preview แล้ว** จาก `a3e712cb0b453e82c5f61dc9fef2f998c54c7012`; full CI 48985050071 และ signed production update/release 48986475735 ผ่าน; checksum/signer ของ public APK ตรวจตรงกัน ห้ามเผยแพร่ซ้ำ |
 | Pull requests เมื่อรับช่วง | ไม่มี |
-| Independent Tab Session ค่าเริ่มต้น | `feature/independent-sessions-v0.1.3`, PR #2, source `207e1ef3`; CI 48991152329: API35 ผ่าน 28/ข้าม 2 ตาม capability; API37 full suite ผ่าน 47/ข้าม 8/ไม่ผ่าน 0 แต่ขั้น seed ของ profile-upgrade หยุดที่การเทียบ JSON URL; แก้เฉพาะการถอดรหัสข้อความใน test แล้ว รอผลรอบใหม่ ยังไม่รวม main/เผยแพร่ |
-| Web Edition / Cloudflare | `feature/web-edition`, PR #4, source `19e256f`; Web CI 48991873507 ผ่าน; เผยแพร่ Preview จริงที่ https://wut-browser-web.pages.dev/ บนโปรเจกต์ `wut-browser-web` Free Plan; strict-HTTPS live smoke 102 assertions ผ่าน Chromium151/Firefox153; ยังรอรวม main/เปลี่ยน production branch หลัง Android gate |
+| Independent Tab Session ค่าเริ่มต้น | `feature/independent-sessions-v0.1.3`, PR #2, source `059170aa`; CI 48993579257 Build/JVM41 ผ่าน; API37 canonical ผ่านทั้งชุดหลักและprofile/source/legacy upgrades; API35 ผ่าน27/ข้าม2/ล้มเหลว1ที่ UiAutomator stale-node ใน profile UI จึงยังไม่ผ่านทั้ง workflow; ตัวแก้ test compile/review ผ่าน รอ CI ใหม่ ยังไม่รวม main/เผยแพร่ |
+| Web Edition / Cloudflare | `feature/web-edition`, PR #4, source `0a8966cd`; Web CI 48993902029 ผ่านและ static bytes ไม่เปลี่ยน; Preview จริง https://wut-browser-web.pages.dev/ บนโปรเจกต์ `wut-browser-web` Free Plan; strict-HTTPS live smoke102 assertions ผ่าน Chromium151/Firefox153; ตั้ง production branch `main` และ preview `feature/web-*` แล้ว แต่ยังรอ Web merge/first-main deployment หลัง Android gate |
 
 [v0.1.1 Release](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.1)
+
+## Checkpoint 12 ธันวาคม 2026 — ตรวจรอบแก้และแยก deployment
+
+- [CI 48993579257](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48993579257) ที่ source `059170aa0ab83800b3355bc217a97e4f658e4bde` ใช้ PR merge `b9fc324b874eba92064fdf0a3f772cec0c16e974`; ตรวจ64 build inputs ตรงกับ Branch แล้ว Build ผ่าน/JVM41ผ่าน/lint0 errors,46 warnings,1 hint;11 warnings ที่มากกว่า local เป็น dependency/version advisories
+- API35 artifact `16625666137` SHA256 `f9165e9c3fae4d0e6651a09070107f4d7376127dbfaa7b78a2188a3407f6a8d6`:30tests=ผ่าน27/ล้มเหลว1/ข้าม2ตาม capability; popup/auth/logout/retained lifecycle/game policy และ profile route-change ผ่าน แต่ UI test หยุดระหว่างภาษาอังกฤษก่อนตรวจภาษาไทย จึงไม่ใช้ผลนี้อ้างว่า locale acceptance ผ่าน
+- Failure เป็น `StaleObjectException` เมื่อ `ProfileLocalizationDeviceTest.findProfileAction` อ่าน `UiObject2.isScrollable` หลัง scroll/Compose hierarchy เปลี่ยน ไม่ใช่หลักฐานว่า profile data หาย; cleanup ยืนยัน original session และ durable journal คืนครบ
+- แก้เฉพาะ test ให้ materialize ข้อความ/สถานะ/ขอบเขตของปุ่มจริงในการอ่าน hierarchy ปัจจุบัน ไม่เก็บ handle ข้ามการเปลี่ยน UI; เริ่มอ่านใหม่ได้ไม่เกิน5ครั้งภายในช่วงเริ่ม retry5วินาทีหลัง stale ครั้งแรก ไม่ใช่ hard timeout ของ platform call การแตะจริงเกิดครั้งเดียวอยู่นอก retry และ assertions/ambiguity failures ยังทำให้ test ไม่ผ่าน
+- ผู้ตรวจอิสระสองคนตรวจ source SHA256 `17918e008a8181e9f8279724b949174cc5ced36f7de006439cab9ce18abd10d5` แล้ว; instrumentation assembly/lint ผ่าน 23:07:10 น. Asia/Bangkok (39.119วินาที,63tasks,7executed), lint0errors/35warnings/1hint;64 inputs คงเดิมระหว่าง build และมีเพียง test file นี้ต่างจาก build ก่อนหน้า ยังต้องทดสอบ runtime ของตัวแก้ใน CI รอบใหม่
+- Canonical API37 ของ run นี้ทำงานจนจบ `complete/exit0` และเก็บ artifact `16625861156` แล้ว: full suite55=ผ่าน47/ข้าม8/ล้มเหลว0; profile code4→5, published-source v0.1.2/code3→4 และ ordinary code4→5 เดินจบตามลำดับ ไม่มีการยกเลิกเพื่อเร่งส่งตัวแก้ API35
+- Eight-profile result ยืนยัน exact8IDs,5persistent stores,retained closed profile1รายการ,การลบเฉพาะ pending ID และการคง unknown native profile; phase PIDs11207/12276/12837 ต่างกัน baseline APK SHA256 `076fec7486cd279c2d17dcbcffaa75b48af3d871fb5bb04131f0d8e0e504f84a`,candidate `36063fe54f88f2b8eeb7ee9618d414d64874982c901d690afad457fdf35114c7` ไม่มี uninstall/data-clear/downgrade ระหว่าง phases; ข้อจำกัด settled-state และ temporary page state คงเดิม
+- [Web CI 48993902029](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48993902029) ผ่าน; source `0a8966cdf0056bbb87a609fc0d6285367a4e6320` และ tested merge `0efc435952a898653bc9be10bb0671bb17c1cd2a` มี root tree เดียวกัน; artifact `16625515471` SHA256 `08b22252e1e311821e2b83e39b6433d4a45a4f00347248ab10a98c440b7f750f`; static14ไฟล์ตรงกับ runtime ที่ผ่าน live test ทุก byte
+- Web CI ยืนยัน UI124,hosting109,storage7ต่อengine,PWA lifecycleทั้งสองengine; build ID `639d1c2675a1028ef41f0419`; UI/device limitations คงเดิม
+- Cloudflare deployment `fc80228f-ce89-4989-9e9e-a506342764c4` ของ source `0a8966cd` สำเร็จ; ตรวจ Dashboard ของโปรเจกต์นี้แล้วตั้ง production branch `main`, automatic deployment enabled, preview custom include `feature/web-*`, exclude ว่าง และ watch `web/*` คงเดิม เว็บไซต์ที่เผยแพร่แล้วให้บริการต่อ; **ยังไม่ใช่หลักฐานว่า main deployment สำเร็จ** เพราะ Web PR ยังไม่ merge
+- ขั้นตอนถัดไป: ตรวจ artifact canonical กับ exact source → push UI observer repair ที่ compile/review แล้วพร้อม checkpoint → full CI ของ head ใหม่ → merge และ exact-main/signed upgrade gates → รวม Web/ตรวจ main production → อัปเดตเอกสารและ assets สุดท้าย
 
 ## Checkpoint 12 ธันวาคม 2026 — ผลรอบ API37 และเว็บไซต์จริง
 
@@ -118,6 +132,12 @@ Public release certificate SHA-256 (ไม่ใช่ secret): `ed720ec7c91be31
 - ตรวจ Wolvesville iframe/CSP/X-Frame-Options/authentication ตามจริง; ใช้ launcher เปิดเว็บทางการถ้า embedding ไม่รองรับ
 - เว็บไซต์ทั่วไปไม่มี API แยก cookie store รายแท็บของเกมภายนอก; แสดงข้อจำกัดและทำ extension prototype แยกเฉพาะเมื่อมี API จริง
 - Cloudflare: โปรเจกต์ Wut Browser แยกใหม่, static-only Free Plan, แยก Web CI/CD จาก Android; ห้ามทับโปรเจกต์อื่น
+
+### Backlog ระยะยาวที่พบใน Repository
+
+[Issue #3](https://github.com/thanawutmalirum29-creator/Wut-Browser/issues/3) บันทึกข้อเสนอ Wut Virtual Game Platform: v0.2 Game Library/Clone Manager → v0.3 Parallel Runtime → v0.4 Virtual Installation/Storage → v0.5 Web Platform → v0.6 Roblox compatibility research → v0.7 Android virtual runtime → v0.8 desktop-runtime research → v0.9 integration → v1.0 เมื่อผ่านเกณฑ์จริง ข้อเสนอนี้ยังเป็น backlog ไม่ใช่ฟังก์ชันที่พัฒนาแล้วหรือคำรับรองความเป็นไปได้
+
+งานรับช่วงนี้ยังให้เกณฑ์ v0.1.x, signed upgrade, Independent Sessions และ Web Edition มาก่อน ไม่มีการเพิ่ม Android guest OS, APK/EXE runtime, DRM/anti-cheat bypass หรือระบบประมวลผลเกมบน Cloudflare เข้า release ปัจจุบัน การวิจัย runtime/แพลตฟอร์มระยะต่อไปต้องมีผลทดสอบและขอบเขตสิทธิ์ของซอฟต์แวร์จริงแยกต่างหาก
 
 ## ข้อจำกัดที่ต้องรักษาในรายงาน
 
