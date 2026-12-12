@@ -1,0 +1,39 @@
+{
+  "dateBangkok": "2026-12-13",
+  "sourceCommit": "547702e41a290c1920b9909c7c42c6eace33fa37",
+  "reviewedShell": "a4588e98c0bd051d8882352a",
+  "reports": [
+    {
+      "file": "report.json",
+      "sha256": "70d993f7ecd396d588da4cb8dafa5c5f097cf05425a364ced2dc60b5ca87a2ae",
+      "bytes": 15821,
+      "scope": "Final corrected source and visible-revision regression;281 UI assertions"
+    },
+    {
+      "file": "before-fix-report.json",
+      "sha256": "7239e18e6fa6d45b123da9c129fc9aec674fa9ebba2c361c0d7054a46802c6c8",
+      "bytes": 8898,
+      "scope": "Expected failure on isolated exact old source before approving deletion"
+    },
+    {
+      "file": "core-report.json",
+      "sha256": "546e80d207b3898f5d7535b1152773ad1391383e7b9c7048aa603e8bd2420651",
+      "bytes": 54167,
+      "scope": "Frozen core final431 assertions"
+    },
+    {
+      "file": "chromium-library-th-390.png",
+      "sha256": "caeb96879f4674cf947377dabba3bc8030e4fe0302371e1068cced0716d765e1",
+      "bytes": 230101,
+      "scope": "Actual UI capture; synthetic owned data"
+    },
+    {
+      "file": "webkit-library-th-390.png",
+      "sha256": "7bfd2502d5a63c647413f8308a55344bbc1103fed1edbee3be7b69ed0634d5ba",
+      "bytes": 353258,
+      "scope": "Actual UI capture; synthetic owned data"
+    }
+  ],
+  "physicalSafariIOS": "Not Tested",
+  "preFixFailurePreserved": true
+}
