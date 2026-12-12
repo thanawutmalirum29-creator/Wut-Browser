@@ -1,6 +1,6 @@
 # App shell and Session lab worker coexistence
 
-**Passed: 224 assertions across Chromium, Firefox and Linux Playwright WebKit** on the actual Web 0.2.0 candidate shell `2981ffb659953e247ba73067`. This is a scoped integration test of two real Service Worker registrations. It does not establish independent accounts for external games, physical Safari compatibility or installed iOS PWA behavior.
+**Passed: 224 assertions across Chromium, Firefox and Linux Playwright WebKit** on the corrected actual Web 0.2.0 candidate shell `b8d8d5df3e8be268ac7de208`. The earlier `2981` receipt is preserved below. This is a scoped integration test of two real Service Worker registrations. It does not establish independent accounts for external games, physical Safari compatibility or installed iOS PWA behavior.
 
 ## Boundaries tested
 
@@ -31,7 +31,15 @@ All three engines obtained the correct narrower controller after explicit Write.
 
 Firefox's lab popup being initially uncontrolled is an observed browser lifecycle boundary, not evidence of an independent cookie store. The UI reports that state directly. The harness preserves it without reloading the popup before probing or manufacturing a worker claim.
 
-## Reproducible evidence
+## Corrected candidate evidence — 13 December 2026, 02:22 Bangkok
+
+The complete unchanged coexistence harness ran again against immutable shell **`b8d8d5df3e8be268ac7de208`** after the adaptive policy fix. All **224 assertions passed**: 71 per engine and 11 source/manifest checks. The engine/controller observations in the table remain the same. Every byte of the new root cache, the launcher's actual controller object, original document and time origin survived scoped lab write/reset. The real narrower worker handled its own fresh challenge; offline root reopening and both uncached negative controls passed. No off-origin request or page error occurred, and all profiles were removed.
+
+Receipt: `evidence/runtime-sparse/coexistence-report.json`, SHA-256 **`3b48d192ae8d7cd4da6cb303c1d99cf3ee747599f0d005415e35205434685f6b`**. Full local evidence: `web-test-tools/runtime-sparse-b8d8/coexistence/`. Actual execution was 12 December 2026, 19:22:35–19:22:46 UTC. The tested harness hash remains `708446facc1a6b6b52ef6fe6b57dbd57e7991766131be8110161712e275482b1`.
+
+This result covers the corrected build. It does not substitute the earlier result or claim that the full Web CI/release gate has already completed.
+
+## Earlier reproducible evidence
 
 Execution: **13 December 2026, 01:53:49–01:54:00 Bangkok** (12 December, 18:53:49–18:54:00 UTC).
 
@@ -53,3 +61,5 @@ The default runs all three engines. CI shards set `WUT_SESSION_LAB_COEXIST_ENGIN
 ผลนี้ยืนยันว่า Service Worker ของหน้า Wut และของห้องทดลองอยู่ร่วมกันได้จริง การเขียนหรือล้างข้อมูลห้องทดลองไม่เปลี่ยนเอกสารเดิมของ Launcher ไม่ลบทะเบียน worker หลัก และไม่เปลี่ยนไบต์ในแคชออฟไลน์ของแอป ผ่าน 224 assertions ในเอนจินที่ระบุข้างต้น
 
 Firefox เปิดหน้าห้องทดลองใหม่โดยยังไม่มี controller ในเงื่อนไขที่ทดสอบ จึงรายงานตามจริง เมื่อกดเขียน ห้องทดลองได้รับ controller ของตนและตรวจการตอบกลับจริงครบ ส่วนการ unregister ไม่ได้ทำให้ controller ของเอกสารที่ยังเปิดอยู่หายทันที ระบบแสดงความต่างนี้ชัดเจน ผลนี้ไม่ใช่การทดสอบ Safari/iPhone/iPad จริง และไม่ได้หมายความว่า Wut แยกบัญชีเว็บไซต์เกมภายนอกได้
+
+หลังแก้ Adaptive ได้ทดสอบ build ใหม่ `b8d8d5df3e8be268ac7de208` จริงแล้ว ผ่าน 224 assertions อีกครั้ง โดยใช้ harness เดิมและยังตรวจไบต์ของแคช/controller/เอกสารครบ ผลรุ่น `2981` เก็บเป็นประวัติแยกจากผลรุ่นแก้

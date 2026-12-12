@@ -4,6 +4,17 @@ This is a proposed sequence, not a promise that later features already work. Web
 
 ## Checkpoint — 13 December 2026, Asia/Bangkok
 
+Latest exact product: `b8d8d5df3e8be268ac7de208` at remote `d767a60c…`.
+Runtime/Launcher/coexistence/three-version migration passed 1,355 assertions in
+three engines, the direct current-production 0.1.0 upgrade passed 370, and strict
+HTTPS Preview passed 259 in Chromium/Firefox. Complete final CI remains required:
+the earlier low-cadence Auto failure is fixed and verified on the remote runner,
+while two later fullscreen UI checks need event/layout readiness. See
+[the source-bound runtime record](OWNED_RUNTIME.md) and
+[presentation-policy correction](OWNED_RESOURCE_POLICY.md). Production promotion
+must also follow the already-running Android signed release, preserving its
+exact source.
+
 - **PWA 0.1.1:** [PR #6](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/6), Web CI [49007560988](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49007560988), and the dedicated [HTTPS Preview](https://ee363529.wut-browser-web.pages.dev/) passed their recorded desktop-engine checks. Root separately matched all served shell bytes to CI and passed 126 live HTTPS/offline assertions in Chromium and Firefox. Production has not been replaced by this preview.
 - **Local files 0.1.2:** storage core passed 431 assertions and its real product UI passed 281 across Chromium, Firefox and Linux WebKit. The actual before-fix UI refresh-race failure is retained alongside the corrected result in [local-files-v012 evidence](evidence/local-files-v012/manifest.json). See [LOCAL_FILES.md](LOCAL_FILES.md) and [LOCAL_LIBRARY_UI.md](LOCAL_LIBRARY_UI.md).
 - The final remote storage checkpoint `2c81d9d2bfdbd208bbb6a8c12b566fb679579142` matches reviewed local tree `d83d49bd7315a9bbfe9984eb22c32c8e7d0f78dc`. Its [real HTTPS Preview](https://c7c9fab0.wut-browser-web.pages.dev/) passed 142 live assertions in Chromium/Firefox against the reviewed local build. That result is not relabeled as GitHub CI.
@@ -30,6 +41,24 @@ The owner’s issue was reread on 13 December 2026. Its platform version numbers
 | Platform 0.9/1.0 integration/stable | Modules are independently testable and evidence is source-bound | Complete scoped compatibility, security/performance/upgrade proof; experimental work may remain excluded |
 
 The proposed 15 architectural responsibilities are implemented only where supported: Launcher/core, library, owned instance manager, renderer, local files, session storage, network boundaries, diagnostics and bounded presentation policy already have concrete modules. A general virtual package manager, Android/Windows execution engine and arbitrary runtime permission manager are not implemented. Issue #3 remains open for that unfinished work.
+
+### Separate WASI experiment, not deployed product support
+
+The [WASI Preview 1 experiment](https://github.com/thanawutmalirum29-creator/Wut-Browser/tree/feature/web-wasi-preview-prototype/web/experiments/wasi-preview1)
+is committed separately at `c1c89b3ef6811113cac22d6980b8a925c86742d8`.
+Its original 191-byte WASM program really calls `fd_write` and `proc_exit` through
+a restricted Worker host. The module bytes, size and import list are checked;
+output is bounded and the guest has no filesystem, network, cookies or DOM.
+Actual host checks passed 56 assertions and Chromium/Firefox/Linux WPE browser
+checks passed 128, including eight independent Workers, individual cancellation,
+corrupt module rejection and a real held-response deadline. The browser deadline
+can be delayed by OS suspension and is not a hard CPU quota.
+
+This experiment is outside the Vite production build. It supports one owned
+command and two host operations, not arbitrary WASI applications, Android APKs,
+Windows programs or Roblox. Physical Safari/iOS remains untested. Its source,
+screenshots, exact test receipts and independent review are committed on that
+branch; no broader capability is inferred from successfully storing a binary.
 
 แผนนี้เป็นลำดับงานที่เสนอ ไม่ใช่รายการความสามารถที่ทำสำเร็จแล้ว เลขรุ่น Web แยกจาก Android ทุกขั้นต้องมีหลักฐานจริงตามขอบเขต ไม่ใช้ผลจากเครื่องมือจำลองแทนผลบน iPhone/iPad จริง และไม่อ้างว่าเปิด APK ได้ในเว็บ
 

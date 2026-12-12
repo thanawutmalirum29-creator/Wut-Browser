@@ -50,7 +50,8 @@ awaiting a Worker or Promise as synchronous drawing or GPU execution.
 | --- | --- |
 | Recent sample window | At most 2 seconds and 180 samples |
 | Assessment interval | At least 250 ms between assessments |
-| Initial sample count | At least 12 observations |
+| Normal assessment sample count | At least 12 observations |
+| Sparse pressure-only assessment | At least 3 observations spanning at least 1 second; every observation has a known native callback gap above 45 ms |
 | Pressure condition | 90th percentile native callback gap above 45 ms, or own drawing duration above 20 ms |
 | Pressure hold before 30 → 15 | At least 2 seconds of sustained pressure assessments |
 | Recovery condition | At least 8 callback-gap and 4 drawing measurements; 90th percentiles at most 37.5 ms and 10 ms respectively |
@@ -65,6 +66,13 @@ manual choice and a previously reduced Auto target. The first callback gap after
 a hidden page becomes visible is excluded. The caller should also reset its own
 previous-callback timestamp on a visibility change.
 
+The sparse path detects sustained slow callbacks that cannot produce 12 samples
+inside the 2-second window. It can only reduce the Auto target. Recovery still
+requires the normal dense window and its original clean-measurement thresholds.
+Unknown callback gaps, mixed fast/slow samples and isolated stalls cannot use
+the sparse path. Its pressure hold remains at least 2 seconds; no elapsed time
+is substituted for a missing measurement.
+
 The timing sources have deliberate limits:
 [requestAnimationFrame](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame)
 depends on browser scheduling and display refresh and is commonly paused in
@@ -78,7 +86,31 @@ fields remain `null`: `totalProcessMemoryBytes`, `gpuDurationMs`, `thermalStatus
 and `externalGameFps`. The module does not invent them from a browser name, canvas
 size, instance count or timing result.
 
-## Actual validation
+## Current correction and validation — 13 December 2026
+
+Two complete CI attempts retained a real low-cadence failure. The second added
+read-only foreground and timing evidence: the page was visible and focused, but
+native callbacks arrived about every 228–345 ms. Only 7–8 samples fitted in the
+2-second window. Requiring 12 samples reset the pressure streak indefinitely.
+This was a product blind spot, not a reason to lower the test's timing threshold.
+
+The correction adds only the sparse pressure path described above. Fourteen
+pure policy cases plus actual native callback/drawing checks passed **146
+assertions** across Chromium, Firefox and Linux WPE. Replaying all 85 recorded
+measurements leaves the old policy at 30 and moves the corrected policy to 15
+after a 2,203 ms observed pressure hold. The replay is a deterministic regression,
+separate from actual browser execution.
+
+CI [49015807264](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49015807264)
+then passed the corrected policy on the same low-cadence WebKit runner: 7 samples
+spanning 1,748 ms, actual native-gap p90 of 299 ms, a 2,047 ms pressure hold and a
+10,048 ms clean recovery phase. Its later fullscreen UI test failed because it
+checked display before waiting for the application's fullscreen event/layout;
+that whole run is **not** recorded as passed. The actual product shell is
+`b8d8d5df3e8be268ac7de208`. New source-bound receipts are under
+[`evidence/runtime-sparse/`](evidence/runtime-sparse/).
+
+## Historical initial validation
 
 On 12 December 2026, the strict TypeScript check passed. The complete harness
 passed **107 assertions**: 69 assertions in nine policy cases, two final source
@@ -116,7 +148,7 @@ It records 18:28:44–18:29:28 UTC and these unchanged source hashes:
 | `src/runtime/adaptive.ts` | `59edbf23fbc75e105c883d677ac9b05ccb48a95c6fc9a6d590a5b7fff8dc445c` |
 | `tests/runtime-adaptive.mjs` | `46fd1cef041a06739e947945f205ab90a3bbbcc4cce5f0a828bcc06a9862ae30` |
 
-Run the nine policy cases with Node 24 and the project's installed dependencies:
+Run the current policy cases with Node 24 and the project's installed dependencies:
 
 ```sh
 node tests/runtime-adaptive.mjs
@@ -142,7 +174,8 @@ Performance เป็นตัวเลือกของผู้ใช้ท�
 เวลา GPU อุณหภูมิ และ FPS ของเว็บไซต์ภายนอกที่วัดไม่ได้จะแสดงเป็น `null`
 เป้าหมายการวาดภาพไม่ใช่คำรับรองว่าเกมจะทำ FPS ได้ตามนั้น
 
-การทดสอบโมดูลและหน้า Canvas2D ที่สร้างเองผ่านจริง 107 ข้อใน Chromium 151,
-Firefox 153 และ Linux WPE 26.5 ผลนี้ยังไม่ใช่การทดสอบ Safari บน iPhone/iPad
+รุ่นแรกผ่าน 107 ข้อ รุ่นแก้การตรวจภาระเมื่อ callback มาช้าผ่าน 146 ข้อใน
+Chromium 151, Firefox 153 และ Linux WPE 26.5 โดยคงช่วงเวลาตรวจภาระและ
+การฟื้นตัวเดิม ผลนี้ยังไม่ใช่การทดสอบ Safari บน iPhone/iPad
 หรือ PWA ที่ติดตั้งบนอุปกรณ์จริง และไม่ใช่หลักฐานว่าเกมภายนอกจะใช้ RAM หรือ
 แบตเตอรี่น้อยลง

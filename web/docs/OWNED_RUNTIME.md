@@ -60,3 +60,47 @@ In comparable two-second windows with two owned Workers and one game paused, act
 The real 0.1.1 → 0.1.2 → 0.2.0 update protocol passed **866 assertions** with three independent process launches per engine, preserved live old clients, exact local files/archives and a migrated paused WASM save, including a cold offline restart. See [PWA_UPDATE_MIGRATION.md](PWA_UPDATE_MIGRATION.md). The current candidate still needs GitHub CI and a real HTTPS deployment receipt before production promotion.
 
 The current evidence does not qualify arbitrary games, physical Safari/iOS, Android emulation, WebGPU, SIMD, SharedArrayBuffer, WASI, gamepad hardware or audible playback. These remain separately tracked work rather than implied capabilities.
+
+### Final product bytes and direct production migration
+
+The slow-native-callback policy correction produces shell
+`b8d8d5df3e8be268ac7de208`, remote source `d767a60c470b80e914c4dacdb3bb2d301a705f31`.
+Its actual runtime 192, retained Launcher 73, root/Session-lab coexistence 224 and
+three-version migration 866 assertions all passed across the three desktop
+engines. The standard `npm test` suite also passed in Chromium and Firefox:
+product UI 124, hosting 223, PWA compatibility 172, local-files core 306 and
+local-files UI 188 assertions, plus the separate storage and manual PWA lifecycle
+protocols. These are test assertions, not a count of independent user features.
+
+The actual deployed 0.1.0 does not have to visit intermediate releases. A separate
+direct 0.1.0 → 0.2.0 test passed **370 assertions**. The old build's 13 HTTP
+resources match its existing strict-HTTPS production/CI proof byte for byte.
+Each engine launched three real browser processes. Real UI settings, favourites,
+pinning, one owned-site launch/history entry and the exact exported data survived
+the manual update, process restart and cold offline restart. Cancellation and
+update discovery retained both live documents; accepting the update reloaded
+only the requesting document. Its old sibling pane and old hashed asset stayed
+available. In the cold case the origin listener and sockets were stopped, the
+new document had the activated root controller, and that controller acknowledged
+the exact ready candidate shell. Both host and browser uncached controls failed.
+
+The direct test preserves three durable owned-lab stores across process death.
+Cookies and SessionStorage are checked in the same-process stage only; it makes
+no general promise about login cookies or SessionStorage surviving termination.
+Report: [`production-direct-upgrade-report.json`](evidence/runtime-sparse/production-direct-upgrade-report.json)
+(`6f88c21ea57dfd4d60c3fbc38378b8a2babbfac04acb76da9cf03d3e92e2aec1`).
+The separate peer review and baseline binding are preserved alongside it.
+
+Run `node tests/production-launcher-upgrade.mjs` with explicit absolute
+`WUT_PRODUCTION_UPGRADE_BASE_DIST`, `WUT_PRODUCTION_UPGRADE_CANDIDATE_DIST`,
+`WUT_PRODUCTION_UPGRADE_EVIDENCE` and the 24-character
+`WUT_PRODUCTION_UPGRADE_CANDIDATE_BUILD`. The baseline is pinned to the actual
+published `639d1c2675a1028ef41f0419` shell; never replace it with a fabricated
+older-looking document. Use an empty evidence directory to preserve failed runs.
+
+The new [real HTTPS Preview](https://18b76618.wut-browser-web.pages.dev/) passed
+259 assertions in Chromium and Firefox with strict certificate validation and
+37 served resources matched to the actual CI artifact. CI 49015807264 still
+failed its later fullscreen-readiness checks on Firefox and WebKit; promotion
+requires the repaired test's complete run. The older `2981…` reports above
+remain historical and are not relabeled as this new product build.

@@ -1,6 +1,6 @@
 # PWA updates and saved data acceptance
 
-This acceptance test exercises actual built Web **0.1.1 → 0.1.2 → 0.2.0** distributions at one disposable loopback origin. It is separate from publication and from installing the app on a physical device. **The final candidate passed 866 assertions across Chromium, Firefox and Linux Playwright WebKit.** No result below implies that Web 0.2.0 has been released.
+This acceptance test exercises actual built Web **0.1.1 → 0.1.2 → 0.2.0** distributions at one disposable loopback origin. It is separate from publication and from installing the app on a physical device. **The corrected candidate `b8d8d5df3e8be268ac7de208` passed 866 assertions across Chromium, Firefox and Linux Playwright WebKit.** No result below implies that Web 0.2.0 has been released.
 
 ## What the test checks
 
@@ -57,7 +57,7 @@ Firefox **153.0** subsequently passed the same immutable interim distributions a
 
 The first Firefox attempt is retained at `web-test-tools/platform-upgrade-preliminary-firefox-1/report.json`, SHA-256 `13d42962d0d024df730b729a4c0798b1f216d7dc71076e58cb8c9215461e93ef`. It failed in the harness before update testing because a newly attached frame temporarily had an empty URL. The corrected readiness predicate waits for a parsable, exact owned-origin `/lab/` URL within the original deadline. It retains all document, iframe-count and identity assertions. No application source, storage data or update result was changed to obtain the pass.
 
-## Final candidate acceptance — 13 December 2026, 01:50–01:51 Bangkok
+## Earlier candidate acceptance — 13 December 2026, 01:50–01:51 Bangkok
 
 The unchanged reviewed harness `d1a90d88886d220bffcde187797e02792feb57d2f9801f718883199ea347a9e2` ran complete immutable builds `78ff61a73b7fcaa82f10937a` → `a4588e98c0bd051d8882352a` → **`2981ffb659953e247ba73067`**. The last build includes the retained owned runtime, final Session lab and integrated adaptive presentation policy.
 
@@ -73,6 +73,18 @@ The Playground session cookie and `sessionStorage` were absent after each full p
 
 Receipt: `evidence/runtime-integration/platform-upgrade-final-report.json`, SHA-256 **`b62c2ea0e18b014041fcb3be762e1beb134914ae737d5e7213d5a892f976a336`**. The complete execution directory remains at `web-test-tools/platform-upgrade-final-2981/`; its report pins all three complete distribution inventories and per-stage downloads/screenshots. Actual execution was 12 December 2026, 18:50:48–18:51:47 UTC.
 
+## Corrected candidate acceptance — 13 December 2026, 02:22–02:23 Bangkok
+
+After the adaptive presentation policy correction, the complete protocol ran again against the new immutable product build **`b8d8d5df3e8be268ac7de208`**, with both actual previous-version builds unchanged. All **866 assertions passed** in Chromium 151.0.7922.34, Firefox 153.0 and Linux Playwright WebKit 26.5. Each engine again launched three real processes and verified both manual updates, exact stored files and full archives, a paused owned WASM save, unchanged older live clients, and the final cold launch after the origin and all sockets stopped. Durable readback and both uncached negative controls passed. No unexpected page error or off-origin request occurred; all disposable profiles were removed.
+
+This is new acceptance for the corrected bytes, not a relabeling of the earlier `2981` run. The unchanged harness SHA-256 is `d1a90d88886d220bffcde187797e02792feb57d2f9801f718883199ea347a9e2`. Receipt: `evidence/runtime-sparse/migration-report.json`, SHA-256 **`93b19a96d2ded09948c65f2f26fa657ad25cb7a9207a328a3e41ee7d02b4983a`**. Full local evidence: `web-test-tools/runtime-sparse-b8d8/migration/`. Actual execution was 12 December 2026, 19:22:46–19:23:45 UTC.
+
+The policy correction follows preserved failed Web CI runs [49013794231](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49013794231) and [49014867834](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49014867834). The second run captured a genuinely visible foreground WebKit document with sparse callbacks: the rolling two-second window could not reach the old twelve-sample minimum, so sustained pressure was never recognized. The fix admits repeated sparse pressure observations while retaining the dense recovery evidence and existing pressure/recovery dwell. The migration test itself was unchanged. Both original failed policy receipts are preserved under `evidence/runtime-sparse/failed-ci49013794231-policy.json` and `failed-ci49014867834-policy.json`; the latter includes actual native callback and visibility data. The corrected policy receipt is `evidence/runtime-sparse/policy-146-qualified-report.json` (146 assertions, including all three native diagnostic engines).
+
+This chain starts at Web 0.1.1. The separate `tests/production-launcher-upgrade.mjs` protocol also **passed 370 assertions** for the actual deployed Web 0.1.0 shell `639d1c2675a1028ef41f0419` directly to corrected `b8d8d5df3e8be268ac7de208`. Its baseline bytes are bound to the real production deployment; every engine performs three process launches and requires the cold offline launcher to have the actual root controller and a ready acknowledgement naming the new shell. It checks real launcher export/preferences, pin/favorite state, launch history, retained old clients/panes and older assets. This is separate acceptance, not an inference from the 0.1.1 chain. Receipt: `evidence/runtime-sparse/production-direct-upgrade-report.json`, SHA-256 `6f88c21ea57dfd4d60c3fbc38378b8a2babbfac04acb76da9cf03d3e92e2aec1`.
+
+The actual corrected Preview at [18b76618.wut-browser-web.pages.dev](https://18b76618.wut-browser-web.pages.dev/) also **passed 259 assertions** in strict-HTTPS Chromium and Firefox, using the independently downloaded GitHub static artifact from run `49015807264`. All 38 distribution files match the immutable build; all 37 live HTTP assets match that artifact. It checks local files, owned WASM/save restore, retained documents, actual full screen, fresh offline navigation and the real manual update check. That immutable Preview correctly reports no waiting update; actual version transitions are proven by the separate protocols above. Receipt: `evidence/runtime-sparse/live-preview-report.json`, SHA-256 `068a3a8f46a91ac069c31e28e1fa82d86df77e9387ef10a0883e7a994dfdc5a5`. The parent cloud-browser environment's full-screen denial is a separate observation, not overwritten by the qualified test-engine result. Release approval must also use the complete remote CI result of the eventual candidate. The cited historical run failed later adaptive-UI transition assertions despite its static artifact passing; it is not relabeled as a successful workflow.
+
 ## Limits and current status
 
 - The three-engine candidate update result is **passed**. Rebuilding to different asset bytes requires qualifying that new candidate.
@@ -85,4 +97,8 @@ Receipt: `evidence/runtime-integration/platform-upgrade-final-report.json`, SHA-
 
 ชุดทดสอบนี้ใช้ไฟล์ build จริงของ Web 0.1.1 → 0.1.2 → 0.2.0 บน origin ทดสอบเดียวกัน ตรวจว่าอัปเดตที่กำลังรอไม่รีโหลดหน้าหรือ pane ที่ยังเปิดอยู่ ต้องกดยืนยันอัปเดตจริงจึงเปลี่ยนเวอร์ชัน และ launcher อีกหน้าต้องยังอยู่เหมือนเดิม
 
-ตรวจการตั้งค่า ประวัติการกดเปิดเว็บ ข้อมูล Playground และไฟล์/ไฟล์สำรองของสองโฟลเดอร์เกมผ่าน UI จริง รวมถึงปิดแล้วเปิดโปรเซสเบราว์เซอร์ใหม่และอ่านข้อมูลเมื่อหยุดเซิร์ฟเวอร์จริง ข้อมูลทั้งหมดเป็นของชุดทดสอบ ไม่มีบัญชีผู้เล่นหรือเกมภายนอก **candidate สุดท้าย `2981ffb659953e247ba73067` ผ่าน 866 assertions ใน Chromium, Firefox และ WebKit บน Linux** โดย Chrome/Firefox ใช้ OPFS ส่วน WebKit รุ่นทดสอบใช้ IndexedDB สำรอง แต่ละเอนจินเปิดโปรเซสใหม่จริงสามครั้ง ข้อมูลถาวรคงอยู่ ส่วน session cookie และ sessionStorage หายหลังปิดโปรเซสตามผลที่สังเกตจริง การทดสอบนี้ไม่ใช่ผล Safari หรือ PWA บน iPhone/iPad จริง และไม่ได้อ้างว่า Web 0.2.0 เผยแพร่แล้ว
+ตรวจการตั้งค่า ประวัติการกดเปิดเว็บ ข้อมูล Playground และไฟล์/ไฟล์สำรองของสองโฟลเดอร์เกมผ่าน UI จริง รวมถึงปิดแล้วเปิดโปรเซสเบราว์เซอร์ใหม่และอ่านข้อมูลเมื่อหยุดเซิร์ฟเวอร์จริง ข้อมูลทั้งหมดเป็นของชุดทดสอบ ไม่มีบัญชีผู้เล่นหรือเกมภายนอก **candidate ที่ตรวจรอบแรก `2981ffb659953e247ba73067` ผ่าน 866 assertions ใน Chromium, Firefox และ WebKit บน Linux** โดย Chrome/Firefox ใช้ OPFS ส่วน WebKit รุ่นทดสอบใช้ IndexedDB สำรอง แต่ละเอนจินเปิดโปรเซสใหม่จริงสามครั้ง ข้อมูลถาวรคงอยู่ ส่วน session cookie และ sessionStorage หายหลังปิดโปรเซสตามผลที่สังเกตจริง การทดสอบนี้ไม่ใช่ผล Safari หรือ PWA บน iPhone/iPad จริง และไม่ได้อ้างว่า Web 0.2.0 เผยแพร่แล้ว
+
+หลังแก้นโยบาย Adaptive ได้ตรวจ build ใหม่ `b8d8d5df3e8be268ac7de208` ซ้ำตาม protocol เดิมครบทั้งสามเอนจิน ผ่าน 866 assertions รวมการเปิดโปรเซสใหม่จริงและ cold offline ไม่ได้นำผลรุ่นก่อนมารายงานแทนรุ่นแก้ และยังต้องผ่าน CI/การตรวจเว็บไซต์จริงส่วนอื่นก่อนเผยแพร่
+
+การอัปเดตตรงจาก Production 0.1.0 ไปยัง build แก้ใหม่ผ่านอีก 370 assertions ในสามเอนจิน และ Preview จริงผ่าน 259 assertions ใน Chromium/Firefox โดยตรวจไฟล์ตรงกับ CI artifact ทุกไฟล์ ผลเหล่านี้แยกจากสถานะ CI รวมและไม่ใช่ประกาศ Stable Release ต้องอ่านร่วมกับผล CI ของ commit ที่เผยแพร่จริง
