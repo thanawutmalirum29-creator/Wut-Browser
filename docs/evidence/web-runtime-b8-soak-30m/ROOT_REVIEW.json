@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "operation": "Read existing raw report and all240 native saves; no browser/test rerun",
+  "rawReportSha256": "2e187667057af5b4107e655f390582d12b607e63c8b9552a556fb8f3f887d9c2",
+  "checkpoints": 30,
+  "saveFilesCompared": 240,
+  "actualSoakMs": 1800711.3814629999,
+  "assertionsReported": 2014,
+  "exactEightIdsRetainedInEveryCheckpoint": true,
+  "allEightSimulationStatesAdvancedAtEveryCheckpoint": true,
+  "foregroundQualification": "Native document.hidden sampled at start and checkpoints; no continuous visibilitychange witness in this original harness.",
+  "metricsClaim": "No performance or process/device RAM qualification.",
+  "reviewedAt": "2026-12-12T20:49:50.206093+00:00",
+  "fullArchiveEntriesChecked": 296,
+  "manifestFilesChecked": 295,
+  "archiveCrcAndSafePathsPassed": true,
+  "archiveSha256": "bff98eb757e8c985c19d99047aea92e67db9070cb1e8d668fa752351a156f3af",
+  "actualOriginalProcessExit": 0,
+  "distributionFilesMatchedToActualPublicReleaseDownloadAndFrozenDist": 38,
+  "scope": "Owned Orbit Catch, desktop Chromium151, sampled foreground at start/30checkpoints. Two brief independent QA suites overlapped. No physical Safari/iOS, authenticated game, dedicated performance, OS background/crash or60/120minute qualification."
+}

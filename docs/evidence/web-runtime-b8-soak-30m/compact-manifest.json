@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "build": "b8d8d5df3e8be268ac7de208",
+  "fullEvidenceManifest": "MANIFEST.json",
+  "fullEvidenceManifestAppliesToArchive": true,
+  "files": [
+    {
+      "path": "MANIFEST.json",
+      "bytes": 48439,
+      "sha256": "fda5f703c3dc05130961d1dfece47fc905babf205308cbdb0292b2f18189f3c5"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3028,
+      "sha256": "1a30b7db0a39cf3a804e934f662829b91ff612ab7adcc43e1d16d5b76dbb454e"
+    },
+    {
+      "path": "REPORT_EN.md",
+      "bytes": 3002,
+      "sha256": "c5b55b667a68bc46288b551a7762cf98c7a5e0e5696feb878d2c89d219d48e11"
+    },
+    {
+      "path": "REPORT_TH.md",
+      "bytes": 6239,
+      "sha256": "196dc9a08c7922b23f9a2a9f384c05c5049ff61931c3c3788023a447e904f817"
+    },
+    {
+      "path": "REPRODUCE.md",
+      "bytes": 1922,
+      "sha256": "e2a32f7b4c10721d9bf5cd10b3316ff3860320410f59aa7ece4e6ef81213a1e4"
+    },
+    {
+      "path": "ROOT_REVIEW.json",
+      "bytes": 1288,
+      "sha256": "21f5709a3219f83b79f2cf7608f53576d443b121dc8d614b2aae3ecb4fcc717e"
+    },
+    {
+      "path": "evidence/events.ndjson",
+      "bytes": 5289,
+      "sha256": "ef999aab6a698a07d17d9e65f3490df02de29b54f754d6d84b53a3eb0cd4c531"
+    },
+    {
+      "path": "evidence/report.json",
+      "bytes": 68493,
+      "sha256": "2e187667057af5b4107e655f390582d12b607e63c8b9552a556fb8f3f887d9c2"
+    },
+    {
+      "path": "evidence/soak-30-minutes.png",
+      "bytes": 176376,
+      "sha256": "8f75e5d9c4f485863d67e229f0d5be2851643ec47df4bc26304dde9366a703be"
+    },
+    {
+      "path": "provenance/concurrent-qa.ndjson",
+      "bytes": 2423,
+      "sha256": "e73b0130e8c5fe92e5055cb0e0fe6846e0fee612e183d42a3cf174e44a71f9ff"
+    },
+    {
+      "path": "provenance/execution-result.json",
+      "bytes": 320,
+      "sha256": "f645a72b8056b3a3b542a1ef1d1b05cc534f4417c834e6ba8afe022a764b0b34"
+    },
+    {
+      "path": "provenance/prior-publication-binding.json",
+      "bytes": 5109,
+      "sha256": "5d28d987597517afc5d6bc033a17e9417e3a63ce7f182d6e624d71d5dc7e5f22"
+    },
+    {
+      "path": "provenance/target-only.patch",
+      "bytes": 504,
+      "sha256": "4f2acfc06ce9628782c727f024745511d42131a84b3e58d5335f0365e03de418"
+    },
+    {
+      "path": "provenance/verified-evidence.json",
+      "bytes": 4915,
+      "sha256": "815d3ae11cd7d23e27bef370d3a704f18ac1b251a71d085316e94aca12a931a7"
+    },
+    {
+      "path": "reproduce/runtime-adaptive-sparse-final-b8d8d5df/snapshot.json",
+      "bytes": 11008,
+      "sha256": "f7342d2cad120c8f75f53eaa9bb6bc152ab291085f878f9c3c3c87760c8a2274"
+    },
+    {
+      "path": "reproduce/runtime-eight-instance-soak-b8d8/soak.mjs",
+      "bytes": 16170,
+      "sha256": "4defc610d13f6a780d5b0dac46b1bb8d22c5952519c7491400dafe18f5590998"
+    },
+    {
+      "path": "wut-browser-web-b8-30min-soak-evidence.zip",
+      "bytes": 717605,
+      "sha256": "bff98eb757e8c985c19d99047aea92e67db9070cb1e8d668fa752351a156f3af"
+    }
+  ]
+}
