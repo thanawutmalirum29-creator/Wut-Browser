@@ -2,7 +2,7 @@ name: Web runtime prototype CI
 
 on:
   push:
-    branches: ['feature/web-runtime-coordinator-prototype']
+    branches: ['feature/web-runtime-coordinator-prototype', 'feature/web-runtime-library-prototype']
     paths:
       - 'web/experiments/**'
       - 'web/package.json'
@@ -81,10 +81,12 @@ jobs:
       WUT_PACKAGE_ENGINES: ${{ matrix.engine }}
       WUT_PACKAGE_CAS_ENGINES: ${{ matrix.engine }}
       WUT_COORDINATOR_ENGINES: ${{ matrix.engine }}
+      WUT_LIBRARY_ENGINES: ${{ matrix.engine }}
       WUT_WASI_EVIDENCE: ${{ github.workspace }}/web/test-results/prototype-${{ matrix.engine }}/wasi
       WUT_PACKAGE_BROWSER_EVIDENCE: ${{ github.workspace }}/web/test-results/prototype-${{ matrix.engine }}/packages
       WUT_PACKAGE_CAS_EVIDENCE: ${{ github.workspace }}/web/test-results/prototype-${{ matrix.engine }}/concurrency
       WUT_COORDINATOR_EVIDENCE: ${{ github.workspace }}/web/test-results/prototype-${{ matrix.engine }}/coordinator
+      WUT_LIBRARY_EVIDENCE: ${{ github.workspace }}/web/test-results/prototype-${{ matrix.engine }}/library
     steps:
       - uses: actions/checkout@v4
         with:
@@ -106,6 +108,8 @@ jobs:
         run: node experiments/wasi-packages/test-concurrency.mjs
       - name: Check actual Worker lifecycle, queue and manual recovery
         run: node experiments/runtime-coordinator/test-browser.mjs
+      - name: Check durable owned profiles, native locks and process reopen
+        run: node experiments/runtime-library/test-browser.mjs
       - name: Preserve exact source and harness provenance
         if: always()
         run: |
@@ -114,7 +118,7 @@ jobs:
           git rev-parse HEAD:web/experiments > test-results/prototype-${{ matrix.engine }}/experiments-tree-sha.txt
           node --version > test-results/prototype-${{ matrix.engine }}/node-version.txt
           npm --version > test-results/prototype-${{ matrix.engine }}/npm-version.txt
-          sha256sum package-lock.json experiments/wasi-preview1/test-browser.mjs experiments/wasi-packages/test-browser.mjs experiments/wasi-packages/test-concurrency.mjs experiments/runtime-coordinator/test-browser.mjs > test-results/prototype-${{ matrix.engine }}/harness-sha256.txt
+          sha256sum package-lock.json experiments/wasi-preview1/test-browser.mjs experiments/wasi-packages/test-browser.mjs experiments/wasi-packages/test-concurrency.mjs experiments/runtime-coordinator/test-browser.mjs experiments/runtime-library/test-browser.mjs > test-results/prototype-${{ matrix.engine }}/harness-sha256.txt
           git diff --exit-code -- experiments package.json package-lock.json
       - name: Upload bounded prototype evidence
         if: always()
