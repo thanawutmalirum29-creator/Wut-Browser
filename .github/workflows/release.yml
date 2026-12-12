@@ -1,0 +1,86 @@
+name: Signed Android release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag to build (for example v0.1.0)
+        type: string
+        required: true
+      prerelease:
+        description: Mark this release as an experimental preview
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: signed-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: release
+    steps:
+      - name: Validate tag input
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || exit 1
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+          fetch-depth: 0
+      - name: Restore executable permissions after browser upload
+        run: chmod +x gradlew scripts/*.sh
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install pinned platform
+        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Read signing key from GitHub Secrets
+        env:
+          WUT_SIGNING_KEYSTORE_BASE64: ${{ secrets.WUT_SIGNING_KEYSTORE_BASE64 }}
+          WUT_KEYSTORE_PASSWORD: ${{ secrets.WUT_KEYSTORE_PASSWORD }}
+          WUT_KEY_ALIAS: ${{ secrets.WUT_KEY_ALIAS }}
+          WUT_KEY_PASSWORD: ${{ secrets.WUT_KEY_PASSWORD }}
+        run: |
+          test -n "$WUT_SIGNING_KEYSTORE_BASE64" || { echo 'Signing Secrets are not configured. No release has been published.'; exit 1; }
+          test -n "$WUT_KEYSTORE_PASSWORD"
+          test -n "$WUT_KEY_ALIAS"
+          test -n "$WUT_KEY_PASSWORD"
+          umask 077
+          printf '%s' "$WUT_SIGNING_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/wut-release.keystore"
+      - name: Test and build signed APK
+        env:
+          WUT_KEYSTORE_PATH: ${{ runner.temp }}/wut-release.keystore
+          WUT_KEYSTORE_PASSWORD: ${{ secrets.WUT_KEYSTORE_PASSWORD }}
+          WUT_KEY_ALIAS: ${{ secrets.WUT_KEY_ALIAS }}
+          WUT_KEY_PASSWORD: ${{ secrets.WUT_KEY_PASSWORD }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          ./gradlew --no-daemon --console=plain :core:test :app:testDebugUnitTest :app:lintRelease :app:assembleRelease
+          mkdir -p distribution
+          cp app/build/outputs/apk/release/app-release.apk "distribution/wut-browser-${RELEASE_TAG#v}.apk"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "distribution/wut-browser-${RELEASE_TAG#v}.apk" > distribution/apk-signature.txt
+          python3 scripts/verify-release-version.py "${RELEASE_TAG#v}" app/build/outputs/apk/release/output-metadata.json
+          cd distribution
+          sha256sum ./*.apk > SHA256SUMS
+      - name: Publish first-party APK and verification evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+          IS_PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          flags=()
+          if [[ "$IS_PRERELEASE" == 'true' ]]; then flags+=(--prerelease); fi
+          gh release create "$RELEASE_TAG" distribution/* --verify-tag --title "Wut Browser $RELEASE_TAG" --notes-file docs/RELEASE_NOTES.md "${flags[@]}"
+      - name: Remove temporary signing material
+        if: always()
+        run: rm -f "$RUNNER_TEMP/wut-release.keystore"
