@@ -1,0 +1,75 @@
+name: Web owned runtime long-duration gate
+
+on:
+  push:
+    branches: ['feature/web-long-run-ci']
+    paths:
+      - 'web/**'
+      - '.github/workflows/web-runtime-soak.yml'
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: Actual foreground duration in minutes
+        required: true
+        type: choice
+        default: '120'
+        options: ['120', '60', '30']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-owned-runtime-soak-${{ github.ref }}-${{ inputs.minutes || '120' }}
+  cancel-in-progress: false
+
+jobs:
+  foreground-soak:
+    name: Eight owned Workers for ${{ inputs.minutes || '120' }} actual minutes
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    defaults:
+      run:
+        shell: bash
+        working-directory: web
+    env:
+      WUT_SOAK_MINUTES: ${{ inputs.minutes || '120' }}
+      WUT_SOAK_EXPECT_BUILD: b8d8d5df3e8be268ac7de208
+      WUT_SOAK_EVIDENCE: ${{ github.workspace }}/web/test-results/runtime-soak/evidence
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install the locked test dependencies
+        run: npm ci
+      - name: Install the selected desktop Chromium engine
+        run: npx playwright install --with-deps chromium
+      - name: Build and typecheck the source under test
+        run: npm run build
+      - name: Exercise actual tabs, panes, Workers and advancing saves
+        run: |
+          mkdir -p test-results/runtime-soak
+          node tests/runtime-soak.mjs 2>&1 | tee test-results/runtime-soak/run.log
+      - name: Preserve exact source and distribution provenance
+        if: always()
+        run: |
+          mkdir -p test-results/runtime-soak
+          git rev-parse HEAD > test-results/runtime-soak/source-sha.txt
+          git rev-parse 'HEAD^{tree}' > test-results/runtime-soak/source-tree-sha.txt
+          git rev-parse HEAD:web > test-results/runtime-soak/web-tree-sha.txt
+          node --version > test-results/runtime-soak/node-version.txt
+          npm --version > test-results/runtime-soak/npm-version.txt
+          sha256sum package-lock.json tests/runtime-soak.mjs tests/runtime-visibility-witness.mjs ../.github/workflows/web-runtime-soak.yml > test-results/runtime-soak/harness-sha256.txt
+          git diff --exit-code -- . ../.github/workflows/web-runtime-soak.yml
+      - name: Preserve the actual completed or failed attempt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wut-owned-runtime-soak-${{ inputs.minutes || '120' }}m-${{ github.sha }}
+          path: web/test-results/runtime-soak
+          if-no-files-found: error
+          retention-days: 30
