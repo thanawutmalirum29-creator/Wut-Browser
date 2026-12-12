@@ -13,7 +13,8 @@ export async function downloadOrigin(initial) {
   const mime = { '.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.wasm':'application/wasm','.png':'image/png','.svg':'image/svg+xml' };
   const server = createServer(async (req, res) => {
     const serving = build, url = new URL(req.url, 'http://127.0.0.1');
-    const event = { sequence:requests.length+1,path:url.pathname,method:req.method,range:req.headers.range??null,ifRange:req.headers['if-range']??null,build:serving.manifest.build,status:null,mode:null,closed:false };
+    const event = { sequence:requests.length+1,path:url.pathname,method:req.method,range:req.headers.range??null,ifRange:req.headers['if-range']??null,build:serving.manifest.build,status:null,mode:null,closed:false,
+      requestedAt:new Date().toISOString(),requestAtMs:performance.now(),nativeHeaders:Object.fromEntries(['service-worker','sec-fetch-dest','sec-fetch-mode','sec-fetch-site','referer'].map(name=>[name,req.headers[name]??null])) };
     requests.push(event); res.once('close',()=>{event.closed=true;});
     for (const rule of serving.rules) if (rule.path.endsWith('*') ? url.pathname.startsWith(rule.path.slice(0,-1)) : rule.path===url.pathname) for (const [name,value] of Object.entries(rule.headers)) res.setHeader(name,value);
     if (req.method!=='GET' || url.search) { res.writeHead(404).end(); return; }
@@ -27,6 +28,7 @@ export async function downloadOrigin(initial) {
     try {
       const source = await readFile(join(serving.snapshot,file));
       res.setHeader('Content-Type',mime[extname(file)]??'application/octet-stream');
+      if (file==='sw.js') {event.servedBytes=source.length;event.servedSha256=hash(source);event.servedContentType=res.getHeader('Content-Type');}
       const packageFile = /^local-runtime\/[a-f0-9]{24}\/wasi-packages\/packages\/hello-(?:1|2)\.0\.0\.wutpkg\.json$/.test(file);
       if (!packageFile) {event.status=200;res.setHeader('Content-Length',source.length);res.end(source);return;}
       const mode=queue.shift()??'br',tag='"owned-'+hash(source)+'"';event.mode=mode;event.catalogBytes=source.length;event.catalogSha256=hash(source);
