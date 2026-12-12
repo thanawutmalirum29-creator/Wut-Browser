@@ -6,6 +6,13 @@
 
 ## Checkpoint เพิ่มเติม — Web0.2.1 / Issue #3
 
+### ผลตรวจเพิ่ม 05:50 น. — 13 ธันวาคม 2026
+
+- f1 Web0.2.1: รอบ30และ60นาทีผ่านและrootตรวจต้นฉบับครบแล้ว (2/3 duration gates); รอบ120ยังไม่มีผลfinalที่ตรวจรับ จึงยังไม่สร้าง formal tag/Release
+- b8 Web0.2.0: รอบ30/60/120นาทีครบแล้ว แต่ไม่ใช้ผลข้าม product bytes ดู [หลักฐาน60/120ใหม่](docs/evidence/runtime-duration-60-120-20261213/README.md)
+- Crash recovery: [local78 assertions หลัง native write acknowledgements](docs/evidence/runtime-crash-recovery-local-78/README.md) ผ่าน มีoriginalFAILED62คงไว้; isolated published-source CIกำลังจัดเตรียม ไม่ใช่physical/OS-reboot guarantee
+- Download และ Library Backup: รวม sourceใน worktreeแยกเพื่อทดสอบinteractionจริง Build66filesผ่านครั้งเดียว; browser/upgrade/CI/Previewยังต้องผ่านก่อนรวม การเผยแพร่ isolatedDownloadดำเนินขนาน ไม่รื้อหรือลัดงานเดิม
+
 PR #8 รวมจริงที่ main`2d9dabc` เมื่อ04:40:20น. ต่อมาแก้เฉพาะ timer test harness ที่ main **`f99739f58ff2beb8272486852b834b27b738c433`** / tree`ad86d1f734474c0168540b5939c17418b5f12b12` และผ่าน [WebCI49030758487](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49030758487) 5/5 + [prototypeCI49030758401](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49030758401) 4/4 ครบแล้ว ทั้ง54productfilesยังเป็นf1เดียวกับ immutablePreview`aa3ae431`ที่ผ่าน303assertions CloudflareProduction`b22ffb9d`สำเร็จจากf997เวลา04:51น. ผลfailedFirefox49029707300คงอยู่พร้อมrawclockและZIPเดิม ดู [main evidence](docs/evidence/local-runtime-lab-main-ci-49030758487/README.md)
 
 **Formal Release web-v0.2.1 ยังรอ** independent f1 30/60/120-minute gates ตามIssue #3 รอบ120เริ่มจริง04:44:55.126น. จึงครบเร็วที่สุด06:44:55น. ไม่ลัดระยะเวลา ไม่ใช้b8หรือcheckpointระหว่างรอบแทนfinal result เว็บหลักให้ใช้งาน Preview ที่ผ่าน functional CI ได้แล้ว
@@ -13,6 +20,13 @@ PR #8 รวมจริงที่ main`2d9dabc` เมื่อ04:40:20น. �
 - Parallel Runtime: เริ่มf1independent30/60/120min CI49030085551ที่source`e86f026`/tree`d5e8cdb` โดยไม่เปลี่ยนproductbytes ไม่ใช้ผลระหว่างรอบหรือb8เก่าแทนผลf1; source/launchreceiptอยู่ใน[checkpoint](docs/evidence/local-runtime-lab-ci-49028174482/README.md)
 - Download Manager: isolatedbranch`feature/web-download-manager-prototype`, source`74ff831`/tree`27c280b`, local33host/299browserผ่าน การโหลด/หยุด/ต่อจากnativeRange/ETag/ตรวจhash/install/runแยกสถานะชัดเจน CI49029561223จบ4/4ผ่านแล้วและrootตรวจ4ZIP/59originalentries/18browserreports+hostครบ2,448assertionsซึ่งรวม234repeatedsourcechecks ดู[durable evidence](docs/evidence/download-manager-ci-49029561223/README.md) ไม่รวมmain/Production
 - Virtual CPU Runtime: isolated`feature/web-x86-guest-prototype`พัฒนาสองowned16bitcounterguestsบนofficialpinnedv86, RAM/UART/input/pause/snapshot/restoreจริงในNode มีfirstfailureและlegitimateownedhdaแก้restoreเก็บไว้ Source/APIreview,44hostchecksและ207browserchecksผ่านสามengineแล้ว หลังแยกพบPlaywrightWebKitinterceptionกระทบnestedBlobWorkerและแก้เฉพาะharness เก็บfailed147สองรอบ+diagnosticsเดิมไว้; remote`f621894`/tree`8d1ac6c`ตรงlocal65filesและCI49031531873สี่งานผ่านแล้วและrootตรวจ4originalZIP/32entries/4rawreportsครบ; ไม่ใช่Androidguest/Roblox/APK/เกมต่อเนื่องหรือphysical-deviceproof
+
+## Checkpoint งานขนาน 05:35 น. — 13 ธันวาคม 2026
+
+- Issue #3 duration gates: f1 **30-minute PASS** และ b8 **60-minute PASS** มี archive/source/native-save review แล้ว; f1 60/120 และ b8 120 ยัง pending ดู [completed durations](docs/evidence/runtime-duration-20261213/README.md)
+- Owned Library backup/import: isolated source `0a2f41f` ผ่าน [CI49033743972](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49033743972) 4/4 และ root review; integration กับ Lab/Download ต้องตรวจ compiled closure และ migration ใหม่ก่อนรวม ไม่รับข้อมูลบัญชีเกม
+- Download integration: frozen local `6225eb6` / tree `8fade2938300f030e8228e68eb55a66b0097bf79`, full local FAILED384 คงเดิม, targeted Retry107 ผ่านเฉพาะจุด กำลังเผยแพร่ isolated branch เพื่อ fullCI/Preview; main f1 และ release gate ไม่เปลี่ยน
+- Actual process crash QA: owned sandboxed Chromium SIGKILL ทำจริง; firstFAILED62 เก็บไว้ กำลังแยก native-data readback ออกจาก UI selection readiness; no crash-persistence claim until complete
 
 ## ลำดับที่ต้องรักษา
 

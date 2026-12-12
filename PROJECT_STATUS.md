@@ -4,6 +4,28 @@
 
 ## สถานะล่าสุด — 13 ธันวาคม 2026 (Asia/Bangkok)
 
+### Checkpoint 05:50 น. — f1 60 นาที / b8 120 นาที และ crash recovery ในเครื่อง
+
+Web0.2.1 f1 รอบ60นาทีจบแล้วที่05:45:06น. [job150811753688](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49030085551/job/150811753688): **3,555 assertions / 60 checkpoints / 480 timed saves** และเวลา3,600,722.612528ms ส่วน Web0.2.0 b8 รอบ120นาทีจบที่05:44:11น. [job150791905165](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49023945763/job/150791905165): **6,463 assertions / 120 checkpoints / 960 timed saves** เวลา7,200,710.510524999ms Root ตรวจ ZIP ต้นฉบับ, source trees,54/38product files และ save files รวม1,502ไฟล์ตรงกันแล้ว ดู [หลักฐานใหม่](docs/evidence/runtime-duration-60-120-20261213/README.md)
+
+เกณฑ์เวลาของ f1 ผ่าน30และ60นาที **2/3รอบ**; ยังไม่มีผลfinalที่ตรวจรับของรอบ120นาที จึงยังไม่มี formal tag/Release web-v0.2.1 ขณะนี้ b8 มี30/60/120นาทีครบ แต่ใช้แทน f1 ไม่ได้ ไม่มีการยกเลิก job ที่กำลังรัน
+
+Crash recovery รอบแก้เฉพาะ native UI readiness ผ่าน **78 assertions ในเครื่อง**: หลัง IDB/OPFS ยืนยันเขียนแล้ว ฆ่าเฉพาะ sandboxed Chromium process ของ fixtureหนึ่งครั้ง แล้วอ่าน Libraryสองรายการ/notes/packageและVFS256bytesจากโปรเซสใหม่ตรงกัน มีroot/peer reviewและ [original FAILED62 + PASS78 evidence](docs/evidence/runtime-crash-recovery-local-78/README.md) แยกกันครบ Published-source CI ยังไม่ได้ตรวจรับ; ไม่อ้าง OS reboot, hardware durability หรือ physical iOS
+
+งานขนานตาม Issue #3: Library backup ผ่าน isolated CI4/4แล้ว; Download integrationกำลังบันทึก source บน branchแยกพร้อมตรวจทุกGit blobก่อน fullCI; combined Backup+Download branch `feature/web-local-runtime-tools` Buildครั้งแรกผ่าน (66files, shell02da298aa3b31155c9dabd55) กำลัง review harness ก่อน browser qualification จึงยังไม่รวม main/Production ทั้งหมดนี้ไม่เปลี่ยน Android APK หรือยกเลิก release gateเดิม
+
+### Checkpoint 05:35 น. — ผล duration และงานแยกหลังเผยแพร่ Android
+
+Web0.2.1 f1 ผ่าน **รอบ 30 นาทีจริง** แล้ว: 2,085 assertions, 30 checkpoints, 240 timed saves และ 8 Workers ต่อเนื่อง ส่วน Web0.2.0 b8 ผ่านรอบ 60 นาทีจริง 3,523 assertions / 480 timed saves ตรวจ original ZIP, source และ save bytes อิสระแล้ว ดู [หลักฐานพร้อม root review](docs/evidence/runtime-duration-20261213/README.md) รอบ f1 60/120 นาทีและ b8 120 นาทียังไม่จบ ณ checkpoint นี้ จึงยังไม่เผยแพร่ formal web-v0.2.1/tag และไม่ยืมผลข้ามเวอร์ชัน
+
+Library backup prototype บน `feature/web-library-backup-prototype` source `0a2f41feec2b2c0e19888fad28f146ae516df385` ผ่าน [CI49033743972](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49033743972) **4/4** รวม 2,020 assertions (1,818 behavior + 202 source hashes), 24 language/viewport cases และ native import conflict/atomicity checks ข้อมูลสำรองเป็น plaintext ของ Wut-owned definitions/notes แบบจำกัดขนาด ไม่ใช่ game cookies หรือ live state และยังไม่รวม Production ดู [หลักฐาน](docs/evidence/library-backup-ci-49033743972/README.md)
+
+Download integration แยก branch `feature/web-local-download-lab`: shell `15b86338429cde467b7b5721`, closure `97a4bf8b50e7504007a1c431`; 61 product files ตรึงไว้ Local full runs FAILED271/178/384 เก็บผลตามจริง รอบ targeted HTTP503→explicit Retry ผ่าน107เฉพาะขอบเขต (29ต่อ engine ×3 +20source checks) มี source/root/QA reviews แล้ว กำลังเผยแพร่ source เพื่อ full CI4งานและ Preview; ยังไม่เปลี่ยน main/Production/version
+
+Crash recovery เป็นงาน QA แยก: รอบแรก actual sandboxed Chromium SIGKILL ของ owned process หลัง native IDB/OPFS commit ทำจริง Library IDs/notes/package bytes กลับมาแล้ว แต่ run FAILED62 ที่การตรวจรายการ VFS UI หลังเลือกโฟลเดอร์ ยังไม่ถึง native OPFS post-crash readback จึงไม่อ้าง PASS หรือสรุป data loss กำลังตรวจ test readiness จาก native fieldset.disabled โดยไม่เพิ่ม flush sleep หรือเปลี่ยน product/security
+
+Android v0.1.3 และเว็บไซต์หลักยังให้บริการ Preview เดิม; งาน anti-zoom ยกเลิกแล้วตามคำสั่ง เจ้าของอุปกรณ์ยังต้องทดสอบ iPhone/iPad/installed PWA/Google/Wolvesville ด้วยอุปกรณ์และบัญชีจริง ไม่มีผลนั้นจากชุด Linux engines นี้
+
 ### Android v0.1.3 เผยแพร่แล้ว — ปิด release gate ครบ
 
 [Release v0.1.3 Preview](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.3) เผยแพร่เวลา **02:35:22 น.** จาก tag/source `f878fd6e770963c336ff9739f97ca1493b086d7b` ตรงกับ [full CI 49013782478](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49013782478) และ [signed release 49016293729](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49016293729) ที่สำเร็จแล้ว ไม่มีการเผยแพร่ v0.1.1/v0.1.2 ซ้ำ
