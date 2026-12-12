@@ -5,7 +5,7 @@
 ## ใช้งานรุ่นที่เผยแพร่แล้ว
 
 - **Android v0.1.3 Preview:** [ดาวน์โหลด Signed APK](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.1.3/wut-browser-0.1.3.apk) · [Release Notes และ SHA256](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.3) เผยแพร่ 13 ธันวาคม 2026 หลัง full API35/37 CI และการติดตั้งทับ APK v0.1.2 ด้วยลายเซ็นจริงผ่าน
-- **Web 0.2.0 Preview:** [เปิดเว็บไซต์](https://wut-browser-web.pages.dev/) · [คู่มือภาษาไทย](web/docs/USER_GUIDE_TH.md) · [ข้อมูล Web/PWA](web/README.md) รวมจาก PR #7 และ Cloudflare เผยแพร่จาก main `15812c7` แล้ว ดูผลตรวจ Production ล่าสุดใน [DEPLOYMENT.md](web/docs/DEPLOYMENT.md)
+- **Web 0.2.0 Preview:** [เปิดเว็บไซต์](https://wut-browser-web.pages.dev/) · [Release และ SHA256](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/web-v0.2.0) · [คู่มือภาษาไทย](web/docs/USER_GUIDE_TH.md) · [ข้อมูล Web/PWA](web/README.md) Cloudflare เผยแพร่จาก main `77bdf15` แล้ว และ [exact-main CI49019346726](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49019346726) ผ่าน5/5งาน ตรวจ31rawreports/38buildfiles/37HTTPSassetsครบ ดูผลตรวจ Production ใน [DEPLOYMENT.md](web/docs/DEPLOYMENT.md)
 - **สถานะงานและงานที่ยังเหลือ:** [PROJECT_STATUS.md](PROJECT_STATUS.md) · [ROADMAP.md](ROADMAP.md) · [แผน Platform ใน Issue #3](https://github.com/thanawutmalirum29-creator/Wut-Browser/issues/3)
 
 Web Edition มี Launcher, คลังไฟล์ในเครื่อง, PWA/Offline App Shell, หน้า diagnostics และเกมตัวอย่าง Orbit Catch ที่โครงการสร้างเองและประมวลผลด้วย WebAssembly/Workers บนอุปกรณ์ ไม่ได้แปลง APK หรือ Roblox ให้เล่นได้บน iPhone และไม่สร้าง Cookie Store อิสระให้ทุกแท็บของเกมภายนอก การทดสอบ Linux WebKit แยกจาก Safari/iPhone/iPad จริงที่ยัง Not Tested
