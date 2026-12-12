@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "baseCommit": "0a8966cdf0056bbb87a609fc0d6285367a4e6320",
+  "branch": "feature/web-ios-pwa-v0.1.1",
+  "status": "frozen_runtime_inputs_for_final_test",
+  "files": [
+    {
+      "path": "web/index.html",
+      "size": 1304,
+      "sha256": "581695536e4927ac193e516db33fbad8294cf49e49f69759e463d55f4926589c"
+    },
+    {
+      "path": "web/diagnostics/index.html",
+      "size": 1048,
+      "sha256": "e39e76994f4694a3ac399c1ab5de94473608a736498582bf4f735b9f3bdecfbe"
+    },
+    {
+      "path": "web/public/manifest.webmanifest",
+      "size": 720,
+      "sha256": "345c8cca0e2260322c808cfc6588d2794b4757c6698f8114eae2e9a803e19579"
+    },
+    {
+      "path": "web/public/sw-source.js",
+      "size": 4136,
+      "sha256": "74f658bf676730e026a41b3bc3cc126e262c0c6de3aa548fe1747c419e19747b"
+    },
+    {
+      "path": "web/public/_headers",
+      "size": 671,
+      "sha256": "27dd9b2c8e155978611f314bd64b912f5f7e7fb4fbc53e1088b6bf52fc7c7238"
+    },
+    {
+      "path": "web/scripts/build-shell.mjs",
+      "size": 2911,
+      "sha256": "627b724d72154110fc8268140ab73cfca94adecc22a176e3d39326ba4ed84617"
+    },
+    {
+      "path": "web/package.json",
+      "size": 814,
+      "sha256": "c9c96b15da46500e1ef15862022c39a51008f7461c1110c1893a20fa4fe277c5"
+    },
+    {
+      "path": "web/package-lock.json",
+      "size": 40428,
+      "sha256": "c3d7828581e0c8a696339464ae7dee465c227049aa0942df34f54a99cef2800d"
+    },
+    {
+      "path": "web/vite.config.ts",
+      "size": 1360,
+      "sha256": "3349b01359f7177b5ee3f7a504356513c0abe429ba3434c8c48c9a5d068b4a8c"
+    },
+    {
+      "path": "web/src/main.ts",
+      "size": 35971,
+      "sha256": "cb739474c1b1e371e81a6f542c4a9318d8f469842c0ba4fe865d86fe6e5d14d2"
+    },
+    {
+      "path": "web/src/i18n.ts",
+      "size": 30539,
+      "sha256": "7503a0c18f663cbe0ce5e406edfecbede215f31611968b893500e32e9e1e2f8a"
+    },
+    {
+      "path": "web/src/style.css",
+      "size": 15211,
+      "sha256": "bfeedbbf9dba6d1990bba0a17d0f57d0fa5bf249dbfbdb096021d9c81c074992"
+    },
+    {
+      "path": "web/src/pwa.ts",
+      "size": 11574,
+      "sha256": "06ac1ec6ddc4e0bdfdf6538e93b7396ba069a98290605b62d02c1593923b6ae8"
+    },
+    {
+      "path": "web/src/install-context.ts",
+      "size": 2008,
+      "sha256": "16484f0f6436e6ebe23bbff2ad0eef720e553ff9bd25ae4c2211982de610486b"
+    },
+    {
+      "path": "web/tests/pwa-compat.mjs",
+      "size": 28616,
+      "sha256": "262810875048d49595afd53df306e334215540cebb4d2ada4bd88dd7ba96028e"
+    },
+    {
+      "path": "web/src/diagnostics/capabilities.ts",
+      "size": 5139,
+      "sha256": "504e39839a49cd232aaf58655ff28ab86fee5c30cd467e4b0f38dd40beaf83f3"
+    },
+    {
+      "path": "web/src/diagnostics/capability-worker.ts",
+      "size": 423,
+      "sha256": "132d929187197e6465c09131aa61ce7b97b00020bc4f56513261bbd60e7d838d"
+    },
+    {
+      "path": "web/src/diagnostics/main.ts",
+      "size": 458,
+      "sha256": "dd282944a9caee35de7fa19276322da24bc4ba3234908e1152728405463c2784"
+    },
+    {
+      "path": "web/src/diagnostics/panel.ts",
+      "size": 18029,
+      "sha256": "c6914f9e5cc8c46f3b984d2b6ec6aec9ca548464ee32e870d7c9a24325dae1ae"
+    },
+    {
+      "path": "web/src/diagnostics/storage-probe.ts",
+      "size": 10480,
+      "sha256": "a4fed3ef26bece2a544f63f4f4cae6542ff0fd8c77dbdbb6660af5261b92bbce"
+    },
+    {
+      "path": "web/src/diagnostics/style.css",
+      "size": 1448,
+      "sha256": "a87d6fcdc4a1caaaf5b089e1b1eea76ecb2a40b62feee94c974b838942a10309"
+    }
+  ]
+}

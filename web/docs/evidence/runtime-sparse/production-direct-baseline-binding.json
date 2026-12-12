@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "scope": "Known actual production and CI proof bound to the unchanged byte-identical old distribution used by the new direct update protocol; no new live-production gameplay test.",
+  "productionOrigin": "https://wut-browser-web.pages.dev",
+  "baselineBuild": "639d1c2675a1028ef41f0419",
+  "baselineCi": {
+    "runId": 48991873507,
+    "branchHead": "19e256f829336e5f09534bf6f657b5b2c1e305df",
+    "testedCheckout": "c8e34f05ab646fe809789fd0c5d692bed8b75594",
+    "archiveSha256": "a6ce5d2d163279ca10d82c077329795867d39c3eaba110b88225f43eb698cafc",
+    "webTree": "3b19e36894d43787f45af159058c1ec74d102037"
+  },
+  "productionReceiptSha256": "cd08d7d597be5b91680959b40536cfde1ea8dafd20243a5a353c430527a14bf3",
+  "directMigrationReceiptSha256": "6f88c21ea57dfd4d60c3fbc38378b8a2babbfac04acb76da9cf03d3e92e2aec1",
+  "candidateBuild": "b8d8d5df3e8be268ac7de208",
+  "candidateManifestSha256": "78ac594fbf1fd3ac95bc6b62a16397fb3732d48fb60d3de6d0d419f40dbeb15c",
+  "httpResourcesMatched": [
+    {
+      "route": "/assets/index-BosVX-5P.js",
+      "baselineFile": "assets/index-BosVX-5P.js",
+      "sha256": "79e7792d6bb615648c891c27bdf1cc0ab8c4362600bdd7c23b40bab0d201cf72"
+    },
+    {
+      "route": "/assets/index-D_FJahhE.css",
+      "baselineFile": "assets/index-D_FJahhE.css",
+      "sha256": "ae51618bfb2cf6adbe47f070947f10047e3f3d6c9863dff829bc08e2f5d0b980"
+    },
+    {
+      "route": "/icons/icon-192.png",
+      "baselineFile": "icons/icon-192.png",
+      "sha256": "f6477296e940128706e69066a2c81d160719adda48878493b2bd859e72bec77e"
+    },
+    {
+      "route": "/icons/icon-512.png",
+      "baselineFile": "icons/icon-512.png",
+      "sha256": "7091854adf8c83a8a52eacfcde9b9ebd3fa01467f3cd87a54b66de1879046787"
+    },
+    {
+      "route": "/icons/icon-maskable-512.png",
+      "baselineFile": "icons/icon-maskable-512.png",
+      "sha256": "782869ba871ba062e3da147e1cefc84ff928f30dbf6672fbfa749cbc0e86500f"
+    },
+    {
+      "route": "/icons/icon.svg",
+      "baselineFile": "icons/icon.svg",
+      "sha256": "cfec182dd3b1b7bb024539a265c774ca0c975021ccc6d163aaee550c5a0f177b"
+    },
+    {
+      "route": "/",
+      "baselineFile": "index.html",
+      "sha256": "d06b4e674dcafcadff46bcfb9a562202074c2df4c9de1fd1a97e043c94522743"
+    },
+    {
+      "route": "/lab/",
+      "baselineFile": "lab/index.html",
+      "sha256": "15784819f8ac2c933fbec320ae303ff3bf699eed560ef09581e4711a3e21d1c8"
+    },
+    {
+      "route": "/lab/playground.js",
+      "baselineFile": "lab/playground.js",
+      "sha256": "94f743d22efffabb6dcbe728d6f31652d90a7aec8c7f46d201815f5df6cb0ac9"
+    },
+    {
+      "route": "/lab/style.css",
+      "baselineFile": "lab/style.css",
+      "sha256": "2416a7b78c1c3732e03f8499a6870e903a6773a17397449df77bc527a22f8a94"
+    },
+    {
+      "route": "/manifest.webmanifest",
+      "baselineFile": "manifest.webmanifest",
+      "sha256": "1c2a9a12954b5a32de36bca1384f461bfe67e3b2bfd16a4848c11a950d4a45ef"
+    },
+    {
+      "route": "/shell-manifest.json",
+      "baselineFile": "shell-manifest.json",
+      "sha256": "5236faa8b28087259e7538019f848b493544158d66e109d8c151faf6fd97741a"
+    },
+    {
+      "route": "/sw.js",
+      "baselineFile": "sw.js",
+      "sha256": "4c668736118dfdbdd99d00879197000117800ac99048f02641716cb22ede5468"
+    }
+  ]
+}

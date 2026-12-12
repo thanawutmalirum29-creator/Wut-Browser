@@ -1,0 +1,159 @@
+{
+  "schema": 1,
+  "appVersion": "0.1.1",
+  "reportCreatedAt": "2026-12-12T17:50:53.341Z",
+  "context": {
+    "displayMode": "browser",
+    "runningAsApp": false,
+    "legacyStandalone": null,
+    "fullscreenElement": false,
+    "installationElsewhere": "unknown"
+  },
+  "layout": {
+    "layoutViewport": {
+      "width": 1180,
+      "height": 900
+    },
+    "visualViewport": {
+      "width": 1180,
+      "height": 900,
+      "scale": 1
+    },
+    "orientation": "landscape",
+    "safeAreaPx": {
+      "top": 0,
+      "right": 0,
+      "bottom": 0,
+      "left": 0
+    },
+    "diagnosticHorizontalOverflow": false,
+    "scope": "Current CSS pixels and browser-reported insets; not a physical-device identity or installed-Safari certification"
+  },
+  "operations": [
+    {
+      "operation": "owned-capabilities-and-storage-policy",
+      "startedAt": "2026-12-12T17:50:52.557Z",
+      "finishedAt": "2026-12-12T17:50:52.588Z",
+      "result": {
+        "capabilities": {
+          "snapshot": {
+            "schema": 1,
+            "secureContext": true,
+            "crossOriginIsolated": false,
+            "apiExposed": {
+              "serviceWorker": true,
+              "indexedDB": true,
+              "storageEstimate": true,
+              "storagePersisted": true,
+              "storagePersist": true,
+              "opfsDirectory": true,
+              "webAssembly": true,
+              "worker": true,
+              "webGPU": false,
+              "webGL": true,
+              "webGL2": true,
+              "sharedArrayBuffer": false,
+              "webAudio": true,
+              "gamepad": true,
+              "pointerEvents": true,
+              "touchCapability": false,
+              "visualViewport": true,
+              "fullscreen": true
+            },
+            "wasmSimd": "not_probed",
+            "wasiRuntime": "not_bundled",
+            "scope": "API exposure only; not a successful workload, physical input, graphics benchmark, permission or physical Safari/iOS installation result"
+          },
+          "checks": {
+            "wasm": {
+              "status": "blocked_or_failed",
+              "evidence": "API exists but the owned module was blocked or failed; the page CSP may prohibit WASM compilation",
+              "errorName": "CompileError"
+            },
+            "worker": {
+              "status": "passed",
+              "evidence": "A bundled same-origin Worker returned the fresh owned challenge and was terminated"
+            },
+            "webgl": {
+              "status": "unavailable",
+              "evidence": "The browser did not provide an owned 1×1 canvas context"
+            },
+            "webgl2": {
+              "status": "unavailable",
+              "evidence": "The browser did not provide an owned 1×1 canvas context"
+            }
+          }
+        },
+        "storagePolicy": {
+          "estimateScope": "Browser-reported approximate origin usage/quota, rounded to MiB; not free disk space or guaranteed capacity",
+          "estimate": {
+            "usageMiB": 0,
+            "quotaMiB": 498
+          },
+          "persisted": false,
+          "persistRequestAvailable": true
+        }
+      }
+    },
+    {
+      "operation": "read-owned-probe",
+      "startedAt": "2026-12-12T17:50:52.677Z",
+      "finishedAt": "2026-12-12T17:50:52.685Z",
+      "result": {
+        "database": "wut-pwa-diagnostics-v1",
+        "opfsDirectory": "wut-pwa-diagnostics",
+        "indexedDB": {
+          "status": "absent"
+        },
+        "opfs": {
+          "status": "absent"
+        },
+        "markersMatch": null,
+        "createdAt": null,
+        "scope": "Owned diagnostic checkpoints only; no external-game/session isolation or persistence guarantee"
+      }
+    },
+    {
+      "operation": "write-owned-probe",
+      "startedAt": "2026-12-12T17:50:52.791Z",
+      "finishedAt": "2026-12-12T17:50:52.804Z",
+      "result": {
+        "indexedDB": {
+          "status": "write_read_passed"
+        },
+        "opfsWrite": {
+          "status": "written"
+        },
+        "readback": {
+          "database": "wut-pwa-diagnostics-v1",
+          "opfsDirectory": "wut-pwa-diagnostics",
+          "indexedDB": {
+            "status": "present"
+          },
+          "opfs": {
+            "status": "present"
+          },
+          "markersMatch": true,
+          "createdAt": "2026-12-12T17:50:52.791Z",
+          "scope": "Owned diagnostic checkpoints only; no external-game/session isolation or persistence guarantee"
+        },
+        "nextStep": "Close/reopen or reload, then explicitly read the saved marker. This write alone is not restart proof."
+      }
+    }
+  ],
+  "lifecycle": [],
+  "privacy": {
+    "automaticUpload": false,
+    "gameAccountsRead": false,
+    "launcherRecordsRead": false,
+    "fullUserAgentCollected": false,
+    "clipboardRead": false,
+    "filesOutsideProbeNamespaceRead": false
+  },
+  "limits": {
+    "physicalSafariOrIOSVerified": false,
+    "installationElsewhere": "unknown",
+    "externalGameCompatibility": "not_tested",
+    "liveStateAcrossProcessRestartGuaranteed": false
+  }
+}

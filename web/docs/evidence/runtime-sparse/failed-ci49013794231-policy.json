@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "status": "failed",
+  "started": "2026-12-12T19:05:30.462Z",
+  "sourceSha256": "59edbf23fbc75e105c883d677ac9b05ccb48a95c6fc9a6d590a5b7fff8dc445c",
+  "testSha256": "46fd1cef041a06739e947945f205ab90a3bbbcc4cce5f0a828bcc06a9862ae30",
+  "scope": "Pure bounded-policy traces plus optional actual native rAF/Canvas2D sampling of the same module. The sampling page is an owned diagnostic, not integrated runtime UI or physical-device evidence. No system RAM/GPU/thermal/external-game metrics, accounts or network services.",
+  "limits": {
+    "windowMs": 2000,
+    "maxSamples": 180,
+    "assessmentIntervalMs": 250,
+    "minimumSamples": 12,
+    "pressureHoldMs": 2000,
+    "recoveryHoldMs": 8000,
+    "discontinuityMs": 5000,
+    "referenceBudgetMs": 33.333333333333336,
+    "pressureRafGapMs": 45,
+    "pressureDrawingMs": 20,
+    "recoveryRafGapMs": 37.5,
+    "recoveryDrawingMs": 10
+  },
+  "cases": [
+    {
+      "name": "missing/coarse hints retain null and do not imply RAM or an instance cap",
+      "status": "passed",
+      "assertions": 5
+    },
+    {
+      "name": "coarse hints affect only presentation under actual instance load",
+      "status": "passed",
+      "assertions": 7
+    },
+    {
+      "name": "manual Battery15/Balanced30/Performance60 override every coarse or measured input",
+      "status": "passed",
+      "assertions": 11
+    },
+    {
+      "name": "isolated stalls do not lower Auto; sustained pressure does",
+      "status": "passed",
+      "assertions": 5
+    },
+    {
+      "name": "recovery is delayed and neutral windows cannot manufacture stability",
+      "status": "passed",
+      "assertions": 6
+    },
+    {
+      "name": "visibility and clock discontinuities clear evidence without promising recovery",
+      "status": "passed",
+      "assertions": 8
+    },
+    {
+      "name": "invalid observations interrupt pressure/recovery evidence and never fabricate a reading",
+      "status": "passed",
+      "assertions": 17
+    },
+    {
+      "name": "no drawing measurement cannot certify recovery and the window is bounded",
+      "status": "passed",
+      "assertions": 5
+    },
+    {
+      "name": "invalid choices and non-monotonic timestamps preserve safe explicit state",
+      "status": "passed",
+      "assertions": 5
+    }
+  ],
+  "engines": [
+    {
+      "engine": "webkit",
+      "status": "failed",
+      "pageErrors": [],
+      "offOriginRequests": [],
+      "version": "26.5",
+      "error": "page.evaluate: Error: pressure-criterion-not-reached\n    at /home/runner/work/Wut-Browser/Wut-Browser/web/tests/runtime-adaptive.mjs:144:144",
+      "assertions": 0
+    }
+  ],
+  "assertions": 71,
+  "finished": "2026-12-12T19:05:39.567Z"
+}

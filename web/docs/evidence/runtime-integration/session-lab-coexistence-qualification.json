@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "scope": "Test-fixture lifecycle qualification only. No production source change or mocked storage, claims, registrations or controller results.",
+  "final": {
+    "report": "session-lab-coexistence-report.json",
+    "sha256": "578cc9cd183c80530fe5ab6b9ef84676060d9aa3689b01ce6d579b1f32eca38d",
+    "harnessSha256": "708446facc1a6b6b52ef6fe6b57dbd57e7991766131be8110161712e275482b1",
+    "build": "2981ffb659953e247ba73067",
+    "status": "passed",
+    "assertions": 224,
+    "fullThreeEngineAcceptance": true
+  },
+  "priorAttempts": [
+    {
+      "receipt": "/workspace/scratch/42faeb953c7a/web-test-tools/session-lab-coexistence-1/report.json",
+      "sha256": "cb43b3db8b1ac2aa438414b5c703bbe0a38bd0eb320d662278529c231117392e",
+      "harnessSha256": "da61c7755316ae1abd2f79f963394533207ddfc64dee931a09209da3481b5dd2",
+      "build": "09dbcaf1fab0b07921c83516",
+      "status": "failed",
+      "assertions": 14,
+      "diagnosis": "Root initial install intentionally does not claim its existing launcher. Harness required automatic claim incorrectly.",
+      "engines": [
+        {
+          "engine": "chromium",
+          "version": "151.0.7922.34",
+          "status": "failed",
+          "assertions": 1,
+          "error": "Error: Timed out: exact real root worker ready and controlling\n    at wait (file:///workspace/scratch/42faeb953c7a/Wut-Browser-web-runtime/web/tests/session-lab-coexistence.mjs:53:9)\n    at async rootReady (file:///workspace/scratch/42faeb953c7a/Wut-Browser-web-runtime/web/tests/session-lab-coexistence.mjs:66:34)\n    at async file:///workspace/scratch/42faeb953c7a/Wut-Browser-web-runtime/web/tests/session-lab-coexistence.mjs:110:27",
+          "popupController": null,
+          "normalReloadBeforeLabProbe": null
+        },
+        {
+          "engine": "firefox",
+          "version": "153.0",
+          "status": "failed",
+          "assertions": 1,
+          "error": "Error: Timed out: exact real root worker ready and controlling\n    at wait (file:///workspace/scratch/42faeb953c7a/Wut-Browser-web-runtime/web/tests/session-lab-coexistence.mjs:53:9)\n    at async rootReady (file:///workspace/scratch/42faeb953c7a/Wut-Browser-web-runtime/web/tests/session-lab-coexistence.mjs:66:34)\n    at async file:///workspace/scratch/42faeb953c7a/Wut-Browser-web-runtime/web/tests/session-lab-coexistence.mjs:110:27",
+          "popupController": null,
+          "normalReloadBeforeLabProbe": null
+        },
+        {
+          "engine": "webkit",
+          "version": "26.5",
+          "status": "failed",
+          "assertions": 1,
+          "error": "Error: Timed out: exact real root worker ready and controlling\n    at wait (file:///workspace/scratch/42faeb953c7a/Wut-Browser-web-runtime/web/tests/session-lab-coexistence.mjs:53:9)\n    at async rootReady (file:///workspace/scratch/42faeb953c7a/Wut-Browser-web-runtime/web/tests/session-lab-coexistence.mjs:66:34)\n    at async file:///workspace/scratch/42faeb953c7a/Wut-Browser-web-runtime/web/tests/session-lab-coexistence.mjs:110:27",
+          "popupController": null,
+          "normalReloadBeforeLabProbe": null
+        }
+      ]
+    },
+    {
+      "receipt": "/workspace/scratch/42faeb953c7a/web-test-tools/session-lab-coexistence-final-2981/report.json",
+      "sha256": "99712e7aa01b0b7f1596de22e68742877f87d8e237d15b3a483cc303c235e89c",
+      "harnessSha256": "d249154fd84fe686af4230530264a5e84bd17069a65547d31d39e08f31589dbe",
+      "build": "2981ffb659953e247ba73067",
+      "status": "failed",
+      "assertions": 158,
+      "diagnosis": "Firefox actual fresh noopener lab popup had no controller. Root launcher still controlled and root registration ready. Harness root-control premise was too strong.",
+      "engines": [
+        {
+          "engine": "chromium",
+          "version": "151.0.7922.34",
+          "status": "passed",
+          "assertions": 70,
+          "error": null,
+          "popupController": null,
+          "normalReloadBeforeLabProbe": null
+        },
+        {
+          "engine": "firefox",
+          "version": "153.0",
+          "status": "failed",
+          "assertions": 7,
+          "error": "AssertionError [ERR_ASSERTION]: before explicit lab write only root worker controls the lab\n+ actual - expected\n\n+ undefined\n- 'http://127.0.0.1:46063/sw.js'\n\n    at equal (file:///workspace/scratch/42faeb953c7a/Wut-Browser-web-runtime/web/tests/session-lab-coexistence.mjs:23:53)\n    at file:///workspace/scratch/42faeb953c7a/Wut-Browser-web-runtime/web/tests/session-lab-coexistence.mjs:125:7",
+          "popupController": null,
+          "normalReloadBeforeLabProbe": null
+        },
+        {
+          "engine": "webkit",
+          "version": "26.5",
+          "status": "passed",
+          "assertions": 70,
+          "error": null,
+          "popupController": null,
+          "normalReloadBeforeLabProbe": null
+        }
+      ]
+    },
+    {
+      "receipt": "/workspace/scratch/42faeb953c7a/web-test-tools/session-lab-coexistence-reviewed-2981/report.json",
+      "sha256": "416b3ca98fe7fe460acaae66f66b73945acb1408b8d956171bf410fa191cfe50",
+      "harnessSha256": "188f5f85428f9013a98b9301f32bc48a83be005852d63fe5b20448ad6a2ea8c8",
+      "build": "2981ffb659953e247ba73067",
+      "status": "failed",
+      "assertions": 161,
+      "diagnosis": "Firefox lab controller remained absent after ordinary reload. This diagnostic disproved the reload fixture premise; final harness preserves original popup without pre-probe reload.",
+      "engines": [
+        {
+          "engine": "chromium",
+          "version": "151.0.7922.34",
+          "status": "passed",
+          "assertions": 71,
+          "error": null,
+          "popupController": "http://127.0.0.1:42079/sw.js",
+          "normalReloadBeforeLabProbe": false
+        },
+        {
+          "engine": "firefox",
+          "version": "153.0",
+          "status": "failed",
+          "assertions": 8,
+          "error": "AssertionError [ERR_ASSERTION]: before explicit lab write only root worker controls the lab\n+ actual - expected\n\n+ undefined\n- 'http://127.0.0.1:42079/sw.js'\n\n    at equal (file:///workspace/scratch/42faeb953c7a/Wut-Browser-web-runtime/web/tests/session-lab-coexistence.mjs:23:53)\n    at file:///workspace/scratch/42faeb953c7a/Wut-Browser-web-runtime/web/tests/session-lab-coexistence.mjs:132:7",
+          "popupController": null,
+          "normalReloadBeforeLabProbe": true
+        },
+        {
+          "engine": "webkit",
+          "version": "26.5",
+          "status": "passed",
+          "assertions": 71,
+          "error": null,
+          "popupController": "http://127.0.0.1:42079/sw.js",
+          "normalReloadBeforeLabProbe": false
+        }
+      ]
+    }
+  ],
+  "retainedAssertions": [
+    "Exact original launcher controller identity",
+    "Complete root cache status, byte lengths and SHA-256",
+    "Original launcher document ID and time origin",
+    "Real narrow worker scope, script, controller and fresh nonce fetch",
+    "Same lab document through write and reset",
+    "Reset removes only the narrow registration and markers",
+    "Actual offline root new-page launch with stopped listener and sockets and two failing uncached controls"
+  ],
+  "offlineScope": "New page in same browser process. Full cold-process restart is covered separately by platform-upgrade-final-report.json.",
+  "physicalInstalledSafariTest": "not_tested"
+}

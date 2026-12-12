@@ -1,0 +1,4 @@
+.owned-runtime-entry { margin-block: 1.5rem; }
+.owned-runtime-entry p { max-width: 74ch; }
+.owned-runtime-frame { display: block; width: 100%; height: max(650px, 76dvh); border: 1px solid var(--line, #8791ad); border-radius: 16px; background: #0b1221; }
+@media (max-width: 680px) { .owned-runtime-frame { height: 78dvh; min-height: 480px; } }

@@ -1,0 +1,32 @@
+:root {color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif; color: #dbe7ed; background: #101a24;}
+* {box-sizing: border-box;}
+body {margin: 0;}
+main {max-width: 1000px; margin: 0 auto; padding: 42px 24px 60px;}
+h1 {font-size: clamp(2rem, 5vw, 3rem); margin: 8px 0; letter-spacing: -.035em; color: #fff;}
+h2 {font-size: 1.1rem; margin: 0 0 18px; color: #fff;}
+header {max-width: 720px; margin-bottom: 32px;}
+header p {color: #adbfce; font-size: 1.08rem;}
+.eyebrow {font-size: .74rem; letter-spacing: .17em; font-weight: 700; color: #68dcc4;}
+section {background: #192735; border: 1px solid #314353; border-radius: 14px; padding: 24px; margin: 18px 0;}
+form {display: grid; grid-template-columns: 1fr 1.4fr; gap: 16px;}
+label {display: grid; gap: 7px; font-size: .9rem; color: #c1d1dd;}
+input {width: 100%; border: 1px solid #4a6275; border-radius: 7px; padding: 11px 12px; background: #101d29; color: #fff; font: inherit;}
+input:focus-visible, button:focus-visible {outline: 3px solid #85e8d3; outline-offset: 3px;}
+button {cursor: pointer; border: 0; border-radius: 7px; padding: 11px 15px; font: 650 .9rem system-ui, sans-serif; color: #0b2824; background: #68dcc4;}
+button:disabled {opacity: .45; cursor: default;}
+form > button {grid-column: 1 / -1; justify-self: start;}
+.secondary {background: #314658; color: #e5edf3;}
+.section-heading {display: flex; justify-content: space-between; align-items: baseline; gap: 16px;}
+#status {padding: 12px 4px; color: #a1eddc; min-height: 48px;}
+#status[data-error="true"] {color: #ffb4ab;}
+.session {border-top: 1px solid #3b4d5b; padding: 18px 0;}
+.session h3 {margin: 0 0 5px; font-size: 1.02rem; overflow-wrap: anywhere;}
+.session-address {color: #a9bdcd; margin: 0 0 8px; font-size: .9rem; overflow-wrap: anywhere;}
+.session-state {color: #c9dbe6; font-size: .85rem; margin: 0 0 12px;}
+.actions {display: flex; flex-wrap: wrap; gap: 9px; align-items: end;}
+.rename {max-width: 230px;}
+.rename input {padding: 8px 10px;}
+.help, footer {font-size: .84rem; color: #a4b7c6;}
+.help {margin-bottom: 0;}
+footer {padding: 14px 4px; max-width: 820px;}
+@media (max-width: 620px) {main {padding: 24px 15px;} section {padding: 18px;} form {grid-template-columns: 1fr;} .actions {align-items: stretch;}}

@@ -1,0 +1,623 @@
+{
+  "schema": 1,
+  "started": "2026-12-12T17:50:22.492Z",
+  "status": "passed",
+  "scope": "Actual generated app shell on owned loopback HTTP with Pages-style 301 HTML redirects; disposable desktop contexts, no Cloudflare deployment or public game requests.",
+  "engines": [
+    {
+      "name": "chromium",
+      "status": "passed",
+      "requests": [
+        {
+          "phase": "routing-probe",
+          "path": "/index.html",
+          "status": 301
+        },
+        {
+          "phase": "routing-probe",
+          "path": "/lab/index.html",
+          "status": 301
+        },
+        {
+          "phase": "worker-install",
+          "path": "/",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/assets/main-DfOGqEco.js",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/assets/pwa-C48BFO3T.css",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/assets/pwa-DxOtqaaS.js",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/sw.js",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/assets/capability-worker-CSZ9B_br.js",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/assets/diagnostics-rw3lAVmc.js",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/assets/main-DfOGqEco.js",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/assets/panel-BMS2HD6C.css",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/assets/panel-DTwyLqlL.js",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/assets/pwa-C48BFO3T.css",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/assets/pwa-DxOtqaaS.js",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/diagnostics/",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/icons/icon-192.png",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/icons/icon-512.png",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/icons/icon-maskable-512.png",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/icons/icon.svg",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/lab/",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/lab/playground.js",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/lab/style.css",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/manifest.webmanifest",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/shell-manifest.json",
+          "status": 200
+        }
+      ],
+      "redirects": [
+        {
+          "alias": "/index.html",
+          "status": 301,
+          "location": "/"
+        },
+        {
+          "alias": "/lab/index.html",
+          "status": 301,
+          "location": "/lab/"
+        }
+      ],
+      "pageErrors": [],
+      "blockedRequests": [],
+      "origin": "http://127.0.0.1:44091",
+      "version": "151.0.7922.34",
+      "launchOptions": {
+        "headless": true,
+        "executablePath": "/workspace/scratch/42faeb953c7a/web-test-tools/vendor/chrome-headless-shell-linux64/chrome-headless-shell"
+      },
+      "cachedAssets": [
+        {
+          "url": "http://127.0.0.1:44091/assets/capability-worker-CSZ9B_br.js",
+          "status": 200,
+          "integrity": "sha256-YvibE1hIcm2eqX05i28A5AfRv2p0HsTSXllV+ZvPrTo="
+        },
+        {
+          "url": "http://127.0.0.1:44091/assets/diagnostics-rw3lAVmc.js",
+          "status": 200,
+          "integrity": "sha256-T31Pa5TAjRXiVmEb15Z0m+i9likD+HxZmWpXTZd40Oc="
+        },
+        {
+          "url": "http://127.0.0.1:44091/assets/main-DfOGqEco.js",
+          "status": 200,
+          "integrity": "sha256-j8yVaLkBAdkaO8QA89Wt76jfasrR+3EQTgUcvYJHRbk="
+        },
+        {
+          "url": "http://127.0.0.1:44091/assets/panel-BMS2HD6C.css",
+          "status": 200,
+          "integrity": "sha256-N0DzZEIyd1QmJ/EGMOlq51NslG2/7JXhsNX3V4/t3ac="
+        },
+        {
+          "url": "http://127.0.0.1:44091/assets/panel-DTwyLqlL.js",
+          "status": 200,
+          "integrity": "sha256-utRKb3+xmHUCgS182fQOZLtzXmR2DRmvWTZ5ceZo1i0="
+        },
+        {
+          "url": "http://127.0.0.1:44091/assets/pwa-C48BFO3T.css",
+          "status": 200,
+          "integrity": "sha256-PBg+lffsBp4Y411jCOUvDNTVBFUO/vOl8Li36GDPuas="
+        },
+        {
+          "url": "http://127.0.0.1:44091/assets/pwa-DxOtqaaS.js",
+          "status": 200,
+          "integrity": "sha256-3E76l72oS7yw7e1JjMjzdifGFu+WjbsqRreWqjYI01k="
+        },
+        {
+          "url": "http://127.0.0.1:44091/diagnostics/",
+          "status": 200,
+          "integrity": "sha256-D3ZDnQapuPEtjx0vkHNUkxsSifWSUesLimlYpWglKQQ="
+        },
+        {
+          "url": "http://127.0.0.1:44091/icons/icon-192.png",
+          "status": 200,
+          "integrity": "sha256-9kdylulAEocG5pBmosgdFgcZrdpIh4STsr2FnnK+x34="
+        },
+        {
+          "url": "http://127.0.0.1:44091/icons/icon-512.png",
+          "status": 200,
+          "integrity": "sha256-cJGFSt+Mg6ilLqz83puevT+gFGfzzYelS2beGHkEZ4c="
+        },
+        {
+          "url": "http://127.0.0.1:44091/icons/icon-maskable-512.png",
+          "status": 200,
+          "integrity": "sha256-eChpuocboGLj2hR+HO/IT/ko8w2/ZnL7+nScvA6GUA8="
+        },
+        {
+          "url": "http://127.0.0.1:44091/icons/icon.svg",
+          "status": 200,
+          "integrity": "sha256-z+wYLdOxt7sCRTmiZcd0ygyXUCHMxtFjqu5VDFoPF3s="
+        },
+        {
+          "url": "http://127.0.0.1:44091/",
+          "status": 200,
+          "integrity": "sha256-1YI4WOooM0wvmnpWmMraAdXgBEocQez99EsZwUUb6YQ="
+        },
+        {
+          "url": "http://127.0.0.1:44091/lab/",
+          "status": 200,
+          "integrity": "sha256-FXhIGfisLJM/vsMgrjA/879pnu1WDvCVgeRxGj4h0cg="
+        },
+        {
+          "url": "http://127.0.0.1:44091/lab/playground.js",
+          "status": 200,
+          "integrity": "sha256-lPdD0i7/+rtty+co1vMWUtkKeuyMf0bSAYFfXfbLCsk="
+        },
+        {
+          "url": "http://127.0.0.1:44091/lab/style.css",
+          "status": 200,
+          "integrity": "sha256-JBant4wcNzLgP4SZpocOkDpnc6Fzl0Sd93vFJ6IvipQ="
+        },
+        {
+          "url": "http://127.0.0.1:44091/manifest.webmanifest",
+          "status": 200,
+          "integrity": "sha256-NFyMyg4iYDIsgIz8ZYjSeUtHV8Zpj4EU6uLpqAPhlXk="
+        },
+        {
+          "url": "http://127.0.0.1:44091/shell-manifest.json",
+          "status": 200,
+          "integrity": "sha256-owKPtvzMkt8JXP2O/SJPL9s9VYe4AhHrYw+Fo8dCtM0="
+        }
+      ],
+      "offline": {
+        "method": "real listener stopped and every socket destroyed; unique uncached navigation queries",
+        "root": {
+          "status": 200,
+          "url": "http://127.0.0.1:44091/?owned-hosting-offline=7fc3cf17-6926-4f04-8e24-5157b1639e6d"
+        },
+        "lab": {
+          "status": 200,
+          "url": "http://127.0.0.1:44091/lab/?owned-hosting-offline=7fc3cf17-6926-4f04-8e24-5157b1639e6d",
+          "documentId": "52ed625f-a2d7-4799-ab44-3b0df17631da"
+        },
+        "uncachedRequestFailed": true
+      },
+      "assertions": 69
+    },
+    {
+      "name": "firefox",
+      "status": "passed",
+      "requests": [
+        {
+          "phase": "routing-probe",
+          "path": "/index.html",
+          "status": 301
+        },
+        {
+          "phase": "routing-probe",
+          "path": "/lab/index.html",
+          "status": 301
+        },
+        {
+          "phase": "worker-install",
+          "path": "/",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/assets/main-DfOGqEco.js",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/assets/pwa-DxOtqaaS.js",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/assets/pwa-C48BFO3T.css",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/sw.js",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/assets/capability-worker-CSZ9B_br.js",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/assets/diagnostics-rw3lAVmc.js",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/assets/main-DfOGqEco.js",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/assets/panel-BMS2HD6C.css",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/assets/panel-DTwyLqlL.js",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/assets/pwa-C48BFO3T.css",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/assets/pwa-DxOtqaaS.js",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/diagnostics/",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/icons/icon-192.png",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/icons/icon-512.png",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/icons/icon-maskable-512.png",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/lab/",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/icons/icon.svg",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/lab/playground.js",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/lab/style.css",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/manifest.webmanifest",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/shell-manifest.json",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/icons/icon-192.png",
+          "status": 200
+        },
+        {
+          "phase": "worker-install",
+          "path": "/icons/icon.svg",
+          "status": 200
+        }
+      ],
+      "redirects": [
+        {
+          "alias": "/index.html",
+          "status": 301,
+          "location": "/"
+        },
+        {
+          "alias": "/lab/index.html",
+          "status": 301,
+          "location": "/lab/"
+        }
+      ],
+      "pageErrors": [],
+      "blockedRequests": [],
+      "origin": "http://127.0.0.1:44783",
+      "version": "153.0",
+      "launchOptions": {
+        "headless": true,
+        "executablePath": "/workspace/scratch/42faeb953c7a/web-test-tools/browsers/firefox-1538/firefox/firefox"
+      },
+      "cachedAssets": [
+        {
+          "url": "http://127.0.0.1:44783/assets/capability-worker-CSZ9B_br.js",
+          "status": 200,
+          "integrity": "sha256-YvibE1hIcm2eqX05i28A5AfRv2p0HsTSXllV+ZvPrTo="
+        },
+        {
+          "url": "http://127.0.0.1:44783/assets/diagnostics-rw3lAVmc.js",
+          "status": 200,
+          "integrity": "sha256-T31Pa5TAjRXiVmEb15Z0m+i9likD+HxZmWpXTZd40Oc="
+        },
+        {
+          "url": "http://127.0.0.1:44783/assets/main-DfOGqEco.js",
+          "status": 200,
+          "integrity": "sha256-j8yVaLkBAdkaO8QA89Wt76jfasrR+3EQTgUcvYJHRbk="
+        },
+        {
+          "url": "http://127.0.0.1:44783/assets/panel-BMS2HD6C.css",
+          "status": 200,
+          "integrity": "sha256-N0DzZEIyd1QmJ/EGMOlq51NslG2/7JXhsNX3V4/t3ac="
+        },
+        {
+          "url": "http://127.0.0.1:44783/assets/panel-DTwyLqlL.js",
+          "status": 200,
+          "integrity": "sha256-utRKb3+xmHUCgS182fQOZLtzXmR2DRmvWTZ5ceZo1i0="
+        },
+        {
+          "url": "http://127.0.0.1:44783/assets/pwa-C48BFO3T.css",
+          "status": 200,
+          "integrity": "sha256-PBg+lffsBp4Y411jCOUvDNTVBFUO/vOl8Li36GDPuas="
+        },
+        {
+          "url": "http://127.0.0.1:44783/assets/pwa-DxOtqaaS.js",
+          "status": 200,
+          "integrity": "sha256-3E76l72oS7yw7e1JjMjzdifGFu+WjbsqRreWqjYI01k="
+        },
+        {
+          "url": "http://127.0.0.1:44783/diagnostics/",
+          "status": 200,
+          "integrity": "sha256-D3ZDnQapuPEtjx0vkHNUkxsSifWSUesLimlYpWglKQQ="
+        },
+        {
+          "url": "http://127.0.0.1:44783/icons/icon-192.png",
+          "status": 200,
+          "integrity": "sha256-9kdylulAEocG5pBmosgdFgcZrdpIh4STsr2FnnK+x34="
+        },
+        {
+          "url": "http://127.0.0.1:44783/icons/icon-512.png",
+          "status": 200,
+          "integrity": "sha256-cJGFSt+Mg6ilLqz83puevT+gFGfzzYelS2beGHkEZ4c="
+        },
+        {
+          "url": "http://127.0.0.1:44783/icons/icon-maskable-512.png",
+          "status": 200,
+          "integrity": "sha256-eChpuocboGLj2hR+HO/IT/ko8w2/ZnL7+nScvA6GUA8="
+        },
+        {
+          "url": "http://127.0.0.1:44783/icons/icon.svg",
+          "status": 200,
+          "integrity": "sha256-z+wYLdOxt7sCRTmiZcd0ygyXUCHMxtFjqu5VDFoPF3s="
+        },
+        {
+          "url": "http://127.0.0.1:44783/",
+          "status": 200,
+          "integrity": "sha256-1YI4WOooM0wvmnpWmMraAdXgBEocQez99EsZwUUb6YQ="
+        },
+        {
+          "url": "http://127.0.0.1:44783/lab/",
+          "status": 200,
+          "integrity": "sha256-FXhIGfisLJM/vsMgrjA/879pnu1WDvCVgeRxGj4h0cg="
+        },
+        {
+          "url": "http://127.0.0.1:44783/lab/playground.js",
+          "status": 200,
+          "integrity": "sha256-lPdD0i7/+rtty+co1vMWUtkKeuyMf0bSAYFfXfbLCsk="
+        },
+        {
+          "url": "http://127.0.0.1:44783/lab/style.css",
+          "status": 200,
+          "integrity": "sha256-JBant4wcNzLgP4SZpocOkDpnc6Fzl0Sd93vFJ6IvipQ="
+        },
+        {
+          "url": "http://127.0.0.1:44783/manifest.webmanifest",
+          "status": 200,
+          "integrity": "sha256-NFyMyg4iYDIsgIz8ZYjSeUtHV8Zpj4EU6uLpqAPhlXk="
+        },
+        {
+          "url": "http://127.0.0.1:44783/shell-manifest.json",
+          "status": 200,
+          "integrity": "sha256-owKPtvzMkt8JXP2O/SJPL9s9VYe4AhHrYw+Fo8dCtM0="
+        }
+      ],
+      "offline": {
+        "method": "real listener stopped and every socket destroyed; unique uncached navigation queries",
+        "root": {
+          "status": 200,
+          "url": "http://127.0.0.1:44783/?owned-hosting-offline=aca0fc73-0fde-46a9-b3e1-4d8b8ca907f4"
+        },
+        "lab": {
+          "status": 200,
+          "url": "http://127.0.0.1:44783/lab/?owned-hosting-offline=aca0fc73-0fde-46a9-b3e1-4d8b8ca907f4",
+          "documentId": "4dc61071-f30b-4084-a9c0-6b60edddcddf"
+        },
+        "uncachedRequestFailed": true
+      },
+      "assertions": 69
+    }
+  ],
+  "sourceHashes": {
+    "scripts/build-shell.mjs": "627b724d72154110fc8268140ab73cfca94adecc22a176e3d39326ba4ed84617",
+    "public/sw-source.js": "74f658bf676730e026a41b3bc3cc126e262c0c6de3aa548fe1747c419e19747b",
+    "tests/hosting.mjs": "154adc682428db5380e4b2233f2ce2265a84c390df1ac4467019b1249a2b518c",
+    "dist/sw.js": "36a4bba37c24cac3113df306fcf6fa3bf2a3353afdec4cf67c12b4f7a8b717bf",
+    "dist/shell-manifest.json": "a3028fb6fccc92df095cfd8efd224f2fdb3d5587b80211eb630f85a3c742b4cd"
+  },
+  "build": "78ff61a73b7fcaa82f10937a",
+  "shellAssets": [
+    {
+      "path": "/assets/capability-worker-CSZ9B_br.js",
+      "integrity": "sha256-YvibE1hIcm2eqX05i28A5AfRv2p0HsTSXllV+ZvPrTo="
+    },
+    {
+      "path": "/assets/diagnostics-rw3lAVmc.js",
+      "integrity": "sha256-T31Pa5TAjRXiVmEb15Z0m+i9likD+HxZmWpXTZd40Oc="
+    },
+    {
+      "path": "/assets/main-DfOGqEco.js",
+      "integrity": "sha256-j8yVaLkBAdkaO8QA89Wt76jfasrR+3EQTgUcvYJHRbk="
+    },
+    {
+      "path": "/assets/panel-BMS2HD6C.css",
+      "integrity": "sha256-N0DzZEIyd1QmJ/EGMOlq51NslG2/7JXhsNX3V4/t3ac="
+    },
+    {
+      "path": "/assets/panel-DTwyLqlL.js",
+      "integrity": "sha256-utRKb3+xmHUCgS182fQOZLtzXmR2DRmvWTZ5ceZo1i0="
+    },
+    {
+      "path": "/assets/pwa-C48BFO3T.css",
+      "integrity": "sha256-PBg+lffsBp4Y411jCOUvDNTVBFUO/vOl8Li36GDPuas="
+    },
+    {
+      "path": "/assets/pwa-DxOtqaaS.js",
+      "integrity": "sha256-3E76l72oS7yw7e1JjMjzdifGFu+WjbsqRreWqjYI01k="
+    },
+    {
+      "path": "/diagnostics/",
+      "integrity": "sha256-D3ZDnQapuPEtjx0vkHNUkxsSifWSUesLimlYpWglKQQ="
+    },
+    {
+      "path": "/icons/icon-192.png",
+      "integrity": "sha256-9kdylulAEocG5pBmosgdFgcZrdpIh4STsr2FnnK+x34="
+    },
+    {
+      "path": "/icons/icon-512.png",
+      "integrity": "sha256-cJGFSt+Mg6ilLqz83puevT+gFGfzzYelS2beGHkEZ4c="
+    },
+    {
+      "path": "/icons/icon-maskable-512.png",
+      "integrity": "sha256-eChpuocboGLj2hR+HO/IT/ko8w2/ZnL7+nScvA6GUA8="
+    },
+    {
+      "path": "/icons/icon.svg",
+      "integrity": "sha256-z+wYLdOxt7sCRTmiZcd0ygyXUCHMxtFjqu5VDFoPF3s="
+    },
+    {
+      "path": "/",
+      "integrity": "sha256-1YI4WOooM0wvmnpWmMraAdXgBEocQez99EsZwUUb6YQ="
+    },
+    {
+      "path": "/lab/",
+      "integrity": "sha256-FXhIGfisLJM/vsMgrjA/879pnu1WDvCVgeRxGj4h0cg="
+    },
+    {
+      "path": "/lab/playground.js",
+      "integrity": "sha256-lPdD0i7/+rtty+co1vMWUtkKeuyMf0bSAYFfXfbLCsk="
+    },
+    {
+      "path": "/lab/style.css",
+      "integrity": "sha256-JBant4wcNzLgP4SZpocOkDpnc6Fzl0Sd93vFJ6IvipQ="
+    },
+    {
+      "path": "/manifest.webmanifest",
+      "integrity": "sha256-NFyMyg4iYDIsgIz8ZYjSeUtHV8Zpj4EU6uLpqAPhlXk="
+    },
+    {
+      "path": "/shell-manifest.json",
+      "integrity": "sha256-owKPtvzMkt8JXP2O/SJPL9s9VYe4AhHrYw+Fo8dCtM0="
+    }
+  ],
+  "sourceHashesAfter": {
+    "scripts/build-shell.mjs": "627b724d72154110fc8268140ab73cfca94adecc22a176e3d39326ba4ed84617",
+    "public/sw-source.js": "74f658bf676730e026a41b3bc3cc126e262c0c6de3aa548fe1747c419e19747b",
+    "tests/hosting.mjs": "154adc682428db5380e4b2233f2ce2265a84c390df1ac4467019b1249a2b518c",
+    "dist/sw.js": "36a4bba37c24cac3113df306fcf6fa3bf2a3353afdec4cf67c12b4f7a8b717bf",
+    "dist/shell-manifest.json": "a3028fb6fccc92df095cfd8efd224f2fdb3d5587b80211eb630f85a3c742b4cd"
+  },
+  "assertions": 145,
+  "finished": "2026-12-12T17:50:26.540Z"
+}

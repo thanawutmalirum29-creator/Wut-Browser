@@ -1,0 +1,217 @@
+name: Web CI
+
+on:
+  push:
+    branches: ['main']
+    paths: ['web/**', 'extensions/firefox-containers/**', '.github/workflows/web.yml']
+  pull_request:
+    paths: ['web/**', 'extensions/firefox-containers/**', '.github/workflows/web.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static-web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: web
+    env:
+      WUT_WEB_EVIDENCE: ${{ github.workspace }}/web/test-results/browser
+      WUT_WEB_STORAGE_EVIDENCE: ${{ github.workspace }}/web/test-results/storage
+      WUT_WEB_PWA_EVIDENCE: ${{ github.workspace }}/web/test-results/pwa
+      WUT_WEB_HOSTING_EVIDENCE: ${{ github.workspace }}/web/test-results/hosting
+      WUT_LOCAL_FILES_EVIDENCE: ${{ github.workspace }}/web/test-results/local-files
+      WUT_LOCAL_FILES_UI_EVIDENCE: ${{ github.workspace }}/web/test-results/local-files-ui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install locked web dependencies
+        run: npm ci
+      - name: Build the static app and integrity-checked offline shell
+        run: npm run build
+      - name: Install real desktop test engines
+        run: npx playwright install --with-deps chromium firefox
+      - name: Check storage, manual update lifecycle and real product UI
+        run: npm test
+      - name: Package the separate unsigned Firefox prototype
+        run: python3 ../extensions/firefox-containers/tests/package_extension.py --output test-results/wut-containers-unsigned.zip
+      - name: Preserve exact source and build provenance
+        if: always()
+        run: |
+          mkdir -p test-results
+          git rev-parse HEAD > test-results/source-sha.txt
+          git rev-parse HEAD:web > test-results/web-tree-sha.txt
+          node --version > test-results/node-version.txt
+          npm --version > test-results/npm-version.txt
+          sha256sum package-lock.json dist/sw.js dist/shell-manifest.json > test-results/build-sha256.txt
+      - name: Upload static build and browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wut-web-${{ github.sha }}
+          path: |
+            web/dist
+            web/test-results
+          if-no-files-found: error
+          retention-days: 30
+
+  owned-runtime:
+    name: Owned runtime on ${{ matrix.engine }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    defaults:
+      run:
+        working-directory: web
+    env:
+      WUT_RUNTIME_ENGINES: ${{ matrix.engine }}
+      WUT_RUNTIME_EVIDENCE: ${{ github.workspace }}/web/test-results/runtime-${{ matrix.engine }}
+      WUT_RUNTIME_LAUNCHER_EVIDENCE: ${{ github.workspace }}/web/test-results/runtime-launcher-${{ matrix.engine }}
+      WUT_SESSION_LAB_ENGINES: ${{ matrix.engine }}
+      WUT_SESSION_LAB_EVIDENCE: ${{ github.workspace }}/web/test-results/session-lab-${{ matrix.engine }}
+      WUT_TEST_ENGINES: ${{ matrix.engine }}
+      WUT_ADAPTIVE_BROWSER_DEMO: '1'
+      WUT_RUNTIME_ADAPTIVE_EVIDENCE: ${{ github.workspace }}/web/test-results/runtime-adaptive-${{ matrix.engine }}
+      WUT_RUNTIME_ADAPTIVE_UI_EVIDENCE: ${{ github.workspace }}/web/test-results/runtime-adaptive-ui-${{ matrix.engine }}
+      WUT_SESSION_LAB_COEXIST_ENGINES: ${{ matrix.engine }}
+      WUT_SESSION_LAB_COEXIST_EVIDENCE: ${{ github.workspace }}/web/test-results/session-lab-coexistence-${{ matrix.engine }}
+      WUT_PLATFORM_UPGRADE_PLAN: ${{ github.workspace }}/evidence/platform-upgrade-plan.json
+      WUT_PLATFORM_UPGRADE_EVIDENCE: ${{ github.workspace }}/evidence/platform-upgrade-${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install locked web dependencies
+        run: npm ci
+      - name: Verify the owned module and build the static application
+        run: npm run build
+      - name: Install the selected real desktop engine
+        run: npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Verify actual Worker, WASM, rendering and saved-game behavior
+        run: npm run test:runtime
+      - name: Verify the retained launcher, runtime and file-manager integration
+        run: npm run test:runtime-launcher
+      - name: Verify owned session markers, worker protocol and exact cleanup
+        run: npm run test:session-lab
+      - name: Verify real adaptive timing and retained product state
+        run: |
+          npm run test:runtime-adaptive
+          npm run test:runtime-adaptive-ui
+      - name: Verify the root shell and scoped Session lab worker coexist
+        run: npm run test:session-lab-coexistence
+      - name: Check out the immutable reviewed PWA baseline
+        uses: actions/checkout@v4
+        with:
+          ref: '62ed04f624de06cc4af83413083e77982e74e014'
+          path: baselines/pwa011
+          persist-credentials: false
+      - name: Check out the immutable reviewed local-file baseline
+        uses: actions/checkout@v4
+        with:
+          ref: '2c81d9d2bfdbd208bbb6a8c12b566fb679579142'
+          path: baselines/files012
+          persist-credentials: false
+      - name: Build actual prior versions and pin the migration plan
+        run: |
+          npm --prefix ../baselines/pwa011/web ci
+          npm --prefix ../baselines/pwa011/web run build
+          npm --prefix ../baselines/files012/web ci
+          npm --prefix ../baselines/files012/web run build
+          node scripts/create-upgrade-plan.mjs
+      - name: Verify two manual updates, retained data and cold offline recovery
+        run: npm run test:platform-upgrade
+      - name: Preserve source and build provenance
+        if: always()
+        run: |
+          mkdir -p test-results/runtime-${{ matrix.engine }}
+          git rev-parse HEAD > test-results/runtime-${{ matrix.engine }}/source-sha.txt
+          git rev-parse HEAD:web > test-results/runtime-${{ matrix.engine }}/web-tree-sha.txt
+          node --version > test-results/runtime-${{ matrix.engine }}/node-version.txt
+          sha256sum package-lock.json dist/sw.js dist/shell-manifest.json public/runtime/orbit-core.wasm > test-results/runtime-${{ matrix.engine }}/build-sha256.txt
+      - name: Upload the selected runtime evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wut-runtime-${{ matrix.engine }}-${{ github.sha }}
+          path: |
+            web/test-results/runtime-${{ matrix.engine }}
+            web/test-results/runtime-launcher-${{ matrix.engine }}
+            web/test-results/session-lab-${{ matrix.engine }}
+            web/test-results/runtime-adaptive-${{ matrix.engine }}
+            web/test-results/runtime-adaptive-ui-${{ matrix.engine }}
+            web/test-results/session-lab-coexistence-${{ matrix.engine }}
+            evidence/platform-upgrade-plan.json
+            evidence/platform-upgrade-${{ matrix.engine }}
+          if-no-files-found: error
+          retention-days: 30
+
+  pwa-webkit:
+    name: PWA and local files on Linux WebKit
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: web
+    env:
+      WUT_PWA_COMPAT_ENGINES: webkit
+      WUT_PWA_COMPAT_EVIDENCE: ${{ github.workspace }}/web/test-results/pwa-webkit
+      WUT_TEST_WEBKIT: '1'
+      WUT_TEST_ENGINES: webkit
+      WUT_LOCAL_FILES_EVIDENCE: ${{ github.workspace }}/web/test-results/local-files-webkit
+      WUT_LOCAL_FILES_UI_EVIDENCE: ${{ github.workspace }}/web/test-results/local-files-ui-webkit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install locked web dependencies
+        run: npm ci
+      - name: Build the identical static app
+        run: npm run build
+      - name: Install actual Linux WebKit engine
+        run: npx playwright install --with-deps webkit
+      - name: Verify PWA compatibility in Linux WebKit, not physical Safari
+        run: npm run test:pwa-compat
+      - name: Verify local file transactions in Linux WebKit
+        run: npm run test:local-files
+      - name: Verify real local file UI and retained data in Linux WebKit
+        run: npm run test:local-files-ui
+      - name: Preserve source and build provenance
+        if: always()
+        run: |
+          mkdir -p test-results/pwa-webkit
+          git rev-parse HEAD > test-results/pwa-webkit/source-sha.txt
+          git rev-parse HEAD:web > test-results/pwa-webkit/web-tree-sha.txt
+          node --version > test-results/pwa-webkit/node-version.txt
+          npm --version > test-results/pwa-webkit/npm-version.txt
+          sha256sum package-lock.json dist/sw.js dist/shell-manifest.json > test-results/pwa-webkit/build-sha256.txt
+      - name: Upload Linux WebKit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wut-webkit-pwa-${{ github.sha }}
+          path: |
+            web/test-results/pwa-webkit
+            web/test-results/local-files-webkit
+            web/test-results/local-files-ui-webkit
+          if-no-files-found: error
+          retention-days: 30

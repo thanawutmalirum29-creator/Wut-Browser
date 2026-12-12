@@ -1,0 +1,722 @@
+{
+  "schema": 1,
+  "status": "failed",
+  "started": "2026-12-12T19:24:45.805Z",
+  "inputs": {
+    "src/runtime/main.ts": "a9b04215aa445e64773cf7b3b25e5b4d0db89c3150890f45c42d6b6f06e9b905",
+    "src/runtime/adaptive.ts": "1cd7a20e570ab7c4016792570bf056c31a4a842a51311855386f2e5c06c7507f",
+    "src/runtime/style.css": "6f83387154029b9e5e8bcd198bd3ea73d232d79239adb6fb0865407f0dc976ab",
+    "tests/runtime-adaptive-ui.mjs": "befa12a3bc94386579fa2b255047fa18973824bce9d144105daf39db6ab28ede",
+    "dist/shell-manifest.json": "78ac594fbf1fd3ac95bc6b62a16397fb3732d48fb60d3de6d0d419f40dbeb15c"
+  },
+  "shell": {
+    "schema": 1,
+    "build": "b8d8d5df3e8be268ac7de208",
+    "base": "/",
+    "assets": [
+      {
+        "path": "/assets/capability-worker-CSZ9B_br.js",
+        "integrity": "sha256-YvibE1hIcm2eqX05i28A5AfRv2p0HsTSXllV+ZvPrTo="
+      },
+      {
+        "path": "/assets/diagnostics-BjpsQLWo.js",
+        "integrity": "sha256-myeF6Ha+vTeKwyXRbK3rt1xZpMPMgatenXmAGc3E4Ao="
+      },
+      {
+        "path": "/assets/library-DbDgEzgI.css",
+        "integrity": "sha256-TW4ec7GNmeeVd8b2ov2/DcKdr/1Ak8t0qE360ocq04w="
+      },
+      {
+        "path": "/assets/library-HWyJQA_B.js",
+        "integrity": "sha256-Rdjw4oRviAIb+vhwWYvK0n5dK2wbIw5QZzxBIoFdgiA="
+      },
+      {
+        "path": "/assets/main-iVZZsX1t.js",
+        "integrity": "sha256-tAGkL41EsvW46yr8ipLdEGnKf5hv4Kjo6gtxJYz4zDc="
+      },
+      {
+        "path": "/assets/main-oJHQ7Rcs.css",
+        "integrity": "sha256-GeQvXu/HPIpoKL3ZGEl+hotue6bLKFo+HC4kyXM/LNk="
+      },
+      {
+        "path": "/assets/modulepreload-polyfill-P2Xu9kJm.js",
+        "integrity": "sha256-QYwgZIS4m2jvXwZyd4MeWD/JGTpiqt9N4mmsqusSqF8="
+      },
+      {
+        "path": "/assets/opfs-worker-BlzTAKnr.js",
+        "integrity": "sha256-GNK9CgJknQNrsbV6AACgkSNPtdM7s7l+3uN/ufFJvL8="
+      },
+      {
+        "path": "/assets/panel-BMS2HD6C.css",
+        "integrity": "sha256-N0DzZEIyd1QmJ/EGMOlq51NslG2/7JXhsNX3V4/t3ac="
+      },
+      {
+        "path": "/assets/panel-D_Seehka.js",
+        "integrity": "sha256-82+At1tme2hcF0qhDd4O+6R1YaStzzcXD8WmAGlR0z0="
+      },
+      {
+        "path": "/assets/pwa-C-hEpgHC.js",
+        "integrity": "sha256-JibljBn97wYqJF8kfV1gbKfjiBBbpbRpNUKxV86+yH0="
+      },
+      {
+        "path": "/assets/pwa-C48BFO3T.css",
+        "integrity": "sha256-PBg+lffsBp4Y411jCOUvDNTVBFUO/vOl8Li36GDPuas="
+      },
+      {
+        "path": "/assets/runtime-ZCSvJurP.css",
+        "integrity": "sha256-H18WjWWz/LvjTjCpQy2jOf/TJrnkdqDd3qq4ke/KU48="
+      },
+      {
+        "path": "/assets/runtime-mVCMF6ws.js",
+        "integrity": "sha256-/OmOIyQf+MUYjXwLduutRAvuHvHMetKSDpPBnTknFs0="
+      },
+      {
+        "path": "/assets/session-j9_zhPPj.js",
+        "integrity": "sha256-MRy97Eij72hHWDBw7y71bmBV6VixkNC1QlqJHGYc61k="
+      },
+      {
+        "path": "/assets/storage-DFtQk2Ei.js",
+        "integrity": "sha256-p1JOomeRDuO3f1ItUFlrDuy8epvQZ2fN4shkKUHhFB4="
+      },
+      {
+        "path": "/diagnostics/",
+        "integrity": "sha256-Sn/qoi5sFDPRBBryCfe1L1DtDCkqlgckbwHraqukkqM="
+      },
+      {
+        "path": "/icons/icon-192.png",
+        "integrity": "sha256-9kdylulAEocG5pBmosgdFgcZrdpIh4STsr2FnnK+x34="
+      },
+      {
+        "path": "/icons/icon-512.png",
+        "integrity": "sha256-cJGFSt+Mg6ilLqz83puevT+gFGfzzYelS2beGHkEZ4c="
+      },
+      {
+        "path": "/icons/icon-maskable-512.png",
+        "integrity": "sha256-eChpuocboGLj2hR+HO/IT/ko8w2/ZnL7+nScvA6GUA8="
+      },
+      {
+        "path": "/icons/icon.svg",
+        "integrity": "sha256-z+wYLdOxt7sCRTmiZcd0ygyXUCHMxtFjqu5VDFoPF3s="
+      },
+      {
+        "path": "/",
+        "integrity": "sha256-isiPXtM9lW+FmaKB80Sgt3QfKfI48Cl6RcCtHRNiFuM="
+      },
+      {
+        "path": "/lab/",
+        "integrity": "sha256-FXhIGfisLJM/vsMgrjA/879pnu1WDvCVgeRxGj4h0cg="
+      },
+      {
+        "path": "/lab/playground.js",
+        "integrity": "sha256-lPdD0i7/+rtty+co1vMWUtkKeuyMf0bSAYFfXfbLCsk="
+      },
+      {
+        "path": "/lab/style.css",
+        "integrity": "sha256-JBant4wcNzLgP4SZpocOkDpnc6Fzl0Sd93vFJ6IvipQ="
+      },
+      {
+        "path": "/manifest.webmanifest",
+        "integrity": "sha256-NFyMyg4iYDIsgIz8ZYjSeUtHV8Zpj4EU6uLpqAPhlXk="
+      },
+      {
+        "path": "/runtime/",
+        "integrity": "sha256-JARTMgQyEYFZkncKV/DWTgIB3RlqBG7qPk8NNQFbSUk="
+      },
+      {
+        "path": "/runtime/orbit-core.json",
+        "integrity": "sha256-wi2bmSH4TYcqAE3RQys3gdqvt+t3Ivh7YhJJD/eGRkA="
+      },
+      {
+        "path": "/runtime/orbit-core.wasm",
+        "integrity": "sha256-q6KsFiv/TjfrasOCGOe6uX/hZhov9BCBqFYRoBodcgk="
+      },
+      {
+        "path": "/runtime/orbit-worker.js",
+        "integrity": "sha256-ls6PUsoAIoM1XQSbxdm53Oo4YvpKjliw0c6oETlHwcg="
+      }
+    ]
+  },
+  "scope": "Built owned runtime UI with real Workers, WASM and Canvas drawing. Test-only wrapper records actual full-canvas fillRect calls without substituting return values, device hints, clocks or rAF. No physical iOS, total RAM, GPU duration, external game FPS or automatic-pressure product benchmark claim.",
+  "engines": [
+    {
+      "engine": "webkit",
+      "status": "failed",
+      "pageErrors": [],
+      "offOriginRequests": [],
+      "version": "26.5",
+      "battery": {
+        "elapsedMs": 2002,
+        "calls": [
+          {
+            "at": 514,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 595,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 675,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 756,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 836,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 917,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 997,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 1078,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 1158,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 1239,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 1319,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 1400,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 1480,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 1561,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 1641,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 1722,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 1803,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 1883,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 1963,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 2044,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 2124,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 2205,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 2285,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 2365,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 2446,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          }
+        ],
+        "count": 25,
+        "visible": true,
+        "budget": "Owned sample drawing target: 15/s · Live instances: 2 · rAF gap p90: 17.0 ms · Drawing calls p90: 0.0 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS."
+      },
+      "balanced": {
+        "elapsedMs": 2006,
+        "calls": [
+          {
+            "at": 2559,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 2607,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 2655,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 2704,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 2752,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 2800,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 2849,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 2897,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 2945,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 2993,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 3042,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 3090,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 3138,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 3186,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 3235,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 3283,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 3331,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 3379,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 3428,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 3476,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 3524,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 3572,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 3621,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 3669,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 3717,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 3765,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 3814,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 3862,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 3910,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 3958,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 4007,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 4055,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 4103,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 4151,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 4200,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 4248,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 4296,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 4344,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 4393,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 4441,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 4489,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          }
+        ],
+        "count": 41,
+        "visible": true,
+        "budget": "Owned sample drawing target: 30/s · Live instances: 2 · rAF gap p90: 16.0 ms · Drawing calls p90: 1.0 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS."
+      },
+      "performance": {
+        "elapsedMs": 2016,
+        "calls": [
+          {
+            "at": 4570,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 4602,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 4634,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 4666,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 4698,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 4730,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 4763,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 4779,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 4812,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 4828,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 4860,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 4893,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 4925,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 4957,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 4989,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 5021,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 5053,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 5086,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 5102,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 5119,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 5151,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 5183,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 5201,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 5233,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 5265,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 5300,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 5333,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 5369,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 5401,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 5435,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 5470,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 5502,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 5536,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 5569,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 5601,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 5634,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 5669,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 5703,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 5735,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 5767,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 5801,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 5835,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 5867,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 5901,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 5934,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 5968,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 6003,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 6019,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 6038,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 6057,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 6075,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 6092,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 6109,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 6127,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 6144,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 6162,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 6179,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 6197,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 6215,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 6232,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 6264,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 6298,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 6332,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 6365,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 6398,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 6431,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 6466,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 6500,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 6534,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          },
+          {
+            "at": 6566,
+            "game": "b275884a-8599-4a50-80b7-b63b6b2d2033"
+          }
+        ],
+        "count": 70,
+        "visible": true,
+        "budget": "Owned sample drawing target: 60/s · Live instances: 2 · rAF gap p90: 20.0 ms · Drawing calls p90: 1.0 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS."
+      },
+      "error": "AssertionError [ERR_ASSERTION]: budget readout leaves fullscreen geometry available to games\n\ntrue !== false\n\n    at equal (file:///home/runner/work/Wut-Browser/Wut-Browser/web/tests/runtime-adaptive-ui.mjs:21:53)\n    at file:///home/runner/work/Wut-Browser/Wut-Browser/web/tests/runtime-adaptive-ui.mjs:107:7",
+      "assertions": 31
+    }
+  ],
+  "origin": "http://127.0.0.1:43085",
+  "assertions": 32,
+  "finished": "2026-12-12T19:24:52.977Z"
+}

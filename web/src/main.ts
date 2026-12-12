@@ -1,0 +1,487 @@
+import './style.css';
+import './library/navigation.css';
+import './runtime-launcher.css';
+import { createLauncherStore, validateUrl } from './model';
+import { APP_VERSION, createPwaController } from './pwa';
+import { copy, type CopyKey, type Language } from './i18n';
+import type { DiagnosticController } from './diagnostics/panel';
+import type { LocalLibraryController } from './library';
+import { isOrbitSave } from './runtime/session';
+
+const REPO = 'https://github.com/thanawutmalirum29-creator/Wut-Browser';
+const store = createLauncherStore();
+const pwa = createPwaController();
+type Card = (typeof store.state.cards)[number];
+type View = 'home' | 'library' | 'localFiles' | 'history' | 'workspace' | 'settings' | 'diagnostics' | 'runtime';
+let view: View = 'home';
+let filter: 'all' | 'favorites' = 'all';
+let shown = 24;
+let dismissedUpdate = false;
+let cardsSignature = '';
+let historySignature = '';
+let toastTimer: ReturnType<typeof setTimeout> | undefined;
+let dragId: string | null = null;
+let lastFocus: HTMLElement | null = null;
+let diagnosticPanel: DiagnosticController | null = null;
+let localLibraryPanel: LocalLibraryController | null = null;
+let localLibraryLoading: Promise<void> | null = null;
+let ownedRuntime: HTMLIFrameElement | null = null;
+let dialogAction: ((form: FormData) => void | Promise<void>) | null = null;
+const panes = new Map<string, HTMLElement>();
+const darkQuery = matchMedia('(prefers-color-scheme: dark)');
+const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
+interface BatteryState extends EventTarget { level: number; charging: boolean }
+let battery: BatteryState | undefined;
+let batteryRequested = false;
+const t = (key: CopyKey): string => copy[(store.state.settings.lang || 'th') as Language][key];
+const esc = (value: unknown): string => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+const $ = <T extends HTMLElement = HTMLElement>(selector: string): T => {
+  const element = document.querySelector<T>(selector);
+  if (!element) throw new Error(`Missing UI element: ${selector}`);
+  return element;
+};
+const text = (key: CopyKey, tag = 'span', attrs = '') => `<${tag} data-i18n="${key}" ${attrs}>${esc(t(key))}</${tag}>`;
+const option = (value: string, key: CopyKey) => `<option value="${value}" data-i18n="${key}">${esc(t(key))}</option>`;
+const nav = (id: View, key: CopyKey, icon: string) => `<button class="nav-button" data-nav="${id}" aria-current="${id === 'home' ? 'page' : 'false'}"><span class="nav-symbol" aria-hidden="true">${icon}</span>${text(key)}</button>`;
+
+$('#app').innerHTML = `<div class="shell">
+  <aside class="rail" aria-label="Wut Browser">
+    <a class="brand" href="#home" data-home><span class="brand-mark" aria-hidden="true">W</span><span><strong>WUT</strong><small>BROWSER · WEB</small></span></a>
+    <nav aria-label="Main navigation">${nav('home', 'home', '⌂')}${nav('library', 'library', '▦')}${nav('localFiles', 'localFiles', '▤')}${nav('history', 'history', '◷')}${nav('workspace', 'workspace', '◫')}${nav('settings', 'settings', '⚙')}</nav>
+    <div class="rail-bottom"><small><span class="local-dot"></span>${text('local')}</small>${text('localHint', 'p', 'class="hint"')}</div>
+  </aside>
+  <div class="main-wrap">
+    <header class="topbar"><div><span class="eyebrow">WUT BROWSER <span class="mobile-brand">· WEB</span></span><div class="hint" id="section-name">${esc(t('home'))}</div></div>
+      <div class="top-actions"><span class="version">${esc(APP_VERSION)} · ${text('preview')}</span><button class="icon" id="theme-toggle" aria-label="${esc(t('theme'))}">◐</button><button class="icon" id="fullscreen" aria-label="${esc(t('fullscreen'))}">⛶</button><button id="install-top" class="quiet" hidden>${text('install')}</button></div>
+    </header>
+    <div class="update-banner" id="update-banner" role="status" hidden>${text('updateReady')}<div class="row"><button class="primary" data-update>${text('updateNow')}</button><button class="quiet" id="update-later">${text('later')}</button></div></div>
+    <main id="main" tabindex="-1">
+      <div id="storage-warning" class="notice warning" role="alert" hidden><strong data-i18n="storageBlocked"></strong>${text('storageExplain', 'p')}<p id="storage-error" class="error"></p></div>
+      <p id="offline-notice" class="notice warning" role="status" hidden data-i18n="offline"></p>
+      <section data-views="home">
+        <div class="hero">${text('heroTop', 'p', 'class="eyebrow"')}<h1>${text('heroA')}<br><span class="accent" data-i18n="heroB"></span></h1>${text('heroText', 'p')}</div>
+        <form id="address-form"><label class="sr-only" for="address" data-i18n="address"></label><div class="address-box"><span class="address-symbol" aria-hidden="true">⌕</span><input id="address" name="url" type="text" inputmode="url" autocomplete="url" spellcheck="false" maxlength="2048" placeholder="${esc(t('addressPlaceholder'))}"><button type="button" id="save-address" class="quiet">${text('save')}</button><button type="submit" class="primary">${text('open')}</button></div></form>
+        ${text('addressHint', 'p', 'class="hint"')}<p id="address-error" class="error" role="alert"></p>
+      </section>
+      <section data-views="home library" id="saved-section">
+        <div class="section-heading"><div>${text('yourSites', 'h2')}${text('yourSitesHint', 'p')}</div><button id="add-site">＋ ${text('add')}</button></div>
+        <div class="row filter-row"><button class="quiet" data-filter="all" aria-pressed="true">${text('all')}</button><button class="quiet" data-filter="favorites" aria-pressed="false">☆ ${text('favorites')}</button><small id="card-count"></small></div>
+        <div id="cards" class="cards"></div><div id="cards-empty" class="empty" hidden data-i18n="empty"></div><button id="show-more" class="quiet" hidden>${text('showMore')}</button>
+        <div class="notice"><strong data-i18n="externalTitle"></strong>${text('externalBody', 'p')}</div>
+      </section>
+      <section data-views="home"><div class="capabilities"><div class="capability"><span class="symbol" aria-hidden="true">◉</span>${text('deviceTitle', 'h3')}${text('deviceText', 'p')}</div><div class="capability"><span class="symbol" aria-hidden="true">↓</span>${text('installTitle', 'h3')}${text('installText', 'p')}</div><div class="capability"><span class="symbol" aria-hidden="true">◫</span>${text('splitTitle', 'h3')}${text('splitText', 'p')}</div></div></section>
+      <section data-views="home"><div class="panel owned-runtime-entry">${text('runtime', 'h2')}${text('runtimeIntro', 'p')}<button class="primary" id="open-owned-runtime">${text('runtimeOpen')}</button>${text('runtimeLimit', 'p', 'class="hint"')}</div></section>
+      <section data-views="history" hidden><div class="section-heading"><div>${text('history', 'h2')}${text('historyHint', 'p')}</div><button id="clear-history" class="quiet">${text('clearHistory')}</button></div><div class="panel"><ol id="history-list" class="history-list"></ol><p id="history-empty" class="empty" data-i18n="emptyHistory"></p></div></section>
+      <section data-views="workspace" hidden><div class="section-heading"><div>${text('workspace', 'h2')}${text('workspaceHint', 'p')}</div><div class="row"><button id="open-playground">${text('playground')}</button><button id="choose-pane" class="primary">${text('chooseSite')}</button></div></div><div class="notice">${text('embedBody', 'p')}</div><div class="workspace"><p id="workspace-empty" class="empty" data-i18n="workspaceEmpty"></p><div id="panes" class="panes"></div></div></section>
+      <section data-views="settings" hidden>
+        <div class="section-heading"><div>${text('settings', 'h2')}${text('settingsHint', 'p')}</div></div>
+        <div class="panel settings-grid"><div class="field"><label for="language" data-i18n="language"></label><select id="language"><option value="th">ไทย</option><option value="en">English</option></select></div><div class="field"><label for="theme" data-i18n="theme"></label><select id="theme">${option('system','system')}${option('dark','dark')}${option('light','light')}</select></div><div class="field"><label for="performance" data-i18n="performance"></label><select id="performance">${option('auto','auto')}${option('battery','batterySaver')}${option('balanced','balanced')}${option('performance','performanceMode')}</select>${text('performanceHint','small')}</div><div class="field"><label data-i18n="savedLabel"></label><p id="saved-count"></p>${text('noExternalControl','small')}</div></div>
+        <div class="panel">${text('capabilitiesTitle','h3')}<dl class="metrics"><div class="metric">${text('hardware','dt')}<dd id="metric-cores"></dd></div><div class="metric">${text('deviceMemory','dt')}<dd id="metric-memory"></dd></div><div class="metric">${text('visibility','dt')}<dd id="metric-visibility"></dd></div><div class="metric">${text('effects','dt')}<dd id="metric-effects"></dd></div><div class="metric">${text('battery','dt')}<dd id="metric-battery"></dd></div></dl>${text('performanceLimit','p','class="hint"')}</div>
+        <div class="panel" id="install-panel">${text('pwaTitle','h3')}<p id="install-context" role="status"></p><p id="install-reported" class="hint" hidden data-i18n="installReported"></p><p id="pwa-status" class="hint"></p><div class="row pwa-actions"><button id="install-settings" hidden>${text('install')}</button><button id="check-update">${text('checkUpdate')}</button><button data-update id="apply-update" hidden>${text('updateNow')}</button></div>${text('installUnknown','p','class="hint"')}<details id="apple-install-help"><summary data-i18n="appleInstallTitle"></summary><ol class="help-list"><li data-i18n="appleInstallOpen"></li><li data-i18n="appleInstallShare"></li><li data-i18n="appleInstallAdd"></li><li data-i18n="appleInstallWebApp"></li><li data-i18n="appleInstallLaunch"></li></ol>${text('appleInstallLimits','p','class="hint"')}<a href="https://support.apple.com/guide/iphone/iphea86e5236/ios" target="_blank" rel="noopener noreferrer" data-i18n="appleInstallSource"></a> · <a href="https://support.apple.com/guide/ipad/ipad8f1f7a29/ipados" target="_blank" rel="noopener noreferrer" data-i18n="appleInstallIpadSource"></a></details>${text('installGuide','p','class="hint"')}<p class="link-line"><button id="diagnostics-link" type="button" data-i18n="diagnostics"></button></p>${text('diagnosticsHint','p','class="hint"')}</div>
+        <div class="panel">${text('sessionTitle','h3')}${text('sessionBody','p','class="hint"')}<p class="link-line"><a href="${REPO}/tree/feature/web-edition/extensions/firefox-containers" target="_blank" rel="noopener noreferrer" data-i18n="extension"></a></p><p class="link-line"><a id="session-lab-link" href="/session-lab/" target="_blank" rel="noopener noreferrer" data-i18n="sessionLab"></a></p>${text('sessionLabHint','p','class="hint"')}</div>
+        <div class="panel"><div class="row"><button id="export-data">${text('export')}</button><button id="import-data">${text('import')}</button><input id="import-file" type="file" accept="application/json,.json" hidden></div>${text('importHint','p','class="hint"')}</div>
+        <div class="panel">${text('knownLimits','h3')}${text('limitsIntro','p','class="hint"')}<ul class="help-list"><li data-i18n="wolvesvilleLimit"></li><li data-i18n="mobileLimit"></li><li data-i18n="keyboard"></li></ul><div class="row"><a class="button" href="${REPO}/tree/feature/web-edition/web/docs" target="_blank" rel="noopener noreferrer" data-i18n="guide"></a><a class="button" href="${REPO}/releases" target="_blank" rel="noopener noreferrer" data-i18n="android"></a></div></div>
+      </section>
+      <section data-views="diagnostics" hidden><div id="diagnostic-panel"></div></section>
+      <section data-views="localFiles" hidden><div id="local-library-panel"></div></section>
+      <section data-views="runtime" hidden><div class="section-heading"><div>${text('runtime', 'h2')}${text('runtimeRetained', 'p')}</div></div><div id="owned-runtime-host"></div></section>
+      <footer>${text('footer')}<span><a href="${REPO}" target="_blank" rel="noopener noreferrer" data-i18n="source"></a> · ${text('footerScope')}</span></footer>
+    </main>
+  </div></div><button class="float-controls icon" id="float-top" aria-label="${esc(t('toTop'))}" hidden>↑</button><div id="toast" class="toast" role="status" hidden></div><dialog id="dialog"><form id="dialog-form"></form></dialog>`;
+
+function toast(message: string): void {
+  clearTimeout(toastTimer);
+  $('#toast').textContent = message;
+  $('#toast').hidden = false;
+  toastTimer = setTimeout(() => { $('#toast').hidden = true; }, 4500);
+}
+
+async function commit(action: () => Promise<unknown>, success?: CopyKey): Promise<void> {
+  try { await action(); if (success) toast(t(success)); }
+  catch (error) { toast(`${t('storageProblem')}: ${error instanceof Error ? error.message : String(error)}`); render(); }
+}
+
+function navigate(next: View): void {
+  view = next;
+  document.querySelectorAll<HTMLElement>('[data-views]').forEach(el => { el.hidden = !el.dataset.views!.split(' ').includes(view); });
+  document.querySelectorAll<HTMLElement>('[data-nav]').forEach(el => el.setAttribute('aria-current', el.dataset.nav === view ? 'page' : 'false'));
+  $('#section-name').textContent = t(view);
+  $('#float-top').hidden = view !== 'workspace';
+  if (view === 'settings') void readBattery();
+  if (view === 'runtime') showOwnedRuntime();
+  if (view === 'localFiles') void showLocalLibrary(); else localLibraryPanel?.hide();
+  render();
+}
+
+function showOwnedRuntime(): void {
+  if (ownedRuntime) return;
+  const frame = document.createElement('iframe');
+  frame.id = 'owned-runtime'; frame.className = 'owned-runtime-frame';
+  frame.title = 'Wut Orbit Catch'; frame.referrerPolicy = 'no-referrer';
+  frame.sandbox.add('allow-scripts', 'allow-same-origin', 'allow-downloads', 'allow-modals');
+  frame.allow = 'fullscreen; autoplay';
+  frame.src = new URL(`/runtime/?lang=${store.state.settings.lang}&embedded=1`, location.origin).href;
+  $('#owned-runtime-host').append(frame); ownedRuntime = frame;
+}
+
+window.addEventListener('message', event => {
+  if (event.origin !== location.origin || event.source !== ownedRuntime?.contentWindow) return;
+  if (event.data?.schema === 1 && event.data.type === 'wut-owned-runtime-return') navigate('home');
+  if (event.data?.schema !== 1 || event.data.type !== 'wut-owned-runtime-export') return;
+  const requestId: unknown = event.data.requestId;
+  if (typeof requestId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(requestId)) return;
+  let prepared = false;
+  try {
+    const value: unknown = event.data.save;
+    if (!isOrbitSave(value)) throw new Error('invalid-owned-save');
+    // Copy bounded numeric fields only. Never relay paths, URLs, scripts or arbitrary files.
+    const save = { schema: 1, runtime: 'wut-orbit-v1', x: value.x, y: value.y, vx: value.vx, vy: value.vy,
+      score: value.score, misses: value.misses, elapsedSeconds: value.elapsedSeconds };
+    const bytes = new TextEncoder().encode(JSON.stringify(save, null, 2) + '\n');
+    if (bytes.byteLength > 16_384) throw new Error('owned-save-too-large');
+    const href = URL.createObjectURL(new Blob([bytes], { type: 'application/json' }));
+    const link = document.createElement('a'); link.href = href; link.download = 'wut-orbit-save.json';
+    document.body.append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(href), 30_000); prepared = true;
+  } catch { /* Reply reports preparation failure; it never claims that a download completed. */ }
+  ownedRuntime?.contentWindow?.postMessage({ schema: 1, type: 'wut-owned-runtime-export-result', requestId, prepared }, location.origin);
+});
+
+async function showLocalLibrary(): Promise<void> {
+  if (!localLibraryPanel && !localLibraryLoading) {
+    localLibraryLoading = (async () => {
+      const { mountLocalLibrary } = await import('./library');
+      localLibraryPanel = mountLocalLibrary($('#local-library-panel'), { language: store.state.settings.lang, onClose: () => navigate('home') });
+      if (view !== 'localFiles') localLibraryPanel.hide();
+      await localLibraryPanel.ready;
+    })().finally(() => { localLibraryLoading = null; });
+  }
+  try { await localLibraryLoading; if (view === 'localFiles') localLibraryPanel?.show(); }
+  catch { toast(t('localFilesUnavailable')); }
+}
+
+function userUrl(input: string): string {
+  if (/[\u0000-\u001f\u007f\\]/.test(input)) throw new Error('Invalid URL characters');
+  const value = input.trim();
+  return validateUrl(/^([a-z][a-z0-9+.-]*:|\/\/)/i.test(value) ? value : `https://${value}`);
+}
+
+function readAddress(): string | null {
+  try { const url = userUrl($<HTMLInputElement>('#address').value); $('#address-error').textContent = ''; return url; }
+  catch { $('#address-error').textContent = t('invalidUrl'); $<HTMLInputElement>('#address').focus(); return null; }
+}
+
+function record(url: string, name: string, cardId?: string): void {
+  void commit(() => store.recordLaunchAttempt({ cardId: cardId ?? null, name, url }));
+}
+
+function openAddress(): void {
+  const url = readAddress();
+  if (!url) return;
+  // This is a user-gesture request, not evidence that a popup or remote page loaded.
+  window.open(url, '_blank', 'noopener,noreferrer');
+  record(url, new URL(url).hostname);
+}
+
+function showDialog(title: string, content: string, action: (data: FormData) => void | Promise<void>, confirmLabel: string): void {
+  const dialog = $<HTMLDialogElement>('#dialog');
+  if (dialog.open) dialog.close();
+  lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  dialogAction = action;
+  $('#dialog-form').innerHTML = `<h2 id="dialog-title">${esc(title)}</h2>${content}<div class="dialog-actions"><button type="button" data-cancel>${esc(t('cancel'))}</button><button type="submit" class="primary">${esc(confirmLabel)}</button></div>`;
+  dialog.setAttribute('aria-labelledby', 'dialog-title');
+  dialog.showModal();
+}
+
+function confirmAction(title: string, message: string, action: () => void | Promise<void>, label = t('confirm')): void {
+  showDialog(title, `<p>${esc(message)}</p>`, action, label);
+}
+
+function editCard(card?: Card, initialUrl = ''): void {
+  const url = card?.url ?? initialUrl;
+  showDialog(t(card ? 'edit' : 'add'), `<div class="field"><label for="site-name">${esc(t('name'))}</label><input id="site-name" name="name" value="${esc(card?.name ?? '')}" maxlength="100" autocomplete="off"></div><div class="field"><label for="site-url">${esc(t('url'))}</label><input id="site-url" name="url" type="text" inputmode="url" required maxlength="2048" value="${esc(url)}" spellcheck="false"></div>`, async data => {
+    let safe: string;
+    try { safe = userUrl(String(data.get('url') ?? '')); } catch { toast(t('invalidUrl')); return; }
+    const name = String(data.get('name') ?? '').trim() || new URL(safe).hostname;
+    await commit(() => card ? store.updateCard(card.id, { name, url: safe }) : store.addCard({ name, url: safe }), 'saved');
+  }, t('save'));
+}
+
+function cardButton(action: string, id: string, key: CopyKey, symbol: string, pressed?: boolean, disabled = false): string {
+  return `<button data-card-action="${action}" data-card-id="${esc(id)}" aria-label="${esc(t(key))}" title="${esc(t(key))}" ${pressed === undefined ? '' : `aria-pressed="${pressed}"`} ${disabled ? 'disabled' : ''}>${symbol}</button>`;
+}
+
+function orderedCards(): Card[] {
+  return [...store.state.cards.filter(c => c.pinned), ...store.state.cards.filter(c => !c.pinned)].filter(c => filter !== 'favorites' || c.favorite);
+}
+
+function cardMarkup(card: Card, index: number, total: number): string {
+  const blocked = store.status !== 'ready';
+  const peers = store.state.cards.filter(c => c.pinned === card.pinned);
+  index = peers.findIndex(c => c.id === card.id);
+  total = peers.length;
+  const mark = card.name.trim().slice(0, 1).toLocaleUpperCase();
+  return `<article class="card" draggable="${!blocked}" data-card-id="${esc(card.id)}"><div class="card-header"><span class="site-mark" aria-hidden="true">${esc(mark)}</span><div class="card-tags">${card.pinned ? `<span class="card-tag">${esc(t('pinned'))}</span>` : ''}${card.favorite ? '<span class="card-tag" aria-hidden="true">★</span>' : ''}</div></div><h3>${esc(card.name)}</h3><p class="card-url" title="${esc(card.url)}">${esc(card.url)}</p><a class="button primary" href="${esc(card.url)}" target="_blank" rel="noopener noreferrer" data-launch="${esc(card.id)}">${esc(t('open'))}</a><div class="card-tools">${cardButton('favorite',card.id,card.favorite?'unfavorite':'favorite',card.favorite?'★':'☆',card.favorite,blocked)}${cardButton('pin',card.id,card.pinned?'unpin':'pin','⌖',card.pinned,blocked)}${cardButton('embed',card.id,'embed','◫')}${cardButton('edit',card.id,'edit','✎',undefined,blocked)}${cardButton('up',card.id,'up','↑',undefined,blocked||index===0)}${cardButton('down',card.id,'down','↓',undefined,blocked||index===total-1)}${cardButton('remove',card.id,'remove','×',undefined,blocked)}</div></article>`;
+}
+
+function formatTime(value: string | number): string {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? '' : new Intl.DateTimeFormat(store.state.settings.lang, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+}
+
+function renderCards(): void {
+  const cards = orderedCards();
+  const signature = JSON.stringify([cards, store.status, store.state.settings.lang, filter, shown]);
+  if (signature !== cardsSignature) {
+    const active = document.activeElement as HTMLElement | null;
+    const focusedCardId = active?.dataset.cardId;
+    const focusedAction = active?.dataset.cardAction;
+    $('#cards').innerHTML = cards.slice(0, shown).map((c,i) => cardMarkup(c,i,cards.length)).join('');
+    cardsSignature = signature;
+    if (focusedCardId && focusedAction) {
+      const replacement = Array.from(document.querySelectorAll<HTMLElement>('[data-card-action]')).find(el => el.dataset.cardId === focusedCardId && el.dataset.cardAction === focusedAction);
+      replacement?.focus({ preventScroll: true });
+    }
+  }
+  $('#cards-empty').hidden = cards.length > 0;
+  $('#show-more').hidden = cards.length <= shown;
+  $('#card-count').textContent = `${cards.length} ${t('savedLabel')}`;
+  $('#saved-count').textContent = String(store.state.cards.length);
+  document.querySelectorAll('[data-filter]').forEach(el => el.setAttribute('aria-pressed', (el as HTMLElement).dataset.filter === filter ? 'true' : 'false'));
+}
+
+function renderHistory(): void {
+  const signature = JSON.stringify([store.state.history, store.state.settings.lang]);
+  if (signature !== historySignature) {
+    $('#history-list').innerHTML = [...store.state.history].sort((a,b) => Number(new Date(b.attemptedAt)) - Number(new Date(a.attemptedAt))).slice(0,100).map(h => `<li class="history-item"><div><a href="${esc(h.url)}" target="_blank" rel="noopener noreferrer" data-history-url="${esc(h.url)}" data-history-name="${esc(h.name)}">${esc(h.name)}</a><small>${esc(h.url)}</small></div><small>${esc(t('launchAttempt'))}<br>${esc(formatTime(h.attemptedAt))}</small></li>`).join('');
+    historySignature = signature;
+  }
+  $('#history-empty').hidden = store.state.history.length > 0;
+}
+
+function reducedEffects(): boolean {
+  const mode = store.state.settings.performance;
+  const memory = (navigator as Navigator & {deviceMemory?: number}).deviceMemory;
+  return motionQuery.matches || document.hidden || mode === 'battery' || (mode === 'auto' && ((memory !== undefined && memory <= 4) || (battery !== undefined && !battery.charging && battery.level <= .2)));
+}
+
+function applyPresentation(): void {
+  const { theme, lang } = store.state.settings;
+  const resolved = theme === 'system' ? (darkQuery.matches ? 'dark' : 'light') : theme;
+  document.documentElement.dataset.theme = resolved;
+  document.documentElement.dataset.reduced = String(reducedEffects());
+  document.documentElement.dataset.visible = String(!document.hidden);
+  document.documentElement.lang = lang;
+  diagnosticPanel?.setLanguage(lang);
+  localLibraryPanel?.setLanguage(lang);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', resolved === 'dark' ? '#101118' : '#f4f3fa');
+  document.querySelectorAll<HTMLElement>('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n as CopyKey); });
+  $<HTMLInputElement>('#address').placeholder = t('addressPlaceholder');
+  $('#section-name').textContent = t(view);
+  $('#theme-toggle').setAttribute('aria-label', t('theme'));
+  $('#fullscreen').setAttribute('aria-label', t(document.fullscreenElement ? 'exitFullscreen' : 'fullscreen'));
+  $('#float-top').setAttribute('aria-label', t('toTop'));
+  $<HTMLSelectElement>('#language').value = lang;
+  $<HTMLSelectElement>('#theme').value = theme;
+  $<HTMLSelectElement>('#performance').value = store.state.settings.performance;
+  const fullscreen = $<HTMLButtonElement>('#fullscreen');
+  fullscreen.disabled = !document.fullscreenEnabled;
+  fullscreen.title = t(document.fullscreenEnabled ? 'fullscreen' : 'fullscreenUnavailable');
+  panes.forEach(pane => {
+    pane.querySelector<HTMLElement>('[data-pane-note]')!.textContent = t(pane.dataset.owned === 'true' ? 'embedOwn' : 'embedUnknown');
+    pane.querySelector<HTMLElement>('[data-close-pane]')!.setAttribute('aria-label', t('closePane'));
+  });
+}
+
+function renderMetrics(): void {
+  const memory = (navigator as Navigator & {deviceMemory?: number}).deviceMemory;
+  $('#metric-cores').textContent = typeof navigator.hardwareConcurrency === 'number' ? String(navigator.hardwareConcurrency) : t('unavailable');
+  $('#metric-memory').textContent = typeof memory === 'number' ? `≈ ${memory} GiB` : t('unavailable');
+  $('#metric-visibility').textContent = t(document.hidden ? 'hidden' : 'visible');
+  $('#metric-effects').textContent = t(reducedEffects() ? 'reduced' : 'normal');
+  $('#metric-battery').textContent = battery ? `${Math.round(battery.level * 100)}%${battery.charging ? ` · ${t('charging')}` : ''}` : t('unavailable');
+}
+
+async function readBattery(): Promise<void> {
+  if (batteryRequested) return;
+  batteryRequested = true;
+  const n = navigator as Navigator & {getBattery?: () => Promise<BatteryState>};
+  if (!n.getBattery) return;
+  try {
+    battery = await n.getBattery();
+    for (const event of ['levelchange','chargingchange']) battery.addEventListener(event, () => { applyPresentation(); renderMetrics(); });
+    applyPresentation(); renderMetrics();
+  } catch { /* Optional browser capability remains unavailable. */ }
+}
+
+function renderPwa(): void {
+  const s = pwa.state;
+  $('#install-top').hidden = !s.installAvailable || s.context.runningAsApp || s.installationReported;
+  $('#install-settings').hidden = !s.installAvailable || s.context.runningAsApp || s.installationReported;
+  $('#update-banner').hidden = !s.updateAvailable || dismissedUpdate;
+  $('#apply-update').hidden = !s.updateAvailable;
+  $('#install-context').textContent = t(s.context.runningAsApp ? 'installContextApp' : s.context.fullscreenElement || s.context.displayMode === 'fullscreen' ? 'installContextFullscreen' : s.context.displayMode === 'browser' ? 'installContextBrowser' : 'installContextUnknown');
+  $('#install-reported').hidden = !s.installationReported;
+  $('#pwa-status').textContent = [s.offlineReady ? t('offlineReady') : t(s.supported ? 'offlinePreparing' : 'offlineUnavailable'), s.error ?? ''].filter(Boolean).join(' · ');
+  $<HTMLButtonElement>('#check-update').disabled = !s.supported;
+}
+
+function render(): void {
+  applyPresentation(); renderCards(); renderHistory(); renderMetrics(); renderPwa();
+  $('#storage-warning').hidden = store.status !== 'blocked';
+  $('#storage-error').textContent = store.error?.message ?? '';
+  $('#offline-notice').hidden = navigator.onLine;
+  for (const selector of ['#add-site','#save-address','#language','#theme','#performance','#import-data','#export-data','#clear-history']) {
+    ($<HTMLButtonElement | HTMLSelectElement>(selector)).disabled = store.status !== 'ready';
+  }
+  $('#workspace-empty').hidden = panes.size > 0;
+}
+
+function requestPane(url: string, name: string, owned = false): void {
+  if (panes.size >= 2) { toast(t('maxPanes')); navigate('workspace'); return; }
+  if (owned) { addPane(url,name,true); return; }
+  // Production CSP permits only HTTPS third-party frames. Do not offer an action
+  // that is guaranteed to be blocked, even when the launcher is served on loopback.
+  if (new URL(url).origin !== location.origin && new URL(url).protocol !== 'https:') { toast(t('embedHttps')); return; }
+  confirmAction(t('embedTitle'),t('embedBody'), () => addPane(url,name,false), t('embedConfirm'));
+}
+
+function addPane(url: string, name: string, owned: boolean): void {
+  if (panes.size >= 2) { toast(t('maxPanes')); return; }
+  const id = crypto.randomUUID();
+  const pane = document.createElement('article');
+  pane.className = 'pane'; pane.dataset.owned = String(owned);
+  pane.innerHTML = `<div class="pane-head"><div class="pane-label"><strong>${esc(name)}</strong><small title="${esc(url)}">${esc(url)}</small></div><a class="button icon" href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-pane-url="${esc(url)}" aria-label="${esc(t('open'))}" title="${esc(t('open'))}">↗</a><button class="icon" data-close-pane="${id}" aria-label="${esc(t('closePane'))}">×</button></div><p class="pane-note" data-pane-note>${esc(t(owned?'embedOwn':'embedUnknown'))}</p>`;
+  const frame = document.createElement('iframe');
+  frame.title = name;
+  frame.referrerPolicy = 'no-referrer';
+  frame.sandbox.add('allow-scripts','allow-same-origin','allow-forms','allow-popups','allow-popups-to-escape-sandbox','allow-downloads','allow-modals');
+  frame.allow = 'fullscreen; autoplay';
+  frame.src = url;
+  pane.querySelector('.pane-head')!.after(frame);
+  $('#panes').append(pane); panes.set(id,pane);
+  // Never replace these iframe nodes during card/settings/history renders.
+  navigate('workspace');
+}
+
+function choosePane(): void {
+  if (panes.size >= 2) { toast(t('maxPanes')); return; }
+  const cards = orderedCards();
+  showDialog(t('chooseSite'), `<div class="field"><label for="pane-site">${esc(t('savedLabel'))}</label><select name="card" id="pane-site" required>${cards.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></div>`, data => {
+    const card = store.state.cards.find(c=>c.id===data.get('card'));
+    if(card) requestPane(card.url,card.name);
+  },t('embed'));
+}
+
+function requestUpdate(): void {
+  confirmAction(t('updateReady'),t('updateBody'), async () => {
+    // Updates may contain the reader for a newer schema. Never require an old
+    // store instance to read or rewrite incompatible data before updating code.
+    try { if (await pwa.activateUpdate()) location.reload(); else toast(t('noUpdate')); }
+    catch { toast(t('updateFailed')); }
+  },t('updateNow'));
+}
+
+async function reorderTo(dragged: string, target: string): Promise<void> {
+  const source = store.state.cards.find(c=>c.id===dragged);
+  const dest = store.state.cards.find(c=>c.id===target);
+  if(!source || !dest || source.pinned !== dest.pinned) return;
+  // Explicit user reordering; each committed step rereads the latest transaction state.
+  for(let n=0;n<store.state.cards.length;n++) {
+    const ids = store.state.cards.filter(c=>c.pinned===source.pinned).map(c=>c.id);
+    const from=ids.indexOf(dragged), to=ids.indexOf(target);
+    if(from<0||to<0||from===to) break;
+    await store.moveCard(dragged,from<to?'down':'up');
+    if(Math.abs(from-to)===1) break;
+  }
+}
+
+document.addEventListener('click', event => {
+  const element = event.target instanceof Element ? event.target : null;
+  if (!element) return;
+  const button = element.closest<HTMLElement>('[data-nav],[data-card-action],[data-filter],[data-launch],[data-history-url],[data-close-pane],[data-pane-url],[data-update],[data-home],[data-cancel]');
+  if(!button) return;
+  if(button.dataset.nav) { navigate(button.dataset.nav as View); return; }
+  if(button.hasAttribute('data-home')) { event.preventDefault(); navigate('home'); return; }
+  if(button.dataset.filter) { filter=button.dataset.filter as typeof filter; renderCards(); return; }
+  if(button.hasAttribute('data-cancel')) { $<HTMLDialogElement>('#dialog').close(); return; }
+  if(button.hasAttribute('data-update')) { requestUpdate(); return; }
+  if(button.dataset.launch) { const c=store.state.cards.find(c=>c.id===button.dataset.launch); if(c) record(c.url,c.name,c.id); return; }
+  if(button.dataset.historyUrl) { record(button.dataset.historyUrl,button.dataset.historyName||new URL(button.dataset.historyUrl).hostname); return; }
+  if(button.dataset.paneUrl) { record(button.dataset.paneUrl,new URL(button.dataset.paneUrl).hostname); return; }
+  if(button.dataset.closePane) {
+    const id=button.dataset.closePane;
+    confirmAction(t('closePane'),t('closePaneBody'),()=>{panes.get(id)?.remove(); panes.delete(id); render();},t('closePane')); return;
+  }
+  const c=store.state.cards.find(c=>c.id===button.dataset.cardId);
+  if(!c) return;
+  switch(button.dataset.cardAction) {
+    case 'pin': void commit(()=>store.updateCard(c.id,{pinned:!c.pinned})); break;
+    case 'favorite': void commit(()=>store.updateCard(c.id,{favorite:!c.favorite})); break;
+    case 'edit': editCard(c); break;
+    case 'remove': confirmAction(t('remove'),t('removeBody'),()=>commit(()=>store.removeCard(c.id),'removed'),t('remove')); break;
+    case 'up': case 'down': void commit(()=>store.moveCard(c.id,button.dataset.cardAction as 'up'|'down')); break;
+    case 'embed': requestPane(c.url,c.name); break;
+  }
+});
+
+$('#cards').addEventListener('dragstart', event => { const e=event as DragEvent; const c=(e.target as Element).closest<HTMLElement>('.card'); if(c && store.status==='ready') {dragId=c.dataset.cardId!;e.dataTransfer?.setData('text/plain',dragId);c.classList.add('dragging');} });
+$('#cards').addEventListener('dragover', event => { if(dragId) event.preventDefault(); });
+$('#cards').addEventListener('drop', event => { event.preventDefault();const target=(event.target as Element).closest<HTMLElement>('.card')?.dataset.cardId; if(dragId&&target&&dragId!==target) void commit(()=>reorderTo(dragId!,target));dragId=null; });
+$('#cards').addEventListener('dragend',()=>{dragId=null;document.querySelectorAll('.dragging').forEach(e=>e.classList.remove('dragging'));});
+$('#address-form').addEventListener('submit',event=>{event.preventDefault();openAddress();});
+$('#save-address').addEventListener('click',()=>{const url=readAddress();if(url)editCard(undefined,url);});
+$('#add-site').addEventListener('click',()=>editCard());
+$('#show-more').addEventListener('click',()=>{shown+=24;renderCards();});
+$('#clear-history').addEventListener('click',()=>confirmAction(t('clearHistory'),t('clearHistoryBody'),()=>commit(()=>store.clearHistory()),t('clearHistory')));
+$('#theme-toggle').addEventListener('click',()=>void commit(()=>store.updateSettings({theme:document.documentElement.dataset.theme==='dark'?'light':'dark'})));
+$('#language').addEventListener('change',event=>void commit(()=>store.updateSettings({lang:(event.target as HTMLSelectElement).value as Language})));
+$('#theme').addEventListener('change',event=>void commit(()=>store.updateSettings({theme:(event.target as HTMLSelectElement).value as 'system'|'dark'|'light'})));
+$('#performance').addEventListener('change',event=>{
+  const mode=(event.target as HTMLSelectElement).value as 'auto'|'battery'|'balanced'|'performance';
+  shown=mode==='battery'?8:mode==='performance'?48:mode==='auto'&&reducedEffects()?16:24;
+  void commit(()=>store.updateSettings({performance:mode}));
+});
+$('#open-playground').addEventListener('click',()=>requestPane(new URL(`/lab/?pane=${panes.size+1}`,location.origin).href,'Wut Playground',true));
+$('#open-owned-runtime').addEventListener('click',()=>navigate('runtime'));
+$('#choose-pane').addEventListener('click',choosePane);
+$('#float-top').addEventListener('click',()=>window.scrollTo({top:0,behavior:reducedEffects()?'instant':'smooth'}));
+$('#fullscreen').addEventListener('click',()=>{const action=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();void action.catch(()=>toast(t('fullscreenFailed')));});
+document.addEventListener('fullscreenchange',applyPresentation);
+$('#update-later').addEventListener('click',()=>{dismissedUpdate=true;renderPwa();});
+$('#check-update').addEventListener('click',async()=>{toast(t('checkingUpdate'));try{await pwa.checkForUpdate();dismissedUpdate=false;renderPwa();toast(t(pwa.state.updateAvailable?'updateReady':'noUpdate'));}catch{toast(t('updateFailed'));}});
+$('#diagnostics-link').addEventListener('click', async () => {
+  const button = $<HTMLButtonElement>('#diagnostics-link');
+  if (button.disabled) return;
+  button.disabled = true;
+  try {
+    if (!diagnosticPanel) {
+      const { mountDiagnostics } = await import('./diagnostics/panel');
+      diagnosticPanel = mountDiagnostics($('#diagnostic-panel'), { language: store.state.settings.lang, onClose: () => navigate('settings') });
+    }
+    navigate('diagnostics');
+  } catch { toast(t('diagnosticsUnavailable')); }
+  finally { button.disabled = false; }
+});
+for(const selector of ['#install-top','#install-settings']) $(selector).addEventListener('click',async()=>{try{toast(t(await pwa.requestInstall()?'installAccepted':'installDeclined'));}catch{toast(t('offlineUnavailable'));}});
+$('#export-data').addEventListener('click',async()=>{
+  try { const data=await store.exportData(); const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const href=URL.createObjectURL(blob);const a=document.createElement('a');a.href=href;a.download=`wut-launcher-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(href),1000); }
+  catch {toast(t('storageProblem'));}
+});
+$('#import-data').addEventListener('click',()=>$<HTMLInputElement>('#import-file').click());
+$('#import-file').addEventListener('change',async()=>{
+  const input=$<HTMLInputElement>('#import-file');const file=input.files?.[0]; input.value=''; if(!file)return;
+  try { if(file.size>2_000_000)throw new Error('size');const data:unknown=JSON.parse(await file.text());confirmAction(t('import'),t('importConfirm'),()=>commit(()=>store.importData(data),'imported')); }
+  catch{toast(t('importInvalid'));}
+});
+$('#dialog-form').addEventListener('submit',event=>{event.preventDefault();const action=dialogAction;const data=new FormData($<HTMLFormElement>('#dialog-form'));$<HTMLDialogElement>('#dialog').close();if(action)void Promise.resolve(action(data)).catch(()=>toast(t('storageProblem')));});
+$('#dialog').addEventListener('click',event=>{if(event.target===$('#dialog')){const rect=$('#dialog').getBoundingClientRect();const e=event as MouseEvent;if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)$<HTMLDialogElement>('#dialog').close();}});
+$('#dialog').addEventListener('close',()=>{if($<HTMLDialogElement>('#dialog').open)return;dialogAction=null;lastFocus?.focus({preventScroll:true});});
+document.addEventListener('keydown',event=>{if(event.key==='/'&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&!$<HTMLDialogElement>('#dialog').open && !(event.target instanceof HTMLInputElement) && !(event.target instanceof HTMLTextAreaElement) && !(event.target instanceof HTMLSelectElement)){event.preventDefault();navigate('home');$('#address').focus();}});
+document.addEventListener('visibilitychange',()=>{applyPresentation();renderMetrics();});
+for(const event of ['online','offline'])window.addEventListener(event,render);
+darkQuery.addEventListener('change',applyPresentation);motionQuery.addEventListener('change',()=>{applyPresentation();renderMetrics();});
+store.subscribe(render);pwa.subscribe(renderPwa);
+void store.ready.then(()=>{shown=store.state.settings.performance==='battery'?8:store.state.settings.performance==='performance'?48:reducedEffects()?16:24;render();});
+void pwa.ready.then(renderPwa).catch(()=>renderPwa());
+render();

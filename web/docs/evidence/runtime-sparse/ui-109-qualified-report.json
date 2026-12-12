@@ -1,0 +1,2264 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "started": "2026-12-12T19:32:25.462Z",
+  "inputs": {
+    "src/runtime/main.ts": "a9b04215aa445e64773cf7b3b25e5b4d0db89c3150890f45c42d6b6f06e9b905",
+    "src/runtime/adaptive.ts": "1cd7a20e570ab7c4016792570bf056c31a4a842a51311855386f2e5c06c7507f",
+    "src/runtime/style.css": "6f83387154029b9e5e8bcd198bd3ea73d232d79239adb6fb0865407f0dc976ab",
+    "tests/runtime-adaptive-ui.mjs": "d9ceeca9b6baa3462af097ada82043926d07302298e42013464a42aacb97c276",
+    "dist/shell-manifest.json": "78ac594fbf1fd3ac95bc6b62a16397fb3732d48fb60d3de6d0d419f40dbeb15c"
+  },
+  "shell": {
+    "schema": 1,
+    "build": "b8d8d5df3e8be268ac7de208",
+    "base": "/",
+    "assets": [
+      {
+        "path": "/assets/capability-worker-CSZ9B_br.js",
+        "integrity": "sha256-YvibE1hIcm2eqX05i28A5AfRv2p0HsTSXllV+ZvPrTo="
+      },
+      {
+        "path": "/assets/diagnostics-BjpsQLWo.js",
+        "integrity": "sha256-myeF6Ha+vTeKwyXRbK3rt1xZpMPMgatenXmAGc3E4Ao="
+      },
+      {
+        "path": "/assets/library-DbDgEzgI.css",
+        "integrity": "sha256-TW4ec7GNmeeVd8b2ov2/DcKdr/1Ak8t0qE360ocq04w="
+      },
+      {
+        "path": "/assets/library-HWyJQA_B.js",
+        "integrity": "sha256-Rdjw4oRviAIb+vhwWYvK0n5dK2wbIw5QZzxBIoFdgiA="
+      },
+      {
+        "path": "/assets/main-iVZZsX1t.js",
+        "integrity": "sha256-tAGkL41EsvW46yr8ipLdEGnKf5hv4Kjo6gtxJYz4zDc="
+      },
+      {
+        "path": "/assets/main-oJHQ7Rcs.css",
+        "integrity": "sha256-GeQvXu/HPIpoKL3ZGEl+hotue6bLKFo+HC4kyXM/LNk="
+      },
+      {
+        "path": "/assets/modulepreload-polyfill-P2Xu9kJm.js",
+        "integrity": "sha256-QYwgZIS4m2jvXwZyd4MeWD/JGTpiqt9N4mmsqusSqF8="
+      },
+      {
+        "path": "/assets/opfs-worker-BlzTAKnr.js",
+        "integrity": "sha256-GNK9CgJknQNrsbV6AACgkSNPtdM7s7l+3uN/ufFJvL8="
+      },
+      {
+        "path": "/assets/panel-BMS2HD6C.css",
+        "integrity": "sha256-N0DzZEIyd1QmJ/EGMOlq51NslG2/7JXhsNX3V4/t3ac="
+      },
+      {
+        "path": "/assets/panel-D_Seehka.js",
+        "integrity": "sha256-82+At1tme2hcF0qhDd4O+6R1YaStzzcXD8WmAGlR0z0="
+      },
+      {
+        "path": "/assets/pwa-C-hEpgHC.js",
+        "integrity": "sha256-JibljBn97wYqJF8kfV1gbKfjiBBbpbRpNUKxV86+yH0="
+      },
+      {
+        "path": "/assets/pwa-C48BFO3T.css",
+        "integrity": "sha256-PBg+lffsBp4Y411jCOUvDNTVBFUO/vOl8Li36GDPuas="
+      },
+      {
+        "path": "/assets/runtime-ZCSvJurP.css",
+        "integrity": "sha256-H18WjWWz/LvjTjCpQy2jOf/TJrnkdqDd3qq4ke/KU48="
+      },
+      {
+        "path": "/assets/runtime-mVCMF6ws.js",
+        "integrity": "sha256-/OmOIyQf+MUYjXwLduutRAvuHvHMetKSDpPBnTknFs0="
+      },
+      {
+        "path": "/assets/session-j9_zhPPj.js",
+        "integrity": "sha256-MRy97Eij72hHWDBw7y71bmBV6VixkNC1QlqJHGYc61k="
+      },
+      {
+        "path": "/assets/storage-DFtQk2Ei.js",
+        "integrity": "sha256-p1JOomeRDuO3f1ItUFlrDuy8epvQZ2fN4shkKUHhFB4="
+      },
+      {
+        "path": "/diagnostics/",
+        "integrity": "sha256-Sn/qoi5sFDPRBBryCfe1L1DtDCkqlgckbwHraqukkqM="
+      },
+      {
+        "path": "/icons/icon-192.png",
+        "integrity": "sha256-9kdylulAEocG5pBmosgdFgcZrdpIh4STsr2FnnK+x34="
+      },
+      {
+        "path": "/icons/icon-512.png",
+        "integrity": "sha256-cJGFSt+Mg6ilLqz83puevT+gFGfzzYelS2beGHkEZ4c="
+      },
+      {
+        "path": "/icons/icon-maskable-512.png",
+        "integrity": "sha256-eChpuocboGLj2hR+HO/IT/ko8w2/ZnL7+nScvA6GUA8="
+      },
+      {
+        "path": "/icons/icon.svg",
+        "integrity": "sha256-z+wYLdOxt7sCRTmiZcd0ygyXUCHMxtFjqu5VDFoPF3s="
+      },
+      {
+        "path": "/",
+        "integrity": "sha256-isiPXtM9lW+FmaKB80Sgt3QfKfI48Cl6RcCtHRNiFuM="
+      },
+      {
+        "path": "/lab/",
+        "integrity": "sha256-FXhIGfisLJM/vsMgrjA/879pnu1WDvCVgeRxGj4h0cg="
+      },
+      {
+        "path": "/lab/playground.js",
+        "integrity": "sha256-lPdD0i7/+rtty+co1vMWUtkKeuyMf0bSAYFfXfbLCsk="
+      },
+      {
+        "path": "/lab/style.css",
+        "integrity": "sha256-JBant4wcNzLgP4SZpocOkDpnc6Fzl0Sd93vFJ6IvipQ="
+      },
+      {
+        "path": "/manifest.webmanifest",
+        "integrity": "sha256-NFyMyg4iYDIsgIz8ZYjSeUtHV8Zpj4EU6uLpqAPhlXk="
+      },
+      {
+        "path": "/runtime/",
+        "integrity": "sha256-JARTMgQyEYFZkncKV/DWTgIB3RlqBG7qPk8NNQFbSUk="
+      },
+      {
+        "path": "/runtime/orbit-core.json",
+        "integrity": "sha256-wi2bmSH4TYcqAE3RQys3gdqvt+t3Ivh7YhJJD/eGRkA="
+      },
+      {
+        "path": "/runtime/orbit-core.wasm",
+        "integrity": "sha256-q6KsFiv/TjfrasOCGOe6uX/hZhov9BCBqFYRoBodcgk="
+      },
+      {
+        "path": "/runtime/orbit-worker.js",
+        "integrity": "sha256-ls6PUsoAIoM1XQSbxdm53Oo4YvpKjliw0c6oETlHwcg="
+      }
+    ]
+  },
+  "scope": "Built owned runtime UI with real Workers, WASM and Canvas drawing. Test-only wrapper records actual full-canvas fillRect calls without substituting return values, device hints, clocks or rAF. No physical iOS, total RAM, GPU duration, external game FPS or automatic-pressure product benchmark claim.",
+  "engines": [
+    {
+      "engine": "chromium",
+      "status": "passed",
+      "pageErrors": [],
+      "offOriginRequests": [],
+      "version": "151.0.7922.34",
+      "battery": {
+        "elapsedMs": 2006.3999999996277,
+        "calls": [
+          {
+            "at": 424.59999999962747,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 491.19999999925494,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 574.5999999996275,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 657.9000000003725,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 724.6999999992549,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 807.9000000003725,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 891.3000000007451,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 957.8000000007451,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 1041.5,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 1107.9000000003725,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 1191.199999999255,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 1274.5999999996275,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 1341.199999999255,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 1408,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 1491.300000000745,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 1574.5,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 1641.199999999255,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 1724.5,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 1791.199999999255,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 1874.5,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 1941.199999999255,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 2024.5999999996275,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 2091.0999999996275,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 2157.800000000745,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 2241.199999999255,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 2307.800000000745,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 2391.0999999996275,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          }
+        ],
+        "count": 27,
+        "visible": true,
+        "budget": "Owned sample drawing target: 15/s · Live instances: 2 · rAF gap p90: 16.7 ms · Drawing calls p90: 0.1 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS."
+      },
+      "balanced": {
+        "elapsedMs": 2015,
+        "calls": [
+          {
+            "at": 2441.300000000745,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 2491.0999999996275,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 2541.199999999255,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 2591.199999999255,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 2641.199999999255,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 2691.300000000745,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 2741.0999999996275,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 2791.0999999996275,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 2841.199999999255,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 2874.5999999996275,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 2924.5999999996275,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 2974.5,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 3007.9000000003725,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 3057.699999999255,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 3091.199999999255,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 3141.199999999255,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 3174.5,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 3224.5,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 3257.800000000745,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 3307.800000000745,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 3341.199999999255,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 3374.4000000003725,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 3424.5,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 3474.4000000003725,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 3524.300000000745,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 3557.800000000745,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 3607.800000000745,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 3641.199999999255,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 3691.0999999996275,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 3724.5,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 3774.4000000003725,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 3807.800000000745,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 3857.9000000003725,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 3891.0999999996275,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 3924.699999999255,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 3974.5,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 4008,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 4057.800000000745,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 4107.699999999255,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 4157.699999999255,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 4191.199999999255,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 4241,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 4291.0999999996275,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 4341.0999999996275,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 4391.0999999996275,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          }
+        ],
+        "count": 45,
+        "visible": true,
+        "budget": "Owned sample drawing target: 30/s · Live instances: 2 · rAF gap p90: 16.7 ms · Drawing calls p90: 0.1 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS."
+      },
+      "performance": {
+        "elapsedMs": 2004.0000000007449,
+        "calls": [
+          {
+            "at": 4441.5999999996275,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 4458.199999999255,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 4491.4000000003725,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 4507.699999999255,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 4541.0999999996275,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 4557.699999999255,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 4591,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 4607.699999999255,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 4641.199999999255,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 4657.699999999255,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 4691.199999999255,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 4724.300000000745,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 4757.800000000745,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 4791.199999999255,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 4807.699999999255,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 4841.199999999255,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 4874.5,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 4891,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 4908.0999999996275,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 4941.0999999996275,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 4957.5999999996275,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 4991.0999999996275,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 5007.5999999996275,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 5024.5999999996275,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 5057.699999999255,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 5091.0999999996275,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 5107.699999999255,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 5141.0999999996275,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 5157.5999999996275,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 5191.199999999255,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 5224.4000000003725,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 5257.800000000745,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 5274.300000000745,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 5291.4000000003725,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 5324.4000000003725,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 5341,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 5374.300000000745,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 5391,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 5408,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 5424.5999999996275,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 5457.699999999255,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 5474.300000000745,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 5507.699999999255,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 5524.4000000003725,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 5557.699999999255,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 5574.300000000745,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 5591.300000000745,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 5624.300000000745,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 5640.9000000003725,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 5658.4000000003725,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 5675,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 5691.300000000745,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 5708.0999999996275,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 5741.199999999255,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 5774.4000000003725,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 5807.800000000745,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 5824.4000000003725,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 5841.5999999996275,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 5874.4000000003725,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 5907.800000000745,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 5941.0999999996275,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 5957.5999999996275,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 5974.699999999255,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 5991.300000000745,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 6024.5,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 6041,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 6074.5,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 6107.800000000745,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 6124.4000000003725,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 6157.800000000745,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 6191.0999999996275,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 6224.4000000003725,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 6241,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 6258.199999999255,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 6291.199999999255,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 6334.199999999255,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 6340.9000000003725,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 6358.0999999996275,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 6374.800000000745,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 6407.699999999255,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          },
+          {
+            "at": 6441.4000000003725,
+            "game": "0d03c97b-9075-4574-a2f0-ac10bbcbc80b"
+          }
+        ],
+        "count": 81,
+        "visible": true,
+        "budget": "Owned sample drawing target: 60/s · Live instances: 2 · rAF gap p90: 16.7 ms · Drawing calls p90: 0.1 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS."
+      },
+      "fullscreen": {
+        "beforeEnter": {
+          "at": 6504.9000000003725,
+          "fullscreenElement": null,
+          "bodyClass": "",
+          "visible": true,
+          "budget": {
+            "display": "block",
+            "visibility": "visible",
+            "width": 1100,
+            "height": 40.78125
+          },
+          "workerIds": [
+            "0d03c97b-9075-4574-a2f0-ac10bbcbc80b",
+            "7cfa3948-87dc-43ea-8c16-6b93c49960ae"
+          ],
+          "status": "Save prepared for download. The browser determines where it is stored.",
+          "events": []
+        },
+        "entered": {
+          "at": 6639.5999999996275,
+          "fullscreenElement": "HTML",
+          "bodyClass": "fullscreen-tabs",
+          "visible": true,
+          "budget": {
+            "display": "none",
+            "visibility": "visible",
+            "width": 0,
+            "height": 0
+          },
+          "workerIds": [
+            "0d03c97b-9075-4574-a2f0-ac10bbcbc80b",
+            "7cfa3948-87dc-43ea-8c16-6b93c49960ae"
+          ],
+          "status": "Save prepared for download. The browser determines where it is stored.",
+          "events": [
+            {
+              "phase": "event",
+              "at": 6624.4000000003725,
+              "fullscreenElement": "HTML",
+              "bodyClass": "",
+              "budgetDisplay": "block"
+            },
+            {
+              "phase": "next-native-frame",
+              "at": 6637.300000000745,
+              "fullscreenElement": "HTML",
+              "bodyClass": "fullscreen-tabs",
+              "budgetDisplay": "none"
+            }
+          ]
+        },
+        "exited": {
+          "at": 6714.4000000003725,
+          "fullscreenElement": null,
+          "bodyClass": "",
+          "visible": true,
+          "budget": {
+            "display": "block",
+            "visibility": "visible",
+            "width": 1100,
+            "height": 40.78125
+          },
+          "workerIds": [
+            "0d03c97b-9075-4574-a2f0-ac10bbcbc80b",
+            "7cfa3948-87dc-43ea-8c16-6b93c49960ae"
+          ],
+          "status": "Save prepared for download. The browser determines where it is stored.",
+          "events": [
+            {
+              "phase": "event",
+              "at": 6624.4000000003725,
+              "fullscreenElement": "HTML",
+              "bodyClass": "",
+              "budgetDisplay": "block"
+            },
+            {
+              "phase": "next-native-frame",
+              "at": 6637.300000000745,
+              "fullscreenElement": "HTML",
+              "bodyClass": "fullscreen-tabs",
+              "budgetDisplay": "none"
+            },
+            {
+              "phase": "event",
+              "at": 6707.699999999255,
+              "fullscreenElement": null,
+              "bodyClass": "fullscreen-tabs",
+              "budgetDisplay": "none"
+            },
+            {
+              "phase": "next-native-frame",
+              "at": 6710.4000000003725,
+              "fullscreenElement": null,
+              "bodyClass": "",
+              "budgetDisplay": "block"
+            }
+          ]
+        }
+      },
+      "screenshot": {
+        "path": "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-adaptive-ui-readiness-b8d8/evidence/chromium-adaptive-ui.png",
+        "sha256": "e6a04626513379c009e4910984439f72b8d4027427b0469e390e58e5b6c18799"
+      },
+      "workerIds": [
+        "0d03c97b-9075-4574-a2f0-ac10bbcbc80b",
+        "7cfa3948-87dc-43ea-8c16-6b93c49960ae"
+      ],
+      "savedStateSha256": "c919a143f63732c86dcccfe8329c158554b8a3e12a3bfb53357b50de3f104275",
+      "assertions": 36
+    },
+    {
+      "engine": "firefox",
+      "status": "passed",
+      "pageErrors": [],
+      "offOriginRequests": [],
+      "version": "153.0",
+      "battery": {
+        "elapsedMs": 2008.54,
+        "calls": [
+          {
+            "at": 1012,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 1096,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 1179,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 1262,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 1329,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 1412,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 1495,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 1579,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 1662,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 1729,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 1812,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 1880,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 1962,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 2045,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 2128,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 2195,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 2279,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 2346,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 2428,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 2513,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 2595,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 2664,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 2746,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 2829,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 2912,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          }
+        ],
+        "count": 25,
+        "visible": true,
+        "budget": "Owned sample drawing target: 15/s · Live instances: 2 · rAF gap p90: 17.1 ms · Drawing calls p90: 1.0 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS."
+      },
+      "balanced": {
+        "elapsedMs": 2008.8599999999997,
+        "calls": [
+          {
+            "at": 3046,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 3095,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 3129,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 3162,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 3196,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 3229,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 3263,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 3296,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 3329,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 3363,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 3396,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 3446,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 3479,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 3529,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 3578,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 3630,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 3663,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 3712,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 3762,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 3812,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 3863,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 3912,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 3962,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 4012,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 4062,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 4113,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 4162,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 4195,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 4229,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 4279,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 4329,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 4362,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 4395,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 4446,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 4496,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 4545,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 4579,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 4629,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 4662,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 4695,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 4728,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 4762,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 4796,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 4829,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 4863,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 4896,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 4946,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 4979,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          }
+        ],
+        "count": 48,
+        "visible": true,
+        "budget": "Owned sample drawing target: 30/s · Live instances: 2 · rAF gap p90: 17.2 ms · Drawing calls p90: 1.0 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS."
+      },
+      "performance": {
+        "elapsedMs": 2005.7799999999997,
+        "calls": [
+          {
+            "at": 5063,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 5095,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 5129,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 5162,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 5195,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 5229,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 5245,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 5279,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 5312,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 5346,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 5379,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 5412,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 5429,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 5462,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 5496,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 5529,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 5563,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 5595,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 5628,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 5662,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 5679,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 5713,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 5745,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 5779,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 5812,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 5846,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 5879,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 5912,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 5929,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 5962,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 5996,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 6029,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 6062,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 6095,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 6129,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 6146,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 6179,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 6213,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 6245,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 6279,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 6312,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 6345,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 6362,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 6396,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 6429,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 6462,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 6495,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 6529,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 6566,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 6596,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 6629,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 6662,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 6696,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 6729,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 6763,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 6796,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 6828,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 6862,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 6879,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 6912,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 6945,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 6978,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 7012,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          },
+          {
+            "at": 7036,
+            "game": "942a55c4-dab2-4fa7-913d-08636bb3db7f"
+          }
+        ],
+        "count": 64,
+        "visible": true,
+        "budget": "Owned sample drawing target: 60/s · Live instances: 2 · rAF gap p90: 17.2 ms · Drawing calls p90: 1.0 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS."
+      },
+      "fullscreen": {
+        "beforeEnter": {
+          "at": 7150,
+          "fullscreenElement": null,
+          "bodyClass": "",
+          "visible": true,
+          "budget": {
+            "display": "block",
+            "visibility": "visible",
+            "width": 1100,
+            "height": 40.80000305175781
+          },
+          "workerIds": [
+            "942a55c4-dab2-4fa7-913d-08636bb3db7f",
+            "e5ed2545-ac67-4168-b2fe-c10271f76f22"
+          ],
+          "status": "Save prepared for download. The browser determines where it is stored.",
+          "events": []
+        },
+        "entered": {
+          "at": 7295,
+          "fullscreenElement": "HTML",
+          "bodyClass": "fullscreen-tabs",
+          "visible": true,
+          "budget": {
+            "display": "none",
+            "visibility": "visible",
+            "width": 0,
+            "height": 0
+          },
+          "workerIds": [
+            "942a55c4-dab2-4fa7-913d-08636bb3db7f",
+            "e5ed2545-ac67-4168-b2fe-c10271f76f22"
+          ],
+          "status": "Save prepared for download. The browser determines where it is stored.",
+          "events": [
+            {
+              "phase": "event",
+              "at": 7278,
+              "fullscreenElement": "HTML",
+              "bodyClass": "",
+              "budgetDisplay": "block"
+            },
+            {
+              "phase": "next-native-frame",
+              "at": 7280,
+              "fullscreenElement": "HTML",
+              "bodyClass": "fullscreen-tabs",
+              "budgetDisplay": "none"
+            }
+          ]
+        },
+        "exited": {
+          "at": 7375,
+          "fullscreenElement": null,
+          "bodyClass": "",
+          "visible": true,
+          "budget": {
+            "display": "block",
+            "visibility": "visible",
+            "width": 1100,
+            "height": 40.80000305175781
+          },
+          "workerIds": [
+            "942a55c4-dab2-4fa7-913d-08636bb3db7f",
+            "e5ed2545-ac67-4168-b2fe-c10271f76f22"
+          ],
+          "status": "Save prepared for download. The browser determines where it is stored.",
+          "events": [
+            {
+              "phase": "event",
+              "at": 7278,
+              "fullscreenElement": "HTML",
+              "bodyClass": "",
+              "budgetDisplay": "block"
+            },
+            {
+              "phase": "next-native-frame",
+              "at": 7280,
+              "fullscreenElement": "HTML",
+              "bodyClass": "fullscreen-tabs",
+              "budgetDisplay": "none"
+            },
+            {
+              "phase": "event",
+              "at": 7362,
+              "fullscreenElement": null,
+              "bodyClass": "fullscreen-tabs",
+              "budgetDisplay": "none"
+            },
+            {
+              "phase": "next-native-frame",
+              "at": 7363,
+              "fullscreenElement": null,
+              "bodyClass": "",
+              "budgetDisplay": "block"
+            }
+          ]
+        }
+      },
+      "screenshot": {
+        "path": "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-adaptive-ui-readiness-b8d8/evidence/firefox-adaptive-ui.png",
+        "sha256": "9afc42f670a60ae5ede90bdc2e8d81d3aacfcad4454bf3c359ced178e9ecbab6"
+      },
+      "workerIds": [
+        "942a55c4-dab2-4fa7-913d-08636bb3db7f",
+        "e5ed2545-ac67-4168-b2fe-c10271f76f22"
+      ],
+      "savedStateSha256": "63f0435801fdc2438bd5b33d12cfd6d5c4c0b3ba545c7a40d735e00a464a0764",
+      "assertions": 36
+    },
+    {
+      "engine": "webkit",
+      "status": "passed",
+      "pageErrors": [],
+      "offOriginRequests": [],
+      "version": "26.5",
+      "battery": {
+        "elapsedMs": 2011,
+        "calls": [
+          {
+            "at": 440,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 512,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 576,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 654,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 735,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 816,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 897,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 977,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 1058,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 1138,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 1219,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 1300,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 1380,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 1461,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 1541,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 1622,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 1703,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 1784,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 1864,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 1945,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 2026,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 2106,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 2187,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 2268,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 2348,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          }
+        ],
+        "count": 25,
+        "visible": true,
+        "budget": "Owned sample drawing target: 15/s · Live instances: 2 · rAF gap p90: 17.0 ms · Drawing calls p90: 1.0 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS."
+      },
+      "balanced": {
+        "elapsedMs": 2006,
+        "calls": [
+          {
+            "at": 2461,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 2509,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 2558,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 2610,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 2684,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 2705,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 2743,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 2789,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 2838,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 2887,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 2936,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 2985,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 3033,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 3081,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 3130,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 3178,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 3226,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 3275,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 3323,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 3371,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 3420,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 3469,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 3517,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 3565,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 3614,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 3662,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 3711,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 3759,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 3807,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 3856,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 3904,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 3952,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 4001,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 4049,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 4098,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 4146,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 4195,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 4243,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 4291,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 4339,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 4388,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          }
+        ],
+        "count": 41,
+        "visible": true,
+        "budget": "Owned sample drawing target: 30/s · Live instances: 2 · rAF gap p90: 17.0 ms · Drawing calls p90: 1.0 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS."
+      },
+      "performance": {
+        "elapsedMs": 2006,
+        "calls": [
+          {
+            "at": 4468,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 4485,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 4518,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 4534,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 4566,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 4598,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 4630,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 4663,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 4679,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 4711,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 4732,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 4762,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 4784,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 4815,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 4847,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 4879,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 4912,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 4944,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 4976,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 5008,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 5041,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 5073,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 5105,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 5137,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 5169,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 5187,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 5219,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 5251,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 5284,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 5300,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 5332,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 5364,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 5396,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 5429,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 5445,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 5477,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 5509,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 5541,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 5574,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 5606,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 5638,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 5670,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 5703,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 5719,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 5751,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 5783,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 5815,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 5848,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 5864,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 5896,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 5928,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 5961,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 5993,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 6025,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 6057,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 6089,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 6122,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 6154,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 6186,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 6203,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 6235,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 6251,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 6283,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 6315,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 6347,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 6380,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 6412,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          },
+          {
+            "at": 6444,
+            "game": "ca536c0b-0970-4788-ae31-c0cd4c61d0fe"
+          }
+        ],
+        "count": 68,
+        "visible": true,
+        "budget": "Owned sample drawing target: 60/s · Live instances: 2 · rAF gap p90: 17.0 ms · Drawing calls p90: 1.0 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS."
+      },
+      "fullscreen": {
+        "beforeEnter": {
+          "at": 6522,
+          "fullscreenElement": null,
+          "bodyClass": "",
+          "visible": true,
+          "budget": {
+            "display": "block",
+            "visibility": "visible",
+            "width": 1100,
+            "height": 40.78125
+          },
+          "workerIds": [
+            "ca536c0b-0970-4788-ae31-c0cd4c61d0fe",
+            "91b30424-b014-4b3d-b8d7-de3325ef7a02"
+          ],
+          "status": "Save prepared for download. The browser determines where it is stored.",
+          "events": []
+        },
+        "entered": {
+          "at": 6639,
+          "fullscreenElement": "HTML",
+          "bodyClass": "fullscreen-tabs",
+          "visible": true,
+          "budget": {
+            "display": "none",
+            "visibility": "visible",
+            "width": 0,
+            "height": 0
+          },
+          "workerIds": [
+            "ca536c0b-0970-4788-ae31-c0cd4c61d0fe",
+            "91b30424-b014-4b3d-b8d7-de3325ef7a02"
+          ],
+          "status": "Save prepared for download. The browser determines where it is stored.",
+          "events": [
+            {
+              "phase": "event",
+              "at": 6605,
+              "fullscreenElement": "HTML",
+              "bodyClass": "",
+              "budgetDisplay": "block"
+            },
+            {
+              "phase": "next-native-frame",
+              "at": 6605,
+              "fullscreenElement": "HTML",
+              "bodyClass": "fullscreen-tabs",
+              "budgetDisplay": "none"
+            }
+          ]
+        },
+        "exited": {
+          "at": 6691,
+          "fullscreenElement": null,
+          "bodyClass": "",
+          "visible": true,
+          "budget": {
+            "display": "block",
+            "visibility": "visible",
+            "width": 1100,
+            "height": 40.78125
+          },
+          "workerIds": [
+            "ca536c0b-0970-4788-ae31-c0cd4c61d0fe",
+            "91b30424-b014-4b3d-b8d7-de3325ef7a02"
+          ],
+          "status": "Save prepared for download. The browser determines where it is stored.",
+          "events": [
+            {
+              "phase": "event",
+              "at": 6605,
+              "fullscreenElement": "HTML",
+              "bodyClass": "",
+              "budgetDisplay": "block"
+            },
+            {
+              "phase": "next-native-frame",
+              "at": 6605,
+              "fullscreenElement": "HTML",
+              "bodyClass": "fullscreen-tabs",
+              "budgetDisplay": "none"
+            },
+            {
+              "phase": "event",
+              "at": 6686,
+              "fullscreenElement": null,
+              "bodyClass": "fullscreen-tabs",
+              "budgetDisplay": "none"
+            },
+            {
+              "phase": "next-native-frame",
+              "at": 6689,
+              "fullscreenElement": null,
+              "bodyClass": "",
+              "budgetDisplay": "block"
+            }
+          ]
+        }
+      },
+      "screenshot": {
+        "path": "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-adaptive-ui-readiness-b8d8/evidence/webkit-adaptive-ui.png",
+        "sha256": "b5bbfc5c05ff2494189378714010bc2d28409cda6a2c7768b1ba184104bacb5c"
+      },
+      "workerIds": [
+        "ca536c0b-0970-4788-ae31-c0cd4c61d0fe",
+        "91b30424-b014-4b3d-b8d7-de3325ef7a02"
+      ],
+      "savedStateSha256": "f062cc7c688bdacbd63111f070605c79f6fdec94782b0023fa1f5a5353ef9635",
+      "assertions": 36
+    }
+  ],
+  "origin": "http://127.0.0.1:34021",
+  "assertions": 109,
+  "finished": "2026-12-12T19:32:49.003Z"
+}

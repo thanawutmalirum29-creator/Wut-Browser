@@ -1,0 +1,188 @@
+{
+  "schema": 1,
+  "started": "2026-12-12T18:21:42.407Z",
+  "status": "failed",
+  "scope": "Actual built launcher, retained owned iframe, real Worker/WASM and local file UI. Desktop engines only; no external game, physical iOS or installed-app claim.",
+  "inputs": {
+    "src/main.ts": "d85c29dfa8ee70a8a08585ea43d5c27cfde2b75d003ad2a1bddf2a0e5179fe88",
+    "src/i18n.ts": "f21a68263c026212dc92604cb891c5c214f04c1b3592ba887209c6764ee58440",
+    "src/runtime-launcher.css": "7a05e23f7c3b77a0d35049ede246c08c1872d310406f2fcf54b3fcd59b6cb97e",
+    "src/runtime/main.ts": "718e4d9ba10c205bb1ce653ec70fb5622cbe20abbe255a9be877b7ce4212ba0d",
+    "src/runtime/local-saves.ts": "0dc99783be5a84a685ef73820d6be5594c8ec49b286318e1aed375248d819545",
+    "src/runtime/session.ts": "6f5d69127df4ad6d7e93fd9fea277690365d6299811c4f441f608d0c415f8ef8",
+    "src/library/index.ts": "1aecb743c30403ab7df019c88d0f56bcfb2b44e703011e6907b9ae287c245c40",
+    "src/storage/index.ts": "f39240968996e3aaa2723cbc977ba9c0a252c398cfd77f7460876c15a2e28641",
+    "tests/runtime-launcher.mjs": "d20b60f4d123b64afd0ee1020d63d654a4146c61fd7553b909949be81d0a426a",
+    "dist/shell-manifest.json": "d62917122eb798f487572a2d4741ef37141ffdad575791a8130bc7f7409864a3"
+  },
+  "shell": {
+    "schema": 1,
+    "build": "84817aeddaf4d8fcc6cd894d",
+    "base": "/",
+    "assets": [
+      {
+        "path": "/assets/capability-worker-CSZ9B_br.js",
+        "integrity": "sha256-YvibE1hIcm2eqX05i28A5AfRv2p0HsTSXllV+ZvPrTo="
+      },
+      {
+        "path": "/assets/diagnostics-BjpsQLWo.js",
+        "integrity": "sha256-myeF6Ha+vTeKwyXRbK3rt1xZpMPMgatenXmAGc3E4Ao="
+      },
+      {
+        "path": "/assets/library-DbDgEzgI.css",
+        "integrity": "sha256-TW4ec7GNmeeVd8b2ov2/DcKdr/1Ak8t0qE360ocq04w="
+      },
+      {
+        "path": "/assets/library-HWyJQA_B.js",
+        "integrity": "sha256-Rdjw4oRviAIb+vhwWYvK0n5dK2wbIw5QZzxBIoFdgiA="
+      },
+      {
+        "path": "/assets/main-JmNm8zE7.js",
+        "integrity": "sha256-wvJhP2ewwdW5iUh8bslqcumVJkeHfBHrz2KfE7ca0WQ="
+      },
+      {
+        "path": "/assets/main-oJHQ7Rcs.css",
+        "integrity": "sha256-GeQvXu/HPIpoKL3ZGEl+hotue6bLKFo+HC4kyXM/LNk="
+      },
+      {
+        "path": "/assets/modulepreload-polyfill-P2Xu9kJm.js",
+        "integrity": "sha256-QYwgZIS4m2jvXwZyd4MeWD/JGTpiqt9N4mmsqusSqF8="
+      },
+      {
+        "path": "/assets/opfs-worker-BlzTAKnr.js",
+        "integrity": "sha256-GNK9CgJknQNrsbV6AACgkSNPtdM7s7l+3uN/ufFJvL8="
+      },
+      {
+        "path": "/assets/panel-BMS2HD6C.css",
+        "integrity": "sha256-N0DzZEIyd1QmJ/EGMOlq51NslG2/7JXhsNX3V4/t3ac="
+      },
+      {
+        "path": "/assets/panel-D_Seehka.js",
+        "integrity": "sha256-82+At1tme2hcF0qhDd4O+6R1YaStzzcXD8WmAGlR0z0="
+      },
+      {
+        "path": "/assets/pwa-C-hEpgHC.js",
+        "integrity": "sha256-JibljBn97wYqJF8kfV1gbKfjiBBbpbRpNUKxV86+yH0="
+      },
+      {
+        "path": "/assets/pwa-C48BFO3T.css",
+        "integrity": "sha256-PBg+lffsBp4Y411jCOUvDNTVBFUO/vOl8Li36GDPuas="
+      },
+      {
+        "path": "/assets/runtime-BzdTUWpr.css",
+        "integrity": "sha256-d2TrpV5MsfijLBHUpREroglWEiOQgMqfUz6sYHP2Ge4="
+      },
+      {
+        "path": "/assets/runtime-Coy6Rew8.js",
+        "integrity": "sha256-HClMvkZ/CsYSJd9ygsrp4m9pLR2mQjooei5et9logGw="
+      },
+      {
+        "path": "/assets/storage-DFtQk2Ei.js",
+        "integrity": "sha256-p1JOomeRDuO3f1ItUFlrDuy8epvQZ2fN4shkKUHhFB4="
+      },
+      {
+        "path": "/diagnostics/",
+        "integrity": "sha256-Sn/qoi5sFDPRBBryCfe1L1DtDCkqlgckbwHraqukkqM="
+      },
+      {
+        "path": "/icons/icon-192.png",
+        "integrity": "sha256-9kdylulAEocG5pBmosgdFgcZrdpIh4STsr2FnnK+x34="
+      },
+      {
+        "path": "/icons/icon-512.png",
+        "integrity": "sha256-cJGFSt+Mg6ilLqz83puevT+gFGfzzYelS2beGHkEZ4c="
+      },
+      {
+        "path": "/icons/icon-maskable-512.png",
+        "integrity": "sha256-eChpuocboGLj2hR+HO/IT/ko8w2/ZnL7+nScvA6GUA8="
+      },
+      {
+        "path": "/icons/icon.svg",
+        "integrity": "sha256-z+wYLdOxt7sCRTmiZcd0ygyXUCHMxtFjqu5VDFoPF3s="
+      },
+      {
+        "path": "/",
+        "integrity": "sha256-eRgGB5Fki0pHii3fRFDn+ru4a+sHhcQtwwaDg1znLzc="
+      },
+      {
+        "path": "/lab/",
+        "integrity": "sha256-FXhIGfisLJM/vsMgrjA/879pnu1WDvCVgeRxGj4h0cg="
+      },
+      {
+        "path": "/lab/playground.js",
+        "integrity": "sha256-lPdD0i7/+rtty+co1vMWUtkKeuyMf0bSAYFfXfbLCsk="
+      },
+      {
+        "path": "/lab/style.css",
+        "integrity": "sha256-JBant4wcNzLgP4SZpocOkDpnc6Fzl0Sd93vFJ6IvipQ="
+      },
+      {
+        "path": "/manifest.webmanifest",
+        "integrity": "sha256-NFyMyg4iYDIsgIz8ZYjSeUtHV8Zpj4EU6uLpqAPhlXk="
+      },
+      {
+        "path": "/runtime/",
+        "integrity": "sha256-lf8/g1+P/Rz3qcfHIffXKNZ9/DV8/CdwFky61A0IypQ="
+      },
+      {
+        "path": "/runtime/orbit-core.json",
+        "integrity": "sha256-wi2bmSH4TYcqAE3RQys3gdqvt+t3Ivh7YhJJD/eGRkA="
+      },
+      {
+        "path": "/runtime/orbit-core.wasm",
+        "integrity": "sha256-q6KsFiv/TjfrasOCGOe6uX/hZhov9BCBqFYRoBodcgk="
+      },
+      {
+        "path": "/runtime/orbit-worker.js",
+        "integrity": "sha256-ls6PUsoAIoM1XQSbxdm53Oo4YvpKjliw0c6oETlHwcg="
+      }
+    ]
+  },
+  "engines": [
+    {
+      "engine": "chromium",
+      "status": "failed",
+      "pageErrors": [],
+      "offOriginRequests": [],
+      "screenshots": [],
+      "version": "151.0.7922.34",
+      "error": "AssertionError [ERR_ASSERTION]: launcher language really changes\n\n'en' !== 'th'\n\n    at equal (file:///workspace/scratch/42faeb953c7a/Wut-Browser-web-runtime/web/tests/runtime-launcher.mjs:24:53)\n    at file:///workspace/scratch/42faeb953c7a/Wut-Browser-web-runtime/web/tests/runtime-launcher.mjs:94:7",
+      "assertions": 6
+    },
+    {
+      "engine": "firefox",
+      "status": "failed",
+      "pageErrors": [],
+      "offOriginRequests": [],
+      "screenshots": [],
+      "version": "153.0",
+      "error": "page.waitForEvent: Timeout 30000ms exceeded while waiting for event \"download\"\n=========================== logs ===========================\nwaiting for event \"download\"\n============================================================\n    at exported (/workspace/scratch/42faeb953c7a/Wut-Browser-web-runtime/web/tests/runtime-launcher.mjs:45:22)\n    at /workspace/scratch/42faeb953c7a/Wut-Browser-web-runtime/web/tests/runtime-launcher.mjs:82:27",
+      "assertions": 3
+    },
+    {
+      "engine": "webkit",
+      "status": "failed",
+      "pageErrors": [],
+      "offOriginRequests": [],
+      "screenshots": [],
+      "version": "26.5",
+      "error": "page.waitForEvent: Timeout 30000ms exceeded while waiting for event \"download\"\n=========================== logs ===========================\nwaiting for event \"download\"\n============================================================\n    at exported (/workspace/scratch/42faeb953c7a/Wut-Browser-web-runtime/web/tests/runtime-launcher.mjs:45:22)\n    at /workspace/scratch/42faeb953c7a/Wut-Browser-web-runtime/web/tests/runtime-launcher.mjs:82:27",
+      "assertions": 3
+    }
+  ],
+  "origin": "http://127.0.0.1:33759",
+  "inputsAfter": {
+    "src/main.ts": "d85c29dfa8ee70a8a08585ea43d5c27cfde2b75d003ad2a1bddf2a0e5179fe88",
+    "src/i18n.ts": "f21a68263c026212dc92604cb891c5c214f04c1b3592ba887209c6764ee58440",
+    "src/runtime-launcher.css": "7a05e23f7c3b77a0d35049ede246c08c1872d310406f2fcf54b3fcd59b6cb97e",
+    "src/runtime/main.ts": "718e4d9ba10c205bb1ce653ec70fb5622cbe20abbe255a9be877b7ce4212ba0d",
+    "src/runtime/local-saves.ts": "0dc99783be5a84a685ef73820d6be5594c8ec49b286318e1aed375248d819545",
+    "src/runtime/session.ts": "6f5d69127df4ad6d7e93fd9fea277690365d6299811c4f441f608d0c415f8ef8",
+    "src/library/index.ts": "1aecb743c30403ab7df019c88d0f56bcfb2b44e703011e6907b9ae287c245c40",
+    "src/storage/index.ts": "f39240968996e3aaa2723cbc977ba9c0a252c398cfd77f7460876c15a2e28641",
+    "tests/runtime-launcher.mjs": "d20b60f4d123b64afd0ee1020d63d654a4146c61fd7553b909949be81d0a426a",
+    "dist/shell-manifest.json": "d62917122eb798f487572a2d4741ef37141ffdad575791a8130bc7f7409864a3"
+  },
+  "assertions": 13,
+  "finished": "2026-12-12T18:22:49.166Z"
+}

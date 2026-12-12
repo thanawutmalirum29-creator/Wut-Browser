@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "scope": "Owned local sample integration only; no physical iOS, public-game or total-RAM certification",
+  "snapshot": "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-adaptive-final-2981ffb6",
+  "manifestSha256": "ced2839f9d8b87f774056d7a5081dce3f9451c2f2364c8f3a71df6c2fd502994",
+  "build": "2981ffb659953e247ba73067",
+  "reports": [
+    {
+      "path": "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-full-adaptive-final/report.json",
+      "sha256": "9ba8f641db264450acb933e89c61c549735dec1eb65d6d4b05b5486d36907c36",
+      "assertions": 192
+    },
+    {
+      "path": "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-launcher-adaptive-final/report.json",
+      "sha256": "94de224119877e6a6c13a6fad9a5724e7391320b0814da8631cadd0e582d8c67",
+      "assertions": 73
+    },
+    {
+      "path": "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-adaptive-ui-final/report.json",
+      "sha256": "91c6482e80999b5a0c8643d8627f51182c8253782aee978d01ccdb54b03536be",
+      "assertions": 109
+    },
+    {
+      "path": "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-adaptive-policy-final/report.json",
+      "sha256": "8a9c932f93a0cd73f876dd589d6fa7a55b25d6ee333fc5c4b8f17532d61a711f",
+      "assertions": 107
+    }
+  ],
+  "modifiedFiles": [
+    "web/src/runtime/main.ts",
+    "web/src/runtime/style.css",
+    "web/tests/runtime-adaptive-ui.mjs"
+  ],
+  "policyFilesUnchanged": [
+    "web/src/runtime/adaptive.ts",
+    "web/tests/runtime-adaptive.mjs"
+  ],
+  "assertions": 481
+}

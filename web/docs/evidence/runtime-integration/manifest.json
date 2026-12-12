@@ -1,0 +1,158 @@
+{
+  "schema": 1,
+  "dateBangkok": "2026-12-13",
+  "scope": "Owned Web 0.2.0 candidate2981; real desktop engines. Historical failures retained, no public-account or physical iOS result.",
+  "build": "2981ffb659953e247ba73067",
+  "sources": [
+    {
+      "file": "adaptive-integration-review.json",
+      "bytes": 1548,
+      "sha256": "9d3823516392881d51e3125d898bf14d76e5aa953bf9cc653b75eb9efa11438d",
+      "status": "passed",
+      "assertions": 481
+    },
+    {
+      "file": "adaptive-policy-final-report.json",
+      "bytes": 598055,
+      "sha256": "8a9c932f93a0cd73f876dd589d6fa7a55b25d6ee333fc5c4b8f17532d61a711f",
+      "status": "passed",
+      "assertions": 107
+    },
+    {
+      "file": "adaptive-ui-final-report.json",
+      "bytes": 57901,
+      "sha256": "91c6482e80999b5a0c8643d8627f51182c8253782aee978d01ccdb54b03536be",
+      "status": "passed",
+      "assertions": 109
+    },
+    {
+      "file": "before-product-fix.json",
+      "bytes": 8211,
+      "sha256": "0288deb285417145e5bd961ec9e038f243d52cb159d347b011b7056866259fbf",
+      "status": "failed",
+      "assertions": 13
+    },
+    {
+      "file": "ci-coexistence-peer-review.json",
+      "bytes": 1763,
+      "sha256": "3f3b8f7adee17322448abecf6908272ae287a577dcdb59e06066bdbb280fe0a2",
+      "status": "passed",
+      "assertions": null
+    },
+    {
+      "file": "core-browser-report.json",
+      "bytes": 3511,
+      "sha256": "2aabb19e40c470f6cc4b663793b00370188cd669b3a53437ae71ea53dc63e587",
+      "status": "passed",
+      "assertions": 124
+    },
+    {
+      "file": "core-compat-report.json",
+      "bytes": 39307,
+      "sha256": "c608acfff6b332b9d3e798a96a0a080162024e65d30f542c8d4486550f63a1c6",
+      "status": "passed",
+      "assertions": 172
+    },
+    {
+      "file": "core-hosting-report.json",
+      "bytes": 30012,
+      "sha256": "8ff7d81611d41572409b1803e2b7a63e5626fd6d6350e5b6786b08d1dfd16e38",
+      "status": "passed",
+      "assertions": 223
+    },
+    {
+      "file": "core-local-files-report.json",
+      "bytes": 37926,
+      "sha256": "f8199906ac33145d0eb0ae128987781c6e9a2d7ccec5e944e67c36f206c4dfb4",
+      "status": "passed",
+      "assertions": 306
+    },
+    {
+      "file": "core-local-files-ui-report.json",
+      "bytes": 14078,
+      "sha256": "a160bf411581ac6e2e6917ac9cdfb2ad36fe96da5266dfb3e72b474dd3470e85",
+      "status": "passed",
+      "assertions": 188
+    },
+    {
+      "file": "core-pwa-report.json",
+      "bytes": 43043,
+      "sha256": "fac0256cf2d164a4f9a59736ef12beefdc11c16ee8595adda8244c2639c032b2",
+      "status": "passed",
+      "assertions": null
+    },
+    {
+      "file": "core-storage-report.json",
+      "bytes": 15697,
+      "sha256": "b73d0082dc0d84c5d4db4261e4d0828a8e4d4034e2e28e330e5920d029491e56",
+      "status": "passed",
+      "assertions": null
+    },
+    {
+      "file": "iframe-download-diagnostic.json",
+      "bytes": 82973,
+      "sha256": "6d3e4a99aefd347d1576952b08099fc1d4f5aa83f9915fc291dee3aadc436f06",
+      "status": null,
+      "assertions": null
+    },
+    {
+      "file": "launcher-final-report.json",
+      "bytes": 14857,
+      "sha256": "94de224119877e6a6c13a6fad9a5724e7391320b0814da8631cadd0e582d8c67",
+      "status": "passed",
+      "assertions": 73
+    },
+    {
+      "file": "migration-webkit-cold-offline-library.png",
+      "bytes": 374912,
+      "sha256": "32a9a143d1579f73e7add8ac6c3f1409504972440123cfbb46ee248318a531ab"
+    },
+    {
+      "file": "parent-relay-diagnostic.json",
+      "bytes": 6101,
+      "sha256": "f4af85b97269184a1665160cfd590513a611488669d4060b56b577dfee6f858f",
+      "status": "passed",
+      "assertions": null
+    },
+    {
+      "file": "platform-upgrade-final-report.json",
+      "bytes": 95429,
+      "sha256": "b62c2ea0e18b014041fcb3be762e1beb134914ae737d5e7213d5a892f976a336",
+      "status": "passed",
+      "assertions": 866
+    },
+    {
+      "file": "product-report.json",
+      "bytes": 14841,
+      "sha256": "4393894c63b1e4587367957cf88c31da35d3d7ca65b72c542e2720efebbb1e59",
+      "status": "passed",
+      "assertions": 73
+    },
+    {
+      "file": "runtime-final-report.json",
+      "bytes": 39376,
+      "sha256": "9ba8f641db264450acb933e89c61c549735dec1eb65d6d4b05b5486d36907c36",
+      "status": "passed",
+      "assertions": 192
+    },
+    {
+      "file": "session-lab-coexistence-qualification.json",
+      "bytes": 7409,
+      "sha256": "234c643dc37d3f80a7ec7410253cbf900a4d5503a95ccc578ae96aa541421147",
+      "status": null,
+      "assertions": null
+    },
+    {
+      "file": "session-lab-coexistence-report.json",
+      "bytes": 53201,
+      "sha256": "578cc9cd183c80530fe5ab6b9ef84676060d9aa3689b01ce6d579b1f32eca38d",
+      "status": "passed",
+      "assertions": 224
+    },
+    {
+      "file": "session-lab-webkit-th.png",
+      "bytes": 299104,
+      "sha256": "338ab07e6c73664ab33ddf46074a6ee9fe8434e21ad592d3179e27a54bb2f345"
+    }
+  ]
+}

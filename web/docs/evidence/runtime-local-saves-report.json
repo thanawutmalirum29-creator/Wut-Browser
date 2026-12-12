@@ -1,0 +1,1003 @@
+{
+  "schema": 1,
+  "started": "2026-12-12T18:08:27.978Z",
+  "scope": "Wut-owned sample, real Workers/WASM and product UI in headless desktop engines; no physical iOS/Safari, public games, APK execution or total-RAM claim.",
+  "engines": [
+    {
+      "engine": "chromium",
+      "status": "passed",
+      "blockedRequests": [],
+      "pageErrors": [],
+      "dialogs": [
+        {
+          "type": "confirm",
+          "text": "This device hint recommends up to 4 sample instances. More may use additional resources. Open another?"
+        },
+        {
+          "type": "confirm",
+          "text": "Close this live instance? Export a save first if you need it. Saved files and other games are not deleted."
+        },
+        {
+          "type": "confirm",
+          "text": "This device hint recommends up to 4 sample instances. More may use additional resources. Open another?"
+        }
+      ],
+      "screenshots": [
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-local-saves/chromium-fullscreen-tabs.png",
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-local-saves/chromium-fullscreen-plain.png",
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-local-saves/chromium-four-games.png",
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-local-saves/chromium-webgl2.png",
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-local-saves/chromium-keyboard-cursor.png"
+      ],
+      "version": "151.0.7922.34",
+      "fullscreenGranted": true,
+      "fullscreenFourPanes": {
+        "viewport": {
+          "width": 1360,
+          "height": 1100
+        },
+        "panes": [
+          {
+            "id": "d3b75f03-d137-4514-99d3-c207af539731",
+            "card": {
+              "x": 12,
+              "y": 150.390625,
+              "width": 664,
+              "height": 439.796875,
+              "right": 676,
+              "bottom": 590.1875
+            },
+            "board": {
+              "x": 13,
+              "y": 207.390625,
+              "width": 662,
+              "height": 286.796875,
+              "right": 675,
+              "bottom": 494.1875
+            },
+            "canvas": {
+              "x": 201,
+              "y": 207.78125,
+              "width": 286,
+              "height": 286,
+              "right": 487,
+              "bottom": 493.78125
+            }
+          },
+          {
+            "id": "6c24dd71-3d39-4ae8-bea4-00562e296390",
+            "card": {
+              "x": 684,
+              "y": 150.390625,
+              "width": 664,
+              "height": 439.796875,
+              "right": 1348,
+              "bottom": 590.1875
+            },
+            "board": {
+              "x": 685,
+              "y": 207.390625,
+              "width": 662,
+              "height": 286.796875,
+              "right": 1347,
+              "bottom": 494.1875
+            },
+            "canvas": {
+              "x": 873,
+              "y": 207.78125,
+              "width": 286,
+              "height": 286,
+              "right": 1159,
+              "bottom": 493.78125
+            }
+          },
+          {
+            "id": "85c746ac-d071-4d3a-809a-e3d19785360c",
+            "card": {
+              "x": 12,
+              "y": 598.1875,
+              "width": 664,
+              "height": 439.8125,
+              "right": 676,
+              "bottom": 1038
+            },
+            "board": {
+              "x": 13,
+              "y": 655.1875,
+              "width": 662,
+              "height": 286.8125,
+              "right": 675,
+              "bottom": 942
+            },
+            "canvas": {
+              "x": 201,
+              "y": 655.59375,
+              "width": 286,
+              "height": 286,
+              "right": 487,
+              "bottom": 941.59375
+            }
+          },
+          {
+            "id": "880c1796-3567-4ff9-963f-e155f1a0032c",
+            "card": {
+              "x": 684,
+              "y": 598.1875,
+              "width": 664,
+              "height": 439.8125,
+              "right": 1348,
+              "bottom": 1038
+            },
+            "board": {
+              "x": 685,
+              "y": 655.1875,
+              "width": 662,
+              "height": 286.8125,
+              "right": 1347,
+              "bottom": 942
+            },
+            "canvas": {
+              "x": 873,
+              "y": 655.59375,
+              "width": 286,
+              "height": 286,
+              "right": 1159,
+              "bottom": 941.59375
+            }
+          }
+        ]
+      },
+      "compactFullscreen": {
+        "viewport": {
+          "width": 640,
+          "height": 900
+        },
+        "panes": [
+          {
+            "id": "d3b75f03-d137-4514-99d3-c207af539731",
+            "card": {
+              "x": 12,
+              "y": 150.390625,
+              "width": 304,
+              "height": 339.796875,
+              "right": 316,
+              "bottom": 490.1875
+            },
+            "board": {
+              "x": 13,
+              "y": 207.390625,
+              "width": 302,
+              "height": 186.796875,
+              "right": 315,
+              "bottom": 394.1875
+            },
+            "canvas": {
+              "x": 71,
+              "y": 207.78125,
+              "width": 186,
+              "height": 186,
+              "right": 257,
+              "bottom": 393.78125
+            }
+          },
+          {
+            "id": "6c24dd71-3d39-4ae8-bea4-00562e296390",
+            "card": {
+              "x": 324,
+              "y": 150.390625,
+              "width": 304,
+              "height": 339.796875,
+              "right": 628,
+              "bottom": 490.1875
+            },
+            "board": {
+              "x": 325,
+              "y": 207.390625,
+              "width": 302,
+              "height": 186.796875,
+              "right": 627,
+              "bottom": 394.1875
+            },
+            "canvas": {
+              "x": 383,
+              "y": 207.78125,
+              "width": 186,
+              "height": 186,
+              "right": 569,
+              "bottom": 393.78125
+            }
+          },
+          {
+            "id": "85c746ac-d071-4d3a-809a-e3d19785360c",
+            "card": {
+              "x": 12,
+              "y": 498.1875,
+              "width": 304,
+              "height": 339.8125,
+              "right": 316,
+              "bottom": 838
+            },
+            "board": {
+              "x": 13,
+              "y": 555.1875,
+              "width": 302,
+              "height": 186.8125,
+              "right": 315,
+              "bottom": 742
+            },
+            "canvas": {
+              "x": 71,
+              "y": 555.59375,
+              "width": 186,
+              "height": 186,
+              "right": 257,
+              "bottom": 741.59375
+            }
+          },
+          {
+            "id": "880c1796-3567-4ff9-963f-e155f1a0032c",
+            "card": {
+              "x": 324,
+              "y": 498.1875,
+              "width": 304,
+              "height": 339.8125,
+              "right": 628,
+              "bottom": 838
+            },
+            "board": {
+              "x": 325,
+              "y": 555.1875,
+              "width": 302,
+              "height": 186.8125,
+              "right": 627,
+              "bottom": 742
+            },
+            "canvas": {
+              "x": 383,
+              "y": 555.59375,
+              "width": 186,
+              "height": 186,
+              "right": 569,
+              "bottom": 741.59375
+            }
+          }
+        ],
+        "requestedWindow": {
+          "width": 640,
+          "height": 900
+        },
+        "requestHonored": true
+      },
+      "webgl2": "rendered",
+      "webgl2Context": {
+        "alpha": false,
+        "antialias": true,
+        "depth": true,
+        "desynchronized": false,
+        "failIfMajorPerformanceCaveat": false,
+        "powerPreference": "default",
+        "premultipliedAlpha": true,
+        "preserveDrawingBuffer": false,
+        "stencil": false,
+        "xrCompatible": false
+      },
+      "webgl2Pixels": {
+        "width": 516,
+        "height": 517,
+        "x": 175,
+        "y": 246,
+        "rgba": [
+          97,
+          235,
+          207,
+          255
+        ]
+      },
+      "keyboardCursor": {
+        "x": 36.95,
+        "y": 47.65,
+        "opacity": "1"
+      },
+      "localSave": {
+        "folders": [
+          "eb414abe-c380-4ccc-9698-e5298cc7e19f",
+          "c24aabb4-2f27-44d6-a6b6-e0cd07880c7e"
+        ],
+        "documentReloadReadback": true,
+        "processRestart": "covered by storage module separately; not performed in this UI case",
+        "offlineReadback": true
+      },
+      "offlineSetup": {
+        "ready": true,
+        "build": "710f669ff3adcbb30a8b20b9",
+        "activeState": "activated",
+        "activeScript": "http://127.0.0.1:46799/sw.js",
+        "controller": {
+          "state": "activated",
+          "script": "http://127.0.0.1:46799/sw.js"
+        }
+      },
+      "offlineUncached": {
+        "failed": true,
+        "name": "TypeError"
+      },
+      "offlineRuntimePassed": true,
+      "offlineMethod": "stopped-loopback-listener-and-sockets",
+      "corruptedModuleRejected": true,
+      "assertions": 51
+    },
+    {
+      "engine": "firefox",
+      "status": "passed",
+      "blockedRequests": [],
+      "pageErrors": [],
+      "dialogs": [
+        {
+          "type": "confirm",
+          "text": "This device hint recommends up to 4 sample instances. More may use additional resources. Open another?"
+        },
+        {
+          "type": "confirm",
+          "text": "Close this live instance? Export a save first if you need it. Saved files and other games are not deleted."
+        },
+        {
+          "type": "confirm",
+          "text": "This device hint recommends up to 4 sample instances. More may use additional resources. Open another?"
+        }
+      ],
+      "screenshots": [
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-local-saves/firefox-fullscreen-tabs.png",
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-local-saves/firefox-fullscreen-plain.png",
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-local-saves/firefox-four-games.png",
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-local-saves/firefox-keyboard-cursor.png"
+      ],
+      "version": "153.0",
+      "fullscreenGranted": true,
+      "fullscreenFourPanes": {
+        "viewport": {
+          "width": 1366,
+          "height": 768
+        },
+        "panes": [
+          {
+            "id": "22d77bef-3539-4aef-bb01-5c84ead5553c",
+            "card": {
+              "x": 12,
+              "y": 148.39999389648438,
+              "width": 667,
+              "height": 274.79998779296875,
+              "right": 679,
+              "bottom": 423.1999816894531
+            },
+            "board": {
+              "x": 13,
+              "y": 205.39999389648438,
+              "width": 665,
+              "height": 124.80000305175781,
+              "right": 678,
+              "bottom": 330.1999969482422
+            },
+            "canvas": {
+              "x": 283.5,
+              "y": 205.8000030517578,
+              "width": 124,
+              "height": 124,
+              "right": 407.5,
+              "bottom": 329.8000030517578
+            }
+          },
+          {
+            "id": "e4665bbf-9dd8-4802-b572-123c81bbb3bc",
+            "card": {
+              "x": 687,
+              "y": 148.39999389648438,
+              "width": 667,
+              "height": 274.79998779296875,
+              "right": 1354,
+              "bottom": 423.1999816894531
+            },
+            "board": {
+              "x": 688,
+              "y": 205.39999389648438,
+              "width": 665,
+              "height": 124.80000305175781,
+              "right": 1353,
+              "bottom": 330.1999969482422
+            },
+            "canvas": {
+              "x": 958.5,
+              "y": 205.8000030517578,
+              "width": 124,
+              "height": 124,
+              "right": 1082.5,
+              "bottom": 329.8000030517578
+            }
+          },
+          {
+            "id": "10790c9c-ec60-4dc8-848f-013432603099",
+            "card": {
+              "x": 12,
+              "y": 431.20001220703125,
+              "width": 667,
+              "height": 274.79998779296875,
+              "right": 679,
+              "bottom": 706
+            },
+            "board": {
+              "x": 13,
+              "y": 488.20001220703125,
+              "width": 665,
+              "height": 124.80000305175781,
+              "right": 678,
+              "bottom": 613.0000152587891
+            },
+            "canvas": {
+              "x": 283.5,
+              "y": 488.6000061035156,
+              "width": 124,
+              "height": 124,
+              "right": 407.5,
+              "bottom": 612.6000061035156
+            }
+          },
+          {
+            "id": "a2653982-2fce-4357-92cd-f610c44527b2",
+            "card": {
+              "x": 687,
+              "y": 431.20001220703125,
+              "width": 667,
+              "height": 274.79998779296875,
+              "right": 1354,
+              "bottom": 706
+            },
+            "board": {
+              "x": 688,
+              "y": 488.20001220703125,
+              "width": 665,
+              "height": 124.80000305175781,
+              "right": 1353,
+              "bottom": 613.0000152587891
+            },
+            "canvas": {
+              "x": 958.5,
+              "y": 488.6000061035156,
+              "width": 124,
+              "height": 124,
+              "right": 1082.5,
+              "bottom": 612.6000061035156
+            }
+          }
+        ]
+      },
+      "compactFullscreen": {
+        "viewport": {
+          "width": 1366,
+          "height": 768
+        },
+        "panes": [
+          {
+            "id": "22d77bef-3539-4aef-bb01-5c84ead5553c",
+            "card": {
+              "x": 12,
+              "y": 148.39999389648438,
+              "width": 667,
+              "height": 274.79998779296875,
+              "right": 679,
+              "bottom": 423.1999816894531
+            },
+            "board": {
+              "x": 13,
+              "y": 205.39999389648438,
+              "width": 665,
+              "height": 124.80000305175781,
+              "right": 678,
+              "bottom": 330.1999969482422
+            },
+            "canvas": {
+              "x": 283.5,
+              "y": 205.8000030517578,
+              "width": 124,
+              "height": 124,
+              "right": 407.5,
+              "bottom": 329.8000030517578
+            }
+          },
+          {
+            "id": "e4665bbf-9dd8-4802-b572-123c81bbb3bc",
+            "card": {
+              "x": 687,
+              "y": 148.39999389648438,
+              "width": 667,
+              "height": 274.79998779296875,
+              "right": 1354,
+              "bottom": 423.1999816894531
+            },
+            "board": {
+              "x": 688,
+              "y": 205.39999389648438,
+              "width": 665,
+              "height": 124.80000305175781,
+              "right": 1353,
+              "bottom": 330.1999969482422
+            },
+            "canvas": {
+              "x": 958.5,
+              "y": 205.8000030517578,
+              "width": 124,
+              "height": 124,
+              "right": 1082.5,
+              "bottom": 329.8000030517578
+            }
+          },
+          {
+            "id": "10790c9c-ec60-4dc8-848f-013432603099",
+            "card": {
+              "x": 12,
+              "y": 431.20001220703125,
+              "width": 667,
+              "height": 274.79998779296875,
+              "right": 679,
+              "bottom": 706
+            },
+            "board": {
+              "x": 13,
+              "y": 488.20001220703125,
+              "width": 665,
+              "height": 124.80000305175781,
+              "right": 678,
+              "bottom": 613.0000152587891
+            },
+            "canvas": {
+              "x": 283.5,
+              "y": 488.6000061035156,
+              "width": 124,
+              "height": 124,
+              "right": 407.5,
+              "bottom": 612.6000061035156
+            }
+          },
+          {
+            "id": "a2653982-2fce-4357-92cd-f610c44527b2",
+            "card": {
+              "x": 687,
+              "y": 431.20001220703125,
+              "width": 667,
+              "height": 274.79998779296875,
+              "right": 1354,
+              "bottom": 706
+            },
+            "board": {
+              "x": 688,
+              "y": 488.20001220703125,
+              "width": 665,
+              "height": 124.80000305175781,
+              "right": 1353,
+              "bottom": 613.0000152587891
+            },
+            "canvas": {
+              "x": 958.5,
+              "y": 488.6000061035156,
+              "width": 124,
+              "height": 124,
+              "right": 1082.5,
+              "bottom": 612.6000061035156
+            }
+          }
+        ],
+        "requestedWindow": {
+          "width": 640,
+          "height": 900
+        },
+        "requestHonored": false
+      },
+      "webgl2": "unavailable",
+      "keyboardCursor": {
+        "x": 37.8837,
+        "y": 48.2817,
+        "opacity": "1"
+      },
+      "localSave": {
+        "folders": [
+          "8a896db8-31cb-41cf-98b1-9e3b2ba282f8",
+          "7a9a4c05-5534-4e77-a1bf-e445a44bf55b"
+        ],
+        "documentReloadReadback": true,
+        "processRestart": "covered by storage module separately; not performed in this UI case",
+        "offlineReadback": true
+      },
+      "offlineSetup": {
+        "ready": true,
+        "build": "710f669ff3adcbb30a8b20b9",
+        "activeState": "activated",
+        "activeScript": "http://127.0.0.1:46799/sw.js",
+        "controller": {
+          "state": "activated",
+          "script": "http://127.0.0.1:46799/sw.js"
+        }
+      },
+      "offlineUncached": {
+        "failed": true,
+        "name": "TypeError"
+      },
+      "offlineRuntimePassed": true,
+      "offlineMethod": "stopped-loopback-listener-and-sockets",
+      "corruptedModuleRejected": true,
+      "assertions": 50
+    },
+    {
+      "engine": "webkit",
+      "status": "passed",
+      "blockedRequests": [],
+      "pageErrors": [],
+      "dialogs": [
+        {
+          "type": "confirm",
+          "text": "This device hint recommends up to 4 sample instances. More may use additional resources. Open another?"
+        },
+        {
+          "type": "confirm",
+          "text": "Close this live instance? Export a save first if you need it. Saved files and other games are not deleted."
+        },
+        {
+          "type": "confirm",
+          "text": "This device hint recommends up to 4 sample instances. More may use additional resources. Open another?"
+        }
+      ],
+      "screenshots": [
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-local-saves/webkit-fullscreen-tabs.png",
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-local-saves/webkit-fullscreen-plain.png",
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-local-saves/webkit-four-games.png",
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-local-saves/webkit-webgl2.png",
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-local-saves/webkit-keyboard-cursor.png"
+      ],
+      "version": "26.5",
+      "fullscreenGranted": true,
+      "fullscreenFourPanes": {
+        "viewport": {
+          "width": 1360,
+          "height": 1100
+        },
+        "panes": [
+          {
+            "id": "da6d458b-5041-4c39-b486-65056731d5d8",
+            "card": {
+              "x": 12,
+              "y": 155.390625,
+              "width": 664,
+              "height": 437.296875,
+              "right": 676,
+              "bottom": 592.6875
+            },
+            "board": {
+              "x": 13,
+              "y": 212.390625,
+              "width": 662,
+              "height": 284.296875,
+              "right": 675,
+              "bottom": 496.6875
+            },
+            "canvas": {
+              "x": 202,
+              "y": 212.53125,
+              "width": 284,
+              "height": 284,
+              "right": 486,
+              "bottom": 496.53125
+            }
+          },
+          {
+            "id": "ed8540fc-ea79-481a-85ae-368e2b9a32d3",
+            "card": {
+              "x": 684,
+              "y": 155.390625,
+              "width": 664,
+              "height": 437.296875,
+              "right": 1348,
+              "bottom": 592.6875
+            },
+            "board": {
+              "x": 685,
+              "y": 212.390625,
+              "width": 662,
+              "height": 284.296875,
+              "right": 1347,
+              "bottom": 496.6875
+            },
+            "canvas": {
+              "x": 874,
+              "y": 212.53125,
+              "width": 284,
+              "height": 284,
+              "right": 1158,
+              "bottom": 496.53125
+            }
+          },
+          {
+            "id": "d1b6b655-1c41-42af-9fc4-6879864f1eed",
+            "card": {
+              "x": 12,
+              "y": 600.6875,
+              "width": 664,
+              "height": 437.3125,
+              "right": 676,
+              "bottom": 1038
+            },
+            "board": {
+              "x": 13,
+              "y": 657.6875,
+              "width": 662,
+              "height": 284.3125,
+              "right": 675,
+              "bottom": 942
+            },
+            "canvas": {
+              "x": 202,
+              "y": 657.84375,
+              "width": 284,
+              "height": 284,
+              "right": 486,
+              "bottom": 941.84375
+            }
+          },
+          {
+            "id": "071de6b5-1607-4534-8881-bfc3928af7b6",
+            "card": {
+              "x": 684,
+              "y": 600.6875,
+              "width": 664,
+              "height": 437.3125,
+              "right": 1348,
+              "bottom": 1038
+            },
+            "board": {
+              "x": 685,
+              "y": 657.6875,
+              "width": 662,
+              "height": 284.3125,
+              "right": 1347,
+              "bottom": 942
+            },
+            "canvas": {
+              "x": 874,
+              "y": 657.84375,
+              "width": 284,
+              "height": 284,
+              "right": 1158,
+              "bottom": 941.84375
+            }
+          }
+        ]
+      },
+      "compactFullscreen": {
+        "viewport": {
+          "width": 640,
+          "height": 900
+        },
+        "panes": [
+          {
+            "id": "da6d458b-5041-4c39-b486-65056731d5d8",
+            "card": {
+              "x": 12,
+              "y": 155.390625,
+              "width": 304,
+              "height": 337.296875,
+              "right": 316,
+              "bottom": 492.6875
+            },
+            "board": {
+              "x": 13,
+              "y": 212.390625,
+              "width": 302,
+              "height": 184.296875,
+              "right": 315,
+              "bottom": 396.6875
+            },
+            "canvas": {
+              "x": 72,
+              "y": 212.53125,
+              "width": 184,
+              "height": 184,
+              "right": 256,
+              "bottom": 396.53125
+            }
+          },
+          {
+            "id": "ed8540fc-ea79-481a-85ae-368e2b9a32d3",
+            "card": {
+              "x": 324,
+              "y": 155.390625,
+              "width": 304,
+              "height": 337.296875,
+              "right": 628,
+              "bottom": 492.6875
+            },
+            "board": {
+              "x": 325,
+              "y": 212.390625,
+              "width": 302,
+              "height": 184.296875,
+              "right": 627,
+              "bottom": 396.6875
+            },
+            "canvas": {
+              "x": 384,
+              "y": 212.53125,
+              "width": 184,
+              "height": 184,
+              "right": 568,
+              "bottom": 396.53125
+            }
+          },
+          {
+            "id": "d1b6b655-1c41-42af-9fc4-6879864f1eed",
+            "card": {
+              "x": 12,
+              "y": 500.6875,
+              "width": 304,
+              "height": 337.3125,
+              "right": 316,
+              "bottom": 838
+            },
+            "board": {
+              "x": 13,
+              "y": 557.6875,
+              "width": 302,
+              "height": 184.3125,
+              "right": 315,
+              "bottom": 742
+            },
+            "canvas": {
+              "x": 72,
+              "y": 557.84375,
+              "width": 184,
+              "height": 184,
+              "right": 256,
+              "bottom": 741.84375
+            }
+          },
+          {
+            "id": "071de6b5-1607-4534-8881-bfc3928af7b6",
+            "card": {
+              "x": 324,
+              "y": 500.6875,
+              "width": 304,
+              "height": 337.3125,
+              "right": 628,
+              "bottom": 838
+            },
+            "board": {
+              "x": 325,
+              "y": 557.6875,
+              "width": 302,
+              "height": 184.3125,
+              "right": 627,
+              "bottom": 742
+            },
+            "canvas": {
+              "x": 384,
+              "y": 557.84375,
+              "width": 184,
+              "height": 184,
+              "right": 568,
+              "bottom": 741.84375
+            }
+          }
+        ],
+        "requestedWindow": {
+          "width": 640,
+          "height": 900
+        },
+        "requestHonored": true
+      },
+      "webgl2": "rendered",
+      "webgl2Context": {
+        "alpha": false,
+        "antialias": true,
+        "depth": true,
+        "failIfMajorPerformanceCaveat": false,
+        "powerPreference": "default",
+        "premultipliedAlpha": true,
+        "preserveDrawingBuffer": false,
+        "stencil": false
+      },
+      "webgl2Pixels": {
+        "width": 516,
+        "height": 517,
+        "x": 178,
+        "y": 248,
+        "rgba": [
+          97,
+          235,
+          207,
+          255
+        ]
+      },
+      "keyboardCursor": {
+        "x": 37.496124,
+        "y": 48.092297,
+        "opacity": "1"
+      },
+      "localSave": {
+        "folders": [
+          "30917779-429a-43ec-8369-72ff7ec9dbfe",
+          "6b853cda-e33a-4577-8c32-12d195b931a0"
+        ],
+        "documentReloadReadback": true,
+        "processRestart": "covered by storage module separately; not performed in this UI case",
+        "offlineReadback": true
+      },
+      "offlineSetup": {
+        "ready": true,
+        "build": "710f669ff3adcbb30a8b20b9",
+        "activeState": "activated",
+        "activeScript": "http://127.0.0.1:46799/sw.js",
+        "controller": {
+          "state": "activated",
+          "script": "http://127.0.0.1:46799/sw.js"
+        }
+      },
+      "offlineUncached": {
+        "failed": true,
+        "name": "TypeError"
+      },
+      "offlineRuntimePassed": true,
+      "offlineMethod": "stopped-loopback-listener-and-sockets",
+      "corruptedModuleRejected": true,
+      "assertions": 51
+    }
+  ],
+  "status": "passed",
+  "inputs": {
+    "src/runtime/local-saves.ts": "0dc99783be5a84a685ef73820d6be5594c8ec49b286318e1aed375248d819545",
+    "src/storage/index.ts": "f39240968996e3aaa2723cbc977ba9c0a252c398cfd77f7460876c15a2e28641",
+    "src/storage/codec.ts": "a0ad71940784d6e8ffe6ff72bd783ce464f5b94959fbf5a9e4de10a8c8d5edc9",
+    "src/storage/types.ts": "06ae90d3f0e8545fb52336c382b971bf5c57fa0d5ab2ba7f4179678425c971c9",
+    "src/storage/opfs-worker.ts": "69ff8cbb6599d3cdc01fb8dcab6036e1050deb3b66b3a92178ba6e6f3110880d",
+    "src/runtime/main.ts": "55428151af47ac9b4c87546074737d326280cc66af9989f93ad83be7238f47c8",
+    "src/runtime/session.ts": "6f5d69127df4ad6d7e93fd9fea277690365d6299811c4f441f608d0c415f8ef8",
+    "src/runtime/renderer.ts": "a9d0d9a209eb7983e322491ed43dee753c9b1838321c0bebf39bf2370061e579",
+    "src/runtime/style.css": "de6308f0253fdbcd8cf078326901fe56f1fb8b40053c8efcc1c96e6144310562",
+    "runtime/index.html": "4b9b08a522221425f0db3b928a32962f92ca97623e72a56bcaae4f48769f7bda",
+    "runtime-source/orbit-core.wat": "29e09d0492bcaed1888cc3e72d340965a80ac164c60a56f272c1339cc203aced",
+    "runtime-source/LICENSE": "0b0927d68f05667c77ba4f4d39b162f223de7f1553bc41416138230f168baab6",
+    "public/runtime/orbit-worker.js": "96ce8f52ca002283355d049bc5d9b9dcea3862fa4a8e58b0d1cea8113947c1c8",
+    "public/runtime/orbit-core.wasm": "aba2ac162bff4e37eb6ac38218e7bab97fe1661a2ff41081a85611a01a1d7209",
+    "public/runtime/orbit-core.json": "c22d9b9921f84d872a004dd1432b3781daafb7eb7722f87b6212490ff7864640",
+    "scripts/build-owned-wasm.mjs": "9bafc753b0c81b17e8f3f913497c0f4cbfcfe631dac48989710ffba8cff7a75b",
+    "scripts/build-shell.mjs": "cb6970149f27dc83247126b7a5428b7c90dc198cf57aa7ad2242a98e9cd945e4",
+    "public/sw-source.js": "70d421f6a94d8816181aef9c7175d64ec41f0010fbc9729466eac6e9ed64f1ea",
+    "public/_headers": "97df66e559636eb3c711842b2ad4f65cde2003fec7e71a895e30db0914f72b3b",
+    "vite.config.ts": "ea59b0b44c724270da8a98294ceaf2d6e906ee81ecc75eed48b2e60ce33a2171",
+    "tests/runtime.mjs": "2bbba5ece65c60f522dd1fc58097de993c07f4c3cf6021b1cd8f1625b16eb8fc",
+    "tests/helpers/png-pixel.mjs": "292ca9e723b57aee481d1813b31c5dde86e1ba63d80055cd388723fe9c589674",
+    "dist/shell-manifest.json": "f5eff341dd1cbf801df75a82dab0e7563951e03faf265b37c1e09783e0d3e845"
+  },
+  "origin": "http://127.0.0.1:46799",
+  "inputsAfter": {
+    "src/runtime/local-saves.ts": "0dc99783be5a84a685ef73820d6be5594c8ec49b286318e1aed375248d819545",
+    "src/storage/index.ts": "f39240968996e3aaa2723cbc977ba9c0a252c398cfd77f7460876c15a2e28641",
+    "src/storage/codec.ts": "a0ad71940784d6e8ffe6ff72bd783ce464f5b94959fbf5a9e4de10a8c8d5edc9",
+    "src/storage/types.ts": "06ae90d3f0e8545fb52336c382b971bf5c57fa0d5ab2ba7f4179678425c971c9",
+    "src/storage/opfs-worker.ts": "69ff8cbb6599d3cdc01fb8dcab6036e1050deb3b66b3a92178ba6e6f3110880d",
+    "src/runtime/main.ts": "55428151af47ac9b4c87546074737d326280cc66af9989f93ad83be7238f47c8",
+    "src/runtime/session.ts": "6f5d69127df4ad6d7e93fd9fea277690365d6299811c4f441f608d0c415f8ef8",
+    "src/runtime/renderer.ts": "a9d0d9a209eb7983e322491ed43dee753c9b1838321c0bebf39bf2370061e579",
+    "src/runtime/style.css": "de6308f0253fdbcd8cf078326901fe56f1fb8b40053c8efcc1c96e6144310562",
+    "runtime/index.html": "4b9b08a522221425f0db3b928a32962f92ca97623e72a56bcaae4f48769f7bda",
+    "runtime-source/orbit-core.wat": "29e09d0492bcaed1888cc3e72d340965a80ac164c60a56f272c1339cc203aced",
+    "runtime-source/LICENSE": "0b0927d68f05667c77ba4f4d39b162f223de7f1553bc41416138230f168baab6",
+    "public/runtime/orbit-worker.js": "96ce8f52ca002283355d049bc5d9b9dcea3862fa4a8e58b0d1cea8113947c1c8",
+    "public/runtime/orbit-core.wasm": "aba2ac162bff4e37eb6ac38218e7bab97fe1661a2ff41081a85611a01a1d7209",
+    "public/runtime/orbit-core.json": "c22d9b9921f84d872a004dd1432b3781daafb7eb7722f87b6212490ff7864640",
+    "scripts/build-owned-wasm.mjs": "9bafc753b0c81b17e8f3f913497c0f4cbfcfe631dac48989710ffba8cff7a75b",
+    "scripts/build-shell.mjs": "cb6970149f27dc83247126b7a5428b7c90dc198cf57aa7ad2242a98e9cd945e4",
+    "public/sw-source.js": "70d421f6a94d8816181aef9c7175d64ec41f0010fbc9729466eac6e9ed64f1ea",
+    "public/_headers": "97df66e559636eb3c711842b2ad4f65cde2003fec7e71a895e30db0914f72b3b",
+    "vite.config.ts": "ea59b0b44c724270da8a98294ceaf2d6e906ee81ecc75eed48b2e60ce33a2171",
+    "tests/runtime.mjs": "2bbba5ece65c60f522dd1fc58097de993c07f4c3cf6021b1cd8f1625b16eb8fc",
+    "tests/helpers/png-pixel.mjs": "292ca9e723b57aee481d1813b31c5dde86e1ba63d80055cd388723fe9c589674",
+    "dist/shell-manifest.json": "f5eff341dd1cbf801df75a82dab0e7563951e03faf265b37c1e09783e0d3e845"
+  },
+  "assertions": 153,
+  "finished": "2026-12-12T18:08:47.748Z"
+}

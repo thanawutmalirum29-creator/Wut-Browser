@@ -1,0 +1,6 @@
+/* Six real destinations retain a single mobile navigation row. */
+@media (max-width: 760px) {
+  .rail nav { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .shell { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
+  .float-controls, .toast { bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
+}

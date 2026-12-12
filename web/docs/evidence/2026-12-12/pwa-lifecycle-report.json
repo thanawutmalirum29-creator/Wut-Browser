@@ -1,0 +1,1090 @@
+{
+  "schema": 1,
+  "started": "2026-12-12T15:24:48.453Z",
+  "origin": "http://127.0.0.1:45039",
+  "pwaSha256": "f415255c673e1f0b8efa44b93d17a6b9cee9933bc94e72c39c33b5a20ce2a0e2",
+  "workerSha256": "e82db6dcda617d2d2ffb88bdb651147868b03e8ae86c960abf14816357dc0240",
+  "scope": "Actual controller/worker source with owned delayed and failing loopback shell assets; disposable headless desktop contexts, no public sites or Safari claim.",
+  "engines": [
+    {
+      "name": "chromium",
+      "version": "151.0.7922.34",
+      "options": {
+        "headless": true,
+        "executablePath": "/workspace/scratch/42faeb953c7a/web-test-tools/vendor/chrome-headless-shell-linux64/chrome-headless-shell"
+      },
+      "status": "passed",
+      "pageErrors": [],
+      "blockedRequests": [],
+      "initialReady": {
+        "state": {
+          "supported": true,
+          "offline": false,
+          "offlineReady": true,
+          "installed": false,
+          "installAvailable": false,
+          "updateAvailable": false,
+          "activating": false,
+          "error": null
+        },
+        "documentId": "404d2ef2-1525-485e-8389-bc58b8dec539",
+        "controllerChanges": 0,
+        "controller": null,
+        "registration": {
+          "active": {
+            "state": "activated",
+            "scriptURL": "http://127.0.0.1:45039/sw.js"
+          },
+          "installing": null,
+          "waiting": null
+        }
+      },
+      "controlled": {
+        "state": {
+          "supported": true,
+          "offline": false,
+          "offlineReady": true,
+          "installed": false,
+          "installAvailable": false,
+          "updateAvailable": false,
+          "activating": false,
+          "error": null
+        },
+        "documentId": "6454896f-1805-4774-bb7c-20b4401991c5",
+        "controllerChanges": 0,
+        "controller": {
+          "state": "activated",
+          "scriptURL": "http://127.0.0.1:45039/sw.js"
+        },
+        "registration": {
+          "active": {
+            "state": "activated",
+            "scriptURL": "http://127.0.0.1:45039/sw.js"
+          },
+          "installing": null,
+          "waiting": null
+        }
+      },
+      "offlineWithRouting": {
+        "before": {
+          "state": {
+            "supported": true,
+            "offline": false,
+            "offlineReady": true,
+            "installed": false,
+            "installAvailable": false,
+            "updateAvailable": false,
+            "activating": false,
+            "error": null
+          },
+          "documentId": "6454896f-1805-4774-bb7c-20b4401991c5",
+          "controllerChanges": 0,
+          "controller": {
+            "state": "activated",
+            "scriptURL": "http://127.0.0.1:45039/sw.js"
+          },
+          "registration": {
+            "active": {
+              "state": "activated",
+              "scriptURL": "http://127.0.0.1:45039/sw.js"
+            },
+            "installing": null,
+            "waiting": null
+          }
+        },
+        "status": "passed",
+        "after": {
+          "state": {
+            "supported": true,
+            "offline": false,
+            "offlineReady": true,
+            "installed": false,
+            "installAvailable": false,
+            "updateAvailable": false,
+            "activating": false,
+            "error": null
+          },
+          "documentId": "0151654a-9aa6-4efd-9e94-ccd02ebe6626",
+          "controllerChanges": 0,
+          "controller": {
+            "state": "activated",
+            "scriptURL": "http://127.0.0.1:45039/sw.js"
+          },
+          "registration": {
+            "active": {
+              "state": "activated",
+              "scriptURL": "http://127.0.0.1:45039/sw.js"
+            },
+            "installing": null,
+            "waiting": null
+          }
+        }
+      },
+      "offlineWithoutRouting": {
+        "before": {
+          "state": {
+            "supported": true,
+            "offline": false,
+            "offlineReady": true,
+            "installed": false,
+            "installAvailable": false,
+            "updateAvailable": false,
+            "activating": false,
+            "error": null
+          },
+          "documentId": "f84995eb-ae9a-465e-a417-2168d410b14b",
+          "controllerChanges": 0,
+          "controller": {
+            "state": "activated",
+            "scriptURL": "http://127.0.0.1:45039/sw.js"
+          },
+          "registration": {
+            "active": {
+              "state": "activated",
+              "scriptURL": "http://127.0.0.1:45039/sw.js"
+            },
+            "installing": null,
+            "waiting": null
+          }
+        },
+        "status": "passed",
+        "after": {
+          "state": {
+            "supported": true,
+            "offline": false,
+            "offlineReady": true,
+            "installed": false,
+            "installAvailable": false,
+            "updateAvailable": false,
+            "activating": false,
+            "error": null
+          },
+          "documentId": "edc4bad0-4fa6-4f67-95be-42694de43bbf",
+          "controllerChanges": 0,
+          "controller": {
+            "state": "activated",
+            "scriptURL": "http://127.0.0.1:45039/sw.js"
+          },
+          "registration": {
+            "active": {
+              "state": "activated",
+              "scriptURL": "http://127.0.0.1:45039/sw.js"
+            },
+            "installing": null,
+            "waiting": null
+          }
+        }
+      },
+      "originUnavailable": {
+        "before": {
+          "state": {
+            "supported": true,
+            "offline": false,
+            "offlineReady": true,
+            "installed": false,
+            "installAvailable": false,
+            "updateAvailable": false,
+            "activating": false,
+            "error": null
+          },
+          "documentId": "423dfb02-94c6-46cc-b0bc-02e6810d2ba0",
+          "controllerChanges": 0,
+          "controller": {
+            "state": "activated",
+            "scriptURL": "http://127.0.0.1:45039/sw.js"
+          },
+          "registration": {
+            "active": {
+              "state": "activated",
+              "scriptURL": "http://127.0.0.1:45039/sw.js"
+            },
+            "installing": null,
+            "waiting": null
+          }
+        },
+        "requestsBefore": 7,
+        "after": {
+          "state": {
+            "supported": true,
+            "offline": false,
+            "offlineReady": true,
+            "installed": false,
+            "installAvailable": false,
+            "updateAvailable": false,
+            "activating": false,
+            "error": null
+          },
+          "documentId": "6247ddc1-722b-42ff-864d-28df784482eb",
+          "controllerChanges": 0,
+          "controller": {
+            "state": "activated",
+            "scriptURL": "http://127.0.0.1:45039/sw.js"
+          },
+          "registration": {
+            "active": {
+              "state": "activated",
+              "scriptURL": "http://127.0.0.1:45039/sw.js"
+            },
+            "installing": null,
+            "waiting": null
+          }
+        },
+        "requestsAfter": 7,
+        "status": "passed"
+      },
+      "heldInstallation": {
+        "a": {
+          "status": "pending"
+        },
+        "b": {
+          "status": "pending"
+        },
+        "snapshot": {
+          "state": {
+            "supported": true,
+            "offline": false,
+            "offlineReady": true,
+            "installed": false,
+            "installAvailable": false,
+            "updateAvailable": false,
+            "activating": false,
+            "error": null
+          },
+          "documentId": "6247ddc1-722b-42ff-864d-28df784482eb",
+          "controllerChanges": 0,
+          "controller": {
+            "state": "activated",
+            "scriptURL": "http://127.0.0.1:45039/sw.js"
+          },
+          "registration": {
+            "active": {
+              "state": "activated",
+              "scriptURL": "http://127.0.0.1:45039/sw.js"
+            },
+            "installing": {
+              "state": "installing",
+              "scriptURL": "http://127.0.0.1:45039/sw.js"
+            },
+            "waiting": null
+          }
+        }
+      },
+      "waiting": {
+        "state": {
+          "supported": true,
+          "offline": false,
+          "offlineReady": true,
+          "installed": false,
+          "installAvailable": false,
+          "updateAvailable": true,
+          "activating": false,
+          "error": null
+        },
+        "documentId": "6247ddc1-722b-42ff-864d-28df784482eb",
+        "controllerChanges": 0,
+        "controller": {
+          "state": "activated",
+          "scriptURL": "http://127.0.0.1:45039/sw.js"
+        },
+        "registration": {
+          "active": {
+            "state": "activated",
+            "scriptURL": "http://127.0.0.1:45039/sw.js"
+          },
+          "installing": null,
+          "waiting": {
+            "state": "installed",
+            "scriptURL": "http://127.0.0.1:45039/sw.js"
+          }
+        }
+      },
+      "manualActivation": true,
+      "afterManual": {
+        "a": {
+          "state": {
+            "supported": true,
+            "offline": false,
+            "offlineReady": true,
+            "installed": false,
+            "installAvailable": false,
+            "updateAvailable": false,
+            "activating": false,
+            "error": null
+          },
+          "documentId": "6247ddc1-722b-42ff-864d-28df784482eb",
+          "controllerChanges": 1,
+          "controller": {
+            "state": "activated",
+            "scriptURL": "http://127.0.0.1:45039/sw.js"
+          },
+          "registration": {
+            "active": {
+              "state": "activated",
+              "scriptURL": "http://127.0.0.1:45039/sw.js"
+            },
+            "installing": null,
+            "waiting": null
+          }
+        },
+        "b": {
+          "state": {
+            "supported": true,
+            "offline": false,
+            "offlineReady": true,
+            "installed": false,
+            "installAvailable": false,
+            "updateAvailable": false,
+            "activating": false,
+            "error": null
+          },
+          "documentId": "58faa311-2c06-4e7f-9acf-b8993db5b149",
+          "controllerChanges": 1,
+          "controller": {
+            "state": "activated",
+            "scriptURL": "http://127.0.0.1:45039/sw.js"
+          },
+          "registration": {
+            "active": {
+              "state": "activated",
+              "scriptURL": "http://127.0.0.1:45039/sw.js"
+            },
+            "installing": null,
+            "waiting": null
+          }
+        }
+      },
+      "oldAsset": {
+        "status": 200,
+        "text": "export const ownedRevision=1;"
+      },
+      "cachedShells": [
+        "wut-web-shell:/:lifecycle-1",
+        "wut-web-shell:/:lifecycle-2"
+      ],
+      "failedInstall": {
+        "check": {
+          "status": "rejected",
+          "error": "Error: The offline shell could not finish installing. Try checking again.",
+          "state": {
+            "supported": true,
+            "offline": false,
+            "offlineReady": true,
+            "installed": false,
+            "installAvailable": false,
+            "updateAvailable": false,
+            "activating": false,
+            "error": "The offline shell could not finish installing. Try checking again."
+          },
+          "elapsedMs": 34.70000000111759
+        },
+        "snapshot": {
+          "state": {
+            "supported": true,
+            "offline": false,
+            "offlineReady": true,
+            "installed": false,
+            "installAvailable": false,
+            "updateAvailable": false,
+            "activating": false,
+            "error": "The offline shell could not finish installing. Try checking again."
+          },
+          "documentId": "6247ddc1-722b-42ff-864d-28df784482eb",
+          "controllerChanges": 1,
+          "controller": {
+            "state": "activated",
+            "scriptURL": "http://127.0.0.1:45039/sw.js"
+          },
+          "registration": {
+            "active": {
+              "state": "activated",
+              "scriptURL": "http://127.0.0.1:45039/sw.js"
+            },
+            "installing": null,
+            "waiting": null
+          }
+        }
+      },
+      "concurrentActivation": [
+        [
+          true,
+          true
+        ],
+        true
+      ],
+      "afterConcurrent": {
+        "a": {
+          "state": {
+            "supported": true,
+            "offline": false,
+            "offlineReady": true,
+            "installed": false,
+            "installAvailable": false,
+            "updateAvailable": false,
+            "activating": false,
+            "error": null
+          },
+          "documentId": "6247ddc1-722b-42ff-864d-28df784482eb",
+          "controllerChanges": 2,
+          "controller": {
+            "state": "activated",
+            "scriptURL": "http://127.0.0.1:45039/sw.js"
+          },
+          "registration": {
+            "active": {
+              "state": "activated",
+              "scriptURL": "http://127.0.0.1:45039/sw.js"
+            },
+            "installing": null,
+            "waiting": null
+          }
+        },
+        "b": {
+          "state": {
+            "supported": true,
+            "offline": false,
+            "offlineReady": true,
+            "installed": false,
+            "installAvailable": false,
+            "updateAvailable": false,
+            "activating": false,
+            "error": null
+          },
+          "documentId": "58faa311-2c06-4e7f-9acf-b8993db5b149",
+          "controllerChanges": 2,
+          "controller": {
+            "state": "activated",
+            "scriptURL": "http://127.0.0.1:45039/sw.js"
+          },
+          "registration": {
+            "active": {
+              "state": "activated",
+              "scriptURL": "http://127.0.0.1:45039/sw.js"
+            },
+            "installing": null,
+            "waiting": null
+          }
+        }
+      },
+      "timedOutInstall": {
+        "check": {
+          "status": "rejected",
+          "error": "Error: The offline shell download did not finish within 30 seconds. It may continue in the background; try checking again.",
+          "state": {
+            "supported": true,
+            "offline": false,
+            "offlineReady": true,
+            "installed": false,
+            "installAvailable": false,
+            "updateAvailable": false,
+            "activating": false,
+            "error": "The offline shell download did not finish within 30 seconds. It may continue in the background; try checking again."
+          },
+          "elapsedMs": 30000.900000000373
+        },
+        "snapshot": {
+          "state": {
+            "supported": true,
+            "offline": false,
+            "offlineReady": true,
+            "installed": false,
+            "installAvailable": false,
+            "updateAvailable": false,
+            "activating": false,
+            "error": "The offline shell download did not finish within 30 seconds. It may continue in the background; try checking again."
+          },
+          "documentId": "6247ddc1-722b-42ff-864d-28df784482eb",
+          "controllerChanges": 2,
+          "controller": {
+            "state": "activated",
+            "scriptURL": "http://127.0.0.1:45039/sw.js"
+          },
+          "registration": {
+            "active": {
+              "state": "activated",
+              "scriptURL": "http://127.0.0.1:45039/sw.js"
+            },
+            "installing": {
+              "state": "installing",
+              "scriptURL": "http://127.0.0.1:45039/sw.js"
+            },
+            "waiting": null
+          }
+        }
+      },
+      "afterTimeoutRetry": {
+        "state": {
+          "supported": true,
+          "offline": false,
+          "offlineReady": true,
+          "installed": false,
+          "installAvailable": false,
+          "updateAvailable": true,
+          "activating": false,
+          "error": null
+        },
+        "documentId": "6247ddc1-722b-42ff-864d-28df784482eb",
+        "controllerChanges": 2,
+        "controller": {
+          "state": "activated",
+          "scriptURL": "http://127.0.0.1:45039/sw.js"
+        },
+        "registration": {
+          "active": {
+            "state": "activated",
+            "scriptURL": "http://127.0.0.1:45039/sw.js"
+          },
+          "installing": null,
+          "waiting": {
+            "state": "installed",
+            "scriptURL": "http://127.0.0.1:45039/sw.js"
+          }
+        }
+      },
+      "failedFirstInstall": {
+        "state": {
+          "supported": true,
+          "offline": false,
+          "offlineReady": false,
+          "installed": false,
+          "installAvailable": false,
+          "updateAvailable": false,
+          "activating": false,
+          "error": "The offline shell could not finish installing. Try checking again."
+        },
+        "documentId": "db72562c-d291-47da-bb60-16ad3b072c75",
+        "controllerChanges": 0,
+        "controller": null,
+        "registration": null
+      }
+    },
+    {
+      "name": "firefox",
+      "version": "153.0",
+      "options": {
+        "headless": true
+      },
+      "status": "passed",
+      "pageErrors": [],
+      "blockedRequests": [],
+      "initialReady": {
+        "state": {
+          "supported": true,
+          "offline": false,
+          "offlineReady": true,
+          "installed": false,
+          "installAvailable": false,
+          "updateAvailable": false,
+          "activating": false,
+          "error": null
+        },
+        "documentId": "57cc07d6-5be7-46a1-95b5-7a451f80eba5",
+        "controllerChanges": 0,
+        "controller": null,
+        "registration": {
+          "active": {
+            "state": "activated",
+            "scriptURL": "http://127.0.0.1:45039/sw.js"
+          },
+          "installing": null,
+          "waiting": null
+        }
+      },
+      "controlled": {
+        "state": {
+          "supported": true,
+          "offline": false,
+          "offlineReady": true,
+          "installed": false,
+          "installAvailable": false,
+          "updateAvailable": false,
+          "activating": false,
+          "error": null
+        },
+        "documentId": "82cd5692-f181-4fd0-b71d-85b11e925ca1",
+        "controllerChanges": 0,
+        "controller": {
+          "state": "activated",
+          "scriptURL": "http://127.0.0.1:45039/sw.js"
+        },
+        "registration": {
+          "active": {
+            "state": "activated",
+            "scriptURL": "http://127.0.0.1:45039/sw.js"
+          },
+          "installing": null,
+          "waiting": null
+        }
+      },
+      "offlineWithRouting": {
+        "before": {
+          "state": {
+            "supported": true,
+            "offline": false,
+            "offlineReady": true,
+            "installed": false,
+            "installAvailable": false,
+            "updateAvailable": false,
+            "activating": false,
+            "error": null
+          },
+          "documentId": "82cd5692-f181-4fd0-b71d-85b11e925ca1",
+          "controllerChanges": 0,
+          "controller": {
+            "state": "activated",
+            "scriptURL": "http://127.0.0.1:45039/sw.js"
+          },
+          "registration": {
+            "active": {
+              "state": "activated",
+              "scriptURL": "http://127.0.0.1:45039/sw.js"
+            },
+            "installing": null,
+            "waiting": null
+          }
+        },
+        "status": "failed",
+        "error": "Error: page.reload: NS_ERROR_OFFLINE\nCall log:\n\u001b[2m  - waiting for navigation until \"domcontentloaded\"\u001b[22m\n"
+      },
+      "offlineWithoutRouting": {
+        "before": {
+          "state": {
+            "supported": true,
+            "offline": false,
+            "offlineReady": true,
+            "installed": false,
+            "installAvailable": false,
+            "updateAvailable": false,
+            "activating": false,
+            "error": null
+          },
+          "documentId": "6222c66d-0f5d-43e1-946a-6b99e421ace0",
+          "controllerChanges": 0,
+          "controller": {
+            "state": "activated",
+            "scriptURL": "http://127.0.0.1:45039/sw.js"
+          },
+          "registration": {
+            "active": {
+              "state": "activated",
+              "scriptURL": "http://127.0.0.1:45039/sw.js"
+            },
+            "installing": null,
+            "waiting": null
+          }
+        },
+        "status": "passed",
+        "after": {
+          "state": {
+            "supported": true,
+            "offline": true,
+            "offlineReady": true,
+            "installed": false,
+            "installAvailable": false,
+            "updateAvailable": false,
+            "activating": false,
+            "error": null
+          },
+          "documentId": "0b262b03-ac40-4610-8977-27e1b0ecae46",
+          "controllerChanges": 0,
+          "controller": {
+            "state": "activated",
+            "scriptURL": "http://127.0.0.1:45039/sw.js"
+          },
+          "registration": {
+            "active": {
+              "state": "activated",
+              "scriptURL": "http://127.0.0.1:45039/sw.js"
+            },
+            "installing": null,
+            "waiting": null
+          }
+        }
+      },
+      "originUnavailable": {
+        "before": {
+          "state": {
+            "supported": true,
+            "offline": false,
+            "offlineReady": true,
+            "installed": false,
+            "installAvailable": false,
+            "updateAvailable": false,
+            "activating": false,
+            "error": null
+          },
+          "documentId": "ea2ee263-4b0f-47a1-b6d4-2297995fb640",
+          "controllerChanges": 0,
+          "controller": {
+            "state": "activated",
+            "scriptURL": "http://127.0.0.1:45039/sw.js"
+          },
+          "registration": {
+            "active": {
+              "state": "activated",
+              "scriptURL": "http://127.0.0.1:45039/sw.js"
+            },
+            "installing": null,
+            "waiting": null
+          }
+        },
+        "requestsBefore": 48,
+        "after": {
+          "state": {
+            "supported": true,
+            "offline": false,
+            "offlineReady": true,
+            "installed": false,
+            "installAvailable": false,
+            "updateAvailable": false,
+            "activating": false,
+            "error": null
+          },
+          "documentId": "61c1b67e-aaf9-4ab7-9fe3-5200a6bb8cf3",
+          "controllerChanges": 0,
+          "controller": {
+            "state": "activated",
+            "scriptURL": "http://127.0.0.1:45039/sw.js"
+          },
+          "registration": {
+            "active": {
+              "state": "activated",
+              "scriptURL": "http://127.0.0.1:45039/sw.js"
+            },
+            "installing": null,
+            "waiting": null
+          }
+        },
+        "requestsAfter": 48,
+        "status": "passed"
+      },
+      "heldInstallation": {
+        "a": {
+          "status": "pending"
+        },
+        "b": {
+          "status": "pending"
+        },
+        "snapshot": {
+          "state": {
+            "supported": true,
+            "offline": false,
+            "offlineReady": true,
+            "installed": false,
+            "installAvailable": false,
+            "updateAvailable": false,
+            "activating": false,
+            "error": null
+          },
+          "documentId": "61c1b67e-aaf9-4ab7-9fe3-5200a6bb8cf3",
+          "controllerChanges": 0,
+          "controller": {
+            "state": "activated",
+            "scriptURL": "http://127.0.0.1:45039/sw.js"
+          },
+          "registration": {
+            "active": {
+              "state": "activated",
+              "scriptURL": "http://127.0.0.1:45039/sw.js"
+            },
+            "installing": {
+              "state": "installing",
+              "scriptURL": "http://127.0.0.1:45039/sw.js"
+            },
+            "waiting": null
+          }
+        }
+      },
+      "waiting": {
+        "state": {
+          "supported": true,
+          "offline": false,
+          "offlineReady": true,
+          "installed": false,
+          "installAvailable": false,
+          "updateAvailable": true,
+          "activating": false,
+          "error": null
+        },
+        "documentId": "61c1b67e-aaf9-4ab7-9fe3-5200a6bb8cf3",
+        "controllerChanges": 0,
+        "controller": {
+          "state": "activated",
+          "scriptURL": "http://127.0.0.1:45039/sw.js"
+        },
+        "registration": {
+          "active": {
+            "state": "activated",
+            "scriptURL": "http://127.0.0.1:45039/sw.js"
+          },
+          "installing": null,
+          "waiting": {
+            "state": "installed",
+            "scriptURL": "http://127.0.0.1:45039/sw.js"
+          }
+        }
+      },
+      "manualActivation": true,
+      "afterManual": {
+        "a": {
+          "state": {
+            "supported": true,
+            "offline": false,
+            "offlineReady": true,
+            "installed": false,
+            "installAvailable": false,
+            "updateAvailable": false,
+            "activating": false,
+            "error": null
+          },
+          "documentId": "61c1b67e-aaf9-4ab7-9fe3-5200a6bb8cf3",
+          "controllerChanges": 1,
+          "controller": {
+            "state": "activated",
+            "scriptURL": "http://127.0.0.1:45039/sw.js"
+          },
+          "registration": {
+            "active": {
+              "state": "activated",
+              "scriptURL": "http://127.0.0.1:45039/sw.js"
+            },
+            "installing": null,
+            "waiting": null
+          }
+        },
+        "b": {
+          "state": {
+            "supported": true,
+            "offline": false,
+            "offlineReady": true,
+            "installed": false,
+            "installAvailable": false,
+            "updateAvailable": false,
+            "activating": false,
+            "error": null
+          },
+          "documentId": "8155aaf2-509a-4829-9f29-4709e722a951",
+          "controllerChanges": 1,
+          "controller": {
+            "state": "activated",
+            "scriptURL": "http://127.0.0.1:45039/sw.js"
+          },
+          "registration": {
+            "active": {
+              "state": "activated",
+              "scriptURL": "http://127.0.0.1:45039/sw.js"
+            },
+            "installing": null,
+            "waiting": null
+          }
+        }
+      },
+      "oldAsset": {
+        "status": 200,
+        "text": "export const ownedRevision=1;"
+      },
+      "cachedShells": [
+        "wut-web-shell:/:lifecycle-1",
+        "wut-web-shell:/:lifecycle-2"
+      ],
+      "failedInstall": {
+        "check": {
+          "status": "rejected",
+          "error": "Error: The offline shell could not finish installing. Try checking again.",
+          "state": {
+            "supported": true,
+            "offline": false,
+            "offlineReady": true,
+            "installed": false,
+            "installAvailable": false,
+            "updateAvailable": false,
+            "activating": false,
+            "error": "The offline shell could not finish installing. Try checking again."
+          },
+          "elapsedMs": 1031
+        },
+        "snapshot": {
+          "state": {
+            "supported": true,
+            "offline": false,
+            "offlineReady": true,
+            "installed": false,
+            "installAvailable": false,
+            "updateAvailable": false,
+            "activating": false,
+            "error": "The offline shell could not finish installing. Try checking again."
+          },
+          "documentId": "61c1b67e-aaf9-4ab7-9fe3-5200a6bb8cf3",
+          "controllerChanges": 1,
+          "controller": {
+            "state": "activated",
+            "scriptURL": "http://127.0.0.1:45039/sw.js"
+          },
+          "registration": {
+            "active": {
+              "state": "activated",
+              "scriptURL": "http://127.0.0.1:45039/sw.js"
+            },
+            "installing": null,
+            "waiting": null
+          }
+        }
+      },
+      "concurrentActivation": [
+        [
+          true,
+          true
+        ],
+        true
+      ],
+      "afterConcurrent": {
+        "a": {
+          "state": {
+            "supported": true,
+            "offline": false,
+            "offlineReady": true,
+            "installed": false,
+            "installAvailable": false,
+            "updateAvailable": false,
+            "activating": false,
+            "error": null
+          },
+          "documentId": "61c1b67e-aaf9-4ab7-9fe3-5200a6bb8cf3",
+          "controllerChanges": 2,
+          "controller": {
+            "state": "activated",
+            "scriptURL": "http://127.0.0.1:45039/sw.js"
+          },
+          "registration": {
+            "active": {
+              "state": "activated",
+              "scriptURL": "http://127.0.0.1:45039/sw.js"
+            },
+            "installing": null,
+            "waiting": null
+          }
+        },
+        "b": {
+          "state": {
+            "supported": true,
+            "offline": false,
+            "offlineReady": true,
+            "installed": false,
+            "installAvailable": false,
+            "updateAvailable": false,
+            "activating": false,
+            "error": null
+          },
+          "documentId": "8155aaf2-509a-4829-9f29-4709e722a951",
+          "controllerChanges": 2,
+          "controller": {
+            "state": "activated",
+            "scriptURL": "http://127.0.0.1:45039/sw.js"
+          },
+          "registration": {
+            "active": {
+              "state": "activated",
+              "scriptURL": "http://127.0.0.1:45039/sw.js"
+            },
+            "installing": null,
+            "waiting": null
+          }
+        }
+      },
+      "timedOutInstall": {
+        "check": {
+          "status": "rejected",
+          "error": "Error: The offline shell download did not finish within 30 seconds. It may continue in the background; try checking again.",
+          "state": {
+            "supported": true,
+            "offline": false,
+            "offlineReady": true,
+            "installed": false,
+            "installAvailable": false,
+            "updateAvailable": false,
+            "activating": false,
+            "error": "The offline shell download did not finish within 30 seconds. It may continue in the background; try checking again."
+          },
+          "elapsedMs": 30247
+        },
+        "snapshot": {
+          "state": {
+            "supported": true,
+            "offline": false,
+            "offlineReady": true,
+            "installed": false,
+            "installAvailable": false,
+            "updateAvailable": false,
+            "activating": false,
+            "error": "The offline shell download did not finish within 30 seconds. It may continue in the background; try checking again."
+          },
+          "documentId": "61c1b67e-aaf9-4ab7-9fe3-5200a6bb8cf3",
+          "controllerChanges": 2,
+          "controller": {
+            "state": "activated",
+            "scriptURL": "http://127.0.0.1:45039/sw.js"
+          },
+          "registration": {
+            "active": {
+              "state": "activated",
+              "scriptURL": "http://127.0.0.1:45039/sw.js"
+            },
+            "installing": {
+              "state": "installing",
+              "scriptURL": "http://127.0.0.1:45039/sw.js"
+            },
+            "waiting": null
+          }
+        }
+      },
+      "afterTimeoutRetry": {
+        "state": {
+          "supported": true,
+          "offline": false,
+          "offlineReady": true,
+          "installed": false,
+          "installAvailable": false,
+          "updateAvailable": true,
+          "activating": false,
+          "error": null
+        },
+        "documentId": "61c1b67e-aaf9-4ab7-9fe3-5200a6bb8cf3",
+        "controllerChanges": 2,
+        "controller": {
+          "state": "activated",
+          "scriptURL": "http://127.0.0.1:45039/sw.js"
+        },
+        "registration": {
+          "active": {
+            "state": "activated",
+            "scriptURL": "http://127.0.0.1:45039/sw.js"
+          },
+          "installing": null,
+          "waiting": {
+            "state": "installed",
+            "scriptURL": "http://127.0.0.1:45039/sw.js"
+          }
+        }
+      },
+      "failedFirstInstall": {
+        "state": {
+          "supported": true,
+          "offline": false,
+          "offlineReady": false,
+          "installed": false,
+          "installAvailable": false,
+          "updateAvailable": false,
+          "activating": false,
+          "error": "The offline shell could not finish installing. Try checking again."
+        },
+        "documentId": "c4c175b0-c9ee-4fa0-8668-ca3d8ab6d5d5",
+        "controllerChanges": 0,
+        "controller": null,
+        "registration": null
+      }
+    }
+  ],
+  "status": "passed",
+  "sourceUnchanged": true,
+  "finished": "2026-12-12T15:25:59.604Z",
+  "requestCount": 82
+}

@@ -1,0 +1,23 @@
+import { readFileSync } from 'node:fs';
+import { defineConfig } from 'vite';
+
+const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
+const base = process.env.WUT_WEB_BASE || '/';
+if (!/^\/(?:[A-Za-z0-9_-]+\/)*$/.test(base)) throw new Error('WUT_WEB_BASE must be an absolute directory path ending in /.');
+const headers = {
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer',
+  'X-Frame-Options': 'SAMEORIGIN',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+  'Content-Security-Policy': "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+};
+export default defineConfig({
+  base,
+  define: { __APP_VERSION__: JSON.stringify(pkg.version) },
+  build: { target: ['chrome109', 'firefox115', 'safari16.4'], sourcemap: false, assetsInlineLimit: 0,
+    rollupOptions: { input: { main: new URL('./index.html', import.meta.url).pathname,
+      diagnostics: new URL('./diagnostics/index.html', import.meta.url).pathname,
+      runtime: new URL('./runtime/index.html', import.meta.url).pathname } } },
+  server: { host: '127.0.0.1', strictPort: true },
+  preview: { host: '127.0.0.1', strictPort: true, headers },
+});

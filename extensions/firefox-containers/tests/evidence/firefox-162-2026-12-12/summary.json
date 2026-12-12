@@ -1,0 +1,75 @@
+{
+  "status": "passed",
+  "startedUtc": "2026-12-12T15:09:05.396101+00:00",
+  "finishedUtc": "2026-12-12T15:09:28.035172+00:00",
+  "firefoxVersion": "162.0",
+  "geckodriverVersion": "0.37.1",
+  "seleniumVersion": "4.55.0",
+  "assertions": 1159,
+  "matrixContainerCounts": [
+    2,
+    4,
+    8
+  ],
+  "totalCreatedNativeContainers": 14,
+  "fiveStores": [
+    "cookie",
+    "localStorage",
+    "IndexedDB",
+    "Cache Storage",
+    "service-worker-backed IDB/cache"
+  ],
+  "workerFreshChallengesRequired": true,
+  "syntheticAuthLogoutScoped": true,
+  "defaultAndUnmanagedOwnedControlPreserved": true,
+  "retainedCloseReopenPassed": true,
+  "renamePassed": true,
+  "restart": {
+    "newFirefoxProcess": true,
+    "retainedRegistryEntries": 14,
+    "readOnlyProfilesVerified": 8,
+    "temporaryAddonReinstalledWithSameId": true,
+    "noReseeding": true
+  },
+  "securityGuardPassedBothProcesses": true,
+  "testOnlySystemAccess": {
+    "enabled": true,
+    "geckodriverArgument": "--allow-system-access",
+    "reason": "Firefox153+ requires this explicit opt-in to automate our own moz-extension manager page.",
+    "scope": "New owned profile and process only; exact owned extension URL and loopback fixture. No browser account or credential stores.",
+    "limitation": "This development instrumentation can access privileged contexts; it is not a product permission or a user-browser configuration."
+  },
+  "externalHttpHttpsRequestsRefusedWithoutForwarding": 28,
+  "visualReview": {
+    "status": "reviewed",
+    "manager": "Legible name/address form and retained-session controls; viewport shows first rows, not all14 at once.",
+    "fixture": "Owned same-origin five values and challenged worker readback visible in captured page.",
+    "afterRestart": "Manager reloads with retained first rows; all14 IDs/names/addresses proved by report assertions."
+  },
+  "limitations": [
+    "Developer-loaded temporary add-on, not a signed or store-published package.",
+    "Container storage separation does not provide separate IP addresses or browser fingerprints.",
+    "The extension remembers only entered launch addresses, not the last address reached by navigation.",
+    "No container deletion, crash recovery, resource benchmarks, or public-site compatibility test.",
+    "HTTP loopback fixture; no HTTPS test.",
+    "Temporary add-on must be loaded again after Firefox restart; no signed-install persistence claim."
+  ],
+  "evidenceSha256": {
+    "report.json": "68e6c9d175cb6ec79bd8eb3ebca6e5c33873fea7bd52817a24eae6a7c7bf08cb",
+    "manager.png": "cd69fcb19baa4b94019424f86597ac1a6960806efedf97738061505edf566fb9",
+    "manager-after-restart.png": "964580e532facb14677d60198936dde6625543037b7f8f69cbf83a682ef76ed7",
+    "owned-fixture.png": "493e884440b4afd77a3c263b77ea7fb1453ac25b36f9b647e9df61ff9730f2ea"
+  },
+  "malformedRegistryGuards": [
+    {
+      "case": "duplicate-record-id",
+      "status": "passed",
+      "noTabsChanged": true
+    },
+    {
+      "case": "empty-record-id",
+      "status": "passed",
+      "noTabsChanged": true
+    }
+  ]
+}

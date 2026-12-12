@@ -1,0 +1,1491 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "started": "2026-12-12T18:53:49.377Z",
+  "scope": "Owned root app-shell and nested Session lab worker coexistence using an actual built distribution and production headers. No installed iOS/Safari or external-account test.",
+  "dist": "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-adaptive-final-2981ffb6/dist",
+  "build": "2981ffb659953e247ba73067",
+  "harnessSha256": "708446facc1a6b6b52ef6fe6b57dbd57e7991766131be8110161712e275482b1",
+  "physicalInstalledSafariTest": "not_tested",
+  "engines": [
+    {
+      "engine": "chromium",
+      "status": "passed",
+      "pageErrors": [],
+      "offOriginRequests": [],
+      "observations": {
+        "initial": {
+          "schema": 1,
+          "kind": "wut-session-lab-report",
+          "observedAt": "2026-12-12T18:53:50.269Z",
+          "capabilities": {
+            "secureContext": true,
+            "indexedDB": true,
+            "cacheStorage": true,
+            "serviceWorker": true,
+            "webLocks": true,
+            "crypto": true
+          },
+          "stores": {
+            "cookie": {
+              "status": "absent",
+              "sha256": null
+            },
+            "localStorage": {
+              "status": "absent",
+              "sha256": null
+            },
+            "indexedDB": {
+              "status": "absent",
+              "sha256": null
+            },
+            "cacheStorage": {
+              "status": "absent",
+              "sha256": null
+            },
+            "serviceWorker": {
+              "status": "absent",
+              "sha256": null,
+              "registered": false,
+              "controlling": false,
+              "controllerPresent": true,
+              "controllerMatchesActiveRegistration": false
+            }
+          },
+          "durableStoresAgree": false,
+          "sessionStorage": {
+            "status": "absent",
+            "sha256": null,
+            "tabIdSha256": null
+          },
+          "context": {
+            "originSha256": "4d736590bc9396cdd899036bbd748b0b437b05315b822955c4acead3ddcb1d47",
+            "documentId": "4f760af5-2aeb-4dbd-b91c-bde567ebc030",
+            "openerPresent": false,
+            "displayMode": "browser",
+            "legacyStandalone": null,
+            "installationElsewhere": "unknown",
+            "physicalInstalledSafariTest": "not_tested"
+          },
+          "limits": {
+            "syntheticMarkersOnly": true,
+            "externalAccountsTested": false,
+            "installedInstancesIsolationProven": false,
+            "crossStoreAtomicity": false,
+            "sessionStorageAfterProcessDeathGuaranteed": false
+          }
+        },
+        "written": {
+          "schema": 1,
+          "kind": "wut-session-lab-report",
+          "observedAt": "2026-12-12T18:53:50.439Z",
+          "capabilities": {
+            "secureContext": true,
+            "indexedDB": true,
+            "cacheStorage": true,
+            "serviceWorker": true,
+            "webLocks": true,
+            "crypto": true
+          },
+          "stores": {
+            "cookie": {
+              "status": "present",
+              "sha256": "93e01ab65c2b0e5cec57ea4e6dad55161fe701f5dfaac0d72ce6815d679b0871"
+            },
+            "localStorage": {
+              "status": "present",
+              "sha256": "93e01ab65c2b0e5cec57ea4e6dad55161fe701f5dfaac0d72ce6815d679b0871"
+            },
+            "indexedDB": {
+              "status": "present",
+              "sha256": "93e01ab65c2b0e5cec57ea4e6dad55161fe701f5dfaac0d72ce6815d679b0871"
+            },
+            "cacheStorage": {
+              "status": "present",
+              "sha256": "93e01ab65c2b0e5cec57ea4e6dad55161fe701f5dfaac0d72ce6815d679b0871"
+            },
+            "serviceWorker": {
+              "status": "present",
+              "sha256": "93e01ab65c2b0e5cec57ea4e6dad55161fe701f5dfaac0d72ce6815d679b0871",
+              "registered": true,
+              "controlling": true,
+              "controllerPresent": true,
+              "controllerMatchesActiveRegistration": true,
+              "challenge": "fcd553ef-8102-4b4c-b355-52656c3f8466",
+              "replyChallenge": "fcd553ef-8102-4b4c-b355-52656c3f8466",
+              "handled": true
+            }
+          },
+          "durableStoresAgree": true,
+          "sessionStorage": {
+            "status": "present",
+            "sha256": "6c1521a3b58ab410a77334a4802cfe70f6a9419abfbf0ec64825fb03254322fe",
+            "tabIdSha256": "c8d68d5d766e40810d4c01e78bdc3dded551f66aee783cd30dfce05f68228a66"
+          },
+          "context": {
+            "originSha256": "4d736590bc9396cdd899036bbd748b0b437b05315b822955c4acead3ddcb1d47",
+            "documentId": "4f760af5-2aeb-4dbd-b91c-bde567ebc030",
+            "openerPresent": false,
+            "displayMode": "browser",
+            "legacyStandalone": null,
+            "installationElsewhere": "unknown",
+            "physicalInstalledSafariTest": "not_tested"
+          },
+          "limits": {
+            "syntheticMarkersOnly": true,
+            "externalAccountsTested": false,
+            "installedInstancesIsolationProven": false,
+            "crossStoreAtomicity": false,
+            "sessionStorageAfterProcessDeathGuaranteed": false
+          },
+          "workerControlSetup": {
+            "registeredNow": true,
+            "initiallyControlling": false,
+            "claimRequested": false,
+            "controllingVerified": true
+          }
+        },
+        "reset": {
+          "schema": 1,
+          "kind": "wut-session-lab-report",
+          "observedAt": "2026-12-12T18:53:50.761Z",
+          "capabilities": {
+            "secureContext": true,
+            "indexedDB": true,
+            "cacheStorage": true,
+            "serviceWorker": true,
+            "webLocks": true,
+            "crypto": true
+          },
+          "stores": {
+            "cookie": {
+              "status": "absent",
+              "sha256": null
+            },
+            "localStorage": {
+              "status": "absent",
+              "sha256": null
+            },
+            "indexedDB": {
+              "status": "absent",
+              "sha256": null
+            },
+            "cacheStorage": {
+              "status": "absent",
+              "sha256": null
+            },
+            "serviceWorker": {
+              "status": "absent",
+              "sha256": null,
+              "registered": false,
+              "controlling": true,
+              "controllerPresent": true,
+              "controllerMatchesActiveRegistration": false
+            }
+          },
+          "durableStoresAgree": false,
+          "sessionStorage": {
+            "status": "absent",
+            "sha256": null,
+            "tabIdSha256": null
+          },
+          "context": {
+            "originSha256": "4d736590bc9396cdd899036bbd748b0b437b05315b822955c4acead3ddcb1d47",
+            "documentId": "4f760af5-2aeb-4dbd-b91c-bde567ebc030",
+            "openerPresent": false,
+            "displayMode": "browser",
+            "legacyStandalone": null,
+            "installationElsewhere": "unknown",
+            "physicalInstalledSafariTest": "not_tested"
+          },
+          "limits": {
+            "syntheticMarkersOnly": true,
+            "externalAccountsTested": false,
+            "installedInstancesIsolationProven": false,
+            "crossStoreAtomicity": false,
+            "sessionStorageAfterProcessDeathGuaranteed": false
+          }
+        },
+        "afterResetNavigation": {
+          "schema": 1,
+          "kind": "wut-session-lab-report",
+          "observedAt": "2026-12-12T18:53:50.937Z",
+          "capabilities": {
+            "secureContext": true,
+            "indexedDB": true,
+            "cacheStorage": true,
+            "serviceWorker": true,
+            "webLocks": true,
+            "crypto": true
+          },
+          "stores": {
+            "cookie": {
+              "status": "absent",
+              "sha256": null
+            },
+            "localStorage": {
+              "status": "absent",
+              "sha256": null
+            },
+            "indexedDB": {
+              "status": "absent",
+              "sha256": null
+            },
+            "cacheStorage": {
+              "status": "absent",
+              "sha256": null
+            },
+            "serviceWorker": {
+              "status": "absent",
+              "sha256": null,
+              "registered": false,
+              "controlling": false,
+              "controllerPresent": true,
+              "controllerMatchesActiveRegistration": false
+            }
+          },
+          "durableStoresAgree": false,
+          "sessionStorage": {
+            "status": "absent",
+            "sha256": null,
+            "tabIdSha256": null
+          },
+          "context": {
+            "originSha256": "4d736590bc9396cdd899036bbd748b0b437b05315b822955c4acead3ddcb1d47",
+            "documentId": "20def987-fdec-4d27-90ee-c661de49fee0",
+            "openerPresent": false,
+            "displayMode": "browser",
+            "legacyStandalone": null,
+            "installationElsewhere": "unknown",
+            "physicalInstalledSafariTest": "not_tested"
+          },
+          "limits": {
+            "syntheticMarkersOnly": true,
+            "externalAccountsTested": false,
+            "installedInstancesIsolationProven": false,
+            "crossStoreAtomicity": false,
+            "sessionStorageAfterProcessDeathGuaranteed": false
+          }
+        }
+      },
+      "version": "151.0.7922.34",
+      "initialInstall": {
+        "type": "WUT_SHELL_STATUS",
+        "ready": true,
+        "build": "2981ffb659953e247ba73067",
+        "scope": "http://127.0.0.1:32823/",
+        "script": "http://127.0.0.1:32823/sw.js",
+        "state": "activated",
+        "controllerMatches": false
+      },
+      "rootBefore": {
+        "type": "WUT_SHELL_STATUS",
+        "ready": true,
+        "build": "2981ffb659953e247ba73067",
+        "scope": "http://127.0.0.1:32823/",
+        "script": "http://127.0.0.1:32823/sw.js",
+        "state": "activated",
+        "controllerMatches": true
+      },
+      "rootCachesBefore": [
+        {
+          "name": "wut-web-shell:/:2981ffb659953e247ba73067",
+          "entries": [
+            {
+              "path": "/",
+              "status": 200,
+              "bytes": 1718,
+              "sha256": "8ac88f5ed33d956f8599a281f344a0b7741f29f238f0297a45c0ad1d136216e3"
+            },
+            {
+              "path": "/assets/capability-worker-CSZ9B_br.js",
+              "status": 200,
+              "bytes": 206,
+              "sha256": "62f89b135848726d9ea97d398b6f00e407d1bf6a741ec4d25e5955f99bcfad3a"
+            },
+            {
+              "path": "/assets/diagnostics-BjpsQLWo.js",
+              "status": 200,
+              "bytes": 407,
+              "sha256": "9b2785e876bebd378ac325d16cadebb75c59a4c3cc81ab5e9d798019cdc4e00a"
+            },
+            {
+              "path": "/assets/library-DbDgEzgI.css",
+              "status": 200,
+              "bytes": 3195,
+              "sha256": "4d6e1e73b18d99e79577c6f6a2fdbf0dc29daffd4093cb74a84dfad2872ad38c"
+            },
+            {
+              "path": "/assets/library-HWyJQA_B.js",
+              "status": 200,
+              "bytes": 32964,
+              "sha256": "45d8f0e2846f88021bfaf870598bcad27e5d2b6c1b230e50673c4122815d8220"
+            },
+            {
+              "path": "/assets/main-iVZZsX1t.js",
+              "status": 200,
+              "bytes": 74174,
+              "sha256": "b401a42f8d44b2f5b8eb2afc8a92dd1069ca7f986fe0a8e8ea0b71258cf8cc37"
+            },
+            {
+              "path": "/assets/main-oJHQ7Rcs.css",
+              "status": 200,
+              "bytes": 522,
+              "sha256": "19e42f5eefc73c8a6828bdd918497e868b6e7ba6cb285a3e1c2e24c9733f2cd9"
+            },
+            {
+              "path": "/assets/modulepreload-polyfill-P2Xu9kJm.js",
+              "status": 200,
+              "bytes": 670,
+              "sha256": "418c206484b89b68ef5f067277831e583fc9193a62aadf4de269acaaeb12a85f"
+            },
+            {
+              "path": "/assets/opfs-worker-BlzTAKnr.js",
+              "status": 200,
+              "bytes": 3067,
+              "sha256": "18d2bd0a02649d036bb1b57a0000a091234fb5d33bb3b97edee37fb9f149bcbf"
+            },
+            {
+              "path": "/assets/panel-BMS2HD6C.css",
+              "status": 200,
+              "bytes": 1274,
+              "sha256": "3740f364423277542627f10630e96ae7536c946dbfec95e1b0d5f7578feddda7"
+            },
+            {
+              "path": "/assets/panel-D_Seehka.js",
+              "status": 200,
+              "bytes": 23972,
+              "sha256": "f36f80b75b667b685c174aa10dde0efba47561a4adcf37170fc5a6006951d33d"
+            },
+            {
+              "path": "/assets/pwa-C-hEpgHC.js",
+              "status": 200,
+              "bytes": 5942,
+              "sha256": "2626e58c19fdef062a245f247d5d606ca7e388105ba5b4693542b157cebec87d"
+            },
+            {
+              "path": "/assets/pwa-C48BFO3T.css",
+              "status": 200,
+              "bytes": 13847,
+              "sha256": "3c183e95f7ec069e18e35d6308e52f0cd4d504550efef3a5f0b8b7e860cfb9ab"
+            },
+            {
+              "path": "/assets/runtime-B1SKgKQK.js",
+              "status": 200,
+              "bytes": 30319,
+              "sha256": "b67810545646f588d37b9bfa2ef752494c6de4931f10f718045e8974aaa53fd4"
+            },
+            {
+              "path": "/assets/runtime-ZCSvJurP.css",
+              "status": 200,
+              "bytes": 6230,
+              "sha256": "1f5f168d65b3fcbbe34e30a9432da339ffd326b9e476a0dddeaab891efca538f"
+            },
+            {
+              "path": "/assets/session-j9_zhPPj.js",
+              "status": 200,
+              "bytes": 2754,
+              "sha256": "311cbdec48a3ef6847583070ef2ef56e6055e958b190d0b5425a891c661ceb59"
+            },
+            {
+              "path": "/assets/storage-DFtQk2Ei.js",
+              "status": 200,
+              "bytes": 23353,
+              "sha256": "a7524ea267910ee3b77f522d50596b0eecbc7a9bd06767cde2c8642941e1141e"
+            },
+            {
+              "path": "/diagnostics/",
+              "status": 200,
+              "bytes": 1446,
+              "sha256": "4a7feaa22e6c1433d1041af209f7b52f50ed0c292a9607246f01eb6aaba492a3"
+            },
+            {
+              "path": "/icons/icon-192.png",
+              "status": 200,
+              "bytes": 9237,
+              "sha256": "f6477296e940128706e69066a2c81d160719adda48878493b2bd859e72bec77e"
+            },
+            {
+              "path": "/icons/icon-512.png",
+              "status": 200,
+              "bytes": 27933,
+              "sha256": "7091854adf8c83a8a52eacfcde9b9ebd3fa01467f3cd87a54b66de1879046787"
+            },
+            {
+              "path": "/icons/icon-maskable-512.png",
+              "status": 200,
+              "bytes": 16946,
+              "sha256": "782869ba871ba062e3da147e1cefc84ff928f30dbf6672fbfa749cbc0e86500f"
+            },
+            {
+              "path": "/icons/icon.svg",
+              "status": 200,
+              "bytes": 310,
+              "sha256": "cfec182dd3b1b7bb024539a265c774ca0c975021ccc6d163aaee550c5a0f177b"
+            },
+            {
+              "path": "/lab/",
+              "status": 200,
+              "bytes": 2037,
+              "sha256": "15784819f8ac2c933fbec320ae303ff3bf699eed560ef09581e4711a3e21d1c8"
+            },
+            {
+              "path": "/lab/playground.js",
+              "status": 200,
+              "bytes": 4729,
+              "sha256": "94f743d22efffabb6dcbe728d6f31652d90a7aec8c7f46d201815f5df6cb0ac9"
+            },
+            {
+              "path": "/lab/style.css",
+              "status": 200,
+              "bytes": 1321,
+              "sha256": "2416a7b78c1c3732e03f8499a6870e903a6773a17397449df77bc527a22f8a94"
+            },
+            {
+              "path": "/manifest.webmanifest",
+              "status": 200,
+              "bytes": 720,
+              "sha256": "345c8cca0e2260322c808cfc6588d2794b4757c6698f8114eae2e9a803e19579"
+            },
+            {
+              "path": "/runtime/",
+              "status": 200,
+              "bytes": 739,
+              "sha256": "dece1ffd8efee1eed66d58ca04ada20b11c3731c9ee1c52e8f2e96259aa7fc35"
+            },
+            {
+              "path": "/runtime/orbit-core.json",
+              "status": 200,
+              "bytes": 320,
+              "sha256": "c22d9b9921f84d872a004dd1432b3781daafb7eb7722f87b6212490ff7864640"
+            },
+            {
+              "path": "/runtime/orbit-core.wasm",
+              "status": 200,
+              "bytes": 143,
+              "sha256": "aba2ac162bff4e37eb6ac38218e7bab97fe1661a2ff41081a85611a01a1d7209"
+            },
+            {
+              "path": "/runtime/orbit-worker.js",
+              "status": 200,
+              "bytes": 4616,
+              "sha256": "96ce8f52ca002283355d049bc5d9b9dcea3862fa4a8e58b0d1cea8113947c1c8"
+            },
+            {
+              "path": "/shell-manifest.json",
+              "status": 200,
+              "bytes": 3896,
+              "sha256": "df1bc58d66748212cf0b0e765cb583be4666e24f0fe51cf2f1b3d72ed9516687"
+            }
+          ]
+        }
+      ],
+      "popupController": "http://127.0.0.1:32823/sw.js",
+      "preProbeReload": false,
+      "controllerAfterResetNavigation": "http://127.0.0.1:32823/sw.js",
+      "offlineRoot": {
+        "type": "WUT_SHELL_STATUS",
+        "ready": true,
+        "build": "2981ffb659953e247ba73067",
+        "scope": "http://127.0.0.1:32823/",
+        "script": "http://127.0.0.1:32823/sw.js",
+        "state": "activated",
+        "controllerMatches": true
+      },
+      "ownedProfileRemoved": true,
+      "assertions": 71
+    },
+    {
+      "engine": "firefox",
+      "status": "passed",
+      "pageErrors": [],
+      "offOriginRequests": [],
+      "observations": {
+        "initial": {
+          "schema": 1,
+          "kind": "wut-session-lab-report",
+          "observedAt": "2026-12-12T18:53:54.691Z",
+          "capabilities": {
+            "secureContext": true,
+            "indexedDB": true,
+            "cacheStorage": true,
+            "serviceWorker": true,
+            "webLocks": true,
+            "crypto": true
+          },
+          "stores": {
+            "cookie": {
+              "status": "absent",
+              "sha256": null
+            },
+            "localStorage": {
+              "status": "absent",
+              "sha256": null
+            },
+            "indexedDB": {
+              "status": "absent",
+              "sha256": null
+            },
+            "cacheStorage": {
+              "status": "absent",
+              "sha256": null
+            },
+            "serviceWorker": {
+              "status": "absent",
+              "sha256": null,
+              "registered": false,
+              "controlling": false,
+              "controllerPresent": false,
+              "controllerMatchesActiveRegistration": false
+            }
+          },
+          "durableStoresAgree": false,
+          "sessionStorage": {
+            "status": "absent",
+            "sha256": null,
+            "tabIdSha256": null
+          },
+          "context": {
+            "originSha256": "4d736590bc9396cdd899036bbd748b0b437b05315b822955c4acead3ddcb1d47",
+            "documentId": "8c179d0d-9705-4fe0-a54e-dc61d03551b2",
+            "openerPresent": false,
+            "displayMode": "browser",
+            "legacyStandalone": null,
+            "installationElsewhere": "unknown",
+            "physicalInstalledSafariTest": "not_tested"
+          },
+          "limits": {
+            "syntheticMarkersOnly": true,
+            "externalAccountsTested": false,
+            "installedInstancesIsolationProven": false,
+            "crossStoreAtomicity": false,
+            "sessionStorageAfterProcessDeathGuaranteed": false
+          }
+        },
+        "written": {
+          "schema": 1,
+          "kind": "wut-session-lab-report",
+          "observedAt": "2026-12-12T18:53:54.845Z",
+          "capabilities": {
+            "secureContext": true,
+            "indexedDB": true,
+            "cacheStorage": true,
+            "serviceWorker": true,
+            "webLocks": true,
+            "crypto": true
+          },
+          "stores": {
+            "cookie": {
+              "status": "present",
+              "sha256": "fcc5cce773b8b17882ee1c1172a718da6146badb8c866d1e802b32de0c0fe579"
+            },
+            "localStorage": {
+              "status": "present",
+              "sha256": "fcc5cce773b8b17882ee1c1172a718da6146badb8c866d1e802b32de0c0fe579"
+            },
+            "indexedDB": {
+              "status": "present",
+              "sha256": "fcc5cce773b8b17882ee1c1172a718da6146badb8c866d1e802b32de0c0fe579"
+            },
+            "cacheStorage": {
+              "status": "present",
+              "sha256": "fcc5cce773b8b17882ee1c1172a718da6146badb8c866d1e802b32de0c0fe579"
+            },
+            "serviceWorker": {
+              "status": "present",
+              "sha256": "fcc5cce773b8b17882ee1c1172a718da6146badb8c866d1e802b32de0c0fe579",
+              "registered": true,
+              "controlling": true,
+              "controllerPresent": true,
+              "controllerMatchesActiveRegistration": true,
+              "challenge": "6241eab0-c666-4e2f-8084-9b87faa9bc6f",
+              "replyChallenge": "6241eab0-c666-4e2f-8084-9b87faa9bc6f",
+              "handled": true
+            }
+          },
+          "durableStoresAgree": true,
+          "sessionStorage": {
+            "status": "present",
+            "sha256": "5ed2338f9963eafe30bd595f265fdbf42fa1cffacc829b1ec407add64f6d6411",
+            "tabIdSha256": "04f369837e168fd9ea475a352ecbe9553351e5883fb05f40da41383e35e67504"
+          },
+          "context": {
+            "originSha256": "4d736590bc9396cdd899036bbd748b0b437b05315b822955c4acead3ddcb1d47",
+            "documentId": "8c179d0d-9705-4fe0-a54e-dc61d03551b2",
+            "openerPresent": false,
+            "displayMode": "browser",
+            "legacyStandalone": null,
+            "installationElsewhere": "unknown",
+            "physicalInstalledSafariTest": "not_tested"
+          },
+          "limits": {
+            "syntheticMarkersOnly": true,
+            "externalAccountsTested": false,
+            "installedInstancesIsolationProven": false,
+            "crossStoreAtomicity": false,
+            "sessionStorageAfterProcessDeathGuaranteed": false
+          },
+          "workerControlSetup": {
+            "registeredNow": true,
+            "initiallyControlling": false,
+            "claimRequested": false,
+            "controllingVerified": true
+          }
+        },
+        "reset": {
+          "schema": 1,
+          "kind": "wut-session-lab-report",
+          "observedAt": "2026-12-12T18:53:55.618Z",
+          "capabilities": {
+            "secureContext": true,
+            "indexedDB": true,
+            "cacheStorage": true,
+            "serviceWorker": true,
+            "webLocks": true,
+            "crypto": true
+          },
+          "stores": {
+            "cookie": {
+              "status": "absent",
+              "sha256": null
+            },
+            "localStorage": {
+              "status": "absent",
+              "sha256": null
+            },
+            "indexedDB": {
+              "status": "absent",
+              "sha256": null
+            },
+            "cacheStorage": {
+              "status": "absent",
+              "sha256": null
+            },
+            "serviceWorker": {
+              "status": "absent",
+              "sha256": null,
+              "registered": false,
+              "controlling": true,
+              "controllerPresent": true,
+              "controllerMatchesActiveRegistration": false
+            }
+          },
+          "durableStoresAgree": false,
+          "sessionStorage": {
+            "status": "absent",
+            "sha256": null,
+            "tabIdSha256": null
+          },
+          "context": {
+            "originSha256": "4d736590bc9396cdd899036bbd748b0b437b05315b822955c4acead3ddcb1d47",
+            "documentId": "8c179d0d-9705-4fe0-a54e-dc61d03551b2",
+            "openerPresent": false,
+            "displayMode": "browser",
+            "legacyStandalone": null,
+            "installationElsewhere": "unknown",
+            "physicalInstalledSafariTest": "not_tested"
+          },
+          "limits": {
+            "syntheticMarkersOnly": true,
+            "externalAccountsTested": false,
+            "installedInstancesIsolationProven": false,
+            "crossStoreAtomicity": false,
+            "sessionStorageAfterProcessDeathGuaranteed": false
+          }
+        },
+        "afterResetNavigation": {
+          "schema": 1,
+          "kind": "wut-session-lab-report",
+          "observedAt": "2026-12-12T18:53:55.821Z",
+          "capabilities": {
+            "secureContext": true,
+            "indexedDB": true,
+            "cacheStorage": true,
+            "serviceWorker": true,
+            "webLocks": true,
+            "crypto": true
+          },
+          "stores": {
+            "cookie": {
+              "status": "absent",
+              "sha256": null
+            },
+            "localStorage": {
+              "status": "absent",
+              "sha256": null
+            },
+            "indexedDB": {
+              "status": "absent",
+              "sha256": null
+            },
+            "cacheStorage": {
+              "status": "absent",
+              "sha256": null
+            },
+            "serviceWorker": {
+              "status": "absent",
+              "sha256": null,
+              "registered": false,
+              "controlling": false,
+              "controllerPresent": false,
+              "controllerMatchesActiveRegistration": false
+            }
+          },
+          "durableStoresAgree": false,
+          "sessionStorage": {
+            "status": "absent",
+            "sha256": null,
+            "tabIdSha256": null
+          },
+          "context": {
+            "originSha256": "4d736590bc9396cdd899036bbd748b0b437b05315b822955c4acead3ddcb1d47",
+            "documentId": "313472e1-44c1-4b22-98fd-35a7c71f7ea5",
+            "openerPresent": false,
+            "displayMode": "browser",
+            "legacyStandalone": null,
+            "installationElsewhere": "unknown",
+            "physicalInstalledSafariTest": "not_tested"
+          },
+          "limits": {
+            "syntheticMarkersOnly": true,
+            "externalAccountsTested": false,
+            "installedInstancesIsolationProven": false,
+            "crossStoreAtomicity": false,
+            "sessionStorageAfterProcessDeathGuaranteed": false
+          }
+        }
+      },
+      "version": "153.0",
+      "initialInstall": {
+        "type": "WUT_SHELL_STATUS",
+        "ready": true,
+        "build": "2981ffb659953e247ba73067",
+        "scope": "http://127.0.0.1:32823/",
+        "script": "http://127.0.0.1:32823/sw.js",
+        "state": "activated",
+        "controllerMatches": false
+      },
+      "rootBefore": {
+        "type": "WUT_SHELL_STATUS",
+        "ready": true,
+        "build": "2981ffb659953e247ba73067",
+        "scope": "http://127.0.0.1:32823/",
+        "script": "http://127.0.0.1:32823/sw.js",
+        "state": "activated",
+        "controllerMatches": true
+      },
+      "rootCachesBefore": [
+        {
+          "name": "wut-web-shell:/:2981ffb659953e247ba73067",
+          "entries": [
+            {
+              "path": "/",
+              "status": 200,
+              "bytes": 1718,
+              "sha256": "8ac88f5ed33d956f8599a281f344a0b7741f29f238f0297a45c0ad1d136216e3"
+            },
+            {
+              "path": "/assets/capability-worker-CSZ9B_br.js",
+              "status": 200,
+              "bytes": 206,
+              "sha256": "62f89b135848726d9ea97d398b6f00e407d1bf6a741ec4d25e5955f99bcfad3a"
+            },
+            {
+              "path": "/assets/diagnostics-BjpsQLWo.js",
+              "status": 200,
+              "bytes": 407,
+              "sha256": "9b2785e876bebd378ac325d16cadebb75c59a4c3cc81ab5e9d798019cdc4e00a"
+            },
+            {
+              "path": "/assets/library-DbDgEzgI.css",
+              "status": 200,
+              "bytes": 3195,
+              "sha256": "4d6e1e73b18d99e79577c6f6a2fdbf0dc29daffd4093cb74a84dfad2872ad38c"
+            },
+            {
+              "path": "/assets/library-HWyJQA_B.js",
+              "status": 200,
+              "bytes": 32964,
+              "sha256": "45d8f0e2846f88021bfaf870598bcad27e5d2b6c1b230e50673c4122815d8220"
+            },
+            {
+              "path": "/assets/main-iVZZsX1t.js",
+              "status": 200,
+              "bytes": 74174,
+              "sha256": "b401a42f8d44b2f5b8eb2afc8a92dd1069ca7f986fe0a8e8ea0b71258cf8cc37"
+            },
+            {
+              "path": "/assets/main-oJHQ7Rcs.css",
+              "status": 200,
+              "bytes": 522,
+              "sha256": "19e42f5eefc73c8a6828bdd918497e868b6e7ba6cb285a3e1c2e24c9733f2cd9"
+            },
+            {
+              "path": "/assets/modulepreload-polyfill-P2Xu9kJm.js",
+              "status": 200,
+              "bytes": 670,
+              "sha256": "418c206484b89b68ef5f067277831e583fc9193a62aadf4de269acaaeb12a85f"
+            },
+            {
+              "path": "/assets/opfs-worker-BlzTAKnr.js",
+              "status": 200,
+              "bytes": 3067,
+              "sha256": "18d2bd0a02649d036bb1b57a0000a091234fb5d33bb3b97edee37fb9f149bcbf"
+            },
+            {
+              "path": "/assets/panel-BMS2HD6C.css",
+              "status": 200,
+              "bytes": 1274,
+              "sha256": "3740f364423277542627f10630e96ae7536c946dbfec95e1b0d5f7578feddda7"
+            },
+            {
+              "path": "/assets/panel-D_Seehka.js",
+              "status": 200,
+              "bytes": 23972,
+              "sha256": "f36f80b75b667b685c174aa10dde0efba47561a4adcf37170fc5a6006951d33d"
+            },
+            {
+              "path": "/assets/pwa-C-hEpgHC.js",
+              "status": 200,
+              "bytes": 5942,
+              "sha256": "2626e58c19fdef062a245f247d5d606ca7e388105ba5b4693542b157cebec87d"
+            },
+            {
+              "path": "/assets/pwa-C48BFO3T.css",
+              "status": 200,
+              "bytes": 13847,
+              "sha256": "3c183e95f7ec069e18e35d6308e52f0cd4d504550efef3a5f0b8b7e860cfb9ab"
+            },
+            {
+              "path": "/assets/runtime-B1SKgKQK.js",
+              "status": 200,
+              "bytes": 30319,
+              "sha256": "b67810545646f588d37b9bfa2ef752494c6de4931f10f718045e8974aaa53fd4"
+            },
+            {
+              "path": "/assets/runtime-ZCSvJurP.css",
+              "status": 200,
+              "bytes": 6230,
+              "sha256": "1f5f168d65b3fcbbe34e30a9432da339ffd326b9e476a0dddeaab891efca538f"
+            },
+            {
+              "path": "/assets/session-j9_zhPPj.js",
+              "status": 200,
+              "bytes": 2754,
+              "sha256": "311cbdec48a3ef6847583070ef2ef56e6055e958b190d0b5425a891c661ceb59"
+            },
+            {
+              "path": "/assets/storage-DFtQk2Ei.js",
+              "status": 200,
+              "bytes": 23353,
+              "sha256": "a7524ea267910ee3b77f522d50596b0eecbc7a9bd06767cde2c8642941e1141e"
+            },
+            {
+              "path": "/diagnostics/",
+              "status": 200,
+              "bytes": 1446,
+              "sha256": "4a7feaa22e6c1433d1041af209f7b52f50ed0c292a9607246f01eb6aaba492a3"
+            },
+            {
+              "path": "/icons/icon-192.png",
+              "status": 200,
+              "bytes": 9237,
+              "sha256": "f6477296e940128706e69066a2c81d160719adda48878493b2bd859e72bec77e"
+            },
+            {
+              "path": "/icons/icon-512.png",
+              "status": 200,
+              "bytes": 27933,
+              "sha256": "7091854adf8c83a8a52eacfcde9b9ebd3fa01467f3cd87a54b66de1879046787"
+            },
+            {
+              "path": "/icons/icon-maskable-512.png",
+              "status": 200,
+              "bytes": 16946,
+              "sha256": "782869ba871ba062e3da147e1cefc84ff928f30dbf6672fbfa749cbc0e86500f"
+            },
+            {
+              "path": "/icons/icon.svg",
+              "status": 200,
+              "bytes": 310,
+              "sha256": "cfec182dd3b1b7bb024539a265c774ca0c975021ccc6d163aaee550c5a0f177b"
+            },
+            {
+              "path": "/lab/",
+              "status": 200,
+              "bytes": 2037,
+              "sha256": "15784819f8ac2c933fbec320ae303ff3bf699eed560ef09581e4711a3e21d1c8"
+            },
+            {
+              "path": "/lab/playground.js",
+              "status": 200,
+              "bytes": 4729,
+              "sha256": "94f743d22efffabb6dcbe728d6f31652d90a7aec8c7f46d201815f5df6cb0ac9"
+            },
+            {
+              "path": "/lab/style.css",
+              "status": 200,
+              "bytes": 1321,
+              "sha256": "2416a7b78c1c3732e03f8499a6870e903a6773a17397449df77bc527a22f8a94"
+            },
+            {
+              "path": "/manifest.webmanifest",
+              "status": 200,
+              "bytes": 720,
+              "sha256": "345c8cca0e2260322c808cfc6588d2794b4757c6698f8114eae2e9a803e19579"
+            },
+            {
+              "path": "/runtime/",
+              "status": 200,
+              "bytes": 739,
+              "sha256": "dece1ffd8efee1eed66d58ca04ada20b11c3731c9ee1c52e8f2e96259aa7fc35"
+            },
+            {
+              "path": "/runtime/orbit-core.json",
+              "status": 200,
+              "bytes": 320,
+              "sha256": "c22d9b9921f84d872a004dd1432b3781daafb7eb7722f87b6212490ff7864640"
+            },
+            {
+              "path": "/runtime/orbit-core.wasm",
+              "status": 200,
+              "bytes": 143,
+              "sha256": "aba2ac162bff4e37eb6ac38218e7bab97fe1661a2ff41081a85611a01a1d7209"
+            },
+            {
+              "path": "/runtime/orbit-worker.js",
+              "status": 200,
+              "bytes": 4616,
+              "sha256": "96ce8f52ca002283355d049bc5d9b9dcea3862fa4a8e58b0d1cea8113947c1c8"
+            },
+            {
+              "path": "/shell-manifest.json",
+              "status": 200,
+              "bytes": 3896,
+              "sha256": "df1bc58d66748212cf0b0e765cb583be4666e24f0fe51cf2f1b3d72ed9516687"
+            }
+          ]
+        }
+      ],
+      "popupController": null,
+      "preProbeReload": false,
+      "controllerAfterResetNavigation": null,
+      "offlineRoot": {
+        "type": "WUT_SHELL_STATUS",
+        "ready": true,
+        "build": "2981ffb659953e247ba73067",
+        "scope": "http://127.0.0.1:32823/",
+        "script": "http://127.0.0.1:32823/sw.js",
+        "state": "activated",
+        "controllerMatches": true
+      },
+      "ownedProfileRemoved": true,
+      "assertions": 71
+    },
+    {
+      "engine": "webkit",
+      "status": "passed",
+      "pageErrors": [],
+      "offOriginRequests": [],
+      "observations": {
+        "initial": {
+          "schema": 1,
+          "kind": "wut-session-lab-report",
+          "observedAt": "2026-12-12T18:53:58.668Z",
+          "capabilities": {
+            "secureContext": true,
+            "indexedDB": true,
+            "cacheStorage": true,
+            "serviceWorker": true,
+            "webLocks": true,
+            "crypto": true
+          },
+          "stores": {
+            "cookie": {
+              "status": "absent",
+              "sha256": null
+            },
+            "localStorage": {
+              "status": "absent",
+              "sha256": null
+            },
+            "indexedDB": {
+              "status": "absent",
+              "sha256": null
+            },
+            "cacheStorage": {
+              "status": "absent",
+              "sha256": null
+            },
+            "serviceWorker": {
+              "status": "absent",
+              "sha256": null,
+              "registered": false,
+              "controlling": false,
+              "controllerPresent": true,
+              "controllerMatchesActiveRegistration": false
+            }
+          },
+          "durableStoresAgree": false,
+          "sessionStorage": {
+            "status": "absent",
+            "sha256": null,
+            "tabIdSha256": null
+          },
+          "context": {
+            "originSha256": "4d736590bc9396cdd899036bbd748b0b437b05315b822955c4acead3ddcb1d47",
+            "documentId": "39ab70d8-a82a-4eca-8da8-4dcb9cbffef8",
+            "openerPresent": false,
+            "displayMode": "browser",
+            "legacyStandalone": null,
+            "installationElsewhere": "unknown",
+            "physicalInstalledSafariTest": "not_tested"
+          },
+          "limits": {
+            "syntheticMarkersOnly": true,
+            "externalAccountsTested": false,
+            "installedInstancesIsolationProven": false,
+            "crossStoreAtomicity": false,
+            "sessionStorageAfterProcessDeathGuaranteed": false
+          }
+        },
+        "written": {
+          "schema": 1,
+          "kind": "wut-session-lab-report",
+          "observedAt": "2026-12-12T18:53:58.824Z",
+          "capabilities": {
+            "secureContext": true,
+            "indexedDB": true,
+            "cacheStorage": true,
+            "serviceWorker": true,
+            "webLocks": true,
+            "crypto": true
+          },
+          "stores": {
+            "cookie": {
+              "status": "present",
+              "sha256": "abcef7d58008a492f851d6a01a58ea32a54b2dd9cc1d186d99060d8ef40c0455"
+            },
+            "localStorage": {
+              "status": "present",
+              "sha256": "abcef7d58008a492f851d6a01a58ea32a54b2dd9cc1d186d99060d8ef40c0455"
+            },
+            "indexedDB": {
+              "status": "present",
+              "sha256": "abcef7d58008a492f851d6a01a58ea32a54b2dd9cc1d186d99060d8ef40c0455"
+            },
+            "cacheStorage": {
+              "status": "present",
+              "sha256": "abcef7d58008a492f851d6a01a58ea32a54b2dd9cc1d186d99060d8ef40c0455"
+            },
+            "serviceWorker": {
+              "status": "present",
+              "sha256": "abcef7d58008a492f851d6a01a58ea32a54b2dd9cc1d186d99060d8ef40c0455",
+              "registered": true,
+              "controlling": true,
+              "controllerPresent": true,
+              "controllerMatchesActiveRegistration": true,
+              "challenge": "116373af-56e2-4457-825e-d15a4ded869b",
+              "replyChallenge": "116373af-56e2-4457-825e-d15a4ded869b",
+              "handled": true
+            }
+          },
+          "durableStoresAgree": true,
+          "sessionStorage": {
+            "status": "present",
+            "sha256": "c453af338bec757d186526d78523e73992887146811f9ce27959e6e93a00c323",
+            "tabIdSha256": "cc06d93b0bd2ed268a449067104b97c1ec3d106c5a3ec380f38722da4d472f1c"
+          },
+          "context": {
+            "originSha256": "4d736590bc9396cdd899036bbd748b0b437b05315b822955c4acead3ddcb1d47",
+            "documentId": "39ab70d8-a82a-4eca-8da8-4dcb9cbffef8",
+            "openerPresent": false,
+            "displayMode": "browser",
+            "legacyStandalone": null,
+            "installationElsewhere": "unknown",
+            "physicalInstalledSafariTest": "not_tested"
+          },
+          "limits": {
+            "syntheticMarkersOnly": true,
+            "externalAccountsTested": false,
+            "installedInstancesIsolationProven": false,
+            "crossStoreAtomicity": false,
+            "sessionStorageAfterProcessDeathGuaranteed": false
+          },
+          "workerControlSetup": {
+            "registeredNow": true,
+            "initiallyControlling": false,
+            "claimRequested": false,
+            "controllingVerified": true
+          }
+        },
+        "reset": {
+          "schema": 1,
+          "kind": "wut-session-lab-report",
+          "observedAt": "2026-12-12T18:53:59.503Z",
+          "capabilities": {
+            "secureContext": true,
+            "indexedDB": true,
+            "cacheStorage": true,
+            "serviceWorker": true,
+            "webLocks": true,
+            "crypto": true
+          },
+          "stores": {
+            "cookie": {
+              "status": "absent",
+              "sha256": null
+            },
+            "localStorage": {
+              "status": "absent",
+              "sha256": null
+            },
+            "indexedDB": {
+              "status": "absent",
+              "sha256": null
+            },
+            "cacheStorage": {
+              "status": "absent",
+              "sha256": null
+            },
+            "serviceWorker": {
+              "status": "absent",
+              "sha256": null,
+              "registered": false,
+              "controlling": true,
+              "controllerPresent": true,
+              "controllerMatchesActiveRegistration": false
+            }
+          },
+          "durableStoresAgree": false,
+          "sessionStorage": {
+            "status": "absent",
+            "sha256": null,
+            "tabIdSha256": null
+          },
+          "context": {
+            "originSha256": "4d736590bc9396cdd899036bbd748b0b437b05315b822955c4acead3ddcb1d47",
+            "documentId": "39ab70d8-a82a-4eca-8da8-4dcb9cbffef8",
+            "openerPresent": false,
+            "displayMode": "browser",
+            "legacyStandalone": null,
+            "installationElsewhere": "unknown",
+            "physicalInstalledSafariTest": "not_tested"
+          },
+          "limits": {
+            "syntheticMarkersOnly": true,
+            "externalAccountsTested": false,
+            "installedInstancesIsolationProven": false,
+            "crossStoreAtomicity": false,
+            "sessionStorageAfterProcessDeathGuaranteed": false
+          }
+        },
+        "afterResetNavigation": {
+          "schema": 1,
+          "kind": "wut-session-lab-report",
+          "observedAt": "2026-12-12T18:53:59.642Z",
+          "capabilities": {
+            "secureContext": true,
+            "indexedDB": true,
+            "cacheStorage": true,
+            "serviceWorker": true,
+            "webLocks": true,
+            "crypto": true
+          },
+          "stores": {
+            "cookie": {
+              "status": "absent",
+              "sha256": null
+            },
+            "localStorage": {
+              "status": "absent",
+              "sha256": null
+            },
+            "indexedDB": {
+              "status": "absent",
+              "sha256": null
+            },
+            "cacheStorage": {
+              "status": "absent",
+              "sha256": null
+            },
+            "serviceWorker": {
+              "status": "absent",
+              "sha256": null,
+              "registered": false,
+              "controlling": false,
+              "controllerPresent": true,
+              "controllerMatchesActiveRegistration": false
+            }
+          },
+          "durableStoresAgree": false,
+          "sessionStorage": {
+            "status": "absent",
+            "sha256": null,
+            "tabIdSha256": null
+          },
+          "context": {
+            "originSha256": "4d736590bc9396cdd899036bbd748b0b437b05315b822955c4acead3ddcb1d47",
+            "documentId": "1f672483-d6c3-4f15-ab28-c860fa260313",
+            "openerPresent": false,
+            "displayMode": "browser",
+            "legacyStandalone": null,
+            "installationElsewhere": "unknown",
+            "physicalInstalledSafariTest": "not_tested"
+          },
+          "limits": {
+            "syntheticMarkersOnly": true,
+            "externalAccountsTested": false,
+            "installedInstancesIsolationProven": false,
+            "crossStoreAtomicity": false,
+            "sessionStorageAfterProcessDeathGuaranteed": false
+          }
+        }
+      },
+      "version": "26.5",
+      "initialInstall": {
+        "type": "WUT_SHELL_STATUS",
+        "ready": true,
+        "build": "2981ffb659953e247ba73067",
+        "scope": "http://127.0.0.1:32823/",
+        "script": "http://127.0.0.1:32823/sw.js",
+        "state": "activated",
+        "controllerMatches": false
+      },
+      "rootBefore": {
+        "type": "WUT_SHELL_STATUS",
+        "ready": true,
+        "build": "2981ffb659953e247ba73067",
+        "scope": "http://127.0.0.1:32823/",
+        "script": "http://127.0.0.1:32823/sw.js",
+        "state": "activated",
+        "controllerMatches": true
+      },
+      "rootCachesBefore": [
+        {
+          "name": "wut-web-shell:/:2981ffb659953e247ba73067",
+          "entries": [
+            {
+              "path": "/",
+              "status": 200,
+              "bytes": 1718,
+              "sha256": "8ac88f5ed33d956f8599a281f344a0b7741f29f238f0297a45c0ad1d136216e3"
+            },
+            {
+              "path": "/assets/capability-worker-CSZ9B_br.js",
+              "status": 200,
+              "bytes": 206,
+              "sha256": "62f89b135848726d9ea97d398b6f00e407d1bf6a741ec4d25e5955f99bcfad3a"
+            },
+            {
+              "path": "/assets/diagnostics-BjpsQLWo.js",
+              "status": 200,
+              "bytes": 407,
+              "sha256": "9b2785e876bebd378ac325d16cadebb75c59a4c3cc81ab5e9d798019cdc4e00a"
+            },
+            {
+              "path": "/assets/library-DbDgEzgI.css",
+              "status": 200,
+              "bytes": 3195,
+              "sha256": "4d6e1e73b18d99e79577c6f6a2fdbf0dc29daffd4093cb74a84dfad2872ad38c"
+            },
+            {
+              "path": "/assets/library-HWyJQA_B.js",
+              "status": 200,
+              "bytes": 32964,
+              "sha256": "45d8f0e2846f88021bfaf870598bcad27e5d2b6c1b230e50673c4122815d8220"
+            },
+            {
+              "path": "/assets/main-iVZZsX1t.js",
+              "status": 200,
+              "bytes": 74174,
+              "sha256": "b401a42f8d44b2f5b8eb2afc8a92dd1069ca7f986fe0a8e8ea0b71258cf8cc37"
+            },
+            {
+              "path": "/assets/main-oJHQ7Rcs.css",
+              "status": 200,
+              "bytes": 522,
+              "sha256": "19e42f5eefc73c8a6828bdd918497e868b6e7ba6cb285a3e1c2e24c9733f2cd9"
+            },
+            {
+              "path": "/assets/modulepreload-polyfill-P2Xu9kJm.js",
+              "status": 200,
+              "bytes": 670,
+              "sha256": "418c206484b89b68ef5f067277831e583fc9193a62aadf4de269acaaeb12a85f"
+            },
+            {
+              "path": "/assets/opfs-worker-BlzTAKnr.js",
+              "status": 200,
+              "bytes": 3067,
+              "sha256": "18d2bd0a02649d036bb1b57a0000a091234fb5d33bb3b97edee37fb9f149bcbf"
+            },
+            {
+              "path": "/assets/panel-BMS2HD6C.css",
+              "status": 200,
+              "bytes": 1274,
+              "sha256": "3740f364423277542627f10630e96ae7536c946dbfec95e1b0d5f7578feddda7"
+            },
+            {
+              "path": "/assets/panel-D_Seehka.js",
+              "status": 200,
+              "bytes": 23972,
+              "sha256": "f36f80b75b667b685c174aa10dde0efba47561a4adcf37170fc5a6006951d33d"
+            },
+            {
+              "path": "/assets/pwa-C-hEpgHC.js",
+              "status": 200,
+              "bytes": 5942,
+              "sha256": "2626e58c19fdef062a245f247d5d606ca7e388105ba5b4693542b157cebec87d"
+            },
+            {
+              "path": "/assets/pwa-C48BFO3T.css",
+              "status": 200,
+              "bytes": 13847,
+              "sha256": "3c183e95f7ec069e18e35d6308e52f0cd4d504550efef3a5f0b8b7e860cfb9ab"
+            },
+            {
+              "path": "/assets/runtime-B1SKgKQK.js",
+              "status": 200,
+              "bytes": 30319,
+              "sha256": "b67810545646f588d37b9bfa2ef752494c6de4931f10f718045e8974aaa53fd4"
+            },
+            {
+              "path": "/assets/runtime-ZCSvJurP.css",
+              "status": 200,
+              "bytes": 6230,
+              "sha256": "1f5f168d65b3fcbbe34e30a9432da339ffd326b9e476a0dddeaab891efca538f"
+            },
+            {
+              "path": "/assets/session-j9_zhPPj.js",
+              "status": 200,
+              "bytes": 2754,
+              "sha256": "311cbdec48a3ef6847583070ef2ef56e6055e958b190d0b5425a891c661ceb59"
+            },
+            {
+              "path": "/assets/storage-DFtQk2Ei.js",
+              "status": 200,
+              "bytes": 23353,
+              "sha256": "a7524ea267910ee3b77f522d50596b0eecbc7a9bd06767cde2c8642941e1141e"
+            },
+            {
+              "path": "/diagnostics/",
+              "status": 200,
+              "bytes": 1446,
+              "sha256": "4a7feaa22e6c1433d1041af209f7b52f50ed0c292a9607246f01eb6aaba492a3"
+            },
+            {
+              "path": "/icons/icon-192.png",
+              "status": 200,
+              "bytes": 9237,
+              "sha256": "f6477296e940128706e69066a2c81d160719adda48878493b2bd859e72bec77e"
+            },
+            {
+              "path": "/icons/icon-512.png",
+              "status": 200,
+              "bytes": 27933,
+              "sha256": "7091854adf8c83a8a52eacfcde9b9ebd3fa01467f3cd87a54b66de1879046787"
+            },
+            {
+              "path": "/icons/icon-maskable-512.png",
+              "status": 200,
+              "bytes": 16946,
+              "sha256": "782869ba871ba062e3da147e1cefc84ff928f30dbf6672fbfa749cbc0e86500f"
+            },
+            {
+              "path": "/icons/icon.svg",
+              "status": 200,
+              "bytes": 310,
+              "sha256": "cfec182dd3b1b7bb024539a265c774ca0c975021ccc6d163aaee550c5a0f177b"
+            },
+            {
+              "path": "/lab/",
+              "status": 200,
+              "bytes": 2037,
+              "sha256": "15784819f8ac2c933fbec320ae303ff3bf699eed560ef09581e4711a3e21d1c8"
+            },
+            {
+              "path": "/lab/playground.js",
+              "status": 200,
+              "bytes": 4729,
+              "sha256": "94f743d22efffabb6dcbe728d6f31652d90a7aec8c7f46d201815f5df6cb0ac9"
+            },
+            {
+              "path": "/lab/style.css",
+              "status": 200,
+              "bytes": 1321,
+              "sha256": "2416a7b78c1c3732e03f8499a6870e903a6773a17397449df77bc527a22f8a94"
+            },
+            {
+              "path": "/manifest.webmanifest",
+              "status": 200,
+              "bytes": 720,
+              "sha256": "345c8cca0e2260322c808cfc6588d2794b4757c6698f8114eae2e9a803e19579"
+            },
+            {
+              "path": "/runtime/",
+              "status": 200,
+              "bytes": 739,
+              "sha256": "dece1ffd8efee1eed66d58ca04ada20b11c3731c9ee1c52e8f2e96259aa7fc35"
+            },
+            {
+              "path": "/runtime/orbit-core.json",
+              "status": 200,
+              "bytes": 320,
+              "sha256": "c22d9b9921f84d872a004dd1432b3781daafb7eb7722f87b6212490ff7864640"
+            },
+            {
+              "path": "/runtime/orbit-core.wasm",
+              "status": 200,
+              "bytes": 143,
+              "sha256": "aba2ac162bff4e37eb6ac38218e7bab97fe1661a2ff41081a85611a01a1d7209"
+            },
+            {
+              "path": "/runtime/orbit-worker.js",
+              "status": 200,
+              "bytes": 4616,
+              "sha256": "96ce8f52ca002283355d049bc5d9b9dcea3862fa4a8e58b0d1cea8113947c1c8"
+            },
+            {
+              "path": "/shell-manifest.json",
+              "status": 200,
+              "bytes": 3896,
+              "sha256": "df1bc58d66748212cf0b0e765cb583be4666e24f0fe51cf2f1b3d72ed9516687"
+            }
+          ]
+        }
+      ],
+      "popupController": "http://127.0.0.1:32823/sw.js",
+      "preProbeReload": false,
+      "controllerAfterResetNavigation": "http://127.0.0.1:32823/sw.js",
+      "offlineRoot": {
+        "type": "WUT_SHELL_STATUS",
+        "ready": true,
+        "build": "2981ffb659953e247ba73067",
+        "scope": "http://127.0.0.1:32823/",
+        "script": "http://127.0.0.1:32823/sw.js",
+        "state": "activated",
+        "controllerMatches": true
+      },
+      "ownedProfileRemoved": true,
+      "assertions": 71
+    }
+  ],
+  "sourceSha256": {
+    "sw.js": "f2834ed736f9d879490e6d6af5ef5e6806b59009798d9df51f0e8c34bd2c1885",
+    "_headers": "97df66e559636eb3c711842b2ad4f65cde2003fec7e71a895e30db0914f72b3b",
+    "shell-manifest.json": "df1bc58d66748212cf0b0e765cb583be4666e24f0fe51cf2f1b3d72ed9516687",
+    "session-lab/index.html": "336817709af68467ac62f6a425889cf2f2fd85232b241a328495e1c341447763",
+    "session-lab/main.js": "7d206a9339dd9164053accf4231ca6a3cc4830c3bd3daa747aeff7adfce36dde",
+    "session-lab/storage.js": "5c241f1879f3bae280f377b5012343322a30dc538eb1cbf2bf46a747993b2b57",
+    "session-lab/sw.js": "6926e2bbca2f35d0a9a46edb1ae1250b0738f6df947212d533a3ffe80871e93f",
+    "session-lab/style.css": "730debc544e0916856ea055e0c10828c63397babcd7a7ae767bd0555cf050bb9"
+  },
+  "requestedEngines": [
+    "chromium",
+    "firefox",
+    "webkit"
+  ],
+  "fullThreeEngineAcceptance": true,
+  "assertions": 224,
+  "finished": "2026-12-12T18:54:00.958Z"
+}

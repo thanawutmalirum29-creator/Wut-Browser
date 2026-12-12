@@ -1,0 +1,35 @@
+{
+  "name": "wut-browser-web",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run test:storage && npm run test:pwa && npm run test:hosting && npm run test:browser && npm run test:pwa-compat && npm run test:local-files && npm run test:local-files-ui",
+    "test:storage": "node tests/storage.mjs",
+    "test:pwa": "node tests/pwa-lifecycle.mjs",
+    "test:hosting": "node tests/hosting.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "test:pwa-compat": "node tests/pwa-compat.mjs",
+    "build": "node scripts/build-owned-wasm.mjs --check && tsc --noEmit && vite build && node scripts/build-shell.mjs",
+    "preview": "vite preview --host 127.0.0.1",
+    "test:local-files": "node tests/local-files.mjs",
+    "test:local-files-ui": "node tests/local-files-ui.mjs",
+    "test:runtime": "node tests/runtime.mjs",
+    "test:runtime-launcher": "node tests/runtime-launcher.mjs",
+    "test:session-lab": "node tests/session-lab.mjs",
+    "test:runtime-adaptive": "node tests/runtime-adaptive.mjs",
+    "test:runtime-adaptive-ui": "node tests/runtime-adaptive-ui.mjs",
+    "test:session-lab-coexistence": "node tests/session-lab-coexistence.mjs",
+    "test:platform-upgrade": "node tests/platform-upgrade.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.2"
+  }
+}

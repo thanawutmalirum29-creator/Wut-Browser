@@ -1,0 +1,12 @@
+.diagnostics { min-width: 0; overflow-wrap: anywhere; }
+.diagnostics > p { margin: 14px 0; }
+.diag-heading { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+.diag-heading label { display: grid; gap: 6px; }
+.diag-section { margin: 20px 0; border: 1px solid var(--line); background: var(--surface); border-radius: 16px; padding: 20px; }
+.diag-section p, .diag-section .row, .diag-section button { margin-top: 12px; }
+.diag-section .row button { margin-top: 0; }
+.diagnostics pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-top: 16px; font: 12px/1.65 ui-monospace, monospace; max-height: 65dvh; overflow: auto; }
+.diagnostics [data-safe-area] { position: fixed; pointer-events: none; visibility: hidden; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+.diagnostic-page { min-height: 100vh; min-height: 100dvh; padding: max(20px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(20px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.diagnostic-page main { max-width: 1000px; padding: 16px 0; }
+@media (max-width: 600px) { .diag-section { padding: 16px; } .diag-section .row { align-items: stretch; } .diag-section .row button { flex: 1 1 200px; } }

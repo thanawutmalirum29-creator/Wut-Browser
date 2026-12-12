@@ -1,0 +1,20 @@
+[
+  {
+    "task": "test:hosting",
+    "startedUtc": "2026-12-12T17:50:21.757012+00:00",
+    "exitCode": 0,
+    "finishedUtc": "2026-12-12T17:50:26.560316+00:00"
+  },
+  {
+    "task": "test:browser",
+    "startedUtc": "2026-12-12T17:50:26.560679+00:00",
+    "exitCode": 0,
+    "finishedUtc": "2026-12-12T17:50:45.242878+00:00"
+  },
+  {
+    "task": "test:pwa-compat",
+    "startedUtc": "2026-12-12T17:50:45.243335+00:00",
+    "exitCode": 0,
+    "finishedUtc": "2026-12-12T17:51:12.698469+00:00"
+  }
+]

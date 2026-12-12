@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "settings": {
+    "lang": "en",
+    "theme": "light",
+    "performance": "performance"
+  },
+  "cards": [
+    {
+      "id": "0fce2819-6302-44ca-8315-7a69e767b0a9",
+      "name": "Owned Beta",
+      "url": "http://127.0.0.1:44495/external-fixture?beta",
+      "pinned": false,
+      "favorite": true,
+      "order": 0,
+      "createdAt": 1797097827804,
+      "updatedAt": 1797097828110
+    },
+    {
+      "id": "wolvesville",
+      "name": "Wolvesville",
+      "url": "https://www.wolvesville.com/?play",
+      "pinned": false,
+      "favorite": false,
+      "order": 2,
+      "createdAt": 1797097827119,
+      "updatedAt": 1797097827119
+    }
+  ],
+  "history": [
+    {
+      "id": "c203107f-6649-4524-9972-fa2f5db6fd68",
+      "cardId": "e00d8098-5073-4893-bfb6-1d1800bb2036",
+      "name": "Owned Alpha",
+      "url": "http://127.0.0.1:44495/external-fixture",
+      "attemptedAt": 1797097828559,
+      "kind": "launch-attempt",
+      "navigationObserved": false
+    }
+  ]
+}

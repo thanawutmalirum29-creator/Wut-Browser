@@ -1,0 +1,1515 @@
+{
+  "schema": 1,
+  "started": "2026-12-12T17:56:50.819Z",
+  "status": "passed",
+  "scope": "Actual OPFS worker and IndexedDB in disposable same-origin browser contexts. No external cookies, website sessions, remote files or executable content are used.",
+  "sources": [
+    {
+      "path": "src/storage/codec.ts",
+      "sha256": "a0ad71940784d6e8ffe6ff72bd783ce464f5b94959fbf5a9e4de10a8c8d5edc9",
+      "bytes": 6075
+    },
+    {
+      "path": "src/storage/index.ts",
+      "sha256": "f39240968996e3aaa2723cbc977ba9c0a252c398cfd77f7460876c15a2e28641",
+      "bytes": 37344
+    },
+    {
+      "path": "src/storage/opfs-worker.ts",
+      "sha256": "69ff8cbb6599d3cdc01fb8dcab6036e1050deb3b66b3a92178ba6e6f3110880d",
+      "bytes": 4879
+    },
+    {
+      "path": "src/storage/types.ts",
+      "sha256": "06ae90d3f0e8545fb52336c382b971bf5c57fa0d5ab2ba7f4179678425c971c9",
+      "bytes": 3598
+    },
+    {
+      "path": "tests/local-files.mjs",
+      "sha256": "497110e21430ec837e3a7548ad935ee59d2ac15917d38237e6acb6e574862db0",
+      "bytes": 33039
+    }
+  ],
+  "engines": [
+    {
+      "name": "chromium",
+      "status": "passed",
+      "cases": [
+        {
+          "title": "auto: binary write/reopen, exact profile/game namespaces and per-game deletion",
+          "status": "passed",
+          "started": "2026-12-12T17:56:50.984Z",
+          "initialized": {
+            "status": "ready",
+            "error": null,
+            "inspection": {
+              "backend": "opfs",
+              "backendReason": "The dedicated worker opened this origin’s OPFS.",
+              "workerFileMethod": "sync-access-handle",
+              "usage": 4830,
+              "quota": 2147488478,
+              "persisted": false,
+              "estimateScope": "entire-origin",
+              "persistenceGuarantee": false,
+              "stagedWrites": 0,
+              "garbageBlobs": 0,
+              "webLocksAvailable": true,
+              "limits": {
+                "maxFileBytes": 33554432,
+                "maxGameBytes": 134217728,
+                "maxArchiveBytes": 188743680,
+                "maxFiles": 1024,
+                "maxPathBytes": 1024
+              }
+            }
+          },
+          "windowStorageApis": {
+            "getDirectory": true,
+            "estimate": true
+          },
+          "reopened": {
+            "status": "ready",
+            "error": null,
+            "inspection": {
+              "backend": "opfs",
+              "backendReason": "The dedicated worker opened this origin’s OPFS.",
+              "workerFileMethod": "sync-access-handle",
+              "usage": 31427,
+              "quota": 2147515075,
+              "persisted": false,
+              "estimateScope": "entire-origin",
+              "persistenceGuarantee": false,
+              "stagedWrites": 0,
+              "garbageBlobs": 0,
+              "webLocksAvailable": true,
+              "limits": {
+                "maxFileBytes": 33554432,
+                "maxGameBytes": 134217728,
+                "maxArchiveBytes": 188743680,
+                "maxFiles": 1024,
+                "maxPathBytes": 1024
+              }
+            }
+          },
+          "deletion": {
+            "committed": true,
+            "removedFiles": 2,
+            "cleanupPending": 0
+          },
+          "storage": {
+            "backend": "opfs",
+            "backendReason": "The dedicated worker opened this origin’s OPFS.",
+            "workerFileMethod": "sync-access-handle",
+            "usage": 39559,
+            "quota": 2147523207,
+            "persisted": false,
+            "estimateScope": "entire-origin",
+            "persistenceGuarantee": false,
+            "stagedWrites": 0,
+            "garbageBlobs": 0,
+            "webLocksAvailable": true,
+            "limits": {
+              "maxFileBytes": 33554432,
+              "maxGameBytes": 134217728,
+              "maxArchiveBytes": 188743680,
+              "maxFiles": 1024,
+              "maxPathBytes": 1024
+            }
+          },
+          "persistenceRequest": {
+            "status": "resolved",
+            "value": false
+          },
+          "assertions": 19,
+          "finished": "2026-12-12T17:56:51.448Z"
+        },
+        {
+          "title": "auto: cross-context commits and stale-revision conflict preserve bytes",
+          "status": "passed",
+          "started": "2026-12-12T17:56:51.455Z",
+          "previousRevision": "ec0d2c82-373c-482a-bdc6-c1de2d1b9485",
+          "committedRevision": "5042e356-8055-44b8-bea9-f2c81c97d917",
+          "assertions": 3,
+          "finished": "2026-12-12T17:56:51.756Z"
+        },
+        {
+          "title": "auto: checked export/import and invalid archives leave prior game unchanged",
+          "status": "passed",
+          "started": "2026-12-12T17:56:51.767Z",
+          "exportBytes": 231,
+          "invalidImportsRejected": 7,
+          "assertions": 32,
+          "finished": "2026-12-12T17:56:51.971Z"
+        },
+        {
+          "title": "indexeddb: binary write/reopen, exact profile/game namespaces and per-game deletion",
+          "status": "passed",
+          "started": "2026-12-12T17:56:51.975Z",
+          "initialized": {
+            "status": "ready",
+            "error": null,
+            "inspection": {
+              "backend": "indexeddb",
+              "backendReason": "IndexedDB was explicitly requested for this new library.",
+              "workerFileMethod": null,
+              "usage": 4797,
+              "quota": 2147488445,
+              "persisted": false,
+              "estimateScope": "entire-origin",
+              "persistenceGuarantee": false,
+              "stagedWrites": 0,
+              "garbageBlobs": 0,
+              "webLocksAvailable": true,
+              "limits": {
+                "maxFileBytes": 33554432,
+                "maxGameBytes": 134217728,
+                "maxArchiveBytes": 188743680,
+                "maxFiles": 1024,
+                "maxPathBytes": 1024
+              }
+            }
+          },
+          "reopened": {
+            "status": "ready",
+            "error": null,
+            "inspection": {
+              "backend": "indexeddb",
+              "backendReason": "IndexedDB was explicitly requested for this new library.",
+              "workerFileMethod": null,
+              "usage": 24176,
+              "quota": 2147507824,
+              "persisted": false,
+              "estimateScope": "entire-origin",
+              "persistenceGuarantee": false,
+              "stagedWrites": 0,
+              "garbageBlobs": 0,
+              "webLocksAvailable": true,
+              "limits": {
+                "maxFileBytes": 33554432,
+                "maxGameBytes": 134217728,
+                "maxArchiveBytes": 188743680,
+                "maxFiles": 1024,
+                "maxPathBytes": 1024
+              }
+            }
+          },
+          "deletion": {
+            "committed": true,
+            "removedFiles": 2,
+            "cleanupPending": 0
+          },
+          "storage": {
+            "backend": "indexeddb",
+            "backendReason": "IndexedDB was explicitly requested for this new library.",
+            "workerFileMethod": null,
+            "usage": 33750,
+            "quota": 2147517398,
+            "persisted": false,
+            "estimateScope": "entire-origin",
+            "persistenceGuarantee": false,
+            "stagedWrites": 0,
+            "garbageBlobs": 0,
+            "webLocksAvailable": true,
+            "limits": {
+              "maxFileBytes": 33554432,
+              "maxGameBytes": 134217728,
+              "maxArchiveBytes": 188743680,
+              "maxFiles": 1024,
+              "maxPathBytes": 1024
+            }
+          },
+          "persistenceRequest": {
+            "status": "resolved",
+            "value": false
+          },
+          "assertions": 17,
+          "finished": "2026-12-12T17:56:52.198Z"
+        },
+        {
+          "title": "indexeddb: cross-context commits and stale-revision conflict preserve bytes",
+          "status": "passed",
+          "started": "2026-12-12T17:56:52.202Z",
+          "previousRevision": "2c7d1719-7b7c-40ed-94ef-391bc5149059",
+          "committedRevision": "e073a0fc-524e-4c44-aea2-9a234ab6e5d4",
+          "assertions": 3,
+          "finished": "2026-12-12T17:56:52.395Z"
+        },
+        {
+          "title": "indexeddb: checked export/import and invalid archives leave prior game unchanged",
+          "status": "passed",
+          "started": "2026-12-12T17:56:52.402Z",
+          "exportBytes": 231,
+          "invalidImportsRejected": 7,
+          "assertions": 32,
+          "finished": "2026-12-12T17:56:52.545Z"
+        },
+        {
+          "title": "new library automatically uses IndexedDB when the OPFS worker is unavailable",
+          "status": "passed",
+          "started": "2026-12-12T17:56:52.553Z",
+          "initialized": {
+            "status": "ready",
+            "error": null,
+            "inspection": {
+              "backend": "indexeddb",
+              "backendReason": "OPFS was unavailable when this library was created: NotSupportedError: Owned first-use worker availability fault",
+              "workerFileMethod": null,
+              "usage": 4853,
+              "quota": 2147488501,
+              "persisted": false,
+              "estimateScope": "entire-origin",
+              "persistenceGuarantee": false,
+              "stagedWrites": 0,
+              "garbageBlobs": 0,
+              "webLocksAvailable": true,
+              "limits": {
+                "maxFileBytes": 33554432,
+                "maxGameBytes": 134217728,
+                "maxArchiveBytes": 188743680,
+                "maxFiles": 1024,
+                "maxPathBytes": 1024
+              }
+            }
+          },
+          "reopened": {
+            "status": "ready",
+            "error": null,
+            "inspection": {
+              "backend": "indexeddb",
+              "backendReason": "OPFS was unavailable when this library was created: NotSupportedError: Owned first-use worker availability fault",
+              "workerFileMethod": null,
+              "usage": 9806,
+              "quota": 2147493454,
+              "persisted": false,
+              "estimateScope": "entire-origin",
+              "persistenceGuarantee": false,
+              "stagedWrites": 0,
+              "garbageBlobs": 0,
+              "webLocksAvailable": true,
+              "limits": {
+                "maxFileBytes": 33554432,
+                "maxGameBytes": 134217728,
+                "maxArchiveBytes": 188743680,
+                "maxFiles": 1024,
+                "maxPathBytes": 1024
+              }
+            }
+          },
+          "assertions": 4,
+          "finished": "2026-12-12T17:56:52.740Z"
+        },
+        {
+          "title": "OPFS unavailable on reopen blocks rather than replacing committed library with empty IndexedDB",
+          "status": "passed",
+          "started": "2026-12-12T17:56:52.745Z",
+          "blocked": {
+            "status": "blocked",
+            "error": {
+              "code": "storage-unavailable",
+              "message": "Owned worker availability fault",
+              "preserved": true
+            },
+            "inspection": null
+          },
+          "assertions": 4,
+          "finished": "2026-12-12T17:56:53.015Z"
+        },
+        {
+          "title": "future committed schema is preserved and blocks new writes",
+          "status": "passed",
+          "started": "2026-12-12T17:56:53.027Z",
+          "reopen": {
+            "status": "blocked",
+            "error": {
+              "code": "future-schema",
+              "message": "A newer local-file schema is present. Existing files were preserved.",
+              "preserved": true
+            },
+            "inspection": null
+          },
+          "assertions": 4,
+          "finished": "2026-12-12T17:56:53.139Z"
+        },
+        {
+          "title": "versionchange during a held real OPFS startup probe stays blocked",
+          "status": "passed",
+          "started": "2026-12-12T17:56:53.143Z",
+          "probe": {
+            "method": "sync-access-handle",
+            "worker": true
+          },
+          "databaseVersion": 2,
+          "beforeLateProbe": {
+            "status": "blocked",
+            "error": {
+              "code": "future-schema",
+              "message": "This library was changed by another version; reopen it before continuing.",
+              "preserved": true
+            }
+          },
+          "afterLateProbe": {
+            "status": "blocked",
+            "error": {
+              "code": "future-schema",
+              "message": "This library was changed by another version; reopen it before continuing.",
+              "preserved": true
+            }
+          },
+          "assertions": 9,
+          "finished": "2026-12-12T17:56:53.386Z"
+        },
+        {
+          "title": "actual completed but uncommitted OPFS write recovers after writer document closes",
+          "status": "passed",
+          "started": "2026-12-12T17:56:53.391Z",
+          "completedWorkerWrites": [
+            {
+              "written": true,
+              "size": 3,
+              "sha256": "1f528ffd2895634c176537c055daa5c0971b7915519999337a0e355410d8fd98",
+              "method": "sync-access-handle"
+            }
+          ],
+          "stagedBeforeClose": [
+            {
+              "key": "86bc546b-7354-4208-bef6-2cf4f84336d6",
+              "schema": 1,
+              "namespace": "[\"owned-A\",\"same-game\"]",
+              "generation": "01e1af69-fc63-4176-9d80-a2687d80c07c",
+              "sha256": "1f528ffd2895634c176537c055daa5c0971b7915519999337a0e355410d8fd98",
+              "size": 3,
+              "state": "staged",
+              "owner": "6ea94715-7517-4964-bcc0-eec26eaaebc1",
+              "createdAt": 1797098213521
+            }
+          ],
+          "whileActive": {
+            "removed": 0,
+            "active": 1,
+            "retained": 0
+          },
+          "recovery": {
+            "removed": 1,
+            "active": 0,
+            "retained": 0
+          },
+          "assertions": 7,
+          "finished": "2026-12-12T17:56:53.747Z"
+        },
+        {
+          "title": "deletion and recreation reject a late writer without deleting the replacement game",
+          "status": "passed",
+          "started": "2026-12-12T17:56:53.751Z",
+          "completedWorkerWrites": [
+            {
+              "written": true,
+              "size": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+              "method": "sync-access-handle"
+            }
+          ],
+          "deletion": {
+            "committed": true,
+            "removedFiles": 1,
+            "cleanupPending": 1
+          },
+          "recoveryWhileWriterActive": {
+            "removed": 0,
+            "active": 1,
+            "retained": 0
+          },
+          "lateWrite": {
+            "ok": false,
+            "code": "conflict",
+            "message": "The file changed since the expected revision."
+          },
+          "assertions": 7,
+          "finished": "2026-12-12T17:56:54.043Z"
+        },
+        {
+          "title": "auto: committed bytes survive an actual browser-process relaunch",
+          "status": "passed",
+          "started": "2026-12-12T17:56:54.071Z",
+          "launches": 2,
+          "seed": {
+            "status": "ready",
+            "error": null,
+            "inspection": {
+              "backend": "opfs",
+              "backendReason": "The dedicated worker opened this origin’s OPFS.",
+              "workerFileMethod": "sync-access-handle",
+              "usage": 5141,
+              "quota": 5368714261,
+              "persisted": false,
+              "estimateScope": "entire-origin",
+              "persistenceGuarantee": false,
+              "stagedWrites": 0,
+              "garbageBlobs": 0,
+              "webLocksAvailable": true,
+              "limits": {
+                "maxFileBytes": 33554432,
+                "maxGameBytes": 134217728,
+                "maxArchiveBytes": 188743680,
+                "maxFiles": 1024,
+                "maxPathBytes": 1024
+              }
+            }
+          },
+          "reopen": {
+            "status": "ready",
+            "error": null,
+            "inspection": {
+              "backend": "opfs",
+              "backendReason": "The dedicated worker opened this origin’s OPFS.",
+              "workerFileMethod": "sync-access-handle",
+              "usage": 12524,
+              "quota": 5368721644,
+              "persisted": false,
+              "estimateScope": "entire-origin",
+              "persistenceGuarantee": false,
+              "stagedWrites": 0,
+              "garbageBlobs": 0,
+              "webLocksAvailable": true,
+              "limits": {
+                "maxFileBytes": 33554432,
+                "maxGameBytes": 134217728,
+                "maxArchiveBytes": 188743680,
+                "maxFiles": 1024,
+                "maxPathBytes": 1024
+              }
+            }
+          },
+          "assertions": 6,
+          "finished": "2026-12-12T17:56:54.455Z"
+        },
+        {
+          "title": "indexeddb: committed bytes survive an actual browser-process relaunch",
+          "status": "passed",
+          "started": "2026-12-12T17:56:54.456Z",
+          "launches": 2,
+          "seed": {
+            "status": "ready",
+            "error": null,
+            "inspection": {
+              "backend": "indexeddb",
+              "backendReason": "IndexedDB was explicitly requested for this new library.",
+              "workerFileMethod": null,
+              "usage": 5108,
+              "quota": 5368714228,
+              "persisted": false,
+              "estimateScope": "entire-origin",
+              "persistenceGuarantee": false,
+              "stagedWrites": 0,
+              "garbageBlobs": 0,
+              "webLocksAvailable": true,
+              "limits": {
+                "maxFileBytes": 33554432,
+                "maxGameBytes": 134217728,
+                "maxArchiveBytes": 188743680,
+                "maxFiles": 1024,
+                "maxPathBytes": 1024
+              }
+            }
+          },
+          "reopen": {
+            "status": "ready",
+            "error": null,
+            "inspection": {
+              "backend": "indexeddb",
+              "backendReason": "IndexedDB was explicitly requested for this new library.",
+              "workerFileMethod": null,
+              "usage": 10433,
+              "quota": 5368719553,
+              "persisted": false,
+              "estimateScope": "entire-origin",
+              "persistenceGuarantee": false,
+              "stagedWrites": 0,
+              "garbageBlobs": 0,
+              "webLocksAvailable": true,
+              "limits": {
+                "maxFileBytes": 33554432,
+                "maxGameBytes": 134217728,
+                "maxArchiveBytes": 188743680,
+                "maxFiles": 1024,
+                "maxPathBytes": 1024
+              }
+            }
+          },
+          "assertions": 6,
+          "finished": "2026-12-12T17:56:54.824Z"
+        }
+      ],
+      "blockedRequests": [],
+      "pageErrors": [],
+      "version": "151.0.7922.34",
+      "options": {
+        "headless": true,
+        "executablePath": "/workspace/scratch/42faeb953c7a/web-test-tools/vendor/chrome-headless-shell-linux64/chrome-headless-shell"
+      },
+      "opfsUnavailable": false
+    },
+    {
+      "name": "firefox",
+      "status": "passed",
+      "cases": [
+        {
+          "title": "auto: binary write/reopen, exact profile/game namespaces and per-game deletion",
+          "status": "passed",
+          "started": "2026-12-12T17:56:55.147Z",
+          "initialized": {
+            "status": "ready",
+            "error": null,
+            "inspection": {
+              "backend": "opfs",
+              "backendReason": "The dedicated worker opened this origin’s OPFS.",
+              "workerFileMethod": "sync-access-handle",
+              "usage": 557184,
+              "quota": 522570137,
+              "persisted": false,
+              "estimateScope": "entire-origin",
+              "persistenceGuarantee": false,
+              "stagedWrites": 0,
+              "garbageBlobs": 0,
+              "webLocksAvailable": true,
+              "limits": {
+                "maxFileBytes": 33554432,
+                "maxGameBytes": 134217728,
+                "maxArchiveBytes": 188743680,
+                "maxFiles": 1024,
+                "maxPathBytes": 1024
+              }
+            }
+          },
+          "windowStorageApis": {
+            "getDirectory": true,
+            "estimate": true
+          },
+          "reopened": {
+            "status": "ready",
+            "error": null,
+            "inspection": {
+              "backend": "opfs",
+              "backendReason": "The dedicated worker opened this origin’s OPFS.",
+              "workerFileMethod": "sync-access-handle",
+              "usage": 548878,
+              "quota": 522570137,
+              "persisted": false,
+              "estimateScope": "entire-origin",
+              "persistenceGuarantee": false,
+              "stagedWrites": 0,
+              "garbageBlobs": 0,
+              "webLocksAvailable": true,
+              "limits": {
+                "maxFileBytes": 33554432,
+                "maxGameBytes": 134217728,
+                "maxArchiveBytes": 188743680,
+                "maxFiles": 1024,
+                "maxPathBytes": 1024
+              }
+            }
+          },
+          "deletion": {
+            "committed": true,
+            "removedFiles": 2,
+            "cleanupPending": 0
+          },
+          "storage": {
+            "backend": "opfs",
+            "backendReason": "The dedicated worker opened this origin’s OPFS.",
+            "workerFileMethod": "sync-access-handle",
+            "usage": 606584,
+            "quota": 522570137,
+            "persisted": false,
+            "estimateScope": "entire-origin",
+            "persistenceGuarantee": false,
+            "stagedWrites": 0,
+            "garbageBlobs": 0,
+            "webLocksAvailable": true,
+            "limits": {
+              "maxFileBytes": 33554432,
+              "maxGameBytes": 134217728,
+              "maxArchiveBytes": 188743680,
+              "maxFiles": 1024,
+              "maxPathBytes": 1024
+            }
+          },
+          "persistenceRequest": {
+            "status": "pending",
+            "value": null,
+            "observationMs": 1000
+          },
+          "assertions": 19,
+          "finished": "2026-12-12T17:56:57.879Z"
+        },
+        {
+          "title": "auto: cross-context commits and stale-revision conflict preserve bytes",
+          "status": "passed",
+          "started": "2026-12-12T17:56:57.888Z",
+          "previousRevision": "3b4c76c0-edb4-4dd2-9714-f51fa0f8dda4",
+          "committedRevision": "c635a34d-183b-4a5d-bb25-2457a2a4f2f4",
+          "assertions": 3,
+          "finished": "2026-12-12T17:56:58.646Z"
+        },
+        {
+          "title": "auto: checked export/import and invalid archives leave prior game unchanged",
+          "status": "passed",
+          "started": "2026-12-12T17:56:58.669Z",
+          "exportBytes": 231,
+          "invalidImportsRejected": 7,
+          "assertions": 32,
+          "finished": "2026-12-12T17:56:59.100Z"
+        },
+        {
+          "title": "indexeddb: binary write/reopen, exact profile/game namespaces and per-game deletion",
+          "status": "passed",
+          "started": "2026-12-12T17:56:59.107Z",
+          "initialized": {
+            "status": "ready",
+            "error": null,
+            "inspection": {
+              "backend": "indexeddb",
+              "backendReason": "IndexedDB was explicitly requested for this new library.",
+              "workerFileMethod": null,
+              "usage": 65664,
+              "quota": 522570137,
+              "persisted": false,
+              "estimateScope": "entire-origin",
+              "persistenceGuarantee": false,
+              "stagedWrites": 0,
+              "garbageBlobs": 0,
+              "webLocksAvailable": true,
+              "limits": {
+                "maxFileBytes": 33554432,
+                "maxGameBytes": 134217728,
+                "maxArchiveBytes": 188743680,
+                "maxFiles": 1024,
+                "maxPathBytes": 1024
+              }
+            }
+          },
+          "reopened": {
+            "status": "ready",
+            "error": null,
+            "inspection": {
+              "backend": "indexeddb",
+              "backendReason": "IndexedDB was explicitly requested for this new library.",
+              "workerFileMethod": null,
+              "usage": 548864,
+              "quota": 522570137,
+              "persisted": false,
+              "estimateScope": "entire-origin",
+              "persistenceGuarantee": false,
+              "stagedWrites": 0,
+              "garbageBlobs": 0,
+              "webLocksAvailable": true,
+              "limits": {
+                "maxFileBytes": 33554432,
+                "maxGameBytes": 134217728,
+                "maxArchiveBytes": 188743680,
+                "maxFiles": 1024,
+                "maxPathBytes": 1024
+              }
+            }
+          },
+          "deletion": {
+            "committed": true,
+            "removedFiles": 2,
+            "cleanupPending": 0
+          },
+          "storage": {
+            "backend": "indexeddb",
+            "backendReason": "IndexedDB was explicitly requested for this new library.",
+            "workerFileMethod": null,
+            "usage": 594216,
+            "quota": 522570137,
+            "persisted": false,
+            "estimateScope": "entire-origin",
+            "persistenceGuarantee": false,
+            "stagedWrites": 0,
+            "garbageBlobs": 0,
+            "webLocksAvailable": true,
+            "limits": {
+              "maxFileBytes": 33554432,
+              "maxGameBytes": 134217728,
+              "maxArchiveBytes": 188743680,
+              "maxFiles": 1024,
+              "maxPathBytes": 1024
+            }
+          },
+          "persistenceRequest": {
+            "status": "pending",
+            "value": null,
+            "observationMs": 1000
+          },
+          "assertions": 17,
+          "finished": "2026-12-12T17:57:00.716Z"
+        },
+        {
+          "title": "indexeddb: cross-context commits and stale-revision conflict preserve bytes",
+          "status": "passed",
+          "started": "2026-12-12T17:57:00.725Z",
+          "previousRevision": "90848f14-15c3-47df-a002-b1b1be92cd8c",
+          "committedRevision": "dc298f19-74b5-441e-acd7-bcf35d1b1850",
+          "assertions": 3,
+          "finished": "2026-12-12T17:57:01.310Z"
+        },
+        {
+          "title": "indexeddb: checked export/import and invalid archives leave prior game unchanged",
+          "status": "passed",
+          "started": "2026-12-12T17:57:01.331Z",
+          "exportBytes": 231,
+          "invalidImportsRejected": 7,
+          "assertions": 32,
+          "finished": "2026-12-12T17:57:01.717Z"
+        },
+        {
+          "title": "new library automatically uses IndexedDB when the OPFS worker is unavailable",
+          "status": "passed",
+          "started": "2026-12-12T17:57:01.724Z",
+          "initialized": {
+            "status": "ready",
+            "error": null,
+            "inspection": {
+              "backend": "indexeddb",
+              "backendReason": "OPFS was unavailable when this library was created: NotSupportedError: Owned first-use worker availability fault",
+              "workerFileMethod": null,
+              "usage": 65664,
+              "quota": 522570137,
+              "persisted": false,
+              "estimateScope": "entire-origin",
+              "persistenceGuarantee": false,
+              "stagedWrites": 0,
+              "garbageBlobs": 0,
+              "webLocksAvailable": true,
+              "limits": {
+                "maxFileBytes": 33554432,
+                "maxGameBytes": 134217728,
+                "maxArchiveBytes": 188743680,
+                "maxFiles": 1024,
+                "maxPathBytes": 1024
+              }
+            }
+          },
+          "reopened": {
+            "status": "ready",
+            "error": null,
+            "inspection": {
+              "backend": "indexeddb",
+              "backendReason": "OPFS was unavailable when this library was created: NotSupportedError: Owned first-use worker availability fault",
+              "workerFileMethod": null,
+              "usage": 569544,
+              "quota": 522570137,
+              "persisted": false,
+              "estimateScope": "entire-origin",
+              "persistenceGuarantee": false,
+              "stagedWrites": 0,
+              "garbageBlobs": 0,
+              "webLocksAvailable": true,
+              "limits": {
+                "maxFileBytes": 33554432,
+                "maxGameBytes": 134217728,
+                "maxArchiveBytes": 188743680,
+                "maxFiles": 1024,
+                "maxPathBytes": 1024
+              }
+            }
+          },
+          "assertions": 4,
+          "finished": "2026-12-12T17:57:02.427Z"
+        },
+        {
+          "title": "OPFS unavailable on reopen blocks rather than replacing committed library with empty IndexedDB",
+          "status": "passed",
+          "started": "2026-12-12T17:57:02.445Z",
+          "blocked": {
+            "status": "blocked",
+            "error": {
+              "code": "storage-unavailable",
+              "message": "Owned worker availability fault",
+              "preserved": true
+            },
+            "inspection": null
+          },
+          "assertions": 4,
+          "finished": "2026-12-12T17:57:03.656Z"
+        },
+        {
+          "title": "future committed schema is preserved and blocks new writes",
+          "status": "passed",
+          "started": "2026-12-12T17:57:03.706Z",
+          "reopen": {
+            "status": "blocked",
+            "error": {
+              "code": "future-schema",
+              "message": "A newer local-file schema is present. Existing files were preserved.",
+              "preserved": true
+            },
+            "inspection": null
+          },
+          "assertions": 4,
+          "finished": "2026-12-12T17:57:04.030Z"
+        },
+        {
+          "title": "versionchange during a held real OPFS startup probe stays blocked",
+          "status": "passed",
+          "started": "2026-12-12T17:57:04.036Z",
+          "probe": {
+            "method": "sync-access-handle",
+            "worker": true
+          },
+          "databaseVersion": 2,
+          "beforeLateProbe": {
+            "status": "blocked",
+            "error": {
+              "code": "future-schema",
+              "message": "This library was changed by another version; reopen it before continuing.",
+              "preserved": true
+            }
+          },
+          "afterLateProbe": {
+            "status": "blocked",
+            "error": {
+              "code": "future-schema",
+              "message": "This library was changed by another version; reopen it before continuing.",
+              "preserved": true
+            }
+          },
+          "assertions": 9,
+          "finished": "2026-12-12T17:57:04.650Z"
+        },
+        {
+          "title": "actual completed but uncommitted OPFS write recovers after writer document closes",
+          "status": "passed",
+          "started": "2026-12-12T17:57:06.613Z",
+          "completedWorkerWrites": [
+            {
+              "written": true,
+              "size": 3,
+              "sha256": "1f528ffd2895634c176537c055daa5c0971b7915519999337a0e355410d8fd98",
+              "method": "sync-access-handle"
+            }
+          ],
+          "stagedBeforeClose": [
+            {
+              "key": "cee8434b-9d1e-47a0-9649-4b05ffd66d3e",
+              "schema": 1,
+              "namespace": "[\"owned-A\",\"same-game\"]",
+              "generation": "7a66bfb4-cdd4-4e8b-a4b5-6281258d1a23",
+              "sha256": "1f528ffd2895634c176537c055daa5c0971b7915519999337a0e355410d8fd98",
+              "size": 3,
+              "state": "staged",
+              "owner": "d30a1ba8-950c-456f-aa33-46178e5a842f",
+              "createdAt": 1797098227093
+            }
+          ],
+          "whileActive": {
+            "removed": 0,
+            "active": 1,
+            "retained": 0
+          },
+          "recovery": {
+            "removed": 1,
+            "active": 0,
+            "retained": 0
+          },
+          "assertions": 7,
+          "finished": "2026-12-12T17:57:07.519Z"
+        },
+        {
+          "title": "deletion and recreation reject a late writer without deleting the replacement game",
+          "status": "passed",
+          "started": "2026-12-12T17:57:07.529Z",
+          "completedWorkerWrites": [
+            {
+              "written": true,
+              "size": 1,
+              "sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986",
+              "method": "sync-access-handle"
+            }
+          ],
+          "deletion": {
+            "committed": true,
+            "removedFiles": 1,
+            "cleanupPending": 1
+          },
+          "recoveryWhileWriterActive": {
+            "removed": 0,
+            "active": 1,
+            "retained": 0
+          },
+          "lateWrite": {
+            "ok": false,
+            "code": "conflict",
+            "message": "The file changed since the expected revision."
+          },
+          "assertions": 7,
+          "finished": "2026-12-12T17:57:08.413Z"
+        },
+        {
+          "title": "auto: committed bytes survive an actual browser-process relaunch",
+          "status": "passed",
+          "started": "2026-12-12T17:57:08.764Z",
+          "launches": 2,
+          "seed": {
+            "status": "ready",
+            "error": null,
+            "inspection": {
+              "backend": "opfs",
+              "backendReason": "The dedicated worker opened this origin’s OPFS.",
+              "workerFileMethod": "sync-access-handle",
+              "usage": 557184,
+              "quota": 522570137,
+              "persisted": false,
+              "estimateScope": "entire-origin",
+              "persistenceGuarantee": false,
+              "stagedWrites": 0,
+              "garbageBlobs": 0,
+              "webLocksAvailable": true,
+              "limits": {
+                "maxFileBytes": 33554432,
+                "maxGameBytes": 134217728,
+                "maxArchiveBytes": 188743680,
+                "maxFiles": 1024,
+                "maxPathBytes": 1024
+              }
+            }
+          },
+          "reopen": {
+            "status": "ready",
+            "error": null,
+            "inspection": {
+              "backend": "opfs",
+              "backendReason": "The dedicated worker opened this origin’s OPFS.",
+              "workerFileMethod": "sync-access-handle",
+              "usage": 540676,
+              "quota": 522570137,
+              "persisted": false,
+              "estimateScope": "entire-origin",
+              "persistenceGuarantee": false,
+              "stagedWrites": 0,
+              "garbageBlobs": 0,
+              "webLocksAvailable": true,
+              "limits": {
+                "maxFileBytes": 33554432,
+                "maxGameBytes": 134217728,
+                "maxArchiveBytes": 188743680,
+                "maxFiles": 1024,
+                "maxPathBytes": 1024
+              }
+            }
+          },
+          "assertions": 6,
+          "finished": "2026-12-12T17:57:13.076Z"
+        },
+        {
+          "title": "indexeddb: committed bytes survive an actual browser-process relaunch",
+          "status": "passed",
+          "started": "2026-12-12T17:57:13.077Z",
+          "launches": 2,
+          "seed": {
+            "status": "ready",
+            "error": null,
+            "inspection": {
+              "backend": "indexeddb",
+              "backendReason": "IndexedDB was explicitly requested for this new library.",
+              "workerFileMethod": null,
+              "usage": 65664,
+              "quota": 522570137,
+              "persisted": false,
+              "estimateScope": "entire-origin",
+              "persistenceGuarantee": false,
+              "stagedWrites": 0,
+              "garbageBlobs": 0,
+              "webLocksAvailable": true,
+              "limits": {
+                "maxFileBytes": 33554432,
+                "maxGameBytes": 134217728,
+                "maxArchiveBytes": 188743680,
+                "maxFiles": 1024,
+                "maxPathBytes": 1024
+              }
+            }
+          },
+          "reopen": {
+            "status": "ready",
+            "error": null,
+            "inspection": {
+              "backend": "indexeddb",
+              "backendReason": "IndexedDB was explicitly requested for this new library.",
+              "workerFileMethod": null,
+              "usage": 540672,
+              "quota": 522570137,
+              "persisted": false,
+              "estimateScope": "entire-origin",
+              "persistenceGuarantee": false,
+              "stagedWrites": 0,
+              "garbageBlobs": 0,
+              "webLocksAvailable": true,
+              "limits": {
+                "maxFileBytes": 33554432,
+                "maxGameBytes": 134217728,
+                "maxArchiveBytes": 188743680,
+                "maxFiles": 1024,
+                "maxPathBytes": 1024
+              }
+            }
+          },
+          "assertions": 6,
+          "finished": "2026-12-12T17:57:16.963Z"
+        }
+      ],
+      "blockedRequests": [],
+      "pageErrors": [],
+      "version": "153.0",
+      "options": {
+        "headless": true
+      },
+      "opfsUnavailable": false
+    },
+    {
+      "name": "webkit",
+      "status": "passed",
+      "cases": [
+        {
+          "title": "auto: binary write/reopen, exact profile/game namespaces and per-game deletion",
+          "status": "passed",
+          "started": "2026-12-12T17:57:17.052Z",
+          "initialized": {
+            "status": "ready",
+            "error": null,
+            "inspection": {
+              "backend": "indexeddb",
+              "backendReason": "OPFS was unavailable when this library was created: LocalFilesError: OPFS is unavailable in this worker.",
+              "workerFileMethod": null,
+              "usage": null,
+              "quota": null,
+              "persisted": null,
+              "estimateScope": "entire-origin",
+              "persistenceGuarantee": false,
+              "stagedWrites": 0,
+              "garbageBlobs": 0,
+              "webLocksAvailable": true,
+              "limits": {
+                "maxFileBytes": 33554432,
+                "maxGameBytes": 134217728,
+                "maxArchiveBytes": 188743680,
+                "maxFiles": 1024,
+                "maxPathBytes": 1024
+              }
+            }
+          },
+          "windowStorageApis": {
+            "getDirectory": false,
+            "estimate": false
+          },
+          "reopened": {
+            "status": "ready",
+            "error": null,
+            "inspection": {
+              "backend": "indexeddb",
+              "backendReason": "OPFS was unavailable when this library was created: LocalFilesError: OPFS is unavailable in this worker.",
+              "workerFileMethod": null,
+              "usage": null,
+              "quota": null,
+              "persisted": null,
+              "estimateScope": "entire-origin",
+              "persistenceGuarantee": false,
+              "stagedWrites": 0,
+              "garbageBlobs": 0,
+              "webLocksAvailable": true,
+              "limits": {
+                "maxFileBytes": 33554432,
+                "maxGameBytes": 134217728,
+                "maxArchiveBytes": 188743680,
+                "maxFiles": 1024,
+                "maxPathBytes": 1024
+              }
+            }
+          },
+          "deletion": {
+            "committed": true,
+            "removedFiles": 2,
+            "cleanupPending": 0
+          },
+          "storage": {
+            "backend": "indexeddb",
+            "backendReason": "OPFS was unavailable when this library was created: LocalFilesError: OPFS is unavailable in this worker.",
+            "workerFileMethod": null,
+            "usage": null,
+            "quota": null,
+            "persisted": null,
+            "estimateScope": "entire-origin",
+            "persistenceGuarantee": false,
+            "stagedWrites": 0,
+            "garbageBlobs": 0,
+            "webLocksAvailable": true,
+            "limits": {
+              "maxFileBytes": 33554432,
+              "maxGameBytes": 134217728,
+              "maxArchiveBytes": 188743680,
+              "maxFiles": 1024,
+              "maxPathBytes": 1024
+            }
+          },
+          "persistenceRequest": {
+            "status": "resolved",
+            "value": null
+          },
+          "assertions": 18,
+          "finished": "2026-12-12T17:57:17.549Z"
+        },
+        {
+          "title": "auto: cross-context commits and stale-revision conflict preserve bytes",
+          "status": "passed",
+          "started": "2026-12-12T17:57:17.551Z",
+          "previousRevision": "89ea264c-6d53-4d7e-8fe9-ccca5de080d6",
+          "committedRevision": "45b24fc6-a2f8-4024-8551-58f7b38207d2",
+          "assertions": 3,
+          "finished": "2026-12-12T17:57:18.045Z"
+        },
+        {
+          "title": "auto: checked export/import and invalid archives leave prior game unchanged",
+          "status": "passed",
+          "started": "2026-12-12T17:57:18.050Z",
+          "exportBytes": 231,
+          "invalidImportsRejected": 7,
+          "assertions": 32,
+          "finished": "2026-12-12T17:57:18.375Z"
+        },
+        {
+          "title": "indexeddb: binary write/reopen, exact profile/game namespaces and per-game deletion",
+          "status": "passed",
+          "started": "2026-12-12T17:57:18.377Z",
+          "initialized": {
+            "status": "ready",
+            "error": null,
+            "inspection": {
+              "backend": "indexeddb",
+              "backendReason": "IndexedDB was explicitly requested for this new library.",
+              "workerFileMethod": null,
+              "usage": null,
+              "quota": null,
+              "persisted": null,
+              "estimateScope": "entire-origin",
+              "persistenceGuarantee": false,
+              "stagedWrites": 0,
+              "garbageBlobs": 0,
+              "webLocksAvailable": true,
+              "limits": {
+                "maxFileBytes": 33554432,
+                "maxGameBytes": 134217728,
+                "maxArchiveBytes": 188743680,
+                "maxFiles": 1024,
+                "maxPathBytes": 1024
+              }
+            }
+          },
+          "reopened": {
+            "status": "ready",
+            "error": null,
+            "inspection": {
+              "backend": "indexeddb",
+              "backendReason": "IndexedDB was explicitly requested for this new library.",
+              "workerFileMethod": null,
+              "usage": null,
+              "quota": null,
+              "persisted": null,
+              "estimateScope": "entire-origin",
+              "persistenceGuarantee": false,
+              "stagedWrites": 0,
+              "garbageBlobs": 0,
+              "webLocksAvailable": true,
+              "limits": {
+                "maxFileBytes": 33554432,
+                "maxGameBytes": 134217728,
+                "maxArchiveBytes": 188743680,
+                "maxFiles": 1024,
+                "maxPathBytes": 1024
+              }
+            }
+          },
+          "deletion": {
+            "committed": true,
+            "removedFiles": 2,
+            "cleanupPending": 0
+          },
+          "storage": {
+            "backend": "indexeddb",
+            "backendReason": "IndexedDB was explicitly requested for this new library.",
+            "workerFileMethod": null,
+            "usage": null,
+            "quota": null,
+            "persisted": null,
+            "estimateScope": "entire-origin",
+            "persistenceGuarantee": false,
+            "stagedWrites": 0,
+            "garbageBlobs": 0,
+            "webLocksAvailable": true,
+            "limits": {
+              "maxFileBytes": 33554432,
+              "maxGameBytes": 134217728,
+              "maxArchiveBytes": 188743680,
+              "maxFiles": 1024,
+              "maxPathBytes": 1024
+            }
+          },
+          "persistenceRequest": {
+            "status": "resolved",
+            "value": null
+          },
+          "assertions": 17,
+          "finished": "2026-12-12T17:57:18.879Z"
+        },
+        {
+          "title": "indexeddb: cross-context commits and stale-revision conflict preserve bytes",
+          "status": "passed",
+          "started": "2026-12-12T17:57:18.885Z",
+          "previousRevision": "677c8b17-7d61-49c0-877c-ea082f9b40e8",
+          "committedRevision": "6be0500a-6f3a-4119-a2a7-6bc91f00c2e6",
+          "assertions": 3,
+          "finished": "2026-12-12T17:57:19.545Z"
+        },
+        {
+          "title": "indexeddb: checked export/import and invalid archives leave prior game unchanged",
+          "status": "passed",
+          "started": "2026-12-12T17:57:19.548Z",
+          "exportBytes": 231,
+          "invalidImportsRejected": 7,
+          "assertions": 32,
+          "finished": "2026-12-12T17:57:19.911Z"
+        },
+        {
+          "title": "new library automatically uses IndexedDB when the OPFS worker is unavailable",
+          "status": "passed",
+          "started": "2026-12-12T17:57:19.913Z",
+          "initialized": {
+            "status": "ready",
+            "error": null,
+            "inspection": {
+              "backend": "indexeddb",
+              "backendReason": "OPFS was unavailable when this library was created: NotSupportedError: Owned first-use worker availability fault",
+              "workerFileMethod": null,
+              "usage": null,
+              "quota": null,
+              "persisted": null,
+              "estimateScope": "entire-origin",
+              "persistenceGuarantee": false,
+              "stagedWrites": 0,
+              "garbageBlobs": 0,
+              "webLocksAvailable": true,
+              "limits": {
+                "maxFileBytes": 33554432,
+                "maxGameBytes": 134217728,
+                "maxArchiveBytes": 188743680,
+                "maxFiles": 1024,
+                "maxPathBytes": 1024
+              }
+            }
+          },
+          "reopened": {
+            "status": "ready",
+            "error": null,
+            "inspection": {
+              "backend": "indexeddb",
+              "backendReason": "OPFS was unavailable when this library was created: NotSupportedError: Owned first-use worker availability fault",
+              "workerFileMethod": null,
+              "usage": null,
+              "quota": null,
+              "persisted": null,
+              "estimateScope": "entire-origin",
+              "persistenceGuarantee": false,
+              "stagedWrites": 0,
+              "garbageBlobs": 0,
+              "webLocksAvailable": true,
+              "limits": {
+                "maxFileBytes": 33554432,
+                "maxGameBytes": 134217728,
+                "maxArchiveBytes": 188743680,
+                "maxFiles": 1024,
+                "maxPathBytes": 1024
+              }
+            }
+          },
+          "assertions": 4,
+          "finished": "2026-12-12T17:57:20.399Z"
+        },
+        {
+          "title": "OPFS unavailable on reopen blocks rather than replacing committed library with empty IndexedDB",
+          "status": "unavailable",
+          "started": "2026-12-12T17:57:20.402Z",
+          "reason": "This actual Linux WebKit runtime exposes no OPFS in the window or worker. IndexedDB cases still run.",
+          "assertions": 0,
+          "finished": "2026-12-12T17:57:20.402Z"
+        },
+        {
+          "title": "future committed schema is preserved and blocks new writes",
+          "status": "passed",
+          "started": "2026-12-12T17:57:20.406Z",
+          "reopen": {
+            "status": "blocked",
+            "error": {
+              "code": "future-schema",
+              "message": "A newer local-file schema is present. Existing files were preserved.",
+              "preserved": true
+            },
+            "inspection": null
+          },
+          "assertions": 4,
+          "finished": "2026-12-12T17:57:20.688Z"
+        },
+        {
+          "title": "versionchange during a held real OPFS startup probe stays blocked",
+          "status": "unavailable",
+          "started": "2026-12-12T17:57:20.698Z",
+          "reason": "This actual Linux WebKit runtime exposes no OPFS in the window or worker. IndexedDB cases still run.",
+          "assertions": 0,
+          "finished": "2026-12-12T17:57:20.698Z"
+        },
+        {
+          "title": "actual completed but uncommitted OPFS write recovers after writer document closes",
+          "status": "unavailable",
+          "started": "2026-12-12T17:57:20.707Z",
+          "reason": "This actual Linux WebKit runtime exposes no OPFS in the window or worker. IndexedDB cases still run.",
+          "assertions": 0,
+          "finished": "2026-12-12T17:57:20.707Z"
+        },
+        {
+          "title": "deletion and recreation reject a late writer without deleting the replacement game",
+          "status": "unavailable",
+          "started": "2026-12-12T17:57:20.708Z",
+          "reason": "This actual Linux WebKit runtime exposes no OPFS in the window or worker. IndexedDB cases still run.",
+          "assertions": 0,
+          "finished": "2026-12-12T17:57:20.708Z"
+        },
+        {
+          "title": "auto: committed bytes survive an actual browser-process relaunch",
+          "status": "passed",
+          "started": "2026-12-12T17:57:20.763Z",
+          "launches": 2,
+          "seed": {
+            "status": "ready",
+            "error": null,
+            "inspection": {
+              "backend": "indexeddb",
+              "backendReason": "OPFS was unavailable when this library was created: LocalFilesError: OPFS is unavailable in this worker.",
+              "workerFileMethod": null,
+              "usage": null,
+              "quota": null,
+              "persisted": null,
+              "estimateScope": "entire-origin",
+              "persistenceGuarantee": false,
+              "stagedWrites": 0,
+              "garbageBlobs": 0,
+              "webLocksAvailable": true,
+              "limits": {
+                "maxFileBytes": 33554432,
+                "maxGameBytes": 134217728,
+                "maxArchiveBytes": 188743680,
+                "maxFiles": 1024,
+                "maxPathBytes": 1024
+              }
+            }
+          },
+          "reopen": {
+            "status": "ready",
+            "error": null,
+            "inspection": {
+              "backend": "indexeddb",
+              "backendReason": "OPFS was unavailable when this library was created: LocalFilesError: OPFS is unavailable in this worker.",
+              "workerFileMethod": null,
+              "usage": null,
+              "quota": null,
+              "persisted": null,
+              "estimateScope": "entire-origin",
+              "persistenceGuarantee": false,
+              "stagedWrites": 0,
+              "garbageBlobs": 0,
+              "webLocksAvailable": true,
+              "limits": {
+                "maxFileBytes": 33554432,
+                "maxGameBytes": 134217728,
+                "maxArchiveBytes": 188743680,
+                "maxFiles": 1024,
+                "maxPathBytes": 1024
+              }
+            }
+          },
+          "assertions": 6,
+          "finished": "2026-12-12T17:57:22.040Z"
+        },
+        {
+          "title": "indexeddb: committed bytes survive an actual browser-process relaunch",
+          "status": "passed",
+          "started": "2026-12-12T17:57:22.041Z",
+          "launches": 2,
+          "seed": {
+            "status": "ready",
+            "error": null,
+            "inspection": {
+              "backend": "indexeddb",
+              "backendReason": "IndexedDB was explicitly requested for this new library.",
+              "workerFileMethod": null,
+              "usage": null,
+              "quota": null,
+              "persisted": null,
+              "estimateScope": "entire-origin",
+              "persistenceGuarantee": false,
+              "stagedWrites": 0,
+              "garbageBlobs": 0,
+              "webLocksAvailable": true,
+              "limits": {
+                "maxFileBytes": 33554432,
+                "maxGameBytes": 134217728,
+                "maxArchiveBytes": 188743680,
+                "maxFiles": 1024,
+                "maxPathBytes": 1024
+              }
+            }
+          },
+          "reopen": {
+            "status": "ready",
+            "error": null,
+            "inspection": {
+              "backend": "indexeddb",
+              "backendReason": "IndexedDB was explicitly requested for this new library.",
+              "workerFileMethod": null,
+              "usage": null,
+              "quota": null,
+              "persisted": null,
+              "estimateScope": "entire-origin",
+              "persistenceGuarantee": false,
+              "stagedWrites": 0,
+              "garbageBlobs": 0,
+              "webLocksAvailable": true,
+              "limits": {
+                "maxFileBytes": 33554432,
+                "maxGameBytes": 134217728,
+                "maxArchiveBytes": 188743680,
+                "maxFiles": 1024,
+                "maxPathBytes": 1024
+              }
+            }
+          },
+          "assertions": 6,
+          "finished": "2026-12-12T17:57:23.051Z"
+        }
+      ],
+      "blockedRequests": [],
+      "pageErrors": [],
+      "version": "26.5",
+      "options": {
+        "headless": true,
+        "executablePath": "/workspace/scratch/42faeb953c7a/web-test-tools/browsers/webkit-2336/pw_run.sh"
+      },
+      "opfsUnavailable": true
+    }
+  ],
+  "origin": "http://127.0.0.1:33539",
+  "selection": {
+    "engines": null,
+    "caseContains": null
+  },
+  "assertions": 431,
+  "sourcesUnchanged": true,
+  "finished": "2026-12-12T17:57:23.053Z"
+}

@@ -1,0 +1,102 @@
+{
+  "checkpointDate": "2026-12-12",
+  "product": "Wut Browser Web 0.1.0 preview",
+  "project": "wut-browser-web",
+  "provider": "Cloudflare Pages",
+  "planObserved": {
+    "name": "Free",
+    "priceShown": "$0",
+    "stateShown": "Current plan"
+  },
+  "primaryUrl": "https://wut-browser-web.pages.dev/",
+  "immutableUrl": "https://6bee9362.wut-browser-web.pages.dev/",
+  "deploymentId": "6bee9362-4a4c-4181-92a7-1ec655490784",
+  "source": "19e256f829336e5f09534bf6f657b5b2c1e305df",
+  "completedAt": "2026-12-12T15:35:22Z",
+  "completedAtBangkok": "2026-12-12T22:35:22+07:00",
+  "status": "success",
+  "initialProductionBranch": "feature/web-edition",
+  "mainTransitionStatus": "pending reviewed merge",
+  "rootDirectory": "web",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "node": "24.24.0",
+  "watchIncludes": [
+    "web/*"
+  ],
+  "servedFiles": 13,
+  "headerRules": 5,
+  "functions": false,
+  "resourceBindings": [],
+  "shellBuild": "639d1c2675a1028ef41f0419",
+  "workerSha256": "4c668736118dfdbdd99d00879197000117800ac99048f02641716cb22ede5468",
+  "manifestSha256": "5236faa8b28087259e7538019f848b493544158d66e109d8c151faf6fd97741a",
+  "httpVerification": {
+    "tlsValidationDisabled": false,
+    "primaryResourcesMatchedCi": 13,
+    "immutableResourcesMatchedCi": 4,
+    "requiredHeaders": "passed"
+  },
+  "cloudBrowserObservation": {
+    "method": "manual UI interaction in authorized Cloud Chrome; DOM and screenshots inspected",
+    "engineVersion": "not captured",
+    "actualPrimaryUrlOpened": true,
+    "offlineReadyIndicatorObserved": true,
+    "languageAfterReload": "th",
+    "themeAfterReload": "dark",
+    "fullscreen": {
+      "requested": true,
+      "accepted": false,
+      "documentFullscreenElement": null,
+      "localizedFailureMessageObserved": true
+    },
+    "physicalPwaInstallation": "not tested",
+    "liveOfflineNavigation": "not inferred from ready indicator"
+  },
+  "initialCliBrowserAttempts": {
+    "chromium151": "blocked before UI: ERR_EMPTY_RESPONSE",
+    "firefox153": "blocked before UI: SEC_ERROR_UNKNOWN_ISSUER",
+    "tlsBypassUsed": false,
+    "subsequentSafeEnvironmentQualification": "passed; see strict-tls-qualification.json"
+  },
+  "publicGameRequestedByDeploymentSmoke": false,
+  "thirdPartyProjectsModified": false,
+  "evidence": {
+    "ci-48991873507.json": {
+      "sha256": "52e85cacf23f8a3aab2a3fd0db09ed3ef8e02d81f4a4d702d261bc4497ff04a5"
+    },
+    "cloudflare-6bee9362-build.log": {
+      "sha256": "a3755fcaefd3e14f49007c1438c7f56a82eb52eb827c2dbd4d5f92233eb74410"
+    },
+    "deployed-smoke.json": {
+      "sha256": "8aef74f7296a3999de0b079a6b459b0819a96ea95f34c2d5c67bbf8e9f083f25"
+    },
+    "strict-tls-qualification.json": {
+      "sha256": "e52de36068c6d945fc08821695bfd1b8667af8da383f551cbfe985cc1c941c28"
+    }
+  },
+  "deployedCliBrowserSmoke": {
+    "status": "passed",
+    "started": "2026-12-12T15:44:42.209Z",
+    "finished": "2026-12-12T15:45:09.049Z",
+    "assertions": 102,
+    "engines": [
+      {
+        "name": "chromium",
+        "version": "151.0.7922.34",
+        "status": "passed",
+        "uiAssertions": 18
+      },
+      {
+        "name": "firefox",
+        "version": "153.0",
+        "status": "passed",
+        "uiAssertions": 18
+      }
+    ],
+    "liveOfflineRootAndLab": "passed both engines; uncached request failed",
+    "thirdPartyRequests": 0,
+    "tlsVerificationDisabled": false,
+    "report": "deployed-smoke.json"
+  }
+}

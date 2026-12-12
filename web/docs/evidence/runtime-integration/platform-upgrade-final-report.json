@@ -1,0 +1,2033 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "started": "2026-12-12T18:50:48.596Z",
+  "scope": "Immutable built same-origin Web 0.1.1 → 0.1.2 → 0.2.0; actual manual Service Worker update UI, owned launcher/lab/local-file data, browser-process restarts and stopped-origin reads. No accounts, public games, physical Safari or installed-device claim.",
+  "planSha256": "04ae355327fdf93f0eb09ed6f17a08d7f49707922b9d69d0bbaf109785ada28f",
+  "harnessSha256": "d1a90d88886d220bffcde187797e02792feb57d2f9801f718883199ea347a9e2",
+  "distributions": [
+    {
+      "version": "0.1.1",
+      "source": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-preliminary-1/snapshots/0.1.1",
+      "snapshot": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/snapshots/0.1.1",
+      "build": "78ff61a73b7fcaa82f10937a",
+      "treeSha256": "50857c5cb98d281a7259d3a40fa431b9a316429a345fe1fced4e059f76d55f30",
+      "fileCount": 20,
+      "files": [
+        {
+          "path": "_headers",
+          "bytes": 671,
+          "sha256": "27dd9b2c8e155978611f314bd64b912f5f7e7fb4fbc53e1088b6bf52fc7c7238"
+        },
+        {
+          "path": "assets/capability-worker-CSZ9B_br.js",
+          "bytes": 206,
+          "sha256": "62f89b135848726d9ea97d398b6f00e407d1bf6a741ec4d25e5955f99bcfad3a"
+        },
+        {
+          "path": "assets/diagnostics-rw3lAVmc.js",
+          "bytes": 362,
+          "sha256": "4f7d4f6b94c08d15e256611bd796749be8bd962903f87c59996a574d9778d0e7"
+        },
+        {
+          "path": "assets/main-DfOGqEco.js",
+          "bytes": 68527,
+          "sha256": "8fcc9568b90101d91a3bc400f3d5adefa8df6acad1fb71104e051cbd824745b9"
+        },
+        {
+          "path": "assets/panel-BMS2HD6C.css",
+          "bytes": 1274,
+          "sha256": "3740f364423277542627f10630e96ae7536c946dbfec95e1b0d5f7578feddda7"
+        },
+        {
+          "path": "assets/panel-DTwyLqlL.js",
+          "bytes": 23972,
+          "sha256": "bad44a6f7fb1987502812d7cd9f40e64bb735e64760d19af59367971e668d62d"
+        },
+        {
+          "path": "assets/pwa-C48BFO3T.css",
+          "bytes": 13847,
+          "sha256": "3c183e95f7ec069e18e35d6308e52f0cd4d504550efef3a5f0b8b7e860cfb9ab"
+        },
+        {
+          "path": "assets/pwa-DxOtqaaS.js",
+          "bytes": 6612,
+          "sha256": "dc4efa97bda84bbcb0eded498cc8f37627c616ef968dbb2a46b796aa3608d359"
+        },
+        {
+          "path": "diagnostics/index.html",
+          "bytes": 1355,
+          "sha256": "0f76439d06a9b8f12d8f1d2f907354931b1289f59251eb0b8a6958a568252904"
+        },
+        {
+          "path": "icons/icon-192.png",
+          "bytes": 9237,
+          "sha256": "f6477296e940128706e69066a2c81d160719adda48878493b2bd859e72bec77e"
+        },
+        {
+          "path": "icons/icon-512.png",
+          "bytes": 27933,
+          "sha256": "7091854adf8c83a8a52eacfcde9b9ebd3fa01467f3cd87a54b66de1879046787"
+        },
+        {
+          "path": "icons/icon-maskable-512.png",
+          "bytes": 16946,
+          "sha256": "782869ba871ba062e3da147e1cefc84ff928f30dbf6672fbfa749cbc0e86500f"
+        },
+        {
+          "path": "icons/icon.svg",
+          "bytes": 310,
+          "sha256": "cfec182dd3b1b7bb024539a265c774ca0c975021ccc6d163aaee550c5a0f177b"
+        },
+        {
+          "path": "index.html",
+          "bytes": 1474,
+          "sha256": "d5823858ea28334c2f9a7a5698cada01d5e0044a1c41ecfdf44b19c1451be984"
+        },
+        {
+          "path": "lab/index.html",
+          "bytes": 2037,
+          "sha256": "15784819f8ac2c933fbec320ae303ff3bf699eed560ef09581e4711a3e21d1c8"
+        },
+        {
+          "path": "lab/playground.js",
+          "bytes": 4729,
+          "sha256": "94f743d22efffabb6dcbe728d6f31652d90a7aec8c7f46d201815f5df6cb0ac9"
+        },
+        {
+          "path": "lab/style.css",
+          "bytes": 1321,
+          "sha256": "2416a7b78c1c3732e03f8499a6870e903a6773a17397449df77bc527a22f8a94"
+        },
+        {
+          "path": "manifest.webmanifest",
+          "bytes": 720,
+          "sha256": "345c8cca0e2260322c808cfc6588d2794b4757c6698f8114eae2e9a803e19579"
+        },
+        {
+          "path": "shell-manifest.json",
+          "bytes": 2201,
+          "sha256": "a3028fb6fccc92df095cfd8efd224f2fdb3d5587b80211eb630f85a3c742b4cd"
+        },
+        {
+          "path": "sw.js",
+          "bytes": 5950,
+          "sha256": "36a4bba37c24cac3113df306fcf6fa3bf2a3353afdec4cf67c12b4f7a8b717bf"
+        }
+      ],
+      "manifestSha256": "a3028fb6fccc92df095cfd8efd224f2fdb3d5587b80211eb630f85a3c742b4cd",
+      "workerSha256": "36a4bba37c24cac3113df306fcf6fa3bf2a3353afdec4cf67c12b4f7a8b717bf",
+      "sriAssetCount": 18
+    },
+    {
+      "version": "0.1.2",
+      "source": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-preliminary-1/snapshots/0.1.2",
+      "snapshot": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/snapshots/0.1.2",
+      "build": "a4588e98c0bd051d8882352a",
+      "treeSha256": "5a6555599538cb4f09bd0c7eb3857c432e236e32bdd3b9efe5b0bdce1f7f9ddc",
+      "fileCount": 24,
+      "files": [
+        {
+          "path": "_headers",
+          "bytes": 671,
+          "sha256": "27dd9b2c8e155978611f314bd64b912f5f7e7fb4fbc53e1088b6bf52fc7c7238"
+        },
+        {
+          "path": "assets/capability-worker-CSZ9B_br.js",
+          "bytes": 206,
+          "sha256": "62f89b135848726d9ea97d398b6f00e407d1bf6a741ec4d25e5955f99bcfad3a"
+        },
+        {
+          "path": "assets/diagnostics-Bvk0_f5P.js",
+          "bytes": 362,
+          "sha256": "04b691bd11e52cd6fc328dc1893a02bc6c767ae10a161d2aa53fae9ef8dc8bca"
+        },
+        {
+          "path": "assets/library-BoGmf-q6.js",
+          "bytes": 56217,
+          "sha256": "23a16d42ea93cffb3f4671d3650a7b546c2cd274bea2020a14a21cd18e334360"
+        },
+        {
+          "path": "assets/library-DbDgEzgI.css",
+          "bytes": 3195,
+          "sha256": "4d6e1e73b18d99e79577c6f6a2fdbf0dc29daffd4093cb74a84dfad2872ad38c"
+        },
+        {
+          "path": "assets/main-CGaNjpV5.css",
+          "bytes": 224,
+          "sha256": "4a0e45f216cb49491c92e31cfcf11d850e80392b45e2da562a9021aaef57a7b8"
+        },
+        {
+          "path": "assets/main-wC_Ks6Cl.js",
+          "bytes": 69680,
+          "sha256": "06d22e7a588dd1f8cedf8f7fbbf89eae77a1736691c959ee28fd46f998b2c5f5"
+        },
+        {
+          "path": "assets/opfs-worker-BlzTAKnr.js",
+          "bytes": 3067,
+          "sha256": "18d2bd0a02649d036bb1b57a0000a091234fb5d33bb3b97edee37fb9f149bcbf"
+        },
+        {
+          "path": "assets/panel-B-2sLYkL.js",
+          "bytes": 23972,
+          "sha256": "d390bd8dd28496c536ebba383578d3ff1d7eaf441d3b63683d5b0018fdb4bc3a"
+        },
+        {
+          "path": "assets/panel-BMS2HD6C.css",
+          "bytes": 1274,
+          "sha256": "3740f364423277542627f10630e96ae7536c946dbfec95e1b0d5f7578feddda7"
+        },
+        {
+          "path": "assets/pwa-C48BFO3T.css",
+          "bytes": 13847,
+          "sha256": "3c183e95f7ec069e18e35d6308e52f0cd4d504550efef3a5f0b8b7e860cfb9ab"
+        },
+        {
+          "path": "assets/pwa-dKH4bVK9.js",
+          "bytes": 6612,
+          "sha256": "8e5bf947068d32d8d40990109f19b4f5a545cc7e2d6383b11dccfeeb6220198a"
+        },
+        {
+          "path": "diagnostics/index.html",
+          "bytes": 1355,
+          "sha256": "a3ba5028c0309594b34996a405141654ec3de4238f946c14cf1836cc933d9601"
+        },
+        {
+          "path": "icons/icon-192.png",
+          "bytes": 9237,
+          "sha256": "f6477296e940128706e69066a2c81d160719adda48878493b2bd859e72bec77e"
+        },
+        {
+          "path": "icons/icon-512.png",
+          "bytes": 27933,
+          "sha256": "7091854adf8c83a8a52eacfcde9b9ebd3fa01467f3cd87a54b66de1879046787"
+        },
+        {
+          "path": "icons/icon-maskable-512.png",
+          "bytes": 16946,
+          "sha256": "782869ba871ba062e3da147e1cefc84ff928f30dbf6672fbfa749cbc0e86500f"
+        },
+        {
+          "path": "icons/icon.svg",
+          "bytes": 310,
+          "sha256": "cfec182dd3b1b7bb024539a265c774ca0c975021ccc6d163aaee550c5a0f177b"
+        },
+        {
+          "path": "index.html",
+          "bytes": 1547,
+          "sha256": "d0caa17fcb57ef7aaff8e927721758932754d49de8b6d0a2cb55109468a566a9"
+        },
+        {
+          "path": "lab/index.html",
+          "bytes": 2037,
+          "sha256": "15784819f8ac2c933fbec320ae303ff3bf699eed560ef09581e4711a3e21d1c8"
+        },
+        {
+          "path": "lab/playground.js",
+          "bytes": 4729,
+          "sha256": "94f743d22efffabb6dcbe728d6f31652d90a7aec8c7f46d201815f5df6cb0ac9"
+        },
+        {
+          "path": "lab/style.css",
+          "bytes": 1321,
+          "sha256": "2416a7b78c1c3732e03f8499a6870e903a6773a17397449df77bc527a22f8a94"
+        },
+        {
+          "path": "manifest.webmanifest",
+          "bytes": 720,
+          "sha256": "345c8cca0e2260322c808cfc6588d2794b4757c6698f8114eae2e9a803e19579"
+        },
+        {
+          "path": "shell-manifest.json",
+          "bytes": 2728,
+          "sha256": "5f5427fb2825666bcca42ea0c79c7016b0e898e6dafa8b75167dfa891079ae6b"
+        },
+        {
+          "path": "sw.js",
+          "bytes": 6373,
+          "sha256": "35d34d4ca7b89c59034b73133114111f5325c7acd38ccecac0153b74f0787c2b"
+        }
+      ],
+      "manifestSha256": "5f5427fb2825666bcca42ea0c79c7016b0e898e6dafa8b75167dfa891079ae6b",
+      "workerSha256": "35d34d4ca7b89c59034b73133114111f5325c7acd38ccecac0153b74f0787c2b",
+      "sriAssetCount": 22
+    },
+    {
+      "version": "0.2.0",
+      "source": "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-adaptive-final-2981ffb6/dist",
+      "snapshot": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/snapshots/0.2.0",
+      "build": "2981ffb659953e247ba73067",
+      "treeSha256": "81f491c101a10916d52d3fb72120733d27b16f424d9a6dab27d5ffef4c22ab15",
+      "fileCount": 38,
+      "files": [
+        {
+          "path": "_headers",
+          "bytes": 690,
+          "sha256": "97df66e559636eb3c711842b2ad4f65cde2003fec7e71a895e30db0914f72b3b"
+        },
+        {
+          "path": "assets/capability-worker-CSZ9B_br.js",
+          "bytes": 206,
+          "sha256": "62f89b135848726d9ea97d398b6f00e407d1bf6a741ec4d25e5955f99bcfad3a"
+        },
+        {
+          "path": "assets/diagnostics-BjpsQLWo.js",
+          "bytes": 407,
+          "sha256": "9b2785e876bebd378ac325d16cadebb75c59a4c3cc81ab5e9d798019cdc4e00a"
+        },
+        {
+          "path": "assets/library-DbDgEzgI.css",
+          "bytes": 3195,
+          "sha256": "4d6e1e73b18d99e79577c6f6a2fdbf0dc29daffd4093cb74a84dfad2872ad38c"
+        },
+        {
+          "path": "assets/library-HWyJQA_B.js",
+          "bytes": 32964,
+          "sha256": "45d8f0e2846f88021bfaf870598bcad27e5d2b6c1b230e50673c4122815d8220"
+        },
+        {
+          "path": "assets/main-iVZZsX1t.js",
+          "bytes": 74174,
+          "sha256": "b401a42f8d44b2f5b8eb2afc8a92dd1069ca7f986fe0a8e8ea0b71258cf8cc37"
+        },
+        {
+          "path": "assets/main-oJHQ7Rcs.css",
+          "bytes": 522,
+          "sha256": "19e42f5eefc73c8a6828bdd918497e868b6e7ba6cb285a3e1c2e24c9733f2cd9"
+        },
+        {
+          "path": "assets/modulepreload-polyfill-P2Xu9kJm.js",
+          "bytes": 670,
+          "sha256": "418c206484b89b68ef5f067277831e583fc9193a62aadf4de269acaaeb12a85f"
+        },
+        {
+          "path": "assets/opfs-worker-BlzTAKnr.js",
+          "bytes": 3067,
+          "sha256": "18d2bd0a02649d036bb1b57a0000a091234fb5d33bb3b97edee37fb9f149bcbf"
+        },
+        {
+          "path": "assets/panel-BMS2HD6C.css",
+          "bytes": 1274,
+          "sha256": "3740f364423277542627f10630e96ae7536c946dbfec95e1b0d5f7578feddda7"
+        },
+        {
+          "path": "assets/panel-D_Seehka.js",
+          "bytes": 23972,
+          "sha256": "f36f80b75b667b685c174aa10dde0efba47561a4adcf37170fc5a6006951d33d"
+        },
+        {
+          "path": "assets/pwa-C-hEpgHC.js",
+          "bytes": 5942,
+          "sha256": "2626e58c19fdef062a245f247d5d606ca7e388105ba5b4693542b157cebec87d"
+        },
+        {
+          "path": "assets/pwa-C48BFO3T.css",
+          "bytes": 13847,
+          "sha256": "3c183e95f7ec069e18e35d6308e52f0cd4d504550efef3a5f0b8b7e860cfb9ab"
+        },
+        {
+          "path": "assets/runtime-B1SKgKQK.js",
+          "bytes": 30319,
+          "sha256": "b67810545646f588d37b9bfa2ef752494c6de4931f10f718045e8974aaa53fd4"
+        },
+        {
+          "path": "assets/runtime-ZCSvJurP.css",
+          "bytes": 6230,
+          "sha256": "1f5f168d65b3fcbbe34e30a9432da339ffd326b9e476a0dddeaab891efca538f"
+        },
+        {
+          "path": "assets/session-j9_zhPPj.js",
+          "bytes": 2754,
+          "sha256": "311cbdec48a3ef6847583070ef2ef56e6055e958b190d0b5425a891c661ceb59"
+        },
+        {
+          "path": "assets/storage-DFtQk2Ei.js",
+          "bytes": 23353,
+          "sha256": "a7524ea267910ee3b77f522d50596b0eecbc7a9bd06767cde2c8642941e1141e"
+        },
+        {
+          "path": "diagnostics/index.html",
+          "bytes": 1446,
+          "sha256": "4a7feaa22e6c1433d1041af209f7b52f50ed0c292a9607246f01eb6aaba492a3"
+        },
+        {
+          "path": "icons/icon-192.png",
+          "bytes": 9237,
+          "sha256": "f6477296e940128706e69066a2c81d160719adda48878493b2bd859e72bec77e"
+        },
+        {
+          "path": "icons/icon-512.png",
+          "bytes": 27933,
+          "sha256": "7091854adf8c83a8a52eacfcde9b9ebd3fa01467f3cd87a54b66de1879046787"
+        },
+        {
+          "path": "icons/icon-maskable-512.png",
+          "bytes": 16946,
+          "sha256": "782869ba871ba062e3da147e1cefc84ff928f30dbf6672fbfa749cbc0e86500f"
+        },
+        {
+          "path": "icons/icon.svg",
+          "bytes": 310,
+          "sha256": "cfec182dd3b1b7bb024539a265c774ca0c975021ccc6d163aaee550c5a0f177b"
+        },
+        {
+          "path": "index.html",
+          "bytes": 1718,
+          "sha256": "8ac88f5ed33d956f8599a281f344a0b7741f29f238f0297a45c0ad1d136216e3"
+        },
+        {
+          "path": "lab/index.html",
+          "bytes": 2037,
+          "sha256": "15784819f8ac2c933fbec320ae303ff3bf699eed560ef09581e4711a3e21d1c8"
+        },
+        {
+          "path": "lab/playground.js",
+          "bytes": 4729,
+          "sha256": "94f743d22efffabb6dcbe728d6f31652d90a7aec8c7f46d201815f5df6cb0ac9"
+        },
+        {
+          "path": "lab/style.css",
+          "bytes": 1321,
+          "sha256": "2416a7b78c1c3732e03f8499a6870e903a6773a17397449df77bc527a22f8a94"
+        },
+        {
+          "path": "manifest.webmanifest",
+          "bytes": 720,
+          "sha256": "345c8cca0e2260322c808cfc6588d2794b4757c6698f8114eae2e9a803e19579"
+        },
+        {
+          "path": "runtime/index.html",
+          "bytes": 739,
+          "sha256": "dece1ffd8efee1eed66d58ca04ada20b11c3731c9ee1c52e8f2e96259aa7fc35"
+        },
+        {
+          "path": "runtime/orbit-core.json",
+          "bytes": 320,
+          "sha256": "c22d9b9921f84d872a004dd1432b3781daafb7eb7722f87b6212490ff7864640"
+        },
+        {
+          "path": "runtime/orbit-core.wasm",
+          "bytes": 143,
+          "sha256": "aba2ac162bff4e37eb6ac38218e7bab97fe1661a2ff41081a85611a01a1d7209"
+        },
+        {
+          "path": "runtime/orbit-worker.js",
+          "bytes": 4616,
+          "sha256": "96ce8f52ca002283355d049bc5d9b9dcea3862fa4a8e58b0d1cea8113947c1c8"
+        },
+        {
+          "path": "session-lab/index.html",
+          "bytes": 1297,
+          "sha256": "336817709af68467ac62f6a425889cf2f2fd85232b241a328495e1c341447763"
+        },
+        {
+          "path": "session-lab/main.js",
+          "bytes": 8767,
+          "sha256": "7d206a9339dd9164053accf4231ca6a3cc4830c3bd3daa747aeff7adfce36dde"
+        },
+        {
+          "path": "session-lab/storage.js",
+          "bytes": 15954,
+          "sha256": "5c241f1879f3bae280f377b5012343322a30dc538eb1cbf2bf46a747993b2b57"
+        },
+        {
+          "path": "session-lab/style.css",
+          "bytes": 996,
+          "sha256": "730debc544e0916856ea055e0c10828c63397babcd7a7ae767bd0555cf050bb9"
+        },
+        {
+          "path": "session-lab/sw.js",
+          "bytes": 4686,
+          "sha256": "6926e2bbca2f35d0a9a46edb1ae1250b0738f6df947212d533a3ffe80871e93f"
+        },
+        {
+          "path": "shell-manifest.json",
+          "bytes": 3896,
+          "sha256": "df1bc58d66748212cf0b0e765cb583be4666e24f0fe51cf2f1b3d72ed9516687"
+        },
+        {
+          "path": "sw.js",
+          "bytes": 7531,
+          "sha256": "f2834ed736f9d879490e6d6af5ef5e6806b59009798d9df51f0e8c34bd2c1885"
+        }
+      ],
+      "manifestSha256": "df1bc58d66748212cf0b0e765cb583be4666e24f0fe51cf2f1b3d72ed9516687",
+      "workerSha256": "f2834ed736f9d879490e6d6af5ef5e6806b59009798d9df51f0e8c34bd2c1885",
+      "sriAssetCount": 31
+    }
+  ],
+  "engines": [
+    {
+      "engine": "chromium",
+      "status": "passed",
+      "started": "2026-12-12T18:50:48.733Z",
+      "steps": [
+        {
+          "title": "0.1.1 actual UI seeds preferences, launch history, owned storage and live panes",
+          "status": "passed",
+          "started": "2026-12-12T18:50:49.100Z",
+          "finished": "2026-12-12T18:50:50.872Z"
+        },
+        {
+          "title": "actual manual 0.1.1 → 0.1.2 update with old live client retained",
+          "status": "passed",
+          "started": "2026-12-12T18:50:50.872Z",
+          "finished": "2026-12-12T18:50:53.636Z"
+        },
+        {
+          "title": "0.1.2 native file chooser and archive import create durable owned library data",
+          "status": "passed",
+          "started": "2026-12-12T18:50:53.636Z",
+          "finished": "2026-12-12T18:50:56.283Z"
+        },
+        {
+          "title": "actual manual 0.1.2 → 0.2.0 update and unchanged old live panes",
+          "status": "passed",
+          "started": "2026-12-12T18:50:56.283Z",
+          "finished": "2026-12-12T18:50:58.912Z"
+        },
+        {
+          "title": "0.2.0 actual UI reads exact older files/archives and opens the imported bounded save",
+          "status": "passed",
+          "started": "2026-12-12T18:50:58.912Z",
+          "finished": "2026-12-12T18:51:00.392Z"
+        },
+        {
+          "title": "whole browser process restart preserves durable data and recreates documents honestly",
+          "status": "passed",
+          "started": "2026-12-12T18:51:00.392Z",
+          "finished": "2026-12-12T18:51:02.688Z"
+        },
+        {
+          "title": "cold browser restart with real origin listener and sockets stopped",
+          "status": "passed",
+          "started": "2026-12-12T18:51:02.688Z",
+          "finished": "2026-12-12T18:51:05.029Z"
+        }
+      ],
+      "updates": [
+        {
+          "from": "0.1.1",
+          "to": "0.1.2",
+          "started": "2026-12-12T18:50:50.873Z",
+          "status": "passed",
+          "requesterBefore": {
+            "token": "8918cdf9-3b4e-4650-b496-2c3f2fba2e2c",
+            "timeOrigin": 1797101448912.1,
+            "framesSame": true,
+            "frameCount": 2,
+            "documents": [
+              "136f0f6b-88ca-44f2-b87f-184c4217caae",
+              "f1dae944-65e2-4032-a6ca-b637a16f9237"
+            ]
+          },
+          "waiting": {
+            "type": "WUT_SHELL_STATUS",
+            "ready": true,
+            "build": "a4588e98c0bd051d8882352a",
+            "state": "installed",
+            "script": "http://127.0.0.1:46509/sw.js"
+          },
+          "activeBeforeDecision": {
+            "type": "WUT_SHELL_STATUS",
+            "ready": true,
+            "build": "78ff61a73b7fcaa82f10937a",
+            "state": "activated",
+            "script": "http://127.0.0.1:46509/sw.js"
+          },
+          "disclosure": "มี Launcher เวอร์ชันใหม่พร้อมใช้งาน\n\nอัปเดตจะโหลด Launcher หน้านี้ใหม่ มุมมองที่ฝังอยู่ในหน้านี้จะปิดและต้องเปิดใหม่ โปรดหยุดใช้งานมุมมองก่อน แท็บเกมภายนอกและ Launcher หน้าต่างอื่นจะไม่ถูกสั่งโหลดใหม่\n\nยกเลิก\nอัปเดตหน้านี้",
+          "activeAfterDecision": {
+            "type": "WUT_SHELL_STATUS",
+            "ready": true,
+            "build": "a4588e98c0bd051d8882352a",
+            "state": "activated",
+            "script": "http://127.0.0.1:46509/sw.js"
+          },
+          "oldAsset": {
+            "status": 200,
+            "sha256": "62f89b135848726d9ea97d398b6f00e407d1bf6a741ec4d25e5955f99bcfad3a"
+          },
+          "launcher": {
+            "exportSha256": "6cc67facf871d66911cb41450f33cf53dde6eb38230c94ec224107c9bffcc113",
+            "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/chromium-after-0.1.2-launcher.json"
+          },
+          "lab": {
+            "documentId": "a6156b04-2db2-4ced-a646-361cc84c4bac",
+            "cookie": "owned-upgrade-chromium-440cd80d-fe72-48dc-b2e9-a1233b27de52",
+            "localStorage": "owned-upgrade-chromium-440cd80d-fe72-48dc-b2e9-a1233b27de52",
+            "sessionStorage": "owned-upgrade-chromium-440cd80d-fe72-48dc-b2e9-a1233b27de52",
+            "indexedDB": "owned-upgrade-chromium-440cd80d-fe72-48dc-b2e9-a1233b27de52",
+            "cacheStorage": "owned-upgrade-chromium-440cd80d-fe72-48dc-b2e9-a1233b27de52",
+            "freshResultClearedBeforeRead": true,
+            "sessionFieldsRequired": true
+          },
+          "finished": "2026-12-12T18:50:53.636Z"
+        },
+        {
+          "from": "0.1.2",
+          "to": "0.2.0",
+          "started": "2026-12-12T18:50:56.283Z",
+          "status": "passed",
+          "requesterBefore": {
+            "token": "164b19fe-3af8-4776-843e-ffa65e1bdf5e",
+            "timeOrigin": 1797101452770.7,
+            "framesSame": true,
+            "frameCount": 2,
+            "documents": [
+              "a6156b04-2db2-4ced-a646-361cc84c4bac",
+              "7a1206eb-a66d-4b71-9913-378a42e744db"
+            ]
+          },
+          "waiting": {
+            "type": "WUT_SHELL_STATUS",
+            "ready": true,
+            "build": "2981ffb659953e247ba73067",
+            "state": "installed",
+            "script": "http://127.0.0.1:46509/sw.js"
+          },
+          "activeBeforeDecision": {
+            "type": "WUT_SHELL_STATUS",
+            "ready": true,
+            "build": "a4588e98c0bd051d8882352a",
+            "state": "activated",
+            "script": "http://127.0.0.1:46509/sw.js"
+          },
+          "disclosure": "มี Launcher เวอร์ชันใหม่พร้อมใช้งาน\n\nอัปเดตจะโหลด Launcher หน้านี้ใหม่ มุมมองที่ฝังอยู่ในหน้านี้จะปิดและต้องเปิดใหม่ โปรดหยุดใช้งานมุมมองก่อน แท็บเกมภายนอกและ Launcher หน้าต่างอื่นจะไม่ถูกสั่งโหลดใหม่\n\nยกเลิก\nอัปเดตหน้านี้",
+          "activeAfterDecision": {
+            "type": "WUT_SHELL_STATUS",
+            "ready": true,
+            "build": "2981ffb659953e247ba73067",
+            "state": "activated",
+            "script": "http://127.0.0.1:46509/sw.js"
+          },
+          "oldAsset": {
+            "status": 200,
+            "sha256": "62f89b135848726d9ea97d398b6f00e407d1bf6a741ec4d25e5955f99bcfad3a"
+          },
+          "launcher": {
+            "exportSha256": "6cc67facf871d66911cb41450f33cf53dde6eb38230c94ec224107c9bffcc113",
+            "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/chromium-after-0.2.0-launcher.json"
+          },
+          "lab": {
+            "documentId": "ac19edfc-5a09-40a5-924f-3b77f962a188",
+            "cookie": "owned-upgrade-chromium-440cd80d-fe72-48dc-b2e9-a1233b27de52",
+            "localStorage": "owned-upgrade-chromium-440cd80d-fe72-48dc-b2e9-a1233b27de52",
+            "sessionStorage": "owned-upgrade-chromium-440cd80d-fe72-48dc-b2e9-a1233b27de52",
+            "indexedDB": "owned-upgrade-chromium-440cd80d-fe72-48dc-b2e9-a1233b27de52",
+            "cacheStorage": "owned-upgrade-chromium-440cd80d-fe72-48dc-b2e9-a1233b27de52",
+            "freshResultClearedBeforeRead": true,
+            "sessionFieldsRequired": true
+          },
+          "finished": "2026-12-12T18:50:58.912Z"
+        }
+      ],
+      "screenshots": [
+        {
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/chromium-0.1.1-live-panes.png",
+          "sha256": "b2fadf901c954848462a8a01a4f50c93f6ebc929ff77e75c5582db8eb5963e3b"
+        },
+        {
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/chromium-0.1.2-update-confirmation.png",
+          "sha256": "f8478e737c950d4e5f30e01d3a11f3b6b41ea366780f561c83c010d447faa3a3"
+        },
+        {
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/chromium-0.1.2-library.png",
+          "sha256": "06a1be68ced4139239d032bab65c8f69d0f70cb4e97438c2c4affbf5f1fafe08"
+        },
+        {
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/chromium-0.2.0-update-confirmation.png",
+          "sha256": "61e17d78021713eb09183b9afffda71ba6a90eae8b217513eb63b6a21abfd5d0"
+        },
+        {
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/chromium-after-0.2.0-runtime.png",
+          "sha256": "7955b68e5f8a4ff46742200d98b86f6dbd39533aed36bd313ef0751073b89113"
+        },
+        {
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/chromium-0.2.0-library.png",
+          "sha256": "fc05e4359c24efca1463fcb82b4197351447f0654904854443f3f6b8f51deaba"
+        },
+        {
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/chromium-process-restart-runtime.png",
+          "sha256": "7955b68e5f8a4ff46742200d98b86f6dbd39533aed36bd313ef0751073b89113"
+        },
+        {
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/chromium-cold-offline-runtime.png",
+          "sha256": "7955b68e5f8a4ff46742200d98b86f6dbd39533aed36bd313ef0751073b89113"
+        },
+        {
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/chromium-cold-offline-library.png",
+          "sha256": "ab4af3d02acb20d6ef1afc7244f49d911bbf8b351bd99c5800fd1e927b28c589"
+        }
+      ],
+      "offOriginRequests": [],
+      "pageErrors": [],
+      "processLaunches": 3,
+      "version": "151.0.7922.34",
+      "capabilities": {
+        "secureContext": true,
+        "serviceWorker": true,
+        "indexedDB": true,
+        "cacheStorage": true
+      },
+      "labSeed": {
+        "documentId": "f1dae944-65e2-4032-a6ca-b637a16f9237",
+        "cookie": "owned-upgrade-chromium-440cd80d-fe72-48dc-b2e9-a1233b27de52",
+        "localStorage": "owned-upgrade-chromium-440cd80d-fe72-48dc-b2e9-a1233b27de52",
+        "sessionStorage": "owned-upgrade-chromium-440cd80d-fe72-48dc-b2e9-a1233b27de52",
+        "indexedDB": "owned-upgrade-chromium-440cd80d-fe72-48dc-b2e9-a1233b27de52",
+        "cacheStorage": "owned-upgrade-chromium-440cd80d-fe72-48dc-b2e9-a1233b27de52",
+        "freshResultClearedBeforeRead": true,
+        "sessionFieldsRequired": true
+      },
+      "baselineWorker": {
+        "type": "WUT_SHELL_STATUS",
+        "ready": true,
+        "build": "78ff61a73b7fcaa82f10937a",
+        "state": "activated",
+        "script": "http://127.0.0.1:46509/sw.js"
+      },
+      "oldClient": {
+        "token": "74423586-92f4-44b8-874d-2d6a3bc1f5d2",
+        "timeOrigin": 1797101450439.6,
+        "framesSame": true,
+        "frameCount": 1,
+        "documents": [
+          "d85ffe9b-9df0-4b65-8232-0e8c93395815"
+        ]
+      },
+      "librarySeed": {
+        "gameIds": [
+          "38e3cfcb-c8b9-4dfd-b675-4186fbd709b5",
+          "839696f0-dcb0-4028-879d-1c0db7a77746"
+        ],
+        "backend": "opfs",
+        "snapshotSha256": "8ad29dc0802a507952a3dc5478f80cba441d6ffcb6c1c60e415543b0ea27b333",
+        "archiveSha256": [
+          "a72891fcbcc9fc260110b2743c172993b509802ba813eab3b2ca94d7c6551ccd",
+          "d324f629f1e8c1007a609dd541daa896cd691fb5b8424835ec6cba38a0672a05"
+        ],
+        "files": [
+          {
+            "path": "saves/owned.bin",
+            "sha256": "639154d98669bfac1ba880291e4a1c8462d8e261c384b50ee168f68ba5657cbc"
+          },
+          {
+            "path": "saves/orbit-v1.json",
+            "sha256": "546c8b846ee307d88031af873bf66a525f85bd82d375ca290dc444cd8fcd7d28"
+          }
+        ]
+      },
+      "candidateFiles": [
+        {
+          "gameId": "38e3cfcb-c8b9-4dfd-b675-4186fbd709b5",
+          "file": "saves/owned.bin",
+          "sha256": "639154d98669bfac1ba880291e4a1c8462d8e261c384b50ee168f68ba5657cbc",
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/chromium-after-0.2.0-game-0-owned.bin"
+        },
+        {
+          "gameId": "38e3cfcb-c8b9-4dfd-b675-4186fbd709b5",
+          "file": "saves/orbit-v1.json",
+          "sha256": "546c8b846ee307d88031af873bf66a525f85bd82d375ca290dc444cd8fcd7d28",
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/chromium-after-0.2.0-game-0-orbit-v1.json"
+        },
+        {
+          "gameId": "38e3cfcb-c8b9-4dfd-b675-4186fbd709b5",
+          "archiveSha256": "a72891fcbcc9fc260110b2743c172993b509802ba813eab3b2ca94d7c6551ccd",
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/chromium-after-0.2.0-game-0-archive.json"
+        },
+        {
+          "gameId": "839696f0-dcb0-4028-879d-1c0db7a77746",
+          "file": "saves/owned.bin",
+          "sha256": "639154d98669bfac1ba880291e4a1c8462d8e261c384b50ee168f68ba5657cbc",
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/chromium-after-0.2.0-game-1-owned.bin"
+        },
+        {
+          "gameId": "839696f0-dcb0-4028-879d-1c0db7a77746",
+          "file": "saves/orbit-v1.json",
+          "sha256": "546c8b846ee307d88031af873bf66a525f85bd82d375ca290dc444cd8fcd7d28",
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/chromium-after-0.2.0-game-1-orbit-v1.json"
+        },
+        {
+          "gameId": "839696f0-dcb0-4028-879d-1c0db7a77746",
+          "archiveSha256": "d324f629f1e8c1007a609dd541daa896cd691fb5b8424835ec6cba38a0672a05",
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/chromium-after-0.2.0-game-1-archive.json"
+        }
+      ],
+      "runtimeMigration": {
+        "savedGameId": "38e3cfcb-c8b9-4dfd-b675-4186fbd709b5",
+        "paused": true,
+        "exactState": true,
+        "downloadSha256": "041f7019a0a9990b96719b1234c970f9dac611066e309fd9555caeae9f1e02d5",
+        "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/chromium-after-0.2.0-runtime-save.json"
+      },
+      "shellCacheInventory": [
+        {
+          "name": "wut-web-shell:/:78ff61a73b7fcaa82f10937a",
+          "urls": [
+            "http://127.0.0.1:46509/assets/capability-worker-CSZ9B_br.js",
+            "http://127.0.0.1:46509/assets/diagnostics-rw3lAVmc.js",
+            "http://127.0.0.1:46509/assets/main-DfOGqEco.js",
+            "http://127.0.0.1:46509/assets/panel-BMS2HD6C.css",
+            "http://127.0.0.1:46509/assets/panel-DTwyLqlL.js",
+            "http://127.0.0.1:46509/assets/pwa-C48BFO3T.css",
+            "http://127.0.0.1:46509/assets/pwa-DxOtqaaS.js",
+            "http://127.0.0.1:46509/diagnostics/",
+            "http://127.0.0.1:46509/icons/icon-192.png",
+            "http://127.0.0.1:46509/icons/icon-512.png",
+            "http://127.0.0.1:46509/icons/icon-maskable-512.png",
+            "http://127.0.0.1:46509/icons/icon.svg",
+            "http://127.0.0.1:46509/",
+            "http://127.0.0.1:46509/lab/",
+            "http://127.0.0.1:46509/lab/playground.js",
+            "http://127.0.0.1:46509/lab/style.css",
+            "http://127.0.0.1:46509/manifest.webmanifest",
+            "http://127.0.0.1:46509/shell-manifest.json"
+          ]
+        },
+        {
+          "name": "wut-web-shell:/:a4588e98c0bd051d8882352a",
+          "urls": [
+            "http://127.0.0.1:46509/assets/capability-worker-CSZ9B_br.js",
+            "http://127.0.0.1:46509/assets/diagnostics-Bvk0_f5P.js",
+            "http://127.0.0.1:46509/assets/library-BoGmf-q6.js",
+            "http://127.0.0.1:46509/assets/library-DbDgEzgI.css",
+            "http://127.0.0.1:46509/assets/main-CGaNjpV5.css",
+            "http://127.0.0.1:46509/assets/main-wC_Ks6Cl.js",
+            "http://127.0.0.1:46509/assets/opfs-worker-BlzTAKnr.js",
+            "http://127.0.0.1:46509/assets/panel-B-2sLYkL.js",
+            "http://127.0.0.1:46509/assets/panel-BMS2HD6C.css",
+            "http://127.0.0.1:46509/assets/pwa-C48BFO3T.css",
+            "http://127.0.0.1:46509/assets/pwa-dKH4bVK9.js",
+            "http://127.0.0.1:46509/diagnostics/",
+            "http://127.0.0.1:46509/icons/icon-192.png",
+            "http://127.0.0.1:46509/icons/icon-512.png",
+            "http://127.0.0.1:46509/icons/icon-maskable-512.png",
+            "http://127.0.0.1:46509/icons/icon.svg",
+            "http://127.0.0.1:46509/",
+            "http://127.0.0.1:46509/lab/",
+            "http://127.0.0.1:46509/lab/playground.js",
+            "http://127.0.0.1:46509/lab/style.css",
+            "http://127.0.0.1:46509/manifest.webmanifest",
+            "http://127.0.0.1:46509/shell-manifest.json"
+          ]
+        },
+        {
+          "name": "wut-web-shell:/:2981ffb659953e247ba73067",
+          "urls": [
+            "http://127.0.0.1:46509/assets/capability-worker-CSZ9B_br.js",
+            "http://127.0.0.1:46509/assets/diagnostics-BjpsQLWo.js",
+            "http://127.0.0.1:46509/assets/library-DbDgEzgI.css",
+            "http://127.0.0.1:46509/assets/library-HWyJQA_B.js",
+            "http://127.0.0.1:46509/assets/main-iVZZsX1t.js",
+            "http://127.0.0.1:46509/assets/main-oJHQ7Rcs.css",
+            "http://127.0.0.1:46509/assets/modulepreload-polyfill-P2Xu9kJm.js",
+            "http://127.0.0.1:46509/assets/opfs-worker-BlzTAKnr.js",
+            "http://127.0.0.1:46509/assets/panel-BMS2HD6C.css",
+            "http://127.0.0.1:46509/assets/panel-D_Seehka.js",
+            "http://127.0.0.1:46509/assets/pwa-C-hEpgHC.js",
+            "http://127.0.0.1:46509/assets/pwa-C48BFO3T.css",
+            "http://127.0.0.1:46509/assets/runtime-B1SKgKQK.js",
+            "http://127.0.0.1:46509/assets/runtime-ZCSvJurP.css",
+            "http://127.0.0.1:46509/assets/session-j9_zhPPj.js",
+            "http://127.0.0.1:46509/assets/storage-DFtQk2Ei.js",
+            "http://127.0.0.1:46509/diagnostics/",
+            "http://127.0.0.1:46509/icons/icon-192.png",
+            "http://127.0.0.1:46509/icons/icon-512.png",
+            "http://127.0.0.1:46509/icons/icon-maskable-512.png",
+            "http://127.0.0.1:46509/icons/icon.svg",
+            "http://127.0.0.1:46509/",
+            "http://127.0.0.1:46509/lab/",
+            "http://127.0.0.1:46509/lab/playground.js",
+            "http://127.0.0.1:46509/lab/style.css",
+            "http://127.0.0.1:46509/manifest.webmanifest",
+            "http://127.0.0.1:46509/runtime/",
+            "http://127.0.0.1:46509/runtime/orbit-core.json",
+            "http://127.0.0.1:46509/runtime/orbit-core.wasm",
+            "http://127.0.0.1:46509/runtime/orbit-worker.js",
+            "http://127.0.0.1:46509/shell-manifest.json"
+          ]
+        }
+      ],
+      "processRestart": {
+        "launcher": {
+          "exportSha256": "6cc67facf871d66911cb41450f33cf53dde6eb38230c94ec224107c9bffcc113",
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/chromium-process-restart-launcher.json"
+        },
+        "files": [
+          {
+            "gameId": "38e3cfcb-c8b9-4dfd-b675-4186fbd709b5",
+            "file": "saves/owned.bin",
+            "sha256": "639154d98669bfac1ba880291e4a1c8462d8e261c384b50ee168f68ba5657cbc",
+            "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/chromium-process-restart-game-0-owned.bin"
+          },
+          {
+            "gameId": "38e3cfcb-c8b9-4dfd-b675-4186fbd709b5",
+            "file": "saves/orbit-v1.json",
+            "sha256": "546c8b846ee307d88031af873bf66a525f85bd82d375ca290dc444cd8fcd7d28",
+            "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/chromium-process-restart-game-0-orbit-v1.json"
+          },
+          {
+            "gameId": "38e3cfcb-c8b9-4dfd-b675-4186fbd709b5",
+            "archiveSha256": "a72891fcbcc9fc260110b2743c172993b509802ba813eab3b2ca94d7c6551ccd",
+            "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/chromium-process-restart-game-0-archive.json"
+          },
+          {
+            "gameId": "839696f0-dcb0-4028-879d-1c0db7a77746",
+            "file": "saves/owned.bin",
+            "sha256": "639154d98669bfac1ba880291e4a1c8462d8e261c384b50ee168f68ba5657cbc",
+            "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/chromium-process-restart-game-1-owned.bin"
+          },
+          {
+            "gameId": "839696f0-dcb0-4028-879d-1c0db7a77746",
+            "file": "saves/orbit-v1.json",
+            "sha256": "546c8b846ee307d88031af873bf66a525f85bd82d375ca290dc444cd8fcd7d28",
+            "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/chromium-process-restart-game-1-orbit-v1.json"
+          },
+          {
+            "gameId": "839696f0-dcb0-4028-879d-1c0db7a77746",
+            "archiveSha256": "d324f629f1e8c1007a609dd541daa896cd691fb5b8424835ec6cba38a0672a05",
+            "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/chromium-process-restart-game-1-archive.json"
+          }
+        ],
+        "lab": {
+          "documentId": "be4c51ca-579c-492a-8441-b29fa2e51b0e",
+          "cookie": null,
+          "localStorage": "owned-upgrade-chromium-440cd80d-fe72-48dc-b2e9-a1233b27de52",
+          "sessionStorage": null,
+          "indexedDB": "owned-upgrade-chromium-440cd80d-fe72-48dc-b2e9-a1233b27de52",
+          "cacheStorage": "owned-upgrade-chromium-440cd80d-fe72-48dc-b2e9-a1233b27de52",
+          "freshResultClearedBeforeRead": true,
+          "sessionFieldsRequired": false
+        },
+        "runtime": {
+          "savedGameId": "38e3cfcb-c8b9-4dfd-b675-4186fbd709b5",
+          "paused": true,
+          "exactState": true,
+          "downloadSha256": "041f7019a0a9990b96719b1234c970f9dac611066e309fd9555caeae9f1e02d5",
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/chromium-process-restart-runtime-save.json"
+        }
+      },
+      "offline": {
+        "method": "cold-process-unrouted-stopped-owned-listener-and-sockets",
+        "hostNegative": true,
+        "browserNegative": {
+          "failed": true,
+          "name": "TypeError"
+        },
+        "navigatorOnLine": true,
+        "launcher": {
+          "exportSha256": "6cc67facf871d66911cb41450f33cf53dde6eb38230c94ec224107c9bffcc113",
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/chromium-cold-offline-launcher.json"
+        },
+        "files": [
+          {
+            "gameId": "38e3cfcb-c8b9-4dfd-b675-4186fbd709b5",
+            "file": "saves/owned.bin",
+            "sha256": "639154d98669bfac1ba880291e4a1c8462d8e261c384b50ee168f68ba5657cbc",
+            "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/chromium-cold-offline-game-0-owned.bin"
+          },
+          {
+            "gameId": "38e3cfcb-c8b9-4dfd-b675-4186fbd709b5",
+            "file": "saves/orbit-v1.json",
+            "sha256": "546c8b846ee307d88031af873bf66a525f85bd82d375ca290dc444cd8fcd7d28",
+            "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/chromium-cold-offline-game-0-orbit-v1.json"
+          },
+          {
+            "gameId": "38e3cfcb-c8b9-4dfd-b675-4186fbd709b5",
+            "archiveSha256": "a72891fcbcc9fc260110b2743c172993b509802ba813eab3b2ca94d7c6551ccd",
+            "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/chromium-cold-offline-game-0-archive.json"
+          },
+          {
+            "gameId": "839696f0-dcb0-4028-879d-1c0db7a77746",
+            "file": "saves/owned.bin",
+            "sha256": "639154d98669bfac1ba880291e4a1c8462d8e261c384b50ee168f68ba5657cbc",
+            "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/chromium-cold-offline-game-1-owned.bin"
+          },
+          {
+            "gameId": "839696f0-dcb0-4028-879d-1c0db7a77746",
+            "file": "saves/orbit-v1.json",
+            "sha256": "546c8b846ee307d88031af873bf66a525f85bd82d375ca290dc444cd8fcd7d28",
+            "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/chromium-cold-offline-game-1-orbit-v1.json"
+          },
+          {
+            "gameId": "839696f0-dcb0-4028-879d-1c0db7a77746",
+            "archiveSha256": "d324f629f1e8c1007a609dd541daa896cd691fb5b8424835ec6cba38a0672a05",
+            "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/chromium-cold-offline-game-1-archive.json"
+          }
+        ],
+        "lab": {
+          "documentId": "fcaaa9a0-b5bf-4b16-8830-c3e3e64f412e",
+          "cookie": null,
+          "localStorage": "owned-upgrade-chromium-440cd80d-fe72-48dc-b2e9-a1233b27de52",
+          "sessionStorage": null,
+          "indexedDB": "owned-upgrade-chromium-440cd80d-fe72-48dc-b2e9-a1233b27de52",
+          "cacheStorage": "owned-upgrade-chromium-440cd80d-fe72-48dc-b2e9-a1233b27de52",
+          "freshResultClearedBeforeRead": true,
+          "sessionFieldsRequired": false
+        },
+        "runtime": {
+          "savedGameId": "38e3cfcb-c8b9-4dfd-b675-4186fbd709b5",
+          "paused": true,
+          "exactState": true,
+          "downloadSha256": "041f7019a0a9990b96719b1234c970f9dac611066e309fd9555caeae9f1e02d5",
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/chromium-cold-offline-runtime-save.json"
+        }
+      },
+      "ownedProfileRemoved": true,
+      "assertions": 206,
+      "finished": "2026-12-12T18:51:05.063Z"
+    },
+    {
+      "engine": "firefox",
+      "status": "passed",
+      "started": "2026-12-12T18:51:05.063Z",
+      "steps": [
+        {
+          "title": "0.1.1 actual UI seeds preferences, launch history, owned storage and live panes",
+          "status": "passed",
+          "started": "2026-12-12T18:51:07.209Z",
+          "finished": "2026-12-12T18:51:09.713Z"
+        },
+        {
+          "title": "actual manual 0.1.1 → 0.1.2 update with old live client retained",
+          "status": "passed",
+          "started": "2026-12-12T18:51:09.713Z",
+          "finished": "2026-12-12T18:51:11.749Z"
+        },
+        {
+          "title": "0.1.2 native file chooser and archive import create durable owned library data",
+          "status": "passed",
+          "started": "2026-12-12T18:51:11.750Z",
+          "finished": "2026-12-12T18:51:14.636Z"
+        },
+        {
+          "title": "actual manual 0.1.2 → 0.2.0 update and unchanged old live panes",
+          "status": "passed",
+          "started": "2026-12-12T18:51:14.636Z",
+          "finished": "2026-12-12T18:51:17.469Z"
+        },
+        {
+          "title": "0.2.0 actual UI reads exact older files/archives and opens the imported bounded save",
+          "status": "passed",
+          "started": "2026-12-12T18:51:17.469Z",
+          "finished": "2026-12-12T18:51:19.154Z"
+        },
+        {
+          "title": "whole browser process restart preserves durable data and recreates documents honestly",
+          "status": "passed",
+          "started": "2026-12-12T18:51:19.154Z",
+          "finished": "2026-12-12T18:51:23.560Z"
+        },
+        {
+          "title": "cold browser restart with real origin listener and sockets stopped",
+          "status": "passed",
+          "started": "2026-12-12T18:51:23.560Z",
+          "finished": "2026-12-12T18:51:27.918Z"
+        }
+      ],
+      "updates": [
+        {
+          "from": "0.1.1",
+          "to": "0.1.2",
+          "started": "2026-12-12T18:51:09.713Z",
+          "status": "passed",
+          "requesterBefore": {
+            "token": "1cef7198-f705-4244-bcf9-015e8f4041bc",
+            "timeOrigin": 1797101466972,
+            "framesSame": true,
+            "frameCount": 2,
+            "documents": [
+              "9518d840-12a6-42e4-8825-423d4b3e0412",
+              "aa6930ed-12d0-4c05-9f3b-fdaed5aad0f9"
+            ]
+          },
+          "waiting": {
+            "type": "WUT_SHELL_STATUS",
+            "ready": true,
+            "build": "a4588e98c0bd051d8882352a",
+            "state": "installed",
+            "script": "http://127.0.0.1:46509/sw.js"
+          },
+          "activeBeforeDecision": {
+            "type": "WUT_SHELL_STATUS",
+            "ready": true,
+            "build": "78ff61a73b7fcaa82f10937a",
+            "state": "activated",
+            "script": "http://127.0.0.1:46509/sw.js"
+          },
+          "disclosure": "มี Launcher เวอร์ชันใหม่พร้อมใช้งาน\n\nอัปเดตจะโหลด Launcher หน้านี้ใหม่ มุมมองที่ฝังอยู่ในหน้านี้จะปิดและต้องเปิดใหม่ โปรดหยุดใช้งานมุมมองก่อน แท็บเกมภายนอกและ Launcher หน้าต่างอื่นจะไม่ถูกสั่งโหลดใหม่\n\nยกเลิก\nอัปเดตหน้านี้",
+          "activeAfterDecision": {
+            "type": "WUT_SHELL_STATUS",
+            "ready": true,
+            "build": "a4588e98c0bd051d8882352a",
+            "state": "activated",
+            "script": "http://127.0.0.1:46509/sw.js"
+          },
+          "oldAsset": {
+            "status": 200,
+            "sha256": "62f89b135848726d9ea97d398b6f00e407d1bf6a741ec4d25e5955f99bcfad3a"
+          },
+          "launcher": {
+            "exportSha256": "951316f1209562815f00c1137291d7db3f85c2fa7d014fbaa6313c0f0bdd9cda",
+            "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/firefox-after-0.1.2-launcher.json"
+          },
+          "lab": {
+            "documentId": "74e54e47-95f4-42bc-9cdd-7115ffc43f7d",
+            "cookie": "owned-upgrade-firefox-5cfbf232-d188-43d5-9d15-443f2ee12c47",
+            "localStorage": "owned-upgrade-firefox-5cfbf232-d188-43d5-9d15-443f2ee12c47",
+            "sessionStorage": "owned-upgrade-firefox-5cfbf232-d188-43d5-9d15-443f2ee12c47",
+            "indexedDB": "owned-upgrade-firefox-5cfbf232-d188-43d5-9d15-443f2ee12c47",
+            "cacheStorage": "owned-upgrade-firefox-5cfbf232-d188-43d5-9d15-443f2ee12c47",
+            "freshResultClearedBeforeRead": true,
+            "sessionFieldsRequired": true
+          },
+          "finished": "2026-12-12T18:51:11.749Z"
+        },
+        {
+          "from": "0.1.2",
+          "to": "0.2.0",
+          "started": "2026-12-12T18:51:14.636Z",
+          "status": "passed",
+          "requesterBefore": {
+            "token": "1a27559d-84f5-4035-a36c-5621a0be7a5c",
+            "timeOrigin": 1797101468243,
+            "framesSame": true,
+            "frameCount": 2,
+            "documents": [
+              "74e54e47-95f4-42bc-9cdd-7115ffc43f7d",
+              "88108b71-8c04-4e8e-8177-c7208a199a57"
+            ]
+          },
+          "waiting": {
+            "type": "WUT_SHELL_STATUS",
+            "ready": true,
+            "build": "2981ffb659953e247ba73067",
+            "state": "installed",
+            "script": "http://127.0.0.1:46509/sw.js"
+          },
+          "activeBeforeDecision": {
+            "type": "WUT_SHELL_STATUS",
+            "ready": true,
+            "build": "a4588e98c0bd051d8882352a",
+            "state": "activated",
+            "script": "http://127.0.0.1:46509/sw.js"
+          },
+          "disclosure": "มี Launcher เวอร์ชันใหม่พร้อมใช้งาน\n\nอัปเดตจะโหลด Launcher หน้านี้ใหม่ มุมมองที่ฝังอยู่ในหน้านี้จะปิดและต้องเปิดใหม่ โปรดหยุดใช้งานมุมมองก่อน แท็บเกมภายนอกและ Launcher หน้าต่างอื่นจะไม่ถูกสั่งโหลดใหม่\n\nยกเลิก\nอัปเดตหน้านี้",
+          "activeAfterDecision": {
+            "type": "WUT_SHELL_STATUS",
+            "ready": true,
+            "build": "2981ffb659953e247ba73067",
+            "state": "activated",
+            "script": "http://127.0.0.1:46509/sw.js"
+          },
+          "oldAsset": {
+            "status": 200,
+            "sha256": "62f89b135848726d9ea97d398b6f00e407d1bf6a741ec4d25e5955f99bcfad3a"
+          },
+          "launcher": {
+            "exportSha256": "951316f1209562815f00c1137291d7db3f85c2fa7d014fbaa6313c0f0bdd9cda",
+            "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/firefox-after-0.2.0-launcher.json"
+          },
+          "lab": {
+            "documentId": "bf3839d5-789a-4243-997b-716d5d17faf4",
+            "cookie": "owned-upgrade-firefox-5cfbf232-d188-43d5-9d15-443f2ee12c47",
+            "localStorage": "owned-upgrade-firefox-5cfbf232-d188-43d5-9d15-443f2ee12c47",
+            "sessionStorage": "owned-upgrade-firefox-5cfbf232-d188-43d5-9d15-443f2ee12c47",
+            "indexedDB": "owned-upgrade-firefox-5cfbf232-d188-43d5-9d15-443f2ee12c47",
+            "cacheStorage": "owned-upgrade-firefox-5cfbf232-d188-43d5-9d15-443f2ee12c47",
+            "freshResultClearedBeforeRead": true,
+            "sessionFieldsRequired": true
+          },
+          "finished": "2026-12-12T18:51:17.469Z"
+        }
+      ],
+      "screenshots": [
+        {
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/firefox-0.1.1-live-panes.png",
+          "sha256": "4e6f32724d8553d628c9fe573ac7f2e8821f20c80b8f231dc6a1a821bbc536bd"
+        },
+        {
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/firefox-0.1.2-update-confirmation.png",
+          "sha256": "9faaf090f2847b1f653b36eecc2d6de05913f3219d1f1dccd185b612c64cddbf"
+        },
+        {
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/firefox-0.1.2-library.png",
+          "sha256": "13d97a45892929af4d8fbbb4fcd09eb8a60efc1560b709beff8bba098155407e"
+        },
+        {
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/firefox-0.2.0-update-confirmation.png",
+          "sha256": "5ce7f434348ce5ef254b11c635ce46aefbe5de41d2f78a9efc850eaa62c1c9db"
+        },
+        {
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/firefox-after-0.2.0-runtime.png",
+          "sha256": "8a90e04dc8fb0e45e0452f8e4e0b6dc47c23626bbe854abedea7d48794a69986"
+        },
+        {
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/firefox-0.2.0-library.png",
+          "sha256": "d9b7ac6c3d8b1dba244933ed14a04967357ce28a835a945cc0bf633c66a42310"
+        },
+        {
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/firefox-process-restart-runtime.png",
+          "sha256": "8a90e04dc8fb0e45e0452f8e4e0b6dc47c23626bbe854abedea7d48794a69986"
+        },
+        {
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/firefox-cold-offline-runtime.png",
+          "sha256": "8a90e04dc8fb0e45e0452f8e4e0b6dc47c23626bbe854abedea7d48794a69986"
+        },
+        {
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/firefox-cold-offline-library.png",
+          "sha256": "e252de497aeefded4b02ec1b0d510af4b2afa308cd217193c94342946898e5c7"
+        }
+      ],
+      "offOriginRequests": [],
+      "pageErrors": [],
+      "processLaunches": 3,
+      "version": "153.0",
+      "capabilities": {
+        "secureContext": true,
+        "serviceWorker": true,
+        "indexedDB": true,
+        "cacheStorage": true
+      },
+      "labSeed": {
+        "documentId": "aa6930ed-12d0-4c05-9f3b-fdaed5aad0f9",
+        "cookie": "owned-upgrade-firefox-5cfbf232-d188-43d5-9d15-443f2ee12c47",
+        "localStorage": "owned-upgrade-firefox-5cfbf232-d188-43d5-9d15-443f2ee12c47",
+        "sessionStorage": "owned-upgrade-firefox-5cfbf232-d188-43d5-9d15-443f2ee12c47",
+        "indexedDB": "owned-upgrade-firefox-5cfbf232-d188-43d5-9d15-443f2ee12c47",
+        "cacheStorage": "owned-upgrade-firefox-5cfbf232-d188-43d5-9d15-443f2ee12c47",
+        "freshResultClearedBeforeRead": true,
+        "sessionFieldsRequired": true
+      },
+      "baselineWorker": {
+        "type": "WUT_SHELL_STATUS",
+        "ready": true,
+        "build": "78ff61a73b7fcaa82f10937a",
+        "state": "activated",
+        "script": "http://127.0.0.1:46509/sw.js"
+      },
+      "oldClient": {
+        "token": "893fd4d5-04ec-45a5-8f8e-8729b11bcc97",
+        "timeOrigin": 1797101469173,
+        "framesSame": true,
+        "frameCount": 1,
+        "documents": [
+          "2fc5d63e-7d6b-4c8c-aea4-614a90eef1c4"
+        ]
+      },
+      "librarySeed": {
+        "gameIds": [
+          "3f2bd4fe-5fe7-48f3-8834-07a0009f0102",
+          "184a817b-6c86-4fa0-b867-73c7d24667e3"
+        ],
+        "backend": "opfs",
+        "snapshotSha256": "e4cd9c57d27dca7cf9249bd08735d64c71be73f04e0b335fce259c07efa395d9",
+        "archiveSha256": [
+          "a72891fcbcc9fc260110b2743c172993b509802ba813eab3b2ca94d7c6551ccd",
+          "d324f629f1e8c1007a609dd541daa896cd691fb5b8424835ec6cba38a0672a05"
+        ],
+        "files": [
+          {
+            "path": "saves/owned.bin",
+            "sha256": "639154d98669bfac1ba880291e4a1c8462d8e261c384b50ee168f68ba5657cbc"
+          },
+          {
+            "path": "saves/orbit-v1.json",
+            "sha256": "546c8b846ee307d88031af873bf66a525f85bd82d375ca290dc444cd8fcd7d28"
+          }
+        ]
+      },
+      "candidateFiles": [
+        {
+          "gameId": "3f2bd4fe-5fe7-48f3-8834-07a0009f0102",
+          "file": "saves/owned.bin",
+          "sha256": "639154d98669bfac1ba880291e4a1c8462d8e261c384b50ee168f68ba5657cbc",
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/firefox-after-0.2.0-game-0-owned.bin"
+        },
+        {
+          "gameId": "3f2bd4fe-5fe7-48f3-8834-07a0009f0102",
+          "file": "saves/orbit-v1.json",
+          "sha256": "546c8b846ee307d88031af873bf66a525f85bd82d375ca290dc444cd8fcd7d28",
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/firefox-after-0.2.0-game-0-orbit-v1.json"
+        },
+        {
+          "gameId": "3f2bd4fe-5fe7-48f3-8834-07a0009f0102",
+          "archiveSha256": "a72891fcbcc9fc260110b2743c172993b509802ba813eab3b2ca94d7c6551ccd",
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/firefox-after-0.2.0-game-0-archive.json"
+        },
+        {
+          "gameId": "184a817b-6c86-4fa0-b867-73c7d24667e3",
+          "file": "saves/owned.bin",
+          "sha256": "639154d98669bfac1ba880291e4a1c8462d8e261c384b50ee168f68ba5657cbc",
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/firefox-after-0.2.0-game-1-owned.bin"
+        },
+        {
+          "gameId": "184a817b-6c86-4fa0-b867-73c7d24667e3",
+          "file": "saves/orbit-v1.json",
+          "sha256": "546c8b846ee307d88031af873bf66a525f85bd82d375ca290dc444cd8fcd7d28",
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/firefox-after-0.2.0-game-1-orbit-v1.json"
+        },
+        {
+          "gameId": "184a817b-6c86-4fa0-b867-73c7d24667e3",
+          "archiveSha256": "d324f629f1e8c1007a609dd541daa896cd691fb5b8424835ec6cba38a0672a05",
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/firefox-after-0.2.0-game-1-archive.json"
+        }
+      ],
+      "runtimeMigration": {
+        "savedGameId": "3f2bd4fe-5fe7-48f3-8834-07a0009f0102",
+        "paused": true,
+        "exactState": true,
+        "downloadSha256": "041f7019a0a9990b96719b1234c970f9dac611066e309fd9555caeae9f1e02d5",
+        "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/firefox-after-0.2.0-runtime-save.json"
+      },
+      "shellCacheInventory": [
+        {
+          "name": "wut-web-shell:/:78ff61a73b7fcaa82f10937a",
+          "urls": [
+            "http://127.0.0.1:46509/assets/capability-worker-CSZ9B_br.js",
+            "http://127.0.0.1:46509/assets/diagnostics-rw3lAVmc.js",
+            "http://127.0.0.1:46509/assets/main-DfOGqEco.js",
+            "http://127.0.0.1:46509/assets/panel-BMS2HD6C.css",
+            "http://127.0.0.1:46509/assets/panel-DTwyLqlL.js",
+            "http://127.0.0.1:46509/assets/pwa-C48BFO3T.css",
+            "http://127.0.0.1:46509/assets/pwa-DxOtqaaS.js",
+            "http://127.0.0.1:46509/diagnostics/",
+            "http://127.0.0.1:46509/icons/icon-192.png",
+            "http://127.0.0.1:46509/icons/icon-512.png",
+            "http://127.0.0.1:46509/icons/icon-maskable-512.png",
+            "http://127.0.0.1:46509/icons/icon.svg",
+            "http://127.0.0.1:46509/",
+            "http://127.0.0.1:46509/lab/",
+            "http://127.0.0.1:46509/lab/playground.js",
+            "http://127.0.0.1:46509/lab/style.css",
+            "http://127.0.0.1:46509/manifest.webmanifest",
+            "http://127.0.0.1:46509/shell-manifest.json"
+          ]
+        },
+        {
+          "name": "wut-web-shell:/:a4588e98c0bd051d8882352a",
+          "urls": [
+            "http://127.0.0.1:46509/assets/capability-worker-CSZ9B_br.js",
+            "http://127.0.0.1:46509/assets/diagnostics-Bvk0_f5P.js",
+            "http://127.0.0.1:46509/assets/library-BoGmf-q6.js",
+            "http://127.0.0.1:46509/assets/library-DbDgEzgI.css",
+            "http://127.0.0.1:46509/assets/main-CGaNjpV5.css",
+            "http://127.0.0.1:46509/assets/main-wC_Ks6Cl.js",
+            "http://127.0.0.1:46509/assets/opfs-worker-BlzTAKnr.js",
+            "http://127.0.0.1:46509/assets/panel-B-2sLYkL.js",
+            "http://127.0.0.1:46509/assets/panel-BMS2HD6C.css",
+            "http://127.0.0.1:46509/assets/pwa-C48BFO3T.css",
+            "http://127.0.0.1:46509/assets/pwa-dKH4bVK9.js",
+            "http://127.0.0.1:46509/diagnostics/",
+            "http://127.0.0.1:46509/icons/icon-192.png",
+            "http://127.0.0.1:46509/icons/icon-512.png",
+            "http://127.0.0.1:46509/icons/icon-maskable-512.png",
+            "http://127.0.0.1:46509/icons/icon.svg",
+            "http://127.0.0.1:46509/",
+            "http://127.0.0.1:46509/lab/",
+            "http://127.0.0.1:46509/lab/playground.js",
+            "http://127.0.0.1:46509/lab/style.css",
+            "http://127.0.0.1:46509/manifest.webmanifest",
+            "http://127.0.0.1:46509/shell-manifest.json"
+          ]
+        },
+        {
+          "name": "wut-web-shell:/:2981ffb659953e247ba73067",
+          "urls": [
+            "http://127.0.0.1:46509/assets/capability-worker-CSZ9B_br.js",
+            "http://127.0.0.1:46509/assets/diagnostics-BjpsQLWo.js",
+            "http://127.0.0.1:46509/assets/library-DbDgEzgI.css",
+            "http://127.0.0.1:46509/assets/library-HWyJQA_B.js",
+            "http://127.0.0.1:46509/assets/main-iVZZsX1t.js",
+            "http://127.0.0.1:46509/assets/main-oJHQ7Rcs.css",
+            "http://127.0.0.1:46509/assets/modulepreload-polyfill-P2Xu9kJm.js",
+            "http://127.0.0.1:46509/assets/opfs-worker-BlzTAKnr.js",
+            "http://127.0.0.1:46509/assets/panel-BMS2HD6C.css",
+            "http://127.0.0.1:46509/assets/panel-D_Seehka.js",
+            "http://127.0.0.1:46509/assets/pwa-C-hEpgHC.js",
+            "http://127.0.0.1:46509/assets/pwa-C48BFO3T.css",
+            "http://127.0.0.1:46509/assets/runtime-B1SKgKQK.js",
+            "http://127.0.0.1:46509/assets/runtime-ZCSvJurP.css",
+            "http://127.0.0.1:46509/assets/session-j9_zhPPj.js",
+            "http://127.0.0.1:46509/assets/storage-DFtQk2Ei.js",
+            "http://127.0.0.1:46509/diagnostics/",
+            "http://127.0.0.1:46509/icons/icon-192.png",
+            "http://127.0.0.1:46509/icons/icon-512.png",
+            "http://127.0.0.1:46509/icons/icon-maskable-512.png",
+            "http://127.0.0.1:46509/icons/icon.svg",
+            "http://127.0.0.1:46509/",
+            "http://127.0.0.1:46509/lab/",
+            "http://127.0.0.1:46509/lab/playground.js",
+            "http://127.0.0.1:46509/lab/style.css",
+            "http://127.0.0.1:46509/manifest.webmanifest",
+            "http://127.0.0.1:46509/runtime/",
+            "http://127.0.0.1:46509/runtime/orbit-core.json",
+            "http://127.0.0.1:46509/runtime/orbit-core.wasm",
+            "http://127.0.0.1:46509/runtime/orbit-worker.js",
+            "http://127.0.0.1:46509/shell-manifest.json"
+          ]
+        }
+      ],
+      "processRestart": {
+        "launcher": {
+          "exportSha256": "951316f1209562815f00c1137291d7db3f85c2fa7d014fbaa6313c0f0bdd9cda",
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/firefox-process-restart-launcher.json"
+        },
+        "files": [
+          {
+            "gameId": "3f2bd4fe-5fe7-48f3-8834-07a0009f0102",
+            "file": "saves/owned.bin",
+            "sha256": "639154d98669bfac1ba880291e4a1c8462d8e261c384b50ee168f68ba5657cbc",
+            "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/firefox-process-restart-game-0-owned.bin"
+          },
+          {
+            "gameId": "3f2bd4fe-5fe7-48f3-8834-07a0009f0102",
+            "file": "saves/orbit-v1.json",
+            "sha256": "546c8b846ee307d88031af873bf66a525f85bd82d375ca290dc444cd8fcd7d28",
+            "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/firefox-process-restart-game-0-orbit-v1.json"
+          },
+          {
+            "gameId": "3f2bd4fe-5fe7-48f3-8834-07a0009f0102",
+            "archiveSha256": "a72891fcbcc9fc260110b2743c172993b509802ba813eab3b2ca94d7c6551ccd",
+            "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/firefox-process-restart-game-0-archive.json"
+          },
+          {
+            "gameId": "184a817b-6c86-4fa0-b867-73c7d24667e3",
+            "file": "saves/owned.bin",
+            "sha256": "639154d98669bfac1ba880291e4a1c8462d8e261c384b50ee168f68ba5657cbc",
+            "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/firefox-process-restart-game-1-owned.bin"
+          },
+          {
+            "gameId": "184a817b-6c86-4fa0-b867-73c7d24667e3",
+            "file": "saves/orbit-v1.json",
+            "sha256": "546c8b846ee307d88031af873bf66a525f85bd82d375ca290dc444cd8fcd7d28",
+            "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/firefox-process-restart-game-1-orbit-v1.json"
+          },
+          {
+            "gameId": "184a817b-6c86-4fa0-b867-73c7d24667e3",
+            "archiveSha256": "d324f629f1e8c1007a609dd541daa896cd691fb5b8424835ec6cba38a0672a05",
+            "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/firefox-process-restart-game-1-archive.json"
+          }
+        ],
+        "lab": {
+          "documentId": "ae5e26e8-1f7d-43dc-871d-d4f53ea18975",
+          "cookie": null,
+          "localStorage": "owned-upgrade-firefox-5cfbf232-d188-43d5-9d15-443f2ee12c47",
+          "sessionStorage": null,
+          "indexedDB": "owned-upgrade-firefox-5cfbf232-d188-43d5-9d15-443f2ee12c47",
+          "cacheStorage": "owned-upgrade-firefox-5cfbf232-d188-43d5-9d15-443f2ee12c47",
+          "freshResultClearedBeforeRead": true,
+          "sessionFieldsRequired": false
+        },
+        "runtime": {
+          "savedGameId": "3f2bd4fe-5fe7-48f3-8834-07a0009f0102",
+          "paused": true,
+          "exactState": true,
+          "downloadSha256": "041f7019a0a9990b96719b1234c970f9dac611066e309fd9555caeae9f1e02d5",
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/firefox-process-restart-runtime-save.json"
+        }
+      },
+      "offline": {
+        "method": "cold-process-unrouted-stopped-owned-listener-and-sockets",
+        "hostNegative": true,
+        "browserNegative": {
+          "failed": true,
+          "name": "TypeError"
+        },
+        "navigatorOnLine": true,
+        "launcher": {
+          "exportSha256": "951316f1209562815f00c1137291d7db3f85c2fa7d014fbaa6313c0f0bdd9cda",
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/firefox-cold-offline-launcher.json"
+        },
+        "files": [
+          {
+            "gameId": "3f2bd4fe-5fe7-48f3-8834-07a0009f0102",
+            "file": "saves/owned.bin",
+            "sha256": "639154d98669bfac1ba880291e4a1c8462d8e261c384b50ee168f68ba5657cbc",
+            "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/firefox-cold-offline-game-0-owned.bin"
+          },
+          {
+            "gameId": "3f2bd4fe-5fe7-48f3-8834-07a0009f0102",
+            "file": "saves/orbit-v1.json",
+            "sha256": "546c8b846ee307d88031af873bf66a525f85bd82d375ca290dc444cd8fcd7d28",
+            "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/firefox-cold-offline-game-0-orbit-v1.json"
+          },
+          {
+            "gameId": "3f2bd4fe-5fe7-48f3-8834-07a0009f0102",
+            "archiveSha256": "a72891fcbcc9fc260110b2743c172993b509802ba813eab3b2ca94d7c6551ccd",
+            "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/firefox-cold-offline-game-0-archive.json"
+          },
+          {
+            "gameId": "184a817b-6c86-4fa0-b867-73c7d24667e3",
+            "file": "saves/owned.bin",
+            "sha256": "639154d98669bfac1ba880291e4a1c8462d8e261c384b50ee168f68ba5657cbc",
+            "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/firefox-cold-offline-game-1-owned.bin"
+          },
+          {
+            "gameId": "184a817b-6c86-4fa0-b867-73c7d24667e3",
+            "file": "saves/orbit-v1.json",
+            "sha256": "546c8b846ee307d88031af873bf66a525f85bd82d375ca290dc444cd8fcd7d28",
+            "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/firefox-cold-offline-game-1-orbit-v1.json"
+          },
+          {
+            "gameId": "184a817b-6c86-4fa0-b867-73c7d24667e3",
+            "archiveSha256": "d324f629f1e8c1007a609dd541daa896cd691fb5b8424835ec6cba38a0672a05",
+            "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/firefox-cold-offline-game-1-archive.json"
+          }
+        ],
+        "lab": {
+          "documentId": "97b541fd-d38c-419a-8b57-ab65c44917e4",
+          "cookie": null,
+          "localStorage": "owned-upgrade-firefox-5cfbf232-d188-43d5-9d15-443f2ee12c47",
+          "sessionStorage": null,
+          "indexedDB": "owned-upgrade-firefox-5cfbf232-d188-43d5-9d15-443f2ee12c47",
+          "cacheStorage": "owned-upgrade-firefox-5cfbf232-d188-43d5-9d15-443f2ee12c47",
+          "freshResultClearedBeforeRead": true,
+          "sessionFieldsRequired": false
+        },
+        "runtime": {
+          "savedGameId": "3f2bd4fe-5fe7-48f3-8834-07a0009f0102",
+          "paused": true,
+          "exactState": true,
+          "downloadSha256": "041f7019a0a9990b96719b1234c970f9dac611066e309fd9555caeae9f1e02d5",
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/firefox-cold-offline-runtime-save.json"
+        }
+      },
+      "ownedProfileRemoved": true,
+      "assertions": 206,
+      "finished": "2026-12-12T18:51:28.099Z"
+    },
+    {
+      "engine": "webkit",
+      "status": "passed",
+      "started": "2026-12-12T18:51:28.100Z",
+      "steps": [
+        {
+          "title": "0.1.1 actual UI seeds preferences, launch history, owned storage and live panes",
+          "status": "passed",
+          "started": "2026-12-12T18:51:29.038Z",
+          "finished": "2026-12-12T18:51:31.822Z"
+        },
+        {
+          "title": "actual manual 0.1.1 → 0.1.2 update with old live client retained",
+          "status": "passed",
+          "started": "2026-12-12T18:51:31.822Z",
+          "finished": "2026-12-12T18:51:33.310Z"
+        },
+        {
+          "title": "0.1.2 native file chooser and archive import create durable owned library data",
+          "status": "passed",
+          "started": "2026-12-12T18:51:33.310Z",
+          "finished": "2026-12-12T18:51:35.956Z"
+        },
+        {
+          "title": "actual manual 0.1.2 → 0.2.0 update and unchanged old live panes",
+          "status": "passed",
+          "started": "2026-12-12T18:51:35.956Z",
+          "finished": "2026-12-12T18:51:37.477Z"
+        },
+        {
+          "title": "0.2.0 actual UI reads exact older files/archives and opens the imported bounded save",
+          "status": "passed",
+          "started": "2026-12-12T18:51:37.477Z",
+          "finished": "2026-12-12T18:51:39.156Z"
+        },
+        {
+          "title": "whole browser process restart preserves durable data and recreates documents honestly",
+          "status": "passed",
+          "started": "2026-12-12T18:51:39.156Z",
+          "finished": "2026-12-12T18:51:42.928Z"
+        },
+        {
+          "title": "cold browser restart with real origin listener and sockets stopped",
+          "status": "passed",
+          "started": "2026-12-12T18:51:42.928Z",
+          "finished": "2026-12-12T18:51:47.372Z"
+        }
+      ],
+      "updates": [
+        {
+          "from": "0.1.1",
+          "to": "0.1.2",
+          "started": "2026-12-12T18:51:31.822Z",
+          "status": "passed",
+          "requesterBefore": {
+            "token": "3c3a854c-f134-4ef6-987a-c640fc9697fc",
+            "timeOrigin": 1797101488636,
+            "framesSame": true,
+            "frameCount": 2,
+            "documents": [
+              "0e932221-a351-4cd9-94c8-8271a4068308",
+              "4a003e6f-e07c-4e25-9c80-87b8e73f1569"
+            ]
+          },
+          "waiting": {
+            "type": "WUT_SHELL_STATUS",
+            "ready": true,
+            "build": "a4588e98c0bd051d8882352a",
+            "state": "installed",
+            "script": "http://127.0.0.1:46509/sw.js"
+          },
+          "activeBeforeDecision": {
+            "type": "WUT_SHELL_STATUS",
+            "ready": true,
+            "build": "78ff61a73b7fcaa82f10937a",
+            "state": "activated",
+            "script": "http://127.0.0.1:46509/sw.js"
+          },
+          "disclosure": "มี Launcher เวอร์ชันใหม่พร้อมใช้งาน\n\nอัปเดตจะโหลด Launcher หน้านี้ใหม่ มุมมองที่ฝังอยู่ในหน้านี้จะปิดและต้องเปิดใหม่ โปรดหยุดใช้งานมุมมองก่อน แท็บเกมภายนอกและ Launcher หน้าต่างอื่นจะไม่ถูกสั่งโหลดใหม่\n\nยกเลิก\nอัปเดตหน้านี้",
+          "activeAfterDecision": {
+            "type": "WUT_SHELL_STATUS",
+            "ready": true,
+            "build": "a4588e98c0bd051d8882352a",
+            "state": "activated",
+            "script": "http://127.0.0.1:46509/sw.js"
+          },
+          "oldAsset": {
+            "status": 200,
+            "sha256": "62f89b135848726d9ea97d398b6f00e407d1bf6a741ec4d25e5955f99bcfad3a"
+          },
+          "launcher": {
+            "exportSha256": "165952bdefeb3d75402ff7ba8cd5f3ddd0e1795118ed614f7cbcc65b5fd0dbd8",
+            "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/webkit-after-0.1.2-launcher.json"
+          },
+          "lab": {
+            "documentId": "89d698c7-053d-4b2e-9c05-a245a029bc31",
+            "cookie": "owned-upgrade-webkit-5abee4d4-72a5-4a64-9c5c-86eaf36235f7",
+            "localStorage": "owned-upgrade-webkit-5abee4d4-72a5-4a64-9c5c-86eaf36235f7",
+            "sessionStorage": "owned-upgrade-webkit-5abee4d4-72a5-4a64-9c5c-86eaf36235f7",
+            "indexedDB": "owned-upgrade-webkit-5abee4d4-72a5-4a64-9c5c-86eaf36235f7",
+            "cacheStorage": "owned-upgrade-webkit-5abee4d4-72a5-4a64-9c5c-86eaf36235f7",
+            "freshResultClearedBeforeRead": true,
+            "sessionFieldsRequired": true
+          },
+          "finished": "2026-12-12T18:51:33.310Z"
+        },
+        {
+          "from": "0.1.2",
+          "to": "0.2.0",
+          "started": "2026-12-12T18:51:35.956Z",
+          "status": "passed",
+          "requesterBefore": {
+            "token": "e0deb3d1-e571-40bc-863e-9b1d182efaf1",
+            "timeOrigin": 1797101492508,
+            "framesSame": true,
+            "frameCount": 2,
+            "documents": [
+              "89d698c7-053d-4b2e-9c05-a245a029bc31",
+              "97b7db83-f900-4f55-81ab-3df294c067f3"
+            ]
+          },
+          "waiting": {
+            "type": "WUT_SHELL_STATUS",
+            "ready": true,
+            "build": "2981ffb659953e247ba73067",
+            "state": "installed",
+            "script": "http://127.0.0.1:46509/sw.js"
+          },
+          "activeBeforeDecision": {
+            "type": "WUT_SHELL_STATUS",
+            "ready": true,
+            "build": "a4588e98c0bd051d8882352a",
+            "state": "activated",
+            "script": "http://127.0.0.1:46509/sw.js"
+          },
+          "disclosure": "มี Launcher เวอร์ชันใหม่พร้อมใช้งาน\n\nอัปเดตจะโหลด Launcher หน้านี้ใหม่ มุมมองที่ฝังอยู่ในหน้านี้จะปิดและต้องเปิดใหม่ โปรดหยุดใช้งานมุมมองก่อน แท็บเกมภายนอกและ Launcher หน้าต่างอื่นจะไม่ถูกสั่งโหลดใหม่\n\nยกเลิก\nอัปเดตหน้านี้",
+          "activeAfterDecision": {
+            "type": "WUT_SHELL_STATUS",
+            "ready": true,
+            "build": "2981ffb659953e247ba73067",
+            "state": "activated",
+            "script": "http://127.0.0.1:46509/sw.js"
+          },
+          "oldAsset": {
+            "status": 200,
+            "sha256": "62f89b135848726d9ea97d398b6f00e407d1bf6a741ec4d25e5955f99bcfad3a"
+          },
+          "launcher": {
+            "exportSha256": "165952bdefeb3d75402ff7ba8cd5f3ddd0e1795118ed614f7cbcc65b5fd0dbd8",
+            "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/webkit-after-0.2.0-launcher.json"
+          },
+          "lab": {
+            "documentId": "bfb70d7e-8c4f-4657-9aa4-03a1bada3e57",
+            "cookie": "owned-upgrade-webkit-5abee4d4-72a5-4a64-9c5c-86eaf36235f7",
+            "localStorage": "owned-upgrade-webkit-5abee4d4-72a5-4a64-9c5c-86eaf36235f7",
+            "sessionStorage": "owned-upgrade-webkit-5abee4d4-72a5-4a64-9c5c-86eaf36235f7",
+            "indexedDB": "owned-upgrade-webkit-5abee4d4-72a5-4a64-9c5c-86eaf36235f7",
+            "cacheStorage": "owned-upgrade-webkit-5abee4d4-72a5-4a64-9c5c-86eaf36235f7",
+            "freshResultClearedBeforeRead": true,
+            "sessionFieldsRequired": true
+          },
+          "finished": "2026-12-12T18:51:37.477Z"
+        }
+      ],
+      "screenshots": [
+        {
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/webkit-0.1.1-live-panes.png",
+          "sha256": "b1de7a7dc74ace95a078e3528909e896c0860afe27afc178f0a58b141e89ba29"
+        },
+        {
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/webkit-0.1.2-update-confirmation.png",
+          "sha256": "342c305b663a3275b2594516b961782026ab874ed33ef965fe226ed68aa0ccda"
+        },
+        {
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/webkit-0.1.2-library.png",
+          "sha256": "cff0ec37c63bfdbc247e135f26bacd1e0130229f8c67e9f1c8ae000ada0e4c3f"
+        },
+        {
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/webkit-0.2.0-update-confirmation.png",
+          "sha256": "44a8c3918bbe17e613d386693a07918e27548d325ce6b5fed8ed53fade4ac9b4"
+        },
+        {
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/webkit-after-0.2.0-runtime.png",
+          "sha256": "cb4b099ed04965b2e6b062243a2113277fc3d0c1c0f43049068ed62fe831f027"
+        },
+        {
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/webkit-0.2.0-library.png",
+          "sha256": "c0d367aa4c83644c054b3daac4cb0d660139fc806eb00fb802a523516088315a"
+        },
+        {
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/webkit-process-restart-runtime.png",
+          "sha256": "cb4b099ed04965b2e6b062243a2113277fc3d0c1c0f43049068ed62fe831f027"
+        },
+        {
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/webkit-cold-offline-runtime.png",
+          "sha256": "cb4b099ed04965b2e6b062243a2113277fc3d0c1c0f43049068ed62fe831f027"
+        },
+        {
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/webkit-cold-offline-library.png",
+          "sha256": "32a9a143d1579f73e7add8ac6c3f1409504972440123cfbb46ee248318a531ab"
+        }
+      ],
+      "offOriginRequests": [],
+      "pageErrors": [],
+      "processLaunches": 3,
+      "version": "26.5",
+      "capabilities": {
+        "secureContext": true,
+        "serviceWorker": true,
+        "indexedDB": true,
+        "cacheStorage": true
+      },
+      "labSeed": {
+        "documentId": "4a003e6f-e07c-4e25-9c80-87b8e73f1569",
+        "cookie": "owned-upgrade-webkit-5abee4d4-72a5-4a64-9c5c-86eaf36235f7",
+        "localStorage": "owned-upgrade-webkit-5abee4d4-72a5-4a64-9c5c-86eaf36235f7",
+        "sessionStorage": "owned-upgrade-webkit-5abee4d4-72a5-4a64-9c5c-86eaf36235f7",
+        "indexedDB": "owned-upgrade-webkit-5abee4d4-72a5-4a64-9c5c-86eaf36235f7",
+        "cacheStorage": "owned-upgrade-webkit-5abee4d4-72a5-4a64-9c5c-86eaf36235f7",
+        "freshResultClearedBeforeRead": true,
+        "sessionFieldsRequired": true
+      },
+      "baselineWorker": {
+        "type": "WUT_SHELL_STATUS",
+        "ready": true,
+        "build": "78ff61a73b7fcaa82f10937a",
+        "state": "activated",
+        "script": "http://127.0.0.1:46509/sw.js"
+      },
+      "oldClient": {
+        "token": "0bbebd71-64aa-40ff-936e-e07503f64c67",
+        "timeOrigin": 1797101490821,
+        "framesSame": true,
+        "frameCount": 1,
+        "documents": [
+          "e9c7c565-45cd-433e-a335-77e7f3a3c810"
+        ]
+      },
+      "librarySeed": {
+        "gameIds": [
+          "0513c31c-41d1-4a9f-b7b0-b12d1e64c9a8",
+          "3a87566e-f151-4738-a55c-a5337e16e6d0"
+        ],
+        "backend": "indexeddb",
+        "snapshotSha256": "94252d966dd710dfa7b92971f42208806f418ef97cb260d345ae145c381ba29f",
+        "archiveSha256": [
+          "a72891fcbcc9fc260110b2743c172993b509802ba813eab3b2ca94d7c6551ccd",
+          "d324f629f1e8c1007a609dd541daa896cd691fb5b8424835ec6cba38a0672a05"
+        ],
+        "files": [
+          {
+            "path": "saves/owned.bin",
+            "sha256": "639154d98669bfac1ba880291e4a1c8462d8e261c384b50ee168f68ba5657cbc"
+          },
+          {
+            "path": "saves/orbit-v1.json",
+            "sha256": "546c8b846ee307d88031af873bf66a525f85bd82d375ca290dc444cd8fcd7d28"
+          }
+        ]
+      },
+      "candidateFiles": [
+        {
+          "gameId": "0513c31c-41d1-4a9f-b7b0-b12d1e64c9a8",
+          "file": "saves/owned.bin",
+          "sha256": "639154d98669bfac1ba880291e4a1c8462d8e261c384b50ee168f68ba5657cbc",
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/webkit-after-0.2.0-game-0-owned.bin"
+        },
+        {
+          "gameId": "0513c31c-41d1-4a9f-b7b0-b12d1e64c9a8",
+          "file": "saves/orbit-v1.json",
+          "sha256": "546c8b846ee307d88031af873bf66a525f85bd82d375ca290dc444cd8fcd7d28",
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/webkit-after-0.2.0-game-0-orbit-v1.json"
+        },
+        {
+          "gameId": "0513c31c-41d1-4a9f-b7b0-b12d1e64c9a8",
+          "archiveSha256": "a72891fcbcc9fc260110b2743c172993b509802ba813eab3b2ca94d7c6551ccd",
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/webkit-after-0.2.0-game-0-archive.json"
+        },
+        {
+          "gameId": "3a87566e-f151-4738-a55c-a5337e16e6d0",
+          "file": "saves/owned.bin",
+          "sha256": "639154d98669bfac1ba880291e4a1c8462d8e261c384b50ee168f68ba5657cbc",
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/webkit-after-0.2.0-game-1-owned.bin"
+        },
+        {
+          "gameId": "3a87566e-f151-4738-a55c-a5337e16e6d0",
+          "file": "saves/orbit-v1.json",
+          "sha256": "546c8b846ee307d88031af873bf66a525f85bd82d375ca290dc444cd8fcd7d28",
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/webkit-after-0.2.0-game-1-orbit-v1.json"
+        },
+        {
+          "gameId": "3a87566e-f151-4738-a55c-a5337e16e6d0",
+          "archiveSha256": "d324f629f1e8c1007a609dd541daa896cd691fb5b8424835ec6cba38a0672a05",
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/webkit-after-0.2.0-game-1-archive.json"
+        }
+      ],
+      "runtimeMigration": {
+        "savedGameId": "0513c31c-41d1-4a9f-b7b0-b12d1e64c9a8",
+        "paused": true,
+        "exactState": true,
+        "downloadSha256": "041f7019a0a9990b96719b1234c970f9dac611066e309fd9555caeae9f1e02d5",
+        "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/webkit-after-0.2.0-runtime-save.json"
+      },
+      "shellCacheInventory": [
+        {
+          "name": "wut-web-shell:/:78ff61a73b7fcaa82f10937a",
+          "urls": [
+            "http://127.0.0.1:46509/assets/diagnostics-rw3lAVmc.js",
+            "http://127.0.0.1:46509/assets/capability-worker-CSZ9B_br.js",
+            "http://127.0.0.1:46509/assets/main-DfOGqEco.js",
+            "http://127.0.0.1:46509/assets/panel-BMS2HD6C.css",
+            "http://127.0.0.1:46509/assets/panel-DTwyLqlL.js",
+            "http://127.0.0.1:46509/assets/pwa-C48BFO3T.css",
+            "http://127.0.0.1:46509/assets/pwa-DxOtqaaS.js",
+            "http://127.0.0.1:46509/diagnostics/",
+            "http://127.0.0.1:46509/icons/icon.svg",
+            "http://127.0.0.1:46509/icons/icon-192.png",
+            "http://127.0.0.1:46509/icons/icon-maskable-512.png",
+            "http://127.0.0.1:46509/icons/icon-512.png",
+            "http://127.0.0.1:46509/",
+            "http://127.0.0.1:46509/lab/",
+            "http://127.0.0.1:46509/lab/playground.js",
+            "http://127.0.0.1:46509/lab/style.css",
+            "http://127.0.0.1:46509/manifest.webmanifest",
+            "http://127.0.0.1:46509/shell-manifest.json"
+          ]
+        },
+        {
+          "name": "wut-web-shell:/:a4588e98c0bd051d8882352a",
+          "urls": [
+            "http://127.0.0.1:46509/assets/capability-worker-CSZ9B_br.js",
+            "http://127.0.0.1:46509/assets/diagnostics-Bvk0_f5P.js",
+            "http://127.0.0.1:46509/assets/library-DbDgEzgI.css",
+            "http://127.0.0.1:46509/assets/main-CGaNjpV5.css",
+            "http://127.0.0.1:46509/assets/library-BoGmf-q6.js",
+            "http://127.0.0.1:46509/assets/main-wC_Ks6Cl.js",
+            "http://127.0.0.1:46509/assets/opfs-worker-BlzTAKnr.js",
+            "http://127.0.0.1:46509/assets/panel-BMS2HD6C.css",
+            "http://127.0.0.1:46509/assets/pwa-dKH4bVK9.js",
+            "http://127.0.0.1:46509/assets/pwa-C48BFO3T.css",
+            "http://127.0.0.1:46509/diagnostics/",
+            "http://127.0.0.1:46509/assets/panel-B-2sLYkL.js",
+            "http://127.0.0.1:46509/icons/icon-192.png",
+            "http://127.0.0.1:46509/icons/icon-512.png",
+            "http://127.0.0.1:46509/icons/icon.svg",
+            "http://127.0.0.1:46509/",
+            "http://127.0.0.1:46509/icons/icon-maskable-512.png",
+            "http://127.0.0.1:46509/lab/",
+            "http://127.0.0.1:46509/lab/playground.js",
+            "http://127.0.0.1:46509/lab/style.css",
+            "http://127.0.0.1:46509/manifest.webmanifest",
+            "http://127.0.0.1:46509/shell-manifest.json"
+          ]
+        },
+        {
+          "name": "wut-web-shell:/:2981ffb659953e247ba73067",
+          "urls": [
+            "http://127.0.0.1:46509/assets/capability-worker-CSZ9B_br.js",
+            "http://127.0.0.1:46509/assets/diagnostics-BjpsQLWo.js",
+            "http://127.0.0.1:46509/assets/library-DbDgEzgI.css",
+            "http://127.0.0.1:46509/assets/main-oJHQ7Rcs.css",
+            "http://127.0.0.1:46509/assets/modulepreload-polyfill-P2Xu9kJm.js",
+            "http://127.0.0.1:46509/assets/opfs-worker-BlzTAKnr.js",
+            "http://127.0.0.1:46509/assets/library-HWyJQA_B.js",
+            "http://127.0.0.1:46509/assets/panel-BMS2HD6C.css",
+            "http://127.0.0.1:46509/assets/pwa-C-hEpgHC.js",
+            "http://127.0.0.1:46509/assets/panel-D_Seehka.js",
+            "http://127.0.0.1:46509/assets/main-iVZZsX1t.js",
+            "http://127.0.0.1:46509/assets/pwa-C48BFO3T.css",
+            "http://127.0.0.1:46509/assets/runtime-ZCSvJurP.css",
+            "http://127.0.0.1:46509/assets/runtime-B1SKgKQK.js",
+            "http://127.0.0.1:46509/assets/session-j9_zhPPj.js",
+            "http://127.0.0.1:46509/diagnostics/",
+            "http://127.0.0.1:46509/icons/icon-192.png",
+            "http://127.0.0.1:46509/assets/storage-DFtQk2Ei.js",
+            "http://127.0.0.1:46509/icons/icon.svg",
+            "http://127.0.0.1:46509/icons/icon-maskable-512.png",
+            "http://127.0.0.1:46509/",
+            "http://127.0.0.1:46509/icons/icon-512.png",
+            "http://127.0.0.1:46509/lab/",
+            "http://127.0.0.1:46509/lab/playground.js",
+            "http://127.0.0.1:46509/lab/style.css",
+            "http://127.0.0.1:46509/manifest.webmanifest",
+            "http://127.0.0.1:46509/runtime/",
+            "http://127.0.0.1:46509/runtime/orbit-core.json",
+            "http://127.0.0.1:46509/runtime/orbit-core.wasm",
+            "http://127.0.0.1:46509/runtime/orbit-worker.js",
+            "http://127.0.0.1:46509/shell-manifest.json"
+          ]
+        }
+      ],
+      "processRestart": {
+        "launcher": {
+          "exportSha256": "165952bdefeb3d75402ff7ba8cd5f3ddd0e1795118ed614f7cbcc65b5fd0dbd8",
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/webkit-process-restart-launcher.json"
+        },
+        "files": [
+          {
+            "gameId": "0513c31c-41d1-4a9f-b7b0-b12d1e64c9a8",
+            "file": "saves/owned.bin",
+            "sha256": "639154d98669bfac1ba880291e4a1c8462d8e261c384b50ee168f68ba5657cbc",
+            "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/webkit-process-restart-game-0-owned.bin"
+          },
+          {
+            "gameId": "0513c31c-41d1-4a9f-b7b0-b12d1e64c9a8",
+            "file": "saves/orbit-v1.json",
+            "sha256": "546c8b846ee307d88031af873bf66a525f85bd82d375ca290dc444cd8fcd7d28",
+            "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/webkit-process-restart-game-0-orbit-v1.json"
+          },
+          {
+            "gameId": "0513c31c-41d1-4a9f-b7b0-b12d1e64c9a8",
+            "archiveSha256": "a72891fcbcc9fc260110b2743c172993b509802ba813eab3b2ca94d7c6551ccd",
+            "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/webkit-process-restart-game-0-archive.json"
+          },
+          {
+            "gameId": "3a87566e-f151-4738-a55c-a5337e16e6d0",
+            "file": "saves/owned.bin",
+            "sha256": "639154d98669bfac1ba880291e4a1c8462d8e261c384b50ee168f68ba5657cbc",
+            "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/webkit-process-restart-game-1-owned.bin"
+          },
+          {
+            "gameId": "3a87566e-f151-4738-a55c-a5337e16e6d0",
+            "file": "saves/orbit-v1.json",
+            "sha256": "546c8b846ee307d88031af873bf66a525f85bd82d375ca290dc444cd8fcd7d28",
+            "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/webkit-process-restart-game-1-orbit-v1.json"
+          },
+          {
+            "gameId": "3a87566e-f151-4738-a55c-a5337e16e6d0",
+            "archiveSha256": "d324f629f1e8c1007a609dd541daa896cd691fb5b8424835ec6cba38a0672a05",
+            "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/webkit-process-restart-game-1-archive.json"
+          }
+        ],
+        "lab": {
+          "documentId": "e4455cef-6035-48b4-88ef-25e24b9cd5d0",
+          "cookie": null,
+          "localStorage": "owned-upgrade-webkit-5abee4d4-72a5-4a64-9c5c-86eaf36235f7",
+          "sessionStorage": null,
+          "indexedDB": "owned-upgrade-webkit-5abee4d4-72a5-4a64-9c5c-86eaf36235f7",
+          "cacheStorage": "owned-upgrade-webkit-5abee4d4-72a5-4a64-9c5c-86eaf36235f7",
+          "freshResultClearedBeforeRead": true,
+          "sessionFieldsRequired": false
+        },
+        "runtime": {
+          "savedGameId": "0513c31c-41d1-4a9f-b7b0-b12d1e64c9a8",
+          "paused": true,
+          "exactState": true,
+          "downloadSha256": "041f7019a0a9990b96719b1234c970f9dac611066e309fd9555caeae9f1e02d5",
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/webkit-process-restart-runtime-save.json"
+        }
+      },
+      "offline": {
+        "method": "cold-process-unrouted-stopped-owned-listener-and-sockets",
+        "hostNegative": true,
+        "browserNegative": {
+          "failed": true,
+          "name": "TypeError"
+        },
+        "navigatorOnLine": true,
+        "launcher": {
+          "exportSha256": "165952bdefeb3d75402ff7ba8cd5f3ddd0e1795118ed614f7cbcc65b5fd0dbd8",
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/webkit-cold-offline-launcher.json"
+        },
+        "files": [
+          {
+            "gameId": "0513c31c-41d1-4a9f-b7b0-b12d1e64c9a8",
+            "file": "saves/owned.bin",
+            "sha256": "639154d98669bfac1ba880291e4a1c8462d8e261c384b50ee168f68ba5657cbc",
+            "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/webkit-cold-offline-game-0-owned.bin"
+          },
+          {
+            "gameId": "0513c31c-41d1-4a9f-b7b0-b12d1e64c9a8",
+            "file": "saves/orbit-v1.json",
+            "sha256": "546c8b846ee307d88031af873bf66a525f85bd82d375ca290dc444cd8fcd7d28",
+            "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/webkit-cold-offline-game-0-orbit-v1.json"
+          },
+          {
+            "gameId": "0513c31c-41d1-4a9f-b7b0-b12d1e64c9a8",
+            "archiveSha256": "a72891fcbcc9fc260110b2743c172993b509802ba813eab3b2ca94d7c6551ccd",
+            "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/webkit-cold-offline-game-0-archive.json"
+          },
+          {
+            "gameId": "3a87566e-f151-4738-a55c-a5337e16e6d0",
+            "file": "saves/owned.bin",
+            "sha256": "639154d98669bfac1ba880291e4a1c8462d8e261c384b50ee168f68ba5657cbc",
+            "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/webkit-cold-offline-game-1-owned.bin"
+          },
+          {
+            "gameId": "3a87566e-f151-4738-a55c-a5337e16e6d0",
+            "file": "saves/orbit-v1.json",
+            "sha256": "546c8b846ee307d88031af873bf66a525f85bd82d375ca290dc444cd8fcd7d28",
+            "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/webkit-cold-offline-game-1-orbit-v1.json"
+          },
+          {
+            "gameId": "3a87566e-f151-4738-a55c-a5337e16e6d0",
+            "archiveSha256": "d324f629f1e8c1007a609dd541daa896cd691fb5b8424835ec6cba38a0672a05",
+            "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/webkit-cold-offline-game-1-archive.json"
+          }
+        ],
+        "lab": {
+          "documentId": "e19414e1-13fe-43ec-96ce-303701c58e4e",
+          "cookie": null,
+          "localStorage": "owned-upgrade-webkit-5abee4d4-72a5-4a64-9c5c-86eaf36235f7",
+          "sessionStorage": null,
+          "indexedDB": "owned-upgrade-webkit-5abee4d4-72a5-4a64-9c5c-86eaf36235f7",
+          "cacheStorage": "owned-upgrade-webkit-5abee4d4-72a5-4a64-9c5c-86eaf36235f7",
+          "freshResultClearedBeforeRead": true,
+          "sessionFieldsRequired": false
+        },
+        "runtime": {
+          "savedGameId": "0513c31c-41d1-4a9f-b7b0-b12d1e64c9a8",
+          "paused": true,
+          "exactState": true,
+          "downloadSha256": "041f7019a0a9990b96719b1234c970f9dac611066e309fd9555caeae9f1e02d5",
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/platform-upgrade-final-2981/webkit-cold-offline-runtime-save.json"
+        }
+      },
+      "ownedProfileRemoved": true,
+      "assertions": 206,
+      "finished": "2026-12-12T18:51:47.435Z"
+    }
+  ],
+  "externalNavigationAllowed": false,
+  "storageResultsMocked": false,
+  "origin": "http://127.0.0.1:46509",
+  "requestedEngines": [
+    "chromium",
+    "firefox",
+    "webkit"
+  ],
+  "fullThreeEngineAcceptance": true,
+  "assertions": 866,
+  "finished": "2026-12-12T18:51:47.469Z",
+  "requestCount": 254
+}

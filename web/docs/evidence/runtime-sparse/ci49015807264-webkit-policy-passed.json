@@ -1,0 +1,6487 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "started": "2026-12-12T19:24:29.401Z",
+  "sourceSha256": "1cd7a20e570ab7c4016792570bf056c31a4a842a51311855386f2e5c06c7507f",
+  "testSha256": "69f6c594293b528c40ed2c049271bde589d8f00f862112bca033a6ed9a7ee0ea",
+  "scope": "Pure bounded-policy traces plus optional actual native rAF/Canvas2D sampling of the same module. The sampling page is an owned diagnostic, not integrated runtime UI or physical-device evidence. No system RAM/GPU/thermal/external-game metrics, accounts or network services.",
+  "limits": {
+    "windowMs": 2000,
+    "maxSamples": 180,
+    "assessmentIntervalMs": 250,
+    "minimumSamples": 12,
+    "sparsePressureMinimumSamples": 3,
+    "sparsePressureMinimumWindowMs": 1000,
+    "pressureHoldMs": 2000,
+    "recoveryHoldMs": 8000,
+    "discontinuityMs": 5000,
+    "referenceBudgetMs": 33.333333333333336,
+    "pressureRafGapMs": 45,
+    "pressureDrawingMs": 20,
+    "recoveryRafGapMs": 37.5,
+    "recoveryDrawingMs": 10
+  },
+  "cases": [
+    {
+      "name": "missing/coarse hints retain null and do not imply RAM or an instance cap",
+      "status": "passed",
+      "assertions": 5
+    },
+    {
+      "name": "coarse hints affect only presentation under actual instance load",
+      "status": "passed",
+      "assertions": 7
+    },
+    {
+      "name": "manual Battery15/Balanced30/Performance60 override every coarse or measured input",
+      "status": "passed",
+      "assertions": 11
+    },
+    {
+      "name": "isolated stalls do not lower Auto; sustained pressure does",
+      "status": "passed",
+      "assertions": 5
+    },
+    {
+      "name": "recovery is delayed and neutral windows cannot manufacture stability",
+      "status": "passed",
+      "assertions": 6
+    },
+    {
+      "name": "visibility and clock discontinuities clear evidence without promising recovery",
+      "status": "passed",
+      "assertions": 8
+    },
+    {
+      "name": "invalid observations interrupt pressure/recovery evidence and never fabricate a reading",
+      "status": "passed",
+      "assertions": 17
+    },
+    {
+      "name": "no drawing measurement cannot certify recovery and the window is bounded",
+      "status": "passed",
+      "assertions": 5
+    },
+    {
+      "name": "preserved WebKit slow-callback trace lowers Auto without a dense sample window",
+      "status": "passed",
+      "assertions": 6
+    },
+    {
+      "name": "isolated slow callbacks and insufficient sparse time coverage never lower Auto",
+      "status": "passed",
+      "assertions": 9
+    },
+    {
+      "name": "every sparse gap must be measured and slow; cheap sparse drawing cannot certify recovery",
+      "status": "passed",
+      "assertions": 12
+    },
+    {
+      "name": "hidden and invalid observations interrupt sparse pressure proof",
+      "status": "passed",
+      "assertions": 6
+    },
+    {
+      "name": "explicit modes retain priority under sparse sustained native pressure",
+      "status": "passed",
+      "assertions": 6
+    },
+    {
+      "name": "invalid choices and non-monotonic timestamps preserve safe explicit state",
+      "status": "passed",
+      "assertions": 5
+    }
+  ],
+  "engines": [
+    {
+      "engine": "webkit",
+      "status": "passed",
+      "pageErrors": [],
+      "offOriginRequests": [],
+      "version": "26.5",
+      "preconditions": {
+        "visibility": "visible",
+        "focused": true,
+        "source": "actual page after bringToFront"
+      },
+      "observation": {
+        "hints": {
+          "hardwareConcurrency": 4,
+          "deviceMemory": null
+        },
+        "visible": true,
+        "warm": {
+          "name": "warm",
+          "elapsedMs": 1002,
+          "received": 57,
+          "state": {
+            "mode": "auto",
+            "target": 30,
+            "autoTarget": 30,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "auto-workload-changed",
+            "sampleCount": 57,
+            "observedWindowMs": 998,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 17,
+              "drawDurationP90Ms": 1,
+              "rafSamples": 42,
+              "drawingSamples": 16
+            },
+            "pressureSinceMs": null,
+            "recoverySinceMs": null,
+            "lastChangeMs": null,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          "firstRecovery": null
+        },
+        "pressure": {
+          "name": "pressure",
+          "elapsedMs": 4319,
+          "received": 18,
+          "state": {
+            "mode": "auto",
+            "target": 15,
+            "autoTarget": 15,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "sustained-own-frame-pressure",
+            "sampleCount": 7,
+            "observedWindowMs": 1748,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 299,
+              "drawDurationP90Ms": 24,
+              "rafSamples": 7,
+              "drawingSamples": 7
+            },
+            "pressureSinceMs": 3354,
+            "recoverySinceMs": null,
+            "lastChangeMs": 5401,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          "firstRecovery": null
+        },
+        "recovery": {
+          "name": "recovery",
+          "elapsedMs": 10048,
+          "received": 609,
+          "state": {
+            "mode": "auto",
+            "target": 30,
+            "autoTarget": 30,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "sustained-own-frame-recovery",
+            "sampleCount": 125,
+            "observedWindowMs": 1996,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 17,
+              "drawDurationP90Ms": 0,
+              "rafSamples": 125,
+              "drawingSamples": 25
+            },
+            "pressureSinceMs": null,
+            "recoverySinceMs": null,
+            "lastChangeMs": 15473,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          "firstRecovery": 7229
+        },
+        "raw": [
+          {
+            "phase": "warm",
+            "nowMs": 83,
+            "rafGapMs": null,
+            "drawDurationMs": 1,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 155,
+            "rafGapMs": 72,
+            "drawDurationMs": 0,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 213,
+            "rafGapMs": 58,
+            "drawDurationMs": 0,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 229,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 245,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 261,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 277,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 293,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 309,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 325,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 341,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 357,
+            "rafGapMs": 16,
+            "drawDurationMs": 1,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 374,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 390,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 406,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 422,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 438,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 454,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 470,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 486,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 502,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 518,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 534,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 550,
+            "rafGapMs": 16,
+            "drawDurationMs": 1,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 567,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 583,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 599,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 615,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 631,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 647,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 663,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 679,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 695,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 711,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 728,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 744,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 760,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 776,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 792,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 808,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 824,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 840,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 856,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 872,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 888,
+            "rafGapMs": 16,
+            "drawDurationMs": 1,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 904,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 921,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 937,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 953,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 969,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 985,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 1001,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 1017,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 1033,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 1049,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 1065,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "warm",
+            "nowMs": 1081,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 1098,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 1113,
+            "rafGapMs": 15,
+            "drawDurationMs": null,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 1130,
+            "rafGapMs": 17,
+            "drawDurationMs": 24,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 1397,
+            "rafGapMs": 267,
+            "drawDurationMs": 24,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 1679,
+            "rafGapMs": 282,
+            "drawDurationMs": 24,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 1955,
+            "rafGapMs": 276,
+            "drawDurationMs": 24,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 2217,
+            "rafGapMs": 262,
+            "drawDurationMs": 24,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 2506,
+            "rafGapMs": 289,
+            "drawDurationMs": 24,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 2785,
+            "rafGapMs": 279,
+            "drawDurationMs": 24,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 3067,
+            "rafGapMs": 282,
+            "drawDurationMs": 24,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 3354,
+            "rafGapMs": 287,
+            "drawDurationMs": 24,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 3653,
+            "rafGapMs": 299,
+            "drawDurationMs": 24,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 3937,
+            "rafGapMs": 284,
+            "drawDurationMs": 24,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 4227,
+            "rafGapMs": 290,
+            "drawDurationMs": 24,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 4517,
+            "rafGapMs": 290,
+            "drawDurationMs": 24,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 4814,
+            "rafGapMs": 297,
+            "drawDurationMs": 24,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 5113,
+            "rafGapMs": 299,
+            "drawDurationMs": 24,
+            "target": 30
+          },
+          {
+            "phase": "pressure",
+            "nowMs": 5401,
+            "rafGapMs": 288,
+            "drawDurationMs": 24,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 5684,
+            "rafGapMs": 283,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 5699,
+            "rafGapMs": 15,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 5715,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 5732,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 5747,
+            "rafGapMs": 15,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 5764,
+            "rafGapMs": 17,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 5780,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 5796,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 5812,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 5828,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 5844,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 5860,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 5876,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 5892,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 5908,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 5925,
+            "rafGapMs": 17,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 5940,
+            "rafGapMs": 15,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 5957,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 5973,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 5989,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6005,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6021,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6037,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6053,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6070,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6086,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6102,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6118,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6134,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6150,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6166,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6182,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6199,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6215,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6231,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6247,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6264,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6279,
+            "rafGapMs": 15,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6295,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6311,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6328,
+            "rafGapMs": 17,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6344,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6360,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6376,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6392,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6408,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6424,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6440,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6457,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6472,
+            "rafGapMs": 15,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6488,
+            "rafGapMs": 16,
+            "drawDurationMs": 1,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6505,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6521,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6537,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6553,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6569,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6585,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6601,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6618,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6634,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6650,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6666,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6682,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6699,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6715,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6731,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6747,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6763,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6779,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6795,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6811,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6827,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6843,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6860,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6875,
+            "rafGapMs": 15,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6892,
+            "rafGapMs": 17,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6908,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6924,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6940,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6956,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6972,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 6988,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7004,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7020,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7036,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7052,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7068,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7085,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7101,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7117,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7133,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7149,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7165,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7182,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7197,
+            "rafGapMs": 15,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7213,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7229,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7246,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7262,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7278,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7294,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7310,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7326,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7342,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7358,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7375,
+            "rafGapMs": 17,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7391,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7407,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7423,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7439,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7455,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7471,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7487,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7503,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7519,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7535,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7551,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7567,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7583,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7600,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7616,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7632,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7648,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7664,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7680,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7701,
+            "rafGapMs": 21,
+            "drawDurationMs": 1,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7713,
+            "rafGapMs": 12,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7730,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7746,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7762,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7778,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7794,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7810,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7827,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7843,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7858,
+            "rafGapMs": 15,
+            "drawDurationMs": 1,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7875,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7891,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7907,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7923,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7939,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7955,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7971,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 7987,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8003,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8020,
+            "rafGapMs": 17,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8035,
+            "rafGapMs": 15,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8051,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8068,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8084,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8100,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8116,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8132,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8148,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8164,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8180,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8196,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8212,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8229,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8244,
+            "rafGapMs": 15,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8261,
+            "rafGapMs": 17,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8277,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8293,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8309,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8328,
+            "rafGapMs": 19,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8341,
+            "rafGapMs": 13,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8357,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8374,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8390,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8405,
+            "rafGapMs": 15,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8422,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8438,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8454,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8470,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8486,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8502,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8518,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8534,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8550,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8566,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8583,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8598,
+            "rafGapMs": 15,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8614,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8631,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8647,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8663,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8679,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8695,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8712,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8728,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8744,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8760,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8776,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8792,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8808,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8824,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8840,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8856,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8872,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8888,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8904,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8920,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8937,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8953,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8969,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 8985,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9001,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9017,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9033,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9049,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9065,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9081,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9097,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9114,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9130,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9146,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9162,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9178,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9194,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9211,
+            "rafGapMs": 17,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9226,
+            "rafGapMs": 15,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9243,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9259,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9275,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9291,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9307,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9323,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9339,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9355,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9371,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9387,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9403,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9420,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9436,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9452,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9468,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9484,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9500,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9516,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9532,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9548,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9564,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9581,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9597,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9613,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9629,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9645,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9661,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9677,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9693,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9709,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9725,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9742,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9758,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9774,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9790,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9806,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9822,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9838,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9854,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9870,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9886,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9902,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9919,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9934,
+            "rafGapMs": 15,
+            "drawDurationMs": 1,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9951,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9967,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9983,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 9999,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10015,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10031,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10047,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10064,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10080,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10096,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10112,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10128,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10144,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10160,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10176,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10192,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10208,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10225,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10241,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10257,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10273,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10289,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10305,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10321,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10337,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10353,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10369,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10386,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10401,
+            "rafGapMs": 15,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10418,
+            "rafGapMs": 17,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10434,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10450,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10466,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10482,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10498,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10515,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10530,
+            "rafGapMs": 15,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10546,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10563,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10579,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10595,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10611,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10627,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10644,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10660,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10676,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10692,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10708,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10724,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10740,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10756,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10772,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10788,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10804,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10821,
+            "rafGapMs": 17,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10836,
+            "rafGapMs": 15,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10852,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10869,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10885,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10901,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10917,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10933,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10949,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10965,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10981,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 10997,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11013,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11030,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11046,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11062,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11078,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11094,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11111,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11127,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11142,
+            "rafGapMs": 15,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11158,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11174,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11191,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11207,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11223,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11239,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11255,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11271,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11287,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11303,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11319,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11335,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11351,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11368,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11384,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11400,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11416,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11432,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11448,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11464,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11480,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11496,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11512,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11528,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11544,
+            "rafGapMs": 16,
+            "drawDurationMs": 1,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11561,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11577,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11593,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11609,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11626,
+            "rafGapMs": 17,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11641,
+            "rafGapMs": 15,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11657,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11673,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11689,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11706,
+            "rafGapMs": 17,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11722,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11738,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11754,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11770,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11786,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11802,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11818,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11834,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11850,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11866,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11882,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11898,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11915,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11931,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11947,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11963,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11979,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 11995,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12012,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12027,
+            "rafGapMs": 15,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12043,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12060,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12076,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12092,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12108,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12124,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12140,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12157,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12173,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12189,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12205,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12221,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12237,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12253,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12269,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12285,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12301,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12317,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12334,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12349,
+            "rafGapMs": 15,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12365,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12382,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12398,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12414,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12430,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12446,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12462,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12478,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12494,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12511,
+            "rafGapMs": 17,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12527,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12543,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12559,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12575,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12591,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12607,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12623,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12640,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12655,
+            "rafGapMs": 15,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12672,
+            "rafGapMs": 17,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12687,
+            "rafGapMs": 15,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12704,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12720,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12736,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12752,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12768,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12784,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12800,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12816,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12832,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12848,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12864,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12881,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12897,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12913,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12929,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12945,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12961,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12977,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 12993,
+            "rafGapMs": 16,
+            "drawDurationMs": 1,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13010,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13026,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13042,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13058,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13074,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13091,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13106,
+            "rafGapMs": 15,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13123,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13139,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13155,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13171,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13187,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13203,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13219,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13235,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13251,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13267,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13283,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13299,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13316,
+            "rafGapMs": 17,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13332,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13348,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13364,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13380,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13396,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13412,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13428,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13445,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13461,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13477,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13493,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13509,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13525,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13542,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13557,
+            "rafGapMs": 15,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13573,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13590,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13605,
+            "rafGapMs": 15,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13622,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13638,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13654,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13670,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13686,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13702,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13718,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13734,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13750,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13766,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13782,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13799,
+            "rafGapMs": 17,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13815,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13831,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13847,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13863,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13879,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13895,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13911,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13927,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13944,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13959,
+            "rafGapMs": 15,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13975,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 13991,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14008,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14024,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14040,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14056,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14072,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14088,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14104,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14120,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14136,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14152,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14169,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14185,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14201,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14217,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14233,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14249,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14265,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14281,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14297,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14314,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14330,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14346,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14362,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14378,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14394,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14410,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14426,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14443,
+            "rafGapMs": 17,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14459,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14475,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14491,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14507,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14523,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14539,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14555,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14571,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14588,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14603,
+            "rafGapMs": 15,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14619,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14636,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14652,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14668,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14684,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14700,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14716,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14732,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14748,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14764,
+            "rafGapMs": 16,
+            "drawDurationMs": 1,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14780,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14797,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14813,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14829,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14845,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14861,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14877,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14893,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14909,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14926,
+            "rafGapMs": 17,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14942,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14958,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14974,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 14990,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 15006,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 15022,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 15038,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 15054,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 15070,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 15086,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 15103,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 15118,
+            "rafGapMs": 15,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 15135,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 15151,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 15167,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 15183,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 15199,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 15215,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 15231,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 15247,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 15263,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 15279,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 15296,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 15312,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 15328,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 15344,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 15360,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 15376,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 15392,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 15408,
+            "rafGapMs": 16,
+            "drawDurationMs": 0,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 15424,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 15440,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 15457,
+            "rafGapMs": 17,
+            "drawDurationMs": null,
+            "target": 15
+          },
+          {
+            "phase": "recovery",
+            "nowMs": 15473,
+            "rafGapMs": 16,
+            "drawDurationMs": null,
+            "target": 30
+          }
+        ],
+        "states": [
+          {
+            "phase": "warm",
+            "at": 406,
+            "mode": "auto",
+            "target": 30,
+            "autoTarget": 30,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "auto-workload-changed",
+            "sampleCount": 15,
+            "observedWindowMs": 323,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 58,
+              "drawDurationP90Ms": 1,
+              "rafSamples": 10,
+              "drawingSamples": 5
+            },
+            "pressureSinceMs": null,
+            "recoverySinceMs": null,
+            "lastChangeMs": null,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "warm",
+            "at": 647,
+            "mode": "auto",
+            "target": 30,
+            "autoTarget": 30,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "auto-workload-changed",
+            "sampleCount": 30,
+            "observedWindowMs": 564,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 17,
+              "drawDurationP90Ms": 1,
+              "rafSamples": 26,
+              "drawingSamples": 11
+            },
+            "pressureSinceMs": null,
+            "recoverySinceMs": null,
+            "lastChangeMs": null,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "warm",
+            "at": 888,
+            "mode": "auto",
+            "target": 30,
+            "autoTarget": 30,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "auto-workload-changed",
+            "sampleCount": 45,
+            "observedWindowMs": 805,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 17,
+              "drawDurationP90Ms": 1,
+              "rafSamples": 42,
+              "drawingSamples": 16
+            },
+            "pressureSinceMs": null,
+            "recoverySinceMs": null,
+            "lastChangeMs": null,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "pressure",
+            "at": 4517,
+            "mode": "auto",
+            "target": 30,
+            "autoTarget": 30,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "auto-workload-changed",
+            "sampleCount": 7,
+            "observedWindowMs": 1732,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 299,
+              "drawDurationP90Ms": 24,
+              "rafSamples": 7,
+              "drawingSamples": 7
+            },
+            "pressureSinceMs": 3354,
+            "recoverySinceMs": null,
+            "lastChangeMs": null,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "recovery",
+            "at": 5908,
+            "mode": "auto",
+            "target": 15,
+            "autoTarget": 15,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "sustained-own-frame-pressure",
+            "sampleCount": 21,
+            "observedWindowMs": 1971,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 299,
+              "drawDurationP90Ms": 24,
+              "rafSamples": 7,
+              "drawingSamples": 7
+            },
+            "pressureSinceMs": 3354,
+            "recoverySinceMs": null,
+            "lastChangeMs": 5401,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "recovery",
+            "at": 6150,
+            "mode": "auto",
+            "target": 15,
+            "autoTarget": 15,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "sustained-own-frame-pressure",
+            "sampleCount": 35,
+            "observedWindowMs": 1923,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 290,
+              "drawDurationP90Ms": 24,
+              "rafSamples": 22,
+              "drawingSamples": 9
+            },
+            "pressureSinceMs": 3354,
+            "recoverySinceMs": null,
+            "lastChangeMs": 5401,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "recovery",
+            "at": 6392,
+            "mode": "auto",
+            "target": 15,
+            "autoTarget": 15,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "sustained-own-frame-pressure",
+            "sampleCount": 49,
+            "observedWindowMs": 1875,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 290,
+              "drawDurationP90Ms": 24,
+              "rafSamples": 38,
+              "drawingSamples": 12
+            },
+            "pressureSinceMs": 3354,
+            "recoverySinceMs": null,
+            "lastChangeMs": 5401,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "recovery",
+            "at": 6634,
+            "mode": "auto",
+            "target": 15,
+            "autoTarget": 15,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "sustained-own-frame-pressure",
+            "sampleCount": 63,
+            "observedWindowMs": 1820,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 17,
+              "drawDurationP90Ms": 24,
+              "rafSamples": 53,
+              "drawingSamples": 14
+            },
+            "pressureSinceMs": 3354,
+            "recoverySinceMs": null,
+            "lastChangeMs": 5401,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "recovery",
+            "at": 6875,
+            "mode": "auto",
+            "target": 15,
+            "autoTarget": 15,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "sustained-own-frame-pressure",
+            "sampleCount": 77,
+            "observedWindowMs": 1762,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 17,
+              "drawDurationP90Ms": 24,
+              "rafSamples": 68,
+              "drawingSamples": 16
+            },
+            "pressureSinceMs": 3354,
+            "recoverySinceMs": null,
+            "lastChangeMs": 5401,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "recovery",
+            "at": 7117,
+            "mode": "auto",
+            "target": 15,
+            "autoTarget": 15,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "sustained-own-frame-pressure",
+            "sampleCount": 91,
+            "observedWindowMs": 1716,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 17,
+              "drawDurationP90Ms": 24,
+              "rafSamples": 83,
+              "drawingSamples": 19
+            },
+            "pressureSinceMs": 3354,
+            "recoverySinceMs": null,
+            "lastChangeMs": 5401,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "recovery",
+            "at": 7358,
+            "mode": "auto",
+            "target": 15,
+            "autoTarget": 15,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "sustained-own-frame-pressure",
+            "sampleCount": 106,
+            "observedWindowMs": 1957,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 17,
+              "drawDurationP90Ms": 0,
+              "rafSamples": 98,
+              "drawingSamples": 21
+            },
+            "pressureSinceMs": null,
+            "recoverySinceMs": 7229,
+            "lastChangeMs": 5401,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "recovery",
+            "at": 7600,
+            "mode": "auto",
+            "target": 15,
+            "autoTarget": 15,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "sustained-own-frame-pressure",
+            "sampleCount": 120,
+            "observedWindowMs": 1916,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 17,
+              "drawDurationP90Ms": 0,
+              "rafSamples": 113,
+              "drawingSamples": 23
+            },
+            "pressureSinceMs": null,
+            "recoverySinceMs": 7229,
+            "lastChangeMs": 5401,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "recovery",
+            "at": 7843,
+            "mode": "auto",
+            "target": 15,
+            "autoTarget": 15,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "sustained-own-frame-pressure",
+            "sampleCount": 125,
+            "observedWindowMs": 1999,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 17,
+              "drawDurationP90Ms": 0,
+              "rafSamples": 125,
+              "drawingSamples": 25
+            },
+            "pressureSinceMs": null,
+            "recoverySinceMs": 7229,
+            "lastChangeMs": 5401,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "recovery",
+            "at": 8084,
+            "mode": "auto",
+            "target": 15,
+            "autoTarget": 15,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "sustained-own-frame-pressure",
+            "sampleCount": 125,
+            "observedWindowMs": 1998,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 17,
+              "drawDurationP90Ms": 1,
+              "rafSamples": 125,
+              "drawingSamples": 25
+            },
+            "pressureSinceMs": null,
+            "recoverySinceMs": 7229,
+            "lastChangeMs": 5401,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "recovery",
+            "at": 8328,
+            "mode": "auto",
+            "target": 15,
+            "autoTarget": 15,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "sustained-own-frame-pressure",
+            "sampleCount": 125,
+            "observedWindowMs": 2000,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 17,
+              "drawDurationP90Ms": 1,
+              "rafSamples": 125,
+              "drawingSamples": 25
+            },
+            "pressureSinceMs": null,
+            "recoverySinceMs": 7229,
+            "lastChangeMs": 5401,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "recovery",
+            "at": 8566,
+            "mode": "auto",
+            "target": 15,
+            "autoTarget": 15,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "sustained-own-frame-pressure",
+            "sampleCount": 125,
+            "observedWindowMs": 1997,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 17,
+              "drawDurationP90Ms": 0,
+              "rafSamples": 125,
+              "drawingSamples": 25
+            },
+            "pressureSinceMs": null,
+            "recoverySinceMs": 7229,
+            "lastChangeMs": 5401,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "recovery",
+            "at": 8808,
+            "mode": "auto",
+            "target": 15,
+            "autoTarget": 15,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "sustained-own-frame-pressure",
+            "sampleCount": 125,
+            "observedWindowMs": 1997,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 17,
+              "drawDurationP90Ms": 0,
+              "rafSamples": 125,
+              "drawingSamples": 25
+            },
+            "pressureSinceMs": null,
+            "recoverySinceMs": 7229,
+            "lastChangeMs": 5401,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "recovery",
+            "at": 9049,
+            "mode": "auto",
+            "target": 15,
+            "autoTarget": 15,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "sustained-own-frame-pressure",
+            "sampleCount": 125,
+            "observedWindowMs": 1997,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 17,
+              "drawDurationP90Ms": 0,
+              "rafSamples": 125,
+              "drawingSamples": 25
+            },
+            "pressureSinceMs": null,
+            "recoverySinceMs": 7229,
+            "lastChangeMs": 5401,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "recovery",
+            "at": 9291,
+            "mode": "auto",
+            "target": 15,
+            "autoTarget": 15,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "sustained-own-frame-pressure",
+            "sampleCount": 125,
+            "observedWindowMs": 1997,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 17,
+              "drawDurationP90Ms": 0,
+              "rafSamples": 125,
+              "drawingSamples": 26
+            },
+            "pressureSinceMs": null,
+            "recoverySinceMs": 7229,
+            "lastChangeMs": 5401,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "recovery",
+            "at": 9532,
+            "mode": "auto",
+            "target": 15,
+            "autoTarget": 15,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "sustained-own-frame-pressure",
+            "sampleCount": 125,
+            "observedWindowMs": 1997,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 17,
+              "drawDurationP90Ms": 0,
+              "rafSamples": 125,
+              "drawingSamples": 26
+            },
+            "pressureSinceMs": null,
+            "recoverySinceMs": 7229,
+            "lastChangeMs": 5401,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "recovery",
+            "at": 9774,
+            "mode": "auto",
+            "target": 15,
+            "autoTarget": 15,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "sustained-own-frame-pressure",
+            "sampleCount": 125,
+            "observedWindowMs": 1996,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 17,
+              "drawDurationP90Ms": 0,
+              "rafSamples": 125,
+              "drawingSamples": 25
+            },
+            "pressureSinceMs": null,
+            "recoverySinceMs": 7229,
+            "lastChangeMs": 5401,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "recovery",
+            "at": 10015,
+            "mode": "auto",
+            "target": 15,
+            "autoTarget": 15,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "sustained-own-frame-pressure",
+            "sampleCount": 125,
+            "observedWindowMs": 1995,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 17,
+              "drawDurationP90Ms": 0,
+              "rafSamples": 125,
+              "drawingSamples": 25
+            },
+            "pressureSinceMs": null,
+            "recoverySinceMs": 7229,
+            "lastChangeMs": 5401,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "recovery",
+            "at": 10257,
+            "mode": "auto",
+            "target": 15,
+            "autoTarget": 15,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "sustained-own-frame-pressure",
+            "sampleCount": 125,
+            "observedWindowMs": 1996,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 17,
+              "drawDurationP90Ms": 0,
+              "rafSamples": 125,
+              "drawingSamples": 25
+            },
+            "pressureSinceMs": null,
+            "recoverySinceMs": 7229,
+            "lastChangeMs": 5401,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "recovery",
+            "at": 10498,
+            "mode": "auto",
+            "target": 15,
+            "autoTarget": 15,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "sustained-own-frame-pressure",
+            "sampleCount": 125,
+            "observedWindowMs": 1996,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 17,
+              "drawDurationP90Ms": 0,
+              "rafSamples": 125,
+              "drawingSamples": 25
+            },
+            "pressureSinceMs": null,
+            "recoverySinceMs": 7229,
+            "lastChangeMs": 5401,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "recovery",
+            "at": 10740,
+            "mode": "auto",
+            "target": 15,
+            "autoTarget": 15,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "sustained-own-frame-pressure",
+            "sampleCount": 125,
+            "observedWindowMs": 1996,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 17,
+              "drawDurationP90Ms": 0,
+              "rafSamples": 125,
+              "drawingSamples": 25
+            },
+            "pressureSinceMs": null,
+            "recoverySinceMs": 7229,
+            "lastChangeMs": 5401,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "recovery",
+            "at": 10981,
+            "mode": "auto",
+            "target": 15,
+            "autoTarget": 15,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "sustained-own-frame-pressure",
+            "sampleCount": 125,
+            "observedWindowMs": 1996,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 17,
+              "drawDurationP90Ms": 0,
+              "rafSamples": 125,
+              "drawingSamples": 25
+            },
+            "pressureSinceMs": null,
+            "recoverySinceMs": 7229,
+            "lastChangeMs": 5401,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "recovery",
+            "at": 11223,
+            "mode": "auto",
+            "target": 15,
+            "autoTarget": 15,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "sustained-own-frame-pressure",
+            "sampleCount": 125,
+            "observedWindowMs": 1997,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 17,
+              "drawDurationP90Ms": 0,
+              "rafSamples": 125,
+              "drawingSamples": 25
+            },
+            "pressureSinceMs": null,
+            "recoverySinceMs": 7229,
+            "lastChangeMs": 5401,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "recovery",
+            "at": 11464,
+            "mode": "auto",
+            "target": 15,
+            "autoTarget": 15,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "sustained-own-frame-pressure",
+            "sampleCount": 125,
+            "observedWindowMs": 1996,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 17,
+              "drawDurationP90Ms": 0,
+              "rafSamples": 125,
+              "drawingSamples": 25
+            },
+            "pressureSinceMs": null,
+            "recoverySinceMs": 7229,
+            "lastChangeMs": 5401,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "recovery",
+            "at": 11706,
+            "mode": "auto",
+            "target": 15,
+            "autoTarget": 15,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "sustained-own-frame-pressure",
+            "sampleCount": 125,
+            "observedWindowMs": 1997,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 17,
+              "drawDurationP90Ms": 0,
+              "rafSamples": 125,
+              "drawingSamples": 25
+            },
+            "pressureSinceMs": null,
+            "recoverySinceMs": 7229,
+            "lastChangeMs": 5401,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "recovery",
+            "at": 11947,
+            "mode": "auto",
+            "target": 15,
+            "autoTarget": 15,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "sustained-own-frame-pressure",
+            "sampleCount": 125,
+            "observedWindowMs": 1996,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 17,
+              "drawDurationP90Ms": 0,
+              "rafSamples": 125,
+              "drawingSamples": 25
+            },
+            "pressureSinceMs": null,
+            "recoverySinceMs": 7229,
+            "lastChangeMs": 5401,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "recovery",
+            "at": 12189,
+            "mode": "auto",
+            "target": 15,
+            "autoTarget": 15,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "sustained-own-frame-pressure",
+            "sampleCount": 125,
+            "observedWindowMs": 1997,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 17,
+              "drawDurationP90Ms": 0,
+              "rafSamples": 125,
+              "drawingSamples": 25
+            },
+            "pressureSinceMs": null,
+            "recoverySinceMs": 7229,
+            "lastChangeMs": 5401,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "recovery",
+            "at": 12430,
+            "mode": "auto",
+            "target": 15,
+            "autoTarget": 15,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "sustained-own-frame-pressure",
+            "sampleCount": 125,
+            "observedWindowMs": 1996,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 17,
+              "drawDurationP90Ms": 0,
+              "rafSamples": 125,
+              "drawingSamples": 25
+            },
+            "pressureSinceMs": null,
+            "recoverySinceMs": 7229,
+            "lastChangeMs": 5401,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "recovery",
+            "at": 12672,
+            "mode": "auto",
+            "target": 15,
+            "autoTarget": 15,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "sustained-own-frame-pressure",
+            "sampleCount": 125,
+            "observedWindowMs": 1996,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 17,
+              "drawDurationP90Ms": 0,
+              "rafSamples": 125,
+              "drawingSamples": 25
+            },
+            "pressureSinceMs": null,
+            "recoverySinceMs": 7229,
+            "lastChangeMs": 5401,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "recovery",
+            "at": 12913,
+            "mode": "auto",
+            "target": 15,
+            "autoTarget": 15,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "sustained-own-frame-pressure",
+            "sampleCount": 125,
+            "observedWindowMs": 1996,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 17,
+              "drawDurationP90Ms": 0,
+              "rafSamples": 125,
+              "drawingSamples": 25
+            },
+            "pressureSinceMs": null,
+            "recoverySinceMs": 7229,
+            "lastChangeMs": 5401,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "recovery",
+            "at": 13155,
+            "mode": "auto",
+            "target": 15,
+            "autoTarget": 15,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "sustained-own-frame-pressure",
+            "sampleCount": 125,
+            "observedWindowMs": 1997,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 17,
+              "drawDurationP90Ms": 0,
+              "rafSamples": 125,
+              "drawingSamples": 25
+            },
+            "pressureSinceMs": null,
+            "recoverySinceMs": 7229,
+            "lastChangeMs": 5401,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "recovery",
+            "at": 13396,
+            "mode": "auto",
+            "target": 15,
+            "autoTarget": 15,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "sustained-own-frame-pressure",
+            "sampleCount": 125,
+            "observedWindowMs": 1996,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 17,
+              "drawDurationP90Ms": 0,
+              "rafSamples": 125,
+              "drawingSamples": 25
+            },
+            "pressureSinceMs": null,
+            "recoverySinceMs": 7229,
+            "lastChangeMs": 5401,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "recovery",
+            "at": 13638,
+            "mode": "auto",
+            "target": 15,
+            "autoTarget": 15,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "sustained-own-frame-pressure",
+            "sampleCount": 125,
+            "observedWindowMs": 1997,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 17,
+              "drawDurationP90Ms": 0,
+              "rafSamples": 125,
+              "drawingSamples": 25
+            },
+            "pressureSinceMs": null,
+            "recoverySinceMs": 7229,
+            "lastChangeMs": 5401,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "recovery",
+            "at": 13879,
+            "mode": "auto",
+            "target": 15,
+            "autoTarget": 15,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "sustained-own-frame-pressure",
+            "sampleCount": 125,
+            "observedWindowMs": 1997,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 17,
+              "drawDurationP90Ms": 0,
+              "rafSamples": 125,
+              "drawingSamples": 25
+            },
+            "pressureSinceMs": null,
+            "recoverySinceMs": 7229,
+            "lastChangeMs": 5401,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "recovery",
+            "at": 14120,
+            "mode": "auto",
+            "target": 15,
+            "autoTarget": 15,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "sustained-own-frame-pressure",
+            "sampleCount": 125,
+            "observedWindowMs": 1996,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 17,
+              "drawDurationP90Ms": 0,
+              "rafSamples": 125,
+              "drawingSamples": 25
+            },
+            "pressureSinceMs": null,
+            "recoverySinceMs": 7229,
+            "lastChangeMs": 5401,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "recovery",
+            "at": 14362,
+            "mode": "auto",
+            "target": 15,
+            "autoTarget": 15,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "sustained-own-frame-pressure",
+            "sampleCount": 125,
+            "observedWindowMs": 1997,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 17,
+              "drawDurationP90Ms": 0,
+              "rafSamples": 125,
+              "drawingSamples": 25
+            },
+            "pressureSinceMs": null,
+            "recoverySinceMs": 7229,
+            "lastChangeMs": 5401,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "recovery",
+            "at": 14603,
+            "mode": "auto",
+            "target": 15,
+            "autoTarget": 15,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "sustained-own-frame-pressure",
+            "sampleCount": 125,
+            "observedWindowMs": 1996,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 17,
+              "drawDurationP90Ms": 0,
+              "rafSamples": 125,
+              "drawingSamples": 25
+            },
+            "pressureSinceMs": null,
+            "recoverySinceMs": 7229,
+            "lastChangeMs": 5401,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "recovery",
+            "at": 14845,
+            "mode": "auto",
+            "target": 15,
+            "autoTarget": 15,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "sustained-own-frame-pressure",
+            "sampleCount": 125,
+            "observedWindowMs": 1997,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 17,
+              "drawDurationP90Ms": 0,
+              "rafSamples": 125,
+              "drawingSamples": 25
+            },
+            "pressureSinceMs": null,
+            "recoverySinceMs": 7229,
+            "lastChangeMs": 5401,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "recovery",
+            "at": 15086,
+            "mode": "auto",
+            "target": 15,
+            "autoTarget": 15,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "sustained-own-frame-pressure",
+            "sampleCount": 125,
+            "observedWindowMs": 1995,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 17,
+              "drawDurationP90Ms": 0,
+              "rafSamples": 125,
+              "drawingSamples": 25
+            },
+            "pressureSinceMs": null,
+            "recoverySinceMs": 7229,
+            "lastChangeMs": 5401,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          },
+          {
+            "phase": "recovery",
+            "at": 15328,
+            "mode": "auto",
+            "target": 15,
+            "autoTarget": 15,
+            "hintTarget": 30,
+            "liveInstances": 1,
+            "visible": true,
+            "hints": {
+              "hardwareConcurrency": 4,
+              "deviceMemory": null
+            },
+            "reason": "sustained-own-frame-pressure",
+            "sampleCount": 125,
+            "observedWindowMs": 1996,
+            "rejectedSamples": 0,
+            "measured": {
+              "rafGapP90Ms": 17,
+              "drawDurationP90Ms": 0,
+              "rafSamples": 125,
+              "drawingSamples": 25
+            },
+            "pressureSinceMs": null,
+            "recoverySinceMs": 7229,
+            "lastChangeMs": 5401,
+            "unavailable": {
+              "totalProcessMemoryBytes": null,
+              "gpuDurationMs": null,
+              "thermalStatus": null,
+              "externalGameFps": null
+            }
+          }
+        ],
+        "unavailable": {
+          "totalProcessMemoryBytes": null,
+          "gpuDurationMs": null,
+          "thermalStatus": null,
+          "externalGameFps": null
+        },
+        "measurement": "Actual native rAF gaps and performance.now around owned Canvas2D calls/loop only; not GPU execution time",
+        "productIntegration": false
+      },
+      "screenshot": {
+        "path": "/home/runner/work/Wut-Browser/Wut-Browser/web/test-results/runtime-adaptive-webkit/webkit-adaptive.png",
+        "sha256": "b1ce85551ff4ad963cb91340245f02c5e1ab8463b0d08922853650b8de9eabfc"
+      },
+      "assertions": 12
+    }
+  ],
+  "assertions": 122,
+  "finished": "2026-12-12T19:24:45.376Z"
+}

@@ -1,0 +1,2266 @@
+{
+  "schema": 1,
+  "started": "2026-12-12T18:24:31.578Z",
+  "scope": "Owned loopback download diagnostic only. Actual immutable product build plus clearly separate synthetic control. No browser security flags or source edits.",
+  "source": "/workspace/scratch/42faeb953c7a/Wut-Browser-web-runtime/web/dist",
+  "dist": [
+    {
+      "path": "_headers",
+      "bytes": 690,
+      "sha256": "97df66e559636eb3c711842b2ad4f65cde2003fec7e71a895e30db0914f72b3b"
+    },
+    {
+      "path": "assets/capability-worker-CSZ9B_br.js",
+      "bytes": 206,
+      "sha256": "62f89b135848726d9ea97d398b6f00e407d1bf6a741ec4d25e5955f99bcfad3a"
+    },
+    {
+      "path": "assets/diagnostics-BjpsQLWo.js",
+      "bytes": 407,
+      "sha256": "9b2785e876bebd378ac325d16cadebb75c59a4c3cc81ab5e9d798019cdc4e00a"
+    },
+    {
+      "path": "assets/library-DbDgEzgI.css",
+      "bytes": 3195,
+      "sha256": "4d6e1e73b18d99e79577c6f6a2fdbf0dc29daffd4093cb74a84dfad2872ad38c"
+    },
+    {
+      "path": "assets/library-HWyJQA_B.js",
+      "bytes": 32964,
+      "sha256": "45d8f0e2846f88021bfaf870598bcad27e5d2b6c1b230e50673c4122815d8220"
+    },
+    {
+      "path": "assets/main-JmNm8zE7.js",
+      "bytes": 72409,
+      "sha256": "c2f2613f67b0c1d5b989487c6ec96a72e9952647877c11ebcf629f13b71ad164"
+    },
+    {
+      "path": "assets/main-oJHQ7Rcs.css",
+      "bytes": 522,
+      "sha256": "19e42f5eefc73c8a6828bdd918497e868b6e7ba6cb285a3e1c2e24c9733f2cd9"
+    },
+    {
+      "path": "assets/modulepreload-polyfill-P2Xu9kJm.js",
+      "bytes": 670,
+      "sha256": "418c206484b89b68ef5f067277831e583fc9193a62aadf4de269acaaeb12a85f"
+    },
+    {
+      "path": "assets/opfs-worker-BlzTAKnr.js",
+      "bytes": 3067,
+      "sha256": "18d2bd0a02649d036bb1b57a0000a091234fb5d33bb3b97edee37fb9f149bcbf"
+    },
+    {
+      "path": "assets/panel-BMS2HD6C.css",
+      "bytes": 1274,
+      "sha256": "3740f364423277542627f10630e96ae7536c946dbfec95e1b0d5f7578feddda7"
+    },
+    {
+      "path": "assets/panel-D_Seehka.js",
+      "bytes": 23972,
+      "sha256": "f36f80b75b667b685c174aa10dde0efba47561a4adcf37170fc5a6006951d33d"
+    },
+    {
+      "path": "assets/pwa-C-hEpgHC.js",
+      "bytes": 5942,
+      "sha256": "2626e58c19fdef062a245f247d5d606ca7e388105ba5b4693542b157cebec87d"
+    },
+    {
+      "path": "assets/pwa-C48BFO3T.css",
+      "bytes": 13847,
+      "sha256": "3c183e95f7ec069e18e35d6308e52f0cd4d504550efef3a5f0b8b7e860cfb9ab"
+    },
+    {
+      "path": "assets/runtime-BzdTUWpr.css",
+      "bytes": 6082,
+      "sha256": "7764eba55e4cb1f8a32c11d4a5112ba2095612239080ca9f533eac6073f619ee"
+    },
+    {
+      "path": "assets/runtime-Coy6Rew8.js",
+      "bytes": 26835,
+      "sha256": "1c294cbe467f0ac61225df7282cae9e26f692d1da6423a287a2e5eb7d968806c"
+    },
+    {
+      "path": "assets/storage-DFtQk2Ei.js",
+      "bytes": 23353,
+      "sha256": "a7524ea267910ee3b77f522d50596b0eecbc7a9bd06767cde2c8642941e1141e"
+    },
+    {
+      "path": "diagnostics/index.html",
+      "bytes": 1446,
+      "sha256": "4a7feaa22e6c1433d1041af209f7b52f50ed0c292a9607246f01eb6aaba492a3"
+    },
+    {
+      "path": "icons/icon-192.png",
+      "bytes": 9237,
+      "sha256": "f6477296e940128706e69066a2c81d160719adda48878493b2bd859e72bec77e"
+    },
+    {
+      "path": "icons/icon-512.png",
+      "bytes": 27933,
+      "sha256": "7091854adf8c83a8a52eacfcde9b9ebd3fa01467f3cd87a54b66de1879046787"
+    },
+    {
+      "path": "icons/icon-maskable-512.png",
+      "bytes": 16946,
+      "sha256": "782869ba871ba062e3da147e1cefc84ff928f30dbf6672fbfa749cbc0e86500f"
+    },
+    {
+      "path": "icons/icon.svg",
+      "bytes": 310,
+      "sha256": "cfec182dd3b1b7bb024539a265c774ca0c975021ccc6d163aaee550c5a0f177b"
+    },
+    {
+      "path": "index.html",
+      "bytes": 1640,
+      "sha256": "7918060791648b4a478a2ddf4450e7fabbb86beb0785c42dc30683835ce72f37"
+    },
+    {
+      "path": "lab/index.html",
+      "bytes": 2037,
+      "sha256": "15784819f8ac2c933fbec320ae303ff3bf699eed560ef09581e4711a3e21d1c8"
+    },
+    {
+      "path": "lab/playground.js",
+      "bytes": 4729,
+      "sha256": "94f743d22efffabb6dcbe728d6f31652d90a7aec8c7f46d201815f5df6cb0ac9"
+    },
+    {
+      "path": "lab/style.css",
+      "bytes": 1321,
+      "sha256": "2416a7b78c1c3732e03f8499a6870e903a6773a17397449df77bc527a22f8a94"
+    },
+    {
+      "path": "manifest.webmanifest",
+      "bytes": 720,
+      "sha256": "345c8cca0e2260322c808cfc6588d2794b4757c6698f8114eae2e9a803e19579"
+    },
+    {
+      "path": "runtime/index.html",
+      "bytes": 663,
+      "sha256": "95ff3f835f8ffd1cf7a9c7c721f7d728d67dfc357cfc2770164cbad40d08ca94"
+    },
+    {
+      "path": "runtime/orbit-core.json",
+      "bytes": 320,
+      "sha256": "c22d9b9921f84d872a004dd1432b3781daafb7eb7722f87b6212490ff7864640"
+    },
+    {
+      "path": "runtime/orbit-core.wasm",
+      "bytes": 143,
+      "sha256": "aba2ac162bff4e37eb6ac38218e7bab97fe1661a2ff41081a85611a01a1d7209"
+    },
+    {
+      "path": "runtime/orbit-worker.js",
+      "bytes": 4616,
+      "sha256": "96ce8f52ca002283355d049bc5d9b9dcea3862fa4a8e58b0d1cea8113947c1c8"
+    },
+    {
+      "path": "shell-manifest.json",
+      "bytes": 3765,
+      "sha256": "d62917122eb798f487572a2d4741ef37141ffdad575791a8130bc7f7409864a3"
+    },
+    {
+      "path": "sw.js",
+      "bytes": 7426,
+      "sha256": "224fc5de81183bb2595021eaadfb6b2ccdb8b21b63c59af20f316fea0d8719e7"
+    }
+  ],
+  "engines": [
+    {
+      "engine": "chromium",
+      "version": "151.0.7922.34",
+      "cases": [
+        {
+          "name": "top-detached-async",
+          "top": true,
+          "async": true,
+          "attached": false,
+          "events": [
+            {
+              "type": "navigation",
+              "page": 1,
+              "main": true,
+              "url": "http://127.0.0.1:37369/__probe.html?async=1&attached=0&sandbox=none"
+            }
+          ],
+          "downloads": [
+            {
+              "page": 1,
+              "url": "blob:http://127.0.0.1:37369/e613bff2-84d5-4145-8817-c380b4830868",
+              "suggestedFilename": "owned-download.json",
+              "failure": null,
+              "bytes": 108,
+              "sha256": "fb611be92a9903e2c8d6dfaf920c7f0007b5cfdbc1dae1775366b860c2d862d3",
+              "value": {
+                "kind": "owned-download-diagnostic",
+                "schema": 1,
+                "nonce": "c1ee818d-226a-458e-9855-f860405a6ae0",
+                "sequence": 1
+              },
+              "path": "/workspace/scratch/42faeb953c7a/web-test-tools/research/embedded-download-diagnostic/chromium-top-detached-async-1.json"
+            }
+          ],
+          "offOrigin": [],
+          "observationMs": 90,
+          "noDownloadBeforeDeadline": false,
+          "targetUrlAfter": "http://127.0.0.1:37369/__probe.html?async=1&attached=0&sandbox=none",
+          "pagesAfter": [
+            "http://127.0.0.1:37369/__probe.html?async=1&attached=0&sandbox=none"
+          ],
+          "trace": [
+            {
+              "kind": "button",
+              "time": 111.30000000074506,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            },
+            {
+              "kind": "worker-reply",
+              "time": 123.1000000005588,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            },
+            {
+              "kind": "before-anchor-click",
+              "time": 124,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              },
+              "attached": false,
+              "download": "owned-download.json",
+              "blob": "blob:http://127.0.0.1:37369/e613bff2-84d5-4145-8817-c380b4830868",
+              "payload": "{\"kind\":\"owned-download-diagnostic\",\"schema\":1,\"nonce\":\"c1ee818d-226a-458e-9855-f860405a6ae0\",\"sequence\":1}\n"
+            },
+            {
+              "kind": "after-anchor-click",
+              "time": 124.20000000018626,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            }
+          ],
+          "statusText": "Export requested",
+          "status": "download-observed"
+        },
+        {
+          "name": "frame-unsandboxed-detached-async",
+          "sandbox": "none",
+          "async": true,
+          "attached": false,
+          "events": [
+            {
+              "type": "navigation",
+              "page": 1,
+              "main": true,
+              "url": "http://127.0.0.1:37369/__parent.html?async=1&attached=0&sandbox=none"
+            },
+            {
+              "type": "navigation",
+              "page": 1,
+              "main": false,
+              "url": "http://127.0.0.1:37369/__probe.html?async=1&attached=0"
+            }
+          ],
+          "downloads": [
+            {
+              "page": 1,
+              "url": "blob:http://127.0.0.1:37369/a9571728-4513-4838-982b-fdfadc7bf3e6",
+              "suggestedFilename": "owned-download.json",
+              "failure": null,
+              "bytes": 108,
+              "sha256": "390054f67f54edf331f159b1afb62d1a661bfef1f3aa20de5a5c5293bcdaa1c9",
+              "value": {
+                "kind": "owned-download-diagnostic",
+                "schema": 1,
+                "nonce": "4a97de27-196b-4d87-863a-e149d9a9c125",
+                "sequence": 1
+              },
+              "path": "/workspace/scratch/42faeb953c7a/web-test-tools/research/embedded-download-diagnostic/chromium-frame-unsandboxed-detached-async-1.json"
+            }
+          ],
+          "offOrigin": [],
+          "observationMs": 122,
+          "noDownloadBeforeDeadline": false,
+          "targetUrlAfter": "http://127.0.0.1:37369/__probe.html?async=1&attached=0",
+          "pagesAfter": [
+            "http://127.0.0.1:37369/__parent.html?async=1&attached=0&sandbox=none"
+          ],
+          "trace": [
+            {
+              "kind": "button",
+              "time": 138,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            },
+            {
+              "kind": "worker-reply",
+              "time": 148.29999999981374,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            },
+            {
+              "kind": "before-anchor-click",
+              "time": 149.1000000005588,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              },
+              "attached": false,
+              "download": "owned-download.json",
+              "blob": "blob:http://127.0.0.1:37369/a9571728-4513-4838-982b-fdfadc7bf3e6",
+              "payload": "{\"kind\":\"owned-download-diagnostic\",\"schema\":1,\"nonce\":\"4a97de27-196b-4d87-863a-e149d9a9c125\",\"sequence\":1}\n"
+            },
+            {
+              "kind": "after-anchor-click",
+              "time": 149.20000000018626,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            }
+          ],
+          "statusText": "Export requested",
+          "status": "download-observed"
+        },
+        {
+          "name": "frame-current-detached-async",
+          "sandbox": "allow-scripts allow-same-origin allow-downloads allow-modals",
+          "async": true,
+          "attached": false,
+          "events": [
+            {
+              "type": "navigation",
+              "page": 1,
+              "main": true,
+              "url": "http://127.0.0.1:37369/__parent.html?async=1&attached=0&sandbox=allow-scripts+allow-same-origin+allow-downloads+allow-modals"
+            },
+            {
+              "type": "navigation",
+              "page": 1,
+              "main": false,
+              "url": "http://127.0.0.1:37369/__probe.html?async=1&attached=0"
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "warning",
+              "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."
+            }
+          ],
+          "downloads": [
+            {
+              "page": 1,
+              "url": "blob:http://127.0.0.1:37369/7021fa1d-b464-4ebb-81eb-31afa87762d6",
+              "suggestedFilename": "owned-download.json",
+              "failure": null,
+              "bytes": 108,
+              "sha256": "6300e5c131777ceb3128cd6e1b0d070c9f9cc5dd8705e22462593a6ad54ba7ff",
+              "value": {
+                "kind": "owned-download-diagnostic",
+                "schema": 1,
+                "nonce": "6ac425f2-4f9d-45c1-abeb-693059e8ca70",
+                "sequence": 1
+              },
+              "path": "/workspace/scratch/42faeb953c7a/web-test-tools/research/embedded-download-diagnostic/chromium-frame-current-detached-async-1.json"
+            }
+          ],
+          "offOrigin": [],
+          "observationMs": 104,
+          "noDownloadBeforeDeadline": false,
+          "targetUrlAfter": "http://127.0.0.1:37369/__probe.html?async=1&attached=0",
+          "pagesAfter": [
+            "http://127.0.0.1:37369/__parent.html?async=1&attached=0&sandbox=allow-scripts+allow-same-origin+allow-downloads+allow-modals"
+          ],
+          "trace": [
+            {
+              "kind": "button",
+              "time": 98.79999999981374,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            },
+            {
+              "kind": "worker-reply",
+              "time": 106,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            },
+            {
+              "kind": "before-anchor-click",
+              "time": 106.90000000037253,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              },
+              "attached": false,
+              "download": "owned-download.json",
+              "blob": "blob:http://127.0.0.1:37369/7021fa1d-b464-4ebb-81eb-31afa87762d6",
+              "payload": "{\"kind\":\"owned-download-diagnostic\",\"schema\":1,\"nonce\":\"6ac425f2-4f9d-45c1-abeb-693059e8ca70\",\"sequence\":1}\n"
+            },
+            {
+              "kind": "after-anchor-click",
+              "time": 107.1000000005588,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            }
+          ],
+          "statusText": "Export requested",
+          "status": "download-observed"
+        },
+        {
+          "name": "frame-current-attached-async",
+          "sandbox": "allow-scripts allow-same-origin allow-downloads allow-modals",
+          "async": true,
+          "attached": true,
+          "events": [
+            {
+              "type": "navigation",
+              "page": 1,
+              "main": true,
+              "url": "http://127.0.0.1:37369/__parent.html?async=1&attached=1&sandbox=allow-scripts+allow-same-origin+allow-downloads+allow-modals"
+            },
+            {
+              "type": "navigation",
+              "page": 1,
+              "main": false,
+              "url": "http://127.0.0.1:37369/__probe.html?async=1&attached=1"
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "warning",
+              "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."
+            }
+          ],
+          "downloads": [
+            {
+              "page": 1,
+              "url": "blob:http://127.0.0.1:37369/d056b06e-c7cd-43df-8c02-d68dc0720697",
+              "suggestedFilename": "owned-download.json",
+              "failure": null,
+              "bytes": 108,
+              "sha256": "3f999e29539cf12f8347185b04b6e0c7a691f5e89267679d8350cc95befcd5d0",
+              "value": {
+                "kind": "owned-download-diagnostic",
+                "schema": 1,
+                "nonce": "0bb69d3c-1820-4fe1-b6e5-f73561dc6d14",
+                "sequence": 1
+              },
+              "path": "/workspace/scratch/42faeb953c7a/web-test-tools/research/embedded-download-diagnostic/chromium-frame-current-attached-async-1.json"
+            }
+          ],
+          "offOrigin": [],
+          "observationMs": 103,
+          "noDownloadBeforeDeadline": false,
+          "targetUrlAfter": "http://127.0.0.1:37369/__probe.html?async=1&attached=1",
+          "pagesAfter": [
+            "http://127.0.0.1:37369/__parent.html?async=1&attached=1&sandbox=allow-scripts+allow-same-origin+allow-downloads+allow-modals"
+          ],
+          "trace": [
+            {
+              "kind": "button",
+              "time": 99.3999999994412,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            },
+            {
+              "kind": "worker-reply",
+              "time": 114,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            },
+            {
+              "kind": "before-anchor-click",
+              "time": 114.8999999994412,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              },
+              "attached": true,
+              "download": "owned-download.json",
+              "blob": "blob:http://127.0.0.1:37369/d056b06e-c7cd-43df-8c02-d68dc0720697",
+              "payload": "{\"kind\":\"owned-download-diagnostic\",\"schema\":1,\"nonce\":\"0bb69d3c-1820-4fe1-b6e5-f73561dc6d14\",\"sequence\":1}\n"
+            },
+            {
+              "kind": "after-anchor-click",
+              "time": 115,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            }
+          ],
+          "statusText": "Export requested",
+          "status": "download-observed"
+        },
+        {
+          "name": "frame-current-detached-sync",
+          "sandbox": "allow-scripts allow-same-origin allow-downloads allow-modals",
+          "async": false,
+          "attached": false,
+          "events": [
+            {
+              "type": "navigation",
+              "page": 1,
+              "main": true,
+              "url": "http://127.0.0.1:37369/__parent.html?async=0&attached=0&sandbox=allow-scripts+allow-same-origin+allow-downloads+allow-modals"
+            },
+            {
+              "type": "navigation",
+              "page": 1,
+              "main": false,
+              "url": "http://127.0.0.1:37369/__probe.html?async=0&attached=0"
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "warning",
+              "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."
+            }
+          ],
+          "downloads": [
+            {
+              "page": 1,
+              "url": "blob:http://127.0.0.1:37369/5e17c176-60c9-4b3f-97c7-4764d1c722e1",
+              "suggestedFilename": "owned-download.json",
+              "failure": null,
+              "bytes": 108,
+              "sha256": "9fdcd31b4fba1dcb76009066f209ae47b2e749c07c929ec73a2ec596c705472f",
+              "value": {
+                "kind": "owned-download-diagnostic",
+                "schema": 1,
+                "nonce": "4153ed5c-8015-488a-a4d3-acaa5c8a3042",
+                "sequence": 1
+              },
+              "path": "/workspace/scratch/42faeb953c7a/web-test-tools/research/embedded-download-diagnostic/chromium-frame-current-detached-sync-1.json"
+            }
+          ],
+          "offOrigin": [],
+          "observationMs": 104,
+          "noDownloadBeforeDeadline": false,
+          "targetUrlAfter": "http://127.0.0.1:37369/__probe.html?async=0&attached=0",
+          "pagesAfter": [
+            "http://127.0.0.1:37369/__parent.html?async=0&attached=0&sandbox=allow-scripts+allow-same-origin+allow-downloads+allow-modals"
+          ],
+          "trace": [
+            {
+              "kind": "button",
+              "time": 140.09999999962747,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            },
+            {
+              "kind": "before-anchor-click",
+              "time": 140.79999999981374,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              },
+              "attached": false,
+              "download": "owned-download.json",
+              "blob": "blob:http://127.0.0.1:37369/5e17c176-60c9-4b3f-97c7-4764d1c722e1",
+              "payload": "{\"kind\":\"owned-download-diagnostic\",\"schema\":1,\"nonce\":\"4153ed5c-8015-488a-a4d3-acaa5c8a3042\",\"sequence\":1}\n"
+            },
+            {
+              "kind": "after-anchor-click",
+              "time": 140.8999999994412,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            }
+          ],
+          "statusText": "Export requested",
+          "status": "download-observed"
+        },
+        {
+          "name": "frame-popups-attached-async",
+          "sandbox": "allow-scripts allow-same-origin allow-downloads allow-modals allow-popups",
+          "async": true,
+          "attached": true,
+          "events": [
+            {
+              "type": "navigation",
+              "page": 1,
+              "main": true,
+              "url": "http://127.0.0.1:37369/__parent.html?async=1&attached=1&sandbox=allow-scripts+allow-same-origin+allow-downloads+allow-modals+allow-popups"
+            },
+            {
+              "type": "navigation",
+              "page": 1,
+              "main": false,
+              "url": "http://127.0.0.1:37369/__probe.html?async=1&attached=1"
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "warning",
+              "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."
+            }
+          ],
+          "downloads": [
+            {
+              "page": 1,
+              "url": "blob:http://127.0.0.1:37369/158fe22a-2940-4756-9e86-c9dc1962908e",
+              "suggestedFilename": "owned-download.json",
+              "failure": null,
+              "bytes": 108,
+              "sha256": "068e53ba43f8632f020326ba2ffe8d2936eb3f22e220379d4685ffe0f6003299",
+              "value": {
+                "kind": "owned-download-diagnostic",
+                "schema": 1,
+                "nonce": "188fdd38-498a-4e09-aa8a-227fefe98884",
+                "sequence": 1
+              },
+              "path": "/workspace/scratch/42faeb953c7a/web-test-tools/research/embedded-download-diagnostic/chromium-frame-popups-attached-async-1.json"
+            }
+          ],
+          "offOrigin": [],
+          "observationMs": 111,
+          "noDownloadBeforeDeadline": false,
+          "targetUrlAfter": "http://127.0.0.1:37369/__probe.html?async=1&attached=1",
+          "pagesAfter": [
+            "http://127.0.0.1:37369/__parent.html?async=1&attached=1&sandbox=allow-scripts+allow-same-origin+allow-downloads+allow-modals+allow-popups"
+          ],
+          "trace": [
+            {
+              "kind": "button",
+              "time": 102,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            },
+            {
+              "kind": "worker-reply",
+              "time": 115.20000000018626,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            },
+            {
+              "kind": "before-anchor-click",
+              "time": 116.1000000005588,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              },
+              "attached": true,
+              "download": "owned-download.json",
+              "blob": "blob:http://127.0.0.1:37369/158fe22a-2940-4756-9e86-c9dc1962908e",
+              "payload": "{\"kind\":\"owned-download-diagnostic\",\"schema\":1,\"nonce\":\"188fdd38-498a-4e09-aa8a-227fefe98884\",\"sequence\":1}\n"
+            },
+            {
+              "kind": "after-anchor-click",
+              "time": 116.40000000037253,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            }
+          ],
+          "statusText": "Export requested",
+          "status": "download-observed"
+        },
+        {
+          "name": "product-top",
+          "product": true,
+          "top": true,
+          "events": [
+            {
+              "type": "navigation",
+              "page": 1,
+              "main": true,
+              "url": "http://127.0.0.1:37369/runtime/?lang=en"
+            }
+          ],
+          "downloads": [
+            {
+              "page": 1,
+              "url": "blob:http://127.0.0.1:37369/a7cec932-4545-4a75-add1-766b63e7d803",
+              "suggestedFilename": "wut-orbit-1-save.json",
+              "failure": null,
+              "bytes": 190,
+              "sha256": "98cc37bae80edbd34660fa08ae5fbbc434e7b51374d7d655d3f6b19449b34b63",
+              "value": {
+                "schema": 1,
+                "runtime": "wut-orbit-v1",
+                "x": 0.34898100000000004,
+                "y": 0.482987,
+                "vx": 0.19,
+                "vy": 0.13,
+                "score": 0,
+                "misses": 0,
+                "elapsedSeconds": 0.09990000000000002
+              },
+              "path": "/workspace/scratch/42faeb953c7a/web-test-tools/research/embedded-download-diagnostic/chromium-product-top-1.json"
+            }
+          ],
+          "offOrigin": [],
+          "workerIds": [
+            "e4691642-5147-4a82-9aa7-db50e38eabe0"
+          ],
+          "observationMs": 61,
+          "noDownloadBeforeDeadline": false,
+          "targetUrlAfter": "http://127.0.0.1:37369/runtime/?lang=en",
+          "pagesAfter": [
+            "http://127.0.0.1:37369/runtime/?lang=en"
+          ],
+          "trace": null,
+          "statusText": "Save prepared for download. The browser determines where it is stored.",
+          "status": "download-observed"
+        },
+        {
+          "name": "product-frame",
+          "product": true,
+          "top": false,
+          "events": [
+            {
+              "type": "navigation",
+              "page": 1,
+              "main": true,
+              "url": "http://127.0.0.1:37369/"
+            },
+            {
+              "type": "navigation",
+              "page": 1,
+              "main": false,
+              "url": "http://127.0.0.1:37369/runtime/?lang=en&embedded=1"
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "warning",
+              "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."
+            }
+          ],
+          "downloads": [
+            {
+              "page": 1,
+              "url": "blob:http://127.0.0.1:37369/1188e162-a639-4433-be82-cc9d821c7d9f",
+              "suggestedFilename": "wut-orbit-1-save.json",
+              "failure": null,
+              "bytes": 171,
+              "sha256": "e59da24457be65acc42eaf2636a4d2d160a922fd8f196740d58a3fd5772b657e",
+              "value": {
+                "schema": 1,
+                "runtime": "wut-orbit-v1",
+                "x": 0.34900000000000003,
+                "y": 0.483,
+                "vx": 0.19,
+                "vy": 0.13,
+                "score": 0,
+                "misses": 0,
+                "elapsedSeconds": 0.1
+              },
+              "path": "/workspace/scratch/42faeb953c7a/web-test-tools/research/embedded-download-diagnostic/chromium-product-frame-1.json"
+            }
+          ],
+          "offOrigin": [],
+          "actualSandbox": "allow-scripts allow-same-origin allow-downloads allow-modals",
+          "workerIds": [
+            "a9a9f773-9f5c-4ee6-8ba2-c15f06762620"
+          ],
+          "observationMs": 77,
+          "noDownloadBeforeDeadline": false,
+          "targetUrlAfter": "http://127.0.0.1:37369/runtime/?lang=en&embedded=1",
+          "pagesAfter": [
+            "http://127.0.0.1:37369/"
+          ],
+          "trace": null,
+          "statusText": "Save prepared for download. The browser determines where it is stored.",
+          "status": "download-observed"
+        }
+      ]
+    },
+    {
+      "engine": "firefox",
+      "version": "153.0",
+      "cases": [
+        {
+          "name": "top-detached-async",
+          "top": true,
+          "async": true,
+          "attached": false,
+          "events": [
+            {
+              "type": "navigation",
+              "page": 1,
+              "main": true,
+              "url": "http://127.0.0.1:37369/__probe.html?async=1&attached=0&sandbox=none"
+            }
+          ],
+          "downloads": [
+            {
+              "page": 1,
+              "url": "blob:http://127.0.0.1:37369/f1552c90-b8dc-454d-9723-d4518431031a",
+              "suggestedFilename": "owned-download.json",
+              "failure": null,
+              "bytes": 108,
+              "sha256": "35223d8b87a81c85680481622418a3b6df26eed60b68246816c503526f664e2b",
+              "value": {
+                "kind": "owned-download-diagnostic",
+                "schema": 1,
+                "nonce": "1ca5ca88-bbcf-497b-a0f8-f63e550f2418",
+                "sequence": 1
+              },
+              "path": "/workspace/scratch/42faeb953c7a/web-test-tools/research/embedded-download-diagnostic/firefox-top-detached-async-1.json"
+            }
+          ],
+          "offOrigin": [],
+          "observationMs": 169,
+          "noDownloadBeforeDeadline": false,
+          "targetUrlAfter": "http://127.0.0.1:37369/__probe.html?async=1&attached=0&sandbox=none",
+          "pagesAfter": [
+            "http://127.0.0.1:37369/__probe.html?async=1&attached=0&sandbox=none"
+          ],
+          "trace": [
+            {
+              "kind": "button",
+              "time": 485,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            },
+            {
+              "kind": "worker-reply",
+              "time": 505,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            },
+            {
+              "kind": "before-anchor-click",
+              "time": 505,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              },
+              "attached": false,
+              "download": "owned-download.json",
+              "blob": "blob:http://127.0.0.1:37369/f1552c90-b8dc-454d-9723-d4518431031a",
+              "payload": "{\"kind\":\"owned-download-diagnostic\",\"schema\":1,\"nonce\":\"1ca5ca88-bbcf-497b-a0f8-f63e550f2418\",\"sequence\":1}\n"
+            },
+            {
+              "kind": "after-anchor-click",
+              "time": 508,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            }
+          ],
+          "statusText": "Export requested",
+          "status": "download-observed"
+        },
+        {
+          "name": "frame-unsandboxed-detached-async",
+          "sandbox": "none",
+          "async": true,
+          "attached": false,
+          "events": [
+            {
+              "type": "navigation",
+              "page": 1,
+              "main": true,
+              "url": "http://127.0.0.1:37369/__parent.html?async=1&attached=0&sandbox=none"
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "warning",
+              "text": "[JavaScript Warning: \"Content-Security-Policy: Ignoring ‘x-frame-options’ because of ‘frame-ancestors’ directive.\"]"
+            },
+            {
+              "type": "navigation",
+              "page": 1,
+              "main": false,
+              "url": "http://127.0.0.1:37369/__probe.html?async=1&attached=0"
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "error",
+              "text": "[JavaScript Error: \"Content-Security-Policy: The page’s settings blocked the loading of a resource (frame-src) at blob:http://127.0.0.1:37369/8f55b7d1-a835-4614-88ae-255cffad9dba because it violates the following directive: “frame-src 'self' https:”\" {file: \"http://127.0.0.1:37369/__parent.html?async=1&attached=0&sandbox=none\" line: 0}]"
+            }
+          ],
+          "downloads": [],
+          "offOrigin": [],
+          "observationMs": 3627,
+          "noDownloadBeforeDeadline": true,
+          "targetUrlAfter": "http://127.0.0.1:37369/__probe.html?async=1&attached=0",
+          "pagesAfter": [
+            "http://127.0.0.1:37369/__parent.html?async=1&attached=0&sandbox=none"
+          ],
+          "trace": [
+            {
+              "kind": "button",
+              "time": 168,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            },
+            {
+              "kind": "worker-reply",
+              "time": 181,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            },
+            {
+              "kind": "before-anchor-click",
+              "time": 181,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              },
+              "attached": false,
+              "download": "owned-download.json",
+              "blob": "blob:http://127.0.0.1:37369/8f55b7d1-a835-4614-88ae-255cffad9dba",
+              "payload": "{\"kind\":\"owned-download-diagnostic\",\"schema\":1,\"nonce\":\"99686ede-da15-4be5-b66e-529e5adcdb34\",\"sequence\":1}\n"
+            },
+            {
+              "kind": "after-anchor-click",
+              "time": 184,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            }
+          ],
+          "statusText": "Export requested",
+          "status": "no-download-observed"
+        },
+        {
+          "name": "frame-current-detached-async",
+          "sandbox": "allow-scripts allow-same-origin allow-downloads allow-modals",
+          "async": true,
+          "attached": false,
+          "events": [
+            {
+              "type": "navigation",
+              "page": 1,
+              "main": true,
+              "url": "http://127.0.0.1:37369/__parent.html?async=1&attached=0&sandbox=allow-scripts+allow-same-origin+allow-downloads+allow-modals"
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "warning",
+              "text": "[JavaScript Warning: \"Content-Security-Policy: Ignoring ‘x-frame-options’ because of ‘frame-ancestors’ directive.\"]"
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "warning",
+              "text": "[JavaScript Warning: \"An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can remove its sandboxing.\" {file: \"http://127.0.0.1:37369/__parent.html?async=1&attached=0&sandbox=allow-scripts+allow-same-origin+allow-downloads+allow-modals\" line: 0}]"
+            },
+            {
+              "type": "navigation",
+              "page": 1,
+              "main": false,
+              "url": "http://127.0.0.1:37369/__probe.html?async=1&attached=0"
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "error",
+              "text": "[JavaScript Error: \"Content-Security-Policy: The page’s settings blocked the loading of a resource (frame-src) at blob:http://127.0.0.1:37369/5830d3dc-a0ea-4c93-95e6-bfa5af4672a1 because it violates the following directive: “frame-src 'self' https:”\" {file: \"http://127.0.0.1:37369/__parent.html?async=1&attached=0&sandbox=allow-scripts+allow-same-origin+allow-downloads+allow-modals\" line: 0}]"
+            }
+          ],
+          "downloads": [],
+          "offOrigin": [],
+          "observationMs": 3679,
+          "noDownloadBeforeDeadline": true,
+          "targetUrlAfter": "http://127.0.0.1:37369/__probe.html?async=1&attached=0",
+          "pagesAfter": [
+            "http://127.0.0.1:37369/__parent.html?async=1&attached=0&sandbox=allow-scripts+allow-same-origin+allow-downloads+allow-modals"
+          ],
+          "trace": [
+            {
+              "kind": "button",
+              "time": 218,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            },
+            {
+              "kind": "worker-reply",
+              "time": 234,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            },
+            {
+              "kind": "before-anchor-click",
+              "time": 234,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              },
+              "attached": false,
+              "download": "owned-download.json",
+              "blob": "blob:http://127.0.0.1:37369/5830d3dc-a0ea-4c93-95e6-bfa5af4672a1",
+              "payload": "{\"kind\":\"owned-download-diagnostic\",\"schema\":1,\"nonce\":\"9fea61db-8469-4fa4-8e7a-96a53862ca1b\",\"sequence\":1}\n"
+            },
+            {
+              "kind": "after-anchor-click",
+              "time": 237,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            }
+          ],
+          "statusText": "Export requested",
+          "status": "no-download-observed"
+        },
+        {
+          "name": "frame-current-attached-async",
+          "sandbox": "allow-scripts allow-same-origin allow-downloads allow-modals",
+          "async": true,
+          "attached": true,
+          "events": [
+            {
+              "type": "navigation",
+              "page": 1,
+              "main": true,
+              "url": "http://127.0.0.1:37369/__parent.html?async=1&attached=1&sandbox=allow-scripts+allow-same-origin+allow-downloads+allow-modals"
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "warning",
+              "text": "[JavaScript Warning: \"Content-Security-Policy: Ignoring ‘x-frame-options’ because of ‘frame-ancestors’ directive.\"]"
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "warning",
+              "text": "[JavaScript Warning: \"An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can remove its sandboxing.\" {file: \"http://127.0.0.1:37369/__parent.html?async=1&attached=1&sandbox=allow-scripts+allow-same-origin+allow-downloads+allow-modals\" line: 0}]"
+            },
+            {
+              "type": "navigation",
+              "page": 1,
+              "main": false,
+              "url": "http://127.0.0.1:37369/__probe.html?async=1&attached=1"
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "error",
+              "text": "[JavaScript Error: \"Content-Security-Policy: The page’s settings blocked the loading of a resource (frame-src) at blob:http://127.0.0.1:37369/b7f4588c-8b03-484f-85ad-31ae5283ee34 because it violates the following directive: “frame-src 'self' https:”\" {file: \"http://127.0.0.1:37369/__parent.html?async=1&attached=1&sandbox=allow-scripts+allow-same-origin+allow-downloads+allow-modals\" line: 0}]"
+            }
+          ],
+          "downloads": [],
+          "offOrigin": [],
+          "observationMs": 3643,
+          "noDownloadBeforeDeadline": true,
+          "targetUrlAfter": "http://127.0.0.1:37369/__probe.html?async=1&attached=1",
+          "pagesAfter": [
+            "http://127.0.0.1:37369/__parent.html?async=1&attached=1&sandbox=allow-scripts+allow-same-origin+allow-downloads+allow-modals"
+          ],
+          "trace": [
+            {
+              "kind": "button",
+              "time": 174,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            },
+            {
+              "kind": "worker-reply",
+              "time": 189,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            },
+            {
+              "kind": "before-anchor-click",
+              "time": 189,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              },
+              "attached": true,
+              "download": "owned-download.json",
+              "blob": "blob:http://127.0.0.1:37369/b7f4588c-8b03-484f-85ad-31ae5283ee34",
+              "payload": "{\"kind\":\"owned-download-diagnostic\",\"schema\":1,\"nonce\":\"44c6ddfa-33a4-4132-8e80-e1018e898ad9\",\"sequence\":1}\n"
+            },
+            {
+              "kind": "after-anchor-click",
+              "time": 193,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            }
+          ],
+          "statusText": "Export requested",
+          "status": "no-download-observed"
+        },
+        {
+          "name": "frame-current-detached-sync",
+          "sandbox": "allow-scripts allow-same-origin allow-downloads allow-modals",
+          "async": false,
+          "attached": false,
+          "events": [
+            {
+              "type": "navigation",
+              "page": 1,
+              "main": true,
+              "url": "http://127.0.0.1:37369/__parent.html?async=0&attached=0&sandbox=allow-scripts+allow-same-origin+allow-downloads+allow-modals"
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "warning",
+              "text": "[JavaScript Warning: \"Content-Security-Policy: Ignoring ‘x-frame-options’ because of ‘frame-ancestors’ directive.\"]"
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "warning",
+              "text": "[JavaScript Warning: \"An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can remove its sandboxing.\" {file: \"http://127.0.0.1:37369/__parent.html?async=0&attached=0&sandbox=allow-scripts+allow-same-origin+allow-downloads+allow-modals\" line: 0}]"
+            },
+            {
+              "type": "navigation",
+              "page": 1,
+              "main": false,
+              "url": "http://127.0.0.1:37369/__probe.html?async=0&attached=0"
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "error",
+              "text": "[JavaScript Error: \"Content-Security-Policy: The page’s settings blocked the loading of a resource (frame-src) at blob:http://127.0.0.1:37369/09cc801a-094c-4014-a30a-90440d60cf43 because it violates the following directive: “frame-src 'self' https:”\" {file: \"http://127.0.0.1:37369/__parent.html?async=0&attached=0&sandbox=allow-scripts+allow-same-origin+allow-downloads+allow-modals\" line: 0}]"
+            }
+          ],
+          "downloads": [],
+          "offOrigin": [],
+          "observationMs": 3664,
+          "noDownloadBeforeDeadline": true,
+          "targetUrlAfter": "http://127.0.0.1:37369/__probe.html?async=0&attached=0",
+          "pagesAfter": [
+            "http://127.0.0.1:37369/__parent.html?async=0&attached=0&sandbox=allow-scripts+allow-same-origin+allow-downloads+allow-modals"
+          ],
+          "trace": [
+            {
+              "kind": "button",
+              "time": 214,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            },
+            {
+              "kind": "before-anchor-click",
+              "time": 214,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              },
+              "attached": false,
+              "download": "owned-download.json",
+              "blob": "blob:http://127.0.0.1:37369/09cc801a-094c-4014-a30a-90440d60cf43",
+              "payload": "{\"kind\":\"owned-download-diagnostic\",\"schema\":1,\"nonce\":\"3b6be22c-d62b-4533-b676-475eb4e72ac1\",\"sequence\":1}\n"
+            },
+            {
+              "kind": "after-anchor-click",
+              "time": 218,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            }
+          ],
+          "statusText": "Export requested",
+          "status": "no-download-observed"
+        },
+        {
+          "name": "frame-popups-attached-async",
+          "sandbox": "allow-scripts allow-same-origin allow-downloads allow-modals allow-popups",
+          "async": true,
+          "attached": true,
+          "events": [
+            {
+              "type": "navigation",
+              "page": 1,
+              "main": true,
+              "url": "http://127.0.0.1:37369/__parent.html?async=1&attached=1&sandbox=allow-scripts+allow-same-origin+allow-downloads+allow-modals+allow-popups"
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "warning",
+              "text": "[JavaScript Warning: \"Content-Security-Policy: Ignoring ‘x-frame-options’ because of ‘frame-ancestors’ directive.\"]"
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "warning",
+              "text": "[JavaScript Warning: \"An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can remove its sandboxing.\" {file: \"http://127.0.0.1:37369/__parent.html?async=1&attached=1&sandbox=allow-scripts+allow-same-origin+allow-downloads+allow-modals+allow-popups\" line: 0}]"
+            },
+            {
+              "type": "navigation",
+              "page": 1,
+              "main": false,
+              "url": "http://127.0.0.1:37369/__probe.html?async=1&attached=1"
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "error",
+              "text": "[JavaScript Error: \"Content-Security-Policy: The page’s settings blocked the loading of a resource (frame-src) at blob:http://127.0.0.1:37369/ae7cd55e-17a0-49dd-b699-195038387202 because it violates the following directive: “frame-src 'self' https:”\" {file: \"http://127.0.0.1:37369/__parent.html?async=1&attached=1&sandbox=allow-scripts+allow-same-origin+allow-downloads+allow-modals+allow-popups\" line: 0}]"
+            }
+          ],
+          "downloads": [],
+          "offOrigin": [],
+          "observationMs": 3645,
+          "noDownloadBeforeDeadline": true,
+          "targetUrlAfter": "http://127.0.0.1:37369/__probe.html?async=1&attached=1",
+          "pagesAfter": [
+            "http://127.0.0.1:37369/__parent.html?async=1&attached=1&sandbox=allow-scripts+allow-same-origin+allow-downloads+allow-modals+allow-popups"
+          ],
+          "trace": [
+            {
+              "kind": "button",
+              "time": 160,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            },
+            {
+              "kind": "worker-reply",
+              "time": 186,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            },
+            {
+              "kind": "before-anchor-click",
+              "time": 186,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              },
+              "attached": true,
+              "download": "owned-download.json",
+              "blob": "blob:http://127.0.0.1:37369/ae7cd55e-17a0-49dd-b699-195038387202",
+              "payload": "{\"kind\":\"owned-download-diagnostic\",\"schema\":1,\"nonce\":\"1a11feb4-6795-47c7-b652-80dab6cadb03\",\"sequence\":1}\n"
+            },
+            {
+              "kind": "after-anchor-click",
+              "time": 190,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            }
+          ],
+          "statusText": "Export requested",
+          "status": "no-download-observed"
+        },
+        {
+          "name": "product-top",
+          "product": true,
+          "top": true,
+          "events": [
+            {
+              "type": "navigation",
+              "page": 1,
+              "main": true,
+              "url": "http://127.0.0.1:37369/runtime/?lang=en"
+            }
+          ],
+          "downloads": [
+            {
+              "page": 1,
+              "url": "blob:http://127.0.0.1:37369/c14c8587-8023-45a4-b299-898ca1608935",
+              "suggestedFilename": "wut-orbit-1-save.json",
+              "failure": null,
+              "bytes": 189,
+              "sha256": "160e84fac30dd8da197386e67405885bd47e49d2cffa1ebeb3b52da08e16fe0d",
+              "value": {
+                "schema": 1,
+                "runtime": "wut-orbit-v1",
+                "x": 0.34897340000000004,
+                "y": 0.48298179999999996,
+                "vx": 0.19,
+                "vy": 0.13,
+                "score": 0,
+                "misses": 0,
+                "elapsedSeconds": 0.09986
+              },
+              "path": "/workspace/scratch/42faeb953c7a/web-test-tools/research/embedded-download-diagnostic/firefox-product-top-1.json"
+            }
+          ],
+          "offOrigin": [],
+          "workerIds": [
+            "7d1dd9de-91ba-458a-aaff-6d5ca326ae22"
+          ],
+          "observationMs": 64,
+          "noDownloadBeforeDeadline": false,
+          "targetUrlAfter": "http://127.0.0.1:37369/runtime/?lang=en",
+          "pagesAfter": [
+            "http://127.0.0.1:37369/runtime/?lang=en"
+          ],
+          "trace": null,
+          "statusText": "Save prepared for download. The browser determines where it is stored.",
+          "status": "download-observed"
+        },
+        {
+          "name": "product-frame",
+          "product": true,
+          "top": false,
+          "events": [
+            {
+              "type": "navigation",
+              "page": 1,
+              "main": true,
+              "url": "http://127.0.0.1:37369/"
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "warning",
+              "text": "[JavaScript Warning: \"Feature Policy: Skipping unsupported feature name “autoplay”.\" {file: \"http://127.0.0.1:37369/assets/main-JmNm8zE7.js\" line: 45}]"
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "warning",
+              "text": "[JavaScript Warning: \"Feature Policy: Skipping unsupported feature name “autoplay”.\" {file: \"http://127.0.0.1:37369/assets/main-JmNm8zE7.js\" line: 45}]"
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "warning",
+              "text": "[JavaScript Warning: \"Feature Policy: Skipping unsupported feature name “autoplay”.\" {file: \"http://127.0.0.1:37369/assets/main-JmNm8zE7.js\" line: 45}]"
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "warning",
+              "text": "[JavaScript Warning: \"Content-Security-Policy: Ignoring ‘x-frame-options’ because of ‘frame-ancestors’ directive.\"]"
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "warning",
+              "text": "[JavaScript Warning: \"An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can remove its sandboxing.\" {file: \"http://127.0.0.1:37369/\" line: 0}]"
+            },
+            {
+              "type": "navigation",
+              "page": 1,
+              "main": false,
+              "url": "http://127.0.0.1:37369/runtime/?lang=en&embedded=1"
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "error",
+              "text": "[JavaScript Error: \"Content-Security-Policy: The page’s settings blocked the loading of a resource (frame-src) at blob:http://127.0.0.1:37369/9a1b97d4-8e5f-4442-9bf3-6fff84a6e19b because it violates the following directive: “frame-src 'self' https:”\" {file: \"http://127.0.0.1:37369/\" line: 0}]"
+            }
+          ],
+          "downloads": [],
+          "offOrigin": [],
+          "actualSandbox": "allow-scripts allow-same-origin allow-downloads allow-modals",
+          "workerIds": [
+            "bc42d0e3-eb7b-413c-ac40-ef834ffefa02"
+          ],
+          "observationMs": 3568,
+          "noDownloadBeforeDeadline": true,
+          "targetUrlAfter": "http://127.0.0.1:37369/runtime/?lang=en&embedded=1",
+          "pagesAfter": [
+            "http://127.0.0.1:37369/"
+          ],
+          "trace": null,
+          "statusText": "Save prepared for download. The browser determines where it is stored.",
+          "status": "no-download-observed"
+        }
+      ]
+    },
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "cases": [
+        {
+          "name": "top-detached-async",
+          "top": true,
+          "async": true,
+          "attached": false,
+          "events": [
+            {
+              "type": "navigation",
+              "page": 1,
+              "main": true,
+              "url": "http://127.0.0.1:37369/__probe.html?async=1&attached=0&sandbox=none"
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "error",
+              "text": "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy."
+            }
+          ],
+          "downloads": [
+            {
+              "page": 1,
+              "url": "blob:http://127.0.0.1:37369/7f196ef1-0099-4925-b02c-f64dd063d4af",
+              "suggestedFilename": "owned-download.json",
+              "failure": null,
+              "bytes": 108,
+              "sha256": "e636114ebddef625ca99544d44e332291074176fdcc4a87dd6dc0a9c9b19915b",
+              "value": {
+                "kind": "owned-download-diagnostic",
+                "schema": 1,
+                "nonce": "72056162-7b1b-4eb2-a5a7-5149cf78ea7d",
+                "sequence": 1
+              },
+              "path": "/workspace/scratch/42faeb953c7a/web-test-tools/research/embedded-download-diagnostic/webkit-top-detached-async-1.json"
+            }
+          ],
+          "offOrigin": [],
+          "observationMs": 93,
+          "noDownloadBeforeDeadline": false,
+          "targetUrlAfter": "http://127.0.0.1:37369/__probe.html?async=1&attached=0&sandbox=none",
+          "pagesAfter": [
+            "http://127.0.0.1:37369/__probe.html?async=1&attached=0&sandbox=none"
+          ],
+          "trace": [
+            {
+              "kind": "button",
+              "time": 89,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            },
+            {
+              "kind": "worker-reply",
+              "time": 95,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            },
+            {
+              "kind": "before-anchor-click",
+              "time": 95,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              },
+              "attached": false,
+              "download": "owned-download.json",
+              "blob": "blob:http://127.0.0.1:37369/7f196ef1-0099-4925-b02c-f64dd063d4af",
+              "payload": "{\"kind\":\"owned-download-diagnostic\",\"schema\":1,\"nonce\":\"72056162-7b1b-4eb2-a5a7-5149cf78ea7d\",\"sequence\":1}\n"
+            },
+            {
+              "kind": "after-anchor-click",
+              "time": 96,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            }
+          ],
+          "statusText": "Export requested",
+          "status": "download-observed"
+        },
+        {
+          "name": "frame-unsandboxed-detached-async",
+          "sandbox": "none",
+          "async": true,
+          "attached": false,
+          "events": [
+            {
+              "type": "navigation",
+              "page": 1,
+              "main": true,
+              "url": "http://127.0.0.1:37369/__parent.html?async=1&attached=0&sandbox=none"
+            },
+            {
+              "type": "navigation",
+              "page": 1,
+              "main": false,
+              "url": "http://127.0.0.1:37369/__probe.html?async=1&attached=0"
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "error",
+              "text": "Refused to load blob:http://127.0.0.1:37369/307fd97c-643b-481d-bb43-9e7c6fe83384 because it does not appear in the frame-src directive of the Content Security Policy."
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "error",
+              "text": "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy."
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "error",
+              "text": "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy."
+            }
+          ],
+          "downloads": [],
+          "offOrigin": [],
+          "observationMs": 3611,
+          "noDownloadBeforeDeadline": true,
+          "targetUrlAfter": "http://127.0.0.1:37369/__probe.html?async=1&attached=0",
+          "pagesAfter": [
+            "http://127.0.0.1:37369/__parent.html?async=1&attached=0&sandbox=none"
+          ],
+          "trace": [
+            {
+              "kind": "button",
+              "time": 126,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            },
+            {
+              "kind": "worker-reply",
+              "time": 130,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            },
+            {
+              "kind": "before-anchor-click",
+              "time": 130,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              },
+              "attached": false,
+              "download": "owned-download.json",
+              "blob": "blob:http://127.0.0.1:37369/307fd97c-643b-481d-bb43-9e7c6fe83384",
+              "payload": "{\"kind\":\"owned-download-diagnostic\",\"schema\":1,\"nonce\":\"4ae2156e-739b-4001-bddf-ae5b83100dd7\",\"sequence\":1}\n"
+            },
+            {
+              "kind": "after-anchor-click",
+              "time": 131,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            }
+          ],
+          "statusText": "Export requested",
+          "status": "no-download-observed"
+        },
+        {
+          "name": "frame-current-detached-async",
+          "sandbox": "allow-scripts allow-same-origin allow-downloads allow-modals",
+          "async": true,
+          "attached": false,
+          "events": [
+            {
+              "type": "navigation",
+              "page": 1,
+              "main": true,
+              "url": "http://127.0.0.1:37369/__parent.html?async=1&attached=0&sandbox=allow-scripts+allow-same-origin+allow-downloads+allow-modals"
+            },
+            {
+              "type": "navigation",
+              "page": 1,
+              "main": false,
+              "url": "http://127.0.0.1:37369/__probe.html?async=1&attached=0"
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "error",
+              "text": "Refused to load blob:http://127.0.0.1:37369/4bb779ea-f761-4d65-be5d-64a5e10a11df because it does not appear in the frame-src directive of the Content Security Policy."
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "error",
+              "text": "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy."
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "error",
+              "text": "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy."
+            }
+          ],
+          "downloads": [],
+          "offOrigin": [],
+          "observationMs": 3590,
+          "noDownloadBeforeDeadline": true,
+          "targetUrlAfter": "http://127.0.0.1:37369/__probe.html?async=1&attached=0",
+          "pagesAfter": [
+            "http://127.0.0.1:37369/__parent.html?async=1&attached=0&sandbox=allow-scripts+allow-same-origin+allow-downloads+allow-modals"
+          ],
+          "trace": [
+            {
+              "kind": "button",
+              "time": 100,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            },
+            {
+              "kind": "worker-reply",
+              "time": 105,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            },
+            {
+              "kind": "before-anchor-click",
+              "time": 105,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              },
+              "attached": false,
+              "download": "owned-download.json",
+              "blob": "blob:http://127.0.0.1:37369/4bb779ea-f761-4d65-be5d-64a5e10a11df",
+              "payload": "{\"kind\":\"owned-download-diagnostic\",\"schema\":1,\"nonce\":\"084cba76-038a-4be7-a6b2-e4deeae5fe2a\",\"sequence\":1}\n"
+            },
+            {
+              "kind": "after-anchor-click",
+              "time": 105,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            }
+          ],
+          "statusText": "Export requested",
+          "status": "no-download-observed"
+        },
+        {
+          "name": "frame-current-attached-async",
+          "sandbox": "allow-scripts allow-same-origin allow-downloads allow-modals",
+          "async": true,
+          "attached": true,
+          "events": [
+            {
+              "type": "navigation",
+              "page": 1,
+              "main": true,
+              "url": "http://127.0.0.1:37369/__parent.html?async=1&attached=1&sandbox=allow-scripts+allow-same-origin+allow-downloads+allow-modals"
+            },
+            {
+              "type": "navigation",
+              "page": 1,
+              "main": false,
+              "url": "http://127.0.0.1:37369/__probe.html?async=1&attached=1"
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "error",
+              "text": "Refused to load blob:http://127.0.0.1:37369/b2513550-48fb-4b05-9b4b-7cd24c0c4fd6 because it does not appear in the frame-src directive of the Content Security Policy."
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "error",
+              "text": "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy."
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "error",
+              "text": "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy."
+            }
+          ],
+          "downloads": [],
+          "offOrigin": [],
+          "observationMs": 3603,
+          "noDownloadBeforeDeadline": true,
+          "targetUrlAfter": "http://127.0.0.1:37369/__probe.html?async=1&attached=1",
+          "pagesAfter": [
+            "http://127.0.0.1:37369/__parent.html?async=1&attached=1&sandbox=allow-scripts+allow-same-origin+allow-downloads+allow-modals"
+          ],
+          "trace": [
+            {
+              "kind": "button",
+              "time": 101,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            },
+            {
+              "kind": "worker-reply",
+              "time": 105,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            },
+            {
+              "kind": "before-anchor-click",
+              "time": 105,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              },
+              "attached": true,
+              "download": "owned-download.json",
+              "blob": "blob:http://127.0.0.1:37369/b2513550-48fb-4b05-9b4b-7cd24c0c4fd6",
+              "payload": "{\"kind\":\"owned-download-diagnostic\",\"schema\":1,\"nonce\":\"cea9b36b-6f46-499a-94ed-2fb6b99cbd0a\",\"sequence\":1}\n"
+            },
+            {
+              "kind": "after-anchor-click",
+              "time": 106,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            }
+          ],
+          "statusText": "Export requested",
+          "status": "no-download-observed"
+        },
+        {
+          "name": "frame-current-detached-sync",
+          "sandbox": "allow-scripts allow-same-origin allow-downloads allow-modals",
+          "async": false,
+          "attached": false,
+          "events": [
+            {
+              "type": "navigation",
+              "page": 1,
+              "main": true,
+              "url": "http://127.0.0.1:37369/__parent.html?async=0&attached=0&sandbox=allow-scripts+allow-same-origin+allow-downloads+allow-modals"
+            },
+            {
+              "type": "navigation",
+              "page": 1,
+              "main": false,
+              "url": "http://127.0.0.1:37369/__probe.html?async=0&attached=0"
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "error",
+              "text": "Refused to load blob:http://127.0.0.1:37369/9c50de14-bcf1-47ba-a3b3-3bca3457da55 because it does not appear in the frame-src directive of the Content Security Policy."
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "error",
+              "text": "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy."
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "error",
+              "text": "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy."
+            }
+          ],
+          "downloads": [],
+          "offOrigin": [],
+          "observationMs": 3651,
+          "noDownloadBeforeDeadline": true,
+          "targetUrlAfter": "http://127.0.0.1:37369/__probe.html?async=0&attached=0",
+          "pagesAfter": [
+            "http://127.0.0.1:37369/__parent.html?async=0&attached=0&sandbox=allow-scripts+allow-same-origin+allow-downloads+allow-modals"
+          ],
+          "trace": [
+            {
+              "kind": "button",
+              "time": 149,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            },
+            {
+              "kind": "before-anchor-click",
+              "time": 149,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              },
+              "attached": false,
+              "download": "owned-download.json",
+              "blob": "blob:http://127.0.0.1:37369/9c50de14-bcf1-47ba-a3b3-3bca3457da55",
+              "payload": "{\"kind\":\"owned-download-diagnostic\",\"schema\":1,\"nonce\":\"55f30d91-fdcb-4ff3-8e34-2c32885c4151\",\"sequence\":1}\n"
+            },
+            {
+              "kind": "after-anchor-click",
+              "time": 150,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            }
+          ],
+          "statusText": "Export requested",
+          "status": "no-download-observed"
+        },
+        {
+          "name": "frame-popups-attached-async",
+          "sandbox": "allow-scripts allow-same-origin allow-downloads allow-modals allow-popups",
+          "async": true,
+          "attached": true,
+          "events": [
+            {
+              "type": "navigation",
+              "page": 1,
+              "main": true,
+              "url": "http://127.0.0.1:37369/__parent.html?async=1&attached=1&sandbox=allow-scripts+allow-same-origin+allow-downloads+allow-modals+allow-popups"
+            },
+            {
+              "type": "navigation",
+              "page": 1,
+              "main": false,
+              "url": "http://127.0.0.1:37369/__probe.html?async=1&attached=1"
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "error",
+              "text": "Refused to load blob:http://127.0.0.1:37369/8137f73a-94b8-4fb6-8594-6f3ca165a872 because it does not appear in the frame-src directive of the Content Security Policy."
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "error",
+              "text": "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy."
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "error",
+              "text": "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy."
+            }
+          ],
+          "downloads": [],
+          "offOrigin": [],
+          "observationMs": 3995,
+          "noDownloadBeforeDeadline": true,
+          "targetUrlAfter": "http://127.0.0.1:37369/__probe.html?async=1&attached=1",
+          "pagesAfter": [
+            "http://127.0.0.1:37369/__parent.html?async=1&attached=1&sandbox=allow-scripts+allow-same-origin+allow-downloads+allow-modals+allow-popups"
+          ],
+          "trace": [
+            {
+              "kind": "button",
+              "time": 501,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            },
+            {
+              "kind": "worker-reply",
+              "time": 513,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            },
+            {
+              "kind": "before-anchor-click",
+              "time": 513,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              },
+              "attached": true,
+              "download": "owned-download.json",
+              "blob": "blob:http://127.0.0.1:37369/8137f73a-94b8-4fb6-8594-6f3ca165a872",
+              "payload": "{\"kind\":\"owned-download-diagnostic\",\"schema\":1,\"nonce\":\"3864a8e8-1832-49bf-a6ed-3bb1dca8df63\",\"sequence\":1}\n"
+            },
+            {
+              "kind": "after-anchor-click",
+              "time": 514,
+              "userActivation": {
+                "active": true,
+                "ever": true
+              }
+            }
+          ],
+          "statusText": "Export requested",
+          "status": "no-download-observed"
+        },
+        {
+          "name": "product-top",
+          "product": true,
+          "top": true,
+          "events": [
+            {
+              "type": "navigation",
+              "page": 1,
+              "main": true,
+              "url": "http://127.0.0.1:37369/runtime/?lang=en"
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "error",
+              "text": "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy."
+            }
+          ],
+          "downloads": [
+            {
+              "page": 1,
+              "url": "blob:http://127.0.0.1:37369/fc8806e8-4ba0-43aa-a3fd-a078a4ad6f51",
+              "suggestedFilename": "wut-orbit-1-save.json",
+              "failure": null,
+              "bytes": 175,
+              "sha256": "b01c7048e5e8eb0baaf4ee17fe343fcd5818a62bc1c1ff6199a297bde651972f",
+              "value": {
+                "schema": 1,
+                "runtime": "wut-orbit-v1",
+                "x": 0.34558000000000005,
+                "y": 0.48066,
+                "vx": 0.19,
+                "vy": 0.13,
+                "score": 0,
+                "misses": 0,
+                "elapsedSeconds": 0.082
+              },
+              "path": "/workspace/scratch/42faeb953c7a/web-test-tools/research/embedded-download-diagnostic/webkit-product-top-1.json"
+            }
+          ],
+          "offOrigin": [],
+          "workerIds": [
+            "a6db84bc-d924-416d-9db5-c7e15ac33f7a"
+          ],
+          "observationMs": 184,
+          "noDownloadBeforeDeadline": false,
+          "targetUrlAfter": "http://127.0.0.1:37369/runtime/?lang=en",
+          "pagesAfter": [
+            "http://127.0.0.1:37369/runtime/?lang=en"
+          ],
+          "trace": null,
+          "statusText": "Save prepared for download. The browser determines where it is stored.",
+          "status": "download-observed"
+        },
+        {
+          "name": "product-frame",
+          "product": true,
+          "top": false,
+          "events": [
+            {
+              "type": "navigation",
+              "page": 1,
+              "main": true,
+              "url": "http://127.0.0.1:37369/"
+            },
+            {
+              "type": "navigation",
+              "page": 1,
+              "main": false,
+              "url": "http://127.0.0.1:37369/runtime/?lang=en&embedded=1"
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "error",
+              "text": "Refused to load blob:http://127.0.0.1:37369/5d9b8cad-c970-4ff1-9c9c-712bf220a926 because it does not appear in the frame-src directive of the Content Security Policy."
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "error",
+              "text": "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy."
+            },
+            {
+              "type": "console",
+              "page": 1,
+              "level": "error",
+              "text": "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy."
+            }
+          ],
+          "downloads": [],
+          "offOrigin": [],
+          "actualSandbox": "allow-scripts allow-same-origin allow-downloads allow-modals",
+          "workerIds": [
+            "b4c6809b-8df8-4b4a-826d-e66e8db25383"
+          ],
+          "observationMs": 3562,
+          "noDownloadBeforeDeadline": true,
+          "targetUrlAfter": "http://127.0.0.1:37369/runtime/?lang=en&embedded=1",
+          "pagesAfter": [
+            "http://127.0.0.1:37369/"
+          ],
+          "trace": null,
+          "statusText": "Save prepared for download. The browser determines where it is stored.",
+          "status": "no-download-observed"
+        }
+      ]
+    }
+  ],
+  "origin": "http://127.0.0.1:37369",
+  "finished": "2026-12-12T18:25:28.223Z",
+  "requests": [
+    "/__probe.html",
+    "/__probe.js",
+    "/__probe-worker.js",
+    "/__parent.html",
+    "/__parent.js",
+    "/__probe.html",
+    "/__probe.js",
+    "/__probe-worker.js",
+    "/__parent.html",
+    "/__parent.js",
+    "/__probe.html",
+    "/__probe.js",
+    "/__probe-worker.js",
+    "/__parent.html",
+    "/__parent.js",
+    "/__probe.html",
+    "/__probe.js",
+    "/__probe-worker.js",
+    "/__parent.html",
+    "/__parent.js",
+    "/__probe.html",
+    "/__probe.js",
+    "/__parent.html",
+    "/__parent.js",
+    "/__probe.html",
+    "/__probe.js",
+    "/__probe-worker.js",
+    "/runtime/",
+    "/assets/runtime-Coy6Rew8.js",
+    "/assets/runtime-BzdTUWpr.css",
+    "/assets/modulepreload-polyfill-P2Xu9kJm.js",
+    "/assets/storage-DFtQk2Ei.js",
+    "/runtime/orbit-worker.js",
+    "/runtime/orbit-core.wasm",
+    "/",
+    "/assets/main-JmNm8zE7.js",
+    "/assets/pwa-C48BFO3T.css",
+    "/assets/main-oJHQ7Rcs.css",
+    "/assets/modulepreload-polyfill-P2Xu9kJm.js",
+    "/assets/pwa-C-hEpgHC.js",
+    "/sw.js",
+    "/assets/capability-worker-CSZ9B_br.js",
+    "/assets/diagnostics-BjpsQLWo.js",
+    "/assets/library-DbDgEzgI.css",
+    "/assets/library-HWyJQA_B.js",
+    "/assets/main-JmNm8zE7.js",
+    "/assets/main-oJHQ7Rcs.css",
+    "/assets/modulepreload-polyfill-P2Xu9kJm.js",
+    "/assets/opfs-worker-BlzTAKnr.js",
+    "/assets/panel-BMS2HD6C.css",
+    "/assets/panel-D_Seehka.js",
+    "/assets/pwa-C-hEpgHC.js",
+    "/assets/pwa-C48BFO3T.css",
+    "/assets/runtime-BzdTUWpr.css",
+    "/assets/runtime-Coy6Rew8.js",
+    "/assets/storage-DFtQk2Ei.js",
+    "/diagnostics/",
+    "/icons/icon-192.png",
+    "/icons/icon-512.png",
+    "/icons/icon-maskable-512.png",
+    "/icons/icon.svg",
+    "/",
+    "/lab/",
+    "/lab/playground.js",
+    "/lab/style.css",
+    "/manifest.webmanifest",
+    "/runtime/",
+    "/runtime/orbit-core.json",
+    "/runtime/orbit-core.wasm",
+    "/runtime/orbit-worker.js",
+    "/shell-manifest.json",
+    "/__probe.html",
+    "/__probe.js",
+    "/favicon.ico",
+    "/__probe-worker.js",
+    "/__parent.html",
+    "/__parent.js",
+    "/__probe.html",
+    "/favicon.ico",
+    "/__probe.js",
+    "/__probe-worker.js",
+    "/__parent.html",
+    "/__parent.js",
+    "/__probe.html",
+    "/favicon.ico",
+    "/__probe.js",
+    "/__probe-worker.js",
+    "/__parent.html",
+    "/__parent.js",
+    "/__probe.html",
+    "/favicon.ico",
+    "/__probe.js",
+    "/__probe-worker.js",
+    "/__parent.html",
+    "/__parent.js",
+    "/__probe.html",
+    "/favicon.ico",
+    "/__probe.js",
+    "/__parent.html",
+    "/__parent.js",
+    "/__probe.html",
+    "/favicon.ico",
+    "/__probe.js",
+    "/__probe-worker.js",
+    "/runtime/",
+    "/assets/runtime-Coy6Rew8.js",
+    "/assets/modulepreload-polyfill-P2Xu9kJm.js",
+    "/assets/storage-DFtQk2Ei.js",
+    "/assets/runtime-BzdTUWpr.css",
+    "/icons/icon.svg",
+    "/runtime/orbit-worker.js",
+    "/runtime/orbit-core.wasm",
+    "/",
+    "/assets/main-JmNm8zE7.js",
+    "/assets/modulepreload-polyfill-P2Xu9kJm.js",
+    "/assets/pwa-C-hEpgHC.js",
+    "/assets/pwa-C48BFO3T.css",
+    "/assets/main-oJHQ7Rcs.css",
+    "/sw.js",
+    "/icons/icon-192.png",
+    "/icons/icon.svg",
+    "/assets/capability-worker-CSZ9B_br.js",
+    "/assets/diagnostics-BjpsQLWo.js",
+    "/assets/library-DbDgEzgI.css",
+    "/assets/library-HWyJQA_B.js",
+    "/assets/main-JmNm8zE7.js",
+    "/assets/main-oJHQ7Rcs.css",
+    "/assets/modulepreload-polyfill-P2Xu9kJm.js",
+    "/assets/opfs-worker-BlzTAKnr.js",
+    "/assets/panel-BMS2HD6C.css",
+    "/assets/panel-D_Seehka.js",
+    "/assets/pwa-C-hEpgHC.js",
+    "/assets/pwa-C48BFO3T.css",
+    "/assets/runtime-BzdTUWpr.css",
+    "/assets/runtime-Coy6Rew8.js",
+    "/assets/storage-DFtQk2Ei.js",
+    "/diagnostics/",
+    "/icons/icon-192.png",
+    "/icons/icon-512.png",
+    "/icons/icon-maskable-512.png",
+    "/icons/icon.svg",
+    "/",
+    "/lab/",
+    "/lab/playground.js",
+    "/lab/style.css",
+    "/manifest.webmanifest",
+    "/runtime/",
+    "/runtime/orbit-core.json",
+    "/runtime/orbit-core.wasm",
+    "/runtime/orbit-worker.js",
+    "/shell-manifest.json",
+    "/sw.js",
+    "/__probe.html",
+    "/__probe.js",
+    "/__probe-worker.js",
+    "/__parent.html",
+    "/__parent.js",
+    "/__probe.html",
+    "/__probe.js",
+    "/__probe-worker.js",
+    "/__parent.html",
+    "/__parent.js",
+    "/__probe.html",
+    "/__probe.js",
+    "/__probe-worker.js",
+    "/__parent.html",
+    "/__parent.js",
+    "/__probe.html",
+    "/__probe.js",
+    "/__probe-worker.js",
+    "/__parent.html",
+    "/__parent.js",
+    "/__probe.html",
+    "/__probe.js",
+    "/__parent.html",
+    "/__parent.js",
+    "/__probe.html",
+    "/__probe.js",
+    "/__probe-worker.js",
+    "/runtime/",
+    "/assets/runtime-Coy6Rew8.js",
+    "/assets/modulepreload-polyfill-P2Xu9kJm.js",
+    "/assets/storage-DFtQk2Ei.js",
+    "/assets/runtime-BzdTUWpr.css",
+    "/runtime/orbit-worker.js",
+    "/runtime/orbit-core.wasm",
+    "/",
+    "/manifest.webmanifest",
+    "/assets/main-JmNm8zE7.js",
+    "/assets/modulepreload-polyfill-P2Xu9kJm.js",
+    "/assets/pwa-C-hEpgHC.js",
+    "/assets/pwa-C48BFO3T.css",
+    "/assets/main-oJHQ7Rcs.css",
+    "/sw.js",
+    "/assets/capability-worker-CSZ9B_br.js",
+    "/assets/diagnostics-BjpsQLWo.js",
+    "/assets/library-DbDgEzgI.css",
+    "/assets/library-HWyJQA_B.js",
+    "/assets/main-JmNm8zE7.js",
+    "/assets/main-oJHQ7Rcs.css",
+    "/assets/modulepreload-polyfill-P2Xu9kJm.js",
+    "/assets/opfs-worker-BlzTAKnr.js",
+    "/assets/panel-BMS2HD6C.css",
+    "/assets/panel-D_Seehka.js",
+    "/assets/pwa-C-hEpgHC.js",
+    "/assets/pwa-C48BFO3T.css",
+    "/assets/runtime-BzdTUWpr.css",
+    "/assets/runtime-Coy6Rew8.js",
+    "/assets/storage-DFtQk2Ei.js",
+    "/diagnostics/",
+    "/icons/icon-192.png",
+    "/icons/icon-512.png",
+    "/icons/icon-maskable-512.png",
+    "/icons/icon.svg",
+    "/",
+    "/lab/",
+    "/lab/playground.js",
+    "/lab/style.css",
+    "/manifest.webmanifest",
+    "/runtime/",
+    "/runtime/orbit-core.json",
+    "/runtime/orbit-core.wasm",
+    "/runtime/orbit-worker.js",
+    "/shell-manifest.json",
+    "/sw.js"
+  ],
+  "snapshotUnchanged": true,
+  "harnessSha256": "ddcc7cbdf3b4ed61b94ccbe8b29a7768d6ecc8e2feb1cd8cbaa3cbc0692c1603"
+}

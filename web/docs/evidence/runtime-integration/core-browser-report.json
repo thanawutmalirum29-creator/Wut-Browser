@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "started": "2026-12-12T18:54:38.854Z",
+  "scope": "Owned loopback product tests; no public game requests; headless desktop engines with responsive viewports, not physical mobile/Safari/Edge.",
+  "engines": [
+    {
+      "engine": "chromium",
+      "status": "passed",
+      "checks": [
+        "waiting-worker/no-auto-reload/cancel/explicit-requester-update/other-client-preservation"
+      ],
+      "screenshots": [
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-final-core/browser/chromium-desktop-en-dark.png",
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-final-core/browser/chromium-desktop-th-light.png",
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-final-core/browser/chromium-split-view.png",
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-final-core/browser/chromium-mobile-390-th.png",
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-final-core/browser/chromium-landscape-844-th.png",
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-final-core/browser/chromium-tablet-1024-th.png"
+      ],
+      "pageErrors": [],
+      "blockedRequests": [],
+      "started": "2026-12-12T18:54:38.869Z",
+      "version": "151.0.7922.34",
+      "launchOptions": {
+        "headless": true,
+        "executablePath": "/workspace/scratch/42faeb953c7a/web-test-tools/vendor/chrome-headless-shell-linux64/chrome-headless-shell",
+        "chromiumSandbox": false
+      },
+      "offlineObservation": {
+        "navigatorOnLine": true,
+        "uncachedRequestFailed": true,
+        "noticeHidden": true
+      },
+      "offlineMethod": "Browser offline emulation with interception removed; independent lifecycle suite also tests stopped real server",
+      "assertions": 62,
+      "finished": "2026-12-12T18:54:47.735Z"
+    },
+    {
+      "engine": "firefox",
+      "status": "passed",
+      "checks": [
+        "waiting-worker/no-auto-reload/cancel/explicit-requester-update/other-client-preservation"
+      ],
+      "screenshots": [
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-final-core/browser/firefox-desktop-en-dark.png",
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-final-core/browser/firefox-desktop-th-light.png",
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-final-core/browser/firefox-split-view.png",
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-final-core/browser/firefox-mobile-390-th.png",
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-final-core/browser/firefox-landscape-844-th.png",
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-final-core/browser/firefox-tablet-1024-th.png"
+      ],
+      "pageErrors": [],
+      "blockedRequests": [],
+      "started": "2026-12-12T18:54:47.811Z",
+      "version": "153.0",
+      "launchOptions": {
+        "headless": true
+      },
+      "offlineObservation": {
+        "navigatorOnLine": false,
+        "uncachedRequestFailed": true,
+        "noticeHidden": false
+      },
+      "offlineMethod": "Browser offline emulation with interception removed; independent lifecycle suite also tests stopped real server",
+      "assertions": 62,
+      "finished": "2026-12-12T18:54:59.613Z"
+    }
+  ],
+  "status": "passed",
+  "assertions": 124,
+  "finished": "2026-12-12T18:54:59.978Z",
+  "requestCount": 213,
+  "serverOrigin": "http://127.0.0.1:41759",
+  "sourceShellSha256": "f2834ed736f9d879490e6d6af5ef5e6806b59009798d9df51f0e8c34bd2c1885"
+}

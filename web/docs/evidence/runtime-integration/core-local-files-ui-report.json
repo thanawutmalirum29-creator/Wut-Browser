@@ -1,0 +1,338 @@
+{
+  "schema": 1,
+  "started": "2026-12-12T18:55:52.031Z",
+  "status": "passed",
+  "scope": "Actual built Wut UI; native file choosers/downloads, real OPFS or IndexedDB, same-origin concurrent pages and actual browser-process reopen. Owned data only. Desktop engines with responsive viewport and injected touch, not physical iOS/Safari. No external game or file execution.",
+  "sources": {
+    "src/main.ts": "ff3cad0084f039db2e8d968bfe997f55eacb057f9d957b44aade427c7ba08ecc",
+    "src/i18n.ts": "30d87bd5add6c0a700b73a2241317759599178cd88a88cd0fca089130f4f5c4b",
+    "package.json": "e36f1b9e23e04f3cf824fadd88cefe2c838e3a2ebfce611d3aa221b44de77e9d",
+    "package-lock.json": "8ddef1cf9a786c0e2712026584d6c7fc690d4bd7ff47d57e689f0f48213d9dae",
+    "public/_headers": "97df66e559636eb3c711842b2ad4f65cde2003fec7e71a895e30db0914f72b3b",
+    "public/sw-source.js": "70d421f6a94d8816181aef9c7175d64ec41f0010fbc9729466eac6e9ed64f1ea",
+    "scripts/build-shell.mjs": "cb6970149f27dc83247126b7a5428b7c90dc198cf57aa7ad2242a98e9cd945e4",
+    "tests/local-files-ui.mjs": "5a41b3093372cf58a4af47fdd2fa7e8344bc7bab8249f0f06ea07fd6f1ceb16a",
+    "src/storage/codec.ts": "a0ad71940784d6e8ffe6ff72bd783ce464f5b94959fbf5a9e4de10a8c8d5edc9",
+    "src/storage/index.ts": "f39240968996e3aaa2723cbc977ba9c0a252c398cfd77f7460876c15a2e28641",
+    "src/storage/opfs-worker.ts": "69ff8cbb6599d3cdc01fb8dcab6036e1050deb3b66b3a92178ba6e6f3110880d",
+    "src/storage/types.ts": "06ae90d3f0e8545fb52336c382b971bf5c57fa0d5ab2ba7f4179678425c971c9",
+    "src/library/copy.ts": "1975de30d425f818b431cb9a57e5053fbc2ec6f27d8176c863927cf22e70e14f",
+    "src/library/index.ts": "1aecb743c30403ab7df019c88d0f56bcfb2b44e703011e6907b9ae287c245c40",
+    "src/library/navigation.css": "c6ff59655c600f589ae66b749427e8205d70fc6852fdb46c89a4ffe899bcc78c",
+    "src/library/style.css": "687a479a36fc20e0a98a1be3812dd56aecbd412bf1527efa7e095b1397cdcce8"
+  },
+  "shell": {
+    "schema": 1,
+    "build": "2981ffb659953e247ba73067",
+    "base": "/",
+    "assets": [
+      {
+        "path": "/assets/capability-worker-CSZ9B_br.js",
+        "integrity": "sha256-YvibE1hIcm2eqX05i28A5AfRv2p0HsTSXllV+ZvPrTo="
+      },
+      {
+        "path": "/assets/diagnostics-BjpsQLWo.js",
+        "integrity": "sha256-myeF6Ha+vTeKwyXRbK3rt1xZpMPMgatenXmAGc3E4Ao="
+      },
+      {
+        "path": "/assets/library-DbDgEzgI.css",
+        "integrity": "sha256-TW4ec7GNmeeVd8b2ov2/DcKdr/1Ak8t0qE360ocq04w="
+      },
+      {
+        "path": "/assets/library-HWyJQA_B.js",
+        "integrity": "sha256-Rdjw4oRviAIb+vhwWYvK0n5dK2wbIw5QZzxBIoFdgiA="
+      },
+      {
+        "path": "/assets/main-iVZZsX1t.js",
+        "integrity": "sha256-tAGkL41EsvW46yr8ipLdEGnKf5hv4Kjo6gtxJYz4zDc="
+      },
+      {
+        "path": "/assets/main-oJHQ7Rcs.css",
+        "integrity": "sha256-GeQvXu/HPIpoKL3ZGEl+hotue6bLKFo+HC4kyXM/LNk="
+      },
+      {
+        "path": "/assets/modulepreload-polyfill-P2Xu9kJm.js",
+        "integrity": "sha256-QYwgZIS4m2jvXwZyd4MeWD/JGTpiqt9N4mmsqusSqF8="
+      },
+      {
+        "path": "/assets/opfs-worker-BlzTAKnr.js",
+        "integrity": "sha256-GNK9CgJknQNrsbV6AACgkSNPtdM7s7l+3uN/ufFJvL8="
+      },
+      {
+        "path": "/assets/panel-BMS2HD6C.css",
+        "integrity": "sha256-N0DzZEIyd1QmJ/EGMOlq51NslG2/7JXhsNX3V4/t3ac="
+      },
+      {
+        "path": "/assets/panel-D_Seehka.js",
+        "integrity": "sha256-82+At1tme2hcF0qhDd4O+6R1YaStzzcXD8WmAGlR0z0="
+      },
+      {
+        "path": "/assets/pwa-C-hEpgHC.js",
+        "integrity": "sha256-JibljBn97wYqJF8kfV1gbKfjiBBbpbRpNUKxV86+yH0="
+      },
+      {
+        "path": "/assets/pwa-C48BFO3T.css",
+        "integrity": "sha256-PBg+lffsBp4Y411jCOUvDNTVBFUO/vOl8Li36GDPuas="
+      },
+      {
+        "path": "/assets/runtime-B1SKgKQK.js",
+        "integrity": "sha256-tngQVFZG9YjTe5v6LvdSSUxt5JMfEPcYBF6JdKqlP9Q="
+      },
+      {
+        "path": "/assets/runtime-ZCSvJurP.css",
+        "integrity": "sha256-H18WjWWz/LvjTjCpQy2jOf/TJrnkdqDd3qq4ke/KU48="
+      },
+      {
+        "path": "/assets/session-j9_zhPPj.js",
+        "integrity": "sha256-MRy97Eij72hHWDBw7y71bmBV6VixkNC1QlqJHGYc61k="
+      },
+      {
+        "path": "/assets/storage-DFtQk2Ei.js",
+        "integrity": "sha256-p1JOomeRDuO3f1ItUFlrDuy8epvQZ2fN4shkKUHhFB4="
+      },
+      {
+        "path": "/diagnostics/",
+        "integrity": "sha256-Sn/qoi5sFDPRBBryCfe1L1DtDCkqlgckbwHraqukkqM="
+      },
+      {
+        "path": "/icons/icon-192.png",
+        "integrity": "sha256-9kdylulAEocG5pBmosgdFgcZrdpIh4STsr2FnnK+x34="
+      },
+      {
+        "path": "/icons/icon-512.png",
+        "integrity": "sha256-cJGFSt+Mg6ilLqz83puevT+gFGfzzYelS2beGHkEZ4c="
+      },
+      {
+        "path": "/icons/icon-maskable-512.png",
+        "integrity": "sha256-eChpuocboGLj2hR+HO/IT/ko8w2/ZnL7+nScvA6GUA8="
+      },
+      {
+        "path": "/icons/icon.svg",
+        "integrity": "sha256-z+wYLdOxt7sCRTmiZcd0ygyXUCHMxtFjqu5VDFoPF3s="
+      },
+      {
+        "path": "/",
+        "integrity": "sha256-isiPXtM9lW+FmaKB80Sgt3QfKfI48Cl6RcCtHRNiFuM="
+      },
+      {
+        "path": "/lab/",
+        "integrity": "sha256-FXhIGfisLJM/vsMgrjA/879pnu1WDvCVgeRxGj4h0cg="
+      },
+      {
+        "path": "/lab/playground.js",
+        "integrity": "sha256-lPdD0i7/+rtty+co1vMWUtkKeuyMf0bSAYFfXfbLCsk="
+      },
+      {
+        "path": "/lab/style.css",
+        "integrity": "sha256-JBant4wcNzLgP4SZpocOkDpnc6Fzl0Sd93vFJ6IvipQ="
+      },
+      {
+        "path": "/manifest.webmanifest",
+        "integrity": "sha256-NFyMyg4iYDIsgIz8ZYjSeUtHV8Zpj4EU6uLpqAPhlXk="
+      },
+      {
+        "path": "/runtime/",
+        "integrity": "sha256-3s4f/Y7+4e7WbVjKBK2iCxHDcxye4cUujy6WJZqn/DU="
+      },
+      {
+        "path": "/runtime/orbit-core.json",
+        "integrity": "sha256-wi2bmSH4TYcqAE3RQys3gdqvt+t3Ivh7YhJJD/eGRkA="
+      },
+      {
+        "path": "/runtime/orbit-core.wasm",
+        "integrity": "sha256-q6KsFiv/TjfrasOCGOe6uX/hZhov9BCBqFYRoBodcgk="
+      },
+      {
+        "path": "/runtime/orbit-worker.js",
+        "integrity": "sha256-ls6PUsoAIoM1XQSbxdm53Oo4YvpKjliw0c6oETlHwcg="
+      }
+    ]
+  },
+  "engines": [
+    {
+      "engine": "chromium",
+      "status": "passed",
+      "started": "2026-12-12T18:55:52.037Z",
+      "pageErrors": [],
+      "offOriginRequests": [],
+      "screenshots": [
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-final-core/local-files-ui/chromium-library-en.png",
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-final-core/local-files-ui/chromium-library-th-390.png"
+      ],
+      "downloads": [
+        {
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-final-core/local-files-ui/chromium-original.bin",
+          "sha256": "412a0add63ca6cbf89d37ffe044a8449a4084a51872a8d400fb2058d81c80cc7"
+        }
+      ],
+      "steps": [
+        {
+          "title": "same-document view retains two actual owned playground panes",
+          "status": "passed"
+        },
+        {
+          "title": "native file chooser, digest preflight, inert HTML and exact downloads",
+          "status": "passed"
+        },
+        {
+          "title": "two game folders, invalid archive preservation and explicit replacement cancellation",
+          "status": "passed"
+        },
+        {
+          "title": "concurrent UI writes reject stale overwrite, file deletion and game deletion",
+          "status": "passed"
+        },
+        {
+          "title": "valid archive import and scoped file/game deletion preserve unrelated panes and data",
+          "status": "passed"
+        },
+        {
+          "title": "honest native persistence, English/Thai responsive controls and retained view",
+          "status": "passed"
+        },
+        {
+          "title": "actual browser-process reopen and stopped-origin offline file download",
+          "status": "passed"
+        },
+        {
+          "title": "future owned schema visibly blocks UI and preserves exact records",
+          "status": "passed"
+        }
+      ],
+      "version": "151.0.7922.34",
+      "livePanes": [
+        "458e7b03-b41a-41a4-b090-e3c1fce2ebe1",
+        "411ab2ab-83bd-4424-8093-3b1b36122e78"
+      ],
+      "heldReadGuard": {
+        "displayed": "3d92f554-dd9e-44e3-9afd-cc7321a50a63",
+        "actual": "b5ef768d-1f75-4a27-9e39-19f92afbe8fb",
+        "heldCompletions": 1,
+        "confirmation": "Owned Alpha final\n2 files\nDisplayed game revision: 3d92f554-dd9e-44e3-9afd-cc7321a50a63"
+      },
+      "backend": "opfs",
+      "game": {
+        "id": "6ff2eba5-91df-45bb-acf0-23f15a9c46b6",
+        "generation": "fecf4af0-fbff-42f9-9f30-3087fb6451b8",
+        "revision": "b5ef768d-1f75-4a27-9e39-19f92afbe8fb",
+        "expectedSha256": "946a374f2d3274fa4019e81d0cbd57c39ab328071b77fa2d24202b668c9dc566"
+      },
+      "persistence": {
+        "status": "declined",
+        "observedMs": 101,
+        "explanation": "The browser did not grant persistent storage. Existing files were not cleared."
+      },
+      "offlineShell": {
+        "type": "WUT_SHELL_STATUS",
+        "ready": true,
+        "build": "2981ffb659953e247ba73067"
+      },
+      "offlineMethod": "unrouted-stopped-owned-listener-and-sockets",
+      "finished": "2026-12-12T18:56:00.162Z",
+      "assertions": 92
+    },
+    {
+      "engine": "firefox",
+      "status": "passed",
+      "started": "2026-12-12T18:56:00.163Z",
+      "pageErrors": [],
+      "offOriginRequests": [],
+      "screenshots": [
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-final-core/local-files-ui/firefox-library-en.png",
+        "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-final-core/local-files-ui/firefox-library-th-390.png"
+      ],
+      "downloads": [
+        {
+          "path": "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-final-core/local-files-ui/firefox-original.bin",
+          "sha256": "412a0add63ca6cbf89d37ffe044a8449a4084a51872a8d400fb2058d81c80cc7"
+        }
+      ],
+      "steps": [
+        {
+          "title": "same-document view retains two actual owned playground panes",
+          "status": "passed"
+        },
+        {
+          "title": "native file chooser, digest preflight, inert HTML and exact downloads",
+          "status": "passed"
+        },
+        {
+          "title": "two game folders, invalid archive preservation and explicit replacement cancellation",
+          "status": "passed"
+        },
+        {
+          "title": "concurrent UI writes reject stale overwrite, file deletion and game deletion",
+          "status": "passed"
+        },
+        {
+          "title": "valid archive import and scoped file/game deletion preserve unrelated panes and data",
+          "status": "passed"
+        },
+        {
+          "title": "honest native persistence, English/Thai responsive controls and retained view",
+          "status": "passed"
+        },
+        {
+          "title": "actual browser-process reopen and stopped-origin offline file download",
+          "status": "passed"
+        },
+        {
+          "title": "future owned schema visibly blocks UI and preserves exact records",
+          "status": "passed"
+        }
+      ],
+      "version": "153.0",
+      "livePanes": [
+        "9199b4e3-705b-4922-9e9c-8b83abf3f86d",
+        "1d68a88f-79dc-4118-b0b6-1b6e393b6798"
+      ],
+      "heldReadGuard": {
+        "displayed": "05697ad7-c29f-484d-b80e-7da873480b50",
+        "actual": "e93edbde-92b4-4199-8cb4-7023fd4f1d83",
+        "heldCompletions": 1,
+        "confirmation": "Owned Alpha final\n2 files\nDisplayed game revision: 05697ad7-c29f-484d-b80e-7da873480b50"
+      },
+      "backend": "opfs",
+      "game": {
+        "id": "8390fc25-22cf-41dc-b6e9-537c39c562fc",
+        "generation": "1f8475e5-aa52-4588-8fbf-1f8cb6d84602",
+        "revision": "e93edbde-92b4-4199-8cb4-7023fd4f1d83",
+        "expectedSha256": "946a374f2d3274fa4019e81d0cbd57c39ab328071b77fa2d24202b668c9dc566"
+      },
+      "persistence": {
+        "status": "pending",
+        "observedMs": 5091,
+        "explanation": "The browser has not resolved its request within five seconds. File controls remain available. The same request is still pending; Wut has not sent another request."
+      },
+      "offlineShell": {
+        "type": "WUT_SHELL_STATUS",
+        "ready": true,
+        "build": "2981ffb659953e247ba73067"
+      },
+      "offlineMethod": "unrouted-stopped-owned-listener-and-sockets",
+      "finished": "2026-12-12T18:56:20.772Z",
+      "assertions": 95
+    }
+  ],
+  "origin": "http://127.0.0.1:32983",
+  "sourcesAfter": {
+    "src/main.ts": "ff3cad0084f039db2e8d968bfe997f55eacb057f9d957b44aade427c7ba08ecc",
+    "src/i18n.ts": "30d87bd5add6c0a700b73a2241317759599178cd88a88cd0fca089130f4f5c4b",
+    "package.json": "e36f1b9e23e04f3cf824fadd88cefe2c838e3a2ebfce611d3aa221b44de77e9d",
+    "package-lock.json": "8ddef1cf9a786c0e2712026584d6c7fc690d4bd7ff47d57e689f0f48213d9dae",
+    "public/_headers": "97df66e559636eb3c711842b2ad4f65cde2003fec7e71a895e30db0914f72b3b",
+    "public/sw-source.js": "70d421f6a94d8816181aef9c7175d64ec41f0010fbc9729466eac6e9ed64f1ea",
+    "scripts/build-shell.mjs": "cb6970149f27dc83247126b7a5428b7c90dc198cf57aa7ad2242a98e9cd945e4",
+    "tests/local-files-ui.mjs": "5a41b3093372cf58a4af47fdd2fa7e8344bc7bab8249f0f06ea07fd6f1ceb16a",
+    "src/storage/codec.ts": "a0ad71940784d6e8ffe6ff72bd783ce464f5b94959fbf5a9e4de10a8c8d5edc9",
+    "src/storage/index.ts": "f39240968996e3aaa2723cbc977ba9c0a252c398cfd77f7460876c15a2e28641",
+    "src/storage/opfs-worker.ts": "69ff8cbb6599d3cdc01fb8dcab6036e1050deb3b66b3a92178ba6e6f3110880d",
+    "src/storage/types.ts": "06ae90d3f0e8545fb52336c382b971bf5c57fa0d5ab2ba7f4179678425c971c9",
+    "src/library/copy.ts": "1975de30d425f818b431cb9a57e5053fbc2ec6f27d8176c863927cf22e70e14f",
+    "src/library/index.ts": "1aecb743c30403ab7df019c88d0f56bcfb2b44e703011e6907b9ae287c245c40",
+    "src/library/navigation.css": "c6ff59655c600f589ae66b749427e8205d70fc6852fdb46c89a4ffe899bcc78c",
+    "src/library/style.css": "687a479a36fc20e0a98a1be3812dd56aecbd412bf1527efa7e095b1397cdcce8"
+  },
+  "assertions": 188,
+  "finished": "2026-12-12T18:56:20.774Z"
+}
