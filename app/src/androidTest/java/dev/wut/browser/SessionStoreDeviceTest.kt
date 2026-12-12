@@ -12,6 +12,8 @@ import java.security.KeyStore
 import java.util.UUID
 import javax.crypto.Cipher
 import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
+import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.*
@@ -94,6 +96,136 @@ class SessionStoreDeviceTest {
         assertArrayEquals("Corrupted ciphertext must be retained for diagnosis; do not silently erase the previous session", corrupt, file.readBytes())
     }
 
+    @Test fun schemaTwoLabelsRetainedLocationAndExactOperationRoundTrip() {
+        val store = SessionStore(context)
+        val tab = BrowserTab(id = "labelled-tab", url = "$TEST_URL?current=one", title = "Website title",
+            profileId = "labelled-profile", userTitle = "My independent tab", lastSelectedAt = 1234L)
+        val profile = BrowserProfile("labelled-profile", "Named session", 0xFF55AA88,
+            lastUrl = "$TEST_URL?retained=two", lastTitle = "Retained website title", lastUserTitle = "Retained label")
+        val operation = ProfileOperation(profile.id, profile.name, ProfileOperationKind.CLEAR,
+            token = "operation-roundtrip-token", status = ProfileOperationStatus.FINALIZING,
+            nativeComplete = true, affectedTabIds = listOf(tab.id))
+        val expected = BrowserSnapshot(tabs = listOf(tab), profiles = listOf(BrowserProfile(), profile),
+            selectedTabId = tab.id, profileOperations = listOf(operation))
+        store.save(expected)
+        assertTrue("Schema two metadata reached an encrypted durable checkpoint", store.awaitIdle())
+
+        val wire = readAuthenticatedSnapshot()
+        assertEquals(2, wire.getInt("schema"))
+        assertEquals(tab.userTitle, wire.getJSONArray("tabs").getJSONObject(0).getString("userTitle"))
+        val retained = wire.getJSONArray("profiles").getJSONObject(1)
+        assertEquals(profile.lastUrl, retained.getString("lastUrl"))
+        assertEquals(profile.lastTitle, retained.getString("lastTitle"))
+        assertEquals(profile.lastUserTitle, retained.getString("lastUserTitle"))
+        val pending = wire.getJSONArray("profileOperations").getJSONObject(0)
+        assertEquals(operation.profileId, pending.getString("profileId"))
+        assertEquals(operation.profileName, pending.getString("profileName"))
+        assertEquals(operation.token, pending.getString("token"))
+        assertEquals("CLEAR", pending.getString("kind"))
+        assertEquals("FINALIZING", pending.getString("status"))
+        assertTrue(pending.getBoolean("nativeComplete"))
+        assertEquals(listOf(tab.id), stringValues(pending.getJSONArray("affectedTabIds")))
+        assertEquals("Production decoding preserves the complete schema two snapshot", expected, SessionStore(context).load())
+        assertFalse("The user label is not plaintext on disk",
+            sessionFile().readBytes().toString(Charsets.UTF_8).contains(requireNotNull(tab.userTitle)))
+    }
+
+    @Test fun legacyDeletionIntentMigratesWithRemovedReferencesInOneDurableSnapshot() {
+        val store = initializedWireStore()
+        store.saveWebViewState("legacy-retired-tab", Bundle().apply { putString("marker", "retired-history") })
+        store.saveWebViewState("legacy-kept-tab", Bundle().apply { putString("marker", "kept-history") })
+        assertTrue(store.awaitIdle())
+        val keptHistory = sessionFile("tab-legacy-kept-tab.bin").readBytes()
+        writeAuthenticatedSchemaFixture(legacySessionFixture())
+        val legacy = sessionFile("profile-deletions.bin")
+        writeAuthenticatedFixture(legacy, JSONArray(listOf("legacy-retired-profile")).toString())
+
+        val loaded = store.load()
+        assertTrue("A valid legacy intent remains readable", store.snapshotReadable)
+        assertNull(store.storageError)
+        assertEquals(listOf("legacy-kept-tab"), loaded.tabs.map { it.id })
+        assertEquals(setOf(DEFAULT_PROFILE, "legacy-kept-profile"), loaded.profiles.map { it.id }.toSet())
+        assertEquals("legacy-kept-tab", loaded.selectedTabId)
+        val operation = loaded.profileOperations.single()
+        assertEquals("legacy-retired-profile", operation.profileId)
+        assertEquals("Legacy retired session", operation.profileName)
+        assertEquals(ProfileOperationKind.DELETE, operation.kind)
+        assertFalse("Migration does not claim native cleanup already completed", operation.nativeComplete)
+        assertEquals(listOf("legacy-retired-tab"), operation.affectedTabIds)
+        assertTrue("Migration allocates a real operation token", operation.token.isNotBlank())
+
+        // Read the actual authenticated file immediately after load, without a later save/flush.
+        // The returned migration must already have durable intent and removed references together.
+        val durable = readAuthenticatedSnapshot()
+        assertRetirementWire(durable, operation.token, setOf("legacy-retired-tab"))
+        assertFalse("The legacy journal retires only after the combined snapshot is durable", legacy.exists())
+        assertFalse(File(legacy.path + ".bak").exists())
+        assertEquals(loaded, SessionStore(context).load())
+        assertArrayEquals("Migrating one profile preserves the other profile's saved history",
+            keptHistory, sessionFile("tab-legacy-kept-tab.bin").readBytes())
+        assertEquals("kept-history", store.readWebViewState("legacy-kept-tab")?.getString("marker"))
+    }
+
+    @Test fun corruptLegacyDeletionIntentPreservesBothSourcesAndBlocksSaving() {
+        assertLegacyIntentFailurePreservesSources(JSONArray(listOf("legacy-retired-profile")), corrupt = true)
+    }
+
+    @Test fun authenticatedMalformedLegacyDeletionIntentPreservesBothSourcesAndBlocksSaving() {
+        assertLegacyIntentFailurePreservesSources(JSONArray().put(17), corrupt = false)
+    }
+
+    @Test fun schemaTwoRetirementNormalizesOldReferencesDurablyBeforeCleanup() {
+        val store = initializedWireStore()
+        val token = "schema-two-retirement-token"
+        val pending = JSONObject().put("profileId", "legacy-retired-profile")
+            .put("profileName", "Legacy retired session").put("token", token)
+            .put("kind", "DELETE").put("status", "PENDING_RESTART")
+            .put("nativeComplete", false).put("error", JSONObject.NULL)
+            .put("affectedTabIds", JSONArray(listOf("already-closed-tab")))
+        writeAuthenticatedSchemaFixture(legacySessionFixture().put("schema", 2)
+            .put("profileOperations", JSONArray().put(pending)))
+        val oldBytes = sessionFile().readBytes()
+
+        val loaded = store.load()
+        assertTrue(store.snapshotReadable)
+        assertNull(store.storageError)
+        assertEquals(listOf("legacy-kept-tab"), loaded.tabs.map { it.id })
+        assertEquals(setOf(DEFAULT_PROFILE, "legacy-kept-profile"), loaded.profiles.map { it.id }.toSet())
+        assertEquals("legacy-kept-tab", loaded.selectedTabId)
+        val operation = loaded.profileOperations.single()
+        assertEquals(token, operation.token)
+        assertEquals(ProfileOperationStatus.PENDING_RESTART, operation.status)
+        assertFalse("Storage normalization cannot acknowledge native deletion", operation.nativeComplete)
+        assertEquals(setOf("already-closed-tab", "legacy-retired-tab"), operation.affectedTabIds.toSet())
+        val durableBytes = sessionFile().readBytes()
+        assertFalse("Schema two stale references are rewritten before load returns", oldBytes.contentEquals(durableBytes))
+        assertRetirementWire(readAuthenticatedSnapshot(), token, operation.affectedTabIds.toSet())
+        assertFalse("Schema two normalization needs no separate retirement file", sessionFile("profile-deletions.bin").exists())
+        assertEquals(loaded, SessionStore(context).load())
+        assertArrayEquals("The normalized durable snapshot is stable on the next read", durableBytes, sessionFile().readBytes())
+    }
+
+    @Test fun authenticatedMissingProfileIdIsPreservedAndOnlyAbsentLegacyFieldUsesDefault() {
+        val store = initializedWireStore()
+        val wire = legacySessionFixture()
+        wire.getJSONArray("tabs").getJSONObject(0).put("profileId", "missing-profile")
+        wire.getJSONArray("tabs").getJSONObject(1).remove("profileId")
+        writeAuthenticatedSchemaFixture(wire)
+
+        val loaded = store.load()
+        assertTrue(store.snapshotReadable)
+        assertNull(store.storageError)
+        assertEquals("An explicit missing registry ID remains available for blocked recovery", "missing-profile",
+            loaded.tabs.first { it.id == "legacy-retired-tab" }.profileId)
+        assertEquals("Only the absent old-schema field selects Default", DEFAULT_PROFILE,
+            loaded.tabs.first { it.id == "legacy-kept-tab" }.profileId)
+        assertFalse("Loading does not invent a registry row for the missing profile", loaded.profiles.any { it.id == "missing-profile" })
+        val durableTabs = readAuthenticatedSnapshot().getJSONArray("tabs")
+        assertEquals(2, durableTabs.length())
+        assertEquals("missing-profile", durableTabs.getJSONObject(0).getString("profileId"))
+        assertEquals(DEFAULT_PROFILE, durableTabs.getJSONObject(1).getString("profileId"))
+    }
+
     @Test fun tabStateIdentifiersCannotEscapeTheirPrivateDirectory() {
         val store = SessionStore(context)
         var rejected = false
@@ -143,9 +275,73 @@ class SessionStoreDeviceTest {
         assertEquals("Old valid schema without network preserves system behavior", NetworkSettings(), store.load().settings.network)
     }
 
-    /** Authenticated test-owned wire-format fixture, not a production decoder bypass or reflection. */
-    private fun writeAuthenticatedSchemaFixture(json: JSONObject) {
-        val file = File(directory, "browser-session/session.bin")
+    private fun initializedWireStore(): SessionStore = SessionStore(context).also {
+        it.save(BrowserSnapshot()) // Creates the real Keystore key without exposing it.
+        assertTrue("The authenticated wire fixture has a durable initial snapshot", it.awaitIdle())
+    }
+
+    private fun legacySessionFixture(): JSONObject = JSONObject().put("schema", 1)
+        .put("selected", "legacy-retired-tab")
+        .put("profiles", JSONArray()
+            .put(JSONObject().put("id", DEFAULT_PROFILE).put("name", "Default"))
+            .put(JSONObject().put("id", "legacy-retired-profile").put("name", "Legacy retired session"))
+            .put(JSONObject().put("id", "legacy-kept-profile").put("name", "Legacy kept session")))
+        .put("tabs", JSONArray()
+            .put(JSONObject().put("id", "legacy-retired-tab").put("profileId", "legacy-retired-profile")
+                .put("url", "$TEST_URL?legacy=retired").put("title", "Retired tab").put("lastSelectedAt", 200L))
+            .put(JSONObject().put("id", "legacy-kept-tab").put("profileId", "legacy-kept-profile")
+                .put("url", "$TEST_URL?legacy=kept").put("title", "Kept tab").put("lastSelectedAt", 100L)))
+        .put("settings", JSONObject().put("language", "th"))
+
+    private fun assertRetirementWire(wire: JSONObject, token: String, affectedTabIds: Set<String>) {
+        assertEquals(2, wire.getInt("schema"))
+        assertEquals("legacy-kept-tab", wire.getString("selected"))
+        val tabs = wire.getJSONArray("tabs")
+        assertEquals(1, tabs.length())
+        assertEquals("legacy-kept-tab", tabs.getJSONObject(0).getString("id"))
+        assertEquals("legacy-kept-profile", tabs.getJSONObject(0).getString("profileId"))
+        val profiles = wire.getJSONArray("profiles")
+        assertEquals(setOf(DEFAULT_PROFILE, "legacy-kept-profile"),
+            (0 until profiles.length()).map { profiles.getJSONObject(it).getString("id") }.toSet())
+        val operations = wire.getJSONArray("profileOperations")
+        assertEquals("One combined exact-profile retirement is durable", 1, operations.length())
+        val operation = operations.getJSONObject(0)
+        assertEquals("legacy-retired-profile", operation.getString("profileId"))
+        assertEquals("Legacy retired session", operation.getString("profileName"))
+        assertEquals(token, operation.getString("token"))
+        assertEquals("DELETE", operation.getString("kind"))
+        assertFalse(operation.getBoolean("nativeComplete"))
+        assertEquals(affectedTabIds, stringValues(operation.getJSONArray("affectedTabIds")).toSet())
+    }
+
+    private fun assertLegacyIntentFailurePreservesSources(intent: JSONArray, corrupt: Boolean) {
+        val store = initializedWireStore()
+        writeAuthenticatedSchemaFixture(legacySessionFixture())
+        val legacy = sessionFile("profile-deletions.bin")
+        writeAuthenticatedFixture(legacy, intent.toString())
+        if (corrupt) legacy.writeBytes(legacy.readBytes().apply { this[lastIndex] = (this[lastIndex].toInt() xor 1).toByte() })
+        val originalSnapshot = sessionFile().readBytes()
+        val originalIntent = legacy.readBytes()
+
+        assertTrue("An unreadable intent must not expose partially migrated tabs", store.load().tabs.isEmpty())
+        assertFalse("Unreadable cleanup intent blocks session loading", store.snapshotReadable)
+        assertNotNull(store.storageError)
+        assertArrayEquals("Failure preserves the original encrypted session", originalSnapshot, sessionFile().readBytes())
+        assertArrayEquals("Failure preserves the original encrypted cleanup intent", originalIntent, legacy.readBytes())
+        store.save(BrowserSnapshot(tabs = listOf(BrowserTab(id = "replacement-tab", url = TEST_URL))))
+        assertFalse("Blocked saving cannot claim a durable checkpoint", store.awaitIdle())
+        assertArrayEquals("A later save cannot overwrite the preserved session", originalSnapshot, sessionFile().readBytes())
+        assertArrayEquals("A later save cannot retire the unreadable intent", originalIntent, legacy.readBytes())
+    }
+
+    private fun stringValues(array: JSONArray): List<String> = (0 until array.length()).map(array::getString)
+    private fun sessionFile(name: String = "session.bin") = File(directory, "browser-session/$name")
+
+    /** Authenticated test-owned wire-format fixtures, not a production decoder bypass or reflection. */
+    private fun writeAuthenticatedSchemaFixture(json: JSONObject) = writeAuthenticatedFixture(sessionFile(), json.toString())
+
+    private fun writeAuthenticatedFixture(file: File, text: String) {
+        require(file.parentFile?.canonicalFile == sessionFile().parentFile?.canonicalFile)
         val keystore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         val key = keystore.getKey("wut-browser-session-v1", null) as SecretKey
         val cipher = Cipher.getInstance("AES/GCM/NoPadding").apply {
@@ -153,6 +349,20 @@ class SessionStoreDeviceTest {
             updateAAD(file.name.toByteArray(Charsets.UTF_8))
         }
         assertEquals(12, cipher.iv.size)
-        file.writeBytes(byteArrayOf(1) + cipher.iv + cipher.doFinal(json.toString().toByteArray(Charsets.UTF_8)))
+        file.writeBytes(byteArrayOf(1) + cipher.iv + cipher.doFinal(text.toByteArray(Charsets.UTF_8)))
+    }
+
+    private fun readAuthenticatedSnapshot(): JSONObject {
+        val file = sessionFile()
+        val bytes = file.readBytes()
+        assertTrue(bytes.size >= 1 + 12 + 16)
+        assertEquals(1.toByte(), bytes[0])
+        val keystore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        val key = keystore.getKey("wut-browser-session-v1", null) as SecretKey
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding").apply {
+            init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, bytes.copyOfRange(1, 13)))
+            updateAAD(file.name.toByteArray(Charsets.UTF_8))
+        }
+        return JSONObject(cipher.doFinal(bytes, 13, bytes.size - 13).toString(Charsets.UTF_8))
     }
 }

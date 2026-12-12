@@ -11,6 +11,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import dev.wut.browser.core.BrowserSettings
 import dev.wut.browser.core.BrowserSnapshot
 import dev.wut.browser.core.BrowserTab
+import dev.wut.browser.core.DEFAULT_PROFILE
 import dev.wut.browser.core.PerformanceMode
 import dev.wut.browser.core.PressureLevel
 import dev.wut.browser.core.TEST_URL
@@ -25,6 +26,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.*
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -59,10 +61,25 @@ class AdaptiveDeviceTest {
     }
 
     @Test fun unopenedMetadataDoesNotAllocateAndAFullBudgetPreservesGameDocuments() {
+        assumeTrue("Independent default tabs require a WebView provider with MULTI_PROFILE", main { engine.multiProfileSupported })
         val original = main { engine.webView(seed) }
         val document = js(seed, "window.fixtureInstanceId")
         main { engine.updateSettings(engine.settings.copy(customResidentCap = 1)) }
         val metadata = (1..7).map { main { engine.addTab(TEST_URL, isGame = false, select = false) } }
+        assertTrue("Every independent metadata tab was accepted", metadata.all { it.isNotEmpty() })
+        assertEquals("Every metadata tab has a distinct ID", 7, metadata.toSet().size)
+        waitFor("All independent tab registrations reached their durable checkpoint") {
+            main { metadata.all { engine.tab(it) != null && it !in engine.pendingTabIds } }
+        }
+        val allocatedProfiles = main { metadata.associateWith { requireNotNull(engine.tab(it)).profileId } }
+        assertEquals("Seven new tabs allocate seven independent profiles", 7, allocatedProfiles.values.toSet().size)
+        assertTrue("New tabs do not substitute the shared Default profile", allocatedProfiles.values.none { it == DEFAULT_PROFILE })
+        val stored = SessionStore(context).load()
+        allocatedProfiles.forEach { (id, profileId) ->
+            assertEquals("The exact independent profile is durably registered for $id", profileId,
+                stored.tabs.first { it.id == id }.profileId)
+            assertTrue("The durable profile registry contains $profileId", stored.profiles.any { it.id == profileId })
+        }
         assertEquals(8, main { engine.tabs.size })
         assertEquals("Metadata must not allocate renderer views", 1, main { engine.webViewCount })
         metadata.forEach { assertNull(main { engine.webView(it) }) }
@@ -74,17 +91,21 @@ class AdaptiveDeviceTest {
         main { engine.updateSettings(engine.settings.copy(customResidentCap = 2)) }
         assertTrue("Increasing available budget allows an explicit load", main { engine.loadDeferredTab(metadata.first()) })
         ready(metadata.first())
+        assertEquals("Explicit admission uses the tab's allocated profile", allocatedProfiles.getValue(metadata.first()),
+            main { androidx.webkit.WebViewCompat.getProfile(requireNotNull(engine.webView(metadata.first()))).name })
         assertEquals(2, main { engine.webViewCount })
         assertSame(original, main { engine.webView(seed) })
         assertEquals(document, js(seed, "window.fixtureInstanceId"))
         record("lazy_admission", JSONObject().put("status", "passed").put("metadataTabs", 8)
+            .put("sessionMode", "independent").put("independentMetadataProfiles", JSONArray(allocatedProfiles.values.toList()))
+            .put("pendingRegistrationsBeforeLoad", 0)
             .put("residentBeforeExplicitLoad", 1).put("residentAfterExplicitLoad", 2))
     }
 
     @Test fun criticalPolicyReclaimsOrdinaryBackgroundButRetainsVisibleAndGameSessions() {
-        val backgroundGame = main { engine.addTab(TEST_URL, isGame = true) }
+        val backgroundGame = main { engine.addTab(TEST_URL, profileId = DEFAULT_PROFILE, isGame = true) }
         ready(backgroundGame)
-        val ordinary = main { engine.addTab(TEST_URL, isGame = false) }
+        val ordinary = main { engine.addTab(TEST_URL, profileId = DEFAULT_PROFILE, isGame = false) }
         ready(ordinary)
         main {
             engine.togglePin(ordinary)
@@ -117,13 +138,14 @@ class AdaptiveDeviceTest {
         assertEquals(seedDocument, js(seed, "window.fixtureInstanceId"))
         assertEquals(gameDocument, js(backgroundGame, "window.fixtureInstanceId"))
         record("critical_game_protection", JSONObject().put("status", "passed")
+            .put("sessionMode", "sharedDefault")
             .put("scope", "Injected policy input with real WebView lifecycle actions; not measured OS memory pressure")
             .put("ordinaryPinnedKeepAliveReclaimed", true).put("protectedDocumentsRetained", 2)
             .put("automaticReloadsAfterRecovery", 0))
     }
 
     @Test fun normalRecoveryDoesNotOverrideManualSuspension() {
-        val ordinary = main { engine.addTab(TEST_URL, isGame = false) }
+        val ordinary = main { engine.addTab(TEST_URL, profileId = DEFAULT_PROFILE, isGame = false) }
         ready(ordinary)
         val original = main { engine.webView(ordinary) }
         main {
@@ -135,11 +157,17 @@ class AdaptiveDeviceTest {
             assertEquals(TabLifecycle.Suspended, engine.tab(ordinary)?.state)
             assertSame(original, engine.webView(ordinary))
         }
-        record("manual_suspend_preserved", JSONObject().put("status", "passed"))
+        record("manual_suspend_preserved", JSONObject().put("status", "passed").put("sessionMode", "sharedDefault"))
     }
 
     @Test fun adaptiveSettingsAndGameFlagsSurviveEncryptedSaveAndActivityRecreation() {
+        assumeTrue("Independent default tabs require a WebView provider with MULTI_PROFILE", main { engine.multiProfileSupported })
         val unloaded = main { engine.addTab(TEST_URL, isGame = false, select = false) }
+        waitFor("Independent unloaded tab registration reached its durable checkpoint") {
+            main { engine.tab(unloaded) != null && unloaded !in engine.pendingTabIds }
+        }
+        val allocatedProfileId = main { requireNotNull(engine.tab(unloaded)).profileId }
+        assertNotEquals("A default new tab allocates an independent profile", DEFAULT_PROFILE, allocatedProfileId)
         val expected = main { engine.settings.copy(language = "th", theme = "light",
             performanceMode = PerformanceMode.CUSTOM, customResidentCap = 3,
             reduceBrowserEffects = true, prefer60HzDisplay = true) }
@@ -149,6 +177,9 @@ class AdaptiveDeviceTest {
         assertEquals(expected, stored.settings)
         assertTrue(stored.tabs.first { it.id == seed }.isGame)
         assertFalse(stored.tabs.first { it.id == unloaded }.isGame)
+        assertEquals("The encrypted snapshot preserves the allocated profile", allocatedProfileId,
+            stored.tabs.first { it.id == unloaded }.profileId)
+        assertTrue(stored.profiles.any { it.id == allocatedProfileId })
         scenario.recreate()
         scenario.onActivity { engine = it.engine }
         waitFor("Recreated session startup completed") { main { engine.sessionReady && engine.networkReady } }
@@ -156,7 +187,11 @@ class AdaptiveDeviceTest {
         assertEquals(expected, main { engine.settings })
         assertEquals(1, main { engine.webViewCount })
         assertNull(main { engine.webView(unloaded) })
+        assertEquals("Recreation preserves the unloaded tab's exact profile", allocatedProfileId,
+            main { engine.tab(unloaded)?.profileId })
+        assertTrue(main { engine.profiles.any { it.id == allocatedProfileId } })
         record("adaptive_settings_persistence", JSONObject().put("status", "passed")
+            .put("sessionMode", "independent").put("allocatedProfileId", allocatedProfileId)
             .put("scope", "Encrypted storage and Activity recreation; separate host script covers process stop and relaunch"))
     }
 
@@ -168,9 +203,10 @@ class AdaptiveDeviceTest {
         val startWall = SystemClock.elapsedRealtime()
         val startCpu = Process.getElapsedCpuTime()
         repeat(20) { index ->
-            val temporary = main { engine.addTab(TEST_URL, isGame = false) }
+            val temporary = main { engine.addTab(TEST_URL, profileId = DEFAULT_PROFILE, isGame = false) }
             ready(temporary)
             main {
+                assertEquals("Legacy open/close metrics use the shared Default profile", DEFAULT_PROFILE, engine.tab(temporary)?.profileId)
                 engine.selectTab(seed)
                 assertTrue(engine.closeTab(temporary, confirmed = true))
                 assertEquals(1, engine.webViewCount)
@@ -184,12 +220,14 @@ class AdaptiveDeviceTest {
                 val elapsed = SystemClock.elapsedRealtime() - startWall
                 val cpu = Process.getElapsedCpuTime() - startCpu
                 samples.put(JSONObject().put("completedCycles", index + 1).put("appProcessPssKb", memory.totalPss)
+                    .put("sessionMode", "sharedDefault")
                     .put("appProcessCpuMs", cpu).put("elapsedMs", elapsed)
                     .put("appProcessCpuPercentOneCore", 100.0 * cpu / elapsed.coerceAtLeast(1)))
             }
         }
         assertEquals(document, js(seed, "window.fixtureInstanceId"))
         record("repeated_open_close", JSONObject().put("status", "passed").put("cycles", 20)
+            .put("sessionMode", "sharedDefault")
             .put("samples", samples).put("scope", "Main app/instrumentation process. Ownership release verified; PSS trend alone cannot prove absence of leaks."))
     }
 
@@ -202,6 +240,9 @@ class AdaptiveDeviceTest {
     }
 
     private fun ready(id: String) {
+        waitFor("Tab creation reached its durable checkpoint for $id") {
+            main { engine.tab(id) != null && id !in engine.pendingTabIds }
+        }
         waitFor("View admitted and asynchronous state restored for $id") {
             main { engine.webView(id) != null && id !in engine.restoringTabIds }
         }

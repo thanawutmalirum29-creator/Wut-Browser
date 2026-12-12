@@ -74,8 +74,10 @@ class BrowserDeviceTest {
         val ids = mutableListOf(seed)
         val metrics = JSONArray()
         for (count in listOf(1, 2, 4, 8)) {
-            while (ids.size < count) ids += main { engine.addTab(TEST_URL) }
+            while (ids.size < count) ids += main { engine.addTab(TEST_URL, profileId = DEFAULT_PROFILE) }
             ids.forEach(::ready)
+            assertTrue("Legacy switch metrics use the shared Default profile",
+                main { ids.all { engine.tab(it)?.profileId == DEFAULT_PROFILE } })
             val before = main { ids.associateWith { requireNotNull(engine.webView(it)) } }
             val documents = ids.associateWith { javascript(it, "window.fixtureInstanceId") }
             val cpuBefore = Process.getElapsedCpuTime()
@@ -92,6 +94,7 @@ class BrowserDeviceTest {
             }
             val memory = Debug.MemoryInfo().also(Debug::getMemoryInfo)
             metrics.put(JSONObject().put("tabCount", count).put("switchCount", 100)
+                .put("sessionMode", "sharedDefault")
                 .put("elapsedMs", elapsed).put("appProcessCpuMs", cpu)
                 .put("appProcessCpuPercentOneCore", 100.0 * cpu / elapsed.coerceAtLeast(1))
                 .put("appProcessPssKb", memory.totalPss)
@@ -100,7 +103,8 @@ class BrowserDeviceTest {
                 .put("effectiveResidentCap", main { engine.resourceGuidance.residentCap })
                 .put("scope", "App/instrumentation process only; excludes out-of-process WebView renderers"))
         }
-        record("tabs_and_switches", JSONObject().put("status", "passed").put("samples", metrics))
+        record("tabs_and_switches", JSONObject().put("status", "passed")
+            .put("sessionMode", "sharedDefault").put("samples", metrics))
     }
 
     @Test fun sameProfileSharesStorageAndDifferentProfilesIsolateStorage() {
@@ -130,7 +134,7 @@ class BrowserDeviceTest {
     }
 
     @Test fun splitVisibilityAndOrientationKeepTheSameDocuments() {
-        val ids = listOf(seed) + (1..3).map { main { engine.addTab(TEST_URL) } }
+        val ids = listOf(seed) + (1..3).map { main { engine.addTab(TEST_URL, profileId = DEFAULT_PROFILE) } }
         ids.forEach(::ready)
         val views = main { ids.associateWith { engine.webView(it) } }
         val documents = ids.associateWith { javascript(it, "window.fixtureInstanceId") }
@@ -164,6 +168,7 @@ class BrowserDeviceTest {
             assertEquals(documents[id], javascript(id, "window.fixtureInstanceId"))
         }
         record("split_and_rotation", JSONObject().put("status", "passed")
+            .put("sessionMode", "sharedDefault")
             .put("visibility", visibility)
             .put("scope", "Engine visibility, adaptive expansion gates and Activity orientation; a gated four-pane request is not a four-pane pass"))
     }
@@ -205,7 +210,7 @@ class BrowserDeviceTest {
     }
 
     @Test fun backgroundResumeAndMemoryPressureDoNotUnloadVisibleOrProtectedTabs() {
-        val protected = main { engine.addTab(TEST_URL, isGame = true) }
+        val protected = main { engine.addTab(TEST_URL, profileId = DEFAULT_PROFILE, isGame = true) }
         ready(protected)
         main { engine.toggleKeepAlive(protected); engine.selectTab(seed) }
         val seedView = main { engine.webView(seed) }
@@ -219,12 +224,18 @@ class BrowserDeviceTest {
         assertEquals(document, javascript(seed, "window.fixtureInstanceId"))
         assertNotEquals(TabLifecycle.Unloaded, main { engine.tabs.first { it.id == seed }.state })
         record("background_and_memory_pressure", JSONObject().put("status", "passed")
+            .put("sessionMode", "sharedDefault")
             .put("scope", "Synthetic Android trim callback; protected fixture explicitly marked as a game; not an actual OS low-memory kill"))
     }
 
     @Test fun metadataRestoresAfterActivityRecreationWithSameProfileAndTabSettings() {
+        assumeTrue("Independent default tabs require a WebView provider with MULTI_PROFILE", main { engine.multiProfileSupported })
         val extra = main { engine.addTab(TEST_URL) }
         ready(extra)
+        val allocatedProfileId = main { requireNotNull(engine.tab(extra)).profileId }
+        assertNotEquals("A default new tab allocates an independent profile", DEFAULT_PROFILE, allocatedProfileId)
+        assertEquals("The new WebView uses the allocated profile", allocatedProfileId,
+            main { androidx.webkit.WebViewCompat.getProfile(requireNotNull(engine.webView(extra))).name })
         main { engine.togglePin(extra); engine.toggleKeepAlive(extra) }
         scenario.recreate()
         scenario.onActivity { engine = it.engine }
@@ -233,9 +244,13 @@ class BrowserDeviceTest {
         assertNotNull(restored)
         assertTrue(restored!!.pinned)
         assertTrue(restored.keepAlive)
-        assertEquals(DEFAULT_PROFILE, restored.profileId)
+        assertEquals("Recreation preserves the exact allocated profile", allocatedProfileId, restored.profileId)
         ready(extra)
+        val actualProfileId = main { androidx.webkit.WebViewCompat.getProfile(requireNotNull(engine.webView(extra))).name }
+        assertEquals("The recreated WebView reloads the same independent profile", allocatedProfileId, actualProfileId)
         record("activity_recreation", JSONObject().put("status", "passed")
+            .put("sessionMode", "independent").put("allocatedProfileId", allocatedProfileId)
+            .put("restoredProfileId", restored.profileId).put("actualWebViewProfileId", actualProfileId)
             .put("scope", "Activity recreation and persisted metadata; not OS process-death simulation"))
     }
 
@@ -260,7 +275,7 @@ class BrowserDeviceTest {
 
     @Test fun closingTabsReleasesEngineOwnershipWithoutDestroyingTheRemainingTab() {
         val remaining = main { requireNotNull(engine.webView(seed)) }
-        val temporary = (1..7).map { main { engine.addTab(TEST_URL) } }
+        val temporary = (1..7).map { main { engine.addTab(TEST_URL, profileId = DEFAULT_PROFILE) } }
         temporary.forEach(::ready)
         main { engine.selectTab(seed) }
         temporary.forEach { id -> main { assertTrue(engine.closeTab(id, confirmed = true)) } }
@@ -268,6 +283,7 @@ class BrowserDeviceTest {
         assertEquals(listOf(seed), main { engine.tabs.map { it.id } })
         assertSame(remaining, main { engine.webView(seed) })
         record("close_ownership", JSONObject().put("status", "passed")
+            .put("sessionMode", "sharedDefault")
             .put("scope", "Engine WebView ownership count; a long-running heap leak analysis is still required"))
     }
 
@@ -392,6 +408,9 @@ class BrowserDeviceTest {
 
     private fun ready(id: String) {
         waitFor("Session ready before page lookup") { main { engine.sessionReady && engine.networkReady } }
+        waitFor("Tab creation reached its durable checkpoint for $id") {
+            main { engine.tab(id) != null && id !in engine.pendingTabIds }
+        }
         main { engine.webView(id) }
         waitFor("Asynchronous view restoration completed for $id") {
             main { id !in engine.restoringTabIds && engine.webView(id) != null }
