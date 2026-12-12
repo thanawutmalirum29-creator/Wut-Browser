@@ -29,6 +29,34 @@
 - Host validators บังคับ screenshots/XML19คู่จาก gaming/adaptive/popup/zoom และ actual JUnit inventory ทั้งสองlane; parser tests เป็นการตรวจเครื่องมือ ไม่ใช่ device test pass
 - ขั้นต่อไป: ส่ง validator/docs/workflowให้ครบ → ยืนยัน remote65ไฟล์ตรงlocal → เปิด follow-up PRและfullCI → ตรวจartifact → exact-main fullCI → production signed update/release → Webmain/Cloudflare/docs ตามลำดับเดิม
 
+## Checkpoint หลัง PR #5 รอบแรก — 13 ธันวาคม 2026 เวลา 00:23 น.
+
+[PR #5](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/5) เปิดจาก `95767bfa3f4b6c12a5220579b2d29b94d6fdad0d`; actual tested merge `c166ca17730fcd4ac2563ae05ee5c16ec73caa85` มี tree เดียวกัน ทั้ง106ไฟล์ตรงกับ local checkpoint `485341d87b2d56c3f1730674fd27c67d3d0441c6` ยกเว้น mode ของ shell2ไฟล์ที่ CI chmod ตามเดิม
+
+**CI [49000935973](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49000935973) ไม่ผ่าน จึงยังห้ามเผยแพร่ v0.1.3**:
+
+| Lane | ผลจริงจาก artifact |
+| --- | --- |
+| Build | JVM45/45, lint0errors/46warnings/1hint, Debug app/test APK, ordinary fixture packaging ผ่าน; warning11รายการที่มากกว่าlocalเป็นdependency/target notices ไม่ใช่error |
+| API35 / WebView124.0.6367.219 | 36tests = 30ผ่าน/4ไม่ผ่าน/2ข้าม; runnerจบครบ ไม่มีincomplete; ข้ามเฉพาะnative scoped-clear/deleteที่providerไม่รองรับ |
+| API37 / WebView145.0.7632.218 | 61tests = 49ผ่าน/4ไม่ผ่าน/8ข้าม; ชุดหลักไม่ผ่านจึงยังไม่ได้รันupgradeprotocols |
+
+- Build artifact16627608212 SHA256 `cdc5108703894648bf71e5a562a579b2dee8ad023399ff7d77ccf0224babf3ee`
+- API35 artifact16627859161:9,231,127bytes/611entries SHA256 `390206a103e07c9c53e17be62bf323d738012d9093bf3b04a44e6d9b3a1aab53`
+- API37 artifact16628816751:13,408,700bytes/831entries SHA256 `78220d6a66c68438171e076fab4a244261ca2e3818ee5ad800106e4ff466e376`
+- ทั้งสองproviderล้มเหลวเหมือนกัน4methods: Adaptive fullscreen, Gaming fullscreen picker, Gaming popup retainedURL และ nativepinchzoom. การผ่านcomponentอื่นไม่ทำให้laneที่ล้มเหลวผ่าน
+
+สาเหตุและชุดแก้ที่ต้องรันใหม่:
+
+1. ภาพ/XMLพบ Android first-use fullscreen tutorial บังแถบแท็บจริง: API35ใช้package`android`, API37ใช้`com.android.systemui`; ชื่อ`Viewing full screen`และปุ่ม`Got it`. Helperใหม่อ่านเฉพาะค่าconfirmation, รอpromptที่ระบุแน่ชัด, กดปุ่มจริงครั้งเดียว แล้วตรวจconfirmed+promptหาย เก็บภาพ/XMLก่อนหลัง ไม่มีการเขียนsettingsหรือปิดคำแนะนำล่วงหน้า และยังบังคับปุ่มExit/fullscreenทุกข้อเดิม
+2. Gaming popup fixture สร้างHTTPSopenerแล้วปิดseedอีกแท็บในDefaultprofileเดียวกัน การปิดseedจึงเปลี่ยนretainedURLกลับappassetsตามพฤติกรรมปกติ. แก้preconditionโดยnavigateแท็บทดสอบเดิมและตรวจexactURLก่อน/หลังpopup ไม่ตัดassertionหรือเปลี่ยนexpectedให้ตรงค่าผิด. ชุดIndependent popupหลักผ่านทั้งสองlaneอยู่แล้ว รวมpostMessage/window.close/AndroidBack/32→33mappings/owned302/HttpOnlyaccount แต่ยังไม่ใช่realGooglelogin
+3. Pinchจริงเปลี่ยนvisualViewport.scaleจาก1.0เป็น2.857511281967163เหมือนกันทั้งสองprovider แม้JavaWebSettingsทั้ง3getterเป็นfalse. Sourceinspectionพบการส่งgestureflagsแบบasyncและcurrent-native-view binding จึงเพิ่มcandidateแก้ใน`onPageCommitVisible`เพื่อส่งdisabledpolicyอีกครั้ง: supportZoomคงfalseตลอด, builtInZoomControlsเปลี่ยนtrue→falseและจบfalse ทำให้ส่งderivedfalseทั้งสองครั้ง. **Native timing raceยังเป็นสมมติฐาน ต้องให้strictgesturetestพิสูจน์** ไม่อ้างว่าaccessibilityเป็นสาเหตุ และไม่เปลี่ยนUiAutomation/accessibilitysettings, Touch events, JavaScriptหรือviewportของเกม
+4. Zoom testเพิ่มactualvisual-frame callbackก่อนgesture และบันทึกevents/geometry/settingsก่อนassertionพร้อมfailurecapture. Nativepinch/doubletap/trustedtwo-pointer/profile/document/storage assertionsเดิมอยู่ครบ; ไม่ยอมรับscaleที่เปลี่ยนและไม่ให้fixturepreventDefault
+
+Local v3ผ่านแล้วใน116.305วินาที: JVM45ไม่มีfail/error/skip (core42ใช้ผลเดิมที่inputsไม่เปลี่ยน/app3รันใหม่), Debug app/test APK, lint0errors/35warnings/1hint และordinaryfixturepackagingผ่าน. ทั้ง66nativeinputs (เพิ่มhelper1ไฟล์) ตรงกันก่อน/หลังbuild; manifest SHA256 `645580e2a9f95cd323e0938b508ba239c8eda5f2c53314114baa17c572dc0761`, summary SHA256 `b721ee3feddd27e7c3789eee9d4edc6f0b6e63bc2f4ecf8ab31d7749ea62cc2c`. Appdebug SHA256 `e0ac518eb950985211a499a9afc53a65b796b3ab35066cd8fc02f9e32b8d1ac1`, testAPK SHA256 `6650912c8f371c355fc8d607b88273e6711ac9bd47f1ed343f0e8e53a86cb4d2`. ไม่มีlocalemulatortestและไม่ใช่productionsigner; ยังไม่ใช่ผลdeviceผ่าน รอบถัดไปต้องผ่านfullAPI35/37 → exact-mainCI → actualproduction-signedv0.1.2→v0.1.3upgradeก่อนRelease
+
+WebยังแยกPR#4/Cloudflareเดิม. ทดลองWolvesvilleในiframeจากWebproductionหนึ่งครั้งเวลา17:10UTC12ธันวาคม: frameเป็น`chrome-error://chromewebdata/`, AXรายงาน`refused to connect`, ภาพแสดงbroken-frameicon. ไม่ได้เห็นtargetheaders/CSP/XFOหรือHTTPstatusของเกม จึงไม่สรุปสาเหตุถาวร. ปิดเฉพาะเฟรมทดสอบแล้ว; ทางหลักยังเป็นLauncherเปิดเว็บไซต์จริง ไม่มีการแก้header/proxy/bypass/login/เล่นเกมอัตโนมัติ
+
 ## เป้าหมายและลำดับที่ได้รับอนุญาต
 
 แก้และเผยแพร่ Android v0.1.2 ก่อน → Independent Tab Session บน Branch แยก → ทดสอบและเผยแพร่ Android รุ่นถัดไป → Web Edition ใน `web/` บน `feature/web-edition` → ทดลอง session isolation ที่แพลตฟอร์มรองรับ → Cloudflare static Free Plan → ตรวจและส่งมอบ
