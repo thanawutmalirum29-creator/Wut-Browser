@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "status": "accepted-combined-read-only-evidence-review",
+  "reviewedAt": "2026-12-12T22:09:39.912916+00:00",
+  "bundle": "/workspace/shared/wut-web-lab-production-f99739f-b22ffb9d",
+  "manifestSha256": "f79663a21772e3e9397e0262bbc941dfc791ea961409e28706255f6745fe90e1",
+  "filesVerified": 12,
+  "sourceHead": "f99739f58ff2beb8272486852b834b27b738c433",
+  "deploymentId": "b22ffb9d-5e85-487e-8ab5-b63af9b73b39",
+  "mainCiReference": "Independent fresh-API 9-job review ae6f171dd0ee00fe550b6675c676d3945f5e4be0b93707ad1c316e99b7c7e8a5",
+  "checks": {
+    "originalPrimary53Exact": true,
+    "originalFailure286Preserved": true,
+    "securityExact5AndNoCacheToken2": true,
+    "continuationOnly3ImmutableExact": true,
+    "distribution54BeforeAndAfterMatchesPreview303": true,
+    "original20sDeadlineAndTlsUnchanged": true,
+    "preflightFailurePreservedWithZeroHttp": true,
+    "rootObservedDeploymentReceiptHashBound": true
+  },
+  "qualification": "Combined two actual network attempts, not a rewritten single-run297 PASS. Root observation is cited, not independently re-observed in a browser. This reviewer issued no HTTP or browser requests.",
+  "releaseGate": "WAIT separate exact-f1 independent30/60/120 run49030085551; no duration/physical-iOS/gameauth/Release claim.",
+  "findings": []
+}
