@@ -17,6 +17,23 @@ function current(tx, read, id, callback) {
   });
 }
 function expected(row, expectedRevision) { if (row.revision !== expectedRevision) throw new Error('instance-state-conflict'); }
+function readSnapshot(tx, read, complete) {
+  let records, data;
+  const ready = () => {
+    if (!records || !data) return;
+    if (records.length > LIBRARY_LIMITS.records || data.length !== records.length) throw new Error('invalid-library-size-or-profile-map');
+    const mapped = new Map(data.map(value => { profileData(value, value?.profileId); return [value.profileId, value]; }));
+    const profiles = new Set();
+    complete(records.map(value => {
+      const row = definition(value);
+      if (profiles.has(row.profileId)) throw new Error('duplicate-profile-identity');
+      profiles.add(row.profileId);
+      return { ...row, note: profileData(mapped.get(row.profileId), row.profileId).note };
+    }));
+  };
+  read(tx.objectStore('instances').getAll(null, LIBRARY_LIMITS.records + 1), value => { records = value; ready(); });
+  read(tx.objectStore('profileData').getAll(null, LIBRARY_LIMITS.records + 1), value => { data = value; ready(); });
+}
 export class RuntimeLibraryStore {
   #connection = null;
   async #open() {
@@ -32,17 +49,7 @@ export class RuntimeLibraryStore {
   }
   async list() {
     const db = await this.#open();
-    return transaction(db, 'readonly', (tx, result, fail, read) => {
-      let records, data;
-      const complete = () => {
-        if (!records || !data) return;
-        if (records.length > LIBRARY_LIMITS.records || data.length !== records.length) throw new Error('invalid-library-size-or-profile-map');
-        const mapped = new Map(data.map(value => { profileData(value, value?.profileId); return [value.profileId, value]; }));
-        const profiles = new Set(); result(records.map(value => { const row = definition(value); if (profiles.has(row.profileId)) throw new Error('duplicate-profile-identity'); profiles.add(row.profileId); return { ...row, note: profileData(mapped.get(row.profileId), row.profileId).note }; }));
-      };
-      read(tx.objectStore('instances').getAll(null, LIBRARY_LIMITS.records + 1), value => { records = value; complete(); });
-      read(tx.objectStore('profileData').getAll(null, LIBRARY_LIMITS.records + 1), value => { data = value; complete(); });
-    });
+    return transaction(db, 'readonly', (tx, result, fail, read) => readSnapshot(tx, read, result));
   }
   async get(id) { identifier(id); return transaction(await this.#open(), 'readonly', (tx, result, fail, read) => current(tx, read, id, (row, data) => result({ ...row, note: data.note }))); }
   async create(version, label) {
@@ -78,6 +85,45 @@ export class RuntimeLibraryStore {
         tx.objectStore('instances').delete(row.instanceId); tx.objectStore('profileData').delete(row.profileId); result({ instanceId: row.instanceId, profileId: row.profileId, deleted: true });
       }));
     });
+  }
+  /** Add missing definitions atomically. Existing data is never overwritten. */
+  async restoreMissing(values, confirmation) {
+    if (confirmation !== 'restore-missing-owned-records') throw new Error('explicit-confirmation-required');
+    if (!Array.isArray(values) || values.length > LIBRARY_LIMITS.records) throw new Error('backup-record-limit');
+    const ids = new Set(), profiles = new Set();
+    const incoming = values.map(value => {
+      if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('invalid-backup-record');
+      const { note, ...raw } = value, row = definition(raw);
+      if (ids.has(row.instanceId) || profiles.has(row.profileId)) throw new Error('duplicate-backup-identity');
+      ids.add(row.instanceId); profiles.add(row.profileId);
+      return { ...row, note: noteValue(note) };
+    });
+    const lockIds = [...profiles].sort();
+    const commit = async () => transaction(await this.#open(), 'readwrite', (tx, result, fail, read) => readSnapshot(tx, read, existing => {
+      const byId = new Map(existing.map(row => [row.instanceId, row]));
+      const byProfile = new Map(existing.map(row => [row.profileId, row.instanceId]));
+      const missing = []; let unchanged = 0;
+      for (const row of incoming) {
+        const current = byId.get(row.instanceId);
+        if (current) {
+          if (!Object.keys(row).every(key => row[key] === current[key])) throw new Error('backup-existing-record-conflict');
+          unchanged++; continue;
+        }
+        if (byProfile.has(row.profileId)) throw new Error('backup-existing-profile-conflict');
+        missing.push(row);
+      }
+      if (existing.length + missing.length > LIBRARY_LIMITS.records) throw new Error('library-record-limit');
+      // Queue writes only after every row and the entire current map are checked.
+      // Both object stores participate in this same native IDB transaction.
+      for (const row of missing) {
+        const { note, ...record } = row;
+        tx.objectStore('instances').add(record);
+        tx.objectStore('profileData').add({ profileId: row.profileId, note });
+      }
+      result({ inserted: missing.length, unchanged, total: existing.length + missing.length });
+    }));
+    const acquire = index => index === lockIds.length ? commit() : withProfileLock(lockIds[index], () => acquire(index + 1));
+    return acquire(0);
   }
   async close() { const connection = this.#connection; this.#connection = null; if (connection) (await connection).close(); }
 }
