@@ -1,0 +1,41 @@
+{
+  "localCommit": "f7bb9f76a453031425180d58006cb733578d2dd5",
+  "remoteCommit": "74ff831bc14f37a0ff9e7599554ce5a4593df05a",
+  "files": [
+    {
+      "path": "web/experiments/download-manager/index.html",
+      "bytes": 1762,
+      "sha256": "88c471e965d1e35c67908d97cc09323c829b114ce25baf73043313954376bd15"
+    },
+    {
+      "path": "web/experiments/download-manager/style.css",
+      "bytes": 1805,
+      "sha256": "0714d8d611c68b7c9d72af5d02924b699977a7efdd4dd26c9c595595e5130703"
+    },
+    {
+      "path": "web/experiments/download-manager/icon.svg",
+      "bytes": 310,
+      "sha256": "cfec182dd3b1b7bb024539a265c774ca0c975021ccc6d163aaee550c5a0f177b"
+    },
+    {
+      "path": "web/experiments/download-manager/main.mjs",
+      "bytes": 15097,
+      "sha256": "5f4becd30ac3a10c19a414755827de9b168c3c7fb6a38b50b35841d20abe5379"
+    },
+    {
+      "path": "web/experiments/download-manager/model.mjs",
+      "bytes": 7022,
+      "sha256": "64852e34f24162a6492bf2e8b96f9cc4d01fdf882670afef6690ddbd0dda54e2"
+    },
+    {
+      "path": "web/experiments/download-manager/store.mjs",
+      "bytes": 4717,
+      "sha256": "daa618b03152eb111e20dd00bbb9db14cbfdd66e832e9798197476fba640c0d5"
+    },
+    {
+      "path": "web/experiments/download-manager/manager.mjs",
+      "bytes": 14433,
+      "sha256": "23f9f76917208105121c3a2b9a82fc5b7413bb3ea306a15687ece92cb9b1400c"
+    }
+  ]
+}

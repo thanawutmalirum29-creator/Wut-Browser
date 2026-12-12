@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "scope": "Five bounded GETs to already deployed owned Hello assets only. No browser/service-worker, game, mutation or resume-success claim.",
+  "started": "2026-12-12T22:02:43.434Z",
+  "harnessSha256": "d8e52a6d89c5385cfcd01d517a0281378e7ecfbe337f6bd065074d28c7d025e0",
+  "requests": [
+    {
+      "name": "ordinary-full-v1",
+      "url": "https://wut-browser-web.pages.dev/local-runtime/62e7a3003097312cd1a949e0/wasi-packages/packages/hello-1.0.0.wutpkg.json",
+      "requestHeaders": {},
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "content-encoding": "br",
+        "etag": "W/\"5f18c047c0b77757e58465362386c4db\"",
+        "cache-control": "public, max-age=0, must-revalidate"
+      },
+      "decodedBytes": 647,
+      "decodedSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263"
+    },
+    {
+      "name": "ordinary-full-v2",
+      "url": "https://wut-browser-web.pages.dev/local-runtime/62e7a3003097312cd1a949e0/wasi-packages/packages/hello-2.0.0.wutpkg.json",
+      "requestHeaders": {},
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "content-encoding": "br",
+        "etag": "W/\"9ca84783c2c5405671d556e887932b5e\"",
+        "cache-control": "public, max-age=0, must-revalidate"
+      },
+      "decodedBytes": 651,
+      "decodedSha256": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec"
+    },
+    {
+      "name": "identity-full-v1",
+      "url": "https://wut-browser-web.pages.dev/local-runtime/62e7a3003097312cd1a949e0/wasi-packages/packages/hello-1.0.0.wutpkg.json",
+      "requestHeaders": {
+        "Accept-Encoding": "identity"
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "content-length": "647",
+        "etag": "\"5f18c047c0b77757e58465362386c4db\"",
+        "cache-control": "public, max-age=0, must-revalidate"
+      },
+      "decodedBytes": 647,
+      "decodedSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263"
+    },
+    {
+      "name": "range-matching-actual-etag-v1",
+      "url": "https://wut-browser-web.pages.dev/local-runtime/62e7a3003097312cd1a949e0/wasi-packages/packages/hello-1.0.0.wutpkg.json",
+      "requestHeaders": {
+        "Accept-Encoding": "identity",
+        "Range": "bytes=128-",
+        "If-Range": "\"5f18c047c0b77757e58465362386c4db\""
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "content-length": "647",
+        "etag": "\"5f18c047c0b77757e58465362386c4db\""
+      },
+      "decodedBytes": 647,
+      "decodedSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263"
+    },
+    {
+      "name": "range-mismatched-etag-v1",
+      "url": "https://wut-browser-web.pages.dev/local-runtime/62e7a3003097312cd1a949e0/wasi-packages/packages/hello-1.0.0.wutpkg.json",
+      "requestHeaders": {
+        "Accept-Encoding": "identity",
+        "Range": "bytes=128-",
+        "If-Range": "\"wut-owned-deliberately-nonmatching-validator\""
+      },
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "content-length": "647",
+        "etag": "\"5f18c047c0b77757e58465362386c4db\""
+      },
+      "decodedBytes": 647,
+      "decodedSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263"
+    }
+  ],
+  "status": "observed",
+  "finished": "2026-12-12T22:02:52.046Z"
+}

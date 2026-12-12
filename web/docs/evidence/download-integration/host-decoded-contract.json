@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "assertions": 16,
+  "hashes": {
+    "tests/local-runtime-download-contract.mjs": "f4da5f41c83b571dad30366ac0bd346b32732ed27b255b0d4efdfdd85c6ce808",
+    "experiments/download-manager/model.mjs": "52d3ade6d6892b847d8ec229134b63c080db5e8bc28e544e12263aff8f3be290"
+  },
+  "scope": "Explicit response-shape contract tests only. Native HTTP decoding/stream bounds/IDB and browser behavior are separate qualification gates."
+}

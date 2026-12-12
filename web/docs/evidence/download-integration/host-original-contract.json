@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "assertions": 33,
+  "scope": "Host contract inputs and actual existing package validation/compilation. Response-shape fixtures do not claim browser HTTP, IndexedDB, cancellation or game execution.",
+  "hashes": {
+    "model.mjs": "52d3ade6d6892b847d8ec229134b63c080db5e8bc28e544e12263aff8f3be290",
+    "test-host.mjs": "95d7f0252cf8cb478b081da5fa070920454d33d3387acaef7cee29231d30520a",
+    "../wasi-packages/catalog.mjs": "bdcfa204aeaa989725d9cd652cac6934935abf78edde618211c7c0a4013a5476",
+    "../wasi-packages/validation.mjs": "cc5fe895717560b4e0271568b7c0bf7f7d12682c95ae1a94fbbab2f23b81c01d"
+  }
+}

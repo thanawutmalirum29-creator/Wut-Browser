@@ -1,0 +1,4307 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "started": "2026-12-12T22:29:44.262Z",
+  "scope": "Targeted initial Download HTTP503 and explicit Retry only. Does not rerun or claim a complete transport/Reopen/offline/update suite. The prior full report remains FAILED384; all-full-suite CI is still required.",
+  "sourceFreezeSha256": "1758c0dcc63587c48147c56874ead962cf6ab574ffeebbe68ea0bb37be152929",
+  "sources": [
+    {
+      "path": "web/public/sw-source.js",
+      "bytes": 5340,
+      "sha256": "8deb89e1d15c0cfb4e7cf1f56c14edba1a9bcf2ed3f859268324cd6e3ad1b465"
+    },
+    {
+      "path": "web/scripts/local-runtime-files.mjs",
+      "bytes": 1863,
+      "sha256": "8edf53d2b89a75b4babd41ce83299077b6ada6debde34bfcbd248e5178622e0e"
+    },
+    {
+      "path": "web/src/main.ts",
+      "bytes": 47450,
+      "sha256": "bd3f712bfd2104daee7650c37176dd2812a52903e6e717fce0696fb0665726c1"
+    },
+    {
+      "path": "web/src/i18n.ts",
+      "bytes": 38062,
+      "sha256": "6d2f9658f8f42ce46072d8404d1f59129d7ee7bd996913b4e8663b365cc6ac88"
+    },
+    {
+      "path": "web/tests/local-runtime-download-contract.mjs",
+      "bytes": 2922,
+      "sha256": "f4da5f41c83b571dad30366ac0bd346b32732ed27b255b0d4efdfdd85c6ce808"
+    },
+    {
+      "path": "web/tests/local-runtime-download-fixture.mjs",
+      "bytes": 6266,
+      "sha256": "29d8974e94c2d3cd538d6ddfe53549dbe85c6240f4032e97bd8926c2b807ca88"
+    },
+    {
+      "path": "web/tests/local-runtime-download-update.mjs",
+      "bytes": 5031,
+      "sha256": "f861c320776d62a20d8f2c88f786898fbddfc90efb740c02218a7e80bf40854e"
+    },
+    {
+      "path": "web/tests/local-runtime-downloads.mjs",
+      "bytes": 25633,
+      "sha256": "a86e70185435b2f73cdeb16ffc6d08c04a1a9424220b42d49b862b5ca2e20044"
+    },
+    {
+      "path": "web/experiments/download-manager/icon.svg",
+      "bytes": 310,
+      "sha256": "cfec182dd3b1b7bb024539a265c774ca0c975021ccc6d163aaee550c5a0f177b"
+    },
+    {
+      "path": "web/experiments/download-manager/index.html",
+      "bytes": 1861,
+      "sha256": "87c5428671e86257ad960ffeffc1e3661a96d507a6741bfc31e38ae76e6633ec"
+    },
+    {
+      "path": "web/experiments/download-manager/main.mjs",
+      "bytes": 17154,
+      "sha256": "cffea6a9940db51a04936e4f16905c3b8c494e4949d9d37202a2eafee5e76ea8"
+    },
+    {
+      "path": "web/experiments/download-manager/manager.mjs",
+      "bytes": 14433,
+      "sha256": "23f9f76917208105121c3a2b9a82fc5b7413bb3ea306a15687ece92cb9b1400c"
+    },
+    {
+      "path": "web/experiments/download-manager/model.mjs",
+      "bytes": 7620,
+      "sha256": "52d3ade6d6892b847d8ec229134b63c080db5e8bc28e544e12263aff8f3be290"
+    },
+    {
+      "path": "web/experiments/download-manager/store.mjs",
+      "bytes": 4717,
+      "sha256": "daa618b03152eb111e20dd00bbb9db14cbfdd66e832e9798197476fba640c0d5"
+    },
+    {
+      "path": "web/experiments/download-manager/style.css",
+      "bytes": 1805,
+      "sha256": "0714d8d611c68b7c9d72af5d02924b699977a7efdd4dd26c9c595595e5130703"
+    },
+    {
+      "path": "web/experiments/download-manager/test-host.mjs",
+      "bytes": 5767,
+      "sha256": "95d7f0252cf8cb478b081da5fa070920454d33d3387acaef7cee29231d30520a"
+    },
+    {
+      "path": "web/tests/local-runtime-download-observation.mjs",
+      "bytes": 11877,
+      "sha256": "6affe1ec5f08d70f2e741c25718315aaef05bd0e1ca091c3c292febeb5f00d10"
+    },
+    {
+      "path": "web/tests/local-runtime-download-retry.mjs",
+      "bytes": 10617,
+      "sha256": "7ddac8f38f84062352d9612ac1af19705881b757d95b8727a695556c57ab86d3"
+    },
+    {
+      "path": "web/tests/local-runtime-download-retry-only.mjs",
+      "bytes": 3846,
+      "sha256": "662859128cd323afbf1ca097e248cd27b3864e694b7ccad87e7292386047745e"
+    }
+  ],
+  "candidate": {
+    "source": "/workspace/scratch/42faeb953c7a/Wut-Browser-web-download-integration/web/dist",
+    "snapshot": "/workspace/scratch/42faeb953c7a/web-test-tools/download-integration-retry-targeted-first/candidate",
+    "files": [
+      {
+        "path": "_headers",
+        "bytes": 690,
+        "sha256": "97df66e559636eb3c711842b2ad4f65cde2003fec7e71a895e30db0914f72b3b"
+      },
+      {
+        "path": "assets/capability-worker-CSZ9B_br.js",
+        "bytes": 206,
+        "sha256": "62f89b135848726d9ea97d398b6f00e407d1bf6a741ec4d25e5955f99bcfad3a"
+      },
+      {
+        "path": "assets/diagnostics-YRe-sGFZ.js",
+        "bytes": 407,
+        "sha256": "2d85e27b98e491829d4d9a9b9d4f91685e2a4aaab1ab4e3701b3069b4bce78eb"
+      },
+      {
+        "path": "assets/library-DbDgEzgI.css",
+        "bytes": 3195,
+        "sha256": "4d6e1e73b18d99e79577c6f6a2fdbf0dc29daffd4093cb74a84dfad2872ad38c"
+      },
+      {
+        "path": "assets/library-HWyJQA_B.js",
+        "bytes": 32964,
+        "sha256": "45d8f0e2846f88021bfaf870598bcad27e5d2b6c1b230e50673c4122815d8220"
+      },
+      {
+        "path": "assets/main-oJHQ7Rcs.css",
+        "bytes": 522,
+        "sha256": "19e42f5eefc73c8a6828bdd918497e868b6e7ba6cb285a3e1c2e24c9733f2cd9"
+      },
+      {
+        "path": "assets/main-okVoUnVt.js",
+        "bytes": 83253,
+        "sha256": "c6f9638b9be9b50109ad45f3c71c2d586bb28642b63d878ab881a652c9514c36"
+      },
+      {
+        "path": "assets/modulepreload-polyfill-P2Xu9kJm.js",
+        "bytes": 670,
+        "sha256": "418c206484b89b68ef5f067277831e583fc9193a62aadf4de269acaaeb12a85f"
+      },
+      {
+        "path": "assets/opfs-worker-BlzTAKnr.js",
+        "bytes": 3067,
+        "sha256": "18d2bd0a02649d036bb1b57a0000a091234fb5d33bb3b97edee37fb9f149bcbf"
+      },
+      {
+        "path": "assets/panel-BMS2HD6C.css",
+        "bytes": 1274,
+        "sha256": "3740f364423277542627f10630e96ae7536c946dbfec95e1b0d5f7578feddda7"
+      },
+      {
+        "path": "assets/panel-CsCwfy1v.js",
+        "bytes": 23972,
+        "sha256": "0f8390dba993163e147d7c61d30d2c3efd87c9d751fe089ddaec840c2c1c7345"
+      },
+      {
+        "path": "assets/pwa-C48BFO3T.css",
+        "bytes": 13847,
+        "sha256": "3c183e95f7ec069e18e35d6308e52f0cd4d504550efef3a5f0b8b7e860cfb9ab"
+      },
+      {
+        "path": "assets/pwa-DfAk0s_Y.js",
+        "bytes": 5942,
+        "sha256": "0be31f864325f43f83a150f330f41b4fe79d35d5b131dff289ebb56b7b0f3e94"
+      },
+      {
+        "path": "assets/runtime-mVCMF6ws.js",
+        "bytes": 30553,
+        "sha256": "fce98e23241ff8c5188d7c0b76ebad440bee1ef1cc7ad2920e93c19d392716cd"
+      },
+      {
+        "path": "assets/runtime-ZCSvJurP.css",
+        "bytes": 6230,
+        "sha256": "1f5f168d65b3fcbbe34e30a9432da339ffd326b9e476a0dddeaab891efca538f"
+      },
+      {
+        "path": "assets/session-j9_zhPPj.js",
+        "bytes": 2754,
+        "sha256": "311cbdec48a3ef6847583070ef2ef56e6055e958b190d0b5425a891c661ceb59"
+      },
+      {
+        "path": "assets/storage-DFtQk2Ei.js",
+        "bytes": 23353,
+        "sha256": "a7524ea267910ee3b77f522d50596b0eecbc7a9bd06767cde2c8642941e1141e"
+      },
+      {
+        "path": "diagnostics/index.html",
+        "bytes": 1446,
+        "sha256": "0b1694af42b57a66b79d972853c97d01fb0aaffd5ef62892a6e6386d884581be"
+      },
+      {
+        "path": "icons/icon-192.png",
+        "bytes": 9237,
+        "sha256": "f6477296e940128706e69066a2c81d160719adda48878493b2bd859e72bec77e"
+      },
+      {
+        "path": "icons/icon-512.png",
+        "bytes": 27933,
+        "sha256": "7091854adf8c83a8a52eacfcde9b9ebd3fa01467f3cd87a54b66de1879046787"
+      },
+      {
+        "path": "icons/icon-maskable-512.png",
+        "bytes": 16946,
+        "sha256": "782869ba871ba062e3da147e1cefc84ff928f30dbf6672fbfa749cbc0e86500f"
+      },
+      {
+        "path": "icons/icon.svg",
+        "bytes": 310,
+        "sha256": "cfec182dd3b1b7bb024539a265c774ca0c975021ccc6d163aaee550c5a0f177b"
+      },
+      {
+        "path": "index.html",
+        "bytes": 1718,
+        "sha256": "dffe7837a0fcd4225d95db60fc588428f2464700a393e359c990b0bd25e310e8"
+      },
+      {
+        "path": "lab/index.html",
+        "bytes": 2037,
+        "sha256": "15784819f8ac2c933fbec320ae303ff3bf699eed560ef09581e4711a3e21d1c8"
+      },
+      {
+        "path": "lab/playground.js",
+        "bytes": 4729,
+        "sha256": "94f743d22efffabb6dcbe728d6f31652d90a7aec8c7f46d201815f5df6cb0ac9"
+      },
+      {
+        "path": "lab/style.css",
+        "bytes": 1321,
+        "sha256": "2416a7b78c1c3732e03f8499a6870e903a6773a17397449df77bc527a22f8a94"
+      },
+      {
+        "path": "local-runtime/97a4bf8b50e7504007a1c431/download-manager/icon.svg",
+        "bytes": 310,
+        "sha256": "cfec182dd3b1b7bb024539a265c774ca0c975021ccc6d163aaee550c5a0f177b"
+      },
+      {
+        "path": "local-runtime/97a4bf8b50e7504007a1c431/download-manager/index.html",
+        "bytes": 1861,
+        "sha256": "87c5428671e86257ad960ffeffc1e3661a96d507a6741bfc31e38ae76e6633ec"
+      },
+      {
+        "path": "local-runtime/97a4bf8b50e7504007a1c431/download-manager/main.mjs",
+        "bytes": 17154,
+        "sha256": "cffea6a9940db51a04936e4f16905c3b8c494e4949d9d37202a2eafee5e76ea8"
+      },
+      {
+        "path": "local-runtime/97a4bf8b50e7504007a1c431/download-manager/manager.mjs",
+        "bytes": 14433,
+        "sha256": "23f9f76917208105121c3a2b9a82fc5b7413bb3ea306a15687ece92cb9b1400c"
+      },
+      {
+        "path": "local-runtime/97a4bf8b50e7504007a1c431/download-manager/model.mjs",
+        "bytes": 7620,
+        "sha256": "52d3ade6d6892b847d8ec229134b63c080db5e8bc28e544e12263aff8f3be290"
+      },
+      {
+        "path": "local-runtime/97a4bf8b50e7504007a1c431/download-manager/store.mjs",
+        "bytes": 4717,
+        "sha256": "daa618b03152eb111e20dd00bbb9db14cbfdd66e832e9798197476fba640c0d5"
+      },
+      {
+        "path": "local-runtime/97a4bf8b50e7504007a1c431/download-manager/style.css",
+        "bytes": 1805,
+        "sha256": "0714d8d611c68b7c9d72af5d02924b699977a7efdd4dd26c9c595595e5130703"
+      },
+      {
+        "path": "local-runtime/97a4bf8b50e7504007a1c431/runtime-coordinator/coordinator.mjs",
+        "bytes": 11083,
+        "sha256": "b0e5734b00baa0fe77a027c71e9f18c1a967428d4db1bbf3bf4790908a0d8cf9"
+      },
+      {
+        "path": "local-runtime/97a4bf8b50e7504007a1c431/runtime-coordinator/wasi-adapter.mjs",
+        "bytes": 5360,
+        "sha256": "1a86dc46e38bef3ce1d26ab02297cc4ee0754c961ba2c6fb5cbfe628aebb72fa"
+      },
+      {
+        "path": "local-runtime/97a4bf8b50e7504007a1c431/runtime-coordinator/wasi-worker.mjs",
+        "bytes": 2201,
+        "sha256": "5d0111da6c8b1b28992818ea3d7449c621ea8b88c383370641f3113ad9d48e4e"
+      },
+      {
+        "path": "local-runtime/97a4bf8b50e7504007a1c431/runtime-library/index.html",
+        "bytes": 2455,
+        "sha256": "0cde8c75ea6757beb23add8ecc39cb2b566dd9bc78524e82a0310f1e69d0bdbb"
+      },
+      {
+        "path": "local-runtime/97a4bf8b50e7504007a1c431/runtime-library/locks.mjs",
+        "bytes": 708,
+        "sha256": "254f116f0936c79417a0d16ad9979e74c96a6e7c406b6a4d6177acd323ae8900"
+      },
+      {
+        "path": "local-runtime/97a4bf8b50e7504007a1c431/runtime-library/main.mjs",
+        "bytes": 15850,
+        "sha256": "130cc150fc30cd3cead4e8db7a9a88189f76021514629fca3c427d3078814477"
+      },
+      {
+        "path": "local-runtime/97a4bf8b50e7504007a1c431/runtime-library/model.mjs",
+        "bytes": 2554,
+        "sha256": "ed698dae1aa2e28e8321af0527d127e77744f3fcf0e1dcfd5b4a312e8b544d3d"
+      },
+      {
+        "path": "local-runtime/97a4bf8b50e7504007a1c431/runtime-library/runner.mjs",
+        "bytes": 8098,
+        "sha256": "747d776d0758672ca6599b723107d0df47b31ca0b30762c4362b2e13ec3a903a"
+      },
+      {
+        "path": "local-runtime/97a4bf8b50e7504007a1c431/runtime-library/store.mjs",
+        "bytes": 6551,
+        "sha256": "e8bb97415bfaa12071fae3ec1bc3137bfdb6f3c63fa0a083a89874f180411acd"
+      },
+      {
+        "path": "local-runtime/97a4bf8b50e7504007a1c431/runtime-library/style.css",
+        "bytes": 2026,
+        "sha256": "e4d3e7d76a1a0370159d7abf1a64044b61d53fb75b106301392b4ce662b0639a"
+      },
+      {
+        "path": "local-runtime/97a4bf8b50e7504007a1c431/wasi-packages/catalog.mjs",
+        "bytes": 979,
+        "sha256": "bdcfa204aeaa989725d9cd652cac6934935abf78edde618211c7c0a4013a5476"
+      },
+      {
+        "path": "local-runtime/97a4bf8b50e7504007a1c431/wasi-packages/packages/hello-1.0.0.wutpkg.json",
+        "bytes": 647,
+        "sha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263"
+      },
+      {
+        "path": "local-runtime/97a4bf8b50e7504007a1c431/wasi-packages/packages/hello-2.0.0.wutpkg.json",
+        "bytes": 651,
+        "sha256": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec"
+      },
+      {
+        "path": "local-runtime/97a4bf8b50e7504007a1c431/wasi-packages/store.mjs",
+        "bytes": 7358,
+        "sha256": "ff91c886ccd5b5156f4e48eb80a065532939a52d2bf8fa07df55868a9c9eb2a4"
+      },
+      {
+        "path": "local-runtime/97a4bf8b50e7504007a1c431/wasi-packages/validation.mjs",
+        "bytes": 4739,
+        "sha256": "cc5fe895717560b4e0271568b7c0bf7f7d12682c95ae1a94fbbab2f23b81c01d"
+      },
+      {
+        "path": "local-runtime/97a4bf8b50e7504007a1c431/wasi-preview1/console-host.mjs",
+        "bytes": 3065,
+        "sha256": "3b09877390ef9d60743fa2a3e26994ca96c24b43c10634406507059e25d94268"
+      },
+      {
+        "path": "manifest.webmanifest",
+        "bytes": 720,
+        "sha256": "345c8cca0e2260322c808cfc6588d2794b4757c6698f8114eae2e9a803e19579"
+      },
+      {
+        "path": "runtime/index.html",
+        "bytes": 739,
+        "sha256": "24045332043211815992770a57f0d64e0201dd196a046eea3e4f0d35015b4949"
+      },
+      {
+        "path": "runtime/orbit-core.json",
+        "bytes": 320,
+        "sha256": "c22d9b9921f84d872a004dd1432b3781daafb7eb7722f87b6212490ff7864640"
+      },
+      {
+        "path": "runtime/orbit-core.wasm",
+        "bytes": 143,
+        "sha256": "aba2ac162bff4e37eb6ac38218e7bab97fe1661a2ff41081a85611a01a1d7209"
+      },
+      {
+        "path": "runtime/orbit-worker.js",
+        "bytes": 4616,
+        "sha256": "96ce8f52ca002283355d049bc5d9b9dcea3862fa4a8e58b0d1cea8113947c1c8"
+      },
+      {
+        "path": "session-lab/index.html",
+        "bytes": 1297,
+        "sha256": "336817709af68467ac62f6a425889cf2f2fd85232b241a328495e1c341447763"
+      },
+      {
+        "path": "session-lab/main.js",
+        "bytes": 8767,
+        "sha256": "7d206a9339dd9164053accf4231ca6a3cc4830c3bd3daa747aeff7adfce36dde"
+      },
+      {
+        "path": "session-lab/storage.js",
+        "bytes": 15954,
+        "sha256": "5c241f1879f3bae280f377b5012343322a30dc538eb1cbf2bf46a747993b2b57"
+      },
+      {
+        "path": "session-lab/style.css",
+        "bytes": 996,
+        "sha256": "730debc544e0916856ea055e0c10828c63397babcd7a7ae767bd0555cf050bb9"
+      },
+      {
+        "path": "session-lab/sw.js",
+        "bytes": 4686,
+        "sha256": "6926e2bbca2f35d0a9a46edb1ae1250b0738f6df947212d533a3ffe80871e93f"
+      },
+      {
+        "path": "shell-manifest.json",
+        "bytes": 7851,
+        "sha256": "e84b14e9ad172361dbd31f2101df1e24f03f8c07515e2b66fbc72d8c140b851c"
+      },
+      {
+        "path": "sw.js",
+        "bytes": 11868,
+        "sha256": "5f15eb3864fdf1f18c8fea87f02d77c0532a8b25a02138ca367d74f80b05379f"
+      }
+    ],
+    "manifest": {
+      "schema": 1,
+      "build": "15b86338429cde467b7b5721",
+      "base": "/",
+      "assets": [
+        {
+          "path": "/assets/capability-worker-CSZ9B_br.js",
+          "integrity": "sha256-YvibE1hIcm2eqX05i28A5AfRv2p0HsTSXllV+ZvPrTo="
+        },
+        {
+          "path": "/assets/diagnostics-YRe-sGFZ.js",
+          "integrity": "sha256-LYXie5jkkYKdTZqbnU+RaF4qSqqxq043AbMGm0vOeOs="
+        },
+        {
+          "path": "/assets/library-DbDgEzgI.css",
+          "integrity": "sha256-TW4ec7GNmeeVd8b2ov2/DcKdr/1Ak8t0qE360ocq04w="
+        },
+        {
+          "path": "/assets/library-HWyJQA_B.js",
+          "integrity": "sha256-Rdjw4oRviAIb+vhwWYvK0n5dK2wbIw5QZzxBIoFdgiA="
+        },
+        {
+          "path": "/assets/main-oJHQ7Rcs.css",
+          "integrity": "sha256-GeQvXu/HPIpoKL3ZGEl+hotue6bLKFo+HC4kyXM/LNk="
+        },
+        {
+          "path": "/assets/main-okVoUnVt.js",
+          "integrity": "sha256-xvlji5vptQEJrUXzxxwtWGuyhkK2PYeKuIGmUslRTDY="
+        },
+        {
+          "path": "/assets/modulepreload-polyfill-P2Xu9kJm.js",
+          "integrity": "sha256-QYwgZIS4m2jvXwZyd4MeWD/JGTpiqt9N4mmsqusSqF8="
+        },
+        {
+          "path": "/assets/opfs-worker-BlzTAKnr.js",
+          "integrity": "sha256-GNK9CgJknQNrsbV6AACgkSNPtdM7s7l+3uN/ufFJvL8="
+        },
+        {
+          "path": "/assets/panel-BMS2HD6C.css",
+          "integrity": "sha256-N0DzZEIyd1QmJ/EGMOlq51NslG2/7JXhsNX3V4/t3ac="
+        },
+        {
+          "path": "/assets/panel-CsCwfy1v.js",
+          "integrity": "sha256-D4OQ26mTFj4UfXxh0w0sPv2HyddR/gid2uyEDCwcc0U="
+        },
+        {
+          "path": "/assets/pwa-C48BFO3T.css",
+          "integrity": "sha256-PBg+lffsBp4Y411jCOUvDNTVBFUO/vOl8Li36GDPuas="
+        },
+        {
+          "path": "/assets/pwa-DfAk0s_Y.js",
+          "integrity": "sha256-C+MfhkMl9D+DoVDzMPQbT+edNdWxMd/yieu1a3sPPpQ="
+        },
+        {
+          "path": "/assets/runtime-ZCSvJurP.css",
+          "integrity": "sha256-H18WjWWz/LvjTjCpQy2jOf/TJrnkdqDd3qq4ke/KU48="
+        },
+        {
+          "path": "/assets/runtime-mVCMF6ws.js",
+          "integrity": "sha256-/OmOIyQf+MUYjXwLduutRAvuHvHMetKSDpPBnTknFs0="
+        },
+        {
+          "path": "/assets/session-j9_zhPPj.js",
+          "integrity": "sha256-MRy97Eij72hHWDBw7y71bmBV6VixkNC1QlqJHGYc61k="
+        },
+        {
+          "path": "/assets/storage-DFtQk2Ei.js",
+          "integrity": "sha256-p1JOomeRDuO3f1ItUFlrDuy8epvQZ2fN4shkKUHhFB4="
+        },
+        {
+          "path": "/diagnostics/",
+          "integrity": "sha256-CxaUr0K1ema3nZcoU8l9AfsKr/1e9iiSpuY4bYhFgb4="
+        },
+        {
+          "path": "/icons/icon-192.png",
+          "integrity": "sha256-9kdylulAEocG5pBmosgdFgcZrdpIh4STsr2FnnK+x34="
+        },
+        {
+          "path": "/icons/icon-512.png",
+          "integrity": "sha256-cJGFSt+Mg6ilLqz83puevT+gFGfzzYelS2beGHkEZ4c="
+        },
+        {
+          "path": "/icons/icon-maskable-512.png",
+          "integrity": "sha256-eChpuocboGLj2hR+HO/IT/ko8w2/ZnL7+nScvA6GUA8="
+        },
+        {
+          "path": "/icons/icon.svg",
+          "integrity": "sha256-z+wYLdOxt7sCRTmiZcd0ygyXUCHMxtFjqu5VDFoPF3s="
+        },
+        {
+          "path": "/",
+          "integrity": "sha256-3/54N6D81CJdldtg/FiEKPJGRwCjk+NZyZCwvSXjEOg="
+        },
+        {
+          "path": "/lab/",
+          "integrity": "sha256-FXhIGfisLJM/vsMgrjA/879pnu1WDvCVgeRxGj4h0cg="
+        },
+        {
+          "path": "/lab/playground.js",
+          "integrity": "sha256-lPdD0i7/+rtty+co1vMWUtkKeuyMf0bSAYFfXfbLCsk="
+        },
+        {
+          "path": "/lab/style.css",
+          "integrity": "sha256-JBant4wcNzLgP4SZpocOkDpnc6Fzl0Sd93vFJ6IvipQ="
+        },
+        {
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/icon.svg",
+          "integrity": "sha256-z+wYLdOxt7sCRTmiZcd0ygyXUCHMxtFjqu5VDFoPF3s="
+        },
+        {
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+          "integrity": "sha256-h8VChnHoYletlg/+/8HjZhqW1QemdBv8MeOK525mM+w="
+        },
+        {
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/main.mjs",
+          "integrity": "sha256-z/6mqZQNtRoEk25PFpBcO4xJTklJ2dNyAqLq/uXnbqg="
+        },
+        {
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/manager.mjs",
+          "integrity": "sha256-I/n3aRcggQUSHDormoL8W3QTuz6jBqFWh+zpLLmxQAw="
+        },
+        {
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/model.mjs",
+          "integrity": "sha256-UtOt5taJK4R9jsIpE0tjwIDbXovCjlROEiY6/4874pA="
+        },
+        {
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/store.mjs",
+          "integrity": "sha256-2qYYsDFS6xEeIN0Au7nbFMv91m6DLpeYGXR2+6ZAwNU="
+        },
+        {
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/style.css",
+          "integrity": "sha256-BxTY1hHGi3ydcq9dApJLaZl3p+/dTdJsnFlVleUTBwM="
+        },
+        {
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/runtime-coordinator/coordinator.mjs",
+          "integrity": "sha256-sOVzSwC6oP53oCfHHp8YwalnQo1Nsbvzv0eQkIoNjPk="
+        },
+        {
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/runtime-coordinator/wasi-adapter.mjs",
+          "integrity": "sha256-GobcRuOL7zzh0mqwIpfMTuB1TJYbosb7XL/mKK67cvo="
+        },
+        {
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/runtime-coordinator/wasi-worker.mjs",
+          "integrity": "sha256-XQER2myLGyiZKBjqPXRJxiHqi4jDgzcGQfMROtnUjk4="
+        },
+        {
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/",
+          "integrity": "sha256-DN6MdepnV76yOt2OzDnLK1Zt2bx4Uk6CoDEPHmnQvbs="
+        },
+        {
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/locks.mjs",
+          "integrity": "sha256-JU8Rbwk2x5QXoNFq2ZeedMlqbnxAa2pNYXes0yOuiQA="
+        },
+        {
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/main.mjs",
+          "integrity": "sha256-EwzBUPwwzTzq1OjbepqIGJ92AhUUYp/KPEJ9MHiBRHc="
+        },
+        {
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/model.mjs",
+          "integrity": "sha256-7WmNrhqi4o6DIa8FJ9En53dE8/zw4dz9W0oxLotUTT0="
+        },
+        {
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/runner.mjs",
+          "integrity": "sha256-dH13bQdYZyymWZtyMQfQ30ezHKCzB2LENisuE+w6kDo="
+        },
+        {
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/store.mjs",
+          "integrity": "sha256-6LuXQVv6oSBx+uPsG8MTe/2288Y/oKCDqJh08YBBGs0="
+        },
+        {
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/style.css",
+          "integrity": "sha256-5NPn12oaA3AVnXq/GmQES2HVP7dbEGMBOStM5mKwY5o="
+        },
+        {
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/wasi-packages/catalog.mjs",
+          "integrity": "sha256-vc+iBK6qmJcl2c1lLKxpNJNav3jt3mGCEcfApAE6VHY="
+        },
+        {
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/wasi-packages/packages/hello-1.0.0.wutpkg.json",
+          "integrity": "sha256-uJF89bnyzGiV+zbWUDbpZfhnf8SqX/a8DLAOsBgyYmM="
+        },
+        {
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/wasi-packages/packages/hello-2.0.0.wutpkg.json",
+          "integrity": "sha256-nHtdIdfeAxJBQ+VK2NJ3zh4PXeeS7Sw0Jcb0xOkagOw="
+        },
+        {
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/wasi-packages/store.mjs",
+          "integrity": "sha256-/5HIhszVtRVvTkjrgKBlUyk5pS0r+PoH31WGipyesqQ="
+        },
+        {
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/wasi-packages/validation.mjs",
+          "integrity": "sha256-zF/olXF1YLTgJxVot8C/f30SaCyVrhqU+7qy8juBwB0="
+        },
+        {
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/wasi-preview1/console-host.mjs",
+          "integrity": "sha256-OwmHc5DvnWB0P6Kj4mmUypbCS0PBBjRAZQcFniXZQmg="
+        },
+        {
+          "path": "/manifest.webmanifest",
+          "integrity": "sha256-NFyMyg4iYDIsgIz8ZYjSeUtHV8Zpj4EU6uLpqAPhlXk="
+        },
+        {
+          "path": "/runtime/",
+          "integrity": "sha256-JARTMgQyEYFZkncKV/DWTgIB3RlqBG7qPk8NNQFbSUk="
+        },
+        {
+          "path": "/runtime/orbit-core.json",
+          "integrity": "sha256-wi2bmSH4TYcqAE3RQys3gdqvt+t3Ivh7YhJJD/eGRkA="
+        },
+        {
+          "path": "/runtime/orbit-core.wasm",
+          "integrity": "sha256-q6KsFiv/TjfrasOCGOe6uX/hZhov9BCBqFYRoBodcgk="
+        },
+        {
+          "path": "/runtime/orbit-worker.js",
+          "integrity": "sha256-ls6PUsoAIoM1XQSbxdm53Oo4YvpKjliw0c6oETlHwcg="
+        }
+      ]
+    },
+    "rules": [
+      {
+        "path": "/*",
+        "headers": {
+          "Content-Security-Policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+          "X-Content-Type-Options": "nosniff",
+          "Referrer-Policy": "no-referrer",
+          "X-Frame-Options": "SAMEORIGIN",
+          "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+        }
+      },
+      {
+        "path": "/sw.js",
+        "headers": {
+          "Cache-Control": "no-cache"
+        }
+      },
+      {
+        "path": "/index.html",
+        "headers": {
+          "Cache-Control": "no-cache"
+        }
+      },
+      {
+        "path": "/shell-manifest.json",
+        "headers": {
+          "Cache-Control": "no-cache"
+        }
+      },
+      {
+        "path": "/assets/*",
+        "headers": {
+          "Cache-Control": "public, max-age=31536000, immutable"
+        }
+      }
+    ]
+  },
+  "closure": {
+    "build": "97a4bf8b50e7504007a1c431",
+    "files": [
+      {
+        "path": "download-manager/icon.svg",
+        "bytes": 310,
+        "sha256": "cfec182dd3b1b7bb024539a265c774ca0c975021ccc6d163aaee550c5a0f177b"
+      },
+      {
+        "path": "download-manager/index.html",
+        "bytes": 1861,
+        "sha256": "87c5428671e86257ad960ffeffc1e3661a96d507a6741bfc31e38ae76e6633ec"
+      },
+      {
+        "path": "download-manager/main.mjs",
+        "bytes": 17154,
+        "sha256": "cffea6a9940db51a04936e4f16905c3b8c494e4949d9d37202a2eafee5e76ea8"
+      },
+      {
+        "path": "download-manager/manager.mjs",
+        "bytes": 14433,
+        "sha256": "23f9f76917208105121c3a2b9a82fc5b7413bb3ea306a15687ece92cb9b1400c"
+      },
+      {
+        "path": "download-manager/model.mjs",
+        "bytes": 7620,
+        "sha256": "52d3ade6d6892b847d8ec229134b63c080db5e8bc28e544e12263aff8f3be290"
+      },
+      {
+        "path": "download-manager/store.mjs",
+        "bytes": 4717,
+        "sha256": "daa618b03152eb111e20dd00bbb9db14cbfdd66e832e9798197476fba640c0d5"
+      },
+      {
+        "path": "download-manager/style.css",
+        "bytes": 1805,
+        "sha256": "0714d8d611c68b7c9d72af5d02924b699977a7efdd4dd26c9c595595e5130703"
+      },
+      {
+        "path": "runtime-coordinator/coordinator.mjs",
+        "bytes": 11083,
+        "sha256": "b0e5734b00baa0fe77a027c71e9f18c1a967428d4db1bbf3bf4790908a0d8cf9"
+      },
+      {
+        "path": "runtime-coordinator/wasi-adapter.mjs",
+        "bytes": 5360,
+        "sha256": "1a86dc46e38bef3ce1d26ab02297cc4ee0754c961ba2c6fb5cbfe628aebb72fa"
+      },
+      {
+        "path": "runtime-coordinator/wasi-worker.mjs",
+        "bytes": 2201,
+        "sha256": "5d0111da6c8b1b28992818ea3d7449c621ea8b88c383370641f3113ad9d48e4e"
+      },
+      {
+        "path": "runtime-library/index.html",
+        "bytes": 2455,
+        "sha256": "0cde8c75ea6757beb23add8ecc39cb2b566dd9bc78524e82a0310f1e69d0bdbb"
+      },
+      {
+        "path": "runtime-library/locks.mjs",
+        "bytes": 708,
+        "sha256": "254f116f0936c79417a0d16ad9979e74c96a6e7c406b6a4d6177acd323ae8900"
+      },
+      {
+        "path": "runtime-library/main.mjs",
+        "bytes": 15850,
+        "sha256": "130cc150fc30cd3cead4e8db7a9a88189f76021514629fca3c427d3078814477"
+      },
+      {
+        "path": "runtime-library/model.mjs",
+        "bytes": 2554,
+        "sha256": "ed698dae1aa2e28e8321af0527d127e77744f3fcf0e1dcfd5b4a312e8b544d3d"
+      },
+      {
+        "path": "runtime-library/runner.mjs",
+        "bytes": 8098,
+        "sha256": "747d776d0758672ca6599b723107d0df47b31ca0b30762c4362b2e13ec3a903a"
+      },
+      {
+        "path": "runtime-library/store.mjs",
+        "bytes": 6551,
+        "sha256": "e8bb97415bfaa12071fae3ec1bc3137bfdb6f3c63fa0a083a89874f180411acd"
+      },
+      {
+        "path": "runtime-library/style.css",
+        "bytes": 2026,
+        "sha256": "e4d3e7d76a1a0370159d7abf1a64044b61d53fb75b106301392b4ce662b0639a"
+      },
+      {
+        "path": "wasi-packages/catalog.mjs",
+        "bytes": 979,
+        "sha256": "bdcfa204aeaa989725d9cd652cac6934935abf78edde618211c7c0a4013a5476"
+      },
+      {
+        "path": "wasi-packages/packages/hello-1.0.0.wutpkg.json",
+        "bytes": 647,
+        "sha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263"
+      },
+      {
+        "path": "wasi-packages/packages/hello-2.0.0.wutpkg.json",
+        "bytes": 651,
+        "sha256": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec"
+      },
+      {
+        "path": "wasi-packages/store.mjs",
+        "bytes": 7358,
+        "sha256": "ff91c886ccd5b5156f4e48eb80a065532939a52d2bf8fa07df55868a9c9eb2a4"
+      },
+      {
+        "path": "wasi-packages/validation.mjs",
+        "bytes": 4739,
+        "sha256": "cc5fe895717560b4e0271568b7c0bf7f7d12682c95ae1a94fbbab2f23b81c01d"
+      },
+      {
+        "path": "wasi-preview1/console-host.mjs",
+        "bytes": 3065,
+        "sha256": "3b09877390ef9d60743fa2a3e26994ca96c24b43c10634406507059e25d94268"
+      }
+    ]
+  },
+  "engines": [
+    {
+      "engine": "chromium",
+      "kind": "actual-owned-download-http503-once",
+      "status": "passed",
+      "separateDisposableProfile": true,
+      "pageErrors": [],
+      "console": [
+        {
+          "type": "warning",
+          "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."
+        },
+        {
+          "type": "warning",
+          "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+        },
+        {
+          "type": "warning",
+          "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."
+        },
+        {
+          "type": "warning",
+          "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."
+        }
+      ],
+      "offOriginRequests": [],
+      "started": "2026-12-12T22:29:44.265Z",
+      "browser": "151.0.7922.34",
+      "consoleObservations": [
+        {
+          "index": 0,
+          "type": "warning",
+          "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing.",
+          "location": {
+            "url": "http://127.0.0.1:44637/runtime/?lang=en&embedded=1",
+            "line": 0,
+            "column": 0,
+            "lineNumber": 0,
+            "columnNumber": 0
+          },
+          "pageUrl": "http://127.0.0.1:44637/",
+          "phase": "retry-orbit",
+          "at": "2026-12-12T22:29:44.980Z",
+          "frames": [
+            {
+              "id": "owned-runtime",
+              "src": "http://127.0.0.1:44637/runtime/?lang=en&embedded=1",
+              "sandbox": "allow-scripts allow-same-origin allow-downloads allow-modals",
+              "allow": "fullscreen; autoplay",
+              "documentUrl": "http://127.0.0.1:44637/runtime/?lang=en&embedded=1"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "type": "warning",
+          "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing.",
+          "location": {
+            "url": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/",
+            "line": 0,
+            "column": 0,
+            "lineNumber": 0,
+            "columnNumber": 0
+          },
+          "pageUrl": "http://127.0.0.1:44637/",
+          "phase": "retry-library",
+          "at": "2026-12-12T22:29:45.305Z",
+          "frames": [
+            {
+              "id": "owned-runtime",
+              "src": "http://127.0.0.1:44637/runtime/?lang=en&embedded=1",
+              "sandbox": "allow-scripts allow-same-origin allow-downloads allow-modals",
+              "allow": "fullscreen; autoplay",
+              "documentUrl": "http://127.0.0.1:44637/runtime/?lang=en&embedded=1"
+            },
+            {
+              "id": "local-runtime-lab",
+              "src": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/",
+              "sandbox": "allow-scripts allow-same-origin",
+              "allow": "",
+              "documentUrl": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "location": {
+            "url": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+            "line": 0,
+            "column": 0,
+            "lineNumber": 0,
+            "columnNumber": 0
+          },
+          "pageUrl": "http://127.0.0.1:44637/",
+          "phase": "retry-download503",
+          "at": "2026-12-12T22:29:45.647Z",
+          "frames": [
+            {
+              "id": "owned-runtime",
+              "src": "http://127.0.0.1:44637/runtime/?lang=en&embedded=1",
+              "sandbox": "allow-scripts allow-same-origin allow-downloads allow-modals",
+              "allow": "fullscreen; autoplay",
+              "documentUrl": "http://127.0.0.1:44637/runtime/?lang=en&embedded=1"
+            },
+            {
+              "id": "local-runtime-lab",
+              "src": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/",
+              "sandbox": "allow-scripts allow-same-origin",
+              "allow": "",
+              "documentUrl": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/"
+            },
+            {
+              "id": "local-downloads",
+              "src": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+              "sandbox": "allow-scripts allow-same-origin",
+              "allow": "",
+              "documentUrl": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/download-manager/"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "type": "warning",
+          "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing.",
+          "location": {
+            "url": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+            "line": 0,
+            "column": 0,
+            "lineNumber": 0,
+            "columnNumber": 0
+          },
+          "pageUrl": "http://127.0.0.1:44637/",
+          "phase": "retry-download503",
+          "at": "2026-12-12T22:29:45.647Z",
+          "frames": [
+            {
+              "id": "owned-runtime",
+              "src": "http://127.0.0.1:44637/runtime/?lang=en&embedded=1",
+              "sandbox": "allow-scripts allow-same-origin allow-downloads allow-modals",
+              "allow": "fullscreen; autoplay",
+              "documentUrl": "http://127.0.0.1:44637/runtime/?lang=en&embedded=1"
+            },
+            {
+              "id": "local-runtime-lab",
+              "src": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/",
+              "sandbox": "allow-scripts allow-same-origin",
+              "allow": "",
+              "documentUrl": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/"
+            },
+            {
+              "id": "local-downloads",
+              "src": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+              "sandbox": "allow-scripts allow-same-origin",
+              "allow": "",
+              "documentUrl": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/download-manager/"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "type": "warning",
+          "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing.",
+          "location": {
+            "url": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+            "line": 0,
+            "column": 0,
+            "lineNumber": 0,
+            "columnNumber": 0
+          },
+          "pageUrl": "http://127.0.0.1:44637/",
+          "phase": "retry-download200",
+          "at": "2026-12-12T22:29:45.814Z",
+          "frames": [
+            {
+              "id": "owned-runtime",
+              "src": "http://127.0.0.1:44637/runtime/?lang=en&embedded=1",
+              "sandbox": "allow-scripts allow-same-origin allow-downloads allow-modals",
+              "allow": "fullscreen; autoplay",
+              "documentUrl": "http://127.0.0.1:44637/runtime/?lang=en&embedded=1"
+            },
+            {
+              "id": "local-runtime-lab",
+              "src": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/",
+              "sandbox": "allow-scripts allow-same-origin",
+              "allow": "",
+              "documentUrl": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/"
+            },
+            {
+              "id": "local-downloads",
+              "src": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+              "sandbox": "allow-scripts allow-same-origin",
+              "allow": "",
+              "documentUrl": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/download-manager/"
+            }
+          ]
+        }
+      ],
+      "framePhases": [
+        {
+          "name": "retry-orbit",
+          "kind": "orbit",
+          "path": "/runtime/",
+          "expectedStatus": 200,
+          "main": "http://127.0.0.1:44637/assets/main-okVoUnVt.js",
+          "started": "2026-12-12T22:29:44.944Z",
+          "completed": "2026-12-12T22:29:45.187Z",
+          "frame": {
+            "id": "owned-runtime",
+            "src": "http://127.0.0.1:44637/runtime/?lang=en&embedded=1",
+            "sandbox": "allow-scripts allow-same-origin allow-downloads allow-modals",
+            "allow": "fullscreen; autoplay",
+            "documentUrl": "http://127.0.0.1:44637/runtime/?lang=en&embedded=1"
+          }
+        },
+        {
+          "name": "retry-library",
+          "kind": "library",
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/",
+          "expectedStatus": 200,
+          "main": "http://127.0.0.1:44637/assets/main-okVoUnVt.js",
+          "started": "2026-12-12T22:29:45.223Z",
+          "completed": "2026-12-12T22:29:45.387Z",
+          "frame": {
+            "id": "local-runtime-lab",
+            "src": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/",
+            "sandbox": "allow-scripts allow-same-origin",
+            "allow": "",
+            "documentUrl": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/"
+          }
+        },
+        {
+          "name": "retry-download503",
+          "kind": "downloads",
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+          "expectedStatus": 503,
+          "main": "http://127.0.0.1:44637/assets/main-okVoUnVt.js",
+          "started": "2026-12-12T22:29:45.600Z",
+          "completed": "2026-12-12T22:29:45.708Z",
+          "frame": {
+            "id": "local-downloads",
+            "src": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+            "sandbox": "allow-scripts allow-same-origin",
+            "allow": "",
+            "documentUrl": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/download-manager/"
+          }
+        },
+        {
+          "name": "retry-download200",
+          "kind": "downloads",
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+          "expectedStatus": 200,
+          "main": "http://127.0.0.1:44637/assets/main-okVoUnVt.js",
+          "started": "2026-12-12T22:29:45.774Z",
+          "completed": "2026-12-12T22:29:45.882Z",
+          "frame": {
+            "id": "local-downloads",
+            "src": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+            "sandbox": "allow-scripts allow-same-origin",
+            "allow": "",
+            "documentUrl": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/download-manager/"
+          }
+        }
+      ],
+      "documentResponses": [
+        {
+          "url": "http://127.0.0.1:44637/",
+          "status": 200,
+          "fromServiceWorker": false,
+          "phase": null,
+          "at": "2026-12-12T22:29:44.522Z",
+          "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+          "xFrameOptions": "SAMEORIGIN"
+        },
+        {
+          "url": "http://127.0.0.1:44637/",
+          "status": 200,
+          "fromServiceWorker": true,
+          "phase": null,
+          "at": "2026-12-12T22:29:44.781Z",
+          "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+          "xFrameOptions": "SAMEORIGIN"
+        },
+        {
+          "url": "http://127.0.0.1:44637/runtime/?lang=en&embedded=1",
+          "status": 200,
+          "fromServiceWorker": true,
+          "phase": "retry-orbit",
+          "at": "2026-12-12T22:29:44.977Z",
+          "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+          "xFrameOptions": "SAMEORIGIN"
+        },
+        {
+          "url": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/",
+          "status": 200,
+          "fromServiceWorker": true,
+          "phase": "retry-library",
+          "at": "2026-12-12T22:29:45.301Z",
+          "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+          "xFrameOptions": "SAMEORIGIN"
+        },
+        {
+          "url": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+          "status": 503,
+          "fromServiceWorker": true,
+          "phase": "retry-download503",
+          "at": "2026-12-12T22:29:45.644Z",
+          "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+          "xFrameOptions": "SAMEORIGIN"
+        },
+        {
+          "url": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+          "status": 200,
+          "fromServiceWorker": true,
+          "phase": "retry-download200",
+          "at": "2026-12-12T22:29:45.811Z",
+          "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+          "xFrameOptions": "SAMEORIGIN"
+        }
+      ],
+      "phase": "retry-download200",
+      "cacheEviction": {
+        "name": "wut-web-shell:/:15b86338429cde467b7b5721",
+        "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+        "originalSha256": "87c5428671e86257ad960ffeffc1e3661a96d507a6741bfc31e38ae76e6633ec",
+        "deleted": true,
+        "absent": true
+      },
+      "preparationRequests": [
+        {
+          "sequence": 35,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        }
+      ],
+      "navigationStart": 62,
+      "syntheticStaleEventControls": [
+        "inactive retry click",
+        "removed failed iframe load"
+      ],
+      "retainedOrbitId": "ea422ba0-d2a4-4739-a545-94f7f45b7985",
+      "workerBefore": [
+        {
+          "url": "http://127.0.0.1:44637/runtime/orbit-worker.js",
+          "terminateCalls": 0
+        }
+      ],
+      "consoleClassification": {
+        "status": "qualified",
+        "originalCount": 5,
+        "classified": [
+          {
+            "index": 0,
+            "phase": "retry-orbit",
+            "family": "trusted-owned-sandbox-advisory",
+            "maximumPerCreation": 1
+          },
+          {
+            "index": 1,
+            "phase": "retry-library",
+            "family": "trusted-owned-sandbox-advisory",
+            "maximumPerCreation": 1
+          },
+          {
+            "index": 2,
+            "phase": "retry-download503",
+            "family": "expected-owned-initial-http503-negative-control",
+            "maximumPerCreation": 1
+          },
+          {
+            "index": 3,
+            "phase": "retry-download503",
+            "family": "trusted-owned-sandbox-advisory",
+            "maximumPerCreation": 1
+          },
+          {
+            "index": 4,
+            "phase": "retry-download200",
+            "family": "trusted-owned-sandbox-advisory",
+            "maximumPerCreation": 1
+          }
+        ],
+        "counts": {
+          "retry-orbit:trusted-owned-sandbox-advisory": 1,
+          "retry-library:trusted-owned-sandbox-advisory": 1,
+          "retry-download503:expected-owned-initial-http503-negative-control": 1,
+          "retry-download503:trusted-owned-sandbox-advisory": 1,
+          "retry-download200:trusted-owned-sandbox-advisory": 1
+        },
+        "scope": "Exact native diagnostics retained, not suppressed. Same-origin trusted iframes are not a hostile-code security boundary."
+      },
+      "requests": [
+        {
+          "sequence": 1,
+          "path": "/",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 2,
+          "path": "/assets/main-okVoUnVt.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 3,
+          "path": "/assets/pwa-C48BFO3T.css",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 4,
+          "path": "/assets/main-oJHQ7Rcs.css",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 5,
+          "path": "/assets/modulepreload-polyfill-P2Xu9kJm.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 6,
+          "path": "/assets/pwa-DfAk0s_Y.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 7,
+          "path": "/assets/session-j9_zhPPj.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 8,
+          "path": "/sw.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 9,
+          "path": "/assets/capability-worker-CSZ9B_br.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 10,
+          "path": "/assets/diagnostics-YRe-sGFZ.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 11,
+          "path": "/assets/library-DbDgEzgI.css",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 12,
+          "path": "/assets/library-HWyJQA_B.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 13,
+          "path": "/assets/main-oJHQ7Rcs.css",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 14,
+          "path": "/assets/main-okVoUnVt.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 15,
+          "path": "/assets/modulepreload-polyfill-P2Xu9kJm.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 16,
+          "path": "/assets/opfs-worker-BlzTAKnr.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 17,
+          "path": "/assets/panel-BMS2HD6C.css",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 18,
+          "path": "/assets/panel-CsCwfy1v.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 19,
+          "path": "/assets/pwa-C48BFO3T.css",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 20,
+          "path": "/assets/pwa-DfAk0s_Y.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 21,
+          "path": "/assets/runtime-ZCSvJurP.css",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 22,
+          "path": "/assets/runtime-mVCMF6ws.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 23,
+          "path": "/assets/session-j9_zhPPj.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 24,
+          "path": "/assets/storage-DFtQk2Ei.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 25,
+          "path": "/diagnostics/",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 26,
+          "path": "/icons/icon-192.png",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 27,
+          "path": "/icons/icon-512.png",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 28,
+          "path": "/icons/icon-maskable-512.png",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 29,
+          "path": "/icons/icon.svg",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 30,
+          "path": "/",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 31,
+          "path": "/lab/",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 32,
+          "path": "/lab/playground.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 33,
+          "path": "/lab/style.css",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 34,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/icon.svg",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 35,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 36,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/main.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 37,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/manager.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 38,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/model.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 39,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/store.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 40,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/style.css",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 41,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/runtime-coordinator/coordinator.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 42,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/runtime-coordinator/wasi-adapter.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 43,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/runtime-coordinator/wasi-worker.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 44,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 45,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/locks.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 46,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/main.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 47,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/model.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 48,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/runner.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 49,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/store.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 50,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/style.css",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 51,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/wasi-packages/catalog.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 52,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/wasi-packages/packages/hello-1.0.0.wutpkg.json",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": "br",
+          "closed": true,
+          "catalogBytes": 647,
+          "catalogSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+          "decodedFixtureBytes": 647,
+          "decodedFixtureSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+          "etag": "W/\"owned-b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263\"",
+          "contentRange": null,
+          "contentEncoding": "br",
+          "encodedFixtureBytes": 428,
+          "encodedFixtureSha256": "502b2c791fa1fb465f6c3eafcb6e622c2300d09daa400b50bc0c5f0590896e13"
+        },
+        {
+          "sequence": 53,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/wasi-packages/packages/hello-2.0.0.wutpkg.json",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": "br",
+          "closed": true,
+          "catalogBytes": 651,
+          "catalogSha256": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec",
+          "decodedFixtureBytes": 651,
+          "decodedFixtureSha256": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec",
+          "etag": "W/\"owned-9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec\"",
+          "contentRange": null,
+          "contentEncoding": "br",
+          "encodedFixtureBytes": 431,
+          "encodedFixtureSha256": "1042465f18186d40d3fa6ea5cc0fb87933f7dd99fe053b184eeb8a73c7ae6dd5"
+        },
+        {
+          "sequence": 54,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/wasi-packages/store.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 55,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/wasi-packages/validation.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 56,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/wasi-preview1/console-host.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 57,
+          "path": "/manifest.webmanifest",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 58,
+          "path": "/runtime/",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 59,
+          "path": "/runtime/orbit-core.json",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 60,
+          "path": "/runtime/orbit-core.wasm",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 61,
+          "path": "/runtime/orbit-worker.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 62,
+          "path": "/shell-manifest.json",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 63,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 503,
+          "mode": "owned-initial-download-http503",
+          "closed": true
+        },
+        {
+          "sequence": 64,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        }
+      ],
+      "faults": [
+        {
+          "sequence": 63,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 503,
+          "mode": "owned-initial-download-http503",
+          "closed": true
+        }
+      ],
+      "profileRemoved": true,
+      "finished": "2026-12-12T22:29:45.963Z",
+      "assertions": 29
+    },
+    {
+      "engine": "firefox",
+      "kind": "actual-owned-download-http503-once",
+      "status": "passed",
+      "separateDisposableProfile": true,
+      "pageErrors": [],
+      "console": [
+        {
+          "type": "warning",
+          "text": "[JavaScript Warning: \"Feature Policy: Skipping unsupported feature name “autoplay”.\" {file: \"http://127.0.0.1:44637/assets/main-okVoUnVt.js\" line: 47}]"
+        },
+        {
+          "type": "warning",
+          "text": "[JavaScript Warning: \"Feature Policy: Skipping unsupported feature name “autoplay”.\" {file: \"http://127.0.0.1:44637/assets/main-okVoUnVt.js\" line: 47}]"
+        },
+        {
+          "type": "warning",
+          "text": "[JavaScript Warning: \"Feature Policy: Skipping unsupported feature name “autoplay”.\" {file: \"http://127.0.0.1:44637/assets/main-okVoUnVt.js\" line: 47}]"
+        },
+        {
+          "type": "warning",
+          "text": "[JavaScript Warning: \"Content-Security-Policy: Ignoring ‘x-frame-options’ because of ‘frame-ancestors’ directive.\"]"
+        },
+        {
+          "type": "warning",
+          "text": "[JavaScript Warning: \"An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can remove its sandboxing.\" {file: \"http://127.0.0.1:44637/\" line: 0}]"
+        },
+        {
+          "type": "warning",
+          "text": "[JavaScript Warning: \"Content-Security-Policy: Ignoring ‘x-frame-options’ because of ‘frame-ancestors’ directive.\"]"
+        },
+        {
+          "type": "warning",
+          "text": "[JavaScript Warning: \"An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can remove its sandboxing.\" {file: \"http://127.0.0.1:44637/\" line: 0}]"
+        },
+        {
+          "type": "warning",
+          "text": "[JavaScript Warning: \"Content-Security-Policy: Ignoring ‘x-frame-options’ because of ‘frame-ancestors’ directive.\"]"
+        },
+        {
+          "type": "warning",
+          "text": "[JavaScript Warning: \"An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can remove its sandboxing.\" {file: \"http://127.0.0.1:44637/\" line: 0}]"
+        },
+        {
+          "type": "warning",
+          "text": "[JavaScript Warning: \"Content-Security-Policy: Ignoring ‘x-frame-options’ because of ‘frame-ancestors’ directive.\"]"
+        },
+        {
+          "type": "warning",
+          "text": "[JavaScript Warning: \"An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can remove its sandboxing.\" {file: \"http://127.0.0.1:44637/\" line: 0}]"
+        }
+      ],
+      "offOriginRequests": [],
+      "started": "2026-12-12T22:29:45.964Z",
+      "browser": "153.0",
+      "consoleObservations": [
+        {
+          "index": 0,
+          "type": "warning",
+          "text": "[JavaScript Warning: \"Feature Policy: Skipping unsupported feature name “autoplay”.\" {file: \"http://127.0.0.1:44637/assets/main-okVoUnVt.js\" line: 47}]",
+          "location": {
+            "url": "http://127.0.0.1:44637/assets/main-okVoUnVt.js",
+            "line": 47,
+            "column": 1167,
+            "lineNumber": 47,
+            "columnNumber": 1167
+          },
+          "pageUrl": "http://127.0.0.1:44637/",
+          "phase": "retry-orbit",
+          "at": "2026-12-12T22:29:48.959Z",
+          "frames": [
+            {
+              "id": "owned-runtime",
+              "src": "http://127.0.0.1:44637/runtime/?lang=en&embedded=1",
+              "sandbox": "allow-scripts allow-same-origin allow-downloads allow-modals",
+              "allow": "fullscreen; autoplay",
+              "documentUrl": "about:blank"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "type": "warning",
+          "text": "[JavaScript Warning: \"Feature Policy: Skipping unsupported feature name “autoplay”.\" {file: \"http://127.0.0.1:44637/assets/main-okVoUnVt.js\" line: 47}]",
+          "location": {
+            "url": "http://127.0.0.1:44637/assets/main-okVoUnVt.js",
+            "line": 47,
+            "column": 1204,
+            "lineNumber": 47,
+            "columnNumber": 1204
+          },
+          "pageUrl": "http://127.0.0.1:44637/",
+          "phase": "retry-orbit",
+          "at": "2026-12-12T22:29:48.961Z",
+          "frames": [
+            {
+              "id": "owned-runtime",
+              "src": "http://127.0.0.1:44637/runtime/?lang=en&embedded=1",
+              "sandbox": "allow-scripts allow-same-origin allow-downloads allow-modals",
+              "allow": "fullscreen; autoplay",
+              "documentUrl": "about:blank"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "type": "warning",
+          "text": "[JavaScript Warning: \"Feature Policy: Skipping unsupported feature name “autoplay”.\" {file: \"http://127.0.0.1:44637/assets/main-okVoUnVt.js\" line: 47}]",
+          "location": {
+            "url": "http://127.0.0.1:44637/assets/main-okVoUnVt.js",
+            "line": 47,
+            "column": 1312,
+            "lineNumber": 47,
+            "columnNumber": 1312
+          },
+          "pageUrl": "http://127.0.0.1:44637/",
+          "phase": "retry-orbit",
+          "at": "2026-12-12T22:29:48.962Z",
+          "frames": [
+            {
+              "id": "owned-runtime",
+              "src": "http://127.0.0.1:44637/runtime/?lang=en&embedded=1",
+              "sandbox": "allow-scripts allow-same-origin allow-downloads allow-modals",
+              "allow": "fullscreen; autoplay",
+              "documentUrl": "about:blank"
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "type": "warning",
+          "text": "[JavaScript Warning: \"Content-Security-Policy: Ignoring ‘x-frame-options’ because of ‘frame-ancestors’ directive.\"]",
+          "location": {
+            "url": "",
+            "line": 0,
+            "column": 1,
+            "lineNumber": 0,
+            "columnNumber": 1
+          },
+          "pageUrl": "http://127.0.0.1:44637/",
+          "phase": "retry-orbit",
+          "at": "2026-12-12T22:29:48.963Z",
+          "frames": [
+            {
+              "id": "owned-runtime",
+              "src": "http://127.0.0.1:44637/runtime/?lang=en&embedded=1",
+              "sandbox": "allow-scripts allow-same-origin allow-downloads allow-modals",
+              "allow": "fullscreen; autoplay",
+              "documentUrl": "about:blank"
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "type": "warning",
+          "text": "[JavaScript Warning: \"An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can remove its sandboxing.\" {file: \"http://127.0.0.1:44637/\" line: 0}]",
+          "location": {
+            "url": "http://127.0.0.1:44637/",
+            "line": 0,
+            "column": 1,
+            "lineNumber": 0,
+            "columnNumber": 1
+          },
+          "pageUrl": "http://127.0.0.1:44637/",
+          "phase": "retry-orbit",
+          "at": "2026-12-12T22:29:48.972Z",
+          "frames": [
+            {
+              "id": "owned-runtime",
+              "src": "http://127.0.0.1:44637/runtime/?lang=en&embedded=1",
+              "sandbox": "allow-scripts allow-same-origin allow-downloads allow-modals",
+              "allow": "fullscreen; autoplay",
+              "documentUrl": "http://127.0.0.1:44637/runtime/?lang=en&embedded=1"
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "type": "warning",
+          "text": "[JavaScript Warning: \"Content-Security-Policy: Ignoring ‘x-frame-options’ because of ‘frame-ancestors’ directive.\"]",
+          "location": {
+            "url": "",
+            "line": 0,
+            "column": 1,
+            "lineNumber": 0,
+            "columnNumber": 1
+          },
+          "pageUrl": "http://127.0.0.1:44637/",
+          "phase": "retry-library",
+          "at": "2026-12-12T22:29:49.410Z",
+          "frames": [
+            {
+              "id": "owned-runtime",
+              "src": "http://127.0.0.1:44637/runtime/?lang=en&embedded=1",
+              "sandbox": "allow-scripts allow-same-origin allow-downloads allow-modals",
+              "allow": "fullscreen; autoplay",
+              "documentUrl": "http://127.0.0.1:44637/runtime/?lang=en&embedded=1"
+            },
+            {
+              "id": "local-runtime-lab",
+              "src": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/",
+              "sandbox": "allow-scripts allow-same-origin",
+              "allow": "",
+              "documentUrl": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/"
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "type": "warning",
+          "text": "[JavaScript Warning: \"An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can remove its sandboxing.\" {file: \"http://127.0.0.1:44637/\" line: 0}]",
+          "location": {
+            "url": "http://127.0.0.1:44637/",
+            "line": 0,
+            "column": 1,
+            "lineNumber": 0,
+            "columnNumber": 1
+          },
+          "pageUrl": "http://127.0.0.1:44637/",
+          "phase": "retry-library",
+          "at": "2026-12-12T22:29:49.416Z",
+          "frames": [
+            {
+              "id": "owned-runtime",
+              "src": "http://127.0.0.1:44637/runtime/?lang=en&embedded=1",
+              "sandbox": "allow-scripts allow-same-origin allow-downloads allow-modals",
+              "allow": "fullscreen; autoplay",
+              "documentUrl": "http://127.0.0.1:44637/runtime/?lang=en&embedded=1"
+            },
+            {
+              "id": "local-runtime-lab",
+              "src": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/",
+              "sandbox": "allow-scripts allow-same-origin",
+              "allow": "",
+              "documentUrl": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/"
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "type": "warning",
+          "text": "[JavaScript Warning: \"Content-Security-Policy: Ignoring ‘x-frame-options’ because of ‘frame-ancestors’ directive.\"]",
+          "location": {
+            "url": "",
+            "line": 0,
+            "column": 1,
+            "lineNumber": 0,
+            "columnNumber": 1
+          },
+          "pageUrl": "http://127.0.0.1:44637/",
+          "phase": "retry-download503",
+          "at": "2026-12-12T22:29:49.748Z",
+          "frames": [
+            {
+              "id": "owned-runtime",
+              "src": "http://127.0.0.1:44637/runtime/?lang=en&embedded=1",
+              "sandbox": "allow-scripts allow-same-origin allow-downloads allow-modals",
+              "allow": "fullscreen; autoplay",
+              "documentUrl": "http://127.0.0.1:44637/runtime/?lang=en&embedded=1"
+            },
+            {
+              "id": "local-runtime-lab",
+              "src": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/",
+              "sandbox": "allow-scripts allow-same-origin",
+              "allow": "",
+              "documentUrl": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/"
+            },
+            {
+              "id": "local-downloads",
+              "src": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+              "sandbox": "allow-scripts allow-same-origin",
+              "allow": "",
+              "documentUrl": "about:blank"
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "type": "warning",
+          "text": "[JavaScript Warning: \"An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can remove its sandboxing.\" {file: \"http://127.0.0.1:44637/\" line: 0}]",
+          "location": {
+            "url": "http://127.0.0.1:44637/",
+            "line": 0,
+            "column": 1,
+            "lineNumber": 0,
+            "columnNumber": 1
+          },
+          "pageUrl": "http://127.0.0.1:44637/",
+          "phase": "retry-download503",
+          "at": "2026-12-12T22:29:49.753Z",
+          "frames": [
+            {
+              "id": "owned-runtime",
+              "src": "http://127.0.0.1:44637/runtime/?lang=en&embedded=1",
+              "sandbox": "allow-scripts allow-same-origin allow-downloads allow-modals",
+              "allow": "fullscreen; autoplay",
+              "documentUrl": "http://127.0.0.1:44637/runtime/?lang=en&embedded=1"
+            },
+            {
+              "id": "local-runtime-lab",
+              "src": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/",
+              "sandbox": "allow-scripts allow-same-origin",
+              "allow": "",
+              "documentUrl": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/"
+            },
+            {
+              "id": "local-downloads",
+              "src": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+              "sandbox": "allow-scripts allow-same-origin",
+              "allow": "",
+              "documentUrl": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/download-manager/"
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "type": "warning",
+          "text": "[JavaScript Warning: \"Content-Security-Policy: Ignoring ‘x-frame-options’ because of ‘frame-ancestors’ directive.\"]",
+          "location": {
+            "url": "",
+            "line": 0,
+            "column": 1,
+            "lineNumber": 0,
+            "columnNumber": 1
+          },
+          "pageUrl": "http://127.0.0.1:44637/",
+          "phase": "retry-download200",
+          "at": "2026-12-12T22:29:49.973Z",
+          "frames": [
+            {
+              "id": "owned-runtime",
+              "src": "http://127.0.0.1:44637/runtime/?lang=en&embedded=1",
+              "sandbox": "allow-scripts allow-same-origin allow-downloads allow-modals",
+              "allow": "fullscreen; autoplay",
+              "documentUrl": "http://127.0.0.1:44637/runtime/?lang=en&embedded=1"
+            },
+            {
+              "id": "local-runtime-lab",
+              "src": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/",
+              "sandbox": "allow-scripts allow-same-origin",
+              "allow": "",
+              "documentUrl": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/"
+            },
+            {
+              "id": "local-downloads",
+              "src": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+              "sandbox": "allow-scripts allow-same-origin",
+              "allow": "",
+              "documentUrl": "about:blank"
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "type": "warning",
+          "text": "[JavaScript Warning: \"An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can remove its sandboxing.\" {file: \"http://127.0.0.1:44637/\" line: 0}]",
+          "location": {
+            "url": "http://127.0.0.1:44637/",
+            "line": 0,
+            "column": 1,
+            "lineNumber": 0,
+            "columnNumber": 1
+          },
+          "pageUrl": "http://127.0.0.1:44637/",
+          "phase": "retry-download200",
+          "at": "2026-12-12T22:29:49.978Z",
+          "frames": [
+            {
+              "id": "owned-runtime",
+              "src": "http://127.0.0.1:44637/runtime/?lang=en&embedded=1",
+              "sandbox": "allow-scripts allow-same-origin allow-downloads allow-modals",
+              "allow": "fullscreen; autoplay",
+              "documentUrl": "http://127.0.0.1:44637/runtime/?lang=en&embedded=1"
+            },
+            {
+              "id": "local-runtime-lab",
+              "src": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/",
+              "sandbox": "allow-scripts allow-same-origin",
+              "allow": "",
+              "documentUrl": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/"
+            },
+            {
+              "id": "local-downloads",
+              "src": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+              "sandbox": "allow-scripts allow-same-origin",
+              "allow": "",
+              "documentUrl": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/download-manager/"
+            }
+          ]
+        }
+      ],
+      "framePhases": [
+        {
+          "name": "retry-orbit",
+          "kind": "orbit",
+          "path": "/runtime/",
+          "expectedStatus": 200,
+          "main": "http://127.0.0.1:44637/assets/main-okVoUnVt.js",
+          "started": "2026-12-12T22:29:48.886Z",
+          "completed": "2026-12-12T22:29:49.249Z",
+          "frame": {
+            "id": "owned-runtime",
+            "src": "http://127.0.0.1:44637/runtime/?lang=en&embedded=1",
+            "sandbox": "allow-scripts allow-same-origin allow-downloads allow-modals",
+            "allow": "fullscreen; autoplay",
+            "documentUrl": "http://127.0.0.1:44637/runtime/?lang=en&embedded=1"
+          }
+        },
+        {
+          "name": "retry-library",
+          "kind": "library",
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/",
+          "expectedStatus": 200,
+          "main": "http://127.0.0.1:44637/assets/main-okVoUnVt.js",
+          "started": "2026-12-12T22:29:49.286Z",
+          "completed": "2026-12-12T22:29:49.487Z",
+          "frame": {
+            "id": "local-runtime-lab",
+            "src": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/",
+            "sandbox": "allow-scripts allow-same-origin",
+            "allow": "",
+            "documentUrl": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/"
+          }
+        },
+        {
+          "name": "retry-download503",
+          "kind": "downloads",
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+          "expectedStatus": 503,
+          "main": "http://127.0.0.1:44637/assets/main-okVoUnVt.js",
+          "started": "2026-12-12T22:29:49.681Z",
+          "completed": "2026-12-12T22:29:49.815Z",
+          "frame": {
+            "id": "local-downloads",
+            "src": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+            "sandbox": "allow-scripts allow-same-origin",
+            "allow": "",
+            "documentUrl": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/download-manager/"
+          }
+        },
+        {
+          "name": "retry-download200",
+          "kind": "downloads",
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+          "expectedStatus": 200,
+          "main": "http://127.0.0.1:44637/assets/main-okVoUnVt.js",
+          "started": "2026-12-12T22:29:49.914Z",
+          "completed": "2026-12-12T22:29:50.060Z",
+          "frame": {
+            "id": "local-downloads",
+            "src": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+            "sandbox": "allow-scripts allow-same-origin",
+            "allow": "",
+            "documentUrl": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/download-manager/"
+          }
+        }
+      ],
+      "documentResponses": [
+        {
+          "url": "http://127.0.0.1:44637/",
+          "status": 200,
+          "fromServiceWorker": false,
+          "phase": null,
+          "at": "2026-12-12T22:29:48.326Z",
+          "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+          "xFrameOptions": "SAMEORIGIN"
+        },
+        {
+          "url": "http://127.0.0.1:44637/",
+          "status": 200,
+          "fromServiceWorker": true,
+          "phase": null,
+          "at": "2026-12-12T22:29:48.636Z",
+          "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+          "xFrameOptions": "SAMEORIGIN"
+        },
+        {
+          "url": "http://127.0.0.1:44637/runtime/?lang=en&embedded=1",
+          "status": 200,
+          "fromServiceWorker": true,
+          "phase": "retry-orbit",
+          "at": "2026-12-12T22:29:48.966Z",
+          "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+          "xFrameOptions": "SAMEORIGIN"
+        },
+        {
+          "url": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/",
+          "status": 200,
+          "fromServiceWorker": true,
+          "phase": "retry-library",
+          "at": "2026-12-12T22:29:49.411Z",
+          "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+          "xFrameOptions": "SAMEORIGIN"
+        },
+        {
+          "url": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+          "status": 503,
+          "fromServiceWorker": true,
+          "phase": "retry-download503",
+          "at": "2026-12-12T22:29:49.749Z",
+          "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+          "xFrameOptions": "SAMEORIGIN"
+        },
+        {
+          "url": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+          "status": 200,
+          "fromServiceWorker": true,
+          "phase": "retry-download200",
+          "at": "2026-12-12T22:29:49.974Z",
+          "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+          "xFrameOptions": "SAMEORIGIN"
+        }
+      ],
+      "phase": "retry-download200",
+      "cacheEviction": {
+        "name": "wut-web-shell:/:15b86338429cde467b7b5721",
+        "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+        "originalSha256": "87c5428671e86257ad960ffeffc1e3661a96d507a6741bfc31e38ae76e6633ec",
+        "deleted": true,
+        "absent": true
+      },
+      "preparationRequests": [
+        {
+          "sequence": 99,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        }
+      ],
+      "navigationStart": 127,
+      "syntheticStaleEventControls": [
+        "inactive retry click",
+        "removed failed iframe load"
+      ],
+      "retainedOrbitId": "4a1f2065-e8b4-4ab7-acea-ee628a21dc12",
+      "workerBefore": [
+        {
+          "url": "http://127.0.0.1:44637/runtime/orbit-worker.js",
+          "terminateCalls": 0
+        }
+      ],
+      "consoleClassification": {
+        "status": "qualified",
+        "originalCount": 11,
+        "classified": [
+          {
+            "index": 0,
+            "phase": "retry-orbit",
+            "family": "unsupported-autoplay-policy-advisory",
+            "maximumPerCreation": 3
+          },
+          {
+            "index": 1,
+            "phase": "retry-orbit",
+            "family": "unsupported-autoplay-policy-advisory",
+            "maximumPerCreation": 3
+          },
+          {
+            "index": 2,
+            "phase": "retry-orbit",
+            "family": "unsupported-autoplay-policy-advisory",
+            "maximumPerCreation": 3
+          },
+          {
+            "index": 3,
+            "phase": "retry-orbit",
+            "family": "redundant-owned-framing-header-advisory",
+            "maximumPerCreation": 1
+          },
+          {
+            "index": 4,
+            "phase": "retry-orbit",
+            "family": "trusted-owned-sandbox-advisory",
+            "maximumPerCreation": 1
+          },
+          {
+            "index": 5,
+            "phase": "retry-library",
+            "family": "redundant-owned-framing-header-advisory",
+            "maximumPerCreation": 1
+          },
+          {
+            "index": 6,
+            "phase": "retry-library",
+            "family": "trusted-owned-sandbox-advisory",
+            "maximumPerCreation": 1
+          },
+          {
+            "index": 7,
+            "phase": "retry-download503",
+            "family": "redundant-owned-framing-header-advisory",
+            "maximumPerCreation": 1
+          },
+          {
+            "index": 8,
+            "phase": "retry-download503",
+            "family": "trusted-owned-sandbox-advisory",
+            "maximumPerCreation": 1
+          },
+          {
+            "index": 9,
+            "phase": "retry-download200",
+            "family": "redundant-owned-framing-header-advisory",
+            "maximumPerCreation": 1
+          },
+          {
+            "index": 10,
+            "phase": "retry-download200",
+            "family": "trusted-owned-sandbox-advisory",
+            "maximumPerCreation": 1
+          }
+        ],
+        "counts": {
+          "retry-orbit:unsupported-autoplay-policy-advisory": 3,
+          "retry-orbit:redundant-owned-framing-header-advisory": 1,
+          "retry-orbit:trusted-owned-sandbox-advisory": 1,
+          "retry-library:redundant-owned-framing-header-advisory": 1,
+          "retry-library:trusted-owned-sandbox-advisory": 1,
+          "retry-download503:redundant-owned-framing-header-advisory": 1,
+          "retry-download503:trusted-owned-sandbox-advisory": 1,
+          "retry-download200:redundant-owned-framing-header-advisory": 1,
+          "retry-download200:trusted-owned-sandbox-advisory": 1
+        },
+        "scope": "Exact native diagnostics retained, not suppressed. Same-origin trusted iframes are not a hostile-code security boundary."
+      },
+      "requests": [
+        {
+          "sequence": 65,
+          "path": "/",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 66,
+          "path": "/assets/main-okVoUnVt.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 67,
+          "path": "/assets/modulepreload-polyfill-P2Xu9kJm.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 68,
+          "path": "/assets/pwa-DfAk0s_Y.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 69,
+          "path": "/assets/session-j9_zhPPj.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 70,
+          "path": "/assets/pwa-C48BFO3T.css",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 71,
+          "path": "/assets/main-oJHQ7Rcs.css",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 72,
+          "path": "/sw.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 73,
+          "path": "/assets/capability-worker-CSZ9B_br.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 74,
+          "path": "/assets/diagnostics-YRe-sGFZ.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 75,
+          "path": "/assets/library-DbDgEzgI.css",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 76,
+          "path": "/assets/library-HWyJQA_B.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 77,
+          "path": "/assets/main-oJHQ7Rcs.css",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 78,
+          "path": "/assets/main-okVoUnVt.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 79,
+          "path": "/assets/modulepreload-polyfill-P2Xu9kJm.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 80,
+          "path": "/assets/opfs-worker-BlzTAKnr.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 81,
+          "path": "/assets/panel-BMS2HD6C.css",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 82,
+          "path": "/assets/panel-CsCwfy1v.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 83,
+          "path": "/assets/pwa-C48BFO3T.css",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 84,
+          "path": "/assets/pwa-DfAk0s_Y.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 85,
+          "path": "/assets/runtime-ZCSvJurP.css",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 86,
+          "path": "/assets/runtime-mVCMF6ws.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 87,
+          "path": "/assets/session-j9_zhPPj.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 88,
+          "path": "/assets/storage-DFtQk2Ei.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 89,
+          "path": "/diagnostics/",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 90,
+          "path": "/icons/icon-192.png",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 91,
+          "path": "/icons/icon-512.png",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 92,
+          "path": "/icons/icon-maskable-512.png",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 93,
+          "path": "/icons/icon.svg",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 94,
+          "path": "/",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 95,
+          "path": "/lab/",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 96,
+          "path": "/lab/playground.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 97,
+          "path": "/lab/style.css",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 98,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/icon.svg",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 99,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 100,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/main.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 101,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/manager.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 102,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/model.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 103,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/store.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 104,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/style.css",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 105,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/runtime-coordinator/coordinator.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 106,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/runtime-coordinator/wasi-adapter.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 107,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/runtime-coordinator/wasi-worker.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 108,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 109,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/locks.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 110,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/main.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 111,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/model.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 112,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/runner.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 113,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/store.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 114,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/style.css",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 115,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/wasi-packages/catalog.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 116,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/wasi-packages/packages/hello-1.0.0.wutpkg.json",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": "br",
+          "closed": true,
+          "catalogBytes": 647,
+          "catalogSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+          "decodedFixtureBytes": 647,
+          "decodedFixtureSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+          "etag": "W/\"owned-b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263\"",
+          "contentRange": null,
+          "contentEncoding": "br",
+          "encodedFixtureBytes": 428,
+          "encodedFixtureSha256": "502b2c791fa1fb465f6c3eafcb6e622c2300d09daa400b50bc0c5f0590896e13"
+        },
+        {
+          "sequence": 117,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/wasi-packages/packages/hello-2.0.0.wutpkg.json",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": "br",
+          "closed": true,
+          "catalogBytes": 651,
+          "catalogSha256": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec",
+          "decodedFixtureBytes": 651,
+          "decodedFixtureSha256": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec",
+          "etag": "W/\"owned-9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec\"",
+          "contentRange": null,
+          "contentEncoding": "br",
+          "encodedFixtureBytes": 431,
+          "encodedFixtureSha256": "1042465f18186d40d3fa6ea5cc0fb87933f7dd99fe053b184eeb8a73c7ae6dd5"
+        },
+        {
+          "sequence": 118,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/wasi-packages/store.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 119,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/wasi-packages/validation.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 120,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/wasi-preview1/console-host.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 121,
+          "path": "/manifest.webmanifest",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 122,
+          "path": "/runtime/",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 123,
+          "path": "/runtime/orbit-core.json",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 124,
+          "path": "/runtime/orbit-core.wasm",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 125,
+          "path": "/runtime/orbit-worker.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 126,
+          "path": "/shell-manifest.json",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 127,
+          "path": "/sw.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 128,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 503,
+          "mode": "owned-initial-download-http503",
+          "closed": true
+        },
+        {
+          "sequence": 129,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        }
+      ],
+      "faults": [
+        {
+          "sequence": 128,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 503,
+          "mode": "owned-initial-download-http503",
+          "closed": true
+        }
+      ],
+      "profileRemoved": true,
+      "finished": "2026-12-12T22:29:50.531Z",
+      "assertions": 29
+    },
+    {
+      "engine": "webkit",
+      "kind": "actual-owned-download-http503-once",
+      "status": "passed",
+      "separateDisposableProfile": true,
+      "pageErrors": [],
+      "console": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+        }
+      ],
+      "offOriginRequests": [],
+      "started": "2026-12-12T22:29:50.534Z",
+      "browser": "26.5",
+      "consoleObservations": [
+        {
+          "index": 0,
+          "type": "error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+          "location": {
+            "url": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+            "line": 0,
+            "column": 0,
+            "lineNumber": 0,
+            "columnNumber": 0
+          },
+          "pageUrl": "http://127.0.0.1:44637/",
+          "phase": "retry-download503",
+          "at": "2026-12-12T22:29:52.338Z",
+          "frames": [
+            {
+              "id": "owned-runtime",
+              "src": "http://127.0.0.1:44637/runtime/?lang=en&embedded=1",
+              "sandbox": "allow-scripts allow-same-origin allow-downloads allow-modals",
+              "allow": "fullscreen; autoplay",
+              "documentUrl": "http://127.0.0.1:44637/runtime/?lang=en&embedded=1"
+            },
+            {
+              "id": "local-runtime-lab",
+              "src": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/",
+              "sandbox": "allow-scripts allow-same-origin",
+              "allow": "",
+              "documentUrl": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/"
+            },
+            {
+              "id": "local-downloads",
+              "src": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+              "sandbox": "allow-scripts allow-same-origin",
+              "allow": "",
+              "documentUrl": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/download-manager/"
+            }
+          ]
+        }
+      ],
+      "framePhases": [
+        {
+          "name": "retry-orbit",
+          "kind": "orbit",
+          "path": "/runtime/",
+          "expectedStatus": 200,
+          "main": "http://127.0.0.1:44637/assets/main-okVoUnVt.js",
+          "started": "2026-12-12T22:29:51.599Z",
+          "completed": "2026-12-12T22:29:51.930Z",
+          "frame": {
+            "id": "owned-runtime",
+            "src": "http://127.0.0.1:44637/runtime/?lang=en&embedded=1",
+            "sandbox": "allow-scripts allow-same-origin allow-downloads allow-modals",
+            "allow": "fullscreen; autoplay",
+            "documentUrl": "http://127.0.0.1:44637/runtime/?lang=en&embedded=1"
+          }
+        },
+        {
+          "name": "retry-library",
+          "kind": "library",
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/",
+          "expectedStatus": 200,
+          "main": "http://127.0.0.1:44637/assets/main-okVoUnVt.js",
+          "started": "2026-12-12T22:29:51.952Z",
+          "completed": "2026-12-12T22:29:52.150Z",
+          "frame": {
+            "id": "local-runtime-lab",
+            "src": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/",
+            "sandbox": "allow-scripts allow-same-origin",
+            "allow": "",
+            "documentUrl": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/"
+          }
+        },
+        {
+          "name": "retry-download503",
+          "kind": "downloads",
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+          "expectedStatus": 503,
+          "main": "http://127.0.0.1:44637/assets/main-okVoUnVt.js",
+          "started": "2026-12-12T22:29:52.299Z",
+          "completed": "2026-12-12T22:29:52.396Z",
+          "frame": {
+            "id": "local-downloads",
+            "src": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+            "sandbox": "allow-scripts allow-same-origin",
+            "allow": "",
+            "documentUrl": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/download-manager/"
+          }
+        },
+        {
+          "name": "retry-download200",
+          "kind": "downloads",
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+          "expectedStatus": 200,
+          "main": "http://127.0.0.1:44637/assets/main-okVoUnVt.js",
+          "started": "2026-12-12T22:29:52.477Z",
+          "completed": "2026-12-12T22:29:52.613Z",
+          "frame": {
+            "id": "local-downloads",
+            "src": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+            "sandbox": "allow-scripts allow-same-origin",
+            "allow": "",
+            "documentUrl": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/download-manager/"
+          }
+        }
+      ],
+      "documentResponses": [
+        {
+          "url": "http://127.0.0.1:44637/",
+          "status": 200,
+          "fromServiceWorker": false,
+          "phase": null,
+          "at": "2026-12-12T22:29:50.983Z",
+          "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+          "xFrameOptions": "SAMEORIGIN"
+        },
+        {
+          "url": "http://127.0.0.1:44637/",
+          "status": 200,
+          "fromServiceWorker": true,
+          "phase": null,
+          "at": "2026-12-12T22:29:51.412Z",
+          "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+          "xFrameOptions": "SAMEORIGIN"
+        },
+        {
+          "url": "http://127.0.0.1:44637/runtime/?lang=en&embedded=1",
+          "status": 200,
+          "fromServiceWorker": true,
+          "phase": "retry-orbit",
+          "at": "2026-12-12T22:29:51.641Z",
+          "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+          "xFrameOptions": "SAMEORIGIN"
+        },
+        {
+          "url": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/",
+          "status": 200,
+          "fromServiceWorker": true,
+          "phase": "retry-library",
+          "at": "2026-12-12T22:29:52.015Z",
+          "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+          "xFrameOptions": "SAMEORIGIN"
+        },
+        {
+          "url": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+          "status": 503,
+          "fromServiceWorker": true,
+          "phase": "retry-download503",
+          "at": "2026-12-12T22:29:52.337Z",
+          "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+          "xFrameOptions": "SAMEORIGIN"
+        },
+        {
+          "url": "http://127.0.0.1:44637/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+          "status": 200,
+          "fromServiceWorker": true,
+          "phase": "retry-download200",
+          "at": "2026-12-12T22:29:52.513Z",
+          "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+          "xFrameOptions": "SAMEORIGIN"
+        }
+      ],
+      "phase": "retry-download200",
+      "cacheEviction": {
+        "name": "wut-web-shell:/:15b86338429cde467b7b5721",
+        "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+        "originalSha256": "87c5428671e86257ad960ffeffc1e3661a96d507a6741bfc31e38ae76e6633ec",
+        "deleted": true,
+        "absent": true
+      },
+      "preparationRequests": [
+        {
+          "sequence": 165,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        }
+      ],
+      "navigationStart": 192,
+      "syntheticStaleEventControls": [
+        "inactive retry click",
+        "removed failed iframe load"
+      ],
+      "retainedOrbitId": "04b4419e-21bd-40ec-a035-45eb101db4ad",
+      "workerBefore": [
+        {
+          "url": "http://127.0.0.1:44637/runtime/orbit-worker.js",
+          "terminateCalls": 0
+        }
+      ],
+      "consoleClassification": {
+        "status": "qualified",
+        "originalCount": 1,
+        "classified": [
+          {
+            "index": 0,
+            "phase": "retry-download503",
+            "family": "expected-owned-initial-http503-negative-control",
+            "maximumPerCreation": 1
+          }
+        ],
+        "counts": {
+          "retry-download503:expected-owned-initial-http503-negative-control": 1
+        },
+        "scope": "Exact native diagnostics retained, not suppressed. Same-origin trusted iframes are not a hostile-code security boundary."
+      },
+      "requests": [
+        {
+          "sequence": 130,
+          "path": "/",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 131,
+          "path": "/assets/main-okVoUnVt.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 132,
+          "path": "/assets/modulepreload-polyfill-P2Xu9kJm.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 133,
+          "path": "/assets/pwa-DfAk0s_Y.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 134,
+          "path": "/assets/session-j9_zhPPj.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 135,
+          "path": "/assets/pwa-C48BFO3T.css",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 136,
+          "path": "/manifest.webmanifest",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 137,
+          "path": "/assets/main-oJHQ7Rcs.css",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 138,
+          "path": "/sw.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 139,
+          "path": "/assets/capability-worker-CSZ9B_br.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 140,
+          "path": "/assets/diagnostics-YRe-sGFZ.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 141,
+          "path": "/assets/library-DbDgEzgI.css",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 142,
+          "path": "/assets/library-HWyJQA_B.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 143,
+          "path": "/assets/main-oJHQ7Rcs.css",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 144,
+          "path": "/assets/main-okVoUnVt.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 145,
+          "path": "/assets/modulepreload-polyfill-P2Xu9kJm.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 146,
+          "path": "/assets/opfs-worker-BlzTAKnr.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 147,
+          "path": "/assets/panel-BMS2HD6C.css",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 148,
+          "path": "/assets/panel-CsCwfy1v.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 149,
+          "path": "/assets/pwa-C48BFO3T.css",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 150,
+          "path": "/assets/pwa-DfAk0s_Y.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 151,
+          "path": "/assets/runtime-ZCSvJurP.css",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 152,
+          "path": "/assets/runtime-mVCMF6ws.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 153,
+          "path": "/assets/session-j9_zhPPj.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 154,
+          "path": "/assets/storage-DFtQk2Ei.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 155,
+          "path": "/diagnostics/",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 156,
+          "path": "/icons/icon-192.png",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 157,
+          "path": "/icons/icon-512.png",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 158,
+          "path": "/icons/icon-maskable-512.png",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 159,
+          "path": "/icons/icon.svg",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 160,
+          "path": "/",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 161,
+          "path": "/lab/",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 162,
+          "path": "/lab/playground.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 163,
+          "path": "/lab/style.css",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 164,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/icon.svg",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 165,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 166,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/main.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 167,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/manager.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 168,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/model.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 169,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/store.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 170,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/style.css",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 171,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/runtime-coordinator/coordinator.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 172,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/runtime-coordinator/wasi-adapter.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 173,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/runtime-coordinator/wasi-worker.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 174,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 175,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/locks.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 176,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/main.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 177,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/model.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 178,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/runner.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 179,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/store.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 180,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/runtime-library/style.css",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 181,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/wasi-packages/catalog.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 182,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/wasi-packages/packages/hello-1.0.0.wutpkg.json",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": "br",
+          "closed": true,
+          "catalogBytes": 647,
+          "catalogSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+          "decodedFixtureBytes": 647,
+          "decodedFixtureSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+          "etag": "W/\"owned-b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263\"",
+          "contentRange": null,
+          "contentEncoding": "br",
+          "encodedFixtureBytes": 428,
+          "encodedFixtureSha256": "502b2c791fa1fb465f6c3eafcb6e622c2300d09daa400b50bc0c5f0590896e13"
+        },
+        {
+          "sequence": 183,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/wasi-packages/packages/hello-2.0.0.wutpkg.json",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": "br",
+          "closed": true,
+          "catalogBytes": 651,
+          "catalogSha256": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec",
+          "decodedFixtureBytes": 651,
+          "decodedFixtureSha256": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec",
+          "etag": "W/\"owned-9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec\"",
+          "contentRange": null,
+          "contentEncoding": "br",
+          "encodedFixtureBytes": 431,
+          "encodedFixtureSha256": "1042465f18186d40d3fa6ea5cc0fb87933f7dd99fe053b184eeb8a73c7ae6dd5"
+        },
+        {
+          "sequence": 184,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/wasi-packages/store.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 185,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/wasi-packages/validation.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 186,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/wasi-preview1/console-host.mjs",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 187,
+          "path": "/manifest.webmanifest",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 188,
+          "path": "/runtime/",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 189,
+          "path": "/runtime/orbit-core.json",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 190,
+          "path": "/runtime/orbit-core.wasm",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 191,
+          "path": "/runtime/orbit-worker.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 192,
+          "path": "/shell-manifest.json",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 193,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 503,
+          "mode": "owned-initial-download-http503",
+          "closed": true
+        },
+        {
+          "sequence": 194,
+          "path": "/sw.js",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        },
+        {
+          "sequence": 195,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 200,
+          "mode": null,
+          "closed": true
+        }
+      ],
+      "faults": [
+        {
+          "sequence": 193,
+          "path": "/local-runtime/97a4bf8b50e7504007a1c431/download-manager/",
+          "method": "GET",
+          "range": null,
+          "ifRange": null,
+          "build": "15b86338429cde467b7b5721",
+          "status": 503,
+          "mode": "owned-initial-download-http503",
+          "closed": true
+        }
+      ],
+      "profileRemoved": true,
+      "finished": "2026-12-12T22:29:52.723Z",
+      "assertions": 29
+    }
+  ],
+  "assertions": 107,
+  "finished": "2026-12-12T22:29:52.739Z"
+}
