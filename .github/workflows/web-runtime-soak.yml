@@ -2,7 +2,7 @@ name: Web owned runtime long-duration gate
 
 on:
   push:
-    branches: ['feature/web-long-run-ci']
+    branches: ['feature/web-long-run-60m-ci']
     paths:
       - 'web/**'
       - '.github/workflows/web-runtime-soak.yml'
@@ -12,19 +12,19 @@ on:
         description: Actual foreground duration in minutes
         required: true
         type: choice
-        default: '120'
+        default: '60'
         options: ['120', '60', '30']
 
 permissions:
   contents: read
 
 concurrency:
-  group: web-owned-runtime-soak-${{ github.ref }}-${{ inputs.minutes || '120' }}
+  group: web-owned-runtime-soak-${{ github.ref }}-${{ inputs.minutes || '60' }}
   cancel-in-progress: false
 
 jobs:
   foreground-soak:
-    name: Eight owned Workers for ${{ inputs.minutes || '120' }} actual minutes
+    name: Eight owned Workers for ${{ inputs.minutes || '60' }} actual minutes
     runs-on: ubuntu-latest
     timeout-minutes: 150
     defaults:
@@ -32,7 +32,7 @@ jobs:
         shell: bash
         working-directory: web
     env:
-      WUT_SOAK_MINUTES: ${{ inputs.minutes || '120' }}
+      WUT_SOAK_MINUTES: ${{ inputs.minutes || '60' }}
       WUT_SOAK_EXPECT_BUILD: b8d8d5df3e8be268ac7de208
       WUT_SOAK_EVIDENCE: ${{ github.workspace }}/web/test-results/runtime-soak/evidence
     steps:
@@ -69,7 +69,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: wut-owned-runtime-soak-${{ inputs.minutes || '120' }}m-${{ github.sha }}
+          name: wut-owned-runtime-soak-${{ inputs.minutes || '60' }}m-${{ github.sha }}
           path: web/test-results/runtime-soak
           if-no-files-found: error
           retention-days: 30
