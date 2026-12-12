@@ -1,0 +1,128 @@
+name: Owned Runtime Library Backup
+
+on:
+  push:
+    branches: ['feature/web-library-backup-prototype', 'main']
+    paths:
+      - 'web/experiments/runtime-library-backup/**'
+      - 'web/experiments/runtime-library/**'
+      - 'web/experiments/runtime-coordinator/**'
+      - 'web/experiments/wasi-packages/**'
+      - 'web/experiments/wasi-preview1/**'
+      - 'web/package.json'
+      - 'web/package-lock.json'
+      - '.github/workflows/web-library-backup.yml'
+  pull_request:
+    paths:
+      - 'web/experiments/runtime-library-backup/**'
+      - 'web/experiments/runtime-library/**'
+      - 'web/experiments/runtime-coordinator/**'
+      - 'web/experiments/wasi-packages/**'
+      - 'web/experiments/wasi-preview1/**'
+      - 'web/package.json'
+      - 'web/package-lock.json'
+      - '.github/workflows/web-library-backup.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: owned-library-backup-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  host:
+    name: Backup format and untrusted input contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      WUT_LIBRARY_BACKUP_HOST_EVIDENCE: ${{ github.workspace }}/web/test-results/library-backup-host/host
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+      - name: Check actual canonical encoding, schema and byte limits
+        run: node web/experiments/runtime-library-backup/test-host.mjs
+      - name: Preserve exact host source provenance
+        if: always()
+        run: |
+          mkdir -p web/test-results/library-backup-host
+          git rev-parse HEAD > web/test-results/library-backup-host/source-sha.txt
+          git rev-parse HEAD:web/experiments > web/test-results/library-backup-host/experiments-tree-sha.txt
+          node --version > web/test-results/library-backup-host/node-version.txt
+          sha256sum .github/workflows/web-library-backup.yml > web/test-results/library-backup-host/workflow-sha256.txt
+          git ls-files -z -- web/experiments/runtime-library-backup web/experiments/runtime-library web/experiments/runtime-coordinator web/experiments/wasi-packages web/experiments/wasi-preview1 | xargs -0 sha256sum > web/test-results/library-backup-host/source-sha256.txt
+          git diff --exit-code -- web/experiments web/package.json web/package-lock.json
+      - name: Upload original host evidence even after failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wut-library-backup-host-${{ github.sha }}
+          path: web/test-results/library-backup-host
+          if-no-files-found: error
+          retention-days: 30
+
+  browser:
+    name: Backup and retained library on ${{ matrix.engine }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    env:
+      WUT_LIBRARY_BACKUP_ENGINES: ${{ matrix.engine }}
+      WUT_LIBRARY_ENGINES: ${{ matrix.engine }}
+      WUT_LIBRARY_BACKUP_VIEWPORT_ENGINES: ${{ matrix.engine }}
+      WUT_LIBRARY_BACKUP_EVIDENCE: ${{ github.workspace }}/web/test-results/library-backup-${{ matrix.engine }}/backup
+      WUT_LIBRARY_EVIDENCE: ${{ github.workspace }}/web/test-results/library-backup-${{ matrix.engine }}/library
+      WUT_LIBRARY_BACKUP_VIEWPORT_EVIDENCE: ${{ github.workspace }}/web/test-results/library-backup-${{ matrix.engine }}/viewport
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install existing locked browser-test dependencies
+        working-directory: web
+        run: npm ci
+      - name: Install only the selected actual desktop engine
+        working-directory: web
+        run: npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Check download, explicit restore, native abort and process reopen
+        run: node web/experiments/runtime-library-backup/test-browser.mjs
+      - name: Check existing saved runtime, clones and scoped operations
+        run: node web/experiments/runtime-library/test-browser.mjs
+      - name: Check translated layouts and native retained file selection
+        run: node web/experiments/runtime-library-backup/test-viewport.mjs
+      - name: Preserve exact browser source and dependency provenance
+        if: always()
+        run: |
+          mkdir -p web/test-results/library-backup-${{ matrix.engine }}
+          git rev-parse HEAD > web/test-results/library-backup-${{ matrix.engine }}/source-sha.txt
+          git rev-parse HEAD:web/experiments > web/test-results/library-backup-${{ matrix.engine }}/experiments-tree-sha.txt
+          node --version > web/test-results/library-backup-${{ matrix.engine }}/node-version.txt
+          npm --version > web/test-results/library-backup-${{ matrix.engine }}/npm-version.txt
+          sha256sum .github/workflows/web-library-backup.yml > web/test-results/library-backup-${{ matrix.engine }}/workflow-sha256.txt
+          sha256sum web/package.json web/package-lock.json > web/test-results/library-backup-${{ matrix.engine }}/dependency-sha256.txt
+          git ls-files -z -- web/experiments/runtime-library-backup web/experiments/runtime-library web/experiments/runtime-coordinator web/experiments/wasi-packages web/experiments/wasi-preview1 | xargs -0 sha256sum > web/test-results/library-backup-${{ matrix.engine }}/source-sha256.txt
+          git diff --exit-code -- web/experiments web/package.json web/package-lock.json
+      - name: Upload original browser evidence even after failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wut-library-backup-${{ matrix.engine }}-${{ github.sha }}
+          path: web/test-results/library-backup-${{ matrix.engine }}
+          if-no-files-found: error
+          retention-days: 30
