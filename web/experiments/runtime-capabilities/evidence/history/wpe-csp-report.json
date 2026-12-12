@@ -1,0 +1,220 @@
+{
+  "schema": 1,
+  "started": "2026-12-12T20:51:50.004Z",
+  "scope": "Targeted actual WPE screenshot/CSP diagnostic only; unchanged capability source, no game/probe/Worker execution, no API override, no policy relaxation.",
+  "console": [
+    {
+      "text": "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.",
+      "location": {
+        "url": "http://127.0.0.1:40763/experiments/runtime-capabilities/",
+        "line": 0,
+        "column": 0,
+        "lineNumber": 0,
+        "columnNumber": 0
+      }
+    },
+    {
+      "text": "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.",
+      "location": {
+        "url": "http://127.0.0.1:40763/experiments/runtime-capabilities/",
+        "line": 0,
+        "column": 0,
+        "lineNumber": 0,
+        "columnNumber": 0
+      }
+    },
+    {
+      "text": "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.",
+      "location": {
+        "url": "http://127.0.0.1:40763/experiments/runtime-capabilities/",
+        "line": 0,
+        "column": 0,
+        "lineNumber": 0,
+        "columnNumber": 0
+      }
+    },
+    {
+      "text": "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not appear in the style-src directive of the Content Security Policy.",
+      "location": {
+        "url": "http://127.0.0.1:40763/experiments/runtime-capabilities/",
+        "line": 0,
+        "column": 0,
+        "lineNumber": 0,
+        "columnNumber": 0
+      }
+    }
+  ],
+  "steps": [
+    {
+      "name": "actual-page-load-before-any-screenshot",
+      "observation": {
+        "native": {
+          "phase": "load",
+          "events": [],
+          "styles": [],
+          "workers": 0
+        },
+        "bodyBackground": "rgba(0, 0, 0, 0)",
+        "rootBackground": "rgb(12, 23, 40)",
+        "probeBorderRadius": "16px",
+        "externalStyles": [
+          {
+            "href": "http://127.0.0.1:40763/experiments/runtime-capabilities/style.css",
+            "ruleCount": 21
+          }
+        ],
+        "inlineStyles": 0
+      },
+      "consoleCount": 0
+    },
+    {
+      "name": "default-screenshot",
+      "options": {},
+      "observation": {
+        "native": {
+          "phase": "default-screenshot",
+          "events": [
+            {
+              "phase": "default-screenshot",
+              "isTrusted": true,
+              "effectiveDirective": "style-src-elem",
+              "violatedDirective": "style-src-elem",
+              "blockedURI": "inline",
+              "disposition": "enforce",
+              "sourceFile": "",
+              "lineNumber": 5,
+              "sample": "",
+              "originalPolicy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+            },
+            {
+              "phase": "default-screenshot",
+              "isTrusted": true,
+              "effectiveDirective": "style-src-elem",
+              "violatedDirective": "style-src-elem",
+              "blockedURI": "inline",
+              "disposition": "enforce",
+              "sourceFile": "",
+              "lineNumber": 5,
+              "sample": "",
+              "originalPolicy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+            }
+          ],
+          "styles": [
+            {
+              "phase": "default-screenshot",
+              "text": "body {}",
+              "nonce": null
+            }
+          ],
+          "workers": 0
+        },
+        "bodyBackground": "rgba(0, 0, 0, 0)",
+        "rootBackground": "rgb(12, 23, 40)",
+        "probeBorderRadius": "16px",
+        "externalStyles": [
+          {
+            "href": "http://127.0.0.1:40763/experiments/runtime-capabilities/style.css",
+            "ruleCount": 21
+          }
+        ],
+        "inlineStyles": 0
+      },
+      "consoleCount": 2
+    },
+    {
+      "name": "caret-initial-animations-allow",
+      "options": {
+        "caret": "initial",
+        "animations": "allow"
+      },
+      "observation": {
+        "native": {
+          "phase": "caret-initial-animations-allow",
+          "events": [
+            {
+              "phase": "default-screenshot",
+              "isTrusted": true,
+              "effectiveDirective": "style-src-elem",
+              "violatedDirective": "style-src-elem",
+              "blockedURI": "inline",
+              "disposition": "enforce",
+              "sourceFile": "",
+              "lineNumber": 5,
+              "sample": "",
+              "originalPolicy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+            },
+            {
+              "phase": "default-screenshot",
+              "isTrusted": true,
+              "effectiveDirective": "style-src-elem",
+              "violatedDirective": "style-src-elem",
+              "blockedURI": "inline",
+              "disposition": "enforce",
+              "sourceFile": "",
+              "lineNumber": 5,
+              "sample": "",
+              "originalPolicy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+            },
+            {
+              "phase": "caret-initial-animations-allow",
+              "isTrusted": true,
+              "effectiveDirective": "style-src-elem",
+              "violatedDirective": "style-src-elem",
+              "blockedURI": "inline",
+              "disposition": "enforce",
+              "sourceFile": "",
+              "lineNumber": 5,
+              "sample": "",
+              "originalPolicy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+            },
+            {
+              "phase": "caret-initial-animations-allow",
+              "isTrusted": true,
+              "effectiveDirective": "style-src-elem",
+              "violatedDirective": "style-src-elem",
+              "blockedURI": "inline",
+              "disposition": "enforce",
+              "sourceFile": "",
+              "lineNumber": 5,
+              "sample": "",
+              "originalPolicy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+            }
+          ],
+          "styles": [
+            {
+              "phase": "default-screenshot",
+              "text": "body {}",
+              "nonce": null
+            },
+            {
+              "phase": "caret-initial-animations-allow",
+              "text": "body {}",
+              "nonce": null
+            }
+          ],
+          "workers": 0
+        },
+        "bodyBackground": "rgba(0, 0, 0, 0)",
+        "rootBackground": "rgb(12, 23, 40)",
+        "probeBorderRadius": "16px",
+        "externalStyles": [
+          {
+            "href": "http://127.0.0.1:40763/experiments/runtime-capabilities/style.css",
+            "ruleCount": 21
+          }
+        ],
+        "inlineStyles": 0
+      },
+      "consoleCount": 4
+    }
+  ],
+  "version": "26.5",
+  "cspHeader": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+  "playwrightSource": {
+    "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright-core/lib/coreBundle.js",
+    "sha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac",
+    "observedImplementation": "inPagePrepareForScreenshots adds inline style text body {} when syncAnimations; wkPage.shouldToggleStyleSheetToSyncAnimations returns true independently of public caret/animations options."
+  },
+  "status": "attributed-native-csp-errors-to-playwright-screenshot-style",
+  "finished": "2026-12-12T20:51:51.120Z"
+}

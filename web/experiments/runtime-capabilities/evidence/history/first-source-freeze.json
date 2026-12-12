@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "sourceHead": "305079c5893dda4e780c69a620537ca72cd0648e",
+  "frozenAt": "2026-12-12T20:48:59.891344+00:00",
+  "inputs": {
+    "README.md": {
+      "bytes": 9768,
+      "sha256": "a3944700b825eee1fc9943b1ecc2c21f46b368cd2ce7eead9d756fce2d870156"
+    },
+    "build-fixture.mjs": {
+      "bytes": 2054,
+      "sha256": "1eeb2cf361d0167c9127b13d4faeb2a5798b2dad0f0ff7b889c50170184960c5"
+    },
+    "contract.mjs": {
+      "bytes": 2569,
+      "sha256": "7ed2ef1f445734c8a757dfd46e38b6b8d4d57bdbe9e5f67932bbc90deb2817da"
+    },
+    "index.html": {
+      "bytes": 1981,
+      "sha256": "763b5f937fadb556cd25935600bd356d7f502bab9fd282b48f999c7bf00f8350"
+    },
+    "main.mjs": {
+      "bytes": 9724,
+      "sha256": "6704ce31f208b40e7a3920e3db848d72c87fd540810596245528d53520e28315"
+    },
+    "probe-worker.mjs": {
+      "bytes": 8303,
+      "sha256": "21658eb833c72d5c847d5ba0504908067be6e8e77cbe95bdb83d690a007987e2"
+    },
+    "runner.mjs": {
+      "bytes": 7019,
+      "sha256": "81075a5ca89c6dbd6f84253b3db0d710292a783fc22bc475ccbfa62b4ae5a5d3"
+    },
+    "serve.mjs": {
+      "bytes": 2633,
+      "sha256": "270367b16f889ab3193474a62f2677e8165223c63d9ef8e69c11c135092b3d5c"
+    },
+    "simd-manifest.mjs": {
+      "bytes": 364,
+      "sha256": "5b5797634369939ca23955fc8f1e14daeb037528abcc1a4e3d25789e6e7560af"
+    },
+    "simd.wasm": {
+      "bytes": 69,
+      "sha256": "e05371e934fb1fa678d26b59563c9fc3038e6624fc26d3c833e69edb9a3568bc"
+    },
+    "simd.wat": {
+      "bytes": 307,
+      "sha256": "c7dbfe45e3aa2ac29321d62bd71e9229850474885818e522b8fbece73cada58c"
+    },
+    "style.css": {
+      "bytes": 1443,
+      "sha256": "8dd6fdc924227786318c38c187ae230f82ef6bd41c4d2a7598ec61747bf63575"
+    },
+    "test-browser.mjs": {
+      "bytes": 30921,
+      "sha256": "ae607f8ff64e8ca8c29213d3ac031860ad53ff7bdc81671291ad1d54345a2156"
+    },
+    "test-host.mjs": {
+      "bytes": 4194,
+      "sha256": "c6a4192b2cbf37dd0b53df77d80f4512080469b6b9e3e2c81b7e125818bb05cd"
+    }
+  },
+  "scope": "Source freeze before first browser qualification; this is not a passing browser result.",
+  "sourceReviewAdjustment": "One actual unchanged15000ms held-script deadline perengine added after root approval; no product deadline change."
+}
