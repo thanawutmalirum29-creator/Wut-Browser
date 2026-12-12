@@ -41,6 +41,10 @@ Push run เลื่อนไม่ถึงหัวข้อ diagnostics ภ�
 
 รอบที่ล้มเหลวทั้งสองหยุดก่อน ordinary upgrade และ source migration จึงไม่นำผล migration ของรอบเก่ามาอ้างว่ารอบนี้ผ่าน หลังแก้ต้องรัน full suite และทุก migration phase ใหม่ก่อนรวม [PR #1](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/1)
 
+PR build job ยังพบ Maven Central ตอบ HTTP 429 ขณะดาวน์โหลด `mockwebserver:4.12.0` เป็นอีกปัญหาแยกจากชุดภาษา: push build ของ source เดียวกันผ่าน และ PR device job คอมไพล์/รันได้จริง ปรับ trigger มาตรฐานเป็น PR checks และ push บน main เพื่อลดการรันซ้ำของ feature push+PR; ยังตรวจ main หลัง merge และยังเรียก workflow_dispatch บน branch ได้ ไม่ปิด test/build gate หรือเปลี่ยน dependency เพื่อหลบข้อผิดพลาด
+
+ชุดแก้ scroll อ่าน hierarchy/ขอบเขตปัจจุบันก่อนทุก gesture ใช้ native swipe และตรวจ text/bounds หลังเลื่อนจนคงที่ จึงยืนยันการเคลื่อนจริงก่อนเปลี่ยนทิศทาง เก็บ progression ไว้ใน `scrollGestures` คงกรอบจำนวน gesture และทุก assertion เดิม รุ่นแก้คอมไพล์ instrumentation APK และ lint ผ่านแล้ว; ยังต้องยืนยัน runtime ใหม่
+
 ## Acceptance ที่บังคับใน Release
 
 | ขอบเขต | สิ่งที่ต้องตรวจผ่าน |
