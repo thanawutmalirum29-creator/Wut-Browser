@@ -6,6 +6,8 @@ external website. The module and a disposable browser sampling page have been
 tested; this report does not by itself establish the integrated runtime UI or a
 physical device result.
 
+Current checkpoint, 13 December 2026 (Asia/Bangkok): [main CI 49019346726](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49019346726) at `77bdf15b382770bb06b3157335887b9f81a60c4c` passed **5/5 jobs** on unchanged shell `b8d8d5df3e8be268ac7de208`. All 31 raw reports and 38 build files were verified; each engine passed **122 policy/pressure** and **37 integrated adaptive UI assertions**. Current Production `9f8ccbe4` matches 37 HTTPS assets and 7 header checks. See [current gate receipts](../../docs/evidence/web-release-0.2.0/main-ci-49019346726/handoff.json) and [test scope](TEST_RESULTS.md). Physical-device and external-game performance remain unmeasured.
+
 ## Inputs and decisions
 
 `src/runtime/adaptive.ts` exports `readOwnedDeviceHints()` and
@@ -112,7 +114,7 @@ that whole run is **not** recorded as passed. The actual product shell is
 
 The later [PR #7 CI 49017062468](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49017062468) passed all **five jobs** at source `48473ddee336d0b4510f72700c93f7c4b26dc7e7`, with the same `b8d8…` product shell. Each Chromium, Firefox and Linux WebKit shard passed its policy/pressure report (**122 assertions per shard**) and actual adaptive product UI (**37 per shard**), including native fullscreen event/layout completion and the unchanged Worker-retention assertions. Common policy checks repeat between shards, so these counts are not distinct scenarios. [The checked raw-report manifest](../../docs/evidence/web-release-0.2.0/runtime-pwa-verification.json) binds each result to its source and artifact hash.
 
-The full-tree-equivalent main merge is `15812c74963aa6b8aca86dd3089c73c90b6b759a`, deployed as a Web 0.2.0 preview. Its primary HTTPS acceptance passed separately. The subsequent main push CI [49017891008](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49017891008) has new Firefox runtime and WebKit migration failures under investigation; this document does not relabel that post-merge gate as passed. A live-site pass or a policy diagnostic alone does not establish whole-release or physical-device acceptance.
+The full-tree-equivalent original main merge was `15812c74963aa6b8aca86dd3089c73c90b6b759a`; its primary 259-assertion browser acceptance remains scoped to the original run. Main CI [49017891008](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49017891008) later failed Firefox fullscreen interaction and WebKit migration observation. Six test-only native-readiness/Document-identity repairs now pass the fresh main gate above without changing this policy or product bytes. The original failed run is retained, and its exact Firefox event sequence remains unproven. A successful diagnostic or this completed desktop gate does not establish physical-device performance or external-game compatibility.
 
 ## Historical initial validation
 

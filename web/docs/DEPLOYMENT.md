@@ -7,22 +7,29 @@ Status checkpoint: **13 December 2026 (Asia/Bangkok)**. The dedicated **`wut-bro
 | Item | Verified value |
 | --- | --- |
 | Primary URL | <https://wut-browser-web.pages.dev/> |
-| Immutable URL | <https://252d12ae.wut-browser-web.pages.dev/> |
-| Deployment ID / result | `252d12ae-f7d6-42da-834d-9bf7d546e0ad` / **Success** |
-| Main source | `15812c74963aa6b8aca86dd3089c73c90b6b759a` |
-| Reviewed PR source | `48473ddee336d0b4510f72700c93f7c4b26dc7e7` / [PR #7](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/7) |
-| Tested PR merge | `be3e208fd0332caf4dd29a8af182ff51653e4e8f`; its full tree equals the actual main merge: `6986b562e6175b0bc6d05862bb1066448de9d370` |
-| Web tree / shell | `5ba9b10b9fefd402f0df27ae3123e5234ffecc69` / `b8d8d5df3e8be268ac7de208` |
-| PR Web CI | [49017062468 — all 5 jobs passed](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49017062468); 31 raw reports checked, 38 distribution files matched |
-| Reviewed Preview | <https://7880b2c0.wut-browser-web.pages.dev/>; 37 HTTP resources and 7 header checks matched the CI artifact |
-| Primary live acceptance | **259 assertions passed**, Chromium 151.0.7922.34 / Firefox 153; **13 December, 02:44:25–02:45:02 Bangkok** |
-| Main push CI | [49017891008](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49017891008): Firefox runtime and WebKit migration failures observed; post-merge acceptance remains open |
+| Immutable URL | <https://9f8ccbe4.wut-browser-web.pages.dev/> |
+| Deployment ID / result | `9f8ccbe4-b61a-46cb-af65-b73350a5bc68` / **Success**; live Dashboard identifies **Production / main** |
+| Main source | `77bdf15b382770bb06b3157335887b9f81a60c4c` |
+| Full source tree | `1b7ba73295539d4560b7439d8ff0a0547afc852d` |
+| Historical reviewed PR source | `48473ddee336d0b4510f72700c93f7c4b26dc7e7` / [PR #7](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/7) |
+| Historical tested PR merge | `be3e208fd0332caf4dd29a8af182ff51653e4e8f`; its full tree equals the actual main merge: `6986b562e6175b0bc6d05862bb1066448de9d370` |
+| Current Web tree / shell | `9428f831109bb1dc35c3259d5d0117a1e050efa2` / `b8d8d5df3e8be268ac7de208` |
+| Historical PR Web CI | [49017062468 — all 5 jobs passed](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49017062468); 31 raw reports checked, 38 distribution files matched |
+| Historical reviewed Preview | <https://7880b2c0.wut-browser-web.pages.dev/>; 37 HTTP resources and 7 header checks matched the CI artifact |
+| Original primary browser acceptance | **259 assertions passed**, Chromium 151.0.7922.34 / Firefox 153; **13 December, 02:44:25–02:45:02 Bangkok** |
+| Current main CI | [main CI 49019346726](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49019346726): **5/5 jobs passed**; 5 ZIP digests/sizes and 31 raw suite reports independently checked |
+| Current byte binding | All 38 CI build files equal the reviewed `b8d8…` build; 37 primary HTTPS assets and 7 header checks passed |
+| GitHub Web Release | [`web-v0.2.0`](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/web-v0.2.0) published as a **prerelease**, 13 December 2026 at **03:09:03 Asia/Bangkok**, targeting exact main `77bdf15` |
 
-The primary live test used strict certificate validation and matched all 37 served resources to the qualified CI artifact. It exercised two real owned Worker/WASM instances, retained documents, local binary/save/backup operations, offline reads and a restored instance, with no page errors or off-origin requests. The production report SHA-256 is `8f06f4ae213c9f6b74d99410e2099750dec1ac6d68dd90a15742a18cde4ed967`. The [PR gate bundle](../../docs/evidence/web-release-0.2.0/handoff.json) identifies the independently downloaded evidence. Its original production-pending field describes the earlier pre-merge checkpoint and is preserved as history.
+The original primary browser test at main merge `15812c74963aa6b8aca86dd3089c73c90b6b759a` used strict certificate validation and matched all 37 served resources to the qualified CI artifact. It exercised two real owned Worker/WASM instances, retained documents, local binary/save/backup operations, offline reads and a restored instance, with no page errors or off-origin requests. Its unchanged report SHA-256 is `8f06f4ae213c9f6b74d99410e2099750dec1ac6d68dd90a15742a18cde4ed967`. The original [PR gate bundle](../../docs/evidence/web-release-0.2.0/handoff.json) remains historical evidence. The new [current gate receipts](../../docs/evidence/web-release-0.2.0/main-ci-49019346726/handoff.json) and [31-report verification](../../docs/evidence/web-release-0.2.0/main-ci-49019346726/all-artifacts-verified.json) bind the current source and deployment to the same product bytes; they do not count the 259 assertions as a new browser run.
 
 Cloud Browser also observed a real existing 0.1.0 client discover the pending update. With no owned iframe open, the explicit confirmation activated 0.2.0 and preserved Thai/dark/Auto settings and one saved item. This is an observed desktop update, not physical iOS installation or continuous-gameplay proof. See [the complete test scope](TEST_RESULTS.md) and [migration protocol](PWA_UPDATE_MIGRATION.md).
 
-The subsequent main CI failures are being investigated separately from the successful PR and primary-site receipts. No failed run is discarded, and the deployed preview is not labeled Stable. Any repair must retain the relevant assertions and obtain its own required CI evidence before closing the post-merge gate.
+The failed main run `49017891008` remains in the evidence history. Its Firefox fullscreen observation was repaired with bounded native-state/layout readiness and a single trusted menu action; the exact original event sequence remains unproven. The WebKit test had used a numeric `timeOrigin` reading as Document identity. The replacement retains the actual native Document handle, existing nonces/frames, raw clocks and real reload negative controls. These six test-only changes passed the fresh main gate without changing the `b8d8…` product build. This is still a preview with the device limits listed in [TEST_RESULTS.md](TEST_RESULTS.md).
+
+## Public release verification
+
+The published release has 10 assets with API sizes/digests matching the reviewed frozen files. The static ZIP, evidence ZIP and SHA256SUMS were independently downloaded through actual browser download events and checked: 38 static files, 116 evidence entries, 31 raw CI reports and nine checksum entries match. See the [postpublication receipt](../../docs/evidence/web-release-0.2.0/publication/independent-postpublication-verification.json), SHA-256 `bb9dbac6e3fc0c94109570328f6ad7ab2effef218be015d7ce856a3d41774a71`. This verifies public delivery; it adds no new functional, physical-device or external-game test claim.
 
 ## Historical first deployment — 12 December 2026
 

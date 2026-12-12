@@ -4,36 +4,19 @@ This is a proposed sequence, not a promise that later features already work. Web
 
 ## Checkpoint — 13 December 2026, Asia/Bangkok
 
-Latest deployed product: shell `b8d8d5df3e8be268ac7de208`, main merge
-`15812c74963aa6b8aca86dd3089c73c90b6b759a`. Android v0.1.3 completed its signed
-Preview release and production 0.1.2 → 0.1.3 upgrade gate before Web promotion.
-[PR #7 CI 49017062468](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49017062468)
-passed **5/5 jobs** at source `48473ddee336d0b4510f72700c93f7c4b26dc7e7`;
-its tested merge and the actual main merge have identical full source trees.
-Cloudflare deployed that main source as
-[`252d12ae`](https://252d12ae.wut-browser-web.pages.dev/). The actual
-[primary site](https://wut-browser-web.pages.dev/) passed **259 strict-HTTPS
-assertions** in Chromium/Firefox with 37 exact served files. The direct former
-production 0.1.0 upgrade passed 370 separate assertions across three engines.
-See [the current evidence](TEST_RESULTS.md), [runtime](OWNED_RUNTIME.md) and
-[policy correction](OWNED_RESOURCE_POLICY.md).
+Latest deployed product: shell `b8d8d5df3e8be268ac7de208`, exact main `77bdf15b382770bb06b3157335887b9f81a60c4c`. Android v0.1.3 completed its signed Preview release and production 0.1.2 → 0.1.3 upgrade gate before Web promotion. [main CI 49019346726](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49019346726) passed **5/5 jobs**; all five artifact digests, **31 raw reports** and **38 build files** were independently verified. Cloudflare Dashboard identifies **Production / main / `77bdf15`** at [immutable `9f8ccbe4`](https://9f8ccbe4.wut-browser-web.pages.dev/). The [primary site](https://wut-browser-web.pages.dev/) passed a fresh **37-asset and 7-header HTTPS binding** to those bytes. The earlier 259-assertion primary browser run retains its original source and was not counted as a new run. The repaired direct former-production 0.1.0 update separately passed **382 local assertions** across three engines. See [current evidence](TEST_RESULTS.md), [runtime](OWNED_RUNTIME.md) and [policy](OWNED_RESOURCE_POLICY.md).
 
-The later [main CI 49017891008](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49017891008)
-has observed Firefox runtime and WebKit migration failures. Their root-cause
-review and required post-merge acceptance remain open. The PR and primary-site
-passes are preserved, but this preview is not labeled Stable or fully qualified
-on main. Earlier sparse-cadence and fullscreen-readiness failures also remain in
-the evidence history.
+The failed [main CI 49017891008](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49017891008) remains historical evidence. Six test-only repairs added native fullscreen readiness and retained Document-handle identity, including real reload negative controls; the complete fresh main gate now passes on unchanged product bytes. The exact earlier Firefox event sequence remains unproven. Earlier sparse-cadence and fullscreen-readiness failures also remain recorded. **GitHub Preview release [`web-v0.2.0`](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/web-v0.2.0) is published** at the tested source; [project status](../../PROJECT_STATUS.md) records the broader work. Physical-device and full external-game qualification remain separate.
 
 - **Historical PWA 0.1.1:** [PR #6](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/6), Web CI [49007560988](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49007560988), and the dedicated [HTTPS Preview](https://ee363529.wut-browser-web.pages.dev/) passed their recorded desktop-engine checks. Root separately matched all served shell bytes to CI and passed 126 live HTTPS/offline assertions in Chromium and Firefox. This preview was not promoted separately; its reviewed functionality is now included in 0.2.0.
 - **Local files 0.1.2:** storage core passed 431 assertions and its real product UI passed 281 across Chromium, Firefox and Linux WebKit. The actual before-fix UI refresh-race failure is retained alongside the corrected result in [local-files-v012 evidence](evidence/local-files-v012/manifest.json). See [LOCAL_FILES.md](LOCAL_FILES.md) and [LOCAL_LIBRARY_UI.md](LOCAL_LIBRARY_UI.md).
 - The final remote storage checkpoint `2c81d9d2bfdbd208bbb6a8c12b566fb679579142` matches reviewed local tree `d83d49bd7315a9bbfe9984eb22c32c8e7d0f78dc`. Its [real HTTPS Preview](https://c7c9fab0.wut-browser-web.pages.dev/) passed 142 live assertions in Chromium/Firefox against the reviewed local build. That result is not relabeled as GitHub CI.
 - **Historical owned runtime candidate:** shell `2981ffb659953e247ba73067` passed runtime 192, retained Launcher/export 73, actual adaptive UI 109 and bounded policy/Canvas diagnostic 107 assertions across the three tested desktop engines. Those results, and any sustained-run receipts pinned to that earlier shell, remain evidence for those bytes. The deployed `b8d8…` sample has its own CI and live receipts. It has real Workers, WASM, Canvas/WebGL rendering and explicit local saves; it does not execute imported game binaries.
 - **Session research:** the final owned Session lab passed 1,601 assertions, including 2/4/8 contexts, five durable stores, fresh worker challenges and real process restarts. Same-origin contexts shared their origin data; separate controlled hostnames were distinct. Physical multiple Home Screen installs remain untested. This is not an external-game cookie isolation claim.
-- **Actual update migration:** the real 0.1.1 → 0.1.2 → 0.2.0 protocol passed 866 combined local assertions on the corrected `b8d8…` shell, preserving old live panes, exact files/archives/saves and cold offline recovery across three independently launched processes per engine. PR #7 CI then passed 454 assertions in each separate engine shard; shared integrity checks repeat between shards. The later WebKit post-merge failure remains under investigation. See [PWA_UPDATE_MIGRATION.md](PWA_UPDATE_MIGRATION.md).
+- **Actual update migration:** the repaired 0.1.1 → 0.1.2 → 0.2.0 protocol passed **962 local assertions** on `b8d8…`, then **486 in each current CI engine shard**, preserving old live panes, exact files/archives/saves and cold offline recovery across three independently launched processes per engine. Native Document identity and actual reload negative controls replace numeric clock identity. Shared checks repeat between shards. The earlier 866 local / 454-per-shard PR results remain historical. See [PWA_UPDATE_MIGRATION.md](PWA_UPDATE_MIGRATION.md).
 - Physical iPhone/iPad, installed iOS PWA and macOS Safari remain **Not Tested**. Owner diagnostics are available in the app. No Google account login, Wolvesville gameplay, Roblox execution or arbitrary APK support is implied by any result above.
 
-ไทย: Android v0.1.3 เผยแพร่แบบ Preview พร้อมหลักฐานลงลายเซ็นและอัปเดตจากรุ่นเก่าแล้ว จากนั้น PR #7 ของ Web ผ่าน CI ทั้ง 5 งาน และเว็บไซต์หลักเปลี่ยนเป็น Web 0.2.0 พร้อมผลตรวจ HTTPS จริง 259 assertions ระบบไฟล์และ Runtime ประมวลผลบนเครื่องผู้ใช้ ไม่รัน APK หรือไฟล์เกมที่อัปโหลดเอง ส่วน CI หลัง merge พบปัญหา Firefox/WebKit และอยู่ระหว่างแก้ไข จึงยังไม่ประกาศ Stable และยังไม่มีผลบน iPhone/iPad จริง
+ไทย: Android v0.1.3 เผยแพร่แบบ Preview พร้อมหลักฐานลงลายเซ็นและอัปเดตจากรุ่นเก่าแล้ว เว็บไซต์หลักใช้ Web 0.2.0 ซึ่งประมวลผลไฟล์และ Runtime บนเครื่องผู้ใช้ ไม่รัน APK หรือไฟล์เกมที่อัปโหลดเอง หลังเก็บหลักฐาน CI ที่เคยล้มเหลวและแก้ชุดทดสอบ 6 ไฟล์ รอบ main `77bdf15` / `49019346726` ผ่านครบ 5 งาน ตรวจรายงานดิบ 31 ฉบับและ Build 38 ไฟล์ตรงกัน Production `9f8ccbe4` ผ่านการเทียบไฟล์ HTTPS 37 รายการและ Header 7 รายการ ผลทดสอบเว็บจริง 259 assertions เดิมยังอ้างอิง source เดิม ไม่ได้รายงานเป็นการรันใหม่ GitHub เผยแพร่ [`web-v0.2.0`](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/web-v0.2.0) แบบ Prerelease แล้ว และยังไม่มีผล Safari/iPhone/iPad จริง จึงไม่เรียกว่า Stable
 
 ## Relationship to the master plan in Issue #3
 
@@ -41,11 +24,11 @@ The owner’s issue was reread on 13 December 2026. Its platform version numbers
 
 | Master milestone | Existing concrete work | Remaining acceptance |
 | --- | --- | --- |
-| Platform 0.1.x stabilization | Android v0.1.3 Preview released; exact-source CI 49013782478 and signed release 49016293729 passed, including real production-signed 0.1.2 → 0.1.3 update | Physical phone/game/Google-login qualification remains separate; Web post-merge CI failures still need closure |
+| Platform 0.1.x stabilization | Android v0.1.3 Preview released; exact-source CI 49013782478 and signed release 49016293729 passed, including real production-signed 0.1.2 → 0.1.3 update | Physical phone/game/Google-login qualification remains separate; current Web main CI passed with retained historical failures |
 | Platform 0.2 library and clone manager | Saved websites, local game folders, stable file IDs, native WebView profiles and separate Firefox prototype | A virtual file namespace is not a third-party cookie store; physical PWA instance behavior and broader clone workflows remain separate |
 | Platform 0.3 parallel runtime | Dedicated owned-game Workers, bounded messages/timeouts, retained panes, focus and saved recovery | Broader runtime adapters, crash recovery, sustained 30/60/120-minute qualification and physical-device pressure measurements |
 | Platform 0.4 virtual installation/storage | Atomic local files, checked hashes, scoped deletion and backup/import | Verified package format, authorized download queue, installation/update/rollback transactions and actual runnable-package validation |
-| Platform 0.5 Web/PWA | Owned shell/library/runtime, actual update evidence, PR CI 5/5 and primary HTTPS acceptance on exact merged bytes | Resolve later main CI failures; obtain real Home Screen device results and qualify remaining capability modules |
+| Platform 0.5 Web/PWA | Owned shell/library/runtime, actual update evidence, current main CI 5/5 and exact primary HTTPS byte binding | Obtain real Home Screen device results and qualify remaining capability modules |
 | Platform 0.6 Roblox | Official route and eligibility documented below | Authorized account/gameplay proof; no embedded iOS or arbitrary Roblox runtime claim |
 | Platform 0.7/0.8 Android/desktop runtime | Feasibility boundary documented; modules are not part of the current runtime | Licensed owned guest/program, real execution/input/display/isolation proof and acceptable device cost before enabling |
 | Platform 0.9/1.0 integration/stable | Modules are independently testable and evidence is source-bound | Complete scoped compatibility, security/performance/upgrade proof; experimental work may remain excluded |
