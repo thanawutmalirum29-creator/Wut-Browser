@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "kind": "root source/API approval communicated by collaboration before first browser qualification",
+  "recordedBy": "runtime_adaptive_integration",
+  "recordedAtUtc": "2026-12-12T21:43:48.055972+00:00",
+  "reviewer": "root",
+  "sourceFreezeSha256": "3e4b45278490c85c45f8d02177f868e80d9a405a743302bd520428d662a8bf84",
+  "status": "source-approved-for-browser-qualification",
+  "reviewMessage": "Root final source/API review of frozen3e4b45 PASS: controller pending/generation/native-event/close guards, worker fixed ROM/WASM hash-before-compile + legitimate hda/public APIs, contract/server exact allowlists, harness actual twoCPU/restore/retainedDocumentWorker/reentrantclose/corruptROM/held15s/realtrustedsnapshot-late delivery all coherent; source-pinned JS vs actual runtime binary-check distinction correctly in README. Please persist review receipt citing this message and freezeSHA, then run the browser suite on your unchanged candidate, preserve any first failures. No additional product changes/CIupload yet.",
+  "browserResultAtApproval": null,
+  "limits": "This records the actual parent collaboration approval; no browser qualification had run when approval was given."
+}
