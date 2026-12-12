@@ -1,0 +1,75 @@
+/* Generated configuration contains only exact, integrity-checked files from this app build. */
+const SHELL = /*__WUT_SHELL__*/ null;
+const PREFIX = `wut-web-shell:${SHELL.base}:`;
+const CACHE = PREFIX + SHELL.build;
+const manifestUrl = new URL(SHELL.base + 'shell-manifest.json', self.location.origin).href;
+const urls = new Set(SHELL.assets.map(asset => new URL(asset.path, self.location.origin).href));
+const appEntry = new URL(SHELL.base + 'index.html', self.location.origin).href;
+const labEntry = new URL(SHELL.base + 'lab/index.html', self.location.origin).href;
+
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await cache.addAll(SHELL.assets.map(asset => new Request(new URL(asset.path, self.location.origin), {
+      cache: 'reload', credentials: 'same-origin', redirect: 'error', integrity: asset.integrity,
+    })));
+  })());
+  // Updates stay waiting. Activation is requested only by the launcher's explicit UI action.
+});
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    // Preserve old hashed chunks while old documents remain open. No client is claimed or reloaded.
+    if (clients.length === 0) {
+      for (const name of await caches.keys()) if (name.startsWith(PREFIX) && name !== CACHE) await caches.delete(name);
+    }
+  })());
+});
+async function ready() {
+  const found = await Promise.all([...urls].map(url => caches.match(url, { cacheName: CACHE })));
+  return found.every(Boolean);
+}
+self.addEventListener('message', event => {
+  const client = event.source;
+  if (!client || client.type !== 'window') return;
+  const url = new URL(client.url);
+  if (url.origin !== self.location.origin || ![SHELL.base, SHELL.base + 'index.html'].includes(url.pathname)) return;
+  if (event.data?.type === 'WUT_SHELL_STATUS') {
+    event.waitUntil(ready().then(value => event.ports[0]?.postMessage({ type: 'WUT_SHELL_STATUS', ready: value, build: SHELL.build })));
+  } else if (event.data?.type === 'WUT_ACTIVATE_UPDATE') {
+    event.waitUntil(self.skipWaiting());
+  }
+});
+async function olderAsset(url) {
+  for (const name of await caches.keys()) {
+    if (!name.startsWith(PREFIX) || name === CACHE) continue;
+    const manifest = await caches.match(manifestUrl, { cacheName: name });
+    if (!manifest) continue;
+    let prior;
+    try { prior = await manifest.json(); } catch { continue; }
+    if (prior.schema !== 1 || prior.base !== SHELL.base || !Array.isArray(prior.assets) ||
+        !prior.assets.some(asset => new URL(asset.path, self.location.origin).href === url)) continue;
+    const response = await caches.match(url, { cacheName: name });
+    if (response) return response;
+  }
+  return null;
+}
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+  let key = url.href;
+  if (request.mode === 'navigate') {
+    if ([SHELL.base, SHELL.base + 'index.html'].includes(url.pathname)) key = appEntry;
+    else if ([SHELL.base + 'lab/', SHELL.base + 'lab', SHELL.base + 'lab/index.html'].includes(url.pathname)) key = labEntry;
+    else return;
+  } else if (url.search) return;
+  if (urls.has(key)) {
+    event.respondWith(caches.match(key, { cacheName: CACHE }).then(response => response || fetch(request)));
+  } else if (url.pathname.startsWith(SHELL.base + 'assets/') && /-[A-Za-z0-9_-]{6,}\.(?:js|css|woff2?|svg|png|webp)$/.test(url.pathname)) {
+    // Only an exact file in an earlier owned manifest may be served from an older shell cache.
+    event.respondWith(olderAsset(url.href).then(response => response || fetch(request)));
+  }
+  // External pages, cookies, arbitrary same-origin routes and user data are never cached here.
+});
