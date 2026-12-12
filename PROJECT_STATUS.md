@@ -44,11 +44,13 @@
 - รอบเดียวกันผ่าน seed → fresh-process preflight → same-source code 3→4 และ actual-source v0.1.1/code 2→3; Cookies/localStorage/IndexedDB/CacheStorage markers ตรงกัน รวมถึงข้อมูล 8 แท็บ/Profiles/settings; Android API35/WebView124.0.6367.219
 - Local Gradle ผ่านครบ Debug APK, instrumentation APK, unit tests 37 และ lint (0 errors/37 warnings/1 hint); ไม่มี local device/KVM จึงใช้ผล GitHub emulator เป็น acceptance
 - Commit `85593acc1bc5319f6a5fd423fba82d672e33247c`: Release workflow และ scripts บังคับ full CI ของ exact source SHA, package/version/signer/checksum และการอัปเดต signed production APK จาก v0.1.1 ผ่าน UI ก่อนเผยแพร่
-- เพิ่มการตรวจ UI ไทย/อังกฤษจริงพร้อม screenshots, ทดสอบการ persist/restore ภาษา และตรวจว่าเปิด Network panel ไม่เปลี่ยน route/เริ่ม probe; คอมไพล์และ lint ผ่าน แต่ยังรอ device run
+- เพิ่มการตรวจ UI ไทย/อังกฤษจริงพร้อม screenshots, ทดสอบการ persist/restore ภาษา และตรวจว่าเปิด Network panel ไม่เปลี่ยน route/เริ่ม probe; คอมไพล์และ lint ผ่าน แต่ final-head CI พบ harness เลื่อนไม่ถึง diagnostics heading ต้องแก้และรันใหม่
 - Cloudflare Dashboard มี authorized session อยู่แล้ว ยังไม่ได้สร้าง project/deployment; เก็บโปรเจกต์อื่นทั้งหมดไว้ตามเดิม
 - v0.1.2 ยังไม่เผยแพร่ ไม่มีการประกาศ stable; debug migration ที่ผ่านไม่แทนการทดสอบ production signed APK
 
-ขั้นตอนถัดไป: ตรวจ artifact ของ emulator, แก้ข้อผิดพลาดที่พบ, ส่ง full CI ของ source สุดท้าย, รวมผ่าน PR แล้วใช้ผลของ exact release commit ใน Signed Android release workflow หาก gate ไม่ผ่านต้องแก้ก่อน publish
+เปิด [PR #1](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/1) แล้ว Source `b00b7511fc3d17978045762b6473f888a6bad4f0` ใน [push CI 48979891971](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48979891971) และ [PR CI 48979956492](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/48979956492) ผ่าน unit/network แต่ไม่ผ่าน LocalizationDeviceTest ตอนเลื่อนลงหลังเปิด manual-proxy draft; รอบหนึ่งภาษาอังกฤษผ่านครบ อีกครั้งติดภาษาอังกฤษ จึงกำลังแก้การสังเกต/นำทาง scroll ของ harness โดยคงทุก assertion ไม่มีการ merge/publish หลังรอบล้มเหลว
+
+ขั้นตอนถัดไป: แก้ harness ตามภาพ/hierarchy จริง, ส่ง full CI ของ source สุดท้าย, รวมผ่าน PR แล้วใช้ผลของ exact release commit ใน Signed Android release workflow ซึ่งเก็บหลักฐาน controlled device และรายงาน build ไว้ใน Release ระยะยาว หาก gate ไม่ผ่านต้องแก้ก่อน publish
 
 ## เกณฑ์ก่อนเผยแพร่ v0.1.2
 
