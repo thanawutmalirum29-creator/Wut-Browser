@@ -27,6 +27,8 @@ jobs:
       WUT_WEB_STORAGE_EVIDENCE: ${{ github.workspace }}/web/test-results/storage
       WUT_WEB_PWA_EVIDENCE: ${{ github.workspace }}/web/test-results/pwa
       WUT_WEB_HOSTING_EVIDENCE: ${{ github.workspace }}/web/test-results/hosting
+      WUT_LOCAL_FILES_EVIDENCE: ${{ github.workspace }}/web/test-results/local-files
+      WUT_LOCAL_FILES_UI_EVIDENCE: ${{ github.workspace }}/web/test-results/local-files-ui
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -65,7 +67,7 @@ jobs:
           retention-days: 30
 
   pwa-webkit:
-    name: PWA compatibility on Linux WebKit
+    name: PWA and local files on Linux WebKit
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -74,6 +76,10 @@ jobs:
     env:
       WUT_PWA_COMPAT_ENGINES: webkit
       WUT_PWA_COMPAT_EVIDENCE: ${{ github.workspace }}/web/test-results/pwa-webkit
+      WUT_TEST_WEBKIT: '1'
+      WUT_TEST_ENGINES: webkit
+      WUT_LOCAL_FILES_EVIDENCE: ${{ github.workspace }}/web/test-results/local-files-webkit
+      WUT_LOCAL_FILES_UI_EVIDENCE: ${{ github.workspace }}/web/test-results/local-files-ui-webkit
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -89,6 +95,10 @@ jobs:
         run: npx playwright install --with-deps webkit
       - name: Verify PWA compatibility in Linux WebKit, not physical Safari
         run: npm run test:pwa-compat
+      - name: Verify local file transactions in Linux WebKit
+        run: npm run test:local-files
+      - name: Verify real local file UI and retained data in Linux WebKit
+        run: npm run test:local-files-ui
       - name: Preserve source and build provenance
         if: always()
         run: |
@@ -103,6 +113,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: wut-webkit-pwa-${{ github.sha }}
-          path: web/test-results/pwa-webkit
+          path: |
+            web/test-results/pwa-webkit
+            web/test-results/local-files-webkit
+            web/test-results/local-files-ui-webkit
           if-no-files-found: error
           retention-days: 30
