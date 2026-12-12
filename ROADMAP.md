@@ -30,8 +30,8 @@
 | Platform milestone | ของที่มีและสถานะ | งานถัดไปและเกณฑ์จริง |
 | --- | --- | --- |
 | 0.1.x Stabilization | v0.1.2/v0.1.3signedPreviewและupgradeผ่าน; failuresเก็บครบ | physical-device/Wolvesvillelogin/gameplay, networkrecoveryและlongdurationก่อนเรียกStable |
-| 0.2 Library/Clone Manager | savedsites/localfolders/stablefileIDs,Androidprofiles,Firefoxcontainersแยกต้นแบบ | unifiedGame/Instance/ProfileIDs, rename/move/open/close/deleteและ1/2/4/8ownedinstances; ไม่คัดลอกcredentialข้ามprofile |
-| 0.3 Parallel Runtime | ownedWorkers,retainedpanes,focus,save/recovery,timeout/cancellation; เริ่มcoordinatorทดลองบนbranchแยก | boundedpreparationqueue/lifecycle/generationguards, actualWorkercrash/cancel/manualrecover; สถานะที่adapterไม่รองรับต้องแจ้งตามจริง;30/60/120minตามsourceจริง |
+| 0.2 Library/Clone Manager | savedsites/localfolders/stablefileIDs,Androidprofiles,Firefoxcontainers; กำลังพัฒนา saved owned Runtime Library บน branch แยก | stableGame/Instance/Profile/RuntimeIDs, nativeIDBCAS, cloneโน้ตว่าง, actualWebLocksป้องกันrun/deleteชนกัน, processreopenและ1/2/4/8ownedinstances; ยังไม่ผ่านqualificationและไม่คัดลอกcredentialข้ามprofile |
+| 0.3 Parallel Runtime | ownedWorkers/retainedpanes/focus/save; coordinatorต้นแบบเผยแพร่c8ecca8และCI49021629049ผ่าน4/4พร้อมactualartifactsครบ | coordinatorยังนอกProduction; รวมlibrary/adapterหลังผ่านเกณฑ์, สถานะที่ไม่รองรับแจ้งจริง; soakb8กำลังรัน30min แยกจาก2981และ60/120min |
 | 0.4 Virtual Installation/Storage | atomicVFS/hash/backup/scopeddelete; sourcepackageprototype7e5cc2ผ่าน55host/251browser; เพิ่ม222assertionsconcurrentwritersผ่านและreviewแล้ว | productionpackageUI/integration,authorizeddownloadqueue/pause-resumeตามserverจริง,ข้อจำกัดstorage/permission; download≠installed≠runnable |
 | 0.5 Web/PWA | PWA/ownedWASM/library/sessionlabรวมmainและstaticdeploymentแล้ว | physicalSafari/PWA/OSrestart/eviction, optionalmoduleproofและcompatibilitymatrixต่อรุ่น |
 | 0.6 Roblox | officialWebPlayrouteตรวจแล้ว;ไม่มีWutRobloxruntime | authorizedaccount/actualgameplay/input/audio/returnตามeligibility; iOSไม่อ้างรองรับเมื่อทางการไม่รองรับ |
@@ -45,7 +45,7 @@
 | กลุ่ม | implementation ที่มี | สิ่งที่ยังขาด |
 | --- | --- | --- |
 | Core/Library/Instances | Androidcore/model/ProfileController; Webmodel,library,runtime/session | unifiedcross-runtimeinstancecatalogไม่ใช่sharedcredentials |
-| Runtime/Parallel Manager | ownedOrbitWorkers/renderer,restrictedWASIhostแยกexperiment | generaladapter/queue/statecontractและadditionalruntimeproof |
+| Runtime/Parallel Manager | ownedOrbitWorkers/renderer,restrictedWASIhostและboundedcoordinatorผ่านCIบนbranchแยก | library integration, adapterเพิ่มและcontinuous-runtime/deviceproof; prototypeHelloไม่ใช่เกมต่อเนื่อง |
 | Resource/Graphics | Androidadaptive/trim/thermal; Webownedframepolicy/Canvas/WebGL | actualWebGPU/SIMD/SABworkload,physicalthermal/batteryและgame-onlymetrics |
 | VFS/Packages/Download | OPFS/IDB/hash/revision/backup,prototypecatalogpackages | productionpackageUI,authorizedresumabledownloads,permissioncapabilityreview |
 | Profile/Network/Security | WebViewMultiProfile,proxy/TLS,ownednamespaces,origincheckedmessages | physicalPWAisolationและgeneralguestsandbox;เว็บปกติสร้างexternalcookiestoreไม่ได้ |
