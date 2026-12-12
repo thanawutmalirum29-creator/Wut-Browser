@@ -21,12 +21,11 @@ class BrowserPolicyTest {
         assertFalse(UrlPolicy.isAllowedNavigation("example.org"))
     }
 
-    @Test fun `visible active pinned and keep alive tabs cannot be automatically evicted`() {
+    @Test fun `visible active and game tabs cannot be automatically changed under any mode or pressure`() {
         val tabs = listOf(
-            BrowserTab(id = "visible", state = TabLifecycle.Background, lastSelectedAt = 0),
-            BrowserTab(id = "active", state = TabLifecycle.Active, lastSelectedAt = 0),
-            BrowserTab(id = "pinned", pinned = true, state = TabLifecycle.Background, lastSelectedAt = 0),
-            BrowserTab(id = "keep", keepAlive = true, state = TabLifecycle.Background, lastSelectedAt = 0),
+            BrowserTab(id = "visible", url = TEST_URL, state = TabLifecycle.Background, lastSelectedAt = 0),
+            BrowserTab(id = "active", url = TEST_URL, state = TabLifecycle.Active, lastSelectedAt = 0),
+            BrowserTab(id = "game", state = TabLifecycle.Background, lastSelectedAt = 0),
         )
         PerformanceMode.entries.forEach { mode -> MemoryPressure.entries.forEach { pressure ->
             assertTrue(ResourcePolicy.plan(tabs, setOf("visible"), mode, 1_000_000, pressure).isEmpty())
@@ -34,7 +33,7 @@ class BrowserPolicyTest {
     }
 
     @Test fun `modes have distinct conservative pause thresholds`() {
-        val tab = BrowserTab(id = "background", state = TabLifecycle.Background, lastSelectedAt = 0)
+        val tab = BrowserTab(id = "background", url = TEST_URL, state = TabLifecycle.Background, lastSelectedAt = 0)
         assertTrue(ResourcePolicy.plan(listOf(tab), emptySet(), PerformanceMode.ECO, 59_999).isEmpty())
         assertEquals(TabLifecycle.Suspended, ResourcePolicy.plan(listOf(tab), emptySet(), PerformanceMode.ECO, 60_000).single().target)
         assertTrue(ResourcePolicy.plan(listOf(tab), emptySet(), PerformanceMode.BALANCED, 299_999).isEmpty())
@@ -42,21 +41,21 @@ class BrowserPolicyTest {
         assertTrue(ResourcePolicy.plan(listOf(tab), emptySet(), PerformanceMode.PERFORMANCE, 100_000_000).isEmpty())
     }
 
-    @Test fun `critical pressure only unloads idle unprotected background tabs`() {
+    @Test fun `critical pressure reclaims just one resident idle ordinary tab`() {
         val tabs = listOf(
-            BrowserTab(id = "fresh", state = TabLifecycle.Background, lastSelectedAt = 80_000),
-            BrowserTab(id = "old", state = TabLifecycle.Background, lastSelectedAt = 0),
-            BrowserTab(id = "paused", state = TabLifecycle.Suspended, lastSelectedAt = 0),
-            BrowserTab(id = "crashed", state = TabLifecycle.Disconnected, lastSelectedAt = 0),
-            BrowserTab(id = "unloaded", state = TabLifecycle.Unloaded, lastSelectedAt = 0),
+            BrowserTab(id = "fresh", url = TEST_URL, state = TabLifecycle.Background, lastSelectedAt = 99_999),
+            BrowserTab(id = "old", url = TEST_URL, state = TabLifecycle.Background, lastSelectedAt = 0),
+            BrowserTab(id = "paused", url = TEST_URL, state = TabLifecycle.Suspended, lastSelectedAt = 0),
+            BrowserTab(id = "crashed", url = TEST_URL, state = TabLifecycle.Disconnected, lastSelectedAt = 0),
+            BrowserTab(id = "unloaded", url = TEST_URL, state = TabLifecycle.Unloaded, lastSelectedAt = 0),
         )
         val decisions = ResourcePolicy.plan(tabs, emptySet(), PerformanceMode.PERFORMANCE, 100_000, MemoryPressure.CRITICAL)
-        assertEquals(setOf("old", "paused"), decisions.map { it.tabId }.toSet())
+        assertEquals(listOf("old"), decisions.map { it.tabId })
         assertTrue(decisions.all { it.target == TabLifecycle.Unloaded })
     }
 
     @Test fun `clock rollback never gives a negative idle duration eviction`() {
-        val tab = BrowserTab(id = "future", state = TabLifecycle.Background, lastSelectedAt = 1_000_000)
+        val tab = BrowserTab(id = "future", url = TEST_URL, state = TabLifecycle.Background, lastSelectedAt = 1_000_000)
         assertTrue(ResourcePolicy.plan(listOf(tab), emptySet(), PerformanceMode.ECO, 10, MemoryPressure.CRITICAL).isEmpty())
     }
 
