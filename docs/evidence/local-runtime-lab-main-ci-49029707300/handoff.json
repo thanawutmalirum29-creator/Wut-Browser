@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "scope": "Exact-main2d9 Web5/5 passed, prototype3/4 with originalFirefoxfailure preserved. Overall release gate blocked.",
+  "manifest": "/workspace/shared/wut-lab-main-ci-2d9dabc/MANIFEST.json",
+  "manifestSha256": "6dea8c43b480571e2fedc53e9cb14e7c96305c83b2c66207bb91b75c4523eeef",
+  "zip": "/workspace/shared/wut-lab-main-2d9dabc-evidence.zip",
+  "zipBytes": 3124230,
+  "zipSha256": "0860af216c33608a68317e205db4021f1c2086591e143fb3e33df170c9a94ba8",
+  "payloadFiles": 184,
+  "zipEntries": 185,
+  "sourceFilesChanged": false,
+  "testsRerun": false
+}

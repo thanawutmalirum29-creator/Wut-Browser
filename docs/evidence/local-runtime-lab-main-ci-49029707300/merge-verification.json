@@ -1,0 +1,46 @@
+{
+  "pr": {
+    "number": 8,
+    "merged": true,
+    "mergeCommit": "2d9dabc634dfcd874fd41adb04b5b62dfb77144f",
+    "mergedAt": "2026-12-12T21:40:20Z",
+    "head": "2b28ce045a6a85a29325d275f4d98153822df307",
+    "base": "7869bddfebb3c25e3c39edc1143e8ec656f089a9",
+    "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/8"
+  },
+  "main": {
+    "sha": "2d9dabc634dfcd874fd41adb04b5b62dfb77144f",
+    "tree": "7b4393f2c8615103dc7f62f4182b8a76b7f9b5f3",
+    "parents": [
+      "7869bddfebb3c25e3c39edc1143e8ec656f089a9",
+      "2b28ce045a6a85a29325d275f4d98153822df307"
+    ],
+    "message": "Merge pull request #8 from thanawutmalirum29-creator/feature/web-local-runtime-lab\n\nfeat(web): add opt-in Local Runtime Lab for 0.2.1 Preview"
+  },
+  "runs": [
+    {
+      "id": 49029707265,
+      "name": "Web CI",
+      "event": "push",
+      "head": "2d9dabc634dfcd874fd41adb04b5b62dfb77144f",
+      "branch": "main",
+      "status": "in_progress",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49029707265"
+    },
+    {
+      "id": 49029707300,
+      "name": "Web runtime prototype CI",
+      "event": "push",
+      "head": "2d9dabc634dfcd874fd41adb04b5b62dfb77144f",
+      "branch": "main",
+      "status": "in_progress",
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49029707300"
+    }
+  ],
+  "schema": 1,
+  "status": "merged-exact-tree-main-ci-pending",
+  "mergeMethod": "merge-commit",
+  "sourceBranchPreserved": true,
+  "allSourceBytesUnchangedFromQualifiedBranch": true,
+  "releasePublished": false
+}

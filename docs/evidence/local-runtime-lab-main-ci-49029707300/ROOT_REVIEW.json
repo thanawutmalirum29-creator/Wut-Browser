@@ -1,0 +1,797 @@
+{
+  "schema": 1,
+  "kind": "Independent root evidence review; no product tests rerun",
+  "recordedAt": "2026-12-12T21:48:02.213264+00:00",
+  "archives": [
+    {
+      "group": "download",
+      "id": 16640775700,
+      "sha256": "f1b9ad23266840d1ad6b64632dde9b71c834e7f06f8ba4ea50c52ecd63ee948d",
+      "bytes": 1309202,
+      "verifiedOriginalEntries": 17
+    },
+    {
+      "group": "download",
+      "id": 16640475728,
+      "sha256": "aae3f8ac36d60b9a6130da41b739711c2b2bdc5dd4ee774d2af43c3c7d478382",
+      "bytes": 3628,
+      "verifiedOriginalEntries": 9
+    },
+    {
+      "group": "download",
+      "id": 16640470830,
+      "sha256": "68c929b5c1191e53d347495386cea601de49900ec2873c9b5472725f395ac33b",
+      "bytes": 1201543,
+      "verifiedOriginalEntries": 17
+    },
+    {
+      "group": "download",
+      "id": 16640446041,
+      "sha256": "fb5201bfc765324b394322595cbfe480a5be78695a8d9f66af70d13c1f10afc3",
+      "bytes": 944523,
+      "verifiedOriginalEntries": 16
+    },
+    {
+      "group": "main_web",
+      "id": 16640441297,
+      "sha256": "ebf64d83acce6fa5762b0e1f8e338c036f1770a2d94eb3360d2808f0bb267bc6",
+      "bytes": 4289680,
+      "verifiedOriginalEntries": 423
+    },
+    {
+      "group": "main_web",
+      "id": 16640366571,
+      "sha256": "98107353e095e573c27cdd021279bca508c79f3066f6bf114fc0de117b05a8b9",
+      "bytes": 2700326,
+      "verifiedOriginalEntries": 30
+    },
+    {
+      "group": "main_web",
+      "id": 16640306814,
+      "sha256": "e86329a51a142d96552e58277e467f66d5d7454c5bd47f39d1009b568a4032fe",
+      "bytes": 5093094,
+      "verifiedOriginalEntries": 423
+    },
+    {
+      "group": "main_web",
+      "id": 16640301842,
+      "sha256": "39094e4ab9238f3789ce379d8925ede029f7125b4ecff622cbeac0ed64456342",
+      "bytes": 4956805,
+      "verifiedOriginalEntries": 422
+    },
+    {
+      "group": "main_web",
+      "id": 16639984074,
+      "sha256": "70ff0f54b9068b1b8a4c62aa0b7cff01e015ef2de70b9752728e9a14b257e07d",
+      "bytes": 8486121,
+      "verifiedOriginalEntries": 363
+    },
+    {
+      "group": "main_prototype",
+      "id": 16640825559,
+      "sha256": "3c2182d9c2e13162b49e6ae5b2621faefff25e9a461fa39b8180b5349f41e72d",
+      "bytes": 2498,
+      "verifiedOriginalEntries": 7
+    },
+    {
+      "group": "main_prototype",
+      "id": 16640487069,
+      "sha256": "965f7bd511c7eebdeaad9f47dfdee346a318ebeb8a20bfdcdb5a2f13c24ac226",
+      "bytes": 936927,
+      "verifiedOriginalEntries": 15
+    },
+    {
+      "group": "main_prototype",
+      "id": 16640069273,
+      "sha256": "2e8e7dc4d9ee5a0ebb1d736f1afe023db1baf9a1c997b28796e418413038ce67",
+      "bytes": 833603,
+      "verifiedOriginalEntries": 15
+    },
+    {
+      "group": "main_prototype",
+      "id": 16639224917,
+      "sha256": "87aa20225e1685f622a577ebef496ab45872ce06f6b695114334f15e5e9ed302",
+      "bytes": 818916,
+      "verifiedOriginalEntries": 14
+    }
+  ],
+  "rawReports": [
+    {
+      "group": "download",
+      "archive": 16640775700,
+      "path": "concurrency/report.json",
+      "sha256": "744d226d4f2df532db5ae752944ddb925bdd7bab039e6dbc2bf1343fb9f5c455",
+      "status": "passed",
+      "assertions": 80
+    },
+    {
+      "group": "download",
+      "archive": 16640775700,
+      "path": "coordinator/report.json",
+      "sha256": "22f89e3a366ab916b07b1bdb3474c9c842c30c03e24018f6dbfbd7512c6dac71",
+      "status": "passed",
+      "assertions": 210
+    },
+    {
+      "group": "download",
+      "archive": 16640775700,
+      "path": "downloads/report.json",
+      "sha256": "9f739e8bfc01fcaa978697e848d7c70f09a77daa37001614434da04dcda3612c",
+      "status": "passed",
+      "assertions": 111
+    },
+    {
+      "group": "download",
+      "archive": 16640775700,
+      "path": "library/report.json",
+      "sha256": "484a5dbacb10c95619bfd9cbdb224cc310e3ad7640ce66d84d021bb7971d3050",
+      "status": "passed",
+      "assertions": 226
+    },
+    {
+      "group": "download",
+      "archive": 16640775700,
+      "path": "packages/report.json",
+      "sha256": "1be319281d268ff6cd5794372807d0481ab63748934a711f947ba15ad74061d6",
+      "status": "passed",
+      "assertions": 93
+    },
+    {
+      "group": "download",
+      "archive": 16640775700,
+      "path": "wasi/report.json",
+      "sha256": "de125539fc7f4ce142f78128c50cf0bd20a82d74f3b216fe109440065c12dd6a",
+      "status": "passed",
+      "assertions": 48
+    },
+    {
+      "group": "download",
+      "archive": 16640475728,
+      "path": "downloads/report.json",
+      "sha256": "85aa9e32c2e14dffd8066a9ac83671327e3b08ab9da3893a2e5848e15ef63b65",
+      "status": "passed",
+      "assertions": 33
+    },
+    {
+      "group": "download",
+      "archive": 16640475728,
+      "path": "packages/report.json",
+      "sha256": "5f548705dba2af35325b401bf58f30749ce8809dd663348ab8f04999cb3a5033",
+      "status": "passed",
+      "assertions": 55
+    },
+    {
+      "group": "download",
+      "archive": 16640470830,
+      "path": "concurrency/report.json",
+      "sha256": "d03b97fef8ed150b15814bdaad1e333600a26f47c8fd2e2b43535dd641786106",
+      "status": "passed",
+      "assertions": 80
+    },
+    {
+      "group": "download",
+      "archive": 16640470830,
+      "path": "coordinator/report.json",
+      "sha256": "549e14fc3170fc1b0d1f26be6bc57e7cc826878f9623fd5a785d613d07c40b6c",
+      "status": "passed",
+      "assertions": 210
+    },
+    {
+      "group": "download",
+      "archive": 16640470830,
+      "path": "downloads/report.json",
+      "sha256": "c2e7374a0a60f9d776d7a385e56eb7bff23b3c6f17505fb392430aae398f14da",
+      "status": "passed",
+      "assertions": 111
+    },
+    {
+      "group": "download",
+      "archive": 16640470830,
+      "path": "library/report.json",
+      "sha256": "2b9bd29b338ef860f7791e587d79937e532b2edcbbe32c10769c47175600e808",
+      "status": "passed",
+      "assertions": 226
+    },
+    {
+      "group": "download",
+      "archive": 16640470830,
+      "path": "packages/report.json",
+      "sha256": "81b3373ce73078dee83e2eae20777da1af197b6755d36aac4c846ef3e5b5fba2",
+      "status": "passed",
+      "assertions": 93
+    },
+    {
+      "group": "download",
+      "archive": 16640470830,
+      "path": "wasi/report.json",
+      "sha256": "20023f11f5a0657c46609d077728cc6a78d9044aa8d4e5ac4665415eee95eb12",
+      "status": "passed",
+      "assertions": 48
+    },
+    {
+      "group": "download",
+      "archive": 16640446041,
+      "path": "concurrency/report.json",
+      "sha256": "e0e7c802ac08dc36e48b82fa98184b9120146e368672b49cba320f7fbe8250a2",
+      "status": "passed",
+      "assertions": 80
+    },
+    {
+      "group": "download",
+      "archive": 16640446041,
+      "path": "coordinator/report.json",
+      "sha256": "b74fac1a2f62326f0faf81a3ce61c509e2ce2afc0b9a9bce4180e87451f7acb8",
+      "status": "passed",
+      "assertions": 210
+    },
+    {
+      "group": "download",
+      "archive": 16640446041,
+      "path": "downloads/report.json",
+      "sha256": "6313cccd25aacb2f6d1f13b144826fa5238c7d026bde2803ea058b9bdc0c94b1",
+      "status": "passed",
+      "assertions": 111
+    },
+    {
+      "group": "download",
+      "archive": 16640446041,
+      "path": "library/report.json",
+      "sha256": "b9b56f2f93604e823564fac6396e637b223e482e7fc415d47659b2404e639302",
+      "status": "passed",
+      "assertions": 226
+    },
+    {
+      "group": "download",
+      "archive": 16640446041,
+      "path": "packages/report.json",
+      "sha256": "694004a997ea0ba7fa4b53a9e6fc5372b1286f2c30b0e537e997baa311e89f89",
+      "status": "passed",
+      "assertions": 93
+    },
+    {
+      "group": "download",
+      "archive": 16640446041,
+      "path": "wasi/report.json",
+      "sha256": "cb1d22bfc50fe6be6766e28243ef32d22eaf47ac9cc233c708a8547446e22a5d",
+      "status": "passed",
+      "assertions": 48
+    },
+    {
+      "group": "main_web",
+      "archive": 16640441297,
+      "path": "web/test-results/runtime-chromium/report.json",
+      "sha256": "bdb8f3418a92473bf341d87deefeb91be6aa14fef6ebc3fa347d25184a81cc45",
+      "status": "passed",
+      "assertions": 71
+    },
+    {
+      "group": "main_web",
+      "archive": 16640441297,
+      "path": "web/test-results/runtime-launcher-chromium/report.json",
+      "sha256": "24853c9e6382f8b30400bde549bc11ebe91e043b1a39b715559354ba23564518",
+      "status": "passed",
+      "assertions": 25
+    },
+    {
+      "group": "main_web",
+      "archive": 16640441297,
+      "path": "web/test-results/session-lab-chromium/report.json",
+      "sha256": "da74197c238f651c95b7a27045e8467769a6b8cd83fa0a1a320ab78f904f5f64",
+      "status": "passed",
+      "assertions": 535
+    },
+    {
+      "group": "main_web",
+      "archive": 16640441297,
+      "path": "web/test-results/runtime-adaptive-chromium/report.json",
+      "sha256": "b0c8f41c84b8c560f7ad5232e2926dabab323ba961bc088072816e3ba132d126",
+      "status": "passed",
+      "assertions": 122
+    },
+    {
+      "group": "main_web",
+      "archive": 16640441297,
+      "path": "web/test-results/runtime-adaptive-ui-chromium/report.json",
+      "sha256": "6999b25ce57abc2b5697f58f90714cd53cb36d5f5668a5b8d7cfe354e1da64a6",
+      "status": "passed",
+      "assertions": 37
+    },
+    {
+      "group": "main_web",
+      "archive": 16640441297,
+      "path": "web/test-results/session-lab-coexistence-chromium/report.json",
+      "sha256": "a8e6d34a18171944d0886f4dee724a0afe8a7eb8963363a11ac9ef3c10bb6065",
+      "status": "passed",
+      "assertions": 83
+    },
+    {
+      "group": "main_web",
+      "archive": 16640441297,
+      "path": "evidence/platform-upgrade-chromium/report.json",
+      "sha256": "640f617fca4fd31a0b2278252f87e76adee4300ad43b11ea0dc8aedb40c4fb4c",
+      "status": "passed",
+      "assertions": 534
+    },
+    {
+      "group": "main_web",
+      "archive": 16640441297,
+      "path": "evidence/local-runtime-lab-chromium/report.json",
+      "sha256": "4cac4cf39a533b89401f87ea3f847023b4a35099d98808980652219c568edaac",
+      "status": "passed",
+      "assertions": 130
+    },
+    {
+      "group": "main_web",
+      "archive": 16640441297,
+      "path": "evidence/local-runtime-upgrade-chromium/report.json",
+      "sha256": "e5978147868b0125d341ad96ccfddf4d672106a027b8c48e523a1a098c0b6f87",
+      "status": "passed",
+      "assertions": 57
+    },
+    {
+      "group": "main_web",
+      "archive": 16640366571,
+      "path": "pwa-webkit/pwa-compat-report.json",
+      "sha256": "2acf25d50c5c987835f055ed53fb4c7fc1a239d183cd24e99e90f2ff7d9be03e",
+      "status": "passed",
+      "assertions": 87
+    },
+    {
+      "group": "main_web",
+      "archive": 16640366571,
+      "path": "pwa-webkit/webkit-owner-report.json",
+      "sha256": "b44a94e7151dca4690fcbf7bdbb6e9e050490e12b649d5a75d086258f1171f35",
+      "status": null,
+      "assertions": null
+    },
+    {
+      "group": "main_web",
+      "archive": 16640366571,
+      "path": "local-files-webkit/report.json",
+      "sha256": "351bef341cf774f4c799517109b619d6a5fc29b1d713bfaf4611dc65d7b1494a",
+      "status": "passed",
+      "assertions": 125
+    },
+    {
+      "group": "main_web",
+      "archive": 16640366571,
+      "path": "local-files-ui-webkit/report.json",
+      "sha256": "842aa3abba0731a3d22e28d8146fb39faa4627179d0a1b84bcbe38146bc247ed",
+      "status": "passed",
+      "assertions": 94
+    },
+    {
+      "group": "main_web",
+      "archive": 16640306814,
+      "path": "web/test-results/runtime-webkit/report.json",
+      "sha256": "e8732ab71844b18b58a8ea39491d60c704e1204d98dabc1a1315d1045c3fc67e",
+      "status": "passed",
+      "assertions": 71
+    },
+    {
+      "group": "main_web",
+      "archive": 16640306814,
+      "path": "web/test-results/runtime-launcher-webkit/report.json",
+      "sha256": "696cc95b0f09100155a09495e7327b7b5a67d596e8929966e6ad3d95bc451d30",
+      "status": "passed",
+      "assertions": 25
+    },
+    {
+      "group": "main_web",
+      "archive": 16640306814,
+      "path": "web/test-results/session-lab-webkit/report.json",
+      "sha256": "a60a1ce43fd429674fc6117d41fe88e3b81848636e401a1e7a6a5dff0dc6188b",
+      "status": "passed",
+      "assertions": 535
+    },
+    {
+      "group": "main_web",
+      "archive": 16640306814,
+      "path": "web/test-results/runtime-adaptive-webkit/report.json",
+      "sha256": "4995832d3644af1bd0d76d0e95eeeadf5e59521e577814f9e625a30f87c715b6",
+      "status": "passed",
+      "assertions": 122
+    },
+    {
+      "group": "main_web",
+      "archive": 16640306814,
+      "path": "web/test-results/runtime-adaptive-ui-webkit/report.json",
+      "sha256": "b6d0f3526a52cfb929d0c52f791bd75823acc7d6c04511944c4554c4f4b3d13d",
+      "status": "passed",
+      "assertions": 37
+    },
+    {
+      "group": "main_web",
+      "archive": 16640306814,
+      "path": "web/test-results/session-lab-coexistence-webkit/report.json",
+      "sha256": "4064a3be97eacce16eb0b2ab625e498861c8a2b01002d47812b4841e8b554b61",
+      "status": "passed",
+      "assertions": 83
+    },
+    {
+      "group": "main_web",
+      "archive": 16640306814,
+      "path": "evidence/platform-upgrade-webkit/report.json",
+      "sha256": "ecd281e2d8028cd01772e6059f60ec9aceb2f7fdd5744c9c9c9e5d860131027a",
+      "status": "passed",
+      "assertions": 534
+    },
+    {
+      "group": "main_web",
+      "archive": 16640306814,
+      "path": "evidence/local-runtime-lab-webkit/report.json",
+      "sha256": "b611af65c6e30dd0cadbc3ed40ccb7366020422c361574157a5f7f2246863230",
+      "status": "passed",
+      "assertions": 130
+    },
+    {
+      "group": "main_web",
+      "archive": 16640306814,
+      "path": "evidence/local-runtime-upgrade-webkit/report.json",
+      "sha256": "70d1dce4be137a6056f0b6f7a70ae3eea786b01c434c70ffc2a9db6cb10d2adf",
+      "status": "passed",
+      "assertions": 57
+    },
+    {
+      "group": "main_web",
+      "archive": 16640301842,
+      "path": "web/test-results/runtime-firefox/report.json",
+      "sha256": "c1de5ac0b8c9d88329cf62dc627e8c975a2145f1dfaef27333c988718dff4991",
+      "status": "passed",
+      "assertions": 70
+    },
+    {
+      "group": "main_web",
+      "archive": 16640301842,
+      "path": "web/test-results/runtime-launcher-firefox/report.json",
+      "sha256": "0fe1c9ea99a1e5f00b654634645003a102cb47e5759bafb08709d8f6c80463db",
+      "status": "passed",
+      "assertions": 25
+    },
+    {
+      "group": "main_web",
+      "archive": 16640301842,
+      "path": "web/test-results/session-lab-firefox/report.json",
+      "sha256": "dd7be10003d6afe440b9f6fd388dab1160627cbb84083ca881b4ef3af8b47424",
+      "status": "passed",
+      "assertions": 535
+    },
+    {
+      "group": "main_web",
+      "archive": 16640301842,
+      "path": "web/test-results/runtime-adaptive-firefox/report.json",
+      "sha256": "ab86a4ca2533f75a7631ec198ea9aeb46a8c6d999acb3a74b694b348766f45dd",
+      "status": "passed",
+      "assertions": 122
+    },
+    {
+      "group": "main_web",
+      "archive": 16640301842,
+      "path": "web/test-results/runtime-adaptive-ui-firefox/report.json",
+      "sha256": "568eb04eb0e185747b8f63f7b6dd1f2e5f3d1ac74da362d704833e6eb97769dd",
+      "status": "passed",
+      "assertions": 37
+    },
+    {
+      "group": "main_web",
+      "archive": 16640301842,
+      "path": "web/test-results/session-lab-coexistence-firefox/report.json",
+      "sha256": "4db0c07c93523a5b534996d638704fa1c98b7b16f689a12223ae247fe0faf636",
+      "status": "passed",
+      "assertions": 83
+    },
+    {
+      "group": "main_web",
+      "archive": 16640301842,
+      "path": "evidence/platform-upgrade-firefox/report.json",
+      "sha256": "ebd44d1455d2d11fc5bdca767564cb8fede1e091444ac073ab4a69dff3a7ca89",
+      "status": "passed",
+      "assertions": 534
+    },
+    {
+      "group": "main_web",
+      "archive": 16640301842,
+      "path": "evidence/local-runtime-lab-firefox/report.json",
+      "sha256": "532e241fd1a368e0733f0be961927663122d2c6557fb431b4aeaedf8bbbebeda",
+      "status": "passed",
+      "assertions": 130
+    },
+    {
+      "group": "main_web",
+      "archive": 16640301842,
+      "path": "evidence/local-runtime-upgrade-firefox/report.json",
+      "sha256": "b9a39e186dc68be7208ed7c8e7ec93345f6514854400e4a98471247e577fdb2d",
+      "status": "passed",
+      "assertions": 57
+    },
+    {
+      "group": "main_web",
+      "archive": 16639984074,
+      "path": "test-results/browser/browser-report.json",
+      "sha256": "11130a52dc56d121a18940ae4f7cdee15829e7eacc059db5f28f15c66679000e",
+      "status": "passed",
+      "assertions": 124
+    },
+    {
+      "group": "main_web",
+      "archive": 16639984074,
+      "path": "test-results/hosting/hosting-report.json",
+      "sha256": "3c31377c0c6d4af85cce73a04e39aa1249b74c8ba04977a2bfa207cff363e524",
+      "status": "passed",
+      "assertions": 319
+    },
+    {
+      "group": "main_web",
+      "archive": 16639984074,
+      "path": "test-results/local-files/report.json",
+      "sha256": "d09861a3b1ce6b2a122ccea9ce7a4e205c427cdff79b68d048a46ff6ca0d3e23",
+      "status": "passed",
+      "assertions": 306
+    },
+    {
+      "group": "main_web",
+      "archive": 16639984074,
+      "path": "test-results/local-files-ui/report.json",
+      "sha256": "efc25bc38a825539fe8e1cf7b9acf565bc30e54f9ab08c921ab526221b5ffa49",
+      "status": "passed",
+      "assertions": 188
+    },
+    {
+      "group": "main_web",
+      "archive": 16639984074,
+      "path": "test-results/pwa/pwa-lifecycle-report.json",
+      "sha256": "f7d9b33148ee9733812a9bf95f1afba9ec7d2b366fd772f4569365d409951db2",
+      "status": "passed",
+      "assertions": null
+    },
+    {
+      "group": "main_web",
+      "archive": 16639984074,
+      "path": "test-results/pwa-compat/chromium-owner-report.json",
+      "sha256": "1cb455fb958b5ce6f25cfdc36bdae9e714ddf37e26b7fec7a16c2e1e93bcb29c",
+      "status": null,
+      "assertions": null
+    },
+    {
+      "group": "main_web",
+      "archive": 16639984074,
+      "path": "test-results/pwa-compat/firefox-owner-report.json",
+      "sha256": "d2fd6f4ced442644f156f3e34c676e5566a7024b118c93f69217b7bed36458fb",
+      "status": null,
+      "assertions": null
+    },
+    {
+      "group": "main_web",
+      "archive": 16639984074,
+      "path": "test-results/pwa-compat/pwa-compat-report.json",
+      "sha256": "68321463253e620b9bdb180466ef7e6743f147d8948536809bd2d9bdb5908bad",
+      "status": "passed",
+      "assertions": 172
+    },
+    {
+      "group": "main_web",
+      "archive": 16639984074,
+      "path": "test-results/storage/storage-report.json",
+      "sha256": "a8d14e6fdd2b0015a2c07fd2c54cc101f443f579af1d7e56044eb33c53690628",
+      "status": "passed",
+      "assertions": null
+    },
+    {
+      "group": "main_prototype",
+      "archive": 16640825559,
+      "path": "packages/report.json",
+      "sha256": "ad72e355112d5592da27c3e0c728fb77a38b8fca19098f16995531e980ba942f",
+      "status": "passed",
+      "assertions": 55
+    },
+    {
+      "group": "main_prototype",
+      "archive": 16640487069,
+      "path": "concurrency/report.json",
+      "sha256": "51579d7faf91630ba571416f3587b13731f7b84a8f1f228a6cd6be92bc5ab32d",
+      "status": "passed",
+      "assertions": 80
+    },
+    {
+      "group": "main_prototype",
+      "archive": 16640487069,
+      "path": "coordinator/report.json",
+      "sha256": "7725b9e246216857e0dc6d9cfc828435b94fff2eae0a5c12facc9b0a0053b0b5",
+      "status": "passed",
+      "assertions": 210
+    },
+    {
+      "group": "main_prototype",
+      "archive": 16640487069,
+      "path": "library/report.json",
+      "sha256": "546d81136f2b774edca0996572a7602f2589a77a38d35518b45652a858759b66",
+      "status": "passed",
+      "assertions": 226
+    },
+    {
+      "group": "main_prototype",
+      "archive": 16640487069,
+      "path": "packages/report.json",
+      "sha256": "458a560c91a19885aef9ca79efac7eb101ab16bdb92b4fe177920da9a32ec7c2",
+      "status": "passed",
+      "assertions": 93
+    },
+    {
+      "group": "main_prototype",
+      "archive": 16640487069,
+      "path": "wasi/report.json",
+      "sha256": "b72471f2bf0c9d75e3cda2707baea446f16141e30d81a298600d07ce2b2b0996",
+      "status": "passed",
+      "assertions": 48
+    },
+    {
+      "group": "main_prototype",
+      "archive": 16640069273,
+      "path": "coordinator/report.json",
+      "sha256": "1b833b78d35d84ae4385904cbf84bbadbdb3bb09338b3fb5823418c57cea0d45",
+      "status": "passed",
+      "assertions": 210
+    },
+    {
+      "group": "main_prototype",
+      "archive": 16640069273,
+      "path": "concurrency/report.json",
+      "sha256": "232ca0b42433025c5fdde1e9a7f1095c3e2a89cc0a8c65e30b9db2f25553e3f4",
+      "status": "passed",
+      "assertions": 80
+    },
+    {
+      "group": "main_prototype",
+      "archive": 16640069273,
+      "path": "library/report.json",
+      "sha256": "f56cc27dbb3e0accb0184be9de02b37317574fca19586b72021076b691e242a6",
+      "status": "passed",
+      "assertions": 226
+    },
+    {
+      "group": "main_prototype",
+      "archive": 16640069273,
+      "path": "packages/report.json",
+      "sha256": "ac8ae35a5cf9df0b118474bc4fa8265848c1544c17e87c385bfda42909f0a85e",
+      "status": "passed",
+      "assertions": 93
+    },
+    {
+      "group": "main_prototype",
+      "archive": 16640069273,
+      "path": "wasi/report.json",
+      "sha256": "46ef69da0aed2830d982902804e9b05f72f9c5cdffd6cdee70267f51b69ac519",
+      "status": "passed",
+      "assertions": 48
+    },
+    {
+      "group": "main_prototype",
+      "archive": 16639224917,
+      "path": "concurrency/report.json",
+      "sha256": "9878fa2e11125dd1e93a90ef76a5d8264e38fc51f2218e946717e2929d6eb15b",
+      "status": "passed",
+      "assertions": 80
+    },
+    {
+      "group": "main_prototype",
+      "archive": 16639224917,
+      "path": "coordinator/report.json",
+      "sha256": "357d41632b43dc3cf66f9383cd720ead7f213c4ddc8ba4bf85a703a2084b9814",
+      "status": "failed",
+      "assertions": 170
+    },
+    {
+      "group": "main_prototype",
+      "archive": 16639224917,
+      "path": "packages/report.json",
+      "sha256": "e508f965b4687bb007d288b94884af136358476960a02513f53a86bd5d8b483b",
+      "status": "passed",
+      "assertions": 93
+    },
+    {
+      "group": "main_prototype",
+      "archive": 16639224917,
+      "path": "wasi/report.json",
+      "sha256": "c6a94c9c2bd2431fad1fd9dd82d3bf8bfb4cf4e583046d4bd20a3681a0958e11",
+      "status": "passed",
+      "assertions": 48
+    }
+  ],
+  "bundles": [
+    {
+      "path": "/workspace/shared/wut-download-ci-74ff831-evidence.zip",
+      "bytes": 3484452,
+      "sha256": "4a6a9faff65ae620823276f4766f37d6156990afdeea8f6b22ffeecb86fa4956",
+      "payloadFiles": 70,
+      "entries": 71
+    },
+    {
+      "path": "/workspace/shared/wut-lab-main-2d9dabc-evidence.zip",
+      "bytes": 3124230,
+      "sha256": "0860af216c33608a68317e205db4021f1c2086591e143fb3e33df170c9a94ba8",
+      "payloadFiles": 184,
+      "entries": 185
+    }
+  ],
+  "downloadWitnesses": [
+    {
+      "engine": "chromium",
+      "browserProcesses": 2,
+      "httpRequests": 22,
+      "nativeLockRequests": 41,
+      "observedReadwriteTransactions": 132,
+      "casTrustedAbort": true,
+      "nativeWorkers": 2,
+      "exactExplicitTerminations": 2,
+      "requestedDeadlineMs": 15000,
+      "hostElapsedMs": 15003.518336999998,
+      "browserElapsedMs": 15003.800000000003,
+      "initialPrefixBytes": 128,
+      "resumeHttpStatus": 206,
+      "completedPackageBytes": 647,
+      "coldResumedOnlyAfterExplicitUIAction": true,
+      "installedPackageAndNotePreservationAssertionsRetained": true,
+      "expectedOwnedSocketErrors": 1,
+      "webKitScreenshotOmittedForKnownCspToolInjection": false
+    },
+    {
+      "engine": "firefox",
+      "browserProcesses": 2,
+      "httpRequests": 22,
+      "nativeLockRequests": 41,
+      "observedReadwriteTransactions": 132,
+      "casTrustedAbort": true,
+      "nativeWorkers": 2,
+      "exactExplicitTerminations": 2,
+      "requestedDeadlineMs": 15000,
+      "hostElapsedMs": 15121.093547,
+      "browserElapsedMs": 15123,
+      "initialPrefixBytes": 128,
+      "resumeHttpStatus": 206,
+      "completedPackageBytes": 647,
+      "coldResumedOnlyAfterExplicitUIAction": true,
+      "installedPackageAndNotePreservationAssertionsRetained": true,
+      "expectedOwnedSocketErrors": 0,
+      "webKitScreenshotOmittedForKnownCspToolInjection": false
+    },
+    {
+      "engine": "webkit",
+      "browserProcesses": 2,
+      "httpRequests": 22,
+      "nativeLockRequests": 41,
+      "observedReadwriteTransactions": 132,
+      "casTrustedAbort": true,
+      "nativeWorkers": 2,
+      "exactExplicitTerminations": 2,
+      "requestedDeadlineMs": 15000,
+      "hostElapsedMs": 15005.604454999999,
+      "browserElapsedMs": 15006,
+      "initialPrefixBytes": 128,
+      "resumeHttpStatus": 206,
+      "completedPackageBytes": 647,
+      "coldResumedOnlyAfterExplicitUIAction": true,
+      "installedPackageAndNotePreservationAssertionsRetained": true,
+      "expectedOwnedSocketErrors": 1,
+      "webKitScreenshotOmittedForKnownCspToolInjection": true
+    }
+  ],
+  "downloadSourceFiles": 18,
+  "downloadHostAssertions": 33,
+  "downloadBehaviorAssertionsPerEngine": [
+    94,
+    94,
+    94
+  ],
+  "preservedFailure": {
+    "group": "main_prototype",
+    "archive": 16639224917,
+    "path": "coordinator/report.json",
+    "sha256": "357d41632b43dc3cf66f9383cd720ead7f213c4ddc8ba4bf85a703a2084b9814",
+    "status": "failed",
+    "assertions": 170
+  },
+  "overallReleaseGate": "blocked by original main Firefox Coordinator failure; not converted to a pass",
+  "downloadGate": "passed isolated prototype; not a main or Production feature",
+  "testsRerun": false,
+  "status": "evidence review passed; product release gate remains blocked"
+}
