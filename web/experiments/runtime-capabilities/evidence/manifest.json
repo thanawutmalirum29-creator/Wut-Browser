@@ -1,0 +1,307 @@
+{
+  "schema": 1,
+  "date": "2026-12-13",
+  "timezone": "Asia/Bangkok",
+  "module": "runtime-capabilities",
+  "branch": "feature/web-runtime-capabilities-prototype",
+  "baseCommit": "305079c5893dda4e780c69a620537ca72cd0648e",
+  "baseTree": "6c12c5e8b9551dd60f4dfd4f561efc2df513de9d",
+  "scope": "Original bounded capability probes only, separate from production. No arbitrary guests/APKs, GPU hardware/performance, external games, external cookie isolation or physical iOS qualification.",
+  "files": {
+    "README.md": {
+      "bytes": 18536,
+      "sha256": "1f864106936d62e94b4f5d16c2e7fc4312cc3ff064c8fcc61f5425dad3b1ea51"
+    },
+    "build-fixture.mjs": {
+      "bytes": 2054,
+      "sha256": "1eeb2cf361d0167c9127b13d4faeb2a5798b2dad0f0ff7b889c50170184960c5"
+    },
+    "contract.mjs": {
+      "bytes": 2569,
+      "sha256": "7ed2ef1f445734c8a757dfd46e38b6b8d4d57bdbe9e5f67932bbc90deb2817da"
+    },
+    "evidence/browser-report.json": {
+      "bytes": 140244,
+      "sha256": "8f76d1a8459d380a794e5622c354e88fc47aafa2ab9f70c71ba8bcdb7a912863"
+    },
+    "evidence/build-fixture-check.json": {
+      "bytes": 214,
+      "sha256": "81e03d47d1eed9c011f815892ef3feeca10b47024bc9ed87021ff86687b52423"
+    },
+    "evidence/chromium-isolated.png": {
+      "bytes": 256424,
+      "sha256": "785be49e9bab22ef3fb0733f1a41ee63e10c89824a43d5baa61075bdc98348e6"
+    },
+    "evidence/chromium-ui.png": {
+      "bytes": 358765,
+      "sha256": "44597ecab57240514df2f04616f44e8a27f146ef95ab82d032103c687cc2d227"
+    },
+    "evidence/history/first-browser-report.json": {
+      "bytes": 137943,
+      "sha256": "864f685128eae16e7ab030f25e0732a861c80073767dc6f36d8b7ff0120c9971"
+    },
+    "evidence/history/first-source-freeze.json": {
+      "bytes": 2247,
+      "sha256": "a7daaf869771035243ba47b24ee78997c1ed72547de922f5d183de041ed597d3"
+    },
+    "evidence/history/first-test-browser.mjs": {
+      "bytes": 30921,
+      "sha256": "ae607f8ff64e8ca8c29213d3ac031860ad53ff7bdc81671291ad1d54345a2156"
+    },
+    "evidence/history/first-webkit-isolated.png": {
+      "bytes": 286630,
+      "sha256": "28a43f7002b05b024942175f247941414da41cb8426870c7f8342b858d73c91c"
+    },
+    "evidence/history/first-webkit-ui.png": {
+      "bytes": 406245,
+      "sha256": "4a3eff7f4ca14ab3ea11024198a94c23568feb0d196a6a783b0ccdc1434f29ce"
+    },
+    "evidence/history/wpe-csp-probe.mjs": {
+      "bytes": 5322,
+      "sha256": "abfae78ec5695f3e0a5002533ce4d4d73887bc1996ad26be515abfb8c568948e"
+    },
+    "evidence/history/wpe-csp-report.json": {
+      "bytes": 8531,
+      "sha256": "4c670fc39b48ae24eff1193dcb52aefd3c9205b0113fe51c19935552fce68fd4"
+    },
+    "evidence/host-report.json": {
+      "bytes": 270,
+      "sha256": "9a83e38facd0aca23118e9b8473917cc3c04c6b3e0f4351a0043e9b6d9f35c46"
+    },
+    "index.html": {
+      "bytes": 1981,
+      "sha256": "763b5f937fadb556cd25935600bd356d7f502bab9fd282b48f999c7bf00f8350"
+    },
+    "main.mjs": {
+      "bytes": 9724,
+      "sha256": "6704ce31f208b40e7a3920e3db848d72c87fd540810596245528d53520e28315"
+    },
+    "probe-worker.mjs": {
+      "bytes": 8303,
+      "sha256": "21658eb833c72d5c847d5ba0504908067be6e8e77cbe95bdb83d690a007987e2"
+    },
+    "runner.mjs": {
+      "bytes": 7019,
+      "sha256": "81075a5ca89c6dbd6f84253b3db0d710292a783fc22bc475ccbfa62b4ae5a5d3"
+    },
+    "serve.mjs": {
+      "bytes": 2633,
+      "sha256": "270367b16f889ab3193474a62f2677e8165223c63d9ef8e69c11c135092b3d5c"
+    },
+    "simd-manifest.mjs": {
+      "bytes": 364,
+      "sha256": "5b5797634369939ca23955fc8f1e14daeb037528abcc1a4e3d25789e6e7560af"
+    },
+    "simd.wasm": {
+      "bytes": 69,
+      "sha256": "e05371e934fb1fa678d26b59563c9fc3038e6624fc26d3c833e69edb9a3568bc"
+    },
+    "simd.wat": {
+      "bytes": 307,
+      "sha256": "c7dbfe45e3aa2ac29321d62bd71e9229850474885818e522b8fbece73cada58c"
+    },
+    "style.css": {
+      "bytes": 1443,
+      "sha256": "8dd6fdc924227786318c38c187ae230f82ef6bd41c4d2a7598ec61747bf63575"
+    },
+    "test-browser.mjs": {
+      "bytes": 33270,
+      "sha256": "f6bb158f7bb1d390f9704fd43192128faf535169e48684698016cdcf602e1d3c"
+    },
+    "test-host.mjs": {
+      "bytes": 4194,
+      "sha256": "c6a4192b2cbf37dd0b53df77d80f4512080469b6b9e3e2c81b7e125818bb05cd"
+    }
+  },
+  "qualifiedSourceHashes": {
+    "index.html": "763b5f937fadb556cd25935600bd356d7f502bab9fd282b48f999c7bf00f8350",
+    "style.css": "8dd6fdc924227786318c38c187ae230f82ef6bd41c4d2a7598ec61747bf63575",
+    "main.mjs": "6704ce31f208b40e7a3920e3db848d72c87fd540810596245528d53520e28315",
+    "runner.mjs": "81075a5ca89c6dbd6f84253b3db0d710292a783fc22bc475ccbfa62b4ae5a5d3",
+    "contract.mjs": "7ed2ef1f445734c8a757dfd46e38b6b8d4d57bdbe9e5f67932bbc90deb2817da",
+    "probe-worker.mjs": "21658eb833c72d5c847d5ba0504908067be6e8e77cbe95bdb83d690a007987e2",
+    "simd-manifest.mjs": "5b5797634369939ca23955fc8f1e14daeb037528abcc1a4e3d25789e6e7560af",
+    "simd.wasm": "e05371e934fb1fa678d26b59563c9fc3038e6624fc26d3c833e69edb9a3568bc",
+    "build-fixture.mjs": "1eeb2cf361d0167c9127b13d4faeb2a5798b2dad0f0ff7b889c50170184960c5",
+    "simd.wat": "c7dbfe45e3aa2ac29321d62bd71e9229850474885818e522b8fbece73cada58c",
+    "serve.mjs": "270367b16f889ab3193474a62f2677e8165223c63d9ef8e69c11c135092b3d5c",
+    "test-host.mjs": "c6a4192b2cbf37dd0b53df77d80f4512080469b6b9e3e2c81b7e125818bb05cd",
+    "test-browser.mjs": "f6bb158f7bb1d390f9704fd43192128faf535169e48684698016cdcf602e1d3c"
+  },
+  "qualification": {
+    "host": {
+      "assertions": 26,
+      "report": "evidence/host-report.json",
+      "sha256": "9a83e38facd0aca23118e9b8473917cc3c04c6b3e0f4351a0043e9b6d9f35c46"
+    },
+    "browser": {
+      "assertions": 536,
+      "report": "evidence/browser-report.json",
+      "sha256": "8f76d1a8459d380a794e5622c354e88fc47aafa2ab9f70c71ba8bcdb7a912863",
+      "started": "2026-12-12T20:53:15.877Z",
+      "finished": "2026-12-12T20:54:11.476Z",
+      "engines": [
+        {
+          "engine": "chromium",
+          "version": "151.0.7922.34",
+          "assertions": 175,
+          "capabilities": [
+            {
+              "context": "normal",
+              "kind": "shared-memory",
+              "status": "unavailable",
+              "executionVerified": false
+            },
+            {
+              "context": "normal",
+              "kind": "simd",
+              "status": "execution-verified",
+              "executionVerified": true
+            },
+            {
+              "context": "normal",
+              "kind": "webgpu",
+              "status": "null-adapter",
+              "executionVerified": false
+            },
+            {
+              "context": "isolated-headers",
+              "kind": "shared-memory",
+              "status": "execution-verified",
+              "executionVerified": true
+            }
+          ],
+          "nativeWorkerObjects": 15,
+          "nativeTerminateCalls": 15,
+          "deadlineTiming": {
+            "atMs": 1987,
+            "isTrusted": true,
+            "elapsedMs": 15022,
+            "hostElapsedMs": 15048.519487
+          },
+          "consoleErrors": 0,
+          "pageErrors": 0,
+          "externalRequests": 0
+        },
+        {
+          "engine": "firefox",
+          "version": "153.0",
+          "assertions": 174,
+          "capabilities": [
+            {
+              "context": "normal",
+              "kind": "shared-memory",
+              "status": "unavailable",
+              "executionVerified": false
+            },
+            {
+              "context": "normal",
+              "kind": "simd",
+              "status": "execution-verified",
+              "executionVerified": true
+            },
+            {
+              "context": "normal",
+              "kind": "webgpu",
+              "status": "unavailable",
+              "executionVerified": false
+            },
+            {
+              "context": "isolated-headers",
+              "kind": "shared-memory",
+              "status": "execution-verified",
+              "executionVerified": true
+            }
+          ],
+          "nativeWorkerObjects": 15,
+          "nativeTerminateCalls": 15,
+          "deadlineTiming": {
+            "atMs": 2966,
+            "isTrusted": true,
+            "elapsedMs": 15126,
+            "hostElapsedMs": 15180.277228999996
+          },
+          "consoleErrors": 0,
+          "pageErrors": 0,
+          "externalRequests": 0
+        },
+        {
+          "engine": "webkit",
+          "version": "26.5",
+          "assertions": 174,
+          "capabilities": [
+            {
+              "context": "normal",
+              "kind": "shared-memory",
+              "status": "unavailable",
+              "executionVerified": false
+            },
+            {
+              "context": "normal",
+              "kind": "simd",
+              "status": "execution-verified",
+              "executionVerified": true
+            },
+            {
+              "context": "normal",
+              "kind": "webgpu",
+              "status": "unavailable",
+              "executionVerified": false
+            },
+            {
+              "context": "isolated-headers",
+              "kind": "shared-memory",
+              "status": "execution-verified",
+              "executionVerified": true
+            }
+          ],
+          "nativeWorkerObjects": 15,
+          "nativeTerminateCalls": 15,
+          "deadlineTiming": {
+            "atMs": 1960,
+            "isTrusted": true,
+            "elapsedMs": 15016,
+            "hostElapsedMs": 15043.072602
+          },
+          "consoleErrors": 0,
+          "pageErrors": 0,
+          "externalRequests": 0
+        }
+      ]
+    }
+  },
+  "history": {
+    "firstBehaviorRun": {
+      "assertions": 497,
+      "cleanQualification": false,
+      "wpeConsoleErrors": 4,
+      "reportSha256": "864f685128eae16e7ab030f25e0732a861c80073767dc6f36d8b7ff0120c9971",
+      "harnessSha256": "ae607f8ff64e8ca8c29213d3ac031860ad53ff7bdc81671291ad1d54345a2156",
+      "retainedWpePngs": [
+        "evidence/history/first-webkit-ui.png",
+        "evidence/history/first-webkit-isolated.png"
+      ]
+    },
+    "cspDiagnostic": {
+      "reportSha256": "4c670fc39b48ae24eff1193dcb52aefd3c9205b0113fe51c19935552fce68fd4",
+      "beforeAnyScreenshotNativeViolations": 0,
+      "afterDefaultScreenshot": 2,
+      "afterCaretInitialScreenshot": 4,
+      "actualInsertedStyle": "body {}",
+      "externalApplicationCssChanged": false,
+      "dependencyPatched": false,
+      "cspRelaxed": false,
+      "result": "Optional WPE screenshot omitted explicitly; all behavior assertions preserved, actual external-CSS checks and strict empty-console gate added."
+    }
+  },
+  "notTested": [
+    "Positive WebGPU device/compute/readback/explicit GPU cleanup execution; no adapter was granted in this environment",
+    "Actual optional adapter.info.isFallbackAdapter boolean; no adapter available",
+    "Native visibilitychange/pagehide cancellation handlers",
+    "Physical Safari/macOS, iPhone/iPad and installed PWA",
+    "Offline/process restart/OS crash recovery",
+    "GPU hardware identity, RAM, FPS, CPU/GPU utilization and physical native resource release"
+  ],
+  "remoteCiStatusAtModuleCommit": "not_yet_run_for_this_module",
+  "deployment": "excluded_from_production"
+}

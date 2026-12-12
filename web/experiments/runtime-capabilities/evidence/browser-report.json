@@ -1,0 +1,4034 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "started": "2026-12-12T20:53:15.877Z",
+  "hashes": {
+    "index.html": "763b5f937fadb556cd25935600bd356d7f502bab9fd282b48f999c7bf00f8350",
+    "style.css": "8dd6fdc924227786318c38c187ae230f82ef6bd41c4d2a7598ec61747bf63575",
+    "main.mjs": "6704ce31f208b40e7a3920e3db848d72c87fd540810596245528d53520e28315",
+    "runner.mjs": "81075a5ca89c6dbd6f84253b3db0d710292a783fc22bc475ccbfa62b4ae5a5d3",
+    "contract.mjs": "7ed2ef1f445734c8a757dfd46e38b6b8d4d57bdbe9e5f67932bbc90deb2817da",
+    "probe-worker.mjs": "21658eb833c72d5c847d5ba0504908067be6e8e77cbe95bdb83d690a007987e2",
+    "simd-manifest.mjs": "5b5797634369939ca23955fc8f1e14daeb037528abcc1a4e3d25789e6e7560af",
+    "simd.wasm": "e05371e934fb1fa678d26b59563c9fc3038e6624fc26d3c833e69edb9a3568bc",
+    "build-fixture.mjs": "1eeb2cf361d0167c9127b13d4faeb2a5798b2dad0f0ff7b889c50170184960c5",
+    "simd.wat": "c7dbfe45e3aa2ac29321d62bd71e9229850474885818e522b8fbece73cada58c",
+    "serve.mjs": "270367b16f889ab3193474a62f2677e8165223c63d9ef8e69c11c135092b3d5c",
+    "test-host.mjs": "c6a4192b2cbf37dd0b53df77d80f4512080469b6b9e3e2c81b7e125818bb05cd",
+    "test-browser.mjs": "f6bb158f7bb1d390f9704fd43192128faf535169e48684698016cdcf602e1d3c"
+  },
+  "engines": [
+    {
+      "engine": "chromium",
+      "status": "passed",
+      "capabilities": [
+        {
+          "context": "normal",
+          "result": {
+            "schema": 1,
+            "kind": "shared-memory",
+            "jobId": "483512ad-3453-4dfd-ad22-3674dc7ad8a9",
+            "workerId": null,
+            "status": "unavailable",
+            "supported": false,
+            "executionVerified": false,
+            "context": {
+              "secureContext": true,
+              "crossOriginIsolated": false,
+              "workerApi": true,
+              "sharedArrayBufferApi": false,
+              "atomicsApi": true
+            },
+            "details": null,
+            "reason": "isolated-shared-memory-context-required",
+            "workerTerminated": false,
+            "startedAt": "2026-12-12T20:53:16.506Z",
+            "finishedAt": "2026-12-12T20:53:16.509Z"
+          }
+        },
+        {
+          "context": "normal",
+          "result": {
+            "schema": 1,
+            "kind": "simd",
+            "jobId": "63b8dbcd-86a6-478b-a432-537d68c94fb7",
+            "workerId": "b19c81db-144c-4173-9e60-156df2f76e9c",
+            "status": "execution-verified",
+            "supported": true,
+            "executionVerified": true,
+            "context": {
+              "secureContext": true,
+              "crossOriginIsolated": false,
+              "workerApi": true,
+              "sharedArrayBufferApi": false,
+              "atomicsApi": true
+            },
+            "details": {
+              "moduleSha256": "e05371e934fb1fa678d26b59563c9fc3038e6624fc26d3c833e69edb9a3568bc",
+              "moduleBytes": 69,
+              "importCount": 0,
+              "memoryExported": false,
+              "inputs": [
+                7,
+                -5,
+                2147483647
+              ],
+              "outputs": [
+                10,
+                -2,
+                -2147483646
+              ]
+            },
+            "reason": null,
+            "workerTerminated": true,
+            "startedAt": "2026-12-12T20:53:16.552Z",
+            "finishedAt": "2026-12-12T20:53:16.619Z"
+          }
+        },
+        {
+          "context": "normal",
+          "result": {
+            "schema": 1,
+            "kind": "webgpu",
+            "jobId": "dc147ea9-6c8c-4715-a2ae-b8f372f09b90",
+            "workerId": "aa5302b0-4446-4d02-baac-7edb35107921",
+            "status": "null-adapter",
+            "supported": true,
+            "executionVerified": false,
+            "context": {
+              "secureContext": true,
+              "crossOriginIsolated": false,
+              "workerApi": true,
+              "sharedArrayBufferApi": false,
+              "atomicsApi": true
+            },
+            "details": {
+              "apiPresent": true,
+              "adapterAcquired": false,
+              "deviceAcquired": false,
+              "isFallbackAdapter": null,
+              "inputs": null,
+              "outputs": null,
+              "bufferBytes": 64,
+              "dispatchWorkgroups": 4,
+              "destroyedBuffers": 0,
+              "deviceDestroyCalled": false,
+              "validationError": false,
+              "deviceLostBeforeCleanup": false
+            },
+            "reason": "webgpu-adapter-not-granted",
+            "workerTerminated": true,
+            "startedAt": "2026-12-12T20:53:16.670Z",
+            "finishedAt": "2026-12-12T20:53:16.710Z"
+          }
+        },
+        {
+          "context": "isolated-headers",
+          "result": {
+            "schema": 1,
+            "kind": "shared-memory",
+            "jobId": "9aa7012b-44dd-4896-b9b8-e6cdbde73013",
+            "workerId": "57280b5b-42d5-4f01-8178-92d90d4ed79a",
+            "status": "execution-verified",
+            "supported": true,
+            "executionVerified": true,
+            "context": {
+              "secureContext": true,
+              "crossOriginIsolated": true,
+              "workerApi": true,
+              "sharedArrayBufferApi": true,
+              "atomicsApi": true
+            },
+            "details": {
+              "crossOriginIsolated": true,
+              "sharedBytes": 16,
+              "observed": [
+                202565928,
+                1447605117,
+                202565927,
+                1
+              ]
+            },
+            "reason": null,
+            "workerTerminated": true,
+            "startedAt": "2026-12-12T20:53:16.971Z",
+            "finishedAt": "2026-12-12T20:53:17.002Z"
+          }
+        }
+      ],
+      "cases": [
+        {
+          "name": "actual-http-held-worker-cancellation",
+          "pending": {
+            "schema": 1,
+            "kind": "simd",
+            "jobId": "568aa610-79db-4539-ba75-443d3b6ad123",
+            "workerId": null,
+            "status": "running",
+            "supported": null,
+            "executionVerified": false,
+            "context": {
+              "secureContext": true,
+              "crossOriginIsolated": false,
+              "workerApi": true,
+              "sharedArrayBufferApi": false,
+              "atomicsApi": true
+            },
+            "details": null,
+            "reason": null,
+            "workerTerminated": false,
+            "startedAt": "2026-12-12T20:53:17.302Z",
+            "finishedAt": null
+          },
+          "cancelled": {
+            "schema": 1,
+            "kind": "simd",
+            "jobId": "568aa610-79db-4539-ba75-443d3b6ad123",
+            "workerId": null,
+            "status": "cancelled",
+            "supported": null,
+            "executionVerified": false,
+            "context": {
+              "secureContext": true,
+              "crossOriginIsolated": false,
+              "workerApi": true,
+              "sharedArrayBufferApi": false,
+              "atomicsApi": true
+            },
+            "details": {
+              "ownedWorkerTerminationRequested": true,
+              "physicalGpuResourceReleaseMeasured": false
+            },
+            "reason": "explicit-user-cancel",
+            "workerTerminated": true,
+            "startedAt": "2026-12-12T20:53:17.302Z",
+            "finishedAt": "2026-12-12T20:53:17.428Z"
+          },
+          "recovered": {
+            "schema": 1,
+            "kind": "simd",
+            "jobId": "55e7832b-1253-4fb4-9117-59eb244b904b",
+            "workerId": "74b99db1-39aa-4dfd-a8b2-5d966e70eb65",
+            "status": "execution-verified",
+            "supported": true,
+            "executionVerified": true,
+            "context": {
+              "secureContext": true,
+              "crossOriginIsolated": false,
+              "workerApi": true,
+              "sharedArrayBufferApi": false,
+              "atomicsApi": true
+            },
+            "details": {
+              "moduleSha256": "e05371e934fb1fa678d26b59563c9fc3038e6624fc26d3c833e69edb9a3568bc",
+              "moduleBytes": 69,
+              "importCount": 0,
+              "memoryExported": false,
+              "inputs": [
+                7,
+                -5,
+                2147483647
+              ],
+              "outputs": [
+                10,
+                -2,
+                -2147483646
+              ]
+            },
+            "reason": null,
+            "workerTerminated": true,
+            "startedAt": "2026-12-12T20:53:17.536Z",
+            "finishedAt": "2026-12-12T20:53:17.566Z"
+          },
+          "originalWorker": {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [],
+            "errors": []
+          }
+        },
+        {
+          "name": "actual-result-delivery-delay-fixture",
+          "deliveryOnlyFixture": true,
+          "actualTrustedResult": {
+            "at": 1418.7000000011176,
+            "isTrusted": true,
+            "data": {
+              "schema": 1,
+              "jobId": "a0261ba8-16c8-4b6c-8456-8ee716a62420",
+              "kind": "simd",
+              "workerId": "536e59f7-0409-4f31-92d2-944377d513c0",
+              "type": "result",
+              "result": {
+                "status": "execution-verified",
+                "supported": true,
+                "executionVerified": true,
+                "reason": null,
+                "details": {
+                  "moduleSha256": "e05371e934fb1fa678d26b59563c9fc3038e6624fc26d3c833e69edb9a3568bc",
+                  "moduleBytes": 69,
+                  "importCount": 0,
+                  "memoryExported": false,
+                  "inputs": [
+                    7,
+                    -5,
+                    2147483647
+                  ],
+                  "outputs": [
+                    10,
+                    -2,
+                    -2147483646
+                  ]
+                }
+              }
+            },
+            "serializationError": null
+          },
+          "cancelled": {
+            "schema": 1,
+            "kind": "simd",
+            "jobId": "a0261ba8-16c8-4b6c-8456-8ee716a62420",
+            "workerId": "536e59f7-0409-4f31-92d2-944377d513c0",
+            "status": "cancelled",
+            "supported": true,
+            "executionVerified": false,
+            "context": {
+              "secureContext": true,
+              "crossOriginIsolated": false,
+              "workerApi": true,
+              "sharedArrayBufferApi": false,
+              "atomicsApi": true
+            },
+            "details": {
+              "ownedWorkerTerminationRequested": true,
+              "physicalGpuResourceReleaseMeasured": false
+            },
+            "reason": "explicit-user-cancel",
+            "workerTerminated": true,
+            "startedAt": "2026-12-12T20:53:17.653Z",
+            "finishedAt": "2026-12-12T20:53:17.736Z"
+          }
+        },
+        {
+          "name": "real-requested-15000ms-preparation-deadline",
+          "timing": {
+            "atMs": 1987,
+            "isTrusted": true,
+            "elapsedMs": 15022,
+            "hostElapsedMs": 15048.519487
+          },
+          "result": {
+            "schema": 1,
+            "kind": "webgpu",
+            "jobId": "f689d77d-21dc-4ecc-acd1-9ce158c87667",
+            "workerId": null,
+            "status": "failed",
+            "supported": null,
+            "executionVerified": false,
+            "context": {
+              "secureContext": true,
+              "crossOriginIsolated": false,
+              "workerApi": true,
+              "sharedArrayBufferApi": false,
+              "atomicsApi": true
+            },
+            "details": null,
+            "reason": "requested-browser-deadline-exceeded",
+            "workerTerminated": true,
+            "startedAt": "2026-12-12T20:53:18.251Z",
+            "finishedAt": "2026-12-12T20:53:33.251Z"
+          },
+          "worker": {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [],
+            "errors": []
+          }
+        },
+        {
+          "name": "owned-failure-fixtures-and-recovery",
+          "corrupt": {
+            "schema": 1,
+            "kind": "simd",
+            "jobId": "178ac181-0cc0-4403-a5de-77ec244068ac",
+            "workerId": "2d7bdc28-d38d-4131-a880-03365d723d61",
+            "status": "failed",
+            "supported": null,
+            "executionVerified": false,
+            "context": {
+              "secureContext": true,
+              "crossOriginIsolated": false,
+              "workerApi": true,
+              "sharedArrayBufferApi": false,
+              "atomicsApi": true
+            },
+            "details": null,
+            "reason": "owned-simd-integrity-mismatch",
+            "workerTerminated": true,
+            "startedAt": "2026-12-12T20:53:17.789Z",
+            "finishedAt": "2026-12-12T20:53:17.812Z"
+          },
+          "oversized": {
+            "schema": 1,
+            "kind": "simd",
+            "jobId": "de8fd83b-7eb0-4646-a812-c6d05acab1ac",
+            "workerId": "7846aedf-2078-461f-b8a4-9814d97de80f",
+            "status": "failed",
+            "supported": null,
+            "executionVerified": false,
+            "context": {
+              "secureContext": true,
+              "crossOriginIsolated": false,
+              "workerApi": true,
+              "sharedArrayBufferApi": false,
+              "atomicsApi": true
+            },
+            "details": null,
+            "reason": "owned-simd-byte-bound",
+            "workerTerminated": true,
+            "startedAt": "2026-12-12T20:53:17.852Z",
+            "finishedAt": "2026-12-12T20:53:17.872Z"
+          },
+          "crashed": {
+            "schema": 1,
+            "kind": "simd",
+            "jobId": "6ab43f20-1651-43d0-a2e1-4512347559ee",
+            "workerId": null,
+            "status": "failed",
+            "supported": null,
+            "executionVerified": false,
+            "context": {
+              "secureContext": true,
+              "crossOriginIsolated": false,
+              "workerApi": true,
+              "sharedArrayBufferApi": false,
+              "atomicsApi": true
+            },
+            "details": null,
+            "reason": "owned-worker-error",
+            "workerTerminated": true,
+            "startedAt": "2026-12-12T20:53:17.918Z",
+            "finishedAt": "2026-12-12T20:53:17.932Z"
+          },
+          "malformed": [
+            {
+              "mode": "array-worker-id",
+              "result": {
+                "schema": 1,
+                "kind": "simd",
+                "jobId": "1421d359-8c00-4230-81bf-13b105c0f5fa",
+                "workerId": null,
+                "status": "failed",
+                "supported": null,
+                "executionVerified": false,
+                "context": {
+                  "secureContext": true,
+                  "crossOriginIsolated": false,
+                  "workerApi": true,
+                  "sharedArrayBufferApi": false,
+                  "atomicsApi": true
+                },
+                "details": null,
+                "reason": "invalid-owned-worker-message",
+                "workerTerminated": true,
+                "startedAt": "2026-12-12T20:53:17.984Z",
+                "finishedAt": "2026-12-12T20:53:18.003Z"
+              },
+              "actual": {
+                "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+                "name": "wut-owned-capability-probe",
+                "terminateCalls": 1,
+                "messages": [
+                  {
+                    "at": 1739.300000000745,
+                    "isTrusted": true,
+                    "data": {
+                      "schema": 1,
+                      "type": "result",
+                      "kind": "simd",
+                      "jobId": "1421d359-8c00-4230-81bf-13b105c0f5fa",
+                      "workerId": [
+                        "4f950db2-57b4-47ca-b44d-9009ddb88bdc"
+                      ],
+                      "result": {
+                        "status": "failed",
+                        "supported": null,
+                        "executionVerified": false,
+                        "reason": "explicit-malformed-boundary-fixture",
+                        "details": null
+                      }
+                    },
+                    "serializationError": null
+                  }
+                ],
+                "errors": []
+              }
+            },
+            {
+              "mode": "cyclic-message",
+              "result": {
+                "schema": 1,
+                "kind": "simd",
+                "jobId": "1344d54d-5513-47d3-a32b-6ec2b69921e6",
+                "workerId": null,
+                "status": "failed",
+                "supported": null,
+                "executionVerified": false,
+                "context": {
+                  "secureContext": true,
+                  "crossOriginIsolated": false,
+                  "workerApi": true,
+                  "sharedArrayBufferApi": false,
+                  "atomicsApi": true
+                },
+                "details": null,
+                "reason": "invalid-owned-worker-message",
+                "workerTerminated": true,
+                "startedAt": "2026-12-12T20:53:18.051Z",
+                "finishedAt": "2026-12-12T20:53:18.149Z"
+              },
+              "actual": {
+                "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+                "name": "wut-owned-capability-probe",
+                "terminateCalls": 1,
+                "messages": [
+                  {
+                    "at": 1863.6000000014901,
+                    "isTrusted": true,
+                    "data": {
+                      "schema": 1,
+                      "type": "result",
+                      "kind": "simd",
+                      "jobId": "1344d54d-5513-47d3-a32b-6ec2b69921e6",
+                      "workerId": "0d16fc66-3ba4-4beb-bcd0-de15e6305e82",
+                      "extraPayloadType": "object"
+                    },
+                    "serializationError": "TypeError"
+                  }
+                ],
+                "errors": []
+              }
+            },
+            {
+              "mode": "bigint-message",
+              "result": {
+                "schema": 1,
+                "kind": "simd",
+                "jobId": "1f13af08-42af-42eb-ab4e-f33a86a0831e",
+                "workerId": null,
+                "status": "failed",
+                "supported": null,
+                "executionVerified": false,
+                "context": {
+                  "secureContext": true,
+                  "crossOriginIsolated": false,
+                  "workerApi": true,
+                  "sharedArrayBufferApi": false,
+                  "atomicsApi": true
+                },
+                "details": null,
+                "reason": "invalid-owned-worker-message",
+                "workerTerminated": true,
+                "startedAt": "2026-12-12T20:53:18.184Z",
+                "finishedAt": "2026-12-12T20:53:18.199Z"
+              },
+              "actual": {
+                "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+                "name": "wut-owned-capability-probe",
+                "terminateCalls": 1,
+                "messages": [
+                  {
+                    "at": 1935.4000000003725,
+                    "isTrusted": true,
+                    "data": {
+                      "schema": 1,
+                      "type": "result",
+                      "kind": "simd",
+                      "jobId": "1f13af08-42af-42eb-ab4e-f33a86a0831e",
+                      "workerId": "1bc71575-a613-4674-a900-bb008cfae88b",
+                      "extraPayloadType": "bigint"
+                    },
+                    "serializationError": "TypeError"
+                  }
+                ],
+                "errors": []
+              }
+            }
+          ],
+          "finalSimd": {
+            "schema": 1,
+            "kind": "simd",
+            "jobId": "5a3f8012-4cf9-4bb2-9616-11e36e759b94",
+            "workerId": "0ad57f6b-2136-4561-818d-e7ae0d66098d",
+            "status": "execution-verified",
+            "supported": true,
+            "executionVerified": true,
+            "context": {
+              "secureContext": true,
+              "crossOriginIsolated": false,
+              "workerApi": true,
+              "sharedArrayBufferApi": false,
+              "atomicsApi": true
+            },
+            "details": {
+              "moduleSha256": "e05371e934fb1fa678d26b59563c9fc3038e6624fc26d3c833e69edb9a3568bc",
+              "moduleBytes": 69,
+              "importCount": 0,
+              "memoryExported": false,
+              "inputs": [
+                7,
+                -5,
+                2147483647
+              ],
+              "outputs": [
+                10,
+                -2,
+                -2147483646
+              ]
+            },
+            "reason": null,
+            "workerTerminated": true,
+            "startedAt": "2026-12-12T20:53:33.300Z",
+            "finishedAt": "2026-12-12T20:53:33.494Z"
+          }
+        },
+        {
+          "name": "actual-worker-request-id-boundary",
+          "jobId": "40afedfc-9ab5-4fa1-89f7-28e4cfb4ee48",
+          "received": [
+            {
+              "isTrusted": true,
+              "data": {
+                "schema": 1,
+                "jobId": "40afedfc-9ab5-4fa1-89f7-28e4cfb4ee48",
+                "kind": "simd",
+                "workerId": "dd71b05a-cbdf-461e-88e9-b6e7c08263f3",
+                "type": "supported",
+                "reason": "owned-simd-validation-accepted"
+              }
+            },
+            {
+              "isTrusted": true,
+              "data": {
+                "schema": 1,
+                "jobId": "40afedfc-9ab5-4fa1-89f7-28e4cfb4ee48",
+                "kind": "simd",
+                "workerId": "dd71b05a-cbdf-461e-88e9-b6e7c08263f3",
+                "type": "result",
+                "result": {
+                  "status": "execution-verified",
+                  "supported": true,
+                  "executionVerified": true,
+                  "reason": null,
+                  "details": {
+                    "moduleSha256": "e05371e934fb1fa678d26b59563c9fc3038e6624fc26d3c833e69edb9a3568bc",
+                    "moduleBytes": 69,
+                    "importCount": 0,
+                    "memoryExported": false,
+                    "inputs": [
+                      7,
+                      -5,
+                      2147483647
+                    ],
+                    "outputs": [
+                      10,
+                      -2,
+                      -2147483646
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "actual-subscriber-reentrant-close",
+          "before": 14,
+          "after": 14,
+          "invalid": "unsupported-owned-probe",
+          "closed": "runner-closed",
+          "result": {
+            "schema": 1,
+            "kind": "simd",
+            "jobId": "eef2a5fd-7538-4334-84d1-1623db34504b",
+            "workerId": null,
+            "status": "cancelled",
+            "supported": null,
+            "executionVerified": false,
+            "context": {
+              "secureContext": true,
+              "crossOriginIsolated": false,
+              "workerApi": true,
+              "sharedArrayBufferApi": false,
+              "atomicsApi": true
+            },
+            "details": {
+              "ownedWorkerTerminationRequested": true,
+              "physicalGpuResourceReleaseMeasured": false
+            },
+            "reason": "runner-close",
+            "workerTerminated": false,
+            "startedAt": "2026-12-12T20:53:33.563Z",
+            "finishedAt": "2026-12-12T20:53:33.563Z"
+          },
+          "state": {
+            "schema": 1,
+            "closed": true,
+            "activeJobId": null,
+            "results": [
+              {
+                "schema": 1,
+                "kind": "simd",
+                "jobId": "eef2a5fd-7538-4334-84d1-1623db34504b",
+                "workerId": null,
+                "status": "cancelled",
+                "supported": null,
+                "executionVerified": false,
+                "context": {
+                  "secureContext": true,
+                  "crossOriginIsolated": false,
+                  "workerApi": true,
+                  "sharedArrayBufferApi": false,
+                  "atomicsApi": true
+                },
+                "details": {
+                  "ownedWorkerTerminationRequested": true,
+                  "physicalGpuResourceReleaseMeasured": false
+                },
+                "reason": "runner-close",
+                "workerTerminated": false,
+                "startedAt": "2026-12-12T20:53:33.563Z",
+                "finishedAt": "2026-12-12T20:53:33.563Z"
+              }
+            ]
+          }
+        }
+      ],
+      "visualObservations": [
+        {
+          "label": "isolated",
+          "rootBackground": "rgb(12, 23, 40)",
+          "probeBorderRadius": "16px",
+          "inlineStyles": 0,
+          "externalStyles": [
+            {
+              "href": "http://127.0.0.1:45265/experiments/runtime-capabilities/style.css",
+              "rules": 21
+            }
+          ],
+          "visibleProbe": true,
+          "screenshot": "chromium-isolated.png",
+          "omittedReason": null
+        },
+        {
+          "label": "ui",
+          "rootBackground": "rgb(12, 23, 40)",
+          "probeBorderRadius": "16px",
+          "inlineStyles": 0,
+          "externalStyles": [
+            {
+              "href": "http://127.0.0.1:35765/experiments/runtime-capabilities/style.css",
+              "rules": 21
+            }
+          ],
+          "visibleProbe": true,
+          "screenshot": "chromium-ui.png",
+          "omittedReason": null
+        }
+      ],
+      "errors": [],
+      "consoleErrors": [],
+      "offOriginRequests": [],
+      "nonGetRequests": [],
+      "actualWorkerEvents": 13,
+      "version": "151.0.7922.34",
+      "isolatedContext": {
+        "secureContext": true,
+        "crossOriginIsolated": true,
+        "workerApi": true,
+        "sharedArrayBufferApi": true,
+        "atomicsApi": true
+      },
+      "isolatedNative": {
+        "workers": [
+          {
+            "url": "http://127.0.0.1:45265/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [
+              {
+                "at": 234.4050000011921,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "9aa7012b-44dd-4896-b9b8-e6cdbde73013",
+                  "kind": "shared-memory",
+                  "workerId": "57280b5b-42d5-4f01-8178-92d90d4ed79a",
+                  "type": "supported",
+                  "reason": "isolated-shared-memory-api-present"
+                },
+                "serializationError": null
+              },
+              {
+                "at": 234.89000000059605,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "9aa7012b-44dd-4896-b9b8-e6cdbde73013",
+                  "kind": "shared-memory",
+                  "workerId": "57280b5b-42d5-4f01-8178-92d90d4ed79a",
+                  "type": "result",
+                  "result": {
+                    "status": "execution-verified",
+                    "supported": true,
+                    "executionVerified": true,
+                    "reason": null,
+                    "details": {
+                      "crossOriginIsolated": true,
+                      "sharedBytes": 16,
+                      "observed": [
+                        202565928,
+                        1447605117,
+                        202565927,
+                        1
+                      ]
+                    }
+                  }
+                },
+                "serializationError": null
+              }
+            ],
+            "errors": [],
+            "shared": {
+              "bytes": 16,
+              "before": [
+                202565927,
+                0,
+                0,
+                0
+              ],
+              "after": [
+                202565928,
+                1447605117,
+                202565927,
+                1
+              ]
+            }
+          }
+        ],
+        "holdResults": false,
+        "heldResultCount": 0,
+        "releasedResultCount": 0
+      },
+      "native": {
+        "workers": [
+          {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [
+              {
+                "at": 352.6000000014901,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "63b8dbcd-86a6-478b-a432-537d68c94fb7",
+                  "kind": "simd",
+                  "workerId": "b19c81db-144c-4173-9e60-156df2f76e9c",
+                  "type": "supported",
+                  "reason": "owned-simd-validation-accepted"
+                },
+                "serializationError": null
+              },
+              {
+                "at": 354.2000000011176,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "63b8dbcd-86a6-478b-a432-537d68c94fb7",
+                  "kind": "simd",
+                  "workerId": "b19c81db-144c-4173-9e60-156df2f76e9c",
+                  "type": "result",
+                  "result": {
+                    "status": "execution-verified",
+                    "supported": true,
+                    "executionVerified": true,
+                    "reason": null,
+                    "details": {
+                      "moduleSha256": "e05371e934fb1fa678d26b59563c9fc3038e6624fc26d3c833e69edb9a3568bc",
+                      "moduleBytes": 69,
+                      "importCount": 0,
+                      "memoryExported": false,
+                      "inputs": [
+                        7,
+                        -5,
+                        2147483647
+                      ],
+                      "outputs": [
+                        10,
+                        -2,
+                        -2147483646
+                      ]
+                    }
+                  }
+                },
+                "serializationError": null
+              }
+            ],
+            "errors": []
+          },
+          {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [
+              {
+                "at": 436.5,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "dc147ea9-6c8c-4715-a2ae-b8f372f09b90",
+                  "kind": "webgpu",
+                  "workerId": "aa5302b0-4446-4d02-baac-7edb35107921",
+                  "type": "supported",
+                  "reason": "webgpu-api-present"
+                },
+                "serializationError": null
+              },
+              {
+                "at": 446,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "dc147ea9-6c8c-4715-a2ae-b8f372f09b90",
+                  "kind": "webgpu",
+                  "workerId": "aa5302b0-4446-4d02-baac-7edb35107921",
+                  "type": "result",
+                  "result": {
+                    "status": "null-adapter",
+                    "supported": true,
+                    "executionVerified": false,
+                    "reason": "webgpu-adapter-not-granted",
+                    "details": {
+                      "apiPresent": true,
+                      "adapterAcquired": false,
+                      "deviceAcquired": false,
+                      "isFallbackAdapter": null,
+                      "inputs": null,
+                      "outputs": null,
+                      "bufferBytes": 64,
+                      "dispatchWorkgroups": 4,
+                      "destroyedBuffers": 0,
+                      "deviceDestroyCalled": false,
+                      "validationError": false,
+                      "deviceLostBeforeCleanup": false
+                    }
+                  }
+                },
+                "serializationError": null
+              }
+            ],
+            "errors": []
+          },
+          {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [],
+            "errors": []
+          },
+          {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [
+              {
+                "at": 1301.1000000014901,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "55e7832b-1253-4fb4-9117-59eb244b904b",
+                  "kind": "simd",
+                  "workerId": "74b99db1-39aa-4dfd-a8b2-5d966e70eb65",
+                  "type": "supported",
+                  "reason": "owned-simd-validation-accepted"
+                },
+                "serializationError": null
+              },
+              {
+                "at": 1301.5,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "55e7832b-1253-4fb4-9117-59eb244b904b",
+                  "kind": "simd",
+                  "workerId": "74b99db1-39aa-4dfd-a8b2-5d966e70eb65",
+                  "type": "result",
+                  "result": {
+                    "status": "execution-verified",
+                    "supported": true,
+                    "executionVerified": true,
+                    "reason": null,
+                    "details": {
+                      "moduleSha256": "e05371e934fb1fa678d26b59563c9fc3038e6624fc26d3c833e69edb9a3568bc",
+                      "moduleBytes": 69,
+                      "importCount": 0,
+                      "memoryExported": false,
+                      "inputs": [
+                        7,
+                        -5,
+                        2147483647
+                      ],
+                      "outputs": [
+                        10,
+                        -2,
+                        -2147483646
+                      ]
+                    }
+                  }
+                },
+                "serializationError": null
+              }
+            ],
+            "errors": []
+          },
+          {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [
+              {
+                "at": 1417.9000000003725,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "a0261ba8-16c8-4b6c-8456-8ee716a62420",
+                  "kind": "simd",
+                  "workerId": "536e59f7-0409-4f31-92d2-944377d513c0",
+                  "type": "supported",
+                  "reason": "owned-simd-validation-accepted"
+                },
+                "serializationError": null
+              },
+              {
+                "at": 1418.7000000011176,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "a0261ba8-16c8-4b6c-8456-8ee716a62420",
+                  "kind": "simd",
+                  "workerId": "536e59f7-0409-4f31-92d2-944377d513c0",
+                  "type": "result",
+                  "result": {
+                    "status": "execution-verified",
+                    "supported": true,
+                    "executionVerified": true,
+                    "reason": null,
+                    "details": {
+                      "moduleSha256": "e05371e934fb1fa678d26b59563c9fc3038e6624fc26d3c833e69edb9a3568bc",
+                      "moduleBytes": 69,
+                      "importCount": 0,
+                      "memoryExported": false,
+                      "inputs": [
+                        7,
+                        -5,
+                        2147483647
+                      ],
+                      "outputs": [
+                        10,
+                        -2,
+                        -2147483646
+                      ]
+                    }
+                  }
+                },
+                "serializationError": null
+              }
+            ],
+            "errors": []
+          },
+          {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [
+              {
+                "at": 1548.2000000011176,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "178ac181-0cc0-4403-a5de-77ec244068ac",
+                  "kind": "simd",
+                  "workerId": "2d7bdc28-d38d-4131-a880-03365d723d61",
+                  "type": "result",
+                  "result": {
+                    "status": "failed",
+                    "supported": null,
+                    "executionVerified": false,
+                    "reason": "owned-simd-integrity-mismatch",
+                    "details": null
+                  }
+                },
+                "serializationError": null
+              }
+            ],
+            "errors": []
+          },
+          {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [
+              {
+                "at": 1607.9000000003725,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "de8fd83b-7eb0-4646-a812-c6d05acab1ac",
+                  "kind": "simd",
+                  "workerId": "7846aedf-2078-461f-b8a4-9814d97de80f",
+                  "type": "result",
+                  "result": {
+                    "status": "failed",
+                    "supported": null,
+                    "executionVerified": false,
+                    "reason": "owned-simd-byte-bound",
+                    "details": null
+                  }
+                },
+                "serializationError": null
+              }
+            ],
+            "errors": []
+          },
+          {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [],
+            "errors": [
+              {
+                "isTrusted": true,
+                "type": "error"
+              }
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [
+              {
+                "at": 1739.300000000745,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "type": "result",
+                  "kind": "simd",
+                  "jobId": "1421d359-8c00-4230-81bf-13b105c0f5fa",
+                  "workerId": [
+                    "4f950db2-57b4-47ca-b44d-9009ddb88bdc"
+                  ],
+                  "result": {
+                    "status": "failed",
+                    "supported": null,
+                    "executionVerified": false,
+                    "reason": "explicit-malformed-boundary-fixture",
+                    "details": null
+                  }
+                },
+                "serializationError": null
+              }
+            ],
+            "errors": []
+          },
+          {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [
+              {
+                "at": 1863.6000000014901,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "type": "result",
+                  "kind": "simd",
+                  "jobId": "1344d54d-5513-47d3-a32b-6ec2b69921e6",
+                  "workerId": "0d16fc66-3ba4-4beb-bcd0-de15e6305e82",
+                  "extraPayloadType": "object"
+                },
+                "serializationError": "TypeError"
+              }
+            ],
+            "errors": []
+          },
+          {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [
+              {
+                "at": 1935.4000000003725,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "type": "result",
+                  "kind": "simd",
+                  "jobId": "1f13af08-42af-42eb-ab4e-f33a86a0831e",
+                  "workerId": "1bc71575-a613-4674-a900-bb008cfae88b",
+                  "extraPayloadType": "bigint"
+                },
+                "serializationError": "TypeError"
+              }
+            ],
+            "errors": []
+          },
+          {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [],
+            "errors": []
+          },
+          {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [
+              {
+                "at": 17226.5,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "5a3f8012-4cf9-4bb2-9616-11e36e759b94",
+                  "kind": "simd",
+                  "workerId": "0ad57f6b-2136-4561-818d-e7ae0d66098d",
+                  "type": "supported",
+                  "reason": "owned-simd-validation-accepted"
+                },
+                "serializationError": null
+              },
+              {
+                "at": 17229.10000000149,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "5a3f8012-4cf9-4bb2-9616-11e36e759b94",
+                  "kind": "simd",
+                  "workerId": "0ad57f6b-2136-4561-818d-e7ae0d66098d",
+                  "type": "result",
+                  "result": {
+                    "status": "execution-verified",
+                    "supported": true,
+                    "executionVerified": true,
+                    "reason": null,
+                    "details": {
+                      "moduleSha256": "e05371e934fb1fa678d26b59563c9fc3038e6624fc26d3c833e69edb9a3568bc",
+                      "moduleBytes": 69,
+                      "importCount": 0,
+                      "memoryExported": false,
+                      "inputs": [
+                        7,
+                        -5,
+                        2147483647
+                      ],
+                      "outputs": [
+                        10,
+                        -2,
+                        -2147483646
+                      ]
+                    }
+                  }
+                },
+                "serializationError": null
+              }
+            ],
+            "errors": []
+          },
+          {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "owned-protocol-boundary-test",
+            "terminateCalls": 1,
+            "messages": [
+              {
+                "at": 17295.800000000745,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "40afedfc-9ab5-4fa1-89f7-28e4cfb4ee48",
+                  "kind": "simd",
+                  "workerId": "dd71b05a-cbdf-461e-88e9-b6e7c08263f3",
+                  "type": "supported",
+                  "reason": "owned-simd-validation-accepted"
+                },
+                "serializationError": null
+              },
+              {
+                "at": 17296.10000000149,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "40afedfc-9ab5-4fa1-89f7-28e4cfb4ee48",
+                  "kind": "simd",
+                  "workerId": "dd71b05a-cbdf-461e-88e9-b6e7c08263f3",
+                  "type": "result",
+                  "result": {
+                    "status": "execution-verified",
+                    "supported": true,
+                    "executionVerified": true,
+                    "reason": null,
+                    "details": {
+                      "moduleSha256": "e05371e934fb1fa678d26b59563c9fc3038e6624fc26d3c833e69edb9a3568bc",
+                      "moduleBytes": 69,
+                      "importCount": 0,
+                      "memoryExported": false,
+                      "inputs": [
+                        7,
+                        -5,
+                        2147483647
+                      ],
+                      "outputs": [
+                        10,
+                        -2,
+                        -2147483646
+                      ]
+                    }
+                  }
+                },
+                "serializationError": null
+              }
+            ],
+            "errors": []
+          }
+        ],
+        "holdResults": false,
+        "heldResultCount": 1,
+        "releasedResultCount": 1
+      },
+      "serverEvents": [
+        {
+          "type": "actual-owned-worker-http-held",
+          "index": 0,
+          "isolated": false,
+          "at": 1797108797308
+        },
+        {
+          "type": "actual-held-http-released",
+          "index": 0,
+          "alreadyDestroyed": false,
+          "at": 1797108797514
+        },
+        {
+          "type": "explicit-owned-byte-corruption-fixture",
+          "at": 1797108797811
+        },
+        {
+          "type": "explicit-owned-byte-bound-fixture",
+          "at": 1797108797870
+        },
+        {
+          "type": "explicit-owned-script-error-fixture",
+          "at": 1797108797923
+        },
+        {
+          "type": "explicit-malformed-message-fixture",
+          "mode": "array-worker-id",
+          "at": 1797108797997
+        },
+        {
+          "type": "explicit-malformed-message-fixture",
+          "mode": "cyclic-message",
+          "at": 1797108798057
+        },
+        {
+          "type": "explicit-malformed-message-fixture",
+          "mode": "bigint-message",
+          "at": 1797108798189
+        },
+        {
+          "type": "actual-owned-worker-http-held",
+          "index": 1,
+          "isolated": false,
+          "at": 1797108798256
+        },
+        {
+          "type": "actual-held-http-released",
+          "index": 1,
+          "alreadyDestroyed": false,
+          "at": 1797108813281
+        }
+      ],
+      "assertions": 175
+    },
+    {
+      "engine": "firefox",
+      "status": "passed",
+      "capabilities": [
+        {
+          "context": "normal",
+          "result": {
+            "schema": 1,
+            "kind": "shared-memory",
+            "jobId": "5c12b9b7-b681-4e6f-9f90-e6c99cfaf2a1",
+            "workerId": null,
+            "status": "unavailable",
+            "supported": false,
+            "executionVerified": false,
+            "context": {
+              "secureContext": true,
+              "crossOriginIsolated": false,
+              "workerApi": true,
+              "sharedArrayBufferApi": false,
+              "atomicsApi": true
+            },
+            "details": null,
+            "reason": "isolated-shared-memory-context-required",
+            "workerTerminated": false,
+            "startedAt": "2026-12-12T20:53:36.062Z",
+            "finishedAt": "2026-12-12T20:53:36.062Z"
+          }
+        },
+        {
+          "context": "normal",
+          "result": {
+            "schema": 1,
+            "kind": "simd",
+            "jobId": "b5f4dfa7-6d92-4586-86b1-6f906b92e824",
+            "workerId": "02738c1c-ec5e-4242-844f-9f79c6da7a37",
+            "status": "execution-verified",
+            "supported": true,
+            "executionVerified": true,
+            "context": {
+              "secureContext": true,
+              "crossOriginIsolated": false,
+              "workerApi": true,
+              "sharedArrayBufferApi": false,
+              "atomicsApi": true
+            },
+            "details": {
+              "moduleSha256": "e05371e934fb1fa678d26b59563c9fc3038e6624fc26d3c833e69edb9a3568bc",
+              "moduleBytes": 69,
+              "importCount": 0,
+              "memoryExported": false,
+              "inputs": [
+                7,
+                -5,
+                2147483647
+              ],
+              "outputs": [
+                10,
+                -2,
+                -2147483646
+              ]
+            },
+            "reason": null,
+            "workerTerminated": true,
+            "startedAt": "2026-12-12T20:53:36.152Z",
+            "finishedAt": "2026-12-12T20:53:36.249Z"
+          }
+        },
+        {
+          "context": "normal",
+          "result": {
+            "schema": 1,
+            "kind": "webgpu",
+            "jobId": "eb7ae634-391a-4871-9aae-990f8d0080d5",
+            "workerId": "e39440a9-1620-48b3-94f1-70599d3e06bd",
+            "status": "unavailable",
+            "supported": false,
+            "executionVerified": false,
+            "context": {
+              "secureContext": true,
+              "crossOriginIsolated": false,
+              "workerApi": true,
+              "sharedArrayBufferApi": false,
+              "atomicsApi": true
+            },
+            "details": {
+              "apiPresent": false,
+              "adapterAcquired": false,
+              "deviceAcquired": false,
+              "isFallbackAdapter": null,
+              "inputs": null,
+              "outputs": null,
+              "bufferBytes": 64,
+              "dispatchWorkgroups": 4,
+              "destroyedBuffers": 0,
+              "deviceDestroyCalled": false,
+              "validationError": false,
+              "deviceLostBeforeCleanup": false
+            },
+            "reason": "webgpu-worker-api-unavailable",
+            "workerTerminated": true,
+            "startedAt": "2026-12-12T20:53:36.333Z",
+            "finishedAt": "2026-12-12T20:53:36.360Z"
+          }
+        },
+        {
+          "context": "isolated-headers",
+          "result": {
+            "schema": 1,
+            "kind": "shared-memory",
+            "jobId": "f24d2498-9ab0-4e53-ad73-89c3458aeacc",
+            "workerId": "d474d50d-c440-4bde-80ee-97db6c34d3d9",
+            "status": "execution-verified",
+            "supported": true,
+            "executionVerified": true,
+            "context": {
+              "secureContext": true,
+              "crossOriginIsolated": true,
+              "workerApi": true,
+              "sharedArrayBufferApi": true,
+              "atomicsApi": true
+            },
+            "details": {
+              "crossOriginIsolated": true,
+              "sharedBytes": 16,
+              "observed": [
+                992338813,
+                1635760422,
+                992338812,
+                1
+              ]
+            },
+            "reason": null,
+            "workerTerminated": true,
+            "startedAt": "2026-12-12T20:53:36.991Z",
+            "finishedAt": "2026-12-12T20:53:37.036Z"
+          }
+        }
+      ],
+      "cases": [
+        {
+          "name": "actual-http-held-worker-cancellation",
+          "pending": {
+            "schema": 1,
+            "kind": "simd",
+            "jobId": "7f6661fe-820b-4b3e-9748-479393f2adf6",
+            "workerId": null,
+            "status": "running",
+            "supported": null,
+            "executionVerified": false,
+            "context": {
+              "secureContext": true,
+              "crossOriginIsolated": false,
+              "workerApi": true,
+              "sharedArrayBufferApi": false,
+              "atomicsApi": true
+            },
+            "details": null,
+            "reason": null,
+            "workerTerminated": false,
+            "startedAt": "2026-12-12T20:53:37.253Z",
+            "finishedAt": null
+          },
+          "cancelled": {
+            "schema": 1,
+            "kind": "simd",
+            "jobId": "7f6661fe-820b-4b3e-9748-479393f2adf6",
+            "workerId": null,
+            "status": "cancelled",
+            "supported": null,
+            "executionVerified": false,
+            "context": {
+              "secureContext": true,
+              "crossOriginIsolated": false,
+              "workerApi": true,
+              "sharedArrayBufferApi": false,
+              "atomicsApi": true
+            },
+            "details": {
+              "ownedWorkerTerminationRequested": true,
+              "physicalGpuResourceReleaseMeasured": false
+            },
+            "reason": "explicit-user-cancel",
+            "workerTerminated": true,
+            "startedAt": "2026-12-12T20:53:37.253Z",
+            "finishedAt": "2026-12-12T20:53:37.320Z"
+          },
+          "recovered": {
+            "schema": 1,
+            "kind": "simd",
+            "jobId": "7885563f-4c18-409b-b11f-9b97a7f3e977",
+            "workerId": "ac632f70-a7d1-4e1f-8f30-5fec6e34c8ac",
+            "status": "execution-verified",
+            "supported": true,
+            "executionVerified": true,
+            "context": {
+              "secureContext": true,
+              "crossOriginIsolated": false,
+              "workerApi": true,
+              "sharedArrayBufferApi": false,
+              "atomicsApi": true
+            },
+            "details": {
+              "moduleSha256": "e05371e934fb1fa678d26b59563c9fc3038e6624fc26d3c833e69edb9a3568bc",
+              "moduleBytes": 69,
+              "importCount": 0,
+              "memoryExported": false,
+              "inputs": [
+                7,
+                -5,
+                2147483647
+              ],
+              "outputs": [
+                10,
+                -2,
+                -2147483646
+              ]
+            },
+            "reason": null,
+            "workerTerminated": true,
+            "startedAt": "2026-12-12T20:53:37.386Z",
+            "finishedAt": "2026-12-12T20:53:37.413Z"
+          },
+          "originalWorker": {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [],
+            "errors": []
+          }
+        },
+        {
+          "name": "actual-result-delivery-delay-fixture",
+          "deliveryOnlyFixture": true,
+          "actualTrustedResult": {
+            "at": 2246,
+            "isTrusted": true,
+            "data": {
+              "schema": 1,
+              "jobId": "d99f66b0-4f9b-4332-977a-fd8f1c3fbfea",
+              "kind": "simd",
+              "workerId": "739525cf-1763-4f53-90da-ec9053ce81b4",
+              "type": "result",
+              "result": {
+                "status": "execution-verified",
+                "supported": true,
+                "executionVerified": true,
+                "reason": null,
+                "details": {
+                  "moduleSha256": "e05371e934fb1fa678d26b59563c9fc3038e6624fc26d3c833e69edb9a3568bc",
+                  "moduleBytes": 69,
+                  "importCount": 0,
+                  "memoryExported": false,
+                  "inputs": [
+                    7,
+                    -5,
+                    2147483647
+                  ],
+                  "outputs": [
+                    10,
+                    -2,
+                    -2147483646
+                  ]
+                }
+              }
+            },
+            "serializationError": null
+          },
+          "cancelled": {
+            "schema": 1,
+            "kind": "simd",
+            "jobId": "d99f66b0-4f9b-4332-977a-fd8f1c3fbfea",
+            "workerId": "739525cf-1763-4f53-90da-ec9053ce81b4",
+            "status": "cancelled",
+            "supported": true,
+            "executionVerified": false,
+            "context": {
+              "secureContext": true,
+              "crossOriginIsolated": false,
+              "workerApi": true,
+              "sharedArrayBufferApi": false,
+              "atomicsApi": true
+            },
+            "details": {
+              "ownedWorkerTerminationRequested": true,
+              "physicalGpuResourceReleaseMeasured": false
+            },
+            "reason": "explicit-user-cancel",
+            "workerTerminated": true,
+            "startedAt": "2026-12-12T20:53:37.485Z",
+            "finishedAt": "2026-12-12T20:53:37.568Z"
+          }
+        },
+        {
+          "name": "real-requested-15000ms-preparation-deadline",
+          "timing": {
+            "atMs": 2966,
+            "isTrusted": true,
+            "elapsedMs": 15126,
+            "hostElapsedMs": 15180.277228999996
+          },
+          "result": {
+            "schema": 1,
+            "kind": "webgpu",
+            "jobId": "909ae165-8454-49b4-ab98-ccdf9ce78151",
+            "workerId": null,
+            "status": "failed",
+            "supported": null,
+            "executionVerified": false,
+            "context": {
+              "secureContext": true,
+              "crossOriginIsolated": false,
+              "workerApi": true,
+              "sharedArrayBufferApi": false,
+              "atomicsApi": true
+            },
+            "details": null,
+            "reason": "requested-browser-deadline-exceeded",
+            "workerTerminated": true,
+            "startedAt": "2026-12-12T20:53:38.235Z",
+            "finishedAt": "2026-12-12T20:53:53.350Z"
+          },
+          "worker": {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [],
+            "errors": []
+          }
+        },
+        {
+          "name": "owned-failure-fixtures-and-recovery",
+          "corrupt": {
+            "schema": 1,
+            "kind": "simd",
+            "jobId": "948894b9-e2c4-4da1-8c50-2c6f00f2e6bf",
+            "workerId": "3193abc3-a189-4cc4-aa35-ee0be219c12d",
+            "status": "failed",
+            "supported": null,
+            "executionVerified": false,
+            "context": {
+              "secureContext": true,
+              "crossOriginIsolated": false,
+              "workerApi": true,
+              "sharedArrayBufferApi": false,
+              "atomicsApi": true
+            },
+            "details": null,
+            "reason": "owned-simd-integrity-mismatch",
+            "workerTerminated": true,
+            "startedAt": "2026-12-12T20:53:37.725Z",
+            "finishedAt": "2026-12-12T20:53:37.763Z"
+          },
+          "oversized": {
+            "schema": 1,
+            "kind": "simd",
+            "jobId": "459ced19-4909-4854-8461-b42fc91e3901",
+            "workerId": "e5cf5ec2-e2ef-442e-b69c-8278b12b0572",
+            "status": "failed",
+            "supported": null,
+            "executionVerified": false,
+            "context": {
+              "secureContext": true,
+              "crossOriginIsolated": false,
+              "workerApi": true,
+              "sharedArrayBufferApi": false,
+              "atomicsApi": true
+            },
+            "details": null,
+            "reason": "owned-simd-byte-bound",
+            "workerTerminated": true,
+            "startedAt": "2026-12-12T20:53:37.819Z",
+            "finishedAt": "2026-12-12T20:53:37.842Z"
+          },
+          "crashed": {
+            "schema": 1,
+            "kind": "simd",
+            "jobId": "f7402e71-3635-4688-9629-ffaa78aae98d",
+            "workerId": null,
+            "status": "failed",
+            "supported": null,
+            "executionVerified": false,
+            "context": {
+              "secureContext": true,
+              "crossOriginIsolated": false,
+              "workerApi": true,
+              "sharedArrayBufferApi": false,
+              "atomicsApi": true
+            },
+            "details": null,
+            "reason": "owned-worker-error",
+            "workerTerminated": true,
+            "startedAt": "2026-12-12T20:53:37.902Z",
+            "finishedAt": "2026-12-12T20:53:37.915Z"
+          },
+          "malformed": [
+            {
+              "mode": "array-worker-id",
+              "result": {
+                "schema": 1,
+                "kind": "simd",
+                "jobId": "372f66bb-d0af-4e80-ac29-51176c2822eb",
+                "workerId": null,
+                "status": "failed",
+                "supported": null,
+                "executionVerified": false,
+                "context": {
+                  "secureContext": true,
+                  "crossOriginIsolated": false,
+                  "workerApi": true,
+                  "sharedArrayBufferApi": false,
+                  "atomicsApi": true
+                },
+                "details": null,
+                "reason": "invalid-owned-worker-message",
+                "workerTerminated": true,
+                "startedAt": "2026-12-12T20:53:37.969Z",
+                "finishedAt": "2026-12-12T20:53:37.986Z"
+              },
+              "actual": {
+                "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+                "name": "wut-owned-capability-probe",
+                "terminateCalls": 1,
+                "messages": [
+                  {
+                    "at": 2716,
+                    "isTrusted": true,
+                    "data": {
+                      "schema": 1,
+                      "type": "result",
+                      "kind": "simd",
+                      "jobId": "372f66bb-d0af-4e80-ac29-51176c2822eb",
+                      "workerId": [
+                        "1fbbb0b0-0630-4e42-bebe-2d8be2feb969"
+                      ],
+                      "result": {
+                        "status": "failed",
+                        "supported": null,
+                        "executionVerified": false,
+                        "reason": "explicit-malformed-boundary-fixture",
+                        "details": null
+                      }
+                    },
+                    "serializationError": null
+                  }
+                ],
+                "errors": []
+              }
+            },
+            {
+              "mode": "cyclic-message",
+              "result": {
+                "schema": 1,
+                "kind": "simd",
+                "jobId": "efaac58f-8072-4570-b5a7-0b97db449a5d",
+                "workerId": null,
+                "status": "failed",
+                "supported": null,
+                "executionVerified": false,
+                "context": {
+                  "secureContext": true,
+                  "crossOriginIsolated": false,
+                  "workerApi": true,
+                  "sharedArrayBufferApi": false,
+                  "atomicsApi": true
+                },
+                "details": null,
+                "reason": "invalid-owned-worker-message",
+                "workerTerminated": true,
+                "startedAt": "2026-12-12T20:53:38.051Z",
+                "finishedAt": "2026-12-12T20:53:38.066Z"
+              },
+              "actual": {
+                "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+                "name": "wut-owned-capability-probe",
+                "terminateCalls": 1,
+                "messages": [
+                  {
+                    "at": 2796,
+                    "isTrusted": true,
+                    "data": {
+                      "schema": 1,
+                      "type": "result",
+                      "kind": "simd",
+                      "jobId": "efaac58f-8072-4570-b5a7-0b97db449a5d",
+                      "workerId": "f2b98e7b-b73f-487a-a5bc-52c6dcced002",
+                      "extraPayloadType": "object"
+                    },
+                    "serializationError": "TypeError"
+                  }
+                ],
+                "errors": []
+              }
+            },
+            {
+              "mode": "bigint-message",
+              "result": {
+                "schema": 1,
+                "kind": "simd",
+                "jobId": "2ab82784-aa81-4d54-91bb-42d6ecd8f039",
+                "workerId": null,
+                "status": "failed",
+                "supported": null,
+                "executionVerified": false,
+                "context": {
+                  "secureContext": true,
+                  "crossOriginIsolated": false,
+                  "workerApi": true,
+                  "sharedArrayBufferApi": false,
+                  "atomicsApi": true
+                },
+                "details": null,
+                "reason": "invalid-owned-worker-message",
+                "workerTerminated": true,
+                "startedAt": "2026-12-12T20:53:38.135Z",
+                "finishedAt": "2026-12-12T20:53:38.150Z"
+              },
+              "actual": {
+                "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+                "name": "wut-owned-capability-probe",
+                "terminateCalls": 1,
+                "messages": [
+                  {
+                    "at": 2881,
+                    "isTrusted": true,
+                    "data": {
+                      "schema": 1,
+                      "type": "result",
+                      "kind": "simd",
+                      "jobId": "2ab82784-aa81-4d54-91bb-42d6ecd8f039",
+                      "workerId": "00febd43-447c-40f5-9a76-9d552d5232c5",
+                      "extraPayloadType": "bigint"
+                    },
+                    "serializationError": "TypeError"
+                  }
+                ],
+                "errors": []
+              }
+            }
+          ],
+          "finalSimd": {
+            "schema": 1,
+            "kind": "simd",
+            "jobId": "b31deff9-3f4d-42f5-a9df-bafb1ff9047a",
+            "workerId": "5f6e4954-47cf-4008-902d-1fa77f5c1d15",
+            "status": "execution-verified",
+            "supported": true,
+            "executionVerified": true,
+            "context": {
+              "secureContext": true,
+              "crossOriginIsolated": false,
+              "workerApi": true,
+              "sharedArrayBufferApi": false,
+              "atomicsApi": true
+            },
+            "details": {
+              "moduleSha256": "e05371e934fb1fa678d26b59563c9fc3038e6624fc26d3c833e69edb9a3568bc",
+              "moduleBytes": 69,
+              "importCount": 0,
+              "memoryExported": false,
+              "inputs": [
+                7,
+                -5,
+                2147483647
+              ],
+              "outputs": [
+                10,
+                -2,
+                -2147483646
+              ]
+            },
+            "reason": null,
+            "workerTerminated": true,
+            "startedAt": "2026-12-12T20:53:53.420Z",
+            "finishedAt": "2026-12-12T20:53:53.461Z"
+          }
+        },
+        {
+          "name": "actual-worker-request-id-boundary",
+          "jobId": "4c02b97c-77f5-4649-a48d-a3e374b5836f",
+          "received": [
+            {
+              "isTrusted": true,
+              "data": {
+                "schema": 1,
+                "jobId": "4c02b97c-77f5-4649-a48d-a3e374b5836f",
+                "kind": "simd",
+                "workerId": "9f850d92-a5c7-4fc6-a458-f76d0eede5a2",
+                "type": "supported",
+                "reason": "owned-simd-validation-accepted"
+              }
+            },
+            {
+              "isTrusted": true,
+              "data": {
+                "schema": 1,
+                "jobId": "4c02b97c-77f5-4649-a48d-a3e374b5836f",
+                "kind": "simd",
+                "workerId": "9f850d92-a5c7-4fc6-a458-f76d0eede5a2",
+                "type": "result",
+                "result": {
+                  "status": "execution-verified",
+                  "supported": true,
+                  "executionVerified": true,
+                  "reason": null,
+                  "details": {
+                    "moduleSha256": "e05371e934fb1fa678d26b59563c9fc3038e6624fc26d3c833e69edb9a3568bc",
+                    "moduleBytes": 69,
+                    "importCount": 0,
+                    "memoryExported": false,
+                    "inputs": [
+                      7,
+                      -5,
+                      2147483647
+                    ],
+                    "outputs": [
+                      10,
+                      -2,
+                      -2147483646
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "actual-subscriber-reentrant-close",
+          "before": 14,
+          "after": 14,
+          "invalid": "unsupported-owned-probe",
+          "closed": "runner-closed",
+          "result": {
+            "schema": 1,
+            "kind": "simd",
+            "jobId": "191b8d16-2772-4c9a-81b0-2e78ecd0bbec",
+            "workerId": null,
+            "status": "cancelled",
+            "supported": null,
+            "executionVerified": false,
+            "context": {
+              "secureContext": true,
+              "crossOriginIsolated": false,
+              "workerApi": true,
+              "sharedArrayBufferApi": false,
+              "atomicsApi": true
+            },
+            "details": {
+              "ownedWorkerTerminationRequested": true,
+              "physicalGpuResourceReleaseMeasured": false
+            },
+            "reason": "runner-close",
+            "workerTerminated": false,
+            "startedAt": "2026-12-12T20:53:53.500Z",
+            "finishedAt": "2026-12-12T20:53:53.500Z"
+          },
+          "state": {
+            "schema": 1,
+            "closed": true,
+            "activeJobId": null,
+            "results": [
+              {
+                "schema": 1,
+                "kind": "simd",
+                "jobId": "191b8d16-2772-4c9a-81b0-2e78ecd0bbec",
+                "workerId": null,
+                "status": "cancelled",
+                "supported": null,
+                "executionVerified": false,
+                "context": {
+                  "secureContext": true,
+                  "crossOriginIsolated": false,
+                  "workerApi": true,
+                  "sharedArrayBufferApi": false,
+                  "atomicsApi": true
+                },
+                "details": {
+                  "ownedWorkerTerminationRequested": true,
+                  "physicalGpuResourceReleaseMeasured": false
+                },
+                "reason": "runner-close",
+                "workerTerminated": false,
+                "startedAt": "2026-12-12T20:53:53.500Z",
+                "finishedAt": "2026-12-12T20:53:53.500Z"
+              }
+            ]
+          }
+        }
+      ],
+      "visualObservations": [
+        {
+          "label": "isolated",
+          "rootBackground": "rgb(12, 23, 40)",
+          "probeBorderRadius": "16px",
+          "inlineStyles": 0,
+          "externalStyles": [
+            {
+              "href": "http://127.0.0.1:45265/experiments/runtime-capabilities/style.css",
+              "rules": 21
+            }
+          ],
+          "visibleProbe": true,
+          "screenshot": "firefox-isolated.png",
+          "omittedReason": null
+        },
+        {
+          "label": "ui",
+          "rootBackground": "rgb(12, 23, 40)",
+          "probeBorderRadius": "16px",
+          "inlineStyles": 0,
+          "externalStyles": [
+            {
+              "href": "http://127.0.0.1:35765/experiments/runtime-capabilities/style.css",
+              "rules": 21
+            }
+          ],
+          "visibleProbe": true,
+          "screenshot": "firefox-ui.png",
+          "omittedReason": null
+        }
+      ],
+      "errors": [],
+      "consoleErrors": [],
+      "offOriginRequests": [],
+      "nonGetRequests": [],
+      "actualWorkerEvents": 15,
+      "version": "153.0",
+      "isolatedContext": {
+        "secureContext": true,
+        "crossOriginIsolated": true,
+        "workerApi": true,
+        "sharedArrayBufferApi": true,
+        "atomicsApi": true
+      },
+      "isolatedNative": {
+        "workers": [
+          {
+            "url": "http://127.0.0.1:45265/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [
+              {
+                "at": 408.7,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "f24d2498-9ab0-4e53-ad73-89c3458aeacc",
+                  "kind": "shared-memory",
+                  "workerId": "d474d50d-c440-4bde-80ee-97db6c34d3d9",
+                  "type": "supported",
+                  "reason": "isolated-shared-memory-api-present"
+                },
+                "serializationError": null
+              },
+              {
+                "at": 409.56,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "f24d2498-9ab0-4e53-ad73-89c3458aeacc",
+                  "kind": "shared-memory",
+                  "workerId": "d474d50d-c440-4bde-80ee-97db6c34d3d9",
+                  "type": "result",
+                  "result": {
+                    "status": "execution-verified",
+                    "supported": true,
+                    "executionVerified": true,
+                    "reason": null,
+                    "details": {
+                      "crossOriginIsolated": true,
+                      "sharedBytes": 16,
+                      "observed": [
+                        992338813,
+                        1635760422,
+                        992338812,
+                        1
+                      ]
+                    }
+                  }
+                },
+                "serializationError": null
+              }
+            ],
+            "errors": [],
+            "shared": {
+              "bytes": 16,
+              "before": [
+                992338812,
+                0,
+                0,
+                0
+              ],
+              "after": [
+                992338813,
+                1635760422,
+                992338812,
+                1
+              ]
+            }
+          }
+        ],
+        "holdResults": false,
+        "heldResultCount": 0,
+        "releasedResultCount": 0
+      },
+      "native": {
+        "workers": [
+          {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [
+              {
+                "at": 979,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "b5f4dfa7-6d92-4586-86b1-6f906b92e824",
+                  "kind": "simd",
+                  "workerId": "02738c1c-ec5e-4242-844f-9f79c6da7a37",
+                  "type": "supported",
+                  "reason": "owned-simd-validation-accepted"
+                },
+                "serializationError": null
+              },
+              {
+                "at": 980,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "b5f4dfa7-6d92-4586-86b1-6f906b92e824",
+                  "kind": "simd",
+                  "workerId": "02738c1c-ec5e-4242-844f-9f79c6da7a37",
+                  "type": "result",
+                  "result": {
+                    "status": "execution-verified",
+                    "supported": true,
+                    "executionVerified": true,
+                    "reason": null,
+                    "details": {
+                      "moduleSha256": "e05371e934fb1fa678d26b59563c9fc3038e6624fc26d3c833e69edb9a3568bc",
+                      "moduleBytes": 69,
+                      "importCount": 0,
+                      "memoryExported": false,
+                      "inputs": [
+                        7,
+                        -5,
+                        2147483647
+                      ],
+                      "outputs": [
+                        10,
+                        -2,
+                        -2147483646
+                      ]
+                    }
+                  }
+                },
+                "serializationError": null
+              }
+            ],
+            "errors": []
+          },
+          {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [
+              {
+                "at": 1091,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "eb7ae634-391a-4871-9aae-990f8d0080d5",
+                  "kind": "webgpu",
+                  "workerId": "e39440a9-1620-48b3-94f1-70599d3e06bd",
+                  "type": "result",
+                  "result": {
+                    "status": "unavailable",
+                    "supported": false,
+                    "executionVerified": false,
+                    "reason": "webgpu-worker-api-unavailable",
+                    "details": {
+                      "apiPresent": false,
+                      "adapterAcquired": false,
+                      "deviceAcquired": false,
+                      "isFallbackAdapter": null,
+                      "inputs": null,
+                      "outputs": null,
+                      "bufferBytes": 64,
+                      "dispatchWorkgroups": 4,
+                      "destroyedBuffers": 0,
+                      "deviceDestroyCalled": false,
+                      "validationError": false,
+                      "deviceLostBeforeCleanup": false
+                    }
+                  }
+                },
+                "serializationError": null
+              }
+            ],
+            "errors": []
+          },
+          {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [],
+            "errors": []
+          },
+          {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [
+              {
+                "at": 2144,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "7885563f-4c18-409b-b11f-9b97a7f3e977",
+                  "kind": "simd",
+                  "workerId": "ac632f70-a7d1-4e1f-8f30-5fec6e34c8ac",
+                  "type": "supported",
+                  "reason": "owned-simd-validation-accepted"
+                },
+                "serializationError": null
+              },
+              {
+                "at": 2145,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "7885563f-4c18-409b-b11f-9b97a7f3e977",
+                  "kind": "simd",
+                  "workerId": "ac632f70-a7d1-4e1f-8f30-5fec6e34c8ac",
+                  "type": "result",
+                  "result": {
+                    "status": "execution-verified",
+                    "supported": true,
+                    "executionVerified": true,
+                    "reason": null,
+                    "details": {
+                      "moduleSha256": "e05371e934fb1fa678d26b59563c9fc3038e6624fc26d3c833e69edb9a3568bc",
+                      "moduleBytes": 69,
+                      "importCount": 0,
+                      "memoryExported": false,
+                      "inputs": [
+                        7,
+                        -5,
+                        2147483647
+                      ],
+                      "outputs": [
+                        10,
+                        -2,
+                        -2147483646
+                      ]
+                    }
+                  }
+                },
+                "serializationError": null
+              }
+            ],
+            "errors": []
+          },
+          {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [
+              {
+                "at": 2245,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "d99f66b0-4f9b-4332-977a-fd8f1c3fbfea",
+                  "kind": "simd",
+                  "workerId": "739525cf-1763-4f53-90da-ec9053ce81b4",
+                  "type": "supported",
+                  "reason": "owned-simd-validation-accepted"
+                },
+                "serializationError": null
+              },
+              {
+                "at": 2246,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "d99f66b0-4f9b-4332-977a-fd8f1c3fbfea",
+                  "kind": "simd",
+                  "workerId": "739525cf-1763-4f53-90da-ec9053ce81b4",
+                  "type": "result",
+                  "result": {
+                    "status": "execution-verified",
+                    "supported": true,
+                    "executionVerified": true,
+                    "reason": null,
+                    "details": {
+                      "moduleSha256": "e05371e934fb1fa678d26b59563c9fc3038e6624fc26d3c833e69edb9a3568bc",
+                      "moduleBytes": 69,
+                      "importCount": 0,
+                      "memoryExported": false,
+                      "inputs": [
+                        7,
+                        -5,
+                        2147483647
+                      ],
+                      "outputs": [
+                        10,
+                        -2,
+                        -2147483646
+                      ]
+                    }
+                  }
+                },
+                "serializationError": null
+              }
+            ],
+            "errors": []
+          },
+          {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [
+              {
+                "at": 2494,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "948894b9-e2c4-4da1-8c50-2c6f00f2e6bf",
+                  "kind": "simd",
+                  "workerId": "3193abc3-a189-4cc4-aa35-ee0be219c12d",
+                  "type": "result",
+                  "result": {
+                    "status": "failed",
+                    "supported": null,
+                    "executionVerified": false,
+                    "reason": "owned-simd-integrity-mismatch",
+                    "details": null
+                  }
+                },
+                "serializationError": null
+              }
+            ],
+            "errors": []
+          },
+          {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [
+              {
+                "at": 2574,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "459ced19-4909-4854-8461-b42fc91e3901",
+                  "kind": "simd",
+                  "workerId": "e5cf5ec2-e2ef-442e-b69c-8278b12b0572",
+                  "type": "result",
+                  "result": {
+                    "status": "failed",
+                    "supported": null,
+                    "executionVerified": false,
+                    "reason": "owned-simd-byte-bound",
+                    "details": null
+                  }
+                },
+                "serializationError": null
+              }
+            ],
+            "errors": []
+          },
+          {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [],
+            "errors": [
+              {
+                "isTrusted": true,
+                "type": "error"
+              }
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [
+              {
+                "at": 2716,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "type": "result",
+                  "kind": "simd",
+                  "jobId": "372f66bb-d0af-4e80-ac29-51176c2822eb",
+                  "workerId": [
+                    "1fbbb0b0-0630-4e42-bebe-2d8be2feb969"
+                  ],
+                  "result": {
+                    "status": "failed",
+                    "supported": null,
+                    "executionVerified": false,
+                    "reason": "explicit-malformed-boundary-fixture",
+                    "details": null
+                  }
+                },
+                "serializationError": null
+              }
+            ],
+            "errors": []
+          },
+          {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [
+              {
+                "at": 2796,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "type": "result",
+                  "kind": "simd",
+                  "jobId": "efaac58f-8072-4570-b5a7-0b97db449a5d",
+                  "workerId": "f2b98e7b-b73f-487a-a5bc-52c6dcced002",
+                  "extraPayloadType": "object"
+                },
+                "serializationError": "TypeError"
+              }
+            ],
+            "errors": []
+          },
+          {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [
+              {
+                "at": 2881,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "type": "result",
+                  "kind": "simd",
+                  "jobId": "2ab82784-aa81-4d54-91bb-42d6ecd8f039",
+                  "workerId": "00febd43-447c-40f5-9a76-9d552d5232c5",
+                  "extraPayloadType": "bigint"
+                },
+                "serializationError": "TypeError"
+              }
+            ],
+            "errors": []
+          },
+          {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [],
+            "errors": []
+          },
+          {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [
+              {
+                "at": 18192,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "b31deff9-3f4d-42f5-a9df-bafb1ff9047a",
+                  "kind": "simd",
+                  "workerId": "5f6e4954-47cf-4008-902d-1fa77f5c1d15",
+                  "type": "supported",
+                  "reason": "owned-simd-validation-accepted"
+                },
+                "serializationError": null
+              },
+              {
+                "at": 18193,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "b31deff9-3f4d-42f5-a9df-bafb1ff9047a",
+                  "kind": "simd",
+                  "workerId": "5f6e4954-47cf-4008-902d-1fa77f5c1d15",
+                  "type": "result",
+                  "result": {
+                    "status": "execution-verified",
+                    "supported": true,
+                    "executionVerified": true,
+                    "reason": null,
+                    "details": {
+                      "moduleSha256": "e05371e934fb1fa678d26b59563c9fc3038e6624fc26d3c833e69edb9a3568bc",
+                      "moduleBytes": 69,
+                      "importCount": 0,
+                      "memoryExported": false,
+                      "inputs": [
+                        7,
+                        -5,
+                        2147483647
+                      ],
+                      "outputs": [
+                        10,
+                        -2,
+                        -2147483646
+                      ]
+                    }
+                  }
+                },
+                "serializationError": null
+              }
+            ],
+            "errors": []
+          },
+          {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "owned-protocol-boundary-test",
+            "terminateCalls": 1,
+            "messages": [
+              {
+                "at": 18227,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "4c02b97c-77f5-4649-a48d-a3e374b5836f",
+                  "kind": "simd",
+                  "workerId": "9f850d92-a5c7-4fc6-a458-f76d0eede5a2",
+                  "type": "supported",
+                  "reason": "owned-simd-validation-accepted"
+                },
+                "serializationError": null
+              },
+              {
+                "at": 18228,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "4c02b97c-77f5-4649-a48d-a3e374b5836f",
+                  "kind": "simd",
+                  "workerId": "9f850d92-a5c7-4fc6-a458-f76d0eede5a2",
+                  "type": "result",
+                  "result": {
+                    "status": "execution-verified",
+                    "supported": true,
+                    "executionVerified": true,
+                    "reason": null,
+                    "details": {
+                      "moduleSha256": "e05371e934fb1fa678d26b59563c9fc3038e6624fc26d3c833e69edb9a3568bc",
+                      "moduleBytes": 69,
+                      "importCount": 0,
+                      "memoryExported": false,
+                      "inputs": [
+                        7,
+                        -5,
+                        2147483647
+                      ],
+                      "outputs": [
+                        10,
+                        -2,
+                        -2147483646
+                      ]
+                    }
+                  }
+                },
+                "serializationError": null
+              }
+            ],
+            "errors": []
+          }
+        ],
+        "holdResults": false,
+        "heldResultCount": 1,
+        "releasedResultCount": 1
+      },
+      "serverEvents": [
+        {
+          "type": "actual-owned-worker-http-held",
+          "index": 0,
+          "isolated": false,
+          "at": 1797108817269
+        },
+        {
+          "type": "actual-held-http-released",
+          "index": 0,
+          "alreadyDestroyed": false,
+          "at": 1797108817330
+        },
+        {
+          "type": "explicit-owned-byte-corruption-fixture",
+          "at": 1797108817760
+        },
+        {
+          "type": "explicit-owned-byte-bound-fixture",
+          "at": 1797108817840
+        },
+        {
+          "type": "explicit-owned-script-error-fixture",
+          "at": 1797108817913
+        },
+        {
+          "type": "explicit-malformed-message-fixture",
+          "mode": "array-worker-id",
+          "at": 1797108817983
+        },
+        {
+          "type": "explicit-malformed-message-fixture",
+          "mode": "cyclic-message",
+          "at": 1797108818063
+        },
+        {
+          "type": "explicit-malformed-message-fixture",
+          "mode": "bigint-message",
+          "at": 1797108818148
+        },
+        {
+          "type": "actual-owned-worker-http-held",
+          "index": 1,
+          "isolated": false,
+          "at": 1797108818249
+        },
+        {
+          "type": "actual-held-http-released",
+          "index": 1,
+          "alreadyDestroyed": false,
+          "at": 1797108833367
+        }
+      ],
+      "assertions": 174
+    },
+    {
+      "engine": "webkit",
+      "status": "passed",
+      "capabilities": [
+        {
+          "context": "normal",
+          "result": {
+            "schema": 1,
+            "kind": "shared-memory",
+            "jobId": "3f7d9503-bc2f-4bf7-a5d0-5224594b8a41",
+            "workerId": null,
+            "status": "unavailable",
+            "supported": false,
+            "executionVerified": false,
+            "context": {
+              "secureContext": true,
+              "crossOriginIsolated": false,
+              "workerApi": true,
+              "sharedArrayBufferApi": false,
+              "atomicsApi": true
+            },
+            "details": null,
+            "reason": "isolated-shared-memory-context-required",
+            "workerTerminated": false,
+            "startedAt": "2026-12-12T20:53:54.519Z",
+            "finishedAt": "2026-12-12T20:53:54.520Z"
+          }
+        },
+        {
+          "context": "normal",
+          "result": {
+            "schema": 1,
+            "kind": "simd",
+            "jobId": "3c71603c-d504-4ba2-948c-2a85f33d90bb",
+            "workerId": "5834dcf6-a4d2-42ce-a672-665bf8232d16",
+            "status": "execution-verified",
+            "supported": true,
+            "executionVerified": true,
+            "context": {
+              "secureContext": true,
+              "crossOriginIsolated": false,
+              "workerApi": true,
+              "sharedArrayBufferApi": false,
+              "atomicsApi": true
+            },
+            "details": {
+              "moduleSha256": "e05371e934fb1fa678d26b59563c9fc3038e6624fc26d3c833e69edb9a3568bc",
+              "moduleBytes": 69,
+              "importCount": 0,
+              "memoryExported": false,
+              "inputs": [
+                7,
+                -5,
+                2147483647
+              ],
+              "outputs": [
+                10,
+                -2,
+                -2147483646
+              ]
+            },
+            "reason": null,
+            "workerTerminated": true,
+            "startedAt": "2026-12-12T20:53:54.575Z",
+            "finishedAt": "2026-12-12T20:53:54.600Z"
+          }
+        },
+        {
+          "context": "normal",
+          "result": {
+            "schema": 1,
+            "kind": "webgpu",
+            "jobId": "c8d9b074-d16f-4855-9667-10b54dfd73b2",
+            "workerId": "8a1e86fe-6c0b-4290-b981-9dc6daaef4c0",
+            "status": "unavailable",
+            "supported": false,
+            "executionVerified": false,
+            "context": {
+              "secureContext": true,
+              "crossOriginIsolated": false,
+              "workerApi": true,
+              "sharedArrayBufferApi": false,
+              "atomicsApi": true
+            },
+            "details": {
+              "apiPresent": false,
+              "adapterAcquired": false,
+              "deviceAcquired": false,
+              "isFallbackAdapter": null,
+              "inputs": null,
+              "outputs": null,
+              "bufferBytes": 64,
+              "dispatchWorkgroups": 4,
+              "destroyedBuffers": 0,
+              "deviceDestroyCalled": false,
+              "validationError": false,
+              "deviceLostBeforeCleanup": false
+            },
+            "reason": "webgpu-worker-api-unavailable",
+            "workerTerminated": true,
+            "startedAt": "2026-12-12T20:53:54.640Z",
+            "finishedAt": "2026-12-12T20:53:54.654Z"
+          }
+        },
+        {
+          "context": "isolated-headers",
+          "result": {
+            "schema": 1,
+            "kind": "shared-memory",
+            "jobId": "27e9ef68-b043-469d-841f-4980058c96ad",
+            "workerId": "70ec4667-ced3-4f7b-b263-1d1a6a0d450c",
+            "status": "execution-verified",
+            "supported": true,
+            "executionVerified": true,
+            "context": {
+              "secureContext": true,
+              "crossOriginIsolated": true,
+              "workerApi": true,
+              "sharedArrayBufferApi": true,
+              "atomicsApi": true
+            },
+            "details": {
+              "crossOriginIsolated": true,
+              "sharedBytes": 16,
+              "observed": [
+                710546133,
+                1879066766,
+                710546132,
+                1
+              ]
+            },
+            "reason": null,
+            "workerTerminated": true,
+            "startedAt": "2026-12-12T20:53:55.415Z",
+            "finishedAt": "2026-12-12T20:53:55.440Z"
+          }
+        }
+      ],
+      "cases": [
+        {
+          "name": "actual-http-held-worker-cancellation",
+          "pending": {
+            "schema": 1,
+            "kind": "simd",
+            "jobId": "806815ef-3b4d-4863-9eba-4aba4598fa64",
+            "workerId": null,
+            "status": "running",
+            "supported": null,
+            "executionVerified": false,
+            "context": {
+              "secureContext": true,
+              "crossOriginIsolated": false,
+              "workerApi": true,
+              "sharedArrayBufferApi": false,
+              "atomicsApi": true
+            },
+            "details": null,
+            "reason": null,
+            "workerTerminated": false,
+            "startedAt": "2026-12-12T20:53:55.529Z",
+            "finishedAt": null
+          },
+          "cancelled": {
+            "schema": 1,
+            "kind": "simd",
+            "jobId": "806815ef-3b4d-4863-9eba-4aba4598fa64",
+            "workerId": null,
+            "status": "cancelled",
+            "supported": null,
+            "executionVerified": false,
+            "context": {
+              "secureContext": true,
+              "crossOriginIsolated": false,
+              "workerApi": true,
+              "sharedArrayBufferApi": false,
+              "atomicsApi": true
+            },
+            "details": {
+              "ownedWorkerTerminationRequested": true,
+              "physicalGpuResourceReleaseMeasured": false
+            },
+            "reason": "explicit-user-cancel",
+            "workerTerminated": true,
+            "startedAt": "2026-12-12T20:53:55.529Z",
+            "finishedAt": "2026-12-12T20:53:55.591Z"
+          },
+          "recovered": {
+            "schema": 1,
+            "kind": "simd",
+            "jobId": "3e8ba21e-2264-428f-8ad9-f4e747fa2e57",
+            "workerId": "49c6c424-13f4-4dbc-b02c-d9c3a8e09936",
+            "status": "execution-verified",
+            "supported": true,
+            "executionVerified": true,
+            "context": {
+              "secureContext": true,
+              "crossOriginIsolated": false,
+              "workerApi": true,
+              "sharedArrayBufferApi": false,
+              "atomicsApi": true
+            },
+            "details": {
+              "moduleSha256": "e05371e934fb1fa678d26b59563c9fc3038e6624fc26d3c833e69edb9a3568bc",
+              "moduleBytes": 69,
+              "importCount": 0,
+              "memoryExported": false,
+              "inputs": [
+                7,
+                -5,
+                2147483647
+              ],
+              "outputs": [
+                10,
+                -2,
+                -2147483646
+              ]
+            },
+            "reason": null,
+            "workerTerminated": true,
+            "startedAt": "2026-12-12T20:53:55.637Z",
+            "finishedAt": "2026-12-12T20:53:55.661Z"
+          },
+          "originalWorker": {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [],
+            "errors": []
+          }
+        },
+        {
+          "name": "actual-result-delivery-delay-fixture",
+          "deliveryOnlyFixture": true,
+          "actualTrustedResult": {
+            "at": 1480,
+            "isTrusted": true,
+            "data": {
+              "schema": 1,
+              "jobId": "389601c9-c76b-44e2-ac3b-0840b282780d",
+              "kind": "simd",
+              "workerId": "ff4fc95a-da89-4b54-892d-9df2777b17f9",
+              "type": "result",
+              "result": {
+                "status": "execution-verified",
+                "supported": true,
+                "executionVerified": true,
+                "reason": null,
+                "details": {
+                  "moduleSha256": "e05371e934fb1fa678d26b59563c9fc3038e6624fc26d3c833e69edb9a3568bc",
+                  "moduleBytes": 69,
+                  "importCount": 0,
+                  "memoryExported": false,
+                  "inputs": [
+                    7,
+                    -5,
+                    2147483647
+                  ],
+                  "outputs": [
+                    10,
+                    -2,
+                    -2147483646
+                  ]
+                }
+              }
+            },
+            "serializationError": null
+          },
+          "cancelled": {
+            "schema": 1,
+            "kind": "simd",
+            "jobId": "389601c9-c76b-44e2-ac3b-0840b282780d",
+            "workerId": "ff4fc95a-da89-4b54-892d-9df2777b17f9",
+            "status": "cancelled",
+            "supported": true,
+            "executionVerified": false,
+            "context": {
+              "secureContext": true,
+              "crossOriginIsolated": false,
+              "workerApi": true,
+              "sharedArrayBufferApi": false,
+              "atomicsApi": true
+            },
+            "details": {
+              "ownedWorkerTerminationRequested": true,
+              "physicalGpuResourceReleaseMeasured": false
+            },
+            "reason": "explicit-user-cancel",
+            "workerTerminated": true,
+            "startedAt": "2026-12-12T20:53:55.719Z",
+            "finishedAt": "2026-12-12T20:53:55.783Z"
+          }
+        },
+        {
+          "name": "real-requested-15000ms-preparation-deadline",
+          "timing": {
+            "atMs": 1960,
+            "isTrusted": true,
+            "elapsedMs": 15016,
+            "hostElapsedMs": 15043.072602
+          },
+          "result": {
+            "schema": 1,
+            "kind": "webgpu",
+            "jobId": "affe04bf-e9b3-4d7b-a90d-e3ec6e7b51ec",
+            "workerId": null,
+            "status": "failed",
+            "supported": null,
+            "executionVerified": false,
+            "context": {
+              "secureContext": true,
+              "crossOriginIsolated": false,
+              "workerApi": true,
+              "sharedArrayBufferApi": false,
+              "atomicsApi": true
+            },
+            "details": null,
+            "reason": "requested-browser-deadline-exceeded",
+            "workerTerminated": true,
+            "startedAt": "2026-12-12T20:53:56.220Z",
+            "finishedAt": "2026-12-12T20:54:11.221Z"
+          },
+          "worker": {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [],
+            "errors": []
+          }
+        },
+        {
+          "name": "owned-failure-fixtures-and-recovery",
+          "corrupt": {
+            "schema": 1,
+            "kind": "simd",
+            "jobId": "769d0e45-7b48-4e82-ac70-fb106a38b6e2",
+            "workerId": "1a78ce4a-deb5-4574-9819-40a8493428a7",
+            "status": "failed",
+            "supported": null,
+            "executionVerified": false,
+            "context": {
+              "secureContext": true,
+              "crossOriginIsolated": false,
+              "workerApi": true,
+              "sharedArrayBufferApi": false,
+              "atomicsApi": true
+            },
+            "details": null,
+            "reason": "owned-simd-integrity-mismatch",
+            "workerTerminated": true,
+            "startedAt": "2026-12-12T20:53:55.832Z",
+            "finishedAt": "2026-12-12T20:53:55.854Z"
+          },
+          "oversized": {
+            "schema": 1,
+            "kind": "simd",
+            "jobId": "a4d89e3c-46b1-4aa4-8ae1-a50fb8027dd3",
+            "workerId": "a27554fc-e495-4e10-a550-f2787204f1f4",
+            "status": "failed",
+            "supported": null,
+            "executionVerified": false,
+            "context": {
+              "secureContext": true,
+              "crossOriginIsolated": false,
+              "workerApi": true,
+              "sharedArrayBufferApi": false,
+              "atomicsApi": true
+            },
+            "details": null,
+            "reason": "owned-simd-byte-bound",
+            "workerTerminated": true,
+            "startedAt": "2026-12-12T20:53:55.897Z",
+            "finishedAt": "2026-12-12T20:53:55.935Z"
+          },
+          "crashed": {
+            "schema": 1,
+            "kind": "simd",
+            "jobId": "55ce6bd2-cc31-4df8-80a3-806fa6c11d31",
+            "workerId": null,
+            "status": "failed",
+            "supported": null,
+            "executionVerified": false,
+            "context": {
+              "secureContext": true,
+              "crossOriginIsolated": false,
+              "workerApi": true,
+              "sharedArrayBufferApi": false,
+              "atomicsApi": true
+            },
+            "details": null,
+            "reason": "owned-worker-error",
+            "workerTerminated": true,
+            "startedAt": "2026-12-12T20:53:55.995Z",
+            "finishedAt": "2026-12-12T20:53:56.003Z"
+          },
+          "malformed": [
+            {
+              "mode": "array-worker-id",
+              "result": {
+                "schema": 1,
+                "kind": "simd",
+                "jobId": "6306ab15-51e3-4deb-939e-71ed7144a6fd",
+                "workerId": null,
+                "status": "failed",
+                "supported": null,
+                "executionVerified": false,
+                "context": {
+                  "secureContext": true,
+                  "crossOriginIsolated": false,
+                  "workerApi": true,
+                  "sharedArrayBufferApi": false,
+                  "atomicsApi": true
+                },
+                "details": null,
+                "reason": "invalid-owned-worker-message",
+                "workerTerminated": true,
+                "startedAt": "2026-12-12T20:53:56.057Z",
+                "finishedAt": "2026-12-12T20:53:56.065Z"
+              },
+              "actual": {
+                "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+                "name": "wut-owned-capability-probe",
+                "terminateCalls": 1,
+                "messages": [
+                  {
+                    "at": 1804,
+                    "isTrusted": true,
+                    "data": {
+                      "schema": 1,
+                      "type": "result",
+                      "kind": "simd",
+                      "jobId": "6306ab15-51e3-4deb-939e-71ed7144a6fd",
+                      "workerId": [
+                        "d518ebc2-20f4-4aa8-8005-475139c547ce"
+                      ],
+                      "result": {
+                        "status": "failed",
+                        "supported": null,
+                        "executionVerified": false,
+                        "reason": "explicit-malformed-boundary-fixture",
+                        "details": null
+                      }
+                    },
+                    "serializationError": null
+                  }
+                ],
+                "errors": []
+              }
+            },
+            {
+              "mode": "cyclic-message",
+              "result": {
+                "schema": 1,
+                "kind": "simd",
+                "jobId": "a7865ca6-9b11-465e-bc80-36f924598c6a",
+                "workerId": null,
+                "status": "failed",
+                "supported": null,
+                "executionVerified": false,
+                "context": {
+                  "secureContext": true,
+                  "crossOriginIsolated": false,
+                  "workerApi": true,
+                  "sharedArrayBufferApi": false,
+                  "atomicsApi": true
+                },
+                "details": null,
+                "reason": "invalid-owned-worker-message",
+                "workerTerminated": true,
+                "startedAt": "2026-12-12T20:53:56.107Z",
+                "finishedAt": "2026-12-12T20:53:56.135Z"
+              },
+              "actual": {
+                "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+                "name": "wut-owned-capability-probe",
+                "terminateCalls": 1,
+                "messages": [
+                  {
+                    "at": 1868,
+                    "isTrusted": true,
+                    "data": {
+                      "schema": 1,
+                      "type": "result",
+                      "kind": "simd",
+                      "jobId": "a7865ca6-9b11-465e-bc80-36f924598c6a",
+                      "workerId": "775e2acb-2990-4817-bbbc-a2a5582114aa",
+                      "extraPayloadType": "object"
+                    },
+                    "serializationError": "TypeError"
+                  }
+                ],
+                "errors": []
+              }
+            },
+            {
+              "mode": "bigint-message",
+              "result": {
+                "schema": 1,
+                "kind": "simd",
+                "jobId": "26bc2637-434f-4887-af0d-8273a14ddfbd",
+                "workerId": null,
+                "status": "failed",
+                "supported": null,
+                "executionVerified": false,
+                "context": {
+                  "secureContext": true,
+                  "crossOriginIsolated": false,
+                  "workerApi": true,
+                  "sharedArrayBufferApi": false,
+                  "atomicsApi": true
+                },
+                "details": null,
+                "reason": "invalid-owned-worker-message",
+                "workerTerminated": true,
+                "startedAt": "2026-12-12T20:53:56.170Z",
+                "finishedAt": "2026-12-12T20:53:56.178Z"
+              },
+              "actual": {
+                "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+                "name": "wut-owned-capability-probe",
+                "terminateCalls": 1,
+                "messages": [
+                  {
+                    "at": 1918,
+                    "isTrusted": true,
+                    "data": {
+                      "schema": 1,
+                      "type": "result",
+                      "kind": "simd",
+                      "jobId": "26bc2637-434f-4887-af0d-8273a14ddfbd",
+                      "workerId": "18bb4f58-d84e-4693-b2d5-21ffde283cd5",
+                      "extraPayloadType": "bigint"
+                    },
+                    "serializationError": "TypeError"
+                  }
+                ],
+                "errors": []
+              }
+            }
+          ],
+          "finalSimd": {
+            "schema": 1,
+            "kind": "simd",
+            "jobId": "8071c5f0-5f87-4d6c-92da-b1cca077f7e3",
+            "workerId": "5f9385f2-f81b-4018-9b6b-e82e2d138ea5",
+            "status": "execution-verified",
+            "supported": true,
+            "executionVerified": true,
+            "context": {
+              "secureContext": true,
+              "crossOriginIsolated": false,
+              "workerApi": true,
+              "sharedArrayBufferApi": false,
+              "atomicsApi": true
+            },
+            "details": {
+              "moduleSha256": "e05371e934fb1fa678d26b59563c9fc3038e6624fc26d3c833e69edb9a3568bc",
+              "moduleBytes": 69,
+              "importCount": 0,
+              "memoryExported": false,
+              "inputs": [
+                7,
+                -5,
+                2147483647
+              ],
+              "outputs": [
+                10,
+                -2,
+                -2147483646
+              ]
+            },
+            "reason": null,
+            "workerTerminated": true,
+            "startedAt": "2026-12-12T20:54:11.291Z",
+            "finishedAt": "2026-12-12T20:54:11.324Z"
+          }
+        },
+        {
+          "name": "actual-worker-request-id-boundary",
+          "jobId": "df5f849b-a897-4415-b70a-8d9b10bb653f",
+          "received": [
+            {
+              "isTrusted": true,
+              "data": {
+                "schema": 1,
+                "jobId": "df5f849b-a897-4415-b70a-8d9b10bb653f",
+                "kind": "simd",
+                "workerId": "6ae01d78-8511-472e-bc78-0e16d676e45b",
+                "type": "supported",
+                "reason": "owned-simd-validation-accepted"
+              }
+            },
+            {
+              "isTrusted": true,
+              "data": {
+                "schema": 1,
+                "jobId": "df5f849b-a897-4415-b70a-8d9b10bb653f",
+                "kind": "simd",
+                "workerId": "6ae01d78-8511-472e-bc78-0e16d676e45b",
+                "type": "result",
+                "result": {
+                  "status": "execution-verified",
+                  "supported": true,
+                  "executionVerified": true,
+                  "reason": null,
+                  "details": {
+                    "moduleSha256": "e05371e934fb1fa678d26b59563c9fc3038e6624fc26d3c833e69edb9a3568bc",
+                    "moduleBytes": 69,
+                    "importCount": 0,
+                    "memoryExported": false,
+                    "inputs": [
+                      7,
+                      -5,
+                      2147483647
+                    ],
+                    "outputs": [
+                      10,
+                      -2,
+                      -2147483646
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "actual-subscriber-reentrant-close",
+          "before": 14,
+          "after": 14,
+          "invalid": "unsupported-owned-probe",
+          "closed": "runner-closed",
+          "result": {
+            "schema": 1,
+            "kind": "simd",
+            "jobId": "bc092323-0ac2-43ed-a4dc-dfde26a8596e",
+            "workerId": null,
+            "status": "cancelled",
+            "supported": null,
+            "executionVerified": false,
+            "context": {
+              "secureContext": true,
+              "crossOriginIsolated": false,
+              "workerApi": true,
+              "sharedArrayBufferApi": false,
+              "atomicsApi": true
+            },
+            "details": {
+              "ownedWorkerTerminationRequested": true,
+              "physicalGpuResourceReleaseMeasured": false
+            },
+            "reason": "runner-close",
+            "workerTerminated": false,
+            "startedAt": "2026-12-12T20:54:11.370Z",
+            "finishedAt": "2026-12-12T20:54:11.370Z"
+          },
+          "state": {
+            "schema": 1,
+            "closed": true,
+            "activeJobId": null,
+            "results": [
+              {
+                "schema": 1,
+                "kind": "simd",
+                "jobId": "bc092323-0ac2-43ed-a4dc-dfde26a8596e",
+                "workerId": null,
+                "status": "cancelled",
+                "supported": null,
+                "executionVerified": false,
+                "context": {
+                  "secureContext": true,
+                  "crossOriginIsolated": false,
+                  "workerApi": true,
+                  "sharedArrayBufferApi": false,
+                  "atomicsApi": true
+                },
+                "details": {
+                  "ownedWorkerTerminationRequested": true,
+                  "physicalGpuResourceReleaseMeasured": false
+                },
+                "reason": "runner-close",
+                "workerTerminated": false,
+                "startedAt": "2026-12-12T20:54:11.370Z",
+                "finishedAt": "2026-12-12T20:54:11.370Z"
+              }
+            ]
+          }
+        }
+      ],
+      "visualObservations": [
+        {
+          "label": "isolated",
+          "rootBackground": "rgb(12, 23, 40)",
+          "probeBorderRadius": "16px",
+          "inlineStyles": 0,
+          "externalStyles": [
+            {
+              "href": "http://127.0.0.1:45265/experiments/runtime-capabilities/style.css",
+              "rules": 21
+            }
+          ],
+          "visibleProbe": true,
+          "screenshot": null,
+          "omittedReason": "playwright-webkit-screenshot-injects-inline-style-blocked-by-unchanged-csp"
+        },
+        {
+          "label": "ui",
+          "rootBackground": "rgb(12, 23, 40)",
+          "probeBorderRadius": "16px",
+          "inlineStyles": 0,
+          "externalStyles": [
+            {
+              "href": "http://127.0.0.1:35765/experiments/runtime-capabilities/style.css",
+              "rules": 21
+            }
+          ],
+          "visibleProbe": true,
+          "screenshot": null,
+          "omittedReason": "playwright-webkit-screenshot-injects-inline-style-blocked-by-unchanged-csp"
+        }
+      ],
+      "errors": [],
+      "consoleErrors": [],
+      "offOriginRequests": [],
+      "nonGetRequests": [],
+      "actualWorkerEvents": 13,
+      "version": "26.5",
+      "isolatedContext": {
+        "secureContext": true,
+        "crossOriginIsolated": true,
+        "workerApi": true,
+        "sharedArrayBufferApi": true,
+        "atomicsApi": true
+      },
+      "isolatedNative": {
+        "workers": [
+          {
+            "url": "http://127.0.0.1:45265/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [
+              {
+                "at": 265,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "27e9ef68-b043-469d-841f-4980058c96ad",
+                  "kind": "shared-memory",
+                  "workerId": "70ec4667-ced3-4f7b-b263-1d1a6a0d450c",
+                  "type": "supported",
+                  "reason": "isolated-shared-memory-api-present"
+                },
+                "serializationError": null
+              },
+              {
+                "at": 267.54,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "27e9ef68-b043-469d-841f-4980058c96ad",
+                  "kind": "shared-memory",
+                  "workerId": "70ec4667-ced3-4f7b-b263-1d1a6a0d450c",
+                  "type": "result",
+                  "result": {
+                    "status": "execution-verified",
+                    "supported": true,
+                    "executionVerified": true,
+                    "reason": null,
+                    "details": {
+                      "crossOriginIsolated": true,
+                      "sharedBytes": 16,
+                      "observed": [
+                        710546133,
+                        1879066766,
+                        710546132,
+                        1
+                      ]
+                    }
+                  }
+                },
+                "serializationError": null
+              }
+            ],
+            "errors": [],
+            "shared": {
+              "bytes": 16,
+              "before": [
+                710546132,
+                0,
+                0,
+                0
+              ],
+              "after": [
+                710546133,
+                1879066766,
+                710546132,
+                1
+              ]
+            }
+          }
+        ],
+        "holdResults": false,
+        "heldResultCount": 0,
+        "releasedResultCount": 0
+      },
+      "native": {
+        "workers": [
+          {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [
+              {
+                "at": 336,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "3c71603c-d504-4ba2-948c-2a85f33d90bb",
+                  "kind": "simd",
+                  "workerId": "5834dcf6-a4d2-42ce-a672-665bf8232d16",
+                  "type": "supported",
+                  "reason": "owned-simd-validation-accepted"
+                },
+                "serializationError": null
+              },
+              {
+                "at": 339,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "3c71603c-d504-4ba2-948c-2a85f33d90bb",
+                  "kind": "simd",
+                  "workerId": "5834dcf6-a4d2-42ce-a672-665bf8232d16",
+                  "type": "result",
+                  "result": {
+                    "status": "execution-verified",
+                    "supported": true,
+                    "executionVerified": true,
+                    "reason": null,
+                    "details": {
+                      "moduleSha256": "e05371e934fb1fa678d26b59563c9fc3038e6624fc26d3c833e69edb9a3568bc",
+                      "moduleBytes": 69,
+                      "importCount": 0,
+                      "memoryExported": false,
+                      "inputs": [
+                        7,
+                        -5,
+                        2147483647
+                      ],
+                      "outputs": [
+                        10,
+                        -2,
+                        -2147483646
+                      ]
+                    }
+                  }
+                },
+                "serializationError": null
+              }
+            ],
+            "errors": []
+          },
+          {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [
+              {
+                "at": 393,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "c8d9b074-d16f-4855-9667-10b54dfd73b2",
+                  "kind": "webgpu",
+                  "workerId": "8a1e86fe-6c0b-4290-b981-9dc6daaef4c0",
+                  "type": "result",
+                  "result": {
+                    "status": "unavailable",
+                    "supported": false,
+                    "executionVerified": false,
+                    "reason": "webgpu-worker-api-unavailable",
+                    "details": {
+                      "apiPresent": false,
+                      "adapterAcquired": false,
+                      "deviceAcquired": false,
+                      "isFallbackAdapter": null,
+                      "inputs": null,
+                      "outputs": null,
+                      "bufferBytes": 64,
+                      "dispatchWorkgroups": 4,
+                      "destroyedBuffers": 0,
+                      "deviceDestroyCalled": false,
+                      "validationError": false,
+                      "deviceLostBeforeCleanup": false
+                    }
+                  }
+                },
+                "serializationError": null
+              }
+            ],
+            "errors": []
+          },
+          {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [],
+            "errors": []
+          },
+          {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [
+              {
+                "at": 1398,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "3e8ba21e-2264-428f-8ad9-f4e747fa2e57",
+                  "kind": "simd",
+                  "workerId": "49c6c424-13f4-4dbc-b02c-d9c3a8e09936",
+                  "type": "supported",
+                  "reason": "owned-simd-validation-accepted"
+                },
+                "serializationError": null
+              },
+              {
+                "at": 1400,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "3e8ba21e-2264-428f-8ad9-f4e747fa2e57",
+                  "kind": "simd",
+                  "workerId": "49c6c424-13f4-4dbc-b02c-d9c3a8e09936",
+                  "type": "result",
+                  "result": {
+                    "status": "execution-verified",
+                    "supported": true,
+                    "executionVerified": true,
+                    "reason": null,
+                    "details": {
+                      "moduleSha256": "e05371e934fb1fa678d26b59563c9fc3038e6624fc26d3c833e69edb9a3568bc",
+                      "moduleBytes": 69,
+                      "importCount": 0,
+                      "memoryExported": false,
+                      "inputs": [
+                        7,
+                        -5,
+                        2147483647
+                      ],
+                      "outputs": [
+                        10,
+                        -2,
+                        -2147483646
+                      ]
+                    }
+                  }
+                },
+                "serializationError": null
+              }
+            ],
+            "errors": []
+          },
+          {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [
+              {
+                "at": 1478,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "389601c9-c76b-44e2-ac3b-0840b282780d",
+                  "kind": "simd",
+                  "workerId": "ff4fc95a-da89-4b54-892d-9df2777b17f9",
+                  "type": "supported",
+                  "reason": "owned-simd-validation-accepted"
+                },
+                "serializationError": null
+              },
+              {
+                "at": 1480,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "389601c9-c76b-44e2-ac3b-0840b282780d",
+                  "kind": "simd",
+                  "workerId": "ff4fc95a-da89-4b54-892d-9df2777b17f9",
+                  "type": "result",
+                  "result": {
+                    "status": "execution-verified",
+                    "supported": true,
+                    "executionVerified": true,
+                    "reason": null,
+                    "details": {
+                      "moduleSha256": "e05371e934fb1fa678d26b59563c9fc3038e6624fc26d3c833e69edb9a3568bc",
+                      "moduleBytes": 69,
+                      "importCount": 0,
+                      "memoryExported": false,
+                      "inputs": [
+                        7,
+                        -5,
+                        2147483647
+                      ],
+                      "outputs": [
+                        10,
+                        -2,
+                        -2147483646
+                      ]
+                    }
+                  }
+                },
+                "serializationError": null
+              }
+            ],
+            "errors": []
+          },
+          {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [
+              {
+                "at": 1593,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "769d0e45-7b48-4e82-ac70-fb106a38b6e2",
+                  "kind": "simd",
+                  "workerId": "1a78ce4a-deb5-4574-9819-40a8493428a7",
+                  "type": "result",
+                  "result": {
+                    "status": "failed",
+                    "supported": null,
+                    "executionVerified": false,
+                    "reason": "owned-simd-integrity-mismatch",
+                    "details": null
+                  }
+                },
+                "serializationError": null
+              }
+            ],
+            "errors": []
+          },
+          {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [
+              {
+                "at": 1674,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "a4d89e3c-46b1-4aa4-8ae1-a50fb8027dd3",
+                  "kind": "simd",
+                  "workerId": "a27554fc-e495-4e10-a550-f2787204f1f4",
+                  "type": "result",
+                  "result": {
+                    "status": "failed",
+                    "supported": null,
+                    "executionVerified": false,
+                    "reason": "owned-simd-byte-bound",
+                    "details": null
+                  }
+                },
+                "serializationError": null
+              }
+            ],
+            "errors": []
+          },
+          {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [],
+            "errors": [
+              {
+                "isTrusted": true,
+                "type": "error"
+              }
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [
+              {
+                "at": 1804,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "type": "result",
+                  "kind": "simd",
+                  "jobId": "6306ab15-51e3-4deb-939e-71ed7144a6fd",
+                  "workerId": [
+                    "d518ebc2-20f4-4aa8-8005-475139c547ce"
+                  ],
+                  "result": {
+                    "status": "failed",
+                    "supported": null,
+                    "executionVerified": false,
+                    "reason": "explicit-malformed-boundary-fixture",
+                    "details": null
+                  }
+                },
+                "serializationError": null
+              }
+            ],
+            "errors": []
+          },
+          {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [
+              {
+                "at": 1868,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "type": "result",
+                  "kind": "simd",
+                  "jobId": "a7865ca6-9b11-465e-bc80-36f924598c6a",
+                  "workerId": "775e2acb-2990-4817-bbbc-a2a5582114aa",
+                  "extraPayloadType": "object"
+                },
+                "serializationError": "TypeError"
+              }
+            ],
+            "errors": []
+          },
+          {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [
+              {
+                "at": 1918,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "type": "result",
+                  "kind": "simd",
+                  "jobId": "26bc2637-434f-4887-af0d-8273a14ddfbd",
+                  "workerId": "18bb4f58-d84e-4693-b2d5-21ffde283cd5",
+                  "extraPayloadType": "bigint"
+                },
+                "serializationError": "TypeError"
+              }
+            ],
+            "errors": []
+          },
+          {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [],
+            "errors": []
+          },
+          {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "wut-owned-capability-probe",
+            "terminateCalls": 1,
+            "messages": [
+              {
+                "at": 17060,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "8071c5f0-5f87-4d6c-92da-b1cca077f7e3",
+                  "kind": "simd",
+                  "workerId": "5f9385f2-f81b-4018-9b6b-e82e2d138ea5",
+                  "type": "supported",
+                  "reason": "owned-simd-validation-accepted"
+                },
+                "serializationError": null
+              },
+              {
+                "at": 17063,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "8071c5f0-5f87-4d6c-92da-b1cca077f7e3",
+                  "kind": "simd",
+                  "workerId": "5f9385f2-f81b-4018-9b6b-e82e2d138ea5",
+                  "type": "result",
+                  "result": {
+                    "status": "execution-verified",
+                    "supported": true,
+                    "executionVerified": true,
+                    "reason": null,
+                    "details": {
+                      "moduleSha256": "e05371e934fb1fa678d26b59563c9fc3038e6624fc26d3c833e69edb9a3568bc",
+                      "moduleBytes": 69,
+                      "importCount": 0,
+                      "memoryExported": false,
+                      "inputs": [
+                        7,
+                        -5,
+                        2147483647
+                      ],
+                      "outputs": [
+                        10,
+                        -2,
+                        -2147483646
+                      ]
+                    }
+                  }
+                },
+                "serializationError": null
+              }
+            ],
+            "errors": []
+          },
+          {
+            "url": "http://127.0.0.1:35765/experiments/runtime-capabilities/probe-worker.mjs",
+            "name": "owned-protocol-boundary-test",
+            "terminateCalls": 1,
+            "messages": [
+              {
+                "at": 17106,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "df5f849b-a897-4415-b70a-8d9b10bb653f",
+                  "kind": "simd",
+                  "workerId": "6ae01d78-8511-472e-bc78-0e16d676e45b",
+                  "type": "supported",
+                  "reason": "owned-simd-validation-accepted"
+                },
+                "serializationError": null
+              },
+              {
+                "at": 17106,
+                "isTrusted": true,
+                "data": {
+                  "schema": 1,
+                  "jobId": "df5f849b-a897-4415-b70a-8d9b10bb653f",
+                  "kind": "simd",
+                  "workerId": "6ae01d78-8511-472e-bc78-0e16d676e45b",
+                  "type": "result",
+                  "result": {
+                    "status": "execution-verified",
+                    "supported": true,
+                    "executionVerified": true,
+                    "reason": null,
+                    "details": {
+                      "moduleSha256": "e05371e934fb1fa678d26b59563c9fc3038e6624fc26d3c833e69edb9a3568bc",
+                      "moduleBytes": 69,
+                      "importCount": 0,
+                      "memoryExported": false,
+                      "inputs": [
+                        7,
+                        -5,
+                        2147483647
+                      ],
+                      "outputs": [
+                        10,
+                        -2,
+                        -2147483646
+                      ]
+                    }
+                  }
+                },
+                "serializationError": null
+              }
+            ],
+            "errors": []
+          }
+        ],
+        "holdResults": false,
+        "heldResultCount": 1,
+        "releasedResultCount": 1
+      },
+      "serverEvents": [
+        {
+          "type": "actual-owned-worker-http-held",
+          "index": 0,
+          "isolated": false,
+          "at": 1797108835536
+        },
+        {
+          "type": "actual-held-http-released",
+          "index": 0,
+          "alreadyDestroyed": false,
+          "at": 1797108835597
+        },
+        {
+          "type": "explicit-owned-byte-corruption-fixture",
+          "at": 1797108835852
+        },
+        {
+          "type": "explicit-owned-byte-bound-fixture",
+          "at": 1797108835934
+        },
+        {
+          "type": "explicit-owned-script-error-fixture",
+          "at": 1797108835999
+        },
+        {
+          "type": "explicit-malformed-message-fixture",
+          "mode": "array-worker-id",
+          "at": 1797108836061
+        },
+        {
+          "type": "explicit-malformed-message-fixture",
+          "mode": "cyclic-message",
+          "at": 1797108836113
+        },
+        {
+          "type": "explicit-malformed-message-fixture",
+          "mode": "bigint-message",
+          "at": 1797108836175
+        },
+        {
+          "type": "actual-owned-worker-http-held",
+          "index": 1,
+          "isolated": false,
+          "at": 1797108836225
+        },
+        {
+          "type": "actual-held-http-released",
+          "index": 1,
+          "alreadyDestroyed": false,
+          "at": 1797108851244
+        }
+      ],
+      "assertions": 174
+    }
+  ],
+  "scope": "Manual owned capability probes only. Actual SIMD outputs, conditional WebGPU adapter/device/16-u32 compute/readback, real isolated/non-isolated local HTTP headers and actual SAB/Atomics Worker challenge. No physical Safari/iOS, GPU hardware, performance, external game or production change claim.",
+  "finished": "2026-12-12T20:54:11.476Z",
+  "assertions": 536
+}

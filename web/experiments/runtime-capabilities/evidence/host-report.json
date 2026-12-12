@@ -1,0 +1,1 @@
+{"status":"passed","assertions":26,"scope":"Actual Node SIMD and Atomics plus bounded source contract checks; no browser/GPU/physical device qualification.","moduleSha256":"e05371e934fb1fa678d26b59563c9fc3038e6624fc26d3c833e69edb9a3568bc","outputs":[10,-2,-2147483646]}
