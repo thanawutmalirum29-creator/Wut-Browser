@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Wut · Saved owned runtime library experiment</title><link rel="stylesheet" href="./style.css"></head>
+<body><main><header><p class="eyebrow">WUT · EXPERIMENT</p><label><span data-i18n="language">ภาษา</span> <select id="language"><option value="th">ไทย</option><option value="en">English</option></select></label></header>
+<h1 data-i18n="title">คลังอินสแตนซ์ที่บันทึกในเครื่อง</h1><p data-i18n="scope"></p><p class="notice" data-i18n="limits"></p><p id="support" role="status"></p><p id="lock-support" role="status"></p>
+<section><h2 data-i18n="packages"></h2><p><span data-i18n="active"></span>: <output id="active-version">—</output></p><div class="controls"><button id="install-v1" data-i18n="install1" disabled></button><button id="install-v2" data-i18n="install2" disabled></button><button id="cancel-install" data-i18n="cancelInstall" disabled></button></div><p data-i18n="versionScope"></p></section>
+<section><h2 data-i18n="createTitle"></h2><label><span data-i18n="version"></span> <select id="new-version"><option value="1.0.0">1.0.0</option><option value="2.0.0">2.0.0</option></select></label><label><span data-i18n="label"></span><input id="new-label" maxlength="128" value="Wut Hello"></label><div class="controls"><button id="create" data-i18n="create" disabled></button><button id="refresh" data-i18n="refresh" disabled></button></div><p id="status" role="status"></p></section>
+<section><h2 data-i18n="library"></h2><p data-i18n="restoreScope"></p><p id="empty" data-i18n="empty"></p><div id="instances"></div></section>
+<details><summary data-i18n="events"></summary><pre id="events"></pre></details><footer data-i18n="footer"></footer></main>
+<dialog id="delete-dialog"><h2 data-i18n="deleteTitle"></h2><p data-i18n="deleteScope"></p><p id="delete-target"></p><div class="controls"><button id="cancel-delete" data-i18n="cancel"></button><button id="confirm-delete" data-i18n="confirmDelete"></button></div></dialog>
+<script type="module" src="./main.mjs"></script></body></html>

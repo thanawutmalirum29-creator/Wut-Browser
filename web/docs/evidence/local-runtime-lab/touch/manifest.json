@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "shell": "f1a18ac265fb3e88b4ef7626",
+  "scope": "Current local qualification; previous evidence unchanged; final remote gates pending",
+  "files": [
+    {
+      "path": "built-qualified-report.json",
+      "bytes": 79366,
+      "sha256": "818081df8aa0832b1dc93949904c01f4dd77008c87364f59df5550ee51568e7b"
+    },
+    {
+      "path": "upgrade-qualified-report.json",
+      "bytes": 64293,
+      "sha256": "03b82004dffb2ecfccd83c6e84d77aa85ca05949547efc0a5d21e534aa2f898e"
+    },
+    {
+      "path": "source-bound-proof.json",
+      "bytes": 5655,
+      "sha256": "55b941dfdc02a2c573f4d73fdf5cd35c0d6f2df073327d0b8bf63d70ad0fe04d"
+    }
+  ]
+}

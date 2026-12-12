@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFile, readdir, writeFile, rm } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { localRuntimeSnapshot } from './local-runtime-files.mjs';
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const dist = join(root, 'dist');
@@ -10,6 +11,12 @@ if (!/^\/(?:[A-Za-z0-9_-]+\/)*$/.test(base)) throw new Error('Invalid WUT_WEB_BA
 const required = ['index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png',
   'icons/icon-512.png', 'icons/icon-maskable-512.png', 'lab/index.html', 'lab/style.css', 'lab/playground.js', 'diagnostics/index.html',
   'runtime/index.html', 'runtime/orbit-worker.js', 'runtime/orbit-core.wasm', 'runtime/orbit-core.json'];
+const localRuntime = localRuntimeSnapshot();
+for (const file of localRuntime.files) {
+  const path = `local-runtime/${localRuntime.build}/${file.path}`;
+  if (createHash('sha256').update(await readFile(join(dist, path))).digest('hex') !== file.sha256) throw new Error('Unqualified local runtime copy: ' + file.path);
+  required.push(path);
+}
 async function walk(folder) {
   const result = [];
   for (const item of await readdir(folder, { withFileTypes: true })) {

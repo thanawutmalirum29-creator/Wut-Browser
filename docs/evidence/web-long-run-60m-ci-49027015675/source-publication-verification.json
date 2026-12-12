@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "status": "source-publication-passed-duration-pending",
+  "verifiedAt": "2026-12-12 21:14:07 UTC",
+  "repository": "thanawutmalirum29-creator/Wut-Browser",
+  "branch": "feature/web-long-run-60m-ci",
+  "publishedCommit": "a74f95f8f1d51cbc5fb95b1d652ce818e391ffe7",
+  "publishedTree": "c4e9442fb912a2cee14153905acf072aff5e9680",
+  "reviewedLocalCommit": "d2e528d795e28c631214d52605f602f3384198ad",
+  "reviewedLocalTree": "c4e9442fb912a2cee14153905acf072aff5e9680",
+  "parentCommit": "a34cd3ca6f1c3502fc43be5ec3071bf4b0ef7dbf",
+  "parentTree": "2ee50458c026c7eccda4b84d21c34a3ac910f388",
+  "manifestSha256": "624cbaf31de6ffd24ee32d4c67a5dfecbd2851e837f2bbbdb124485076734083",
+  "explicitFiles": 2,
+  "totalBytes": 4768,
+  "fullTreeExact": true,
+  "oldBlobBaselineVerified": true,
+  "unlistedContentAndModesUnchanged": true,
+  "files": [
+    {
+      "path": ".github/workflows/web-runtime-soak.yml",
+      "bytes": 2840,
+      "sha256": "94183636d58b30f82fdf724b2a66069013dad005adddf706c41edfd763a0da1f",
+      "gitBlob": "7e120e239abd6d9292cc7edff7456a3c62787723",
+      "expectedPreviousBlob": "2cd9303cbf7216518758845b2c4519b033ea9e4e",
+      "mode": "100644"
+    },
+    {
+      "path": "web/docs/LONG_DURATION_60M.md",
+      "bytes": 1928,
+      "sha256": "5b0c62546fb2f69067ea63f852ada186397bbd8aa5bae19ece7ba1b1ccf6d60b",
+      "gitBlob": "516ea2cbd0681326879da193d8741892f1e17907",
+      "expectedPreviousBlob": null,
+      "mode": "100644"
+    }
+  ],
+  "parentChain": [
+    {
+      "sha": "e5e22516d27fcb383d665c47c34b29991923c43c",
+      "parent": "a34cd3ca6f1c3502fc43be5ec3071bf4b0ef7dbf",
+      "tree": "1baf42d2c8daf53bc8006c28d1c9f167ad8d8a9c",
+      "message": "docs: define independent sixty-minute gate [skip ci]"
+    },
+    {
+      "sha": "a74f95f8f1d51cbc5fb95b1d652ce818e391ffe7",
+      "parent": "e5e22516d27fcb383d665c47c34b29991923c43c",
+      "tree": "c4e9442fb912a2cee14153905acf072aff5e9680",
+      "message": "ci(web): start independent sixty-minute runtime gate\n\nStart one independent actual60-minute foreground gate from exact published a34cd3c after verified scope-document commit e5e2251. Reviewed local d2e528d tree c4e9442fb912a2cee14153905acf072aff5e9680; only the trigger branch and five duration defaults change. Pin existing b8 product and unchanged source harnesses. Read-only permissions, no persistent credentials, cancel-in-progress false, 150-minute timeout, pipefail/stderr and original success/failure evidence remain intact. This requests execution, not a completed duration pass. Existing120-minute run49023945763 continues unchanged; no main or Production mutation."
+    }
+  ],
+  "prerequisiteDocumentVerifiedBeforeWorkflow": {
+    "status": "passed",
+    "commit": "e5e22516d27fcb383d665c47c34b29991923c43c",
+    "tree": "1baf42d2c8daf53bc8006c28d1c9f167ad8d8a9c",
+    "parent": "a34cd3ca6f1c3502fc43be5ec3071bf4b0ef7dbf",
+    "changedPaths": [
+      "web/docs/LONG_DURATION_60M.md"
+    ],
+    "onlyNewDoc": true,
+    "unlistedContentAndModesUnchanged": true
+  },
+  "ci": {
+    "id": 49027015675,
+    "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49027015675",
+    "source": "a74f95f8f1d51cbc5fb95b1d652ce818e391ffe7",
+    "path": ".github/workflows/web-runtime-soak.yml",
+    "status": "in_progress",
+    "conclusion": null,
+    "event": "push",
+    "attempt": 1,
+    "startedAt": "2026-12-12T21:13:47Z"
+  },
+  "requestedMinutes": 60,
+  "fullDurationPassed": false,
+  "unchangedProductBuild": "b8d8d5df3e8be268ac7de208",
+  "harnessSha256": "8aede1acdd4ec3a42fda1d726cc87df74d1168e4b1e8844b97ed5f218205ac42",
+  "visibilityWitnessSha256": "46159dba2fc853621a6108296110d72c4da612122057180878ae3b2ae52ecf14",
+  "scope": "Starts exactly one independent60-minute owned-runtime CI. Existing120-minute run49023945763 remains untouched. No main/Production/product/test-harness changes; no duration PASS or physical-device/game/performance claim."
+}

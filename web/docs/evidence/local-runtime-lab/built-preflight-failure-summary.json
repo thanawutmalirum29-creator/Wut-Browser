@@ -1,0 +1,8 @@
+{
+  "status": "failed-before-browser",
+  "reason": "New harness compared built byte length against Buffer instead of Buffer.length; production bytes and SHA matched.",
+  "harnessSha256": "53024d47ad26f64c8c61617ab71fd7a3b172fa1ae5edfe3b5665ce93d33559f8",
+  "rawLogSha256": "91e328328468b2ebc6f836fabaf24f34cc0325b71c2a9f277cb6685f54886b30",
+  "rawLog": "runtime-lab-built-first.log",
+  "browserLaunched": false
+}

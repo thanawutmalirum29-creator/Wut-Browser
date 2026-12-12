@@ -1,0 +1,130 @@
+name: Web runtime prototype CI
+
+on:
+  push:
+    branches: ['main', 'feature/web-runtime-coordinator-prototype', 'feature/web-runtime-library-prototype', 'feature/web-local-runtime-lab']
+    paths:
+      - 'web/experiments/**'
+      - 'web/package.json'
+      - 'web/package-lock.json'
+      - '.github/workflows/web-experiments.yml'
+  pull_request:
+    paths:
+      - 'web/experiments/**'
+      - 'web/package.json'
+      - 'web/package-lock.json'
+      - '.github/workflows/web-experiments.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-runtime-prototype-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  host-contracts:
+    name: Owned WASI host and package contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+        working-directory: web
+    env:
+      WUT_PACKAGE_HOST_EVIDENCE: ${{ github.workspace }}/web/test-results/prototype-host/packages
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+      - name: Check the restricted host and pinned owned packages
+        run: |
+          mkdir -p test-results/prototype-host
+          node experiments/wasi-preview1/test-host.mjs | tee test-results/prototype-host/host.txt
+          node experiments/wasi-packages/test-host.mjs | tee test-results/prototype-host/packages.txt
+      - name: Preserve the exact source identity
+        if: always()
+        run: |
+          mkdir -p test-results/prototype-host
+          git rev-parse HEAD > test-results/prototype-host/source-sha.txt
+          git rev-parse HEAD:web/experiments > test-results/prototype-host/experiments-tree-sha.txt
+          node --version > test-results/prototype-host/node-version.txt
+          sha256sum experiments/wasi-preview1/test-host.mjs experiments/wasi-packages/test-host.mjs > test-results/prototype-host/harness-sha256.txt
+          git diff --exit-code -- experiments
+      - name: Upload host evidence without a product build
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wut-runtime-prototype-host-${{ github.sha }}
+          path: web/test-results/prototype-host
+          if-no-files-found: error
+          retention-days: 30
+
+  browser-contracts:
+    name: Owned runtime contracts on ${{ matrix.engine }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    defaults:
+      run:
+        shell: bash
+        working-directory: web
+    env:
+      WUT_WASI_ENGINES: ${{ matrix.engine }}
+      WUT_PACKAGE_ENGINES: ${{ matrix.engine }}
+      WUT_PACKAGE_CAS_ENGINES: ${{ matrix.engine }}
+      WUT_COORDINATOR_ENGINES: ${{ matrix.engine }}
+      WUT_LIBRARY_ENGINES: ${{ matrix.engine }}
+      WUT_WASI_EVIDENCE: ${{ github.workspace }}/web/test-results/prototype-${{ matrix.engine }}/wasi
+      WUT_PACKAGE_BROWSER_EVIDENCE: ${{ github.workspace }}/web/test-results/prototype-${{ matrix.engine }}/packages
+      WUT_PACKAGE_CAS_EVIDENCE: ${{ github.workspace }}/web/test-results/prototype-${{ matrix.engine }}/concurrency
+      WUT_COORDINATOR_EVIDENCE: ${{ github.workspace }}/web/test-results/prototype-${{ matrix.engine }}/coordinator
+      WUT_LIBRARY_EVIDENCE: ${{ github.workspace }}/web/test-results/prototype-${{ matrix.engine }}/library
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install the existing locked test dependencies
+        run: npm ci
+      - name: Install the selected desktop test engine
+        run: npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Check actual owned WASM execution and cancellation
+        run: node experiments/wasi-preview1/test-browser.mjs
+      - name: Check atomic install, rollback and process reopen
+        run: node experiments/wasi-packages/test-browser.mjs
+      - name: Check competing real IndexedDB transactions
+        run: node experiments/wasi-packages/test-concurrency.mjs
+      - name: Check actual Worker lifecycle, queue and manual recovery
+        run: node experiments/runtime-coordinator/test-browser.mjs
+      - name: Check durable owned profiles, native locks and process reopen
+        run: node experiments/runtime-library/test-browser.mjs
+      - name: Preserve exact source and harness provenance
+        if: always()
+        run: |
+          mkdir -p test-results/prototype-${{ matrix.engine }}
+          git rev-parse HEAD > test-results/prototype-${{ matrix.engine }}/source-sha.txt
+          git rev-parse HEAD:web/experiments > test-results/prototype-${{ matrix.engine }}/experiments-tree-sha.txt
+          node --version > test-results/prototype-${{ matrix.engine }}/node-version.txt
+          npm --version > test-results/prototype-${{ matrix.engine }}/npm-version.txt
+          sha256sum package-lock.json experiments/wasi-preview1/test-browser.mjs experiments/wasi-packages/test-browser.mjs experiments/wasi-packages/test-concurrency.mjs experiments/runtime-coordinator/test-browser.mjs experiments/runtime-library/test-browser.mjs > test-results/prototype-${{ matrix.engine }}/harness-sha256.txt
+          git diff --exit-code -- experiments package.json package-lock.json
+      - name: Upload bounded prototype evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wut-runtime-prototype-${{ matrix.engine }}-${{ github.sha }}
+          path: web/test-results/prototype-${{ matrix.engine }}
+          if-no-files-found: error
+          retention-days: 30

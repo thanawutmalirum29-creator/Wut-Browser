@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "scope": "Independent reads of local source/evidence and CI plan; not remote CI or Production qualification",
+  "files": [
+    {
+      "path": "ROOT_REVIEW.json",
+      "bytes": 4416,
+      "sha256": "e2849a727291211800efe46236de3ea6d5fdd8c65ba1841e3d1fc81e8c1dd1d4"
+    },
+    {
+      "path": "PEER_REVIEW.json",
+      "bytes": 2162,
+      "sha256": "d9c610c299bea0cef524a5c2ac6b74eabe4f30f9f88bff5d5a9e9d48ac836929"
+    },
+    {
+      "path": "CI_PLAN_REVIEW.json",
+      "bytes": 4697,
+      "sha256": "0db4e067f40dba6ef1d8a4e206cb6535ebd0824948127e6d1bf3b18fd1142239"
+    }
+  ]
+}

@@ -1,0 +1,258 @@
+{
+  "schema": 1,
+  "scope": "Isolated owned runtime coordinator experiment; no Android/production/deployment changes. Trusted built-in owned WASI adapter only.",
+  "branch": "feature/web-runtime-coordinator-prototype",
+  "localBase": "729fbb33e4a851d15ba08d8dc2580062343f3a59",
+  "baseTree": "eecf3b735be007c338726f4376e47a8cc403bd91",
+  "publishedPackageBase": "4156f307f9e6f55f9da4ebe5fb0169b1345582ee",
+  "sourceProvenance": {
+    "allThreeSnapshotsReconstructedAndComparedToActualReceiptHashes": true,
+    "finalSources": {
+      "index.html": "c472ce1ddcecae3623f5a0d3781745ab1b0ca21ff8170fcb807e5d8ae1fbd903",
+      "style.css": "c6983b2f56255a8b987b7df0d6c6541e8f85cb8b4e8cf3bdf6a3719aeb30dcd4",
+      "main.mjs": "405420dc46214758a3e2335818e12cf2c5c1fcda1162874a018e436789f07aef",
+      "coordinator.mjs": "b0e5734b00baa0fe77a027c71e9f18c1a967428d4db1bbf3bf4790908a0d8cf9",
+      "wasi-adapter.mjs": "1a86dc46e38bef3ce1d26ab02297cc4ee0754c961ba2c6fb5cbfe628aebb72fa",
+      "wasi-worker.mjs": "5d0111da6c8b1b28992818ea3d7449c621ea8b88c383370641f3113ad9d48e4e",
+      "test-browser.mjs": "d253f6d5acf97d7633784571bdb24c257ffbcab9f08843eb5bdab082b7f7a85b",
+      "../wasi-packages/catalog.mjs": "bdcfa204aeaa989725d9cd652cac6934935abf78edde618211c7c0a4013a5476",
+      "../wasi-packages/store.mjs": "ff91c886ccd5b5156f4e48eb80a065532939a52d2bf8fa07df55868a9c9eb2a4",
+      "../wasi-packages/validation.mjs": "cc5fe895717560b4e0271568b7c0bf7f7d12682c95ae1a94fbbab2f23b81c01d",
+      "../wasi-preview1/console-host.mjs": "3b09877390ef9d60743fa2a3e26994ca96c24b43c10634406507059e25d94268",
+      "../wasi-packages/packages/hello-1.0.0.wutpkg.json": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+      "../wasi-packages/packages/hello-2.0.0.wutpkg.json": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec"
+    },
+    "repairPatches": [
+      "evidence/436-to-475.patch",
+      "evidence/475-to-604.patch"
+    ]
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 27381,
+      "sha256": "fce80e5a296c80cbbb3206c73a2e75ea9982a2ba7217ef2bfad4dc4eb0a6f3a4"
+    },
+    {
+      "path": "coordinator.mjs",
+      "bytes": 11083,
+      "sha256": "b0e5734b00baa0fe77a027c71e9f18c1a967428d4db1bbf3bf4790908a0d8cf9"
+    },
+    {
+      "path": "evidence/436-to-475.patch",
+      "bytes": 8142,
+      "sha256": "15be318a084d5466b0a52dd3b118397c3b47689792caddd56ca1fded01ad2120"
+    },
+    {
+      "path": "evidence/475-to-604.patch",
+      "bytes": 15891,
+      "sha256": "11c5551984c6aef626ac7283e9b465911c8f481b5c0eb22c626c32e1ea53b455"
+    },
+    {
+      "path": "evidence/browser-report.json",
+      "bytes": 717669,
+      "sha256": "ffd3f43e25a7bdb0d84981c60a188827e64f056951f944b0c125859684e7c5d4"
+    },
+    {
+      "path": "evidence/chromium-ui.png",
+      "bytes": 214674,
+      "sha256": "da483daf28b25a6f427c076ff0861f5e44f167cc8136390c9a9e4d6af268f23e"
+    },
+    {
+      "path": "evidence/initial-436-report.json",
+      "bytes": 612209,
+      "sha256": "b95963e22285c13204503ef3102c3145d11b11ccb1bb65f145563a645e44a22d"
+    },
+    {
+      "path": "evidence/peer-review-web-qa.json",
+      "bytes": 4731,
+      "sha256": "6fa2b35c82a05a0b1f120d9514e049313c33a5a6cc3114e0ad87bf6640be19fe"
+    },
+    {
+      "path": "evidence/transport-475-report.json",
+      "bytes": 638907,
+      "sha256": "ef7fb5a1794947c1341ad155911774ece13c3273cf67e8deb27336ca750d8407"
+    },
+    {
+      "path": "index.html",
+      "bytes": 2077,
+      "sha256": "c472ce1ddcecae3623f5a0d3781745ab1b0ca21ff8170fcb807e5d8ae1fbd903"
+    },
+    {
+      "path": "main.mjs",
+      "bytes": 12596,
+      "sha256": "405420dc46214758a3e2335818e12cf2c5c1fcda1162874a018e436789f07aef"
+    },
+    {
+      "path": "style.css",
+      "bytes": 1671,
+      "sha256": "c6983b2f56255a8b987b7df0d6c6541e8f85cb8b4e8cf3bdf6a3719aeb30dcd4"
+    },
+    {
+      "path": "test-browser.mjs",
+      "bytes": 39623,
+      "sha256": "d253f6d5acf97d7633784571bdb24c257ffbcab9f08843eb5bdab082b7f7a85b"
+    },
+    {
+      "path": "wasi-adapter.mjs",
+      "bytes": 5360,
+      "sha256": "1a86dc46e38bef3ce1d26ab02297cc4ee0754c961ba2c6fb5cbfe628aebb72fa"
+    },
+    {
+      "path": "wasi-worker.mjs",
+      "bytes": 2201,
+      "sha256": "5d0111da6c8b1b28992818ea3d7449c621ea8b88c383370641f3113ad9d48e4e"
+    }
+  ],
+  "unchangedPackageAndCASFiles": [
+    {
+      "path": "web/experiments/wasi-packages/README.md",
+      "bytes": 11260,
+      "sha256": "c36d3f50b93a2388623faac6317a86538e43b76098c964c34fb3bd3c511ecbd6"
+    },
+    {
+      "path": "web/experiments/wasi-packages/build-packages.mjs",
+      "bytes": 3508,
+      "sha256": "f5fbad04c1c306af52f725d2922a341382e1151830925d47472b5e76e61aa33b"
+    },
+    {
+      "path": "web/experiments/wasi-packages/catalog.mjs",
+      "bytes": 979,
+      "sha256": "bdcfa204aeaa989725d9cd652cac6934935abf78edde618211c7c0a4013a5476"
+    },
+    {
+      "path": "web/experiments/wasi-packages/evidence/browser-report.json",
+      "bytes": 24450,
+      "sha256": "44901afabe56437d398ec3b5266764fb022a54e50c763b26e1e7502bbbe68526"
+    },
+    {
+      "path": "web/experiments/wasi-packages/evidence/chromium-installed-package.png",
+      "bytes": 178103,
+      "sha256": "47534545956d4c17c69915755853c25374171067f46607749e83b3f1a086556a"
+    },
+    {
+      "path": "web/experiments/wasi-packages/evidence/host-report.json",
+      "bytes": 2374,
+      "sha256": "a47463a67107cc0f414adf769c8fc236d50b7eef259448e536fbdb0d93dbaf35"
+    },
+    {
+      "path": "web/experiments/wasi-packages/index.html",
+      "bytes": 2719,
+      "sha256": "305a5ac73958172b0ea2f3fb9445e3dae45324de157d88e7767cfcf721039880"
+    },
+    {
+      "path": "web/experiments/wasi-packages/main.mjs",
+      "bytes": 9714,
+      "sha256": "bef403d1d0bb60daf35f7a2d28ba6c3ac7ed2b10cd6c9163f8fd274fa1c84517"
+    },
+    {
+      "path": "web/experiments/wasi-packages/packages/hello-1.0.0.wutpkg.json",
+      "bytes": 647,
+      "sha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263"
+    },
+    {
+      "path": "web/experiments/wasi-packages/packages/hello-2.0.0.wutpkg.json",
+      "bytes": 651,
+      "sha256": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec"
+    },
+    {
+      "path": "web/experiments/wasi-packages/session.mjs",
+      "bytes": 2943,
+      "sha256": "5d66328925cdb3da8643071ab650d32c59ca55c27ebcd2abaf9c415fcb68869e"
+    },
+    {
+      "path": "web/experiments/wasi-packages/store.mjs",
+      "bytes": 7358,
+      "sha256": "ff91c886ccd5b5156f4e48eb80a065532939a52d2bf8fa07df55868a9c9eb2a4"
+    },
+    {
+      "path": "web/experiments/wasi-packages/style.css",
+      "bytes": 1586,
+      "sha256": "db2b15702c9aa29119f70ce6f57d1b08bc49eae86dce560dda3a99de3e98e5ed"
+    },
+    {
+      "path": "web/experiments/wasi-packages/test-browser.mjs",
+      "bytes": 21222,
+      "sha256": "4e6ae80f093a1750052435c13cd3ddfecfb692e38af63a5e48b116b83068bf1e"
+    },
+    {
+      "path": "web/experiments/wasi-packages/test-host.mjs",
+      "bytes": 8897,
+      "sha256": "82c1a147b4d02e94b06127a24582ba812e984701a7b123dd5f5e66169dac6b3a"
+    },
+    {
+      "path": "web/experiments/wasi-packages/validation.mjs",
+      "bytes": 4739,
+      "sha256": "cc5fe895717560b4e0271568b7c0bf7f7d12682c95ae1a94fbbab2f23b81c01d"
+    },
+    {
+      "path": "web/experiments/wasi-packages/worker.mjs",
+      "bytes": 1698,
+      "sha256": "50039c143876868383ca9d622e0a0ef9ce90d900c78aa309a4255eb8a09ab14e"
+    },
+    {
+      "path": "web/experiments/wasi-packages/evidence/manifest.json",
+      "bytes": 3370,
+      "sha256": "76dc3672b77393f4f4ee5df1950ed546405dc8e4fd9e106481f361753da1d7c6"
+    },
+    {
+      "path": "web/experiments/wasi-packages/CONCURRENCY_TESTS.md",
+      "bytes": 6054,
+      "sha256": "be477549f3044d610a9423ef8ba237f5dc0151dc22e1724e3b784f6ab37ce3d4"
+    },
+    {
+      "path": "web/experiments/wasi-packages/test-concurrency.mjs",
+      "bytes": 18148,
+      "sha256": "64399577db9ae4272f3e8144fd0934ec5cac5c8bcc3c0f00213b7088212c0f75"
+    },
+    {
+      "path": "web/experiments/wasi-packages/evidence/concurrency-report.json",
+      "bytes": 292539,
+      "sha256": "de8b5c01c0c3d1d873a04e98d0c7dc4997b59d8741f63128d40eb93eee7bcc23"
+    },
+    {
+      "path": "web/experiments/wasi-packages/evidence/concurrency-manifest.json",
+      "bytes": 1701,
+      "sha256": "dd30e86d41d36292cb7100b97e26935265276f0aac27679df692996286ceab63"
+    }
+  ],
+  "unchangedConsoleHost": {
+    "path": "web/experiments/wasi-preview1/console-host.mjs",
+    "sha256": "3b09877390ef9d60743fa2a3e26994ca96c24b43c10634406507059e25d94268"
+  },
+  "evidence": {
+    "first": {
+      "assertions": 436,
+      "path": "evidence/initial-436-report.json"
+    },
+    "afterNativeTransportGuard": {
+      "assertions": 475,
+      "path": "evidence/transport-475-report.json"
+    },
+    "final": {
+      "assertions": 604,
+      "perEngine": 197,
+      "sourceChecks": 13,
+      "path": "evidence/browser-report.json"
+    },
+    "engines": [
+      "Chromium 151.0.7922.34",
+      "Firefox 153.0",
+      "Linux WPE WebKit 26.5"
+    ],
+    "nativeWorkerObjectsPerEngine": 22,
+    "nativeTerminateCallsPerObject": 1,
+    "completedOwnedProgramsPerEngine": 16,
+    "syntheticAdapterContractFixturesPerEngine": 3,
+    "physicalIOS": "Not Tested",
+    "continuousBackgroundComputation": "Not Tested",
+    "processIsolation": "Not Supported",
+    "OSPriorityControl": "Not Supported",
+    "existingHost55Browser251CAS222": "Prior receipts and sources unchanged; not rerun by this checkpoint"
+  },
+  "independentPeerReview": {
+    "path": "evidence/peer-review-web-qa.json",
+    "sha256": "6fa2b35c82a05a0b1f120d9514e049313c33a5a6cc3114e0ad87bf6640be19fe",
+    "scope": "Read-only review of final source and existing actual 604 receipt; no additional test run."
+  }
+}

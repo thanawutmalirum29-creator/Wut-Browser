@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "kind": "wut-owned-wasi-package",
+  "id": "wut.owned.hello",
+  "version": "1.0.0",
+  "license": "MIT",
+  "abi": "wasi-preview1-console-v1",
+  "capabilities": [
+    "stdout",
+    "stderr",
+    "exit"
+  ],
+  "module": {
+    "encoding": "base64",
+    "byteLength": 191,
+    "sha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+    "base64": "AGFzbQEAAAABEANgBH9/f38Bf2ABfwBgAAACRgIWd2FzaV9zbmFwc2hvdF9wcmV2aWV3MQhmZF93cml0ZQAAFndhc2lfc25hcHNob3RfcHJldmlldzEJcHJvY19leGl0AAEDAgECBQQBAQEBBxMCBm1lbW9yeQIABl9zdGFydAACChABDgBBAUEAQQFBCBAAEAELCyoCAEEACwgQAAAAFwAAAABBEAsXV3V0IG93bmVkIFdBU0kgcHJvZ3JhbQo="
+  }
+}

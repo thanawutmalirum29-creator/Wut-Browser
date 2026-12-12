@@ -1,0 +1,157 @@
+--- a/coordinator.mjs
++++ b/coordinator.mjs
+@@ -5,7 +5,7 @@
+ 
+ /** Generic in-memory coordinator. Adapters own capability checks and real work. */
+ export class RuntimeCoordinator {
+-  #adapter; #records = new Map(); #queue = []; #preparing = 0; #listeners = new Set(); #scheduled = false; #disposed = false; #documentVisible = true; #events = []; #sequence = 0;
++  #adapter; #records = new Map(); #queue = []; #preparing = 0; #listeners = new Set(); #scheduled = false; #disposed = false; #documentVisible = true; #events = []; #sequence = 0; #cleanupResults = new WeakMap(); #cleanupFailures = [];
+   constructor({ adapter, maxPreparing = 2, maxQueued = 8, maxInstances = 32, prepareTimeoutMs = 15000 } = {}) {
+     if (!adapter || typeof adapter.normalizeSpec !== 'function' || typeof adapter.prepare !== 'function') throw new Error('invalid-runtime-adapter');
+     this.#adapter = adapter;
+@@ -21,32 +21,57 @@
+     if (this.#events.length > 256) this.#events.shift(); this.#notify();
+   }
+   #current(record, generation) { return !this.#disposed && this.#records.get(record.id) === record && record.generation === generation && record.state !== 'STOPPED' && record.state !== 'FAILED'; }
++  #closeHandle(record, generation, handle) {
++    if (handle == null) return null;
++    const object = typeof handle === 'object' || typeof handle === 'function';
++    if (object && this.#cleanupResults.has(handle)) return this.#cleanupResults.get(handle).error;
++    const result = { error: null };
++    try {
++      const close = handle.close; if (typeof close !== 'function') return null;
++      if (object) this.#cleanupResults.set(handle, result);
++      close.call(handle);
++    } catch (error) {
++      result.error = String(error?.message ?? 'runtime-cleanup-failed').slice(0, 160);
++      if (object) this.#cleanupResults.set(handle, result);
++      this.#cleanupFailures.push({ id: record.id, generation, error: result.error, atMs: performance.now() });
++      if (this.#cleanupFailures.length > 64) this.#cleanupFailures.shift();
++      // Unsupported/malformed adapters cannot make an unconfirmed cleanup look
++      // like a successful stop. Never overwrite a newer active generation.
++      if (record.generation === generation || record.state === 'STOPPED' || record.state === 'FAILED') {
++        record.cleanupError = result.error;
++        if (record.state === 'STOPPED') { record.error = 'runtime-cleanup-unconfirmed'; this.#change(record, 'FAILED', record.error); }
++      }
++      this.#notify();
++    }
++    return result.error;
++  }
+   #admit() { this.#live(); if (this.#queue.length >= this.limits.maxQueued) throw new Error('preparation-queue-full'); }
+   create(spec) {
+     this.#live(); if (this.#records.size >= this.limits.maxInstances) throw new Error('instance-list-full');
+     const normalized = Object.freeze({ ...this.#adapter.normalizeSpec(spec) }), id = crypto.randomUUID();
+-    const record = { id, spec: normalized, state: null, generation: 0, attempt: 0, visible: true, reason: null, error: null, result: null, worker: null, controller: null, handle: null };
++    const record = { id, spec: normalized, state: null, generation: 0, attempt: 0, visible: true, reason: null, error: null, cleanupError: null, result: null, worker: null, controller: null, handle: null };
+     this.#records.set(id, record); this.#change(record, 'CREATED'); return id;
+   }
+   enqueue(id) { const record = this.#record(id); if (record.state !== 'CREATED') throw new Error('instance-not-created'); this.#admit(); this.#queueRecord(record); return this.get(id); }
+   #queueRecord(record) { record.generation++; record.attempt++; record.error = null; record.result = null; record.worker = null; this.#queue.push({ id: record.id, generation: record.generation }); this.#change(record, 'QUEUED'); this.#schedule(); }
+   recover(id) {
+-    const record = this.#record(id); if (record.state !== 'FAILED') throw new Error('instance-not-failed'); this.#admit();
++    const record = this.#record(id); if (record.state !== 'FAILED') throw new Error('instance-not-failed'); if (record.cleanupError) throw new Error('previous-cleanup-unconfirmed'); this.#admit();
+     this.#change(record, 'RECOVERING', 'explicit-user-recovery'); this.#queueRecord(record); return this.get(id);
+   }
+   close(id) {
+     const record = this.#record(id); if (record.state === 'STOPPED') return this.get(id);
+     record.generation++; this.#queue = this.#queue.filter(item => item.id !== id);
+-    record.controller?.abort(); record.handle?.close(); record.handle = null;
++    record.controller?.abort(); this.#closeHandle(record, record.generation, record.handle); record.handle = null;
++    if (record.cleanupError) { record.error = 'runtime-cleanup-unconfirmed'; this.#change(record, 'FAILED', record.error); this.#schedule(); return this.get(id); }
+     this.#change(record, 'STOPPED', 'explicit-user-close'); this.#schedule(); return this.get(id);
+   }
+-  forget(id) { const record = this.#record(id); if (record.state !== 'STOPPED' && record.state !== 'FAILED') throw new Error('instance-still-active'); this.#records.delete(id); this.#notify(); }
++  forget(id) { const record = this.#record(id); if (record.state !== 'STOPPED' && record.state !== 'FAILED') throw new Error('instance-still-active'); if (record.cleanupError) throw new Error('previous-cleanup-unconfirmed'); this.#records.delete(id); this.#notify(); }
+   setVisible(id, value) { const record = this.#record(id); if (typeof value !== 'boolean') throw new Error('invalid-visibility'); record.visible = value; if (running(record.state)) this.#change(record, value && this.#documentVisible ? 'RUNNING_VISIBLE' : 'RUNNING_BACKGROUND', 'view-visibility'); else this.#notify(); }
+   setDocumentVisible(value) { if (typeof value !== 'boolean') throw new Error('invalid-visibility'); this.#documentVisible = value; for (const record of this.#records.values()) if (running(record.state)) this.#change(record, value && record.visible ? 'RUNNING_VISIBLE' : 'RUNNING_BACKGROUND', 'document-visibility'); }
+   suspend(id) { this.#record(id); throw new Error('runtime-suspension-unsupported'); }
+   subscribe(listener) { if (typeof listener !== 'function') throw new Error('invalid-observer'); this.#listeners.add(listener); return () => this.#listeners.delete(listener); }
+   get(id) { const { controller, handle, ...value } = this.#record(id); return Object.freeze(copy(value)); }
+-  snapshot() { return Object.freeze({ disposed: this.#disposed, limits: this.limits, preparing: this.#preparing, queued: this.#queue.length, running: [...this.#records.values()].filter(record => running(record.state)).length, instances: [...this.#records.keys()].map(id => this.get(id)), events: this.#events.map(value => ({ ...value })) }); }
++  snapshot() { return Object.freeze({ disposed: this.#disposed, limits: this.limits, preparing: this.#preparing, queued: this.#queue.length, running: [...this.#records.values()].filter(record => running(record.state)).length, instances: [...this.#records.keys()].map(id => this.get(id)), events: this.#events.map(value => ({ ...value })), cleanupFailures: this.#cleanupFailures.map(value => ({ ...value })) }); }
+   #schedule() { if (this.#scheduled || this.#disposed) return; this.#scheduled = true; queueMicrotask(() => { this.#scheduled = false; this.#pump(); }); }
+   #pump() {
+     while (!this.#disposed && this.#preparing < this.limits.maxPreparing && this.#queue.length) {
+@@ -65,14 +90,14 @@
+     const preparation = Promise.resolve().then(() => this.#adapter.prepare(record.spec, { signal: controller.signal }));
+     // An adapter that delivers a handle after cancellation cannot resurrect an
+     // old generation or leave that late handle alive.
+-    void preparation.then(value => { if (!accepted && (!this.#current(record, generation) || controller.signal.aborted)) value?.close?.(); }, () => {});
++    void preparation.then(value => { if (!accepted && (!this.#current(record, generation) || controller.signal.aborted)) this.#closeHandle(record, generation, value); }, () => {});
+     try {
+       handle = await Promise.race([preparation, interrupted]); accepted = true;
+-      if (!this.#current(record, generation) || controller.signal.aborted) { handle?.close?.(); return; }
++      if (!this.#current(record, generation) || controller.signal.aborted) { this.#closeHandle(record, generation, handle); return; }
+       if (!handle || typeof handle.start !== 'function' || typeof handle.close !== 'function' || !handle.finished?.then) throw new Error('invalid-prepared-handle');
+       record.handle = handle;
+       const started = await Promise.race([handle.start(), interrupted]);
+-      if (!this.#current(record, generation) || controller.signal.aborted) { handle.close(); return; }
++      if (!this.#current(record, generation) || controller.signal.aborted) { this.#closeHandle(record, generation, handle); return; }
+       record.worker = copy(started); this.#change(record, record.visible && this.#documentVisible ? 'RUNNING_VISIBLE' : 'RUNNING_BACKGROUND', 'actual-worker-started');
+       void handle.finished.then(result => {
+         if (!this.#current(record, generation)) return;
+@@ -81,9 +106,9 @@
+         else if (result?.status === 'cancelled') this.#change(record, 'STOPPED', 'command-cancelled');
+         else this.#fail(record, generation, result?.error ?? 'runtime-command-failed');
+       }, error => this.#fail(record, generation, error?.message ?? 'runtime-result-failed'));
+-    } catch (error) { handle?.close?.(); this.#fail(record, generation, error?.message ?? 'runtime-preparation-failed'); }
++    } catch (error) { this.#closeHandle(record, generation, handle); this.#fail(record, generation, error?.message ?? 'runtime-preparation-failed'); }
+     finally { clearTimeout(timer); if (record.controller === controller) record.controller = null; this.#preparing--; this.#notify(); this.#schedule(); }
+   }
+-  #fail(record, generation, code) { if (!this.#current(record, generation)) return; record.handle?.close(); record.handle = null; record.error = String(code).slice(0, 160); this.#change(record, 'FAILED', record.error); }
++  #fail(record, generation, code) { if (!this.#current(record, generation)) return; this.#closeHandle(record, generation, record.handle); record.handle = null; record.error = String(code).slice(0, 160); this.#change(record, 'FAILED', record.error); }
+   dispose() { if (this.#disposed) return; for (const id of this.#records.keys()) this.close(id); this.#disposed = true; this.#listeners.clear(); }
+ }
+--- a/test-browser.mjs
++++ b/test-browser.mjs
+@@ -246,6 +246,50 @@
+       eq(transportNative.workers[0].received, [], 'serialization failure cannot execute the owned program');
+       entry.cases.push({ name: 'native-initial-postmessage-datacloneerror', testOnlyInputInjection: true, normalOwnedBytesCauseClaim: false, final: transport, native: transportNative });
+ 
++      // These are deliberately unsupported adapter-contract fixtures, not real
++      // native Worker failures. Each positive sibling still uses the real adapter.
++      for (const fixture of ['non-callable-close', 'throwing-cleanup', 'late-throwing-cleanup']) {
++        await reset(page, { maxPreparing: 1, maxQueued: 2 });
++        await page.evaluate(async fixture => {
++          const { RuntimeCoordinator } = await import('./coordinator.mjs'); window.__coordinator.dispose();
++          const real = window.__adapter; let ordinal = 0, release; const gate = new Promise(done => { release = done; });
++          window.__contract = { fixture, entered: false, cleanupCalls: 0, startCalls: 0, release };
++          window.__coordinator = new RuntimeCoordinator({ maxPreparing: 1, maxQueued: 2, adapter: { id: real.id, normalizeSpec: value => real.normalizeSpec(value), async prepare(spec, options) {
++            if (ordinal++ > 0) return real.prepare(spec, options);
++            window.__contract.entered = true;
++            if (fixture === 'non-callable-close') return { close: true };
++            const handle = { finished: new Promise(() => {}), start() { window.__contract.startCalls++; return Promise.reject(new Error('fixture-start-rejected')); }, close() { window.__contract.cleanupCalls++; throw new Error('fixture-cleanup-threw'); } };
++            if (fixture === 'late-throwing-cleanup') await gate;
++            return handle;
++          } } });
++        }, fixture);
++        await create(page, 2, 2);
++        if (fixture === 'late-throwing-cleanup') {
++          await page.waitForFunction(() => window.__contract.entered); await page.evaluate(() => window.__coordinator.close(window.__ids[0])); await settled(page);
++          eq((await snapshot(page)).instances[0].state, 'STOPPED', 'late-contract generation closed before its unsupported handle arrived');
++          await page.evaluate(() => window.__contract.release()); await page.waitForFunction(() => window.__coordinator.snapshot().cleanupFailures.length === 1);
++        }
++        await settled(page);
++        const contract = await snapshot(page), contractNative = await probe(page), calls = await page.evaluate(() => ({ cleanup: window.__contract.cleanupCalls, start: window.__contract.startCalls }));
++        eq(contract.instances[0].state, 'FAILED', 'unsupported adapter handle cannot be reported as successfully stopped: ' + fixture);
++        eq(contract.instances[0].error, fixture === 'non-callable-close' ? 'invalid-prepared-handle' : fixture === 'throwing-cleanup' ? 'fixture-start-rejected' : 'runtime-cleanup-unconfirmed', 'specific contract failure preserved: ' + fixture);
++        eq([contract.preparing, contract.queued, contract.running], [0, 0, 0], 'unsupported handle does not leak a preparation slot: ' + fixture);
++        receipt(contract.instances[1].result, TRUSTED_PACKAGES[0], 'actual sibling after contract fixture ' + fixture);
++        eq(contractNative.workers.length, 1, 'unsupported fixture has no fabricated native Worker; sibling is real: ' + fixture);
++        eq(contractNative.workers[0].terminateCalls, 1, 'actual sibling terminates once after contract fixture: ' + fixture);
++        if (fixture === 'non-callable-close') { eq(calls, { cleanup: 0, start: 0 }, 'non-callable close never invoked'); eq(contract.cleanupFailures, [], 'invalid shape is reported without inventing a callable cleanup failure'); }
++        else {
++          eq(calls, { cleanup: 1, start: fixture === 'throwing-cleanup' ? 1 : 0 }, 'throwing cleanup is attempted once, including late delivery');
++          eq(contract.instances[0].cleanupError, 'fixture-cleanup-threw', 'unconfirmed cleanup remains visible');
++          eq(contract.cleanupFailures.map(value => ({ id: value.id, generation: value.generation, error: value.error })), [{ id: contract.instances[0].id, generation: 1, error: 'fixture-cleanup-threw' }], 'bounded cleanup diagnostic is bound to original generation');
++          const rejectedRecovery = await page.evaluate(() => { try { window.__coordinator.recover(window.__ids[0]); } catch (error) { return error.message; } });
++          eq(rejectedRecovery, 'previous-cleanup-unconfirmed', 'do not create another runtime after unknown adapter cleanup failed');
++          await page.evaluate(() => window.__coordinator.close(window.__ids[0]));
++          eq((await snapshot(page)).instances[0].state, 'FAILED', 'repeating close cannot falsely confirm unsupported cleanup');
++        }
++        entry.cases.push({ name: 'adapter-contract-' + fixture, syntheticAdapterFixture: true, nativeWorkerFailureClaim: false, final: contract, calls, native: contractNative });
++      }
++
+       await reset(page, { maxPreparing: 1, maxQueued: 2, prepareTimeoutMs: 2000 }); holdNextWorkers = 1;
+       await create(page, 2, 2); await waitServer(() => held.length === 1); await settled(page);
+       const timeout = await snapshot(page), timeoutNative = await probe(page);

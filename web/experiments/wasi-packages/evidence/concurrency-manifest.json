@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "scope": "Supplemental test-only actual concurrent IndexedDB writer qualification; no product code/deployment changes",
+  "baseLocalCommit": "865b177e0f143043169cd41ce84e40359ed3aa33",
+  "basePublishedCommit": "7e5cc2f9e7442045934c6190c05cebd1b596cdef",
+  "baseTree": "d3f69aac9344e236cf0cb938753c8e607f6acc98",
+  "original18FilesRemainByteIdentical": true,
+  "originalManifestSha256": "76dc3672b77393f4f4ee5df1950ed546405dc8e4fd9e106481f361753da1d7c6",
+  "preservedReports": [
+    {
+      "path": "evidence/host-report.json",
+      "sha256": "a47463a67107cc0f414adf769c8fc236d50b7eef259448e536fbdb0d93dbaf35",
+      "assertions": 55,
+      "exactSourceBindingsRechecked": true
+    },
+    {
+      "path": "evidence/browser-report.json",
+      "sha256": "44901afabe56437d398ec3b5266764fb022a54e50c763b26e1e7502bbbe68526",
+      "assertions": 251,
+      "exactSourceBindingsRechecked": true
+    }
+  ],
+  "result": {
+    "status": "passed",
+    "assertions": 222,
+    "perEngine": 71,
+    "sharedSourceBindings": 9,
+    "cases": [
+      "stale-install",
+      "simultaneous-install",
+      "stale-rollback"
+    ],
+    "physicalIOS": "Not Tested",
+    "noExtraProductionTests": true
+  },
+  "files": [
+    {
+      "path": "CONCURRENCY_TESTS.md",
+      "bytes": 6054,
+      "sha256": "be477549f3044d610a9423ef8ba237f5dc0151dc22e1724e3b784f6ab37ce3d4"
+    },
+    {
+      "path": "test-concurrency.mjs",
+      "bytes": 18148,
+      "sha256": "64399577db9ae4272f3e8144fd0934ec5cac5c8bcc3c0f00213b7088212c0f75"
+    },
+    {
+      "path": "evidence/concurrency-report.json",
+      "bytes": 292539,
+      "sha256": "de8b5c01c0c3d1d873a04e98d0c7dc4997b59d8741f63128d40eb93eee7bcc23"
+    }
+  ]
+}

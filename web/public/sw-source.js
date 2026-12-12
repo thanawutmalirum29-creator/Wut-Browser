@@ -8,6 +8,16 @@ const appEntry = new URL(SHELL.base, self.location.origin).href;
 const labEntry = new URL(SHELL.base + 'lab/', self.location.origin).href;
 const diagnosticsEntry = new URL(SHELL.base + 'diagnostics/', self.location.origin).href;
 const runtimeEntry = new URL(SHELL.base + 'runtime/', self.location.origin).href;
+const localRuntimePrefix = SHELL.base + 'local-runtime/';
+function localRuntimeEntry(pathname) {
+  if (!pathname.startsWith(localRuntimePrefix)) return null;
+  const relative = pathname.slice(localRuntimePrefix.length);
+  const match = /^([a-f0-9]{24})\/runtime-library(?:\/(?:index\.html)?)?$/.exec(relative);
+  return match ? new URL(localRuntimePrefix + match[1] + '/runtime-library/', self.location.origin).href : null;
+}
+function localRuntimeAsset(pathname) {
+  return pathname.startsWith(localRuntimePrefix) && /^[a-f0-9]{24}\/(?:runtime-library|runtime-coordinator|wasi-packages|wasi-preview1)\/(?:[a-z0-9-]+\/)*[a-z0-9.-]+\.(?:mjs|css|json)$/.test(pathname.slice(localRuntimePrefix.length));
+}
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -67,13 +77,14 @@ self.addEventListener('fetch', event => {
     else if ([SHELL.base + 'lab/', SHELL.base + 'lab', SHELL.base + 'lab/index.html'].includes(url.pathname)) key = labEntry;
     else if ([SHELL.base + 'diagnostics/', SHELL.base + 'diagnostics', SHELL.base + 'diagnostics/index.html'].includes(url.pathname)) key = diagnosticsEntry;
     else if ([SHELL.base + 'runtime/', SHELL.base + 'runtime', SHELL.base + 'runtime/index.html'].includes(url.pathname)) key = runtimeEntry;
-    else return;
+    else { key = localRuntimeEntry(url.pathname); if (!key) return; }
   } else if (url.search) return;
   if (urls.has(key)) {
     event.respondWith(caches.match(key, { cacheName: CACHE }).then(response => response || fetch(request)));
-  } else if (url.pathname.startsWith(SHELL.base + 'assets/') && /-[A-Za-z0-9_-]{6,}\.(?:js|css|woff2?|svg|png|webp)$/.test(url.pathname)) {
-    // Only an exact file in an earlier owned manifest may be served from an older shell cache.
-    event.respondWith(olderAsset(url.href).then(response => response || fetch(request)));
+  } else if ((url.pathname.startsWith(SHELL.base + 'assets/') && /-[A-Za-z0-9_-]{6,}\.(?:js|css|woff2?|svg|png|webp)$/.test(url.pathname)) || localRuntimeAsset(url.pathname) || (request.mode === 'navigate' && localRuntimeEntry(url.pathname))) {
+    // Versioned files are served only when an earlier owned manifest names the exact URL.
+    // This preserves an already-open Lab's module/Worker version after a manual update.
+    event.respondWith(olderAsset(key).then(response => response || fetch(request)));
   }
   // External pages, cookies, arbitrary same-origin routes and user data are never cached here.
 });

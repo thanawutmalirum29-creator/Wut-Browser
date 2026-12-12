@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "targetBranch": "feature/web-long-run-60m-ci",
+  "expectedPublishedParent": "a34cd3ca6f1c3502fc43be5ec3071bf4b0ef7dbf",
+  "expectedParentTree": "2ee50458c026c7eccda4b84d21c34a3ac910f388",
+  "reviewedLocalCommit": "d2e528d795e28c631214d52605f602f3384198ad",
+  "reviewedLocalTree": "c4e9442fb912a2cee14153905acf072aff5e9680",
+  "files": [
+    {
+      "path": ".github/workflows/web-runtime-soak.yml",
+      "bytes": 2840,
+      "sha256": "94183636d58b30f82fdf724b2a66069013dad005adddf706c41edfd763a0da1f",
+      "gitBlob": "7e120e239abd6d9292cc7edff7456a3c62787723",
+      "expectedPreviousBlob": "2cd9303cbf7216518758845b2c4519b033ea9e4e",
+      "stagedFile": "/workspace/shared/wut-long-run-60m-d2e528d/files/.github/workflows/web-runtime-soak.yml"
+    },
+    {
+      "path": "web/docs/LONG_DURATION_60M.md",
+      "bytes": 1928,
+      "sha256": "5b0c62546fb2f69067ea63f852ada186397bbd8aa5bae19ece7ba1b1ccf6d60b",
+      "gitBlob": "516ea2cbd0681326879da193d8741892f1e17907",
+      "expectedPreviousBlob": null,
+      "stagedFile": "/workspace/shared/wut-long-run-60m-d2e528d/files/web/docs/LONG_DURATION_60M.md"
+    }
+  ],
+  "fileCount": 2,
+  "scope": "Separate actual 60-minute run of unchanged b8 product and unchanged validated harness. Active 120-minute run untouched. No passing duration result yet.",
+  "publicationSequence": "Branch from exact published parent; doc first with [skip ci], workflow last without skip."
+}

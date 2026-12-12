@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "status": "source-and-publication-plan-review-passed-not-ci-result",
+  "reviewedCommit": "df134efc9f2d269e36c900ff8a9abb070bc4eb35",
+  "reviewedParent": "5022a6de32f32f63c0d96a012b3c4cd03526c795",
+  "expectedRemoteBase": "7869bddfebb3c25e3c39edc1143e8ec656f089a9",
+  "expectedRemoteBaseTree": "6c97b727bec1763061f6c3172814b3912fd147a8",
+  "targetBranch": "feature/web-local-runtime-lab",
+  "sourceFilesRead": [
+    {
+      "path": ".github/workflows/web.yml",
+      "bytes": 11689,
+      "sha256": "77a2221a5a626fa03da2dd5aefe9444476a1dced4e6f55545106f9e331d5f205"
+    },
+    {
+      "path": ".github/workflows/web-experiments.yml",
+      "bytes": 5835,
+      "sha256": "dff19714282794b52fe2a19a87c99f01f08134a3a6d2b3ff5a6ecd2fd805ee2f"
+    },
+    {
+      "path": "web/package.json",
+      "bytes": 1666,
+      "sha256": "21ec7846d74c00d19b3dbd4dcc074aaafab0df9d29c1ea564e66a446059b42af"
+    },
+    {
+      "path": "web/scripts/local-runtime-files.mjs",
+      "bytes": 1650,
+      "sha256": "984f2024f892930792f1c530b32ddc1d019926f931dad0ae309e0d0fdeed8703"
+    },
+    {
+      "path": "web/scripts/build-local-runtime.mjs",
+      "bytes": 1233,
+      "sha256": "177788c8590c6b5be62c488475ae767999d65828eeffc03604e0dea72ac85101"
+    },
+    {
+      "path": "web/scripts/prepare-runtime-lab-baseline.py",
+      "bytes": 3991,
+      "sha256": "67a07fac88d442d9a38bbcfbf3cd289a6ab4701198e0414c56bd5a8d33a65096"
+    },
+    {
+      "path": "web/src/main.ts",
+      "bytes": 43771,
+      "sha256": "5034d3c11db47b03f4510bc62dde44abb31dc90d1d1d76a5fced626398f7a81c"
+    },
+    {
+      "path": "web/src/i18n.ts",
+      "bytes": 35874,
+      "sha256": "0635361b11df45c82d1df6390c26d800aa6856c7f9f603c2a7b7d1ed6f1515c2"
+    },
+    {
+      "path": "web/public/sw-source.js",
+      "bytes": 5299,
+      "sha256": "7f8c3a67cac2452330bd551a4058b95f354678ef7c2114f1af628750a07749b5"
+    },
+    {
+      "path": "web/scripts/build-shell.mjs",
+      "bytes": 3424,
+      "sha256": "0d640452e6a93321602c0fb3b60233e4fa9e98a8d8232ad7799abccf085a6357"
+    },
+    {
+      "path": "web/vite.config.ts",
+      "bytes": 1643,
+      "sha256": "ad8d4b853da9c3961406b958cf45391e5e51506d2ff423f0883509de42cd1149"
+    }
+  ],
+  "workflowMatrix": {
+    "web": 5,
+    "prototype": 4,
+    "total": 9,
+    "webOwnedEngineLanes": [
+      "chromium",
+      "firefox",
+      "webkit"
+    ],
+    "prototypeEngineLanes": [
+      "chromium",
+      "firefox",
+      "webkit"
+    ],
+    "prototypeHostSuites": 2,
+    "prototypeBrowserSuitesPerEngine": 5,
+    "capabilityPrototypeIncluded": false
+  },
+  "checks": [
+    "Both workflows match the Lab push branch and their own file path; upload both as one final commit without skip marker.",
+    "All prerequisite files first in reviewed explicit batches with [skip ci]; verify staged paths before the workflow trigger.",
+    "Each first checkout uses the event SHA; pinned previous baselines use separate paths. Both workflow artifact names bind github.sha.",
+    "Read-only contents, persist-credentials false, separate concurrency groups, cancel-in-progress false, bash defaults and always-on evidence uploads.",
+    "Actual releasedb8 migration archive is pinned by exact size/SHA before38-entry CRC/path-safe extraction; no baseline reconstruction claimed.",
+    "Only16 explicitly listed owned dependency files enter the built Lab closure, with exact byte hashes; tests/evidence/unrelated probes stay out.",
+    "Old versioned assets are served from prior cache only when a prior owned manifest lists the exact key.",
+    "Initial-load failure shows explicit manual retry for the failed Lab frame; ready frames and other retained views are not automatically reloaded.",
+    "Static analysis only; no product/test/workflow edit, dependency install or browser test executed by this review."
+  ],
+  "publicationGate": [
+    "Wait for root-reviewed final allowlist; no upload from this review alone.",
+    "Create absent target branch from exact current remote7869bdd, preserving concurrent changes if any.",
+    "Verify complete remote tree, all explicit blobs/sizes/modes and parent chain before treating source publication as exact.",
+    "Observe both workflow runs on the same final head, then qualify actual9jobs and original artifacts; a source review is not a CI pass."
+  ],
+  "limitations": [
+    "Physical iOS/Safari/PWA, external cookies/gameplay, arbitraryAPK/Roblox/fullWASI and GPU capability are not qualified by this review.",
+    "Sandbox permits scripts and same-origin for owned trusted code; it is not an isolation boundary for arbitrary third-party code.",
+    "Untracked web/node_modules observed and must remain outside publication allowlist."
+  ]
+}

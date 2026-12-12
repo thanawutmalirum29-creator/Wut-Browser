@@ -1,9 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
+import { localRuntimeSnapshot } from './scripts/local-runtime-files.mjs';
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
 const base = process.env.WUT_WEB_BASE || '/';
 if (!/^\/(?:[A-Za-z0-9_-]+\/)*$/.test(base)) throw new Error('WUT_WEB_BASE must be an absolute directory path ending in /.');
+const localRuntime = localRuntimeSnapshot();
 const headers = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'no-referrer',
@@ -13,7 +15,7 @@ const headers = {
 };
 export default defineConfig({
   base,
-  define: { __APP_VERSION__: JSON.stringify(pkg.version) },
+  define: { __APP_VERSION__: JSON.stringify(pkg.version), __LOCAL_RUNTIME_LAB_PATH__: JSON.stringify(base + localRuntime.entry) },
   build: { target: ['chrome109', 'firefox115', 'safari16.4'], sourcemap: false, assetsInlineLimit: 0,
     rollupOptions: { input: { main: new URL('./index.html', import.meta.url).pathname,
       diagnostics: new URL('./diagnostics/index.html', import.meta.url).pathname,

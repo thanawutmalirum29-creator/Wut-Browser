@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "started": "2026-12-12T19:46:52.713Z",
+  "sourceHashes": {
+    "catalog.mjs": "bdcfa204aeaa989725d9cd652cac6934935abf78edde618211c7c0a4013a5476",
+    "validation.mjs": "cc5fe895717560b4e0271568b7c0bf7f7d12682c95ae1a94fbbab2f23b81c01d",
+    "store.mjs": "ff91c886ccd5b5156f4e48eb80a065532939a52d2bf8fa07df55868a9c9eb2a4",
+    "session.mjs": "5d66328925cdb3da8643071ab650d32c59ca55c27ebcd2abaf9c415fcb68869e",
+    "worker.mjs": "50039c143876868383ca9d622e0a0ef9ce90d900c78aa309a4255eb8a09ab14e",
+    "build-packages.mjs": "f5fbad04c1c306af52f725d2922a341382e1151830925d47472b5e76e61aa33b",
+    "test-host.mjs": "82c1a147b4d02e94b06127a24582ba812e984701a7b123dd5f5e66169dac6b3a",
+    "../wasi-preview1/console-host.mjs": "3b09877390ef9d60743fa2a3e26994ca96c24b43c10634406507059e25d94268",
+    "packages/hello-1.0.0.wutpkg.json": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+    "packages/hello-2.0.0.wutpkg.json": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec"
+  },
+  "cases": [
+    {
+      "name": "two exact catalog packages really call the restricted host",
+      "status": "passed",
+      "assertions": 27
+    },
+    {
+      "name": "malformed, unknown, modified and excessive packages are rejected",
+      "status": "passed",
+      "assertions": 15
+    },
+    {
+      "name": "local import and app data boundaries remain explicit",
+      "status": "passed",
+      "assertions": 10
+    },
+    {
+      "name": "validation owns bytes across asynchronous work",
+      "status": "passed",
+      "assertions": 2
+    }
+  ],
+  "packages": [
+    {
+      "version": "1.0.0",
+      "packageSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+      "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+      "stdout": "Wut owned WASI program\n",
+      "exitCode": 0
+    },
+    {
+      "version": "2.0.0",
+      "packageSha256": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec",
+      "moduleSha256": "b43f87b7f42256de76bf4c241415d6a18e0c1e80986f57872622677d479c68d1",
+      "stdout": "Wut owned WASI program v2\n",
+      "exitCode": 0
+    }
+  ],
+  "scope": "Actual package validation and owned WASM execution in Node; no IndexedDB or browser persistence claim.",
+  "assertions": 55,
+  "finished": "2026-12-12T19:46:52.727Z"
+}

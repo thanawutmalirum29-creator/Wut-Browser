@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Wut · Owned runtime coordinator experiment</title><link rel="stylesheet" href="./style.css"></head>
+<body><main><header><p class="eyebrow">WUT · EXPERIMENT</p><label><span data-i18n="language">ภาษา</span> <select id="language"><option value="th">ไทย</option><option value="en">English</option></select></label></header>
+<h1 data-i18n="title">คิวคำสั่ง Runtime ในเครื่อง</h1><p data-i18n="scope"></p><p class="notice" data-i18n="limits"></p><p id="support" role="status"></p>
+<section><h2 data-i18n="library"></h2><p><span data-i18n="active"></span>: <output id="active-version">—</output></p><div class="controls"><button id="install-v1" data-i18n="install1" disabled></button><button id="install-v2" data-i18n="install2" disabled></button><button id="refresh" data-i18n="refresh" disabled></button></div>
+<p data-i18n="packageScope"></p><button id="cancel-install" data-i18n="cancelInstall" disabled></button><p id="status" role="status"></p></section>
+<section><h2 data-i18n="queueTitle"></h2><p data-i18n="queueScope"></p><button id="queue" data-i18n="queue" disabled></button><dl><dt data-i18n="preparing"></dt><dd><output id="preparing">0</output> / 2</dd><dt data-i18n="queued"></dt><dd><output id="queued">0</output> / 8</dd><dt data-i18n="running"></dt><dd><output id="running">0</output></dd></dl><p data-i18n="timerScope"></p></section>
+<section><h2 data-i18n="instances"></h2><p data-i18n="stateScope"></p><div id="instances"></div><details><summary data-i18n="events"></summary><pre id="events"></pre></details></section>
+<footer data-i18n="persistence"></footer></main><script type="module" src="./main.mjs"></script></body></html>

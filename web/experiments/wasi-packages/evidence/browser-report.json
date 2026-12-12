@@ -1,0 +1,723 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "started": "2026-12-12T19:46:53.205Z",
+  "hashes": {
+    "index.html": "305a5ac73958172b0ea2f3fb9445e3dae45324de157d88e7767cfcf721039880",
+    "style.css": "db2b15702c9aa29119f70ce6f57d1b08bc49eae86dce560dda3a99de3e98e5ed",
+    "main.mjs": "bef403d1d0bb60daf35f7a2d28ba6c3ac7ed2b10cd6c9163f8fd274fa1c84517",
+    "catalog.mjs": "bdcfa204aeaa989725d9cd652cac6934935abf78edde618211c7c0a4013a5476",
+    "validation.mjs": "cc5fe895717560b4e0271568b7c0bf7f7d12682c95ae1a94fbbab2f23b81c01d",
+    "store.mjs": "ff91c886ccd5b5156f4e48eb80a065532939a52d2bf8fa07df55868a9c9eb2a4",
+    "session.mjs": "5d66328925cdb3da8643071ab650d32c59ca55c27ebcd2abaf9c415fcb68869e",
+    "worker.mjs": "50039c143876868383ca9d622e0a0ef9ce90d900c78aa309a4255eb8a09ab14e",
+    "packages/hello-1.0.0.wutpkg.json": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+    "packages/hello-2.0.0.wutpkg.json": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec",
+    "test-browser.mjs": "4e6ae80f093a1750052435c13cd3ddfecfb692e38af63a5e48b116b83068bf1e",
+    "test-host.mjs": "82c1a147b4d02e94b06127a24582ba812e984701a7b123dd5f5e66169dac6b3a",
+    "build-packages.mjs": "f5fbad04c1c306af52f725d2922a341382e1151830925d47472b5e76e61aa33b",
+    "../wasi-preview1/console-host.mjs": "3b09877390ef9d60743fa2a3e26994ca96c24b43c10634406507059e25d94268"
+  },
+  "catalog": [
+    {
+      "id": "wut.owned.hello",
+      "version": "1.0.0",
+      "filename": "hello-1.0.0.wutpkg.json",
+      "packageBytes": 647,
+      "packageSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+      "moduleBytes": 191,
+      "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+      "expectedStdout": "Wut owned WASI program\n"
+    },
+    {
+      "id": "wut.owned.hello",
+      "version": "2.0.0",
+      "filename": "hello-2.0.0.wutpkg.json",
+      "packageBytes": 651,
+      "packageSha256": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec",
+      "moduleBytes": 194,
+      "moduleSha256": "b43f87b7f42256de76bf4c241415d6a18e0c1e80986f57872622677d479c68d1",
+      "expectedStdout": "Wut owned WASI program v2\n"
+    }
+  ],
+  "engines": [
+    {
+      "engine": "chromium",
+      "status": "passed",
+      "launches": [
+        {
+          "id": "155af99a-e112-4a95-8f93-6755e20a6463",
+          "opened": "2026-12-12T19:46:53.339Z",
+          "version": "151.0.7922.34",
+          "existingProfile": false,
+          "closed": "2026-12-12T19:46:54.429Z"
+        },
+        {
+          "id": "552019a6-523c-4ad8-84dc-c43f2b931910",
+          "opened": "2026-12-12T19:46:54.516Z",
+          "version": "151.0.7922.34",
+          "existingProfile": true,
+          "closed": "2026-12-12T19:46:54.992Z"
+        }
+      ],
+      "runs": [
+        {
+          "id": "183386f0-320e-4dd6-9edf-af702a997cb0",
+          "status": "completed",
+          "packageId": "wut.owned.hello",
+          "version": "1.0.0",
+          "packageSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+          "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+          "stdout": "Wut owned WASI program\n",
+          "stderr": "",
+          "outputBytes": 23,
+          "exitCode": 0,
+          "elapsedMs": 0.40000000037252903,
+          "linearMemoryBytes": 65536,
+          "workerId": "645230a2-f908-4b18-bb83-b4ccde2a465a",
+          "granted": [
+            "stdout",
+            "stderr",
+            "exit"
+          ],
+          "filesystem": false,
+          "network": false
+        },
+        {
+          "id": "00a5375a-8ca5-457f-a9d7-7add194f67e8",
+          "status": "completed",
+          "packageId": "wut.owned.hello",
+          "version": "2.0.0",
+          "packageSha256": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec",
+          "moduleSha256": "b43f87b7f42256de76bf4c241415d6a18e0c1e80986f57872622677d479c68d1",
+          "stdout": "Wut owned WASI program v2\n",
+          "stderr": "",
+          "outputBytes": 26,
+          "exitCode": 0,
+          "elapsedMs": 0.5,
+          "linearMemoryBytes": 65536,
+          "workerId": "d5867695-834f-46b1-8867-276567c8f6bb",
+          "granted": [
+            "stdout",
+            "stderr",
+            "exit"
+          ],
+          "filesystem": false,
+          "network": false
+        },
+        {
+          "id": "2650e287-93f6-4e2b-828a-0781d9823dae",
+          "status": "completed",
+          "packageId": "wut.owned.hello",
+          "version": "1.0.0",
+          "packageSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+          "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+          "stdout": "Wut owned WASI program\n",
+          "stderr": "",
+          "outputBytes": 23,
+          "exitCode": 0,
+          "elapsedMs": 0.2000000011175871,
+          "linearMemoryBytes": 65536,
+          "workerId": "83589152-efe7-444d-ad8b-4033124ab10e",
+          "granted": [
+            "stdout",
+            "stderr",
+            "exit"
+          ],
+          "filesystem": false,
+          "network": false
+        },
+        {
+          "id": "ce916940-c119-4a9d-8179-e8aec8044835",
+          "status": "completed",
+          "packageId": "wut.owned.hello",
+          "version": "1.0.0",
+          "packageSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+          "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+          "stdout": "Wut owned WASI program\n",
+          "stderr": "",
+          "outputBytes": 23,
+          "exitCode": 0,
+          "elapsedMs": 0.5,
+          "linearMemoryBytes": 65536,
+          "workerId": "c6a5c187-ef35-4597-94c3-4edc547f99c7",
+          "granted": [
+            "stdout",
+            "stderr",
+            "exit"
+          ],
+          "filesystem": false,
+          "network": false
+        }
+      ],
+      "rejectedImports": [
+        {
+          "name": "malformed.wutpkg.json",
+          "bytes": 10,
+          "error": "malformed-package",
+          "preserved": true
+        },
+        {
+          "name": "unknown.wutpkg.json",
+          "bytes": 572,
+          "error": "unsupported-version",
+          "preserved": true
+        },
+        {
+          "name": "other.wutpkg.json",
+          "bytes": 570,
+          "error": "unsupported-package",
+          "preserved": true
+        },
+        {
+          "name": "privilege.wutpkg.json",
+          "bytes": 566,
+          "error": "unsupported-capability",
+          "preserved": true
+        },
+        {
+          "name": "changed.wutpkg.json",
+          "bytes": 652,
+          "error": "package-integrity-failed",
+          "preserved": true
+        },
+        {
+          "name": "oversized.wutpkg.json",
+          "bytes": 4097,
+          "error": "package-size-or-type",
+          "preserved": true
+        },
+        {
+          "name": "not-supported.apk",
+          "bytes": 651,
+          "error": "unsupported-file-type",
+          "preserved": true
+        }
+      ],
+      "pageErrors": [],
+      "offOriginRequests": [],
+      "unexpectedMethods": [],
+      "actualWorkerEvents": 6,
+      "packageFileRequestsAfterReopen": [],
+      "cancelledDownload": {
+        "actualResponseHeld": true,
+        "cancelledByUi": true,
+        "lateResponseReleased": true,
+        "preserved": true
+      },
+      "atomicAbort": {
+        "requestSucceeded": true,
+        "aborted": true,
+        "completed": false,
+        "applied": true
+      },
+      "preReopen": {
+        "active": {
+          "id": "wut.owned.hello",
+          "version": "1.0.0",
+          "previousVersion": "2.0.0",
+          "revision": 3
+        },
+        "installedVersions": [
+          "1.0.0",
+          "2.0.0"
+        ],
+        "note": "โน้ตแพ็กเกจของฉัน <img src=x onerror=throw> — owned local data",
+        "activePackageSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263"
+      },
+      "workerBoundaries": {
+        "cancellation": [
+          {
+            "id": "a1fa9cfd-798d-4d53-bc70-2182743d429f",
+            "status": "cancelled"
+          },
+          {
+            "id": "7eb13516-150c-4258-89a1-3c2f43e86e6a",
+            "status": "completed",
+            "packageId": "wut.owned.hello",
+            "version": "1.0.0",
+            "packageSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+            "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+            "stdout": "Wut owned WASI program\n",
+            "stderr": "",
+            "outputBytes": 23,
+            "exitCode": 0,
+            "elapsedMs": 0.19999999925494194,
+            "linearMemoryBytes": 65536,
+            "workerId": "f7b62c97-f48a-4a96-a4bf-7d4ad930111c",
+            "granted": [
+              "stdout",
+              "stderr",
+              "exit"
+            ],
+            "filesystem": false,
+            "network": false
+          }
+        ],
+        "changedPackage": {
+          "id": "113b284e-2fca-4ddf-b603-a03c063e37d8",
+          "status": "failed",
+          "error": "package-integrity-failed"
+        }
+      },
+      "screenshot": {
+        "path": "/workspace/scratch/42faeb953c7a/web-test-tools/wasi-packages-browser-qualified/chromium-installed-package.png",
+        "sha256": "47534545956d4c17c69915755853c25374171067f46607749e83b3f1a086556a"
+      },
+      "assertions": 79
+    },
+    {
+      "engine": "firefox",
+      "status": "passed",
+      "launches": [
+        {
+          "id": "9a66faed-92e9-4f12-9e03-bef680f4fc96",
+          "opened": "2026-12-12T19:46:56.725Z",
+          "version": "153.0",
+          "existingProfile": false,
+          "closed": "2026-12-12T19:46:58.817Z"
+        },
+        {
+          "id": "410d9290-dcbe-41e2-ac28-c6fe1d67c679",
+          "opened": "2026-12-12T19:46:59.556Z",
+          "version": "153.0",
+          "existingProfile": true,
+          "closed": "2026-12-12T19:47:00.477Z"
+        }
+      ],
+      "runs": [
+        {
+          "id": "3e9257f4-93e7-466b-980f-06b38a9652a5",
+          "status": "completed",
+          "packageId": "wut.owned.hello",
+          "version": "1.0.0",
+          "packageSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+          "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+          "stdout": "Wut owned WASI program\n",
+          "stderr": "",
+          "outputBytes": 23,
+          "exitCode": 0,
+          "elapsedMs": 0,
+          "linearMemoryBytes": 65536,
+          "workerId": "0df43cb2-ecb2-478c-ac16-7c1de0fd0370",
+          "granted": [
+            "stdout",
+            "stderr",
+            "exit"
+          ],
+          "filesystem": false,
+          "network": false
+        },
+        {
+          "id": "220ea171-e98f-4511-aa25-70b5679aec42",
+          "status": "completed",
+          "packageId": "wut.owned.hello",
+          "version": "2.0.0",
+          "packageSha256": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec",
+          "moduleSha256": "b43f87b7f42256de76bf4c241415d6a18e0c1e80986f57872622677d479c68d1",
+          "stdout": "Wut owned WASI program v2\n",
+          "stderr": "",
+          "outputBytes": 26,
+          "exitCode": 0,
+          "elapsedMs": 0,
+          "linearMemoryBytes": 65536,
+          "workerId": "568debe0-11ca-4936-afa0-33eb0a9108a2",
+          "granted": [
+            "stdout",
+            "stderr",
+            "exit"
+          ],
+          "filesystem": false,
+          "network": false
+        },
+        {
+          "id": "8bc26149-7b05-4521-96c0-ed588497c348",
+          "status": "completed",
+          "packageId": "wut.owned.hello",
+          "version": "1.0.0",
+          "packageSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+          "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+          "stdout": "Wut owned WASI program\n",
+          "stderr": "",
+          "outputBytes": 23,
+          "exitCode": 0,
+          "elapsedMs": 0,
+          "linearMemoryBytes": 65536,
+          "workerId": "db1f60d5-4e49-481b-9784-84e1f96b91d5",
+          "granted": [
+            "stdout",
+            "stderr",
+            "exit"
+          ],
+          "filesystem": false,
+          "network": false
+        },
+        {
+          "id": "535be138-15a1-448b-a4b7-f91257f9c00e",
+          "status": "completed",
+          "packageId": "wut.owned.hello",
+          "version": "1.0.0",
+          "packageSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+          "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+          "stdout": "Wut owned WASI program\n",
+          "stderr": "",
+          "outputBytes": 23,
+          "exitCode": 0,
+          "elapsedMs": 1,
+          "linearMemoryBytes": 65536,
+          "workerId": "eb8a2517-704b-41f7-a2bf-35736874d550",
+          "granted": [
+            "stdout",
+            "stderr",
+            "exit"
+          ],
+          "filesystem": false,
+          "network": false
+        }
+      ],
+      "rejectedImports": [
+        {
+          "name": "malformed.wutpkg.json",
+          "bytes": 10,
+          "error": "malformed-package",
+          "preserved": true
+        },
+        {
+          "name": "unknown.wutpkg.json",
+          "bytes": 572,
+          "error": "unsupported-version",
+          "preserved": true
+        },
+        {
+          "name": "other.wutpkg.json",
+          "bytes": 570,
+          "error": "unsupported-package",
+          "preserved": true
+        },
+        {
+          "name": "privilege.wutpkg.json",
+          "bytes": 566,
+          "error": "unsupported-capability",
+          "preserved": true
+        },
+        {
+          "name": "changed.wutpkg.json",
+          "bytes": 652,
+          "error": "package-integrity-failed",
+          "preserved": true
+        },
+        {
+          "name": "oversized.wutpkg.json",
+          "bytes": 4097,
+          "error": "package-size-or-type",
+          "preserved": true
+        },
+        {
+          "name": "not-supported.apk",
+          "bytes": 651,
+          "error": "unsupported-file-type",
+          "preserved": true
+        }
+      ],
+      "pageErrors": [],
+      "offOriginRequests": [],
+      "unexpectedMethods": [],
+      "actualWorkerEvents": 6,
+      "packageFileRequestsAfterReopen": [],
+      "cancelledDownload": {
+        "actualResponseHeld": true,
+        "cancelledByUi": true,
+        "lateResponseReleased": true,
+        "preserved": true
+      },
+      "atomicAbort": {
+        "requestSucceeded": true,
+        "aborted": true,
+        "completed": false,
+        "applied": true
+      },
+      "preReopen": {
+        "active": {
+          "id": "wut.owned.hello",
+          "version": "1.0.0",
+          "previousVersion": "2.0.0",
+          "revision": 3
+        },
+        "installedVersions": [
+          "1.0.0",
+          "2.0.0"
+        ],
+        "note": "โน้ตแพ็กเกจของฉัน <img src=x onerror=throw> — owned local data",
+        "activePackageSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263"
+      },
+      "workerBoundaries": {
+        "cancellation": [
+          {
+            "id": "9e43db97-fceb-45c5-9c30-597466aca173",
+            "status": "cancelled"
+          },
+          {
+            "id": "86e8c9ce-b161-4dd6-92a4-0b02d4887b54",
+            "status": "completed",
+            "packageId": "wut.owned.hello",
+            "version": "1.0.0",
+            "packageSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+            "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+            "stdout": "Wut owned WASI program\n",
+            "stderr": "",
+            "outputBytes": 23,
+            "exitCode": 0,
+            "elapsedMs": 0,
+            "linearMemoryBytes": 65536,
+            "workerId": "237a65da-f4ca-4d31-9d06-fefe363c2667",
+            "granted": [
+              "stdout",
+              "stderr",
+              "exit"
+            ],
+            "filesystem": false,
+            "network": false
+          }
+        ],
+        "changedPackage": {
+          "id": "f3cf8163-7e13-4136-a84a-e31a21fa1dff",
+          "status": "failed",
+          "error": "package-integrity-failed"
+        }
+      },
+      "screenshot": {
+        "path": "/workspace/scratch/42faeb953c7a/web-test-tools/wasi-packages-browser-qualified/firefox-installed-package.png",
+        "sha256": "b89fa3ed3702949db739188c916b530cdf64e9baa2e1283cd5017a63dc158d12"
+      },
+      "assertions": 79
+    },
+    {
+      "engine": "webkit",
+      "status": "passed",
+      "launches": [
+        {
+          "id": "207af132-8586-4f2c-a495-d8e4a79c9f0c",
+          "opened": "2026-12-12T19:47:00.729Z",
+          "version": "26.5",
+          "existingProfile": false,
+          "closed": "2026-12-12T19:47:01.984Z"
+        },
+        {
+          "id": "56271b42-42f4-4c67-b99f-d73b46da8ffd",
+          "opened": "2026-12-12T19:47:08.262Z",
+          "version": "26.5",
+          "existingProfile": true,
+          "closed": "2026-12-12T19:47:08.923Z"
+        }
+      ],
+      "runs": [
+        {
+          "id": "81320271-3351-484c-b9ce-981e99c75131",
+          "status": "completed",
+          "packageId": "wut.owned.hello",
+          "version": "1.0.0",
+          "packageSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+          "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+          "stdout": "Wut owned WASI program\n",
+          "stderr": "",
+          "outputBytes": 23,
+          "exitCode": 0,
+          "elapsedMs": 1,
+          "linearMemoryBytes": 65536,
+          "workerId": "dccde765-1214-4b89-8e1b-0f5b387eefaf",
+          "granted": [
+            "stdout",
+            "stderr",
+            "exit"
+          ],
+          "filesystem": false,
+          "network": false
+        },
+        {
+          "id": "92199ff4-bba0-4bd7-bf21-44d4aa55f0aa",
+          "status": "completed",
+          "packageId": "wut.owned.hello",
+          "version": "2.0.0",
+          "packageSha256": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec",
+          "moduleSha256": "b43f87b7f42256de76bf4c241415d6a18e0c1e80986f57872622677d479c68d1",
+          "stdout": "Wut owned WASI program v2\n",
+          "stderr": "",
+          "outputBytes": 26,
+          "exitCode": 0,
+          "elapsedMs": 1,
+          "linearMemoryBytes": 65536,
+          "workerId": "96b9def8-b309-49a1-ad1a-7e2fa3504913",
+          "granted": [
+            "stdout",
+            "stderr",
+            "exit"
+          ],
+          "filesystem": false,
+          "network": false
+        },
+        {
+          "id": "607f30b7-5171-430a-b5d2-7f219073578a",
+          "status": "completed",
+          "packageId": "wut.owned.hello",
+          "version": "1.0.0",
+          "packageSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+          "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+          "stdout": "Wut owned WASI program\n",
+          "stderr": "",
+          "outputBytes": 23,
+          "exitCode": 0,
+          "elapsedMs": 0,
+          "linearMemoryBytes": 65536,
+          "workerId": "59d1a71c-ef22-4a52-aeab-aec0925dc9e1",
+          "granted": [
+            "stdout",
+            "stderr",
+            "exit"
+          ],
+          "filesystem": false,
+          "network": false
+        },
+        {
+          "id": "b8f9d8d8-48a0-4afa-831c-88e031e4b717",
+          "status": "completed",
+          "packageId": "wut.owned.hello",
+          "version": "1.0.0",
+          "packageSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+          "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+          "stdout": "Wut owned WASI program\n",
+          "stderr": "",
+          "outputBytes": 23,
+          "exitCode": 0,
+          "elapsedMs": 0,
+          "linearMemoryBytes": 65536,
+          "workerId": "f0e679dd-a707-42c9-98ca-0c303be3b2d4",
+          "granted": [
+            "stdout",
+            "stderr",
+            "exit"
+          ],
+          "filesystem": false,
+          "network": false
+        }
+      ],
+      "rejectedImports": [
+        {
+          "name": "malformed.wutpkg.json",
+          "bytes": 10,
+          "error": "malformed-package",
+          "preserved": true
+        },
+        {
+          "name": "unknown.wutpkg.json",
+          "bytes": 572,
+          "error": "unsupported-version",
+          "preserved": true
+        },
+        {
+          "name": "other.wutpkg.json",
+          "bytes": 570,
+          "error": "unsupported-package",
+          "preserved": true
+        },
+        {
+          "name": "privilege.wutpkg.json",
+          "bytes": 566,
+          "error": "unsupported-capability",
+          "preserved": true
+        },
+        {
+          "name": "changed.wutpkg.json",
+          "bytes": 652,
+          "error": "package-integrity-failed",
+          "preserved": true
+        },
+        {
+          "name": "oversized.wutpkg.json",
+          "bytes": 4097,
+          "error": "package-size-or-type",
+          "preserved": true
+        },
+        {
+          "name": "not-supported.apk",
+          "bytes": 651,
+          "error": "unsupported-file-type",
+          "preserved": true
+        }
+      ],
+      "pageErrors": [],
+      "offOriginRequests": [],
+      "unexpectedMethods": [],
+      "actualWorkerEvents": 6,
+      "packageFileRequestsAfterReopen": [],
+      "cancelledDownload": {
+        "actualResponseHeld": true,
+        "cancelledByUi": true,
+        "lateResponseReleased": true,
+        "preserved": true
+      },
+      "atomicAbort": {
+        "requestSucceeded": true,
+        "aborted": true,
+        "completed": false,
+        "applied": true
+      },
+      "preReopen": {
+        "active": {
+          "id": "wut.owned.hello",
+          "version": "1.0.0",
+          "previousVersion": "2.0.0",
+          "revision": 3
+        },
+        "installedVersions": [
+          "1.0.0",
+          "2.0.0"
+        ],
+        "note": "โน้ตแพ็กเกจของฉัน <img src=x onerror=throw> — owned local data",
+        "activePackageSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263"
+      },
+      "workerBoundaries": {
+        "cancellation": [
+          {
+            "id": "357b47f0-6d4d-41b4-8d11-799808df0eb3",
+            "status": "cancelled"
+          },
+          {
+            "id": "1bcbee1f-5abb-47bf-b3b2-e9f3a9f2535b",
+            "status": "completed",
+            "packageId": "wut.owned.hello",
+            "version": "1.0.0",
+            "packageSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+            "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+            "stdout": "Wut owned WASI program\n",
+            "stderr": "",
+            "outputBytes": 23,
+            "exitCode": 0,
+            "elapsedMs": 0,
+            "linearMemoryBytes": 65536,
+            "workerId": "7f9f786c-fcb2-4cd7-bc78-3191929482ba",
+            "granted": [
+              "stdout",
+              "stderr",
+              "exit"
+            ],
+            "filesystem": false,
+            "network": false
+          }
+        ],
+        "changedPackage": {
+          "id": "433f62b3-6f23-4c8b-ad5e-700c0ed44e1a",
+          "status": "failed",
+          "error": "package-integrity-failed"
+        }
+      },
+      "screenshot": {
+        "path": "/workspace/scratch/42faeb953c7a/web-test-tools/wasi-packages-browser-qualified/webkit-installed-package.png",
+        "sha256": "f8a2391f90508bea69d42fc17e63a43c3e78faff52890c33f6151159e70f5122"
+      },
+      "assertions": 79
+    }
+  ],
+  "scope": "Real IndexedDB atomic package install/update/rollback, actual installed WASM bytes in dedicated Workers, two persistent-browser launches per engine. Owned catalog only. Not PWA/offline launch, physical iOS, SaveGame, arbitrary-code, APK, Roblox or external-cookie isolation qualification.",
+  "assertions": 251,
+  "finished": "2026-12-12T19:47:08.927Z"
+}
