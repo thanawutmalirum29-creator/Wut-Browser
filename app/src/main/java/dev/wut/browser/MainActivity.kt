@@ -7,6 +7,7 @@ import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
 import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager
@@ -27,16 +28,25 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.Lifecycle
 import dev.wut.browser.core.PressureLevel
+import dev.wut.browser.core.NetworkSnapshot
+import dev.wut.browser.core.NetworkDiagnosticState
 import dev.wut.browser.data.SessionStore
 import dev.wut.browser.diagnostics.DiagnosticsSampler
 import dev.wut.browser.engine.BrowserEngine
 import dev.wut.browser.engine.BrowserHost
+import dev.wut.browser.network.AndroidNetworkMonitor
+import dev.wut.browser.network.ManualNetworkDiagnostics
 import dev.wut.browser.ui.BrowserScreen
 
 class MainActivity : ComponentActivity(), BrowserHost {
     lateinit var engine: BrowserEngine; private set
     lateinit var diagnostics: DiagnosticsSampler; private set
+    lateinit var networkDiagnostics: ManualNetworkDiagnostics; private set
+    private lateinit var networkMonitor: AndroidNetworkMonitor
+    var networkSnapshot by mutableStateOf(NetworkSnapshot()); private set
+    var networkDiagnosticState by mutableStateOf(NetworkDiagnosticState()); private set
     var gaming by mutableStateOf(false)
     var closeRequested by mutableStateOf<String?>(null)
     var customView by mutableStateOf<View?>(null); private set
@@ -76,6 +86,14 @@ class MainActivity : ComponentActivity(), BrowserHost {
         engine = BrowserEngine(this, SessionStore(this))
         engine.host = this
         diagnostics = DiagnosticsSampler(this)
+        networkDiagnostics = ManualNetworkDiagnostics(this, currentRoute = { engine.appliedNetworkRoute }) {
+            networkDiagnosticState = it
+        }
+        networkMonitor = AndroidNetworkMonitor(this) { snapshot ->
+            if (networkSnapshot.routeVersion != snapshot.routeVersion) networkDiagnostics.cancel("network_changed")
+            networkSnapshot = snapshot
+            engine.updateNetworkAvailability(snapshot.available && snapshot.blocked != true)
+        }
         setContent { BrowserScreen(this, engine, diagnostics) }
     }
 
@@ -87,9 +105,12 @@ class MainActivity : ComponentActivity(), BrowserHost {
     override fun onStart() {
         super.onStart()
         if (::engine.isInitialized) engine.onStart()
+        if (::networkMonitor.isInitialized) networkMonitor.start()
         if (::diagnostics.isInitialized && monitorVisible) diagnostics.start()
     }
     override fun onStop() {
+        if (::networkDiagnostics.isInitialized) networkDiagnostics.cancel("app_backgrounded")
+        if (::networkMonitor.isInitialized) networkMonitor.stop()
         if (::engine.isInitialized) engine.onStop()
         if (::diagnostics.isInitialized) diagnostics.stop()
         super.onStop()
@@ -106,6 +127,8 @@ class MainActivity : ComponentActivity(), BrowserHost {
         permissionDialogs.clear()
         onHideCustomView()
         if (::diagnostics.isInitialized) diagnostics.dispose()
+        if (::networkDiagnostics.isInitialized) networkDiagnostics.dispose()
+        if (::networkMonitor.isInitialized) networkMonitor.dispose()
         if (::engine.isInitialized) { engine.host = null; engine.dispose() }
         super.onDestroy()
     }
@@ -161,6 +184,15 @@ class MainActivity : ComponentActivity(), BrowserHost {
 
     override fun onMessage(message: String) {
         Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+    }
+
+    fun openNetworkSettings(vpn: Boolean) {
+        engine.prepareForExternalNavigation(onSaved = {
+            if (!isFinishing && !isDestroyed && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+                try { startActivity(Intent(if (vpn) Settings.ACTION_VPN_SETTINGS else Settings.ACTION_WIRELESS_SETTINGS)) }
+                catch (_: Exception) { onMessage(tr("Android settings are unavailable on this device.", "อุปกรณ์นี้ไม่สามารถเปิดหน้าตั้งค่า Android ได้")) }
+            }
+        })
     }
 
     override fun onFileChooser(tabId: String, callback: ValueCallback<Array<Uri>>, params: WebChromeClient.FileChooserParams): Boolean {

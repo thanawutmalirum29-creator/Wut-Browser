@@ -7,12 +7,20 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.FileProvider
 import dev.wut.browser.BuildConfig
+import dev.wut.browser.core.NetworkMode
+import dev.wut.browser.core.NetworkPolicy
+import dev.wut.browser.core.NetworkSettings
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
+import java.net.InetSocketAddress
+import java.net.Proxy
 import java.net.URI
 import java.net.URL
 import java.security.MessageDigest
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -45,15 +53,52 @@ data class VerifiedApk internal constructor(
 )
 
 /**
- * Opt-in direct GitHub updater. It never receives browser credentials or touches profile data.
+ * Opt-in GitHub updater. It never receives browser credentials or touches profile data.
+ * Each instance captures one route: system routing or the selected administrator's HTTP proxy.
+ * Manual proxy failures never fall back to a direct connection. TLS validation stays platform-owned.
  * A matching SHA-256 AND package AND current signer AND increasing versionCode are required.
  * Android's package installer performs its own final APK signature validation and asks the user.
  */
-class ReleaseUpdater(context: Context) {
+class ReleaseUpdater(context: Context, private val networkSettings: NetworkSettings = NetworkSettings()) : AutoCloseable {
     private val app = context.applicationContext
     private val updateDirectory = File(app.cacheDir, "updates")
+    private val closed = AtomicBoolean(false)
+    private val activeConnections = ConcurrentHashMap.newKeySet<HttpURLConnection>()
+
+    /** Stops future/redirect requests immediately; disconnect work never blocks the UI caller. */
+    override fun close() {
+        if (!closed.compareAndSet(false, true)) return
+        val connections = activeConnections.toList()
+        CONNECTION_CLEANUP.execute {
+            connections.forEach { connection ->
+                runCatching { connection.disconnect() }
+                activeConnections.remove(connection)
+            }
+        }
+    }
+
+    private fun ensureOpen() {
+        if (closed.get()) throw IOException("Update operation was cancelled.")
+    }
+
+    private fun track(connection: HttpURLConnection) {
+        activeConnections.add(connection)
+        // Covers close() taking its snapshot just before this registration.
+        if (closed.get()) {
+            activeConnections.remove(connection)
+            CONNECTION_CLEANUP.execute { runCatching { connection.disconnect() } }
+            ensureOpen()
+        }
+    }
+
+    /** Called only by the IO work which owns the connection. */
+    private fun releaseConnection(connection: HttpURLConnection) {
+        activeConnections.remove(connection)
+        runCatching { connection.disconnect() }
+    }
 
     suspend fun checkForUpdate(includePrereleases: Boolean = true): UpdateCheck = withContext(Dispatchers.IO) {
+        ensureOpen()
         val candidates = mutableListOf<ReleaseInfo>()
         try {
             parseRelease(JSONObject(fetchJson("$API/releases/latest")))?.let(candidates::add)
@@ -62,6 +107,7 @@ class ReleaseUpdater(context: Context) {
         }
         // /latest intentionally omits prereleases. Wut Browser v0.1.x is a preview channel.
         if (includePrereleases) {
+            ensureOpen()
             val list = JSONArray(fetchJson("$API/releases?per_page=20"))
             for (index in 0 until list.length()) {
                 parseRelease(list.getJSONObject(index))?.let(candidates::add)
@@ -70,6 +116,7 @@ class ReleaseUpdater(context: Context) {
         val latest = candidates.distinctBy { it.tag }.maxWithOrNull { a, b ->
             compareVersions(a.tag, b.tag)
         }
+        ensureOpen()
         UpdateCheck(BuildConfig.VERSION_NAME, latest,
             latest != null && compareVersions(latest.tag, BuildConfig.VERSION_NAME) > 0)
     }
@@ -78,6 +125,7 @@ class ReleaseUpdater(context: Context) {
         release: ReleaseInfo,
         onProgress: (downloaded: Long, total: Long) -> Unit = { _, _ -> },
     ): VerifiedApk = withContext(Dispatchers.IO) {
+        ensureOpen()
         require(release.sizeBytes in 1..MAX_APK_BYTES) { "Invalid APK size in release metadata" }
         val expectedHash = requireNotNull(release.sha256) {
             "This release has no SHA-256 digest. Automatic installation is unavailable."
@@ -98,6 +146,7 @@ class ReleaseUpdater(context: Context) {
                         val buffer = ByteArray(64 * 1024)
                         while (true) {
                             currentCoroutineContext().ensureActive()
+                            ensureOpen()
                             val count = input.read(buffer)
                             if (count < 0) break
                             downloaded += count
@@ -112,6 +161,7 @@ class ReleaseUpdater(context: Context) {
                     }
                 }
                 require(downloaded == release.sizeBytes) { "Incomplete APK download" }
+                ensureOpen()
                 val actualHash = hash.digest().hex()
                 require(MessageDigest.isEqual(actualHash.lowercase().toByteArray(), expectedHash.lowercase().toByteArray())) {
                     "APK checksum mismatch. The downloaded file was rejected."
@@ -122,7 +172,7 @@ class ReleaseUpdater(context: Context) {
                 require(temporary.renameTo(destination)) { "Cannot retain verified APK" }
                 VerifiedApk(destination, actualHash, info.versionName ?: release.tag, versionCode(info))
             } finally {
-                connection.disconnect()
+                releaseConnection(connection)
             }
         } finally {
             if (temporary.exists()) temporary.delete()
@@ -201,41 +251,58 @@ class ReleaseUpdater(context: Context) {
     }
 
     private fun fetchJson(url: String): String {
+        ensureOpen()
         val connection = openConnection(url, api = true)
         return try {
             connection.inputStream.use { stream ->
-                val bytes = stream.readBytesBounded(MAX_JSON_BYTES)
+                val bytes = stream.readBytesBounded(MAX_JSON_BYTES, ::ensureOpen)
+                ensureOpen()
                 bytes.toString(Charsets.UTF_8)
             }
-        } finally { connection.disconnect() }
+        } finally { releaseConnection(connection) }
     }
 
     private fun openConnection(initial: String, api: Boolean): HttpURLConnection {
+        ensureOpen()
+        require(NetworkPolicy.validate(networkSettings) == null) { "Network configuration is unavailable. Review Network mode before checking updates." }
+        val selectedProxy = when (networkSettings.mode) {
+            NetworkMode.SYSTEM -> null
+            NetworkMode.MANUAL_PROXY -> Proxy(Proxy.Type.HTTP,
+                InetSocketAddress.createUnresolved(NetworkPolicy.normalize(networkSettings).proxyHost, networkSettings.proxyPort))
+            NetworkMode.UNAVAILABLE -> throw IOException("Network configuration is unavailable")
+        }
         var current = initial
         repeat(6) {
+            ensureOpen()
             val uri = URI(current)
             require(uri.scheme == "https" && uri.userInfo == null && uri.port in listOf(-1, 443)) { "Unsafe update URL" }
             val allowed = if (api) uri.host == "api.github.com" else uri.host in ASSET_HOSTS
             require(allowed) { "Update redirect host is not allowed" }
-            val connection = URL(current).openConnection() as HttpURLConnection
-            connection.instanceFollowRedirects = false
-            connection.connectTimeout = 15_000
-            connection.readTimeout = 30_000
-            connection.setRequestProperty("User-Agent", "Wut-Browser/${BuildConfig.VERSION_NAME}")
-            connection.setRequestProperty("Accept", if (api) "application/vnd.github+json" else "application/octet-stream")
-            if (api) connection.setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
-            val status = connection.responseCode
-            if (status in listOf(301, 302, 303, 307, 308)) {
-                val next = connection.getHeaderField("Location")
-                connection.disconnect()
-                require(!next.isNullOrBlank()) { "Missing update redirect URL" }
-                current = uri.resolve(next).toString()
-            } else {
-                if (status !in 200..299) {
-                    connection.disconnect()
-                    throw HttpFailure(status)
+            val url = URL(current)
+            val connection = (if (selectedProxy == null) url.openConnection() else url.openConnection(selectedProxy)) as HttpURLConnection
+            track(connection)
+            try {
+                connection.instanceFollowRedirects = false
+                connection.connectTimeout = 15_000
+                connection.readTimeout = 30_000
+                connection.setRequestProperty("User-Agent", "Wut-Browser/${BuildConfig.VERSION_NAME}")
+                connection.setRequestProperty("Accept", if (api) "application/vnd.github+json" else "application/octet-stream")
+                if (api) connection.setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
+                ensureOpen()
+                val status = connection.responseCode
+                ensureOpen()
+                if (status in listOf(301, 302, 303, 307, 308)) {
+                    val next = connection.getHeaderField("Location")
+                    releaseConnection(connection)
+                    require(!next.isNullOrBlank()) { "Missing update redirect URL" }
+                    current = uri.resolve(next).toString()
+                } else {
+                    if (status !in 200..299) throw HttpFailure(status)
+                    return connection
                 }
-                return connection
+            } catch (error: Exception) {
+                releaseConnection(connection)
+                throw error
             }
         }
         throw IOException("Too many update redirects")
@@ -244,6 +311,9 @@ class ReleaseUpdater(context: Context) {
     private class HttpFailure(val status: Int) : IOException("GitHub update request failed (HTTP $status)")
 
     companion object {
+        private val CONNECTION_CLEANUP = Executors.newSingleThreadExecutor { task ->
+            Thread(task, "Wut-update-cancel").apply { isDaemon = true }
+        }
         const val REPOSITORY = "thanawutmalirum29-creator/Wut-Browser"
         const val PACKAGE_NAME = "dev.wut.browser"
         private const val API = "https://api.github.com/repos/$REPOSITORY"
@@ -292,10 +362,11 @@ class ReleaseUpdater(context: Context) {
 
 private fun ByteArray.hex(): String = joinToString("") { "%02x".format(it) }
 
-private fun java.io.InputStream.readBytesBounded(maximum: Int): ByteArray {
+private fun java.io.InputStream.readBytesBounded(maximum: Int, checkOpen: () -> Unit): ByteArray {
     val output = java.io.ByteArrayOutputStream()
     val buffer = ByteArray(8192)
     while (true) {
+        checkOpen()
         val count = read(buffer)
         if (count < 0) break
         if (output.size() + count > maximum) throw IOException("Update metadata is too large")

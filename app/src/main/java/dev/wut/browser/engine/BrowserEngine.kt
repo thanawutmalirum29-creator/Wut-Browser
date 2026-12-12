@@ -4,9 +4,6 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
 import android.graphics.Bitmap
-import android.net.ConnectivityManager
-import android.net.Network
-import android.net.NetworkCapabilities
 import android.net.Uri
 import android.net.http.SslError
 import android.os.Bundle
@@ -52,10 +49,14 @@ import dev.wut.browser.core.BrowserProfile
 import dev.wut.browser.core.BrowserSettings
 import dev.wut.browser.core.BrowserSnapshot
 import dev.wut.browser.core.BrowserTab
+import dev.wut.browser.core.AppliedNetworkRoute
 import dev.wut.browser.core.AdaptivePerformanceState
 import dev.wut.browser.core.DeviceMetrics
 import dev.wut.browser.core.DEFAULT_PROFILE
 import dev.wut.browser.core.Favorite
+import dev.wut.browser.core.NetworkMode
+import dev.wut.browser.core.NetworkPolicy
+import dev.wut.browser.core.NetworkSettings
 import dev.wut.browser.core.PressureLevel
 import dev.wut.browser.core.RendererEvent
 import dev.wut.browser.core.ResourcePolicy
@@ -66,6 +67,14 @@ import dev.wut.browser.core.WOLVESVILLE_URL
 import dev.wut.browser.core.UrlPolicy
 import dev.wut.browser.data.SessionStore
 import dev.wut.browser.performance.AdaptivePerformanceManager
+import dev.wut.browser.network.NetworkApplyStatus
+import dev.wut.browser.network.NetworkFrameScope
+import dev.wut.browser.network.NetworkIssueKind
+import dev.wut.browser.network.WebViewNetworkController
+import dev.wut.browser.network.WebViewNetworkIssue
+import dev.wut.browser.network.WebViewNetworkState
+import java.net.URI
+import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
@@ -81,6 +90,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     val profiles = mutableStateListOf<BrowserProfile>()
     val favorites = mutableStateListOf<Favorite>()
     val rendererEvents = mutableStateListOf<RendererEvent>()
+    val networkIssues = mutableStateListOf<WebViewNetworkIssue>()
     var settings by mutableStateOf(BrowserSettings()); private set
     var selectedId by mutableStateOf<String?>(null); private set
     var visibleIds by mutableStateOf<Set<String>>(emptySet()); private set
@@ -88,6 +98,16 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     var webViewCount by mutableStateOf(0); private set
     var notice by mutableStateOf<String?>(null); private set
     var sessionReady by mutableStateOf(false); private set
+    var networkState by mutableStateOf(WebViewNetworkState()); private set
+    private var networkConfigurationPending by mutableStateOf(true)
+    // Process-wide proxy observations cannot prove that this engine saved its configuration.
+    // Keep that local durability decision independent from the controller's mutable status.
+    private var durableNetworkConfiguration by mutableStateOf(false)
+    val networkReady: Boolean get() = sessionReady && !disposed && durableNetworkConfiguration && !networkConfigurationPending &&
+        networkState.status == NetworkApplyStatus.READY && networkState.applied == settings.network
+    val appliedNetworkRoute: AppliedNetworkRoute? get() = if (networkReady)
+        networkState.applied?.let { AppliedNetworkRoute(it, networkState.revision) } else null
+    val proxyOverrideSupported: Boolean get() = WebViewNetworkController.proxyOverrideSupported
     var adaptiveState by mutableStateOf(AdaptivePerformanceState()); private set
     val adaptiveSample: DeviceMetrics get() = adaptiveState.metrics
     val resourceGuidance: ResourceGuidance get() = ResourcePolicy.guidance(settings, adaptiveState)
@@ -112,6 +132,13 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     private val dialogs = mutableSetOf<AlertDialog>()
     private val policySuspendedIds = mutableSetOf<String>()
     private val viewGenerations = mutableMapOf<String, Long>()
+    private val pendingMainFrameUrls = mutableMapOf<String, String>()
+    private data class RejectedMainFrame(val url: String, val message: String)
+    private val rejectedMainFrames = mutableMapOf<String, RejectedMainFrame>()
+    private val waitingForNetworkRestore = mutableSetOf<String>()
+    private var stopObservingNetwork: (() -> Unit)? = null
+    private var safeBrowsingStarted = false
+    private var networkApplicationGeneration = 0L
     private val knownCookieManagers = mutableMapOf<String, CookieManager>()
     private val checkpointBusy = AtomicBoolean(false)
     private var lastDurableCheckpointAt = 0L
@@ -126,12 +153,6 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             adaptiveState = state
             applyAdaptivePolicy(state)
         }
-    }
-    private val connectivity = activity.getSystemService(ConnectivityManager::class.java)
-    private val connectivityCallback = object : ConnectivityManager.NetworkCallback() {
-        override fun onAvailable(network: Network) = updateNetwork()
-        override fun onLost(network: Network) = updateNetwork()
-        override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) = updateNetwork()
     }
     private val assetLoader = WebViewAssetLoader.Builder()
         .addPathHandler("/test/") { path ->
@@ -150,14 +171,13 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
 
     init {
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
-        if (supports(WebViewFeature.START_SAFE_BROWSING)) WebViewCompat.startSafeBrowsing(activity) { }
-        runCatching { connectivity.registerDefaultNetworkCallback(connectivityCallback) }
-        updateNetwork()
+        stopObservingNetwork = WebViewNetworkController.observe { if (!disposed) networkState = it }
         store.onStorageError = { if (!disposed) message(it) }
         processPendingProfileDeletions {
             store.loadAsync { snapshot ->
                 if (!disposed) {
-                    settings = snapshot.settings
+                    settings = if (store.snapshotReadable) snapshot.settings else snapshot.settings.copy(
+                        network = NetworkSettings(mode = NetworkMode.UNAVAILABLE))
                     profiles.addAll(snapshot.profiles.ifEmpty { listOf(BrowserProfile()) })
                     if (profiles.none { it.id == DEFAULT_PROFILE }) profiles.add(0, BrowserProfile())
                     favorites.addAll(snapshot.favorites)
@@ -169,6 +189,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
                         deferredTabs[it.id] = "Restored tab metadata. Select this tab to load it. / คืนรายการแท็บแล้ว เลือกแท็บเพื่อโหลด"
                     }
                     sessionReady = true
+                    applyNetworkConfiguration(settings.network, saveAfterAcknowledgement = false)
                     if (foreground) adaptiveManager.start()
                     store.storageError?.let { message(it) }
                 }
@@ -178,6 +199,72 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
 
     fun tab(id: String?) = tabs.firstOrNull { it.id == id }
     fun clearNotice() { notice = null }
+    fun clearNetworkIssues() { networkIssues.clear() }
+
+    /** The Activity's foreground monitor owns network callbacks; losing a route never reloads a game. */
+    fun updateNetworkAvailability(available: Boolean) { if (!disposed) networkAvailable = available }
+
+    fun applyNetworkSettings(value: NetworkSettings, onComplete: (Boolean) -> Unit = {}): Boolean {
+        if (!usable() || networkConfigurationPending) { onComplete(false); return false }
+        NetworkPolicy.validate(value)?.let {
+            message(WebViewNetworkController.validationMessage(it))
+            onComplete(false)
+            return false
+        }
+        return applyNetworkConfiguration(NetworkPolicy.normalize(value), saveAfterAcknowledgement = true, onComplete = onComplete)
+    }
+
+    fun retryNetworkSettings() {
+        if (!usable() || networkConfigurationPending) return
+        applyNetworkConfiguration(networkState.requested ?: settings.network,
+            saveAfterAcknowledgement = true)
+    }
+
+    private fun applyNetworkConfiguration(
+        value: NetworkSettings,
+        saveAfterAcknowledgement: Boolean,
+        onComplete: (Boolean) -> Unit = {},
+    ): Boolean {
+        durableNetworkConfiguration = false
+        networkConfigurationPending = true
+        val generation = ++networkApplicationGeneration
+        return WebViewNetworkController.apply(value) { acknowledged ->
+            if (disposed || generation != networkApplicationGeneration) return@apply
+            if (!acknowledged) {
+                networkConfigurationPending = false
+                message(networkState.message)
+                onComplete(false)
+                return@apply
+            }
+            val applied = WebViewNetworkController.state.applied ?: run {
+                networkConfigurationPending = false
+                onComplete(false)
+                return@apply
+            }
+            settings = settings.copy(network = applied)
+            fun finish(saved: Boolean) {
+                if (disposed || generation != networkApplicationGeneration) return
+                durableNetworkConfiguration = saved
+                networkConfigurationPending = false
+                networkState = if (saved) WebViewNetworkController.state else WebViewNetworkController.state.copy(
+                    status = NetworkApplyStatus.BLOCKED, applied = null,
+                    message = "The route was acknowledged but settings could not be saved securely. New navigations remain blocked; retry saving before leaving the app. / ยืนยันเส้นทางแล้วแต่บันทึกการตั้งค่าอย่างปลอดภัยไม่สำเร็จ จึงยังบล็อกหน้าใหม่ กรุณาลองบันทึกอีกครั้งก่อนออกจากแอป")
+                if (saved && !safeBrowsingStarted && supports(WebViewFeature.START_SAFE_BROWSING)) {
+                    safeBrowsingStarted = true
+                    WebViewCompat.startSafeBrowsing(activity) { }
+                }
+                if (saved) resumeNetworkRestores()
+                if (!saved) message(networkState.message)
+                onComplete(saved)
+            }
+            if (saveAfterAcknowledgement) {
+                networkState = WebViewNetworkController.state.copy(status = NetworkApplyStatus.APPLYING, applied = null,
+                    message = "Saving the acknowledged network configuration securely. / กำลังบันทึกการตั้งค่าเครือข่ายที่ยืนยันแล้วอย่างปลอดภัย")
+                persistNow()
+                store.flushAsync(3_000, ::finish)
+            } else finish(true)
+        }
+    }
 
     fun addTab(url: String = WOLVESVILLE_URL, profileId: String = DEFAULT_PROFILE, isGame: Boolean? = null, select: Boolean = true): String {
         if (!usable()) return ""
@@ -241,6 +328,10 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     private fun loadTab(id: String, userRequested: Boolean, load: Boolean = true): WebView? {
         if (!usable()) return null
         views[id]?.let { return it }
+        if (!networkReady) {
+            if (userRequested) message(networkState.message)
+            return null
+        }
         val record = tab(id) ?: return null
         if (disposed || record.state == TabLifecycle.Disconnected || record.profileId in clearingProfiles) return null
         if (!userRequested && id in deferredTabs) return null
@@ -359,6 +450,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
 
     fun recoverTab(id: String) {
         if (!usable()) return
+        if (!networkReady) { message(networkState.message); return }
         val record = tab(id) ?: return
         if (record.profileId != DEFAULT_PROFILE && !multiProfileSupported) {
             message("This WebView does not support isolated profiles. Update Android System WebView. / กรุณาอัปเดต WebView เพื่อใช้โปรไฟล์แยก")
@@ -370,7 +462,15 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             policySuspendedIds.remove(id)
             update(id) { it.copy(state = if (id in visibleIds) TabLifecycle.Active else TabLifecycle.Background, error = null) }
             views[id]?.onResume()
-            if (wasRestoring) views[id]?.loadUrl(record.url) else views[id]?.reload()
+            views[id]?.let { view ->
+                // A rejected pre-commit navigation can leave WebView.url at its previous page.
+                // Explicit recovery retries the requested address instead of reloading that page.
+                val failedBeforeCommit = record.error != null && canonicalMainUrl(view.url) != canonicalMainUrl(record.url)
+                if (wasRestoring || failedBeforeCommit) loadMainFrame(id, view, record.url) else {
+                    beginMainFrameNavigation(id, view.url ?: record.url)
+                    view.reload()
+                }
+            }
         } else {
             update(id) { it.copy(state = TabLifecycle.Unloaded, error = null) }
             loadTab(id, userRequested = true)
@@ -379,6 +479,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
 
     fun navigate(id: String, input: String): Boolean {
         if (!usable()) return false
+        if (!networkReady) { message(networkState.message); return false }
         val url = normalizeUrl(input)
         if (url == null) { message("Only HTTPS website URLs are supported. / รองรับเฉพาะ URL เว็บไซต์ HTTPS"); return false }
         cancelRestore(id)
@@ -387,12 +488,22 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         update(id) { it.copy(url = url, isGame = it.isGame || knownGame, error = null,
             state = if (id in views && id in visibleIds && foreground) TabLifecycle.Active else if (id in views) TabLifecycle.Background else TabLifecycle.Unloaded) }
         val existing = views[id]
-        if (existing != null) existing.loadUrl(url) else loadTab(id, userRequested = true)
+        if (existing != null) loadMainFrame(id, existing, url) else loadTab(id, userRequested = true)
         persistSoon()
         return true
     }
-    fun back(id: String): Boolean = if (usable()) views[id]?.let { if (it.canGoBack()) { it.goBack(); true } else false } ?: false else false
-    fun forward(id: String): Boolean = if (usable()) views[id]?.let { if (it.canGoForward()) { it.goForward(); true } else false } ?: false else false
+    fun back(id: String): Boolean = navigateHistory(id, -1)
+    fun forward(id: String): Boolean = navigateHistory(id, 1)
+
+    private fun navigateHistory(id: String, offset: Int): Boolean {
+        if (!usable() || !networkReady) return false
+        val view = views[id] ?: return false
+        if (!view.canGoBackOrForward(offset)) return false
+        val history = view.copyBackForwardList()
+        beginMainFrameNavigation(id, history.getItemAtIndex(history.currentIndex + offset)?.url, mayBeFragment = true)
+        view.goBackOrForward(offset)
+        return true
+    }
     fun reload(id: String) { recoverTab(id) }
     fun canGoBack(id: String) = views[id]?.canGoBack() == true
     fun canGoForward(id: String) = views[id]?.canGoForward() == true
@@ -410,7 +521,8 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
 
     fun updateSettings(value: BrowserSettings) {
         if (!usable()) return
-        settings = value
+        if (value.network != settings.network) message("Use Apply network settings to change the route. / ใช้ปุ่มนำการตั้งค่าเครือข่ายไปใช้เพื่อเปลี่ยนเส้นทาง")
+        settings = value.copy(network = settings.network)
         views.forEach { (id, view) -> cookieManager(tab(id)?.profileId ?: DEFAULT_PROFILE).setAcceptThirdPartyCookies(view, value.thirdPartyCookies) }
         syncLifecycle()
         applyAdaptivePolicy(adaptiveState)
@@ -608,10 +720,12 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         saveAllWebStates()
         persistNow()
         disposed = true
+        networkApplicationGeneration++
+        stopObservingNetwork?.invoke()
+        stopObservingNetwork = null
         adaptiveManager.dispose()
         store.onStorageError = null
         handler.removeCallbacksAndMessages(null)
-        runCatching { connectivity.unregisterNetworkCallback(connectivityCallback) }
         managedServiceWorkers.toList().forEach { detachServiceWorker(it) }
         dialogs.toList().forEach { it.dismiss() }
         dialogs.clear()
@@ -633,6 +747,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     }
 
     private fun createView(record: BrowserTab, load: Boolean = true): WebView? {
+        if (!networkReady) return null
         if (record.profileId != DEFAULT_PROFILE && (!multiProfileSupported || profiles.none { it.id == record.profileId })) {
             update(record.id) { it.copy(state = TabLifecycle.Disconnected, error = "Isolated profile unavailable; default profile was not substituted. / โปรไฟล์แยกไม่พร้อมใช้งาน") }
             return null
@@ -682,13 +797,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             update(record.id) { it.copy(state = if (foreground && record.id in visibleIds) TabLifecycle.Active else TabLifecycle.Background, error = null) }
             if (load) {
                 restoringTabIds = restoringTabIds + record.id
-                store.readWebViewStateAsync(record.id) { state ->
-                    if (!disposed && views[record.id] === view && viewGenerations[record.id] == generation) {
-                        restoringTabIds = restoringTabIds - record.id
-                        val restored = state != null && runCatching { view.restoreState(state) != null }.getOrDefault(false)
-                        if (!restored) view.loadUrl(tab(record.id)?.url ?: record.url)
-                    }
-                }
+                restoreNavigation(record.id, view, generation)
             }
             view
         }.getOrElse {
@@ -707,6 +816,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             if (!request.isForMainFrame) return request.url.scheme !in setOf("https", "about")
             val uri = request.url
             if (uri.scheme == "https") {
+                if (!networkReady) { message(networkState.message); return true }
                 if (!UrlPolicy.isAllowedNavigation(uri.toString())) {
                     message("Unsafe website address was blocked. / บล็อก URL เว็บไซต์ที่ไม่ปลอดภัย")
                     return true
@@ -716,9 +826,15 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
                     message("Google sign-in may reject embedded WebViews. External browser sign-in does not automatically transfer its session. / การเข้าสู่ระบบภายนอกไม่ย้ายเซสชันกลับโดยอัตโนมัติ")
                     return true
                 }
+                beginMainFrameNavigation(id, uri.toString(), mayBeFragment = true)
                 return false
             }
-            if (uri.toString() == "about:blank") return false
+            if (uri.toString() == "about:blank") {
+                // An explicit accepted blank navigation is different from a delayed initial
+                // blank callback: it intentionally replaces the previous navigation/error.
+                beginMainFrameNavigation(id, uri.toString())
+                return false
+            }
             if (request.hasGesture() && uri.scheme in setOf("mailto", "tel", "market")) host?.onExternalNavigation(uri.toString())
             else message("Unsafe or unsupported navigation was blocked. / บล็อกการเปิด URL ที่ไม่รองรับ")
             return true
@@ -726,7 +842,14 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
 
         override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
             if (views[id] !== view) return
-            update(id) { it.copy(url = url ?: it.url, progress = 0, error = null, state = when {
+            val canonical = canonicalMainUrl(url)
+            // A delayed initial about:blank callback must not replace an armed HTTPS attempt.
+            if (canonical == null && (id in pendingMainFrameUrls || id in rejectedMainFrames)) return
+            val rejected = rejectedMainFrames[id]?.takeIf { it.url == canonical }
+            if (rejected == null) rejectedMainFrames.remove(id)
+            if (canonical != null) pendingMainFrameUrls[id] = canonical else pendingMainFrameUrls.remove(id)
+            update(id) { it.copy(url = url ?: it.url, progress = 0, error = rejected?.message, state = when {
+                rejected != null && it.state == TabLifecycle.Disconnected -> TabLifecycle.Disconnected
                 id in visibleIds && foreground -> TabLifecycle.Active
                 it.state == TabLifecycle.Suspended -> TabLifecycle.Suspended
                 else -> TabLifecycle.Background
@@ -735,29 +858,75 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         }
         override fun onPageFinished(view: WebView, url: String?) {
             if (views[id] !== view) return
+            if (!matchesPendingMainFrame(id, url)) return
+            clearMatchingMainFrame(id, url)
             update(id) { it.copy(url = url ?: it.url, progress = 100) }
             saveWebState(id, view)
             persistSoon()
         }
+        override fun onPageCommitVisible(view: WebView, url: String?) {
+            if (views[id] === view) clearMatchingMainFrame(id, url)
+        }
         override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
             if (views[id] !== view) return
+            if (!matchesPendingMainFrame(id, url)) return
             if (url != null) update(id) { it.copy(url = url) }
             persistSoon()
         }
         override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {
             handler.cancel()
             if (views[id] !== view) return
-            update(id) { it.copy(state = TabLifecycle.Disconnected, error = "TLS certificate rejected. / ใบรับรอง HTTPS ไม่ผ่านการตรวจสอบ") }
+            val failedUrl = canonicalMainUrl(error.url)
+            val scope = if (failedUrl != null && pendingMainFrameUrls[id] == failedUrl)
+                NetworkFrameScope.LIKELY_MAIN_FRAME else NetworkFrameScope.RESOURCE_OR_UNKNOWN
+            val reasons = certificateReasons(error)
+            val certificate = error.certificate
+            val issuer = certificate?.issuedBy?.cName?.let(::safeCertificateField) ?: "unavailable / ไม่มีข้อมูล"
+            val subject = certificate?.issuedTo?.cName?.let(::safeCertificateField) ?: "unavailable / ไม่มีข้อมูล"
+            val notBefore = certificate?.validNotBeforeDate?.toInstant()?.toString() ?: "unavailable"
+            val notAfter = certificate?.validNotAfterDate?.toInstant()?.toString() ?: "unavailable"
+            val classification = if (scope == NetworkFrameScope.LIKELY_MAIN_FRAME)
+                "Pending main-page URL matched before commit; this is an inference because the TLS callback has no frame flag. / URL ตรงกับหน้าหลักที่กำลังโหลดก่อนแสดงผล แต่เป็นเพียงการประเมินเพราะ API ไม่ระบุชนิดเฟรม"
+            else "Resource or frame unknown; the page has not been marked disconnected. / เป็นทรัพยากรหรือไม่ทราบเฟรม จึงไม่ระบุว่าทั้งหน้าขาดการเชื่อมต่อ"
+            recordNetworkIssue(id, error.url, NetworkIssueKind.CERTIFICATE, error.primaryError, scope,
+                "Certificate rejected / ปฏิเสธใบรับรอง: $reasons\n" +
+                    "Subject CN / ชื่อในใบรับรอง: $subject; issuer CN / ผู้ออก: $issuer\n" +
+                    "Validity UTC / ช่วงอายุ UTC: $notBefore → $notAfter\n$classification")
+            // onReceivedSslError can also describe a subresource. Only a later callback with
+            // request.isForMainFrame may authoritatively mark the whole tab Disconnected.
+            if (scope == NetworkFrameScope.LIKELY_MAIN_FRAME && failedUrl != null) {
+                val detail = "TLS certificate rejected (main page inferred). / ปฏิเสธใบรับรอง TLS (คาดว่าเป็นหน้าหลัก)\n$reasons"
+                rejectedMainFrames[id] = RejectedMainFrame(failedUrl, detail)
+                update(id) { it.copy(error = detail) }
+            }
         }
         override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
             if (views[id] !== view) return
-            if (request.isForMainFrame) update(id) { it.copy(state = TabLifecycle.Disconnected, error = "Page connection failed (${error.errorCode}). / เชื่อมต่อหน้าเว็บไม่สำเร็จ") }
+            val (kind, detail) = describeWebError(error.errorCode)
+            val scope = if (request.isForMainFrame) NetworkFrameScope.MAIN_FRAME else NetworkFrameScope.RESOURCE_OR_UNKNOWN
+            recordNetworkIssue(id, request.url.toString(), kind, error.errorCode, scope, detail)
+            if (request.isForMainFrame) {
+                // A late failed request must not disconnect a newer, explicitly armed navigation.
+                if (!matchesPendingMainFrame(id, request.url.toString())) return
+                clearMatchingMainFrame(id, request.url.toString())
+                update(id) { it.copy(state = TabLifecycle.Disconnected, error = "$detail (${error.errorCode})") }
+            }
+        }
+        override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, errorResponse: WebResourceResponse) {
+            if (views[id] !== view) return
+            val code = errorResponse.statusCode
+            val scope = if (request.isForMainFrame) NetworkFrameScope.MAIN_FRAME else NetworkFrameScope.RESOURCE_OR_UNKNOWN
+            recordNetworkIssue(id, request.url.toString(), NetworkIssueKind.HTTP_STATUS, code, scope,
+                "The server returned HTTP $code. The response may contain the website's own error page. / เซิร์ฟเวอร์ตอบ HTTP $code โดยเนื้อหาอาจเป็นหน้าแจ้งข้อผิดพลาดของเว็บไซต์")
         }
         @RequiresApi(27)
         override fun onSafeBrowsingHit(view: WebView, request: WebResourceRequest, threatType: Int, callback: SafeBrowsingResponse) {
             callback.backToSafety(true)
             if (views[id] !== view) return
-            update(id) { it.copy(state = TabLifecycle.Disconnected, error = "Safe Browsing blocked this page. / Safe Browsing บล็อกหน้านี้") }
+            recordNetworkIssue(id, request.url.toString(), NetworkIssueKind.SAFE_BROWSING, threatType,
+                if (request.isForMainFrame) NetworkFrameScope.MAIN_FRAME else NetworkFrameScope.RESOURCE_OR_UNKNOWN,
+                "Safe Browsing blocked an unsafe resource. / Safe Browsing บล็อกทรัพยากรที่ไม่ปลอดภัย")
+            if (request.isForMainFrame) update(id) { it.copy(state = TabLifecycle.Disconnected, error = "Safe Browsing blocked this page. / Safe Browsing บล็อกหน้านี้") }
         }
         override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
             if (views[id] !== view) return true
@@ -787,7 +956,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             persistSoon()
         }
         override fun onCreateWindow(view: WebView, isDialog: Boolean, isUserGesture: Boolean, resultMsg: Message): Boolean {
-            if (views[id] !== view || !isUserGesture || tabs.size >= 32) return false
+            if (views[id] !== view || !networkReady || !isUserGesture || tabs.size >= 32) return false
             val opener = tab(id) ?: return false
             val popup = BrowserTab(url = "about:blank", title = "Popup", profileId = opener.profileId, isGame = opener.isGame)
             tabs.add(popup)
@@ -941,8 +1110,132 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         applyAdaptivePolicy(state, instrumentation = true)
     }
 
+    private fun restoreNavigation(id: String, view: WebView, generation: Long?) {
+        store.readWebViewStateAsync(id) { state ->
+            if (disposed || views[id] !== view || viewGenerations[id] != generation) return@readWebViewStateAsync
+            if (!networkReady) {
+                // Keep the existing view blank until the pending process-wide route is confirmed.
+                // Re-read the encrypted history later instead of retaining a large Bundle here.
+                waitingForNetworkRestore.add(id)
+                return@readWebViewStateAsync
+            }
+            waitingForNetworkRestore.remove(id)
+            restoringTabIds = restoringTabIds - id
+            val target = tab(id)?.url ?: return@readWebViewStateAsync
+            // Certificate callbacks can precede onPageStarted, including during restoration.
+            beginMainFrameNavigation(id, target)
+            val history = if (state != null) runCatching { view.restoreState(state) }.getOrNull() else null
+            if (history == null) loadMainFrame(id, view, target)
+            else history.currentItem?.url?.let { restoredUrl ->
+                if (canonicalMainUrl(restoredUrl) != pendingMainFrameUrls[id]) beginMainFrameNavigation(id, restoredUrl)
+                update(id) { it.copy(url = restoredUrl) }
+            }
+        }
+    }
+
+    private fun resumeNetworkRestores() {
+        waitingForNetworkRestore.toList().forEach { id ->
+            val view = views[id]
+            if (view == null || tab(id) == null) waitingForNetworkRestore.remove(id)
+            else restoreNavigation(id, view, viewGenerations[id])
+        }
+    }
+
+    private fun loadMainFrame(id: String, view: WebView, url: String) {
+        beginMainFrameNavigation(id, url, mayBeFragment = true)
+        view.loadUrl(url)
+    }
+
+    /** Arm exact intent before invoking WebView: TLS rejection may precede onPageStarted. */
+    private fun beginMainFrameNavigation(id: String, url: String?, mayBeFragment: Boolean = false) {
+        val canonical = canonicalMainUrl(url)
+        val current = views[id]?.url
+        val fragmentOnly = mayBeFragment && canonical != null && id !in pendingMainFrameUrls &&
+            id !in rejectedMainFrames && canonicalMainUrl(current) == canonical &&
+            current != null && url != null && Uri.parse(current).fragment != Uri.parse(url).fragment
+        rejectedMainFrames.remove(id)
+        if (canonical == null || fragmentOnly) pendingMainFrameUrls.remove(id)
+        else pendingMainFrameUrls[id] = canonical
+        update(id) { it.copy(error = null) }
+    }
+
+    private fun matchesPendingMainFrame(id: String, url: String?): Boolean {
+        val pending = pendingMainFrameUrls[id]
+        if (pending != null) return pending == canonicalMainUrl(url)
+        // Initial blank events after a rejected HTTPS attempt do not replace its address/error.
+        return id !in rejectedMainFrames || canonicalMainUrl(url) != null
+    }
+
+    private fun clearMatchingMainFrame(id: String, url: String?) {
+        if (pendingMainFrameUrls[id] != null && pendingMainFrameUrls[id] == canonicalMainUrl(url))
+            pendingMainFrameUrls.remove(id)
+    }
+
+    private fun recordNetworkIssue(id: String, url: String?, kind: NetworkIssueKind, code: Int?, scope: NetworkFrameScope, detail: String) {
+        val origin = safeOrigin(url)
+        val now = System.currentTimeMillis()
+        val last = networkIssues.firstOrNull()
+        if (last?.tabId == id && last.origin == origin && last.kind == kind && last.errorCode == code &&
+            last.frameScope == scope && now - last.timestamp < 5_000) return
+        networkIssues.add(0, WebViewNetworkIssue(now, id, origin, kind, code, scope, detail.take(1800)))
+        if (networkIssues.size > 32) networkIssues.removeAt(networkIssues.lastIndex)
+    }
+
+    private fun safeOrigin(value: String?): String = runCatching {
+        if (value == null || value.length > 16384 || value.any(Char::isISOControl)) return@runCatching null
+        val uri = URI(value)
+        val scheme = uri.scheme?.lowercase(Locale.ROOT)
+        if (scheme !in setOf("https", "http") || uri.rawUserInfo != null) return@runCatching null
+        val host = NetworkPolicy.normalizedHost(uri.host ?: return@runCatching null) ?: return@runCatching null
+        val defaultPort = if (scheme == "https") 443 else 80
+        val port = if (uri.port == -1) defaultPort else uri.port
+        if (port !in 1..65535) return@runCatching null
+        "$scheme://${if (':' in host) "[$host]" else host}${if (port == defaultPort) "" else ":$port"}"
+    }.getOrNull() ?: "Unknown origin / ไม่ทราบต้นทาง"
+
+    /** Matching key only: never displayed or exported because a navigation URL can contain tokens. */
+    private fun canonicalMainUrl(value: String?): String? = runCatching {
+        if (value == null || value.length > 16384 || value.any(Char::isISOControl)) return@runCatching null
+        val uri = URI(value)
+        if (!uri.scheme.equals("https", true) || uri.rawUserInfo != null) return@runCatching null
+        val host = NetworkPolicy.normalizedHost(uri.host ?: return@runCatching null) ?: return@runCatching null
+        val port = if (uri.port == -1) 443 else uri.port
+        if (port !in 1..65535) return@runCatching null
+        Uri.Builder().scheme("https").encodedAuthority(NetworkPolicy.authority(host, port))
+            .encodedPath(uri.rawPath.orEmpty().ifEmpty { "/" }).encodedQuery(uri.rawQuery).build().toString()
+    }.getOrNull()
+
+    private fun safeCertificateField(value: String): String = value.filterNot(Char::isISOControl).trim().take(120)
+
+    private fun certificateReasons(error: SslError): String {
+        val reasons = listOf(
+            SslError.SSL_NOTYETVALID to "Certificate is not yet valid / ใบรับรองยังไม่ถึงวันเริ่มใช้งาน",
+            SslError.SSL_EXPIRED to "Certificate expired / ใบรับรองหมดอายุ",
+            SslError.SSL_IDMISMATCH to "Hostname does not match certificate / ชื่อเว็บไซต์ไม่ตรงกับใบรับรอง",
+            SslError.SSL_UNTRUSTED to "Certificate authority is not trusted / ไม่เชื่อถือผู้ออกใบรับรอง",
+            SslError.SSL_DATE_INVALID to "Certificate date is invalid / วันที่ในใบรับรองไม่ถูกต้อง",
+            SslError.SSL_INVALID to "Certificate validation failed / ตรวจสอบใบรับรองไม่ผ่าน",
+        ).filter { error.hasError(it.first) }.map { it.second }
+        return reasons.joinToString("; ").ifEmpty { "Certificate validation failed / ตรวจสอบใบรับรองไม่ผ่าน" }
+    }
+
+    private fun describeWebError(code: Int): Pair<NetworkIssueKind, String> = when (code) {
+        WebViewClient.ERROR_HOST_LOOKUP -> NetworkIssueKind.DNS to "Server or proxy DNS lookup failed. / ค้นหา DNS ของเซิร์ฟเวอร์หรือพร็อกซีไม่สำเร็จ"
+        WebViewClient.ERROR_CONNECT -> NetworkIssueKind.CONNECTION to "Connection to the server or proxy failed. / เชื่อมต่อเซิร์ฟเวอร์หรือพร็อกซีไม่สำเร็จ"
+        WebViewClient.ERROR_TIMEOUT -> NetworkIssueKind.TIMEOUT to "The WebView request timed out. / คำขอของ WebView หมดเวลารอ"
+        WebViewClient.ERROR_FAILED_SSL_HANDSHAKE -> NetworkIssueKind.TLS_HANDSHAKE to "TLS negotiation failed; this callback does not identify the exact certificate or protocol cause. / เจรจา TLS ไม่สำเร็จ โดย API นี้ไม่ได้ระบุสาเหตุด้านใบรับรองหรือโปรโตคอลอย่างแน่นอน"
+        WebViewClient.ERROR_PROXY_AUTHENTICATION -> NetworkIssueKind.PROXY_AUTHENTICATION to "Proxy authentication is required or failed. This mode accepts no proxy credentials and will not fall back to direct access. / พร็อกซีต้องการการยืนยันตัวตนหรือยืนยันไม่ผ่าน โหมดนี้ไม่รับข้อมูลเข้าสู่ระบบพร็อกซีและจะไม่เชื่อมต่อตรงสำรอง"
+        WebViewClient.ERROR_AUTHENTICATION -> NetworkIssueKind.OTHER to "Website authentication failed. / การยืนยันตัวตนกับเว็บไซต์ไม่สำเร็จ"
+        WebViewClient.ERROR_REDIRECT_LOOP -> NetworkIssueKind.OTHER to "WebView detected a redirect loop. / WebView พบการเปลี่ยนเส้นทางวนซ้ำ"
+        WebViewClient.ERROR_IO -> NetworkIssueKind.CONNECTION to "WebView could not read or write the connection. / WebView รับหรือส่งข้อมูลผ่านการเชื่อมต่อไม่สำเร็จ"
+        else -> NetworkIssueKind.OTHER to "WebView could not load this resource. / WebView โหลดทรัพยากรนี้ไม่สำเร็จ"
+    }
+
     private fun cancelRestore(id: String) {
         viewGenerations[id] = (viewGenerations[id] ?: 0L) + 1L
+        pendingMainFrameUrls.remove(id)
+        rejectedMainFrames.remove(id)
+        waitingForNetworkRestore.remove(id)
         restoringTabIds = restoringTabIds - id
     }
 
@@ -1002,12 +1295,6 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
                 onComplete()
             }
         }
-    }
-    private fun updateNetwork() {
-        val connected = runCatching {
-            connectivity.getNetworkCapabilities(connectivity.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
-        }.getOrDefault(false)
-        handler.post { if (!disposed) networkAvailable = connected }
     }
     private fun update(id: String, transform: (BrowserTab) -> BrowserTab) {
         if (!usable()) return

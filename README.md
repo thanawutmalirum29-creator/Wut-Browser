@@ -2,13 +2,19 @@
 
 **An experimental Android browser with more room for web games.**
 
-Wut Browser uses Kotlin, Jetpack Compose, Android System WebView and AndroidX WebKit. Pages run on the player's device and connect directly to the websites they open. There is no Wut backend, remote browser, cloud gaming service, account system or telemetry endpoint.
+Wut Browser uses Kotlin, Jetpack Compose, Android System WebView and AndroidX WebKit. Pages run on the player's device and connect to websites through Android's assigned network or an explicitly selected administrator-approved proxy. There is no Wut backend, remote browser, cloud gaming service, account system or telemetry endpoint.
 
 The first target game is **Wolvesville**. The starting address is [`https://www.wolvesville.com/?play`](https://www.wolvesville.com/?play), reached through the official site's Play in browser control. Wut Browser is an independent project and is not affiliated with or endorsed by Wolvesville.
 
-**Version:** `0.1.1` · **Application ID:** `dev.wut.browser` · **Minimum Android:** 8.0 / API 26
+**Version:** `0.1.2` · **Application ID:** `dev.wut.browser` · **Minimum Android:** 8.0 / API 26
 
 [Releases and APK downloads](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases) · [Build and device test runs](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions) · [Test results](docs/TEST_RESULTS.md) · [Known limitations](docs/LIMITATIONS.md)
+
+## โหมดเครือข่าย
+
+รุ่น 0.1.2 ต่อจาก v0.1.1 ที่เผยแพร่แล้ว เพิ่ม **เมนู → เครือข่ายและตรวจการเชื่อมต่อ** ค่าเริ่มต้นทำตาม Android รวมถึง VPN และ Proxy ของระบบ เมื่อ WebView รองรับ สามารถใช้ HTTP Proxy ที่ผู้ดูแลเครือข่ายอนุญาตได้กับทุกแท็บและทุกโปรไฟล์ การตรวจ DNS/TCP/TLS ทำเมื่อกดตรวจครั้งละหนึ่งงาน มีเวลาและขนาดข้อมูลจำกัด ตัวเลขเวลาเป็นผลของการตรวจ ไม่ใช่ ping เกม
+
+ข้อผิดพลาดของทรัพยากรย่อยไม่ทำให้แอปสั่งปิดหรือรีโหลดทั้งแท็บ ใบรับรอง TLS ที่ไม่ผ่านยังถูกปฏิเสธทุกครั้ง ไม่มี Cloud, Proxy สาธารณะของ Wut, การข้าม HTTPS หรือ direct fallback เมื่อ Proxy ที่เลือกใช้ไม่ได้ อ่าน [เทคโนโลยีและขอบเขต](docs/NETWORK_MODE.md) และ [ผลทดสอบ Network Mode](docs/NETWORK_TEST_RESULTS.md)
 
 ## ปรับให้เหมาะกับเครื่องสเปกต่ำ
 
@@ -34,6 +40,7 @@ The first target game is **Wolvesville**. The starting address is [`https://www.
 | Area | Behavior |
 | --- | --- |
 | Websites | HTTPS navigation, editable/reorderable favorites, JavaScript and DOM storage enabled, user-initiated popups, upload picker and explicit permission prompts |
+| Network | Android system routing/VPN; feature-gated app-wide authorized HTTP proxy; on-demand bounded DNS/TCP/CONNECT/TLS diagnostics; scoped WebView error reporting |
 | Tabs | Multiple live WebViews; switching and resizing reuse existing instances; duplicate, pin, reorder, close protection, last-session metadata and navigation-history restoration |
 | Profiles | Real `ProfileStore` / `WebViewCompat.setProfile` isolation behind `MULTI_PROFILE`; profile name/color; same-profile sharing; supported per-profile clearing and deferred deletion |
 | Split view | Two panes on phones/tablets; four panes on qualifying large screens; draggable proportions, pane focus, tab selection and expand-to-single-pane |

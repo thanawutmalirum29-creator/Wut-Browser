@@ -1,0 +1,435 @@
+#!/usr/bin/env python3
+"""Exercise published-to-candidate production install-r using only the bundled fixture UI.
+
+Requires a fresh disposable emulator. No test APK, run-as, WebView debugging, JavaScript
+injection, app-data clearing, or TLS exceptions are used. Every missing UI/state check fails.
+"""
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import time
+import uuid
+import zipfile
+from pathlib import Path
+from xml.etree import ElementTree as ET
+
+
+PACKAGE = "dev.wut.browser"
+COMPONENT = f"{PACKAGE}/.MainActivity"
+FIXTURE = "https://appassets.androidplatform.net/test/index.html"
+STORAGE_KEYS = ("local", "cookie", "indexed", "cache")
+
+# The platform `uiautomator dump` insists on one second with no accessibility events,
+# then returns normally without writing on timeout. The bundled fixture updates every
+# 250 ms. Use the same shell bridge with a bounded idle attempt and a fresh live root.
+# This helper is a shell-owned DEX file, not an APK or target-app instrumentation.
+DUMP_HELPER_SOURCE = r'''
+import android.app.UiAutomation;
+import android.graphics.Rect;
+import android.os.SystemClock;
+import android.util.Xml;
+import android.view.accessibility.AccessibilityNodeInfo;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.util.concurrent.TimeoutException;
+import org.xmlpull.v1.XmlSerializer;
+
+public final class WutUiDump {
+    private static int count;
+
+    private static String value(CharSequence text) {
+        return text == null ? "" : text.toString();
+    }
+
+    private static void writeNode(XmlSerializer xml, AccessibilityNodeInfo node,
+            Rect viewport, int depth) throws Exception {
+        if (++count > 10000 || depth > 100) throw new IllegalStateException("Hierarchy limit exceeded");
+        Rect bounds = new Rect();
+        node.getBoundsInScreen(bounds);
+        if (!node.isVisibleToUser() || !bounds.intersect(viewport)) bounds.setEmpty();
+        xml.startTag(null, "node");
+        xml.attribute(null, "text", value(node.getText()));
+        xml.attribute(null, "content-desc", value(node.getContentDescription()));
+        xml.attribute(null, "class", value(node.getClassName()));
+        xml.attribute(null, "package", value(node.getPackageName()));
+        xml.attribute(null, "resource-id", value(node.getViewIdResourceName()));
+        xml.attribute(null, "bounds", bounds.toShortString());
+        xml.attribute(null, "clickable", Boolean.toString(node.isClickable()));
+        xml.attribute(null, "enabled", Boolean.toString(node.isEnabled()));
+        xml.attribute(null, "scrollable", Boolean.toString(node.isScrollable()));
+        for (int i = 0; i < node.getChildCount(); i++) {
+            AccessibilityNodeInfo child = node.getChild(i);
+            if (child != null) {
+                try { writeNode(xml, child, viewport, depth + 1); }
+                finally { child.recycle(); }
+            }
+        }
+        xml.endTag(null, "node");
+    }
+
+    public static void main(String[] args) throws Exception {
+        if (args.length != 2) throw new IllegalArgumentException("Expected output path and capture token");
+        File output = new File(args[0]);
+        if (output.exists()) throw new IllegalStateException("Capture path must be fresh");
+        Class<?> type = Class.forName("com.android.uiautomator.core.UiAutomationShellWrapper");
+        Object wrapper = type.getConstructor().newInstance();
+        type.getMethod("connect").invoke(wrapper);
+        try {
+            UiAutomation ui = (UiAutomation) type.getMethod("getUiAutomation").invoke(wrapper);
+            try { ui.waitForIdle(100, 1000); }
+            catch (TimeoutException busy) { /* Capture the live tree even while counters update. */ }
+            AccessibilityNodeInfo root = ui.getRootInActiveWindow();
+            if (root == null) throw new IllegalStateException("Active accessibility root is unavailable");
+            try (FileOutputStream stream = new FileOutputStream(output)) {
+                Rect viewport = new Rect();
+                root.getBoundsInScreen(viewport);
+                if (viewport.isEmpty()) throw new IllegalStateException("Active root has no visible bounds");
+                XmlSerializer xml = Xml.newSerializer();
+                xml.setOutput(stream, "UTF-8");
+                xml.startDocument("UTF-8", true);
+                xml.startTag(null, "hierarchy");
+                xml.attribute(null, "capture-token", args[1]);
+                xml.attribute(null, "captured-elapsed-ms", Long.toString(SystemClock.elapsedRealtime()));
+                writeNode(xml, root, viewport, 0);
+                xml.endTag(null, "hierarchy");
+                xml.endDocument();
+                xml.flush();
+                stream.getFD().sync();
+            } finally { root.recycle(); }
+            System.out.println("WUT_UI_DUMP " + args[1]);
+        } finally { type.getMethod("disconnect").invoke(wrapper); }
+    }
+}
+'''
+
+
+def build_dump_helper(directory):
+    sdk = Path(os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT") or "")
+    android_jar = sdk / "platforms/android-36/android.jar"
+    d8 = sdk / "build-tools/36.0.0/d8"
+    require(android_jar.is_file() and d8.is_file(), "API36 platform and Build Tools36 are required for the shell UI helper")
+    java_home = os.environ.get("JAVA_HOME")
+    javac = str(Path(java_home) / "bin/javac") if java_home else shutil.which("javac")
+    require(javac, "JDK javac is required for the shell UI helper")
+    directory.mkdir(parents=True, exist_ok=False)
+    source = directory / "WutUiDump.java"
+    source.write_text(DUMP_HELPER_SOURCE)
+    classes = directory / "classes"
+    dex = directory / "dex"
+    classes.mkdir()
+    dex.mkdir()
+    subprocess.run([javac, "--release", "8", "-classpath", str(android_jar), "-d", str(classes), str(source)],
+                   check=True, capture_output=True, text=True, timeout=45)
+    subprocess.run([str(d8), "--min-api", "26", "--lib", str(android_jar), "--output", str(dex),
+                    str(classes / "WutUiDump.class")], check=True, capture_output=True, text=True, timeout=45)
+    archive = directory / "wut-ui-dump.jar"
+    with zipfile.ZipFile(archive, "w") as jar:
+        jar.write(dex / "classes.dex", "classes.dex")
+    return archive
+
+
+def require(condition, message):
+    if not condition:
+        raise RuntimeError(message)
+
+
+class Device:
+    def __init__(self, output):
+        self.output = output
+        self.serial = subprocess.check_output(["adb", "get-serialno"], text=True).strip()
+        require(self.serial.startswith("emulator-"), "Signed upgrade smoke requires a disposable emulator")
+        require(self.adb("shell", "getprop", "ro.kernel.qemu").strip() == "1", "Physical devices are not accepted")
+        self.last_xml = ""
+        self.helper_path = None
+        self.helper_evidence = {}
+        self.capture_count = 0
+        self.marker_observations = {}
+
+    def adb(self, *args, check=True, timeout=45):
+        result = subprocess.run(["adb", "-s", self.serial, *map(str, args)], capture_output=True,
+                                text=True, check=False, timeout=timeout)
+        if check and result.returncode:
+            detail = (result.stderr + "\n" + result.stdout).strip()[-4000:]
+            raise RuntimeError(f"adb command failed ({result.returncode}): {detail}")
+        return result.stdout
+
+    def prepare_capture(self):
+        archive = build_dump_helper(self.output / "ui-helper")
+        self.helper_path = "/data/local/tmp/wut-ui-dump-" + uuid.uuid4().hex + ".jar"
+        self.adb("push", archive, self.helper_path)
+        self.helper_evidence = {
+            "method": "shell_owned_accessibility_helper", "targetInstrumentation": False,
+            "targetDebugging": False, "appPrivateDataRead": False,
+            "helperSha256": hashlib.sha256(archive.read_bytes()).hexdigest(),
+            "idleQuietMillis": 100, "idleTimeoutMillis": 1000,
+            "captureProcessTimeoutSeconds": 15, "freshCaptureTokenRequired": True,
+        }
+
+    def tree(self):
+        require(self.helper_path, "Shell accessibility helper is not prepared")
+        token = uuid.uuid4().hex
+        path = "/sdcard/wut-signed-upgrade-" + token + ".xml"
+        self.last_xml = ""
+        try:
+            output = self.adb("shell", "env", "CLASSPATH=" + self.helper_path + ":/system/framework/uiautomator.jar",
+                              "app_process", "/system/bin", "WutUiDump", path, token, timeout=15)
+            require("WUT_UI_DUMP " + token in output.splitlines(), "Fresh hierarchy capture did not report success")
+            xml = self.adb("exec-out", "cat", path, timeout=5)
+            tree = ET.fromstring(xml)
+            require(tree.tag == "hierarchy" and tree.get("capture-token") == token,
+                    "Hierarchy capture token is missing or stale")
+            require(tree.find("node") is not None, "Fresh hierarchy has no active root")
+            require(int(tree.get("captured-elapsed-ms", "0")) > 0, "Hierarchy capture time is missing")
+            self.last_xml = xml
+            self.capture_count += 1
+            return tree
+        finally:
+            self.adb("shell", "rm", "-f", path, check=False, timeout=5)
+
+    def snapshot(self, name, *, refresh=True):
+        if refresh:
+            self.tree()
+        require(self.last_xml, "No fresh hierarchy is available for evidence")
+        (self.output / f"{name}.xml").write_text(self.last_xml)
+        result = subprocess.run(["adb", "-s", self.serial, "exec-out", "screencap", "-p"],
+                                capture_output=True, check=True, timeout=15)
+        require(result.stdout.startswith(b"\x89PNG\r\n\x1a\n"), "Device screenshot is not a PNG")
+        (self.output / f"{name}.png").write_bytes(result.stdout)
+
+    @staticmethod
+    def text(node):
+        return node.get("text", "") or node.get("content-desc", "")
+
+    @staticmethod
+    def bounds(node):
+        match = re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.get("bounds", ""))
+        return tuple(map(int, match.groups())) if match else (0, 0, 0, 0)
+
+    def tap(self, node):
+        left, top, right, bottom = self.bounds(node)
+        require(right > left and bottom > top, "UI target has no visible bounds")
+        self.adb("shell", "input", "tap", (left + right) // 2, (top + bottom) // 2)
+
+    def fixture_view(self, tree):
+        # The live address bar must identify the selected page. A matching string in
+        # some other window or an off-screen tab is not evidence of the owned page.
+        selected = [node for node in tree.iter("node") if node.get("package") == PACKAGE
+                    and node.get("class") == "android.widget.EditText" and self.text(node) == FIXTURE
+                    and self.visible(node)]
+        require(len(selected) == 1, "The selected address bar does not show the owned local fixture")
+        views = [node for node in tree.iter("node") if node.get("package") == PACKAGE
+                 and node.get("class") == "android.webkit.WebView" and self.visible(node)
+                 and any(self.text(child) == "Read marker" for child in node.iter("node"))]
+        require(views, "The owned fixture's live WebView is unavailable")
+        return views[-1]  # Prefer the document node over its enclosing native WebView.
+
+    def visible(self, node):
+        left, top, right, bottom = self.bounds(node)
+        return right > left and bottom > top
+
+    def storage_response(self, view):
+        def unique_object(pairs):
+            value = {}
+            for key, item in pairs:
+                require(key not in value, "Duplicate storage response key")
+                value[key] = item
+            return value
+
+        responses = []
+        for node in view.iter("node"):
+            if not self.visible(node):
+                continue
+            try:
+                value = json.loads(self.text(node), object_pairs_hook=unique_object)
+            except (ValueError, RuntimeError):
+                continue
+            if isinstance(value, dict) and set(value) == set(STORAGE_KEYS):
+                require(all(item is None or isinstance(item, str) for item in value.values()),
+                        "Storage response has unexpected value types")
+                responses.append(value)
+        # Never assemble a pass by merging separate key/value fragments or windows.
+        unique = {json.dumps(value, sort_keys=True) for value in responses}
+        require(len(unique) <= 1, "Conflicting complete storage responses are displayed")
+        return responses[0] if responses else None
+
+    def find(self, labels, *, scroll=False, timeout=35):
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            tree = self.tree()
+            for node in tree.iter("node"):
+                left, top, right, bottom = self.bounds(node)
+                if node.get("package") == PACKAGE and self.text(node) in labels and right > left and bottom > top:
+                    return node
+            if scroll:
+                # Scrolling is restricted to the owned fixture, never the initially loaded game.
+                left, top, right, bottom = self.bounds(self.fixture_view(tree))
+                self.adb("shell", "input", "swipe", (left + right) // 2,
+                         top + (bottom - top) * 3 // 4, (left + right) // 2,
+                         top + (bottom - top) // 3, 350)
+            time.sleep(0.5)
+        raise RuntimeError(f"Required visible UI target did not appear: {sorted(labels)}")
+
+    def launch(self):
+        self.adb("shell", "am", "start", "-W", "-n", COMPONENT)
+
+    def fixture_top(self):
+        deadline = time.monotonic() + 35
+        while time.monotonic() < deadline:
+            tree = self.tree()
+            try:
+                webview = self.fixture_view(tree)
+            except RuntimeError:
+                time.sleep(0.5)
+                continue
+            if webview is not None:
+                left, top, right, bottom = self.bounds(webview)
+                for _ in range(12):
+                    self.adb("shell", "input", "swipe", (left + right) // 2,
+                             top + (bottom - top) // 4, (left + right) // 2,
+                             top + (bottom - top) * 4 // 5, 200)
+                return
+            time.sleep(0.5)
+        raise RuntimeError("The selected bundled fixture tab was not restored")
+
+    def version(self, expected):
+        details = self.adb("shell", "dumpsys", "package", PACKAGE)
+        package = re.search(r"(?ms)^\s*Package \[dev\.wut\.browser\].*?(?=^\s*Package \[|\Z)", details)
+        require(package is not None, "Installed Wut package details are missing")
+        match = re.search(r"\bversionCode=(\d+)\b", package[0])
+        require(match is not None and int(match[1]) == expected, f"Installed versionCode is not {expected}")
+        flags = re.findall(r"(?m)^\s*(?:pkgFlags|flags)=\[([^\]]*)\]", package[0])
+        require(flags, "Installed application flags could not be verified")
+        require(all("DEBUGGABLE" not in value.split() for value in flags),
+                "Installed production APK unexpectedly allows debugging")
+        return details
+
+    def marker(self, expected, phase, *, require_unread=False):
+        # Restored scroll position may put Read marker above the viewport. Start from the
+        # same owned page's top; never create a replacement tab to mask metadata loss.
+        self.fixture_top()
+        read_button = self.find({"Read marker"}, scroll=True)
+        before = ET.fromstring(self.last_xml)
+        before_view = self.fixture_view(before)
+        unread = any(self.text(node) == "Not read yet." for node in before_view.iter("node"))
+        if require_unread:
+            require(unread, "Fresh restored document must show 'Not read yet.' before the storage read")
+        self.tap(read_button)
+        deadline = time.monotonic() + 20
+        while time.monotonic() < deadline:
+            tree = self.tree()
+            view = self.fixture_view(tree)
+            values = self.storage_response(view)
+            if values is not None and all(values.get(key) == expected for key in STORAGE_KEYS):
+                # Save the exact freshly parsed hierarchy, not a second unrelated dump.
+                self.snapshot(phase, refresh=False)
+                self.marker_observations[phase] = {
+                    "captureToken": tree.get("capture-token"),
+                    "capturedElapsedMillis": int(tree.get("captured-elapsed-ms")),
+                    "selectedAddress": FIXTURE, "freshUnreadRequired": require_unread,
+                    "unreadBeforeRead": unread, "readButtonTapped": True,
+                    "completeFourKeyResponse": True, "visibleResponse": True,
+                }
+                return {key: values[key] for key in STORAGE_KEYS}
+            # The rendered JSON may be just below the controls on a small display.
+            if values is None:
+                left, top, right, bottom = self.bounds(view)
+                self.adb("shell", "input", "swipe", (left + right) // 2,
+                         top + (bottom - top) * 3 // 4, (left + right) // 2,
+                         top + (bottom - top) // 2, 250)
+            time.sleep(0.5)
+        raise RuntimeError(f"Four persisted storage markers were not visible/matching in {phase}")
+
+    def close(self):
+        if self.helper_path:
+            self.adb("shell", "rm", "-f", self.helper_path, check=False)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--baseline", type=Path, required=True)
+    parser.add_argument("--candidate", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    args.output.mkdir(parents=True, exist_ok=False)
+    marker = "signed-upgrade-" + uuid.uuid4().hex
+    result = {"status": "running", "baselineApkSha256": hashlib.sha256(args.baseline.read_bytes()).hexdigest(),
+              "candidateApkSha256": hashlib.sha256(args.candidate.read_bytes()).hexdigest(),
+              "beforeVersionCode": 2, "afterVersionCode": 3, "marker": marker,
+              "scope": "Production signed APKs, default-profile bundled fixture, actual adb install-r; no login or gameplay",
+              "seedSettleSeconds": 35, "backgroundSettleSeconds": 5,
+              "startedEpochMs": int(time.time() * 1000)}
+    device = None
+    try:
+        device = Device(args.output)
+        require(not device.adb("shell", "pm", "path", PACKAGE, check=False).strip(),
+                "Emulator must be fresh; refusing to remove any existing Wut installation")
+        # The local fixture needs no network. Keep the default first-launch game request offline.
+        device.adb("shell", "svc", "wifi", "disable")
+        device.adb("shell", "svc", "data", "disable")
+        device.prepare_capture()
+        result["androidApi"] = int(device.adb("shell", "getprop", "ro.build.version.sdk").strip())
+        result["physicalDevice"] = False
+        (args.output / "device.txt").write_text(device.adb("shell", "getprop", "ro.build.fingerprint"))
+        (args.output / "webview-provider.txt").write_text(device.adb("shell", "dumpsys", "webviewupdate"))
+        installed = device.adb("install", str(args.baseline.resolve()), timeout=90)
+        require("Success" in installed, "Published production baseline installation failed")
+        (args.output / "baseline-package.txt").write_text(device.version(2))
+        device.launch()
+        device.tap(device.find({"Menu", "เมนู"}))
+        device.tap(device.find({"Open local test lab", "เปิดเว็บทดสอบในเครื่อง"}))
+        device.find({"Proof, on your device."})
+        field = device.find({"profile-A"}, scroll=True)
+        require(field.get("class") == "android.widget.EditText", "Fixture marker input is not editable")
+        device.tap(field)
+        device.adb("shell", "input", "keyevent", 123, *([67] * 80))
+        device.adb("shell", "input", "text", marker)
+        device.adb("shell", "input", "keyevent", 4)
+        device.tap(device.find({"Write local storage, cookie, IndexedDB, cache"}, scroll=True))
+        result["seedStorage"] = device.marker(marker, "baseline-seeded")
+        # This deliberately documents a normal persistence grace period; it is not a power-loss guarantee.
+        for _ in range(35):
+            time.sleep(1)
+        device.adb("shell", "input", "keyevent", 3)
+        time.sleep(5)
+        device.adb("shell", "am", "force-stop", PACKAGE)
+        device.launch()
+        result["baselineRestartStorage"] = device.marker(marker, "baseline-restarted", require_unread=True)
+        device.adb("shell", "input", "keyevent", 3)
+        time.sleep(5)
+        installed = device.adb("install", "-r", str(args.candidate.resolve()), timeout=90)
+        (args.output / "install-r.txt").write_text(installed)
+        require("Success" in installed, "Production signed in-place update failed")
+        (args.output / "candidate-package.txt").write_text(device.version(3))
+        device.launch()
+        result["upgradedStorage"] = device.marker(marker, "candidate-restored", require_unread=True)
+        result["status"] = "passed"
+        result["selectedFixtureTabRestored"] = True
+        result["uninstallOrDataClearBetweenVersions"] = False
+    except Exception as error:
+        result["status"] = "failed"
+        result["error"] = f"{type(error).__name__}: {error}"
+        if device is not None:
+            try:
+                device.snapshot("failure")
+            except Exception:
+                (args.output / "last-observed.xml").write_text(device.last_xml)
+        raise
+    finally:
+        if device is not None:
+            result["uiCapture"] = dict(device.helper_evidence, successfulFreshCaptures=device.capture_count)
+            result["markerObservations"] = device.marker_observations
+            try:
+                device.close()
+            except Exception as cleanup_error:
+                result["helperCleanupError"] = str(cleanup_error)
+        result["finishedEpochMs"] = int(time.time() * 1000)
+        (args.output / "result.json").write_text(json.dumps(result, indent=2) + "\n")
+        print(json.dumps(result, indent=2))
+
+
+if __name__ == "__main__":
+    main()

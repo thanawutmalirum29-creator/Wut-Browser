@@ -3,7 +3,7 @@ set -euo pipefail
 
 # Run only on a disposable test device. All existing evidence must be copied before this
 # script resets these two application packages; no other device packages or files are reset.
-baseline_sha=1f26ac68cc362e54413c23938d0af0d133d7319e
+baseline_sha=33e56de09b5e8bc87579efe39e6ad55034e1d5b6
 evidence_dir="$PWD/evidence/source-migration"
 input_dir="$PWD/app/build/source-migration-input"
 temp_dir=$(mktemp -d)
@@ -37,9 +37,9 @@ baseline_test_apk="$baseline_dir/app/build/outputs/apk/androidTest/debug/app-deb
 wut_sdk_root="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
 wut_apksigner="$wut_sdk_root/build-tools/36.0.0/apksigner"
 "$wut_apksigner" verify --verbose --print-certs "$baseline_apk" > "$evidence_dir/baseline-apk-signature.txt"
-"$wut_apksigner" verify --verbose --print-certs "$input_dir/app-debug.apk" > "$evidence_dir/adaptive-apk-signature.txt"
+"$wut_apksigner" verify --verbose --print-certs "$input_dir/app-debug.apk" > "$evidence_dir/network-apk-signature.txt"
 cp "$baseline_dir/app/build/outputs/apk/debug/output-metadata.json" "$evidence_dir/baseline-apk-metadata.json"
-cp "$input_dir/output-metadata.json" "$evidence_dir/adaptive-apk-metadata.json"
+cp "$input_dir/output-metadata.json" "$evidence_dir/network-apk-metadata.json"
 python3 - "$evidence_dir" "$baseline_sha" "$(git rev-parse HEAD)" "$baseline_apk" "$input_dir/app-debug.apk" <<'PY'
 import hashlib,json,re,sys,time
 from pathlib import Path
@@ -48,18 +48,19 @@ def signer(name):
     values=re.findall(r'^Signer #\d+ certificate SHA-256 digest: (\S+)$',(out/name).read_text(),re.M)
     assert values, f'Missing verified signing digest in {name}'
     return sorted(values)
-before=signer('baseline-apk-signature.txt'); after=signer('adaptive-apk-signature.txt')
-assert before==after, 'Baseline and adaptive APKs must use the same debug signing certificate'
+before=signer('baseline-apk-signature.txt'); after=signer('network-apk-signature.txt')
+assert before==after, 'Baseline and network APKs must use the same debug signing certificate'
 old=json.loads((out/'baseline-apk-metadata.json').read_text())['elements'][0]
-new=json.loads((out/'adaptive-apk-metadata.json').read_text())['elements'][0]
-assert old['versionCode']==1 and old['versionName']=='0.1.0', old
-assert new['versionCode']==2 and new['versionName']=='0.1.1', new
-record={'baselineSource':sys.argv[2], 'adaptiveSource':sys.argv[3],
+new=json.loads((out/'network-apk-metadata.json').read_text())['elements'][0]
+assert old['versionCode']==2 and old['versionName']=='0.1.1', old
+assert new['versionCode']==3 and new['versionName']=='0.1.2', new
+record={'baselineSource':sys.argv[2], 'networkSource':sys.argv[3],
         'baselineApkSha256':hashlib.sha256(Path(sys.argv[4]).read_bytes()).hexdigest(),
-        'adaptiveApkSha256':hashlib.sha256(Path(sys.argv[5]).read_bytes()).hexdigest(),
+        'networkApkSha256':hashlib.sha256(Path(sys.argv[5]).read_bytes()).hexdigest(),
         'matchingDebugSignerSha256':before, 'beforeVersionCode':old['versionCode'],
         'afterVersionCode':new['versionCode'], 'timestampEpochMs':int(time.time()*1000),
-        'scope':'Actual pinned baseline source to adaptive v0.1.1 install-r; disposable test data only',
+        'scope':'Published adaptive v0.1.1 source to network v0.1.2 install-r; disposable test data only',
+        'currentAppTestTrust':'Explicit loopback-only debug fixture configuration; released APK uses platform trust',
         'baselineProductionAndTestSourcesUnmodified':True,
         'seedDurabilityProbe':{'liveFixtureSettleMs':10000, 'runnerDelayArgumentMs':30000,
             'runnerInitialDelayMs':30000, 'postTestTeardownGraceMs':30000,
@@ -94,7 +95,7 @@ run_phase seed seedUpgradeData baseline-seed
 run_phase preflight verifySeedBeforeUpgrade baseline-preflight
 adb exec-out run-as dev.wut.browser cat files/upgrade-checkpoint.json > "$evidence_dir/baseline-checkpoint.json"
 adb exec-out run-as dev.wut.browser cat files/upgrade-observations-preflight.json > "$evidence_dir/baseline-preflight-observations.json"
-# No uninstall, clear or reset is allowed between this seed and the adaptive verification.
+# No uninstall, clear or reset is allowed between this seed and the network-version verification.
 adb install -r "$input_dir/app-debug.apk"
 adb install -r "$input_dir/app-debug-androidTest.apk"
-run_phase source-migration verifyBaselineSourceMigration adaptive-verify
+run_phase source-migration verifyBaselineSourceMigration network-verify

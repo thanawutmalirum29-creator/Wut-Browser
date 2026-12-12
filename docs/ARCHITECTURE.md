@@ -1,6 +1,6 @@
 # Architecture
 
-Wut Browser v0.1.1 is an Android application. The Android System WebView installed on the device executes each website locally. Websites connect to their own servers directly; Wut Browser has no proxy or application backend.
+Wut Browser v0.1.2 is an Android application. The Android System WebView installed on the device executes each website locally. Websites connect to their own servers through Android's assigned route or an explicitly selected administrator-approved HTTP proxy. Wut operates no proxy or application backend.
 
 ## Components and ownership
 
@@ -28,8 +28,15 @@ flowchart TB
 | `data/SessionStore` | Authenticated encryption and atomic storage of app-owned session/history metadata |
 | `diagnostics/DiagnosticsSampler` | Actual main-process measurements, with explicit scope and unavailable values |
 | `update/ReleaseUpdater` | Opt-in GitHub metadata fetch, download verification and installer handoff |
+| `core/NetworkModels`, `core/NetworkPolicy` | Saved route model, strict proxy/origin validation and conservative diagnostic route resolution |
+| `network/WebViewNetworkController` | Process-wide feature-gated proxy coordination, listener acknowledgment and startup navigation gate |
+| `network/AndroidNetworkMonitor` | Foreground network callbacks; observed VPN, proxy and connectivity state without polling |
+| `network/ManualNetworkDiagnostics` | One bounded manual DNS/TCP/CONNECT/TLS probe; cancellation, normal trust/hostname validation, no game content fetch |
+| `ui/NetworkPanel` | Thai-first route settings, real probe timings and scoped errors |
 
-The updater does not read profile cookies, browser storage or game credentials. It makes independent HTTPS requests to GitHub.
+The updater does not read profile cookies, browser storage or game credentials. It makes independent HTTPS requests to GitHub using the selected system/manual proxy route. Manual failure never triggers a direct retry. External apps such as an OAuth browser retain their own routing.
+
+Proxy changes apply to all WebViews/profiles in the process. The engine waits for acknowledgment before starting app-initiated navigation, persists successful settings through the encrypted queue, and preserves resident WebViews. Existing sockets are engine/OS-owned and are not guaranteed to move immediately or stay connected across route changes. Main-frame errors and subresource errors have separate handling; SSL errors are always cancelled, with conservative frame attribution because that callback has no main-frame flag. See [NETWORK_MODE.md](NETWORK_MODE.md).
 
 ## WebView lifetime and view placement
 

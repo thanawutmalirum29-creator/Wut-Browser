@@ -25,9 +25,9 @@ python3 - "$smoke_started_ms" "$smoke_status" <<'PY'
 import json,sys,time
 from pathlib import Path
 Path('evidence/official-game-smoke/interval.json').write_text(json.dumps({
-    'phase':'one-official-navigation', 'startedEpochMs':int(sys.argv[1]),
+    'phase':'one-official-navigation-and-observational-tls-probe', 'startedEpochMs':int(sys.argv[1]),
     'endedEpochMs':int(time.time()*1000), 'testExitStatus':int(sys.argv[2]),
-    'scope':'Navigation and screenshot phase only; process samples overlapping this interval are not game-only memory or sustained-gameplay measurements',
+    'scope':'Navigation, one observational native DNS/TCP/TLS probe and screenshot; overlapping process samples are not game-only memory or sustained-gameplay measurements',
 },indent=2))
 PY
 exit "$smoke_status"

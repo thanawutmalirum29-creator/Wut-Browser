@@ -11,9 +11,14 @@ on:
         description: Mark this release as an experimental preview
         type: boolean
         default: true
+      evidence_run_id:
+        description: Successful full Android CI run for this exact source commit (migration-only is insufficient)
+        type: string
+        required: true
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: signed-release
@@ -22,14 +27,16 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     environment: release
     steps:
       - name: Validate tag input
         env:
           RELEASE_TAG: ${{ inputs.tag }}
+          IS_PRERELEASE: ${{ inputs.prerelease }}
         run: |
-          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || exit 1
+          test "$RELEASE_TAG" = v0.1.2 || { echo 'This reviewed release gate is scoped to v0.1.2/code 3.'; exit 1; }
+          test "$IS_PRERELEASE" = true || { echo 'v0.1.2 remains a preview; stable-release validation is not complete.'; exit 1; }
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
@@ -44,6 +51,24 @@ jobs:
           printf 'RELEASE_SOURCE_SHA=%s\n' "$(git rev-parse HEAD)" >> "$GITHUB_ENV"
       - name: Restore executable permissions after browser upload
         run: chmod +x gradlew scripts/*.sh
+      - name: Require full device and source-migration evidence for the exact release source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVIDENCE_RUN_ID: ${{ inputs.evidence_run_id }}
+        run: |
+          python3 scripts/verify-release-evidence.py \
+            --run-id "$EVIDENCE_RUN_ID" --source-sha "$RELEASE_SOURCE_SHA" \
+            --download-dir "$RUNNER_TEMP/wut-release-ci" --output distribution/ci-evidence.json
+      - name: Preserve controlled device reports beyond CI artifact retention
+        run: |
+          cd "$RUNNER_TEMP/wut-release-ci"
+          zip -rq "$GITHUB_WORKSPACE/distribution/controlled-device-evidence.zip" .
+      - name: Download the published production baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v0.1.1 --repo thanawutmalirum29-creator/Wut-Browser \
+            --pattern wut-browser-0.1.1.apk --dir "$RUNNER_TEMP/wut-release-baseline"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -77,11 +102,84 @@ jobs:
         run: |
           ./gradlew --no-daemon --console=plain :core:test :app:testDebugUnitTest :app:lintRelease :app:assembleRelease
           mkdir -p distribution
+          python3 scripts/verify-network-fixture-packaging.py app/build/outputs/apk/release/app-release.apk --expect-fixtures no > distribution/production-network-security.json
           cp app/build/outputs/apk/release/app-release.apk "distribution/wut-browser-${RELEASE_TAG#v}.apk"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "distribution/wut-browser-${RELEASE_TAG#v}.apk" > distribution/apk-signature.txt
-          python3 scripts/verify-release-version.py "${RELEASE_TAG#v}" app/build/outputs/apk/release/output-metadata.json
+          python3 scripts/verify-release-version.py "${RELEASE_TAG#v}" app/build/outputs/apk/release/output-metadata.json \
+            --apk "distribution/wut-browser-${RELEASE_TAG#v}.apk" \
+            --baseline-apk "$RUNNER_TEMP/wut-release-baseline/wut-browser-0.1.1.apk" \
+            --build-tools "$ANDROID_HOME/build-tools/36.0.0" > distribution/version-and-signer-continuity.json
+          zip -rq distribution/release-build-reports.zip core/build/test-results core/build/reports app/build/test-results app/build/reports
           cd distribution
           sha256sum ./*.apk > SHA256SUMS
+      - name: Remove temporary signing material
+        if: always()
+        run: rm -f "$RUNNER_TEMP/wut-release.keystore"
+      - name: Enable KVM for the production signed upgrade gate
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Verify published production APK upgrades in place and retains fixture storage
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          ram-size: 4096M
+          heap-size: 512M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: python3 scripts/signed-upgrade-smoke.py --baseline "${{ runner.temp }}/wut-release-baseline/wut-browser-0.1.1.apk" --candidate distribution/wut-browser-0.1.2.apk --output evidence/signed-upgrade
+      - name: Attach verified production upgrade evidence and release notes
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          result = json.loads(Path('evidence/signed-upgrade/result.json').read_text())
+          continuity = json.loads(Path('distribution/version-and-signer-continuity.json').read_text())
+          ci = json.loads(Path('distribution/ci-evidence.json').read_text())
+          assert result['status'] == 'passed', result
+          assert result['baselineApkSha256'] == continuity['baseline']['sha256']
+          assert result['candidateApkSha256'] == continuity['candidate']['sha256']
+          Path('distribution/signed-upgrade.json').write_text(json.dumps(result, indent=2) + '\n')
+          suite = ci['fullSuite']
+          source_url = 'https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/' + ci['source']
+          evidence = [
+              '## Release validation evidence', '',
+              f"- Release source: [`{ci['source']}`]({source_url}).",
+              f"- Full controlled Android suite: [CI run {ci['runId']}]({ci['runUrl']}); "
+              f"{suite['tests']} tests, {suite['passed']} passed, {suite['skipped']} skipped, {suite['failed']} failed. "
+              f"All {len(ci['requiredNetworkScenarios'])} required network scenarios passed without skips.",
+              '- Same-source debug upgrade code 3 to 4 and actual published-source migration code 2 to 3 passed, '
+              'including cookies, localStorage, IndexedDB, CacheStorage and encrypted app metadata.',
+              f"- Production signed v0.1.1/code 2 to v0.1.2/code 3 install-r passed on Android API {result['androidApi']} emulator. "
+              'The selected bundled fixture tab and all four default-profile storage markers survived, '
+              'with a separate baseline process-restart preflight.',
+              f"- Production upgrade test conditions: {result['seedSettleSeconds']} seconds of live fixture settle time "
+              f"and {result['backgroundSettleSeconds']} seconds in background before the preflight stop. "
+              'This is settled synthetic data evidence, not an immediate-crash durability or gameplay result.',
+              f"- Candidate APK SHA-256: `{continuity['candidate']['sha256']}`.",
+              f"- Published baseline APK SHA-256: `{continuity['baseline']['sha256']}`.",
+              f"- Matching production certificate SHA-256: `{continuity['candidate']['signerSha256']}`.",
+              '', 'Machine-readable results, controlled device evidence (including English/Thai UI captures), unit/lint reports, '
+              'and production upgrade screenshots/UI hierarchies are attached to this release.',
+          ]
+          notes = Path('docs/RELEASE_NOTES.md').read_text().rstrip()
+          assert notes.splitlines() and 'v0.1.2' in notes.splitlines()[0], 'Release notes have the wrong version'
+          Path('distribution/RELEASE_NOTES.md').write_text(notes + '\n\n' + '\n'.join(evidence) + '\n')
+          PY
+          zip -rq distribution/signed-upgrade-evidence.zip evidence/signed-upgrade
+      - name: Retain release evidence even if a gate fails
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-release-gate-evidence
+          retention-days: 30
+          path: |
+            distribution/
+            evidence/signed-upgrade/
       - name: Publish first-party APK and verification evidence
         env:
           GH_TOKEN: ${{ github.token }}
@@ -90,7 +188,4 @@ jobs:
         run: |
           flags=()
           if [[ "$IS_PRERELEASE" == 'true' ]]; then flags+=(--prerelease); fi
-          gh release create "$RELEASE_TAG" distribution/* --target "$RELEASE_SOURCE_SHA" --title "Wut Browser $RELEASE_TAG" --notes-file docs/RELEASE_NOTES.md "${flags[@]}"
-      - name: Remove temporary signing material
-        if: always()
-        run: rm -f "$RUNNER_TEMP/wut-release.keystore"
+          gh release create "$RELEASE_TAG" distribution/* --target "$RELEASE_SOURCE_SHA" --title "Wut Browser $RELEASE_TAG" --notes-file distribution/RELEASE_NOTES.md "${flags[@]}"

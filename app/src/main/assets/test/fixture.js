@@ -67,13 +67,28 @@ window.fixtureStorage = {
   },
   async read() {
     const cookie = document.cookie.split('; ').find(item => item.startsWith('wut-marker='));
-    const cache = await caches.open('wut-fixture');
-    const response = await cache.match('/test/marker');
+    // A read must not create a missing cache: preflight diagnostics need to distinguish
+    // a missing named cache from a missing response inside an existing cache.
+    const response = await caches.match('/test/marker', {cacheName: 'wut-fixture'});
     return {
       local: localStorage.getItem('wut-marker'),
       cookie: cookie ? decodeURIComponent(cookie.slice('wut-marker='.length)) : null,
       indexed: (await databaseAction('readonly', store => store.get('marker'))) ?? null,
       cache: response ? await response.text() : null,
+    };
+  },
+  async inspect() {
+    // Public, read-only observations of this owned fixture. These are not a disk-flush API.
+    const cacheNames = await caches.keys();
+    return {
+      url: location.href,
+      origin: location.origin,
+      secureContext: isSecureContext,
+      visibilityState: document.visibilityState,
+      cacheName: 'wut-fixture',
+      cacheExists: cacheNames.includes('wut-fixture'),
+      cacheNames,
+      markerRequestUrl: new URL('/test/marker', location.href).href,
     };
   },
   async clear() {

@@ -4,7 +4,7 @@ This document describes executable tests and manual acceptance work. A test appe
 
 ## Controlled fixture
 
-Open `https://appassets.androidplatform.net/test/index.html` through the app's test-page menu. AndroidX WebViewAssetLoader serves bundled assets from the app; it is not an external server. The fixture contains a per-document instance ID, timer counter, Canvas animation, WebGL capability check, cookie/localStorage/IndexedDB/CacheStorage markers, a popup, a file input, a Service Worker registration control, and opt-in audio/permission checks. JavaScript used by instrumentation is confined to this owned test page.
+Open `https://appassets.androidplatform.net/test/index.html` through the app's test-page menu. AndroidX WebViewAssetLoader serves bundled assets from the app; it is not an external server. The fixture contains a per-document instance ID, timer counter, Canvas animation, WebGL capability check, cookie/localStorage/IndexedDB/CacheStorage markers, a popup, a file input, a Service Worker registration control, and opt-in audio/permission checks. JavaScript used by instrumentation is confined to owned test pages, including the separate loopback network fixture described below.
 
 Never run tab stress tests against Wolvesville. Do not create game accounts, accept contractual terms, solve challenges or send messages as part of automation. Real-game login testing must use the player's own permitted login channel, with any age/terms/account steps completed by the player. Browser-origin access to the official game page is not proof of Android WebView login compatibility.
 
@@ -30,8 +30,25 @@ Never run tab stress tests against Wolvesville. Do not create game accounts, acc
 | Android | SessionStore roundtrip and tamper tests | App-owned session state is encrypted and authenticated | WebView's own data files have additional app-layer encryption |
 | Android, two APK installs | In-place upgrade fixture test | Actual higher versionCode APK with the same debug signer preserves tested persistent state through `adb install -r` | The production release signer and every real game have been verified |
 | Android, pinned old/new source | v0.1.0 → v0.1.1 source migration | Baseline encrypted metadata and real profile storage survive the new code; existing explicit preferences remain and newly added fields receive their defaults | Every future migration or production-signer install path has been tested |
+| Android, pinned old/new source | v0.1.1 → v0.1.2 source migration | Published adaptive source's eight tab records, game protection, profile data and settings survive; an absent network field becomes SYSTEM | An untested future schema or every production-signer install path works |
+| Android, opted-in fixture build | Real HTTPS and WSS through SYSTEM / manual CONNECT / SYSTEM | Fresh connections use the acknowledged route, encrypted records traverse the owned proxy, existing page/view/storage remain | Existing sockets migrate to the new route or a game permits its use |
+| Android, opted-in fixture build | Profile stores during route changes | Four supported stores stay isolated across two profiles while both documents and views retain identity | Proxy settings are per profile; they are process-wide |
+| Android, opted-in fixture build | Failed HTTP subresource and untrusted TLS | A real 404 does not disconnect the page; an untrusted server never receives HTTP content requests | Every remote failure or certificate chain has been exercised |
+| Android, opted-in fixture build | Rejecting CONNECT and native updater routing | Proxy rejection fails the request without contacting the owned target; updater sends its GitHub CONNECT to the selected rejecting fixture | Reachability of any real proxy or public GitHub API through that proxy |
+| Android, opted-in fixture build | Native diagnostics TLS success/rejection/cancellation | Actual TCP/CONNECT/TLS stages, strict trust and cancellation of a stalled socket | Game ping, WebSocket latency, packet loss, DNS performance or full browser network parity |
+| Android | Authenticated malformed session-schema fixtures | Fractional/overflowing/string ports, non-string host, unknown/missing mode and non-object network fields fail closed; absent legacy field preserves SYSTEM | Tampered ciphertext is accepted; its separate authentication test still rejects it |
 
 Feature-dependent tests use JUnit assumptions. A skipped `MULTI_PROFILE` or renderer test must be reported as **unsupported/skipped**, not passed. Keep the WebView package/version and Android API level with the evidence.
+
+### Opt-in local network fixtures
+
+`NetworkDeviceTest` uses Square MockWebServer 4.12.0 from `androidTestImplementation` to serve real HTTPS and WSS on `127.0.0.1`, with no game server or external backend. A separate test-only HTTP CONNECT relay forwards **only** an explicit allowlist of these loopback ports. It records CONNECT authorities, aggregate byte counts and TLS record prefixes; it does not decrypt or retain payload. Rejecting and stalled variants never connect to any upstream. The updater case asks the rejecting relay for `api.github.com:443`, then expects failure; the fixture does not contact GitHub.
+
+These cases require `-PwutNetworkFixtures=true`. A build task generates a disposable two-day CA and trusted/untrusted server leaves below `app/build`, reusing still-valid output across the same job's in-place update. The one-hour remaining-validity check avoids an expiring fixture mid-run. The CA private keys are deleted after generation. Only the public trusted CA enters the opted-in **debug** application, through a Network Security Config scoped to `localhost` and `127.0.0.1`; server leaf keys enter only the instrumentation APK. There is no global `debug-overrides` trust anchor. Ordinary debug and release APKs do not include this source-set overlay or fixture CA, and no test ever calls `SslErrorHandler.proceed` or replaces the production trust manager.
+
+`scripts/device-tests.sh` enables this fixture build explicitly and copies public PKI provenance, packaging checks and `network-test-evidence.json` before any migration reset. The regular build job produces ordinary debug APKs and verifies that fixture trust/key files are absent. `scripts/verify-network-fixture-packaging.py` also supports release APK inspection. The raw AndroidJUnitRunner statuses remain authoritative; the presence of a proposed test in this file is not a pass.
+
+The route-retention test starts with direct loopback HTTPS/WSS, applies the manual proxy, and uses a **previously unused destination port** for HTTPS/WSS to avoid mistaking a preexisting socket for a new routed connection. After clearing the override, another fresh port must work without a new CONNECT appearing at the fixture proxy. The original WebView object, JavaScript document ID and four storage markers are checked throughout. Named DNS, real Android VPN/PAC configurations, proxy authentication, physical-network handovers and game login/gameplay remain outside this controlled loopback evidence.
 
 ### Opt-in official-page smoke
 
@@ -39,13 +56,17 @@ The workflow's manual `real_game_smoke` input enables one Android WebView naviga
 
 The smoke observes the engine's URL, load progress and main-frame error state, permits a bounded render interval, and saves an actual UiAutomator screenshot plus hierarchy for human review. `official_url_completed_loading` means those navigation checks completed; it does not prove the rendered game is playable or that login works. An external network/provider failure is retained as a separate failed smoke result and does not rewrite the controlled suite's pass/fail outcome. Review `evidence/official-game-smoke/` and report **login/gameplay not tested** even when the official page loaded. Its `interval.json` records host start/end timestamps for correlation with raw process samples; an overlapping CPU interval may include neighboring phases, and no sample is labelled game-only memory.
 
+For v0.1.2 this explicitly requested smoke also performs one observational `ManualNetworkDiagnostics` probe to the same official HTTPS origin after the navigation. It uses the acknowledged SYSTEM route, requests no HTTP game content, and records real named-DNS/TCP/TLS stage status and duration where available. Failures, unsupported/PAC routing, cancelled or unavailable stages remain separate observations and never become made-up latency or a controlled-test failure. The public-page sample interval therefore includes this single probe as well as page rendering and screenshot capture.
+
 ## Run commands
 
 ```sh
 chmod +x gradlew scripts/*.sh
 ./gradlew :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest
 ./gradlew :app:connectedDebugAndroidTest
-# Or collect device evidence and diagnostics:
+# The network cases skip in ordinary builds. Disposable debug fixture builds only:
+./gradlew -PwutNetworkFixtures=true :app:assembleDebug :app:assembleDebugAndroidTest
+# Collect raw-runner evidence, controlled network cases, updates and diagnostics:
 bash scripts/device-tests.sh
 ```
 
@@ -61,7 +82,9 @@ In the adaptive version, that preflight additionally launches the production Act
 
 ### Actual source-version migration
 
-After all ordinary suite, same-source update, screenshot and private-data evidence has been copied to the host, `scripts/source-migration-device-test.sh` performs a separate actual source migration. It fetches the fixed baseline commit `1f26ac68cc362e54413c23938d0af0d133d7319e` into a disposable git worktree, builds that source and its own instrumentation APK, and verifies both old and current APK signatures with `apksigner`. Their debug certificate sets must match, and metadata must identify v0.1.0/versionCode 1 and v0.1.1/versionCode 2.
+The current v0.1.2 script pins published v0.1.1 source `33e56de09b5e8bc87579efe39e6ad55034e1d5b6`, builds its unchanged app and instrumentation in a disposable worktree, and requires metadata **0.1.1/code 2 → 0.1.2/code 3** with matching debug signing certificates. All ordinary-suite and same-source-update evidence is copied before resetting only the two test app packages. The baseline's own seed and fresh-process preflight run first. Only then does `adb install -r` replace app/test APKs, without an intervening clear or uninstall. The verifier checks all four profile stores, eight restored tab records, the selected tab's game/pin/keep-alive flags, the saved favorite, explicit English/light/CUSTOM/cap 3/reduced-effects/60 Hz preferences, one materialized view plus seven deferred records, and the newly introduced network setting's default SYSTEM route. `source-migration/provenance.json`, `baseline-seed.*`, `baseline-preflight.*` and `network-verify.*` record the distinct phases. The current debug APK explicitly contains only loopback-scoped fixture trust; the released APK does not.
+
+The rest of this subsection preserves the earlier v0.1.1 migration history and its failed first probe. In that version, after ordinary suite and same-source-update evidence was copied, the script fetched baseline commit `1f26ac68cc362e54413c23938d0af0d133d7319e`, built that source and its own instrumentation APK, and verified matching debug certificate sets with metadata v0.1.0/versionCode 1 and v0.1.1/versionCode 2.
 
 This phase **resets only `dev.wut.browser` and `dev.wut.browser.test` on the disposable test device**, installs the baseline, seeds through the baseline's own test, and verifies same-version durability first. It then installs the saved current v0.1.1 app and test APKs with `adb install -r`, with no intervening clear/uninstall, and invokes the dedicated migration verifier. The verifier checks four profile storage markers, exact profile ID, tab/favorite/pin/keep-alive state, retained explicit language/theme/performance preferences, and defaults for newly introduced game/performance fields. `evidence/source-migration/` retains build logs, signer fingerprints, APK hashes, exact old/new source commits, raw/parsed phase results and actual observed storage/settings. A same-source versionCode bump and this actual source migration are distinct tests and must be reported separately.
 
