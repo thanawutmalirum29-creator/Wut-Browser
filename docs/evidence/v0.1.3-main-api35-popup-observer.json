@@ -1,0 +1,75 @@
+{
+  "status": "release_blocked",
+  "runId": 49010665795,
+  "source": "1ca8f4f3b9d9d46c5ef9512f14877ec329b54e63",
+  "api35": {
+    "tests": 35,
+    "passed": 32,
+    "failed": 1,
+    "skipped": 2,
+    "seconds": 634.12
+  },
+  "artifact": {
+    "id": 16633525008,
+    "sha256": "8cbd99a065d7f2f05df9b813ca7cc74c60cc5f7bd512eff49685a50dca4ce6f9"
+  },
+  "failure": "Rendered control: open a popup with a real user gesture",
+  "failureStage": "before any gesture",
+  "actualInputActions": 0,
+  "observedPixels": "Owned HTTPS fixture, document ID, button Open owned popup and native Wut controls visibly rendered",
+  "observedHierarchy": "Native WebView root/title present but HTML descendants absent; native Wut labels present",
+  "scope": "Confirmed mismatch between visual page and WebView accessibility subtree; internal cause inside provider124 versus Android accessibility cache is not proven",
+  "screenshotsReviewed": true,
+  "captures": {
+    "gaming-controls/popup_return-failure.png": "50395b9a2bc285039338cfa83945fc21e6031b87e5bf8e140ce6d9c044321c8b",
+    "gaming-controls/popup_return-failure.xml": "53f6418219b551b9a8fa7dacfbb626b66cfc1532171d1a14dbb8c9192d82b1d8"
+  },
+  "repair": "Test-only observer for owned HTML button uses visual checkpoint, live DOM geometry/hit-test, exact document identity, current native visible bounds and one physical click with trusted-user-activation witness. Native controls and popup/opener assertions retained; new release receipt validates every geometry/input field. No timeout increase, fake click, skip, replay or production behavior change.",
+  "dateBangkok": "2026-12-13",
+  "candidateDeviceTests": "pending; no device execution of this repair is claimed",
+  "localBuild": {
+    "status": "passed",
+    "tasks": [
+      ":app:assembleDebug",
+      ":app:assembleDebugAndroidTest"
+    ],
+    "testFixturesEnabled": true,
+    "offline": true,
+    "finalDurationSeconds": 24,
+    "executedTasks": 5,
+    "upToDateTasks": 68,
+    "androidTestKotlinCompiled": true,
+    "jvmTestsRun": false,
+    "localEmulatorRun": false,
+    "debugApkSha256": "3585479668c521dbf6634e6b3bd6aef5bc8a573c09e4463523d2c6a84d4552eb",
+    "androidTestApkSha256": "54cddfc8b493fe1124d920b35d1bfaddcc298274295f349d3879a725f391382e"
+  },
+  "candidateSources": {
+    "app/src/androidTest/java/dev/wut/browser/GamingControlsDeviceTest.kt": "241fa4ab3401eee214eabc1d88355d7625d4809295e353474415d481955c0ac1",
+    "scripts/gaming_evidence.py": "7e4453fa170d31f0e7fee23cfa28b50bea23180529bdacdca6a1845839d14548"
+  },
+  "independentSourceReview": {
+    "status": "passed",
+    "receiptSha256": "b36d27c0854d74f7b483aa79bf7b450f66d0262a8a1e59f549556850ffe1d9c7",
+    "rootToScreenCorrectionApplied": true
+  },
+  "validatorOnlyChecks": {
+    "scope": "Synthetic data validation, not Android execution",
+    "validShapesAccepted": 2,
+    "invalidShapesRejected": 16,
+    "receiptSha256": "20d761badd4d84a888dd0c9d5289347828293fefe9a8fa20bbdf11f578c0c857"
+  },
+  "unchanged": {
+    "productionSources": true,
+    "testCountApi35": 35,
+    "testCountCanonical": 60,
+    "perControlTimeouts": true,
+    "nativePopupReturnAssertions": true,
+    "releaseExactSourceGate": true,
+    "cancelledZoomFeatureRemainsCancelled": true
+  },
+  "references": [
+    "https://developer.android.com/reference/android/webkit/WebView#postVisualStateCallback(long,%20android.webkit.WebView.VisualStateCallback)",
+    "https://developer.android.com/reference/android/view/View#getGlobalVisibleRect(android.graphics.Rect)"
+  ]
+}
