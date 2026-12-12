@@ -1205,8 +1205,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
                 mediaPlaybackRequiresUserGesture = true
                 javaScriptCanOpenWindowsAutomatically = false
                 setSupportMultipleWindows(true)
-                setSupportZoom(false)
-                builtInZoomControls = false
+                builtInZoomControls = true
                 displayZoomControls = false
                 useWideViewPort = true
                 loadWithOverviewMode = true
@@ -1238,20 +1237,6 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             destroyView(record.id, saveState = false)
             update(record.id) { tab -> tab.copy(state = TabLifecycle.Disconnected, error = "WebView could not start: ${it.javaClass.simpleName}") }
             null
-        }
-    }
-
-    /** Re-deliver the disabled gesture policy to the renderer serving the committed page. */
-    private fun synchronizeDisabledZoom(view: WebView) {
-        view.settings.apply {
-            setSupportZoom(false)
-            displayZoomControls = false
-            // AwSettings only notifies its native gesture listener when this value changes.
-            // A committed page may have a different native content view from initial setup.
-            // supportZoom remains false throughout, so both notifications disable gestures;
-            // no touch events, page viewport, website scripts or accessibility settings change.
-            builtInZoomControls = true
-            builtInZoomControls = false
         }
     }
 
@@ -1326,7 +1311,6 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         }
         override fun onPageCommitVisible(view: WebView, url: String?) {
             if (views[id] !== view) return
-            synchronizeDisabledZoom(view)
             clearMatchingMainFrame(id, url)
         }
         override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
