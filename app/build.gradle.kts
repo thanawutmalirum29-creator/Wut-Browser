@@ -11,8 +11,8 @@ android {
         applicationId = "dev.wut.browser"
         minSdk = 26
         targetSdk = 36
-        versionCode = providers.gradleProperty("wutVersionCode").orNull?.toInt() ?: 1
-        versionName = providers.gradleProperty("wutVersionName").orNull ?: "0.1.0"
+        versionCode = providers.gradleProperty("wutVersionCode").orNull?.toInt() ?: 2
+        versionName = providers.gradleProperty("wutVersionName").orNull ?: "0.1.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {
