@@ -1,0 +1,44 @@
+.local-library { min-width: 0; overflow-wrap: anywhere; }
+.local-library > p { margin: 12px 0; }
+.lf-heading, .lf-row, .lf-toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.lf-heading { justify-content: space-between; align-items: start; }
+.local-library fieldset { padding: 0; margin: 0; border: 0; min-width: 0; }
+.local-library label { display: grid; gap: 7px; min-width: 0; }
+.local-library input { min-width: 0; width: 100%; font-size: 16px; }
+.local-library button { min-height: 44px; max-width: 100%; white-space: normal; }
+.local-library button:focus-visible, .local-library input:focus-visible, .local-library summary:focus-visible { outline: 3px solid var(--accent, #70dbc4); outline-offset: 3px; }
+.lf-create { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin: 18px 0; }
+.lf-create label { flex: 1 1 240px; }
+.lf-columns { display: grid; grid-template-columns: minmax(170px, .65fr) minmax(0, 2fr); gap: 18px; align-items: start; }
+.lf-panel { border: 1px solid var(--line, #405068); background: var(--surface, #172136); border-radius: 16px; padding: 18px; min-width: 0; }
+.lf-panel h3, .lf-panel h4, .lf-panel h5 { margin: 0 0 12px; }
+.lf-panel h4 { margin-top: 20px; }
+.lf-folders ul { display: grid; gap: 10px; margin: 14px 0; padding: 0; list-style: none; }
+.lf-folders li { display: grid; gap: 4px; min-width: 0; }
+.lf-folders small { color: var(--muted, #bac8db); }
+.lf-folders button { text-align: start; overflow-wrap: anywhere; }
+.lf-folders button[aria-pressed="true"] { border-color: var(--accent, #70dbc4); box-shadow: inset 3px 0 var(--accent, #70dbc4); }
+.lf-hint { color: var(--muted, #bac8db); font-size: .92rem; line-height: 1.6; }
+.lf-error { color: var(--danger, #fca5a5); }
+.lf-selected details { margin: 12px 0; }
+.lf-selected summary { cursor: pointer; }
+.local-library code { display: block; overflow-wrap: anywhere; white-space: normal; font-size: .8rem; line-height: 1.5; }
+.lf-row label { flex: 1 1 210px; }
+.lf-row { margin: 12px 0; }
+.lf-file { border: 1px solid var(--line, #405068); border-radius: 12px; padding: 14px; margin: 12px 0; }
+.lf-file h5 { font-size: 1rem; }
+.lf-file p { color: var(--muted, #bac8db); margin-bottom: 10px; }
+.lf-file .lf-row { margin-bottom: 0; }
+.lf-block { border-top: 1px solid var(--line, #405068); padding-top: 18px; margin-top: 20px; }
+.lf-block label, .lf-block p, .lf-block form { margin: 12px 0; }
+.lf-danger { border-color: var(--danger, #fca5a5); }
+.lf-storage { margin-top: 20px; }
+.lf-storage dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 18px 0; }
+.lf-storage dt { color: var(--muted, #bac8db); font-size: .88rem; }
+.lf-storage dd { margin: 5px 0 0; }
+.local-library dialog { width: min(620px, calc(100vw - 32px)); max-height: calc(100vh - 48px); max-height: calc(100dvh - 48px); overflow: auto; padding: 24px; border: 1px solid var(--line, #405068); border-radius: 18px; color: var(--text, #eef4ff); background: var(--surface, #172136); }
+.local-library dialog::backdrop { background: #000a; }
+.local-library dialog h3, .local-library dialog p { margin-bottom: 14px; }
+.local-library dialog pre { white-space: pre-wrap; overflow-wrap: anywhere; font: .85rem/1.6 ui-monospace, monospace; padding: 12px; background: var(--bg, #101827); border-radius: 10px; }
+@media (max-width: 760px) { .lf-columns { grid-template-columns: minmax(0, 1fr); } .lf-folders ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 460px) { .lf-panel { padding: 14px; } .lf-storage dl { grid-template-columns: minmax(0, 1fr); } .lf-row > button, .lf-create > button { flex: 1 1 100%; } .lf-folders ul { grid-template-columns: minmax(0, 1fr); } }
