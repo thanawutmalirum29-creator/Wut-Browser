@@ -2,7 +2,9 @@ name: Android build and device tests
 
 on:
   push:
-    branches: ['**']
+    # PRs validate feature changes once; main is revalidated after merge for the
+    # exact-source release gate. Avoid duplicate push+PR dependency downloads.
+    branches: ['main']
   pull_request:
   workflow_dispatch:
     inputs:
