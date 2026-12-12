@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "scope": "Exact reviewed local qualification reports; physical Safari/iOS not tested, final remote CI/Preview pending. Initial failures remain failures. No browser profiles or private account data.",
+  "candidateVersion": "0.2.1",
+  "shell": "a9d73df7279d93496d287675",
+  "closure": "1eeeab575e5d6e6bda3bda82",
+  "files": [
+    {
+      "path": "built-qualified-report.json",
+      "bytes": 69105,
+      "sha256": "bdb1b2c3a94354322dcb5a0e60eb051923939db83f054386f3d60aa3defe209c"
+    },
+    {
+      "path": "upgrade-qualified-report.json",
+      "bytes": 64304,
+      "sha256": "c0ccc00fab097bc42174ffea5bf46f78025f690d3ab8552dd8d3408cd75e1332"
+    },
+    {
+      "path": "library-text-initial-report.json",
+      "bytes": 434516,
+      "sha256": "bdaf8e5fdffa6d1fc64b732ff12e144596abcbe8041fc00a04d9e19fd025dafb"
+    },
+    {
+      "path": "library-text-webkit-qualified-report.json",
+      "bytes": 215811,
+      "sha256": "737439aff8dcc59a4bf6a2d29485729560b832748ad6c22f9e951e7e2c7ab927"
+    },
+    {
+      "path": "built-preflight-failure-summary.json",
+      "bytes": 413,
+      "sha256": "0caddb4900fa010ff4c26d4f51003c76e89867c9a6a06d88e36c9dc60385336e"
+    },
+    {
+      "path": "built-empty-iframe-url-failure-report.json",
+      "bytes": 40819,
+      "sha256": "3037cde6420366610b92140e3d617f402f17f3045d1683730cc534f7d9ff4571"
+    },
+    {
+      "path": "built-offline-negative-control-failure-report.json",
+      "bytes": 68206,
+      "sha256": "d59ec3518d5ffce1d261050aa1377592ad99c07b791ec62917fa5e92d8b31d9c"
+    },
+    {
+      "path": "source-bound-proof.json",
+      "bytes": 5905,
+      "sha256": "042776b534fd54745ba13e736e490c7846f72dcacdeb75f90cb5f0dcfff898bb"
+    }
+  ]
+}

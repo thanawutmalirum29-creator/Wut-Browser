@@ -1,0 +1,154 @@
+{
+  "schema": 1,
+  "kind": "read-only post-run source and raw evidence verification",
+  "candidateVersion": "0.2.1",
+  "candidateShell": "a9d73df7279d93496d287675",
+  "candidateFiles": 54,
+  "candidateFileInventorySha256": "a3f8a8a3c46e21b6efa8055aecc88616a013bf25a261029eee2377826e4b19c0",
+  "closure": {
+    "build": "1eeeab575e5d6e6bda3bda82",
+    "entry": "local-runtime/1eeeab575e5d6e6bda3bda82/runtime-library/",
+    "files": [
+      {
+        "path": "runtime-coordinator/coordinator.mjs",
+        "bytes": 11083,
+        "sha256": "b0e5734b00baa0fe77a027c71e9f18c1a967428d4db1bbf3bf4790908a0d8cf9"
+      },
+      {
+        "path": "runtime-coordinator/wasi-adapter.mjs",
+        "bytes": 5360,
+        "sha256": "1a86dc46e38bef3ce1d26ab02297cc4ee0754c961ba2c6fb5cbfe628aebb72fa"
+      },
+      {
+        "path": "runtime-coordinator/wasi-worker.mjs",
+        "bytes": 2201,
+        "sha256": "5d0111da6c8b1b28992818ea3d7449c621ea8b88c383370641f3113ad9d48e4e"
+      },
+      {
+        "path": "runtime-library/index.html",
+        "bytes": 2455,
+        "sha256": "0cde8c75ea6757beb23add8ecc39cb2b566dd9bc78524e82a0310f1e69d0bdbb"
+      },
+      {
+        "path": "runtime-library/locks.mjs",
+        "bytes": 708,
+        "sha256": "254f116f0936c79417a0d16ad9979e74c96a6e7c406b6a4d6177acd323ae8900"
+      },
+      {
+        "path": "runtime-library/main.mjs",
+        "bytes": 15850,
+        "sha256": "130cc150fc30cd3cead4e8db7a9a88189f76021514629fca3c427d3078814477"
+      },
+      {
+        "path": "runtime-library/model.mjs",
+        "bytes": 2554,
+        "sha256": "ed698dae1aa2e28e8321af0527d127e77744f3fcf0e1dcfd5b4a312e8b544d3d"
+      },
+      {
+        "path": "runtime-library/runner.mjs",
+        "bytes": 8098,
+        "sha256": "747d776d0758672ca6599b723107d0df47b31ca0b30762c4362b2e13ec3a903a"
+      },
+      {
+        "path": "runtime-library/store.mjs",
+        "bytes": 6551,
+        "sha256": "e8bb97415bfaa12071fae3ec1bc3137bfdb6f3c63fa0a083a89874f180411acd"
+      },
+      {
+        "path": "runtime-library/style.css",
+        "bytes": 1971,
+        "sha256": "50a55541f9b9e77e6adbde021d0e793edce8b758b63fbc1ebb18ef2a426a17ac"
+      },
+      {
+        "path": "wasi-packages/catalog.mjs",
+        "bytes": 979,
+        "sha256": "bdcfa204aeaa989725d9cd652cac6934935abf78edde618211c7c0a4013a5476"
+      },
+      {
+        "path": "wasi-packages/packages/hello-1.0.0.wutpkg.json",
+        "bytes": 647,
+        "sha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263"
+      },
+      {
+        "path": "wasi-packages/packages/hello-2.0.0.wutpkg.json",
+        "bytes": 651,
+        "sha256": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec"
+      },
+      {
+        "path": "wasi-packages/store.mjs",
+        "bytes": 7358,
+        "sha256": "ff91c886ccd5b5156f4e48eb80a065532939a52d2bf8fa07df55868a9c9eb2a4"
+      },
+      {
+        "path": "wasi-packages/validation.mjs",
+        "bytes": 4739,
+        "sha256": "cc5fe895717560b4e0271568b7c0bf7f7d12682c95ae1a94fbbab2f23b81c01d"
+      },
+      {
+        "path": "wasi-preview1/console-host.mjs",
+        "bytes": 3065,
+        "sha256": "3b09877390ef9d60743fa2a3e26994ca96c24b43c10634406507059e25d94268"
+      }
+    ]
+  },
+  "sourceChangeFromQualifiedPrototype": [
+    {
+      "path": "web/experiments/runtime-library/main.mjs",
+      "oldSha256": "a76ea2e227f232ff52b49a1d5f646d12f502090d4815ec8f1d011fc064028a1c",
+      "newSha256": "130cc150fc30cd3cead4e8db7a9a88189f76021514629fca3c427d3078814477"
+    }
+  ],
+  "unchangedOtherClosureModules": 15,
+  "libraryQualification": {
+    "actualEngineAssertions": 627,
+    "distinctSourceChecks": 17,
+    "rawInitialStatus": "failed",
+    "initialFailure": "WPE default host dependency validation before browser launch; Chromium and Firefox passed",
+    "wpeRetry": "same qualified explicit pw_run.sh executable, no dependency installation/source changes",
+    "allThreeEngineQualification": true
+  },
+  "builtIntegrationAssertions": 222,
+  "actualReleasedB8UpgradeAssertions": 163,
+  "reports": [
+    {
+      "name": "runtime-lab-library-text-qualified",
+      "path": "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-lab-library-text-qualified/report.json",
+      "sha256": "bdaf8e5fdffa6d1fc64b732ff12e144596abcbe8041fc00a04d9e19fd025dafb",
+      "bytes": 434516,
+      "status": "failed",
+      "assertions": 435
+    },
+    {
+      "name": "runtime-lab-library-text-wpe",
+      "path": "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-lab-library-text-wpe/report.json",
+      "sha256": "737439aff8dcc59a4bf6a2d29485729560b832748ad6c22f9e951e7e2c7ab927",
+      "bytes": 215811,
+      "status": "passed",
+      "assertions": 226
+    },
+    {
+      "name": "runtime-lab-built-qualified",
+      "path": "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-lab-built-qualified/report.json",
+      "sha256": "bdb1b2c3a94354322dcb5a0e60eb051923939db83f054386f3d60aa3defe209c",
+      "bytes": 69105,
+      "status": "passed",
+      "assertions": 222
+    },
+    {
+      "name": "runtime-lab-upgrade-first",
+      "path": "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-lab-upgrade-first/report.json",
+      "sha256": "c0ccc00fab097bc42174ffea5bf46f78025f690d3ab8552dd8d3408cd75e1332",
+      "bytes": 64304,
+      "status": "passed",
+      "assertions": 163
+    }
+  ],
+  "limitations": [
+    "Linux automated WebKit/WPE is not physical Safari/iOS/iPadOS.",
+    "Synthetic prior-owned-manifest fixture is not an earlier released Lab.",
+    "Expected WPE native failed-fetch diagnostics remain in raw report; all unexpected errors failed the gate.",
+    "CSS hidden iframe is not a claim of native visibility lifecycle coverage.",
+    "No external game, external cookie/profile isolation, APK/Roblox, game RAM or performance claim.",
+    "Local pass does not replace final CI and immutable Preview byte verification."
+  ]
+}

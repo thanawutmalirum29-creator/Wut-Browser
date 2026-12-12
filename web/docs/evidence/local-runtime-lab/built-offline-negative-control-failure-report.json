@@ -1,0 +1,1868 @@
+{
+  "schema": 1,
+  "status": "failed",
+  "started": "2026-12-12T20:58:54.164Z",
+  "sources": {
+    "tests/local-runtime-lab.mjs": "f9f66b390def9293c93844eee583395eb2ff99cfc5490db574f49d2739d3cd1f",
+    "tests/local-runtime-support.mjs": "ed8b1aa6639d4945e72fc3978b8a2f0d45aefc0158b406c5e8d3a0620e2be9fc",
+    "scripts/local-runtime-files.mjs": "984f2024f892930792f1c530b32ddc1d019926f931dad0ae309e0d0fdeed8703"
+  },
+  "candidate": {
+    "source": "/workspace/scratch/42faeb953c7a/Wut-Browser-web-lab-integration/web/dist",
+    "snapshot": "/workspace/scratch/42faeb953c7a/web-test-tools/runtime-lab-built-third/snapshot",
+    "files": [
+      {
+        "path": "_headers",
+        "bytes": 690,
+        "sha256": "97df66e559636eb3c711842b2ad4f65cde2003fec7e71a895e30db0914f72b3b"
+      },
+      {
+        "path": "assets/capability-worker-CSZ9B_br.js",
+        "bytes": 206,
+        "sha256": "62f89b135848726d9ea97d398b6f00e407d1bf6a741ec4d25e5955f99bcfad3a"
+      },
+      {
+        "path": "assets/diagnostics-YRe-sGFZ.js",
+        "bytes": 407,
+        "sha256": "2d85e27b98e491829d4d9a9b9d4f91685e2a4aaab1ab4e3701b3069b4bce78eb"
+      },
+      {
+        "path": "assets/library-DbDgEzgI.css",
+        "bytes": 3195,
+        "sha256": "4d6e1e73b18d99e79577c6f6a2fdbf0dc29daffd4093cb74a84dfad2872ad38c"
+      },
+      {
+        "path": "assets/library-HWyJQA_B.js",
+        "bytes": 32964,
+        "sha256": "45d8f0e2846f88021bfaf870598bcad27e5d2b6c1b230e50673c4122815d8220"
+      },
+      {
+        "path": "assets/main-DUPI04le.js",
+        "bytes": 77888,
+        "sha256": "a2e59802c43ddca323a6cc00a9e0e1f9ee7137ad49f61cd737c683fb4006e059"
+      },
+      {
+        "path": "assets/main-oJHQ7Rcs.css",
+        "bytes": 522,
+        "sha256": "19e42f5eefc73c8a6828bdd918497e868b6e7ba6cb285a3e1c2e24c9733f2cd9"
+      },
+      {
+        "path": "assets/modulepreload-polyfill-P2Xu9kJm.js",
+        "bytes": 670,
+        "sha256": "418c206484b89b68ef5f067277831e583fc9193a62aadf4de269acaaeb12a85f"
+      },
+      {
+        "path": "assets/opfs-worker-BlzTAKnr.js",
+        "bytes": 3067,
+        "sha256": "18d2bd0a02649d036bb1b57a0000a091234fb5d33bb3b97edee37fb9f149bcbf"
+      },
+      {
+        "path": "assets/panel-BMS2HD6C.css",
+        "bytes": 1274,
+        "sha256": "3740f364423277542627f10630e96ae7536c946dbfec95e1b0d5f7578feddda7"
+      },
+      {
+        "path": "assets/panel-CsCwfy1v.js",
+        "bytes": 23972,
+        "sha256": "0f8390dba993163e147d7c61d30d2c3efd87c9d751fe089ddaec840c2c1c7345"
+      },
+      {
+        "path": "assets/pwa-C48BFO3T.css",
+        "bytes": 13847,
+        "sha256": "3c183e95f7ec069e18e35d6308e52f0cd4d504550efef3a5f0b8b7e860cfb9ab"
+      },
+      {
+        "path": "assets/pwa-DfAk0s_Y.js",
+        "bytes": 5942,
+        "sha256": "0be31f864325f43f83a150f330f41b4fe79d35d5b131dff289ebb56b7b0f3e94"
+      },
+      {
+        "path": "assets/runtime-mVCMF6ws.js",
+        "bytes": 30553,
+        "sha256": "fce98e23241ff8c5188d7c0b76ebad440bee1ef1cc7ad2920e93c19d392716cd"
+      },
+      {
+        "path": "assets/runtime-ZCSvJurP.css",
+        "bytes": 6230,
+        "sha256": "1f5f168d65b3fcbbe34e30a9432da339ffd326b9e476a0dddeaab891efca538f"
+      },
+      {
+        "path": "assets/session-j9_zhPPj.js",
+        "bytes": 2754,
+        "sha256": "311cbdec48a3ef6847583070ef2ef56e6055e958b190d0b5425a891c661ceb59"
+      },
+      {
+        "path": "assets/storage-DFtQk2Ei.js",
+        "bytes": 23353,
+        "sha256": "a7524ea267910ee3b77f522d50596b0eecbc7a9bd06767cde2c8642941e1141e"
+      },
+      {
+        "path": "diagnostics/index.html",
+        "bytes": 1446,
+        "sha256": "0b1694af42b57a66b79d972853c97d01fb0aaffd5ef62892a6e6386d884581be"
+      },
+      {
+        "path": "icons/icon-192.png",
+        "bytes": 9237,
+        "sha256": "f6477296e940128706e69066a2c81d160719adda48878493b2bd859e72bec77e"
+      },
+      {
+        "path": "icons/icon-512.png",
+        "bytes": 27933,
+        "sha256": "7091854adf8c83a8a52eacfcde9b9ebd3fa01467f3cd87a54b66de1879046787"
+      },
+      {
+        "path": "icons/icon-maskable-512.png",
+        "bytes": 16946,
+        "sha256": "782869ba871ba062e3da147e1cefc84ff928f30dbf6672fbfa749cbc0e86500f"
+      },
+      {
+        "path": "icons/icon.svg",
+        "bytes": 310,
+        "sha256": "cfec182dd3b1b7bb024539a265c774ca0c975021ccc6d163aaee550c5a0f177b"
+      },
+      {
+        "path": "index.html",
+        "bytes": 1718,
+        "sha256": "99324862a224fc7f9a2fff9e5f64c4391c67d2b955422fa7ae4aebf52c24568b"
+      },
+      {
+        "path": "lab/index.html",
+        "bytes": 2037,
+        "sha256": "15784819f8ac2c933fbec320ae303ff3bf699eed560ef09581e4711a3e21d1c8"
+      },
+      {
+        "path": "lab/playground.js",
+        "bytes": 4729,
+        "sha256": "94f743d22efffabb6dcbe728d6f31652d90a7aec8c7f46d201815f5df6cb0ac9"
+      },
+      {
+        "path": "lab/style.css",
+        "bytes": 1321,
+        "sha256": "2416a7b78c1c3732e03f8499a6870e903a6773a17397449df77bc527a22f8a94"
+      },
+      {
+        "path": "local-runtime/1eeeab575e5d6e6bda3bda82/runtime-coordinator/coordinator.mjs",
+        "bytes": 11083,
+        "sha256": "b0e5734b00baa0fe77a027c71e9f18c1a967428d4db1bbf3bf4790908a0d8cf9"
+      },
+      {
+        "path": "local-runtime/1eeeab575e5d6e6bda3bda82/runtime-coordinator/wasi-adapter.mjs",
+        "bytes": 5360,
+        "sha256": "1a86dc46e38bef3ce1d26ab02297cc4ee0754c961ba2c6fb5cbfe628aebb72fa"
+      },
+      {
+        "path": "local-runtime/1eeeab575e5d6e6bda3bda82/runtime-coordinator/wasi-worker.mjs",
+        "bytes": 2201,
+        "sha256": "5d0111da6c8b1b28992818ea3d7449c621ea8b88c383370641f3113ad9d48e4e"
+      },
+      {
+        "path": "local-runtime/1eeeab575e5d6e6bda3bda82/runtime-library/index.html",
+        "bytes": 2455,
+        "sha256": "0cde8c75ea6757beb23add8ecc39cb2b566dd9bc78524e82a0310f1e69d0bdbb"
+      },
+      {
+        "path": "local-runtime/1eeeab575e5d6e6bda3bda82/runtime-library/locks.mjs",
+        "bytes": 708,
+        "sha256": "254f116f0936c79417a0d16ad9979e74c96a6e7c406b6a4d6177acd323ae8900"
+      },
+      {
+        "path": "local-runtime/1eeeab575e5d6e6bda3bda82/runtime-library/main.mjs",
+        "bytes": 15850,
+        "sha256": "130cc150fc30cd3cead4e8db7a9a88189f76021514629fca3c427d3078814477"
+      },
+      {
+        "path": "local-runtime/1eeeab575e5d6e6bda3bda82/runtime-library/model.mjs",
+        "bytes": 2554,
+        "sha256": "ed698dae1aa2e28e8321af0527d127e77744f3fcf0e1dcfd5b4a312e8b544d3d"
+      },
+      {
+        "path": "local-runtime/1eeeab575e5d6e6bda3bda82/runtime-library/runner.mjs",
+        "bytes": 8098,
+        "sha256": "747d776d0758672ca6599b723107d0df47b31ca0b30762c4362b2e13ec3a903a"
+      },
+      {
+        "path": "local-runtime/1eeeab575e5d6e6bda3bda82/runtime-library/store.mjs",
+        "bytes": 6551,
+        "sha256": "e8bb97415bfaa12071fae3ec1bc3137bfdb6f3c63fa0a083a89874f180411acd"
+      },
+      {
+        "path": "local-runtime/1eeeab575e5d6e6bda3bda82/runtime-library/style.css",
+        "bytes": 1971,
+        "sha256": "50a55541f9b9e77e6adbde021d0e793edce8b758b63fbc1ebb18ef2a426a17ac"
+      },
+      {
+        "path": "local-runtime/1eeeab575e5d6e6bda3bda82/wasi-packages/catalog.mjs",
+        "bytes": 979,
+        "sha256": "bdcfa204aeaa989725d9cd652cac6934935abf78edde618211c7c0a4013a5476"
+      },
+      {
+        "path": "local-runtime/1eeeab575e5d6e6bda3bda82/wasi-packages/packages/hello-1.0.0.wutpkg.json",
+        "bytes": 647,
+        "sha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263"
+      },
+      {
+        "path": "local-runtime/1eeeab575e5d6e6bda3bda82/wasi-packages/packages/hello-2.0.0.wutpkg.json",
+        "bytes": 651,
+        "sha256": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec"
+      },
+      {
+        "path": "local-runtime/1eeeab575e5d6e6bda3bda82/wasi-packages/store.mjs",
+        "bytes": 7358,
+        "sha256": "ff91c886ccd5b5156f4e48eb80a065532939a52d2bf8fa07df55868a9c9eb2a4"
+      },
+      {
+        "path": "local-runtime/1eeeab575e5d6e6bda3bda82/wasi-packages/validation.mjs",
+        "bytes": 4739,
+        "sha256": "cc5fe895717560b4e0271568b7c0bf7f7d12682c95ae1a94fbbab2f23b81c01d"
+      },
+      {
+        "path": "local-runtime/1eeeab575e5d6e6bda3bda82/wasi-preview1/console-host.mjs",
+        "bytes": 3065,
+        "sha256": "3b09877390ef9d60743fa2a3e26994ca96c24b43c10634406507059e25d94268"
+      },
+      {
+        "path": "manifest.webmanifest",
+        "bytes": 720,
+        "sha256": "345c8cca0e2260322c808cfc6588d2794b4757c6698f8114eae2e9a803e19579"
+      },
+      {
+        "path": "runtime/index.html",
+        "bytes": 739,
+        "sha256": "24045332043211815992770a57f0d64e0201dd196a046eea3e4f0d35015b4949"
+      },
+      {
+        "path": "runtime/orbit-core.json",
+        "bytes": 320,
+        "sha256": "c22d9b9921f84d872a004dd1432b3781daafb7eb7722f87b6212490ff7864640"
+      },
+      {
+        "path": "runtime/orbit-core.wasm",
+        "bytes": 143,
+        "sha256": "aba2ac162bff4e37eb6ac38218e7bab97fe1661a2ff41081a85611a01a1d7209"
+      },
+      {
+        "path": "runtime/orbit-worker.js",
+        "bytes": 4616,
+        "sha256": "96ce8f52ca002283355d049bc5d9b9dcea3862fa4a8e58b0d1cea8113947c1c8"
+      },
+      {
+        "path": "session-lab/index.html",
+        "bytes": 1297,
+        "sha256": "336817709af68467ac62f6a425889cf2f2fd85232b241a328495e1c341447763"
+      },
+      {
+        "path": "session-lab/main.js",
+        "bytes": 8767,
+        "sha256": "7d206a9339dd9164053accf4231ca6a3cc4830c3bd3daa747aeff7adfce36dde"
+      },
+      {
+        "path": "session-lab/storage.js",
+        "bytes": 15954,
+        "sha256": "5c241f1879f3bae280f377b5012343322a30dc538eb1cbf2bf46a747993b2b57"
+      },
+      {
+        "path": "session-lab/style.css",
+        "bytes": 996,
+        "sha256": "730debc544e0916856ea055e0c10828c63397babcd7a7ae767bd0555cf050bb9"
+      },
+      {
+        "path": "session-lab/sw.js",
+        "bytes": 4686,
+        "sha256": "6926e2bbca2f35d0a9a46edb1ae1250b0738f6df947212d533a3ffe80871e93f"
+      },
+      {
+        "path": "shell-manifest.json",
+        "bytes": 6670,
+        "sha256": "fabeffc112c7eb69fdfef839f1a77deb13434b4fe320415f6fd446235bc49f7a"
+      },
+      {
+        "path": "sw.js",
+        "bytes": 10828,
+        "sha256": "9365235306fb32c2d40b23f690d50957997de78e72e5cd65c488d8dbff1dbb7c"
+      }
+    ],
+    "manifest": {
+      "schema": 1,
+      "build": "a9d73df7279d93496d287675",
+      "base": "/",
+      "assets": [
+        {
+          "path": "/assets/capability-worker-CSZ9B_br.js",
+          "integrity": "sha256-YvibE1hIcm2eqX05i28A5AfRv2p0HsTSXllV+ZvPrTo="
+        },
+        {
+          "path": "/assets/diagnostics-YRe-sGFZ.js",
+          "integrity": "sha256-LYXie5jkkYKdTZqbnU+RaF4qSqqxq043AbMGm0vOeOs="
+        },
+        {
+          "path": "/assets/library-DbDgEzgI.css",
+          "integrity": "sha256-TW4ec7GNmeeVd8b2ov2/DcKdr/1Ak8t0qE360ocq04w="
+        },
+        {
+          "path": "/assets/library-HWyJQA_B.js",
+          "integrity": "sha256-Rdjw4oRviAIb+vhwWYvK0n5dK2wbIw5QZzxBIoFdgiA="
+        },
+        {
+          "path": "/assets/main-DUPI04le.js",
+          "integrity": "sha256-ouWYAsQ93KMjpswAqeDh+e5xN61J9hzXN8aD+0AG4Fk="
+        },
+        {
+          "path": "/assets/main-oJHQ7Rcs.css",
+          "integrity": "sha256-GeQvXu/HPIpoKL3ZGEl+hotue6bLKFo+HC4kyXM/LNk="
+        },
+        {
+          "path": "/assets/modulepreload-polyfill-P2Xu9kJm.js",
+          "integrity": "sha256-QYwgZIS4m2jvXwZyd4MeWD/JGTpiqt9N4mmsqusSqF8="
+        },
+        {
+          "path": "/assets/opfs-worker-BlzTAKnr.js",
+          "integrity": "sha256-GNK9CgJknQNrsbV6AACgkSNPtdM7s7l+3uN/ufFJvL8="
+        },
+        {
+          "path": "/assets/panel-BMS2HD6C.css",
+          "integrity": "sha256-N0DzZEIyd1QmJ/EGMOlq51NslG2/7JXhsNX3V4/t3ac="
+        },
+        {
+          "path": "/assets/panel-CsCwfy1v.js",
+          "integrity": "sha256-D4OQ26mTFj4UfXxh0w0sPv2HyddR/gid2uyEDCwcc0U="
+        },
+        {
+          "path": "/assets/pwa-C48BFO3T.css",
+          "integrity": "sha256-PBg+lffsBp4Y411jCOUvDNTVBFUO/vOl8Li36GDPuas="
+        },
+        {
+          "path": "/assets/pwa-DfAk0s_Y.js",
+          "integrity": "sha256-C+MfhkMl9D+DoVDzMPQbT+edNdWxMd/yieu1a3sPPpQ="
+        },
+        {
+          "path": "/assets/runtime-ZCSvJurP.css",
+          "integrity": "sha256-H18WjWWz/LvjTjCpQy2jOf/TJrnkdqDd3qq4ke/KU48="
+        },
+        {
+          "path": "/assets/runtime-mVCMF6ws.js",
+          "integrity": "sha256-/OmOIyQf+MUYjXwLduutRAvuHvHMetKSDpPBnTknFs0="
+        },
+        {
+          "path": "/assets/session-j9_zhPPj.js",
+          "integrity": "sha256-MRy97Eij72hHWDBw7y71bmBV6VixkNC1QlqJHGYc61k="
+        },
+        {
+          "path": "/assets/storage-DFtQk2Ei.js",
+          "integrity": "sha256-p1JOomeRDuO3f1ItUFlrDuy8epvQZ2fN4shkKUHhFB4="
+        },
+        {
+          "path": "/diagnostics/",
+          "integrity": "sha256-CxaUr0K1ema3nZcoU8l9AfsKr/1e9iiSpuY4bYhFgb4="
+        },
+        {
+          "path": "/icons/icon-192.png",
+          "integrity": "sha256-9kdylulAEocG5pBmosgdFgcZrdpIh4STsr2FnnK+x34="
+        },
+        {
+          "path": "/icons/icon-512.png",
+          "integrity": "sha256-cJGFSt+Mg6ilLqz83puevT+gFGfzzYelS2beGHkEZ4c="
+        },
+        {
+          "path": "/icons/icon-maskable-512.png",
+          "integrity": "sha256-eChpuocboGLj2hR+HO/IT/ko8w2/ZnL7+nScvA6GUA8="
+        },
+        {
+          "path": "/icons/icon.svg",
+          "integrity": "sha256-z+wYLdOxt7sCRTmiZcd0ygyXUCHMxtFjqu5VDFoPF3s="
+        },
+        {
+          "path": "/",
+          "integrity": "sha256-mTJIYqIk/H+aL/+eX2TEORxn0rlVQi+nrkrr9SwkVos="
+        },
+        {
+          "path": "/lab/",
+          "integrity": "sha256-FXhIGfisLJM/vsMgrjA/879pnu1WDvCVgeRxGj4h0cg="
+        },
+        {
+          "path": "/lab/playground.js",
+          "integrity": "sha256-lPdD0i7/+rtty+co1vMWUtkKeuyMf0bSAYFfXfbLCsk="
+        },
+        {
+          "path": "/lab/style.css",
+          "integrity": "sha256-JBant4wcNzLgP4SZpocOkDpnc6Fzl0Sd93vFJ6IvipQ="
+        },
+        {
+          "path": "/local-runtime/1eeeab575e5d6e6bda3bda82/runtime-coordinator/coordinator.mjs",
+          "integrity": "sha256-sOVzSwC6oP53oCfHHp8YwalnQo1Nsbvzv0eQkIoNjPk="
+        },
+        {
+          "path": "/local-runtime/1eeeab575e5d6e6bda3bda82/runtime-coordinator/wasi-adapter.mjs",
+          "integrity": "sha256-GobcRuOL7zzh0mqwIpfMTuB1TJYbosb7XL/mKK67cvo="
+        },
+        {
+          "path": "/local-runtime/1eeeab575e5d6e6bda3bda82/runtime-coordinator/wasi-worker.mjs",
+          "integrity": "sha256-XQER2myLGyiZKBjqPXRJxiHqi4jDgzcGQfMROtnUjk4="
+        },
+        {
+          "path": "/local-runtime/1eeeab575e5d6e6bda3bda82/runtime-library/",
+          "integrity": "sha256-DN6MdepnV76yOt2OzDnLK1Zt2bx4Uk6CoDEPHmnQvbs="
+        },
+        {
+          "path": "/local-runtime/1eeeab575e5d6e6bda3bda82/runtime-library/locks.mjs",
+          "integrity": "sha256-JU8Rbwk2x5QXoNFq2ZeedMlqbnxAa2pNYXes0yOuiQA="
+        },
+        {
+          "path": "/local-runtime/1eeeab575e5d6e6bda3bda82/runtime-library/main.mjs",
+          "integrity": "sha256-EwzBUPwwzTzq1OjbepqIGJ92AhUUYp/KPEJ9MHiBRHc="
+        },
+        {
+          "path": "/local-runtime/1eeeab575e5d6e6bda3bda82/runtime-library/model.mjs",
+          "integrity": "sha256-7WmNrhqi4o6DIa8FJ9En53dE8/zw4dz9W0oxLotUTT0="
+        },
+        {
+          "path": "/local-runtime/1eeeab575e5d6e6bda3bda82/runtime-library/runner.mjs",
+          "integrity": "sha256-dH13bQdYZyymWZtyMQfQ30ezHKCzB2LENisuE+w6kDo="
+        },
+        {
+          "path": "/local-runtime/1eeeab575e5d6e6bda3bda82/runtime-library/store.mjs",
+          "integrity": "sha256-6LuXQVv6oSBx+uPsG8MTe/2288Y/oKCDqJh08YBBGs0="
+        },
+        {
+          "path": "/local-runtime/1eeeab575e5d6e6bda3bda82/runtime-library/style.css",
+          "integrity": "sha256-UKVVQfm5535q294CHQ55Ptzot1i2P7weuxjvKkJqF6w="
+        },
+        {
+          "path": "/local-runtime/1eeeab575e5d6e6bda3bda82/wasi-packages/catalog.mjs",
+          "integrity": "sha256-vc+iBK6qmJcl2c1lLKxpNJNav3jt3mGCEcfApAE6VHY="
+        },
+        {
+          "path": "/local-runtime/1eeeab575e5d6e6bda3bda82/wasi-packages/packages/hello-1.0.0.wutpkg.json",
+          "integrity": "sha256-uJF89bnyzGiV+zbWUDbpZfhnf8SqX/a8DLAOsBgyYmM="
+        },
+        {
+          "path": "/local-runtime/1eeeab575e5d6e6bda3bda82/wasi-packages/packages/hello-2.0.0.wutpkg.json",
+          "integrity": "sha256-nHtdIdfeAxJBQ+VK2NJ3zh4PXeeS7Sw0Jcb0xOkagOw="
+        },
+        {
+          "path": "/local-runtime/1eeeab575e5d6e6bda3bda82/wasi-packages/store.mjs",
+          "integrity": "sha256-/5HIhszVtRVvTkjrgKBlUyk5pS0r+PoH31WGipyesqQ="
+        },
+        {
+          "path": "/local-runtime/1eeeab575e5d6e6bda3bda82/wasi-packages/validation.mjs",
+          "integrity": "sha256-zF/olXF1YLTgJxVot8C/f30SaCyVrhqU+7qy8juBwB0="
+        },
+        {
+          "path": "/local-runtime/1eeeab575e5d6e6bda3bda82/wasi-preview1/console-host.mjs",
+          "integrity": "sha256-OwmHc5DvnWB0P6Kj4mmUypbCS0PBBjRAZQcFniXZQmg="
+        },
+        {
+          "path": "/manifest.webmanifest",
+          "integrity": "sha256-NFyMyg4iYDIsgIz8ZYjSeUtHV8Zpj4EU6uLpqAPhlXk="
+        },
+        {
+          "path": "/runtime/",
+          "integrity": "sha256-JARTMgQyEYFZkncKV/DWTgIB3RlqBG7qPk8NNQFbSUk="
+        },
+        {
+          "path": "/runtime/orbit-core.json",
+          "integrity": "sha256-wi2bmSH4TYcqAE3RQys3gdqvt+t3Ivh7YhJJD/eGRkA="
+        },
+        {
+          "path": "/runtime/orbit-core.wasm",
+          "integrity": "sha256-q6KsFiv/TjfrasOCGOe6uX/hZhov9BCBqFYRoBodcgk="
+        },
+        {
+          "path": "/runtime/orbit-worker.js",
+          "integrity": "sha256-ls6PUsoAIoM1XQSbxdm53Oo4YvpKjliw0c6oETlHwcg="
+        }
+      ]
+    },
+    "rules": [
+      {
+        "path": "/*",
+        "headers": {
+          "Content-Security-Policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+          "X-Content-Type-Options": "nosniff",
+          "Referrer-Policy": "no-referrer",
+          "X-Frame-Options": "SAMEORIGIN",
+          "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+        }
+      },
+      {
+        "path": "/sw.js",
+        "headers": {
+          "Cache-Control": "no-cache"
+        }
+      },
+      {
+        "path": "/index.html",
+        "headers": {
+          "Cache-Control": "no-cache"
+        }
+      },
+      {
+        "path": "/shell-manifest.json",
+        "headers": {
+          "Cache-Control": "no-cache"
+        }
+      },
+      {
+        "path": "/assets/*",
+        "headers": {
+          "Cache-Control": "public, max-age=31536000, immutable"
+        }
+      }
+    ]
+  },
+  "closure": {
+    "build": "1eeeab575e5d6e6bda3bda82",
+    "entry": "local-runtime/1eeeab575e5d6e6bda3bda82/runtime-library/",
+    "files": [
+      {
+        "path": "runtime-coordinator/coordinator.mjs",
+        "bytes": 11083,
+        "sha256": "b0e5734b00baa0fe77a027c71e9f18c1a967428d4db1bbf3bf4790908a0d8cf9"
+      },
+      {
+        "path": "runtime-coordinator/wasi-adapter.mjs",
+        "bytes": 5360,
+        "sha256": "1a86dc46e38bef3ce1d26ab02297cc4ee0754c961ba2c6fb5cbfe628aebb72fa"
+      },
+      {
+        "path": "runtime-coordinator/wasi-worker.mjs",
+        "bytes": 2201,
+        "sha256": "5d0111da6c8b1b28992818ea3d7449c621ea8b88c383370641f3113ad9d48e4e"
+      },
+      {
+        "path": "runtime-library/index.html",
+        "bytes": 2455,
+        "sha256": "0cde8c75ea6757beb23add8ecc39cb2b566dd9bc78524e82a0310f1e69d0bdbb"
+      },
+      {
+        "path": "runtime-library/locks.mjs",
+        "bytes": 708,
+        "sha256": "254f116f0936c79417a0d16ad9979e74c96a6e7c406b6a4d6177acd323ae8900"
+      },
+      {
+        "path": "runtime-library/main.mjs",
+        "bytes": 15850,
+        "sha256": "130cc150fc30cd3cead4e8db7a9a88189f76021514629fca3c427d3078814477"
+      },
+      {
+        "path": "runtime-library/model.mjs",
+        "bytes": 2554,
+        "sha256": "ed698dae1aa2e28e8321af0527d127e77744f3fcf0e1dcfd5b4a312e8b544d3d"
+      },
+      {
+        "path": "runtime-library/runner.mjs",
+        "bytes": 8098,
+        "sha256": "747d776d0758672ca6599b723107d0df47b31ca0b30762c4362b2e13ec3a903a"
+      },
+      {
+        "path": "runtime-library/store.mjs",
+        "bytes": 6551,
+        "sha256": "e8bb97415bfaa12071fae3ec1bc3137bfdb6f3c63fa0a083a89874f180411acd"
+      },
+      {
+        "path": "runtime-library/style.css",
+        "bytes": 1971,
+        "sha256": "50a55541f9b9e77e6adbde021d0e793edce8b758b63fbc1ebb18ef2a426a17ac"
+      },
+      {
+        "path": "wasi-packages/catalog.mjs",
+        "bytes": 979,
+        "sha256": "bdcfa204aeaa989725d9cd652cac6934935abf78edde618211c7c0a4013a5476"
+      },
+      {
+        "path": "wasi-packages/packages/hello-1.0.0.wutpkg.json",
+        "bytes": 647,
+        "sha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263"
+      },
+      {
+        "path": "wasi-packages/packages/hello-2.0.0.wutpkg.json",
+        "bytes": 651,
+        "sha256": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec"
+      },
+      {
+        "path": "wasi-packages/store.mjs",
+        "bytes": 7358,
+        "sha256": "ff91c886ccd5b5156f4e48eb80a065532939a52d2bf8fa07df55868a9c9eb2a4"
+      },
+      {
+        "path": "wasi-packages/validation.mjs",
+        "bytes": 4739,
+        "sha256": "cc5fe895717560b4e0271568b7c0bf7f7d12682c95ae1a94fbbab2f23b81c01d"
+      },
+      {
+        "path": "wasi-preview1/console-host.mjs",
+        "bytes": 3065,
+        "sha256": "3b09877390ef9d60743fa2a3e26994ca96c24b43c10634406507059e25d94268"
+      }
+    ]
+  },
+  "engines": [
+    {
+      "engine": "chromium",
+      "status": "passed",
+      "pageErrors": [],
+      "console": [
+        {
+          "type": "warning",
+          "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."
+        },
+        {
+          "type": "warning",
+          "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."
+        },
+        {
+          "type": "warning",
+          "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."
+        },
+        {
+          "type": "warning",
+          "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: net::ERR_CONNECTION_REFUSED"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: net::ERR_FAILED"
+        }
+      ],
+      "offOriginRequests": [],
+      "launches": [
+        {
+          "at": "2026-12-12T20:58:54.313Z",
+          "version": "151.0.7922.34",
+          "existingProfile": false
+        },
+        {
+          "at": "2026-12-12T20:58:57.186Z",
+          "version": "151.0.7922.34",
+          "existingProfile": true
+        }
+      ],
+      "receipts": [
+        {
+          "instanceId": "4823cfc9-72a3-4f80-a884-635783f4fa3e",
+          "profileId": "6a9b61af-0a8a-4216-872d-95c50ae009bc",
+          "jobToken": "95e4a09c-8394-45c8-9dd7-7d4ded247be7",
+          "jobId": "e2f91a0a-d594-431e-89e7-8046fa85c064",
+          "cancelRequested": false,
+          "lockHeld": false,
+          "state": "INACTIVE",
+          "job": {
+            "id": "e2f91a0a-d594-431e-89e7-8046fa85c064",
+            "spec": {
+              "packageId": "wut.owned.hello",
+              "version": "1.0.0",
+              "jobToken": "95e4a09c-8394-45c8-9dd7-7d4ded247be7"
+            },
+            "state": "STOPPED",
+            "generation": 1,
+            "attempt": 1,
+            "visible": true,
+            "reason": "command-completed",
+            "error": null,
+            "cleanupError": null,
+            "result": {
+              "id": "1d4822e2-2cf5-45cb-89c4-e820db8d662c",
+              "type": "result",
+              "status": "completed",
+              "workerId": "7ba05937-2078-43ee-b171-580bf543137d",
+              "packageId": "wut.owned.hello",
+              "version": "1.0.0",
+              "packageSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+              "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+              "stdout": "Wut owned WASI program\n",
+              "stderr": "",
+              "outputBytes": 23,
+              "exitCode": 0,
+              "elapsedMs": 0.40000000037252903,
+              "linearMemoryBytes": 65536,
+              "granted": [
+                "stdout",
+                "stderr",
+                "exit"
+              ],
+              "filesystem": false,
+              "network": false
+            },
+            "worker": {
+              "id": "1d4822e2-2cf5-45cb-89c4-e820db8d662c",
+              "workerId": "7ba05937-2078-43ee-b171-580bf543137d",
+              "version": "1.0.0"
+            }
+          },
+          "error": null
+        },
+        {
+          "instanceId": "ea0761a7-ffee-40c6-8975-a8c12ad7ee95",
+          "profileId": "2c7b55af-928d-4cd7-b837-a17d87154240",
+          "jobToken": "9965b5bc-a8ff-4c5f-b71a-c4c5f028ac0f",
+          "jobId": "1c1f5004-b3a3-405e-b789-a461065555e8",
+          "cancelRequested": false,
+          "lockHeld": false,
+          "state": "INACTIVE",
+          "job": {
+            "id": "1c1f5004-b3a3-405e-b789-a461065555e8",
+            "spec": {
+              "packageId": "wut.owned.hello",
+              "version": "2.0.0",
+              "jobToken": "9965b5bc-a8ff-4c5f-b71a-c4c5f028ac0f"
+            },
+            "state": "STOPPED",
+            "generation": 1,
+            "attempt": 1,
+            "visible": true,
+            "reason": "command-completed",
+            "error": null,
+            "cleanupError": null,
+            "result": {
+              "id": "bf957919-290d-4fd6-bb9c-c95632d247a0",
+              "type": "result",
+              "status": "completed",
+              "workerId": "7adf31cf-dfee-49e0-a7d6-d1b51e4700fb",
+              "packageId": "wut.owned.hello",
+              "version": "2.0.0",
+              "packageSha256": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec",
+              "moduleSha256": "b43f87b7f42256de76bf4c241415d6a18e0c1e80986f57872622677d479c68d1",
+              "stdout": "Wut owned WASI program v2\n",
+              "stderr": "",
+              "outputBytes": 26,
+              "exitCode": 0,
+              "elapsedMs": 0.5,
+              "linearMemoryBytes": 65536,
+              "granted": [
+                "stdout",
+                "stderr",
+                "exit"
+              ],
+              "filesystem": false,
+              "network": false
+            },
+            "worker": {
+              "id": "bf957919-290d-4fd6-bb9c-c95632d247a0",
+              "workerId": "7adf31cf-dfee-49e0-a7d6-d1b51e4700fb",
+              "version": "2.0.0"
+            }
+          },
+          "error": null
+        },
+        {
+          "instanceId": "4823cfc9-72a3-4f80-a884-635783f4fa3e",
+          "profileId": "6a9b61af-0a8a-4216-872d-95c50ae009bc",
+          "jobToken": "714f1908-8af9-4254-9f53-0ff13fbc602c",
+          "jobId": "ed49124c-169f-4a3e-8a25-5b2f74e9999c",
+          "cancelRequested": false,
+          "lockHeld": false,
+          "state": "INACTIVE",
+          "job": {
+            "id": "ed49124c-169f-4a3e-8a25-5b2f74e9999c",
+            "spec": {
+              "packageId": "wut.owned.hello",
+              "version": "1.0.0",
+              "jobToken": "714f1908-8af9-4254-9f53-0ff13fbc602c"
+            },
+            "state": "STOPPED",
+            "generation": 1,
+            "attempt": 1,
+            "visible": true,
+            "reason": "command-completed",
+            "error": null,
+            "cleanupError": null,
+            "result": {
+              "id": "8825c00a-d925-4c71-b51f-bf7ac0621498",
+              "type": "result",
+              "status": "completed",
+              "workerId": "ef1e0dc4-54a4-47bf-b37f-1b2f8283bf8e",
+              "packageId": "wut.owned.hello",
+              "version": "1.0.0",
+              "packageSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+              "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+              "stdout": "Wut owned WASI program\n",
+              "stderr": "",
+              "outputBytes": 23,
+              "exitCode": 0,
+              "elapsedMs": 0.40000000037252903,
+              "linearMemoryBytes": 65536,
+              "granted": [
+                "stdout",
+                "stderr",
+                "exit"
+              ],
+              "filesystem": false,
+              "network": false
+            },
+            "worker": {
+              "id": "8825c00a-d925-4c71-b51f-bf7ac0621498",
+              "workerId": "ef1e0dc4-54a4-47bf-b37f-1b2f8283bf8e",
+              "version": "1.0.0"
+            }
+          },
+          "error": null
+        }
+      ],
+      "documentObservations": [
+        {
+          "stage": "initial",
+          "parent": 1797109134680.7,
+          "lab": 1797109135242.4,
+          "orbit": 1797109134936.1
+        },
+        {
+          "stage": "after-navigation",
+          "parent": 1797109134680.7,
+          "lab": 1797109135242.4,
+          "orbit": 1797109134936.1,
+          "labVisibility": "visible"
+        }
+      ],
+      "lockFixture": {
+        "kind": "actual-native-lock-held-by-second-built-document",
+        "held": {
+          "held": [
+            {
+              "clientId": "251242214F37EF9DDDDA4C894DAF9966",
+              "mode": "exclusive",
+              "name": "wut-owned-runtime-profile-v1:5aac0d2d-d8c3-4c83-b692-42875027103b"
+            }
+          ],
+          "pending": []
+        },
+        "before": [
+          {
+            "schema": 1,
+            "instanceId": "16c5a398-9b1f-48ac-8b0a-3a78e2c03042",
+            "profileId": "5aac0d2d-d8c3-4c83-b692-42875027103b",
+            "gameId": "wut.owned.hello",
+            "packageId": "wut.owned.hello",
+            "version": "1.0.0",
+            "runtimeId": "wut-owned-wasi-console-v1",
+            "label": "Owned Alpha",
+            "revision": 1,
+            "note": ""
+          },
+          {
+            "schema": 1,
+            "instanceId": "4823cfc9-72a3-4f80-a884-635783f4fa3e",
+            "profileId": "6a9b61af-0a8a-4216-872d-95c50ae009bc",
+            "gameId": "wut.owned.hello",
+            "packageId": "wut.owned.hello",
+            "version": "1.0.0",
+            "runtimeId": "wut-owned-wasi-console-v1",
+            "label": "Owned Alpha",
+            "revision": 2,
+            "note": "Only Alpha note <b>inert</b>"
+          },
+          {
+            "schema": 1,
+            "instanceId": "ea0761a7-ffee-40c6-8975-a8c12ad7ee95",
+            "profileId": "2c7b55af-928d-4cd7-b837-a17d87154240",
+            "gameId": "wut.owned.hello",
+            "packageId": "wut.owned.hello",
+            "version": "2.0.0",
+            "runtimeId": "wut-owned-wasi-console-v1",
+            "label": "Owned Beta",
+            "revision": 1,
+            "note": ""
+          }
+        ],
+        "after": [
+          {
+            "schema": 1,
+            "instanceId": "4823cfc9-72a3-4f80-a884-635783f4fa3e",
+            "profileId": "6a9b61af-0a8a-4216-872d-95c50ae009bc",
+            "gameId": "wut.owned.hello",
+            "packageId": "wut.owned.hello",
+            "version": "1.0.0",
+            "runtimeId": "wut-owned-wasi-console-v1",
+            "label": "Owned Alpha",
+            "revision": 2,
+            "note": "Only Alpha note <b>inert</b>"
+          },
+          {
+            "schema": 1,
+            "instanceId": "ea0761a7-ffee-40c6-8975-a8c12ad7ee95",
+            "profileId": "2c7b55af-928d-4cd7-b837-a17d87154240",
+            "gameId": "wut.owned.hello",
+            "packageId": "wut.owned.hello",
+            "version": "2.0.0",
+            "runtimeId": "wut-owned-wasi-console-v1",
+            "label": "Owned Beta",
+            "revision": 1,
+            "note": ""
+          }
+        ],
+        "installed": {
+          "active": {
+            "id": "wut.owned.hello",
+            "version": "1.0.0",
+            "previousVersion": "2.0.0",
+            "revision": 3
+          },
+          "installedVersions": [
+            "1.0.0",
+            "2.0.0"
+          ],
+          "note": "",
+          "activeBytesSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263"
+        }
+      },
+      "workers": [
+        {
+          "url": "http://127.0.0.1:36495/local-runtime/1eeeab575e5d6e6bda3bda82/runtime-coordinator/wasi-worker.mjs",
+          "messages": [
+            {
+              "type": "prepared",
+              "workerId": "7ba05937-2078-43ee-b171-580bf543137d",
+              "status": null,
+              "trusted": true
+            },
+            {
+              "type": "started",
+              "workerId": "7ba05937-2078-43ee-b171-580bf543137d",
+              "status": null,
+              "trusted": true
+            },
+            {
+              "type": "result",
+              "workerId": "7ba05937-2078-43ee-b171-580bf543137d",
+              "status": "completed",
+              "trusted": true
+            }
+          ],
+          "terminateCalls": 1
+        },
+        {
+          "url": "http://127.0.0.1:36495/local-runtime/1eeeab575e5d6e6bda3bda82/runtime-coordinator/wasi-worker.mjs",
+          "messages": [
+            {
+              "type": "prepared",
+              "workerId": "7adf31cf-dfee-49e0-a7d6-d1b51e4700fb",
+              "status": null,
+              "trusted": true
+            },
+            {
+              "type": "started",
+              "workerId": "7adf31cf-dfee-49e0-a7d6-d1b51e4700fb",
+              "status": null,
+              "trusted": true
+            },
+            {
+              "type": "result",
+              "workerId": "7adf31cf-dfee-49e0-a7d6-d1b51e4700fb",
+              "status": "completed",
+              "trusted": true
+            }
+          ],
+          "terminateCalls": 1
+        }
+      ],
+      "trustedFrameWarnings": [
+        {
+          "type": "warning",
+          "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."
+        },
+        {
+          "type": "warning",
+          "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."
+        },
+        {
+          "type": "warning",
+          "text": "An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing."
+        }
+      ],
+      "offline": {
+        "hostOffline": true,
+        "browserNegative": true,
+        "fromServiceWorker": true,
+        "controller": {
+          "type": "WUT_SHELL_STATUS",
+          "ready": true,
+          "build": "a9d73df7279d93496d287675",
+          "state": "activated"
+        },
+        "restartedSavedRows": [
+          {
+            "schema": 1,
+            "instanceId": "4823cfc9-72a3-4f80-a884-635783f4fa3e",
+            "profileId": "6a9b61af-0a8a-4216-872d-95c50ae009bc",
+            "gameId": "wut.owned.hello",
+            "packageId": "wut.owned.hello",
+            "version": "1.0.0",
+            "runtimeId": "wut-owned-wasi-console-v1",
+            "label": "Owned Alpha",
+            "revision": 2,
+            "note": "Only Alpha note <b>inert</b>"
+          },
+          {
+            "schema": 1,
+            "instanceId": "ea0761a7-ffee-40c6-8975-a8c12ad7ee95",
+            "profileId": "2c7b55af-928d-4cd7-b837-a17d87154240",
+            "gameId": "wut.owned.hello",
+            "packageId": "wut.owned.hello",
+            "version": "2.0.0",
+            "runtimeId": "wut-owned-wasi-console-v1",
+            "label": "Owned Beta",
+            "revision": 1,
+            "note": ""
+          }
+        ]
+      },
+      "priorManifestFixture": {
+        "synthetic": true,
+        "releasedUpgradeClaim": false,
+        "paths": {
+          "ownedPath": "/local-runtime/0123456789abcdef01234567/runtime-library/main.mjs",
+          "unknownPath": "/local-runtime/0123456789abcdef01234567/runtime-library/unlisted.mjs",
+          "priorHtml": "/local-runtime/0123456789abcdef01234567/runtime-library/"
+        },
+        "status": 200,
+        "sha256": "130cc150fc30cd3cead4e8db7a9a88189f76021514629fca3c427d3078814477",
+        "refused": true
+      },
+      "ownedProfileRemoved": true,
+      "assertions": 59
+    },
+    {
+      "engine": "firefox",
+      "status": "passed",
+      "pageErrors": [],
+      "console": [
+        {
+          "type": "warning",
+          "text": "[JavaScript Warning: \"Feature Policy: Skipping unsupported feature name “autoplay”.\" {file: \"http://127.0.0.1:36495/assets/main-DUPI04le.js\" line: 47}]"
+        },
+        {
+          "type": "warning",
+          "text": "[JavaScript Warning: \"Feature Policy: Skipping unsupported feature name “autoplay”.\" {file: \"http://127.0.0.1:36495/assets/main-DUPI04le.js\" line: 47}]"
+        },
+        {
+          "type": "warning",
+          "text": "[JavaScript Warning: \"Feature Policy: Skipping unsupported feature name “autoplay”.\" {file: \"http://127.0.0.1:36495/assets/main-DUPI04le.js\" line: 47}]"
+        },
+        {
+          "type": "warning",
+          "text": "[JavaScript Warning: \"Content-Security-Policy: Ignoring ‘x-frame-options’ because of ‘frame-ancestors’ directive.\"]"
+        },
+        {
+          "type": "warning",
+          "text": "[JavaScript Warning: \"An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can remove its sandboxing.\" {file: \"http://127.0.0.1:36495/\" line: 0}]"
+        },
+        {
+          "type": "warning",
+          "text": "[JavaScript Warning: \"Content-Security-Policy: Ignoring ‘x-frame-options’ because of ‘frame-ancestors’ directive.\"]"
+        },
+        {
+          "type": "warning",
+          "text": "[JavaScript Warning: \"An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can remove its sandboxing.\" {file: \"http://127.0.0.1:36495/\" line: 0}]"
+        },
+        {
+          "type": "warning",
+          "text": "[JavaScript Warning: \"Content-Security-Policy: Ignoring ‘x-frame-options’ because of ‘frame-ancestors’ directive.\"]"
+        },
+        {
+          "type": "warning",
+          "text": "[JavaScript Warning: \"An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can remove its sandboxing.\" {file: \"http://127.0.0.1:36495/\" line: 0}]"
+        },
+        {
+          "type": "warning",
+          "text": "[JavaScript Warning: \"Content-Security-Policy: Ignoring ‘x-frame-options’ because of ‘frame-ancestors’ directive.\"]"
+        },
+        {
+          "type": "warning",
+          "text": "[JavaScript Warning: \"An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can remove its sandboxing.\" {file: \"http://127.0.0.1:36495/\" line: 0}]"
+        },
+        {
+          "type": "error",
+          "text": "[JavaScript Error: \"Failed to load ‘http://127.0.0.1:36495/local-runtime/0123456789abcdef01234567/runtime-library/unlisted.mjs’. A ServiceWorker passed a promise to FetchEvent.respondWith() that rejected with ‘TypeError: NetworkError when attempting to fetch resource.’.\" {file: \"http://127.0.0.1:36495/sw.js\" line: 87}]"
+        }
+      ],
+      "offOriginRequests": [],
+      "launches": [
+        {
+          "at": "2026-12-12T20:58:59.492Z",
+          "version": "153.0",
+          "existingProfile": false
+        },
+        {
+          "at": "2026-12-12T20:59:04.614Z",
+          "version": "153.0",
+          "existingProfile": true
+        }
+      ],
+      "receipts": [
+        {
+          "instanceId": "d87060d7-1cc4-4312-9853-dc2fad524137",
+          "profileId": "1b295906-95d4-4fb0-86fb-f8855c3d4a83",
+          "jobToken": "0dcf6c82-1cb4-4a43-add2-9638fdb36a4e",
+          "jobId": "6804c2c8-486c-4bd3-b3d5-a84cdf105d25",
+          "cancelRequested": false,
+          "lockHeld": false,
+          "state": "INACTIVE",
+          "job": {
+            "id": "6804c2c8-486c-4bd3-b3d5-a84cdf105d25",
+            "spec": {
+              "packageId": "wut.owned.hello",
+              "version": "1.0.0",
+              "jobToken": "0dcf6c82-1cb4-4a43-add2-9638fdb36a4e"
+            },
+            "state": "STOPPED",
+            "generation": 1,
+            "attempt": 1,
+            "visible": true,
+            "reason": "command-completed",
+            "error": null,
+            "cleanupError": null,
+            "result": {
+              "id": "e03eaf3c-bd52-4c49-a8c3-6297d7116e4e",
+              "type": "result",
+              "status": "completed",
+              "workerId": "88f90c38-2f84-4f2b-932e-0c53de6517be",
+              "packageId": "wut.owned.hello",
+              "version": "1.0.0",
+              "packageSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+              "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+              "stdout": "Wut owned WASI program\n",
+              "stderr": "",
+              "outputBytes": 23,
+              "exitCode": 0,
+              "elapsedMs": 0,
+              "linearMemoryBytes": 65536,
+              "granted": [
+                "stdout",
+                "stderr",
+                "exit"
+              ],
+              "filesystem": false,
+              "network": false
+            },
+            "worker": {
+              "id": "e03eaf3c-bd52-4c49-a8c3-6297d7116e4e",
+              "workerId": "88f90c38-2f84-4f2b-932e-0c53de6517be",
+              "version": "1.0.0"
+            }
+          },
+          "error": null
+        },
+        {
+          "instanceId": "4929f1e7-dd14-4f69-a8c5-ae23b2d65ef1",
+          "profileId": "d77d9c13-43bb-4aad-a729-05fadc5560e7",
+          "jobToken": "0bc6b9e9-a319-4afd-81f0-901f3af18a4c",
+          "jobId": "2da53b86-326b-4899-9f8b-1476e642d13d",
+          "cancelRequested": false,
+          "lockHeld": false,
+          "state": "INACTIVE",
+          "job": {
+            "id": "2da53b86-326b-4899-9f8b-1476e642d13d",
+            "spec": {
+              "packageId": "wut.owned.hello",
+              "version": "2.0.0",
+              "jobToken": "0bc6b9e9-a319-4afd-81f0-901f3af18a4c"
+            },
+            "state": "STOPPED",
+            "generation": 1,
+            "attempt": 1,
+            "visible": true,
+            "reason": "command-completed",
+            "error": null,
+            "cleanupError": null,
+            "result": {
+              "id": "1b45ee34-de7b-4de6-9a3b-889d482e181f",
+              "type": "result",
+              "status": "completed",
+              "workerId": "6bf1e19c-5dd5-498b-bacc-bf5bbc93fffa",
+              "packageId": "wut.owned.hello",
+              "version": "2.0.0",
+              "packageSha256": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec",
+              "moduleSha256": "b43f87b7f42256de76bf4c241415d6a18e0c1e80986f57872622677d479c68d1",
+              "stdout": "Wut owned WASI program v2\n",
+              "stderr": "",
+              "outputBytes": 26,
+              "exitCode": 0,
+              "elapsedMs": 1,
+              "linearMemoryBytes": 65536,
+              "granted": [
+                "stdout",
+                "stderr",
+                "exit"
+              ],
+              "filesystem": false,
+              "network": false
+            },
+            "worker": {
+              "id": "1b45ee34-de7b-4de6-9a3b-889d482e181f",
+              "workerId": "6bf1e19c-5dd5-498b-bacc-bf5bbc93fffa",
+              "version": "2.0.0"
+            }
+          },
+          "error": null
+        },
+        {
+          "instanceId": "d87060d7-1cc4-4312-9853-dc2fad524137",
+          "profileId": "1b295906-95d4-4fb0-86fb-f8855c3d4a83",
+          "jobToken": "4be007f1-3638-43a3-b576-36fb2856bd27",
+          "jobId": "0e8d15ba-537d-4a27-8451-f7eb9eb13634",
+          "cancelRequested": false,
+          "lockHeld": false,
+          "state": "INACTIVE",
+          "job": {
+            "id": "0e8d15ba-537d-4a27-8451-f7eb9eb13634",
+            "spec": {
+              "packageId": "wut.owned.hello",
+              "version": "1.0.0",
+              "jobToken": "4be007f1-3638-43a3-b576-36fb2856bd27"
+            },
+            "state": "STOPPED",
+            "generation": 1,
+            "attempt": 1,
+            "visible": true,
+            "reason": "command-completed",
+            "error": null,
+            "cleanupError": null,
+            "result": {
+              "id": "210ed9b4-5b2d-45fb-a0cf-b0b2469114b7",
+              "type": "result",
+              "status": "completed",
+              "workerId": "718f432d-2c54-42ee-92db-e668645bd407",
+              "packageId": "wut.owned.hello",
+              "version": "1.0.0",
+              "packageSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+              "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+              "stdout": "Wut owned WASI program\n",
+              "stderr": "",
+              "outputBytes": 23,
+              "exitCode": 0,
+              "elapsedMs": 0,
+              "linearMemoryBytes": 65536,
+              "granted": [
+                "stdout",
+                "stderr",
+                "exit"
+              ],
+              "filesystem": false,
+              "network": false
+            },
+            "worker": {
+              "id": "210ed9b4-5b2d-45fb-a0cf-b0b2469114b7",
+              "workerId": "718f432d-2c54-42ee-92db-e668645bd407",
+              "version": "1.0.0"
+            }
+          },
+          "error": null
+        }
+      ],
+      "documentObservations": [
+        {
+          "stage": "initial",
+          "parent": 1797109140150,
+          "lab": 1797109140906,
+          "orbit": 1797109140507
+        },
+        {
+          "stage": "after-navigation",
+          "parent": 1797109140150,
+          "lab": 1797109140906,
+          "orbit": 1797109140507,
+          "labVisibility": "visible"
+        }
+      ],
+      "lockFixture": {
+        "kind": "actual-native-lock-held-by-second-built-document",
+        "held": {
+          "held": [
+            {
+              "clientId": "404b31d1-9245-4f4d-9e36-48bbcfe4bfa6",
+              "mode": "exclusive",
+              "name": "wut-owned-runtime-profile-v1:08c1c3e1-5566-4b39-ae39-81864fa3914b"
+            }
+          ],
+          "pending": []
+        },
+        "before": [
+          {
+            "schema": 1,
+            "instanceId": "4929f1e7-dd14-4f69-a8c5-ae23b2d65ef1",
+            "profileId": "d77d9c13-43bb-4aad-a729-05fadc5560e7",
+            "gameId": "wut.owned.hello",
+            "packageId": "wut.owned.hello",
+            "version": "2.0.0",
+            "runtimeId": "wut-owned-wasi-console-v1",
+            "label": "Owned Beta",
+            "revision": 1,
+            "note": ""
+          },
+          {
+            "schema": 1,
+            "instanceId": "b38d3484-1c5c-433a-bce7-fe71f97d6d04",
+            "profileId": "08c1c3e1-5566-4b39-ae39-81864fa3914b",
+            "gameId": "wut.owned.hello",
+            "packageId": "wut.owned.hello",
+            "version": "1.0.0",
+            "runtimeId": "wut-owned-wasi-console-v1",
+            "label": "Owned Alpha",
+            "revision": 1,
+            "note": ""
+          },
+          {
+            "schema": 1,
+            "instanceId": "d87060d7-1cc4-4312-9853-dc2fad524137",
+            "profileId": "1b295906-95d4-4fb0-86fb-f8855c3d4a83",
+            "gameId": "wut.owned.hello",
+            "packageId": "wut.owned.hello",
+            "version": "1.0.0",
+            "runtimeId": "wut-owned-wasi-console-v1",
+            "label": "Owned Alpha",
+            "revision": 2,
+            "note": "Only Alpha note <b>inert</b>"
+          }
+        ],
+        "after": [
+          {
+            "schema": 1,
+            "instanceId": "4929f1e7-dd14-4f69-a8c5-ae23b2d65ef1",
+            "profileId": "d77d9c13-43bb-4aad-a729-05fadc5560e7",
+            "gameId": "wut.owned.hello",
+            "packageId": "wut.owned.hello",
+            "version": "2.0.0",
+            "runtimeId": "wut-owned-wasi-console-v1",
+            "label": "Owned Beta",
+            "revision": 1,
+            "note": ""
+          },
+          {
+            "schema": 1,
+            "instanceId": "d87060d7-1cc4-4312-9853-dc2fad524137",
+            "profileId": "1b295906-95d4-4fb0-86fb-f8855c3d4a83",
+            "gameId": "wut.owned.hello",
+            "packageId": "wut.owned.hello",
+            "version": "1.0.0",
+            "runtimeId": "wut-owned-wasi-console-v1",
+            "label": "Owned Alpha",
+            "revision": 2,
+            "note": "Only Alpha note <b>inert</b>"
+          }
+        ],
+        "installed": {
+          "active": {
+            "id": "wut.owned.hello",
+            "version": "1.0.0",
+            "previousVersion": "2.0.0",
+            "revision": 3
+          },
+          "installedVersions": [
+            "1.0.0",
+            "2.0.0"
+          ],
+          "note": "",
+          "activeBytesSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263"
+        }
+      },
+      "workers": [
+        {
+          "url": "http://127.0.0.1:36495/local-runtime/1eeeab575e5d6e6bda3bda82/runtime-coordinator/wasi-worker.mjs",
+          "messages": [
+            {
+              "type": "prepared",
+              "workerId": "88f90c38-2f84-4f2b-932e-0c53de6517be",
+              "status": null,
+              "trusted": true
+            },
+            {
+              "type": "started",
+              "workerId": "88f90c38-2f84-4f2b-932e-0c53de6517be",
+              "status": null,
+              "trusted": true
+            },
+            {
+              "type": "result",
+              "workerId": "88f90c38-2f84-4f2b-932e-0c53de6517be",
+              "status": "completed",
+              "trusted": true
+            }
+          ],
+          "terminateCalls": 1
+        },
+        {
+          "url": "http://127.0.0.1:36495/local-runtime/1eeeab575e5d6e6bda3bda82/runtime-coordinator/wasi-worker.mjs",
+          "messages": [
+            {
+              "type": "prepared",
+              "workerId": "6bf1e19c-5dd5-498b-bacc-bf5bbc93fffa",
+              "status": null,
+              "trusted": true
+            },
+            {
+              "type": "started",
+              "workerId": "6bf1e19c-5dd5-498b-bacc-bf5bbc93fffa",
+              "status": null,
+              "trusted": true
+            },
+            {
+              "type": "result",
+              "workerId": "6bf1e19c-5dd5-498b-bacc-bf5bbc93fffa",
+              "status": "completed",
+              "trusted": true
+            }
+          ],
+          "terminateCalls": 1
+        }
+      ],
+      "trustedFrameWarnings": [],
+      "offline": {
+        "hostOffline": true,
+        "browserNegative": true,
+        "fromServiceWorker": true,
+        "controller": {
+          "type": "WUT_SHELL_STATUS",
+          "ready": true,
+          "build": "a9d73df7279d93496d287675",
+          "state": "activated"
+        },
+        "restartedSavedRows": [
+          {
+            "schema": 1,
+            "instanceId": "4929f1e7-dd14-4f69-a8c5-ae23b2d65ef1",
+            "profileId": "d77d9c13-43bb-4aad-a729-05fadc5560e7",
+            "gameId": "wut.owned.hello",
+            "packageId": "wut.owned.hello",
+            "version": "2.0.0",
+            "runtimeId": "wut-owned-wasi-console-v1",
+            "label": "Owned Beta",
+            "revision": 1,
+            "note": ""
+          },
+          {
+            "schema": 1,
+            "instanceId": "d87060d7-1cc4-4312-9853-dc2fad524137",
+            "profileId": "1b295906-95d4-4fb0-86fb-f8855c3d4a83",
+            "gameId": "wut.owned.hello",
+            "packageId": "wut.owned.hello",
+            "version": "1.0.0",
+            "runtimeId": "wut-owned-wasi-console-v1",
+            "label": "Owned Alpha",
+            "revision": 2,
+            "note": "Only Alpha note <b>inert</b>"
+          }
+        ]
+      },
+      "priorManifestFixture": {
+        "synthetic": true,
+        "releasedUpgradeClaim": false,
+        "paths": {
+          "ownedPath": "/local-runtime/0123456789abcdef01234567/runtime-library/main.mjs",
+          "unknownPath": "/local-runtime/0123456789abcdef01234567/runtime-library/unlisted.mjs",
+          "priorHtml": "/local-runtime/0123456789abcdef01234567/runtime-library/"
+        },
+        "status": 200,
+        "sha256": "130cc150fc30cd3cead4e8db7a9a88189f76021514629fca3c427d3078814477",
+        "refused": true
+      },
+      "ownedProfileRemoved": true,
+      "assertions": 59
+    },
+    {
+      "engine": "webkit",
+      "status": "failed",
+      "pageErrors": [
+        "FetchEvent.respondWith received an error: TypeError: Load failed",
+        "Fetch API cannot load http: /127.0.0.1:36495/local-runtime/0123456789abcdef01234567/runtime-library/unlisted.mjs."
+      ],
+      "console": [
+        {
+          "type": "error",
+          "text": "Failed to load resource: Could not connect to 127.0.0.1: Connection refused"
+        },
+        {
+          "type": "error",
+          "text": "Failed to load resource: FetchEvent.respondWith received an error: TypeError: Load failed"
+        }
+      ],
+      "offOriginRequests": [],
+      "launches": [
+        {
+          "at": "2026-12-12T20:59:06.689Z",
+          "version": "26.5",
+          "existingProfile": false
+        },
+        {
+          "at": "2026-12-12T20:59:11.324Z",
+          "version": "26.5",
+          "existingProfile": true
+        }
+      ],
+      "receipts": [
+        {
+          "instanceId": "164087ed-3e9a-495c-b535-0eaf085cd912",
+          "profileId": "358ab6d5-7df5-46f3-9a9d-f1ab716db6de",
+          "jobToken": "407feeef-8f3e-4777-9a8e-0416bcdd2f59",
+          "jobId": "ae23ab13-fa1e-4d63-8dc5-b50e90b7d5ad",
+          "cancelRequested": false,
+          "lockHeld": false,
+          "state": "INACTIVE",
+          "job": {
+            "id": "ae23ab13-fa1e-4d63-8dc5-b50e90b7d5ad",
+            "spec": {
+              "packageId": "wut.owned.hello",
+              "version": "1.0.0",
+              "jobToken": "407feeef-8f3e-4777-9a8e-0416bcdd2f59"
+            },
+            "state": "STOPPED",
+            "generation": 1,
+            "attempt": 1,
+            "visible": true,
+            "reason": "command-completed",
+            "error": null,
+            "cleanupError": null,
+            "result": {
+              "id": "39f397b3-133a-4a6f-b3e6-275c39b3c362",
+              "type": "result",
+              "status": "completed",
+              "workerId": "8d9032ee-027f-4472-8484-f7093a7e7ae1",
+              "packageId": "wut.owned.hello",
+              "version": "1.0.0",
+              "packageSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+              "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+              "stdout": "Wut owned WASI program\n",
+              "stderr": "",
+              "outputBytes": 23,
+              "exitCode": 0,
+              "elapsedMs": 0,
+              "linearMemoryBytes": 65536,
+              "granted": [
+                "stdout",
+                "stderr",
+                "exit"
+              ],
+              "filesystem": false,
+              "network": false
+            },
+            "worker": {
+              "id": "39f397b3-133a-4a6f-b3e6-275c39b3c362",
+              "workerId": "8d9032ee-027f-4472-8484-f7093a7e7ae1",
+              "version": "1.0.0"
+            }
+          },
+          "error": null
+        },
+        {
+          "instanceId": "a46637bc-eb7e-494c-b1cf-fd4919329140",
+          "profileId": "118cf779-411f-4b97-9d5c-cdbf9d488163",
+          "jobToken": "067756e3-47b5-4cff-b6d6-45940d73bf58",
+          "jobId": "600de559-3e99-4b52-b3f7-6c2c94ad464d",
+          "cancelRequested": false,
+          "lockHeld": false,
+          "state": "INACTIVE",
+          "job": {
+            "id": "600de559-3e99-4b52-b3f7-6c2c94ad464d",
+            "spec": {
+              "packageId": "wut.owned.hello",
+              "version": "2.0.0",
+              "jobToken": "067756e3-47b5-4cff-b6d6-45940d73bf58"
+            },
+            "state": "STOPPED",
+            "generation": 1,
+            "attempt": 1,
+            "visible": true,
+            "reason": "command-completed",
+            "error": null,
+            "cleanupError": null,
+            "result": {
+              "id": "1c74b7d2-55ab-42db-ac6f-0d7ae898c15f",
+              "type": "result",
+              "status": "completed",
+              "workerId": "e00fee05-cee2-4bde-9b63-45f212211c7f",
+              "packageId": "wut.owned.hello",
+              "version": "2.0.0",
+              "packageSha256": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec",
+              "moduleSha256": "b43f87b7f42256de76bf4c241415d6a18e0c1e80986f57872622677d479c68d1",
+              "stdout": "Wut owned WASI program v2\n",
+              "stderr": "",
+              "outputBytes": 26,
+              "exitCode": 0,
+              "elapsedMs": 0,
+              "linearMemoryBytes": 65536,
+              "granted": [
+                "stdout",
+                "stderr",
+                "exit"
+              ],
+              "filesystem": false,
+              "network": false
+            },
+            "worker": {
+              "id": "1c74b7d2-55ab-42db-ac6f-0d7ae898c15f",
+              "workerId": "e00fee05-cee2-4bde-9b63-45f212211c7f",
+              "version": "2.0.0"
+            }
+          },
+          "error": null
+        },
+        {
+          "instanceId": "164087ed-3e9a-495c-b535-0eaf085cd912",
+          "profileId": "358ab6d5-7df5-46f3-9a9d-f1ab716db6de",
+          "jobToken": "0a1811ff-e17a-48d0-8a14-7ab36da7e2ce",
+          "jobId": "d7bde97e-8f3d-49e2-8085-c88d7be9bbd4",
+          "cancelRequested": false,
+          "lockHeld": false,
+          "state": "INACTIVE",
+          "job": {
+            "id": "d7bde97e-8f3d-49e2-8085-c88d7be9bbd4",
+            "spec": {
+              "packageId": "wut.owned.hello",
+              "version": "1.0.0",
+              "jobToken": "0a1811ff-e17a-48d0-8a14-7ab36da7e2ce"
+            },
+            "state": "STOPPED",
+            "generation": 1,
+            "attempt": 1,
+            "visible": true,
+            "reason": "command-completed",
+            "error": null,
+            "cleanupError": null,
+            "result": {
+              "id": "ac4d14f0-1181-4a43-ae10-14333f016686",
+              "type": "result",
+              "status": "completed",
+              "workerId": "2d6fa4e4-7363-4da5-9f0c-f2fe2745db1a",
+              "packageId": "wut.owned.hello",
+              "version": "1.0.0",
+              "packageSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+              "moduleSha256": "cf006afadce9f0bad6609213c1f7bf8c80ca1ac59973b262cd3752cc484cf0fd",
+              "stdout": "Wut owned WASI program\n",
+              "stderr": "",
+              "outputBytes": 23,
+              "exitCode": 0,
+              "elapsedMs": 0,
+              "linearMemoryBytes": 65536,
+              "granted": [
+                "stdout",
+                "stderr",
+                "exit"
+              ],
+              "filesystem": false,
+              "network": false
+            },
+            "worker": {
+              "id": "ac4d14f0-1181-4a43-ae10-14333f016686",
+              "workerId": "2d6fa4e4-7363-4da5-9f0c-f2fe2745db1a",
+              "version": "1.0.0"
+            }
+          },
+          "error": null
+        }
+      ],
+      "documentObservations": [
+        {
+          "stage": "initial",
+          "parent": 1797109147319,
+          "lab": 1797109148071,
+          "orbit": 1797109147562
+        },
+        {
+          "stage": "after-navigation",
+          "parent": 1797109147319,
+          "lab": 1797109148071,
+          "orbit": 1797109147562,
+          "labVisibility": "visible"
+        }
+      ],
+      "lockFixture": {
+        "kind": "actual-native-lock-held-by-second-built-document",
+        "held": {
+          "held": [
+            {
+              "clientId": "4b38bdba-39a6-45b8-93be-f49d68170aff",
+              "mode": "exclusive",
+              "name": "wut-owned-runtime-profile-v1:9cde4190-bdf0-4018-94a9-086ef9b6b2b1"
+            }
+          ],
+          "pending": []
+        },
+        "before": [
+          {
+            "schema": 1,
+            "instanceId": "164087ed-3e9a-495c-b535-0eaf085cd912",
+            "profileId": "358ab6d5-7df5-46f3-9a9d-f1ab716db6de",
+            "gameId": "wut.owned.hello",
+            "packageId": "wut.owned.hello",
+            "version": "1.0.0",
+            "runtimeId": "wut-owned-wasi-console-v1",
+            "label": "Owned Alpha",
+            "revision": 2,
+            "note": "Only Alpha note <b>inert</b>"
+          },
+          {
+            "schema": 1,
+            "instanceId": "a46637bc-eb7e-494c-b1cf-fd4919329140",
+            "profileId": "118cf779-411f-4b97-9d5c-cdbf9d488163",
+            "gameId": "wut.owned.hello",
+            "packageId": "wut.owned.hello",
+            "version": "2.0.0",
+            "runtimeId": "wut-owned-wasi-console-v1",
+            "label": "Owned Beta",
+            "revision": 1,
+            "note": ""
+          },
+          {
+            "schema": 1,
+            "instanceId": "ee59c0de-1fc9-4022-be6c-2fb65d6efd0b",
+            "profileId": "9cde4190-bdf0-4018-94a9-086ef9b6b2b1",
+            "gameId": "wut.owned.hello",
+            "packageId": "wut.owned.hello",
+            "version": "1.0.0",
+            "runtimeId": "wut-owned-wasi-console-v1",
+            "label": "Owned Alpha",
+            "revision": 1,
+            "note": ""
+          }
+        ],
+        "after": [
+          {
+            "schema": 1,
+            "instanceId": "164087ed-3e9a-495c-b535-0eaf085cd912",
+            "profileId": "358ab6d5-7df5-46f3-9a9d-f1ab716db6de",
+            "gameId": "wut.owned.hello",
+            "packageId": "wut.owned.hello",
+            "version": "1.0.0",
+            "runtimeId": "wut-owned-wasi-console-v1",
+            "label": "Owned Alpha",
+            "revision": 2,
+            "note": "Only Alpha note <b>inert</b>"
+          },
+          {
+            "schema": 1,
+            "instanceId": "a46637bc-eb7e-494c-b1cf-fd4919329140",
+            "profileId": "118cf779-411f-4b97-9d5c-cdbf9d488163",
+            "gameId": "wut.owned.hello",
+            "packageId": "wut.owned.hello",
+            "version": "2.0.0",
+            "runtimeId": "wut-owned-wasi-console-v1",
+            "label": "Owned Beta",
+            "revision": 1,
+            "note": ""
+          }
+        ],
+        "installed": {
+          "active": {
+            "id": "wut.owned.hello",
+            "version": "1.0.0",
+            "previousVersion": "2.0.0",
+            "revision": 3
+          },
+          "installedVersions": [
+            "1.0.0",
+            "2.0.0"
+          ],
+          "note": "",
+          "activeBytesSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263"
+        }
+      },
+      "workers": [
+        {
+          "url": "http://127.0.0.1:36495/local-runtime/1eeeab575e5d6e6bda3bda82/runtime-coordinator/wasi-worker.mjs",
+          "messages": [
+            {
+              "type": "prepared",
+              "workerId": "8d9032ee-027f-4472-8484-f7093a7e7ae1",
+              "status": null,
+              "trusted": true
+            },
+            {
+              "type": "started",
+              "workerId": "8d9032ee-027f-4472-8484-f7093a7e7ae1",
+              "status": null,
+              "trusted": true
+            },
+            {
+              "type": "result",
+              "workerId": "8d9032ee-027f-4472-8484-f7093a7e7ae1",
+              "status": "completed",
+              "trusted": true
+            }
+          ],
+          "terminateCalls": 1
+        },
+        {
+          "url": "http://127.0.0.1:36495/local-runtime/1eeeab575e5d6e6bda3bda82/runtime-coordinator/wasi-worker.mjs",
+          "messages": [
+            {
+              "type": "prepared",
+              "workerId": "e00fee05-cee2-4bde-9b63-45f212211c7f",
+              "status": null,
+              "trusted": true
+            },
+            {
+              "type": "started",
+              "workerId": "e00fee05-cee2-4bde-9b63-45f212211c7f",
+              "status": null,
+              "trusted": true
+            },
+            {
+              "type": "result",
+              "workerId": "e00fee05-cee2-4bde-9b63-45f212211c7f",
+              "status": "completed",
+              "trusted": true
+            }
+          ],
+          "terminateCalls": 1
+        }
+      ],
+      "trustedFrameWarnings": [],
+      "offline": {
+        "hostOffline": true,
+        "browserNegative": true,
+        "fromServiceWorker": true,
+        "controller": {
+          "type": "WUT_SHELL_STATUS",
+          "ready": true,
+          "build": "a9d73df7279d93496d287675",
+          "state": "activated"
+        },
+        "restartedSavedRows": [
+          {
+            "schema": 1,
+            "instanceId": "164087ed-3e9a-495c-b535-0eaf085cd912",
+            "profileId": "358ab6d5-7df5-46f3-9a9d-f1ab716db6de",
+            "gameId": "wut.owned.hello",
+            "packageId": "wut.owned.hello",
+            "version": "1.0.0",
+            "runtimeId": "wut-owned-wasi-console-v1",
+            "label": "Owned Alpha",
+            "revision": 2,
+            "note": "Only Alpha note <b>inert</b>"
+          },
+          {
+            "schema": 1,
+            "instanceId": "a46637bc-eb7e-494c-b1cf-fd4919329140",
+            "profileId": "118cf779-411f-4b97-9d5c-cdbf9d488163",
+            "gameId": "wut.owned.hello",
+            "packageId": "wut.owned.hello",
+            "version": "2.0.0",
+            "runtimeId": "wut-owned-wasi-console-v1",
+            "label": "Owned Beta",
+            "revision": 1,
+            "note": ""
+          }
+        ]
+      },
+      "priorManifestFixture": {
+        "synthetic": true,
+        "releasedUpgradeClaim": false,
+        "paths": {
+          "ownedPath": "/local-runtime/0123456789abcdef01234567/runtime-library/main.mjs",
+          "unknownPath": "/local-runtime/0123456789abcdef01234567/runtime-library/unlisted.mjs",
+          "priorHtml": "/local-runtime/0123456789abcdef01234567/runtime-library/"
+        },
+        "status": 200,
+        "sha256": "130cc150fc30cd3cead4e8db7a9a88189f76021514629fca3c427d3078814477",
+        "refused": true
+      },
+      "error": "AssertionError [ERR_ASSERTION]: no product page errors\n+ actual - expected\n\n+ [\n+   'FetchEvent.respondWith received an error: TypeError: Load failed',\n+   'Fetch API cannot load http: /127.0.0.1:36495/local-runtime/0123456789abcdef01234567/runtime-library/unlisted.mjs.'\n+ ]\n- []\n\n    at eq (file:///workspace/scratch/42faeb953c7a/Wut-Browser-web-lab-integration/web/tests/local-runtime-lab.mjs:16:70)\n    at file:///workspace/scratch/42faeb953c7a/Wut-Browser-web-lab-integration/web/tests/local-runtime-lab.mjs:131:7",
+      "ownedProfileRemoved": true,
+      "assertions": 57
+    }
+  ],
+  "scope": "Built Web0.2.1 opt-in UI, exact qualified owned module closure, actual installed Hello WASM in native Workers, Wut-only profile data and cooperative Web Locks, retained native Documents and Orbit Worker, actual browser process restart and stopped-origin offline. Synthetic prior-cache allowlist fixture is separate from released-build migration. No external cookies, real games, physical iOS, performance or live-process restoration claim.",
+  "assertions": 214,
+  "finished": "2026-12-12T20:59:13.323Z"
+}
