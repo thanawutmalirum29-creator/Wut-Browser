@@ -1,0 +1,456 @@
+{
+  "schema": 1,
+  "recordedAt": "2026-12-13T03:04:15.259884+07:00",
+  "status": "passed",
+  "scope": "Final independent Web release gate for exact main 77bdf15; actual new CI and existing qualified product bytes. No further test run was performed to assemble this bundle.",
+  "repository": "https://github.com/thanawutmalirum29-creator/Wut-Browser",
+  "head": "77bdf15b382770bb06b3157335887b9f81a60c4c",
+  "tree": "1b7ba73295539d4560b7439d8ff0a0547afc852d",
+  "webTree": "9428f831109bb1dc35c3259d5d0117a1e050efa2",
+  "productBuild": "b8d8d5df3e8be268ac7de208",
+  "ci": {
+    "id": 49019346726,
+    "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49019346726",
+    "status": "completed",
+    "conclusion": "success",
+    "jobsPassed": 5,
+    "jobsTotal": 5,
+    "apiDigestsAndSizesVerified": 5,
+    "actualRawSuiteReportsVerified": 31,
+    "staticArtifactFilesVerified": 38,
+    "sameBuiltMigrationCandidateFilesVerifiedPerEngine": 38,
+    "sourceAndHarnessHashesVerified": true
+  },
+  "production": {
+    "url": "https://wut-browser-web.pages.dev/",
+    "immutableUrl": "https://9f8ccbe4.wut-browser-web.pages.dev/",
+    "deploymentId": "9f8ccbe4-b61a-46cb-af65-b73350a5bc68",
+    "currentDashboardEnvironment": "Production",
+    "currentDashboardBranch": "main",
+    "currentDashboardSource": "77bdf15b382770bb06b3157335887b9f81a60c4c",
+    "strictHTTPSAssetsVerified": 37,
+    "headerChecksPassed": 7,
+    "immutableDeploymentManifestVerified": true,
+    "priorFunctionalAssertions": 259,
+    "priorFunctionalRunHead": "15812c74963aa6b8aca86dd3089c73c90b6b759a",
+    "functionalTestsRerun": false,
+    "reuseBasis": "All 38 new CI build files and 37 current primary HTTPS assets exactly equal the b8 product build from the prior real Production 259 browser run. Only test/documentation source changed; earlier functional receipt is retained with its original identity."
+  },
+  "historicalFailuresRetained": {
+    "mainRunId": 49017891008,
+    "conclusion": "failure",
+    "firefox": "Original fullscreen interaction failure cause remains unproven; improved native readiness and real single-action assertions are now qualified by fresh CI.",
+    "webkit": "Original 1 ms timeOrigin getter difference is preserved; exact native Document identity and real-reload negative controls now qualify migration. No epsilon or API/clock mocking."
+  },
+  "notes": [
+    "All 31 raw CI reports are copied byte-for-byte from independently digest-verified GitHub artifacts using this explicit allowlist.",
+    "Raw reports contain only owned fixture evidence and may record temporary owned CI paths; no browser profile directories, credentials, personal accounts, or signed artifact download URLs are copied.",
+    "The historical local index correctly records CI pending at its creation time; this final exact-source CI receipt supersedes that pending status without rewriting prior evidence.",
+    "Direct actual Production 0.1.0→0.2.0 migration 382 assertions and local full-chain 962 remain separate local evidence; do not count them as new CI steps.",
+    "Physical Safari, iPhone, iPad, installed iOS/iPadOS PWA and third-party game compatibility remain Not Tested or separately scoped. This supports a prerelease, not an unsupported universal Stable claim."
+  ],
+  "proofFiles": [
+    {
+      "path": "source-parity.json",
+      "bytes": 2666,
+      "sha256": "add9ba91c29e0d570a178cbe47947b650898f977aa521f4dd259eb7c87789bd1"
+    },
+    {
+      "path": "github-final-state.json",
+      "bytes": 30918,
+      "sha256": "aaeecf7e3764e7d12aa9574fbf27353bce6fa75da2d93a8ba3c2db3838db1f7e"
+    },
+    {
+      "path": "all-artifacts-verified.json",
+      "bytes": 41383,
+      "sha256": "430b7cefbd16e520fbd6582467ae4667952b3b6ccddbb7702e6a3663f6396350"
+    },
+    {
+      "path": "production-byte-binding.json",
+      "bytes": 35441,
+      "sha256": "7e9ee656f8b5963838703d6df37cb4ac482e63a20f6badcf7ff4be008d4cecd3"
+    },
+    {
+      "path": "cloudflare-production-observation.json",
+      "bytes": 944,
+      "sha256": "592a7178a6978a5cd9970266df9a2be83a6eacbdc5ce37953088ef698b05f885"
+    },
+    {
+      "path": "historical-local-testfix-evidence-index.json",
+      "bytes": 20699,
+      "sha256": "774514c8159f2e1bd0b0fb3a6373cd15eb95f6c9d38aece3c4ac55ba041110e2"
+    },
+    {
+      "path": "verification/verify-main-testfix-artifacts.py",
+      "bytes": 10303,
+      "sha256": "2b3a0411512eb6961a9deeba7ca1cfb944a8c706047f6b0fc04bba8bda99c416"
+    },
+    {
+      "path": "verification/verify-main-testfix-production.mjs",
+      "bytes": 6785,
+      "sha256": "3c8f66390bb36ee6d29abc611028e5867ed9665c66a69f23e67c6fc308fc5090"
+    }
+  ],
+  "rawCIReports": [
+    {
+      "path": "raw-ci/16636521191/test-results/browser/browser-report.json",
+      "artifactId": 16636521191,
+      "member": "test-results/browser/browser-report.json",
+      "bytes": 3292,
+      "sha256": "34cea02402bb07678acf78606c0a7942a5d250c6508ffe19244f444e395f4b73",
+      "status": "passed"
+    },
+    {
+      "path": "raw-ci/16636521191/test-results/hosting/hosting-report.json",
+      "artifactId": 16636521191,
+      "member": "test-results/hosting/hosting-report.json",
+      "bytes": 29877,
+      "sha256": "967e5701561750e424b64830e9d53c26a56bd0d3bdc8731dc49242e7ca88b78e",
+      "status": "passed"
+    },
+    {
+      "path": "raw-ci/16636521191/test-results/pwa-compat/pwa-compat-report.json",
+      "artifactId": 16636521191,
+      "member": "test-results/pwa-compat/pwa-compat-report.json",
+      "bytes": 39231,
+      "sha256": "6effb960d7b4ac340442859c9d6520e485446dd54c676dd9f400ca1ff39b08e0",
+      "status": "passed"
+    },
+    {
+      "path": "raw-ci/16636521191/test-results/local-files/report.json",
+      "artifactId": 16636521191,
+      "member": "test-results/local-files/report.json",
+      "bytes": 37819,
+      "sha256": "fec8597ef0c640d829837c3ed27fd9804cd646662f465bab0ddb7ffecf97bda2",
+      "status": "passed"
+    },
+    {
+      "path": "raw-ci/16636521191/test-results/local-files-ui/report.json",
+      "artifactId": 16636521191,
+      "member": "test-results/local-files-ui/report.json",
+      "bytes": 14689,
+      "sha256": "768147e9e1abb271cec5e3a798ea093291064eab136dcbd68a36c9de8edb0bcb",
+      "status": "passed"
+    },
+    {
+      "path": "raw-ci/16636521191/test-results/storage/storage-report.json",
+      "artifactId": 16636521191,
+      "member": "test-results/storage/storage-report.json",
+      "bytes": 15562,
+      "sha256": "bedeffb721af42a869a99fbdedb18864ca6a2dbf827b1bf35f694852847f6d57",
+      "status": "passed"
+    },
+    {
+      "path": "raw-ci/16636521191/test-results/pwa/pwa-lifecycle-report.json",
+      "artifactId": 16636521191,
+      "member": "test-results/pwa/pwa-lifecycle-report.json",
+      "bytes": 42888,
+      "sha256": "aad9b7a75cf06d3995998641ea7ba04f43c5465612ee068c7b8147a1d9e6d141",
+      "status": "passed"
+    },
+    {
+      "path": "raw-ci/16636166369/web/test-results/runtime-firefox/report.json",
+      "artifactId": 16636166369,
+      "member": "web/test-results/runtime-firefox/report.json",
+      "bytes": 202798,
+      "sha256": "8882f8d382c279a9d93907a7f172f93f0d632399fc58af164ab307c42ef6e583",
+      "status": "passed"
+    },
+    {
+      "path": "raw-ci/16636166369/web/test-results/runtime-launcher-firefox/report.json",
+      "artifactId": 16636166369,
+      "member": "web/test-results/runtime-launcher-firefox/report.json",
+      "bytes": 11929,
+      "sha256": "3a21f1af4a0585aaef31311d8c2db3b48289ed836f987be9b214ef26029f9cc3",
+      "status": "passed"
+    },
+    {
+      "path": "raw-ci/16636166369/web/test-results/session-lab-firefox/report.json",
+      "artifactId": 16636166369,
+      "member": "web/test-results/session-lab-firefox/report.json",
+      "bytes": 53528,
+      "sha256": "9ef69992b61a217c447a73653bb633077ce02bc6023d4dd0f2dad3e2c8fbec5c",
+      "status": "passed"
+    },
+    {
+      "path": "raw-ci/16636166369/web/test-results/runtime-adaptive-firefox/report.json",
+      "artifactId": 16636166369,
+      "member": "web/test-results/runtime-adaptive-firefox/report.json",
+      "bytes": 219390,
+      "sha256": "28f534ab599f9967802456499e1b552359c81959d3e630a2ee194c44bc62d12a",
+      "status": "passed"
+    },
+    {
+      "path": "raw-ci/16636166369/web/test-results/runtime-adaptive-ui-firefox/report.json",
+      "artifactId": 16636166369,
+      "member": "web/test-results/runtime-adaptive-ui-firefox/report.json",
+      "bytes": 24646,
+      "sha256": "8ab066a0e307c048012bb118c1c848ff1b3e4287c0d23a20822f28e99a76db2e",
+      "status": "passed"
+    },
+    {
+      "path": "raw-ci/16636166369/web/test-results/session-lab-coexistence-firefox/report.json",
+      "artifactId": 16636166369,
+      "member": "web/test-results/session-lab-coexistence-firefox/report.json",
+      "bytes": 18925,
+      "sha256": "823363b1e9d8d6ffe84b285362f0e311b5a15ba2d8180b8b2d02fd26a1331713",
+      "status": "passed"
+    },
+    {
+      "path": "raw-ci/16636166369/evidence/platform-upgrade-firefox/report.json",
+      "artifactId": 16636166369,
+      "member": "evidence/platform-upgrade-firefox/report.json",
+      "bytes": 51834,
+      "sha256": "1e93f4dfea5004b0daa6126376eda3c749e1df68ab263c06e8550db5e47efbd2",
+      "status": "passed"
+    },
+    {
+      "path": "raw-ci/16636047198/pwa-webkit/pwa-compat-report.json",
+      "artifactId": 16636047198,
+      "member": "pwa-webkit/pwa-compat-report.json",
+      "bytes": 25579,
+      "sha256": "d13a0374766960ba5ec1dd997430e6ac6302539878c6ac9a94542441394a13e0",
+      "status": "passed"
+    },
+    {
+      "path": "raw-ci/16636047198/local-files-webkit/report.json",
+      "artifactId": 16636047198,
+      "member": "local-files-webkit/report.json",
+      "bytes": 17427,
+      "sha256": "c4eb39d292cb18e315c5a52af9a36d01c41d647c81cc475ea8d643c2b5ef94a8",
+      "status": "passed"
+    },
+    {
+      "path": "raw-ci/16636047198/local-files-ui-webkit/report.json",
+      "artifactId": 16636047198,
+      "member": "local-files-ui-webkit/report.json",
+      "bytes": 11134,
+      "sha256": "603c4cfd639f71ce239ba033e7087adc72d831d6e74c3c4db438ce55e3f3b8e8",
+      "status": "passed"
+    },
+    {
+      "path": "raw-ci/16635873083/web/test-results/runtime-webkit/report.json",
+      "artifactId": 16635873083,
+      "member": "web/test-results/runtime-webkit/report.json",
+      "bytes": 193249,
+      "sha256": "e619fd327d2174c9a611049445d3908449c9f8db03da3c28d4e1fb99048a73c7",
+      "status": "passed"
+    },
+    {
+      "path": "raw-ci/16635873083/web/test-results/runtime-launcher-webkit/report.json",
+      "artifactId": 16635873083,
+      "member": "web/test-results/runtime-launcher-webkit/report.json",
+      "bytes": 8651,
+      "sha256": "f6af0c89165c7f74f626d6ad73a590b2cb3321f88837d4b0e479d2c425d75d42",
+      "status": "passed"
+    },
+    {
+      "path": "raw-ci/16635873083/web/test-results/session-lab-webkit/report.json",
+      "artifactId": 16635873083,
+      "member": "web/test-results/session-lab-webkit/report.json",
+      "bytes": 53526,
+      "sha256": "761824d2f0db8005e9ed1178480fc903df879bdc5be6b7d153af0b1e34585307",
+      "status": "passed"
+    },
+    {
+      "path": "raw-ci/16635873083/web/test-results/runtime-adaptive-webkit/report.json",
+      "artifactId": 16635873083,
+      "member": "web/test-results/runtime-adaptive-webkit/report.json",
+      "bytes": 164920,
+      "sha256": "f4b1c56fe8b9ded364644a7b69921e64cfa886dd38b0d6f2565d3e6d1b319930",
+      "status": "passed"
+    },
+    {
+      "path": "raw-ci/16635873083/web/test-results/runtime-adaptive-ui-webkit/report.json",
+      "artifactId": 16635873083,
+      "member": "web/test-results/runtime-adaptive-ui-webkit/report.json",
+      "bytes": 24382,
+      "sha256": "0efdbe6013f7dac1e8736ef5fb4de24753d3099933b47e374e1eac295172d169",
+      "status": "passed"
+    },
+    {
+      "path": "raw-ci/16635873083/web/test-results/session-lab-coexistence-webkit/report.json",
+      "artifactId": 16635873083,
+      "member": "web/test-results/session-lab-coexistence-webkit/report.json",
+      "bytes": 18972,
+      "sha256": "db8a498e8f4772ef460d46ad01e4cdca5e6ee9909246f4fa3cfdc613f85cee33",
+      "status": "passed"
+    },
+    {
+      "path": "raw-ci/16635873083/evidence/platform-upgrade-webkit/report.json",
+      "artifactId": 16635873083,
+      "member": "evidence/platform-upgrade-webkit/report.json",
+      "bytes": 50820,
+      "sha256": "2af1ea52fad8a14fbb775569b472bfea249db06bcc4937beffdb9af5fb5466b7",
+      "status": "passed"
+    },
+    {
+      "path": "raw-ci/16635603900/web/test-results/runtime-chromium/report.json",
+      "artifactId": 16635603900,
+      "member": "web/test-results/runtime-chromium/report.json",
+      "bytes": 197191,
+      "sha256": "3b9d33d7411d62e95c37f46f3ee726cb95189c9d4f1ad99e4c2b39099e19f58c",
+      "status": "passed"
+    },
+    {
+      "path": "raw-ci/16635603900/web/test-results/runtime-launcher-chromium/report.json",
+      "artifactId": 16635603900,
+      "member": "web/test-results/runtime-launcher-chromium/report.json",
+      "bytes": 8720,
+      "sha256": "293151f7b2eb4f07ef8bfcf95627c760c0028342a5a103e2214f170003a8eed5",
+      "status": "passed"
+    },
+    {
+      "path": "raw-ci/16635603900/web/test-results/session-lab-chromium/report.json",
+      "artifactId": 16635603900,
+      "member": "web/test-results/session-lab-chromium/report.json",
+      "bytes": 53537,
+      "sha256": "31a7203ee670a344bc7b96b72079811dca03365460dca74629eb120e33a5b53d",
+      "status": "passed"
+    },
+    {
+      "path": "raw-ci/16635603900/web/test-results/runtime-adaptive-chromium/report.json",
+      "artifactId": 16635603900,
+      "member": "web/test-results/runtime-adaptive-chromium/report.json",
+      "bytes": 220184,
+      "sha256": "25fefb8f27a37f20cec1bec89e40e6b6b2cb6ff621c2f3325f5c7d9d9195fb89",
+      "status": "passed"
+    },
+    {
+      "path": "raw-ci/16635603900/web/test-results/runtime-adaptive-ui-chromium/report.json",
+      "artifactId": 16635603900,
+      "member": "web/test-results/runtime-adaptive-ui-chromium/report.json",
+      "bytes": 28002,
+      "sha256": "d4df29fe6688549dd0e40cecc49290ae87e61a823cb4a0fa00a209a68d8011f0",
+      "status": "passed"
+    },
+    {
+      "path": "raw-ci/16635603900/web/test-results/session-lab-coexistence-chromium/report.json",
+      "artifactId": 16635603900,
+      "member": "web/test-results/session-lab-coexistence-chromium/report.json",
+      "bytes": 18989,
+      "sha256": "72a1a36402e5183a5c1488aa354cba3ae8b7fd288a2147a259e563d06b07208c",
+      "status": "passed"
+    },
+    {
+      "path": "raw-ci/16635603900/evidence/platform-upgrade-chromium/report.json",
+      "artifactId": 16635603900,
+      "member": "evidence/platform-upgrade-chromium/report.json",
+      "bytes": 51106,
+      "sha256": "03c675605104f31dd02f2b0173027579c771dba0ca023f30275a81f260f44bcd",
+      "status": "passed"
+    }
+  ],
+  "rawCIProvenance": [
+    {
+      "path": "raw-ci/16636521191/test-results/build-sha256.txt",
+      "bytes": 252,
+      "sha256": "f487630a91aa8e381ffe433a42d88fea52902a27a25792b73a3afb6680b82a55"
+    },
+    {
+      "path": "raw-ci/16636521191/test-results/node-version.txt",
+      "bytes": 9,
+      "sha256": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466"
+    },
+    {
+      "path": "raw-ci/16636521191/test-results/npm-version.txt",
+      "bytes": 8,
+      "sha256": "7e4aa9d98050b37cb1b6c15be8025386cf609c8be5b990b91f5385f4cbd53a11"
+    },
+    {
+      "path": "raw-ci/16636521191/test-results/source-sha.txt",
+      "bytes": 41,
+      "sha256": "dc27ca46074a095acdf9e7e9616832b89410832b8380971499ea17da6a5efc58"
+    },
+    {
+      "path": "raw-ci/16636521191/test-results/web-tree-sha.txt",
+      "bytes": 41,
+      "sha256": "c26ab281979a59b103c3b5b00bfb9b3f2b310837800d7c399bb2878ccf91474e"
+    },
+    {
+      "path": "raw-ci/16636166369/web/test-results/runtime-firefox/build-sha256.txt",
+      "bytes": 349,
+      "sha256": "cb553dd84eced20f73dd2e668eb397fcbc57f99a522a976798aefdcda9399e31"
+    },
+    {
+      "path": "raw-ci/16636166369/web/test-results/runtime-firefox/node-version.txt",
+      "bytes": 9,
+      "sha256": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466"
+    },
+    {
+      "path": "raw-ci/16636166369/web/test-results/runtime-firefox/source-sha.txt",
+      "bytes": 41,
+      "sha256": "dc27ca46074a095acdf9e7e9616832b89410832b8380971499ea17da6a5efc58"
+    },
+    {
+      "path": "raw-ci/16636166369/web/test-results/runtime-firefox/web-tree-sha.txt",
+      "bytes": 41,
+      "sha256": "c26ab281979a59b103c3b5b00bfb9b3f2b310837800d7c399bb2878ccf91474e"
+    },
+    {
+      "path": "raw-ci/16636047198/pwa-webkit/build-sha256.txt",
+      "bytes": 252,
+      "sha256": "f487630a91aa8e381ffe433a42d88fea52902a27a25792b73a3afb6680b82a55"
+    },
+    {
+      "path": "raw-ci/16636047198/pwa-webkit/node-version.txt",
+      "bytes": 9,
+      "sha256": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466"
+    },
+    {
+      "path": "raw-ci/16636047198/pwa-webkit/npm-version.txt",
+      "bytes": 8,
+      "sha256": "7e4aa9d98050b37cb1b6c15be8025386cf609c8be5b990b91f5385f4cbd53a11"
+    },
+    {
+      "path": "raw-ci/16636047198/pwa-webkit/source-sha.txt",
+      "bytes": 41,
+      "sha256": "dc27ca46074a095acdf9e7e9616832b89410832b8380971499ea17da6a5efc58"
+    },
+    {
+      "path": "raw-ci/16636047198/pwa-webkit/web-tree-sha.txt",
+      "bytes": 41,
+      "sha256": "c26ab281979a59b103c3b5b00bfb9b3f2b310837800d7c399bb2878ccf91474e"
+    },
+    {
+      "path": "raw-ci/16635873083/web/test-results/runtime-webkit/build-sha256.txt",
+      "bytes": 349,
+      "sha256": "cb553dd84eced20f73dd2e668eb397fcbc57f99a522a976798aefdcda9399e31"
+    },
+    {
+      "path": "raw-ci/16635873083/web/test-results/runtime-webkit/node-version.txt",
+      "bytes": 9,
+      "sha256": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466"
+    },
+    {
+      "path": "raw-ci/16635873083/web/test-results/runtime-webkit/source-sha.txt",
+      "bytes": 41,
+      "sha256": "dc27ca46074a095acdf9e7e9616832b89410832b8380971499ea17da6a5efc58"
+    },
+    {
+      "path": "raw-ci/16635873083/web/test-results/runtime-webkit/web-tree-sha.txt",
+      "bytes": 41,
+      "sha256": "c26ab281979a59b103c3b5b00bfb9b3f2b310837800d7c399bb2878ccf91474e"
+    },
+    {
+      "path": "raw-ci/16635603900/web/test-results/runtime-chromium/build-sha256.txt",
+      "bytes": 349,
+      "sha256": "cb553dd84eced20f73dd2e668eb397fcbc57f99a522a976798aefdcda9399e31"
+    },
+    {
+      "path": "raw-ci/16635603900/web/test-results/runtime-chromium/node-version.txt",
+      "bytes": 9,
+      "sha256": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466"
+    },
+    {
+      "path": "raw-ci/16635603900/web/test-results/runtime-chromium/source-sha.txt",
+      "bytes": 41,
+      "sha256": "dc27ca46074a095acdf9e7e9616832b89410832b8380971499ea17da6a5efc58"
+    },
+    {
+      "path": "raw-ci/16635603900/web/test-results/runtime-chromium/web-tree-sha.txt",
+      "bytes": 41,
+      "sha256": "c26ab281979a59b103c3b5b00bfb9b3f2b310837800d7c399bb2878ccf91474e"
+    }
+  ]
+}

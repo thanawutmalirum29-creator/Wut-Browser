@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "observedAt": "2026-12-13T03:00:34.508718+07:00",
+  "method": "Read-only authenticated Cloudflare Dashboard in an independent Cloud Browser tab; current Production card, visible branch, source hyperlink, and deployment hyperlink observed. No settings changed.",
+  "project": "wut-browser-web",
+  "environment": "Production",
+  "branch": "main",
+  "automaticDeploymentsEnabled": true,
+  "source": "77bdf15b382770bb06b3157335887b9f81a60c4c",
+  "sourceUrl": "https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/77bdf15b382770bb06b3157335887b9f81a60c4c",
+  "deploymentId": "9f8ccbe4-b61a-46cb-af65-b73350a5bc68",
+  "immutableUrl": "https://9f8ccbe4.wut-browser-web.pages.dev/",
+  "primaryUrl": "https://wut-browser-web.pages.dev/",
+  "scope": "This is actual current Dashboard source/route observation. Separate strict HTTPS receipt verifies served bytes; this does not claim the GitHub Actions gate has finished."
+}

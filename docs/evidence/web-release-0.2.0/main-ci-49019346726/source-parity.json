@@ -1,0 +1,72 @@
+{
+  "remoteHead": "77bdf15b382770bb06b3157335887b9f81a60c4c",
+  "remoteTree": "1b7ba73295539d4560b7439d8ff0a0547afc852d",
+  "parents": [
+    "0cf6247c3ee31b6da7a1c25d6dd7b5020ad50b0e"
+  ],
+  "files": [
+    {
+      "path": "web/tests/local-files-ui.mjs",
+      "blob": "8d51a53efee287b0a62d8c648667fe431f19cf37",
+      "status": "modified",
+      "localSha256": "b00c05930baa54e951baabca7893d5f567b5b22d9a41bd4ebb87012943f18704",
+      "bytes": 34430,
+      "exactGitBlobMatches": true
+    },
+    {
+      "path": "web/tests/platform-upgrade.mjs",
+      "blob": "df9ddbac78036da6cf58033d43d35dd3783bad5e",
+      "status": "modified",
+      "localSha256": "f787ea99f52bf72050f303f3bf4e6ed0857117462b688df62ff87928f9331d24",
+      "bytes": 43442,
+      "exactGitBlobMatches": true
+    },
+    {
+      "path": "web/tests/production-launcher-upgrade.mjs",
+      "blob": "2665a794ae7ac64d2a0795e43ec087bec8c6840c",
+      "status": "modified",
+      "localSha256": "8d74e0dbcfcec8b8433f4ae269a3557d5369dcbe4559707cf26f2736e1336bb0",
+      "bytes": 20102,
+      "exactGitBlobMatches": true
+    },
+    {
+      "path": "web/tests/runtime-launcher.mjs",
+      "blob": "6de84c899676ea34af0635ce23c9f467cfd46bef",
+      "status": "modified",
+      "localSha256": "9d4cfefb675fd99e1a79b5deb0d2028764a4ffa162121012e36047110f0bd242",
+      "bytes": 16156,
+      "exactGitBlobMatches": true
+    },
+    {
+      "path": "web/tests/runtime.mjs",
+      "blob": "a2f70f2b46523048a641b1f01da38dfd5941d7e3",
+      "status": "modified",
+      "localSha256": "5898ab2d0ea2ad288564a63867acdaab57289550808001c32236b25e325eb449",
+      "bytes": 39875,
+      "exactGitBlobMatches": true
+    },
+    {
+      "path": "web/tests/session-lab-coexistence.mjs",
+      "blob": "e5e9b5569db60ff6413dcc90de4ac2374d9b78b1",
+      "status": "modified",
+      "localSha256": "fb99ee864beac5c3ba2bf49b0ed5dc31ae4eda85c499233db23051002fea1023",
+      "bytes": 19785,
+      "exactGitBlobMatches": true
+    }
+  ],
+  "status": "passed",
+  "localReviewedCommit": "9add6e411bf59b4b56e2c886328bb3783d6d31e6",
+  "productShell": "b8d8d5df3e8be268ac7de208",
+  "verification": "Each changed remote Git blob from authenticated commit API equals independently hashed reviewed local file bytes.",
+  "webTree": "9428f831109bb1dc35c3259d5d0117a1e050efa2",
+  "cloudflare": {
+    "checkRun": 150777138661,
+    "status": "completed",
+    "conclusion": "success",
+    "head": "77bdf15b382770bb06b3157335887b9f81a60c4c",
+    "deploymentId": "9f8ccbe4-b61a-46cb-af65-b73350a5bc68",
+    "immutableUrl": "https://9f8ccbe4.wut-browser-web.pages.dev/",
+    "primaryUrl": "https://wut-browser-web.pages.dev/"
+  },
+  "runId": 49019346726
+}

@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "scope": "Compact repository copy of the independently verified final Web gate. The handoff is unchanged and inventories raw files in the full release evidence archive; those raw files are not duplicated in this compact directory.",
+  "head": "77bdf15b382770bb06b3157335887b9f81a60c4c",
+  "productBuild": "b8d8d5df3e8be268ac7de208",
+  "sourceFullBundleManifestSha256": "330f45eddae2e8150d4d4faf97f1678edc60754110915a56c85515c676a9d0b4",
+  "fullEvidenceRelease": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/web-v0.2.0",
+  "fullEvidenceAsset": "wut-web-0.2.0-evidence.zip",
+  "files": [
+    {
+      "path": "source-parity.json",
+      "bytes": 2666,
+      "sha256": "add9ba91c29e0d570a178cbe47947b650898f977aa521f4dd259eb7c87789bd1"
+    },
+    {
+      "path": "github-final-state.json",
+      "bytes": 30918,
+      "sha256": "aaeecf7e3764e7d12aa9574fbf27353bce6fa75da2d93a8ba3c2db3838db1f7e"
+    },
+    {
+      "path": "all-artifacts-verified.json",
+      "bytes": 41383,
+      "sha256": "430b7cefbd16e520fbd6582467ae4667952b3b6ccddbb7702e6a3663f6396350"
+    },
+    {
+      "path": "production-byte-binding.json",
+      "bytes": 35441,
+      "sha256": "7e9ee656f8b5963838703d6df37cb4ac482e63a20f6badcf7ff4be008d4cecd3"
+    },
+    {
+      "path": "cloudflare-production-observation.json",
+      "bytes": 944,
+      "sha256": "592a7178a6978a5cd9970266df9a2be83a6eacbdc5ce37953088ef698b05f885"
+    },
+    {
+      "path": "historical-local-testfix-evidence-index.json",
+      "bytes": 20699,
+      "sha256": "774514c8159f2e1bd0b0fb3a6373cd15eb95f6c9d38aece3c4ac55ba041110e2"
+    },
+    {
+      "path": "handoff.json",
+      "bytes": 19084,
+      "sha256": "3faae0568315422cd0c47d76f551bba99bf4342af4416b2d6df2ade935532d27"
+    }
+  ]
+}

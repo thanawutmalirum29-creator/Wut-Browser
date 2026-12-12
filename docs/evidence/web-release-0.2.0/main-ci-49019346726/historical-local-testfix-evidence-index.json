@@ -1,0 +1,440 @@
+{
+  "schema": 1,
+  "recordedAt": "2026-12-13T02:57:57.645986+07:00",
+  "scope": "Source-bound local qualification of six test-only observation/identity repairs after main CI 49017891008. This is not a new CI success or a physical Safari/iOS test claim.",
+  "repository": "https://github.com/thanawutmalirum29-creator/Wut-Browser",
+  "source": {
+    "localBaseCommit": "ce3913cf70fc401e25c8f97209ae7020b2d9957d",
+    "localCandidateCommit": "9add6e411bf59b4b56e2c886328bb3783d6d31e6",
+    "localCandidateTree": "ac595762973b7b574bd02aece4110f8252b5db46",
+    "changedPaths": [
+      "web/tests/local-files-ui.mjs",
+      "web/tests/platform-upgrade.mjs",
+      "web/tests/production-launcher-upgrade.mjs",
+      "web/tests/runtime-launcher.mjs",
+      "web/tests/runtime.mjs",
+      "web/tests/session-lab-coexistence.mjs"
+    ],
+    "onlyTestFilesChanged": true,
+    "harnesses": {
+      "web/tests/local-files-ui.mjs": "b00c05930baa54e951baabca7893d5f567b5b22d9a41bd4ebb87012943f18704",
+      "web/tests/platform-upgrade.mjs": "f787ea99f52bf72050f303f3bf4e6ed0857117462b688df62ff87928f9331d24",
+      "web/tests/production-launcher-upgrade.mjs": "8d74e0dbcfcec8b8433f4ae269a3557d5369dcbe4559707cf26f2736e1336bb0",
+      "web/tests/runtime-launcher.mjs": "9d4cfefb675fd99e1a79b5deb0d2028764a4ffa162121012e36047110f0bd242",
+      "web/tests/runtime.mjs": "5898ab2d0ea2ad288564a63867acdaab57289550808001c32236b25e325eb449",
+      "web/tests/session-lab-coexistence.mjs": "fb99ee864beac5c3ba2bf49b0ed5dc31ae4eda85c499233db23051002fea1023"
+    },
+    "runtimeLauncherCommentFollowup": {
+      "receipt": "runtime-related-four-peer-review-c62a67b-followup.json",
+      "sha256": "7c80a29ac6bb7317bf79c5112f2e3c703bf52d95e0c6564266284d201580ae68"
+    }
+  },
+  "product": {
+    "build": "b8d8d5df3e8be268ac7de208",
+    "snapshotSha256": "f7342d2cad120c8f75f53eaa9bb6bc152ab291085f878f9c3c3c87760c8a2274",
+    "immutableDistFiles": 38,
+    "testWorktreeDistFiles": 38,
+    "exactDistBytesUnchanged": true,
+    "distSha256": {
+      "_headers": "97df66e559636eb3c711842b2ad4f65cde2003fec7e71a895e30db0914f72b3b",
+      "assets/capability-worker-CSZ9B_br.js": "62f89b135848726d9ea97d398b6f00e407d1bf6a741ec4d25e5955f99bcfad3a",
+      "assets/diagnostics-BjpsQLWo.js": "9b2785e876bebd378ac325d16cadebb75c59a4c3cc81ab5e9d798019cdc4e00a",
+      "assets/library-DbDgEzgI.css": "4d6e1e73b18d99e79577c6f6a2fdbf0dc29daffd4093cb74a84dfad2872ad38c",
+      "assets/library-HWyJQA_B.js": "45d8f0e2846f88021bfaf870598bcad27e5d2b6c1b230e50673c4122815d8220",
+      "assets/main-iVZZsX1t.js": "b401a42f8d44b2f5b8eb2afc8a92dd1069ca7f986fe0a8e8ea0b71258cf8cc37",
+      "assets/main-oJHQ7Rcs.css": "19e42f5eefc73c8a6828bdd918497e868b6e7ba6cb285a3e1c2e24c9733f2cd9",
+      "assets/modulepreload-polyfill-P2Xu9kJm.js": "418c206484b89b68ef5f067277831e583fc9193a62aadf4de269acaaeb12a85f",
+      "assets/opfs-worker-BlzTAKnr.js": "18d2bd0a02649d036bb1b57a0000a091234fb5d33bb3b97edee37fb9f149bcbf",
+      "assets/panel-BMS2HD6C.css": "3740f364423277542627f10630e96ae7536c946dbfec95e1b0d5f7578feddda7",
+      "assets/panel-D_Seehka.js": "f36f80b75b667b685c174aa10dde0efba47561a4adcf37170fc5a6006951d33d",
+      "assets/pwa-C-hEpgHC.js": "2626e58c19fdef062a245f247d5d606ca7e388105ba5b4693542b157cebec87d",
+      "assets/pwa-C48BFO3T.css": "3c183e95f7ec069e18e35d6308e52f0cd4d504550efef3a5f0b8b7e860cfb9ab",
+      "assets/runtime-ZCSvJurP.css": "1f5f168d65b3fcbbe34e30a9432da339ffd326b9e476a0dddeaab891efca538f",
+      "assets/runtime-mVCMF6ws.js": "fce98e23241ff8c5188d7c0b76ebad440bee1ef1cc7ad2920e93c19d392716cd",
+      "assets/session-j9_zhPPj.js": "311cbdec48a3ef6847583070ef2ef56e6055e958b190d0b5425a891c661ceb59",
+      "assets/storage-DFtQk2Ei.js": "a7524ea267910ee3b77f522d50596b0eecbc7a9bd06767cde2c8642941e1141e",
+      "diagnostics/index.html": "4a7feaa22e6c1433d1041af209f7b52f50ed0c292a9607246f01eb6aaba492a3",
+      "icons/icon-192.png": "f6477296e940128706e69066a2c81d160719adda48878493b2bd859e72bec77e",
+      "icons/icon-512.png": "7091854adf8c83a8a52eacfcde9b9ebd3fa01467f3cd87a54b66de1879046787",
+      "icons/icon-maskable-512.png": "782869ba871ba062e3da147e1cefc84ff928f30dbf6672fbfa749cbc0e86500f",
+      "icons/icon.svg": "cfec182dd3b1b7bb024539a265c774ca0c975021ccc6d163aaee550c5a0f177b",
+      "index.html": "8ac88f5ed33d956f8599a281f344a0b7741f29f238f0297a45c0ad1d136216e3",
+      "lab/index.html": "15784819f8ac2c933fbec320ae303ff3bf699eed560ef09581e4711a3e21d1c8",
+      "lab/playground.js": "94f743d22efffabb6dcbe728d6f31652d90a7aec8c7f46d201815f5df6cb0ac9",
+      "lab/style.css": "2416a7b78c1c3732e03f8499a6870e903a6773a17397449df77bc527a22f8a94",
+      "manifest.webmanifest": "345c8cca0e2260322c808cfc6588d2794b4757c6698f8114eae2e9a803e19579",
+      "runtime/index.html": "24045332043211815992770a57f0d64e0201dd196a046eea3e4f0d35015b4949",
+      "runtime/orbit-core.json": "c22d9b9921f84d872a004dd1432b3781daafb7eb7722f87b6212490ff7864640",
+      "runtime/orbit-core.wasm": "aba2ac162bff4e37eb6ac38218e7bab97fe1661a2ff41081a85611a01a1d7209",
+      "runtime/orbit-worker.js": "96ce8f52ca002283355d049bc5d9b9dcea3862fa4a8e58b0d1cea8113947c1c8",
+      "session-lab/index.html": "336817709af68467ac62f6a425889cf2f2fd85232b241a328495e1c341447763",
+      "session-lab/main.js": "7d206a9339dd9164053accf4231ca6a3cc4830c3bd3daa747aeff7adfce36dde",
+      "session-lab/storage.js": "5c241f1879f3bae280f377b5012343322a30dc538eb1cbf2bf46a747993b2b57",
+      "session-lab/style.css": "730debc544e0916856ea055e0c10828c63397babcd7a7ae767bd0555cf050bb9",
+      "session-lab/sw.js": "6926e2bbca2f35d0a9a46edb1ae1250b0738f6df947212d533a3ffe80871e93f",
+      "shell-manifest.json": "78ac594fbf1fd3ac95bc6b62a16397fb3732d48fb60d3de6d0d419f40dbeb15c",
+      "sw.js": "268e06de3b96b4ed86e5490ffb3ee8742e8e5763e8d6d900052efdb1d7e72b44"
+    },
+    "sourceChanges": false
+  },
+  "preservedMainFailure": {
+    "runId": 49017891008,
+    "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49017891008",
+    "head": "15812c74963aa6b8aca86dd3089c73c90b6b759a",
+    "status": "completed",
+    "conclusion": "failure",
+    "artifactDigestReceiptSha256": "23c0fee7b99c79789ebf844f68508ea2360ea3bcaab6de4d6c8f176210bc049d",
+    "artifacts": [
+      {
+        "id": 16635451074,
+        "name": "wut-runtime-webkit-15812c74963aa6b8aca86dd3089c73c90b6b759a",
+        "apiDigest": "sha256:172dbef4568d69ada657c779b5b688ae5513c3ff714583e1093143809120d221",
+        "apiSizeBytes": 2482291,
+        "expired": false,
+        "createdAt": "2026-12-12T19:45:34Z",
+        "workflow": {
+          "id": 49017891008,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "main",
+          "head_sha": "15812c74963aa6b8aca86dd3089c73c90b6b759a"
+        },
+        "localZip": "runtime-webkit.zip",
+        "locallyVerifiedZipSha256": "172dbef4568d69ada657c779b5b688ae5513c3ff714583e1093143809120d221",
+        "sizeMatches": true
+      },
+      {
+        "id": 16635306309,
+        "name": "wut-runtime-firefox-15812c74963aa6b8aca86dd3089c73c90b6b759a",
+        "apiDigest": "sha256:1065af4735c185e1e4fcf135012aae7e88d77a05afc2794a42458a5909ff893d",
+        "apiSizeBytes": 603619,
+        "expired": false,
+        "createdAt": "2026-12-12T19:45:09Z",
+        "workflow": {
+          "id": 49017891008,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "main",
+          "head_sha": "15812c74963aa6b8aca86dd3089c73c90b6b759a"
+        },
+        "localZip": "runtime-firefox.zip",
+        "locallyVerifiedZipSha256": "1065af4735c185e1e4fcf135012aae7e88d77a05afc2794a42458a5909ff893d",
+        "sizeMatches": true
+      }
+    ],
+    "firefox": {
+      "rawReportSha256": "1a3b5bc7e50d9aecaecf0607a31e42a429eddf2ab2a4585981d007ec70c52dd3",
+      "finding": "The plain-fullscreen mode button was not visible within the existing 30 s click timeout; the retained failure screenshot showed normal non-fullscreen layout and a closed dialog. Exact causal sequence in that historical CI run remains unproven.",
+      "change": "Native fullscreen/dialog readiness is observed before the single trusted action; existing native fullscreen geometry, worker identity, save, corruption, and offline checks remain."
+    },
+    "webkit": {
+      "rawReportSha256": "a616ae3b1043ec4632a933ae6e9d6ac18ec615dffbdbea323b11a13a46de68c5",
+      "finding": "Expected timeOrigin 1797104732264; observed 1797104732263. Nonce, iframe references, frame count, and frame document IDs were equal.",
+      "change": "Use exact retained native Document reference plus existing nonces/nodes instead of comparing the numeric timeOrigin as identity. Keep raw clock observations. Real same-URL reloads must reject the old handle.",
+      "clockCause": "The historical 1 ms difference is observed; its exact internal cause is not asserted. Local bounded 40,000-read probe and successful rerun did not reproduce clock variation."
+    }
+  },
+  "localQualification": {
+    "status": "passed",
+    "reportedAssertionTotalAcrossSixSeparateSuites": 2135,
+    "engines": [
+      "chromium",
+      "firefox",
+      "webkit"
+    ],
+    "reports": [
+      {
+        "suite": "runtime",
+        "report": "runtime-qualified-report.json",
+        "rawReportSha256": "c02da4a39304db187e24c3eb1be9a3c860ece2986e0517e333e387c57bc889f7",
+        "status": "passed",
+        "assertions": 210,
+        "sharedAssertions": 1,
+        "engines": [
+          {
+            "engine": "chromium",
+            "version": "151.0.7922.34",
+            "status": "passed",
+            "assertions": 70,
+            "pageErrors": 0,
+            "offOriginRequests": 0,
+            "retainedDocumentAfterSwitch": true,
+            "retainedDocumentAfterFullscreen": true,
+            "realReloadRejectsOldDocument": true
+          },
+          {
+            "engine": "firefox",
+            "version": "153.0",
+            "status": "passed",
+            "assertions": 69,
+            "pageErrors": 0,
+            "offOriginRequests": 0,
+            "retainedDocumentAfterSwitch": true,
+            "retainedDocumentAfterFullscreen": true,
+            "realReloadRejectsOldDocument": true
+          },
+          {
+            "engine": "webkit",
+            "version": "26.5",
+            "status": "passed",
+            "assertions": 70,
+            "pageErrors": 0,
+            "offOriginRequests": 0,
+            "retainedDocumentAfterSwitch": true,
+            "retainedDocumentAfterFullscreen": true,
+            "realReloadRejectsOldDocument": true
+          }
+        ],
+        "harnessPath": "web/tests/runtime.mjs",
+        "testedHarnessSha256": "5898ab2d0ea2ad288564a63867acdaab57289550808001c32236b25e325eb449",
+        "currentHarnessSha256": "5898ab2d0ea2ad288564a63867acdaab57289550808001c32236b25e325eb449",
+        "exactHarnessBytes": true,
+        "qualification": "Exact current harness bytes tested."
+      },
+      {
+        "suite": "platform-upgrade",
+        "report": "platform-upgrade-qualified-report.json",
+        "rawReportSha256": "dff5ebabf17d0f9f2cd6eb2a19e959df423a1f82fc0bc5325bdcaf3413a15e49",
+        "status": "passed",
+        "assertions": 962,
+        "sharedAssertions": 248,
+        "engines": [
+          {
+            "engine": "chromium",
+            "version": "151.0.7922.34",
+            "status": "passed",
+            "assertions": 238,
+            "processLaunches": 3,
+            "pageErrors": 0,
+            "offOriginRequests": 0,
+            "retainedDocumentPositiveObservations": 12,
+            "realSameUrlReloadRejectsOldDocument": true
+          },
+          {
+            "engine": "firefox",
+            "version": "153.0",
+            "status": "passed",
+            "assertions": 238,
+            "processLaunches": 3,
+            "pageErrors": 0,
+            "offOriginRequests": 0,
+            "retainedDocumentPositiveObservations": 12,
+            "realSameUrlReloadRejectsOldDocument": true
+          },
+          {
+            "engine": "webkit",
+            "version": "26.5",
+            "status": "passed",
+            "assertions": 238,
+            "processLaunches": 3,
+            "pageErrors": 0,
+            "offOriginRequests": 0,
+            "retainedDocumentPositiveObservations": 12,
+            "realSameUrlReloadRejectsOldDocument": true
+          }
+        ],
+        "harnessPath": "web/tests/platform-upgrade.mjs",
+        "testedHarnessSha256": "f787ea99f52bf72050f303f3bf4e6ed0857117462b688df62ff87928f9331d24",
+        "currentHarnessSha256": "f787ea99f52bf72050f303f3bf4e6ed0857117462b688df62ff87928f9331d24",
+        "exactHarnessBytes": true,
+        "qualification": "Exact current harness bytes tested."
+      },
+      {
+        "suite": "runtime-launcher",
+        "report": "runtime-launcher-qualified-report.json",
+        "rawReportSha256": "1d7661ba8d754fb498c81a2929bb4437169ca0566112df52ca436c05d03edb14",
+        "status": "passed",
+        "assertions": 73,
+        "sharedAssertions": 1,
+        "engines": [
+          {
+            "engine": "chromium",
+            "version": "151.0.7922.34",
+            "status": "passed",
+            "assertions": 24,
+            "pageErrors": 0,
+            "offOriginRequests": 0
+          },
+          {
+            "engine": "firefox",
+            "version": "153.0",
+            "status": "passed",
+            "assertions": 24,
+            "pageErrors": 0,
+            "offOriginRequests": 0
+          },
+          {
+            "engine": "webkit",
+            "version": "26.5",
+            "status": "passed",
+            "assertions": 24,
+            "pageErrors": 0,
+            "offOriginRequests": 0
+          }
+        ],
+        "harnessPath": "web/tests/runtime-launcher.mjs",
+        "testedHarnessSha256": "1387e6b34024a23dc36477a7a9b63ed16ce499aa234c967ff2763b61447bd7c3",
+        "currentHarnessSha256": "9d4cfefb675fd99e1a79b5deb0d2028764a4ffa162121012e36047110f0bd242",
+        "exactHarnessBytes": false,
+        "qualification": "One comment was corrected after this local run; tested and current hashes are intentionally distinct. Peer source followup verified this comment-only change. Fresh CI must qualify the final uploaded source."
+      },
+      {
+        "suite": "session-lab-coexistence",
+        "report": "session-lab-coexistence-qualified-report.json",
+        "rawReportSha256": "d1cee4b264ecadcbfae9efdc76d1cb66ecd42035e1ef39e531e20fc5a7d282b3",
+        "status": "passed",
+        "assertions": 227,
+        "sharedAssertions": 11,
+        "engines": [
+          {
+            "engine": "chromium",
+            "version": "151.0.7922.34",
+            "status": "passed",
+            "assertions": 72,
+            "pageErrors": 0,
+            "offOriginRequests": 0
+          },
+          {
+            "engine": "firefox",
+            "version": "153.0",
+            "status": "passed",
+            "assertions": 72,
+            "pageErrors": 0,
+            "offOriginRequests": 0
+          },
+          {
+            "engine": "webkit",
+            "version": "26.5",
+            "status": "passed",
+            "assertions": 72,
+            "pageErrors": 0,
+            "offOriginRequests": 0
+          }
+        ],
+        "harnessPath": "web/tests/session-lab-coexistence.mjs",
+        "testedHarnessSha256": "fb99ee864beac5c3ba2bf49b0ed5dc31ae4eda85c499233db23051002fea1023",
+        "currentHarnessSha256": "fb99ee864beac5c3ba2bf49b0ed5dc31ae4eda85c499233db23051002fea1023",
+        "exactHarnessBytes": true,
+        "qualification": "Exact current harness bytes tested."
+      },
+      {
+        "suite": "local-files-ui",
+        "report": "local-files-ui-qualified-report.json",
+        "rawReportSha256": "4ef54a2979cad5f41af5999bef6ce6975a9d910c346dead1af8602fef1d55b38",
+        "status": "passed",
+        "assertions": 281,
+        "sharedAssertions": 1,
+        "engines": [
+          {
+            "engine": "chromium",
+            "version": "151.0.7922.34",
+            "status": "passed",
+            "assertions": 92,
+            "pageErrors": 0,
+            "offOriginRequests": 0
+          },
+          {
+            "engine": "firefox",
+            "version": "153.0",
+            "status": "passed",
+            "assertions": 95,
+            "pageErrors": 0,
+            "offOriginRequests": 0
+          },
+          {
+            "engine": "webkit",
+            "version": "26.5",
+            "status": "passed",
+            "assertions": 93,
+            "pageErrors": 0,
+            "offOriginRequests": 0
+          }
+        ],
+        "harnessPath": "web/tests/local-files-ui.mjs",
+        "testedHarnessSha256": "b00c05930baa54e951baabca7893d5f567b5b22d9a41bd4ebb87012943f18704",
+        "currentHarnessSha256": "b00c05930baa54e951baabca7893d5f567b5b22d9a41bd4ebb87012943f18704",
+        "exactHarnessBytes": true,
+        "qualification": "Exact current harness bytes tested."
+      },
+      {
+        "suite": "production-launcher-upgrade",
+        "report": "production-launcher-upgrade-qualified-report.json",
+        "rawReportSha256": "f9480d2752660fd082cd1a075d7e5da3621a441c29faa916e6610cc96fb550e7",
+        "status": "passed",
+        "assertions": 382,
+        "sharedAssertions": 190,
+        "engines": [
+          {
+            "engine": "chromium",
+            "version": "151.0.7922.34",
+            "status": "passed",
+            "assertions": 64,
+            "processLaunches": 3,
+            "pageErrors": 0,
+            "offOriginRequests": 0
+          },
+          {
+            "engine": "firefox",
+            "version": "153.0",
+            "status": "passed",
+            "assertions": 64,
+            "processLaunches": 3,
+            "pageErrors": 0,
+            "offOriginRequests": 0
+          },
+          {
+            "engine": "webkit",
+            "version": "26.5",
+            "status": "passed",
+            "assertions": 64,
+            "processLaunches": 3,
+            "pageErrors": 0,
+            "offOriginRequests": 0
+          }
+        ],
+        "harnessPath": "web/tests/production-launcher-upgrade.mjs",
+        "testedHarnessSha256": "8d74e0dbcfcec8b8433f4ae269a3557d5369dcbe4559707cf26f2736e1336bb0",
+        "currentHarnessSha256": "8d74e0dbcfcec8b8433f4ae269a3557d5369dcbe4559707cf26f2736e1336bb0",
+        "exactHarnessBytes": true,
+        "qualification": "Exact current harness bytes tested."
+      }
+    ],
+    "noNewTestsRunToBuildThisIndex": true
+  },
+  "retainedSupportingReceipts": [
+    {
+      "name": "native-time-origin-probe.json",
+      "sha256": "cc1d8088c3845bc03fc85542ccfe9bac6f62972525eb2d4083165f134d217238",
+      "scope": "8 actual Linux WebKit documents, 5,000 reads each; no local clock variation observed; actual reload invalidates native handle."
+    },
+    {
+      "name": "platform-first-portability-run.json",
+      "sha256": "2910be404eb4702d39d4364c3190386f3d2daa772fbc94673365e0bde16f4d11",
+      "scope": "Original local failure retained: newly introduced negative-control classifier lacked observed Firefox/WebKit invalid-handle wording. Final local run retains strict identity and real reload negative control."
+    },
+    {
+      "name": "runtime-native-readiness-handoff-manifest.json",
+      "sha256": "3d924a279ff4655025aa6328e73de05cda6c9ccc72979ef6dffc2321089cfc3d",
+      "scope": "Original Firefox failure, unchanged-actions passive observation, exact test-only diff, local 210 report and peer review."
+    },
+    {
+      "name": "platform-document-identity-handoff-manifest.json",
+      "sha256": "2dbd0f33c8d0e56f8313ea0204d87feb4916f82730a5710ac0f6319eb5a7b0f4",
+      "scope": "Original WebKit CI failure, local bounded probe, first negative-control portability failure, final 962 report and exact test-only diff."
+    }
+  ],
+  "remainingGate": {
+    "newExactSourceMainCI": "pending publication/run",
+    "requiredJobs": 5,
+    "requiredStaticArtifactFiles": 38,
+    "requiredPrimaryHTTPSAssets": 37,
+    "productionBuildExpected": "b8d8d5df3e8be268ac7de208",
+    "webRelease": "Do not mark the new main gate passed or publish Web GitHub Release until actual new CI completion and byte binding."
+  },
+  "limitations": [
+    "Linux Playwright WebKit is not Safari on a physical iPhone, iPad, or Mac. Those device tests remain Not Tested.",
+    "Counts are assertions from separate suites, not unique user scenarios or performance benchmarks.",
+    "Storage persistence is observed in controlled browsers and real process restarts; OS eviction and all future restarts are not guaranteed.",
+    "No external-game account, cookie-store isolation, Roblox/APK execution, or real-device native-equivalence claim follows from these owned-fixture tests."
+  ]
+}
