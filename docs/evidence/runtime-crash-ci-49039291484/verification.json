@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "status": "PASS_ACTUAL_UBUNTU_CRASH_WITH_NATIVE_NAMESPACE_WITNESS",
+  "verifiedAt": "2026-12-12T23:20:36.926440+00:00",
+  "source": {
+    "remoteHead": "1b1a2ab7984c75866d8850db7ef02bf2f6ff71de",
+    "localContentEquivalent": "cba8a56dff6ff1e1cbb451c67fb06a5c5f23968e",
+    "tree": "0cd5939608920383c9cbeb0498b8dc15e359b36e",
+    "webTree": "2589bf6e9f0abf5ce575a2f98b48ac8362053a39",
+    "reportSourceHashes": {
+      "tests/runtime-crash-recovery.mjs": "88f9a40f3be9ad61cd9090b97c39b0d4369a972e800ddef3991e9b3f92a12b6d",
+      "tests/runtime-crash-process.mjs": "b98b6fe4dddc988faf0f78dbf1e41b137b03935492f98af600985eec5ee819bb",
+      "tests/local-runtime-support.mjs": "709c6ff431e30c431c22e8c564d3c99ea0d6897c8d1a0d7bb9857615d5d8cde8",
+      "package.json": "21ec7846d74c00d19b3dbd4dcc074aaafab0df9d29c1ea564e66a446059b42af",
+      "package-lock.json": "50b44f100c664363d055f62c5685649a278ad0d53e633e0e25acc803aa709957"
+    }
+  },
+  "ci": {
+    "run": 49039291484,
+    "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49039291484",
+    "job": 150841584455,
+    "conclusion": "success"
+  },
+  "artifact": {
+    "id": 16644331876,
+    "bytes": 213643,
+    "sha256": "2c48bcd44179340145eda4541c46ca2c9857c71c655fea0f96e8e6a64af81d4a",
+    "originalEntries": 79,
+    "crc": "passed"
+  },
+  "actualRuntime": {
+    "browser": "Google Chrome 158.0.8127.88",
+    "uid": 1001,
+    "assertions": 78,
+    "started": "2026-12-12T23:18:10.933Z",
+    "finished": "2026-12-12T23:18:14.976Z",
+    "nativeProcesses": 2,
+    "positiveSandboxObservations": 2,
+    "nativeStatusRowsEach": 7,
+    "requiredStatus": {
+      "Layer 1 Sandbox": "Namespace",
+      "PID namespaces": "Yes",
+      "Network namespaces": "Yes",
+      "Seccomp-BPF sandbox": "Yes"
+    },
+    "ownSIGKILL": 1,
+    "reopenedNormalExitCode": 0,
+    "disposableProfileRemoved": true
+  },
+  "data": {
+    "independentDefinitions": 2,
+    "committedLibraryWrites": 4,
+    "committedVfsWrites": 3,
+    "opfsMethod": "sync-access-handle",
+    "exactRecoveredBytes": 256,
+    "binarySHA256": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880",
+    "sameProfileAndOrigin": true,
+    "postCrashExplicitHelloWorkers": 1,
+    "trustedCompletedWorkerResult": true
+  },
+  "distribution": {
+    "shell": "f1a18ac265fb3e88b4ef7626",
+    "files": 54,
+    "inventorySHA256": "0d99b144a98d332aa0f7e1b17db11f3ef0d43906318c918488be5ce6d05c0d99",
+    "allFilesEqualActualPriorMainCIArtifact16641241867": true
+  },
+  "rawReportSHA256": "555d5dc60657e497b2d07c2ce861cfe329ae8a57857576be57d7cd995f047c8a",
+  "limitations": [
+    "Native Chrome renderer sandbox UI report, not a per-thread kernel audit.",
+    "Only acknowledged owned IndexedDB and OPFS data across one actual owned browser crash; no OS reboot, power loss, uncommitted-write guarantee, external game/session or physical Apple-device claim.",
+    "Earlier two CI failures and local pre-CDP socket failure remain failed history. No local retry or security workaround was used.",
+    "Isolated source gate; no automatic main merge or release approval."
+  ]
+}

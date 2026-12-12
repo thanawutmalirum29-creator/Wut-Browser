@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "status": "PASS_EXACT_SOURCE_PUBLICATION_CI_PENDING",
+  "verifiedAt": "2026-12-12T23:18:09.654320+00:00",
+  "head": "1b1a2ab7984c75866d8850db7ef02bf2f6ff71de",
+  "tree": "0cd5939608920383c9cbeb0498b8dc15e359b36e",
+  "localHead": "cba8a56dff6ff1e1cbb451c67fb06a5c5f23968e",
+  "base": "86d437df8c89f9ab44a0eb4d9da462bb7bbb96b4",
+  "changedPaths": 13,
+  "totalBlobs": 726,
+  "linearCommits": 4,
+  "prerequisiteSkipCommits": 3,
+  "finalOnlyWorkflowUnskipped": true,
+  "allFilesBlobsSizesModesEqualLocal": true,
+  "run": {
+    "id": 49039291484,
+    "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49039291484",
+    "status": "in_progress",
+    "conclusion": null
+  },
+  "noProductOrMainMutation": true,
+  "qualification": "Pending actual Ubuntu result; previous failed histories remain unchanged."
+}

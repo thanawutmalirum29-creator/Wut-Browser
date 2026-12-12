@@ -1,0 +1,126 @@
+{
+  "schema": 1,
+  "status": "accepted-actual-owned-process-crash-gate",
+  "reviewedUtc": "2026-12-12T23:21:42.899963+00:00",
+  "head": "1b1a2ab7984c75866d8850db7ef02bf2f6ff71de",
+  "ci": 49039291484,
+  "artifact": {
+    "id": 16644331876,
+    "bytes": 213643,
+    "sha256": "2c48bcd44179340145eda4541c46ca2c9857c71c655fea0f96e8e6a64af81d4a"
+  },
+  "rawReportSha256": "555d5dc60657e497b2d07c2ce861cfe329ae8a57857576be57d7cd995f047c8a",
+  "frozenBundleSha256": "2e8ad2be811f5bbd883aef9e48527a5bc8770c0b3073f872ed20e685c4e7c9ca",
+  "checked": [
+    "Fresh GitHub run and artifact metadata",
+    "Read full verify.py and executed its read-only assertion prefix without rewriting frozen output",
+    "Original79-entry ZIP CRC and every extracted byte",
+    "Exact54-file f1 distribution and immutable release inventory",
+    "Native namespace/PID/network/seccomp UI witness both owned processes, identity and launch arguments",
+    "Acknowledged native4Library+3VFS transactions, exact256byte OPFS recovery, same profile/origin and different native PID",
+    "Actual one ownedSIGKILL and after-recovery normalexit",
+    "All97 compact archive entries equal frozen files"
+  ],
+  "nativeProcesses": [
+    {
+      "label": "before-crash",
+      "pid": 2608,
+      "ownerPid": 2596,
+      "status": "passed",
+      "actualNativeRows": [
+        [
+          "Layer 1 Sandbox",
+          "Namespace"
+        ],
+        [
+          "PID namespaces",
+          "Yes"
+        ],
+        [
+          "Network namespaces",
+          "Yes"
+        ],
+        [
+          "Seccomp-BPF sandbox",
+          "Yes"
+        ],
+        [
+          "Seccomp-BPF sandbox supports TSYNC",
+          "Yes"
+        ],
+        [
+          "Ptrace Protection with Yama LSM (Broker)",
+          "Yes"
+        ],
+        [
+          "Ptrace Protection with Yama LSM (Non-broker)",
+          "No"
+        ]
+      ],
+      "evaluation": "You are adequately sandboxed.",
+      "signals": [
+        {
+          "value": "SIGKILL",
+          "reason": "reviewed-forced-browser-crash",
+          "pid": 2608,
+          "startTicks": "3463",
+          "at": "2026-12-12T23:18:13.438Z"
+        }
+      ],
+      "exit": {
+        "code": null,
+        "signal": "SIGKILL",
+        "at": "2026-12-12T23:18:13.465Z"
+      }
+    },
+    {
+      "label": "after-crash",
+      "pid": 2809,
+      "ownerPid": 2596,
+      "status": "passed",
+      "actualNativeRows": [
+        [
+          "Layer 1 Sandbox",
+          "Namespace"
+        ],
+        [
+          "PID namespaces",
+          "Yes"
+        ],
+        [
+          "Network namespaces",
+          "Yes"
+        ],
+        [
+          "Seccomp-BPF sandbox",
+          "Yes"
+        ],
+        [
+          "Seccomp-BPF sandbox supports TSYNC",
+          "Yes"
+        ],
+        [
+          "Ptrace Protection with Yama LSM (Broker)",
+          "Yes"
+        ],
+        [
+          "Ptrace Protection with Yama LSM (Non-broker)",
+          "No"
+        ]
+      ],
+      "evaluation": "You are adequately sandboxed.",
+      "signals": [],
+      "exit": {
+        "code": 0,
+        "signal": null,
+        "at": "2026-12-12T23:18:14.936Z"
+      }
+    }
+  ],
+  "limitations": [
+    "Native Chrome renderer sandbox UI report, not a per-thread kernel audit.",
+    "Only acknowledged owned IndexedDB and OPFS data across one actual owned browser crash; no OS reboot, power loss, uncommitted-write guarantee, external game/session or physical Apple-device claim.",
+    "Earlier two CI failures and local pre-CDP socket failure remain failed history. No local retry or security workaround was used.",
+    "Isolated source gate; no automatic main merge or release approval."
+  ]
+}
