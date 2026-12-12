@@ -1,0 +1,132 @@
+{
+  "schema": 1,
+  "scope": "Saved owned-instance definitions and independent Wut application profile notes only; source experiment outside production.",
+  "branch": "feature/web-runtime-library-prototype",
+  "localBase": "95a29f6ae87cae7e3eda1135fe07489d9128a755",
+  "publishedBase": "c8ecca8ebd9110127ebe3c270709f325f0832eeb",
+  "baseTree": "010c143df0cd93f9c057fabfdc2a879243c7c066",
+  "sourceInputs": {
+    "index.html": "0cde8c75ea6757beb23add8ecc39cb2b566dd9bc78524e82a0310f1e69d0bdbb",
+    "style.css": "50a55541f9b9e77e6adbde021d0e793edce8b758b63fbc1ebb18ef2a426a17ac",
+    "main.mjs": "a76ea2e227f232ff52b49a1d5f646d12f502090d4815ec8f1d011fc064028a1c",
+    "model.mjs": "ed698dae1aa2e28e8321af0527d127e77744f3fcf0e1dcfd5b4a312e8b544d3d",
+    "locks.mjs": "254f116f0936c79417a0d16ad9979e74c96a6e7c406b6a4d6177acd323ae8900",
+    "store.mjs": "e8bb97415bfaa12071fae3ec1bc3137bfdb6f3c63fa0a083a89874f180411acd",
+    "runner.mjs": "747d776d0758672ca6599b723107d0df47b31ca0b30762c4362b2e13ec3a903a",
+    "test-browser.mjs": "6574d35082fae857d093ac78d0aed209719123eb567da93108af9f71f2b4bab6",
+    "../runtime-coordinator/coordinator.mjs": "b0e5734b00baa0fe77a027c71e9f18c1a967428d4db1bbf3bf4790908a0d8cf9",
+    "../runtime-coordinator/wasi-adapter.mjs": "1a86dc46e38bef3ce1d26ab02297cc4ee0754c961ba2c6fb5cbfe628aebb72fa",
+    "../runtime-coordinator/wasi-worker.mjs": "5d0111da6c8b1b28992818ea3d7449c621ea8b88c383370641f3113ad9d48e4e",
+    "../wasi-packages/store.mjs": "ff91c886ccd5b5156f4e48eb80a065532939a52d2bf8fa07df55868a9c9eb2a4",
+    "../wasi-packages/catalog.mjs": "bdcfa204aeaa989725d9cd652cac6934935abf78edde618211c7c0a4013a5476",
+    "../wasi-packages/validation.mjs": "cc5fe895717560b4e0271568b7c0bf7f7d12682c95ae1a94fbbab2f23b81c01d",
+    "../wasi-preview1/console-host.mjs": "3b09877390ef9d60743fa2a3e26994ca96c24b43c10634406507059e25d94268",
+    "../wasi-packages/packages/hello-1.0.0.wutpkg.json": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+    "../wasi-packages/packages/hello-2.0.0.wutpkg.json": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec"
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 17411,
+      "sha256": "9fe33898d557d986ba05e59d40bb97dd7c81eb1098da5909752dfc0865206ed6"
+    },
+    {
+      "path": "evidence/browser-report.json",
+      "bytes": 647117,
+      "sha256": "dae0fd83a25f97c5addec19baaded15c2fea0f86c854eb62f12e093aa0f30504"
+    },
+    {
+      "path": "evidence/chromium-ui.png",
+      "bytes": 253800,
+      "sha256": "34a8e475e59b9432d0c031a0a5298ccc1802365fae608e5743348d27b4858ba3"
+    },
+    {
+      "path": "evidence/peer-review-web-qa.json",
+      "bytes": 7476,
+      "sha256": "bc470645bfb4df8adae7bcb55d9e3f11381c85e644012c4124661796bc10d27f"
+    },
+    {
+      "path": "index.html",
+      "bytes": 2455,
+      "sha256": "0cde8c75ea6757beb23add8ecc39cb2b566dd9bc78524e82a0310f1e69d0bdbb"
+    },
+    {
+      "path": "locks.mjs",
+      "bytes": 708,
+      "sha256": "254f116f0936c79417a0d16ad9979e74c96a6e7c406b6a4d6177acd323ae8900"
+    },
+    {
+      "path": "main.mjs",
+      "bytes": 15746,
+      "sha256": "a76ea2e227f232ff52b49a1d5f646d12f502090d4815ec8f1d011fc064028a1c"
+    },
+    {
+      "path": "model.mjs",
+      "bytes": 2554,
+      "sha256": "ed698dae1aa2e28e8321af0527d127e77744f3fcf0e1dcfd5b4a312e8b544d3d"
+    },
+    {
+      "path": "runner.mjs",
+      "bytes": 8098,
+      "sha256": "747d776d0758672ca6599b723107d0df47b31ca0b30762c4362b2e13ec3a903a"
+    },
+    {
+      "path": "store.mjs",
+      "bytes": 6551,
+      "sha256": "e8bb97415bfaa12071fae3ec1bc3137bfdb6f3c63fa0a083a89874f180411acd"
+    },
+    {
+      "path": "style.css",
+      "bytes": 1971,
+      "sha256": "50a55541f9b9e77e6adbde021d0e793edce8b758b63fbc1ebb18ef2a426a17ac"
+    },
+    {
+      "path": "test-browser.mjs",
+      "bytes": 38092,
+      "sha256": "6574d35082fae857d093ac78d0aed209719123eb567da93108af9f71f2b4bab6"
+    }
+  ],
+  "existingExperimentTrees": {
+    "runtime-coordinator": "1cdc9442ea668bd18731b684bbc1bcbf73588a2e",
+    "wasi-packages": "52aad78ea56e27dc4d41f64468add85317f24018",
+    "wasi-preview1": "d1a0e171c2b9fcfe373b9fb5b41bd2ac9b2dfff7"
+  },
+  "evidence": {
+    "status": "passed",
+    "assertions": 644,
+    "perEngine": 209,
+    "sharedSourceChecks": 17,
+    "started": "2026-12-12T20:30:10.884Z",
+    "finished": "2026-12-12T20:30:27.304Z",
+    "engines": [
+      "Chromium 151.0.7922.34",
+      "Firefox 153.0",
+      "Linux WPE WebKit 26.5"
+    ],
+    "actualBrowserLaunchesPerEngine": 2,
+    "savedDefinitionWaves": [
+      2,
+      4,
+      8
+    ],
+    "actualNativeWorkerObjectsPerEngine": 19,
+    "completedOwnedCommandsPerEngine": 17,
+    "explicitNativeTerminationsPerEngine": 18,
+    "pendingWorkerAtControlledProcessClosePerEngine": 1,
+    "reopenedSavedDefinitionsAfterOneScopedDelete": 7,
+    "actualNativeCASAbortsPerEngine": 2,
+    "syntheticCapabilityMissingFixture": true,
+    "externalCookieIsolation": "Not Supported",
+    "liveRuntimeRestore": "Not Supported",
+    "physicalIOS": "Not Tested",
+    "PWAOffline": "Not Tested",
+    "OSCrashOrPowerLoss": "Not Tested",
+    "performanceComparison": "Not Claimed"
+  },
+  "peerReview": {
+    "path": "evidence/peer-review-web-qa.json",
+    "sha256": "bc470645bfb4df8adae7bcb55d9e3f11381c85e644012c4124661796bc10d27f",
+    "scope": "Independent read-only source/raw review; no additional test."
+  },
+  "webLocksReference": "https://www.w3.org/TR/2026/WD-web-locks-20261112/"
+}
