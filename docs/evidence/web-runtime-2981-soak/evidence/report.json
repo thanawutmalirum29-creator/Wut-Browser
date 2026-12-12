@@ -1,0 +1,1812 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "started": "2026-12-12T19:01:35.464Z",
+  "build": "2981ffb659953e247ba73067",
+  "scope": "Owned Orbit Catch only, desktop headless Chromium, 1/2/4/8 actual Workers/WASM; actual admission confirmations and UI tab/pane operations; bounded 30-minute eight-running-Worker soak. No public game, physical device, installed PWA, background process or crash recovery qualification.",
+  "harnessSha256": "fbd26095cd4a942af249722c4ac9fa0d9a754e9ca0434c5a2a17da9e5a3c277e",
+  "snapshotManifestSha256": "ced2839f9d8b87f774056d7a5081dce3f9451c2f2364c8f3a71df6c2fd502994",
+  "physicalSafariTest": "not_tested",
+  "targetSoakMs": 1800000,
+  "populations": [
+    {
+      "count": 1,
+      "ids": [
+        "0663ab19-0f0e-4190-89c3-c85f671f6be9"
+      ],
+      "actualWorkerObjects": 1,
+      "savedStateSha256": [
+        "9ced2d3e9e08592f853eb1303eda02cf5d84d994525777cf42f247635645bad5"
+      ],
+      "actualBudget": "Owned sample drawing target: 30/s · Live instances: 1 · rAF gap p90: 16.6 ms · Drawing calls p90: not measured. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS."
+    },
+    {
+      "count": 2,
+      "ids": [
+        "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+        "acf5a9d5-6e41-4396-a671-798bb7c54e1e"
+      ],
+      "actualWorkerObjects": 2,
+      "savedStateSha256": [
+        "9ced2d3e9e08592f853eb1303eda02cf5d84d994525777cf42f247635645bad5",
+        "5b85cdbbc98c0a9537d157e2178561be19adf7355a92979e116e5e3b8dc3b269"
+      ],
+      "actualBudget": "Owned sample drawing target: 30/s · Live instances: 2 · rAF gap p90: 16.7 ms · Drawing calls p90: 0.7 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS."
+    },
+    {
+      "count": 4,
+      "ids": [
+        "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+        "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+        "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+        "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168"
+      ],
+      "actualWorkerObjects": 4,
+      "savedStateSha256": [
+        "9ced2d3e9e08592f853eb1303eda02cf5d84d994525777cf42f247635645bad5",
+        "5b85cdbbc98c0a9537d157e2178561be19adf7355a92979e116e5e3b8dc3b269",
+        "9ced2d3e9e08592f853eb1303eda02cf5d84d994525777cf42f247635645bad5",
+        "9ced2d3e9e08592f853eb1303eda02cf5d84d994525777cf42f247635645bad5"
+      ],
+      "actualBudget": "Owned sample drawing target: 30/s · Live instances: 4 · rAF gap p90: 16.7 ms · Drawing calls p90: 2.9 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS."
+    },
+    {
+      "count": 8,
+      "ids": [
+        "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+        "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+        "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+        "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+        "041b600f-1a37-47d5-b279-6365635299ac",
+        "bc428f7f-a6fb-438e-b215-f6c99bf08d70",
+        "173b7273-36f6-4fc8-82cd-476382fab54a",
+        "dfee74ad-725d-45e7-83ac-3b23c5c6f7e9"
+      ],
+      "actualWorkerObjects": 8,
+      "savedStateSha256": [
+        "9ced2d3e9e08592f853eb1303eda02cf5d84d994525777cf42f247635645bad5",
+        "5b85cdbbc98c0a9537d157e2178561be19adf7355a92979e116e5e3b8dc3b269",
+        "9ced2d3e9e08592f853eb1303eda02cf5d84d994525777cf42f247635645bad5",
+        "9ced2d3e9e08592f853eb1303eda02cf5d84d994525777cf42f247635645bad5",
+        "b01642b8160becc2f674c9fb0a8969e99bddfd73745f4aebd70e87d03df793f1",
+        "b01642b8160becc2f674c9fb0a8969e99bddfd73745f4aebd70e87d03df793f1",
+        "9ced2d3e9e08592f853eb1303eda02cf5d84d994525777cf42f247635645bad5",
+        "a2ddaab8f896fd46ce3c9edb575feeb73e192138aeb683c4b581751c2166577b"
+      ],
+      "actualBudget": "Owned sample drawing target: 30/s · Live instances: 8 · rAF gap p90: 16.7 ms · Drawing calls p90: 0.2 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS."
+    }
+  ],
+  "admissions": [
+    {
+      "at": "2026-12-12T19:01:37.387Z",
+      "type": "confirm",
+      "message": "This device hint recommends up to 4 sample instances. More may use additional resources. Open another?",
+      "accepted": true,
+      "requestIndex": 5
+    },
+    {
+      "at": "2026-12-12T19:01:37.570Z",
+      "type": "confirm",
+      "message": "This device hint recommends up to 4 sample instances. More may use additional resources. Open another?",
+      "accepted": true,
+      "requestIndex": 6
+    },
+    {
+      "at": "2026-12-12T19:01:37.752Z",
+      "type": "confirm",
+      "message": "This device hint recommends up to 4 sample instances. More may use additional resources. Open another?",
+      "accepted": true,
+      "requestIndex": 7
+    },
+    {
+      "at": "2026-12-12T19:01:37.952Z",
+      "type": "confirm",
+      "message": "This device hint recommends up to 4 sample instances. More may use additional resources. Open another?",
+      "accepted": true,
+      "requestIndex": 8
+    }
+  ],
+  "switches": [
+    {
+      "index": 1,
+      "targetId": "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+      "paneCount": 2
+    },
+    {
+      "index": 2,
+      "targetId": "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+      "paneCount": 2
+    },
+    {
+      "index": 3,
+      "targetId": "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+      "paneCount": 2
+    },
+    {
+      "index": 4,
+      "targetId": "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+      "paneCount": 2
+    },
+    {
+      "index": 5,
+      "targetId": "041b600f-1a37-47d5-b279-6365635299ac",
+      "paneCount": 2
+    },
+    {
+      "index": 6,
+      "targetId": "bc428f7f-a6fb-438e-b215-f6c99bf08d70",
+      "paneCount": 2
+    },
+    {
+      "index": 7,
+      "targetId": "173b7273-36f6-4fc8-82cd-476382fab54a",
+      "paneCount": 2
+    },
+    {
+      "index": 8,
+      "targetId": "dfee74ad-725d-45e7-83ac-3b23c5c6f7e9",
+      "paneCount": 2
+    },
+    {
+      "index": 9,
+      "targetId": "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+      "paneCount": 2
+    },
+    {
+      "index": 10,
+      "targetId": "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+      "paneCount": 2
+    },
+    {
+      "index": 11,
+      "targetId": "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+      "paneCount": 2
+    },
+    {
+      "index": 12,
+      "targetId": "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+      "paneCount": 2
+    },
+    {
+      "index": 13,
+      "targetId": "041b600f-1a37-47d5-b279-6365635299ac",
+      "paneCount": 2
+    },
+    {
+      "index": 14,
+      "targetId": "bc428f7f-a6fb-438e-b215-f6c99bf08d70",
+      "paneCount": 2
+    },
+    {
+      "index": 15,
+      "targetId": "173b7273-36f6-4fc8-82cd-476382fab54a",
+      "paneCount": 2
+    },
+    {
+      "index": 16,
+      "targetId": "dfee74ad-725d-45e7-83ac-3b23c5c6f7e9",
+      "paneCount": 2
+    },
+    {
+      "index": 17,
+      "targetId": "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+      "paneCount": 2
+    },
+    {
+      "index": 18,
+      "targetId": "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+      "paneCount": 2
+    },
+    {
+      "index": 19,
+      "targetId": "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+      "paneCount": 2
+    },
+    {
+      "index": 20,
+      "targetId": "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+      "paneCount": 2
+    },
+    {
+      "index": 21,
+      "targetId": "041b600f-1a37-47d5-b279-6365635299ac",
+      "paneCount": 2
+    },
+    {
+      "index": 22,
+      "targetId": "bc428f7f-a6fb-438e-b215-f6c99bf08d70",
+      "paneCount": 2
+    },
+    {
+      "index": 23,
+      "targetId": "173b7273-36f6-4fc8-82cd-476382fab54a",
+      "paneCount": 2
+    },
+    {
+      "index": 24,
+      "targetId": "dfee74ad-725d-45e7-83ac-3b23c5c6f7e9",
+      "paneCount": 2
+    },
+    {
+      "index": 25,
+      "targetId": "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+      "paneCount": 2
+    },
+    {
+      "index": 26,
+      "targetId": "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+      "paneCount": 2
+    },
+    {
+      "index": 27,
+      "targetId": "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+      "paneCount": 2
+    },
+    {
+      "index": 28,
+      "targetId": "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+      "paneCount": 2
+    },
+    {
+      "index": 29,
+      "targetId": "041b600f-1a37-47d5-b279-6365635299ac",
+      "paneCount": 2
+    },
+    {
+      "index": 30,
+      "targetId": "bc428f7f-a6fb-438e-b215-f6c99bf08d70",
+      "paneCount": 2
+    },
+    {
+      "index": 31,
+      "targetId": "173b7273-36f6-4fc8-82cd-476382fab54a",
+      "paneCount": 2
+    },
+    {
+      "index": 32,
+      "targetId": "dfee74ad-725d-45e7-83ac-3b23c5c6f7e9",
+      "paneCount": 2
+    },
+    {
+      "index": 33,
+      "targetId": "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+      "paneCount": 2
+    },
+    {
+      "index": 34,
+      "targetId": "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+      "paneCount": 2
+    },
+    {
+      "index": 35,
+      "targetId": "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+      "paneCount": 2
+    },
+    {
+      "index": 36,
+      "targetId": "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+      "paneCount": 2
+    },
+    {
+      "index": 37,
+      "targetId": "041b600f-1a37-47d5-b279-6365635299ac",
+      "paneCount": 2
+    },
+    {
+      "index": 38,
+      "targetId": "bc428f7f-a6fb-438e-b215-f6c99bf08d70",
+      "paneCount": 2
+    },
+    {
+      "index": 39,
+      "targetId": "173b7273-36f6-4fc8-82cd-476382fab54a",
+      "paneCount": 2
+    },
+    {
+      "index": 40,
+      "targetId": "dfee74ad-725d-45e7-83ac-3b23c5c6f7e9",
+      "paneCount": 2
+    },
+    {
+      "index": 41,
+      "targetId": "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+      "paneCount": 2
+    },
+    {
+      "index": 42,
+      "targetId": "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+      "paneCount": 2
+    },
+    {
+      "index": 43,
+      "targetId": "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+      "paneCount": 2
+    },
+    {
+      "index": 44,
+      "targetId": "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+      "paneCount": 2
+    },
+    {
+      "index": 45,
+      "targetId": "041b600f-1a37-47d5-b279-6365635299ac",
+      "paneCount": 2
+    },
+    {
+      "index": 46,
+      "targetId": "bc428f7f-a6fb-438e-b215-f6c99bf08d70",
+      "paneCount": 2
+    },
+    {
+      "index": 47,
+      "targetId": "173b7273-36f6-4fc8-82cd-476382fab54a",
+      "paneCount": 2
+    },
+    {
+      "index": 48,
+      "targetId": "dfee74ad-725d-45e7-83ac-3b23c5c6f7e9",
+      "paneCount": 2
+    },
+    {
+      "index": 49,
+      "targetId": "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+      "paneCount": 2
+    },
+    {
+      "index": 50,
+      "targetId": "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+      "paneCount": 2
+    },
+    {
+      "index": 51,
+      "targetId": "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+      "paneCount": 4
+    },
+    {
+      "index": 52,
+      "targetId": "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+      "paneCount": 4
+    },
+    {
+      "index": 53,
+      "targetId": "041b600f-1a37-47d5-b279-6365635299ac",
+      "paneCount": 4
+    },
+    {
+      "index": 54,
+      "targetId": "bc428f7f-a6fb-438e-b215-f6c99bf08d70",
+      "paneCount": 4
+    },
+    {
+      "index": 55,
+      "targetId": "173b7273-36f6-4fc8-82cd-476382fab54a",
+      "paneCount": 4
+    },
+    {
+      "index": 56,
+      "targetId": "dfee74ad-725d-45e7-83ac-3b23c5c6f7e9",
+      "paneCount": 4
+    },
+    {
+      "index": 57,
+      "targetId": "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+      "paneCount": 4
+    },
+    {
+      "index": 58,
+      "targetId": "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+      "paneCount": 4
+    },
+    {
+      "index": 59,
+      "targetId": "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+      "paneCount": 4
+    },
+    {
+      "index": 60,
+      "targetId": "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+      "paneCount": 4
+    },
+    {
+      "index": 61,
+      "targetId": "041b600f-1a37-47d5-b279-6365635299ac",
+      "paneCount": 4
+    },
+    {
+      "index": 62,
+      "targetId": "bc428f7f-a6fb-438e-b215-f6c99bf08d70",
+      "paneCount": 4
+    },
+    {
+      "index": 63,
+      "targetId": "173b7273-36f6-4fc8-82cd-476382fab54a",
+      "paneCount": 4
+    },
+    {
+      "index": 64,
+      "targetId": "dfee74ad-725d-45e7-83ac-3b23c5c6f7e9",
+      "paneCount": 4
+    },
+    {
+      "index": 65,
+      "targetId": "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+      "paneCount": 4
+    },
+    {
+      "index": 66,
+      "targetId": "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+      "paneCount": 4
+    },
+    {
+      "index": 67,
+      "targetId": "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+      "paneCount": 4
+    },
+    {
+      "index": 68,
+      "targetId": "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+      "paneCount": 4
+    },
+    {
+      "index": 69,
+      "targetId": "041b600f-1a37-47d5-b279-6365635299ac",
+      "paneCount": 4
+    },
+    {
+      "index": 70,
+      "targetId": "bc428f7f-a6fb-438e-b215-f6c99bf08d70",
+      "paneCount": 4
+    },
+    {
+      "index": 71,
+      "targetId": "173b7273-36f6-4fc8-82cd-476382fab54a",
+      "paneCount": 4
+    },
+    {
+      "index": 72,
+      "targetId": "dfee74ad-725d-45e7-83ac-3b23c5c6f7e9",
+      "paneCount": 4
+    },
+    {
+      "index": 73,
+      "targetId": "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+      "paneCount": 4
+    },
+    {
+      "index": 74,
+      "targetId": "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+      "paneCount": 4
+    },
+    {
+      "index": 75,
+      "targetId": "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+      "paneCount": 4
+    },
+    {
+      "index": 76,
+      "targetId": "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+      "paneCount": 4
+    },
+    {
+      "index": 77,
+      "targetId": "041b600f-1a37-47d5-b279-6365635299ac",
+      "paneCount": 4
+    },
+    {
+      "index": 78,
+      "targetId": "bc428f7f-a6fb-438e-b215-f6c99bf08d70",
+      "paneCount": 4
+    },
+    {
+      "index": 79,
+      "targetId": "173b7273-36f6-4fc8-82cd-476382fab54a",
+      "paneCount": 4
+    },
+    {
+      "index": 80,
+      "targetId": "dfee74ad-725d-45e7-83ac-3b23c5c6f7e9",
+      "paneCount": 4
+    },
+    {
+      "index": 81,
+      "targetId": "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+      "paneCount": 4
+    },
+    {
+      "index": 82,
+      "targetId": "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+      "paneCount": 4
+    },
+    {
+      "index": 83,
+      "targetId": "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+      "paneCount": 4
+    },
+    {
+      "index": 84,
+      "targetId": "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+      "paneCount": 4
+    },
+    {
+      "index": 85,
+      "targetId": "041b600f-1a37-47d5-b279-6365635299ac",
+      "paneCount": 4
+    },
+    {
+      "index": 86,
+      "targetId": "bc428f7f-a6fb-438e-b215-f6c99bf08d70",
+      "paneCount": 4
+    },
+    {
+      "index": 87,
+      "targetId": "173b7273-36f6-4fc8-82cd-476382fab54a",
+      "paneCount": 4
+    },
+    {
+      "index": 88,
+      "targetId": "dfee74ad-725d-45e7-83ac-3b23c5c6f7e9",
+      "paneCount": 4
+    },
+    {
+      "index": 89,
+      "targetId": "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+      "paneCount": 4
+    },
+    {
+      "index": 90,
+      "targetId": "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+      "paneCount": 4
+    },
+    {
+      "index": 91,
+      "targetId": "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+      "paneCount": 4
+    },
+    {
+      "index": 92,
+      "targetId": "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+      "paneCount": 4
+    },
+    {
+      "index": 93,
+      "targetId": "041b600f-1a37-47d5-b279-6365635299ac",
+      "paneCount": 4
+    },
+    {
+      "index": 94,
+      "targetId": "bc428f7f-a6fb-438e-b215-f6c99bf08d70",
+      "paneCount": 4
+    },
+    {
+      "index": 95,
+      "targetId": "173b7273-36f6-4fc8-82cd-476382fab54a",
+      "paneCount": 4
+    },
+    {
+      "index": 96,
+      "targetId": "dfee74ad-725d-45e7-83ac-3b23c5c6f7e9",
+      "paneCount": 4
+    },
+    {
+      "index": 97,
+      "targetId": "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+      "paneCount": 4
+    },
+    {
+      "index": 98,
+      "targetId": "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+      "paneCount": 4
+    },
+    {
+      "index": 99,
+      "targetId": "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+      "paneCount": 4
+    },
+    {
+      "index": 100,
+      "targetId": "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+      "paneCount": 4
+    }
+  ],
+  "checkpoints": [
+    {
+      "index": 1,
+      "at": "2026-12-12T19:02:45.040Z",
+      "elapsedMs": 60802.572429,
+      "ids": [
+        "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+        "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+        "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+        "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+        "041b600f-1a37-47d5-b279-6365635299ac",
+        "bc428f7f-a6fb-438e-b215-f6c99bf08d70",
+        "173b7273-36f6-4fc8-82cd-476382fab54a",
+        "dfee74ad-725d-45e7-83ac-3b23c5c6f7e9"
+      ],
+      "actualLiveWorkers": 8,
+      "paneCount": 2,
+      "visible": true,
+      "budget": "Owned sample drawing target: 30/s · Live instances: 8 · rAF gap p90: 16.7 ms · Drawing calls p90: 0.3 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS.",
+      "simulationElapsedSeconds": [
+        60.56439999999892,
+        60.58089999999891,
+        60.61429999999892,
+        60.66429999999892,
+        60.664399999998906,
+        60.68099999999891,
+        60.714399999998896,
+        60.7975999999989
+      ],
+      "stateSha256": [
+        "c336c79820b2427738a635c32bba7d894169c4dffb3ab797501afe06238a3ccd",
+        "214611b153c54121cd7a41439849bfefd7e9cd011ad8e56804bbc0c698943d3b",
+        "eebf54d4aadcb18a0e14b32eaeb4ec4e2db6339569ff0e4afc3370ca650c647d",
+        "56514079522f0ebe5635e0eddb85e87feb71111da9e5f28cf0d84c46ceb75873",
+        "15a46fa5b0130177e6c6595731de0c0f46099cec20ba8f5e6fd664f7c567165e",
+        "c0d8c8dbd7b2c0c389ec0a9b8aef0f8b2712a8867468063eea8bd600e930bd53",
+        "9ab08e908c73936db73be25b683aa393a8873805bc79babc05ff4fd99d221525",
+        "4f154b5b34a109d2d52bc4255536b66cc2d7671af2791c92cc4ffff6fff09ae7"
+      ]
+    },
+    {
+      "index": 2,
+      "at": "2026-12-12T19:03:44.970Z",
+      "elapsedMs": 120731.97784400001,
+      "ids": [
+        "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+        "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+        "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+        "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+        "041b600f-1a37-47d5-b279-6365635299ac",
+        "bc428f7f-a6fb-438e-b215-f6c99bf08d70",
+        "173b7273-36f6-4fc8-82cd-476382fab54a",
+        "dfee74ad-725d-45e7-83ac-3b23c5c6f7e9"
+      ],
+      "actualLiveWorkers": 8,
+      "paneCount": 4,
+      "visible": true,
+      "budget": "Owned sample drawing target: 30/s · Live instances: 8 · rAF gap p90: 16.7 ms · Drawing calls p90: 0.1 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS.",
+      "simulationElapsedSeconds": [
+        120.59529999999901,
+        120.595099999999,
+        120.62849999999901,
+        120.62859999999901,
+        120.57869999999899,
+        120.645299999999,
+        120.66189999999898,
+        120.745199999999
+      ],
+      "stateSha256": [
+        "c0ec5046fb2e9c07779b530375e685eaa8e51cacdf8e7778d871e3da1d797e79",
+        "e4109424045b7bbcd3689b8b88b1202d9c7c08323ceea910b27e8811e4ac78e5",
+        "46bd1dd244c4657c8ed515ed4424bc0a13f9cb0faa50c0a74a9bbf13e98a13f8",
+        "448694f3bb90d1bf33bc5efee9996c4a917417a051d1425bc5924451f57c84ef",
+        "d79176cc8124f42c6dad41a898caab2a414b503017e342e1701a2c675f291356",
+        "6e5d88bf6a7be268c59b5cc827f2c5f51c32b5ad32d8347fdffedd28d388281d",
+        "6e3f2a4609893f48c5d3a698a612f742b358855619acf537d7a1e25c4481744b",
+        "c39caf8917b75af482f946a274942bdb752c86ccdc7bfab8b5530a8184b56a7c"
+      ]
+    },
+    {
+      "index": 3,
+      "at": "2026-12-12T19:04:45.071Z",
+      "elapsedMs": 180833.043167,
+      "ids": [
+        "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+        "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+        "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+        "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+        "041b600f-1a37-47d5-b279-6365635299ac",
+        "bc428f7f-a6fb-438e-b215-f6c99bf08d70",
+        "173b7273-36f6-4fc8-82cd-476382fab54a",
+        "dfee74ad-725d-45e7-83ac-3b23c5c6f7e9"
+      ],
+      "actualLiveWorkers": 8,
+      "paneCount": 2,
+      "visible": true,
+      "budget": "Owned sample drawing target: 30/s · Live instances: 8 · rAF gap p90: 16.7 ms · Drawing calls p90: 0.1 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS.",
+      "simulationElapsedSeconds": [
+        180.47640000001064,
+        180.4762000000106,
+        180.5097000000106,
+        180.5097000000106,
+        180.50980000001059,
+        180.52640000001063,
+        180.54310000001064,
+        180.64290000001068
+      ],
+      "stateSha256": [
+        "df877e1f798612e621e78f054d8fe0f5c62967882d34aad7fa4f50d0b4d49878",
+        "3f59cce8ec87172cd7ad17aa91918392d50f1ddedff1dc4c79f4a53586c21425",
+        "b46abfaa2a1e689969157bc2a1425078f7213ca355d341ff151f7d7b8e519243",
+        "2df4a29f8726e0ebf8cdcffa3168bafd2a906d0d6c751a73a9fb3f650ced3af0",
+        "96b52ab95f1ccf88cb5c3ada0110ae7cc0d85f727b3216beef1d586f4c852c47",
+        "ae5646c140adda6137f370e2801c9172c59761a8473e03e1e45cc66f32a11882",
+        "ee59ca2be4f17a57b0aa56e6133b367860fcaad8dc242d44b2efb7bf6f3f5d01",
+        "8617442a6f4a88179b22fde18d847e6c88f2deff295247761baa815c83b948ad"
+      ]
+    },
+    {
+      "index": 4,
+      "at": "2026-12-12T19:05:45.016Z",
+      "elapsedMs": 240777.690097,
+      "ids": [
+        "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+        "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+        "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+        "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+        "041b600f-1a37-47d5-b279-6365635299ac",
+        "bc428f7f-a6fb-438e-b215-f6c99bf08d70",
+        "173b7273-36f6-4fc8-82cd-476382fab54a",
+        "dfee74ad-725d-45e7-83ac-3b23c5c6f7e9"
+      ],
+      "actualLiveWorkers": 8,
+      "paneCount": 4,
+      "visible": true,
+      "budget": "Owned sample drawing target: 30/s · Live instances: 8 · rAF gap p90: 16.7 ms · Drawing calls p90: 0.1 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS.",
+      "simulationElapsedSeconds": [
+        240.3906000000243,
+        240.39050000002428,
+        240.42390000002428,
+        240.4906000000243,
+        240.44070000002426,
+        240.45730000002433,
+        240.4574000000243,
+        240.59050000002435
+      ],
+      "stateSha256": [
+        "48362b607233337a8c211224b69a4a0f5941123e68607c5a148e8e06971f3bf0",
+        "bbeb3123057cbe9afb0f54b781dda0187cec3135dc442aab472a0eaac65dc151",
+        "03704ecc5e21c35372d7923a3a5aff4b39b25e9158484fa55172efc54ecd4e85",
+        "10d3cb1993e3b6451744a29c5e418c4db912dc28b1f015487b9dec2f825161fd",
+        "8964085938c44396c8e0cd02b4d126a432560246d4b432ceab7bf2d980b8cbde",
+        "808219c00d11601f406747119718ba2ddc439835e79043df5afa4e5a501875c6",
+        "d0c74ef52a8a227c798e7d01c518d620a23d6d328ea6b635563e4db9fb2328b7",
+        "485ac3d71ce02ef10d8cabd2ec699a7278cf6c67af148f170a7257a7844400e4"
+      ]
+    },
+    {
+      "index": 5,
+      "at": "2026-12-12T19:06:44.992Z",
+      "elapsedMs": 300754.297165,
+      "ids": [
+        "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+        "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+        "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+        "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+        "041b600f-1a37-47d5-b279-6365635299ac",
+        "bc428f7f-a6fb-438e-b215-f6c99bf08d70",
+        "173b7273-36f6-4fc8-82cd-476382fab54a",
+        "dfee74ad-725d-45e7-83ac-3b23c5c6f7e9"
+      ],
+      "actualLiveWorkers": 8,
+      "paneCount": 2,
+      "visible": true,
+      "budget": "Owned sample drawing target: 30/s · Live instances: 8 · rAF gap p90: 16.7 ms · Drawing calls p90: 0.1 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS.",
+      "simulationElapsedSeconds": [
+        300.3882000000379,
+        300.3881000000378,
+        300.4215000000379,
+        300.42150000003784,
+        300.4049000000378,
+        300.4383000000378,
+        300.4550000000378,
+        300.60470000003784
+      ],
+      "stateSha256": [
+        "916c56ade7ba3c0851a9df38d1c9ad9c8e40f2c0bade9c4e122820ffc88e6066",
+        "eb92fe794031d71ab0038ecc5e7633cfb7e35b28c529d93022cca456cf65d202",
+        "cce87faf86d841f64772083119d0715ae132fafc3926a4516e6671b949e86536",
+        "c22d797c29152438638dcd27dba512a72470aae01f08c6b0a20a5f77044b52e2",
+        "8cfa1a48fed530bbab926c52f8a34d1b2e7ff4f620f0a7ca08fc381bee444bfa",
+        "461cea4e0e1cbca29b7515d6cc3b42a147016dd8c6ed0cf9d797b718a6b5a8f7",
+        "4103f3cafa5bdf8f6755eafb253ace5354f0435bbf9e84ce3abed442d24ca254",
+        "a15b08f403a91f5b68ba0b4ff9a3a462b359768c1591a8fbb98feea03d9f5c34"
+      ]
+    },
+    {
+      "index": 6,
+      "at": "2026-12-12T19:07:44.978Z",
+      "elapsedMs": 360740.306568,
+      "ids": [
+        "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+        "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+        "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+        "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+        "041b600f-1a37-47d5-b279-6365635299ac",
+        "bc428f7f-a6fb-438e-b215-f6c99bf08d70",
+        "173b7273-36f6-4fc8-82cd-476382fab54a",
+        "dfee74ad-725d-45e7-83ac-3b23c5c6f7e9"
+      ],
+      "actualLiveWorkers": 8,
+      "paneCount": 4,
+      "visible": true,
+      "budget": "Owned sample drawing target: 30/s · Live instances: 8 · rAF gap p90: 16.7 ms · Drawing calls p90: 0.1 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS.",
+      "simulationElapsedSeconds": [
+        360.3526000000516,
+        360.35240000005155,
+        360.40240000005156,
+        360.40250000005153,
+        360.3860000000515,
+        360.3527000000515,
+        360.3859000000515,
+        360.51910000005154
+      ],
+      "stateSha256": [
+        "d6ce40ee74fdce9f7ff268c50c5ce0e9d47975308ad4c6e0bb64b08143c71156",
+        "83805badcec854198f744a38267785af17f2b65b4931849152ce0a18579a7a98",
+        "ed2e568e28bb2768dad964676c6b64537671551f10a7b1543e5a01ebf9d826ea",
+        "5c3682631e20f4795bb46b481cc7bbd730eb4beda3390f70c6718d6e39ae87e8",
+        "c6c70eee40497557ff01a8ade68dcda878eea1160febf3c89021488bb8e8728b",
+        "0407ff734d83578b5a8af9164464e5314d75b7ea120b8fd440220a24172e8842",
+        "3d78116838eb4ed29b7a875e10980f74087c375149250aa2cc4a8e1e48def42e",
+        "6913712ccfbee28688a2f2749b4cd3436b97295653b2f48cab94cd2840a56ad7"
+      ]
+    },
+    {
+      "index": 7,
+      "at": "2026-12-12T19:08:44.971Z",
+      "elapsedMs": 420733.39030499995,
+      "ids": [
+        "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+        "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+        "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+        "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+        "041b600f-1a37-47d5-b279-6365635299ac",
+        "bc428f7f-a6fb-438e-b215-f6c99bf08d70",
+        "173b7273-36f6-4fc8-82cd-476382fab54a",
+        "dfee74ad-725d-45e7-83ac-3b23c5c6f7e9"
+      ],
+      "actualLiveWorkers": 8,
+      "paneCount": 2,
+      "visible": true,
+      "budget": "Owned sample drawing target: 30/s · Live instances: 8 · rAF gap p90: 16.7 ms · Drawing calls p90: 0.1 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS.",
+      "simulationElapsedSeconds": [
+        420.2335000000652,
+        420.25000000006514,
+        420.2834000000652,
+        420.28350000006515,
+        420.23350000006513,
+        420.2336000000651,
+        420.2503000000651,
+        420.4000000000652
+      ],
+      "stateSha256": [
+        "5db505191053cc2929751d0efa569acc9febbbd3b157efed5778bbeb6d63b483",
+        "73af7009d3d88f3e4d9ea92c196a5b04ee2ba9005ca9bc0407736fbb7781402b",
+        "81ea1ad165789ae78163ee1a7512872cf3f60c5c89d47c0114dc103341e5ea7d",
+        "20dea4e8d54c225121ebfa51358fff8fcf3771fcb990747eebb16896fbf96db1",
+        "d38546e3199e8870c69b435c7b2c5e9df525b0b98a057ed14e47d918ec3d45a4",
+        "ad25984665cead9c331140eb9a53073598103216c16f06ba1a1ed9f51f71f31c",
+        "2c2559d2b4ec525108691cf9f58c36d9e06bad8ce8a17c1a7a323e86a61453e1",
+        "b82ca35107373fc834e1a3a7b8e11ae594a961d18491a19e4f4007b68b8cafba"
+      ]
+    },
+    {
+      "index": 8,
+      "at": "2026-12-12T19:09:44.955Z",
+      "elapsedMs": 480717.402877,
+      "ids": [
+        "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+        "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+        "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+        "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+        "041b600f-1a37-47d5-b279-6365635299ac",
+        "bc428f7f-a6fb-438e-b215-f6c99bf08d70",
+        "173b7273-36f6-4fc8-82cd-476382fab54a",
+        "dfee74ad-725d-45e7-83ac-3b23c5c6f7e9"
+      ],
+      "actualLiveWorkers": 8,
+      "paneCount": 4,
+      "visible": true,
+      "budget": "Owned sample drawing target: 30/s · Live instances: 8 · rAF gap p90: 16.7 ms · Drawing calls p90: 0.1 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS.",
+      "simulationElapsedSeconds": [
+        480.1978000000789,
+        480.21420000007885,
+        480.2477000000789,
+        480.24770000007885,
+        480.23120000007884,
+        480.24790000007886,
+        480.26450000007884,
+        480.3977000000788
+      ],
+      "stateSha256": [
+        "45caae36f943cc3052b0ae7c9e4cdf7dde18413988e4cdeb45847b9b5b1d8a63",
+        "4b93121ea8ec6606dde22c79c75c9d7765fbe5a6dcd5d93efcf8daec2b08ec2b",
+        "386c445d06b805d5f8f6b84121782a3e14712b246bb33ead1e7f5ecf3e8e169f",
+        "07fa1cb33b4e5ef99f148cff7b614a2b0a81bf7b539623c22d61a7bb6b24d780",
+        "e8125d8d8397b35060bd70c2f47d5e903d3c1e2ca05b5937261fa362cdad3618",
+        "76adc130fc0df413e7dad64e36baca389113b30d12da72f03c324f12875f9731",
+        "b1d010b3f24034b6e122853d40d93709419fdfe9278c42970beeb4895be17942",
+        "1c7ffbe467a39c843a441b84f948dfd22ec518f187021e3ace8a65b33d69a782"
+      ]
+    },
+    {
+      "index": 9,
+      "at": "2026-12-12T19:10:45.001Z",
+      "elapsedMs": 540762.75763,
+      "ids": [
+        "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+        "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+        "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+        "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+        "041b600f-1a37-47d5-b279-6365635299ac",
+        "bc428f7f-a6fb-438e-b215-f6c99bf08d70",
+        "173b7273-36f6-4fc8-82cd-476382fab54a",
+        "dfee74ad-725d-45e7-83ac-3b23c5c6f7e9"
+      ],
+      "actualLiveWorkers": 8,
+      "paneCount": 2,
+      "visible": true,
+      "budget": "Owned sample drawing target: 30/s · Live instances: 8 · rAF gap p90: 16.7 ms · Drawing calls p90: 0.2 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS.",
+      "simulationElapsedSeconds": [
+        540.1787000000679,
+        540.1952000000679,
+        540.2452000000678,
+        540.2120000000679,
+        540.2454000000679,
+        540.2621000000678,
+        540.2953000000676,
+        540.4286000000676
+      ],
+      "stateSha256": [
+        "186045e4397c715475b9d7b48de328eeb0541a05a1c938998b1d111e10d5747d",
+        "2c23ab6b9be3db8b881048fd343b73d2d1a5236ce7712391d02979243c95cf45",
+        "eb970ecc94ddaca3d07373e1179d0609d29fb937870ae3122f5abd5c6ac0cf6f",
+        "a81e0282096f5c1c44450c8ff581cde5b5646e7fac46facaad9dcef5e0e76174",
+        "ab26a19d904854adc2e9c409b5fedc19d6dad5bc3dde4e6dc6b4908d6d189ecf",
+        "1164a0ac4082f2754aec0682e05dd8a4c3d0de5a34aba52652ca7efe431781ca",
+        "d749707740bb6eb0ded91f20246c624ffb1ff2471e600f16426e86cdd403d956",
+        "373a0fa93944b268c800097f48005cd52f9a8db28277a844af546d0a27d1a570"
+      ]
+    },
+    {
+      "index": 10,
+      "at": "2026-12-12T19:11:44.949Z",
+      "elapsedMs": 600710.772139,
+      "ids": [
+        "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+        "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+        "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+        "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+        "041b600f-1a37-47d5-b279-6365635299ac",
+        "bc428f7f-a6fb-438e-b215-f6c99bf08d70",
+        "173b7273-36f6-4fc8-82cd-476382fab54a",
+        "dfee74ad-725d-45e7-83ac-3b23c5c6f7e9"
+      ],
+      "actualLiveWorkers": 8,
+      "paneCount": 4,
+      "visible": true,
+      "budget": "Owned sample drawing target: 30/s · Live instances: 8 · rAF gap p90: 16.7 ms · Drawing calls p90: 0.1 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS.",
+      "simulationElapsedSeconds": [
+        600.1929000000279,
+        600.2094000000278,
+        600.2428000000278,
+        600.2429000000279,
+        600.193000000028,
+        600.2097000000279,
+        600.2430000000278,
+        600.3428000000278
+      ],
+      "stateSha256": [
+        "f3cc5d3ae39d2725702f7517515b564a9dbbadef5c4f77312562ab33c545495b",
+        "4ee7f8d24597ac8e172ac1839b5f6770cd0ae004c9a7d6d495cae5f7ab31284b",
+        "aa6db523223e1936699b557cbdbe2b44f398f5cc3af1c90fe3348aa5cfa03ea6",
+        "a0934737fa4e0ed954ba220a44e02462f83cd553af5c43387e961d3f28d258f3",
+        "bda14128b6ec5510ee57edff3039445e5234b6ece2f91708103bc9b1ae981c90",
+        "e759ebcac7b5c26fac75a4f1e8c177039c610e7d6558023787282a47288d33cc",
+        "176a642dad7a4607faabc01d03e13546b880f4b02918510283a3a0e5e2412197",
+        "511fd5f7c0ccc1685a19b2c77cdce21c91769a6a03108914442f50b528a7f393"
+      ]
+    },
+    {
+      "index": 11,
+      "at": "2026-12-12T19:12:44.964Z",
+      "elapsedMs": 660725.630882,
+      "ids": [
+        "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+        "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+        "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+        "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+        "041b600f-1a37-47d5-b279-6365635299ac",
+        "bc428f7f-a6fb-438e-b215-f6c99bf08d70",
+        "173b7273-36f6-4fc8-82cd-476382fab54a",
+        "dfee74ad-725d-45e7-83ac-3b23c5c6f7e9"
+      ],
+      "actualLiveWorkers": 8,
+      "paneCount": 2,
+      "visible": true,
+      "budget": "Owned sample drawing target: 30/s · Live instances: 8 · rAF gap p90: 16.7 ms · Drawing calls p90: 0.1 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS.",
+      "simulationElapsedSeconds": [
+        660.2071999999879,
+        660.2070999999879,
+        660.2570999999879,
+        660.2238999999879,
+        660.2239999999879,
+        660.2405999999878,
+        660.2572999999877,
+        660.3570999999877
+      ],
+      "stateSha256": [
+        "255b36bc87b63ab627e992d78dd6e8ab4f3479f0497868da0fd5174ffff501a8",
+        "fad00f5c8895a464fb08f56b3285705f45647cab77f99ff4d9a69844574cec64",
+        "84e9d75efd90e978669a088a31c78d104b6164060b230907041de775dba73e5f",
+        "5236f5a57076fb13a30308c1bde7729abc103fa2a0f912f297f3ad930cb08e2d",
+        "25092371d96fc2695f7bb4c369d7999d8e3bd4f5a4e50b1d8be2f7ce19d86022",
+        "03380fe95efa6e520ca539efce369e51999e342fdffbce0b8f24c74a51c10dcd",
+        "d3b8bd6234e825232fab5ac6056cb5deca2c2cd3bcaf7d9f6242e0e94710556f",
+        "f0a9421f26af0041f9b0d26e73ce0a512d97e85e558a4e707bb0e9732fb27c35"
+      ]
+    },
+    {
+      "index": 12,
+      "at": "2026-12-12T19:13:44.962Z",
+      "elapsedMs": 720724.3376409999,
+      "ids": [
+        "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+        "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+        "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+        "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+        "041b600f-1a37-47d5-b279-6365635299ac",
+        "bc428f7f-a6fb-438e-b215-f6c99bf08d70",
+        "173b7273-36f6-4fc8-82cd-476382fab54a",
+        "dfee74ad-725d-45e7-83ac-3b23c5c6f7e9"
+      ],
+      "actualLiveWorkers": 8,
+      "paneCount": 4,
+      "visible": true,
+      "budget": "Owned sample drawing target: 30/s · Live instances: 8 · rAF gap p90: 16.7 ms · Drawing calls p90: 0.1 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS.",
+      "simulationElapsedSeconds": [
+        720.221499999949,
+        720.2212999999489,
+        720.2213999999489,
+        720.2379999999489,
+        720.204899999949,
+        720.2215999999489,
+        720.2381999999488,
+        720.3879999999488
+      ],
+      "stateSha256": [
+        "5bbb04dad6a71c18bd5216e1fc0610fbea2b9ef5824ad16cac9d31e593596fb1",
+        "375dea1f20e0302b6e2d1f70014123374b0a5f073db397f46e202cacae16ccc2",
+        "c801c45b4952c79f85a4990acf6d7b9ecf8883d44b29e7c87e558ed7706c9572",
+        "c64fa8cb6615e98aff5f5e0f552a878ed6fbb96e032cf8330c48091d7e806a8e",
+        "ece2073a1638f9a427617983873f7ac9bbb59af0776aa41bb86b37d2581dd2aa",
+        "a04bfdcdee02f193c6f97cf9e995496d317605704c3b855de129bfdc6b48f9c1",
+        "3171ce3b92c75e40d0fb2b23175e1ddb0d6b70abb3ca8b306478209adcafaf97",
+        "b25e65ea396fd0f7e46d91bcc50c61f31c64df829108746a1b3025882abd08de"
+      ]
+    },
+    {
+      "index": 13,
+      "at": "2026-12-12T19:14:44.959Z",
+      "elapsedMs": 780720.688115,
+      "ids": [
+        "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+        "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+        "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+        "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+        "041b600f-1a37-47d5-b279-6365635299ac",
+        "bc428f7f-a6fb-438e-b215-f6c99bf08d70",
+        "173b7273-36f6-4fc8-82cd-476382fab54a",
+        "dfee74ad-725d-45e7-83ac-3b23c5c6f7e9"
+      ],
+      "actualLiveWorkers": 8,
+      "paneCount": 2,
+      "visible": true,
+      "budget": "Owned sample drawing target: 30/s · Live instances: 8 · rAF gap p90: 16.7 ms · Drawing calls p90: 0.1 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS.",
+      "simulationElapsedSeconds": [
+        780.1690999999092,
+        780.1854999999092,
+        780.2355999999091,
+        780.2356999999092,
+        780.1857999999092,
+        780.1857999999091,
+        780.2189999999091,
+        780.3521999999091
+      ],
+      "stateSha256": [
+        "dac081abebf206c21db56d4d1ecb2ff889e4c5397dc34419358c1657ca7a7606",
+        "f316f81b3e1a7a79fb679dfa573a5de14d544939df442e06308c2052ad3429be",
+        "102f115e686051167762b81ce03635646577516ef5d4c444a58cf6c173722d2d",
+        "491cf177b11a964e7aa7f3ef0503e531c738e95043d09c3137227654f06a6307",
+        "9926f43a1223d9a6eee82fbc2113a41741db8a6d7284eb83dcb535e7dd7eabad",
+        "15c36f8d06c1f066d4eaac15fb2eaeb4bf334ce44c0125ae784b5dfe85d5ec9e",
+        "1217c4cb75fe21166fb957f6699dfdf9163b52bb2735bccfcaf8a9dae08136c0",
+        "e879b4e2a505a7f14752067ca090ca28a7c0b550f5980cab27b11445f4972cc4"
+      ]
+    },
+    {
+      "index": 14,
+      "at": "2026-12-12T19:15:45.005Z",
+      "elapsedMs": 840766.744493,
+      "ids": [
+        "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+        "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+        "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+        "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+        "041b600f-1a37-47d5-b279-6365635299ac",
+        "bc428f7f-a6fb-438e-b215-f6c99bf08d70",
+        "173b7273-36f6-4fc8-82cd-476382fab54a",
+        "dfee74ad-725d-45e7-83ac-3b23c5c6f7e9"
+      ],
+      "actualLiveWorkers": 8,
+      "paneCount": 4,
+      "visible": true,
+      "budget": "Owned sample drawing target: 30/s · Live instances: 8 · rAF gap p90: 16.7 ms · Drawing calls p90: 0.1 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS.",
+      "simulationElapsedSeconds": [
+        840.166699999869,
+        840.183099999869,
+        840.216599999869,
+        840.233299999869,
+        840.233399999869,
+        840.2499999998689,
+        840.2500999998689,
+        840.3997999998688
+      ],
+      "stateSha256": [
+        "788ffc82727f3cde9e7a1c184b97c93ac4f4671e9110cc0f32951fe8b2c5c8e2",
+        "4eb58a49fd62ec0fc6171e87845b8cac3ac5290a6e3d19e86047cd11a08f7a65",
+        "d8c2baa4d2a63d679996d483cfb39b3e62edff636ab4b0f46e0e64ded2d369db",
+        "917480ee63e3e82cd89fe4e28567f6bc43a459595f9a18ae4eb090eda8349fff",
+        "79ae6b752a989688896d36add5fcd354cc97fd62b11ae5c8f1303665266ea225",
+        "ee65482d8164862d160fd05860ef597d079ce535cc77a465bc50b0e9bb5d5cff",
+        "06ae790f5dd81391880fba62de96bb6ebd25c3d7a2d90115890bd941705a932b",
+        "c23f3c8388097eb652e90061e7d15396270f9ef8a72e59321107c3d8310bad24"
+      ]
+    },
+    {
+      "index": 15,
+      "at": "2026-12-12T19:16:44.953Z",
+      "elapsedMs": 900715.0063,
+      "ids": [
+        "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+        "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+        "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+        "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+        "041b600f-1a37-47d5-b279-6365635299ac",
+        "bc428f7f-a6fb-438e-b215-f6c99bf08d70",
+        "173b7273-36f6-4fc8-82cd-476382fab54a",
+        "dfee74ad-725d-45e7-83ac-3b23c5c6f7e9"
+      ],
+      "actualLiveWorkers": 8,
+      "paneCount": 2,
+      "visible": true,
+      "budget": "Owned sample drawing target: 30/s · Live instances: 8 · rAF gap p90: 16.7 ms · Drawing calls p90: 0.1 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS.",
+      "simulationElapsedSeconds": [
+        900.197599999829,
+        900.197399999829,
+        900.230799999829,
+        900.1975999998291,
+        900.197599999829,
+        900.197599999829,
+        900.2308999998289,
+        900.3307999998289
+      ],
+      "stateSha256": [
+        "1d90509b9ef5760ab3fa42bab5d06c96cc03dba8d4ec8a8bddf25e9b0c26776a",
+        "329ea121e1bdae5e50055e76f7687f0d828e723a9ba691231b5d6a3b635c6c7b",
+        "a929e445d0b783ae893aa44d846eb87133e45f3d317a051c25a7643850a6b2fa",
+        "f636514f7a673ef0d45e2b7116424c99c643b11fc00503ca6365f1b5b0b670bd",
+        "2f946abb1cfb212f4e24b8721dfab2c5f603d599a1ac957f3a9c7a39b183c645",
+        "8a6d0d3412c63c41dc0c22a8f1be25809be4ad5f244713a6f1b02c8500d3d798",
+        "5fd84ab20c3b5fc4506b2b40e937d6a3e79b9a029f0fd9b5b80d8ace6e3c9c17",
+        "a1515cfba48a42262b5ea3e7d2f0c54e80860bd7d8eefd756e43e870046f26c4"
+      ]
+    },
+    {
+      "index": 16,
+      "at": "2026-12-12T19:17:44.950Z",
+      "elapsedMs": 960712.522997,
+      "ids": [
+        "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+        "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+        "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+        "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+        "041b600f-1a37-47d5-b279-6365635299ac",
+        "bc428f7f-a6fb-438e-b215-f6c99bf08d70",
+        "173b7273-36f6-4fc8-82cd-476382fab54a",
+        "dfee74ad-725d-45e7-83ac-3b23c5c6f7e9"
+      ],
+      "actualLiveWorkers": 8,
+      "paneCount": 4,
+      "visible": true,
+      "budget": "Owned sample drawing target: 30/s · Live instances: 8 · rAF gap p90: 16.7 ms · Drawing calls p90: 0.1 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS.",
+      "simulationElapsedSeconds": [
+        960.1784999997891,
+        960.1782999997891,
+        960.211799999789,
+        960.2283999997891,
+        960.1785999997891,
+        960.1785999997891,
+        960.1952999997891,
+        960.344999999789
+      ],
+      "stateSha256": [
+        "72026256603e0cedf3d9a9942f63d02d62015cc3137dee6a8dccb7e39b3d9ebf",
+        "86278a9f6a02294ff1e835add83b4fe584e1b1ff7961d8a1da3b6231b1c29167",
+        "2c54d8ed0ec45886262fbc7309c717e1797541f08b9b447009cc30345d45f917",
+        "ac07dedb73d7ac0f94da556fdd39a0365a8247fa8103bb7368114d4881ee41f6",
+        "f6561bbf0a1830d5d9edacbbb5db752dfcb52ed419340496b2604ed491969fe5",
+        "b795b7f7a62e985f2b32e1fa5b8c47af0a488d41a3e4ab59cd0970c6f7287f20",
+        "b3b4607fef1d8043119420c603515167e27b0d960d1d38db42c5597610b2459b",
+        "ac1f0bd2b101c4f4372da26f44d4203486ecab917ea2e14083ef8b98faef0b3b"
+      ]
+    },
+    {
+      "index": 17,
+      "at": "2026-12-12T19:18:45.067Z",
+      "elapsedMs": 1020828.7302679999,
+      "ids": [
+        "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+        "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+        "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+        "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+        "041b600f-1a37-47d5-b279-6365635299ac",
+        "bc428f7f-a6fb-438e-b215-f6c99bf08d70",
+        "173b7273-36f6-4fc8-82cd-476382fab54a",
+        "dfee74ad-725d-45e7-83ac-3b23c5c6f7e9"
+      ],
+      "actualLiveWorkers": 8,
+      "paneCount": 2,
+      "visible": true,
+      "budget": "Owned sample drawing target: 30/s · Live instances: 8 · rAF gap p90: 16.7 ms · Drawing calls p90: 0.1 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS.",
+      "simulationElapsedSeconds": [
+        1020.1760999997491,
+        1020.1759999997491,
+        1020.259299999749,
+        1020.2593999997491,
+        1020.2593999997491,
+        1020.2594999997491,
+        1020.2427999997491,
+        1020.3924999997489
+      ],
+      "stateSha256": [
+        "0924bfb06463aded45d0c06e6857543fba54857848b2d9110c6ecb804122eaa8",
+        "5a0df71a0adc05f0c4a803c451f21fdededdcc1ccf5c8b4f42010eb92559e374",
+        "ed8909401f26c154b2087324757063708905e352485a04d88558817215e0e76a",
+        "2c7b181853f08975b4a90dd8b6074e4baa40cd7877a31b2293a9a72c057c942a",
+        "c8cfe9690ee32bccb01316d8f5c0ff1c05b3cec5da56e12d65180b4fd209c0a2",
+        "d08cdd3db67b29c0de2ea66e1491f11d98cc3265bfe8935e824555e0aa6b95d3",
+        "28225ecdc1db6bcb19c200369ddd6e497dcc6c0222198d9685b52aae56e31d93",
+        "06016fc25dee24e98b5f3342c9657e0307ba429c451bf4718b2e10f295bc7b0a"
+      ]
+    },
+    {
+      "index": 18,
+      "at": "2026-12-12T19:19:44.948Z",
+      "elapsedMs": 1080709.632758,
+      "ids": [
+        "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+        "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+        "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+        "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+        "041b600f-1a37-47d5-b279-6365635299ac",
+        "bc428f7f-a6fb-438e-b215-f6c99bf08d70",
+        "173b7273-36f6-4fc8-82cd-476382fab54a",
+        "dfee74ad-725d-45e7-83ac-3b23c5c6f7e9"
+      ],
+      "actualLiveWorkers": 8,
+      "paneCount": 4,
+      "visible": true,
+      "budget": "Owned sample drawing target: 30/s · Live instances: 8 · rAF gap p90: 16.7 ms · Drawing calls p90: 0.1 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS.",
+      "simulationElapsedSeconds": [
+        1080.1402999997058,
+        1080.1567999997058,
+        1080.1568999997057,
+        1080.1735999997056,
+        1080.156999999706,
+        1080.156999999706,
+        1080.1736999997056,
+        1080.3234999997055
+      ],
+      "stateSha256": [
+        "495d8a27007b469d2bfb409e87f257ef25b8092713b7425cb521908fec699265",
+        "85d7a3bcae431e515b95f024f47bfbc819d431747f088f6a078eafb5db297ef2",
+        "5724a46848ff9fd78fc97d0e3704a588c423246effcadea6c160fcd4a2ac8230",
+        "94c484d73d5e8aa1ae3111bdd046c522b6d6627be674676964c236e2961a8270",
+        "1dbf851e09d079bfde1771231a8ef6a6b663be4b31c4f1a53e8a6c18554e1b78",
+        "589bec01fd87df5632a179c7cbe4fe8af4029e0436fee0a5cfb3c25a06ec7d06",
+        "bd88eea6471e14396d5affa35feed0f76b2270e1f624ab5e268480dd6ad9841e",
+        "306b72421ac807bd77afdcf241cfb95891123d064ffdadcc8ee86dab86eb0b78"
+      ]
+    },
+    {
+      "index": 19,
+      "at": "2026-12-12T19:20:44.960Z",
+      "elapsedMs": 1140721.702245,
+      "ids": [
+        "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+        "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+        "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+        "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+        "041b600f-1a37-47d5-b279-6365635299ac",
+        "bc428f7f-a6fb-438e-b215-f6c99bf08d70",
+        "173b7273-36f6-4fc8-82cd-476382fab54a",
+        "dfee74ad-725d-45e7-83ac-3b23c5c6f7e9"
+      ],
+      "actualLiveWorkers": 8,
+      "paneCount": 2,
+      "visible": true,
+      "budget": "Owned sample drawing target: 30/s · Live instances: 8 · rAF gap p90: 16.7 ms · Drawing calls p90: 0.1 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS.",
+      "simulationElapsedSeconds": [
+        1140.1378999996605,
+        1140.1377999996603,
+        1140.1711999996603,
+        1140.1877999996602,
+        1140.1546999996604,
+        1140.1546999996604,
+        1140.1878999996602,
+        1140.3210999996602
+      ],
+      "stateSha256": [
+        "f934d250fa1374cbdffeb52a5e8574b2f170ce7589b407e6eb70b3f9dd5af868",
+        "74128c60b6efdde154f52969dc43940061d6acb44a98d5a82ad985308df500d6",
+        "2a8acbe51dc30240f8c7068f2577213dde738b70c34a93ed587244e57e5f5db5",
+        "0e77b6ac7f89a652439cbed124bac84e0efbc9908059a6fed2dc3763da80bb23",
+        "06f293c6c27534213e713bd624a24bf6473e07b8282030e52505d300aa9867f5",
+        "3931864cea6e24db4684988c071d551ff702e46d268aece4634d7dda53ea2053",
+        "95c004dc2257910277791641b6e38da823c1ce348357a73a27b73162f19a4bd0",
+        "77b4e057c16ae2e99f97115b42ef5c9c1b8899eb63385307166141745208acb9"
+      ]
+    },
+    {
+      "index": 20,
+      "at": "2026-12-12T19:21:44.976Z",
+      "elapsedMs": 1200738.146232,
+      "ids": [
+        "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+        "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+        "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+        "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+        "041b600f-1a37-47d5-b279-6365635299ac",
+        "bc428f7f-a6fb-438e-b215-f6c99bf08d70",
+        "173b7273-36f6-4fc8-82cd-476382fab54a",
+        "dfee74ad-725d-45e7-83ac-3b23c5c6f7e9"
+      ],
+      "actualLiveWorkers": 8,
+      "paneCount": 4,
+      "visible": true,
+      "budget": "Owned sample drawing target: 30/s · Live instances: 8 · rAF gap p90: 16.7 ms · Drawing calls p90: 0.1 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS.",
+      "simulationElapsedSeconds": [
+        1200.1688999996172,
+        1200.1352999996172,
+        1200.1687999996172,
+        1200.168799999617,
+        1200.1688999996172,
+        1200.1855999996171,
+        1200.202199999617,
+        1200.3020999996172
+      ],
+      "stateSha256": [
+        "f0c932908c8c3466e19c16f1b94594c7de0200e5a70088c56f568772226156aa",
+        "44733f966e92d1853552027b73b3bdc71646b3c51a24e7af5af91606a0d547d5",
+        "a04ba770e1d0a07353046059380da6e68e12516f67282560d239827ffb351428",
+        "2b358c989a53b6c8422768c355e15fdcd5499d208b5df78958cc31e68dddfff7",
+        "eefba2223e5ca3832ef4409115c58914bf03693005e6f9d584d190d87c30dfba",
+        "f133cffccc9600afc8cf1c0bf2a86bcfd8b0e4a2532c8b67eef6f71ff2e123d8",
+        "159db3b8882fa7391826997d862e5883e65888c046aad39d0bde1ba1b60ac6c1",
+        "5e7fa74989166a53e1cf86c06eff2cc73e8a53f00385722222fda8f6c4c2f9f0"
+      ]
+    },
+    {
+      "index": 21,
+      "at": "2026-12-12T19:22:45.056Z",
+      "elapsedMs": 1260817.923948,
+      "ids": [
+        "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+        "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+        "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+        "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+        "041b600f-1a37-47d5-b279-6365635299ac",
+        "bc428f7f-a6fb-438e-b215-f6c99bf08d70",
+        "173b7273-36f6-4fc8-82cd-476382fab54a",
+        "dfee74ad-725d-45e7-83ac-3b23c5c6f7e9"
+      ],
+      "actualLiveWorkers": 8,
+      "paneCount": 2,
+      "visible": true,
+      "budget": "Owned sample drawing target: 30/s · Live instances: 8 · rAF gap p90: 16.7 ms · Drawing calls p90: 0.1 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS.",
+      "simulationElapsedSeconds": [
+        1260.216399999574,
+        1260.232899999574,
+        1260.2662999995741,
+        1260.2663999995739,
+        1260.266499999574,
+        1260.283199999574,
+        1260.2664999995739,
+        1260.4162999995738
+      ],
+      "stateSha256": [
+        "dfca68f34a7dae45a329fb82d2bf4bea5172dc69cf9fe24648d8120b215d2f15",
+        "c0ebedc00e1d36ca970c8693a858f578a96eede49f5581c8ea0721149e822f5c",
+        "45e2aa4961b430231271d018166efcb98ef5aeb11a1882d1abfb27bc8ae8b1d1",
+        "871b573e2543ce50d087450cfc40c8bd10c5d68fa746d8ef1b2a8030311da48d",
+        "78f060449050d8daee992c787f34b8d36520a48b3d82b877230a8e6f4bdafde8",
+        "386e4a6dc93ea06c86fc91fff0ffea69cb3c1c5129cace00ce6b85349f1b1488",
+        "2aa21c2c0080b57f9c377a8ca07e20cf74db6828077a87160de039a23d485774",
+        "317405100950fb37b3443ce51b46ef79f05b4fbc45fd183041caa503e7a29e76"
+      ]
+    },
+    {
+      "index": 22,
+      "at": "2026-12-12T19:23:45.055Z",
+      "elapsedMs": 1320817.508673,
+      "ids": [
+        "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+        "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+        "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+        "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+        "041b600f-1a37-47d5-b279-6365635299ac",
+        "bc428f7f-a6fb-438e-b215-f6c99bf08d70",
+        "173b7273-36f6-4fc8-82cd-476382fab54a",
+        "dfee74ad-725d-45e7-83ac-3b23c5c6f7e9"
+      ],
+      "actualLiveWorkers": 8,
+      "paneCount": 4,
+      "visible": true,
+      "budget": "Owned sample drawing target: 30/s · Live instances: 8 · rAF gap p90: 16.7 ms · Drawing calls p90: 0.1 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS.",
+      "simulationElapsedSeconds": [
+        1320.1806999995288,
+        1320.1804999995288,
+        1320.2138999995286,
+        1320.2139999995286,
+        1320.1641999995286,
+        1320.2140999995288,
+        1320.2473999995286,
+        1320.3804999995284
+      ],
+      "stateSha256": [
+        "b4588a25de55f54a44351ba24340189d10eccccaaa2db30a7c4fdf702ffa911e",
+        "f9e605f2641536a372b65adb403e0dbf7a0d6792bb5548365ce3e17e381eb323",
+        "6b68840dfe3dcd202e61226b7d20427dba583eaeffda1ddc1be6f3e6150464c3",
+        "75e3cafde5a873ed99b651317381fd44a61dc865806e8c7c322029b64feb8430",
+        "e581dd728811a135f9a38be8cd4b6a42372ff76e8740cd1db6bfcab9cb9843f8",
+        "a0cb05a05f3db6d8306efecbd447e0c3910f7bf3fe89b709379f3f30a5384956",
+        "34d46dddcf3337070791783d00e746a9425c2c7aa4c4eb0bee6896d59b6a5d47",
+        "6bb16e202b3ebe9931dd94eb61671141770a4bf6a85e6f0aca643f8ce3bdee14"
+      ]
+    },
+    {
+      "index": 23,
+      "at": "2026-12-12T19:24:44.953Z",
+      "elapsedMs": 1380715.264523,
+      "ids": [
+        "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+        "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+        "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+        "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+        "041b600f-1a37-47d5-b279-6365635299ac",
+        "bc428f7f-a6fb-438e-b215-f6c99bf08d70",
+        "173b7273-36f6-4fc8-82cd-476382fab54a",
+        "dfee74ad-725d-45e7-83ac-3b23c5c6f7e9"
+      ],
+      "actualLiveWorkers": 8,
+      "paneCount": 2,
+      "visible": true,
+      "budget": "Owned sample drawing target: 30/s · Live instances: 8 · rAF gap p90: 16.7 ms · Drawing calls p90: 0.2 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS.",
+      "simulationElapsedSeconds": [
+        1380.1115999994863,
+        1380.1114999994866,
+        1380.1614999994865,
+        1380.1615999994863,
+        1380.1116999994865,
+        1380.1616999994865,
+        1380.1115999994865,
+        1380.3114999994862
+      ],
+      "stateSha256": [
+        "299545d02ca03c8afae29ceb3d8033cefe8237823db11e29a532563ccc0f317b",
+        "35c3bb024fa9c91f74949162fd3d2897cf4742d6586f396ca40a390245e84b06",
+        "d036fc8bda0d2230fa4a5af1eb112b5b83c64c54d3016a6ac370819688fb1f2d",
+        "6f7b7927ade36d4c2178513730fb31dabf633e6dfcbe379c34e4c59d776bc23e",
+        "d20944329d49ed6dee12ab1075938149d89fdae85b8637a1587c92405196d5fa",
+        "fe7e3a92b3a4d33d97c957394635dcbc05e58cadcf2800c83c7e8730163bd58c",
+        "61f53cd4b2c0c21479cb53dafdd070cd0bd89f5464f3f7df21f7e5363f9eeff8",
+        "4bf1fa941472d0c0a45018a3fe99079a3d71adb7d58d5463ff923f3c3145ba45"
+      ]
+    },
+    {
+      "index": 24,
+      "at": "2026-12-12T19:25:45.033Z",
+      "elapsedMs": 1440795.125344,
+      "ids": [
+        "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+        "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+        "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+        "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+        "041b600f-1a37-47d5-b279-6365635299ac",
+        "bc428f7f-a6fb-438e-b215-f6c99bf08d70",
+        "173b7273-36f6-4fc8-82cd-476382fab54a",
+        "dfee74ad-725d-45e7-83ac-3b23c5c6f7e9"
+      ],
+      "actualLiveWorkers": 8,
+      "paneCount": 4,
+      "visible": true,
+      "budget": "Owned sample drawing target: 30/s · Live instances: 8 · rAF gap p90: 16.7 ms · Drawing calls p90: 0.1 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS.",
+      "simulationElapsedSeconds": [
+        1440.1257999994418,
+        1440.1256999994418,
+        1440.1757999994418,
+        1440.1424999994417,
+        1440.0926999994417,
+        1440.1592999994418,
+        1440.2091999994418,
+        1440.3757999994414
+      ],
+      "stateSha256": [
+        "8b55e71b24219db6e65be06ad162df43885ad1ce1c2e16be50396297eb13b968",
+        "e4fc0423132162751333a1c251799d6773f843b26319266e558c7e934faacf29",
+        "fbaa69a35fc50428e4009b1b0d97d54681b6b532184d3373ac3ddc2180eddeb8",
+        "78bda2da9f6a1da46d3f473ec31dab29e3a3591149adb58cba0d6a632b8dfd41",
+        "e304010df1b28830c02216d35746c599d7639d487e68392d8da76cf03581a710",
+        "bc78fd73750f3e8a1ca327c0ee74b6fc62495c30cc1289ddbbb9fa328c6dff1b",
+        "49714a7e3404b3b43ed36eaa4db1531ec49521e4adf6a9ca76f138b2f3b64973",
+        "96aba3a2360a056bec1fbcfec323db45ec7b18405c34ce862644eafca14d74b8"
+      ]
+    },
+    {
+      "index": 25,
+      "at": "2026-12-12T19:26:45.179Z",
+      "elapsedMs": 1500941.1173399999,
+      "ids": [
+        "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+        "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+        "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+        "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+        "041b600f-1a37-47d5-b279-6365635299ac",
+        "bc428f7f-a6fb-438e-b215-f6c99bf08d70",
+        "173b7273-36f6-4fc8-82cd-476382fab54a",
+        "dfee74ad-725d-45e7-83ac-3b23c5c6f7e9"
+      ],
+      "actualLiveWorkers": 8,
+      "paneCount": 2,
+      "visible": true,
+      "budget": "Owned sample drawing target: 30/s · Live instances: 8 · rAF gap p90: 16.7 ms · Drawing calls p90: 0.2 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS.",
+      "simulationElapsedSeconds": [
+        1500.1234999993985,
+        1500.0900999993987,
+        1500.2067999993985,
+        1500.3067999993987,
+        1500.2402999993985,
+        1500.2568999993987,
+        1500.2400999993988,
+        1500.4232999993985
+      ],
+      "stateSha256": [
+        "d844f9def253fc0cfae424060bed9f7e011db92b9c5ea198a1f89c63aa384210",
+        "5c12c5db2bf5b302522b27422c0e7957541a222b5eae668a3f8360c86ec0ae9b",
+        "0c55c7e912b11cfa704ba4e7f0175eff13294f6b5af479397a2f02dc0127f7fd",
+        "7933d1091104089fe92a66985a171c9d8ee861d554af8802741d88347f6dc36d",
+        "6be583c05c7e3773da2d00170f80d969b231779ce3292ee73ed8cb1b4b762d61",
+        "0a9be2fd77bcd88b4f0282bc7d16a765578aa57dbb66e33b3d914b2912161815",
+        "0da44c6e88cfbd81f761f51e89706dc118b391efda1c7ba4deff76c72bdfe190",
+        "964693f9179addd5a1faef4d74be9bf9c3665d0b532cf45fc884a3bef4e66a27"
+      ]
+    },
+    {
+      "index": 26,
+      "at": "2026-12-12T19:27:44.962Z",
+      "elapsedMs": 1560723.613691,
+      "ids": [
+        "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+        "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+        "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+        "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+        "041b600f-1a37-47d5-b279-6365635299ac",
+        "bc428f7f-a6fb-438e-b215-f6c99bf08d70",
+        "173b7273-36f6-4fc8-82cd-476382fab54a",
+        "dfee74ad-725d-45e7-83ac-3b23c5c6f7e9"
+      ],
+      "actualLiveWorkers": 8,
+      "paneCount": 4,
+      "visible": true,
+      "budget": "Owned sample drawing target: 30/s · Live instances: 8 · rAF gap p90: 16.7 ms · Drawing calls p90: 0.1 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS.",
+      "simulationElapsedSeconds": [
+        1560.0210999993553,
+        1560.0542999993552,
+        1560.0542999993554,
+        1560.0709999993553,
+        1560.0045999993552,
+        1560.0544999993554,
+        1560.0376999993555,
+        1560.2208999993554
+      ],
+      "stateSha256": [
+        "b920dc5e3d3d33eb2787aab187051b2d9de8ffe837fa16b7cfd2f724719dd723",
+        "5e608ce87d1899f5ce5e91105e1e498ff76159163769b2beb3040b8df771a494",
+        "267c176189b5694a4c5c440af31cc984821d0e68e7312d26aa6293834d585f42",
+        "799c894d6fd9c547151d66ba8ffb1a912a7a8df1490cfb40f50031da28e5798f",
+        "5637d8ce86879aa9a09c56b8c55c6438b42571e5af45ca8fe1d1a27d499c5769",
+        "abf09efd15d978c555f1a284b72c62a173ee3c2e59cdc8c60ca3297ee0d55261",
+        "12cfdb44e5a32a41c06c65760d1d0522aa5dc7552afe10d9d168c74820bd51ae",
+        "a84e696bd5c5380186a83239711c0be6fbe07f10558d61afeb2567885e2c4d0a"
+      ]
+    },
+    {
+      "index": 27,
+      "at": "2026-12-12T19:28:44.974Z",
+      "elapsedMs": 1620736.450789,
+      "ids": [
+        "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+        "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+        "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+        "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+        "041b600f-1a37-47d5-b279-6365635299ac",
+        "bc428f7f-a6fb-438e-b215-f6c99bf08d70",
+        "173b7273-36f6-4fc8-82cd-476382fab54a",
+        "dfee74ad-725d-45e7-83ac-3b23c5c6f7e9"
+      ],
+      "actualLiveWorkers": 8,
+      "paneCount": 2,
+      "visible": true,
+      "budget": "Owned sample drawing target: 30/s · Live instances: 8 · rAF gap p90: 16.7 ms · Drawing calls p90: 0.3 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS.",
+      "simulationElapsedSeconds": [
+        1620.0186999993132,
+        1620.0351999993131,
+        1620.085299999313,
+        1620.051899999313,
+        1619.985499999313,
+        1620.035399999313,
+        1620.0685999993132,
+        1620.235099999313
+      ],
+      "stateSha256": [
+        "66b3ad74255dce45fd1c85d0ccd3b80e5fd7268ff60ecb50f4a17036ca5fd593",
+        "f39d9190c790dcf65aa2561d84625508a3a65243df79c09639c3c80750e770e0",
+        "c1957233c744d448e9a80c523e07d28e292a40ed9da862ce0355a7e12a256927",
+        "74d5a698964a59ad1a5b8c2218283d3e5dcf95d1431ee650b3c8e46da2c761e6",
+        "6e5e012cc2930ee5dcf02f19640c124e8385cbc3a3d3abf21d5758cc8e994568",
+        "0b853711327ef6c70cd2edc72f7a11b684f75aab71e42b3b542c400d533fecba",
+        "e36987f8550974e0df8c3d20007591cf5f361a7ef8649c4cbd6a9f161b8b0b63",
+        "e9bf9365b59d056a0aeb2a045bce3a0fbb0e7eeacb8fe40196ab946cd9601dec"
+      ]
+    },
+    {
+      "index": 28,
+      "at": "2026-12-12T19:29:44.989Z",
+      "elapsedMs": 1680750.969793,
+      "ids": [
+        "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+        "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+        "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+        "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+        "041b600f-1a37-47d5-b279-6365635299ac",
+        "bc428f7f-a6fb-438e-b215-f6c99bf08d70",
+        "173b7273-36f6-4fc8-82cd-476382fab54a",
+        "dfee74ad-725d-45e7-83ac-3b23c5c6f7e9"
+      ],
+      "actualLiveWorkers": 8,
+      "paneCount": 4,
+      "visible": true,
+      "budget": "Owned sample drawing target: 30/s · Live instances: 8 · rAF gap p90: 16.7 ms · Drawing calls p90: 0.1 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS.",
+      "simulationElapsedSeconds": [
+        1680.04949999927,
+        1680.06599999927,
+        1680.1160999992699,
+        1680.0827999992698,
+        1680.03289999927,
+        1680.0328999992703,
+        1680.06619999927,
+        1680.23269999927
+      ],
+      "stateSha256": [
+        "95ba5fd33df8aafc8be6437b2d2a3e61bd37ba4c5c0d14870bf65e93438b3046",
+        "e43d2a4df054c422d9e40c41787af9cf28e02a4651adb8149d47073801aaac2c",
+        "d92622faa87066571c7bd295536e623ee891c6880d18d23b050d2dff5111b7aa",
+        "98d6b3efe07e13ac544a1a8c830d92ba7a429c82119173ad76c07f9d3a0051fc",
+        "95c450a8cfce634a7d32f68a1b273fb6cc6e57027fb638b5d732f445b5853f5d",
+        "767dd56981585cba4e3ebfdcc86a9fc4d37e0e7b884cbcc121b319ddb73aad72",
+        "a20535746696a6464db19ea1b329f01cba6c8994c8ebae108dc4f3ca695dd9f7",
+        "ca3ad6af2ce7ae889668e35dafd0022c357d910e3df5f2ea20128fc82a3ba498"
+      ]
+    },
+    {
+      "index": 29,
+      "at": "2026-12-12T19:30:45.004Z",
+      "elapsedMs": 1740765.848086,
+      "ids": [
+        "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+        "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+        "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+        "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+        "041b600f-1a37-47d5-b279-6365635299ac",
+        "bc428f7f-a6fb-438e-b215-f6c99bf08d70",
+        "173b7273-36f6-4fc8-82cd-476382fab54a",
+        "dfee74ad-725d-45e7-83ac-3b23c5c6f7e9"
+      ],
+      "actualLiveWorkers": 8,
+      "paneCount": 2,
+      "visible": true,
+      "budget": "Owned sample drawing target: 30/s · Live instances: 8 · rAF gap p90: 16.7 ms · Drawing calls p90: 0.1 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS.",
+      "simulationElapsedSeconds": [
+        1740.0303999992277,
+        1740.046899999228,
+        1740.0803999992277,
+        1740.0969999992276,
+        1740.0305999992277,
+        1740.0471999992278,
+        1740.0470999992278,
+        1740.2302999992276
+      ],
+      "stateSha256": [
+        "c6fbddc25854486e5559abc5a79ff07c56eaa80f6b2f8930ecdabec0a87da094",
+        "269ffbf4345aa524c0eeaf95db059369cd96a69e8dd509e84831d7b05d1b5c41",
+        "5211cc315508fed34306f89c8706a2130949ab7c023c667938294895e1a5215b",
+        "feff0e892e5a3895019d3591bd65d1a22217125f211cd78d3ff76dbf717005cf",
+        "7c4ab04d57e1010af16b4259bfa390eb168c9d81a3e1b1c90527c33af2ab4df8",
+        "7abacc55363dfb92e5bd55bdd8dd6a45f526efb083ec93b467a127420d7b4459",
+        "3f688a5d3a2200afeb4244f341c56293e6361f6296c7d59540f690ee678ab932",
+        "10d8c7d529c8b8183c714ccd767ceb2bb3530481de519d77ba33156d57eb4a53"
+      ]
+    },
+    {
+      "index": 30,
+      "at": "2026-12-12T19:31:44.953Z",
+      "elapsedMs": 1800715.554082,
+      "ids": [
+        "0663ab19-0f0e-4190-89c3-c85f671f6be9",
+        "acf5a9d5-6e41-4396-a671-798bb7c54e1e",
+        "d2f0e40b-1705-4461-93e5-4ffd10dcb1d6",
+        "cf3ff259-f6e9-4a3c-b70a-9f8772dfa168",
+        "041b600f-1a37-47d5-b279-6365635299ac",
+        "bc428f7f-a6fb-438e-b215-f6c99bf08d70",
+        "173b7273-36f6-4fc8-82cd-476382fab54a",
+        "dfee74ad-725d-45e7-83ac-3b23c5c6f7e9"
+      ],
+      "actualLiveWorkers": 8,
+      "paneCount": 4,
+      "visible": true,
+      "budget": "Owned sample drawing target: 30/s · Live instances: 8 · rAF gap p90: 16.7 ms · Drawing calls p90: 0.1 ms. Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS.",
+      "simulationElapsedSeconds": [
+        1800.0446999991832,
+        1800.0111999991832,
+        1800.0612999991831,
+        1800.0778999991833,
+        1800.0114999991831,
+        1800.0114999991833,
+        1800.0446999991832,
+        1800.177899999183
+      ],
+      "stateSha256": [
+        "f5ef8be86c9bb744cb1293ca87778cb8a4c3da8079845d3d6771d8642307cca7",
+        "5092087bf1483b24f85309ec4e00d7b7561eaec2cf603d6ead2c9e65290e8f47",
+        "90833c569fc11bd5aa3ab9c9ea36a38f6ec7ba6823b374c34ed66ec78ed2fbb9",
+        "6e3490c03a7a83fd3bc19294b1f785fad62bae5fc4abac51aa0325b2af6d2559",
+        "bed6ef9872498cb5fc668ad0a0074b3ef5e0951a1d165e233d4fdf266f0b25c5",
+        "c93e3f727124c10771c4ae8e308cdb32890237c80bc515f9dfec6c2327120380",
+        "159deeef8a90c40d2290f32efc73196f3e05123dc1f0fd34bd86d5883ac78cdd",
+        "30333ebbeab86ab3046b85690b133fcd89b7ef12c6e7917b203d71ea75d83b48"
+      ]
+    }
+  ],
+  "pageErrors": [],
+  "browserConsoleErrors": [],
+  "offOriginRequests": [],
+  "failedWorkerClosures": [],
+  "metrics": {
+    "processRamBytes": null,
+    "rendererRamBytes": null,
+    "totalDeviceRamBytes": null,
+    "cpuUsagePercent": null,
+    "gpuUsagePercent": null,
+    "whyUnavailable": "This harness does not have verified OS-process attribution or system resource sampling; no inferred or fabricated values. WASM linear-memory bytes are not RAM."
+  },
+  "origin": "http://127.0.0.1:40635",
+  "browser": {
+    "engine": "chromium",
+    "version": "151.0.7922.34"
+  },
+  "hints": {
+    "deviceMemory": 8,
+    "hardwareConcurrency": 9,
+    "visible": true
+  },
+  "observedRecommendation": 4,
+  "assertions": 2014,
+  "stressStatus": "passed",
+  "soakStarted": "2026-12-12T19:01:44.238Z",
+  "soakStatus": "passed",
+  "soakElapsedMs": 1800715.554082,
+  "finished": "2026-12-12T19:31:45.275Z"
+}
