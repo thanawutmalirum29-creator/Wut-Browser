@@ -5,6 +5,12 @@ on:
     branches: ['**']
   pull_request:
   workflow_dispatch:
+    inputs:
+      real_game_smoke:
+        description: 'Open one official Wolvesville page for visual review; no login or gameplay'
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -71,6 +77,8 @@ jobs:
         run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
       - name: Run controlled local WebView tests
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          WUT_REAL_GAME_SMOKE: ${{ github.event_name == 'workflow_dispatch' && inputs.real_game_smoke && '1' || '0' }}
         with:
           api-level: 35
           target: google_apis
