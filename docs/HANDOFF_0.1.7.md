@@ -38,3 +38,8 @@ Local Network E2E passed at 64/24 kbit/s with 400 ms minimum RTT, 927 ms sampled
 
 - Android lint caught the API 28 executor call inside the host setup. Switched to ContextCompat's main executor. The API 33+ service requirement and device checks remain. Rebuilt both APKs and ran the unit targets with lintDebug (0 errors, 67 warnings, 1 hint).
 - electron-builder created the x64 AppImage and Debian package. After packaging finished, both extracted executables launched under Xvfb and passed the isolation smoke on Debian 13. These are development builds, without a production update signature or system-wide installation.
+
+## Checkpoint 7 · Docker
+
+- Fixed BuildKit creating non-traversable 0444 directories. Chromium needed its user namespace probe and the zygote's chroot inside the new namespace. Retained zero container capabilities, a read-only root, no-new-privileges, the syscall profile, non-root user and Chromium sandbox. Privileged mode is unnecessary.
+- Rootless Docker 29.9.2 passed preflight and the isolated container smoke (automatic registration, health, persistent identity, restarts before/after disable and explicit enable) on image `sha256:340da59e7071f9d79505cd151fc972369eeb5604dbb809181048371e3f3003fa`. Compose config passed. This executor required a temporary BuildKit secret mount for the npm proxy CA. No trust root or key was added to the distributed files.

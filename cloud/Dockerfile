@@ -19,6 +19,9 @@ COPY --chmod=0444 desktop/package.json desktop/package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund \
     && install -d -o node -g node -m 0700 /var/lib/wut
 COPY --from=host-files / ./
+# BuildKit also applies the staging mode to newly created directories.
+# Keep source files read-only and let the unprivileged host traverse them.
+RUN chmod 0555 deploy supervisor host host/vendor
 ENV HOME=/tmp NODE_ENV=production
 USER node
 VOLUME ["/var/lib/wut"]
