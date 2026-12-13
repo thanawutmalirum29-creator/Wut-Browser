@@ -1,0 +1,38 @@
+name: Inspect 0.1.7 signed upgrade evidence
+on:
+  push:
+    branches: ['fix/signed-upgrade-0.1.7']
+    paths: ['.github/workflows/inspect-signed-upgrade.yml']
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Extract only UI and certificate reports from the original release attempt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16678897984/zip > gate.zip
+          echo '571d3bbe37814852939054a5d0aec16e0b77f70e4747c9e7e7dd2a79825164ce  gate.zip' | sha256sum --check
+          mkdir reports
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          files = {"failure.xml", "failure.png", "last-observed.xml", "version-and-signer-continuity.json",
+                   "signed-upgrade.json", "apk-signature.txt", "SHA256SUMS"}
+          with ZipFile("gate.zip") as z:
+              for name in z.namelist():
+                  if name.startswith(("evidence/signed-upgrade/", "distribution/")) and Path(name).name in files:
+                      (Path("reports") / Path(name).name).write_bytes(z.read(name))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: upgrade-diagnostics
+          path: reports/
+          if-no-files-found: error
+          retention-days: 3
