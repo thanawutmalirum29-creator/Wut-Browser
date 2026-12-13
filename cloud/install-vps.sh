@@ -15,7 +15,8 @@ serve() {
   source "$STATE/settings.sh"
   cd "$ROOT"
   rm -f "$STATE/connection.txt"
-  local tunnel_pid="" server_pid="" url="" page="" host="" i
+  tunnel_pid="" server_pid="" url="" page="" host=""
+  local i
   cleanup() {
     rm -f "$STATE/connection.txt"
     [[ -z "$server_pid" ]] || kill "$server_pid" 2>/dev/null || :
@@ -72,7 +73,8 @@ serve() {
     wait -n "$server_pid" "$tunnel_pid" || :
     die "Server or Tunnel stopped"
   else
-    wait "$server_pid"
+    wait "$server_pid" || :
+    die "Wut server stopped"
   fi
 }
 
