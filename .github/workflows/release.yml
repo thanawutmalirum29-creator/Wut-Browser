@@ -1,9 +1,6 @@
 name: Signed Android release
 
 on:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/release.yml']
   # The approved preview merge opts in via an exact version marker. A PR,
   # failed run, unrelated push or newer main must never request signing.
   workflow_run:
@@ -38,10 +35,6 @@ jobs:
     if: >-
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'push' &&
-       github.repository == 'thanawutmalirum29-creator/Wut-Browser' &&
-       github.event.before == 'db081b5fa7c8ac419d26e820cc03ce01991bdfa3' &&
-       startsWith(github.event.head_commit.message, '[preview-0.1.5-once] Publish the merged Android build with cloud smoke evidence')) ||
       (github.event.workflow_run.event == 'push' &&
        github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.head_repository.full_name == github.repository &&
@@ -54,8 +47,8 @@ jobs:
     steps:
       - name: Validate tag input
         env:
-          RELEASE_TAG: ${{ github.event_name != 'workflow_dispatch' && 'v0.1.5' || inputs.tag }}
-          IS_PRERELEASE: ${{ github.event_name != 'workflow_dispatch' || inputs.prerelease }}
+          RELEASE_TAG: ${{ github.event_name == 'workflow_run' && 'v0.1.5' || inputs.tag }}
+          IS_PRERELEASE: ${{ github.event_name == 'workflow_run' || inputs.prerelease }}
         run: |
           test "$RELEASE_TAG" = v0.1.5 || { echo 'This reviewed release gate is scoped to v0.1.5/code 6.'; exit 1; }
           test "$IS_PRERELEASE" = true || { echo 'v0.1.5 remains a preview; stable-release validation is not complete.'; exit 1; }
@@ -66,19 +59,10 @@ jobs:
       - name: Require exact main and a new tag
         run: |
           bash scripts/check-release-source.sh
-          source="$GITHUB_SHA"
-          if [[ "$GITHUB_EVENT_NAME" = push ]]; then
-            source=db081b5fa7c8ac419d26e820cc03ce01991bdfa3
-            test "$(git rev-parse HEAD^)" = "$source"
-            # Only the publishing procedure may differ from the already merged source.
-            git diff --exit-code "$source" HEAD -- . ':!.github/workflows/release.yml' ':!scripts/verify-release-evidence.py'
-            git worktree add --detach "$RUNNER_TEMP/preview-source" "$source"
-          fi
-          printf 'RELEASE_SOURCE_SHA=%s\n' "$source" >> "$GITHUB_ENV"
+          printf 'RELEASE_SOURCE_SHA=%s\n' "$GITHUB_SHA" >> "$GITHUB_ENV"
       - name: Restore executable permissions after browser upload
         run: chmod +x gradlew scripts/*.sh
       - name: Require full device and source-migration evidence for the exact release source
-        if: github.event_name != 'push'
         env:
           GH_TOKEN: ${{ github.token }}
           EVIDENCE_RUN_ID: ${{ github.event.workflow_run.id || inputs.evidence_run_id }}
@@ -86,6 +70,10 @@ jobs:
           python3 scripts/verify-release-evidence.py \
             --run-id "$EVIDENCE_RUN_ID" --source-sha "$RELEASE_SOURCE_SHA" \
             --download-dir "$RUNNER_TEMP/wut-release-ci" --output distribution/ci-evidence.json
+      - name: Preserve controlled device reports beyond CI artifact retention
+        run: |
+          cd "$RUNNER_TEMP/wut-release-ci"
+          zip -rq "$GITHUB_WORKSPACE/distribution/controlled-device-evidence.zip" .
       - name: Download the published production baseline
         env:
           GH_TOKEN: ${{ github.token }}
@@ -129,7 +117,7 @@ jobs:
           WUT_KEYSTORE_PASSWORD: ${{ secrets.WUT_KEYSTORE_PASSWORD }}
           WUT_KEY_ALIAS: ${{ secrets.WUT_KEY_ALIAS }}
           WUT_KEY_PASSWORD: ${{ secrets.WUT_KEY_PASSWORD }}
-          RELEASE_TAG: ${{ github.event_name != 'workflow_dispatch' && 'v0.1.5' || inputs.tag }}
+          RELEASE_TAG: ${{ github.event_name == 'workflow_run' && 'v0.1.5' || inputs.tag }}
         run: |
           ./gradlew --no-daemon --console=plain :core:test :app:testDebugUnitTest :app:lintRelease :app:assembleRelease
           mkdir -p distribution
@@ -146,21 +134,6 @@ jobs:
       - name: Remove temporary signing material
         if: always()
         run: rm -f "$RUNNER_TEMP/wut-release.keystore"
-      - name: Verify the merged v0.1.5 device, migration and five cloud smoke reports before publication
-        if: github.event_name == 'push'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          while [[ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/49078194854" --jq .status)" = in_progress ]]; do
-            sleep 15
-          done
-          python3 scripts/verify-release-evidence.py --run-id 49078194854 \
-            --source-sha "$RELEASE_SOURCE_SHA" --preview-015-checkout "$RUNNER_TEMP/preview-source" \
-            --download-dir "$RUNNER_TEMP/wut-release-ci" --output distribution/ci-evidence.json
-      - name: Preserve controlled device reports beyond CI artifact retention
-        run: |
-          cd "$RUNNER_TEMP/wut-release-ci"
-          zip -rq "$GITHUB_WORKSPACE/distribution/controlled-device-evidence.zip" .
       - name: Enable KVM for the production signed upgrade gate
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -245,8 +218,6 @@ jobs:
           evidence += ['', '### Cloud Play measurements on Chromium with owned loopback servers', '',
                        '| Streams | Timed test | Measured seconds | Total decoded frames |',
                        '| --- | --- | --- | --- |']
-          if not ci['cloudEnduranceRequired']:
-              evidence[0:0] = ['**ข้อจำกัดเฉพาะรุ่น 0.1.5** ทดสอบคลาวด์ระยะสั้นที่ 1, 2, 4, 6 และ 8 สตรีม ยังไม่รับรองการเล่นต่อเนื่อง 30, 60 หรือ 120 นาที', '']
           for run in ci['cloudPlay']:
               label = str(run['minutes']) + ' min' if run['minutes'] else 'Smoke'
               frames = sum(item['frames'] for item in run['totals'])
@@ -256,7 +227,7 @@ jobs:
           Path('distribution/RELEASE_NOTES.md').write_text(notes + '\n\n' + '\n'.join(evidence) + '\n')
           PY
           zip -rq distribution/signed-upgrade-evidence.zip evidence/signed-upgrade
-          git archive --format=zip --prefix=wut-cloud-0.1.5/ -o distribution/wut-cloud-0.1.5.zip "$RELEASE_SOURCE_SHA" \
+          git archive --format=zip --prefix=wut-cloud-0.1.5/ -o distribution/wut-cloud-0.1.5.zip HEAD \
             cloud app/src/main/assets/cloud web/public/runtime web/runtime-source/LICENSE
           unzip -tq distribution/wut-cloud-0.1.5.zip
           for path in cloud/auth.mjs cloud/server.mjs cloud/publisher.js cloud/host.mjs app/src/main/assets/cloud/{player,layout}.js; do
@@ -278,8 +249,8 @@ jobs:
       - name: Publish first-party APK and verification evidence
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.event_name != 'workflow_dispatch' && 'v0.1.5' || inputs.tag }}
-          IS_PRERELEASE: ${{ github.event_name != 'workflow_dispatch' || inputs.prerelease }}
+          RELEASE_TAG: ${{ github.event_name == 'workflow_run' && 'v0.1.5' || inputs.tag }}
+          IS_PRERELEASE: ${{ github.event_name == 'workflow_run' || inputs.prerelease }}
         run: |
           bash scripts/check-release-source.sh
           (cd distribution && sha256sum -c SHA256SUMS)
