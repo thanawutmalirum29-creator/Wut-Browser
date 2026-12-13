@@ -28,22 +28,22 @@ function tileLayout(weights, preset, columns, landscape) {
   })
 }
 
-const heights = [240, 360, 480, 720, 1080]
+const heights = [144, 240, 360, 480, 720, 1080]
 const rates = [10, 15, 20, 30, 60]
 function targetQuality(s, focused, hidden) {
   const { mode, height, fps } = s.preferences
-  const presets = { battery: [360, 15], balanced: [480, 20], performance: [1080, 60], auto: [720, 30] }
+  const presets = { battery: [144, 10], balanced: [480, 20], performance: [1080, 60], auto: [720, 30] }
   let [h, f] = presets[mode]
   if (mode === 'auto' && !focused) {
     const edge = Math.min(s.tile.clientHeight, s.tile.clientWidth * 9 / 16)
-    h = edge <= 240 ? 240 : edge <= 360 ? 360 : 480
+    h = edge <= 144 ? 144 : edge <= 240 ? 240 : edge <= 360 ? 360 : 480
     f = edge <= 240 ? 10 : 15
   }
   const level = mode === 'auto' ? s.pressure : 0
   const down = (values, value) => values[Math.max(0, values.indexOf(value) - level)]
-  h = hidden ? 240 : down(heights, Math.min(s.maxHeight, height || h))
+  h = hidden ? 144 : down(heights, Math.min(s.maxHeight, height || h))
   f = hidden ? 10 : down(rates, Math.min(s.maxFps, fps || f))
-  const budget = [320000, 650000, 1300000, 3000000, 6000000][heights.indexOf(h)]
+  const budget = [180000, 320000, 650000, 1300000, 3000000, 6000000][heights.indexOf(h)]
   return { type: 'quality', height: h, fps: f,
     bitrate: Math.round(budget * Math.sqrt(f / 30) * (focused ? 1 : 0.8) * s.bandwidth) }
 }
@@ -72,7 +72,7 @@ function observeStream(s, report) {
   if (stressed) {
     s.healthy = 0
     s.bandwidth = Math.max(0.4, s.bandwidth * 0.75)
-    s.pressure = Math.min(3, s.pressure + 1)
+    s.pressure = Math.min(4, s.pressure + 1)
   } else if (decoded > 0 && ++s.healthy >= 8) {
     s.healthy = 0
     s.pressure = Math.max(0, s.pressure - 1)

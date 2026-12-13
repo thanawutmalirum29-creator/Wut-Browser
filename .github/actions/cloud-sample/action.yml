@@ -1,0 +1,34 @@
+name: Cloud Play measurement
+description: Measure concurrent WebRTC decoding on isolated loopback servers
+inputs:
+  streams:
+    description: Simultaneous games
+    required: true
+  minutes:
+    description: Continuous duration, zero selects a short smoke run
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '24'
+        cache: npm
+        cache-dependency-path: cloud/package-lock.json
+    - shell: bash
+      run: npm --prefix cloud ci --ignore-scripts
+    - shell: bash
+      env:
+        WUT_CHROMIUM: /usr/bin/google-chrome
+        WUT_TEST_NO_SANDBOX: '1'
+        STREAMS: ${{ inputs.streams }}
+        MINUTES: ${{ inputs.minutes }}
+      run: |
+        node cloud/test/multiscreen.mjs --streams "$STREAMS" --minutes "$MINUTES" > "streams-$STREAMS-$MINUTES.json"
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: cloud-streams-${{ inputs.streams }}-${{ inputs.minutes }}-${{ github.run_attempt }}
+        path: streams-${{ inputs.streams }}-${{ inputs.minutes }}.json
+        if-no-files-found: error
+        retention-days: 30

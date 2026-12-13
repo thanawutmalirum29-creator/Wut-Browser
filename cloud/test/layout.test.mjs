@@ -45,14 +45,16 @@ test('focus, audio-independent video modes, manual and server caps', () => {
   assert.equal(targetQuality(s, false, false).height, 360)
   assert.equal(targetQuality(s, true, true).fps, 10)
   s.preferences.mode = 'battery'
-  assert.equal(targetQuality(s, true, false).fps, 15)
+  assert.equal(targetQuality(s, true, false).fps, 10)
+  assert.equal(targetQuality(s, true, false).height, 144)
+  assert.equal(targetQuality(s, false, true).height, 144)
   s.preferences.mode = 'balanced'
   assert.equal(targetQuality(s, true, false).fps, 20)
   s.preferences.mode = 'performance'
   assert.equal(targetQuality(s, true, false).height, 720)
   s.maxHeight = 1080
   s.maxFps = 60
-  for (const height of [240, 360, 480, 720, 1080]) {
+  for (const height of [144, 240, 360, 480, 720, 1080]) {
     for (const fps of [10, 15, 20, 30, 60]) {
       s.preferences = { mode: 'performance', height, fps }
       const q = targetQuality(s, true, false)

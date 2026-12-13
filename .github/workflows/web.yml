@@ -305,7 +305,7 @@ jobs:
           case "${{ matrix.engine }}" in
             webkit) LD_LIBRARY_PATH="$RELAY_LIB" bash tests/loopback-turn.sh node tests/cloud-play.mjs webkit --stream ;;
             chromium) node tests/cloud-play.mjs chromium --stream ;;
-            firefox) node tests/cloud-play.mjs firefox ;;
+            firefox) node tests/cloud-play.mjs firefox --stream ;;
           esac
       - name: Bind results to the exact launcher, receiver and host
         if: always()

@@ -7,12 +7,13 @@ import re
 import subprocess
 from pathlib import Path
 from xml.etree import ElementTree as ET
+from android_versions import BASELINE_SOURCE, BASELINE_CODE, BASELINE_VERSION, CODE, VERSION, NEXT_CODE, SEQUENCE, SHARDS
+from cloud_evidence import validate_cloud, workloads
 from profile_evidence import INDEPENDENT_CASES, OPERATION_CASES, validate_operations, validate_profiles, validate_popup, validate_profile_ui
 from gaming_evidence import validate_gaming, validate_adaptive
 
 
 REPOSITORY = "thanawutmalirum29-creator/Wut-Browser"
-BASELINE_SOURCE = "f878fd6e770963c336ff9739f97ca1493b086d7b"
 NETWORK_CASES = {
     "systemAndManualProxyUseRealTlsAndKeepTheExistingDocument": "https_wss_route_changes",
     "isolatedProfileStoresAndWebViewsSurviveBothRouteChanges": "profile_storage_route_changes",
@@ -37,7 +38,7 @@ REGRESSION_CASES = {
     "NetworkDeviceTest": {"isolatedProfileStoresAndWebViewsSurviveBothRouteChanges"},
     "LocalizationDeviceTest": None, "ProfileLocalizationDeviceTest": None,
     "IndependentSessionDeviceTest": None, "ProfileOperationDeviceTest": None,
-    "GamingControlsDeviceTest": None,
+    "GamingControlsDeviceTest": None, "CloudPlayerDeviceTest": None,
 }
 
 
@@ -105,7 +106,7 @@ def validate_api35_regression(evidence, source_sha, source_root):
             and result.get("lane") == "api35-regression" and result.get("androidApi") == 35 and result.get("abi") == "x86_64"
             and result.get("fullControlledSuite") is False and result.get("externalGameNavigation") is False
             and result.get("instrumentationTimeoutSeconds") == 1200
-            and result.get("appVersion") == "0.1.4" and result.get("versionCode") == 5,
+            and result.get("appVersion") == VERSION and result.get("versionCode") == CODE,
             "API35 regression is incomplete or belongs to another source/version")
     expected = set()
     inventory = source_cases(source_root)
@@ -146,7 +147,7 @@ def validate_api35_regression(evidence, source_sha, source_root):
     adaptive = validate_adaptive(evidence, actual)
     profile_ui = validate_profile_ui(evidence, actual, required=False)
     network = read_json(evidence / "network-test-evidence.json").get("profile_storage_route_changes", {})
-    require(network.get("status") == "passed" and network.get("appVersion") == "0.1.4",
+    require(network.get("status") == "passed" and network.get("appVersion") == VERSION,
             "API35 profile storage and route-change regression did not pass")
     image_path = evidence / "emulator-image-package.xml"
     require(image_path.is_file() and hashlib.sha256(image_path.read_bytes()).hexdigest() == result.get("systemImageMetadataSha256")
@@ -218,43 +219,68 @@ def validate_localization(evidence, actual):
             "sdk": result.get("sdk"), "webViewVersion": result.get("webViewVersion"), "visualReviewRequired": True}
 
 
-def validate_evidence(evidence, source_sha, source_root):
+def validate_required_cases(actual):
+    # Migration methods use assumptions only in the normal full suite. Their
+    # separately instrumented phases must each pass with no skips below.
+    separate = {"dev.wut.browser.UpgradeDeviceTest", "dev.wut.browser.ProfileUpgradeDeviceTest",
+                "dev.wut.browser.OfficialGameSmokeDeviceTest"}
+    unexpected = [case for case, passed in actual.items() if not passed and case[0] not in separate]
+    require(not unexpected, f"Required Android cases were skipped: {unexpected}")
+    require(actual.get(("dev.wut.browser.CloudPlayerDeviceTest", "packagedReceiverKeepsDocumentAcrossResize")) is True,
+            "Missing Android Cloud Play resize proof")
+
+
+def validate_device(evidence, source_sha, lane):
     device = read_json(evidence / "device-run.json")
     require(device.get("status") == "passed" and device.get("finishedStage") == "complete" and device.get("exitCode") == 0
-            and device.get("source") == source_sha and device.get("lane") == "canonical"
+            and device.get("source") == source_sha and device.get("lane") == lane
+            and str(device.get("serial", "")).startswith("emulator-")
+            and device["finishedEpochMs"] > device["startedEpochMs"]
             and device.get("androidApi") == 37 and device.get("abi") == "x86_64"
             and device.get("requiredProfileOperations") is True and device.get("profileCapabilitiesMustActuallyPass") is True,
-            "Canonical device provenance is incomplete or belongs to another source/provider lane")
+            "Device provenance is incomplete or belongs to another source/provider lane")
     image_path = evidence / "emulator-image-package.xml"
     require(image_path.is_file() and hashlib.sha256(image_path.read_bytes()).hexdigest() == device.get("systemImageMetadataSha256")
             and device.get("systemImagePackage") == "system-images;android-37.0;google_apis;x86_64",
-            "Canonical emulator image provenance is missing")
+            "API 37 emulator image provenance is missing")
     image = ET.parse(image_path).getroot()
     require(any(item.tag.rsplit("}", 1)[-1] == "localPackage" and item.get("path") == device["systemImagePackage"]
-                for item in image.iter()), "Canonical emulator metadata describes another package")
-    require(device.get("sequence") == ["full-suite-code5", "profile-upgrade-5-to-6", "published-source-4-to-5", "same-source-5-to-6"],
-            "Canonical proof sequence differs from the reviewed no-downgrade protocol")
-    preserved = read_json(evidence / "preserved-code5-inputs.json")
-    require(preserved == read_json(evidence / "restored-code5-inputs.json")
-            and set(preserved) == {"app-debug.apk", "app-debug-androidTest.apk", "output-metadata.json"}
+                for item in image.iter()), "API 37 emulator metadata describes another package")
+    sequence = SEQUENCE if lane == "canonical" else [SHARDS[lane]]
+    require(device.get("sequence") == sequence, "Incorrect device proof sequence")
+    return device
+
+
+def candidate_hashes(evidence):
+    preserved = read_json(evidence / "preserved-candidate-inputs.json")
+    require(set(preserved) == {"app-debug.apk", "app-debug-androidTest.apk", "output-metadata.json"}
             and all(re.fullmatch(r"[0-9a-f]{64}", value) for value in preserved.values()),
-            "The original code5 app/test/metadata inputs were not restored exactly")
+            "Missing candidate app/test/metadata input hashes")
+    return preserved
+
+
+def validate_full(evidence, source_root):
     ordinary = summary(evidence / "android-tests.json")
     actual = cases(evidence / "android-tests.xml")
     require(len(actual) == ordinary["tests"] and sum(actual.values()) == ordinary["passed"],
             "JUnit XML and full-suite summary disagree")
     expected = source_cases(source_root)
     require(expected and set(actual) == expected, "Evidence must contain every Android test from this exact source")
+    validate_required_cases(actual)
     localization = validate_localization(evidence, actual)
     network = read_json(evidence / "network-test-evidence.json")
     for method, key in NETWORK_CASES.items():
         require(actual.get(("dev.wut.browser.NetworkDeviceTest", method)) is True,
                 f"Critical network test did not pass (skips are insufficient): {method}")
-        require(network.get(key, {}).get("status") == "passed" and network[key].get("appVersion") == "0.1.4",
+        require(network.get(key, {}).get("status") == "passed" and network[key].get("appVersion") == VERSION,
                 f"Missing current network scenario evidence: {key}")
     packaging = read_json(evidence / "network-fixture-packaging.json")
     require(packaging.get("fixtureCaPresent") is True and packaging.get("fixtureConfigPresent") is True
             and packaging.get("privateFixtureKeysInApp") is False, "Runtime fixture packaging was not verified")
+    return ordinary, actual, localization
+
+
+def validate_same_source(evidence):
     for name, method in (("seed", "seedUpgradeData"), ("preflight", "verifySeedBeforeUpgrade"),
                          ("verify", "verifyUpgradeData")):
         summary(evidence / f"upgrade-{name}.json", single=True)
@@ -262,10 +288,13 @@ def validate_evidence(evidence, source_sha, source_root):
                 f"Wrong same-source upgrade test: {name}")
     before = read_json(evidence / "upgrade-observations-preflight.json")
     after = read_json(evidence / "upgrade-observations-verify.json")
-    require(before.get("installedVersionCode") == 5 and after.get("installedVersionCode") == 6,
-            "Same-source upgrade must demonstrate code 5 to code 6")
+    require(before.get("installedVersionCode") == CODE and after.get("installedVersionCode") == NEXT_CODE,
+            f"Same-source upgrade must demonstrate code {CODE} to code {NEXT_CODE}")
     require(marker_values(before, "upgrade preflight") == marker_values(after, "upgrade verify"),
             "Same-source upgrade changed the stored markers")
+
+
+def validate_migration(evidence, source_sha, preserved):
     migration = evidence / "source-migration"
     for name, method in (("baseline-seed", "seedUpgradeData"), ("baseline-preflight", "verifySeedBeforeUpgrade"),
                          ("network-verify", "verifyBaselineSourceMigration")):
@@ -275,17 +304,37 @@ def validate_evidence(evidence, source_sha, source_root):
     provenance = read_json(migration / "provenance.json")
     require(provenance.get("baselineSource") == BASELINE_SOURCE and provenance.get("networkSource") == source_sha,
             "Migration source commits do not match the published baseline and exact release source")
-    require(provenance.get("beforeVersionCode") == 4 and provenance.get("afterVersionCode") == 5,
-            "Migration must demonstrate published source code 4 to code 5")
+    require(provenance.get("beforeVersionCode") == BASELINE_CODE and provenance.get("afterVersionCode") == CODE,
+            f"Migration must demonstrate published source code {BASELINE_CODE} to code {CODE}")
     require(provenance.get("baselineProductionAndTestSourcesUnmodified") is True,
             "Migration must use the unmodified published baseline sources")
     checkpoint = read_json(migration / "baseline-checkpoint.json")
     observations = read_json(migration / "observations.json")
+    require(checkpoint.get("oldVersionCode") == BASELINE_CODE and checkpoint.get("oldVersionName") == BASELINE_VERSION,
+            "The pinned baseline did not seed the migration")
+    preflight = read_json(migration / "baseline-preflight-observations.json")
+    require(preflight.get("installedVersionCode") == BASELINE_CODE
+            and marker_values(preflight, "published-source preflight") == checkpoint.get("marker"),
+            "Fresh-process readback must match the published-source checkpoint")
+    require(provenance.get("networkApkSha256") == preserved["app-debug.apk"]
+            and hashlib.sha256((migration / "network-apk-metadata.json").read_bytes()).hexdigest()
+            == preserved["output-metadata.json"], "Migration did not use the original candidate APK and metadata")
     require(marker_values(observations, "actual-source migration") == checkpoint.get("marker"),
             "Migration markers do not match the baseline checkpoint")
-    require(observations.get("beforeVersionCode") == 4 and observations.get("afterVersionCode") == 5
-            and observations.get("afterVersionName") == "0.1.4" and observations.get("networkMode") == "SYSTEM"
-            and observations.get("restoredTabCount") == 8, "Migration observations do not demonstrate v0.1.4 restoration")
+    require(observations.get("beforeVersionCode") == BASELINE_CODE and observations.get("afterVersionCode") == CODE
+            and observations.get("afterVersionName") == VERSION and observations.get("networkMode") == "SYSTEM"
+            and observations.get("restoredTabCount") == 8, f"Migration observations do not demonstrate v{VERSION} restoration")
+
+
+def validate_evidence(evidence, source_sha, source_root):
+    # Release always requires all four phases from the canonical emulator.
+    device = validate_device(evidence, source_sha, "canonical")
+    preserved = candidate_hashes(evidence)
+    require(preserved == read_json(evidence / "restored-candidate-inputs.json"),
+            "The original candidate app/test/metadata inputs were not restored exactly")
+    ordinary, actual, localization = validate_full(evidence, source_root)
+    validate_same_source(evidence)
+    validate_migration(evidence, source_sha, preserved)
     profiles = validate_profiles(evidence, actual, source_sha, source_root)
     gaming = validate_gaming(evidence, actual)
     adaptive = validate_adaptive(evidence, actual)
@@ -294,7 +343,8 @@ def validate_evidence(evidence, source_sha, source_root):
             "independentProfiles": profiles,
             "gamingControls": gaming, "adaptiveControls": adaptive,
             "localization": localization,
-            "sameSourceUpgrade": "passed_code_4_to_5", "actualSourceMigration": "passed_code_3_to_4",
+            "sameSourceUpgrade": f"passed_code_{CODE}_to_{NEXT_CODE}",
+            "actualSourceMigration": f"passed_code_{BASELINE_CODE}_to_{CODE}",
             "baselineSource": BASELINE_SOURCE,
             "scope": "Exact-source debug instrumentation; production signer/install-r has a separate release gate"}
 
@@ -318,17 +368,25 @@ def main():
     require(checked_out == args.source_sha, "Evidence verifier must run from the exact release source")
     run = gh_json(f"repos/{REPOSITORY}/actions/runs/{args.run_id}")
     require(run.get("status") == "completed" and run.get("conclusion") == "success", "CI run did not finish successfully")
-    require(run.get("head_sha") == args.source_sha, "CI run belongs to a different source commit")
+    require(run.get("head_branch") == "main" and run.get("head_sha") == args.source_sha,
+            "CI run must be from main on the exact release source")
     require(run.get("path") == ".github/workflows/ci.yml" and run.get("event") in ("push", "workflow_dispatch"),
             "Evidence must come from the repository's full Android CI workflow")
     require(run.get("repository", {}).get("full_name") == REPOSITORY
             and run.get("head_repository", {}).get("full_name") == REPOSITORY, "CI evidence came from another repository")
     jobs = gh_json(f"repos/{REPOSITORY}/actions/runs/{args.run_id}/jobs?filter=latest&per_page=100").get("jobs", [])
-    for name in ("build", "device-tests", "device-tests-api35-regression", "cloud-play"):
-        require(any(job.get("name") == name and job.get("conclusion") == "success" for job in jobs),
-                f"Required successful CI job is absent: {name}")
+    required_jobs = ["build", "device-tests", "device-tests-api35-regression", "cloud-play", "verify-complete-evidence"]
+    required_jobs.extend(f"cloud-endurance-{m}" if m else f"cloud-smoke-{n}" for n, m in workloads(True))
+    attempt = run["run_attempt"]
+    for name in required_jobs:
+        selected = [job for job in jobs if job.get("name") == name]
+        require(len(selected) == 1 and selected[0].get("conclusion") == "success"
+                and selected[0].get("run_attempt") == attempt,
+                f"Require exactly one successful job from this CI attempt: {name}")
     artifacts = gh_json(f"repos/{REPOSITORY}/actions/runs/{args.run_id}/artifacts?per_page=100").get("artifacts", [])
+    downloaded = {}
     def download(name, folder):
+        name = f"{name}-{attempt}"
         selected = [item for item in artifacts if item.get("name") == name and not item.get("expired")]
         require(len(selected) == 1, f"Expected one unexpired evidence artifact: {name}")
         artifact = selected[0]
@@ -336,6 +394,7 @@ def main():
                 "Artifact source differs from release source")
         subprocess.run(["gh", "run", "download", args.run_id, "--repo", REPOSITORY,
                         "--name", name, "--dir", str(folder)], check=True)
+        downloaded[name] = {"id": artifact["id"], "digest": artifact.get("digest")}
         return artifact
     artifact = download("android-device-test-evidence", args.download_dir / "canonical")
     roots = [path.parent for path in (args.download_dir / "canonical").rglob("android-tests.json")]
@@ -346,6 +405,23 @@ def main():
     require(len(regression_roots) == 1, "API35 regression artifact is absent or ambiguous")
     result["api35Regression"] = validate_api35_regression(regression_roots[0], args.source_sha, source_root)
     result["api35Regression"].update(artifactId=regression_artifact["id"], artifactDigest=regression_artifact.get("digest"))
+    for count, minutes in workloads(True):
+        name = f"cloud-streams-{count}-{minutes}"
+        download(name, args.download_dir / "cloud" / name)
+    result["cloudPlay"] = validate_cloud(args.download_dir / "cloud", args.source_sha, source_root, True)
+    download("ci-verification", args.download_dir / "verified")
+    verification = read_json(args.download_dir / "verified" / "verified.json")
+    tree = subprocess.check_output(["git", "rev-parse", "HEAD^{tree}"], text=True, cwd=source_root).strip()
+    require(verification.get("source") == args.source_sha and verification.get("tree") == tree
+            and verification.get("runId") == int(args.run_id) and verification.get("attempt") == attempt
+            and verification.get("cloudPlay") == result["cloudPlay"]
+            and verification.get("fullSuite") == result["fullSuite"]
+            and verification.get("api35Regression") == result["api35Regression"]["summary"],
+            "Release evidence differs from the independently verified CI run")
+    result["tree"] = tree
+    result["artifacts"] = downloaded
+    result["jobs"] = [{key: job.get(key) for key in ("name", "id", "run_attempt", "started_at", "completed_at", "conclusion")}
+                      for job in jobs]
     result.update({"status": "verified", "source": args.source_sha, "runId": int(args.run_id),
                    "runUrl": run["html_url"], "runAttempt": run.get("run_attempt"),
                    "artifactId": artifact["id"], "artifactDigest": artifact.get("digest")})

@@ -18,6 +18,7 @@ on:
       - 'gradle.properties'
       - 'scripts/**'
       - '.github/workflows/ci.yml'
+      - '.github/actions/cloud-sample/**'
       - '.github/workflows/release.yml'
       - 'docs/RELEASE_NOTES.md'
   pull_request:
@@ -34,10 +35,19 @@ on:
       - 'gradle.properties'
       - 'scripts/**'
       - '.github/workflows/ci.yml'
+      - '.github/actions/cloud-sample/**'
       - '.github/workflows/release.yml'
       - 'docs/RELEASE_NOTES.md'
   workflow_dispatch:
     inputs:
+      cloud_endurance:
+        description: 'Run separate 30, 60 and 120 minute eight-stream endurance tests (required for release)'
+        type: boolean
+        default: false
+      qualify_shards:
+        description: 'Compare isolated API 37 phases with the canonical suite on the same source'
+        type: boolean
+        default: false
       real_game_smoke:
         description: 'Open one official Wolvesville page plus one TLS-only diagnostic; no login or gameplay'
         type: boolean
@@ -53,11 +63,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: android-ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: android-ci-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
 
 jobs:
   cloud-play:
+    outputs:
+      endurance: ${{ steps.plan.outputs.endurance }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -72,12 +84,60 @@ jobs:
           node-version: '24'
           cache: npm
           cache-dependency-path: cloud/package-lock.json
+      - id: plan
+        name: Resolve the optional long-run gate
+        env:
+          ENDURANCE: >-
+            ${{ (github.event_name == 'workflow_dispatch' && inputs.cloud_endurance && !inputs.migration_only) ||
+                (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository &&
+                 startsWith(github.event.pull_request.title, '[qualify-cloud-v0.1.5] ')) ||
+                (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[publish-preview-v0.1.5] ')) }}
+        run: echo "endurance=$ENDURANCE" >> "$GITHUB_OUTPUT"
       - run: npm ci --ignore-scripts
       - name: Exercise isolated game sessions and the real WebRTC receiver in parallel
         env:
           WUT_CHROMIUM: /usr/bin/google-chrome
           WUT_TEST_NO_SANDBOX: '1'
         run: npm test
+
+  cloud-smoke:
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.migration_only) }}
+    name: cloud-smoke-${{ matrix.streams }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        streams: [8, 6, 4, 2, 1]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/cloud-sample
+        with:
+          streams: ${{ matrix.streams }}
+          minutes: '0'
+
+  cloud-endurance:
+    needs: [cloud-play, cloud-smoke]
+    if: needs.cloud-play.outputs.endurance == 'true'
+    name: cloud-endurance-${{ matrix.minutes }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 140
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        minutes: [120, 60, 30]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/cloud-sample
+        with:
+          streams: '8'
+          minutes: ${{ matrix.minutes }}
 
   build:
     runs-on: ubuntu-latest
@@ -104,7 +164,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: build-reports-and-debug-apk
+          name: build-reports-and-debug-apk-${{ github.run_attempt }}
           retention-days: 14
           path: |
             core/build/reports/
@@ -115,6 +175,19 @@ jobs:
             app/build/outputs/apk/androidTest/debug/*.apk
 
   device-tests:
+    # The extra emulators are qualification only. The canonical job still
+    # runs its complete sequence and keeps its original required check name.
+    name: ${{ matrix.lane == 'canonical' && 'device-tests' || format('device-api37-{0}', matrix.lane) }}
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        lane: >-
+          ${{ fromJSON(((github.event_name == 'workflow_dispatch' && inputs.qualify_shards && !inputs.migration_only) ||
+              (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository &&
+               startsWith(github.event.pull_request.title, '[qualify-cloud-v0.1.5] '))) &&
+              '["canonical","full-suite","profile-upgrade","published-source-migration","same-source-upgrade"]' ||
+              '["canonical"]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -141,6 +214,7 @@ jobs:
         env:
           WUT_REAL_GAME_SMOKE: ${{ github.event_name == 'workflow_dispatch' && inputs.real_game_smoke && '1' || '0' }}
           WUT_SYSTEM_IMAGE_API: '37.0'
+          WUT_API37_LANE: ${{ matrix.lane }}
         with:
           api-level: '37.0'
           system-image-api-level: '37.0'
@@ -159,7 +233,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: android-device-test-evidence
+          name: ${{ matrix.lane == 'canonical' && 'android-device-test-evidence' || format('shadow-{0}', matrix.lane) }}-${{ github.run_attempt }}
           retention-days: 30
           path: |
             app/build/reports/androidTests/
@@ -209,6 +283,39 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: android-api35-regression-evidence
+          name: android-api35-regression-evidence-${{ github.run_attempt }}
           retention-days: 30
           path: evidence/api35-regression/
+
+  verify-complete-evidence:
+    needs: [cloud-play, cloud-smoke, cloud-endurance, build, device-tests, device-tests-api35-regression]
+    if: >-
+      ${{ !cancelled() && !(github.event_name == 'workflow_dispatch' && inputs.migration_only) &&
+          needs.cloud-play.result == 'success' && needs.cloud-smoke.result == 'success' &&
+          needs.build.result == 'success' && needs.device-tests.result == 'success' &&
+          needs.device-tests-api35-regression.result == 'success' &&
+          (needs.cloud-play.outputs.endurance == 'false' || needs.cloud-endurance.result == 'success') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: '{android-device-test-evidence,android-api35-regression-evidence,cloud-streams-*,shadow-*}-${{ github.run_attempt }}'
+          path: reports
+      - name: Recheck raw JUnit, upgrade, migration, source bindings and WebRTC counters
+        env:
+          ENDURANCE: ${{ needs.cloud-play.outputs.endurance }}
+          QUALIFY_SHARDS: >-
+            ${{ (github.event_name == 'workflow_dispatch' && inputs.qualify_shards && !inputs.migration_only) ||
+                (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository &&
+                 startsWith(github.event.pull_request.title, '[qualify-cloud-v0.1.5] ')) }}
+        run: python3 scripts/verify-ci.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ci-verification-${{ github.run_attempt }}
+          path: verified.json
+          retention-days: 30
+          if-no-files-found: error

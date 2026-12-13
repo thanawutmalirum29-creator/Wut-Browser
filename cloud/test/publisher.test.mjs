@@ -102,7 +102,7 @@ test('real sender adapts without renegotiating and recovers the same capture aft
       onResume: callback => { resume = callback }
     }))
     await waitForHeight(720)
-    for (const [height, fps, bitrate] of [[240, 10, 350000], [360, 15, 500000], [480, 20, 750000],
+    for (const [height, fps, bitrate] of [[144, 10, 120000], [240, 10, 350000], [360, 15, 500000], [480, 20, 750000],
       [1080, 60, 6000000], [720, 30, 3000000]]) {
       await send({ type: 'quality', height, fps, bitrate })
       await page.waitForFunction(height => messages.some(m => m.type === 'quality' && m.height === height), height)
@@ -114,7 +114,7 @@ test('real sender adapts without renegotiating and recovers the same capture aft
     await send({ type: 'quality', height: 8000, fps: 300, bitrate: 1e9 })
     await send({ type: 'audio', enabled: false })
     await page.waitForFunction(() => messages.some(m => m.type === 'audio' && !m.enabled))
-    assert.equal(await page.evaluate(() => messages.filter(m => m.type === 'quality').length), 5)
+    assert.equal(await page.evaluate(() => messages.filter(m => m.type === 'quality').length), 6)
     assert.equal(connections, 1)
     await assert.rejects(resume({ offer: { type: 'offer', sdp: 'bad' }, rtc: options.rtc() }))
     await send({ type: 'key', key: 'ArrowLeft', down: true, id: 1 })

@@ -27,7 +27,7 @@ window.reportUsage = metrics => send({ type: 'usage', ...metrics })
 
 async function applyQuality(sender, request) {
   const { height, fps, bitrate } = request
-  if (![240, 360, 480, 720, 1080].includes(height) || ![10, 15, 20, 30, 60].includes(fps) ||
+  if (![144, 240, 360, 480, 720, 1080].includes(height) || ![10, 15, 20, 30, 60].includes(fps) ||
       !Number.isSafeInteger(bitrate) || bitrate <= 0) return
   const parameters = sender.getParameters()
   const encoding = parameters.encodings[0]

@@ -1,0 +1,129 @@
+package dev.wut.browser
+
+import android.net.Uri
+import android.os.SystemClock
+import android.view.ViewGroup
+import android.webkit.WebView
+import android.widget.FrameLayout
+import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import dev.wut.browser.core.BrowserSnapshot
+import dev.wut.browser.core.BrowserTab
+import dev.wut.browser.core.TEST_URL
+import dev.wut.browser.data.SessionStore
+import dev.wut.browser.ui.cloudApiAllowed
+import dev.wut.browser.ui.cloudPlayer
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** Real packaged WebView and request policy. No external host or game is contacted. */
+@RunWith(AndroidJUnit4::class)
+class CloudPlayerDeviceTest {
+    @Test fun packagedReceiverKeepsDocumentAcrossResize() {
+        val target = "https://host.invalid:9443/api/"
+        for (endpoint in listOf("pair", "config", "play", "resume", "stop")) {
+            val uri = Uri.parse(target + endpoint)
+            assertTrue(cloudApiAllowed(uri, "POST", false))
+            assertTrue(cloudApiAllowed(uri, "OPTIONS", false))
+            assertFalse(cloudApiAllowed(uri, "POST", true))
+            assertFalse(cloudApiAllowed(uri, "GET", false))
+        }
+        for (url in listOf(
+            "http://host.invalid/api/play", "https://wut-cloud.invalid/api/pair",
+            "https://user@host.invalid/api/stop", target + "pair?secret", target + "resume#fragment",
+            target + "%70lay", target + "admin",
+        )) assertFalse(cloudApiAllowed(Uri.parse(url), "POST", false))
+
+        // Launch the underlying browser on the packaged fixture too. Preserve pending
+        // profile operations from the other tests in this disposable device suite.
+        val store = SessionStore(ApplicationProvider.getApplicationContext())
+        val previous = store.load()
+        assertTrue(store.snapshotReadable)
+        val tab = BrowserTab(id = "cloud-receiver-fixture", url = TEST_URL, title = "Receiver")
+        store.save(BrowserSnapshot(tabs = listOf(tab), selectedTabId = tab.id,
+            profiles = previous.profiles, profileOperations = previous.profileOperations))
+        assertTrue(store.awaitIdle())
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            lateinit var view: WebView
+            val expanded = AtomicBoolean()
+            await("System route applied before attaching receiver") {
+                var ready = false
+                scenario.onActivity { ready = it.engine.sessionReady && it.engine.networkReady }
+                ready
+            }
+            scenario.onActivity {
+                view = cloudPlayer(it, th = true, fullscreen = expanded::set)
+                it.addContentView(view, FrameLayout.LayoutParams(360, 640))
+                assertFalse(view.settings.allowFileAccess)
+                assertFalse(view.settings.allowContentAccess)
+                assertFalse(view.isSaveEnabled)
+            }
+            try {
+                await("Packaged receiver initialized in portrait") {
+                    js(view, """document.readyState === 'complete' && document.documentElement.lang === 'th'
+                        && window.isSecureContext && typeof window.wutBack === 'function'
+                        && innerHeight > innerWidth""") == "true"
+                }
+                assertEquals("false", js(view, "window.wutBack()"))
+                assertEquals("true", js(view, """(() => {
+                    const pin = document.getElementById('usePin')
+                    const field = document.getElementById('key')
+                    pin.click()
+                    const numeric = field.type === 'password' && field.inputMode === 'numeric' && field.maxLength === 6
+                    pin.click()
+                    field.blur()
+                    return numeric && field.maxLength === 128
+                })()"""))
+                assertEquals("true", js(view, """(() => {
+                    const grid = tileLayout([1,1,1,1], '4', 2, false)
+                    return grid.length === 4 && grid.every(box => box.width === 0.5 && box.height === 0.5)
+                        && grid[3].left === 0.5 && grid[3].top === 0.5
+                })()"""))
+                // Exercise the same JS transition and Back handler used by the UI, without
+                // fabricating a live server or counting this as a stream test.
+                js(view, "window.testDocument = document; zoom(true)")
+                await("Fullscreen signal delivered to Android") { expanded.get() }
+                scenario.onActivity { view.layoutParams = FrameLayout.LayoutParams(640, 360) }
+                await("WebView updated to landscape") { js(view, "innerWidth > innerHeight") == "true" }
+                assertEquals("true", js(view, "window.testDocument === document"))
+                assertEquals("true", js(view, "window.wutBack()"))
+                await("Native fullscreen exits") { !expanded.get() }
+                scenario.onActivity { view.layoutParams = FrameLayout.LayoutParams(360, 640) }
+                await("WebView returned to portrait") { js(view, "innerHeight > innerWidth") == "true" }
+                assertEquals("true", js(view, "window.testDocument === document"))
+            } finally {
+                scenario.onActivity {
+                    (view.parent as? ViewGroup)?.removeView(view)
+                    view.destroy()
+                }
+            }
+        }
+        assertTrue(store.awaitIdle())
+    }
+
+    private fun js(view: WebView, script: String): String {
+        val done = CountDownLatch(1)
+        val result = AtomicReference<String>()
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            view.evaluateJavascript(script) { result.set(it); done.countDown() }
+        }
+        assertTrue("Receiver JavaScript callback timed out", done.await(10, TimeUnit.SECONDS))
+        return result.get()
+    }
+
+    private fun await(message: String, predicate: () -> Boolean) {
+        val deadline = SystemClock.elapsedRealtime() + 20_000
+        while (SystemClock.elapsedRealtime() < deadline) {
+            if (predicate()) return
+            SystemClock.sleep(100)
+        }
+        fail(message)
+    }
+}
