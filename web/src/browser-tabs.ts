@@ -60,7 +60,7 @@ const validHost = (value: unknown): value is string =>
   typeof value === 'string' && (value === 'auto' || /^[a-f0-9]{64}$/.test(value));
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 
-type Host = { id: string; name: string; cores?: number; sessions?: number; ping?: number;
+type Host = { id: string; name: string; device?: string; cores?: number; sessions?: number; ping?: number;
   freeMiB?: number; totalMiB?: number; status?: string; gpu?: string; capacity?: number; cpuPercent?: number };
 interface CloudTab { id: string; target: string; launcherId: string; url: string }
 type Address = 'back' | 'forward' | 'reload' | 'keyboard';
@@ -187,7 +187,10 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
         get('#direct-status').textContent = '';
         await refresh();
       };
-      row.append(h.name.slice(0, 60) + ' · ' + (hosts.some(r => r.id === h.id) ? 'Online' : 'Unreachable') + ' ', remove);
+      const label = document.createElement('span');
+      const online = hosts.some(r => r.id === h.id);
+      label.textContent = [h.name.slice(0, 60), h.device, online ? 'Online' : 'Unreachable'].filter(Boolean).join(' · ');
+      row.append(label, remove);
       return row;
     }));
     discovery = !navigator.onLine ? 'networkOffline' : !paired.length && origins?.length === 0 ? 'gatewayMissing'

@@ -1,3 +1,4 @@
+import { pagesHeaders } from './helpers/pages-headers.mjs';
 import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
@@ -39,11 +40,7 @@ for (const [version, source, build] of [['0.1.0', baseline, '639d1c2675a1028ef41
   eq(await inventory(snapshot), files, 'actual distribution copied byte for byte');
   const manifest = JSON.parse(await readFile(join(snapshot, 'shell-manifest.json')));
   eq([manifest.schema, manifest.base, manifest.build], [1, '/', build], 'actual fixed shell identity');
-  const rules = []; let rule;
-  for (const line of (await readFile(join(snapshot, '_headers'), 'utf8')).split('\n')) {
-    if (line.startsWith('/')) { rule = { path: line.trim(), headers: {} }; rules.push(rule); }
-    else if (rule && /^\s+\S/.test(line)) { const [key, ...value] = line.trim().split(':'); rule.headers[key] = value.join(':').trim(); }
-  }
+  const rules = pagesHeaders(await readFile(join(snapshot, '_headers'), 'utf8'));
   report.builds.push({ version, source, snapshot, build, files, manifest, rules });
 }
 let serving = report.builds[0]; const sockets = new Set();

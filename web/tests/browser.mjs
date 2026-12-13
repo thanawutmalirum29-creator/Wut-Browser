@@ -1,3 +1,4 @@
+import { pagesHeaders } from './helpers/pages-headers.mjs';
 import { chromium, firefox } from 'playwright';
 import { createServer } from 'node:http';
 import { readFile, writeFile, mkdir, stat, cp } from 'node:fs/promises';
@@ -13,11 +14,7 @@ await mkdir(output,{recursive:true});
 const started=new Date().toISOString();
 const report={schema:1,started,scope:'Owned loopback product tests; no public game requests; headless desktop engines with responsive viewports, not physical mobile/Safari/Edge.',engines:[],status:'running'};
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png'};
-const headerRules=[];let current;
-for(const line of (await readFile(join(dist,'_headers'),'utf8')).split('\n')) {
-  if(line.startsWith('/')){current={path:line.trim(),headers:{}};headerRules.push(current);}
-  else if(current&&/^\s+\S/.test(line)){const [name,...rest]=line.trim().split(':');current.headers[name]=rest.join(':').trim();}
-}
+const headerRules = pagesHeaders(await readFile(join(dist,'_headers'),'utf8'));
 let serving=dist;const requests=[];
 const server=createServer(async(req,res)=>{
   const url=new URL(req.url,'http://localhost');requests.push({method:req.method,path:url.pathname});

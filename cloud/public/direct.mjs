@@ -3,6 +3,8 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 import { createServer } from 'node:http'
 import { isIP } from 'node:net'
+import ipaddr from 'ipaddr.js'
+import { readdirSync } from 'node:fs'
 import { WebSocketServer } from 'ws'
 import { command, digest, hex, result, telemetry } from './protocol.mjs'
 import { exactOrigin, rateLimit, read } from './server.mjs'
@@ -13,10 +15,20 @@ const scope = 'tabs'
 const ttl = 10 * 60_000
 const equal = (a, b) => hex(a) && hex(b) && timingSafeEqual(Buffer.from(a, 'hex'), Buffer.from(b, 'hex'))
 
+export function publicAddress(value) {
+  if (!isIP(value) || value === '168.63.129.16' || value.includes('%')) return false
+  const ip = ipaddr.parse(value)
+  return ip.range() === 'unicast' && (ip.kind() === 'ipv4' || ip.match(ipaddr.parse('2000::'), 3))
+}
+
 export function endpoint(origin) {
-  if (!exactOrigin(origin) || !/^https:\/\/(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(origin) ||
-      /\.(?:localhost|local|lan|internal|home|arpa|invalid)$/.test(origin)) throw Error('Expected a public HTTPS hostname')
-  return origin
+  if (typeof origin === 'string' && origin.length < 262 && exactOrigin(origin)) {
+    const { hostname, port } = new URL(origin)
+    const dns = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(hostname) &&
+      !/\.(?:localhost|local|lan|internal|home|arpa|invalid)$/.test(hostname)
+    if (!port && (dns || (isIP(hostname) === 4 && publicAddress(hostname)))) return origin
+  }
+  throw Error('Expected a public HTTPS hostname or IPv4 address')
 }
 
 export function pairing({ state, origin, id, revision, now = Date.now }) {
@@ -37,6 +49,12 @@ export function pairing({ state, origin, id, revision, now = Date.now }) {
     if (valid(row) && equal(digest(row.key), handle)) return row
   }
   return {
+    probe() {
+      if (!live()) throw Error('Host disabled')
+      const secret = random()
+      state.write('direct-probe', { ...record(secret), expires: now() + 15000 })
+      return secret
+    },
     issue() {
       if (!live()) throw Error('Host disabled')
       const token = random()
@@ -44,13 +62,34 @@ export function pairing({ state, origin, id, revision, now = Date.now }) {
       state.write('direct-invite', { ...record(token), expires })
       return 'WUT1.' + Buffer.from(JSON.stringify({ protocol, origin, id, token, expires, scope })).toString('base64url')
     },
-    revoke() {
+    // This fingerprint identifies a grant locally. It cannot authenticate a tab.
+    devices() {
+      return readdirSync(state.directory).flatMap(file => {
+        const handle = /^direct-([a-f0-9]{64})\.json$/.exec(file)?.[1]
+        if (!handle) return []
+        const row = lookup(handle)
+        return row && !row.invite ? [{ device: handle.slice(0, 16), pairedAt: row.pairedAt ?? null }] : []
+      })
+    },
+    revoke(device) {
+      if (device !== undefined) {
+        if (!/^[a-f0-9]{16}$/.test(device)) throw Error('Invalid device')
+        const matches = readdirSync(state.directory).filter(file =>
+          /^direct-[a-f0-9]{64}\.json$/.test(file) && file.startsWith('direct-' + device))
+        if (matches.length !== 1 || !lookup(matches[0].slice(7, -5))) throw Error('Unknown device')
+        state.write(matches[0].slice(0, -5), null)
+        return
+      }
       state.write('direct-generation', random())
       state.write('direct-invite', null)
     },
     proof(channel, request) {
       if (!hex(request?.nonce) || request.id !== id) return
-      const row = lookup(request.handle)
+      // The local installer checks both public routes before rotating an
+      // invitation. Its short-lived probe cannot be redeemed or open tabs.
+      const probe = state.read('direct-probe')
+      const row = valid(probe) && probe.expires > now() && equal(digest(probe.key), request.handle)
+        ? probe : lookup(request.handle)
       if (!row) return
       const text = [protocol, channel, origin, id, request.nonce].join('|')
       return { id, proof: createHmac('sha256', row.key).update(text).digest('hex') }
@@ -62,7 +101,7 @@ export function pairing({ state, origin, id, revision, now = Date.now }) {
       // One process owns the socket. No await between check and consumption.
       state.write('direct-invite', null)
       const grant = random()
-      const row = record(grant)
+      const row = { ...record(grant), pairedAt: now() }
       if (row.generation !== invite.generation || !live()) return
       state.write('direct-' + digest(row.key), row)
       return { id, grant, scope }

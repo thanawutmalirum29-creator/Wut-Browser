@@ -1,3 +1,4 @@
+import { pagesHeaders } from './helpers/pages-headers.mjs';
 import { chromium, firefox, webkit } from 'playwright';
 import { screenshotPixel } from './helpers/png-pixel.mjs';
 import { createServer } from 'node:http';
@@ -51,11 +52,8 @@ window.ownedDialogFixtureReady=true;
 `);
 await build({configFile:false,root:dialogSource,base:dialogBase,logLevel:'error',build:{outDir:dialogDist,emptyOutDir:true,target:['chrome109','firefox115','safari16.4'],assetsInlineLimit:0}});
 report.dialogFixture={base:dialogBase,sourceMainSha256:hash(await readFile(join(dialogSource,'src/runtime/main.ts'))),sourceBridgeSha256:hash(await readFile(join(dialogSource,'src/runtime/local-saves.ts'))),deliveryOnly:true,realStorage:true};
-const rules=[];let current,corruptWasm=false;
-for(const line of (await readFile(join(dist,'_headers'),'utf8')).split('\n')){
- if(line.startsWith('/')){current={path:line.trim(),headers:{}};rules.push(current);}
- else if(current&&/^\s+\S/.test(line)){const [name,...value]=line.trim().split(':');current.headers[name]=value.join(':').trim();}
-}
+let corruptWasm=false;
+const rules = pagesHeaders(await readFile(join(dist,'_headers'),'utf8'));
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.wasm':'application/wasm','.png':'image/png','.svg':'image/svg+xml'};
 const server=createServer(async(req,res)=>{
  const url=new URL(req.url,'http://127.0.0.1');

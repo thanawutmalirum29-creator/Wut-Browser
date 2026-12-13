@@ -1,24 +1,22 @@
 import { createHmac, randomBytes } from 'node:crypto'
 import { lookup } from 'node:dns/promises'
 import { join } from 'node:path'
-import ipaddr from 'ipaddr.js'
 import { digest } from './protocol.mjs'
-import { endpoint, pairing } from './direct.mjs'
+import { endpoint, pairing, publicAddress } from './direct.mjs'
 
-export async function administer(state, operation) {
+export async function administer(state, operation, device) {
   const origin = endpoint(process.env.WUT_DIRECT_ORIGIN)
   const revision = state.intent()
   if (!revision) throw Error('Host disabled')
   const { hostState } = await import('../host/state.mjs')
   const { id } = await hostState(join(state.directory, 'machine'))
   const pairs = pairing({ state, origin, id, revision })
-  if (operation === 'revoke') return pairs.revoke()
+  if (operation === 'revoke') return pairs.revoke(device)
+  if (operation === 'devices') return console.log(JSON.stringify(pairs.devices()))
+  if (operation !== 'code') throw Error('Invalid operation')
   const answers = await lookup(new URL(origin).hostname, { all: true })
-  if (!answers.length || answers.some(row => ipaddr.parse(row.address).range() !== 'unicast' ||
-      row.address === '168.63.129.16')) throw Error('Public DNS required')
-  const code = pairs.issue()
-  const { token } = JSON.parse(Buffer.from(code.slice(5), 'base64url'))
-  const key = digest(token)
+  if (!answers.length || answers.some(row => !publicAddress(row.address))) throw Error('Public address required')
+  const key = digest(pairs.probe())
   const nonce = randomBytes(32).toString('hex')
   const body = JSON.stringify({ id, nonce, handle: digest(key) })
   const proof = (channel, result) => {
@@ -40,5 +38,5 @@ export async function administer(state, operation) {
     ws.onclose = ws.onerror = () => { clearTimeout(timer); reject(Error('WSS unavailable')) }
   })
   proof('wss', JSON.parse(message))
-  console.log(code)
+  console.log(pairs.issue())
 }

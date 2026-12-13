@@ -1,3 +1,4 @@
+import { pagesHeaders } from './helpers/pages-headers.mjs';
 import { chromium, firefox, webkit } from 'playwright';
 import { createServer } from 'node:http';
 import { createHash, randomUUID } from 'node:crypto';
@@ -25,11 +26,7 @@ const check = (value, label) => { assert.ok(value, label); assertions++; };
 equal(manifest.assets.some(asset => asset.path.startsWith('/session-lab/')), false, 'Session lab is excluded from the root offline asset allowlist');
 report.sourceSha256 = {};
 for (const path of ['sw.js', '_headers', 'shell-manifest.json', 'session-lab/index.html', 'session-lab/main.js', 'session-lab/storage.js', 'session-lab/sw.js', 'session-lab/style.css']) report.sourceSha256[path] = hash(await readFile(join(dist, path)));
-const rules = []; let rule;
-for (const line of (await readFile(join(dist, '_headers'), 'utf8')).split('\n')) {
-  if (line.startsWith('/')) { rule = { path: line.trim(), headers: {} }; rules.push(rule); }
-  else if (rule && /^\s+\S/.test(line)) { const [name, ...value] = line.trim().split(':'); rule.headers[name] = value.join(':').trim(); }
-}
+const rules = pagesHeaders(await readFile(join(dist, '_headers'), 'utf8'));
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.wasm': 'application/wasm' };
 const requests = [], sockets = new Set();
 const server = createServer(async (request, response) => {

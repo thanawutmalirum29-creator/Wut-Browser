@@ -1,3 +1,4 @@
+import { pagesHeaders } from './helpers/pages-headers.mjs';
 import { chromium, firefox } from 'playwright';
 import { createServer } from 'node:http';
 import { readFile, writeFile, mkdir, stat } from 'node:fs/promises';
@@ -38,13 +39,7 @@ try {
   check(!byPath.has('/index.html') && !byPath.has('/lab/index.html'), 'install manifest excludes redirecting HTML aliases');
   report.build = shell.build;
   report.shellAssets = shell.assets;
-  const rules = []; let current;
-  for (const line of (await readFile(join(dist, '_headers'), 'utf8')).split('\n')) {
-    if (line.startsWith('/')) { current = { path: line.trim(), headers: {} }; rules.push(current); }
-    else if (current && /^\s+\S/.test(line)) {
-      const [name, ...value] = line.trim().split(':'); current.headers[name] = value.join(':').trim();
-    }
-  }
+  const rules = pagesHeaders(await readFile(join(dist, '_headers'), 'utf8'));
   for (const [name, launcher] of [['chromium', chromium], ['firefox', firefox]]) {
     const firstAssertion = assertions;
     const result = { name, status: 'running', requests: [], redirects: [], pageErrors: [], blockedRequests: [] };

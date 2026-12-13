@@ -255,7 +255,7 @@
         if (!endpoints.length && config.sameOrigin === true && gateway(location.origin) && location.hostname !== 'wut-cloud.invalid') {
           endpoints = [location.origin]
         }
-        if (!endpoints.length) return status('Offline', tr('No gateway configured', 'ยังไม่มีเกตเวย์'))
+        if (!endpoints.length) return status('Offline', tr('Add a Cloud Host with a connection code', 'เพิ่มเครื่องด้วยรหัสเชื่อมต่อ'))
       }
       let target, reached = false, busy = false
       host = direct

@@ -674,10 +674,13 @@ private fun FullscreenPicker(activity: MainActivity, th: Boolean) {
         source(null, t("Local · This device", "Local · เครื่องนี้"), engine.multiProfileSupported)
         source(CloudTarget.Auto, "Auto Cloud", available && machines.orEmpty().any { it.available })
         val explanation = when {
-            engine.cloudDirectory.origins.isEmpty() && machines.isNullOrEmpty() -> t("The public gateway is not configured in this build.", "รุ่นนี้ยังไม่ได้ตั้งค่าเกตเวย์สาธารณะ")
             !available -> t("Cloud requires an updated WebView and system network mode.", "คลาวด์ต้องใช้ WebView รุ่นใหม่และโหมดเครือข่ายระบบ")
             !fetched -> t("Finding hosts…", "กำลังค้นหาเครื่อง…")
+            engine.cloudDirectory.origins.isEmpty() && machines.isNullOrEmpty() ->
+                t("Paste a connection code from your Cloud Host below.", "วางรหัสเชื่อมต่อจาก Cloud Host ของคุณด้านล่าง")
             machines == null -> t("Gateway unreachable", "ติดต่อเกตเวย์ไม่ได้")
+            machines.orEmpty().isNotEmpty() && machines.orEmpty().all { it.details == "Unreachable" } ->
+                t("Saved hosts are unreachable", "ติดต่อเครื่องที่บันทึกไว้ไม่ได้")
             machines.isNullOrEmpty() -> t("No hosts online", "ไม่มีเครื่องออนไลน์")
             machines.orEmpty().none { it.available } -> t("All hosts busy", "เครื่องเต็มทุกเครื่อง")
             else -> t("Host owners may see your activity. Only use trusted machines for personal accounts.",

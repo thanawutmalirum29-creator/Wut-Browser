@@ -1,0 +1,7 @@
+# Managed TLS only. Compose 2.24.4+ replaces both public port mappings.
+services:
+  https:
+    environment:
+      WUT_DIRECT_LISTEN: "http://:8080"
+    ports: !override
+      - "${WUT_PROXY_BIND:?Private proxy address required}:${WUT_PROXY_PORT:?Provider port required}:8080"

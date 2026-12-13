@@ -1,24 +1,53 @@
 #!/usr/bin/env bash
-# From an extracted Wut Cloud package, on the target machine with Compose v2.
+# Install once on the owner machine. No credentials enter shell arguments.
 set -euo pipefail
 cd "$(dirname "$0")"
-domain=$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')
-[[ "$domain" =~ ^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$ ]] ||
-  { echo "Use the DNS hostname pointing to this server." >&2; exit 1; }
-export WUT_DIRECT_ORIGIN="https://$domain"
-compose=(docker compose -p wut-direct -f compose.host.yaml -f compose.direct.yaml)
-control() { "${compose[@]}" exec -T host node deploy/container.cjs "$1"; }
-case "${2:-install}" in
-  install) "${compose[@]}" up -d --build ;;
-  code) ;;
-  revoke|disable|enable|health) control "$2"; exit ;;
-  *) echo 'Use install, code, revoke, disable, enable or health' >&2; exit 1 ;;
+compose=(docker compose -p wut-direct -f compose.host.yaml)
+control() { "${compose[@]}" exec -T host node deploy/container.cjs "$@"; }
+# Preserve "install-direct.sh name [command]" as well as zero-argument setup.
+endpoint=
+case "${1:-install}" in
+  install|code|revoke|devices|disable|enable|health) ;;
+  *) endpoint=$1; shift ;;
 esac
-# Never pipe codes to container logs. The terminal receives only a fresh code
-# after the real public TLS and WebSocket paths have answered the challenge.
-for attempt in {1..36}; do
-  if control code 2>/dev/null; then exit 0; fi
-  sleep 5
-done
-echo "Direct endpoint is unreachable. Check DNS, 80/443, TLS, WebSocket forwarding and host consent." >&2
+operation=${1:-install}
+if (( $# )); then shift; fi
+if [[ $operation != install ]]; then
+  # The running container owns the selected origin, even after a reboot.
+  if [[ -n $endpoint ]]; then
+    active=$("${compose[@]}" exec -T host node -p 'process.env.WUT_DIRECT_ORIGIN')
+    [[ "https://${endpoint#https://}" == "$active" ]] || { echo "Different Direct host is installed" >&2; exit 1; }
+  fi
+  case "$operation" in
+    revoke)
+      if [[ $# -gt 1 || ( $# -eq 1 && ! ${1:-} =~ ^[a-f0-9]{16}$ ) ]]; then echo "Expected one device fingerprint" >&2; exit 1; fi
+      control revoke "$@"; exit ;;
+    code|devices|disable|enable|health) (( $# == 0 )) || exit 1; control "$operation"; exit ;;
+    *) echo 'Use install, code, devices, revoke [device], disable, enable or health' >&2; exit 1 ;;
+  esac
+fi
+(( $# == 0 )) || exit 1
+command -v python3 >/dev/null || { echo 'Install Python 3.9+ to detect the public endpoint.' >&2; exit 1; }
+choices=$(python3 deploy/direct_endpoint.py "$endpoint")
+while read -r mode host bind port; do
+  export WUT_DIRECT_ORIGIN="https://$host" WUT_DIRECT_HOST="$host" WUT_DIRECT_MODE="$mode"
+  stack=("${compose[@]}" -f compose.direct.yaml)
+  if [[ $mode == proxy ]]; then
+    export WUT_PROXY_BIND="$bind" WUT_PROXY_PORT="$port"
+    stack+=(-f compose.provider.yaml)
+  fi
+  echo "Checking $WUT_DIRECT_ORIGIN ($mode)" >&2
+  # Keep stdout exclusively for the invitation. Never put it in service logs.
+  "${stack[@]}" up -d --build >&2
+  for attempt in {1..36}; do
+    if control code 2>/dev/null; then exit 0; fi
+    sleep 5
+  done
+  if [[ $mode == proxy ]]; then
+    echo "Route provider HTTPS and WebSockets to $bind:$port and forward X-Forwarded-Proto: https." >&2
+  else
+    echo "Check public TCP 80/443, DNS, certificate issuance and access from this host to its public URL." >&2
+  fi
+done <<< "$choices"
+echo "No verified HTTPS/WSS endpoint. Check host health and owner consent. No code issued." >&2
 exit 1

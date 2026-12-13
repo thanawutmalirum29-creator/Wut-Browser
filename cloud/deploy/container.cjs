@@ -43,9 +43,10 @@ function health(ready) {
 
 switch (process.argv[2]) {
   case 'code':
+  case 'devices':
   case 'revoke':
     process.umask(0o077)
-    import('../public/direct-cli.mjs').then(({ administer }) => administer(state(directory), process.argv[2]))
+    import('../public/direct-cli.mjs').then(({ administer }) => administer(state(directory), process.argv[2], process.argv[3]))
       .catch(() => { console.error('Direct host unavailable'); process.exitCode = 1 })
     break
   case 'run':

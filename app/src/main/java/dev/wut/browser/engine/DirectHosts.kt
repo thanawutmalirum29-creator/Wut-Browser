@@ -28,14 +28,7 @@ internal class DirectHosts(private val store: SessionStore) {
         .dns(object : Dns {
             override fun lookup(hostname: String): List<InetAddress> {
                 val addresses = Dns.SYSTEM.lookup(hostname)
-                if (!addresses.all { address ->
-                    val bytes = address.address
-                    !address.isAnyLocalAddress && !address.isLoopbackAddress && !address.isLinkLocalAddress &&
-                        !address.isSiteLocalAddress && !address.isMulticastAddress &&
-                        (bytes.size == 4 || bytes[0].toInt() and 0xe0 == 0x20) &&
-                        address.hostAddress != "168.63.129.16" &&
-                        !(bytes[0].toInt() == 100 && bytes[1].toInt() and 0xc0 == 64)
-                }) throw java.net.UnknownHostException("Public address required")
+                if (!addresses.all { publicAddress(it) }) throw java.net.UnknownHostException("Public address required")
                 return addresses
             }
         })
@@ -85,7 +78,9 @@ internal class DirectHosts(private val store: SessionStore) {
         val sessions = h.getInt("sessions")
         val capacity = h.getInt("capacity")
         require(sessions in 0..64 && capacity in 0..64)
-        return CloudMachine(CloudTarget(h.getString("id"), h.getString("name")), "Direct · $sessions/$capacity", sessions < capacity, true)
+        val device = row.getString("token").encodeUtf8().sha256().hex().encodeUtf8().sha256().hex().take(16)
+        return CloudMachine(CloudTarget(h.getString("id"), h.getString("name")),
+            "Direct · $sessions/$capacity · $device", sessions < capacity, true)
     }
 
     suspend fun pair(code: String): CloudMachine = withContext(Dispatchers.IO) {
@@ -108,7 +103,7 @@ internal class DirectHosts(private val store: SessionStore) {
 
     fun saved(): List<JSONObject> {
         val rows = store.directHosts()
-        return List(rows.length()) { validate(rows.getJSONObject(it)) }
+        return (0 until rows.length()).mapNotNull { runCatching { validate(rows.getJSONObject(it)) }.getOrNull() }
     }
 
     fun discover(row: JSONObject) = runCatching { describe(row) }.getOrElse {
@@ -119,10 +114,34 @@ internal class DirectHosts(private val store: SessionStore) {
     companion object {
         private val endpoint = Regex("""https://(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}""")
         private val hex = Regex("[a-f0-9]{64}")
+        private fun publicAddress(address: InetAddress): Boolean {
+            if (address.isAnyLocalAddress || address.isLoopbackAddress || address.isLinkLocalAddress ||
+                address.isSiteLocalAddress || address.isMulticastAddress) return false
+            val bytes = address.address.map { it.toInt() and 255 }
+            if (bytes.size == 16) return bytes[0] in 32..63 && bytes.take(4) != listOf(32, 1, 13, 184)
+            val (a, b, c) = bytes
+            return a in 1..223 && !(a == 100 && b in 64..127) && !(a == 198 && b in 18..19) &&
+                address.hostAddress != "168.63.129.16" &&
+                "$a.$b.$c" !in setOf("192.0.0", "192.0.2", "192.88.99", "192.175.48", "192.31.196",
+                    "192.52.193", "198.51.100", "203.0.113")
+        }
+
+        internal fun publicOrigin(origin: String): Boolean {
+            if (origin.length >= 262 || !origin.startsWith("https://")) return false
+            if (endpoint.matches(origin)) return origin.substringAfterLast('.') !in
+                listOf("local", "localhost", "internal", "home", "lan", "invalid", "arpa")
+            // OkHttp may bypass Dns for IP literals. Check canonical octets before connecting.
+            val parts = origin.removePrefix("https://").split('.')
+            if (parts.size != 4 || parts.any { part ->
+                val n = part.toIntOrNull()
+                n == null || n !in 0..255 || n.toString() != part
+            }) return false
+            return publicAddress(InetAddress.getByAddress(parts.map { it.toInt().toByte() }.toByteArray()))
+        }
+
         internal fun validate(row: JSONObject): JSONObject {
             val origin = row.getString("origin")
-            require(origin.length < 262 && endpoint.matches(origin) &&
-                origin.substringAfterLast('.') !in listOf("local", "localhost", "internal", "home", "lan", "invalid", "arpa") &&
+            require(publicOrigin(origin) &&
                 hex.matches(row.getString("id")) && hex.matches(row.getString("token")))
             return row
         }

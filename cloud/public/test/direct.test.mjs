@@ -55,6 +55,37 @@ test('direct codes expire, rotate, bind the machine and survive restart only whi
   assert(!pairing({ ...opts, revision: store.intent() }).authorized(other.grant))
 })
 
+test('only canonical public IPv4 and HTTPS names are accepted', () => {
+  for (const site of ['https://8.8.8.8', origin]) assert.equal(endpoint(site), site)
+  for (const host of ['127.1', '127.0.0.1', '0177.0.0.1', '0x7f000001', '10.2.3.4', '192.168.1.4',
+    '172.31.0.1', '100.64.0.1', '0.0.0.0', '168.63.129.16', '169.254.169.254', '203.0.113.1',
+    '198.18.0.1', '224.0.0.1', '255.255.255.255', '[::1]', '8.8.8.8:80', '8.8.8.8#fragment']) {
+    assert.throws(() => endpoint('https://' + host))
+  }
+})
+
+test('installer probes cannot pair or displace an invitation and revocation is selective across restarts', t => {
+  const { pairs, invite, opts, advance } = setup(t)
+  const pending = invite()
+  const token = pairs.probe()
+  const request = { id, nonce: digest('test'), handle: digest(digest(token)) }
+  assert.ok(pairs.proof('https', request))
+  assert.ok(!pairs.authorized(token) && !pairs.redeem(token))
+  advance(15001)
+  assert.ok(!pairs.proof('wss', request))
+  const first = pairs.redeem(pending.token)
+  const second = pairs.redeem(invite().token)
+  const devices = pairing(opts).devices()
+  assert.equal(devices.length, 2)
+  assert.deepEqual(Object.keys(devices[0]).sort(), ['device', 'pairedAt'])
+  assert.throws(() => pairs.revoke(''))
+  assert.throws(() => pairs.revoke('../intent'))
+  pairs.revoke(digest(digest(first.grant)).slice(0, 16))
+  assert.equal(pairs.devices().length, 1)
+  assert.ok(!pairing(opts).authorized(first.grant))
+  assert.ok(pairing(opts).authorized(second.grant))
+})
+
 test('direct TLS and WSS challenge gates discovery and isolates tab commands', async t => {
   const { pairs, invite, now, advance, dir } = setup(t)
   const commands = []

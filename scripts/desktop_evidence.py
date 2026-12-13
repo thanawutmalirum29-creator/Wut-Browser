@@ -70,7 +70,10 @@ def validate_cloud_host(folder, tested, tested_tree=None):
     frames = re.search(r"Chromium loopback TURN relay decoded 360p and 240p, suspended and resumed, frames: (\d+)",
                        (folder / "turn.log").read_text())
     check(frames and int(frames[1]) > 4, "Missing loopback TURN evidence")
-    return {"tests": tests, "image": image, "loopbackFrames": int(frames[1])}
+    check((folder / "direct.log").read_text().strip() ==
+          "Direct HTTPS/WSS loopback passed: Web pairing, reload, Auto, game frames, input, recovery, profiles and revocation",
+          "Missing Direct browser and host integration evidence")
+    return {"tests": tests, "image": image, "loopbackFrames": int(frames[1]), "directLoopback": "passed"}
 
 
 def launch_results(folder, suite, platform):

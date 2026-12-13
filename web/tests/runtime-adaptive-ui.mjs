@@ -1,3 +1,4 @@
+import { pagesHeaders } from './helpers/pages-headers.mjs';
 import { chromium, firefox, webkit } from 'playwright';
 import { createServer } from 'node:http';
 import { readFile, writeFile, mkdir, stat } from 'node:fs/promises';
@@ -20,11 +21,7 @@ assert.ok(selected.length && new Set(selected).size === selected.length && selec
 let assertions = 0;
 const equal = (actual, expected, label) => { assert.deepEqual(actual, expected, label); assertions++; };
 const check = (value, label) => { assert.ok(value, label); assertions++; };
-const rules = []; let rule;
-for (const line of (await readFile(join(dist, '_headers'), 'utf8')).split('\n')) {
-  if (line.startsWith('/')) { rule = { path: line.trim(), headers: {} }; rules.push(rule); }
-  else if (rule && /^\s+\S/.test(line)) { const [name, ...value] = line.trim().split(':'); rule.headers[name] = value.join(':').trim(); }
-}
+const rules = pagesHeaders(await readFile(join(dist, '_headers'), 'utf8'));
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.wasm': 'application/wasm', '.png': 'image/png', '.svg': 'image/svg+xml' };
 const server = createServer(async (request, response) => {
   const url = new URL(request.url, 'http://127.0.0.1');

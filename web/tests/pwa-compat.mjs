@@ -1,3 +1,4 @@
+import { pagesHeaders } from './helpers/pages-headers.mjs';
 import { chromium, firefox, webkit } from 'playwright';
 import { build } from 'vite';
 import { createServer } from 'node:http';
@@ -25,11 +26,7 @@ const wait = async (fn, label, timeout = 15_000) => {
 };
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png' };
-const headers = []; let current;
-for (const line of (await readFile(join(dist, '_headers'), 'utf8')).split('\n')) {
-  if (line.startsWith('/')) { current = { path: line.trim(), headers: {} }; headers.push(current); }
-  else if (current && /^\s+\S/.test(line)) { const [name, ...value] = line.trim().split(':'); current.headers[name] = value.join(':').trim(); }
-}
+const headers = pagesHeaders(await readFile(join(dist, '_headers'), 'utf8'));
 async function treeHashes(folder, prefix = '') {
   const rows = [];
   for (const entry of (await readdir(folder, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name))) {

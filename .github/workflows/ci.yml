@@ -291,6 +291,8 @@ jobs:
           for file in "$relay"/packages/*.deb; do dpkg-deb -x "$file" "$relay"; done
           PATH="$relay/usr/bin:$PATH" LD_LIBRARY_PATH="$relay/usr/lib/$(dpkg-architecture -qDEB_HOST_MULTIARCH)" \
             bash desktop/host/test/relay.sh | tee evidence/host/turn.log
+          PATH="$relay/usr/bin:$PATH" LD_LIBRARY_PATH="$relay/usr/lib/$(dpkg-architecture -qDEB_HOST_MULTIARCH)" \
+            node cloud/public/test/direct-e2e.mjs | tee evidence/host/direct.log
       - name: Build and restart the container host
         run: |
           docker build -f cloud/Dockerfile --target host -t wut-cloud-host:0.1.8 .

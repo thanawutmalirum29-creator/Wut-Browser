@@ -8,11 +8,14 @@ services:
     volumes:
       - transport:/run/wut
   https:
-    image: caddy:2-alpine
+    image: caddy:2.11.9-alpine
     restart: unless-stopped
     depends_on: [host]
     environment:
       WUT_DIRECT_ORIGIN: ${WUT_DIRECT_ORIGIN}
+      WUT_DIRECT_HOST: ${WUT_DIRECT_HOST:?Run install-direct.sh}
+      WUT_DIRECT_MODE: ${WUT_DIRECT_MODE:-dns}
+      WUT_DIRECT_LISTEN: ${WUT_DIRECT_ORIGIN}
     volumes:
       - transport:/run/wut:ro
       - ./deploy/Direct.Caddyfile:/etc/caddy/Caddyfile:ro

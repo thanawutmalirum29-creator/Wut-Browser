@@ -10,10 +10,26 @@
   const toHex = buffer => Array.from(new Uint8Array(buffer), b => b.toString(16).padStart(2, '0')).join('')
   const sha = async value => toHex(await crypto.subtle.digest('SHA-256', encode(value)))
   function check(ok) { if (!ok) throw Error('Unverified direct connection') }
+  function publicOrigin(origin) {
+    if (typeof origin !== 'string' || origin.length >= 262 || !origin.startsWith('https://')) return false
+    const url = new URL(origin)
+    if (url.origin !== origin || url.port) return false
+    const host = url.hostname
+    if (/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(host)) {
+      return !/\.(?:localhost|local|lan|internal|home|arpa|invalid)$/.test(host)
+    }
+    // URL.origin equality above rejects alternate encodings, ports and paths.
+    if (!/^\d+\.\d+\.\d+\.\d+$/.test(host)) return false
+    const [a, b, c] = host.split('.').map(Number)
+    return a > 0 && a < 224 && a !== 10 && a !== 127 && host !== '168.63.129.16' &&
+      !(a === 100 && b >= 64 && b <= 127) && !(a === 169 && b === 254) &&
+      !(a === 172 && b >= 16 && b <= 31) && !(a === 192 && b === 168) &&
+      !(a === 198 && (b === 18 || b === 19)) &&
+      !['192.0.0', '192.0.2', '192.88.99', '192.175.48', '192.31.196', '192.52.193',
+        '198.51.100', '203.0.113'].includes([a, b, c].join('.'))
+  }
   function validate(row) {
-    check(row && hex(row.id) && hex(row.token) && typeof row.origin === 'string' &&
-      row.origin.length < 262 && /^https:\/\/(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(row.origin) &&
-      !/\.(?:localhost|local|lan|internal|home|arpa|invalid)$/.test(row.origin) && new URL(row.origin).origin === row.origin)
+    check(row && hex(row.id) && hex(row.token) && publicOrigin(row.origin))
     return row
   }
   const options = { credentials: 'omit', redirect: 'error', cache: 'no-store', referrerPolicy: 'no-referrer' }
@@ -88,10 +104,12 @@
   async function rows() {
     if (native) return (await (await fetch('direct-config.json', options)).json()).map(validate)
     const saved = await storage(db => db.getAll())
-    return Promise.all(saved.map(async ({ id, origin, key, bytes, iv }) => {
+    // A damaged entry must not disable other machines or prevent a new pairing.
+    const entries = await Promise.allSettled(saved.map(async ({ id, origin, key, bytes, iv }) => {
       const raw = await crypto.subtle.decrypt({ name: 'AES-GCM', iv, additionalData: encode(id + origin) }, key, bytes)
       return validate({ id, origin, token: new TextDecoder().decode(raw) })
     }))
+    return entries.filter(entry => entry.status === 'fulfilled').map(entry => entry.value)
   }
   async function directory(row) {
     const start = performance.now()
@@ -101,7 +119,7 @@
     check(response.hosts.length === 1 && h?.id === row.id && h.status === 'Online' &&
       typeof h.name === 'string' && Number.isInteger(h.capacity) && h.capacity >= 0 && h.capacity <= 64 &&
       Number.isInteger(h.sessions) && h.sessions >= 0)
-    return { ...h, direct: true, ping: Math.round(performance.now() - start) }
+    return { ...h, device: (await sha(await sha(row.token))).slice(0, 16), direct: true, ping: Math.round(performance.now() - start) }
   }
   let active, verifiedAt = 0
   async function handle({ op, value }) {

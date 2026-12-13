@@ -30,7 +30,7 @@ try {
   await shellReady(page, build.manifest.build);
   await page.reload();
   await page.waitForSelector('[data-launch]');
-  await page.waitForFunction(() => document.getElementById('cloud-mode').textContent === 'No gateway configured');
+  await page.waitForFunction(() => document.getElementById('cloud-mode').textContent === 'Add a Cloud Host with a connection code');
   assert.equal(await page.locator('#compute-source option[data-device]').count(), 0);
   await page.click('#cloud-play summary');
   assert.equal(await page.locator('#cloud-host').isVisible(), false);
@@ -67,7 +67,7 @@ try {
   await open('auto');
   const receiver = page.frameLocator('.pane[data-kind=cloud] iframe');
   await receiver.locator('#status').waitFor();
-  await receiver.locator('#reason', { hasText: 'No gateway configured' }).waitFor();
+  await receiver.locator('#reason', { hasText: 'Add a Cloud Host with a connection code' }).waitFor();
   assert.equal(await receiver.locator('#status').textContent(), 'Offline');
   assert.ok(!app.requests.some(request => request.path.startsWith('/v1/')), 'an unconfigured shell never probes unrelated routes');
   const ids = await page.locator('.pane').evaluateAll(panes => panes.map(pane => pane.dataset.tabId));

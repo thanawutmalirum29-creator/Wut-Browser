@@ -1,3 +1,4 @@
+import { pagesHeaders } from './helpers/pages-headers.mjs';
 import { chromium, firefox, webkit } from 'playwright';
 import { createServer } from 'node:http';
 import { createHash, randomUUID } from 'node:crypto';
@@ -50,11 +51,7 @@ async function inventory(directory) {
 }
 const treeHash = files => hash(Buffer.from(files.map(file => `${file.path}\0${file.bytes}\0${file.sha256}\n`).join('')));
 function headerRules(text) {
-  const rules = []; let current;
-  for (const line of text.split('\n')) {
-    if (line.startsWith('/')) { current = { path: line.trim(), headers: {} }; rules.push(current); }
-    else if (current && /^\s+\S/.test(line)) { const [name, ...value] = line.trim().split(':'); current.headers[name] = value.join(':').trim(); }
-  }
+  const rules = pagesHeaders(text);
   return rules;
 }
 async function snapshot(item) {
