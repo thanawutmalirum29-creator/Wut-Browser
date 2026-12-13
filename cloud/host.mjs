@@ -30,13 +30,14 @@ const valid = n => Number.isFinite(n) && n >= 0 && n <= 1
 const keys = /^(?:Arrow(?:Left|Up|Down|Right)|Key[A-Z]|Digit[0-9]|Space|Enter|Escape|ShiftLeft|Backspace)$/
 export async function dispatchInput(page, msg) {
   if (!Number.isSafeInteger(msg?.id) || msg.id < 1) return false
+  const { width, height } = page.viewportSize?.() ?? { width: 1280, height: 720 }
   if (['down', 'move', 'up'].includes(msg.type) && valid(msg.x) && valid(msg.y)) {
-    await page.mouse.move(Math.round(msg.x * 1279), Math.round(msg.y * 719))
+    await page.mouse.move(Math.round(msg.x * (width - 1)), Math.round(msg.y * (height - 1)))
     if (msg.type !== 'move') await page.mouse[msg.type]()
     return true
   }
   if (msg.type === 'tap' && valid(msg.x) && valid(msg.y)) {
-    await page.touchscreen.tap(Math.round(msg.x * 1279), Math.round(msg.y * 719))
+    await page.touchscreen.tap(Math.round(msg.x * (width - 1)), Math.round(msg.y * (height - 1)))
     return true
   }
   if (msg.type === 'key' && typeof msg.key === 'string' && keys.test(msg.key) && typeof msg.down === 'boolean') {
@@ -45,6 +46,32 @@ export async function dispatchInput(page, msg) {
     return true
   }
   return false
+}
+
+// One controller per game, independent of the peer that is currently attached.
+// A broken data channel cannot deliver keyup/pointerup. Drain in-flight input
+// before releasing it so a resumed player never inherits a held key or drag.
+export function gameInput(page) {
+  const held = new Set()
+  let dragging = false
+  return {
+    async dispatch(msg) {
+      if (!await dispatchInput(page, msg)) return false
+      if (msg.type === 'key') {
+        if (msg.down) held.add(msg.key)
+        else held.delete(msg.key)
+      }
+      if (msg.type === 'down') dragging = true
+      if (msg.type === 'up') dragging = false
+      return true
+    },
+    async release() {
+      if (dragging) await page.mouse.up()
+      dragging = false
+      for (const key of held) await page.keyboard.up(key)
+      held.clear()
+    }
+  }
 }
 
 async function serveOrbit(route) {
@@ -60,11 +87,11 @@ async function serveOrbit(route) {
   return route.fulfill({ path: fileURLToPath(file[0]), contentType: file[1], headers })
 }
 
-async function loadGame(page, game, audio) {
+async function loadGame(page, game, audio, maxFps) {
   if (!game.url) {
     await page.route('**/*', serveOrbit)
     await page.goto(origin + '/')
-    await page.evaluate(enabled => window.startOrbit(enabled), audio)
+    await page.evaluate(({ audio, maxFps }) => window.startOrbit(audio, maxFps), { audio, maxFps })
     return
   }
   // Only the deployment owner supplies URLs. Games must be self-contained on
@@ -95,7 +122,10 @@ async function loadGame(page, game, audio) {
   if (!response?.ok()) throw new Error('Configured game failed to load')
 }
 
-export async function launchGame({ executablePath, sandbox, game, audio = false, offer, rtc, signal, connected, end }) {
+export async function launchGame({
+  executablePath, sandbox, game, audio = false, offer, rtc, signal, connected, end, onResume,
+  maxHeight = 720, maxFps = 30
+}) {
   const marker = 'WutCapture-' + randomUUID()
   const browser = await chromium.launch({
     executablePath, chromiumSandbox: sandbox, timeout: 12_000,
@@ -104,7 +134,13 @@ export async function launchGame({ executablePath, sandbox, game, audio = false,
       '--auto-select-tab-capture-source-by-title=' + marker, ...(game.url ? [] : ['--disable-gpu'])],
     env: { HOME: process.env.HOME, PATH: process.env.PATH, LANG: 'en_US.UTF-8' }
   })
-  const close = () => browser.close().catch(() => {})
+  let grace
+  let timer
+  const close = () => {
+    clearTimeout(grace)
+    clearTimeout(timer)
+    return browser.close().catch(() => {})
+  }
   if (signal.aborted) {
     await close()
     throw new Error('cancelled')
@@ -112,8 +148,9 @@ export async function launchGame({ executablePath, sandbox, game, audio = false,
   signal.addEventListener('abort', close, { once: true })
   try {
     browser.once('disconnected', end)
+    const viewport = { width: maxHeight * 16 / 9, height: maxHeight }
     const context = await browser.newContext({
-      viewport: { width: 1280, height: 720 }, hasTouch: true,
+      viewport, hasTouch: true,
       serviceWorkers: 'block', permissions: [], acceptDownloads: false
     })
     // Page routes override this default-deny rule. New windows have no routes.
@@ -125,7 +162,15 @@ export async function launchGame({ executablePath, sandbox, game, audio = false,
       tab.on('crash', end)
       tab.on('close', end)
     }
-    await publisher.exposeFunction('connected', connected)
+    // Use a host timer. Chromium may throttle timers in the background sender tab.
+    await publisher.exposeFunction('suspended', () => {
+      if (!signal.aborted) grace ??= setTimeout(end, 60_000)
+    })
+    await publisher.exposeFunction('connected', () => {
+      clearTimeout(grace)
+      grace = undefined
+      connected()
+    })
     await publisher.exposeFunction('endSession', end)
     await page.route('https://capture.wut.invalid/', route => route.fulfill({
       contentType: 'text/html', body: '<title>' + marker + '</title>'
@@ -137,21 +182,34 @@ export async function launchGame({ executablePath, sandbox, game, audio = false,
     await publisher.route('https://sender.wut.invalid/publisher.js', route => route.fulfill({
       path: fileURLToPath(new URL('publisher.js', import.meta.url)), contentType: 'application/javascript'
     }))
-    await publisher.exposeFunction('dispatchInput', msg => dispatchInput(page, msg))
+    const input = gameInput(page)
+    await publisher.exposeFunction('dispatchInput', input.dispatch)
+    await publisher.exposeFunction('releaseInput', input.release)
     await publisher.goto('https://sender.wut.invalid/')
     await publisher.bringToFront()
-    await publisher.evaluate(enabled => window.captureTab(enabled), audio)
-    await loadGame(page, game, audio)
+    await publisher.evaluate(args => window.captureTab(args), { ...viewport, maxFps, audio })
+    await loadGame(page, game, audio, maxFps)
     await page.bringToFront()
-    const answer = await publisher.evaluate(args => window.publish(args), { rtc, offer })
+    const publish = args => publisher.evaluate(data => window.publish(data), args)
+    const answer = await publish({ rtc, offer })
+    onResume?.(publish)
     const cdp = await browser.newBrowserCDPSession()
-    const timer = setInterval(async () => {
+    let previous
+    async function report() {
       try {
         const metrics = await usage(cdp)
+        const now = performance.now()
+        const delta = metrics.cpuSeconds - previous?.cpuSeconds
+        // 100% represents one CPU core. A process leaving the tree can lower
+        // the total, so skip samples when that would give a negative result.
+        metrics.cpuPercent = delta >= 0 && now > previous.time
+          ? Math.round(delta * 100_000 / (now - previous.time)) : null
+        previous = { time: now, cpuSeconds: metrics.cpuSeconds }
         await publisher.evaluate(value => window.reportUsage(value), metrics)
       } catch { /* Metrics can be unavailable during shutdown. */ }
-    }, 2000)
-    signal.addEventListener('abort', () => clearInterval(timer), { once: true })
+      if (!signal.aborted) timer = setTimeout(report, 2000)
+    }
+    if (!signal.aborted) timer = setTimeout(report, 2000)
     return answer
   } catch (error) {
     await close()

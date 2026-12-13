@@ -1,11 +1,16 @@
 // The game, simulation clock, hit tests, audio and canvas all live in Chromium
 // on the host. Only the resulting tracks and small control messages leave it.
 const canvas = document.querySelector('canvas')
+// Keep the game's coordinate space fixed across adaptive encoder changes.
+const scale = window.innerHeight / 720
+canvas.width = 1280 * scale
+canvas.height = 720 * scale
 const ctx = canvas.getContext('2d', { alpha: false })
+ctx.scale(scale, scale)
 const worker = new Worker('/orbit-worker.js')
 const side = 672
-const left = (canvas.width - side) / 2
-const topEdge = (canvas.height - side) / 2
+const left = (1280 - side) / 2
+const topEdge = (720 - side) / 2
 const mint = '#75f5cc'
 const lilac = '#b4a5ff'
 const white = '#f7f6ff'
@@ -91,7 +96,7 @@ function background() {
 }
 const sky = background()
 function draw() {
-  ctx.drawImage(sky, 0, 0)
+  ctx.drawImage(sky, 0, 0, 1280, 720)
   label(String(state.score), 1026, 330, 78)
   label(String(state.misses), 1026, 520, 78)
   const x = left + state.x * side
@@ -124,7 +129,7 @@ function draw() {
 }
 const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
 const clamp = n => Math.max(0, Math.min(1, n))
-window.startOrbit = async withAudio => {
+window.startOrbit = async (withAudio, maxFps) => {
   await request('init')
   if (withAudio) {
     audio = new AudioContext()
@@ -137,8 +142,8 @@ window.startOrbit = async withAudio => {
   }
   canvas.onpointerdown = event => {
     if (paused) return
-    const x = (event.offsetX - left) / side
-    const y = (event.offsetY - topEdge) / side
+    const x = (event.offsetX / scale - left) / side
+    const y = (event.offsetY / scale - topEdge) / side
     if (x < 0 || x > 1 || y < 0 || y > 1) return
     cursor = { x, y }
     catchStar()
@@ -160,5 +165,5 @@ window.startOrbit = async withAudio => {
     previous = now
     draw()
     stepping = false
-  }, 1000 / 30)
+  }, 1000 / maxFps)
 }
