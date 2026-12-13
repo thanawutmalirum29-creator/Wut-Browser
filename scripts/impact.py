@@ -21,7 +21,7 @@ DEPS = {
     "android-host": ("protocol", "receiver"),
     "receiver": ("protocol", "direct-client", "keyboard", "network"),
     "network": (), "keyboard": (), "direct-client": (), "protocol": (),
-    "web": ("web-app", "cloud-tests", "cloud-runtime", "gateway", "provider", "docker", "web-ci"),
+    "web": ("web-app", "host-tests", "cloud-tests", "cloud-runtime", "gateway", "provider", "docker", "web-ci"),
     "web-app": ("web-runtime", "experiments-source", "web-ui", "web-perf", "receiver", "web-deps"),
     "web-runtime": (), "web-deps": (), "web-ui": (), "web-perf": (),
     "web-experiments": ("experiments-source", "web-deps", "prototype-ci"), "experiments-source": (),
@@ -34,7 +34,8 @@ DEPS = {
     "docker": ("supervisor", "gateway", "web-runtime"),
     "android": ("native", "ci", "android-tests"),
     "android-tests": (), "ci": (), "web-ci": (), "prototype-ci": (),
-    "host": ("web-app", "desktop", "docker", "provider", "ci", "cloud-tests"),
+    "host": ("web-app", "desktop", "docker", "provider", "ci", "cloud-tests", "host-tests"),
+    "host-tests": ("gateway", "supervisor", "web-app"),
     "cloud": ("cloud-runtime", "cloud-tests", "ci"),
     "cloud-tests": ("provider",), "packaging": (), "scheduling": (),
     "release": ("android", "cloud", "host", "windows", "linux", "web", "packaging"),
@@ -70,6 +71,8 @@ def category(path):
         return "native"
     if path.startswith("cloud/test/") or path in ("cloud/deploy/agent-package.mjs", "web/runtime-source/LICENSE"):
         return "cloud-tests"
+    if path.startswith("cloud/public/test/"):
+        return "host-tests"
     if path.startswith("cloud/public/"):
         if path.endswith("/protocol.mjs"):
             return "protocol"
@@ -348,6 +351,31 @@ def candidate(runs, group, current):
     raise ValueError("Dependency or test inputs changed")
 
 
+def successful_group(run, group, qualify):
+    # This is a PR scheduling decision only. The release path still requires
+    # a completed, successful full workflow. A failed sibling must not poison
+    # already verified independent jobs while we wait for a different suite.
+    if run["status"] in ACTIVE or run["status"] == "completed" and run["conclusion"] == "success":
+        return True
+    if (run["status"] != "completed" or run["conclusion"] != "failure" or run["run_attempt"] != 1
+            or run["path"] != ".github/workflows/ci.yml" or group not in SUITES):
+        return False
+    response = api(f"actions/runs/{run['id']}/attempts/1/jobs?per_page=100")
+    rows = response.get("jobs", [])
+    jobs = {j["name"]: j for j in rows}
+    if not rows or len(rows) != response.get("total_count") or len(jobs) != len(rows):
+        return False
+    if any(j["status"] != "completed" or j["run_id"] != run["id"] or j["run_attempt"] != 1
+           or j["head_sha"] != run["head_sha"] or j["conclusion"] not in ("success", "skipped", "failure")
+           for j in rows):
+        return False
+    required = {"evidence", *suites(group, qualify)}
+    other = {name for g in SUITES if g != group for name in suites(g, True)}
+    failed = {j["name"] for j in rows if j["conclusion"] == "failure"}
+    return (bool(failed) and failed <= other and
+            all(jobs.get(name, {}).get("conclusion") == "success" for name in required))
+
+
 def origin(run_id, pr, data, folder, group, wait=False, qualify=False):
     platform = data["platform"]
     job = f"desktop-{platform}" if platform else "evidence"
@@ -363,7 +391,7 @@ def origin(run_id, pr, data, folder, group, wait=False, qualify=False):
         record["impact"] = "Not Affected"
         run = await_existing(run, pr, data, group, job, qualify, record)
     check(run["id"] == run_id and related(run, pr, data) and
-          (run["status"] in ACTIVE or run["conclusion"] == "success"), "Unsuccessful predecessor")
+          successful_group(run, group, qualify), "Unsuccessful predecessor")
     evidence = Evidence(run)
     prior = evidence.for_job(job).receipt(folder / "source", platform, exact=False)
     entries = source_tree(run, prior, data)
@@ -402,7 +430,7 @@ def validate(event, data, group, folder, pinned=None, *, qualify=False):
                                                     qualify=qualify)
     fresh = api(f"actions/runs/{evidence.run['id']}")
     check(fresh["run_attempt"] == evidence.attempt and fresh["head_sha"] == evidence.run["head_sha"]
-          and (fresh["status"] in ACTIVE or fresh["conclusion"] == "success"), "Evidence was replaced or failed")
+          and successful_group(fresh, group, qualify), "Evidence was replaced or failed")
     check(evidence.downloaded, "Missing artifacts")
     proof = dict(run=evidence.run["id"], attempt=evidence.attempt, source=source, tree=tree,
                  head=evidence.run["head_sha"], fingerprint=current, artifacts=evidence.downloaded,

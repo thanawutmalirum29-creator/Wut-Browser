@@ -36,6 +36,7 @@ class Scheduling(unittest.TestCase):
         self.assertEqual(impacted("desktop/installer.nsh"), {"windows"})
         self.assertEqual(impacted("scripts/api35-regression-tests.sh"), {"android"})
         self.assertEqual(impacted("cloud/deploy/Direct.Caddyfile"), {"host", "web"})
+        self.assertEqual(impacted("cloud/public/test/network-e2e.mjs"), {"host", "web"})
         self.assertIn("android", impacted("core/src/main/New.kt"))
         for path in ("app/src/main/assets/cloud/editor.js", "cloud/public/protocol.mjs", "cloud/runtime.mjs"):
             self.assertEqual(impacted(path), set(self.diff) | {"web"})
@@ -132,6 +133,24 @@ class Scheduling(unittest.TestCase):
             self.assertEqual(self.plan["required"], {"android": "Corrupted artifact"})
             self.assertEqual(self.plan["schedule"]["android"]["action"], "Run")
             self.assertEqual(self.plan["mode"], "incremental")
+
+    def test_successful_sibling_requires_every_job_and_no_verifier_failure(self):
+        failed = dict(self.run, status="completed", conclusion="failure")
+        rows = [dict(name=name, status="completed", conclusion="success", run_id=8,
+                     run_attempt=1, head_sha=self.prev) for name in ("evidence", *ci.suites("android", True), "cloud-host")]
+        rows[-1]["conclusion"] = "failure"
+        with patch.object(ci, "api", return_value={"jobs": rows, "total_count": len(rows)}):
+            self.assertTrue(ci.successful_group(failed, "android", True))
+            self.assertFalse(ci.successful_group(failed, "host", False))
+            self.assertFalse(ci.successful_group(failed, "windows", False))
+            for change in (dict(head_sha=self.head), dict(run_attempt=2), dict(conclusion="skipped"),
+                           dict(conclusion="failure"), dict(conclusion="cancelled"), dict(status="queued")):
+                with patch.dict(rows[2], **change):
+                    self.assertFalse(ci.successful_group(failed, "android", True))
+            with patch.dict(rows[-1], name="verify-complete-evidence"):
+                self.assertFalse(ci.successful_group(failed, "android", True))
+            rows.pop()
+            self.assertFalse(ci.successful_group(failed, "android", True))
 
     def test_failed_or_cancelled_source_never_reused(self):
         for status in ("failure", "cancelled", "timed_out"):
