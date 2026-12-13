@@ -37,7 +37,7 @@ let ownedRuntimeLabState: 'idle' | 'loading' | 'failed' | 'ready' = 'idle';
 let dialogAction: ((form: FormData) => void | Promise<void>) | null = null;
 let panes = new Map<string, HTMLElement>();
 let focusedPane = '';
-const sessions = new Map([[activeId, { store, panes, focusedPane, host: '' }]]);
+const sessions = new Map([[activeId, { store, panes, focusedPane }]]);
 let profileSignature = '';
 const darkQuery = matchMedia('(prefers-color-scheme: dark)');
 const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
@@ -101,11 +101,17 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
             ${text('cloudIntro','p')}
             ${text('cloudHost','label','for="cloud-host"')}
             <div class="cloud-controls">
-              <input id="cloud-host" inputmode="url" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" dir="ltr" placeholder="https://play.example.org" aria-describedby="cloud-help cloud-error cloud-target">
+              <input id="cloud-host" inputmode="url" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" dir="ltr" placeholder="https://" aria-describedby="cloud-help cloud-error cloud-target">
               <a class="button primary" id="cloud-launch" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-disabled="true">${text('cloudLaunch')}${glyph('M6 18 18 6H8m10 0v10')}</a>
             </div>
             <p id="cloud-error" class="error" role="alert" hidden data-i18n="cloudInvalid"></p>
             <output id="cloud-target" for="cloud-host" dir="ltr"></output>
+            <div id="cloud-saved" hidden>
+              ${text('cloudRecent', 'small')}
+              <button type="button" id="cloud-reuse" dir="ltr"></button>
+              <button type="button" id="cloud-forget" class="quiet" data-i18n="cloudForget"></button>
+            </div>
+            ${text('cloudStorageError','p','class="error" role="alert" id="cloud-storage-error" hidden')}
             ${text('cloudHelp','p','class="hint" id="cloud-help"')}
             ${text('cloudNeedsRtc','p','id="cloud-rtc" class="notice warning" hidden')}
           </div>
@@ -152,7 +158,7 @@ function toast(message: string): void {
   toastTimer = setTimeout(() => { $('#toast').hidden = true; }, 4500);
 }
 
-bindCloudPlay($('#cloud-play'));
+const selectCloudProfile = bindCloudPlay($('#cloud-play'), activeId);
 
 function profileName(p: typeof profiles[number]): string {
   return p.name || t('mainProfile');
@@ -196,14 +202,12 @@ function switchProfile(id: string): void {
   if (id === activeId || !profiles.some(p => p.id === id)) return;
   const previous = sessions.get(activeId)!;
   previous.focusedPane = focusedPane;
-  // Keep only a validated server origin in this window. Never retain a key or an unfinished address.
-  previous.host = $<HTMLOutputElement>('#cloud-target').value;
   panes.forEach(pane => { pane.hidden = true; });
   let next = sessions.get(id);
   if (!next) {
     const launcher = createLauncherStore(id, store.state.settings);
     launcher.subscribe(() => { if (activeId === id) render(); });
-    next = { store: launcher, panes: new Map(), host: '', focusedPane: '' };
+    next = { store: launcher, panes: new Map(), focusedPane: '' };
     sessions.set(id, next);
   }
   activeId = id;
@@ -212,9 +216,7 @@ function switchProfile(id: string): void {
   filter = 'all'; shown = 24; dragId = null;
   $('#address-error').textContent = '';
   $<HTMLInputElement>('#address').value = '';
-  const host = $<HTMLInputElement>('#cloud-host');
-  host.value = next.host;
-  host.dispatchEvent(new Event('input'));
+  selectCloudProfile(id);
   $('.site-list').scrollTop = 0;
   render();
   $('#profile-tabs [aria-selected=true]').focus({ preventScroll: true });

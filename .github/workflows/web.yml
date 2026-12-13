@@ -3,9 +3,9 @@ name: Web CI
 on:
   push:
     branches: ['main', 'feature/web-local-runtime-lab']
-    paths: ['web/**', 'extensions/firefox-containers/**', '.github/workflows/web.yml']
+    paths: ['web/**', 'cloud/**', 'app/src/main/assets/cloud/**', 'extensions/firefox-containers/**', '.github/workflows/web.yml']
   pull_request:
-    paths: ['web/**', 'extensions/firefox-containers/**', '.github/workflows/web.yml']
+    paths: ['web/**', 'cloud/**', 'app/src/main/assets/cloud/**', 'extensions/firefox-containers/**', '.github/workflows/web.yml']
   workflow_dispatch:
 
 permissions:
@@ -275,6 +275,18 @@ jobs:
         run: npx playwright install --with-deps ${{ matrix.engine }}
       - name: Verify one-screen layouts, profile isolation and retained browser tabs
         run: node tests/web-profiles.mjs "${{ matrix.engine }}"
+      - name: Check out the profile-aware Web 0.2.1 source
+        uses: actions/checkout@v4
+        with:
+          ref: 'ac7b26463e31cfab5746abbcc101a5351b78fc92'
+          path: baselines/web-021
+          persist-credentials: false
+      - name: Verify manual profile migration and offline reload
+        run: |
+          git -C ../baselines/web-021 rev-parse HEAD HEAD:web > test-results/cloud-${{ matrix.engine }}/baseline.txt
+          npm --prefix ../baselines/web-021/web ci
+          npm --prefix ../baselines/web-021/web run build
+          node tests/web-profiles-upgrade.mjs "${{ matrix.engine }}" ../baselines/web-021/web/dist
       - name: Prepare local relay for WebKit without starting a system service
         if: matrix.engine == 'webkit'
         run: |
