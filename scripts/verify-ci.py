@@ -60,6 +60,13 @@ def negative_controls(full, sha):
         else:
             raise SystemExit(f"Gate accepted invalid evidence: {label}")
 
+    designated = {"event": "push", "head_branch": "main",
+                  "head_commit": {"message": "[publish-stable-v0.1.6] Release Wut Browser"}}
+    require(not gate.require_endurance("stable", designated), "Wrong stable workload selection")
+    require(gate.require_endurance("preview", designated), "Preview still requires endurance")
+    reject("unmarked-stable", lambda: gate.require_endurance("stable", dict(designated, head_commit={})))
+    reject("pr-as-stable", lambda: gate.require_endurance("stable", dict(designated, event="pull_request")))
+    reject("branch-as-main", lambda: gate.require_endurance("stable", dict(designated, head_branch="feature")))
     reject("stale-device-source", lambda: gate.validate_device(full, "wrong-source", "canonical"))
     reject("canonical-as-shadow", lambda: gaming_context(full, "full-suite"))
     with TemporaryDirectory() as temporary:

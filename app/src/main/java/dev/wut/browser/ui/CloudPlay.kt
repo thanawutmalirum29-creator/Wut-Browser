@@ -2,11 +2,18 @@ package dev.wut.browser.ui
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.ClipboardManager
+import android.content.ClipData
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
+import org.json.JSONObject
 import android.graphics.Color
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.view.View
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import android.webkit.CookieManager
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebChromeClient
@@ -42,7 +49,7 @@ import java.io.ByteArrayInputStream
 private const val PLAYER_HOST = "wut-cloud.invalid"
 private const val FULLSCREEN_TITLE = "Wut Cloud Play · Fullscreen"
 private val cloudPaths = setOf("/api/pair", "/api/config", "/api/play", "/api/resume", "/api/stop",
-    "/api/health", "/api/reserve", "/api/manage")
+    "/api/control", "/api/snapshot", "/api/frame", "/api/device", "/api/health", "/api/reserve", "/api/manage")
 
 internal fun cloudApiAllowed(uri: Uri, method: String, mainFrame: Boolean): Boolean =
     !mainFrame && uri.scheme == "https" && !uri.host.isNullOrBlank() && !PLAYER_HOST.equals(uri.host, true) &&
@@ -162,6 +169,24 @@ internal fun CloudPlay(activity: MainActivity, th: Boolean, ready: Boolean, clos
     }
 }
 
+// Only the packaged player can enable the connection, and only from its
+// explicit system-keyboard button. Old WebViews still get inputmode=none.
+private class ReceiverView(context: Context) : WebView(context) {
+    private val scopedMessages = WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
+    private var manual = false
+    override fun onCreateInputConnection(outAttrs: EditorInfo) =
+        if (manual || !scopedMessages) super.onCreateInputConnection(outAttrs) else null
+
+    fun systemInput(show: Boolean) {
+        manual = show && isShown && hasWindowFocus()
+        val manager = context.getSystemService(InputMethodManager::class.java)
+        if (manual) {
+            manager.restartInput(this)
+            manager.showSoftInput(this, 0)
+        } else manager.hideSoftInputFromWindow(windowToken, 0)
+    }
+}
+
 @SuppressLint("SetJavaScriptEnabled")
 internal fun cloudPlayer(
     context: Context,
@@ -170,6 +195,8 @@ internal fun cloudPlayer(
     onRendererLost: (WebView) -> Unit = {},
 ): WebView {
     val types = mapOf("index.html" to "text/html", "player.js" to "application/javascript",
+        "editor.js" to "application/javascript", "keyboard.js" to "application/javascript",
+        "remote.js" to "application/javascript", "devices.js" to "application/javascript",
         "accounts.js" to "application/javascript", "rtc.js" to "application/javascript",
         "pool.js" to "application/javascript", "manager.js" to "application/javascript",
         "layout.js" to "application/javascript", "player.css" to "text/css")
@@ -177,7 +204,7 @@ internal fun cloudPlayer(
         .addPathHandler("/receiver/") { path ->
             types[path]?.let { WebResourceResponse(it, "utf-8", context.assets.open("cloud/$path")) }
         }.build()
-    return WebView(context).apply {
+    return ReceiverView(context).apply {
         setBackgroundColor(Color.rgb(12, 15, 25))
         isSaveEnabled = false
         importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
@@ -191,7 +218,32 @@ internal fun cloudPlayer(
             mediaPlaybackRequiresUserGesture = false
         }
         CookieManager.getInstance().setAcceptThirdPartyCookies(this, false)
-        // Only the bundled document can navigate here. No native JavaScript bridge is exposed.
+        // No addJavascriptInterface. Only the packaged main frame can ask for
+        // plain text via this origin-scoped port. Never installed on websites.
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+            WebViewCompat.addWebMessageListener(this, "WutIme", setOf("https://$PLAYER_HOST")) {
+                _, message, source, mainFrame, _ ->
+                if (mainFrame && source.host == PLAYER_HOST) systemInput(message.data == "show")
+            }
+            WebViewCompat.addWebMessageListener(this, "WutClipboard", setOf("https://$PLAYER_HOST")) {
+                view, message, source, mainFrame, reply ->
+                if (mainFrame && source.host == PLAYER_HOST && view.hasWindowFocus() && view.isShown) {
+                    val answer = runCatching {
+                        val data = JSONObject(message.data ?: "")
+                        val clip = context.getSystemService(ClipboardManager::class.java)
+                        when (data.getString("op")) {
+                            "read" -> clip.primaryClip?.getItemAt(0)?.text?.toString().orEmpty()
+                            "write" -> {
+                                clip.setPrimaryClip(ClipData.newPlainText("Wut", data.getString("text")))
+                                ""
+                            }
+                            else -> error("Unsupported")
+                        }
+                    }
+                    reply.postMessage(if (answer.isSuccess) "1" + answer.getOrThrow() else "0")
+                } else reply.postMessage("0")
+            }
+        }
         webChromeClient = object : WebChromeClient() {
             override fun onReceivedTitle(view: WebView, title: String?) {
                 fullscreen(title == FULLSCREEN_TITLE)

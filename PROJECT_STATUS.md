@@ -2,7 +2,11 @@
 
 อัปเดต: 13 ธันวาคม 2026 (Asia/Bangkok)
 
-## Android v0.1.5 / Web 0.2.2 · อยู่ระหว่างตรวจรับ
+## Android และ Cloud 0.1.6 / Web 0.3.1
+
+เริ่มหลัง [v0.1.5](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.5) ผ่าน [การตรวจอัปเกรด](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49079910167) สถานะการติดตั้งและข้อจำกัดของรุ่นใหม่อยู่ใน [คู่มือ 0.1.6](cloud/UNIVERSAL.md) และ [ตารางความเข้ากันได้](cloud/COMPATIBILITY.md) ดู [ไฟล์รุ่นจริง](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.6) และ [เกณฑ์ตรวจรับ](docs/CI_CLOUD_PLAY.md) รุ่นนี้ตรวจ Cloud Play ระยะสั้น 1, 2, 4, 6 และ 8 จอ ไม่มีผลการทดสอบต่อเนื่อง 30, 60 หรือ 120 นาที
+
+## บันทึกก่อนเผยแพร่ Android v0.1.5 / Web 0.2.2
 
 รวม PR #10 และ #11 ที่ `ac7b264` แล้ว Web CI [49066426668](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49066426668) ผ่านและ [ตรวจไฟล์บนเว็บไซต์](web/docs/pages-0.2.1-7f46fe.json) ครบ 53 รายการของ Web 0.2.1 ส่วน [รอบ 120 นาที f1](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49030085551/job/150811753999) จบแล้ว 6,495 assertions เฉพาะ Workers ในเครื่อง
 

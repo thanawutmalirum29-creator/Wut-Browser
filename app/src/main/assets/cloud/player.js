@@ -1,4 +1,10 @@
 'use strict'
+// The bundled player also runs on WebViews prior to Chromium 86.
+if (!Element.prototype.replaceChildren) {
+  Object.defineProperty(Element.prototype, 'replaceChildren', {
+    configurable: true, writable: true, value(...items) { this.textContent = ''; this.append(...items) }
+  })
+}
 const $ = id => document.getElementById(id)
 const embedded = location.origin === 'https://wut-cloud.invalid'
 const th = embedded ? location.search === '?lang=th' : navigator.language.startsWith('th')
@@ -64,17 +70,18 @@ function selectServer(remote) {
 $('remote').hidden = embedded
 $('remote').onclick = () => selectServer($('servers').hidden)
 $('usePin').onchange = () => {
-  const pin = $('usePin').checked
+  const pin = $('usePin').checked || $('useDevice').checked
   const field = $('key')
   field.value = ''
   field.inputMode = pin ? 'numeric' : 'text'
   field.maxLength = pin ? 6 : 128
   field.pattern = pin ? '[0-9]{6}' : '.{32,128}'
-  field.focus()
+  if (!navigator.maxTouchPoints) field.focus()
 }
+bindDevice()
 selectServer(embedded)
 {
-  $('host').oninput = () => { $('key').value = '' }
+  $('host').oninput = () => { $('key').value = ''; $('fingerprint').textContent = '' }
   try {
     servers = JSON.parse(localStorage.getItem('wut.hosts') || '[]').map(serverOrigin)
     showServers(servers)
@@ -83,8 +90,9 @@ selectServer(embedded)
 }
 
 async function post(origin, path, key, body = {}, keepalive = false) {
+  if (key && deviceGrants.has(key)) key = await resolveGrant(origin, key)
   const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), path === 'play' ? 40000 : path === 'manage' ? 60000 : path === 'health' ? 5000 : 12000)
+  const timer = setTimeout(() => controller.abort(), ['play','snapshot'].includes(path) ? 40000 : path === 'manage' ? 60000 : path === 'health' ? 5000 : 12000)
   try {
     const response = await fetch(origin + '/api/' + path, {
       method: 'POST', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer',
@@ -96,7 +104,7 @@ async function post(origin, path, key, body = {}, keepalive = false) {
       if (path === 'manage') failure.reason = (await response.json().catch(() => null))?.error
       throw failure
     }
-    if (response.status !== 204) return await response.json()
+    if (response.status !== 204) return path === 'frame' ? response : await response.json()
   } finally { clearTimeout(timer) }
 }
 function explain(error) {
@@ -105,6 +113,7 @@ function explain(error) {
   if (error.message === '403') return t('Pairing or access from this player is disabled.', 'เซิร์ฟเวอร์ไม่อนุญาตการจับคู่หรือการเข้าถึงจากตัวเล่นนี้')
   if (error.message === '409') return t('No free session. Check host capacity.', 'ช่องเล่นเต็ม กรุณาตรวจทรัพยากรเครื่อง')
   if (error.message === '429') return t('Too many PIN attempts. Try later or use the server key.', 'ลอง PIN บ่อยเกินไป กรุณารอหรือใช้คีย์เซิร์ฟเวอร์')
+  if (error.message === '422') return t('The game site denied access (HTTP 403).', 'เว็บไซต์เกมปฏิเสธการเข้าถึง (HTTP 403)')
   if (error.message === '503') return t('The host could not start this game.', 'เซิร์ฟเวอร์เริ่มเกมนี้ไม่ได้')
   if (error.message === 'rtc') return t('Update WebView or use a browser with WebRTC.', 'อัปเดต WebView หรือใช้เบราว์เซอร์ที่รองรับ WebRTC')
   return t('Could not connect. Check HTTPS, the server and the WebRTC route.', 'เชื่อมต่อไม่ได้ ตรวจ HTTPS เซิร์ฟเวอร์และเส้นทาง WebRTC')
@@ -123,9 +132,11 @@ $('login').onsubmit = async event => {
   let key = $('key').value.trim()
   $('key').value = ''
   try {
-    if (!window.RTCPeerConnection || !window.isSecureContext) throw new Error('rtc')
+    if (!window.isSecureContext) throw new Error('rtc')
     const origin = !$('servers').hidden ? serverOrigin($('host').value.trim()) : location.origin
-    if ($('usePin').checked) {
+    if ($('useDevice').checked) {
+      key = await deviceLogin(origin, key)
+    } else if ($('usePin').checked) {
       if (!/^[0-9]{6}$/.test(key)) throw new Error('401')
       key = (await post(origin, 'pair', null, { pin: key })).token
     }
@@ -152,15 +163,36 @@ function showCatalog(next, data) {
     $('revision').textContent = t('Older server data ignored.', 'ข้ามข้อมูลเซิร์ฟเวอร์รุ่นเก่า')
     return
   }
-  const items = data.games.map(game => button(game.title, () => start(game)))
-  $('games').replaceChildren(...items)
+  $('snapshotOptions').hidden = !data.protocol?.snapshot
+  for (const option of $('transport').options) {
+    option.disabled = ['snapshot','economy'].includes(option.value) && !data.protocol?.snapshot
+  }
+  if ($('transport').selectedOptions[0]?.disabled) $('transport').value = 'auto'
+  const hosts = Array.isArray(data.hosts) ? data.hosts : []
+  $('agents').hidden = !hosts.length
+  const names = [['', t('All machines','ทุกเครื่อง')], ...hosts.map(h => [h.id, h.name + ' · ' + h.state])]
+  choices($('agent'), names)
+  function filterCatalog() {
+    const id = $('agent').value
+    const query = hosts.length ? $('findAgent').value.toLowerCase().trim() : ''
+    const host = hosts.find(h => h.id === id)
+    const describe = h => h ? [h.name,h.provider,h.region,h.platform,h.arch,h.cores && h.cores + ' CPU',h.gpu,
+      h.totalMiB && h.totalMiB + ' MiB',h.storageMiB && h.storageMiB + ' MiB ' + t('disk free','พื้นที่ว่าง'),
+      h.rate != null && h.rate + ' ' + h.currency + t('/h','/ชม.'),h.release,...h.runtimes,h.state].filter(Boolean).join(' · ') : ''
+    $('agentInfo').textContent = describe(host)
+    const items = data.games.filter(game => (!id || game.agent === id) &&
+      (game.title + ' ' + describe(hosts.find(h => h.id === game.agent))).toLowerCase().includes(query))
+    $('games').replaceChildren(...items.map(game => button(game.title, () => start(game))))
+  }
+  $('agent').onchange = $('findAgent').oninput = filterCatalog
+  filterCatalog()
   account = next
   account.revision = update?.revision
   $('revision').textContent = update ? [
     t('Server data ', 'ข้อมูลเซิร์ฟเวอร์ ') + 'r' + update.revision,
     update.stale ? t('Using previous data', 'ใช้ข้อมูลชุดเดิม') : '', update.notice
   ].filter(Boolean).join(' · ') : ''
-  manager.updateDirectory(update)
+  manager.updateDirectory(update, data.providerCatalog)
   $('serverName').textContent = account.origin
   $('login').hidden = true
   $('catalog').hidden = false
@@ -173,7 +205,7 @@ async function refreshCatalog(manual) {
   try {
     const next = await post(current.origin, 'config', current.key)
     if (current !== account || disposed || (!manual && connecting)) return
-    if (manual || next.update?.revision > current.revision || next.update?.stale) showCatalog(current, next)
+    if (manual || next.hosts?.length || !$('agents').hidden || next.update?.revision > current.revision || next.update?.stale) showCatalog(current, next)
     if (manual) busy(false, t('Checked just now', 'ตรวจสอบแล้ว'))
   } catch (error) {
     if (current === account && manual) busy(false, explain(error))
@@ -193,7 +225,7 @@ $('change').onclick = () => {
 }
 
 function quality(s) {
-  if (s.reconnecting || s.channel?.readyState !== 'open' || !s.sessionId) return
+  if (s.snapshot || s.reconnecting || s.channel?.readyState !== 'open' || !s.sessionId) return
   const target = targetQuality(s, active === s, document.hidden || !active || s.tile.hidden)
   const encoded = JSON.stringify(target)
   if (encoded === s.requested || s.channel.bufferedAmount > 8192) return
@@ -220,7 +252,7 @@ function audioState(s) {
 function refresh(s) {
   const elapsed = Math.floor((performance.now() - s.started) / 1000)
   const text = [
-    s.reconnecting ? t('Reconnecting…', 'กำลังเชื่อมต่อใหม่…') : s.pc.connectionState,
+    s.reconnecting ? t('Reconnecting…', 'กำลังเชื่อมต่อใหม่…') : s.snapshot ? 'Snapshot' : s.pc.connectionState,
     s.size, s.fps + ' FPS', s.kbps + ' kbps', 'ACK ' + s.ack + ' ms', 'RTT ' + s.rtt + ' ms',
     t('Lost ', 'สูญหาย ') + s.loss + '%', t('Dropped ', 'เฟรมตก ') + s.dropped,
     ...(s.stream ? ['Render ' + s.stream.renderHeight + 'p', 'Game ' + (s.stream.gameFps ?? '—') + ' FPS', 'Capture ' + (s.stream.captureFps ?? '—') + ' FPS',
@@ -283,7 +315,12 @@ if (window.ResizeObserver) new ResizeObserver(arrange).observe($('screen'))
 else window.addEventListener('resize', arrange)
 
 function select(s) {
-  if (s !== active) releaseKeys()
+  if (s !== active) {
+    if (active) active.focus++
+    WutKeyboard.hide()
+    releaseKeys()
+  }
+  $('keyboard').hidden = !s.control
   active = s
   $('hint').hidden = $('pause').hidden = s.game !== 'orbit-catch'
   $('swap').disabled = $('resize').disabled = sessions.size < 2
@@ -295,7 +332,7 @@ function select(s) {
       ...items.filter(n => n <= max).map(n => new Option(n + unit, String(n))))
     field.value = String(s.preferences[id])
   }
-  for (const id of ['mode', 'height', 'fps']) $(id).disabled = !s.sessionId
+  for (const id of ['mode', 'height', 'fps']) $(id).disabled = s.snapshot || !s.sessionId
   for (const game of sessions) {
     game.tab.setAttribute('aria-current', String(game === s))
     game.tile.classList.toggle('current', game === s)
@@ -307,6 +344,8 @@ function select(s) {
 }
 
 function show(next) {
+  WutKeyboard.hide()
+  if (active) active.focus++
   releaseInput()
   toggleSettings(false)
   document.body.classList.toggle('playing', Boolean(next))
@@ -373,7 +412,9 @@ function toggleSettings(open) {
 }
 $('options').onclick = () => toggleSettings($('settings').hidden)
 $('done').onclick = () => toggleSettings(false)
+$('keyboard').onclick = () => openKeyboard(active)
 window.wutBack = () => {
+  if (WutKeyboard.hide()) return true
   if (connecting) return true
   if (!active && !$('manager').hidden) manager.close()
   else if (!$('settings').hidden) toggleSettings(false)
@@ -403,6 +444,9 @@ $('sound').onclick = () => {
 function stop(s, message = '') {
   if (!s || s.ended) return
   s.ended = true
+  if (WutKeyboard.target?.session === s) WutKeyboard.hide()
+  s.frames?.close()
+  s.control?.close()
   clearInterval(s.interval)
   clearTimeout(s.disconnect)
   s.cancel?.()
@@ -432,7 +476,7 @@ async function start(game, chosen = account, lease, request) {
     origin, lease, audio, sound: audio, game: game.id, number, video, weight: 1,
     title: number + ' · ' + game.title + ' · ' + new URL(origin).host,
     tile: document.createElement('div'), badge: document.createElement('output'),
-    id: 0, pending: new Map(), size: '—', fps: '—', dropped: '—', ack: '—', ram: '—',
+    focus: 0, id: 0, pending: new Map(), size: '—', fps: '—', dropped: '—', ack: '—', ram: '—',
     cpu: '—', kbps: '—', rtt: '—', loss: '—', pressure: 0, bandwidth: 1, healthy: 0, stalled: 0,
     preferences: { mode: 'auto', height: 0, fps: 0 }
   }
@@ -444,16 +488,29 @@ async function start(game, chosen = account, lease, request) {
     s.rtc = config.rtc
     s.maxHeight = config.maxHeight === 1080 ? 1080 : 720
     s.maxFps = config.maxFps === 60 ? 60 : 30
-    // WebKit needs a visible, inline preview before moving to the grid.
-    $('status').before(video)
-    await connect(s, key)
+    const mode = $('transport').value
+    const snapshot = !!config.protocol?.snapshot && (game.agent || mode === 'snapshot' || mode === 'economy' ||
+      (mode === 'auto' && (!window.RTCPeerConnection || /wolvesville/i.test(game.id))))
+    s.runtime = game.runtime ?? config.protocol?.runtime
+    if (snapshot) {
+      const height = mode === 'economy' ? 360 : Math.min(s.maxHeight, Number($('resolution').value))
+      await startSnapshot(s, key, { height, format: $('format').value,
+        quality: mode === 'economy' ? 45 : Number($('compression').value) })
+    } else {
+      if (!window.RTCPeerConnection) throw new Error('rtc')
+      if (mode === 'performance') s.preferences.mode = 'performance'
+      // WebKit needs a visible, inline preview before moving to the grid.
+      $('status').before(video)
+      await connect(s, key)
+    }
     if (s.ended) return
+    if (config.protocol?.control === 1 && s.stopKey && s.sessionId) s.control = controlLane(s)
     s.started = performance.now()
-    s.interval = setInterval(() => sample(s).catch(() => {}), 1000)
+    if (!snapshot) s.interval = setInterval(() => sample(s).catch(() => {}), 1000)
     s.tile.className = 'tile'
-    s.tile.append(video, s.badge)
+    s.tile.append(s.video, s.badge)
     $('screen').append(s.tile)
-    bindPointer(video, s)
+    bindPointer(s.video, s)
     sessions.add(s)
     order.push(s)
     busy(false)
@@ -588,7 +645,8 @@ async function reconnect(s) {
 }
 
 function send(s, command) {
-  if (s?.channel.readyState !== 'open') return
+  if (s?.control) return s.control.send({ op: 'game', ...command })
+  if (s?.channel?.readyState !== 'open') return
   const id = ++s.id
   if (s.pending.size >= 64) s.pending.delete(s.pending.keys().next().value)
   s.pending.set(id, performance.now())
@@ -598,10 +656,12 @@ function bindPointer(video, s) {
   // Account for object-fit: contain, including letterboxes after rotation.
   const point = (event, clamp) => {
     const rect = video.getBoundingClientRect()
-    if (!video.videoWidth || !video.videoHeight || !rect.width || !rect.height) return
-    const scale = Math.min(rect.width / video.videoWidth, rect.height / video.videoHeight)
-    const x = (event.clientX - rect.left - rect.width / 2) / (video.videoWidth * scale) + 0.5
-    const y = (event.clientY - rect.top - rect.height / 2) / (video.videoHeight * scale) + 0.5
+    const width = s.snapshot ? video.width : video.videoWidth
+    const height = s.snapshot ? video.height : video.videoHeight
+    if (!width || !height || !rect.width || !rect.height) return
+    const scale = Math.min(rect.width / width, rect.height / height)
+    const x = (event.clientX - rect.left - rect.width / 2) / (width * scale) + 0.5
+    const y = (event.clientY - rect.top - rect.height / 2) / (height * scale) + 0.5
     if (!clamp && (x < 0 || y < 0 || x > 1 || y > 1)) return
     return { x: Math.max(0, Math.min(1, x)), y: Math.max(0, Math.min(1, y)) }
   }
@@ -611,6 +671,7 @@ function bindPointer(video, s) {
     document.activeElement?.blur()
     toggleSettings(false)
     if (active !== s) select(s)
+    s.focus++
     const pos = point(event, false)
     if (!pos) return
     video.setPointerCapture(event.pointerId)
@@ -621,7 +682,7 @@ function bindPointer(video, s) {
   video.onpointermove = event => {
     if (s.drag?.id !== event.pointerId) return
     s.drag.pos = point(event, true) || s.drag.pos
-    if (s.channel.bufferedAmount < 8192) send(s, { type: 'move', ...s.drag.pos })
+    if (s.control || s.channel.bufferedAmount < 8192) send(s, { type: 'move', ...s.drag.pos })
   }
   video.onpointerup = video.onpointercancel = video.onlostpointercapture = event => {
     if (s.drag?.id === event.pointerId) releaseDrag(s)
@@ -644,6 +705,7 @@ function releaseInput(only) {
   else sessions.forEach(releaseDrag)
 }
 window.onkeydown = window.onkeyup = event => {
+  if (event.target.localName === 'wut-keyboard') return
   const key = event.code
   const down = event.type === 'keydown'
   if (!down && held.has(key)) {
@@ -672,6 +734,7 @@ $('stop').onclick = () => stop(active)
 window.onpagehide = () => {
   disposed = true
   manager.reset()
+  deviceGrants.clear()
   stop(pendingSession)
   for (const session of sessions) stop(session)
   account = null

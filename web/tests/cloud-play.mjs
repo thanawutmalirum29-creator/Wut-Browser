@@ -134,6 +134,26 @@ try {
     await player.locator('#stop').tap();
     assert.equal(await video.count(), 0);
   }
+  if (stream || process.argv.includes('--snapshot')) {
+    await player.selectOption('#transport', 'snapshot');
+    await player.locator('#games button').tap();
+    await player.waitForFunction(() => document.querySelector('.tile canvas')?.width === 640,
+      null, { timeout: 45000 });
+    const canvas = player.locator('.tile canvas');
+    const geometry = () => canvas.evaluate(el => [el.width, el.height, el.clientWidth, el.clientHeight]);
+    const before = await geometry();
+    assert.deepEqual(before.slice(0, 2), [640, 360]);
+    await player.locator('#keyboard').tap();
+    const deck = player.locator('wut-keyboard');
+    await deck.getByRole('button', { name: 'ArrowLeft', exact: true }).tap();
+    await player.waitForFunction(() => /ACK \d+ ms/.test(document.getElementById('stats').textContent));
+    assert.deepEqual(await geometry(), before, 'keyboard leaves the game canvas at the same size');
+    await deck.getByRole('button', { name: 'Hide', exact: true }).tap();
+    report.snapshot = { decoded: before.slice(0, 2), keyboardAck: true, canvasStable: true };
+    await player.locator('#stop').tap();
+    assert.equal(await canvas.count(), 0);
+    console.log(name, 'snapshot and keyboard', report.snapshot);
+  }
   assert.equal(await player.evaluate(() => localStorage.length), 0);
   assert.equal(await page.evaluate(() => location.pathname + location.search + location.hash), '/');
   assert.equal(await savedHost(), origin);

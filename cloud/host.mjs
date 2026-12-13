@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { readFile } from 'node:fs/promises'
 import { setTimeout as delay } from 'node:timers/promises'
+import { browserControls } from './control.mjs'
 import { gpuActive } from './runtime.mjs'
 import { chromium, errors } from 'playwright-core'
 
@@ -90,15 +91,14 @@ async function serveOrbit(route) {
   return route.fulfill({ path: fileURLToPath(file[0]), contentType: file[1], headers })
 }
 
-async function loadGame(page, game, audio, maxFps) {
+export async function loadGame(page, game, audio, maxFps) {
   if (!game.url) {
     await page.route('**/*', serveOrbit)
     await page.goto(origin + '/')
     await page.evaluate(({ audio, maxFps }) => window.startOrbit(audio, maxFps), { audio, maxFps })
     return
   }
-  // Only the deployment owner supplies URLs. Games must be self-contained on
-  // one origin. Reject top-level redirects, popups and cross-origin resources.
+  // The operator may opt in specific HTTPS asset origins. Navigation stays pinned.
   const allowed = new URL(game.url)
   allowed.hash = ''
   await page.route('**/*', async route => {
@@ -107,7 +107,8 @@ async function loadGame(page, game, audio, maxFps) {
     url.hash = ''
     // Avoid downloading standalone audio assets in video-only sessions.
     if (!audio && /\.(?:aac|flac|m4a|mp3|oga|ogg|opus|wav)$/i.test(url.pathname)) return route.abort()
-    if (url.origin !== allowed.origin || (request.isNavigationRequest() && url.href !== allowed.href)) {
+    if (request.isNavigationRequest() ? url.href !== allowed.href :
+        url.origin !== allowed.origin && !game.assets?.includes(url.origin)) {
       return route.abort()
     }
     try {
@@ -118,11 +119,11 @@ async function loadGame(page, game, audio, maxFps) {
   })
   await page.routeWebSocket('**/*', socket => {
     const ws = new URL(socket.url())
-    if (ws.protocol === 'wss:' && ws.host === allowed.host) socket.connectToServer()
+    if (ws.protocol === 'wss:' && (ws.host === allowed.host || game.sockets?.includes('https://' + ws.host))) socket.connectToServer()
     else socket.close()
   })
   const response = await page.goto(game.url, { waitUntil: 'domcontentloaded', timeout: 15_000 })
-  if (!response?.ok()) throw new Error('Configured game failed to load')
+  if (!response?.ok()) throw new Error(response?.status() === 403 ? 'game-denied' : 'game-unavailable')
 }
 
 // Retry only the browser process, before there is a game or a peer to duplicate.
@@ -142,7 +143,7 @@ export async function launchChromium(options, signal, browserType = chromium) {
 }
 
 export async function launchGame({
-  executablePath, sandbox, game, audio = false, offer, rtc, signal, connected, end, onResume, onMetrics,
+  executablePath, sandbox, game, audio = false, offer, rtc, signal, connected, end, onResume, onMetrics, onControl,
   maxHeight = 720, maxFps = 30
 }) {
   const marker = 'WutCapture-' + randomUUID()
@@ -203,6 +204,7 @@ export async function launchGame({
       path: fileURLToPath(new URL('publisher.js', import.meta.url)), contentType: 'application/javascript'
     }))
     const input = gameInput(page)
+    onControl?.(browserControls(page, input))
     await publisher.exposeFunction('dispatchInput', input.dispatch)
     await publisher.exposeFunction('releaseInput', input.release)
     await publisher.goto('https://sender.wut.invalid/')

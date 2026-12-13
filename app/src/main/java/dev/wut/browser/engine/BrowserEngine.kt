@@ -2,6 +2,7 @@ package dev.wut.browser.engine
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import dev.wut.browser.ui.WebsiteView
 import android.app.AlertDialog
 import android.graphics.Bitmap
 import android.net.Uri
@@ -142,6 +143,12 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     val muteSupported = supports(WebViewFeature.MUTE_AUDIO)
     val clearDataSupported = supports(WebViewFeature.DELETE_BROWSING_DATA)
     val webViewVersion: String = runCatching { WebViewCompat.getCurrentWebViewPackage(activity)?.let { "${it.packageName} ${it.versionName}" } }.getOrNull() ?: "Unavailable"
+    private val editor by lazy {
+        activity.assets.open("cloud/editor.js").bufferedReader().use { it.readText() } +
+            "\n;window.WutEditor.install()"
+    }
+    internal fun selectedWebsite(): WebsiteView? = views[selectedId] as? WebsiteView
+
     private val views = linkedMapOf<String, WebView>()
     private val popupOpeners = mutableStateMapOf<String, String>()
     private var approvedResidents = 0
@@ -1186,10 +1193,11 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         }
         var created: WebView? = null
         return runCatching {
-            val view = WebView(activity)
+            val view = WebsiteView(activity)
             created = view
             // MUST be the first WebView operation. Settings access initializes the default profile.
             if (record.profileId != DEFAULT_PROFILE) WebViewCompat.setProfile(view, record.profileId)
+            view.installEditor(editor)
             views[record.id] = view
             webViewCount = views.size
             with(view.settings) {
@@ -1287,6 +1295,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
 
         override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
             if (views[id] !== view) return
+            (view as? WebsiteView)?.dismissKeys()
             val canonical = canonicalMainUrl(url)
             // A delayed initial about:blank callback must not replace an armed HTTPS attempt.
             if (canonical == null && (id in pendingMainFrameUrls || id in rejectedMainFrames)) return
@@ -1304,6 +1313,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         override fun onPageFinished(view: WebView, url: String?) {
             if (views[id] !== view) return
             if (!matchesPendingMainFrame(id, url)) return
+            (view as? WebsiteView)?.loaded(editor)
             clearMatchingMainFrame(id, url)
             update(id) { it.copy(url = url ?: it.url, progress = 100) }
             saveWebState(id, view)

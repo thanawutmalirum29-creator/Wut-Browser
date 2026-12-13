@@ -2,23 +2,25 @@
 
 **Android browser with local tabs and opt-in Cloud Play, plus a Web/PWA launcher.**
 
-## Multi-Screen Cloud Play · อยู่ระหว่างตรวจรับ
+## Universal Cloud Runtime 0.1.6
 
-สาขานี้พัฒนา **Android v0.1.5 / Cloud Server 0.1.5** และ **Web Edition 0.2.2** แยกเวอร์ชันและขั้นตอนเผยแพร่ ดูรุ่นที่ดาวน์โหลดได้ใน [GitHub Releases](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases)
+อ่าน [วิธีใช้แป้นพิมพ์ไทย/อังกฤษ การติดตั้ง Agent และการอัปเดต AWS](cloud/UNIVERSAL.md) พร้อม [ตารางผลทดสอบ](cloud/COMPATIBILITY.md) ก่อนติดตั้ง รุ่นนี้เพิ่ม Snapshot แบบไม่มีเสียงและการอนุมัติอุปกรณ์สำหรับ PIN บน HTTPS
 
-1. บน Android เลือก **เมนู → เล่นบนคลาวด์** บน [Web Edition](https://wut-browser-web.pages.dev/) เปิด **เล่นบนคลาวด์** แล้วไปที่ตัวเล่นของโฮสต์ HTTPS ที่ไว้ใจ ใช้คีย์จากเจ้าของเซิร์ฟเวอร์ หรือ PIN เฉพาะเครือข่ายส่วนตัวที่ตั้งค่าไว้
+**Android v0.1.6 / Cloud Server 0.1.6** และ **Web Edition 0.3.1** แยกเวอร์ชันและขั้นตอนเผยแพร่ ดูรุ่นที่ดาวน์โหลดได้ใน [GitHub Releases](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases)
+
+1. บน Android เลือก **เมนู → เล่นบนคลาวด์** บน [Web Edition](https://wut-browser-web.pages.dev/) เปิด **เล่นบนคลาวด์** แล้วไปที่ตัวเล่นของโฮสต์ HTTPS ที่ไว้ใจ ใช้คีย์จากเจ้าของเซิร์ฟเวอร์ หรือ PIN ตามวิธีจับคู่ที่โฮสต์อนุญาต
 2. เลือกเกม กด **+ เปิดเกม** เพื่อเพิ่มจอจากเครื่องเดิม หรือ **เปลี่ยนเซิร์ฟเวอร์หรือคีย์** เพื่อเพิ่มจากโฮสต์อื่น ต้องตั้งสิทธิ์ที่โฮสต์ปลายทางแต่ละเครื่องก่อนใช้งานข้ามเซิร์ฟเวอร์บนเว็บ
 3. แตะจอเพื่อเลือกเกมที่รับคีย์บอร์ด ใช้ **ขยาย** เพื่อดูเกมเดียวและ **คืนจอ** เพื่อกลับมาที่ผังเดิม เลื่อนแถบเครื่องมือเพื่อสลับตำแหน่ง ปรับขนาด ตั้งค่าคุณภาพ ดูสถิติ หรือหยุดเฉพาะเกมที่เลือก
 4. ค่าเริ่มต้นรับเฉพาะภาพ หากต้องการเสียงให้เปิดก่อนเริ่มเกมนั้น เลือกฟังเฉพาะเกมที่กำลังควบคุมหรือปิดเสียงทั้งหมดได้ใน **คุณภาพ / เสียง**
 
-เกมแต่ละเกมเปิดใน Chromium ของเซิร์ฟเวอร์ที่เลือก เครื่องผู้เล่นถอดรหัสวิดีโอและส่งอินพุต ความสามารถจริงขึ้นกับทั้งเซิร์ฟเวอร์ เครือข่ายและอุปกรณ์ ไม่มีโฮสต์สาธารณะที่ให้มาในแอป เกมในแท็บปกติยังทำงานบนเครื่องผู้เล่น
+ในโหมด Browser Runtime เกมแต่ละเกมเปิดใน Chromium ของเซิร์ฟเวอร์ที่เลือก เครื่องผู้เล่นถอดรหัสวิดีโอและส่งอินพุต ความสามารถจริงขึ้นกับทั้งเซิร์ฟเวอร์ เครือข่ายและอุปกรณ์ ไม่มีโฮสต์สาธารณะที่ให้มาในแอป เกมในแท็บปกติยังทำงานบนเครื่องผู้เล่น
 
 [ตั้งเซิร์ฟเวอร์ส่วนตัวและทดสอบ](cloud/README.md) · [รายละเอียดรุ่น Android](docs/RELEASE_NOTES.md) · [เกณฑ์ตรวจรับ](docs/CI_CLOUD_PLAY.md)
 
 ## ใช้งานรุ่นที่เผยแพร่แล้ว
 
-- **Android v0.1.4 Preview** · [ดาวน์โหลด Signed APK](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.1.4/wut-browser-0.1.4.apk) · [Cloud Server, Release Notes และ SHA256](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.4)
-- **Web 0.2.1 Preview** · [เปิดเว็บไซต์](https://wut-browser-web.pages.dev/) · [หลักฐานตรวจไฟล์](web/docs/pages-0.2.1-7f46fe.json) · [คู่มือภาษาไทย](web/docs/USER_GUIDE_TH.md) · [Web/PWA](web/README.md) · [GitHub Release ก่อนหน้า web-v0.2.0](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/web-v0.2.0)
+- **Android v0.1.6** · [ดาวน์โหลด APK ที่ลงนาม](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.1.6/wut-browser-0.1.6.apk) · [Cloud Runtime 0.1.6](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.1.6/wut-cloud-0.1.6.zip) · [รายละเอียดและ SHA256SUMS](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.6)
+- **Web Edition 0.3.1** · [เปิดเว็บไซต์](https://wut-browser-web.pages.dev/) · [คู่มือภาษาไทย](web/docs/USER_GUIDE_TH.md) · [Web/PWA](web/README.md)
 - **สถานะงานและงานที่ยังเหลือ:** [PROJECT_STATUS.md](PROJECT_STATUS.md) · [ROADMAP.md](ROADMAP.md) · [แผน Platform ใน Issue #3](https://github.com/thanawutmalirum29-creator/Wut-Browser/issues/3)
 
 Web Edition มี Launcher, คลังไฟล์ในเครื่อง, PWA/Offline App Shell, หน้า diagnostics และเกมตัวอย่าง Orbit Catch ที่โครงการสร้างเองและประมวลผลด้วย WebAssembly/Workers บนอุปกรณ์ ไม่ได้แปลง APK หรือ Roblox ให้เล่นได้บน iPhone และไม่สร้าง Cookie Store อิสระให้ทุกแท็บของเกมภายนอก การทดสอบ Linux WebKit แยกจาก Safari/iPhone/iPad จริงที่ยัง Not Tested
@@ -29,9 +31,9 @@ Wut Browser uses Kotlin, Jetpack Compose, Android System WebView and AndroidX We
 
 The first target game is **Wolvesville**. The starting address is [`https://www.wolvesville.com/?play`](https://www.wolvesville.com/?play), reached through the official site's Play in browser control. Wut Browser is an independent project and is not affiliated with or endorsed by Wolvesville.
 
-**Previous published preview:** `0.1.3` / versionCode `4` · **Application ID:** `dev.wut.browser` · **Minimum Android:** 8.0 / API 26
+**Android v0.1.6** / versionCode `7` · **Application ID** `dev.wut.browser` · **Minimum Android** 8.0 / API 26
 
-APK SHA-256: `d8a4a294e116e2c5b54865db0e2dbe98ce8d9149ed746d51ad7cb4cf3372caae`. The actual published APK and its matching v0.1.2 production certificate were independently verified. Owned fixtures cover popup return, both fullscreen modes, independent profiles and in-place upgrade. Physical-device gaming and real Google account sign-in remain unqualified; this is a Preview.
+Check the matching SHA256SUMS file in the [release](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.6) before installing over v0.1.5. Keep the existing app installed to retain its data.
 
 [Releases and APK downloads](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases) · [Build and device test runs](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions) · [Test results](docs/TEST_RESULTS.md) · [Known limitations](docs/LIMITATIONS.md)
 
@@ -68,7 +70,7 @@ APK SHA-256: `d8a4a294e116e2c5b54865db0e2dbe98ce8d9149ed746d51ad7cb4cf3372caae`.
 
 **ข้อจำกัดสำคัญ:** Android อาจพักหรือปิดแอปได้ แม้เปิด “คงการทำงาน” การกู้คืนหลังโปรเซสถูกปิดจะคืนรายการแท็บและข้อมูลที่บันทึกไว้ ไม่สามารถคืน JavaScript หรือการเชื่อมต่อเกมเดิมได้ทั้งหมด ตัวเลขเฟรม UI ในหน้าประสิทธิภาพไม่ใช่ FPS ของเกม อ่านรายละเอียดใน [ข้อจำกัด](docs/LIMITATIONS.md)
 
-## Implemented in this preview
+## Browser features
 
 | Area | Behavior |
 | --- | --- |

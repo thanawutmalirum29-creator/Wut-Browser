@@ -3,6 +3,11 @@ import { createHmac, randomBytes, randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
+import { providerCatalog } from './directory.mjs'
+import { gateway } from './gateway.mjs'
+import { deviceAuth, privateJson, fingerprint } from './devices.mjs'
+import { orderedControl } from './control.mjs'
+import { launchSnapshot, readSnapshot } from './snapshot.mjs'
 import { launchGame } from './host.mjs'
 import { configureAuth } from './auth.mjs'
 import { catalog, channel } from './updates.mjs'
@@ -18,9 +23,10 @@ const pages = new Map([
   ['/accounts.js', ['accounts.js', 'application/javascript']],
   ['/manager.js', ['manager.js', 'application/javascript']],
   ['/rtc.js', ['rtc.js', 'application/javascript']],
+  ...['editor.js','keyboard.js','devices.js','remote.js'].map(file => ['/' + file, [file, 'application/javascript']]),
   ['/player.js', ['player.js', 'application/javascript']]
 ])
-const api = new Set(['/api/config', '/api/play', '/api/stop', '/api/pair', '/api/resume', '/api/health', '/api/reserve'])
+const api = new Set(['/api/device', '/api/config', '/api/snapshot', '/api/frame', '/api/control', '/api/play', '/api/stop', '/api/pair', '/api/resume', '/api/health', '/api/reserve'])
 function exactOrigin(value) {
   if (!value.startsWith('https://') || value.includes('*') || !URL.canParse(value)) return false
   const url = new URL(value)
@@ -64,6 +70,11 @@ export function config(input) {
   }
   const games = catalog(JSON.parse(env.WUT_GAMES ?? '[]'))
   const createAuth = configureAuth(env, publicOrigin)
+  if (env.WUT_DEVICE_AUTH_FILE && !publicOrigin) throw new Error('Device login requires WUT_ORIGIN')
+  const devices = env.WUT_DEVICE_AUTH_FILE && deviceAuth(publicOrigin, () => privateJson(env.WUT_DEVICE_AUTH_FILE))
+  const registry = env.WUT_GATEWAY_FILE && gateway(() => privateJson(env.WUT_GATEWAY_FILE))
+  if (registry && (!publicOrigin || env.WUT_KEYS.split(',').some(registry.accepts) ||
+    (env.WUT_DRAIN_KEY && registry.accepts(env.WUT_DRAIN_KEY)))) throw new Error('Gateway requires HTTPS and separate agent credentials')
   const stun = env.WUT_STUN
   const turn = env.WUT_TURN
   const secret = env.WUT_TURN_SECRET
@@ -73,7 +84,7 @@ export function config(input) {
     throw new Error('Invalid STUN or TURN settings. Relay mode needs a TURN URL and a shared secret.')
   }
   return {
-    port, publicOrigin, bind: proxyPod ? '0.0.0.0' : '127.0.0.1', playerOrigins: new Set(players), createAuth, games,
+    port, publicOrigin, devices, registry, bind: proxyPod ? '0.0.0.0' : '127.0.0.1', playerOrigins: new Set(players), createAuth, games,
     settings: channel(games, env.WUT_UPDATES_FILE), runtime: runtimeConfig(env),
     maxHeight, maxFps,
     executablePath: env.WUT_CHROMIUM || '/usr/bin/chromium',
@@ -148,6 +159,15 @@ export function createHost(options, launch = launchGame) {
       return
     }
     const token = /^Bearer ([\w-]+)$/.exec(req.headers.authorization ?? '')?.[1]
+    if (req.url === '/internal/agent' && options.registry) {
+      try {
+        if (req.method !== 'POST' || req.headers.origin || req.headers['content-type'] !== 'application/json' ||
+            !options.registry.accepts(token)) return reply(403)
+        const data = await readJson(req, 16 * 1024 * 1024)
+        const value = await options.registry.report(token, data)
+        return value ? reply(200, value) : reply(403)
+      } catch { return reply(400) }
+    }
     // The controller can only drain an idle host. Never expose this route via CORS.
     if (req.url === '/internal/drain') {
       if (req.method !== 'POST' || req.headers.origin || req.headers['content-type'] !== 'application/json' ||
@@ -169,14 +189,23 @@ export function createHost(options, launch = launchGame) {
       return reply(204)
     }
     if (req.method !== 'POST' || req.headers['content-type'] !== 'application/json') return reply(400)
+    if (req.url === '/api/device') {
+      if (!options.devices) return reply(403)
+      try {
+        const result = await options.devices.exchange(source, await readJson(req, 2048))
+        if (result?.limited) return reply(429)
+        return result ? reply(200, result) : reply(401)
+      } catch { return reply(401) }
+    }
     if (req.url === '/api/pair') {
       const result = auth.pair(req, await readJson(req, 256).catch(() => null))
       if (result.retryAfter) res.setHeader('Retry-After', result.retryAfter)
       return reply(result.status, result.body)
     }
-    if (req.url === '/api/stop' || req.url === '/api/resume') {
+    if (['/api/stop','/api/resume','/api/frame','/api/control'].includes(req.url)) {
       if (!token || token.length !== 43) return reply(401)
       const session = sessions.get(token)
+      if (session?.deviceId && !options.devices.allowed(session.deviceId)) { session.end(); return reply(401) }
       if (session && (session.source !== source || (session.paired && !auth.privateClient(req)))) return reply(401)
       if (req.url === '/api/stop') {
         // A peer can close before its keepalive POST arrives. Repeating stop is harmless.
@@ -184,6 +213,26 @@ export function createHost(options, launch = launchGame) {
         return reply(204)
       }
       if (!session) return reply(401)
+      if (req.url === '/api/control' || req.url === '/api/frame') {
+        const body = await readJson(req, 256 * 1024).catch(() => null)
+        if (body?.sessionId !== session.id || !sessions.has(token)) return reply(409)
+        session.touch?.()
+        if (req.url === '/api/control') {
+          if (!session.control) return reply(410)
+          const result = await session.control(body).catch(() => null)
+          return result ? reply(200, result) : reply(409)
+        }
+        if (!session.frame) return reply(410)
+        try {
+          const frame = await session.frame(body.known)
+          if (!frame) return reply(204)
+          if (!res.destroyed) {
+            res.writeHead(200, { 'Content-Type': 'image/' + frame.format, 'X-Wut-Frame': frame.hash,
+              'Access-Control-Expose-Headers': 'X-Wut-Frame' }).end(frame.bytes)
+          }
+          return
+        } catch { return reply(503) }
+      }
       const value = await readJson(req).catch(() => null)
       const description = offer(value, session.audio)
       if (!description || Object.keys(value).length !== 1 || req.aborted || res.destroyed) return reply(400)
@@ -197,20 +246,34 @@ export function createHost(options, launch = launchGame) {
       } catch { return reply(503) }
       finally { session.resuming = false }
     }
-    const access = auth.authorize(req, token)
+    const deviceId = options.devices?.authorize(token, source)
+    const access = deviceId ? 'device' : auth.authorize(req, token)
     if (!access) return reply(401)
-    const { games: catalog, update } = await options.settings()
-    const games = Array.from(catalog.values(), ({ id, title }) => ({ id, title }))
-    const common = { games, serverId: origin, maxHeight, maxFps, update }
-    if (req.url === '/api/config') return reply(200, { ...common, rtc: options.rtc() })
+    const owner = deviceId ?? fingerprint(token)
+    const { games: local, update } = await options.settings()
+    const catalog = new Map(local)
+    let hosts = []
+    if (options.registry && access !== 'paired') {
+      try {
+        const directory = options.registry.directory(owner)
+        hosts = directory.hosts
+        for (const game of directory.games) catalog.set(game.id, game)
+      } catch { return reply(503) }
+    }
+    const games = Array.from(catalog.values(), ({ id, title, agent, runtime }) => ({ id, title, agent, runtime }))
+    const common = { games, hosts, protocol: { version: 1, control: 1, snapshot: ['jpeg','webp'], runtime: 'browser' }, serverId: origin, maxHeight, maxFps, update }
+    if (req.url === '/api/config') return reply(200, { ...common, providerCatalog, rtc: options.rtc() })
     if (req.url === '/api/health' || req.url === '/api/reserve') {
       const body = await readJson(req, 1024).catch(() => null)
       const machine = await measure().catch(() => null)
       if (!machine || Date.now() - machine.measuredAt > 8000 || closing) return reply(503)
       const state = slots.status()
-      const ready = !state.draining && machine.installed && machine.freeMiB >= options.runtime.floorMiB
+      const ready = !state.draining && (machine.installed || hosts.some(h => ['ready','running'].includes(h.state))) &&
+        machine.freeMiB >= options.runtime.floorMiB
       if (req.url === '/api/health') {
-        const running = [...sessions.values()].map(s => ({ game: s.game,
+        // Pool admission sees aggregate load. Game and stream details belong
+        // only to the player whose session generated them.
+        const running = [...sessions.values()].filter(s => s.owner === owner && catalog.has(s.game)).map(s => ({ game: s.game,
           stream: Date.now() - s.stream?.measuredAt < 10000 ? s.stream : null }))
         return reply(200, { ...common, ...state, machine, ready, running, ageMs: Date.now() - machine.measuredAt })
       }
@@ -218,18 +281,30 @@ export function createHost(options, launch = launchGame) {
       const lease = ready && slots.reserve(token, source, body.game)
       return lease ? reply(200, { lease }) : reply(409)
     }
-    const request = await readOffer(req, catalog).catch(() => null)
+    const snapshot = req.url === '/api/snapshot'
+    const request = snapshot
+      ? readSnapshot(await readJson(req, 2048).catch(() => null), catalog, maxHeight)
+      : await readOffer(req, local).catch(() => null)
     if (!request || req.aborted || res.destroyed) return reply(400)
     if (options.runtime.floorMiB) {
       const machine = await measure().catch(() => null)
       if (!machine || machine.freeMiB < options.runtime.floorMiB) return reply(409)
     }
     if (req.aborted || res.destroyed) return reply(400)
+    if (snapshot) {
+      for (const [stopKey, existing] of sessions) {
+        if (existing.requestId !== request.requestId || existing.source !== source || existing.owner !== owner) continue
+        if (existing.game !== request.game.id || !existing.frame) return reply(409)
+        return reply(200, { stopKey, serverId: origin, sessionId: existing.id })
+      }
+    }
     if (closing || !slots.admit(request.lease, token, source, request.game.id)) return reply(409)
+    let idle
     const controller = new AbortController()
     const { signal } = controller
     function end() {
       if (signal.aborted) return
+      clearTimeout(idle)
       clearTimeout(handshake)
       controller.abort()
       sessions.delete(stopKey)
@@ -240,12 +315,19 @@ export function createHost(options, launch = launchGame) {
     const handshake = setTimeout(end, 40_000)
     const connected = () => clearTimeout(handshake)
     const stopKey = randomBytes(32).toString('base64url')
-    const session = { id: randomUUID(), source, paired: access === 'paired', audio: request.audio, game: request.game.id, end }
+    const session = { id: randomUUID(), owner, deviceId, source, paired: access === 'paired', audio: request.audio, game: request.game.id, end }
+    if (snapshot) {
+      session.requestId = request.requestId
+      session.touch = () => { clearTimeout(idle); idle = setTimeout(end, 120000) }
+    }
     sessions.set(stopKey, session)
     slots.started()
     res.once('close', () => { if (!res.writableFinished) end() })
     try {
-      const answer = await launch({
+      const run = request.game.agent ? options.registry.launch : snapshot ? (options.launchSnapshot ?? launchSnapshot) : launch
+      const answer = await run({
+        onControl: apply => { session.control = orderedControl(session.id, apply) },
+        onFrame: capture => { session.frame = capture; session.touch() },
         executablePath: options.executablePath, sandbox: options.sandbox,
         ...request, rtc: options.rtc(), connected, end, signal, maxHeight, maxFps,
         onMetrics: metrics => { session.stream = metrics },
@@ -253,11 +335,21 @@ export function createHost(options, launch = launchGame) {
       })
       if (signal.aborted) return reply(503)
       reply(200, { answer, stopKey, serverId: origin, sessionId: session.id })
-    } catch {
+    } catch (error) {
       end()
+      if (error?.message === 'game-denied') return reply(422, { error: 'game-denied' })
       reply(503)
     }
   })
+  if (options.devices) {
+    const check = setInterval(() => {
+      for (const session of sessions.values()) {
+        if (session.deviceId && !options.devices.allowed(session.deviceId)) session.end()
+      }
+    }, 15000)
+    check.unref()
+    server.once('close', () => clearInterval(check))
+  }
   const shutdown = () => { closing = true; server.close(); for (const session of sessions.values()) session.end() }
   return { server, shutdown, graceful() {
     closing = true
@@ -266,11 +358,11 @@ export function createHost(options, launch = launchGame) {
   } }
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const options = config(process.env)
   const { server, shutdown, graceful } = createHost(options)
   server.listen(options.port, options.bind, () => {
-    console.log('Wut Cloud Play 0.1.5 · ' + (options.publicOrigin ?? 'http://127.0.0.1:' + options.port))
+    console.log('Wut Cloud Play 0.1.6 · ' + (options.publicOrigin ?? 'http://127.0.0.1:' + options.port))
   })
   process.once('SIGTERM', graceful)
   process.once('SIGINT', shutdown)

@@ -41,7 +41,7 @@ on:
   workflow_dispatch:
     inputs:
       cloud_endurance:
-        description: 'Run separate 30, 60 and 120 minute eight-stream endurance tests (required for release)'
+        description: 'Run separate 30, 60 and 120 minute eight-stream endurance tests (required for preview builds)'
         type: boolean
         default: false
       qualify_shards:
@@ -90,8 +90,8 @@ jobs:
           ENDURANCE: >-
             ${{ (github.event_name == 'workflow_dispatch' && inputs.cloud_endurance && !inputs.migration_only) ||
                 (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository &&
-                 startsWith(github.event.pull_request.title, '[qualify-cloud-v0.1.5] ')) ||
-                (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[publish-preview-v0.1.5] ')) }}
+                 startsWith(github.event.pull_request.title, '[qualify-cloud-v0.1.6] ')) ||
+                (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[publish-preview-v0.1.6] ')) }}
         run: echo "endurance=$ENDURANCE" >> "$GITHUB_OUTPUT"
       - run: npm ci --ignore-scripts
       - name: Exercise isolated game sessions and the real WebRTC receiver in parallel
@@ -185,7 +185,7 @@ jobs:
         lane: >-
           ${{ fromJSON(((github.event_name == 'workflow_dispatch' && inputs.qualify_shards && !inputs.migration_only) ||
               (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository &&
-               startsWith(github.event.pull_request.title, '[qualify-cloud-v0.1.5] '))) &&
+               startsWith(github.event.pull_request.title, '[qualify-cloud-v0.1.6] '))) &&
               '["canonical","full-suite","profile-upgrade","published-source-migration","same-source-upgrade"]' ||
               '["canonical"]') }}
     runs-on: ubuntu-latest
@@ -311,7 +311,7 @@ jobs:
           QUALIFY_SHARDS: >-
             ${{ (github.event_name == 'workflow_dispatch' && inputs.qualify_shards && !inputs.migration_only) ||
                 (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository &&
-                 startsWith(github.event.pull_request.title, '[qualify-cloud-v0.1.5] ')) }}
+                 startsWith(github.event.pull_request.title, '[qualify-cloud-v0.1.6] ')) }}
         run: python3 scripts/verify-ci.py
       - uses: actions/upload-artifact@v4
         with:

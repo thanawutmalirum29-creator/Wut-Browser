@@ -22,7 +22,7 @@ async function attachPeer(s, answer, { timeout, legacy = false, waitForFrame = f
         if (channel.readyState !== 'open') return
         if (!confirmed) {
           // Ask once on the same channel. Never retry a game start or input.
-          probe ??= setTimeout(() => {
+          if (probe == null) probe = setTimeout(() => {
             if (!current() || confirmed || channel.readyState !== 'open') return
             try { channel.send(JSON.stringify({ type: 'ready?' })) } catch { fail() }
           }, 750)

@@ -1,7 +1,7 @@
 name: Signed Android release
 
 on:
-  # The approved preview merge opts in via an exact version marker. A PR,
+  # The approved main merge opts in via an exact version/channel marker. A PR,
   # failed run, unrelated push or newer main must never request signing.
   workflow_run:
     workflows: ['Android build and device tests']
@@ -40,18 +40,20 @@ jobs:
        github.event.workflow_run.head_repository.full_name == github.repository &&
        github.event.workflow_run.head_branch == 'main' &&
        github.event.workflow_run.head_sha == github.sha &&
-       startsWith(github.event.workflow_run.head_commit.message, '[publish-preview-v0.1.5] ')))
+       (startsWith(github.event.workflow_run.head_commit.message, '[publish-preview-v0.1.6] ') ||
+        startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.1.6] '))))
     runs-on: ubuntu-latest
     timeout-minutes: 45
     environment: release
+    env:
+      RELEASE_TAG: ${{ github.event_name == 'workflow_run' && 'v0.1.6' || inputs.tag }}
+      RELEASE_CHANNEL: >-
+        ${{ ((github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.1.6] ')) ||
+             (github.event_name == 'workflow_dispatch' && inputs.prerelease == false)) && 'stable' || 'preview' }}
     steps:
       - name: Validate tag input
-        env:
-          RELEASE_TAG: ${{ github.event_name == 'workflow_run' && 'v0.1.5' || inputs.tag }}
-          IS_PRERELEASE: ${{ github.event_name == 'workflow_run' || inputs.prerelease }}
         run: |
-          test "$RELEASE_TAG" = v0.1.5 || { echo 'This reviewed release gate is scoped to v0.1.5/code 6.'; exit 1; }
-          test "$IS_PRERELEASE" = true || { echo 'v0.1.5 remains a preview; stable-release validation is not complete.'; exit 1; }
+          test "$RELEASE_TAG" = v0.1.6 || { echo 'This reviewed release gate is scoped to v0.1.6/code 7.'; exit 1; }
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
@@ -68,7 +70,7 @@ jobs:
           EVIDENCE_RUN_ID: ${{ github.event.workflow_run.id || inputs.evidence_run_id }}
         run: |
           python3 scripts/verify-release-evidence.py \
-            --run-id "$EVIDENCE_RUN_ID" --source-sha "$RELEASE_SOURCE_SHA" \
+            --run-id "$EVIDENCE_RUN_ID" --source-sha "$RELEASE_SOURCE_SHA" --channel "$RELEASE_CHANNEL" \
             --download-dir "$RUNNER_TEMP/wut-release-ci" --output distribution/ci-evidence.json
       - name: Preserve controlled device reports beyond CI artifact retention
         run: |
@@ -78,9 +80,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download v0.1.4 --repo thanawutmalirum29-creator/Wut-Browser \
-            --pattern wut-browser-0.1.4.apk --dir "$RUNNER_TEMP/wut-release-baseline"
-          python3 - "$RUNNER_TEMP/wut-release-baseline/wut-browser-0.1.4.apk" <<'PY'
+          gh release download v0.1.5 --repo thanawutmalirum29-creator/Wut-Browser \
+            --pattern wut-browser-0.1.5.apk --dir "$RUNNER_TEMP/wut-release-baseline"
+          python3 - "$RUNNER_TEMP/wut-release-baseline/wut-browser-0.1.5.apk" <<'PY'
           import hashlib, sys
           from pathlib import Path
           from scripts.android_versions import BASELINE_SHA256
@@ -117,7 +119,6 @@ jobs:
           WUT_KEYSTORE_PASSWORD: ${{ secrets.WUT_KEYSTORE_PASSWORD }}
           WUT_KEY_ALIAS: ${{ secrets.WUT_KEY_ALIAS }}
           WUT_KEY_PASSWORD: ${{ secrets.WUT_KEY_PASSWORD }}
-          RELEASE_TAG: ${{ github.event_name == 'workflow_run' && 'v0.1.5' || inputs.tag }}
         run: |
           ./gradlew --no-daemon --console=plain :core:test :app:testDebugUnitTest :app:lintRelease :app:assembleRelease
           mkdir -p distribution
@@ -126,7 +127,7 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "distribution/wut-browser-${RELEASE_TAG#v}.apk" > distribution/apk-signature.txt
           python3 scripts/verify-release-version.py "${RELEASE_TAG#v}" app/build/outputs/apk/release/output-metadata.json \
             --apk "distribution/wut-browser-${RELEASE_TAG#v}.apk" \
-            --baseline-apk "$RUNNER_TEMP/wut-release-baseline/wut-browser-0.1.4.apk" \
+            --baseline-apk "$RUNNER_TEMP/wut-release-baseline/wut-browser-0.1.5.apk" \
             --build-tools "$ANDROID_HOME/build-tools/36.0.0" > distribution/version-and-signer-continuity.json
           zip -rq distribution/release-build-reports.zip core/build/test-results core/build/reports app/build/test-results app/build/reports
           cd distribution
@@ -150,15 +151,16 @@ jobs:
           heap-size: 512M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: python3 scripts/signed-upgrade-smoke.py --baseline "${{ runner.temp }}/wut-release-baseline/wut-browser-0.1.4.apk" --candidate distribution/wut-browser-0.1.5.apk --output evidence/signed-upgrade
+          script: python3 scripts/signed-upgrade-smoke.py --baseline "${{ runner.temp }}/wut-release-baseline/wut-browser-0.1.5.apk" --candidate distribution/wut-browser-0.1.6.apk --output evidence/signed-upgrade
       - name: Attach verified production upgrade evidence and release notes
         run: |
           python3 - <<'PY'
-          import json
+          import json, os
           from pathlib import Path
           result = json.loads(Path('evidence/signed-upgrade/result.json').read_text())
           continuity = json.loads(Path('distribution/version-and-signer-continuity.json').read_text())
           ci = json.loads(Path('distribution/ci-evidence.json').read_text())
+          assert ci['releaseChannel'] == os.environ['RELEASE_CHANNEL']
           assert result['status'] == 'passed', result
           assert result['beforeVersionCode'] == continuity['baseline']['versionCode']
           assert result['afterVersionCode'] == continuity['candidate']['versionCode']
@@ -222,21 +224,24 @@ jobs:
               label = str(run['minutes']) + ' min' if run['minutes'] else 'Smoke'
               frames = sum(item['frames'] for item in run['totals'])
               evidence.append(f"| {run['streams']} | {label} | {run['durationMs']/1000:.3f} | {frames} |")
+          if ci['cloudEndurance'] == 'not_run':
+              evidence += ['', 'The 30, 60 and 120 minute endurance runs were omitted for v0.1.6. '
+                           'These short checks do not establish sustained performance.']
           notes = Path('docs/RELEASE_NOTES.md').read_text().rstrip()
-          assert notes.splitlines() and 'v0.1.5' in notes.splitlines()[0], 'Release notes have the wrong version'
+          assert notes.splitlines() and 'v0.1.6' in notes.splitlines()[0], 'Release notes have the wrong version'
           Path('distribution/RELEASE_NOTES.md').write_text(notes + '\n\n' + '\n'.join(evidence) + '\n')
           PY
           zip -rq distribution/signed-upgrade-evidence.zip evidence/signed-upgrade
-          git archive --format=zip --prefix=wut-cloud-0.1.5/ -o distribution/wut-cloud-0.1.5.zip HEAD \
+          git archive --format=zip --prefix=wut-cloud-0.1.6/ -o distribution/wut-cloud-0.1.6.zip HEAD \
             cloud app/src/main/assets/cloud web/public/runtime web/runtime-source/LICENSE
-          unzip -tq distribution/wut-cloud-0.1.5.zip
+          unzip -tq distribution/wut-cloud-0.1.6.zip
           for path in cloud/auth.mjs cloud/server.mjs cloud/publisher.js cloud/host.mjs app/src/main/assets/cloud/{player,layout}.js; do
-            unzip -p distribution/wut-cloud-0.1.5.zip "wut-cloud-0.1.5/$path" | cmp - "$path"
+            unzip -p distribution/wut-cloud-0.1.6.zip "wut-cloud-0.1.6/$path" | cmp - "$path"
           done
           for file in app/src/main/assets/cloud/*; do
-            unzip -p distribution/wut-browser-0.1.5.apk "assets/cloud/${file##*/}" | cmp - "$file"
+            unzip -p distribution/wut-browser-0.1.6.apk "assets/cloud/${file##*/}" | cmp - "$file"
           done
-          (cd distribution && sha256sum wut-cloud-0.1.5.zip >> SHA256SUMS && sha256sum -c SHA256SUMS)
+          (cd distribution && sha256sum wut-cloud-0.1.6.zip >> SHA256SUMS && sha256sum -c SHA256SUMS)
       - name: Retain release evidence even if a gate fails
         if: always()
         uses: actions/upload-artifact@v4
@@ -249,11 +254,12 @@ jobs:
       - name: Publish first-party APK and verification evidence
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.event_name == 'workflow_run' && 'v0.1.5' || inputs.tag }}
-          IS_PRERELEASE: ${{ github.event_name == 'workflow_run' || inputs.prerelease }}
         run: |
           bash scripts/check-release-source.sh
           (cd distribution && sha256sum -c SHA256SUMS)
-          flags=()
-          if [[ "$IS_PRERELEASE" == 'true' ]]; then flags+=(--prerelease); fi
-          gh release create "$RELEASE_TAG" distribution/* --target "$RELEASE_SOURCE_SHA" --title "Wut Browser $RELEASE_TAG" --notes-file distribution/RELEASE_NOTES.md "${flags[@]}"
+          case "$RELEASE_CHANNEL" in
+            stable) flag=--latest ;;
+            preview) flag=--prerelease ;;
+            *) exit 1 ;;
+          esac
+          gh release create "$RELEASE_TAG" distribution/* --target "$RELEASE_SOURCE_SHA" --title "Wut Browser $RELEASE_TAG" --notes-file distribution/RELEASE_NOTES.md "$flag"

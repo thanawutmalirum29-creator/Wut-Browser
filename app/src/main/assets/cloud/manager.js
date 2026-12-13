@@ -44,7 +44,13 @@ function createManager() {
       localStorage.setItem(storage, JSON.stringify([...hosts.values()].filter(h => h.origin.startsWith('https:')).map(publicInfo)))
     } catch { status(t('Changes kept in memory only.', 'เก็บการเปลี่ยนแปลงในหน่วยความจำเท่านั้น')) }
   }
-  function updateDirectory(update) {
+  function updateDirectory(update, catalog) {
+    // Only labels and help text are accepted from remote directories.
+    if (Array.isArray(catalog)) for (const row of catalog.slice(0, 256)) {
+      if (!Array.isArray(row) || row.length < 2 || row.length > 4 ||
+          !row.every(text => typeof text === 'string' && text.length <= 128 && !/\p{C}/u.test(text))) continue
+      if (!directory.has(row[0])) directory.set(row[0], row)
+    }
     for (const label of update?.providers ?? []) {
       if (!directory.has(label)) directory.set(label, [label, 'Manual'])
     }
@@ -108,8 +114,8 @@ function createManager() {
     editing = h
     $('editTitle').textContent = h.origin
     for (const [name, id] of Object.entries(fields)) $(id).value = h[name] || ''
-    $('machineName').value ||= new URL(h.origin).host
-    $('provider').value ||= 'Custom HTTPS'
+    if (!$('machineName').value) $('machineName').value = new URL(h.origin).host
+    if (!$('provider').value) $('provider').value = 'Custom HTTPS'
     $('price').value = h.rate ?? ''
     $('editHost').hidden = false
     $('machineName').focus()
@@ -169,7 +175,8 @@ function createManager() {
     }
   }
   function refresh() {
-    return refreshing ??= Promise.all([...hosts.values()].map(check)).then(render).finally(() => { refreshing = null })
+    if (refreshing) return refreshing
+    return refreshing = Promise.all([...hosts.values()].map(check)).then(render).finally(() => { refreshing = null })
   }
   $('refreshHosts').onclick = refresh
   const poolHosts = () => [...hosts.values()].filter(h => h.health && (!$('poolChoice').value || h.pool === $('poolChoice').value))
@@ -209,7 +216,7 @@ function createManager() {
       const cost = priceFor(h)
       const link = data.running.map(s => s.stream?.bandwidthKbps).filter(Number.isFinite)
       for (const [key, value] of [
-        ['Runtime', state], ['HTTP', h.ping + ' ms'], ['CPU', m.cores + ' · ' + (m.cpuPercent ?? '—') + '%'],
+        ['Runtime', state], ['OS', [m.platform,m.arch].filter(Boolean).join(' ') || '—'], ['HTTP', h.ping + ' ms'], ['CPU', m.cores + ' · ' + (m.cpuPercent ?? '—') + '%'],
         [t('RAM free / total', 'RAM ว่าง / รวม'), m.freeMiB + ' / ' + m.totalMiB + ' MiB'],
         ['GPU', g ? g.name + ' · ' + (g.load ?? '—') + '%' : '—'],
         [t('VRAM free / total', 'VRAM ว่าง / รวม'), g ? (g.freeMiB ?? '—') + ' / ' + (g.totalMiB ?? '—') + ' MiB' : '—'],
@@ -241,6 +248,7 @@ function createManager() {
     item.append(row)
     return item
   }
+  $('machineFilter').oninput = $('maxRate').oninput = render
   function render() {
     const items = [...hosts.values()].sort((a, b) => Number(!!b.favorite) - Number(!!a.favorite))
     const pools = [...new Set(items.map(h => h.pool).filter(Boolean))]
@@ -248,7 +256,15 @@ function createManager() {
     choices($('poolChoice'), [['', t('All pools', 'ทุกกลุ่ม')], ...pools.map(v => [v, v])])
     $('hostCount').textContent = t('Hosts', 'เครื่อง') + ' · ' + items.length
     $('emptyFleet').hidden = !!items.length
-    $('hostList').replaceChildren(...items.map(card))
+    const query = $('machineFilter').value.toLowerCase().trim()
+    const limit = $('maxRate').valueAsNumber
+    $('hostList').replaceChildren(...items.filter(h => {
+      const m = h.health?.machine
+      const cost = priceFor(h)?.hourly
+      const terms = [h.name,h.origin,h.provider,h.account,h.region,h.pool,m?.platform,m?.arch,
+        m?.cores,...(m?.gpus ?? []).map(g => g.name),h.health?.protocol?.runtime].join(' ').toLowerCase()
+      return terms.includes(query) && (!Number.isFinite(limit) || (cost != null && cost <= limit))
+    }).map(card))
     $('dispatch').hidden = !items.some(h => h.health)
     games()
   }

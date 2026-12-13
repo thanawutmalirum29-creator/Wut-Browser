@@ -107,6 +107,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
         return
     }
     var panel by rememberSaveable { mutableStateOf<String?>(null) }
+    var chooseAgent by remember { mutableStateOf(false) }
     var cloudPlay by remember { mutableStateOf(false) }
     var tabMenu by remember { mutableStateOf<String?>(null) }
     var newTab by remember { mutableStateOf(false) }
@@ -203,6 +204,14 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                     Text(t("Saving tabs before leaving…", "กำลังบันทึกแท็บก่อนเปิดแอปอื่น…"), Modifier.padding(10.dp), fontSize = 12.sp)
                 }
                 SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
+                ShareTab(activity, th, !cloudPlay && panel == null && activity.customView == null &&
+                    engine.networkReady && engine.settings.network.mode == NetworkMode.SYSTEM,
+                    chooseAgent, { chooseAgent = false }, Modifier.align(Alignment.TopCenter))
+                if (!cloudPlay && panel == null && activity.customView == null && selected != null) {
+                    val website = engine.selectedWebsite()
+                    val edge = if (website?.above == true) Alignment.TopCenter else Alignment.BottomCenter
+                    WebsiteKeyboard(website, th, Modifier.align(edge).fillMaxWidth())
+                }
             }
         }
 
@@ -243,6 +252,12 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                         MenuRow(Icons.Default.Cloud, t("Cloud Play", "เล่นบนคลาวด์")) {
                             panel = null
                             cloudPlay = true
+                        }
+                        if (engine.networkReady && engine.settings.network.mode == NetworkMode.SYSTEM && engine.selectedWebsite() != null) {
+                            MenuRow(Icons.Default.ScreenShare, t("Share this tab with Wut Gateway", "แชร์แท็บนี้ผ่าน Wut Gateway")) {
+                                panel = null
+                                chooseAgent = true
+                            }
                         }
                         MenuRow(Icons.Default.Person, t("Browser profiles", "โปรไฟล์เบราว์เซอร์")) { panel = "profiles" }
                         MenuRow(Icons.Default.GridView, t("Split view", "แบ่งหน้าจอ")) { panel = null; splitPicker = true }

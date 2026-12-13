@@ -1,0 +1,94 @@
+import { createHash } from 'node:crypto'
+
+const button = /^(?:Arrow(?:Left|Up|Down|Right)|Tab|Escape|Enter|Backspace|[a-zA-Z0-9])$/
+const point = n => Number.isFinite(n) && n >= 0 && n <= 1
+function valid(c) {
+  if (!c || typeof c !== 'object') return false
+  if (c.op === 'insert' || c.op === 'cut') return typeof c.text === 'string' && c.text.length > 0 && c.text.length <= 32768
+  if (c.op === 'copy' || c.op === 'all') return true
+  if (c.op === 'key') return typeof c.key === 'string' && button.test(c.key) &&
+    ['ctrl','alt','shift'].every(key => c[key] == null || typeof c[key] === 'boolean')
+  if (c.op !== 'game') return false
+  if (['down','move','up','tap'].includes(c.type)) return point(c.x) && point(c.y)
+  return c.type === 'key' && typeof c.key === 'string' && /^(?:Arrow(?:Left|Up|Down|Right)|Key[A-Z]|Digit[0-9]|Space|Enter|Escape|ShiftLeft|Backspace)$/.test(c.key) && typeof c.down === 'boolean'
+}
+
+// Stop-and-wait batches are numbered per session, not per connection. Reserve
+// the sequence synchronously, so even a timeout mid-edit cannot run it twice.
+// Retain one response until the next batch. Never store input or log payloads.
+export function orderedControl(sessionId, apply) {
+  let last = 0, digest, answer, expiry, busy = false
+  return async body => {
+    const { seq, commands } = body ?? {}
+    if (body?.sessionId !== sessionId || !Number.isSafeInteger(seq) || seq < 1 ||
+        !Array.isArray(commands) || !commands.length || commands.length > 64 || !commands.every(valid)) return null
+    const hash = createHash('sha256').update(JSON.stringify(commands)).digest('hex')
+    if (seq === last) return digest === hash ? answer : null
+    if (busy || seq !== last + 1) return null
+    clearTimeout(expiry)
+    busy = true
+    last = seq
+    digest = hash
+    answer = (async () => {
+      const results = []
+      for (const command of commands) {
+        try { results.push(await apply(command)) }
+        catch { results.push({ ok: false }) }
+      }
+      // An explicit copy response is the only result containing user text.
+      // Do not leave it in the replay window for an idle session.
+      if (results.some(r => r?.text)) expiry = setTimeout(() => {
+        for (const r of results) if (r?.text) { delete r.text; r.ok = false }
+      }, 30000).unref()
+      return { sessionId, seq, results }
+    })().finally(() => { busy = false })
+    return answer
+  }
+}
+
+// Executes in the game page. Only the field type crosses the boundary on tap.
+// A selection is retrieved solely for an explicit copy/cut request.
+function inspect(read) {
+  let el = document.activeElement
+  while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement
+  if (!el || el.disabled || el.readOnly) return {}
+  const rich = el.isContentEditable
+  if (!rich && el.tagName !== 'TEXTAREA' && !(el.tagName === 'INPUT' &&
+      /^(text|number|password|url|email|tel|search)$/.test(el.type))) return {}
+  if (el.type === 'password') return { kind: el.inputMode === 'numeric' ? 'pin' : 'password' }
+  const kind = el.type === 'number' || /^(numeric|decimal)$/.test(el.inputMode) ? 'number' : 'text'
+  if (!read) return { kind }
+  const selection = getSelection()
+  const text = rich ? (el.contains(selection.anchorNode) && el.contains(selection.focusNode) ? selection.toString() : '') :
+    el.selectionStart == null ? selection.toString() : el.value.slice(el.selectionStart, el.selectionEnd)
+  return text && text.length <= 32768 ? { kind, text } : { kind }
+}
+
+export function browserControls(page, input) {
+  let id = 0
+  return async c => {
+    if (c.op === 'game') {
+      if (!await input.dispatch({ ...c, id: ++id })) return { ok: false }
+      if (c.type === 'tap' || c.type === 'up') return { ok: true, focus: (await page.evaluate(inspect, false)).kind ?? '' }
+    } else if (c.op === 'copy' || c.op === 'cut') {
+      const { text } = await page.evaluate(inspect, true)
+      if (!text || (c.op === 'cut' && c.text !== text)) return { ok: false }
+      if (c.op === 'copy') return { ok: true, text }
+      await page.keyboard.press('Backspace')
+    } else if (c.op === 'all') {
+      if (!(await page.evaluate(inspect, false)).kind) return { ok: false }
+      await page.keyboard.press(process.platform === 'darwin' ? 'Meta+a' : 'Control+a')
+    } else if (c.op === 'insert') {
+      // One Unicode insertion for the entire paste, including combining marks.
+      // Canvas games often have key handlers but no editable DOM field.
+      if (c.typed === true && /^[a-zA-Z0-9 ]$/.test(c.text) && !(await page.evaluate(inspect, false)).kind) {
+        await page.keyboard.press(c.text === ' ' ? 'Space' : c.text)
+      } else await page.keyboard.insertText(c.text)
+    } else if (c.op === 'key') {
+      const chord = [c.ctrl && 'Control', c.alt && 'Alt', c.shift && 'Shift', c.key].filter(Boolean)
+      await page.keyboard.press(chord.join('+'))
+      if (['Tab','Enter'].includes(c.key)) return { ok: true, focus: (await page.evaluate(inspect, false)).kind ?? '' }
+    } else return { ok: false }
+    return { ok: true }
+  }
+}

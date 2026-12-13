@@ -11,6 +11,10 @@
   <script defer src="accounts.js"></script>
   <script defer src="manager.js"></script>
   <script defer src="rtc.js"></script>
+  <script defer src="editor.js"></script>
+  <script defer src="keyboard.js"></script>
+  <script defer src="devices.js"></script>
+  <script defer src="remote.js"></script>
   <script defer src="player.js"></script>
 </head>
 <body>
@@ -37,11 +41,35 @@
         <label class="option"><input type="checkbox" id="usePin">
           <span data-th="ใช้ PIN 6 หลักบนเครือข่ายส่วนตัว">Use a 6-digit PIN on a private network</span>
         </label>
+        <details>
+          <summary data-th="จับคู่อุปกรณ์กับเซิร์ฟเวอร์ HTTPS">Pair device with HTTPS server</summary>
+          <button type="button" id="registerDevice" data-th="ลงทะเบียนอุปกรณ์">Register device</button>
+          <button type="button" id="forgetDevice" data-th="ลบคีย์อุปกรณ์">Forget device</button>
+          <p id="fingerprint"></p>
+          <label class="option"><input type="checkbox" id="useDevice">
+            <span data-th="อุปกรณ์ที่อนุมัติแล้วและ PIN 6 หลัก">Approved device and 6-digit PIN</span>
+          </label>
+        </details>
         <input id="key" type="password" autocomplete="off" required autocapitalize="off" spellcheck="false" maxlength="128">
         <p data-th="ใช้ตัวเล่นและเซิร์ฟเวอร์ที่ไว้ใจเท่านั้น ข้อมูลเข้าเล่นอยู่ในหน่วยความจำ ห้ามป้อนรหัสผ่าน Dot หรือ Google">Only use a trusted player and server. Credentials stay in memory. Never enter a Dot or Google password.</p>
         <button class="primary" data-th="ดูเกมบนเซิร์ฟเวอร์">Show games</button>
       </form>
       <div id="catalog" hidden>
+        <label><span data-th="การส่งภาพ">Transport</span>
+          <select id="transport">
+            <option value="auto">Auto</option>
+            <option value="snapshot">Snapshot · 1 FPS</option>
+            <option value="economy">Economy</option>
+            <option value="rtc">WebRTC</option>
+            <option value="performance">Performance</option>
+          </select>
+        </label>
+        <details id="snapshotOptions">
+          <summary data-th="ตั้งค่าภาพนิ่ง · ไม่มีเสียง">Snapshot settings · silent</summary>
+          <label>Format <select id="format"><option value="webp">WebP</option><option value="jpeg">JPEG</option></select></label>
+          <label>Resolution <select id="resolution"><option>360</option><option>480</option><option>720</option><option>1080</option></select></label>
+          <label>Quality <input id="compression" type="range" min="20" max="95" value="65"></label>
+        </details>
         <h2 data-th="เลือกเกม">Choose a game</h2>
         <p id="serverName"></p>
         <p id="revision" role="status"></p>
@@ -52,12 +80,17 @@
         <label class="option"><input id="withAudio" type="checkbox" autocomplete="off">
           <span data-th="ส่งเสียงด้วยสำหรับเกมถัดไป">Include audio for the next game</span>
         </label>
+        <div id="agents" hidden>
+          <label><span data-th="เครื่องที่ลงทะเบียน">Registered machine</span><select id="agent"></select></label>
+          <label><span data-th="ค้นหาชื่อเครื่อง ระบบ ภูมิภาค CPU GPU หรือแอป">Search machine, OS, region, CPU, GPU or app</span><input type="search" id="findAgent"></label>
+          <p id="agentInfo"></p>
+        </div>
         <div id="games"></div>
         <button id="change" data-th="เปลี่ยนเซิร์ฟเวอร์หรือคีย์">Change server or key</button>
       </div>
       <button id="manageOpen" data-th="จัดการคลาวด์">Cloud Manager</button>
       <p id="status" role="status"></p>
-      <footer>WebRTC <span>·</span> Multi-Screen <span>·</span> 0.1.5</footer>
+      <footer>WebRTC <span>·</span> Multi-Screen <span>·</span> 0.1.6</footer>
     </section>
     <section id="manager" hidden>
       <header>
@@ -127,6 +160,12 @@
       </div>
       <h2 id="hostCount"></h2>
       <p id="emptyFleet" data-th="เชื่อมต่อด้วย URL และคีย์เข้าเล่น แล้วเลือกเพิ่มเข้ากลุ่มเครื่อง">Connect with a URL and play key, then select Add to pool.</p>
+      <label><span data-th="ค้นหาเครื่อง ระบบ ภูมิภาค CPU/GPU หรือ Runtime">Find host, OS, region, CPU/GPU or runtime</span>
+        <input type="search" id="machineFilter">
+      </label>
+      <label><span data-th="ราคาสูงสุด USD/ชม.">Maximum USD/h</span>
+        <input type="number" min="0" step="any" id="maxRate">
+      </label>
       <div id="hostList"></div>
       <details id="directory">
         <summary data-th="ค้นหาผู้ให้บริการและวิธีติดตั้ง">Providers &amp; installation</summary>
@@ -140,6 +179,7 @@
     <div id="screen"></div>
     <output id="notice" role="status"></output>
     <div id="toolbar">
+      <button id="keyboard" hidden aria-label="Wut keyboard" title="Wut keyboard">⌨</button>
       <button id="expand" data-th="ขยาย">Expand</button>
       <select id="layout" aria-label="Layout">
         <option value="auto" data-th="จัดจออัตโนมัติ">Auto layout</option>
