@@ -14,14 +14,24 @@ function reservedTarget(hostname) {
 export function catalog(entries, base = new Map([['orbit-catch', { id: 'orbit-catch', title: 'Orbit Catch' }]])) {
   const games = new Map(base)
   if (!Array.isArray(entries)) throw new Error('WUT_GAMES must be a JSON array')
-  for (const { id, title, url } of entries) {
+  for (const { id, title, url, assets, sockets } of entries) {
     const target = new URL(url)
     if (typeof id !== 'string' || !/^[a-z0-9-]{1,64}$/.test(id) || games.has(id) ||
         typeof title !== 'string' || !title.trim() || title.length > 80 ||
         target.protocol !== 'https:' || target.username || target.password || target.hostname.endsWith('.invalid') || reservedTarget(target.hostname)) {
       throw new Error('Each game needs a unique ID, a title and an HTTPS URL without credentials')
     }
-    games.set(id, { id, title, url: target.href })
+    const game = { id, title, url: target.href }
+    for (const [name, origins] of Object.entries({ assets, sockets })) {
+      if (origins === undefined) continue
+      if (!Array.isArray(origins) || origins.length > 32 || !origins.every(value => {
+        const url = new URL(value)
+        return url.protocol === 'https:' && url.origin === value && !reservedTarget(url.hostname) &&
+          !url.hostname.includes('*') && !url.hostname.endsWith('.invalid')
+      })) throw new Error('Invalid allowed origin')
+      game[name] = origins
+    }
+    games.set(id, game)
   }
   return games
 }

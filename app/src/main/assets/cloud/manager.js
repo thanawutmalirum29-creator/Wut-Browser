@@ -209,7 +209,7 @@ function createManager() {
       const cost = priceFor(h)
       const link = data.running.map(s => s.stream?.bandwidthKbps).filter(Number.isFinite)
       for (const [key, value] of [
-        ['Runtime', state], ['HTTP', h.ping + ' ms'], ['CPU', m.cores + ' · ' + (m.cpuPercent ?? '—') + '%'],
+        ['Runtime', state], ['OS', [m.platform,m.arch].filter(Boolean).join(' ') || '—'], ['HTTP', h.ping + ' ms'], ['CPU', m.cores + ' · ' + (m.cpuPercent ?? '—') + '%'],
         [t('RAM free / total', 'RAM ว่าง / รวม'), m.freeMiB + ' / ' + m.totalMiB + ' MiB'],
         ['GPU', g ? g.name + ' · ' + (g.load ?? '—') + '%' : '—'],
         [t('VRAM free / total', 'VRAM ว่าง / รวม'), g ? (g.freeMiB ?? '—') + ' / ' + (g.totalMiB ?? '—') + ' MiB' : '—'],
@@ -241,6 +241,7 @@ function createManager() {
     item.append(row)
     return item
   }
+  $('machineFilter').oninput = $('maxRate').oninput = render
   function render() {
     const items = [...hosts.values()].sort((a, b) => Number(!!b.favorite) - Number(!!a.favorite))
     const pools = [...new Set(items.map(h => h.pool).filter(Boolean))]
@@ -248,7 +249,15 @@ function createManager() {
     choices($('poolChoice'), [['', t('All pools', 'ทุกกลุ่ม')], ...pools.map(v => [v, v])])
     $('hostCount').textContent = t('Hosts', 'เครื่อง') + ' · ' + items.length
     $('emptyFleet').hidden = !!items.length
-    $('hostList').replaceChildren(...items.map(card))
+    const query = $('machineFilter').value.toLowerCase().trim()
+    const limit = $('maxRate').valueAsNumber
+    $('hostList').replaceChildren(...items.filter(h => {
+      const m = h.health?.machine
+      const cost = priceFor(h)?.hourly
+      const terms = [h.name,h.origin,h.provider,h.account,h.region,h.pool,m?.platform,m?.arch,
+        m?.cores,...(m?.gpus ?? []).map(g => g.name),h.health?.protocol?.runtime].join(' ').toLowerCase()
+      return terms.includes(query) && (!Number.isFinite(limit) || (cost != null && cost <= limit))
+    }).map(card))
     $('dispatch').hidden = !items.some(h => h.health)
     games()
   }

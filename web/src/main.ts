@@ -1,3 +1,5 @@
+import '../../app/src/main/assets/cloud/editor.js';
+import '../../app/src/main/assets/cloud/keyboard.js';
 import './style.css';
 import './library/navigation.css';
 import './runtime-launcher.css';

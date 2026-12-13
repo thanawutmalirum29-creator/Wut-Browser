@@ -1,0 +1,152 @@
+import { randomBytes, randomUUID } from 'node:crypto'
+import { once } from 'node:events'
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { chromium } from 'playwright-core'
+import { config, createHost } from '../server.mjs'
+import { orderedControl, browserControls } from '../control.mjs'
+import { gameInput } from '../host.mjs'
+import { captureLatest } from '../snapshot.mjs'
+import { poll } from './poll.mjs'
+
+const secret = () => randomBytes(32).toString('base64url')
+const key = secret()
+function settings() {
+  return { ...config({ WUT_KEYS: key, WUT_CHROMIUM: process.env.WUT_CHROMIUM }),
+    sandbox: process.env.WUT_TEST_NO_SANDBOX !== '1' }
+}
+async function fixture(t, options) {
+  const host = createHost(options)
+  t.after(host.shutdown)
+  host.server.listen(0, '127.0.0.1')
+  await once(host.server, 'listening')
+  const origin = 'http://127.0.0.1:' + host.server.address().port
+  function api(path, token, body) {
+    return fetch(origin + '/api/' + path, { method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: origin, Authorization: 'Bearer ' + token },
+      body: JSON.stringify(body) })
+  }
+  return { api, origin }
+}
+
+test('in-flight, replay and gap handling are isolated by session', async () => {
+  let calls = 0
+  const control = orderedControl('a', async () => { calls++; return { ok: true } })
+  const batch = { sessionId: 'a', seq: 1, commands: [{ op: 'insert', text: 'กุ้ง' }, { op: 'key', key: 'Enter' }] }
+  const [first, retry] = await Promise.all([control(batch), control(batch)])
+  assert.deepEqual(first, retry)
+  assert.deepEqual(await control(batch), first)
+  assert.equal(calls, 2)
+  for (const invalid of [{ sessionId: 'b' }, { seq: 3 }, { commands: [{ op: 'copy' }] },
+    { seq: 2, commands: [{ op: 'key', key: 'Control+w' }] }, { seq: 2, commands: [{ op: 'insert', text: 'a'.repeat(32769) }] }]) {
+    assert.equal(await control({ ...batch, ...invalid }), null)
+  }
+})
+
+test('real Snapshot Orbit Catch sends WebP and JPEG, one reservation per reconnect', { timeout: 65000 }, async t => {
+  const { api } = await fixture(t, settings())
+  for (const format of ['webp','jpeg']) {
+    const request = { game: 'orbit-catch', requestId: randomUUID(), format }
+    const start = await api('snapshot', key, request)
+    assert.equal(start.status, 200)
+    const { stopKey, sessionId } = await start.json()
+    const resume = await api('snapshot', key, request)
+    assert.ok((await resume.json()).sessionId === sessionId)
+    assert.equal((await api('frame', key, { sessionId })).status, 401)
+    assert.equal((await api('frame', stopKey, { sessionId: randomUUID() })).status, 409)
+    const frame = await api('frame', stopKey, { sessionId })
+    assert.equal(frame.headers.get('content-type'), 'image/' + format)
+    assert.ok((await frame.arrayBuffer()).byteLength > 1000)
+    const ctl = { sessionId, seq: 1, commands: [{ op: 'game', type: 'tap', x: 0.4, y: 0.7 }] }
+    assert.ok((await (await api('control', stopKey, ctl)).json()).results[0].ok)
+    assert.equal((await api('stop', stopKey, {})).status, 204)
+    assert.equal((await api('control', stopKey, ctl)).status, 401)
+  }
+})
+
+test('same picture and overlapping reads never enqueue stale frames', async () => {
+  let at = 1000, calls = 0
+  const frame = captureLatest(async () => { calls++; return Buffer.from('image') }, 'jpeg', () => at)
+  const [first, second] = await Promise.all([frame(), frame()])
+  assert.equal(first, second)
+  assert.equal(calls, 1)
+  at += 1000
+  assert.equal(await frame(first.hash), null)
+  assert.equal(calls, 2)
+})
+
+test('two live tiles, actual clipboard, Unicode paste, focus, lost response and profile isolation', { timeout: 45000 }, async t => {
+  const opt = settings()
+  const browser = await chromium.launch({ executablePath: opt.executablePath, chromiumSandbox: opt.sandbox })
+  t.after(() => browser.close())
+  const games = []
+  let inserts = 0
+  opt.launchSnapshot = async ({ onControl, onFrame, signal, connected }) => {
+    const game = await browser.newPage({ viewport: { width: 640, height: 360 }, hasTouch: true })
+    await game.route('https://chat.wut.invalid/', r => r.fulfill({
+      contentType: 'text/html', body: '<body style="margin:0"><textarea style="width:100%;height:100%"></textarea><input type="password">'
+    }))
+    await game.goto('https://chat.wut.invalid/')
+    games.push(game)
+    assert.ok(await game.evaluate(() => !localStorage.marker))
+    await game.evaluate(() => { localStorage.marker = 'present' })
+    const control = browserControls(game, gameInput(game))
+    onControl(async command => {
+      if (command.op === 'insert') inserts++
+      return control(command)
+    })
+    onFrame(captureLatest(() => game.screenshot({ type: 'jpeg' }), 'jpeg'))
+    signal.addEventListener('abort', () => game.close().catch(() => {}))
+    connected()
+  }
+  const { origin } = await fixture(t, opt)
+  const ui = await browser.newPage({ hasTouch: true, viewport: { width: 480, height: 900 },
+    permissions: ['clipboard-read', 'clipboard-write'], locale: 'en-US' })
+  ui.setDefaultTimeout(6500)
+  await ui.goto(origin)
+  await ui.evaluate(value => { document.querySelector('#key').value = value }, key)
+  await ui.tap('#login .primary')
+  await ui.selectOption('#transport', 'snapshot')
+  await ui.tap('#games button')
+  await ui.tap('#tabs button:last-child')
+  await ui.tap('#games button')
+  const tiles = ui.locator('.tile canvas')
+  await tiles.nth(0).tap()
+  const keyTap = label => ui.locator('wut-keyboard').getByRole('button', { name: label, exact: true }).tap()
+  let lost = false
+  await ui.route('**/api/control', async route => {
+    if (lost) return route.continue()
+    lost = true
+    await route.fetch()
+    await route.abort()
+  })
+  await keyTap('a')
+  await keyTap('b')
+  await keyTap('c')
+  const matches = (i, text) => poll(() => games[i].evaluate(expected =>
+    document.querySelector('textarea').value === expected, text), Boolean, 'confirmed edits', 6000)
+  await matches(0, 'abc')
+  await matches(1, '')
+  assert.equal(inserts, 3)
+  const external = 'ไทย กุ้ง\nABC 0123?'
+  await ui.evaluate(text => navigator.clipboard.writeText(text), external)
+  await keyTap('Paste')
+  await matches(0, 'abc' + external)
+  assert.equal(inserts, 4)
+  await keyTap('Select all')
+  await keyTap('Cut')
+  await matches(0, '')
+  await keyTap('Hide')
+  await tiles.nth(1).tap()
+  await keyTap('Paste')
+  await matches(1, 'abc' + external)
+  await matches(0, '')
+  assert.equal(await ui.locator('wut-keyboard').count(), 1)
+  const field = games[1].locator('input')
+  await field.focus()
+  await games[1].keyboard.insertText('fixture')
+  await field.selectText()
+  const guarded = await browserControls(games[1], null)({ op: 'copy' })
+  assert.ok(!guarded.ok && !guarded.text)
+  await ui.evaluate(() => window.onpagehide())
+})

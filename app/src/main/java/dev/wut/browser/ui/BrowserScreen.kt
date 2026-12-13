@@ -203,6 +203,9 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                     Text(t("Saving tabs before leaving…", "กำลังบันทึกแท็บก่อนเปิดแอปอื่น…"), Modifier.padding(10.dp), fontSize = 12.sp)
                 }
                 SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
+                if (!cloudPlay && panel == null && activity.customView == null && selected != null) {
+                    WebsiteKeyboard(engine.selectedWebsite(), th, Modifier.align(Alignment.BottomCenter).fillMaxWidth())
+                }
             }
         }
 
