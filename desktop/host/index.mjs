@@ -20,8 +20,9 @@ async function findBrowser() {
   }
   const candidates = [
     process.resourcesPath && join(process.resourcesPath, 'chromium', windows ? 'chrome.exe' : 'chrome'),
-    ...(windows ? [process.env['ProgramFiles(x86)'], process.env.ProgramFiles].filter(Boolean)
-      .flatMap(root => [join(root, 'Microsoft/Edge/Application/msedge.exe'), join(root, 'Google/Chrome/Application/chrome.exe')])
+    ...(windows ? ['Google/Chrome/Application/chrome.exe', 'Microsoft/Edge/Application/msedge.exe']
+      .flatMap(file => [process.env.ProgramFiles, process.env['ProgramFiles(x86)']].filter(Boolean)
+        .map(root => join(root, file)))
       : ['/usr/bin/chromium', '/usr/bin/google-chrome-stable', '/usr/bin/google-chrome',
         '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'])
   ]
@@ -182,9 +183,11 @@ export async function startHost({ directory, report, signal, networkFile, onPage
   // A browser binary can exist on disk yet be unusable (e.g. missing sandbox
   // support in a container). Never publish an online host in that case.
   try { await checkBrowser(directory, executablePath) }
-  catch {
+  catch (cause) {
     report('Unreachable', 'Sandboxed Chromium unavailable')
-    throw new Error('Sandboxed Chromium unavailable')
+    // Preserve the local preflight error for diagnostics. Only the generic
+    // availability status is sent to observers.
+    throw new Error('Sandboxed Chromium unavailable', { cause })
   }
   signal.throwIfAborted()
   const measure = monitor(executablePath)

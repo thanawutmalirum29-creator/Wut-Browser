@@ -90,10 +90,26 @@ async function smoke(executable, quick = false) {
       assert.equal(await exec(app, 0, 'target.focus(); target.click(); typeof window.WutEditor'), 'undefined')
       assert.equal(await exec(app, 0, 'target.inputMode'), 'none')
       assert.equal(await page.locator('wut-keyboard:visible').count(), 0)
-      await app.evaluate(({BrowserWindow}) => {
-        const wc = BrowserWindow.getAllWindows()[0].contentView.children[0].webContents
+      // The shell schedules native layout in requestAnimationFrame after a
+      // tab switch. A DOM click alone does not mean the first view is visible.
+      await app.evaluate(async ({BrowserWindow}) => {
+        const win = BrowserWindow.getAllWindows()[0]
+        const [view, other] = win.contentView.children
+        const wc = view.webContents
+        win.focus()
+        const deadline = Date.now() + 10000
+        while (!view.getVisible() || other.getVisible() || !view.getBounds().width || !view.getBounds().height) {
+          if (Date.now() >= deadline) throw Error('Native tab did not become the only visible view')
+          await new Promise(resolve => setTimeout(resolve, 25))
+        }
         wc.focus()
-        for (const type of ['mouseDown','mouseUp']) wc.sendInputEvent({type,x:20,y:16,button:'left',clickCount:1})
+        const point = await wc.executeJavaScript(`new Promise(resolve => requestAnimationFrame(() => {
+          const {left, top, width, height} = target.getBoundingClientRect()
+          const x = Math.floor(left + width / 2), y = Math.floor(top + height / 2)
+          resolve(document.elementFromPoint(x,y) === target ? {x,y} : null)
+        }))`)
+        if (!point || !wc.isFocused()) throw Error('Native input is not ready for a trusted click')
+        for (const type of ['mouseDown','mouseUp']) wc.sendInputEvent({type,...point,button:'left',clickCount:1})
       })
       await page.waitForSelector('wut-keyboard:not([hidden])')
       await page.locator('wut-keyboard button[aria-label="Space"]').click()
