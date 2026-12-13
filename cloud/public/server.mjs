@@ -110,9 +110,9 @@ export function createGateway({ publicOrigin, playerOrigins = [], now = Date.now
   server.maxConnections = 2048
   server.on('upgrade', (req, socket, head) => {
     const ip = address(req)
-    if (!ip || req.url !== '/v1/agent' || req.headers.origin || agents.clients.size >= 640 ||
+    if (!ip || !['/v1/agent', '/v1/media'].includes(req.url) || req.headers.origin || agents.clients.size >= 1280 ||
         !rate.allow(ip, 'agent')) return socket.destroy()
-    agents.handleUpgrade(req, socket, head, agent => machines.connect(agent, origin()))
+    agents.handleUpgrade(req, socket, head, agent => machines.connect(agent, origin(), req.url === '/v1/media'))
   })
   server.on('close', () => { clearInterval(sweep); agents.close() })
   server.shutdown = () => new Promise(resolve => {

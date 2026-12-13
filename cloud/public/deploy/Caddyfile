@@ -1,5 +1,5 @@
 {$WUT_PUBLIC_ORIGIN} {
-	@api path /v1/hosts /v1/session /v1/agent /healthz
+	@api path /v1/hosts /v1/session /v1/agent /v1/media /healthz
 	handle @api {
 		reverse_proxy 127.0.0.1:{$WUT_PUBLIC_PORT:8787} {
 			header_up -Forwarded

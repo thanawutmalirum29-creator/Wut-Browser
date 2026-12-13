@@ -56,7 +56,7 @@ async function agent(origin, { pair = keys(), sessions = new Map(), metrics, onT
     const value = { ...tab, secret: 'never expose me', results: [{ ok: true, text: 'only when explicitly requested' }] }
     ws.send(JSON.stringify({ ...parts, ok: true, value }))
   })
-  return { id, ws, tasks, sessions, hello }
+  return { id, ws, tasks, sessions, hello, mediaKey: json(response).mediaKey }
 }
 
 test('signed registration is origin/nonce bound and self-revokes on disconnect', async t => {
@@ -216,4 +216,83 @@ test('admission attempts are rate limited even when no hosts are available', asy
   assert.equal((await post(origin, open())).status, 429)
   at += 2100
   assert.equal((await post(origin, open())).status, 503)
+})
+
+test('media binds only to its registration, cannot block or acknowledge controls and survives channel loss', async t => {
+  const origin = await listen(t)
+  const pair = keys()
+  const host = await agent(origin, { pair })
+  const tab = open(host.id)
+  const opened = await (await post(origin, tab)).json()
+  assert.match(host.mediaKey, /^[0-9a-f]{64}$/)
+  assert.ok(!JSON.stringify([opened, await hosts(origin)]).includes(host.mediaKey))
+  async function bind(key, expected) {
+    const ws = new WebSocket(origin.replace('http:', 'ws:') + '/v1/media')
+    await once(ws, 'open')
+    ws.send(JSON.stringify({ op: 'bind', id: host.id, mediaKey: key }))
+    if (expected) assert.deepEqual(json((await once(ws, 'message'))[0]), { op: 'bound' })
+    else await once(ws, 'close')
+    return ws
+  }
+  await bind(token(), false)
+  const media = await bind(host.mediaKey, true)
+  const frame = { ...tab, op: 'frame' }
+  const waiting = once(media, 'message')
+  const pending = post(origin, frame)
+  const task = json((await waiting)[0])
+  assert.equal(task.op, 'frame')
+  assert.ok(!JSON.stringify(task).includes(tab.token))
+  const ack = await post(origin, { ...tab, op: 'control', commands: [{ op: 'all' }], seq: 1 })
+  assert.equal((await ack.json()).seq, 1)
+  assert.equal(host.tasks.at(-1).op, 'control')
+  // A reply from the wrong channel must not be consumed, even with the correct request ID.
+  host.ws.send(JSON.stringify({ op: 'result', request: task.request, ok: false, error: 'gone' }))
+  const hidden = await (await post(origin, { ...frame, metadataOnly: true, suspend: true })).json()
+  assert.equal(hidden.seq, 1)
+  assert.equal(hidden.data, undefined)
+  assert.equal(host.tasks.at(-1).suspend, true)
+  media.close()
+  assert.equal((await pending).status, 503)
+  assert.equal((await post(origin, frame)).status, 200)
+  const again = await bind(host.mediaKey, true)
+  const closed = once(again, 'close')
+  const next = await agent(origin, { pair })
+  await closed
+  assert.notEqual(next.mediaKey, host.mediaKey)
+  await bind(host.mediaKey, false)
+})
+
+test('only bounded tab inputs are forwarded, with no player-provided routing fields', async t => {
+  const origin = await listen(t)
+  const host = await agent(origin)
+  const tab = open(host.id)
+  await post(origin, tab)
+  const input = { ...tab, op: 'control', seq: 1 }
+  for (const cmd of [{ op: 'key', key: 'x', ctrl: true }, { op: 'game', type: 'tap', x: 0, y: 1.1 },
+    { op: 'insert', text: 'x'.repeat(32769) }, { op: 'game', type: 'key', key: 'Tab', down: true },
+    { op: 'run' }, null]) {
+    assert.equal((await post(origin, { ...input, commands: [cmd] })).status, 400)
+  }
+  assert.equal((await post(origin, { ...tab, op: 'frame', metadataOnly: 'false' })).status, 400)
+  assert.equal(host.tasks.length, 1)
+  const valid = { op: 'insert', text: 'สวัสดี 1!', typed: true }
+  assert.equal((await post(origin, { ...input, commands: [{ ...valid, request: 'other', session: 'other' }] })).status, 200)
+  assert.deepEqual(host.tasks.at(-1).commands, [valid])
+})
+
+test('unchanged frame, hidden payload and wrong input acknowledgment are filtered at the gateway', async t => {
+  const origin = await listen(t)
+  const host = await agent(origin, { onTask(task, ws) {
+    if (task.op === 'open') return false
+    ws.send(JSON.stringify({ op: 'result', request: task.request, ok: true,
+      value: { seq: 0, results: [{ ok: true }], hash: 'same', data: '/9j/AAAA' } }))
+    return true
+  } })
+  const tab = open(host.id)
+  await post(origin, tab)
+  const frame = async opts => (await post(origin, { ...tab, op: 'frame', ...opts })).json()
+  assert.equal((await frame({})).data, '/9j/AAAA')
+  assert.equal((await frame({ known: 'same' })).data, null)
+  assert.deepEqual(await frame({ metadataOnly: true }), { seq: 0 })
+  assert.equal((await post(origin, { ...tab, op: 'control', seq: 1, commands: [{ op: 'all' }] })).status, 502)
 })

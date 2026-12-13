@@ -1,6 +1,6 @@
-import { randomBytes, randomUUID } from 'node:crypto'
+import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto'
 import { WebSocket } from 'ws'
-import { command, digest, identity, result, score, telemetry } from './protocol.mjs'
+import { command, digest, hex, identity, result, score, telemetry } from './protocol.mjs'
 
 const heartbeatTTL = 35_000
 const sessionTTL = 180_000
@@ -28,9 +28,20 @@ export function registry(now = Date.now) {
       ...(id ? { status: rows.length ? 'Online' : hosts.has(id) ? 'Offline' : 'Unreachable' } : {}) }
   }
 
+  function detachMedia(h, socket) {
+    if (!socket || h.media !== socket) return
+    h.media = undefined
+    for (const complete of h.pending.values()) {
+      if (complete.socket === socket) complete(failure(503))
+    }
+    socket.terminate()
+  }
+
   function disconnect(h, socket) {
     if (h.socket !== socket) return
     h.socket = undefined
+    h.mediaKey = undefined
+    detachMedia(h, h.media)
     for (const complete of h.pending.values()) complete(failure(503))
     socket.terminate()
   }
@@ -41,14 +52,16 @@ export function registry(now = Date.now) {
     h.socket.ping(stamp)
   }
 
-  function connect(socket, origin) {
+  // A media connection can neither enroll a host nor acknowledge controls.
+  // Its binding expires with this exact registration on this gateway.
+  function connect(socket, origin, media = false) {
     let host
     const challenge = randomBytes(32).toString('hex')
     const deadline = setTimeout(() => socket.terminate(), 5000)
     socket.on('error', () => socket.terminate())
     socket.once('close', () => {
       clearTimeout(deadline)
-      if (host) disconnect(host, socket)
+      if (host) (media ? detachMedia : disconnect)(host, socket)
     })
     socket.on('pong', data => {
       if (host?.socket !== socket || !host.probe?.stamp.equals(data)) return
@@ -63,20 +76,31 @@ export function registry(now = Date.now) {
       try {
         const message = JSON.parse(bytes)
         if (!host) {
+          if (media) {
+            const current = hosts.get(message.id)
+            if (message.op !== 'bind' || !online(current) || !hex(message.mediaKey) ||
+                !timingSafeEqual(current.mediaKey, Buffer.from(message.mediaKey, 'hex'))) return socket.terminate()
+            clearTimeout(deadline)
+            host = current
+            detachMedia(host, host.media)
+            host.media = socket
+            socket.send(JSON.stringify({ op: 'bound' }))
+            return
+          }
           const id = identity(message, origin, challenge)
           const metrics = id && telemetry(message)
           if (!metrics || (!hosts.has(id) && hosts.size >= 512)) return socket.terminate()
           clearTimeout(deadline)
           host = hosts.get(id) ?? { id, active: new Map(), starting: new Map(), pending: new Map() }
           if (host.socket) disconnect(host, host.socket)
-          Object.assign(host, { socket, seen: now(), metrics, ping: null })
+          Object.assign(host, { socket, seen: now(), metrics, ping: null, mediaKey: randomBytes(32) })
           hosts.set(id, host)
-          socket.send(JSON.stringify({ op: 'registered', id }))
+          socket.send(JSON.stringify({ op: 'registered', id, mediaKey: host.mediaKey.toString('hex') }))
           probe(host)
           return
         }
-        if (host.socket !== socket) return
-        if (message.op === 'heartbeat') {
+        if ((media ? host.media : host.socket) !== socket) return
+        if (!media && message.op === 'heartbeat') {
           const metrics = telemetry(message, host.metrics)
           if (!metrics) return socket.terminate()
           host.metrics = metrics
@@ -85,16 +109,19 @@ export function registry(now = Date.now) {
           probe(host)
         } else if (message.op === 'result') {
           const done = host.pending.get(message.request)
-          if (done) done(message.ok === true ? { code: 200, data: message.value } :
+          if (done?.socket === socket) done(message.ok === true ? { code: 200, data: message.value } :
             failure(hostCodes.get(message.error) ?? 502))
         } else socket.terminate()
       } catch { socket.terminate() }
     })
-    socket.send(JSON.stringify({ op: 'challenge', nonce: challenge }))
+    if (!media) socket.send(JSON.stringify({ op: 'challenge', nonce: challenge }))
   }
 
   function send(host, session, cmd) {
-    if (host.pending.size >= 128 || host.socket.bufferedAmount > 1024 * 1024) return Promise.resolve(failure(429))
+    const image = cmd.op === 'frame' && !cmd.metadataOnly
+    const socket = image && host.media?.readyState === WebSocket.OPEN ? host.media : host.socket
+    // Reserve queue space for control and close, even during a slow transfer.
+    if (host.pending.size >= (image ? 64 : 128) || socket.bufferedAmount > 1024 * 1024) return Promise.resolve(failure(429))
     return new Promise(resolve => {
       const request = randomUUID()
       const finish = reply => {
@@ -104,8 +131,9 @@ export function registry(now = Date.now) {
       }
       const timer = setTimeout(() => finish(failure(504)), cmd.op === 'open' ? 45_000 : 20_000)
       finish.session = session
+      finish.socket = socket
       host.pending.set(request, finish)
-      host.socket.send(JSON.stringify({ ...cmd, request, session }), error => { if (error) finish(failure(503)) })
+      socket.send(JSON.stringify({ ...cmd, request, session }), error => { if (error) finish(failure(503)) })
     })
   }
 
@@ -130,7 +158,7 @@ export function registry(now = Date.now) {
       if (!auto.has(key) && auto.size >= 32768) return failure(429)
       auto.set(key, { host: target, at: now() })
     }
-    const task = send(host, session, resume ? { op: 'frame' } : cmd).then(reply => {
+    const task = send(host, session, resume ? { op: 'frame', metadataOnly: true } : cmd).then(reply => {
       // Count an acknowledged open only once, including in this response.
       if (opening && !known && !resume) host.starting.delete(session)
       if (resume && reply.code === 410) return failure(429)

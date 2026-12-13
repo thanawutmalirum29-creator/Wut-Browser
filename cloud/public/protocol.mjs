@@ -66,6 +66,32 @@ const qualities = [144, 240, 360, 480, 720, 1080]
 const rates = [1, 5, 10, 15, 20, 24, 30, 60]
 const ops = new Set(['open', 'navigate', 'frame', 'control', 'quality', 'back', 'forward', 'reload', 'rtc', 'close'])
 
+// Match the host's bounded control vocabulary. Rebuild each item so fields
+// such as session, request and destination cannot cross the gateway boundary.
+function input(c) {
+  const op = c?.op
+  if (op === 'copy' || op === 'all') return { op }
+  if (op === 'insert' || op === 'cut') {
+    if (typeof c.text !== 'string' || !c.text.length || c.text.length > 32768) return
+    return { op, text: c.text, ...(op === 'insert' && c.typed === true ? { typed: true } : {}) }
+  }
+  if (op === 'key') {
+    if (c.ctrl || c.alt || (c.shift != null && typeof c.shift !== 'boolean') ||
+        typeof c.key !== 'string' || !/^(?:Arrow(?:Left|Up|Down|Right)|Tab|Escape|Enter|Backspace|[a-zA-Z0-9])$/.test(c.key)) return
+    return { op, key: c.key, shift: c.shift === true }
+  }
+  if (op === 'game') {
+    const { type, x, y, key, down } = c
+    if (['down', 'move', 'up', 'tap'].includes(type) && metric(x, 1) != null && metric(y, 1) != null) {
+      return { op, type, x, y }
+    }
+    if (type === 'key' && typeof down === 'boolean' && typeof key === 'string' &&
+        /^(?:Arrow(?:Left|Up|Down|Right)|Key[A-Z]|Digit[0-9]|Space|Enter|Escape|ShiftLeft|Backspace)$/.test(key)) {
+      return { op, type, key, down }
+    }
+  }
+}
+
 // Enumerate fields explicitly. Never pass player capabilities, request IDs,
 // destination IPs or caller-chosen machine-management operations to an agent.
 export function command(body) {
@@ -81,16 +107,23 @@ export function command(body) {
     cmd.fps = body.fps ?? 1
     if (!qualities.includes(cmd.height) || !rates.includes(cmd.fps)) return
   }
-  if (body.op === 'frame' && body.known != null) {
-    if (typeof body.known !== 'string' || !/^[a-zA-Z0-9_-]{0,128}$/.test(body.known)) return
-    cmd.known = body.known
+  if (body.op === 'frame') {
+    if (body.known != null) {
+      if (typeof body.known !== 'string' || !/^[a-zA-Z0-9_-]{0,128}$/.test(body.known)) return
+      cmd.known = body.known
+    }
+    for (const option of ['metadataOnly', 'suspend']) {
+      if (body[option] === undefined) continue
+      if (typeof body[option] !== 'boolean') return
+      cmd[option] = body[option]
+    }
   }
   if (body.op === 'control') {
     if (!Number.isSafeInteger(body.seq) || body.seq < 1 || !Array.isArray(body.commands) ||
-        !body.commands.length || body.commands.length > 64 ||
-        !body.commands.every(c => ['insert', 'cut', 'copy', 'all', 'key', 'game'].includes(c?.op))) return
+        !body.commands.length || body.commands.length > 64) return
     cmd.seq = body.seq
-    cmd.commands = body.commands
+    cmd.commands = body.commands.map(input)
+    if (!cmd.commands.every(Boolean)) return
   }
   if (body.op === 'rtc') {
     if (body.offer?.type !== 'offer' || typeof body.offer.sdp !== 'string' ||
@@ -112,14 +145,15 @@ export function result(cmd, value) {
   }
   if (value.title != null) data.title = label(value.title, 160)
   if (count(value.seq, Number.MAX_SAFE_INTEGER) != null) data.seq = value.seq
-  if (cmd.op === 'frame') {
+  if (cmd.op === 'frame' && !cmd.metadataOnly) {
     if (value.data != null && (typeof value.data !== 'string' ||
         !value.data.startsWith('/9j/') || !/^[a-zA-Z0-9+/]+=*$/.test(value.data))) return
-    data.data = value.data ?? null
-    data.hash = label(value.hash, 128)
+    if (value.hash != null && (typeof value.hash !== 'string' || !/^[a-zA-Z0-9_-]{1,128}$/.test(value.hash))) return
+    data.data = value.hash && value.hash === cmd.known ? null : value.data ?? null
+    data.hash = value.hash ?? ''
   }
   if (cmd.op === 'control') {
-    if (!Array.isArray(value.results) || value.results.length !== cmd.commands.length) return
+    if (value.seq !== cmd.seq || !Array.isArray(value.results) || value.results.length !== cmd.commands.length) return
     data.results = value.results.map((item, i) => {
       const row = { ok: item?.ok === true }
       if (cmd.commands[i].op === 'copy' && row.ok && typeof item.text === 'string') row.text = item.text.slice(0, 32768)
