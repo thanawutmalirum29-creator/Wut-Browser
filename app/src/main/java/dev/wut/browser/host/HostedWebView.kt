@@ -43,6 +43,7 @@ internal class HostedWebView(
     private var height: Int,
     private var location: String,
     editor: String,
+    private val loadDocument: WebView.(String) -> Unit = { loadUrl(it) },
 ) : HostPage {
     companion object {
         private const val WIDTH = 1280
@@ -178,14 +179,14 @@ internal class HostedWebView(
         }
         controls = RemoteViewInput(page) { !closed && view === page && page.isAttachedToWindow }
         presentation.setContentView(page)
-        page.loadUrl(location)
+        page.loadDocument(location)
     }
 
     private fun current() = view ?: throw HostRejection("recovering")
 
     override fun navigate(url: String) {
         require(HostEgress.allowed(url))
-        current().loadUrl(url)
+        current().loadDocument(url)
         location = url
     }
 
