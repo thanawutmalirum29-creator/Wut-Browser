@@ -2,11 +2,19 @@
 
 **Android browser with local tabs and opt-in Cloud Play, plus a Web/PWA launcher.**
 
-## Universal Cloud Runtime 0.1.6
+## Wut Browser 0.1.8 และ Web Edition 0.3.3
 
-อ่าน [วิธีใช้แป้นพิมพ์ไทย/อังกฤษ การติดตั้ง Agent และการอัปเดต AWS](cloud/UNIVERSAL.md) พร้อม [ตารางผลทดสอบ](cloud/COMPATIBILITY.md) ก่อนติดตั้ง รุ่นนี้เพิ่ม Snapshot แบบไม่มีเสียงและการอนุมัติอุปกรณ์สำหรับ PIN บน HTTPS
+### เชื่อมต่อ Direct Cloud ด้วยรหัสเดียว
 
-**Android v0.1.6 / Cloud Server 0.1.6** และ **Web Edition 0.3.1** แยกเวอร์ชันและขั้นตอนเผยแพร่ ดูรุ่นที่ดาวน์โหลดได้ใน [GitHub Releases](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases)
+1. ดาวน์โหลดแพ็กเกจ Cloud จาก [รุ่น Stable ล่าสุด](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/latest) ตรวจ SHA256SUMS และแตกไฟล์บนเครื่อง Linux ที่คุณดูแล
+2. จากโฟลเดอร์หลักรัน `bash cloud/install-direct.sh` ตัวติดตั้งจะตรวจหา HTTPS ที่รองรับ WebSocket และแสดงรหัสใช้ครั้งเดียวเมื่อผ่านการตรวจทั้งสองช่องทาง
+3. เปิด **แท็บใหม่** ใน Android หรือ **เล่นบนคลาวด์** ใน [Web Edition](https://wut-browser-web.pages.dev/) วางรหัสภายใน 10 นาที แล้วกด **เชื่อมต่อ** ครั้งต่อไปเลือกโฮสต์ที่บันทึกไว้หรือ **Auto Cloud**
+
+ดู [ข้อกำหนดของ AWS, Google Cloud, Azure, RunPod และ Linux รวมถึงวิธีเพิกถอนอุปกรณ์](docs/cloud-host-container.md) ผลทดสอบ Direct ใน CI ใช้ loopback ยังไม่ได้ยืนยันบนเครือข่าย 4G/5G จริง
+
+### ใช้ Cloud Runtime แบบเดิม
+
+ดู [การตั้งค่า Runtime](cloud/UNIVERSAL.md) และ [ตารางผลทดสอบ](cloud/COMPATIBILITY.md) สำหรับการใช้งานร่วมกับโฮสต์เดิม
 
 1. บน Android เลือก **เมนู → เล่นบนคลาวด์** บน [Web Edition](https://wut-browser-web.pages.dev/) เปิด **เล่นบนคลาวด์** แล้วไปที่ตัวเล่นของโฮสต์ HTTPS ที่ไว้ใจ ใช้คีย์จากเจ้าของเซิร์ฟเวอร์ หรือ PIN ตามวิธีจับคู่ที่โฮสต์อนุญาต
 2. เลือกเกม กด **+ เปิดเกม** เพื่อเพิ่มจอจากเครื่องเดิม หรือ **เปลี่ยนเซิร์ฟเวอร์หรือคีย์** เพื่อเพิ่มจากโฮสต์อื่น ต้องตั้งสิทธิ์ที่โฮสต์ปลายทางแต่ละเครื่องก่อนใช้งานข้ามเซิร์ฟเวอร์บนเว็บ
@@ -19,8 +27,8 @@
 
 ## ใช้งานรุ่นที่เผยแพร่แล้ว
 
-- **Android v0.1.6** · [ดาวน์โหลด APK ที่ลงนาม](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.1.6/wut-browser-0.1.6.apk) · [Cloud Runtime 0.1.6](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.1.6/wut-cloud-0.1.6.zip) · [รายละเอียดและ SHA256SUMS](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.6)
-- **Web Edition 0.3.1** · [เปิดเว็บไซต์](https://wut-browser-web.pages.dev/) · [คู่มือภาษาไทย](web/docs/USER_GUIDE_TH.md) · [Web/PWA](web/README.md)
+- [ดาวน์โหลด Android, Windows, Linux, Cloud และ Web พร้อม SHA256SUMS](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/latest) ตรวจเลขรุ่นบนหน้าดาวน์โหลดก่อนติดตั้ง
+- **Web Edition** · [เปิดเว็บไซต์](https://wut-browser-web.pages.dev/) · [คู่มือภาษาไทย](web/docs/USER_GUIDE_TH.md) · [Web/PWA](web/README.md)
 - **สถานะงานและงานที่ยังเหลือ:** [PROJECT_STATUS.md](PROJECT_STATUS.md) · [ROADMAP.md](ROADMAP.md) · [แผน Platform ใน Issue #3](https://github.com/thanawutmalirum29-creator/Wut-Browser/issues/3)
 
 Web Edition มี Launcher, คลังไฟล์ในเครื่อง, PWA/Offline App Shell, หน้า diagnostics และเกมตัวอย่าง Orbit Catch ที่โครงการสร้างเองและประมวลผลด้วย WebAssembly/Workers บนอุปกรณ์ ไม่ได้แปลง APK หรือ Roblox ให้เล่นได้บน iPhone และไม่สร้าง Cookie Store อิสระให้ทุกแท็บของเกมภายนอก การทดสอบ Linux WebKit แยกจาก Safari/iPhone/iPad จริงที่ยัง Not Tested
@@ -31,9 +39,9 @@ Wut Browser uses Kotlin, Jetpack Compose, Android System WebView and AndroidX We
 
 The first target game is **Wolvesville**. The starting address is [`https://www.wolvesville.com/?play`](https://www.wolvesville.com/?play), reached through the official site's Play in browser control. Wut Browser is an independent project and is not affiliated with or endorsed by Wolvesville.
 
-**Android v0.1.6** / versionCode `7` · **Application ID** `dev.wut.browser` · **Minimum Android** 8.0 / API 26
+**Android v0.1.8** / versionCode `9` · **Application ID** `dev.wut.browser` · **Minimum Android** 8.0 / API 26
 
-Check the matching SHA256SUMS file in the [release](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.6) before installing over v0.1.5. Keep the existing app installed to retain its data.
+Check the matching SHA256SUMS file in the [release](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/latest) before installing over v0.1.7. Keep the existing app installed to retain its data.
 
 [Releases and APK downloads](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases) · [Build and device test runs](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions) · [Test results](docs/TEST_RESULTS.md) · [Known limitations](docs/LIMITATIONS.md)
 

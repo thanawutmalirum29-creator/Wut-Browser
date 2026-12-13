@@ -29,6 +29,12 @@ fi
 (( $# == 0 )) || exit 1
 command -v python3 >/dev/null || { echo 'Install Python 3.9+ to detect the public endpoint.' >&2; exit 1; }
 choices=$(python3 deploy/direct_endpoint.py "$endpoint")
+# The capability-limited Caddy sidecar must be able to read this public,
+# credential-free file even when the archive was unpacked under umask 077.
+[[ -f deploy/Direct.Caddyfile && ! -L deploy/Direct.Caddyfile ]] || exit 1
+if [[ ! -r deploy/Direct.Caddyfile ]] || [[ $(stat -c '%a' deploy/Direct.Caddyfile) != *[4567] ]]; then
+  chmod a+r deploy/Direct.Caddyfile
+fi
 while read -r mode host bind port; do
   export WUT_DIRECT_ORIGIN="https://$host" WUT_DIRECT_HOST="$host" WUT_DIRECT_MODE="$mode"
   stack=("${compose[@]}" -f compose.direct.yaml)

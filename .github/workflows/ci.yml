@@ -298,6 +298,7 @@ jobs:
           docker build -f cloud/Dockerfile --target host -t wut-cloud-host:0.1.8 .
           docker image inspect --format '{{.Id}}' wut-cloud-host:0.1.8 > evidence/host/image.txt
           node cloud/deploy/container-smoke.mjs wut-cloud-host:0.1.8 | tee evidence/host/container.log
+          bash cloud/deploy/direct-smoke.sh | tee evidence/host/caddy.log
       - name: Check Cloud Host evidence
         if: needs.evidence.outputs.cloud == 'test'
         run: |

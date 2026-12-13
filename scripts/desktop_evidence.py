@@ -67,13 +67,16 @@ def validate_cloud_host(folder, tested, tested_tree=None):
     check(re.fullmatch("sha256:[0-9a-f]{64}", image), "Missing tested image ID")
     check("Wut container smoke passed " + image in (folder / "container.log").read_text().splitlines(),
           "No healthy container smoke for this image")
+    check((folder / "caddy.log").read_text().strip() == "Wut Direct Caddy provider loopback passed " + image,
+          "Missing Direct Caddy HTTP and WebSocket probes for the tested image")
     frames = re.search(r"Chromium loopback TURN relay decoded 360p and 240p, suspended and resumed, frames: (\d+)",
                        (folder / "turn.log").read_text())
     check(frames and int(frames[1]) > 4, "Missing loopback TURN evidence")
     check((folder / "direct.log").read_text().strip() ==
           "Direct HTTPS/WSS loopback passed: Web pairing, reload, Auto, game frames, input, recovery, profiles and revocation",
           "Missing Direct browser and host integration evidence")
-    return {"tests": tests, "image": image, "loopbackFrames": int(frames[1]), "directLoopback": "passed"}
+    return {"tests": tests, "image": image, "loopbackFrames": int(frames[1]), "directLoopback": "passed",
+            "caddyLoopback": "passed"}
 
 
 def launch_results(folder, suite, platform):
