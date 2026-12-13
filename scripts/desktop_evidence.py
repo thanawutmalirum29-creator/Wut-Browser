@@ -176,11 +176,14 @@ def stage_release(main_run, main, output):
     result = {}
     output.mkdir(parents=True, exist_ok=True)
     for platform in DESKTOP:
+        # A retry on the other OS need not rebuild this one. Resolve one
+        # successful job and keep its receipt and both installers together.
+        owner = main_run.for_job(f"desktop-{platform}")
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            source = main_run.receipt(root / "main", platform)
+            source = owner.receipt(root / "main", platform)
             env = source["environment"]
-            data = verify_desktop(main_run, main, platform, env, root / "current", full=source["mode"] == "test")
+            data = verify_desktop(owner, main, platform, env, root / "current", full=source["mode"] == "test")
             check(source == data["source"], "Desktop receipt changed")
             if source["mode"] == "reuse":
                 check(main_run.run["event"] == "push" and source["before"] == git("rev-parse", "HEAD^1"),
@@ -194,7 +197,7 @@ def stage_release(main_run, main, output):
                 check(not dst.exists(), "Duplicate release asset")
                 shutil.copyfile(root / "current" / name, dst)
                 check(digest(dst) == expected, "Staged installer changed")
-            data["artifact"] = main_run.downloaded[f"desktop-{platform}-{main_run.attempt}"]
+            data["artifact"] = owner.downloaded[f"desktop-{platform}-{owner.attempt}"]
             result[platform] = data
     return result
 
