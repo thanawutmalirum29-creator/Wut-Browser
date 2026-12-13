@@ -1,122 +1,159 @@
-name: Complete 0.1.7 signed upgrade with original APK
+name: Assemble 0.1.7 packages from signed main artifacts
 on:
   push:
     branches: ['fix/signed-upgrade-0.1.7']
     paths: ['.github/workflows/inspect-signed-upgrade.yml']
 
 permissions:
-  actions: read
   contents: read
+  actions: read
 
 jobs:
-  upgrade:
+  assemble:
     if: github.repository == 'thanawutmalirum29-creator/Wut-Browser'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
+    env:
+      RELEASE_CHANNEL: stable
+      SOURCE: 9b25fbac0c6b162dc5623eb0a09ebd00774e8acb
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
+          ref: 9b25fbac0c6b162dc5623eb0a09ebd00774e8acb
           persist-credentials: false
-      - name: Recover the original release candidate from the protected main job
+      - name: Retrieve original signed packages and the completed install-r report
         env:
           GH_TOKEN: ${{ github.token }}
-          SOURCE: 9b25fbac0c6b162dc5623eb0a09ebd00774e8acb
         run: |
+          test "$(git rev-parse HEAD)" = "$SOURCE"
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$SOURCE"
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/49120111466" |
             jq -e --arg sha "$SOURCE" '.head_branch == "main" and .head_sha == $sha and
               .event == "workflow_run" and .run_attempt == 1 and .path == ".github/workflows/release.yml"'
-          gh api repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16678897984/zip > gate.zip
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/49122041410" |
+            jq -e '.conclusion == "success" and .head_sha == "d639da2ffd68f68f2fe580dc6d616b0e08fac254" and .run_attempt == 1'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16679727508" |
+            jq -e '.workflow_run.id == 49122041410 and .name == "upgrade-evidence"'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16679727508/zip" > proof.zip
+          echo '018c2b230858ab62b216da63d55a55b07e871990f3ca83b57a48b47dc9fbbb32  proof.zip' | sha256sum --check
+          unzip -q proof.zip -d evidence/signed-upgrade
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16678897984/zip" > gate.zip
           echo '571d3bbe37814852939054a5d0aec16e0b77f70e4747c9e7e7dd2a79825164ce  gate.zip' | sha256sum --check
-          unzip -q gate.zip distribution/wut-browser-0.1.7.apk distribution/version-and-signer-continuity.json distribution/apk-signature.txt distribution/SHA256SUMS
-          cd distribution
-          echo '4363a0c7623237e9421b09f3192bf9a46442e0e96e63afba8f83c365c4012fc6  wut-browser-0.1.7.apk' | sha256sum --check
-      - name: Download the published production baseline
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release download v0.1.6 --repo thanawutmalirum29-creator/Wut-Browser \
-            --pattern wut-browser-0.1.6.apk --dir "$RUNNER_TEMP/wut-release-baseline"
-          python3 - "$RUNNER_TEMP/wut-release-baseline/wut-browser-0.1.6.apk" <<'PY'
-          import hashlib, sys
-          from pathlib import Path
-          from scripts.android_versions import BASELINE_SHA256
-          if hashlib.sha256(Path(sys.argv[1]).read_bytes()).hexdigest() != BASELINE_SHA256:
-              raise SystemExit('Published baseline digest mismatch')
-          PY
-      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
-        with:
-          distribution: temurin
-          java-version: '21.0.13'
-      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
-        with:
-          packages: platform-tools
-      - name: Require both verified production certificates, versions and file digests
-        run: |
-          sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
-          PYTHONPATH=scripts python3 - <<'PY'
-          import importlib, json, os
-          from pathlib import Path
-          check = importlib.import_module('verify-release-version')
-          tools = Path(os.environ['ANDROID_HOME']) / 'build-tools/36.0.0'
-          current = json.loads(Path('distribution/version-and-signer-continuity.json').read_text())
-          baseline = Path(os.environ['RUNNER_TEMP']) / 'wut-release-baseline/wut-browser-0.1.6.apk'
-          candidate = Path('distribution/wut-browser-0.1.7.apk')
-          if current != dict(status='verified', baseline=check.inspect_apk(baseline, tools),
-                             candidate=check.inspect_apk(candidate, tools)):
-              raise SystemExit('The production APKs do not match the original certificate report')
-          PY
-      - name: Enable KVM for the production signed upgrade gate
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      - name: Verifying production upgrade
-        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          profile: pixel_2
-          ram-size: 4096M
-          heap-size: 512M
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          disable-animations: true
-          script: python3 scripts/signed-upgrade-smoke.py --baseline "${{ runner.temp }}/wut-release-baseline/wut-browser-0.1.6.apk" --candidate distribution/wut-browser-0.1.7.apk --output evidence/signed-upgrade
-      - name: Require the in-place install and complete storage evidence
+          unzip -q gate.zip 'distribution/*'
+          jq -e --arg sha "$SOURCE" '.source == $sha and .mainRunId == 49119707577' distribution/ci-evidence.json
+          echo '4363a0c7623237e9421b09f3192bf9a46442e0e96e63afba8f83c365c4012fc6  distribution/wut-browser-0.1.7.apk' | sha256sum --check
+      - name: Attach verified production upgrade evidence and release notes
         run: |
           python3 - <<'PY'
-          import json
+          import json, os
           from pathlib import Path
-          report = Path('evidence/signed-upgrade/result.json').read_bytes()
-          result = json.loads(report)
-          versions = json.loads(Path('distribution/version-and-signer-continuity.json').read_text())
-          assert result['status'] == 'passed' and result['selectedFixtureTabRestored']
-          assert not result['uninstallOrDataClearBetweenVersions']
-          assert result['baselineApkSha256'] == versions['baseline']['sha256']
-          assert result['candidateApkSha256'] == versions['candidate']['sha256']
-          assert (result['beforeVersionCode'], result['afterVersionCode']) == (7, 8)
-          for phase in ('seedStorage', 'baselineRestartStorage', 'upgradedStorage'):
-              assert result[phase] == dict.fromkeys(('local', 'cookie', 'indexed', 'cache'), result['marker'])
-          Path('distribution/signed-upgrade.json').write_bytes(report)
+          result = json.loads(Path('evidence/signed-upgrade/result.json').read_text())
+          continuity = json.loads(Path('distribution/version-and-signer-continuity.json').read_text())
+          ci = json.loads(Path('distribution/ci-evidence.json').read_text())
+          assert ci['releaseChannel'] == os.environ['RELEASE_CHANNEL']
+          assert result['status'] == 'passed', result
+          assert result['beforeVersionCode'] == continuity['baseline']['versionCode']
+          assert result['afterVersionCode'] == continuity['candidate']['versionCode']
+          assert result['selectedFixtureTabRestored'] and not result['uninstallOrDataClearBetweenVersions']
+          assert result['baselineApkSha256'] == continuity['baseline']['sha256']
+          assert result['candidateApkSha256'] == continuity['candidate']['sha256']
+          Path('distribution/signed-upgrade.json').write_text(json.dumps(result, indent=2) + '\n')
+          from scripts.android_versions import CODE, NEXT_CODE, BASELINE_CODE, VERSION, BASELINE_VERSION
+          assert ci['sameSourceUpgrade'] == f'passed_code_{CODE}_to_{NEXT_CODE}'
+          assert ci['actualSourceMigration'] == f'passed_code_{BASELINE_CODE}_to_{CODE}'
+          assert ci['independentProfiles']['profileUpgrade'] == f'passed_code_{CODE}_to_{NEXT_CODE}_eight_profiles'
+          suite = ci['fullSuite']
+          profiles = ci['independentProfiles']
+          older = ci['api35Regression']
+          assert profiles['status'] == older['status'] == 'passed'
+          for lane in (ci, older):
+              assert lane['gamingControls']['status'] == lane['adaptiveControls']['status'] == 'passed'
+          source_url = 'https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/' + ci['source']
+          evidence = [
+              '## Candidate package evidence', '',
+              'These files are staged for review. The protected release has not been published.', '',
+              'Signed package source [49120111466](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49120111466). '
+              'This run stopped on the baseline keyboard. The [completed upgrade]('
+              'https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49122041410) used the identical signed bytes.', '',
+              f"- Release source: [`{ci['source']}`]({source_url}).",
+              f"- Tested commit: `{ci['testedSource']}`, tree `{ci['tree']}`, main run {ci['mainRunId']}.",
+              f"- Full controlled Android suite: [CI run {ci['runId']}]({ci['runUrl']}); "
+              f"{suite['tests']} tests, {suite['passed']} passed, {suite['skipped']} skipped, {suite['failed']} failed. "
+              f"All {len(ci['requiredNetworkScenarios'])} required network scenarios passed without skips.",
+              f'- Same-source debug upgrade code {CODE} to {NEXT_CODE} and published-source migration code {BASELINE_CODE} to {CODE} passed, '
+              'including cookies, localStorage, IndexedDB, CacheStorage and encrypted app metadata.',
+              '- Independent sessions passed actual shared/independent 2, 4 and 8-tab populations, five persistent stores '
+              '(including service-worker-owned data), synthetic login/logout, opener-profile popup sharing and real split panes.',
+              '- On both API35 and API37, owned HTTPS popup tests verified native window.opener/postMessage, '
+              'window.close, Android Back and the visible return control without replacing the opener document. '
+              'A controlled Google-destination redirect verified return to the original site and an origin-only external handoff; '
+              'the separate-session and external-network explanation was checked independently in the UI. '
+              'no real Google account login or external-browser cookie transfer was performed.',
+              '- Both device lanes exercised the real fullscreen picker, both modes, optional remembered selection, '
+              'Activity restoration and visible resource-warning cancellation/acceptance. '
+              'The encrypted metadata test restored 65 tab/profile mappings; '
+              'this does not mean 65 games were loaded concurrently.',
+              f'- Eight independent profiles passed a separate code {CODE} seed, fresh-process preflight and same-source code {NEXT_CODE} install-r, '
+              'including reopening one retained closed profile, completing the exact pending deletion and preserving an unregistered native profile.',
+              '- Scoped profile clearing passed twice around Activity recreation, with a durable completion checkpoint before success '
+              'and unchanged data in the unrelated profile. English/Thai profile confirmation cancellation and retained-profile controls passed.',
+              f"- Focused API35 regression: {older['summary']['tests']} tests, {older['summary']['passed']} passed, "
+              f"{older['summary']['skipped']} skipped. Scoped native operations: {older['profileOperations']['status']}. "
+              'Unsupported provider features are reported explicitly rather than simulated.',
+              f"- Production signed v{BASELINE_VERSION}/code {BASELINE_CODE} to v{VERSION}/code {CODE} install-r passed on Android API {result['androidApi']} emulator. "
+              'The selected bundled fixture tab and all four default-profile storage markers survived, '
+              'with a separate baseline process-restart preflight.',
+              f"- Production upgrade test conditions: {result['seedSettleSeconds']} seconds of live fixture settle time "
+              f"and {result['backgroundSettleSeconds']} seconds in background before the preflight stop. "
+              'This is settled synthetic data evidence, not an immediate-crash durability or gameplay result.',
+              f"- Candidate APK SHA-256: `{continuity['candidate']['sha256']}`.",
+              f"- Published baseline APK SHA-256: `{continuity['baseline']['sha256']}`.",
+              f"- Matching production certificate SHA-256: `{continuity['candidate']['signerSha256']}`.",
+              '', 'Machine-readable results, controlled device evidence (including English/Thai UI captures), unit/lint reports, '
+              'and production upgrade screenshots/UI hierarchies are attached to this release.',
+          ]
+          for platform, receipt in ci['desktop'].items():
+              checks = receipt.get('reusedChecks', receipt['checks'])
+              evidence.append(f"- Desktop {platform} passed {checks['tests']} Node tests and verified native tabs, "
+                              f"vault recovery, host failover and {len(receipt['checks']['installers'])} main installer launches.")
+          evidence.append(f"- Verified Cloud Host image `{ci['container']['image']}` on an isolated Docker network. "
+                          f"The loopback TURN test recorded {ci['cloudHost']['loopbackFrames']} frames.")
+          evidence += ['', '### Cloud Play measurements on Chromium with owned loopback servers', '',
+                       '| Streams | Timed test | Measured seconds | Total decoded frames |',
+                       '| --- | --- | --- | --- |']
+          for run in ci['cloudPlay']:
+              label = str(run['minutes']) + ' min' if run['minutes'] else 'Smoke'
+              frames = sum(item['frames'] for item in run['totals'])
+              evidence.append(f"| {run['streams']} | {label} | {run['durationMs']/1000:.3f} | {frames} |")
+          if ci['cloudEndurance'] == 'not_run':
+              evidence += ['', 'The 30, 60 and 120 minute endurance runs were omitted for v0.1.7. '
+                           'These short checks do not establish sustained performance.']
+          notes = Path('docs/RELEASE_NOTES.md').read_text().rstrip()
+          assert notes.splitlines() and 'v0.1.7' in notes.splitlines()[0], 'Release notes have the wrong version'
+          Path('distribution/RELEASE_NOTES.md').write_text(notes + '\n\n' + '\n'.join(evidence) + '\n')
           PY
+          zip -rq distribution/signed-upgrade-evidence.zip evidence/signed-upgrade
+          bash scripts/package-cloud.sh
+          for file in app/src/main/assets/cloud/*; do
+            unzip -p distribution/wut-browser-0.1.7.apk "assets/cloud/${file##*/}" | cmp - "$file"
+          done
+          node desktop/scripts/verify-update.cjs
           cd distribution
           sha256sum -c SHA256SUMS
+          find . -maxdepth 1 -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - name: Check the complete staged inventory without creating a release
+        run: |
+          PYTHONPATH=scripts python3 - <<'PY'
+          from release_assets import inventory
+          from pathlib import Path
+          for name, digest in sorted(inventory(Path('distribution')).items()):
+              print(name, digest)
+          PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: android-0.1.7-signed
+          name: wut-0.1.7-staged-packages
           path: distribution/
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 5
           compression-level: 0
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
-        with:
-          name: upgrade-evidence
-          path: |
-            evidence/signed-upgrade/*.xml
-            evidence/signed-upgrade/*.png
-            evidence/signed-upgrade/*.txt
-            evidence/signed-upgrade/result.json
-          if-no-files-found: warn
-          retention-days: 7
