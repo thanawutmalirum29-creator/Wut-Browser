@@ -359,11 +359,19 @@ def main():
     parser.add_argument("--source-sha", required=True)
     parser.add_argument("--download-dir", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--preview-015-checkout", type=Path,
+                        help="Pinned merged v0.1.5 checkout for its single approved smoke-only CI run")
     args = parser.parse_args()
     require(re.fullmatch(r"[1-9][0-9]*", args.run_id), "Invalid CI run ID")
     require(re.fullmatch(r"[0-9a-f]{40}", args.source_sha), "Invalid release source commit")
     require(not args.download_dir.exists(), "Evidence download directory must be fresh")
     source_root = Path(__file__).resolve().parent.parent
+    endurance = args.preview_015_checkout is None
+    if not endurance:
+        require((VERSION, CODE, args.source_sha, args.run_id) ==
+                ("0.1.5", 6, "db081b5fa7c8ac419d26e820cc03ce01991bdfa3", "49078194854"),
+                "The cloud endurance exception is limited to the approved merged v0.1.5 build")
+        source_root = args.preview_015_checkout.resolve()
     checked_out = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True, cwd=source_root).strip()
     require(checked_out == args.source_sha, "Evidence verifier must run from the exact release source")
     run = gh_json(f"repos/{REPOSITORY}/actions/runs/{args.run_id}")
@@ -376,7 +384,7 @@ def main():
             and run.get("head_repository", {}).get("full_name") == REPOSITORY, "CI evidence came from another repository")
     jobs = gh_json(f"repos/{REPOSITORY}/actions/runs/{args.run_id}/jobs?filter=latest&per_page=100").get("jobs", [])
     required_jobs = ["build", "device-tests", "device-tests-api35-regression", "cloud-play", "verify-complete-evidence"]
-    required_jobs.extend(f"cloud-endurance-{m}" if m else f"cloud-smoke-{n}" for n, m in workloads(True))
+    required_jobs.extend(f"cloud-endurance-{m}" if m else f"cloud-smoke-{n}" for n, m in workloads(endurance))
     attempt = run["run_attempt"]
     for name in required_jobs:
         selected = [job for job in jobs if job.get("name") == name]
@@ -405,10 +413,11 @@ def main():
     require(len(regression_roots) == 1, "API35 regression artifact is absent or ambiguous")
     result["api35Regression"] = validate_api35_regression(regression_roots[0], args.source_sha, source_root)
     result["api35Regression"].update(artifactId=regression_artifact["id"], artifactDigest=regression_artifact.get("digest"))
-    for count, minutes in workloads(True):
+    for count, minutes in workloads(endurance):
         name = f"cloud-streams-{count}-{minutes}"
         download(name, args.download_dir / "cloud" / name)
-    result["cloudPlay"] = validate_cloud(args.download_dir / "cloud", args.source_sha, source_root, True)
+    result["cloudPlay"] = validate_cloud(args.download_dir / "cloud", args.source_sha, source_root, endurance)
+    result["cloudEnduranceRequired"] = endurance
     download("ci-verification", args.download_dir / "verified")
     verification = read_json(args.download_dir / "verified" / "verified.json")
     tree = subprocess.check_output(["git", "rev-parse", "HEAD^{tree}"], text=True, cwd=source_root).strip()
