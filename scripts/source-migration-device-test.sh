@@ -23,22 +23,29 @@ trap cleanup EXIT
 
 test -f "$input_dir/app-debug.apk"
 test -f "$input_dir/app-debug-androidTest.apk"
-git fetch --no-tags --depth=1 origin "$baseline_sha"
-git worktree add --detach "$baseline_dir" FETCH_HEAD
-observed_baseline=$(git -C "$baseline_dir" rev-parse HEAD)
-test "$observed_baseline" = "$baseline_sha"
-(
-  cd "$baseline_dir"
-  bash ./gradlew --no-daemon --console=plain :app:assembleDebug :app:assembleDebugAndroidTest
-) > "$evidence_dir/baseline-build.log" 2>&1
-
-baseline_apk="$baseline_dir/app/build/outputs/apk/debug/app-debug.apk"
-baseline_test_apk="$baseline_dir/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk"
+if [[ "${WUT_ANDROID_INPUTS:-}" == 1 ]]; then
+  published="$PWD/app/build/device-inputs/published"
+  baseline_apk="$published/app-debug.apk"
+  baseline_test_apk="$published/app-debug-androidTest.apk"
+  baseline_meta="$published/output-metadata.json"
+else
+  git fetch --no-tags --depth=1 origin "$baseline_sha"
+  git worktree add --detach "$baseline_dir" FETCH_HEAD
+  observed_baseline=$(git -C "$baseline_dir" rev-parse HEAD)
+  test "$observed_baseline" = "$baseline_sha"
+  (
+    cd "$baseline_dir"
+    bash ./gradlew --no-daemon --console=plain :app:assembleDebug :app:assembleDebugAndroidTest
+  ) > "$evidence_dir/baseline-build.log" 2>&1
+  baseline_apk="$baseline_dir/app/build/outputs/apk/debug/app-debug.apk"
+  baseline_test_apk="$baseline_dir/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk"
+  baseline_meta="$baseline_dir/app/build/outputs/apk/debug/output-metadata.json"
+fi
 wut_sdk_root="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
 wut_apksigner="$wut_sdk_root/build-tools/36.0.0/apksigner"
 "$wut_apksigner" verify --verbose --print-certs "$baseline_apk" > "$evidence_dir/baseline-apk-signature.txt"
 "$wut_apksigner" verify --verbose --print-certs "$input_dir/app-debug.apk" > "$evidence_dir/network-apk-signature.txt"
-cp "$baseline_dir/app/build/outputs/apk/debug/output-metadata.json" "$evidence_dir/baseline-apk-metadata.json"
+cp "$baseline_meta" "$evidence_dir/baseline-apk-metadata.json"
 cp "$input_dir/output-metadata.json" "$evidence_dir/network-apk-metadata.json"
 python3 - "$evidence_dir" "$baseline_sha" "$(git rev-parse HEAD)" "$baseline_apk" "$input_dir/app-debug.apk" <<'PY'
 import hashlib,json,re,sys,time

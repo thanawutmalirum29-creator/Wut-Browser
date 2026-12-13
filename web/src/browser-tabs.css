@@ -56,3 +56,26 @@
 #legacy-play > p:first-child, #legacy-play > label { font-size: 14px; margin-bottom: 8px; }
 #show-legacy { font-size: 13px; }
 #show-legacy[aria-expanded=true] { color: var(--accent); background: var(--accent-soft); }
+
+/* Only change the shell on entering fullscreen. The switcher is independent
+   of pane size, the remote image, and the keyboard. */
+.floating-tabs .shell { display: block; padding: 0; }
+.floating-tabs :is(.rail, .topbar, .profiles, .float-controls, .pane-head, .pane-note),
+.floating-tabs #main > :not(#workspace-view),
+.floating-tabs #workspace-view .section-heading,
+.floating-tabs #workspace-view .pane-head { display: none; }
+.floating-tabs [data-view=workspace] #main { max-width: none; padding: 0; }
+.floating-tabs #workspace-view .workspace { margin: 0; overflow: hidden; }
+.floating-tabs #workspace-view .pane { grid-template-rows: minmax(0, 1fr); border: 0; border-radius: 0; }
+#tab-ball {
+  position: fixed; z-index: 99; width: 44px; height: 44px; padding: 0;
+  border-radius: 50%; background: #242334; border: 1px solid #a494ff;
+  color: #c4baff; font: 700 18px system-ui; touch-action: none; cursor: grab;
+  transform: none; transition: none; -webkit-touch-callout: none;
+}
+
+#desktop-quality .settings-grid { border: 0; min-width: 0; margin: 14px 0; padding: 0; gap: 12px; }
+#desktop-quality label { display: flex; align-items: center; gap: 10px; font-size: 14px; min-width: 0; }
+#desktop-quality select { min-width: 0; flex: 1; }
+#desktop-quality input[type=checkbox] { width: 18px; height: 18px; flex: none; }
+#desktop-quality #local-status { overflow-wrap: anywhere; }

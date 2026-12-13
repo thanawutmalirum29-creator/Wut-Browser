@@ -65,8 +65,8 @@ permissions:
   pull-requests: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event.pull_request.number || github.sha }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: false
 
 jobs:
   evidence:
@@ -74,6 +74,8 @@ jobs:
     timeout-minutes: 15
     outputs:
       mode: ${{ steps.plan.outputs.mode }}
+      android: ${{ steps.plan.outputs.android }}
+      cloud: ${{ steps.plan.outputs.cloud }}
       image: ${{ steps.plan.outputs.image }}
       packages: ${{ steps.plan.outputs.packages }}
     steps:
@@ -82,7 +84,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 2
       - name: Validate CI decision logic
-        run: python3 -m unittest discover -s scripts -p test_merge_evidence.py
+        run: python3 -m unittest discover -s scripts -p 'test_*.py'
       - name: Verify previous test results
         id: plan
         env:
@@ -270,7 +272,7 @@ jobs:
           node --version >> evidence/host/source.txt
           npm --prefix cloud/public ci --ignore-scripts
       - name: Public Gateway, owner recovery and impaired network
-        if: needs.evidence.outputs.mode == 'test'
+        if: needs.evidence.outputs.cloud == 'test'
         run: |
           npm --prefix cloud ci --ignore-scripts
           npm --prefix desktop ci --ignore-scripts --omit=dev
@@ -280,7 +282,7 @@ jobs:
             --test-reporter=junit --test-reporter-destination=evidence/host/cloud.xml \
             cloud/public/test/*.test.mjs cloud/public/test/network-e2e.mjs cloud/controller/recovery.test.mjs
       - name: Verify relay-only video on loopback
-        if: needs.evidence.outputs.mode == 'test'
+        if: needs.evidence.outputs.cloud == 'test'
         run: |
           relay="$RUNNER_TEMP/relay"
           mkdir -p "$relay/packages/partial"
@@ -295,14 +297,14 @@ jobs:
           docker image inspect --format '{{.Id}}' wut-cloud-host:0.1.7 > evidence/host/image.txt
           node cloud/deploy/container-smoke.mjs wut-cloud-host:0.1.7 | tee evidence/host/container.log
       - name: Check Cloud Host evidence
-        if: needs.evidence.outputs.mode == 'test'
+        if: needs.evidence.outputs.cloud == 'test'
         run: |
           PYTHONPATH=scripts python3 - <<'PY'
           from desktop_evidence import Path, git, validate_cloud_host
           print(validate_cloud_host(Path("evidence/host"), git("rev-parse", "HEAD")))
           PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always() && needs.evidence.outputs.mode == 'test'
+        if: always() && needs.evidence.outputs.cloud == 'test'
         with:
           name: cloud-host-${{ github.run_attempt }}
           path: evidence/host
@@ -326,7 +328,7 @@ jobs:
     needs: evidence
     outputs:
       endurance: ${{ steps.plan.outputs.endurance }}
-    if: needs.evidence.outputs.mode == 'test'
+    if: needs.evidence.outputs.cloud == 'test'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -374,7 +376,7 @@ jobs:
 
   cloud-smoke:
     needs: evidence
-    if: ${{ needs.evidence.outputs.mode == 'test' && !(github.event_name == 'workflow_dispatch' && inputs.migration_only) }}
+    if: ${{ needs.evidence.outputs.cloud == 'test' && !(github.event_name == 'workflow_dispatch' && inputs.migration_only) }}
     name: cloud-smoke-${{ matrix.streams }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -444,9 +446,13 @@ jobs:
 
   build:
     needs: evidence
-    if: needs.evidence.outputs.mode == 'test'
+    if: needs.evidence.outputs.android == 'test'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      attempt: ${{ steps.inputs.outputs.attempt }}
+      digest: ${{ steps.upload.outputs.artifact-digest }}
+      lanes: ${{ steps.inputs.outputs.lanes }}
     steps:
       - name: Compare runner with evidence job
         id: runner
@@ -464,6 +470,9 @@ jobs:
         working-directory: .
         run: echo "Runner image $ImageVersion"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - name: Restore executable permissions after browser upload
         run: chmod +x gradlew scripts/*.sh
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
@@ -478,7 +487,7 @@ jobs:
         run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
       - name: Build and verify
         run: |
-          ./gradlew --no-daemon --console=plain :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest
+          ./gradlew --console=plain :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest
           python3 scripts/verify-network-fixture-packaging.py app/build/outputs/apk/debug/app-debug.apk --expect-fixtures no --test-apk app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
       - name: Upload build reports and test-installable APK
         if: always()
@@ -494,22 +503,49 @@ jobs:
             app/build/outputs/apk/debug/*.apk
             app/build/outputs/apk/androidTest/debug/*.apk
 
+      - name: Prepare immutable device inputs
+        id: inputs
+        env:
+          QUALIFY_SHARDS: >-
+            ${{ (github.event_name == 'workflow_dispatch' && inputs.qualify_shards && !inputs.migration_only) ||
+                (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository &&
+                 startsWith(github.event.pull_request.title, '[qualify-shards] ')) }}
+        run: |
+          bash scripts/prepare-device-inputs.sh
+          echo "attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+          python3 - >> "$GITHUB_OUTPUT" <<'PYTHON'
+          import json, os
+          from scripts.android_versions import GROUPS, UPGRADES
+          lanes = ["canonical"]
+          if os.environ["QUALIFY_SHARDS"] == "true":
+              lanes += [*GROUPS, *UPGRADES]
+          print("lanes=" + json.dumps(lanes))
+          PYTHON
+      - name: Upload device inputs
+        id: upload
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: android-inputs-${{ github.run_attempt }}
+          path: app/build/device-inputs
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
   device-tests:
-    needs: evidence
+    needs: [evidence, build]
+    env:
+      WUT_ANDROID_INPUTS: '1'
+      WUT_BUILD_ATTEMPT: ${{ needs.build.outputs.attempt }}
+      WUT_BUILD_DIGEST: ${{ needs.build.outputs.digest }}
     # The extra emulators are qualification only. The canonical job still
     # runs its complete sequence and keeps its original required check name.
     name: ${{ matrix.lane == 'canonical' && 'device-tests' || format('device-api37-{0}', matrix.lane) }}
     strategy:
       fail-fast: false
-      max-parallel: 4
+      max-parallel: ${{ fromJSON(vars.WUT_ANDROID_PARALLEL || '6') }}
       matrix:
-        lane: >-
-          ${{ fromJSON(((github.event_name == 'workflow_dispatch' && inputs.qualify_shards && !inputs.migration_only) ||
-              (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository &&
-               startsWith(github.event.pull_request.title, '[qualify-cloud-v0.1.7] '))) &&
-              '["canonical","full-suite","profile-upgrade","published-source-migration","same-source-upgrade"]' ||
-              '["canonical"]') }}
-    if: needs.evidence.outputs.mode == 'test'
+        lane: ${{ fromJSON(needs.build.outputs.lanes || '["canonical"]') }}
+    if: needs.evidence.outputs.android == 'test'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -529,6 +565,8 @@ jobs:
         working-directory: .
         run: echo "Runner image $ImageVersion"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
       - name: Restore executable permissions after browser upload
         run: chmod +x gradlew scripts/*.sh
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
@@ -538,14 +576,17 @@ jobs:
       - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
         with:
           packages: platform-tools
-      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Install compile platform
-        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Verify signed device inputs from the build job
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sdkmanager 'build-tools;36.0.0'
+          python3 scripts/android_inputs.py fetch bundle app/build
       - name: Run controlled local WebView tests
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         env:
@@ -578,8 +619,12 @@ jobs:
             evidence/
 
   device-tests-api35-regression:
-    needs: evidence
-    if: ${{ needs.evidence.outputs.mode == 'test' && !(github.event_name == 'workflow_dispatch' && inputs.migration_only) }}
+    needs: [evidence, build]
+    env:
+      WUT_ANDROID_INPUTS: '1'
+      WUT_BUILD_ATTEMPT: ${{ needs.build.outputs.attempt }}
+      WUT_BUILD_DIGEST: ${{ needs.build.outputs.digest }}
+    if: ${{ needs.evidence.outputs.android == 'test' && !(github.event_name == 'workflow_dispatch' && inputs.migration_only) }}
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -599,6 +644,8 @@ jobs:
         working-directory: .
         run: echo "Runner image $ImageVersion"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
       - name: Restore executable permissions after browser upload
         run: chmod +x gradlew scripts/*.sh
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
@@ -608,14 +655,17 @@ jobs:
       - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
         with:
           packages: platform-tools
-      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Install compile platform
-        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Verify signed device inputs from the build job
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sdkmanager 'build-tools;36.0.0'
+          python3 scripts/android_inputs.py fetch bundle app/build
       - name: Run focused API35 regression tests
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         with:
@@ -644,10 +694,14 @@ jobs:
     needs: [evidence, cloud-play, cloud-host, cloud-smoke, cloud-endurance, build, device-tests, device-tests-api35-regression]
     if: >-
       ${{ !cancelled() && !(github.event_name == 'workflow_dispatch' && inputs.migration_only) &&
-          needs.cloud-play.result == 'success' && needs.cloud-smoke.result == 'success' && needs.cloud-host.result == 'success' &&
-          needs.build.result == 'success' && needs.device-tests.result == 'success' &&
-          needs.device-tests-api35-regression.result == 'success' &&
-          (needs.cloud-play.outputs.endurance == 'false' || needs.cloud-endurance.result == 'success') }}
+          needs.evidence.result == 'success' && needs.evidence.outputs.mode != 'reuse' &&
+          (needs.evidence.outputs.cloud == 'reuse' ||
+            (needs.cloud-play.result == 'success' && needs.cloud-smoke.result == 'success' &&
+             needs.cloud-host.result == 'success' &&
+             (needs.cloud-play.outputs.endurance == 'false' || needs.cloud-endurance.result == 'success'))) &&
+          (needs.evidence.outputs.android == 'reuse' ||
+            (needs.build.result == 'success' && needs.device-tests.result == 'success' &&
+             needs.device-tests-api35-regression.result == 'success')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -669,17 +723,15 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          pattern: '{android-device-test-evidence,android-api35-regression-evidence,cloud-streams-*,cloud-host,shadow-*}-${{ github.run_attempt }}'
-          path: reports
+          fetch-depth: 2
       - name: Recheck raw JUnit, upgrade, migration, source bindings and WebRTC counters
         env:
-          ENDURANCE: ${{ needs.cloud-play.outputs.endurance }}
+          ENDURANCE: ${{ needs.cloud-play.outputs.endurance || 'false' }}
+          GH_TOKEN: ${{ github.token }}
           QUALIFY_SHARDS: >-
-            ${{ (github.event_name == 'workflow_dispatch' && inputs.qualify_shards && !inputs.migration_only) ||
+            ${{ contains(needs.build.outputs.lanes, 'controls') ||
                 (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository &&
-                 startsWith(github.event.pull_request.title, '[qualify-cloud-v0.1.7] ')) }}
+                 startsWith(github.event.pull_request.title, '[qualify-shards] ')) }}
         run: python3 scripts/verify-ci.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

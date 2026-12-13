@@ -15,3 +15,5 @@
 !desktop/supervisor/runtime.cjs
 !desktop/supervisor/watch.cjs
 !desktop/supervisor/state.cjs
+!cloud/public/*.mjs
+!cloud/public/package*.json

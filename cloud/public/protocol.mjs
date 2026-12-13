@@ -156,8 +156,15 @@ export function result(cmd, value) {
     if (value.seq !== cmd.seq || !Array.isArray(value.results) || value.results.length !== cmd.commands.length) return
     data.results = value.results.map((item, i) => {
       const row = { ok: item?.ok === true }
-      if (cmd.commands[i].op === 'copy' && row.ok && typeof item.text === 'string') row.text = item.text.slice(0, 32768)
+      if (cmd.commands[i].op === 'copy' && row.ok && typeof item.text === 'string' && item.caret?.masked !== true &&
+          !['password', 'pin'].includes(item.focus)) row.text = item.text.slice(0, 32768)
       if (['', 'text', 'number', 'password', 'pin'].includes(item?.focus)) row.focus = item.focus
+      if (row.ok && item.caret) {
+        const { length, start, end, masked } = item.caret
+        if (masked === true || ['password', 'pin'].includes(row.focus)) row.caret = { masked: true }
+        else if ([length, start, end].every(Number.isSafeInteger) && start >= 0 &&
+            start <= end && end <= length && length <= 4096) row.caret = { length, start, end }
+      }
       return row
     })
   }

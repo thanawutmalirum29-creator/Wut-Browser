@@ -15,6 +15,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.*
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.*
 import androidx.compose.ui.window.Popup
@@ -26,9 +28,8 @@ import kotlinx.coroutines.delay
 private object KeyboardPosition : PopupPositionProvider {
     override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection,
                                    popupContentSize: IntSize): IntOffset {
-        val above = anchorBounds.center.y > windowSize.height / 2
         return IntOffset((windowSize.width - popupContentSize.width) / 2,
-            if (above) 0 else (windowSize.height - popupContentSize.height).coerceAtLeast(0))
+            (windowSize.height - popupContentSize.height).coerceAtLeast(0))
     }
 }
 
@@ -48,6 +49,8 @@ internal fun WutTextField(
     var manual by remember { mutableStateOf(false) }
     var editor by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
     val field = editor.copy(text = value)
+    val secret = keyboardOptions.keyboardType in setOf(KeyboardType.Password, KeyboardType.NumberPassword)
+    val transformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None
     val shown = WindowInsets.isImeVisible
     val interceptor = remember(manual) {
         PlatformTextInputInterceptor { request, next ->
@@ -78,9 +81,16 @@ internal fun WutTextField(
         when (op) {
             "insert" -> replace(arg)
             "all" -> change(field.copy(selection = TextRange(0, value.length)))
+            "extend" -> {
+                val caret = field.selection.end
+                val step = if (arg == "ArrowLeft") -1 else 1
+                if (caret + step in 0..value.length) {
+                    change(field.copy(selection = TextRange(field.selection.start, value.offsetByCodePoints(caret, step))))
+                }
+            }
             "paste" -> runCatching { clipboard.primaryClip?.getItemAt(0)?.text?.toString() }
                 .getOrNull()?.let { replace(it) }
-            "copy", "cutSelection" -> if (end > start && runCatching {
+            "copy", "cutSelection" -> if (!secret && end > start && runCatching {
                     clipboard.setPrimaryClip(ClipData.newPlainText("Wut", value.substring(start, end)))
                 }.isSuccess && op == "cutSelection") replace("")
             "key" -> when (arg) {
@@ -101,21 +111,32 @@ internal fun WutTextField(
             if (onGo != null) {
                 TextField(field, ::change, modifier = input, singleLine = true,
                     textStyle = LocalTextStyle.current.copy(fontSize = 12.sp), keyboardOptions = keyboardOptions,
-                    keyboardActions = actions, colors = TextFieldDefaults.colors(
+                    keyboardActions = actions, visualTransformation = transformation, colors = TextFieldDefaults.colors(
                         focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
                         focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent))
             } else {
                 OutlinedTextField(field, ::change, modifier = input, enabled = enabled, label = label, isError = isError,
-                    singleLine = singleLine, keyboardOptions = keyboardOptions, keyboardActions = actions)
+                    singleLine = singleLine, keyboardOptions = keyboardOptions, keyboardActions = actions,
+                    visualTransformation = transformation)
             }
         }
         if (focused && enabled && !manual) {
             BackHandler { dismiss() }
             Popup(popupPositionProvider = KeyboardPosition, properties = PopupProperties(focusable = false,
                 dismissOnClickOutside = false)) {
-                val kind = if (keyboardOptions.keyboardType == KeyboardType.Number) "number" else "text"
+                val kind = when (keyboardOptions.keyboardType) {
+                    KeyboardType.Number -> "number"
+                    KeyboardType.Password -> "password"
+                    KeyboardType.NumberPassword -> "pin"
+                    else -> "text"
+                }
+                val end = field.selection.max.coerceIn(0, value.length)
+                val offset = (end - 384).coerceAtLeast(0)
+                val preview = if (secret) InputPreview.Masked else InputPreview(
+                    value.substring(offset, (end + 128).coerceAtMost(value.length)),
+                    (field.selection.min - offset).coerceIn(0, end - offset), end - offset)
                 WutKeyboardLayout(owner, kind, th, Modifier.fillMaxWidth().safeDrawingPadding(),
-                    ::edit, { manual = true }, ::dismiss)
+                    ::edit, { manual = true }, ::dismiss, preview)
             }
         }
         if (focused && manual) {

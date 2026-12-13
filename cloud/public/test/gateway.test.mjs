@@ -4,7 +4,7 @@ import { generateKeyPairSync, randomBytes, randomUUID, sign } from 'node:crypto'
 import { once } from 'node:events'
 import { WebSocket } from 'ws'
 import { createGateway } from '../server.mjs'
-import { digest, score } from '../protocol.mjs'
+import { digest, result, score } from '../protocol.mjs'
 
 const token = () => randomBytes(32).toString('hex')
 const open = (host = 'auto') => ({ op: 'open', id: randomUUID(), host, token: token(), url: 'https://example.com/' })
@@ -281,6 +281,18 @@ test('only bounded tab inputs are forwarded, with no player-provided routing fie
 })
 
 test('unchanged frame, hidden payload and wrong input acknowledgment are filtered at the gateway', async t => {
+  const checked = result({ op: 'control', seq: 9, commands: [{ op: 'all' }, { op: 'copy' }, { op: 'key' }] }, {
+    seq: 9, results: [
+      { ok: true, text: 'private', caret: { length: 5, start: 0, end: 5, value: 'private' } },
+      { ok: true, focus: 'password', text: 'private', caret: { length: 5, start: 0, end: 5 } },
+      { ok: true, caret: { length: 2, start: -1, end: 4 } }
+    ]
+  })
+  assert.deepEqual(checked.results, [
+    { ok: true, caret: { length: 5, start: 0, end: 5 } },
+    { ok: true, focus: 'password', caret: { masked: true } },
+    { ok: true }
+  ])
   const origin = await listen(t)
   const host = await agent(origin, { onTask(task, ws) {
     if (task.op === 'open') return false

@@ -77,7 +77,7 @@
     }
     metrics.push(tr('JSON sent ', 'ส่ง JSON ') + size(outbound) + tr(' · received ', ' · รับ ') + size(inbound))
     if (rtcBytes) metrics.push(tr('RTP video received ', 'รับภาพ RTP ') + size(rtcBytes))
-    if (host?.ping != null) metrics.push(tr('Host ↔ gateway ', 'เครื่อง ↔ เกตเวย์ ') + host.ping + ' ms')
+    if (host?.ping != null) metrics.push((direct ? tr('Direct probe ', 'ตรวจการเชื่อมต่อตรง ') : tr('Host ↔ gateway ', 'เครื่อง ↔ เกตเวย์ ')) + host.ping + ' ms')
     const cpu = [host?.cores && host.cores + ' CPU', host?.cpuPercent != null && Math.round(host.cpuPercent) + '%'].filter(Boolean)
     if (cpu.length) metrics.push(cpu.join(' · '))
     if (host?.gpu) metrics.push(host.gpu)
@@ -114,7 +114,24 @@
     $('#alternative').hidden = !alternate || state !== 'Unreachable'
     emit()
   }
+  let direct
   async function request(path, body, safeRetry = true) {
+    if (direct) {
+      if (!body) return { hosts: [direct], recommended: direct.id }
+      const at = performance.now()
+      let result
+      const send = () => window.WutDirect('session', body)
+      try { result = await send() }
+      catch (error) {
+        if (body.op !== 'control' || !safeRetry || error.status < 500 || closed) throw error
+        result = await send() // Same sequence, grant and tab only.
+      }
+      if (closed) throw Error('Closed')
+      latency = Math.round(performance.now() - at)
+      outbound += encoder.encode(JSON.stringify(body)).length
+      inbound += encoder.encode(JSON.stringify(result)).length
+      return result
+    }
     let error
     const payload = body && JSON.stringify(body)
     const candidates = [...endpoints]
@@ -220,14 +237,6 @@
     if (closed || joining) return
     joining = true
     try {
-      if (!endpoints.length) {
-        const config = await (await fetch('network.json', { credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(5000) })).json()
-        endpoints = [...new Set([config.gateway, config.backup].filter(gateway))]
-        if (!endpoints.length && config.sameOrigin === true && gateway(location.origin) && location.hostname !== 'wut-cloud.invalid') {
-          endpoints = [location.origin]
-        }
-        if (!endpoints.length) return status('Offline', tr('No gateway configured', 'ยังไม่มีเกตเวย์'))
-      }
       if (!session) {
         if (desktop) session = await desktop.readSession(id)
         else try { session = JSON.parse(storage().getItem(storeKey)) } catch {}
@@ -235,9 +244,23 @@
       if (session && (session.requested !== requested || !validHost(session.host) ||
           (requested !== 'auto' && requested !== session.host) || typeof session.opened !== 'boolean' ||
           !/^[0-9a-f]{64}$/.test(session.token))) return status('Invalid session')
+      // Once enrolled, never send a private tab token through a public fallback.
+      if (!session || session.direct) {
+        direct = await window.WutDirect?.('select', session?.host || requested)
+        if (!direct && session?.direct) throw Error('Pairing unavailable')
+      }
+      if (!direct && !endpoints.length) {
+        const config = await (await fetch('network.json', { credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(5000) })).json()
+        endpoints = [...new Set([config.gateway, config.backup].filter(gateway))]
+        if (!endpoints.length && config.sameOrigin === true && gateway(location.origin) && location.hostname !== 'wut-cloud.invalid') {
+          endpoints = [location.origin]
+        }
+        if (!endpoints.length) return status('Offline', tr('No gateway configured', 'ยังไม่มีเกตเวย์'))
+      }
       let target, reached = false, busy = false
-      host = undefined
-      for (const origin of [...endpoints]) {
+      host = direct
+      if (direct) target = direct.id
+      for (const origin of direct ? [] : [...endpoints]) {
         endpoints = [origin, ...endpoints.filter(other => other !== origin)]
         try {
           const directory = await request('/v1/hosts?auto=1', null, false)
@@ -259,7 +282,7 @@
       if (!session) {
         const token = Array.from(crypto.getRandomValues(new Uint8Array(32)),
           byte => byte.toString(16).padStart(2, '0')).join('')
-        session = { token, host: target, requested, opened: false, height: 360, fps: 1 }
+        session = { token, host: target, requested, direct: !!direct, opened: false, height: 360, fps: 1 }
         await persist()
       }
       if (closed) return
@@ -293,8 +316,11 @@
     return queue
   }
   let waiting, buffered = 0
-  function control(command) {
+  let focusEpoch = 0
+  function control(command, ack) {
     if (closed || !connected || state !== 'Online' || buffered >= 128) return Promise.resolve(false)
+    if (command.op === 'game' && ['down', 'tap'].includes(command.type)) focusEpoch++
+    const epoch = focusEpoch
     // Send control independently of snapshots. Fold movement while waiting
     // for an ACK, but never merge clicks, key transitions or clipboard edits.
     const move = command.op === 'game' && command.type === 'move'
@@ -324,12 +350,16 @@
     buffered++
     return waiting.done.then(results => {
       const answer = results?.[index]
-      if (answer?.focus && visible() && command.op === 'game' && ['tap','up'].includes(command.type)) keyboard(answer.focus)
+      if (epoch === focusEpoch && visible() && typeof answer?.focus === 'string') {
+        if (!answer.focus) window.WutKeyboard.hide()
+        else if (command.op === 'game' || window.WutKeyboard.target?.kind !== answer.focus) keyboard(answer.focus, answer.caret)
+      }
+      ack?.(answer?.caret)
       return command.op === 'copy' ? answer?.text : answer?.ok === true
     })
   }
-  const keyboard = (kind = 'text') => {
-    if (!closed && visible()) window.WutKeyboard.open({ kind, send: control, live: () => !closed && visible() })
+  const keyboard = (kind = 'text', caret) => {
+    if (!closed && visible()) window.WutKeyboard.open({ kind, caret, send: control, live: () => !closed && visible() })
   }
   const action = (op, args) => {
     waiting = undefined
@@ -351,6 +381,10 @@
     if (session) {
       // The pane may be removed synchronously by the parent.
       const body = JSON.stringify({ op: 'close', host: session.host, id, token: session.token })
+      if (session.direct) {
+        void window.WutDirect('session', JSON.parse(body)).catch(() => {})
+        return
+      }
       for (const origin of endpoints) fetch(origin + '/v1/session', {
         method: 'POST', keepalive: true, credentials: 'omit', redirect: 'error',
         headers: { 'Content-Type': 'application/json' }, body
@@ -358,7 +392,7 @@
     }
   }
   function visibilityChange() {
-    if (!visible()) window.WutKeyboard?.hide()
+    if (!visible()) { focusEpoch++; window.WutKeyboard?.hide() }
     else if (connected && session.fps > 1 && !streaming && !applying) void quality()
     if (connected) schedule(0)
   }

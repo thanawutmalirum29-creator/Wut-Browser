@@ -86,6 +86,11 @@ metadata = json.loads(Path('app/build/outputs/apk/debug/output-metadata.json').r
 print(int(metadata['elements'][0]['versionCode']) + 1)
 PY
 )
-bash ./gradlew --no-daemon --console=plain :app:assembleDebug -PwutNetworkFixtures=true -PwutVersionCode="$next_version"
+if [[ "${WUT_ANDROID_INPUTS:-}" == 1 ]]; then
+  python3 scripts/android_inputs.py install fixture-next
+else
+  bash ./gradlew --no-daemon --console=plain :app:assembleDebug -PwutNetworkFixtures=true -PwutVersionCode="$next_version"
+fi
 adb install -r app/build/outputs/apk/debug/app-debug.apk
+sha256sum app/build/outputs/apk/debug/app-debug.apk | cut -d" " -f1 > evidence/upgrade-candidate.sha256
 run_phase verify verifyUpgradeData

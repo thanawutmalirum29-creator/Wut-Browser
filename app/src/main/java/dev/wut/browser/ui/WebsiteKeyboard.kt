@@ -9,6 +9,8 @@ import android.view.inputmethod.InputMethodManager
 import android.webkit.WebView
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.*
@@ -20,6 +22,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.webkit.WebViewCompat
@@ -34,7 +39,7 @@ import org.json.JSONTokener
 // neither a native message handler nor a clipboard bridge.
 internal class WebsiteView(context: Context) : WebView(context) {
     var sharing = false
-    var above by mutableStateOf(false)
+    var preview by mutableStateOf<InputPreview?>(null)
         private set
     var kind by mutableStateOf("")
         private set
@@ -65,14 +70,14 @@ internal class WebsiteView(context: Context) : WebView(context) {
         if (event.actionMasked == MotionEvent.ACTION_DOWN) dismissKeys()
         val result = super.onTouchEvent(event)
         if (event.actionMasked == MotionEvent.ACTION_UP) {
-            above = event.rawY > rootView.height * 0.58f
             val ticket = generation
             postDelayed({
                 if (ticket == generation && isAttachedToWindow && hasWindowFocus()) {
                     evaluateJavascript("window.WutEditor?.kind()") { value ->
-                        if (generation == ticket) kind = value.trim('"').takeIf {
-                            it in setOf("text", "number", "pin", "password")
-                        }.orEmpty()
+                        if (generation == ticket) {
+                            kind = value.trim('"').takeIf { it in setOf("text", "number", "pin", "password") }.orEmpty()
+                            refreshPreview(ticket)
+                        }
                     }
                 }
             }, 60)
@@ -83,7 +88,29 @@ internal class WebsiteView(context: Context) : WebView(context) {
     fun dismissKeys() {
         generation++
         kind = ""
+        preview = null
         if (manual) systemKeyboard(false)
+    }
+
+    private fun refreshPreview(ticket: Int) {
+        if (ticket != generation || manual || kind.isEmpty() || !isShown || !hasWindowFocus()) return
+        if (kind == "password" || kind == "pin") {
+            preview = InputPreview.Masked
+            return
+        }
+        evaluateJavascript("window.WutEditor?.preview()") { value ->
+            if (ticket != generation || manual || !isShown || !hasWindowFocus()) return@evaluateJavascript
+            preview = runCatching {
+                val data = JSONObject(value)
+                if (data.optBoolean("masked")) InputPreview.Masked else {
+                    val text = data.getString("value")
+                    val start = data.getInt("start")
+                    val end = data.getInt("end")
+                    require(text.length <= 513 && start in 0..end && end in 0..text.length)
+                    InputPreview(text, start, end)
+                }
+            }.getOrNull()
+        }
     }
 
     fun systemKeyboard(enabled: Boolean) {
@@ -94,6 +121,7 @@ internal class WebsiteView(context: Context) : WebView(context) {
             if (isAttachedToWindow && ticket == generation) {
                 ime.restartInput(this)
                 if (manual && hasWindowFocus()) ime.showSoftInput(this, 0)
+                else refreshPreview(ticket)
             }
         }
     }
@@ -109,8 +137,16 @@ internal class WebsiteView(context: Context) : WebView(context) {
         }
         val copy = op == "copy" || op == "cutSelection"
         if (copy && (kind == "password" || kind == "pin")) return
-        val cmd = JSONObject().put("op", if (copy) "copy" else op).put(if (op == "key") "key" else "text", arg)
+        val action = when {
+            copy -> "copy"
+            op == "extend" -> "key"
+            else -> op
+        }
+        val cmd = JSONObject().put("op", action).put(if (action == "key") "key" else "text", arg)
+            .put("shift", op == "extend")
         evaluateJavascript("window.WutEditor?.edit($cmd)") { value ->
+            refreshPreview(ticket)
+            if (op == "key" && arg == "Enter") postDelayed({ refreshPreview(ticket) }, 200)
             if (copy && generation == ticket && hasWindowFocus() && isAttachedToWindow) {
                 val text = runCatching { JSONTokener(value).nextValue() as? String }.getOrNull()
                 if (!text.isNullOrEmpty() && runCatching {
@@ -118,6 +154,42 @@ internal class WebsiteView(context: Context) : WebView(context) {
                     }.isSuccess && op == "cutSelection") edit("cut", text)
             }
         }
+    }
+}
+
+internal data class InputPreview(val value: String, val start: Int, val end: Int) {
+    companion object { val Masked = InputPreview("••••••", 6, 6) }
+}
+
+@Composable
+private fun PreviewBar(preview: InputPreview?, th: Boolean) {
+    val scroll = rememberScrollState()
+    val accent = MaterialTheme.colorScheme.primary
+    val foreground = MaterialTheme.colorScheme.onPrimary
+    val content = buildAnnotatedString {
+        if (preview == null) append(if (th) "ไม่สามารถอ่านตัวอย่างข้อความได้" else "Input preview unavailable")
+        else {
+            val text = preview.value.replace('\r', '↵').replace('\n', '↵')
+            append(text.substring(0, preview.start))
+            withStyle(SpanStyle(background = accent, color = foreground)) {
+                append(text.substring(preview.start, preview.end))
+            }
+            withStyle(SpanStyle(color = accent)) { append('│') }
+            append(text.substring(preview.end))
+        }
+    }
+    val scope = rememberCoroutineScope()
+    Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.small) {
+        Text(content, maxLines = 1, softWrap = false, fontSize = 16.sp,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp).horizontalScroll(scroll),
+            onTextLayout = { result ->
+                val caret = preview?.end ?: 0
+                val x = result.getCursorRect(caret).right.toInt()
+                scope.launch {
+                    val width = scroll.viewportSize
+                    if (x !in scroll.value..(scroll.value + width - 10)) scroll.scrollTo((x - width * 3 / 4).coerceAtLeast(0))
+                }
+            })
     }
 }
 
@@ -141,19 +213,24 @@ internal fun WebsiteKeyboard(view: WebsiteView?, th: Boolean, modifier: Modifier
     }
     if (shown) return
     BackHandler { view.dismissKeys() }
-    WutKeyboardLayout(view, view.kind, th, modifier, view::edit, { view.systemKeyboard(true) }, view::dismissKeys)
+    WutKeyboardLayout(view, view.kind, th, modifier, view::edit, { view.systemKeyboard(true) }, view::dismissKeys, view.preview)
 }
 
 @Composable
 internal fun WutKeyboardLayout(
     owner: Any, kind: String, th: Boolean, modifier: Modifier,
     onEdit: (String, String) -> Unit, system: () -> Unit, hide: () -> Unit,
+    preview: InputPreview?,
 ) {
     val currentEdit by rememberUpdatedState(onEdit)
     fun edit(op: String, value: String = "") = currentEdit(op, value)
     var thai by remember { mutableStateOf(th) }
     var digits by remember(owner, kind) { mutableStateOf(kind in setOf("number", "pin")) }
     var shift by remember(owner) { mutableIntStateOf(0) }
+    fun arrow(key: String) {
+        edit(if (shift == 0) "key" else "extend", key)
+        if (shift == 1) shift = 0
+    }
     val keyHeight = with(LocalDensity.current) { (LocalWindowInfo.current.containerSize.height / 12).toDp().coerceIn(28.dp, 52.dp) }
     val rows = when {
         digits && shift != 0 -> listOf("~" + 96.toChar() + "|•√π÷×∆", "$€£¥^°={}\\", "[]<>*©®…")
@@ -176,13 +253,14 @@ internal fun WutKeyboardLayout(
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
         Surface(modifier, color = MaterialTheme.colorScheme.surfaceVariant, shadowElevation = 6.dp) {
             Column(Modifier.padding(3.dp)) {
+                PreviewBar(preview, th)
                 Row(Modifier.fillMaxWidth().height(keyHeight)) {
                     control(Icons.Default.ContentCopy, "Copy") { edit("copy") }
                     control(Icons.Default.ContentCut, "Cut") { edit("cutSelection") }
                     control(Icons.Default.ContentPaste, "Paste") { edit("paste") }
                     control(Icons.Default.SelectAll, "Select all") { edit("all") }
-                    control(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Left") { edit("key", "ArrowLeft") }
-                    control(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Right") { edit("key", "ArrowRight") }
+                    control(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Left") { arrow("ArrowLeft") }
+                    control(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Right") { arrow("ArrowRight") }
                     control(Icons.Default.Keyboard, "System keyboard") { system() }
                     control(Icons.Default.KeyboardHide, "Hide") { hide() }
                 }

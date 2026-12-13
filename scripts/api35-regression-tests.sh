@@ -5,6 +5,7 @@ repo_dir=$(cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$repo_dir"
 out=evidence/api35-regression
 mkdir -p "$out"
+if [[ "${WUT_ANDROID_INPUTS:-}" == 1 ]]; then cp app/build/build-inputs.json "$out/"; fi
 stage=initialization
 # Run49003827047 exhausted720s after two passing locale cases took509.236s.
 # This is the whole-suite execution budget; per-control waits and actions stay unchanged.
@@ -178,7 +179,11 @@ assert value['abi']=='x86_64', value['abi']
 PY
 
 stage=build-focused-fixtures
-bash ./gradlew --no-daemon --console=plain -PwutNetworkFixtures=true :app:assembleDebug :app:assembleDebugAndroidTest
+if [[ "${WUT_ANDROID_INPUTS:-}" == 1 ]]; then
+  python3 scripts/android_inputs.py install fixture
+else
+  bash ./gradlew --no-daemon --console=plain -PwutNetworkFixtures=true :app:assembleDebug :app:assembleDebugAndroidTest
+fi
 python3 scripts/verify-network-fixture-packaging.py app/build/outputs/apk/debug/app-debug.apk --expect-fixtures yes \
   --test-apk app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk > "$out/network-fixture-packaging.json"
 cp app/build/generated/networkFixtures/testAssets/network-fixtures/provenance.json "$out/network-fixture-pki.json"

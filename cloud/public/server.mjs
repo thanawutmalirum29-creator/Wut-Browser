@@ -5,13 +5,13 @@ import { WebSocketServer } from 'ws'
 import { hex } from './protocol.mjs'
 import { registry } from './registry.mjs'
 
-function exactOrigin(text) {
+export function exactOrigin(text) {
   if (!URL.canParse(text)) return false
   const url = new URL(text)
   return url.protocol === 'https:' && url.origin === text && !text.includes('*') && url.port !== '0'
 }
 
-function rateLimit(now) {
+export function rateLimit(now) {
   const clients = new Map()
   return {
     allow(address, lane) {
@@ -36,7 +36,7 @@ function rateLimit(now) {
   }
 }
 
-async function read(req) {
+export async function read(req) {
   const chunks = []
   let total = 0
   for await (const chunk of req.iterator({ destroyOnReturn: false })) {

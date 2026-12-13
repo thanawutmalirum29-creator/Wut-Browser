@@ -1,0 +1,16 @@
+{
+    admin off
+    persist_config off
+}
+{$WUT_DIRECT_ORIGIN} {
+    @tabs path /v1/direct/probe /v1/direct/pair /v1/hosts /v1/session
+    handle @tabs {
+        reverse_proxy unix//run/wut/direct.sock {
+            header_up -Forwarded
+            header_up Host {host}
+            header_up X-Forwarded-For {remote_host}
+            header_up X-Forwarded-Proto https
+        }
+    }
+    respond 404
+}

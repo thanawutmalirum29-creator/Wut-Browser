@@ -5,10 +5,7 @@ repo_dir=$(cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$repo_dir"
 read -r _ _ baseline_code _ code next_code < <(python3 scripts/android_versions.py)
 lane=${WUT_API37_LANE:-canonical}
-case "$lane" in
-  canonical|full-suite|profile-upgrade|published-source-migration|same-source-upgrade) ;;
-  *) echo "Unknown API 37 lane" >&2; exit 1 ;;
-esac
+selectors=$(python3 scripts/android_shards.py selectors "$lane")
 serial=$(adb get-serialno)
 [[ "$serial" == emulator-* ]]
 export ANDROID_SERIAL="$serial"
@@ -22,6 +19,7 @@ if [[ "$lane" != canonical ]]; then
 fi
 out=evidence
 mkdir -p "$out"
+if [[ "${WUT_ANDROID_INPUTS:-}" == 1 ]]; then cp app/build/build-inputs.json "$out/"; fi
 stage=initialization
 metrics_pid=
 suite_started=0
@@ -195,7 +193,11 @@ if [[ "$lane" == profile-upgrade ]]; then
   exit 0
 fi
 stage=build-code${code}-with-fixtures
-bash ./gradlew --no-daemon --console=plain -PwutNetworkFixtures=true :app:assembleDebug :app:assembleDebugAndroidTest
+if [[ "${WUT_ANDROID_INPUTS:-}" == 1 ]]; then
+  python3 scripts/android_inputs.py install fixture
+else
+  bash ./gradlew --no-daemon --console=plain -PwutNetworkFixtures=true :app:assembleDebug :app:assembleDebugAndroidTest
+fi
 python3 scripts/verify-network-fixture-packaging.py app/build/outputs/apk/debug/app-debug.apk --expect-fixtures yes \
   --test-apk app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk > "$out/network-fixture-packaging.json"
 cp app/build/generated/networkFixtures/testAssets/network-fixtures/provenance.json "$out/network-fixture-pki.json"
@@ -245,7 +247,9 @@ metrics_pid=$!
 stage=full-suite
 suite_started=1
 runner_status=0
-timeout 1200s adb shell am instrument -w -r -e wutUploadFixture true -e wutRequireProfileOperations true \
+selection=()
+if [[ -n "$selectors" ]]; then selection=(-e class "$selectors"); fi
+timeout 1200s adb shell am instrument -w -r "${selection[@]}" -e wutUploadFixture true -e wutRequireProfileOperations true \
   dev.wut.browser.test/androidx.test.runner.AndroidJUnitRunner > "$out/instrumentation-raw.txt" 2>&1 || runner_status=$?
 cat "$out/instrumentation-raw.txt"
 parser_status=0
@@ -254,6 +258,12 @@ collect_suite
 if [[ "$runner_status" != 0 ]]; then exit "$runner_status"; fi
 if [[ "$parser_status" != 0 ]]; then exit "$parser_status"; fi
 
+if [[ -n "$selectors" ]]; then
+  stage=validate-selected-inventory
+  python3 scripts/android_shards.py check "$lane"
+  stage=complete
+  exit 0
+fi
 stage=validate-full-suite
 python3 - "$out" "$lane" <<'PY'
 import importlib.util, json, re, sys

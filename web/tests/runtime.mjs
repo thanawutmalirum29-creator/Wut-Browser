@@ -12,7 +12,7 @@ const output=resolve(process.env.WUT_RUNTIME_EVIDENCE||join(root,'test-results/r
 await mkdir(output,{recursive:true});
 const report={schema:1,started:new Date().toISOString(),scope:'Wut-owned sample, real Workers/WASM and product UI in headless desktop engines; no physical iOS/Safari, public games, APK execution or total-RAM claim.',engines:[],status:'running'};
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
-const inputPaths=['src/runtime/local-saves.ts','src/storage/index.ts','src/storage/codec.ts','src/storage/types.ts','src/storage/opfs-worker.ts','src/runtime/main.ts','src/runtime/session.ts','src/runtime/renderer.ts','src/runtime/style.css','runtime/index.html','runtime-source/orbit-core.wat','runtime-source/LICENSE','public/runtime/orbit-worker.js','public/runtime/orbit-core.wasm','public/runtime/orbit-core.json','scripts/build-owned-wasm.mjs','scripts/build-shell.mjs','public/sw-source.js','public/_headers','vite.config.ts','tests/runtime.mjs','tests/helpers/png-pixel.mjs','dist/shell-manifest.json'];
+const inputPaths=['src/local-performance.ts','src/runtime/adaptive.ts','src/runtime/local-saves.ts','src/storage/index.ts','src/storage/codec.ts','src/storage/types.ts','src/storage/opfs-worker.ts','src/runtime/main.ts','src/runtime/session.ts','src/runtime/renderer.ts','src/runtime/style.css','runtime/index.html','runtime-source/orbit-core.wat','runtime-source/LICENSE','public/runtime/orbit-worker.js','public/runtime/orbit-core.wasm','public/runtime/orbit-core.json','scripts/build-owned-wasm.mjs','scripts/build-shell.mjs','public/sw-source.js','public/_headers','vite.config.ts','tests/runtime.mjs','tests/helpers/png-pixel.mjs','dist/shell-manifest.json'];
 const inputHashes=async()=>Object.fromEntries(await Promise.all(inputPaths.map(async path=>[path,hash(await readFile(join(root,path)))])));
 report.inputs=await inputHashes();
 const raceOnly=process.env.WUT_RUNTIME_DIALOG_ONLY==='1';
@@ -246,6 +246,18 @@ try{
    await page.locator('.strip button').first().click();const renderer=page.locator('.game .renderer').first();await renderer.selectOption('webgl2');
    await wait(async()=>['webgl2','canvas2d'].includes(await renderer.inputValue()),'renderer result');result.webgl2=await renderer.inputValue()==='webgl2'?'rendered':'unavailable';
     if(result.webgl2==='rendered'){result.webgl2='context-created-pixels-pending';result.webgl2Context=await page.locator('.game canvas').first().evaluate(canvas=>canvas.getContext('webgl2').getContextAttributes());const path=join(output,`${name}-webgl2.png`),pixels=await page.locator('.game canvas').first().screenshot({path});result.webgl2Pixels=screenshotPixel(pixels,first.x,first.y);check(result.webgl2Pixels.rgba[1]>150&&result.webgl2Pixels.rgba[3]===255,'actual composited WebGL2 orb screenshot pixels');result.screenshots.push(path);result.webgl2='rendered';}
+   if (result.webgl2 === 'rendered') {
+     const beforeSize = await page.locator('.game canvas').first().boundingBox();
+     for (const [mode, side] of [['ultra', 144], ['original', 512]]) {
+       await page.selectOption('#performance', mode);
+       await page.waitForFunction(side => {
+         const gl = document.querySelector('.game canvas').getContext('webgl2');
+         const viewport = gl.getParameter(gl.VIEWPORT);
+         return gl.drawingBufferWidth === side && gl.drawingBufferHeight === side && viewport[2] === side && viewport[3] === side;
+       }, side);
+       equal(await page.locator('.game canvas').first().boundingBox(), beforeSize, 'WebGL buffer limits preserve board geometry');
+     }
+   }
    equal((await saveOf(page,0,`${name}-renderer-change`)).score,1,'renderer choice preserves worker state');
     const keyboardCanvas=page.locator('.game canvas').first(),cursor=page.locator('.game .pointer-cursor').first();await keyboardCanvas.focus();
     const cursorStart=await cursor.evaluate(node=>parseFloat(node.style.left));await keyboardCanvas.press('ArrowRight');

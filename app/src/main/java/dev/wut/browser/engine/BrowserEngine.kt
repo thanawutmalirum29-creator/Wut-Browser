@@ -5,6 +5,10 @@ import android.app.Activity
 import dev.wut.browser.ui.WebsiteView
 import dev.wut.browser.ui.ReceiverView
 import dev.wut.browser.core.CloudTarget
+import dev.wut.browser.core.LocalQuality
+import dev.wut.browser.core.QualityScope
+import dev.wut.browser.core.localQuality
+import dev.wut.browser.performance.LocalPageQuality
 import org.json.JSONObject
 import android.app.AlertDialog
 import android.graphics.Bitmap
@@ -145,7 +149,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     val multiProfileSupported = supports(WebViewFeature.MULTI_PROFILE)
     internal val cloudDirectory by lazy { CloudDirectory(activity.applicationContext) }
     internal val cloudSupported get() = multiProfileSupported && supports(WebViewFeature.WEB_MESSAGE_LISTENER) &&
-        networkReady && settings.network.mode == NetworkMode.SYSTEM && cloudDirectory.origins.isNotEmpty()
+        networkReady && settings.network.mode == NetworkMode.SYSTEM
     private val cloudRestarts = mutableMapOf<String, Int>()
     private val pendingCloudNavigation = mutableSetOf<String>()
     val muteSupported = supports(WebViewFeature.MUTE_AUDIO)
@@ -156,6 +160,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             "\n;window.WutEditor.install()"
     }
     internal fun selectedWebsite(): WebsiteView? = views[selectedId] as? WebsiteView
+    internal fun selectedReceiver(): ReceiverView? = views[selectedId] as? ReceiverView
 
     private val views = linkedMapOf<String, WebView>()
     private val popupOpeners = mutableStateMapOf<String, String>()
@@ -188,6 +193,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     private var stopObservingNetwork: (() -> Unit)? = null
     private var safeBrowsingStarted = false
     private var networkApplicationGeneration = 0L
+    private val pageQuality = mutableStateMapOf<String, LocalPageQuality>()
     private val knownCookieManagers = mutableMapOf<String, CookieManager>()
     private val checkpointBusy = AtomicBoolean(false)
     private var lastDurableCheckpointAt = 0L
@@ -198,7 +204,9 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     private val saveRunnable = Runnable { persistNow() }
     private val adaptiveManager = AdaptivePerformanceManager(activity.applicationContext) { state ->
         if (!disposed) {
+            val pressureChanged = adaptiveState.pressure != state.pressure
             adaptiveState = state
+            if (pressureChanged) refreshLocalQuality()
             applyAdaptivePolicy(state)
         }
     }
@@ -793,13 +801,52 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     fun canGoBack(id: String) = isPopup(id) || views[id] is ReceiverView || views[id]?.canGoBack() == true
     fun canGoForward(id: String) = views[id] is ReceiverView || views[id]?.canGoForward() == true
 
+    fun qualityFor(record: BrowserTab): LocalQuality? =
+        record.localQuality(profiles.firstOrNull { it.id == record.profileId }, settings)
+
+    fun supportsQuality(id: String) = pageQuality[id]?.optedIn
+
+    fun updateLocalQuality(id: String, scope: QualityScope, value: LocalQuality?) {
+        if (!usable()) return
+        val record = tab(id) ?: return
+        if (record.profileId in profileOperationStates || qualityFor(record) == null) return
+        val index = profiles.indexOfFirst { it.id == record.profileId }
+        when (scope) {
+            QualityScope.DEFAULT -> settings = settings.copy(localDefault = value ?: LocalQuality())
+            QualityScope.TAB -> update(id) { it.copy(localOverride = value) }
+            QualityScope.SITE -> {
+                val origin = UrlPolicy.origin(record.url) ?: return
+                val profile = profiles[index]
+                val sites = profile.siteQuality.toMutableMap()
+                if (value == null) sites.remove(origin)
+                else sites[origin] = value
+                profiles[index] = profile.copy(siteQuality = sites)
+            }
+        }
+        refreshLocalQuality()
+        persistSoon()
+    }
+
+    private fun refreshLocalQuality() = views.forEach { (id, view) -> applyLocalQuality(id, view) }
+
+    private fun applyLocalQuality(id: String, view: WebView) {
+        if (view !is WebsiteView) return
+        val record = tab(id) ?: return
+        val q = qualityFor(record)
+        val hidden = !foreground || id !in visibleIds
+        if (muteSupported) WebViewCompat.setAudioMuted(view, record.muted || hidden && q?.muteBackground == true)
+        if (q == null || record.progress != 100 || record.error != null ||
+            UrlPolicy.origin(record.url) != view.url?.let(UrlPolicy::origin)) return
+        pageQuality[id]?.request(view, q.resolve(adaptiveState.pressure, hidden, record.keepAlive))
+    }
+
     fun toggleMute(id: String): Boolean {
         if (!usable()) return false
         if (!muteSupported) { message("Per-tab audio mute is unavailable in this WebView. / WebView นี้ไม่รองรับการปิดเสียงรายแท็บ"); return false }
         val view = webView(id) ?: return false
         val muted = !(tab(id)?.muted ?: false)
-        WebViewCompat.setAudioMuted(view, muted)
         update(id) { it.copy(muted = muted) }
+        if (view is WebsiteView) applyLocalQuality(id, view) else WebViewCompat.setAudioMuted(view, muted)
         persistSoon()
         return true
     }
@@ -874,7 +921,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         forgetPendingTab(id)
         destroyView(id, saveState = false)
         store.deleteWebViewState(id)
-        update(id) { it.copy(profileId = profileId, openerTabId = null, state = TabLifecycle.Unloaded, error = null, progress = 0) }
+        update(id) { it.copy(profileId = profileId, openerTabId = null, localOverride = null, state = TabLifecycle.Unloaded, error = null, progress = 0) }
         checkpointTab(id, requestLoad = id in visibleIds)
         return true
     }
@@ -888,6 +935,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             return
         }
         val profile = profiles.first { it.id == profileId }
+        profiles[profiles.indexOf(profile)] = profile.copy(siteQuality = emptyMap())
         val operation = ProfileOperation(profileId, profile.name, ProfileOperationKind.CLEAR,
             affectedTabIds = tabs.filter { it.profileId == profileId }.map { it.id })
         putProfileOperation(operation)
@@ -898,7 +946,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
                 forgetPendingTab(id)
                 destroyView(id, saveState = false, stopCloud = true)
                 store.deleteWebViewState(id)
-                update(id) { it.copy(state = TabLifecycle.Unloaded, progress = 0, error = null) }
+                update(id) { it.copy(state = TabLifecycle.Unloaded, progress = 0, error = null, localOverride = null) }
                 deferredTabs[id] = "Profile clearing is pending. Loading is blocked until completion is saved. / รอการล้างข้อมูลโปรไฟล์และบันทึกผล จึงยังโหลดไม่ได้"
             }
         }
@@ -1110,6 +1158,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     }
     fun onStop() {
         foreground = false
+        refreshLocalQuality()
         views.values.filterIsInstance<ReceiverView>().forEach { it.setPaneVisible(false) }
         respondToTabWarning(false)
         adaptiveManager.stop()
@@ -1401,6 +1450,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
 
         override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
             if (views[id] !== view) return
+            pageQuality.remove(id)?.reset()
             (view as? WebsiteView)?.dismissKeys()
             val canonical = canonicalMainUrl(url)
             // A delayed initial about:blank callback must not replace an armed HTTPS attempt.
@@ -1422,6 +1472,9 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             (view as? WebsiteView)?.loaded(editor)
             clearMatchingMainFrame(id, url)
             update(id) { it.copy(url = url ?: it.url, progress = 100) }
+            pageQuality.remove(id)?.reset()
+            pageQuality[id] = LocalPageQuality()
+            applyLocalQuality(id, view)
             saveWebState(id, view)
             persistSoon()
         }
@@ -1492,6 +1545,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         }
         override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
             if (views[id] !== view) return true
+            pageQuality.remove(id)?.reset()
             cancelRestore(id)
             policySuspendedIds.remove(id)
             if (customViewTabId == id) { customViewTabId = null; host?.onHideCustomView() }
@@ -1599,6 +1653,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             val record = tab(id) ?: return@forEach
             if (record.state == TabLifecycle.Disconnected) return@forEach
             if (view is ReceiverView) view.setPaneVisible(foreground && id in visibleIds)
+            else applyLocalQuality(id, view)
             if (foreground && id in visibleIds) {
                 if (record.state != TabLifecycle.Active) view.onResume()
                 policySuspendedIds.remove(id)
@@ -1811,6 +1866,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     }
 
     private fun destroyView(id: String, saveState: Boolean, stopCloud: Boolean = false) {
+        pageQuality.remove(id)?.reset()
         pendingCloudNavigation.remove(id)
         val wasRestoring = id in restoringTabIds
         cancelRestore(id)

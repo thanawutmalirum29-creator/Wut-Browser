@@ -13,40 +13,78 @@ from xml.etree import ElementTree as ET
 from cloud_evidence import hashes, require, validate_cloud, validate_report
 from desktop_evidence import validate_cloud_host
 from gaming_evidence import context as gaming_context
+from merge_evidence import REPO, api, Evidence
+from android_versions import GROUPS, UPGRADES
+from android_shards import compare, verify_inputs, verify_bundle, reparse
+from cloud_evidence import workloads
 
 spec = importlib.util.spec_from_file_location("gate", "scripts/verify-release-evidence.py")
 gate = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(gate)
 
 
-def root(name, marker):
-    found = list((Path("reports") / f"{name}-{os.environ['GITHUB_RUN_ATTEMPT']}").rglob(marker))
-    require(len(found) == 1, f"Missing or ambiguous {marker}")
-    return found[0].parent
+def component(evidence, sha, tree, reports, group, *, endurance=False, qualify=False):
+    folders = {}
+
+    def fetch(job, name, marker=None):
+        origin = evidence.for_job(job)
+        origin.require_jobs([job], check_image=True)
+        folder = reports / name
+        item = origin.download(name, folder)
+        if marker:
+            found = list(folder.rglob(marker))
+            require(len(found) == 1, f"Missing or ambiguous {marker}")
+            folder = found[0].parent
+        folders[name] = folder
+        return origin, item, folder
+
+    if group == "cloud":
+        evidence.for_job("cloud-play").require_jobs(["cloud-play"], check_image=True)
+        for count, minutes in workloads(endurance):
+            job = f"cloud-endurance-{minutes}" if minutes else f"cloud-smoke-{count}"
+            fetch(job, f"cloud-streams-{count}-{minutes}")
+        host, _, directory = fetch("cloud-host", "cloud-host", "cloud.xml")
+        host.require_steps("cloud-host", ["Public Gateway, owner recovery and impaired network",
+                                          "Verify relay-only video on loopback", "Build and restart the container host",
+                                          "Check Cloud Host evidence"])
+        return ({"cloudPlay": validate_cloud(reports, sha, Path.cwd(), endurance),
+                 "cloudHost": validate_cloud_host(directory, sha, tree)}, folders)
+
+    require(group == "android", "Unknown group")
+    build, archive, directory = fetch("build", "android-inputs")
+    build.require_steps("build", ["Build and verify", "Prepare immutable device inputs", "Upload device inputs"])
+    bundle = verify_bundle(directory, archive, sha, tree, evidence.run["id"], build.attempt)
+    _, _, units = fetch("build", "build-reports-and-debug-apk")
+    gate.validate_units(units, Path.cwd())
+    _, _, full = fetch("device-tests", "android-device-test-evidence", "android-tests.json")
+    _, _, older = fetch("device-tests-api35-regression", "android-api35-regression-evidence", "regression.json")
+    for name, folder in (("canonical", full), ("api35-regression", older)):
+        verify_inputs(folder, name, bundle)
+        reparse(folder)
+    canonical = gate.validate_evidence(full, sha, Path.cwd())
+    api35 = gate.validate_api35_regression(older, sha, Path.cwd())
+    result = {"fullSuite": canonical["fullSuite"], "api35Regression": api35["summary"]}
+    roots = {}
+    if qualify:
+        for lane in (*GROUPS, *UPGRADES):
+            _, _, roots[lane] = fetch("device-api37-" + lane, "shadow-" + lane, "device-run.json")
+        result["shadowComparison"] = compare(sha, roots, full, bundle)
+    return result, dict(roots, canonical=full, **{"api35-regression": older})
 
 
-def compare_shards(source, canonical):
-    # The four isolated devices use fresh, independently signed debug builds.
-    # Never feed these paths into the canonical release evidence verifier.
-    roots = {lane: root("shadow-" + lane, "device-run.json") for lane in gate.SHARDS}
-    devices = {lane: gate.validate_device(directory, source, lane) for lane, directory in roots.items()}
-    reference = gate.validate_device(canonical, source, "canonical")
-    for lane, device in devices.items():
-        require(device["systemImageMetadataSha256"] == reference["systemImageMetadataSha256"],
-                f"Different SDK image for {lane}")
-        if lane != "profile-upgrade":
-            gate.candidate_hashes(roots[lane])
-    full = roots["full-suite"]
-    ordinary, actual, _ = gate.validate_full(full, Path.cwd())
-    require(actual == gate.cases(canonical / "android-tests.xml"), "Shadow and canonical test inventory/results differ")
-    gate.validate_gaming(full, actual, lane="full-suite")
-    gate.validate_adaptive(full, actual, lane="full-suite")
-    gate.validate_profiles(full, actual, source, Path.cwd(), upgrade_root=roots["profile-upgrade"])
-    migration = roots["published-source-migration"]
-    gate.validate_migration(migration, source, gate.candidate_hashes(migration))
-    gate.validate_same_source(roots["same-source-upgrade"])
-    return {"fullSuite": ordinary, "devices": devices, "canonicalDevice": reference,
-            "releaseEvidence": False}
+def timings(roots, comparison):
+    rows = {}
+    for lane, directory in roots.items():
+        device = gate.read_json(directory / ("regression.json" if lane == "api35-regression" else "device-run.json"))
+        rows[lane] = (device["finishedEpochMs"] - device["startedEpochMs"]) / 1000
+    with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+        print("### Android device phases\n\nLane | Measured seconds\n---|---:", file=out)
+        for name, seconds in rows.items():
+            print(f"{name} | {seconds:.3f}", file=out)
+        if comparison:
+            print("\nAll isolated cases matched. Canonical evidence remains required.", file=out)
+        print("\nThese times exclude setup and queueing. Use the completed jobs API for runner minutes.", file=out)
+    return rows
 
 
 def negative_controls(full, sha):
@@ -118,18 +156,45 @@ def verify():
     sha = os.environ["GITHUB_SHA"]
     head, tree = subprocess.check_output(["git", "rev-parse", "HEAD", "HEAD^{tree}"], text=True).splitlines()
     require(head == sha and os.environ["ENDURANCE"] in {"true", "false"}, "Invalid source or endurance selection")
-    full = root("android-device-test-evidence", "android-tests.json")
-    older = root("android-api35-regression-evidence", "regression.json")
-    canonical = gate.validate_evidence(full, sha, Path.cwd())
-    api35 = gate.validate_api35_regression(older, sha, Path.cwd())
-    cloud = validate_cloud("reports", sha, Path.cwd(), os.environ["ENDURANCE"] == "true")
-    result = {"source": sha, "tree": tree, "runId": int(os.environ["GITHUB_RUN_ID"]),
-              "attempt": int(os.environ["GITHUB_RUN_ATTEMPT"]), "cloudPlay": cloud,
-              "cloudHost": validate_cloud_host(root("cloud-host", "cloud.xml"), sha),
-              "fullSuite": canonical["fullSuite"], "api35Regression": api35["summary"]}
-    result["negativeControls"] = negative_controls(full, sha)
-    if os.environ.get("QUALIFY_SHARDS") == "true":
-        result["shadowComparison"] = compare_shards(sha, full)
+    qualify = os.environ.get("QUALIFY_SHARDS") == "true"
+    from impact import validate
+    run_id = int(os.environ["GITHUB_RUN_ID"])
+    run = api(f"actions/runs/{run_id}")
+    require(run["id"] == run_id and run["repository"]["full_name"] == REPO
+            and run["run_attempt"] == int(os.environ["GITHUB_RUN_ATTEMPT"])
+            and run["path"] == ".github/workflows/ci.yml", "Unexpected CI run")
+    evidence = Evidence(run)
+    event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
+    plan = evidence.for_job("evidence")
+    plan.download("source", Path("decision"))
+    data = gate.read_json(Path("decision/source.json"))
+    require(data["run"] == run_id and data["attempt"] == plan.attempt and data["commit"] == head
+            and data["tree"] == tree and data["mode"] in ("test", "incremental")
+            and data["workflow"] == "ci" and data["platform"] is None, "Invalid aggregate decision")
+    evidence.downloaded.clear()
+    result = {"source": sha, "tree": tree, "runId": run_id, "attempt": evidence.attempt,
+              "reused": data.get("reused", {})}
+    for group in ("android", "cloud"):
+        pinned = result["reused"].get(group)
+        directory = Path("reports") / group
+        if pinned:
+            require(run["event"] == "pull_request" and data["mode"] == "incremental" and
+                    data["environment"]["ImageVersion"] == os.environ["ImageVersion"] and
+                    os.environ["ENDURANCE"] == "false", "PR reuse outside its environment")
+            _, (value, roots) = validate(event, data, group, directory, pinned,
+                                         qualify=group == "android" and qualify)
+        else:
+            value, roots = component(evidence, sha, tree, directory, group,
+                                     endurance=os.environ["ENDURANCE"] == "true", qualify=qualify)
+        result.update(value)
+        if group == "android":
+            full = roots["canonical"]
+            result["deviceSeconds"] = timings(roots, qualify)
+        status = "REUSED" if pinned else "TESTED"
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+            print(f"\n**{group} · {status}** · source " + (pinned["source"] if pinned else head), file=out)
+    result["negativeControls"] = negative_controls(full, result["reused"].get("cloud", {}).get("source", sha))
+    result["artifacts"] = evidence.downloaded
     Path("verified.json").write_text(json.dumps(result, indent=2) + "\n")
 
 

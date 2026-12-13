@@ -1,0 +1,150 @@
+{
+  "status": "passed",
+  "started": "2026-12-13T15:29:25.228Z",
+  "build": "4e9c6c0ca5bb029d6f421ef9",
+  "benchmarkSha256": "b7406702d7c8b1cc58abe925236790f7342087bd6c571b47f71be50a6c6696cc",
+  "browser": "151.0.7922.34",
+  "platform": "linux",
+  "viewport": {
+    "width": 1280,
+    "height": 960
+  },
+  "scope": "Wut Orbit Catch, one active Canvas2D board. No external game or physical device.",
+  "unsupported": {
+    "gpuTime": null,
+    "energy": null,
+    "thermal": null
+  },
+  "observations": [
+    {
+      "mode": "original",
+      "elapsedMs": 4014.091799,
+      "cpuMs": 2770,
+      "rssKiB": 393028,
+      "drawCalls": 223,
+      "pixels": 58458112,
+      "drawIntervalMs": 18.15990990990991,
+      "inputs": 20,
+      "inputLatencyMs": 2.130000000016298,
+      "encodedBytes": 0,
+      "requests": 0
+    },
+    {
+      "mode": "ultra",
+      "elapsedMs": 4006.281542999999,
+      "cpuMs": 639.9999999999997,
+      "rssKiB": 386464,
+      "drawCalls": 21,
+      "pixels": 435456,
+      "drawIntervalMs": 198.925,
+      "inputs": 20,
+      "inputLatencyMs": 2.4,
+      "encodedBytes": 0,
+      "requests": 0
+    },
+    {
+      "mode": "ultra",
+      "elapsedMs": 4010.7386670000014,
+      "cpuMs": 739.9999999999998,
+      "rssKiB": 381028,
+      "drawCalls": 20,
+      "pixels": 414720,
+      "drawIntervalMs": 202.17368421052876,
+      "inputs": 20,
+      "inputLatencyMs": 1.6200000000186265,
+      "encodedBytes": 0,
+      "requests": 0
+    },
+    {
+      "mode": "original",
+      "elapsedMs": 4015.6586370000005,
+      "cpuMs": 2159.999999999999,
+      "rssKiB": 390844,
+      "drawCalls": 171,
+      "pixels": 44826624,
+      "drawIntervalMs": 23.417058823528865,
+      "inputs": 20,
+      "inputLatencyMs": 1.7349999999860302,
+      "encodedBytes": 0,
+      "requests": 0
+    },
+    {
+      "mode": "original",
+      "elapsedMs": 4009.9517780000024,
+      "cpuMs": 2210,
+      "rssKiB": 392924,
+      "drawCalls": 217,
+      "pixels": 56885248,
+      "drawIntervalMs": 18.515277777776916,
+      "inputs": 20,
+      "inputLatencyMs": 3,
+      "encodedBytes": 0,
+      "requests": 0
+    },
+    {
+      "mode": "ultra",
+      "elapsedMs": 4004.042202000004,
+      "cpuMs": 890.0000000000013,
+      "rssKiB": 392340,
+      "drawCalls": 20,
+      "pixels": 414720,
+      "drawIntervalMs": 200.79999999999754,
+      "inputs": 20,
+      "inputLatencyMs": 1.2549999999813735,
+      "encodedBytes": 0,
+      "requests": 0
+    },
+    {
+      "mode": "ultra",
+      "elapsedMs": 4003.8712159999995,
+      "cpuMs": 659.9999999999999,
+      "rssKiB": 388224,
+      "drawCalls": 20,
+      "pixels": 414720,
+      "drawIntervalMs": 200.81578947368422,
+      "inputs": 20,
+      "inputLatencyMs": 1.894999999983702,
+      "encodedBytes": 0,
+      "requests": 0
+    },
+    {
+      "mode": "original",
+      "elapsedMs": 4070.1768220000013,
+      "cpuMs": 2129.9999999999995,
+      "rssKiB": 406200,
+      "drawCalls": 193,
+      "pixels": 50593792,
+      "drawIntervalMs": 21.13333333333382,
+      "inputs": 20,
+      "inputLatencyMs": 2.369999999983702,
+      "encodedBytes": 0,
+      "requests": 0
+    }
+  ],
+  "summary": {
+    "original": {
+      "elapsedMs": 4027.469759000001,
+      "cpuMs": 2317.4999999999995,
+      "rssKiB": 395749,
+      "drawCalls": 201,
+      "pixels": 52690944,
+      "drawIntervalMs": 20.30639496113738,
+      "inputs": 20,
+      "inputLatencyMs": 2.3087499999965075,
+      "encodedBytes": 0,
+      "requests": 0
+    },
+    "ultra": {
+      "elapsedMs": 4006.233407000001,
+      "cpuMs": 732.5000000000002,
+      "rssKiB": 387014,
+      "drawCalls": 20.25,
+      "pixels": 419904,
+      "drawIntervalMs": 200.67861842105265,
+      "inputs": 20,
+      "inputLatencyMs": 1.7924999999959255,
+      "encodedBytes": 0,
+      "requests": 0
+    }
+  }
+}

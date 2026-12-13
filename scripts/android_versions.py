@@ -14,5 +14,19 @@ SEQUENCE = [
 SHARDS = dict(zip(("full-suite", "profile-upgrade", "published-source-migration", "same-source-upgrade"),
                   SEQUENCE, strict=True))
 
+# Keep each clause together. Weights are TestRunner durations from PR 17.
+GROUPS = {
+    "browser-cloud": ("BrowserDeviceTest", "CloudPlayerDeviceTest", "AndroidHostDeviceTest",
+                      "UnifiedCloudDeviceTest", "SessionStoreDeviceTest", "UpgradeDeviceTest",
+                      "ProfileUpgradeDeviceTest", "OfficialGameSmokeDeviceTest"),
+    "isolation": ("IndependentSessionDeviceTest", "ProfileOperationDeviceTest"),
+    "localization": ("LocalizationDeviceTest",),
+    "network-profiles": ("NetworkDeviceTest", "ProfileLocalizationDeviceTest"),
+    "controls": ("AdaptiveDeviceTest", "GamingControlsDeviceTest"),
+}
+UPGRADES = tuple(name for name in SHARDS if name != "full-suite")
+SHARDS.update({name: f"{name}-code{CODE}" for name in GROUPS})
+
+
 if __name__ == "__main__":
     print(BASELINE_SOURCE, BASELINE_VERSION, BASELINE_CODE, VERSION, CODE, NEXT_CODE)

@@ -17,7 +17,7 @@ function initialize(store) {
   if (enabled === '1' && !fs.existsSync(path.join(directory, 'intent.json'))) store.set(true)
   const network = JSON.parse(fs.readFileSync(path.join(__dirname, '../network.json'), 'utf8'))
   console.log('Wut Cloud Host', JSON.stringify({
-    enabled: !!store.intent(), configured: !!(network.gateway || network.backup)
+    enabled: !!store.intent(), configured: !!(process.env.WUT_DIRECT_ORIGIN || network.gateway || network.backup)
   }))
 }
 
@@ -42,6 +42,12 @@ function health(ready) {
 }
 
 switch (process.argv[2]) {
+  case 'code':
+  case 'revoke':
+    process.umask(0o077)
+    import('../public/direct-cli.mjs').then(({ administer }) => administer(state(directory), process.argv[2]))
+      .catch(() => { console.error('Direct host unavailable'); process.exitCode = 1 })
+    break
   case 'run':
     process.umask(0o077)
     startDaemon(directory, { container: true, initialize })

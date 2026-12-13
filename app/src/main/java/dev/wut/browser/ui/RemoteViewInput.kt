@@ -61,6 +61,18 @@ internal class RemoteViewInput(private val view: WebView, private val current: (
             }
             else -> result.put("ok", false)
         }
+        if (result.optBoolean("ok") && (c.optString("op") != "game" || result.has("focus"))) {
+            val caret = runCatching { JSONObject(evaluate("window.WutEditor?.preview(undefined,true)")) }.getOrNull()
+            if (caret?.optBoolean("masked") == true) result.put("caret", JSONObject().put("masked", true))
+            else if (caret != null) {
+                val length = caret.optInt("length", -1)
+                val start = caret.optInt("start", -1)
+                val end = caret.optInt("end", -1)
+                if (start in 0..end && end in 0..length && length <= 4096) {
+                    result.put("caret", JSONObject().put("length", length).put("start", start).put("end", end))
+                }
+            }
+        }
         return result
     }
 }

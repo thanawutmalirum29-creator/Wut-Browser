@@ -53,6 +53,7 @@ class MainActivity : ComponentActivity(), BrowserHost {
     var gaming by mutableStateOf(false)
     var fullscreenPicker by mutableStateOf(false); private set
     var fullscreenTabs by mutableStateOf(false); private set
+    var floatingTabs by mutableStateOf(false); private set
     var newTabRequested by mutableStateOf(false)
     var closeRequested by mutableStateOf<String?>(null)
     var customView by mutableStateOf<View?>(null); private set
@@ -90,6 +91,7 @@ class MainActivity : ComponentActivity(), BrowserHost {
         enableEdgeToEdge()
         gaming = savedInstanceState?.getBoolean("wutGaming", false) ?: false
         fullscreenTabs = savedInstanceState?.getBoolean("wutFullscreenTabs", false) ?: false
+        floatingTabs = savedInstanceState?.getBoolean("wutFloatingTabs", false) ?: false
         engine = BrowserEngine(this, SessionStore(this))
         engine.host = this
         diagnostics = DiagnosticsSampler(this)
@@ -107,6 +109,7 @@ class MainActivity : ComponentActivity(), BrowserHost {
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putBoolean("wutGaming", gaming)
         outState.putBoolean("wutFullscreenTabs", fullscreenTabs)
+        outState.putBoolean("wutFloatingTabs", floatingTabs)
         super.onSaveInstanceState(outState)
     }
 
@@ -176,6 +179,7 @@ class MainActivity : ComponentActivity(), BrowserHost {
         require(mode != FullscreenMode.ASK)
         fullscreenPicker = false
         fullscreenTabs = mode == FullscreenMode.WITH_TABS
+        floatingTabs = mode == FullscreenMode.FLOATING
         if (remember) engine.updateSettings(engine.settings.copy(fullscreenMode = mode))
         if (customView == null) gaming = true
         applyWindowPreferences()
@@ -209,7 +213,7 @@ class MainActivity : ComponentActivity(), BrowserHost {
 
     fun switchTab(direction: Int) {
         val all = engine.tabs
-        if (all.isEmpty()) return
+        if (all.size < 2) return
         val index = all.indexOfFirst { it.id == engine.selectedId }.coerceAtLeast(0)
         engine.selectTab(all[Math.floorMod(index + direction, all.size)].id)
     }

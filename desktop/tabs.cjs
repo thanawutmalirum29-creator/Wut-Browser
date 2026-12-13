@@ -2,6 +2,7 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const {randomUUID} = require('node:crypto')
+const {manageQuality, preference} = require('./local-quality.cjs')
 
 const uuid = id => typeof id === 'string' && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(id)
 const validLauncher = id => id === 'main' || uuid(id)
@@ -12,12 +13,13 @@ function site(value) {
   return url.href
 }
 
-// Store only identifiers and the last committed location. Chromium exclusively
+// Store identifiers, local preferences and the last committed location. Chromium exclusively
 // manages the cookies, history and other site data of each permanent partition.
 class TabStore {
   constructor(directory) {
     this.file = path.join(directory, 'desktop-tabs.json')
     this.rows = new Map()
+    this.quality = new Map()
     if (!fs.existsSync(this.file)) return
     const data = JSON.parse(fs.readFileSync(this.file, 'utf8'))
     if (data.version !== 1 || !Array.isArray(data.tabs)) throw Error('Unsupported tab store')
@@ -36,6 +38,14 @@ class TabStore {
       sessions.add(session)
       this.rows.set(id, {id, profileId, sessionId:session, launcherId, url:site(url), title:title.slice(0,160)})
     }
+    if (Array.isArray(data.quality)) for (const entry of data.quality) {
+      if (!Array.isArray(entry) || typeof entry[0] !== 'string') continue
+      const [key, value] = entry
+      if (key === 'defaults' || (key.startsWith('tab/') && this.rows.has(key.slice(4))) ||
+          (key.startsWith('site/') && key.length <= 512 && validLauncher(key.split('/')[1]))) {
+        try { this.quality.set(key, preference(value)) } catch { /* Ignore a corrupt preference, retain the tab. */ }
+      }
+    }
     if (migrated) this.save()
   }
   create(id, url, launcherId = 'main') {
@@ -48,13 +58,14 @@ class TabStore {
   }
   save() {
     const temp = this.file + '.tmp'
-    fs.writeFileSync(temp, JSON.stringify({version:1, tabs:[...this.rows.values()]}), {mode:0o600, flush:true})
+    fs.writeFileSync(temp, JSON.stringify({version:1, tabs:[...this.rows.values()], quality:[...this.quality]}), {mode:0o600, flush:true})
     fs.renameSync(temp, this.file)
   }
 }
 
-function applyBounds(view, box, window) {
-  if (box === null) return view.setVisible(false)
+function applyBounds(view, box, window, frame) {
+  const hide = () => { frame?.setVisible(false); view.setVisible(false) }
+  if (box === null) return hide()
   if (!['x','y','width','height'].every(k => Number.isFinite(box[k]))) throw Error('Invalid bounds')
   const zoom = window.webContents.getZoomFactor()
   const {width, height} = window.getContentBounds()
@@ -62,8 +73,16 @@ function applyBounds(view, box, window) {
   const y = Math.max(0, Math.round(box.y * zoom))
   const w = Math.min(width - x, Math.round(box.width * zoom))
   const h = Math.min(height - y, Math.round(box.height * zoom))
-  if (w <= 0 || h <= 0) return view.setVisible(false)
-  view.setBounds({x, y, width:w, height:h})
+  if (w <= 0 || h <= 0) return hide()
+  // Clip the native child at the keyboard edge. The game's own surface,
+  // viewport, pointer transform and document stay at the same dimensions.
+  if (frame) {
+    const clip = Number.isFinite(box.clip) ? Math.min(h, Math.round(box.clip * zoom) - y) : h
+    if (clip <= 0) return hide()
+    frame.setBounds({x, y, width:w, height:clip})
+    frame.setVisible(true)
+  }
+  view.setBounds({x:frame ? 0 : x, y:frame ? 0 : y, width:w, height:h})
   view.setVisible(true)
 }
 
@@ -72,7 +91,7 @@ function applyBounds(view, box, window) {
 const selection = `(() => {
   let el = document.activeElement
   while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement
-  if (el?.type === 'password') return ''
+  if (el?.type === 'password' || /(?:^| )(?:one-time-code|current-password|new-password|cc-\\S+)(?: |$)/i.test(el?.autocomplete)) return ''
   const text = el?.selectionStart == null ? getSelection().toString()
     : el.value.substring(el.selectionStart, el.selectionEnd)
   return text.length <= 32768 ? text : ''
@@ -97,9 +116,54 @@ async function control(wc, cmd) {
 }
 
 function createTabs(window, directory) {
-  const { WebContentsView, session } = require('electron')
+  const { WebContentsView, View, session } = require('electron')
   const store = new TabStore(directory)
   const live = new Map()
+  const quality = manageQuality(store, live)
+  // Isolated-world script, callable only by the packaged main frame. Never
+  // evaluate code from a website or relay the value over the network.
+  const preview = fs.readFileSync(path.join(__dirname, 'app-ui/network/editor.js'), 'utf8') +
+    '\n;window.WutEditor.preview()'
+  let ball, presentation, ballReady = false
+  function showBall(box) {
+    presentation = box
+    if (!box) return ball?.setVisible(false)
+    if (![box.x, box.y, box.index].every(Number.isFinite) || !Number.isSafeInteger(box.index) ||
+        box.index < 1 || box.index > 99999) throw Error('Invalid switcher bounds')
+    if (!ball) {
+      // The shell's DOM cannot paint above native views. Keep one 44 DIP
+      // sibling with no website, filesystem, or shell IPC access.
+      ball = new WebContentsView({webPreferences: {
+        sandbox:true, contextIsolation:true, nodeIntegration:false, webSecurity:true,
+        preload:path.join(__dirname, 'preload.cjs'), additionalArguments:['--wut-switcher']
+      }})
+      ball.setVisible(false)
+      ball.setBackgroundColor('#00000000')
+      window.contentView.addChildView(ball)
+      const wc = ball.webContents
+      wc.on('will-navigate', e => e.preventDefault())
+      wc.setWindowOpenHandler(() => ({action:'deny'}))
+      wc.ipc.on('wut:gesture', (event, type, x, y) => {
+        if (event.senderFrame !== wc.mainFrame || !ball.getVisible() || window.isDestroyed() ||
+            !['down','move','up','cancel'].includes(type) || !Number.isFinite(x) || !Number.isFinite(y)) return
+        window.webContents.send('wut:gesture', type, x, y)
+      })
+      wc.ipc.on('wut:ready', event => {
+        if (event.senderFrame !== wc.mainFrame || window.isDestroyed()) return
+        ballReady = true
+        if (presentation) wc.send('wut:index', presentation.index)
+      })
+      void wc.loadURL('about:blank')
+    }
+    const zoom = window.webContents.getZoomFactor()
+    const {width, height} = window.getContentBounds()
+    const size = Math.round(44 * zoom)
+    ball.setBounds({ x:Math.max(0, Math.min(width - size, Math.round(box.x * zoom))),
+      y:Math.max(0, Math.min(height - size, Math.round(box.y * zoom))), width:size, height:size })
+    ball.setBorderRadius(Math.floor(size / 2))
+    ball.setVisible(true)
+    if (ballReady) ball.webContents.send('wut:index', box.index)
+  }
   function state(tab) {
     const history = tab.view.webContents.navigationHistory
     return {...tab.row, status:tab.status, canGoBack:history.canGoBack(), canGoForward:history.canGoForward()}
@@ -129,13 +193,18 @@ function createTabs(window, directory) {
       preload:path.join(__dirname, 'local-preload.cjs')
     }})
     const wc = view.webContents
-    const tab = {row, view, status:'loading', failures:0}
+    const frame = new View()
+    const tab = {row, view, frame, status:'loading', failures:0}
     live.set(row.id, tab)
     view.setVisible(false)
-    window.contentView.addChildView(view)
+    quality.attach(tab)
+    frame.addChildView(view)
+    window.contentView.addChildView(frame)
+    if (ball) window.contentView.addChildView(ball)
     wc.ipc.on('wut:field', (event, kind) => {
       if (event.senderFrame !== wc.mainFrame || !view.getVisible() || live.get(row.id) !== tab ||
           !['', 'number', 'text', 'password', 'pin'].includes(kind) || window.isDestroyed()) return
+      tab.editor = !!kind
       window.webContents.send('wut:keyboard', row.id, kind)
     })
     wc.setWindowOpenHandler(() => ({action:'deny'}))
@@ -151,16 +220,25 @@ function createTabs(window, directory) {
       try { url = site(wc.getURL()) } catch { return }
       const title = (wc.getTitle() || new URL(url).hostname).slice(0,160)
       if (row.url === url && row.title === title) return
+      const changedSite = new URL(row.url).origin !== new URL(url).origin
       Object.assign(row, {url, title})
+      // Switch per-origin media and mute settings as soon as a new page commits.
+      if (changedSite) quality.apply(tab)
       store.save()
       notify(tab)
     }
     wc.on('did-navigate', update)
     wc.on('did-navigate-in-page', update)
     wc.on('page-title-updated', update)
-    wc.on('did-start-loading', () => notify(tab, 'loading'))
+    wc.on('did-start-loading', () => {
+      tab.editor = false
+      notify(tab, 'loading')
+    })
     wc.on('did-finish-load', () => {
+      if (live.get(row.id) !== tab) return
       update()
+      tab.readyForHints = true
+      quality.apply(tab)
       notify(tab, 'online')
       clearTimeout(tab.stable)
       tab.stable = setTimeout(() => { tab.failures = 0 }, 60000)
@@ -210,23 +288,34 @@ function createTabs(window, directory) {
     const tab = live.get(id)
     if (!tab) return
     live.delete(id)
+    quality.schedule()
     stopTimers(tab)
-    window.contentView.removeChildView(tab.view)
+    window.contentView.removeChildView(tab.frame)
     const wc = tab.view.webContents
+    wc.session.webRequest.onBeforeSendHeaders(null)
     wc.session.flushStorageData()
     wc.close({waitForBeforeUnload:false})
   }
   window.on('close', () => {
+    if (ball) {
+      window.contentView.removeChildView(ball)
+      ball.webContents.close({waitForBeforeUnload:false})
+    }
     for (const id of live.keys()) detach(id)
   })
   window.webContents.on('did-start-navigation', (_event, _url, _inPlace, main) => {
-    if (main) for (const tab of live.values()) tab.view.setVisible(false)
+    if (main) for (const tab of live.values()) { tab.view.setVisible(false); quality.apply(tab) }
   })
   return {
     load:() => [...store.rows.values()].map(row => state(materialize(row))),
     create:(id, url, launcherId) => state(materialize(store.create(id, url, launcherId))),
     navigate:(id, url) => open(get(id), url),
-    bounds:(id, box) => applyBounds(get(id).view, box, window),
+    quality:(id, edit) => quality.settings(get(id), edit),
+    bounds:(id, box) => {
+      const tab = get(id)
+      applyBounds(tab.view, box, window, tab.frame)
+      quality.apply(tab)
+    },
     back:id => get(id).view.webContents.navigationHistory.goBack(),
     forward:id => get(id).view.webContents.navigationHistory.goForward(),
     reload(id) {
@@ -235,12 +324,29 @@ function createTabs(window, directory) {
       clearTimeout(tab.retry)
       tab.view.webContents.reload()
     },
-    control:(id, cmd) => control(get(id).view.webContents, cmd),
+    floating:showBall,
+    control:async (id, cmd) => {
+      const tab = live.get(id)
+      if (!tab?.view.getVisible()) return {ok:false}
+      const wc = tab.view.webContents
+      if (cmd?.op === 'preview') {
+        if (!tab.editor) return {ok:false}
+        const data = await wc.executeJavaScriptInIsolatedWorld(1004, [{ code:preview }])
+        return tab.view.getVisible() && tab.editor ? {ok:true, preview:data} : {ok:false}
+      }
+      return control(wc, cmd)
+    },
     close(id) {
       const row = store.rows.get(id)
       if (!row) return
+      const previous = store.quality.get('tab/' + id)
       store.rows.delete(id)
-      try { store.save() } catch (error) { store.rows.set(id, row); throw error }
+      store.quality.delete('tab/' + id)
+      try { store.save() } catch (error) {
+        store.rows.set(id, row)
+        if (previous) store.quality.set('tab/' + id, previous)
+        throw error
+      }
       detach(id)
     }
   }

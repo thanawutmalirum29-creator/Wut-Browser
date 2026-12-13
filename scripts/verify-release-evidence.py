@@ -113,7 +113,9 @@ def source_cases(source_root):
         package = re.search(r"^package\s+([\w.]+)", source, re.M)
         klass = re.search(r"\bclass\s+(\w+)", source)
         methods = re.findall(r"@Test\s+fun\s+(\w+)\s*\(", source)
-        require(package is not None and klass is not None, f"Cannot inventory Android test source: {path}")
+        require(package and klass and methods and len(methods) == source.count("@Test") and
+                len(methods) == len(set(methods)) and klass[1] == path.stem,
+                f"Cannot inventory Android test source: {path}")
         expected.update((f"{package[1]}.{klass[1]}", method) for method in methods)
     require(expected, "No Android test source inventory")
     return expected
@@ -402,8 +404,7 @@ def main():
     verify_run(run, "ci", args.source_sha, run["event"])
     endurance = require_endurance(args.channel, run)
     evidence = main_evidence = Evidence(run)
-    evidence.require_jobs(["evidence"])
-    receipt = evidence.receipt(args.download_dir / "main")
+    receipt = evidence.for_job("evidence").receipt(args.download_dir / "main")
     require(receipt["commit"] == args.source_sha and receipt["tree"] == git("rev-parse", "HEAD^{tree}")
             and receipt["workflow"] == "ci", "Wrong main receipt")
     tested = args.source_sha
@@ -428,38 +429,69 @@ def main():
 
 
 def validate_run(evidence, tested, root, endurance, channel):
-    run, attempt, download = evidence.run, evidence.attempt, evidence.download
+    from android_shards import verify_bundle, verify_inputs, compare, reparse
+    from android_versions import GROUPS, UPGRADES
+    run, attempt = evidence.run, evidence.attempt
     source_root = Path.cwd()
-    required = ["build", "device-tests", "device-tests-api35-regression", "cloud-play", "cloud-host", "verify-complete-evidence"]
-    required.extend(f"cloud-endurance-{m}" if m else f"cloud-smoke-{n}" for n, m in workloads(endurance))
-    evidence.require_jobs(required, check_image=run["event"] == "pull_request")
-    download("build-reports-and-debug-apk", root / "build")
+    tree = git("rev-parse", "HEAD^{tree}")
+
+    def job(name):
+        origin = evidence.for_job(name)
+        origin.require_jobs([name], check_image=run["event"] == "pull_request")
+        return origin
+
+    aggregate = job("verify-complete-evidence")
+    aggregate.download("ci-verification", root / "verified")
+    verification = read_json(root / "verified" / "verified.json")
+    build = job("build")
+    build.require_steps("build", ["Prepare immutable device inputs", "Upload device inputs"])
+    item = build.download("android-inputs", root / "inputs")
+    bundle = verify_bundle(root / "inputs", item, tested, tree, run["id"], build.attempt)
+    import shutil
+    shutil.rmtree(root / "inputs")
+    build.download("build-reports-and-debug-apk", root / "build")
     validate_units(root / "build", source_root)
-    artifact = download("android-device-test-evidence", root / "canonical")
+    artifact = job("device-tests").download("android-device-test-evidence", root / "canonical")
     roots = [path.parent for path in (root / "canonical").rglob("android-tests.json")]
     require(len(roots) == 1, "Full controlled-suite artifact is absent or ambiguous (migration-only is insufficient)")
     result = validate_evidence(roots[0], tested, source_root)
-    regression_artifact = download("android-api35-regression-evidence", root / "api35")
+    verify_inputs(roots[0], "canonical", bundle)
+    reparse(roots[0])
+    older = job("device-tests-api35-regression")
+    regression_artifact = older.download("android-api35-regression-evidence", root / "api35")
     regression_roots = [path.parent for path in (root / "api35").rglob("regression.json")]
     require(len(regression_roots) == 1, "API35 regression artifact is absent or ambiguous")
+    verify_inputs(regression_roots[0], "api35-regression", bundle)
+    reparse(regression_roots[0])
     result["api35Regression"] = validate_api35_regression(regression_roots[0], tested, source_root)
     result["api35Regression"].update(artifactId=regression_artifact["id"], artifactDigest=regression_artifact.get("digest"))
+    if "shadowComparison" in verification:
+        lanes = {}
+        for lane in (*GROUPS, *UPGRADES):
+            directory = root / "shards" / lane
+            job("device-api37-" + lane).download("shadow-" + lane, directory)
+            paths = list(directory.rglob("device-run.json"))
+            require(len(paths) == 1, "Missing or ambiguous raw device lane")
+            lanes[lane] = paths[0].parent
+        require(compare(tested, lanes, roots[0], bundle) == verification["shadowComparison"],
+                "Qualification no longer matches raw evidence")
+    job("cloud-play")
     for count, minutes in workloads(endurance):
         name = f"cloud-streams-{count}-{minutes}"
-        download(name, root / "cloud" / name)
+        job(f"cloud-endurance-{minutes}" if minutes else f"cloud-smoke-{count}").download(name, root / "cloud" / name)
     result["cloudPlay"] = validate_cloud(root / "cloud", tested, source_root, endurance)
-    evidence.require_steps("cloud-host", ["Public Gateway, owner recovery and impaired network",
-                                           "Verify relay-only video on loopback", "Build and restart the container host",
-                                           "Check Cloud Host evidence"])
-    download("cloud-host", root / "cloud-host")
+    host = job("cloud-host")
+    host.require_steps("cloud-host", ["Public Gateway, owner recovery and impaired network",
+                                      "Verify relay-only video on loopback", "Build and restart the container host",
+                                      "Check Cloud Host evidence"])
+    host.download("cloud-host", root / "cloud-host")
     result["cloudHost"] = validate_cloud_host(root / "cloud-host", tested)
+    actual = {k: v for k, v in evidence.downloaded.items() if not k.startswith(("source-", "ci-verification-"))}
+    require(verification.get("artifacts") == actual, "Aggregate artifact identity changed")
     result["releaseChannel"] = channel
     result["cloudEndurance"] = "verified" if endurance else "not_run"
-    download("ci-verification", root / "verified")
-    verification = read_json(root / "verified" / "verified.json")
-    tree = git("rev-parse", "HEAD^{tree}")
     require(verification.get("source") == tested and verification.get("tree") == tree
-            and verification.get("runId") == int(run['id']) and verification.get("attempt") == attempt
+            and verification.get("runId") == int(run['id']) and verification.get("attempt") == aggregate.attempt
             and verification.get("cloudPlay") == result["cloudPlay"]
             and verification.get("cloudHost") == result["cloudHost"]
             and verification.get("fullSuite") == result["fullSuite"]

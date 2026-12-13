@@ -95,8 +95,12 @@ PY
 
 stage=build-code${code}
 source_manifest "$out/source-before-seed.json"
-bash ./gradlew --no-daemon --console=plain -PwutVersionCode="$code" -PwutVersionName="$version" \
+if [[ "${WUT_ANDROID_INPUTS:-}" == 1 ]]; then
+  python3 scripts/android_inputs.py install plain
+else
+  bash ./gradlew --no-daemon --console=plain -PwutVersionCode="$code" -PwutVersionName="$version" \
   :app:assembleDebug :app:assembleDebugAndroidTest
+fi
 baseline_apk=app/build/outputs/apk/debug/app-debug.apk
 test_apk=app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 cp app/build/outputs/apk/debug/output-metadata.json "$out/baseline-output-metadata.json"
@@ -190,7 +194,11 @@ before = json.loads((out / 'source-before-seed.json').read_text())
 after = json.loads((out / 'source-before-update.json').read_text())
 assert before['sourceSha256'] == after['sourceSha256'], 'Source changed between seed and candidate builds'
 PY
-bash ./gradlew --no-daemon --console=plain -PwutVersionCode="$next_code" -PwutVersionName="$version" :app:assembleDebug
+if [[ "${WUT_ANDROID_INPUTS:-}" == 1 ]]; then
+  python3 scripts/android_inputs.py install plain-next
+else
+  bash ./gradlew --no-daemon --console=plain -PwutVersionCode="$next_code" -PwutVersionName="$version" :app:assembleDebug
+fi
 cp app/build/outputs/apk/debug/output-metadata.json "$out/candidate-output-metadata.json"
 candidate_sha=$(sha256sum "$baseline_apk" | awk '{print $1}')
 python3 scripts/verify-network-fixture-packaging.py "$baseline_apk" --expect-fixtures no \

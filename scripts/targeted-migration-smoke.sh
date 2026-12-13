@@ -5,7 +5,11 @@ adb shell getprop ro.build.fingerprint > evidence/device-fingerprint.txt
 adb shell dumpsys webviewupdate > evidence/webview-provider.txt
 adb shell dumpsys meminfo > evidence/device-memory-before.txt
 adb logcat -c
-bash ./gradlew --no-daemon --console=plain -PwutNetworkFixtures=true :app:assembleDebug :app:assembleDebugAndroidTest || exit $?
+if [[ "${WUT_ANDROID_INPUTS:-}" == 1 ]]; then
+  python3 scripts/android_inputs.py install fixture || exit $?
+else
+  bash ./gradlew --no-daemon --console=plain -PwutNetworkFixtures=true :app:assembleDebug :app:assembleDebugAndroidTest || exit $?
+fi
 cp app/build/outputs/apk/debug/app-debug.apk app/build/source-migration-input/app-debug.apk
 cp app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk app/build/source-migration-input/app-debug-androidTest.apk
 cp app/build/outputs/apk/debug/output-metadata.json app/build/source-migration-input/output-metadata.json

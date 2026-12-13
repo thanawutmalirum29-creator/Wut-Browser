@@ -59,8 +59,8 @@ def validate_node(xml, patterns):
     return len(cases)
 
 
-def validate_cloud_host(folder, tested):
-    check((folder / "source.txt").read_text().splitlines() == [tested, git("rev-parse", "HEAD^{tree}"), "v24.24.0"],
+def validate_cloud_host(folder, tested, tested_tree=None):
+    check((folder / "source.txt").read_text().splitlines() == [tested, tested_tree or git("rev-parse", "HEAD^{tree}"), "v24.24.0"],
           "Wrong Cloud Host sources or Node version")
     tests = validate_node(folder / "cloud.xml", CLOUD_FILES)
     image = (folder / "image.txt").read_text().strip()
@@ -144,7 +144,7 @@ def record(platform):
     (folder / "results.json").write_text(json.dumps({"source": source, "checks": result}, indent=2))
 
 
-def verify_desktop(evidence, tested, platform, env, folder, *, full=True):
+def verify_desktop(evidence, tested, platform, env, folder, *, full=True, tested_tree=None):
     validate_environment(platform, env)
     steps = ["Build Desktop packages", "Launch and verify both installers", "Validate Desktop results"]
     if full:
@@ -156,7 +156,7 @@ def verify_desktop(evidence, tested, platform, env, folder, *, full=True):
     source = data["source"]
     check(source["run"] == evidence.run["id"] and source["attempt"] == evidence.attempt and
           source["repository"] == REPO and source["commit"] == tested and source["workflow"] == "ci" and
-          source["tree"] == git("rev-parse", "HEAD^{tree}") and source["platform"] == platform and
+          source["tree"] == (tested_tree or git("rev-parse", "HEAD^{tree}")) and source["platform"] == platform and
           source["environment"] == env and source["inputs"] == inputs("ci", platform) and
           source["mode"] == ("test" if full else "reuse"), "Wrong Desktop provenance")
     check(data["checks"] == report(folder, platform, full), "Desktop package or raw results changed")

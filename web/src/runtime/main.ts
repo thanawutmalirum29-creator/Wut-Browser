@@ -1,10 +1,11 @@
 import './style.css';
+import { bindQuality, parseQuality, presetOptions, presets, qualityFields, resolveQuality, type LocalQuality } from '../local-performance';
 import { OwnedOrbitSession, isOrbitSave } from './session';
 import type { OrbitFrame, OrbitSave } from './session';
 import { createOwnedRenderer } from './renderer';
 import type { OwnedRenderer, RendererKind } from './renderer';
 import { OwnedLocalSaves, type LocalSaveTarget } from './local-saves';
-import { createOwnedPresentationPolicy, readOwnedDeviceHints, type PresentationMode, type PresentationSnapshot } from './adaptive';
+import { createOwnedPresentationPolicy, readOwnedDeviceHints, type PresentationSnapshot } from './adaptive';
 
 const th = new URLSearchParams(location.search).get('lang') === 'th';
 const copy = (en: string, thai: string) => th ? thai : en;
@@ -43,8 +44,7 @@ root.innerHTML = `
       <label class="quality" title="${quality}">
         ${icon('M3 18a10 10 0 1 1 18 0M12 15l5-6M4 18h16')}
         <select id="performance" aria-label="${quality}">
-          <option value="auto">${copy('Auto','อัตโนมัติ')}</option><option value="battery">Battery · 15</option>
-          <option value="balanced">Balanced · 30</option><option value="performance">Performance · 60</option>
+          ${presetOptions(copy)}
         </select>
       </label>
       <button id="about-game" aria-label="${info}" title="${info}" aria-haspopup="dialog">
@@ -76,7 +76,16 @@ root.innerHTML = `
     <p>${copy('Tap the orb, or focus the board and use the arrow keys and Space. Each tab keeps its game when you switch views. Pause stops movement. You can still aim and tap.', 'แตะลูกบอล หรือเลือกสนามแล้วใช้ปุ่มลูกศรกับ Space สลับแท็บได้โดยเกมเดิมยังเปิดอยู่ ปุ่มพักหยุดการเคลื่อนที่แต่ยังเล็งและแตะได้')}</p>
     <p>${copy('Only the included Wut sample runs here. Each game has its own Worker and WebAssembly instance. External site cookies are shared. APKs and external game code are unsupported.', 'เล่นได้เฉพาะเกมตัวอย่างของ Wut แต่ละเกมใช้ Worker และ WebAssembly แยกกัน คุกกี้ของเว็บภายนอกยังใช้ร่วมกัน ไม่รองรับ APK หรือโค้ดเกมอื่น')}</p>
     <p class="notice">${copy('Save before leaving. Your browser or OS may suspend the page or clear local files. Export a separate backup.', 'บันทึกก่อนออกจากเกม เบราว์เซอร์หรือระบบอาจพักหน้าเกมหรือล้างข้อมูลในเครื่อง ควรส่งออกเซฟสำรองไว้ด้วย')}</p>
-    <h3>${quality}</h3>
+    <h3>${copy('Local performance','ประสิทธิภาพในเครื่อง')}</h3>
+    <div class="quality-fields">
+      <label>${copy('Apply to','ใช้กับ')}<select id="local-scope">
+        <option value="all">${copy('Default','ค่าเริ่มต้น')}</option>
+        <option value="tab">${copy('Selected game','เกมที่เลือก')}</option>
+      </select></label>
+      ${qualityFields(copy)}
+      <button type="button" id="local-inherit">${copy('Use default','ใช้ค่าเริ่มต้น')}</button>
+    </div>
+    <p>${copy('Orbit draws at most 512 × 512. Limits apply before drawing. Hidden games keep running without drawing. GPU time, RAM and thermal status are unavailable.','Orbit วาดสูงสุด 512 × 512 พิกเซล จำกัดขนาดก่อนวาด เกมที่ซ่อนอยู่ทำงานต่อโดยหยุดวาด ไม่รองรับการอ่านเวลา GPU, RAM และความร้อน')}</p>
     <p id="budget-detail" class="metrics"></p><div id="game-detail" class="metrics"></div>
     <form method="dialog"><button>${copy('Close','ปิด')}</button></form>
   </dialog>
@@ -156,15 +165,22 @@ let lastBudgetPaint = -Infinity, lastBudgetTarget: number | null = null;
 function renderBudget(state: Readonly<PresentationSnapshot>, now: number, force = false) {
   if (!force && state.target === lastBudgetTarget && now - lastBudgetPaint < 1000) return;
   lastBudgetPaint = now; lastBudgetTarget = state.target;
+  const value = currentQuality();
+  const limit = resolveQuality(value, state.autoTarget);
+  const target = limit.fps || '∞';
+  document.body.classList.toggle('less-effects', limit.reduceEffects);
+  if (about.open) updateDetails();
   const measured = (value: number | null) => value === null ? copy('not measured','ยังไม่ได้วัด') : `${value.toFixed(1)} ms`;
-  const details = `${copy('Owned sample drawing target','เป้าหมายการวาดเกมตัวอย่าง')}: ${state.target}/s · ${copy('Live instances','เกมที่เปิดอยู่')}: ${state.liveInstances} · ${copy('rAF gap p90','ช่วงห่าง rAF p90')}: ${measured(state.measured.rafGapP90Ms)} · ${copy('Drawing calls p90','เวลาคำสั่งวาด p90')}: ${measured(state.measured.drawDurationP90Ms)}. ${copy('Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS.','เวลาที่วัดเป็น callback และคำสั่งวาดแบบ synchronous ของหน้านี้ ไม่ใช่เวลา GPU หรือ FPS เกม')}`;
+  const details = `${copy('Owned sample drawing target','เป้าหมายการวาดเกมตัวอย่าง')}: ${target}/s · ${copy('Live instances','เกมที่เปิดอยู่')}: ${state.liveInstances} · ${copy('rAF gap p90','ช่วงห่าง rAF p90')}: ${measured(state.measured.rafGapP90Ms)} · ${copy('Drawing calls p90','เวลาคำสั่งวาด p90')}: ${measured(state.measured.drawDurationP90Ms)}. ${copy('Timing measures this page’s callbacks and synchronous drawing calls, not GPU time or game FPS.','เวลาที่วัดเป็น callback และคำสั่งวาดแบบ synchronous ของหน้านี้ ไม่ใช่เวลา GPU หรือ FPS เกม')}`;
   budgetStatus.firstElementChild!.textContent = details;
   if (about.open) about.querySelector('#budget-detail')!.textContent = details;
-  budgetStatus.dataset.mode = state.mode; budgetStatus.dataset.target = String(state.target);
+  budgetStatus.dataset.mode = value.preset; budgetStatus.dataset.target = String(target);
   budgetStatus.dataset.instances = String(state.liveInstances); budgetStatus.dataset.reason = state.reason;
 }
 const fileInput = root.querySelector<HTMLInputElement>('#save-file')!;
-type Game = { id: string; number: number; session: OwnedOrbitSession; element: HTMLElement; tab: HTMLButtonElement; canvas: HTMLCanvasElement; surface: HTMLElement; cursor: HTMLElement; resize: ResizeObserver; renderer: OwnedRenderer | null; frame: OrbitFrame | null; status: HTMLElement; score: HTMLElement; pointer: { x: number; y: number }; running: boolean; renderProblem: string | null; dirty: boolean; localTarget: LocalSaveTarget | null };
+type Game = {
+  quality?: LocalQuality; nextDraw: number; draws: number; measuredSince: number; observedFps?: number;
+  id: string; number: number; session: OwnedOrbitSession; element: HTMLElement; tab: HTMLButtonElement; canvas: HTMLCanvasElement; surface: HTMLElement; cursor: HTMLElement; resize: ResizeObserver; renderer: OwnedRenderer | null; frame: OrbitFrame | null; status: HTMLElement; score: HTMLElement; pointer: { x: number; y: number }; running: boolean; renderProblem: string | null; dirty: boolean; localTarget: LocalSaveTarget | null };
 const games: Game[] = [];
 const localSaves = new OwnedLocalSaves();
 let selected: string | null = null, nextNumber = 1;
@@ -177,15 +193,73 @@ const announce = (en: string, thai: string) => {
   globalStatus.classList.add('shown');
   toastTimer = setTimeout(() => globalStatus.classList.remove('shown'), 5000);
 };
-root.querySelector<HTMLButtonElement>('#about-game')!.onclick = () => {
-  about.querySelector('#budget-detail')!.textContent = budgetStatus.textContent;
+const defaultsKey = 'wut.orbit.quality.v1';
+let defaults = presets.auto;
+try { defaults = parseQuality(JSON.parse(localStorage.getItem(defaultsKey) ?? 'null')) ?? defaults; }
+catch { /* Private or unavailable storage keeps in-memory settings. */ }
+const scope = about.querySelector<HTMLSelectElement>('#local-scope')!;
+const inherit = about.querySelector<HTMLButtonElement>('#local-inherit')!;
+function selectedGame() { return games.find(game => game.id === selected); }
+function currentQuality() { return selectedGame()?.quality ?? defaults; }
+const showQuality = bindQuality(about, performanceSelect, value => {
+  const game = selectedGame();
+  if (scope.value === 'tab' && game) game.quality = value;
+  else {
+    defaults = value;
+    try { localStorage.setItem(defaultsKey, JSON.stringify(value)); }
+    catch { announce('This preference lasts until exit.', 'ใช้ค่านี้ได้จนกว่าจะออกเท่านั้น'); }
+  }
+  if (value.preset === 'custom' && !about.open) about.showModal();
+  applyQuality();
+});
+inherit.onclick = () => {
+  const game = selectedGame();
+  if (game) delete game.quality;
+  scope.value = 'all';
+  applyQuality();
+};
+scope.onchange = () => {
+  showQuality(scope.value === 'tab' ? currentQuality() : defaults);
+  inherit.hidden = !selectedGame()?.quality;
+};
+function applyQuality() {
+  const now = performance.now();
+  const game = selectedGame();
+  scope.disabled = !game;
+  if (!game) scope.value = 'all';
+  inherit.hidden = !game?.quality;
+  showQuality(scope.value === 'tab' ? currentQuality() : defaults);
+  // Collect native timing even under manual settings. Only Auto fields use these observations.
+  const state = presentation.choose('auto', games.length);
+  for (const item of games) {
+    item.dirty = true;
+    item.nextDraw = 0;
+    item.measuredSince = now;
+    item.draws = 0;
+    item.observedFps = undefined;
+  }
+  renderBudget(state, now, true);
+}
+function updateDetails() {
   about.querySelector('#game-detail')!.replaceChildren(...games.map(game => {
     const row = document.createElement('p');
-    row.textContent = `Orbit ${game.number} · ${game.status.textContent}`;
+    const target = resolveQuality(game.quality ?? defaults, presentation.getTarget());
+    const rate = game.element.hidden ? copy('hidden','ซ่อน') : game.observedFps == null
+      ? copy('measuring','กำลังวัด') : game.observedFps.toFixed(1) + copy(' draws/s',' ครั้ง/วินาที');
+    const requested = `${target.size ? target.size + 'p' : copy('Native', 'ดั้งเดิม')} · ${target.fps || '∞'} FPS`;
+    row.textContent = `Orbit ${game.number} · ${copy('Requested', 'ค่าที่ขอ')} ${requested} · ${copy('Buffer', 'บัฟเฟอร์')} ${game.canvas.width} × ${game.canvas.height} · ${rate} · ${game.status.textContent}`;
     return row;
   }));
+}
+root.querySelector<HTMLButtonElement>('#about-game')!.onclick = () => {
+  about.querySelector('#budget-detail')!.textContent = budgetStatus.textContent;
+  updateDetails();
   about.showModal();
 };
+about.addEventListener('close', () => {
+  scope.value = selectedGame()?.quality ? 'tab' : 'all';
+  showQuality(currentQuality());
+});
 strip.addEventListener('keydown', event => {
   const index = games.findIndex(game => game.tab === event.target);
   if (index < 0) return;
@@ -215,7 +289,8 @@ const paintView = () => {
     if (active) game.tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
   grid.querySelector('.empty')?.toggleAttribute('hidden', games.length > 0);
-  renderBudget(presentation.choose(performanceSelect.value as PresentationMode, games.length), performance.now(), true);
+  scope.value = selectedGame()?.quality ? 'tab' : 'all';
+  applyQuality();
 };
 function renderPointer(game: Game) {
   game.cursor.style.left = `${game.pointer.x * 100}%`; game.cursor.style.top = `${game.pointer.y * 100}%`;
@@ -298,7 +373,7 @@ async function addGame(save?: OrbitSave) {
     const box = entries[0]?.contentRect; if (!box || box.width <= 0 || box.height <= 0) return;
     const side = Math.floor(Math.min(box.width, box.height)); surface.style.width = `${side}px`; surface.style.height = `${side}px`; game.dirty = true;
   });
-  const game: Game = { id: session.id, number, session, element, tab, canvas: element.querySelector('canvas')!, surface, cursor: element.querySelector('.pointer-cursor')!, resize, renderer: null, frame: null, status: element.querySelector('.status')!, score: element.querySelector('.score')!, pointer: { x: 0.5, y: 0.5 }, running: save === undefined, renderProblem: null, dirty: true, localTarget: null };
+  const game: Game = { nextDraw: 0, draws: 0, measuredSince: performance.now(), id: session.id, number, session, element, tab, canvas: element.querySelector('canvas')!, surface, cursor: element.querySelector('.pointer-cursor')!, resize, renderer: null, frame: null, status: element.querySelector('.status')!, score: element.querySelector('.score')!, pointer: { x: 0.5, y: 0.5 }, running: save === undefined, renderProblem: null, dirty: true, localTarget: null };
   games.push(game); grid.append(element); strip.append(tab); selected = game.id; paintView();
   resize.observe(element.querySelector('.game-board')!);
   game.status.textContent = copy('Verifying owned module…','กำลังตรวจไฟล์โมดูลของ Wut…');
@@ -388,7 +463,7 @@ root.querySelector<HTMLButtonElement>('#open-local-saves')!.onclick = async () =
 };
 root.querySelector<HTMLButtonElement>('#add-game')!.onclick = () => { void addGame(); };
 layout.onchange = paintView;
-performanceSelect.onchange = () => renderBudget(presentation.choose(performanceSelect.value as PresentationMode, games.length), performance.now(), true);
+
 root.querySelector<HTMLButtonElement>('#import-save')!.onclick = () => fileInput.click();
 fileInput.onchange = async () => {
   const file = fileInput.files?.[0]; fileInput.value = ''; if (!file) return;
@@ -427,7 +502,7 @@ root.querySelector<HTMLButtonElement>('#cancel-fullscreen')!.onclick = () => ful
 root.querySelector<HTMLButtonElement>('.exit-fullscreen')!.onclick = () => { if (document.fullscreenElement) void document.exitFullscreen(); };
 function syncFullscreen() { document.body.classList.toggle('fullscreen-plain', !!document.fullscreenElement && requestedMode === 'plain'); document.body.classList.toggle('fullscreen-tabs', !!document.fullscreenElement && requestedMode === 'tabs'); paintView(); }
 document.addEventListener('fullscreenchange', syncFullscreen);
-let lastTick = performance.now(), lastRender = 0, lastNativeFrame: number | null = null;
+let lastTick = performance.now(), lastNativeFrame: number | null = null;
 function frame(now: number) {
   requestAnimationFrame(frame);
   // Sample native callbacks before applying our paint cadence. A throttled paint
@@ -439,19 +514,40 @@ function frame(now: number) {
     if (rafGap === null && drawDuration === null) return;
     renderBudget(presentation.observe({ nowMs: now, rafGapMs: rafGap, drawDurationMs: drawDuration, visible: true }), now);
   };
-  if (now - lastRender < 1000 / presentation.getTarget()) { observe(null); return; }
-  const seconds = Math.min(0.1, Math.max(0, (now - lastTick) / 1000)); lastTick = now; lastRender = now;
+  // The WASM clock and gamepad always advance at native callback cadence.
+  // Never put simulation or input behind the rendering limit (even at 1 FPS).
+  const seconds = Math.min(0.1, Math.max(0, (now - lastTick) / 1000)); lastTick = now;
   let drawDuration: number | null = null;
   for (const game of games) {
-    if (game.dirty && game.frame && game.renderer && !game.element.hidden && !game.renderProblem) {
-      const started = performance.now();
-      try { game.renderer.draw(game.frame); } catch (error) { game.renderProblem = escapeError(error); game.status.textContent = game.renderProblem; game.status.classList.add('error'); }
-      // This is synchronous submission time only. Worker turnaround and GPU
-      // execution are not observable through this timer and are not claimed.
-      drawDuration = (drawDuration ?? 0) + performance.now() - started;
-      game.dirty = false;
+    if (game.running && game.session.status === 'ready') void game.session.step(seconds).then(value => {
+      game.frame = value; game.dirty = true;
+    }).catch(error => { game.running = false; announce(escapeError(error), escapeError(error)); });
+    if (game.element.hidden || !game.renderer || !game.frame || game.renderProblem) continue;
+    const limit = resolveQuality(game.quality ?? defaults, presentation.getTarget());
+    const side = Math.min(512, limit.size || 512);
+    if (game.canvas.width !== side || game.canvas.height !== side) {
+      // Both Canvas2D and WebGL use this real drawing buffer. The square CSS
+      // surface and normalized hit coordinates stay fixed, including on rotation.
+      game.canvas.width = game.canvas.height = side;
+      game.dirty = true;
     }
-    if (game.running && game.session.status === 'ready') void game.session.step(seconds).then(value => { game.frame = value; render(game); }).catch(error => { game.running = false; announce(escapeError(error), escapeError(error)); });
+    if (now - game.measuredSince >= 1000) {
+      game.observedFps = 1000 * game.draws / (now - game.measuredSince);
+      game.draws = 0; game.measuredSince = now;
+    }
+    if (!game.dirty || now < game.nextDraw) continue;
+    const started = performance.now();
+    try {
+      game.renderer.draw(game.frame);
+      game.draws++;
+      // Preserve the fractional interval, but never burst after a stalled frame.
+      const interval = limit.fps ? 1000 / limit.fps : 0;
+      game.nextDraw = (now - game.nextDraw >= interval ? now : game.nextDraw) + interval;
+    } catch (error) {
+      game.renderProblem = escapeError(error); game.status.textContent = game.renderProblem; game.status.classList.add('error');
+    }
+    drawDuration = (drawDuration ?? 0) + performance.now() - started;
+    game.dirty = false;
   }
   const game = games.find(item => item.id === selected);
   if (game && game.session.status === 'ready' && document.activeElement === game.canvas && typeof navigator.getGamepads === 'function') {
@@ -469,11 +565,12 @@ function frame(now: number) {
 }
 document.addEventListener('visibilitychange', () => {
   lastTick = performance.now(); lastNativeFrame = null;
+  if (!document.hidden) applyQuality();
   const state = document.hidden
     ? presentation.observe({ nowMs: lastTick, rafGapMs: null, drawDurationMs: null, visible: false })
     : presentation.reset('page-visible');
   renderBudget(state, lastTick, true);
   if (document.hidden) announce('The page is in the background; browser/OS lifecycle rules apply.', 'หน้าอยู่เบื้องหลังและอยู่ภายใต้ข้อจำกัดของเบราว์เซอร์/ระบบ');
 });
-renderBudget(presentation.getState(), performance.now(), true);
+applyQuality();
 requestAnimationFrame(frame);

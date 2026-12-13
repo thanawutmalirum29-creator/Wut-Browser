@@ -24,6 +24,7 @@
     "test:runtime": "node tests/runtime.mjs",
     "test:runtime-launcher": "node tests/runtime-launcher.mjs",
     "test:session-lab": "node tests/session-lab.mjs",
+    "benchmark:local": "node tests/local-performance.mjs",
     "test:runtime-adaptive": "node tests/runtime-adaptive.mjs",
     "test:runtime-adaptive-ui": "node tests/runtime-adaptive-ui.mjs",
     "test:session-lab-coexistence": "node tests/session-lab-coexistence.mjs",
