@@ -1,0 +1,268 @@
+"""Read-only GitHub provenance checks shared by CI and the production gate."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import tempfile
+import zipfile
+
+REPO = "thanawutmalirum29-creator/Wut-Browser"
+ENGINES = ("chromium", "firefox", "webkit")
+WORKFLOWS = ("ci", "web", "web-experiments")
+
+
+def check(value, reason):
+    if not value:
+        raise ValueError(reason)
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], text=True).strip()
+
+
+def api(path):
+    return json.loads(subprocess.check_output(["gh", "api", f"repos/{REPO}/{path}"], text=True, timeout=45))
+
+
+def one(rows, label):
+    rows = list(rows)
+    check(len(rows) == 1, f"Missing or ambiguous {label}")
+    return rows[0]
+
+
+def environment(workflow):
+    # The complete tree binds build files, lockfiles, action revisions and test inventories.
+    # Compare the external inputs that can drift without a source change as well.
+    env = {key: os.environ[key] for key in ("ImageOS", "ImageVersion", "RUNNER_ARCH", "RUNNER_OS")}
+    check(all(env.values()), "Missing hosted runner identity")
+    env["chrome"] = subprocess.check_output(["google-chrome", "--version"], text=True).strip()
+    if workflow == "ci":
+        sdk = Path(os.environ["ANDROID_HOME"]) / "cmdline-tools/latest/bin/sdkmanager"
+        listing = subprocess.check_output([sdk, "--list", "--channel=0"], text=True, timeout=90)
+        available = listing.split("Available Packages:", 1)[1].split("Available Updates:", 1)[0]
+        for pkg in ("emulator", "platform-tools", "build-tools;36.0.0", "platforms;android-36",
+                    "system-images;android-35;google_apis;x86_64", "system-images;android-37.0;google_apis;x86_64"):
+            env[pkg] = one((row[1].strip() for line in available.splitlines()
+                            if len(row := line.split("|")) > 1 and row[0].strip() == pkg), pkg)
+    return env
+
+
+def verify_run(run, workflow, sha, event):
+    check(run["status"] == "completed" and run["conclusion"] == "success", "Run not successful")
+    check(run["repository"]["full_name"] == run["head_repository"]["full_name"] == REPO,
+          "Untrusted source repository")
+    check(run["event"] == event and run["head_sha"] == sha and
+          run["path"] == f".github/workflows/{workflow}.yml", "Wrong workflow or SHA")
+
+
+class Evidence:
+    def __init__(self, run):
+        self.run = run
+        self.downloaded = {}
+        self.attempt = run["run_attempt"]
+        prefix = f"actions/runs/{run['id']}"
+        self.jobs = api(f"{prefix}/attempts/{self.attempt}/jobs?per_page=100")["jobs"]
+        self.artifacts = api(f"{prefix}/artifacts?per_page=100")["artifacts"]
+
+    def require_jobs(self, names, *, check_image=False):
+        for name in names:
+            job = one((j for j in self.jobs if j["name"] == name), name)
+            check(job["run_attempt"] == self.attempt and job["run_id"] == self.run["id"]
+                  and job["head_sha"] == self.run["head_sha"] and job["conclusion"] == "success",
+                  f"Failed or stale job {name}")
+            if check_image:
+                step = one((s for s in job["steps"] if s["name"] == "Matching runner image"), "image check")
+                check(step["conclusion"] == "success", "Runner changed during PR tests")
+
+    def download(self, name, folder):
+        name = f"{name}-{self.attempt}"
+        item = one((a for a in self.artifacts if a["name"] == name), name)
+        origin = item["workflow_run"]
+        check(not item["expired"] and origin["id"] == self.run["id"] and
+              origin["repository_id"] == origin["head_repository_id"] == self.run["repository"]["id"]
+              and origin["head_sha"] == self.run["head_sha"], "Untrusted or expired artifact")
+        check(re.fullmatch("sha256:[0-9a-f]{64}", item["digest"] or ""), "Missing artifact digest")
+        with tempfile.TemporaryFile() as archive:
+            subprocess.run(["gh", "api", f"repos/{REPO}/actions/artifacts/{item['id']}/zip"],
+                           stdout=archive, stderr=subprocess.DEVNULL, check=True, timeout=120)
+            archive.seek(0)
+            check("sha256:" + hashlib.file_digest(archive, "sha256").hexdigest() == item["digest"],
+                  f"Corrupted artifact {name}")
+            with zipfile.ZipFile(archive) as z:
+                check(0 < sum(i.file_size for i in z.infolist()) <= 1024**3, "Invalid artifact size")
+                for entry in z.infolist():
+                    path = Path(entry.filename)
+                    check(not path.is_absolute() and ".." not in path.parts and path.parts, "Unsafe archive path")
+                    if entry.is_dir():
+                        continue
+                    target = folder / path
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    with z.open(entry) as src, target.open("xb") as dst:
+                        shutil.copyfileobj(src, dst)
+        self.downloaded[name] = {"id": item["id"], "digest": item["digest"]}
+        return item
+
+    def receipt(self, directory):
+        self.download("source", directory)
+        data = json.loads((directory / "source.json").read_text())
+        check(data["run"] == self.run["id"] and data["attempt"] == self.attempt, "Wrong receipt")
+        return data
+
+
+def verify_pr(workflow, main, tree, before, env, directory):
+    check(env and git("rev-parse", "HEAD", "HEAD^{tree}").splitlines() == [main, tree], "Unknown source or environment")
+    pr = one((p for p in api(f"commits/{main}/pulls") if p["merged_at"] and p["merge_commit_sha"] == main
+              and p["base"]["ref"] == "main"), "merged PR")
+    check(pr["base"]["repo"]["full_name"] == pr["head"]["repo"]["full_name"] == REPO, "Fork or wrong base")
+    head = pr["head"]["sha"]
+    runs = api(f"actions/workflows/{workflow}.yml/runs?event=pull_request&head_sha={head}&per_page=100")
+    # Never search back past a newer failure. Deleted branches can leave run.pull_requests empty.
+    run = runs["workflow_runs"][0]
+    verify_run(run, workflow, head, "pull_request")
+    check(run["updated_at"] <= pr["merged_at"], "PR attempt finished after merge")
+    evidence = Evidence(run)
+    evidence.require_jobs(["evidence"])
+    data = evidence.receipt(directory)
+    check(data["pr"] == pr["number"] and data["tree"] == tree and data["environment"] == env
+          and data["workflow"] == workflow and data["mode"] == "test", "PR, workflow, tree or environment differs")
+    tested = data["commit"]
+    check(re.fullmatch("[a-f0-9]{40}", tested), "Bad tested commit")
+    commit = api(f"git/commits/{tested}")
+    check(commit["tree"]["sha"] == tree and [p["sha"] for p in commit["parents"]] == [before, head],
+          "PR merge parents or tree changed")
+    return evidence, tested
+
+
+def web_inventory(workflow):
+    if workflow == "web-experiments":
+        return {"Owned WASI host and package contracts": "wut-runtime-prototype-host",
+                **{f"Owned runtime contracts on {e}": f"wut-runtime-prototype-{e}" for e in ENGINES}}
+    return {"static-web": "wut-web", "PWA and local files on Linux WebKit": "wut-webkit-pwa",
+            **{f"Owned runtime on {e}": f"wut-runtime-{e}" for e in ENGINES},
+            **{f"Cloud Play from Wut Web on {e}": f"wut-web-cloud-{e}" for e in ENGINES}}
+
+
+def verify_web(evidence, workflow, tested, root):
+    inventory = web_inventory(workflow)
+    evidence.require_jobs(inventory, check_image=True)
+    for name in inventory.values():
+        folder = root / name
+        evidence.download(f"{name}-{tested}", folder)
+        if name.startswith("wut-web-cloud-"):
+            sources = git("rev-parse", "HEAD:web", "HEAD:app/src/main/assets/cloud", "HEAD:cloud")
+            check((folder / "source.txt").read_text().strip() == tested + "\n" + sources, "Wrong cloud sources")
+            checks = folder / "sha256.txt"
+        else:
+            source = one(folder.rglob("source-sha.txt"), "source marker")
+            prototype = workflow == "web-experiments"
+            subtree = "experiments" if prototype else "web"
+            marker = source.with_name(subtree + "-tree-sha.txt")
+            check(source.read_text().strip() == tested and marker.read_text().strip() ==
+                  git("rev-parse", "HEAD:web/experiments" if prototype else "HEAD:web"), "Wrong Web sources")
+            check(source.with_name("node-version.txt").read_text().strip() == "v24.24.0", "Node drift")
+            checks = source.with_name("harness-sha256.txt" if prototype else "build-sha256.txt")
+        check(checks.stat().st_size and any(f.is_file() and f.stat().st_size and f.suffix in (".json", ".png")
+                                          for f in folder.rglob("*")), f"Missing results for {name}")
+        if name != "wut-runtime-prototype-host":
+            digest = hashlib.sha256(Path("web/package-lock.json").read_bytes()).hexdigest()
+            check(digest + "  package-lock.json" in checks.read_text().splitlines(), "Lockfile mismatch")
+
+
+def pipeline_only(before, head):
+    # A CI-only change gets contract tests, never a reusable application receipt.
+    if not before or not re.fullmatch("[a-f0-9]{40}", before):
+        return False
+    paths = git("diff", "--name-only", "-z", before, head).rstrip("\0").split("\0")
+    return all(path.startswith(".github/workflows/") or path in {
+        "scripts/merge_evidence.py", "scripts/test_merge_evidence.py", "scripts/verify-release-evidence.py",
+        ".github/actions/cloud-sample/action.yml", "docs/CI_REUSE.md"} for path in paths)
+
+
+def plan(workflow):
+    event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
+    kind = os.environ["GITHUB_EVENT_NAME"]
+    head, tree = git("rev-parse", "HEAD", "HEAD^{tree}").splitlines()
+    check(head == os.environ["GITHUB_SHA"], "Unexpected checkout")
+    before = event.get("before") if kind == "push" else event.get("pull_request", {}).get("base", {}).get("sha")
+    message = (event.get("head_commit") or {}).get("message", "")
+    data = dict(workflow=workflow, run=int(os.environ["GITHUB_RUN_ID"]), attempt=int(os.environ["GITHUB_RUN_ATTEMPT"]),
+                commit=head, tree=tree, before=before, pr=event.get("number"), mode="test",
+                environment=None, reason="Run required suites")
+    try:
+        if not message.startswith("[publish-") and pipeline_only(before, head):
+            data.update(mode="pipeline", reason="CI files only, no application evidence issued")
+        elif kind in ("pull_request", "push"):
+            env = data["environment"] = environment(workflow)
+            if kind == "push" and os.environ["GITHUB_REF"] == "refs/heads/main":
+                with tempfile.TemporaryDirectory() as temp:
+                    root = Path(temp)
+                    evidence, tested = verify_pr(workflow, head, tree, before, env, root / "pr")
+                    if workflow == "ci":
+                        from importlib import import_module
+                        gate = import_module("verify-release-evidence")
+                        gate.validate_run(evidence, tested, root, message.startswith("[publish-preview-"), "ci")
+                    else:
+                        verify_web(evidence, workflow, tested, root)
+                    data.update(mode="reuse", origin=[evidence.run["id"], evidence.attempt, tested],
+                                artifacts=evidence.downloaded, reason="Verified previous test results. Source tree matched. "
+                                "Reused verified CI evidence. Redundant tests skipped.")
+    except (Exception, SystemExit) as error:
+        data.update(mode="test", reason=f"Full checks required ({type(error).__name__}): {str(error)[:180]}")
+    Path("source.json").write_text(json.dumps(data, indent=2))
+    summary = f"### {workflow} · {data['mode']}\n\n{data['reason']}\n\nCommit `{head}` · Tree `{tree}`\n"
+    if "origin" in data:
+        run, attempt, tested = data["origin"]
+        summary += f"\n[PR run {run}, attempt {attempt}](https://github.com/{REPO}/actions/runs/{run}) · Tested `{tested}`\n"
+    print(summary)
+    with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+        out.write(summary)
+    with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+        print("mode=" + data["mode"], file=out)
+        print("image=" + os.environ.get("ImageVersion", ""), file=out)
+
+
+def related():
+    """Do not sign before applicable Web checks complete, including on a fast reuse path."""
+    import time
+    main = git("rev-parse", "HEAD")
+    paths = git("diff", "--name-only", "-z", "HEAD^1", "HEAD").split("\0")
+    scopes = {"web": ("web/", "cloud/", "app/src/main/assets/cloud/", "extensions/firefox-containers/"),
+              "web-experiments": ("web/experiments/", "web/package.json", "web/package-lock.json")}
+    deadline = time.monotonic() + 1200
+    for flow, prefixes in scopes.items():
+        if not any(p.startswith(prefixes) or p == f".github/workflows/{flow}.yml" for p in paths):
+            continue
+        while True:
+            runs = api(f"actions/workflows/{flow}.yml/runs?event=push&branch=main&head_sha={main}")["workflow_runs"]
+            if runs and runs[0]["status"] == "completed":
+                break
+            check(time.monotonic() < deadline, f"Missing or pending {flow}")
+            time.sleep(20)
+        run = runs[0]
+        verify_run(run, flow, main, "push")
+        evidence = Evidence(run)
+        evidence.require_jobs(["evidence"])
+        with tempfile.TemporaryDirectory() as tmp:
+            data = evidence.receipt(Path(tmp) / "receipt")
+            check(data["commit"] == main and data["tree"] == git("rev-parse", "HEAD^{tree}")
+                  and data["workflow"] == flow, "Wrong Web receipt")
+            if data["mode"] == "reuse":
+                evidence, tested = verify_pr(flow, main, data["tree"], data["before"], environment(flow),
+                                             Path(tmp) / "pr")
+                check(data["origin"] == [evidence.run["id"], evidence.attempt, tested], "Web attempt changed")
+                verify_web(evidence, flow, tested, Path(tmp))
+            else:
+                check(data["mode"] == "test", "No Web test run")
+                evidence.require_jobs(web_inventory(flow))
+        print(f"Verified {flow} run {run['id']} for {main}")
+
+
+if __name__ == "__main__":
+    import sys
+    if sys.argv[1:] == ["--related"]:
+        related()
+    else:
+        plan(os.environ["WUT_WORKFLOW"])

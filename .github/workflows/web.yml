@@ -2,7 +2,7 @@ name: Web CI
 
 on:
   push:
-    branches: ['main', 'feature/web-local-runtime-lab']
+    branches: ['main']
     paths: ['web/**', 'cloud/**', 'app/src/main/assets/cloud/**', 'extensions/firefox-containers/**', '.github/workflows/web.yml']
   pull_request:
     paths: ['web/**', 'cloud/**', 'app/src/main/assets/cloud/**', 'extensions/firefox-containers/**', '.github/workflows/web.yml']
@@ -10,13 +10,42 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
-  group: web-ci-${{ github.ref }}
+  group: web-ci-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      image: ${{ steps.plan.outputs.image }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Validate CI decision logic
+        run: python3 -m unittest discover -s scripts -p test_merge_evidence.py
+      - name: Verify previous test results
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WUT_WORKFLOW: web
+        run: python3 scripts/merge_evidence.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: source-${{ github.run_attempt }}
+          path: source.json
+          retention-days: 30
+          if-no-files-found: error
+
   static-web:
+    needs: evidence
+    if: needs.evidence.outputs.mode == 'test'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -31,10 +60,25 @@ jobs:
       WUT_LOCAL_FILES_EVIDENCE: ${{ github.workspace }}/web/test-results/local-files
       WUT_LOCAL_FILES_UI_EVIDENCE: ${{ github.workspace }}/web/test-results/local-files-ui
     steps:
-      - uses: actions/checkout@v4
+      - name: Compare runner with evidence job
+        id: runner
+        shell: bash
+        working-directory: .
+        env:
+          EXPECTED_IMAGE: ${{ needs.evidence.outputs.image }}
+        run: |
+          if [[ -n "$EXPECTED_IMAGE" && "$EXPECTED_IMAGE" == "$ImageVersion" ]]; then
+            echo 'matched=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Matching runner image
+        if: steps.runner.outputs.matched == 'true'
+        shell: bash
+        working-directory: .
+        run: echo "Runner image $ImageVersion"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24.24.0'
           cache: npm
@@ -60,9 +104,9 @@ jobs:
           sha256sum package-lock.json dist/sw.js dist/shell-manifest.json > test-results/build-sha256.txt
       - name: Upload static build and browser evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: wut-web-${{ github.sha }}
+          name: wut-web-${{ github.sha }}-${{ github.run_attempt }}
           path: |
             web/dist
             web/test-results
@@ -70,7 +114,9 @@ jobs:
           retention-days: 30
 
   owned-runtime:
+    needs: evidence
     name: Owned runtime on ${{ matrix.engine }}
+    if: needs.evidence.outputs.mode == 'test'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -100,10 +146,25 @@ jobs:
       WUT_LOCAL_RUNTIME_UPGRADE_EVIDENCE: ${{ github.workspace }}/evidence/local-runtime-upgrade-${{ matrix.engine }}
       WUT_LOCAL_RUNTIME_UPGRADE_BASE_DIST: ${{ github.workspace }}/baselines/released-web-020
     steps:
-      - uses: actions/checkout@v4
+      - name: Compare runner with evidence job
+        id: runner
+        shell: bash
+        working-directory: .
+        env:
+          EXPECTED_IMAGE: ${{ needs.evidence.outputs.image }}
+        run: |
+          if [[ -n "$EXPECTED_IMAGE" && "$EXPECTED_IMAGE" == "$ImageVersion" ]]; then
+            echo 'matched=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Matching runner image
+        if: steps.runner.outputs.matched == 'true'
+        shell: bash
+        working-directory: .
+        run: echo "Runner image $ImageVersion"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24.24.0'
           cache: npm
@@ -127,13 +188,13 @@ jobs:
       - name: Verify the root shell and scoped Session lab worker coexist
         run: npm run test:session-lab-coexistence
       - name: Check out the immutable reviewed PWA baseline
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: '62ed04f624de06cc4af83413083e77982e74e014'
           path: baselines/pwa011
           persist-credentials: false
       - name: Check out the immutable reviewed local-file baseline
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: '2c81d9d2bfdbd208bbb6a8c12b566fb679579142'
           path: baselines/files012
@@ -168,9 +229,9 @@ jobs:
           git diff --exit-code -- src public scripts tests package.json package-lock.json
       - name: Upload the selected runtime evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: wut-runtime-${{ matrix.engine }}-${{ github.sha }}
+          name: wut-runtime-${{ matrix.engine }}-${{ github.sha }}-${{ github.run_attempt }}
           path: |
             web/test-results/runtime-${{ matrix.engine }}
             web/test-results/runtime-launcher-${{ matrix.engine }}
@@ -187,7 +248,9 @@ jobs:
           retention-days: 30
 
   pwa-webkit:
+    needs: evidence
     name: PWA and local files on Linux WebKit
+    if: needs.evidence.outputs.mode == 'test'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -202,10 +265,25 @@ jobs:
       WUT_LOCAL_FILES_EVIDENCE: ${{ github.workspace }}/web/test-results/local-files-webkit
       WUT_LOCAL_FILES_UI_EVIDENCE: ${{ github.workspace }}/web/test-results/local-files-ui-webkit
     steps:
-      - uses: actions/checkout@v4
+      - name: Compare runner with evidence job
+        id: runner
+        shell: bash
+        working-directory: .
+        env:
+          EXPECTED_IMAGE: ${{ needs.evidence.outputs.image }}
+        run: |
+          if [[ -n "$EXPECTED_IMAGE" && "$EXPECTED_IMAGE" == "$ImageVersion" ]]; then
+            echo 'matched=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Matching runner image
+        if: steps.runner.outputs.matched == 'true'
+        shell: bash
+        working-directory: .
+        run: echo "Runner image $ImageVersion"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24.24.0'
           cache: npm
@@ -233,9 +311,9 @@ jobs:
           sha256sum package-lock.json dist/sw.js dist/shell-manifest.json > test-results/pwa-webkit/build-sha256.txt
       - name: Upload Linux WebKit evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: wut-webkit-pwa-${{ github.sha }}
+          name: wut-webkit-pwa-${{ github.sha }}-${{ github.run_attempt }}
           path: |
             web/test-results/pwa-webkit
             web/test-results/local-files-webkit
@@ -244,7 +322,9 @@ jobs:
           retention-days: 30
 
   web-cloud:
+    needs: evidence
     name: Cloud Play from Wut Web on ${{ matrix.engine }}
+    if: needs.evidence.outputs.mode == 'test'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     strategy:
@@ -256,10 +336,25 @@ jobs:
         shell: bash
         working-directory: web
     steps:
-      - uses: actions/checkout@v4
+      - name: Compare runner with evidence job
+        id: runner
+        shell: bash
+        working-directory: .
+        env:
+          EXPECTED_IMAGE: ${{ needs.evidence.outputs.image }}
+        run: |
+          if [[ -n "$EXPECTED_IMAGE" && "$EXPECTED_IMAGE" == "$ImageVersion" ]]; then
+            echo 'matched=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Matching runner image
+        if: steps.runner.outputs.matched == 'true'
+        shell: bash
+        working-directory: .
+        run: echo "Runner image $ImageVersion"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24.24.0'
           cache: npm
@@ -279,7 +374,7 @@ jobs:
       - name: Verify one-screen layouts, profile isolation and retained browser tabs
         run: node tests/web-profiles.mjs "${{ matrix.engine }}"
       - name: Check out the profile-aware Web 0.2.1 source
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: 'ac7b26463e31cfab5746abbcc101a5351b78fc92'
           path: baselines/web-021
@@ -317,10 +412,10 @@ jobs:
           mkdir -p "$dir"
           git rev-parse HEAD HEAD:web HEAD:app/src/main/assets/cloud HEAD:cloud > "$dir/source.txt"
           sha256sum dist/sw.js dist/shell-manifest.json package-lock.json ../cloud/package-lock.json > "$dir/sha256.txt"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
-          name: wut-web-cloud-${{ matrix.engine }}-${{ github.sha }}
+          name: wut-web-cloud-${{ matrix.engine }}-${{ github.sha }}-${{ github.run_attempt }}
           path: web/test-results/cloud-${{ matrix.engine }}
           if-no-files-found: error
           retention-days: 30
