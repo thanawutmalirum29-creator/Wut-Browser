@@ -50,7 +50,7 @@ async function launch(executable, directory) {
     return {app, page}
   } catch (error) { await app.close(); throw error }
 }
-async function smoke(executable, quick = false) {
+async function smoke(executable, {quick = false, launcher = launch} = {}) {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'wut-browser-smoke-'))
   const server = createServer((req, res) => {
     const worker = req.url === '/worker.js'
@@ -62,24 +62,26 @@ async function smoke(executable, quick = false) {
   const url = 'http://127.0.0.1:' + server.address().port + '/'
   let running
   try {
-    running = await launch(executable, directory)
+    running = await launcher(executable, directory)
     const {app,page} = running
+    const read = running.read ?? ((index, code) => exec(app, index, code))
     for (const count of [1, 2]) {
       if (count === 2) await page.click('#new-tab')
       await page.selectOption('#compute-source','local')
       await page.fill('#address', url)
       await page.press('#address','Enter')
       await page.waitForFunction(count => document.querySelectorAll('.pane[data-status=online]').length === count, count)
+      await running.track?.(url)
     }
     const rows = await page.evaluate(() => wutDesktop.load())
     assert.equal(rows.length, 2)
     assert.notEqual(rows[0].id, rows[1].id)
     assert.notEqual(rows[0].profileId, rows[1].profileId)
     assert.notEqual(rows[0].sessionId, rows[1].sessionId)
-    await exec(app, 0, 'seed("one")')
+    await read(0, 'seed("one")')
     const full = ['user=one','one','one',['one'],'one',1,'undefined','undefined']
-    assert.deepEqual(await exec(app, 0, 'report()'), full)
-    assert.deepEqual(await exec(app, 1, 'report()'), ['',undefined,undefined,[],undefined,0,'undefined','undefined'])
+    assert.deepEqual(await read(0, 'report()'), full)
+    assert.deepEqual(await read(1, 'report()'), ['',undefined,undefined,[],undefined,0,'undefined','undefined'])
     if (!quick) {
       const documentId = await exec(app, 0, 'documentId')
       await page.locator('#pane-tabs button').nth(2).click()
@@ -175,11 +177,15 @@ async function smoke(executable, quick = false) {
     assert.equal((await running.page.evaluate(() => wutDesktop.load()))[0].id, rows[1].id)
     console.log(JSON.stringify({status:'passed', executable:executable && path.basename(executable),
       platform:process.platform, scope:quick?'installer-launch-and-isolation':'isolation-navigation-recovery-and-reopen',
-      versions:await running.app.evaluate(() => ({electron:process.versions.electron, chrome:process.versions.chrome}))}))
+      versions:running.versions ?? await running.app.evaluate(() => ({electron:process.versions.electron, chrome:process.versions.chrome}))}))
   } finally {
-    if (running) await running.app.close()
-    server.close()
-    await fs.rm(directory, {recursive:true, force:true, maxRetries:10})
+    try {
+      if (running?.close) await running.close()
+      else if (running) await running.app.close()
+    } finally {
+      server.close()
+      await fs.rm(directory, {recursive:true, force:true, maxRetries:10})
+    }
   }
 }
 module.exports = {smoke, launch}
