@@ -21,3 +21,9 @@ Continue on `feature/unified-browser-0.1.7` from `a8b6068`, which already includ
 - Reconciled `0307f60` with `main` at `d48543a` (PR #16 merged 12:25:14 UTC). Both parents already contain `d391da7`. The merge tree on main equals the PR head tree. All four development commits remain ancestors.
 - Inspected actual main evidence job logs for [Android/Cloud](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49109248348), [Web](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49109248312) and [runtime](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49109248307). All selected `pipeline` for the CI-only change. Product jobs and publication were skipped. No live product reuse can be claimed yet.
 - Web 0.3.2 built locally with the locked dependencies and Node 24.22.3. Ten verifier controls passed. Next verify the new host and native paths and collect product evidence on the 0.1.7 PR.
+
+## Checkpoint 4 · impaired network
+
+The cgroup fix allowed two live, sandboxed Chromium profiles. The previous socket-close fixture counted two lost requests without the receiver ever leaving Online. Scope both cuts to the selected tab and truncate real HTTP bodies after the response headers so the browser reports the interruption. Observe the receiver's own recovery events.
+
+Local Network E2E passed at 64/24 kbit/s with 400 ms minimum RTT, 927 ms sampled RTT, 10 snapshots (8 unchanged), 3 broken responses and one applied edit. This includes separate history/service workers, hidden transfer suspension, resume with the original document, scoped close and owner stop. This is an owned test site.

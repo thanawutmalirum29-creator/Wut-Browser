@@ -28,7 +28,7 @@ async function listen(server) {
 // then interrupt two snapshot requests without killing the game process.
 function slowConnection(gateway) {
   const stats = { lost: 0, cut: 0, resumed: 0, controls: [], frames: [] }
-  let block = 0
+  let block = 0, target
   const next = { up: 0, down: 0 }
   async function transfer(direction, bytes) {
     next[direction] = Math.max(performance.now(), next[direction]) + bytes * 8 / kbps[direction]
@@ -44,11 +44,6 @@ function slowConnection(gateway) {
       const at = performance.now()
       await transfer('up', body.length)
       await sleep(halfRTT)
-      if (cmd.op === 'frame' && !cmd.metadataOnly && block > 0) {
-        block--
-        stats.cut++
-        return res.destroy()
-      }
       const headers = {}
       if (req.headers.origin) headers.origin = req.headers.origin
       if (body.length) headers['content-type'] = 'application/json'
@@ -57,18 +52,29 @@ function slowConnection(gateway) {
       })
       const data = Buffer.from(await reply.arrayBuffer())
       await sleep(halfRTT)
+      for (const [name, value] of reply.headers) {
+        if (name.startsWith('access-control-') || ['content-type', 'cache-control'].includes(name)) res.setHeader(name, value)
+      }
+      // Send the headers and interrupt a real response body. Closing a reused
+      // socket before headers can trigger an invisible retry inside Chromium.
+      const truncate = () => {
+        res.writeHead(reply.status, { 'Content-Length': data.length })
+        res.write(data.subarray(0, 1), () => res.destroy())
+      }
+      if (cmd.op === 'frame' && reply.ok && !cmd.metadataOnly && cmd.id === target && block > 0) {
+        block--
+        stats.cut++
+        return truncate()
+      }
       if (cmd.op === 'control' && reply.ok) {
         stats.controls.push({ seq: cmd.seq, digest: createHash('sha256').update(body).digest('hex') })
-        if (!stats.lost) { stats.lost++; return res.destroy() }
+        if (!stats.lost) { stats.lost++; return truncate() }
       }
       if (cmd.op === 'frame' && reply.ok) {
         const response = JSON.parse(data)
         stats.frames.push({ at, id: cmd.id, hidden: !!cmd.suspend, metadata: !!cmd.metadataOnly,
           compressed: !!response.data, bytes: data.length, seq: response.seq })
-        if (stats.cut === 2 && !cmd.metadataOnly) stats.resumed++
-      }
-      for (const [name, value] of reply.headers) {
-        if (name.startsWith('access-control-') || ['content-type', 'cache-control'].includes(name)) res.setHeader(name, value)
+        if (stats.cut === 2 && cmd.id === target && !cmd.metadataOnly) stats.resumed++
       }
       res.writeHead(reply.status)
       for (let offset = 0; offset < data.length && !res.destroyed; offset += 512) {
@@ -79,7 +85,7 @@ function slowConnection(gateway) {
       res.end()
     } catch { res.destroy() }
   })
-  return { stats, server, interrupt() { block = 2 } }
+  return { stats, server, interrupt(id) { target = id; block = 2 } }
 }
 
 test('Web auto discovery, retained tabs and one applied edit on 64/24 kbit/s with 400 ms RTT and lost replies',
@@ -190,10 +196,17 @@ test('Web auto discovery, retained tabs and one applied edit on 64/24 kbit/s wit
     assert.equal(frames().length, before, 'hidden game did not receive the normal snapshot stream')
     await buttons.nth(1).click()
     await wait(() => frames().length > before && !frames().at(-1).metadata, 'visible snapshot resumed')
-    link.interrupt()
-    await first.waitForFunction(() => window.wutTab.info().status === 'Recovering')
+    // Observe the affected session before cutting its transfers. Record even
+    // short-lived state changes when a background frame has no animation ticks.
+    await first.evaluate(() => {
+      window.transitions = []
+      window.addEventListener('wut-location', event => window.transitions.push(event.detail.status))
+    })
+    link.interrupt(firstId)
+    await wait(() => stats.cut === 2, 'two dropped snapshots from the selected tab')
     await wait(() => stats.resumed > 0, 'automatic reconnect after two broken transfers')
-    await first.waitForFunction(() => window.wutTab.info().status === 'Online')
+    await first.waitForFunction(() => window.transitions.includes('Recovering') &&
+      window.transitions.at(-1) === 'Online', undefined, { polling: 100 })
     assert.equal(await game.evaluate(() => window.instance), original)
     assert.equal(await game.evaluate(() => history.state.tab), 'first')
     const snapshots = frames().filter(f => !f.metadata)
