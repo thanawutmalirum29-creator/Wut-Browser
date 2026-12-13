@@ -153,8 +153,26 @@ async function smoke(executable, {quick = false, launcher = launch} = {}) {
         })
         observer.observe(pane, {attributes:true, attributeFilter:['data-status'], attributeOldValue:true})
       }, rows[0].id)
-      await app.evaluate(({BrowserWindow}) =>
-        BrowserWindow.getAllWindows()[0].contentView.children[0].webContents.forcefullyCrashRenderer())
+      await app.evaluate(({BrowserWindow, app, webContents}, target) => {
+        const wc = BrowserWindow.getAllWindows()[0].contentView.children[0].webContents
+        const pid = wc.getOSProcessId()
+        if (wc.getURL() !== target || !Number.isInteger(pid) || pid <= 1 || pid === process.pid ||
+            !app.getAppMetrics().some(item => item.type === 'Tab' && item.pid === pid) ||
+            webContents.getAllWebContents().some(other => other.id !== wc.id && other.getOSProcessId() === pid)) {
+          throw Error('Expected a dedicated renderer for the owned test tab')
+        }
+        return new Promise((resolve, reject) => {
+          const timer = setTimeout(() => reject(Error('No render-process-gone event for owned tab')), 12000)
+          wc.once('render-process-gone', () => {
+            clearTimeout(timer)
+            resolve()
+          })
+          // Simulate abrupt process loss on Linux without waiting for a
+          // system crash reporter to handle a deliberate renderer fault.
+          if (process.platform === 'linux') process.kill(pid, 'SIGKILL')
+          else wc.forcefullyCrashRenderer()
+        })
+      }, url + 'next')
       await page.waitForFunction(() => window.recoveryStates.includes('recovering') &&
         document.querySelectorAll('.pane[data-status=online]').length === 2).catch(async error => {
         throw Error('Renderer state transitions ' + JSON.stringify(await page.evaluate(() => window.recoveryStates)),
