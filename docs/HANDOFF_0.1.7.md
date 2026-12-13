@@ -91,3 +91,9 @@ Local Network E2E passed at 64/24 kbit/s with 400 ms minimum RTT, 927 ms sampled
 
 - The owner merged PR #17 on main at 9b25fba. Main Android/Cloud CI 49119707577 reused the verified PR device evidence, and the desktop lanes also selected reuse. Both Web workflows passed with product suites skipped. The protected stable job accepted the evidence, built and verified the signed Android APK, signed Desktop hashes, removed key material and authenticated the installer bytes.
 - The release stopped while reading the first storage marker in 0.1.6 on the API 35 emulator, before adb install -r of 0.1.7. No tag was published. The diagnostic branch retrieves only the existing screenshot, UI hierarchy and certificate reports from SHA-256 pinned artifact 16678897984. It never receives signing secrets and runs no product suites.
+
+## Checkpoint 16 · Uncover the 0.1.6 fixture before Write
+
+- Run 49121670649 extracted the original UI evidence. The exact generated marker was present. The Wut keyboard covered the address and the Write button's tap point. The page still showed “Not read yet.” Android Back had left this in-app overlay open.
+- Use the app's native Hide control outside WebView, wait for both keyboard controls to disappear and verify the visible typed value on the exact owned page. Find scroll targets only inside that page. Preserve the required fresh unread state, actual install -r, and all four storage comparisons.
+- The temporary read-only job uses release 49120111466's exact signed APK (SHA-256 4363a0c7623237e9421b09f3192bf9a46442e0e96e63afba8f83c365c4012fc6) and published baseline. It can complete only the missing production upgrade on API 35. No signing keys, publish permission, rebuild or product suite rerun. A candidate artifact requires a passed upgrade. The protected publication remains separate.
