@@ -1,6 +1,14 @@
 # Wut Browser
 
-**A local-processing Android browser and Web/PWA launcher with an owned game-runtime preview.**
+**Android browser with local tabs and opt-in Cloud Play, plus a Web/PWA launcher.**
+
+## Android 0.1.4 · Cloud Play Preview
+
+เปิด **เมนู → เล่นบนคลาวด์** ใส่ URL แบบ HTTPS และคีย์ที่เจ้าของเซิร์ฟเวอร์ออกให้ แล้วเลือก Orbit Catch หรือเกมที่เจ้าของเพิ่ม กด **+ เปิดเกม** เพื่อใช้หลายเซสชันและหลายเซิร์ฟเวอร์พร้อมกัน แต่ละเกมใช้ Chromium แยกกัน ไม่มีการตัดเวลาขณะเชื่อมต่ออยู่ ปิดแต่ละเกมด้วย **หยุดเกม** โหมดเดิมยังเล่นบนเครื่องได้ตามปกติ
+
+[ตั้งเซิร์ฟเวอร์และทดสอบ WebRTC](cloud/README.md) · [รายละเอียดรุ่น 0.1.4](docs/RELEASE_NOTES.md) · [ดู APK ที่เผยแพร่แล้ว](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases)
+
+ต้องมีเครื่องที่อนุญาตให้รับการเชื่อมต่อ HTTPS และ WebRTC อาจต้องใช้ TURN ไม่มีเซิร์ฟเวอร์ส่วนกลางที่เปิด 24 ชั่วโมงให้พร้อมใช้ ไม่ต้องใส่รหัส Dot หรือ Google
 
 ## ใช้งานรุ่นที่เผยแพร่แล้ว
 
@@ -12,11 +20,11 @@ Web Edition มี Launcher, คลังไฟล์ในเครื่อง
 
 ## Android Edition
 
-Wut Browser uses Kotlin, Jetpack Compose, Android System WebView and AndroidX WebKit. Pages run on the player's device and connect to websites through Android's assigned network or an explicitly selected administrator-approved proxy. There is no Wut backend, remote browser, cloud gaming service, account system or telemetry endpoint.
+Wut Browser uses Kotlin, Jetpack Compose, Android System WebView and AndroidX WebKit. Pages run on the player's device and connect to websites through Android's assigned network or an explicitly selected administrator-approved proxy. Cloud Play runs only on explicit request and uses a separately managed host. The receiver sends game input over WebRTC, with no access to the local tab through a JavaScript bridge.
 
 The first target game is **Wolvesville**. The starting address is [`https://www.wolvesville.com/?play`](https://www.wolvesville.com/?play), reached through the official site's Play in browser control. Wut Browser is an independent project and is not affiliated with or endorsed by Wolvesville.
 
-**Published preview:** `0.1.3` / versionCode `4` · **Application ID:** `dev.wut.browser` · **Minimum Android:** 8.0 / API 26
+**Previous published preview:** `0.1.3` / versionCode `4` · **Application ID:** `dev.wut.browser` · **Minimum Android:** 8.0 / API 26
 
 APK SHA-256: `d8a4a294e116e2c5b54865db0e2dbe98ce8d9149ed746d51ad7cb4cf3372caae`. The actual published APK and its matching v0.1.2 production certificate were independently verified. Owned fixtures cover popup return, both fullscreen modes, independent profiles and in-place upgrade. Physical-device gaming and real Google account sign-in remain unqualified; this is a Preview.
 
@@ -34,7 +42,7 @@ APK SHA-256: `d8a4a294e116e2c5b54865db0e2dbe98ce8d9149ed746d51ad7cb4cf3372caae`.
 
 รุ่น 0.1.2 ต่อจาก v0.1.1 ที่เผยแพร่แล้ว เพิ่ม **เมนู → เครือข่ายและตรวจการเชื่อมต่อ** ค่าเริ่มต้นทำตาม Android รวมถึง VPN และ Proxy ของระบบ เมื่อ WebView รองรับ สามารถใช้ HTTP Proxy ที่ผู้ดูแลเครือข่ายอนุญาตได้กับทุกแท็บและทุกโปรไฟล์ การตรวจ DNS/TCP/TLS ทำเมื่อกดตรวจครั้งละหนึ่งงาน มีเวลาและขนาดข้อมูลจำกัด ตัวเลขเวลาเป็นผลของการตรวจ ไม่ใช่ ping เกม
 
-ข้อผิดพลาดของทรัพยากรย่อยไม่ทำให้แอปสั่งปิดหรือรีโหลดทั้งแท็บ ใบรับรอง TLS ที่ไม่ผ่านยังถูกปฏิเสธทุกครั้ง ไม่มี Cloud, Proxy สาธารณะของ Wut, การข้าม HTTPS หรือ direct fallback เมื่อ Proxy ที่เลือกใช้ไม่ได้ อ่าน [เทคโนโลยีและขอบเขต](docs/NETWORK_MODE.md) และ [ผลทดสอบ Network Mode](docs/NETWORK_TEST_RESULTS.md)
+ข้อผิดพลาดของทรัพยากรย่อยไม่ทำให้แอปสั่งปิดหรือรีโหลดทั้งแท็บ ใบรับรอง TLS ที่ไม่ผ่านยังถูกปฏิเสธทุกครั้ง โหมดแท็บปกติไม่มี Proxy สาธารณะของ Wut, การข้าม HTTPS หรือ direct fallback เมื่อ Proxy ที่เลือกใช้ไม่ได้ อ่าน [เทคโนโลยีและขอบเขต](docs/NETWORK_MODE.md) และ [ผลทดสอบ Network Mode](docs/NETWORK_TEST_RESULTS.md)
 
 ## ปรับให้เหมาะกับเครื่องสเปกต่ำ
 

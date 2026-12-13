@@ -12,7 +12,7 @@ from gaming_evidence import validate_gaming, validate_adaptive
 
 
 REPOSITORY = "thanawutmalirum29-creator/Wut-Browser"
-BASELINE_SOURCE = "a3e712cb0b453e82c5f61dc9fef2f998c54c7012"
+BASELINE_SOURCE = "f878fd6e770963c336ff9739f97ca1493b086d7b"
 NETWORK_CASES = {
     "systemAndManualProxyUseRealTlsAndKeepTheExistingDocument": "https_wss_route_changes",
     "isolatedProfileStoresAndWebViewsSurviveBothRouteChanges": "profile_storage_route_changes",
@@ -105,7 +105,7 @@ def validate_api35_regression(evidence, source_sha, source_root):
             and result.get("lane") == "api35-regression" and result.get("androidApi") == 35 and result.get("abi") == "x86_64"
             and result.get("fullControlledSuite") is False and result.get("externalGameNavigation") is False
             and result.get("instrumentationTimeoutSeconds") == 1200
-            and result.get("appVersion") == "0.1.3" and result.get("versionCode") == 4,
+            and result.get("appVersion") == "0.1.4" and result.get("versionCode") == 5,
             "API35 regression is incomplete or belongs to another source/version")
     expected = set()
     inventory = source_cases(source_root)
@@ -146,7 +146,7 @@ def validate_api35_regression(evidence, source_sha, source_root):
     adaptive = validate_adaptive(evidence, actual)
     profile_ui = validate_profile_ui(evidence, actual, required=False)
     network = read_json(evidence / "network-test-evidence.json").get("profile_storage_route_changes", {})
-    require(network.get("status") == "passed" and network.get("appVersion") == "0.1.3",
+    require(network.get("status") == "passed" and network.get("appVersion") == "0.1.4",
             "API35 profile storage and route-change regression did not pass")
     image_path = evidence / "emulator-image-package.xml"
     require(image_path.is_file() and hashlib.sha256(image_path.read_bytes()).hexdigest() == result.get("systemImageMetadataSha256")
@@ -174,13 +174,13 @@ def validate_localization(evidence, actual):
     require(isinstance(rows, list) and len(rows) == 2 and {row.get("language") for row in rows} == {"en", "th"},
             "Localization evidence must contain exactly English and Thai")
     labels = {
-        "en": {"menu": {"Games & favorites", "Browser profiles", "Performance monitor",
+        "en": {"menu": {"Games & favorites", "Cloud Play", "Browser profiles", "Performance monitor",
                         "Network & connection checks", "Settings & updates"},
                "network": {"Network", "Connection", "Android network", "Android VPN", "Connection mode",
                            "Follow Android · default", "Administrator-approved HTTP proxy", "Check the selected website"},
                "supported": {"Proxy host or IP", "Port"},
                "unsupported": {"This WebView does not support app proxy overrides. System networking remains available."}},
-        "th": {"menu": {"เกมและรายการโปรด", "โปรไฟล์เบราว์เซอร์", "ตรวจประสิทธิภาพ",
+        "th": {"menu": {"เกมและรายการโปรด", "เล่นบนคลาวด์", "โปรไฟล์เบราว์เซอร์", "ตรวจประสิทธิภาพ",
                         "เครือข่ายและตรวจการเชื่อมต่อ", "ตั้งค่าและอัปเดต"},
                "network": {"เครือข่าย", "สถานะการเชื่อมต่อ", "เครือข่าย Android", "VPN ของ Android", "โหมดการเชื่อมต่อ",
                            "ตามการตั้งค่า Android · ค่าเริ่มต้น", "HTTP Proxy ที่ผู้ดูแลอนุญาต", "ตรวจการเชื่อมต่อเว็บไซต์ที่เลือก"},
@@ -191,7 +191,8 @@ def validate_localization(evidence, actual):
         language = row["language"]
         require(row.get("status") == "passed" and row.get("persistedLanguage") == language
                 and row.get("restoredLanguage") == language, f"Persisted/restored locale did not pass: {language}")
-        require(row.get("sameDocumentAndWebView") is True and row.get("appliedMode") == "SYSTEM"
+        require(row.get("cloudReceiverReturnedToDocument") is True and row.get("sameDocumentAndWebView") is True
+                and row.get("appliedMode") == "SYSTEM"
                 and row.get("probeStatus") == "IDLE", f"Localization changed the document or route: {language}")
         supported = row.get("proxyOverrideSupported")
         require(type(supported) is bool, f"Missing actual proxy capability: {language}")
@@ -231,13 +232,13 @@ def validate_evidence(evidence, source_sha, source_root):
     image = ET.parse(image_path).getroot()
     require(any(item.tag.rsplit("}", 1)[-1] == "localPackage" and item.get("path") == device["systemImagePackage"]
                 for item in image.iter()), "Canonical emulator metadata describes another package")
-    require(device.get("sequence") == ["full-suite-code4", "profile-upgrade-4-to-5", "published-source-3-to-4", "same-source-4-to-5"],
+    require(device.get("sequence") == ["full-suite-code5", "profile-upgrade-5-to-6", "published-source-4-to-5", "same-source-5-to-6"],
             "Canonical proof sequence differs from the reviewed no-downgrade protocol")
-    preserved = read_json(evidence / "preserved-code4-inputs.json")
-    require(preserved == read_json(evidence / "restored-code4-inputs.json")
+    preserved = read_json(evidence / "preserved-code5-inputs.json")
+    require(preserved == read_json(evidence / "restored-code5-inputs.json")
             and set(preserved) == {"app-debug.apk", "app-debug-androidTest.apk", "output-metadata.json"}
             and all(re.fullmatch(r"[0-9a-f]{64}", value) for value in preserved.values()),
-            "The original code4 app/test/metadata inputs were not restored exactly")
+            "The original code5 app/test/metadata inputs were not restored exactly")
     ordinary = summary(evidence / "android-tests.json")
     actual = cases(evidence / "android-tests.xml")
     require(len(actual) == ordinary["tests"] and sum(actual.values()) == ordinary["passed"],
@@ -249,7 +250,7 @@ def validate_evidence(evidence, source_sha, source_root):
     for method, key in NETWORK_CASES.items():
         require(actual.get(("dev.wut.browser.NetworkDeviceTest", method)) is True,
                 f"Critical network test did not pass (skips are insufficient): {method}")
-        require(network.get(key, {}).get("status") == "passed" and network[key].get("appVersion") == "0.1.3",
+        require(network.get(key, {}).get("status") == "passed" and network[key].get("appVersion") == "0.1.4",
                 f"Missing current network scenario evidence: {key}")
     packaging = read_json(evidence / "network-fixture-packaging.json")
     require(packaging.get("fixtureCaPresent") is True and packaging.get("fixtureConfigPresent") is True
@@ -261,8 +262,8 @@ def validate_evidence(evidence, source_sha, source_root):
                 f"Wrong same-source upgrade test: {name}")
     before = read_json(evidence / "upgrade-observations-preflight.json")
     after = read_json(evidence / "upgrade-observations-verify.json")
-    require(before.get("installedVersionCode") == 4 and after.get("installedVersionCode") == 5,
-            "Same-source upgrade must demonstrate code 4 to code 5")
+    require(before.get("installedVersionCode") == 5 and after.get("installedVersionCode") == 6,
+            "Same-source upgrade must demonstrate code 5 to code 6")
     require(marker_values(before, "upgrade preflight") == marker_values(after, "upgrade verify"),
             "Same-source upgrade changed the stored markers")
     migration = evidence / "source-migration"
@@ -274,17 +275,17 @@ def validate_evidence(evidence, source_sha, source_root):
     provenance = read_json(migration / "provenance.json")
     require(provenance.get("baselineSource") == BASELINE_SOURCE and provenance.get("networkSource") == source_sha,
             "Migration source commits do not match the published baseline and exact release source")
-    require(provenance.get("beforeVersionCode") == 3 and provenance.get("afterVersionCode") == 4,
-            "Migration must demonstrate published source code 3 to code 4")
+    require(provenance.get("beforeVersionCode") == 4 and provenance.get("afterVersionCode") == 5,
+            "Migration must demonstrate published source code 4 to code 5")
     require(provenance.get("baselineProductionAndTestSourcesUnmodified") is True,
             "Migration must use the unmodified published baseline sources")
     checkpoint = read_json(migration / "baseline-checkpoint.json")
     observations = read_json(migration / "observations.json")
     require(marker_values(observations, "actual-source migration") == checkpoint.get("marker"),
             "Migration markers do not match the baseline checkpoint")
-    require(observations.get("beforeVersionCode") == 3 and observations.get("afterVersionCode") == 4
-            and observations.get("afterVersionName") == "0.1.3" and observations.get("networkMode") == "SYSTEM"
-            and observations.get("restoredTabCount") == 8, "Migration observations do not demonstrate v0.1.3 restoration")
+    require(observations.get("beforeVersionCode") == 4 and observations.get("afterVersionCode") == 5
+            and observations.get("afterVersionName") == "0.1.4" and observations.get("networkMode") == "SYSTEM"
+            and observations.get("restoredTabCount") == 8, "Migration observations do not demonstrate v0.1.4 restoration")
     profiles = validate_profiles(evidence, actual, source_sha, source_root)
     gaming = validate_gaming(evidence, actual)
     adaptive = validate_adaptive(evidence, actual)
@@ -323,7 +324,7 @@ def main():
     require(run.get("repository", {}).get("full_name") == REPOSITORY
             and run.get("head_repository", {}).get("full_name") == REPOSITORY, "CI evidence came from another repository")
     jobs = gh_json(f"repos/{REPOSITORY}/actions/runs/{args.run_id}/jobs?filter=latest&per_page=100").get("jobs", [])
-    for name in ("build", "device-tests", "device-tests-api35-regression"):
+    for name in ("build", "device-tests", "device-tests-api35-regression", "cloud-play"):
         require(any(job.get("name") == name and job.get("conclusion") == "success" for job in jobs),
                 f"Required successful CI job is absent: {name}")
     artifacts = gh_json(f"repos/{REPOSITORY}/actions/runs/{args.run_id}/artifacts?per_page=100").get("artifacts", [])

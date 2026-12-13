@@ -394,8 +394,8 @@ def validate_profiles(evidence, actual, source_sha, source_root):
     profile_ui = validate_profile_ui(evidence, actual, required=True)
     upgrade = evidence / "profile-upgrade"
     result = read(upgrade / "result.json")
-    require(result.get("status") == "passed" and result.get("beforeVersionCode") == 4
-            and result.get("afterVersionCode") == 5 and result.get("ownedProfileCount") == 8
+    require(result.get("status") == "passed" and result.get("beforeVersionCode") == 5
+            and result.get("afterVersionCode") == 6 and result.get("ownedProfileCount") == 8
             and result.get("retainedClosedProfiles") == 1 and result.get("downgradeUsed") is False
             and result.get("uninstallOrDataClearBetweenPhases") is False, "Independent-profile install-r gate is incomplete")
     for key in ("exactProfileIdsPreserved", "allFivePersistentMarkersPreserved", "pendingRetirementCompletedInFreshProcess",
@@ -436,8 +436,8 @@ def validate_profiles(evidence, actual, source_sha, source_root):
     phase_pids = []
     phase_methods = {"seed": "seedIndependentProfiles", "preflight": "verifyIndependentProfilesBeforeUpgrade",
                      "verify": "verifyIndependentProfilesAfterUpgrade"}
-    for phase, code, apk_key in (("seed", 4, "baselineApkSha256"), ("preflight", 4, "baselineApkSha256"),
-                                 ("verify", 5, "candidateApkSha256")):
+    for phase, code, apk_key in (("seed", 5, "baselineApkSha256"), ("preflight", 5, "baselineApkSha256"),
+                                 ("verify", 6, "candidateApkSha256")):
         stats = read(upgrade / f"{phase}-junit.json")
         require(stats.get("tests") == stats.get("passed") == 1 and stats.get("failed") == stats.get("skipped") == 0
                 and stats.get("runnerCompleted") is True and stats.get("incompleteTests") == 0,

@@ -187,9 +187,9 @@ import hashlib,json,sys
 from pathlib import Path
 out=Path(sys.argv[1])
 elements=json.loads((out/'apk-output-metadata.json').read_text())['elements']
-assert len(elements)==1 and elements[0]['versionCode']==4 and elements[0]['versionName']=='0.1.3', elements
+assert len(elements)==1 and elements[0]['versionCode']==5 and elements[0]['versionName']=='0.1.4', elements
 value=json.loads((out/'regression.json').read_text())
-value.update(appVersion='0.1.3',versionCode=4,
+value.update(appVersion='0.1.4',versionCode=5,
  appApkSha256=hashlib.sha256(Path('app/build/outputs/apk/debug/app-debug.apk').read_bytes()).hexdigest(),
  testApkSha256=hashlib.sha256(Path('app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk').read_bytes()).hexdigest())
 (out/'regression.json').write_text(json.dumps(value,indent=2)+'\n')
@@ -260,7 +260,7 @@ for language in ('en','th'):
         for extension in ('xml','png'):
             assert (out/'profile-localization'/f'{language}-{label}.{extension}').is_file()
 network=gate.read_json(out/'network-test-evidence.json').get('profile_storage_route_changes',{})
-assert network.get('status')=='passed' and network.get('appVersion')=='0.1.3'
+assert network.get('status')=='passed' and network.get('appVersion')=='0.1.4'
 result=gate.read_json(out/'regression.json')
 result.update(summary=summary,profileOperations=operations,localization=localization,
               profileLocalizationStatus=profile_localization['status'],websitePopup=popup,

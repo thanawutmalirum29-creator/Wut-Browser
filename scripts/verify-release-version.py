@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify v0.1.3 package, version, production signer, and the pinned published baseline."""
+"""Verify v0.1.4 package, version, production signer, and the pinned published baseline."""
 import argparse
 import hashlib
 import json
@@ -9,7 +9,7 @@ from pathlib import Path
 
 
 PACKAGE = "dev.wut.browser"
-BASELINE_SHA256 = "622d40651975e0f5c47f76d9e0f65f0fbf8d234166b10541db29984aaa7e1d91"
+BASELINE_SHA256 = "d8a4a294e116e2c5b54865db0e2dbe98ce8d9149ed746d51ad7cb4cf3372caae"
 PRODUCTION_SIGNER = "ed720ec7c91be313ee8ea4bc401e82aa1229abacd2353de7ebea0f49164aed71"
 
 
@@ -41,18 +41,18 @@ def main():
     parser.add_argument("--baseline-apk", type=Path, required=True)
     parser.add_argument("--build-tools", type=Path, required=True)
     args = parser.parse_args()
-    require(args.version == "0.1.3", "This release gate is scoped to reviewed v0.1.3/code 4")
+    require(args.version == "0.1.4", "This release gate is scoped to reviewed v0.1.4/code 5")
     metadata = json.loads(args.metadata.read_text())
     elements = metadata.get("elements", [])
     require(len(elements) == 1, "Expected one universal APK")
     require(metadata.get("applicationId") == PACKAGE, "Wrong metadata applicationId")
     require(elements[0].get("versionName") == args.version, "Tag and metadata versionName differ")
-    require(elements[0].get("versionCode") == 4, "v0.1.3 must use versionCode 4")
+    require(elements[0].get("versionCode") == 5, "v0.1.4 must use versionCode 5")
     baseline = inspect_apk(args.baseline_apk, args.build_tools)
     candidate = inspect_apk(args.apk, args.build_tools)
-    require(baseline["sha256"] == BASELINE_SHA256, "Published v0.1.2 APK bytes differ from the reviewed baseline")
-    require((baseline["versionName"], baseline["versionCode"]) == ("0.1.2", 3), "Unexpected baseline APK version")
-    require((candidate["versionName"], candidate["versionCode"]) == (args.version, 4), "Unexpected candidate APK version")
+    require(baseline["sha256"] == BASELINE_SHA256, "Published v0.1.3 APK bytes differ from the reviewed baseline")
+    require((baseline["versionName"], baseline["versionCode"]) == ("0.1.3", 4), "Unexpected baseline APK version")
+    require((candidate["versionName"], candidate["versionCode"]) == (args.version, 5), "Unexpected candidate APK version")
     require(candidate["versionCode"] > baseline["versionCode"], "Release must upgrade the published APK")
     print(json.dumps({"status": "verified", "baseline": baseline, "candidate": candidate}, indent=2))
 
