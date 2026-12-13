@@ -36,6 +36,7 @@ jobs:
             jq -e '.workflow_run.id == 49122041410 and .name == "upgrade-evidence"'
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16679727508/zip" > proof.zip
           echo '018c2b230858ab62b216da63d55a55b07e871990f3ca83b57a48b47dc9fbbb32  proof.zip' | sha256sum --check
+          mkdir -p evidence/signed-upgrade
           unzip -q proof.zip -d evidence/signed-upgrade
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16678897984/zip" > gate.zip
           echo '571d3bbe37814852939054a5d0aec16e0b77f70e4747c9e7e7dd2a79825164ce  gate.zip' | sha256sum --check
