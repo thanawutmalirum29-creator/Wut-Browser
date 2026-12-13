@@ -1,5 +1,14 @@
 .local-library { min-width: 0; overflow-wrap: anywhere; }
-.local-library > p { margin: 12px 0; }
+.local-library > p { margin: 10px 0; max-width: 82ch; }
+.local-library [role=status]:empty { display: none; }
+.local-library [data-lf-status]:not(:empty) { padding: 8px 12px; border-radius: 10px; color: var(--mint-ink); background: var(--mint-soft); }
+.local-library [data-lf-status].lf-error { color: var(--danger); background: var(--raised); }
+.local-library :is(.lf-panel,.lf-file) { box-shadow: var(--shadow); }
+.local-library .lf-folders button { justify-content: flex-start; }
+.local-library .lf-folders button[aria-pressed=true] { background: var(--accent-soft); }
+.local-library summary { min-height: 44px; padding-block: 10px; color: var(--accent); }
+.local-library .lf-create button, .local-library [data-lf-store] { background: var(--mint); color: #102622; }
+.local-library .lf-danger { color: var(--danger); }
 .lf-heading, .lf-row, .lf-toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .lf-heading { justify-content: space-between; align-items: start; }
 .local-library fieldset { padding: 0; margin: 0; border: 0; min-width: 0; }

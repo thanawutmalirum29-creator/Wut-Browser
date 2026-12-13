@@ -1,6 +1,6 @@
 # Wut Browser Web Edition
 
-**Web 0.2.2 Preview candidate — Multi-Screen Cloud Play**
+**Web 0.3.0 Preview — Launcher and Orbit Catch UI**
 
 The home screen groups profile tabs, address entry, the cloud player, Orbit Catch, Runtime Lab and saved sites. The profile bar and navigation stay available while longer lists scroll inside the app. Use **+** for another profile. Each has a separate launcher database for saved sites, settings and history. Switching profiles keeps open panes mounted in this window. External login cookies, files and local game storage remain browser-managed and shared.
 
