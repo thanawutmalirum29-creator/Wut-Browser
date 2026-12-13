@@ -100,7 +100,15 @@ try {
       await frames[0].locator('#marker').fill('owned-alpha');await frames[0].locator('#save').click();await wait(async()=>{try{return JSON.parse(await frames[0].locator('#result').innerText()).indexedDB==='owned-alpha';}catch{return false;}},'owned storage write completed');await frames[1].locator('#read').click();await wait(async()=>{try{return JSON.parse(await frames[1].locator('#result').innerText()).indexedDB==='owned-alpha';}catch{return false;}},'other pane reads shared origin data');
       const shared=JSON.parse(await frames[1].locator('#result').innerText());for(const key of ['cookie','localStorage','indexedDB','cacheStorage'])equal(shared[key],'owned-alpha','ordinary same-origin panes share '+key);equal(shared.sessionStorage,'owned-alpha','same-origin frames within one top-level tab share sessionStorage');
       await settings(page);await page.locator('#theme').selectOption('light');await page.locator('#performance').selectOption('performance');await page.locator('[data-nav="workspace"]').click();equal(await Promise.all(frames.map(f=>f.locator('#document').innerText())),ids,'settings and navigation preserve iframe documents');
-      await page.locator('#open-playground').click();equal(await page.locator('#panes iframe').count(),2,'third pane not created');
+      await page.locator('#open-playground').click();
+      equal(await page.locator('#panes iframe').count(),3,'a third pane opens without replacing the first two');
+      equal(await page.locator('#panes iframe:visible').count(),1,'new tab can be focused individually');
+      await page.locator('#pane-tabs button').first().click();
+      equal(await page.locator('#panes iframe:visible').count(),3,'all three panes can be shown simultaneously');
+      await page.locator('[data-close-pane]').last().click();
+      await page.locator('#dialog-form button[type="submit"]').click();
+      await wait(async()=>await page.locator('#panes iframe').count()===2,'explicitly closing only the new pane');
+      equal(await Promise.all(frames.map(f=>f.locator('#document').innerText())),ids,'original documents remain after third pane closes');
       result.screenshots.push(await capture(page,engineName,'split-view'));
       await page.locator('[data-close-pane]').first().click();await page.locator('[data-cancel]').click();equal(await page.locator('#panes iframe').count(),2,'cancel preserves both panes');equal(await frames[0].locator('#document').innerText(),ids[0],'cancel keeps same document');
       await page.locator('[data-close-pane]').first().click();await page.locator('#dialog-form button[type="submit"]').click();await wait(async()=>await page.locator('#panes iframe').count()===1,'explicit pane close');equal(await page.frames().filter(f=>f.url().includes('/lab/'))[0].locator('#document').innerText(),ids[1],'unrelated pane preserved');

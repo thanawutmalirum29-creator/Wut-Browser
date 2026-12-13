@@ -66,3 +66,4 @@ video { display: block; width: min(100%, calc((100dvh - 120px) * 16 / 9)); aspec
 #hint { padding: 0 12px }
 @media (max-height: 520px) { #hint { display: none } #toolbar { gap: 5px } }
 @media (max-width: 590px) { #stats { width: 100% } }
+#lobby video { width: 100%; max-height: 30dvh; object-fit: contain; border-radius: 12px }

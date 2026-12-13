@@ -1,0 +1,14 @@
+#cloud-play { margin-top: 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
+#cloud-play summary { display: flex; align-items: center; gap: 14px; cursor: pointer; list-style: none; padding: 14px 18px; border-radius: inherit; }
+#cloud-play summary::-webkit-details-marker { display: none; }
+#cloud-play summary svg:first-child { width: 42px; flex: none; color: var(--accent); background: var(--accent-soft); border-radius: 12px; padding: 6px; }
+#cloud-play summary svg:last-child { width: 20px; flex: none; margin-left: auto; color: var(--muted); }
+#cloud-play[open] summary svg:last-child { transform: rotate(180deg); }
+#cloud-play small { display: block; line-height: 1.5; }
+.cloud-body { padding: 16px 18px 18px; border-top: 1px solid var(--line); }
+.cloud-body > p:first-child { font-size: 14px; max-width: 72ch; margin-bottom: 12px; }
+.cloud-controls { display: flex; align-items: stretch; gap: 10px; flex-wrap: wrap; margin: 6px 0 8px; }
+#cloud-host { flex: 3 1 250px; min-width: 0; }
+#cloud-launch { flex: 1 1 auto; }
+#cloud-target { display: block; font-weight: 600; overflow-wrap: anywhere; color: var(--accent); font-size: 14px; }
+#cloud-target:not(:empty), #cloud-error { margin-bottom: 6px; }

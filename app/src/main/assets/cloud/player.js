@@ -175,9 +175,10 @@ async function start(game) {
     const pc = new RTCPeerConnection(rtc)
     const video = document.createElement('video')
     video.autoplay = video.playsInline = video.muted = true
-    video.hidden = true
-    video.srcObject = new MediaStream()
-    $('screen').append(video)
+    // WebKit can decode RTP without producing a frame for a video in a
+    // hidden container. Mount the muted preview in the visible lobby first.
+    const incoming = new MediaStream()
+    $('status').before(video)
     const channel = pc.createDataChannel('controls')
     session = {
       origin, pc, video, channel, audio, sound: audio, game: game.id, title: ++sequence + ' · ' + game.title + ' · ' + new URL(origin).host,
@@ -197,7 +198,16 @@ async function start(game) {
     }
     pc.ontrack = event => {
       if ('jitterBufferTarget' in event.receiver) event.receiver.jitterBufferTarget = 0
-      video.srcObject.addTrack(event.track)
+      incoming.addTrack(event.track)
+      if (event.track.kind !== 'video') return
+      video.srcObject = incoming
+      // WebKit may decode RTP without displaying a stream attached while
+      // the inbound track was still muted. Bind once the source is live.
+      event.track.onunmute = () => {
+        if (session.ended || video.videoWidth) return
+        video.srcObject = new MediaStream(incoming.getTracks())
+        video.play().catch(() => {})
+      }
     }
     pc.addTransceiver('video', { direction: 'recvonly' })
     if (audio) pc.addTransceiver('audio', { direction: 'recvonly' })
@@ -214,14 +224,14 @@ async function start(game) {
       const ready = () => {
         if (channel.readyState === 'open' && video.videoWidth) resolve()
       }
-      channel.onopen = video.onloadeddata = ready
-      video.hidden = false
+      channel.onopen = video.onloadeddata = video.onresize = ready
       video.play().catch(() => {})
       ready()
     })
     if (session.ended) throw new Error('closed')
     clearTimeout(session.timeout)
     session.interval = setInterval(() => sample(session).catch(() => {}), 1000)
+    $('screen').append(video)
     bindPointer(video, session)
     sessions.add(session)
     busy(false)
