@@ -69,8 +69,15 @@ jobs:
               if len(jobs["jobs"]) != jobs["total_count"] or not any(
                       j["status"] in ("queued", "in_progress") for j in jobs["jobs"]):
                   return False
-              if any(re.search(r"release|signing|publish|deploy|endurance", j["name"], re.I)
-                     and j["status"] != "completed" for j in jobs["jobs"]):
+              # The emulator migration reads an old published APK source.
+              # This exact CI job has no signing or publishing operation.
+              def protected(j):
+                  if j["status"] == "completed":
+                      return False
+                  if path == ".github/workflows/ci.yml" and j["name"] == "device-api37-published-source-migration":
+                      return False
+                  return bool(re.search(r"release|signing|publish|deploy|endurance", j["name"], re.I))
+              if any(protected(j) for j in jobs["jobs"]):
                   return False
               live = api(f"pulls/{event['number']}")
               last = api(f"actions/runs/{old_id}")

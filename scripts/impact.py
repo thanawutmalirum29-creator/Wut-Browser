@@ -22,11 +22,11 @@ DEPS = {
     "receiver": ("protocol", "direct-client", "keyboard", "network"),
     "network": (), "keyboard": (), "direct-client": (), "protocol": (),
     "web": ("web-app", "cloud-tests", "cloud-runtime", "gateway", "provider", "docker", "web-ci"),
-    "web-app": ("web-runtime", "web-experiments", "web-ui", "web-perf", "receiver", "web-deps"),
+    "web-app": ("web-runtime", "experiments-source", "web-ui", "web-perf", "receiver", "web-deps"),
     "web-runtime": (), "web-deps": (), "web-ui": (), "web-perf": (),
-    "web-experiments": ("web-deps", "prototype-ci"),
-    "windows": ("desktop",), "linux": ("desktop",),
-    "desktop": ("web-app", "supervisor", "gateway", "ci", "desktop-packaging"),
+    "web-experiments": ("experiments-source", "web-deps", "prototype-ci"), "experiments-source": (),
+    "windows": ("desktop", "ci"), "linux": ("desktop", "ci"),
+    "desktop": ("web-app", "supervisor", "gateway", "desktop-packaging"),
     "desktop-packaging": (),
     "gateway": ("protocol", "cloud-runtime", "direct-host"),
     "direct-host": ("direct-client",), "cloud-runtime": ("protocol", "receiver", "web-runtime"),
@@ -36,7 +36,7 @@ DEPS = {
     "android-tests": (), "ci": (), "web-ci": (), "prototype-ci": (),
     "host": ("web-app", "desktop", "docker", "provider", "ci", "cloud-tests"),
     "cloud": ("cloud-runtime", "cloud-tests", "ci"),
-    "cloud-tests": ("provider",), "packaging": (),
+    "cloud-tests": ("provider",), "packaging": (), "scheduling": (),
     "release": ("android", "cloud", "host", "windows", "linux", "web", "packaging"),
 }
 SCHEMA = 2
@@ -83,7 +83,7 @@ def category(path):
     if path.startswith("web/package"):
         return "web-deps"
     if path.startswith("web/experiments/"):
-        return "web-experiments"
+        return "experiments-source"
     if path.startswith("web/public/runtime/"):
         return "web-runtime"
     if path.startswith("web/src/runtime/"):
@@ -102,6 +102,10 @@ def category(path):
         return "desktop"
     if path.startswith("docs/") and path != "docs/RELEASE_NOTES.md" or path == "README.md":
         return "documentation"
+    # The isolated cancellation job cannot build, test or provide evidence.
+    # Its policy has its own hash. Actual verifier changes remain universal.
+    if path == ".github/workflows/pr-retire.yml":
+        return "scheduling"
     if path.startswith(".github/actions/cloud-sample/") or path == "scripts/cloud_evidence.py":
         return "cloud-tests"
     if path in (".github/workflows/release.yml", "scripts/SignDesktop.java", "scripts/release_assets.py",

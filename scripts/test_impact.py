@@ -42,6 +42,10 @@ class Scheduling(unittest.TestCase):
         self.assertEqual(impacted("web/package-lock.json"), {"web", "web-experiments", "host", "linux", "windows"})
         self.assertEqual(impacted("unclassified-build-rule"), set(self.diff) | {"web", "web-experiments"})
         self.assertEqual(impacted("docs/HANDOVER_0.1.8.md"), set())
+        self.assertEqual(impacted(".github/workflows/pr-retire.yml"), set())
+        self.assertEqual(impacted(".github/workflows/ci.yml"), set(self.diff))
+        self.assertEqual(impacted(".github/workflows/web.yml"), {"web"})
+        self.assertEqual(impacted(".github/workflows/web-experiments.yml"), {"web-experiments"})
 
     def test_relative_import_crosses_boundaries_and_cycles_stop(self):
         self.assertIn("direct-client", ci.imports()["web-ui"])
@@ -162,7 +166,12 @@ class Scheduling(unittest.TestCase):
             else:
                 return dict(jobs=self.jobs, total_count=len(self.jobs))
         scope["api"] = api
+        self.jobs.append(dict(name="device-api37-published-source-migration", status="queued"))
         self.assertTrue(scope["retire"](8))
+        for label in ("release", "publish", "signing", "deployment", "cloud-endurance-60",
+                      "device-api37-published-source-migration-publish"):
+            with patch.dict(self.jobs[-1], name=label):
+                self.assertFalse(scope["retire"](8))
         for bad in (9, 10, "8", -1, True):
             self.assertFalse(scope["retire"](bad))
         for changes in (dict(run_attempt=2), dict(event="push"), dict(status="completed"),
