@@ -1,3 +1,37 @@
-:root { --bg: #101118; --surface: #191b26; --raised: #252837; --line: #2d3040; --text: #f3f2fa; --muted: #a8abbd; --accent: #afa0ff; --accent-soft: #afa0ff16; --mint: #65e1c5; --mint-soft: #65e1c511; --warning: #edc574; --danger: #ffa6a9; }
-:root[data-theme='light'] { color-scheme: light; --bg: #f4f3fa; --surface: #ffffff; --raised: #eeecf9; --line: #dddce8; --text: #202131; --muted: #656778; --accent: #6150bd; --accent-soft: #6150bd0e; --mint: #65e1c5; --mint-soft: #087c6810; --warning: #9a6a13; --danger: #ba2b46; }
-:root[data-theme='light'] .accent, :root[data-theme='light'] .capability .symbol, :root[data-theme='light'] .card-tools button[aria-pressed='true'] { color: #087c68; }
+:root {
+  --bg: #101118;
+  --surface: #191b27;
+  --raised: #24283a;
+  --line: #32364b;
+  --text: #f5f5fd;
+  --muted: #b1b5cb;
+  --accent: #bbadff;
+  --accent-soft: #aa96ff1a;
+  --mint: #74e9cd;
+  --mint-ink: #74e9cd;
+  --mint-soft: #5ce3c014;
+  --warning: #f4cf88;
+  --danger: #ffa4b3;
+  --focus: #91eedd;
+  --shadow: 0 8px 28px #05071021;
+  --dialog-shadow: 0 22px 72px #02030c63;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f4f3fa;
+  --surface: #ffffff;
+  --raised: #eeecfa;
+  --line: #dcddee;
+  --text: #1b2037;
+  --muted: #5d6379;
+  --accent: #5c46b3;
+  --accent-soft: #6d52d912;
+  --mint-ink: #087563;
+  --mint-soft: #087c6810;
+  --warning: #8f600b;
+  --danger: #b32246;
+  --focus: #5941ae;
+  --shadow: 0 6px 24px #37335b0a;
+  --dialog-shadow: 0 24px 68px #22214b26;
+}

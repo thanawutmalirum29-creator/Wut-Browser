@@ -169,7 +169,14 @@ try{
   await context.route('**/*',route=>{const url=new URL(route.request().url());if(url.origin===origin)return route.continue();return route.abort();});
   const page=await context.newPage();page.on('pageerror',e=>result.pageErrors.push(String(e)));
   await observeNativeLifecycle(page,result);
-  page.on('dialog',async dialog=>{result.dialogs.push({type:dialog.type(),text:dialog.message()});if(dialog.type()==='confirm'&&(/device hint recommends|Close this live instance/.test(dialog.message())))await dialog.accept();else await dialog.dismiss();});
+  const confirmAction = async (message) => {
+    const dialog = page.locator('#confirm-dialog[open]');
+    await dialog.waitFor();
+    const text = await dialog.locator('p').innerText();
+    check(text.includes(message), 'expected confirmation for ' + message);
+    result.dialogs.push({type:'confirm',text});
+    await dialog.locator('[value=accept]').click();
+  };
   try{
    const response=await page.goto(origin+'/runtime/');equal(response.status(),200,'built runtime route responds');
    check(response.headers()['content-security-policy'].includes("'wasm-unsafe-eval'"),'WASM compile policy explicit');
@@ -187,7 +194,9 @@ try{
    await wait(async()=> (await page.locator('.game .score').first().innerText()).startsWith('Caught 1'),'native pointer triggers WASM hit check');
    const first=await saveOf(page,0,`${name}-first`);equal(first.score,1,'actual caught orb saved');equal(first.misses,0,'pointer hit was not missed');
    const ids=[];ids.push(await page.locator('.game').first().getAttribute('data-instance'));
-   for(let i=1;i<4;i++){await page.locator('#add-game').click();await wait(async()=> (await page.locator('.game .status').nth(i).innerText()).includes('65,536'),`worker ${i+1} ready`);await page.locator('.game .pause-game').nth(i).click();ids.push(await page.locator('.game').nth(i).getAttribute('data-instance'));if(i===1){await page.locator('#layout').selectOption('2');equal(await page.locator('.game:visible').count(),2,'two live panes');}}
+   for(let i=1;i<4;i++){await page.locator('#add-game').click();
+    if (await page.locator('#confirm-dialog').isVisible()) await confirmAction('device hint recommends');
+    await wait(async()=> (await page.locator('.game .status').nth(i).innerText()).includes('65,536'),`worker ${i+1} ready`);await page.locator('.game .pause-game').nth(i).click();ids.push(await page.locator('.game').nth(i).getAttribute('data-instance'));if(i===1){await page.locator('#layout').selectOption('2');equal(await page.locator('.game:visible').count(),2,'two live panes');}}
    equal(new Set(ids).size,4,'four live instances distinct');await page.locator('#layout').selectOption('4');equal(await page.locator('.game:visible').count(),4,'four real panes');
    for(let i=1;i<4;i++)equal((await saveOf(page,i,`${name}-independent-${i}`)).score,0,'unrelated instance score preserved');
    await page.locator('.strip button').nth(0).click();await page.locator('#layout').selectOption('1');await page.locator('.strip button').nth(2).click();await page.locator('.strip button').nth(0).click();
@@ -230,6 +239,7 @@ try{
     }
    await page.locator('#layout').selectOption('4');const capture=join(output,`${name}-four-games.png`);await page.screenshot({path:capture,fullPage:true});result.screenshots.push(capture);
    await page.locator('#save-file').setInputFiles({name:'owned.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(first))});
+   await confirmAction('device hint recommends');
    await wait(async()=>await page.locator('.game').count()===5&&(await page.locator('.game .status').last().innerText()).includes('65,536'),'restore into independent new worker');
    equal(await saveOf(page,4,`${name}-restored`),first,'save restoration preserves exact state');equal(await page.locator('.game .pause-game').last().innerText(),'Resume','restored game waits for explicit resume');
    await page.locator('#save-file').setInputFiles({name:'future.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({...first,schema:99}))});await wait(async()=> (await page.locator('#global-status').innerText()).includes('invalid-or-future-save'),'reject future save');equal(await page.locator('.game').count(),5,'invalid save preserves existing game list');
@@ -244,7 +254,8 @@ try{
     await keyboardCanvas.press('ArrowLeft');await keyboardCanvas.press('Space');await wait(async()=>(await page.locator('.game .score').first().innerText()).startsWith('Caught 2'),'real Space key activates the visible target');
     equal((await saveOf(page,0,`${name}-keyboard-hit`)).score,2,'keyboard target reaches the real WASM hit logic');
     await keyboardCanvas.focus();const cursorPath=join(output,`${name}-keyboard-cursor.png`);await keyboardCanvas.screenshot({path:cursorPath});result.screenshots.push(cursorPath);
-    await page.locator('.strip button').nth(1).click();await page.locator('.game .close-game').nth(1).click();equal(await page.locator('.game').count(),4,'explicit close removes one instance');await page.locator('.strip button').first().click();equal((await saveOf(page,0,`${name}-after-other-close`)).score,2,'closing other game preserves score');
+    await page.locator('.strip button').nth(1).click();await page.locator('.game .close-game').nth(1).click();await confirmAction('Close this live instance');
+    await wait(async()=>await page.locator('.game').count()===4,'confirmed close completes');equal(await page.locator('.game').count(),4,'explicit close removes one instance');await page.locator('.strip button').first().click();equal((await saveOf(page,0,`${name}-after-other-close`)).score,2,'closing other game preserves score');
     const localSnapshot=await saveOf(page,0,`${name}-before-local-save`);
     await page.locator('.game .save-local-game').first().click();
     await wait(async()=> (await page.locator('#global-status').innerText()).startsWith('Saved in Wut Local files'),'explicit local save completes');
@@ -252,6 +263,7 @@ try{
     equal(await page.locator('[data-saved-game]').count(),1,'one explicit local save is listed');
     const originalSaveId=await page.locator('[data-saved-game]').getAttribute('data-saved-game');
     await page.locator('[data-saved-game]').click();
+    await confirmAction('device hint recommends');
     await wait(async()=>await page.locator('.game').count()===5&&(await page.locator('.game .status').last().innerText()).includes('65,536'),'local save opens a new worker copy');
     equal(await saveOf(page,4,`${name}-local-copy`),localSnapshot,'local save restores exact paused state');
     equal(await page.locator('.game .pause-game').last().innerText(),'Resume','local restored copy waits for explicit resume');

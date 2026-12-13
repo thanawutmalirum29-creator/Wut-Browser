@@ -54,16 +54,17 @@ const $ = <T extends HTMLElement = HTMLElement>(selector: string): T => {
 const text = (key: CopyKey, tag = 'span', attrs = '') => `<${tag} data-i18n="${key}" ${attrs}>${esc(t(key))}</${tag}>`;
 const option = (value: string, key: CopyKey) => `<option value="${value}" data-i18n="${key}">${esc(t(key))}</option>`;
 const glyph = (path: string) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
-const nav = (id: View, key: CopyKey, icon: string) => `<button class="nav-button" data-nav="${id}" aria-current="${id === 'home' ? 'page' : 'false'}"><span class="nav-symbol" aria-hidden="true">${glyph(icon)}</span>${text(key)}</button>`;
+const compactNav: Partial<Record<View,CopyKey>> = { home: 'shortHome', library: 'shortLibrary', localFiles: 'shortFiles', history: 'shortHistory', workspace: 'shortWorkspace' };
+const nav = (id: View, key: CopyKey, icon: string) => `<button class="nav-button" data-nav="${id}" aria-current="${id === 'home' ? 'page' : 'false'}"><span class="nav-symbol" aria-hidden="true">${glyph(icon)}</span>${text(key,'span','class="nav-label"')}${text(compactNav[id] ?? key,'span','class="nav-short" aria-hidden="true"')}</button>`;
 
 $('#app').innerHTML = `<div class="shell" data-view="home">
   <aside class="rail" aria-label="Wut Browser">
-    <a class="brand" href="#home" data-home><span class="brand-mark" aria-hidden="true">W</span><span><strong>WUT</strong><small>BROWSER · WEB</small></span></a>
+    <a class="brand" href="#home" data-home><img class="brand-mark" src="/icons/icon.svg" alt="" width="42" height="42"><span><strong>WUT</strong><small>BROWSER · WEB</small></span></a>
     <nav aria-label="Main navigation">${nav('home', 'home','M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z')}${nav('library', 'library','M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z')}${nav('localFiles', 'localFiles','M2.5 6a2 2 0 0 1 2-2H10l2 3h7.5a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2Z M3 10h18')}${nav('history', 'history','M3 5v5h5 M3.2 10a9 9 0 1 1 1 7 M12 7v5l3 2')}${nav('workspace', 'workspace','M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM12 3v18')}${nav('settings', 'settings','M3 7h8m4 0h6M3 17h5m4 0h9 M15 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M12 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0')}</nav>
     <div class="rail-bottom"><small><span class="local-dot"></span>${text('local')}</small>${text('localHint', 'p', 'class="hint"')}</div>
   </aside>
   <div class="main-wrap">
-    <header class="topbar"><div class="app-title"><span class="brand-mark mobile-brand" aria-hidden="true">W</span><strong class="mobile-brand">Wut Browser</strong><div id="section-name">${esc(t('home'))}</div></div>
+    <header class="topbar"><div class="app-title"><img class="brand-mark mobile-brand" src="/icons/icon.svg" alt="" width="32" height="32"><strong class="mobile-brand">Wut Browser</strong><div id="section-name">${esc(t('home'))}</div></div>
       <div class="top-actions"><span class="version">${esc(APP_VERSION)} · ${text('preview')}</span><button class="icon" id="theme-toggle" aria-label="${esc(t('theme'))}">${glyph('M20 14a8.8 8.8 0 0 1-10-11A9 9 0 1 0 20 14Z')}</button><button class="icon" id="fullscreen" aria-label="${esc(t('fullscreen'))}">${glyph('M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5')}</button><button id="install-top" class="quiet" hidden>${text('install')}</button></div>
     </header>
     <div class="profiles" data-views="home library history workspace settings">
@@ -81,19 +82,20 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
           <label class="sr-only" for="address" data-i18n="address"></label>
           <div class="address-box"><span class="address-symbol">${glyph('M19 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M17 16l5 5')}</span>
             <input id="address" name="url" type="text" inputmode="url" autocomplete="url" spellcheck="false" maxlength="2048" placeholder="${esc(t('addressPlaceholder'))}">
-            <button type="button" id="save-address" class="icon quiet">${glyph('M6 3h12v18l-6-4-6 4Z M12 7v6M9 10h6')}${text('save','span','class="sr-only"')}</button>
+            <kbd aria-hidden="true">/</kbd><button type="button" id="save-address" class="icon quiet">${glyph('M6 3h12v18l-6-4-6 4Z M12 7v6M9 10h6')}${text('save','span','class="sr-only"')}</button>
             <button type="submit" class="icon primary">${glyph('M5 12h14m-6-6 6 6-6 6')}${text('open','span','class="sr-only"')}</button>
           </div>
         </form>
         <p id="address-error" class="error" role="alert"></p>
-        <div class="quick-games">
+        <div class="quick-games" role="group" aria-labelledby="play-options">
+        ${text('playOptions','h2','id="play-options" class="sr-only"')}
         <details id="cloud-play">
           <summary>
             <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
               <path d="M9 25h14a7 7 0 0 0 1-14 9 9 0 0 0-17 2A6.1 6.1 0 0 0 9 25Z"/>
               <path d="m14 12 6 4-6 4Z" fill="currentColor"/>
             </svg>
-            <span class="planet" aria-hidden="true"></span>
+            <span class="planet" aria-hidden="true"><i></i></span>
             <span>${text('cloudTitle','strong')}${text('cloudMode','small')}</span>
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
           </summary>
@@ -117,18 +119,20 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
           </div>
         </details>
         <button class="quick-tile" id="open-owned-runtime">
+          <span class="tile-art orbit" aria-hidden="true"><i></i></span>
           ${glyph('M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M9 7C3 10 1 15 3 18s8 2 13-2 7-8 5-10c-1-1-3-1-5-1 M6 6h.01 M19 20h.01')}
           <span><strong>Orbit Catch</strong>${text('localGame','small')}</span>
         </button>
         <button class="quick-tile" id="open-local-runtime-lab">
+          <span class="tile-art layers" aria-hidden="true"><i></i></span>
           ${glyph('M8 3h8 M10 3v7L4 19a1.4 1.4 0 0 0 1.4 2h13.2a1.4 1.4 0 0 0 1.4-2l-6-9V3 M7 15h10')}
           <span id="runtime-lab-entry"><strong>Runtime Lab</strong>${text('localLab','small')}</span>
         </button>
         </div>
       </section>
       <section data-views="home library" id="saved-section">
-        <div class="section-heading"><div>${text('yourSites', 'h2')}${text('yourSitesHint', 'p')}</div><button id="add-site">＋ ${text('add')}</button></div>
-        <div class="row filter-row"><button class="quiet" data-filter="all" aria-pressed="true">${text('all')}</button><button class="quiet" data-filter="favorites" aria-pressed="false">☆ ${text('favorites')}</button><small id="card-count"></small></div>
+        <div class="section-heading"><div>${text('yourSites', 'h2')}${text('yourSitesHint', 'p')}</div><button id="add-site">${glyph('M12 5v14M5 12h14')} ${text('add')}</button></div>
+        <div class="row filter-row"><button class="quiet" data-filter="all" aria-pressed="true">${text('all')}</button><button class="quiet" data-filter="favorites" aria-pressed="false">${glyph('M12 3l2.8 5.8L21 10l-4.5 4.4 1 6.1L12 17.6l-5.5 2.9 1-6.1L3 10l6.2-1.2Z')} ${text('favorites')}</button><small id="card-count"></small></div>
         <div class="site-list"><div id="cards" class="cards"></div><div id="cards-empty" class="empty" hidden data-i18n="empty"></div><button id="show-more" class="quiet" hidden>${text('showMore')}</button></div>
         <div class="notice"><strong data-i18n="externalTitle"></strong>${text('externalBody', 'p')}</div>
       </section>
@@ -137,16 +141,22 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
       <section data-views="settings" hidden>
         <div class="section-heading"><div>${text('settings', 'h2')}${text('settingsHint', 'p')}</div></div>
         <div class="panel settings-grid"><div class="field"><label for="language" data-i18n="language"></label><select id="language"><option value="th">ไทย</option><option value="en">English</option></select></div><div class="field"><label for="theme" data-i18n="theme"></label><select id="theme">${option('system','system')}${option('dark','dark')}${option('light','light')}</select></div><div class="field"><label for="performance" data-i18n="performance"></label><select id="performance">${option('auto','auto')}${option('battery','batterySaver')}${option('balanced','balanced')}${option('performance','performanceMode')}</select>${text('performanceHint','small')}</div><div class="field"><label data-i18n="savedLabel"></label><p id="saved-count"></p>${text('noExternalControl','small')}</div></div>
-        <div class="panel">${text('capabilitiesTitle','h3')}<dl class="metrics"><div class="metric">${text('hardware','dt')}<dd id="metric-cores"></dd></div><div class="metric">${text('deviceMemory','dt')}<dd id="metric-memory"></dd></div><div class="metric">${text('visibility','dt')}<dd id="metric-visibility"></dd></div><div class="metric">${text('effects','dt')}<dd id="metric-effects"></dd></div><div class="metric">${text('battery','dt')}<dd id="metric-battery"></dd></div></dl>${text('performanceLimit','p','class="hint"')}</div>
-        <div class="panel" id="install-panel">${text('pwaTitle','h3')}<p id="install-context" role="status"></p><p id="install-reported" class="hint" hidden data-i18n="installReported"></p><p id="pwa-status" class="hint"></p><div class="row pwa-actions"><button id="install-settings" hidden>${text('install')}</button><button id="check-update">${text('checkUpdate')}</button><button data-update id="apply-update" hidden>${text('updateNow')}</button></div>${text('installUnknown','p','class="hint"')}<details id="apple-install-help"><summary data-i18n="appleInstallTitle"></summary><ol class="help-list"><li data-i18n="appleInstallOpen"></li><li data-i18n="appleInstallShare"></li><li data-i18n="appleInstallAdd"></li><li data-i18n="appleInstallWebApp"></li><li data-i18n="appleInstallLaunch"></li></ol>${text('appleInstallLimits','p','class="hint"')}<a href="https://support.apple.com/guide/iphone/iphea86e5236/ios" target="_blank" rel="noopener noreferrer" data-i18n="appleInstallSource"></a> · <a href="https://support.apple.com/guide/ipad/ipad8f1f7a29/ipados" target="_blank" rel="noopener noreferrer" data-i18n="appleInstallIpadSource"></a></details>${text('installGuide','p','class="hint"')}<p class="link-line"><button id="diagnostics-link" type="button" data-i18n="diagnostics"></button></p>${text('diagnosticsHint','p','class="hint"')}</div>
+        <details class="panel fold">${text('capabilitiesTitle','summary')}<dl class="metrics"><div class="metric">${text('hardware','dt')}<dd id="metric-cores"></dd></div><div class="metric">${text('deviceMemory','dt')}<dd id="metric-memory"></dd></div><div class="metric">${text('visibility','dt')}<dd id="metric-visibility"></dd></div><div class="metric">${text('effects','dt')}<dd id="metric-effects"></dd></div><div class="metric">${text('battery','dt')}<dd id="metric-battery"></dd></div></dl>${text('performanceLimit','p','class="hint"')}</details>
+        <div class="panel" id="install-panel"><div class="install-heading">${text('pwaTitle','h3')}<span class="install-version">${esc(APP_VERSION)} · ${text('preview')}</span></div><p id="install-context" role="status"></p><p id="install-reported" class="hint" hidden data-i18n="installReported"></p><p id="pwa-status" class="hint"></p><div class="row pwa-actions"><button id="install-settings" hidden>${text('install')}</button><button id="check-update">${text('checkUpdate')}</button><button data-update id="apply-update" hidden>${text('updateNow')}</button></div>${text('installUnknown','p','class="hint"')}<details id="apple-install-help"><summary data-i18n="appleInstallTitle"></summary><ol class="help-list"><li data-i18n="appleInstallOpen"></li><li data-i18n="appleInstallShare"></li><li data-i18n="appleInstallAdd"></li><li data-i18n="appleInstallWebApp"></li><li data-i18n="appleInstallLaunch"></li></ol>${text('appleInstallLimits','p','class="hint"')}<a href="https://support.apple.com/guide/iphone/iphea86e5236/ios" target="_blank" rel="noopener noreferrer" data-i18n="appleInstallSource"></a> · <a href="https://support.apple.com/guide/ipad/ipad8f1f7a29/ipados" target="_blank" rel="noopener noreferrer" data-i18n="appleInstallIpadSource"></a></details>${text('installGuide','p','class="hint"')}<p class="link-line"><button id="diagnostics-link" type="button" data-i18n="diagnostics"></button></p>${text('diagnosticsHint','p','class="hint"')}</div>
         <div class="panel">${text('sessionTitle','h3')}${text('sessionBody','p','class="hint"')}<p class="link-line"><a href="${REPO}/tree/feature/web-edition/extensions/firefox-containers" target="_blank" rel="noopener noreferrer" data-i18n="extension"></a></p><p class="link-line"><a id="session-lab-link" href="/session-lab/" target="_blank" rel="noopener noreferrer" data-i18n="sessionLab"></a></p>${text('sessionLabHint','p','class="hint"')}</div>
-        <div class="panel"><div class="row"><button id="export-data">${text('export')}</button><button id="import-data">${text('import')}</button><input id="import-file" type="file" accept="application/json,.json" hidden></div>${text('importHint','p','class="hint"')}</div>
-        <div class="panel">${text('knownLimits','h3')}${text('limitsIntro','p','class="hint"')}<ul class="help-list"><li data-i18n="wolvesvilleLimit"></li><li data-i18n="mobileLimit"></li><li data-i18n="keyboard"></li></ul><div class="row"><a class="button" href="${REPO}/tree/feature/web-edition/web/docs" target="_blank" rel="noopener noreferrer" data-i18n="guide"></a><a class="button" href="${REPO}/releases" target="_blank" rel="noopener noreferrer" data-i18n="android"></a></div></div>
+        <div class="panel backup-panel">${text('launcherBackup','h3')}<div class="row"><button id="export-data">${text('export')}</button><button id="import-data">${text('import')}</button><input id="import-file" type="file" accept="application/json,.json" hidden></div>${text('importHint','p','class="hint"')}</div>
+        <details class="panel fold">${text('knownLimits','summary')}${text('limitsIntro','p','class="hint"')}<ul class="help-list"><li data-i18n="wolvesvilleLimit"></li><li data-i18n="mobileLimit"></li><li data-i18n="keyboard"></li></ul><div class="row"><a class="button" href="${REPO}/tree/feature/web-edition/web/docs" target="_blank" rel="noopener noreferrer" data-i18n="guide"></a><a class="button" href="${REPO}/releases" target="_blank" rel="noopener noreferrer" data-i18n="android"></a></div></details>
       </section>
       <section data-views="diagnostics" hidden><div id="diagnostic-panel"></div></section>
       <section data-views="localFiles" hidden><div id="local-library-panel"></div></section>
-      <section data-views="runtime" hidden><div class="section-heading"><div>${text('runtime', 'h2')}${text('runtimeRetained', 'p')}</div></div><div id="owned-runtime-host"></div></section>
-      <section data-views="runtimeLab" hidden><div class="section-heading"><div>${text('runtimeLab', 'h2')}${text('runtimeLabRetained', 'p')}</div><button data-home>${text('home')}</button></div>${text('runtimeLabLimit', 'p', 'class="notice"')}<div id="local-runtime-lab-recovery" class="notice" role="alert" hidden>${text('runtimeLabUnavailable', 'p')}<button id="retry-local-runtime-lab" hidden disabled>${text('runtimeLabRetry')}</button></div><div id="local-runtime-lab-host"></div></section>
+      <section data-views="runtime" hidden><div class="sr-only">${text('runtime', 'h2')}${text('runtimeRetained', 'p')}</div><div id="owned-runtime-host"></div></section>
+      <section data-views="runtimeLab" hidden><div class="lab-bar">
+        <button data-home>${glyph('M20 12H4m7-7-7 7 7 7')}${text('home')}</button>
+        ${text('runtimeLab','h2')}
+        <button id="lab-info" aria-haspopup="dialog">${glyph('M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v6M12 7h.01')}${text('moreInfo','span','class="sr-only"')}</button>
+      </div>
+      <dialog id="lab-help" aria-labelledby="lab-title">${text('runtimeLab','h2','id="lab-title"')}${text('runtimeLabLimit','p')}${text('runtimeLabRetained','p')}<form method="dialog" class="dialog-actions"><button>${text('closeInfo')}</button></form></dialog>
+      <div id="local-runtime-lab-recovery" class="notice" role="alert" hidden>${text('runtimeLabUnavailable', 'p')}<button id="retry-local-runtime-lab" hidden disabled>${text('runtimeLabRetry')}</button></div><div id="local-runtime-lab-host"></div></section>
       <footer>${text('footer')}<span><a href="${REPO}" target="_blank" rel="noopener noreferrer" data-i18n="source"></a> · ${text('footerScope')}</span></footer>
     </main>
   </div></div><button class="float-controls icon" id="float-top" aria-label="${esc(t('toTop'))}" hidden>↑</button><div id="toast" class="toast" role="status" hidden></div><dialog id="dialog"><form id="dialog-form"></form></dialog>`;
@@ -577,7 +587,7 @@ function addPane(url: string, name: string, owned: boolean): void {
   const id = crypto.randomUUID();
   const pane = document.createElement('article');
   pane.className = 'pane'; pane.dataset.owned = String(owned);
-  pane.innerHTML = `<div class="pane-head"><div class="pane-label"><strong>${esc(name)}</strong><small title="${esc(url)}">${esc(url)}</small></div><a class="button icon" href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-pane-url="${esc(url)}" aria-label="${esc(t('open'))}" title="${esc(t('open'))}">↗</a><button class="icon" data-close-pane="${id}" aria-label="${esc(t('closePane'))}">×</button></div><p class="pane-note" data-pane-note>${esc(t(owned?'embedOwn':'embedUnknown'))}</p>`;
+  pane.innerHTML = `<div class="pane-head"><div class="pane-label"><strong>${esc(name)}</strong><small title="${esc(url)}">${esc(url)}</small></div><a class="button icon" href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-pane-url="${esc(url)}" aria-label="${esc(t('open'))}" title="${esc(t('open'))}">${glyph('M6 18 18 6H8m10 0v10')}</a><button class="icon" data-close-pane="${id}" aria-label="${esc(t('closePane'))}">${glyph('M6 6l12 12M18 6 6 18')}</button></div><p class="pane-note" data-pane-note>${esc(t(owned?'embedOwn':'embedUnknown'))}</p>`;
   const frame = document.createElement('iframe');
   frame.title = name;
   frame.referrerPolicy = 'no-referrer';
@@ -671,6 +681,7 @@ $('#performance').addEventListener('change',event=>{
 });
 $('#open-playground').addEventListener('click',()=>requestPane(new URL(`/lab/?pane=${panes.size+1}`,location.origin).href,'Wut Playground',true));
 $('#open-owned-runtime').addEventListener('click',()=>navigate('runtime'));
+$('#lab-info').addEventListener('click', () => $<HTMLDialogElement>('#lab-help').showModal());
 $('#open-local-runtime-lab').addEventListener('click',()=>navigate('runtimeLab'));
 $('#retry-local-runtime-lab').addEventListener('click',()=>{
   if (ownedRuntimeLabState !== 'failed' || !ownedRuntimeLab) return;
@@ -710,7 +721,7 @@ $('#import-file').addEventListener('change',async()=>{
 $('#dialog-form').addEventListener('submit',event=>{event.preventDefault();const action=dialogAction;const data=new FormData($<HTMLFormElement>('#dialog-form'));$<HTMLDialogElement>('#dialog').close();if(action)void Promise.resolve(action(data)).catch(()=>toast(t('storageProblem')));});
 $('#dialog').addEventListener('click',event=>{if(event.target===$('#dialog')){const rect=$('#dialog').getBoundingClientRect();const e=event as MouseEvent;if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)$<HTMLDialogElement>('#dialog').close();}});
 $('#dialog').addEventListener('close',()=>{if($<HTMLDialogElement>('#dialog').open)return;dialogAction=null;lastFocus?.focus({preventScroll:true});});
-document.addEventListener('keydown',event=>{if(event.key==='/'&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&!$<HTMLDialogElement>('#dialog').open && !(event.target instanceof HTMLInputElement) && !(event.target instanceof HTMLTextAreaElement) && !(event.target instanceof HTMLSelectElement)){event.preventDefault();navigate('home');$('#address').focus();}});
+document.addEventListener('keydown',event=>{if(event.key==='/'&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&!document.querySelector('dialog[open]') && !(event.target instanceof HTMLInputElement) && !(event.target instanceof HTMLTextAreaElement) && !(event.target instanceof HTMLSelectElement)){event.preventDefault();navigate('home');$('#address').focus();}});
 document.addEventListener('visibilitychange',()=>{applyPresentation();renderMetrics();});
 for(const event of ['online','offline'])window.addEventListener(event,render);
 darkQuery.addEventListener('change',applyPresentation);motionQuery.addEventListener('change',()=>{applyPresentation();renderMetrics();});
