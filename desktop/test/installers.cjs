@@ -1,0 +1,42 @@
+'use strict'
+const fs = require('node:fs/promises')
+const {tmpdir} = require('node:os')
+const {execFile} = require('node:child_process')
+const {promisify} = require('node:util')
+const path = require('node:path')
+const assert = require('node:assert/strict')
+const {smoke} = require('./desktop-smoke.cjs')
+const {version} = require('../package.json')
+const run = promisify(execFile)
+const archive = suffix => path.resolve(__dirname, '../dist/wut-browser-' + version + suffix)
+
+async function linux(directory) {
+  const deb = archive('.deb')
+  assert.equal((await run('dpkg-deb', ['--field', deb, 'Version'])).stdout.trim(), version)
+  await run('dpkg-deb', ['--extract', deb, directory])
+  await smoke(path.join(directory, 'opt/Wut Browser/wut-browser'), true)
+  await run(archive('.AppImage'), ['--appimage-extract'], {cwd:directory, maxBuffer:10 * 1024 ** 2})
+  await smoke(path.join(directory, 'squashfs-root/wut-browser'), true)
+}
+
+// Only run the installer on the disposable Windows CI runner. Silent NSIS
+// installation writes per-user registration and shortcuts, even with /D.
+async function windows(directory) {
+  if (process.env.GITHUB_ACTIONS !== 'true') throw Error('Use a disposable Windows CI runner')
+  const install = path.join(directory, 'wut')
+  await run(archive('-setup.exe'), ['/S', '/D=' + install], {windowsVerbatimArguments:true})
+  try { await smoke(path.join(install, 'Wut Browser.exe'), true) }
+  finally { await run(path.join(install, 'Uninstall Wut Browser.exe'), ['/S', '_?=' + install],
+    {windowsVerbatimArguments:true}) }
+  await smoke(archive('-portable.exe'), true)
+}
+
+async function check() {
+  const directory = await fs.mkdtemp(path.join(tmpdir(), 'wut-installer-'))
+  try {
+    if (process.platform === 'linux') await linux(directory)
+    else if (process.platform === 'win32') await windows(directory)
+    else throw Error('Unvalidated installer platform')
+  } finally { await fs.rm(directory, {force:true, recursive:true, maxRetries:10}) }
+}
+check().catch(error => { console.error(error); process.exitCode = 1 })

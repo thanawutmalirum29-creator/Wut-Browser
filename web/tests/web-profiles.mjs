@@ -9,7 +9,8 @@ const output = resolve('test-results/cloud-' + name);
 await mkdir(output, { recursive: true });
 const build = await frozenBuild(resolve('dist'), await mkdtemp(resolve(output, 'profiles-')));
 const app = await staticOrigin(build);
-const browser = await engines[name].launch();
+const browser = await engines[name].launch(name === 'chromium' && process.env.WUT_TEST_CHROMIUM_EXECUTABLE
+  ? { executablePath: process.env.WUT_TEST_CHROMIUM_EXECUTABLE } : {});
 const report = { started: new Date().toISOString(), shell: build.manifest.build, engine: name,
   version: browser.version(), layouts: [], status: 'failed' };
 try {

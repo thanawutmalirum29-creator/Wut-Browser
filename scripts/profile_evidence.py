@@ -218,8 +218,8 @@ def validate_profile_ui(evidence, actual, *, required):
     rows = result.get("languages", [])
     require(len(rows) == 2 and {row.get("language") for row in rows} == {"en", "th"}, "Both profile UI languages are required")
     labels = {
-        "en": {"New independent profile · default", "Reuse an existing profile"},
-        "th": {"โปรไฟล์อิสระใหม่ · ค่าเริ่มต้น", "ใช้โปรไฟล์เดิมร่วมกัน"},
+        "en": {"New independent profile", "Local · This device", "Auto Cloud"},
+        "th": {"โปรไฟล์อิสระใหม่", "Local · เครื่องนี้", "Auto Cloud"},
     }
     for row in rows:
         language = row["language"]

@@ -53,6 +53,7 @@ class MainActivity : ComponentActivity(), BrowserHost {
     var gaming by mutableStateOf(false)
     var fullscreenPicker by mutableStateOf(false); private set
     var fullscreenTabs by mutableStateOf(false); private set
+    var newTabRequested by mutableStateOf(false)
     var closeRequested by mutableStateOf<String?>(null)
     var customView by mutableStateOf<View?>(null); private set
     var monitorVisible = false
@@ -191,7 +192,7 @@ class MainActivity : ComponentActivity(), BrowserHost {
         if (event.isCtrlPressed) {
             when (keyCode) {
                 KeyEvent.KEYCODE_TAB -> { switchTab(if (event.isShiftPressed) -1 else 1); return true }
-                KeyEvent.KEYCODE_T -> { engine.addTab(); return true }
+                KeyEvent.KEYCODE_T -> { newTabRequested = true; return true }
                 KeyEvent.KEYCODE_W -> { closeRequested = engine.selectedId; return true }
                 KeyEvent.KEYCODE_R -> { engine.selectedId?.let { engine.reload(it) }; return true }
             }

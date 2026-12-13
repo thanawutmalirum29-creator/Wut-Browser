@@ -32,7 +32,8 @@ export function validate(settings, registry = providers) {
 }
 
 export function fleet({ settings, journal, registry = providers, probe = runtime, now = Date.now,
-  credentials = a => JSON.parse(secret(a.credentialFile)) }) {
+  credentials = a => JSON.parse(secret(a.credentialFile)),
+  recoveryEvent = path => JSON.parse(secret(path)) }) {
   const locks = new Set()
   const state = journal.data
 
@@ -46,6 +47,23 @@ export function fleet({ settings, journal, registry = providers, probe = runtime
     state.limits[scope] = { daily: body.daily, monthly: body.monthly }
     journal.save()
     return { budgets: balances(config, account, state, now()) }
+  }
+
+  // Only a fresh, private owner-side incident can wake an interrupted machine.
+  // Lost player connections or a public directory outage are never machine signals.
+  function recovery(account, host, time) {
+    requireValue(host.automation === true && host.autoRecover === true && host.recoveryFile &&
+      host.allow?.includes('start'), 'denied')
+    const event = recoveryEvent(host.recoveryFile)
+    const detected = Date.parse(event.detectedAt)
+    requireValue(label(event.incident) && event.enabled === true && event.cause === 'provider-interruption' &&
+      event.provider === account.provider && event.owner === account.owner && event.account === account.id &&
+      same(event, host) && detected <= time && time - detected < 300000, 'incident')
+    const key = [account.provider, account.owner, host.region, host.id].join('/')
+    requireValue(!state.holds.some(h => h.key === key &&
+      (['stop', 'delete'].includes(h.action) && h.at >= detected ||
+       h.once?.startsWith('recovery/') && time - h.at < 3600000)), 'duplicate')
+    return 'recovery/' + event.incident
   }
 
   async function command(config, account, adapter, machines, body, policy) {
@@ -89,6 +107,15 @@ export function fleet({ settings, journal, registry = providers, probe = runtime
     requireValue(!previous.some(h => h.pending || h.action === 'create' || time - h.at < 120000 ||
       (policy?.once && h.once === policy.once)), 'duplicate')
     // No await between the final budget check and the durable reservation.
+    if (policy?.recovery) {
+      // Re-read consent after I/O. A stop or removed grant while listing machines wins.
+      const current = validate(settings(), registry)
+      const owner = current.accounts.find(a => a.id === account.id && a.provider === account.provider && a.owner === account.owner)
+      const host = owner?.hosts?.find(h => same(h, body))
+      requireValue(host && JSON.stringify(owner) === JSON.stringify(account) && action === 'start' && ['stopped', 'TERMINATED', 'EXITED'].includes(machine.status) &&
+        recovery(owner, host, time) === policy.once, 'denied')
+      admission(current, owner, state, quote(machine, host, time), time)
+    }
     const amount = charged ? admission(config, account, state, cost, time) : null
     const entry = { key, account: account.id, action, amount, scopes: budgetKeys(account),
       at: time, pending: true, requestId: randomUUID(), once: policy?.once }
@@ -186,6 +213,12 @@ export function fleet({ settings, journal, registry = providers, probe = runtime
         const idle = Number.isSafeInteger(host.idleMinutes) && host.idleMinutes > 0
         const action = host.startUTC === utc && allowed('start') ? 'start'
           : allowed('stop') && (idle || host.stopUTC === utc) ? 'stop' : null
+        if (!action && allowed('start') && host.autoRecover === true && host.stopUTC !== utc) {
+          try {
+            const once = recovery(account, host, now())
+            await perform({ ...base, id: host.id, region: host.region, action: 'start' }, { once, recovery: true })
+          } catch { /* Missing permission, stale event or budget holds leave the machine stopped. */ }
+        }
         if (!action) continue
         const scheduled = action === 'start' || host.stopUTC === utc
         await perform({ ...base, id: host.id, region: host.region, action },

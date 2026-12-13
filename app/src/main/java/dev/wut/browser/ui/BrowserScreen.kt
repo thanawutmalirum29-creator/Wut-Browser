@@ -54,6 +54,8 @@ import dev.wut.browser.MainActivity
 import dev.wut.browser.core.*
 import dev.wut.browser.diagnostics.DiagnosticsSampler
 import dev.wut.browser.engine.BrowserEngine
+import dev.wut.browser.engine.CloudMachine
+import kotlinx.coroutines.delay
 import dev.wut.browser.update.ReleaseInfo
 import dev.wut.browser.update.ReleaseUpdater
 import dev.wut.browser.update.VerifiedApk
@@ -110,14 +112,13 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
     var chooseAgent by remember { mutableStateOf(false) }
     var cloudPlay by remember { mutableStateOf(false) }
     var tabMenu by remember { mutableStateOf<String?>(null) }
-    var newTab by remember { mutableStateOf(false) }
+    var newTab by activity::newTabRequested
     var newTabUrl by remember { mutableStateOf(WOLVESVILLE_URL) }
     var newTabGame by remember { mutableStateOf(true) }
     var renamingTab by remember { mutableStateOf<String?>(null) }
     var tabName by remember { mutableStateOf("") }
     var chooserSlot by remember { mutableStateOf<Int?>(null) }
     var splitPicker by remember { mutableStateOf(false) }
-    var profilePicker by remember { mutableStateOf<String?>(null) }
     var confirm by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }
     val selected = engine.tab(engine.selectedId)
     val reducedEffects by remember(engine) { derivedStateOf { engine.resourceGuidance.reduceBrowserEffects } }
@@ -245,7 +246,9 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                     "profiles" -> ProfilesPanel(engine, th, onConfirm = { text, action -> confirm = text to action })
                     "performance" -> PerformancePanel(engine, diagnostics, th)
                     "network" -> NetworkPanel(activity, engine, th)
-                    "games" -> GamesPanel(engine, th, onOpen = { url -> openIndependent(url, isGame = true); panel = null })
+                    "games" -> GamesPanel(engine, th, onOpen = { url ->
+                        newTabUrl = url; newTabGame = true; newTab = true; panel = null
+                    })
                     else -> Column(Modifier.verticalScroll(rememberScrollState())) {
                         Text(t("Space for your next game.", "พื้นที่สำหรับเกมถัดไปของคุณ"), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 12.dp))
                         MenuRow(Icons.Default.SportsEsports, t("Games & favorites", "เกมและรายการโปรด")) { panel = "games" }
@@ -283,7 +286,9 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
         tabMenu?.let { id -> engine.tab(id)?.let { tab ->
             AlertDialog(onDismissRequest = { tabMenu = null }, title = { Text(tab.displayTitle, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 text = { Column(Modifier.verticalScroll(rememberScrollState())) {
-                    Text("${engine.profiles.find { it.id == tab.profileId }?.name ?: tab.profileId} · ${tab.state}", fontSize = 12.sp)
+                    Text("${tab.cloud?.name ?: "Local"} · ${engine.profiles.find { it.id == tab.profileId }?.name ?: tab.profileId} · ${tab.state}", fontSize = 12.sp)
+                    if (tab.cloud != null) Text(t("Tap ☁ in this tab for live connection and quality details.",
+                        "แตะ ☁ ในแท็บเพื่อดูสถานะการเชื่อมต่อและคุณภาพภาพ"), fontSize = 12.sp)
                     if (tab.openerTabId != null) Text(t("This website popup shares the session of the tab that opened it.", "หน้าต่างย่อยของเว็บไซต์นี้ใช้เซสชันร่วมกับแท็บที่เปิดมา"), fontSize = 12.sp)
                     MenuRow(Icons.Default.Edit, t("Rename tab", "ตั้งชื่อแท็บ")) { tabName = tab.userTitle.orEmpty(); renamingTab = id; tabMenu = null }
                     MenuRow(Icons.Default.ContentCopy, t("Duplicate into a new profile", "ทำสำเนาในโปรไฟล์ใหม่"), enabled = engine.multiProfileSupported) { engine.duplicateTab(id); tabMenu = null }
@@ -297,8 +302,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                     Row { TextButton(onClick = { engine.moveTab(id, -1) }) { Text(t("Move left", "ย้ายซ้าย")) }; TextButton(onClick = { engine.moveTab(id, 1) }) { Text(t("Move right", "ย้ายขวา")) } }
                     MenuRow(if (tab.muted) Icons.Default.VolumeUp else Icons.Default.VolumeOff, if (tab.muted) t("Unmute tab", "เปิดเสียงแท็บ") else t("Mute tab", "ปิดเสียงแท็บ"), enabled = engine.muteSupported) { engine.toggleMute(id); tabMenu = null }
                     Text(t("Playback status: unavailable to this WebView API", "สถานะกำลังเล่นเสียง: API นี้ตรวจไม่ได้"), fontSize = 11.sp)
-                    MenuRow(Icons.Default.Person, t("Change profile…", "เปลี่ยนโปรไฟล์…")) { tabMenu = null; profilePicker = id }
-                    if (id !in engine.visibleIds) {
+                    if (id !in engine.visibleIds && tab.cloud == null) {
                         MenuRow(Icons.Default.Pause, t("Suspend tab", "พักแท็บ")) { engine.suspendTab(id); tabMenu = null }
                         MenuRow(Icons.Default.Memory, t("Unload tab…", "คืนหน่วยความจำแท็บ…")) { tabMenu = null; confirm = t("Unload this tab? Returning will reload the page and may disconnect the game.", "คืนหน่วยความจำแท็บนี้หรือไม่? เมื่อกลับมาจะโหลดหน้าใหม่และเกมอาจหลุด") to { engine.unloadTab(id, true) } }
                     }
@@ -308,11 +312,18 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
         activity.closeRequested?.let { id ->
             LaunchedEffect(id) { if (engine.closeTab(id)) activity.closeRequested = null }
             if (engine.tab(id) != null) AlertDialog(onDismissRequest = { activity.closeRequested = null }, title = { Text(t("Close this game tab?", "ปิดแท็บเกมนี้หรือไม่?")) },
-                text = { Text(t("The live connection will close. Profile data and the saved website remain available in Profiles → Open profile. Closing a tab does not erase its profile.", "การเชื่อมต่อปัจจุบันจะปิด ข้อมูลโปรไฟล์และเว็บไซต์ที่บันทึกยังเปิดคืนได้จาก โปรไฟล์ → เปิดโปรไฟล์ การปิดแท็บไม่ลบข้อมูลโปรไฟล์")) },
+                text = { Text(if (engine.tab(id)?.cloud != null)
+                    t("This ends only this remote session. The site address is retained. Remote website data may be deleted.",
+                        "การปิดจะจบเฉพาะเซสชันคลาวด์นี้ เก็บที่อยู่เว็บไซต์ไว้ ข้อมูลบนเครื่องคลาวด์อาจถูกลบ")
+                    else t("The live connection will close. Profile data and the saved website remain available in Profiles → Open profile. Closing a tab does not erase its profile.", "การเชื่อมต่อปัจจุบันจะปิด ข้อมูลโปรไฟล์และเว็บไซต์ที่บันทึกยังเปิดคืนได้จาก โปรไฟล์ → เปิดโปรไฟล์ การปิดแท็บไม่ลบข้อมูลโปรไฟล์")) },
                 confirmButton = { TextButton(onClick = { engine.closeTab(id, true); activity.closeRequested = null }) { Text(t("Close tab", "ปิดแท็บ")) } },
                 dismissButton = { TextButton(onClick = { activity.closeRequested = null }) { Text(t("Keep playing", "เล่นต่อ")) } })
         }
-        if (newTab) NewTabDialog(engine, th, newTabUrl, newTabGame, onDismiss = { newTab = false })
+        if (newTab) NewTabDialog(engine, th, newTabUrl, newTabGame, onDismiss = {
+            newTab = false
+            newTabUrl = WOLVESVILLE_URL
+            newTabGame = true
+        })
         renamingTab?.let { id ->
             AlertDialog(onDismissRequest = { renamingTab = null }, title = { Text(t("Rename tab", "ตั้งชื่อแท็บ")) },
                 text = { Column {
@@ -337,11 +348,6 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                 } }
             }, confirmButton = { TextButton(onClick = { chooserSlot = null }) { Text(t("Cancel", "ยกเลิก")) } })
         }
-        profilePicker?.let { id -> AlertDialog(onDismissRequest = { profilePicker = null }, title = { Text(t("Choose profile", "เลือกโปรไฟล์")) },
-            text = { Column { Text(t("Changing the profile reloads this tab in the chosen session.", "การเปลี่ยนโปรไฟล์จะโหลดแท็บใหม่ในเซสชันที่เลือก")); engine.profiles.forEach { profile ->
-                TextButton(onClick = { profilePicker = null; confirm = t("Reload this tab in ${profile.name}? Tabs in this profile share website accounts and data.", "โหลดแท็บนี้ใหม่ในโปรไฟล์ ${profile.name} หรือไม่? แท็บในโปรไฟล์นี้ใช้บัญชีและข้อมูลเว็บไซต์ร่วมกัน") to { engine.assignProfile(id, profile.id) } },
-                    enabled = (profile.id == DEFAULT_PROFILE || engine.multiProfileSupported) && profile.id !in engine.profileOperationStates && id !in engine.pendingTabIds) { Text(profile.name) }
-            } } }, confirmButton = { TextButton(onClick = { profilePicker = null }) { Text(t("Cancel", "ยกเลิก")) } }) }
         confirm?.let { (message, action) -> AlertDialog(onDismissRequest = { confirm = null }, title = { Text(t("Please confirm", "ยืนยันการดำเนินการ")) }, text = { Text(message) },
             confirmButton = { TextButton(onClick = { confirm = null; action() }) { Text(t("Continue", "ดำเนินการ")) } }, dismissButton = { TextButton(onClick = { confirm = null }) { Text(t("Cancel", "ยกเลิก")) } }) }
     }
@@ -371,7 +377,9 @@ private fun TabStrip(engine: BrowserEngine, th: Boolean, reducedEffects: Boolean
                     if (tab.pinned) Icon(Icons.Default.PushPin, if (th) "ปักหมุด" else "Pinned", Modifier.size(12.dp))
                     Column(Modifier.weight(1f, fill = false)) {
                         Text(tab.displayTitle.ifEmpty { "Wut" }, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(profile?.name ?: tab.profileId, fontSize = 9.sp, lineHeight = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                        Text("${tab.cloud?.let { "☁ " + it.name } ?: "Local"} · ${profile?.name ?: tab.profileId}",
+                            fontSize = 9.sp, lineHeight = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     if (tab.progress in 1..99) {
                         if (reducedEffects) Text("${tab.progress}%", fontSize = 9.sp, modifier = Modifier.padding(start = 4.dp))
@@ -398,12 +406,15 @@ private fun AddressBar(engine: BrowserEngine, th: Boolean, onLibrary: () -> Unit
     val focus = LocalFocusManager.current
     Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            val secure = tab?.url?.startsWith("https://") == true && tab.error == null && tab.progress == 100
+            val secure = tab?.cloud == null && tab?.url?.startsWith("https://") == true && tab.error == null && tab.progress == 100
             Icon(if (secure) Icons.Default.Lock else Icons.Default.Public, if (secure) "HTTPS" else if (th) "สถานะเว็บไซต์" else "Website status", Modifier.size(14.dp), tint = if (secure) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant)
             TextField(address, onValueChange = { address = it }, modifier = Modifier.weight(1f).heightIn(min = 48.dp), singleLine = true,
                 textStyle = LocalTextStyle.current.copy(fontSize = 12.sp), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
                 keyboardActions = KeyboardActions(onGo = { tab?.id?.let { engine.navigate(it, address) }; focus.clearFocus() }),
                 colors = TextFieldDefaults.colors(focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent, focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent))
+            if (tab?.cloud != null) IconButton(onClick = { engine.cloudKeyboard(tab.id) }, Modifier.size(36.dp)) {
+                Icon(Icons.Default.Keyboard, if (th) "แป้นพิมพ์ Wut" else "Wut keyboard", Modifier.size(20.dp))
+            }
             IconButton(onClick = { tab?.id?.let { engine.reload(it) } }, Modifier.size(40.dp)) { Icon(Icons.Default.Refresh, if (th) "โหลดใหม่" else "Reload", Modifier.size(20.dp)) }
         }
         Row(Modifier.fillMaxWidth().height(42.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
@@ -578,42 +589,62 @@ private fun FullscreenPicker(activity: MainActivity, th: Boolean) {
 @Composable private fun NewTabDialog(engine: BrowserEngine, th: Boolean, initialUrl: String, initialGame: Boolean, onDismiss: () -> Unit) {
     fun t(en: String, thai: String) = if (th) thai else en
     var url by remember { mutableStateOf(initialUrl) }
-    var profile by remember { mutableStateOf<String?>(null) }
+    var machine by remember { mutableStateOf<CloudTarget?>(null) }
+    var machines by remember { mutableStateOf<List<CloudMachine>?>(null) }
+    var fetched by remember { mutableStateOf(false) }
+    val available = engine.cloudSupported
+    LaunchedEffect(available) {
+        if (!available) { machines = null; return@LaunchedEffect }
+        while (true) {
+            machines = engine.cloudDirectory.discover()
+            fetched = true
+            delay(15_000)
+        }
+    }
     var game by remember { mutableStateOf(initialGame) }
     var background by remember { mutableStateOf(false) }
     val validUrl = UrlPolicy.normalize(url) != null
-    val profileAvailable = profile?.let { id ->
-        engine.profiles.any { it.id == id } && id !in engine.clearingProfileIds &&
-            id !in engine.pendingProfileDeletionIds && (id == DEFAULT_PROFILE || engine.multiProfileSupported)
-    } ?: engine.multiProfileSupported
+    val selected = machine
+    val profileAvailable = engine.multiProfileSupported && (selected == null ||
+        (available && machines?.any { it.available && (selected == CloudTarget.Auto || selected.id == it.target.id) } == true))
     AlertDialog(onDismissRequest = onDismiss, title = { Text(t("New tab", "แท็บใหม่")) }, text = { Column(Modifier.verticalScroll(rememberScrollState())) {
         OutlinedTextField(url, { url = it }, label = { Text("HTTPS URL") }, singleLine = true,
             isError = !validUrl, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri))
         Toggle(t("Game tab · protect from automatic suspension", "แท็บเกม · ป้องกันการพักอัตโนมัติ"), game) { game = it }
         Toggle(t("Add to tab list without loading", "เพิ่มรายการไว้ก่อน ยังไม่โหลด"), background) { background = it }
         Spacer(Modifier.height(10.dp))
-        Text(t("Profile", "โปรไฟล์"), fontWeight = FontWeight.SemiBold)
-        Row(Modifier.fillMaxWidth().clickable(enabled = engine.multiProfileSupported) { profile = null }, verticalAlignment = Alignment.CenterVertically) {
-            RadioButton(profile == null, { profile = null }, enabled = engine.multiProfileSupported)
-            Text(t("New independent profile · default", "โปรไฟล์อิสระใหม่ · ค่าเริ่มต้น"))
-        }
+        Text(t("New independent profile", "โปรไฟล์อิสระใหม่"), fontWeight = FontWeight.SemiBold)
         Text(if (engine.multiProfileSupported)
-            t("The new profile starts with its own website data. You can rename or reopen it from Profiles.", "โปรไฟล์ใหม่มีข้อมูลเว็บไซต์ของตัวเอง ตั้งชื่อหรือเปิดคืนได้จากเมนูโปรไฟล์")
-        else t("This WebView cannot create independent profiles. To continue, explicitly select Default below; its tabs share website accounts and data.", "WebView รุ่นนี้สร้างโปรไฟล์อิสระไม่ได้ หากต้องการเปิดแท็บ ให้เลือก Default ด้านล่างโดยตรง แท็บใน Default ใช้บัญชีและข้อมูลเว็บไซต์ร่วมกัน"), fontSize = 12.sp)
-        Text(t("Reuse an existing profile", "ใช้โปรไฟล์เดิมร่วมกัน"), fontSize = 12.sp, modifier = Modifier.padding(top = 12.dp))
-        engine.profiles.forEach { p ->
-            val available = p.id !in engine.clearingProfileIds && p.id !in engine.pendingProfileDeletionIds &&
-                (p.id == DEFAULT_PROFILE || engine.multiProfileSupported)
-            Row(Modifier.fillMaxWidth().clickable(enabled = available) { profile = p.id }, verticalAlignment = Alignment.CenterVertically) {
-                RadioButton(profile == p.id, { profile = p.id }, enabled = available)
-                Text(p.name)
+            t("Each tab starts with separate website data and its own session.", "ทุกแท็บมีข้อมูลเว็บไซต์และเซสชันของตัวเอง")
+        else t("Update Android System WebView to create new independent tabs.", "อัปเดต Android System WebView เพื่อสร้างแท็บใหม่ที่มีโปรไฟล์อิสระ"), fontSize = 12.sp)
+        @Composable fun source(target: CloudTarget?, label: String, enabled: Boolean, details: String = "") {
+            Row(Modifier.fillMaxWidth().clickable(enabled = enabled) { machine = target },
+                verticalAlignment = Alignment.CenterVertically) {
+                RadioButton(selected?.id == target?.id, { machine = target }, enabled = enabled)
+                Column {
+                    Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (details.isNotEmpty()) Text(details, fontSize = 11.sp)
+                }
             }
         }
-        if (profile != null) Text(t("Tabs in this profile share cookies, logins and website data. Clearing the profile affects all of them.", "แท็บในโปรไฟล์นี้ใช้คุกกี้ บัญชีล็อกอิน และข้อมูลเว็บไซต์ร่วมกัน การล้างโปรไฟล์มีผลต่อทุกแท็บที่ใช้โปรไฟล์นี้"), fontSize = 12.sp)
+        source(null, t("Local · This device", "Local · เครื่องนี้"), engine.multiProfileSupported)
+        source(CloudTarget.Auto, "Auto Cloud", available && machines.orEmpty().any { it.available })
+        val explanation = when {
+            engine.cloudDirectory.origins.isEmpty() -> t("The public gateway is not configured in this build.", "รุ่นนี้ยังไม่ได้ตั้งค่าเกตเวย์สาธารณะ")
+            !available -> t("Cloud requires an updated WebView and system network mode.", "คลาวด์ต้องใช้ WebView รุ่นใหม่และโหมดเครือข่ายระบบ")
+            !fetched -> t("Finding hosts…", "กำลังค้นหาเครื่อง…")
+            machines == null -> t("Gateway unreachable", "ติดต่อเกตเวย์ไม่ได้")
+            machines.isNullOrEmpty() -> t("No hosts online", "ไม่มีเครื่องออนไลน์")
+            machines.orEmpty().none { it.available } -> t("All hosts busy", "เครื่องเต็มทุกเครื่อง")
+            else -> t("Host owners may see your activity. Only use trusted machines for personal accounts.",
+                "เจ้าของเครื่องอาจเห็นกิจกรรมของคุณ ใช้เครื่องที่เชื่อถือได้เท่านั้นสำหรับบัญชีส่วนตัว")
+        }
+        Text(explanation, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        machines.orEmpty().forEach { source(it.target, "☁ " + it.target.name, available && it.available, it.details) }
         engine.favorites.take(5).forEach { favorite -> TextButton(onClick = { url = favorite.url; game = true }) { Text(favorite.name) } }
     } }, confirmButton = {
         TextButton(onClick = {
-            if (validUrl && profileAvailable && engine.addTab(url, profile, isGame = game, select = !background).isNotBlank()) onDismiss()
+            if (validUrl && profileAvailable && engine.addTab(url, isGame = game, select = !background, cloud = selected).isNotBlank()) onDismiss()
         }, enabled = validUrl && profileAvailable) { Text(t("Open", "เปิด")) }
     }, dismissButton = { TextButton(onClick = onDismiss) { Text(t("Cancel", "ยกเลิก")) } })
 }
@@ -660,10 +691,10 @@ private fun FullscreenPicker(activity: MainActivity, th: Boolean) {
     LazyColumn {
         item {
             Text(if (engine.multiProfileSupported)
-                t("New tabs use independent profiles by default. Tabs you deliberately open in the same profile, and a website's popups, share that profile's accounts and data.", "แท็บใหม่ใช้โปรไฟล์อิสระเป็นค่าเริ่มต้น แท็บที่คุณเลือกเปิดในโปรไฟล์เดียวกันและหน้าต่างย่อยของเว็บไซต์ใช้บัญชีและข้อมูลของโปรไฟล์นั้นร่วมกัน")
-            else t("This WebView cannot isolate profiles. Only shared Default is available. Update Android System WebView to use independent profiles.", "WebView เครื่องนี้แยกโปรไฟล์ไม่ได้ ใช้ได้เฉพาะ Default ที่แชร์ข้อมูล อัปเดต Android System WebView เพื่อใช้งานโปรไฟล์อิสระ"),
+                t("Each new tab has an independent profile. Existing shared tabs and sign-in popups keep their original session.", "ทุกแท็บใหม่มีโปรไฟล์อิสระ แท็บเก่าที่เคยใช้โปรไฟล์ร่วมกันและป๊อปอัปล็อกอินยังใช้เซสชันเดิม")
+            else t("Update Android System WebView to create isolated tabs. Saved profiles are retained.", "อัปเดต Android System WebView เพื่อสร้างแท็บแยกโปรไฟล์ ระบบเก็บโปรไฟล์เดิมไว้"),
                 fontSize = 12.sp, color = MaterialTheme.colorScheme.secondary)
-            Text(t("Closing a tab keeps its profile. Open a retained profile here to return to its saved website. A page's temporary state and live connection may need to start again.", "การปิดแท็บเก็บโปรไฟล์ไว้ เปิดโปรไฟล์คืนที่นี่เพื่อกลับไปยังเว็บไซต์ที่บันทึก สถานะชั่วคราวในหน้าเว็บและการเชื่อมต่ออาจต้องเริ่มใหม่"),
+            Text(t("Closing a tab keeps its local profile and website address. Reopening a cloud profile starts a new remote session.", "ปิดแท็บแล้วโปรไฟล์ในเครื่องและที่อยู่เว็บไซต์ยังคงอยู่ การเปิดโปรไฟล์คลาวด์คืนจะเริ่มเซสชันคลาวด์ใหม่"),
                 fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
         }
         items(engine.profiles, key = { it.id }) { profile ->
@@ -681,6 +712,7 @@ private fun FullscreenPicker(activity: MainActivity, th: Boolean) {
                         }
                     }
                     Text(t("$openCount open tabs", "เปิดอยู่ $openCount แท็บ"), fontSize = 12.sp)
+                    profile.cloud?.let { Text("☁ " + it.name, fontSize = 11.sp, maxLines = 1) }
                     Text(profile.lastUrl, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

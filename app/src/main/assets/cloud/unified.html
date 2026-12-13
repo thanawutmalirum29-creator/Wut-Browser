@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <title>Wut · Cloud tab</title>
+  <link rel="stylesheet" href="unified.css">
+  <script defer src="editor.js"></script>
+  
+  <script defer src="unified.js"></script>
+  <script defer src="keyboard.js"></script>
+</head>
+<body>
+  <main tabindex="0" aria-label="Cloud tab">
+    <img hidden alt="Cloud snapshot" draggable="false">
+    <video hidden muted autoplay playsinline></video>
+    <section role="status">
+      <strong id="status">Connecting…</strong>
+      <p id="reason"></p>
+      <button hidden id="retry">Reconnect</button>
+      <button hidden id="alternative">Open on another host in a new tab</button>
+    </section>
+  </main>
+  <nav>
+    <button id="signal" aria-controls="details" aria-expanded="false">☁</button>
+    <button id="keys" aria-label="Wut keyboard">⌨</button>
+  </nav>
+  <aside hidden id="details">
+    <output></output>
+    <label>Stream<select id="rate">
+      <option value="1">Snapshot · 1 FPS</option>
+      <option value="10">WebRTC · 10 FPS</option>
+      <option value="20">WebRTC · 20 FPS</option>
+      <option value="30">WebRTC · 30 FPS</option>
+      <option value="60">WebRTC · 60 FPS</option>
+    </select></label>
+    <label>Resolution<select id="height">
+      <option>144</option><option>240</option><option selected>360</option>
+      <option>480</option><option>720</option><option>1080</option>
+    </select></label>
+    <small role="status" id="notice"></small>
+    <small>Host operators may see your activity. Use trusted machines for personal accounts.</small>
+  </aside>
+</body>
+</html>

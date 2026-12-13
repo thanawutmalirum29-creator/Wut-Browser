@@ -1,0 +1,52 @@
+appId: dev.wut.browser
+productName: Wut Browser
+asar: false
+npmRebuild: false
+files:
+  - main.cjs
+  - preload.cjs
+  - tabs.cjs
+  - protocol.cjs
+  - vault.cjs
+  - updates.cjs
+  - network.json
+  - app-ui/**/*
+  - host/**/*
+  - supervisor/**/*
+  - '!**/*.test.*'
+  - '!**/test/**'
+  - '!**/tests/**'
+linux:
+  syncDesktopName: true
+  executableName: wut-browser
+  icon: app-ui/icons/icon-512.png
+  category: Network
+  artifactName: wut-browser-${version}.${ext}
+  target: [AppImage, deb]
+deb:
+  compression: gz
+  depends:
+    - libgtk-3-0
+    - libnotify4
+    - libnss3
+    - libxss1
+    - libxtst6
+    - xdg-utils
+    - libatspi2.0-0
+    - libuuid1
+    - libsecret-1-0
+    - libasound2 | libasound2t64
+    - chromium | chromium-browser | google-chrome-stable
+win:
+  icon: app-ui/icons/icon-512.png
+  target: [nsis, portable]
+nsis:
+  artifactName: wut-browser-${version}-setup.exe
+  oneClick: false
+  perMachine: false
+  allowElevation: false
+  runAfterFinish: false
+  deleteAppDataOnUninstall: false
+  allowToChangeInstallationDirectory: true
+portable:
+  artifactName: wut-browser-${version}-portable.exe

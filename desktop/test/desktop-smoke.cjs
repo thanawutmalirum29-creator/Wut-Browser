@@ -1,0 +1,127 @@
+'use strict'
+// Loopback only. Exercise the real shell, native Chromium views and persistent
+// partitions in a temporary application directory on both desktop runners.
+const { _electron } = require('playwright-core')
+const assert = require('node:assert/strict')
+const fs = require('node:fs/promises')
+const {createServer} = require('node:http')
+const {once} = require('node:events')
+const os = require('node:os')
+const path = require('node:path')
+
+const fixture = `<!doctype html><title>Owned site</title><input id="target">
+<script>
+window.documentId = crypto.randomUUID()
+window.seed = async value => {
+  document.cookie = 'user=' + value + '; Max-Age=600; Path=/'
+  localStorage.user = sessionStorage.user = value
+  await (await caches.open('account')).put('/user', new Response(value))
+  await new Promise((resolve, reject) => {
+    const db = indexedDB.open(value)
+    db.onsuccess = () => { db.result.close(); resolve() }
+    db.onerror = reject
+  })
+  await navigator.serviceWorker.register('/worker.js')
+  await navigator.serviceWorker.ready
+}
+window.report = async () => [
+  document.cookie, localStorage.user, sessionStorage.user,
+  (await indexedDB.databases()).map(db => db.name),
+  await (await caches.match('/user'))?.text(),
+  (await navigator.serviceWorker.getRegistrations()).length,
+  typeof window.wutDesktop, typeof window.require
+]
+</script>`
+const exec = (app, index, code) => app.evaluate(({BrowserWindow}, [index, code]) =>
+  BrowserWindow.getAllWindows()[0].contentView.children[index].webContents.executeJavaScript(code), [index, code])
+async function launch(executable, directory) {
+  const app = await _electron.launch({
+    executablePath:executable || require('electron'),
+    args:[...(executable ? [] : [path.join(__dirname, '..')]), '--user-data-dir=' + directory],
+    chromiumSandbox:true, timeout:90000
+  })
+  try {
+    assert.equal(await app.evaluate(({app}) => app.getPath('userData')), directory)
+    const page = await app.firstWindow()
+    page.setDefaultTimeout(20000)
+    await page.waitForSelector('#compute-source')
+    assert.equal(await page.evaluate(() => location.href), 'wut://app/')
+    assert.equal(await page.evaluate(async () => (await wutDesktop.hostStatus()).enabled), false)
+    return {app, page}
+  } catch (error) { await app.close(); throw error }
+}
+async function smoke(executable, quick = false) {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'wut-browser-smoke-'))
+  const server = createServer((req, res) => {
+    const worker = req.url === '/worker.js'
+    res.setHeader('Content-Type', worker ? 'text/javascript' : 'text/html')
+    res.end(worker ? 'self.addEventListener("install", () => self.skipWaiting())' : fixture)
+  })
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  const url = 'http://127.0.0.1:' + server.address().port + '/'
+  let running
+  try {
+    running = await launch(executable, directory)
+    const {app,page} = running
+    for (const count of [1, 2]) {
+      if (count === 2) await page.click('#new-tab')
+      await page.selectOption('#compute-source','local')
+      await page.fill('#address', url)
+      await page.press('#address','Enter')
+      await page.waitForFunction(count => document.querySelectorAll('.pane[data-status=online]').length === count, count)
+    }
+    const rows = await page.evaluate(() => wutDesktop.load())
+    assert.equal(rows.length, 2)
+    assert.notEqual(rows[0].id, rows[1].id)
+    assert.notEqual(rows[0].profileId, rows[1].profileId)
+    await exec(app, 0, 'seed("one")')
+    const full = ['user=one','one','one',['one'],'one',1,'undefined','undefined']
+    assert.deepEqual(await exec(app, 0, 'report()'), full)
+    assert.deepEqual(await exec(app, 1, 'report()'), ['',undefined,undefined,[],undefined,0,'undefined','undefined'])
+    if (!quick) {
+      const documentId = await exec(app, 0, 'documentId')
+      await page.locator('#pane-tabs button').nth(2).click()
+      await page.locator('#pane-tabs button').nth(1).click()
+      assert.equal(await exec(app, 0, 'documentId'), documentId)
+      await exec(app, 0, 'target.focus()')
+      assert.deepEqual(await page.evaluate(id => wutDesktop.control(id, {op:'insert',text:'ไทย Wut'}), rows[0].id), {ok:true})
+      assert.equal(await exec(app, 0, 'target.value'), 'ไทย Wut')
+      await exec(app, 0, 'target.select()')
+      assert.deepEqual(await page.evaluate(id => wutDesktop.control(id, {op:'copy'}), rows[0].id), {ok:true,text:'ไทย Wut'})
+      await page.fill('#address', url + 'next')
+      await page.press('#address','Enter')
+      await page.waitForFunction(url => document.querySelector('.pane:not([hidden])')?.dataset.url === url, url+'next')
+      await page.click('[data-page=back]')
+      await page.waitForFunction(url => document.querySelector('.pane:not([hidden])')?.dataset.url === url, url)
+      await page.click('[data-page=forward]')
+      await page.waitForFunction(url => document.querySelector('.pane:not([hidden])')?.dataset.url === url, url+'next')
+      const other = await exec(app, 1, 'documentId')
+      await app.evaluate(({BrowserWindow}) =>
+        BrowserWindow.getAllWindows()[0].contentView.children[0].webContents.forcefullyCrashRenderer())
+      await page.waitForSelector('.pane[data-status=recovering]', {state:'attached'})
+      await page.waitForFunction(() => document.querySelectorAll('.pane[data-status=online]').length === 2)
+      assert.equal(await exec(app, 1, 'documentId'), other)
+      assert.equal(await exec(app, 0, 'localStorage.user'), 'one')
+      await app.close()
+      running = await launch(executable, directory)
+      await running.page.waitForFunction(() => document.querySelectorAll('.pane[data-status=online]').length === 2)
+      const restored = await running.page.evaluate(() => wutDesktop.load())
+      assert.deepEqual(restored.map(t => [t.id,t.profileId]), rows.map(t => [t.id,t.profileId]))
+      assert.equal(restored[0].url, url+'next')
+      assert.equal(await exec(running.app, 0, 'localStorage.user'), 'one')
+      assert.equal(await exec(running.app, 1, 'localStorage.user'), undefined)
+    }
+    await running.page.evaluate(id => wutDesktop.close(id), rows[0].id)
+    assert.equal((await running.page.evaluate(() => wutDesktop.load()))[0].id, rows[1].id)
+    console.log(JSON.stringify({status:'passed', executable:executable && path.basename(executable),
+      platform:process.platform, scope:quick?'installer-launch-and-isolation':'isolation-navigation-recovery-and-reopen',
+      versions:await running.app.evaluate(() => ({electron:process.versions.electron, chrome:process.versions.chrome}))}))
+  } finally {
+    if (running) await running.app.close()
+    server.close()
+    await fs.rm(directory, {recursive:true, force:true, maxRetries:10})
+  }
+}
+module.exports = {smoke, launch}
+if (require.main === module) smoke(process.env.WUT_DESKTOP_EXE).catch(error => { console.error(error); process.exitCode = 1 })

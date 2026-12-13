@@ -1,0 +1,44 @@
+'use strict'
+// This wrapper lives in the Runtime process. A blocked event loop cannot answer a ping.
+const path = require('node:path')
+const { mkdirSync, rmSync } = require('node:fs')
+const { state, states } = require('./state.cjs')
+const abort = new AbortController()
+const store = state(process.argv[2])
+const revision = process.argv[3]
+const startupDeadline = setTimeout(() => process.exit(1), 45000)
+let status = 'Recovering'
+let stopHost
+
+async function stop() {
+  if (abort.signal.aborted) return
+  setTimeout(() => process.exit(1), 3000).unref()
+  // OS shutdown or a failed runtime preserves only the still-authorized sessions.
+  const stopped = stopHost?.({ forget: store.intent() !== revision })
+  abort.abort()
+  try { await stopped } finally { process.exit(0) }
+}
+process.on('disconnect', stop)
+process.on('SIGTERM', stop)
+process.on('message', message => {
+  if (message === 'stop') void stop()
+  if (message === 'ping' && process.connected) process.send({ status })
+})
+async function start() {
+  const { startHost } = await import('../host/index.mjs')
+  if (!revision || store.intent() !== revision) return stop()
+  const directory = path.join(store.directory, 'machine')
+  mkdirSync(directory, { recursive: true, mode: 0o700 })
+  // Also covers a force-killed runtime that could not finish the earlier stop.
+  // Keep the machine key, revoke every previous guest mapping on a new opt-in.
+  if (store.read('last-owner-consent') !== revision) {
+    rmSync(path.join(directory, 'tabs.bin'), { force: true })
+    store.write('last-owner-consent', revision)
+  }
+  stopHost = await startHost({
+    directory, networkFile: path.resolve(__dirname, '../network.json'), signal: abort.signal,
+    report(value) { if (states.includes(value)) status = value }
+  })
+  clearTimeout(startupDeadline)
+}
+start().catch(() => process.exit(1))

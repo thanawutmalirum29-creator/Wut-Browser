@@ -1,0 +1,170 @@
+import { randomUUID } from 'node:crypto'
+import { mkdir, readdir, rm } from 'node:fs/promises'
+import { join } from 'node:path'
+import { launchTab, heights, rates } from './browser.mjs'
+import { website } from './egress.mjs'
+
+const ttl = 180000
+const validSession = id => typeof id === 'string' && /^[a-f0-9]{64}$/.test(id)
+const validProfile = id => typeof id === 'string' && /^[a-f0-9-]{36}$/.test(id)
+
+async function within(promise, ms) {
+  let timer
+  try {
+    return await Promise.race([promise, new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error('unresponsive')), ms)
+    })])
+  } finally { clearTimeout(timer) }
+}
+
+// Each profile has its own serialized input/navigation queue, health probe
+// and recovery budget. Disconnecting a gateway does not change tab ownership.
+class Tab {
+  #browser
+  #starting
+  #retry
+  #attempt = 0
+  #queued = 0
+  #tail = Promise.resolve()
+  #probing = false
+  #closed = false
+
+  constructor(state, options) {
+    this.state = state
+    this.options = options
+  }
+
+  async start() {
+    if (this.#closed) throw new Error('gone')
+    if (this.#retry) throw new Error('recovering')
+    if (!this.#browser) {
+      this.#starting ??= this.#launch().finally(() => { this.#starting = null })
+      await this.#starting
+    }
+  }
+
+  async #launch() {
+    try {
+      const browser = await launchTab({ ...this.options, state: this.state, onFault: () => this.recover() })
+      if (this.#closed || this.#retry) { await browser.close(); throw new Error('gone') }
+      this.#browser = browser
+    } catch {
+      this.recover()
+      throw new Error('recovering')
+    }
+  }
+
+  recover() {
+    if (this.#closed || this.#retry) return
+    const cleanup = this.#browser?.close()
+    this.#browser = null
+    this.#retry = setTimeout(async () => {
+      await cleanup
+      if (this.#closed) return
+      this.#retry = null
+      this.start().catch(() => {})
+    }, Math.min(30000, 500 * 2 ** Math.min(6, this.#attempt++)))
+  }
+
+  async probe() {
+    if (this.#closed || !this.#browser || this.#probing) return
+    this.#probing = true
+    const browser = this.#browser
+    try {
+      await within(browser.probe(), 8000)
+      this.#attempt = 0
+    } catch {
+      if (this.#browser === browser) this.recover()
+    } finally { this.#probing = false }
+  }
+
+  async execute(task) {
+    if (this.#queued >= 12) throw new Error('busy')
+    this.#queued++
+    const run = async () => {
+      await this.start()
+      const browser = this.#browser
+      if (!browser) throw new Error('recovering')
+      try {
+        return await within(browser.execute(task), 18000)
+      } catch (error) {
+        if (error.message === 'unresponsive' && this.#browser === browser) this.recover()
+        throw error
+      }
+    }
+    const response = this.#tail.then(run)
+    this.#tail = response.catch(() => {})
+    try { return await response } finally { this.#queued-- }
+  }
+
+  async close() {
+    this.#closed = true
+    clearTimeout(this.#retry)
+    await Promise.allSettled([this.#starting, this.#browser?.close()])
+  }
+}
+
+export async function sessions({ directory, store, executablePath, turn, onPage, capacity }) {
+  const root = join(directory, 'profiles')
+  const tabs = new Map()
+  const save = () => store.save([...tabs.values()].map(tab => tab.state))
+  let stopped = false
+  function attach(state) {
+    const tab = new Tab(state, { profile: join(root, state.profileId), executablePath, turn, onPage, save })
+    tabs.set(state.session, tab)
+    return tab
+  }
+  await mkdir(root, { mode: 0o700, recursive: true })
+  const retained = new Set()
+  for (const state of await store.load()) {
+    if (!validProfile(state.profileId) || !validSession(state.session) ||
+        retained.has(state.profileId) || tabs.has(state.session) || !website(state.url) ||
+        !(Date.now() - state.seen < ttl) || tabs.size >= capacity) continue
+    retained.add(state.profileId)
+    attach(state)
+  }
+  const discard = profileId => rm(join(root, profileId), { recursive: true, force: true, maxRetries: 3 })
+  for (const id of await readdir(root)) if (validProfile(id) && !retained.has(id)) await discard(id)
+  for (const tab of tabs.values()) tab.start().catch(() => {})
+  async function close(tab) {
+    tabs.delete(tab.state.session)
+    await Promise.all([save(), tab.close()])
+    await discard(tab.state.profileId)
+  }
+  const monitor = setInterval(() => {
+    for (const tab of tabs.values()) {
+      if (Date.now() - tab.state.seen >= ttl) close(tab).catch(() => {})
+      else tab.probe().catch(() => {})
+    }
+    if (tabs.size) save().catch(() => {})
+  }, 10000)
+  return {
+    get count() { return tabs.size },
+    async execute(task) {
+      if (stopped || !validSession(task.session)) throw new Error('invalid')
+      let tab = tabs.get(task.session)
+      if (!tab) {
+        if (task.op !== 'open') throw new Error('gone')
+        if (tabs.size >= capacity) throw new Error('busy')
+        const url = website(task.url)
+        if (!url || !heights.includes(task.height) || !rates.includes(task.fps)) throw new Error('invalid')
+        // Claim capacity synchronously before any I/O. Replays always take
+        // the same entry even when the second request uses another gateway.
+        tab = attach({ session: task.session, tabId: randomUUID(), profileId: randomUUID(), seq: 0,
+          url, height: task.height, fps: task.fps, seen: Date.now() })
+        await save()
+      }
+      tab.state.seen = Date.now()
+      if (task.op === 'close') { await close(tab); return {} }
+      return tab.execute(task)
+    },
+    async stop({ forget = true } = {}) {
+      stopped = true
+      clearInterval(monitor)
+      const open = [...tabs.values()]
+      if (forget) tabs.clear()
+      await Promise.all([save(), ...open.map(tab => tab.close())])
+      if (forget) await Promise.all(open.map(tab => discard(tab.state.profileId)))
+    }
+  }
+}

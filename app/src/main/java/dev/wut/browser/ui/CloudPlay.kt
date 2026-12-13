@@ -46,7 +46,7 @@ import dev.wut.browser.MainActivity
 import dev.wut.browser.core.PressureLevel
 import java.io.ByteArrayInputStream
 
-private const val PLAYER_HOST = "wut-cloud.invalid"
+internal const val PLAYER_HOST = "wut-cloud.invalid"
 private const val FULLSCREEN_TITLE = "Wut Cloud Play · Fullscreen"
 private val cloudPaths = setOf("/api/pair", "/api/config", "/api/play", "/api/resume", "/api/stop",
     "/api/control", "/api/snapshot", "/api/frame", "/api/device", "/api/health", "/api/reserve", "/api/manage")
@@ -171,7 +171,7 @@ internal fun CloudPlay(activity: MainActivity, th: Boolean, ready: Boolean, clos
 
 // Only the packaged player can enable the connection, and only from its
 // explicit system-keyboard button. Old WebViews still get inputmode=none.
-private class ReceiverView(context: Context) : WebView(context) {
+internal class ReceiverView(context: Context) : WebView(context) {
     private val scopedMessages = WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
     private var manual = false
     override fun onCreateInputConnection(outAttrs: EditorInfo) =
@@ -218,32 +218,7 @@ internal fun cloudPlayer(
             mediaPlaybackRequiresUserGesture = false
         }
         CookieManager.getInstance().setAcceptThirdPartyCookies(this, false)
-        // No addJavascriptInterface. Only the packaged main frame can ask for
-        // plain text via this origin-scoped port. Never installed on websites.
-        if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
-            WebViewCompat.addWebMessageListener(this, "WutIme", setOf("https://$PLAYER_HOST")) {
-                _, message, source, mainFrame, _ ->
-                if (mainFrame && source.host == PLAYER_HOST) systemInput(message.data == "show")
-            }
-            WebViewCompat.addWebMessageListener(this, "WutClipboard", setOf("https://$PLAYER_HOST")) {
-                view, message, source, mainFrame, reply ->
-                if (mainFrame && source.host == PLAYER_HOST && view.hasWindowFocus() && view.isShown) {
-                    val answer = runCatching {
-                        val data = JSONObject(message.data ?: "")
-                        val clip = context.getSystemService(ClipboardManager::class.java)
-                        when (data.getString("op")) {
-                            "read" -> clip.primaryClip?.getItemAt(0)?.text?.toString().orEmpty()
-                            "write" -> {
-                                clip.setPrimaryClip(ClipData.newPlainText("Wut", data.getString("text")))
-                                ""
-                            }
-                            else -> error("Unsupported")
-                        }
-                    }
-                    reply.postMessage(if (answer.isSuccess) "1" + answer.getOrThrow() else "0")
-                } else reply.postMessage("0")
-            }
-        }
+        installReceiverInput()
         webChromeClient = object : WebChromeClient() {
             override fun onReceivedTitle(view: WebView, title: String?) {
                 fullscreen(title == FULLSCREEN_TITLE)
@@ -266,5 +241,34 @@ internal fun cloudPlayer(
             }
         }
         loadUrl("https://$PLAYER_HOST/receiver/index.html?lang=" + if (th) "th" else "en")
+    }
+}
+
+internal fun ReceiverView.installReceiverInput() {
+    // No addJavascriptInterface. Only the packaged main frame can ask for
+    // plain text via this origin-scoped port. Never installed on websites.
+    if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+        WebViewCompat.addWebMessageListener(this, "WutIme", setOf("https://$PLAYER_HOST")) {
+            _, message, source, mainFrame, _ ->
+            if (mainFrame && source.host == PLAYER_HOST) systemInput(message.data == "show")
+        }
+        WebViewCompat.addWebMessageListener(this, "WutClipboard", setOf("https://$PLAYER_HOST")) {
+            view, message, source, mainFrame, reply ->
+            if (mainFrame && source.host == PLAYER_HOST && view.hasWindowFocus() && view.isShown) {
+                val answer = runCatching {
+                    val data = JSONObject(message.data ?: "")
+                    val clip = context.getSystemService(ClipboardManager::class.java)
+                    when (data.getString("op")) {
+                        "read" -> clip.primaryClip?.getItemAt(0)?.text?.toString().orEmpty()
+                        "write" -> {
+                            clip.setPrimaryClip(ClipData.newPlainText("Wut", data.getString("text")))
+                            ""
+                        }
+                        else -> error("Unsupported")
+                    }
+                }
+                reply.postMessage(if (answer.isSuccess) "1" + answer.getOrThrow() else "0")
+            } else reply.postMessage("0")
+        }
     }
 }

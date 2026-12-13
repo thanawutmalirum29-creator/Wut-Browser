@@ -1,0 +1,92 @@
+// Real Web launcher and receiver with a deliberately unavailable gateway.
+// Actual remote browser and transport checks run in the public host integration tests.
+import assert from 'node:assert/strict';
+import { mkdtemp, mkdir, writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { chromium } from 'playwright';
+import { frozenBuild, staticOrigin, shellReady } from './local-runtime-support.mjs';
+
+const output = resolve('test-results/cloud-chromium');
+await mkdir(output, { recursive: true });
+const build = await frozenBuild(resolve('dist'), await mkdtemp(resolve(output, 'unified-')));
+const app = await staticOrigin(build);
+const browser = await chromium.launch({ executablePath: process.env.WUT_TEST_CHROMIUM_EXECUTABLE });
+const report = { status: 'failed', browser: browser.version(), shell: build.manifest.build,
+  scope: 'Web tab routing, bounded local embeds and offline Cloud receiver. No online host claim.' };
+try {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 768 } });
+  const page = await context.newPage();
+  const errors = [];
+  context.on('weberror', error => errors.push(error.error().message));
+  page.setDefaultTimeout(7000);
+  const fixture = 'https://wut-owned.example.test/';
+  await context.addCookies([{ name: 'outside', value: 'keep-private', url: fixture }]);
+  const cookies = [];
+  await context.route('https://wut-owned.example.test/**', async route => {
+    cookies.push(await route.request().headerValue('cookie'));
+    await route.fulfill({ contentType: 'text/html', body: '<!doctype html><p>Local fixture</p>' });
+  });
+  await page.goto(app.origin);
+  await shellReady(page, build.manifest.build);
+  await page.reload();
+  await page.waitForSelector('[data-launch]');
+  const open = async target => {
+    await page.selectOption('#compute-source', target);
+    await page.fill('#address', fixture);
+    await page.click('#address-form button[type=submit]');
+    await page.waitForSelector('[data-view=workspace]');
+  };
+  await open('local');
+  const frame = page.frameLocator('.pane[data-kind=embed] iframe');
+  await frame.locator('p').waitFor();
+  const original = await frame.locator('p').evaluateHandle(el => el.ownerDocument);
+  assert.equal(await frame.locator('p').evaluate(() => {
+    try { localStorage.setItem('shared', 'unexpected'); return false; }
+    catch (error) { return error.name === 'SecurityError'; }
+  }), true, 'opaque web-only embed denies origin storage');
+  assert.deepEqual(cookies, [null], 'ambient browser credentials were excluded from local embed');
+  await page.click('#new-tab');
+  await open('auto');
+  const receiver = page.frameLocator('.pane[data-kind=cloud] iframe');
+  await receiver.locator('#status').waitFor();
+  assert.notEqual(await receiver.locator('#status').textContent(), 'Online');
+  const ids = await page.locator('.pane').evaluateAll(panes => panes.map(pane => pane.dataset.tabId));
+  assert.equal(new Set(ids).size, 2);
+  assert.equal(await page.locator('.pane:visible').count(), 2);
+  assert.equal(context.pages().length, 1);
+  await page.locator('#pane-tabs button').nth(1).click();
+  assert.equal(await page.locator('.pane:visible').count(), 1);
+  await page.locator('#pane-tabs button').nth(2).click();
+  assert.equal(await page.inputValue('#address'), fixture);
+  await page.locator('#pane-tabs button').first().click();
+  assert.ok(await frame.locator('p').evaluate((el, doc) => doc === el.ownerDocument, original));
+  await page.click('#new-tab');
+  await open('auto');
+  await page.locator('#pane-tabs button').first().click();
+  const cloudIds = await page.locator('[data-kind=cloud]').evaluateAll(panes => panes.map(pane => pane.dataset.tabId));
+  assert.equal(new Set(cloudIds).size, 2);
+  for (const [width, height] of [[390, 844], [812, 375], [1280, 768]]) {
+    await page.setViewportSize({ width, height });
+    await page.locator('#pane-tabs button').nth(2).click();
+    const surface = await page.locator('[data-kind=cloud] iframe:visible').boundingBox();
+    assert.ok(surface.width > 200 && surface.height > 80, 'visible game viewport ' + JSON.stringify(surface));
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.screenshot({ path: resolve(output, 'unified-' + width + '.png') });
+  }
+  await page.locator('[data-kind=cloud]:visible [data-close-pane]').click();
+  await page.click('#dialog-form button[type=submit]');
+  assert.equal(await page.locator('[data-kind=cloud]').count(), 1);
+  assert.equal(await page.locator('[data-kind=cloud]').getAttribute('data-tab-id'), cloudIds[1]);
+  await page.reload();
+  await page.click('[data-nav=workspace]');
+  await page.waitForSelector('[data-kind=cloud] iframe');
+  assert.equal(await page.locator('[data-kind=cloud]').getAttribute('data-tab-id'), cloudIds[1]);
+  assert.equal(await page.locator('.pane').count(), 1);
+  assert.deepEqual(errors, []);
+  report.status = 'passed';
+  console.log('Web local sandbox, mixed tabs, isolated close and Cloud receiver restoration passed');
+} finally {
+  await writeFile(resolve(output, 'unified.json'), JSON.stringify(report, null, 2));
+  await browser.close();
+  await app.stop();
+}

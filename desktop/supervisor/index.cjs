@@ -1,0 +1,57 @@
+'use strict'
+const path = require('node:path')
+const { spawn } = require('node:child_process')
+const { state } = require('./state.cjs')
+const { startup } = require('./startup.cjs')
+const script = path.join(__dirname, 'daemon.cjs')
+
+function detached(executable, directory) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(executable, [script, directory], {
+      env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
+      detached: true, windowsHide: true, stdio: 'ignore'
+    })
+    child.on('error', reject)
+    child.on('spawn', () => { child.unref(); resolve() })
+  })
+}
+
+function createSupervisor({ userData, executable, packaged }) {
+  const store = state(path.join(userData, 'supervisor'))
+  let service, queue = Promise.resolve()
+  const hostStatus = async () => ({ ...store.status(), service: service ?? null })
+  async function sync() {
+    const revision = store.intent()
+    service = packaged ? await startup(!!revision, store, executable, script).catch(() => null) : null
+    if (!revision || revision !== store.intent()) return
+    if (!service || service === 'Windows sign-in') {
+      await detached(executable, store.directory)
+      service ??= 'Session only'
+    }
+  }
+  function enqueue() {
+    queue = queue.catch(() => {}).then(sync)
+    return queue.then(hostStatus)
+  }
+  if (store.intent()) enqueue().catch(() => {})
+  return { hostStatus, async setHost(enabled) {
+    // Persist the owner's revocation synchronously, even while registration is pending.
+    store.set(enabled)
+    return enqueue()
+  } }
+}
+
+// AppImages are mounted at a different path each time they launch. Resolve the
+// current mount from the signed application, never from a caller-supplied script.
+function runMountedService() {
+  const { app } = require('electron')
+  const store = state(path.join(app.getPath('userData'), 'supervisor'))
+  if (!store.intent()) return app.exit(0)
+  const worker = spawn(process.execPath, [script, store.directory], {
+    env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' }, windowsHide: true, stdio: 'ignore'
+  })
+  worker.once('error', () => app.exit(1))
+  worker.once('exit', code => app.exit(code ?? 1))
+  process.once('SIGTERM', () => worker.kill())
+}
+module.exports = { createSupervisor, runMountedService }

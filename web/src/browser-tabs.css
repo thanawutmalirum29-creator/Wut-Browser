@@ -1,0 +1,44 @@
+#compute-source { flex: 0 1 auto; width: clamp(108px, 20vw, 245px); min-width: 80px; padding: 6px; font-size: 13px; }
+#desktop-settings .row { margin: 12px 0; }
+[data-view=home] .tab-action, [data-view=workspace] .quick-games,
+[data-view=workspace] #address-form :is(.address-symbol, kbd, #save-address) { display: none; }
+[data-view=workspace] #main { display: flex; flex-direction: column; padding-block: 6px; }
+[data-view=workspace] .launch-pad { flex: none; margin-bottom: 4px; }
+[data-view=workspace] .section-heading > div:first-child { display: none; }
+[data-view=workspace] #workspace-view { flex: 1; }
+[data-view=workspace] .section-heading .row { width: 100%; flex-wrap: nowrap; overflow-x: auto; }
+[data-view=workspace] .section-heading button { font-size: 13px; white-space: nowrap; padding: 4px 12px; }
+.pane[data-kind=desktop], .pane[data-kind=cloud] { grid-template-rows: 46px minmax(0, 1fr); }
+.pane:is([data-kind=desktop], [data-kind=cloud]) .pane-head { padding: 1px 8px; }
+.pane:is([data-kind=desktop], [data-kind=cloud]) .pane-note { display: none; }
+.pane[data-status=unreachable] .pane-label strong { color: var(--danger); }
+.native-view { min-height: 0; min-width: 0; }
+@media (max-width: 500px) {
+  #compute-source { font-size: 12px; width: 96px; }
+  #profile-tabs { flex: 1; }
+  #address-form .tab-action { width: 32px; padding: 4px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  [data-view=workspace] #main { padding-block: 0; }
+  [data-view=workspace] #address-form .address-box { padding: 0; }
+  [data-view=workspace] #workspace-view .section-heading { margin-bottom: 0; }
+}
+#compute-source {
+  padding-inline: 10px 27px;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: right 14px center, right 9px center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+#workspace-view .section-heading { display: flex; gap: 6px; margin: 0; }
+#workspace-view .section-heading #pane-tabs { flex: 1; width: auto; }
+#workspace-view .section-heading #pane-tabs button { flex: none; }
+.tab-tools { display: flex; gap: 5px; }
+#workspace-view .tab-tools button { padding: 3px; }
+.tab-tools svg { width: 19px; }
+#workspace-view .workspace { margin-top: 4px; }
+@media (max-width: 500px) {
+  #compute-source { width: 107px; padding-left: 6px; }
+  #workspace-view .tab-tools button { width: 38px; }
+  .tab-tools { gap: 2px; }
+}

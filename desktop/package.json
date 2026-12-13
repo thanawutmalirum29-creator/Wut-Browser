@@ -1,0 +1,36 @@
+{
+  "name": "wut-browser",
+  "version": "0.1.7",
+  "description": "Wut Browser with independent local and cloud tabs",
+  "productName": "Wut Browser",
+  "private": true,
+  "main": "main.cjs",
+  "author": "Wut Browser <294042780+thanawutmalirum29-creator@users.noreply.github.com>",
+  "homepage": "https://github.com/thanawutmalirum29-creator/Wut-Browser",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "dependencies": {
+    "ipaddr.js": "2.5.0",
+    "playwright-core": "1.62.1"
+  },
+  "scripts": {
+    "sync": "node scripts/sync.cjs",
+    "start": "npm run sync && electron .",
+    "test": "node --test test/*.test.cjs supervisor/test/*.test.cjs",
+    "test:app": "npm run sync && node test/desktop-smoke.cjs",
+    "dist:linux": "umask 022 && npm run sync && electron-builder --linux AppImage deb --x64 --publish never",
+    "dist:windows": "npm run sync && electron-builder --win nsis portable --x64 --publish never",
+    "test:host": "node --test host/test/*.test.mjs",
+    "test:installers": "node test/installers.cjs"
+  },
+  "desktopName": "wut-browser.desktop",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thanawutmalirum29-creator/Wut-Browser.git"
+  }
+}

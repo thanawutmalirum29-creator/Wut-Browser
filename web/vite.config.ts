@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { assets as receiver, networkFiles, withGateways } from './scripts/network.mjs';
 import { defineConfig } from 'vite';
 import { localRuntimeSnapshot } from './scripts/local-runtime-files.mjs';
 
@@ -11,10 +12,23 @@ const headers = {
   'Referrer-Policy': 'no-referrer',
   'X-Frame-Options': 'SAMEORIGIN',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
-  'Content-Security-Policy': "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+  'Content-Security-Policy': withGateways("default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"),
 };
 export default defineConfig({
   base,
+  plugins: [{
+    name: 'wut-receiver',
+    configureServer(server) {
+      server.middlewares.use(base + 'network', (req, res, next) => {
+        const file = req.url?.slice(1);
+        if (!file || !networkFiles.includes(file)) return next();
+        const mime = file.endsWith('.html') ? 'text/html' : file.endsWith('.js') ? 'text/javascript'
+          : file.endsWith('.json') ? 'application/json' : 'text/css';
+        res.setHeader('Content-Type', mime + '; charset=utf-8');
+        res.end(readFileSync(new URL(file, receiver)));
+      });
+    },
+  }],
   define: { __APP_VERSION__: JSON.stringify(pkg.version), __LOCAL_RUNTIME_LAB_PATH__: JSON.stringify(base + localRuntime.entry) },
   build: { target: ['chrome109', 'firefox115', 'safari16.4'], sourcemap: false, assetsInlineLimit: 0,
     rollupOptions: { input: { main: new URL('./index.html', import.meta.url).pathname,
