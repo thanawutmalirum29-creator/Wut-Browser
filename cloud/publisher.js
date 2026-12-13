@@ -23,7 +23,9 @@ function send(message) {
   const channel = current?.channel
   if (channel?.readyState === 'open' && channel.bufferedAmount < 16384) channel.send(JSON.stringify(message))
 }
-window.reportUsage = metrics => send({ type: 'usage', ...metrics })
+window.reportUsage = metrics => {
+  if (current?.live) send({ type: 'usage', ...metrics })
+}
 
 async function applyQuality(sender, request) {
   const { height, fps, bitrate } = request
@@ -53,17 +55,28 @@ function suspend(peer) {
   window.suspended()
   commands = commands.then(() => window.releaseInput()).catch(() => window.endSession())
 }
-function ready(peer) {
-  if (peer !== current || peer.live || peer.channel?.readyState !== 'open' ||
+function ready(peer, probe = false) {
+  if (peer !== current || peer.channel?.readyState !== 'open' ||
       peer.pc.connectionState !== 'connected') return
+  if (peer.live && (!probe || peer.replied)) return
+  // The handshake must not be dropped by the best-effort metrics buffer cap.
+  // A single probe may repeat the marker, never the connection callback.
+  try { peer.channel.send(JSON.stringify({ type: 'ready' })) }
+  catch { return peer.channel.close() }
+  if (peer.live) {
+    peer.replied = true
+    return
+  }
+  peer.replied = false
   peer.live = true
   window.connected()
-  send({ type: 'ready' })
 }
 function handle(peer, data) {
-  if (peer !== current || !peer.live || typeof data !== 'string' || data.length > 192) return
+  if (peer !== current || typeof data !== 'string' || data.length > 192) return
   let command
   try { command = JSON.parse(data) } catch { return }
+  if (command?.type === 'ready?') return ready(peer, true)
+  if (!peer.live) return
   if (queued >= 64) return window.endSession()
   const generation = peer.generation
   const live = () => current === peer && peer.generation === generation && peer.live
@@ -106,9 +119,10 @@ window.publish = async ({ rtc, offer }) => {
     if (peer.channel || channel.label !== 'controls') return channel.close()
     peer.channel = channel
     channel.onclose = () => suspend(peer)
+    // Chromium may already report "open" during datachannel, before it
+    // announces the opening. Wait for the channel's own open event.
     channel.onopen = () => ready(peer)
     channel.onmessage = ({ data }) => handle(peer, data)
-    ready(peer)
   }
   try {
     await pc.setRemoteDescription(offer)

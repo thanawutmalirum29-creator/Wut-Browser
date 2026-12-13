@@ -17,6 +17,7 @@ const pages = new Map([
   ['/pool.js', ['pool.js', 'application/javascript']],
   ['/accounts.js', ['accounts.js', 'application/javascript']],
   ['/manager.js', ['manager.js', 'application/javascript']],
+  ['/rtc.js', ['rtc.js', 'application/javascript']],
   ['/player.js', ['player.js', 'application/javascript']]
 ])
 const api = new Set(['/api/config', '/api/play', '/api/stop', '/api/pair', '/api/resume', '/api/health', '/api/reserve'])

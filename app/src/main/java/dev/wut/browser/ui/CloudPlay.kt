@@ -170,7 +170,7 @@ internal fun cloudPlayer(
     onRendererLost: (WebView) -> Unit = {},
 ): WebView {
     val types = mapOf("index.html" to "text/html", "player.js" to "application/javascript",
-        "accounts.js" to "application/javascript",
+        "accounts.js" to "application/javascript", "rtc.js" to "application/javascript",
         "pool.js" to "application/javascript", "manager.js" to "application/javascript",
         "layout.js" to "application/javascript", "player.css" to "text/css")
     val loader = WebViewAssetLoader.Builder().setDomain(PLAYER_HOST)

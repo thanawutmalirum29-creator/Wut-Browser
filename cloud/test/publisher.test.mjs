@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomBytes } from 'node:crypto'
 import test from 'node:test'
+import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 import { gameInput, launchGame } from '../host.mjs'
 import { config } from '../server.mjs'
@@ -54,26 +55,39 @@ test('real sender adapts without renegotiating and recovers the same capture aft
       contentType: 'text/html', body: '<video muted autoplay playsinline></video>'
     }))
     await page.goto('https://receiver.wut.invalid/')
+    await page.addScriptTag({ path: fileURLToPath(new URL('../../app/src/main/assets/cloud/rtc.js', import.meta.url)) })
     async function offer() {
       return page.evaluate(async rtc => {
-        window.messages = []
-        window.pc = new RTCPeerConnection(rtc)
-        window.controls = pc.createDataChannel('controls')
+        // Late messages from the previous channel must not satisfy a new check.
+        const messages = window.messages = []
+        const pc = window.pc = new RTCPeerConnection(rtc)
+        const controls = window.controls = pc.createDataChannel('controls')
         controls.onmessage = event => messages.push(JSON.parse(event.data))
         pc.addTransceiver('video', { direction: 'recvonly' })
         pc.addTransceiver('audio', { direction: 'recvonly' })
         pc.ontrack = e => { if (e.track.kind === 'video') document.querySelector('video').srcObject = e.streams[0] }
         await pc.setLocalDescription(await pc.createOffer())
         if (pc.iceGatheringState !== 'complete') await new Promise(resolve => {
-          pc.onicegatheringstatechange = () => { if (pc.iceGatheringState === 'complete') resolve() }
-          setTimeout(resolve, 5500)
+          const timer = setTimeout(resolve, 5500)
+          pc.onicegatheringstatechange = () => {
+            if (pc.iceGatheringState !== 'complete') return
+            clearTimeout(timer)
+            resolve()
+          }
         })
         return pc.localDescription.toJSON()
       }, options.rtc())
     }
     const attach = async answer => {
-      await page.evaluate(answer => pc.setRemoteDescription(answer), answer)
-      await page.waitForFunction(() => messages.some(m => m.type === 'ready'))
+      try {
+        await page.evaluate(answer => attachPeer({ pc, channel: controls }, answer, { timeout: 30000 }), answer)
+      } catch (error) {
+        const state = await page.evaluate(() => ({ connection: pc.connectionState, ice: pc.iceConnectionState,
+          gathering: pc.iceGatheringState, controls: controls.readyState, sctp: pc.sctp?.state }))
+        t.diagnostic(JSON.stringify(state))
+        throw error
+      }
+      assert.equal(await page.evaluate(() => messages.some(m => m.type === 'ready')), true)
     }
     const send = async command => page.evaluate(command => controls.send(JSON.stringify(command)), command)
     const stats = async () => page.evaluate(async () => {

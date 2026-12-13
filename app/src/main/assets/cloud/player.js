@@ -193,7 +193,7 @@ $('change').onclick = () => {
 }
 
 function quality(s) {
-  if (s.channel?.readyState !== 'open' || !s.sessionId) return
+  if (s.reconnecting || s.channel?.readyState !== 'open' || !s.sessionId) return
   const target = targetQuality(s, active === s, document.hidden || !active || s.tile.hidden)
   const encoded = JSON.stringify(target)
   if (encoded === s.requested || s.channel.bufferedAmount > 8192) return
@@ -205,7 +205,7 @@ function audioState(s) {
   if (!s.audio) return
   const mix = $('mix').value
   const enabled = Boolean(active && s.sound && (mix === 'all' || (mix === 'focus' && s === active)))
-  if (s.sessionId && s.audible !== enabled && s.channel.readyState === 'open') {
+  if (!s.reconnecting && s.sessionId && s.audible !== enabled && s.channel.readyState === 'open') {
     s.channel.send(JSON.stringify({ type: 'audio', enabled }))
     s.audible = enabled
   }
@@ -468,7 +468,7 @@ async function start(game, chosen = account, lease, request) {
   } finally { pendingSession = null }
 }
 // This is the only place that creates peers. A layout/focus change never negotiates.
-async function connect(s, key) {
+async function connect(s, key, deadline) {
   const resume = Boolean(s.stopKey)
   const { video, origin, audio } = s
   const pc = s.pc = new RTCPeerConnection(s.rtc)
@@ -492,7 +492,7 @@ async function connect(s, key) {
     if (!current() || typeof data !== 'string' || data.length > 2048) return
     let msg
     try { msg = JSON.parse(data) } catch { return }
-    if (msg?.type === 'ready' && sessions.has(s)) {
+    if (msg?.type === 'ready' && sessions.has(s) && !s.reconnecting) {
       s.requested = s.audible = undefined
       quality(s)
       audioState(s)
@@ -534,6 +534,7 @@ async function connect(s, key) {
   })
   if (!current()) throw new Error('closed')
   const sdp = pc.localDescription.sdp
+  if (resume && performance.now() >= deadline) throw new Error('timeout')
   const result = resume ? await post(origin, 'resume', s.stopKey, { sdp }) :
     await post(origin, 'play', key, { game: s.game, audio, sdp, lease: s.lease })
   if (!current()) {
@@ -549,25 +550,12 @@ async function connect(s, key) {
   if (s.serverId !== origin || (resume && (result.sessionId !== s.sessionId || result.serverId !== origin))) {
     throw new Error('identity')
   }
-  await pc.setRemoteDescription(result.answer)
-  await new Promise((resolve, reject) => {
-    const finish = ok => {
-      clearTimeout(timer)
-      channel.onopen = video.onloadeddata = video.onresize = s.cancel = null
-      if (ok) resolve()
-      else reject(new Error('timeout'))
-    }
-    const timer = setTimeout(() => finish(false), resume ? 10000 : 20000)
-    s.cancel = () => finish(false)
-    const ready = () => {
-      // A hidden WebKit tile may not paint until restored. Its old session
-      // still has a live remote track even without a visible decoded frame.
-      if (channel.readyState === 'open' && (video.videoWidth || (resume && incoming.getVideoTracks().length))) finish(true)
-    }
-    channel.onopen = video.onloadeddata = video.onresize = ready
-    video.play().catch(() => {})
-    ready()
-  })
+  const timeout = resume ? Math.min(10000, deadline - performance.now()) : 20000
+  if (timeout <= 0) throw new Error('timeout')
+  await attachPeer(s, result.answer, { timeout, legacy: !s.sessionId, waitForFrame: !resume })
+  // A hidden WebKit tile may not paint until restored. Verify the new track
+  // instead of trusting dimensions left over from the previous connection.
+  if (resume && !incoming.getVideoTracks().length) throw new Error('transport')
 }
 
 async function reconnect(s) {
@@ -582,8 +570,9 @@ async function reconnect(s) {
     s.pc.close()
     await new Promise(resolve => setTimeout(resolve, delay))
     if (s.ended) return
+    if (performance.now() >= deadline) break
     try {
-      await connect(s)
+      await connect(s, undefined, deadline)
       if (s.ended) return
       s.reconnecting = false
       audioState(s)
