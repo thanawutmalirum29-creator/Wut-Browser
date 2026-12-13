@@ -212,6 +212,7 @@ jobs:
         if: steps.plan.outputs.packages == 'true'
         run: npm --prefix desktop run "dist:$WUT_DESKTOP"
       - name: Launch and verify both installers
+        timeout-minutes: 6
         if: steps.plan.outputs.packages == 'true'
         run: |
           display=()

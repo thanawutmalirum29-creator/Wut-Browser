@@ -55,3 +55,7 @@ On 13 December 2026 the PR checkout `e03f8d896ced2f56ba7494c920c0389892b90fd2` a
 | Web runtime | 49106016326 / 16672063933 | 49109248307 / 16674391599 |
 
 The verifier needs read access to the pull requests associated with the main commit. PR revisions retain compatible earlier work under the policy above. Main, manual and protected release runs are kept separate. Verification requires every app and core unit test in the reviewed source, including Kotlin backtick names.
+
+## Publishing after a partial retry
+
+A Windows-only retry can leave the current Linux and container packages in the preceding attempt of the same main run. Resolve each job by its most recent occurrence, require a complete jobs list and a successful result for that occurrence, and read the receipt, launch checks and package from the same attempt. The current main run must be successful. A failed or skipped newer job blocks fallback. The PR can supply verified tests only. All published packages still come from the exact main SHA and the protected workflow repeats the signature, upgrade and public asset checks.

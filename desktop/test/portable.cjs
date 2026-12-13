@@ -9,15 +9,14 @@ const {join} = require('node:path')
 const {setTimeout:delay} = require('node:timers/promises')
 const assert = require('node:assert/strict')
 const {chromium} = require('playwright-core')
+const {closeApp, cleanupSmoke} = require('./close-app.cjs')
 
 async function launchPortable(executable, directory) {
   const child = spawn(executable, ['--user-data-dir=' + directory,
     '--remote-debugging-address=127.0.0.1', '--remote-debugging-port=0'], {stdio:'ignore'})
   let browser, page, ended
-  const exit = new Promise(resolve => {
-    child.once('exit', code => { ended = true; resolve(code) })
-    child.once('error', error => { ended = error; resolve(-1) })
-  })
+  child.once('exit', () => { ended = true })
+  child.once('error', error => { ended = error })
   async function wait(read, name, timeout) {
     const deadline = Date.now() + timeout
     do {
@@ -28,17 +27,17 @@ async function launchPortable(executable, directory) {
     } while (Date.now() < deadline)
     throw Error('Timed out waiting for portable ' + name)
   }
-  async function close() {
-    await page?.close().catch(() => {})
-    await browser?.close().catch(() => {})
-    const code = await Promise.race([exit, delay(15000, 'timeout', {ref:false})])
-    if (code === 'timeout') child.kill()
-    assert.equal(code, 0, 'Portable did not exit cleanly')
+  function close() {
+    return closeApp(child, async () => {
+      // Closing the CDP connection alone only detaches Playwright.
+      try { await page?.close() }
+      finally { await browser?.close() }
+    }, 'Portable wrapper')
   }
   try {
     const endpoint = await wait(async () => {
       const text = await readFile(join(directory, 'DevToolsActivePort'), 'utf8').catch(error => {
-        if (error.code !== 'ENOENT') throw error
+        if (!['ENOENT','EBUSY','EPERM'].includes(error.code)) throw error
         return ''
       })
       const [port, path] = text.trim().split(/\r?\n/)
@@ -65,8 +64,7 @@ async function launchPortable(executable, directory) {
       read: (index, expression) => views[index].evaluate(expression)
     }
   } catch (error) {
-    await close().catch(() => {})
-    throw error
+    await cleanupSmoke(error, close)
   }
 }
 module.exports = {launchPortable}

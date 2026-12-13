@@ -93,7 +93,10 @@ class Evidence:
         self._prior = None
         self.attempt = run["run_attempt"]
         prefix = f"actions/runs/{run['id']}"
-        self.jobs = api(f"{prefix}/attempts/{self.attempt}/jobs?per_page=100")["jobs"]
+        page = api(f"{prefix}/attempts/{self.attempt}/jobs?per_page=100")
+        self.jobs = page["jobs"]
+        # A truncated page could hide a newer failed occurrence of the job.
+        check(len(self.jobs) == page.get("total_count"), "Incomplete attempt job inventory")
         self.artifacts = api(f"{prefix}/artifacts?per_page=100")["artifacts"]
 
     def for_job(self, name):

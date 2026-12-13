@@ -45,7 +45,7 @@ class MergeTests(unittest.TestCase):
         def download(cmd, stdout, **kwargs):
             self.assertTrue(cmd[-1].endswith("/123/zip"))
             stdout.write(archive.getvalue())
-        results = [[self.pr], {"workflow_runs": [self.run]}, {"jobs": [self.job]},
+        results = [[self.pr], {"workflow_runs": [self.run]}, {"jobs": [self.job], "total_count": 1},
                    {"artifacts": [self.item]}, self.commit]
         with patch.object(m, "api", side_effect=results), patch.object(m, "git", return_value="main\ntree"), \
              patch.object(m.subprocess, "run", download), tempfile.TemporaryDirectory() as tmp:

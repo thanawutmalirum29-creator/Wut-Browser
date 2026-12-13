@@ -6,6 +6,7 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs/promises')
 const {createServer} = require('node:http')
 const {once} = require('node:events')
+const {closeApp, cleanupSmoke} = require('./close-app.cjs')
 const os = require('node:os')
 const path = require('node:path')
 
@@ -45,6 +46,9 @@ async function launch(executable, directory) {
     args:[...(executable ? [] : [path.join(__dirname, '..')]), '--user-data-dir=' + directory],
     chromiumSandbox:true, timeout:90000
   })
+  const close = () => process.platform === 'win32' && executable
+    ? closeApp(app.process(), () => app.close(), 'Installed Electron')
+    : app.close()
   try {
     assert.equal(await app.evaluate(({app}) => app.getPath('userData')), directory)
     const page = await app.firstWindow()
@@ -52,8 +56,10 @@ async function launch(executable, directory) {
     await page.waitForSelector('#compute-source')
     assert.equal(await page.evaluate(() => location.href), 'wut://app/')
     assert.equal(await page.evaluate(async () => (await wutDesktop.hostStatus()).enabled), false)
-    return {app, page}
-  } catch (error) { await app.close(); throw error }
+    return {app, page, close}
+  } catch (error) {
+    await cleanupSmoke(error, close)
+  }
 }
 async function smoke(executable, {quick = false, launcher = launch} = {}) {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'wut-browser-smoke-'))
@@ -75,7 +81,7 @@ async function smoke(executable, {quick = false, launcher = launch} = {}) {
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
   const url = 'http://127.0.0.1:' + server.address().port + '/'
-  let running
+  let running, failure, proof
   try {
     running = await launcher(executable, directory)
     const {app,page} = running
@@ -295,18 +301,17 @@ async function smoke(executable, {quick = false, launcher = launch} = {}) {
     }
     await running.page.evaluate(id => wutDesktop.close(id), rows[0].id)
     assert.equal((await running.page.evaluate(() => wutDesktop.load()))[0].id, rows[1].id)
-    console.log(JSON.stringify({status:'passed', executable:executable && path.basename(executable),
+    proof = {status:'passed', executable:executable && path.basename(executable),
       platform:process.platform, scope:quick?'installer-launch-and-isolation':'isolation-navigation-recovery-and-reopen',
-      versions:running.versions ?? await running.app.evaluate(() => ({electron:process.versions.electron, chrome:process.versions.chrome}))}))
-  } finally {
-    try {
-      if (running?.close) await running.close()
-      else if (running) await running.app.close()
-    } finally {
-      server.close()
-      await fs.rm(directory, {recursive:true, force:true, maxRetries:10})
-    }
+      versions:running.versions ?? await running.app.evaluate(() => ({electron:process.versions.electron, chrome:process.versions.chrome}))}
+  } catch (error) {
+    failure = error
   }
+  await cleanupSmoke(failure, () => running?.close(), async () => {
+    server.close()
+    await fs.rm(directory, {recursive:true, force:true, maxRetries:10})
+  })
+  console.log(JSON.stringify(proof))
 }
 module.exports = {smoke, launch}
 if (require.main === module) smoke(process.env.WUT_DESKTOP_EXE).catch(error => { console.error(error); process.exitCode = 1 })
