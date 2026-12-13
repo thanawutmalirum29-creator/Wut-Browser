@@ -22,6 +22,15 @@
 - Desktop ใช้ Chromium ที่รองรับบนเครื่อง เปิด Host เฉพาะเมื่อยินยอมให้ใช้อินเทอร์เน็ตและทรัพยากรของเครื่อง การคืนเซสชัน Cloud หลังปิดแอปต้องมีคลังเข้ารหัสของระบบที่พร้อมใช้งาน
 - สำหรับ Docker อ่าน [วิธีติดตั้งและดูแล Host](https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/v0.1.7/docs/cloud-host-container.md) ใช้ volume แยกต่อเครื่องและคง Chromium sandbox ไว้
 
+## เปิด AppImage บน Linux
+
+ถ้าระบบไม่รองรับการเมานต์ FUSE ให้ตรวจ SHA-256 ก่อน จากนั้นเปิดไฟล์ด้วยโหมดแตกไฟล์ชั่วคราวโดยคง Chromium sandbox ไว้
+
+```sh
+chmod +x wut-browser-0.1.7.AppImage
+APPIMAGE_EXTRACT_AND_RUN=1 ./wut-browser-0.1.7.AppImage
+```
+
 ## ก่อนอัปเดต
 
 จบเกมและสำรองข้อมูลสำคัญก่อนอัปเดต ตรวจ SHA-256 กับ `SHA256SUMS` ของรุ่นที่เผยแพร่ สำหรับ Android ให้ติดตั้งทับ 0.1.6 (รหัส 7) โดยไม่ถอนแอป ลายนิ้วมือ SHA-256 ของใบรับรองที่ใช้ตรวจคือ `ed720ec7c91be313ee8ea4bc401e82aa1229abacd2353de7ebea0f49164aed71` ตัวอัปเดต Desktop ตรวจลายเซ็นใน `desktop-update.json` และแฮชของไฟล์ติดตั้งแยกกัน

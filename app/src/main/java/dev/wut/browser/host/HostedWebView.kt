@@ -43,7 +43,7 @@ internal class HostedWebView(
     private var height: Int,
     private var location: String,
     editor: String,
-    private val loadDocument: WebView.(String) -> Unit = { loadUrl(it) },
+    private val mainResponse: ((String) -> WebResourceResponse?)? = null,
 ) : HostPage {
     companion object {
         private const val WIDTH = 1280
@@ -154,9 +154,14 @@ internal class HostedWebView(
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) =
                 !HostEgress.allowed(request.url.toString())
 
-            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
-                if (HostEgress.allowed(request.url.toString())) null else WebResourceResponse(
+            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
+                val target = request.url.toString()
+                if (!HostEgress.allowed(target)) return WebResourceResponse(
                     "text/plain", "utf-8", 403, "Blocked", emptyMap(), ByteArrayInputStream(byteArrayOf()))
+                // Owned device tests can supply an HTTPS document only after
+                // the same address check as every other main-frame request.
+                return if (request.isForMainFrame) mainResponse?.invoke(target) else null
+            }
 
             override fun onReceivedClientCertRequest(view: WebView, request: ClientCertRequest) = request.cancel()
             override fun onReceivedHttpAuthRequest(view: WebView, handler: HttpAuthHandler, host: String?, realm: String?) =
@@ -179,14 +184,14 @@ internal class HostedWebView(
         }
         controls = RemoteViewInput(page) { !closed && view === page && page.isAttachedToWindow }
         presentation.setContentView(page)
-        page.loadDocument(location)
+        page.loadUrl(location)
     }
 
     private fun current() = view ?: throw HostRejection("recovering")
 
     override fun navigate(url: String) {
         require(HostEgress.allowed(url))
-        current().loadDocument(url)
+        current().loadUrl(url)
         location = url
     }
 

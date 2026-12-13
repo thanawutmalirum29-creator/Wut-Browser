@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.BitmapFactory
 import android.os.SystemClock
 import android.util.Base64
+import android.webkit.WebResourceResponse
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.wut.browser.fixtures.LocalNetworkFixture
@@ -15,6 +16,7 @@ import java.security.KeyFactory
 import java.security.Signature
 import java.security.spec.X509EncodedKeySpec
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import okhttp3.Response
@@ -43,16 +45,26 @@ class AndroidHostDeviceTest {
             override fun onMessage(webSocket: WebSocket, text: String) { messages.trySend(JSONObject(text)) }
         }
         val profiles = mutableSetOf<String>()
+        val documents = AtomicInteger()
+        val owned = "https://owned.example.test/"
+        val html = """<!doctype html><html><head><meta charset="UTF-8"><title>loading</title></head>
+            <body><input id="box"><script>
+              (() => {
+                const field = document.getElementById('box')
+                field.oninput = () => { document.title = field.value }
+                const previous = localStorage.getItem('marker')
+                localStorage.setItem('marker', 'occupied')
+                field.focus()
+                document.title = previous || 'fresh'
+              })()
+            </script></body></html>"""
         val tabs = HostSessions(2, SystemClock::elapsedRealtime) { profile, height, url ->
             profiles.add(profile)
-            HostedWebView(context, profile, height, url, editor) { origin ->
-                loadDataWithBaseURL(origin, """<!doctype html><input id="box"><script>
-                    const field = document.getElementById('box')
-                    field.focus()
-                    document.title = localStorage.marker || 'fresh'
-                    localStorage.marker = 'occupied'
-                    field.oninput = () => document.title = field.value
-                </script>""", "text/html", "utf-8", null)
+            HostedWebView(context, profile, height, url, editor) { target ->
+                check(target == owned)
+                documents.incrementAndGet()
+                WebResourceResponse("text/html", "utf-8", 200, "OK", mapOf("Cache-Control" to "no-store"),
+                    html.byteInputStream())
             }
         }
         LocalNetworkFixture(agent = listener).use { server ->
@@ -75,7 +87,6 @@ class AndroidHostDeviceTest {
                     send(JSONObject().put("op", "registered").put("id", identity.id))
                     val a = "a".repeat(64)
                     val b = "b".repeat(64)
-                    val url = "https://owned.example.test/"
                     suspend fun request(id: String, op: String, extra: JSONObject = JSONObject()): JSONObject {
                         val request = UUID.randomUUID().toString()
                         send(extra.put("op", op).put("request", request).put("session", id))
@@ -90,17 +101,26 @@ class AndroidHostDeviceTest {
                         }
                     }
                     suspend fun title(id: String, expected: String) {
-                        withTimeout(10_000) {
-                            while (request(id, "frame", JSONObject().put("metadataOnly", true))
-                                    .getJSONObject("value").getString("title") != expected) delay(100)
+                        var last = ""
+                        val ready = withTimeoutOrNull(10_000) {
+                            do {
+                                val response = request(id, "frame", JSONObject().put("metadataOnly", true))
+                                assertTrue(response.getBoolean("ok"))
+                                last = response.getJSONObject("value").getString("title")
+                                if (last != expected) delay(100)
+                            } while (last != expected)
+                            true
                         }
+                        assertTrue("Tab ${id.first()}, documents ${documents.get()}, expected $expected, last $last",
+                            ready == true)
                     }
                     for (id in listOf(a, b)) {
-                        val open = JSONObject().put("url", url).put("height", 360).put("fps", 1)
+                        val open = JSONObject().put("url", owned).put("height", 360).put("fps", 1)
                         assertTrue(request(id, "open", open).getBoolean("ok"))
                         title(id, "fresh")
                     }
                     assertEquals(2, profiles.size)
+                    assertEquals(2, documents.get())
                     val text = "ไทย 123"
                     repeat(2) {
                         val commands = JSONArray().put(JSONObject().put("op", "insert").put("text", text))
