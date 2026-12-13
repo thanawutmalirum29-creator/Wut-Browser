@@ -294,18 +294,54 @@ class Device:
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             tree = self.tree()
-            for node in tree.iter("node"):
+            scope = self.fixture_view(tree) if scroll else tree
+            for node in scope.iter("node"):
                 left, top, right, bottom = self.bounds(node)
                 if node.get("package") == PACKAGE and self.text(node) in labels and right > left and bottom > top:
                     return node
             if scroll:
                 # Scrolling is restricted to the owned fixture, never the initially loaded game.
-                left, top, right, bottom = self.bounds(self.fixture_view(tree))
+                left, top, right, bottom = self.bounds(scope)
                 self.adb("shell", "input", "swipe", (left + right) // 2,
                          top + (bottom - top) * 3 // 4, (left + right) // 2,
                          top + (bottom - top) // 3, 350)
             time.sleep(0.5)
         raise RuntimeError(f"Required visible UI target did not appear: {sorted(labels)}")
+
+    def hide_marker_keyboard(self, marker):
+        # 0.1.6 uses an in-app Compose keyboard. Android Back can leave it
+        # covering both Write and the address bar even though WebView reports
+        # visible button bounds. Never send a blind Back or tap through it.
+        def controls(tree, label):
+            web_nodes = {child for view in tree.iter("node")
+                         if view.get("class") == "android.webkit.WebView"
+                         for child in view.iter("node")}
+            return [node for node in tree.iter("node") if node not in web_nodes
+                    and node.get("package") == PACKAGE and node.get("content-desc") == label
+                    and node.get("enabled") == "true" and self.visible(node)]
+
+        deadline = time.monotonic() + 15
+        tapped = False
+        while time.monotonic() < deadline:
+            tree = self.tree()
+            hide = controls(tree, "Hide")
+            system = controls(tree, "System keyboard")
+            if not tapped and len(hide) == len(system) == 1:
+                self.tap(hide[0])
+                tapped = True
+            elif not hide and not system:
+                try:
+                    view = self.fixture_view(tree)
+                except RuntimeError:
+                    time.sleep(0.25)
+                    continue
+                fields = [node for node in view.iter("node")
+                          if node.get("class") == "android.widget.EditText"
+                          and self.text(node) == marker and self.visible(node)]
+                if len(fields) == 1:
+                    return
+            time.sleep(0.25)
+        raise RuntimeError("Expected the uncovered local fixture and the typed marker before Write")
 
     def launch(self):
         self.adb("shell", "am", "start", "-W", "-n", COMPONENT)
@@ -438,7 +474,7 @@ def main():
         device.tap(field)
         device.adb("shell", "input", "keyevent", 123, *([67] * 80))
         device.adb("shell", "input", "text", marker)
-        device.adb("shell", "input", "keyevent", 4)
+        device.hide_marker_keyboard(marker)
         device.tap(device.find({"Write local storage, cookie, IndexedDB, cache"}, scroll=True))
         result["seedStorage"] = device.marker(marker, "baseline-seeded")
         # This deliberately documents a normal persistence grace period; it is not a power-loss guarantee.
