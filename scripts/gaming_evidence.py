@@ -12,6 +12,8 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from xml.etree import ElementTree as ET
 
+from android_versions import SEQUENCE, SHARDS
+
 
 PACKAGE = "dev.wut.browser"
 FIXTURE = "https://appassets.androidplatform.net/test/index.html"
@@ -112,7 +114,7 @@ def flags(row, names, label):
     require(all(row.get(name) is True for name in names), f"Missing required observation: {label}: {', '.join(names)}")
 
 
-def context(evidence):
+def context(evidence, lane):
     metrics = read(evidence / "device-test-evidence.json")
     require(type(metrics.get("sdk")) is int and metrics["sdk"] in (35, 37)
             and nonempty(metrics.get("device"))
@@ -122,12 +124,19 @@ def context(evidence):
     preserved = evidence / "main-suite-metrics.json"
     if preserved.is_file():
         require(read(preserved) == metrics, "Gaming/Adaptive input differs from the preserved full-suite metrics")
-    for filename, lane in (("device-run.json", "canonical"), ("regression.json", "api35-regression")):
-        path = evidence / filename
-        if path.is_file():
-            host = read(path)
-            require(host.get("androidApi") == metrics["sdk"] and host.get("lane") == lane,
-                    f"Gaming/Adaptive API disagrees with host lane provenance: {filename}")
+    # Bind the evidence to the caller's lane. A shadow full suite is only one
+    # phase and cannot stand in for the four-phase canonical release run.
+    require(lane in ("canonical", "full-suite", "api35-regression"), "Unexpected Gaming/Adaptive lane")
+    regression = lane == "api35-regression"
+    filename = "regression.json" if regression else "device-run.json"
+    other = "device-run.json" if regression else "regression.json"
+    require(not (evidence / other).exists(), "Ambiguous Gaming/Adaptive host provenance")
+    host = read(evidence / filename)
+    require(host.get("androidApi") == metrics["sdk"] == (35 if regression else 37) and host.get("lane") == lane,
+            f"Gaming/Adaptive evidence does not match the expected {lane} lane in {filename}")
+    if not regression:
+        sequence = SEQUENCE if lane == "canonical" else [SHARDS[lane]]
+        require(host.get("sequence") == sequence, f"Incorrect phase sequence for {lane}")
     return metrics, {key: metrics[key] for key in ("sdk", "device", "webViewVersion")}
 
 
@@ -567,13 +576,13 @@ def validate_return(row, roots):
             "ownedButtonObserver": "owned_document_layout_and_hit_test", "trustedPhysicalPopupClicks": 1}
 
 
-def validate_gaming(evidence: Path, actual: dict):
+def validate_gaming(evidence: Path, actual: dict, *, lane: str):
     """Require all three rendered UI cases and eleven exact capture pairs in either CI lane."""
     evidence = Path(evidence)
     require_methods(actual, "GamingControlsDeviceTest", GAMING_CASES)
     require({method for klass, method in actual if klass == f"{PACKAGE}.GamingControlsDeviceTest"} == set(GAMING_CASES),
             "Every GamingControls method needs its reviewed evidence contract")
-    _, provider = context(evidence)
+    _, provider = context(evidence, lane)
     result = read(evidence / "gaming-controls-evidence.json")
     passed(result, "gaming controls")
     require(type(result.get("outputVersion")) is int and result["outputVersion"] == 1
@@ -614,11 +623,11 @@ def validate_gaming(evidence: Path, actual: dict):
             "evidenceSha256": hashlib.sha256((evidence / "gaming-controls-evidence.json").read_bytes()).hexdigest()}
 
 
-def validate_adaptive(evidence: Path, actual: dict):
+def validate_adaptive(evidence: Path, actual: dict, *, lane: str):
     """Require rendered fullscreen, repeated admission consent and persisted mode evidence."""
     evidence = Path(evidence)
     require_methods(actual, "AdaptiveDeviceTest", ADAPTIVE_CASES)
-    metrics, provider = context(evidence)
+    metrics, provider = context(evidence, lane)
     for key in ADAPTIVE_CASES.values():
         passed(metrics.get(key), key)
     fullscreen = metrics["fullscreen_modes"]

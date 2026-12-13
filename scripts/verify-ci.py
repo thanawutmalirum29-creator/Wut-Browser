@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 from xml.etree import ElementTree as ET
 
 from cloud_evidence import hashes, require, validate_cloud, validate_report
+from gaming_evidence import context as gaming_context
 
 spec = importlib.util.spec_from_file_location("gate", "scripts/verify-release-evidence.py")
 gate = importlib.util.module_from_spec(spec)
@@ -37,8 +38,8 @@ def compare_shards(source, canonical):
     full = roots["full-suite"]
     ordinary, actual, _ = gate.validate_full(full, Path.cwd())
     require(actual == gate.cases(canonical / "android-tests.xml"), "Shadow and canonical test inventory/results differ")
-    gate.validate_gaming(full, actual)
-    gate.validate_adaptive(full, actual)
+    gate.validate_gaming(full, actual, lane="full-suite")
+    gate.validate_adaptive(full, actual, lane="full-suite")
     gate.validate_profiles(full, actual, source, Path.cwd(), upgrade_root=roots["profile-upgrade"])
     migration = roots["published-source-migration"]
     gate.validate_migration(migration, source, gate.candidate_hashes(migration))
@@ -60,9 +61,18 @@ def negative_controls(full, sha):
             raise SystemExit(f"Gate accepted invalid evidence: {label}")
 
     reject("stale-device-source", lambda: gate.validate_device(full, "wrong-source", "canonical"))
+    reject("canonical-as-shadow", lambda: gaming_context(full, "full-suite"))
     with TemporaryDirectory() as temporary:
         work = Path(temporary)
         reject("missing-artifact", lambda: gate.candidate_hashes(work))
+        shutil.copyfile(full / "device-test-evidence.json", work / "device-test-evidence.json")
+        device = gate.read_json(full / "device-run.json")
+        device["sequence"] = [gate.SHARDS["full-suite"]]
+        (work / "device-run.json").write_text(json.dumps(device))
+        reject("incomplete-canonical-sequence", lambda: gaming_context(work, "canonical"))
+        device["lane"] = "full-suite"
+        (work / "device-run.json").write_text(json.dumps(device))
+        reject("shadow-as-canonical", lambda: gaming_context(work, "canonical"))
         migration = work / "source-migration"
         shutil.copytree(full / "source-migration", migration, ignore=shutil.ignore_patterns("*.txt", "*.log"))
         provenance = gate.read_json(migration / "provenance.json")

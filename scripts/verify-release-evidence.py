@@ -143,8 +143,8 @@ def validate_api35_regression(evidence, source_sha, source_root):
                 and row.get("status") == "passed" and row.get("requiredMultiProfileObserved") is True,
                 f"Missing older-provider independent result: {key}")
     popup = validate_popup(evidence, independent["popup_profile_sharing"])
-    gaming = validate_gaming(evidence, actual)
-    adaptive = validate_adaptive(evidence, actual)
+    gaming = validate_gaming(evidence, actual, lane="api35-regression")
+    adaptive = validate_adaptive(evidence, actual, lane="api35-regression")
     profile_ui = validate_profile_ui(evidence, actual, required=False)
     network = read_json(evidence / "network-test-evidence.json").get("profile_storage_route_changes", {})
     require(network.get("status") == "passed" and network.get("appVersion") == VERSION,
@@ -336,8 +336,8 @@ def validate_evidence(evidence, source_sha, source_root):
     validate_same_source(evidence)
     validate_migration(evidence, source_sha, preserved)
     profiles = validate_profiles(evidence, actual, source_sha, source_root)
-    gaming = validate_gaming(evidence, actual)
-    adaptive = validate_adaptive(evidence, actual)
+    gaming = validate_gaming(evidence, actual, lane="canonical")
+    adaptive = validate_adaptive(evidence, actual, lane="canonical")
     return {"fullSuite": ordinary, "requiredNetworkScenarios": sorted(NETWORK_CASES.values()),
             "canonicalDevice": {key: device[key] for key in ("androidApi", "abi", "systemImagePackage", "systemImageRevision", "systemImageMetadataSha256")},
             "independentProfiles": profiles,

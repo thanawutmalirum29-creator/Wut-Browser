@@ -253,8 +253,8 @@ for method,key in focused.items():
     assert actual.get(('dev.wut.browser.IndependentSessionDeviceTest',method)) is True
     assert row.get('status')=='passed' and row.get('requiredMultiProfileObserved') is True, key
 popup=validate_popup(out,independent['popup_profile_sharing'])
-gaming=validate_gaming(out,actual)
-adaptive=validate_adaptive(out,actual)
+gaming=validate_gaming(out,actual,lane='api35-regression')
+adaptive=validate_adaptive(out,actual,lane='api35-regression')
 profile_localization=gate.read_json(out/'profile-localization/evidence.json')
 assert profile_localization.get('status')=='passed'
 for language in ('en','th'):
