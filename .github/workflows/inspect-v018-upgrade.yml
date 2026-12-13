@@ -1,0 +1,47 @@
+name: Inspect v0.1.8 signed upgrade evidence
+on:
+  push:
+    branches: ['fix/v0.1.8-signed-upgrade-evidence']
+    paths: ['.github/workflows/inspect-v018-upgrade.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inspect:
+    if: github.repository == 'thanawutmalirum29-creator/Wut-Browser'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Read original failed gate evidence only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16702955431" | jq -e '.workflow_run.id == 49176322554 and .name == "production-release-gate-evidence-1" and .expired == false'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16702955431/zip" > gate.zip
+          echo 'c98bf4d31b56e86b951afeccb5f9b7a5780f3bfb2397c3cbb65361fe7f94af20  gate.zip' | sha256sum --check
+          python3 - <<'PY'
+          import json, zipfile, xml.etree.ElementTree as ET
+          with zipfile.ZipFile('gate.zip') as z:
+              root = 'evidence/signed-upgrade/'
+              names = [n for n in z.namelist() if n.startswith(root)]
+              print('Evidence files:', names)
+              result = json.loads(z.read(root+'result.json'))
+              print(json.dumps(result, indent=2))
+              for n in names:
+                  if n.endswith('/failure.xml') or n.endswith('/last-observed.xml'):
+                      tree = ET.fromstring(z.read(n))
+                      for node in tree.iter('node'):
+                          text = node.get('text') or node.get('content-desc')
+                          if text:
+                              print(json.dumps({k:node.get(k) for k in ('text','content-desc','class','bounds','clickable','enabled','scrollable')}, ensure_ascii=False))
+              z.extract(root+'failure.png') if root+'failure.png' in names else None
+              z.extract(root+'failure.xml') if root+'failure.xml' in names else None
+              z.extract(root+'result.json')
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: original-failed-upgrade-ui
+          path: evidence/signed-upgrade/
+          retention-days: 5
+          if-no-files-found: error
