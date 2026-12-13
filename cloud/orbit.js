@@ -124,14 +124,16 @@ function draw() {
 }
 const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
 const clamp = n => Math.max(0, Math.min(1, n))
-async function play() {
+window.startOrbit = async withAudio => {
   await request('init')
-  audio = new AudioContext()
-  await audio.resume()
+  if (withAudio) {
+    audio = new AudioContext()
+    await audio.resume()
+  }
   async function catchStar() {
     const result = await request('pointer', cursor)
     mark = { ...cursor, hit: result.hit, until: performance.now() + 230 }
-    tone(result.hit ? 660 : 180, 0.24)
+    if (audio) tone(result.hit ? 660 : 180, 0.24)
   }
   canvas.onpointerdown = event => {
     if (paused) return
@@ -160,4 +162,3 @@ async function play() {
     stepping = false
   }, 1000 / 30)
 }
-window.gameReady = play()

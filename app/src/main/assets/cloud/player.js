@@ -99,6 +99,7 @@ $('login').onsubmit = async event => {
 }
 $('change').onclick = () => {
   account = null
+  $('withAudio').checked = false
   $('games').replaceChildren()
   $('login').hidden = false
   $('catalog').hidden = true
@@ -111,6 +112,7 @@ function refresh(session) {
     session.size, session.fps + ' FPS', 'ACK ' + session.ack + ' ms',
     t('Dropped ', 'เฟรมตก ') + session.dropped, 'PSS ' + session.ram + ' MiB'
   ].join(' · ')
+  $('sound').hidden = !session.audio
   $('sound').textContent = session.video.muted ? t('Sound on', 'เปิดเสียง') : t('Mute', 'ปิดเสียง')
 }
 async function sample(session) {
@@ -141,7 +143,7 @@ function show(next) {
   tabs.append(button(t('+ Game', '+ เปิดเกม'), () => show(null)))
   if (!next) return
   $('hint').hidden = $('pause').hidden = next.game !== 'orbit-catch'
-  next.video.play().catch(() => { next.video.muted = true; next.video.play().catch(() => {}) })
+  next.video.play().catch(() => { next.video.muted = true; refresh(next); next.video.play().catch(() => {}) })
   refresh(next)
   tabs.querySelector('[aria-current="true"]').scrollIntoView({ block: 'nearest', inline: 'nearest' })
 }
@@ -163,6 +165,9 @@ async function start(game) {
   if (connecting || !account) return
   busy(true, t('Starting game…', 'กำลังเริ่มเกม…'))
   const { origin, key } = account
+  // Each session starts video-only unless explicitly requested for this launch.
+  const audio = $('withAudio').checked
+  $('withAudio').checked = false
   let session
   try {
     // Refresh ephemeral TURN credentials even if the catalog has been open for hours.
@@ -175,7 +180,7 @@ async function start(game) {
     $('screen').append(video)
     const channel = pc.createDataChannel('controls')
     session = {
-      origin, pc, video, channel, game: game.id, title: ++sequence + ' · ' + game.title + ' · ' + new URL(origin).host,
+      origin, pc, video, channel, audio, sound: audio, game: game.id, title: ++sequence + ' · ' + game.title + ' · ' + new URL(origin).host,
       id: 0, pending: new Map(), size: '—', fps: '—', dropped: '—', ack: '—', ram: '—'
     }
     const failed = () => stop(session, t('Stream ended. Start again to reconnect.', 'สตรีมสิ้นสุดแล้ว เลือกเกมเพื่อเชื่อมต่อใหม่'))
@@ -194,13 +199,14 @@ async function start(game) {
       if ('jitterBufferTarget' in event.receiver) event.receiver.jitterBufferTarget = 0
       video.srcObject.addTrack(event.track)
     }
-    for (const kind of ['video', 'audio']) pc.addTransceiver(kind, { direction: 'recvonly' })
+    pc.addTransceiver('video', { direction: 'recvonly' })
+    if (audio) pc.addTransceiver('audio', { direction: 'recvonly' })
     await pc.setLocalDescription(await pc.createOffer())
     if (pc.iceGatheringState !== 'complete') await new Promise(resolve => {
       pc.onicegatheringstatechange = () => { if (pc.iceGatheringState === 'complete') resolve() }
       setTimeout(resolve, 5500)
     })
-    const result = await post(origin, 'play', key, { game: game.id, sdp: pc.localDescription.sdp })
+    const result = await post(origin, 'play', key, { game: game.id, audio, sdp: pc.localDescription.sdp })
     session.stopKey = result.stopKey
     await pc.setRemoteDescription(result.answer)
     await new Promise((resolve, reject) => {

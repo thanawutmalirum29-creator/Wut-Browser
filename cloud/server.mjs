@@ -81,9 +81,11 @@ async function readOffer(req, games) {
     chunks.push(chunk)
   }
   const value = JSON.parse(Buffer.concat(chunks).toString())
-  if (!games.has(value?.game) || Object.keys(value).length !== 2 ||
+  if (!games.has(value?.game) || Object.keys(value).some(k => !['game', 'sdp', 'audio'].includes(k)) ||
       typeof value.sdp !== 'string' || !value.sdp.startsWith('v=0\r\n')) return null
-  return { game: games.get(value.game), offer: { type: 'offer', sdp: value.sdp } }
+  const { audio = false } = value
+  if (typeof audio !== 'boolean' || audio !== /^m=audio /m.test(value.sdp)) return null
+  return { game: games.get(value.game), audio, offer: { type: 'offer', sdp: value.sdp } }
 }
 
 export function createHost(options, launch = launchGame) {

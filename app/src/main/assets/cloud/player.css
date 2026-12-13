@@ -35,6 +35,9 @@ input, button {
   border-radius: 12px;
   font: inherit;
 }
+.option { display: flex; align-items: center; cursor: pointer; margin: 0 0 14px }
+.option input { width: 21px; min-height: 21px; margin: 0; accent-color: var(--mint) }
+.option span { font-size: .9rem; color: #d5d8ee }
 input { background: #0d1120; border-color: #434b69; width: 100% }
 :focus-visible { outline: 3px solid #bcaaff; outline-offset: 2px }
 button { cursor: pointer; font-weight: 620; touch-action: manipulation }

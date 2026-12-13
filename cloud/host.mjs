@@ -60,11 +60,11 @@ async function serveOrbit(route) {
   return route.fulfill({ path: fileURLToPath(file[0]), contentType: file[1], headers })
 }
 
-async function loadGame(page, game) {
+async function loadGame(page, game, audio) {
   if (!game.url) {
     await page.route('**/*', serveOrbit)
     await page.goto(origin + '/')
-    await page.evaluate(() => window.gameReady)
+    await page.evaluate(enabled => window.startOrbit(enabled), audio)
     return
   }
   // Only the deployment owner supplies URLs. Games must be self-contained on
@@ -75,6 +75,8 @@ async function loadGame(page, game) {
     const request = route.request()
     const url = new URL(request.url())
     url.hash = ''
+    // Avoid downloading standalone audio assets in video-only sessions.
+    if (!audio && /\.(?:aac|flac|m4a|mp3|oga|ogg|opus|wav)$/i.test(url.pathname)) return route.abort()
     if (url.origin !== allowed.origin || (request.isNavigationRequest() && url.href !== allowed.href)) {
       return route.abort()
     }
@@ -93,12 +95,12 @@ async function loadGame(page, game) {
   if (!response?.ok()) throw new Error('Configured game failed to load')
 }
 
-export async function launchGame({ executablePath, sandbox, game, offer, rtc, signal, connected, end }) {
+export async function launchGame({ executablePath, sandbox, game, audio = false, offer, rtc, signal, connected, end }) {
   const marker = 'WutCapture-' + randomUUID()
   const browser = await chromium.launch({
     executablePath, chromiumSandbox: sandbox, timeout: 12_000,
-    ignoreDefaultArgs: ['--mute-audio'],
-    args: ['--autoplay-policy=no-user-gesture-required',
+    ignoreDefaultArgs: audio ? ['--mute-audio'] : [],
+    args: [audio ? '--autoplay-policy=no-user-gesture-required' : '--disable-audio-output',
       '--auto-select-tab-capture-source-by-title=' + marker, ...(game.url ? [] : ['--disable-gpu'])],
     env: { HOME: process.env.HOME, PATH: process.env.PATH, LANG: 'en_US.UTF-8' }
   })
@@ -138,8 +140,8 @@ export async function launchGame({ executablePath, sandbox, game, offer, rtc, si
     await publisher.exposeFunction('dispatchInput', msg => dispatchInput(page, msg))
     await publisher.goto('https://sender.wut.invalid/')
     await publisher.bringToFront()
-    await publisher.evaluate(() => window.captureTab())
-    await loadGame(page, game)
+    await publisher.evaluate(enabled => window.captureTab(enabled), audio)
+    await loadGame(page, game, audio)
     await page.bringToFront()
     const answer = await publisher.evaluate(args => window.publish(args), { rtc, offer })
     const cdp = await browser.newBrowserCDPSession()

@@ -1,12 +1,12 @@
 // This page never navigates to a game. The server creates a fresh pair of
 // tabs and selects the one marked with the session's random capture title.
-window.captureTab = async () => {
+window.captureTab = async audio => {
   const stream = await navigator.mediaDevices.getDisplayMedia({
     video: { displaySurface: 'browser', width: 1280, height: 720, frameRate: { max: 30 } },
-    audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+    audio: audio && { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
   })
   if (stream.getVideoTracks()[0]?.getSettings().displaySurface !== 'browser' ||
-      stream.getAudioTracks().length !== 1) throw new Error('Tab capture unavailable')
+      stream.getAudioTracks().length !== Number(audio)) throw new Error('Tab capture unavailable')
   window.gameStream = stream
   for (const track of stream.getTracks()) track.onended = () => window.endSession()
 }
