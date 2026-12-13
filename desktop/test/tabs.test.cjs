@@ -19,11 +19,26 @@ test('identical locations never share a profile across tabs or launcher profiles
   const first = saved.create(id, 'https://example.org')
   const second = saved.create(randomUUID(), first.url, randomUUID())
   assert.notEqual(first.profileId, second.profileId)
+  assert.notEqual(first.sessionId, second.sessionId)
   assert.throws(() => saved.create(id, first.url))
   const loaded = new TabStore(path.dirname(saved.file))
   assert.deepEqual(loaded.rows, saved.rows)
   saved.rows.delete(id)
   assert.notEqual(saved.create(id, first.url).profileId, first.profileId)
+})
+test('0.1.7 pre-release tabs keep their original partition and gain a durable session ID', t => {
+  const saved = store(t)
+  const old = saved.create(randomUUID(), 'https://example.org')
+  delete old.sessionId
+  saved.save()
+  const {sessionId, ...row} = new TabStore(path.dirname(saved.file)).rows.get(old.id)
+  assert.ok(sessionId)
+  assert.deepEqual(row, old)
+  const reopened = new TabStore(path.dirname(saved.file))
+  assert.equal(reopened.rows.get(old.id).sessionId, sessionId)
+  reopened.create(randomUUID(), old.url).sessionId = sessionId
+  reopened.save()
+  assert.throws(() => new TabStore(path.dirname(saved.file)), /session mapping/)
 })
 test('corrupt duplicate mappings fail closed and leave the old file intact', t => {
   const saved = store(t)

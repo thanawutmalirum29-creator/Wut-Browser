@@ -10,7 +10,7 @@ const { setTimeout: sleep } = require('node:timers/promises')
 
 async function waitFor(test, label) {
   // Include the sandboxed Chromium preflight and potential first retry.
-  const deadline = Date.now() + 60000
+  const deadline = Date.now() + 100000
   while (Date.now() < deadline) {
     const result = await test()
     if (result) return result

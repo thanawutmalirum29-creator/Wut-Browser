@@ -22,7 +22,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -262,6 +261,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                                 chooseAgent = true
                             }
                         }
+                        CloudHostSwitch(activity, th, engine.cloudDirectory.origins.isNotEmpty())
                         MenuRow(Icons.Default.Person, t("Browser profiles", "โปรไฟล์เบราว์เซอร์")) { panel = "profiles" }
                         MenuRow(Icons.Default.GridView, t("Split view", "แบ่งหน้าจอ")) { panel = null; splitPicker = true }
                         MenuRow(Icons.Default.Speed, t("Performance monitor", "ตรวจประสิทธิภาพ")) { panel = "performance" }
@@ -327,7 +327,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
         renamingTab?.let { id ->
             AlertDialog(onDismissRequest = { renamingTab = null }, title = { Text(t("Rename tab", "ตั้งชื่อแท็บ")) },
                 text = { Column {
-                    OutlinedTextField(tabName, { tabName = it.take(120) }, singleLine = true,
+                    WutTextField(th, tabName, { tabName = it.take(120) }, singleLine = true,
                         label = { Text(t("Tab name", "ชื่อแท็บ")) }, modifier = Modifier.fillMaxWidth())
                     Text(t("Leave blank to use the website title. This name does not change your website account or profile.", "เว้นว่างเพื่อใช้ชื่อจากเว็บไซต์ ชื่อนี้ไม่เปลี่ยนบัญชีเว็บไซต์หรือโปรไฟล์"), fontSize = 12.sp)
                 } },
@@ -408,10 +408,11 @@ private fun AddressBar(engine: BrowserEngine, th: Boolean, onLibrary: () -> Unit
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             val secure = tab?.cloud == null && tab?.url?.startsWith("https://") == true && tab.error == null && tab.progress == 100
             Icon(if (secure) Icons.Default.Lock else Icons.Default.Public, if (secure) "HTTPS" else if (th) "สถานะเว็บไซต์" else "Website status", Modifier.size(14.dp), tint = if (secure) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant)
-            TextField(address, onValueChange = { address = it }, modifier = Modifier.weight(1f).heightIn(min = 48.dp), singleLine = true,
-                textStyle = LocalTextStyle.current.copy(fontSize = 12.sp), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
-                keyboardActions = KeyboardActions(onGo = { tab?.id?.let { engine.navigate(it, address) }; focus.clearFocus() }),
-                colors = TextFieldDefaults.colors(focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent, focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent))
+            key(tab?.id) {
+                WutTextField(th, address, { address = it }, modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
+                    onGo = { tab?.id?.let { engine.navigate(it, address) }; focus.clearFocus() })
+            }
             if (tab?.cloud != null) IconButton(onClick = { engine.cloudKeyboard(tab.id) }, Modifier.size(36.dp)) {
                 Icon(Icons.Default.Keyboard, if (th) "แป้นพิมพ์ Wut" else "Wut keyboard", Modifier.size(20.dp))
             }
@@ -608,7 +609,7 @@ private fun FullscreenPicker(activity: MainActivity, th: Boolean) {
     val profileAvailable = engine.multiProfileSupported && (selected == null ||
         (available && machines?.any { it.available && (selected == CloudTarget.Auto || selected.id == it.target.id) } == true))
     AlertDialog(onDismissRequest = onDismiss, title = { Text(t("New tab", "แท็บใหม่")) }, text = { Column(Modifier.verticalScroll(rememberScrollState())) {
-        OutlinedTextField(url, { url = it }, label = { Text("HTTPS URL") }, singleLine = true,
+        WutTextField(th, url, { url = it }, label = { Text("HTTPS URL") }, singleLine = true,
             isError = !validUrl, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri))
         Toggle(t("Game tab · protect from automatic suspension", "แท็บเกม · ป้องกันการพักอัตโนมัติ"), game) { game = it }
         Toggle(t("Add to tab list without loading", "เพิ่มรายการไว้ก่อน ยังไม่โหลด"), background) { background = it }
@@ -678,7 +679,7 @@ private fun FullscreenPicker(activity: MainActivity, th: Boolean) {
             }}
         }
         OutlinedButton(onClick={adding=true;name="";url="https://"},Modifier.fillMaxWidth().padding(top=16.dp)){Icon(Icons.Default.Add,null);Text(if(th) "เพิ่มเว็บไซต์เกม" else "Add a game website")}
-        if(adding||editing!=null) {OutlinedTextField(name,{name=it},label={Text(if(th) "ชื่อเกม" else "Name")},modifier=Modifier.fillMaxWidth());OutlinedTextField(url,{url=it},label={Text("HTTPS URL")},modifier=Modifier.fillMaxWidth());Row{TextButton(onClick={val okay=editing?.let{engine.editFavorite(it.id,name,url)}?:engine.addFavorite(name,url);if(okay){adding=false;editing=null}}){Text(if(th) "บันทึก" else "Save")};TextButton(onClick={adding=false;editing=null}){Text(if(th) "ยกเลิก" else "Cancel")}}}
+        if(adding||editing!=null) {WutTextField(th, name,{name=it},label={Text(if(th) "ชื่อเกม" else "Name")},modifier=Modifier.fillMaxWidth());WutTextField(th, url,{url=it},label={Text("HTTPS URL")},modifier=Modifier.fillMaxWidth());Row{TextButton(onClick={val okay=editing?.let{engine.editFavorite(it.id,name,url)}?:engine.addFavorite(name,url);if(okay){adding=false;editing=null}}){Text(if(th) "บันทึก" else "Save")};TextButton(onClick={adding=false;editing=null}){Text(if(th) "ยกเลิก" else "Cancel")}}}
     }
 }
 
@@ -743,7 +744,7 @@ private fun FullscreenPicker(activity: MainActivity, th: Boolean) {
         item {
             if (!engine.clearDataSupported) Text(t("Complete profile clearing is unavailable on this WebView; the Clear data button is disabled.", "WebView รุ่นนี้ยังไม่มี API ล้างข้อมูลโปรไฟล์อย่างครบถ้วน จึงปิดปุ่มล้างข้อมูลไว้"), fontSize = 11.sp, modifier = Modifier.padding(top = 12.dp))
             HorizontalDivider(Modifier.padding(vertical = 12.dp))
-            OutlinedTextField(name, { name = it.take(120) }, label = { Text(if (editing != null) t("New name", "ชื่อใหม่") else t("New profile name", "ชื่อโปรไฟล์ใหม่")) }, modifier = Modifier.fillMaxWidth())
+            WutTextField(th, name, { name = it.take(120) }, label = { Text(if (editing != null) t("New name", "ชื่อใหม่") else t("New profile name", "ชื่อโปรไฟล์ใหม่")) }, modifier = Modifier.fillMaxWidth())
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(vertical = 12.dp)) {
                 listOf(0xFF8576FF, 0xFF38BEA7, 0xFFEE9A51, 0xFFE57FA7, 0xFF60A5FA).forEach { c ->
                     Box(Modifier.size(28.dp).border(if (color == c) 3.dp else 0.dp, MaterialTheme.colorScheme.onSurface, CircleShape)

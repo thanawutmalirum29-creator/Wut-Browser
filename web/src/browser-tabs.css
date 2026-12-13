@@ -42,3 +42,17 @@
   #workspace-view .tab-tools button { width: 38px; }
   .tab-tools { gap: 2px; }
 }
+/* A focused cloud tab already has its title and URL above the game. Keep
+   its close button in the tab row and give the entire pane to the receiver. */
+#workspace-view { position: relative; }
+#workspace-view:has(.single .pane[data-kind=cloud]:not([hidden])) .tab-tools { padding-right: 44px; }
+.single .pane[data-kind=cloud] { grid-template-rows: minmax(0, 1fr); }
+.single .pane[data-kind=cloud] .pane-head {
+  position: absolute; top: 0; right: 0; height: 50px; padding: 0; border: 0;
+}
+.single .pane[data-kind=cloud] .pane-label { display: none; }
+#cloud-status { color: var(--accent); font-weight: 650; }
+#legacy-play { padding-top: 10px; border-top: 1px solid var(--line); }
+#legacy-play > p:first-child, #legacy-play > label { font-size: 14px; margin-bottom: 8px; }
+#show-legacy { font-size: 13px; }
+#show-legacy[aria-expanded=true] { color: var(--accent); background: var(--accent-soft); }

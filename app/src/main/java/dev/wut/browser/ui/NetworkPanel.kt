@@ -82,10 +82,10 @@ internal fun NetworkPanel(activity: MainActivity, engine: BrowserEngine, th: Boo
         if (!engine.proxyOverrideSupported) Text(t("This WebView does not support app proxy overrides. System networking remains available.",
             "WebView รุ่นนี้ไม่รองรับการตั้ง Proxy ภายในแอป ยังใช้เครือข่ายตามระบบ Android ได้"), color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
         if (mode == NetworkMode.MANUAL_PROXY) {
-            OutlinedTextField(host, { host = it.take(254); authorized = false }, label = { Text(t("Proxy host or IP", "ชื่อโฮสต์หรือ IP ของ Proxy")) },
+            WutTextField(th, host, { host = it.take(254); authorized = false }, label = { Text(t("Proxy host or IP", "ชื่อโฮสต์หรือ IP ของ Proxy")) },
                 singleLine = true, modifier = Modifier.fillMaxWidth(), enabled = !applying,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri))
-            OutlinedTextField(port, { port = it.filter(Char::isDigit).take(5); authorized = false }, label = { Text(t("Port", "พอร์ต")) },
+            WutTextField(th, port, { port = it.filter(Char::isDigit).take(5); authorized = false }, label = { Text(t("Port", "พอร์ต")) },
                 singleLine = true, modifier = Modifier.fillMaxWidth(), enabled = !applying,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
             Text(t("HTTPS and secure WebSockets use an HTTP CONNECT tunnel. This version has no proxy password, SOCKS or PAC editor, and no direct fallback if the selected proxy fails.",

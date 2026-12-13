@@ -1110,6 +1110,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     }
     fun onStop() {
         foreground = false
+        views.values.filterIsInstance<ReceiverView>().forEach { it.setPaneVisible(false) }
         respondToTabWarning(false)
         adaptiveManager.stop()
         if (!sessionReady) return
@@ -1336,6 +1337,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
                     }
                 }
             }).load(view, record, settings.language == "th")
+            view.setPaneVisible(foreground && id in visibleIds)
             handler.postDelayed({ if (views[id] === view) cloudRestarts.remove(id) }, 60_000)
             view
         }.getOrElse {
@@ -1596,6 +1598,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         views.forEach { (id, view) ->
             val record = tab(id) ?: return@forEach
             if (record.state == TabLifecycle.Disconnected) return@forEach
+            if (view is ReceiverView) view.setPaneVisible(foreground && id in visibleIds)
             if (foreground && id in visibleIds) {
                 if (record.state != TabLifecycle.Active) view.onResume()
                 policySuspendedIds.remove(id)

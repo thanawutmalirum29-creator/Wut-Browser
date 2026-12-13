@@ -73,11 +73,13 @@ async function start() {
   })
 
   const release = {version:app.getVersion(), platform:process.platform, arch:process.arch}
-  let pendingDownload
+  let pendingDownload, offered
   async function download() {
+    const expected = offered
+    if (!expected?.verified) throw Error('Check for an update first')
     const folder = await fs.promises.mkdtemp(path.join(app.getPath('temp'), 'wut-update-'))
     try {
-      const verified = await require('./updates.cjs').downloadUpdate({...release, folder})
+      const verified = await require('./updates.cjs').downloadUpdate({...release, folder, expected})
       if (typeof verified !== 'string' || path.dirname(verified) !== folder) throw Error('Invalid installer')
       shell.showItemInFolder(verified)
     } catch (error) {
@@ -89,7 +91,11 @@ async function start() {
     ...createTabs(window, userData),
     ...supervisor,
     ...require('./vault.cjs').createVault(userData, require('electron').safeStorage),
-    checkUpdates: () => require('./updates.cjs').checkUpdates(release),
+    checkUpdates: async () => {
+      offered = null
+      offered = await require('./updates.cjs').checkUpdates(release)
+      return offered
+    },
     downloadUpdate: () => pendingDownload ??= download().finally(() => { pendingDownload = null })
   }
   for (const [name, action] of Object.entries(actions)) {

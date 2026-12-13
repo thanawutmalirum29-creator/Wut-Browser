@@ -14,3 +14,9 @@ label { display:flex; align-items:center; justify-content:space-between; gap:8px
 section { position:absolute; text-align:center; max-width:min(92%,400px); background:#17192bf5; padding:14px; border-radius:16px }
 p,small { color:#bec2dd }
 #notice { color:#ffce7b }
+
+@media (max-height: 240px) {
+  section { top: 42px; padding: 6px 10px; max-height: calc(100dvh - 60px); overflow: auto; }
+  section p { margin: 3px; }
+  aside { padding: 8px; top: 42px; max-height: calc(100dvh - 64px); }
+}

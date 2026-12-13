@@ -6,7 +6,9 @@ const { state, states } = require('./state.cjs')
 const abort = new AbortController()
 const store = state(process.argv[2])
 const revision = process.argv[3]
-const startupDeadline = setTimeout(() => process.exit(1), 45000)
+// The first sandboxed Chromium probe can be expensive on a cold machine.
+// The independent IPC watchdog still catches a blocked event loop.
+const startupDeadline = setTimeout(() => process.exit(1), 90000)
 let status = 'Recovering'
 let stopHost
 

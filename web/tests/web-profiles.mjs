@@ -59,6 +59,7 @@ try {
     }
   }
   await page.locator('#cloud-play summary').tap();
+  await page.locator('#show-legacy').tap();
   await page.fill('#cloud-host', 'https://one.example.org');
   await page.locator('#cloud-play summary').tap();
   await page.locator('#new-profile').tap();

@@ -1,4 +1,4 @@
-// Run against two real gateway processes' HTTP/WS listeners and the actual app
+// Run against two real gateway HTTP/WS listeners and the actual app
 // UI. The owned HTTPS fixture replaces only the upstream website.
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
@@ -32,8 +32,18 @@ async function until(check, message) {
 }
 const tabs = new Map()
 let app, page, stop
+const useKeyring = process.env.WUT_TEST_KEYRING === '1'
+const user = join(dir, 'user')
+async function launch() {
+  app = await _electron.launch({ executablePath:electron, args:[dir,'--user-data-dir=' + user,
+    ...(useKeyring ? ['--password-store=gnome-libsecret'] : [])], chromiumSandbox:true, timeout:90000 })
+  page = await app.firstWindow()
+  page.setDefaultTimeout(45000)
+  page.on('pageerror', err => console.error(err.message))
+  await page.waitForSelector('#compute-source')
+}
 try {
-  for (const file of ['package.json','main.cjs','preload.cjs','tabs.cjs','vault.cjs','protocol.cjs','updates.cjs',
+  for (const file of ['package.json','main.cjs','preload.cjs','local-preload.cjs','tabs.cjs','vault.cjs','protocol.cjs','updates.cjs',
     'host','supervisor','app-ui']) await cp(join(root, file), join(dir, file), {recursive:true})
   await writeFile(networkFile, config)
   await writeFile(join(ui, 'network/network.json'), config)
@@ -50,12 +60,7 @@ try {
   })
   await until(async () => (await hosts()).length === 1, 'Host not registered')
   const machine = (await hosts())[0]
-  app = await _electron.launch({ executablePath:electron, args:[dir,'--user-data-dir=' + join(dir, 'user')],
-    chromiumSandbox:true, timeout:90000 })
-  page = await app.firstWindow()
-  page.setDefaultTimeout(30000)
-  page.on('pageerror', err => console.error(err.message))
-  await page.waitForSelector('#compute-source')
+  await launch()
   for (const target of ['auto', machine.id]) {
     if (tabs.size) await page.click('#new-tab')
     await page.selectOption('#compute-source', target)
@@ -73,12 +78,12 @@ try {
   assert.deepEqual(await second.evaluate(() => [document.cookie, localStorage.test, sessionStorage.test]), ['', undefined, undefined])
   const frames = page.frames().filter(f => f.url().includes('/network/unified.html'))
   assert.equal(frames.length, 2)
+  await page.click('#pane-tabs button:nth-child(2)')
   await frames[0].evaluate(() => window.wutTab.keyboard())
   assert.equal(await frames[0].evaluate(() => WutKeyboard.target.send({ op:'insert', text:'ไทย' })), true)
   assert.equal(await first.locator('input').inputValue(), 'ไทย')
   assert.equal(await second.locator('input').inputValue(), '')
   await frames[0].evaluate(() => WutKeyboard.hide())
-  await page.click('#pane-tabs button:nth-child(2)')
   await page.fill('#address', 'https://game.example.test/next')
   await page.press('#address','Enter')
   await first.waitForURL('**/next')
@@ -89,26 +94,49 @@ try {
   await Promise.all([first.waitForEvent('framenavigated'), page.click('[data-page=reload]')])
   await first.waitForLoadState()
   assert.equal(await first.evaluate(() => localStorage.test), 'one')
-  gateways[0].shutdown()
+  await gateways[0].shutdown()
   await frames[0].click('#signal')
   await frames[0].selectOption('#height','480')
   await frames[0].waitForFunction(() => document.querySelector('img').naturalHeight === 480)
   assert.equal(await second.evaluate(() => window.instance), instance)
   assert.equal(tabs.size, 2)
+  const identities = await page.evaluate(async () => {
+    const rows = await wutDesktop.loadCloudTabs()
+    return rows.map(row => row.id)
+  })
+  assert.equal(new Set(identities).size, 2)
   await page.click('.pane:not([hidden]) [data-close-pane]')
   await page.click('#dialog-form [type=submit]')
   await until(() => first.isClosed(), 'Closing a pane did not close the remote tab')
   assert.equal(await second.evaluate(() => window.instance), instance)
+  await page.waitForFunction(async () => (await wutDesktop.loadCloudTabs()).length === 1)
+  assert.equal(await page.evaluate(id => wutDesktop.readSession(id), identities[0]), null)
+  const reopen = useKeyring || process.platform === 'win32'
+  if (reopen) {
+    const bytes = await readFile(join(user, 'cloud-tabs.enc'))
+    assert.ok(!bytes.includes(identities[1]) && !bytes.includes('game.example.test'))
+    await app.close()
+    await launch()
+  } else {
+    // Systems without OS-backed encryption keep capabilities only in memory.
+    await page.reload()
+  }
+  await page.waitForFunction(() => document.querySelector('.pane iframe')?.contentWindow.wutTab?.info().status === 'Online')
+  assert.deepEqual(await page.evaluate(async () => (await wutDesktop.loadCloudTabs()).map(row => row.id)), [identities[1]])
+  assert.equal(await second.evaluate(() => window.instance), instance)
+  assert.equal(tabs.size, 2, 'Reopening must not create another remote tab')
   await page.evaluate(() => wutDesktop.setHost(true))
   await until(async () => (await hosts()).length === 2, 'Built-in host did not register')
   await page.evaluate(() => wutDesktop.setHost(false))
   await until(async () => (await hosts()).length === 1, 'Owner stop did not remove the built-in host')
   assert.equal((await hosts())[0].id, machine.id)
-  console.log('Verified native shell, two real cloud profiles, Thai input, navigation, backup, scoped close, host on/off:', process.platform)
+  console.log(JSON.stringify({status:'passed', platform:process.platform, scope:'cloud-profiles-input-navigation-failover-and-host',
+    recovery:reopen ? 'os-vault-reopen' : 'renderer-reload',
+    versions:await app.evaluate(() => ({electron:process.versions.electron, chrome:process.versions.chrome}))}))
 } finally {
   if (page && !page.isClosed()) await page.evaluate(() => wutDesktop.setHost(false)).catch(() => {})
   await app?.close()
   await stop?.()
-  for (const gateway of gateways) if (gateway.listening) gateway.shutdown()
+  for (const gateway of gateways) if (gateway.listening) await gateway.shutdown()
   await rm(dir, {recursive:true, force:true, maxRetries:10})
 }

@@ -7,3 +7,11 @@
 !app/src/main/assets/cloud/*
 !web/public/runtime/orbit-worker.js
 !web/public/runtime/orbit-core.wasm
+!cloud/deploy/container.cjs
+!desktop/package.json
+!desktop/package-lock.json
+!desktop/host/*.mjs
+!desktop/supervisor/daemon.cjs
+!desktop/supervisor/runtime.cjs
+!desktop/supervisor/watch.cjs
+!desktop/supervisor/state.cjs

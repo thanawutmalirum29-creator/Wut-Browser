@@ -109,10 +109,18 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
               <path d="m14 12 6 4-6 4Z" fill="currentColor"/>
             </svg>
             <span class="planet" aria-hidden="true"><i></i></span>
-            <span>${text('cloudTitle','strong')}${text('cloudMode','small')}</span>
+            <span>${text('cloudTitle','strong')}<small id="cloud-mode"></small></span>
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
           </summary>
           <div class="cloud-body">
+            <p id="cloud-status" role="status"></p>
+            ${text('cloudGuide','p')}
+            ${text('hostWarning','p','class="hint"')}
+            <div class="cloud-controls">
+              <button type="button" class="primary" id="use-auto">${text('useAuto')}</button>
+              <button type="button" class="quiet" id="show-legacy" aria-expanded="false" aria-controls="legacy-play">${text('legacyPlay')}</button>
+            </div>
+            <div hidden id="legacy-play">
             ${text('cloudIntro','p')}
             ${text('cloudHost','label','for="cloud-host"')}
             <div class="cloud-controls">
@@ -129,6 +137,7 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
             ${text('cloudStorageError','p','class="error" role="alert" id="cloud-storage-error" hidden')}
             ${text('cloudHelp','p','class="hint" id="cloud-help"')}
             ${text('cloudNeedsRtc','p','id="cloud-rtc" class="notice warning" hidden')}
+            </div>
           </div>
         </details>
         <button class="quick-tile" id="open-owned-runtime">
@@ -478,6 +487,7 @@ function openAddress(): void {
   const pane = currentPane();
   if (pane && pane.dataset.kind !== 'lab') {
     if (pane.dataset.kind !== 'desktop' && !url.startsWith('https://')) { toast(t('embedHttps')); return; }
+    $('#address').blur();
     tabs.command(pane, 'navigate', url);
   } else requestPane(url, new URL(url).hostname);
 }
@@ -588,7 +598,7 @@ function applyPresentation(): void {
   const fullscreen = $<HTMLButtonElement>('#fullscreen');
   fullscreen.disabled = !document.fullscreenEnabled;
   fullscreen.title = t(document.fullscreenEnabled ? 'fullscreen' : 'fullscreenUnavailable');
-  compute.title = t('compute');
+  tabs.showStatus();
   $('#new-tab').title = t('newTab');
   $('#open-playground').title = t('playground');
   $('#choose-pane').title = t('chooseSite');
@@ -767,6 +777,17 @@ $('#cards').addEventListener('dragstart', event => { const e=event as DragEvent;
 $('#cards').addEventListener('dragover', event => { if(dragId) event.preventDefault(); });
 $('#cards').addEventListener('drop', event => { event.preventDefault();const target=(event.target as Element).closest<HTMLElement>('.card')?.dataset.cardId; if(dragId&&target&&dragId!==target) void commit(()=>reorderTo(dragId!,target));dragId=null; });
 $('#cards').addEventListener('dragend',()=>{dragId=null;document.querySelectorAll('.dragging').forEach(e=>e.classList.remove('dragging'));});
+$('#show-legacy').addEventListener('click', () => {
+  const section = $('#legacy-play');
+  section.hidden = !section.hidden;
+  $('#show-legacy').setAttribute('aria-expanded', String(!section.hidden));
+});
+$('#use-auto').addEventListener('click', () => {
+  compute.value = 'auto';
+  compute.dispatchEvent(new Event('change'));
+  $<HTMLDetailsElement>('#cloud-play').open = false;
+  compute.focus();
+});
 $('#new-tab').addEventListener('click', () => { navigate('home'); $('#address').focus(); });
 for (const button of document.querySelectorAll<HTMLElement>('[data-page]')) {
   button.onclick = () => { const pane = currentPane(); if (pane) tabs.command(pane, button.dataset.page as 'back' | 'forward' | 'reload'); };

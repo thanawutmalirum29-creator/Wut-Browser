@@ -141,9 +141,19 @@ internal fun WebsiteKeyboard(view: WebsiteView?, th: Boolean, modifier: Modifier
     }
     if (shown) return
     BackHandler { view.dismissKeys() }
+    WutKeyboardLayout(view, view.kind, th, modifier, view::edit, { view.systemKeyboard(true) }, view::dismissKeys)
+}
+
+@Composable
+internal fun WutKeyboardLayout(
+    owner: Any, kind: String, th: Boolean, modifier: Modifier,
+    onEdit: (String, String) -> Unit, system: () -> Unit, hide: () -> Unit,
+) {
+    val currentEdit by rememberUpdatedState(onEdit)
+    fun edit(op: String, value: String = "") = currentEdit(op, value)
     var thai by remember { mutableStateOf(th) }
-    var digits by remember(view, view.kind) { mutableStateOf(view.kind in setOf("number", "pin")) }
-    var shift by remember(view) { mutableIntStateOf(0) }
+    var digits by remember(owner, kind) { mutableStateOf(kind in setOf("number", "pin")) }
+    var shift by remember(owner) { mutableIntStateOf(0) }
     val keyHeight = with(LocalDensity.current) { (LocalWindowInfo.current.containerSize.height / 12).toDp().coerceIn(28.dp, 52.dp) }
     val rows = when {
         digits && shift != 0 -> listOf("~" + 96.toChar() + "|•√π÷×∆", "$€£¥^°={}\\", "[]<>*©®…")
@@ -167,14 +177,14 @@ internal fun WebsiteKeyboard(view: WebsiteView?, th: Boolean, modifier: Modifier
         Surface(modifier, color = MaterialTheme.colorScheme.surfaceVariant, shadowElevation = 6.dp) {
             Column(Modifier.padding(3.dp)) {
                 Row(Modifier.fillMaxWidth().height(keyHeight)) {
-                    control(Icons.Default.ContentCopy, "Copy") { view.edit("copy") }
-                    control(Icons.Default.ContentCut, "Cut") { view.edit("cutSelection") }
-                    control(Icons.Default.ContentPaste, "Paste") { view.edit("paste") }
-                    control(Icons.Default.SelectAll, "Select all") { view.edit("all") }
-                    control(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Left") { view.edit("key", "ArrowLeft") }
-                    control(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Right") { view.edit("key", "ArrowRight") }
-                    control(Icons.Default.Keyboard, "System keyboard") { view.systemKeyboard(true) }
-                    control(Icons.Default.KeyboardHide, "Hide") { view.dismissKeys() }
+                    control(Icons.Default.ContentCopy, "Copy") { edit("copy") }
+                    control(Icons.Default.ContentCut, "Cut") { edit("cutSelection") }
+                    control(Icons.Default.ContentPaste, "Paste") { edit("paste") }
+                    control(Icons.Default.SelectAll, "Select all") { edit("all") }
+                    control(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Left") { edit("key", "ArrowLeft") }
+                    control(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Right") { edit("key", "ArrowRight") }
+                    control(Icons.Default.Keyboard, "System keyboard") { system() }
+                    control(Icons.Default.KeyboardHide, "Hide") { hide() }
                 }
                 rows.forEachIndexed { i, row ->
                     Row(Modifier.fillMaxWidth().height(keyHeight)) {
@@ -184,16 +194,16 @@ internal fun WebsiteKeyboard(view: WebsiteView?, th: Boolean, modifier: Modifier
                             else -> Icons.Default.KeyboardArrowUp
                         }, "Shift") { shift = (shift + 1) % if (digits) 2 else 3 }
                         row.forEach { c -> letter(c.toString()) {
-                            view.edit("insert", c.toString())
+                            edit("insert", c.toString())
                             if (shift == 1 && !digits) shift = 0
                         } }
-                        if (i == rows.lastIndex) Box(Modifier.weight(1.35f).fillMaxHeight().pointerInput(view) {
+                        if (i == rows.lastIndex) Box(Modifier.weight(1.35f).fillMaxHeight().pointerInput(owner) {
                             detectTapGestures(onPress = {
                                 coroutineScope {
-                                    view.edit("key", "Backspace")
+                                    edit("key", "Backspace")
                                     val repeat = launch {
                                         delay(410)
-                                        while (true) { view.edit("key", "Backspace"); delay(74) }
+                                        while (true) { edit("key", "Backspace"); delay(74) }
                                     }
                                     try { tryAwaitRelease() } finally { repeat.cancel() }
                                 }
@@ -206,10 +216,10 @@ internal fun WebsiteKeyboard(view: WebsiteView?, th: Boolean, modifier: Modifier
                 Row(Modifier.fillMaxWidth().height(keyHeight)) {
                     letter(if (digits) "ABC" else "?123", 1.4f) { digits = !digits; shift = 0 }
                     control(Icons.Default.Language, "Language") { thai = !thai; digits = false; shift = 0 }
-                    letter(",", 1f) { view.edit("insert", ",") }
-                    letter(if (thai) "ไทย" else "English", 4f) { view.edit("insert", " ") }
-                    letter(".", 1f) { view.edit("insert", ".") }
-                    control(Icons.AutoMirrored.Filled.KeyboardReturn, "Enter") { view.edit("key", "Enter") }
+                    letter(",", 1f) { edit("insert", ",") }
+                    letter(if (thai) "ไทย" else "English", 4f) { edit("insert", " ") }
+                    letter(".", 1f) { edit("insert", ".") }
+                    control(Icons.AutoMirrored.Filled.KeyboardReturn, "Enter") { edit("key", "Enter") }
                 }
             }
         }

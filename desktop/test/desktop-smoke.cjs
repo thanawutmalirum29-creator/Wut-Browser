@@ -75,6 +75,7 @@ async function smoke(executable, quick = false) {
     assert.equal(rows.length, 2)
     assert.notEqual(rows[0].id, rows[1].id)
     assert.notEqual(rows[0].profileId, rows[1].profileId)
+    assert.notEqual(rows[0].sessionId, rows[1].sessionId)
     await exec(app, 0, 'seed("one")')
     const full = ['user=one','one','one',['one'],'one',1,'undefined','undefined']
     assert.deepEqual(await exec(app, 0, 'report()'), full)
@@ -84,7 +85,21 @@ async function smoke(executable, quick = false) {
       await page.locator('#pane-tabs button').nth(2).click()
       await page.locator('#pane-tabs button').nth(1).click()
       assert.equal(await exec(app, 0, 'documentId'), documentId)
-      await exec(app, 0, 'target.focus()')
+      // A script on a visited site cannot invoke the shell or display a
+      // keyboard by simulating a click. Only a genuine activation can.
+      assert.equal(await exec(app, 0, 'target.focus(); target.click(); typeof window.WutEditor'), 'undefined')
+      assert.equal(await exec(app, 0, 'target.inputMode'), 'none')
+      assert.equal(await page.locator('wut-keyboard:visible').count(), 0)
+      await app.evaluate(({BrowserWindow}) => {
+        const wc = BrowserWindow.getAllWindows()[0].contentView.children[0].webContents
+        wc.focus()
+        for (const type of ['mouseDown','mouseUp']) wc.sendInputEvent({type,x:20,y:16,button:'left',clickCount:1})
+      })
+      await page.waitForSelector('wut-keyboard:not([hidden])')
+      await page.locator('wut-keyboard button[aria-label="Space"]').click()
+      assert.equal(await exec(app, 0, 'target.value'), ' ')
+      await page.locator('wut-keyboard button[aria-label="Hide"]').click()
+      await exec(app, 0, 'target.select()')
       assert.deepEqual(await page.evaluate(id => wutDesktop.control(id, {op:'insert',text:'ไทย Wut'}), rows[0].id), {ok:true})
       assert.equal(await exec(app, 0, 'target.value'), 'ไทย Wut')
       await exec(app, 0, 'target.select()')
@@ -107,7 +122,8 @@ async function smoke(executable, quick = false) {
       running = await launch(executable, directory)
       await running.page.waitForFunction(() => document.querySelectorAll('.pane[data-status=online]').length === 2)
       const restored = await running.page.evaluate(() => wutDesktop.load())
-      assert.deepEqual(restored.map(t => [t.id,t.profileId]), rows.map(t => [t.id,t.profileId]))
+      const identities = list => list.map(t => [t.id,t.profileId,t.sessionId])
+      assert.deepEqual(identities(restored), identities(rows))
       assert.equal(restored[0].url, url+'next')
       assert.equal(await exec(running.app, 0, 'localStorage.user'), 'one')
       assert.equal(await exec(running.app, 1, 'localStorage.user'), undefined)

@@ -12,5 +12,10 @@ if (process.isMainFrame && location.href === 'wut://app/') {
     ipcRenderer.on('wut:state', listener)
     return () => ipcRenderer.removeListener('wut:state', listener)
   }
+  api.onKeyboard = callback => {
+    const listener = (_event, id, kind) => callback(id, kind)
+    ipcRenderer.on('wut:keyboard', listener)
+    return () => ipcRenderer.removeListener('wut:keyboard', listener)
+  }
   contextBridge.exposeInMainWorld('wutDesktop', api)
 }

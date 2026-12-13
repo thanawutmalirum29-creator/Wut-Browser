@@ -1,19 +1,49 @@
-// Run under web/tests/loopback-turn.sh. Test-only UDP loopback ICE settings
-// cannot be selected by a deployment or any public player operation.
+// Run under relay.sh (TURN/TLS with the production Chromium flags) or
+// web/tests/loopback-turn.sh (the previous isolated UDP fixture).
 import assert from 'node:assert/strict'
 import { createHmac } from 'node:crypto'
+import { createServer } from 'node:http'
+import { connect } from 'node:net'
+import { join } from 'node:path'
+import { writeFile } from 'node:fs/promises'
+import { browserOptions } from '../egress.mjs'
+import { setTimeout as sleep } from 'node:timers/promises'
 import { chromium } from 'playwright-core'
-import { relayCompositor } from '../sender.mjs'
+import { readTurn, relayCompositor } from '../sender.mjs'
 
-assert.equal(process.env.WUT_TURN, 'turn:127.0.0.1:36481')
-const username = Math.floor(Date.now() / 1000 + 60) + ':wut-test'
-const credential = createHmac('sha1', process.env.WUT_TURN_SECRET).update(username).digest('base64')
-const ice = { urls: [process.env.WUT_TURN], username, credential }
-const processOptions = { executablePath: process.env.WUT_CHROMIUM || '/usr/bin/chromium', chromiumSandbox: true }
-const host = await chromium.launch(processOptions)
-let player, sender
+// The real egress proxy deliberately rejects private destinations. This test
+// fixture can only connect to the test relay, never to a caller-selected IP.
+async function loopbackProxy() {
+  const server = createServer((_, res) => res.writeHead(403).end())
+  server.on('connect', (request, client, head) => {
+    if (request.url !== 'relay.owned.invalid:443') return client.destroy()
+    const relay = connect({ host: '127.0.0.1', port: 36482 })
+    const close = () => { relay.destroy(); client.destroy() }
+    for (const socket of [relay, client]) socket.once('error', close).once('close', close)
+    relay.once('connect', () => {
+      client.write('HTTP/1.1 200 Connection Established\r\n\r\n')
+      if (head.length) relay.write(head)
+      relay.pipe(client).pipe(relay)
+    })
+  })
+  await new Promise((resolve, reject) => server.once('error', reject).listen(0, '127.0.0.1', resolve))
+  return { origin: 'http://127.0.0.1:' + server.address().port, close: () => server.close() }
+}
+
+const home = process.env.WUT_TEST_HOME
+assert.equal(process.env.WUT_TURN, home ? 'turns:relay.owned.invalid:443?transport=tcp' : 'turn:127.0.0.1:36481')
+const executablePath = process.env.WUT_CHROMIUM || '/usr/bin/chromium'
+let host, player, sender, proxy
 try {
-  player = await chromium.launch(processOptions)
+  if (home) proxy = await loopbackProxy()
+  const options = home ? browserOptions(executablePath, home, proxy) : { executablePath, chromiumSandbox: true }
+  host = await chromium.launch(options)
+  player = await chromium.launch(options)
+  const username = Math.floor(Date.now() / 1000 + 180) + ':wut-test'
+  const credential = createHmac('sha1', process.env.WUT_TURN_SECRET).update(username).digest('base64')
+  const input = { urls: [process.env.WUT_TURN], username, credential }
+  if (home) await writeFile(join(home, 'turn.json'), JSON.stringify(input), { flag: 'wx', mode: 0o600 })
+  const ice = home ? (await readTurn(home)).ice : input
   const receiver = await player.newPage()
   const guest = await host.newPage({ viewport: { width: 640, height: 360 } })
   const source = await host.newPage()
@@ -29,20 +59,36 @@ try {
     await pc.setLocalDescription(await pc.createOffer())
     if (pc.iceGatheringState !== 'complete') await new Promise(resolve => {
       pc.onicegatheringstatechange = () => { if (pc.iceGatheringState === 'complete') resolve() }
-      setTimeout(resolve, 3000)
+      setTimeout(resolve, 6000)
     })
     return pc.localDescription.toJSON()
   }, ice)
-  assert.match(offer.sdp, / typ relay /)
+  assert.ok(offer.sdp.includes(' typ relay '), 'receiver needs a relay candidate')
   sender = await relayCompositor({ state: { height: 360, fps: 15 }, cdp, source, ice, offer })
-  assert.match(sender.answer.sdp, / typ relay /)
+  assert.ok(sender.answer.sdp.includes(' typ relay '), 'sender needs a relay candidate')
   await receiver.evaluate(answer => pc.setRemoteDescription(answer), sender.answer)
   await receiver.waitForFunction(() => video.videoHeight === 360 && video.getVideoPlaybackQuality().totalVideoFrames > 4)
   await sender.quality({ height: 240, fps: 10 })
   await receiver.waitForFunction(() => video.videoHeight === 240)
-  const frames = await receiver.evaluate(() => video.getVideoPlaybackQuality().totalVideoFrames)
-  console.log('Chromium loopback TURN relay decoded 360p and 240p on the same source, frames:', frames)
+  const pair = await receiver.evaluate(async () => {
+    const stats = await pc.getStats()
+    const transport = [...stats.values()].find(row => row.selectedCandidatePairId)
+    const selected = stats.get(transport.selectedCandidatePairId)
+    return [stats.get(selected.localCandidateId).candidateType, stats.get(selected.remoteCandidateId).candidateType]
+  })
+  assert.deepEqual(pair, ['relay', 'relay'])
+  await sender.suspend(true)
+  await sleep(1000) // let the receiver's jitter buffer drain
+  const frames = () => receiver.evaluate(() => video.getVideoPlaybackQuality().totalVideoFrames)
+  const settled = await frames()
+  await sleep(1200)
+  assert.equal(await frames(), settled)
+  await sender.suspend(false)
+  await receiver.waitForFunction(prior => video.videoHeight === 240 &&
+    video.getVideoPlaybackQuality().totalVideoFrames > prior + 3, settled)
+  console.log('Chromium loopback TURN relay decoded 360p and 240p, suspended and resumed, frames:', await frames())
 } finally {
   await sender?.close()
-  await Promise.all([host.close(), player?.close()])
+  await Promise.allSettled([host?.close(), player?.close()])
+  proxy?.close()
 }

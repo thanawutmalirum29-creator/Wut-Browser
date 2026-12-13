@@ -32,7 +32,7 @@ class UnifiedCloudDeviceTest {
         val before = store.load()
         assertTrue(store.snapshotReadable)
         val local = BrowserTab(url = TEST_URL)
-        val target = CloudTarget("test-host", "Fixture")
+        val target = CloudTarget("a".repeat(64), "Fixture")
         val a = BrowserTab(url = TEST_URL, cloud = target, profileId = "test-" + UUID.randomUUID())
         val b = BrowserTab(url = TEST_URL, cloud = target, profileId = "test-" + UUID.randomUUID())
         store.save(BrowserSnapshot(tabs = listOf(local), selectedTabId = local.id,

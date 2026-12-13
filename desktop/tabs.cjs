@@ -22,16 +22,25 @@ class TabStore {
     const data = JSON.parse(fs.readFileSync(this.file, 'utf8'))
     if (data.version !== 1 || !Array.isArray(data.tabs)) throw Error('Unsupported tab store')
     const profiles = new Set()
-    for (const {id, profileId, launcherId, url, title} of data.tabs) {
+    const sessions = new Set()
+    let migrated = false
+    for (const {id, profileId, launcherId, url, title, sessionId} of data.tabs) {
       if (!uuid(id) || !uuid(profileId) || !validLauncher(launcherId) || profiles.has(profileId) ||
           this.rows.has(id) || typeof title !== 'string') throw Error('Invalid saved tab mapping')
+      // Earlier 0.1.7 checkouts persisted just the partition and tab ID.
+      // Keep their partition and assign the session once, after validating every row.
+      const session = sessionId === undefined ? randomUUID() : sessionId
+      if (!uuid(session) || sessions.has(session)) throw Error('Invalid saved session mapping')
+      if (sessionId === undefined) migrated = true
       profiles.add(profileId)
-      this.rows.set(id, {id, profileId, launcherId, url:site(url), title:title.slice(0,160)})
+      sessions.add(session)
+      this.rows.set(id, {id, profileId, sessionId:session, launcherId, url:site(url), title:title.slice(0,160)})
     }
+    if (migrated) this.save()
   }
   create(id, url, launcherId = 'main') {
     if (!uuid(id) || !validLauncher(launcherId) || this.rows.has(id)) throw Error('Invalid or existing tab')
-    const row = {id, profileId:randomUUID(), launcherId, url:site(url), title:new URL(url).hostname}
+    const row = {id, profileId:randomUUID(), sessionId:randomUUID(), launcherId, url:site(url), title:new URL(url).hostname}
     this.rows.set(id, row)
     try { this.save() }
     catch (error) { this.rows.delete(id); throw error }
@@ -105,6 +114,9 @@ function createTabs(window, directory) {
     const storage = session.fromPartition('persist:wut-tab-' + row.profileId)
     storage.setPermissionCheckHandler(() => false)
     storage.setPermissionRequestHandler((_wc, _permission, done) => done(false))
+    // Share the editor's inputmode handling with Android. Both preloads run
+    // in the sandboxed isolated world. The visited site gets no bridge.
+    storage.registerPreloadScript({type:'frame', filePath:path.join(__dirname, 'app-ui/network/editor.js')})
     storage.on('will-download', event => event.preventDefault())
     storage.webRequest.onBeforeRequest((details, done) => {
       const protocol = new URL(details.url).protocol
@@ -113,13 +125,19 @@ function createTabs(window, directory) {
     })
     const view = new WebContentsView({webPreferences:{
       sandbox:true, contextIsolation:true, nodeIntegration:false, webSecurity:true,
-      session:storage, navigateOnDragDrop:false, disableDialogs:true
+      session:storage, navigateOnDragDrop:false, disableDialogs:true,
+      preload:path.join(__dirname, 'local-preload.cjs')
     }})
     const wc = view.webContents
     const tab = {row, view, status:'loading', failures:0}
     live.set(row.id, tab)
     view.setVisible(false)
     window.contentView.addChildView(view)
+    wc.ipc.on('wut:field', (event, kind) => {
+      if (event.senderFrame !== wc.mainFrame || !view.getVisible() || live.get(row.id) !== tab ||
+          !['', 'number', 'text', 'password', 'pin'].includes(kind) || window.isDestroyed()) return
+      window.webContents.send('wut:keyboard', row.id, kind)
+    })
     wc.setWindowOpenHandler(() => ({action:'deny'}))
     function restrict(event, value) {
       try { site(value) } catch { event.preventDefault() }

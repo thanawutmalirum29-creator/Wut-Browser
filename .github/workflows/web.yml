@@ -3,9 +3,9 @@ name: Web CI
 on:
   push:
     branches: ['main']
-    paths: ['web/**', 'cloud/**', 'app/src/main/assets/cloud/**', 'extensions/firefox-containers/**', '.github/workflows/web.yml']
+    paths: ['web/**', 'cloud/**', 'app/src/main/assets/cloud/**', 'extensions/firefox-containers/**', '.github/workflows/web.yml', '.github/workflows/release.yml', 'docs/RELEASE_NOTES.md']
   pull_request:
-    paths: ['web/**', 'cloud/**', 'app/src/main/assets/cloud/**', 'extensions/firefox-containers/**', '.github/workflows/web.yml']
+    paths: ['web/**', 'cloud/**', 'app/src/main/assets/cloud/**', 'extensions/firefox-containers/**', '.github/workflows/web.yml', '.github/workflows/release.yml', 'docs/RELEASE_NOTES.md']
   workflow_dispatch:
 
 permissions:
@@ -371,6 +371,9 @@ jobs:
       - name: Check local touch keyboard with a stopped origin
         if: matrix.engine == 'chromium' || matrix.engine == 'webkit'
         run: node tests/keyboard.mjs "${{ matrix.engine }}"
+      - name: Verify unified Local and Cloud tabs
+        if: matrix.engine == 'chromium'
+        run: npm run test:tabs
       - name: Verify one-screen layouts, profile isolation and retained browser tabs
         run: node tests/web-profiles.mjs "${{ matrix.engine }}"
       - name: Check out the profile-aware Web 0.2.1 source

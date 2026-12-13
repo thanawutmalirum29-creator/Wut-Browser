@@ -1,4 +1,5 @@
 """Offline verifier controls. Fixtures stay in memory or temporary directories."""
+from contextlib import chdir, redirect_stdout
 import hashlib
 import io
 import json
@@ -9,6 +10,8 @@ from unittest.mock import patch
 import zipfile
 
 import merge_evidence as m
+import desktop_evidence as desktop
+import release_assets
 
 
 class MergeTests(unittest.TestCase):
@@ -24,12 +27,13 @@ class MergeTests(unittest.TestCase):
                         updated_at="2026-12-13T10:40:00Z")
         self.job = dict(name="evidence", run_id=12, run_attempt=1, head_sha="head", conclusion="success")
         self.data = dict(pr=15, commit="a"*40, run=12, attempt=1, workflow="ci", tree="tree", mode="test",
-                         environment={"ImageVersion": "1"})
+                         environment={"ImageVersion": "1"}, inputs=m.inputs("ci"), repository=m.REPO,
+                         platform=None)
         self.commit = dict(tree={"sha": "tree"}, parents=[{"sha": "base"}, {"sha": "head"}])
         self.item = dict(id=123, name="source-1", expired=False, workflow_run=dict(
             head_sha="head", id=12, repository_id=1, head_repository_id=1))
 
-    def verify(self, bad_digest=False, extra=None):
+    def verify(self, bad_digest=False, extra=None, platform=None):
         archive = io.BytesIO()
         with zipfile.ZipFile(archive, "w") as z:
             z.writestr("source.json", json.dumps(self.data))
@@ -45,7 +49,7 @@ class MergeTests(unittest.TestCase):
                    {"artifacts": [self.item]}, self.commit]
         with patch.object(m, "api", side_effect=results), patch.object(m, "git", return_value="main\ntree"), \
              patch.object(m.subprocess, "run", download), tempfile.TemporaryDirectory() as tmp:
-            return m.verify_pr("ci", "main", "tree", "base", {"ImageVersion": "1"}, Path(tmp))
+            return m.verify_pr("ci", "main", "tree", "base", {"ImageVersion": "1"}, Path(tmp), platform)
 
     def test_matching_merge_with_distinct_head_and_tested_commits(self):
         evidence, tested = self.verify()
@@ -61,6 +65,8 @@ class MergeTests(unittest.TestCase):
             (self.run, "path", ".github/workflows/web.yml"), (self.run, "updated_at", "2027"),
             (self.job, "run_attempt", 2), (self.job, "conclusion", "skipped"),
             (self.item, "expired", True), (self.item["workflow_run"], "id", 13),
+            (self.data, "repository", "other/project"), (self.data, "platform", "linux"),
+            (self.data, "run", 2), (self.data, "attempt", 2), (self.data, "inputs", {}),
             (self.data, "environment", {}), (self.data, "mode", "pipeline"), (self.data, "pr", 14),
             (self.data, "tree", "other"), (self.commit["tree"], "sha", "other"),
             (self.commit["parents"][0], "sha", "old"), (self.pr, "merge_commit_sha", "stale")]:
@@ -80,12 +86,104 @@ class MergeTests(unittest.TestCase):
         self.assertEqual(len(m.web_inventory("web-experiments")), 4)
 
     def test_outage_runs_tests(self):
-        from contextlib import chdir
         (self.root / "event").write_text('{"before":"base"}')
         env = dict(GITHUB_EVENT_PATH="event", GITHUB_EVENT_NAME="push", GITHUB_SHA="main",
-                   GITHUB_RUN_ID="5", GITHUB_RUN_ATTEMPT="1", GITHUB_STEP_SUMMARY="summary",
+                   GITHUB_REPOSITORY=m.REPO, GITHUB_RUN_ID="5", GITHUB_RUN_ATTEMPT="1", GITHUB_STEP_SUMMARY="summary",
                    GITHUB_OUTPUT="output", GITHUB_REF="refs/heads/main")
         with chdir(self.root), patch.dict(m.os.environ, env), patch.object(m, "git", return_value="main\ntree"), \
-             patch.object(m, "environment", side_effect=TimeoutError):
-            m.plan("ci")
+             patch.object(m, "inputs", return_value={}), patch.object(m, "environment", side_effect=TimeoutError):
+            with redirect_stdout(io.StringIO()):
+                m.plan("ci")
             self.assertIn("mode=test", Path("output").read_text())
+
+    def test_desktop_receipts_are_lane_and_dependency_bound(self):
+        for platform in m.DESKTOP:
+            with self.subTest(platform=platform):
+                self.item["name"] = f"source-{platform}-1"
+                inputs = m.inputs("ci", platform)
+                self.data.update(platform=platform, inputs=inputs)
+                self.verify(platform=platform)
+                for path in ("desktop/package-lock.json", "desktop/electron-builder.yml",
+                             ".github/workflows/ci.yml", "app/src/main/assets/cloud/network.json"):
+                    with patch.dict(inputs, {path: "changed"}), self.assertRaises(ValueError):
+                        self.verify(platform=platform)
+                with self.assertRaises(ValueError):
+                    self.verify(platform=platform, bad_digest=True)
+                with self.assertRaises(ValueError):
+                    self.verify(platform="windows" if platform == "linux" else "linux")
+
+    def test_desktop_os_environment_and_reviewed_tools(self):
+        for platform in m.DESKTOP:
+            env = dict(RUNNER_OS=platform.title(), RUNNER_ARCH="X64", ImageOS="os", ImageVersion="rev",
+                       node="v24.24.0", npm="npm", java="openjdk 21.0.13", browser="path", chrome="browser")
+            desktop.validate_environment(platform, env)
+            for key in env:
+                with self.subTest(platform=platform, key=key), patch.dict(env, {key: ""}), self.assertRaises(ValueError):
+                    desktop.validate_environment(platform, env)
+
+    def test_missing_desktop_launch_or_stale_attempt_rejected(self):
+        evidence, _ = self.verify()
+        job = dict(self.job, name="desktop-windows", steps=[dict(name="Launch and verify both installers",
+                                                               conclusion="success")])
+        evidence.jobs.append(job)
+        evidence.require_steps(job["name"], ["Launch and verify both installers"])
+        with patch.dict(job["steps"][0], conclusion="skipped"), self.assertRaises(ValueError):
+            evidence.require_steps(job["name"], ["Launch and verify both installers"])
+        with patch.dict(job, run_attempt=2), self.assertRaises(ValueError):
+            evidence.require_steps(job["name"], ["Launch and verify both installers"])
+        with self.assertRaises(ValueError):
+            evidence.require_steps(job["name"], ["Exercise native tabs, host and failover"])
+        with self.assertRaises(ValueError):
+            desktop.stage_release(evidence, "head", self.root)
+
+    def test_desktop_plan_reuses_full_evidence_or_runs_all_tests(self):
+        from unittest.mock import Mock
+        for platform in m.DESKTOP:
+            for publish, failed in ((False, False), (True, False), (False, True)):
+                message = "[publish-stable-v0.1.7] release" if publish else "fix"
+                (self.root / "event").write_text(json.dumps({"before": "base", "head_commit": {"message": message}}))
+                env = dict(GITHUB_EVENT_PATH="event", GITHUB_EVENT_NAME="push", GITHUB_SHA="main",
+                           GITHUB_REPOSITORY=m.REPO, GITHUB_RUN_ID="5", GITHUB_RUN_ATTEMPT="1",
+                           GITHUB_STEP_SUMMARY="summary", GITHUB_OUTPUT="output", GITHUB_REF="refs/heads/main")
+                evidence = Mock(run={"id": 12}, attempt=1, downloaded={})
+                with self.subTest(platform=platform, publish=publish, failed=failed), chdir(self.root), \
+                     patch.dict(m.os.environ, env), patch.object(m, "git", return_value="main\ntree"), \
+                     patch.object(m, "inputs", return_value={}), patch.object(m, "environment", return_value={"os": platform}), \
+                     patch.object(m, "verify_pr", return_value=(evidence, "tested")), \
+                     patch.object(desktop, "verify_desktop", side_effect=ValueError if failed else None) as validate:
+                    Path("output").write_text("")
+                    with redirect_stdout(io.StringIO()):
+                        m.plan("ci", platform)
+                    validate.assert_called_once()
+                    data = json.loads(Path("source.json").read_text())
+                    self.assertEqual("test" if failed else "reuse", data["mode"])
+                    self.assertIn("packages=" + str(publish or failed).lower(), Path("output").read_text().splitlines())
+                    self.assertEqual(data.get("origin"), None if failed else [12, 1, "tested"])
+
+    def test_node_test_inventory_rejects_skips_duplicates_and_wrong_files(self):
+        with chdir(self.root):
+            Path("sample.test.cjs").write_text("test('required', () => {})\n")
+            example = '<testcase file="D:\\a\\project\\sample.test.cjs" name="required"></testcase>'
+            path = Path("sample.xml")
+            for specimen in (example, "", example + example, example.replace("required", "other"),
+                             example.replace("</testcase>", "<skipped/></testcase>"),
+                             example.replace("sample", "unrelated")):
+                path.write_text(f"<testsuites>{specimen}</testsuites>")
+                if specimen == example:
+                    self.assertEqual(desktop.validate_node(path, ("*.test.cjs",)), 1)
+                else:
+                    with self.assertRaises(ValueError):
+                        desktop.validate_node(path, ("*.test.cjs",))
+
+    def test_release_requires_one_matching_draft_and_all_uploaded_digests(self):
+        asset = dict(name="file", digest="sha256:demo", size=123, state="uploaded")
+        row = dict(id=2, tag_name=release_assets.TAG, draft=True, target_commitish="main", assets=[asset])
+        expected = {"file": asset["digest"]}
+        self.assertEqual(release_assets.verify_draft([row], "main", expected), 2)
+        for rows in ([], [row, row], [dict(row, draft=False)], [dict(row, target_commitish="other")],
+                     [dict(row, assets=[])], [dict(row, assets=[asset, asset])]):
+            with self.assertRaises(ValueError):
+                release_assets.verify_draft(rows, "main", expected)
+        for key, value in (("digest", "changed"), ("state", "pending"), ("size", 0)):
+            with patch.dict(asset, {key: value}), self.assertRaises(ValueError):
+                release_assets.verify_draft([row], "main", expected)

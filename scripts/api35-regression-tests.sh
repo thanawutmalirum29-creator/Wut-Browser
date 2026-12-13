@@ -150,7 +150,7 @@ groups={
  'IndependentSessionDeviceTest':None,
  'ProfileOperationDeviceTest':None,
  'GamingControlsDeviceTest':None,
- 'CloudPlayerDeviceTest':None,
+ 'CloudPlayerDeviceTest':None, 'UnifiedCloudDeviceTest':None,
 }
 excluded={'matchedTwoFourEightMatricesRetainAllStoresWorkersAndDocuments'}
 selected=[]

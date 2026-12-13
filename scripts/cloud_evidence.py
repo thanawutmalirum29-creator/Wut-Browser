@@ -88,3 +88,31 @@ def validate_cloud(directory, source_sha, source_root, endurance):
     source_hashes = hashes(source_root)
     return [dict(validate_report(json.loads(p.read_bytes()), *expected[p.name], source_sha, source_hashes),
                  reportSha256=hashlib.sha256(p.read_bytes()).hexdigest()) for p in sorted(paths)]
+
+
+def stage_image(evidence, main, output):
+    """Bind the exported tar to the restarted image. Never load or start it with signing permissions."""
+    import tempfile
+    import shutil
+    import re
+    from merge_evidence import digest, git
+
+    name = "wut-cloud-host-0.1.7.docker.tar.gz"
+    require(evidence.run["head_sha"] == main and evidence.run["head_branch"] == "main" and
+            evidence.run["event"] in ("push", "workflow_dispatch"), "Only a main image may be published")
+    evidence.require_steps("cloud-host", ["Build and restart the container host", "Export the tested Docker image"])
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        evidence.download("cloud-image", root)
+        image = (root / "image.txt").read_text().strip()
+        require((root / "source.txt").read_text().splitlines() == [main, git("rev-parse", "HEAD^{tree}"), "v24.24.0"]
+                and re.fullmatch("sha256:[0-9a-f]{64}", image)
+                and "Wut container smoke passed " + image in (root / "container.log").read_text().splitlines(),
+                "Container image is missing its health and restart proof")
+        checksum = digest(root / name)
+        require((root / "SHA256SUMS").read_text().strip() == f"{checksum}  {name}", "Wrong Docker archive digest")
+        require(not (output / name).exists(), "Duplicate Docker image")
+        shutil.copyfile(root / name, output / name)
+        require(digest(output / name) == checksum, "Docker image changed during staging")
+        return {"image": image, "file": name, "sha256": checksum,
+                "artifact": evidence.downloaded[f"cloud-image-{evidence.attempt}"]}

@@ -4,13 +4,23 @@ import { randomBytes } from 'node:crypto'
 import { once } from 'node:events'
 import { readFile } from 'node:fs/promises'
 import vm from 'node:vm'
-import { capacity, parseGPU } from '../runtime.mjs'
+import { capacity, memoryBudget, parseGPU } from '../runtime.mjs'
 import { catalog, channel } from '../updates.mjs'
 import { config, createHost } from '../server.mjs'
 
 const key = () => randomBytes(32).toString('base64url')
 const script = await readFile(new URL('../../app/src/main/assets/cloud/pool.js', import.meta.url), 'utf8')
 const { rankHosts, playerUpdate } = vm.runInNewContext(script + '\n;({ rankHosts, playerUpdate })')
+
+test('container admission uses reclaimable file cache without exceeding host or cgroup limits', () => {
+  const stat = 'anon 90\ninactive_file 700\nactive_file 150\n'
+  assert.deepEqual(memoryBudget('1000\n', '940\n', stat, 2000, 1300), { total: 1000, free: 760 })
+  assert.equal(memoryBudget('1000', '940', stat, 2000, 80).free, 80)
+  assert.equal(memoryBudget('1000', '940', 'inactive_file 5000', 2000, 1000).free, 60)
+  assert.equal(memoryBudget('1000', '1010', '', 2000, 1000).free, 0)
+  assert.deepEqual(memoryBudget('max\n', '940', stat, 2000, 1300), { total: 2000, free: 1300 })
+  assert.deepEqual(memoryBudget('', '', '', 2000, 1300), { total: 2000, free: 1300 })
+})
 
 test('one atomic update per revision with fallback and a safe public data schema', async () => {
   let data = { schema: 1, revision: 1, mode: 'battery', notice: 'One', providers: ['A', 'A'],

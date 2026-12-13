@@ -39,9 +39,9 @@ export async function checkBrowser(directory, executablePath) {
   let browser, proxy
   try {
     proxy = await tunnel()
-    browser = await chromium.launch(browserOptions(executablePath, home, proxy))
+    browser = await chromium.launch({ ...browserOptions(executablePath, home, proxy), timeout: 30000 })
     const page = await browser.newPage({ viewport: viewport(144) })
-    await page.screenshot({ type: 'jpeg', timeout: 8000 })
+    await page.screenshot({ type: 'jpeg', timeout: 12000 })
   } finally {
     proxy?.close()
     await browser?.close()

@@ -5,6 +5,7 @@ npmRebuild: false
 files:
   - main.cjs
   - preload.cjs
+  - local-preload.cjs
   - tabs.cjs
   - protocol.cjs
   - vault.cjs

@@ -38,19 +38,31 @@ export async function gpuActive(pids) {
   return null
 }
 
+// cgroup v2 memory.current includes the inactive file cache, including files
+// read while installing a host. Use Docker's working-set convention, bounded
+// by both the container limit and the operating system's available memory.
+export function memoryBudget(max, current, stats, physical = totalmem(), available = freemem()) {
+  const limit = number(max)
+  const used = number(current)
+  const total = Math.min(physical, limit ?? physical)
+  const inactive = number(/^inactive_file (\d+)$/m.exec(stats)?.[1])
+  const reclaimable = inactive > 0 && inactive <= used ? inactive : 0
+  const remaining = limit == null || used == null ? total : limit - used + reclaimable
+  return { total, free: Math.max(0, Math.min(total, available, remaining)) }
+}
+
 export function monitor(path) {
   let previous
   let cached
   let until = 0
   async function measure() {
-    const [max, used, quota, stat, gpus, installed] = await Promise.all([
-      cgroup('memory.max'), cgroup('memory.current'), cgroup('cpu.max'), cgroup('cpu.stat'), gpu(),
+    const [max, used, memstat, quota, stat, gpus, installed] = await Promise.all([
+      cgroup('memory.max'), cgroup('memory.current'), cgroup('memory.stat'), cgroup('cpu.max'), cgroup('cpu.stat'), gpu(),
       access(path, constants.X_OK).then(() => true, () => false)
     ])
     const [amount, period] = quota.split(' ').map(Number)
     const cores = Math.min(availableParallelism(), amount / period || Infinity)
-    const memory = Math.min(totalmem(), number(max) || Infinity)
-    const free = Math.max(0, Math.min(freemem(), number(max) && used ? memory - Number(used) : Infinity))
+    const { total: memory, free } = memoryBudget(max, used, memstat)
     const usage = number(/^usage_usec (\d+)/m.exec(stat)?.[1])
     const time = performance.now()
     const times = cpus().map(c => c.times)

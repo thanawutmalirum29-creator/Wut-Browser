@@ -21,12 +21,13 @@ interface Desktop {
   close(id: string): Promise<void>;
   control(id: string, command: Control): Promise<{ ok: boolean; text?: string }>;
   onState(callback: (state: LocalTab) => void): void;
+  onKeyboard(callback: (id: string, kind: string) => void): void;
   setHost(enabled: boolean): Promise<HostState>;
   hostStatus(): Promise<HostState>;
   checkUpdates(): Promise<Update>;
   downloadUpdate(): Promise<void>;
 }
-type RemoteState = { url: string; title: string; host: string };
+type RemoteState = { url: string; title: string; host: string; status: string };
 interface Receiver {
   navigate(url: string): void;
   back(): void;
@@ -34,6 +35,7 @@ interface Receiver {
   reload(): void;
   close(): void;
   keyboard(): void;
+  visible(value: boolean): void;
   info(): RemoteState;
 }
 declare global {
@@ -41,7 +43,7 @@ declare global {
     wutDesktop?: Desktop;
     wutTab?: Receiver;
     WutKeyboard: {
-      open(target: { live(): boolean; send(command: Control): Promise<boolean | string> }): void;
+      open(target: { kind: string; live(): boolean; send(command: Control): Promise<boolean | string> }): void;
       hide(): void;
     };
   }
@@ -54,7 +56,7 @@ const validHost = (value: unknown): value is string =>
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 
 type Host = { id: string; name: string; cores?: number; sessions?: number; ping?: number;
-  freeMiB?: number; status?: string; gpu?: string; capacity?: number; cpuPercent?: number };
+  freeMiB?: number; totalMiB?: number; status?: string; gpu?: string; capacity?: number; cpuPercent?: number };
 interface CloudTab { id: string; target: string; launcherId: string; url: string }
 type Address = 'back' | 'forward' | 'reload' | 'keyboard';
 type Hooks = {
@@ -64,29 +66,54 @@ type Hooks = {
   alternative(id: string, url: string, host: string): void;
 };
 
-async function directory(): Promise<Host[]> {
-  const options: RequestInit = { credentials: 'omit', cache: 'no-store', redirect: 'error' };
-  const config = await fetch(network + 'network.json', { ...options, signal: AbortSignal.timeout(4000) }).then(r => r.json());
-  const origins = [config.gateway, config.backup].filter(Boolean);
-  if (!origins.length && !desktop) origins.push(location.origin);
-  for (const origin of origins) {
+const requestOptions: RequestInit = { credentials: 'omit', cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer' };
+async function gateways(): Promise<string[]> {
+  const response = await fetch(network + 'network.json', { ...requestOptions, signal: AbortSignal.timeout(4000) });
+  if (!response.ok) throw Error('Unavailable configuration');
+  const config = await response.json();
+  const origins: string[] = [config.gateway, config.backup].filter(Boolean);
+  if (!origins.length && !desktop && config.sameOrigin === true) origins.push(location.origin);
+  return [...new Set(origins)].filter(origin => {
     try {
       const url = new URL(origin);
-      if (url.origin !== origin || (url.protocol !== 'https:' && !['localhost', '127.0.0.1'].includes(url.hostname))) continue;
-      const response = await fetch(origin + '/v1/hosts', { ...options, signal: AbortSignal.timeout(4000) });
-      if (!response.ok) continue;
+      const test = (desktop || ['127.0.0.1', 'localhost'].includes(location.hostname)) &&
+        url.protocol === 'http:' && url.hostname === '127.0.0.1';
+      return url.origin === origin && (url.protocol === 'https:' || test);
+    } catch { return false; }
+  });
+}
+async function directory(origins: string[]): Promise<Host[] | null> {
+  let reachable = false;
+  const hosts = new Map<string, Host>();
+  await Promise.all(origins.map(async origin => {
+    try {
+      const response = await fetch(origin + '/v1/hosts', { ...requestOptions, signal: AbortSignal.timeout(4000) });
+      if (!response.ok) return;
       const result = await response.json();
-      if (Array.isArray(result.hosts)) return result.hosts.filter((h: Host) => h && validHost(h.id) &&
-        h.id !== 'auto' && typeof h.name === 'string').slice(0, 256);
-    } catch { /* Try the configured standby. */ }
-  }
-  return [];
+      if (!Array.isArray(result.hosts)) return;
+      reachable = true;
+      for (const h of result.hosts.slice(0, 512)) {
+        if (h && validHost(h.id) && h.id !== 'auto' && typeof h.name === 'string' &&
+            h.status === 'Online' && !hosts.has(h.id)) hosts.set(h.id, h);
+      }
+    } catch { /* A standby may still have the host. */ }
+  }));
+  return reachable ? [...hosts.values()] : null;
 }
 
 export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
   const native = new Map<string, HTMLElement>();
   const cloud = new Map<string, CloudTab>();
   let refreshing = false;
+  let origins: string[] | undefined;
+  let discovery: CopyKey = 'findingHosts';
+  let available = 0;
+  const showStatus = () => {
+    const summary = hooks.text(discovery) + (available ? ' · ' + available : '');
+    get('#cloud-status').textContent = summary;
+    get('#cloud-mode').textContent = summary;
+    picker.title = hooks.text('compute') + ' · ' + summary;
+  };
   const get = <T extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
   const failed = () => hooks.toast(hooks.text('tabUnavailable'));
   const options = () => {
@@ -98,37 +125,54 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
       if (validHost(picker.value)) hooks.toast(hooks.text('hostWarning'));
     });
     window.addEventListener('online', refresh);
+    window.addEventListener('offline', () => display(null));
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) void refresh(); });
+    get('#cloud-play').addEventListener('toggle', () => { if (get<HTMLDetailsElement>('#cloud-play').open) void refresh(); });
     void refresh();
-    setInterval(() => { if (!document.hidden && document.activeElement !== picker) void refresh(); }, 15000);
+    setInterval(() => {
+      // Updating a focused <select> would disrupt a keyboard selection.
+      if (!document.hidden && origins?.length !== 0 && (document.activeElement !== picker || !available)) void refresh();
+    }, 5000);
   };
   async function refresh() {
-    if (refreshing || !navigator.onLine) return;
+    if (refreshing) return;
+    if (!navigator.onLine) return display(null);
     refreshing = true;
     try {
-      const hosts = await directory();
-      const old = picker.value;
-      const prior = picker.selectedOptions[0]?.label;
-      picker.querySelectorAll('option[data-device]').forEach(o => o.remove());
-      for (const h of hosts) {
-        const stats = [Number.isFinite(h.ping) && h.ping + ' ms', Number.isFinite(h.cores) && h.cores + ' CPU',
-          Number.isFinite(h.cpuPercent) && Math.round(h.cpuPercent!) + '%', h.gpu,
-          Number.isFinite(h.freeMiB) && Math.round(h.freeMiB!) + ' MiB',
-          Number.isFinite(h.sessions) && h.sessions + '/' + (h.capacity ?? '?') + ' tabs',
-          typeof h.status === 'string' && h.status].filter(Boolean);
-        const option = new Option([h.name.slice(0, 60), ...stats].join(' · '), h.id);
-        option.dataset.device = h.name.slice(0, 60);
-        picker.add(option);
-      }
-      // A vanished explicit selection must never silently route the next tab elsewhere.
-      if (validHost(old) && old !== 'auto' && !hosts.some(h => h.id === old)) {
-        const offline = new Option((prior?.split(' · ')[0] || old) + ' · Offline', old);
-        offline.dataset.device = old;
-        offline.disabled = true;
-        picker.add(offline);
-      }
-      picker.value = old;
-    } catch { /* Local tabs stay available when discovery is offline. */ }
+      origins ??= await gateways();
+      const hosts = await directory(origins);
+      display(navigator.onLine ? hosts : null);
+    } catch { display(null); }
     finally { refreshing = false; }
+  }
+  function display(rows: Host[] | null) {
+    const hosts = rows ?? [];
+    available = hosts.length;
+    discovery = !navigator.onLine ? 'networkOffline' : origins?.length === 0 ? 'gatewayMissing'
+      : !rows ? 'gatewayOffline' : !available ? 'noHosts'
+      : rows.some(h => h.sessions! < h.capacity!) ? 'hostsOnline' : 'hostsBusy';
+    showStatus();
+    const old = picker.value;
+    const prior = picker.selectedOptions[0]?.label;
+    picker.querySelectorAll('option[data-device]').forEach(o => o.remove());
+    for (const h of hosts) {
+      const stats = [Number.isFinite(h.ping) && h.ping + ' ms', Number.isFinite(h.cores) && h.cores + ' CPU',
+        Number.isFinite(h.cpuPercent) && Math.round(h.cpuPercent!) + '%', h.gpu,
+        Number.isFinite(h.freeMiB) && Math.round(h.freeMiB!) + (h.totalMiB ? '/' + h.totalMiB : '') + ' MiB',
+        Number.isFinite(h.sessions) && h.sessions + '/' + (h.capacity ?? '?') + ' tabs',
+        typeof h.status === 'string' && h.status].filter(Boolean);
+      const option = new Option([h.name.slice(0, 60), ...stats].join(' · '), h.id);
+      option.dataset.device = h.name.slice(0, 60);
+      picker.add(option);
+    }
+    // A vanished explicit selection must never silently route the next tab elsewhere.
+    if (validHost(old) && old !== 'auto' && !hosts.some(h => h.id === old)) {
+      const offline = new Option((prior?.split(' · ')[0] || old) + ' · Offline', old);
+      offline.dataset.device = old;
+      offline.disabled = true;
+      picker.add(offline);
+    }
+    picker.value = old;
   }
 
   function state(pane: HTMLElement, url: string, title: string, source: string) {
@@ -179,9 +223,21 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
       }
     });
   }
+  const displayFrames = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      const frame = entry.target as HTMLIFrameElement;
+      if (frame.isConnected) frame.contentWindow?.wutTab?.visible(entry.isIntersecting);
+    }
+  });
   const resize = new ResizeObserver(layout);
   if (desktop) {
     desktop.onState(nativeState);
+    desktop.onKeyboard((id, kind) => {
+      const pane = native.get(id);
+      if (!pane?.getClientRects().length || document.hidden || document.querySelector('dialog[open]')) return;
+      if (!kind) window.WutKeyboard.hide();
+      else command(pane, 'keyboard', '', kind);
+    });
     window.addEventListener('resize', layout);
     document.addEventListener('visibilitychange', layout);
     document.addEventListener('scroll', layout, true);
@@ -253,13 +309,16 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
       pane.dataset.kind = 'cloud';
       cloud.set(id, { id, launcherId, target, url });
       if (!restored) save();
-      frame.src = network + 'unified.html#' + new URLSearchParams({ host: target, url, id });
+      frame.src = network + 'unified.html#' + new URLSearchParams({ host: target, url, id, lang: document.documentElement.lang });
       frame.addEventListener('load', () => {
         const win = frame.contentWindow;
         if (!win?.wutTab) { failed(); return; }
+        displayFrames.observe(frame);
         const update = () => {
           const info = win.wutTab?.info();
           if (!cloud.has(id) || !info) return;
+          pane.dataset.status = info.status;
+          pane.querySelector<HTMLElement>('.pane-label')!.title = info.status;
           state(pane, info.url, info.title, String(info.host || 'Cloud').slice(0, 60));
         };
         win.addEventListener('wut-location', update);
@@ -274,7 +333,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
     head.after(frame);
   }
 
-  function command(pane: HTMLElement, action: Address | 'navigate' | 'close', url = '') {
+  function command(pane: HTMLElement, action: Address | 'navigate' | 'close', url = '', kind = 'text') {
     const id = pane.dataset.tabId!;
     if (pane.dataset.kind === 'desktop' && desktop) {
       if (action === 'close') {
@@ -283,6 +342,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
       }
       if (action === 'keyboard') {
         window.WutKeyboard.open({
+          kind,
           live: () => native.has(id) && !!pane.getClientRects().length,
           send: async cmd => {
             const result = await desktop.control(id, cmd);
@@ -294,7 +354,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
     }
     const frame = pane.querySelector('iframe')!;
     if (pane.dataset.kind === 'cloud') {
-      if (action === 'close') { cloud.delete(id); save(); }
+      if (action === 'close') { displayFrames.unobserve(frame); cloud.delete(id); save(); }
       const receiver = frame.contentWindow?.wutTab;
       if (receiver) void Promise.resolve(receiver[action](url)).catch(failed);
       else if (action === 'reload') frame.src = frame.src;
@@ -308,7 +368,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
     }
   }
   options();
-  return { attach, command, layout, nativeState, saved };
+  return { attach, command, layout, nativeState, saved, showStatus };
 }
 
 function bindSettings(bridge: Desktop, hooks: Hooks) {

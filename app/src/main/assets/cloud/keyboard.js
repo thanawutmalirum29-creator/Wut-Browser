@@ -4,8 +4,10 @@
   'use strict'
   if (window.WutKeyboard) return
   const dom = window.WutEditor
-  const mobile = () => navigator.maxTouchPoints > 0 || matchMedia('(pointer:coarse)').matches ||
-    location.hostname === 'wut-cloud.invalid'
+  // The launcher controls its own fields even on computers with a physical
+  // keyboard. Remote input stays bound to the selected receiver or native tab.
+  const localFields = !!document.getElementById('app') || navigator.maxTouchPoints > 0 ||
+    matchMedia('(pointer:coarse)').matches || location.hostname === 'wut-cloud.invalid'
   const layouts = {
     en: ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'],
     th: ['ๅ/-ภถุึคตจขช', 'ๆไำพะัีรนยบลฃ', 'ฟหกดเ้่าสวง', 'ผปแอิืทมใฝ'],
@@ -40,7 +42,8 @@
     'svg{display:block;margin:auto;width:21px;height:21px;max-width:80%;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}',
     '.bar+.row{margin-top:4px}.space{flex:4}.wide{flex:1.45}.info{position:absolute;bottom:100%;left:0;right:0;padding:6px 10px;text-align:center;background:var(--bg);font-size:14px}.info:empty{display:none}',
     '.proxy{position:fixed;bottom:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;padding:0;border:0}.back{position:fixed;right:4px;top:4px;padding:9px 14px;background:#5747c5;color:white;font:600 14px system-ui}',
-    '[hidden]{display:none!important}@media(max-height:500px){.row{height:clamp(25px,8dvh,38px)}.deck{--gap:2px;padding-top:2px}button{font-size:17px}svg{height:18px}}'
+    '[hidden]{display:none!important}@media(max-height:500px){.row{height:clamp(25px,8dvh,38px)}.deck{--gap:2px;padding-top:2px}button{font-size:17px}svg{height:18px}}',
+    '@media(max-height:210px){.row{height:calc((100dvh - 26px)/7)}.deck{padding-bottom:2px}button,button.tool{font-size:12px}svg{height:min(14px,10dvh)}}'
   ].join('')
   let host, root, deck, info, proxy, back, owner, native = false, composing = false
   let lang = /^th/i.test(document.documentElement.lang || navigator.language) ? 'th' : 'en'
@@ -353,10 +356,10 @@
     place()
   }
   function local(el) {
-    if (!el || !mobile() || el === proxy || el === owner?.el) return
+    if (!el || !localFields || el === proxy || el === owner?.el) return
     open({ el, kind: dom.kind(el), send: cmd => dom.edit(cmd, el) })
   }
-  if (mobile()) dom.install()
+  if (localFields) dom.install()
   // Suppress automatic IME even for programmatic focus, but only cover the
   // page when the user actually activates a field (or its associated label).
   let tapped

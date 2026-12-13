@@ -1,0 +1,261 @@
+package dev.wut.browser.host
+
+import android.annotation.SuppressLint
+import android.app.Presentation
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.PixelFormat
+import android.hardware.display.DisplayManager
+import android.media.ImageReader
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import android.util.Base64
+import android.view.PixelCopy
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
+import android.view.inputmethod.EditorInfo
+import android.webkit.*
+import androidx.core.graphics.createBitmap
+import androidx.webkit.ProfileStore
+import androidx.webkit.WebStorageCompat
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
+import dev.wut.browser.ui.RemoteViewInput
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.security.MessageDigest
+import kotlin.coroutines.resume
+import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+
+/**
+ * A private, owned display keeps the WebView attached while the owner uses other apps.
+ * PixelCopy reads only this presentation window. No MediaProjection or screen access.
+ */
+internal class HostedWebView(
+    context: Context,
+    private val profile: String,
+    private var height: Int,
+    private var location: String,
+    editor: String,
+) : HostPage {
+    companion object {
+        private const val WIDTH = 1280
+        private const val HEIGHT = 720
+        fun supported() = listOf(
+            WebViewFeature.MULTI_PROFILE, WebViewFeature.MUTE_AUDIO, WebViewFeature.PROXY_OVERRIDE,
+            WebViewFeature.DOCUMENT_START_SCRIPT, WebViewFeature.DELETE_BROWSING_DATA,
+            WebViewFeature.SERVICE_WORKER_BASIC_USAGE, WebViewFeature.SERVICE_WORKER_FILE_ACCESS,
+            WebViewFeature.SERVICE_WORKER_CONTENT_ACCESS, WebViewFeature.SERVICE_WORKER_BLOCK_NETWORK_LOADS
+        ).all { WebViewFeature.isFeatureSupported(it) }
+
+        private val guards = """
+            ;(() => {
+              // WebRTC and WebTransport are outside the scope of an HTTP proxy.
+              for (const api of ['RTCPeerConnection','webkitRTCPeerConnection','WebTransport']) {
+                Object.defineProperty(window, api, {value:undefined, configurable:false});
+              }
+              for (const api of ['clipboard','share','credentials']) {
+                Object.defineProperty(Navigator.prototype, api, {value:undefined, configurable:false});
+              }
+              for (const event of ['copy','cut','paste']) {
+                document.addEventListener(event, e => e.preventDefault(), true);
+              }
+            })();
+        """.trimIndent()
+    }
+
+    private val handler = Handler(Looper.getMainLooper())
+    private val sink = ImageReader.newInstance(WIDTH, HEIGHT, PixelFormat.RGBA_8888, 2).apply {
+        setOnImageAvailableListener({ it.acquireLatestImage()?.close() }, handler)
+    }
+    private val display = try {
+        checkNotNull(context.getSystemService(DisplayManager::class.java).createVirtualDisplay(
+            "Wut Cloud tab", WIDTH, HEIGHT, 160, sink.surface,
+            DisplayManager.VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY or DisplayManager.VIRTUAL_DISPLAY_FLAG_PRESENTATION))
+    } catch (e: Exception) { sink.close(); throw e }
+    private val presentation = Presentation(context, display.display, android.R.style.Theme_Material_NoActionBar_Fullscreen)
+    private val script = guards + "\n" + editor + "\n;window.WutEditor.install();"
+    private var view: WebView? = null
+    private var controls: RemoteViewInput? = null
+    private var closed = false
+    private var faults = 0
+    private var cache: JSONObject? = null
+    private var capturedAt = 0L
+    override val url get() = location
+    override val title get() = view?.title.orEmpty()
+
+    init {
+        try {
+            require(profile.matches(Regex("host-[0-9a-f-]{36}")) && HostEgress.allowed(location))
+            val window = requireNotNull(presentation.window)
+            window.addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE)
+            window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
+            presentation.setCancelable(false)
+            attach()
+            presentation.show()
+        } catch (e: Exception) { close(); throw e }
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun attach() {
+        if (closed) return
+        val page = object : WebView(presentation.context) {
+            override fun onCreateInputConnection(outAttrs: EditorInfo) = null
+        }
+        view = page
+        WebViewCompat.setProfile(page, profile)
+        val partition = WebViewCompat.getProfile(page)
+        check(partition.name == profile)
+        partition.cookieManager.setAcceptThirdPartyCookies(page, false)
+        partition.serviceWorkerController.serviceWorkerWebSettings.apply {
+            allowFileAccess = false
+            allowContentAccess = false
+            blockNetworkLoads = true
+        }
+        WebViewCompat.setAudioMuted(page, true)
+        page.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            allowFileAccess = false
+            allowContentAccess = false
+            setGeolocationEnabled(false)
+            javaScriptCanOpenWindowsAutomatically = false
+            mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+            mediaPlaybackRequiresUserGesture = true
+        }
+        page.isSaveEnabled = false
+        page.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+        page.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        page.setOnLongClickListener { true }
+        page.setDownloadListener { _, _, _, _, _ -> }
+        WebViewCompat.addDocumentStartJavaScript(page, script, setOf("*"))
+        page.webChromeClient = object : WebChromeClient() {
+            override fun onPermissionRequest(request: PermissionRequest) = request.deny()
+            override fun onJsAlert(view: WebView, url: String?, message: String?, result: JsResult): Boolean {
+                result.cancel(); return true
+            }
+            override fun onJsConfirm(view: WebView, url: String?, message: String?, result: JsResult): Boolean {
+                result.cancel(); return true
+            }
+            override fun onJsPrompt(view: WebView, url: String?, message: String?, defaultValue: String?,
+                                    result: JsPromptResult): Boolean { result.cancel(); return true }
+            override fun onJsBeforeUnload(view: WebView, url: String?, message: String?, result: JsResult): Boolean {
+                result.confirm(); return true
+            }
+        }
+        page.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) =
+                !HostEgress.allowed(request.url.toString())
+
+            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
+                if (HostEgress.allowed(request.url.toString())) null else WebResourceResponse(
+                    "text/plain", "utf-8", 403, "Blocked", emptyMap(), ByteArrayInputStream(byteArrayOf()))
+
+            override fun onReceivedClientCertRequest(view: WebView, request: ClientCertRequest) = request.cancel()
+            override fun onReceivedHttpAuthRequest(view: WebView, handler: HttpAuthHandler, host: String?, realm: String?) =
+                handler.cancel()
+
+            override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
+                if (page === this@HostedWebView.view && url != null && HostEgress.allowed(url)) location = url
+            }
+
+            override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                if (page === this@HostedWebView.view) {
+                    detach()
+                    if (!closed && faults < 3) {
+                        val delay = 1_000L shl faults++
+                        handler.postDelayed({ runCatching { attach() }.onFailure { detach() } }, delay)
+                    }
+                }
+                return true
+            }
+        }
+        controls = RemoteViewInput(page) { !closed && view === page && page.isAttachedToWindow }
+        presentation.setContentView(page)
+        page.loadUrl(location)
+    }
+
+    private fun current() = view ?: throw HostRejection("recovering")
+
+    override fun navigate(url: String) {
+        require(HostEgress.allowed(url))
+        current().loadUrl(url)
+        location = url
+    }
+
+    override fun history(op: String) {
+        val page = current()
+        when (op) {
+            "back" -> if (page.canGoBack()) page.goBack()
+            "forward" -> if (page.canGoForward()) page.goForward()
+            "reload" -> page.reload()
+        }
+    }
+
+    override fun resize(height: Int) {
+        this.height = height
+        cache = null
+    }
+
+    override suspend fun input(command: JSONObject) =
+        controls?.input(command) ?: throw HostRejection("recovering")
+
+    override suspend fun snapshot(known: String): JSONObject {
+        current()
+        val now = SystemClock.elapsedRealtime()
+        val frame = cache?.takeIf { now - capturedAt < 1000 } ?: run {
+            val outputHeight = height.coerceAtMost(HEIGHT)
+            val outputWidth = (outputHeight * 16f / 9).roundToInt()
+            val image = createBitmap(outputWidth, outputHeight, Bitmap.Config.ARGB_8888)
+            val result = suspendCancellableCoroutine { source ->
+                PixelCopy.request(requireNotNull(presentation.window), image, { status ->
+                    if (source.isActive) source.resume(status) else image.recycle()
+                }, handler)
+            }
+            try {
+                if (result != PixelCopy.SUCCESS || closed) throw HostRejection("recovering")
+                withContext(Dispatchers.Default) {
+                    val out = ByteArrayOutputStream()
+                    check(image.compress(Bitmap.CompressFormat.JPEG, 65, out))
+                    val bytes = out.toByteArray()
+                    val hash = Base64.encodeToString(MessageDigest.getInstance("SHA-256").digest(bytes),
+                        Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP)
+                    JSONObject().put("hash", hash).put("data", Base64.encodeToString(bytes, Base64.NO_WRAP))
+                }.also { if (!closed && height.coerceAtMost(HEIGHT) == outputHeight) { cache = it; capturedAt = now } }
+            } finally { image.recycle() }
+        }
+        val hash = frame.getString("hash")
+        return JSONObject().put("hash", hash).put("data", if (hash == known) JSONObject.NULL else frame.get("data"))
+    }
+
+    private fun detach() {
+        val previous = view ?: return
+        view = null
+        controls = null
+        cache = null
+        (previous.parent as? ViewGroup)?.removeView(previous)
+        previous.destroy()
+    }
+
+    override fun close() {
+        if (closed) return
+        closed = true
+        handler.removeCallbacksAndMessages(null)
+        runCatching { detach() }
+        runCatching { presentation.dismiss() }
+        display.release()
+        sink.close()
+        // A provider can defer profile deletion until process restart. Names are never recycled.
+        runCatching {
+            val store = ProfileStore.getInstance()
+            val existing = store.getProfile(profile) ?: return@runCatching
+            WebStorageCompat.deleteBrowsingData(existing.webStorage) { runCatching { store.deleteProfile(profile) } }
+        }
+    }
+}

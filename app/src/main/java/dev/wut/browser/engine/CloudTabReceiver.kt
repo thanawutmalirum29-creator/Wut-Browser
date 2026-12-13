@@ -111,6 +111,7 @@ internal class CloudTabReceiver(
 
     override fun onPageFinished(view: WebView, url: String?) {
         if (url?.substringBefore('#') != DOCUMENT) return
+        (view as? ReceiverView)?.receiverReady()
         view.evaluateJavascript("""
             (() => {
               const report = info => window.WutLocation.postMessage(JSON.stringify(info || {}));

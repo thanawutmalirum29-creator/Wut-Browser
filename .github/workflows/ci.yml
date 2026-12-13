@@ -6,7 +6,8 @@ on:
     paths:
       - 'app/**'
       - 'cloud/**'
-      - 'web/public/runtime/orbit-*'
+      - 'web/**'
+      - 'desktop/**'
       - 'core/**'
       - 'gradle/**'
       - 'gradlew'
@@ -23,7 +24,8 @@ on:
     paths:
       - 'app/**'
       - 'cloud/**'
-      - 'web/public/runtime/orbit-*'
+      - 'web/**'
+      - 'desktop/**'
       - 'core/**'
       - 'gradle/**'
       - 'gradlew'
@@ -72,6 +74,7 @@ jobs:
     outputs:
       mode: ${{ steps.plan.outputs.mode }}
       image: ${{ steps.plan.outputs.image }}
+      packages: ${{ steps.plan.outputs.packages }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -90,6 +93,230 @@ jobs:
           name: source-${{ github.run_attempt }}
           path: source.json
           retention-days: 30
+          if-no-files-found: error
+
+  desktop:
+    name: desktop-${{ matrix.platform }}
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.migration_only) }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux
+            os: ubuntu-24.04
+          - platform: windows
+            os: windows-2025
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONUTF8: '1'
+      WUT_DESKTOP: ${{ matrix.platform }}
+      WUT_WORKFLOW: ci
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - name: Preserve exact input bytes on Windows
+        if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24.24.0'
+          cache: npm
+          cache-dependency-path: |
+            desktop/package-lock.json
+            web/package-lock.json
+            cloud/public/package-lock.json
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '21.0.13'
+      - name: Identify the actual browser on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $candidates = @(
+            "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe",
+            "$env:ProgramFiles\Google\Chrome\Application\chrome.exe"
+          )
+          $browser = $candidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+          if (-not $browser) { throw 'No system Chromium browser' }
+          "WUT_CHROMIUM=$browser" >> $env:GITHUB_ENV
+      - name: Identify the actual browser on Linux
+        if: runner.os == 'Linux'
+        run: echo "WUT_CHROMIUM=$(command -v google-chrome)" >> "$GITHUB_ENV"
+      - name: Check the previous Desktop run on the same platform
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/merge_evidence.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: source-${{ matrix.platform }}-${{ github.run_attempt }}
+          path: source.json
+          retention-days: 30
+          if-no-files-found: error
+      - name: Allow Electron user namespaces for test executables on the hosted Linux runner
+        if: steps.plan.outputs.packages == 'true' && runner.os == 'Linux'
+        run: |
+          if [[ -r /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]] &&
+             [[ "$(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns)" == 1 ]]; then
+            sudo apparmor_parser -r <<EOF
+          profile wut-electron "$GITHUB_WORKSPACE/desktop/node_modules/electron/dist/electron" flags=(unconfined) {
+            userns,
+          }
+          profile wut-installed "$GITHUB_WORKSPACE/desktop/test-output/**/wut-browser" flags=(unconfined) {
+            userns,
+          }
+          EOF
+          fi
+      - name: Install pinned shell and native dependencies
+        if: steps.plan.outputs.packages == 'true'
+        run: |
+          mkdir -p evidence/desktop
+          npm --prefix web ci
+          npm --prefix cloud/public ci --ignore-scripts
+          npm --prefix desktop ci
+          npm --prefix web run build
+          npm --prefix desktop run sync
+      - name: Exercise native tabs, host and failover
+        if: steps.plan.outputs.mode == 'test'
+        run: |
+          node --test --test-concurrency=1 --test-reporter=spec --test-reporter-destination=stdout \
+            --test-reporter=junit --test-reporter-destination=evidence/desktop/desktop.xml \
+            desktop/test/*.test.cjs desktop/host/test/*.test.mjs desktop/supervisor/test/*.test.cjs \
+            desktop/supervisor/test/gateway.integration.cjs
+          display=()
+          if [[ "$RUNNER_OS" == Linux ]]; then display=(xvfb-run -a); fi
+          "${display[@]}" npm --prefix desktop run test:app | tee evidence/desktop/app.log
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends gnome-keyring dbus-x11
+            xvfb-run -a dbus-run-session -- bash desktop/test/with-keyring.sh | tee evidence/desktop/network.log
+          else
+            npm --prefix desktop run test:network | tee evidence/desktop/network.log
+          fi
+      - name: Build Desktop packages
+        if: steps.plan.outputs.packages == 'true'
+        run: npm --prefix desktop run "dist:$WUT_DESKTOP"
+      - name: Launch and verify both installers
+        if: steps.plan.outputs.packages == 'true'
+        run: |
+          display=()
+          if [[ "$RUNNER_OS" == Linux ]]; then display=(xvfb-run -a); fi
+          "${display[@]}" npm --prefix desktop run test:installers | tee evidence/desktop/installers.log
+      - name: Validate Desktop results
+        if: steps.plan.outputs.packages == 'true'
+        run: |
+          git diff --exit-code -- desktop web cloud/public app/src/main/assets/cloud
+          python scripts/desktop_evidence.py
+      - name: Preserve Desktop evidence and tested installers
+        if: always() && steps.plan.outputs.packages == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: desktop-${{ matrix.platform }}-${{ github.run_attempt }}
+          path: evidence/desktop
+          retention-days: 30
+          if-no-files-found: error
+          compression-level: 0
+
+  cloud-host:
+    needs: evidence
+    if: ${{ needs.evidence.outputs.packages == 'true' && !(github.event_name == 'workflow_dispatch' && inputs.migration_only) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      WUT_CHROMIUM: /usr/bin/google-chrome
+      WUT_CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Compare runner with evidence job
+        id: runner
+        env:
+          EXPECTED_IMAGE: ${{ needs.evidence.outputs.image }}
+        run: |
+          if [[ -n "$EXPECTED_IMAGE" && "$EXPECTED_IMAGE" == "$ImageVersion" ]]; then
+            echo 'matched=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Matching runner image
+        if: steps.runner.outputs.matched == 'true'
+        run: echo "Runner image $ImageVersion"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24.24.0'
+          cache: npm
+          cache-dependency-path: |
+            cloud/package-lock.json
+            cloud/public/package-lock.json
+            desktop/package-lock.json
+            web/package-lock.json
+      - name: Install Gateway and preserve source binding
+        run: |
+          mkdir -p evidence/host
+          git rev-parse HEAD 'HEAD^{tree}' > evidence/host/source.txt
+          node --version >> evidence/host/source.txt
+          npm --prefix cloud/public ci --ignore-scripts
+      - name: Public Gateway, owner recovery and impaired network
+        if: needs.evidence.outputs.mode == 'test'
+        run: |
+          npm --prefix cloud ci --ignore-scripts
+          npm --prefix desktop ci --ignore-scripts --omit=dev
+          npm --prefix web ci
+          npm --prefix web run build
+          node --test --test-reporter=spec --test-reporter-destination=stdout \
+            --test-reporter=junit --test-reporter-destination=evidence/host/cloud.xml \
+            cloud/public/test/*.test.mjs cloud/public/test/network-e2e.mjs cloud/controller/recovery.test.mjs
+      - name: Verify relay-only video on loopback
+        if: needs.evidence.outputs.mode == 'test'
+        run: |
+          relay="$RUNNER_TEMP/relay"
+          mkdir -p "$relay/packages/partial"
+          sudo apt-get update -qq
+          sudo apt-get -y --download-only --no-install-recommends -o Dir::Cache::archives="$relay/packages" install coturn libnss3-tools
+          for file in "$relay"/packages/*.deb; do dpkg-deb -x "$file" "$relay"; done
+          PATH="$relay/usr/bin:$PATH" LD_LIBRARY_PATH="$relay/usr/lib/$(dpkg-architecture -qDEB_HOST_MULTIARCH)" \
+            bash desktop/host/test/relay.sh | tee evidence/host/turn.log
+      - name: Build and restart the container host
+        run: |
+          docker build -f cloud/Dockerfile --target host -t wut-cloud-host:0.1.7 .
+          docker image inspect --format '{{.Id}}' wut-cloud-host:0.1.7 > evidence/host/image.txt
+          node cloud/deploy/container-smoke.mjs wut-cloud-host:0.1.7 | tee evidence/host/container.log
+      - name: Check Cloud Host evidence
+        if: needs.evidence.outputs.mode == 'test'
+        run: |
+          PYTHONPATH=scripts python3 - <<'PY'
+          from desktop_evidence import Path, git, validate_cloud_host
+          print(validate_cloud_host(Path("evidence/host"), git("rev-parse", "HEAD")))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always() && needs.evidence.outputs.mode == 'test'
+        with:
+          name: cloud-host-${{ github.run_attempt }}
+          path: evidence/host
+          retention-days: 30
+          if-no-files-found: error
+      - name: Export the tested Docker image
+        run: |
+          mkdir -p evidence/image
+          docker save wut-cloud-host:0.1.7 | gzip -1 > evidence/image/wut-cloud-host-0.1.7.docker.tar.gz
+          cp evidence/host/{source.txt,image.txt,container.log} evidence/image/
+          (cd evidence/image && sha256sum wut-cloud-host-0.1.7.docker.tar.gz > SHA256SUMS && sha256sum -c SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: cloud-image-${{ github.run_attempt }}
+          path: evidence/image
+          retention-days: 14
+          compression-level: 0
           if-no-files-found: error
 
   cloud-play:
@@ -411,10 +638,10 @@ jobs:
           path: evidence/api35-regression/
 
   verify-complete-evidence:
-    needs: [evidence, cloud-play, cloud-smoke, cloud-endurance, build, device-tests, device-tests-api35-regression]
+    needs: [evidence, cloud-play, cloud-host, cloud-smoke, cloud-endurance, build, device-tests, device-tests-api35-regression]
     if: >-
       ${{ !cancelled() && !(github.event_name == 'workflow_dispatch' && inputs.migration_only) &&
-          needs.cloud-play.result == 'success' && needs.cloud-smoke.result == 'success' &&
+          needs.cloud-play.result == 'success' && needs.cloud-smoke.result == 'success' && needs.cloud-host.result == 'success' &&
           needs.build.result == 'success' && needs.device-tests.result == 'success' &&
           needs.device-tests-api35-regression.result == 'success' &&
           (needs.cloud-play.outputs.endurance == 'false' || needs.cloud-endurance.result == 'success') }}
@@ -441,7 +668,7 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          pattern: '{android-device-test-evidence,android-api35-regression-evidence,cloud-streams-*,shadow-*}-${{ github.run_attempt }}'
+          pattern: '{android-device-test-evidence,android-api35-regression-evidence,cloud-streams-*,cloud-host,shadow-*}-${{ github.run_attempt }}'
           path: reports
       - name: Recheck raw JUnit, upgrade, migration, source bindings and WebRTC counters
         env:

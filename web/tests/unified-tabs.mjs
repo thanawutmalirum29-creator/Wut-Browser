@@ -18,7 +18,7 @@ try {
   const page = await context.newPage();
   const errors = [];
   context.on('weberror', error => errors.push(error.error().message));
-  page.setDefaultTimeout(7000);
+  page.setDefaultTimeout(15000);
   const fixture = 'https://wut-owned.example.test/';
   await context.addCookies([{ name: 'outside', value: 'keep-private', url: fixture }]);
   const cookies = [];
@@ -30,6 +30,18 @@ try {
   await shellReady(page, build.manifest.build);
   await page.reload();
   await page.waitForSelector('[data-launch]');
+  await page.waitForFunction(() => document.getElementById('cloud-mode').textContent === 'No gateway configured');
+  assert.equal(await page.locator('#compute-source option[data-device]').count(), 0);
+  await page.click('#cloud-play summary');
+  assert.equal(await page.locator('#cloud-host').isVisible(), false);
+  await page.click('#use-auto');
+  assert.equal(await page.inputValue('#compute-source'), 'auto');
+  await page.click('#address');
+  assert.equal(await page.getAttribute('#address', 'inputmode'), 'none');
+  const deck = page.locator('wut-keyboard');
+  await deck.getByRole('button', { name: 'w', exact: true }).click();
+  assert.equal(await page.inputValue('#address'), 'w');
+  await deck.getByRole('button', { name: 'Hide', exact: true }).click();
   const open = async target => {
     await page.selectOption('#compute-source', target);
     await page.fill('#address', fixture);
@@ -49,7 +61,9 @@ try {
   await open('auto');
   const receiver = page.frameLocator('.pane[data-kind=cloud] iframe');
   await receiver.locator('#status').waitFor();
-  assert.notEqual(await receiver.locator('#status').textContent(), 'Online');
+  await receiver.locator('#reason', { hasText: 'No gateway configured' }).waitFor();
+  assert.equal(await receiver.locator('#status').textContent(), 'Offline');
+  assert.ok(!app.requests.some(request => request.path.startsWith('/v1/')), 'an unconfigured shell never probes unrelated routes');
   const ids = await page.locator('.pane').evaluateAll(panes => panes.map(pane => pane.dataset.tabId));
   assert.equal(new Set(ids).size, 2);
   assert.equal(await page.locator('.pane:visible').count(), 2);
@@ -69,9 +83,19 @@ try {
     await page.setViewportSize({ width, height });
     await page.locator('#pane-tabs button').nth(2).click();
     const surface = await page.locator('[data-kind=cloud] iframe:visible').boundingBox();
+    const pane = await page.locator('[data-kind=cloud]:visible').boundingBox();
+    assert.ok(surface.height >= pane.height - 3, 'a focused game uses the full pane');
     assert.ok(surface.width > 200 && surface.height > 80, 'visible game viewport ' + JSON.stringify(surface));
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.screenshot({ path: resolve(output, 'unified-' + width + '.png') });
+    const visible = page.frameLocator('[data-kind=cloud]:visible iframe');
+    await visible.locator('#keys').click();
+    const keyboard = visible.locator('wut-keyboard');
+    await keyboard.getByRole('button', { name: 'Language' }).click();
+    const bounds = await keyboard.boundingBox();
+    assert.ok(bounds.y >= surface.y - 1 && bounds.y + bounds.height <= surface.y + surface.height + 1,
+      'Thai and English receivers fit the focused pane');
+    await keyboard.getByRole('button', { name: 'Hide', exact: true }).click();
   }
   await page.locator('[data-kind=cloud]:visible [data-close-pane]').click();
   await page.click('#dialog-form button[type=submit]');

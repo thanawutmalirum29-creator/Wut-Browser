@@ -2,15 +2,16 @@
 // Authenticate the desktop manifest against the project's pinned production
 // certificate. A GitHub release, a matching filename or a checksum alone is insufficient.
 const { createHash, verify, X509Certificate } = require('node:crypto')
-const { mkdtemp, open, rm } = require('node:fs/promises')
+const { link, mkdtemp, open, rm } = require('node:fs/promises')
 const { join } = require('node:path')
 const { tmpdir } = require('node:os')
 const repo = 'thanawutmalirum29-creator/Wut-Browser'
 const signer = 'ed720ec7c91be313ee8ea4bc401e82aa1229abacd2353de7ebea0f49164aed71'
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex')
+const maxInstallerSize = 512 * 1024 ** 2
 const semver = /^(0|[1-9]\d{0,6})\.(0|[1-9]\d{0,6})\.(0|[1-9]\d{0,6})$/
 function newer(remote, local) {
-  if (!semver.test(remote) || !semver.test(local)) return false
+  if (typeof remote !== 'string' || typeof local !== 'string' || !semver.test(remote) || !semver.test(local)) return false
   const current = local.split('.').map(Number)
   for (const [index, n] of remote.split('.').map(Number).entries()) {
     if (n !== current[index]) return n > current[index]
@@ -27,7 +28,7 @@ function authenticate(envelope, version, file, fingerprint = signer) {
   const data = JSON.parse(bytes)
   const digest = data.files?.[file]
   if (data.format !== 'wut-desktop-v1' || data.version !== version ||
-      !/^[a-f0-9]{64}$/.test(digest)) throw new Error('Unexpected desktop manifest')
+      typeof digest !== 'string' || !/^[a-f0-9]{64}$/.test(digest)) throw new Error('Unexpected desktop manifest')
   return digest
 }
 async function readJson(url) {
@@ -56,37 +57,51 @@ async function checkUpdates({ version, platform, arch }) {
   try {
     const envelope = await readJson(base + 'desktop-update.json')
     const digest = authenticate(envelope, next, file)
-    const matches = latest.assets.filter(a => a.name === file && a.digest === 'sha256:' + digest)
-    if (matches.length !== 1) throw new Error('Release asset mismatch')
-    return { ...result, verified: true, digest, file, url: base + file }
+    const matches = latest.assets.filter(a => a.name === file)
+    const [asset] = matches
+    if (matches.length !== 1 || asset.digest !== 'sha256:' + digest || asset.state !== 'uploaded' ||
+        asset.browser_download_url !== base + file || !Number.isSafeInteger(asset.size) ||
+        asset.size < 1000000 || asset.size > maxInstallerSize) throw new Error('Release asset mismatch')
+    return { ...result, verified: true, digest, file, size: asset.size, url: base + file }
   } catch {
     return { ...result, reason: 'Missing or invalid signed desktop release' }
   }
 }
+// Keep even a partially streamed executable inaccessible at its final path.
+// Hard-link only verified bytes and never replace a file that already exists.
+async function saveVerified(body, path, digest, size) {
+  const partial = path + '.part'
+  const handle = await open(partial, 'wx', 0o600)
+  try {
+    const hash = createHash('sha256')
+    let length = 0
+    try {
+      for await (const bytes of body) {
+        if ((length += bytes.length) > size || length > maxInstallerSize) throw new Error('Oversized update')
+        hash.update(bytes)
+        await handle.writeFile(bytes)
+      }
+      if (!length || length !== size || hash.digest('hex') !== digest) throw new Error('Update hash mismatch')
+      if (path.endsWith('.AppImage')) await handle.chmod(0o700)
+      await handle.sync()
+    } finally { await handle.close() }
+    await link(partial, path)
+    return path
+  } finally { await rm(partial, { force:true }) }
+}
 async function downloadUpdate(options) {
   const update = await checkUpdates(options)
-  if (!update.available || !update.verified) throw new Error('No verified update')
+  if (!update.available || !update.verified || update.digest !== options.expected?.digest ||
+      update.file !== options.expected.file) throw new Error('No matching verified update')
   const directory = options.folder || await mkdtemp(join(tmpdir(), 'wut-update-'))
   const path = join(directory, update.file)
   try {
     const response = await fetch(update.url, { signal: AbortSignal.timeout(300000), credentials: 'omit' })
     if (!response.ok) throw new Error('Update unavailable')
-    const handle = await open(path, 'wx', 0o600)
-    const hash = createHash('sha256')
-    let length = 0
-    try {
-      for await (const bytes of response.body) {
-        if ((length += bytes.length) > 512 * 1024 ** 2) throw new Error('Oversized update')
-        hash.update(bytes)
-        await handle.writeFile(bytes)
-      }
-      if (!length || hash.digest('hex') !== update.digest) throw new Error('Update hash mismatch')
-      if (path.endsWith('.AppImage')) await handle.chmod(0o700)
-    } finally { await handle.close() }
-    return path
+    return await saveVerified(response.body, path, update.digest, update.size)
   } catch (error) {
     if (!options.folder) await rm(directory, { recursive: true, force: true })
     throw error
   }
 }
-module.exports = { checkUpdates, downloadUpdate, newer, authenticate }
+module.exports = { checkUpdates, downloadUpdate, newer, authenticate, saveVerified }

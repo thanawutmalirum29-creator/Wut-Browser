@@ -1,6 +1,5 @@
 'use strict'
 const fs = require('node:fs/promises')
-const {tmpdir} = require('node:os')
 const {execFile} = require('node:child_process')
 const {promisify} = require('node:util')
 const path = require('node:path')
@@ -13,6 +12,8 @@ const archive = suffix => path.resolve(__dirname, '../dist/wut-browser-' + versi
 async function linux(directory) {
   const deb = archive('.deb')
   assert.equal((await run('dpkg-deb', ['--field', deb, 'Version'])).stdout.trim(), version)
+  assert.equal((await run('dpkg-deb', ['--field', deb, 'Package'])).stdout.trim(), 'wut-browser')
+  assert.equal((await run('dpkg-deb', ['--field', deb, 'Architecture'])).stdout.trim(), 'amd64')
   await run('dpkg-deb', ['--extract', deb, directory])
   await smoke(path.join(directory, 'opt/Wut Browser/wut-browser'), true)
   await run(archive('.AppImage'), ['--appimage-extract'], {cwd:directory, maxBuffer:10 * 1024 ** 2})
@@ -32,7 +33,9 @@ async function windows(directory) {
 }
 
 async function check() {
-  const directory = await fs.mkdtemp(path.join(tmpdir(), 'wut-installer-'))
+  const output = path.join(__dirname, '../test-output')
+  await fs.mkdir(output, {recursive:true})
+  const directory = await fs.mkdtemp(path.join(output, 'wut-installer-'))
   try {
     if (process.platform === 'linux') await linux(directory)
     else if (process.platform === 'win32') await windows(directory)

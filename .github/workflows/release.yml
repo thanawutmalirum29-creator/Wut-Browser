@@ -1,4 +1,4 @@
-name: Signed Android release
+name: Signed Wut Browser release
 
 on:
   # The approved main merge opts in via an exact version/channel marker. A PR,
@@ -43,7 +43,7 @@ jobs:
        (startsWith(github.event.workflow_run.head_commit.message, '[publish-preview-v0.1.7] ') ||
         startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.1.7] '))))
     runs-on: ubuntu-latest
-    timeout-minutes: 70
+    timeout-minutes: 100
     environment: release
     env:
       RELEASE_TAG: ${{ github.event_name == 'workflow_run' && 'v0.1.7' || inputs.tag }}
@@ -59,17 +59,23 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
       - name: Require exact main and a new tag
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           bash scripts/check-release-source.sh
+          python3 scripts/release_assets.py --check-new
           printf 'RELEASE_SOURCE_SHA=%s\n' "$GITHUB_SHA" >> "$GITHUB_ENV"
       - name: Restore executable permissions after browser upload
         run: chmod +x gradlew scripts/*.sh
-      - name: Require full device and source-migration evidence for the exact release source
+      - name: Verify device, Cloud and Desktop evidence and stage packages from main
         env:
           GH_TOKEN: ${{ github.token }}
           EVIDENCE_RUN_ID: ${{ github.event.workflow_run.id || inputs.evidence_run_id }}
+          EVIDENCE_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
         run: |
-          python3 scripts/verify-release-evidence.py \
+          attempt=()
+          if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then attempt=(--run-attempt "$EVIDENCE_ATTEMPT"); fi
+          python3 scripts/verify-release-evidence.py "${attempt[@]}" \
             --run-id "$EVIDENCE_RUN_ID" --source-sha "$RELEASE_SOURCE_SHA" --channel "$RELEASE_CHANNEL" \
             --download-dir "$RUNNER_TEMP/wut-release-ci" --output distribution/ci-evidence.json
       - name: Check related Web workflows on this main commit
@@ -136,9 +142,20 @@ jobs:
           zip -rq distribution/release-build-reports.zip app/build/reports
           cd distribution
           sha256sum ./*.apk > SHA256SUMS
+      - name: Sign the four verified Desktop hashes with the approved release certificate
+        env:
+          WUT_KEYSTORE_PATH: ${{ runner.temp }}/wut-release.keystore
+          WUT_KEYSTORE_PASSWORD: ${{ secrets.WUT_KEYSTORE_PASSWORD }}
+          WUT_KEY_ALIAS: ${{ secrets.WUT_KEY_ALIAS }}
+          WUT_KEY_PASSWORD: ${{ secrets.WUT_KEY_PASSWORD }}
+        run: |
+          bash scripts/check-release-source.sh
+          java scripts/SignDesktop.java
       - name: Remove temporary signing material
         if: always()
         run: rm -f "$RUNNER_TEMP/wut-release.keystore"
+      - name: Authenticate the manifest and installer bytes with the shipped updater
+        run: node desktop/scripts/verify-update.cjs
       - name: Enable KVM for the production signed upgrade gate
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -222,6 +239,12 @@ jobs:
               '', 'Machine-readable results, controlled device evidence (including English/Thai UI captures), unit/lint reports, '
               'and production upgrade screenshots/UI hierarchies are attached to this release.',
           ]
+          for platform, receipt in ci['desktop'].items():
+              checks = receipt.get('reusedChecks', receipt['checks'])
+              evidence.append(f"- Desktop {platform} passed {checks['tests']} Node tests and verified native tabs, "
+                              f"vault recovery, host failover and {len(receipt['checks']['installers'])} main installer launches.")
+          evidence.append(f"- Verified Cloud Host image `{ci['container']['image']}` on an isolated Docker network. "
+                          f"The loopback TURN test recorded {ci['cloudHost']['loopbackFrames']} frames.")
           evidence += ['', '### Cloud Play measurements on Chromium with owned loopback servers', '',
                        '| Streams | Timed test | Measured seconds | Total decoded frames |',
                        '| --- | --- | --- | --- |']
@@ -237,21 +260,20 @@ jobs:
           Path('distribution/RELEASE_NOTES.md').write_text(notes + '\n\n' + '\n'.join(evidence) + '\n')
           PY
           zip -rq distribution/signed-upgrade-evidence.zip evidence/signed-upgrade
-          git archive --format=zip --prefix=wut-cloud-0.1.7/ -o distribution/wut-cloud-0.1.7.zip HEAD \
-            cloud app/src/main/assets/cloud web/public/runtime web/runtime-source/LICENSE
-          unzip -tq distribution/wut-cloud-0.1.7.zip
-          for path in cloud/auth.mjs cloud/server.mjs cloud/publisher.js cloud/host.mjs app/src/main/assets/cloud/{player,layout}.js; do
-            unzip -p distribution/wut-cloud-0.1.7.zip "wut-cloud-0.1.7/$path" | cmp - "$path"
-          done
+          bash scripts/package-cloud.sh
           for file in app/src/main/assets/cloud/*; do
             unzip -p distribution/wut-browser-0.1.7.apk "assets/cloud/${file##*/}" | cmp - "$file"
           done
-          (cd distribution && sha256sum wut-cloud-0.1.7.zip >> SHA256SUMS && sha256sum -c SHA256SUMS)
+          node desktop/scripts/verify-update.cjs
+          cd distribution
+          sha256sum -c SHA256SUMS
+          find . -maxdepth 1 -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          sha256sum -c SHA256SUMS
       - name: Retain release evidence even if a gate fails
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: production-release-gate-evidence
+          name: production-release-gate-evidence-${{ github.run_attempt }}
           retention-days: 30
           path: |
             distribution/
@@ -260,11 +282,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           bash scripts/check-release-source.sh
+          python3 scripts/release_assets.py --check-new
           (cd distribution && sha256sum -c SHA256SUMS)
           case "$RELEASE_CHANNEL" in
-            stable) flag=--latest ;;
-            preview) flag=--prerelease ;;
+            stable) preview=false; latest=true ;;
+            preview) preview=true; latest=false ;;
             *) exit 1 ;;
           esac
-          gh release create "$RELEASE_TAG" distribution/* --target "$RELEASE_SOURCE_SHA" --title "Wut Browser $RELEASE_TAG" --notes-file distribution/RELEASE_NOTES.md "$flag"
+          gh release create "$RELEASE_TAG" distribution/* --draft --target "$RELEASE_SOURCE_SHA" \
+            --title "Wut Browser $RELEASE_TAG" --notes-file distribution/RELEASE_NOTES.md
+          release_id=$(python3 scripts/release_assets.py --check-draft)
+          bash scripts/check-release-source.sh
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$release_id" \
+            -F draft=false -F prerelease="$preview" -f make_latest="$latest" --jq .html_url

@@ -177,6 +177,15 @@ internal class ReceiverView(context: Context) : WebView(context) {
     override fun onCreateInputConnection(outAttrs: EditorInfo) =
         if (manual || !scopedMessages) super.onCreateInputConnection(outAttrs) else null
 
+    private var paneVisible = true
+    fun setPaneVisible(value: Boolean, force: Boolean = false) {
+        if (!force && paneVisible == value) return
+        paneVisible = value
+        evaluateJavascript("window.wutTab?.visible?.($value)", null)
+    }
+
+    fun receiverReady() = setPaneVisible(paneVisible, force = true)
+
     fun systemInput(show: Boolean) {
         manual = show && isShown && hasWindowFocus()
         val manager = context.getSystemService(InputMethodManager::class.java)

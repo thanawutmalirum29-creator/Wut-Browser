@@ -1,7 +1,33 @@
-FROM node:24-bookworm-slim
+FROM node:24-bookworm-slim AS chromium
 RUN apt-get update && apt-get install -y --no-install-recommends \
     chromium chromium-sandbox ca-certificates fonts-noto-core tini \
     && rm -rf /var/lib/apt/lists/*
+# Stage the reviewed source allowlist independently of Chromium and npm.
+# This also avoids rebuilding large Chromium layers for a source-only update.
+FROM scratch AS host-files
+COPY --chmod=0444 cloud/control.mjs cloud/runtime.mjs ./host/vendor/
+COPY --chmod=0444 desktop/host/*.mjs ./host/
+COPY --chmod=0444 desktop/supervisor/daemon.cjs desktop/supervisor/runtime.cjs desktop/supervisor/watch.cjs desktop/supervisor/state.cjs ./supervisor/
+COPY --chmod=0444 cloud/deploy/container.cjs ./deploy/
+COPY --chmod=0444 app/src/main/assets/cloud/network.json ./
+
+# Outbound-only Wut Cloud Host. Install only the production host dependencies,
+# with no Electron shell, provider controller, agent credentials or public API.
+FROM chromium AS host
+WORKDIR /opt/wut/desktop
+COPY --chmod=0444 desktop/package.json desktop/package-lock.json ./
+RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund \
+    && install -d -o node -g node -m 0700 /var/lib/wut
+COPY --from=host-files / ./
+ENV HOME=/tmp NODE_ENV=production
+USER node
+VOLUME ["/var/lib/wut"]
+HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=3 CMD ["node","deploy/container.cjs","health"]
+ENTRYPOINT ["/usr/bin/tini","--","node","deploy/container.cjs"]
+CMD ["run"]
+
+# Existing private runtime remains the default target for cloud/compose.yaml.
+FROM chromium AS runtime
 WORKDIR /opt/wut/cloud
 COPY cloud/package.json cloud/package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund
