@@ -8,7 +8,11 @@
 .cloud-body { padding: 16px 18px 18px; border-top: 1px solid var(--line); }
 .cloud-body > p:first-child { font-size: 14px; max-width: 72ch; margin-bottom: 12px; }
 .cloud-controls { display: flex; align-items: stretch; gap: 10px; flex-wrap: wrap; margin: 6px 0 8px; }
-#cloud-host { flex: 3 1 250px; min-width: 0; }
+#cloud-host, #direct-code { flex: 3 1 250px; min-width: 0; }
+#direct-connect { flex: 1 1 auto; }
+#direct-saved > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-block: 8px; border-top: 1px solid var(--line); }
+#direct-saved span { flex: 1 1 190px; font-size: 14px; overflow-wrap: anywhere; }
+#direct-status:not(:empty) { margin-bottom: 10px; color: var(--muted); overflow-wrap: anywhere; }
 #cloud-launch { flex: 1 1 auto; }
 #cloud-target { display: block; font-weight: 600; overflow-wrap: anywhere; color: var(--accent); font-size: 14px; }
 #cloud-target:not(:empty), #cloud-error { margin-bottom: 6px; }

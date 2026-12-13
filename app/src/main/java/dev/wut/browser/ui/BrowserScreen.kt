@@ -37,6 +37,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -123,6 +127,8 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
     val reducedEffects by remember(engine) { derivedStateOf { engine.resourceGuidance.reduceBrowserEffects } }
     val full = activity.gaming || activity.customView != null
     val showTabs = full && activity.fullscreenTabs
+    val website = engine.selectedWebsite()
+    var deckHeight by remember(website) { mutableIntStateOf(0) }
     val popup = selected?.takeIf { engine.isPopup(it.id) }
     val lightweight by remember(engine) { derivedStateOf { ResourcePolicy.lightweight(engine.settings, engine.adaptiveState) } }
     val pressure by remember(engine) { derivedStateOf { engine.adaptiveState.pressure } }
@@ -183,7 +189,22 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                     }
                     Box(Modifier.weight(1f).fillMaxWidth()) {
                         SplitContent(engine, visible, th, full, onChoose = { chooserSlot = it }, onExpand = { engine.setVisibleTabs(listOf(it)) })
-                        if (activity.gaming && !showTabs && popup == null) FloatingControl(activity, th)
+                        if (activity.gaming && !showTabs && popup == null) {
+                            val localHeight = if (website != null && website.kind.isNotEmpty() && !website.manual) deckHeight else 0
+                            val receiver = engine.selectedReceiver()
+                            if (receiver != null && activity.floatingTabs) {
+                                DisposableEffect(receiver) {
+                                    receiver.setFloatingTabs(true)
+                                    onDispose { receiver.setFloatingTabs(false) }
+                                }
+                            }
+                            val remoteHeight = receiver?.deckPixels ?: 0
+                            // A different action needs its own accessibility node and gesture
+                            // lifetime. Keep SplitContent and its live WebViews outside the key.
+                            key(activity.floatingTabs) {
+                                FloatingControl(activity, th, maxOf(localHeight, remoteHeight))
+                            }
+                        }
                         activity.customView?.let { view ->
                             Box(Modifier.fillMaxSize().background(Color.Black)) {
                                 AndroidView(factory = { FrameLayout(it) }, modifier = Modifier.fillMaxSize(), onReset = null, update = { frame ->
@@ -208,9 +229,8 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                     engine.networkReady && engine.settings.network.mode == NetworkMode.SYSTEM,
                     chooseAgent, { chooseAgent = false }, Modifier.align(Alignment.TopCenter))
                 if (!cloudPlay && panel == null && activity.customView == null && selected != null) {
-                    val website = engine.selectedWebsite()
-                    val edge = if (website?.above == true) Alignment.TopCenter else Alignment.BottomCenter
-                    WebsiteKeyboard(website, th, Modifier.align(edge).fillMaxWidth())
+                    WebsiteKeyboard(website, th, Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                        .onSizeChanged { deckHeight = it.height })
                 }
             }
         }
@@ -544,6 +564,7 @@ private fun FullscreenOptions(th: Boolean, selected: FullscreenMode?, choose: (F
             FullscreenMode.ASK -> if (th) "ถามทุกครั้ง" else "Ask every time"
             FullscreenMode.PLAIN -> if (th) "เต็มจอปกติ" else "Full screen"
             FullscreenMode.WITH_TABS -> if (th) "เต็มจอพร้อมแถบแท็บ" else "Full screen with tabs"
+            FullscreenMode.FLOATING -> if (th) "เต็มจอพร้อมปุ่มลอยสลับแท็บ" else "Floating full screen"
         }
         if (selected != null) {
             Row(Modifier.fillMaxWidth().clickable { choose(mode) }.heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -567,18 +588,40 @@ private fun FullscreenPicker(activity: MainActivity, th: Boolean) {
         confirmButton = { TextButton(onClick = activity::leaveFullscreen) { Text(if (th) "ยกเลิก" else "Cancel") } })
 }
 
-@Composable private fun FloatingControl(activity: MainActivity, th: Boolean) {
-    var x by rememberSaveable { mutableFloatStateOf(12f) }
-    var y by rememberSaveable { mutableFloatStateOf(12f) }
+@Composable private fun FloatingControl(activity: MainActivity, th: Boolean, deckHeight: Int) {
+    val floating = activity.floatingTabs
+    val prefs = remember { activity.getSharedPreferences("wut-overlay", 0) }
+    var x by rememberSaveable(floating) { mutableFloatStateOf(if (floating) prefs.getFloat("x", .04f) else .04f) }
+    var y by rememberSaveable(floating) { mutableFloatStateOf(if (floating) prefs.getFloat("y", .04f) else .04f) }
     val density = LocalDensity.current
     BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
         val maximumX = with(density) { (maxWidth - 44.dp).toPx() }.coerceAtLeast(0f)
-        val maximumY = with(density) { (maxHeight - 44.dp).toPx() }.coerceAtLeast(0f)
-        Surface(Modifier.offset { IntOffset(x.coerceIn(0f,maximumX).roundToInt(), y.coerceIn(0f,maximumY).roundToInt()) }.size(44.dp)
-            .pointerInput(maximumX, maximumY) { detectDragGestures { change, delta -> change.consume(); x = (x + delta.x).coerceIn(0f,maximumX); y = (y + delta.y).coerceIn(0f,maximumY) } },
+        val maximumY = (with(density) { (maxHeight - 44.dp).toPx() } - deckHeight).coerceAtLeast(0f)
+        val index = activity.engine.tabs.indexOfFirst { it.id == activity.engine.selectedId } + 1
+        val description = if (th) "แท็บถัดไป" else "Next tab"
+        Surface(Modifier.offset { IntOffset((x * maximumX).roundToInt(), (y * maximumY).roundToInt()) }.size(44.dp)
+            .pointerInput(maximumX, maximumY, floating) {
+                detectDragGestures(onDragEnd = {
+                    if (floating) prefs.edit().putFloat("x", x).putFloat("y", y).apply()
+                }) { change, delta ->
+                    change.consume()
+                    if (maximumX > 0f) x = (x + delta.x / maximumX).coerceIn(0f, 1f)
+                    if (maximumY > 0f) y = (y + delta.y / maximumY).coerceIn(0f, 1f)
+                }
+            },
             shape = CircleShape, color = Color(0xDD242334), border = BorderStroke(1.dp, Violet)) {
-            Box(Modifier.fillMaxSize().clickable { activity.gaming = false }, contentAlignment = Alignment.Center) { Text("W", color = Violet, fontWeight = FontWeight.Black, fontSize = 19.sp) }
+            // Keep the name and the click on one leaf. A merging parent
+            // with a separate Text child exposes a non-actionable virtual label.
+            Text(if (floating) index.toString() else "W",
+                modifier = Modifier.fillMaxSize()
+                    .combinedClickable(role = Role.Button, onLongClick = { activity.leaveFullscreen() }) {
+                        if (floating) activity.switchTab(1) else activity.leaveFullscreen()
+                    }
+                    .semantics { if (floating) contentDescription = description }
+                    .wrapContentSize(Alignment.Center),
+                color = Violet, fontWeight = FontWeight.Black, fontSize = 19.sp)
         }
+        if (floating) return@BoxWithConstraints
         var drag by remember { mutableFloatStateOf(0f) }
         Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp).width(100.dp).height(18.dp)
             .pointerInput(Unit) { detectHorizontalDragGestures(onDragStart = { drag=0f }, onDragEnd = { if (kotlin.math.abs(drag)>35) activity.switchTab(if (drag>0) -1 else 1) }) { change, amount -> change.consume(); drag += amount } }, contentAlignment = Alignment.Center) {
@@ -594,6 +637,10 @@ private fun FullscreenPicker(activity: MainActivity, th: Boolean) {
     var machines by remember { mutableStateOf<List<CloudMachine>?>(null) }
     var fetched by remember { mutableStateOf(false) }
     val available = engine.cloudSupported
+    val scope = rememberCoroutineScope()
+    var code by remember { mutableStateOf("") }
+    var pairing by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf(false) }
     LaunchedEffect(available) {
         if (!available) { machines = null; return@LaunchedEffect }
         while (true) {
@@ -631,17 +678,47 @@ private fun FullscreenPicker(activity: MainActivity, th: Boolean) {
         source(null, t("Local · This device", "Local · เครื่องนี้"), engine.multiProfileSupported)
         source(CloudTarget.Auto, "Auto Cloud", available && machines.orEmpty().any { it.available })
         val explanation = when {
-            engine.cloudDirectory.origins.isEmpty() -> t("The public gateway is not configured in this build.", "รุ่นนี้ยังไม่ได้ตั้งค่าเกตเวย์สาธารณะ")
             !available -> t("Cloud requires an updated WebView and system network mode.", "คลาวด์ต้องใช้ WebView รุ่นใหม่และโหมดเครือข่ายระบบ")
             !fetched -> t("Finding hosts…", "กำลังค้นหาเครื่อง…")
+            engine.cloudDirectory.origins.isEmpty() && machines.isNullOrEmpty() ->
+                t("Paste a connection code from your Cloud Host below.", "วางรหัสเชื่อมต่อจาก Cloud Host ของคุณด้านล่าง")
             machines == null -> t("Gateway unreachable", "ติดต่อเกตเวย์ไม่ได้")
+            machines.orEmpty().isNotEmpty() && machines.orEmpty().all { it.details == "Unreachable" } ->
+                t("Saved hosts are unreachable", "ติดต่อเครื่องที่บันทึกไว้ไม่ได้")
             machines.isNullOrEmpty() -> t("No hosts online", "ไม่มีเครื่องออนไลน์")
             machines.orEmpty().none { it.available } -> t("All hosts busy", "เครื่องเต็มทุกเครื่อง")
             else -> t("Host owners may see your activity. Only use trusted machines for personal accounts.",
                 "เจ้าของเครื่องอาจเห็นกิจกรรมของคุณ ใช้เครื่องที่เชื่อถือได้เท่านั้นสำหรับบัญชีส่วนตัว")
         }
         Text(explanation, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        machines.orEmpty().forEach { source(it.target, "☁ " + it.target.name, available && it.available, it.details) }
+        machines.orEmpty().forEach { host ->
+            source(host.target, "☁ " + host.target.name, available && host.available, host.details)
+            if (host.direct) TextButton(onClick = {
+                scope.launch {
+                    runCatching { engine.cloudDirectory.direct.forget(host.target.id) }.onFailure { failed = true }
+                    if (machine?.id == host.target.id) machine = null
+                    machines = engine.cloudDirectory.discover()
+                }
+            }) { Text(t("Forget", "ลืมเครื่อง")) }
+        }
+        WutTextField(th, code, { code = it.take(1205) }, enabled = available && !pairing,
+            label = { Text(t("Add Cloud Host · Connection Code", "เพิ่ม Cloud Host · รหัสเชื่อมต่อ")) },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
+        TextButton(enabled = available && !pairing && code.isNotBlank(), onClick = {
+            val invitation = code.trim()
+            code = ""
+            pairing = true
+            failed = false
+            scope.launch {
+                try {
+                    val host = engine.cloudDirectory.direct.pair(invitation)
+                    machines = listOf(host) + machines.orEmpty().filterNot { it.target.id == host.target.id }
+                    machine = host.target
+                } catch (_: Exception) { failed = true }
+                finally { pairing = false }
+            }
+        }) { Text(if (pairing) t("Connecting…", "กำลังเชื่อมต่อ…") else t("Connect", "เชื่อมต่อ")) }
+        if (failed) Text(t("Check HTTPS and WSS or request a fresh code.", "ตรวจสอบ HTTPS และ WSS หรือขอรหัสใหม่"))
         engine.favorites.take(5).forEach { favorite -> TextButton(onClick = { url = favorite.url; game = true }) { Text(favorite.name) } }
     } }, confirmButton = {
         TextButton(onClick = {
@@ -832,6 +909,7 @@ private fun resourceReason(reason: String, th: Boolean): String {
     fun value(number: Double?, suffix: String) = number?.let { "%.1f%s".format(it, suffix) } ?: "—"
     fun memory(bytes: Long?) = bytes?.let { "%.0f MiB".format(it / 1048576.0) } ?: "—"
     Column(Modifier.verticalScroll(rememberScrollState())) {
+        LocalQualityPanel(engine, th)
         Text(if (th) "การปรับอัตโนมัติ: ${pressureLabel(adaptive.pressure, true)}" else "Adaptive state: ${pressureLabel(adaptive.pressure, false)}", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
         Text(if (th) "ข้อมูลสภาพเครื่องตรวจเป็นช่วง ค่าไม่พร้อมแสดง —" else "Device conditions are sampled periodically; unavailable values show —.", fontSize = 11.sp)
         Metric(if (th) "RAM ว่าง / ทั้งระบบ" else "System available / total RAM", "${memory(metrics.availableMemoryBytes)} / ${memory(metrics.totalMemoryBytes)}")
@@ -853,7 +931,7 @@ private fun resourceReason(reason: String, th: Boolean): String {
         adaptive.reasons.forEach { Text(resourceReason(it, th), fontSize = 11.sp, modifier = Modifier.padding(vertical = 4.dp)) }
         engine.lastResourceAction?.let { Text(resourceReason(it, th), fontSize = 11.sp, color = MaterialTheme.colorScheme.secondary) }
         Text("WebView: ${engine.webViewVersion}", fontSize = 11.sp, modifier = Modifier.padding(vertical = 8.dp))
-        Text(if (th) "onPause ไม่รับประกันว่าจะหยุด JavaScript เสียง หรือ WebSocket ทั้งหมด Android ยังอาจปิดกระบวนการได้ แอปไม่เปลี่ยนกราฟิกหรือ FPS ภายในเกม" else "Per-view onPause does not guarantee that JavaScript, audio or sockets stop. Android can still terminate the process. Wut does not change a game's graphics or FPS.", fontSize = 11.sp)
+        Text(if (th) "onPause ไม่รับประกันว่าจะหยุด JavaScript เสียง หรือ WebSocket ทั้งหมด Android ยังอาจปิดกระบวนการได้ เว็บเป็นผู้กำหนดการวาดภาพและ FPS" else "Per-view onPause does not guarantee that JavaScript, audio or sockets stop. Android can still terminate the process. The site controls its own graphics and FPS.", fontSize = 11.sp)
         HorizontalDivider(Modifier.padding(vertical = 12.dp))
         Text(if (th) "เหตุการณ์ Renderer" else "Renderer events", fontWeight = FontWeight.SemiBold)
         if (engine.rendererEvents.isEmpty()) Text(if (th) "ยังไม่พบเหตุการณ์ในรอบการเปิดนี้" else "No events observed in this app session.", fontSize = 12.sp)
@@ -929,7 +1007,7 @@ private fun resourceReason(reason: String, th: Boolean): String {
             }
         }
         MenuRow(Icons.Default.OpenInNew,t("Open release page","เปิดหน้า Release")){activity.openExternal("https://github.com/thanawutmalirum29-creator/Wut-Browser/releases")}
-        Text(t("Keyboard: Ctrl+Tab / Ctrl+Shift+Tab switch · Ctrl+T new · Ctrl+W close · F11 Gaming mode. Swipe the small bottom handle in Gaming mode to switch tabs; drag W to move it.","คีย์บอร์ด: Ctrl+Tab / Ctrl+Shift+Tab สลับแท็บ · Ctrl+T เพิ่ม · Ctrl+W ปิด · F11 โหมดเกม ปัดแถบเล็กด้านล่างในโหมดเกมเพื่อสลับแท็บ และลากปุ่ม W เพื่อย้าย"),fontSize=11.sp)
+        Text(t("Keyboard: Ctrl+Tab / Ctrl+Shift+Tab switch · Ctrl+T new · Ctrl+W close · F11 Gaming mode. Swipe the bottom handle in plain mode. In floating mode, tap the number for the next tab, drag to move or hold to exit.","คีย์บอร์ด: Ctrl+Tab / Ctrl+Shift+Tab สลับแท็บ · Ctrl+T เพิ่ม · Ctrl+W ปิด · F11 โหมดเกม ปัดแถบล่างในโหมดปกติ ในโหมดลอยแตะเลขเพื่อสลับแท็บ ลากเพื่อย้าย หรือกดค้างเพื่อออก"),fontSize=11.sp)
     }
 }
-@Composable private fun Toggle(title:String,checked:Boolean,onChange:(Boolean)->Unit){Row(Modifier.fillMaxWidth().padding(vertical=6.dp),verticalAlignment=Alignment.CenterVertically){Text(title,Modifier.weight(1f),fontSize=13.sp);Switch(checked,onChange)}}
+@Composable internal fun Toggle(title:String,checked:Boolean,onChange:(Boolean)->Unit){Row(Modifier.fillMaxWidth().padding(vertical=6.dp),verticalAlignment=Alignment.CenterVertically){Text(title,Modifier.weight(1f),fontSize=13.sp);Switch(checked,onChange)}}

@@ -1,6 +1,6 @@
 # Verified merge evidence
 
-The first job in Android/Cloud, Web and Web runtime CI writes a source receipt for the current attempt. PRs run the applicable suites. A change confined to the enumerated pipeline files runs verifier controls and cannot issue product evidence. Dispatch always requests fresh work. The normal path filters keep Web, extensions and prototype checks scoped to their inputs.
+The first job in Android/Cloud, Web and Web runtime CI writes a source receipt for the current attempt. PRs run the applicable suites. Dispatch always requests fresh work. The normal path filters keep Web, extensions and prototype checks scoped to their inputs.
 
 On a main push the verifier resolves the merged PR by the exact merge commit. The Actions API identifies a PR run by its head SHA, while checkout tests a synthetic merge. The verifier checks both repositories, event, workflow, latest attempt, completion before merge, jobs, PR number, both synthetic parents and the **complete** Git tree via GitHub's Git API. It compares runner image, architecture, Chrome, SDK versions for Android, and the pinned workflow, action, dependency, configuration and harness files in the tree. The receipt alone cannot skip tests.
 
@@ -8,7 +8,23 @@ Artifacts are fetched by immutable ID, checked against GitHub's SHA-256, and unp
 
 The main CI run remains the release trigger. The release environment and reviewed version/channel marker remain mandatory. Release revalidates the source run and waits for affected Web checks before signing. It runs release lint, signing, the production installation over the pinned baseline, package checks and digest verification. No PR binary is promoted to a production APK. Release fails closed if evidence changes after CI.
 
-Run offline controls with `python3 -m unittest discover -s scripts -p test_merge_evidence.py` and lint the workflows with actionlint. A first live reuse requires a PR with the new receipts. Historical runs without receipts cannot qualify.
+Run offline controls with `python3 -m unittest discover -s scripts -p 'test_*.py'` and lint the workflows with actionlint. A first live reuse requires a PR with the new receipts. Historical runs without receipts cannot qualify.
+
+## PR scheduling in 0.1.8
+
+Read `source.json` in each source artifact. Schema 2 identifies the operating system, runner image and architecture, available tools, component inputs and each required suite. Git object IDs include lockfiles, build configuration, source, tests and workflow revisions. The planner combines the dependency graph for Gradle, Vite, Docker and Desktop packaging with cross-component imports read from tracked source. Unknown root inputs invalidate all groups. The Android APK and test APK stay together for API 35, API 37 and the optional eight-way comparison. Windows and Linux plan separately. The Cloud stream matrix and Cloud Host now make independent decisions. Direct Host, keyboard, shared receiver, network and rendering dependencies feed their consumers.
+
+| Decision | Meaning |
+| --- | --- |
+| Run | Inputs changed, evidence failed validation or the bounded wait ended. Run that group. |
+| Not Affected | The dependency fingerprint matches. This alone cannot satisfy a check. |
+| Await Existing | An earlier run of this PR is testing matching content. Wait only toward smaller run IDs, with backoff and a deadline. |
+| Reuse | Bind the original successful jobs to the base and synthetic merge, environment, test inventory and verified artifact digests. Recheck the raw files at aggregation. |
+| Cancel Superseded | Every group of an older run has changed. Only a separate job may request cancellation after rechecking the current PR and both runs. |
+
+The planner checks recent previous heads and ongoing work within the last 30 PR runs. It refuses to fall back past a failed match. Waits are bounded at 7–30 minutes depending on the group. API errors or uncertain inputs require fresh tests. A completed first PR attempt with an unrelated failed job can still supply a successful group. The complete jobs list must show every required job succeeded on the same SHA and attempt, and all failures must belong to other known groups. A failed aggregate, a cancelled run or an unverified job cannot supply results. The original raw files and digests are still required. PR evidence can be incremental. A production release still requires a complete tested tree, fresh main packages and the protected signed upgrade check.
+
+GitHub cancels whole runs. A mixed run with any potentially reusable group stays alive. Cancellation is limited to first attempts in the same repository, PR, branch and CI workflow. The guard checks ancestry and the live head again and never checks out code or executes artifacts. Main pushes, tags, manual runs, unknown jobs, active endurance runs, deployments, signing and publication are outside this policy. Losing permission to cancel leaves the earlier work intact.
 
 ## Wut 0.1.7
 
@@ -38,4 +54,4 @@ On 13 December 2026 the PR checkout `e03f8d896ced2f56ba7494c920c0389892b90fd2` a
 | Web | 49106016241 / 16672562486 | 49109248312 / 16674161705 |
 | Web runtime | 49106016326 / 16672063933 | 49109248307 / 16674391599 |
 
-The verifier needs read access to the pull requests associated with the main commit. A newer PR revision supersedes the previous revision's runs. Main, manual and protected release runs are kept separate. Verification requires every app and core unit test in the reviewed source, including Kotlin backtick names.
+The verifier needs read access to the pull requests associated with the main commit. PR revisions retain compatible earlier work under the policy above. Main, manual and protected release runs are kept separate. Verification requires every app and core unit test in the reviewed source, including Kotlin backtick names.

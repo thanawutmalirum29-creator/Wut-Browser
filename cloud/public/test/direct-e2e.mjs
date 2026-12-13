@@ -1,0 +1,166 @@
+// Two isolated, trusted TLS names on loopback. Exercise the shipped Web worker,
+// independent Chromium profiles, input and snapshots without a gateway.
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { once } from 'node:events'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { createServer } from 'node:https'
+import { connect } from 'node:net'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { createServer as tlsServer } from 'node:tls'
+import { setTimeout as sleep } from 'node:timers/promises'
+import { state } from '../../../desktop/supervisor/state.cjs'
+import { sessions } from '../../../desktop/host/sessions.mjs'
+import { hostState } from '../../../desktop/host/state.mjs'
+import { directServer, pairing } from '../direct.mjs'
+import { engines, frozenBuild, staticOrigin, wait } from '../../../web/tests/local-runtime-support.mjs'
+
+const home = mkdtempSync(join(tmpdir(), 'wut-direct-browser-'))
+const endpoint = 'wut.example.test', player = 'player.example.test'
+const origin = 'https://' + endpoint, playerOrigin = 'https://' + player
+const executablePath = process.env.WUT_CHROMIUM || '/usr/bin/chromium'
+const fixture = 'https://owned-game.example.test/'
+const run = (cmd, ...args) => execFileSync(cmd, args, { cwd: home, stdio: 'ignore' })
+function certificates() {
+  const db = join(home, '.pki/nssdb')
+  mkdirSync(db, { recursive: true })
+  mkdirSync(join(home, '.local/share/pki'), { recursive: true })
+  symlinkSync(db, join(home, '.local/share/pki/nssdb'))
+  run('openssl', 'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1', '-subj',
+    '/CN=Wut test CA', '-keyout', 'root.key', '-out', 'root.crt')
+  run('openssl', 'req', '-new', '-newkey', 'rsa:2048', '-nodes', '-subj', '/CN=' + endpoint,
+    '-keyout', 'host.key', '-out', 'host.csr')
+  writeFileSync(join(home, 'ext'), 'subjectAltName=DNS:' + endpoint + ',DNS:' + player +
+    '\nextendedKeyUsage=serverAuth\nbasicConstraints=CA:FALSE\n')
+  run('openssl', 'x509', '-req', '-days', '1', '-in', 'host.csr', '-CA', 'root.crt', '-CAkey',
+    'root.key', '-CAcreateserial', '-out', 'host.crt', '-extfile', 'ext')
+  run('certutil', '-N', '--empty-password', '-d', 'sql:' + db)
+  run('certutil', '-A', '-d', 'sql:' + db, '-n', 'Wut test root', '-t', 'C,,', '-i', 'root.crt')
+  return { cert: readFileSync(join(home, 'host.crt')), key: readFileSync(join(home, 'host.key')) }
+}
+async function listen(server) {
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  return server.address().port
+}
+
+let app, pool, web, edge, shell, browser, disconnected = false
+try {
+  const directory = join(home, 'machine')
+  const machine = await hostState(directory)
+  const store = state(home)
+  store.set(true)
+  const id = machine.id
+  const pairs = pairing({ state: store, revision: store.intent(), origin, id })
+  const pages = []
+  pool = await sessions({ directory, store: machine, executablePath, capacity: 2,
+    async onPage(page) {
+      pages.push(page)
+      await page.route(fixture + '**', route => route.fulfill({ contentType: 'text/html', body:
+        `<!doctype html><style>body { margin:0; background:#123 } input { caret-color:transparent }</style>
+        <input autofocus><canvas width="640" height="300"></canvas><script>
+        window.instance=crypto.randomUUID(); window.edits=0; window.taps=0
+        document.querySelector('input').oninput=()=>window.edits++
+        document.querySelector('canvas').onclick=()=>{ window.taps++; document.body.style.background='#cc3300' }
+        </script>` }))
+    } })
+  let proofs = 0, frames = 0, duplicates = 0
+  app = directServer({ origin, id, pairs, playerOrigins: [playerOrigin], report() {},
+    metrics: () => ({ capacity: 2, sessions: pool.count, name: 'Test cloud' }),
+    pool: { async execute(cmd) {
+      const result = await pool.execute(cmd)
+      if (cmd.op === 'frame' && !cmd.metadataOnly) {
+        frames++
+        if (!result.data && cmd.known === result.hash) duplicates++
+      }
+      return result
+    } } })
+  const credentials = certificates()
+  edge = createServer(credentials)
+  for (const event of ['request', 'upgrade']) edge.on(event, (req, ...args) => {
+    if (disconnected) return req.socket.destroy()
+    if (event === 'upgrade') proofs++
+    req.headers['x-forwarded-for'] = req.socket.remoteAddress
+    req.headers['x-forwarded-proto'] = 'https'
+    app.emit(event, req, ...args)
+  })
+  const port = await listen(edge)
+  const dist = await frozenBuild(resolve(import.meta.dirname, '../../../web/dist'), join(home, 'dist'))
+  web = await staticOrigin(dist)
+  shell = tlsServer(credentials, socket => {
+    const dest = connect(Number(new URL(web.origin).port), '127.0.0.1')
+    const close = () => { dest.destroy(); socket.destroy() }
+    for (const stream of [dest, socket]) stream.on('error', close).on('close', close)
+    socket.pipe(dest).pipe(socket)
+  })
+  const shellPort = await listen(shell)
+  browser = await engines.chromium.launch({ chromiumSandbox: true, executablePath,
+    env: { HOME: home, PATH: process.env.PATH, LANG: 'en_US.UTF-8' },
+    args: [`--host-resolver-rules=MAP ${endpoint}:443 127.0.0.1:${port}, MAP ${player}:443 127.0.0.1:${shellPort}`] })
+  const page = await browser.newPage({ viewport: { width: 1280, height: 850 } })
+  page.setDefaultTimeout(18000)
+  await page.goto(playerOrigin)
+  await page.click('#cloud-play summary')
+  const code = pairs.issue()
+  // No Playwright tracing and no code in locator action logs.
+  await page.locator('#direct-code').evaluate((field, value) => { field.value = value }, code)
+  await page.click('#direct-connect')
+  await page.waitForFunction(() => document.querySelector('#direct-status').textContent === 'Test cloud')
+  assert.equal(await page.inputValue('#direct-code'), '')
+  assert.equal(await page.inputValue('#compute-source'), id)
+  assert.equal(pairs.devices().length, 1)
+  assert.ok(proofs >= 2)
+  await page.reload()
+  await page.waitForSelector('#compute-source option[data-device]', { state: 'attached' })
+  assert.equal(await page.locator('#compute-source option[data-device]').getAttribute('value'), id)
+  async function open(target, count) {
+    if (count > 1) await page.click('#new-tab')
+    await page.selectOption('#compute-source', target)
+    await page.fill('#address', fixture)
+    await page.click('#address-form button[type=submit]')
+    await page.waitForFunction(n => [...document.querySelectorAll('.pane iframe')].filter(f =>
+      f.contentWindow.wutTab?.info().status === 'Online' && f.contentDocument.querySelector('img').naturalHeight === 360
+    ).length === n, count)
+    assert.equal(pages.length, count)
+    return page.frames().filter(f => f.url().startsWith(playerOrigin + '/network/'))[count - 1]
+  }
+  const first = await open('auto', 1)
+  const game = pages[0]
+  const original = await game.evaluate(() => { localStorage.marker = 'one'; return window.instance })
+  await wait(() => duplicates > 0, 'unchanged Direct frame suppressed')
+  const before = await first.locator('img').getAttribute('src')
+  await first.locator('img').click()
+  await wait(() => game.evaluate(() => window.taps === 1), 'game pointer delivered once')
+  await wait(async () => await first.locator('img').getAttribute('src') !== before, 'changed game frame')
+  await game.locator('input').focus()
+  await first.click('#keys')
+  assert.equal(await first.evaluate(() => WutKeyboard.target.send({ op: 'insert', text: 'ไทย A9!' })), true)
+  await first.evaluate(() => WutKeyboard.hide())
+  const prior = proofs
+  disconnected = true
+  await wait(() => first.evaluate(() => wutTab.info().status !== 'Online'), 'Direct disconnect detected')
+  disconnected = false
+  await wait(() => first.evaluate(() => wutTab.info().status === 'Online'), 'Direct reconnected')
+  assert.ok(proofs > prior)
+  assert.deepEqual(await game.evaluate(() => [window.instance, window.edits, window.taps,
+    document.querySelector('input').value]), [original, 1, 1, 'ไทย A9!'])
+  await open(id, 2)
+  assert.deepEqual(await pages[1].evaluate(() => [localStorage.marker, document.querySelector('input').value]), [undefined, ''])
+  pairs.revoke(pairs.devices()[0].device)
+  await wait(() => pages.every(p => p.isClosed()), 'revoke closes both hosted profiles')
+  assert.equal(pairs.devices().length, 0)
+  const total = frames
+  await sleep(1100)
+  assert.equal(frames, total)
+  console.log('Direct HTTPS/WSS loopback passed: Web pairing, reload, Auto, game frames, input, recovery, profiles and revocation')
+} finally {
+  await browser?.close()
+  shell?.close()
+  await web?.stop()
+  edge?.close()
+  edge?.closeAllConnections()
+  app?.shutdown()
+  await pool?.stop()
+  rmSync(home, { recursive: true, force: true, maxRetries: 5 })
+}

@@ -61,9 +61,10 @@ function controlLane(s) {
         if (closed || !result?.ok) { item.resolve(false); continue }
         s.ack = Math.round(performance.now() - item.at)
         if (typeof result.focus === 'string' && active === s && item.focus === s.focus && !s.ended) {
-          if (result.focus) openKeyboard(s, result.focus)
+          if (result.focus) openKeyboard(s, result.focus, result.caret, item.command.op === 'game')
           else if (WutKeyboard.target?.session === s) WutKeyboard.hide()
         }
+        item.ack?.(result.caret)
         item.resolve(item.command.op === 'copy' ? result.text : true)
       }
       if (!closed && !s.ended) {
@@ -74,7 +75,7 @@ function controlLane(s) {
     sending = false
     if (closed && !s.ended) stop(s, t('Input session ended. Check the host.', 'เซสชันรับคำสั่งสิ้นสุดแล้ว ตรวจเครื่องปลายทาง'))
   }
-  function send(command) {
+  function send(command, ack) {
     if (closed || s.ended || command.text?.length > 32768) return Promise.resolve(false)
     // Coalesce only superseded pointer positions, never edits, down or up.
     if (command.type === 'move' && queue[queue.length - 1]?.command.type === 'move') {
@@ -82,19 +83,19 @@ function controlLane(s) {
       return Promise.resolve(true)
     }
     return new Promise(resolve => {
-      queue.push({ command, resolve, at: performance.now(), focus: s.focus })
+      queue.push({ command, resolve, at: performance.now(), focus: s.focus, ack })
       drain()
     })
   }
   return { send, close }
 }
 
-function openKeyboard(s, kind = 'text') {
+function openKeyboard(s, kind = 'text', caret, tapped = false) {
   if (!s?.control || s !== active || s.ended || document.hidden) return
-  if (WutKeyboard.target?.session === s && WutKeyboard.target.kind === kind) return
+  if (!tapped && WutKeyboard.target?.session === s && WutKeyboard.target.kind === kind) return
   const live = () => s === active && !s.ended && sessions.has(s)
-  WutKeyboard.open({ session: s, runtime: s.runtime, kind, live,
-    send: command => live() ? s.control.send(command) : false })
+  WutKeyboard.open({ session: s, runtime: s.runtime, kind, live, caret,
+    send: (command, ack) => live() ? s.control.send(command, ack) : false })
 }
 
 async function startSnapshot(s, key, options) {

@@ -172,6 +172,7 @@ internal fun CloudPlay(activity: MainActivity, th: Boolean, ready: Boolean, clos
 // Only the packaged player can enable the connection, and only from its
 // explicit system-keyboard button. Old WebViews still get inputmode=none.
 internal class ReceiverView(context: Context) : WebView(context) {
+    var deckPixels by mutableIntStateOf(0)
     private val scopedMessages = WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
     private var manual = false
     override fun onCreateInputConnection(outAttrs: EditorInfo) =
@@ -181,10 +182,20 @@ internal class ReceiverView(context: Context) : WebView(context) {
     fun setPaneVisible(value: Boolean, force: Boolean = false) {
         if (!force && paneVisible == value) return
         paneVisible = value
+        if (!value) deckPixels = 0
         evaluateJavascript("window.wutTab?.visible?.($value)", null)
+        if (value) applyFloatingMode()
     }
 
-    fun receiverReady() = setPaneVisible(paneVisible, force = true)
+    private var floating = false
+    fun setFloatingTabs(value: Boolean) {
+        floating = value
+        if (isAttachedToWindow) applyFloatingMode()
+    }
+    private fun applyFloatingMode() = evaluateJavascript("document.documentElement.classList.toggle('wut-floating', $floating)", null)
+    fun receiverReady() {
+        setPaneVisible(paneVisible, force = true)
+    }
 
     fun systemInput(show: Boolean) {
         manual = show && isShown && hasWindowFocus()
@@ -257,6 +268,14 @@ internal fun ReceiverView.installReceiverInput() {
     // No addJavascriptInterface. Only the packaged main frame can ask for
     // plain text via this origin-scoped port. Never installed on websites.
     if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+        WebViewCompat.addWebMessageListener(this, "WutDeck", setOf("https://$PLAYER_HOST")) {
+            view, message, source, mainFrame, _ ->
+            if (mainFrame && source.host == PLAYER_HOST && view.isShown) {
+                message.data?.toIntOrNull()?.takeIf { it >= 0 }?.let { css ->
+                    deckPixels = (css * resources.displayMetrics.density).toInt().coerceIn(0, view.height)
+                }
+            }
+        }
         WebViewCompat.addWebMessageListener(this, "WutIme", setOf("https://$PLAYER_HOST")) {
             _, message, source, mainFrame, _ ->
             if (mainFrame && source.host == PLAYER_HOST) systemInput(message.data == "show")

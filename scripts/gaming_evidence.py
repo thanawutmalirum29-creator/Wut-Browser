@@ -126,7 +126,7 @@ def context(evidence, lane):
         require(read(preserved) == metrics, "Gaming/Adaptive input differs from the preserved full-suite metrics")
     # Bind the evidence to the caller's lane. A shadow full suite is only one
     # phase and cannot stand in for the four-phase canonical release run.
-    require(lane in ("canonical", "full-suite", "api35-regression"), "Unexpected Gaming/Adaptive lane")
+    require(lane in ("canonical", "full-suite", "controls", "api35-regression"), "Unexpected Gaming/Adaptive lane")
     regression = lane == "api35-regression"
     filename = "regression.json" if regression else "device-run.json"
     other = "device-run.json" if regression else "regression.json"
@@ -633,9 +633,9 @@ def validate_adaptive(evidence: Path, actual: dict, *, lane: str):
     fullscreen = metrics["fullscreen_modes"]
     system = system_fullscreen_notices(evidence, fullscreen.get("systemFullscreenNotices"), "adaptive")
     require(fullscreen.get("method") == "fullscreenWithTabsSwitchesLiveDocumentsAndPlainModeHidesControls"
-            and fullscreen.get("modesObserved") == ["WITH_TABS", "PLAIN"]
+            and fullscreen.get("modesObserved") == ["WITH_TABS", "PLAIN", "FLOATING"]
             and fullscreen.get("multiProfileSupported") is True and fullscreen.get("uiAutomatorIdleTimeoutMs") == 1000,
-            "Missing actual two-mode fullscreen observation")
+            "Missing actual three-mode fullscreen observation")
     records = fullscreen.get("records")
     require(isinstance(records, list) and len(records) == 2 and all(isinstance(row, dict) for row in records),
             "Fullscreen must preserve two recorded live documents")
@@ -643,6 +643,10 @@ def validate_adaptive(evidence: Path, actual: dict, *, lane: str):
             and fullscreen.get("selectedFromStrip") == "adaptive-fixture"
             and fullscreen["selectedFromStrip"] in {row["tabId"] for row in records},
             "Fullscreen strip did not select the recorded original tab")
+    first, second = (row["tabId"] for row in records)
+    require(fullscreen.get("dragPreservedSelection") is True and first == fullscreen["selectedFromStrip"]
+            and fullscreen.get("floatingSelection") == [first, second, first],
+            "Missing drag or wraparound evidence for the floating switcher")
     for row in records:
         require(row.get("profileId") == row.get("nativeProfileId") == "Default"
                 and nonempty(row.get("documentIdBefore")) and row["documentIdBefore"] == row.get("documentIdAfter")
@@ -656,15 +660,19 @@ def validate_adaptive(evidence: Path, actual: dict, *, lane: str):
                 and type(row.get("attempt")) is int and 1 <= row["attempt"] < 5,
                 "Adaptive fullscreen retry exceeded the successful source contract")
     captured = fullscreen.get("captures")
-    require(isinstance(captured, dict) and set(captured) == {"withTabs", "plain"}, "Missing Adaptive fullscreen capture manifests")
-    exact_capture_files(evidence / "adaptive-fullscreen", ("with-tabs", "plain"))
+    require(isinstance(captured, dict) and set(captured) == {"withTabs", "plain", "floating"}, "Missing Adaptive fullscreen capture manifests")
+    exact_capture_files(evidence / "adaptive-fullscreen", ("with-tabs", "plain", "floating"))
     roots, digests = {}, {}
-    for key, suffix in (("withTabs", "with-tabs"), ("plain", "plain")):
+    for key, suffix in (("withTabs", "with-tabs"), ("plain", "plain"), ("floating", "floating")):
         roots[key], hashes = capture_pair(evidence, f"adaptive-fullscreen-{suffix}", captured[key], f"Adaptive/{key}")
         digests.update(hashes)
     labels(roots["withTabs"], ("First", "New tab", "Exit full screen"), "Adaptive fullscreen tab strip")
     labels(roots["plain"], ("W",), "Adaptive plain fullscreen")
     require(not has_label(roots["plain"], "New tab", enabled=False), "Adaptive plain fullscreen still exposes a tab strip")
+    require(not has_label(roots["plain"], "Next tab", enabled=False), "Plain mode exposes floating switcher")
+    switch = [n for n in nodes(roots["floating"]) if n.get("content-desc") == "Next tab"]
+    require(len(switch) == 1 and switch[0].get("clickable") == "true" and switch[0].get("enabled") == "true",
+            "Missing actionable floating switcher after physical drag")
     lazy = metrics["lazy_admission"]
     profiles = lazy.get("independentMetadataProfiles")
     require(lazy.get("sessionMode") == "independent" and lazy.get("metadataTabs") == 8
@@ -682,7 +690,7 @@ def validate_adaptive(evidence: Path, actual: dict, *, lane: str):
             and settings.get("scope") == "Encrypted storage and Activity recreation; separate host script covers process stop and relaunch",
             "Fullscreen setting and independent mapping were not saved and restored with the required scope")
     return {"status": "passed", **provider, "actualRequiredTests": len(ADAPTIVE_CASES),
-            "fullscreen": {"status": "passed", "modes": ["WITH_TABS", "PLAIN"], "liveDocumentsPreserved": 2,
+            "fullscreen": {"status": "passed", "modes": ["WITH_TABS", "PLAIN", "FLOATING"], "liveDocumentsPreserved": 2,
                            "selectedFromStrip": fullscreen["selectedFromStrip"],
                            "systemFullscreenNotices": system},
             "lazyAdmission": {"status": "passed", "independentMetadataProfiles": profiles,

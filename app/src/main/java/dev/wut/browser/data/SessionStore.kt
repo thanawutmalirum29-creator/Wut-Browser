@@ -229,6 +229,24 @@ class SessionStore(context: Context) {
         require(id.matches(Regex("[A-Za-z0-9_-]{1,120}"))) { "Invalid tab identifier" }
         return File(directory, "tab-$id.bin")
     }
+    // Direct machine capabilities are separate from exportable tab metadata.
+    private fun readHosts(): JSONArray {
+        val file = File(directory, "direct-hosts.bin")
+        return if (exists(file)) JSONArray(String(readEncrypted(file))) else JSONArray()
+    }
+    internal fun directHosts(): JSONArray = worker.call { readHosts() }
+    internal fun updateDirectHosts(id: String, grant: JSONObject?) = worker.call {
+        val rows = readHosts()
+        val next = JSONArray()
+        for (i in 0 until rows.length()) {
+            val host = rows.getJSONObject(i)
+            if (host.getString("id") != id) next.put(host)
+        }
+        if (grant != null) next.put(grant)
+        require(next.length() <= 16)
+        writeEncrypted(File(directory, "direct-hosts.bin"), next.toString().toByteArray())
+    }
+
     private fun key(): SecretKey = synchronized(keyLock) {
         cachedKey?.let { return@synchronized it }
         val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
@@ -276,6 +294,27 @@ class SessionStore(context: Context) {
         return CloudTarget(cloud.get("id") as String, cloud.get("name") as String)
     }
 
+    private fun encodeQuality(q: LocalQuality) = JSONObject().apply {
+        put("preset", q.preset.name); put("height", q.height); put("fps", q.fps)
+        put("reduceEffects", q.reduceEffects); put("saveData", q.saveData)
+        put("reduceBackground", q.reduceBackground); put("muteBackground", q.muteBackground)
+    }
+
+    private fun decodeQuality(json: JSONObject?): LocalQuality? = json?.let {
+        // Ignore an invalid optional preference without discarding session or profile data.
+        runCatching {
+            LocalQuality(LocalPreset.valueOf(it.getString("preset")), it.get("height") as Int, it.get("fps") as Int,
+                it.get("reduceEffects") as Boolean, it.get("saveData") as Boolean,
+                it.get("reduceBackground") as Boolean, it.get("muteBackground") as Boolean)
+        }.getOrNull()
+    }
+
+    private fun decodeSites(json: JSONObject?): Map<String, LocalQuality> = buildMap {
+        json?.keys()?.asSequence()?.forEach { origin ->
+            if (UrlPolicy.origin(origin) == origin) decodeQuality(json.optJSONObject(origin))?.let { put(origin, it) }
+        }
+    }
+
     private fun encodeSnapshot(snapshot: BrowserSnapshot): JSONObject = JSONObject().apply {
         require(snapshot.profileOperations.distinctBy { it.profileId }.size == snapshot.profileOperations.size)
         require(snapshot.profileOperations.distinctBy { it.token }.size == snapshot.profileOperations.size)
@@ -298,12 +337,16 @@ class SessionStore(context: Context) {
             put("userTitle", tab.userTitle ?: JSONObject.NULL)
             put("openerTabId", tab.openerTabId ?: JSONObject.NULL)
             tab.cloud?.let { put("cloud", encodeCloud(it)) }
+            if (tab.cloud == null) tab.localOverride?.let { put("localQuality", encodeQuality(it)) }
         }) } })
         put("profiles", JSONArray().apply { snapshot.profiles.forEach { profile -> put(JSONObject().apply {
             put("id", profile.id); put("name", profile.name); put("colorArgb", profile.colorArgb)
             put("lastUrl", profile.lastUrl); put("lastTitle", profile.lastTitle)
             put("lastUserTitle", profile.lastUserTitle ?: JSONObject.NULL)
             profile.cloud?.let { put("cloud", encodeCloud(it)) }
+            if (profile.cloud == null && profile.siteQuality.isNotEmpty()) put("siteQuality", JSONObject().apply {
+                profile.siteQuality.forEach { (origin, quality) -> put(origin, encodeQuality(quality)) }
+            })
         }) } })
         put("profileOperations", JSONArray().apply { snapshot.profileOperations.forEach { operation -> put(JSONObject().apply {
             put("profileId", operation.profileId); put("profileName", operation.profileName)
@@ -317,6 +360,7 @@ class SessionStore(context: Context) {
         put("settings", JSONObject().apply {
             put("theme", snapshot.settings.theme); put("language", snapshot.settings.language)
             put("performanceMode", snapshot.settings.performanceMode.name)
+            put("localDefault", encodeQuality(snapshot.settings.localDefault))
             put("keepScreenOn", snapshot.settings.keepScreenOn); put("orientation", snapshot.settings.orientation)
             put("protectTabs", snapshot.settings.protectTabs); put("thirdPartyCookies", snapshot.settings.thirdPartyCookies)
             put("customResidentCap", snapshot.settings.customResidentCap.coerceIn(1, 16))
@@ -360,6 +404,7 @@ class SessionStore(context: Context) {
             require(validIdentifier(id)) { "Invalid profile identifier" }
             BrowserProfile(id, it.getString("name"), it.optLong("colorArgb", 0xFF8576FF),
                 cloud = decodeCloud(it),
+                siteQuality = if (it.has("cloud")) emptyMap() else decodeSites(it.optJSONObject("siteQuality")),
                 lastUrl = optionalString(it, "lastUrl")?.let(UrlPolicy::normalize) ?: WOLVESVILLE_URL,
                 lastTitle = optionalString(it, "lastTitle")?.take(160) ?: "Wolvesville",
                 lastUserTitle = optionalString(it, "lastUserTitle")?.trim()?.take(160)?.takeIf(String::isNotEmpty))
@@ -384,6 +429,7 @@ class SessionStore(context: Context) {
             // the last such tab would silently turn restoration into a fresh-session bootstrap.
             if (!UrlPolicy.isAllowedNavigation(url) && !(url == "about:blank" && opener != null)) null
             else BrowserTab(id = id, url = url, title = it.optString("title", "Tab"), profileId = profile, cloud = target,
+                localOverride = if (target == null) decodeQuality(it.optJSONObject("localQuality")) else null,
                 pinned = it.optBoolean("pinned"), keepAlive = it.optBoolean("keepAlive"), muted = it.optBoolean("muted"),
                 lastSelectedAt = it.optLong("lastSelectedAt", 0), state = TabLifecycle.Unloaded,
                 isGame = it.optBoolean("isGame", isKnownGameUrl(url)), openerTabId = opener,
@@ -433,6 +479,7 @@ class SessionStore(context: Context) {
             settings = BrowserSettings(
                 theme = settings.optString("theme", "dark").takeIf { it in setOf("dark", "light", "system") } ?: "dark",
                 language = settings.optString("language", "th").takeIf { it in setOf("th", "en", "system") } ?: "th",
+                localDefault = decodeQuality(settings.optJSONObject("localDefault")) ?: LocalQuality(),
                 performanceMode = mode, keepScreenOn = settings.optBoolean("keepScreenOn"),
                 orientation = settings.optString("orientation", "auto").takeIf { it in setOf("auto", "portrait", "landscape") } ?: "auto",
                 protectTabs = settings.optBoolean("protectTabs", true), thirdPartyCookies = settings.optBoolean("thirdPartyCookies"),

@@ -1,5 +1,6 @@
 import { validateUrl } from './model';
 import type { CopyKey } from './i18n';
+import type { QualityBridge } from './desktop-quality';
 
 interface LocalTab {
   id: string; url: string; title: string; profileId: string; launcherId: string;
@@ -9,17 +10,20 @@ type Control = Record<string, unknown>;
 type HostState = { enabled: boolean; status: string; reason?: string };
 type Update = { available: boolean; verified: boolean; version: string; url?: string; reason?: string };
 interface Desktop {
+  quality: QualityBridge;
   load(): Promise<LocalTab[]>;
   saveCloudTabs(rows: CloudTab[]): Promise<boolean>;
   loadCloudTabs(): Promise<CloudTab[]>;
   create(id: string, url: string, launcherId: string): Promise<LocalTab>;
-  bounds(id: string, bounds: { x: number; y: number; width: number; height: number } | null): Promise<void>;
+  bounds(id: string, bounds: { x: number; y: number; width: number; height: number; clip?: number } | null): Promise<void>;
   navigate(id: string, url: string): Promise<void>;
   back(id: string): Promise<void>;
   forward(id: string): Promise<void>;
   reload(id: string): Promise<void>;
   close(id: string): Promise<void>;
-  control(id: string, command: Control): Promise<{ ok: boolean; text?: string }>;
+  control(id: string, command: Control): Promise<{ ok: boolean; text?: string; preview?: unknown }>;
+  floating(box: { x: number; y: number; index: number } | null): Promise<void>;
+  onGesture(callback: (type: string, x: number, y: number) => void): void;
   onState(callback: (state: LocalTab) => void): void;
   onKeyboard(callback: (id: string, kind: string) => void): void;
   setHost(enabled: boolean): Promise<HostState>;
@@ -40,10 +44,11 @@ interface Receiver {
 }
 declare global {
   interface Window {
+    WutDirect(op: string, value: unknown, script: string): Promise<unknown>;
     wutDesktop?: Desktop;
     wutTab?: Receiver;
     WutKeyboard: {
-      open(target: { kind: string; live(): boolean; send(command: Control): Promise<boolean | string> }): void;
+      open(target: { kind: string; live(): boolean; read?(): Promise<unknown>; send(command: Control): Promise<boolean | string> }): void;
       hide(): void;
     };
   }
@@ -55,7 +60,7 @@ const validHost = (value: unknown): value is string =>
   typeof value === 'string' && (value === 'auto' || /^[a-f0-9]{64}$/.test(value));
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 
-type Host = { id: string; name: string; cores?: number; sessions?: number; ping?: number;
+type Host = { id: string; name: string; device?: string; cores?: number; sessions?: number; ping?: number;
   freeMiB?: number; totalMiB?: number; status?: string; gpu?: string; capacity?: number; cpuPercent?: number };
 interface CloudTab { id: string; target: string; launcherId: string; url: string }
 type Address = 'back' | 'forward' | 'reload' | 'keyboard';
@@ -105,6 +110,9 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
   const native = new Map<string, HTMLElement>();
   const cloud = new Map<string, CloudTab>();
   let refreshing = false;
+  let refreshAgain = false;
+  let paired: Host[] = [];
+  const direct = (op: string, value?: string) => window.WutDirect(op, value, network + 'direct-worker.js');
   let origins: string[] | undefined;
   let discovery: CopyKey = 'findingHosts';
   let available = 0;
@@ -120,6 +128,25 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
     if (!supportsLocal) picker.querySelector<HTMLOptionElement>('[value=local]')!.disabled = true;
     if (desktop) picker.querySelector<HTMLOptionElement>('[value=external]')?.remove();
     else if (!supportsLocal) picker.value = 'external';
+    const connect = get<HTMLButtonElement>('#direct-connect');
+    connect.onclick = async () => {
+      const field = get<HTMLInputElement>('#direct-code');
+      const code = field.value.trim();
+      field.value = '';
+      window.WutKeyboard.hide();
+      connect.disabled = true;
+      const status = get('#direct-status');
+      status.textContent = hooks.text('findingHosts');
+      try {
+        const host = await direct('pair', code) as Host;
+        paired = [...paired.filter(h => h.id !== host.id), host];
+        display(paired.filter(h => h.status === 'Online'));
+        picker.value = host.id;
+        status.textContent = host.name;
+        void refresh();
+      } catch { status.textContent = hooks.text('directError'); }
+      finally { connect.disabled = false; }
+    };
     picker.addEventListener('focus', refresh);
     picker.addEventListener('change', () => {
       if (validHost(picker.value)) hooks.toast(hooks.text('hostWarning'));
@@ -131,24 +158,42 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
     void refresh();
     setInterval(() => {
       // Updating a focused <select> would disrupt a keyboard selection.
-      if (!document.hidden && origins?.length !== 0 && (document.activeElement !== picker || !available)) void refresh();
+      if (!document.hidden && (origins?.length !== 0 || paired.length) && (document.activeElement !== picker || !available)) void refresh();
     }, 5000);
   };
   async function refresh() {
-    if (refreshing) return;
+    if (refreshing) { refreshAgain = true; return; }
     if (!navigator.onLine) return display(null);
     refreshing = true;
     try {
       origins ??= await gateways();
-      const hosts = await directory(origins);
-      display(navigator.onLine ? hosts : null);
+      const [hosts, privateRows] = await Promise.all([directory(origins), direct('list').catch(() => [])]);
+      paired = privateRows as Host[];
+      const online = paired.filter(h => h.status === 'Online');
+      const publicRows = (hosts ?? []).filter(h => !paired.some(p => p.id === h.id));
+      display(navigator.onLine && (hosts || paired.length) ? [...online, ...publicRows] : null);
     } catch { display(null); }
-    finally { refreshing = false; }
+    finally { refreshing = false; if (refreshAgain) { refreshAgain = false; void refresh(); } }
   }
   function display(rows: Host[] | null) {
     const hosts = rows ?? [];
     available = hosts.length;
-    discovery = !navigator.onLine ? 'networkOffline' : origins?.length === 0 ? 'gatewayMissing'
+    get('#direct-saved').replaceChildren(...paired.map(h => {
+      const row = document.createElement('div');
+      const remove = document.createElement('button');
+      remove.type = 'button'; remove.className = 'quiet'; remove.textContent = hooks.text('directForget');
+      remove.onclick = async () => {
+        await direct('forget', h.id);
+        get('#direct-status').textContent = '';
+        await refresh();
+      };
+      const label = document.createElement('span');
+      const online = hosts.some(r => r.id === h.id);
+      label.textContent = [h.name.slice(0, 60), h.device, online ? 'Online' : 'Unreachable'].filter(Boolean).join(' · ');
+      row.append(label, remove);
+      return row;
+    }));
+    discovery = !navigator.onLine ? 'networkOffline' : !paired.length && origins?.length === 0 ? 'gatewayMissing'
       : !rows ? 'gatewayOffline' : !available ? 'noHosts'
       : rows.some(h => h.sessions! < h.capacity!) ? 'hostsOnline' : 'hostsBusy';
     showStatus();
@@ -212,10 +257,10 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
       for (const [id, pane] of native) {
         const rect = pane.querySelector('.native-view')!.getBoundingClientRect();
         const x = Math.ceil(Math.max(area.left, rect.left));
-        const y = Math.ceil(Math.max(area.top, rect.top, keyboard?.top === 0 ? keyboard.bottom : 0));
+        const y = Math.ceil(Math.max(area.top, rect.top));
         const width = Math.floor(Math.min(area.right, rect.right) - x);
-        const height = Math.floor(Math.min(area.bottom, rect.bottom, keyboard?.top || innerHeight) - y);
-        const bounds = !covered && width > 0 && height > 0 ? { x, y, width, height } : null;
+        const height = Math.floor(Math.min(area.bottom, rect.bottom) - y);
+        const bounds = !covered && width > 0 && height > 0 ? { x, y, width, height, clip: keyboard?.top } : null;
         const next = JSON.stringify(bounds);
         if (lastBounds.get(id) === next) continue;
         lastBounds.set(id, next);
@@ -239,10 +284,11 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
       else command(pane, 'keyboard', '', kind);
     });
     window.addEventListener('resize', layout);
+    window.addEventListener('wut-keyboard-height', layout);
     document.addEventListener('visibilitychange', layout);
     document.addEventListener('scroll', layout, true);
     new MutationObserver(layout).observe(document.documentElement, {
-      attributes: true, childList: true, subtree: true, attributeFilter: ['hidden', 'open', 'above'],
+      attributes: true, childList: true, subtree: true, attributeFilter: ['hidden', 'open'],
     });
     bindSettings(desktop, hooks);
   }
@@ -313,6 +359,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
       frame.addEventListener('load', () => {
         const win = frame.contentWindow;
         if (!win?.wutTab) { failed(); return; }
+        win.document.documentElement.classList.toggle('wut-floating', document.body.classList.contains('floating-tabs'));
         displayFrames.observe(frame);
         const update = () => {
           const info = win.wutTab?.info();
@@ -322,6 +369,9 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
           state(pane, info.url, info.title, String(info.host || 'Cloud').slice(0, 60));
         };
         win.addEventListener('wut-location', update);
+        win.addEventListener('wut-keyboard-height', () => {
+          if (frame.isConnected && !pane.hidden) window.dispatchEvent(new Event('wut-keyboard-height'));
+        });
         win.addEventListener('wut-alternative', event => {
           const { host, url } = (event as CustomEvent).detail ?? {};
           if (!cloud.has(id) || !validHost(host)) return;
@@ -344,6 +394,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
         window.WutKeyboard.open({
           kind,
           live: () => native.has(id) && !!pane.getClientRects().length,
+          read: async () => (await desktop.control(id, {op:'preview'})).preview,
           send: async cmd => {
             const result = await desktop.control(id, cmd);
             return result.text ?? result.ok;

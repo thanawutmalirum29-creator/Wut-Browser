@@ -1,0 +1,119 @@
+{
+  "build": "f50834e42b69fa376757d6cc",
+  "browser": "151.0.7922.34",
+  "gpuUtilization": null,
+  "notes": "Three 3-second samples per state. Browser tree CPU time, summed Linux process RSS including shared pages, page network bytes. Synthetic local canvas. No physical GPU or energy telemetry.",
+  "viewport": [
+    1280,
+    800,
+    800,
+    960,
+    540,
+    960,
+    540,
+    36,
+    750
+  ],
+  "keyboardEdge": "other",
+  "samples": [
+    {
+      "mode": "hidden",
+      "elapsedMs": 3021.6914409999995,
+      "cpuMs": 1580,
+      "rssKiB": 403500,
+      "bytes": 0,
+      "frames": 178,
+      "fps": 58.90740450358248,
+      "events": 0,
+      "pointerToInputMs": null
+    },
+    {
+      "mode": "keyboard",
+      "elapsedMs": 3031.5093880000004,
+      "cpuMs": 1680.0000000000007,
+      "rssKiB": 409012,
+      "bytes": 0,
+      "frames": 173,
+      "fps": 57.06728162703614,
+      "events": 0,
+      "pointerToInputMs": null
+    },
+    {
+      "mode": "typing",
+      "elapsedMs": 3019.7551519999997,
+      "cpuMs": 1460,
+      "rssKiB": 412092,
+      "bytes": 0,
+      "frames": 173,
+      "fps": 57.289412979532855,
+      "events": 15,
+      "pointerToInputMs": 5.873333333339542
+    },
+    {
+      "mode": "hidden",
+      "elapsedMs": 3014.221453,
+      "cpuMs": 1120.000000000001,
+      "rssKiB": 413052,
+      "bytes": 0,
+      "frames": 178,
+      "fps": 59.0533916553609,
+      "events": 0,
+      "pointerToInputMs": null
+    },
+    {
+      "mode": "keyboard",
+      "elapsedMs": 3015.6055610000003,
+      "cpuMs": 1499.9999999999982,
+      "rssKiB": 413276,
+      "bytes": 0,
+      "frames": 179,
+      "fps": 59.357895579898745,
+      "events": 0,
+      "pointerToInputMs": null
+    },
+    {
+      "mode": "typing",
+      "elapsedMs": 3035.7743160000027,
+      "cpuMs": 1669.9999999999982,
+      "rssKiB": 416616,
+      "bytes": 0,
+      "frames": 177,
+      "fps": 58.304729395437654,
+      "events": 15,
+      "pointerToInputMs": 4.67333333332402
+    },
+    {
+      "mode": "hidden",
+      "elapsedMs": 3023.691537999999,
+      "cpuMs": 1150.0000000000005,
+      "rssKiB": 416756,
+      "bytes": 0,
+      "frames": 172,
+      "fps": 56.884109320809976,
+      "events": 0,
+      "pointerToInputMs": null
+    },
+    {
+      "mode": "keyboard",
+      "elapsedMs": 3035.1320259999993,
+      "cpuMs": 2250.000000000002,
+      "rssKiB": 417276,
+      "bytes": 0,
+      "frames": 139,
+      "fps": 45.79701930897158,
+      "events": 0,
+      "pointerToInputMs": null
+    },
+    {
+      "mode": "typing",
+      "elapsedMs": 3019.5814209999953,
+      "cpuMs": 2000,
+      "rssKiB": 413744,
+      "bytes": 0,
+      "frames": 170,
+      "fps": 56.299193927250045,
+      "events": 15,
+      "pointerToInputMs": 6.166666666651144
+    }
+  ]
+}

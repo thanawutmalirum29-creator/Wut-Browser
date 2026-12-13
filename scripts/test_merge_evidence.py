@@ -161,7 +161,7 @@ class MergeTests(unittest.TestCase):
         from unittest.mock import Mock
         for platform in m.DESKTOP:
             for publish, failed in ((False, False), (True, False), (False, True)):
-                message = "[publish-stable-v0.1.7] release" if publish else "fix"
+                message = "[publish-stable-v0.1.8] release" if publish else "fix"
                 (self.root / "event").write_text(json.dumps({"before": "base", "head_commit": {"message": message}}))
                 env = dict(GITHUB_EVENT_PATH="event", GITHUB_EVENT_NAME="push", GITHUB_SHA="main",
                            GITHUB_REPOSITORY=m.REPO, GITHUB_RUN_ID="5", GITHUB_RUN_ATTEMPT="1",
@@ -170,7 +170,7 @@ class MergeTests(unittest.TestCase):
                 with self.subTest(platform=platform, publish=publish, failed=failed), chdir(self.root), \
                      patch.dict(m.os.environ, env), patch.object(m, "git", return_value="main\ntree"), \
                      patch.object(m, "inputs", return_value={}), patch.object(m, "environment", return_value={"os": platform}), \
-                     patch.object(m, "verify_pr", return_value=(evidence, "tested")), \
+                     patch("impact.record_inputs"), patch.object(m, "verify_pr", return_value=(evidence, "tested")), \
                      patch.object(desktop, "verify_desktop", side_effect=ValueError if failed else None) as validate:
                     Path("output").write_text("")
                     with redirect_stdout(io.StringIO()):

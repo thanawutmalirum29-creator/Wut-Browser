@@ -1,4 +1,40 @@
-# Wut Cloud Host 0.1.7 บน Container
+# Wut Cloud Host 0.1.8 บน Container
+
+## เชื่อมต่อโดยตรงจาก Android หรือ Web Edition
+
+ใช้เครื่อง Linux ที่ได้รับสิทธิ์ มี Docker Engine, Compose v2 และ Python 3.9 ขึ้นไป เปิดใช้ Docker หลังบูตและคง volume ข้อมูลไว้ แตกไฟล์ Cloud ZIP แล้วรันจากโฟลเดอร์หลัก
+
+```sh
+bash cloud/install-direct.sh
+```
+
+เมื่อโฮสต์ตอบการตรวจ HTTPS และ WSS ที่ URL สาธารณะได้แล้ว คำสั่งจะแสดงรหัส `WUT1.` หนึ่งชุด ใช้ได้ครั้งเดียวภายใน 10 นาที บน Android เปิด **แท็บใหม่** หรือบนเว็บเปิด **เล่นบนคลาวด์** วางรหัส กด **เชื่อมต่อ** แล้วเปิดเว็บไซต์ HTTPS ครั้งถัดไปเลือกเครื่องที่บันทึกไว้หรือ **Auto Cloud** ใช้รหัสใหม่สำหรับอุปกรณ์อื่น อย่าบันทึกรหัสลง log สิทธิ์นี้ใช้กับแท็บเท่านั้น เจ้าของเครื่องอาจเห็นข้อมูลที่ป้อนในแท็บ
+
+| สภาพแวดล้อม | วิธีเลือกปลายทางและสิ่งที่ต้องเปิด |
+| --- | --- |
+| AWS EC2 | อ่าน Public IPv4 กับชื่อสาธารณะผ่าน IMDSv2 เท่านั้น ตรวจ DNS และลอง IP หากชื่อใช้ไม่ได้ |
+| Google Compute Engine และ Azure VM | อ่าน External IP ของอินเทอร์เฟซแรกผ่าน metadata ของผู้ให้บริการ |
+| Linux ทั่วไป | ใช้ชื่อเครื่องที่ชี้ไปยัง IPv4 สาธารณะของเครื่อง หรือใช้ IP โดยตรง หากต้องกำหนดเองใช้ `bash cloud/install-direct.sh host.example.org` |
+| RunPod | เมื่อมี `RUNPOD_POD_ID` ใช้ HTTPS proxy ของ Pod ที่พอร์ต HTTP 8080 ต้องรองรับ WSS, Docker และ sandbox ของ Chromium เลือกพอร์ตที่เปิดอยู่ด้วย `WUT_PROXY_PORT` ได้ |
+| HTTPS proxy อื่น | ตั้ง `WUT_PUBLIC_HTTPS_URL` เป็น URL หลักที่ไม่มี path และตั้ง route จาก HTTPS/WSS มาที่ 127.0.0.1 พอร์ต 8080 หรือ `WUT_PROXY_BIND` บนอินเทอร์เฟซส่วนตัว ใช้ Compose 2.24.4 ขึ้นไป จำกัดการเข้าถึง backend ไว้ที่ proxy ที่เชื่อถือได้ ต้องส่ง X-Forwarded-Proto เป็น https |
+
+โหมด DNS และ IPv4 ให้ Caddy ขอและต่ออายุใบรับรอง Let's Encrypt อัตโนมัติ ใช้โปรไฟล์ shortlived สำหรับ IP และคง volume certificates ไว้ เปิด TCP 80 และ 443 ในกฎขาเข้าของเครื่องนี้เมื่อจำเป็น เครื่องต้องเข้าถึง URL ของตัวเองได้ หากใช้ NAT ที่ไม่รองรับให้เลือก HTTPS proxy ที่รองรับ WebSocket ตัวติดตั้งไม่เพิ่ม IP ใหม่ ไม่แก้บัญชีหรือกฎไฟร์วอลล์ของผู้ให้บริการ และไม่ใช้ใบรับรองส่วนตัวแทนใบรับรองที่เชื่อถือได้ ส่วน backend ของโหมด proxy ใช้ HTTP ภายในขอบเขตที่ผู้ให้บริการป้องกัน จึงห้ามเปิดพอร์ตนี้สู่สาธารณะโดยตรง
+
+```sh
+bash cloud/install-direct.sh health
+bash cloud/install-direct.sh code
+bash cloud/install-direct.sh devices
+bash cloud/install-direct.sh revoke <DEVICE_FINGERPRINT>
+bash cloud/install-direct.sh revoke
+bash cloud/install-direct.sh disable
+bash cloud/install-direct.sh enable
+```
+
+แทนที่ `<DEVICE_FINGERPRINT>` ด้วยรหัสอุปกรณ์ 16 หลักจาก `devices` ที่ตรงกับหน้ารายชื่อเครื่อง การเพิกถอนแบบไม่ระบุอุปกรณ์จะยกเลิกทุกเครื่องและรหัสที่ยังไม่ได้ใช้ การกดลืมเครื่องในแอปลบสิทธิ์บนอุปกรณ์นั้น ใช้คำสั่งเพิกถอนที่ Host เมื่อต้องการตัดสิทธิ์ฝั่งเซิร์ฟเวอร์ การติดตั้งซ้ำไม่ยกเลิกคำสั่งหยุดของเจ้าของ ใช้ `enable` แล้วขอรหัสใหม่เมื่อพร้อม
+
+สถานะ `live` ระบุว่า Supervisor ตอบสนอง ภายหลังการติดตั้งอาจแสดง `Unreachable` จนมีอุปกรณ์ที่จับคู่ยืนยันช่องทางทั้งสองและเรียกดูเครื่องหรือใช้แท็บ การขอรหัสเองไม่ทำให้สถานะเป็น Online ทดสอบจากมือถือที่ปิด Wi-Fi โดยเปิดหน้าเกมที่คุณมีสิทธิ์ใช้ ดูภาพที่เปลี่ยนจากการแตะ สลับแท็บ ตัดและต่อเน็ตใหม่ แล้วตรวจว่าเกมเดิมยังอยู่ ปิดสิทธิ์เครื่องนั้นและตรวจว่าเข้าซ้ำไม่ได้ การทดสอบใน CI บน loopback ไม่ยืนยันอินเทอร์เน็ตจริง
+
+## ทางเลือกสำหรับระบบ Gateway เดิม
 
 อิมเมจสำหรับเจ้าของที่ต้องการให้บริการแท็บผ่าน [Public Gateway](../cloud/public/README.md) มี Node.js, Chromium, ฟอนต์ไทย, Runtime, Supervisor และ tini อยู่ในตัว เปิดได้โดยไม่ใช้ Desktop ไม่ต้องเปิดพอร์ตรับจากอินเทอร์เน็ต และไม่ต้องติดตั้ง Agent เพิ่ม การสร้างอิมเมจและการทดสอบในเครื่องไม่เรียก API สร้างเครื่องหรือเปิดบริการที่มีค่าใช้จ่าย
 
@@ -9,7 +45,7 @@
 ใช้คำสั่งจากโฟลเดอร์หลักของซอร์สหรือแพ็กเกจ Cloud ที่มีโครงสร้างเดียวกัน
 
 ```sh
-docker build -f cloud/Dockerfile --target host -t wut-cloud-host:0.1.7 .
+docker build -f cloud/Dockerfile --target host -t wut-cloud-host:0.1.8 .
 docker compose -f cloud/compose.host.yaml run --rm --no-deps host preflight
 ```
 
@@ -19,7 +55,7 @@ docker compose -f cloud/compose.host.yaml run --rm --no-deps host preflight
 
 ```sh
 npm --prefix cloud/public ci --ignore-scripts
-node cloud/deploy/container-smoke.mjs wut-cloud-host:0.1.7
+node cloud/deploy/container-smoke.mjs wut-cloud-host:0.1.8
 ```
 
 การทดสอบใช้ volume ชั่วคราวและไม่เผยแพร่พอร์ต ตรวจการค้นพบเครื่อง, health, การเริ่ม Container ใหม่โดยใช้ Machine ID เดิม, การปิดโดยเจ้าของ, การไม่เปิดซ้ำหลัง restart และการอนุญาตใหม่ ผลนี้ไม่ยืนยันการติดตั้งบนผู้ให้บริการใดหรือการเล่นเกมจริง

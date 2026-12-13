@@ -68,3 +68,45 @@ test('split panes use device-independent pixels, clip oversized bounds and hide 
   applyBounds(view, null, window)
   assert.equal(view.visible, false)
 })
+
+const {change, effective, hints, mediaHint, pressureTracker} = require('../local-quality.cjs')
+test('local quality is isolated by launcher and origin with persistent tab overrides', t => {
+  const saved = store(t)
+  const row = saved.create(randomUUID(), 'https://example.org/game?test=1')
+  const other = saved.create(randomUUID(), 'https://example.org/another')
+  const separate = saved.create(randomUUID(), other.url, randomUUID())
+  const origin = 'https://example.org'
+  const normal = effective(saved.quality, row)
+  const lower = {...normal, preset:'custom', fps:'5', saveData:true}
+  change(saved, row, {origin, scope:'site', value:lower})
+  assert.deepEqual(effective(saved.quality, other), lower)
+  assert.deepEqual(effective(saved.quality, separate), normal)
+  change(saved, other, {origin, scope:'tab', value:normal})
+  const loaded = new TabStore(path.dirname(saved.file))
+  assert.deepEqual(effective(loaded.quality, other), normal)
+  assert.deepEqual(effective(loaded.quality, row), lower)
+  assert.throws(() => change(saved, row, {origin:'https://other.org', scope:'tab', value:lower}))
+  assert.throws(() => change(saved, row, {origin, scope:'tab', value:{...lower, fps:'0'}}))
+  assert.deepEqual(effective(loaded.quality, {...row, url:'https://example.org:444'}), normal)
+  assert.equal(hints({...lower, reduceBackground:true}, false, true).fps, 1)
+  assert.equal(hints({...lower, reduceBackground:true, keepAlive:true}, false, true).fps, 5)
+})
+test('Save-Data affects only opted-in same-origin media reads', () => {
+  const origin = 'https://example.org'
+  const media = {url:origin+'/static.jpg', method:'GET', resourceType:'image', requestHeaders:{Accept:'image/*'}}
+  assert.deepEqual(mediaHint(media, origin, true), {requestHeaders:{Accept:'image/*','Save-Data':'on'}})
+  assert.deepEqual(mediaHint(media, origin, false), {})
+  for (const patch of [{method:'POST'}, {resourceType:'webSocket'}, {resourceType:'xhr'},
+    {resourceType:'script'}, {resourceType:'mainFrame'}, {url:'https://example.org.other.com/static.jpg'}]) {
+    assert.deepEqual(mediaHint({...media, ...patch}, origin, true), {})
+  }
+})
+test('desktop pressure recovery requires sustained fresh measurements', () => {
+  const observe = pressureTracker()
+  assert.equal(observe(.3, 99, false), false)
+  assert.equal(observe(.3, 99, false), true)
+  for (let i = 0; i < 8; ++i) assert.equal(observe(.3, 5, false), true)
+  assert.equal(observe(.3, undefined, false), true)
+  for (let i = 0; i < 8; ++i) assert.equal(observe(.3, 5, false), true)
+  assert.equal(observe(.3, 5, false), false)
+})

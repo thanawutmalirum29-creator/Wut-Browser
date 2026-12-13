@@ -57,6 +57,6 @@ await writeFile(join(dist, 'sw.js'), source.replace(marker, JSON.stringify({ sch
 await rm(join(dist, 'sw-source.js'), { force: true });
 {
   const headers = await readFile(join(root, 'public/_headers'), 'utf8');
-  await writeFile(join(dist, '_headers'), withGateways(headers).replace(/^\/(sw\.js|index\.html|shell-manifest\.json|assets\/\*)$/gm, base + '$1'));
+  await writeFile(join(dist, '_headers'), withGateways(headers).replace(/^\/(network\/direct-worker\.js|sw\.js|index\.html|shell-manifest\.json|assets\/\*)$/gm, base + '$1'));
 }
 console.log(`Offline shell ${build}: ${assets.length} exact local assets; manual activation only.`);

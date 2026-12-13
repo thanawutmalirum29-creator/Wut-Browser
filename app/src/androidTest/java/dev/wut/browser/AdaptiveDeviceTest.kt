@@ -19,6 +19,9 @@ import androidx.test.uiautomator.Configurator
 import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiDevice
 import dev.wut.browser.core.FullscreenMode
+import dev.wut.browser.core.LocalPreset
+import dev.wut.browser.core.LocalQuality
+import dev.wut.browser.core.QualityScope
 import dev.wut.browser.core.PerformanceMode
 import dev.wut.browser.core.PressureLevel
 import dev.wut.browser.core.TEST_URL
@@ -201,7 +204,7 @@ class AdaptiveDeviceTest {
         val captures = JSONObject()
         val systemFullscreenNotices = JSONArray()
         // Only observation is retried. A physical tap is sent once, after its immutable bounds exist.
-        fun bounds(selector: BySelector, description: String): Rect {
+        fun bounds(selector: BySelector, description: String, movedFrom: Rect? = null): Rect {
             var result: Rect? = null
             var staleCount = 0
             var firstStaleAt: Long? = null
@@ -209,12 +212,19 @@ class AdaptiveDeviceTest {
                 firstStaleAt?.let { assertTrue("Stale observation recovery: $description",
                     SystemClock.elapsedRealtime() - it < 5_000) }
                 try {
+                    // The Android accessibility cache can still contain the plain W
+                    // after Compose has drawn the new button at exactly the same bounds.
+                    if ((description == "Next tab" || description == "W") && android.os.Build.VERSION.SDK_INT >= 33) {
+                        InstrumentationRegistry.getInstrumentation().uiAutomation.clearCache()
+                    }
                     val matches = device.findObjects(selector).mapNotNull { node ->
                         val rect = Rect(node.visibleBounds)
-                        rect.takeIf { !it.isEmpty && node.isEnabled }
+                        rect.takeIf { !it.isEmpty && node.isEnabled && (description != "Next tab" || node.isClickable) }
                     }
                     assertTrue("Ambiguous rendered control: $description", matches.size <= 1)
-                    result = matches.singleOrNull()
+                    result = matches.singleOrNull()?.takeIf {
+                        movedFrom == null || kotlin.math.abs(it.centerX() - movedFrom.centerX()) > movedFrom.width() / 2
+                    }
                     result != null
                 } catch (stale: StaleObjectException) {
                     if (firstStaleAt == null) firstStaleAt = SystemClock.elapsedRealtime()
@@ -246,8 +256,30 @@ class AdaptiveDeviceTest {
             text("W")
             assertFalse(device.hasObject(By.pkg(context.packageName).desc("New tab")))
             scenario.onActivity { assertTrue(it.gaming); assertFalse(it.fullscreenTabs) }
+            assertFalse(device.hasObject(By.pkg(context.packageName).desc("Next tab")))
             captures.put("plain", captureUi(device, "adaptive-fullscreen-plain"))
-            scenario.onActivity { it.leaveFullscreen() }
+            // Stay in the same fullscreen window, then exercise the new control
+            // with physical gestures against the original two live documents.
+            scenario.onActivity {
+                it.chooseFullscreen(FullscreenMode.FLOATING)
+                assertTrue(it.gaming && it.floatingTabs && !it.fullscreenTabs)
+            }
+            val start = control("Next tab")
+            val destination = if (start.centerX() < device.displayWidth / 2) device.displayWidth * 3 / 4 else device.displayWidth / 4
+            assertTrue("Drag delivered", device.swipe(start.centerX(), start.centerY(), destination, device.displayHeight / 3, 24))
+            val moved = bounds(By.pkg(context.packageName).desc("Next tab"), "Next tab", start)
+            captures.put("floating", captureUi(device, "adaptive-fullscreen-floating"))
+            assertTrue("Dragging moves the switcher", kotlin.math.abs(moved.centerX() - start.centerX()) > start.width() / 2)
+            assertEquals("Drag must not switch", seed, main { engine.selectedId })
+            tap(moved)
+            waitFor("Floating control selects retained second tab") { main { engine.selectedId == second } }
+            tap(control("Next tab"))
+            waitFor("Floating control wraps to original tab") { main { engine.selectedId == seed } }
+            scenario.onActivity { it.chooseFullscreen(FullscreenMode.PLAIN) }
+            text("W")
+            assertFalse(device.hasObject(By.pkg(context.packageName).desc("Next tab")))
+            tap(text("W"))
+            control("Gaming mode")
             val records = JSONArray()
             before.forEach { (id, document) ->
                 val nativeProfileId = main {
@@ -268,7 +300,9 @@ class AdaptiveDeviceTest {
             record("fullscreen_modes", JSONObject().put("status", "passed")
                 .put("method", "fullscreenWithTabsSwitchesLiveDocumentsAndPlainModeHidesControls")
                 .put("captures", captures).put("records", records).put("selectedFromStrip", seed)
-                .put("modesObserved", JSONArray(listOf("WITH_TABS", "PLAIN")))
+                .put("modesObserved", JSONArray(listOf("WITH_TABS", "PLAIN", "FLOATING")))
+                .put("floatingSelection", JSONArray(listOf(seed, second, seed)))
+                .put("dragPreservedSelection", true)
                 .put("multiProfileSupported", main { engine.multiProfileSupported })
                 .put("systemFullscreenNotices", systemFullscreenNotices)
                 .put("staleObservationRetries", staleObservations).put("uiAutomatorIdleTimeoutMs", 1_000)
@@ -315,11 +349,25 @@ class AdaptiveDeviceTest {
         val expected = main { engine.settings.copy(language = "th", theme = "light",
             performanceMode = PerformanceMode.CUSTOM, customResidentCap = 3,
             reduceBrowserEffects = true, prefer60HzDisplay = true, fullscreenMode = FullscreenMode.WITH_TABS) }
-        main { engine.updateSettings(expected); engine.persistNow() }
+        val originalDocument = js(seed, "window.fixtureInstanceId")
+        val local = LocalQuality(LocalPreset.ULTRA, saveData = true, muteBackground = true)
+        main {
+            engine.updateSettings(expected)
+            engine.updateLocalQuality(seed, QualityScope.SITE, LocalQuality(LocalPreset.BALANCED))
+            engine.updateLocalQuality(seed, QualityScope.TAB, local)
+            engine.persistNow()
+        }
+        waitFor("Owned page uses a reduced backing buffer without navigating") {
+            js(seed, "document.querySelector('canvas').height === 144 && window.fixtureState.limits?.fps === 5") == "true"
+        }
+        assertEquals(originalDocument, js(seed, "window.fixtureInstanceId"))
         assertTrue("Adaptive preference checkpoint completed", SessionStore(context).awaitIdle())
         val stored = SessionStore(context).load()
         assertEquals(expected, stored.settings)
         assertTrue(stored.tabs.first { it.id == seed }.isGame)
+        assertEquals(local, stored.tabs.first { it.id == seed }.localOverride)
+        assertEquals(LocalQuality(LocalPreset.BALANCED),
+            stored.profiles.first { it.id == DEFAULT_PROFILE }.siteQuality["https://appassets.androidplatform.net"])
         assertFalse(stored.tabs.first { it.id == unloaded }.isGame)
         assertEquals("The encrypted snapshot preserves the allocated profile", allocatedProfileId,
             stored.tabs.first { it.id == unloaded }.profileId)
@@ -329,6 +377,15 @@ class AdaptiveDeviceTest {
         waitFor("Recreated session startup completed") { main { engine.sessionReady && engine.networkReady } }
         ready(seed)
         assertEquals(expected, main { engine.settings })
+        waitFor("Recreated local view received its own tab override") {
+            js(seed, "document.querySelector('canvas').height === 144 && window.fixtureState.limits?.saveData") == "true"
+        }
+        main { engine.updateLocalQuality(seed, QualityScope.TAB, null) }
+        waitFor("Site setting applies after clearing tab override") {
+            js(seed, "document.querySelector('canvas').height === 160 && window.fixtureState.limits?.fps === 30") == "true"
+        }
+        main { engine.updateLocalQuality(seed, QualityScope.SITE, null) }
+        waitFor("Original restores native rendering in place") { js(seed, "window.fixtureState.limits?.fps") == "0" }
         assertEquals(1, main { engine.webViewCount })
         assertNull(main { engine.webView(unloaded) })
         assertEquals("Recreation preserves the unloaded tab's exact profile", allocatedProfileId,
@@ -428,6 +485,10 @@ class AdaptiveDeviceTest {
         val root = runCatching { JSONObject(file.readText()) }.getOrDefault(JSONObject())
         value.put("timestampEpochMs", System.currentTimeMillis())
         root.put(name, value)
+        // This class can be the first producer on a fresh controls emulator.
+        root.put("sdk", android.os.Build.VERSION.SDK_INT)
+        root.put("device", android.os.Build.MODEL)
+        root.put("webViewVersion", main { androidx.webkit.WebViewCompat.getCurrentWebViewPackage(context)?.versionName ?: "unavailable" })
         file.writeText(root.toString(2))
     }
 

@@ -165,11 +165,11 @@ function register(origin, store, pool, metrics, status) {
   }
 }
 
-export async function startHost({ directory, report, signal, networkFile, onPage }) {
+export async function startHost({ directory, report, signal, networkFile, onPage, direct }) {
   const network = JSON.parse(await readFile(networkFile ?? new URL('../network.json', import.meta.url), 'utf8'))
-  const origins = [...new Set([network.gateway, network.backup].filter(Boolean))]
+  const origins = direct ? [] : [...new Set([network.gateway, network.backup].filter(Boolean))]
   const executablePath = await findBrowser()
-  if (!origins.length || !executablePath) {
+  if ((!direct && !origins.length) || !executablePath) {
     report('Unreachable', !origins.length ? 'Gateway unavailable' : 'Chromium unavailable')
     return async () => {}
   }
@@ -214,6 +214,18 @@ export async function startHost({ directory, report, signal, networkFile, onPage
     report(live.size ? 'Online' : 'Unreachable')
   }
   const disconnect = origins.map(origin => register(origin, store, pool, metrics, status))
+  if (direct) {
+    const { directServer, pairing } = await import('../public/direct.mjs')
+    const { rm, chmod } = await import('node:fs/promises')
+    const pairs = pairing({ ...direct, id: store.id })
+    const server = directServer({ ...direct, id: store.id, pairs, pool, metrics, report })
+    await rm(direct.socket, { force: true })
+    await new Promise((resolve, reject) => server.once('error', reject).listen(direct.socket, resolve))
+    // Only the host and TLS sidecar have this private socket volume.
+    await chmod(direct.socket, 0o666)
+    report('Unreachable')
+    disconnect.push(() => server.shutdown())
+  }
   let stopping
   function stop({ forget = true } = {}) {
     if (!stopping) {

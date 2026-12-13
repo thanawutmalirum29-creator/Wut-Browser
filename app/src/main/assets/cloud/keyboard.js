@@ -31,7 +31,8 @@
   }
   const styles = [
     ':host{all:initial;position:fixed;z-index:2147483647;left:0;right:0;bottom:0;display:block;color-scheme:light dark;direction:ltr}',
-    ':host([hidden]){display:none!important}:host([above]){top:0;bottom:auto}:host([above]) .info{top:100%;bottom:auto}',
+    ':host([hidden]){display:none!important}',
+    '.preview{box-sizing:border-box;display:block;max-width:800px;margin:0 auto;padding:3px 10px;white-space:pre;overflow:hidden;color:var(--ink);background:var(--key);border-radius:6px;line-height:1.35em;height:1.8em;unicode-bidi:plaintext}.preview mark{background:var(--accent);color:white;border-right:2px solid var(--accent)}.preview.pending{box-shadow:inset 3px 0 var(--accent)}',
     '.deck{--bg:#e6e8f1;--key:#fff;--ink:#1e2031;--tool:#d3d7eb;--accent:#5944bf;--gap:clamp(2px,.7vw,6px);font:500 16px/1.15 system-ui,sans-serif;background:var(--bg);color:var(--ink);box-shadow:0 -3px 16px #080b1d24;padding:5px max(3px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(3px,env(safe-area-inset-left));touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}',
     '@media(prefers-color-scheme:dark){.deck{--bg:#171929;--key:#32364d;--ink:#f4f3ff;--tool:#272a40;--accent:#6c57d5}}',
     '.row{display:flex;gap:var(--gap);margin:0 auto;max-width:800px;height:clamp(32px,7.25vh,55px);height:clamp(32px,7.25dvh,55px)}',
@@ -43,9 +44,9 @@
     '.bar+.row{margin-top:4px}.space{flex:4}.wide{flex:1.45}.info{position:absolute;bottom:100%;left:0;right:0;padding:6px 10px;text-align:center;background:var(--bg);font-size:14px}.info:empty{display:none}',
     '.proxy{position:fixed;bottom:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;padding:0;border:0}.back{position:fixed;right:4px;top:4px;padding:9px 14px;background:#5747c5;color:white;font:600 14px system-ui}',
     '[hidden]{display:none!important}@media(max-height:500px){.row{height:clamp(25px,8dvh,38px)}.deck{--gap:2px;padding-top:2px}button{font-size:17px}svg{height:18px}}',
-    '@media(max-height:210px){.row{height:calc((100dvh - 26px)/7)}.deck{padding-bottom:2px}button,button.tool{font-size:12px}svg{height:min(14px,10dvh)}}'
+    '@media(max-height:290px){.row{height:calc((100dvh - 48px)/7)}.deck{padding-bottom:2px}.preview,button,button.tool{font-size:12px}svg{height:min(14px,10dvh)}}'
   ].join('')
-  let host, root, deck, info, proxy, back, owner, native = false, composing = false
+  let host, root, deck, info, preview, proxy, back, owner, native = false, composing = false
   let lang = /^th/i.test(document.documentElement.lang || navigator.language) ? 'th' : 'en'
   let mode = lang, shift = 0, ctrl = false, alt = false, lastShift = 0
   let repeat, notification, wasSmall = false, baseline = 0
@@ -78,6 +79,10 @@
     info = document.createElement('div')
     info.className = 'info'
     info.setAttribute('role', 'status')
+    preview = document.createElement('div')
+    preview.className = 'preview'
+    preview.setAttribute('role', 'status')
+    preview.setAttribute('aria-live', 'off')
     proxy = document.createElement('textarea')
     proxy.className = 'proxy'
     proxy.dataset.wutProxy = ''
@@ -118,6 +123,7 @@
     }
     root.append(deck, proxy, back)
     document.documentElement.append(host)
+    new ResizeObserver(place).observe(host)
     deck.oncontextmenu = event => event.preventDefault()
     deck.addEventListener('pointerdown', event => event.preventDefault())
     // iOS can omit click after pointerdown.preventDefault(). Consume touch
@@ -137,6 +143,10 @@
     const old = owner
     owner = null
     host.hidden = true
+    preview.replaceChildren()
+    old.pending = []
+    old.model = null
+    place()
     if (native) window.WutIme?.postMessage('hide')
     native = composing = false
     proxy.value = ''
@@ -150,6 +160,8 @@
     hide()
     if (!host) init()
     owner = next
+    owner.pending = []
+    owner.model = reconcile(null, next.caret)
     const parent = next.el?.closest('dialog[open]') || document.documentElement
     if (host.parentNode !== parent) parent.append(host)
     shift = lastShift = 0
@@ -158,6 +170,7 @@
     deck.hidden = host.hidden = false
     back.hidden = proxy.hidden = true
     render()
+    refresh(next)
   }
   function manual() {
     stop()
@@ -207,11 +220,29 @@
   }
   async function dispatch(command, target) {
     if (!valid(target)) return
+    const item = { command }
+    if (!target.el && !target.read && target.model && !target.model.masked && target.pending.length < 128) {
+      target.pending.push(item)
+      refresh(target)
+    }
     try {
-      const result = await target.send(command)
+      const result = await target.send(command, caret => { item.caret = caret })
+      item.ok = result !== false
       if (result === false && valid(target)) notify()
       return result
     } catch { if (valid(target)) notify() }
+    finally {
+      if (valid(target)) {
+        item.done = true
+        while (target.pending[0]?.done) {
+          const ack = target.pending.shift()
+          target.model = reconcile(ack.ok ? predict(target.model, ack.command) : null, ack.caret)
+        }
+        if (!target.pending.length && !target.model && item.caret) target.model = reconcile(null, item.caret)
+        refresh(target)
+        if (command.key === 'Enter' && (target.el || target.read)) setTimeout(() => refresh(target), 200)
+      }
+    }
   }
   async function clip(action) {
     const target = owner
@@ -258,16 +289,71 @@
       render()
     }
   }
+  // Acknowledgments carry selection offsets, never the host's field value.
+  // Mirror only edits made here from a known empty field, discard on mismatch.
+  function reconcile(previous, caret) {
+    if (caret?.masked) return { masked: true }
+    if (!caret || ![caret.length, caret.start, caret.end].every(Number.isSafeInteger) ||
+        caret.start < 0 || caret.end < caret.start || caret.end > caret.length || caret.length > 4096) return null
+    const value = caret.length === 0 ? '' : previous?.value
+    return value?.length === caret.length ? { value, start: caret.start, end: caret.end } : null
+  }
+  function predict(model, { op, text, key, ctrl, alt, shift }) {
+    if (!model || model.masked || ctrl || alt) return model
+    const { value } = model
+    let { start, end } = model
+    if (op === 'all') return { value, start: 0, end: value.length }
+    if (op === 'insert' || op === 'cut' || key === 'Backspace') {
+      if (key === 'Backspace' && start === end && start) start -= value.codePointAt(start - 2) > 65535 ? 2 : 1
+      const data = op === 'insert' ? text : ''
+      const next = value.slice(0, start) + data + value.slice(end)
+      return next.length > 4096 ? null : { value: next, start: start + data.length, end: start + data.length }
+    }
+    if (key === 'ArrowLeft' || key === 'ArrowRight') {
+      const left = key === 'ArrowLeft'
+      if (shift || start === end) {
+        if (left && start) start -= value.codePointAt(start - 2) > 65535 ? 2 : 1
+        if (!left && end < value.length) end += value.codePointAt(end) > 65535 ? 2 : 1
+      }
+      if (!shift) start = end = left ? start : end
+    }
+    return { value, start, end }
+  }
+  async function refresh(target) {
+    if (!valid(target) || native) return
+    const ticket = target.previewTicket = (target.previewTicket || 0) + 1
+    let data
+    try {
+      if (target.el) data = dom.preview(target.el)
+      else if (target.read) data = await target.read()
+      else data = target.pending.reduce((state, item) => predict(state, item.command), target.model)
+    } catch { /* No access to the current field. */ }
+    if (!valid(target) || native || ticket !== target.previewTicket) return
+    preview.classList.toggle('pending', target.pending.length > 0)
+    if (['password','pin'].includes(target.kind) || data?.masked) preview.textContent = '••••••'
+    else if (typeof data?.value !== 'string') {
+      preview.textContent = thai() ? 'ไม่สามารถอ่านตัวอย่างข้อความได้' : 'Input preview unavailable'
+    } else {
+      const value = data.value.replace(/[\r\n]/g, '↵')
+      const mark = document.createElement('mark')
+      mark.textContent = value.slice(data.start, data.end)
+      preview.replaceChildren(value.slice(0, data.start), mark, value.slice(data.end))
+      const x = mark.getBoundingClientRect().right - preview.getBoundingClientRect().left
+      if (x < 8 || x > preview.clientWidth - 10) preview.scrollLeft += x - preview.clientWidth * .7
+    }
+  }
+  for (const event of ['input', 'selectionchange', 'keyup']) {
+    document.addEventListener(event, () => { if (owner?.el) refresh(owner) }, true)
+  }
   function place() {
-    if (!owner || native) return
-    const field = owner.el?.getBoundingClientRect()
-    const height = visualHeight()
-    host.toggleAttribute('above', !!field && field.bottom > height - host.offsetHeight &&
-      field.top > height - field.bottom)
+    if (!host) return
+    const height = owner && !native ? host.offsetHeight : 0
+    window.dispatchEvent(new CustomEvent('wut-keyboard-height', { detail: height }))
+    window.WutDeck?.postMessage(String(height))
   }
   function render() {
     deck.textContent = ''
-    deck.append(info)
+    deck.append(info, preview)
     let row
     const line = (bar = false) => {
       row = document.createElement('div')

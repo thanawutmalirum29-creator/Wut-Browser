@@ -18,12 +18,29 @@ const gl = glCanvas.getContext('webgl2') || glCanvas.getContext('webgl');
 report('webgl', gl ? 'Context created successfully (renderer capability only)' : 'Unavailable');
 if (gl) { const lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext(); }
 const canvas = $('canvas'), context = canvas.getContext('2d');
-let animate = true;
+let animate = true, nextDraw = 0, frameLimit = 0;
+window.addEventListener('message', event => {
+  if (event.source && event.source !== window) return;
+  let limits;
+  try { limits = JSON.parse(event.data); } catch { return; }
+  if (limits?.type !== 'wut-local-performance' || limits.schema !== 1 ||
+      !Number.isInteger(limits.height) || limits.height < 0 || !Number.isInteger(limits.fps) ||
+      limits.fps < 0 || limits.fps > 60) return;
+  const side = Math.min(limits.height || 160, 160);
+  canvas.height = side;
+  canvas.width = side * 4;
+  context.setTransform(side / 160, 0, 0, side / 160, 0, 0);
+  frameLimit = limits.fps;
+  nextDraw = 0;
+  window.fixtureState.limits = limits;
+});
 function frame(timestamp) {
-  if (animate && context) {
+  if (animate && context && timestamp >= nextDraw) {
+    const interval = frameLimit ? 1000 / frameLimit : 0;
+    nextDraw = (timestamp - nextDraw >= interval ? timestamp : nextDraw) + interval;
     window.fixtureState.frameCount++;
-    context.fillStyle = '#0b0a13'; context.fillRect(0, 0, canvas.width, canvas.height);
-    context.fillStyle = '#aa8dff'; context.fillRect((timestamp / 8) % (canvas.width - 48), 52, 48, 56);
+    context.fillStyle = '#0b0a13'; context.fillRect(0, 0, 640, 160);
+    context.fillStyle = '#aa8dff'; context.fillRect((timestamp / 8) % (640 - 48), 52, 48, 56);
     if (window.fixtureState.frameCount % 15 === 0) report('frames', window.fixtureState.frameCount);
   }
   requestAnimationFrame(frame);

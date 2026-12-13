@@ -1,0 +1,46 @@
+{
+	admin off
+	persist_config off
+	default_sni {$WUT_DIRECT_HOST}
+}
+
+(dns) {
+	tls {
+		issuer acme https://acme-v02.api.letsencrypt.org/directory
+	}
+}
+
+(ip) {
+	# IP certificates require the short-lived profile and automatic renewal.
+	tls {
+		issuer acme https://acme-v02.api.letsencrypt.org/directory {
+			profile shortlived
+		}
+	}
+}
+
+(proxy) {
+	@insecure not header X-Forwarded-Proto https
+	handle @insecure {
+		respond 403
+	}
+}
+
+{$WUT_DIRECT_LISTEN} {
+	import {$WUT_DIRECT_MODE}
+	@tabs path /v1/direct/probe /v1/direct/pair /v1/hosts /v1/session
+	handle @tabs {
+		reverse_proxy unix//run/wut/direct.sock {
+			# The local Unix transport needs origin-form paths, including on
+			# machines with HTTP_PROXY set for outbound Internet traffic.
+			transport http {
+				network_proxy none
+			}
+			header_up -Forwarded
+			header_up Host {$WUT_DIRECT_HOST}
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto https
+		}
+	}
+	respond 404
+}

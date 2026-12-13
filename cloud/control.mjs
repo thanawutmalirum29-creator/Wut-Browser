@@ -46,7 +46,7 @@ export function orderedControl(sessionId, apply) {
   }
 }
 
-// Executes in the game page. Only the field type crosses the boundary on tap.
+// Executes in the game page. Only field type and non-secret offsets cross on tap.
 // A selection is retrieved solely for an explicit copy/cut request.
 function inspect(read) {
   let el = document.activeElement
@@ -55,9 +55,15 @@ function inspect(read) {
   const rich = el.isContentEditable
   if (!rich && el.tagName !== 'TEXTAREA' && !(el.tagName === 'INPUT' &&
       /^(text|number|password|url|email|tel|search)$/.test(el.type))) return {}
-  if (el.type === 'password') return { kind: el.inputMode === 'numeric' ? 'pin' : 'password' }
+  if (el.type === 'password' || /(?:^| )(?:one-time-code|current-password|new-password|cc-\S+)(?: |$)/i.test(el.autocomplete)) {
+    return { kind: el.inputMode === 'numeric' ? 'pin' : 'password', caret: { masked: true } }
+  }
   const kind = el.type === 'number' || /^(numeric|decimal)$/.test(el.inputMode) ? 'number' : 'text'
-  if (!read) return { kind }
+  if (!read) {
+    const caret = !rich && el.selectionStart != null && el.value.length <= 4096
+      ? { length: el.value.length, start: el.selectionStart, end: el.selectionEnd } : undefined
+    return { kind, caret }
+  }
   const selection = getSelection()
   const text = rich ? (el.contains(selection.anchorNode) && el.contains(selection.focusNode) ? selection.toString() : '') :
     el.selectionStart == null ? selection.toString() : el.value.slice(el.selectionStart, el.selectionEnd)
@@ -66,14 +72,19 @@ function inspect(read) {
 
 export function browserControls(page, input) {
   let id = 0
+  async function confirm(focus = false) {
+    const { kind, caret } = await page.evaluate(inspect, false)
+    return { ok: true, ...(focus && { focus: kind ?? '' }), ...(caret && { caret }) }
+  }
   return async c => {
     if (c.op === 'game') {
       if (!await input.dispatch({ ...c, id: ++id })) return { ok: false }
-      if (c.type === 'tap' || c.type === 'up') return { ok: true, focus: (await page.evaluate(inspect, false)).kind ?? '' }
+      if (c.type === 'tap' || c.type === 'up') return confirm(true)
+      return { ok: true }
     } else if (c.op === 'copy' || c.op === 'cut') {
       const { text } = await page.evaluate(inspect, true)
       if (!text || (c.op === 'cut' && c.text !== text)) return { ok: false }
-      if (c.op === 'copy') return { ok: true, text }
+      if (c.op === 'copy') return { ...await confirm(), text }
       await page.keyboard.press('Backspace')
     } else if (c.op === 'all') {
       if (!(await page.evaluate(inspect, false)).kind) return { ok: false }
@@ -87,8 +98,8 @@ export function browserControls(page, input) {
     } else if (c.op === 'key') {
       const chord = [c.ctrl && 'Control', c.alt && 'Alt', c.shift && 'Shift', c.key].filter(Boolean)
       await page.keyboard.press(chord.join('+'))
-      if (['Tab','Enter'].includes(c.key)) return { ok: true, focus: (await page.evaluate(inspect, false)).kind ?? '' }
+      if (['Tab','Enter'].includes(c.key)) return confirm(true)
     } else return { ok: false }
-    return { ok: true }
+    return confirm()
   }
 }

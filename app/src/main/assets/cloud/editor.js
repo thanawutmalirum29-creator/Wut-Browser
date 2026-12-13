@@ -26,9 +26,12 @@
     el.inputMode = 'none'
     if ('virtualKeyboardPolicy' in el) el.virtualKeyboardPolicy = 'manual'
   }
+  function sensitive(el) {
+    return el.type === 'password' || /(?:^| )(?:one-time-code|current-password|new-password|cc-\S+)(?: |$)/i.test(el.autocomplete)
+  }
   function kind(el = current()) {
     if (!el) return ''
-    if (el.type === 'password') return original.get(el) === 'numeric' ? 'pin' : 'password'
+    if (sensitive(el)) return original.get(el) === 'numeric' ? 'pin' : 'password'
     return el.type === 'number' || /^(numeric|decimal)$/.test(original.get(el)) ? 'number' : 'text'
   }
   function system(enabled) {
@@ -55,7 +58,7 @@
     }
   }
   function selection(el) {
-    if (el.type === 'password') return ''
+    if (sensitive(el)) return ''
     if (el.isContentEditable) {
       const sel = getSelection()
       return sel && el.contains(sel.anchorNode) && el.contains(sel.focusNode) ? sel.toString() : ''
@@ -71,6 +74,31 @@
   function position(el, from, to = from) {
     if (el.selectionStart == null) ranges.set(el, { value: el.value, pos: [from, to] })
     else el.setSelectionRange(from, to)
+  }
+  // A local, bounded window around the selection. Only offsets may leave
+  // the host, and secret fields never expose even their length.
+  function preview(el = current(), offsetsOnly = false) {
+    if (!el || el !== current()) return null
+    if (sensitive(el)) return { masked: true }
+    let text, start, end
+    if (el.isContentEditable) {
+      const sel = getSelection()
+      if (!sel?.rangeCount || !el.contains(sel.anchorNode) || !el.contains(sel.focusNode)) return null
+      const selected = sel.getRangeAt(0), before = document.createRange()
+      before.selectNodeContents(el)
+      before.setEnd(selected.startContainer, selected.startOffset)
+      start = before.toString().length
+      end = start + selected.toString().length
+      text = el.textContent
+    } else {
+      text = el.value
+      ;[start, end] = range(el)
+    }
+    if (offsetsOnly) return { length: text.length, start, end }
+    let from = Math.max(0, end - 384)
+    if (from && /[\uDC00-\uDFFF]/.test(text[from])) from--
+    const value = text.slice(from, end + 128)
+    return { value, start: Math.max(0, start - from), end: end - from }
   }
   // Step over a whole surrogate pair. Thai combining marks remain editable
   // individually with Backspace, as on the Kedmanee physical keyboard.
@@ -147,5 +175,5 @@
     } else position(el, from + data.length)
     return true
   }
-  window.WutEditor = { field, current, kind, edit, install, system, suppress }
+  window.WutEditor = { field, current, kind, edit, install, system, suppress, preview }
 })()

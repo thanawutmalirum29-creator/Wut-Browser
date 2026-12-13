@@ -1,0 +1,33 @@
+# Overlay for compose.host.yaml. Caddy cannot read machine keys or profiles.
+services:
+  host:
+    environment:
+      WUT_HOST_ENABLED: "1"
+      WUT_DIRECT_ORIGIN: ${WUT_DIRECT_ORIGIN:?Set the public HTTPS origin}
+      WUT_PLAYER_ORIGINS: ${WUT_PLAYER_ORIGINS:-}
+    volumes:
+      - transport:/run/wut
+  https:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    depends_on: [host]
+    environment:
+      WUT_DIRECT_ORIGIN: ${WUT_DIRECT_ORIGIN}
+      WUT_DIRECT_HOST: ${WUT_DIRECT_HOST:?Run install-direct.sh}
+      WUT_DIRECT_MODE: ${WUT_DIRECT_MODE:-dns}
+      WUT_DIRECT_LISTEN: ${WUT_DIRECT_ORIGIN}
+    volumes:
+      - transport:/run/wut:ro
+      - ./deploy/Direct.Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+    ports:
+      - "80:80"
+      - "443:443"
+    read_only: true
+    tmpfs: [/config, /tmp]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+volumes:
+  transport:
+  certificates:

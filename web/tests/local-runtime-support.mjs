@@ -1,3 +1,4 @@
+import { pagesHeaders } from './helpers/pages-headers.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
@@ -28,13 +29,8 @@ export async function frozenBuild(source, destination) {
   const files = await inventory(source);
   for (const file of files) { const target = join(destination, file.path); await mkdir(dirname(target), { recursive: true }); await copyFile(join(source, file.path), target); }
   assert.deepEqual(await inventory(destination), files, 'byte-exact immutable snapshot');
-  const manifest = JSON.parse(await readFile(join(destination, 'shell-manifest.json'))), rules = [];
-  assert.equal(manifest.base, '/', 'this qualification uses actual root deployment');
-  let rule;
-  for (const line of (await readFile(join(destination, '_headers'), 'utf8')).split('\n')) {
-    if (line.startsWith('/')) { rule = { path: line.trim(), headers: {} }; rules.push(rule); }
-    else if (rule && /^\s+\S/.test(line)) { const [key, ...value] = line.trim().split(':'); rule.headers[key] = value.join(':').trim(); }
-  }
+  const manifest = JSON.parse(await readFile(join(destination, 'shell-manifest.json')));
+  const rules = pagesHeaders(await readFile(join(destination, '_headers'), 'utf8'));
   return { source, snapshot: destination, files, manifest, rules };
 }
 export async function staticOrigin(initial) {

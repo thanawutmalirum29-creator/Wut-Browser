@@ -41,7 +41,7 @@ def digest(path):
 
 def inputs(workflow, platform=None):
     # Explicit pins make a decision auditable even without a copy of the tree.
-    paths = [f".github/workflows/{workflow}.yml", "scripts/merge_evidence.py"]
+    paths = [f".github/workflows/{workflow}.yml", "scripts/merge_evidence.py", "scripts/impact.py"]
     if platform:
         paths += ["desktop/electron-builder.yml", "desktop/package.json", "desktop/package-lock.json",
                   "cloud/public/package-lock.json", "web/package-lock.json",
@@ -90,10 +90,21 @@ class Evidence:
     def __init__(self, run):
         self.run = run
         self.downloaded = {}
+        self._prior = None
         self.attempt = run["run_attempt"]
         prefix = f"actions/runs/{run['id']}"
         self.jobs = api(f"{prefix}/attempts/{self.attempt}/jobs?per_page=100")["jobs"]
         self.artifacts = api(f"{prefix}/artifacts?per_page=100")["artifacts"]
+
+    def for_job(self, name):
+        """Latest occurrence wins. A failure or skip cannot fall back to an older success."""
+        if any(row["name"] == name for row in self.jobs) or self.attempt == 1:
+            self.require_jobs([name])
+            return self
+        if self._prior is None:
+            self._prior = Evidence(dict(self.run, run_attempt=self.attempt - 1))
+            self._prior.downloaded = self.downloaded
+        return self._prior.for_job(name)
 
     def require_jobs(self, names, *, check_image=False):
         for name in names:
@@ -141,12 +152,12 @@ class Evidence:
         self.downloaded[name] = {"id": item["id"], "digest": item["digest"]}
         return item
 
-    def receipt(self, directory, platform=None):
+    def receipt(self, directory, platform=None, *, exact=True):
         self.download(f"source-{platform}" if platform else "source", directory)
         data = json.loads((directory / "source.json").read_text())
         check(data["run"] == self.run["id"] and data["attempt"] == self.attempt, "Wrong receipt")
         check(data["repository"] == REPO and data["platform"] == platform and data["workflow"] in WORKFLOWS and
-              data["inputs"] == inputs(data["workflow"], platform), "Repository, lane or build inputs changed")
+              (not exact or data["inputs"] == inputs(data["workflow"], platform)), "Repository, lane or build inputs changed")
         return data
 
 
@@ -162,8 +173,9 @@ def verify_pr(workflow, main, tree, before, env, directory, platform=None):
     verify_run(run, workflow, head, "pull_request")
     check(run["updated_at"] <= pr["merged_at"], "PR attempt finished after merge")
     evidence = Evidence(run)
-    evidence.require_jobs(["evidence"])
-    data = evidence.receipt(directory, platform)
+    planner = evidence.for_job("evidence")
+    owner = evidence.for_job(f"desktop-{platform}") if platform and evidence.attempt > 1 else planner
+    data = owner.receipt(directory, platform)
     check(data["pr"] == pr["number"] and data["tree"] == tree and data["environment"] == env
           and data["workflow"] == workflow and data["mode"] == "test", "PR, workflow, tree or environment differs")
     tested = data["commit"]
@@ -251,10 +263,14 @@ def plan(workflow, platform=None):
                 environment=None, reason="Run required suites")
     try:
         data["inputs"] = inputs(workflow, platform)
-        if kind in ("push", "pull_request") and not message.startswith("[publish-") and pipeline_only(before, head):
-            data.update(mode="pipeline", reason="CI files only, no application evidence issued")
-        elif kind in ("pull_request", "push", "workflow_dispatch"):
+        if kind in ("pull_request", "push", "workflow_dispatch"):
             env = data["environment"] = environment(workflow, platform)
+            if kind == "pull_request":
+                from impact import decide
+                decide(event, data)
+            elif kind in ("push", "workflow_dispatch"):
+                from impact import record_inputs
+                record_inputs(data)
             if kind == "push" and os.environ["GITHUB_REF"] == "refs/heads/main":
                 with tempfile.TemporaryDirectory() as temp:
                     root = Path(temp)
@@ -273,19 +289,40 @@ def plan(workflow, platform=None):
                                 artifacts=evidence.downloaded, reason="Verified previous test results. Source tree matched. "
                                 "Reused verified CI evidence. Redundant tests skipped.")
     except (Exception, SystemExit) as error:
+        for key in ("reused", "retire", "required", "schedule"):
+            data.pop(key, None)
         data.update(mode="test", reason=f"Full checks required ({type(error).__name__}): {str(error)[:180]}")
     Path("source.json").write_text(json.dumps(data, indent=2))
     summary = f"### {platform or workflow} · {data['mode']}\n\n{data['reason']}\n\nCommit `{head}` · Tree `{tree}`\n"
     if "origin" in data:
         run, attempt, tested = data["origin"]
         summary += f"\n[PR run {run}, attempt {attempt}](https://github.com/{REPO}/actions/runs/{run}) · Tested `{tested}`\n"
+    for group, record in data.get("schedule", {}).items():
+        actions = [record[k] for k in ("impact", "await", "action") if k in record]
+        summary += f"\n**{group}** · " + " → ".join(actions) + "\n"
+    for item in data.get("retire", []):
+        summary += f"\nCancel Superseded · candidate {item['run']} · pending final guard\n"
+    for group, proof in data.get("reused", {}).items():
+        summary += (f"\n**{group} · UNAFFECTED · REUSED** [run {proof['run']}, attempt {proof['attempt']}]"
+                    f"(https://github.com/{REPO}/actions/runs/{proof['run']}) · {proof['source']} → {head}\n")
+    for group, reason in data.get("required", {}).items():
+        summary += f"\n**{group} · STALE · REQUIRED** {reason}\n"
+    if not data.get("required") and not data.get("reused"):
+        summary += "\n**REUSED**\n" if data["mode"] == "reuse" else "\n**REQUIRED**\n"
     print(summary)
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
         out.write(summary)
     with open(os.environ["GITHUB_OUTPUT"], "a") as out:
         print("mode=" + data["mode"], file=out)
+        print("retire=" + json.dumps([r["run"] for r in data.get("retire", [])]), file=out)
         # Reuse test results only. Never sign or distribute a PR's binaries.
         packages = data["mode"] == "test" or (data["mode"] == "reuse" and message.startswith("[publish-"))
+        if workflow == "ci" and not platform:
+            for group in ("android", "cloud", "host"):
+                reused = group in data.get("reused", {})
+                mode = "reuse" if reused or data["mode"] == "reuse" else "test"
+                print(group + "=" + mode, file=out)
+            packages = packages or data["mode"] == "incremental" and "host" not in data["reused"]
         print("packages=" + str(packages).lower(), file=out)
         print("image=" + os.environ.get("ImageVersion", ""), file=out)
 

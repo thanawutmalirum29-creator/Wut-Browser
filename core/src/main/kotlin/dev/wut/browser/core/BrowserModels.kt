@@ -9,7 +9,7 @@ const val TEST_URL = "https://appassets.androidplatform.net/test/index.html"
 
 enum class TabLifecycle { Active, Background, Suspended, Unloaded, Disconnected }
 enum class PerformanceMode { AUTO, ECO, BALANCED, PERFORMANCE, CUSTOM }
-enum class FullscreenMode { ASK, PLAIN, WITH_TABS }
+enum class FullscreenMode { ASK, PLAIN, WITH_TABS, FLOATING }
 enum class AudioState { UNKNOWN, MUTED }
 
 /** Safe default for the first supported game; other games can be marked explicitly by the user. */
@@ -38,6 +38,7 @@ data class BrowserTab(
     /** Popups share their opener's profile and do not replace its retained reopening address. */
     val openerTabId: String? = null,
     val cloud: CloudTarget? = null,
+    val localOverride: LocalQuality? = null,
 ) {
     val displayTitle: String get() = userTitle?.takeIf { it.isNotBlank() } ?: title
 }
@@ -50,6 +51,7 @@ data class BrowserProfile(
     val lastTitle: String = "Wolvesville",
     val lastUserTitle: String? = null,
     val cloud: CloudTarget? = null,
+    val siteQuality: Map<String, LocalQuality> = emptyMap(),
 )
 
 enum class ProfileOperationKind { CLEAR, DELETE }
@@ -87,6 +89,7 @@ data class BrowserSettings(
     val prefer60HzDisplay: Boolean = false,
     val network: NetworkSettings = NetworkSettings(),
     val fullscreenMode: FullscreenMode = FullscreenMode.ASK,
+    val localDefault: LocalQuality = LocalQuality(),
 )
 
 data class BrowserSnapshot(

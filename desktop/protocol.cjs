@@ -30,7 +30,8 @@ function register(protocol) {
       'Content-Type': mimeTypes[path.extname(file)] ?? 'application/octet-stream',
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'no-referrer',
-      'Content-Security-Policy': policy,
+      'Content-Security-Policy': file === path.join(ui, 'network/direct-worker.js')
+        ? "default-src 'none'; connect-src https: wss:; base-uri 'none'" : policy,
       'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()'
     }
     try { return new Response(await fs.promises.readFile(file), {headers}) }

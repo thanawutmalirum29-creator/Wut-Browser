@@ -124,7 +124,9 @@ class CloudPlayerDeviceTest {
                     WutEditor.edit({op:'insert',text:'กุ้ง'})
                     WutEditor.edit({op:'all'})
                     const secure = field.inputMode === 'none' && field.value.length === 4 &&
-                        WutEditor.edit({op:'copy'}) === ''
+                        WutEditor.edit({op:'copy'}) === '' &&
+                        JSON.stringify(WutEditor.preview()) === '{"masked":true}' &&
+                        JSON.stringify(WutEditor.preview(field, true)) === '{"masked":true}'
                     field.value = ''
                     field.blur()
                     return secure && typeof WutKeyboard.open === 'function'

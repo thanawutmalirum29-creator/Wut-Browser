@@ -40,13 +40,17 @@ internal class CloudTabReceiver(
     private val alternative: (String, CloudTarget) -> Unit,
     private val lost: (WebView, RenderProcessGoneDetail) -> Unit,
 ) : WebViewClient() {
+    private val paired = DirectHosts(dev.wut.browser.data.SessionStore(context.applicationContext))
+    @Volatile private var grants: List<JSONObject> = emptyList()
+    private val permitted get() = origins + grants.map { it.getString("origin") }
     private val mime = mapOf(
+        "direct-client.js" to "application/javascript", "direct-worker.js" to "application/javascript",
         "unified.html" to "text/html", "unified.css" to "text/css", "network.json" to "application/json",
         "unified.js" to "application/javascript", "keyboard.js" to "application/javascript",
         "editor.js" to "application/javascript"
     )
-    private val destinations = origins.flatMap { listOf(it, it.replaceFirst("https:", "wss:")) }.joinToString(" ")
-    private val headers = mapOf(
+    private val destinations get() = permitted.flatMap { listOf(it, it.replaceFirst("https:", "wss:")) }.joinToString(" ")
+    private val headers get() = mapOf(
         "Cache-Control" to "no-store", "Referrer-Policy" to "no-referrer", "X-Content-Type-Options" to "nosniff",
         "Content-Security-Policy" to "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; " +
             "script-src 'self'; style-src 'self' 'unsafe-inline'; img-src blob: data:; media-src blob:; " +
@@ -102,9 +106,16 @@ internal class CloudTabReceiver(
         val uri = request.url
         if (uri.scheme == "https" && uri.encodedAuthority == PLAYER_HOST && request.method == "GET" &&
             (!request.isForMainFrame || uri.encodedPath == "/receiver/unified.html")) {
+            // This callback runs off the UI thread. Read capability data only
+            // for the packaged receiver, never from query parameters or a JS bridge.
+            if (request.isForMainFrame) grants = runCatching { paired.saved() }.getOrDefault(emptyList())
+            if (!request.isForMainFrame && uri.encodedPath == "/receiver/direct-config.json") {
+                val data = org.json.JSONArray(grants).toString().toByteArray()
+                return WebResourceResponse("application/json", "utf-8", 200, "OK", headers, ByteArrayInputStream(data))
+            }
             assets.shouldInterceptRequest(uri)?.let { return it }
         }
-        if (!request.isForMainFrame && UrlPolicy.origin(uri.toString()) in origins &&
+        if (!request.isForMainFrame && UrlPolicy.origin(uri.toString()) in permitted &&
             uri.encodedPath?.startsWith("/v1/") == true && request.method in setOf("GET", "POST", "OPTIONS")) return null
         return WebResourceResponse("text/plain", "utf-8", 403, "Blocked", emptyMap(), ByteArrayInputStream(byteArrayOf()))
     }

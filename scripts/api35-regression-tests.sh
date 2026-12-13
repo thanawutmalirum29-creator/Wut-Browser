@@ -5,6 +5,7 @@ repo_dir=$(cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$repo_dir"
 out=evidence/api35-regression
 mkdir -p "$out"
+if [[ "${WUT_ANDROID_INPUTS:-}" == 1 ]]; then cp app/build/build-inputs.json "$out/"; fi
 stage=initialization
 # Run49003827047 exhausted720s after two passing locale cases took509.236s.
 # This is the whole-suite execution budget; per-control waits and actions stay unchanged.
@@ -57,7 +58,7 @@ collect_evidence() {
       copy_private "files/independent-popup-$label.$extension" "$out/independent-popup/$label.$extension" || true
     done
   done
-  for label in with-tabs plain failure; do
+  for label in with-tabs plain floating failure; do
     for extension in png xml; do
       copy_private "files/adaptive-fullscreen-$label.$extension" "$out/adaptive-fullscreen/$label.$extension" || true
     done
@@ -178,7 +179,11 @@ assert value['abi']=='x86_64', value['abi']
 PY
 
 stage=build-focused-fixtures
-bash ./gradlew --no-daemon --console=plain -PwutNetworkFixtures=true :app:assembleDebug :app:assembleDebugAndroidTest
+if [[ "${WUT_ANDROID_INPUTS:-}" == 1 ]]; then
+  python3 scripts/android_inputs.py install fixture
+else
+  bash ./gradlew --no-daemon --console=plain -PwutNetworkFixtures=true :app:assembleDebug :app:assembleDebugAndroidTest
+fi
 python3 scripts/verify-network-fixture-packaging.py app/build/outputs/apk/debug/app-debug.apk --expect-fixtures yes \
   --test-apk app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk > "$out/network-fixture-packaging.json"
 cp app/build/generated/networkFixtures/testAssets/network-fixtures/provenance.json "$out/network-fixture-pki.json"
@@ -202,9 +207,31 @@ adb shell run-as dev.wut.browser rm -f files/device-test-evidence.json files/ind
   files/profile-operation-evidence.json files/network-test-evidence.json files/localization-evidence.json \
   files/profile-localization-evidence.json files/gaming-controls-evidence.json
 adb shell run-as dev.wut.browser rm -rf files/gaming-controls files/system-fullscreen-notices
-for label in with-tabs plain failure; do
+for label in with-tabs plain floating failure; do
   adb shell run-as dev.wut.browser rm -f "files/adaptive-fullscreen-$label.xml" "files/adaptive-fullscreen-$label.png"
 done
+# A cold Pixel 2 can show a Nexus Launcher ANR before instrumentation
+# (run 49134156857). Recover only that known system dialog on a CI emulator.
+# Never dismiss a Wut dialog or intervene after the first test starts.
+if [[ ${GITHUB_ACTIONS:-} == true && $(adb shell getprop ro.kernel.qemu | tr -d '\r') == 1 ]]; then
+  stage=launcher-preflight
+  launcher=com.google.android.apps.nexuslauncher
+  timeout 15s adb shell dumpsys window windows > "$out/launcher-before.txt"
+  if grep -Fq "Application Not Responding: $launcher}" "$out/launcher-before.txt"; then
+    echo 'Restarting the unresponsive Pixel Launcher before testing'
+    timeout 15s adb shell am force-stop "$launcher"
+    timeout 30s adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME
+    for attempt in {1..15}; do
+      timeout 15s adb shell dumpsys window windows > "$out/launcher-after.txt"
+      if grep -E 'mCurrentFocus=.*com[.]google[.]android[.]apps[.]nexuslauncher/' "$out/launcher-after.txt" &&
+          ! grep -Fq "Application Not Responding: $launcher}" "$out/launcher-after.txt"; then
+        break
+      fi
+      [[ $attempt -lt 15 ]] || { echo 'Pixel Launcher still unavailable' >&2; exit 1; }
+      sleep 1
+    done
+  fi
+fi
 python3 scripts/collect-process-metrics.py --out "$out/process-metrics" --interval-seconds 10 &
 metrics_pid=$!
 

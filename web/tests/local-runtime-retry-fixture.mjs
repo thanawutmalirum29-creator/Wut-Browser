@@ -13,7 +13,7 @@ export async function qualifyInitialRetry({ name, host, candidate, closure, eq, 
     context = await engines[name].launchPersistentContext(profile, { headless: true, viewport: { width: 1320, height: 1000 }, ignoreHTTPSErrors: false, ...(executablePath ? { executablePath } : {}) }); result.browser = context.browser().version();
     await observe(context, host.origin, result); const page = await context.newPage();
     page.on('response', response => { if (new URL(response.url()).pathname === '/' + closure.entry) result.responses.push({ url: response.url(), status: response.status(), fromServiceWorker: response.fromServiceWorker() }); });
-    await page.goto(host.origin); await appReady(page, '0.3.2'); await shellReady(page, candidate.manifest.build); await page.reload(); await appReady(page, '0.3.2');
+    await page.goto(host.origin); await appReady(page, '0.3.3'); await shellReady(page, candidate.manifest.build); await page.reload(); await appReady(page, '0.3.3');
     await page.locator('[data-nav="settings"]').click(); await page.locator('#language').selectOption('en'); await page.locator('[data-nav="home"]').click(); await page.locator('#open-owned-runtime').click();
     await wait(() => page.frames().some(frame => framePath(frame) === '/runtime/'), 'real Orbit before HTTP failure'); const orbit = page.frames().find(frame => framePath(frame) === '/runtime/');
     await orbit.locator('#add-game').click(); await wait(async () => (await orbit.locator('.game .status').innerText()).includes('65,536'), 'Orbit real WASM before retry'); await orbit.locator('.pause-game').click();

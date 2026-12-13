@@ -9,19 +9,23 @@ COPY --chmod=0444 cloud/control.mjs cloud/runtime.mjs ./host/vendor/
 COPY --chmod=0444 desktop/host/*.mjs ./host/
 COPY --chmod=0444 desktop/supervisor/daemon.cjs desktop/supervisor/runtime.cjs desktop/supervisor/watch.cjs desktop/supervisor/state.cjs ./supervisor/
 COPY --chmod=0444 cloud/deploy/container.cjs ./deploy/
+COPY --chmod=0444 cloud/public/*.mjs ./public/
 COPY --chmod=0444 app/src/main/assets/cloud/network.json ./
 
-# Outbound-only Wut Cloud Host. Install only the production host dependencies,
-# with no Electron shell, provider controller, agent credentials or public API.
+# Default outbound mode. Direct connections require explicit operator opt-in.
+# No Electron shell, provider controller or agent credentials.
 FROM chromium AS host
 WORKDIR /opt/wut/desktop
 COPY --chmod=0444 desktop/package.json desktop/package-lock.json ./
-RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund \
-    && install -d -o node -g node -m 0700 /var/lib/wut
+COPY --chmod=0444 cloud/public/package.json cloud/public/package-lock.json ./public/
+RUN npm --prefix public ci --omit=dev --ignore-scripts --no-audit --no-fund \
+    && npm ci --omit=dev --ignore-scripts --no-audit --no-fund \
+    && install -d -o node -g node -m 0700 /var/lib/wut \
+    && install -d -o node -g node -m 0755 /run/wut
 COPY --from=host-files / ./
 # BuildKit also applies the staging mode to newly created directories.
 # Keep source files read-only and let the unprivileged host traverse them.
-RUN chmod 0555 deploy supervisor host host/vendor
+RUN chmod 0555 deploy supervisor host host/vendor public
 ENV HOME=/tmp NODE_ENV=production
 USER node
 VOLUME ["/var/lib/wut"]

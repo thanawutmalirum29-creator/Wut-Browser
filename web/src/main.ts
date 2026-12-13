@@ -1,4 +1,5 @@
 import '../../app/src/main/assets/cloud/editor.js';
+import '../../app/src/main/assets/cloud/direct-client.js';
 import '../../app/src/main/assets/cloud/keyboard.js';
 import './style.css';
 import './library/navigation.css';
@@ -6,7 +7,9 @@ import './runtime-launcher.css';
 import { bindCloudPlay } from './cloud-play';
 import './app-shell.css';
 import { bindBrowserTabs, desktop, supportsLocal } from './browser-tabs';
+import { desktopQuality } from './desktop-quality';
 import './browser-tabs.css';
+import { floatingTabs } from './floating-tabs';
 import { initialProfile, observeProfiles, profileList, saveProfile, selectProfile } from './profiles';
 import { createLauncherStore, validateUrl } from './model';
 import { APP_VERSION, createPwaController } from './pwa';
@@ -69,7 +72,7 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
   </aside>
   <div class="main-wrap">
     <header class="topbar"><div class="app-title"><img class="brand-mark mobile-brand" src="/icons/icon.svg" alt="" width="32" height="32"><strong class="mobile-brand">Wut Browser</strong><div id="section-name">${esc(t('home'))}</div></div>
-      <div class="top-actions"><span class="version">${desktop ? '0.1.7 · Desktop' : esc(APP_VERSION) + ' · ' + text('edition')}</span><button class="icon" id="theme-toggle" aria-label="${esc(t('theme'))}">${glyph('M20 14a8.8 8.8 0 0 1-10-11A9 9 0 1 0 20 14Z')}</button><button class="icon" id="fullscreen" aria-label="${esc(t('fullscreen'))}">${glyph('M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5')}</button><button id="install-top" class="quiet" hidden>${text('install')}</button></div>
+      <div class="top-actions"><span class="version">${desktop ? '0.1.8 · Desktop' : esc(APP_VERSION) + ' · ' + text('edition')}</span><button class="icon" id="theme-toggle" aria-label="${esc(t('theme'))}">${glyph('M20 14a8.8 8.8 0 0 1-10-11A9 9 0 1 0 20 14Z')}</button><button class="icon" id="fullscreen" aria-label="${esc(t('fullscreen'))}">${glyph('M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5')}</button><button id="install-top" class="quiet" hidden>${text('install')}</button></div>
     </header>
     <div class="profiles" data-views="home library history workspace settings">
       <div id="profile-tabs" role="tablist"></div>
@@ -120,6 +123,13 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
               <button type="button" class="primary" id="use-auto">${text('useAuto')}</button>
               <button type="button" class="quiet" id="show-legacy" aria-expanded="false" aria-controls="legacy-play">${text('legacyPlay')}</button>
             </div>
+            <label for="direct-code">${text('directAdd')}</label>
+            <div class="cloud-controls">
+              <input id="direct-code" type="password" autocomplete="off" autocapitalize="off" maxlength="1205" spellcheck="false" placeholder="WUT1.…" dir="ltr">
+              <button type="button" class="primary" id="direct-connect">${text('directConnect')}</button>
+            </div>
+            <div id="direct-status" role="status"></div>
+            <div id="direct-saved"></div>
             <div hidden id="legacy-play">
             ${text('cloudIntro','p')}
             ${text('cloudHost','label','for="cloud-host"')}
@@ -161,6 +171,7 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
       <section data-views="history" hidden><div class="section-heading"><div>${text('history', 'h2')}${text('historyHint', 'p')}</div><button id="clear-history" class="quiet">${text('clearHistory')}</button></div><div class="panel"><ol id="history-list" class="history-list"></ol><p id="history-empty" class="empty" data-i18n="emptyHistory"></p></div></section>
       <section id="workspace-view" data-views="workspace" hidden><div class="section-heading"><div>${text('workspace', 'h2')}${text('workspaceHint', 'p')}</div><div id="pane-tabs" class="row" hidden></div>
         <div class="tab-tools">
+          <button id="floating-screen" class="icon" hidden>${glyph('M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5 M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0')}</button>
           <button id="new-tab" class="icon primary">${glyph('M12 5v14M5 12h14')}${text('newTab','span','class="sr-only"')}</button>
           <button id="choose-pane" class="icon">${glyph('M6 3h12v18l-6-4-6 4Z')}${text('chooseSite','span','class="sr-only"')}</button>
           <button id="open-playground" class="icon">${glyph('M8 3h8M10 3v7L4 19a1 1 0 0 0 1 2h14a1 1 0 0 0 1-2l-6-9V3M7 15h10')}${text('playground','span','class="sr-only"')}</button>
@@ -168,15 +179,16 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
       </div><div class="workspace"><p id="workspace-empty" class="empty" data-i18n="workspaceEmpty"></p><div id="panes" class="panes"></div></div></section>
       <section data-views="settings" hidden>
         <div class="section-heading"><div>${text('settings', 'h2')}${text('settingsHint', 'p')}</div></div>
+        <details class="panel fold" id="desktop-quality" hidden></details>
         <div class="panel" id="desktop-settings" hidden>
-          <h3>Wut Desktop · 0.1.7</h3>
+          <h3>Wut Desktop · 0.1.8</h3>
           <label class="row"><input type="checkbox" id="share-host" role="switch">Cloud Host <output id="host-status"></output></label>
           ${text('sharingHint', 'p', 'class="hint"')}
           <div class="row"><button id="desktop-update">${text('checkUpdate')}</button><output id="desktop-result"></output></div>
         </div>
         <div class="panel settings-grid"><div class="field"><label for="language" data-i18n="language"></label><select id="language"><option value="th">ไทย</option><option value="en">English</option></select></div><div class="field"><label for="theme" data-i18n="theme"></label><select id="theme">${option('system','system')}${option('dark','dark')}${option('light','light')}</select></div><div class="field"><label for="performance" data-i18n="performance"></label><select id="performance">${option('auto','auto')}${option('battery','batterySaver')}${option('balanced','balanced')}${option('performance','performanceMode')}</select><small>${text('effects')} · <strong id="metric-effects" role="status"></strong></small>${text('performanceHint','small')}</div><div class="field"><label data-i18n="savedLabel"></label><p id="saved-count"></p>${text('noExternalControl','small')}</div></div>
         <details class="panel fold">${text('capabilitiesTitle','summary')}<dl class="metrics"><div class="metric">${text('hardware','dt')}<dd id="metric-cores"></dd></div><div class="metric">${text('deviceMemory','dt')}<dd id="metric-memory"></dd></div><div class="metric">${text('visibility','dt')}<dd id="metric-visibility"></dd></div><div class="metric">${text('battery','dt')}<dd id="metric-battery"></dd></div></dl>${text('performanceLimit','p','class="hint"')}</details>
-        <div class="panel" id="install-panel"><div class="install-heading">${text('pwaTitle','h3')}<span class="install-version">${desktop ? '0.1.7 · Desktop' : esc(APP_VERSION) + ' · ' + text('edition')}</span></div><p id="install-context" role="status"></p><p id="install-reported" class="hint" hidden data-i18n="installReported"></p><p id="pwa-status" class="hint"></p><div class="row pwa-actions"><button id="install-settings" hidden>${text('install')}</button><button id="check-update">${text('checkUpdate')}</button><button data-update id="apply-update" hidden>${text('updateNow')}</button></div>${text('installUnknown','p','class="hint"')}<details id="apple-install-help"><summary data-i18n="appleInstallTitle"></summary><ol class="help-list"><li data-i18n="appleInstallOpen"></li><li data-i18n="appleInstallShare"></li><li data-i18n="appleInstallAdd"></li><li data-i18n="appleInstallWebApp"></li><li data-i18n="appleInstallLaunch"></li></ol>${text('appleInstallLimits','p','class="hint"')}<a href="https://support.apple.com/guide/iphone/iphea86e5236/ios" target="_blank" rel="noopener noreferrer" data-i18n="appleInstallSource"></a> · <a href="https://support.apple.com/guide/ipad/ipad8f1f7a29/ipados" target="_blank" rel="noopener noreferrer" data-i18n="appleInstallIpadSource"></a></details>${text('installGuide','p','class="hint"')}<p class="link-line"><button id="diagnostics-link" type="button" data-i18n="diagnostics"></button></p>${text('diagnosticsHint','p','class="hint"')}</div>
+        <div class="panel" id="install-panel"><div class="install-heading">${text('pwaTitle','h3')}<span class="install-version">${desktop ? '0.1.8 · Desktop' : esc(APP_VERSION) + ' · ' + text('edition')}</span></div><p id="install-context" role="status"></p><p id="install-reported" class="hint" hidden data-i18n="installReported"></p><p id="pwa-status" class="hint"></p><div class="row pwa-actions"><button id="install-settings" hidden>${text('install')}</button><button id="check-update">${text('checkUpdate')}</button><button data-update id="apply-update" hidden>${text('updateNow')}</button></div>${text('installUnknown','p','class="hint"')}<details id="apple-install-help"><summary data-i18n="appleInstallTitle"></summary><ol class="help-list"><li data-i18n="appleInstallOpen"></li><li data-i18n="appleInstallShare"></li><li data-i18n="appleInstallAdd"></li><li data-i18n="appleInstallWebApp"></li><li data-i18n="appleInstallLaunch"></li></ol>${text('appleInstallLimits','p','class="hint"')}<a href="https://support.apple.com/guide/iphone/iphea86e5236/ios" target="_blank" rel="noopener noreferrer" data-i18n="appleInstallSource"></a> · <a href="https://support.apple.com/guide/ipad/ipad8f1f7a29/ipados" target="_blank" rel="noopener noreferrer" data-i18n="appleInstallIpadSource"></a></details>${text('installGuide','p','class="hint"')}<p class="link-line"><button id="diagnostics-link" type="button" data-i18n="diagnostics"></button></p>${text('diagnosticsHint','p','class="hint"')}</div>
         <div class="panel">${text('sessionTitle','h3')}${text('sessionBody','p','class="hint"')}<p class="link-line"><a href="${REPO}/tree/feature/web-edition/extensions/firefox-containers" target="_blank" rel="noopener noreferrer" data-i18n="extension"></a></p><p class="link-line"><a id="session-lab-link" href="/session-lab/" target="_blank" rel="noopener noreferrer" data-i18n="sessionLab"></a></p>${text('sessionLabHint','p','class="hint"')}</div>
         <div class="panel backup-panel">${text('launcherBackup','h3')}<div class="row"><button id="export-data">${text('export')}</button><button id="import-data">${text('import')}</button><input id="import-file" type="file" accept="application/json,.json" hidden></div>${text('importHint','p','class="hint"')}</div>
         <details class="panel fold">${text('knownLimits','summary')}${text('limitsIntro','p','class="hint"')}<ul class="help-list"><li data-i18n="wolvesvilleLimit"></li><li data-i18n="mobileLimit"></li><li data-i18n="keyboard"></li></ul><div class="row"><a class="button" href="${REPO}/tree/feature/web-edition/web/docs" target="_blank" rel="noopener noreferrer" data-i18n="guide"></a><a class="button" href="${REPO}/releases" target="_blank" rel="noopener noreferrer" data-i18n="android"></a></div></details>
@@ -202,6 +214,8 @@ function toast(message: string): void {
   toastTimer = setTimeout(() => { $('#toast').hidden = true; }, 4500);
 }
 
+const renderDesktopQuality = desktop?.quality
+  ? desktopQuality($<HTMLDetailsElement>('#desktop-quality'), desktop.quality) : undefined;
 const selectCloudProfile = bindCloudPlay($('#cloud-play'), activeId);
 const compute = $<HTMLSelectElement>('#compute-source');
 const tabs = bindBrowserTabs(compute, {
@@ -315,8 +329,25 @@ observeProfiles(() => {
   if (updated.some(p => p.id === activeId)) { profiles = updated; renderProfiles(); }
 });
 
+function focusPane(id: string) {
+  if (focusedPane !== id) {
+    window.WutKeyboard.hide();
+    for (const [other, pane] of panes) {
+      if (id && id !== other && pane.dataset.kind === 'cloud') {
+        pane.querySelector('iframe')?.contentWindow?.wutTab?.visible(false);
+      }
+    }
+    focusedPane = id;
+  }
+  renderPanes();
+}
+const switcher = floatingTabs($<HTMLButtonElement>('#floating-screen'), {
+  panes: () => panes, current: () => focusedPane, select: focusPane, failed: () => toast(t('fullscreenFailed')),
+});
 let paneSignature = '';
 function renderPanes(): void {
+  if (view === 'settings') renderDesktopQuality?.(panes, focusedPane, store.state.settings.lang);
+  switcher.update();
   const bar = $('#pane-tabs');
   const next = JSON.stringify([activeId, [...panes].map(([id, pane]) => [id, pane.querySelector('strong')?.textContent]), focusedPane, store.state.settings.lang]);
   tabs.layout();
@@ -331,8 +362,7 @@ function renderPanes(): void {
     button.textContent = label;
     button.setAttribute('aria-pressed', String(focusedPane === id));
     button.onclick = () => {
-      focusedPane = id;
-      renderPanes();
+      focusPane(id);
       $('#pane-tabs [aria-pressed=true]').focus({ preventScroll: true });
     };
     bar.appendChild(button);
@@ -598,6 +628,7 @@ function applyPresentation(): void {
   const fullscreen = $<HTMLButtonElement>('#fullscreen');
   fullscreen.disabled = !document.fullscreenEnabled;
   fullscreen.title = t(document.fullscreenEnabled ? 'fullscreen' : 'fullscreenUnavailable');
+  switcher.label(t(document.fullscreenEnabled ? 'floatingScreen' : 'fullscreenUnavailable'));
   tabs.showStatus();
   $('#new-tab').title = t('newTab');
   $('#open-playground').title = t('playground');

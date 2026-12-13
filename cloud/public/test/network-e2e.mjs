@@ -27,7 +27,7 @@ async function listen(server) {
 // reaches the gateway and pace response chunks. Drop a post-apply ACK,
 // then interrupt two snapshot requests without killing the game process.
 function slowConnection(gateway) {
-  const stats = { lost: 0, cut: 0, resumed: 0, controls: [], frames: [] }
+  const stats = { lost: 0, cut: 0, resumed: 0, controls: [], frames: [], frameRequests: [] }
   let block = 0, target
   const next = { up: 0, down: 0 }
   async function transfer(direction, bytes) {
@@ -42,6 +42,7 @@ function slowConnection(gateway) {
       const body = Buffer.concat(parts)
       const cmd = body.length ? JSON.parse(body) : {}
       const at = performance.now()
+      if (cmd.op === 'frame') stats.frameRequests.push({ id: cmd.id, at })
       await transfer('up', body.length)
       await sleep(halfRTT)
       const headers = {}
@@ -151,7 +152,6 @@ test('Web auto discovery, retained tabs and one applied edit on 64/24 kbit/s wit
     await client.waitForSelector('#compute-source option[data-device]', { state: 'attached' })
     assert.equal(await client.locator('#compute-source option[data-device]').getAttribute('value'), machine.id)
     async function open(target, count) {
-      if (count > 1) await client.click('#new-tab')
       await client.selectOption('#compute-source', target)
       await client.fill('#address', website)
       await client.click('#address-form button[type=submit]')
@@ -182,18 +182,34 @@ test('Web auto discovery, retained tabs and one applied edit on 64/24 kbit/s wit
       await navigator.serviceWorker.register('/sw.js', { scope: '/private/' })
       history.pushState({ tab: 'first' }, '', '/private/history')
     })
+    // Opening the address view also hides the first game. Deliberately
+    // observe this earlier suspension so it cannot satisfy the later one.
+    const suspendedAfter = start => frames().find(f => f.at >= start && f.hidden && f.metadata && !f.compressed)
+    const homeAt = performance.now()
+    await client.click('#new-tab')
+    await wait(() => suspendedAfter(homeAt), 'first tab suspended on the address view')
+    const splitAt = performance.now()
     await open(machine.id, 2)
+    await wait(() => frames().some(f => f.at >= splitAt && !f.metadata && !f.hidden),
+      'first game resumed in the two-pane view')
     const [, other] = pages.values()
     assert.deepEqual(await other.evaluate(async () => [
       (await navigator.serviceWorker.getRegistrations()).length, history.state, document.querySelector('input').value
     ]), [0, null, ''])
     assert.equal(await game.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length), 1)
     const buttons = client.locator('#pane-tabs button')
+    const switchAt = performance.now()
     await buttons.nth(2).click()
-    await wait(() => frames().some(f => f.hidden && f.metadata && !f.compressed), 'suspended hidden tab')
+    const pane = client.locator('.pane[data-kind=cloud]').first()
+    assert.ok(await pane.isHidden())
+    await wait(() => suspendedAfter(switchAt), 'new suspension after selecting only the second pane')
+    const suspended = suspendedAfter(switchAt)
     const before = frames().length
     await sleep(2100)
+    assert.ok(await pane.isHidden())
     assert.equal(frames().length, before, 'hidden game did not receive the normal snapshot stream')
+    assert.equal(stats.frameRequests.filter(r => r.id === firstId && r.at > suspended.at).length, 0,
+      'no in-flight or completed requests after the new suspension')
     await buttons.nth(1).click()
     await wait(() => frames().length > before && !frames().at(-1).metadata, 'visible snapshot resumed')
     // Observe the affected session before cutting its transfers. Record even

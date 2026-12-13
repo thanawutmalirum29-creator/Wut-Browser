@@ -339,7 +339,7 @@ def validate_operations(evidence, actual, *, required):
             "scopedClears": 2, "durableCompletionBeforeSuccess": True, "loadedDeletion": "pending_restart"}
 
 
-def validate_profiles(evidence, actual, source_sha, source_root, *, upgrade_root=None):
+def validate_profiles(evidence, actual, source_sha, source_root, *, upgrade_root=None, ui_root=None):
     for case in DEFAULT_PROFILE_CASES:
         require(actual.get(case) is True, f"Independent default/restore test cannot skip: {case}")
     independent = read(evidence / "independent-session-evidence.json")
@@ -392,7 +392,7 @@ def validate_profiles(evidence, actual, source_sha, source_root, *, upgrade_root
             "Actual synthetic login/logout isolation and sharing controls must pass")
     popup = validate_popup(evidence, independent["popup_profile_sharing"])
     operations = validate_operations(evidence, actual, required=True)
-    profile_ui = validate_profile_ui(evidence, actual, required=True)
+    profile_ui = validate_profile_ui(ui_root or evidence, actual, required=True)
     upgrade = (upgrade_root or evidence) / "profile-upgrade"
     result = read(upgrade / "result.json")
     require(result.get("status") == "passed" and result.get("beforeVersionCode") == CODE

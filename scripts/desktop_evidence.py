@@ -11,8 +11,8 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 from merge_evidence import DESKTOP, REPO, check, digest, git, inputs, verify_pr
 
-VERSION = "0.1.7"
-WEB_ARCHIVE = "wut-web-0.3.2-static.zip"
+VERSION = "0.1.8"
+WEB_ARCHIVE = "wut-web-0.3.3-static.zip"
 SUFFIXES = {"linux": [".AppImage", ".deb"], "windows": ["-setup.exe", "-portable.exe"]}
 UNIT_FILES = ("desktop/test/*.test.cjs", "desktop/supervisor/test/*.test.cjs",
               "desktop/supervisor/test/gateway.integration.cjs", "desktop/host/test/*.test.mjs")
@@ -59,18 +59,24 @@ def validate_node(xml, patterns):
     return len(cases)
 
 
-def validate_cloud_host(folder, tested):
-    check((folder / "source.txt").read_text().splitlines() == [tested, git("rev-parse", "HEAD^{tree}"), "v24.24.0"],
+def validate_cloud_host(folder, tested, tested_tree=None):
+    check((folder / "source.txt").read_text().splitlines() == [tested, tested_tree or git("rev-parse", "HEAD^{tree}"), "v24.24.0"],
           "Wrong Cloud Host sources or Node version")
     tests = validate_node(folder / "cloud.xml", CLOUD_FILES)
     image = (folder / "image.txt").read_text().strip()
     check(re.fullmatch("sha256:[0-9a-f]{64}", image), "Missing tested image ID")
     check("Wut container smoke passed " + image in (folder / "container.log").read_text().splitlines(),
           "No healthy container smoke for this image")
+    check((folder / "caddy.log").read_text().strip() == "Wut Direct Caddy provider loopback passed " + image,
+          "Missing Direct Caddy HTTP and WebSocket probes for the tested image")
     frames = re.search(r"Chromium loopback TURN relay decoded 360p and 240p, suspended and resumed, frames: (\d+)",
                        (folder / "turn.log").read_text())
     check(frames and int(frames[1]) > 4, "Missing loopback TURN evidence")
-    return {"tests": tests, "image": image, "loopbackFrames": int(frames[1])}
+    check((folder / "direct.log").read_text().strip() ==
+          "Direct HTTPS/WSS loopback passed: Web pairing, reload, Auto, game frames, input, recovery, profiles and revocation",
+          "Missing Direct browser and host integration evidence")
+    return {"tests": tests, "image": image, "loopbackFrames": int(frames[1]), "directLoopback": "passed",
+            "caddyLoopback": "passed"}
 
 
 def launch_results(folder, suite, platform):
@@ -129,7 +135,7 @@ def record(platform):
     check(source["commit"] == git("rev-parse", "HEAD") and source["platform"] == platform and
           source["mode"] in ("test", "reuse") and source["inputs"] == inputs("ci", platform), "Desktop source drift")
     check(json.loads(Path("desktop/package.json").read_text())["version"] == VERSION and
-          json.loads(Path("web/package.json").read_text())["version"] == "0.3.2", "Unexpected package versions")
+          json.loads(Path("web/package.json").read_text())["version"] == "0.3.3", "Unexpected package versions")
     folder = Path("evidence/desktop")
     for name in package_names(platform):
         shutil.copyfile(Path("desktop/dist") / name, folder / name)
@@ -144,7 +150,7 @@ def record(platform):
     (folder / "results.json").write_text(json.dumps({"source": source, "checks": result}, indent=2))
 
 
-def verify_desktop(evidence, tested, platform, env, folder, *, full=True):
+def verify_desktop(evidence, tested, platform, env, folder, *, full=True, tested_tree=None):
     validate_environment(platform, env)
     steps = ["Build Desktop packages", "Launch and verify both installers", "Validate Desktop results"]
     if full:
@@ -156,7 +162,7 @@ def verify_desktop(evidence, tested, platform, env, folder, *, full=True):
     source = data["source"]
     check(source["run"] == evidence.run["id"] and source["attempt"] == evidence.attempt and
           source["repository"] == REPO and source["commit"] == tested and source["workflow"] == "ci" and
-          source["tree"] == git("rev-parse", "HEAD^{tree}") and source["platform"] == platform and
+          source["tree"] == (tested_tree or git("rev-parse", "HEAD^{tree}")) and source["platform"] == platform and
           source["environment"] == env and source["inputs"] == inputs("ci", platform) and
           source["mode"] == ("test" if full else "reuse"), "Wrong Desktop provenance")
     check(data["checks"] == report(folder, platform, full), "Desktop package or raw results changed")

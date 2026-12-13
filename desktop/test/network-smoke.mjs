@@ -2,7 +2,7 @@
 // UI. The owned HTTPS fixture replaces only the upstream website.
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
-import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { _electron } from 'playwright-core'
@@ -43,8 +43,15 @@ async function launch() {
   await page.waitForSelector('#compute-source')
 }
 try {
-  for (const file of ['package.json','main.cjs','preload.cjs','local-preload.cjs','tabs.cjs','vault.cjs','protocol.cjs','updates.cjs',
-    'host','supervisor','app-ui']) await cp(join(root, file), join(dir, file), {recursive:true})
+  // Keep the fixture and the unpacked Electron entry points in lockstep.
+  // In particular tabs.cjs requires local-quality.cjs before the first window.
+  const manifest = await readFile(join(root, 'electron-builder.yml'), 'utf8')
+  const modules = (await readdir(root)).filter(name => name.endsWith('.cjs')).sort()
+  const packaged = [...manifest.matchAll(/^  - ([\w-]+\.cjs)\r?$/gm)].map(match => match[1]).sort()
+  assert.deepEqual(packaged, modules, 'Every top-level Desktop module must ship in the installer')
+  for (const file of ['package.json', ...packaged, 'host', 'supervisor', 'app-ui']) {
+    await cp(join(root, file), join(dir, file), { recursive: true })
+  }
   await writeFile(networkFile, config)
   await writeFile(join(ui, 'network/network.json'), config)
   const headers = join(ui, '_headers')

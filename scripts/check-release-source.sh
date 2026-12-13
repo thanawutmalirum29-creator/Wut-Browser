@@ -5,7 +5,7 @@ test "$GITHUB_REPOSITORY" = thanawutmalirum29-creator/Wut-Browser
 test "$GITHUB_REF" = refs/heads/main
 test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
 read -r _ _ _ version _ _ < <(python3 scripts/android_versions.py)
-test "$version" = 0.1.7
+test "$version" = 0.1.8
 refs=$(git ls-remote --refs origin refs/heads/main "refs/tags/v$version")
 test "$refs" = "$GITHUB_SHA"$'\trefs/heads/main' || {
   echo "Expected exact main and no existing v$version tag" >&2

@@ -134,6 +134,7 @@ class BrowserDeviceTest {
     }
 
     @Test fun splitVisibilityAndOrientationKeepTheSameDocuments() {
+        exerciseBottomKeyboard()
         val ids = listOf(seed) + (1..3).map { main { engine.addTab(TEST_URL, profileId = DEFAULT_PROFILE) } }
         ids.forEach(::ready)
         val views = main { ids.associateWith { engine.webView(it) } }
@@ -383,6 +384,50 @@ class BrowserDeviceTest {
             }
         }
         return complete to received
+    }
+
+    @Suppress("DEPRECATION")
+    private fun exerciseBottomKeyboard() {
+        val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        val view = main { requireNotNull(engine.selectedWebsite()) }
+        val document = javascript(seed, "window.fixtureInstanceId")
+        javascript(seed, """(() => {
+            const field = document.getElementById('marker')
+            field.value = ''
+            field.scrollIntoView({block:'end'})
+            field.addEventListener('keydown', e => { if (e.key === 'Enter') { field.value = ''; e.preventDefault() } })
+        })()""")
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+        val dimensions = "[innerWidth, innerHeight, document.getElementById('canvas').width, document.getElementById('canvas').height]"
+        val viewport = javascript(seed, dimensions)
+        val center = JSONObject(javascript(seed, """(() => {
+            const r = document.getElementById('marker').getBoundingClientRect()
+            return { x:r.left+r.width/2, y:r.top+r.height/2 }
+        })()"""))
+        val point = main {
+            val origin = IntArray(2).also(view::getLocationOnScreen)
+            (origin[0] + center.getDouble("x") * view.scale).toInt() to (origin[1] + center.getDouble("y") * view.scale).toInt()
+        }
+        assertTrue(device.click(point.first, point.second))
+        waitFor("Owned chat field activates bottom keyboard") { main { view.kind == "text" && view.preview?.value == "" } }
+        val enter = By.pkg(context.packageName).desc("Enter")
+        waitFor("Enter key visible at bottom edge") {
+            val bounds = device.findObject(enter)?.visibleBounds
+            bounds != null && bounds.centerY() > device.displayHeight * .75
+        }
+        main { view.edit("insert", "ไทย Wut 7!") }
+        waitFor("Actual field and its preview agree") {
+            main { view.preview?.value == "ไทย Wut 7!" } &&
+                javascript(seed, "document.activeElement.value === 'ไทย Wut 7!'") == "true"
+        }
+        assertEquals(viewport, javascript(seed, dimensions))
+        main { view.edit("key", "Backspace") }
+        waitFor("Backspace reflected") { main { view.preview?.value == "ไทย Wut 7" } }
+        device.findObject(enter).click()
+        waitFor("Page cleared field after Enter") { main { view.preview?.value == "" } }
+        main { view.dismissKeys() }
+        assertEquals(viewport, javascript(seed, dimensions))
+        assertEquals(document, javascript(seed, "window.fixtureInstanceId"))
     }
 
     @Suppress("DEPRECATION")

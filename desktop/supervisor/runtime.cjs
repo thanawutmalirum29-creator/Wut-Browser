@@ -38,6 +38,10 @@ async function start() {
     store.write('last-owner-consent', revision)
   }
   stopHost = await startHost({
+    direct: process.env.WUT_DIRECT_ORIGIN && {
+      state: store, revision, origin: process.env.WUT_DIRECT_ORIGIN, socket: '/run/wut/direct.sock',
+      playerOrigins: process.env.WUT_PLAYER_ORIGINS?.split(',').filter(Boolean)
+    },
     directory, networkFile: path.resolve(__dirname, '../network.json'), signal: abort.signal,
     report(value) { if (states.includes(value)) status = value }
   })

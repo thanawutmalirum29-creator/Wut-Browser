@@ -1,3 +1,4 @@
+import { pagesHeaders } from './helpers/pages-headers.mjs';
 import { chromium, firefox, webkit } from 'playwright';
 import { createServer } from 'node:http';
 import { mkdir, mkdtemp, open, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
@@ -18,11 +19,7 @@ const report = { schema: 1, started: new Date().toISOString(), status: 'running'
   scope: 'Actual built Wut UI; native file choosers/downloads, real OPFS or IndexedDB, same-origin concurrent pages and actual browser-process reopen. Owned data only. Desktop engines with responsive viewport and injected touch, not physical iOS/Safari. No external game or file execution.',
   sources: await sourceHashes(), shell: JSON.parse(await readFile(join(dist, 'shell-manifest.json'), 'utf8')), engines: [] };
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png' };
-const headerRules = []; let rule;
-for (const line of (await readFile(join(dist, '_headers'), 'utf8')).split('\n')) {
-  if (line.startsWith('/')) { rule = { path: line.trim(), headers: {} }; headerRules.push(rule); }
-  else if (rule && /^\s+\S/.test(line)) { const [key, ...value] = line.trim().split(':'); rule.headers[key] = value.join(':').trim(); }
-}
+const headerRules = pagesHeaders(await readFile(join(dist, '_headers'), 'utf8'));
 const server = createServer(async (req, res) => {
   const url = new URL(req.url, 'http://127.0.0.1');
   for (const item of headerRules) if (item.path.endsWith('*') ? url.pathname.startsWith(item.path.slice(0, -1)) : url.pathname === item.path) for (const [key, value] of Object.entries(item.headers)) res.setHeader(key, value);

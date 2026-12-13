@@ -1,0 +1,96 @@
+name: Retire obsolete PR checks
+
+on:
+  workflow_call:
+    inputs:
+      candidates:
+        type: string
+        required: true
+
+permissions: {}
+
+jobs:
+  guard:
+    if: >-
+      github.event_name == 'pull_request' && github.run_attempt == 1 &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.base.ref == 'main' && github.event.pull_request.head.ref != 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    permissions:
+      actions: write
+      contents: read
+      pull-requests: read
+    steps:
+      # No repository checkout, artifact extraction or third-party action
+      # receives the write token. Treat every input as untrusted.
+      - name: Recheck each older run immediately before cancellation
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATES: ${{ inputs.candidates }}
+        run: |
+          python3 -I - <<'PY'
+          import json, os, re, subprocess
+          from pathlib import Path
+          repo = os.environ["GITHUB_REPOSITORY"]
+          run_id = int(os.environ["GITHUB_RUN_ID"])
+          event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())["pull_request"]
+          allowed = {f".github/workflows/{flow}.yml" for flow in ("ci", "web", "web-experiments")}
+
+          def api(path, post=False):
+              args = ["gh", "api", f"repos/{repo}/{path}"]
+              if post:
+                  args += ["--method", "POST", "--silent"]
+              raw = subprocess.check_output(args, stderr=subprocess.DEVNULL, timeout=15)
+              return None if post else json.loads(raw)
+
+          def safe(run, path):
+              return (run["event"] == "pull_request" and run["path"] == path and path in allowed
+                      and run["run_attempt"] == 1 and run["status"] in {"queued", "in_progress"}
+                      and run["head_branch"] == event["head"]["ref"] != "main"
+                      and run["head_repository"]["full_name"] == run["repository"]["full_name"] == repo
+                      and [p["number"] for p in run["pull_requests"]] == [event["number"]])
+
+          def retire(old_id):
+              if type(old_id) is not int or not 0 < old_id < run_id:
+                  return False
+              current = api(f"actions/runs/{run_id}")
+              old = api(f"actions/runs/{old_id}")
+              path = current["path"]
+              if not (safe(current, path) and safe(old, path) and old["id"] == old_id and current["id"] == run_id):
+                  return False
+              head, previous = current["head_sha"], old["head_sha"]
+              if head != event["head"]["sha"] or not all(re.fullmatch("[0-9a-f]{40}", s) for s in (head, previous)):
+                  return False
+              delta = api(f"compare/{previous}...{head}?per_page=1")
+              if delta["status"] != "ahead" or delta["merge_base_commit"]["sha"] != previous:
+                  return False
+              jobs = api(f"actions/runs/{old_id}/attempts/1/jobs?per_page=100")
+              if len(jobs["jobs"]) != jobs["total_count"] or not any(
+                      j["status"] in ("queued", "in_progress") for j in jobs["jobs"]):
+                  return False
+              # The emulator migration reads an old published APK source.
+              # This exact CI job has no signing or publishing operation.
+              def protected(j):
+                  if j["status"] == "completed":
+                      return False
+                  if path == ".github/workflows/ci.yml" and j["name"] == "device-api37-published-source-migration":
+                      return False
+                  return bool(re.search(r"release|signing|publish|deploy|endurance", j["name"], re.I))
+              if any(protected(j) for j in jobs["jobs"]):
+                  return False
+              live = api(f"pulls/{event['number']}")
+              last = api(f"actions/runs/{old_id}")
+              if not (live["state"] == "open" and live["head"]["sha"] == head and safe(last, path)
+                      and live["base"]["sha"] == event["base"]["sha"] and last["head_sha"] == previous):
+                  return False
+              api(f"actions/runs/{old_id}/cancel", post=True)
+              return True
+
+          for candidate in json.loads(os.environ["CANDIDATES"])[:5]:
+              try:
+                  decision = "Cancel Superseded" if retire(candidate) else "Kept"
+                  print(decision, candidate if type(candidate) is int else "invalid")
+              except (KeyError, TypeError, ValueError, subprocess.SubprocessError):
+                  print("Kept run because status could not be confirmed")
+          PY
