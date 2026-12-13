@@ -107,6 +107,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
         return
     }
     var panel by rememberSaveable { mutableStateOf<String?>(null) }
+    var cloudPlay by remember { mutableStateOf(false) }
     var tabMenu by remember { mutableStateOf<String?>(null) }
     var newTab by remember { mutableStateOf(false) }
     var newTabUrl by remember { mutableStateOf(WOLVESVILLE_URL) }
@@ -205,6 +206,9 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
             }
         }
 
+        if (cloudPlay) CloudPlay(activity, th, engine.networkReady && engine.settings.network.mode == NetworkMode.SYSTEM) {
+            cloudPlay = false
+        }
         if (activity.fullscreenPicker) FullscreenPicker(activity, th)
         engine.tabWarning?.let { warning ->
             val count = if (warning.panes > warning.recommendedPanes)
@@ -236,6 +240,10 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                     else -> Column(Modifier.verticalScroll(rememberScrollState())) {
                         Text(t("Space for your next game.", "พื้นที่สำหรับเกมถัดไปของคุณ"), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 12.dp))
                         MenuRow(Icons.Default.SportsEsports, t("Games & favorites", "เกมและรายการโปรด")) { panel = "games" }
+                        MenuRow(Icons.Default.Cloud, t("Cloud Play", "เล่นบนคลาวด์")) {
+                            panel = null
+                            cloudPlay = true
+                        }
                         MenuRow(Icons.Default.Person, t("Browser profiles", "โปรไฟล์เบราว์เซอร์")) { panel = "profiles" }
                         MenuRow(Icons.Default.GridView, t("Split view", "แบ่งหน้าจอ")) { panel = null; splitPicker = true }
                         MenuRow(Icons.Default.Speed, t("Performance monitor", "ตรวจประสิทธิภาพ")) { panel = "performance" }

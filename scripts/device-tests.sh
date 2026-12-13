@@ -162,14 +162,14 @@ value = {'status':'running','lane':'canonical','source':subprocess.check_output(
          'systemImagePackage':local.get('path'),'systemImageRevision':revision,
          'systemImageMetadataSha256':hashlib.sha256(image_bytes).hexdigest(),
          'requiredProfileOperations':True,'profileCapabilitiesMustActuallyPass':True,
-         'sequence':['full-suite-code4','profile-upgrade-4-to-5','published-source-3-to-4','same-source-4-to-5'],
+         'sequence':['full-suite-code5','profile-upgrade-5-to-6','published-source-4-to-5','same-source-5-to-6'],
          'startedEpochMs':int(time.time()*1000)}
 assert value['systemImagePackage'] == 'system-images;android-37.0;google_apis;x86_64'
 assert value['abi'] == 'x86_64', value['abi']
 (root/'device-run.json').write_text(json.dumps(value,indent=2)+'\n')
 PY
 
-stage=build-code4-full-suite
+stage=build-code5-full-suite
 bash ./gradlew --no-daemon --console=plain -PwutNetworkFixtures=true :app:assembleDebug :app:assembleDebugAndroidTest
 python3 scripts/verify-network-fixture-packaging.py app/build/outputs/apk/debug/app-debug.apk --expect-fixtures yes \
   --test-apk app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk > "$out/network-fixture-packaging.json"
@@ -183,10 +183,10 @@ import hashlib, json, sys
 from pathlib import Path
 saved=Path('app/build/source-migration-input')
 metadata=json.loads((saved/'output-metadata.json').read_text())['elements']
-assert len(metadata)==1 and metadata[0]['versionCode']==4 and metadata[0]['versionName']=='0.1.3', metadata
+assert len(metadata)==1 and metadata[0]['versionCode']==5 and metadata[0]['versionName']=='0.1.4', metadata
 rows={name:hashlib.sha256((saved/name).read_bytes()).hexdigest()
       for name in ('app-debug.apk','app-debug-androidTest.apk','output-metadata.json')}
-Path(sys.argv[1],'preserved-code4-inputs.json').write_text(json.dumps(rows,indent=2)+'\n')
+Path(sys.argv[1],'preserved-code5-inputs.json').write_text(json.dumps(rows,indent=2)+'\n')
 PY
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
@@ -239,7 +239,7 @@ gate.validate_localization(out,actual)
 network=gate.read_json(out/'network-test-evidence.json')
 for method,key in gate.NETWORK_CASES.items():
     assert actual.get(('dev.wut.browser.NetworkDeviceTest',method)) is True, method
-    assert network.get(key,{}).get('status')=='passed' and network[key].get('appVersion')=='0.1.3', key
+    assert network.get(key,{}).get('status')=='passed' and network[key].get('appVersion')=='0.1.4', key
 independent=gate.read_json(out/'independent-session-evidence.json')
 for method,key in INDEPENDENT_CASES.items():
     assert actual.get(('dev.wut.browser.IndependentSessionDeviceTest',method)) is True, method
@@ -262,7 +262,7 @@ for mode in ('shareddefault','independent'):
             assert (folder/filename).is_file(), folder/filename
 PY
 
-stage=profile-upgrade-4-to-5
+stage=profile-upgrade-5-to-6
 bash scripts/profile-upgrade-device-test.sh
 stage=validate-profile-upgrade
 python3 - "$out" <<'PY'
@@ -280,29 +280,29 @@ PY
 
 # All suite, localization, profile operations, population metrics and profile-upgrade
 # evidence are now on the host. This is the only intentional package reset boundary.
-stage=published-source-3-to-4
+stage=published-source-4-to-5
 bash scripts/source-migration-device-test.sh
 
-# The independent upgrade left Gradle output files at code5. Restore all three immutable
-# original inputs, so the existing same-source harness actually starts at code4, then builds5.
-stage=restore-code4-for-original-upgrade
+# The independent upgrade left Gradle output files at code6. Restore all three immutable
+# original inputs, so the existing same-source harness actually starts at code5, then builds6.
+stage=restore-code5-for-original-upgrade
 cp app/build/source-migration-input/app-debug.apk app/build/outputs/apk/debug/app-debug.apk
 cp app/build/source-migration-input/app-debug-androidTest.apk app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 cp app/build/source-migration-input/output-metadata.json app/build/outputs/apk/debug/output-metadata.json
 python3 - "$out" <<'PY'
 import hashlib,json,sys
 from pathlib import Path
-expected=json.loads(Path(sys.argv[1],'preserved-code4-inputs.json').read_text())
+expected=json.loads(Path(sys.argv[1],'preserved-code5-inputs.json').read_text())
 paths={'app-debug.apk':Path('app/build/outputs/apk/debug/app-debug.apk'),
        'app-debug-androidTest.apk':Path('app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk'),
        'output-metadata.json':Path('app/build/outputs/apk/debug/output-metadata.json')}
 actual={name:hashlib.sha256(path.read_bytes()).hexdigest() for name,path in paths.items()}
-assert actual==expected, 'Original code4 app, test APK and metadata must all be restored'
-Path(sys.argv[1],'restored-code4-inputs.json').write_text(json.dumps(actual,indent=2)+'\n')
+assert actual==expected, 'Original code5 app, test APK and metadata must all be restored'
+Path(sys.argv[1],'restored-code5-inputs.json').write_text(json.dumps(actual,indent=2)+'\n')
 PY
 adb shell run-as dev.wut.browser rm -f files/upgrade-observations-seed.json \
   files/upgrade-observations-preflight.json files/upgrade-observations-verify.json
-stage=original-same-source-4-to-5
+stage=original-same-source-5-to-6
 legacy_started=1
 bash scripts/upgrade-device-test.sh
 collect_legacy
@@ -312,7 +312,7 @@ from pathlib import Path
 out=Path(sys.argv[1])
 before=json.loads((out/'upgrade-observations-preflight.json').read_text())
 after=json.loads((out/'upgrade-observations-verify.json').read_text())
-assert before['installedVersionCode']==4 and after['installedVersionCode']==5, (before,after)
+assert before['installedVersionCode']==5 and after['installedVersionCode']==6, (before,after)
 PY
 
 stage=rendered-fixture-summary

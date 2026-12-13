@@ -1,6 +1,12 @@
 name: Signed Android release
 
 on:
+  # The approved preview merge opts in via an exact version marker. A PR,
+  # failed run, unrelated push or newer main must never request signing.
+  workflow_run:
+    workflows: ['Android build and device tests']
+    branches: [main]
+    types: [completed]
   workflow_dispatch:
     inputs:
       tag:
@@ -26,24 +32,32 @@ concurrency:
 
 jobs:
   release:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.head_sha == github.sha &&
+       startsWith(github.event.workflow_run.head_commit.message, '[publish-preview-v0.1.4] '))
     runs-on: ubuntu-latest
     timeout-minutes: 45
     environment: release
     steps:
       - name: Validate tag input
         env:
-          RELEASE_TAG: ${{ inputs.tag }}
-          IS_PRERELEASE: ${{ inputs.prerelease }}
+          RELEASE_TAG: ${{ github.event_name == 'workflow_run' && 'v0.1.4' || inputs.tag }}
+          IS_PRERELEASE: ${{ github.event_name == 'workflow_run' || inputs.prerelease }}
         run: |
-          test "$RELEASE_TAG" = v0.1.3 || { echo 'This reviewed release gate is scoped to v0.1.3/code 4.'; exit 1; }
-          test "$IS_PRERELEASE" = true || { echo 'v0.1.3 remains a preview; stable-release validation is not complete.'; exit 1; }
+          test "$RELEASE_TAG" = v0.1.4 || { echo 'This reviewed release gate is scoped to v0.1.4/code 5.'; exit 1; }
+          test "$IS_PRERELEASE" = true || { echo 'v0.1.4 remains a preview; stable-release validation is not complete.'; exit 1; }
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
       - name: Resolve immutable release source
         env:
-          RELEASE_TAG: ${{ inputs.tag }}
+          RELEASE_TAG: ${{ github.event_name == 'workflow_run' && 'v0.1.4' || inputs.tag }}
         run: |
           if git rev-parse --verify "refs/tags/$RELEASE_TAG" >/dev/null 2>&1; then
             git checkout --detach "refs/tags/$RELEASE_TAG"
@@ -54,7 +68,7 @@ jobs:
       - name: Require full device and source-migration evidence for the exact release source
         env:
           GH_TOKEN: ${{ github.token }}
-          EVIDENCE_RUN_ID: ${{ inputs.evidence_run_id }}
+          EVIDENCE_RUN_ID: ${{ github.event.workflow_run.id || inputs.evidence_run_id }}
         run: |
           python3 scripts/verify-release-evidence.py \
             --run-id "$EVIDENCE_RUN_ID" --source-sha "$RELEASE_SOURCE_SHA" \
@@ -67,8 +81,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download v0.1.2 --repo thanawutmalirum29-creator/Wut-Browser \
-            --pattern wut-browser-0.1.2.apk --dir "$RUNNER_TEMP/wut-release-baseline"
+          gh release download v0.1.3 --repo thanawutmalirum29-creator/Wut-Browser \
+            --pattern wut-browser-0.1.3.apk --dir "$RUNNER_TEMP/wut-release-baseline"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -98,7 +112,7 @@ jobs:
           WUT_KEYSTORE_PASSWORD: ${{ secrets.WUT_KEYSTORE_PASSWORD }}
           WUT_KEY_ALIAS: ${{ secrets.WUT_KEY_ALIAS }}
           WUT_KEY_PASSWORD: ${{ secrets.WUT_KEY_PASSWORD }}
-          RELEASE_TAG: ${{ inputs.tag }}
+          RELEASE_TAG: ${{ github.event_name == 'workflow_run' && 'v0.1.4' || inputs.tag }}
         run: |
           ./gradlew --no-daemon --console=plain :core:test :app:testDebugUnitTest :app:lintRelease :app:assembleRelease
           mkdir -p distribution
@@ -107,7 +121,7 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "distribution/wut-browser-${RELEASE_TAG#v}.apk" > distribution/apk-signature.txt
           python3 scripts/verify-release-version.py "${RELEASE_TAG#v}" app/build/outputs/apk/release/output-metadata.json \
             --apk "distribution/wut-browser-${RELEASE_TAG#v}.apk" \
-            --baseline-apk "$RUNNER_TEMP/wut-release-baseline/wut-browser-0.1.2.apk" \
+            --baseline-apk "$RUNNER_TEMP/wut-release-baseline/wut-browser-0.1.3.apk" \
             --build-tools "$ANDROID_HOME/build-tools/36.0.0" > distribution/version-and-signer-continuity.json
           zip -rq distribution/release-build-reports.zip core/build/test-results core/build/reports app/build/test-results app/build/reports
           cd distribution
@@ -131,7 +145,7 @@ jobs:
           heap-size: 512M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: python3 scripts/signed-upgrade-smoke.py --baseline "${{ runner.temp }}/wut-release-baseline/wut-browser-0.1.2.apk" --candidate distribution/wut-browser-0.1.3.apk --output evidence/signed-upgrade
+          script: python3 scripts/signed-upgrade-smoke.py --baseline "${{ runner.temp }}/wut-release-baseline/wut-browser-0.1.3.apk" --candidate distribution/wut-browser-0.1.4.apk --output evidence/signed-upgrade
       - name: Attach verified production upgrade evidence and release notes
         run: |
           python3 - <<'PY'
@@ -157,7 +171,7 @@ jobs:
               f"- Full controlled Android suite: [CI run {ci['runId']}]({ci['runUrl']}); "
               f"{suite['tests']} tests, {suite['passed']} passed, {suite['skipped']} skipped, {suite['failed']} failed. "
               f"All {len(ci['requiredNetworkScenarios'])} required network scenarios passed without skips.",
-              '- Same-source debug upgrade code 4 to 5 and actual published-source migration code 3 to 4 passed, '
+              '- Same-source debug upgrade code 5 to 6 and actual published-source migration code 4 to 5 passed, '
               'including cookies, localStorage, IndexedDB, CacheStorage and encrypted app metadata.',
               '- Independent sessions passed actual shared/independent 2, 4 and 8-tab populations, five persistent stores '
               '(including service-worker-owned data), synthetic login/logout, opener-profile popup sharing and real split panes.',
@@ -170,14 +184,14 @@ jobs:
               'Activity restoration and visible resource-warning cancellation/acceptance. '
               'The encrypted metadata test restored 65 tab/profile mappings; '
               'this does not mean 65 games were loaded concurrently.',
-              '- Eight independent profiles passed a separate code 4 seed, fresh-process preflight and same-source code 5 install-r, '
+              '- Eight independent profiles passed a separate code 5 seed, fresh-process preflight and same-source code 6 install-r, '
               'including reopening one retained closed profile, completing the exact pending deletion and preserving an unregistered native profile.',
               '- Scoped profile clearing passed twice around Activity recreation, with a durable completion checkpoint before success '
               'and unchanged data in the unrelated profile. English/Thai profile confirmation cancellation and retained-profile controls passed.',
               f"- Focused API35 regression: {older['summary']['tests']} tests, {older['summary']['passed']} passed, "
               f"{older['summary']['skipped']} skipped. Scoped native operations: {older['profileOperations']['status']}. "
               'Unsupported provider features are reported explicitly rather than simulated.',
-              f"- Production signed v0.1.2/code 3 to v0.1.3/code 4 install-r passed on Android API {result['androidApi']} emulator. "
+              f"- Production signed v0.1.3/code 4 to v0.1.4/code 5 install-r passed on Android API {result['androidApi']} emulator. "
               'The selected bundled fixture tab and all four default-profile storage markers survived, '
               'with a separate baseline process-restart preflight.',
               f"- Production upgrade test conditions: {result['seedSettleSeconds']} seconds of live fixture settle time "
@@ -190,10 +204,13 @@ jobs:
               'and production upgrade screenshots/UI hierarchies are attached to this release.',
           ]
           notes = Path('docs/RELEASE_NOTES.md').read_text().rstrip()
-          assert notes.splitlines() and 'v0.1.3' in notes.splitlines()[0], 'Release notes have the wrong version'
+          assert notes.splitlines() and 'v0.1.4' in notes.splitlines()[0], 'Release notes have the wrong version'
           Path('distribution/RELEASE_NOTES.md').write_text(notes + '\n\n' + '\n'.join(evidence) + '\n')
           PY
           zip -rq distribution/signed-upgrade-evidence.zip evidence/signed-upgrade
+          git archive --format=zip --prefix=wut-cloud-0.1.4/ -o distribution/wut-cloud-0.1.4.zip HEAD \
+            cloud app/src/main/assets/cloud web/public/runtime web/runtime-source/LICENSE
+          (cd distribution && sha256sum wut-cloud-0.1.4.zip >> SHA256SUMS)
       - name: Retain release evidence even if a gate fails
         if: always()
         uses: actions/upload-artifact@v4
@@ -206,8 +223,8 @@ jobs:
       - name: Publish first-party APK and verification evidence
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ inputs.tag }}
-          IS_PRERELEASE: ${{ inputs.prerelease }}
+          RELEASE_TAG: ${{ github.event_name == 'workflow_run' && 'v0.1.4' || inputs.tag }}
+          IS_PRERELEASE: ${{ github.event_name == 'workflow_run' || inputs.prerelease }}
         run: |
           flags=()
           if [[ "$IS_PRERELEASE" == 'true' ]]; then flags+=(--prerelease); fi

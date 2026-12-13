@@ -7,6 +7,8 @@ on:
     branches: ['main']
     paths:
       - 'app/**'
+      - 'cloud/**'
+      - 'web/public/runtime/orbit-*'
       - 'core/**'
       - 'gradle/**'
       - 'gradlew'
@@ -21,6 +23,8 @@ on:
   pull_request:
     paths:
       - 'app/**'
+      - 'cloud/**'
+      - 'web/public/runtime/orbit-*'
       - 'core/**'
       - 'gradle/**'
       - 'gradlew'
@@ -53,6 +57,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  cloud-play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: cloud
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: cloud/package-lock.json
+      - run: npm ci --ignore-scripts
+      - name: Exercise isolated game sessions and the real WebRTC receiver in parallel
+        env:
+          WUT_CHROMIUM: /usr/bin/google-chrome
+          WUT_TEST_NO_SANDBOX: '1'
+        run: npm test
+
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30

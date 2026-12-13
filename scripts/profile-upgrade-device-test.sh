@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Settled same-source profile persistence: debug code4 -> fresh process -> install-r code5.
-# Use a disposable emulator with no installed package newer than code4. This script never
+# Settled same-source profile persistence: debug code5 -> fresh process -> install-r code6.
+# Use a disposable emulator with no installed package newer than code5. This script never
 # downgrades, uninstalls or clears app data; callers must order other version tests explicitly.
 set -euo pipefail
 repo_dir=$(cd -- "$(dirname -- "$0")/.." && pwd)
@@ -22,7 +22,7 @@ from pathlib import Path
 out, token, serial = sys.argv[1:]
 Path(out, 'result.json').write_text(json.dumps({
     'status': 'running', 'runToken': token, 'serial': serial,
-    'startedEpochMs': int(time.time() * 1000), 'beforeVersionCode': 4, 'afterVersionCode': 5,
+    'startedEpochMs': int(time.time() * 1000), 'beforeVersionCode': 5, 'afterVersionCode': 6,
     'scope': 'Eight independent same-origin profiles, settled data, real process stop, same-source debug install-r',
     'uninstallOrDataClearBetweenPhases': False, 'downgradeUsed': False,
 }, indent=2) + '\n')
@@ -91,9 +91,9 @@ Path(sys.argv[1]).write_text(json.dumps({
 PY
 }
 
-stage=build-code4
+stage=build-code5
 source_manifest "$out/source-before-seed.json"
-bash ./gradlew --no-daemon --console=plain -PwutVersionCode=4 -PwutVersionName=0.1.3 \
+bash ./gradlew --no-daemon --console=plain -PwutVersionCode=5 -PwutVersionName=0.1.4 \
   :app:assembleDebug :app:assembleDebugAndroidTest
 baseline_apk=app/build/outputs/apk/debug/app-debug.apk
 test_apk=app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
@@ -102,10 +102,10 @@ baseline_sha=$(sha256sum "$baseline_apk" | awk '{print $1}')
 test_sha=$(sha256sum "$test_apk" | awk '{print $1}')
 python3 scripts/verify-network-fixture-packaging.py "$baseline_apk" --expect-fixtures no \
   --test-apk "$test_apk" > "$out/baseline-packaging.json"
-stage=install-code4
-adb_device install -r "$baseline_apk" > "$out/install-code4.txt"
+stage=install-code5
+adb_device install -r "$baseline_apk" > "$out/install-code5.txt"
 adb_device install -r "$test_apk" > "$out/install-test.txt"
-adb_device shell dumpsys package dev.wut.browser > "$out/package-code4.txt"
+adb_device shell dumpsys package dev.wut.browser > "$out/package-code5.txt"
 adb_device shell dumpsys webviewupdate > "$out/webview-provider.txt"
 
 run_phase() {
@@ -178,7 +178,7 @@ run_phase seed seedIndependentProfiles "$baseline_sha" 0
 stop_observed_process before-preflight
 run_phase preflight verifyIndependentProfilesBeforeUpgrade "$baseline_sha" "$stopped_pid"
 
-stage=build-code5
+stage=build-code6
 source_manifest "$out/source-before-update.json"
 python3 - "$out" <<'PY'
 import json, sys
@@ -188,15 +188,15 @@ before = json.loads((out / 'source-before-seed.json').read_text())
 after = json.loads((out / 'source-before-update.json').read_text())
 assert before['sourceSha256'] == after['sourceSha256'], 'Source changed between seed and candidate builds'
 PY
-bash ./gradlew --no-daemon --console=plain -PwutVersionCode=5 -PwutVersionName=0.1.3 :app:assembleDebug
+bash ./gradlew --no-daemon --console=plain -PwutVersionCode=6 -PwutVersionName=0.1.4 :app:assembleDebug
 cp app/build/outputs/apk/debug/output-metadata.json "$out/candidate-output-metadata.json"
 candidate_sha=$(sha256sum "$baseline_apk" | awk '{print $1}')
 python3 scripts/verify-network-fixture-packaging.py "$baseline_apk" --expect-fixtures no \
   > "$out/candidate-packaging.json"
 stop_observed_process before-install
-stage=install-code5
-adb_device install -r "$baseline_apk" > "$out/install-r-code5.txt"
-adb_device shell dumpsys package dev.wut.browser > "$out/package-code5.txt"
+stage=install-code6
+adb_device install -r "$baseline_apk" > "$out/install-r-code6.txt"
+adb_device shell dumpsys package dev.wut.browser > "$out/package-code6.txt"
 run_phase verify verifyIndependentProfilesAfterUpgrade "$candidate_sha" "$stopped_pid"
 
 stage=validate-complete-evidence
@@ -211,7 +211,7 @@ checkpoint_sha = hashlib.sha256(checkpoint_bytes).hexdigest()
 checkpoint = json.loads(checkpoint_bytes)
 assert checkpoint['runToken'] == token
 assert len({value['pid'] for value in phase.values()}) == 3
-assert [phase[name]['installedVersionCode'] for name in phase] == [4, 4, 5]
+assert [phase[name]['installedVersionCode'] for name in phase] == [5, 5, 6]
 assert phase['seed']['installedApkSha256'] == phase['preflight']['installedApkSha256'] == baseline_sha
 assert phase['verify']['installedApkSha256'] == candidate_sha
 assert baseline_sha != candidate_sha

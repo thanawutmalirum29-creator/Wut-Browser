@@ -146,6 +146,7 @@ class LocalizationDeviceTest {
         val menuScroll = scrollParentClass(menuAnchor)
         for (label in listOf(
             text("Games & favorites", "เกมและรายการโปรด"),
+            text("Cloud Play", "เล่นบนคลาวด์"),
             text("Browser profiles", "โปรไฟล์เบราว์เซอร์"),
             text("Performance monitor", "ตรวจประสิทธิภาพ"),
             text("Network & connection checks", "เครือข่ายและตรวจการเชื่อมต่อ"),
@@ -200,6 +201,19 @@ class LocalizationDeviceTest {
         waitFor("$language panel dismissed") {
             device.findObject(By.desc(closeDescription)) == null && device.findObject(By.desc(menuDescription)) != null
         }
+        visibleDescription(device, menuDescription).click()
+        visibleText(device, text("Cloud Play", "เล่นบนคลาวด์")).click()
+        val exitPlayer = text("Return to browser", "กลับไปที่เบราว์เซอร์")
+        visibleDescription(device, exitPlayer)
+        waitFor("Bundled cloud receiver rendered in $language") {
+            device.hasObject(By.clazz("android.webkit.WebView")) &&
+                device.hasObject(By.textContains(text("HTTPS server", "เซิร์ฟเวอร์ HTTPS")))
+        }
+        visibleDescription(device, exitPlayer).click()
+        waitFor("Cloud player dismissed") { !device.hasObject(By.desc(exitPlayer)) }
+        assertSame("Cloud player leaves the local WebView attached", view, main { engine.webView(seed) })
+        assertEquals("Cloud player did not navigate the local tab", document, javascript("window.fixtureInstanceId"))
+        observation.put("cloudReceiverReturnedToDocument", true)
     }
 
     private fun visibleText(device: UiDevice, expected: String): UiObject2 {

@@ -46,7 +46,7 @@ class ProfileUpgradeDeviceTest {
     private lateinit var phase: String
 
     @Test fun seedIndependentProfiles() = runPhase("seed") {
-        assertEquals("The disposable seed APK must be code 4", 4L, installedVersionCode())
+        assertEquals("The disposable seed APK must be code 5", 5L, installedVersionCode())
         val original = store.load()
         assertTrue("Existing metadata must be readable", store.snapshotReadable)
         val firstProfile = BrowserProfile(
@@ -211,16 +211,16 @@ class ProfileUpgradeDeviceTest {
             .put("nativeStorageFlushAcknowledgement", false)
     }
 
-    @Test fun verifyIndependentProfilesBeforeUpgrade() = runPhase("preflight") { verifyPersistentProfiles(4L) }
+    @Test fun verifyIndependentProfilesBeforeUpgrade() = runPhase("preflight") { verifyPersistentProfiles(5L) }
 
-    @Test fun verifyIndependentProfilesAfterUpgrade() = runPhase("verify") { verifyPersistentProfiles(5L) }
+    @Test fun verifyIndependentProfilesAfterUpgrade() = runPhase("verify") { verifyPersistentProfiles(6L) }
 
     private fun verifyPersistentProfiles(expectedVersion: Long) {
         assertEquals("The expected APK version is actually installed", expectedVersion, installedVersionCode())
         assertTrue("Immutable seed checkpoint survived", checkpointFile.isFile)
         val state = JSONObject(checkpointFile.readText())
         assertEquals(args.getString("profileUpgradeRun"), state.getString("runToken"))
-        assertEquals(4L, state.getLong("seedVersionCode"))
+        assertEquals(5L, state.getLong("seedVersionCode"))
         assertNotEquals("The seed process must not be reused", state.getInt("seedPid"), Process.myPid())
         val stopped = requireNotNull(args.getString("profileUpgradeStoppedPid")).toInt()
         assertNotEquals("Host-stopped process must not be reused", stopped, Process.myPid())
