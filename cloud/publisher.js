@@ -140,3 +140,18 @@ window.publish = async ({ rtc, offer }) => {
     throw error
   }
 }
+
+// Report observed encoder data separately from requested quality and capture settings.
+window.encoderStats = async () => {
+  const stats = await current.video.getStats()
+  const video = [...stats.values()].find(r => r.type === 'outbound-rtp' && r.kind === 'video')
+  if (!video?.framesEncoded) return null
+  const source = stats.get(video.mediaSourceId)
+  const pair = [...stats.values()].find(r => r.type === 'candidate-pair' && r.nominated)
+  return {
+    captureFps: source?.framesPerSecond ?? null, encodeFps: video.framesPerSecond ?? null,
+    encoder: video.encoderImplementation ?? null, powerEfficient: video.powerEfficientEncoder ?? null,
+    encodeMs: Number.isFinite(video.totalEncodeTime) ? Math.round(video.totalEncodeTime * 1000 / video.framesEncoded) : null,
+    bandwidthKbps: Number.isFinite(pair?.availableOutgoingBitrate) ? Math.round(pair.availableOutgoingBitrate / 1000) : null
+  }
+}

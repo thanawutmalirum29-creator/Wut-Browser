@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { readFile } from 'node:fs/promises'
+import { gpuActive } from './runtime.mjs'
 import { chromium } from 'playwright-core'
 
 const origin = 'https://orbit.wut.invalid'
@@ -14,13 +15,14 @@ const policy = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-
 
 // One fresh Chromium process tree per reservation. Sum proportional memory
 // across its processes on Linux, including the renderer, GPU and audio helpers.
-export async function usage(cdp) {
+export async function usage(cdp, sampleGPU = false) {
   const { processInfo } = await cdp.send('SystemInfo.getProcessInfo')
   const kb = await Promise.all(processInfo.map(async ({ id }) => {
     const data = await readFile('/proc/' + id + '/smaps_rollup', 'utf8').catch(() => '')
     return Number(/^Pss:\s+(\d+)/m.exec(data)?.[1])
   }))
   return {
+    ...(sampleGPU ? { gpuActive: await gpuActive(processInfo.map(p => p.id)) } : {}),
     pssMiB: kb.length && kb.every(Number.isFinite) ? Math.round(kb.reduce((a, b) => a + b) / 1024) : null,
     cpuSeconds: processInfo.reduce((sum, p) => sum + p.cpuTime, 0)
   }
@@ -123,7 +125,7 @@ async function loadGame(page, game, audio, maxFps) {
 }
 
 export async function launchGame({
-  executablePath, sandbox, game, audio = false, offer, rtc, signal, connected, end, onResume,
+  executablePath, sandbox, game, audio = false, offer, rtc, signal, connected, end, onResume, onMetrics,
   maxHeight = 720, maxFps = 30
 }) {
   const marker = 'WutCapture-' + randomUUID()
@@ -195,9 +197,21 @@ export async function launchGame({
     onResume?.(publish)
     const cdp = await browser.newBrowserCDPSession()
     let previous
+    let previousDraws
     async function report() {
       try {
-        const metrics = await usage(cdp)
+        const metrics = await usage(cdp, process.env.WUT_GPU_TELEMETRY === '1')
+        const stream = await publisher.evaluate(() => window.encoderStats()).catch(() => null)
+        if (stream) {
+          if (!game.url) {
+            const draws = await page.evaluate(() => window.orbitDraws)
+            const at = performance.now()
+            stream.gameFps = previousDraws ? Math.round((draws - previousDraws.draws) * 1000 / (at - previousDraws.at)) : null
+            previousDraws = { draws, at }
+          }
+          metrics.stream = { ...stream, gpuActive: metrics.gpuActive ?? null, renderHeight: viewport.height, measuredAt: Date.now() }
+          onMetrics?.(metrics.stream)
+        }
         const now = performance.now()
         const delta = metrics.cpuSeconds - previous?.cpuSeconds
         // 100% represents one CPU core. A process leaving the tree can lower

@@ -1,0 +1,9 @@
+**
+!cloud/package.json
+!cloud/package-lock.json
+!cloud/*.js
+!cloud/*.mjs
+!cloud/deploy/check.mjs
+!app/src/main/assets/cloud/*
+!web/public/runtime/orbit-worker.js
+!web/public/runtime/orbit-core.wasm

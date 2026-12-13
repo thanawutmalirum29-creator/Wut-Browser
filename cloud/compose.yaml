@@ -1,0 +1,21 @@
+services:
+  runtime:
+    build:
+      context: ..
+      dockerfile: cloud/Dockerfile
+    image: wut-cloud-runtime:local
+    network_mode: host
+    restart: unless-stopped
+    stop_grace_period: 75s
+    shm_size: 1gb
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=1g,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    env_file:
+      - path: ${WUT_RUNTIME_DIR:?set the private runtime directory}/runtime.env
+        required: true
+    volumes:
+      - ${WUT_RUNTIME_DIR:?set the private runtime directory}:/run/wut:ro

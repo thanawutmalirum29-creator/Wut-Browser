@@ -87,3 +87,49 @@ body.expanded #tabs, body.expanded #toolbar > :not(#expand), body.expanded #stat
 body.expanded #toolbar { position: absolute; bottom: 0; right: 0 }
 body.expanded #expand { background: #111528c9; border: 1px solid #ffffff54 }
 body.expanded .tile { padding: 0; border-radius: 0; box-shadow: none }
+
+/* Keep the manager in the scrolling lobby, outside the live video grid. */
+#lobby { grid-template-columns: minmax(0, 1fr) }
+#manageOpen { margin-top: 12px; width: 100%; color: var(--mint); border-color: #47636f; background: transparent }
+#revision:empty, #fleetStatus:empty, #adminStatus:empty { display: none }
+#revision { color: var(--mint) }
+#manager { width: min(100%, 920px); overflow-wrap: anywhere; padding: clamp(14px, 3vw, 28px) }
+#manager header { justify-content: space-between; margin-bottom: 18px }
+#manager h1 { font-size: clamp(1.25rem, 5vw, 1.85rem) }
+#manager h2 { font-size: 1.08rem; margin-top: 8px }
+#manager input, #manager select, #manager button { min-width: 0; max-width: 100% }
+#manager small { display: block; color: #bbc5df; font-size: .8rem }
+#manager span { padding: 0 }
+#manager .option { gap: 8px }
+#dispatch .fields { grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)) }
+#dispatch .fields label:nth-of-type(2), #dispatch .fields label:nth-of-type(4) { grid-column: span 2 }
+#manager summary { padding: 12px 0; color: var(--mint); cursor: pointer }
+#manager pre { max-height: 20rem; overflow: auto; font-size: .82rem; padding: 12px; background: #090d19; border-radius: 8px }
+#manager button, .actions button { padding: 9px 12px; font-size: .9rem }
+.actions, .machineHead { display: flex; align-items: center; gap: 8px }
+.actions { flex-wrap: wrap; margin: 10px 0 }
+.actions .primary { width: auto }
+.actions select { flex: 1 1 11rem }
+#join, #addHost { color: #0a302c; background: var(--mint) }
+#fleetStatus, #adminStatus, .confirmAction p { color: #ffcf90 }
+.panel, .machine { min-width: 0; padding: clamp(12px, 2vw, 18px); border-radius: 16px; background: #101527; border: 1px solid #333e58 }
+.panel, #nativeList .machine { margin: 14px 0 }
+.fields, #hostList { display: grid; gap: 12px; margin: 12px 0; align-items: end }
+.fields { grid-template-columns: repeat(auto-fit, minmax(min(100%, 174px), 1fr)) }
+.fields label { margin: 0; min-width: 0; font-size: .87rem }
+.fields input, .fields select { display: block; width: 100%; margin-top: 4px; font-size: 1rem }
+#hostList { grid-template-columns: repeat(auto-fit, minmax(min(100%, 325px), 1fr)); align-items: stretch }
+.machineHead > div { flex: 1 }
+.machineHead i { background: #293551; color: #b9b2ff; border-radius: 12px; padding: 10px; font-style: normal; font-weight: 750 }
+.machineHead button { font-size: 1.4rem !important; background: transparent; color: #ffdb85 }
+.metrics { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; margin: 14px 0; font-size: .9rem; font-variant-numeric: tabular-nums }
+.machine .actions { margin-bottom: 0 }
+#directory { border-top: 1px solid #394360; margin-top: 18px }
+.directoryItem { position: relative; padding: 14px 104px 14px 0; border-bottom: 1px solid #394360 }
+.directoryItem button { position: absolute; right: 0; top: 14px }
+#manageClose { flex-shrink: 0 }
+@media (max-width: 419px) {
+  #lobby { padding: 8px }
+  #manager .fields { grid-template-columns: minmax(0, 1fr) }
+  #dispatch .fields label:nth-of-type(n) { grid-column: 1 }
+}
