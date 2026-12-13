@@ -143,6 +143,11 @@ if __name__ == "__main__":
             partition(gate.source_cases(Path.cwd()))
             print(",".join("dev.wut.browser." + klass for klass in GROUPS[lane]))
     elif op == "check":
-        inventory(Path("evidence"), lane)
+        cases = inventory(Path("evidence"), lane)
+        if lane == "controls":
+            # Surface a gesture or accessibility proof failure immediately.
+            # The aggregate comparison independently rechecks the same files.
+            gate.validate_gaming(Path("evidence"), cases, lane=lane)
+            gate.validate_adaptive(Path("evidence"), cases, lane=lane)
     else:
         raise SystemExit("Expected selectors or check")

@@ -43,12 +43,13 @@ def component(evidence, sha, tree, reports, group, *, endurance=False, qualify=F
         for count, minutes in workloads(endurance):
             job = f"cloud-endurance-{minutes}" if minutes else f"cloud-smoke-{count}"
             fetch(job, f"cloud-streams-{count}-{minutes}")
+        return ({"cloudPlay": validate_cloud(reports, sha, Path.cwd(), endurance)}, folders)
+    if group == "host":
         host, _, directory = fetch("cloud-host", "cloud-host", "cloud.xml")
         host.require_steps("cloud-host", ["Public Gateway, owner recovery and impaired network",
                                           "Verify relay-only video on loopback", "Build and restart the container host",
                                           "Check Cloud Host evidence"])
-        return ({"cloudPlay": validate_cloud(reports, sha, Path.cwd(), endurance),
-                 "cloudHost": validate_cloud_host(directory, sha, tree)}, folders)
+        return ({"cloudHost": validate_cloud_host(directory, sha, tree)}, folders)
 
     require(group == "android", "Unknown group")
     build, archive, directory = fetch("build", "android-inputs")
@@ -87,7 +88,7 @@ def timings(roots, comparison):
     return rows
 
 
-def negative_controls(full, sha):
+def negative_controls(full, sha, android_source):
     """Reject damaged copies of actual artifacts, leaving the originals in place."""
     rejected = []
 
@@ -125,7 +126,7 @@ def negative_controls(full, sha):
         provenance["beforeVersionCode"] = gate.CODE
         (migration / "provenance.json").write_text(json.dumps(provenance))
         reject("wrong-migration-baseline", lambda: gate.validate_migration(
-            work, sha, gate.candidate_hashes(full)))
+            work, android_source, gate.candidate_hashes(full)))
         tree = ET.parse(full / "android-tests.xml")
         suite = tree.getroot()
         case = next(c for c in suite.iter("testcase") if c.get("classname") == "dev.wut.browser.CloudPlayerDeviceTest")
@@ -157,7 +158,7 @@ def verify():
     head, tree = subprocess.check_output(["git", "rev-parse", "HEAD", "HEAD^{tree}"], text=True).splitlines()
     require(head == sha and os.environ["ENDURANCE"] in {"true", "false"}, "Invalid source or endurance selection")
     qualify = os.environ.get("QUALIFY_SHARDS") == "true"
-    from impact import validate
+    from impact import validate, identity
     run_id = int(os.environ["GITHUB_RUN_ID"])
     run = api(f"actions/runs/{run_id}")
     require(run["id"] == run_id and run["repository"]["full_name"] == REPO
@@ -174,7 +175,9 @@ def verify():
     evidence.downloaded.clear()
     result = {"source": sha, "tree": tree, "runId": run_id, "attempt": evidence.attempt,
               "reused": data.get("reused", {})}
-    for group in ("android", "cloud"):
+    result["proofs"] = {}
+    for group in ("android", "cloud", "host"):
+        before = set(evidence.downloaded)
         pinned = result["reused"].get(group)
         directory = Path("reports") / group
         if pinned:
@@ -186,6 +189,9 @@ def verify():
         else:
             value, roots = component(evidence, sha, tree, directory, group,
                                      endurance=os.environ["ENDURANCE"] == "true", qualify=qualify)
+        if data.get("suites"):
+            artifacts = {k: v for k, v in evidence.downloaded.items() if k not in before}
+            result["proofs"][group] = pinned["proof"] if pinned else identity(data["suites"][group], artifacts)
         result.update(value)
         if group == "android":
             full = roots["canonical"]
@@ -193,7 +199,9 @@ def verify():
         status = "REUSED" if pinned else "TESTED"
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
             print(f"\n**{group} · {status}** · source " + (pinned["source"] if pinned else head), file=out)
-    result["negativeControls"] = negative_controls(full, result["reused"].get("cloud", {}).get("source", sha))
+    result["negativeControls"] = negative_controls(
+        full, result["reused"].get("cloud", {}).get("source", sha),
+        result["reused"].get("android", {}).get("source", sha))
     result["artifacts"] = evidence.downloaded
     Path("verified.json").write_text(json.dumps(result, indent=2) + "\n")
 

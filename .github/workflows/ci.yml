@@ -71,11 +71,13 @@ concurrency:
 jobs:
   evidence:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     outputs:
       mode: ${{ steps.plan.outputs.mode }}
+      retire: ${{ steps.plan.outputs.retire }}
       android: ${{ steps.plan.outputs.android }}
       cloud: ${{ steps.plan.outputs.cloud }}
+      host: ${{ steps.plan.outputs.host }}
       image: ${{ steps.plan.outputs.image }}
       packages: ${{ steps.plan.outputs.packages }}
     steps:
@@ -102,7 +104,7 @@ jobs:
     name: desktop-${{ matrix.platform }}
     if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.migration_only) }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 35
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
@@ -272,7 +274,7 @@ jobs:
           node --version >> evidence/host/source.txt
           npm --prefix cloud/public ci --ignore-scripts
       - name: Public Gateway, owner recovery and impaired network
-        if: needs.evidence.outputs.cloud == 'test'
+        if: needs.evidence.outputs.host == 'test'
         run: |
           npm --prefix cloud ci --ignore-scripts
           npm --prefix desktop ci --ignore-scripts --omit=dev
@@ -282,7 +284,7 @@ jobs:
             --test-reporter=junit --test-reporter-destination=evidence/host/cloud.xml \
             cloud/public/test/*.test.mjs cloud/public/test/network-e2e.mjs cloud/controller/recovery.test.mjs
       - name: Verify relay-only video on loopback
-        if: needs.evidence.outputs.cloud == 'test'
+        if: needs.evidence.outputs.host == 'test'
         run: |
           relay="$RUNNER_TEMP/relay"
           mkdir -p "$relay/packages/partial"
@@ -300,14 +302,14 @@ jobs:
           node cloud/deploy/container-smoke.mjs wut-cloud-host:0.1.8 | tee evidence/host/container.log
           bash cloud/deploy/direct-smoke.sh | tee evidence/host/caddy.log
       - name: Check Cloud Host evidence
-        if: needs.evidence.outputs.cloud == 'test'
+        if: needs.evidence.outputs.host == 'test'
         run: |
           PYTHONPATH=scripts python3 - <<'PY'
           from desktop_evidence import Path, git, validate_cloud_host
           print(validate_cloud_host(Path("evidence/host"), git("rev-parse", "HEAD")))
           PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always() && needs.evidence.outputs.cloud == 'test'
+        if: always() && needs.evidence.outputs.host == 'test'
         with:
           name: cloud-host-${{ github.run_attempt }}
           path: evidence/host
@@ -700,8 +702,8 @@ jobs:
           needs.evidence.result == 'success' && needs.evidence.outputs.mode != 'reuse' &&
           (needs.evidence.outputs.cloud == 'reuse' ||
             (needs.cloud-play.result == 'success' && needs.cloud-smoke.result == 'success' &&
-             needs.cloud-host.result == 'success' &&
              (needs.cloud-play.outputs.endurance == 'false' || needs.cloud-endurance.result == 'success'))) &&
+          (needs.evidence.outputs.host == 'reuse' || needs.cloud-host.result == 'success') &&
           (needs.evidence.outputs.android == 'reuse' ||
             (needs.build.result == 'success' && needs.device-tests.result == 'success' &&
              needs.device-tests-api35-regression.result == 'success')) }}
@@ -742,3 +744,17 @@ jobs:
           path: verified.json
           retention-days: 30
           if-no-files-found: error
+
+  retire:
+    needs: evidence
+    if: >-
+      github.event_name == 'pull_request' && github.run_attempt == 1 &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      needs.evidence.outputs.retire != '' && needs.evidence.outputs.retire != '[]'
+    permissions:
+      actions: write
+      contents: read
+      pull-requests: read
+    uses: ./.github/workflows/pr-retire.yml
+    with:
+      candidates: ${{ needs.evidence.outputs.retire }}

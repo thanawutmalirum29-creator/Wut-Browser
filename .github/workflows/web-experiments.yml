@@ -28,9 +28,10 @@ concurrency:
 jobs:
   evidence:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 22
     outputs:
       mode: ${{ steps.plan.outputs.mode }}
+      retire: ${{ steps.plan.outputs.retire }}
       image: ${{ steps.plan.outputs.image }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -190,3 +191,17 @@ jobs:
           path: web/test-results/prototype-${{ matrix.engine }}
           if-no-files-found: error
           retention-days: 30
+
+  retire:
+    needs: evidence
+    if: >-
+      github.event_name == 'pull_request' && github.run_attempt == 1 &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      needs.evidence.outputs.retire != '' && needs.evidence.outputs.retire != '[]'
+    permissions:
+      actions: write
+      contents: read
+      pull-requests: read
+    uses: ./.github/workflows/pr-retire.yml
+    with:
+      candidates: ${{ needs.evidence.outputs.retire }}

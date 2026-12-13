@@ -610,12 +610,16 @@ private fun FullscreenPicker(activity: MainActivity, th: Boolean) {
                 }
             },
             shape = CircleShape, color = Color(0xDD242334), border = BorderStroke(1.dp, Violet)) {
-            Box(Modifier.fillMaxSize().semantics { if (floating) contentDescription = description }
-                .combinedClickable(role = Role.Button, onLongClick = { activity.leaveFullscreen() }) {
-                    if (floating) activity.switchTab(1) else activity.leaveFullscreen()
-                }, contentAlignment = Alignment.Center) {
-                Text(if (floating) index.toString() else "W", color = Violet, fontWeight = FontWeight.Black, fontSize = 19.sp)
-            }
+            // Keep the name and the click on one leaf. A merging parent
+            // with a separate Text child exposes a non-actionable virtual label.
+            Text(if (floating) index.toString() else "W",
+                modifier = Modifier.fillMaxSize()
+                    .combinedClickable(role = Role.Button, onLongClick = { activity.leaveFullscreen() }) {
+                        if (floating) activity.switchTab(1) else activity.leaveFullscreen()
+                    }
+                    .semantics { if (floating) contentDescription = description }
+                    .wrapContentSize(Alignment.Center),
+                color = Violet, fontWeight = FontWeight.Black, fontSize = 19.sp)
         }
         if (floating) return@BoxWithConstraints
         var drag by remember { mutableFloatStateOf(0f) }

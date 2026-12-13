@@ -219,7 +219,7 @@ class AdaptiveDeviceTest {
                     }
                     val matches = device.findObjects(selector).mapNotNull { node ->
                         val rect = Rect(node.visibleBounds)
-                        rect.takeIf { !it.isEmpty && node.isEnabled }
+                        rect.takeIf { !it.isEmpty && node.isEnabled && (description != "Next tab" || node.isClickable) }
                     }
                     assertTrue("Ambiguous rendered control: $description", matches.size <= 1)
                     result = matches.singleOrNull()?.takeIf {

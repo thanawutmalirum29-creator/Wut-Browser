@@ -41,7 +41,7 @@ def digest(path):
 
 def inputs(workflow, platform=None):
     # Explicit pins make a decision auditable even without a copy of the tree.
-    paths = [f".github/workflows/{workflow}.yml", "scripts/merge_evidence.py"]
+    paths = [f".github/workflows/{workflow}.yml", "scripts/merge_evidence.py", "scripts/impact.py"]
     if platform:
         paths += ["desktop/electron-builder.yml", "desktop/package.json", "desktop/package-lock.json",
                   "cloud/public/package-lock.json", "web/package-lock.json",
@@ -152,12 +152,12 @@ class Evidence:
         self.downloaded[name] = {"id": item["id"], "digest": item["digest"]}
         return item
 
-    def receipt(self, directory, platform=None):
+    def receipt(self, directory, platform=None, *, exact=True):
         self.download(f"source-{platform}" if platform else "source", directory)
         data = json.loads((directory / "source.json").read_text())
         check(data["run"] == self.run["id"] and data["attempt"] == self.attempt, "Wrong receipt")
         check(data["repository"] == REPO and data["platform"] == platform and data["workflow"] in WORKFLOWS and
-              data["inputs"] == inputs(data["workflow"], platform), "Repository, lane or build inputs changed")
+              (not exact or data["inputs"] == inputs(data["workflow"], platform)), "Repository, lane or build inputs changed")
         return data
 
 
@@ -268,6 +268,9 @@ def plan(workflow, platform=None):
             if kind == "pull_request":
                 from impact import decide
                 decide(event, data)
+            elif kind in ("push", "workflow_dispatch"):
+                from impact import record_inputs
+                record_inputs(data)
             if kind == "push" and os.environ["GITHUB_REF"] == "refs/heads/main":
                 with tempfile.TemporaryDirectory() as temp:
                     root = Path(temp)
@@ -286,12 +289,19 @@ def plan(workflow, platform=None):
                                 artifacts=evidence.downloaded, reason="Verified previous test results. Source tree matched. "
                                 "Reused verified CI evidence. Redundant tests skipped.")
     except (Exception, SystemExit) as error:
+        for key in ("reused", "retire", "required", "schedule"):
+            data.pop(key, None)
         data.update(mode="test", reason=f"Full checks required ({type(error).__name__}): {str(error)[:180]}")
     Path("source.json").write_text(json.dumps(data, indent=2))
     summary = f"### {platform or workflow} · {data['mode']}\n\n{data['reason']}\n\nCommit `{head}` · Tree `{tree}`\n"
     if "origin" in data:
         run, attempt, tested = data["origin"]
         summary += f"\n[PR run {run}, attempt {attempt}](https://github.com/{REPO}/actions/runs/{run}) · Tested `{tested}`\n"
+    for group, record in data.get("schedule", {}).items():
+        actions = [record[k] for k in ("impact", "await", "action") if k in record]
+        summary += f"\n**{group}** · " + " → ".join(actions) + "\n"
+    for item in data.get("retire", []):
+        summary += f"\nCancel Superseded · candidate {item['run']} · pending final guard\n"
     for group, proof in data.get("reused", {}).items():
         summary += (f"\n**{group} · UNAFFECTED · REUSED** [run {proof['run']}, attempt {proof['attempt']}]"
                     f"(https://github.com/{REPO}/actions/runs/{proof['run']}) · {proof['source']} → {head}\n")
@@ -304,14 +314,15 @@ def plan(workflow, platform=None):
         out.write(summary)
     with open(os.environ["GITHUB_OUTPUT"], "a") as out:
         print("mode=" + data["mode"], file=out)
+        print("retire=" + json.dumps([r["run"] for r in data.get("retire", [])]), file=out)
         # Reuse test results only. Never sign or distribute a PR's binaries.
         packages = data["mode"] == "test" or (data["mode"] == "reuse" and message.startswith("[publish-"))
         if workflow == "ci" and not platform:
-            for group in ("android", "cloud"):
+            for group in ("android", "cloud", "host"):
                 reused = group in data.get("reused", {})
                 mode = "reuse" if reused or data["mode"] == "reuse" else "test"
                 print(group + "=" + mode, file=out)
-            packages = packages or data["mode"] == "incremental" and "cloud" not in data["reused"]
+            packages = packages or data["mode"] == "incremental" and "host" not in data["reused"]
         print("packages=" + str(packages).lower(), file=out)
         print("image=" + os.environ.get("ImageVersion", ""), file=out)
 

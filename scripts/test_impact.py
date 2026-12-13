@@ -1,0 +1,174 @@
+"""Exercise the PR policy without talking to GitHub or cancelling real jobs."""
+from copy import deepcopy
+import json
+import os
+from pathlib import Path
+import tempfile
+import textwrap
+import unittest
+from unittest.mock import patch
+
+import impact as ci
+
+
+class Scheduling(unittest.TestCase):
+    def setUp(self):
+        repo = {"full_name": ci.REPO}
+        self.head, self.prev = "a" * 40, "b" * 40
+        self.pr = dict(number=19, head=dict(sha=self.head, repo=repo, ref="feature/demo"),
+                       base=dict(repo=repo, ref="main", sha="c"*40), title="[qualify-shards] check", state="open")
+        self.run = dict(id=8, run_attempt=1, head_sha=self.prev, path=".github/workflows/ci.yml",
+                        head_branch="feature/demo", event="pull_request", pull_requests=[self.pr],
+                        repository=repo, head_repository=repo, status="in_progress", conclusion=None)
+        self.plan = dict(repository=ci.REPO, run=9, attempt=1, workflow="ci", platform=None, pr=19,
+                         before=self.pr["base"]["sha"], environment={"ImageVersion": "1"}, mode="test")
+        self.jobs = [dict(name="evidence", status="completed", conclusion="success"),
+                     dict(name="device-tests", status="in_progress", conclusion=None)]
+        self.diff = {g: False for g in ("android", "host", "cloud", "linux", "windows")}
+
+    def test_source_graph_handles_transitive_inputs_and_mode_changes(self):
+        tree = ci.local_tree()
+        def impacted(path):
+            return {g for g, same in ci.compare_sources(tree, dict(tree, **{path: "new-content-or-mode"}),
+                                                       (*self.diff, "web", "web-experiments")).items() if not same}
+        self.assertEqual(impacted("app/src/main/java/dev/wut/browser/ui/BrowserScreen.kt"), {"android"})
+        self.assertEqual(impacted("web/src/main.ts"), {"host", "web", "windows", "linux"})
+        self.assertEqual(impacted("desktop/installer.nsh"), {"windows"})
+        self.assertEqual(impacted("scripts/api35-regression-tests.sh"), {"android"})
+        self.assertEqual(impacted("cloud/deploy/Direct.Caddyfile"), {"host", "web"})
+        self.assertIn("android", impacted("core/src/main/New.kt"))
+        for path in ("app/src/main/assets/cloud/editor.js", "cloud/public/protocol.mjs", "cloud/runtime.mjs"):
+            self.assertEqual(impacted(path), set(self.diff) | {"web"})
+        self.assertEqual(impacted("web/package-lock.json"), {"web", "web-experiments", "host", "linux", "windows"})
+        self.assertEqual(impacted("unclassified-build-rule"), set(self.diff) | {"web", "web-experiments"})
+        self.assertEqual(impacted("docs/HANDOVER_0.1.8.md"), set())
+
+    def test_relative_import_crosses_boundaries_and_cycles_stop(self):
+        self.assertIn("direct-client", ci.imports()["web-ui"])
+        edges = {"android-ui": {"web-ui"}, "web-ui": {"android-ui"}}
+        self.assertIn("web-ui", ci.closure("android", edges))
+
+    def test_suite_hashes_pin_environment_configuration_and_artifact_digest(self):
+        old = deepcopy(self.plan)
+        ci.record_inputs(old, True)
+        self.assertEqual(len(old["suites"]["android"]), 11)
+        ci.record_inputs(self.plan)
+        self.assertEqual(len(self.plan["suites"]["android"]), 3)
+        self.plan["environment"]["ImageVersion"] = "2"
+        ci.record_inputs(self.plan, True)
+        self.assertNotEqual(old["suites"]["host"], self.plan["suites"]["host"])
+        self.assertNotEqual(ci.identity(old["suites"], {"digest": "a"}), ci.identity(old["suites"], {"digest": "b"}))
+
+    def test_keep_mixed_untrusted_newer_and_non_pr_work(self):
+        def eligible(run, matching=self.diff, jobs=self.jobs):
+            return ci.can_retire(run, self.pr, self.plan, matching, jobs)
+        self.assertTrue(eligible(self.run))
+        for change in (dict(id=9), dict(id=12), dict(head_sha=self.head), dict(run_attempt=2),
+                       dict(event="workflow_dispatch"), dict(event="push"), dict(event="workflow_run"),
+                       dict(path=".github/workflows/release.yml"), dict(head_branch="main"),
+                       dict(status="completed"), dict(pull_requests=[]), dict(head_repository=dict(full_name="fork"))):
+            self.assertFalse(eligible(dict(self.run, **change)))
+        for group in self.diff:
+            self.assertFalse(eligible(self.run, dict(self.diff, **{group: True})))
+        self.assertFalse(eligible(self.run, {}))
+        self.assertFalse(eligible(self.run, jobs=self.jobs[:1]))
+        for name in ("signing", "release", "unknown", "cloud-endurance-120"):
+            self.assertFalse(eligible(self.run, jobs=self.jobs + [dict(name=name, status="queued", conclusion=None)]))
+
+    def test_await_existing_stops_at_completion_or_attempt_change(self):
+        record = {}
+        with patch.object(ci.time, "sleep") as sleep, patch.object(ci, "api") as api:
+            api.side_effect = [{"jobs": self.jobs}, dict(self.run, status="completed", conclusion="success")]
+            result = ci.await_existing(self.run, self.pr, self.plan, "android", "evidence", True, record)
+            self.assertEqual((result["conclusion"], record["await"]), ("success", "Await Existing"))
+            sleep.assert_called_once()
+            api.side_effect = [{"jobs": self.jobs}, dict(self.run, run_attempt=2)]
+            with self.assertRaisesRegex(ValueError, "identity"):
+                ci.await_existing(self.run, self.pr, self.plan, "android", "evidence", True, record)
+
+    def test_search_active_work_without_passing_a_newer_failure(self):
+        tree = ci.local_tree()
+        different = dict(tree, **{"app/changed": "1"})
+        failed = dict(self.run, id=7, status="completed", conclusion="failure")
+        with patch.object(ci, "head_tree", side_effect=[different, tree, tree]) as lookup:
+            result = ci.candidate([self.run, failed, dict(self.run, id=6)], "android", tree)
+            self.assertEqual((result, lookup.call_count), (7, 2))
+
+    def test_timeout_and_self_dependency_fall_back(self):
+        with patch.object(ci, "api", return_value={"jobs": self.jobs}), patch.dict(ci.WAIT_SECONDS, android=0):
+            for run in (self.run, dict(self.run, id=9), dict(self.run, id=10)):
+                with self.assertRaises(ValueError):
+                    ci.await_existing(run, self.pr, self.plan, "android", "evidence", True, {})
+
+    def test_finished_jobs_do_not_wait_for_unrelated_work(self):
+        jobs = self.jobs + [dict(name="cloud-host", status="completed", conclusion="success")]
+        self.assertFalse(ci.pending(jobs, "host", False, "evidence"))
+        self.assertTrue(ci.pending(jobs, "android", False, "evidence"))
+
+    def test_changed_queued_work_fails_before_sleep(self):
+        self.plan.update(schedule={"android": {}})
+        with tempfile.TemporaryDirectory() as tmp, patch.object(ci, "ancestor"), patch.object(ci, "api") as api, \
+                patch.object(ci, "head_tree", return_value={"app/missing": "changed"}), patch.object(ci.time, "sleep") as sleep:
+            api.side_effect = [self.run, {"tree": {"sha": "old"}}]
+            with self.assertRaisesRegex(ValueError, "inputs changed"):
+                ci.origin(8, self.pr, self.plan, Path(tmp), "android", wait=True)
+            sleep.assert_not_called()
+
+    def test_bad_artifact_runs_only_affected_component(self):
+        with patch.object(ci, "request", return_value=self.pr), patch.object(ci, "predecessors", return_value=[self.run]), \
+                patch.object(ci, "retire_candidates", return_value=[]), patch.object(ci, "head_tree", return_value=ci.local_tree()), \
+                patch.object(ci, "validate") as validate:
+            def result(event, data, group, folder, **kwargs):
+                if group == "android":
+                    raise ValueError("Corrupted artifact")
+                return {"run": 8}, {}
+            validate.side_effect = result
+            ci.decide({}, self.plan)
+            self.assertEqual(set(self.plan["reused"]), {"cloud", "host"})
+            self.assertEqual(self.plan["required"], {"android": "Corrupted artifact"})
+            self.assertEqual(self.plan["schedule"]["android"]["action"], "Run")
+            self.assertEqual(self.plan["mode"], "incremental")
+
+    def test_failed_or_cancelled_source_never_reused(self):
+        for status in ("failure", "cancelled", "timed_out"):
+            with patch.object(ci, "ancestor"), patch.object(ci, "api", return_value=dict(
+                    self.run, status="completed", conclusion=status)), self.assertRaisesRegex(ValueError, "Unsuccessful"):
+                ci.origin(8, self.pr, self.plan, None, "android", wait=False)
+
+    def test_isolated_write_guard_rechecks_head_path_and_attempt(self):
+        # Exercise the exact checked-in guard with an empty candidate list and a fake API.
+        script = Path(".github/workflows/pr-retire.yml").read_text().split("<<'PY'\n", 1)[1].rsplit("\n          PY", 1)[0]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp, "event.json")
+            path.write_text(json.dumps({"pull_request": self.pr}))
+            with patch.dict(os.environ, GITHUB_EVENT_PATH=str(path), GITHUB_RUN_ID="9",
+                            GITHUB_REPOSITORY=ci.REPO, CANDIDATES="[]"):
+                scope = {}
+                exec(textwrap.dedent(script), scope)
+        requests = []
+        latest = dict(self.run, id=9, head_sha=self.head)
+        live = deepcopy(self.pr)
+        def api(path, post=False):
+            if post:
+                requests.append(path)
+            elif path == "actions/runs/9":
+                return latest
+            elif path == "actions/runs/8":
+                return self.run
+            elif path == "pulls/19":
+                return live
+            elif path.startswith("compare/"):
+                return dict(status="ahead", merge_base_commit={"sha": self.prev})
+            else:
+                return dict(jobs=self.jobs, total_count=len(self.jobs))
+        scope["api"] = api
+        self.assertTrue(scope["retire"](8))
+        for bad in (9, 10, "8", -1, True):
+            self.assertFalse(scope["retire"](bad))
+        for changes in (dict(run_attempt=2), dict(event="push"), dict(status="completed"),
+                        dict(path=".github/workflows/release.yml")):
+            with patch.dict(self.run, **changes):
+                self.assertFalse(scope["retire"](8))
+        live["head"]["sha"] = "e"*40
+        self.assertFalse(scope["retire"](8))
+        self.assertEqual(requests, ["actions/runs/8/cancel"])

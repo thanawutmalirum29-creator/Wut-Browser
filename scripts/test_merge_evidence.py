@@ -170,7 +170,7 @@ class MergeTests(unittest.TestCase):
                 with self.subTest(platform=platform, publish=publish, failed=failed), chdir(self.root), \
                      patch.dict(m.os.environ, env), patch.object(m, "git", return_value="main\ntree"), \
                      patch.object(m, "inputs", return_value={}), patch.object(m, "environment", return_value={"os": platform}), \
-                     patch.object(m, "verify_pr", return_value=(evidence, "tested")), \
+                     patch("impact.record_inputs"), patch.object(m, "verify_pr", return_value=(evidence, "tested")), \
                      patch.object(desktop, "verify_desktop", side_effect=ValueError if failed else None) as validate:
                     Path("output").write_text("")
                     with redirect_stdout(io.StringIO()):
