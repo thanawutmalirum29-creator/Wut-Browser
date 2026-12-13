@@ -97,7 +97,7 @@ def stage_image(evidence, main, output):
     import re
     from merge_evidence import digest, git
 
-    name = "wut-cloud-host-0.1.7.docker.tar.gz"
+    name = "wut-cloud-host-0.1.8.docker.tar.gz"
     require(evidence.run["head_sha"] == main and evidence.run["head_branch"] == "main" and
             evidence.run["event"] in ("push", "workflow_dispatch"), "Only a main image may be published")
     evidence.require_steps("cloud-host", ["Build and restart the container host", "Export the tested Docker image"])

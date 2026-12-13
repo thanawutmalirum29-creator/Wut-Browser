@@ -372,13 +372,13 @@ def validate_evidence(evidence, source_sha, source_root):
 
 
 def require_endurance(channel, run):
-    """Only the explicitly designated 0.1.7 main push uses the short measurements."""
+    """Only the explicitly designated 0.1.8 main push uses the short measurements."""
     if channel == "preview":
         return True
-    require(channel == "stable" and (VERSION, CODE) == ("0.1.7", 8)
+    require(channel == "stable" and (VERSION, CODE) == ("0.1.8", 9)
             and run.get("event") == "push" and run.get("head_branch") == "main"
-            and (run.get("head_commit") or {}).get("message", "").startswith("[publish-stable-v0.1.7] "),
-            "Stable publication requires the designated v0.1.7/code 8 main push")
+            and (run.get("head_commit") or {}).get("message", "").startswith("[publish-stable-v0.1.8] "),
+            "Stable publication requires the designated v0.1.8/code 9 main push")
     return False
 
 

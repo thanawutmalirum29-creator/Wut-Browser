@@ -11,8 +11,8 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 from merge_evidence import DESKTOP, REPO, check, digest, git, inputs, verify_pr
 
-VERSION = "0.1.7"
-WEB_ARCHIVE = "wut-web-0.3.2-static.zip"
+VERSION = "0.1.8"
+WEB_ARCHIVE = "wut-web-0.3.3-static.zip"
 SUFFIXES = {"linux": [".AppImage", ".deb"], "windows": ["-setup.exe", "-portable.exe"]}
 UNIT_FILES = ("desktop/test/*.test.cjs", "desktop/supervisor/test/*.test.cjs",
               "desktop/supervisor/test/gateway.integration.cjs", "desktop/host/test/*.test.mjs")
@@ -129,7 +129,7 @@ def record(platform):
     check(source["commit"] == git("rev-parse", "HEAD") and source["platform"] == platform and
           source["mode"] in ("test", "reuse") and source["inputs"] == inputs("ci", platform), "Desktop source drift")
     check(json.loads(Path("desktop/package.json").read_text())["version"] == VERSION and
-          json.loads(Path("web/package.json").read_text())["version"] == "0.3.2", "Unexpected package versions")
+          json.loads(Path("web/package.json").read_text())["version"] == "0.3.3", "Unexpected package versions")
     folder = Path("evidence/desktop")
     for name in package_names(platform):
         shutil.copyfile(Path("desktop/dist") / name, folder / name)

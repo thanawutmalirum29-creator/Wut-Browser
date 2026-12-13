@@ -293,9 +293,9 @@ jobs:
             bash desktop/host/test/relay.sh | tee evidence/host/turn.log
       - name: Build and restart the container host
         run: |
-          docker build -f cloud/Dockerfile --target host -t wut-cloud-host:0.1.7 .
-          docker image inspect --format '{{.Id}}' wut-cloud-host:0.1.7 > evidence/host/image.txt
-          node cloud/deploy/container-smoke.mjs wut-cloud-host:0.1.7 | tee evidence/host/container.log
+          docker build -f cloud/Dockerfile --target host -t wut-cloud-host:0.1.8 .
+          docker image inspect --format '{{.Id}}' wut-cloud-host:0.1.8 > evidence/host/image.txt
+          node cloud/deploy/container-smoke.mjs wut-cloud-host:0.1.8 | tee evidence/host/container.log
       - name: Check Cloud Host evidence
         if: needs.evidence.outputs.cloud == 'test'
         run: |
@@ -313,9 +313,9 @@ jobs:
       - name: Export the tested Docker image
         run: |
           mkdir -p evidence/image
-          docker save wut-cloud-host:0.1.7 | gzip -1 > evidence/image/wut-cloud-host-0.1.7.docker.tar.gz
+          docker save wut-cloud-host:0.1.8 | gzip -1 > evidence/image/wut-cloud-host-0.1.8.docker.tar.gz
           cp evidence/host/{source.txt,image.txt,container.log} evidence/image/
-          (cd evidence/image && sha256sum wut-cloud-host-0.1.7.docker.tar.gz > SHA256SUMS && sha256sum -c SHA256SUMS)
+          (cd evidence/image && sha256sum wut-cloud-host-0.1.8.docker.tar.gz > SHA256SUMS && sha256sum -c SHA256SUMS)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: cloud-image-${{ github.run_attempt }}
@@ -364,8 +364,8 @@ jobs:
           ENDURANCE: >-
             ${{ (github.event_name == 'workflow_dispatch' && inputs.cloud_endurance && !inputs.migration_only) ||
                 (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository &&
-                 startsWith(github.event.pull_request.title, '[qualify-cloud-v0.1.7] ')) ||
-                (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[publish-preview-v0.1.7] ')) }}
+                 startsWith(github.event.pull_request.title, '[qualify-cloud-v0.1.8] ')) ||
+                (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[publish-preview-v0.1.8] ')) }}
         run: echo "endurance=$ENDURANCE" >> "$GITHUB_OUTPUT"
       - run: npm ci --ignore-scripts
       - name: Exercise isolated game sessions and the real WebRTC receiver in parallel
