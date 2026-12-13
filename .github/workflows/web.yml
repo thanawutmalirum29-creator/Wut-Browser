@@ -273,6 +273,9 @@ jobs:
           npm run build
       - name: Install the selected browser
         run: npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Check local touch keyboard with a stopped origin
+        if: matrix.engine == 'chromium' || matrix.engine == 'webkit'
+        run: node tests/keyboard.mjs "${{ matrix.engine }}"
       - name: Verify one-screen layouts, profile isolation and retained browser tabs
         run: node tests/web-profiles.mjs "${{ matrix.engine }}"
       - name: Check out the profile-aware Web 0.2.1 source
