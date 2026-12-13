@@ -1,0 +1,62 @@
+name: Wut 0.1.7 · Package unsigned APK and Cloud ZIP
+on:
+  push:
+    branches: ['build/wut-0.1.7-2599c18']
+    paths: ['.github/workflows/package-0.1.7.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Assemble 0.1.7 from 2599c18
+    if: github.repository == 'thanawutmalirum29-creator/Wut-Browser'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 2599c187686c4deef1556f55d22ab1aa36b523a5
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '21.0.13'
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
+        with:
+          packages: platform-tools
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
+        with:
+          cache-read-only: true
+      - name: Assemble unsigned Android release and Cloud sources
+        run: |
+          sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+          # Keep the release environment and all production credentials out of this build.
+          cat > "$RUNNER_TEMP/unsigned.gradle" <<'GRADLE'
+          gradle.beforeProject { p ->
+              if (p.path == ':app') {
+                  p.pluginManager.withPlugin('com.android.application') {
+                      p.extensions.getByName('androidComponents').finalizeDsl { dsl ->
+                          if (System.getenv('WUT_KEYSTORE_PATH')) throw new GradleException('Unexpected signing material')
+                          dsl.buildTypes.getByName('release').signingConfig = null
+                      }
+                  }
+              }
+          }
+          GRADLE
+          bash gradlew --no-daemon --console=plain --init-script "$RUNNER_TEMP/unsigned.gradle" :app:assembleRelease
+          mkdir -p package
+          cp app/build/outputs/apk/release/app-release-unsigned.apk package/wut-browser-0.1.7-unsigned.apk
+          bash scripts/package-cloud.sh package/wut-cloud-0.1.7.zip
+          git show -s --format='%H%n%T' HEAD > package/source.txt
+          cd package
+          sha256sum *.apk *.zip > SHA256SUMS
+          printf '%s\n' 'Unsigned Android 0.1.7 (8). Not installable until signed with the original key.' 'Cloud ZIP includes source and Docker build context. No public gateway.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload staging files only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: wut-0.1.7-unsigned-and-cloud
+          path: package/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
