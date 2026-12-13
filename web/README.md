@@ -1,12 +1,14 @@
 # Wut Browser Web Edition
 
-**Web 0.3.0 Preview — Launcher and Orbit Catch UI**
+**Web 0.3.1 Preview**
+
+Build from the complete checkout. Vite includes the local editor and keyboard from `app/src/main/assets/cloud/` in the offline shell. Touch fields in the launcher or use the keyboard button on the active Cloud Play tile. The browser controls input on external pages opened in their own tabs. See the [0.1.6 player setup and platform limits](../cloud/UNIVERSAL.md).
 
 The home screen groups profile tabs, address entry, the cloud player, Orbit Catch, Runtime Lab and saved sites. The profile bar and navigation stay available while longer lists scroll inside the app. Use **+** for another profile. Each has a separate launcher database for saved sites, settings and history. Switching profiles keeps open panes mounted in this window. External login cookies, files and local game storage remain browser-managed and shared.
 
 **Cloud Play** opens the trusted host's player in a separate tab. With storage available, the launcher remembers the last HTTPS origin opened in each profile. **Forget address** removes it. Restoring an address makes no connection and says nothing about availability. Check the new tab's address before entering any credentials. The launcher receives no access key, PIN or session token. Storage on the player site is shared across launcher profiles.
 
-Use [Wut Cloud 0.1.5](../cloud/README.md) on the player host for multi-screen controls. Start a game, then choose **+ Game**. To add another server in the same tab, select **Change server or key** and **Use another server**. Each additional host must allow the exact HTTPS origin of this player in `WUT_PLAYER_ORIGINS`. Trust the player with credentials for every connected host. Use PIN pairing only on an authorized private network. Public hosts require strong access keys. Older hosts continue to serve their own receiver and controls.
+Use [Wut Cloud 0.1.6](../cloud/README.md) on the player host for multi-screen controls. Start a game, then choose **+ Game**. To add another server in the same tab, select **Change server or key** and **Use another server**. Each additional host must allow the exact HTTPS origin of this player in `WUT_PLAYER_ORIGINS`. Trust the player with credentials for every connected host. Use PIN pairing only on an authorized private network. Public hosts require strong access keys. Older hosts continue to serve their own receiver and controls.
 
 Use the layout menu to arrange streams and **Quality / sound** to set per-game targets. Audio is opt-in before launch. Safari may require a gesture to play sound. Server availability, WebRTC routes, browser capabilities and device resources affect what works. The PWA serves no games over WebRTC itself.
 

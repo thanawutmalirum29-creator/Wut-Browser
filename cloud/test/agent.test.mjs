@@ -111,3 +111,65 @@ test('external resource must approve that exact session before any control or ca
   approved.abort()
   assert.deepEqual(calls, ['open','close','open','input','frame','close'])
 })
+
+test('one gateway receives two hosts and sends each frame and input only to the chosen machine', { timeout: 18000 }, async t => {
+  const { once } = await import('node:events')
+  const { config, createHost } = await import('../server.mjs')
+  const player = token(), other = token()
+  const keys = [token(), token()]
+  const entries = keys.map((key, i) => ({ id: 'agent-' + i, name: 'Host ' + i, keyHash: fingerprint(key),
+    players: [fingerprint(player)], apps: ['wut-tab'], maxSessions: 1 }))
+  const options = config({ WUT_KEYS: [player, other].join(',') })
+  const enrolled = []
+  options.registry = gateway(() => ({ agents: enrolled }))
+  const host = createHost(options)
+  t.after(host.shutdown)
+  host.server.listen(0, '127.0.0.1')
+  await once(host.server, 'listening')
+  const origin = 'http://127.0.0.1:' + host.server.address().port
+  const send = (path, key, data, browser = false) => fetch(origin + path, { method: 'POST',
+    headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json', ...(browser ? { Origin: origin } : {}) },
+    body: JSON.stringify(data), signal: AbortSignal.timeout(8000) })
+  const api = (path, key, body) => send('/api/' + path, key, body, true)
+  const agent = async (i, data) => {
+    const response = await send('/internal/agent', keys[i], { id: entries[i].id, version: 1, ...data })
+    assert.equal(response.status, 200)
+    return response.json()
+  }
+  const result = (i, task, value) => agent(i, { result: { id: task.id, ok: true, value } })
+  assert.equal((await send('/internal/agent', player, {})).status, 403)
+  assert.equal((await send('/internal/agent', keys[0], {}, true)).status, 403)
+  const sessions = []
+  for (let i = 0; i < 2; i++) {
+    enrolled.push(entries[i])
+    await agent(i, { hello: { platform: 'Android', capture: true, input: true,
+      apps: [{ id: 'wut-tab', title: 'Wut', runtime: 'android' }] } })
+    const config = await (await api('config', player, {})).json()
+    assert.equal(config.hosts.length, i + 1)
+    assert.equal((await (await api('config', other, {})).json()).hosts.length, 0)
+    const game = config.games.find(g => g.agent === entries[i].id)
+    const start = api('snapshot', player, { game: game.id, requestId: crypto.randomUUID() })
+    const open = await agent(i, { lane: 'session' })
+    assert.equal(open.op, 'open')
+    await result(i, open, true)
+    const session = await (await start).json()
+    sessions.push({ ...session, remote: open.session })
+  }
+  assert.ok(sessions[0].remote !== sessions[1].remote)
+  const first = sessions[0], second = sessions[1]
+  const control = api('control', first.stopKey, { sessionId: first.sessionId, seq: 1, commands: [{ op: 'all' }] })
+  const frame = api('frame', second.stopKey, { sessionId: second.sessionId })
+  const [edit, image] = await Promise.all([agent(0, { lane: 'input' }), agent(1, { lane: 'capture' })])
+  assert.ok(edit.session === first.remote && image.session === second.remote)
+  await result(1, edit, { ok: false })
+  await result(0, edit, { ok: true })
+  await result(1, image, null)
+  assert.ok((await (await control).json()).results[0].ok)
+  assert.equal((await frame).status, 204)
+  for (const [i, s] of sessions.entries()) {
+    assert.equal((await api('stop', s.stopKey, {})).status, 204)
+    const close = await agent(i, { lane: 'session' })
+    assert.ok(close.session === s.remote && close.op === 'close')
+    await result(i, close, true)
+  }
+})

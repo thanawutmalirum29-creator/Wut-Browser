@@ -1,4 +1,4 @@
-# Cloud Play CI และการเผยแพร่ Android v0.1.5 Preview
+# Cloud Play CI และการเผยแพร่ Android v0.1.6 Preview
 
 ## เวลาก่อนเปลี่ยนระบบ
 
@@ -27,8 +27,8 @@ PR / main
       → signed APK → production install -r → SHA256 → Preview
 ```
 
-- PR ในรีโปเดียวกันที่ชื่อขึ้นต้นด้วย `[qualify-cloud-v0.1.5] ` เปิดการทดสอบต่อเนื่อง 3 รอบบน runner แยกกันหลัง smoke ผ่าน แต่ละรอบใช้เกม Orbit บน Chromium กับ HTTPS loopback เก็บตัวนับจริงทุก 30 วินาที ทั้งหมดใช้ runner มาตรฐาน สูงสุด 3 งานต่อ matrix ของ Cloud ไม่มีการนำเวลาหลายรอบมาต่อกัน
+- PR ในรีโปเดียวกันที่ชื่อขึ้นต้นด้วย `[qualify-cloud-v0.1.6] ` เปิดการทดสอบต่อเนื่อง 3 รอบบน runner แยกกันหลัง smoke ผ่าน แต่ละรอบใช้เกม Orbit บน Chromium กับ HTTPS loopback เก็บตัวนับจริงทุก 30 วินาที ทั้งหมดใช้ runner มาตรฐาน สูงสุด 3 งานต่อ matrix ของ Cloud ไม่มีการนำเวลาหลายรอบมาต่อกัน
 - PR ที่ใช้คำขึ้นต้นข้างต้น หรือการเลือก `qualify_shards` ใน Android CI จะเทียบ 4 ชุดย่อย API 37 กับ canonical บน source เดียวกัน จำกัดเมทริกซ์ Android ที่ 4 งานพร้อมกัน แยก emulator, ADB และ debug signer ต่อ job แต่ละชุดติดตั้งทับจะทำ seed, รอการเขียนข้อมูล, อ่านจากโปรเซสใหม่, install -r และตรวจผลบนเครื่องเดียวกัน หลักฐานชุดย่อยยังใช้แทน canonical ไม่ได้
-- `scripts/android_versions.py` ตรึง baseline จาก v0.1.4 ที่ `314dc54` และ APK code 5 ตรวจ migration ถึง code 6 ส่วนการทดสอบ debug จาก source เดียวกันใช้ code 6 → 7 แยกจาก APK เผยแพร่ การส่งออก Cloud Server ใช้ไฟล์ตัวเล่นชุดเดียวกับ APK
-- เมื่อ PR ผ่านทุกด่านและได้รับอนุญาต ให้ใช้ข้อความ merge ขึ้นต้นด้วย `[publish-preview-v0.1.5] ` เพื่อรันครบอีกครั้งบน main ที่จะเผยแพร่ หากใช้ workflow_dispatch เลือก `cloud_endurance` แล้วระบุ run ID ของ CI ครบชุดสำหรับ Preview บน main เดียวกัน ห้ามใช้ผลจาก PR, migration_only หรือบาง jobs ที่รันซ้ำ
+- `scripts/android_versions.py` ตรึง baseline จาก v0.1.5 ที่ `db081b5` และ APK code 6 ตรวจ migration ถึง code 7 ส่วนการทดสอบ debug จาก source เดียวกันใช้ code 7 → 8 แยกจาก APK เผยแพร่ การส่งออก Cloud Server ใช้ไฟล์ตัวเล่นชุดเดียวกับ APK
+- เมื่อ PR ผ่านทุกด่านและได้รับอนุญาต ให้ใช้ข้อความ merge ขึ้นต้นด้วย `[publish-preview-v0.1.6] ` เพื่อรันครบอีกครั้งบน main ที่จะเผยแพร่ หากใช้ workflow_dispatch เลือก `cloud_endurance` แล้วระบุ run ID ของ CI ครบชุดสำหรับ Preview บน main เดียวกัน ห้ามใช้ผลจาก PR, migration_only หรือบาง jobs ที่รันซ้ำ
 - หากผิดพลาด ให้เก็บ artifacts ของ attempt เดิม วิเคราะห์ raw reports แล้วรันเต็มชุดบน SHA ที่แก้ไข การย้อนระบบใช้ revert ผ่าน PR และ versionCode ใหม่สำหรับ Android เก็บ tag และไฟล์เผยแพร่เดิมไว้ การปิด `qualify_shards` คง canonical ไว้ครบ เว็บเผยแพร่แยกตาม [คู่มือ Web](../web/docs/DEPLOYMENT.md)

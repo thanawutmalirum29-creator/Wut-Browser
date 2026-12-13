@@ -249,12 +249,13 @@ export function createHost(options, launch = launchGame) {
     const deviceId = options.devices?.authorize(token, source)
     const access = deviceId ? 'device' : auth.authorize(req, token)
     if (!access) return reply(401)
+    const owner = deviceId ?? fingerprint(token)
     const { games: local, update } = await options.settings()
     const catalog = new Map(local)
     let hosts = []
     if (options.registry && access !== 'paired') {
       try {
-        const directory = options.registry.directory(deviceId ?? fingerprint(token))
+        const directory = options.registry.directory(owner)
         hosts = directory.hosts
         for (const game of directory.games) catalog.set(game.id, game)
       } catch { return reply(503) }
@@ -270,7 +271,9 @@ export function createHost(options, launch = launchGame) {
       const ready = !state.draining && (machine.installed || hosts.some(h => ['ready','running'].includes(h.state))) &&
         machine.freeMiB >= options.runtime.floorMiB
       if (req.url === '/api/health') {
-        const running = [...sessions.values()].filter(s => catalog.has(s.game)).map(s => ({ game: s.game,
+        // Pool admission sees aggregate load. Game and stream details belong
+        // only to the player whose session generated them.
+        const running = [...sessions.values()].filter(s => s.owner === owner && catalog.has(s.game)).map(s => ({ game: s.game,
           stream: Date.now() - s.stream?.measuredAt < 10000 ? s.stream : null }))
         return reply(200, { ...common, ...state, machine, ready, running, ageMs: Date.now() - machine.measuredAt })
       }
@@ -290,7 +293,7 @@ export function createHost(options, launch = launchGame) {
     if (req.aborted || res.destroyed) return reply(400)
     if (snapshot) {
       for (const [stopKey, existing] of sessions) {
-        if (existing.requestId !== request.requestId || existing.source !== source || existing.owner !== token) continue
+        if (existing.requestId !== request.requestId || existing.source !== source || existing.owner !== owner) continue
         if (existing.game !== request.game.id || !existing.frame) return reply(409)
         return reply(200, { stopKey, serverId: origin, sessionId: existing.id })
       }
@@ -312,9 +315,8 @@ export function createHost(options, launch = launchGame) {
     const handshake = setTimeout(end, 40_000)
     const connected = () => clearTimeout(handshake)
     const stopKey = randomBytes(32).toString('base64url')
-    const session = { id: randomUUID(), deviceId, source, paired: access === 'paired', audio: request.audio, game: request.game.id, end }
+    const session = { id: randomUUID(), owner, deviceId, source, paired: access === 'paired', audio: request.audio, game: request.game.id, end }
     if (snapshot) {
-      session.owner = token
       session.requestId = request.requestId
       session.touch = () => { clearTimeout(idle); idle = setTimeout(end, 120000) }
     }

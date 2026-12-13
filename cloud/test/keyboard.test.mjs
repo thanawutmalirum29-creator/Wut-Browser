@@ -130,7 +130,13 @@ test('two live tiles, actual clipboard, Unicode paste, focus, lost response and 
   await matches(1, '')
   assert.equal(inserts, 3)
   const external = 'ไทย กุ้ง\nABC 0123?'
-  await ui.evaluate(text => navigator.clipboard.writeText(text), external)
+  // Put text on the device clipboard from a separate origin and page.
+  const source = await browser.newPage({ permissions: ['clipboard-write'] })
+  await source.route('https://writer.wut.invalid/', route => route.fulfill({ contentType: 'text/html', body: '<body></body>' }))
+  await source.goto('https://writer.wut.invalid/')
+  await source.evaluate(text => navigator.clipboard.writeText(text), external)
+  await source.close()
+  await ui.bringToFront()
   await keyTap('Paste')
   await matches(0, 'abc' + external)
   assert.equal(inserts, 4)

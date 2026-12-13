@@ -27,6 +27,11 @@ import org.junit.runner.RunWith
 /** Real packaged WebView and request policy. No external host or game is contacted. */
 @RunWith(AndroidJUnit4::class)
 class CloudPlayerDeviceTest {
+    // For software-only emulators without hardware acceleration. CI and
+    // physical devices retain the existing deadlines by default.
+    private val timeoutScale = InstrumentationRegistry.getArguments().getString("wutTimeoutScale")
+        ?.toLongOrNull()?.coerceIn(1L, 12L) ?: 1L
+
     @Test fun packagedReceiverKeepsDocumentAcrossResize() {
         val target = "https://host.invalid:9443/api/"
         for (endpoint in listOf("pair", "device", "config", "play", "resume", "stop", "snapshot", "frame", "control")) {
@@ -146,12 +151,12 @@ class CloudPlayerDeviceTest {
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
             view.evaluateJavascript(script) { result.set(it); done.countDown() }
         }
-        assertTrue("Receiver JavaScript callback timed out", done.await(10, TimeUnit.SECONDS))
+        assertTrue("Receiver JavaScript callback timed out", done.await(10 * timeoutScale, TimeUnit.SECONDS))
         return result.get()
     }
 
     private fun await(message: String, predicate: () -> Boolean) {
-        val deadline = SystemClock.elapsedRealtime() + 20_000
+        val deadline = SystemClock.elapsedRealtime() + 20_000 * timeoutScale
         while (SystemClock.elapsedRealtime() < deadline) {
             if (predicate()) return
             SystemClock.sleep(100)
