@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { browserOptions, tunnel, website } from './egress.mjs'
@@ -32,6 +32,21 @@ function gameInput(page) {
     }
     return true
   } }
+}
+
+export async function checkBrowser(directory, executablePath) {
+  const home = await mkdtemp(join(directory, 'preflight-'))
+  let browser, proxy
+  try {
+    proxy = await tunnel()
+    browser = await chromium.launch(browserOptions(executablePath, home, proxy))
+    const page = await browser.newPage({ viewport: viewport(144) })
+    await page.screenshot({ type: 'jpeg', timeout: 8000 })
+  } finally {
+    proxy?.close()
+    await browser?.close()
+    await rm(home, { recursive: true, force: true, maxRetries: 3 })
+  }
 }
 
 export async function launchTab({ state, profile, executablePath, turn, onPage, onFault, save }) {
@@ -80,35 +95,60 @@ export async function launchTab({ state, profile, executablePath, turn, onPage, 
     await page.goto(state.url, load)
     const first = state.seq
     const input = browserControls(page, gameInput(page))
-    const control = orderedControl(state.session, command => {
+    let reserveInput
+    const control = orderedControl(state.session, async command => {
+      // orderedControl calls this only after validating the complete batch.
+      // Persist the sequence before the first side effect, even if a client
+      // retries via the backup gateway after a power loss. Never persist text.
+      if (stopped) return { ok: false }
+      await reserveInput()
+      if (stopped) return { ok: false }
       // All clipboard data passes explicitly through copy/insert. Never
       // generate a native clipboard or browser shortcut from a remote key.
       if (command.op === 'key' && (command.ctrl || command.alt)) return { ok: false }
       return input(command)
     })
-    let lastFrame, frameAt = -Infinity
+    let lastFrame, frameAt = -Infinity, generation = 0, suspended = false
+    async function snapshot() {
+      const version = generation
+      if (lastFrame && performance.now() - frameAt < 1000) return lastFrame
+      const at = performance.now()
+      const { data } = await cdp.send('Page.captureScreenshot', {
+        format: 'jpeg', quality: 67, optimizeForSpeed: true, captureBeyondViewport: false
+      })
+      const frame = { data, hash: createHash('sha256').update(data).digest('base64url') }
+      // A navigation or resize can finish while a screenshot is encoding.
+      if (generation === version) { lastFrame = frame; frameAt = at }
+      return frame
+    }
     const info = async () => ({
       url: website(page.url()) || state.url, title: (await page.title()).slice(0, 160), seq: state.seq
     })
     async function execute(task) {
       switch (task.op) {
-        case 'open': break // idempotent, including after an outage
+        case 'open': return info() // idempotent, including after an outage
         case 'frame': {
-          if (!lastFrame || performance.now() - frameAt >= 950) {
-            const { data } = await cdp.send('Page.captureScreenshot', {
-              format: 'jpeg', quality: 67, optimizeForSpeed: true, captureBeyondViewport: false
-            })
-            frameAt = performance.now()
-            lastFrame = { data, hash: createHash('sha256').update(data).digest('base64url') }
+          const pause = task.metadataOnly ? task.suspend : false
+          if (typeof pause === 'boolean' && suspended !== pause) {
+            suspended = pause
+            await sender?.suspend(pause)
           }
-          return { ...await info(), hash: lastFrame.hash, data: lastFrame.hash === task.known ? null : lastFrame.data }
+          if (task.metadataOnly) return info()
+          const frame = await snapshot()
+          return { ...await info(), hash: frame.hash, data: frame.hash === task.known ? null : frame.data }
         }
         case 'control': {
-          if (!Number.isSafeInteger(task.seq)) throw new Error('invalid')
+          if (!Number.isSafeInteger(task.seq) || task.seq <= first) throw new Error('invalid')
+          let write
+          reserveInput = () => {
+            if (!write) {
+              state.seq = task.seq
+              write = save().catch(error => { fault(); throw error })
+            }
+            return write
+          }
           const result = await control({ sessionId: state.session, commands: task.commands, seq: task.seq - first })
           if (!result) throw new Error('invalid')
-          state.seq = task.seq
-          await save()
           return { seq: state.seq, results: result.results }
         }
         case 'navigate': {
@@ -136,10 +176,12 @@ export async function launchTab({ state, profile, executablePath, turn, onPage, 
           if (sender) await sender.close()
           sender = await startSender({ state, cdp, executablePath, profile, turn, offer: task.offer })
           if (stopped) { await sender.close(); throw new Error('gone') }
+          if (suspended) await sender.suspend(true)
           return { answer: sender.answer }
         }
         default: throw new Error('invalid')
       }
+      generation++
       lastFrame = undefined
       return info()
     }

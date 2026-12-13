@@ -10,7 +10,8 @@ const { state } = require('../state.cjs')
 const { systemd, launchd } = require('../startup.cjs')
 
 async function until(predicate) {
-  for (let i = 0; i < 400; i++) {
+  const deadline = Date.now() + 20000
+  while (Date.now() < deadline) {
     if (predicate()) return
     await sleep(15)
   }
@@ -27,8 +28,8 @@ function fixture(t) {
   }
   function boot() {
     watcher = watch(store, {
-      runtime: path.join(__dirname, 'runtime-fixture.cjs'), every: 25,
-      timeout: 600, shutdown: 100, minimum: 120, maximum: 480, stable: 6000
+      runtime: path.join(__dirname, 'runtime-fixture.cjs'), every: 50,
+      timeout: 3000, shutdown: 150, minimum: 300, maximum: 1200, stable: 30000
     })
     return watcher
   }
@@ -52,14 +53,14 @@ test('crashed and blocked runtime are replaced with increasing delay, owner stop
   mode('hang')
   await until(() => store.read('health').failures === 2)
   const health = store.read('health')
-  assert.ok(health.next - health.at > 120)
+  assert.ok(health.next - health.at > 300)
   mode('Online')
   await until(() => starts().length === 3 && store.status().status === 'Online')
   assert.equal(new Set(starts()).size, 3)
   mode('crash')
   await until(() => store.read('health').failures === 3)
   store.set(false)
-  await sleep(550)
+  await sleep(1400)
   assert.equal(starts().length, 3)
   assert.deepEqual(store.status(), { enabled: false, status: 'Offline' })
   await watcher.close()
@@ -72,7 +73,7 @@ test('lost network recovers on same process, simulated reboot restores only a pe
   const persisted = store.intent()
   mode('Unreachable')
   await until(() => store.status().status === 'Unreachable')
-  await sleep(680)
+  await sleep(3200)
   mode('Online')
   await until(() => store.status().status === 'Online')
   assert.equal(starts().length, 1)
@@ -109,4 +110,47 @@ test('service templates escape paths and AppImage startup avoids transient mount
   const plist = launchd('/App/A&B', '/runner', '/data/<abc>')
   assert.match(plist, /A&amp;B/)
   assert.match(plist, /&lt;abc&gt;/)
+})
+
+test('after an interrupted stop revoke guest mappings and generated profiles only', async t => {
+  const { store, starts, boot } = fixture(t)
+  const { randomUUID } = require('node:crypto')
+  const machine = path.join(store.directory, 'machine')
+  const guest = path.join(machine, 'profiles', randomUUID())
+  const records = ['tabs.bin', 'tabs.bin.new', 'identity.pem', 'turn.json']
+  fs.mkdirSync(guest, { recursive: true })
+  fs.writeFileSync(path.join(guest, 'persistent-cookie'), 'guest')
+  fs.writeFileSync(path.join(machine, 'profiles', 'unrelated'), 'keep')
+  for (const file of records) fs.writeFileSync(path.join(machine, file), 'record')
+  store.write('last-owner-consent', store.intent())
+  store.set(false)
+  const watcher = boot()
+  await until(() => !fs.existsSync(guest))
+  assert.deepEqual(starts(), [])
+  assert.deepEqual(records.map(file => fs.existsSync(path.join(machine, file))), [false, false, true, true])
+  assert.equal(fs.readFileSync(path.join(machine, 'profiles', 'unrelated'), 'utf8'), 'keep')
+  assert.equal(store.read('last-owner-consent'), null)
+  await watcher.close()
+})
+
+test('service restart no longer reports an earlier worker as live', async t => {
+  const { store, boot } = fixture(t)
+  const watcher = boot()
+  await until(() => store.status().status === 'Online')
+  assert.equal(store.read('health').responsive, true)
+  await watcher.close()
+  assert.deepEqual(store.status(), { enabled: true, status: 'Offline' })
+  assert.equal(store.read('health').responsive, false)
+  store.write('intent', { enabled: true, revision: 'invalid' })
+  assert.equal(store.intent(), null)
+})
+
+test('portable startup retains the package path instead of a temporary extraction', () => {
+  const { portableLauncher } = require('../startup.cjs')
+  const win = 'C:\\Apps\\Wut Browser.exe'
+  const env = { PORTABLE_EXECUTABLE_FILE: win, APPIMAGE: '/opt/Wut Browser.AppImage' }
+  assert.equal(portableLauncher('win32', env), win)
+  assert.equal(portableLauncher('linux', env), env.APPIMAGE)
+  assert.equal(portableLauncher('darwin', env), null)
+  assert.equal(portableLauncher('win32', { PORTABLE_EXECUTABLE_FILE: 'relative.exe' }), null)
 })

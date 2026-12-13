@@ -8,3 +8,10 @@ Continue on `feature/unified-browser-0.1.7` from `a8b6068`, which already includ
 - Added a registration-bound WebSocket for snapshots with independent control acknowledgments. The gateway accepts metadata requests without image transfer and restricts input fields and sequence acknowledgments. Updated the reverse proxy routes and Cloudflare deployment notes.
 - Local Node 24.22.3 on Linux passed 12 gateway tests and 2 controller recovery tests. Run `npm --prefix cloud/public ci --ignore-scripts && npm --prefix cloud/public test` for the gateway checks.
 - Continue with Android host, desktop runtime + recovery, receiver, container, verified parallel CI, release gates and low-speed multi-profile integration. Verify owner stop, stale registrations, unavailable endpoints, TURN and real Wolvesville separately. Device runs, installers, production signing and actual post-merge reuse require independent evidence.
+
+## Checkpoint 2
+
+- Runtime performs a sandboxed browser preflight before discovery. Hosts can open a second authenticated WebSocket and keep control acknowledgments independent of pending captures. A session reserves its input sequence before applying edits. A hidden client can suspend the stream.
+- Owner revocation wins during controller I/O. Local tests passed 11 controller/recovery checks and 7 supervisor checks covering crash, hang, backoff and interrupted shutdown. The Chromium host passed the initial three tests of egress policy, state tamper rejection, failover and recovery. Integration and relay checks continue.
+- Downloaded the official 0.1.6 APK and inspected it using the project's verifier with apksigner and aapt (35.0.0). Package dev.wut.browser, versionCode 7, production certificate and pinned SHA-256 matched. This does not verify a signed upgrade to code 8.
+- Wolvesville failed to open in the host (ERR_EMPTY_RESPONSE). A normal Chromium navigation via the environment's standard proxy reached the official protection page with HTTP 403. No login, bypass or gameplay was attempted. Keep this separate from all controlled test sites.

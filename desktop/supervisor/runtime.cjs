@@ -1,7 +1,7 @@
 'use strict'
 // This wrapper lives in the Runtime process. A blocked event loop cannot answer a ping.
 const path = require('node:path')
-const { mkdirSync, rmSync } = require('node:fs')
+const { mkdirSync } = require('node:fs')
 const { state, states } = require('./state.cjs')
 const abort = new AbortController()
 const store = state(process.argv[2])
@@ -32,7 +32,7 @@ async function start() {
   // Also covers a force-killed runtime that could not finish the earlier stop.
   // Keep the machine key, revoke every previous guest mapping on a new opt-in.
   if (store.read('last-owner-consent') !== revision) {
-    rmSync(path.join(directory, 'tabs.bin'), { force: true })
+    store.forgetGuests()
     store.write('last-owner-consent', revision)
   }
   stopHost = await startHost({

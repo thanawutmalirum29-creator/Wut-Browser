@@ -2,13 +2,16 @@
 const path = require('node:path')
 const { spawn } = require('node:child_process')
 const { state } = require('./state.cjs')
-const { startup } = require('./startup.cjs')
+const { startup, portableLauncher } = require('./startup.cjs')
 const script = path.join(__dirname, 'daemon.cjs')
 
-function detached(executable, directory) {
+function detached(executable, directory, launcher) {
   return new Promise((resolve, reject) => {
-    const child = spawn(executable, [script, directory], {
-      env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
+    const env = { ...process.env }
+    if (launcher) delete env.ELECTRON_RUN_AS_NODE
+    else env.ELECTRON_RUN_AS_NODE = '1'
+    const child = spawn(launcher || executable, launcher ? ['--wut-supervisor'] : [script, directory], {
+      env,
       detached: true, windowsHide: true, stdio: 'ignore'
     })
     child.on('error', reject)
@@ -25,7 +28,7 @@ function createSupervisor({ userData, executable, packaged }) {
     service = packaged ? await startup(!!revision, store, executable, script).catch(() => null) : null
     if (!revision || revision !== store.intent()) return
     if (!service || service === 'Windows sign-in') {
-      await detached(executable, store.directory)
+      await detached(executable, store.directory, packaged && portableLauncher())
       service ??= 'Session only'
     }
   }

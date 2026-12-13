@@ -36,10 +36,10 @@ export async function startSender({ state, cdp, executablePath, profile, turn, o
 // The compositor/SDP part can be tested against an isolated loopback relay.
 // Only startSender creates a production publisher or chooses its network.
 export async function relayCompositor({ state, cdp, source, ice, offer }) {
-  let sending, closed = false, last = -Infinity
+  let sending, closed = false, paused = false, last = -Infinity
   const paint = async ({ sessionId, data }) => {
     try {
-      if (!sending && performance.now() - last >= 1000 / state.fps - 1) {
+      if (!closed && !paused && !sending && performance.now() - last >= 1000 / state.fps - 1) {
         sending = true
         last = performance.now()
         try { await source.evaluate(data => window.paint(data), data) }
@@ -53,10 +53,12 @@ export async function relayCompositor({ state, cdp, source, ice, offer }) {
     closed = true
     cdp.off('Page.screencastFrame', paint)
     await cdp.send('Page.stopScreencast').catch(() => {})
+    await source.evaluate(() => window.stopRelay?.()).catch(() => {})
   }
   try {
     const answer = await source.evaluate(async ({ ice, offer, height, fps }) => {
       const pc = new RTCPeerConnection({ iceServers: [ice], iceTransportPolicy: 'relay' })
+      window.stopRelay = () => pc.close()
       const canvas = document.createElement('canvas')
       const ctx = canvas.getContext('2d', { alpha: false })
       window.paint = async data => {
@@ -68,6 +70,11 @@ export async function relayCompositor({ state, cdp, source, ice, offer }) {
       await pc.setRemoteDescription({ type: 'offer', sdp: offer.sdp })
       const stream = canvas.captureStream(60)
       const sender = pc.addTrack(stream.getVideoTracks()[0], stream)
+      window.suspend = async paused => {
+        const config = sender.getParameters()
+        config.encodings[0].active = !paused
+        await sender.setParameters(config)
+      }
       window.quality = async ({ height, fps }) => {
         canvas.height = height
         canvas.width = Math.round(height * 16 / 9)
@@ -88,8 +95,25 @@ export async function relayCompositor({ state, cdp, source, ice, offer }) {
       return pc.localDescription.toJSON()
     }, { ice, offer, height: state.height, fps: state.fps })
     cdp.on('Page.screencastFrame', paint)
-    await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 73 })
-    const quality = ({ height, fps }) => source.evaluate(p => window.quality(p), { height, fps })
-    return { answer, quality, close }
+    const capture = () => cdp.send('Page.startScreencast', { format: 'jpeg', quality: 73 })
+    await capture()
+    // Serialise setParameters calls. Hidden tabs keep their page and peer
+    // alive but neither capture new frames nor encode them for the network.
+    let changes = Promise.resolve()
+    function change(fn) {
+      const task = changes.then(() => !closed && fn())
+      changes = task.catch(() => {})
+      return task
+    }
+    const quality = ({ height, fps }) => change(() => source.evaluate(p => window.quality(p), { height, fps }))
+    const suspend = value => change(async () => {
+      if (paused === value) return
+      await source.evaluate(value => window.suspend(value), value)
+      if (closed) return
+      if (value) await cdp.send('Page.stopScreencast')
+      else await capture()
+      paused = value
+    })
+    return { answer, quality, suspend, close }
   } catch (error) { await close(); throw error }
 }

@@ -17,10 +17,11 @@ function watch(store, {
   function publish() {
     if (!revision) return
     const at = now()
-    if (lastReport?.revision === revision && lastReport.status === status &&
+    const responsive = current?.answered === true && !current.stopping
+    if (lastReport?.responsive === responsive && lastReport.revision === revision && lastReport.status === status &&
         lastReport.failures === failures && lastReport.next === next &&
         at - lastReport.at < 6000 && at >= lastReport.at) return
-    lastReport = { revision, at, status, failures, next }
+    lastReport = { revision, at, status, failures, next, responsive }
     store.write('health', lastReport)
   }
   function failed() {
@@ -48,10 +49,11 @@ function watch(store, {
         stdio: ['ignore', 'ignore', 'ignore', 'ipc'], windowsHide: true, execArgv: []
       })
     } catch { failed(); return }
-    const item = current = { worker, birth: now(), last: now(), stopping: false }
+    const item = current = { worker, revision, birth: now(), last: now(), stopping: false }
     status = 'Recovering'
     worker.on('message', message => {
       if (current !== item || item.stopping || !states.includes(message?.status)) return
+      item.answered = true
       item.last = now()
       status = message.status
       if (item.last - item.birth >= stable) failures = 0
@@ -62,7 +64,7 @@ function watch(store, {
       clearTimeout(item.deadline)
       if (current !== item) return
       current = null
-      if (revision && !closing && (item.fault || !item.stopping)) failed()
+      if (revision === item.revision && !closing && (item.fault || !item.stopping)) failed()
       tick()
     })
   }
@@ -79,7 +81,17 @@ function watch(store, {
       status = failures ? 'Restarting' : 'Recovering'
     }
     if (!desired && !current) {
+      // Also complete a revocation interrupted by a runtime crash. Closing
+      // an authorized daemon for an OS/container restart retains its tabs.
+      if (!store.intent() && store.read('last-owner-consent')) {
+        store.forgetGuests()
+        store.write('last-owner-consent', null)
+      }
       if (closing || idle()) {
+        const health = store.read('health')
+        if (health?.revision === store.intent()) {
+          store.write('health', { ...health, status: 'Offline', responsive: false, at: now() })
+        }
         stopped = true
         clearInterval(timer)
         resolve()
@@ -87,6 +99,7 @@ function watch(store, {
       return
     }
     if (current) {
+      if (current.last > now()) current.last = now()
       if (now() - current.last >= timeout) terminate(current, true)
       else if (!current.stopping) send(current, 'ping')
     } else if (desired && now() >= next) {

@@ -40,6 +40,16 @@ function launchd(executable, script, directory) {
 `
 }
 
+// AppImage mounts and the Windows portable unpack directory disappear
+// when the original UI exits. Start another copy of the durable launcher so
+// that its own signed resources remain mounted for the supervisor's lifetime.
+function portableLauncher(platform = process.platform, env = process.env) {
+  if (platform === 'linux' && path.posix.isAbsolute(env.APPIMAGE || '')) return env.APPIMAGE
+  const file = env.PORTABLE_EXECUTABLE_FILE || ''
+  if (platform === 'win32' && path.win32.isAbsolute(file) && !/["\r\n]/.test(file) && /\.exe$/i.test(file)) return file
+  return null
+}
+
 async function startup(enabled, store, executable, script) {
   const home = os.homedir()
   if (process.platform === 'linux') {
@@ -49,7 +59,7 @@ async function startup(enabled, store, executable, script) {
     const systemctl = (...args) => run('systemctl', ['--user', ...args], options)
     if (enabled) {
       fs.mkdirSync(target, { recursive: true, mode: 0o700 })
-      const mounted = process.env.APPIMAGE
+      const mounted = portableLauncher()
       fs.writeFileSync(file, systemd(mounted || executable, script, store.directory, !!mounted), { mode: 0o600 })
       await systemctl('daemon-reload')
       await systemctl('enable', '--now', service)
@@ -80,11 +90,11 @@ async function startup(enabled, store, executable, script) {
     }
     if (enabled) {
       await run(reg, ['add', key, '/v', 'WutSupervisor', '/t', 'REG_SZ', '/d',
-        '"' + executable + '" --wut-supervisor', '/f'], options)
+        '"' + (portableLauncher() || executable) + '" --wut-supervisor', '/f'], options)
       return 'Windows sign-in'
     }
     await run(reg, ['delete', key, '/v', 'WutSupervisor', '/f'], options)
   }
   return null
 }
-module.exports = { startup, systemd, launchd }
+module.exports = { startup, systemd, launchd, portableLauncher }

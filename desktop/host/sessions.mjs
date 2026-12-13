@@ -25,6 +25,7 @@ class Tab {
   #retry
   #attempt = 0
   #queued = 0
+  #reading = false
   #tail = Promise.resolve()
   #probing = false
   #closed = false
@@ -79,8 +80,10 @@ class Tab {
   }
 
   async execute(task) {
-    if (this.#queued >= 12) throw new Error('busy')
-    this.#queued++
+    const frame = task.op === 'frame'
+    if (frame ? this.#reading : this.#queued >= 12) throw new Error('busy')
+    if (frame) this.#reading = true
+    else this.#queued++
     const run = async () => {
       await this.start()
       const browser = this.#browser
@@ -91,6 +94,11 @@ class Tab {
         if (error.message === 'unresponsive' && this.#browser === browser) this.recover()
         throw error
       }
+    }
+    // Keep input/navigation ordered, with just one outstanding read. A slow
+    // capture must never hold the input queue, even without the media socket.
+    if (frame) {
+      try { return await run() } finally { this.#reading = false }
     }
     const response = this.#tail.then(run)
     this.#tail = response.catch(() => {})
@@ -104,7 +112,7 @@ class Tab {
   }
 }
 
-export async function sessions({ directory, store, executablePath, turn, onPage, capacity }) {
+export async function sessions({ directory, store, executablePath, turn, onPage, capacity, canAdmit = () => true }) {
   const root = join(directory, 'profiles')
   const tabs = new Map()
   const save = () => store.save([...tabs.values()].map(tab => tab.state))
@@ -145,7 +153,7 @@ export async function sessions({ directory, store, executablePath, turn, onPage,
       let tab = tabs.get(task.session)
       if (!tab) {
         if (task.op !== 'open') throw new Error('gone')
-        if (tabs.size >= capacity) throw new Error('busy')
+        if (tabs.size >= capacity || !canAdmit(tabs.size)) throw new Error('busy')
         const url = website(task.url)
         if (!url || !heights.includes(task.height) || !rates.includes(task.fps)) throw new Error('invalid')
         // Claim capacity synchronously before any I/O. Replays always take
