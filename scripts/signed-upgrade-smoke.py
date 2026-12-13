@@ -394,6 +394,55 @@ class Device:
                 "Installed production APK unexpectedly allows debugging")
         return details
 
+    def seed_write(self, expected):
+        # The original 0.1.8 release saw the correct typed marker but all
+        # four storage values were null after Read. Do not race an async
+        # Write with Read or count a tap as proof of persistence.
+        label = "Write local storage, cookie, IndexedDB, cache"
+        deadline = time.monotonic() + 20
+        while time.monotonic() < deadline:
+            tree = self.tree()
+            view = self.fixture_view(tree)
+            left, top, right, bottom = self.bounds(view)
+            fields = [n for n in view.iter("node") if n.get("class") == "android.widget.EditText"
+                      and self.text(n) == expected and self.visible(n)]
+            buttons = [n for n in view.iter("node") if self.text(n) == label
+                       and n.get("class") == "android.widget.Button"
+                       and n.get("enabled") == "true" and n.get("clickable") == "true"]
+            if len(fields) == 1 and len(buttons) == 1:
+                x1, y1, x2, y2 = self.bounds(buttons[0])
+                if left <= x1 < x2 <= right and top + 48 <= y1 < y2 <= bottom - 48:
+                    require(any(self.text(n) == "Not read yet." for n in view.iter("node")),
+                            "Fresh fixture must be unread before the only seed write")
+                    self.snapshot("before-seed-write", refresh=False)
+                    self.tap(buttons[0])
+                    break
+            # Keep the target away from clipped viewport edges. Scroll only
+            # the owned document; no game interaction or JS injection.
+            self.adb("shell", "input", "swipe", (left + right) // 2,
+                     top + (bottom - top) * 3 // 4, (left + right) // 2,
+                     top + (bottom - top) // 2, 250)
+            time.sleep(0.5)
+        else:
+            raise RuntimeError("No fully visible fixture Write button with the typed marker")
+        deadline = time.monotonic() + 20
+        while time.monotonic() < deadline:
+            tree = self.tree()
+            view = self.fixture_view(tree)
+            values = self.storage_response(view)
+            if values == dict.fromkeys(STORAGE_KEYS, expected):
+                self.snapshot("seed-write-completed", refresh=False)
+                return values
+            if values is not None:
+                require(False, f"Seed Write returned mismatching storage: {values!r}")
+            # Reveal the response, but do not tap Write or Read again.
+            left, top, right, bottom = self.bounds(view)
+            self.adb("shell", "input", "swipe", (left + right) // 2,
+                     top + (bottom - top) * 3 // 4, (left + right) // 2,
+                     top + (bottom - top) // 2, 250)
+            time.sleep(0.5)
+        raise RuntimeError("Seed Write did not return all four storage markers before Read")
+
     def marker(self, expected, phase, *, require_unread=False):
         # Restored scroll position may put Read marker above the viewport. Start from the
         # same owned page's top; never create a replacement tab to mask metadata loss.
@@ -475,7 +524,7 @@ def main():
         device.adb("shell", "input", "keyevent", 123, *([67] * 80))
         device.adb("shell", "input", "text", marker)
         device.hide_marker_keyboard(marker)
-        device.tap(device.find({"Write local storage, cookie, IndexedDB, cache"}, scroll=True))
+        result["seedWriteStorage"] = device.seed_write(marker)
         result["seedStorage"] = device.marker(marker, "baseline-seeded")
         # This deliberately documents a normal persistence grace period; it is not a power-loss guarantee.
         for _ in range(35):
