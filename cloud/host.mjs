@@ -1,7 +1,9 @@
 import { randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { readFile } from 'node:fs/promises'
-import { chromium } from 'playwright-core'
+import { setTimeout as delay } from 'node:timers/promises'
+import { gpuActive } from './runtime.mjs'
+import { chromium, errors } from 'playwright-core'
 
 const origin = 'https://orbit.wut.invalid'
 // The built-in sample uses these exact local files and no upstream HTTP.
@@ -14,13 +16,14 @@ const policy = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-
 
 // One fresh Chromium process tree per reservation. Sum proportional memory
 // across its processes on Linux, including the renderer, GPU and audio helpers.
-export async function usage(cdp) {
+export async function usage(cdp, sampleGPU = false) {
   const { processInfo } = await cdp.send('SystemInfo.getProcessInfo')
   const kb = await Promise.all(processInfo.map(async ({ id }) => {
     const data = await readFile('/proc/' + id + '/smaps_rollup', 'utf8').catch(() => '')
     return Number(/^Pss:\s+(\d+)/m.exec(data)?.[1])
   }))
   return {
+    ...(sampleGPU ? { gpuActive: await gpuActive(processInfo.map(p => p.id)) } : {}),
     pssMiB: kb.length && kb.every(Number.isFinite) ? Math.round(kb.reduce((a, b) => a + b) / 1024) : null,
     cpuSeconds: processInfo.reduce((sum, p) => sum + p.cpuTime, 0)
   }
@@ -122,31 +125,48 @@ async function loadGame(page, game, audio, maxFps) {
   if (!response?.ok()) throw new Error('Configured game failed to load')
 }
 
+// Retry only the browser process, before there is a game or a peer to duplicate.
+// Both attempts share the original reservation, abort signal and handshake deadline.
+export async function launchChromium(options, signal, browserType = chromium) {
+  signal.throwIfAborted()
+  try {
+    return await browserType.launch(options)
+  } catch (error) {
+    if (!(error instanceof errors.TimeoutError)) throw error
+    signal.throwIfAborted()
+    console.warn('Cloud Play Chromium startup timed out. Retrying once.')
+    await delay(250, undefined, { signal })
+    signal.throwIfAborted()
+    return browserType.launch(options)
+  }
+}
+
 export async function launchGame({
-  executablePath, sandbox, game, audio = false, offer, rtc, signal, connected, end, onResume,
+  executablePath, sandbox, game, audio = false, offer, rtc, signal, connected, end, onResume, onMetrics,
   maxHeight = 720, maxFps = 30
 }) {
   const marker = 'WutCapture-' + randomUUID()
-  const browser = await chromium.launch({
+  const options = {
     executablePath, chromiumSandbox: sandbox, timeout: 12_000,
     ignoreDefaultArgs: audio ? ['--mute-audio'] : [],
     args: [audio ? '--autoplay-policy=no-user-gesture-required' : '--disable-audio-output',
       '--auto-select-tab-capture-source-by-title=' + marker, ...(game.url ? [] : ['--disable-gpu'])],
     env: { HOME: process.env.HOME, PATH: process.env.PATH, LANG: 'en_US.UTF-8' }
-  })
+  }
+  let stage = 'Chromium launch'
+  let browser
   let grace
   let timer
   const close = () => {
     clearTimeout(grace)
     clearTimeout(timer)
-    return browser.close().catch(() => {})
+    return browser?.close().catch(() => {})
   }
-  if (signal.aborted) {
-    await close()
-    throw new Error('cancelled')
-  }
-  signal.addEventListener('abort', close, { once: true })
   try {
+    browser = await launchChromium(options, signal)
+    signal.throwIfAborted()
+    signal.addEventListener('abort', close, { once: true })
+    stage = 'tab setup'
     browser.once('disconnected', end)
     const viewport = { width: maxHeight * 16 / 9, height: maxHeight }
     const context = await browser.newContext({
@@ -187,17 +207,33 @@ export async function launchGame({
     await publisher.exposeFunction('releaseInput', input.release)
     await publisher.goto('https://sender.wut.invalid/')
     await publisher.bringToFront()
+    stage = 'tab capture'
     await publisher.evaluate(args => window.captureTab(args), { ...viewport, maxFps, audio })
+    stage = 'game load'
     await loadGame(page, game, audio, maxFps)
     await page.bringToFront()
+    stage = 'WebRTC negotiation'
     const publish = args => publisher.evaluate(data => window.publish(data), args)
     const answer = await publish({ rtc, offer })
     onResume?.(publish)
+    stage = 'metrics setup'
     const cdp = await browser.newBrowserCDPSession()
     let previous
+    let previousDraws
     async function report() {
       try {
-        const metrics = await usage(cdp)
+        const metrics = await usage(cdp, process.env.WUT_GPU_TELEMETRY === '1')
+        const stream = await publisher.evaluate(() => window.encoderStats()).catch(() => null)
+        if (stream) {
+          if (!game.url) {
+            const draws = await page.evaluate(() => window.orbitDraws)
+            const at = performance.now()
+            stream.gameFps = previousDraws ? Math.round((draws - previousDraws.draws) * 1000 / (at - previousDraws.at)) : null
+            previousDraws = { draws, at }
+          }
+          metrics.stream = { ...stream, gpuActive: metrics.gpuActive ?? null, renderHeight: viewport.height, measuredAt: Date.now() }
+          onMetrics?.(metrics.stream)
+        }
         const now = performance.now()
         const delta = metrics.cpuSeconds - previous?.cpuSeconds
         // 100% represents one CPU core. A process leaving the tree can lower
@@ -212,6 +248,11 @@ export async function launchGame({
     if (!signal.aborted) timer = setTimeout(report, 2000)
     return answer
   } catch (error) {
+    // Playwright exceptions can contain URLs or signaling data. Only log fixed labels.
+    if (!signal.aborted) {
+      const reason = error instanceof errors.TimeoutError ? 'timed out' : 'failed'
+      console.warn('Cloud Play ' + stage + ' ' + reason)
+    }
     await close()
     throw error
   }

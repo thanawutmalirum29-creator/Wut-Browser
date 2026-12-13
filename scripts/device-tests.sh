@@ -255,7 +255,7 @@ if [[ "$runner_status" != 0 ]]; then exit "$runner_status"; fi
 if [[ "$parser_status" != 0 ]]; then exit "$parser_status"; fi
 
 stage=validate-full-suite
-python3 - "$out" <<'PY'
+python3 - "$out" "$lane" <<'PY'
 import importlib.util, json, re, sys
 from pathlib import Path
 sys.path.insert(0,'scripts')
@@ -285,8 +285,8 @@ for method,key in INDEPENDENT_CASES.items():
     assert actual.get(('dev.wut.browser.IndependentSessionDeviceTest',method)) is True, method
     assert independent.get(key,{}).get('status')=='passed', key
 validate_popup(out,independent['popup_profile_sharing'])
-gaming=validate_gaming(out,actual)
-adaptive=validate_adaptive(out,actual)
+gaming=validate_gaming(out,actual,lane=sys.argv[2])
+adaptive=validate_adaptive(out,actual,lane=sys.argv[2])
 (out/'gaming-validation.json').write_text(json.dumps({'gamingControls':gaming,'adaptiveControls':adaptive},indent=2)+'\n')
 assert gate.read_json(out/'profile-localization/evidence.json').get('status')=='passed'
 for language in ('en','th'):

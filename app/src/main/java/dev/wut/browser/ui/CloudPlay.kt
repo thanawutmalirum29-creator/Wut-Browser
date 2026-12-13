@@ -41,7 +41,8 @@ import java.io.ByteArrayInputStream
 
 private const val PLAYER_HOST = "wut-cloud.invalid"
 private const val FULLSCREEN_TITLE = "Wut Cloud Play · Fullscreen"
-private val cloudPaths = setOf("/api/pair", "/api/config", "/api/play", "/api/resume", "/api/stop")
+private val cloudPaths = setOf("/api/pair", "/api/config", "/api/play", "/api/resume", "/api/stop",
+    "/api/health", "/api/reserve", "/api/manage")
 
 internal fun cloudApiAllowed(uri: Uri, method: String, mainFrame: Boolean): Boolean =
     !mainFrame && uri.scheme == "https" && !uri.host.isNullOrBlank() && !PLAYER_HOST.equals(uri.host, true) &&
@@ -169,6 +170,8 @@ internal fun cloudPlayer(
     onRendererLost: (WebView) -> Unit = {},
 ): WebView {
     val types = mapOf("index.html" to "text/html", "player.js" to "application/javascript",
+        "accounts.js" to "application/javascript", "rtc.js" to "application/javascript",
+        "pool.js" to "application/javascript", "manager.js" to "application/javascript",
         "layout.js" to "application/javascript", "player.css" to "text/css")
     val loader = WebViewAssetLoader.Builder().setDomain(PLAYER_HOST)
         .addPathHandler("/receiver/") { path ->

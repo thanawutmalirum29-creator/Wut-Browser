@@ -29,7 +29,9 @@ function serverOrigin(value) {
   if (!/^https:\/\/[^\s\p{Cc}\p{Cf}@\\/?#%]+\/?$/iu.test(value)) throw new Error('origin')
   const url = new URL(value)
   if (url.protocol !== 'https:' || url.username || url.password || url.pathname !== '/' ||
-      url.search || url.hash || url.hostname === 'wut-cloud.invalid' || url.port === '0') throw new Error('origin')
+      url.search || url.hash || ['wut-cloud.invalid', 'metadata.google.internal', '100.100.100.200',
+        '168.63.129.16', '[fd00:ec2::254]'].includes(url.hostname.replace(/\.$/, '')) ||
+      url.hostname.startsWith('169.254.') || url.port === '0') throw new Error('origin')
   return url.origin
 }
 function showServers(entries) {
@@ -82,14 +84,18 @@ selectServer(embedded)
 
 async function post(origin, path, key, body = {}, keepalive = false) {
   const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), path === 'play' ? 40000 : 12000)
+  const timer = setTimeout(() => controller.abort(), path === 'play' ? 40000 : path === 'manage' ? 60000 : path === 'health' ? 5000 : 12000)
   try {
     const response = await fetch(origin + '/api/' + path, {
       method: 'POST', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer',
       headers: { 'Content-Type': 'application/json', ...(key ? { Authorization: 'Bearer ' + key } : {}) },
       body: JSON.stringify(body), signal: controller.signal, keepalive
     })
-    if (!response.ok) throw new Error(String(response.status))
+    if (!response.ok) {
+      const failure = new Error(String(response.status))
+      if (path === 'manage') failure.reason = (await response.json().catch(() => null))?.error
+      throw failure
+    }
     if (response.status !== 204) return await response.json()
   } finally { clearTimeout(timer) }
 }
@@ -97,6 +103,7 @@ function explain(error) {
   if (error.message === 'origin') return t('Enter an HTTPS origin without a path.', 'ใส่ที่อยู่ HTTPS โดยไม่ระบุเส้นทาง')
   if (error.message === '401') return t('Check the key or PIN, or pair again.', 'ตรวจคีย์หรือ PIN หรือจับคู่อีกครั้ง')
   if (error.message === '403') return t('Pairing or access from this player is disabled.', 'เซิร์ฟเวอร์ไม่อนุญาตการจับคู่หรือการเข้าถึงจากตัวเล่นนี้')
+  if (error.message === '409') return t('No free session. Check host capacity.', 'ช่องเล่นเต็ม กรุณาตรวจทรัพยากรเครื่อง')
   if (error.message === '429') return t('Too many PIN attempts. Try later or use the server key.', 'ลอง PIN บ่อยเกินไป กรุณารอหรือใช้คีย์เซิร์ฟเวอร์')
   if (error.message === '503') return t('The host could not start this game.', 'เซิร์ฟเวอร์เริ่มเกมนี้ไม่ได้')
   if (error.message === 'rtc') return t('Update WebView or use a browser with WebRTC.', 'อัปเดต WebView หรือใช้เบราว์เซอร์ที่รองรับ WebRTC')
@@ -105,7 +112,8 @@ function explain(error) {
 function busy(value, message = '') {
   connecting = value
   $('status').textContent = message
-  for (const control of document.querySelectorAll('section button, section input, #tabs button')) control.disabled = value
+  for (const control of document.querySelectorAll('#welcome button, #welcome input, #tabs button')) control.disabled = value
+  $('manager').inert = value
   if (!value) $('host').disabled = $('servers').hidden
 }
 $('login').onsubmit = async event => {
@@ -122,17 +130,59 @@ $('login').onsubmit = async event => {
       key = (await post(origin, 'pair', null, { pin: key })).token
     }
     if (!/^[\w-]{32,128}$/.test(key)) throw new Error('401')
-    const { games } = await post(origin, 'config', key)
-    const items = games.map(game => button(game.title, () => start(game)))
-    $('games').replaceChildren(...items)
-    account = { origin, key }
+    const data = await post(origin, 'config', key)
+    if (disposed) return
     if (origin !== location.origin) remember([origin, ...servers])
-    $('serverName').textContent = origin
-    $('login').hidden = true
-    $('catalog').hidden = false
-    busy(false)
+    const saved = manager.profile(origin)
+    if (saved) saved.key = key
+    showCatalog({ origin, key }, data)
   } catch (error) { busy(false, explain(error)) }
 }
+const manager = createManager()
+function showCatalog(next, data) {
+  if (!data) {
+    account = next
+    refreshCatalog(true)
+    return
+  }
+  if (data.serverId && data.serverId !== next.origin) throw new Error('identity')
+  const update = playerUpdate(data)
+  if (next === account && next.revision > update?.revision) {
+    if (connecting) busy(false)
+    $('revision').textContent = t('Older server data ignored.', 'ข้ามข้อมูลเซิร์ฟเวอร์รุ่นเก่า')
+    return
+  }
+  const items = data.games.map(game => button(game.title, () => start(game)))
+  $('games').replaceChildren(...items)
+  account = next
+  account.revision = update?.revision
+  $('revision').textContent = update ? [
+    t('Server data ', 'ข้อมูลเซิร์ฟเวอร์ ') + 'r' + update.revision,
+    update.stale ? t('Using previous data', 'ใช้ข้อมูลชุดเดิม') : '', update.notice
+  ].filter(Boolean).join(' · ') : ''
+  manager.updateDirectory(update)
+  $('serverName').textContent = account.origin
+  $('login').hidden = true
+  $('catalog').hidden = false
+  busy(false)
+}
+async function refreshCatalog(manual) {
+  const current = account
+  if (!current || connecting || disposed) return
+  if (manual) busy(true, t('Checking updates…', 'กำลังตรวจอัปเดต…'))
+  try {
+    const next = await post(current.origin, 'config', current.key)
+    if (current !== account || disposed || (!manual && connecting)) return
+    if (manual || next.update?.revision > current.revision || next.update?.stale) showCatalog(current, next)
+    if (manual) busy(false, t('Checked just now', 'ตรวจสอบแล้ว'))
+  } catch (error) {
+    if (current === account && manual) busy(false, explain(error))
+  }
+}
+$('updates').onclick = () => refreshCatalog(true)
+setInterval(() => {
+  if (!document.hidden && !$('catalog').hidden && !$('welcome').hidden && !$('lobby').hidden) refreshCatalog(false)
+}, 60000)
 $('change').onclick = () => {
   account = null
   $('withAudio').checked = false
@@ -143,7 +193,7 @@ $('change').onclick = () => {
 }
 
 function quality(s) {
-  if (s.channel?.readyState !== 'open' || !s.sessionId) return
+  if (s.reconnecting || s.channel?.readyState !== 'open' || !s.sessionId) return
   const target = targetQuality(s, active === s, document.hidden || !active || s.tile.hidden)
   const encoded = JSON.stringify(target)
   if (encoded === s.requested || s.channel.bufferedAmount > 8192) return
@@ -155,7 +205,7 @@ function audioState(s) {
   if (!s.audio) return
   const mix = $('mix').value
   const enabled = Boolean(active && s.sound && (mix === 'all' || (mix === 'focus' && s === active)))
-  if (s.sessionId && s.audible !== enabled && s.channel.readyState === 'open') {
+  if (!s.reconnecting && s.sessionId && s.audible !== enabled && s.channel.readyState === 'open') {
     s.channel.send(JSON.stringify({ type: 'audio', enabled }))
     s.audible = enabled
   }
@@ -173,6 +223,8 @@ function refresh(s) {
     s.reconnecting ? t('Reconnecting…', 'กำลังเชื่อมต่อใหม่…') : s.pc.connectionState,
     s.size, s.fps + ' FPS', s.kbps + ' kbps', 'ACK ' + s.ack + ' ms', 'RTT ' + s.rtt + ' ms',
     t('Lost ', 'สูญหาย ') + s.loss + '%', t('Dropped ', 'เฟรมตก ') + s.dropped,
+    ...(s.stream ? ['Render ' + s.stream.renderHeight + 'p', 'Game ' + (s.stream.gameFps ?? '—') + ' FPS', 'Capture ' + (s.stream.captureFps ?? '—') + ' FPS',
+      (s.stream.encoder ?? 'Encoder') + ' ' + (s.stream.encodeMs ?? '—') + ' ms'] : []),
     'CPU ' + s.cpu + '%', 'PSS ' + s.ram + ' MiB', Math.floor(elapsed / 60) + ':' + String(elapsed % 60).padStart(2, '0')
   ].join(' · ')
   s.badge.textContent = $('details').checked ? s.title + ' · ' + text :
@@ -323,7 +375,8 @@ $('options').onclick = () => toggleSettings($('settings').hidden)
 $('done').onclick = () => toggleSettings(false)
 window.wutBack = () => {
   if (connecting) return true
-  if (!$('settings').hidden) toggleSettings(false)
+  if (!active && !$('manager').hidden) manager.close()
+  else if (!$('settings').hidden) toggleSettings(false)
   else if (expanded) zoom(false)
   else if (!active && sessions.size) show(order[0])
   else return false
@@ -366,17 +419,17 @@ function stop(s, message = '') {
   if (message) $(active ? 'notice' : 'status').textContent = message
 }
 
-async function start(game) {
-  if (connecting || !account) return
+async function start(game, chosen = account, lease, request) {
+  if (connecting || !chosen || disposed) return
   busy(true, t('Starting game…', 'กำลังเริ่มเกม…'))
-  const { origin, key } = account
+  const { origin, key } = chosen
   const audio = $('withAudio').checked
   $('withAudio').checked = false
   const number = ++sequence
   const video = document.createElement('video')
   video.autoplay = video.playsInline = video.muted = true
   const s = pendingSession = {
-    origin, audio, sound: audio, game: game.id, number, video, weight: 1,
+    origin, lease, audio, sound: audio, game: game.id, number, video, weight: 1,
     title: number + ' · ' + game.title + ' · ' + new URL(origin).host,
     tile: document.createElement('div'), badge: document.createElement('output'),
     id: 0, pending: new Map(), size: '—', fps: '—', dropped: '—', ack: '—', ram: '—',
@@ -386,6 +439,8 @@ async function start(game) {
   try {
     const config = await post(origin, 'config', key)
     if (s.ended) return
+    if (config.serverId && config.serverId !== origin) throw new Error('identity')
+    s.preferences = { mode: playerUpdate(config)?.mode ?? 'auto', height: request?.height ?? 0, fps: request?.fps ?? 0 }
     s.rtc = config.rtc
     s.maxHeight = config.maxHeight === 1080 ? 1080 : 720
     s.maxFps = config.maxFps === 60 ? 60 : 30
@@ -413,7 +468,7 @@ async function start(game) {
   } finally { pendingSession = null }
 }
 // This is the only place that creates peers. A layout/focus change never negotiates.
-async function connect(s, key) {
+async function connect(s, key, deadline) {
   const resume = Boolean(s.stopKey)
   const { video, origin, audio } = s
   const pc = s.pc = new RTCPeerConnection(s.rtc)
@@ -437,12 +492,13 @@ async function connect(s, key) {
     if (!current() || typeof data !== 'string' || data.length > 2048) return
     let msg
     try { msg = JSON.parse(data) } catch { return }
-    if (msg?.type === 'ready' && sessions.has(s)) {
+    if (msg?.type === 'ready' && sessions.has(s) && !s.reconnecting) {
       s.requested = s.audible = undefined
       quality(s)
       audioState(s)
     }
     if (msg?.type === 'usage') {
+      s.stream = msg.stream
       s.ram = msg.pssMiB ?? '—'
       s.cpu = msg.cpuPercent ?? '—'
     }
@@ -478,13 +534,15 @@ async function connect(s, key) {
   })
   if (!current()) throw new Error('closed')
   const sdp = pc.localDescription.sdp
+  if (resume && performance.now() >= deadline) throw new Error('timeout')
   const result = resume ? await post(origin, 'resume', s.stopKey, { sdp }) :
-    await post(origin, 'play', key, { game: s.game, audio, sdp })
+    await post(origin, 'play', key, { game: s.game, audio, sdp, lease: s.lease })
   if (!current()) {
     if (result.stopKey) post(origin, 'stop', result.stopKey, {}, true).catch(() => {})
     throw new Error('closed')
   }
   if (!resume) {
+    s.lease = null
     s.stopKey = result.stopKey
     s.sessionId = result.sessionId
     s.serverId = result.serverId ?? origin
@@ -492,25 +550,12 @@ async function connect(s, key) {
   if (s.serverId !== origin || (resume && (result.sessionId !== s.sessionId || result.serverId !== origin))) {
     throw new Error('identity')
   }
-  await pc.setRemoteDescription(result.answer)
-  await new Promise((resolve, reject) => {
-    const finish = ok => {
-      clearTimeout(timer)
-      channel.onopen = video.onloadeddata = video.onresize = s.cancel = null
-      if (ok) resolve()
-      else reject(new Error('timeout'))
-    }
-    const timer = setTimeout(() => finish(false), resume ? 10000 : 20000)
-    s.cancel = () => finish(false)
-    const ready = () => {
-      // A hidden WebKit tile may not paint until restored. Its old session
-      // still has a live remote track even without a visible decoded frame.
-      if (channel.readyState === 'open' && (video.videoWidth || (resume && incoming.getVideoTracks().length))) finish(true)
-    }
-    channel.onopen = video.onloadeddata = video.onresize = ready
-    video.play().catch(() => {})
-    ready()
-  })
+  const timeout = resume ? Math.min(10000, deadline - performance.now()) : 20000
+  if (timeout <= 0) throw new Error('timeout')
+  await attachPeer(s, result.answer, { timeout, legacy: !s.sessionId, waitForFrame: !resume })
+  // A hidden WebKit tile may not paint until restored. Verify the new track
+  // instead of trusting dimensions left over from the previous connection.
+  if (resume && !incoming.getVideoTracks().length) throw new Error('transport')
 }
 
 async function reconnect(s) {
@@ -525,8 +570,9 @@ async function reconnect(s) {
     s.pc.close()
     await new Promise(resolve => setTimeout(resolve, delay))
     if (s.ended) return
+    if (performance.now() >= deadline) break
     try {
-      await connect(s)
+      await connect(s, undefined, deadline)
       if (s.ended) return
       s.reconnecting = false
       audioState(s)
@@ -625,6 +671,7 @@ $('pause').onclick = () => {
 $('stop').onclick = () => stop(active)
 window.onpagehide = () => {
   disposed = true
+  manager.reset()
   stop(pendingSession)
   for (const session of sessions) stop(session)
   account = null

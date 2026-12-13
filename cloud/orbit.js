@@ -95,7 +95,9 @@ function background() {
   return layer
 }
 const sky = background()
+window.orbitDraws = 0
 function draw() {
+  window.orbitDraws++
   ctx.drawImage(sky, 0, 0, 1280, 720)
   label(String(state.score), 1026, 330, 78)
   label(String(state.misses), 1026, 520, 78)
