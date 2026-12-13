@@ -15,3 +15,9 @@ Continue on `feature/unified-browser-0.1.7` from `a8b6068`, which already includ
 - Owner revocation wins during controller I/O. Local tests passed 11 controller/recovery checks and 7 supervisor checks covering crash, hang, backoff and interrupted shutdown. The Chromium host passed the initial three tests of egress policy, state tamper rejection, failover and recovery. Integration and relay checks continue.
 - Downloaded the official 0.1.6 APK and inspected it using the project's verifier with apksigner and aapt (35.0.0). Package dev.wut.browser, versionCode 7, production certificate and pinned SHA-256 matched. This does not verify a signed upgrade to code 8.
 - Wolvesville failed to open in the host (ERR_EMPTY_RESPONSE). A normal Chromium navigation via the environment's standard proxy reached the official protection page with HTTP 403. No login, bypass or gameplay was attempted. Keep this separate from all controlled test sites.
+
+## Checkpoint 3 · 2026-12-13
+
+- Reconciled `0307f60` with `main` at `d48543a` (PR #16 merged 12:25:14 UTC). Both parents already contain `d391da7`. The merge tree on main equals the PR head tree. All four development commits remain ancestors.
+- Inspected actual main evidence job logs for [Android/Cloud](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49109248348), [Web](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49109248312) and [runtime](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49109248307). All selected `pipeline` for the CI-only change. Product jobs and publication were skipped. No live product reuse can be claimed yet.
+- Web 0.3.2 built locally with the locked dependencies and Node 24.22.3. Ten verifier controls passed. Next verify the new host and native paths and collect product evidence on the 0.1.7 PR.
