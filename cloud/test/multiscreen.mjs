@@ -114,20 +114,34 @@ async function observe(page) {
   const ids = await page.evaluate(() => {
     // Keep direct references to detect even a visually seamless replacement.
     window.probes = [...sessions].map(s => {
-      const probe = { s, pc: s.pc, video: s.video, channel: s.channel, sent: [], acks: [], usage: {} }
-      const send = s.channel.send.bind(s.channel)
-      s.channel.send = data => {
-        const { type, id } = JSON.parse(data)
-        if (['tap', 'key', 'down', 'move', 'up'].includes(type)) probe.sent.push({ type, id })
-        return send(data)
-      }
+      const probe = { s, pc: s.pc, video: s.video, channel: s.channel, inputs: [], seq: 0, usage: {} }
       s.channel.addEventListener('message', ({ data }) => {
         const msg = JSON.parse(data)
-        if (msg.type === 'ack') probe.acks.push(msg.id)
+        // A legacy input ACK would mean the same gesture took a second path.
+        if (msg.type === 'ack') probe.invalid = true
         if (msg.type === 'usage') probe.usage = { cpuPercent: msg.cpuPercent, pssMiB: msg.pssMiB }
       })
       return probe
     })
+    // Observe real ordered batches after move coalescing. Count each command
+    // only on a matching host ACK, without retaining keys, text or credentials.
+    const request = window.post
+    window.post = async (...args) => {
+      const reply = await request(...args)
+      const [origin, path, , body] = args
+      if (path !== 'control') return reply
+      const p = probes.find(({ s }) => s.serverId === origin && s.sessionId === body.sessionId)
+      if (!p || reply?.sessionId !== body.sessionId || reply.seq !== body.seq ||
+          body.seq !== p.seq + 1 || reply.results?.length !== body.commands.length ||
+          !reply.results.every(result => result?.ok === true) ||
+          !body.commands.every(c => c.op === 'game')) {
+        window.invalidControl = true
+      } else {
+        p.seq = body.seq
+        for (const c of body.commands) p.inputs.push({ type: c.type, down: c.down })
+      }
+      return reply
+    }
     return probes.map(({ s }) => ({ sessionId: s.sessionId, serverId: s.serverId }))
   })
   assert.equal(ids.length, streams)
@@ -164,10 +178,15 @@ async function inputs(page) {
     await page.mouse.down()
     await page.mouse.move(x + 15, y + 5, { steps: 3 })
     await page.mouse.up()
-    await page.waitForFunction(i => probes[i].sent.every(e => probes[i].acks.includes(e.id)), index)
-    const commands = await page.evaluate(() => probes.map(p => p.sent.map(e => e.type)))
-    for (const type of ['tap', 'down', 'move', 'up']) assert.ok(commands[index].includes(type), type)
-    assert.equal(commands[index].filter(t => t === 'key').length, 2)
+    // An empty batch list must never satisfy the wait. The final up follows
+    // the touch, key pair and drag in this session's ordered control lane.
+    await page.waitForFunction(i => window.invalidControl || probes.some(p => p.invalid) ||
+      probes[i].inputs.some(c => c.type === 'up'), index)
+    assert.ok(await page.evaluate(() => !window.invalidControl && probes.every(p => !p.invalid)))
+    const received = await page.evaluate(() => probes.map(p => p.inputs))
+    const commands = received.map(events => events.map(e => e.type))
+    assert.match(commands[index].join(','), /^tap,key,key,down,(move,)+up$/)
+    assert.deepEqual(received[index].filter(e => e.type === 'key').map(e => e.down), [true, false])
     report.inputs.push(commands[index])
     assert.deepEqual(commands, [...report.inputs, ...Array.from({ length: streams - index - 1 }, () => [])])
   }
