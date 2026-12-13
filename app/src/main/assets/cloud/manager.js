@@ -44,7 +44,13 @@ function createManager() {
       localStorage.setItem(storage, JSON.stringify([...hosts.values()].filter(h => h.origin.startsWith('https:')).map(publicInfo)))
     } catch { status(t('Changes kept in memory only.', 'เก็บการเปลี่ยนแปลงในหน่วยความจำเท่านั้น')) }
   }
-  function updateDirectory(update) {
+  function updateDirectory(update, catalog) {
+    // Only labels and help text are accepted from remote directories.
+    if (Array.isArray(catalog)) for (const row of catalog.slice(0, 256)) {
+      if (!Array.isArray(row) || row.length < 2 || row.length > 4 ||
+          !row.every(text => typeof text === 'string' && text.length <= 128 && !/\p{C}/u.test(text))) continue
+      if (!directory.has(row[0])) directory.set(row[0], row)
+    }
     for (const label of update?.providers ?? []) {
       if (!directory.has(label)) directory.set(label, [label, 'Manual'])
     }
@@ -108,8 +114,8 @@ function createManager() {
     editing = h
     $('editTitle').textContent = h.origin
     for (const [name, id] of Object.entries(fields)) $(id).value = h[name] || ''
-    $('machineName').value ||= new URL(h.origin).host
-    $('provider').value ||= 'Custom HTTPS'
+    if (!$('machineName').value) $('machineName').value = new URL(h.origin).host
+    if (!$('provider').value) $('provider').value = 'Custom HTTPS'
     $('price').value = h.rate ?? ''
     $('editHost').hidden = false
     $('machineName').focus()
@@ -169,7 +175,8 @@ function createManager() {
     }
   }
   function refresh() {
-    return refreshing ??= Promise.all([...hosts.values()].map(check)).then(render).finally(() => { refreshing = null })
+    if (refreshing) return refreshing
+    return refreshing = Promise.all([...hosts.values()].map(check)).then(render).finally(() => { refreshing = null })
   }
   $('refreshHosts').onclick = refresh
   const poolHosts = () => [...hosts.values()].filter(h => h.health && (!$('poolChoice').value || h.pool === $('poolChoice').value))

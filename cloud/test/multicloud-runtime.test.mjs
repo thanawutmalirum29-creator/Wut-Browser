@@ -127,7 +127,7 @@ test('Runpod exposure requires an explicit relay, matching proxy origin and no P
     { WUT_RELAY_ONLY: '0' }, { WUT_TURN: 'turn:relay.example.org:3478' }, { RUNPOD_POD_ID: '' }]) {
     assert.throws(() => config({ ...env, ...override }))
   }
-  for (const host of ['metadata.google.internal', '169.254.169.254', '[fd00:ec2::254]', '100.100.100.200']) {
+  for (const host of ['localhost','127.0.0.1','[::ffff:169.254.169.254]', '10.0.0.1', 'metadata.google.internal', '169.254.169.254', '[fd00:ec2::254]', '100.100.100.200']) {
     assert.throws(() => catalog([{ title: 'Game', id: 'test', url: 'https://' + host }]))
   }
 })

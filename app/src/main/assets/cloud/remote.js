@@ -77,8 +77,8 @@ function controlLane(s) {
   function send(command) {
     if (closed || s.ended || command.text?.length > 32768) return Promise.resolve(false)
     // Coalesce only superseded pointer positions, never edits, down or up.
-    if (command.type === 'move' && queue.at(-1)?.command.type === 'move') {
-      queue.at(-1).command = command
+    if (command.type === 'move' && queue[queue.length - 1]?.command.type === 'move') {
+      queue[queue.length - 1].command = command
       return Promise.resolve(true)
     }
     return new Promise(resolve => {
@@ -98,7 +98,7 @@ function openKeyboard(s, kind = 'text') {
 }
 
 async function startSnapshot(s, key, options) {
-  const requestId = crypto.randomUUID()
+  const requestId = requestUuid()
   const { origin, game, lease } = s
   const result = await post(origin, 'snapshot', key, { game, lease, requestId, ...options })
   if (s.ended) {

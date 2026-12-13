@@ -18,7 +18,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.webkit.WebViewCompat
@@ -32,6 +33,9 @@ import org.json.JSONTokener
 // One Compose overlay at the selected pane's parent. Website JavaScript has
 // neither a native message handler nor a clipboard bridge.
 internal class WebsiteView(context: Context) : WebView(context) {
+    var sharing = false
+    var above by mutableStateOf(false)
+        private set
     var kind by mutableStateOf("")
         private set
     var manual by mutableStateOf(false)
@@ -41,7 +45,7 @@ internal class WebsiteView(context: Context) : WebView(context) {
     private val atStart get() = WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
 
     fun installEditor(source: String) {
-        if (atStart) WebViewCompat.addDocumentStartJavaScript(this, source, setOf("*"))
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) WebViewCompat.addDocumentStartJavaScript(this, source, setOf("*"))
     }
 
     fun loaded(source: String) {
@@ -53,10 +57,15 @@ internal class WebsiteView(context: Context) : WebView(context) {
     override fun onCreateInputConnection(outAttrs: EditorInfo) =
         if (manual) super.onCreateInputConnection(outAttrs) else null
 
+    // WebView handles taps and accessibility clicks in super.onTouchEvent.
+    // Calling performClick here as well would turn scroll gestures into clicks.
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (sharing) return super.onTouchEvent(event)
         if (event.actionMasked == MotionEvent.ACTION_DOWN) dismissKeys()
         val result = super.onTouchEvent(event)
         if (event.actionMasked == MotionEvent.ACTION_UP) {
+            above = event.rawY > rootView.height * 0.58f
             val ticket = generation
             postDelayed({
                 if (ticket == generation && isAttachedToWindow && hasWindowFocus()) {
@@ -135,7 +144,7 @@ internal fun WebsiteKeyboard(view: WebsiteView?, th: Boolean, modifier: Modifier
     var thai by remember { mutableStateOf(th) }
     var digits by remember(view, view.kind) { mutableStateOf(view.kind in setOf("number", "pin")) }
     var shift by remember(view) { mutableIntStateOf(0) }
-    val keyHeight = (LocalConfiguration.current.screenHeightDp / 12).coerceIn(28, 52).dp
+    val keyHeight = with(LocalDensity.current) { (LocalWindowInfo.current.containerSize.height / 12).toDp().coerceIn(28.dp, 52.dp) }
     val rows = when {
         digits && shift != 0 -> listOf("~" + 96.toChar() + "|•√π÷×∆", "$€£¥^°={}\\", "[]<>*©®…")
         digits -> listOf("1234567890", "@#฿%&-+()", "!?\"':;_/,")

@@ -15,6 +15,14 @@ export function gateway(settings, now = Date.now) {
     const { agents } = settings()
     if (!Array.isArray(agents) || new Set(agents.map(a => a.id)).size !== agents.length ||
         new Set(agents.map(a => a.keyHash)).size !== agents.length) throw new Error('Agent identity')
+    const secrets = new Set(agents.map(a => a.keyHash))
+    const hash = value => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value)
+    for (const agent of agents) {
+      if (!slug(agent.id) || !hash(agent.keyHash) || !Array.isArray(agent.apps) || !agent.apps.every(slug) ||
+          !Array.isArray(agent.players) || !agent.players.every(id => hash(id) && !secrets.has(id))) {
+        throw new Error('Check the machine, application and player allowlists')
+      }
+    }
     return agents
   }
   const online = m => m && now() - m.seen < 35000
@@ -30,9 +38,10 @@ export function gateway(settings, now = Date.now) {
     }
     if (data.hello) {
       const h = data.hello
-      if (!Array.isArray(h.apps) || !h.apps.every(a => slug(a.id) && label(a.title) && kinds.has(a.runtime))) return
+      if (!Array.isArray(h.apps) || new Set(h.apps.map(a => a.id)).size !== h.apps.length || !h.apps.every(a => slug(a.id) && label(a.title) && kinds.has(a.runtime))) return
       m.apps = h.apps.map(({ id, title, runtime }) => ({ id, title: label(title), runtime }))
       m.facts = { platform: label(h.platform), arch: label(h.arch), cores: metrics(h.cores), totalMiB: metrics(h.totalMiB),
+        storageMiB: metrics(h.storageMiB), cpuPercent: metrics(h.cpuPercent),
         freeMiB: metrics(h.freeMiB), gpu: label(h.gpu), vramMiB: metrics(h.vramMiB), release: label(h.release),
         virtualization: h.virtualization === true, display: label(h.display), capture: h.capture === true,
         input: h.input === true, installed: Array.isArray(h.installed) ? h.installed.map(label).slice(0, 12) : [] }
@@ -96,7 +105,8 @@ export function gateway(settings, now = Date.now) {
       const state = !matched ? 'discovered' : !online(m) ? 'offline' : !ready ? 'unsupported' :
         m.sessions?.size ? 'running' : 'ready'
       hosts.push({ id: a.id, name, provider: label(a.provider), region: label(a.region), state,
-        ...(matched ? m.facts : {}), runtimes: matched ? [...new Set(m.apps.map(app => app.runtime))] : [] })
+        rate: metrics(a.rate), currency: label(a.currency), sessions: matched ? m.sessions?.size ?? 0 : 0,
+        ...(matched ? m.facts : {}), runtimes: matched ? [...new Set(m.apps.filter(app => a.apps.includes(app.id)).map(app => app.runtime))] : [] })
       if (ready) for (const app of m.apps) {
         if (!a.apps?.includes(app.id)) continue
         games.push({ id: 'remote/' + a.id + '/' + app.id, title: name + ' · ' + app.title, runtime: app.runtime,
@@ -109,6 +119,10 @@ export function gateway(settings, now = Date.now) {
   async function launch({ game, snapshot, signal, connected, onFrame, onControl, end }) {
     const m = machines.get(game.agent)
     if (!online(m)) throw new Error('Agent offline')
+    const entry = current().find(a => a.id === game.agent)
+    if (!entry || (entry.maxSessions != null && (!Number.isSafeInteger(entry.maxSessions) ||
+        (m.sessions?.size ?? 0) >= entry.maxSessions)) || (entry.minFreeMiB != null &&
+        (m.facts.freeMiB == null || m.facts.freeMiB < entry.minFreeMiB))) throw new Error('Agent busy')
     const sid = randomUUID()
     const rpc = async (op, data) => {
       if (signal.aborted || !directory(game.player).games.some(g => g.id === game.id) || machines.get(game.agent) !== m) {

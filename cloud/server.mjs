@@ -3,6 +3,7 @@ import { createHmac, randomBytes, randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
+import { providerCatalog } from './directory.mjs'
 import { gateway } from './gateway.mjs'
 import { deviceAuth, privateJson, fingerprint } from './devices.mjs'
 import { orderedControl } from './control.mjs'
@@ -191,7 +192,7 @@ export function createHost(options, launch = launchGame) {
     if (req.url === '/api/device') {
       if (!options.devices) return reply(403)
       try {
-        const result = options.devices.exchange(source, await readJson(req, 2048))
+        const result = await options.devices.exchange(source, await readJson(req, 2048))
         if (result?.limited) return reply(429)
         return result ? reply(200, result) : reply(401)
       } catch { return reply(401) }
@@ -204,6 +205,7 @@ export function createHost(options, launch = launchGame) {
     if (['/api/stop','/api/resume','/api/frame','/api/control'].includes(req.url)) {
       if (!token || token.length !== 43) return reply(401)
       const session = sessions.get(token)
+      if (session?.deviceId && !options.devices.allowed(session.deviceId)) { session.end(); return reply(401) }
       if (session && (session.source !== source || (session.paired && !auth.privateClient(req)))) return reply(401)
       if (req.url === '/api/stop') {
         // A peer can close before its keepalive POST arrives. Repeating stop is harmless.
@@ -259,7 +261,7 @@ export function createHost(options, launch = launchGame) {
     }
     const games = Array.from(catalog.values(), ({ id, title, agent, runtime }) => ({ id, title, agent, runtime }))
     const common = { games, hosts, protocol: { version: 1, control: 1, snapshot: ['jpeg','webp'], runtime: 'browser' }, serverId: origin, maxHeight, maxFps, update }
-    if (req.url === '/api/config') return reply(200, { ...common, rtc: options.rtc() })
+    if (req.url === '/api/config') return reply(200, { ...common, providerCatalog, rtc: options.rtc() })
     if (req.url === '/api/health' || req.url === '/api/reserve') {
       const body = await readJson(req, 1024).catch(() => null)
       const machine = await measure().catch(() => null)
@@ -354,7 +356,7 @@ export function createHost(options, launch = launchGame) {
   } }
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const options = config(process.env)
   const { server, shutdown, graceful } = createHost(options)
   server.listen(options.port, options.bind, () => {

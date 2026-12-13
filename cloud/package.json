@@ -8,6 +8,7 @@
   },
   "scripts": {
     "start": "node server.mjs",
+    "agent": "node agent.mjs",
     "controller": "node controller/server.mjs",
     "test:multicloud": "node --test test/multicloud-*.test.mjs",
     "test": "node --test --test-concurrency=3 test/*.test.mjs",

@@ -13,6 +13,7 @@
     "test:storage": "node tests/storage.mjs",
     "test:pwa": "node tests/pwa-lifecycle.mjs",
     "test:hosting": "node tests/hosting.mjs",
+    "test:keyboard": "node tests/keyboard.mjs",
     "test:browser": "node tests/browser.mjs",
     "test:pwa-compat": "node tests/pwa-compat.mjs",
     "build": "node scripts/build-owned-wasm.mjs --check && tsc --noEmit && vite build && node scripts/build-local-runtime.mjs && node scripts/build-shell.mjs",

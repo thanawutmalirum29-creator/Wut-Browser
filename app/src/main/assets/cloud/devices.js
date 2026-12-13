@@ -1,5 +1,14 @@
 'use strict'
 
+// Older WebViews support secure random bytes before randomUUID.
+function requestUuid() {
+  if (crypto.randomUUID) return crypto.randomUUID()
+  const bytes = crypto.getRandomValues(new Uint8Array(16))
+  bytes[6] = (bytes[6] & 15) | 64
+  bytes[8] = (bytes[8] & 63) | 128
+  return Array.from(bytes, (b, i) => ([4,6,8,10].includes(i) ? '-' : '') + b.toString(16).padStart(2, '0')).join('')
+}
+
 // A private signing key can be persisted only by pressing Register device.
 // PINs, access tokens and rotating refresh grants stay out of IndexedDB.
 const deviceGrants = new Map()
@@ -37,7 +46,7 @@ async function deviceLogin(origin, pin) {
   const message = new TextEncoder().encode(JSON.stringify([origin, location.origin, nonce]))
   const signature = encode(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, pair.privateKey, message))
   const grant = await post(origin, 'device', null, { action: 'login', publicKey, nonce, signature, pin })
-  const handle = crypto.randomUUID()
+  const handle = requestUuid()
   deviceGrants.set(handle, { origin, ...grant })
   return handle
 }
@@ -46,7 +55,7 @@ async function resolveGrant(origin, handle) {
   if (!grant) return handle
   if (origin !== grant.origin) throw new Error('401')
   if (Date.now() >= grant.expiresAt - 30000) {
-    grant.pending ??= post(origin, 'device', null, { action: 'refresh', refresh: grant.refresh, token: grant.token })
+    if (!grant.pending) grant.pending = post(origin, 'device', null, { action: 'refresh', refresh: grant.refresh, token: grant.token })
       .then(next => Object.assign(grant, next)).finally(() => { grant.pending = null })
     await grant.pending
   }

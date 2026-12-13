@@ -29,7 +29,7 @@
   }
   const styles = [
     ':host{all:initial;position:fixed;z-index:2147483647;left:0;right:0;bottom:0;display:block;color-scheme:light dark;direction:ltr}',
-    ':host([hidden]){display:none!important}',
+    ':host([hidden]){display:none!important}:host([above]){top:0;bottom:auto}:host([above]) .info{top:100%;bottom:auto}',
     '.deck{--bg:#e6e8f1;--key:#fff;--ink:#1e2031;--tool:#d3d7eb;--accent:#5944bf;--gap:clamp(2px,.7vw,6px);font:500 16px/1.15 system-ui,sans-serif;background:var(--bg);color:var(--ink);box-shadow:0 -3px 16px #080b1d24;padding:5px max(3px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(3px,env(safe-area-inset-left));touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}',
     '@media(prefers-color-scheme:dark){.deck{--bg:#171929;--key:#32364d;--ink:#f4f3ff;--tool:#272a40;--accent:#6c57d5}}',
     '.row{display:flex;gap:var(--gap);margin:0 auto;max-width:800px;height:clamp(32px,7.25vh,55px);height:clamp(32px,7.25dvh,55px)}',
@@ -94,7 +94,12 @@
     back.addEventListener('touchend', event => event.preventDefault(), { passive: false })
     proxy.onblur = () => { if (native) returnToDeck() }
     proxy.oncompositionstart = () => { composing = true }
-    proxy.oncompositionend = () => { composing = false; flush() }
+    proxy.oncompositionend = () => {
+      composing = false
+      const target = owner
+      // Some IMEs emit a final input after compositionend, others omit it.
+      setTimeout(() => { if (target === owner && !composing) flush() }, 0)
+    }
     proxy.oninput = e => { if (!composing && !e.isComposing) flush() }
     proxy.onbeforeinput = e => {
       if (composing || e.isComposing) return
@@ -129,6 +134,7 @@
     const old = owner
     owner = null
     host.hidden = true
+    if (native) window.WutIme?.postMessage('hide')
     native = composing = false
     proxy.value = ''
     proxy.blur()
@@ -163,6 +169,7 @@
       proxy.focus({ preventScroll: true })
       navigator.virtualKeyboard?.show?.()
     }
+    if (native) window.WutIme?.postMessage('show')
   }
   function returnToDeck() {
     if (!native || !owner) return
@@ -173,12 +180,13 @@
       old.el.blur()
       old.el.focus({ preventScroll: true })
     } else proxy.blur()
+    window.WutIme?.postMessage('hide')
     navigator.virtualKeyboard?.hide?.()
     if (owner === old) { proxy.hidden = back.hidden = true; deck.hidden = false }
   }
   function visualHeight() { return window.visualViewport?.height || innerHeight }
   function resize() {
-    if (!native) return
+    if (!native) { place(); return }
     if (baseline - visualHeight() > 90) wasSmall = true
     if (wasSmall && baseline - visualHeight() < 50) returnToDeck()
   }
@@ -188,7 +196,13 @@
   window.addEventListener('blur', stop)
   document.addEventListener('visibilitychange', () => { if (document.hidden) hide() })
   const valid = target => target && target === owner && (!target.el || target.el === dom.current()) && (target.live?.() ?? true)
-  async function run(command, target = owner) {
+  function run(command, target = owner) {
+    // A permission prompt may outlast later keystrokes. Reserve its position
+    // locally and always check the same target again before dispatch.
+    if (target?.clipboard) return target.clipboard.then(() => dispatch(command, target))
+    return dispatch(command, target)
+  }
+  async function dispatch(command, target) {
     if (!valid(target)) return
     try {
       const result = await target.send(command)
@@ -199,14 +213,17 @@
   async function clip(action) {
     const target = owner
     if (!valid(target)) return
+    const earlier = target.clipboard
+    let unlock
+    const current = target.clipboard = new Promise(resolve => { unlock = resolve })
     try {
       if (action === 'Paste') {
-        const text = await (window.wutNativeClip ? window.wutNativeClip('read') : navigator.clipboard.readText())
-        if (text && valid(target)) await run({ op: 'insert', text }, target)
+        const [text] = await Promise.all([window.wutNativeClip ? window.wutNativeClip('read') : navigator.clipboard.readText(), earlier])
+        if (text && valid(target)) await dispatch({ op: 'insert', text }, target)
         return
       }
       if (['password','pin'].includes(target.kind)) return
-      const selected = run({ op: 'copy' }, target)
+      const selected = Promise.resolve(earlier).then(() => dispatch({ op: 'copy' }, target))
       const checked = async () => {
         const text = await selected
         if (!valid(target) || typeof text !== 'string' || !text) throw new Error('selection')
@@ -220,11 +237,16 @@
           'text/plain': checked().then(value => new Blob([value], { type: 'text/plain' }))
         })])
       } else await navigator.clipboard.writeText(await checked())
-      if (action === 'Cut' && valid(target)) await run({ op: 'cut', text: await checked() }, target)
+      if (action === 'Cut' && valid(target)) await dispatch({ op: 'cut', text: await checked() }, target)
     } catch { if (valid(target)) notify() }
+    finally {
+      if (earlier) await earlier
+      if (current === target.clipboard) delete target.clipboard
+      unlock()
+    }
   }
   function press(key, letter = false) {
-    const cmd = letter && !ctrl && !alt ? { op: 'insert', text: key } :
+    const cmd = letter && ((!ctrl && !alt) || !/^[a-zA-Z0-9]$/.test(key)) ? { op: 'insert', text: key, typed: true } :
       { op: 'key', key, ctrl, alt, shift: !!shift }
     run(cmd)
     if (shift === 1 || ctrl || alt) {
@@ -233,8 +255,16 @@
       render()
     }
   }
+  function place() {
+    if (!owner || native) return
+    const field = owner.el?.getBoundingClientRect()
+    const height = visualHeight()
+    host.toggleAttribute('above', !!field && field.bottom > height - host.offsetHeight &&
+      field.top > height - field.bottom)
+  }
   function render() {
-    deck.replaceChildren(info)
+    deck.textContent = ''
+    deck.append(info)
     let row
     const line = (bar = false) => {
       row = document.createElement('div')
@@ -320,6 +350,7 @@
     button('Space', () => press(' ', true), 'tool space', lang === 'en' ? 'English' : 'ไทย')
     button('.', () => press('.', true), '')
     button('Enter', () => press('Enter'), 'tool enter wide')
+    place()
   }
   function local(el) {
     if (!el || !mobile() || el === proxy || el === owner?.el) return

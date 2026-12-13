@@ -1,9 +1,10 @@
-import { randomBytes, randomUUID } from 'node:crypto'
+import { randomBytes, randomUUID, randomInt } from 'node:crypto'
 import { once } from 'node:events'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { chromium } from 'playwright-core'
 import { config, createHost } from '../server.mjs'
+import { deviceAuth, pinVerifier } from '../devices.mjs'
 import { orderedControl, browserControls } from '../control.mjs'
 import { gameInput } from '../host.mjs'
 import { captureLatest } from '../snapshot.mjs'
@@ -149,4 +150,34 @@ test('two live tiles, actual clipboard, Unicode paste, focus, lost response and 
   const guarded = await browserControls(games[1], null)({ op: 'copy' })
   assert.ok(!guarded.ok && !guarded.text)
   await ui.evaluate(() => window.onpagehide())
+})
+
+test('private WebCrypto key survives reload, owner approval and revocation cover HTTP API', { timeout: 32000 }, async t => {
+  const options = settings()
+  const { origin } = await fixture(t, options)
+  const pin = randomInt(1000000).toString().padStart(6, '0')
+  const verifier = await pinVerifier(pin)
+  const approved = []
+  // Loopback is a trusted browser context. Production config requires HTTPS.
+  options.devices = deviceAuth(origin, () => ({ verifier, approved }))
+  const browser = await chromium.launch({ executablePath: options.executablePath, chromiumSandbox: options.sandbox })
+  t.after(() => browser.close())
+  const page = await browser.newPage()
+  await page.goto(origin)
+  const id = await page.evaluate(() => registerDevice(location.origin))
+  assert.ok(await page.evaluate(async () => !(await deviceKey(location.origin)).privateKey.extractable))
+  assert.ok(await page.evaluate(pin => deviceLogin(location.origin, pin).then(() => false, () => true), pin))
+  approved.push(id)
+  await page.reload()
+  assert.ok(await page.evaluate(async id => await registerDevice(location.origin) === id, id))
+  const connected = () => page.evaluate(async () => {
+    try { return (await post(location.origin, 'config', window.authHandle)).serverId === location.origin }
+    catch { return false }
+  })
+  await page.evaluate(async value => { window.authHandle = await deviceLogin(location.origin, value) }, pin)
+  assert.ok(await connected())
+  await page.evaluate(() => { deviceGrants.get(window.authHandle).expiresAt = 0 })
+  assert.ok(await connected())
+  approved.length = 0
+  assert.ok(!await connected())
 })

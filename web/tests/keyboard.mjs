@@ -113,5 +113,34 @@ for (const name of ['chromium','webkit']) test(name + ' · local keyboard, touch
   await page.mouse.up()
   assert.ok(await page.evaluate(() => document.querySelector('#chat').value.length < 9))
   await tap('Hide')
+  await page.evaluate(() => {
+    window.edited = [[], []]
+    window.openTile = index => WutKeyboard.open({ kind: 'text', send(cmd) {
+      edited[index].push(cmd)
+      return true
+    } })
+    openTile(0)
+    navigator.clipboard.readText = () => new Promise(resolve => { window.allow = resolve })
+  })
+  await tap('Paste')
+  await tap('x')
+  assert.ok(await page.evaluate(() => edited[0].length === 0))
+  await page.evaluate(() => allow('ไทย'))
+  assert.ok(await page.evaluate(() => edited[0].map(c => c.text).join('') === 'ไทยx'))
+  await tap('Paste')
+  await page.evaluate(() => { openTile(1); allow('old') })
+  await tap('System keyboard')
+  await page.evaluate(() => {
+    const proxy = document.querySelector('wut-keyboard').shadowRoot.querySelector('textarea')
+    proxy.dispatchEvent(new CompositionEvent('compositionstart'))
+    proxy.value = 'ก'
+    proxy.dispatchEvent(new InputEvent('input', { isComposing: true }))
+    proxy.value = 'กุ้ง'
+    proxy.dispatchEvent(new CompositionEvent('compositionend'))
+    proxy.dispatchEvent(new InputEvent('input'))
+  })
+  await page.locator('wut-keyboard .back').tap()
+  await tap('Hide')
+  assert.ok(await page.evaluate(() => edited[0].length === 2 && edited[1].length === 1 && edited[1][0].text === 'กุ้ง'))
   assert.deepEqual(errors, [])
 })

@@ -5,3 +5,9 @@ node_modules/
 fleet.json
 journal.json
 updates.json
+
+agent.json
+devices.json
+registry.json
+*.wut
+*.wut.sig

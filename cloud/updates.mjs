@@ -3,10 +3,11 @@ import ipaddr from 'ipaddr.js'
 
 function reservedTarget(hostname) {
   const host = hostname.replace(/^\[|\]$|\.$/g, '')
+  if (host === 'localhost' || host.endsWith('.localhost')) return true
   if (['metadata', 'metadata.google.internal', 'instance-data', 'instance-data.ec2.internal',
     '168.63.129.16', '100.100.100.200', 'fd00:ec2::254'].includes(host)) return true
   if (!ipaddr.isValid(host)) return false
-  return ipaddr.process(host).range() === 'linkLocal'
+  return ipaddr.process(host).range() !== 'unicast'
 }
 
 // The runtime owner supplies this file. Only public IDs, labels and bounded

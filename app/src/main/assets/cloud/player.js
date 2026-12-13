@@ -1,4 +1,10 @@
 'use strict'
+// The bundled player also runs on WebViews prior to Chromium 86.
+if (!Element.prototype.replaceChildren) {
+  Object.defineProperty(Element.prototype, 'replaceChildren', {
+    configurable: true, writable: true, value(...items) { this.textContent = ''; this.append(...items) }
+  })
+}
 const $ = id => document.getElementById(id)
 const embedded = location.origin === 'https://wut-cloud.invalid'
 const th = embedded ? location.search === '?lang=th' : navigator.language.startsWith('th')
@@ -171,7 +177,8 @@ function showCatalog(next, data) {
     const query = hosts.length ? $('findAgent').value.toLowerCase().trim() : ''
     const host = hosts.find(h => h.id === id)
     const describe = h => h ? [h.name,h.provider,h.region,h.platform,h.arch,h.cores && h.cores + ' CPU',h.gpu,
-      h.totalMiB && h.totalMiB + ' MiB',...h.runtimes,h.state].filter(Boolean).join(' · ') : ''
+      h.totalMiB && h.totalMiB + ' MiB',h.storageMiB && h.storageMiB + ' MiB ' + t('disk free','พื้นที่ว่าง'),
+      h.rate != null && h.rate + ' ' + h.currency + t('/h','/ชม.'),h.release,...h.runtimes,h.state].filter(Boolean).join(' · ') : ''
     $('agentInfo').textContent = describe(host)
     const items = data.games.filter(game => (!id || game.agent === id) &&
       (game.title + ' ' + describe(hosts.find(h => h.id === game.agent))).toLowerCase().includes(query))
@@ -185,7 +192,7 @@ function showCatalog(next, data) {
     t('Server data ', 'ข้อมูลเซิร์ฟเวอร์ ') + 'r' + update.revision,
     update.stale ? t('Using previous data', 'ใช้ข้อมูลชุดเดิม') : '', update.notice
   ].filter(Boolean).join(' · ') : ''
-  manager.updateDirectory(update)
+  manager.updateDirectory(update, data.providerCatalog)
   $('serverName').textContent = account.origin
   $('login').hidden = true
   $('catalog').hidden = false

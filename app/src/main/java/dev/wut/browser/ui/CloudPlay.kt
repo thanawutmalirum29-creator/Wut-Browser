@@ -12,6 +12,8 @@ import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.view.View
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import android.webkit.CookieManager
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebChromeClient
@@ -167,6 +169,24 @@ internal fun CloudPlay(activity: MainActivity, th: Boolean, ready: Boolean, clos
     }
 }
 
+// Only the packaged player can enable the connection, and only from its
+// explicit system-keyboard button. Old WebViews still get inputmode=none.
+private class ReceiverView(context: Context) : WebView(context) {
+    private val scopedMessages = WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
+    private var manual = false
+    override fun onCreateInputConnection(outAttrs: EditorInfo) =
+        if (manual || !scopedMessages) super.onCreateInputConnection(outAttrs) else null
+
+    fun systemInput(show: Boolean) {
+        manual = show && isShown && hasWindowFocus()
+        val manager = context.getSystemService(InputMethodManager::class.java)
+        if (manual) {
+            manager.restartInput(this)
+            manager.showSoftInput(this, 0)
+        } else manager.hideSoftInputFromWindow(windowToken, 0)
+    }
+}
+
 @SuppressLint("SetJavaScriptEnabled")
 internal fun cloudPlayer(
     context: Context,
@@ -184,7 +204,7 @@ internal fun cloudPlayer(
         .addPathHandler("/receiver/") { path ->
             types[path]?.let { WebResourceResponse(it, "utf-8", context.assets.open("cloud/$path")) }
         }.build()
-    return WebView(context).apply {
+    return ReceiverView(context).apply {
         setBackgroundColor(Color.rgb(12, 15, 25))
         isSaveEnabled = false
         importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
@@ -201,6 +221,10 @@ internal fun cloudPlayer(
         // No addJavascriptInterface. Only the packaged main frame can ask for
         // plain text via this origin-scoped port. Never installed on websites.
         if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+            WebViewCompat.addWebMessageListener(this, "WutIme", setOf("https://$PLAYER_HOST")) {
+                _, message, source, mainFrame, _ ->
+                if (mainFrame && source.host == PLAYER_HOST) systemInput(message.data == "show")
+            }
             WebViewCompat.addWebMessageListener(this, "WutClipboard", setOf("https://$PLAYER_HOST")) {
                 view, message, source, mainFrame, reply ->
                 if (mainFrame && source.host == PLAYER_HOST && view.hasWindowFocus() && view.isShown) {

@@ -1,6 +1,14 @@
-import { createHash, createPublicKey, randomBytes, timingSafeEqual, verify } from 'node:crypto'
+import { createHash, createPublicKey, randomBytes, scrypt, timingSafeEqual, verify } from 'node:crypto'
 import { openSync, fstatSync, readFileSync, closeSync, constants } from 'node:fs'
 import { isAbsolute } from 'node:path'
+import { promisify } from 'node:util'
+
+const derive = promisify(scrypt)
+export async function pinVerifier(pin, salt = randomBytes(16).toString('hex')) {
+  if (typeof pin !== 'string' || !/^\d{6}$/.test(pin) || !/^[a-f0-9]{32}$/.test(salt)) throw new Error('Invalid PIN configuration')
+  const hash = await derive(pin, Buffer.from(salt, 'hex'), 32)
+  return salt + '.' + hash.toString('hex')
+}
 
 const random = () => randomBytes(32).toString('base64url')
 export const fingerprint = raw => createHash('sha256').update(raw).digest('hex')
@@ -25,8 +33,8 @@ export function deviceAuth(server, config, now = Date.now) {
   function approved(id) {
     try {
       const data = config()
-      return Array.isArray(data.approved) && data.approved.includes(id) && typeof data.pin === 'string' &&
-        /^\d{6}$/.test(data.pin) ? data.pin : undefined
+      return Array.isArray(data.approved) && data.approved.includes(id) && typeof data.verifier === 'string' &&
+        /^[a-f0-9]{32}\.[a-f0-9]{64}$/.test(data.verifier) ? data.verifier : undefined
     } catch { return undefined }
   }
   function lookup(token, origin, kind) {
@@ -39,7 +47,7 @@ export function deviceAuth(server, config, now = Date.now) {
     tokens.set(refresh, { origin, id, kind: 'refresh', access: token, expires: until })
     return { token, refresh, expiresAt }
   }
-  function exchange(origin, body) {
+  async function exchange(origin, body) {
     const time = now()
     for (const table of [challenges, tokens]) for (const [id, entry] of table) if (entry.expires <= time) table.delete(id)
     if (body?.action === 'refresh') {
@@ -71,7 +79,10 @@ export function deviceAuth(server, config, now = Date.now) {
     const times = (attempts.get(id) ?? []).filter(t => t > time - 3600000)
     if (times.length >= 30 || times.at(-5) > time - 300000 || tokens.size >= 4096) return { limited: true }
     attempts.set(id, [...times, time])
-    if (typeof pin !== 'string' || !/^\d{6}$/.test(pin) || !timingSafeEqual(Buffer.from(expected), Buffer.from(pin))) return
+    if (typeof pin !== 'string' || !/^\d{6}$/.test(pin)) return
+    const actual = await pinVerifier(pin, expected.slice(0,32))
+    if (!timingSafeEqual(Buffer.from(expected), Buffer.from(actual)) || approved(id) !== expected) return
+    attempts.delete(id)
     return issue(id, origin)
   }
   return {

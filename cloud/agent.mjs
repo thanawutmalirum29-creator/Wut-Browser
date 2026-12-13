@@ -1,5 +1,4 @@
-import { access, constants, readFile } from 'node:fs/promises'
-import { verify } from 'node:crypto'
+import { access, constants, statfs } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { monitor } from './runtime.mjs'
@@ -23,11 +22,15 @@ export async function detect(config, env = process.env) {
   const extra = process.platform === 'linux' ? ['/usr/bin/firefox','/usr/bin/waydroid','/usr/bin/docker'] : []
   const installed = found.map(path => path.split(/[\\/]/).at(-1))
   for (const path of extra) if (await executable(path)) installed.push(path.split('/').at(-1))
-  const facts = await monitor(found[0] ?? '')()
-  return { executablePath: found[0], facts: {
+  const measure = monitor(found[0] ?? '')
+  const facts = await measure()
+  const storage = await statfs(process.cwd()).catch(() => null)
+  return { executablePath: found[0], measure, facts: {
     platform: facts.platform, arch: facts.arch, totalMiB: facts.totalMiB, freeMiB: facts.freeMiB,
     cores: facts.cores, installed, gpu: facts.gpus[0]?.name, vramMiB: facts.gpus[0]?.totalMiB,
-    virtualization: !!await executable('/dev/kvm'),
+    storageMiB: storage && Math.floor(storage.bavail * storage.bsize / 1048576),
+    virtualization: process.platform === 'linux' && await access('/dev/kvm', constants.R_OK | constants.W_OK).then(() => true, () => false),
+    protocols: ['https','snapshot'],
     display: env.WAYLAND_DISPLAY ? 'Wayland' : env.DISPLAY ? 'X11' : process.platform,
     release: '0.1.6'
   } }
@@ -43,11 +46,12 @@ function secure(origin) {
 // scripts, credentials, filenames or player-selected network destinations.
 export function providerAdapter(settings, fetcher = fetch) {
   const endpoint = secure(settings.origin) + '/wut/v1/session'
+  if (typeof settings.key !== 'string' || settings.key.length < 32) throw new Error('Provider credential required')
   return async ({ session, app, snapshot, signal, onFrame, onControl }) => {
     const call = async (action, body = {}) => {
       const response = await fetcher(endpoint, { method: 'POST', redirect: 'error',
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + settings.key },
-        signal: AbortSignal.timeout(12000),
+        signal: action === 'close' ? AbortSignal.timeout(12000) : AbortSignal.any([signal, AbortSignal.timeout(12000)]),
         body: JSON.stringify({ session, action, ...body }) })
       if (!response.ok) throw new Error('Provider unavailable')
       if (response.status === 204) return null
@@ -125,7 +129,7 @@ export function agentRuntime(apps, adapters) {
 export async function runAgent(config, signal) {
   const url = secure(config.gateway) + '/internal/agent'
   if (!/^[\w-]{32,128}$/.test(config.key) || !/^[\w-]{1,80}$/.test(config.id)) throw new Error('Enrollment required')
-  const { executablePath, facts } = await detect(config)
+  const { executablePath, facts, measure } = await detect(config)
   const adapters = new Map()
   const apps = []
   if (executablePath) {
@@ -141,6 +145,10 @@ export async function runAgent(config, signal) {
   const runtime = agentRuntime(apps, adapters)
   const hello = { ...facts, capture: apps.length > 0, input: apps.length > 0,
     apps: apps.map(({ id, title, runtime }) => ({ id, title, runtime })) }
+  const refresh = setInterval(async () => {
+    const current = await measure().catch(() => null)
+    if (current) Object.assign(hello, { freeMiB: current.freeMiB, cpuPercent: current.cpuPercent })
+  }, 15000)
   const post = async data => {
     const response = await fetch(url, { method: 'POST', redirect: 'error',
       signal: AbortSignal.any([signal, AbortSignal.timeout(22000)]),
@@ -166,16 +174,11 @@ export async function runAgent(config, signal) {
     }
   }
   signal.addEventListener('abort', () => runtime.close(), { once: true })
-  await Promise.all(['session','input','capture'].map(poll))
+  try { await Promise.all(['session','input','capture'].map(poll)) }
+  finally { clearInterval(refresh); runtime.close() }
 }
 
-// Verify the exact artifact before an operator-controlled installation step.
-// The trust anchor is supplied locally, never by a catalog or the gateway.
-export async function verifyPackage(file, signature, publicKey) {
-  return verify(null, await readFile(file), publicKey, signature)
-}
-
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const stop = new AbortController()
   process.once('SIGINT', () => stop.abort())
   process.once('SIGTERM', () => stop.abort())

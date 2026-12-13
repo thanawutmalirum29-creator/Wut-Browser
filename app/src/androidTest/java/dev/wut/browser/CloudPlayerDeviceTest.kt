@@ -3,6 +3,7 @@ package dev.wut.browser
 import android.net.Uri
 import android.os.SystemClock
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
 import android.webkit.WebView
 import android.widget.FrameLayout
 import androidx.test.core.app.ActivityScenario
@@ -28,7 +29,7 @@ import org.junit.runner.RunWith
 class CloudPlayerDeviceTest {
     @Test fun packagedReceiverKeepsDocumentAcrossResize() {
         val target = "https://host.invalid:9443/api/"
-        for (endpoint in listOf("pair", "config", "play", "resume", "stop")) {
+        for (endpoint in listOf("pair", "device", "config", "play", "resume", "stop", "snapshot", "frame", "control")) {
             val uri = Uri.parse(target + endpoint)
             assertTrue(cloudApiAllowed(uri, "POST", false))
             assertTrue(cloudApiAllowed(uri, "OPTIONS", false))
@@ -58,7 +59,26 @@ class CloudPlayerDeviceTest {
                 scenario.onActivity { ready = it.engine.sessionReady && it.engine.networkReady }
                 ready
             }
+            lateinit var website: WebView
+            await("Browser tab created") {
+                var ready = false
+                scenario.onActivity { activity ->
+                    activity.engine.selectedWebsite()?.let { website = it; ready = true }
+                }
+                ready
+            }
+            await("Direct tab loaded the local Wut editor") {
+                js(website, "document.readyState === 'complete' && !!window.WutEditor") == "true"
+            }
+            assertEquals("true", js(website, """(() => {
+                const field = document.createElement('textarea')
+                document.body.prepend(field)
+                field.focus()
+                return field.inputMode === 'none' && WutEditor.edit({op:'insert',text:'ไทย 42'}) &&
+                    field.value.length === 6
+            })()"""))
             scenario.onActivity {
+                assertNull(website.onCreateInputConnection(EditorInfo()))
                 view = cloudPlayer(it, th = true, fullscreen = expanded::set)
                 it.addContentView(view, FrameLayout.LayoutParams(360, 640))
                 assertFalse(view.settings.allowFileAccess)
@@ -85,6 +105,18 @@ class CloudPlayerDeviceTest {
                     const grid = tileLayout([1,1,1,1], '4', 2, false)
                     return grid.length === 4 && grid.every(box => box.width === 0.5 && box.height === 0.5)
                         && grid[3].left === 0.5 && grid[3].top === 0.5
+                })()"""))
+                assertEquals("true", js(view, """(() => {
+                    const field = document.getElementById('key')
+                    field.focus()
+                    WutEditor.suppress(field)
+                    WutEditor.edit({op:'insert',text:'กุ้ง'})
+                    WutEditor.edit({op:'all'})
+                    const secure = field.inputMode === 'none' && field.value.length === 4 &&
+                        WutEditor.edit({op:'copy'}) === ''
+                    field.value = ''
+                    field.blur()
+                    return secure && typeof WutKeyboard.open === 'function'
                 })()"""))
                 // Exercise the same JS transition and Back handler used by the UI, without
                 // fabricating a live server or counting this as a stream test.

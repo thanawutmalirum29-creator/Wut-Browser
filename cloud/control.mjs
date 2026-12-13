@@ -17,7 +17,7 @@ function valid(c) {
 // the sequence synchronously, so even a timeout mid-edit cannot run it twice.
 // Retain one response until the next batch. Never store input or log payloads.
 export function orderedControl(sessionId, apply) {
-  let last = 0, digest, answer, busy = false
+  let last = 0, digest, answer, expiry, busy = false
   return async body => {
     const { seq, commands } = body ?? {}
     if (body?.sessionId !== sessionId || !Number.isSafeInteger(seq) || seq < 1 ||
@@ -25,6 +25,7 @@ export function orderedControl(sessionId, apply) {
     const hash = createHash('sha256').update(JSON.stringify(commands)).digest('hex')
     if (seq === last) return digest === hash ? answer : null
     if (busy || seq !== last + 1) return null
+    clearTimeout(expiry)
     busy = true
     last = seq
     digest = hash
@@ -36,9 +37,8 @@ export function orderedControl(sessionId, apply) {
       }
       // An explicit copy response is the only result containing user text.
       // Do not leave it in the replay window for an idle session.
-      for (const r of results) if (r?.text) setTimeout(() => {
-        delete r.text
-        r.ok = false
+      if (results.some(r => r?.text)) expiry = setTimeout(() => {
+        for (const r of results) if (r?.text) { delete r.text; r.ok = false }
       }, 30000).unref()
       return { sessionId, seq, results }
     })().finally(() => { busy = false })
@@ -80,7 +80,10 @@ export function browserControls(page, input) {
       await page.keyboard.press(process.platform === 'darwin' ? 'Meta+a' : 'Control+a')
     } else if (c.op === 'insert') {
       // One Unicode insertion for the entire paste, including combining marks.
-      await page.keyboard.insertText(c.text)
+      // Canvas games often have key handlers but no editable DOM field.
+      if (c.typed === true && /^[a-zA-Z0-9 ]$/.test(c.text) && !(await page.evaluate(inspect, false)).kind) {
+        await page.keyboard.press(c.text === ' ' ? 'Space' : c.text)
+      } else await page.keyboard.insertText(c.text)
     } else if (c.op === 'key') {
       const chord = [c.ctrl && 'Control', c.alt && 'Alt', c.shift && 'Shift', c.key].filter(Boolean)
       await page.keyboard.press(chord.join('+'))
