@@ -77,6 +77,27 @@ class MergeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Unsafe"):
             self.verify(extra="../spoof")
 
+    def test_unit_inventory_includes_backtick_names_and_both_modules(self):
+        from importlib import import_module
+        gate = import_module("verify-release-evidence")
+        for component in ("app", "core"):
+            source = self.root / component / "src/test"
+            source.mkdir(parents=True)
+            (source / "TabTest.kt").write_text(
+                "package dev.wut\nclass TabTest { @Test fun first() {} @Test fun `two tabs`() {} }")
+            folder = self.root / "reports" / component
+            folder.mkdir(parents=True)
+            report = folder / "TEST-TabTest.xml"
+            first = '<testcase classname="dev.wut.TabTest" name="first"/>'
+            both = first + '<testcase classname="dev.wut.TabTest" name="two tabs"/>'
+            report.write_text(f"<testsuite>{both}</testsuite>")
+        gate.validate_units(self.root / "reports", self.root)
+        for bad in (first, both.replace("two tabs", "wrong"), both + first,
+                    both.replace('/>', '><skipped/></testcase>')):
+            report.write_text(f"<testsuite>{bad}</testsuite>")
+            with self.assertRaises((ValueError, SystemExit)):
+                gate.validate_units(self.root / "reports", self.root)
+
     def test_scope(self):
         with patch.object(m, "git", return_value=".github/workflows/ci.yml\0"):
             self.assertTrue(m.pipeline_only("b"*40, "HEAD"))

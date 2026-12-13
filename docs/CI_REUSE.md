@@ -27,3 +27,15 @@ The release gate requires a Web CI push on the same main commit. Update `docs/RE
 ## Live reuse check
 
 After an approved PR merge, compare the main receipts and summary against the PR run ID, attempt, tested synthetic merge SHA, full tree and artifact IDs/digests. Review each OS decision separately. A `pipeline` result tests the verifier only. A `test` result explains why fresh work was needed. Only `reuse` identifies a successful reuse. The offline controls do not establish live post-merge behavior.
+
+### PR #16 in production CI
+
+On 13 December 2026 the PR checkout `e03f8d896ced2f56ba7494c920c0389892b90fd2` and main `d48543a1e46101a5065b086f54f8a929c8ffbd0a` had the same tree `e66cc7b86b571019067dfec47651d346d3f62d16`. All six attempt-1 source ZIPs matched their GitHub SHA-256. Each receipt selected `pipeline` and the product jobs were skipped. A matching tree alone cannot authorize product reuse.
+
+| Workflow | PR run / artifact | Main run / artifact |
+| --- | --- | --- |
+| Android and Cloud | 49106016242 / 16672424172 | 49109248348 / 16674530880 |
+| Web | 49106016241 / 16672562486 | 49109248312 / 16674161705 |
+| Web runtime | 49106016326 / 16672063933 | 49109248307 / 16674391599 |
+
+The verifier needs read access to the pull requests associated with the main commit. A newer PR revision supersedes the previous revision's runs. Main, manual and protected release runs are kept separate. Verification requires every app and core unit test in the reviewed source, including Kotlin backtick names.

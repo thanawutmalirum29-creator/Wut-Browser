@@ -80,6 +80,24 @@ def cases(path):
     return found
 
 
+def validate_units(directory, source_root):
+    """Require all Kotlin unit tests, including backtick names, across both modules."""
+    for component in ("app", "core"):
+        expected, actual = set(), set()
+        for path in (source_root / component / "src/test").rglob("*Test.kt"):
+            source = path.read_text(encoding="utf-8")
+            package = re.search(r"^package\s+([\w.]+)", source, re.M)
+            methods = re.findall(r"@Test\s+fun\s+(`[^`]+`|\w+)\s*\(", source)
+            require(package and methods and len(methods) == source.count("@Test"),
+                    f"Cannot inventory unit tests in {path}")
+            expected.update((f"{package[1]}.{path.stem}", name.strip("`")) for name in methods)
+        for report in (directory / component).rglob("TEST-*.xml"):
+            found = cases(report)
+            require(all(found.values()) and actual.isdisjoint(found), f"Skipped or repeated units in {report}")
+            actual.update(found)
+        require(expected and actual == expected, f"Unit evidence differs from {component} source")
+
+
 def marker_values(record, label):
     storage = record.get("storage", {})
     values = [storage.get(key) for key in ("local", "cookie", "indexed", "cache")]
@@ -416,11 +434,7 @@ def validate_run(evidence, tested, root, endurance, channel):
     required.extend(f"cloud-endurance-{m}" if m else f"cloud-smoke-{n}" for n, m in workloads(endurance))
     evidence.require_jobs(required, check_image=run["event"] == "pull_request")
     download("build-reports-and-debug-apk", root / "build")
-    for component in ("app", "core"):
-        reports = list((root / "build" / component).rglob("TEST-*.xml"))
-        require(reports, f"No unit reports for {component}")
-        for report in reports:
-            require(all(cases(report).values()), f"Skipped required unit test: {report.name}")
+    validate_units(root / "build", source_root)
     artifact = download("android-device-test-evidence", root / "canonical")
     roots = [path.parent for path in (root / "canonical").rglob("android-tests.json")]
     require(len(roots) == 1, "Full controlled-suite artifact is absent or ambiguous (migration-only is insufficient)")

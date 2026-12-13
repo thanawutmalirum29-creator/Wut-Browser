@@ -62,10 +62,11 @@ on:
 permissions:
   contents: read
   actions: read
+  pull-requests: read
 
 concurrency:
-  group: android-ci-${{ github.ref }}-${{ github.sha }}
-  cancel-in-progress: false
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   evidence:
@@ -273,7 +274,7 @@ jobs:
           npm --prefix desktop ci --ignore-scripts --omit=dev
           npm --prefix web ci
           npm --prefix web run build
-          node --test --test-reporter=spec --test-reporter-destination=stdout \
+          node --test --test-concurrency=1 --test-reporter=spec --test-reporter-destination=stdout \
             --test-reporter=junit --test-reporter-destination=evidence/host/cloud.xml \
             cloud/public/test/*.test.mjs cloud/public/test/network-e2e.mjs cloud/controller/recovery.test.mjs
       - name: Verify relay-only video on loopback

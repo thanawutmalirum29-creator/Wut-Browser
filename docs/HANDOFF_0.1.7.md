@@ -27,3 +27,9 @@ Continue on `feature/unified-browser-0.1.7` from `a8b6068`, which already includ
 The cgroup fix allowed two live, sandboxed Chromium profiles. The previous socket-close fixture counted two lost requests without the receiver ever leaving Online. Scope both cuts to the selected tab and truncate real HTTP bodies after the response headers so the browser reports the interruption. Observe the receiver's own recovery events.
 
 Local Network E2E passed at 64/24 kbit/s with 400 ms minimum RTT, 927 ms sampled RTT, 10 snapshots (8 unchanged), 3 broken responses and one applied edit. This includes separate history/service workers, hidden transfer suspension, resume with the original document, scoped close and owner stop. This is an owned test site.
+
+## Checkpoint 5 · build, integration and CI
+
+- On Linux, Android 0.1.7 code 8 debug and instrumentation APKs built. Six app and 44 core tests passed. The APK packaging guard found no fixture CA/config or private keys. Device and production signer gates remain separate.
+- Supervisor integration with two real gateways passed. Linux Electron 45.7.0 app isolation, failover, encrypted keyring reopen and built-in host stop passed. Web mixed tabs passed. The loopback TLS TURN relay decoded 360p and 240p, paused and resumed (10 frames). Another 37 Gateway, recovery, Desktop, host, watcher, Vault and Java updater tests passed.
+- Verified all six PR #16 and main receipt ZIP digests (see CI_REUSE.md). Jobs can read the merged PR record and supersede obsolete PR revisions. The unit evidence gate checks the entire source inventory. Tested with all 50 real XML results, 11 verifier controls and actionlint 1.7.12.
