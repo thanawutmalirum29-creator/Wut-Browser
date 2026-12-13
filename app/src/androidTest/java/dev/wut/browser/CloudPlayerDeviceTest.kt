@@ -75,12 +75,18 @@ class CloudPlayerDeviceTest {
             await("Direct tab loaded the local Wut editor") {
                 js(website, "document.readyState === 'complete' && !!window.WutEditor") == "true"
             }
-            assertEquals("true", js(website, """(() => {
+            // Match a user's tap. A programmatic focus without an active
+            // WebView can set activeElement without firing the focus event.
+            scenario.onActivity { website.requestFocus() }
+            assertEquals("Direct tab suppression, focus, edit, value", "[true,true,true,true]", js(website, """(() => {
                 const field = document.createElement('textarea')
                 document.body.prepend(field)
+                field.dispatchEvent(new PointerEvent('pointerdown', {bubbles:true, composed:true, pointerType:'touch'}))
+                const suppressed = field.inputMode === 'none'
                 field.focus()
-                return field.inputMode === 'none' && WutEditor.edit({op:'insert',text:'ไทย 42'}) &&
-                    field.value.length === 6
+                const active = WutEditor.current() === field
+                const edited = WutEditor.edit({op:'insert',text:'ไทย 42'})
+                return [suppressed, active, edited, field.value === 'ไทย 42']
             })()"""))
             scenario.onActivity {
                 assertNull(website.onCreateInputConnection(EditorInfo()))
