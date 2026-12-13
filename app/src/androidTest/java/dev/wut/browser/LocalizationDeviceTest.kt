@@ -174,7 +174,7 @@ class LocalizationDeviceTest {
             manual.click()
             observe("Proxy host or IP", "ชื่อโฮสต์หรือ IP ของ Proxy")
             observe("Port", "พอร์ต")
-            observe("HTTPS and secure WebSockets use an HTTP CONNECT tunnel. This preview has no proxy password, SOCKS or PAC editor, and no direct fallback if the selected proxy fails.",
+            observe("HTTPS and secure WebSockets use an HTTP CONNECT tunnel. This version has no proxy password, SOCKS or PAC editor, and no direct fallback if the selected proxy fails.",
                 "HTTPS และ WebSocket แบบปลอดภัยใช้ HTTP CONNECT รุ่นนี้ยังไม่รองรับรหัสผ่าน Proxy, SOCKS หรือการกรอก PAC และไม่สลับไปต่อโดยตรงเมื่อ Proxy ที่เลือกใช้ไม่ได้")
             observation.put("capabilityExplanation", "supported_manual_proxy_draft")
         } else {

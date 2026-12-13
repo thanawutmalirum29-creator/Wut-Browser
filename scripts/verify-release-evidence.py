@@ -353,8 +353,20 @@ def gh_json(endpoint):
     return json.loads(subprocess.check_output(["gh", "api", endpoint], text=True))
 
 
+def require_endurance(channel, run):
+    """Only the explicitly designated 0.1.6 main push uses the short measurements."""
+    if channel == "preview":
+        return True
+    require(channel == "stable" and (VERSION, CODE) == ("0.1.6", 7)
+            and run.get("event") == "push" and run.get("head_branch") == "main"
+            and (run.get("head_commit") or {}).get("message", "").startswith("[publish-stable-v0.1.6] "),
+            "Stable publication requires the designated v0.1.6/code 7 main push")
+    return False
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--channel", choices=("preview", "stable"), default="preview")
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--source-sha", required=True)
     parser.add_argument("--download-dir", type=Path, required=True)
@@ -376,7 +388,8 @@ def main():
             and run.get("head_repository", {}).get("full_name") == REPOSITORY, "CI evidence came from another repository")
     jobs = gh_json(f"repos/{REPOSITORY}/actions/runs/{args.run_id}/jobs?filter=latest&per_page=100").get("jobs", [])
     required_jobs = ["build", "device-tests", "device-tests-api35-regression", "cloud-play", "verify-complete-evidence"]
-    required_jobs.extend(f"cloud-endurance-{m}" if m else f"cloud-smoke-{n}" for n, m in workloads(True))
+    endurance = require_endurance(args.channel, run)
+    required_jobs.extend(f"cloud-endurance-{m}" if m else f"cloud-smoke-{n}" for n, m in workloads(endurance))
     attempt = run["run_attempt"]
     for name in required_jobs:
         selected = [job for job in jobs if job.get("name") == name]
@@ -405,10 +418,12 @@ def main():
     require(len(regression_roots) == 1, "API35 regression artifact is absent or ambiguous")
     result["api35Regression"] = validate_api35_regression(regression_roots[0], args.source_sha, source_root)
     result["api35Regression"].update(artifactId=regression_artifact["id"], artifactDigest=regression_artifact.get("digest"))
-    for count, minutes in workloads(True):
+    for count, minutes in workloads(endurance):
         name = f"cloud-streams-{count}-{minutes}"
         download(name, args.download_dir / "cloud" / name)
-    result["cloudPlay"] = validate_cloud(args.download_dir / "cloud", args.source_sha, source_root, True)
+    result["cloudPlay"] = validate_cloud(args.download_dir / "cloud", args.source_sha, source_root, endurance)
+    result["releaseChannel"] = args.channel
+    result["cloudEndurance"] = "verified" if endurance else "not_run"
     download("ci-verification", args.download_dir / "verified")
     verification = read_json(args.download_dir / "verified" / "verified.json")
     tree = subprocess.check_output(["git", "rev-parse", "HEAD^{tree}"], text=True, cwd=source_root).strip()

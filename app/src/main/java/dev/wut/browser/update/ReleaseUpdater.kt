@@ -97,7 +97,7 @@ class ReleaseUpdater(context: Context, private val networkSettings: NetworkSetti
         runCatching { connection.disconnect() }
     }
 
-    suspend fun checkForUpdate(includePrereleases: Boolean = true): UpdateCheck = withContext(Dispatchers.IO) {
+    suspend fun checkForUpdate(includePrereleases: Boolean = false): UpdateCheck = withContext(Dispatchers.IO) {
         ensureOpen()
         val candidates = mutableListOf<ReleaseInfo>()
         try {
@@ -105,7 +105,7 @@ class ReleaseUpdater(context: Context, private val networkSettings: NetworkSetti
         } catch (e: HttpFailure) {
             if (e.status != 404) throw e
         }
-        // /latest intentionally omits prereleases. Wut Browser v0.1.x is a preview channel.
+        // Stable builds use /latest. Only an explicit opt-in also checks prereleases.
         if (includePrereleases) {
             ensureOpen()
             val list = JSONArray(fetchJson("$API/releases?per_page=20"))

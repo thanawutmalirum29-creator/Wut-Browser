@@ -88,7 +88,7 @@ internal fun NetworkPanel(activity: MainActivity, engine: BrowserEngine, th: Boo
             OutlinedTextField(port, { port = it.filter(Char::isDigit).take(5); authorized = false }, label = { Text(t("Port", "พอร์ต")) },
                 singleLine = true, modifier = Modifier.fillMaxWidth(), enabled = !applying,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
-            Text(t("HTTPS and secure WebSockets use an HTTP CONNECT tunnel. This preview has no proxy password, SOCKS or PAC editor, and no direct fallback if the selected proxy fails.",
+            Text(t("HTTPS and secure WebSockets use an HTTP CONNECT tunnel. This version has no proxy password, SOCKS or PAC editor, and no direct fallback if the selected proxy fails.",
                 "HTTPS และ WebSocket แบบปลอดภัยใช้ HTTP CONNECT รุ่นนี้ยังไม่รองรับรหัสผ่าน Proxy, SOCKS หรือการกรอก PAC และไม่สลับไปต่อโดยตรงเมื่อ Proxy ที่เลือกใช้ไม่ได้"), fontSize = 12.sp)
             Row(Modifier.fillMaxWidth().clickable(enabled = !applying) { authorized = !authorized }, verticalAlignment = Alignment.CenterVertically) {
                 Checkbox(authorized, { authorized = it }, enabled = !applying)

@@ -1,10 +1,10 @@
-# Wut Universal Cloud Runtime 0.1.6 · รุ่นทดสอบ
+# Wut Universal Cloud Runtime 0.1.6
 
 Android 0.1.6 (versionCode 7) ใช้แพ็กเกจเดิม `dev.wut.browser` ต่อจาก [v0.1.5](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.5) ส่วน Web Edition ใช้ 0.3.1 ต่อจาก 0.3.0 ทั้งสองเปิดตัวเล่นที่ใช้โปรโตคอลเดียวกัน การสร้างจากซอร์สยังไม่ใช่การเผยแพร่ APK ที่ลงนามแล้ว
 
 ## เริ่มใช้งาน
 
-1. **Android** ใช้ JDK และ Android SDK ตาม [README](../README.md) สร้างด้วย `./gradlew :app:assembleDebug` และติดตั้ง `app/build/outputs/apk/debug/app-debug.apk` บนอุปกรณ์ทดสอบแยกต่างหาก การอัปเกรดทับรุ่นเผยแพร่ต้องใช้ผู้ลงนามเดิมและผ่านการตรวจอัปเกรด ห้ามถอนแอปเดิมเพื่อลัดขั้นตอน
+1. **Android** ดาวน์โหลด `wut-browser-0.1.6.apk` และ `SHA256SUMS` จาก [GitHub Releases](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.6) ตรวจค่า SHA-256 และติดตั้งทับ v0.1.5 หลังจบเกม หาก Android ปฏิเสธลายเซ็น ให้หยุดและเก็บแอปเดิมไว้
 2. **Web** จาก checkout ครบทั้งรีโปใช้ Node.js 22.12 ขึ้นไป รัน `cd web && npm ci --ignore-scripts && npm run build` แล้วให้บริการ `web/dist` ตาม [คู่มือ Web](../web/README.md) ผ่าน HTTPS เปิดครั้งแรกให้ Service Worker เก็บไฟล์ครบ และยืนยันการอัปเดตเมื่อพร้อม
 3. **Cloud** อัปเดตเซิร์ฟเวอร์และไฟล์ตัวเล่นจาก revision เดียวกัน อ่าน [การติดตั้ง Linux, systemd และ Compose](MULTICLOUD.md) และ [การตั้งค่า HTTPS](README.md) สำหรับเครื่องใหม่ ติดตั้ง dependency ด้วย `cd cloud && npm ci --ignore-scripts --omit=dev` ใช้บัญชีแยกที่ไม่มีสิทธิ์ root ตั้งค่าตาม `deploy/runtime.env.example` แยกไฟล์ลับจากซอร์ส จากนั้นใช้ `node --env-file=/absolute/path/runtime.env server.mjs` หลังตรวจ preflight แล้ว
 4. บน Android เข้า **เมนู → เล่นบนคลาวด์** บน Web เลือก **เล่นบนคลาวด์** เพื่อเปิดหน้าตัวเล่นจากโฮสต์ HTTPS ที่เชื่อถือได้ เข้าใช้ด้วยคีย์ผู้เล่นหรือ PIN ของอุปกรณ์ที่อนุมัติ เลือกเครื่อง เกม และวิธีส่งภาพ ใช้ **+ เปิดเกม** เพื่อเพิ่มจอ แล้วแตะจอที่ต้องการควบคุม เมื่อใช้งานข้ามโฮสต์ ให้กำหนด `WUT_PLAYER_ORIGINS` เป็น origin ของตัวเล่นที่ไว้ใจอย่างเจาะจง

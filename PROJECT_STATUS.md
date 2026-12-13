@@ -2,9 +2,9 @@
 
 อัปเดต: 13 ธันวาคม 2026 (Asia/Bangkok)
 
-## Android และ Cloud 0.1.6 / Web 0.3.1 · รุ่นทดสอบ
+## Android และ Cloud 0.1.6 / Web 0.3.1
 
-เริ่มหลัง [v0.1.5](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.5) ผ่าน [การตรวจอัปเกรด](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49079910167) สถานะการติดตั้งและข้อจำกัดของรุ่นใหม่อยู่ใน [คู่มือ 0.1.6](cloud/UNIVERSAL.md) และ [ตารางความเข้ากันได้](cloud/COMPATIBILITY.md) ยังไม่มีการเผยแพร่รุ่นนี้จากสาขาพัฒนา
+เริ่มหลัง [v0.1.5](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.5) ผ่าน [การตรวจอัปเกรด](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49079910167) สถานะการติดตั้งและข้อจำกัดของรุ่นใหม่อยู่ใน [คู่มือ 0.1.6](cloud/UNIVERSAL.md) และ [ตารางความเข้ากันได้](cloud/COMPATIBILITY.md) ดู [ไฟล์รุ่นจริง](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.6) และ [เกณฑ์ตรวจรับ](docs/CI_CLOUD_PLAY.md) รุ่นนี้ตรวจ Cloud Play ระยะสั้น 1, 2, 4, 6 และ 8 จอ ไม่มีผลการทดสอบต่อเนื่อง 30, 60 หรือ 120 นาที
 
 ## บันทึกก่อนเผยแพร่ Android v0.1.5 / Web 0.2.2
 

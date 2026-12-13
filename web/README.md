@@ -1,6 +1,6 @@
 # Wut Browser Web Edition
 
-**Web 0.3.1 Preview**
+**[Web Edition 0.3.1](https://wut-browser-web.pages.dev/)**
 
 Build from the complete checkout. Vite includes the local editor and keyboard from `app/src/main/assets/cloud/` in the offline shell. Touch fields in the launcher or use the keyboard button on the active Cloud Play tile. The browser controls input on external pages opened in their own tabs. See the [0.1.6 player setup and platform limits](../cloud/UNIVERSAL.md).
 

@@ -41,7 +41,7 @@ on:
   workflow_dispatch:
     inputs:
       cloud_endurance:
-        description: 'Run separate 30, 60 and 120 minute eight-stream endurance tests (required for release)'
+        description: 'Run separate 30, 60 and 120 minute eight-stream endurance tests (required for preview builds)'
         type: boolean
         default: false
       qualify_shards:

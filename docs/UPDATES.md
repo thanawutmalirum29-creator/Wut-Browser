@@ -2,6 +2,12 @@
 
 Wut Browser checks the public GitHub repository `thanawutmalirum29-creator/Wut-Browser` directly. It has no application backend and sends no game session data to the update endpoint. Checks, downloads and installation are user initiated. Gameplay is never interrupted by an automatic update.
 
+## Stable v0.1.6
+
+Android 0.1.6 (code 7) checks GitHub's latest stable release by default. Use the signed APK and SHA256SUMS from the [versioned release](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.6). Keep v0.1.5 installed when updating.
+
+The designated v0.1.6 main push uses five short Cloud Play checks with 1, 2, 4, 6 and 8 streams. The report records the omitted endurance runs as `not_run`. The exact source, full Android CI, production signer and in-place upgrade from v0.1.5 must all verify before publication. See [Cloud Play CI](CI_CLOUD_PLAY.md).
+
 ## Published v0.1.3 verification — 13 December 2026
 
 [v0.1.3 Preview](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.3) was published at **02:35:22 Asia/Bangkok on 13 December 2026**. The tag points to `f878fd6e770963c336ff9739f97ca1493b086d7b`, the exact source that passed [full CI 49013782478](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49013782478) and [signed release 49016293729](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49016293729). This is an executed publication result; the contract below explains its gates.
