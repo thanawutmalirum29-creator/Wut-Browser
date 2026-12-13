@@ -1,0 +1,283 @@
+{
+  "started": "2026-12-13T04:30:37.780Z",
+  "streams": 4,
+  "minutes": 0,
+  "status": "passed",
+  "checkpoints": [
+    {
+      "elapsedMs": 0,
+      "streams": [
+        {
+          "sessionId": "1963221b-6048-4201-ba93-0601ca22cb90",
+          "serverId": "https://127.0.0.1:35163",
+          "connection": "connected",
+          "timestamp": 1797136284325.99,
+          "frameWidth": 640,
+          "frameHeight": 360,
+          "framesDecoded": 252,
+          "framesDropped": 0,
+          "bytesReceived": 367412,
+          "packetsLost": 0,
+          "packetsReceived": 766,
+          "ackMs": 2027,
+          "cpuPercent": 27,
+          "pssMiB": 198
+        },
+        {
+          "sessionId": "aebd5338-1097-421e-9014-01b8915fe3b3",
+          "serverId": "https://127.0.0.1:35163",
+          "connection": "connected",
+          "timestamp": 1797136284326.054,
+          "frameWidth": 640,
+          "frameHeight": 360,
+          "framesDecoded": 215,
+          "framesDropped": 0,
+          "bytesReceived": 308954,
+          "packetsLost": 0,
+          "packetsReceived": 616,
+          "ackMs": 478,
+          "cpuPercent": 23,
+          "pssMiB": 194
+        },
+        {
+          "sessionId": "a4bb1485-d708-4f3d-9b49-b7542592fab8",
+          "serverId": "https://127.0.0.1:43451",
+          "connection": "connected",
+          "timestamp": 1797136284326.062,
+          "frameWidth": 427,
+          "frameHeight": 240,
+          "framesDecoded": 120,
+          "framesDropped": 0,
+          "bytesReceived": 215643,
+          "packetsLost": 0,
+          "packetsReceived": 405,
+          "ackMs": 518,
+          "cpuPercent": 19,
+          "pssMiB": 192
+        },
+        {
+          "sessionId": "3d06774d-a85c-4b25-9459-a76f4fa171ef",
+          "serverId": "https://127.0.0.1:43451",
+          "connection": "connected",
+          "timestamp": 1797136284326.068,
+          "frameWidth": 1280,
+          "frameHeight": 720,
+          "framesDecoded": 49,
+          "framesDropped": 0,
+          "bytesReceived": 135660,
+          "packetsLost": 0,
+          "packetsReceived": 241,
+          "ackMs": 662,
+          "cpuPercent": 48,
+          "pssMiB": 226
+        }
+      ]
+    },
+    {
+      "elapsedMs": 5354,
+      "streams": [
+        {
+          "sessionId": "1963221b-6048-4201-ba93-0601ca22cb90",
+          "serverId": "https://127.0.0.1:35163",
+          "connection": "connected",
+          "timestamp": 1797136289710.294,
+          "frameWidth": 640,
+          "frameHeight": 360,
+          "framesDecoded": 297,
+          "framesDropped": 0,
+          "bytesReceived": 447301,
+          "packetsLost": 0,
+          "packetsReceived": 869,
+          "ackMs": 2027,
+          "cpuPercent": 27,
+          "pssMiB": 202
+        },
+        {
+          "sessionId": "aebd5338-1097-421e-9014-01b8915fe3b3",
+          "serverId": "https://127.0.0.1:35163",
+          "connection": "connected",
+          "timestamp": 1797136289710.335,
+          "frameWidth": 640,
+          "frameHeight": 360,
+          "framesDecoded": 261,
+          "framesDropped": 0,
+          "bytesReceived": 384843,
+          "packetsLost": 0,
+          "packetsReceived": 710,
+          "ackMs": 478,
+          "cpuPercent": 29,
+          "pssMiB": 199
+        },
+        {
+          "sessionId": "a4bb1485-d708-4f3d-9b49-b7542592fab8",
+          "serverId": "https://127.0.0.1:43451",
+          "connection": "connected",
+          "timestamp": 1797136289710.343,
+          "frameWidth": 640,
+          "frameHeight": 360,
+          "framesDecoded": 181,
+          "framesDropped": 0,
+          "bytesReceived": 304687,
+          "packetsLost": 0,
+          "packetsReceived": 521,
+          "ackMs": 518,
+          "cpuPercent": 29,
+          "pssMiB": 205
+        },
+        {
+          "sessionId": "3d06774d-a85c-4b25-9459-a76f4fa171ef",
+          "serverId": "https://127.0.0.1:43451",
+          "connection": "connected",
+          "timestamp": 1797136289710.701,
+          "frameWidth": 1280,
+          "frameHeight": 720,
+          "framesDecoded": 94,
+          "framesDropped": 0,
+          "bytesReceived": 349152,
+          "packetsLost": 0,
+          "packetsReceived": 467,
+          "ackMs": 662,
+          "cpuPercent": 59,
+          "pssMiB": 223
+        }
+      ]
+    }
+  ],
+  "source": "ac7b26463e31cfab5746abbcc101a5351b78fc92",
+  "scope": "Chromium, owned Orbit game, independent HTTPS loopback servers on one machine",
+  "phase": "complete",
+  "sha256": {
+    "cloud/test/multiscreen.mjs": "340af017c913e1ea1b8ce077b26e62cbeaa7561bed40896c2875138b10de5f8c",
+    "cloud/package-lock.json": "3ebc382f380f16ffe8bf7f848ccf00b378da40d23ee99bc1d9b1c26c6baaafb0",
+    "web/public/runtime/orbit-worker.js": "96ce8f52ca002283355d049bc5d9b9dcea3862fa4a8e58b0d1cea8113947c1c8",
+    "web/public/runtime/orbit-core.wasm": "aba2ac162bff4e37eb6ac38218e7bab97fe1661a2ff41081a85611a01a1d7209",
+    "cloud/auth.mjs": "ce589c8c22c59a671ad1eed022c6ea5be4ce855532a00af58fcb4fd92eecbbff",
+    "cloud/host.mjs": "4c66087348553bebd75a8f91a1cac1669f7ebe6e227adb2d63f410568626dc0b",
+    "cloud/orbit.js": "70be3927c69cae2c6e1faa8ed167a7b9d895c842c6b0d1cc585651ef37e49db2",
+    "cloud/publisher.js": "93cf1366b177a69f857dc5e902177f400add3820e83aa2630e4174064f90ae42",
+    "cloud/server.mjs": "6c1a79ef2330d6e28c5fb9d4df4231972398d67b69683be94180f7c0d673d9f6",
+    "app/src/main/assets/cloud/index.html": "0df21414c43c6d108927844ba2615a60c900e39b6ff46522a87e5113ea45ecb8",
+    "app/src/main/assets/cloud/layout.js": "893481ec761f7e344cfd8107941ceaba556e80f48f299313cf68db5d6456aa4d",
+    "app/src/main/assets/cloud/player.css": "a3349408805f96502c65d6803a5bec4560ed09e15cc5281c296796e497e9ad1d",
+    "app/src/main/assets/cloud/player.js": "ad932d70faff9b52e1f57ab32cb6df805eea6b44b88656f589804cf3633f245d"
+  },
+  "browser": "151.0.7922.34",
+  "identities": [
+    {
+      "sessionId": "1963221b-6048-4201-ba93-0601ca22cb90",
+      "serverId": "https://127.0.0.1:35163"
+    },
+    {
+      "sessionId": "aebd5338-1097-421e-9014-01b8915fe3b3",
+      "serverId": "https://127.0.0.1:35163"
+    },
+    {
+      "sessionId": "a4bb1485-d708-4f3d-9b49-b7542592fab8",
+      "serverId": "https://127.0.0.1:43451"
+    },
+    {
+      "sessionId": "3d06774d-a85c-4b25-9459-a76f4fa171ef",
+      "serverId": "https://127.0.0.1:43451"
+    }
+  ],
+  "inputs": [
+    [
+      "tap",
+      "key",
+      "key",
+      "down",
+      "move",
+      "move",
+      "move",
+      "up"
+    ],
+    [
+      "tap",
+      "key",
+      "key",
+      "down",
+      "move",
+      "move",
+      "move",
+      "up"
+    ],
+    [
+      "tap",
+      "key",
+      "key",
+      "down",
+      "move",
+      "move",
+      "move",
+      "up"
+    ],
+    [
+      "tap",
+      "key",
+      "key",
+      "down",
+      "move",
+      "move",
+      "move",
+      "up"
+    ]
+  ],
+  "durationMs": 5354,
+  "totals": [
+    {
+      "sessionId": "1963221b-6048-4201-ba93-0601ca22cb90",
+      "seconds": 5.384303955078125,
+      "frames": 45,
+      "bytes": 79889,
+      "decodedFps": 8.357626236453262,
+      "kbps": 118.69909376071371
+    },
+    {
+      "sessionId": "aebd5338-1097-421e-9014-01b8915fe3b3",
+      "seconds": 5.384281005859375,
+      "frames": 46,
+      "bytes": 75889,
+      "decodedFps": 8.543387677935288,
+      "kbps": 112.75637347666627
+    },
+    {
+      "sessionId": "a4bb1485-d708-4f3d-9b49-b7542592fab8",
+      "seconds": 5.384281005859375,
+      "frames": 61,
+      "bytes": 89044,
+      "decodedFps": 11.329274964218534,
+      "kbps": 132.3021586772295
+    },
+    {
+      "sessionId": "3d06774d-a85c-4b25-9459-a76f4fa171ef",
+      "seconds": 5.3846328125,
+      "frames": 45,
+      "bytes": 213492,
+      "decodedFps": 8.357115808442138,
+      "kbps": 317.18708767572076
+    }
+  ],
+  "recovery": {
+    "interrupted": 1,
+    "serverId": "https://127.0.0.1:35163",
+    "sessionId": "1963221b-6048-4201-ba93-0601ca22cb90",
+    "frames": 2,
+    "launches": 4
+  },
+  "survivors": [
+    {
+      "sessionId": "1963221b-6048-4201-ba93-0601ca22cb90",
+      "frames": 6
+    },
+    {
+      "sessionId": "aebd5338-1097-421e-9014-01b8915fe3b3",
+      "frames": 6
+    },
+    {
+      "sessionId": "a4bb1485-d708-4f3d-9b49-b7542592fab8",
+      "frames": 7
+    }
+  ],
+  "stopped": "3d06774d-a85c-4b25-9459-a76f4fa171ef",
+  "finished": "2026-12-13T04:31:34.223Z"
+}

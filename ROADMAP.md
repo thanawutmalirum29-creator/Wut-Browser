@@ -2,6 +2,16 @@
 
 อัปเดต 13 ธันวาคม 2026 (Asia/Bangkok) ตามคำสั่งเจ้าของโครงการ เลข Web version เป็นเป้าหมายที่ปรับได้ตามผลตรวจจริง ไม่ใช่การประกาศว่าฟีเจอร์พร้อมแล้ว
 
+## Multi-Screen Cloud Play · Android v0.1.5 และ Web 0.2.2
+
+- [x] รักษา Android v0.1.4/code5 Preview และยืนยัน APK ตั้งต้น รวม WebKit และ Web launcher ใน #10 และ #11
+- [x] เพิ่มตัวเล่นร่วม การแยกโฮสต์และอินพุต การจับคู่ตามเครือข่าย การเปลี่ยนผังโดยรักษา peer และการกู้การเชื่อมต่อ
+- [ ] ตรวจหลักฐานบนซอร์สของ PR ให้ครบ รวม WebRTC 1/2/4/6/8 จอ และระยะเวลา 30/60/120 นาที ตรวจชุด Android เดิมและการย้ายข้อมูล ดู [CI และขั้นตอนเผยแพร่](docs/CI_CLOUD_PLAY.md)
+- [ ] หลัง merge ให้ตรวจ exact-main, APK ลายเซ็นจริงและการติดตั้งทับก่อนเผยแพร่ Preview ตรวจ Web CI และไฟล์ที่ Cloudflare ส่งจริงแยกตาม shell
+- [ ] ทดสอบบนโทรศัพท์ แท็บเล็ต Safari และ iPad จริง รวมเครือข่ายภายนอกก่อนพิจารณา Stable
+
+ทุกรุ่นให้ทบทวน dependency ของงานและความพร้อมของ runner เทียบ test inventory/เวลารันกับชุดเดิม ตรวจ source ของ artifact และผลลบจากตัวตรวจหลักฐาน แล้วทบทวน automation และแผนย้อนกลับ ห้ามใช้ผลจาก shadow แทนชุดเดิมก่อนตรวจรับ
+
 **Checkpoint การเผยแพร่ก่อน Web0.2.1:** [Android v0.1.3 Preview เผยแพร่แล้ว](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.3) หลัง exact-source CI49013782478, API35/37, signed release49016293729 และ production v0.1.2→v0.1.3 ผ่าน รวมทั้งตรวจ public APK/signature/11assets จริงแล้ว Webผ่าน [exact-main CI49019346726](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49019346726) ครบ5/5ที่main`77bdf15`,31rawreportsและ38buildfilesตรวจครบ Cloudflaredeployment9f8จากsourceนี้ให้บริการproductb8ที่ผ่านProduction259เดิม และตรวจHTTPS37assets+7headersรอบใหม่ตรงartifactครบ [Web GitHub Release web-v0.2.0](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/web-v0.2.0) เผยแพร่Previewแล้วเวลา03:09:03น. พร้อม10assetsที่API digest/ขนาดตรงกับชุดตรวจอนุมัติ ประวัติmain49017891008failedยังเก็บไว้ ไม่ใช้คำStableแทนPreview ดู [PROJECT_STATUS.md](PROJECT_STATUS.md) และ [Web deployment](web/docs/DEPLOYMENT.md) สำหรับสถานะล่าสุด
 
 ## Checkpoint เพิ่มเติม — Web0.2.1 / Issue #3

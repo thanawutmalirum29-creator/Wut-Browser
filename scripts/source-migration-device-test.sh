@@ -3,7 +3,7 @@ set -euo pipefail
 
 # Run only on a disposable test device. All existing evidence must be copied before this
 # script resets these two application packages; no other device packages or files are reset.
-baseline_sha=f878fd6e770963c336ff9739f97ca1493b086d7b
+read -r baseline_sha baseline_name baseline_code candidate_name candidate_code _ < <(python3 scripts/android_versions.py)
 evidence_dir="$PWD/evidence/source-migration"
 input_dir="$PWD/app/build/source-migration-input"
 temp_dir=$(mktemp -d)
@@ -52,14 +52,15 @@ before=signer('baseline-apk-signature.txt'); after=signer('network-apk-signature
 assert before==after, 'Baseline and network APKs must use the same debug signing certificate'
 old=json.loads((out/'baseline-apk-metadata.json').read_text())['elements'][0]
 new=json.loads((out/'network-apk-metadata.json').read_text())['elements'][0]
-assert old['versionCode']==4 and old['versionName']=='0.1.3', old
-assert new['versionCode']==5 and new['versionName']=='0.1.4', new
+from scripts.android_versions import BASELINE_CODE, BASELINE_VERSION, CODE, VERSION
+assert old['versionCode']==BASELINE_CODE and old['versionName']==BASELINE_VERSION, old
+assert new['versionCode']==CODE and new['versionName']==VERSION, new
 record={'baselineSource':sys.argv[2], 'networkSource':sys.argv[3],
         'baselineApkSha256':hashlib.sha256(Path(sys.argv[4]).read_bytes()).hexdigest(),
         'networkApkSha256':hashlib.sha256(Path(sys.argv[5]).read_bytes()).hexdigest(),
         'matchingDebugSignerSha256':before, 'beforeVersionCode':old['versionCode'],
         'afterVersionCode':new['versionCode'], 'timestampEpochMs':int(time.time()*1000),
-        'scope':'Published Independent Sessions v0.1.3 source to Cloud Play v0.1.4 install-r; disposable test data only',
+        'scope':f'Published v{BASELINE_VERSION} source to v{VERSION} install-r on a disposable emulator',
         'currentAppTestTrust':'Explicit loopback-only debug fixture configuration; released APK uses platform trust',
         'baselineProductionAndTestSourcesUnmodified':True,
         'seedDurabilityProbe':{'liveFixtureSettleMs':10000, 'runnerDelayArgumentMs':30000,
@@ -78,6 +79,9 @@ run_phase() {
   # seed still has its original 10s live-fixture wait; 30s after teardown keeps native IO
   # alive before instrumentation kills the process. All four storage assertions remain.
   if [[ "$phase" == seed ]]; then extra=(-e delay_msec 30000); fi
+  if [[ "$phase" == source-migration ]]; then
+    extra=(-e baselineName "$baseline_name" -e baselineCode "$baseline_code" -e candidateName "$candidate_name" -e candidateCode "$candidate_code")
+  fi
   adb shell am instrument -w -r "${extra[@]}" -e class "dev.wut.browser.UpgradeDeviceTest#${method}" -e upgradePhase "$phase" \
     dev.wut.browser.test/androidx.test.runner.AndroidJUnitRunner > "$output"
   cat "$output"

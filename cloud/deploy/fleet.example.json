@@ -1,0 +1,41 @@
+{
+  "accounts": [
+    {
+      "provider": "runpod",
+      "id": "studio",
+      "owner": "replace-with-account-id",
+      "credentialFile": "/etc/wut-controller/studio.secret",
+      "maxRunning": 1,
+      "reserveHours": 1,
+      "hosts": [
+        {
+          "id": "replace-with-pod-id",
+          "region": "replace-with-data-center-id",
+          "pool": "west",
+          "origin": "https://play.example.org",
+          "drainKeyFile": "/etc/wut-controller/studio-drain.secret",
+          "allow": [],
+          "automation": false,
+          "onDemand": false
+        }
+      ],
+      "templates": [
+        {
+          "id": "gpu-one",
+          "name": "wut-gpu-one",
+          "pool": "west",
+          "region": "replace-with-data-center-id",
+          "templateId": "replace-with-template-id",
+          "gpu": { "id": "replace-with-gpu-id", "count": 1 },
+          "allowCreate": false,
+          "installsRuntime": false,
+          "automation": false
+        }
+      ]
+    }
+  ],
+  "budgets": {
+    "runpod": { "daily": 0, "monthly": 0, "remainingStarts": 0 },
+    "runpod/studio": { "daily": 0, "monthly": 0, "remainingStarts": 0 }
+  }
+}

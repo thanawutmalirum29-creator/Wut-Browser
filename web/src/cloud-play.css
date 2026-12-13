@@ -12,3 +12,6 @@
 #cloud-launch { flex: 1 1 auto; }
 #cloud-target { display: block; font-weight: 600; overflow-wrap: anywhere; color: var(--accent); font-size: 14px; }
 #cloud-target:not(:empty), #cloud-error { margin-bottom: 6px; }
+#cloud-saved { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+#cloud-saved button { font-size: 13px; padding: 6px 10px; }
+#cloud-reuse { color: var(--accent); background: var(--accent-soft); overflow-wrap: anywhere; min-width: 0; }

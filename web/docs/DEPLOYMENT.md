@@ -2,7 +2,15 @@
 
 Status checkpoint: **13 December 2026 (Asia/Bangkok)**. The dedicated **`wut-browser-web`** Cloudflare Pages project serves **Web 0.2.1 Preview** at **[https://wut-browser-web.pages.dev/](https://wut-browser-web.pages.dev/)**. Existing projects were left intact. The account plan screen was checked during the initial 12 December deployment: **Free, $0, Current plan**. This release adds no paid upgrade, custom domain, Functions, database or storage binding.
 
-## Current production deployment — 0.2.1 Preview
+## Verified production deployment — 0.2.1 Preview with profiles
+
+On 13 December 2026 at 04:24:45 UTC the [Cloudflare check](https://github.com/thanawutmalirum29-creator/Wut-Browser/runs/150929823758) reported successful deployment of [main ac7b264](https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/ac7b26463e31cfab5746abbcc101a5351b78fc92) after [PR #11](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/11). This release of the launcher uses shell `7f46fe7e1e852701d05fd17a` and supports profiles and opening a trusted Cloud Play host in a separate tab. The Web 0.2.2 candidate and Cloud Server 0.1.5 have separate gates.
+
+- [Web CI 49066426668](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49066426668) passed. The downloaded [static artifact](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49066426668/artifacts/16656237673) matched GitHub's SHA-256, the recorded main SHA and the Web tree. All 54 distribution files matched an independent build of that Web tree.
+- The [primary origin](https://wut-browser-web.pages.dev/) returned all 53 public files over HTTPS with status 200, identical bytes and the five security headers configured in `_headers`. The [immutable deployment](https://7590c03f.wut-browser-web.pages.dev/) also matched for the homepage, service worker and shell manifest. The [HTTP receipt](pages-0.2.1-7f46fe.json) records timestamps, paths, hashes and cache policies.
+- These checks establish delivery of the static launcher. Connecting to a player's game server requires a separate test using that server's address and authorization.
+
+## Earlier production deployment — 0.2.1 Preview
 
 | Item | Verified value |
 | --- | --- |

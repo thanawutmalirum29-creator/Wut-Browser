@@ -150,6 +150,7 @@ groups={
  'IndependentSessionDeviceTest':None,
  'ProfileOperationDeviceTest':None,
  'GamingControlsDeviceTest':None,
+ 'CloudPlayerDeviceTest':None,
 }
 excluded={'matchedTwoFourEightMatricesRetainAllStoresWorkersAndDocuments'}
 selected=[]
@@ -187,9 +188,10 @@ import hashlib,json,sys
 from pathlib import Path
 out=Path(sys.argv[1])
 elements=json.loads((out/'apk-output-metadata.json').read_text())['elements']
-assert len(elements)==1 and elements[0]['versionCode']==5 and elements[0]['versionName']=='0.1.4', elements
+from scripts.android_versions import CODE, VERSION
+assert len(elements)==1 and elements[0]['versionCode']==CODE and elements[0]['versionName']==VERSION, elements
 value=json.loads((out/'regression.json').read_text())
-value.update(appVersion='0.1.4',versionCode=5,
+value.update(appVersion=VERSION,versionCode=CODE,
  appApkSha256=hashlib.sha256(Path('app/build/outputs/apk/debug/app-debug.apk').read_bytes()).hexdigest(),
  testApkSha256=hashlib.sha256(Path('app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk').read_bytes()).hexdigest())
 (out/'regression.json').write_text(json.dumps(value,indent=2)+'\n')
@@ -251,8 +253,8 @@ for method,key in focused.items():
     assert actual.get(('dev.wut.browser.IndependentSessionDeviceTest',method)) is True
     assert row.get('status')=='passed' and row.get('requiredMultiProfileObserved') is True, key
 popup=validate_popup(out,independent['popup_profile_sharing'])
-gaming=validate_gaming(out,actual)
-adaptive=validate_adaptive(out,actual)
+gaming=validate_gaming(out,actual,lane='api35-regression')
+adaptive=validate_adaptive(out,actual,lane='api35-regression')
 profile_localization=gate.read_json(out/'profile-localization/evidence.json')
 assert profile_localization.get('status')=='passed'
 for language in ('en','th'):
@@ -260,7 +262,7 @@ for language in ('en','th'):
         for extension in ('xml','png'):
             assert (out/'profile-localization'/f'{language}-{label}.{extension}').is_file()
 network=gate.read_json(out/'network-test-evidence.json').get('profile_storage_route_changes',{})
-assert network.get('status')=='passed' and network.get('appVersion')=='0.1.4'
+assert network.get('status')=='passed' and network.get('appVersion')==gate.VERSION
 result=gate.read_json(out/'regression.json')
 result.update(summary=summary,profileOperations=operations,localization=localization,
               profileLocalizationStatus=profile_localization['status'],websitePopup=popup,

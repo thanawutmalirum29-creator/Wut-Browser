@@ -4,8 +4,12 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import android.webkit.CookieManager
+import android.webkit.RenderProcessGoneDetail
+import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
@@ -18,43 +22,135 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import androidx.compose.ui.window.SecureFlagPolicy
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.webkit.WebViewAssetLoader
 import dev.wut.browser.MainActivity
+import dev.wut.browser.core.PressureLevel
 import java.io.ByteArrayInputStream
 
 private const val PLAYER_HOST = "wut-cloud.invalid"
+private const val FULLSCREEN_TITLE = "Wut Cloud Play · Fullscreen"
+private val cloudPaths = setOf("/api/pair", "/api/config", "/api/play", "/api/resume", "/api/stop",
+    "/api/health", "/api/reserve", "/api/manage")
+
+internal fun cloudApiAllowed(uri: Uri, method: String, mainFrame: Boolean): Boolean =
+    !mainFrame && uri.scheme == "https" && !uri.host.isNullOrBlank() && !PLAYER_HOST.equals(uri.host, true) &&
+        uri.userInfo == null && uri.encodedQuery == null && uri.encodedFragment == null &&
+        uri.encodedPath in cloudPaths && (method == "POST" || method == "OPTIONS")
+
+// A stalled renderer must not trap the user in fullscreen or leak a detached WebView.
+private fun WebView.playerAction(script: String, complete: (Boolean) -> Unit) {
+    val main = Handler(Looper.getMainLooper())
+    var pending = true
+    val deadline = Runnable { pending = false; complete(false) }
+    main.postDelayed(deadline, 1_500)
+    evaluateJavascript(script) { result ->
+        if (pending) {
+            pending = false
+            main.removeCallbacks(deadline)
+            complete(result == "true")
+        }
+    }
+}
 
 @Composable
 internal fun CloudPlay(activity: MainActivity, th: Boolean, ready: Boolean, close: () -> Unit) {
+    var player by remember { mutableStateOf<WebView?>(null) }
+    var expanded by remember { mutableStateOf(false) }
+    var navigating by remember { mutableStateOf(false) }
+    var rendererLost by remember { mutableStateOf(false) }
+    val constrained by remember(activity) {
+        derivedStateOf { activity.engine.adaptiveState.pressure >= PressureLevel.CONSTRAINED }
+    }
     // Keep browser tabs and their profiles attached underneath the separate player.
     DisposableEffect(activity) {
         val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_STOP) close() }
         activity.lifecycle.addObserver(observer)
         onDispose { activity.lifecycle.removeObserver(observer) }
     }
-    Dialog(onDismissRequest = close, properties = DialogProperties(
-        usePlatformDefaultWidth = false, securePolicy = SecureFlagPolicy.SecureOn
+    Dialog(onDismissRequest = {
+        // Back can restore the existing grid or leave the lobby before closing the dialog.
+        val current = player
+        if (current == null) close()
+        else if (!navigating) {
+            navigating = true
+            current.playerAction("typeof window.wutBack === 'function' && window.wutBack() === true") { handled ->
+                navigating = false
+                if (player === current && !handled) close()
+            }
+        }
+    }, properties = DialogProperties(
+        usePlatformDefaultWidth = false, decorFitsSystemWindows = false,
+        dismissOnClickOutside = false, securePolicy = SecureFlagPolicy.SecureOn
     )) {
+        val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+        DisposableEffect(window, expanded) {
+            val bars = window?.let { WindowCompat.getInsetsController(it, it.decorView) }
+            if (expanded) {
+                bars?.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                bars?.hide(WindowInsetsCompat.Type.systemBars())
+            }
+            onDispose { if (expanded) bars?.show(WindowInsetsCompat.Type.systemBars()) }
+        }
         Surface(Modifier.fillMaxSize()) {
             Column(Modifier.safeDrawingPadding().imePadding()) {
-                Row(Modifier.fillMaxWidth().padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (th) "เล่นบนคลาวด์" else "Cloud Play", Modifier.weight(1f),
-                        style = MaterialTheme.typography.titleMedium)
-                    IconButton(onClick = close) {
-                        Icon(Icons.Default.Close, if (th) "กลับไปที่เบราว์เซอร์" else "Return to browser")
+                if (!expanded) {
+                    Row(Modifier.fillMaxWidth().padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        if (constrained) {
+                            Text(if (th) "ทรัพยากรเครื่องเหลือน้อย ลองลดคุณภาพสตรีม"
+                                else "Device under load. Try lowering stream quality.",
+                                Modifier.weight(1f), color = MaterialTheme.colorScheme.error)
+                        } else {
+                            Text(if (th) "เล่นบนคลาวด์" else "Cloud Play", Modifier.weight(1f),
+                                style = MaterialTheme.typography.titleMedium)
+                        }
+                        IconButton(onClick = close) {
+                            Icon(Icons.Default.Close, if (th) "กลับไปที่เบราว์เซอร์" else "Return to browser")
+                        }
                     }
                 }
-                if (ready) {
+                if (rendererLost) {
+                    Text(if (th) "ตัวแสดงผลหยุดทำงาน เซสชันบนเครื่องนี้หลุดแล้ว เปิด Cloud Play อีกครั้งเพื่อเชื่อมต่อใหม่"
+                        else "The renderer stopped and this device lost its connections. Reopen Cloud Play to connect again.",
+                        Modifier.padding(16.dp))
+                } else if (ready) {
                     AndroidView(
-                        factory = { cloudPlayer(it, th) }, modifier = Modifier.fillMaxSize(),
-                        onRelease = { it.stopLoading(); it.destroy() }
+                        // Load once. Orientation, selection and layout only resize this view.
+                        factory = { context ->
+                            cloudPlayer(context, th, fullscreen = { expanded = it }, onRendererLost = { view ->
+                                if (view === player) {
+                                    player = null
+                                    expanded = false
+                                    rendererLost = true
+                                }
+                            }).also { player = it }
+                        },
+                        modifier = Modifier.fillMaxSize(),
+                        onRelease = { view ->
+                            player = null
+                            expanded = false
+                            navigating = false
+                            if (rendererLost) view.destroy()
+                            else {
+                                view.webChromeClient = null
+                                // Android may skip pagehide on destroy. Ask the receiver to send
+                                // its authenticated stops before dropping the peer connections.
+                                view.playerAction("typeof window.onpagehide === 'function' && window.onpagehide()") {
+                                    view.destroy()
+                                }
+                            }
+                        }
                     )
                 } else {
                     Text(if (th) "ต้องใช้เครือข่ายระบบที่พร้อมใช้งาน WebRTC อาจไม่ผ่าน HTTP Proxy ของแอป"
@@ -67,8 +163,16 @@ internal fun CloudPlay(activity: MainActivity, th: Boolean, ready: Boolean, clos
 }
 
 @SuppressLint("SetJavaScriptEnabled")
-internal fun cloudPlayer(context: Context, th: Boolean): WebView {
-    val types = mapOf("index.html" to "text/html", "player.js" to "application/javascript", "player.css" to "text/css")
+internal fun cloudPlayer(
+    context: Context,
+    th: Boolean,
+    fullscreen: (Boolean) -> Unit,
+    onRendererLost: (WebView) -> Unit = {},
+): WebView {
+    val types = mapOf("index.html" to "text/html", "player.js" to "application/javascript",
+        "accounts.js" to "application/javascript", "rtc.js" to "application/javascript",
+        "pool.js" to "application/javascript", "manager.js" to "application/javascript",
+        "layout.js" to "application/javascript", "player.css" to "text/css")
     val loader = WebViewAssetLoader.Builder().setDomain(PLAYER_HOST)
         .addPathHandler("/receiver/") { path ->
             types[path]?.let { WebResourceResponse(it, "utf-8", context.assets.open("cloud/$path")) }
@@ -87,15 +191,25 @@ internal fun cloudPlayer(context: Context, th: Boolean): WebView {
             mediaPlaybackRequiresUserGesture = false
         }
         CookieManager.getInstance().setAcceptThirdPartyCookies(this, false)
+        // Only the bundled document can navigate here. No native JavaScript bridge is exposed.
+        webChromeClient = object : WebChromeClient() {
+            override fun onReceivedTitle(view: WebView, title: String?) {
+                fullscreen(title == FULLSCREEN_TITLE)
+            }
+        }
         webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = true
+
+            override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                // The owning AndroidView will detach and destroy this instance on release.
+                onRendererLost(view)
+                return true
+            }
 
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
                 val uri: Uri = request.url
                 loader.shouldInterceptRequest(uri)?.let { return it }
-                if (!request.isForMainFrame && uri.scheme == "https" && uri.host != PLAYER_HOST &&
-                    uri.path in setOf("/api/config", "/api/play", "/api/stop") &&
-                    request.method in setOf("POST", "OPTIONS")) return null
+                if (cloudApiAllowed(uri, request.method, request.isForMainFrame)) return null
                 return WebResourceResponse("text/plain", "utf-8", 403, "Blocked", emptyMap(), ByteArrayInputStream(byteArrayOf()))
             }
         }

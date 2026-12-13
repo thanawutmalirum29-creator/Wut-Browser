@@ -3,6 +3,23 @@
 set -euo pipefail
 repo_dir=$(cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$repo_dir"
+read -r _ _ baseline_code _ code next_code < <(python3 scripts/android_versions.py)
+lane=${WUT_API37_LANE:-canonical}
+case "$lane" in
+  canonical|full-suite|profile-upgrade|published-source-migration|same-source-upgrade) ;;
+  *) echo "Unknown API 37 lane" >&2; exit 1 ;;
+esac
+serial=$(adb get-serialno)
+[[ "$serial" == emulator-* ]]
+export ANDROID_SERIAL="$serial"
+test "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1
+if [[ "$lane" != canonical ]]; then
+  # Each shadow lane gets its own fresh emulator and evidence directory.
+  # Do not uninstall a pre-existing package to make the check pass.
+  test ! -e evidence
+  test -z "$(adb shell pm path dev.wut.browser | tr -d '\r')"
+  test -z "$(adb shell pm path dev.wut.browser.test | tr -d '\r')"
+fi
 out=evidence
 mkdir -p "$out"
 stage=initialization
@@ -138,10 +155,10 @@ adb logcat -c
 capture_resource_state before
 image_api=$(printenv WUT_SYSTEM_IMAGE_API || printf '37.0')
 sdk_root=$(printenv ANDROID_SDK_ROOT || printenv ANDROID_HOME || true)
-python3 - "$out" "$image_api" "$sdk_root" <<'PY'
+python3 - "$out" "$image_api" "$sdk_root" "$lane" "$serial" <<'PY'
 import hashlib, json, subprocess, sys, time, xml.etree.ElementTree as ET
 from pathlib import Path
-out, image_api, sdk = sys.argv[1:]
+out, image_api, sdk, lane, serial = sys.argv[1:]
 root = Path(out)
 def prop(name):
     return subprocess.check_output(['adb','shell','getprop',name],text=True,timeout=15).strip()
@@ -157,19 +174,27 @@ revision = next(item for item in local if item.tag.rsplit('}',1)[-1] == 'revisio
 revision = '.'.join((item.text or '0') for item in revision)
 emulator = subprocess.run([str(Path(sdk,'emulator','emulator')),'-version'],capture_output=True,text=True,timeout=20)
 (root/'emulator-version.txt').write_text(emulator.stdout+emulator.stderr)
-value = {'status':'running','lane':'canonical','source':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+from scripts.android_versions import SEQUENCE, SHARDS
+value = {'status':'running','lane':lane,'serial':serial,
+         'source':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
          'androidApi':api,'sdkFull':prop('ro.build.version.sdk_full'),'abi':prop('ro.product.cpu.abi'),
          'systemImagePackage':local.get('path'),'systemImageRevision':revision,
          'systemImageMetadataSha256':hashlib.sha256(image_bytes).hexdigest(),
          'requiredProfileOperations':True,'profileCapabilitiesMustActuallyPass':True,
-         'sequence':['full-suite-code5','profile-upgrade-5-to-6','published-source-4-to-5','same-source-5-to-6'],
+         'sequence':SEQUENCE if lane == 'canonical' else [SHARDS[lane]],
          'startedEpochMs':int(time.time()*1000)}
 assert value['systemImagePackage'] == 'system-images;android-37.0;google_apis;x86_64'
 assert value['abi'] == 'x86_64', value['abi']
 (root/'device-run.json').write_text(json.dumps(value,indent=2)+'\n')
 PY
 
-stage=build-code5-full-suite
+if [[ "$lane" == profile-upgrade ]]; then
+  stage=profile-upgrade
+  bash scripts/profile-upgrade-device-test.sh
+  stage=complete
+  exit 0
+fi
+stage=build-code${code}-with-fixtures
 bash ./gradlew --no-daemon --console=plain -PwutNetworkFixtures=true :app:assembleDebug :app:assembleDebugAndroidTest
 python3 scripts/verify-network-fixture-packaging.py app/build/outputs/apk/debug/app-debug.apk --expect-fixtures yes \
   --test-apk app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk > "$out/network-fixture-packaging.json"
@@ -183,11 +208,25 @@ import hashlib, json, sys
 from pathlib import Path
 saved=Path('app/build/source-migration-input')
 metadata=json.loads((saved/'output-metadata.json').read_text())['elements']
-assert len(metadata)==1 and metadata[0]['versionCode']==5 and metadata[0]['versionName']=='0.1.4', metadata
+from scripts.android_versions import CODE, VERSION
+assert len(metadata)==1 and metadata[0]['versionCode']==CODE and metadata[0]['versionName']==VERSION, metadata
 rows={name:hashlib.sha256((saved/name).read_bytes()).hexdigest()
       for name in ('app-debug.apk','app-debug-androidTest.apk','output-metadata.json')}
-Path(sys.argv[1],'preserved-code5-inputs.json').write_text(json.dumps(rows,indent=2)+'\n')
+Path(sys.argv[1],'preserved-candidate-inputs.json').write_text(json.dumps(rows,indent=2)+'\n')
 PY
+if [[ "$lane" == published-source-migration ]]; then
+  stage=published-source-migration
+  bash scripts/source-migration-device-test.sh
+  stage=complete
+  exit 0
+fi
+if [[ "$lane" == same-source-upgrade ]]; then
+  stage=same-source-upgrade
+  legacy_started=1
+  bash scripts/upgrade-device-test.sh
+  stage=complete
+  exit 0
+fi
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 # These are test evidence only. Browser data, profiles and saved sessions remain intact.
@@ -216,7 +255,7 @@ if [[ "$runner_status" != 0 ]]; then exit "$runner_status"; fi
 if [[ "$parser_status" != 0 ]]; then exit "$parser_status"; fi
 
 stage=validate-full-suite
-python3 - "$out" <<'PY'
+python3 - "$out" "$lane" <<'PY'
 import importlib.util, json, re, sys
 from pathlib import Path
 sys.path.insert(0,'scripts')
@@ -235,18 +274,19 @@ for source in Path('app/src/androidTest/java').rglob('*Test.kt'):
     assert package and klass, source
     expected.update((package[1]+'.'+klass[1],name) for name in re.findall(r'@Test\s+fun\s+(\w+)\s*\(',text))
 assert set(actual)==expected and len(actual)==summary['tests'] and sum(actual.values())==summary['passed']
+gate.validate_required_cases(actual)
 gate.validate_localization(out,actual)
 network=gate.read_json(out/'network-test-evidence.json')
 for method,key in gate.NETWORK_CASES.items():
     assert actual.get(('dev.wut.browser.NetworkDeviceTest',method)) is True, method
-    assert network.get(key,{}).get('status')=='passed' and network[key].get('appVersion')=='0.1.4', key
+    assert network.get(key,{}).get('status')=='passed' and network[key].get('appVersion')==gate.VERSION, key
 independent=gate.read_json(out/'independent-session-evidence.json')
 for method,key in INDEPENDENT_CASES.items():
     assert actual.get(('dev.wut.browser.IndependentSessionDeviceTest',method)) is True, method
     assert independent.get(key,{}).get('status')=='passed', key
 validate_popup(out,independent['popup_profile_sharing'])
-gaming=validate_gaming(out,actual)
-adaptive=validate_adaptive(out,actual)
+gaming=validate_gaming(out,actual,lane=sys.argv[2])
+adaptive=validate_adaptive(out,actual,lane=sys.argv[2])
 (out/'gaming-validation.json').write_text(json.dumps({'gamingControls':gaming,'adaptiveControls':adaptive},indent=2)+'\n')
 assert gate.read_json(out/'profile-localization/evidence.json').get('status')=='passed'
 for language in ('en','th'):
@@ -262,7 +302,11 @@ for mode in ('shareddefault','independent'):
             assert (folder/filename).is_file(), folder/filename
 PY
 
-stage=profile-upgrade-5-to-6
+if [[ "$lane" == full-suite ]]; then
+  stage=complete
+  exit 0
+fi
+stage=profile-upgrade-${code}-to-${next_code}
 bash scripts/profile-upgrade-device-test.sh
 stage=validate-profile-upgrade
 python3 - "$out" <<'PY'
@@ -280,29 +324,29 @@ PY
 
 # All suite, localization, profile operations, population metrics and profile-upgrade
 # evidence are now on the host. This is the only intentional package reset boundary.
-stage=published-source-4-to-5
+stage=published-source-${baseline_code}-to-${code}
 bash scripts/source-migration-device-test.sh
 
-# The independent upgrade left Gradle output files at code6. Restore all three immutable
-# original inputs, so the existing same-source harness actually starts at code5, then builds6.
-stage=restore-code5-for-original-upgrade
+# The independent upgrade left Gradle output files at candidate + 1. Restore all three immutable
+# original inputs, so the existing same-source harness actually starts at the reviewed candidate.
+stage=restore-candidate-for-original-upgrade
 cp app/build/source-migration-input/app-debug.apk app/build/outputs/apk/debug/app-debug.apk
 cp app/build/source-migration-input/app-debug-androidTest.apk app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 cp app/build/source-migration-input/output-metadata.json app/build/outputs/apk/debug/output-metadata.json
 python3 - "$out" <<'PY'
 import hashlib,json,sys
 from pathlib import Path
-expected=json.loads(Path(sys.argv[1],'preserved-code5-inputs.json').read_text())
+expected=json.loads(Path(sys.argv[1],'preserved-candidate-inputs.json').read_text())
 paths={'app-debug.apk':Path('app/build/outputs/apk/debug/app-debug.apk'),
        'app-debug-androidTest.apk':Path('app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk'),
        'output-metadata.json':Path('app/build/outputs/apk/debug/output-metadata.json')}
 actual={name:hashlib.sha256(path.read_bytes()).hexdigest() for name,path in paths.items()}
-assert actual==expected, 'Original code5 app, test APK and metadata must all be restored'
-Path(sys.argv[1],'restored-code5-inputs.json').write_text(json.dumps(actual,indent=2)+'\n')
+assert actual==expected, 'Original candidate app, test APK and metadata must all be restored'
+Path(sys.argv[1],'restored-candidate-inputs.json').write_text(json.dumps(actual,indent=2)+'\n')
 PY
 adb shell run-as dev.wut.browser rm -f files/upgrade-observations-seed.json \
   files/upgrade-observations-preflight.json files/upgrade-observations-verify.json
-stage=original-same-source-5-to-6
+stage=original-same-source-${code}-to-${next_code}
 legacy_started=1
 bash scripts/upgrade-device-test.sh
 collect_legacy
@@ -312,7 +356,8 @@ from pathlib import Path
 out=Path(sys.argv[1])
 before=json.loads((out/'upgrade-observations-preflight.json').read_text())
 after=json.loads((out/'upgrade-observations-verify.json').read_text())
-assert before['installedVersionCode']==5 and after['installedVersionCode']==6, (before,after)
+from scripts.android_versions import CODE, NEXT_CODE
+assert before['installedVersionCode']==CODE and after['installedVersionCode']==NEXT_CODE, (before,after)
 PY
 
 stage=rendered-fixture-summary

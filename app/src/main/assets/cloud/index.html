@@ -6,12 +6,17 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Wut · Cloud Play</title>
   <link rel="stylesheet" href="player.css">
+  <script defer src="layout.js"></script>
+  <script defer src="pool.js"></script>
+  <script defer src="accounts.js"></script>
+  <script defer src="manager.js"></script>
+  <script defer src="rtc.js"></script>
   <script defer src="player.js"></script>
 </head>
 <body>
   <nav id="tabs" hidden aria-label="Sessions"></nav>
   <main id="lobby">
-    <section>
+    <section id="welcome">
       <header>
         <svg width="57" height="57" viewBox="0 0 64 64" aria-hidden="true">
           <circle cx="32" cy="32" r="22" fill="#a799ff"/>
@@ -22,38 +27,159 @@
         <div><strong>WUT BROWSER</strong><h1>Cloud Play</h1></div>
       </header>
       <form id="login" autocomplete="off">
+        <button type="button" id="remote" aria-expanded="false" data-th="ใช้เซิร์ฟเวอร์อื่น">Use another server</button>
         <div id="servers" hidden>
           <div id="saved"></div>
           <label for="host" data-th="เซิร์ฟเวอร์ HTTPS">HTTPS server</label>
-          <input id="host" type="url" placeholder="https://play.example.org" autocapitalize="off" spellcheck="false">
+          <input id="host" type="url" autocapitalize="off" spellcheck="false">
         </div>
         <label for="key" data-th="คีย์เข้าเล่นของเซิร์ฟเวอร์">Server access key</label>
+        <label class="option"><input type="checkbox" id="usePin">
+          <span data-th="ใช้ PIN 6 หลักบนเครือข่ายส่วนตัว">Use a 6-digit PIN on a private network</span>
+        </label>
         <input id="key" type="password" autocomplete="off" required autocapitalize="off" spellcheck="false" maxlength="128">
-        <p data-th="ใช้คีย์จากเจ้าของเซิร์ฟเวอร์เท่านั้น แอปไม่บันทึกคีย์ ไม่ต้องใส่รหัสผ่าน Dot หรือ Google">Use the key issued by the host. It’s never saved. Do not enter a Dot or Google password.</p>
+        <p data-th="ใช้ตัวเล่นและเซิร์ฟเวอร์ที่ไว้ใจเท่านั้น ข้อมูลเข้าเล่นอยู่ในหน่วยความจำ ห้ามป้อนรหัสผ่าน Dot หรือ Google">Only use a trusted player and server. Credentials stay in memory. Never enter a Dot or Google password.</p>
         <button class="primary" data-th="ดูเกมบนเซิร์ฟเวอร์">Show games</button>
       </form>
       <div id="catalog" hidden>
         <h2 data-th="เลือกเกม">Choose a game</h2>
         <p id="serverName"></p>
+        <p id="revision" role="status"></p>
+        <div class="actions">
+          <button id="join" data-th="＋ เพิ่มเข้ากลุ่มเครื่อง">＋ Add to pool</button>
+          <button id="updates" data-th="ตรวจอัปเดต">Check updates</button>
+        </div>
         <label class="option"><input id="withAudio" type="checkbox" autocomplete="off">
           <span data-th="ส่งเสียงด้วยสำหรับเกมถัดไป">Include audio for the next game</span>
         </label>
         <div id="games"></div>
         <button id="change" data-th="เปลี่ยนเซิร์ฟเวอร์หรือคีย์">Change server or key</button>
       </div>
+      <button id="manageOpen" data-th="จัดการคลาวด์">Cloud Manager</button>
       <p id="status" role="status"></p>
-      <footer>WebRTC <span>·</span> 720p / 30 FPS <span>·</span> 0.1.4</footer>
+      <footer>WebRTC <span>·</span> Multi-Screen <span>·</span> 0.1.5</footer>
+    </section>
+    <section id="manager" hidden>
+      <header>
+        <div><strong>WUT BROWSER</strong><h1 data-th="จัดการคลาวด์">Cloud Manager</h1></div>
+        <button id="manageClose" data-th="กลับ">Back</button>
+      </header>
+      <div class="actions">
+        <button id="addHost" data-th="＋ เพิ่มเครื่อง">＋ Add host</button>
+        <button id="refreshHosts" data-th="ตรวจการเชื่อมต่อ">Check hosts</button>
+        <button id="openController" data-th="บัญชีคลาวด์">Cloud accounts</button>
+      </div>
+      <p id="fleetStatus" role="status"></p>
+      <form id="editHost" class="panel" hidden autocomplete="off">
+        <h2 id="editTitle"></h2>
+        <div class="fields">
+          <label><span data-th="ชื่อเครื่อง">Host name</span><input required maxlength="80" id="machineName"></label>
+          <label><span data-th="ผู้ให้บริการ">Provider</span><input required maxlength="80" id="provider" list="providers"></label>
+          <datalist id="providers"></datalist>
+          <label><span data-th="ชื่อบัญชี">Account label</span><input maxlength="80" id="accountName"></label>
+          <label><span data-th="ภูมิภาค">Region</span><input maxlength="80" id="region"></label>
+          <label><span data-th="กลุ่มเครื่อง">Pool</span><input maxlength="80" id="poolName" list="pools"></label>
+          <datalist id="pools"></datalist>
+          <label><span data-th="ราคาประมาณ USD/ชม.">Estimate USD/h</span><input type="number" step="any" min="0" id="price"></label>
+        </div>
+        <p data-th="บันทึกเฉพาะชื่อและข้อมูลเครื่อง คีย์เข้าเล่นอยู่ในหน่วยความจำจนกว่าจะตัดการเชื่อมต่อ">Only host labels and details are saved. Play keys stay in memory until disconnected.</p>
+        <div class="actions"><button class="primary" data-th="บันทึก">Save</button><button type="button" id="cancelEdit" data-th="ยกเลิก">Cancel</button></div>
+      </form>
+      <div id="controller" class="panel" hidden>
+        <h2 data-th="บัญชีคลาวด์">Cloud accounts</h2>
+        <p data-th="ใช้คีย์ผู้ดูแลแยกต่างหากกับ Controller ที่ไว้ใจเท่านั้น ห้ามกรอกคีย์ผู้ให้บริการ">Use a separate management key only with your trusted controller. Never enter provider credentials.</p>
+        <form id="adminLogin" autocomplete="off">
+          <label>Controller HTTPS<input type="url" required id="controlURL" autocapitalize="off" spellcheck="false"></label>
+          <label><span data-th="คีย์จัดการ">Management key</span><input id="adminKey" required type="password" autocomplete="off" minlength="32" maxlength="128"></label>
+          <button data-th="เชื่อมต่อ">Connect</button>
+        </form>
+        <div id="adminPanel" hidden>
+          <div class="actions">
+            <select id="cloudAccount" aria-label="Cloud account"></select>
+            <button id="inventory" data-th="โหลดรายการเครื่อง">Load machines</button>
+            <button id="signOut" data-th="ตัดการเชื่อมต่อ">Disconnect</button>
+          </div>
+          <div id="nativeList"></div>
+        </div>
+        <p id="adminStatus" role="status"></p>
+      </div>
+      <div class="panel" id="dispatch" hidden>
+        <h2 data-th="เริ่มเกม">Launch a game</h2>
+        <div class="fields">
+          <label><span data-th="กลุ่มเครื่อง">Pool</span><select id="poolChoice"></select></label>
+          <label><span data-th="การเลือกเครื่อง">Host selection</span><select id="strategy">
+            <option value="auto" data-th="อัตโนมัติ">Auto</option>
+            <option value="performance" data-th="ประสิทธิภาพสูงสุด">Maximum performance</option>
+            <option value="latency" data-th="หน่วงต่ำสุด">Lowest latency</option>
+            <option value="economy" data-th="ประหยัดค่าใช้จ่าย">Economy</option>
+            <option value="free" data-th="ใช้สิทธิ์ฟรีที่ยืนยันแล้วก่อน">Free tier first</option>
+            <option value="gpu" data-th="เน้น GPU">GPU priority</option>
+            <option value="cpu" data-th="เน้น CPU">CPU priority</option>
+            <option value="manual" data-th="เลือกเอง">Manual</option>
+          </select></label>
+          <label id="manualBox" hidden><span data-th="เครื่อง">Host</span><select id="manualHost"></select></label>
+          <label><span data-th="เกม">Game</span><select id="poolGame"></select></label>
+          <label><span data-th="ความละเอียด">Resolution</span><select id="poolHeight"></select></label>
+          <label><span data-th="เฟรมต่อวินาที">FPS</span><select id="poolFps"></select></label>
+        </div>
+        <label class="option"><input type="checkbox" id="poolAudio"><span data-th="ส่งเสียงเกมนี้">Include audio</span></label>
+        <button class="primary" id="dispatchGame" data-th="▶ เปิดเกม">▶ Launch game</button>
+      </div>
+      <h2 id="hostCount"></h2>
+      <p id="emptyFleet" data-th="เชื่อมต่อด้วย URL และคีย์เข้าเล่น แล้วเลือกเพิ่มเข้ากลุ่มเครื่อง">Connect with a URL and play key, then select Add to pool.</p>
+      <div id="hostList"></div>
+      <details id="directory">
+        <summary data-th="ค้นหาผู้ให้บริการและวิธีติดตั้ง">Providers &amp; installation</summary>
+        <p data-th="ต้องใช้เครื่องที่เปิดต่อเนื่อง รัน Chromium แบบ sandbox และรองรับ WebRTC ได้ โฮสต์เว็บแบบไฟล์คงที่และที่เก็บไฟล์ใช้รันเกมไม่ได้">Use persistent compute supporting sandboxed Chromium and WebRTC. Static sites and object storage cannot run games.</p>
+        <input type="search" id="findProvider" aria-label="Search providers">
+        <div id="providerResults"></div>
+      </details>
     </section>
   </main>
   <main id="play" hidden>
     <div id="screen"></div>
+    <output id="notice" role="status"></output>
     <div id="toolbar">
-      <output id="stats"></output>
+      <button id="expand" data-th="ขยาย">Expand</button>
+      <select id="layout" aria-label="Layout">
+        <option value="auto" data-th="จัดจออัตโนมัติ">Auto layout</option>
+        <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+        <option value="4">4</option><option value="6">6</option><option value="8">8</option>
+        <option value="custom" data-th="กำหนดเอง">Custom</option>
+      </select>
+      <label id="columnBox" hidden><span data-th="คอลัมน์">Columns</span><input type="number" min="1" id="columns" value="2"></label>
+      <button id="swap" data-th="สลับ">Swap</button>
+      <button id="resize" data-th="ปรับขนาด">Resize</button>
+      <button id="options" aria-expanded="false" data-th="คุณภาพ / เสียง">Quality / sound</button>
       <button id="sound"></button>
       <button id="pause" data-th="พัก / เล่น">Pause / play</button>
       <button id="stop" data-th="หยุดเกม">Stop</button>
     </div>
-    <p id="hint" data-th="แตะดาวเพื่อเก็บคะแนน หรือใช้ปุ่มลูกศรและ Space">Tap the star, or aim with the arrow keys and press Space.</p>
+    <output id="stats"></output>
+    <aside id="settings" hidden>
+      <button id="done" data-th="เสร็จ">Done</button>
+      <h2 id="selected"></h2>
+      <label><span data-th="โหมดสตรีม">Stream mode</span>
+        <select id="mode">
+          <option value="auto" data-th="อัตโนมัติ">Auto</option>
+          <option value="battery" data-th="ประหยัดแบตเตอรี่">Battery Saver</option>
+          <option value="balanced" data-th="สมดุล">Balanced</option>
+          <option value="performance" data-th="ประสิทธิภาพ">Performance</option>
+        </select>
+      </label>
+      <label><span data-th="ความละเอียดเป้าหมาย">Target resolution</span><select id="height"></select></label>
+      <label><span data-th="เฟรมต่อวินาทีเป้าหมาย">Target FPS</span><select id="fps"></select></label>
+      <p id="applied"></p>
+      <label><span data-th="เสียงทุกจอ">Audio across games</span>
+        <select id="mix">
+          <option value="focus" data-th="เฉพาะเกมที่เลือก">Selected only</option>
+          <option value="all" data-th="ตามที่เปิดแต่ละเกม">Per game</option>
+          <option value="mute" data-th="ปิดเสียงทั้งหมด">Mute all</option>
+        </select>
+      </label>
+      <label class="option"><input type="checkbox" id="details"><span data-th="แสดงสถิติทุกจอ">Show stats on all tiles</span></label>
+      <p id="hint" data-th="แตะดาวเพื่อเก็บคะแนน หรือใช้ปุ่มลูกศรและ Space">Tap the star, or aim with the arrow keys and press Space.</p>
+    </aside>
   </main>
 </body>
 </html>

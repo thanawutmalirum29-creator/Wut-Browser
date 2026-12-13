@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Settled same-source profile persistence: debug code5 -> fresh process -> install-r code6.
-# Use a disposable emulator with no installed package newer than code5. This script never
+# Settled same-source profile persistence: candidate -> fresh process -> install-r candidate + 1.
+# Use a disposable emulator with no installed package newer than the candidate. This script never
 # downgrades, uninstalls or clears app data; callers must order other version tests explicitly.
 set -euo pipefail
 repo_dir=$(cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$repo_dir"
+read -r _ _ _ version code next_code < <(python3 scripts/android_versions.py)
 out=evidence/profile-upgrade
 mkdir -p "$out"
 run_token=$(python3 -c 'import uuid; print(uuid.uuid4().hex)')
@@ -19,10 +20,11 @@ stage=initialization
 python3 - "$out" "$run_token" "$serial" <<'PY'
 import json, sys, time
 from pathlib import Path
+from scripts.android_versions import CODE, NEXT_CODE
 out, token, serial = sys.argv[1:]
 Path(out, 'result.json').write_text(json.dumps({
     'status': 'running', 'runToken': token, 'serial': serial,
-    'startedEpochMs': int(time.time() * 1000), 'beforeVersionCode': 5, 'afterVersionCode': 6,
+    'startedEpochMs': int(time.time() * 1000), 'beforeVersionCode': CODE, 'afterVersionCode': NEXT_CODE,
     'scope': 'Eight independent same-origin profiles, settled data, real process stop, same-source debug install-r',
     'uninstallOrDataClearBetweenPhases': False, 'downgradeUsed': False,
 }, indent=2) + '\n')
@@ -79,7 +81,7 @@ for root in (Path('app/src'), Path('core/src'), Path('gradle')):
 paths.update(Path(name) for name in (
     'build.gradle.kts', 'settings.gradle.kts', 'gradle.properties',
     'app/build.gradle.kts', 'core/build.gradle.kts',
-    'scripts/profile-upgrade-device-test.sh',
+    'scripts/profile-upgrade-device-test.sh', 'scripts/android_versions.py',
 ) if Path(name).is_file())
 rows = [{'path': path.as_posix(), 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
         for path in sorted(paths)]
@@ -91,9 +93,9 @@ Path(sys.argv[1]).write_text(json.dumps({
 PY
 }
 
-stage=build-code5
+stage=build-code${code}
 source_manifest "$out/source-before-seed.json"
-bash ./gradlew --no-daemon --console=plain -PwutVersionCode=5 -PwutVersionName=0.1.4 \
+bash ./gradlew --no-daemon --console=plain -PwutVersionCode="$code" -PwutVersionName="$version" \
   :app:assembleDebug :app:assembleDebugAndroidTest
 baseline_apk=app/build/outputs/apk/debug/app-debug.apk
 test_apk=app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
@@ -102,10 +104,10 @@ baseline_sha=$(sha256sum "$baseline_apk" | awk '{print $1}')
 test_sha=$(sha256sum "$test_apk" | awk '{print $1}')
 python3 scripts/verify-network-fixture-packaging.py "$baseline_apk" --expect-fixtures no \
   --test-apk "$test_apk" > "$out/baseline-packaging.json"
-stage=install-code5
-adb_device install -r "$baseline_apk" > "$out/install-code5.txt"
+stage=install-code${code}
+adb_device install -r "$baseline_apk" > "$out/install-code${code}.txt"
 adb_device install -r "$test_apk" > "$out/install-test.txt"
-adb_device shell dumpsys package dev.wut.browser > "$out/package-code5.txt"
+adb_device shell dumpsys package dev.wut.browser > "$out/package-code${code}.txt"
 adb_device shell dumpsys webviewupdate > "$out/webview-provider.txt"
 
 run_phase() {
@@ -123,7 +125,7 @@ run_phase() {
   fi
   timeout 480s adb -s "$serial" shell am instrument -w -r "$@" \
     -e class "dev.wut.browser.ProfileUpgradeDeviceTest#$method" \
-    -e profileUpgradePhase "$phase" -e profileUpgradeRun "$run_token" \
+    -e profileUpgradeSeedCode "$code" -e profileUpgradePhase "$phase" -e profileUpgradeRun "$run_token" \
     -e profileUpgradeArtifactSha "$expected_sha" -e profileUpgradeStoppedPid "$previous_pid" \
     dev.wut.browser.test/androidx.test.runner.AndroidJUnitRunner > "$out/$phase-raw.txt" 2>&1
   cat "$out/$phase-raw.txt"
@@ -178,7 +180,7 @@ run_phase seed seedIndependentProfiles "$baseline_sha" 0
 stop_observed_process before-preflight
 run_phase preflight verifyIndependentProfilesBeforeUpgrade "$baseline_sha" "$stopped_pid"
 
-stage=build-code6
+stage=build-code${next_code}
 source_manifest "$out/source-before-update.json"
 python3 - "$out" <<'PY'
 import json, sys
@@ -188,15 +190,15 @@ before = json.loads((out / 'source-before-seed.json').read_text())
 after = json.loads((out / 'source-before-update.json').read_text())
 assert before['sourceSha256'] == after['sourceSha256'], 'Source changed between seed and candidate builds'
 PY
-bash ./gradlew --no-daemon --console=plain -PwutVersionCode=6 -PwutVersionName=0.1.4 :app:assembleDebug
+bash ./gradlew --no-daemon --console=plain -PwutVersionCode="$next_code" -PwutVersionName="$version" :app:assembleDebug
 cp app/build/outputs/apk/debug/output-metadata.json "$out/candidate-output-metadata.json"
 candidate_sha=$(sha256sum "$baseline_apk" | awk '{print $1}')
 python3 scripts/verify-network-fixture-packaging.py "$baseline_apk" --expect-fixtures no \
   > "$out/candidate-packaging.json"
 stop_observed_process before-install
-stage=install-code6
-adb_device install -r "$baseline_apk" > "$out/install-r-code6.txt"
-adb_device shell dumpsys package dev.wut.browser > "$out/package-code6.txt"
+stage=install-code${next_code}
+adb_device install -r "$baseline_apk" > "$out/install-r-code${next_code}.txt"
+adb_device shell dumpsys package dev.wut.browser > "$out/package-code${next_code}.txt"
 run_phase verify verifyIndependentProfilesAfterUpgrade "$candidate_sha" "$stopped_pid"
 
 stage=validate-complete-evidence
@@ -211,7 +213,8 @@ checkpoint_sha = hashlib.sha256(checkpoint_bytes).hexdigest()
 checkpoint = json.loads(checkpoint_bytes)
 assert checkpoint['runToken'] == token
 assert len({value['pid'] for value in phase.values()}) == 3
-assert [phase[name]['installedVersionCode'] for name in phase] == [5, 5, 6]
+from scripts.android_versions import CODE, NEXT_CODE
+assert [phase[name]['installedVersionCode'] for name in phase] == [CODE, CODE, NEXT_CODE]
 assert phase['seed']['installedApkSha256'] == phase['preflight']['installedApkSha256'] == baseline_sha
 assert phase['verify']['installedApkSha256'] == candidate_sha
 assert baseline_sha != candidate_sha

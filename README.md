@@ -2,18 +2,23 @@
 
 **Android browser with local tabs and opt-in Cloud Play, plus a Web/PWA launcher.**
 
-## Android 0.1.4 · Cloud Play Preview
+## Multi-Screen Cloud Play · อยู่ระหว่างตรวจรับ
 
-เปิด **เมนู → เล่นบนคลาวด์** ใส่ URL แบบ HTTPS และคีย์ที่เจ้าของเซิร์ฟเวอร์ออกให้ แล้วเลือก Orbit Catch หรือเกมที่เจ้าของเพิ่ม ทุกเกมเริ่มโดยไม่จับหรือส่งเสียงผ่าน WebRTC กด **+ เปิดเกม** เพื่อใช้หลายเซสชันและหลายเซิร์ฟเวอร์พร้อมกัน แต่ละเกมใช้ Chromium แยกกัน ไม่มีการตัดเวลาขณะเชื่อมต่ออยู่ ปิดแต่ละเกมด้วย **หยุดเกม** โหมดเดิมยังเล่นบนเครื่องได้ตามปกติ
+สาขานี้พัฒนา **Android v0.1.5 / Cloud Server 0.1.5** และ **Web Edition 0.2.2** แยกเวอร์ชันและขั้นตอนเผยแพร่ ดูรุ่นที่ดาวน์โหลดได้ใน [GitHub Releases](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases)
 
-[ตั้งเซิร์ฟเวอร์และทดสอบ WebRTC](cloud/README.md) · [รายละเอียดรุ่น 0.1.4](docs/RELEASE_NOTES.md) · [ดู APK ที่เผยแพร่แล้ว](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases)
+1. บน Android เลือก **เมนู → เล่นบนคลาวด์** บน [Web Edition](https://wut-browser-web.pages.dev/) เปิด **เล่นบนคลาวด์** แล้วไปที่ตัวเล่นของโฮสต์ HTTPS ที่ไว้ใจ ใช้คีย์จากเจ้าของเซิร์ฟเวอร์ หรือ PIN เฉพาะเครือข่ายส่วนตัวที่ตั้งค่าไว้
+2. เลือกเกม กด **+ เปิดเกม** เพื่อเพิ่มจอจากเครื่องเดิม หรือ **เปลี่ยนเซิร์ฟเวอร์หรือคีย์** เพื่อเพิ่มจากโฮสต์อื่น ต้องตั้งสิทธิ์ที่โฮสต์ปลายทางแต่ละเครื่องก่อนใช้งานข้ามเซิร์ฟเวอร์บนเว็บ
+3. แตะจอเพื่อเลือกเกมที่รับคีย์บอร์ด ใช้ **ขยาย** เพื่อดูเกมเดียวและ **คืนจอ** เพื่อกลับมาที่ผังเดิม เลื่อนแถบเครื่องมือเพื่อสลับตำแหน่ง ปรับขนาด ตั้งค่าคุณภาพ ดูสถิติ หรือหยุดเฉพาะเกมที่เลือก
+4. ค่าเริ่มต้นรับเฉพาะภาพ หากต้องการเสียงให้เปิดก่อนเริ่มเกมนั้น เลือกฟังเฉพาะเกมที่กำลังควบคุมหรือปิดเสียงทั้งหมดได้ใน **คุณภาพ / เสียง**
 
-ต้องมีเครื่องที่อนุญาตให้รับการเชื่อมต่อ HTTPS และ WebRTC อาจต้องใช้ TURN ไม่มีเซิร์ฟเวอร์ส่วนกลางที่เปิด 24 ชั่วโมงให้พร้อมใช้ ไม่ต้องใส่รหัส Dot หรือ Google
+เกมแต่ละเกมเปิดใน Chromium ของเซิร์ฟเวอร์ที่เลือก เครื่องผู้เล่นถอดรหัสวิดีโอและส่งอินพุต ความสามารถจริงขึ้นกับทั้งเซิร์ฟเวอร์ เครือข่ายและอุปกรณ์ ไม่มีโฮสต์สาธารณะที่ให้มาในแอป เกมในแท็บปกติยังทำงานบนเครื่องผู้เล่น
+
+[ตั้งเซิร์ฟเวอร์ส่วนตัวและทดสอบ](cloud/README.md) · [รายละเอียดรุ่น Android](docs/RELEASE_NOTES.md) · [เกณฑ์ตรวจรับ](docs/CI_CLOUD_PLAY.md)
 
 ## ใช้งานรุ่นที่เผยแพร่แล้ว
 
-- **Android v0.1.3 Preview:** [ดาวน์โหลด Signed APK](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.1.3/wut-browser-0.1.3.apk) · [Release Notes และ SHA256](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.3) เผยแพร่ 13 ธันวาคม 2026 หลัง full API35/37 CI และการติดตั้งทับ APK v0.1.2 ด้วยลายเซ็นจริงผ่าน
-- **Web 0.2.0 Preview:** [เปิดเว็บไซต์](https://wut-browser-web.pages.dev/) · [Release และ SHA256](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/web-v0.2.0) · [คู่มือภาษาไทย](web/docs/USER_GUIDE_TH.md) · [ข้อมูล Web/PWA](web/README.md) Cloudflare เผยแพร่จาก main `77bdf15` แล้ว และ [exact-main CI49019346726](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49019346726) ผ่าน5/5งาน ตรวจ31rawreports/38buildfiles/37HTTPSassetsครบ ดูผลตรวจ Production ใน [DEPLOYMENT.md](web/docs/DEPLOYMENT.md)
+- **Android v0.1.4 Preview** · [ดาวน์โหลด Signed APK](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/download/v0.1.4/wut-browser-0.1.4.apk) · [Cloud Server, Release Notes และ SHA256](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.4)
+- **Web 0.2.1 Preview** · [เปิดเว็บไซต์](https://wut-browser-web.pages.dev/) · [หลักฐานตรวจไฟล์](web/docs/pages-0.2.1-7f46fe.json) · [คู่มือภาษาไทย](web/docs/USER_GUIDE_TH.md) · [Web/PWA](web/README.md) · [GitHub Release ก่อนหน้า web-v0.2.0](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/web-v0.2.0)
 - **สถานะงานและงานที่ยังเหลือ:** [PROJECT_STATUS.md](PROJECT_STATUS.md) · [ROADMAP.md](ROADMAP.md) · [แผน Platform ใน Issue #3](https://github.com/thanawutmalirum29-creator/Wut-Browser/issues/3)
 
 Web Edition มี Launcher, คลังไฟล์ในเครื่อง, PWA/Offline App Shell, หน้า diagnostics และเกมตัวอย่าง Orbit Catch ที่โครงการสร้างเองและประมวลผลด้วย WebAssembly/Workers บนอุปกรณ์ ไม่ได้แปลง APK หรือ Roblox ให้เล่นได้บน iPhone และไม่สร้าง Cookie Store อิสระให้ทุกแท็บของเกมภายนอก การทดสอบ Linux WebKit แยกจาก Safari/iPhone/iPad จริงที่ยัง Not Tested

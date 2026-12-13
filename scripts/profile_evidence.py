@@ -3,6 +3,7 @@ import hashlib
 import json
 import re
 from pathlib import Path
+from android_versions import CODE, NEXT_CODE
 from xml.etree import ElementTree as ET
 from urllib.parse import urlsplit
 
@@ -338,7 +339,7 @@ def validate_operations(evidence, actual, *, required):
             "scopedClears": 2, "durableCompletionBeforeSuccess": True, "loadedDeletion": "pending_restart"}
 
 
-def validate_profiles(evidence, actual, source_sha, source_root):
+def validate_profiles(evidence, actual, source_sha, source_root, *, upgrade_root=None):
     for case in DEFAULT_PROFILE_CASES:
         require(actual.get(case) is True, f"Independent default/restore test cannot skip: {case}")
     independent = read(evidence / "independent-session-evidence.json")
@@ -392,10 +393,10 @@ def validate_profiles(evidence, actual, source_sha, source_root):
     popup = validate_popup(evidence, independent["popup_profile_sharing"])
     operations = validate_operations(evidence, actual, required=True)
     profile_ui = validate_profile_ui(evidence, actual, required=True)
-    upgrade = evidence / "profile-upgrade"
+    upgrade = (upgrade_root or evidence) / "profile-upgrade"
     result = read(upgrade / "result.json")
-    require(result.get("status") == "passed" and result.get("beforeVersionCode") == 5
-            and result.get("afterVersionCode") == 6 and result.get("ownedProfileCount") == 8
+    require(result.get("status") == "passed" and result.get("beforeVersionCode") == CODE
+            and result.get("afterVersionCode") == NEXT_CODE and result.get("ownedProfileCount") == 8
             and result.get("retainedClosedProfiles") == 1 and result.get("downgradeUsed") is False
             and result.get("uninstallOrDataClearBetweenPhases") is False, "Independent-profile install-r gate is incomplete")
     for key in ("exactProfileIdsPreserved", "allFivePersistentMarkersPreserved", "pendingRetirementCompletedInFreshProcess",
@@ -411,7 +412,8 @@ def validate_profiles(evidence, actual, source_sha, source_root):
                       for folder in ("app/src", "core/src", "gradle")
                       for path in (source_root / folder).rglob("*") if path.is_file()}
     expected_paths.update(("build.gradle.kts", "settings.gradle.kts", "gradle.properties",
-                           "app/build.gradle.kts", "core/build.gradle.kts", "scripts/profile-upgrade-device-test.sh"))
+                           "app/build.gradle.kts", "core/build.gradle.kts", "scripts/profile-upgrade-device-test.sh",
+                           "scripts/android_versions.py"))
     require({row.get("path") for row in rows} == expected_paths, "Profile source manifest omits a build input")
     for row in rows:
         path = Path(row["path"])
@@ -436,8 +438,8 @@ def validate_profiles(evidence, actual, source_sha, source_root):
     phase_pids = []
     phase_methods = {"seed": "seedIndependentProfiles", "preflight": "verifyIndependentProfilesBeforeUpgrade",
                      "verify": "verifyIndependentProfilesAfterUpgrade"}
-    for phase, code, apk_key in (("seed", 5, "baselineApkSha256"), ("preflight", 5, "baselineApkSha256"),
-                                 ("verify", 6, "candidateApkSha256")):
+    for phase, code, apk_key in (("seed", CODE, "baselineApkSha256"), ("preflight", CODE, "baselineApkSha256"),
+                                 ("verify", NEXT_CODE, "candidateApkSha256")):
         stats = read(upgrade / f"{phase}-junit.json")
         require(stats.get("tests") == stats.get("passed") == 1 and stats.get("failed") == stats.get("skipped") == 0
                 and stats.get("runnerCompleted") is True and stats.get("incompleteTests") == 0,
@@ -498,7 +500,7 @@ def validate_profiles(evidence, actual, source_sha, source_root):
     return {"status": "passed", "populations": [2, 4, 8], "sharedDefaultControls": True,
             "persistentStores": list(STORES), "actualIndependentSplit": True, "operations": operations, "websitePopup": popup,
             "profileUi": profile_ui,
-            "profileUpgrade": "passed_code_4_to_5_eight_profiles", "closedProfileRetained": True,
+            "profileUpgrade": f"passed_code_{CODE}_to_{NEXT_CODE}_eight_profiles", "closedProfileRetained": True,
             "unknownNativeProfilesPreserved": True,
             "rememberedFullscreenModePreserved": True,
             "scope": "Owned fixtures; synthetic login is live-server evidence, persistent cookies are separately checked across process/update. No real-game session continuity claim."}

@@ -1,10 +1,14 @@
 # Wut Browser Web Edition
 
-**Web Preview — Cloud Play and launcher profiles**
+**Web 0.2.2 Preview candidate — Multi-Screen Cloud Play**
 
 The home screen groups profile tabs, address entry, the cloud player, Orbit Catch, Runtime Lab and saved sites. The profile bar and navigation stay available while longer lists scroll inside the app. Use **+** for another profile. Each has a separate launcher database for saved sites, settings and history. Switching profiles keeps open panes mounted in this window. External login cookies, files and local game storage remain browser-managed and shared.
 
-**Cloud Play** opens the player at a trusted Wut server in a separate tab. Enter the HTTPS server origin, verify the destination and use the key only on that server. No key enters the launcher, URL or offline cache. The host controls the game list. Sessions start video-only and have no product-imposed idle or play timer. For iPhone or iPad, install the [WebKit receiver update](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/10) on the host and follow [server setup](../cloud/README.md). This feature requires a reachable host and WebRTC connectivity. The PWA itself provides no hosting.
+**Cloud Play** opens the trusted host's player in a separate tab. With storage available, the launcher remembers the last HTTPS origin opened in each profile. **Forget address** removes it. Restoring an address makes no connection and says nothing about availability. Check the new tab's address before entering any credentials. The launcher receives no access key, PIN or session token. Storage on the player site is shared across launcher profiles.
+
+Use [Wut Cloud 0.1.5](../cloud/README.md) on the player host for multi-screen controls. Start a game, then choose **+ Game**. To add another server in the same tab, select **Change server or key** and **Use another server**. Each additional host must allow the exact HTTPS origin of this player in `WUT_PLAYER_ORIGINS`. Trust the player with credentials for every connected host. Use PIN pairing only on an authorized private network. Public hosts require strong access keys. Older hosts continue to serve their own receiver and controls.
+
+Use the layout menu to arrange streams and **Quality / sound** to set per-game targets. Audio is opt-in before launch. Safari may require a gesture to play sound. Server availability, WebRTC routes, browser capabilities and device resources affect what works. The PWA serves no games over WebRTC itself.
 
 The new shell is identified by its build hash. [Deployment records](docs/DEPLOYMENT.md) describe the previously verified public builds. Physical iPhone and iPad remain untested.
 
@@ -76,6 +80,8 @@ npm --prefix ../cloud ci --ignore-scripts
 npx playwright install --with-deps webkit
 node tests/web-profiles.mjs webkit
 node tests/cloud-play.mjs firefox
+# Build the prior Web 0.2.1 checkout at ac7b26463e31cfab5746abbcc101a5351b78fc92 first.
+node tests/web-profiles-upgrade.mjs chromium ../baselines/web-021/web/dist
 # Needs Linux Chromium, a working browser sandbox and a local turnserver binary
 bash tests/loopback-turn.sh node tests/cloud-play.mjs webkit --stream
 ```
