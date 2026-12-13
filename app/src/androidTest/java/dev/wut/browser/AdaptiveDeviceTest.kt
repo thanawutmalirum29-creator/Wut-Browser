@@ -204,7 +204,7 @@ class AdaptiveDeviceTest {
         val captures = JSONObject()
         val systemFullscreenNotices = JSONArray()
         // Only observation is retried. A physical tap is sent once, after its immutable bounds exist.
-        fun bounds(selector: BySelector, description: String): Rect {
+        fun bounds(selector: BySelector, description: String, movedFrom: Rect? = null): Rect {
             var result: Rect? = null
             var staleCount = 0
             var firstStaleAt: Long? = null
@@ -212,12 +212,19 @@ class AdaptiveDeviceTest {
                 firstStaleAt?.let { assertTrue("Stale observation recovery: $description",
                     SystemClock.elapsedRealtime() - it < 5_000) }
                 try {
+                    // The Android accessibility cache can still contain the plain W
+                    // after Compose has drawn the new button at exactly the same bounds.
+                    if ((description == "Next tab" || description == "W") && android.os.Build.VERSION.SDK_INT >= 33) {
+                        InstrumentationRegistry.getInstrumentation().uiAutomation.clearCache()
+                    }
                     val matches = device.findObjects(selector).mapNotNull { node ->
                         val rect = Rect(node.visibleBounds)
                         rect.takeIf { !it.isEmpty && node.isEnabled }
                     }
                     assertTrue("Ambiguous rendered control: $description", matches.size <= 1)
-                    result = matches.singleOrNull()
+                    result = matches.singleOrNull()?.takeIf {
+                        movedFrom == null || kotlin.math.abs(it.centerX() - movedFrom.centerX()) > movedFrom.width() / 2
+                    }
                     result != null
                 } catch (stale: StaleObjectException) {
                     if (firstStaleAt == null) firstStaleAt = SystemClock.elapsedRealtime()
@@ -249,21 +256,30 @@ class AdaptiveDeviceTest {
             text("W")
             assertFalse(device.hasObject(By.pkg(context.packageName).desc("New tab")))
             scenario.onActivity { assertTrue(it.gaming); assertFalse(it.fullscreenTabs) }
+            assertFalse(device.hasObject(By.pkg(context.packageName).desc("Next tab")))
             captures.put("plain", captureUi(device, "adaptive-fullscreen-plain"))
             // Stay in the same fullscreen window, then exercise the new control
             // with physical gestures against the original two live documents.
-            scenario.onActivity { it.chooseFullscreen(FullscreenMode.FLOATING) }
+            scenario.onActivity {
+                it.chooseFullscreen(FullscreenMode.FLOATING)
+                assertTrue(it.gaming && it.floatingTabs && !it.fullscreenTabs)
+            }
             val start = control("Next tab")
             val destination = if (start.centerX() < device.displayWidth / 2) device.displayWidth * 3 / 4 else device.displayWidth / 4
             assertTrue("Drag delivered", device.swipe(start.centerX(), start.centerY(), destination, device.displayHeight / 3, 24))
-            val moved = control("Next tab")
+            val moved = bounds(By.pkg(context.packageName).desc("Next tab"), "Next tab", start)
+            captures.put("floating", captureUi(device, "adaptive-fullscreen-floating"))
             assertTrue("Dragging moves the switcher", kotlin.math.abs(moved.centerX() - start.centerX()) > start.width() / 2)
             assertEquals("Drag must not switch", seed, main { engine.selectedId })
             tap(moved)
             waitFor("Floating control selects retained second tab") { main { engine.selectedId == second } }
             tap(control("Next tab"))
             waitFor("Floating control wraps to original tab") { main { engine.selectedId == seed } }
-            scenario.onActivity { it.leaveFullscreen() }
+            scenario.onActivity { it.chooseFullscreen(FullscreenMode.PLAIN) }
+            text("W")
+            assertFalse(device.hasObject(By.pkg(context.packageName).desc("Next tab")))
+            tap(text("W"))
+            control("Gaming mode")
             val records = JSONArray()
             before.forEach { (id, document) ->
                 val nativeProfileId = main {

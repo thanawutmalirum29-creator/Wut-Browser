@@ -73,7 +73,7 @@ collect_suite() {
       copy_private "files/independent-popup-$label.$extension" "$out/independent-popup/$label.$extension" || true
     done
   done
-  for label in with-tabs plain failure; do
+  for label in with-tabs plain floating failure; do
     for extension in png xml; do
       copy_private "files/adaptive-fullscreen-$label.$extension" "$out/adaptive-fullscreen/$label.$extension" || true
     done
@@ -236,7 +236,7 @@ adb shell run-as dev.wut.browser rm -f files/network-test-evidence.json files/de
   files/localization-evidence.json files/profile-localization-evidence.json \
   files/independent-session-evidence.json files/profile-operation-evidence.json files/gaming-controls-evidence.json
 adb shell run-as dev.wut.browser rm -rf files/independent-session-metrics files/gaming-controls files/system-fullscreen-notices
-for label in with-tabs plain failure; do
+for label in with-tabs plain floating failure; do
   adb shell run-as dev.wut.browser rm -f "files/adaptive-fullscreen-$label.xml" "files/adaptive-fullscreen-$label.png"
 done
 printf 'Wut Browser controlled upload fixture\nNo player data.\n' > "$out/wut-upload-fixture.txt"

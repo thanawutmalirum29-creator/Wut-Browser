@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalConfiguration
@@ -198,7 +199,11 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                                 }
                             }
                             val remoteHeight = receiver?.deckPixels ?: 0
-                            FloatingControl(activity, th, maxOf(localHeight, remoteHeight))
+                            // A different action needs its own accessibility node and gesture
+                            // lifetime. Keep SplitContent and its live WebViews outside the key.
+                            key(activity.floatingTabs) {
+                                FloatingControl(activity, th, maxOf(localHeight, remoteHeight))
+                            }
                         }
                         activity.customView?.let { view ->
                             Box(Modifier.fillMaxSize().background(Color.Black)) {
@@ -606,7 +611,7 @@ private fun FullscreenPicker(activity: MainActivity, th: Boolean) {
             },
             shape = CircleShape, color = Color(0xDD242334), border = BorderStroke(1.dp, Violet)) {
             Box(Modifier.fillMaxSize().semantics { if (floating) contentDescription = description }
-                .combinedClickable(onLongClick = { activity.leaveFullscreen() }) {
+                .combinedClickable(role = Role.Button, onLongClick = { activity.leaveFullscreen() }) {
                     if (floating) activity.switchTab(1) else activity.leaveFullscreen()
                 }, contentAlignment = Alignment.Center) {
                 Text(if (floating) index.toString() else "W", color = Violet, fontWeight = FontWeight.Black, fontSize = 19.sp)

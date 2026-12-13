@@ -660,15 +660,19 @@ def validate_adaptive(evidence: Path, actual: dict, *, lane: str):
                 and type(row.get("attempt")) is int and 1 <= row["attempt"] < 5,
                 "Adaptive fullscreen retry exceeded the successful source contract")
     captured = fullscreen.get("captures")
-    require(isinstance(captured, dict) and set(captured) == {"withTabs", "plain"}, "Missing Adaptive fullscreen capture manifests")
-    exact_capture_files(evidence / "adaptive-fullscreen", ("with-tabs", "plain"))
+    require(isinstance(captured, dict) and set(captured) == {"withTabs", "plain", "floating"}, "Missing Adaptive fullscreen capture manifests")
+    exact_capture_files(evidence / "adaptive-fullscreen", ("with-tabs", "plain", "floating"))
     roots, digests = {}, {}
-    for key, suffix in (("withTabs", "with-tabs"), ("plain", "plain")):
+    for key, suffix in (("withTabs", "with-tabs"), ("plain", "plain"), ("floating", "floating")):
         roots[key], hashes = capture_pair(evidence, f"adaptive-fullscreen-{suffix}", captured[key], f"Adaptive/{key}")
         digests.update(hashes)
     labels(roots["withTabs"], ("First", "New tab", "Exit full screen"), "Adaptive fullscreen tab strip")
     labels(roots["plain"], ("W",), "Adaptive plain fullscreen")
     require(not has_label(roots["plain"], "New tab", enabled=False), "Adaptive plain fullscreen still exposes a tab strip")
+    require(not has_label(roots["plain"], "Next tab", enabled=False), "Plain mode exposes floating switcher")
+    switch = [n for n in nodes(roots["floating"]) if n.get("content-desc") == "Next tab"]
+    require(len(switch) == 1 and switch[0].get("clickable") == "true" and switch[0].get("enabled") == "true",
+            "Missing actionable floating switcher after physical drag")
     lazy = metrics["lazy_admission"]
     profiles = lazy.get("independentMetadataProfiles")
     require(lazy.get("sessionMode") == "independent" and lazy.get("metadataTabs") == 8
