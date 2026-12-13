@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { join } from 'node:path'
+import { setTimeout as delay } from 'node:timers/promises'
 import { chromium } from 'playwright-core'
 import { browserOptions, tunnel, website } from './egress.mjs'
 import { startSender } from './sender.mjs'
@@ -39,14 +40,36 @@ export async function checkBrowser(directory, executablePath) {
   let browser, proxy
   try {
     proxy = await tunnel()
-    browser = await chromium.launch({ ...browserOptions(executablePath, home, proxy), timeout: 30000 })
-    const page = await browser.newPage({ viewport: viewport(144) })
+    // Probe the same persistent-context launch path as a hosted tab. Use
+    // a fresh, disposable profile, never the owner's default browser data.
+    browser = await chromium.launchPersistentContext(join(home, 'data'), {
+      ...browserOptions(executablePath, home, proxy), viewport: viewport(144), timeout: 30000
+    })
+    const [page] = browser.pages()
     await page.screenshot({ type: 'jpeg', timeout: 12000 })
   } finally {
     proxy?.close()
     await browser?.close()
     await rm(home, { recursive: true, force: true, maxRetries: 3 })
   }
+}
+
+// Immediately after a navigation commit the compositor can still lack a
+// surface. Retry only the read, and only for this transient capture error.
+export async function captureJpeg(cdp) {
+  const capture = () => cdp.send('Page.captureScreenshot', {
+    format: 'jpeg', quality: 67, optimizeForSpeed: true, captureBeyondViewport: false
+  })
+  try {
+    const frame = await capture()
+    if (frame.data) return frame
+  } catch (error) {
+    if (!/Unable to capture screenshot|Not attached to an active page/i.test(error.message)) throw error
+  }
+  await delay(100)
+  const frame = await capture()
+  if (!frame.data) throw new Error('recovering')
+  return frame
 }
 
 export async function launchTab({ state, profile, executablePath, turn, onPage, onFault, save }) {
@@ -113,9 +136,7 @@ export async function launchTab({ state, profile, executablePath, turn, onPage, 
       const version = generation
       if (lastFrame && performance.now() - frameAt < 1000) return lastFrame
       const at = performance.now()
-      const { data } = await cdp.send('Page.captureScreenshot', {
-        format: 'jpeg', quality: 67, optimizeForSpeed: true, captureBeyondViewport: false
-      })
+      const { data } = await captureJpeg(cdp)
       const frame = { data, hash: createHash('sha256').update(data).digest('base64url') }
       // A navigation or resize can finish while a screenshot is encoding.
       if (generation === version) { lastFrame = frame; frameAt = at }

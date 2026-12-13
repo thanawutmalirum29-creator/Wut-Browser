@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { randomBytes, randomUUID } from 'node:crypto'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { createGateway } from '../../../cloud/public/server.mjs'
+import { captureJpeg } from '../browser.mjs'
 import { startHost } from '../index.mjs'
 import { hostState } from '../state.mjs'
 import { resolveTarget, website } from '../egress.mjs'
@@ -65,6 +66,23 @@ async function gateway(t, port = 0) {
     }
   }
 }
+
+test('first paint retries a missing surface once without swallowing CDP failures', async () => {
+  let reads = 0
+  const cdp = { async send(method) {
+    assert.equal(method, 'Page.captureScreenshot')
+    if (++reads === 1) throw Error('Protocol error (Page.captureScreenshot): Unable to capture screenshot')
+    return { data: '/9j/' }
+  } }
+  assert.equal((await captureJpeg(cdp)).data, '/9j/')
+  assert.equal(reads, 2)
+  reads = 0
+  await assert.rejects(captureJpeg({ async send() { reads++; throw Error('Target closed') } }), /Target closed/)
+  assert.equal(reads, 1)
+  reads = 0
+  await assert.rejects(captureJpeg({ async send() { reads++; return { data: '' } } }), /recovering/)
+  assert.equal(reads, 2)
+})
 
 test('real sandboxed Chromium tabs, gateway failover and per-tab/runtime recovery', { timeout: 150000 }, async t => {
   const primary = await gateway(t)
@@ -134,11 +152,20 @@ test('real sandboxed Chromium tabs, gateway failover and per-tab/runtime recover
   await until(() => pages.get(id1).url() === open.url || pages.get(id1).url().endsWith('/next'))
   assert.equal(await pages.get(id1).evaluate(() => localStorage.login), 'alice')
   await stop({ forget: false })
-  const previous = pages.get(id2)
+  const previous = new Map(pages)
   stop = await startHost(options)
   assert.equal((await online(backup)).id, host.id)
-  await until(() => pages.get(id2) !== previous)
-  assert.equal((await backup.send({ ...a, op: 'frame' })).seq, 1)
+  // onPage runs before navigation. Require both original profiles and their
+  // owned documents, regardless of which browser was first to restart.
+  await Promise.all([...previous].map(async ([id, old]) => {
+    const page = await until(() => pages.get(id) !== old && pages.get(id))
+    await page.waitForURL(/^https:\/\/owned\.invalid\/(game|next)$/, { waitUntil: 'domcontentloaded' })
+    await page.locator('input').waitFor({ state: 'visible' })
+  }))
+  const restored = await backup.send({ ...a, op: 'frame' })
+  assert.equal(restored.seq, 1)
+  assert.match(restored.data, /^\/9j\//)
+  assert.equal(restored.url, 'https://owned.invalid/next')
   assert.equal(pages.size, 2)
   assert.equal(await pages.get(id1).evaluate(() => localStorage.login), 'alice')
   await backup.send({ ...a, op: 'close' })

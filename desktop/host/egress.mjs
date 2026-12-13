@@ -79,8 +79,14 @@ export function browserOptions(executablePath, home, proxy) {
   return {
     executablePath, chromiumSandbox: true, headless: true, timeout: 15000,
     env: { HOME: home, LANG: 'en_US.UTF-8', PATH: process.env.PATH,
-      ...(process.platform === 'win32' ? { USERPROFILE: home, APPDATA: home, LOCALAPPDATA: home,
-        SystemRoot: process.env.SystemRoot, TEMP: home, TMP: home } : {}) },
+      // Windows must be able to resolve its real known folders to distinguish
+      // the default browser profile from Playwright's private user-data-dir.
+      // Keep scratch files per tab and never inherit the rest of the environment.
+      ...(process.platform === 'win32' ? {
+        ...Object.fromEntries(['SystemRoot', 'SystemDrive', 'windir', 'USERPROFILE', 'APPDATA', 'LOCALAPPDATA',
+          'ProgramFiles', 'ProgramFiles(x86)', 'ProgramData'].filter(k => process.env[k]).map(k => [k, process.env[k]])),
+        TEMP: home, TMP: home
+      } : {}) },
     args: ['--proxy-server=' + proxy.origin, '--proxy-bypass-list=<-loopback>',
       '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1',
       '--disable-quic', '--force-webrtc-ip-handling-policy=disable_non_proxied_udp',
