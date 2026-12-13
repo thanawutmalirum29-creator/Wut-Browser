@@ -59,6 +59,8 @@ try {
   await page.waitForSelector('#language:enabled', { state: 'attached' });
   const input = page.locator('#cloud-host'), link = page.locator('#cloud-launch');
   await page.locator('#cloud-play summary').tap();
+  assert.equal(await input.isVisible(), false, 'manual credentials flow stays out of automatic discovery');
+  await page.locator('#show-legacy').tap();
   for (const bad of ['http://host.test/', 'javascript:alert(1)', 'https://name:pass@host.test',
     'https://host.test/play/..', 'https://host.test/?key=private', 'https://host.test/#x',
     'https://@host.test', 'https://host.test\\path', 'https://host.test:65536', 'https://wut-cloud.invalid']) {
@@ -170,7 +172,8 @@ try {
   assert.equal(await link.getAttribute('href'), null);
   assert.equal(await page.locator('#cloud-reuse').textContent(), '');
   await page.locator('.profile-tab').first().tap();
-  if (!await input.isVisible()) await page.locator('#cloud-play summary').tap();
+  if (!await page.locator('#show-legacy').isVisible()) await page.locator('#cloud-play summary').tap();
+  if (!await input.isVisible()) await page.locator('#show-legacy').tap();
   assert.equal(await input.inputValue(), origin);
   await input.fill(origin + '/?credential');
   assert.equal(await link.getAttribute('href'), null);

@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 from xml.etree import ElementTree as ET
 
 from cloud_evidence import hashes, require, validate_cloud, validate_report
+from desktop_evidence import validate_cloud_host
 from gaming_evidence import context as gaming_context
 
 spec = importlib.util.spec_from_file_location("gate", "scripts/verify-release-evidence.py")
@@ -61,7 +62,7 @@ def negative_controls(full, sha):
             raise SystemExit(f"Gate accepted invalid evidence: {label}")
 
     designated = {"event": "push", "head_branch": "main",
-                  "head_commit": {"message": "[publish-stable-v0.1.6] Release Wut Browser"}}
+                  "head_commit": {"message": "[publish-stable-v0.1.7] Release Wut Browser"}}
     require(not gate.require_endurance("stable", designated), "Wrong stable workload selection")
     require(gate.require_endurance("preview", designated), "Preview still requires endurance")
     reject("unmarked-stable", lambda: gate.require_endurance("stable", dict(designated, head_commit={})))
@@ -124,6 +125,7 @@ def verify():
     cloud = validate_cloud("reports", sha, Path.cwd(), os.environ["ENDURANCE"] == "true")
     result = {"source": sha, "tree": tree, "runId": int(os.environ["GITHUB_RUN_ID"]),
               "attempt": int(os.environ["GITHUB_RUN_ATTEMPT"]), "cloudPlay": cloud,
+              "cloudHost": validate_cloud_host(root("cloud-host", "cloud.xml"), sha),
               "fullSuite": canonical["fullSuite"], "api35Regression": api35["summary"]}
     result["negativeControls"] = negative_controls(full, sha)
     if os.environ.get("QUALIFY_SHARDS") == "true":

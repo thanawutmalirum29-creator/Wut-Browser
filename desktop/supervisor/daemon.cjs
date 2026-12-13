@@ -1,0 +1,34 @@
+'use strict'
+const { createServer } = require('node:net')
+const { createHash } = require('node:crypto')
+const path = require('node:path')
+const { state } = require('./state.cjs')
+const { watch } = require('./watch.cjs')
+
+function lockPath(directory) {
+  const name = 'wut-supervisor-' + createHash('sha256').update(directory).digest('hex').slice(0, 32)
+  return process.platform === 'win32' ? '\\\\.\\pipe\\' + name :
+    process.platform === 'linux' ? '\0' + name : path.join(directory, 'supervisor.sock')
+}
+
+function startDaemon(directory, { managed = false, container = false, initialize } = {}) {
+  // Lifetime lock only. This socket accepts no commands, capabilities or network data.
+  const lock = createServer(socket => socket.destroy())
+  lock.on('error', error => process.exit(!container && error.code === 'EADDRINUSE' ? 0 : 1))
+  lock.listen(lockPath(directory), () => {
+    const store = state(directory)
+    initialize?.(store)
+    const supervisor = watch(store, { idle: () => !managed && !container })
+    supervisor.done.then(() => { lock.close(); process.stdin.unref?.() })
+    if (managed) {
+      process.stdin.once('end', () => supervisor.close())
+      process.stdin.resume()
+    }
+    for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, () => supervisor.close())
+  })
+}
+
+if (require.main === module) {
+  startDaemon(path.resolve(process.argv[2]), { managed: process.argv[3] === '--service' })
+}
+module.exports = { lockPath, startDaemon }

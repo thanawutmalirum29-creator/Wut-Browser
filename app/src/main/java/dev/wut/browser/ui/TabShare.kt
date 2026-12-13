@@ -5,7 +5,6 @@ import android.graphics.Canvas
 import android.os.Build
 import android.os.SystemClock
 import android.util.Base64
-import android.view.MotionEvent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
@@ -20,12 +19,10 @@ import dev.wut.browser.core.UrlPolicy
 import kotlinx.coroutines.*
 import org.json.JSONArray
 import org.json.JSONObject
-import org.json.JSONTokener
 import java.io.ByteArrayOutputStream
 import java.net.URL
 import java.security.MessageDigest
 import javax.net.ssl.HttpsURLConnection
-import kotlin.coroutines.resume
 import kotlin.math.roundToInt
 
 // Temporary, visible, single-tab sharing. Only the chosen Wut WebView is
@@ -35,14 +32,14 @@ private class TabAgent(data: JSONObject, val site: String, val view: WebsiteView
     private val id = data.getString("id").also { require(it.matches(Regex("[A-Za-z0-9_-]{1,80}"))) }
     private val key = data.getString("key").also { require(it.matches(Regex("[A-Za-z0-9_-]{32,128}"))) }
     private val hello = JSONObject().put("platform", "Android").put("arch", Build.SUPPORTED_ABIS.first())
-        .put("release", "0.1.6").put("cores", Runtime.getRuntime().availableProcessors())
+        .put("release", "0.1.7").put("cores", Runtime.getRuntime().availableProcessors())
         .put("capture", true).put("input", true)
         .put("apps", JSONArray().put(JSONObject().put("id", "wut-tab").put("runtime", "android").put("title", "Wut Browser")))
     private var session: String? = null
     private var height = 360
     private var quality = 65
     private var format = "jpeg"
-    private var downAt = 0L
+    private val controls = RemoteViewInput(view, ::current)
     private var last = 0L
 
     private fun post(body: JSONObject): JSONObject {
@@ -77,53 +74,6 @@ private class TabAgent(data: JSONObject, val site: String, val view: WebsiteView
     private fun current() = view.sharing && activity.engine.selectedWebsite() === view &&
         activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) && view.isShown && view.isAttachedToWindow && view.hasWindowFocus() &&
         view.width > 0 && view.height > 0 && UrlPolicy.origin(view.url.orEmpty()) == site
-
-    private suspend fun evaluate(script: String) = suspendCancellableCoroutine { continuation ->
-        view.evaluateJavascript(script) { result ->
-            if (continuation.isActive) continuation.resume(result)
-        }
-    }
-
-    private suspend fun input(c: JSONObject): JSONObject {
-        val result = JSONObject().put("ok", true)
-        when (val op = c.getString("op")) {
-            "game" -> {
-                val type = c.getString("type")
-                if (type == "key") {
-                    if (c.optBoolean("down")) return input(JSONObject().put("op", "key").put("key", c.getString("key")))
-                    return result
-                }
-                val x = (c.getDouble("x").coerceIn(0.0, 1.0) * (view.width - 1)).toFloat()
-                val y = (c.getDouble("y").coerceIn(0.0, 1.0) * (view.height - 1)).toFloat()
-                fun touch(action: Int) {
-                    val time = SystemClock.uptimeMillis()
-                    if (action == MotionEvent.ACTION_DOWN) downAt = time
-                    val event = MotionEvent.obtain(downAt, time, action, x, y, 0)
-                    try { view.dispatchTouchEvent(event) } finally { event.recycle() }
-                }
-                if (type == "down" || type == "tap") touch(MotionEvent.ACTION_DOWN)
-                if (type == "move") touch(MotionEvent.ACTION_MOVE)
-                if (type == "up" || type == "tap") {
-                    touch(MotionEvent.ACTION_UP)
-                    delay(65)
-                    check(current())
-                    result.put("focus", evaluate("window.WutEditor?.kind()").trim('"'))
-                }
-            }
-            "key", "insert", "all", "copy", "cut" -> {
-                val safe = JSONObject().put("op", op).put("key", c.optString("key"))
-                    .put("text", c.optString("text")).put("shift", c.optBoolean("shift"))
-                val reply = evaluate("window.WutEditor?.edit($safe)")
-                if (op == "copy") {
-                    val text = JSONTokener(reply).nextValue() as? String
-                    if (text.isNullOrEmpty() || text.length > 32768) return result.put("ok", false)
-                    result.put("text", text)
-                } else result.put("ok", reply == "true")
-            }
-            else -> result.put("ok", false)
-        }
-        return result
-    }
 
     private suspend fun frame(known: String): Any {
         val scale = minOf(1f, height.toFloat() / view.height, 1920f / view.width)
@@ -169,7 +119,7 @@ private class TabAgent(data: JSONObject, val site: String, val view: WebsiteView
                 true
             }
             "close" -> { session = null; true }
-            "input" -> input(task.getJSONObject("command"))
+            "input" -> controls.input(task.getJSONObject("command"))
             "frame" -> frame(task.optString("known"))
             else -> error("Unsupported")
         }

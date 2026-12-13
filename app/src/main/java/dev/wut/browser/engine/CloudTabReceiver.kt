@@ -1,0 +1,143 @@
+package dev.wut.browser.engine
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import android.view.View
+import android.webkit.RenderProcessGoneDetail
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.webkit.WebViewAssetLoader
+import androidx.webkit.WebViewCompat
+import dev.wut.browser.core.BrowserTab
+import dev.wut.browser.core.CloudTarget
+import dev.wut.browser.core.UrlPolicy
+import dev.wut.browser.ui.PLAYER_HOST
+import dev.wut.browser.ui.ReceiverView
+import dev.wut.browser.ui.installReceiverInput
+import org.json.JSONObject
+import java.io.ByteArrayInputStream
+
+private const val ORIGIN = "https://$PLAYER_HOST"
+private const val DOCUMENT = "$ORIGIN/receiver/unified.html"
+
+internal data class CloudLocation(val url: String?, val title: String?, val host: String?, val online: Boolean)
+
+/**
+ * Installed receiver only. Remote sites execute on the host and cannot navigate this WebView,
+ * invoke a native interface, supply scripts, or request an Android permission or file.
+ * Each view has a separate native profile for its own opaque resume handle.
+ */
+internal class CloudTabReceiver(
+    private val context: Context,
+    private val origins: List<String>,
+    private val location: (CloudLocation) -> Unit,
+    private val alternative: (String, CloudTarget) -> Unit,
+    private val lost: (WebView, RenderProcessGoneDetail) -> Unit,
+) : WebViewClient() {
+    private val mime = mapOf(
+        "unified.html" to "text/html", "unified.css" to "text/css", "network.json" to "application/json",
+        "unified.js" to "application/javascript", "keyboard.js" to "application/javascript",
+        "editor.js" to "application/javascript"
+    )
+    private val destinations = origins.flatMap { listOf(it, it.replaceFirst("https:", "wss:")) }.joinToString(" ")
+    private val headers = mapOf(
+        "Cache-Control" to "no-store", "Referrer-Policy" to "no-referrer", "X-Content-Type-Options" to "nosniff",
+        "Content-Security-Policy" to "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; " +
+            "script-src 'self'; style-src 'self' 'unsafe-inline'; img-src blob: data:; media-src blob:; " +
+            "connect-src 'self' $destinations"
+    )
+    private val assets = WebViewAssetLoader.Builder().setDomain(PLAYER_HOST)
+        .addPathHandler("/receiver/") { file ->
+            mime[file]?.let { type ->
+                WebResourceResponse(type, "utf-8", 200, "OK", headers, context.assets.open("cloud/$file"))
+            }
+        }.build()
+
+    @SuppressLint("SetJavaScriptEnabled")
+    fun load(view: ReceiverView, tab: BrowserTab, th: Boolean) {
+        val target = requireNotNull(tab.cloud)
+        view.settings.apply {
+            allowFileAccess = false
+            allowContentAccess = false
+            mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            mediaPlaybackRequiresUserGesture = false
+            setSupportMultipleWindows(false)
+        }
+        view.isSaveEnabled = false
+        view.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+        view.installReceiverInput()
+        view.webViewClient = this
+        WebViewCompat.addWebMessageListener(view, "WutLocation", setOf(ORIGIN)) { _, msg, origin, main, _ ->
+            if (!main || origin.toString().trimEnd('/') != ORIGIN) return@addWebMessageListener
+            val data = msg.data?.takeIf { it.length <= 32768 } ?: return@addWebMessageListener
+            val info = runCatching { JSONObject(data) }.getOrNull() ?: return@addWebMessageListener
+            val url = info.optString("url").takeIf(UrlPolicy::isAllowedNavigation)
+            val title = (info.opt("title") as? String)?.filterNot(Char::isISOControl)?.trim()?.take(160)?.ifBlank { null }
+            val name = info.optJSONObject("host")?.optString("name") ?: info.opt("host") as? String
+            val host = name?.takeUnless { it == "Cloud" }?.let { runCatching { CloudTarget(target.id, it).name }.getOrNull() }
+            val alternate = info.optString("alternative")
+            if (alternate.isNotEmpty()) {
+                if (!view.isShown || !view.hasWindowFocus() || url == null || alternate == target.id) return@addWebMessageListener
+                val choice = runCatching { CloudTarget(alternate, "Cloud") }.getOrNull() ?: return@addWebMessageListener
+                if (choice.id != "auto") alternative(url, choice)
+            } else location(CloudLocation(url, title, host, info.optString("status") == "Online"))
+        }
+        val params = Uri.Builder().appendQueryParameter("host", target.id)
+            .appendQueryParameter("url", tab.url).appendQueryParameter("id", tab.id)
+            .appendQueryParameter("lang", if (th) "th" else "en").build().encodedQuery
+        view.loadUrl("$DOCUMENT#$params")
+    }
+
+    override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = true
+
+    override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
+        val uri = request.url
+        if (uri.scheme == "https" && uri.encodedAuthority == PLAYER_HOST && request.method == "GET" &&
+            (!request.isForMainFrame || uri.encodedPath == "/receiver/unified.html")) {
+            assets.shouldInterceptRequest(uri)?.let { return it }
+        }
+        if (!request.isForMainFrame && UrlPolicy.origin(uri.toString()) in origins &&
+            uri.encodedPath?.startsWith("/v1/") == true && request.method in setOf("GET", "POST", "OPTIONS")) return null
+        return WebResourceResponse("text/plain", "utf-8", 403, "Blocked", emptyMap(), ByteArrayInputStream(byteArrayOf()))
+    }
+
+    override fun onPageFinished(view: WebView, url: String?) {
+        if (url?.substringBefore('#') != DOCUMENT) return
+        (view as? ReceiverView)?.receiverReady()
+        view.evaluateJavascript("""
+            (() => {
+              const report = info => window.WutLocation.postMessage(JSON.stringify(info || {}));
+              window.addEventListener('wut-location', e => report(e.detail));
+              window.addEventListener('wut-alternative', e => report({ alternative: e.detail.host, url: e.detail.url }));
+              report(window.wutTab?.info());
+            })()
+        """.trimIndent(), null)
+    }
+
+    override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+        lost(view, detail)
+        return true
+    }
+}
+
+/** Keep the WebView alive just long enough for the bounded stop request. */
+internal fun ReceiverView.endSession() {
+    val main = Handler(Looper.getMainLooper())
+    var done = false
+    val finish = Runnable {
+        if (!done) {
+            done = true
+            destroy()
+        }
+    }
+    main.postDelayed(finish, 1500)
+    evaluateJavascript("window.wutTab?.close()") { main.postDelayed(finish, 350) }
+}

@@ -266,6 +266,16 @@ class SessionStore(context: Context) {
         catch (error: Exception) { atomic.failWrite(stream); throw error }
     }
 
+    private fun encodeCloud(target: CloudTarget) = JSONObject().put("id", target.id).put("name", target.name)
+
+    // Legacy records without this field remain local. Reject malformed cloud metadata,
+    // since loading a previously remote URL locally would change the privacy boundary.
+    private fun decodeCloud(record: JSONObject): CloudTarget? {
+        if (!record.has("cloud")) return null
+        val cloud = record.getJSONObject("cloud")
+        return CloudTarget(cloud.get("id") as String, cloud.get("name") as String)
+    }
+
     private fun encodeSnapshot(snapshot: BrowserSnapshot): JSONObject = JSONObject().apply {
         require(snapshot.profileOperations.distinctBy { it.profileId }.size == snapshot.profileOperations.size)
         require(snapshot.profileOperations.distinctBy { it.token }.size == snapshot.profileOperations.size)
@@ -287,11 +297,13 @@ class SessionStore(context: Context) {
             put("lastSelectedAt", tab.lastSelectedAt)
             put("userTitle", tab.userTitle ?: JSONObject.NULL)
             put("openerTabId", tab.openerTabId ?: JSONObject.NULL)
+            tab.cloud?.let { put("cloud", encodeCloud(it)) }
         }) } })
         put("profiles", JSONArray().apply { snapshot.profiles.forEach { profile -> put(JSONObject().apply {
             put("id", profile.id); put("name", profile.name); put("colorArgb", profile.colorArgb)
             put("lastUrl", profile.lastUrl); put("lastTitle", profile.lastTitle)
             put("lastUserTitle", profile.lastUserTitle ?: JSONObject.NULL)
+            profile.cloud?.let { put("cloud", encodeCloud(it)) }
         }) } })
         put("profileOperations", JSONArray().apply { snapshot.profileOperations.forEach { operation -> put(JSONObject().apply {
             put("profileId", operation.profileId); put("profileName", operation.profileName)
@@ -347,13 +359,16 @@ class SessionStore(context: Context) {
             val id = it.getString("id")
             require(validIdentifier(id)) { "Invalid profile identifier" }
             BrowserProfile(id, it.getString("name"), it.optLong("colorArgb", 0xFF8576FF),
+                cloud = decodeCloud(it),
                 lastUrl = optionalString(it, "lastUrl")?.let(UrlPolicy::normalize) ?: WOLVESVILLE_URL,
                 lastTitle = optionalString(it, "lastTitle")?.take(160) ?: "Wolvesville",
                 lastUserTitle = optionalString(it, "lastUserTitle")?.trim()?.take(160)?.takeIf(String::isNotEmpty))
         } }.also { require(it.distinctBy { profile -> profile.id }.size == it.size) { "Duplicate profile identifiers" } }.toMutableList().apply {
             if (none { it.id == DEFAULT_PROFILE }) add(0, BrowserProfile())
         }
-        val validProfiles = parsedProfiles.map { it.id }.toSet()
+        val owners = parsedProfiles.associateBy { it.id }
+        require(owners[DEFAULT_PROFILE]?.cloud == null)
+        val validProfiles = owners.keys
         require(parsedOperations.none { it.kind == ProfileOperationKind.CLEAR && it.profileId !in validProfiles }) { "Clear operation has no profile" }
         val parsedTabs = (0 until tabs.length()).mapNotNull { index -> tabs.getJSONObject(index).let {
             val url = it.getString("url")
@@ -361,16 +376,21 @@ class SessionStore(context: Context) {
                 ?: error("Invalid saved profile identifier")
             val id = it.getString("id")
             val opener = optionalString(it, "openerTabId")
+            val target = decodeCloud(it)
+            if (target != null) require(profile != DEFAULT_PROFILE && opener == null)
+            require(owners[profile]?.cloud?.id == target?.id) { "Mismatched cloud profile" }
             require(validIdentifier(id) && validIdentifier(profile) && (opener == null || validIdentifier(opener))) { "Invalid tab/profile identifier" }
             // Preserve an explicit missing profile reference for a truthful blocked tab. Dropping
             // the last such tab would silently turn restoration into a fresh-session bootstrap.
             if (!UrlPolicy.isAllowedNavigation(url) && !(url == "about:blank" && opener != null)) null
-            else BrowserTab(id = id, url = url, title = it.optString("title", "Tab"), profileId = profile,
+            else BrowserTab(id = id, url = url, title = it.optString("title", "Tab"), profileId = profile, cloud = target,
                 pinned = it.optBoolean("pinned"), keepAlive = it.optBoolean("keepAlive"), muted = it.optBoolean("muted"),
                 lastSelectedAt = it.optLong("lastSelectedAt", 0), state = TabLifecycle.Unloaded,
                 isGame = it.optBoolean("isGame", isKnownGameUrl(url)), openerTabId = opener,
                 userTitle = optionalString(it, "userTitle")?.trim()?.take(160)?.takeIf(String::isNotEmpty))
         } }.also { require(it.distinctBy { tab -> tab.id }.size == it.size) { "Duplicate tab identifiers" } }
+        val cloudTabs = parsedTabs.filter { it.cloud != null }
+        require(cloudTabs.distinctBy { it.profileId }.size == cloudTabs.size) { "Shared cloud profile" }
         // Older snapshots have no retained location. Seed it from their own top-level tabs,
         // without assigning a new profile or materializing any native profile.
         parsedProfiles.indices.forEach { index ->

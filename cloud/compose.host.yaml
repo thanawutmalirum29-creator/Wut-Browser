@@ -1,0 +1,28 @@
+# Wut Cloud Host uses outbound WSS only. A deployment can bootstrap the
+# first opt-in with WUT_HOST_ENABLED=1. A persisted local stop always wins.
+services:
+  host:
+    build:
+      context: ..
+      dockerfile: cloud/Dockerfile
+      target: host
+    image: wut-cloud-host:0.1.7
+    restart: unless-stopped
+    stop_grace_period: 20s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+      - seccomp:./deploy/container-seccomp.json
+    shm_size: 512m
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=512m,mode=1777
+    pids_limit: 512
+    environment:
+      - WUT_HOST_ENABLED
+      - WUT_SESSION_LIMIT
+      - WUT_MIN_FREE_MIB
+    volumes:
+      - wut-host:/var/lib/wut
+volumes:
+  wut-host:

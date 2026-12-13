@@ -193,26 +193,27 @@ class ProfileLocalizationDeviceTest {
         visibleText(device, t("New tab", "แท็บใหม่"))
         visibleText(device, "HTTPS URL")
         val newTabScroll = scrollParentClass(device, "HTTPS URL")
-        newTabLabels.put(revealText(device, t("New independent profile · default", "โปรไฟล์อิสระใหม่ · ค่าเริ่มต้น"), newTabScroll, gestures).text)
+        newTabLabels.put(revealText(device, t("New independent profile", "โปรไฟล์อิสระใหม่"), newTabScroll, gestures).text)
         val explanation = if (multi)
-            t("The new profile starts with its own website data. You can rename or reopen it from Profiles.", "โปรไฟล์ใหม่มีข้อมูลเว็บไซต์ของตัวเอง ตั้งชื่อหรือเปิดคืนได้จากเมนูโปรไฟล์")
-        else t("This WebView cannot create independent profiles. To continue, explicitly select Default below; its tabs share website accounts and data.", "WebView รุ่นนี้สร้างโปรไฟล์อิสระไม่ได้ หากต้องการเปิดแท็บ ให้เลือก Default ด้านล่างโดยตรง แท็บใน Default ใช้บัญชีและข้อมูลเว็บไซต์ร่วมกัน")
+            t("Each tab starts with separate website data and its own session.", "ทุกแท็บมีข้อมูลเว็บไซต์และเซสชันของตัวเอง")
+        else t("Update Android System WebView to create new independent tabs.", "อัปเดต Android System WebView เพื่อสร้างแท็บใหม่ที่มีโปรไฟล์อิสระ")
         newTabLabels.put(revealText(device, explanation, newTabScroll, gestures).text)
-        newTabLabels.put(revealText(device, t("Reuse an existing profile", "ใช้โปรไฟล์เดิมร่วมกัน"), newTabScroll, gestures).text)
+        newTabLabels.put(revealText(device, t("Local · This device", "Local · เครื่องนี้"), newTabScroll, gestures).text)
+        newTabLabels.put(revealText(device, "Auto Cloud", newTabScroll, gestures).text)
         captures.put("newTab", capture(device, "profile-localization-$language-new-tab"))
         visibleText(device, t("Cancel", "ยกเลิก")).click()
-        waitFor("New-tab dialog dismissed") { findVisibleText(device, t("Reuse an existing profile", "ใช้โปรไฟล์เดิมร่วมกัน")) == null }
+        waitFor("New-tab dialog dismissed") { findVisibleText(device, "Auto Cloud") == null }
         assertCancellationUnchanged(newTabState)
         row.put("newTabCancelledWithoutChanges", true)
-            .put("newTabCapabilityExplanation", if (multi) "independent_supported" else "independent_unavailable_explicit_default_required")
+            .put("newTabCapabilityExplanation", if (multi) "independent_supported" else "independent_unavailable_update_required")
 
         var profileScroll = openProfiles(device, language, gestures)
         val profileExplanation = if (multi)
-            t("New tabs use independent profiles by default. Tabs you deliberately open in the same profile, and a website's popups, share that profile's accounts and data.", "แท็บใหม่ใช้โปรไฟล์อิสระเป็นค่าเริ่มต้น แท็บที่คุณเลือกเปิดในโปรไฟล์เดียวกันและหน้าต่างย่อยของเว็บไซต์ใช้บัญชีและข้อมูลของโปรไฟล์นั้นร่วมกัน")
-        else t("This WebView cannot isolate profiles. Only shared Default is available. Update Android System WebView to use independent profiles.", "WebView เครื่องนี้แยกโปรไฟล์ไม่ได้ ใช้ได้เฉพาะ Default ที่แชร์ข้อมูล อัปเดต Android System WebView เพื่อใช้งานโปรไฟล์อิสระ")
+            t("Each new tab has an independent profile. Existing shared tabs and sign-in popups keep their original session.", "ทุกแท็บใหม่มีโปรไฟล์อิสระ แท็บเก่าที่เคยใช้โปรไฟล์ร่วมกันและป๊อปอัปล็อกอินยังใช้เซสชันเดิม")
+        else t("Update Android System WebView to create isolated tabs. Saved profiles are retained.", "อัปเดต Android System WebView เพื่อสร้างแท็บแยกโปรไฟล์ ระบบเก็บโปรไฟล์เดิมไว้")
         profileLabels.put(revealText(device, profileExplanation, profileScroll, gestures).text)
         profileLabels.put(revealText(device,
-            t("Closing a tab keeps its profile. Open a retained profile here to return to its saved website. A page's temporary state and live connection may need to start again.", "การปิดแท็บเก็บโปรไฟล์ไว้ เปิดโปรไฟล์คืนที่นี่เพื่อกลับไปยังเว็บไซต์ที่บันทึก สถานะชั่วคราวในหน้าเว็บและการเชื่อมต่ออาจต้องเริ่มใหม่"),
+            t("Closing a tab keeps its local profile and website address. Reopening a cloud profile starts a new remote session.", "ปิดแท็บแล้วโปรไฟล์ในเครื่องและที่อยู่เว็บไซต์ยังคงอยู่ การเปิดโปรไฟล์คลาวด์คืนจะเริ่มเซสชันคลาวด์ใหม่"),
             profileScroll, gestures).text)
         val openLabel = t("Open profile", "เปิดโปรไฟล์")
         val open = revealProfileAction(device, openLabel, profileScroll, gestures)
@@ -364,8 +365,8 @@ class ProfileLocalizationDeviceTest {
         revealText(device, t("Browser profiles", "โปรไฟล์เบราว์เซอร์"), scrollParentClass(device, menuTitle), gestures).click()
         visibleText(device, t("Profiles", "โปรไฟล์"))
         val explanation = if (main { engine.multiProfileSupported })
-            t("New tabs use independent profiles by default. Tabs you deliberately open in the same profile, and a website's popups, share that profile's accounts and data.", "แท็บใหม่ใช้โปรไฟล์อิสระเป็นค่าเริ่มต้น แท็บที่คุณเลือกเปิดในโปรไฟล์เดียวกันและหน้าต่างย่อยของเว็บไซต์ใช้บัญชีและข้อมูลของโปรไฟล์นั้นร่วมกัน")
-        else t("This WebView cannot isolate profiles. Only shared Default is available. Update Android System WebView to use independent profiles.", "WebView เครื่องนี้แยกโปรไฟล์ไม่ได้ ใช้ได้เฉพาะ Default ที่แชร์ข้อมูล อัปเดต Android System WebView เพื่อใช้งานโปรไฟล์อิสระ")
+            t("Each new tab has an independent profile. Existing shared tabs and sign-in popups keep their original session.", "ทุกแท็บใหม่มีโปรไฟล์อิสระ แท็บเก่าที่เคยใช้โปรไฟล์ร่วมกันและป๊อปอัปล็อกอินยังใช้เซสชันเดิม")
+        else t("Update Android System WebView to create isolated tabs. Saved profiles are retained.", "อัปเดต Android System WebView เพื่อสร้างแท็บแยกโปรไฟล์ ระบบเก็บโปรไฟล์เดิมไว้")
         visibleText(device, explanation)
         return scrollParentClass(device, explanation)
     }

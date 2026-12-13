@@ -12,6 +12,7 @@ import zipfile
 REPO = "thanawutmalirum29-creator/Wut-Browser"
 ENGINES = ("chromium", "firefox", "webkit")
 WORKFLOWS = ("ci", "web", "web-experiments")
+DESKTOP = ("linux", "windows")
 
 
 def check(value, reason):
@@ -33,13 +34,40 @@ def one(rows, label):
     return rows[0]
 
 
-def environment(workflow):
+def digest(path):
+    with Path(path).open("rb") as src:
+        return hashlib.file_digest(src, "sha256").hexdigest()
+
+
+def inputs(workflow, platform=None):
+    # Explicit pins make a decision auditable even without a copy of the tree.
+    paths = [f".github/workflows/{workflow}.yml", "scripts/merge_evidence.py"]
+    if platform:
+        paths += ["desktop/electron-builder.yml", "desktop/package.json", "desktop/package-lock.json",
+                  "cloud/public/package-lock.json", "web/package-lock.json",
+                  "app/src/main/assets/cloud/network.json", "scripts/desktop_evidence.py"]
+    elif workflow == "ci":
+        paths += ["gradle/wrapper/gradle-wrapper.properties", "app/build.gradle.kts", "core/build.gradle.kts",
+                  "cloud/package-lock.json", "cloud/public/package-lock.json", "desktop/package-lock.json",
+                  "cloud/Dockerfile", "scripts/verify-release-evidence.py"]
+    else:
+        paths += ["web/package-lock.json", "web/package.json", "web/vite.config.ts"]
+    return {path: digest(path) for path in paths}
+
+
+def environment(workflow, platform=None):
     # The complete tree binds build files, lockfiles, action revisions and test inventories.
     # Compare the external inputs that can drift without a source change as well.
     env = {key: os.environ[key] for key in ("ImageOS", "ImageVersion", "RUNNER_ARCH", "RUNNER_OS")}
     check(all(env.values()), "Missing hosted runner identity")
+    if platform:
+        from desktop_evidence import desktop_environment
+        return desktop_environment(platform, env)
     env["chrome"] = subprocess.check_output(["google-chrome", "--version"], text=True).strip()
     if workflow == "ci":
+        env["docker"] = subprocess.check_output(
+            ["docker", "version", "--format", "{{.Server.Version}}"], text=True, timeout=20).strip()
+        check(env["docker"], "Missing Docker engine identity")
         sdk = Path(os.environ["ANDROID_HOME"]) / "cmdline-tools/latest/bin/sdkmanager"
         listing = subprocess.check_output([sdk, "--list", "--channel=0"], text=True, timeout=90)
         available = listing.split("Available Packages:", 1)[1].split("Available Updates:", 1)[0]
@@ -77,6 +105,13 @@ class Evidence:
                 step = one((s for s in job["steps"] if s["name"] == "Matching runner image"), "image check")
                 check(step["conclusion"] == "success", "Runner changed during PR tests")
 
+    def require_steps(self, job_name, steps):
+        self.require_jobs([job_name])
+        job = one((j for j in self.jobs if j["name"] == job_name), job_name)
+        for name in steps:
+            step = one((s for s in job["steps"] if s["name"] == name), name)
+            check(step["conclusion"] == "success", f"Required step did not pass: {name}")
+
     def download(self, name, folder):
         name = f"{name}-{self.attempt}"
         item = one((a for a in self.artifacts if a["name"] == name), name)
@@ -87,7 +122,7 @@ class Evidence:
         check(re.fullmatch("sha256:[0-9a-f]{64}", item["digest"] or ""), "Missing artifact digest")
         with tempfile.TemporaryFile() as archive:
             subprocess.run(["gh", "api", f"repos/{REPO}/actions/artifacts/{item['id']}/zip"],
-                           stdout=archive, stderr=subprocess.DEVNULL, check=True, timeout=120)
+                           stdout=archive, stderr=subprocess.DEVNULL, check=True, timeout=300)
             archive.seek(0)
             check("sha256:" + hashlib.file_digest(archive, "sha256").hexdigest() == item["digest"],
                   f"Corrupted artifact {name}")
@@ -95,7 +130,8 @@ class Evidence:
                 check(0 < sum(i.file_size for i in z.infolist()) <= 1024**3, "Invalid artifact size")
                 for entry in z.infolist():
                     path = Path(entry.filename)
-                    check(not path.is_absolute() and ".." not in path.parts and path.parts, "Unsafe archive path")
+                    check(not path.anchor and ".." not in path.parts and path.parts and
+                          "\\" not in entry.filename and ":" not in entry.filename, "Unsafe archive path")
                     if entry.is_dir():
                         continue
                     target = folder / path
@@ -105,14 +141,16 @@ class Evidence:
         self.downloaded[name] = {"id": item["id"], "digest": item["digest"]}
         return item
 
-    def receipt(self, directory):
-        self.download("source", directory)
+    def receipt(self, directory, platform=None):
+        self.download(f"source-{platform}" if platform else "source", directory)
         data = json.loads((directory / "source.json").read_text())
         check(data["run"] == self.run["id"] and data["attempt"] == self.attempt, "Wrong receipt")
+        check(data["repository"] == REPO and data["platform"] == platform and data["workflow"] in WORKFLOWS and
+              data["inputs"] == inputs(data["workflow"], platform), "Repository, lane or build inputs changed")
         return data
 
 
-def verify_pr(workflow, main, tree, before, env, directory):
+def verify_pr(workflow, main, tree, before, env, directory, platform=None):
     check(env and git("rev-parse", "HEAD", "HEAD^{tree}").splitlines() == [main, tree], "Unknown source or environment")
     pr = one((p for p in api(f"commits/{main}/pulls") if p["merged_at"] and p["merge_commit_sha"] == main
               and p["base"]["ref"] == "main"), "merged PR")
@@ -125,7 +163,7 @@ def verify_pr(workflow, main, tree, before, env, directory):
     check(run["updated_at"] <= pr["merged_at"], "PR attempt finished after merge")
     evidence = Evidence(run)
     evidence.require_jobs(["evidence"])
-    data = evidence.receipt(directory)
+    data = evidence.receipt(directory, platform)
     check(data["pr"] == pr["number"] and data["tree"] == tree and data["environment"] == env
           and data["workflow"] == workflow and data["mode"] == "test", "PR, workflow, tree or environment differs")
     tested = data["commit"]
@@ -147,7 +185,7 @@ def web_inventory(workflow):
 
 def verify_web(evidence, workflow, tested, root):
     inventory = web_inventory(workflow)
-    evidence.require_jobs(inventory, check_image=True)
+    evidence.require_jobs(inventory, check_image=evidence.run["event"] == "pull_request")
     for name in inventory.values():
         folder = root / name
         evidence.download(f"{name}-{tested}", folder)
@@ -155,8 +193,27 @@ def verify_web(evidence, workflow, tested, root):
             sources = git("rev-parse", "HEAD:web", "HEAD:app/src/main/assets/cloud", "HEAD:cloud")
             check((folder / "source.txt").read_text().strip() == tested + "\n" + sources, "Wrong cloud sources")
             checks = folder / "sha256.txt"
+            engine = name.removeprefix("wut-web-cloud-")
+            reports = ["profiles", "profiles-upgrade", "result"]
+            if engine == "chromium":
+                reports.append("unified")
+                evidence.require_steps("Cloud Play from Wut Web on chromium", ["Verify unified Local and Cloud tabs"])
+            for report in reports:
+                details = json.loads((folder / (report + ".json")).read_text())
+                check(details["status"] == "passed", f"Incomplete {engine} {report} evidence")
+                if report == "result":
+                    check(details["engine"] == engine and details["stream"] is True, "Wrong Web stream evidence")
+            check(digest("cloud/package-lock.json") + "  ../cloud/package-lock.json" in
+                  checks.read_text().splitlines(), "Cloud lockfile mismatch")
         else:
             source = one(folder.rglob("source-sha.txt"), "source marker")
+            if name == "wut-web":
+                for report in ("browser-report.json", "hosting-report.json"):
+                    data = json.loads(one(folder.rglob(report), report).read_text())
+                    check(data["status"] == "passed" and data["assertions"] > 0, f"Incomplete {report}")
+                for file in ("sw.js", "shell-manifest.json"):
+                    check(digest(folder / "dist" / file) + "  dist/" + file in
+                          source.with_name("build-sha256.txt").read_text().splitlines(), "Static build mismatch")
             prototype = workflow == "web-experiments"
             subtree = "experiments" if prototype else "web"
             marker = source.with_name(subtree + "-tree-sha.txt")
@@ -167,8 +224,7 @@ def verify_web(evidence, workflow, tested, root):
         check(checks.stat().st_size and any(f.is_file() and f.stat().st_size and f.suffix in (".json", ".png")
                                           for f in folder.rglob("*")), f"Missing results for {name}")
         if name != "wut-runtime-prototype-host":
-            digest = hashlib.sha256(Path("web/package-lock.json").read_bytes()).hexdigest()
-            check(digest + "  package-lock.json" in checks.read_text().splitlines(), "Lockfile mismatch")
+            check(digest("web/package-lock.json") + "  package-lock.json" in checks.read_text().splitlines(), "Lockfile mismatch")
 
 
 def pipeline_only(before, head):
@@ -181,26 +237,33 @@ def pipeline_only(before, head):
         ".github/actions/cloud-sample/action.yml", "docs/CI_REUSE.md"} for path in paths)
 
 
-def plan(workflow):
+def plan(workflow, platform=None):
+    check(workflow in WORKFLOWS and (not platform or workflow == "ci" and platform in DESKTOP), "Bad workflow")
     event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
     kind = os.environ["GITHUB_EVENT_NAME"]
     head, tree = git("rev-parse", "HEAD", "HEAD^{tree}").splitlines()
     check(head == os.environ["GITHUB_SHA"], "Unexpected checkout")
     before = event.get("before") if kind == "push" else event.get("pull_request", {}).get("base", {}).get("sha")
     message = (event.get("head_commit") or {}).get("message", "")
-    data = dict(workflow=workflow, run=int(os.environ["GITHUB_RUN_ID"]), attempt=int(os.environ["GITHUB_RUN_ATTEMPT"]),
+    data = dict(workflow=workflow, repository=os.environ["GITHUB_REPOSITORY"], platform=platform,
+                inputs=None, run=int(os.environ["GITHUB_RUN_ID"]), attempt=int(os.environ["GITHUB_RUN_ATTEMPT"]),
                 commit=head, tree=tree, before=before, pr=event.get("number"), mode="test",
                 environment=None, reason="Run required suites")
     try:
-        if not message.startswith("[publish-") and pipeline_only(before, head):
+        data["inputs"] = inputs(workflow, platform)
+        if kind in ("push", "pull_request") and not message.startswith("[publish-") and pipeline_only(before, head):
             data.update(mode="pipeline", reason="CI files only, no application evidence issued")
-        elif kind in ("pull_request", "push"):
-            env = data["environment"] = environment(workflow)
+        elif kind in ("pull_request", "push", "workflow_dispatch"):
+            env = data["environment"] = environment(workflow, platform)
             if kind == "push" and os.environ["GITHUB_REF"] == "refs/heads/main":
                 with tempfile.TemporaryDirectory() as temp:
                     root = Path(temp)
-                    evidence, tested = verify_pr(workflow, head, tree, before, env, root / "pr")
-                    if workflow == "ci":
+                    check(data["repository"] == REPO, "Wrong repository")
+                    evidence, tested = verify_pr(workflow, head, tree, before, env, root / "pr", platform)
+                    if platform:
+                        from desktop_evidence import verify_desktop
+                        verify_desktop(evidence, tested, platform, env, root / "desktop")
+                    elif workflow == "ci":
                         from importlib import import_module
                         gate = import_module("verify-release-evidence")
                         gate.validate_run(evidence, tested, root, message.startswith("[publish-preview-"), "ci")
@@ -212,7 +275,7 @@ def plan(workflow):
     except (Exception, SystemExit) as error:
         data.update(mode="test", reason=f"Full checks required ({type(error).__name__}): {str(error)[:180]}")
     Path("source.json").write_text(json.dumps(data, indent=2))
-    summary = f"### {workflow} · {data['mode']}\n\n{data['reason']}\n\nCommit `{head}` · Tree `{tree}`\n"
+    summary = f"### {platform or workflow} · {data['mode']}\n\n{data['reason']}\n\nCommit `{head}` · Tree `{tree}`\n"
     if "origin" in data:
         run, attempt, tested = data["origin"]
         summary += f"\n[PR run {run}, attempt {attempt}](https://github.com/{REPO}/actions/runs/{run}) · Tested `{tested}`\n"
@@ -221,6 +284,9 @@ def plan(workflow):
         out.write(summary)
     with open(os.environ["GITHUB_OUTPUT"], "a") as out:
         print("mode=" + data["mode"], file=out)
+        # Reuse test results only. Never sign or distribute a PR's binaries.
+        packages = data["mode"] == "test" or (data["mode"] == "reuse" and message.startswith("[publish-"))
+        print("packages=" + str(packages).lower(), file=out)
         print("image=" + os.environ.get("ImageVersion", ""), file=out)
 
 
@@ -233,7 +299,7 @@ def related():
               "web-experiments": ("web/experiments/", "web/package.json", "web/package-lock.json")}
     deadline = time.monotonic() + 1200
     for flow, prefixes in scopes.items():
-        if not any(p.startswith(prefixes) or p == f".github/workflows/{flow}.yml" for p in paths):
+        if flow != "web" and not any(p.startswith(prefixes) or p == f".github/workflows/{flow}.yml" for p in paths):
             continue
         while True:
             runs = api(f"actions/workflows/{flow}.yml/runs?event=push&branch=main&head_sha={main}")["workflow_runs"]
@@ -254,9 +320,18 @@ def related():
                                              Path(tmp) / "pr")
                 check(data["origin"] == [evidence.run["id"], evidence.attempt, tested], "Web attempt changed")
                 verify_web(evidence, flow, tested, Path(tmp))
+                check(evidence.downloaded == data["artifacts"], "Web artifacts changed after reuse")
             else:
                 check(data["mode"] == "test", "No Web test run")
-                evidence.require_jobs(web_inventory(flow))
+                verify_web(evidence, flow, main, Path(tmp))
+            if flow == "web":
+                from desktop_evidence import WEB_ARCHIVE
+                dist = Path(tmp) / "wut-web/dist"
+                expected = {f.relative_to(dist).as_posix(): digest(f) for f in dist.rglob("*") if f.is_file()}
+                with zipfile.ZipFile(Path("distribution") / WEB_ARCHIVE) as z:
+                    check(len(z.namelist()) == len(expected) and
+                          expected == {name: hashlib.sha256(z.read(name)).hexdigest() for name in z.namelist()},
+                          "Static release differs from the tested Web build")
         print(f"Verified {flow} run {run['id']} for {main}")
 
 
@@ -265,4 +340,4 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--related"]:
         related()
     else:
-        plan(os.environ["WUT_WORKFLOW"])
+        plan(os.environ["WUT_WORKFLOW"], os.environ.get("WUT_DESKTOP"))

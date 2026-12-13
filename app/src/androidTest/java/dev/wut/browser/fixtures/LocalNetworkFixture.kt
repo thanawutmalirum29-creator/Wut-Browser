@@ -30,7 +30,10 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /** Only the owned loopback server decrypts application data; the proxy below relays TLS bytes. */
-class LocalNetworkFixture(private val trusted: Boolean = true) : Closeable {
+class LocalNetworkFixture(
+    private val trusted: Boolean = true,
+    private val agent: WebSocketListener? = null,
+) : Closeable {
     private val server = MockWebServer()
     val webSocketMessages = AtomicInteger()
     val httpsRequests = AtomicInteger()
@@ -45,6 +48,9 @@ class LocalNetworkFixture(private val trusted: Boolean = true) : Closeable {
         server.useHttps(serverContext(if (trusted) "trusted" else "untrusted").socketFactory, false)
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
+                if (agent != null && request.path == "/v1/agent") {
+                    return MockResponse().withWebSocketUpgrade(agent)
+                }
                 if (request.path?.substringBefore('?') == "/socket") {
                     return MockResponse().withWebSocketUpgrade(object : WebSocketListener() {
                         override fun onMessage(webSocket: WebSocket, text: String) {

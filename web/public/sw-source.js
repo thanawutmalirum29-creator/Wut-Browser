@@ -74,6 +74,7 @@ self.addEventListener('fetch', event => {
   let key = url.href;
   if (request.mode === 'navigate') {
     if ([SHELL.base, SHELL.base + 'index.html'].includes(url.pathname)) key = appEntry;
+    else if ([SHELL.base + 'network/', SHELL.base + 'network/unified.html', SHELL.base + 'network/unified'].includes(url.pathname)) key = new URL(SHELL.base + 'network/', self.location.origin).href;
     else if ([SHELL.base + 'lab/', SHELL.base + 'lab', SHELL.base + 'lab/index.html'].includes(url.pathname)) key = labEntry;
     else if ([SHELL.base + 'diagnostics/', SHELL.base + 'diagnostics', SHELL.base + 'diagnostics/index.html'].includes(url.pathname)) key = diagnosticsEntry;
     else if ([SHELL.base + 'runtime/', SHELL.base + 'runtime', SHELL.base + 'runtime/index.html'].includes(url.pathname)) key = runtimeEntry;

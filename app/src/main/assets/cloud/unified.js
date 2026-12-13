@@ -1,0 +1,509 @@
+// One receiver per native tab or retained pane. Never put a capability in the URL,
+// history, the host directory, or a message to the containing browser.
+;(() => {
+  'use strict'
+  const $ = selector => document.querySelector(selector)
+  const params = new URLSearchParams(location.hash.slice(1))
+  document.documentElement.lang = (params.get('lang') || navigator.language).startsWith('th') ? 'th' : 'en'
+  const th = document.documentElement.lang === 'th'
+  const tr = (en, thai) => th ? thai : en
+  const id = params.get('id'), requested = params.get('host')
+  const image = $('img'), video = $('video'), stage = $('main')
+  const validHost = s => typeof s === 'string' && /^[a-f0-9]{64}$/.test(s)
+  const gateway = value => {
+    try {
+      const u = new URL(value)
+      return value === u.origin && (u.protocol === 'https:' ||
+        (u.protocol === 'http:' && u.hostname === '127.0.0.1' &&
+          (location.protocol === 'wut:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost')))
+    } catch { return false }
+  }
+  const https = value => {
+    try {
+      const u = new URL(value)
+      if (u.protocol === 'https:' && !u.username && !u.password && u.href.length <= 8192) return u.href
+    } catch {}
+    return ''
+  }
+  let url = https(params.get('url')), title = '', state = 'Offline'
+  let host, alternate, endpoints = [], session, seq = 0, known, objectURL, latency
+  let polling = false, connected = false, closed = false, timer, failures = 0, streaming, queue = Promise.resolve()
+  let intersecting = true, shown = true, applying = false, joining = false, lastPublished
+  const visible = () => shown && intersecting && !document.hidden
+  let lastSnapshot = -Infinity, nextPoll = false
+  let inbound = 0, outbound = 0, rtcBytes = 0, videoRate
+  const encoder = new TextEncoder()
+  const decoder = new TextDecoder()
+  const size = n => n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KiB' : (n / 1048576).toFixed(2) + ' MiB'
+  const words = {
+    'Offline': 'ออฟไลน์', 'Online': 'ออนไลน์', 'Recovering': 'กำลังเชื่อมต่ออีกครั้ง',
+    'Unreachable': 'เชื่อมต่อไม่ได้', 'Invalid tab': 'แท็บไม่ถูกต้อง', 'Invalid session': 'เซสชันไม่ถูกต้อง'
+  }
+  const label = value => th && words[value] || value
+  if (th) {
+    $('#retry').textContent = 'เชื่อมต่ออีกครั้ง'
+    $('#alternative').textContent = 'เปิดแท็บใหม่บนเครื่องอื่น'
+    $('#keys').setAttribute('aria-label', 'แป้นพิมพ์ Wut')
+    $('#status').textContent = 'กำลังเชื่อมต่อ…'
+    $('#rate').parentElement.firstChild.textContent = 'โหมดภาพ'
+    $('#height').parentElement.firstChild.textContent = 'ความละเอียด'
+    $('#privacy').textContent = 'เจ้าของเครื่องอาจเห็นกิจกรรมของคุณ ใช้บัญชีส่วนตัวบนเครื่องที่เชื่อถือได้เท่านั้น'
+  }
+  const storeKey = 'wut.network.tab.v1.' + id
+  const storage = () => location.hostname === 'wut-cloud.invalid' ? localStorage : sessionStorage
+  const desktop = location.protocol === 'wut:' && window.parent !== window ? window.parent.wutDesktop : null
+  const persist = async () => {
+    if (closed) return
+    if (desktop) return desktop.saveSession(id, session).catch(() => false)
+    try { storage().setItem(storeKey, JSON.stringify(session)) } catch {}
+  }
+  const info = () => ({ url, title, host: host?.name || 'Cloud', status: state })
+  const emit = data => {
+    if (https(data?.url)) url = https(data.url)
+    if (typeof data?.title === 'string') title = data.title.replace(/[\p{C}]/gu, '').slice(0, 160)
+    const detail = info()
+    const stamp = JSON.stringify(detail)
+    if (stamp !== lastPublished) {
+      lastPublished = stamp
+      window.dispatchEvent(new CustomEvent('wut-location', { detail }))
+    }
+    $('#signal').textContent = '☁ ' + detail.host + (state === 'Online' ? '' : ' · ' + label(state))
+    const metrics = [detail.host + ' · ' + label(state)]
+    if (latency != null) metrics.push(tr('Session RTT ', 'เวลาไปกลับ ') + latency + ' ms')
+    const height = video.hidden ? image.naturalHeight : video.videoHeight
+    if (height) {
+      const mode = video.hidden ? 'Snapshot · 1 FPS' : 'WebRTC' + (videoRate != null ? ' · ' + videoRate + ' FPS' : '')
+      metrics.push(mode + ' · ' + height + 'p')
+    }
+    metrics.push(tr('JSON sent ', 'ส่ง JSON ') + size(outbound) + tr(' · received ', ' · รับ ') + size(inbound))
+    if (rtcBytes) metrics.push(tr('RTP video received ', 'รับภาพ RTP ') + size(rtcBytes))
+    if (host?.ping != null) metrics.push(tr('Host ↔ gateway ', 'เครื่อง ↔ เกตเวย์ ') + host.ping + ' ms')
+    const cpu = [host?.cores && host.cores + ' CPU', host?.cpuPercent != null && Math.round(host.cpuPercent) + '%'].filter(Boolean)
+    if (cpu.length) metrics.push(cpu.join(' · '))
+    if (host?.gpu) metrics.push(host.gpu)
+    if (host?.freeMiB != null) metrics.push('RAM ' + Math.round(host.freeMiB) + (host.totalMiB ? '/' + host.totalMiB : '') + tr(' MiB free', ' MiB ว่าง'))
+    if (host?.sessions != null) metrics.push(host.sessions + '/' + host.capacity + tr(' sessions', ' เซสชัน'))
+    const output = $('output')
+    Object.assign(output.dataset, { inbound, outbound, rtc: rtcBytes, rtt: latency ?? '' })
+    output.textContent = metrics.join('\n')
+  }
+  // Count acknowledged JSON bodies in UTF-8 and decoded WebRTC RTP payloads.
+  // Excludes HTTP/TLS headers and requests with no response. Never estimate from FPS.
+  async function sampleVideo(pc) {
+    if (!pc || streaming !== pc) return
+    try {
+      const stats = await pc.getStats()
+      if (streaming !== pc) return
+      let bytes = 0
+      stats.forEach(entry => {
+        if (entry.type !== 'inbound-rtp' || entry.kind !== 'video') return
+        bytes += entry.bytesReceived || 0
+        videoRate = entry.framesPerSecond
+      })
+      rtcBytes += Math.max(0, bytes - (pc.lastCount || 0))
+      pc.lastCount = bytes
+      emit()
+    } catch { /* An engine may not expose transport statistics. */ }
+  }
+  function status(value, reason = '') {
+    state = value
+    $('section').hidden = state === 'Online'
+    $('#status').textContent = label(value)
+    $('#reason').textContent = reason
+    $('#retry').hidden = !['Offline', 'Unreachable'].includes(value)
+    $('#alternative').hidden = !alternate || state !== 'Unreachable'
+    emit()
+  }
+  async function request(path, body, safeRetry = true) {
+    let error
+    const payload = body && JSON.stringify(body)
+    const candidates = [...endpoints]
+    // A lost acknowledgement may follow an applied edit. Only retry the
+    // identical numbered batch. Never send an unnumbered navigation twice.
+    if (body?.op === 'control' && candidates.length === 1) candidates.push(candidates[0])
+    for (const origin of candidates) {
+      const at = performance.now()
+      try {
+        const response = await fetch(origin + path, {
+          cache: 'no-store', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer',
+          signal: AbortSignal.timeout(body?.op === 'open' ? 45000 : body ? 20000 : 5000),
+          ...(body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload } : {})
+        })
+        if (payload) outbound += encoder.encode(payload).length
+        const bytes = await response.arrayBuffer()
+        inbound += bytes.byteLength
+        if (!response.ok) throw Object.assign(new Error('Gateway unavailable'), { status: response.status })
+        const result = JSON.parse(decoder.decode(bytes))
+        if (closed && body?.op !== 'close') throw new Error('Closed')
+        if (body) latency = Math.round(performance.now() - at)
+        endpoints = [origin, ...endpoints.filter(other => other !== origin)]
+        return result
+      } catch (e) {
+        error = e
+        if (!safeRetry || closed || (e.status < 500 && e.status !== 404)) break
+      }
+    }
+    throw error || new Error('No gateway')
+  }
+  const rpc = (op, args = {}, retry = true) => request('/v1/session',
+    { ...args, op, host: session.host, token: session.token, id }, retry)
+  function schedule(delay) {
+    clearTimeout(timer)
+    if (closed) return
+    if (!delay && polling) nextPoll = true
+    timer = setTimeout(poll, delay)
+  }
+  function stopVideo() {
+    const pc = streaming
+    streaming = null
+    videoRate = undefined
+    pc?.close()
+    video.srcObject = null
+    video.hidden = true
+    image.hidden = !objectURL
+  }
+  async function unavailable(error) {
+    if (closed) return
+    failures++
+    const gone = error?.status === 410
+    const reason = gone ? tr('Session ended. A new tab cannot transfer live game state.', 'เซสชันสิ้นสุดแล้ว แท็บใหม่จะไม่ย้ายสถานะเกมที่กำลังเล่น')
+      : error?.reason || tr('Waiting for the same host…', 'กำลังรอเครื่องเดิม…')
+    status(gone || failures >= 3 ? 'Unreachable' : !session ? 'Offline' : 'Recovering', reason)
+    if (state === 'Unreachable') {
+      try {
+        const result = await request('/v1/hosts')
+        alternate = result.hosts.find(h => validHost(h.id) && h.id !== session?.host && h.sessions < h.capacity)
+        $('#alternative').hidden = !alternate || state !== 'Unreachable'
+      } catch {}
+    }
+    if (!gone && navigator.onLine) schedule(Math.min(30000, 1000 * 2 ** Math.min(5, failures - 1)))
+  }
+  async function poll() {
+    if (closed || joining || polling) return
+    if (!navigator.onLine) return status('Offline', tr('Waiting for network…', 'กำลังรอเครือข่าย…'))
+    if (!connected) return join()
+    const hidden = !visible()
+    const metadataOnly = hidden || !video.hidden
+    const at = performance.now()
+    if (!metadataOnly && at - lastSnapshot < 1000) return schedule(Math.ceil(1000 - (at - lastSnapshot)))
+    if (!metadataOnly) lastSnapshot = at
+    polling = true
+    nextPoll = false
+    try {
+      // Hidden tabs keep the session alive without requesting images. The
+      // game and its profile remain on the host through tab switches.
+      const result = await rpc('frame', {
+        ...(known ? { known } : {}), ...(metadataOnly ? { metadataOnly, suspend: hidden } : {})
+      })
+      if (result.data && !metadataOnly && visible()) {
+        const bytes = Uint8Array.from(atob(result.data), c => c.charCodeAt(0))
+        const next = URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' }))
+        const previous = objectURL
+        objectURL = image.src = next
+        if (previous) URL.revokeObjectURL(previous)
+        image.hidden = !video.hidden
+        known = result.hash
+      }
+      if (Number.isSafeInteger(result.seq)) seq = Math.max(seq, result.seq)
+      failures = 0
+      if (!navigator.onLine) return status('Offline', tr('Waiting for network…', 'กำลังรอเครือข่าย…'))
+      if (state !== 'Online') status('Online')
+      emit(result)
+      void sampleVideo(streaming)
+      const delay = hidden ? 20000 : !video.hidden ? 10000 : Math.max(0, 1000 - (performance.now() - at))
+      clearTimeout(timer)
+      if (!closed) timer = setTimeout(poll, nextPoll || hidden !== !visible() ? 0 : delay)
+    } catch (e) { await unavailable(e) }
+    finally { polling = false }
+  }
+  async function join() {
+    if (closed || joining) return
+    joining = true
+    try {
+      if (!endpoints.length) {
+        const config = await (await fetch('network.json', { credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(5000) })).json()
+        endpoints = [...new Set([config.gateway, config.backup].filter(gateway))]
+        if (!endpoints.length && config.sameOrigin === true && gateway(location.origin) && location.hostname !== 'wut-cloud.invalid') {
+          endpoints = [location.origin]
+        }
+        if (!endpoints.length) return status('Offline', tr('No gateway configured', 'ยังไม่มีเกตเวย์'))
+      }
+      if (!session) {
+        if (desktop) session = await desktop.readSession(id)
+        else try { session = JSON.parse(storage().getItem(storeKey)) } catch {}
+      }
+      if (session && (session.requested !== requested || !validHost(session.host) ||
+          (requested !== 'auto' && requested !== session.host) || typeof session.opened !== 'boolean' ||
+          !/^[0-9a-f]{64}$/.test(session.token))) return status('Invalid session')
+      let target, reached = false, busy = false
+      host = undefined
+      for (const origin of [...endpoints]) {
+        endpoints = [origin, ...endpoints.filter(other => other !== origin)]
+        try {
+          const directory = await request('/v1/hosts?auto=1', null, false)
+          if (!Array.isArray(directory?.hosts)) continue
+          reached = true
+          busy ||= directory.hosts.length > 0 && !directory.recommended
+          target = session?.host || (requested === 'auto' ? directory.recommended : requested)
+          host = directory.hosts.find(h => h.id === target && validHost(h.id))
+          if (host && host.status === 'Online') break
+          host = undefined
+        } catch {}
+      }
+      if (!host) {
+        const reason = !reached ? tr('Gateway unavailable', 'เชื่อมต่อเกตเวย์ไม่ได้')
+          : requested === 'auto' && !session ? (busy ? tr('All hosts are busy', 'เครื่องเต็มทั้งหมด') : tr('No hosts online', 'ไม่มีเครื่องออนไลน์'))
+          : tr('Selected host offline', 'เครื่องที่เลือกออฟไลน์')
+        throw Object.assign(new Error('No host'), { reason })
+      }
+      if (!session) {
+        const token = Array.from(crypto.getRandomValues(new Uint8Array(32)),
+          byte => byte.toString(16).padStart(2, '0')).join('')
+        session = { token, host: target, requested, opened: false, height: 360, fps: 1 }
+        await persist()
+      }
+      if (closed) return
+      $('#height').value = String(session.height)
+      $('#rate').value = String(session.fps)
+      if (!session.opened) {
+        const result = await rpc('open', { url, height: session.height, fps: 1 })
+        session.opened = true
+        persist()
+        emit(result)
+      }
+      connected = true
+      schedule(0)
+      if (session.fps > 1 && visible()) void quality()
+    } catch (e) { await unavailable(e) }
+    finally { joining = false }
+  }
+  function ordered(fn) {
+    const next = queue.then(async () => {
+      if (closed || !connected || state !== 'Online') return false
+      return fn()
+    })
+    queue = next.catch(() => {
+      if (!closed) {
+        // Reconcile the host's last acknowledged sequence before new input.
+        status('Recovering', tr('Checking input status…', 'กำลังตรวจสอบคำสั่ง…'))
+        schedule(0)
+      }
+      return false
+    })
+    return queue
+  }
+  let waiting, buffered = 0
+  function control(command) {
+    if (closed || !connected || state !== 'Online' || buffered >= 128) return Promise.resolve(false)
+    // Send control independently of snapshots. Fold movement while waiting
+    // for an ACK, but never merge clicks, key transitions or clipboard edits.
+    const move = command.op === 'game' && command.type === 'move'
+    const previous = waiting?.commands.at(-1)
+    if (move && previous?.op === 'game' && previous.type === 'move') {
+      waiting.commands[waiting.commands.length - 1] = command
+      return Promise.resolve(true)
+    }
+    const bytes = encoder.encode(JSON.stringify(command)).length + 1
+    if (bytes > 97000) return Promise.resolve(false)
+    if (!waiting || waiting.commands.length === 64 || waiting.bytes + bytes > 97000) {
+      const batch = waiting = { commands: [], bytes: 0 }
+      batch.done = ordered(async () => {
+        if (waiting === batch) waiting = undefined
+        const next = seq + 1
+        const response = await rpc('control', { seq: next, commands: batch.commands })
+        if (response.seq !== next || response.results?.length !== batch.commands.length) throw new Error('Missing ACK')
+        seq = Math.max(seq, next)
+        return response.results
+      }).finally(() => {
+        buffered -= batch.commands.length
+        if (waiting === batch) waiting = undefined
+      })
+    }
+    const index = waiting.commands.push(command) - 1
+    waiting.bytes += bytes
+    buffered++
+    return waiting.done.then(results => {
+      const answer = results?.[index]
+      if (answer?.focus && visible() && command.op === 'game' && ['tap','up'].includes(command.type)) keyboard(answer.focus)
+      return command.op === 'copy' ? answer?.text : answer?.ok === true
+    })
+  }
+  const keyboard = (kind = 'text') => {
+    if (!closed && visible()) window.WutKeyboard.open({ kind, send: control, live: () => !closed && visible() })
+  }
+  const action = (op, args) => {
+    waiting = undefined
+    return ordered(async () => {
+      const result = await rpc(op, args, false)
+      emit(result)
+      schedule(0)
+      return true
+    })
+  }
+  function close() {
+    if (closed) return
+    closed = true
+    clearTimeout(timer)
+    stopVideo()
+    if (objectURL) URL.revokeObjectURL(objectURL)
+    if (desktop) void desktop.saveSession(id, null).catch(() => {})
+    else try { storage().removeItem(storeKey) } catch {}
+    if (session) {
+      // The pane may be removed synchronously by the parent.
+      const body = JSON.stringify({ op: 'close', host: session.host, id, token: session.token })
+      for (const origin of endpoints) fetch(origin + '/v1/session', {
+        method: 'POST', keepalive: true, credentials: 'omit', redirect: 'error',
+        headers: { 'Content-Type': 'application/json' }, body
+      }).catch(() => {})
+    }
+  }
+  function visibilityChange() {
+    if (!visible()) window.WutKeyboard?.hide()
+    else if (connected && session.fps > 1 && !streaming && !applying) void quality()
+    if (connected) schedule(0)
+  }
+  function setVisible(value) {
+    if (typeof value !== 'boolean' || shown === value) return
+    shown = value
+    visibilityChange()
+  }
+  window.wutTab = { info, close, keyboard, visible: setVisible, reload: () => action('reload'), back: () => action('back'),
+    forward: () => action('forward'), navigate: value => https(value) && action('navigate', { url: https(value) }) }
+
+  async function quality() {
+    if (closed || applying || !connected) return
+    applying = true
+    $('#height').disabled = $('#rate').disabled = true
+    const height = Number($('#height').value), fps = Number($('#rate').value)
+    $('#notice').textContent = ''
+    stopVideo()
+    try {
+      await rpc('quality', { height, fps })
+      if (closed) return
+      if (fps !== 1) {
+        if (!host.rtc) throw new Error("Relay unavailable")
+        const pc = streaming = new RTCPeerConnection({ iceServers: [] })
+        pc.addTransceiver('video', { direction: 'recvonly' })
+        pc.ontrack = ({ track }) => {
+          if (streaming !== pc) return
+          video.srcObject = new MediaStream([track])
+          video.onplaying = () => {
+            if (streaming === pc) { video.hidden = false; image.hidden = true; emit(); schedule(0) }
+          }
+          video.play().catch(() => {})
+        }
+        await pc.setLocalDescription(await pc.createOffer())
+        if (pc.iceGatheringState !== 'complete') await new Promise(resolve => {
+          pc.onicegatheringstatechange = () => { if (pc.iceGatheringState === 'complete') resolve() }
+          setTimeout(resolve, 3000)
+        })
+        const { answer } = await rpc('rtc', { offer: pc.localDescription.toJSON() }, false)
+        if (answer?.type !== 'answer') throw new Error('No video')
+        await pc.setRemoteDescription(answer)
+        const fallback = () => {
+          if (streaming !== pc) return
+          stopVideo()
+          $('#rate').value = '1'
+          $('#notice').textContent = 'WebRTC disconnected · Snapshot 1 FPS'
+          session.fps = 1
+          persist()
+          rpc('quality', { height, fps: 1 }).catch(() => {})
+          schedule(0)
+        }
+        pc.onconnectionstatechange = () => {
+          if (pc.connectionState === 'failed') fallback()
+          if (pc.connectionState === 'disconnected') setTimeout(() => {
+            if (pc.connectionState === 'disconnected') fallback()
+          }, 8000)
+        }
+        setTimeout(() => { if (video.hidden) fallback() }, 12000)
+      }
+      Object.assign(session, { height, fps })
+    } catch {
+      if (closed) return
+      stopVideo()
+      $('#notice').textContent = 'Streaming unavailable · Snapshot 1 FPS'
+      $('#rate').value = '1'
+      session.fps = 1
+      await rpc('quality', { height: session.height, fps: 1 }).catch(() => {})
+      $('#height').value = String(session.height)
+    } finally {
+      applying = false
+      $('#height').disabled = $('#rate').disabled = false
+      persist()
+      schedule(0)
+    }
+  }
+  $('#height').onchange = $('#rate').onchange = quality
+  $('#retry').onclick = () => { failures = 0; schedule(0) }
+  $('#alternative').onclick = () => {
+    if (alternate) window.dispatchEvent(new CustomEvent('wut-alternative', { detail: { host: alternate.id, url } }))
+  }
+  $('#signal').onclick = async () => {
+    $('#details').hidden = !$('#details').hidden
+    $('#signal').setAttribute('aria-expanded', String(!$('#details').hidden))
+    if (!$('#details').hidden && host) {
+      void sampleVideo(streaming)
+      try {
+        const result = await request('/v1/hosts?id=' + host.id)
+        host = result.hosts.find(h => h.id === host.id) || host
+        emit()
+      } catch {}
+    }
+  }
+  image.onload = () => emit()
+  image.onerror = () => { known = undefined }
+  $('#keys').onclick = () => keyboard()
+  for (const media of [image, video]) {
+    let active, lastMove = 0
+    const point = (event, type) => {
+      const rect = media.getBoundingClientRect()
+      const ratio = (media.naturalWidth || media.videoWidth) / (media.naturalHeight || media.videoHeight)
+      const w = Math.min(rect.width, rect.height * ratio), h = w / ratio
+      if (!w || !h) return
+      const x = (event.clientX - rect.x - (rect.width - w) / 2) / w
+      const y = (event.clientY - rect.y - (rect.height - h) / 2) / h
+      if (type === 'down' && (x < 0 || x > 1 || y < 0 || y > 1)) return
+      const clamp = v => Math.max(0, Math.min(1, v))
+      void control({ op: 'game', type, x: clamp(x), y: clamp(y) })
+      return true
+    }
+    media.onpointerdown = e => {
+      if (active != null || !point(e, 'down')) return
+      stage.focus()
+      active = e.pointerId
+      media.setPointerCapture(active)
+    }
+    media.onpointermove = e => {
+      if (e.pointerId !== active || performance.now() - lastMove < 40) return
+      lastMove = performance.now()
+      point(e, 'move')
+    }
+    media.onpointerup = media.onpointercancel = e => {
+      if (e.pointerId === active) { point(e, 'up'); active = null }
+    }
+  }
+  stage.onkeydown = stage.onkeyup = e => {
+    if (e.target !== stage || e.ctrlKey || e.metaKey || e.altKey) return
+    if (/^(Arrow(Left|Right|Up|Down)|Key[A-Z]|Digit[0-9]|Space|Enter|Escape|ShiftLeft|Backspace)$/.test(e.code)) {
+      e.preventDefault()
+      if (!e.repeat) void control({ op: 'game', type: 'key', key: e.code, down: e.type === 'keydown' })
+    } else if (e.key.length === 1 && e.type === 'keydown') void control({ op: 'insert', text: e.key })
+  }
+  new IntersectionObserver(([entry]) => {
+    if (intersecting !== entry.isIntersecting) {
+      intersecting = entry.isIntersecting
+      visibilityChange()
+    }
+  }).observe(stage)
+  window.addEventListener('online', () => schedule(0))
+  window.addEventListener('offline', () => {
+    clearTimeout(timer)
+    status('Offline', tr('Waiting for network…', 'กำลังรอเครือข่าย…'))
+  })
+  document.addEventListener('visibilitychange', visibilityChange)
+  if (!url || (requested !== 'auto' && !validHost(requested)) ||
+      !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(id)) return status('Invalid tab')
+
+  void poll()
+})()

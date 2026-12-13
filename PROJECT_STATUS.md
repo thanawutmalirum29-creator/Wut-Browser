@@ -2,6 +2,12 @@
 
 อัปเดต: 13 ธันวาคม 2026 (Asia/Bangkok)
 
+## 0.1.7 ระหว่างตรวจรับ · Web Edition 0.3.2
+
+ทำงานบน `feature/unified-browser-0.1.7` ต่อจาก `0307f60` รวมประวัติ PR #16 ที่ `d48543a` แล้ว ดู [ผลตรวจและงานที่ยังเหลือ](docs/HANDOFF_0.1.7.md) และ [รายละเอียดการตรวจหลักฐาน](docs/CI_REUSE.md)
+
+Android 0.1.7 (8) ต่อจาก 0.1.6 (7) คงการตรวจลายเซ็นและการติดตั้งทับในขั้นตอนเผยแพร่ การ build แบบ debug ไม่ยืนยันการอัปเกรดแบบ production รุ่นนี้ยังไม่มี Gateway สาธารณะ ไม่มีผลยืนยันการเล่น Wolvesville และยังไม่เผยแพร่ 0.1.7
+
 ## Android และ Cloud 0.1.6 / Web 0.3.1
 
 เริ่มหลัง [v0.1.5](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.5) ผ่าน [การตรวจอัปเกรด](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49079910167) สถานะการติดตั้งและข้อจำกัดของรุ่นใหม่อยู่ใน [คู่มือ 0.1.6](cloud/UNIVERSAL.md) และ [ตารางความเข้ากันได้](cloud/COMPATIBILITY.md) ดู [ไฟล์รุ่นจริง](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.6) และ [เกณฑ์ตรวจรับ](docs/CI_CLOUD_PLAY.md) รุ่นนี้ตรวจ Cloud Play ระยะสั้น 1, 2, 4, 6 และ 8 จอ ไม่มีผลการทดสอบต่อเนื่อง 30, 60 หรือ 120 นาที

@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { isDeepStrictEqual } from 'node:util'
 import { providers } from './providers/index.mjs'
 import { Failure, requireValue } from './providers/http.mjs'
 import { admission, balances, budgetKeys, quote } from './cost.mjs'
@@ -32,7 +33,8 @@ export function validate(settings, registry = providers) {
 }
 
 export function fleet({ settings, journal, registry = providers, probe = runtime, now = Date.now,
-  credentials = a => JSON.parse(secret(a.credentialFile)) }) {
+  credentials = a => JSON.parse(secret(a.credentialFile)),
+  recoveryEvent = path => JSON.parse(secret(path)) }) {
   const locks = new Set()
   const state = journal.data
 
@@ -48,6 +50,23 @@ export function fleet({ settings, journal, registry = providers, probe = runtime
     return { budgets: balances(config, account, state, now()) }
   }
 
+  // Only a fresh, private owner-side incident can wake an interrupted machine.
+  // Lost player connections or a public directory outage are never machine signals.
+  function recovery(account, host, time) {
+    requireValue(host.automation === true && host.autoRecover === true && host.recoveryFile &&
+      host.allow?.includes('start'), 'denied')
+    const event = recoveryEvent(host.recoveryFile)
+    const detected = Date.parse(event.detectedAt)
+    requireValue(label(event.incident) && event.enabled === true && event.cause === 'provider-interruption' &&
+      event.provider === account.provider && event.owner === account.owner && event.account === account.id &&
+      same(event, host) && detected <= time && time - detected < 300000, 'incident')
+    const key = [account.provider, account.owner, host.region, host.id].join('/')
+    requireValue(!state.holds.some(h => h.key === key &&
+      (['stop', 'delete'].includes(h.action) && h.at >= detected ||
+       h.once?.startsWith('recovery/') && time - h.at < 3600000)), 'duplicate')
+    return 'recovery/' + event.incident
+  }
+
   async function command(config, account, adapter, machines, body, policy) {
     const { action, id, region } = body
     const creating = action === 'create'
@@ -55,6 +74,7 @@ export function fleet({ settings, journal, registry = providers, probe = runtime
     const machine = creating ? null : machines.find(m => same(m, body))
     requireValue(rule && adapter.capabilities.includes(action) && (creating
       ? rule.allowCreate === true : machine && permitted(account, machine).includes(action)), 'denied')
+    if (policy?.scheduledHost) requireValue(isDeepStrictEqual(policy.scheduledHost, rule), 'denied')
     if (!policy) {
       requireValue(body.confirm === [account.provider, account.owner, account.id, region, id, action].join('/'), 'confirm')
     }
@@ -88,16 +108,25 @@ export function fleet({ settings, journal, registry = providers, probe = runtime
     const previous = state.holds.filter(h => h.key === key)
     requireValue(!previous.some(h => h.pending || h.action === 'create' || time - h.at < 120000 ||
       (policy?.once && h.once === policy.once)), 'duplicate')
-    // No await between the final budget check and the durable reservation.
-    const amount = charged ? admission(config, account, state, cost, time) : null
-    const entry = { key, account: account.id, action, amount, scopes: budgetKeys(account),
-      at: time, pending: true, requestId: randomUUID(), once: policy?.once }
+    // Do not drain a running machine if its restart is already unaffordable.
     if (['stop', 'restart'].includes(action)) {
-      // An idle check alone is insufficient. Close admission atomically on the runtime.
-      // Stop does not spend. Restart rechecks its budget before sending a write.
+      if (charged) admission(config, account, state, cost, time)
       await probe(rule, policy?.minIdle ?? 0)
-      if (charged) admission(config, account, state, cost, now())
     }
+    // A provider listing, a quota request or a drain can outlive the owner's
+    // grant. Re-read the private configuration after the last network await.
+    // This covers scheduled, on-demand and manual writes as well as recovery.
+    const current = validate(settings(), registry)
+    const owner = current.accounts.find(a => a.id === account.id)
+    requireValue(isDeepStrictEqual(owner, account), 'denied')
+    const at = now()
+    if (policy?.recovery) {
+      requireValue(action === 'start' && ['stopped', 'TERMINATED', 'EXITED'].includes(machine.status) &&
+        recovery(owner, rule, at) === policy.once, 'denied')
+    }
+    const amount = charged ? admission(current, owner, state, cost, at) : null
+    const entry = { key, account: account.id, action, amount, scopes: budgetKeys(account),
+      at, pending: true, requestId: randomUUID(), once: policy?.once }
     state.holds.push(entry)
     journal.save()
     // An ambiguous timeout stays pending until reconciled by the operator. Never retry writes.
@@ -132,7 +161,7 @@ export function fleet({ settings, journal, registry = providers, probe = runtime
   }
 
   async function perform(body, policy) {
-    const config = validate(settings(), registry)
+    const config = validate(structuredClone(settings()), registry)
     const { action } = body
     if (action === 'accounts') return { accounts: config.accounts.map(identity) }
     const account = config.accounts.find(a => a.id === body.account && a.owner === body.owner && a.provider === body.provider)
@@ -171,7 +200,7 @@ export function fleet({ settings, journal, registry = providers, probe = runtime
   }
 
   async function tick() {
-    const config = validate(settings(), registry)
+    const config = validate(structuredClone(settings()), registry)
     const date = new Date(now()).toISOString()
     const utc = date.slice(11, 16)
     await Promise.allSettled(config.accounts.map(async account => {
@@ -184,12 +213,18 @@ export function fleet({ settings, journal, registry = providers, probe = runtime
         if (!machine) continue
         const allowed = action => machine.actions.includes(action)
         const idle = Number.isSafeInteger(host.idleMinutes) && host.idleMinutes > 0
-        const action = host.startUTC === utc && allowed('start') ? 'start'
+        const action = host.stopUTC !== utc && host.startUTC === utc && allowed('start') ? 'start'
           : allowed('stop') && (idle || host.stopUTC === utc) ? 'stop' : null
+        if (!action && allowed('start') && host.autoRecover === true && host.stopUTC !== utc) {
+          try {
+            const once = recovery(account, host, now())
+            await perform({ ...base, id: host.id, region: host.region, action: 'start' }, { once, recovery: true })
+          } catch { /* Missing permission, stale event or budget holds leave the machine stopped. */ }
+        }
         if (!action) continue
         const scheduled = action === 'start' || host.stopUTC === utc
         await perform({ ...base, id: host.id, region: host.region, action },
-          scheduled ? { once: date.slice(0, 10) + '/' + utc } : { minIdle: host.idleMinutes * 60 }).catch(() => {})
+          { scheduledHost: host, ...(scheduled ? { once: date.slice(0, 10) + '/' + utc } : { minIdle: host.idleMinutes * 60 }) }).catch(() => {})
       }
     }))
   }

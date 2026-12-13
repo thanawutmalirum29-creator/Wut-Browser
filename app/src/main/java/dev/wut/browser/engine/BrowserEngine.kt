@@ -3,6 +3,9 @@ package dev.wut.browser.engine
 import android.annotation.SuppressLint
 import android.app.Activity
 import dev.wut.browser.ui.WebsiteView
+import dev.wut.browser.ui.ReceiverView
+import dev.wut.browser.core.CloudTarget
+import org.json.JSONObject
 import android.app.AlertDialog
 import android.graphics.Bitmap
 import android.net.Uri
@@ -140,6 +143,11 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     var savingForExternal by mutableStateOf(false); private set
     var host: BrowserHost? = null
     val multiProfileSupported = supports(WebViewFeature.MULTI_PROFILE)
+    internal val cloudDirectory by lazy { CloudDirectory(activity.applicationContext) }
+    internal val cloudSupported get() = multiProfileSupported && supports(WebViewFeature.WEB_MESSAGE_LISTENER) &&
+        networkReady && settings.network.mode == NetworkMode.SYSTEM && cloudDirectory.origins.isNotEmpty()
+    private val cloudRestarts = mutableMapOf<String, Int>()
+    private val pendingCloudNavigation = mutableSetOf<String>()
     val muteSupported = supports(WebViewFeature.MUTE_AUDIO)
     val clearDataSupported = supports(WebViewFeature.DELETE_BROWSING_DATA)
     val webViewVersion: String = runCatching { WebViewCompat.getCurrentWebViewPackage(activity)?.let { "${it.packageName} ${it.versionName}" } }.getOrNull() ?: "Unavailable"
@@ -275,6 +283,11 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
 
     fun applyNetworkSettings(value: NetworkSettings, onComplete: (Boolean) -> Unit = {}): Boolean {
         if (!usable() || networkConfigurationPending) { onComplete(false); return false }
+        if (value.mode != NetworkMode.SYSTEM && views.values.any { it is ReceiverView }) {
+            message("Close cloud tabs before changing network mode. / ปิดแท็บคลาวด์ก่อนเปลี่ยนโหมดเครือข่าย")
+            onComplete(false)
+            return false
+        }
         NetworkPolicy.validate(value)?.let {
             message(WebViewNetworkController.validationMessage(it))
             onComplete(false)
@@ -335,18 +348,23 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         }
     }
 
-    /** null allocates an independent profile; a non-null ID is an explicit shared-session choice. */
-    fun addTab(url: String = WOLVESVILLE_URL, profileId: String? = null, isGame: Boolean? = null, select: Boolean = true): String {
-        if (!usable()) return ""
+    /** Explicit sharing is reserved for existing debug instrumentation positive controls. */
+    fun addTab(url: String = WOLVESVILLE_URL, profileId: String? = null, isGame: Boolean? = null,
+               select: Boolean = true, cloud: CloudTarget? = null): String {
+        if (!usable() || (profileId != null && (!BuildConfig.DEBUG || cloud != null))) return ""
+        if (cloud != null && !cloudSupported) {
+            message("Public cloud is unavailable. / คลาวด์สาธารณะยังไม่พร้อมใช้งาน")
+            return ""
+        }
         val safeUrl = normalizeUrl(url) ?: run { message("Only HTTPS website URLs are supported. / รองรับเฉพาะ URL เว็บไซต์ HTTPS"); return "" }
         val profile = if (profileId == null) {
             if (!multiProfileSupported) { independentProfileUnavailable(); return "" }
-            reserveProfile(nextSessionName(), lastUrl = safeUrl)
+            reserveProfile(nextSessionName(), lastUrl = safeUrl, cloud = cloud)
         } else {
             if (!canUseProfile(profileId)) return ""
-            profiles.first { it.id == profileId }
+            profiles.firstOrNull { it.id == profileId && it.cloud == null } ?: return ""
         }
-        val record = BrowserTab(url = safeUrl, title = Uri.parse(safeUrl).host ?: "New tab", profileId = profile.id)
+        val record = BrowserTab(cloud = cloud, url = safeUrl, title = Uri.parse(safeUrl).host ?: "New tab", profileId = profile.id)
             .let { if (isGame == null) it else it.copy(isGame = isGame) }
         addTabRecord(record, select)
         return record.id
@@ -363,26 +381,27 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     }
 
     /** Reserve metadata only. The provider first sees this ID after a tab mapping is durable. */
-    private fun reserveProfile(name: String, colorArgb: Long = 0xFF8576FF, lastUrl: String = WOLVESVILLE_URL): BrowserProfile {
+    private fun reserveProfile(name: String, colorArgb: Long = 0xFF8576FF, lastUrl: String = WOLVESVILLE_URL,
+                               cloud: CloudTarget? = null): BrowserProfile {
         var id: String
         do { id = "wut_" + UUID.randomUUID().toString().replace("-", "") }
         while (profiles.any { it.id == id } || id in profileOperationStates)
         return BrowserProfile(id, name.trim().take(160).ifEmpty { nextSessionName() }, colorArgb,
-            lastUrl = lastUrl, lastTitle = Uri.parse(lastUrl).host ?: "New tab").also(profiles::add)
+            lastUrl = lastUrl, lastTitle = Uri.parse(lastUrl).host ?: "New tab", cloud = cloud).also(profiles::add)
     }
 
     private fun nextSessionName(): String = if (settings.language == "th") "เซสชัน ${profiles.count { it.id != DEFAULT_PROFILE } + 1}"
         else "Session ${profiles.count { it.id != DEFAULT_PROFILE } + 1}"
 
-    /** The first/last-tab bootstrap is independent when supported; unsupported first use stays usable. */
+    /** Even the first/last-tab bootstrap must never substitute a shared Default profile. */
     private fun ensureTabRecord(): BrowserTab? {
         if (tabs.isNotEmpty()) return null
-        val profile = if (multiProfileSupported) reserveProfile(nextSessionName()) else profiles.first { it.id == DEFAULT_PROFILE }
+        val profile = reserveProfile(nextSessionName())
         val record = BrowserTab(profileId = profile.id)
         tabs.add(record)
         pendingTabIds = pendingTabIds + record.id
         rememberProfileLocation(record)
-        if (!multiProfileSupported) notice = "This WebView uses the shared Default session. Independent sessions require an updated WebView. / WebView นี้ใช้เซสชัน Default ร่วมกัน ต้องอัปเดต WebView เพื่อแยกเซสชัน"
+        if (!multiProfileSupported) independentProfileUnavailable()
         return record
     }
 
@@ -430,7 +449,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     }
 
     fun isPopup(id: String) = id in popupOpeners
-    fun signInStart(id: String) = tab(id)?.let { UrlPolicy.browserSignInStart(it.url) }
+    fun signInStart(id: String) = tab(id)?.takeIf { it.cloud == null }?.let { UrlPolicy.browserSignInStart(it.url) }
 
     /** No automatic allocation, permanent opt-out, or approval shared with a later request. */
     private fun requestCapacity(
@@ -563,7 +582,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
 
     private fun reclaimOrdinaryTab(id: String, reason: String): Boolean {
         val record = tab(id) ?: return false
-        if (id in visibleIds || record.state == TabLifecycle.Active || record.isGame || inPopupSession(id) || id !in views) return false
+        if (id in visibleIds || record.state == TabLifecycle.Active || record.isGame || record.cloud != null || inPopupSession(id) || id !in views) return false
         destroyView(id, saveState = true)
         update(id) { it.copy(state = TabLifecycle.Unloaded, progress = 0) }
         deferredTabs[id] = "$reason\nSelect Load to restore this tab. / เลือกโหลดเพื่อเปิดแท็บอีกครั้ง"
@@ -592,7 +611,8 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         pendingPopups.filterValues { it.openerId == id }.keys.toList().forEach { cancelPendingPopup(it, persist = false) }
         pendingPopups.remove(id)?.let(::rejectPopupTransport)
         forgetPendingTab(id)
-        destroyView(id, saveState = false)
+        destroyView(id, saveState = false, stopCloud = true)
+        cloudRestarts.remove(id)
         store.deleteWebViewState(id)
         deferredTabs.remove(id)
         policySuspendedIds.remove(id)
@@ -616,8 +636,8 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         val original = tab(id) ?: return null
         val url = normalizeUrl(original.url) ?: return null
         if (!multiProfileSupported) { independentProfileUnavailable(); return null }
-        val profile = reserveProfile(nextSessionName(), lastUrl = url)
-        val duplicate = BrowserTab(url = url, title = original.title, profileId = profile.id,
+        val profile = reserveProfile(nextSessionName(), lastUrl = url, cloud = original.cloud)
+        val duplicate = BrowserTab(url = url, title = original.title, profileId = profile.id, cloud = original.cloud,
             isGame = original.isGame, userTitle = original.userTitle)
         addTabRecord(duplicate, select = true)
         return duplicate.id
@@ -640,7 +660,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         }
         val profile = profiles.first { it.id == id }
         val url = normalizeUrl(profile.lastUrl) ?: return null
-        val record = BrowserTab(url = url, title = profile.lastTitle, profileId = id, userTitle = profile.lastUserTitle)
+        val record = BrowserTab(url = url, title = profile.lastTitle, profileId = id, userTitle = profile.lastUserTitle, cloud = profile.cloud)
         addTabRecord(record, select = true)
         return record.id
     }
@@ -668,7 +688,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     }
 
     fun suspendTab(id: String): Boolean {
-        if (!usable()) return false
+        if (!usable() || tab(id)?.cloud != null) return false
         if (id in visibleIds) { message("Visible tabs cannot be suspended. / พักแท็บที่กำลังแสดงไม่ได้"); return false }
         if (tab(id)?.keepAlive == true) { message("Turn off Keep alive before suspending this tab. / ปิดตัวเลือกคงการทำงานก่อนพักแท็บ"); return false }
         val view = views[id] ?: return false
@@ -682,7 +702,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     fun unloadTab(id: String, forced: Boolean = false): Boolean {
         if (!usable()) return false
         val record = tab(id) ?: return false
-        if (id in visibleIds || (!forced && (record.keepAlive || record.pinned || record.isGame))) return false
+        if (record.cloud != null || id in visibleIds || (!forced && (record.keepAlive || record.pinned || record.isGame))) return false
         destroyView(id, saveState = true)
         update(id) { it.copy(state = TabLifecycle.Unloaded, progress = 0) }
         deferredTabs[id] = "Memory released. Select Load to restore this tab. / คืนหน่วยความจำแล้ว เลือกโหลดเพื่อเปิดแท็บอีกครั้ง"
@@ -698,6 +718,10 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         val record = tab(id) ?: return
         if (record.profileId != DEFAULT_PROFILE && !multiProfileSupported) {
             message("This WebView does not support isolated profiles. Update Android System WebView. / กรุณาอัปเดต WebView เพื่อใช้โปรไฟล์แยก")
+            return
+        }
+        if (record.cloud != null && views.containsKey(id)) {
+            views[id]?.evaluateJavascript("window.wutTab?.reload()", null)
             return
         }
         if (views.containsKey(id)) {
@@ -735,7 +759,12 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             state = if (id in views && id in visibleIds && foreground) TabLifecycle.Active else if (id in views) TabLifecycle.Background else TabLifecycle.Unloaded) }
         if (id in pendingTabIds) { checkpointTab(id, requestLoad = true); return true }
         val existing = views[id]
-        if (existing != null) loadMainFrame(id, existing, url) else loadTab(id, userRequested = true)
+        when {
+            existing == null -> loadTab(id, userRequested = true)
+            existing is ReceiverView && record.progress != 100 -> pendingCloudNavigation.add(id)
+            existing is ReceiverView -> existing.evaluateJavascript("window.wutTab?.navigate(${JSONObject.quote(url)})", null)
+            else -> loadMainFrame(id, existing, url)
+        }
         persistSoon()
         return true
     }
@@ -747,6 +776,10 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         if (!usable() || !networkReady) return false
         if (id in pendingTabIds || tab(id)?.profileId in profileOperationStates) return false
         val view = views[id] ?: return false
+        if (view is ReceiverView) {
+            view.evaluateJavascript(if (offset < 0) "window.wutTab?.back()" else "window.wutTab?.forward()", null)
+            return true
+        }
         if (!view.canGoBackOrForward(offset)) return false
         val history = view.copyBackForwardList()
         beginMainFrameNavigation(id, history.getItemAtIndex(history.currentIndex + offset)?.url, mayBeFragment = true)
@@ -754,8 +787,11 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         return true
     }
     fun reload(id: String) { recoverTab(id) }
-    fun canGoBack(id: String) = isPopup(id) || views[id]?.canGoBack() == true
-    fun canGoForward(id: String) = views[id]?.canGoForward() == true
+    fun cloudKeyboard(id: String) {
+        if (id in visibleIds && foreground) (views[id] as? ReceiverView)?.evaluateJavascript("window.wutTab?.keyboard()", null)
+    }
+    fun canGoBack(id: String) = isPopup(id) || views[id] is ReceiverView || views[id]?.canGoBack() == true
+    fun canGoForward(id: String) = views[id] is ReceiverView || views[id]?.canGoForward() == true
 
     fun toggleMute(id: String): Boolean {
         if (!usable()) return false
@@ -774,7 +810,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         if (value.performanceMode != settings.performanceMode || value.customResidentCap != settings.customResidentCap)
             approvedResidents = 0
         settings = value.copy(network = settings.network)
-        views.forEach { (id, view) -> cookieManager(tab(id)?.profileId ?: DEFAULT_PROFILE).setAcceptThirdPartyCookies(view, value.thirdPartyCookies) }
+        views.forEach { (id, view) -> cookieManager(tab(id)?.profileId ?: DEFAULT_PROFILE).setAcceptThirdPartyCookies(view, view !is ReceiverView && value.thirdPartyCookies) }
         syncLifecycle()
         applyAdaptivePolicy(adaptiveState)
         persistSoon()
@@ -822,7 +858,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
 
     /** An explicit profile assignment is a new browsing context and therefore must reload. */
     fun assignProfile(id: String, profileId: String): Boolean {
-        if (!usable()) return false
+        if (!BuildConfig.DEBUG || !usable() || tab(id)?.cloud != null || profiles.any { it.id == profileId && it.cloud != null }) return false
         val original = tab(id) ?: return false
         if (original.profileId in profileOperationStates || ProfileClearCoordinator.isRunning(store.coordinationKey, original.profileId)) {
             message(profileBlockedMessage(original.profileId)); return false
@@ -860,7 +896,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             if (id in pendingPopups) cancelPendingPopup(id, persist = false)
             else {
                 forgetPendingTab(id)
-                destroyView(id, saveState = false)
+                destroyView(id, saveState = false, stopCloud = true)
                 store.deleteWebViewState(id)
                 update(id) { it.copy(state = TabLifecycle.Unloaded, progress = 0, error = null) }
                 deferredTabs[id] = "Profile clearing is pending. Loading is blocked until completion is saved. / รอการล้างข้อมูลโปรไฟล์และบันทึกผล จึงยังโหลดไม่ได้"
@@ -1067,10 +1103,14 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     fun onStart() {
         foreground = true
         syncLifecycle()
-        if (usable()) adaptiveManager.start()
+        if (usable()) {
+            adaptiveManager.start()
+            cloudRestarts.keys.toList().filter { it in visibleIds && it !in views }.forEach(::restartCloudTab)
+        }
     }
     fun onStop() {
         foreground = false
+        views.values.filterIsInstance<ReceiverView>().forEach { it.setPaneVisible(false) }
         respondToTabWarning(false)
         adaptiveManager.stop()
         if (!sessionReady) return
@@ -1078,7 +1118,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             val record = tab(id) ?: return@forEach
             if (record.state == TabLifecycle.Disconnected) return@forEach
             val leftActiveAt = if (record.state == TabLifecycle.Active) System.currentTimeMillis() else record.lastSelectedAt
-            if (id !in visibleIds && record.state != TabLifecycle.Active && !record.isGame && !inPopupSession(id) && !record.keepAlive && !record.pinned) {
+            if (id !in visibleIds && record.state != TabLifecycle.Active && !record.isGame && record.cloud == null && !inPopupSession(id) && !record.keepAlive && !record.pinned) {
                 view.onPause()
                 if (record.state != TabLifecycle.Suspended) policySuspendedIds.add(id)
                 update(id) { it.copy(state = TabLifecycle.Suspended, lastSelectedAt = leftActiveAt) }
@@ -1191,6 +1231,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             update(record.id) { it.copy(state = TabLifecycle.Disconnected, error = "Isolated profile unavailable; default profile was not substituted. / โปรไฟล์แยกไม่พร้อมใช้งาน") }
             return null
         }
+        if (record.cloud != null) return createCloudView(record)
         var created: WebView? = null
         return runCatching {
             val view = WebsiteView(activity)
@@ -1246,6 +1287,71 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             update(record.id) { tab -> tab.copy(state = TabLifecycle.Disconnected, error = "WebView could not start: ${it.javaClass.simpleName}") }
             null
         }
+    }
+
+    private fun createCloudView(record: BrowserTab): WebView? {
+        val id = record.id
+        // Never restore the cloud URL into a local browser if configuration/capability disappeared.
+        if (!cloudSupported || record.profileId == DEFAULT_PROFILE ||
+            profiles.none { it.id == record.profileId && it.cloud?.id == record.cloud?.id } ||
+            tabs.any { it.id != id && it.profileId == record.profileId }) {
+            update(id) { it.copy(state = TabLifecycle.Disconnected, error =
+                "Cloud tab unavailable. Check WebView, gateway and system route. / แท็บคลาวด์ไม่พร้อม โปรดตรวจ WebView เกตเวย์ และเครือข่ายระบบ") }
+            return null
+        }
+        var created: ReceiverView? = null
+        return runCatching {
+            val view = ReceiverView(activity)
+            created = view
+            WebViewCompat.setProfile(view, record.profileId)
+            views[id] = view
+            webViewCount = views.size
+            cookieManager(record.profileId).setAcceptThirdPartyCookies(view, false)
+            if (muteSupported) WebViewCompat.setAudioMuted(view, record.muted)
+            update(id) { it.copy(state = if (foreground && id in visibleIds) TabLifecycle.Active else TabLifecycle.Background,
+                progress = 0, error = null) }
+            CloudTabReceiver(activity, cloudDirectory.origins, location = { info ->
+                if (views[id] === view) {
+                    val current = tab(id)
+                    if (current != null) {
+                        val pending = id in pendingCloudNavigation
+                        if (info.online && pendingCloudNavigation.remove(id)) view.evaluateJavascript("window.wutTab?.navigate(${JSONObject.quote(current.url)})", null)
+                        val next = current.copy(url = if (pending) current.url else info.url ?: current.url,
+                            title = info.title ?: current.title, progress = if (info.online) 100 else 0,
+                            cloud = info.host?.let { current.cloud?.copy(name = it) } ?: current.cloud)
+                        if (current != next) { update(id) { next }; persistSoon() }
+                    }
+                }
+            }, alternative = { url, target ->
+                if (views[id] === view && foreground && id in visibleIds && id == selectedId) {
+                    addTab(url, cloud = target)
+                }
+            }, lost = { lost, detail ->
+                if (views[id] === lost) {
+                    client(id).onRenderProcessGone(lost, detail)
+                    cloudRestarts[id] = (cloudRestarts[id] ?: 0) + 1
+                    val delay = when (cloudRestarts[id]) { 1 -> 1000L; 2 -> 3000L; 3 -> 9000L; else -> null }
+                    if (delay != null) {
+                        update(id) { it.copy(error = "Recovering cloud tab… / กำลังกู้คืนแท็บคลาวด์…") }
+                        handler.postDelayed({ restartCloudTab(id) }, delay)
+                    }
+                }
+            }).load(view, record, settings.language == "th")
+            view.setPaneVisible(foreground && id in visibleIds)
+            handler.postDelayed({ if (views[id] === view) cloudRestarts.remove(id) }, 60_000)
+            view
+        }.getOrElse {
+            if (views[id] == null) runCatching { created?.destroy() }
+            destroyView(id, saveState = false)
+            update(id) { it.copy(state = TabLifecycle.Disconnected, error = "Cloud receiver unavailable / ตัวรับคลาวด์ไม่พร้อม") }
+            null
+        }
+    }
+
+    private fun restartCloudTab(id: String) {
+        if (!usable() || !foreground || !cloudSupported || id in views || id !in cloudRestarts ||
+            (cloudRestarts[id] ?: 0) > 3 || tab(id)?.cloud == null || tab(id)?.state != TabLifecycle.Disconnected) return
+        recoverTab(id)
     }
 
     private fun client(id: String) = object : WebViewClient() {
@@ -1492,11 +1598,12 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         views.forEach { (id, view) ->
             val record = tab(id) ?: return@forEach
             if (record.state == TabLifecycle.Disconnected) return@forEach
+            if (view is ReceiverView) view.setPaneVisible(foreground && id in visibleIds)
             if (foreground && id in visibleIds) {
                 if (record.state != TabLifecycle.Active) view.onResume()
                 policySuspendedIds.remove(id)
                 update(id) { it.copy(state = TabLifecycle.Active) }
-            } else if (((record.isGame || record.keepAlive || id in visibleIds) &&
+            } else if (((record.isGame || record.cloud != null || record.keepAlive || id in visibleIds) &&
                     (record.state != TabLifecycle.Suspended || id in policySuspendedIds)) ||
                 (foreground && record.state != TabLifecycle.Suspended)) {
                 if (record.state == TabLifecycle.Background) return@forEach
@@ -1528,7 +1635,8 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
 
     private fun applyAdaptiveDecision(state: AdaptivePerformanceState, instrumentation: Boolean) {
         if (state.pressure != PressureLevel.NORMAL && !instrumentation) approvedResidents = 0
-        val protectedIds = if (popupOpeners.isEmpty()) visibleIds else visibleIds + popupOpeners.keys + popupOpeners.values
+        val protectedIds = visibleIds + popupOpeners.keys + popupOpeners.values +
+            tabs.filter { it.cloud != null }.map { it.id }
         val decisions = ResourcePolicy.planAdaptive(tabs.toList(), protectedIds, settings, state,
             System.currentTimeMillis(), residentIds = views.keys.toSet(), resumableIds = policySuspendedIds.toSet(),
             approvedResidents = approvedResidents)
@@ -1702,7 +1810,8 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         restoringTabIds = restoringTabIds - id
     }
 
-    private fun destroyView(id: String, saveState: Boolean) {
+    private fun destroyView(id: String, saveState: Boolean, stopCloud: Boolean = false) {
+        pendingCloudNavigation.remove(id)
         val wasRestoring = id in restoringTabIds
         cancelRestore(id)
         policySuspendedIds.remove(id)
@@ -1711,6 +1820,12 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         if (customViewTabId == id) { customViewTabId = null; host?.onHideCustomView() }
         if (saveState && !wasRestoring) saveWebState(id, view)
         (view.parent as? ViewGroup)?.removeView(view)
+        if (view is ReceiverView && stopCloud) {
+            view.setOnTouchListener(null)
+            view.endSession()
+            webViewCount = views.size
+            return
+        }
         view.stopLoading()
         view.onPause()
         view.setOnTouchListener(null)
@@ -1720,7 +1835,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         webViewCount = views.size
     }
     private fun saveWebState(id: String, view: WebView) {
-        if (id in restoringTabIds) return
+        if (id in restoringTabIds || view is ReceiverView) return
         runCatching {
             val bundle = Bundle()
             if (view.saveState(bundle) != null) store.saveWebViewState(id, bundle)
@@ -1804,7 +1919,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     }
 
     private fun independentProfileUnavailable() = message(
-        "This WebView cannot create an independent session. Choose the shared Default profile explicitly or update Android System WebView. / WebView นี้แยกเซสชันไม่ได้ เลือกโปรไฟล์ Default แบบใช้ร่วมกันอย่างชัดเจนหรืออัปเดต Android System WebView")
+        "Update Android System WebView before creating isolated tabs. / อัปเดต Android System WebView ก่อนสร้างแท็บแยกโปรไฟล์")
 
     private fun canUseProfile(id: String): Boolean {
         if (id in profileOperationStates || ProfileClearCoordinator.isRunning(store.coordinationKey, id)) {

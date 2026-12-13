@@ -79,6 +79,26 @@ class SessionStoreDeviceTest {
         assertNull(restored.readWebViewState("test-tab"))
     }
 
+    @Test fun mixedCloudTabsKeepTheirOwnEncryptedProfileAndHostBindings() {
+        val target = CloudTarget("host-1", "Private fixture host")
+        val profiles = listOf(BrowserProfile()) + List(2) { BrowserProfile("cloud-$it", "Tab $it", cloud = target) }
+        val tabs = listOf(BrowserTab(url = TEST_URL)) + List(2) { BrowserTab(profileId = profiles[it + 1].id, cloud = target) }
+        val expected = BrowserSnapshot(tabs = tabs, profiles = profiles, selectedTabId = tabs.last().id)
+        val store = SessionStore(context)
+        store.save(expected)
+        assertTrue(store.awaitIdle())
+        assertEquals(expected, SessionStore(context).load())
+        assertFalse(sessionFile().readBytes().toString(Charsets.UTF_8).contains(target.name))
+
+        val wire = readAuthenticatedSnapshot()
+        wire.getJSONArray("tabs").getJSONObject(1).getJSONObject("cloud").put("id", "https://unexpected.invalid")
+        writeAuthenticatedSchemaFixture(wire)
+        val corrupt = sessionFile().readBytes()
+        assertTrue(store.load().tabs.isEmpty())
+        assertFalse("Never restore malformed cloud bindings locally", store.snapshotReadable)
+        assertArrayEquals(corrupt, sessionFile().readBytes())
+    }
+
     @Test fun corruptCiphertextIsPreservedAndCannotBeSilentlyOverwritten() {
         val original = SessionStore(context)
         original.save(BrowserSnapshot(tabs = listOf(BrowserTab(id = "old-tab", url = TEST_URL))))

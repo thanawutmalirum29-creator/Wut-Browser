@@ -9,7 +9,8 @@ import subprocess
 from pathlib import Path
 from xml.etree import ElementTree as ET
 from android_versions import BASELINE_SOURCE, BASELINE_CODE, BASELINE_VERSION, CODE, VERSION, NEXT_CODE, SEQUENCE, SHARDS
-from cloud_evidence import validate_cloud, workloads
+from cloud_evidence import stage_image, validate_cloud, workloads
+from desktop_evidence import stage_release, validate_cloud_host
 from profile_evidence import INDEPENDENT_CASES, OPERATION_CASES, validate_operations, validate_profiles, validate_popup, validate_profile_ui
 from gaming_evidence import validate_gaming, validate_adaptive
 
@@ -39,7 +40,7 @@ REGRESSION_CASES = {
     "NetworkDeviceTest": {"isolatedProfileStoresAndWebViewsSurviveBothRouteChanges"},
     "LocalizationDeviceTest": None, "ProfileLocalizationDeviceTest": None,
     "IndependentSessionDeviceTest": None, "ProfileOperationDeviceTest": None,
-    "GamingControlsDeviceTest": None, "CloudPlayerDeviceTest": None,
+    "GamingControlsDeviceTest": None, "CloudPlayerDeviceTest": None, "UnifiedCloudDeviceTest": None,
 }
 
 
@@ -77,6 +78,24 @@ def cases(path):
         found[key] = case.find("skipped") is None
     require(found, f"Empty JUnit evidence: {path}")
     return found
+
+
+def validate_units(directory, source_root):
+    """Require all Kotlin unit tests, including backtick names, across both modules."""
+    for component in ("app", "core"):
+        expected, actual = set(), set()
+        for path in (source_root / component / "src/test").rglob("*Test.kt"):
+            source = path.read_text(encoding="utf-8")
+            package = re.search(r"^package\s+([\w.]+)", source, re.M)
+            methods = re.findall(r"@Test\s+fun\s+(`[^`]+`|\w+)\s*\(", source)
+            require(package and methods and len(methods) == source.count("@Test"),
+                    f"Cannot inventory unit tests in {path}")
+            expected.update((f"{package[1]}.{path.stem}", name.strip("`")) for name in methods)
+        for report in (directory / component).rglob("TEST-*.xml"):
+            found = cases(report)
+            require(all(found.values()) and actual.isdisjoint(found), f"Skipped or repeated units in {report}")
+            actual.update(found)
+        require(expected and actual == expected, f"Unit evidence differs from {component} source")
 
 
 def marker_values(record, label):
@@ -351,13 +370,13 @@ def validate_evidence(evidence, source_sha, source_root):
 
 
 def require_endurance(channel, run):
-    """Only the explicitly designated 0.1.6 main push uses the short measurements."""
+    """Only the explicitly designated 0.1.7 main push uses the short measurements."""
     if channel == "preview":
         return True
-    require(channel == "stable" and (VERSION, CODE) == ("0.1.6", 7)
+    require(channel == "stable" and (VERSION, CODE) == ("0.1.7", 8)
             and run.get("event") == "push" and run.get("head_branch") == "main"
-            and (run.get("head_commit") or {}).get("message", "").startswith("[publish-stable-v0.1.6] "),
-            "Stable publication requires the designated v0.1.6/code 7 main push")
+            and (run.get("head_commit") or {}).get("message", "").startswith("[publish-stable-v0.1.7] "),
+            "Stable publication requires the designated v0.1.7/code 8 main push")
     return False
 
 
@@ -366,6 +385,7 @@ def main():
     parser.add_argument("--channel", choices=("preview", "stable"), default="preview")
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--source-sha", required=True)
+    parser.add_argument("--run-attempt", type=int)
     parser.add_argument("--download-dir", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
@@ -376,17 +396,20 @@ def main():
     checked_out = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True, cwd=source_root).strip()
     require(checked_out == args.source_sha, "Evidence verifier must run from the exact release source")
     run = api(f"actions/runs/{args.run_id}")
+    require(run["id"] == int(args.run_id) and (args.run_attempt is None or run["run_attempt"] == args.run_attempt),
+            "Run or attempt changed after the release trigger")
     require(run["event"] in ("push", "workflow_dispatch") and run["head_branch"] == "main", "Wrong main CI run")
     verify_run(run, "ci", args.source_sha, run["event"])
     endurance = require_endurance(args.channel, run)
-    evidence = Evidence(run)
+    evidence = main_evidence = Evidence(run)
     evidence.require_jobs(["evidence"])
     receipt = evidence.receipt(args.download_dir / "main")
     require(receipt["commit"] == args.source_sha and receipt["tree"] == git("rev-parse", "HEAD^{tree}")
             and receipt["workflow"] == "ci", "Wrong main receipt")
     tested = args.source_sha
     if receipt["mode"] == "reuse":
-        require(run["event"] == "push", "Only merged main pushes may reuse PR results")
+        require(run["event"] == "push" and receipt["before"] == git("rev-parse", "HEAD^1"),
+                "Only merged main pushes may reuse PR results")
         from merge_evidence import environment
         evidence, tested = verify_pr("ci", args.source_sha, receipt["tree"], receipt["before"],
                                      environment("ci"), args.download_dir / "pr")
@@ -394,7 +417,11 @@ def main():
     else:
         require(receipt["mode"] == "test", "No full test run")
     result = validate_run(evidence, tested, args.download_dir, endurance, args.channel)
-    result.update(source=args.source_sha, mainRunId=run["id"], decision=receipt)
+    if receipt["mode"] == "reuse":
+        require(receipt["artifacts"] == evidence.downloaded, "CI evidence changed after reuse")
+    result.update(source=args.source_sha, mainRunId=run["id"], mainRunAttempt=run["run_attempt"], decision=receipt)
+    result["desktop"] = stage_release(main_evidence, args.source_sha, args.output.parent)
+    result["container"] = stage_image(main_evidence, args.source_sha, args.output.parent)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result, indent=2))
@@ -403,15 +430,11 @@ def main():
 def validate_run(evidence, tested, root, endurance, channel):
     run, attempt, download = evidence.run, evidence.attempt, evidence.download
     source_root = Path.cwd()
-    required = ["build", "device-tests", "device-tests-api35-regression", "cloud-play", "verify-complete-evidence"]
+    required = ["build", "device-tests", "device-tests-api35-regression", "cloud-play", "cloud-host", "verify-complete-evidence"]
     required.extend(f"cloud-endurance-{m}" if m else f"cloud-smoke-{n}" for n, m in workloads(endurance))
     evidence.require_jobs(required, check_image=run["event"] == "pull_request")
     download("build-reports-and-debug-apk", root / "build")
-    for component in ("app", "core"):
-        reports = list((root / "build" / component).rglob("TEST-*.xml"))
-        require(reports, f"No unit reports for {component}")
-        for report in reports:
-            cases(report)
+    validate_units(root / "build", source_root)
     artifact = download("android-device-test-evidence", root / "canonical")
     roots = [path.parent for path in (root / "canonical").rglob("android-tests.json")]
     require(len(roots) == 1, "Full controlled-suite artifact is absent or ambiguous (migration-only is insufficient)")
@@ -425,6 +448,11 @@ def validate_run(evidence, tested, root, endurance, channel):
         name = f"cloud-streams-{count}-{minutes}"
         download(name, root / "cloud" / name)
     result["cloudPlay"] = validate_cloud(root / "cloud", tested, source_root, endurance)
+    evidence.require_steps("cloud-host", ["Public Gateway, owner recovery and impaired network",
+                                           "Verify relay-only video on loopback", "Build and restart the container host",
+                                           "Check Cloud Host evidence"])
+    download("cloud-host", root / "cloud-host")
+    result["cloudHost"] = validate_cloud_host(root / "cloud-host", tested)
     result["releaseChannel"] = channel
     result["cloudEndurance"] = "verified" if endurance else "not_run"
     download("ci-verification", root / "verified")
@@ -433,11 +461,12 @@ def validate_run(evidence, tested, root, endurance, channel):
     require(verification.get("source") == tested and verification.get("tree") == tree
             and verification.get("runId") == int(run['id']) and verification.get("attempt") == attempt
             and verification.get("cloudPlay") == result["cloudPlay"]
+            and verification.get("cloudHost") == result["cloudHost"]
             and verification.get("fullSuite") == result["fullSuite"]
             and verification.get("api35Regression") == result["api35Regression"]["summary"],
             "Release evidence differs from the independently verified CI run")
     result["tree"] = tree
-    result["artifacts"] = evidence.downloaded
+    result["artifacts"] = dict(evidence.downloaded)
     result["jobs"] = [{key: job.get(key) for key in ("name", "id", "run_attempt", "started_at", "completed_at", "conclusion")}
                       for job in evidence.jobs]
     result.update(status="verified", testedSource=tested, runId=run["id"], runUrl=run["html_url"],

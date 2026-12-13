@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
-import { readFile, readdir, writeFile, rm } from 'node:fs/promises';
+import { assets as receiver, networkFiles, withGateways } from './network.mjs';
+import { readFile, readdir, writeFile, rm, mkdir, copyFile } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { localRuntimeSnapshot } from './local-runtime-files.mjs';
@@ -8,7 +9,13 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const dist = join(root, 'dist');
 const base = process.env.WUT_WEB_BASE || '/';
 if (!/^\/(?:[A-Za-z0-9_-]+\/)*$/.test(base)) throw new Error('Invalid WUT_WEB_BASE.');
-const required = ['index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png',
+// Copy the reviewed receiver from Android assets. The worker never caches live network requests.
+await mkdir(join(dist, 'network'), { recursive: true });
+for (const file of networkFiles) await copyFile(new URL(file, receiver), join(dist, 'network', file));
+// Pages redirects standalone HTML filenames. Cache the byte-identical canonical directory entry.
+await copyFile(join(dist, 'network/unified.html'), join(dist, 'network/index.html'));
+const required = ['network/index.html', ...networkFiles.filter(file => !file.endsWith('.html')).map(file => 'network/' + file),
+  'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png',
   'icons/icon-512.png', 'icons/icon-maskable-512.png', 'lab/index.html', 'lab/style.css', 'lab/playground.js', 'diagnostics/index.html',
   'runtime/index.html', 'runtime/orbit-worker.js', 'runtime/orbit-core.wasm', 'runtime/orbit-core.json'];
 const localRuntime = localRuntimeSnapshot();
@@ -48,8 +55,8 @@ const marker = '/*__WUT_SHELL__*/ null';
 if (source.split(marker).length !== 2) throw new Error('Service worker build marker is ambiguous.');
 await writeFile(join(dist, 'sw.js'), source.replace(marker, JSON.stringify({ schema: 1, build, base, assets })));
 await rm(join(dist, 'sw-source.js'), { force: true });
-if (base !== '/') {
+{
   const headers = await readFile(join(root, 'public/_headers'), 'utf8');
-  await writeFile(join(dist, '_headers'), headers.replace(/^\/(sw\.js|index\.html|shell-manifest\.json|assets\/\*)$/gm, base + '$1'));
+  await writeFile(join(dist, '_headers'), withGateways(headers).replace(/^\/(sw\.js|index\.html|shell-manifest\.json|assets\/\*)$/gm, base + '$1'));
 }
 console.log(`Offline shell ${build}: ${assets.length} exact local assets; manual activation only.`);

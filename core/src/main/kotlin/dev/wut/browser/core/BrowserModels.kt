@@ -37,6 +37,7 @@ data class BrowserTab(
     val userTitle: String? = null,
     /** Popups share their opener's profile and do not replace its retained reopening address. */
     val openerTabId: String? = null,
+    val cloud: CloudTarget? = null,
 ) {
     val displayTitle: String get() = userTitle?.takeIf { it.isNotBlank() } ?: title
 }
@@ -48,6 +49,7 @@ data class BrowserProfile(
     val lastUrl: String = WOLVESVILLE_URL,
     val lastTitle: String = "Wolvesville",
     val lastUserTitle: String? = null,
+    val cloud: CloudTarget? = null,
 )
 
 enum class ProfileOperationKind { CLEAR, DELETE }

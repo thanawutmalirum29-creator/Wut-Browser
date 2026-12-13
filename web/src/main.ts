@@ -5,6 +5,8 @@ import './library/navigation.css';
 import './runtime-launcher.css';
 import { bindCloudPlay } from './cloud-play';
 import './app-shell.css';
+import { bindBrowserTabs, desktop, supportsLocal } from './browser-tabs';
+import './browser-tabs.css';
 import { initialProfile, observeProfiles, profileList, saveProfile, selectProfile } from './profiles';
 import { createLauncherStore, validateUrl } from './model';
 import { APP_VERSION, createPwaController } from './pwa';
@@ -61,28 +63,37 @@ const nav = (id: View, key: CopyKey, icon: string) => `<button class="nav-button
 
 $('#app').innerHTML = `<div class="shell" data-view="home">
   <aside class="rail" aria-label="Wut Browser">
-    <a class="brand" href="#home" data-home><img class="brand-mark" src="/icons/icon.svg" alt="" width="42" height="42"><span><strong>WUT</strong><small>BROWSER · WEB</small></span></a>
+    <a class="brand" href="#home" data-home><img class="brand-mark" src="/icons/icon.svg" alt="" width="42" height="42"><span><strong>WUT</strong><small>BROWSER · ${desktop ? 'DESKTOP' : 'WEB'}</small></span></a>
     <nav aria-label="Main navigation">${nav('home', 'home','M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z')}${nav('library', 'library','M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z')}${nav('localFiles', 'localFiles','M2.5 6a2 2 0 0 1 2-2H10l2 3h7.5a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2Z M3 10h18')}${nav('history', 'history','M3 5v5h5 M3.2 10a9 9 0 1 1 1 7 M12 7v5l3 2')}${nav('workspace', 'workspace','M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM12 3v18')}${nav('settings', 'settings','M3 7h8m4 0h6M3 17h5m4 0h9 M15 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M12 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0')}</nav>
     <div class="rail-bottom"><small><span class="local-dot"></span>${text('local')}</small>${text('localHint', 'p', 'class="hint"')}</div>
   </aside>
   <div class="main-wrap">
     <header class="topbar"><div class="app-title"><img class="brand-mark mobile-brand" src="/icons/icon.svg" alt="" width="32" height="32"><strong class="mobile-brand">Wut Browser</strong><div id="section-name">${esc(t('home'))}</div></div>
-      <div class="top-actions"><span class="version">${esc(APP_VERSION)} · ${text('edition')}</span><button class="icon" id="theme-toggle" aria-label="${esc(t('theme'))}">${glyph('M20 14a8.8 8.8 0 0 1-10-11A9 9 0 1 0 20 14Z')}</button><button class="icon" id="fullscreen" aria-label="${esc(t('fullscreen'))}">${glyph('M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5')}</button><button id="install-top" class="quiet" hidden>${text('install')}</button></div>
+      <div class="top-actions"><span class="version">${desktop ? '0.1.7 · Desktop' : esc(APP_VERSION) + ' · ' + text('edition')}</span><button class="icon" id="theme-toggle" aria-label="${esc(t('theme'))}">${glyph('M20 14a8.8 8.8 0 0 1-10-11A9 9 0 1 0 20 14Z')}</button><button class="icon" id="fullscreen" aria-label="${esc(t('fullscreen'))}">${glyph('M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5')}</button><button id="install-top" class="quiet" hidden>${text('install')}</button></div>
     </header>
     <div class="profiles" data-views="home library history workspace settings">
       <div id="profile-tabs" role="tablist"></div>
       <button id="new-profile" class="icon">${glyph('M12 5v14M5 12h14')}</button>
       <button id="edit-profile" class="icon quiet">${glyph('m15 5 4 4 M4 16 17 3a2 2 0 0 1 3 0l1 1a2 2 0 0 1 0 3L8 20l-5 1Z')}</button>
+      <label class="sr-only" for="compute-source" data-i18n="compute"></label>
+      <select id="compute-source">
+        <option value="local">Local</option>
+        <option value="auto">Auto Cloud</option>
+        ${option('external', 'externalTab')}
+      </select>
     </div>
     <div class="update-banner" id="update-banner" role="status" hidden>${text('updateReady')}<div class="row"><button class="primary" data-update>${text('updateNow')}</button><button class="quiet" id="update-later">${text('later')}</button></div></div>
     <main id="main" tabindex="-1">
       <div id="storage-warning" class="notice warning" role="alert" hidden><strong data-i18n="storageBlocked"></strong>${text('storageExplain', 'p')}<p id="storage-error" class="error"></p></div>
       <p id="offline-notice" class="notice warning" role="status" hidden data-i18n="offline"></p>
-      <section class="launch-pad" data-views="home">
+      <section class="launch-pad" data-views="home workspace">
         ${text('home','h1','class="sr-only"')}
         <form id="address-form">
           <label class="sr-only" for="address" data-i18n="address"></label>
           <div class="address-box"><span class="address-symbol">${glyph('M19 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M17 16l5 5')}</span>
+            <button class="tab-action icon quiet" type="button" data-page="back">${glyph('M20 12H4 M12 4l-8 8 8 8')}${text('tabBack','span','class="sr-only"')}</button>
+            <button class="tab-action icon quiet" type="button" data-page="forward">${glyph('M4 12H20 M12 4l8 8-8 8')}${text('tabForward','span','class="sr-only"')}</button>
+            <button class="tab-action icon quiet" type="button" data-page="reload">${glyph('M4 12a8 8 0 1 1 3 6 M4 4v8h8')}${text('tabReload','span','class="sr-only"')}</button>
             <input id="address" name="url" type="text" inputmode="url" autocomplete="url" spellcheck="false" maxlength="2048" placeholder="${esc(t('addressPlaceholder'))}">
             <kbd aria-hidden="true">/</kbd><button type="button" id="save-address" class="icon quiet">${glyph('M6 3h12v18l-6-4-6 4Z M12 7v6M9 10h6')}${text('save','span','class="sr-only"')}</button>
             <button type="submit" class="icon primary">${glyph('M5 12h14m-6-6 6 6-6 6')}${text('open','span','class="sr-only"')}</button>
@@ -98,10 +109,18 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
               <path d="m14 12 6 4-6 4Z" fill="currentColor"/>
             </svg>
             <span class="planet" aria-hidden="true"><i></i></span>
-            <span>${text('cloudTitle','strong')}${text('cloudMode','small')}</span>
+            <span>${text('cloudTitle','strong')}<small id="cloud-mode"></small></span>
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
           </summary>
           <div class="cloud-body">
+            <p id="cloud-status" role="status"></p>
+            ${text('cloudGuide','p')}
+            ${text('hostWarning','p','class="hint"')}
+            <div class="cloud-controls">
+              <button type="button" class="primary" id="use-auto">${text('useAuto')}</button>
+              <button type="button" class="quiet" id="show-legacy" aria-expanded="false" aria-controls="legacy-play">${text('legacyPlay')}</button>
+            </div>
+            <div hidden id="legacy-play">
             ${text('cloudIntro','p')}
             ${text('cloudHost','label','for="cloud-host"')}
             <div class="cloud-controls">
@@ -118,6 +137,7 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
             ${text('cloudStorageError','p','class="error" role="alert" id="cloud-storage-error" hidden')}
             ${text('cloudHelp','p','class="hint" id="cloud-help"')}
             ${text('cloudNeedsRtc','p','id="cloud-rtc" class="notice warning" hidden')}
+            </div>
           </div>
         </details>
         <button class="quick-tile" id="open-owned-runtime">
@@ -139,12 +159,24 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
         <div class="notice"><strong data-i18n="externalTitle"></strong>${text('externalBody', 'p')}</div>
       </section>
       <section data-views="history" hidden><div class="section-heading"><div>${text('history', 'h2')}${text('historyHint', 'p')}</div><button id="clear-history" class="quiet">${text('clearHistory')}</button></div><div class="panel"><ol id="history-list" class="history-list"></ol><p id="history-empty" class="empty" data-i18n="emptyHistory"></p></div></section>
-      <section id="workspace-view" data-views="workspace" hidden><div class="section-heading"><div>${text('workspace', 'h2')}${text('workspaceHint', 'p')}</div><div class="row"><button id="open-playground">${text('playground')}</button><button id="choose-pane" class="primary">${text('chooseSite')}</button></div></div><div id="pane-tabs" class="row" hidden></div><div class="workspace"><p id="workspace-empty" class="empty" data-i18n="workspaceEmpty"></p><div id="panes" class="panes"></div></div></section>
+      <section id="workspace-view" data-views="workspace" hidden><div class="section-heading"><div>${text('workspace', 'h2')}${text('workspaceHint', 'p')}</div><div id="pane-tabs" class="row" hidden></div>
+        <div class="tab-tools">
+          <button id="new-tab" class="icon primary">${glyph('M12 5v14M5 12h14')}${text('newTab','span','class="sr-only"')}</button>
+          <button id="choose-pane" class="icon">${glyph('M6 3h12v18l-6-4-6 4Z')}${text('chooseSite','span','class="sr-only"')}</button>
+          <button id="open-playground" class="icon">${glyph('M8 3h8M10 3v7L4 19a1 1 0 0 0 1 2h14a1 1 0 0 0 1-2l-6-9V3M7 15h10')}${text('playground','span','class="sr-only"')}</button>
+        </div>
+      </div><div class="workspace"><p id="workspace-empty" class="empty" data-i18n="workspaceEmpty"></p><div id="panes" class="panes"></div></div></section>
       <section data-views="settings" hidden>
         <div class="section-heading"><div>${text('settings', 'h2')}${text('settingsHint', 'p')}</div></div>
+        <div class="panel" id="desktop-settings" hidden>
+          <h3>Wut Desktop · 0.1.7</h3>
+          <label class="row"><input type="checkbox" id="share-host" role="switch">Cloud Host <output id="host-status"></output></label>
+          ${text('sharingHint', 'p', 'class="hint"')}
+          <div class="row"><button id="desktop-update">${text('checkUpdate')}</button><output id="desktop-result"></output></div>
+        </div>
         <div class="panel settings-grid"><div class="field"><label for="language" data-i18n="language"></label><select id="language"><option value="th">ไทย</option><option value="en">English</option></select></div><div class="field"><label for="theme" data-i18n="theme"></label><select id="theme">${option('system','system')}${option('dark','dark')}${option('light','light')}</select></div><div class="field"><label for="performance" data-i18n="performance"></label><select id="performance">${option('auto','auto')}${option('battery','batterySaver')}${option('balanced','balanced')}${option('performance','performanceMode')}</select><small>${text('effects')} · <strong id="metric-effects" role="status"></strong></small>${text('performanceHint','small')}</div><div class="field"><label data-i18n="savedLabel"></label><p id="saved-count"></p>${text('noExternalControl','small')}</div></div>
         <details class="panel fold">${text('capabilitiesTitle','summary')}<dl class="metrics"><div class="metric">${text('hardware','dt')}<dd id="metric-cores"></dd></div><div class="metric">${text('deviceMemory','dt')}<dd id="metric-memory"></dd></div><div class="metric">${text('visibility','dt')}<dd id="metric-visibility"></dd></div><div class="metric">${text('battery','dt')}<dd id="metric-battery"></dd></div></dl>${text('performanceLimit','p','class="hint"')}</details>
-        <div class="panel" id="install-panel"><div class="install-heading">${text('pwaTitle','h3')}<span class="install-version">${esc(APP_VERSION)} · ${text('edition')}</span></div><p id="install-context" role="status"></p><p id="install-reported" class="hint" hidden data-i18n="installReported"></p><p id="pwa-status" class="hint"></p><div class="row pwa-actions"><button id="install-settings" hidden>${text('install')}</button><button id="check-update">${text('checkUpdate')}</button><button data-update id="apply-update" hidden>${text('updateNow')}</button></div>${text('installUnknown','p','class="hint"')}<details id="apple-install-help"><summary data-i18n="appleInstallTitle"></summary><ol class="help-list"><li data-i18n="appleInstallOpen"></li><li data-i18n="appleInstallShare"></li><li data-i18n="appleInstallAdd"></li><li data-i18n="appleInstallWebApp"></li><li data-i18n="appleInstallLaunch"></li></ol>${text('appleInstallLimits','p','class="hint"')}<a href="https://support.apple.com/guide/iphone/iphea86e5236/ios" target="_blank" rel="noopener noreferrer" data-i18n="appleInstallSource"></a> · <a href="https://support.apple.com/guide/ipad/ipad8f1f7a29/ipados" target="_blank" rel="noopener noreferrer" data-i18n="appleInstallIpadSource"></a></details>${text('installGuide','p','class="hint"')}<p class="link-line"><button id="diagnostics-link" type="button" data-i18n="diagnostics"></button></p>${text('diagnosticsHint','p','class="hint"')}</div>
+        <div class="panel" id="install-panel"><div class="install-heading">${text('pwaTitle','h3')}<span class="install-version">${desktop ? '0.1.7 · Desktop' : esc(APP_VERSION) + ' · ' + text('edition')}</span></div><p id="install-context" role="status"></p><p id="install-reported" class="hint" hidden data-i18n="installReported"></p><p id="pwa-status" class="hint"></p><div class="row pwa-actions"><button id="install-settings" hidden>${text('install')}</button><button id="check-update">${text('checkUpdate')}</button><button data-update id="apply-update" hidden>${text('updateNow')}</button></div>${text('installUnknown','p','class="hint"')}<details id="apple-install-help"><summary data-i18n="appleInstallTitle"></summary><ol class="help-list"><li data-i18n="appleInstallOpen"></li><li data-i18n="appleInstallShare"></li><li data-i18n="appleInstallAdd"></li><li data-i18n="appleInstallWebApp"></li><li data-i18n="appleInstallLaunch"></li></ol>${text('appleInstallLimits','p','class="hint"')}<a href="https://support.apple.com/guide/iphone/iphea86e5236/ios" target="_blank" rel="noopener noreferrer" data-i18n="appleInstallSource"></a> · <a href="https://support.apple.com/guide/ipad/ipad8f1f7a29/ipados" target="_blank" rel="noopener noreferrer" data-i18n="appleInstallIpadSource"></a></details>${text('installGuide','p','class="hint"')}<p class="link-line"><button id="diagnostics-link" type="button" data-i18n="diagnostics"></button></p>${text('diagnosticsHint','p','class="hint"')}</div>
         <div class="panel">${text('sessionTitle','h3')}${text('sessionBody','p','class="hint"')}<p class="link-line"><a href="${REPO}/tree/feature/web-edition/extensions/firefox-containers" target="_blank" rel="noopener noreferrer" data-i18n="extension"></a></p><p class="link-line"><a id="session-lab-link" href="/session-lab/" target="_blank" rel="noopener noreferrer" data-i18n="sessionLab"></a></p>${text('sessionLabHint','p','class="hint"')}</div>
         <div class="panel backup-panel">${text('launcherBackup','h3')}<div class="row"><button id="export-data">${text('export')}</button><button id="import-data">${text('import')}</button><input id="import-file" type="file" accept="application/json,.json" hidden></div>${text('importHint','p','class="hint"')}</div>
         <details class="panel fold">${text('knownLimits','summary')}${text('limitsIntro','p','class="hint"')}<ul class="help-list"><li data-i18n="wolvesvilleLimit"></li><li data-i18n="mobileLimit"></li><li data-i18n="keyboard"></li></ul><div class="row"><a class="button" href="${REPO}/tree/feature/web-edition/web/docs" target="_blank" rel="noopener noreferrer" data-i18n="guide"></a><a class="button" href="${REPO}/releases" target="_blank" rel="noopener noreferrer" data-i18n="android"></a></div></details>
@@ -171,6 +203,14 @@ function toast(message: string): void {
 }
 
 const selectCloudProfile = bindCloudPlay($('#cloud-play'), activeId);
+const compute = $<HTMLSelectElement>('#compute-source');
+const tabs = bindBrowserTabs(compute, {
+  text: t, toast,
+  changed: () => renderPanes(),
+  alternative: (id, url, host) => {
+    if (panes.has(id)) requestPane(url, new URL(url).hostname, host);
+  },
+});
 
 function profileName(p: typeof profiles[number]): string {
   return p.name || t('mainProfile');
@@ -210,18 +250,25 @@ function renderProfiles(): void {
   list.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 
+function launcherSession(id: string) {
+  let session = sessions.get(id);
+  if (!session) {
+    const launcher = createLauncherStore(id, store.state.settings);
+    launcher.subscribe(() => { if (activeId === id) render(); });
+    session = { store: launcher, panes: new Map<string, HTMLElement>(), focusedPane: '' };
+    sessions.set(id, session);
+  }
+  return session;
+}
+
 function switchProfile(id: string): void {
   if (id === activeId || !profiles.some(p => p.id === id)) return;
   const previous = sessions.get(activeId)!;
   previous.focusedPane = focusedPane;
   panes.forEach(pane => { pane.hidden = true; });
-  let next = sessions.get(id);
-  if (!next) {
-    const launcher = createLauncherStore(id, store.state.settings);
-    launcher.subscribe(() => { if (activeId === id) render(); });
-    next = { store: launcher, panes: new Map(), focusedPane: '' };
-    sessions.set(id, next);
-  }
+  const next = launcherSession(id);
+  window.WutKeyboard.hide();
+  compute.value = supportsLocal ? 'local' : 'external';
   activeId = id;
   selectProfile(id);
   ({ store, panes, focusedPane } = next);
@@ -271,7 +318,9 @@ observeProfiles(() => {
 let paneSignature = '';
 function renderPanes(): void {
   const bar = $('#pane-tabs');
-  const next = JSON.stringify([activeId, [...panes.keys()], focusedPane, store.state.settings.lang]);
+  const next = JSON.stringify([activeId, [...panes].map(([id, pane]) => [id, pane.querySelector('strong')?.textContent]), focusedPane, store.state.settings.lang]);
+  tabs.layout();
+  syncAddress();
   if (paneSignature === next) return;
   paneSignature = next;
   bar.replaceChildren();
@@ -304,7 +353,11 @@ async function commit(action: () => Promise<unknown>, success?: CopyKey): Promis
 }
 
 function navigate(next: View): void {
-  if (next !== view) $('#main').scrollTop = 0;
+  if (next !== view) {
+    $('#main').scrollTop = 0;
+    if (view === 'workspace') $<HTMLInputElement>('#address').value = '';
+    window.WutKeyboard.hide();
+  }
   view = next;
   $('.shell').dataset.view = view;
   document.querySelectorAll<HTMLElement>('[data-views]').forEach(el => { el.hidden = !el.dataset.views!.split(' ').includes(view); });
@@ -413,12 +466,30 @@ function record(url: string, name: string, cardId?: string): void {
   void commit(() => store.recordLaunchAttempt({ cardId: cardId ?? null, name, url }));
 }
 
+function currentPane() {
+  if (view !== 'workspace') return;
+  return panes.get(focusedPane) ?? (panes.size === 1 ? [...panes.values()][0] : undefined);
+}
+
+function syncAddress() {
+  if (view !== 'workspace') return;
+  const pane = currentPane();
+  const address = $<HTMLInputElement>('#address');
+  if (document.activeElement !== address) address.value = pane?.dataset.url ?? '';
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-page]')) {
+    button.disabled = !pane || (button.dataset.page !== 'reload' && ['lab', 'embed'].includes(pane.dataset.kind!));
+  }
+}
+
 function openAddress(): void {
   const url = readAddress();
   if (!url) return;
-  // This is a user-gesture request, not evidence that a popup or remote page loaded.
-  window.open(url, '_blank', 'noopener,noreferrer');
-  record(url, new URL(url).hostname);
+  const pane = currentPane();
+  if (pane && pane.dataset.kind !== 'lab') {
+    if (pane.dataset.kind !== 'desktop' && !url.startsWith('https://')) { toast(t('embedHttps')); return; }
+    $('#address').blur();
+    tabs.command(pane, 'navigate', url);
+  } else requestPane(url, new URL(url).hostname);
 }
 
 function showDialog(title: string, content: string, action: (data: FormData) => void | Promise<void>, confirmLabel: string): void {
@@ -527,8 +598,15 @@ function applyPresentation(): void {
   const fullscreen = $<HTMLButtonElement>('#fullscreen');
   fullscreen.disabled = !document.fullscreenEnabled;
   fullscreen.title = t(document.fullscreenEnabled ? 'fullscreen' : 'fullscreenUnavailable');
+  tabs.showStatus();
+  $('#new-tab').title = t('newTab');
+  $('#open-playground').title = t('playground');
+  $('#choose-pane').title = t('chooseSite');
+  compute.querySelector<HTMLOptionElement>('[value=local]')!.text = desktop ? 'Local' : t('localEmbed');
   panes.forEach(pane => {
-    pane.querySelector<HTMLElement>('[data-pane-note]')!.textContent = t(pane.dataset.owned === 'true' ? 'embedOwn' : 'embedUnknown');
+    const note = pane.querySelector<HTMLElement>('[data-pane-note]')!;
+    if (pane.dataset.kind === 'lab') note.textContent = t('embedOwn');
+    if (pane.dataset.kind === 'embed') note.textContent = t('embedUnknown');
     pane.querySelector<HTMLElement>('[data-close-pane]')!.setAttribute('aria-label', t('closePane'));
   });
 }
@@ -555,6 +633,7 @@ async function readBattery(): Promise<void> {
 }
 
 function renderPwa(): void {
+  if (desktop) return;
   const s = pwa.state;
   $('#install-top').hidden = !s.installAvailable || s.context.runningAsApp || s.installationReported;
   $('#install-settings').hidden = !s.installAvailable || s.context.runningAsApp || s.installationReported;
@@ -577,37 +656,67 @@ function render(): void {
   $('#workspace-empty').hidden = panes.size > 0;
 }
 
-function requestPane(url: string, name: string, owned = false): void {
-  if (owned) { addPane(url,name,true); return; }
-  // Production CSP permits only HTTPS third-party frames. Do not offer an action
-  // that is guaranteed to be blocked, even when the launcher is served on loopback.
-  if (new URL(url).origin !== location.origin && new URL(url).protocol !== 'https:') { toast(t('embedHttps')); return; }
-  confirmAction(t('embedTitle'),t('embedBody'), () => addPane(url,name,false), t('embedConfirm'));
+function requestPane(url: string, name: string, target = compute.value, cardId?: string): void {
+  if (target === 'external') {
+    window.open(url, '_blank', 'noopener,noreferrer');
+    record(url, name, cardId);
+    return;
+  }
+  if (target === 'local' && !supportsLocal) { toast(t('tabUnavailable')); return; }
+  if (target !== 'lab' && !(target === 'local' && desktop) && !url.startsWith('https://')) {
+    toast(t('embedHttps')); return;
+  }
+  addPane(url, name, target);
 }
 
-function addPane(url: string, name: string, owned: boolean): void {
-  const id = crypto.randomUUID();
+function addPane(url: string, name: string, target: string, restored?: { id: string; launcherId: string }): void {
+  const id = restored?.id ?? crypto.randomUUID();
+  const group = restored?.launcherId ?? activeId;
+  if (!profiles.some(p => p.id === group)) return;
+  const session = launcherSession(group);
+  if (session.panes.has(id)) return;
   const pane = document.createElement('article');
-  pane.className = 'pane'; pane.dataset.owned = String(owned);
-  pane.innerHTML = `<div class="pane-head"><div class="pane-label"><strong>${esc(name)}</strong><small title="${esc(url)}">${esc(url)}</small></div><a class="button icon" href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-pane-url="${esc(url)}" aria-label="${esc(t('open'))}" title="${esc(t('open'))}">${glyph('M6 18 18 6H8m10 0v10')}</a><button class="icon" data-close-pane="${id}" aria-label="${esc(t('closePane'))}">${glyph('M6 6l12 12M18 6 6 18')}</button></div><p class="pane-note" data-pane-note>${esc(t(owned?'embedOwn':'embedUnknown'))}</p>`;
-  const frame = document.createElement('iframe');
-  frame.title = name;
-  frame.referrerPolicy = 'no-referrer';
-  frame.sandbox.add('allow-scripts','allow-same-origin','allow-forms','allow-popups','allow-popups-to-escape-sandbox','allow-downloads','allow-modals');
-  frame.allow = 'fullscreen; autoplay';
-  frame.src = url;
-  pane.querySelector('.pane-head')!.after(frame);
-  $('#panes').append(pane); panes.set(id,pane);
-  if (panes.size > 2 || focusedPane) focusedPane = id;
-  // Never replace these iframe nodes during card/settings/history renders.
-  navigate('workspace');
+  pane.className = 'pane';
+  pane.hidden = group !== activeId;
+  const source = target === 'local' || target === 'lab' ? 'Local' :
+    [...compute.options].find(o => o.value === target)?.dataset.device || 'Cloud';
+  const key = desktop && target === 'local';
+  pane.innerHTML = `<div class="pane-head"><div class="pane-label">
+    <strong>${esc(source)} · ${esc(name)}</strong><small title="${esc(url)}">${esc(url)}</small></div>
+    ${key ? '<button class="icon" data-keys aria-label="Wut keyboard">⌨</button>' : ''}
+    ${target === 'local' && !desktop ? `<a class="button icon" href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-pane-url="${esc(url)}" aria-label="${esc(t('externalTab'))}">${glyph('M6 18 18 6H8m10 0v10')}</a>` : ''}
+    <button class="icon" data-close-pane="${id}" aria-label="${esc(t('closePane'))}">${glyph('M6 6l12 12M18 6 6 18')}</button>
+    </div><p class="pane-note" data-pane-note></p>`;
+  pane.querySelector('[data-keys]')?.addEventListener('click', () => tabs.command(pane, 'keyboard'));
+  tabs.attach(pane, id, group, url, target, !!restored);
+  $('#panes').append(pane);
+  session.panes.set(id, pane);
+  if (group === activeId && (panes.size > 2 || focusedPane)) focusedPane = id;
+  if (!restored) {
+    $<HTMLInputElement>('#address').blur();
+    navigate('workspace');
+  }
+}
+
+async function restoreTabs() {
+  for (const item of await tabs.saved()) addPane(item.url, new URL(item.url).hostname, item.target, item);
+  if (desktop) {
+    try {
+      for (const tab of await desktop.load()) {
+        addPane(validateUrl(tab.url), tab.title || new URL(tab.url).hostname, 'local', tab);
+        tabs.nativeState(tab);
+      }
+    } catch { toast(t('tabUnavailable')); }
+  }
+  if (desktop && panes.size && view === 'home' && !$<HTMLInputElement>('#address').value) navigate('workspace');
+  else render();
 }
 
 function choosePane(): void {
   const cards = orderedCards();
   showDialog(t('chooseSite'), `<div class="field"><label for="pane-site">${esc(t('savedLabel'))}</label><select name="card" id="pane-site" required>${cards.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></div>`, data => {
     const card = store.state.cards.find(c=>c.id===data.get('card'));
-    if(card) requestPane(card.url,card.name);
+    if(card) requestPane(card.url,card.name,compute.value,card.id);
   },t('embed'));
 }
 
@@ -645,12 +754,12 @@ document.addEventListener('click', event => {
   if(button.dataset.filter) { filter=button.dataset.filter as typeof filter; renderCards(); return; }
   if(button.hasAttribute('data-cancel')) { $<HTMLDialogElement>('#dialog').close(); return; }
   if(button.hasAttribute('data-update')) { requestUpdate(); return; }
-  if(button.dataset.launch) { const c=store.state.cards.find(c=>c.id===button.dataset.launch); if(c) record(c.url,c.name,c.id); return; }
-  if(button.dataset.historyUrl) { record(button.dataset.historyUrl,button.dataset.historyName||new URL(button.dataset.historyUrl).hostname); return; }
+  if(button.dataset.launch) { const c=store.state.cards.find(c=>c.id===button.dataset.launch); if(c) { event.preventDefault(); requestPane(c.url,c.name,compute.value,c.id); } return; }
+  if(button.dataset.historyUrl) { event.preventDefault(); requestPane(button.dataset.historyUrl,button.dataset.historyName||new URL(button.dataset.historyUrl).hostname); return; }
   if(button.dataset.paneUrl) { record(button.dataset.paneUrl,new URL(button.dataset.paneUrl).hostname); return; }
   if(button.dataset.closePane) {
     const id=button.dataset.closePane;
-    confirmAction(t('closePane'),t('closePaneBody'),()=>{panes.get(id)?.remove(); panes.delete(id); if (focusedPane === id) focusedPane = [...panes.keys()].at(-1) ?? ''; render();},t('closePane')); return;
+    confirmAction(t('closePane'),t('closePaneBody'),()=>{const pane = panes.get(id); if (!pane) return; tabs.command(pane, 'close'); pane.remove(); panes.delete(id); if (focusedPane === id) focusedPane = [...panes.keys()].at(-1) ?? ''; render();},t('closePane')); return;
   }
   const c=store.state.cards.find(c=>c.id===button.dataset.cardId);
   if(!c) return;
@@ -668,6 +777,21 @@ $('#cards').addEventListener('dragstart', event => { const e=event as DragEvent;
 $('#cards').addEventListener('dragover', event => { if(dragId) event.preventDefault(); });
 $('#cards').addEventListener('drop', event => { event.preventDefault();const target=(event.target as Element).closest<HTMLElement>('.card')?.dataset.cardId; if(dragId&&target&&dragId!==target) void commit(()=>reorderTo(dragId!,target));dragId=null; });
 $('#cards').addEventListener('dragend',()=>{dragId=null;document.querySelectorAll('.dragging').forEach(e=>e.classList.remove('dragging'));});
+$('#show-legacy').addEventListener('click', () => {
+  const section = $('#legacy-play');
+  section.hidden = !section.hidden;
+  $('#show-legacy').setAttribute('aria-expanded', String(!section.hidden));
+});
+$('#use-auto').addEventListener('click', () => {
+  compute.value = 'auto';
+  compute.dispatchEvent(new Event('change'));
+  $<HTMLDetailsElement>('#cloud-play').open = false;
+  compute.focus();
+});
+$('#new-tab').addEventListener('click', () => { navigate('home'); $('#address').focus(); });
+for (const button of document.querySelectorAll<HTMLElement>('[data-page]')) {
+  button.onclick = () => { const pane = currentPane(); if (pane) tabs.command(pane, button.dataset.page as 'back' | 'forward' | 'reload'); };
+}
 $('#address-form').addEventListener('submit',event=>{event.preventDefault();openAddress();});
 $('#save-address').addEventListener('click',()=>{const url=readAddress();if(url)editCard(undefined,url);});
 $('#add-site').addEventListener('click',()=>editCard());
@@ -681,7 +805,7 @@ $('#performance').addEventListener('change',event=>{
   shown=mode==='battery'?8:mode==='performance'?48:mode==='auto'&&reducedEffects()?16:24;
   void commit(()=>store.updateSettings({performance:mode}));
 });
-$('#open-playground').addEventListener('click',()=>requestPane(new URL(`/lab/?pane=${panes.size+1}`,location.origin).href,'Wut Playground',true));
+$('#open-playground').addEventListener('click',()=>requestPane(new URL(`/lab/?pane=${panes.size+1}`,location.origin).href,'Wut Playground','lab'));
 $('#open-owned-runtime').addEventListener('click',()=>navigate('runtime'));
 $('#lab-info').addEventListener('click', () => $<HTMLDialogElement>('#lab-help').showModal());
 $('#open-local-runtime-lab').addEventListener('click',()=>navigate('runtimeLab'));
@@ -733,3 +857,4 @@ pwa.subscribe(renderPwa);
 void primaryStore.ready.then(()=>{if(store!==primaryStore)return;shown=store.state.settings.performance==='battery'?8:store.state.settings.performance==='performance'?48:reducedEffects()?16:24;render();});
 void pwa.ready.then(renderPwa).catch(()=>renderPwa());
 render();
+void restoreTabs();
