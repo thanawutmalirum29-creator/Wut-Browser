@@ -8,6 +8,12 @@ if (th) {
   for (const element of document.querySelectorAll('[data-th]')) element.textContent = element.dataset.th
 }
 const sessions = new Set()
+const order = []
+const held = new Map()
+let expanded = false
+let preset = 'auto'
+let pendingSession
+let disposed = false
 let active
 let account
 let sequence = 0
@@ -20,9 +26,10 @@ function button(text, action) {
   return element
 }
 function serverOrigin(value) {
+  if (!/^https:\/\/[^\s\p{Cc}\p{Cf}@\\/?#%]+\/?$/iu.test(value)) throw new Error('origin')
   const url = new URL(value)
   if (url.protocol !== 'https:' || url.username || url.password || url.pathname !== '/' ||
-      url.search || url.hash || url.origin === location.origin) throw new Error('origin')
+      url.search || url.hash || url.hostname === 'wut-cloud.invalid' || url.port === '0') throw new Error('origin')
   return url.origin
 }
 function showServers(entries) {
@@ -44,11 +51,33 @@ function remember(entries) {
   showServers(servers)
   try { localStorage.setItem('wut.hosts', JSON.stringify(servers)) } catch { /* Optional. */ }
 }
-if (embedded) {
-  $('servers').hidden = false
-  $('host').required = true
+function selectServer(remote) {
+  $('servers').hidden = !remote
+  $('host').required = remote
+  $('host').disabled = !remote
+  $('key').value = ''
+  $('remote').setAttribute('aria-expanded', String(remote))
+  $('remote').textContent = remote ? t('Use this server', 'ใช้เซิร์ฟเวอร์นี้') : t('Use another server', 'ใช้เซิร์ฟเวอร์อื่น')
+}
+$('remote').hidden = embedded
+$('remote').onclick = () => selectServer($('servers').hidden)
+$('usePin').onchange = () => {
+  const pin = $('usePin').checked
+  const field = $('key')
+  field.value = ''
+  field.inputMode = pin ? 'numeric' : 'text'
+  field.maxLength = pin ? 6 : 128
+  field.pattern = pin ? '[0-9]{6}' : '.{32,128}'
+  field.focus()
+}
+selectServer(embedded)
+{
   $('host').oninput = () => { $('key').value = '' }
-  try { remember(JSON.parse(localStorage.getItem('wut.hosts') || '[]').map(serverOrigin)) } catch { /* Start empty. */ }
+  try {
+    servers = JSON.parse(localStorage.getItem('wut.hosts') || '[]').map(serverOrigin)
+    showServers(servers)
+    if (embedded && servers.length) $('host').value = servers[0]
+  } catch { servers = [] }
 }
 
 async function post(origin, path, key, body = {}, keepalive = false) {
@@ -57,7 +86,7 @@ async function post(origin, path, key, body = {}, keepalive = false) {
   try {
     const response = await fetch(origin + '/api/' + path, {
       method: 'POST', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer',
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
+      headers: { 'Content-Type': 'application/json', ...(key ? { Authorization: 'Bearer ' + key } : {}) },
       body: JSON.stringify(body), signal: controller.signal, keepalive
     })
     if (!response.ok) throw new Error(String(response.status))
@@ -66,7 +95,9 @@ async function post(origin, path, key, body = {}, keepalive = false) {
 }
 function explain(error) {
   if (error.message === 'origin') return t('Enter an HTTPS origin without a path.', 'ใส่ที่อยู่ HTTPS โดยไม่ระบุเส้นทาง')
-  if (error.message === '401') return t('Check the access key for this server.', 'กรุณาตรวจคีย์สำหรับเซิร์ฟเวอร์นี้')
+  if (error.message === '401') return t('Check the key or PIN, or pair again.', 'ตรวจคีย์หรือ PIN หรือจับคู่อีกครั้ง')
+  if (error.message === '403') return t('Pairing or access from this player is disabled.', 'เซิร์ฟเวอร์ไม่อนุญาตการจับคู่หรือการเข้าถึงจากตัวเล่นนี้')
+  if (error.message === '429') return t('Too many PIN attempts. Try later or use the server key.', 'ลอง PIN บ่อยเกินไป กรุณารอหรือใช้คีย์เซิร์ฟเวอร์')
   if (error.message === '503') return t('The host could not start this game.', 'เซิร์ฟเวอร์เริ่มเกมนี้ไม่ได้')
   if (error.message === 'rtc') return t('Update WebView or use a browser with WebRTC.', 'อัปเดต WebView หรือใช้เบราว์เซอร์ที่รองรับ WebRTC')
   return t('Could not connect. Check HTTPS, the server and the WebRTC route.', 'เชื่อมต่อไม่ได้ ตรวจ HTTPS เซิร์ฟเวอร์และเส้นทาง WebRTC')
@@ -74,23 +105,28 @@ function explain(error) {
 function busy(value, message = '') {
   connecting = value
   $('status').textContent = message
-  for (const control of document.querySelectorAll('section button, section input')) control.disabled = value
+  for (const control of document.querySelectorAll('section button, section input, #tabs button')) control.disabled = value
+  if (!value) $('host').disabled = $('servers').hidden
 }
 $('login').onsubmit = async event => {
   event.preventDefault()
   if (connecting) return
   busy(true, t('Checking server…', 'กำลังตรวจเซิร์ฟเวอร์…'))
-  const key = $('key').value.trim()
+  let key = $('key').value.trim()
   $('key').value = ''
   try {
     if (!window.RTCPeerConnection || !window.isSecureContext) throw new Error('rtc')
-    const origin = embedded ? serverOrigin($('host').value.trim()) : location.origin
+    const origin = !$('servers').hidden ? serverOrigin($('host').value.trim()) : location.origin
+    if ($('usePin').checked) {
+      if (!/^[0-9]{6}$/.test(key)) throw new Error('401')
+      key = (await post(origin, 'pair', null, { pin: key })).token
+    }
     if (!/^[\w-]{32,128}$/.test(key)) throw new Error('401')
     const { games } = await post(origin, 'config', key)
     const items = games.map(game => button(game.title, () => start(game)))
     $('games').replaceChildren(...items)
     account = { origin, key }
-    if (embedded) remember([origin, ...servers])
+    if (origin !== location.origin) remember([origin, ...servers])
     $('serverName').textContent = origin
     $('login').hidden = true
     $('catalog').hidden = false
@@ -106,206 +142,499 @@ $('change').onclick = () => {
   busy(false)
 }
 
-function refresh(session) {
-  if (active !== session) return
-  $('stats').textContent = [
-    session.size, session.fps + ' FPS', 'ACK ' + session.ack + ' ms',
-    t('Dropped ', 'เฟรมตก ') + session.dropped, 'PSS ' + session.ram + ' MiB'
-  ].join(' · ')
-  $('sound').hidden = !session.audio
-  $('sound').textContent = session.video.muted ? t('Sound on', 'เปิดเสียง') : t('Mute', 'ปิดเสียง')
+function quality(s) {
+  if (s.channel?.readyState !== 'open' || !s.sessionId) return
+  const target = targetQuality(s, active === s, document.hidden || !active || s.tile.hidden)
+  const encoded = JSON.stringify(target)
+  if (encoded === s.requested || s.channel.bufferedAmount > 8192) return
+  s.channel.send(encoded)
+  s.requested = encoded
 }
-async function sample(session) {
-  const stats = await session.pc.getStats()
-  for (const item of stats.values()) {
-    if (item.type !== 'inbound-rtp' || item.kind !== 'video') continue
-    session.size = item.frameWidth ? item.frameWidth + '×' + item.frameHeight : '—'
-    session.dropped = item.framesDropped ?? '—'
-    session.fps = item.framesPerSecond ?? '—'
+
+function audioState(s) {
+  if (!s.audio) return
+  const mix = $('mix').value
+  const enabled = Boolean(active && s.sound && (mix === 'all' || (mix === 'focus' && s === active)))
+  if (s.sessionId && s.audible !== enabled && s.channel.readyState === 'open') {
+    s.channel.send(JSON.stringify({ type: 'audio', enabled }))
+    s.audible = enabled
   }
-  refresh(session)
+  s.video.muted = !enabled
+  if (enabled || s.video.paused) s.video.play().catch(() => {
+    s.video.muted = true
+    s.video.play().catch(() => {})
+    refresh(s)
+  })
 }
+
+function refresh(s) {
+  const elapsed = Math.floor((performance.now() - s.started) / 1000)
+  const text = [
+    s.reconnecting ? t('Reconnecting…', 'กำลังเชื่อมต่อใหม่…') : s.pc.connectionState,
+    s.size, s.fps + ' FPS', s.kbps + ' kbps', 'ACK ' + s.ack + ' ms', 'RTT ' + s.rtt + ' ms',
+    t('Lost ', 'สูญหาย ') + s.loss + '%', t('Dropped ', 'เฟรมตก ') + s.dropped,
+    'CPU ' + s.cpu + '%', 'PSS ' + s.ram + ' MiB', Math.floor(elapsed / 60) + ':' + String(elapsed % 60).padStart(2, '0')
+  ].join(' · ')
+  s.badge.textContent = $('details').checked ? s.title + ' · ' + text :
+    s.reconnecting ? t('Reconnecting…', 'กำลังเชื่อมต่อใหม่…') : sessions.size > 1 && !expanded ? String(s.number) : ''
+  if (active !== s) return
+  $('stats').textContent = text + ' · ' + s.title
+  $('sound').hidden = !s.audio
+  $('sound').textContent = s.video.muted ? t('Sound on', 'เปิดเสียง') : t('Mute', 'ปิดเสียง')
+  const info = s.applied
+  $('applied').textContent = !s.sessionId || info?.unsupported ? t('The host cannot change quality.', 'โฮสต์ปรับคุณภาพไม่ได้') :
+    info ? t('Encoder limit ', 'เพดานการเข้ารหัส ') + info.height + 'p · ' + info.fps + ' FPS · ' + Math.round(info.bitrate / 1000) + ' kbps' : ''
+}
+
+async function sample(s) {
+  if (s.ended || s.reconnecting || s.sampling) return
+  s.sampling = true
+  try {
+    const pc = s.pc
+    const stats = await pc.getStats()
+    if (pc !== s.pc || s.ended) return
+    for (const item of stats.values()) {
+      if (item.type === 'candidate-pair' && item.nominated && Number.isFinite(item.currentRoundTripTime)) {
+        s.rtt = Math.round(item.currentRoundTripTime * 1000)
+      }
+      if (item.type === 'inbound-rtp' && (item.kind || item.mediaType) === 'video') observeStream(s, item)
+    }
+    quality(s)
+    refresh(s)
+    warn()
+  } finally { s.sampling = false }
+}
+function warn() {
+  const overloaded = order.some(s => s.pressure >= 2 || s.stalled >= 3)
+  const small = order.some(s => !s.tile.hidden && (s.tile.clientWidth < 128 || s.tile.clientHeight < 72))
+  $('notice').textContent = overloaded ?
+    t('Frames are dropping or stalled. Lower quality or show fewer streams.', 'เฟรมตกหรือภาพหยุด ลองลดคุณภาพหรือจำนวนจอ') :
+    small ? t('Limited space. Expand a game to control it.', 'พื้นที่จำกัด ขยายเกมเพื่อควบคุม') : ''
+}
+function arrange() {
+  if (!active) return
+  const screen = $('screen')
+  const tiles = expanded ? [active] : order
+  const boxes = tileLayout(tiles.map(s => s.weight), preset, $('columns').valueAsNumber,
+    screen.clientWidth > screen.clientHeight)
+  for (const s of order) s.tile.hidden = expanded && s !== active
+  tiles.forEach((s, i) => {
+    for (const [name, value] of Object.entries(boxes[i])) s.tile.style[name] = value * 100 + '%'
+  })
+  for (const s of sessions) {
+    quality(s)
+    refresh(s)
+  }
+  warn()
+}
+if (window.ResizeObserver) new ResizeObserver(arrange).observe($('screen'))
+else window.addEventListener('resize', arrange)
+
+function select(s) {
+  if (s !== active) releaseKeys()
+  active = s
+  $('hint').hidden = $('pause').hidden = s.game !== 'orbit-catch'
+  $('swap').disabled = $('resize').disabled = sessions.size < 2
+  $('selected').textContent = s.title
+  $('mode').value = s.preferences.mode
+  for (const [id, items, max, unit] of [['height', heights, s.maxHeight, 'p'], ['fps', rates, s.maxFps, ' FPS']]) {
+    const field = $(id)
+    field.replaceChildren(new Option(t('By mode', 'ตามโหมด'), '0'),
+      ...items.filter(n => n <= max).map(n => new Option(n + unit, String(n))))
+    field.value = String(s.preferences[id])
+  }
+  for (const id of ['mode', 'height', 'fps']) $(id).disabled = !s.sessionId
+  for (const game of sessions) {
+    game.tab.setAttribute('aria-current', String(game === s))
+    game.tile.classList.toggle('current', game === s)
+    audioState(game)
+    refresh(game)
+    quality(game)
+  }
+  s.tab.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+}
+
 function show(next) {
   releaseInput()
-  active = next
+  toggleSettings(false)
+  document.body.classList.toggle('playing', Boolean(next))
   $('lobby').hidden = Boolean(next)
   $('play').hidden = !next
   const tabs = $('tabs')
   tabs.hidden = !sessions.size
   tabs.replaceChildren()
-  for (const session of sessions) {
-    const select = button(session.title, () => show(session))
-    select.setAttribute('aria-current', String(session === next))
-    tabs.append(select)
-    session.video.hidden = session !== next
-    session.video.muted = session !== next || !session.sound
+  for (const s of order) {
+    s.tab = button(s.title, () => show(s))
+    tabs.append(s.tab)
   }
   tabs.append(button(t('+ Game', '+ เปิดเกม'), () => show(null)))
-  if (!next) return
-  $('hint').hidden = $('pause').hidden = next.game !== 'orbit-catch'
-  next.video.play().catch(() => { next.video.muted = true; refresh(next); next.video.play().catch(() => {}) })
-  refresh(next)
-  tabs.querySelector('[aria-current="true"]').scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  if (!next) {
+    active = null
+    for (const s of sessions) {
+      s.tab.setAttribute('aria-current', 'false')
+      audioState(s)
+      quality(s)
+    }
+    return
+  }
+  select(next)
+  arrange()
 }
-function stop(session, message = '') {
-  if (session.ended) return
-  session.ended = true
-  clearInterval(session.interval)
-  clearTimeout(session.timeout)
-  sessions.delete(session)
-  session.pc.close()
-  session.video.srcObject = null
-  session.video.remove()
-  if (session.stopKey) post(session.origin, 'stop', session.stopKey, {}, true).catch(() => {})
-  if (active === session || !active) show(null)
-  else show(active)
-  if (message) $('status').textContent = message
+
+function zoom(value) {
+  releaseInput()
+  expanded = value
+  document.title = value ? 'Wut Cloud Play · Fullscreen' : 'Wut · Cloud Play'
+  document.body.classList.toggle('expanded', value)
+  $('expand').textContent = value ? t('Restore', 'คืนจอ') : t('Expand', 'ขยาย')
+  $('layout').value = value ? '1' : preset
+  if (!value && document.fullscreenElement) document.exitFullscreen().catch(() => {})
+  arrange()
 }
+$('expand').onclick = () => {
+  zoom(!expanded)
+  if (expanded && !embedded && document.fullscreenEnabled) document.documentElement.requestFullscreen().catch(() => {})
+}
+document.onfullscreenchange = () => { if (!document.fullscreenElement && expanded) zoom(false) }
+$('layout').onchange = () => {
+  const value = $('layout').value
+  if (value === '1') return zoom(true)
+  preset = value
+  $('columnBox').hidden = value !== 'custom'
+  if (value !== 'custom') for (const s of sessions) s.weight = 1
+  zoom(false)
+}
+$('columns').oninput = arrange
+$('resize').onclick = () => {
+  active.weight = active.weight === 1 ? 1.5 : active.weight === 1.5 ? 2 : 1
+  arrange()
+}
+$('swap').onclick = () => {
+  const i = order.indexOf(active)
+  const j = (i + 1) % order.length
+  ;[order[i], order[j]] = [order[j], order[i]]
+  show(active)
+}
+function toggleSettings(open) {
+  $('settings').hidden = !open
+  $('options').setAttribute('aria-expanded', String(open))
+}
+$('options').onclick = () => toggleSettings($('settings').hidden)
+$('done').onclick = () => toggleSettings(false)
+window.wutBack = () => {
+  if (connecting) return true
+  if (!$('settings').hidden) toggleSettings(false)
+  else if (expanded) zoom(false)
+  else if (!active && sessions.size) show(order[0])
+  else return false
+  return true
+}
+for (const id of ['mode', 'height', 'fps']) $(id).onchange = () => {
+  if (id === 'mode') {
+    active.preferences.mode = $('mode').value
+    active.preferences.height = active.preferences.fps = 0
+    $('height').value = $('fps').value = '0'
+  } else active.preferences[id] = Number($(id).value)
+  quality(active)
+}
+$('details').onchange = () => sessions.forEach(refresh)
+$('mix').onchange = () => {
+  for (const s of sessions) { audioState(s); refresh(s) }
+}
+$('sound').onclick = () => {
+  active.sound = active.video.muted
+  if (active.sound && $('mix').value === 'mute') $('mix').value = 'focus'
+  $('mix').onchange()
+}
+
+function stop(s, message = '') {
+  if (!s || s.ended) return
+  s.ended = true
+  clearInterval(s.interval)
+  clearTimeout(s.disconnect)
+  s.cancel?.()
+  s.pc?.close()
+  s.video.srcObject = null
+  s.video.remove()
+  s.tile.remove()
+  if (s.stopKey) post(s.origin, 'stop', s.stopKey, {}, true).catch(() => {})
+  if (sessions.delete(s)) {
+    order.splice(order.indexOf(s), 1)
+    if (active === s && expanded) zoom(false)
+    if (!disposed) show(active === s ? order[0] : active)
+  }
+  if (message) $(active ? 'notice' : 'status').textContent = message
+}
+
 async function start(game) {
   if (connecting || !account) return
   busy(true, t('Starting game…', 'กำลังเริ่มเกม…'))
   const { origin, key } = account
-  // Each session starts video-only unless explicitly requested for this launch.
   const audio = $('withAudio').checked
   $('withAudio').checked = false
-  let session
-  try {
-    // Refresh ephemeral TURN credentials even if the catalog has been open for hours.
-    const { rtc } = await post(origin, 'config', key)
-    const pc = new RTCPeerConnection(rtc)
-    const video = document.createElement('video')
-    video.autoplay = video.playsInline = video.muted = true
-    // WebKit can decode RTP without producing a frame for a video in a
-    // hidden container. Mount the muted preview in the visible lobby first.
-    const incoming = new MediaStream()
-    $('status').before(video)
-    const channel = pc.createDataChannel('controls')
-    session = {
-      origin, pc, video, channel, audio, sound: audio, game: game.id, title: ++sequence + ' · ' + game.title + ' · ' + new URL(origin).host,
-      id: 0, pending: new Map(), size: '—', fps: '—', dropped: '—', ack: '—', ram: '—'
-    }
-    const failed = () => stop(session, t('Stream ended. Start again to reconnect.', 'สตรีมสิ้นสุดแล้ว เลือกเกมเพื่อเชื่อมต่อใหม่'))
-    pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed') failed() }
-    channel.onclose = failed
-    channel.onmessage = ({ data }) => {
-      const msg = JSON.parse(data)
-      if (msg.type === 'usage') session.ram = msg.pssMiB ?? '—'
-      if (msg.type === 'ack' && session.pending.has(msg.id)) {
-        session.ack = Math.round(performance.now() - session.pending.get(msg.id))
-        session.pending.delete(msg.id)
-      }
-      refresh(session)
-    }
-    pc.ontrack = event => {
-      if ('jitterBufferTarget' in event.receiver) event.receiver.jitterBufferTarget = 0
-      incoming.addTrack(event.track)
-      if (event.track.kind !== 'video') return
-      video.srcObject = incoming
-      // WebKit may decode RTP without displaying a stream attached while
-      // the inbound track was still muted. Bind once the source is live.
-      event.track.onunmute = () => {
-        if (session.ended || video.videoWidth) return
-        video.srcObject = new MediaStream(incoming.getTracks())
-        video.play().catch(() => {})
-      }
-    }
-    pc.addTransceiver('video', { direction: 'recvonly' })
-    if (audio) pc.addTransceiver('audio', { direction: 'recvonly' })
-    await pc.setLocalDescription(await pc.createOffer())
-    if (pc.iceGatheringState !== 'complete') await new Promise(resolve => {
-      pc.onicegatheringstatechange = () => { if (pc.iceGatheringState === 'complete') resolve() }
-      setTimeout(resolve, 5500)
-    })
-    const result = await post(origin, 'play', key, { game: game.id, audio, sdp: pc.localDescription.sdp })
-    session.stopKey = result.stopKey
-    await pc.setRemoteDescription(result.answer)
-    await new Promise((resolve, reject) => {
-      session.timeout = setTimeout(() => reject(new Error('timeout')), 20000)
-      const ready = () => {
-        if (channel.readyState === 'open' && video.videoWidth) resolve()
-      }
-      channel.onopen = video.onloadeddata = video.onresize = ready
-      video.play().catch(() => {})
-      ready()
-    })
-    if (session.ended) throw new Error('closed')
-    clearTimeout(session.timeout)
-    session.interval = setInterval(() => sample(session).catch(() => {}), 1000)
-    $('screen').append(video)
-    bindPointer(video, session)
-    sessions.add(session)
-    busy(false)
-    show(session)
-  } catch (error) {
-    if (session) stop(session)
-    busy(false, explain(error))
+  const number = ++sequence
+  const video = document.createElement('video')
+  video.autoplay = video.playsInline = video.muted = true
+  const s = pendingSession = {
+    origin, audio, sound: audio, game: game.id, number, video, weight: 1,
+    title: number + ' · ' + game.title + ' · ' + new URL(origin).host,
+    tile: document.createElement('div'), badge: document.createElement('output'),
+    id: 0, pending: new Map(), size: '—', fps: '—', dropped: '—', ack: '—', ram: '—',
+    cpu: '—', kbps: '—', rtt: '—', loss: '—', pressure: 0, bandwidth: 1, healthy: 0, stalled: 0,
+    preferences: { mode: 'auto', height: 0, fps: 0 }
   }
+  try {
+    const config = await post(origin, 'config', key)
+    if (s.ended) return
+    s.rtc = config.rtc
+    s.maxHeight = config.maxHeight === 1080 ? 1080 : 720
+    s.maxFps = config.maxFps === 60 ? 60 : 30
+    // WebKit needs a visible, inline preview before moving to the grid.
+    $('status').before(video)
+    await connect(s, key)
+    if (s.ended) return
+    s.started = performance.now()
+    s.interval = setInterval(() => sample(s).catch(() => {}), 1000)
+    s.tile.className = 'tile'
+    s.tile.append(video, s.badge)
+    $('screen').append(s.tile)
+    bindPointer(video, s)
+    sessions.add(s)
+    order.push(s)
+    busy(false)
+    show(s)
+  } catch (error) {
+    stop(s)
+    if (error.message === '401') {
+      busy(false)
+      $('change').click()
+    }
+    busy(false, explain(error))
+  } finally { pendingSession = null }
+}
+// This is the only place that creates peers. A layout/focus change never negotiates.
+async function connect(s, key) {
+  const resume = Boolean(s.stopKey)
+  const { video, origin, audio } = s
+  const pc = s.pc = new RTCPeerConnection(s.rtc)
+  const channel = s.channel = pc.createDataChannel('controls')
+  const incoming = new MediaStream()
+  s.requested = s.audible = s.last = undefined
+  s.pending.clear()
+  const current = () => s.pc === pc && !s.ended
+  const recover = () => {
+    if (current() && sessions.has(s) && !s.reconnecting) reconnect(s)
+  }
+  pc.onconnectionstatechange = () => {
+    if (!current()) return
+    clearTimeout(s.disconnect)
+    if (pc.connectionState === 'failed') recover()
+    else if (pc.connectionState === 'disconnected') s.disconnect = setTimeout(recover, 3500)
+    refresh(s)
+  }
+  channel.onclose = recover
+  channel.onmessage = ({ data }) => {
+    if (!current() || typeof data !== 'string' || data.length > 2048) return
+    let msg
+    try { msg = JSON.parse(data) } catch { return }
+    if (msg?.type === 'ready' && sessions.has(s)) {
+      s.requested = s.audible = undefined
+      quality(s)
+      audioState(s)
+    }
+    if (msg?.type === 'usage') {
+      s.ram = msg.pssMiB ?? '—'
+      s.cpu = msg.cpuPercent ?? '—'
+    }
+    if (msg?.type === 'quality') s.applied = msg
+    if (msg?.type === 'ack' && s.pending.has(msg.id)) {
+      s.ack = Math.round(performance.now() - s.pending.get(msg.id))
+      s.pending.delete(msg.id)
+    }
+    refresh(s)
+  }
+  pc.ontrack = event => {
+    if (!current()) return
+    if ('jitterBufferTarget' in event.receiver) event.receiver.jitterBufferTarget = 0
+    incoming.addTrack(event.track)
+    if (event.track.kind !== 'video') return
+    video.srcObject = incoming
+    event.track.onunmute = () => {
+      if (!current() || video.videoWidth) return
+      video.srcObject = new MediaStream(incoming.getTracks())
+      video.play().catch(() => {})
+    }
+  }
+  pc.addTransceiver('video', { direction: 'recvonly' })
+  if (audio) pc.addTransceiver('audio', { direction: 'recvonly' })
+  await pc.setLocalDescription(await pc.createOffer())
+  if (pc.iceGatheringState !== 'complete') await new Promise(resolve => {
+    const timer = setTimeout(resolve, 5500)
+    pc.onicegatheringstatechange = () => {
+      if (pc.iceGatheringState !== 'complete') return
+      clearTimeout(timer)
+      resolve()
+    }
+  })
+  if (!current()) throw new Error('closed')
+  const sdp = pc.localDescription.sdp
+  const result = resume ? await post(origin, 'resume', s.stopKey, { sdp }) :
+    await post(origin, 'play', key, { game: s.game, audio, sdp })
+  if (!current()) {
+    if (result.stopKey) post(origin, 'stop', result.stopKey, {}, true).catch(() => {})
+    throw new Error('closed')
+  }
+  if (!resume) {
+    s.stopKey = result.stopKey
+    s.sessionId = result.sessionId
+    s.serverId = result.serverId ?? origin
+  }
+  if (s.serverId !== origin || (resume && (result.sessionId !== s.sessionId || result.serverId !== origin))) {
+    throw new Error('identity')
+  }
+  await pc.setRemoteDescription(result.answer)
+  await new Promise((resolve, reject) => {
+    const finish = ok => {
+      clearTimeout(timer)
+      channel.onopen = video.onloadeddata = video.onresize = s.cancel = null
+      if (ok) resolve()
+      else reject(new Error('timeout'))
+    }
+    const timer = setTimeout(() => finish(false), resume ? 10000 : 20000)
+    s.cancel = () => finish(false)
+    const ready = () => {
+      // A hidden WebKit tile may not paint until restored. Its old session
+      // still has a live remote track even without a visible decoded frame.
+      if (channel.readyState === 'open' && (video.videoWidth || (resume && incoming.getVideoTracks().length))) finish(true)
+    }
+    channel.onopen = video.onloadeddata = video.onresize = ready
+    video.play().catch(() => {})
+    ready()
+  })
 }
 
-function send(session, command) {
-  if (session?.channel.readyState !== 'open') return
-  const id = ++session.id
-  if (session.pending.size >= 64) session.pending.delete(session.pending.keys().next().value)
-  session.pending.set(id, performance.now())
-  session.channel.send(JSON.stringify({ id, ...command }))
-}
-let drag
-function bindPointer(video, session) {
-  const point = event => {
-    const r = video.getBoundingClientRect()
-    const clamp = v => Math.max(0, Math.min(1, v))
-    return { x: clamp((event.clientX - r.left) / r.width), y: clamp((event.clientY - r.top) / r.height) }
-  }
-  video.onpointerdown = event => {
-    if (!event.isPrimary || event.button !== 0 || session !== active) return
-    event.preventDefault()
-    video.setPointerCapture(event.pointerId)
-    const pos = point(event)
-    if (event.pointerType === 'touch' && session.game === 'orbit-catch') return send(session, { type: 'tap', ...pos })
-    drag = { id: event.pointerId, pos }
-    send(session, { type: 'down', ...pos })
-  }
-  video.onpointermove = event => {
-    if (drag?.id !== event.pointerId || session !== active) return
-    drag.pos = point(event)
-    if (session.channel.bufferedAmount < 8192) send(session, { type: 'move', ...drag.pos })
-  }
-  video.onpointerup = video.onpointercancel = video.onlostpointercapture = event => {
-    if (drag?.id === event.pointerId && session === active) {
-      send(session, { type: 'up', ...drag.pos })
-      drag = null
+async function reconnect(s) {
+  if (!s.sessionId) return stop(s, t('Legacy host disconnected.', 'โฮสต์รุ่นเดิมหลุดการเชื่อมต่อ'))
+  s.reconnecting = true
+  clearTimeout(s.disconnect)
+  releaseInput(s)
+  refresh(s)
+  const deadline = performance.now() + 55000
+  let delay = 400
+  while (!s.ended && performance.now() < deadline) {
+    s.pc.close()
+    await new Promise(resolve => setTimeout(resolve, delay))
+    if (s.ended) return
+    try {
+      await connect(s)
+      if (s.ended) return
+      s.reconnecting = false
+      audioState(s)
+      quality(s)
+      refresh(s)
+      return
+    } catch (error) {
+      if (['401', '403', '404', '410', 'identity'].includes(error.message)) break
+      delay = Math.min(4000, delay * 2)
     }
   }
+  stop(s, t('Could not resume ', 'กู้เซสชันไม่ได้ ') + s.title)
 }
-const held = new Set()
-function releaseInput() {
-  for (const key of held) send(active, { type: 'key', key, down: false })
-  held.clear()
-  if (drag) send(active, { type: 'up', ...drag.pos })
-  drag = null
+
+function send(s, command) {
+  if (s?.channel.readyState !== 'open') return
+  const id = ++s.id
+  if (s.pending.size >= 64) s.pending.delete(s.pending.keys().next().value)
+  s.pending.set(id, performance.now())
+  s.channel.send(JSON.stringify({ id, ...command }))
+}
+function bindPointer(video, s) {
+  // Account for object-fit: contain, including letterboxes after rotation.
+  const point = (event, clamp) => {
+    const rect = video.getBoundingClientRect()
+    if (!video.videoWidth || !video.videoHeight || !rect.width || !rect.height) return
+    const scale = Math.min(rect.width / video.videoWidth, rect.height / video.videoHeight)
+    const x = (event.clientX - rect.left - rect.width / 2) / (video.videoWidth * scale) + 0.5
+    const y = (event.clientY - rect.top - rect.height / 2) / (video.videoHeight * scale) + 0.5
+    if (!clamp && (x < 0 || y < 0 || x > 1 || y > 1)) return
+    return { x: Math.max(0, Math.min(1, x)), y: Math.max(0, Math.min(1, y)) }
+  }
+  video.onpointerdown = event => {
+    if (event.button !== 0 || s.drag || s.reconnecting) return
+    event.preventDefault()
+    document.activeElement?.blur()
+    toggleSettings(false)
+    if (active !== s) select(s)
+    const pos = point(event, false)
+    if (!pos) return
+    video.setPointerCapture(event.pointerId)
+    if (event.pointerType === 'touch' && s.game === 'orbit-catch') return send(s, { type: 'tap', ...pos })
+    s.drag = { id: event.pointerId, pos }
+    send(s, { type: 'down', ...pos })
+  }
+  video.onpointermove = event => {
+    if (s.drag?.id !== event.pointerId) return
+    s.drag.pos = point(event, true) || s.drag.pos
+    if (s.channel.bufferedAmount < 8192) send(s, { type: 'move', ...s.drag.pos })
+  }
+  video.onpointerup = video.onpointercancel = video.onlostpointercapture = event => {
+    if (s.drag?.id === event.pointerId) releaseDrag(s)
+  }
+}
+function releaseDrag(s) {
+  if (s.drag) send(s, { type: 'up', ...s.drag.pos })
+  s.drag = null
+}
+function releaseKeys(only) {
+  for (const [key, owner] of held) {
+    if (only && owner !== only) continue
+    send(owner, { type: 'key', key, down: false })
+    held.delete(key)
+  }
+}
+function releaseInput(only) {
+  releaseKeys(only)
+  if (only) releaseDrag(only)
+  else sessions.forEach(releaseDrag)
 }
 window.onkeydown = window.onkeyup = event => {
-  if (!active || event.ctrlKey || event.metaKey || event.altKey ||
-      !/^(?:Arrow(?:Left|Up|Right|Down)|Digit[0-9]|Key[A-Z]|Enter|Space|Escape|ShiftLeft|Backspace)$/.test(event.code)) return
-  event.preventDefault()
+  const key = event.code
   const down = event.type === 'keydown'
-  if (down) held.add(event.code)
-  else held.delete(event.code)
-  send(active, { type: 'key', key: event.code, down })
+  if (!down && held.has(key)) {
+    send(held.get(key), { type: 'key', key, down })
+    held.delete(key)
+    return
+  }
+  if (!down || !active || active.reconnecting || event.ctrlKey || event.metaKey || event.altKey ||
+      event.target.matches?.('input, select, textarea') || !/^(?:Arrow(?:Left|Up|Right|Down)|Digit[0-9]|Key[A-Z]|Enter|Space|Escape|ShiftLeft|Backspace)$/.test(key)) return
+  if (key === 'Escape' && window.wutBack()) return
+  if (event.target.matches?.('button') && (key === 'Space' || key === 'Enter')) return
+  event.preventDefault()
+  if (event.repeat && !held.has(key)) return
+  held.set(key, active)
+  send(active, { type: 'key', key, down })
 }
-window.onblur = releaseInput
+window.onblur = () => releaseInput()
+document.onvisibilitychange = () => {
+  if (document.hidden) releaseInput()
+  sessions.forEach(quality)
+}
 $('pause').onclick = () => {
   for (const down of [true, false]) send(active, { type: 'key', key: 'KeyP', down })
 }
-$('sound').onclick = () => {
-  const session = active
-  session.sound = session.video.muted
-  session.video.muted = !session.sound
-  session.video.play().catch(() => { session.video.muted = true; refresh(session) })
-  refresh(session)
-}
 $('stop').onclick = () => stop(active)
 window.onpagehide = () => {
+  disposed = true
+  stop(pendingSession)
   for (const session of sessions) stop(session)
+  account = null
+  $('key').value = ''
+}
+window.onpageshow = event => {
+  if (!event.persisted) return
+  disposed = false
+  busy(false)
   $('change').click()
+  zoom(false)
+  show(null)
 }

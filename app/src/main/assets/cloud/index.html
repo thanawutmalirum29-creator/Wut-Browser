@@ -6,6 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Wut · Cloud Play</title>
   <link rel="stylesheet" href="player.css">
+  <script defer src="layout.js"></script>
   <script defer src="player.js"></script>
 </head>
 <body>
@@ -22,14 +23,18 @@
         <div><strong>WUT BROWSER</strong><h1>Cloud Play</h1></div>
       </header>
       <form id="login" autocomplete="off">
+        <button type="button" id="remote" aria-expanded="false" data-th="ใช้เซิร์ฟเวอร์อื่น">Use another server</button>
         <div id="servers" hidden>
           <div id="saved"></div>
           <label for="host" data-th="เซิร์ฟเวอร์ HTTPS">HTTPS server</label>
-          <input id="host" type="url" placeholder="https://play.example.org" autocapitalize="off" spellcheck="false">
+          <input id="host" type="url" autocapitalize="off" spellcheck="false">
         </div>
         <label for="key" data-th="คีย์เข้าเล่นของเซิร์ฟเวอร์">Server access key</label>
+        <label class="option"><input type="checkbox" id="usePin">
+          <span data-th="ใช้ PIN 6 หลักบนเครือข่ายส่วนตัว">Use a 6-digit PIN on a private network</span>
+        </label>
         <input id="key" type="password" autocomplete="off" required autocapitalize="off" spellcheck="false" maxlength="128">
-        <p data-th="ใช้คีย์จากเจ้าของเซิร์ฟเวอร์เท่านั้น แอปไม่บันทึกคีย์ ไม่ต้องใส่รหัสผ่าน Dot หรือ Google">Use the key issued by the host. It’s never saved. Do not enter a Dot or Google password.</p>
+        <p data-th="ใช้ตัวเล่นและเซิร์ฟเวอร์ที่ไว้ใจเท่านั้น ข้อมูลเข้าเล่นอยู่ในหน่วยความจำ ห้ามป้อนรหัสผ่าน Dot หรือ Google">Only use a trusted player and server. Credentials stay in memory. Never enter a Dot or Google password.</p>
         <button class="primary" data-th="ดูเกมบนเซิร์ฟเวอร์">Show games</button>
       </form>
       <div id="catalog" hidden>
@@ -42,18 +47,53 @@
         <button id="change" data-th="เปลี่ยนเซิร์ฟเวอร์หรือคีย์">Change server or key</button>
       </div>
       <p id="status" role="status"></p>
-      <footer>WebRTC <span>·</span> 720p / 30 FPS <span>·</span> 0.1.4</footer>
+      <footer>WebRTC <span>·</span> Multi-Screen <span>·</span> 0.1.5</footer>
     </section>
   </main>
   <main id="play" hidden>
     <div id="screen"></div>
+    <output id="notice" role="status"></output>
     <div id="toolbar">
-      <output id="stats"></output>
+      <button id="expand" data-th="ขยาย">Expand</button>
+      <select id="layout" aria-label="Layout">
+        <option value="auto" data-th="จัดจออัตโนมัติ">Auto layout</option>
+        <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+        <option value="4">4</option><option value="6">6</option><option value="8">8</option>
+        <option value="custom" data-th="กำหนดเอง">Custom</option>
+      </select>
+      <label id="columnBox" hidden><span data-th="คอลัมน์">Columns</span><input type="number" min="1" id="columns" value="2"></label>
+      <button id="swap" data-th="สลับ">Swap</button>
+      <button id="resize" data-th="ปรับขนาด">Resize</button>
+      <button id="options" aria-expanded="false" data-th="คุณภาพ / เสียง">Quality / sound</button>
       <button id="sound"></button>
       <button id="pause" data-th="พัก / เล่น">Pause / play</button>
       <button id="stop" data-th="หยุดเกม">Stop</button>
     </div>
-    <p id="hint" data-th="แตะดาวเพื่อเก็บคะแนน หรือใช้ปุ่มลูกศรและ Space">Tap the star, or aim with the arrow keys and press Space.</p>
+    <output id="stats"></output>
+    <aside id="settings" hidden>
+      <button id="done" data-th="เสร็จ">Done</button>
+      <h2 id="selected"></h2>
+      <label><span data-th="โหมดสตรีม">Stream mode</span>
+        <select id="mode">
+          <option value="auto" data-th="อัตโนมัติ">Auto</option>
+          <option value="battery" data-th="ประหยัดแบตเตอรี่">Battery Saver</option>
+          <option value="balanced" data-th="สมดุล">Balanced</option>
+          <option value="performance" data-th="ประสิทธิภาพ">Performance</option>
+        </select>
+      </label>
+      <label><span data-th="ความละเอียดเป้าหมาย">Target resolution</span><select id="height"></select></label>
+      <label><span data-th="เฟรมต่อวินาทีเป้าหมาย">Target FPS</span><select id="fps"></select></label>
+      <p id="applied"></p>
+      <label><span data-th="เสียงทุกจอ">Audio across games</span>
+        <select id="mix">
+          <option value="focus" data-th="เฉพาะเกมที่เลือก">Selected only</option>
+          <option value="all" data-th="ตามที่เปิดแต่ละเกม">Per game</option>
+          <option value="mute" data-th="ปิดเสียงทั้งหมด">Mute all</option>
+        </select>
+      </label>
+      <label class="option"><input type="checkbox" id="details"><span data-th="แสดงสถิติทุกจอ">Show stats on all tiles</span></label>
+      <p id="hint" data-th="แตะดาวเพื่อเก็บคะแนน หรือใช้ปุ่มลูกศรและ Space">Tap the star, or aim with the arrow keys and press Space.</p>
+    </aside>
   </main>
 </body>
 </html>

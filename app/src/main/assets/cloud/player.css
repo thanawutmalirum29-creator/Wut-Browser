@@ -26,7 +26,7 @@ h1 { letter-spacing: -.04em; font-size: 2rem }
 h2 { font-size: 1.2rem }
 p { font-size: .9rem; color: #bac1da; overflow-wrap: anywhere; margin: 8px 0 16px }
 label { display: block; margin: 14px 0 6px; font-weight: 550 }
-input, button {
+input, button, select {
   padding: 10px 14px;
   min-height: 44px;
   color: inherit;
@@ -56,14 +56,34 @@ span { padding: 0 6px; color: var(--mint) }
 #saved:empty { display: none }
 #tabs button, #saved button { white-space: nowrap; font-size: .87rem }
 [aria-current="true"] { color: var(--mint); border-color: var(--mint) }
-#play { text-align: center }
-#screen { background: #03050c; display: grid; place-items: center }
-video { display: block; width: min(100%, calc((100dvh - 120px) * 16 / 9)); aspect-ratio: 16/9; touch-action: none; user-select: none }
-#toolbar { flex-wrap: wrap; justify-content: center; padding: 6px }
-#toolbar button { font-size: .9rem; padding: 6px 12px }
-#stop { color: #ffbcc6 }
-#stats { font-size: .78rem; color: #ced7f5; font-variant-numeric: tabular-nums }
-#hint { padding: 0 12px }
-@media (max-height: 520px) { #hint { display: none } #toolbar { gap: 5px } }
-@media (max-width: 590px) { #stats { width: 100% } }
+#remote { font-size: .9rem; width: 100% }
 #lobby video { width: 100%; max-height: 30dvh; object-fit: contain; border-radius: 12px }
+body.playing { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) }
+#tabs { flex-shrink: 0 }
+#tabs button { overflow: hidden; text-overflow: ellipsis; max-width: 60vw; flex-shrink: 0 }
+#tabs button:last-child { position: sticky; right: 0; color: #0a302c; background: var(--mint) }
+#play { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; background: #111528 }
+#screen { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #070911 }
+.tile { position: absolute; padding: 3px; overflow: hidden; border-radius: 10px }
+.tile.current { box-shadow: inset 0 0 0 2px var(--mint) }
+.tile video { background: #03050c; display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 7px; touch-action: none; user-select: none; -webkit-touch-callout: none }
+.tile output { pointer-events: none; position: absolute; left: 5px; top: 5px; max-width: calc(100% - 10px); padding: 3px 6px; border-radius: 4px; background: #060916da; font-size: 11px; line-height: 1.35; overflow-wrap: anywhere; font-variant-numeric: tabular-nums }
+.tile output:empty, #notice:empty { display: none }
+#notice { font-size: .8rem; color: #ffcf90; padding: 0 8px }
+#toolbar { overflow-x: auto; scrollbar-width: thin; gap: 6px; padding: 6px }
+#toolbar > * { flex-shrink: 0; font-size: .9rem; padding: 6px 12px; white-space: nowrap }
+#columnBox { margin: 0; padding: 0 }
+#columns { width: 5em }
+#expand, #options { color: var(--mint) }
+#stop { color: #ffbcc6 }
+#stats { padding: 0 10px 5px; font-size: .78rem; color: #ced7f5; font-variant-numeric: tabular-nums; overflow-x: auto; white-space: nowrap; scrollbar-width: thin }
+#settings { position: absolute; right: 0; bottom: 0; width: min(100%, 440px); max-height: 100%; overflow: auto; padding: 18px; background: #1c2136; box-shadow: 0 0 54px #000b; border-radius: 18px 18px 0 0; border: 1px solid #40475f }
+#selected { font-size: .98rem; min-height: 44px; overflow-wrap: anywhere }
+#done { float: right; margin-left: 12px; color: var(--mint) }
+#settings label:not(.option) { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .9rem }
+#settings select { max-width: 60% }
+#settings .option { margin-top: 20px }
+body.expanded #tabs, body.expanded #toolbar > :not(#expand), body.expanded #stats, body.expanded #notice { display: none }
+body.expanded #toolbar { position: absolute; bottom: 0; right: 0 }
+body.expanded #expand { background: #111528c9; border: 1px solid #ffffff54 }
+body.expanded .tile { padding: 0; border-radius: 0; box-shadow: none }

@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { fixture } from './fixture.mjs'
+import { poll } from './poll.mjs'
 
 async function videoStats(page, index = 0) {
   return page.evaluate(async index => {
@@ -10,6 +11,7 @@ async function videoStats(page, index = 0) {
     return {
       width: video.frameWidth, height: video.frameHeight, frames: video.framesDecoded,
       audioPackets: audio?.packetsReceived,
+      audioEnergy: audio?.totalAudioEnergy,
       audioTrack: window.peers[index].getReceivers().some(r => r.track.kind === 'audio'),
       audioOffered: window.peers[index].localDescription.sdp.includes('m=audio ')
     }
@@ -34,8 +36,7 @@ test('default sessions negotiate no audio, explicit audio remains isolated, and 
   assert.equal(await b.isVisible('#sound'), false)
   await a.locator('video').tap()
   await a.waitForFunction(() => /ACK \d+ ms/.test(document.querySelector('#stats').textContent))
-  await a.waitForFunction(async () => [...(await window.peers[0].getStats()).values()]
-    .some(r => r.type === 'inbound-rtp' && r.kind === 'audio' && r.totalAudioEnergy > 0))
+  await poll(() => videoStats(a), sample => sample.audioEnergy > 0, 'audio after a tap')
   const after = await videoStats(b)
   assert.equal(after.audioOffered, false)
   assert.equal(after.audioTrack, false)
@@ -44,8 +45,7 @@ test('default sessions negotiate no audio, explicit audio remains isolated, and 
   await a.click('#stop')
   await b.keyboard.press('Space')
   await b.waitForFunction(() => /ACK \d+ ms/.test(document.querySelector('#stats').textContent))
-  await b.waitForFunction(async n => [...(await window.peers[0].getStats()).values()]
-    .some(r => r.type === 'inbound-rtp' && r.kind === 'video' && r.framesDecoded > n), after.frames)
+  await poll(() => videoStats(b), sample => sample.frames > after.frames, 'frames after peer stop')
   assert.equal((await videoStats(b)).audioPackets, undefined)
   await b.click('#tabs button:last-child')
   await run.start(b)
