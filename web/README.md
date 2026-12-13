@@ -1,6 +1,14 @@
 # Wut Browser Web Edition
 
-**Web 0.2.0 preview is available** with the local website launcher, PWA installation guidance, a local file library, owned-session diagnostics and an included WebAssembly sample game. It uses the user's browser engine and stores Wut settings, files and explicit saves on that device. Wolvesville opens at its [official address](https://www.wolvesville.com/?play).
+**Web Preview — Cloud Play and launcher profiles**
+
+The home screen groups profile tabs, address entry, the cloud player, Orbit Catch, Runtime Lab and saved sites. The profile bar and navigation stay available while longer lists scroll inside the app. Use **+** for another profile. Each has a separate launcher database for saved sites, settings and history. Switching profiles keeps open panes mounted in this window. External login cookies, files and local game storage remain browser-managed and shared.
+
+**Cloud Play** opens the player at a trusted Wut server in a separate tab. Enter the HTTPS server origin, verify the destination and use the key only on that server. No key enters the launcher, URL or offline cache. The host controls the game list. Sessions start video-only and have no product-imposed idle or play timer. For iPhone or iPad, install the [WebKit receiver update](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/10) on the host and follow [server setup](../cloud/README.md). This feature requires a reachable host and WebRTC connectivity. The PWA itself provides no hosting.
+
+The new shell is identified by its build hash. [Deployment records](docs/DEPLOYMENT.md) describe the previously verified public builds. Physical iPhone and iPad remain untested.
+
+## Historical Web 0.2.0 release
 
 Open **[wut-browser-web.pages.dev](https://wut-browser-web.pages.dev/)**. On **13 December 2026 (Asia/Bangkok)** the dedicated Pages project deployed main commit `77bdf15b382770bb06b3157335887b9f81a60c4c`, shell `b8d8d5df3e8be268ac7de208`. [main CI 49019346726](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49019346726) passed **5/5 jobs**; all five artifact digests, **31 raw reports** and **38 build files** were independently verified. The current [immutable deployment](https://9f8ccbe4.wut-browser-web.pages.dev/) and primary site matched all **37 HTTP assets and 7 header checks** over strict HTTPS. The earlier actual primary browser run passed **259 assertions** on the identical product bytes; it was not rerun or relabeled for this test-only source change. See [source-bound results](docs/TEST_RESULTS.md). Physical iPhone/iPad, installed iOS PWA and macOS Safari remain **Not Tested**.
 
@@ -8,14 +16,14 @@ Existing users choose when to activate the update; it does not force an active p
 
 The historical [failed main CI 49017891008](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49017891008) is preserved. Six reviewed test-only repairs now observe native fullscreen readiness and exact retained Document identity, including real reload negative controls. The fresh main gate above passed; the preview remains distinct from physical-device or complete external-game qualification. **GitHub Preview release [`web-v0.2.0`](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/web-v0.2.0) is published.** The release targets the exact tested source above; overall progress is recorded in [PROJECT_STATUS.md](../PROJECT_STATUS.md).
 
-There is no game backend, remote browser, game rendering service, central account database, reverse proxy, analytics collector or credential relay. Cloudflare serves this app's static files. Game requests go directly from the user's browser to the game site.
+Cloudflare serves the static app. Ordinary links connect directly to the game website. The optional Cloud Play host runs Chromium separately.
 
 ## What is implemented
 
 - Thai and English; system, light and dark appearance; keyboard, pointer and touch-friendly responsive controls.
 - Address entry, saved sites, pinning, favorites, reordering and actual external links with no opener access.
 - History of **link-opening requests made from Wut**, with no claim that an external page loaded or is still open.
-- Two optional iframe panes for sites that permit embedding, plus an owned Playground for local capability checks. Existing frame elements survive launcher setting and list changes.
+- Open multiple iframe panes for sites that permit embedding, focus a single tab or show all panes. The launcher does not cap the number of open panes or profiles. Existing frame elements survive launcher setting and list changes.
 - Local IndexedDB persistence, multi-window synchronization and export/import of launcher data. Unknown schemas and damaged data are preserved with writes blocked.
 - A manifest, icons and an integrity-checked offline app shell. Updates wait for the user's explicit choice; only the requesting launcher reloads after a pane-loss warning.
 - Auto, Battery Saver, Balanced and Performance modes adjust the launcher's own motion and rendered-card budget. They do not control game graphics, FPS, memory or external-tab lifecycle.
@@ -62,6 +70,14 @@ Run real owned-fixture tests after building:
 ```sh
 npx playwright install --with-deps chromium firefox
 npm test
+
+# Profile and cloud checks in the browser matrix
+npm --prefix ../cloud ci --ignore-scripts
+npx playwright install --with-deps webkit
+node tests/web-profiles.mjs webkit
+node tests/cloud-play.mjs firefox
+# Needs Linux Chromium, a working browser sandbox and a local turnserver binary
+bash tests/loopback-turn.sh node tests/cloud-play.mjs webkit --stream
 ```
 
 The separate runtime CI matrix also installs Linux WebKit and runs `test:runtime`, `test:runtime-launcher`, `test:runtime-adaptive`, `test:runtime-adaptive-ui`, `test:session-lab` and `test:session-lab-coexistence`. Its update gate builds the exact historic 0.1.1 and 0.1.2 source commits before testing the current real distribution. See [the migration protocol](docs/PWA_UPDATE_MIGRATION.md); changing only a version string is not an update test.

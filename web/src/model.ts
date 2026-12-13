@@ -147,12 +147,14 @@ export interface LauncherStore {
 /** Cross-tab writes serialize in IndexedDB. Patch operations read the latest committed row;
  * different fields survive concurrent patches, and the later commit wins for the same field.
  * BroadcastChannel and focus/visibility refresh only update metadata; they never navigate tabs. */
-export function createLauncherStore(): LauncherStore {
-  let state = freeze({ schema: 1, cards: [], history: [], settings: { ...DEFAULT_SETTINGS } });
+export function createLauncherStore(profile = 'main', initial: Readonly<LauncherSettings> = DEFAULT_SETTINGS): LauncherStore {
+  const suffix = profile === 'main' ? '' : ':profile:' + id(profile);
+  const seed = settings({ ...initial });
+  let state = freeze({ schema: 1, cards: [], history: [], settings: seed });
   let status: StoreStatus = 'loading', error: StorageIssue | null = null, db: IDBDatabase | null = null, closed = false;
   const listeners = new Set<() => void>();
   let channel: BroadcastChannel | null = null;
-  try { if (typeof BroadcastChannel === 'function') channel = new BroadcastChannel(CHANNEL); } catch { /* Focus refresh remains available. */ }
+  try { if (typeof BroadcastChannel === 'function') channel = new BroadcastChannel(CHANNEL + suffix); } catch { /* Focus refresh remains available. */ }
   const notify = () => { for (const listener of listeners) { try { listener(); } catch (problem) { console.error('Launcher observer failed', problem); } } };
   const blocked = (problem: unknown, fallback?: string) => {
     // A closed or invalidated connection never becomes usable again in this instance.
@@ -211,14 +213,14 @@ export function createLauncherStore(): LauncherStore {
 
   try {
     if (!window.indexedDB) throw new LauncherError('unavailable', 'This browser cannot save launcher data with IndexedDB.');
-    const opening = indexedDB.open(DATABASE_NAME, 1);
+    const opening = indexedDB.open(DATABASE_NAME + suffix, 1);
     let cancelled = false;
     opening.onupgradeneeded = event => {
       if (event.oldVersion !== 0) { opening.transaction?.abort(); return; }
       const storage = opening.result.createObjectStore(STORE, { keyPath: 'key' });
       const now = Date.now();
       storage.add(row('meta', { createdAt: now }));
-      storage.add(row('settings', { ...DEFAULT_SETTINGS }));
+      storage.add(row('settings', seed));
       storage.add(row('card', { id: 'wolvesville', name: 'Wolvesville', url: 'https://www.wolvesville.com/?play',
         pinned: false, favorite: false, order: 0, createdAt: now, updatedAt: now }, 'card:wolvesville'));
     };

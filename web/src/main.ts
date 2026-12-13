@@ -1,6 +1,9 @@
 import './style.css';
 import './library/navigation.css';
 import './runtime-launcher.css';
+import { bindCloudPlay } from './cloud-play';
+import './app-shell.css';
+import { initialProfile, observeProfiles, profileList, saveProfile, selectProfile } from './profiles';
 import { createLauncherStore, validateUrl } from './model';
 import { APP_VERSION, createPwaController } from './pwa';
 import { copy, type CopyKey, type Language } from './i18n';
@@ -10,7 +13,9 @@ import { isOrbitSave } from './runtime/session';
 
 declare const __LOCAL_RUNTIME_LAB_PATH__: string;
 const REPO = 'https://github.com/thanawutmalirum29-creator/Wut-Browser';
-const store = createLauncherStore();
+let profiles = profileList();
+let activeId = initialProfile(profiles);
+let store = createLauncherStore(activeId);
 const pwa = createPwaController();
 type Card = (typeof store.state.cards)[number];
 type View = 'home' | 'library' | 'localFiles' | 'history' | 'workspace' | 'settings' | 'diagnostics' | 'runtime' | 'runtimeLab';
@@ -30,7 +35,10 @@ let ownedRuntime: HTMLIFrameElement | null = null;
 let ownedRuntimeLab: HTMLIFrameElement | null = null;
 let ownedRuntimeLabState: 'idle' | 'loading' | 'failed' | 'ready' = 'idle';
 let dialogAction: ((form: FormData) => void | Promise<void>) | null = null;
-const panes = new Map<string, HTMLElement>();
+let panes = new Map<string, HTMLElement>();
+let focusedPane = '';
+const sessions = new Map([[activeId, { store, panes, focusedPane, host: '' }]]);
+let profileSignature = '';
 const darkQuery = matchMedia('(prefers-color-scheme: dark)');
 const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
 interface BatteryState extends EventTarget { level: number; charging: boolean }
@@ -45,38 +53,81 @@ const $ = <T extends HTMLElement = HTMLElement>(selector: string): T => {
 };
 const text = (key: CopyKey, tag = 'span', attrs = '') => `<${tag} data-i18n="${key}" ${attrs}>${esc(t(key))}</${tag}>`;
 const option = (value: string, key: CopyKey) => `<option value="${value}" data-i18n="${key}">${esc(t(key))}</option>`;
-const nav = (id: View, key: CopyKey, icon: string) => `<button class="nav-button" data-nav="${id}" aria-current="${id === 'home' ? 'page' : 'false'}"><span class="nav-symbol" aria-hidden="true">${icon}</span>${text(key)}</button>`;
+const glyph = (path: string) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
+const nav = (id: View, key: CopyKey, icon: string) => `<button class="nav-button" data-nav="${id}" aria-current="${id === 'home' ? 'page' : 'false'}"><span class="nav-symbol" aria-hidden="true">${glyph(icon)}</span>${text(key)}</button>`;
 
-$('#app').innerHTML = `<div class="shell">
+$('#app').innerHTML = `<div class="shell" data-view="home">
   <aside class="rail" aria-label="Wut Browser">
     <a class="brand" href="#home" data-home><span class="brand-mark" aria-hidden="true">W</span><span><strong>WUT</strong><small>BROWSER · WEB</small></span></a>
-    <nav aria-label="Main navigation">${nav('home', 'home', '⌂')}${nav('library', 'library', '▦')}${nav('localFiles', 'localFiles', '▤')}${nav('history', 'history', '◷')}${nav('workspace', 'workspace', '◫')}${nav('settings', 'settings', '⚙')}</nav>
+    <nav aria-label="Main navigation">${nav('home', 'home','M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z')}${nav('library', 'library','M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z')}${nav('localFiles', 'localFiles','M2.5 6a2 2 0 0 1 2-2H10l2 3h7.5a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2Z M3 10h18')}${nav('history', 'history','M3 5v5h5 M3.2 10a9 9 0 1 1 1 7 M12 7v5l3 2')}${nav('workspace', 'workspace','M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM12 3v18')}${nav('settings', 'settings','M3 7h8m4 0h6M3 17h5m4 0h9 M15 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M12 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0')}</nav>
     <div class="rail-bottom"><small><span class="local-dot"></span>${text('local')}</small>${text('localHint', 'p', 'class="hint"')}</div>
   </aside>
   <div class="main-wrap">
-    <header class="topbar"><div><span class="eyebrow">WUT BROWSER <span class="mobile-brand">· WEB</span></span><div class="hint" id="section-name">${esc(t('home'))}</div></div>
-      <div class="top-actions"><span class="version">${esc(APP_VERSION)} · ${text('preview')}</span><button class="icon" id="theme-toggle" aria-label="${esc(t('theme'))}">◐</button><button class="icon" id="fullscreen" aria-label="${esc(t('fullscreen'))}">⛶</button><button id="install-top" class="quiet" hidden>${text('install')}</button></div>
+    <header class="topbar"><div class="app-title"><span class="brand-mark mobile-brand" aria-hidden="true">W</span><strong class="mobile-brand">Wut Browser</strong><div id="section-name">${esc(t('home'))}</div></div>
+      <div class="top-actions"><span class="version">${esc(APP_VERSION)} · ${text('preview')}</span><button class="icon" id="theme-toggle" aria-label="${esc(t('theme'))}">${glyph('M20 14a8.8 8.8 0 0 1-10-11A9 9 0 1 0 20 14Z')}</button><button class="icon" id="fullscreen" aria-label="${esc(t('fullscreen'))}">${glyph('M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5')}</button><button id="install-top" class="quiet" hidden>${text('install')}</button></div>
     </header>
+    <div class="profiles" data-views="home library history workspace settings">
+      <div id="profile-tabs" role="tablist"></div>
+      <button id="new-profile" class="icon">${glyph('M12 5v14M5 12h14')}</button>
+      <button id="edit-profile" class="icon quiet">${glyph('m15 5 4 4 M4 16 17 3a2 2 0 0 1 3 0l1 1a2 2 0 0 1 0 3L8 20l-5 1Z')}</button>
+    </div>
     <div class="update-banner" id="update-banner" role="status" hidden>${text('updateReady')}<div class="row"><button class="primary" data-update>${text('updateNow')}</button><button class="quiet" id="update-later">${text('later')}</button></div></div>
     <main id="main" tabindex="-1">
       <div id="storage-warning" class="notice warning" role="alert" hidden><strong data-i18n="storageBlocked"></strong>${text('storageExplain', 'p')}<p id="storage-error" class="error"></p></div>
       <p id="offline-notice" class="notice warning" role="status" hidden data-i18n="offline"></p>
-      <section data-views="home">
-        <div class="hero">${text('heroTop', 'p', 'class="eyebrow"')}<h1>${text('heroA')}<br><span class="accent" data-i18n="heroB"></span></h1>${text('heroText', 'p')}</div>
-        <form id="address-form"><label class="sr-only" for="address" data-i18n="address"></label><div class="address-box"><span class="address-symbol" aria-hidden="true">⌕</span><input id="address" name="url" type="text" inputmode="url" autocomplete="url" spellcheck="false" maxlength="2048" placeholder="${esc(t('addressPlaceholder'))}"><button type="button" id="save-address" class="quiet">${text('save')}</button><button type="submit" class="primary">${text('open')}</button></div></form>
-        ${text('addressHint', 'p', 'class="hint"')}<p id="address-error" class="error" role="alert"></p>
+      <section class="launch-pad" data-views="home">
+        ${text('home','h1','class="sr-only"')}
+        <form id="address-form">
+          <label class="sr-only" for="address" data-i18n="address"></label>
+          <div class="address-box"><span class="address-symbol">${glyph('M19 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M17 16l5 5')}</span>
+            <input id="address" name="url" type="text" inputmode="url" autocomplete="url" spellcheck="false" maxlength="2048" placeholder="${esc(t('addressPlaceholder'))}">
+            <button type="button" id="save-address" class="icon quiet">${glyph('M6 3h12v18l-6-4-6 4Z M12 7v6M9 10h6')}${text('save','span','class="sr-only"')}</button>
+            <button type="submit" class="icon primary">${glyph('M5 12h14m-6-6 6 6-6 6')}${text('open','span','class="sr-only"')}</button>
+          </div>
+        </form>
+        <p id="address-error" class="error" role="alert"></p>
+        <div class="quick-games">
+        <details id="cloud-play">
+          <summary>
+            <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+              <path d="M9 25h14a7 7 0 0 0 1-14 9 9 0 0 0-17 2A6.1 6.1 0 0 0 9 25Z"/>
+              <path d="m14 12 6 4-6 4Z" fill="currentColor"/>
+            </svg>
+            <span class="planet" aria-hidden="true"></span>
+            <span>${text('cloudTitle','strong')}${text('cloudMode','small')}</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="cloud-body">
+            ${text('cloudIntro','p')}
+            ${text('cloudHost','label','for="cloud-host"')}
+            <div class="cloud-controls">
+              <input id="cloud-host" inputmode="url" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" dir="ltr" placeholder="https://play.example.org" aria-describedby="cloud-help cloud-error cloud-target">
+              <a class="button primary" id="cloud-launch" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-disabled="true">${text('cloudLaunch')}${glyph('M6 18 18 6H8m10 0v10')}</a>
+            </div>
+            <p id="cloud-error" class="error" role="alert" hidden data-i18n="cloudInvalid"></p>
+            <output id="cloud-target" for="cloud-host" dir="ltr"></output>
+            ${text('cloudHelp','p','class="hint" id="cloud-help"')}
+            ${text('cloudNeedsRtc','p','id="cloud-rtc" class="notice warning" hidden')}
+          </div>
+        </details>
+        <button class="quick-tile" id="open-owned-runtime">
+          ${glyph('M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M9 7C3 10 1 15 3 18s8 2 13-2 7-8 5-10c-1-1-3-1-5-1 M6 6h.01 M19 20h.01')}
+          <span><strong>Orbit Catch</strong>${text('localGame','small')}</span>
+        </button>
+        <button class="quick-tile" id="open-local-runtime-lab">
+          ${glyph('M8 3h8 M10 3v7L4 19a1.4 1.4 0 0 0 1.4 2h13.2a1.4 1.4 0 0 0 1.4-2l-6-9V3 M7 15h10')}
+          <span id="runtime-lab-entry"><strong>Runtime Lab</strong>${text('localLab','small')}</span>
+        </button>
+        </div>
       </section>
       <section data-views="home library" id="saved-section">
         <div class="section-heading"><div>${text('yourSites', 'h2')}${text('yourSitesHint', 'p')}</div><button id="add-site">＋ ${text('add')}</button></div>
         <div class="row filter-row"><button class="quiet" data-filter="all" aria-pressed="true">${text('all')}</button><button class="quiet" data-filter="favorites" aria-pressed="false">☆ ${text('favorites')}</button><small id="card-count"></small></div>
-        <div id="cards" class="cards"></div><div id="cards-empty" class="empty" hidden data-i18n="empty"></div><button id="show-more" class="quiet" hidden>${text('showMore')}</button>
+        <div class="site-list"><div id="cards" class="cards"></div><div id="cards-empty" class="empty" hidden data-i18n="empty"></div><button id="show-more" class="quiet" hidden>${text('showMore')}</button></div>
         <div class="notice"><strong data-i18n="externalTitle"></strong>${text('externalBody', 'p')}</div>
       </section>
-      <section data-views="home"><div class="capabilities"><div class="capability"><span class="symbol" aria-hidden="true">◉</span>${text('deviceTitle', 'h3')}${text('deviceText', 'p')}</div><div class="capability"><span class="symbol" aria-hidden="true">↓</span>${text('installTitle', 'h3')}${text('installText', 'p')}</div><div class="capability"><span class="symbol" aria-hidden="true">◫</span>${text('splitTitle', 'h3')}${text('splitText', 'p')}</div></div></section>
-      <section data-views="home"><div class="panel owned-runtime-entry">${text('runtime', 'h2')}${text('runtimeIntro', 'p')}<button class="primary" id="open-owned-runtime">${text('runtimeOpen')}</button>${text('runtimeLimit', 'p', 'class="hint"')}</div></section>
-      <section data-views="home"><div class="panel owned-runtime-entry" id="runtime-lab-entry">${text('runtimeLab', 'h2')}${text('runtimeLabIntro', 'p')}<button id="open-local-runtime-lab">${text('runtimeLabOpen')}</button>${text('runtimeLabLimit', 'p', 'class="hint"')}</div></section>
       <section data-views="history" hidden><div class="section-heading"><div>${text('history', 'h2')}${text('historyHint', 'p')}</div><button id="clear-history" class="quiet">${text('clearHistory')}</button></div><div class="panel"><ol id="history-list" class="history-list"></ol><p id="history-empty" class="empty" data-i18n="emptyHistory"></p></div></section>
-      <section data-views="workspace" hidden><div class="section-heading"><div>${text('workspace', 'h2')}${text('workspaceHint', 'p')}</div><div class="row"><button id="open-playground">${text('playground')}</button><button id="choose-pane" class="primary">${text('chooseSite')}</button></div></div><div class="notice">${text('embedBody', 'p')}</div><div class="workspace"><p id="workspace-empty" class="empty" data-i18n="workspaceEmpty"></p><div id="panes" class="panes"></div></div></section>
+      <section id="workspace-view" data-views="workspace" hidden><div class="section-heading"><div>${text('workspace', 'h2')}${text('workspaceHint', 'p')}</div><div class="row"><button id="open-playground">${text('playground')}</button><button id="choose-pane" class="primary">${text('chooseSite')}</button></div></div><div id="pane-tabs" class="row" hidden></div><div class="workspace"><p id="workspace-empty" class="empty" data-i18n="workspaceEmpty"></p><div id="panes" class="panes"></div></div></section>
       <section data-views="settings" hidden>
         <div class="section-heading"><div>${text('settings', 'h2')}${text('settingsHint', 'p')}</div></div>
         <div class="panel settings-grid"><div class="field"><label for="language" data-i18n="language"></label><select id="language"><option value="th">ไทย</option><option value="en">English</option></select></div><div class="field"><label for="theme" data-i18n="theme"></label><select id="theme">${option('system','system')}${option('dark','dark')}${option('light','light')}</select></div><div class="field"><label for="performance" data-i18n="performance"></label><select id="performance">${option('auto','auto')}${option('battery','batterySaver')}${option('balanced','balanced')}${option('performance','performanceMode')}</select>${text('performanceHint','small')}</div><div class="field"><label data-i18n="savedLabel"></label><p id="saved-count"></p>${text('noExternalControl','small')}</div></div>
@@ -101,17 +152,151 @@ function toast(message: string): void {
   toastTimer = setTimeout(() => { $('#toast').hidden = true; }, 4500);
 }
 
+bindCloudPlay($('#cloud-play'));
+
+function profileName(p: typeof profiles[number]): string {
+  return p.name || t('mainProfile');
+}
+
+function renderProfiles(): void {
+  const list = $('#profile-tabs');
+  const signature = JSON.stringify([profiles, activeId, store.state.settings.lang]);
+  if (profileSignature === signature) return;
+  profileSignature = signature;
+  list.setAttribute('aria-label', t('profiles'));
+  for (const [id, label] of [['#new-profile', t('addProfile')], ['#edit-profile', t('renameProfile')]]) {
+    $(id).setAttribute('aria-label', label);
+    $(id).title = label;
+  }
+  list.replaceChildren(...profiles.map((p, i) => {
+    const button = document.createElement('button');
+    const selected = p.id === activeId;
+    button.type = 'button';
+    button.setAttribute('role', 'tab');
+    button.setAttribute('aria-selected', String(selected));
+    button.setAttribute('aria-controls', 'main');
+    button.tabIndex = selected ? 0 : -1;
+    button.className = 'profile-tab';
+    button.title = profileName(p);
+    button.dataset.profile = p.id;
+    const avatar = document.createElement('span');
+    avatar.className = 'avatar color-' + (i % 5);
+    avatar.setAttribute('aria-hidden', 'true');
+    avatar.textContent = String(i + 1).padStart(2, '0');
+    const name = document.createElement('span');
+    name.textContent = profileName(p);
+    button.append(avatar, name);
+    button.onclick = () => switchProfile(p.id);
+    return button;
+  }));
+  list.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+
+function switchProfile(id: string): void {
+  if (id === activeId || !profiles.some(p => p.id === id)) return;
+  const previous = sessions.get(activeId)!;
+  previous.focusedPane = focusedPane;
+  // Keep only a validated server origin in this window. Never retain a key or an unfinished address.
+  previous.host = $<HTMLOutputElement>('#cloud-target').value;
+  panes.forEach(pane => { pane.hidden = true; });
+  let next = sessions.get(id);
+  if (!next) {
+    const launcher = createLauncherStore(id, store.state.settings);
+    launcher.subscribe(() => { if (activeId === id) render(); });
+    next = { store: launcher, panes: new Map(), host: '', focusedPane: '' };
+    sessions.set(id, next);
+  }
+  activeId = id;
+  selectProfile(id);
+  ({ store, panes, focusedPane } = next);
+  filter = 'all'; shown = 24; dragId = null;
+  $('#address-error').textContent = '';
+  $<HTMLInputElement>('#address').value = '';
+  const host = $<HTMLInputElement>('#cloud-host');
+  host.value = next.host;
+  host.dispatchEvent(new Event('input'));
+  $('.site-list').scrollTop = 0;
+  render();
+  $('#profile-tabs [aria-selected=true]').focus({ preventScroll: true });
+}
+
+function editProfile(rename: boolean): void {
+  const current = rename ? profiles.find(p => p.id === activeId) : undefined;
+  const label = current ? profileName(current) : t('profile') + ' ' + (profiles.length + 1);
+  showDialog(t(rename ? 'renameProfile' : 'addProfile'),
+    '<p>' + esc(t('profileScope')) + '</p><div class="field"><label for="profile-name">' + esc(t('profileName')) +
+    '</label><input id="profile-name" required name="name" autocomplete="off" maxlength="32" value="' + esc(label) + '"></div>',
+    data => {
+      const name = String(data.get('name') ?? '').trim();
+      if (!name || profiles.some(p => p !== current && profileName(p) === name)) { toast(t('profileInvalid')); return; }
+      try {
+        const id = saveProfile(name, current);
+        profiles = profileList();
+        if (rename) renderProfiles(); else switchProfile(id);
+      } catch { toast(t('storageProblem')); }
+    }, t(rename ? 'renameProfile' : 'addProfile'));
+  $<HTMLInputElement>('#profile-name').select();
+}
+
+$('#new-profile').onclick = () => editProfile(false);
+$('#edit-profile').onclick = () => editProfile(true);
+$('#profile-tabs').onkeydown = event => {
+  const current = profiles.findIndex(p => p.id === activeId);
+  const key = event.key;
+  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(key)) return;
+  event.preventDefault();
+  const index = key === 'Home' ? 0 : key === 'End' ? profiles.length - 1 :
+    (current + profiles.length + (key === 'ArrowRight' ? 1 : -1)) % profiles.length;
+  switchProfile(profiles[index].id);
+};
+observeProfiles(() => {
+  const updated = profileList();
+  if (updated.some(p => p.id === activeId)) { profiles = updated; renderProfiles(); }
+});
+
+let paneSignature = '';
+function renderPanes(): void {
+  const bar = $('#pane-tabs');
+  const next = JSON.stringify([activeId, [...panes.keys()], focusedPane, store.state.settings.lang]);
+  if (paneSignature === next) return;
+  paneSignature = next;
+  bar.replaceChildren();
+  bar.hidden = !panes.size;
+  $('#panes').classList.toggle('single', !!focusedPane || panes.size === 1);
+  const add = (id: string, label: string) => {
+    const button = document.createElement('button');
+    button.textContent = label;
+    button.setAttribute('aria-pressed', String(focusedPane === id));
+    button.onclick = () => {
+      focusedPane = id;
+      renderPanes();
+      $('#pane-tabs [aria-pressed=true]').focus({ preventScroll: true });
+    };
+    bar.appendChild(button);
+  };
+  add('', t('allPanes'));
+  let index = 0;
+  panes.forEach((pane, id) => {
+    pane.hidden = !!focusedPane && focusedPane !== id;
+    add(id, ++index + ' · ' + pane.querySelector('strong')!.textContent);
+  });
+  bar.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+
+
 async function commit(action: () => Promise<unknown>, success?: CopyKey): Promise<void> {
   try { await action(); if (success) toast(t(success)); }
   catch (error) { toast(`${t('storageProblem')}: ${error instanceof Error ? error.message : String(error)}`); render(); }
 }
 
 function navigate(next: View): void {
+  if (next !== view) $('#main').scrollTop = 0;
   view = next;
+  $('.shell').dataset.view = view;
   document.querySelectorAll<HTMLElement>('[data-views]').forEach(el => { el.hidden = !el.dataset.views!.split(' ').includes(view); });
   document.querySelectorAll<HTMLElement>('[data-nav]').forEach(el => el.setAttribute('aria-current', el.dataset.nav === view ? 'page' : 'false'));
   $('#section-name').textContent = t(view);
-  $('#float-top').hidden = view !== 'workspace';
+  $('#float-top').hidden = view !== 'workspace' || $('#main').scrollHeight <= $('#main').clientHeight;
   if (view === 'settings') void readBattery();
   if (view === 'runtime') showOwnedRuntime();
   if (view === 'runtimeLab') showLocalRuntimeLab();
@@ -247,7 +432,7 @@ function editCard(card?: Card, initialUrl = ''): void {
 }
 
 function cardButton(action: string, id: string, key: CopyKey, symbol: string, pressed?: boolean, disabled = false): string {
-  return `<button data-card-action="${action}" data-card-id="${esc(id)}" aria-label="${esc(t(key))}" title="${esc(t(key))}" ${pressed === undefined ? '' : `aria-pressed="${pressed}"`} ${disabled ? 'disabled' : ''}>${symbol}</button>`;
+  return `<button data-card-action="${action}" data-card-id="${esc(id)}" aria-label="${esc(t(key))}" title="${esc(t(key))}" ${pressed === undefined ? '' : `aria-pressed="${pressed}"`} ${disabled ? 'disabled' : ''}>${glyph(symbol)}</button>`;
 }
 
 function orderedCards(): Card[] {
@@ -260,7 +445,7 @@ function cardMarkup(card: Card, index: number, total: number): string {
   index = peers.findIndex(c => c.id === card.id);
   total = peers.length;
   const mark = card.name.trim().slice(0, 1).toLocaleUpperCase();
-  return `<article class="card" draggable="${!blocked}" data-card-id="${esc(card.id)}"><div class="card-header"><span class="site-mark" aria-hidden="true">${esc(mark)}</span><div class="card-tags">${card.pinned ? `<span class="card-tag">${esc(t('pinned'))}</span>` : ''}${card.favorite ? '<span class="card-tag" aria-hidden="true">★</span>' : ''}</div></div><h3>${esc(card.name)}</h3><p class="card-url" title="${esc(card.url)}">${esc(card.url)}</p><a class="button primary" href="${esc(card.url)}" target="_blank" rel="noopener noreferrer" data-launch="${esc(card.id)}">${esc(t('open'))}</a><div class="card-tools">${cardButton('favorite',card.id,card.favorite?'unfavorite':'favorite',card.favorite?'★':'☆',card.favorite,blocked)}${cardButton('pin',card.id,card.pinned?'unpin':'pin','⌖',card.pinned,blocked)}${cardButton('embed',card.id,'embed','◫')}${cardButton('edit',card.id,'edit','✎',undefined,blocked)}${cardButton('up',card.id,'up','↑',undefined,blocked||index===0)}${cardButton('down',card.id,'down','↓',undefined,blocked||index===total-1)}${cardButton('remove',card.id,'remove','×',undefined,blocked)}</div></article>`;
+  return `<article class="card" draggable="${!blocked}" data-card-id="${esc(card.id)}"><div class="card-header"><span class="site-mark" aria-hidden="true">${esc(mark)}</span><div class="card-tags">${card.pinned ? `<span class="card-tag">${esc(t('pinned'))}</span>` : ''}${card.favorite ? '<span class="card-tag" aria-hidden="true">★</span>' : ''}</div></div><h3>${esc(card.name)}</h3><p class="card-url" title="${esc(card.url)}">${esc(card.url)}</p><a class="button primary" href="${esc(card.url)}" target="_blank" rel="noopener noreferrer" data-launch="${esc(card.id)}">${esc(t('open'))}</a><div class="card-tools">${cardButton('favorite',card.id,card.favorite?'unfavorite':'favorite','M12 3l2.8 5.8L21 10l-4.5 4.4 1 6.1L12 17.6l-5.5 2.9 1-6.1L3 10l6.2-1.2Z',card.favorite,blocked)}${cardButton('pin',card.id,card.pinned?'unpin':'pin','m14 3 7 7-3 1-4 4-1 4-8-8 4-1 4-4Z M9 15l-6 6',card.pinned,blocked)}${cardButton('embed',card.id,'embed','M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM12 3v18')}${cardButton('edit',card.id,'edit','m15 5 4 4 M4 16 17 3a2 2 0 0 1 3 0l1 1a2 2 0 0 1 0 3L8 20l-5 1Z',undefined,blocked)}${cardButton('up',card.id,'up','M12 20V4m-6 6 6-6 6 6',undefined,blocked||index===0)}${cardButton('down',card.id,'down','M12 4v16m-6-6 6 6 6-6',undefined,blocked||index===total-1)}${cardButton('remove',card.id,'remove','M6 6l12 12M18 6 6 18',undefined,blocked)}</div></article>`;
 }
 
 function formatTime(value: string | number): string {
@@ -282,6 +467,7 @@ function renderCards(): void {
       replacement?.focus({ preventScroll: true });
     }
   }
+  $('.filter-row').classList.toggle('available', store.state.cards.length > 1 || filter === 'favorites' || cards.some(c => c.favorite));
   $('#cards-empty').hidden = cards.length > 0;
   $('#show-more').hidden = cards.length <= shown;
   $('#card-count').textContent = `${cards.length} ${t('savedLabel')}`;
@@ -367,7 +553,7 @@ function renderPwa(): void {
 }
 
 function render(): void {
-  applyPresentation(); renderCards(); renderHistory(); renderMetrics(); renderPwa();
+  applyPresentation(); renderProfiles(); renderPanes(); renderCards(); renderHistory(); renderMetrics(); renderPwa();
   $('#storage-warning').hidden = store.status !== 'blocked';
   $('#storage-error').textContent = store.error?.message ?? '';
   $('#offline-notice').hidden = navigator.onLine;
@@ -378,7 +564,6 @@ function render(): void {
 }
 
 function requestPane(url: string, name: string, owned = false): void {
-  if (panes.size >= 2) { toast(t('maxPanes')); navigate('workspace'); return; }
   if (owned) { addPane(url,name,true); return; }
   // Production CSP permits only HTTPS third-party frames. Do not offer an action
   // that is guaranteed to be blocked, even when the launcher is served on loopback.
@@ -387,7 +572,6 @@ function requestPane(url: string, name: string, owned = false): void {
 }
 
 function addPane(url: string, name: string, owned: boolean): void {
-  if (panes.size >= 2) { toast(t('maxPanes')); return; }
   const id = crypto.randomUUID();
   const pane = document.createElement('article');
   pane.className = 'pane'; pane.dataset.owned = String(owned);
@@ -400,12 +584,12 @@ function addPane(url: string, name: string, owned: boolean): void {
   frame.src = url;
   pane.querySelector('.pane-head')!.after(frame);
   $('#panes').append(pane); panes.set(id,pane);
+  if (panes.size > 2 || focusedPane) focusedPane = id;
   // Never replace these iframe nodes during card/settings/history renders.
   navigate('workspace');
 }
 
 function choosePane(): void {
-  if (panes.size >= 2) { toast(t('maxPanes')); return; }
   const cards = orderedCards();
   showDialog(t('chooseSite'), `<div class="field"><label for="pane-site">${esc(t('savedLabel'))}</label><select name="card" id="pane-site" required>${cards.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></div>`, data => {
     const card = store.state.cards.find(c=>c.id===data.get('card'));
@@ -427,7 +611,8 @@ async function reorderTo(dragged: string, target: string): Promise<void> {
   const dest = store.state.cards.find(c=>c.id===target);
   if(!source || !dest || source.pinned !== dest.pinned) return;
   // Explicit user reordering; each committed step rereads the latest transaction state.
-  for(let n=0;n<store.state.cards.length;n++) {
+  const owner = store;
+  for (let n = 0; owner === store && n < store.state.cards.length; n++) {
     const ids = store.state.cards.filter(c=>c.pinned===source.pinned).map(c=>c.id);
     const from=ids.indexOf(dragged), to=ids.indexOf(target);
     if(from<0||to<0||from===to) break;
@@ -451,7 +636,7 @@ document.addEventListener('click', event => {
   if(button.dataset.paneUrl) { record(button.dataset.paneUrl,new URL(button.dataset.paneUrl).hostname); return; }
   if(button.dataset.closePane) {
     const id=button.dataset.closePane;
-    confirmAction(t('closePane'),t('closePaneBody'),()=>{panes.get(id)?.remove(); panes.delete(id); render();},t('closePane')); return;
+    confirmAction(t('closePane'),t('closePaneBody'),()=>{panes.get(id)?.remove(); panes.delete(id); if (focusedPane === id) focusedPane = [...panes.keys()].at(-1) ?? ''; render();},t('closePane')); return;
   }
   const c=store.state.cards.find(c=>c.id===button.dataset.cardId);
   if(!c) return;
@@ -490,7 +675,7 @@ $('#retry-local-runtime-lab').addEventListener('click',()=>{
   ownedRuntimeLab.remove(); ownedRuntimeLab = null; ownedRuntimeLabState = 'idle'; showLocalRuntimeLab();
 });
 $('#choose-pane').addEventListener('click',choosePane);
-$('#float-top').addEventListener('click',()=>window.scrollTo({top:0,behavior:reducedEffects()?'instant':'smooth'}));
+$('#float-top').addEventListener('click',()=>$('#main').scrollTo({top:0,behavior:reducedEffects()?'instant':'smooth'}));
 $('#fullscreen').addEventListener('click',()=>{const action=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();void action.catch(()=>toast(t('fullscreenFailed')));});
 document.addEventListener('fullscreenchange',applyPresentation);
 $('#update-later').addEventListener('click',()=>{dismissedUpdate=true;renderPwa();});
@@ -515,8 +700,9 @@ $('#export-data').addEventListener('click',async()=>{
 });
 $('#import-data').addEventListener('click',()=>$<HTMLInputElement>('#import-file').click());
 $('#import-file').addEventListener('change',async()=>{
+  const targetStore=store;
   const input=$<HTMLInputElement>('#import-file');const file=input.files?.[0]; input.value=''; if(!file)return;
-  try { if(file.size>2_000_000)throw new Error('size');const data:unknown=JSON.parse(await file.text());confirmAction(t('import'),t('importConfirm'),()=>commit(()=>store.importData(data),'imported')); }
+  try { if(file.size>2_000_000)throw new Error('size');const data:unknown=JSON.parse(await file.text());if(store!==targetStore)return;confirmAction(t('import'),t('importConfirm'),()=>commit(()=>store.importData(data),'imported')); }
   catch{toast(t('importInvalid'));}
 });
 $('#dialog-form').addEventListener('submit',event=>{event.preventDefault();const action=dialogAction;const data=new FormData($<HTMLFormElement>('#dialog-form'));$<HTMLDialogElement>('#dialog').close();if(action)void Promise.resolve(action(data)).catch(()=>toast(t('storageProblem')));});
@@ -526,7 +712,9 @@ document.addEventListener('keydown',event=>{if(event.key==='/'&&!event.ctrlKey&&
 document.addEventListener('visibilitychange',()=>{applyPresentation();renderMetrics();});
 for(const event of ['online','offline'])window.addEventListener(event,render);
 darkQuery.addEventListener('change',applyPresentation);motionQuery.addEventListener('change',()=>{applyPresentation();renderMetrics();});
-store.subscribe(render);pwa.subscribe(renderPwa);
-void store.ready.then(()=>{shown=store.state.settings.performance==='battery'?8:store.state.settings.performance==='performance'?48:reducedEffects()?16:24;render();});
+const primaryStore = store;
+primaryStore.subscribe(() => { if (store === primaryStore) render(); });
+pwa.subscribe(renderPwa);
+void primaryStore.ready.then(()=>{if(store!==primaryStore)return;shown=store.state.settings.performance==='battery'?8:store.state.settings.performance==='performance'?48:reducedEffects()?16:24;render();});
 void pwa.ready.then(renderPwa).catch(()=>renderPwa());
 render();
