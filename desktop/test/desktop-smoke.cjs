@@ -96,19 +96,25 @@ async function smoke(executable, quick = false) {
         const win = BrowserWindow.getAllWindows()[0]
         const [view, other] = win.contentView.children
         const wc = view.webContents
-        win.focus()
         const deadline = Date.now() + 10000
-        while (!view.getVisible() || other.getVisible() || !view.getBounds().width || !view.getBounds().height) {
-          if (Date.now() >= deadline) throw Error('Native tab did not become the only visible view')
+        let point
+        while (Date.now() < deadline) {
+          if (!win.isFocused()) win.focus()
+          if (view.getVisible() && !other.getVisible() && view.getBounds().width && view.getBounds().height) {
+            if (!wc.isFocused()) wc.focus()
+            point = await wc.executeJavaScript(`(() => {
+              const {left, top, width, height} = target.getBoundingClientRect()
+              const x = Math.floor(left + width / 2), y = Math.floor(top + height / 2)
+              return document.hasFocus() && document.elementFromPoint(x,y) === target ? {x,y} : null
+            })()`)
+            if (point && wc.isFocused() && view.getVisible() && !other.getVisible()) break
+          }
+          point = null
           await new Promise(resolve => setTimeout(resolve, 25))
         }
-        wc.focus()
-        const point = await wc.executeJavaScript(`new Promise(resolve => requestAnimationFrame(() => {
-          const {left, top, width, height} = target.getBoundingClientRect()
-          const x = Math.floor(left + width / 2), y = Math.floor(top + height / 2)
-          resolve(document.elementFromPoint(x,y) === target ? {x,y} : null)
-        }))`)
-        if (!point || !wc.isFocused()) throw Error('Native input is not ready for a trusted click')
+        if (!point) throw Error('No focused input in the active view: ' + JSON.stringify({
+          visible:view.getVisible(), other:other.getVisible(), focused:wc.isFocused(), window:win.isFocused()
+        }))
         for (const type of ['mouseDown','mouseUp']) wc.sendInputEvent({type,...point,button:'left',clickCount:1})
       })
       await page.waitForSelector('wut-keyboard:not([hidden])')
@@ -127,11 +133,32 @@ async function smoke(executable, quick = false) {
       await page.waitForFunction(url => document.querySelector('.pane:not([hidden])')?.dataset.url === url, url)
       await page.click('[data-page=forward]')
       await page.waitForFunction(url => document.querySelector('.pane:not([hidden])')?.dataset.url === url, url+'next')
+      // Navigation commits before did-finish-load. Observe the actual pane
+      // before inducing a crash so a fast restart cannot hide the transition.
+      await page.waitForFunction(([id, url]) => {
+        const pane = document.querySelector('.pane[data-tab-id="' + id + '"]')
+        return pane?.dataset.url === url && pane.dataset.status === 'online'
+      }, [rows[0].id, url + 'next'])
+      const beforeCrash = await exec(app, 0, 'documentId')
       const other = await exec(app, 1, 'documentId')
+      await page.evaluate(id => {
+        const pane = document.querySelector('.pane[data-tab-id="' + id + '"]')
+        const states = window.recoveryStates = []
+        const observer = new MutationObserver(records => {
+          // oldValue also covers multiple transitions within one frame.
+          states.push(...records.map(record => record.oldValue), pane.dataset.status)
+          if (states.includes('recovering') && pane.dataset.status === 'online') observer.disconnect()
+        })
+        observer.observe(pane, {attributes:true, attributeFilter:['data-status'], attributeOldValue:true})
+      }, rows[0].id)
       await app.evaluate(({BrowserWindow}) =>
         BrowserWindow.getAllWindows()[0].contentView.children[0].webContents.forcefullyCrashRenderer())
-      await page.waitForSelector('.pane[data-status=recovering]', {state:'attached'})
-      await page.waitForFunction(() => document.querySelectorAll('.pane[data-status=online]').length === 2)
+      await page.waitForFunction(() => window.recoveryStates.includes('recovering') &&
+        document.querySelectorAll('.pane[data-status=online]').length === 2).catch(async error => {
+        throw Error('Renderer state transitions ' + JSON.stringify(await page.evaluate(() => window.recoveryStates)),
+          {cause:error})
+      })
+      assert.notEqual(await exec(app, 0, 'documentId'), beforeCrash)
       assert.equal(await exec(app, 1, 'documentId'), other)
       assert.equal(await exec(app, 0, 'localStorage.user'), 'one')
       await app.close()
