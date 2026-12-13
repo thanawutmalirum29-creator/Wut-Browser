@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Fetch and require full, successful Android evidence for the exact release commit."""
 import argparse
+from merge_evidence import Evidence, api, git, verify_pr, verify_run
 import hashlib
 import json
 import re
@@ -349,10 +350,6 @@ def validate_evidence(evidence, source_sha, source_root):
             "scope": "Exact-source debug instrumentation; production signer/install-r has a separate release gate"}
 
 
-def gh_json(endpoint):
-    return json.loads(subprocess.check_output(["gh", "api", endpoint], text=True))
-
-
 def require_endurance(channel, run):
     """Only the explicitly designated 0.1.6 main push uses the short measurements."""
     if channel == "preview":
@@ -378,71 +375,74 @@ def main():
     source_root = Path(__file__).resolve().parent.parent
     checked_out = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True, cwd=source_root).strip()
     require(checked_out == args.source_sha, "Evidence verifier must run from the exact release source")
-    run = gh_json(f"repos/{REPOSITORY}/actions/runs/{args.run_id}")
-    require(run.get("status") == "completed" and run.get("conclusion") == "success", "CI run did not finish successfully")
-    require(run.get("head_branch") == "main" and run.get("head_sha") == args.source_sha,
-            "CI run must be from main on the exact release source")
-    require(run.get("path") == ".github/workflows/ci.yml" and run.get("event") in ("push", "workflow_dispatch"),
-            "Evidence must come from the repository's full Android CI workflow")
-    require(run.get("repository", {}).get("full_name") == REPOSITORY
-            and run.get("head_repository", {}).get("full_name") == REPOSITORY, "CI evidence came from another repository")
-    jobs = gh_json(f"repos/{REPOSITORY}/actions/runs/{args.run_id}/jobs?filter=latest&per_page=100").get("jobs", [])
-    required_jobs = ["build", "device-tests", "device-tests-api35-regression", "cloud-play", "verify-complete-evidence"]
+    run = api(f"actions/runs/{args.run_id}")
+    require(run["event"] in ("push", "workflow_dispatch") and run["head_branch"] == "main", "Wrong main CI run")
+    verify_run(run, "ci", args.source_sha, run["event"])
     endurance = require_endurance(args.channel, run)
-    required_jobs.extend(f"cloud-endurance-{m}" if m else f"cloud-smoke-{n}" for n, m in workloads(endurance))
-    attempt = run["run_attempt"]
-    for name in required_jobs:
-        selected = [job for job in jobs if job.get("name") == name]
-        require(len(selected) == 1 and selected[0].get("conclusion") == "success"
-                and selected[0].get("run_attempt") == attempt,
-                f"Require exactly one successful job from this CI attempt: {name}")
-    artifacts = gh_json(f"repos/{REPOSITORY}/actions/runs/{args.run_id}/artifacts?per_page=100").get("artifacts", [])
-    downloaded = {}
-    def download(name, folder):
-        name = f"{name}-{attempt}"
-        selected = [item for item in artifacts if item.get("name") == name and not item.get("expired")]
-        require(len(selected) == 1, f"Expected one unexpired evidence artifact: {name}")
-        artifact = selected[0]
-        require(artifact.get("workflow_run", {}).get("head_sha") == args.source_sha,
-                "Artifact source differs from release source")
-        subprocess.run(["gh", "run", "download", args.run_id, "--repo", REPOSITORY,
-                        "--name", name, "--dir", str(folder)], check=True)
-        downloaded[name] = {"id": artifact["id"], "digest": artifact.get("digest")}
-        return artifact
-    artifact = download("android-device-test-evidence", args.download_dir / "canonical")
-    roots = [path.parent for path in (args.download_dir / "canonical").rglob("android-tests.json")]
+    evidence = Evidence(run)
+    evidence.require_jobs(["evidence"])
+    receipt = evidence.receipt(args.download_dir / "main")
+    require(receipt["commit"] == args.source_sha and receipt["tree"] == git("rev-parse", "HEAD^{tree}")
+            and receipt["workflow"] == "ci", "Wrong main receipt")
+    tested = args.source_sha
+    if receipt["mode"] == "reuse":
+        require(run["event"] == "push", "Only merged main pushes may reuse PR results")
+        from merge_evidence import environment
+        evidence, tested = verify_pr("ci", args.source_sha, receipt["tree"], receipt["before"],
+                                     environment("ci"), args.download_dir / "pr")
+        require(receipt["origin"] == [evidence.run["id"], evidence.attempt, tested], "Source attempt changed")
+    else:
+        require(receipt["mode"] == "test", "No full test run")
+    result = validate_run(evidence, tested, args.download_dir, endurance, args.channel)
+    result.update(source=args.source_sha, mainRunId=run["id"], decision=receipt)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(result, indent=2) + "\n")
+    print(json.dumps(result, indent=2))
+
+
+def validate_run(evidence, tested, root, endurance, channel):
+    run, attempt, download = evidence.run, evidence.attempt, evidence.download
+    source_root = Path.cwd()
+    required = ["build", "device-tests", "device-tests-api35-regression", "cloud-play", "verify-complete-evidence"]
+    required.extend(f"cloud-endurance-{m}" if m else f"cloud-smoke-{n}" for n, m in workloads(endurance))
+    evidence.require_jobs(required, check_image=run["event"] == "pull_request")
+    download("build-reports-and-debug-apk", root / "build")
+    for component in ("app", "core"):
+        reports = list((root / "build" / component).rglob("TEST-*.xml"))
+        require(reports, f"No unit reports for {component}")
+        for report in reports:
+            cases(report)
+    artifact = download("android-device-test-evidence", root / "canonical")
+    roots = [path.parent for path in (root / "canonical").rglob("android-tests.json")]
     require(len(roots) == 1, "Full controlled-suite artifact is absent or ambiguous (migration-only is insufficient)")
-    result = validate_evidence(roots[0], args.source_sha, source_root)
-    regression_artifact = download("android-api35-regression-evidence", args.download_dir / "api35")
-    regression_roots = [path.parent for path in (args.download_dir / "api35").rglob("regression.json")]
+    result = validate_evidence(roots[0], tested, source_root)
+    regression_artifact = download("android-api35-regression-evidence", root / "api35")
+    regression_roots = [path.parent for path in (root / "api35").rglob("regression.json")]
     require(len(regression_roots) == 1, "API35 regression artifact is absent or ambiguous")
-    result["api35Regression"] = validate_api35_regression(regression_roots[0], args.source_sha, source_root)
+    result["api35Regression"] = validate_api35_regression(regression_roots[0], tested, source_root)
     result["api35Regression"].update(artifactId=regression_artifact["id"], artifactDigest=regression_artifact.get("digest"))
     for count, minutes in workloads(endurance):
         name = f"cloud-streams-{count}-{minutes}"
-        download(name, args.download_dir / "cloud" / name)
-    result["cloudPlay"] = validate_cloud(args.download_dir / "cloud", args.source_sha, source_root, endurance)
-    result["releaseChannel"] = args.channel
+        download(name, root / "cloud" / name)
+    result["cloudPlay"] = validate_cloud(root / "cloud", tested, source_root, endurance)
+    result["releaseChannel"] = channel
     result["cloudEndurance"] = "verified" if endurance else "not_run"
-    download("ci-verification", args.download_dir / "verified")
-    verification = read_json(args.download_dir / "verified" / "verified.json")
-    tree = subprocess.check_output(["git", "rev-parse", "HEAD^{tree}"], text=True, cwd=source_root).strip()
-    require(verification.get("source") == args.source_sha and verification.get("tree") == tree
-            and verification.get("runId") == int(args.run_id) and verification.get("attempt") == attempt
+    download("ci-verification", root / "verified")
+    verification = read_json(root / "verified" / "verified.json")
+    tree = git("rev-parse", "HEAD^{tree}")
+    require(verification.get("source") == tested and verification.get("tree") == tree
+            and verification.get("runId") == int(run['id']) and verification.get("attempt") == attempt
             and verification.get("cloudPlay") == result["cloudPlay"]
             and verification.get("fullSuite") == result["fullSuite"]
             and verification.get("api35Regression") == result["api35Regression"]["summary"],
             "Release evidence differs from the independently verified CI run")
     result["tree"] = tree
-    result["artifacts"] = downloaded
+    result["artifacts"] = evidence.downloaded
     result["jobs"] = [{key: job.get(key) for key in ("name", "id", "run_attempt", "started_at", "completed_at", "conclusion")}
-                      for job in jobs]
-    result.update({"status": "verified", "source": args.source_sha, "runId": int(args.run_id),
-                   "runUrl": run["html_url"], "runAttempt": run.get("run_attempt"),
-                   "artifactId": artifact["id"], "artifactDigest": artifact.get("digest")})
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(result, indent=2) + "\n")
-    print(json.dumps(result, indent=2))
+                      for job in evidence.jobs]
+    result.update(status="verified", testedSource=tested, runId=run["id"], runUrl=run["html_url"],
+                  runAttempt=attempt, artifactId=artifact["id"], artifactDigest=artifact["digest"])
+    return result
 
 
 if __name__ == "__main__":

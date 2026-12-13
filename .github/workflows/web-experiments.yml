@@ -2,7 +2,7 @@ name: Web runtime prototype CI
 
 on:
   push:
-    branches: ['main', 'feature/web-runtime-coordinator-prototype', 'feature/web-runtime-library-prototype', 'feature/web-local-runtime-lab']
+    branches: ['main']
     paths:
       - 'web/experiments/**'
       - 'web/package.json'
@@ -18,14 +18,43 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
-  group: web-runtime-prototype-${{ github.ref }}
+  group: web-runtime-prototype-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      image: ${{ steps.plan.outputs.image }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Validate CI decision logic
+        run: python3 -m unittest discover -s scripts -p test_merge_evidence.py
+      - name: Verify previous test results
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WUT_WORKFLOW: web-experiments
+        run: python3 scripts/merge_evidence.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: source-${{ github.run_attempt }}
+          path: source.json
+          retention-days: 30
+          if-no-files-found: error
+
   host-contracts:
+    needs: evidence
     name: Owned WASI host and package contracts
+    if: needs.evidence.outputs.mode == 'test'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -35,10 +64,25 @@ jobs:
     env:
       WUT_PACKAGE_HOST_EVIDENCE: ${{ github.workspace }}/web/test-results/prototype-host/packages
     steps:
-      - uses: actions/checkout@v4
+      - name: Compare runner with evidence job
+        id: runner
+        shell: bash
+        working-directory: .
+        env:
+          EXPECTED_IMAGE: ${{ needs.evidence.outputs.image }}
+        run: |
+          if [[ -n "$EXPECTED_IMAGE" && "$EXPECTED_IMAGE" == "$ImageVersion" ]]; then
+            echo 'matched=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Matching runner image
+        if: steps.runner.outputs.matched == 'true'
+        shell: bash
+        working-directory: .
+        run: echo "Runner image $ImageVersion"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24.24.0'
       - name: Check the restricted host and pinned owned packages
@@ -57,15 +101,17 @@ jobs:
           git diff --exit-code -- experiments
       - name: Upload host evidence without a product build
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: wut-runtime-prototype-host-${{ github.sha }}
+          name: wut-runtime-prototype-host-${{ github.sha }}-${{ github.run_attempt }}
           path: web/test-results/prototype-host
           if-no-files-found: error
           retention-days: 30
 
   browser-contracts:
+    needs: evidence
     name: Owned runtime contracts on ${{ matrix.engine }}
+    if: needs.evidence.outputs.mode == 'test'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -88,10 +134,25 @@ jobs:
       WUT_COORDINATOR_EVIDENCE: ${{ github.workspace }}/web/test-results/prototype-${{ matrix.engine }}/coordinator
       WUT_LIBRARY_EVIDENCE: ${{ github.workspace }}/web/test-results/prototype-${{ matrix.engine }}/library
     steps:
-      - uses: actions/checkout@v4
+      - name: Compare runner with evidence job
+        id: runner
+        shell: bash
+        working-directory: .
+        env:
+          EXPECTED_IMAGE: ${{ needs.evidence.outputs.image }}
+        run: |
+          if [[ -n "$EXPECTED_IMAGE" && "$EXPECTED_IMAGE" == "$ImageVersion" ]]; then
+            echo 'matched=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Matching runner image
+        if: steps.runner.outputs.matched == 'true'
+        shell: bash
+        working-directory: .
+        run: echo "Runner image $ImageVersion"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24.24.0'
           cache: npm
@@ -122,9 +183,9 @@ jobs:
           git diff --exit-code -- experiments package.json package-lock.json
       - name: Upload bounded prototype evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: wut-runtime-prototype-${{ matrix.engine }}-${{ github.sha }}
+          name: wut-runtime-prototype-${{ matrix.engine }}-${{ github.sha }}-${{ github.run_attempt }}
           path: web/test-results/prototype-${{ matrix.engine }}
           if-no-files-found: error
           retention-days: 30
