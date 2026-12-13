@@ -32,11 +32,23 @@ origin=
 if [ "$mode" = public ]; then
   echo "Set up a Cloudflare named tunnel first: your own HTTPS hostname -> http://127.0.0.1:8788"
   echo "Keep the original Host header; disable caching for Gateway API routes."
-  read -r -p "HTTPS Gateway origin (no path): " origin </dev/tty
+  read -r -p "Gateway hostname (no path): " origin </dev/tty
+  case "$origin" in https://*) ;; *) origin="https://$origin";; esac
+  origin="${origin%/}"
   host=$(node -e 'const u=new URL(process.argv[1]); if(u.protocol!=="https:"||u.origin!==process.argv[1]||u.port||u.username||u.password||!/^([a-z0-9-]+\.)+[a-z0-9-]+$/i.test(u.hostname))process.exit(1);console.log(u.hostname)' "$origin")
-  read -r -s -p "Named tunnel token (hidden): " token </dev/tty
-  printf '\n'
-  if [ -z "$token" ] || [[ "$token" =~ [[:space:]] ]]; then echo "Invalid token"; exit 1; fi
+  # Reuse the connector credential from the earlier manual setup. Never echo it.
+  if [ -f "$HOME/.wut-tunnel-token" ] && [ ! -L "$HOME/.wut-tunnel-token" ] && [ -O "$HOME/.wut-tunnel-token" ]; then
+    chmod 600 "$HOME/.wut-tunnel-token"
+    token=$(cat "$HOME/.wut-tunnel-token")
+    echo "Found saved Cloudflare connector token."
+  else
+    read -r -s -p "Named tunnel token (hidden): " token </dev/tty
+    printf '\n'
+  fi
+  if ! [[ "$token" =~ ^eyJ[A-Za-z0-9_+/=-]+$ ]]; then
+    echo "Invalid saved or entered tunnel token. Replace it privately before retrying." >&2
+    exit 1
+  fi
   printf '%s' "$token" > "$stage/tunnel.token"
   unset token
   # This cleartext listener is local only, behind the authenticated connector.
@@ -189,6 +201,14 @@ chmod 700 "$PREFIX/bin/wut-gateway"
 printf '#!%s/bin/sh\nexec "%s/bin/wut-gateway" resume\n' "$PREFIX" "$PREFIX" > "$HOME/.termux/boot/wut-gateway"
 chmod 700 "$HOME/.termux/boot/wut-gateway"
 "$PREFIX/bin/wut-gateway" start
-echo "Installed. Run wut-gateway status to check readiness."
 echo "Install and open matching Termux:Boot once for reboot recovery."
 echo "Do not publish client builds until HTTPS, Host registration and real device tests pass."
+for ((attempt=0;attempt<6;attempt++)); do
+  if "$PREFIX/bin/wut-gateway" status; then
+    echo "Gateway health check passed. Host registration still needs verification."
+    exit 0
+  fi
+  sleep 5
+done
+echo "Installed but not reachable yet. Check the route, services and wut-gateway status." >&2
+exit 1
