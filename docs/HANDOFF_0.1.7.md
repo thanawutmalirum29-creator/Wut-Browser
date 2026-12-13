@@ -33,3 +33,8 @@ Local Network E2E passed at 64/24 kbit/s with 400 ms minimum RTT, 927 ms sampled
 - On Linux, Android 0.1.7 code 8 debug and instrumentation APKs built. Six app and 44 core tests passed. The APK packaging guard found no fixture CA/config or private keys. Device and production signer gates remain separate.
 - Supervisor integration with two real gateways passed. Linux Electron 45.7.0 app isolation, failover, encrypted keyring reopen and built-in host stop passed. Web mixed tabs passed. The loopback TLS TURN relay decoded 360p and 240p, paused and resumed (10 frames). Another 37 Gateway, recovery, Desktop, host, watcher, Vault and Java updater tests passed.
 - Verified all six PR #16 and main receipt ZIP digests (see CI_REUSE.md). Jobs can read the merged PR record and supersede obsolete PR revisions. The unit evidence gate checks the entire source inventory. Tested with all 50 real XML results, 11 verifier controls and actionlint 1.7.12.
+
+## Checkpoint 6 · Android lint and Linux packages
+
+- Android lint caught the API 28 executor call inside the host setup. Switched to ContextCompat's main executor. The API 33+ service requirement and device checks remain. Rebuilt both APKs and ran the unit targets with lintDebug (0 errors, 67 warnings, 1 hint).
+- electron-builder created the x64 AppImage and Debian package. After packaging finished, both extracted executables launched under Xvfb and passed the isolation smoke on Debian 13. These are development builds, without a production update signature or system-wide installation.

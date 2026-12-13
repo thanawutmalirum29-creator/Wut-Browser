@@ -97,7 +97,7 @@ class CloudHostService : Service() {
         val filter = HostTunnel().also { tunnel = it }
         val config = ProxyConfig.Builder().addProxyRule(filter.proxy).removeImplicitRules().build()
         val applied = CompletableDeferred<Unit>()
-        ProxyController.getInstance().setProxyOverride(config, mainExecutor) { applied.complete(Unit) }
+        ProxyController.getInstance().setProxyOverride(config, ContextCompat.getMainExecutor(this)) { applied.complete(Unit) }
         withTimeout(10_000) { applied.await() }
         // A crashed process may leave a partition awaiting deletion. Never attach it to a new tab.
         val store = ProfileStore.getInstance()
