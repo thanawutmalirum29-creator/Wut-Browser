@@ -244,17 +244,22 @@ try {
   await page.waitForFunction(() => ['Remote session','Decoded image','Input ACK'].every(name =>
     Array.from(document.querySelectorAll('#direct-report li')).some(li => li.textContent.startsWith(name) && li.dataset.state === 'PASS')))
   const surface = await page.locator('.pane iframe').boundingBox()
+  const prior = proofs
+  // Interrupt the directory poll as well as the active tab. The picker
+  // must resume after the tab recovers, without waiting for its 30s poll.
+  disconnected = true
   await page.click('#open-menu')
   await page.click('[data-menu=diagnostics]')
   await page.locator('#report-body').waitFor()
+  await page.waitForSelector('#direct-saved button:first-of-type:disabled', { state: 'attached' })
   assert.deepEqual(await page.locator('.pane iframe').boundingBox(), surface)
   await page.click('#close-cloud')
   assert.deepEqual(await page.locator('.pane iframe').boundingBox(), surface)
-  const prior = proofs
-  disconnected = true
   await wait(() => first.evaluate(() => wutTab.info().status !== 'Online'), 'Direct disconnect detected')
   disconnected = false
   await wait(() => first.evaluate(() => wutTab.info().status === 'Online'), 'Direct reconnected')
+  await page.waitForSelector('#compute-source option[data-device]:enabled', { state: 'attached', timeout: 6000 })
+  assert.equal(await page.locator('#test-host').evaluate(el => el.hidden), false)
   assert.ok(proofs > prior)
   assert.deepEqual(await game.evaluate(() => [window.instance, window.edits, window.taps,
     document.querySelector('input').value]), [original, 1, 1, 'ไทย A9!'])

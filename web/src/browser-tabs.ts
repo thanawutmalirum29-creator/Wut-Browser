@@ -122,6 +122,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
     window.WutDirect(op, value, network + 'direct-worker.js', progress);
   let lastTest = '';
   let running = false;
+  let endScan: (() => void) | undefined;
   // Remember an explicit Direct choice only. Never send a URL to a
   // different machine if this host disappears or the user switches profile.
   const preference = () => 'wut.direct.choice.' + hooks.profile();
@@ -196,7 +197,6 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
     const video = get<HTMLVideoElement>('#camera-view');
     const retry = get<HTMLButtonElement>('#direct-retry');
     const panel = get<HTMLDetailsElement>('#cloud-play');
-    let endScan: (() => void) | undefined;
     function stop() {
       endScan?.();
       endScan = undefined;
@@ -406,8 +406,11 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
       picker.add(offline);
     }
     picker.value = old;
-    if (lastTest && !hosts.some(h => h.id === lastTest)) {
-      get('.ready-actions').hidden = get('#test-host').hidden = true;
+    if (lastTest && !running && !endScan) {
+      // The active tab can recover before the shell's next directory poll.
+      // Only offer play for a saved, independently reverified Direct host.
+      get('.ready-actions').hidden = get('#test-host').hidden =
+        !paired.some(h => h.id === lastTest && h.status === 'Online') || !hosts.some(h => h.id === lastTest);
     }
     showStatus();
   }
@@ -556,7 +559,14 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
         const update = () => {
           const info = win.wutTab?.info();
           if (!cloud.has(id) || !info) return;
+          const previous = pane.dataset.status;
           pane.dataset.status = info.status;
+          if (info.status === 'Online' && previous && ['Recovering', 'Offline', 'Unreachable'].includes(previous) &&
+              launcherId === hooks.profile() && (refreshing || paired.some(h => h.status !== 'Online'))) {
+            // Re-check the directory. Never infer a grant or switch machines
+            // based on a frame. refresh() coalesces simultaneous recoveries.
+            void refresh();
+          }
           pane.querySelector<HTMLElement>('.pane-label')!.title = info.status;
           state(pane, info.url, info.title, String(info.host || 'Cloud').slice(0, 60));
         };

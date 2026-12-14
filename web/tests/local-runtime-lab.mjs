@@ -49,7 +49,14 @@ try {
       await page.reload(); await appReady(page, '0.3.6');
       eq(await page.locator('#local-runtime-lab').count(), 0, 'Lab iframe does not exist before explicit opt-in');
       eq((await workers(page)).filter(value => value.url.includes('/local-runtime/')).length, 0, 'opt-in entry does not start a Hello Worker');
-      await page.locator('[data-nav="settings"]').click(); await page.locator('#language').selectOption('en'); await page.locator('[data-nav="home"]').click();
+      const launcherLanguage = async language => {
+        await page.locator('[data-nav="settings"]').click();
+        await page.locator('#language').selectOption(language);
+        // Settings commit asynchronously to IndexedDB before render().
+        await page.waitForFunction(lang => document.documentElement.lang === lang, language);
+        await page.locator('[data-nav="home"]').click();
+      };
+      await launcherLanguage('en');
       check((await page.locator('#runtime-lab-entry').innerText()).includes('APK'), 'English opt-in entry discloses external runtime limits');
       // Retain a real existing Orbit Worker alongside the newly integrated Lab.
       await page.locator('#open-owned-runtime').click(); await wait(() => page.frames().some(frame => framePath(frame) === '/runtime/'), 'existing Orbit frame');
@@ -73,7 +80,7 @@ try {
       await frame.locator('#install-v1').click(); await labReady(frame);
       await card(frame, alpha.instanceId).locator('.label-input').fill('Unsaved label draft'); await card(frame, alpha.instanceId).locator('.note-input').fill('Unsaved note draft');
       await page.locator('[data-nav="localFiles"]').click(); await wait(async () => await page.locator('[data-local-library]').getAttribute('data-state') === 'ready', 'existing local files UI still works');
-      await page.locator('[data-nav="settings"]').click(); await page.locator('#language').selectOption('th'); await page.locator('[data-nav="home"]').click();
+      await launcherLanguage('th');
       check((await page.locator('#runtime-lab-entry').innerText()).includes('ทดลอง'), 'Thai opt-in entry is real'); await showLab(page);
       eq(await frame.evaluate(original => original === document, labDocument), true, 'navigation retains exact native Lab Document');
       eq(await page.evaluate(original => original === document, parentDocument), true, 'navigation retains exact native launcher Document');
