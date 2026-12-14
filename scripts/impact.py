@@ -443,7 +443,7 @@ def validate(event, data, group, folder, pinned=None, *, qualify=False):
 def decide(event, data):
     from concurrent.futures import ThreadPoolExecutor
     pr = request(event, data)
-    qualify = pr["title"].startswith(("[qualify-shards] ", "[qualify-cloud-v0.1.9] "))
+    qualify = pr["title"].startswith(("[qualify-shards] ", "[qualify-cloud-v0.2.0] ", "[qualify-preview-v0.2.0] "))
     record_inputs(data, qualify)
     data["reused"], data["required"], data["schedule"] = {}, {}, {}
     runs = predecessors(pr, data)
@@ -454,7 +454,7 @@ def decide(event, data):
         record = data["schedule"][group] = {"action": "Run"}
         try:
             check(runs, "First run on branch")
-            check(not (group == "cloud" and pr["title"].startswith("[qualify-cloud-")), "Endurance requested")
+            check(not (group == "cloud" and pr["title"].startswith(("[qualify-cloud-", "[qualify-preview-"))), "Endurance requested")
             # Do not look past a newer failure, different base or unverified receipt.
             record["run"] = candidate(runs, group, local_tree())
             record["impact"] = "Not Affected"

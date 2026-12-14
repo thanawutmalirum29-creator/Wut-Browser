@@ -16,8 +16,8 @@ android {
         applicationId = "dev.wut.browser"
         minSdk = 26
         targetSdk = 36
-        versionCode = providers.gradleProperty("wutVersionCode").orNull?.toInt() ?: 10
-        versionName = providers.gradleProperty("wutVersionName").orNull ?: "0.1.9"
+        versionCode = providers.gradleProperty("wutVersionCode").orNull?.toInt() ?: 11
+        versionName = providers.gradleProperty("wutVersionName").orNull ?: "0.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {
@@ -87,6 +87,7 @@ dependencies {
     implementation("androidx.webkit:webkit:1.14.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("com.google.zxing:core:3.5.3")
+    implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
     implementation("androidx.browser:browser:1.9.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     debugImplementation("androidx.compose.ui:ui-tooling")

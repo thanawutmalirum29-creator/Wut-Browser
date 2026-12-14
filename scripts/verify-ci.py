@@ -101,7 +101,7 @@ def negative_controls(full, sha, android_source):
             raise SystemExit(f"Gate accepted invalid evidence: {label}")
 
     designated = {"event": "push", "head_branch": "main",
-                  "head_commit": {"message": "[publish-stable-v0.1.9] Release Wut Browser"}}
+                  "head_commit": {"message": "[publish-stable-v0.2.0] Release Wut Browser"}}
     require(gate.require_endurance("stable", designated), "Wrong stable workload selection")
     require(gate.require_endurance("preview", designated), "Preview still requires endurance")
     reject("unmarked-stable", lambda: gate.require_endurance("stable", dict(designated, head_commit={})))
@@ -156,7 +156,7 @@ def negative_controls(full, sha, android_source):
 def verify():
     sha = os.environ["GITHUB_SHA"]
     head, tree = subprocess.check_output(["git", "rev-parse", "HEAD", "HEAD^{tree}"], text=True).splitlines()
-    require(head == sha and os.environ["ENDURANCE"] in {"true", "false"}, "Invalid source or endurance selection")
+    require(head == sha and os.environ["ENDURANCE"] in {"smoke", "preview", "stable"}, "Invalid source or endurance selection")
     qualify = os.environ.get("QUALIFY_SHARDS") == "true"
     from impact import validate, identity
     run_id = int(os.environ["GITHUB_RUN_ID"])
@@ -176,6 +176,7 @@ def verify():
     result = {"source": sha, "tree": tree, "runId": run_id, "attempt": evidence.attempt,
               "reused": data.get("reused", {})}
     result["proofs"] = {}
+    result["channel"] = os.environ["ENDURANCE"]
     for group in ("android", "cloud", "host"):
         before = set(evidence.downloaded)
         pinned = result["reused"].get(group)
@@ -183,12 +184,12 @@ def verify():
         if pinned:
             require(run["event"] == "pull_request" and data["mode"] == "incremental" and
                     data["environment"]["ImageVersion"] == os.environ["ImageVersion"] and
-                    (group != "cloud" or os.environ["ENDURANCE"] == "false"), "PR reuse outside its environment")
+                    (group != "cloud" or os.environ["ENDURANCE"] == "smoke"), "PR reuse outside its environment")
             _, (value, roots) = validate(event, data, group, directory, pinned,
                                          qualify=group == "android" and qualify)
         else:
             value, roots = component(evidence, sha, tree, directory, group,
-                                     endurance=os.environ["ENDURANCE"] == "true", qualify=qualify)
+                                     endurance=os.environ["ENDURANCE"], qualify=qualify)
         if data.get("suites"):
             artifacts = {k: v for k, v in evidence.downloaded.items() if k not in before}
             result["proofs"][group] = pinned["proof"] if pinned else identity(data["suites"][group], artifacts)

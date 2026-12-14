@@ -1,6 +1,9 @@
 name: Cloud Play measurement
 description: Measure concurrent WebRTC decoding on isolated loopback servers
 inputs:
+  channel:
+    description: Qualification policy
+    default: smoke
   streams:
     description: Simultaneous games
     required: true
@@ -22,6 +25,7 @@ runs:
         WUT_CHROMIUM: /usr/bin/google-chrome
         WUT_TEST_NO_SANDBOX: '1'
         STREAMS: ${{ inputs.streams }}
+        WUT_CHANNEL: ${{ inputs.channel }}
         MINUTES: ${{ inputs.minutes }}
       run: |
         node cloud/test/multiscreen.mjs --streams "$STREAMS" --minutes "$MINUTES" > "streams-$STREAMS-$MINUTES.json"
