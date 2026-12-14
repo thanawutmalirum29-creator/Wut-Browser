@@ -32,6 +32,13 @@ diagnostic write occurs before the original assertion and outside the measured
 window; it changes no predicate or deadline. A failure here remains an unpaced
 setup failure and provides no delivery measurement at the requested rate.
 
+Warmup checks that each iframe has parsed its requested receiver document before
+reading receiver globals. The baseline also records the observed and current
+document URL scheme/path, readiness and canvas presence. A stale `about:blank`
+observer therefore remains an explicit setup failure; it is never rebound to a
+later document or replaced with a synthetic paint. The original observer,
+decoded-pixel assertion and 15-second warmup timeout remain unchanged.
+
 ## What the fixture exercises
 
 The parent page creates same-origin receiver iframes using the original

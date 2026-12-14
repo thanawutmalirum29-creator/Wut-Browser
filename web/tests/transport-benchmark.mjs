@@ -264,14 +264,20 @@ async function measure(browser,boards,aggregateTcpKbps,screens) {
     }
     return false
   }
-  const browserObservation=()=>page.evaluate(()=>[...document.querySelectorAll('iframe')].map(frame=>({
-    pane:Number(frame.dataset.pane),sameDocument:frame.contentWindow.__transportDocument===frame.contentDocument,
-    ...frame.contentWindow.__transportObservation,
-    info:{state:frame.contentWindow.wutTab?.info().status??null},
-    canvas:{width:frame.contentDocument.getElementById('snapshot')?.width??0,
-      height:frame.contentDocument.getElementById('snapshot')?.height??0,
-      frameCounter:frame.contentDocument.getElementById('snapshot')?.getAttribute('data-frame')??null}
-  })))
+  const browserObservation=()=>page.evaluate(()=>[...document.querySelectorAll('iframe')].map(frame=>{
+    const describe=doc=>doc?{protocol:new URL(doc.URL).protocol,path:new URL(doc.URL).pathname,
+      readyState:doc.readyState,hasSnapshot:!!doc.getElementById('snapshot'),
+      hasCurrentWindow:doc.defaultView===frame.contentWindow}:null
+    return {
+      pane:Number(frame.dataset.pane),sameDocument:frame.contentWindow.__transportDocument===frame.contentDocument,
+      ...frame.contentWindow.__transportObservation,
+      documents:{observed:describe(frame.contentWindow.__transportDocument),current:describe(frame.contentDocument)},
+      info:{state:frame.contentWindow.wutTab?.info().status??null},
+      canvas:{width:frame.contentDocument.getElementById('snapshot')?.width??0,
+        height:frame.contentDocument.getElementById('snapshot')?.height??0,
+        frameCounter:frame.contentDocument.getElementById('snapshot')?.getAttribute('data-frame')??null}
+    }
+  }))
   try {
     await listen()
     const origin='http://127.0.0.1:'+pacer.port
@@ -339,8 +345,13 @@ async function measure(browser,boards,aggregateTcpKbps,screens) {
     },{sessions:sessions.map(({pane,id,token})=>({pane,id,token})),host,website,screens})
     await page.waitForFunction(count=>{
       const frames=[...document.querySelectorAll('iframe')]
-      return frames.length===count && frames.every(frame=>frame.contentWindow.wutTab?.info().status==='Online' &&
-        Number(frame.contentDocument.getElementById('snapshot')?.dataset.frame)>0)
+      return frames.length===count && frames.every(frame=>{
+        // Inspect the loaded Document before touching globals on an initial blank Window.
+        const doc=frame.contentDocument
+        return doc?.URL===frame.src && doc.readyState!=='loading' &&
+          frame.contentWindow.wutTab?.info().status==='Online' &&
+          Number(doc.getElementById('snapshot')?.dataset.frame)>0
+      })
     },screens)
     await page.evaluate(rate=>{
       const frames=[...document.querySelectorAll('iframe')]
