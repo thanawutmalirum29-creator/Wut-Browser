@@ -127,7 +127,9 @@ export function directServer({ origin, id, pairs, pool, metrics, report, playerO
   endpoint(origin)
   if (!playerOrigins.every(exactOrigin)) throw Error('Untrusted player origin')
   const allowed = new Set(['https://wut-cloud.invalid', 'https://wut-browser-web.pages.dev', 'wut://app', ...playerOrigins])
-  const rate = rateLimit(now)
+  // Each visible Direct tab renews its WSS challenge every 20 s. Eight
+  // simultaneous tabs must not drain the slower gateway registration bucket.
+  const rate = rateLimit(now, { agentPerSecond: 1 })
   const sockets = new WebSocketServer({ noServer: true, maxPayload: 1024, perMessageDeflate: false })
   const challenges = new Map()
   const connected = new Map()

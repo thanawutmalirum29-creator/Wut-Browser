@@ -9,7 +9,11 @@ install_wut_direct() {
     echo 'Use the exact Wut Browser production or Pages preview origin.' >&2; return 1;
   }
   [[ -t 1 && -t 2 ]] || { echo 'Run in a private interactive terminal to display the one-use QR.' >&2; return 1; }
-  (( EUID == 0 )) || { echo 'Run as root or with sudo on the new host.' >&2; return 1; }
+  if (( EUID != 0 )); then
+    command -v sudo >/dev/null || { echo 'Use a root terminal on the new host.' >&2; return 1; }
+    sudo bash -c "set -euo pipefail; $(declare -f install_wut_direct); install_wut_direct \"\$@\"" wut "$revision" "$player"
+    return
+  fi
   unset DOCKER_HOST DOCKER_CONTEXT COMPOSE_FILE COMPOSE_PROJECT_NAME
   cd /
   umask 022
@@ -40,7 +44,7 @@ install_wut_direct() {
   cd "$dest"
   git remote add origin https://github.com/thanawutmalirum29-creator/Wut-Browser.git
   git sparse-checkout init --cone
-  git sparse-checkout set cloud desktop/host desktop/supervisor app/src/main/assets/cloud
+  git sparse-checkout set cloud desktop/host desktop/supervisor app/src/main/assets/cloud web/public/runtime
   git fetch --quiet --filter=blob:none --depth=1 origin "$revision"
   [[ $(git rev-parse FETCH_HEAD) == "$revision" ]] || return 1
   git checkout --quiet --detach "$revision"

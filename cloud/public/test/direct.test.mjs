@@ -12,6 +12,22 @@ import { state } from '../../../desktop/supervisor/state.cjs'
 import { digest } from '../protocol.mjs'
 import { terminalInvitation } from '../direct-cli.mjs'
 import { directServer, endpoint, pairing } from '../direct.mjs'
+import { rateLimit } from '../server.mjs'
+
+test('eight Direct renewals plus discovery stay bounded without exhausting WSS', () => {
+  let clock = 0
+  const rate = rateLimit(() => clock, { agentPerSecond: 1 })
+  const gateway = rateLimit(() => clock)
+  for (let n = 0; n < 16; n++) assert(gateway.allow('client', 'agent'))
+  clock += 1000
+  assert(!gateway.allow('client', 'agent'))
+  for (let tick = 0; tick < 180; tick++) {
+    clock += 20000
+    for (let tab = 0; tab < 10; tab++) assert(rate.allow('client', 'agent'))
+  }
+  for (let n = 0; n < 6; n++) assert(rate.allow('client', 'agent'))
+  assert(!rate.allow('client', 'agent'))
+})
 
 const origin = 'https://wut.example.test'
 const id = digest('test-machine')

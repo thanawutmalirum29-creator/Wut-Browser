@@ -234,7 +234,7 @@ try {
   await open(id, 2)
   const { cpuPercent, totalMiB, freeMiB, swapMiB } = await measure()
   const sessionRTTms = await first.locator('output').getAttribute('data-rtt')
-  console.log(JSON.stringify({ scope: 'loopback, two profiles', cpuPercent, totalMiB, freeMiB, swapMiB, sessionRTTms, frames, duplicates }))
+  console.error(JSON.stringify({ scope: 'loopback, two profiles', cpuPercent, totalMiB, freeMiB, swapMiB, sessionRTTms, frames, duplicates }))
   assert.equal(await game.evaluate(() => window.instance), original)
   assert.deepEqual(await pages[1].evaluate(() => [localStorage.marker, document.querySelector('input').value]), [undefined, ''])
   pairs.revoke(pairs.devices()[0].device)

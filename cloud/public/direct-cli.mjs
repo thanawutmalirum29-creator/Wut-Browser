@@ -40,6 +40,18 @@ export async function administer(state, operation, device) {
   // A CLI without Origin bypasses the browser's allowlist. Check the exact
   // Web origin and header set before issuing a new, single-use invitation.
   const player = process.env.WUT_PLAYER_ORIGINS?.split(',').filter(Boolean)[0] || 'https://wut-browser-web.pages.dev'
+  await verifyRoutes({ origin, player, id, pairs })
+  const code = pairs.issue()
+  // The caller explicitly opts in only for an interactive owner terminal.
+  if (device === 'qr') {
+    console.error('HTTPS / CORS / WSS / HMAC passed from Host. Verify a remote device next.')
+    console.error('Private connection code · one use · 10 minutes')
+    console.error(terminalInvitation(code))
+  }
+  console.log(code)
+}
+
+export async function verifyRoutes({ origin, player, id, pairs }) {
   for (const [path, method] of [['direct/probe', 'POST'], ['direct/pair', 'POST'], ['hosts', 'GET'], ['session', 'POST']]) {
     const response = await fetch(origin + '/v1/' + path, { method: 'OPTIONS', redirect: 'error',
       signal: AbortSignal.timeout(5000), headers: { Origin: player, 'Access-Control-Request-Method': method,
@@ -73,12 +85,4 @@ export async function administer(state, operation, device) {
     ws.onclose = ws.onerror = () => { clearTimeout(timer); reject(Error('WSS unavailable')) }
   })
   proof('wss', JSON.parse(message))
-  const code = pairs.issue()
-  // The caller explicitly opts in only for an interactive owner terminal.
-  if (device === 'qr') {
-    console.error('HTTPS / CORS / WSS / HMAC passed from Host. Verify a remote device next.')
-    console.error('Private connection code · one use · 10 minutes')
-    console.error(terminalInvitation(code))
-  }
-  console.log(code)
 }
