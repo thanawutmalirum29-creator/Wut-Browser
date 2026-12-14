@@ -161,6 +161,7 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
             <div id="host-installer" hidden>
               <button id="show-installer" type="button" aria-expanded="false" aria-controls="installer-body">${text('hostInstall')}</button>
               <div id="installer-body" hidden>
+                <p>${text('hostUpgrade')} <code>wut update</code></p>
                 <p>${text('hostInstallInfo')}</p>
                 <textarea readonly rows="4" aria-label="Install Wut Cloud Host"></textarea>
                 <button type="button" id="copy-install">${text('copyInstall')}</button>
