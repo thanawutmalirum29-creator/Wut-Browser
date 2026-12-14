@@ -26,7 +26,7 @@ try {
       await page.waitForFunction(() => document.documentElement.lang === 'th');
       await tap('[data-nav=home]');
       assert.equal(await page.locator('#scan-now').isVisible(), true);
-      await tap('#cloud-play summary');
+      await tap('#cloud-play > summary');
       await page.fill('#direct-code', 'WUT1.invalid-test-only');
       await tap('#direct-connect');
       await page.waitForSelector('#direct-report li[data-state=FAIL]');

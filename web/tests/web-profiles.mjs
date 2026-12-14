@@ -38,7 +38,7 @@ try {
       });
       const fits = await page.evaluate(() => {
         const main = document.getElementById('main');
-        const controls = ['#new-profile', '#address', '#open-owned-runtime', '#cloud-play summary', '[data-launch]'];
+        const controls = ['#new-profile', '#address', '#open-owned-runtime', '#cloud-play > summary', '[data-launch]'];
         return document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight
           && main.scrollHeight <= main.clientHeight + 1 && controls.every(selector => {
             const el = document.querySelector(selector), r = el.getBoundingClientRect();
@@ -48,7 +48,7 @@ try {
       });
       if (!fits) {
         await page.screenshot({ path: resolve(output, 'layout-failure.png') });
-        console.log(await page.evaluate(() => ['html', '#main', '#new-profile', '#address', '#open-owned-runtime', '#cloud-play summary', '[data-launch]'].map(sel => {
+        console.log(await page.evaluate(() => ['html', '#main', '#new-profile', '#address', '#open-owned-runtime', '#cloud-play > summary', '[data-launch]'].map(sel => {
           const el = document.querySelector(sel), r = el.getBoundingClientRect();
           return [sel, r.x, r.y, r.width, r.height, el.scrollHeight - el.clientHeight,
             document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.tagName];
@@ -58,10 +58,10 @@ try {
       report.layouts.push([language, width, height]);
     }
   }
-  await page.locator('#cloud-play summary').tap();
+  await page.locator('#cloud-play > summary').tap();
   await page.locator('#show-legacy').tap();
   await page.fill('#cloud-host', 'https://one.example.org');
-  await page.locator('#cloud-play summary').tap();
+  await page.locator('#cloud-play > summary').tap();
   await page.locator('#new-profile').tap();
   await page.fill('#profile-name', 'Second');
   await submit.tap();

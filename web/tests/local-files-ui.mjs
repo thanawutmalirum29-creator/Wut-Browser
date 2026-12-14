@@ -131,6 +131,7 @@ try {
         await select(page, beta);
         const other = await context.newPage(); await other.goto(origin + '/'); await show(other); await select(other, alpha);
         const button = await page.locator(`[data-lf-game-id="${alpha}"]`).elementHandle();
+        const label = await button.evaluateHandle(element => element.firstChild);
         const box = await button.boundingBox(); check(box !== null, 'folder button has actual pointer coordinates');
         await page.evaluate(id => {
           window.ownedLibrarySelectionEvents = [];
@@ -143,9 +144,11 @@ try {
           await other.locator('[data-lf-name]').fill('Owned Alpha while selecting'); await other.locator('[data-lf-name]').press('Enter'); await idle(other);
           await wait(async () => await page.locator(`[data-lf-game-id="${alpha}"]`).innerText() === 'Owned Alpha while selecting', 'concurrent committed title actually rendered while pressed');
           const retained = await button.evaluate((element, id) => element === document.querySelector(`[data-lf-game-id="${id}"]`) && element.isConnected, alpha);
+          const retainedLabel = await label.evaluate((node, id) => node === document.querySelector(`[data-lf-game-id="${id}"]`).firstChild && node.isConnected, alpha);
           await page.mouse.up(); await idle(page);
-          result.selectionRefresh = { retained, selected: await page.locator('[data-local-library]').getAttribute('data-selected-game'), events: await page.evaluate(() => ownedLibrarySelectionEvents) };
+          result.selectionRefresh = { retained, retainedLabel, selected: await page.locator('[data-local-library]').getAttribute('data-selected-game'), events: await page.evaluate(() => ownedLibrarySelectionEvents) };
           equal(result.selectionRefresh.retained, true, 'a refreshed folder retains its native button through the press');
+          equal(result.selectionRefresh.retainedLabel, true, 'a refreshed folder retains the pressed Text node');
           await selected(page, alpha);
           result.selectionRefresh.selected = await page.locator('[data-local-library]').getAttribute('data-selected-game');
           result.selectionRefresh.events = await page.evaluate(() => ownedLibrarySelectionEvents);

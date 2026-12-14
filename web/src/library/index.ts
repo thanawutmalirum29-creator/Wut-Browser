@@ -115,7 +115,12 @@ export function mountLocalLibrary(host: HTMLElement, options: { language: Librar
         }
         existing.delete(game.gameId);
         const button = item.querySelector('button')!;
-        if (button.textContent !== game.title) button.textContent = game.title;
+        if (button.textContent !== game.title) {
+          // WebKit also retains the pressed Text node as a native click target.
+          const label = button.firstChild;
+          if (label?.nodeType === Node.TEXT_NODE) label.nodeValue = game.title;
+          else button.textContent = game.title;
+        }
         button.setAttribute('aria-pressed', String(game.gameId === selected));
         item.querySelector('small')!.textContent = `${game.fileCount} ${t('count')} · ${game.bytes.toLocaleString(language)} ${t('bytes')}`;
         if (list.children[index] !== item) list.insertBefore(item, list.children[index] ?? null);

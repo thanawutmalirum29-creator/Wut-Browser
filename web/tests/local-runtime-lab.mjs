@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { localRuntimeSnapshot } from '../scripts/local-runtime-files.mjs';
 import { TRUSTED_PACKAGES } from '../experiments/wasi-packages/catalog.mjs';
-import { qualifyInitialRetry } from './local-runtime-retry-fixture.mjs';
+import { qualifyInitialRetry, qualifyShellRecovery } from './local-runtime-retry-fixture.mjs';
 import { hash, engines, selectEngines, inventory, frozenBuild, staticOrigin, wait, shellStatus, shellReady, appReady, labReady, framePath, showLab, libraryRows, packageState, card, runHello, observe } from './local-runtime-support.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..'), output = process.env.WUT_LOCAL_RUNTIME_LAB_EVIDENCE;
@@ -45,6 +45,8 @@ try {
     try {
       row.initialLoadRetry = await qualifyInitialRetry({ name, host, candidate, closure, eq, check });
       eq(row.initialLoadRetry.status, 'passed', 'separate actual HTTP503/retry fixture passes: ' + (row.initialLoadRetry.error ?? ''));
+      row.shellRecovery = await qualifyShellRecovery({ name, candidate, closure, eq, check });
+      eq(row.shellRecovery.status, 'passed', 'separate pinned shell recovery fixture passes: ' + (row.shellRecovery.error ?? ''));
       await launch(true); eq((await page.goto(origin)).status(), 200, 'actual built launcher loads'); await appReady(page, '0.3.6'); await shellReady(page, candidate.manifest.build);
       await page.reload(); await appReady(page, '0.3.6');
       eq(await page.locator('#local-runtime-lab').count(), 0, 'Lab iframe does not exist before explicit opt-in');

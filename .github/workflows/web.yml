@@ -179,7 +179,15 @@ jobs:
       - name: Install the selected real desktop engine
         run: npx playwright install --with-deps ${{ matrix.engine }}
       - name: Verify Stable and Preview switching with retained data
-        run: node tests/update-center.mjs ${{ matrix.engine }}
+        # The installed Chrome uses the runner's existing sandbox/AppArmor policy.
+        # Update Center still requires chromiumSandbox:true.
+        env:
+          WUT_TEST_CHROMIUM_EXECUTABLE: ${{ matrix.engine == 'chromium' && '/usr/bin/google-chrome' || '' }}
+        run: |
+          if [[ -n "$WUT_TEST_CHROMIUM_EXECUTABLE" ]]; then
+            "$WUT_TEST_CHROMIUM_EXECUTABLE" --version
+          fi
+          node tests/update-center.mjs ${{ matrix.engine }}
       - name: Verify actual Worker, WASM, rendering and saved-game behavior
         run: npm run test:runtime
       - name: Verify the retained launcher, runtime and file-manager integration
@@ -214,7 +222,14 @@ jobs:
       - name: Verify two manual updates, retained data and cold offline recovery
         run: npm run test:platform-upgrade
       - name: Verify the integrated owned Local Runtime Lab
-        run: npm run test:local-runtime-lab
+        # Shell-recovery controls also launch Chromium with its sandbox enabled.
+        env:
+          WUT_TEST_CHROMIUM_EXECUTABLE: ${{ matrix.engine == 'chromium' && '/usr/bin/google-chrome' || '' }}
+        run: |
+          if [[ -n "$WUT_TEST_CHROMIUM_EXECUTABLE" ]]; then
+            "$WUT_TEST_CHROMIUM_EXECUTABLE" --version
+          fi
+          npm run test:local-runtime-lab
       - name: Verify and unpack the actual published Web 0.2.0 baseline
         run: |
           mkdir -p ../baselines ../evidence

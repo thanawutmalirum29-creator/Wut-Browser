@@ -13,6 +13,7 @@
 1. [พัฒนา Browser การเชื่อมต่อ ตัวติดตั้ง Adaptive Multi-Screen, Update Center, การทดสอบ และการจัดสาขา](plan/01-browser-release.md)
 2. [Smart Streaming และ Universal Host รวมเกณฑ์รับงานทั้ง 14 ข้อ](plan/02-streaming-host.md)
 3. [Android Always-On Host และการกู้คืนอัตโนมัติ พร้อมเงื่อนไขการหยุด](plan/03-android-recovery.md)
+4. [การรับช่วงและพัฒนาต่อเนื่องด้วยทีม AI Agents ตาม Master Task ล่าสุด](plan/04-autonomous-development.md)
 
 ## ลำดับการส่งมอบและข้อจำกัด
 

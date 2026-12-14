@@ -32,7 +32,7 @@ try {
   await page.waitForSelector('[data-launch]');
   await page.waitForFunction(() => document.getElementById('cloud-mode').textContent === 'Add a Cloud Host with a connection code');
   assert.equal(await page.locator('#compute-source option[data-device]').count(), 0);
-  await page.click('#cloud-play summary');
+  await page.click('#cloud-play > summary');
   assert.equal(await page.locator('#cloud-host').isVisible(), false);
   await page.click('#use-auto');
   assert.equal(await page.inputValue('#compute-source'), 'auto');

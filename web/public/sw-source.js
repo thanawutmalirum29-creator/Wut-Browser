@@ -3,7 +3,8 @@ const SHELL = /*__WUT_SHELL__*/ null;
 const PREFIX = `wut-web-shell:${SHELL.base}:`;
 const CACHE = PREFIX + SHELL.build;
 const manifestUrl = new URL(SHELL.base + 'shell-manifest.json', self.location.origin).href;
-const urls = new Set(SHELL.assets.map(asset => new URL(asset.path, self.location.origin).href));
+const previewAssets = new Map(SHELL.assets.map(asset => [new URL(asset.path, self.location.origin).href, asset]));
+const urls = new Set(previewAssets.keys());
 const appEntry = new URL(SHELL.base, self.location.origin).href;
 const labEntry = new URL(SHELL.base + 'lab/', self.location.origin).href;
 const diagnosticsEntry = new URL(SHELL.base + 'diagnostics/', self.location.origin).href;
@@ -22,11 +23,14 @@ function localRuntimeAsset(pathname) {
 // The signed/reviewed worker pins both build manifests. Channel switching
 // replaces just one selection record, after every staged response is checked.
 const stable = SHELL.channels?.stable;
-const stableKeys = new Set(stable?.assets.map(a => new URL(a.path, appEntry).href));
+const stableAssets = new Map(stable?.assets.map(asset => [new URL(asset.path, appEntry).href, asset]));
+const stableKeys = new Set(stableAssets.keys());
 const stableCache = stable && 'wut-web-rollback:' + SHELL.base + ':' + stable.build;
 const preferences = 'wut-web-choice:' + SHELL.base;
 const preference = new URL('channel-v1',appEntry).href;
 let selection, changing = false;
+const repairs = new Map(), downloadTimeout = 10000;
+let stableRepair;
 function selected() {
   if (!stable) return Promise.resolve(false);
   return selection ??= caches.match(preference,{cacheName:preferences})
@@ -45,16 +49,48 @@ async function intact(cache, assets) {
   }
   return true;
 }
-async function installStable() {
+// Recovery is restricted to the worker's pinned manifests. A channel change
+// never turns an old request into a request for the new channel's bytes.
+async function download(url) {
+  const target = new URL(url);
+  if (target.origin !== self.location.origin || target.search || target.hash) throw Error('scope');
+  const controller = new AbortController(), timer = setTimeout(() => controller.abort(), downloadTimeout);
+  try {
+    const response = await fetch(target.href, {cache:'no-store', credentials:'omit', redirect:'error', signal:controller.signal});
+    if (response.status !== 200) throw Error('download');
+    return {bytes:await response.clone().arrayBuffer(), response};
+  } catch (error) { controller.abort(); throw error; }
+  finally { clearTimeout(timer); }
+}
+function repairPreview(key) {
+  const asset = previewAssets.get(key), id = CACHE + ':' + key;
+  if (!asset || new URL(asset.path, self.location.origin).href !== key) return Promise.reject(Error('scope'));
+  if (!repairs.has(id)) {
+    const pending = (async () => {
+      const cache = await caches.open(CACHE), found = await cache.match(key);
+      if (found?.ok && await verified(await found.clone().arrayBuffer(), asset.integrity)) return found;
+      const {bytes, response} = await download(key);
+      if (!await verified(bytes, asset.integrity)) throw Error('integrity');
+      await cache.put(key, response.clone());
+      return response;
+    })();
+    repairs.set(id, pending);
+    // Clear rejected repairs too: the next explicit retry may reach a restored origin.
+    void pending.then(() => repairs.delete(id), () => repairs.delete(id));
+  }
+  // A shared download must still provide a distinct consumable body to every request.
+  return repairs.get(id).then(response => response.clone());
+}
+async function populateStable() {
   if (await intact(stableCache,stable.assets)) return;
-  const bundle = await fetch(new URL(stable.path,appEntry),{cache:'no-store',credentials:'omit',redirect:'error'});
-  if (!bundle.ok) throw Error('download');
-  const bytes = await bundle.arrayBuffer();
+  const {bytes, response:bundle} = await download(new URL(stable.path,appEntry).href);
+  await bundle.body?.cancel();
   if (Array.from(await digest(bytes),n=>n.toString(16).padStart(2,'0')).join('') !== stable.sha256) throw Error('digest');
   const payload = JSON.parse(new TextDecoder().decode(bytes));
   const cache = await caches.open(stableCache);
   const types = {js:'text/javascript',mjs:'text/javascript',css:'text/css',wasm:'application/wasm',
     webmanifest:'application/manifest+json',json:'application/json',png:'image/png',svg:'image/svg+xml',woff2:'font/woff2'};
+  const policies = new Map();
   for (const {path,integrity} of stable.assets) {
     const url = new URL(path,appEntry);
     if (url.origin !== self.location.origin || url.pathname !== path || !payload[path]) throw Error('scope');
@@ -64,8 +100,10 @@ async function installStable() {
     if (!mime) throw Error('unsupported');
     // Apply the host deployment's reviewed CSP, including the more restrictive
     // policy for the network worker. Never accept headers from a download.
-    const source = await caches.match(path.endsWith('/direct-worker.js') ? url.href : appEntry,{cacheName:CACHE});
-    if (!source) throw Error('policy');
+    const policyKey = path.endsWith('/direct-worker.js') ? url.href : appEntry;
+    if (!policies.has(policyKey)) policies.set(policyKey, await repairPreview(policyKey));
+    const source = policies.get(policyKey);
+    if (!source.headers.has('Content-Security-Policy')) throw Error('policy');
     const headers = new Headers({'Content-Type':mime,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
     for (const name of ['Content-Security-Policy','X-Frame-Options','Referrer-Policy','Permissions-Policy']) {
       if (source.headers.has(name)) headers.set(name,source.headers.get(name));
@@ -73,6 +111,24 @@ async function installStable() {
     await cache.put(url.href,new Response(data,{headers}));
   }
   if (!await intact(stableCache,stable.assets)) throw Error('storage');
+}
+function installStable() {
+  if (!stableRepair) {
+    const pending = populateStable();
+    stableRepair = pending;
+    void pending.then(() => { stableRepair = null; }, () => { stableRepair = null; });
+  }
+  return stableRepair;
+}
+function unavailable(request) {
+  if (request.mode !== 'navigate') return Response.error();
+  // A network error response has no reliable iframe load/error event in WebKit.
+  // This constant inert document lets the owner show its existing manual retry UI.
+  return new Response('<!doctype html><meta charset="utf-8"><title>Wut Browser unavailable</title><p>This Wut Browser page is unavailable. Try again when connected.</p>', {
+    status:503, headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',
+      'Content-Security-Policy':"default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; sandbox allow-same-origin",
+      'Referrer-Policy':'no-referrer'},
+  });
 }
 async function compatible() {
   if (!stable || stable.schema !== SHELL.channels.schema || stable.schema !== 1 || !indexedDB.databases) return false;
@@ -202,15 +258,21 @@ self.addEventListener('fetch', event => {
     else if ([SHELL.base + 'runtime/', SHELL.base + 'runtime', SHELL.base + 'runtime/index.html'].includes(url.pathname)) key = runtimeEntry;
     else { key = localRuntimeEntry(url.pathname); if (!key) return; }
   } else if (url.search) return;
-  if (stable && (urls.has(key) || stableKeys.has(key))) {
+  if (urls.has(key) || stableKeys.has(key)) {
+    const choice = selected();
     event.respondWith((async()=>{
-      const past = await selected();
-      if (!(past ? stableKeys : urls).has(key)) return Response.error();
-      // Missing immutable files must not silently mix builds.
-      return await caches.match(key,{cacheName:past ? stableCache : CACHE}) || Response.error();
+      const past = await choice, cache = past ? stableCache : CACHE;
+      try {
+        if (!(past ? stableKeys : urls).has(key)) throw Error('channel');
+        let response = await caches.match(key,{cacheName:cache});
+        if (!response) {
+          if (past) { await installStable(); response = await caches.match(key,{cacheName:cache}); }
+          else response = await repairPreview(key);
+        }
+        if (!response || await selected() !== past) throw Error('channel');
+        return response;
+      } catch { return unavailable(request); }
     })());
-  } else if (urls.has(key)) {
-    event.respondWith(caches.match(key, { cacheName: CACHE }).then(response => response || fetch(request)));
   } else if ((url.pathname.startsWith(SHELL.base + 'assets/') && /-[A-Za-z0-9_-]{6,}\.(?:js|css|woff2?|svg|png|webp)$/.test(url.pathname)) || localRuntimeAsset(url.pathname) || (request.mode === 'navigate' && localRuntimeEntry(url.pathname))) {
     // Versioned files are served only when an earlier owned manifest names the exact URL.
     // This preserves an already-open Lab's module/Worker version after a manual update.

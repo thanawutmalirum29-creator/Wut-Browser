@@ -313,6 +313,13 @@ export async function launchTab({ state, profile, executablePath, turn, onPage, 
       return info()
     }
     if (stopped) throw new Error('gone')
-    return { close, execute, probe: () => page.evaluate(() => true) }
+    return { close, execute, async probe() {
+      // A normal navigation destroys the previous execution context. Require
+      // a live renderer after that transition instead of restarting its profile.
+      // Playwright retries context replacement within the existing watchdog
+      // deadline; a hung renderer or a closed/crashed page still rejects.
+      const alive = await page.waitForFunction(() => true, undefined, { timeout: 8000 })
+      await alive.dispose()
+    } }
   } catch (error) { await close(); throw error }
 }
