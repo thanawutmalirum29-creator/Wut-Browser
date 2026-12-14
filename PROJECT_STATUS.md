@@ -6,7 +6,9 @@
 
 แก้ Smart Auto เก็บหลักฐานภาพช้าข้ามคำตอบ hash และพักภาพตามสถานะการมองเห็นจริง [รอบแรกหลังแก้](docs/SMART_NETWORK_0.1.9_FIRST.json) กับกระดานจำลองประหยัด 26.55–40.59% เทียบ v0.1.8 ที่ 256 Kbps ส่งสถานะแรกซ้ำหลังเปลี่ยนขนาดจนต่ำกว่าเป้าหมาย 30% ทั้งสองรุ่นแสดงครบห้าสถานะและแก้ข้อความครั้งเดียวแม้ ACK แรกหาย
 
-Stable ปัจจุบันคือ [v0.1.8](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.8) ที่ `9777ca3` ดู [สถานะ 0.1.9](docs/SMART_0.1.9.md) และ [ข้อกำหนด Release](docs/RELEASE_PIPELINE.md) ต้องรอหลักฐานที่ผูกกับซอร์สล่าสุด การอัปเกรดด้วยคีย์จริงและการตรวจ production ก่อนยืนยัน Stable
+หลังปรับ JPEG เฉพาะช่วงภาพนิ่ง [ผลวัดใหม่](docs/SMART_NETWORK_0.1.9.json) ประหยัดข้อมูลเซสชัน 35.39–44.02% ในกระดานของโครงการครบทั้งห้าความเร็ว ค่าตอบรับไม่ได้ดีขึ้นทุกกรณี ดู [วิธีวัด](docs/SMART_0.1.9.md) และ [เอกสารรับช่วง](docs/HANDOVER_0.1.9.md) สำหรับผลทดสอบ Direct, Gateway, Keyboard, Desktop และ Android ที่ทำในเครื่อง
+
+Stable ปัจจุบันคือ [v0.1.8](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.8) ที่ `9777ca3` ดู [ข้อกำหนด Release](docs/RELEASE_PIPELINE.md) ต้องรอหลักฐานที่ผูกกับซอร์สล่าสุด การอัปเกรดด้วยคีย์จริงและการตรวจ production ก่อนยืนยัน Stable
 
 อัปเดต: 13 ธันวาคม 2026 (Asia/Bangkok)
 

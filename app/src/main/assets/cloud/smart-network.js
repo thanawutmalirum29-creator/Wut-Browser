@@ -67,8 +67,9 @@
     }
 
     plan(now, { mode, height, jpeg }, host) {
-      const auto = this.quiet ? Math.min(1, this.level) : this.level
-      const tier = levels[({ saver: 0, balanced: 2, high: 3, custom: 2 })[mode] ?? auto]
+      const manual = ({ saver: 0, balanced: 2, high: 3, custom: 2 })[mode]
+      const quiet = manual == null && this.quiet
+      const tier = levels[manual ?? (quiet ? Math.min(1, this.level) : this.level)]
       const busy = host?.sessions > 1
       const active = now < this.activeUntil
       // Conserve captures on a still screen. A slow host/link keeps its floor
@@ -77,7 +78,9 @@
       const idle = !active && this.still >= 3 && mode !== 'custom'
       const period = burst ? 400 : idle ? Math.max(tier.period, busy ? 4500 : 3000) : tier.period
       return { period, height: mode === 'custom' ? height : Math.min(height, tier.height),
-        jpeg: mode === 'custom' ? jpeg : tier.jpeg }
+        // Re-encoding a static frame can cost one extra full image. Use the
+        // saver quantization while quiet, retaining the 240p text grid.
+        jpeg: mode === 'custom' ? jpeg : quiet ? levels[0].jpeg : tier.jpeg }
     }
   }
   globalThis.WutNetwork = Network
