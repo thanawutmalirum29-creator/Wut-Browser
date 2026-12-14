@@ -42,7 +42,7 @@
     return { width, height }
   }
   const sameSize = (a, b) => a?.width === b?.width && a?.height === b?.height
-  let fitted, autoFit, fitTimer, fitting = false
+  let fitted, autoFit, fitTimer, fitting = false, retriedSize
   function resize() {
     clearTimeout(fitTimer)
     fitTimer = setTimeout(fit, 120)
@@ -57,7 +57,7 @@
     try {
       const result = await rpc('quality', { view, height: session.height, fps: session.fps })
       autoFit = result.autoFit === true
-      fitted = view
+      fitted = autoFit ? view : undefined
       known = undefined
       invalidate()
       if (!sameSize(view, paneSize())) resize()
@@ -66,12 +66,38 @@
     } finally { fitting = false }
   }
   function capability(result, view) {
-    if (autoFit !== undefined) return
-    autoFit = result.autoFit === true
-    if (autoFit) { fitted = view; resize() }
-    else if (direct) $('#notice').textContent = tr('Original aspect ratio · Update Host for Auto Fit',
-      'สัดส่วนเดิม · อัปเดต Host เพื่อใช้ Auto Fit')
+    // A retained receiver can outlive the Host process. Re-negotiate when
+    // the response changes, including the first frame after an upgrade.
+    const supported = result.autoFit === true
+    if (autoFit === supported) return
+    autoFit = supported
+    fitted = supported ? view : undefined
+    retriedSize = undefined
+    if (supported) resize()
   }
+  function geometry() {
+    const view = paneSize()
+    const w = video.hidden ? image.naturalWidth : video.videoWidth
+    const h = video.hidden ? image.naturalHeight : video.videoHeight
+    const mismatch = view && w && h && Math.abs(w * view.height - h * view.width) > 2 * Math.max(view.height, view.width)
+    if (autoFit && mismatch && !fitting && sameSize(fitted, view) && !sameSize(retriedSize, view)) {
+      // An idempotent open can refer to a previous viewport. Retry once
+      // per size rather than inferring success from the request alone.
+      retriedSize = view
+      fitted = undefined
+      resize()
+    }
+    if (!mismatch && view && h && sameSize(fitted, view)) retriedSize = undefined
+    const legacy = autoFit === false && direct
+    const message = legacy ? tr('Host has no Auto Fit · Run wut update on the VPS', 'Host ไม่รองรับ Auto Fit · รัน wut update บน VPS')
+      : mismatch ? tr('Frame ratio differs from pane', 'สัดส่วนภาพยังไม่ตรงกับจอ') : ''
+    $('#geometry').textContent = ['Web 0.3.6 · Fit 2', view && tr('Pane ', 'จอ ') + view.width + '×' + view.height,
+      w && tr('Image ', 'ภาพ ') + w + '×' + h, message].filter(Boolean).join(' · ')
+    $('#refit').hidden = !autoFit
+    if (legacy || mismatch) $('#signal').textContent = (legacy ? '⚠ Host' : '↻ Fit') + ' · ' + (host?.name || 'Cloud')
+  }
+  $('#refit').textContent = tr('Retry Auto Fit', 'ปรับภาพให้พอดีอีกครั้ง')
+  $('#refit').onclick = () => { fitted = retriedSize = undefined; void fit() }
   let wasVisible = visible()
   let lastSnapshot = -Infinity, nextPoll = false, epoch = 0, connectedAt
   const network = new WutNetwork()
@@ -135,6 +161,7 @@
       window.dispatchEvent(new CustomEvent('wut-location', { detail }))
     }
     $('#signal').textContent = '☁ ' + detail.host + (state === 'Online' ? '' : ' · ' + label(state))
+    geometry()
     const now = performance.now()
     const elapsed = connectedAt == null ? 0 : (now - connectedAt) / 1000
     const metrics = [tr('Receiver · current visit', 'เครื่องนี้ · รอบปัจจุบัน')]
@@ -756,7 +783,7 @@
       visibilityChange()
     }
   }).observe(stage)
-  window.addEventListener('online', invalidate)
+  window.addEventListener('online', () => { resize(); invalidate() })
   window.addEventListener('pageshow', e => { if (e.persisted) invalidate() })
   navigator.connection?.addEventListener('change', invalidate)
   window.addEventListener('offline', () => {
