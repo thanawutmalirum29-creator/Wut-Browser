@@ -661,7 +661,14 @@ function startInputLease(s) {
 }
 
 function send(s, command) {
-  if (s?.control) return s.control.send({ op: 'game', ...command })
+  if (s?.control) {
+    // Each native down renews the Host lease. Count the first idle interval
+    // from that down so a session timer cannot split a short press or drag.
+    if (s.inputLeaseMs === 15000 && (command.type === 'down' || (command.type === 'key' && command.down))) {
+      startInputLease(s)
+    }
+    return s.control.send({ op: 'game', ...command })
+  }
   if (s?.channel?.readyState !== 'open') return
   const id = ++s.id
   if (s.pending.size >= 64) s.pending.delete(s.pending.keys().next().value)
