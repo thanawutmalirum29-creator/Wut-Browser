@@ -328,6 +328,11 @@ class GamingControlsDeviceTest {
             failure = error
             current.put("status", "failed").put("failure", "${error.javaClass.simpleName}: ${error.message}")
             runCatching { capture("failure") }.onFailure { current.put("failureCaptureError", "${it.javaClass.simpleName}: ${it.message}") }
+            if (caseKey == "resource_warning" && ::engine.isInitialized) {
+                runCatching { diagnoseDeferredTabObserver() }.onFailure {
+                    current.put("observerDiagnosticError", "${it.javaClass.simpleName}: ${it.message}")
+                }
+            }
         } finally {
             try {
                 if (::scenario.isInitialized) scenario.close()
@@ -351,6 +356,52 @@ class GamingControlsDeviceTest {
             record()
         }
         failure?.let { throw it }
+    }
+
+    /**
+     * A failed 48af8cd control lookup retained pixels with both tabs, but its accessibility
+     * dump still had only the original tab and an earlier owned-page counter. Compare the
+     * public automation cache with a fresh native read after preserving that failure.
+     * This probe does not tap, scroll, change the app, retry the test, or convert it to a pass.
+     */
+    private fun diagnoseDeferredTabObserver() {
+        val probe = JSONObject().put("diagnosticOnly", true).put("originalFailurePreserved", true)
+            .put("startedAtElapsedMs", SystemClock.elapsedRealtime()).put("sdk", Build.VERSION.SDK_INT)
+        current.put("observerDiagnostic", probe)
+        if (Build.VERSION.SDK_INT < 34) {
+            probe.put("status", "public_cache_api_unavailable")
+            return
+        }
+        fun metadata() = main {
+            JSONObject().put("selectedTabId", engine.selectedId).put("residentViews", engine.webViewCount)
+                .put("pendingTabIds", JSONArray(engine.pendingTabIds.toList()))
+                .put("tabs", JSONArray(engine.tabs.map { tab ->
+                    JSONObject().put("id", tab.id).put("title", tab.displayTitle)
+                        .put("resident", engine.webView(tab.id) != null)
+                }))
+        }
+        fun snapshot(phase: String) {
+            val relative = "gaming-controls/resource_warning-cache-$phase"
+            val xml = File(context.filesDir, "$relative.xml")
+            val png = File(context.filesDir, "$relative.png")
+            device.dumpWindowHierarchy(xml)
+            check(xml.isFile && xml.length() > 0)
+            check(device.takeScreenshot(png) && png.isFile && png.length() > 0)
+            probe.put(phase + "Capture", JSONObject().put("hierarchy", "files/$relative.xml")
+                .put("screenshot", "files/$relative.png"))
+        }
+        val selector = By.text("Controls B")
+        val before = metadata()
+        probe.put("beforeMetadata", before).put("beforeControl",
+            observed(selector, "diagnostic cached deferred tab", actionable = true)?.json() ?: JSONObject.NULL)
+        snapshot("before")
+        probe.put("cacheClearSucceeded", InstrumentationRegistry.getInstrumentation().uiAutomation.clearCache())
+        probe.put("afterControl",
+            observed(selector, "diagnostic refreshed deferred tab", actionable = true)?.json() ?: JSONObject.NULL)
+        snapshot("after")
+        val after = metadata()
+        probe.put("afterMetadata", after).put("metadataUnchanged", before.toString() == after.toString())
+            .put("completedAtElapsedMs", SystemClock.elapsedRealtime()).put("status", "recorded")
     }
 
     private fun picker() {
