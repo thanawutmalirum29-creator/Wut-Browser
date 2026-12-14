@@ -15,7 +15,7 @@ for (const file of networkFiles) await copyFile(new URL(file, receiver), join(di
 // Pages redirects standalone HTML filenames. Cache the byte-identical canonical directory entry.
 await copyFile(join(dist, 'network/unified.html'), join(dist, 'network/index.html'));
 const required = ['network/index.html', ...networkFiles.filter(file => !file.endsWith('.html')).map(file => 'network/' + file),
-  'direct-test/index.html', 'direct-test/test.js', 'direct-test/test.css',
+  'direct-host.json', 'direct-test/index.html', 'direct-test/test.js', 'direct-test/test.css',
   'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png',
   'icons/icon-512.png', 'icons/icon-maskable-512.png', 'lab/index.html', 'lab/style.css', 'lab/playground.js', 'diagnostics/index.html',
   'runtime/index.html', 'runtime/orbit-worker.js', 'runtime/orbit-core.wasm', 'runtime/orbit-core.json'];

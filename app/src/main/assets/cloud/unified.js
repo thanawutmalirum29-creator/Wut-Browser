@@ -36,7 +36,7 @@
   let rtpJitter, rtpLost, inputDelay
   const plan = () => {
     const result = network.plan(performance.now(), session, host)
-    if (session.fps === 1 && [2, 5, 10].includes(session.snapshotRate)) {
+    if (!result.kbps && session.fps === 1 && [2, 5, 10].includes(session.snapshotRate)) {
       result.period = 1000 / session.snapshotRate
     }
     return result
@@ -69,7 +69,7 @@
     $('#mode').parentElement.firstChild.textContent = 'เครือข่าย'
     $('summary').textContent = 'รายละเอียด'
     const names = ['อัตโนมัติ', 'ประหยัดสูงสุด', 'สมดุล', 'คุณภาพสูง', 'กำหนดเอง']
-    Array.from($('#mode').options).forEach((opt, i) => { opt.textContent = names[i] })
+    Array.from($('#mode').options).slice(0, names.length).forEach((opt, i) => { opt.textContent = names[i] })
     $('#rate').parentElement.firstChild.textContent = 'โหมดภาพ'
     $('#height').parentElement.firstChild.textContent = 'ความละเอียด'
     $('#privacy').textContent = 'เจ้าของเครื่องอาจเห็นกิจกรรมของคุณ ใช้บัญชีส่วนตัวบนเครื่องที่เชื่อถือได้เท่านั้น'
@@ -102,6 +102,8 @@
       metrics.push(tr('Mean payload ', 'ข้อมูลเฉลี่ย ') + '↓ ' + ((inbound + rtcBytes) * 8 / elapsed / 1000).toFixed(1) +
         ' ↑ ' + (outbound * 8 / elapsed / 1000).toFixed(1) + ' kbps')
     }
+    const budget = session?.fps === 1 && plan().kbps
+    if (budget) metrics.push(tr('Target per tab ', 'เป้าหมายต่อแท็บ ') + budget + ' kbps')
     if (inputDelay != null) metrics.push(tr('Input ACK ', 'ยืนยันคำสั่ง ') + inputDelay + ' ms')
     if (network.variation != null) metrics.push(tr('Response variation ', 'ความแปรผันเวลาตอบ ') + Math.round(network.variation) + ' ms')
     if (network.goodput != null) metrics.push(tr('Last image payload ', 'ข้อมูลภาพล่าสุด ') + Math.round(network.goodput) + ' kbps')
@@ -254,7 +256,10 @@
     const metadataOnly = hidden || !video.hidden
     const at = performance.now()
     const version = epoch
-    const { period, height, jpeg } = plan()
+    const { period, height, jpeg, kbps } = plan()
+    const mode = session.mode
+    const wait = network.wait(at, mode)
+    if (!metadataOnly && wait > 0) return schedule(Math.ceil(wait))
     if (!metadataOnly && buffered && state === 'Online') return schedule(100)
     if (!metadataOnly && at - lastSnapshot < period) return schedule(Math.ceil(period - (at - lastSnapshot)))
     if (!metadataOnly) lastSnapshot = at
@@ -264,8 +269,9 @@
       // Hidden tabs keep the session alive without requesting images. The
       // game and its profile remain on the host through tab switches.
       const result = await rpc('frame', {
-        ...(metadataOnly ? { metadataOnly, suspend: hidden } : { known, capture: { height, jpeg, fps: session.snapshotRate || 1 } })
+        ...(metadataOnly ? { metadataOnly, suspend: hidden } : { known, capture: { height, jpeg, fps: kbps ? 1 : session.snapshotRate || 1 } })
       })
+      if (!metadataOnly && kbps) network.charge(mode, at, encoder.encode(JSON.stringify(result)).length)
       // A response begun before a switch, change of mode or input must not
       // replace the newer display or acknowledge a sequence after recovery.
       if (closed || version !== epoch) return schedule(0)
@@ -589,6 +595,10 @@
     if (!connected || applying) return
     session.mode = $('#mode').value
     session.jpeg = Number($('#jpeg').value)
+    if (plan().kbps) {
+      session.snapshotRate = 1
+      $('#rate').value = '1'
+    }
     $('#compression').hidden = session.mode !== 'custom'
     network.resetMotion()
     persist()
@@ -605,7 +615,10 @@
     }
     void quality()
   }
-  $('#rate').onchange = quality
+  $('#rate').onchange = () => {
+    if (plan().kbps && $('#rate').value !== '1') session.mode = $('#mode').value = 'auto'
+    void quality()
+  }
   $('#retry').onclick = () => { failures = 0; schedule(0) }
   $('#alternative').onclick = () => {
     if (alternate) window.dispatchEvent(new CustomEvent('wut-alternative', { detail: { host: alternate.id, url } }))

@@ -1,7 +1,7 @@
 export const copy = {
   th: {
     hostInstall: 'ติดตั้ง Cloud Host',
-    hostInstallInfo: 'สำหรับ Ubuntu 24.04 หรือ Debian 13 เครื่องใหม่ที่มี IPv4 สาธารณะและเปิด TCP 80, 443 คำสั่งนี้ใช้สิทธิ์ผู้ดูแลติดตั้ง Docker และแสดง QR ส่วนตัวใน Terminal',
+    hostInstallInfo: 'วางครั้งเดียวใน Terminal ของ Ubuntu 24.04 หรือ Debian 13 แบบ x86-64 ที่มี IPv4 สาธารณะและเปิดพอร์ต 80, 443 คำสั่งนี้ติดตั้ง Docker ด้วยสิทธิ์ผู้ดูแล เครื่อง RAM 1–2 GB อาจเพิ่ม Swap 2 GB แล้วแสดง QR ส่วนตัว',
     copyInstall: 'คัดลอกคำสั่ง',
     copiedSetup: 'คัดลอกคำสั่งแล้ว',
     menuHint: 'พื้นที่สำหรับเกมถัดไปของคุณ',
@@ -133,7 +133,7 @@ export const copy = {
   },
   en: {
     hostInstall: 'Install Cloud Host',
-    hostInstallInfo: 'For a new Ubuntu 24.04 or Debian 13 host with public IPv4 and TCP 80 and 443 open. Runs as administrator, installs Docker and displays a private QR in the terminal.',
+    hostInstallInfo: 'Paste once on an x86-64 Ubuntu 24.04 or Debian 13 VPS with public IPv4 and TCP 80 and 443 open. Runs as administrator, installs Docker, may add 2 GiB of swap on 1–2 GiB hosts and prints a private QR.',
     copyInstall: 'Copy command',
     copiedSetup: 'Command copied',
     menuHint: 'Space for your next game.',

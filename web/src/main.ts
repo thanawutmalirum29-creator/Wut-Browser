@@ -920,7 +920,8 @@ const menu = $<HTMLDialogElement>('#app-menu');
 const cloudPanel = $<HTMLDetailsElement>('#cloud-play');
 const installer = $('#host-installer');
 // Pin the reviewed Host independently of the Pages branch and Web build.
-const hostRevision = 'ca81a3760023894be37916bba328470ebd489411';
+declare const __HOST_REVISION__: string;
+const hostRevision = __HOST_REVISION__;
 if (/^https:\/\/([a-z0-9-]+\.)?wut-browser-web\.pages\.dev$/.test(location.origin)) {
   const command = installer.querySelector('textarea')!;
   const src = 'https://raw.githubusercontent.com/thanawutmalirum29-creator/Wut-Browser/' + hostRevision + '/cloud/bootstrap.sh';

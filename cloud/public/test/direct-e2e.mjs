@@ -67,6 +67,7 @@ try {
         document.querySelector('canvas').onclick=()=>{ window.taps++; document.body.style.background='#cc3300' }
         </script>` }))
     } })
+  let shape = 0, pacedBytes = 0, pacedFrames = 0
   let proofs = 0, frames = 0, duplicates = 0, dropReply = true, failDiscovery = false
   const measure = monitor(executablePath)
   await measure()
@@ -93,6 +94,26 @@ try {
     if (req.method === 'GET' && req.url === '/v1/hosts' && failDiscovery) {
       args[0].writeHead(503, { 'Access-Control-Allow-Origin': playerOrigin }).end()
       return
+    }
+    if (shape && req.url === '/v1/session') {
+      const res = args[0], end = res.end.bind(res), kbps = shape
+      res.end = data => {
+        if (!data || !JSON.parse(data).data) return end(data)
+        const body = Buffer.from(data)
+        const chunk = Math.floor(kbps * 50 / 8)
+        let offset = 0
+        const transfer = setInterval(() => {
+          if (res.destroyed) return clearInterval(transfer)
+          res.write(body.subarray(offset, offset + chunk))
+          offset += chunk
+          if (offset >= body.length) {
+            clearInterval(transfer)
+            pacedBytes += body.length
+            pacedFrames++
+            end()
+          }
+        }, 50)
+      }
     }
     req.headers['x-forwarded-for'] = req.socket.remoteAddress
     req.headers['x-forwarded-proto'] = 'https'
@@ -243,6 +264,19 @@ try {
   await first.waitForFunction(() => document.querySelector('img').naturalHeight === 240)
   assert.deepEqual(game.viewportSize(), { width: 640, height: 360 })
   await first.click('#signal')
+  for (const [kbps, height] of [[64,144], [128,240], [512,360]]) {
+    shape = kbps
+    pacedBytes = pacedFrames = 0
+    const at = performance.now()
+    await first.selectOption('#mode', 'kb' + kbps)
+    await first.waitForFunction(h => document.querySelector('img').naturalHeight === h, height)
+    assert.ok(pacedBytes > 0 && pacedFrames > 0)
+    assert.equal(await game.evaluate(() => window.instance), original)
+    assert.deepEqual(game.viewportSize(), { width: 640, height: 360 })
+    console.error(JSON.stringify({ scope: 'paced loopback image body', kbps, height, pacedBytes,
+      switchToDecodeMs: Math.round(performance.now() - at) }))
+  }
+  shape = 0
   await first.selectOption('#mode', 'balanced')
   await first.click('#signal')
   await first.waitForFunction(() => document.querySelector('img').naturalHeight === 360)
@@ -270,7 +304,7 @@ try {
   await sleep(1100)
   assert.equal(frames, total)
   await page.click('[data-nav=home]')
-  await receiveQR(terminalInvitation(pairs.issue()).split('\n').map(row => row.slice(9, -4)), true)
+  await receiveQR(terminalInvitation(pairs.issue(), true).split('\n').map(row => row.slice(9, -4)), true)
   await page.click('#scan-now')
   await page.waitForFunction(() => window.testTrack?.readyState === 'ended')
   await page.waitForSelector('#play-now')
