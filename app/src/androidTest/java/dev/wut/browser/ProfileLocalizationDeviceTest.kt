@@ -46,6 +46,11 @@ class ProfileLocalizationDeviceTest {
     private val marker = "owned-ui-marker-$suffix"
     private val ownedTabs = linkedSetOf(anchor)
     private val observerRetries = JSONArray()
+    // Diagnostic only: bounded observations; selectors, actions and their deadlines are unchanged.
+    private val panelDiagnostics = JSONArray()
+    private val profileFindDiagnostics = JSONArray()
+    private var latestPanelHierarchy = byteArrayOf()
+    private var latestPanelDumpElapsedMs = 0L
     private var observationLanguage: String? = null
     private var markerSeeded = false
     private lateinit var engine: BrowserEngine
@@ -64,6 +69,10 @@ class ProfileLocalizationDeviceTest {
             .put("requiredByRun", required).put("externalNavigation", false).put("destructiveActionsConfirmed", false)
             .put("visualReviewRequired", true).put("ownedProfileId", ownedProfile)
             .put("observerRetries", observerRetries)
+            .put("panelDiagnostics", panelDiagnostics).put("profileFindDiagnostics", profileFindDiagnostics)
+            .put("diagnosticOnly", true).put("qualification", false)
+            .put("diagnosticCaptureLimit", 64).put("diagnosticFindLimit", 512)
+            .put("diagnosticTimingScope", "Additional read-only screenshots and file writes can affect timing; original assertions, gestures and deadlines remain unchanged")
             .put("observerRetryPolicy", JSONObject().put("maxAttempts", OBSERVER_ATTEMPTS)
                 .put("retryWindowMs", OBSERVER_RETRY_WINDOW_MS)
                 .put("retryWindowStartsAt", "first_stale_observation")
@@ -394,10 +403,12 @@ class ProfileLocalizationDeviceTest {
 
     private fun findProfileAction(device: UiDevice, label: String): ProfileAction? = observeFresh("$ownedName / $label") {
         val owners = device.findObjects(By.pkg(context.packageName).text(ownedName))
+        recordProfileFind(label, owners.size, null)
         assertTrue("The owned profile label must be unambiguous", owners.size <= 1)
         var node = owners.singleOrNull()
         while (node != null && !node.isScrollable) {
             val actions = node.findObjects(By.text(label)).filter { !it.visibleBounds.isEmpty }
+            recordProfileFind(label, owners.size, actions.size)
             assertTrue("The owned profile action must be unambiguous: $label", actions.size <= 1)
             if (actions.size == 1) return@observeFresh profileActionSnapshot(actions.single(), label)
             node = node.parent
@@ -508,13 +519,20 @@ class ProfileLocalizationDeviceTest {
                 val gesture = JSONObject().put("target", target).put("direction", direction.name)
                     .put("before", before.evidence()).put("status", "started")
                 gestures.put(gesture)
+                capturePanelDiagnostic(device, target, direction.name, "before", before)
+                try {
                 assertTrue("Swipe stays inside the freshly observed panel", swipePanel(bounds.centerX(), from, to, gesture))
                 val after = settledPanelViewport(device, panelClass)
+                capturePanelDiagnostic(device, target, direction.name, "after", after)
                 val moved = after.signature != before.signature
                 gesture.put("after", after.evidence()).put("contentMoved", moved).put("status", "observed")
                 find()?.let { return it }
                 unchanged = if (moved) 0 else unchanged + 1
                 if (unchanged >= 2) break
+                } catch (error: Throwable) {
+                    capturePanelDiagnostic(device, target, direction.name, "failed-after", null)
+                    throw error
+                }
             }
         }
         throw AssertionError("Localized control was not rendered in its panel: $target")
@@ -529,6 +547,8 @@ class ProfileLocalizationDeviceTest {
     private fun panelViewport(device: UiDevice, className: String): PanelViewport {
         val output = ByteArrayOutputStream()
         device.dumpWindowHierarchy(output)
+        latestPanelHierarchy = output.toByteArray()
+        latestPanelDumpElapsedMs = SystemClock.elapsedRealtime()
         val nodes = DocumentBuilderFactory.newInstance().newDocumentBuilder()
             .parse(output.toByteArray().inputStream()).getElementsByTagName("node")
         val panels = (0 until nodes.length).map { nodes.item(it) as Element }.filter {
@@ -551,6 +571,51 @@ class ProfileLocalizationDeviceTest {
         val match = Regex("\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]").matchEntire(node.getAttribute("bounds")) ?: return Rect()
         val values = match.groupValues.drop(1).map(String::toInt)
         return Rect(values[0], values[1], values[2], values[3])
+    }
+
+    private fun recordProfileFind(label: String, owners: Int, actions: Int?) {
+        if (profileFindDiagnostics.length() >= 512) return
+        profileFindDiagnostics.put(JSONObject().put("language", observationLanguage)
+            .put("elapsedRealtimeMs", SystemClock.elapsedRealtime()).put("label", label)
+            .put("ownerCount", owners).put("actionCount", actions ?: JSONObject.NULL))
+    }
+
+    private fun capturePanelDiagnostic(device: UiDevice, target: String, direction: String,
+                                       phase: String, viewport: PanelViewport?) {
+        if (panelDiagnostics.length() >= 64) return
+        val index = panelDiagnostics.length()
+        val row = JSONObject().put("index", index).put("language", observationLanguage)
+            .put("target", target).put("direction", direction).put("phase", phase)
+            .put("elapsedRealtimeMs", SystemClock.elapsedRealtime())
+            .put("hierarchyObservedElapsedRealtimeMs", latestPanelDumpElapsedMs)
+            .put("profileFindCount", profileFindDiagnostics.length())
+            .put("viewport", viewport?.evidence() ?: JSONObject.NULL)
+        panelDiagnostics.put(row)
+        // Diagnostic I/O must not replace an original assertion or manufacture a test pass.
+        runCatching {
+            val directory = File(context.filesDir, "profile-panel-diagnostic").apply { mkdirs() }
+            val name = "%02d-%s-%s".format(index, observationLanguage, phase)
+            val xml = File(directory, "$name.xml")
+            val png = File(directory, "$name.png")
+            xml.writeBytes(latestPanelHierarchy)
+            row.put("hierarchy", "files/profile-panel-diagnostic/${xml.name}")
+                .put("screenshot", "files/profile-panel-diagnostic/${png.name}")
+                .put("screenshotCaptured", device.takeScreenshot(png))
+            val nodes = DocumentBuilderFactory.newInstance().newDocumentBuilder()
+                .parse(latestPanelHierarchy.inputStream()).getElementsByTagName("node")
+            val observations = JSONArray()
+            val label = target.substringAfter(" / ", target)
+            for (n in 0 until nodes.length) {
+                val node = nodes.item(n) as Element
+                val text = node.getAttribute("text")
+                if (text != ownedName && text != label) continue
+                observations.put(JSONObject().put("text", text).put("package", node.getAttribute("package"))
+                    .put("class", node.getAttribute("class")).put("bounds", node.getAttribute("bounds"))
+                    .put("enabled", node.getAttribute("enabled")).put("clickable", node.getAttribute("clickable")))
+            }
+            row.put("ownerAndActionXmlNodes", observations).put("status", "observed")
+        }.onFailure { row.put("status", "capture-error").put("error", "${it.javaClass.simpleName}: ${it.message}") }
+        row.put("finishedElapsedRealtimeMs", SystemClock.elapsedRealtime())
     }
 
     private fun settledPanelViewport(device: UiDevice, className: String): PanelViewport {
