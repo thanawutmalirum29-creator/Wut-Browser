@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "started": "2026-12-14T21:42:15.796536+00:00",
+  "finished": "2026-12-14T21:42:16.512877+00:00",
+  "worktree": "/workspace/scratch/7b31a3e72acd/Wut-Browser-legacy-input-lease",
+  "head": "bc3960a2084a55c8ece19bce98538d1b87dd790c",
+  "tree": "cabb257a0b6f954508b7eedae4782f38c24413ca",
+  "workingTreeInputs": "Final uncommitted seven-runtime-file patch plus tests, identified by individual SHA-256 values; this is not an exact-head CI receipt.",
+  "command": [
+    "node",
+    "--test",
+    "--test-concurrency=1",
+    "cloud/test/input-lease.test.mjs"
+  ],
+  "exitCode": 0,
+  "node": "v24.24.0",
+  "counts": {
+    "tests": 10,
+    "suites": 0,
+    "pass": 10,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "sourceFreeze": {
+    "path": "/workspace/scratch/7b31a3e72acd/evidence/legacy-input-lease/final-source-freeze.json",
+    "sha256": "4a72864ce8de7b838a37ae0c62e7f92e7ddfaabdf7937d8d422141539571a1b5"
+  },
+  "sourceBefore": {
+    "cloud/host.mjs": "bdd595d05fb7130a75ea591d85607e80ab65bb4e8baa084ba88b57aa4a1488ac",
+    "cloud/snapshot.mjs": "9580829f3e00103f0d47b9593bb61e80da3052499106e776b4edaf7a41680b8f",
+    "cloud/server.mjs": "818bbde31bbe184a084db19ab9f1459b5611fe59299cc3c8edb6bbfc5120c616",
+    "cloud/agent.mjs": "3354999cf350bd227fbb51d929d0602437cdfee0b5743c05556f4dfcf37fd71a",
+    "cloud/gateway.mjs": "9fc721b3dc75c959d820448f8c3590085cd57b7c6231690d2a482f8df08f0dd0",
+    "app/src/main/assets/cloud/remote.js": "c53c1e2913d0ec1a74d7ea1392eebf7fa007b3ed8e550fbc08a0d511206c92e5",
+    "app/src/main/assets/cloud/player.js": "3dbf9011f2da31a50ca9f7acef5d90e7fe5a0221fed1a61f676963909222baef",
+    "cloud/README.md": "c3e6d4bcef1b98d5998701fc28c5d617652ef3a4a6eff1e8cab87704fd60fa44",
+    "cloud/test/input-lease.test.mjs": "57ab485cb4d1d74996e7fb4d5b50974679fdfb23dec1a8d70f3954ad06ff5aaa",
+    "cloud/test/input-lease-native.test.mjs": "27f1bd4beabe8bcdf638dc488b2dc107fc764306ea1f79a796844688d18c38e5"
+  },
+  "sourceAfter": {
+    "cloud/host.mjs": "bdd595d05fb7130a75ea591d85607e80ab65bb4e8baa084ba88b57aa4a1488ac",
+    "cloud/snapshot.mjs": "9580829f3e00103f0d47b9593bb61e80da3052499106e776b4edaf7a41680b8f",
+    "cloud/server.mjs": "818bbde31bbe184a084db19ab9f1459b5611fe59299cc3c8edb6bbfc5120c616",
+    "cloud/agent.mjs": "3354999cf350bd227fbb51d929d0602437cdfee0b5743c05556f4dfcf37fd71a",
+    "cloud/gateway.mjs": "9fc721b3dc75c959d820448f8c3590085cd57b7c6231690d2a482f8df08f0dd0",
+    "app/src/main/assets/cloud/remote.js": "c53c1e2913d0ec1a74d7ea1392eebf7fa007b3ed8e550fbc08a0d511206c92e5",
+    "app/src/main/assets/cloud/player.js": "3dbf9011f2da31a50ca9f7acef5d90e7fe5a0221fed1a61f676963909222baef",
+    "cloud/README.md": "c3e6d4bcef1b98d5998701fc28c5d617652ef3a4a6eff1e8cab87704fd60fa44",
+    "cloud/test/input-lease.test.mjs": "57ab485cb4d1d74996e7fb4d5b50974679fdfb23dec1a8d70f3954ad06ff5aaa",
+    "cloud/test/input-lease-native.test.mjs": "27f1bd4beabe8bcdf638dc488b2dc107fc764306ea1f79a796844688d18c38e5"
+  },
+  "rawLog": {
+    "path": "/workspace/scratch/7b31a3e72acd/evidence/legacy-input-lease/independent-unit-final.tap",
+    "sha256": "c8cca33807bc0326c032b8e12fb2e39852c001e2a3269b7dc675fe81c1b87c59",
+    "bytes": 1181
+  },
+  "scope": "Independent execution of all ten deterministic native-interface, owned HTTP API, client lane/timer, and Agent capability cases on unchanged author bytes. No new real-browser or physical-device run.",
+  "reviewFindings": [
+    "Release cleanup tries every held key and pointer; uncertain native release stops the controller, closes its owned page and rejects. Existing page-close callbacks end the owned session.",
+    "Heartbeat opt-in is strict numeric 15000 at launcher, Agent runtime, authenticated gateway, server session and receiver boundaries; legacy adapters retain boolean open responses.",
+    "The one-pending keep lane does not reorder user commands or renew on same-sequence replay, and it does not rewrite ACK/focus/caret or dirty Snapshot frames.",
+    "Client timer requires current visible active ownership and actual held key or drag; close/resume replaces or removes the timer.",
+    "Native expiry shares the input queue and begins before awaiting down; no change to existing transport deadlines."
+  ],
+  "testNames": [
+    "held native keys and pointer expire without frame renewal and late releases stay idempotent",
+    "a native down completing after expiry is released after completion without a fresh lease",
+    "an accepted keep before queued expiry protects the new lease from stale cleanup",
+    "same sequence retries acknowledge the original down without reapplying or renewing it",
+    "close drains accepted native input, cancels its lease and rejects queued or later commands",
+    "queued native commands own their input and cleanup attempts every held control",
+    "only an opted-in controller advertises the lease on initial, duplicate and resumed sessions",
+    "one pending keep preserves command order and never changes user ACK, focus or frame dirtiness",
+    "the client only renews a negotiated visible active hold and replaces its timer on resume",
+    "Agent open and gateway forwarding retain old booleans and only advertise an explicit supported lease"
+  ],
+  "reporter": "Node spec; the original raw filename ends in .tap but the unmodified bytes contain the spec reporter.",
+  "reconciliation": {
+    "previousReceipt": "/workspace/scratch/7b31a3e72acd/evidence/legacy-input-lease/independent-unit-final-review.json",
+    "sha256": "a96ca995ec98e3c6df9f03aa675fc43c77c0c1d9d94cdfc7d20e17dda5b82c66",
+    "reason": "The initial receipt parser expected TAP summary prefixes, but Node emitted its spec reporter. The actual original process exited 0 and reports all ten tests passed. This receipt parses those retained original summary lines; no test or source was rerun or changed."
+  }
+}

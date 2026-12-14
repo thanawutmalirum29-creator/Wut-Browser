@@ -1,3 +1,29 @@
+## แก้คีย์ค้างใน legacy Snapshot · 15 December 2026 04:47 Asia/Bangkok
+
+รับช่วง MASTER TASK ต่อด้วย Root + 3 Subagents จริงตามเพดานระบบ **ยังไม่ Merge main และยังไม่ออก Release** งานนี้อยู่ branch `work/legacy-input-lease-20261215` แยกจาก PR31 candidate `bc3960a2084a55c8ece19bce98538d1b87dd790c` เพื่อซ่อม Preview blocker ที่พบจากการทดสอบ native จริง รายละเอียดและผลต้นฉบับ: [legacy input lease](docs/evidence/legacy-input-lease-20261215/README.md)
+
+### Source, งานที่เสร็จ และหลักฐาน
+
+- Source commit `fb8914d122852b479fe0e1b43c2fd1fa5ac3e342`, tree `bd7ffd8dffefec2d834086e4b0a916d684a4e64c`, parent bc3960a; ผู้เขียน `host_security_qa`, ผู้ตรวจอิสระ `web_streaming`, protocol documentation โดย Root รวม7runtime files+2test files+README ไม่มี Desktop/Kotlin logic เปลี่ยน
+- Original125.309วินาทีมี121ภาพจริงไหลต่อขณะ native ArrowRight ยังลง หลังผู้เล่นปล่อยแล้ว control retries35ครั้งด้วยเลขลำดับเดิม ถูกเก็บพร้อมRoot reviewที่ [durable3489549](https://github.com/thanawutmalirum29-creator/Wut-Browser/tree/348954961da6e7ebfd9f5771e5e22d8a49908b6f/docs/evidence/qualification-bc3960a-progress) ไม่แก้ต้นฉบับหรืออ้างจาก fake Host benchmark
+- Hostมีlease15วินาทีเฉพาะheldinput; ภาพไม่ต่ออายุ จัดnativeinput/cleanupในคิวเดียวและตรวจgenerationก่อนexpiry ปล่อยช้า/คำตอบซ้ำไม่สร้างdown/upซ้ำ หากnative releaseล้มให้ลองปล่อยทุกปุ่มแล้วปิดหน้าเกมที่เปิดเอง ระยะ15วินาทีคือexpiry ไม่ใช่รับประกันเวลาที่nativeoperationจะจบ
+- ความสามารถ `inputLeaseMs:15000` เป็นรายเซสชันจากcontrollerที่ประกาศจริง ผ่านinitial/duplicate Snapshot/resumeและauthenticated browserAgent→Gateway; old/customยังไม่มีclaim ตัวเล่นใหม่ส่งkeepทุก5วินาทีเฉพาะactive visible hold จำกัดpendingหนึ่งรายการ ไม่ใช้เป็นuserACK/focus/dirtyframeและไม่เปลี่ยนsequenceของinput
+- Native directและAgentจริงผ่านทั้งกดคีย์+ลากนิ่ง16.2วินาที/keep3ครั้ง และcontrol-only503ที่ภาพ13เฟรมยังไหล nativeupเกิดราว15วินาทีจากkeepล่าสุด มีsame-seqretry7ครั้ง ไม่สร้างเกม/sessionใหม่ ไม่ส่งupซ้ำเมื่อACKกลับมา และหยุดtimer/browserเมื่อStop
+- Full local `npm test` เดิมรันจริง **124=122pass+2fail**,0skip/cancel,88.676s; ทั้ง12กรณีใหม่ผ่าน ข้อผิดพลาด2กรณีเป็นfull-media `getDisplayMedia` NotSupportedErrorในsandboxed headlessChrome151 และเกิดซ้ำกับexactoriginalbc runtimeในunchangedtestsเดิม ต้องให้proper-Chrome CIผ่านจริง ไม่ถือlocal suiteว่าเขียว
+- ผู้ตรวจที่ไม่ได้เขียนโค้ดรัน10กรณีผ่าน10/10และตรวจnative/raw/sourcehashes บันทึกinitial sourceguard setup failureและspec/TAP parser correctionไว้ครบ Finalexpiryharnessเดียวกันรันoriginalruntimeแล้วล้ม3/3ตามอาการเดิม ไม่มีลดassertion/timeout/sandbox/gate
+- RootและHostQAตรวจbcCloud30 original16812152775ซ้ำตรงกัน37inputs/61points/1,800,254ms; bcCloud60 job152022439334ยังรอผลจริง นี่เป็นbaselineเดิมที่ไม่รับรองsharedbytesของleasefix
+
+### ทีม สถานะ และงานต่อไป
+
+| Agent จริง | สถานะที่ส่งต่อ |
+| --- | --- |
+| Root | ตรวจ/รวมsourceหลังreview, ดูAndroid API35 repairและexactnewCI; main/PR/currentStableยังไม่เปลี่ยนเพราะleasecheckpointนี้ |
+| host_security_qa | Source leaseถูกcommit, native/direct/Agent/completeCloud originalsครบ, เก็บbc60ต่อ; ไม่มีbrowser/testprocessค้างหลังชุดนี้ |
+| web_streaming | Approve7runtimefiles, independent10/10และrawnative proof, ส่งต่อไปตรวจAndroid ordering; benchmark/document guardแยกbranchเดิม |
+| android_recovery | เป็นเจ้าของAPI35 failure/repairและcanonical/upgrade originals ไม่ให้ผลคนละsourceแทนรอบใหม่ |
+
+ยังไม่เริ่มfreshCIของleasecommit ต้องรวมกับAndroidrepairและbuildsharedassetsก่อนpushcandidateใหม่ แล้วตรวจactualhead/merge/tree/planner/required30+60ตามระบบเดิม ผลbcไม่ใช่qualificationของleasebytes รุ่นยังAndroid/Desktop/Host0.2.1(code12)และWeb0.3.6; Stablepinเดิมไม่เลื่อน ผู้ใช้รุ่นเก่าที่ไม่ส่งkeepจะรักษาการกดนิ่งเกินleaseไม่ได้หากไม่มีvalidcontrolอื่น ควรอัปเดตplayer/Host/Agent/Gatewayพร้อมกัน ไม่อ้างphysical device,carrier/WANหรือexternal game proof และไม่เพิ่มบริการเสียเงิน
+
 ## แก้การลบโปรไฟล์ให้คงอยู่หลังโปรเซสหยุด · 15 December 2026 04:06 Asia/Bangkok
 
 ดำเนินงานต่อภายใต้ MASTER TASK เดิมด้วย Root + 3 Subagents จริงตามเพดาน 4 ตัว **ยังไม่ Merge main และยังไม่ออก Release** รอบนี้แก้บั๊กการลบโปรไฟล์ที่พบจาก original CI พร้อมรวมงานข้อความหน้า Host ที่ตรวจไว้แล้วเป็นคนละ commit เอกสารและผลต้นฉบับอยู่ใน [profile-retirement-repair](docs/evidence/profile-retirement-repair/README.md)

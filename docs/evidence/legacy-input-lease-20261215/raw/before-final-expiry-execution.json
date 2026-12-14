@@ -1,0 +1,31 @@
+{
+  "command": [
+    "node",
+    "--import",
+    "/workspace/scratch/7b31a3e72acd/evidence/legacy-input-lease/original-source-loader.mjs",
+    "--test",
+    "--test-reporter=tap",
+    "--test-name-pattern=held native keys|native down completing|same sequence retries",
+    "cloud/test/input-lease.test.mjs"
+  ],
+  "started": "2026-12-14T21:44:13.323103+00:00",
+  "finished": "2026-12-14T21:44:14.112479+00:00",
+  "exitCode": 1,
+  "expectedOriginalFailure": true,
+  "counts": {
+    "tests": 3,
+    "pass": 0,
+    "fail": 3,
+    "skip": 0
+  },
+  "originalCommit": "bc3960a2084a55c8ece19bce98538d1b87dd790c",
+  "loadedOriginalRuntimeHashes": {
+    "cloud/host.mjs": "b8d4914007be2f276e1f361bea43c6fd5ff879cd4e859af44e4c73a13f507e5d",
+    "cloud/server.mjs": "eaabbddc167dea7b13d3fbcf8dfa75a1e9382d4d2efbb39a5b5d00a3691af525",
+    "cloud/snapshot.mjs": "2baf1a199c9ac5cd1d33acf66dc067565f68d245841020753652288b5c808dc4"
+  },
+  "harnessSha256": "57ab485cb4d1d74996e7fb4d5b50974679fdfb23dec1a8d70f3954ad06ff5aaa",
+  "loaderSha256": "0ca533931c50eb599136ada999ffef7f684a34c6151814f5cd6c5bf6e2ff638a",
+  "logSha256": "380636bf54cec5ec42a76ceba769de8608840a00cf6147353ec6b70e008c0d0b",
+  "scope": "Same final test file; read-only Node load hooks substitute exact three original runtime modules from Git. Selected expiry/late-native/dedup tests all fail on original missing release; baseline checkout remains untouched."
+}

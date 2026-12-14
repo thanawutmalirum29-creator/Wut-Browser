@@ -1,0 +1,15 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "cloud/test/input-lease.test.mjs"
+  ],
+  "started": "2026-12-14T21:37:29.985611+00:00",
+  "finished": "2026-12-14T21:37:30.754644+00:00",
+  "exitCode": 0,
+  "expectedExitCode": 0,
+  "logSha256": "daabc566d20014e8ef20ecac8e6f0b4992db01cf3469e3001b7f09e36e0a8364",
+  "testSha256": "806406333ad13262e3b8c053467a743b7dcca211940e1543b2a7781bc91996b5",
+  "originalHead": null
+}

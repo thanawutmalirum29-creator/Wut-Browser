@@ -1,0 +1,18 @@
+✔ held native keys and pointer expire without frame renewal and late releases stay idempotent (6.888182ms)
+✔ a native down completing after expiry is released after completion without a fresh lease (1.154031ms)
+✔ an accepted keep before queued expiry protects the new lease from stale cleanup (1.075432ms)
+✔ same sequence retries acknowledge the original down without reapplying or renewing it (1.942301ms)
+✔ close drains accepted native input, cancels its lease and rejects queued or later commands (0.915802ms)
+✔ queued native commands own their input and cleanup attempts every held control (1.619984ms)
+✔ only an opted-in controller advertises the lease on initial, duplicate and resumed sessions (78.265599ms)
+✔ one pending keep preserves command order and never changes user ACK, focus or frame dirtiness (5.203731ms)
+✔ the client only renews a negotiated visible active hold and replaces its timer on resume (2.754266ms)
+✔ Agent open and gateway forwarding retain old booleans and only advertise an explicit supported lease (4.756506ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 626.637773
