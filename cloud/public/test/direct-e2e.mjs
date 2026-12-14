@@ -277,6 +277,25 @@ try {
     await sleep(300)
     assert.deepEqual(await game.evaluate(() => [presses.length, taps]), [4, 2])
   }
+  // A scaled CDP clip starts at the scrolled viewport, not document (0,0).
+  await game.evaluate(() => {
+    const marker = document.createElement('div')
+    marker.id = 'scroll-marker'
+    marker.style.cssText = 'position:absolute;top:100vh;left:0;width:100%;height:100vh;background:#00ff00'
+    document.body.append(marker)
+    scrollTo(0, innerHeight)
+  })
+  await first.waitForFunction(() => {
+    const img = document.querySelector('img')
+    if (!img.complete || !img.naturalWidth) return false
+    const ctx = document.createElement('canvas').getContext('2d')
+    ctx.drawImage(img, 0, 0, 100, 100)
+    return [[5,5],[95,5],[50,50],[5,95],[95,95]].every(([x,y]) => {
+      const [r,g,b] = ctx.getImageData(x, y, 1, 1).data
+      return r < 30 && g > 220 && b < 30
+    })
+  })
+  await game.evaluate(() => { scrollTo(0, 0); document.querySelector('#scroll-marker').remove() })
   await game.locator('input').focus()
   await first.click('#keys')
   assert.equal(await first.evaluate(() => WutKeyboard.target.send({ op: 'insert', text: 'ไทย A9!' })), true)

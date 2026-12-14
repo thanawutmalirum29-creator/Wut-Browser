@@ -64,9 +64,18 @@ export async function checkBrowser(directory, executablePath) {
 // Immediately after a navigation commit the compositor can still lack a
 // surface. Retry only the read, and only for this transient capture error.
 export async function captureJpeg(cdp, quality = 67, clip) {
-  const capture = () => cdp.send('Page.captureScreenshot', {
-    format: 'jpeg', quality, ...(clip ? { clip } : {}), optimizeForSpeed: true, captureBeyondViewport: false
-  })
+  const capture = async () => {
+    // CDP clip coordinates are document-relative even when captureBeyondViewport
+    // is false. Read the compositor offset on each attempt, including retries.
+    let region
+    if (clip) {
+      const { cssVisualViewport: { pageX, pageY } } = await cdp.send('Page.getLayoutMetrics')
+      region = { ...clip, x: pageX, y: pageY }
+    }
+    return cdp.send('Page.captureScreenshot', {
+      format: 'jpeg', quality, ...(region ? { clip: region } : {}), optimizeForSpeed: true, captureBeyondViewport: false
+    })
+  }
   try {
     const frame = await capture()
     if (frame.data) return frame
@@ -149,7 +158,7 @@ export async function launchTab({ state, profile, executablePath, turn, onPage, 
       // Scale the whole compositor surface, never the CSS layout. Bound
       // wide split panes to the same pixel budget as a full HD capture.
       const scale = Math.min(height / view.height, 2048 / view.width, Math.sqrt(2100000 / (view.width * view.height)))
-      const clip = scale === 1 ? undefined : { x: 0, y: 0, ...view, scale }
+      const clip = scale === 1 ? undefined : { ...view, scale }
       const version = generation
       const fps = capture?.fps ?? 1
       if (![1, 2, 5, 10].includes(fps)) throw new Error('invalid')
