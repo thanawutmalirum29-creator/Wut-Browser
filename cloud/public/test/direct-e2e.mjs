@@ -14,6 +14,7 @@ import { state } from '../../../desktop/supervisor/state.cjs'
 import { sessions } from '../../../desktop/host/sessions.mjs'
 import { hostState } from '../../../desktop/host/state.mjs'
 import { directServer, pairing } from '../direct.mjs'
+import { monitor } from '../../runtime.mjs'
 import { terminalInvitation } from '../direct-cli.mjs'
 import { engines, frozenBuild, staticOrigin, wait } from '../../../web/tests/local-runtime-support.mjs'
 
@@ -66,9 +67,11 @@ try {
         document.querySelector('canvas').onclick=()=>{ window.taps++; document.body.style.background='#cc3300' }
         </script>` }))
     } })
-  let proofs = 0, frames = 0, duplicates = 0
+  let proofs = 0, frames = 0, duplicates = 0, dropReply = true, failDiscovery = false
+  const measure = monitor(executablePath)
+  await measure()
   app = directServer({ origin, id, pairs, playerOrigins: [playerOrigin], report() {},
-    metrics: () => ({ capacity: 2, sessions: pool.count, name: 'Test cloud' }),
+    metrics: async () => ({ ...await measure(), capacity: 2, sessions: pool.count, name: 'Test cloud' }),
     pool: { async execute(cmd) {
       const result = await pool.execute(cmd)
       if (cmd.op === 'frame' && !cmd.metadataOnly) {
@@ -82,6 +85,15 @@ try {
   for (const event of ['request', 'upgrade']) edge.on(event, (req, ...args) => {
     if (disconnected) return req.socket.destroy()
     if (event === 'upgrade') proofs++
+    if (req.method === 'POST' && req.url === '/v1/direct/pair' && dropReply) {
+      dropReply = false
+      // Drop the connection only after the server has committed the grant.
+      args[0].end = () => req.socket.destroy()
+    }
+    if (req.method === 'GET' && req.url === '/v1/hosts' && failDiscovery) {
+      args[0].writeHead(503, { 'Access-Control-Allow-Origin': playerOrigin }).end()
+      return
+    }
     req.headers['x-forwarded-for'] = req.socket.remoteAddress
     req.headers['x-forwarded-proto'] = 'https'
     app.emit(event, req, ...args)
@@ -107,12 +119,23 @@ try {
   // No Playwright tracing and no code in locator action logs.
   await page.locator('#direct-code').evaluate((field, value) => { field.value = value }, code)
   await page.click('#direct-connect')
+  await page.waitForSelector('#direct-report [data-state=FAIL]')
+  assert.equal(pairs.devices().length, 1)
+  assert.equal(dropReply, false)
+  assert(!await page.locator('#direct-report').evaluate(el => /[a-f0-9]{64}|WUT1\.|Bearer |Authorization/i.test(el.textContent)))
+  await page.reload()
+  await page.waitForSelector('#compute-source option[data-device]', { state: 'attached' })
+  assert.equal(pairs.devices().length, 1)
+  await page.click('#cloud-play summary')
+  await page.click('#direct-saved button:nth-of-type(2)')
   await page.waitForFunction(() => document.querySelector('#direct-status').textContent === 'Test cloud')
+  await page.click('#direct-saved button:first-of-type')
+  await page.click('#cloud-play summary')
   assert.equal(await page.inputValue('#direct-code'), '')
   assert.equal(await page.inputValue('#compute-source'), id)
   assert.equal(pairs.devices().length, 1)
   assert.ok(proofs >= 2)
-  await page.click('#direct-saved button:first-of-type')
+  await page.click('#direct-saved button:nth-of-type(3)')
   await page.fill('#direct-rename input', 'เครื่องทดสอบ A')
   await page.click('#direct-rename button.primary')
   await page.waitForFunction(() => document.querySelector('#direct-status').textContent === 'เครื่องทดสอบ A')
@@ -125,6 +148,7 @@ try {
   await page.click('#cloud-play summary')
   // Reconstruct the terminal's pixels in memory. Only the shipped QR input
   // receives an image. Never log, persist or upload a readable invitation.
+  failDiscovery = true
   const qr = terminalInvitation(pairs.issue()).split('\n').map(row => row.slice(9, -4))
   await page.locator('#direct-image').evaluate(async (field, lines) => {
     const canvas = document.createElement('canvas')
@@ -145,10 +169,15 @@ try {
     field.files = data.files
     field.dispatchEvent(new Event('change'))
   }, qr)
+  await page.waitForFunction(() => document.querySelector('#direct-report').textContent.includes('HTTP 503'))
+  assert.equal(pairs.devices().length, 1)
+  failDiscovery = false
+  await page.click('#direct-retry')
   await page.waitForFunction(() => document.querySelector('#direct-status').textContent === 'เครื่องทดสอบ A')
   assert.equal(await page.inputValue('#direct-image'), '')
   assert.equal(pairs.devices().length, 1)
   assert.equal(await page.inputValue('#compute-source'), id)
+  await page.click('#cloud-play summary')
   async function open(target, count) {
     if (count > 1) await page.click('#new-tab')
     await page.selectOption('#compute-source', target)
@@ -172,6 +201,8 @@ try {
   await first.click('#keys')
   assert.equal(await first.evaluate(() => WutKeyboard.target.send({ op: 'insert', text: 'ไทย A9!' })), true)
   await first.evaluate(() => WutKeyboard.hide())
+  await page.waitForFunction(() => ['Remote session','Decoded image','Input ACK'].every(name =>
+    Array.from(document.querySelectorAll('#direct-report li')).some(li => li.textContent.startsWith(name) && li.dataset.state === 'PASS')))
   const prior = proofs
   disconnected = true
   await wait(() => first.evaluate(() => wutTab.info().status !== 'Online'), 'Direct disconnect detected')
@@ -189,7 +220,21 @@ try {
   await first.selectOption('#mode', 'balanced')
   await first.click('#signal')
   await first.waitForFunction(() => document.querySelector('img').naturalHeight === 360)
+  await first.click('#signal')
+  for (const rate of ['s2','s5','s10','1']) {
+    await first.selectOption('#rate', rate)
+    await first.waitForFunction(() => !document.querySelector('#rate').disabled)
+    assert.equal(await first.inputValue('#rate'), rate)
+  }
+  for (const height of [480,720,360]) {
+    await first.selectOption('#height', String(height))
+    await first.waitForFunction(h => document.querySelector('img').naturalHeight === h, height)
+  }
+  await first.click('#signal')
   await open(id, 2)
+  const { cpuPercent, totalMiB, freeMiB, swapMiB } = await measure()
+  const sessionRTTms = await first.locator('output').getAttribute('data-rtt')
+  console.log(JSON.stringify({ scope: 'loopback, two profiles', cpuPercent, totalMiB, freeMiB, swapMiB, sessionRTTms, frames, duplicates }))
   assert.equal(await game.evaluate(() => window.instance), original)
   assert.deepEqual(await pages[1].evaluate(() => [localStorage.marker, document.querySelector('input').value]), [undefined, ''])
   pairs.revoke(pairs.devices()[0].device)

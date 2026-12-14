@@ -34,7 +34,19 @@
   let lastSnapshot = -Infinity, nextPoll = false, epoch = 0, connectedAt
   const network = new WutNetwork()
   let rtpJitter, rtpLost, inputDelay
-  const plan = () => network.plan(performance.now(), session, host)
+  const plan = () => {
+    const result = network.plan(performance.now(), session, host)
+    if (session.fps === 1 && [2, 5, 10].includes(session.snapshotRate)) {
+      result.period = 1000 / session.snapshotRate
+    }
+    return result
+  }
+  const diagnostic = (stage, start, error) => {
+    if (!direct) return
+    const step = { stage, state: error ? 'FAIL' : 'PASS', ms: Math.round(performance.now() - start),
+      status: error ? error.status : 200, reason: error?.reason }
+    window.dispatchEvent(new CustomEvent('wut-direct-step', { detail: { machine: direct.id, step } }))
+  }
   function invalidate() {
     epoch++
     lastSnapshot = -Infinity
@@ -113,6 +125,7 @@
     if (cpu.length) metrics.push(cpu.join(' · '))
     if (host?.gpu) metrics.push(host.gpu)
     if (host?.freeMiB != null) metrics.push('RAM ' + Math.round(host.freeMiB) + (host.totalMiB ? '/' + host.totalMiB : '') + tr(' MiB free', ' MiB ว่าง'))
+    if (host?.swapMiB != null) metrics.push('Swap · ' + Math.round(host.swapMiB) + ' MiB')
     if (host?.sessions != null) metrics.push(host.sessions + '/' + (host.unbounded ? '∞' : host.capacity) + tr(' sessions', ' เซสชัน'))
     const output = $('output')
     Object.assign(output.dataset, { inbound, outbound, rtc: rtcBytes, rtt: latency ?? '' })
@@ -150,7 +163,10 @@
   let direct
   async function request(path, body, safeRetry = true) {
     if (direct) {
-      if (!body) return { hosts: [direct], recommended: direct.id }
+      if (!body) {
+        const fresh = await window.WutDirect('metrics', direct.id)
+        return { hosts: [fresh], recommended: direct.id }
+      }
       const at = performance.now()
       let result
       const send = () => window.WutDirect('session', body)
@@ -217,6 +233,8 @@
     failures++
     const gone = error?.status === 410
     const reason = gone ? tr('Session ended. A new tab cannot transfer live game state.', 'เซสชันสิ้นสุดแล้ว แท็บใหม่จะไม่ย้ายสถานะเกมที่กำลังเล่น')
+      : error?.status === 429 ? tr('Host busy or low on memory. Retrying…', 'เครื่องไม่ว่างหรือหน่วยความจำเหลือน้อย กำลังลองใหม่…')
+      : error?.status ? 'HTTP ' + error.status
       : error?.reason || tr('Waiting for the same host…', 'กำลังรอเครื่องเดิม…')
     status(gone || failures >= 3 ? 'Unreachable' : !session ? 'Offline' : 'Recovering', reason)
     if (state === 'Unreachable') {
@@ -246,7 +264,7 @@
       // Hidden tabs keep the session alive without requesting images. The
       // game and its profile remain on the host through tab switches.
       const result = await rpc('frame', {
-        ...(metadataOnly ? { metadataOnly, suspend: hidden } : { known, capture: { height, jpeg } })
+        ...(metadataOnly ? { metadataOnly, suspend: hidden } : { known, capture: { height, jpeg, fps: session.snapshotRate || 1 } })
       })
       // A response begun before a switch, change of mode or input must not
       // replace the newer display or acknowledge a sequence after recovery.
@@ -261,9 +279,11 @@
           const decoded = new Image()
           decoded.src = next
           try {
-            await decoded.decode()
+            try { await decoded.decode() }
+            catch { throw Object.assign(Error('Invalid image'), { reason: 'decode' }) }
             if (closed || version !== epoch || !visible() || !video.hidden) return schedule(0)
             if (objectURL) URL.revokeObjectURL(objectURL)
+            if (!objectURL || state !== 'Online') diagnostic('frame', at)
             image.src = objectURL = next
             image.hidden = false
             known = result.hash
@@ -274,6 +294,7 @@
         // Count a corrupt frame as a failure only, and ignore stale decodes.
         network.sample({ now, elapsed: now - at, bytes: result.data?.length ?? 0, host })
       }
+      if (!metadataOnly && objectURL && state === 'Recovering') diagnostic('frame', at)
       if (Number.isSafeInteger(result.seq)) seq = Math.max(seq, result.seq)
       if (connectedAt != null && state !== 'Online') network.reconnects++
       connectedAt ??= at
@@ -287,6 +308,7 @@
       if (!closed) timer = setTimeout(poll, nextPoll || hidden !== !visible() ? 0 : delay)
     } catch (e) {
       if (version !== epoch) return schedule(0)
+      diagnostic('frame', at, e)
       if (!metadataOnly) network.sample({ now: performance.now(), failed: true })
       await unavailable(e)
     } finally { polling = false }
@@ -351,9 +373,15 @@
       $('#mode').disabled = session.fps !== 1
       $('#compression').hidden = session.mode !== 'custom' || session.fps !== 1
       $('#height').value = String(session.height)
-      $('#rate').value = String(session.fps)
+      if (![2, 5, 10].includes(session.snapshotRate)) session.snapshotRate = 1
+      $('#rate').value = session.fps === 1 && session.snapshotRate > 1 ? 's' + session.snapshotRate : String(session.fps)
       if (!session.opened) {
-        const result = await rpc('open', { url, height: session.height, fps: 1 })
+        const before = performance.now()
+        const result = await rpc('open', { url, height: session.height, fps: 1 }).catch(error => {
+          diagnostic('open', before, error)
+          throw error
+        })
+        diagnostic('open', before)
         session.opened = true
         persist()
         emit(result)
@@ -401,14 +429,17 @@
         if (waiting === batch) waiting = undefined
         const next = seq + 1
         const before = performance.now()
-        const response = await rpc('control', { seq: next, commands: batch.commands })
+        const response = await rpc('control', { seq: next, commands: batch.commands }).catch(error => {
+          diagnostic('control', before, error)
+          throw error
+        })
         if (response.seq !== next || response.results?.length !== batch.commands.length) throw new Error('Missing ACK')
         seq = Math.max(seq, next)
         inputDelay = Math.round(performance.now() - before)
+        diagnostic('control', before, response.results.some(r => r?.ok === false) ? { reason: 'response' } : undefined)
         if (batch.commands.some(command => command.op !== 'copy')) {
           network.interact(performance.now())
-          epoch++
-          schedule(0)
+          invalidate()
         }
         return response.results
       }).finally(() => {
@@ -489,7 +520,9 @@
     applying = true
     epoch++
     $('#height').disabled = $('#rate').disabled = true
-    const height = Number($('#height').value), fps = Number($('#rate').value)
+    const rate = $('#rate').value
+    const snapshotRate = rate.startsWith('s') ? Number(rate.slice(1)) : 1
+    const height = Number($('#height').value), fps = snapshotRate > 1 ? 1 : Number(rate)
     $('#notice').textContent = ''
     stopVideo()
     try {
@@ -534,13 +567,13 @@
         }
         setTimeout(() => { if (video.hidden) fallback() }, 12000)
       }
-      Object.assign(session, { height, fps })
+      Object.assign(session, { height, fps, snapshotRate })
     } catch {
       if (closed) return
       stopVideo()
       $('#notice').textContent = 'Streaming unavailable · Snapshot'
       $('#rate').value = '1'
-      session.fps = 1
+      session.fps = session.snapshotRate = 1
       await rpc('quality', { height: session.height, fps: 1 }).catch(() => {})
       $('#height').value = String(session.height)
     } finally {

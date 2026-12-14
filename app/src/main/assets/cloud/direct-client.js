@@ -5,7 +5,7 @@
   const pending = new Map()
   const bridge = location.protocol === 'wut:' && window.parent.wutDesktop
   let peerId
-  window.WutDirect = async (op, value, script) => {
+  window.WutDirect = async (op, value, script, progress) => {
     if (bridge?.peer) {
       if (op === 'pair' && typeof value === 'string' && value.startsWith('WUT2.')) return bridge.peer(op, value)
       if (op === 'list' || op === 'saved') {
@@ -26,26 +26,27 @@
         return response.value
       }
     }
-    return legacyDirect(op, value, script)
+    return legacyDirect(op, value, script, progress)
   }
-  const legacyDirect = (op, value, script = 'direct-worker.js') => new Promise((resolve, reject) => {
+  const legacyDirect = (op, value, script = 'direct-worker.js', progress) => new Promise((resolve, reject) => {
     if (!worker) {
       worker = new Worker(script)
       worker.onmessage = ({ data }) => {
         const pair = pending.get(data.id)
+        if (data.step) { pair?.progress?.(data.step); return }
         pending.delete(data.id)
         if (data.failed) pair?.reject(Object.assign(Error('Direct host unavailable'), { status: data.status, reason: data.reason }))
         else pair?.resolve(data.result)
       }
       worker.onerror = () => {
-        for (const pair of pending.values()) pair.reject(Error('Direct host unavailable'))
+        for (const pair of pending.values()) pair.reject(Object.assign(Error('Direct host unavailable'), { reason: 'worker' }))
         pending.clear()
         worker.terminate()
         worker = null
       }
     }
     const id = ++sequence
-    pending.set(id, { resolve, reject })
-    worker.postMessage({ id, op, value })
+    pending.set(id, { resolve, reject, progress })
+    worker.postMessage({ id, op, value, trace: !!progress })
   })
 })()

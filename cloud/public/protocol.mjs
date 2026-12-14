@@ -33,6 +33,7 @@ export function telemetry(value, old = {}) {
     cores: count(value.cores ?? old.cores, 4096),
     totalMiB: count(value.totalMiB ?? old.totalMiB, 2 ** 32),
     freeMiB: metric(value.freeMiB, 2 ** 32),
+    swapMiB: metric(value.swapMiB, 2 ** 32),
     cpuPercent: metric(value.cpuPercent, 100),
     gpu: label(value.gpu ?? old.gpu, 80) || null
   }
@@ -113,6 +114,10 @@ export function command(body) {
       const { height, jpeg } = body.capture
       if (body.metadataOnly || !qualities.includes(height) || !Number.isInteger(jpeg) || jpeg < 30 || jpeg > 90) return
       cmd.capture = { height, jpeg }
+      if (body.capture.fps !== undefined) {
+        if (![1, 2, 5, 10].includes(body.capture.fps)) return
+        cmd.capture.fps = body.capture.fps
+      }
     }
     if (body.known != null) {
       if (typeof body.known !== 'string' || !/^[a-zA-Z0-9_-]{0,128}$/.test(body.known)) return

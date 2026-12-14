@@ -112,11 +112,12 @@ class Tab {
   }
 }
 
-export async function sessions({ directory, store, executablePath, turn, onPage }) {
+export async function sessions({ directory, store, executablePath, turn, onPage, measure }) {
   const root = join(directory, 'profiles')
   const tabs = new Map()
   const save = () => store.save([...tabs.values()].map(tab => tab.state))
   let stopped = false
+  let starting = 0
   function attach(state) {
     const tab = new Tab(state, { profile: join(root, state.profileId), executablePath, turn, onPage, save })
     tabs.set(state.session, tab)
@@ -155,11 +156,21 @@ export async function sessions({ directory, store, executablePath, turn, onPage 
         if (task.op !== 'open') throw new Error('gone')
         const url = website(task.url)
         if (!url || !heights.includes(task.height) || !rates.includes(task.fps)) throw new Error('invalid')
-        // Register the session synchronously before any I/O. Replays always take
-        // the same entry even when the second request uses another gateway.
+        // Recheck identity after sampling. Reserve memory for concurrent
+        // Chromium launches and leave existing profiles running under pressure.
+        if (measure) {
+          const facts = await measure()
+          if (stopped) throw new Error('gone')
+          if (tabs.has(task.session)) return tabs.get(task.session).execute(task)
+          if (facts.freeMiB != null && facts.freeMiB < 160 * (starting + 1)) throw new Error('busy')
+        }
         tab = attach({ session: task.session, tabId: randomUUID(), profileId: randomUUID(), seq: 0,
           url, height: task.height, fps: task.fps, seen: Date.now() })
-        await save()
+        starting++
+        try {
+          await save()
+          return await tab.execute(task)
+        } finally { starting-- }
       }
       tab.state.seen = Date.now()
       if (task.op === 'close') { await close(tab); return {} }

@@ -11,13 +11,24 @@ const headers = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'no-referrer',
   'X-Frame-Options': 'SAMEORIGIN',
-  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+  'Permissions-Policy': 'camera=(self), microphone=(), geolocation=(), payment=(), usb=()',
   'Content-Security-Policy': withGateways("default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"),
 };
 export default defineConfig({
   base,
   plugins: [{
     name: 'wut-receiver',
+    configurePreviewServer(server) {
+      // Vite's global preview headers would override the dedicated worker CSP.
+      server.middlewares.use((req, res, next) => {
+        for (const [name, value] of Object.entries(headers)) res.setHeader(name, value);
+        if (req.url?.split('?')[0] === base + 'network/direct-worker.js') {
+          res.setHeader('Content-Security-Policy', "default-src 'none'; connect-src https: wss:; base-uri 'none'; object-src 'none'");
+          res.setHeader('Cache-Control', 'no-cache');
+        }
+        next();
+      });
+    },
     configureServer(server) {
       server.middlewares.use(base + 'network', (req, res, next) => {
         const file = req.url?.slice(1);
@@ -35,5 +46,5 @@ export default defineConfig({
       diagnostics: new URL('./diagnostics/index.html', import.meta.url).pathname,
       runtime: new URL('./runtime/index.html', import.meta.url).pathname } } },
   server: { host: '127.0.0.1', strictPort: true },
-  preview: { host: '127.0.0.1', strictPort: true, headers },
+  preview: { host: '127.0.0.1', strictPort: true },
 });

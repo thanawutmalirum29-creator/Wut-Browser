@@ -1,5 +1,6 @@
 import { createHmac, randomBytes } from 'node:crypto'
 import qrcode from 'qrcode-generator'
+import { WebSocket } from 'ws'
 import { lookup } from 'node:dns/promises'
 import { join } from 'node:path'
 import { digest } from './protocol.mjs'
@@ -36,6 +37,20 @@ export async function administer(state, operation, device) {
   if (operation !== 'code') throw Error('Invalid operation')
   const answers = await lookup(new URL(origin).hostname, { all: true })
   if (!answers.length || answers.some(row => !publicAddress(row.address))) throw Error('Public address required')
+  // A CLI without Origin bypasses the browser's allowlist. Check the exact
+  // Web origin and header set before issuing a new, single-use invitation.
+  const player = process.env.WUT_PLAYER_ORIGINS?.split(',').filter(Boolean)[0] || 'https://wut-browser-web.pages.dev'
+  for (const [path, method] of [['direct/probe', 'POST'], ['direct/pair', 'POST'], ['hosts', 'GET'], ['session', 'POST']]) {
+    const response = await fetch(origin + '/v1/' + path, { method: 'OPTIONS', redirect: 'error',
+      signal: AbortSignal.timeout(5000), headers: { Origin: player, 'Access-Control-Request-Method': method,
+        'Access-Control-Request-Headers': 'authorization,content-type' } })
+    const permits = key => (response.headers.get('access-control-allow-' + key) || '').toLowerCase().split(/,\s*/)
+    if (response.status !== 204 || response.headers.get('access-control-allow-origin') !== player ||
+        !permits('methods').includes(method.toLowerCase()) ||
+        !['content-type', 'authorization'].every(name => permits('headers').includes(name))) {
+      throw Error('Direct CORS preflight failed')
+    }
+  }
   const key = digest(pairs.probe())
   const nonce = randomBytes(32).toString('hex')
   const body = JSON.stringify({ id, nonce, handle: digest(key) })
@@ -45,13 +60,13 @@ export async function administer(state, operation, device) {
       throw Error('Direct host proof failed')
     }
   }
-  const response = await fetch(origin + '/v1/direct/probe', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+  const response = await fetch(origin + '/v1/direct/probe', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: player },
     body, redirect: 'error', signal: AbortSignal.timeout(5000) })
-  if (!response.ok) throw Error('HTTPS probe failed')
+  if (!response.ok || response.headers.get('access-control-allow-origin') !== player) throw Error('HTTPS probe failed')
   proof('https', await response.json())
   const url = origin.replace('https:', 'wss:') + '/v1/direct/probe'
   const message = await new Promise((resolve, reject) => {
-    const ws = new WebSocket(url)
+    const ws = new WebSocket(url, { origin: player, followRedirects: false, maxPayload: 1024 })
     const timer = setTimeout(() => { ws.close(); reject(Error('WSS timeout')) }, 5000)
     ws.onopen = () => ws.url === url ? ws.send(body) : ws.close()
     ws.onmessage = event => { resolve(event.data); ws.close() }
@@ -61,6 +76,7 @@ export async function administer(state, operation, device) {
   const code = pairs.issue()
   // The caller explicitly opts in only for an interactive owner terminal.
   if (device === 'qr') {
+    console.error('HTTPS / CORS / WSS / HMAC passed from Host. Verify a remote device next.')
     console.error('Private connection code · one use · 10 minutes')
     console.error(terminalInvitation(code))
   }

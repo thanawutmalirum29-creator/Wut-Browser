@@ -71,6 +71,24 @@ test('direct codes expire, rotate, bind the machine and survive restart only whi
   assert(!pairing({ ...opts, revision: store.intent() }).authorized(other.grant))
 })
 
+test('a lost pair response is recoverable only with the device seed, without replay', t => {
+  const { pairs, opts, invite } = setup(t)
+  const { token } = invite()
+  const seed = digest(randomUUID())
+  const derive = secret => digest(['wut-direct-v1', 'grant', origin, id, token, secret].join('|'))
+  assert(!pairs.redeem(token, 'bad'))
+  assert(pairs.redeem(token, seed))
+  const restarted = pairing(opts)
+  assert(!restarted.redeem(token, seed))
+  assert(!restarted.redeem(token))
+  assert(!restarted.authorized(token))
+  assert(!restarted.authorized(derive(digest(randomUUID()))))
+  assert(restarted.authorized(derive(seed)))
+  assert.equal(restarted.devices().length, 1)
+  restarted.revoke()
+  assert(!restarted.authorized(derive(seed)))
+})
+
 test('only canonical public IPv4 and HTTPS names are accepted', () => {
   for (const site of ['https://8.8.8.8', origin]) assert.equal(endpoint(site), site)
   for (const host of ['127.1', '127.0.0.1', '0177.0.0.1', '0x7f000001', '10.2.3.4', '192.168.1.4',

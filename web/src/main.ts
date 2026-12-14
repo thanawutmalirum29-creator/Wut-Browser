@@ -128,10 +128,23 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
               <input id="direct-code" type="password" autocomplete="off" autocapitalize="off" maxlength="1205" spellcheck="false" placeholder="WUT1.…" dir="ltr">
               <input type="file" hidden id="direct-image" accept="image/png,image/jpeg,image/webp">
               <button type="button" class="quiet" id="direct-qr">${text('directQR')}</button>
+              <button type="button" class="quiet" id="direct-camera">${text('camera')}</button>
               <button type="button" class="primary" id="direct-connect">${text('directConnect')}</button>
             </div>
+            <video id="camera-view" muted playsinline hidden></video>
             <div id="direct-status" role="status"></div>
             <div id="direct-saved"></div>
+            <button type="button" id="test-host" hidden>${text('testHost')}</button>
+            <section id="direct-report" hidden>
+              <h3>${text('diagnoseHost')}</h3><small></small>
+              <ol></ol>
+              <div class="row">
+                <button type="button" id="direct-retry">${text('recheck')}</button>
+                <button type="button" id="copy-report">${text('copyReport')}</button>
+                <output></output>
+              </div>
+              <textarea readonly hidden aria-label="Connection report"></textarea>
+            </section>
             <div hidden id="legacy-play">
             ${text('cloudIntro','p')}
             ${text('cloudHost','label','for="cloud-host"')}
@@ -221,7 +234,7 @@ const renderDesktopQuality = desktop?.quality
 const selectCloudProfile = bindCloudPlay($('#cloud-play'), activeId);
 const compute = $<HTMLSelectElement>('#compute-source');
 const tabs = bindBrowserTabs(compute, {
-  text: t, toast,
+  text: t, toast, profile: () => activeId,
   changed: () => renderPanes(),
   alternative: (id, url, host) => {
     if (panes.has(id)) requestPane(url, new URL(url).hostname, host);
@@ -292,6 +305,7 @@ function switchProfile(id: string): void {
   $('#address-error').textContent = '';
   $<HTMLInputElement>('#address').value = '';
   selectCloudProfile(id);
+  tabs.restoreChoice();
   $('.site-list').scrollTop = 0;
   render();
   $('#profile-tabs [aria-selected=true]').focus({ preventScroll: true });
@@ -840,6 +854,12 @@ $('#use-auto').addEventListener('click', () => {
   compute.dispatchEvent(new Event('change'));
   $<HTMLDetailsElement>('#cloud-play').open = false;
   compute.focus();
+});
+$('#test-host').addEventListener('click', () => {
+  const id = tabs.tested();
+  if (!id) return;
+  $<HTMLDetailsElement>('#cloud-play').open = false;
+  requestPane(new URL('direct-test/', document.baseURI).href, 'Wut · Input test', id);
 });
 $('#new-tab').addEventListener('click', () => { navigate('home'); $('#address').focus(); });
 for (const button of document.querySelectorAll<HTMLElement>('[data-page]')) {

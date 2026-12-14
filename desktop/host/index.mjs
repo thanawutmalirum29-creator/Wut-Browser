@@ -188,12 +188,12 @@ export async function startHost({ directory, report, signal, networkFile, onPage
   }
   signal.throwIfAborted()
   const measure = monitor(executablePath)
-  const pool = await sessions({ store, directory, executablePath, turn, onPage })
+  const pool = await sessions({ store, directory, executablePath, turn, onPage, measure })
   const metrics = async () => {
     const facts = await measure()
     const platform = { win32: 'Windows', linux: 'Linux', darwin: 'macOS' }[facts.platform] ?? facts.platform
     return { name: platform + ' ' + store.id.slice(0, 6), platform, cores: Math.floor(facts.cores),
-      totalMiB: facts.totalMiB, freeMiB: facts.freeMiB, cpuPercent: facts.cpuPercent, gpu: facts.gpus[0]?.name,
+      totalMiB: facts.totalMiB, swapMiB: facts.swapMiB, freeMiB: facts.freeMiB, cpuPercent: facts.cpuPercent, gpu: facts.gpus[0]?.name,
       capacity: null, unbounded: true, gpuPercent: facts.gpus[0]?.load, sessions: pool.count, rtc: !!turn }
   }
   const live = new Set()

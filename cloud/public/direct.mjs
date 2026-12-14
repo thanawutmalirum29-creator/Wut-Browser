@@ -8,6 +8,7 @@ import { readdirSync } from 'node:fs'
 import { WebSocketServer } from 'ws'
 import { command, digest, hex, result, telemetry } from './protocol.mjs'
 import { exactOrigin, rateLimit, read } from './server.mjs'
+import pkg from './package.json' with { type: 'json' }
 
 const random = () => randomBytes(32).toString('hex')
 const protocol = 'wut-direct-v1'
@@ -94,13 +95,16 @@ export function pairing({ state, origin, id, revision, now = Date.now }) {
       const text = [protocol, channel, origin, id, request.nonce].join('|')
       return { id, proof: createHmac('sha256', row.key).update(text).digest('hex') }
     },
-    redeem(token) {
-      if (!hex(token)) return
+    redeem(token, seed) {
+      if (!hex(token) || (seed !== undefined && !hex(seed))) return
       const invite = lookup(digest(digest(token)))
       if (!invite?.invite || !equal(invite.key, digest(token))) return
       // One process owns the socket. No await between check and consumption.
       state.write('direct-invite', null)
-      const grant = random()
+      // Both ends can compute this device's grant before the POST returns.
+      // Neither the invitation nor the independent client seed is retained.
+      // A replay still fails the same synchronous, one-use check above.
+      const grant = seed ? digest([protocol, 'grant', origin, id, token, seed].join('|')) : random()
       const row = { ...record(grant), pairedAt: now() }
       if (row.generation !== invite.generation || !live()) return
       state.write('direct-' + digest(row.key), row)
@@ -159,7 +163,6 @@ export function directServer({ origin, id, pairs, pool, metrics, report, playerO
     }
     const ip = address(req)
     if (!ip) return reply(403)
-    if (!rate.allow(ip, 'traffic')) return reply(429)
     if (req.headers.origin) {
       res.setHeader('Vary', 'Origin')
       res.setHeader('Access-Control-Allow-Origin', req.headers.origin)
@@ -167,6 +170,7 @@ export function directServer({ origin, id, pairs, pool, metrics, report, playerO
       res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization')
       res.setHeader('Access-Control-Max-Age', '600')
     }
+    if (!rate.allow(ip, 'traffic')) return reply(429)
     if (req.method === 'OPTIONS') return reply(204)
     const token = /^Bearer ([a-f0-9]{64})$/.exec(req.headers.authorization)?.[1]
     try {
@@ -178,12 +182,13 @@ export function directServer({ origin, id, pairs, pool, metrics, report, playerO
           if (challenges.size >= 1024) return reply(429)
           challenges.set(request.handle + request.nonce, now())
         }
-        return proof ? reply(200, proof) : reply(403)
+        return proof ? reply(200, request.features === true
+          ? { ...proof, version: pkg.version, seededGrant: true, time: now() } : proof) : reply(403)
       }
       if (post && req.url === '/v1/direct/pair') {
         if (!rate.allow(ip, 'open')) return reply(429)
         const body = await read(req)
-        const grant = body?.id === id && token && fresh(connected, digest(digest(token)), 45000) && pairs.redeem(token)
+        const grant = body?.id === id && token && fresh(connected, digest(digest(token)), 45000) && pairs.redeem(token, body.seed)
         return grant ? reply(200, grant) : reply(403)
       }
       const handle = pairs.authorized(token)
@@ -193,7 +198,7 @@ export function directServer({ origin, id, pairs, pool, metrics, report, playerO
         const host = telemetry(await metrics())
         if (!host || !pairs.active(handle)) return reply(503)
         verified.set(handle, connected.get(handle))
-        return reply(200, { hosts: [{ ...host, id, status: 'Online' }],
+        return reply(200, { hosts: [{ ...host, id, version: pkg.version, status: 'Online' }],
           recommended: host.unbounded || host.sessions < host.capacity ? id : null })
       }
       if (!post || req.url !== '/v1/session') return reply(404)

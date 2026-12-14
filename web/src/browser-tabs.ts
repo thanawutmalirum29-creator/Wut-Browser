@@ -1,3 +1,5 @@
+import { connectionReport, explanation, type Step } from './direct-diagnostics';
+import { scanCamera } from './direct-camera';
 import { validateUrl } from './model';
 import type { CopyKey } from './i18n';
 import type { QualityBridge } from './desktop-quality';
@@ -45,7 +47,7 @@ interface Receiver {
 }
 declare global {
   interface Window {
-    WutDirect(op: string, value: unknown, script: string): Promise<unknown>;
+    WutDirect(op: string, value: unknown, script: string, progress?: (step: Step) => void): Promise<unknown>;
     wutDesktop?: Desktop;
     wutTab?: Receiver;
     WutKeyboard: {
@@ -62,13 +64,14 @@ const validHost = (value: unknown): value is string =>
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 
 type Host = { id: string; name: string; reason?: string; device?: string; cores?: number; sessions?: number; ping?: number;
-  freeMiB?: number; totalMiB?: number; status?: string; gpu?: string; unbounded?: boolean; capacity?: number | null; cpuPercent?: number };
+  version?: string; swapMiB?: number; freeMiB?: number; totalMiB?: number; status?: string; gpu?: string; unbounded?: boolean; capacity?: number | null; cpuPercent?: number };
 interface CloudTab { id: string; target: string; launcherId: string; url: string }
 type Address = 'back' | 'forward' | 'reload' | 'keyboard';
 type Hooks = {
   text(key: CopyKey): string;
   toast(value: string): void;
   changed(): void;
+  profile(): string;
   alternative(id: string, url: string, host: string): void;
 };
 
@@ -114,7 +117,29 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
   let lastPoll = -Infinity;
   let refreshAgain = false;
   let paired: Host[] = [];
-  const direct = (op: string, value?: unknown) => window.WutDirect(op, value, network + 'direct-worker.js');
+  const report = connectionReport();
+  const direct = (op: string, value?: unknown, progress?: (step: Step) => void) =>
+    window.WutDirect(op, value, network + 'direct-worker.js', progress);
+  let lastTest = '';
+  let running = false;
+  // Remember an explicit Direct choice only. Never send a URL to a
+  // different machine if this host disappears or the user switches profile.
+  const preference = () => 'wut.direct.choice.' + hooks.profile();
+  let remembered = '';
+  function remember(id: string) {
+    remembered = id;
+    try {
+      if (id) localStorage.setItem(preference(), id);
+      else localStorage.removeItem(preference());
+    } catch { /* keep this tab's selection */ }
+  }
+  function restoreChoice() {
+    try { remembered = localStorage.getItem(preference()) || ''; } catch { remembered = ''; }
+    if (!validHost(remembered) || remembered === 'auto') remembered = '';
+    lastTest = '';
+    get('#direct-report').hidden = get('#test-host').hidden = true;
+    void refresh();
+  }
   let origins: string[] | undefined;
   let discovery: CopyKey = 'findingHosts';
   let available = 0;
@@ -122,6 +147,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
     const summary = hooks.text(discovery) + (available ? ' · ' + available : '');
     get('#cloud-status').textContent = summary;
     get('#cloud-mode').textContent = summary;
+    if (!get('#direct-report').hidden) report.render();
     picker.title = hooks.text('compute') + ' · ' + summary;
   };
   const get = <T extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
@@ -131,6 +157,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
       denied: 'directDenied', wss: 'directWss', invalid: 'directInvalid', expired: 'directExpired',
       rate: 'directRate', storage: 'cloudStorageError', qr: 'directQRFailed'
     };
+    if (error.reason && !issues[error.reason]) return explanation(error);
     return hooks.text(error.status === 403 ? 'directDenied' : error.status === 429 ? 'directRate'
       : issues[error.reason ?? ''] ?? 'directError');
   };
@@ -149,6 +176,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
       worker.postMessage(file);
     });
   }
+  let inspect: (id: string) => void;
   const options = () => {
     if (!supportsLocal) picker.querySelector<HTMLOptionElement>('[value=local]')!.disabled = true;
     if (desktop) picker.querySelector<HTMLOptionElement>('[value=external]')?.remove();
@@ -162,35 +190,83 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
       image.value = '';
       if (file) void pair(file);
     };
+    const camera = get<HTMLButtonElement>('#direct-camera');
+    const video = get<HTMLVideoElement>('#camera-view');
+    const retry = get<HTMLButtonElement>('#direct-retry');
+    const panel = get<HTMLDetailsElement>('#cloud-play');
+    let endScan: (() => void) | undefined;
+    function stop() {
+      endScan?.();
+      endScan = undefined;
+      camera.textContent = hooks.text('camera');
+    }
+    panel.addEventListener('toggle', () => { if (!panel.open) stop(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+    camera.hidden = !!desktop || !navigator.mediaDevices?.getUserMedia;
+    camera.onclick = () => {
+      if (endScan) return stop();
+      window.WutKeyboard.hide();
+      camera.textContent = hooks.text('stopCamera');
+      endScan = scanCamera(video, code => { stop(); void pair(undefined, code); }, () => {
+        stop();
+        get('#direct-status').textContent = explanation({ reason: 'camera' });
+      });
+    };
     connect.onclick = () => void pair();
-    async function pair(file?: File) {
-      if (connect.disabled) return;
+    retry.onclick = () => {
+      if (get<HTMLInputElement>('#direct-code').value.trim()) void pair();
+      else if (lastTest) void pair(undefined, undefined, 'inspect', lastTest);
+      else void pair(undefined, undefined, 'retry');
+    };
+    inspect = id => void pair(undefined, undefined, 'inspect', id);
+    async function pair(file?: File, scanned?: string, op = 'pair', id = '') {
+      if (running) return;
+      stop();
+      const profile = hooks.profile();
       const field = get<HTMLInputElement>('#direct-code');
-      const code = field.value.trim();
+      const code = scanned || field.value.trim();
       field.value = '';
       window.WutKeyboard.hide();
-      scan.disabled = connect.disabled = true;
+      running = scan.disabled = connect.disabled = camera.disabled = retry.disabled = true;
       const status = get('#direct-status');
       status.textContent = hooks.text('findingHosts');
+      lastTest = id;
+      report.begin(id);
+      get('#test-host').hidden = true;
       try {
-        const host = await direct('pair', file ? await readQR(file) : code) as Host;
+        const host = await direct(op, id || (file ? await readQR(file) : code), step => {
+          if (profile === hooks.profile()) report.update(step);
+        }) as Host;
+        if (profile !== hooks.profile()) return;
+        lastTest = host.id;
+        report.host(host.id, host.version);
         paired = [...paired.filter(h => h.id !== host.id), host];
         display(paired.filter(h => h.status === 'Online'));
-        picker.value = host.id;
+        if (op !== 'inspect') {
+          picker.value = host.id;
+          remember(host.id);
+        }
+        get('#test-host').hidden = false;
         status.textContent = host.name;
         void refresh();
-      } catch (error) { status.textContent = directIssue(error as { status?: number; reason?: string }); }
-      finally { scan.disabled = connect.disabled = false; }
+      } catch (error) {
+        if (profile !== hooks.profile()) return;
+        const failure = error as { status?: number; reason?: string };
+        if (['qr','worker'].includes(failure.reason ?? '')) report.update({ stage: 'code', state: 'FAIL', reason: failure.reason });
+        status.textContent = directIssue(failure);
+        void refresh();
+      } finally { running = scan.disabled = connect.disabled = camera.disabled = retry.disabled = false; }
     }
     picker.addEventListener('focus', refresh);
     picker.addEventListener('change', () => {
+      remember(paired.some(h => h.id === picker.value) ? picker.value : '');
       if (validHost(picker.value)) hooks.toast(hooks.text('hostWarning'));
     });
     window.addEventListener('online', refresh);
     window.addEventListener('offline', () => { display(null); void refresh(); });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) void refresh(); });
     get('#cloud-play').addEventListener('toggle', () => { if (get<HTMLDetailsElement>('#cloud-play').open) void refresh(); });
-    void refresh();
+    restoreChoice();
     setInterval(() => {
       // Each private probe opens HTTPS and WSS. Refresh on demand above,
       // and only occasionally while the directory is out of view.
@@ -262,6 +338,9 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
         try { await direct('forget', h.id); }
         catch { hooks.toast(hooks.text('cloudStorageError')); return; }
         get('#direct-rename')?.remove();
+        if (remembered === h.id) remember('');
+        if (picker.value === h.id) picker.value = supportsLocal ? 'local' : 'external';
+        if (lastTest === h.id) { lastTest = ''; get('#direct-report').hidden = get('#test-host').hidden = true; }
         get('#direct-status').textContent = '';
         await refresh();
       };
@@ -273,14 +352,24 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
       const edit = document.createElement('button');
       edit.type = 'button'; edit.className = 'quiet'; edit.textContent = hooks.text('directRename');
       edit.onclick = () => rename(h);
-      row.append(label, edit, remove);
+      const test = document.createElement('button');
+      test.type = 'button'; test.textContent = hooks.text('checkHost');
+      test.onclick = () => inspect(h.id);
+      const use = document.createElement('button');
+      use.type = 'button'; use.textContent = hooks.text('useHost'); use.disabled = !online;
+      use.onclick = () => {
+        picker.value = h.id;
+        picker.dispatchEvent(new Event('change'));
+        get<HTMLDetailsElement>('#cloud-play').open = false;
+      };
+      row.append(label, use, test, edit, remove);
       return row;
     }));
     discovery = !navigator.onLine ? 'networkOffline' : !paired.length && origins?.length === 0 ? 'gatewayMissing'
       : !rows ? 'gatewayOffline' : !available ? 'noHosts'
       : rows.some(h => h.unbounded || h.sessions! < h.capacity!) ? 'hostsOnline' : 'hostsBusy';
     showStatus();
-    const old = picker.value;
+    const old = remembered && paired.some(h => h.id === remembered) ? remembered : picker.value;
     const prior = picker.selectedOptions[0]?.label;
     picker.querySelectorAll('option[data-device]').forEach(o => o.remove());
     for (const h of hosts) {
@@ -452,6 +541,12 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
           state(pane, info.url, info.title, String(info.host || 'Cloud').slice(0, 60));
         };
         win.addEventListener('wut-location', update);
+        win.addEventListener('wut-direct-step', event => {
+          if (cloud.has(id) && launcherId === hooks.profile() && !pane.hidden) {
+            const { machine, step } = (event as CustomEvent).detail;
+            report.session(machine, id, step);
+          }
+        });
         win.addEventListener('wut-keyboard-height', () => {
           if (frame.isConnected && !pane.hidden) window.dispatchEvent(new Event('wut-keyboard-height'));
         });
@@ -502,7 +597,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
     }
   }
   options();
-  return { attach, command, layout, nativeState, saved, showStatus };
+  return { attach, command, layout, nativeState, saved, showStatus, restoreChoice, tested: () => lastTest };
 }
 
 function bindSettings(bridge: Desktop, hooks: Hooks) {

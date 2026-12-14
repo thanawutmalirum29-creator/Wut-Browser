@@ -6,7 +6,10 @@ compose=(docker compose -p wut-direct -f compose.host.yaml)
 control() { "${compose[@]}" exec -T host node deploy/container.cjs "$@"; }
 invitation() {
   # Keep pipes, redirects and machine consumers free of QR data.
-  if [[ -t 1 && -t 2 && ${TERM:-} != dumb ]]; then
+  if [[ -t 1 && -t 2 ]]; then
+    if (( $(tput cols 2>/dev/null || echo 120) < 100 )); then
+      echo 'Widen the terminal to 100+ columns before scanning, or paste the WUT1 code.' >&2
+    fi
     control code qr
   else
     control code
@@ -54,8 +57,9 @@ while read -r mode host bind port; do
   echo "Checking $WUT_DIRECT_ORIGIN ($mode)" >&2
   # Keep stdout exclusively for the invitation. Never put it in service logs.
   "${stack[@]}" up -d --build >&2
+  # The supervisor checks sandboxed Chromium before creating the socket.
   for attempt in {1..36}; do
-    if invitation; then exit 0; fi
+    if "${compose[@]}" exec -T host test -S /run/wut/direct.sock && invitation; then exit 0; fi
     sleep 5
   done
   if [[ $mode == proxy ]]; then

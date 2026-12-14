@@ -1,0 +1,9 @@
+body { margin: 0; display: grid; min-height: 100vh; place-items: center; color: #eeeafe; background: #101118; font: 17px/1.5 system-ui, sans-serif; }
+main { width: min(85%, 540px); }
+strong { color: #b9a8ff; }
+h1 { font-size: 1.55em; margin: .45em 0; }
+form { display: flex; gap: 8px; margin: 12px 0; }
+input, button { font: inherit; border-radius: 12px; padding: 10px 13px; border: 0; }
+input { min-width: 0; flex: 1; }
+button { background: #b9a8ff; }
+output { display: block; color: #74e9cd; overflow-wrap: anywhere; }

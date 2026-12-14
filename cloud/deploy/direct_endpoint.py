@@ -116,7 +116,7 @@ def candidates(explicit, env, local, read=metadata, lookup=resolve, fqdn=socket.
             if public(domain):
                 continue
             records = lookup(domain)
-            if records and records.intersection(ips) and all(public(ip) for ip in records):
+            if records and records.issubset(ips):
                 yield direct(domain)
         except (ValueError, OSError):
             continue

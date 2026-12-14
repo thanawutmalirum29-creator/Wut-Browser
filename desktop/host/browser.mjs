@@ -141,7 +141,9 @@ export async function launchTab({ state, profile, executablePath, turn, onPage, 
       const clip = height < state.height
         ? { x: 0, y: 0, ...viewport(state.height), scale: height / state.height } : undefined
       const version = generation
-      if (lastFrame && performance.now() - frameAt < 1000 &&
+      const fps = capture?.fps ?? 1
+      if (![1, 2, 5, 10].includes(fps)) throw new Error('invalid')
+      if (lastFrame && performance.now() - frameAt < 1000 / fps &&
           lastFrame.height === height && lastFrame.quality === quality) return lastFrame
       const at = performance.now()
       const { data } = await captureJpeg(cdp, quality, clip)
