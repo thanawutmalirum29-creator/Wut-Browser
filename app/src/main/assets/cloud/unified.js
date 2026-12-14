@@ -630,22 +630,39 @@
     }
     pendingHolds = {seq:next,keys,pointer}
   }
+  let cleanupFailures = 0
   function releaseInterruptedHolds() {
     if (!pendingHolds && !remotePointer && !remoteKeys.size) return
     // Serialize cleanup after any late ACK but before new user input. Legacy
     // Hosts have no cancel operation. Never manufacture a mouse click there.
-    void ordered(async () => {
-      const commands = touchScroll && (remotePointer || remoteKeys.size)
-        ? [{op:'game',type:'release'}]
+    void ordered(async current => {
+      const cancel = touchScroll && (remotePointer || remoteKeys.size)
+      const commands = cancel ? [{op:'game',type:'release'}]
         : Array.from(remoteKeys,key => ({op:'game',type:'key',key,down:false}))
-      remoteKeys.clear()
-      remotePointer = false
       pendingHolds = undefined
-      if (!commands.length) return
+      if (!commands.length) { remotePointer = false; cleanupFailures = 0; return }
+      // A reachable image endpoint can coexist with a sustained control
+      // outage. Back off cleanup independently, without suppressing frames.
+      if (cleanupFailures) {
+        await new Promise(resolve => setTimeout(resolve,250 * 2 ** Math.min(4,cleanupFailures-1)))
+        if (!current()) return
+      }
       const next = seq + 1
+      const keys = remoteKeys, pointer = remotePointer
+      trackHolds(next,commands)
+      cleanupFailures++
       const response = await rpc('control',{seq:next,commands})
       if (response.seq !== next || response.results?.length !== commands.length) throw new Error('Missing ACK')
       acknowledge(next)
+      // Keep only rejected releases. The next frame will confirm the
+      // sequence, so accepted key-ups are never replayed on legacy Hosts.
+      const rejected = commands.filter((_,i)=>response.results[i]?.ok !== true)
+      if (rejected.length) {
+        remoteKeys = cancel ? keys : new Set(rejected.map(c=>c.key))
+        remotePointer = cancel && pointer
+        throw new Error('Hold cleanup rejected')
+      }
+      cleanupFailures = 0
     })
   }
   let waiting, buffered = 0
@@ -709,7 +726,7 @@
         if (!answer.focus) window.WutKeyboard.hide()
         else if (command.op === 'game' || window.WutKeyboard.target?.kind !== answer.focus) keyboard(answer.focus, answer.caret)
       }
-      ack?.(answer?.caret)
+      if (answer && focusAtSend === focusEpoch) ack?.(answer.caret)
       return command.op === 'copy' ? answer?.text : answer?.ok === true
     })
   }

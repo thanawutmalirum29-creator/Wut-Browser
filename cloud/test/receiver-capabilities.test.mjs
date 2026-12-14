@@ -62,7 +62,7 @@ async function receiver(t, capabilities, preferences = {}, rtc = false, standalo
         const body = JSON.parse(Buffer.concat(chunks).toString())
         calls.push(body)
         if (body.view) view = body.view
-        if (body.op === 'control') sequence = body.seq
+        if (body.op === 'control' && !nextHold.get('control')?.beforeIntake) sequence = body.seq
         if (body.op === 'navigate') currentUrl = body.url
         const capture = body.op === 'frame' && !body.metadataOnly && !body.probe
         // The held image retains the geometry at request time. A retry after
@@ -71,7 +71,7 @@ async function receiver(t, capabilities, preferences = {}, rtc = false, standalo
         assert.ok(variants, 'the fixture must generate the requested viewport geometry')
         const image = capture ? variants[frame++ % variants.length] : body.probe ? {hash:variants[frame % variants.length].hash} : {}
         const serialized = JSON.stringify({seq:sequence,url:currentUrl,title:'Retained owned page · '+revision,...offer,...image,
-          ...(body.op==='control' ? {results:body.commands.map(()=>({ok:true}))} : {})})
+          ...(body.op==='control' ? {results:body.commands.map(()=>({ok:!nextHold.get('control')?.denied}))} : {})})
         const receipt = {request:body,view:{...view},bytes:Buffer.byteLength(serialized),requestedAt:Date.now()}
         const hold = (body.op!=='frame' || capture) && nextHold.get(body.op)
         if (hold) { nextHold.delete(body.op); hold.received.resolve(receipt) }
@@ -822,5 +822,28 @@ test('a frozen receiver reconciles input via metadata and clears a drag without 
     await r.operation(keyAck('ArrowUp',false),()=>r.page.keyboard.press('ArrowUp'))
     assert.deepEqual(gameCommands(r).map(c=>c.type),['down','release','key','key'])
     assert.equal(r.frames.length,1,'recovery and cleanup did not request an image')
+    await r.identity()
+  })
+
+for (const denied of [true,false]) test('interrupted hold cleanup survives '+(denied?'a negative ACK':'a pre-intake rejection'),
+  {timeout:15000},async t => {
+    const r = await receiver(t,v2(720))
+    await r.page.locator('main').focus()
+    await r.operation(keyAck('ArrowRight',true),()=>r.page.keyboard.down('ArrowRight'))
+    const lost = r.holdNext('control')
+    if (denied) lost.denied = true
+    else { lost.beforeIntake = true; lost.status = 409 }
+    const release = body => body.commands?.[0]?.type === 'release'
+    const cleanup = await r.operation(release,()=>r.page.evaluate(()=>{
+      window.dispatchEvent(new Event('offline'))
+      window.dispatchEvent(new Event('online'))
+    }))
+    assert.equal(cleanup.seq,2)
+    const retry = await r.operation(release,()=>lost.release())
+    assert.equal(retry.seq,denied ? 3 : 2,'use the sequence following the last host receipt')
+    await r.page.keyboard.up('ArrowRight')
+    await r.operation(keyAck('ArrowUp',false),()=>r.page.keyboard.press('ArrowUp'))
+    assert.deepEqual(gameCommands(r),[gameKey('ArrowRight',true),{op:'game',type:'release'},
+      {op:'game',type:'release'},gameKey('ArrowUp',true),gameKey('ArrowUp',false)])
     await r.identity()
   })
