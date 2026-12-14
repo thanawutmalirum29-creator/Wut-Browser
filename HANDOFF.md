@@ -4,7 +4,14 @@
 
 Branch `release/connections-021` starts at PR 29 head `39685fd`, including main `f38df59`. The published v0.2.0 APK matched SHA256SUMS, release metadata and the pinned source `fb8f893`. Preserve its certificate and application ID. Track work here and in [release controls](docs/RELEASE_PIPELINE.md). No release is implied by a version bump.
 
-The next checks are loss of the pairing reply on Android and desktop, reconnecting to an existing host without reusing a QR, then full qualification. Use a fresh authorized endpoint for external device checks. Do not change the verified Pages archive before a public Stable release is checked.
+### Connection work and qualification
+
+- [Desktop and Web recovery](https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/990ea43) and [Android recovery](https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/ce4f190) follow the [shared WUT2 vector](https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/5754209). The encrypted stores keep pending and active grants separate. Older hosts require their first pairing reply. See [usage, limits and tests](docs/CONNECTIONS_021.md).
+- At the recovery checkpoint, local results were Core 52/52, Android JVM 20/20, desktop unit 33/33, sandboxed Host 8/8, public gateway 23/23, Cloud 63/63 and Python 62/62. The Cloud fixture used WUT_TEST_NO_SANDBOX=1 locally. Chromium Direct HTTPS/WSS covered QR recovery, two profiles, reconnection, input and revocation. This predates the additional Android viewport test. Linux WebKit used privately staged Debian libraries. Repeat the full canonical checks on the release tree.
+- [PR 29 Windows](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49314500027/job/151740691801) timed out after the Auto Fit test failed. The test now closes Chromium before removing its locked profile. Keep all viewport, pixel and page identity assertions.
+- The [installer pin](web/public/direct-host.json) binds setup and the read-only overlay to one commit. Keep the verified v0.2.0 runtime digest until a new runtime is independently qualified. The shell checks the bootstrap hash before execution. Review the public GitHub release, signer and asset receipts separately from the Web production pin.
+- Check [Actions](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions) for the exact branch head. Use `[qualify-cloud-v0.2.1]` on the release PR, then the matching authorized main marker only after the complete gate. Keep main fixed while signing, installing over 0.2.0, publishing and checking public downloads. Follow [recovery instructions](docs/RELEASE_PIPELINE.md). Never rerun signing to replace verified signed bytes.
+- Still requires a newly authorized endpoint for external device checks. Do not probe the old address. No physical iPad, carrier switch, owner gameplay or WutOS import is attested by loopback or emulator evidence.
 
 ## Earlier Web-first handoff · 0.3.6 preview
 

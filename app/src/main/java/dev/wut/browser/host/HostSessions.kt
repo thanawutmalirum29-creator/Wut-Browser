@@ -1,6 +1,7 @@
 package dev.wut.browser.host
 
 import java.security.MessageDigest
+import kotlin.math.roundToInt
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
@@ -8,14 +9,34 @@ import kotlinx.coroutines.sync.withLock
 import org.json.JSONArray
 import org.json.JSONObject
 
+/** Fit the whole pane inside the existing virtual display without enlarging its buffers. */
+internal data class HostViewport(val width: Int, val height: Int) {
+    companion object {
+        val display = HostViewport(1280, 720)
+
+        fun from(view: JSONObject): HostViewport {
+            val w = view.get("width") as Int
+            val h = view.get("height") as Int
+            require(w in 64..2048 && h in 64..2048 && w * h <= 2_400_000 && w <= h * 8 && h <= w * 8)
+            val scale = minOf(1.0, display.width.toDouble() / w, display.height.toDouble() / h)
+            return HostViewport((w * scale).roundToInt(), (h * scale).roundToInt())
+        }
+    }
+
+    fun image(limit: Int): HostViewport {
+        val output = minOf(limit, height)
+        return HostViewport((width.toDouble() * output / height).roundToInt().coerceAtLeast(1), output)
+    }
+}
+
 internal interface HostPage : AutoCloseable {
     val title: String
     val url: String
     fun navigate(url: String)
     fun history(op: String)
-    fun resize(height: Int)
+    fun resize(height: Int, viewport: HostViewport?)
     suspend fun input(command: JSONObject): JSONObject
-    suspend fun snapshot(known: String, limit: Int, jpeg: Int): JSONObject
+    suspend fun snapshot(known: String, limit: Int?, jpeg: Int, fps: Int): JSONObject
 }
 
 internal class HostRejection(val code: String) : Exception()
@@ -61,6 +82,8 @@ internal class HostSessions(
         require(session.matches(Regex("[0-9a-f]{64}")))
         val op = task.getString("op")
         if (stopped || ended.containsKey(session)) throw HostRejection("gone")
+        val viewport = if (op in listOf("open", "quality") && !task.isNull("view"))
+            HostViewport.from(task.getJSONObject("view")) else null
         val tab = tabs[session] ?: run {
             if (op != "open") throw HostRejection("gone")
             val page = create("host-${UUID.randomUUID()}", height(task), website(task))
@@ -83,18 +106,20 @@ internal class HostSessions(
                     if (!tab.capture.tryLock()) throw HostRejection("busy")
                     try {
                         val capture = task.optJSONObject("capture")
-                        val limit = capture?.getInt("height") ?: 1080
+                        val limit = capture?.getInt("height")
                         val jpeg = capture?.getInt("jpeg") ?: 65
-                        require(limit in listOf(144, 240, 360, 480, 720, 1080) && jpeg in 30..90)
-                        page.snapshot(task.optString("known"), limit, jpeg)
+                        val fps = if (capture?.has("fps") == true) capture.getInt("fps") else 1
+                        require((limit == null || limit in listOf(144, 240, 360, 480, 720, 1080)) &&
+                            jpeg in 30..90 && fps in listOf(1, 2, 5, 10))
+                        page.snapshot(task.optString("known"), limit, jpeg, fps)
                     } finally { tab.capture.unlock() }
                 }
             } else tab.queue.withLock {
                 if (tabs[session] !== tab) throw HostRejection("gone")
                 when (op) {
-                    "open" -> Unit // recovering a lost acknowledgement keeps the same document.
+                    "open" -> if (viewport != null) page.resize(height(task), viewport) else Unit
                     "navigate" -> page.navigate(website(task))
-                    "quality" -> page.resize(height(task))
+                    "quality" -> page.resize(height(task), viewport)
                     "back", "forward", "reload" -> page.history(op)
                     "control" -> return@withLock control(tab, task)
                     else -> throw HostRejection("invalid")
@@ -102,7 +127,7 @@ internal class HostSessions(
                 JSONObject()
             }
             if (tabs[session] !== tab) throw HostRejection("gone")
-            return reply.put("url", page.url).put("title", page.title.take(160)).put("seq", tab.seq)
+            return reply.put("autoFit", true).put("touchScroll", true).put("url", page.url).put("title", page.title.take(160)).put("seq", tab.seq)
         } finally { tab.pending-- }
     }
 

@@ -1,5 +1,15 @@
 # Wut Browser — สถานะและเอกสารรับช่วงงาน
 
+## 0.2.1 · เชื่อมต่อและกู้คืนเครื่องที่จับคู่
+
+Android 0.2.1 (12) · Desktop และ Cloud 0.2.1 · Web Edition 0.3.6
+
+[ไฟล์รุ่นที่เผยแพร่จริง](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/latest) · [วิธีเชื่อมต่อและตรวจปัญหา](docs/CONNECTIONS_021.md) · [เกณฑ์เผยแพร่](docs/RELEASE_PIPELINE.md)
+
+ใช้ WUT1 กับ Host แบบ HTTPS/WSS ใน Android, Desktop และเว็บ ใช้ WUT2 ระหว่างแอป Android และ Desktop บนเครือข่ายที่เชื่อมถึงกันได้ หากสแกนแล้วเครือข่ายหลุด ให้ตรวจเครื่องที่บันทึกไว้ก่อนขอ QR ใหม่ การอัปเดต Android ให้ติดตั้งทับโดยไม่ถอนแอปหรือเคลียร์ข้อมูล
+
+เริ่มจาก main `f38df59` และ PR #29 ที่ `39685fd` ตรวจไฟล์ v0.2.0 ด้วย SHA-256, aapt และ apksigner แล้ว เก็บรหัสแอปและใบรับรองเดิม ดู [บันทึกส่งต่อและผลทดสอบ](HANDOFF.md) และ [Actions](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions) เพื่อดูผลบนซอร์สปัจจุบัน การเปลี่ยนหมายเลขในสาขาไม่ได้ยืนยันว่าเผยแพร่สำเร็จ
+
 ดู [สถานะ Wut Keyboard และการรับลิงก์ Android](PROJECT_STATE.md) สำหรับหลักฐานการรวมกับ WutOS และ [งานส่งต่อ](HANDOFF.md) ก่อนทดสอบรุ่นถัดไป
 
 ## 0.2.0 · Game Library and Clone Manager

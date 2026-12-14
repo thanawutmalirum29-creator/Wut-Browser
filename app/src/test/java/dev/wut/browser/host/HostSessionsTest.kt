@@ -25,18 +25,24 @@ class HostSessionsTest {
         override val title = "Test"
         var edits = 0
         var snapshots = 0
+        var viewport = HostViewport.display
+        var rate = 0
         var closed = false
         val allowCapture = CompletableDeferred<Unit>()
         override fun navigate(url: String) { this.url = url }
         override fun history(op: String) { error("unexpected") }
-        override fun resize(height: Int) { this.height = height }
+        override fun resize(height: Int, viewport: HostViewport?) {
+            this.height = height
+            if (viewport != null) this.viewport = viewport
+        }
         override fun close() { closed = true }
         override suspend fun input(command: JSONObject): JSONObject {
             check(!closed)
             edits++
             return JSONObject().put("ok", true)
         }
-        override suspend fun snapshot(known: String, limit: Int, jpeg: Int): JSONObject {
+        override suspend fun snapshot(known: String, limit: Int?, jpeg: Int, fps: Int): JSONObject {
+            rate = fps
             snapshots++
             allowCapture.await()
             return JSONObject().put("hash", "new")
@@ -93,6 +99,27 @@ class HostSessionsTest {
         sessions.sweep()
         assertTrue(pages[0].closed)
         assertEquals(0, sessions.count)
+    }
+
+    @Test fun portraitAndSplitUseTheSamePageAndFrameRateStaysIndependent() = runBlocking {
+        fun view(w: Int, h: Int) = JSONObject().put("width", w).put("height", h)
+        for (bad in listOf(view(0, 500), view(64, 1500), view(2000, 2000))) {
+            assertTrue(runCatching { sessions.execute(task("open").put("view", bad)) }.isFailure)
+        }
+        assertTrue(pages.isEmpty())
+        val opened = sessions.execute(task("open").put("view", view(540, 1080)))
+        assertTrue(opened.getBoolean("autoFit") && opened.getBoolean("touchScroll"))
+        val page = pages.single()
+        assertEquals(HostViewport(360, 720), page.viewport)
+        page.allowCapture.complete(Unit)
+        val capture = JSONObject().put("height", 240).put("fps", 5).put("jpeg", 65)
+        sessions.execute(task("frame").put("capture", capture))
+        assertEquals(5, page.rate)
+        assertEquals(HostViewport(120, 240), page.viewport.image(240))
+        assertTrue(runCatching { sessions.execute(task("frame").put("capture", capture.put("fps", 99))) }.isFailure)
+        sessions.execute(task("quality").put("view", view(880, 500)))
+        assertEquals(HostViewport(880, 500), page.viewport)
+        assertSame(page, pages.single())
     }
 
     @Test fun rejectsNonHttpsLocalDestinationsAndMixedDnsAnswers() {

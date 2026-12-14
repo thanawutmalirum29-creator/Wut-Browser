@@ -1,5 +1,11 @@
 # Wut Browser — Roadmap และเกณฑ์เผยแพร่
 
+## 0.2.1 · การเชื่อมต่อข้ามแอป
+
+- ขยายการกู้สิทธิ์ WUT1 จากเว็บไปยัง Android และรองรับการกู้ WUT2 ระหว่าง Android กับ Desktop ตรวจสิทธิ์เดิม การเปลี่ยนชื่อ และการลืมเครื่องเมื่อมีคำตอบกลับมาช้า
+- ปรับช่องภาพและอินพุต Android Host พร้อมทดสอบผ่านอุปกรณ์จำลองและตรวจการติดตั้งทับจากรุ่น 0.2.0 ตาม [ขั้นตอนเผยแพร่](docs/RELEASE_PIPELINE.md)
+- ตรวจบน iPad และโทรศัพท์จริงกับ Host ที่ได้รับอนุญาตก่อนรายงานผลเครือข่ายภายนอก ทดสอบทุกเส้นทางใน [ตารางการเชื่อมต่อ](docs/CONNECTIONS_021.md) แยกจากงาน Parallel Game Runtime ใน 0.3.0
+
 ## 0.2.0 · Game Library and Clone Manager
 
 Android 0.2.0 (11) · Desktop/Cloud 0.2.0 · Web 0.3.5 ต่อจาก [Stable 0.1.9](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.9) ดู [คลังเกมและ Host ส่วนตัว](docs/GAME_LIBRARY_020.md) กับ [เกณฑ์เผยแพร่](docs/RELEASE_PIPELINE.md) เปิดแท็บได้ตามทรัพยากรของเครื่อง การเชื่อมข้ามเครือข่ายต้องมีเส้นทางเข้าถึงได้หรือ Relay ที่ได้รับอนุญาต ยังไม่มี Relay สาธารณะที่กำหนดไว้
