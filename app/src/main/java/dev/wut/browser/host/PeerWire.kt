@@ -148,8 +148,9 @@ internal object PeerWire {
 
 /** Main-thread confinement makes grant redemption and replay checks atomic across transport paths. */
 internal class PeerGrants(private val now: () -> Long = System::currentTimeMillis) {
-    val routeKey = PeerWire.token()
-    val id = PeerWire.hash(routeKey)
+    var routeKey = PeerWire.token()
+        private set
+    val id get() = PeerWire.hash(routeKey)
     class Device(val key: String, val name: String, var seen: Long) {
         val handle = PeerWire.hash(key)
         var paused = false
@@ -159,6 +160,33 @@ internal class PeerGrants(private val now: () -> Long = System::currentTimeMilli
     var expires = 0L
         private set
     val devices = mutableMapOf<String, Device>()
+    private var recoveredAt = 0L
+    fun checkpoint(): JSONObject {
+        val rows = JSONArray()
+        for (device in devices.values) {
+            rows.put(JSONObject().put("key", device.key).put("name", device.name).put("paused", device.paused))
+        }
+        // Never persist one-use invitations or the payloads of user commands.
+        return JSONObject().put("route", routeKey).put("devices", rows)
+    }
+
+    fun restore(state: JSONObject) {
+        require(devices.isEmpty() && ticket == null)
+        val route = state.getString("route").also { require(PeerWire.hex.matches(it)) }
+        val rows = state.getJSONArray("devices")
+        val valid = mutableMapOf<String, Device>()
+        repeat(rows.length()) { i ->
+            val row = rows.getJSONObject(i)
+            val device = Device(row.getString("key").also { require(PeerWire.hex.matches(it)) },
+                row.getString("name").also { require(it.length <= 48 && it.none(Char::isISOControl)) }, 0)
+            device.paused = row.getBoolean("paused")
+            require(valid.put(device.handle, device) == null)
+        }
+        routeKey = route
+        recoveredAt = now()
+        devices.putAll(valid)
+    }
+
     fun invite(ips: List<String>, relay: Boolean): String {
         val secret = PeerWire.token()
         expires = now() + 300_000
@@ -192,6 +220,9 @@ internal class PeerGrants(private val now: () -> Long = System::currentTimeMilli
             devices[grant.handle] = grant
             return Request(grant, body, key, true)
         }
+        // Nonce sets are intentionally ephemeral. Disallow pre-recovery mutations.
+        // Reads still require a fresh signed connection and a valid capability.
+        require(at > recoveredAt || recoveredAt == 0L)
         device.used.entries.removeAll { it.value < time }
         val nonce = packet.toByteString(32, 12).hex()
         require(device.used.putIfAbsent(nonce, at + 120_000) == null)

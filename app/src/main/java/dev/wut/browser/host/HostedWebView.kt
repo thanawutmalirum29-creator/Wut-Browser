@@ -87,6 +87,8 @@ internal class HostedWebView(
     private var controls: RemoteViewInput? = null
     private var closed = false
     private var faults = 0
+    private var retryAt = 0L
+    private var healthySince = 0L
     private var cache: JSONObject? = null
     private var capturedAt = 0L
     private var generation = 0L
@@ -104,7 +106,7 @@ internal class HostedWebView(
             presentation.setCancelable(false)
             attach()
             presentation.show()
-        } catch (e: Exception) { close(); throw e }
+        } catch (e: Exception) { preserve(); throw e }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -178,10 +180,7 @@ internal class HostedWebView(
             override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
                 if (page === this@HostedWebView.view) {
                     detach()
-                    if (!closed && faults < 3) {
-                        val delay = 1_000L shl faults++
-                        handler.postDelayed({ runCatching { attach() }.onFailure { detach() } }, delay)
-                    }
+                    retryRenderer()
                 }
                 return true
             }
@@ -189,6 +188,24 @@ internal class HostedWebView(
         controls = RemoteViewInput(page) { !closed && view === page && page.isAttachedToWindow }
         presentation.setContentView(page, ViewGroup.LayoutParams(viewport.width, viewport.height))
         page.loadUrl(location)
+        healthySince = SystemClock.elapsedRealtime()
+    }
+
+    private fun retryRenderer() {
+        if (closed || view != null) return
+        val delay = HostBackoff.delayMs(faults++)
+        retryAt = SystemClock.elapsedRealtime() + delay
+        handler.postDelayed({ health() }, delay)
+    }
+
+    override fun health() {
+        if (closed) return
+        val time = SystemClock.elapsedRealtime()
+        if (view != null) {
+            if (time - healthySince > 60_000) faults = 0
+        } else if (time >= retryAt) {
+            runCatching { attach() }.onFailure { detach(); retryRenderer() }
+        }
     }
 
     private fun current() = view ?: throw HostRejection("recovering")
@@ -278,6 +295,26 @@ internal class HostedWebView(
             .put("captureMs", frame.getLong("captureMs")).put("encodeMs", frame.getLong("encodeMs"))
     }
 
+    // Only an explicit Dashboard request can sample the existing frame. No
+    // PixelCopy, surface lock, viewport change or client-cache eviction here.
+    override suspend fun thumbnail(): String? {
+        val jpeg = cache?.optString("data") ?: return null
+        return withContext(Dispatchers.Default) {
+            val bytes = Base64.decode(jpeg,Base64.NO_WRAP)
+            val opt = android.graphics.BitmapFactory.Options().apply { inSampleSize = 2 }
+            val image = android.graphics.BitmapFactory.decodeByteArray(bytes,0,bytes.size,opt) ?: return@withContext null
+            try {
+                val scale = minOf(1.0,240.0/image.width,160.0/image.height)
+                val small = Bitmap.createScaledBitmap(image,(image.width*scale).toInt().coerceAtLeast(1),
+                    (image.height*scale).toInt().coerceAtLeast(1),true)
+                try {
+                    val out = ByteArrayOutputStream()
+                    if (small.compress(Bitmap.CompressFormat.JPEG,60,out)) Base64.encodeToString(out.toByteArray(),Base64.NO_WRAP) else null
+                } finally { if (small !== image) small.recycle() }
+            } finally { image.recycle() }
+        }
+    }
+
     private fun detach() {
         val previous = view ?: return
         view = null
@@ -288,7 +325,7 @@ internal class HostedWebView(
         previous.destroy()
     }
 
-    override fun close() {
+    override fun preserve() {
         if (closed) return
         closed = true
         handler.removeCallbacksAndMessages(null)
@@ -296,6 +333,11 @@ internal class HostedWebView(
         runCatching { presentation.dismiss() }
         display.release()
         sink.close()
+    }
+
+    override fun close() {
+        if (closed) return
+        preserve()
         // A provider can defer profile deletion until process restart. Names are never recycled.
         runCatching {
             val store = ProfileStore.getInstance()

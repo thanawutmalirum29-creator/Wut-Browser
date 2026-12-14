@@ -150,4 +150,70 @@ class HostSessionsTest {
             HostEgress.resolve("game.example:80", { error("should not resolve") }, { false })
         }
     }
+
+    @Test fun authorizedRestoreIsLazyScopedAndNeverReplaysAControl() = runBlocking {
+        val owner = "5".repeat(64)
+        val id = java.util.UUID.randomUUID().toString()
+        val view = JSONObject().put("width",360).put("height",720)
+        sessions.execute(task("open").put("id",id).put("view",view),owner)
+        var durable = ""
+        sessions.persist = {
+            assertEquals(0,pages.single().edits)
+            durable = sessions.snapshot().toString()
+        }
+        sessions.execute(control(1,"private keyboard input").put("id",id),owner)
+        assertEquals(1,pages.single().edits)
+        assertFalse(durable.contains("private keyboard input"))
+        val partition = pages.single().profile
+        sessions.releaseForRestart()
+        val next = HostSessions({ now }) { profile,h,url ->
+            Page(profile,h,url).also(pages::add)
+        }
+        assertEquals(setOf(partition),next.restore(JSONArray(durable),setOf(owner)))
+        assertEquals(0,next.count)
+        assertEquals(1,next.resting)
+        assertTrue(runCatching { next.execute(task("frame").put("id",id),second) }.isFailure)
+        assertTrue(runCatching { next.execute(control(1).put("id",id),owner) }.isFailure)
+        assertEquals(1,pages.size)
+        val state = next.execute(task("frame").put("id",id).put("metadataOnly",true),owner)
+        assertEquals(1L,state.getLong("seq"))
+        assertEquals(partition,pages.last().profile)
+        assertEquals(HostViewport(360,720),pages.last().viewport)
+        assertTrue(runCatching { next.execute(control(1),owner) }.isFailure)
+        assertEquals(0,pages.last().edits)
+        next.execute(control(2),owner)
+        assertEquals(1,pages.last().edits)
+        next.disconnect(owner)
+        assertEquals(0,next.snapshot().length())
+        assertTrue(pages.last().closed)
+        val revoked = HostSessions({now}) { _,_,_->error("no access") }
+        assertTrue(revoked.restore(JSONArray(durable),emptySet()).isEmpty())
+    }
+
+    @Test fun abandonedProfileCannotBeAttachedTwiceOrAsOwnerData() = runBlocking {
+        val owner = "6".repeat(64)
+        sessions.execute(task("open").put("id",java.util.UUID.randomUUID().toString()),owner)
+        val rows = sessions.snapshot()
+        val copy = JSONObject(rows.getJSONObject(0).toString()).put("session",second)
+        val fresh = HostSessions({now}) { _,_,_->error("no startup load") }
+        assertThrows(IllegalArgumentException::class.java) { fresh.restore(rows.put(copy),setOf(owner)) }
+        assertEquals(0,fresh.resting)
+        assertThrows(IllegalArgumentException::class.java) {
+            fresh.restore(JSONArray().put(copy.put("profile","Default")),setOf(owner))
+        }
+        assertEquals(0,fresh.resting)
+    }
+
+    @Test fun ownerPauseAndClosingOneDisplayDoNotAffectOtherPages() = runBlocking {
+        sessions.execute(task("open"))
+        sessions.execute(task("open",second))
+        sessions.manage("pauseTab",first)
+        val result = sessions.execute(task("frame"))
+        assertFalse(result.has("data"))
+        assertEquals(0,pages.first().snapshots)
+        sessions.manage("stopTab",first)
+        assertTrue(pages.first().closed)
+        assertFalse(pages.last().closed)
+        assertEquals(1,sessions.count)
+    }
 }

@@ -75,4 +75,38 @@ class PeerWireTest {
             .forEach { assertTrue(it, runCatching { PeerWire.address(it) }.isFailure) }
         assertNotNull(PeerWire.address("2606:4700:4700::1111"))
     }
+
+    @Test fun restartRestoresOnlyPairedDevicesAndRejectsPreRestartPackets() {
+        val invite = invite()
+        val paired = grants.accept(packet(invite.getString("token"),"pair"))
+        val stale = packet(paired.device.key,"control")
+        val state = grants.checkpoint()
+        assertFalse(state.toString().contains(invite.getString("token")))
+        now += 800
+        val next = PeerGrants { now }
+        next.restore(state)
+        assertEquals(grants.id,next.id)
+        assertEquals(0L,next.expires)
+        assertTrue(runCatching { next.accept(stale) }.isFailure)
+        now += 1
+        assertFalse(next.accept(packet(paired.device.key,"info")).paired)
+        next.devices.remove(paired.device.handle)
+        val another = PeerGrants { now }
+        another.restore(next.checkpoint())
+        now += 1
+        assertTrue(runCatching { another.accept(packet(paired.device.key,"info")) }.isFailure)
+    }
+
+    @Test fun bootIsOptInAndOwnerStopAlwaysWins() {
+        for (boot in listOf(true,false)) {
+            assertFalse(HostBackoff.automatic(false,boot,true,false,true))
+            assertFalse(HostBackoff.automatic(true,boot,true,true,true))
+            assertFalse(HostBackoff.automatic(true,boot,true,false,false))
+        }
+        assertFalse(HostBackoff.automatic(true,true,false,false,true))
+        assertTrue(HostBackoff.automatic(true,true,true,false,true))
+        assertTrue(HostBackoff.automatic(true,false,false,false,true))
+        assertEquals(listOf(1000L,2000L,4000L,8000L,16000L,32000L,60000L,60000L),
+            (0..7).map(HostBackoff::delayMs))
+    }
 }

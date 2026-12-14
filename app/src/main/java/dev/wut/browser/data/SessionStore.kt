@@ -230,6 +230,21 @@ class SessionStore(context: Context) {
         return File(directory, "tab-$id.bin")
     }
     // Direct machine capabilities are separate from exportable tab metadata.
+    // Only the dedicated Host process owns this file. It is not part of exports
+    // or client-side direct pairing. Bind ciphertext to the owner activation.
+    internal fun hostCheckpoint(activation: String): JSONObject? = worker.call {
+        val file = File(directory, "host-runtime.bin")
+        if (!exists(file)) null else JSONObject(String(readEncrypted(file))).takeIf {
+            it.getString("activation") == activation && it.getInt("schema") == 1
+        }
+    }
+
+    internal fun saveHostCheckpoint(value: String?) = worker.call {
+        val file = File(directory, "host-runtime.bin")
+        if (value == null) AtomicFile(file).delete()
+        else writeEncrypted(file, value.toByteArray())
+    }
+
     private fun readHosts(): JSONArray {
         val file = File(directory, "direct-hosts.bin")
         return if (exists(file)) JSONArray(String(readEncrypted(file))) else JSONArray()
@@ -242,16 +257,19 @@ class SessionStore(context: Context) {
         writeEncrypted(File(directory, "direct-hosts.bin"), rows.toString().toByteArray())
     }
 
-    private fun key(): SecretKey = synchronized(keyLock) {
-        cachedKey?.let { return@synchronized it }
+    private fun key(file: File): SecretKey = synchronized(keyLock) {
+        // The Host is a second process. It must never race the browser to
+        // initialize its session key on the first boot.
+        val alias = if (file.name == "host-runtime.bin") "wut-host-recovery-v1" else KEY_ALIAS
+        cachedKeys[alias]?.let { return@synchronized it }
         val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-        val existing = store.getKey(KEY_ALIAS, null) as? SecretKey
+        val existing = store.getKey(alias, null) as? SecretKey
         val result = existing ?: KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore").apply {
-            init(KeyGenParameterSpec.Builder(KEY_ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+            init(KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
                 .setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
                 .setKeySize(256).setRandomizedEncryptionRequired(true).build())
         }.generateKey()
-        cachedKey = result
+        cachedKeys[alias] = result
         result
     }
     private fun readEncrypted(file: File): ByteArray {
@@ -261,7 +279,7 @@ class SessionStore(context: Context) {
         }
         require(input.size >= 1 + 12 + 16 && input[0] == 1.toByte()) { "Unknown encrypted format" }
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-        cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, input.copyOfRange(1, 13)))
+        cipher.init(Cipher.DECRYPT_MODE, key(file), GCMParameterSpec(128, input.copyOfRange(1, 13)))
         cipher.updateAAD(file.name.toByteArray(Charsets.UTF_8))
         return cipher.doFinal(input, 13, input.size - 13)
     }
@@ -269,7 +287,7 @@ class SessionStore(context: Context) {
         require(plain.size < MAX_BYTES - 64) { "Saved state exceeds limit" }
         check(directory.exists() || directory.mkdirs()) { "Session directory unavailable" }
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-        cipher.init(Cipher.ENCRYPT_MODE, key())
+        cipher.init(Cipher.ENCRYPT_MODE, key(file))
         cipher.updateAAD(file.name.toByteArray(Charsets.UTF_8))
         require(cipher.iv.size == 12)
         val encrypted = byteArrayOf(1) + cipher.iv + cipher.doFinal(plain)
@@ -551,6 +569,6 @@ class SessionStore(context: Context) {
         private const val MAX_BYTES = 8 * 1024 * 1024
         private val workers = mutableMapOf<String, StorageWorker>()
         private val keyLock = Any()
-        private var cachedKey: SecretKey? = null
+        private val cachedKeys = mutableMapOf<String, SecretKey>()
     }
 }

@@ -24,9 +24,19 @@ internal fun relayEndpoint(context: Context): String? = runCatching {
 }.getOrNull()
 
 /** No public directory dispatch. Both paths end at the same capability check. */
-internal class PrivateHost(private val context: Context, private val tabs: HostSessions) : AutoCloseable {
+internal class PrivateHost(
+    private val context: Context,
+    private val tabs: HostSessions,
+    private val grants: PeerGrants = PeerGrants(),
+    private val persist: suspend () -> Unit = {},
+) : AutoCloseable {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val grants = PeerGrants()
+    private var accepting: Job? = null
+    private var registration: Job? = null
+    private var refresh: Job? = null
+    val healthy get() = accepting?.isActive == true && !listener.isClosed
+    private val startedAt = SystemClock.elapsedRealtime()
+    private val initialFrames = tabs.sentFrames
     private val settings = context.getSharedPreferences("host-owner", Context.MODE_PRIVATE)
     private var name = settings.getString("name", null) ?: "Android · " + grants.id.take(6)
     private val listener = ServerSocket(PeerWire.PORT)
@@ -45,7 +55,7 @@ internal class PrivateHost(private val context: Context, private val tabs: HostS
 
     suspend fun start() {
         addresses = withContext(Dispatchers.IO) { PeerWire.candidates() }
-        scope.launch(Dispatchers.IO) {
+        accepting = scope.launch(Dispatchers.IO) {
             while (isActive) {
                 val client = try { listener.accept() } catch (_: Exception) { break }
                 if (!handshakes.tryAcquire()) { client.close(); continue }
@@ -65,14 +75,34 @@ internal class PrivateHost(private val context: Context, private val tabs: HostS
                 }
             }
         }
-        if (relay != null) scope.launch { serveRelay(relay) }
+        if (relay != null) registration = scope.launch { serveRelay(relay) }
         if (addresses.isNotEmpty() || relay != null) issue()
+    }
+
+    fun networkChanged() {
+        refresh?.cancel()
+        refresh = scope.launch {
+            delay(750)
+            val updated = withContext(Dispatchers.IO) { runCatching { PeerWire.candidates() }.getOrDefault(emptyList()) }
+            if (updated != addresses) {
+                addresses = updated
+                invitation = null
+                grants.forgetInvite()
+            }
+            // Keep current capabilities and live tabs. Never reissue a ticket silently.
+            if (relay != null) {
+                registration?.cancelAndJoin()
+                registration = scope.launch { serveRelay(relay) }
+            }
+        }
     }
 
     private suspend fun serveRelay(origin: String) {
         val client = OkHttpClient.Builder().followRedirects(false).followSslRedirects(false)
             .pingInterval(15, TimeUnit.SECONDS).build()
-        while (scope.isActive) {
+        var failed = 0
+        while (currentCoroutineContext().isActive) {
+            val started = SystemClock.elapsedRealtime()
             val ended = CompletableDeferred<Unit>()
             val req = Request.Builder().url("$origin/host/" + grants.id)
                 .header("Authorization", "Bearer " + grants.routeKey).build()
@@ -93,7 +123,8 @@ internal class PrivateHost(private val context: Context, private val tabs: HostS
                 override fun onClosing(webSocket: WebSocket, code: Int, reason: String) { ended.complete(Unit) }
             })
             try { ended.await() } finally { relayReady = false; ws.cancel() }
-            delay(5000)
+            if (SystemClock.elapsedRealtime() - started >= 60000) failed = 0
+            delay(HostBackoff.delayMs(failed++))
         }
     }
 
@@ -113,6 +144,8 @@ internal class PrivateHost(private val context: Context, private val tabs: HostS
                 when {
                     req.paired -> {
                         invitation = null
+                        persist()
+                        require(grants.devices[device.handle] === device && !device.paused)
                         info().put("grant", device.key)
                     }
                     body.getString("op") == "info" -> info()
@@ -155,6 +188,7 @@ internal class PrivateHost(private val context: Context, private val tabs: HostS
                 device.paused = action != "resume"
                 if (device.paused) tabs.disconnect(value)
                 if (action == "revoke") grants.devices.remove(value)
+                scope.launch { runCatching { persist() }; done() }
             }
         }
     }
@@ -175,7 +209,12 @@ internal class PrivateHost(private val context: Context, private val tabs: HostS
             devices.put(JSONObject().put("id", device.handle).put("name", device.name)
                 .put("paused", device.paused).put("active", !device.paused && now - device.seen in 0..35_000))
         }
+        val battery = context.getSystemService(android.os.BatteryManager::class.java)
+            .getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY).takeIf { it in 0..100 }
         return JSONObject().put("name", name).put("devices", devices).put("tabs", tabs.describe())
+            .put("battery", battery).put("displays", tabs.count).put("dormant", tabs.resting)
+            .put("frames", tabs.sentFrames - initialFrames).put("upMs", elapsed-startedAt)
+            .put("dashboard", tabs.dashboard())
             .put("code", invitation.takeIf { now < grants.expires }).put("expires", grants.expires)
             .put("lan", addresses.isNotEmpty()).put("relay", relayReady)
             .put("public", addresses.any { !PeerWire.address(it).isSiteLocalAddress && !it.startsWith("fc") && !it.startsWith("fd") })
@@ -185,12 +224,16 @@ internal class PrivateHost(private val context: Context, private val tabs: HostS
                 thermal >= PowerManager.THERMAL_STATUS_SEVERE || (cpu ?: 0) >= 85)
     }
 
-    override fun close() {
+    fun releaseForRestart() {
         scope.cancel()
         listener.close()
         clients.forEach { runCatching { it.close() } }
-        grants.devices.clear()
         grants.forgetInvite()
         invitation = null
+    }
+
+    override fun close() {
+        releaseForRestart()
+        grants.devices.clear()
     }
 }

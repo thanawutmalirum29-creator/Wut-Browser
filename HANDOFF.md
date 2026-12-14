@@ -2,6 +2,8 @@
 
 ## Phase 2 and 3 · feature/smart-streaming-host
 
+- After `1ee5a61` · Android Host opt-in reboot recovery, encrypted authorized grants and tabs, backoff, notification and owner dashboard. Local :core:test 52 and :app:testDebugUnitTest 26 passed. Debug APK, test APK and lint passed. No physical phone test yet. Next validate device gates and complete Web peer transport.
+
 - After `b01a456` · The shared receiver now negotiates V2 capture size, probes 64p hashes, controls global snapshot pacing, separate streaming focus and per-pane profiles. `node cloud/public/test/direct-e2e.mjs` passed two real loopback tabs including 96p, freeze, manual refresh, independent rotation, gateway-free pairing, lost replies and revocation. Android debug + test APKs built. Rebuild Web before the next test. This is source only. No traffic claim for headers, audio, controls, or internet links. Next test throttling across 1–8 panes and implement opt-in Android restart and encrypted Host state.
 
 - After `dbd753d` · Shared snapshot scheduler and focus rules. `node --test cloud/test/stream-budget.test.mjs` passed 5/5, including dropped frames, UTC caps and stale lease release. No receiver UI connected in this checkpoint. Next wire into the existing receiver with isolated input and compatibility checks.
