@@ -89,21 +89,16 @@ export function monitor(path) {
 }
 
 export function runtimeConfig(env) {
-  const limit = env.WUT_SESSION_LIMIT === undefined ? null : Number(env.WUT_SESSION_LIMIT)
-  const floorMiB = Number(env.WUT_MIN_FREE_MIB ?? 0)
   const key = env.WUT_DRAIN_KEY
-  if ((limit !== null && (!Number.isSafeInteger(limit) || limit < 1)) ||
-      !Number.isSafeInteger(floorMiB) || floorMiB < 0 ||
-      (key !== undefined && (!/^[\w-]+$/.test(env.WUT_MACHINE_ID ?? '') || !/^[\w-]{32,128}$/.test(key) || env.WUT_KEYS.split(',').includes(key)))) {
-    throw new Error('Check WUT_SESSION_LIMIT, WUT_MIN_FREE_MIB and the separate WUT_DRAIN_KEY')
+  if (key !== undefined && (!/^[\w-]+$/.test(env.WUT_MACHINE_ID ?? '') || !/^[\w-]{32,128}$/.test(key) || env.WUT_KEYS.split(',').includes(key))) {
+    throw new Error('Check the separate WUT_DRAIN_KEY')
   }
-  return { limit, floorMiB, machineId: env.WUT_MACHINE_ID, canDrain: token => !!key && token?.length === key.length &&
+  return { machineId: env.WUT_MACHINE_ID, canDrain: token => !!key && token?.length === key.length &&
     timingSafeEqual(Buffer.from(token), Buffer.from(key)) }
 }
 
-// This object and the existing sessions Map belong to one runtime process.
-// No await between admission, lease consumption and sessions.set().
-export function capacity(options, sessions, now = Date.now) {
+// Lease ownership and drain state remain authoritative even with no numerical limit.
+export function capacity(_options, sessions, now = Date.now) {
   const leases = new Map()
   let idleSince = now()
   let activeSince
@@ -114,12 +109,12 @@ export function capacity(options, sessions, now = Date.now) {
   }
   function available() {
     sweep()
-    return !draining && (options.limit == null || sessions.size + leases.size < options.limit)
+    return !draining
   }
   function status() {
     sweep()
     return { draining, activeSeconds: Math.floor((activeMs + (activeSince == null ? 0 : now() - activeSince)) / 1000),
-      playing: sessions.size, reserved: leases.size, limit: options.limit,
+      playing: sessions.size, reserved: leases.size, limit: null, unbounded: true,
       idleSeconds: sessions.size || leases.size ? 0 : Math.floor((now() - idleSince) / 1000) }
   }
   return {
@@ -136,7 +131,7 @@ export function capacity(options, sessions, now = Date.now) {
       return true
     },
     reserve(token, source, game) {
-      if (!options.limit || !available()) return null
+      if (!available()) return null
       const id = randomBytes(32).toString('base64url')
       leases.set(id, { token, source, game, until: now() + 25_000 })
       idleSince = now()

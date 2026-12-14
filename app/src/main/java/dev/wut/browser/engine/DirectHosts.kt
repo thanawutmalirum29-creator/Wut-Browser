@@ -1,6 +1,7 @@
 package dev.wut.browser.engine
 
 import android.util.Base64
+import dev.wut.browser.host.PeerWire
 import dev.wut.browser.core.CloudTarget
 import dev.wut.browser.data.SessionStore
 import kotlinx.coroutines.Dispatchers
@@ -22,11 +23,11 @@ import java.security.SecureRandom
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 
-internal enum class DirectIssue { INVALID, EXPIRED, DENIED, WSS, RATE, LIMIT, STORAGE, OFFLINE }
+internal enum class DirectIssue { INVALID, EXPIRED, DENIED, WSS, RATE, STORAGE, OFFLINE }
 internal class DirectFailure(val issue: DirectIssue) : Exception(issue.name)
 
 /** Only Wut's tab protocol can consume a grant. Never send credentials on a redirect. */
-internal class DirectHosts(private val store: SessionStore) {
+internal class DirectHosts(private val store: SessionStore, private val relay: String? = null) {
     private val client = OkHttpClient.Builder()
         .dns(object : Dns {
             override fun lookup(hostname: String): List<InetAddress> {
@@ -81,18 +82,41 @@ internal class DirectHosts(private val store: SessionStore) {
         row.getString("token").encodeUtf8().sha256().hex().encodeUtf8().sha256().hex().take(16)
 
     private fun describe(row: JSONObject): CloudMachine {
+        if (row.optString("protocol") == "wut-peer-v2") {
+            val h = PeerWire.call(row, JSONObject().put("op", "info"), relay)
+            require(h.getString("id") == row.getString("id") && h.getString("status") == "Online")
+            return CloudMachine(CloudTarget(h.getString("id"), row.optString("alias").ifBlank { h.getString("name") }),
+                "Peer · " + h.getInt("sessions") + "/∞ · " + PeerWire.hash(row.getString("token")).take(10), true, true)
+        }
         prove(row)
         val hosts = send(row, "/v1/hosts").getJSONArray("hosts")
         val h = hosts.getJSONObject(0)
         require(hosts.length() == 1 && h.getString("id") == row.getString("id") && h.getString("status") == "Online")
         val sessions = h.getInt("sessions")
-        val capacity = h.getInt("capacity")
-        require(sessions in 0..64 && capacity in 0..64)
+        val capacity = if (h.optBoolean("unbounded")) null else h.getInt("capacity")
+        require(sessions >= 0 && (capacity == null || capacity >= 0))
         return CloudMachine(CloudTarget(h.getString("id"), row.optString("alias").ifBlank { h.getString("name") }),
-            "Direct · $sessions/$capacity · ${device(row)}", sessions < capacity, true)
+            "Direct · $sessions/${capacity ?: "∞"} · ${device(row)}", capacity == null || sessions < capacity, true)
     }
 
     suspend fun pair(code: String): CloudMachine = withContext(Dispatchers.IO) {
+        if (code.startsWith("WUT2.")) {
+            val peer = try {
+                require(code.length <= 1205)
+                PeerWire.decode(code)
+            } catch (_: Exception) { throw DirectFailure(DirectIssue.INVALID) }
+            val now = System.currentTimeMillis()
+            if (peer.optLong("expires") !in (now + 1)..(now + 660000)) throw DirectFailure(DirectIssue.EXPIRED)
+            val result = PeerWire.call(peer, JSONObject().put("op", "pair").put("name", android.os.Build.MODEL), relay)
+            val id = peer.getString("id")
+            require(result.getString("id") == id)
+            PeerWire.validate(peer.put("token", result.getString("grant")))
+            peer.remove("expires")
+            peer.put("alias", CloudTarget(id, result.getString("name")).name)
+            val machine = describe(peer)
+            try { store.updateDirectHosts(id, peer) } catch (_: Exception) { throw DirectFailure(DirectIssue.STORAGE) }
+            return@withContext machine
+        }
         val row = try {
             require(code.matches(Regex("WUT1\\.[A-Za-z0-9_-]{1,1200}")))
             validate(JSONObject(String(Base64.decode(code.drop(5), Base64.URL_SAFE or Base64.NO_WRAP)))).also {
@@ -104,7 +128,6 @@ internal class DirectHosts(private val store: SessionStore) {
         val id = row.getString("id")
         val hosts = saved()
         val previous = hosts.find { it.getString("id") == id }
-        if (hosts.size >= 16 && previous == null) throw DirectFailure(DirectIssue.LIMIT)
         prove(row)
         val result = send(row, "/v1/direct/pair", JSONObject().put("id", id))
         require(result.getString("id") == id && result.getString("scope") == "tabs")
@@ -132,7 +155,7 @@ internal class DirectHosts(private val store: SessionStore) {
 
     fun discover(row: JSONObject) = runCatching { describe(row) }.getOrElse {
         CloudMachine(CloudTarget(row.getString("id"), row.optString("alias").ifBlank {
-            row.getString("origin").removePrefix("https://").take(48)
+            row.optString("origin").removePrefix("https://").take(48).ifBlank { "Peer" }
         }), device(row), false, true, (it as? DirectFailure)?.issue ?: DirectIssue.OFFLINE)
     }
 
@@ -165,6 +188,9 @@ internal class DirectHosts(private val store: SessionStore) {
         }
 
         internal fun validate(row: JSONObject): JSONObject {
+            if (row.optString("protocol") == "wut-peer-v2") return PeerWire.validate(row).also {
+                if (row.has("alias")) it.put("alias", CloudTarget(row.getString("id"), row.getString("alias")).name)
+            }
             val origin = row.getString("origin")
             require(publicOrigin(origin) &&
                 hex.matches(row.getString("id")) && hex.matches(row.getString("token")))

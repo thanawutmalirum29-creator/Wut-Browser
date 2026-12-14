@@ -14,7 +14,7 @@ async function readInvitation(file: File): Promise<string | undefined> {
     context.fillRect(0, 0, width, height);
     context.drawImage(bitmap, 0, 0, width, height);
     const result = jsQR(context.getImageData(0, 0, width, height).data, width, height, { inversionAttempts: 'dontInvert' });
-    return result && /^WUT1\.[A-Za-z0-9_-]{1,1200}$/.test(result.data) ? result.data : undefined;
+    return result && /^WUT[12]\.[A-Za-z0-9_-]{1,1200}$/.test(result.data) ? result.data : undefined;
   } finally { bitmap.close(); }
 }
 self.onmessage = ({ data }) => {

@@ -51,7 +51,7 @@ internal object DirectInvitation {
     internal fun decode(width: Int, height: Int, pixels: IntArray): String {
         val binary = BinaryBitmap(HybridBinarizer(RGBLuminanceSource(width, height, pixels)))
         val value = QRCodeReader().decode(binary).text
-        require(Regex("WUT1\\.[A-Za-z0-9_-]{1,1200}").matches(value))
+        require(Regex("WUT[12]\\.[A-Za-z0-9_-]{1,1200}").matches(value))
         return value
     }
 }

@@ -251,7 +251,6 @@ class SessionStore(context: Context) {
             if (host.getString("id") != id) next.put(host)
         }
         if (grant != null) next.put(grant)
-        require(next.length() <= 16)
         writeEncrypted(File(directory, "direct-hosts.bin"), next.toString().toByteArray())
     }
 
@@ -349,6 +348,8 @@ class SessionStore(context: Context) {
         }) } })
         put("profiles", JSONArray().apply { snapshot.profiles.forEach { profile -> put(JSONObject().apply {
             put("id", profile.id); put("name", profile.name); put("colorArgb", profile.colorArgb)
+            profile.gameId?.let { put("gameId", it) }
+            profile.instanceId?.let { put("instanceId", it) }
             put("lastUrl", profile.lastUrl); put("lastTitle", profile.lastTitle)
             put("lastUserTitle", profile.lastUserTitle ?: JSONObject.NULL)
             profile.cloud?.let { put("cloud", encodeCloud(it)) }
@@ -364,12 +365,14 @@ class SessionStore(context: Context) {
         }) } })
         put("favorites", JSONArray().apply { snapshot.favorites.forEach { favorite -> put(JSONObject().apply {
             put("id", favorite.id); put("name", favorite.name); put("url", favorite.url)
+            put("group", favorite.group); put("icon", favorite.icon)
         }) } })
         put("settings", JSONObject().apply {
             put("theme", snapshot.settings.theme); put("language", snapshot.settings.language)
             put("performanceMode", snapshot.settings.performanceMode.name)
             put("localDefault", encodeQuality(snapshot.settings.localDefault))
             put("keepScreenOn", snapshot.settings.keepScreenOn); put("orientation", snapshot.settings.orientation)
+            put("smartResources", snapshot.settings.smartResources)
             put("protectTabs", snapshot.settings.protectTabs); put("thirdPartyCookies", snapshot.settings.thirdPartyCookies)
             put("customResidentCap", snapshot.settings.customResidentCap.coerceIn(1, 16))
             put("reduceBrowserEffects", snapshot.settings.reduceBrowserEffects)
@@ -412,6 +415,8 @@ class SessionStore(context: Context) {
             require(validIdentifier(id)) { "Invalid profile identifier" }
             BrowserProfile(id, it.getString("name"), it.optLong("colorArgb", 0xFF8576FF),
                 cloud = decodeCloud(it),
+                gameId = optionalString(it, "gameId")?.also { game -> require(validIdentifier(game)) },
+                instanceId = optionalString(it, "instanceId")?.also { instance -> require(validIdentifier(instance)) },
                 siteQuality = if (it.has("cloud")) emptyMap() else decodeSites(it.optJSONObject("siteQuality")),
                 lastUrl = optionalString(it, "lastUrl")?.let(UrlPolicy::normalize) ?: WOLVESVILLE_URL,
                 lastTitle = optionalString(it, "lastTitle")?.take(160) ?: "Wolvesville",
@@ -419,6 +424,9 @@ class SessionStore(context: Context) {
         } }.also { require(it.distinctBy { profile -> profile.id }.size == it.size) { "Duplicate profile identifiers" } }.toMutableList().apply {
             if (none { it.id == DEFAULT_PROFILE }) add(0, BrowserProfile())
         }
+        require(parsedProfiles.all { (it.gameId == null) == (it.instanceId == null) })
+        val instances = parsedProfiles.mapNotNull { it.instanceId }
+        require(instances.size == instances.toSet().size)
         val owners = parsedProfiles.associateBy { it.id }
         require(owners[DEFAULT_PROFILE]?.cloud == null)
         val validProfiles = owners.keys
@@ -482,7 +490,8 @@ class SessionStore(context: Context) {
         return BrowserSnapshot(tabs = parsedTabs, profiles = parsedProfiles,
             favorites = (0 until favorites.length()).mapNotNull { index -> favorites.getJSONObject(index).let {
                 val url = UrlPolicy.normalize(it.getString("url"))
-                url?.let { safeUrl -> Favorite(it.getString("id"), it.getString("name"), safeUrl) }
+                url?.let { safeUrl -> Favorite(it.getString("id"), it.getString("name"), safeUrl,
+                    it.optString("group").take(48), it.optString("icon", "🎮").take(12)) }
             } }.distinctBy { it.id },
             settings = BrowserSettings(
                 theme = settings.optString("theme", "dark").takeIf { it in setOf("dark", "light", "system") } ?: "dark",
@@ -490,6 +499,7 @@ class SessionStore(context: Context) {
                 localDefault = decodeQuality(settings.optJSONObject("localDefault")) ?: LocalQuality(),
                 performanceMode = mode, keepScreenOn = settings.optBoolean("keepScreenOn"),
                 orientation = settings.optString("orientation", "auto").takeIf { it in setOf("auto", "portrait", "landscape") } ?: "auto",
+                smartResources = settings.optBoolean("smartResources", true),
                 protectTabs = settings.optBoolean("protectTabs", true), thirdPartyCookies = settings.optBoolean("thirdPartyCookies"),
                 customResidentCap = settings.optInt("customResidentCap", 4).coerceIn(1, 16),
                 reduceBrowserEffects = settings.optBoolean("reduceBrowserEffects"),

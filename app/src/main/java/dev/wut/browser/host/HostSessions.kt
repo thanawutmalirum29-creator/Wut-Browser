@@ -25,11 +25,10 @@ internal class HostRejection(val code: String) : Exception()
  * gateway to the host key and client capability. Never look up or reuse an owner profile.
  */
 internal class HostSessions(
-    val capacity: Int,
     private val now: () -> Long,
     private val create: (profile: String, height: Int, url: String) -> HostPage,
 ) : AutoCloseable {
-    private class Tab(val page: HostPage, var seen: Long) {
+    private class Tab(val page: HostPage, var seen: Long, val owner: String) {
         val queue = Mutex()
         val capture = Mutex()
         var seq = 0L
@@ -49,17 +48,25 @@ internal class HostSessions(
         require(it in listOf(144, 240, 360, 480, 720, 1080) && task.getInt("fps") == 1)
     }
 
-    suspend fun execute(task: JSONObject): JSONObject {
+    fun describe() = JSONArray().apply {
+        tabs.values.forEach { put(it.owner.take(10) + " · " + it.page.title.take(80)) }
+    }
+
+    fun disconnect(owner: String) {
+        tabs.filterValues { it.owner == owner }.keys.toList().forEach(::remove)
+    }
+
+    suspend fun execute(task: JSONObject, owner: String = ""): JSONObject {
         val session = task.getString("session")
         require(session.matches(Regex("[0-9a-f]{64}")))
         val op = task.getString("op")
         if (stopped || ended.containsKey(session)) throw HostRejection("gone")
         val tab = tabs[session] ?: run {
             if (op != "open") throw HostRejection("gone")
-            if (tabs.size >= capacity || ended.size >= 1024) throw HostRejection("busy")
             val page = create("host-${UUID.randomUUID()}", height(task), website(task))
-            Tab(page, now()).also { tabs[session] = it }
+            Tab(page, now(), owner).also { tabs[session] = it }
         }
+        if (tab.owner != owner) throw HostRejection("gone")
         tab.seen = now()
         if (op == "close") {
             remove(session)

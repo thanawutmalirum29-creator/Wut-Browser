@@ -515,7 +515,7 @@ def validate_run(evidence, tested, root, endurance, channel):
     require(verification.get("artifacts") == actual, "Aggregate artifact identity changed")
     result["releaseChannel"] = channel
     result["baseChannel"] = recorded
-    result["cloudEndurance"] = "verified" if endurance else "not_run"
+    result["cloudEndurance"] = "verified" if endurance != "smoke" else "not_run"
     require(verification.get("source") == tested and verification.get("tree") == tree
             and verification.get("runId") == int(run['id']) and verification.get("attempt") == aggregate.attempt
             and verification.get("cloudPlay") == result["cloudPlay"]

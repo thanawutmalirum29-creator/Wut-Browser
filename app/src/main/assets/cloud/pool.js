@@ -26,9 +26,9 @@ function rankHosts(hosts, { game, mode, pool, manual, height, fps }, now = Date.
     if (pool && host.pool !== pool || mode === 'manual' && host.origin !== manual ||
         !h?.ready || !Number.isFinite(age) || age < 0 || age > 15000 || h.draining || h.serverId !== host.origin ||
         !h.games.some(g => g.id === game) || h.maxHeight < height || h.maxFps < fps ||
-        !Number.isSafeInteger(h.limit) || !(h.limit > h.playing + h.reserved)) continue
+        (!h.unbounded && (!Number.isSafeInteger(h.limit) || !(h.limit > h.playing + h.reserved)))) continue
     const m = h.machine
-    if (!(m?.freeMiB > 0 && m.cores > 0) || m.cpuPercent >= 100) continue
+    if (!(m?.freeMiB >= 0 && m.cores > 0)) continue
     const price = host.cost
     const priced = Number.isFinite(price?.hourly) && price.hourly >= 0 &&
       now >= Date.parse(price.asOf) && now - Date.parse(price.asOf) <= 900000
@@ -40,7 +40,7 @@ function rankHosts(hosts, { game, mode, pool, manual, height, fps }, now = Date.
     const bandwidth = link.length ? Math.min(...link) : null
     const network = Math.min(1, (host.rtt ?? host.ping) / 300) + Math.min(1, (host.loss ?? 0) / 10) +
       (bandwidth == null ? 0 : Math.max(0, 1 - bandwidth / (height >= 720 ? 3000 : 800)))
-    const load = (h.playing + h.reserved) / h.limit
+    const load = (h.playing + h.reserved) / (h.unbounded ? m.cores : h.limit)
     const cpu = m.cores * (1 - (m.cpuPercent ?? 50) / 100)
     const memory = Math.min(1, m.freeMiB / 4096)
     const render = (gpu?.load ?? 0) / 100 + (gpu?.encoding ?? 0) / 100 +
