@@ -1,0 +1,154 @@
+{
+  "base": "e7a59afcaba550d6e030ef28044087f086403d63",
+  "createdUtc": "2026-12-14T21:00:37.969531+00:00",
+  "files": {
+    "app/src/test/java/dev/wut/browser/data/SessionRetirementMetadataTest.kt": {
+      "sha256": "8d654d4c10fc9f0c3a486daee9b71075bfa46230759750d93394d03e96a61430",
+      "bytes": 3264
+    },
+    "core/src/main/kotlin/dev/wut/browser/core/ProfileRetirements.kt": {
+      "sha256": "472fababb4f928a27a1ab1d9c0a21ffdef53bd50210b1bdbb3ca9ce7afa1e66b",
+      "bytes": 5817
+    },
+    "core/src/test/kotlin/dev/wut/browser/core/ProfileRetirementsTest.kt": {
+      "sha256": "e0595d42b070fcebae090820f24e17932c3de1a3ad0127950090c3c151cfbbc8",
+      "bytes": 10955
+    },
+    "app/src/androidTest/java/dev/wut/browser/ProfileOperationDeviceTest.kt": {
+      "sha256": "a1c85612b6edb0b4f9ca5323b253a8221048ef1ab6421d60b970b6ec091d4b7a",
+      "bytes": 27636
+    },
+    "app/src/androidTest/java/dev/wut/browser/ProfileUpgradeDeviceTest.kt": {
+      "sha256": "c45ab4c0a0dacd7b26cc50115996a997c3bf1b88649285f2dec73ea4bf895fff",
+      "bytes": 34475
+    },
+    "app/src/androidTest/java/dev/wut/browser/SessionStoreDeviceTest.kt": {
+      "sha256": "09be2ebdc47267b6a673a6aabf0b78e3caef250b7daf69a3162e24f462529422",
+      "bytes": 33065
+    },
+    "app/src/main/java/dev/wut/browser/data/SessionStore.kt": {
+      "sha256": "8ff0cb313cb25e66dca7909d07de89353e6cef35083edddc6c765c836e1954a4",
+      "bytes": 36259
+    },
+    "app/src/main/java/dev/wut/browser/engine/BrowserEngine.kt": {
+      "sha256": "e9f91b4218477cb3018c878110dee5aee77ac8bcf2e22d7cbe3300c9bb7f53a8",
+      "bytes": 125994
+    },
+    "core/src/main/kotlin/dev/wut/browser/core/BrowserModels.kt": {
+      "sha256": "2a556ac045445620e6c32888d66629c18286d76b96bc1d832503e72e82bd83bf",
+      "bytes": 4545
+    }
+  },
+  "scope": "final product bytes unchanged from116-test ordered run; only instrumented regression now controls earlier writer deterministically",
+  "result": "compile-pass",
+  "commandExitCode": 0,
+  "deviceExecuted": false,
+  "command": "bash gradlew --offline --no-daemon :app:compileDebugAndroidTestKotlin",
+  "elapsedLog": "21s; 33 actionable tasks,1 executed,32 up-to-date",
+  "sourceUnchanged": true,
+  "log": {
+    "path": "/workspace/scratch/7b31a3e72acd/evidence/profile-retirement-recovery/final-instrumentation-compile.log",
+    "sha256": "88a03a4e7e7851bc8bda1852fa9c6be596442da658a5f3557b421a85caafbfc3"
+  },
+  "compiledClasses": {
+    "app/build/tmp/kotlin-classes/debugAndroidTest/dev/wut/browser/SessionStoreDeviceTest$aColdFirstSavePreservesAuthenticatedRetirementsWithoutAnEarlierLoad$freshStore$coldContext$1.class": {
+      "bytes": 1343,
+      "sha256": "ec7d1fb271cf466bbd53d097de13161bd350b560f7594227058d8234163ec7ec"
+    },
+    "app/build/tmp/kotlin-classes/debugAndroidTest/dev/wut/browser/SessionStoreDeviceTest$aColdFirstSavePreservesAuthenticatedRetirementsWithoutAnEarlierLoad$heldQuality$1.class": {
+      "bytes": 9253,
+      "sha256": "6258e4da6df54281be1d0823989766f37754e8a24f4390238aff0bb6a691e741"
+    },
+    "app/build/tmp/kotlin-classes/debugAndroidTest/dev/wut/browser/SessionStoreDeviceTest$malformedRetirementReferencesCannotHideBehindDiscardedTabUrls$1$isolated$1.class": {
+      "bytes": 1218,
+      "sha256": "93630db687cd999250b7cad45e56b84e996085f66820f124690d155ae8531708"
+    },
+    "app/build/tmp/kotlin-classes/debugAndroidTest/dev/wut/browser/SessionStoreDeviceTest$setup$2.class": {
+      "bytes": 1378,
+      "sha256": "83ad98aee734af3ce7f885976c2195e7b042e4b19b2a096f9f3956d7ec7a6d62"
+    },
+    "app/build/tmp/kotlin-classes/debugAndroidTest/dev/wut/browser/SessionStoreDeviceTest.class": {
+      "bytes": 52672,
+      "sha256": "74ede2622bfef16c97af4319d672bc314a406962d05bac3f880027724dec4750"
+    },
+    "app/build/tmp/kotlin-classes/debugAndroidTest/dev/wut/browser/ProfileOperationDeviceTest$Companion.class": {
+      "bytes": 1041,
+      "sha256": "d86724ae06bdfbf37f74e3a9791156c1a786df57dfc74c023d0097a8c9d5dcfa"
+    },
+    "app/build/tmp/kotlin-classes/debugAndroidTest/dev/wut/browser/ProfileOperationDeviceTest.class": {
+      "bytes": 67168,
+      "sha256": "45b0999dba2bea3741bf263736f2265464c7148884c05bc125a074c405cc76b1"
+    },
+    "app/build/tmp/kotlin-classes/debugAndroidTest/dev/wut/browser/ProfileUpgradeDeviceTest$Companion.class": {
+      "bytes": 959,
+      "sha256": "f25a70fca93ae5fe361f145b81936fb07485c72941a427438038c6bc54298803"
+    },
+    "app/build/tmp/kotlin-classes/debugAndroidTest/dev/wut/browser/ProfileUpgradeDeviceTest.class": {
+      "bytes": 75928,
+      "sha256": "606b7b8fd97bcb8319c0ac019f768dbe5150edbe75fcef24963b72494bf0858c"
+    },
+    "app/build/tmp/kotlin-classes/debug/dev/wut/browser/data/SessionStore$Companion.class": {
+      "bytes": 7479,
+      "sha256": "5fe0ede72837309158c6579fb7daeb50df78629968a77971b34defa7015c451a"
+    },
+    "app/build/tmp/kotlin-classes/debug/dev/wut/browser/data/SessionStore$StorageWorker.class": {
+      "bytes": 9250,
+      "sha256": "effcfba172c80248b326ed6fe0a9ad9d146ccd08f5ca6c24ace9a425d8e73c10"
+    },
+    "app/build/tmp/kotlin-classes/debug/dev/wut/browser/data/SessionStore.class": {
+      "bytes": 97322,
+      "sha256": "f784f969f44dd7ad544a641855e28df0fc846ba24668b8c475bb00524d62d6bb"
+    },
+    "app/build/tmp/kotlin-classes/debug/dev/wut/browser/engine/BrowserEngine$PendingPopup.class": {
+      "bytes": 4453,
+      "sha256": "029755d0094b10d4074ed089a86f36686fb504c2958abcaef54cd49a7f43f4bc"
+    },
+    "app/build/tmp/kotlin-classes/debug/dev/wut/browser/engine/BrowserEngine$RejectedMainFrame.class": {
+      "bytes": 3057,
+      "sha256": "7795b203037dfc5b96a104a7b9e09673f5c600790820aa352e719880a5605d93"
+    },
+    "app/build/tmp/kotlin-classes/debug/dev/wut/browser/engine/BrowserEngine$WhenMappings.class": {
+      "bytes": 1607,
+      "sha256": "cca81dee9d4a9e442ea5ad8f2f8411de3f7dd64d2a5420015b3c56cb4a88ff94"
+    },
+    "app/build/tmp/kotlin-classes/debug/dev/wut/browser/engine/BrowserEngine$applyNetworkConfiguration$2$1.class": {
+      "bytes": 2189,
+      "sha256": "31a4033fee653940222ef96dd6c6c4d454dec5fe2f440ca50ef0b018e148ec59"
+    },
+    "app/build/tmp/kotlin-classes/debug/dev/wut/browser/engine/BrowserEngine$chromeClient$1.class": {
+      "bytes": 16416,
+      "sha256": "d0654f34e652b56d483cdc6d75d4fb7b94ab47b29cccb557b220ff2dc74eb618"
+    },
+    "app/build/tmp/kotlin-classes/debug/dev/wut/browser/engine/BrowserEngine$client$1.class": {
+      "bytes": 23620,
+      "sha256": "76c28836df66997a7600829de6a6227a89f698b2f6a530e5c83942ff94c34f89"
+    },
+    "app/build/tmp/kotlin-classes/debug/dev/wut/browser/engine/BrowserEngine$configureServiceWorker$2.class": {
+      "bytes": 1645,
+      "sha256": "6fb67a3ff63490e3dab9a6246b4f13ede04769dd61c2200851995c4fc699ed0c"
+    },
+    "app/build/tmp/kotlin-classes/debug/dev/wut/browser/engine/BrowserEngine$reconcileRetiredProfiles$1$1$3.class": {
+      "bytes": 1602,
+      "sha256": "83b2220a7d92ce9208686ea94b1213f8fd7be620b3f1df7692014dcc28ae8735"
+    },
+    "app/build/tmp/kotlin-classes/debug/dev/wut/browser/engine/BrowserEngine$resumeProfileOperation$3$2.class": {
+      "bytes": 1631,
+      "sha256": "34d8f35aaf5f650eeb33e5f54ae093963d39265458b7f1f1bdb7881f8466bf0c"
+    },
+    "app/build/tmp/kotlin-classes/debug/dev/wut/browser/engine/BrowserEngine.class": {
+      "bytes": 212617,
+      "sha256": "f7ac9130671d3c4c699b9d7935cc19a5ae525fdd3757929a2d2d181e1aecc365"
+    }
+  },
+  "fullJVM": {
+    "receipt": "final-ordered-jvm-compile-receipt.json",
+    "totals": {
+      "tests": 116,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "allNonInstrumentationInputsUnchanged": true,
+    "subsequentChangeOnly": "SessionStoreDeviceTest deterministic in-flight encoder ordering control"
+  }
+}

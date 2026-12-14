@@ -1,0 +1,46 @@
+{
+  "status": "source-audit-and-local-JVM-compile-pass_fresh-device-proof-pending",
+  "base": "e7a59afcaba550d6e030ef28044087f086403d63",
+  "originalFailure": {
+    "run": 49383688332,
+    "job": 151993236276,
+    "artifact": 16806157843,
+    "archiveSha256": "51ce58d87ca6bdeaa316fc8980e68ff1e2f2fbc3e00f17fe25fb7b6c14bc650f",
+    "assertion": "Retired native profile is absent",
+    "observed": "Fresh preflight saw no pending app operation but the exact retired native name remained. Package upgrade was not reached.",
+    "inference": "Native and app persistence can disagree after process loss; the original artifact does not directly observe native preference flushing."
+  },
+  "design": [
+    "Schema3 keeps a permanent authenticated exact-ID retirement set separate from pending UI operations.",
+    "Schema1/2 migration promotes only surviving explicit DELETE operations or authenticated legacy deletion records, atomically with removed references before native access.",
+    "Startup reconciles only those recorded IDs through names/delete, before creating Views; no get/create or unknown-name pruning.",
+    "Live native absence and nativeComplete DELETE never erase the retirement set. Completed CLEAR remains metadata-only and is never repeated.",
+    "Every accepted/coalesced snapshot preserves the owned monotonic retirement set; the first write authenticates existing disk state even without a prior load.",
+    "Complete prior encoder invariants precede ledger mutation; rejected saves are reported in serialized write order.",
+    "Schema3 raw references and array types fail closed before optional URL normalization can discard them."
+  ],
+  "writerAudit": {
+    "productionConstructors": [
+      "core/src/main/kotlin/dev/wut/browser/core/BrowserModels.kt:BrowserSnapshot",
+      "app/src/main/java/dev/wut/browser/data/SessionStore.kt:decodeSnapshot and blocked fallback/default",
+      "app/src/main/java/dev/wut/browser/engine/BrowserEngine.kt:persistNow"
+    ],
+    "writePaths": [
+      "SessionStore.save",
+      "SessionStore.setPendingProfileDeletions",
+      "SessionStore.readSnapshot migration"
+    ],
+    "identityGuards": [
+      "BrowserEngine.reserveProfile",
+      "BrowserEngine.canUseProfile (reopen/assign/create paths)",
+      "BrowserEngine.createView"
+    ],
+    "additionalSnapshotImportExportPathsFound": false
+  },
+  "scopeLimits": [
+    "Previously completed deletions whose exact authorization was already discarded by an older version cannot be reconstructed safely; unknown native profiles remain untouched.",
+    "The fault regression models provider live/durable disagreement; it does not prove Android native disk-flush timing.",
+    "New real Keystore first-write/corruption/history and unchanged profile-upgrade assertions require fresh exact-source device CI.",
+    "No timeout, process-stop timing, signing policy, network fixture or workflow gate changes."
+  ]
+}

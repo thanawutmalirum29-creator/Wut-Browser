@@ -1,0 +1,64 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.13/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:processResources NO-SOURCE
+> Task :core:processTestResources NO-SOURCE
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugBuildConfig
+> Task :app:checkDebugAarMetadata
+> Task :app:processDebugNavigationResources
+> Task :app:compileDebugNavigationResources
+> Task :app:generateDebugResValues
+> Task :app:mapDebugSourceSetPaths
+> Task :app:generateDebugResources
+> Task :app:mergeDebugResources
+> Task :app:packageDebugResources
+> Task :app:parseDebugLocalResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:processDebugManifestForPackage
+> Task :app:processDebugResources
+> Task :app:javaPreCompileDebug
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest
+> Task :core:compileKotlin
+> Task :core:compileJava NO-SOURCE
+> Task :core:classes UP-TO-DATE
+> Task :core:jar
+> Task :core:compileTestKotlin
+> Task :core:compileTestJava NO-SOURCE
+> Task :core:testClasses UP-TO-DATE
+> Task :core:test
+
+> Task :app:compileDebugKotlin FAILED
+e: file:///workspace/scratch/7b31a3e72acd/Wut-Browser-profile-retirement/app/src/main/java/dev/wut/browser/engine/BrowserEngine.kt:1034:14 Unresolved reference 'ProfileRetirements'.
+e: file:///workspace/scratch/7b31a3e72acd/Wut-Browser-profile-retirement/app/src/main/java/dev/wut/browser/engine/BrowserEngine.kt:1045:21 Unresolved reference 'ProfileRetirements'.
+e: file:///workspace/scratch/7b31a3e72acd/Wut-Browser-profile-retirement/app/src/main/java/dev/wut/browser/engine/BrowserEngine.kt:1058:13 Cannot infer type for type parameter 'R'. Specify it explicitly.
+e: file:///workspace/scratch/7b31a3e72acd/Wut-Browser-profile-retirement/app/src/main/java/dev/wut/browser/engine/BrowserEngine.kt:1061:17 Unresolved reference 'ProfileRetirements'.
+e: file:///workspace/scratch/7b31a3e72acd/Wut-Browser-profile-retirement/app/src/main/java/dev/wut/browser/engine/BrowserEngine.kt:1062:15 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///workspace/scratch/7b31a3e72acd/Wut-Browser-profile-retirement/app/src/main/java/dev/wut/browser/engine/BrowserEngine.kt:1090:14 Unresolved reference 'ProfileRetirements'.
+e: file:///workspace/scratch/7b31a3e72acd/Wut-Browser-profile-retirement/app/src/main/java/dev/wut/browser/engine/BrowserEngine.kt:1105:13 Cannot infer type for type parameter 'R'. Specify it explicitly.
+e: file:///workspace/scratch/7b31a3e72acd/Wut-Browser-profile-retirement/app/src/main/java/dev/wut/browser/engine/BrowserEngine.kt:1107:17 Unresolved reference 'ProfileRetirements'.
+e: file:///workspace/scratch/7b31a3e72acd/Wut-Browser-profile-retirement/app/src/main/java/dev/wut/browser/engine/BrowserEngine.kt:1110:18 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///workspace/scratch/7b31a3e72acd/Wut-Browser-profile-retirement/app/src/main/java/dev/wut/browser/engine/BrowserEngine.kt:1110:28 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///workspace/scratch/7b31a3e72acd/Wut-Browser-profile-retirement/app/src/main/java/dev/wut/browser/engine/BrowserEngine.kt:1111:18 Cannot infer type for type parameter 'T'. Specify it explicitly.
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:compileDebugKotlin'.
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+   > Compilation error. See log for more details
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 36s
+23 actionable tasks: 23 executed

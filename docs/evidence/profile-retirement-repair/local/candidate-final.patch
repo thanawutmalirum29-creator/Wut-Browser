@@ -1,0 +1,950 @@
+diff --git a/app/src/androidTest/java/dev/wut/browser/ProfileOperationDeviceTest.kt b/app/src/androidTest/java/dev/wut/browser/ProfileOperationDeviceTest.kt
+index 23fcb74..0141ac8 100644
+--- a/app/src/androidTest/java/dev/wut/browser/ProfileOperationDeviceTest.kt
++++ b/app/src/androidTest/java/dev/wut/browser/ProfileOperationDeviceTest.kt
+@@ -202,6 +202,8 @@ class ProfileOperationDeviceTest {
+         assertFalse("A loaded-profile rejection does not claim native completion", operation.nativeComplete)
+         assertTrue(operation.token.isNotBlank())
+         assertEquals(setOf(firstA), operation.affectedTabIds.toSet())
++        assertTrue("The exact deletion remains authorized beyond its pending UI entry", profileA in durable.retiredProfileIds)
++        assertFalse("An unrelated native profile is never inferred as deleted", unregistered in durable.retiredProfileIds)
+         assertFalse(durable.tabs.any { it.profileId == profileA })
+         assertFalse(durable.profiles.any { it.id == profileA })
+         assertNull("The retired tab's saved navigation history is removed", SessionStore(context).readWebViewState(firstA))
+@@ -294,7 +296,11 @@ class ProfileOperationDeviceTest {
+             updateAAD(file.name.toByteArray(Charsets.UTF_8))
+         }
+         val snapshot = JSONObject(cipher.doFinal(bytes, 13, bytes.size - 13).toString(Charsets.UTF_8))
+-        check(snapshot.getInt("schema") == 2)
++        check(snapshot.getInt("schema") == 3)
++        val retired = snapshot.getJSONArray("retiredProfileIds")
++        check((0 until retired.length()).none { retired.getString(it) == profileId }) {
++            "A clear completion must not retire its retained profile"
++        }
+         val operations = snapshot.getJSONArray("profileOperations")
+         val absent = (0 until operations.length()).none { operations.getJSONObject(it).getString("profileId") == profileId }
+         val digest = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { (it.toInt() and 0xff).toString(16).padStart(2, '0') }
+diff --git a/app/src/androidTest/java/dev/wut/browser/ProfileUpgradeDeviceTest.kt b/app/src/androidTest/java/dev/wut/browser/ProfileUpgradeDeviceTest.kt
+index 885f51e..6773fca 100644
+--- a/app/src/androidTest/java/dev/wut/browser/ProfileUpgradeDeviceTest.kt
++++ b/app/src/androidTest/java/dev/wut/browser/ProfileUpgradeDeviceTest.kt
+@@ -194,6 +194,8 @@ class ProfileUpgradeDeviceTest {
+             evidence.put("fullscreenMode", saved.settings.fullscreenMode.name)
+             assertPreservedOriginalMetadata(saved, state)
+             assertEquals(retirement.token, saved.profileOperations.single { it.profileId == retiredProfile }.token)
++            assertTrue("Deletion authority is durable with the original intent", retiredProfile in saved.retiredProfileIds)
++            assertFalse("An unknown native profile is never retirement authority", unknownId in saved.retiredProfileIds)
+             assertEquals(7, saved.tabs.count { it.profileId in ids })
+             objects(rows).forEach { assertSavedProfile(saved, it) }
+             scenario.moveToState(Lifecycle.State.DESTROYED)
+@@ -238,6 +240,8 @@ class ProfileUpgradeDeviceTest {
+         assertFalse(expectedIds.contains(DEFAULT_PROFILE))
+         val before = store.load()
+         assertTrue("Saved profile mapping remains readable", store.snapshotReadable)
++        assertTrue("Exact retirement survives process stop independently of pending UI operations",
++            state.getJSONObject("retirement").getString("profileId") in before.retiredProfileIds)
+         assertEquals("Remembered full-screen choice survives process restart and APK update",
+             state.getString("expectedFullscreenMode"), before.settings.fullscreenMode.name)
+         evidence.put("fullscreenMode", before.settings.fullscreenMode.name)
+@@ -312,6 +316,10 @@ class ProfileUpgradeDeviceTest {
+             assertEquals(7, after.tabs.count { it.profileId in expectedIds })
+             objects(rows).forEach { assertSavedProfile(after, it) }
+             assertTrue("Retirement completion was durably checkpointed", after.profileOperations.none { it.profileId == retired })
++            assertTrue("Completed retirement remains durable across later process loss", retired in after.retiredProfileIds)
++            assertFalse("Unknown native profiles never enter the retirement record", unknownId in after.retiredProfileIds)
++            assertTrue("Retained profiles never enter the retirement record", expectedIds.none { it in after.retiredProfileIds })
++            evidence.getJSONObject("retirement").put("permanentExactIdRetained", true)
+             scenario.moveToState(Lifecycle.State.DESTROYED)
+             evidence.put("activityDestroyedAtElapsedMs", SystemClock.elapsedRealtime())
+         }
+diff --git a/app/src/androidTest/java/dev/wut/browser/SessionStoreDeviceTest.kt b/app/src/androidTest/java/dev/wut/browser/SessionStoreDeviceTest.kt
+index f42155c..dc486a7 100644
+--- a/app/src/androidTest/java/dev/wut/browser/SessionStoreDeviceTest.kt
++++ b/app/src/androidTest/java/dev/wut/browser/SessionStoreDeviceTest.kt
+@@ -10,6 +10,8 @@ import dev.wut.browser.data.SessionStore
+ import java.io.File
+ import java.security.KeyStore
+ import java.util.UUID
++import java.util.concurrent.CountDownLatch
++import java.util.concurrent.TimeUnit
+ import javax.crypto.Cipher
+ import javax.crypto.SecretKey
+ import javax.crypto.spec.GCMParameterSpec
+@@ -99,6 +101,105 @@ class SessionStoreDeviceTest {
+         assertArrayEquals(corrupt, sessionFile().readBytes())
+     }
+ 
++    @Test fun aColdFirstSavePreservesAuthenticatedRetirementsWithoutAnEarlierLoad() {
++        val retired = "previously-retired-profile"
++        val seed = SessionStore(context)
++        seed.save(BrowserSnapshot(retiredProfileIds = setOf(retired)))
++        assertTrue("The owned fixture has an authenticated retirement", seed.awaitIdle())
++        val original = sessionFile().readBytes()
++
++        fun freshStore(name: String): Pair<SessionStore, File> {
++            val root = File(directory, name).apply { mkdirs() }
++            val file = File(root, "browser-session/session.bin")
++            file.parentFile!!.mkdirs()
++            file.writeBytes(original)
++            val coldContext = object : ContextWrapper(context) {
++                override fun getNoBackupFilesDir(): File = root
++            }
++            // This unique path has never been passed to SessionStore; no private worker reset.
++            return SessionStore(coldContext) to file
++        }
++
++        val (cold, _) = freshStore("first-save")
++        cold.save(BrowserSnapshot(settings = BrowserSettings(language = "th")))
++        assertTrue("A first save merges existing authenticated authority", cold.awaitIdle())
++        assertEquals(setOf(retired), cold.load().retiredProfileIds)
++        assertEquals("th", cold.load().settings.language)
++
++        val encoderEntered = CountDownLatch(1)
++        val encoderRelease = CountDownLatch(1)
++        val qualities = mapOf("https://example.com" to LocalQuality())
++        val heldQuality = object : Map<String, LocalQuality> by qualities {
++            override val entries: Set<Map.Entry<String, LocalQuality>> get() {
++                encoderEntered.countDown()
++                check(encoderRelease.await(5, TimeUnit.SECONDS)) { "The test did not release its owned encoder" }
++                return qualities.entries
++            }
++        }
++        try {
++            cold.save(BrowserSnapshot(profiles = listOf(BrowserProfile(),
++                BrowserProfile("pending-profile", siteQuality = heldQuality))))
++            assertTrue("The earlier real encoder is in flight", encoderEntered.await(5, TimeUnit.SECONDS))
++            cold.save(BrowserSnapshot(profileOperations = listOf(ProfileOperation(
++                "must-not-be-authorized", "Malformed", ProfileOperationKind.DELETE, token = "invalid token"))))
++        } finally { encoderRelease.countDown() }
++        assertFalse("An earlier queued success cannot erase a later rejected write", cold.awaitIdle())
++        cold.save(BrowserSnapshot(settings = BrowserSettings(language = "th")))
++        assertTrue("A later valid write can recover in queue order", cold.awaitIdle())
++        assertEquals("Rejected metadata cannot authorize a later deletion", setOf(retired), cold.load().retiredProfileIds)
++
++        val (conflict, conflictFile) = freshStore("first-conflict")
++        conflict.save(BrowserSnapshot(profiles = listOf(BrowserProfile(), BrowserProfile(retired))))
++        assertFalse("A first save cannot restore a retired profile", conflict.awaitIdle())
++        assertArrayEquals("Rejected reuse preserves the exact previous ciphertext", original, conflictFile.readBytes())
++
++        val (corrupt, corruptFile) = freshStore("first-corrupt")
++        val invalid = original.copyOf().apply { this[lastIndex] = (this[lastIndex].toInt() xor 1).toByte() }
++        corruptFile.writeBytes(invalid)
++        corrupt.save(BrowserSnapshot())
++        assertFalse("A first save must authenticate the previous snapshot", corrupt.awaitIdle())
++        assertFalse(corrupt.snapshotReadable)
++        assertArrayEquals("Unreadable retirement authority is never overwritten", invalid, corruptFile.readBytes())
++    }
++
++    @Test fun malformedRetirementReferencesCannotHideBehindDiscardedTabUrls() {
++        initializedWireStore()
++        val template = readAuthenticatedSnapshot().toString()
++        val retired = "retired-exact-profile"
++        val sibling = "untouched-sibling-profile"
++        val cases = listOf("retired-reference", "borrowed-history", "invalid-profile-array", "invalid-tab-array")
++        cases.forEach { name ->
++            val wire = JSONObject(template).put("retiredProfileIds", JSONArray().put(retired))
++                .put("profiles", JSONArray().put(JSONObject().put("id", DEFAULT_PROFILE).put("name", "Default"))
++                    .put(JSONObject().put("id", sibling).put("name", "Sibling")))
++                .put("tabs", JSONArray().put(JSONObject().put("id", "owned-history")
++                    .put("profileId", if (name == "retired-reference") retired else sibling)
++                    .put("url", "javascript:discard_this_url")))
++            if (name == "borrowed-history") wire.put("profileOperations", JSONArray().put(JSONObject()
++                .put("profileId", retired).put("profileName", "Retired").put("token", "exact-delete-token")
++                .put("kind", "DELETE").put("status", "PENDING_RESTART").put("nativeComplete", false)
++                .put("affectedTabIds", JSONArray().put("owned-history"))))
++            if (name == "invalid-profile-array") wire.put("profiles", "invalid")
++            if (name == "invalid-tab-array") wire.put("tabs", "invalid")
++            writeAuthenticatedSchemaFixture(wire)
++            val original = sessionFile().readBytes()
++            val root = File(directory, name).apply { mkdirs() }
++            val file = File(root, "browser-session/session.bin")
++            file.parentFile!!.mkdirs()
++            file.writeBytes(original)
++            val isolated = object : ContextWrapper(context) {
++                override fun getNoBackupFilesDir(): File = root
++            }
++            val store = SessionStore(isolated)
++            assertTrue("$name cannot expose a normalized replacement snapshot", store.load().tabs.isEmpty())
++            assertFalse("$name blocks native recovery before an engine can use it", store.snapshotReadable)
++            assertArrayEquals("$name preserves the exact authenticated source", original, file.readBytes())
++            store.save(BrowserSnapshot())
++            assertFalse("$name cannot be silently overwritten", store.awaitIdle())
++            assertArrayEquals(original, file.readBytes())
++        }
++    }
++
+     @Test fun corruptCiphertextIsPreservedAndCannotBeSilentlyOverwritten() {
+         val original = SessionStore(context)
+         original.save(BrowserSnapshot(tabs = listOf(BrowserTab(id = "old-tab", url = TEST_URL))))
+@@ -116,7 +217,7 @@ class SessionStoreDeviceTest {
+         assertArrayEquals("Corrupted ciphertext must be retained for diagnosis; do not silently erase the previous session", corrupt, file.readBytes())
+     }
+ 
+-    @Test fun schemaTwoLabelsRetainedLocationAndExactOperationRoundTrip() {
++    @Test fun schemaThreeLabelsRetainedLocationAndExactOperationRoundTrip() {
+         val store = SessionStore(context)
+         val tab = BrowserTab(id = "labelled-tab", url = "$TEST_URL?current=one", title = "Website title",
+             profileId = "labelled-profile", userTitle = "My independent tab", lastSelectedAt = 1234L)
+@@ -128,10 +229,11 @@ class SessionStoreDeviceTest {
+         val expected = BrowserSnapshot(tabs = listOf(tab), profiles = listOf(BrowserProfile(), profile),
+             selectedTabId = tab.id, profileOperations = listOf(operation))
+         store.save(expected)
+-        assertTrue("Schema two metadata reached an encrypted durable checkpoint", store.awaitIdle())
++        assertTrue("Schema three metadata reached an encrypted durable checkpoint", store.awaitIdle())
+ 
+         val wire = readAuthenticatedSnapshot()
+-        assertEquals(2, wire.getInt("schema"))
++        assertEquals(3, wire.getInt("schema"))
++        assertEquals("A completed clear never creates deletion authority", 0, wire.getJSONArray("retiredProfileIds").length())
+         assertEquals(tab.userTitle, wire.getJSONArray("tabs").getJSONObject(0).getString("userTitle"))
+         val retained = wire.getJSONArray("profiles").getJSONObject(1)
+         assertEquals(profile.lastUrl, retained.getString("lastUrl"))
+@@ -145,7 +247,7 @@ class SessionStoreDeviceTest {
+         assertEquals("FINALIZING", pending.getString("status"))
+         assertTrue(pending.getBoolean("nativeComplete"))
+         assertEquals(listOf(tab.id), stringValues(pending.getJSONArray("affectedTabIds")))
+-        assertEquals("Production decoding preserves the complete schema two snapshot", expected, SessionStore(context).load())
++        assertEquals("Production decoding preserves the complete schema three snapshot", expected, SessionStore(context).load())
+         assertFalse("The user label is not plaintext on disk",
+             sessionFile().readBytes().toString(Charsets.UTF_8).contains(requireNotNull(tab.userTitle)))
+     }
+@@ -360,7 +462,8 @@ class SessionStoreDeviceTest {
+         .put("settings", JSONObject().put("language", "th"))
+ 
+     private fun assertRetirementWire(wire: JSONObject, token: String, affectedTabIds: Set<String>) {
+-        assertEquals(2, wire.getInt("schema"))
++        assertEquals(3, wire.getInt("schema"))
++        assertEquals(setOf("legacy-retired-profile"), stringValues(wire.getJSONArray("retiredProfileIds")).toSet())
+         assertEquals("legacy-kept-tab", wire.getString("selected"))
+         val tabs = wire.getJSONArray("tabs")
+         assertEquals(1, tabs.length())
+diff --git a/app/src/main/java/dev/wut/browser/data/SessionStore.kt b/app/src/main/java/dev/wut/browser/data/SessionStore.kt
+index 64c9e63..d90d8f3 100644
+--- a/app/src/main/java/dev/wut/browser/data/SessionStore.kt
++++ b/app/src/main/java/dev/wut/browser/data/SessionStore.kt
+@@ -49,11 +49,29 @@ class SessionStore(context: Context) {
+     }
+ 
+     fun save(snapshot: BrowserSnapshot) {
+-        val owned = snapshot.copy(tabs = snapshot.tabs.toList(), profiles = snapshot.profiles.toList(),
+-            favorites = snapshot.favorites.toList(), profileOperations = snapshot.profileOperations.map { it.copy(affectedTabIds = it.affectedTabIds.toList()) })
++        val owned = try {
++            worker.retirements.capture(snapshot.copy(tabs = snapshot.tabs.toList(), profiles = snapshot.profiles.toList(),
++                favorites = snapshot.favorites.toList(), profileOperations = snapshot.profileOperations.map { it.copy(affectedTabIds = it.affectedTabIds.toList()) },
++                retiredProfileIds = snapshot.retiredProfileIds.toSet()))
++        } catch (_: Exception) {
++            worker.write("session") {
++                worker.failedWrites.add("session")
++                reportError("Session conflicts with a recorded profile retirement. Previous saved data has been preserved.")
++            }
++            return
++        }
+         worker.write("session") {
+             if (worker.writesBlocked) return@write
+-            try { writeEncrypted(File(directory, "session.bin"), encodeSnapshot(owned).toString().toByteArray()); worker.failedWrites.remove("session") }
++            // A caller may save before loading. Authenticate existing retirement authority on
++            // this serialized worker once before any metadata replacement can reach disk.
++            if (!worker.retirementsLoaded) readSnapshot()
++            if (worker.writesBlocked) return@write
++            try {
++                // A later accepted deletion may have arrived while this snapshot was queued.
++                val retained = worker.retirements.capture(owned)
++                writeEncrypted(File(directory, "session.bin"), encodeSnapshot(retained).toString().toByteArray())
++                worker.failedWrites.remove("session")
++            }
+             catch (_: Exception) { worker.failedWrites.add("session"); reportError("Session could not be saved securely. Previous saved data has been preserved.") }
+         }
+     }
+@@ -121,7 +139,7 @@ class SessionStore(context: Context) {
+                 val retired = operations.filter { it.kind == ProfileOperationKind.DELETE }.map { it.profileId }.toSet()
+                 val saved = current.copy(tabs = current.tabs.filter { it.profileId !in retired },
+                     profiles = current.profiles.filter { it.id !in retired }, profileOperations = operations)
+-                writeEncrypted(File(directory, "session.bin"), encodeSnapshot(saved).toString().toByteArray())
++                writeEncrypted(File(directory, "session.bin"), encodeSnapshot(worker.retirements.capture(saved)).toString().toByteArray())
+                 worker.failedWrites.remove("session")
+             } catch (_: Exception) { worker.failedWrites.add("session"); reportError("Profile cleanup could not be saved securely.") }
+         }
+@@ -157,32 +175,11 @@ class SessionStore(context: Context) {
+             val legacyFile = File(directory, "profile-deletions.bin")
+             val hasLegacy = exists(legacyFile)
+             val legacy = if (hasLegacy) readLegacyPendingDeletions(legacyFile) else emptySet()
+-            val operations = saved.profileOperations.toMutableList()
+-            legacy.forEach { id ->
+-                val existing = operations.firstOrNull { it.profileId == id }
+-                require(existing == null || existing.kind == ProfileOperationKind.DELETE) { "Conflicting profile operations" }
+-                if (existing == null) operations.add(ProfileOperation(id,
+-                    saved.profiles.firstOrNull { it.id == id }?.name ?: id, ProfileOperationKind.DELETE))
+-            }
+-            operations.indices.forEach { index ->
+-                val operation = operations[index]
+-                require(saved.tabs.none { it.id in operation.affectedTabIds && it.profileId != operation.profileId }) {
+-                    "Cleanup history identifier belongs to another profile"
+-                }
+-                operations[index] = operation.copy(affectedTabIds = (operation.affectedTabIds +
+-                    saved.tabs.filter { it.profileId == operation.profileId }.map { it.id }).distinct())
+-            }
+-            val retired = operations.filter { it.kind == ProfileOperationKind.DELETE }.map { it.profileId }.toSet()
+-            val remainingTabs = saved.tabs.filter { it.profileId !in retired }
+-            val migrated = saved.copy(tabs = remainingTabs, profiles = saved.profiles.filter { it.id !in retired },
+-                selectedTabId = saved.selectedTabId?.takeIf { id -> remainingTabs.any { it.id == id } }
+-                    ?: remainingTabs.firstOrNull()?.id, profileOperations = operations)
+-            val normalizedRetirements = remainingTabs != saved.tabs || migrated.profiles != saved.profiles ||
+-                migrated.selectedTabId != saved.selectedTabId || operations != saved.profileOperations
+-            if (hasLegacy || (json != null && json.getInt("schema") == 1) || normalizedRetirements) {
++            val migrated = ProfileRetirements.migrate(saved, legacy)
++            if (hasLegacy || (json != null && json.getInt("schema") < 3) || migrated != saved) {
+                 check(!worker.writesBlocked) { "Session writes are blocked" }
+-                // The old queue remains authoritative until its intent AND the removed references
+-                // are in one durable snapshot. No native profile API is called by this migration.
++                // Intent, removed references and permanent exact-ID retirement must be durable
++                // together before the engine can call any native profile API.
+                 writeEncrypted(file, encodeSnapshot(migrated).toString().toByteArray())
+                 worker.failedWrites.remove("session")
+                 if (hasLegacy) {
+@@ -190,6 +187,8 @@ class SessionStore(context: Context) {
+                     check(!exists(legacyFile)) { "Legacy cleanup journal could not be retired" }
+                 }
+             }
++            worker.retirements.restored(migrated.retiredProfileIds)
++            worker.retirementsLoaded = true
+             migrated
+         }
+         catch (_: Exception) {
+@@ -329,18 +328,9 @@ class SessionStore(context: Context) {
+     }
+ 
+     private fun encodeSnapshot(snapshot: BrowserSnapshot): JSONObject = JSONObject().apply {
+-        require(snapshot.profileOperations.distinctBy { it.profileId }.size == snapshot.profileOperations.size)
+-        require(snapshot.profileOperations.distinctBy { it.token }.size == snapshot.profileOperations.size)
+-        require(snapshot.tabs.distinctBy { it.id }.size == snapshot.tabs.size && snapshot.profiles.distinctBy { it.id }.size == snapshot.profiles.size)
+-        snapshot.profileOperations.forEach {
+-            require(validIdentifier(it.profileId) && validIdentifier(it.token))
+-            require(it.kind != ProfileOperationKind.DELETE || it.profileId != DEFAULT_PROFILE)
+-            require(it.affectedTabIds.all(::validIdentifier))
+-            require(snapshot.tabs.none { tab -> tab.id in it.affectedTabIds && tab.profileId != it.profileId }) { "Cleanup references another profile's history" }
+-        }
+-        val retired = snapshot.profileOperations.filter { it.kind == ProfileOperationKind.DELETE }.map { it.profileId }.toSet()
+-        require(snapshot.profiles.none { it.id in retired } && snapshot.tabs.none { it.profileId in retired }) { "Retired profile still has active references" }
+-        put("schema", 2)
++        put("schema", 3)
++        // Shared with pre-queue capture: malformed operations must never become authority.
++        put("retiredProfileIds", encodeRetiredProfileIds(snapshot))
+         put("selected", snapshot.selectedTabId)
+         put("tabs", JSONArray().apply { snapshot.tabs.forEach { tab -> put(JSONObject().apply {
+             put("id", tab.id); put("url", tab.url); put("title", tab.title); put("profileId", tab.profileId)
+@@ -394,9 +384,9 @@ class SessionStore(context: Context) {
+ 
+     private fun decodeSnapshot(json: JSONObject): BrowserSnapshot {
+         val schema = json.getInt("schema")
+-        require(schema in 1..2) { "Unknown session schema" }
+-        val tabs = json.optJSONArray("tabs") ?: JSONArray()
+-        val profiles = json.optJSONArray("profiles") ?: JSONArray()
++        require(schema in 1..3) { "Unknown session schema" }
++        val tabs = if (schema >= 3) json.getJSONArray("tabs") else json.optJSONArray("tabs") ?: JSONArray()
++        val profiles = if (schema >= 3) json.getJSONArray("profiles") else json.optJSONArray("profiles") ?: JSONArray()
+         val favorites = json.optJSONArray("favorites") ?: JSONArray()
+         val operations = if (schema >= 2) json.getJSONArray("profileOperations") else JSONArray()
+         val parsedOperations = (0 until operations.length()).map { index -> operations.getJSONObject(index).let {
+@@ -416,6 +406,7 @@ class SessionStore(context: Context) {
+         } }
+         require(parsedOperations.distinctBy { it.profileId }.size == parsedOperations.size) { "Conflicting profile operations" }
+         require(parsedOperations.distinctBy { it.token }.size == parsedOperations.size) { "Conflicting operation tokens" }
++        val retired = decodeRetiredProfileIds(json, schema, parsedOperations)
+         val parsedProfiles = (0 until profiles.length()).map { index -> profiles.getJSONObject(index).let {
+             val id = it.getString("id")
+             require(validIdentifier(id)) { "Invalid profile identifier" }
+@@ -447,6 +438,12 @@ class SessionStore(context: Context) {
+             if (target != null) require(profile != DEFAULT_PROFILE && opener == null)
+             require(owners[profile]?.cloud?.id == target?.id) { "Mismatched cloud profile" }
+             require(validIdentifier(id) && validIdentifier(profile) && (opener == null || validIdentifier(opener))) { "Invalid tab/profile identifier" }
++            // An invalid URL may be discarded below, but it cannot hide a conflicting raw
++            // profile/history reference and thereby authorize native or history deletion.
++            require(profile !in retired) { "Retired profile still has active references" }
++            require(parsedOperations.none { it.profileId != profile && id in it.affectedTabIds }) {
++                "Cleanup history identifier belongs to another profile"
++            }
+             // Preserve an explicit missing profile reference for a truthful blocked tab. Dropping
+             // the last such tab would silently turn restoration into a fresh-session bootstrap.
+             if (!UrlPolicy.isAllowedNavigation(url) && !(url == "about:blank" && opener != null)) null
+@@ -493,7 +490,7 @@ class SessionStore(context: Context) {
+                 proxyPort = savedPort ?: 0,
+             )
+         }
+-        return BrowserSnapshot(tabs = parsedTabs, profiles = parsedProfiles,
++        val snapshot = BrowserSnapshot(tabs = parsedTabs, profiles = parsedProfiles,
+             favorites = (0 until favorites.length()).mapNotNull { index -> favorites.getJSONObject(index).let {
+                 val url = UrlPolicy.normalize(it.getString("url"))
+                 url?.let { safeUrl -> Favorite(it.getString("id"), it.getString("name"), safeUrl,
+@@ -514,7 +511,9 @@ class SessionStore(context: Context) {
+                     ?: FullscreenMode.ASK,
+                 network = network),
+             selectedTabId = json.optString("selected").takeIf { selected -> parsedTabs.any { it.id == selected } }
+-                ?: parsedTabs.firstOrNull()?.id, profileOperations = parsedOperations)
++                ?: parsedTabs.firstOrNull()?.id, profileOperations = parsedOperations, retiredProfileIds = retired)
++        if (schema >= 3) ProfileRetirements.recordedIds(snapshot)
++        return snapshot
+     }
+ 
+     private fun optionalString(json: JSONObject, key: String): String? {
+@@ -524,6 +523,8 @@ class SessionStore(context: Context) {
+ 
+     /** One serialized queue per app storage directory, without retaining an Activity/Context. */
+     private class StorageWorker {
++        val retirements = ProfileRetirementLedger()
++        var retirementsLoaded = false // Accessed only on this worker's serialized queue.
+         @Volatile var storageError: String? = null
+         @Volatile var writesBlocked = false
+         val failedWrites: MutableSet<String> = ConcurrentHashMap.newKeySet()
+@@ -565,6 +566,28 @@ class SessionStore(context: Context) {
+         }
+     }
+     companion object {
++        internal fun encodeRetiredProfileIds(snapshot: BrowserSnapshot): JSONArray =
++            JSONArray(ProfileRetirements.recordedIds(snapshot).sorted())
++
++        internal fun decodeRetiredProfileIds(json: JSONObject, schema: Int, operations: List<ProfileOperation>): Set<String> {
++            require(schema in 1..3) { "Unknown session schema" }
++            if (schema < 3) {
++                require(!json.has("retiredProfileIds")) { "Retirement metadata requires its declared schema" }
++                return emptySet()
++            }
++            val values = json.getJSONArray("retiredProfileIds")
++            val ids = (0 until values.length()).map { index ->
++                values.get(index) as? String ?: error("Invalid retired profile identifier")
++            }
++            require(ids.size == ids.toSet().size) { "Repeated retired profile identifier" }
++            val retired = ids.toSet()
++            ProfileRetirements.validateIds(retired)
++            require(operations.filter { it.kind == ProfileOperationKind.DELETE }.all { it.profileId in retired }) {
++                "Deletion intent lost its permanent retirement"
++            }
++            return retired
++        }
++
+         private const val KEY_ALIAS = "wut-browser-session-v1"
+         private const val MAX_BYTES = 8 * 1024 * 1024
+         private val workers = mutableMapOf<String, StorageWorker>()
+diff --git a/app/src/main/java/dev/wut/browser/engine/BrowserEngine.kt b/app/src/main/java/dev/wut/browser/engine/BrowserEngine.kt
+index a47afe4..f1244e2 100644
+--- a/app/src/main/java/dev/wut/browser/engine/BrowserEngine.kt
++++ b/app/src/main/java/dev/wut/browser/engine/BrowserEngine.kt
+@@ -69,6 +69,7 @@ import dev.wut.browser.core.PressureLevel
+ import dev.wut.browser.core.ProfileOperation
+ import dev.wut.browser.core.ProfileOperationKind
+ import dev.wut.browser.core.ProfileOperationStatus
++import dev.wut.browser.core.ProfileRetirements
+ import dev.wut.browser.core.RendererEvent
+ import dev.wut.browser.core.ResourcePolicy
+ import dev.wut.browser.core.LocalPreset
+@@ -179,6 +180,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
+                                     val openerUrl: String? = openerView.url)
+     private val pendingPopups = mutableMapOf<String, PendingPopup>()
+     private val operationJournal = linkedMapOf<String, ProfileOperation>()
++    private val retiredProfileIds = linkedSetOf<String>()
+     private val operationSubscriptions = mutableMapOf<String, () -> Unit>()
+     private val operationCallbacks = mutableMapOf<String, (Boolean) -> Unit>()
+     private val operationTimeouts = mutableMapOf<String, Runnable>()
+@@ -259,6 +261,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
+                         return@loadAsync
+                     }
+                     settings = snapshot.settings
++                    retiredProfileIds.addAll(snapshot.retiredProfileIds)
+                     profiles.addAll(snapshot.profiles.ifEmpty { listOf(BrowserProfile()) })
+                     if (profiles.none { it.id == DEFAULT_PROFILE }) profiles.add(0, BrowserProfile())
+                     snapshot.profileOperations.forEach(::putProfileOperation)
+@@ -270,6 +273,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
+                     })
+                     tabs.forEach { tab -> tab.openerTabId?.let { popupOpeners[tab.id] = it } }
+                     sessionReady = true
++                    reconcileRetiredProfiles()
+                     val bootstrap = ensureTabRecord()
+                     selectedId = snapshot.selectedTabId?.takeIf { id -> tabs.any { it.id == id } } ?: tabs.first().id
+                     visibleIds = setOfNotNull(selectedId)
+@@ -403,7 +407,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
+                                cloud: CloudTarget? = null, gameId: String? = null): BrowserProfile {
+         var id: String
+         do { id = "wut_" + UUID.randomUUID().toString().replace("-", "") }
+-        while (profiles.any { it.id == id } || id in profileOperationStates)
++        while (profiles.any { it.id == id } || id in profileOperationStates || id in retiredProfileIds)
+         return BrowserProfile(id, name.trim().take(160).ifEmpty { nextSessionName() }, colorArgb,
+             gameId = gameId, instanceId = gameId?.let { UUID.randomUUID().toString() },
+             lastUrl = lastUrl, lastTitle = Uri.parse(lastUrl).host ?: "New tab", cloud = cloud).also(profiles::add)
+@@ -1028,7 +1032,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
+             message("The clearing result is uncertain. Restart the app process before retrying. / ผลการล้างยังไม่แน่นอน กรุณาเริ่มโปรเซสแอปใหม่ก่อนลองอีกครั้ง")
+             return false
+         }
+-        if (operation.nativeComplete) finalizeProfileOperation(operation)
++        if (!ProfileRetirements.needsNativeAction(operation)) finalizeProfileOperation(operation)
+         else {
+             val retry = operation.copy(status = ProfileOperationStatus.SAVING, error = null)
+             putProfileOperation(retry)
+@@ -1038,6 +1042,10 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
+     }
+ 
+     private fun putProfileOperation(operation: ProfileOperation) {
++        if (operation.kind == ProfileOperationKind.DELETE) {
++            require(ProfileRetirements.validId(operation.profileId))
++            retiredProfileIds.add(operation.profileId)
++        }
+         operationJournal[operation.profileId] = operation
+         profileOperationStates = profileOperationStates + (operation.profileId to operation)
+     }
+@@ -1045,6 +1053,22 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
+     private fun currentOperation(operation: ProfileOperation): ProfileOperation? =
+         profileOperationStates[operation.profileId]?.takeIf { it.token == operation.token }
+ 
++    /** Loaded from an atomic app checkpoint; provider name removal alone is not durable. */
++    private fun reconcileRetiredProfiles() {
++        retiredProfileIds.toList().forEach { id ->
++            runCatching {
++                check(multiProfileSupported) { "Native profile operations are unavailable" }
++                val native = ProfileStore.getInstance()
++                ProfileRetirements.removeExact(id, { native.allProfileNames.toSet() }, native::deleteProfile)
++            }.onFailure {
++                val operation = operationJournal[id] ?: ProfileOperation(id, id, ProfileOperationKind.DELETE)
++                putProfileOperation(operation.copy(status = ProfileOperationStatus.PENDING_RESTART,
++                    nativeComplete = false,
++                    error = "WebView has not finished retiring this profile. Its exact ID remains queued for recovery. / WebView ยังลบโปรไฟล์นี้ไม่เสร็จ คงรหัสเดิมไว้เพื่อกู้คืนการลบ"))
++            }
++        }
++    }
++
+     private fun checkpointProfileOperation(operation: ProfileOperation) {
+         if (!operationCheckpoints.add(operation.token)) return
+         if (operation.affectedTabIds.any { id -> tab(id)?.let { it.profileId != operation.profileId } == true }) {
+@@ -1064,7 +1088,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
+     /** Called only for a durable intent, including intents recovered before startup loads views. */
+     private fun resumeProfileOperation(operation: ProfileOperation) {
+         if (!usable() || currentOperation(operation) == null) return
+-        if (operation.nativeComplete) { finalizeProfileOperation(operation); return }
++        if (!ProfileRetirements.needsNativeAction(operation)) { finalizeProfileOperation(operation); return }
+         if (!multiProfileSupported && operation.profileId != DEFAULT_PROFILE ||
+             operation.kind == ProfileOperationKind.CLEAR && !clearDataSupported) {
+             putProfileOperation(operation.copy(status = ProfileOperationStatus.UNSUPPORTED,
+@@ -1081,10 +1105,8 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
+             }
+             runCatching {
+                 val nativeProfiles = ProfileStore.getInstance()
+-                val deleted = nativeProfiles.deleteProfile(operation.profileId)
+-                // false is documented as absent. Confirm that exact ID with the names-only API;
+-                // never load/create a profile to test absence, and never prune unrecorded names.
+-                check(deleted || operation.profileId !in nativeProfiles.allProfileNames) { "Provider still lists the retired profile" }
++                ProfileRetirements.removeExact(operation.profileId,
++                    { nativeProfiles.allProfileNames.toSet() }, nativeProfiles::deleteProfile)
+             }
+                 .onSuccess { finalizeProfileOperation(operation.copy(nativeComplete = true)) }
+                 .onFailure {
+@@ -1152,8 +1174,8 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
+         if (!usable() || currentOperation(operation) == null || !operationCheckpoints.add(operation.token)) return
+         val completed = operation.copy(status = ProfileOperationStatus.FINALIZING, nativeComplete = true, error = null)
+         putProfileOperation(completed)
+-        // Persist native completion first. If journal removal fails or the Activity disappears,
+-        // recovery finalizes this record without clearing newly written data a second time.
++        // CLEAR completion is never replayed. DELETE completion removes the pending UI operation,
++        // while the permanent exact-ID retirement stays in every checkpoint for future processes.
+         persistNow()
+         store.flushAsync(5_000) first@{ saved ->
+             if (!usable() || currentOperation(operation) == null) return@first
+@@ -1306,12 +1328,12 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
+         if (!usable()) return
+         handler.removeCallbacks(saveRunnable)
+         store.save(BrowserSnapshot(tabs.toList(), profiles.toList(), favorites.toList(), settings, selectedId,
+-            profileOperations = operationJournal.values.toList()))
++            profileOperations = operationJournal.values.toList(), retiredProfileIds = retiredProfileIds.toSet()))
+         store.storageError?.let { if (notice != it) message(it) }
+     }
+ 
+     private fun createView(record: BrowserTab, load: Boolean = true): WebView? {
+-        if (!networkReady || record.id in pendingTabIds || record.profileId in profileOperationStates ||
++        if (!networkReady || record.id in pendingTabIds || record.profileId in profileOperationStates || record.profileId in retiredProfileIds ||
+             ProfileClearCoordinator.isRunning(store.coordinationKey, record.profileId)) return null
+         if (record.profileId != DEFAULT_PROFILE && (!multiProfileSupported || profiles.none { it.id == record.profileId })) {
+             update(record.id) { it.copy(state = TabLifecycle.Disconnected, error = "Isolated profile unavailable; default profile was not substituted. / โปรไฟล์แยกไม่พร้อมใช้งาน") }
+@@ -2017,7 +2039,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
+         "Update Android System WebView before creating isolated tabs. / อัปเดต Android System WebView ก่อนสร้างแท็บแยกโปรไฟล์")
+ 
+     private fun canUseProfile(id: String): Boolean {
+-        if (id in profileOperationStates || ProfileClearCoordinator.isRunning(store.coordinationKey, id)) {
++        if (id in profileOperationStates || id in retiredProfileIds || ProfileClearCoordinator.isRunning(store.coordinationKey, id)) {
+             message(profileBlockedMessage(id)); return false
+         }
+         if (profiles.none { it.id == id }) {
+diff --git a/app/src/test/java/dev/wut/browser/data/SessionRetirementMetadataTest.kt b/app/src/test/java/dev/wut/browser/data/SessionRetirementMetadataTest.kt
+new file mode 100644
+index 0000000..0ab4be4
+--- /dev/null
++++ b/app/src/test/java/dev/wut/browser/data/SessionRetirementMetadataTest.kt
+@@ -0,0 +1,55 @@
++package dev.wut.browser.data
++
++import dev.wut.browser.core.*
++import org.json.JSONArray
++import org.json.JSONObject
++import org.junit.Assert.*
++import org.junit.Test
++
++class SessionRetirementMetadataTest {
++    private val id = "wut_retired"
++    private val deletion = ProfileOperation(id, "Owned deleted profile", ProfileOperationKind.DELETE, nativeComplete = true)
++
++    @Test fun schemaTwoDeletionIsPromotedBeforeNativeRecoveryAndSurvivesUiCompletion() {
++        val oldIds = SessionStore.decodeRetiredProfileIds(JSONObject(), 2, listOf(deletion))
++        val migrated = ProfileRetirements.migrate(BrowserSnapshot(profileOperations = listOf(deletion), retiredProfileIds = oldIds))
++        val completed = migrated.copy(profileOperations = emptyList())
++        val serialized = JSONObject().put("retiredProfileIds", SessionStore.encodeRetiredProfileIds(completed)).toString()
++        assertEquals(setOf(id), SessionStore.decodeRetiredProfileIds(JSONObject(serialized), 3, emptyList()))
++        assertEquals(setOf(id), SessionStore.decodeRetiredProfileIds(JSONObject(serialized), 3, listOf(deletion)))
++        assertTrue(completed.profileOperations.isEmpty())
++    }
++
++    @Test fun schemaOneWithoutAuthorizationCannotInventNativeRetirements() {
++        assertTrue(SessionStore.decodeRetiredProfileIds(JSONObject(), 1, emptyList()).isEmpty())
++        assertEquals("[]", SessionStore.encodeRetiredProfileIds(BrowserSnapshot()).toString())
++    }
++
++    @Test fun schemaThreeRequiresStrictCompleteRetirementMetadata() {
++        val invalid = listOf(JSONObject(), JSONObject().put("retiredProfileIds", "not an array"),
++            JSONObject().put("retiredProfileIds", JSONArray().put(id).put(id)),
++            JSONObject().put("retiredProfileIds", JSONArray().put(7)),
++            JSONObject().put("retiredProfileIds", JSONArray().put(DEFAULT_PROFILE)),
++            JSONObject().put("retiredProfileIds", JSONArray().put("../unowned")))
++        invalid.forEach { json ->
++            assertThrows(Exception::class.java) { SessionStore.decodeRetiredProfileIds(json, 3, emptyList()) }
++        }
++        assertThrows(IllegalArgumentException::class.java) {
++            SessionStore.decodeRetiredProfileIds(JSONObject().put("retiredProfileIds", JSONArray()), 3, listOf(deletion))
++        }
++        assertThrows(IllegalArgumentException::class.java) {
++            SessionStore.decodeRetiredProfileIds(JSONObject().put("retiredProfileIds", JSONArray().put(id)), 2, emptyList())
++        }
++    }
++
++    @Test fun encodingRejectsRetiredProfileReuseAndPreservesUnrelatedClearCompletion() {
++        assertThrows(IllegalArgumentException::class.java) {
++            SessionStore.encodeRetiredProfileIds(BrowserSnapshot(profiles = listOf(BrowserProfile(id)), retiredProfileIds = setOf(id)))
++        }
++        val clear = ProfileOperation("wut_other", "Other profile", ProfileOperationKind.CLEAR, nativeComplete = true)
++        val snapshot = BrowserSnapshot(profileOperations = listOf(clear), retiredProfileIds = setOf(id))
++        val json = JSONObject().put("retiredProfileIds", SessionStore.encodeRetiredProfileIds(snapshot))
++        assertEquals(setOf(id), SessionStore.decodeRetiredProfileIds(json, 3, listOf(clear)))
++        assertFalse(ProfileRetirements.needsNativeAction(clear))
++    }
++}
+diff --git a/core/src/main/kotlin/dev/wut/browser/core/BrowserModels.kt b/core/src/main/kotlin/dev/wut/browser/core/BrowserModels.kt
+index 4039c51..70086b5 100644
+--- a/core/src/main/kotlin/dev/wut/browser/core/BrowserModels.kt
++++ b/core/src/main/kotlin/dev/wut/browser/core/BrowserModels.kt
+@@ -104,6 +104,8 @@ data class BrowserSnapshot(
+     val settings: BrowserSettings = BrowserSettings(),
+     val selectedTabId: String? = null,
+     val profileOperations: List<ProfileOperation> = emptyList(),
++    /** Exact authorized deletions remain reserved after UI completion; native persistence has no durable ACK. */
++    val retiredProfileIds: Set<String> = emptySet(),
+ )
+ 
+ data class RendererEvent(val tabId: String, val timestamp: Long, val crashed: Boolean, val detail: String)
+diff --git a/core/src/main/kotlin/dev/wut/browser/core/ProfileRetirements.kt b/core/src/main/kotlin/dev/wut/browser/core/ProfileRetirements.kt
+new file mode 100644
+index 0000000..711227a
+--- /dev/null
++++ b/core/src/main/kotlin/dev/wut/browser/core/ProfileRetirements.kt
+@@ -0,0 +1,106 @@
++package dev.wut.browser.core
++
++/** Authorization survives independently of a provider's live in-memory deletion result. */
++object ProfileRetirements {
++    private fun validIdentifier(id: String): Boolean = id.matches(Regex("[A-Za-z0-9_-]{1,120}"))
++    fun validId(id: String): Boolean = id != DEFAULT_PROFILE && validIdentifier(id)
++
++    fun validateIds(ids: Set<String>) {
++        require(ids.all(::validId)) { "Invalid retired profile identifier" }
++    }
++
++    private fun validateReferences(snapshot: BrowserSnapshot, ids: Set<String>) {
++        validateIds(ids)
++        require(snapshot.profiles.none { it.id in ids } && snapshot.tabs.none { it.profileId in ids }) {
++            "Retired profile still has active references"
++        }
++        require(snapshot.profileOperations.none { it.profileId in ids && it.kind != ProfileOperationKind.DELETE }) {
++            "Retirement conflicts with another profile operation"
++        }
++    }
++
++    /** Encode only an atomic snapshot containing both the intent and removal of its references. */
++    fun recordedIds(snapshot: BrowserSnapshot): Set<String> {
++        // These are also the session encoder's operation invariants. Validate the whole owned
++        // checkpoint before its IDs can enter an accepted, shared retirement ledger.
++        require(snapshot.profileOperations.distinctBy { it.profileId }.size == snapshot.profileOperations.size)
++        require(snapshot.profileOperations.distinctBy { it.token }.size == snapshot.profileOperations.size)
++        require(snapshot.tabs.distinctBy { it.id }.size == snapshot.tabs.size &&
++            snapshot.profiles.distinctBy { it.id }.size == snapshot.profiles.size)
++        snapshot.profileOperations.forEach { operation ->
++            require(validIdentifier(operation.profileId) && validIdentifier(operation.token))
++            require(operation.kind != ProfileOperationKind.DELETE || operation.profileId != DEFAULT_PROFILE)
++            require(operation.affectedTabIds.all(::validIdentifier))
++            require(snapshot.tabs.none { it.id in operation.affectedTabIds && it.profileId != operation.profileId }) {
++                "Cleanup references another profile's history"
++            }
++        }
++        val ids = snapshot.retiredProfileIds.toSet() + snapshot.profileOperations
++            .filter { it.kind == ProfileOperationKind.DELETE }.map { it.profileId }
++        validateReferences(snapshot, ids)
++        return ids
++    }
++
++    /** Promote only surviving exact-ID authorization from older snapshots or the legacy journal. */
++    fun migrate(snapshot: BrowserSnapshot, legacyDeleteIds: Set<String> = emptySet()): BrowserSnapshot {
++        validateReferences(snapshot, snapshot.retiredProfileIds)
++        validateIds(legacyDeleteIds)
++        val operations = snapshot.profileOperations.toMutableList()
++        legacyDeleteIds.forEach { id ->
++            val existing = operations.firstOrNull { it.profileId == id }
++            require(existing == null || existing.kind == ProfileOperationKind.DELETE) { "Conflicting profile operations" }
++            if (existing == null) operations.add(ProfileOperation(id,
++                snapshot.profiles.firstOrNull { it.id == id }?.name ?: id, ProfileOperationKind.DELETE))
++        }
++        operations.indices.forEach { index ->
++            val operation = operations[index]
++            require(snapshot.tabs.none { it.id in operation.affectedTabIds && it.profileId != operation.profileId }) {
++                "Cleanup history identifier belongs to another profile"
++            }
++            operations[index] = operation.copy(affectedTabIds = (operation.affectedTabIds +
++                snapshot.tabs.filter { it.profileId == operation.profileId }.map { it.id }).distinct())
++        }
++        val retired = snapshot.retiredProfileIds.toSet() + operations
++            .filter { it.kind == ProfileOperationKind.DELETE }.map { it.profileId }
++        validateIds(retired)
++        val remainingTabs = snapshot.tabs.filter { it.profileId !in retired }
++        val migrated = snapshot.copy(tabs = remainingTabs,
++            profiles = snapshot.profiles.filter { it.id !in retired },
++            selectedTabId = snapshot.selectedTabId?.takeIf { id -> remainingTabs.any { it.id == id } }
++                ?: remainingTabs.firstOrNull()?.id,
++            profileOperations = operations, retiredProfileIds = retired)
++        recordedIds(migrated)
++        return migrated
++    }
++
++    /** CLEAR completion must not erase newly written data again; DELETE IDs are permanently retired. */
++    fun needsNativeAction(operation: ProfileOperation): Boolean =
++        operation.kind == ProfileOperationKind.DELETE || !operation.nativeComplete
++
++    /** Never create/load a profile to inspect it, and never infer deletion from an unknown name. */
++    fun removeExact(id: String, names: () -> Set<String>, delete: (String) -> Boolean) {
++        require(validId(id)) { "Invalid retired profile identifier" }
++        if (id !in names()) return
++        delete(id)
++        check(id !in names()) { "Provider still lists the retired profile" }
++        // Even this live absence is not a durable acknowledgement. Keep the recorded ID.
++    }
++}
++
++/** One storage worker keeps accepted IDs monotonic even when a caller restores an older snapshot. */
++class ProfileRetirementLedger {
++    private var remembered: Set<String> = emptySet()
++
++    @Synchronized fun restored(ids: Set<String>) {
++        ProfileRetirements.validateIds(ids)
++        remembered = remembered + ids.toSet()
++    }
++
++    @Synchronized fun capture(snapshot: BrowserSnapshot): BrowserSnapshot {
++        val ids = remembered + ProfileRetirements.recordedIds(snapshot)
++        val owned = snapshot.copy(retiredProfileIds = ids.toSet())
++        ProfileRetirements.recordedIds(owned)
++        remembered = ids.toSet()
++        return owned
++    }
++}
+diff --git a/core/src/test/kotlin/dev/wut/browser/core/ProfileRetirementsTest.kt b/core/src/test/kotlin/dev/wut/browser/core/ProfileRetirementsTest.kt
+new file mode 100644
+index 0000000..c4e6fb6
+--- /dev/null
++++ b/core/src/test/kotlin/dev/wut/browser/core/ProfileRetirementsTest.kt
+@@ -0,0 +1,187 @@
++package dev.wut.browser.core
++
++import org.junit.Assert.*
++import org.junit.Test
++
++class ProfileRetirementsTest {
++    private val retired = "wut_retired"
++    private val sibling = "wut_sibling"
++    private val unknown = "wut_native_only"
++
++    /** Models separate provider live state and delayed disk writes, not Android timing. */
++    private class DeferredProvider(initial: Map<String, String>) {
++        private var disk = initial.toMap()
++        private var live = initial.toMutableMap()
++        val deleted = mutableListOf<String>()
++        fun names() = live.keys.toSet()
++        fun delete(id: String): Boolean {
++            deleted += id
++            return live.remove(id) != null
++        }
++        fun processLoss() { live = disk.toMutableMap() }
++        fun flush() { disk = live.toMap() }
++        fun value(id: String) = live[id]
++    }
++
++    @Test fun completedDeletionReconcilesAfterProviderRollsBackAcrossProcessLoss() {
++        val provider = DeferredProvider(mapOf(DEFAULT_PROFILE to "default", retired to "retired data",
++            sibling to "account stays", unknown to "unregistered stays"))
++        val pending = BrowserSnapshot(profiles = listOf(BrowserProfile(), BrowserProfile(sibling)),
++            tabs = listOf(BrowserTab(id = "live_tab", profileId = sibling)),
++            profileOperations = listOf(ProfileOperation(retired, "Owned retired", ProfileOperationKind.DELETE)))
++        val durableIntent = ProfileRetirements.migrate(pending)
++        ProfileRetirements.removeExact(retired, provider::names, provider::delete)
++        assertFalse(retired in provider.names())
++        // App completion is durable, while the provider has not flushed its own names list.
++        val durableUiCompletion = durableIntent.copy(profileOperations = emptyList())
++        provider.processLoss()
++        assertTrue(retired in provider.names())
++        val restored = ProfileRetirements.migrate(durableUiCompletion)
++        restored.retiredProfileIds.forEach { ProfileRetirements.removeExact(it, provider::names, provider::delete) }
++        assertFalse(retired in provider.names())
++        assertEquals(setOf(retired), restored.retiredProfileIds)
++        assertTrue(restored.profileOperations.isEmpty())
++        assertEquals(listOf(retired, retired), provider.deleted)
++        assertEquals("account stays", provider.value(sibling))
++        assertEquals("unregistered stays", provider.value(unknown))
++        assertEquals("default", provider.value(DEFAULT_PROFILE))
++        provider.flush()
++        provider.processLoss()
++        restored.retiredProfileIds.forEach { ProfileRetirements.removeExact(it, provider::names, provider::delete) }
++        assertEquals("Already absent IDs are never opened or deleted again", 2, provider.deleted.size)
++    }
++
++    @Test fun completedDeleteRetriesButCompletedClearDoesNotReplay() {
++        val clear = ProfileOperation(sibling, "Retained account", ProfileOperationKind.CLEAR, nativeComplete = true)
++        val deletion = ProfileOperation(retired, "Deleted account", ProfileOperationKind.DELETE, nativeComplete = true)
++        val snapshot = ProfileRetirements.migrate(BrowserSnapshot(
++            profiles = listOf(BrowserProfile(), BrowserProfile(sibling)), profileOperations = listOf(clear, deletion)))
++        assertFalse(ProfileRetirements.needsNativeAction(clear))
++        assertTrue(ProfileRetirements.needsNativeAction(clear.copy(nativeComplete = false)))
++        assertTrue(ProfileRetirements.needsNativeAction(deletion))
++        assertEquals(setOf(retired), snapshot.retiredProfileIds)
++        val provider = DeferredProvider(mapOf(retired to "stale native deletion", sibling to "new data after clear"))
++        snapshot.retiredProfileIds.forEach { ProfileRetirements.removeExact(it, provider::names, provider::delete) }
++        assertEquals(listOf(retired), provider.deleted)
++        assertEquals("new data after clear", provider.value(sibling))
++    }
++
++    @Test fun legacyAuthorizationMovesOnlyItsExactReferencesIntoTheAtomicSnapshot() {
++        val original = BrowserSnapshot(profiles = listOf(BrowserProfile(), BrowserProfile(retired), BrowserProfile(sibling)),
++            tabs = listOf(BrowserTab(id = "retired_tab", profileId = retired), BrowserTab(id = "kept_tab", profileId = sibling)),
++            selectedTabId = "retired_tab")
++        val migrated = ProfileRetirements.migrate(original, setOf(retired))
++        assertEquals(setOf(retired), migrated.retiredProfileIds)
++        assertEquals(listOf("retired_tab"), migrated.profileOperations.single().affectedTabIds)
++        assertEquals(ProfileOperationKind.DELETE, migrated.profileOperations.single().kind)
++        assertEquals(listOf("kept_tab"), migrated.tabs.map { it.id })
++        assertEquals(setOf(DEFAULT_PROFILE, sibling), migrated.profiles.map { it.id }.toSet())
++        assertEquals("kept_tab", migrated.selectedTabId)
++        assertEquals(setOf(retired), ProfileRetirements.recordedIds(migrated))
++        assertEquals("The caller's original snapshot is not mutated", 2, original.tabs.size)
++    }
++
++    @Test fun unknownNativeNamesNeverBecomeAuthorization() {
++        val provider = DeferredProvider(mapOf(DEFAULT_PROFILE to "default", unknown to "native-only account"))
++        val restored = ProfileRetirements.migrate(BrowserSnapshot())
++        restored.retiredProfileIds.forEach { ProfileRetirements.removeExact(it, provider::names, provider::delete) }
++        assertTrue(provider.deleted.isEmpty())
++        assertEquals(setOf(DEFAULT_PROFILE, unknown), provider.names())
++    }
++
++    @Test fun corruptRetirementMetadataFailsBeforeAnyNativeAction() {
++        for (invalid in listOf(DEFAULT_PROFILE, "", "../other", "space name", "x".repeat(121))) {
++            assertThrows(IllegalArgumentException::class.java) {
++                ProfileRetirements.migrate(BrowserSnapshot(retiredProfileIds = setOf(invalid)))
++            }
++        }
++        assertThrows(IllegalArgumentException::class.java) {
++            ProfileRetirements.migrate(BrowserSnapshot(profiles = listOf(BrowserProfile(retired)), retiredProfileIds = setOf(retired)))
++        }
++        assertThrows(IllegalArgumentException::class.java) {
++            ProfileRetirements.migrate(BrowserSnapshot(tabs = listOf(BrowserTab(profileId = retired)), retiredProfileIds = setOf(retired)))
++        }
++        assertThrows(IllegalArgumentException::class.java) {
++            ProfileRetirements.migrate(BrowserSnapshot(profileOperations = listOf(
++                ProfileOperation(retired, "Conflict", ProfileOperationKind.CLEAR)), retiredProfileIds = setOf(retired)))
++        }
++    }
++
++    @Test fun legacyDeleteCannotBorrowAnotherProfilesHistoryOrClearAuthorization() {
++        assertThrows(IllegalArgumentException::class.java) {
++            ProfileRetirements.migrate(BrowserSnapshot(profileOperations = listOf(
++                ProfileOperation(retired, "Clear", ProfileOperationKind.CLEAR))), setOf(retired))
++        }
++        assertThrows(IllegalArgumentException::class.java) {
++            ProfileRetirements.migrate(BrowserSnapshot(tabs = listOf(BrowserTab(id = "kept_history", profileId = sibling)),
++                profileOperations = listOf(ProfileOperation(retired, "Delete", ProfileOperationKind.DELETE,
++                    affectedTabIds = listOf("kept_history")))))
++        }
++    }
++
++    @Test fun aSuccessfulNativeReturnStillRequiresExactLiveAbsence() {
++        var calls = 0
++        val snapshot = BrowserSnapshot(retiredProfileIds = setOf(retired))
++        assertThrows(IllegalStateException::class.java) {
++            ProfileRetirements.removeExact(retired, { setOf(retired, unknown) }) { calls++; true }
++        }
++        assertEquals(1, calls)
++        assertEquals(setOf(retired), snapshot.retiredProfileIds)
++    }
++
++    @Test fun migrationOwnsItsRetirementSet() {
++        val input = mutableSetOf(retired)
++        val snapshot = ProfileRetirements.migrate(BrowserSnapshot(retiredProfileIds = input))
++        input.clear()
++        input += unknown
++        assertEquals(setOf(retired), snapshot.retiredProfileIds)
++    }
++
++    @Test fun staleAndCoalescedSnapshotsKeepAcceptedAndDurableRetirements() {
++        val ledger = ProfileRetirementLedger()
++        ledger.restored(setOf(retired))
++        val olderSnapshot = BrowserSnapshot(settings = BrowserSettings(language = "en"))
++        val acceptedIds = mutableSetOf(unknown)
++        val newer = ledger.capture(olderSnapshot.copy(retiredProfileIds = acceptedIds))
++        acceptedIds.clear()
++        assertEquals(setOf(retired, unknown), newer.retiredProfileIds)
++        // A queued older snapshot is re-owned before writing, so it cannot erase a newer ID.
++        val coalesced = ledger.capture(olderSnapshot)
++        assertEquals(setOf(retired, unknown), coalesced.retiredProfileIds)
++        assertEquals("en", coalesced.settings.language)
++        assertTrue(coalesced.profileOperations.isEmpty())
++    }
++
++    @Test fun anOldWriterCannotRestoreAProfileWithAnAcceptedRetiredId() {
++        val ledger = ProfileRetirementLedger()
++        ledger.capture(BrowserSnapshot(profileOperations = listOf(
++            ProfileOperation(retired, "Owned delete", ProfileOperationKind.DELETE))))
++        assertThrows(IllegalArgumentException::class.java) {
++            ledger.capture(BrowserSnapshot(profiles = listOf(BrowserProfile(retired)),
++                tabs = listOf(BrowserTab(profileId = retired))))
++        }
++        assertEquals(setOf(retired), ledger.capture(BrowserSnapshot()).retiredProfileIds)
++    }
++
++    @Test fun rejectedMalformedSnapshotsCannotAuthorizeADeletionInALaterValidSave() {
++        val deletion = ProfileOperation(retired, "Malformed request", ProfileOperationKind.DELETE)
++        val invalid = listOf(
++            BrowserSnapshot(profileOperations = listOf(deletion.copy(token = "invalid token"))),
++            BrowserSnapshot(profileOperations = listOf(deletion.copy(affectedTabIds = listOf("../history")))),
++            BrowserSnapshot(tabs = listOf(BrowserTab(id = "owned_elsewhere", profileId = sibling)),
++                profileOperations = listOf(deletion.copy(affectedTabIds = listOf("owned_elsewhere")))),
++            BrowserSnapshot(profileOperations = listOf(deletion, deletion.copy(token = "another_token"))),
++            BrowserSnapshot(profileOperations = listOf(deletion, deletion.copy(profileId = unknown))),
++            BrowserSnapshot(profiles = listOf(BrowserProfile(sibling), BrowserProfile(sibling)),
++                profileOperations = listOf(deletion)),
++            BrowserSnapshot(tabs = listOf(BrowserTab(id = "same_tab"), BrowserTab(id = "same_tab")),
++                profileOperations = listOf(deletion)),
++        )
++        invalid.forEach { snapshot ->
++            val ledger = ProfileRetirementLedger()
++            assertThrows(IllegalArgumentException::class.java) { ledger.capture(snapshot) }
++            assertTrue("Rejected input must not poison a later unrelated checkpoint",
++                ledger.capture(BrowserSnapshot()).retiredProfileIds.isEmpty())
++        }
++    }
++}

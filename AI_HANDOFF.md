@@ -1,3 +1,56 @@
+## แก้การลบโปรไฟล์ให้คงอยู่หลังโปรเซสหยุด · 15 December 2026 04:06 Asia/Bangkok
+
+ดำเนินงานต่อภายใต้ MASTER TASK เดิมด้วย Root + 3 Subagents จริงตามเพดาน 4 ตัว **ยังไม่ Merge main และยังไม่ออก Release** รอบนี้แก้บั๊กการลบโปรไฟล์ที่พบจาก original CI พร้อมรวมงานข้อความหน้า Host ที่ตรวจไว้แล้วเป็นคนละ commit เอกสารและผลต้นฉบับอยู่ใน [profile-retirement-repair](docs/evidence/profile-retirement-repair/README.md)
+
+### Branch, PR และ Source
+
+- PR [#31](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/31) ใช้ branch `feature/smart-streaming-host` และ title `[qualify-preview-v0.2.1] Smart Streaming, Android Host recovery and verified Web updates` ตามเดิม ไม่มี auto-merge
+- Source repair author `24201ef69e051fe8c3bb3c8dafd94010123fce9e` บน `work/profile-retirement-recovery-20261215` มี tree `e5a8a753d15cdc0bba32e618571f6dfcc83c7fc0`; remote source commit `b93b1f549f0a06bb4a44ea04a41175844926cea4` มี tree ตรงกันทั้งหมด
+- รวม wording-only จาก `f26adafcea8c842738274f993772262f38876ac7` เป็น remote source `3509cbc8ce51ce30ec2872f2e318c17ccc45262e`, tree `f9082fe0778dd8c0d1b670d97794e2b4e05a80cc` ตรง local integration `85f806263b8d8862232035c1d5bcdb12197c8da8` บน `work/profile-retirement-integration-20261215`
+- Commit เอกสารนี้เป็นลูกของ combined source ข้างต้น ไม่มี executable input เปลี่ยนหลัง compile ต้องอ่าน actual PR head/merge/tree และ run IDs หลัง push ใหม่ ห้ามใช้ผล e7 แทน repaired source
+- Main ตรวจล่าสุดก่อน integration ยัง `f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e`; candidate เดิม `e7a59afcaba550d6e030ef28044087f086403d63`, tested merge `345e86820ade1cda3abb500bef5fcf3ed64cf3f0` รุ่นที่เผยแพร่ยัง Stable v0.2.0/code11 และ Production Web0.3.5; candidate Android/Desktop/Host0.2.1, Android code12, Web0.3.6
+
+### บั๊กที่แก้และการตรวจจริง
+
+พบ isolated profile-upgrade job `151993236276` ของ [run49383688332](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49383688332) ล้มที่ `Retired native profile is absent` ใน preflight ก่อนติดตั้ง APK ใหม่ ทั้งที่ seed ผ่านแล้ว Root ตรวจ ZIP16806157843/hash และ43members จากต้นฉบับ พบ pending app operation หายแล้วแต่ native profile รหัสเดิมยังอยู่หลัง ordinary Activity process ถูก force-stop กลไก provider live-state/disk-state ไม่ได้มี native trace จึงระบุเป็น inference ไม่อ้างเวลาบันทึกภายใน WebView ว่าพิสูจน์แล้ว
+
+- Session schema3 เก็บ `retiredProfileIds` แบบ exact-ID ใน encrypted atomic snapshot ตั้งแต่ยืนยันการลบ และคงไว้หลัง pending UI operation เสร็จ เริ่มโปรเซสใหม่จะ reconcile เฉพาะรหัสที่มีสิทธิ์นี้ก่อนสร้าง view ไม่สแกนลบจาก prefix หรือคาดเดา orphan
+- Schema1/2 และ legacy deletion queue ย้ายเฉพาะ authorization ที่ยังมีจริง พร้อมเอา references ออกใน checkpoint เดียว ไม่สามารถย้อนสร้างสิทธิ์การลบของ operation เก่าที่สูญหายไปแล้วได้
+- DELETE ที่ nativeComplete แล้วต้องตรวจใหม่หลัง process loss; CLEAR ที่เสร็จแล้วไม่ล้างข้อมูลรอบใหม่ กักรหัสที่ถูกลบไม่ให้สร้างหรือ assign กลับ ปล่อย Default/unknown native profiles และข้อมูลโปรไฟล์อื่นไว้ตาม assertions เดิม
+- ตัวเก็บ Session รักษารหัสที่ยืนยันแล้วแม้มี stale/coalesced writes; first save ต้องอ่านและยืนยันข้อมูลเดิมบน worker ก่อนเขียน ตรวจ token/ownership/raw tab references ก่อนรับ authorization หรือกรอง URL และจัด failed-write marker ในคิวเดียวกันเพื่อไม่ให้ success เก่าลบความผิดพลาดใหม่
+- Author ผ่าน JVM **116/116** (Core63 + App53), zero fail/error/skip; ผู้ตรวจที่ไม่ได้เขียนโค้ดรันใหม่ **15/15** และเทียบ final9source hashes ตรง Root ตรวจโค้ด/ขอบเขต/unchanged gate7files อีกครั้ง
+- Instrumentation source มี **66 methods**, API35 plan **40 methods** ตามตัวตรวจเดิม จำนวนนี้เป็นแผน/inventory ยังไม่ใช่ device pass ของ source ใหม่ เพิ่ม regression สอง methods สำหรับ first-save/corrupt ciphertext/ordered rejection และ raw malformed references โดยคง native absence/process timing/storage/unknown-profile oracles เดิม
+- คอมไพล์ final instrumentation ผ่าน21s และคอมไพล์ combined source รวม wording ผ่าน48s/19tasks executed จริง ยังไม่ได้รัน Emulator ในเครื่อง local ไม่มีการอ้าง physical-device proof
+- หน้า Host เปลี่ยนเพียงข้อความ TH/EN: ช่วงรีเฟรช0.5/1/5วินาที, ภาพล่าสุดที่ได้รับ, ค่าคุณภาพที่ตั้งไว้ ไม่เปลี่ยน protocol/polling/capture/traffic เก็บ original review และ compile ของงานเดิมแยกพร้อมขอบเขตใหม่
+- เก็บ first missing-import compilation failure และ independent launch ที่ใช้ Gradle cache ผิดไว้ครบ กรณี cache ผิดรัน testsจริง0กรณี ไม่เอา XML เก่ามานับ จากนั้นใช้ existing offline toolchain และรัน15กรณีผ่านจริง ไม่มีเพิ่ม timeout หรือข้าม gate
+
+### ผล e7 เดิมที่ตรวจเพิ่มแล้ว แต่ไม่ทำให้ทั้งรุ่นผ่าน
+
+Canonical job151993236146 สำเร็จ Root ตรวจ original artifact16807797156/SHA`c686f432b9e195b580eb07e80555b06a33ede1ff668967e4d71dd1ede6814e30` และ1,313members: **64 methods =56pass+8allowedskip**, runnerสมบูรณ์ รวม9upgradephasesใน canonical ผ่าน ตัวตรวจ comparison เดิมยังปฏิเสธ failed provenance ของ isolated profile-upgrade อย่างถูกต้อง ดังนั้น **Android qualification ยังไม่ผ่าน** และ canonical manual visual review ยังไม่ได้ทำครบ ไม่ใช้ภาพของ shard/API35 มาอ้างแทน
+
+API35 original artifact16806803931 ผ่าน **38=36pass+2allowedskip**, WebView124.0.6367.219; Root+Web reviewerดู33PNGจริงพร้อมXML/hash bindingsครบ Separate published-source/same-source lanes ผ่าน6phases ส่วน Cloud30 original16806623880 Root+Host ตรวจ37sourceinputs/unchangedvalidator:8streams,61checkpoints,1,800,262ms, signalling interruption1ครั้งและ7survivorsบน owned Orbit/HTTPS loopback Chromium158 ชุดCloud60ของ e7 ยังรอ final original report ไม่ใช้เวลา clock มาแทนผล และไม่ยกเลิกรอบเก่าขณะส่ง source ใหม่
+
+Web/Runtime/Desktop/Host reuse ที่ planner เดิมอนุญาตมี original-source receipts ใน [checkpoint2e888ea](https://github.com/thanawutmalirum29-creator/Wut-Browser/tree/2e888eaf790e4cf5f1718e22f1abe3fd8860897d/docs/evidence/qualification-e7a59af) ต้องตรวจ actual decision ของ source ใหม่ ห้ามสมมติว่าทุกกลุ่ม reuse ได้หรือเปลี่ยน title เพื่อเลี่ยง endurance
+
+### ทีมและงานต่อเนื่อง
+
+| Agent จริง | เสร็จแล้ว / งานถัดไป |
+| --- | --- |
+| Root | รวม2source commits, ตรวจ10hashes/combined compile, เก็บ e7 failure/passes และ handoff; push reviewed checkpoint ไป PR31 แล้วตรวจ actual new CI/merge source ก่อนพิจารณารวม main |
+| android_recovery | Author repair24201efสะอาด,116JVMและinstrumentation compileผ่าน; รับ new build/shared inputs/primary/canonical/API35/สามupgrade lanes พร้อม original artifacts ต่อ |
+| host_security_qa | Independent retirement15/15ผ่าน; เก็บ e7Cloud60และตรวจ45case benchmark arithmetic/source/status โดยไม่แก้ source ระหว่างวัด |
+| web_streaming | Independent API35 visuals33ภาพแบ่งกับ Root เสร็จ; frozen transport matrix45กรณีบน branch benchmark กำลังจบ ต่อด้วย diagnostic-only revision ใน worktree แยก |
+
+Transport benchmark head `2e888eaf790e4cf5f1718e22f1abe3fd8860897d` บน `work/transport-byte-benchmark-20261215` ยังคงแยกจาก candidate นี้ วัดจริง9rates4–1000kbps ×1/2/4/6/8screens ×30s ผ่าน native TCP pacer shared upload+download และ receiverจริง ไม่ใช่ mock frames ณ snapshot ล่าสุด38/45มี35measured+3setup-failed (`8kbps/2`, `32kbps/6`, `512kbps/4`) ก่อน measured window จึงไม่กำหนด performance result ให้กรณีเหล่านั้น ห้าม overwrite/retryเพื่อทำผลเขียว หลังครบชุดให้เก็บ original45cases แล้วปรับเฉพาะการ serialize baseline ก่อน assertionเดิมเพื่อวิเคราะห์ ไม่เพิ่มdeadline/ลดpredicate ระหว่างวัดมี Android Gradle work ใช้ host ร่วมกัน ผลนี้ไม่ใช่ isolated hardware/WAN/physical-game FPS qualification
+
+### ขั้นตอนถัดไปและงานที่ยังไม่ผ่าน
+
+1. ตรวจ actual new PR head/merge/tree/run attempts พร้อม original SHA/ZIP/source inventory หลัง push; new Android source ต้องผ่าน canonical + isolated5primary +3upgrade +API35และshared input validation จริง หาก CIล้มให้อ่านต้นเหตุและแก้ ไม่รีรัน sourceเดิมเพื่อเอาสีเขียว
+2. ตรวจ Web/Runtime/Desktop/Host actual planner decisions และ fresh required Cloud30/60ตามworkflowเดิม ระหว่างรอทำ benchmark diagnostics/analysisบนbranchแยก ห้ามยกเลิกการวัดเก่าหรือแก้ gating predicates
+3. เมื่อ candidate ผ่านครบจึง preflight main/PR/tag/release/inflight ใหม่ และ normal merge PR31 ด้วย `[publish-preview-v0.2.1]` จาก expectedhead; ตรวจ actualmain/full CI, existing production signing, cert continuity, signed install-over11→12, APK contents/SHA และ publicdownloads
+4. Releaseถ้าผ่านจริงเป็น `v0.2.1-preview` / prerelease / make_latest=false ไม่เลื่อน StableLatestหรือProductionWebpin ยังไม่มี releaseใหม่จาก checkpointนี้
+5. Physical Android/iPad/Safari installed PWA, carrier/reboot/thermal, actual authorized external Host/game sessions และ Stable120min acceptance ยังไม่ผ่าน เก็บข้อจำกัดนี้ตาม roadmapเดิม ไม่เปิด paid infrastructure ใหม่หรือ PublicRelay
+
 # Wut Browser · สถานะการรับช่วงงานอัตโนมัติ
 
 ## แก้ fixture อ่านสถานะ fullscreen เก่า · 15 December 2026 03:17 Asia/Bangkok

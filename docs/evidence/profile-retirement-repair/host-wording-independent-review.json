@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "status": "approved-source-and-compile",
+  "reviewer": "android_recovery",
+  "commit": "c65e9bb98c4285f03eabc9b878671604fe8b1a33",
+  "tree": "1b7a8ef45322bf87451ddcbc5bab7c941840a939",
+  "base": "e8f1865254747eedafc91aae21e75458a8c97391",
+  "source": {
+    "path": "app/src/main/java/dev/wut/browser/ui/CloudHostSwitch.kt",
+    "sha256": "3406fd97bace58584e56fc4fcb522859e7a130b7b7379b8154bbf7c7efd87885",
+    "bytes": 20172
+  },
+  "compile": {
+    "target": ":app:compileDebugKotlin",
+    "offline": true,
+    "log": "final-compile.log",
+    "sha256": "db02abefa90563c0d9c5182c727ed2b28669ac0e60d62f7fbe946a5bbd56bf9e",
+    "duration": "21s",
+    "executed": 1,
+    "upToDate": 18
+  },
+  "reviewedChecks": [
+    "All five presentation changes reviewed against exact parent; only CloudHostSwitch.kt changed.",
+    "Stored height is explicitly described as a quality setting, not measured encoded resolution.",
+    "Both cached preview image descriptions state last received.",
+    "Unchanged 500/1000/5000 ms values are formatted as 0.5/1/5 s or Thai วิ; refresh interval replaces the misleading FPS label.",
+    "previewPeriod assignment, enabled logic, rotating one-tab preview loop, delay, capture requests, protocol and traffic remain byte-for-byte unchanged outside presentation hunks.",
+    "No exact selectors for the old changed labels were found in app tests or scripts; diff check and tracked status are clean."
+  ],
+  "limitations": [
+    "Source and compilation review only, no fresh device or rendered screenshot claim.",
+    "This separate follow-up is not included in frozen e8f or the next fullscreen-observer qualification candidate.",
+    "The displayed interval remains the existing request-loop interval, not a measured per-tab delivery rate."
+  ],
+  "recordedAtUTC": "2026-12-14T20:17:58.860143+00:00"
+}

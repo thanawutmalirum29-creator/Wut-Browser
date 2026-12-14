@@ -1,0 +1,47 @@
+{
+  "branch": "work/host-dashboard-wording-20261215",
+  "remoteCommit": "f26adafcea8c842738274f993772262f38876ac7",
+  "tree": "1b7a8ef45322bf87451ddcbc5bab7c941840a939",
+  "parent": "e8f1865254747eedafc91aae21e75458a8c97391",
+  "localAuthorCommit": "c65e9bb98c4285f03eabc9b878671604fe8b1a33",
+  "fileSha256": "3406fd97bace58584e56fc4fcb522859e7a130b7b7379b8154bbf7c7efd87885",
+  "scope": "Reviewed single-file wording follow-up only; no PR opened, current feature not changed.",
+  "results": {
+    "tree": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Action completed."
+        }
+      ],
+      "structuredContent": {
+        "sha": "1b7a8ef45322bf87451ddcbc5bab7c941840a939"
+      },
+      "isError": false
+    },
+    "commit": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Action completed."
+        }
+      ],
+      "structuredContent": {
+        "sha": "f26adafcea8c842738274f993772262f38876ac7"
+      },
+      "isError": false
+    },
+    "branch": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Action completed."
+        }
+      ],
+      "structuredContent": {
+        "branch": "work/host-dashboard-wording-20261215"
+      },
+      "isError": false
+    }
+  }
+}

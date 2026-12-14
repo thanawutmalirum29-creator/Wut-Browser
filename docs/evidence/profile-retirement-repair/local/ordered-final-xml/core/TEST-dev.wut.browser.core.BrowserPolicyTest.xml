@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.wut.browser.core.BrowserPolicyTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-14T20:56:38.842Z" hostname="f357160adf38" time="0.02">
+  <properties/>
+  <testcase name="popup close restores the opener in its own pane and preserves unrelated focus" classname="dev.wut.browser.core.BrowserPolicyTest" time="0.002"/>
+  <testcase name="clock rollback never gives a negative idle duration eviction" classname="dev.wut.browser.core.BrowserPolicyTest" time="0.001"/>
+  <testcase name="web addresses normalize to HTTPS and preserve legitimate query" classname="dev.wut.browser.core.BrowserPolicyTest" time="0.006"/>
+  <testcase name="sign-in starts at the game and omits arbitrary redirects and query data" classname="dev.wut.browser.core.BrowserPolicyTest" time="0.001"/>
+  <testcase name="one two four eight tab models survive one hundred selections without replacement" classname="dev.wut.browser.core.BrowserPolicyTest" time="0.003"/>
+  <testcase name="link upgrades remove the parsed HTTP port without rewriting the URL suffix" classname="dev.wut.browser.core.BrowserPolicyTest" time="0.001"/>
+  <testcase name="pin ordering and moves are stable within their partition" classname="dev.wut.browser.core.BrowserPolicyTest" time="0.0"/>
+  <testcase name="browser role input only opens explicit external web addresses" classname="dev.wut.browser.core.BrowserPolicyTest" time="0.001"/>
+  <testcase name="unsafe schemes credentials and control characters are rejected" classname="dev.wut.browser.core.BrowserPolicyTest" time="0.002"/>
+  <testcase name="critical pressure reclaims just one resident idle ordinary tab" classname="dev.wut.browser.core.BrowserPolicyTest" time="0.0"/>
+  <testcase name="modes have distinct conservative pause thresholds" classname="dev.wut.browser.core.BrowserPolicyTest" time="0.001"/>
+  <testcase name="visible active and game tabs cannot be automatically changed under any mode or pressure" classname="dev.wut.browser.core.BrowserPolicyTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
