@@ -14,6 +14,8 @@ test -z "$(adb shell pm path dev.wut.browser.test | tr -d '\r')"
 
 python3 - <<'PY'
 import hashlib, json, os, pathlib, subprocess
+build_config = pathlib.Path('app/build/generated/source/buildConfig/debug/dev/wut/browser/BuildConfig.java')
+assert 'WUT_NETWORK_FIXTURES = true;' in build_config.read_text(), 'Owned HTTPS fixture variant is required for the controls class'
 paths = [
     'app/src/androidTest/java/dev/wut/browser/GamingControlsDeviceTest.kt',
     'app/src/main/java/dev/wut/browser/ui/BrowserScreen.kt',
@@ -23,6 +25,7 @@ paths = [
     'app/build/outputs/apk/debug/app-debug.apk',
     'app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk',
     '.github/workflows/diagnostic-android-controls.yml', 'scripts/diagnose-android-controls.sh',
+    str(build_config),
 ]
 def git(*args):
     return subprocess.check_output(['git', *args], text=True).strip()
@@ -33,6 +36,7 @@ report = {'diagnosticOnly': True, 'qualification': False,
           'imageVersion': os.environ.get('ImageVersion'),
           'selection': 'dev.wut.browser.GamingControlsDeviceTest',
           'observedMethod': 'resourceWarningCancellationAndAcceptanceUseTheVisibleControls',
+          'gradleProperties': {'wutNetworkFixtures': True},
           'files': {p: hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest() for p in paths}}
 pathlib.Path('diagnostic-controls/source.json').write_text(json.dumps(report, indent=2) + '\n')
 PY

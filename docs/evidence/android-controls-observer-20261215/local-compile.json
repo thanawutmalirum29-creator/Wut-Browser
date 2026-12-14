@@ -1,0 +1,35 @@
+{
+  "sourceCommit": "349ccbcda4933526c3a9b403d026b3e7dbf066a0",
+  "tree": "0b42270bd8bfc363a33da96c62ea8e118fc8241a",
+  "status": "compiled",
+  "deviceExecution": false,
+  "testExecution": false,
+  "command": ":app:compileDebugAndroidTestKotlin",
+  "tasksExecuted": 33,
+  "durationSeconds": 274,
+  "jdk": "OpenJDK 21.0.2",
+  "gradle": "8.13",
+  "platform": "Android 36 revision 2",
+  "buildTools": "35.0.0",
+  "trustedTls": true,
+  "sourceHashes": {
+    "app/src/androidTest/java/dev/wut/browser/GamingControlsDeviceTest.kt": "20d289429f1d707aa3e426ec6771c60f880c2399621fddd0abf085d2531bd6cb",
+    "app/src/main/java/dev/wut/browser/ui/BrowserScreen.kt": "ef825753923e11e9b954ae430462dda4407c98a0272ea75bd94cccb9f1ede5bf",
+    "app/src/main/java/dev/wut/browser/engine/BrowserEngine.kt": "e9f91b4218477cb3018c878110dee5aee77ac8bcf2e22d7cbe3300c9bb7f53a8",
+    "app/src/main/java/dev/wut/browser/data/SessionStore.kt": "a429b11f60589bdc2f5b571e780b2ae52d03fd74e0dcb9b1b5716e3638b28b60",
+    "app/build.gradle.kts": "fd34f06711a2b1a0a56edeb6ee51cd371c5e842d0717b95820332fd986428289",
+    "build.gradle.kts": "6f774354e02ce06170800791346666801c32337e46c19f7de48911407d6767eb",
+    "gradle/wrapper/gradle-wrapper.properties": "73264cc750c0709363660b921e78b7e2d082216bb08389ee9d3b0652424b0626"
+  },
+  "compiledClasses": {
+    "app/build/tmp/kotlin-classes/debugAndroidTest/dev/wut/browser/GamingControlsDeviceTest$tapOwnedPopup$1$1.class": "297098d3d86c4ad0ebfc377432182d6029936ed2213d2a4a227cbe9946def4ce",
+    "app/build/tmp/kotlin-classes/debugAndroidTest/dev/wut/browser/GamingControlsDeviceTest$Control.class": "9cce91a4fb189edc73afbee4adcf6e597237ba569880627f20042e6f149da7b8",
+    "app/build/tmp/kotlin-classes/debugAndroidTest/dev/wut/browser/GamingControlsDeviceTest$Companion.class": "654ff7d25d1ec106d340d07c97319e75f0d0d07399ff1e11213fa9c1ace3ec96",
+    "app/build/tmp/kotlin-classes/debugAndroidTest/dev/wut/browser/GamingControlsDeviceTest.class": "83d24202cc24f02ee21991d14d6ca88c022b07fdf7dabeddb5ee23d28040f980"
+  },
+  "logs": {
+    "controls-compile.log": "b6b24382d654310ad75603d811d4a9b93535d450c4e594882be6e6611fd24196",
+    "controls-compile-proxy.log": "5a4db684a805cc0b2ed1cd7b921815a0bbb2f6444d30fa46e1f054e8ca814e6f"
+  },
+  "originalSetupFailure": "Initial Java dependency resolution did not use the configured network proxy. Retried through that same proxy with the supplied trust roots and certificate checks enabled."
+}

@@ -32,7 +32,7 @@ jobs:
         run: |
           git diff --exit-code 48af8cdf02594d14f102d06cc6fbf337635c1f7f -- app/src/main core/src/main
           sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
-          bash gradlew --console=plain :app:assembleDebug :app:assembleDebugAndroidTest
+          bash gradlew --console=plain -PwutNetworkFixtures=true :app:assembleDebug :app:assembleDebugAndroidTest
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
