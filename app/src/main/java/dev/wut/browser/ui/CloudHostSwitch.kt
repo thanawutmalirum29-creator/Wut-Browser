@@ -246,9 +246,11 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean) {
         TextButton({ monitor="grid" }) { Text(t("Grid","ภาพรวม")) }
     }
     if (monitor!="manage") {
-        Text(t("Last received images · one per tick","ภาพล่าสุดที่มี · หมุนทีละจอ"))
+        Text(t("Last received images · refresh interval","ภาพล่าสุดที่ได้รับ · ช่วงเวลารีเฟรช"))
         Row { listOf(500L,1000L,5000L).forEach { period ->
-            TextButton({previewPeriod=period},enabled=previewPeriod!=period) { Text("${1000.0/period} FPS") }
+            TextButton({previewPeriod=period},enabled=previewPeriod!=period) {
+                Text((period / 1000.0).toString().removeSuffix(".0") + t(" s"," วิ"))
+            }
         } }
     }
     if (monitor=="grid") keys.chunked(2).forEach { pair ->
@@ -256,7 +258,7 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean) {
             pair.forEach { key ->
                 TextButton({ selected=key;monitor="preview" },Modifier.weight(1f)) {
                     val bmp=previews[key]
-                    if (bmp!=null) Image(bmp.asImageBitmap(), t("Live Host tab","ภาพแท็บ Host"), Modifier.fillMaxWidth().height(108.dp))
+                    if (bmp!=null) Image(bmp.asImageBitmap(), t("Last received Host tab image","ภาพแท็บ Host ล่าสุดที่ได้รับ"), Modifier.fillMaxWidth().height(108.dp))
                     else Text(key.take(6))
                 }
             }
@@ -266,9 +268,10 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean) {
         val tab=rows.getJSONObject(i)
         val key=tab.getString("key")
         val paused=tab.optBoolean("paused")
-        Text(tab.optString("device")+" · "+tab.optString("title")+" · "+tab.optInt("height")+"p",fontSize=12.sp)
+        Text(tab.optString("device")+" · "+tab.optString("title")+" · "+
+            t("Quality setting: ","ค่าคุณภาพที่ตั้งไว้: ")+tab.optInt("height")+"p",fontSize=12.sp)
         if (monitor=="preview" && selected==key) previews[key]?.let {
-            Image(it.asImageBitmap(),t("Selected tab","แท็บที่เลือก"), Modifier.fillMaxWidth().height(176.dp))
+            Image(it.asImageBitmap(),t("Last received image for selected tab","ภาพล่าสุดที่ได้รับของแท็บที่เลือก"), Modifier.fillMaxWidth().height(176.dp))
         }
         Row {
             TextButton({ selected=key;monitor="preview" }) { Text(t("Preview","ดูภาพ")) }
