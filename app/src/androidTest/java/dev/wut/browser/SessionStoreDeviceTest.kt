@@ -225,6 +225,71 @@ class SessionStoreDeviceTest {
         assertNull("A later accepted deletion cannot turn an earlier owned write into a storage error", store.storageError)
     }
 
+    @Test fun rejectedSavesCannotReplaceAnAcceptedRetirementCheckpoint() {
+        // Exercise both admission paths while a real encrypted write holds the queue.
+        // No read/flush barrier may be inserted between the accepted and rejected saves.
+        listOf("malformed", "stale").forEach { rejection ->
+            fun isolatedContext(name: String) = object : ContextWrapper(context) {
+                override fun getNoBackupFilesDir(): File = File(directory, name).apply { mkdirs() }
+            }
+            val ownedContext = isolatedContext("queued-$rejection")
+            val store = SessionStore(ownedContext)
+            val victim = "queued-retirement-$rejection"
+            val unrelated = "unrelated-$rejection"
+            val kept = "kept-$rejection"
+            val profiles = listOf(BrowserProfile(), BrowserProfile(victim),
+                BrowserProfile(kept, lastTitle = "Unrelated metadata remains"))
+            val initial = BrowserSnapshot(profiles = profiles,
+                tabs = listOf(BrowserTab(id = "victim-tab", profileId = victim)))
+            store.save(initial)
+            assertTrue(store.awaitIdle())
+            val encoderEntered = CountDownLatch(1)
+            val encoderRelease = CountDownLatch(1)
+            val qualities = mapOf("https://example.com" to LocalQuality())
+            val heldQuality = object : Map<String, LocalQuality> by qualities {
+                override val entries: Set<Map.Entry<String, LocalQuality>> get() {
+                    encoderEntered.countDown()
+                    check(encoderRelease.await(5, TimeUnit.SECONDS)) { "The test did not release its owned encoder" }
+                    return qualities.entries
+                }
+            }
+            val deletion = ProfileOperation(victim, "Deleted", ProfileOperationKind.DELETE,
+                affectedTabIds = listOf("victim-tab"))
+            val accepted = initial.copy(profiles = profiles.filter { it.id != victim },
+                tabs = emptyList(), selectedTabId = null, profileOperations = listOf(deletion))
+            try {
+                store.save(initial.copy(profiles = profiles.map { if (it.id == kept) it.copy(siteQuality = heldQuality) else it }))
+                assertTrue("The preceding real encoder holds the worker", encoderEntered.await(5, TimeUnit.SECONDS))
+                store.save(accepted)
+                if (rejection == "malformed") {
+                    store.save(BrowserSnapshot(profileOperations = listOf(ProfileOperation(
+                        unrelated, "Rejected", ProfileOperationKind.DELETE, token = "invalid token"))))
+                } else {
+                    store.save(initial.copy(retiredProfileIds = setOf(unrelated)))
+                }
+            } finally { encoderRelease.countDown() }
+            assertFalse("The rejected save must still report its ordered failure", store.awaitIdle())
+            assertNotNull(store.storageError)
+
+            // A new directory/worker authenticates the bytes on disk, independent of accepted IDs in memory.
+            val restoredContext = isolatedContext("restored-$rejection")
+            val restoredFile = File(restoredContext.noBackupFilesDir, "browser-session/session.bin")
+            restoredFile.parentFile!!.mkdirs()
+            File(ownedContext.noBackupFilesDir, "browser-session/session.bin").copyTo(restoredFile)
+            val restored = SessionStore(restoredContext).load()
+            assertEquals("A rejected caller cannot discard the accepted deletion", setOf(victim), restored.retiredProfileIds)
+            assertEquals(listOf(deletion), restored.profileOperations)
+            assertTrue(restored.tabs.isEmpty())
+            assertEquals(setOf(DEFAULT_PROFILE, kept), restored.profiles.map { it.id }.toSet())
+            assertEquals("Unrelated metadata remains", restored.profiles.single { it.id == kept }.lastTitle)
+            assertFalse("Rejected metadata grants no unrelated deletion authority", unrelated in restored.retiredProfileIds)
+
+            store.save(accepted)
+            assertTrue("A later valid write can recover in queue order", store.awaitIdle())
+            assertNotNull("The genuine earlier failure stays visible", store.storageError)
+        }
+    }
+
     @Test fun malformedRetirementReferencesCannotHideBehindDiscardedTabUrls() {
         initializedWireStore()
         val template = readAuthenticatedSnapshot().toString()

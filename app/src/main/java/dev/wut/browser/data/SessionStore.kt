@@ -54,7 +54,9 @@ class SessionStore(context: Context) {
                 favorites = snapshot.favorites.toList(), profileOperations = snapshot.profileOperations.map { it.copy(affectedTabIds = it.affectedTabIds.toList()) },
                 retiredProfileIds = snapshot.retiredProfileIds.toSet()).also { ProfileRetirements.recordedIds(it) }
         } catch (_: Exception) {
-            worker.write("session") {
+            // A rejection reports an ordered failure; it is not a replacement snapshot.
+            // Keep any previously accepted retirement write ahead of this barrier.
+            worker.read {
                 worker.failedWrites.add("session")
                 reportError("Session conflicts with a recorded profile retirement. Previous saved data has been preserved.")
             }
@@ -570,7 +572,7 @@ class SessionStore(context: Context) {
                 } else {
                     // No I/O in this section. A cold predecessor must finish before new callers
                     // can advance accepted authority; the writer itself uses committed authority.
-                    val owned = try { prepare() } catch (_: Exception) { write("session", reject); null }
+                    val owned = try { prepare() } catch (_: Exception) { read(reject); null }
                     if (owned != null) write("session") { persist(owned) }
                 }
             }
