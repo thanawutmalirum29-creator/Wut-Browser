@@ -82,6 +82,12 @@ class CloudHostService : Service() {
                     }
                     return
                 }
+                "revoke", "disconnect" -> {
+                    if (grants.devices.containsKey(value)) {
+                        if (!owner.recordRestriction(value, op)) { stopByOwner(); return }
+                        peer?.manage(op,value) { owner.recorded(value,op); report() }
+                    }
+                }
                 else -> peer?.manage(op,value,::report)
             }
             updatePower()
@@ -211,7 +217,8 @@ class CloudHostService : Service() {
         withTimeout(10_000) { applied.await() }
         val activation = requireNotNull(owner.activation)
         val saved = withContext(Dispatchers.IO) { store.hostCheckpoint(activation) }
-        if (saved != null) grants.restore(saved.getJSONObject("authority"))
+        val interrupted = owner.interrupted
+        if (saved != null) grants.restore(saved.getJSONObject("authority"), interrupted)
         val editor = assets.open("cloud/editor.js").bufferedReader().use { it.readText() }
         val tabs = HostSessions(SystemClock::elapsedRealtime) { profile, height, url ->
             HostedWebView(this, profile, height, url, editor)
@@ -227,6 +234,7 @@ class CloudHostService : Service() {
         tabs.allowRecovery = true
         tabs.persist = { checkpoint() }
         checkpoint()
+        interrupted.forEach { (id, op) -> owner.recorded(id, op) }
         var failures = 0
         while (currentCoroutineContext().isActive && !terminating) {
             if (!owner.notifications || owner.activation != activation) { stopByOwner(); return }

@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import dev.wut.browser.MainActivity
+import dev.wut.browser.engine.DirectHosts
 import dev.wut.browser.host.CloudHostService
 import dev.wut.browser.host.HostedWebView
 import kotlinx.coroutines.delay
@@ -142,6 +143,9 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean) {
         AlertDialog(onDismissRequest = { confirm = null },
             title = { Text(t("Confirm Host action","ยืนยันการจัดการ Host")) },
             text = { Text(when(op) {
+                "relay" -> if (value.isBlank()) t("Disable this Host’s relay?", "ปิด Relay ของ Host นี้ใช่ไหม")
+                    else t("Allow $value to route encrypted sessions and see network metadata? Only allow a trusted operator.",
+                        "อนุญาตให้ $value ส่งต่อข้อมูลที่เข้ารหัสและเห็นข้อมูลเครือข่ายใช่ไหม เลือกผู้ดูแลที่ไว้ใจเท่านั้น")
                 "stopTab" -> t("Close this remote tab and remove its profile?", "ปิดแท็บนี้และลบโปรไฟล์ของแท็บใช่ไหม")
                 "pauseTab" -> t("Pause new images for this tab?", "พักการส่งภาพใหม่ของแท็บนี้ใช่ไหม")
                 "revoke" -> t("Remove this device and its tabs?", "เพิกถอนเครื่องนี้และปิดแท็บทั้งหมดของเครื่องนี้ใช่ไหม")
@@ -173,8 +177,28 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean) {
     var name by remember(details.optString("name")) { mutableStateOf(details.optString("name")) }
     WutTextField(th, name, { name = it.take(48) }, label = { Text(t("Device name", "ชื่อเครื่อง")) })
     TextButton({ manage("name", name) }, enabled = name.isNotBlank()) { Text(t("Save name", "บันทึกชื่อ")) }
+    val route = details.optString("relayOrigin")
+    var relay by remember(route) { mutableStateOf(route) }
+    var editRoute by remember { mutableStateOf(false) }
+    TextButton({ editRoute = !editRoute }) { Text(t("Web connection · Relay","เชื่อมต่อเว็บ · Relay")) }
+    if (editRoute) {
+        Text(t("Ask the relay operator to allow this Host ID and your Web origin. Enter the same HTTPS origin in Wut Web, then create a new code.",
+            "ให้ผู้ดูแล Relay อนุญาต Host ID นี้กับเว็บไซต์ Wut ที่ใช้ กรอกที่อยู่ HTTPS เดียวกันใน Wut Web แล้วสร้างรหัสใหม่"),fontSize=12.sp)
+        SelectionContainer { Text(details.optString("peerId"),fontSize=12.sp) }
+        WutTextField(th,relay,{ relay = it.trim().take(262) },label={ Text("https://relay.example.org") })
+        val valid = relay.isBlank() || DirectHosts.publicOrigin(relay)
+        if (!valid) Text(t("Use a public HTTPS origin without a port or path","ใช้ HTTPS สาธารณะโดยไม่ระบุพอร์ตหรือเส้นทาง"))
+        Row {
+            TextButton({ confirm = "relay" to relay },enabled=valid && relay!=route && relay.isNotEmpty()) {
+                Text(t("Allow relay","อนุญาต Relay"))
+            }
+            if (route.isNotEmpty()) TextButton({ confirm = "relay" to "" }) { Text(t("Disable","ปิด Relay")) }
+        }
+    }
     Text(when {
         details.optBoolean("relay") -> t("Relay connected. Direct is tried first.", "เชื่อมต่อ Relay แล้ว ระบบจะลองทางตรงก่อน")
+        route.isNotEmpty() -> t("Relay offline. Check TLS, the approved Host ID and the network. Retrying.",
+            "ยังไม่เชื่อม Relay ตรวจ TLS การอนุญาต Host ID และอินเทอร์เน็ต ระบบกำลังลองใหม่")
         details.optBoolean("public") -> t("Internet address found. Incoming access is unverified.", "พบที่อยู่อินเทอร์เน็ต ยังไม่ยืนยันว่าเชื่อมเข้าจากภายนอกได้")
         details.optBoolean("lan") -> t("Private address only. NAT or CGNAT may block incoming connections. No relay.",
             "พบเฉพาะที่อยู่ภายใน NAT หรือ CGNAT อาจปิดกั้นการเชื่อมจากภายนอก ยังไม่มี Relay")

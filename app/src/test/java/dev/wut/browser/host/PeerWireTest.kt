@@ -97,6 +97,17 @@ class PeerWireTest {
         assertTrue(runCatching { another.accept(packet(paired.device.key,"info")) }.isFailure)
     }
 
+    @Test fun interruptedRevokeAndDisconnectOverrideOlderEncryptedCheckpoint() {
+        val first = grants.accept(packet(invite().getString("token"), "pair")).device
+        val other = grants.accept(packet(invite().getString("token"), "pair")).device
+        val live = grants.accept(packet(invite().getString("token"), "pair")).device
+        val next = PeerGrants { now }
+        next.restore(grants.checkpoint(), mapOf(first.handle to "revoke", other.handle to "disconnect"))
+        assertFalse(next.devices.containsKey(first.handle))
+        assertTrue(next.devices.getValue(other.handle).paused)
+        assertFalse(next.devices.getValue(live.handle).paused)
+    }
+
     @Test fun bootIsOptInAndOwnerStopAlwaysWins() {
         for (boot in listOf(true,false)) {
             assertFalse(HostBackoff.automatic(false,boot,true,false,true))

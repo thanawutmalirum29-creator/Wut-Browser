@@ -28,13 +28,7 @@ internal class DirectFailure(val issue: DirectIssue) : Exception(issue.name)
 /** Only Wut's tab protocol can consume a grant. Never send credentials on a redirect. */
 internal class DirectHosts(private val store: SessionStore, private val relay: String? = null) {
     private val client = OkHttpClient.Builder()
-        .dns(object : Dns {
-            override fun lookup(hostname: String): List<InetAddress> {
-                val addresses = Dns.SYSTEM.lookup(hostname)
-                if (!addresses.all { publicAddress(it) }) throw java.net.UnknownHostException("Public address required")
-                return addresses
-            }
-        })
+        .dns(publicDns)
         .followRedirects(false).followSslRedirects(false).retryOnConnectionFailure(false)
         .callTimeout(6, TimeUnit.SECONDS).connectTimeout(5, TimeUnit.SECONDS).build()
 
@@ -219,6 +213,14 @@ internal class DirectHosts(private val store: SessionStore, private val relay: S
 
         private val endpoint = Regex("""https://(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}""")
         private val hex = Regex("[a-f0-9]{64}")
+        internal val publicDns: Dns = object : Dns {
+            override fun lookup(hostname: String): List<InetAddress> {
+                val addresses = Dns.SYSTEM.lookup(hostname)
+                if (!addresses.all { publicAddress(it) }) throw java.net.UnknownHostException("Public address required")
+                return addresses
+            }
+        }
+
         private fun publicAddress(address: InetAddress): Boolean {
             if (address.isAnyLocalAddress || address.isLoopbackAddress || address.isLinkLocalAddress ||
                 address.isSiteLocalAddress || address.isMulticastAddress) return false

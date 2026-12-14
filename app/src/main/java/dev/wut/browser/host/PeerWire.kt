@@ -170,7 +170,7 @@ internal class PeerGrants(private val now: () -> Long = System::currentTimeMilli
         return JSONObject().put("route", routeKey).put("devices", rows)
     }
 
-    fun restore(state: JSONObject) {
+    fun restore(state: JSONObject, interrupted: Map<String, String> = emptyMap()) {
         require(devices.isEmpty() && ticket == null)
         val route = state.getString("route").also { require(PeerWire.hex.matches(it)) }
         val rows = state.getJSONArray("devices")
@@ -179,7 +179,10 @@ internal class PeerGrants(private val now: () -> Long = System::currentTimeMilli
             val row = rows.getJSONObject(i)
             val device = Device(row.getString("key").also { require(PeerWire.hex.matches(it)) },
                 row.getString("name").also { require(it.length <= 48 && it.none(Char::isISOControl)) }, 0)
-            device.paused = row.getBoolean("paused")
+            // Owner actions recorded before an interrupted encrypted checkpoint
+            // can only restrict a grant. A torn resume must never widen access.
+            if (interrupted[device.handle] == "revoke") return@repeat
+            device.paused = row.getBoolean("paused") || interrupted.containsKey(device.handle)
             require(valid.put(device.handle, device) == null)
         }
         routeKey = route

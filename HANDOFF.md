@@ -2,6 +2,8 @@
 
 ## Phase 2 and 3 · feature/smart-streaming-host
 
+- After `15739ba` · Android Dashboard supports owner-confirmed HTTPS Relay and disable, public-only DNS/TLS policy and explicit Host ID registration. Journal interruptions before disconnect or revoke cannot reopen earlier rights. `bash gradlew :core:test :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug` passed (52 + 27). Sandboxed desktop full Node suite 43/43 with Electron 45.7.0. [Web staging for 15739ba](https://0c8a7292.wut-browser-web.pages.dev) matched 63/63 live responses and its manifest. Update Center in progress. Phone, iPad and authorized external networks still untested. Next test process recovery and release gates.
+
 - After `d42261b` · Web WUT2 now requires a separate trusted HTTPS relay and a seeded one-use invitation. Browser relay access requires allowed Origins and Host IDs. `npm --prefix web run build`, `npm --prefix desktop run sync`, `node cloud/public/test/direct-e2e.mjs`, `node --test desktop/host/test/peer.test.mjs` (4) and `npm --prefix cloud/public test` (23) passed locally. Chromium and Desktop host exercised UI pairing, dropped ACK, reload, frame, probe, forget and revocation over TLS loopback. Android owner UI and interrupted-revoke tests in progress. No public relay configured and no external-device claim. PR #30 on 1e2e203 passed 30 minutes, 60/120 still running.
 
 - After `1ee5a61` · Android Host opt-in reboot recovery, encrypted authorized grants and tabs, backoff, notification and owner dashboard. Local :core:test 52 and :app:testDebugUnitTest 26 passed. Debug APK, test APK and lint passed. No physical phone test yet. Next validate device gates and complete Web peer transport.

@@ -4,7 +4,7 @@ import android.app.ActivityManager
 import android.content.Context
 import android.os.PowerManager
 import android.os.SystemClock
-import dev.wut.browser.core.UrlPolicy
+import dev.wut.browser.engine.DirectHosts
 import java.net.ServerSocket
 import java.net.Socket
 import java.util.concurrent.ConcurrentHashMap
@@ -20,7 +20,7 @@ import org.json.JSONObject
 
 internal fun relayEndpoint(context: Context): String? = runCatching {
     val value = context.assets.open("cloud/network.json").bufferedReader().use { JSONObject(it.readText()).optString("relay") }
-    value.takeIf { it.startsWith("https://") && UrlPolicy.origin(it) == it }
+    value.takeIf { DirectHosts.publicOrigin(it) }
 }.getOrNull()
 
 /** No public directory dispatch. Both paths end at the same capability check. */
@@ -45,7 +45,8 @@ internal class PrivateHost(
     private val handshakes = Semaphore(32)
     private val received = AtomicLong()
     private val sent = AtomicLong()
-    private val relay = relayEndpoint(context)
+    private var relay = settings.getString("relay",relayEndpoint(context))?.takeIf { DirectHosts.publicOrigin(it) }
+    private var routeChange: Job? = null
     private var relayReady = false
     private var invitation: String? = null
     private var addresses = emptyList<String>()
@@ -75,7 +76,7 @@ internal class PrivateHost(
                 }
             }
         }
-        if (relay != null) registration = scope.launch { serveRelay(relay) }
+        relay?.let { origin -> registration = scope.launch { serveRelay(origin) } }
         if (addresses.isNotEmpty() || relay != null) issue()
     }
 
@@ -92,26 +93,27 @@ internal class PrivateHost(
             // Keep current capabilities and live tabs. Never reissue a ticket silently.
             if (relay != null) {
                 registration?.cancelAndJoin()
-                registration = scope.launch { serveRelay(relay) }
+                relay?.let { origin -> registration = scope.launch { serveRelay(origin) } }
             }
         }
     }
 
     private suspend fun serveRelay(origin: String) {
-        val client = OkHttpClient.Builder().followRedirects(false).followSslRedirects(false)
+        val client = OkHttpClient.Builder().dns(DirectHosts.publicDns).retryOnConnectionFailure(false).followRedirects(false).followSslRedirects(false)
             .pingInterval(15, TimeUnit.SECONDS).build()
         var failed = 0
         while (currentCoroutineContext().isActive) {
+            val connection = currentCoroutineContext().job
             val started = SystemClock.elapsedRealtime()
             val ended = CompletableDeferred<Unit>()
             val req = Request.Builder().url("$origin/host/" + grants.id)
                 .header("Authorization", "Bearer " + grants.routeKey).build()
             val ws = client.newWebSocket(req, object : WebSocketListener() {
                 override fun onOpen(webSocket: WebSocket, response: Response) {
-                    scope.launch { relayReady = true }
+                    scope.launch { if (connection.isActive && !ended.isCompleted && relay == origin) relayReady = true }
                 }
                 override fun onMessage(webSocket: WebSocket, bytes: ByteString) {
-                    if (bytes.size !in 76..(PeerWire.REQUEST + 16) || !handshakes.tryAcquire()) return
+                    if (!connection.isActive || ended.isCompleted || bytes.size !in 76..(PeerWire.REQUEST + 16) || !handshakes.tryAcquire()) return
                     scope.launch(Dispatchers.IO) {
                         try {
                             val answer = handle(bytes.substring(16).toByteArray()) ?: return@launch
@@ -180,6 +182,23 @@ internal class PrivateHost(
                 issue()
                 done()
             }
+            "relay" -> {
+                val approved = value.trim()
+                if (approved.isNotEmpty() && !DirectHosts.publicOrigin(approved)) return
+                if (!settings.edit().putString("relay",approved).commit()) return
+                refresh?.cancel()
+                routeChange?.cancel()
+                relay = approved.ifEmpty { null }
+                relayReady = false
+                grants.forgetInvite()
+                invitation = null
+                routeChange = scope.launch {
+                    registration?.cancelAndJoin()
+                    ensureActive()
+                    relay?.let { origin -> registration = scope.launch { serveRelay(origin) } }
+                    done()
+                }
+            }
             "name" -> value.filterNot(Char::isISOControl).trim().take(48).takeIf { it.isNotEmpty() }?.let {
                 name = it
                 settings.edit().putString("name", it).apply()
@@ -188,7 +207,7 @@ internal class PrivateHost(
                 device.paused = action != "resume"
                 if (device.paused) tabs.disconnect(value)
                 if (action == "revoke") grants.devices.remove(value)
-                scope.launch { runCatching { persist() }; done() }
+                scope.launch { runCatching { persist() }.onSuccess { done() } }
             }
         }
     }
@@ -216,6 +235,7 @@ internal class PrivateHost(
             .put("frames", tabs.sentFrames - initialFrames).put("upMs", elapsed-startedAt)
             .put("dashboard", tabs.dashboard())
             .put("code", invitation.takeIf { now < grants.expires }).put("expires", grants.expires)
+            .put("peerId", grants.id).put("relayOrigin",relay.orEmpty())
             .put("lan", addresses.isNotEmpty()).put("relay", relayReady)
             .put("public", addresses.any { !PeerWire.address(it).isSiteLocalAddress && !it.startsWith("fc") && !it.startsWith("fd") })
             .put("sent", sent.get()).put("received", received.get()).put("cpu", cpu)

@@ -26,7 +26,19 @@ internal class HostOwner(context: Context) {
     val notifications get() = app.getSystemService(NotificationManager::class.java).areNotificationsEnabled() &&
         app.getSystemService(NotificationManager::class.java).getNotificationChannel("wut-host")?.importance != NotificationManager.IMPORTANCE_NONE
 
+    val interrupted: Map<String, String> get() = prefs.all.entries
+        .filter { it.key.startsWith("deny:") }.associate { it.key.removePrefix("deny:") to it.value.toString() }
+    fun recordRestriction(id: String, op: String): Boolean {
+        require(PeerWire.hex.matches(id) && op in setOf("disconnect","revoke"))
+        return prefs.edit().putString("deny:$id", op).commit()
+    }
+    fun recorded(id: String, op: String) {
+        if (prefs.getString("deny:$id", null) == op) prefs.edit().remove("deny:$id").apply()
+    }
     fun start() {
+        // A foreground start following an OS eviction can resume the same
+        // activation. Explicit stop, revoked permissions or Force Stop cannot.
+        if (automatic(false)) return
         check(prefs.edit().putString("armed", java.util.UUID.randomUUID().toString())
             .putLong("started", System.currentTimeMillis()).putBoolean("boot",false).putBoolean("wake",false).commit())
     }
