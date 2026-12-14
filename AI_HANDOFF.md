@@ -1,5 +1,38 @@
 # Wut Browser · สถานะการรับช่วงงานอัตโนมัติ
 
+## ตรวจ Windows และ Web ชุดใหม่ผ่าน · 15 December 2026 02:57 Asia/Bangkok
+
+รับช่วงและพัฒนาต่อภายใต้ Master Task เดิม บันทึกบน `work/qualification-handoff-e8f1865` แยกจาก candidate ที่กำลังวัดต่อเนื่อง **ยังไม่ Merge หรือ Release** PR #31 head `e8f1865254747eedafc91aae21e75458a8c97391`, tested merge `abfa0ea4c3b632026102905c2cb7ca8a68dcfc30`, full tree `0bd2d5b1fe9e7e67634b1d74b088df4d8a5cc8c6`; main ยัง `f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e` ตาม snapshot ก่อนหน้า ต้องอ่านใหม่ก่อน merge
+
+### งานที่เสร็จและหลักฐานจริง
+
+- ส่ง reviewed source เข้า PR #31 แล้ว และตรวจ remote full tree ตรง local `172e855` ทุกไฟล์ เก็บ local lineage ไว้ใน `checkpoint/capture-integration-local-172e855` และ branch `work/capture-integration-20261215` ไม่มี force push
+- Windows/Linux ของ [CI49374819338](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49374819338) ผ่านจริง **69/69 ต่อ OS** รวม regression จับภาพทั้ง 9 กรณี, native app/profile restore, navigation/network/vault และ installer launches Root ตรวจ original ZIP ทุก member พร้อม source/environment/fingerprint และ validator เดิมซ้ำแล้ว บั๊ก Windows ของรอบก่อนจึงมีผล CI ใหม่ยืนยัน ไม่ใช้เฉพาะผล local มาอ้าง
+- Cloud Host ผ่าน28 tests/TURN/HTTPS/WSS/Caddy, Cloud Play112/112 และ smoke1/2/4/6/8streamsผ่าน รอบต่อเนื่อง30/60นาทีของ e8f ยังรอ original final reports
+- [Web49374819542](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49374819542) attempt2 และ [Runtime49374819324](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49374819324) attempt1ผ่าน **8+4กลุ่ม** ทั้ง reviewer และ Root ผ่าน unchanged aggregate verifier พร้อม original artifacts/source binding โดย WebKit cloud attempt1หมดเวลาระหว่างดาวน์โหลด Ubuntu dependency ก่อน product tests Rootรันซ้ำเฉพาะ jobนั้นหลังดูlogจริง Fresh job151967393568ผ่านและใช้artifact16801648489ของattempt2 ส่วน8copied jobsตรวจเวลา/runner/stepsตรงoriginalattempt1 ไม่มีเปลี่ยนsource/timeout/gate
+- Webทดสอบจริงสามengines: Cloud video1280×720/snapshot640×360/input ACK, UpdateCenter8stepsต่อengine, LocalRuntime229assertionsต่อengineพร้อม503→200และ11recoverycontrols, static7suitesและtrustedpointerregressionผ่าน เก็บfailed574byteartifactแยก ไม่ใช้เป็นqualifyingevidence
+- Android JVM101/101, lint0errors, actual sharedAPKs/signers/assetsผ่าน; primaryAPI37ห้าสายงานครบ64methods=56pass+8allowedskip, upgradesสามสายครบ9phasesไม่มีfail/skip Rootตรวจ8originalZIPและ1,369extractedmembersซ้ำพร้อมprofile/migration/inputvalidatorsเดิม Canonical/API35ยังต้องตรวจต่อ ไม่ใช่production-signedupgrade
+- Pagesdeployอัตโนมัติจากe8fเป็น `c0149f1d-0ed2-46d7-bd12-c3ff9ad8c29b` สำเร็จ27วินาที [Previewจริง](https://c0149f1d.wut-browser-web.pages.dev/) และbranchaliasตรงnewCI74files/1,916,563bytes/shell73c64f71aba5e421fce75e13ทั้งคู่ ผู้ตรวจ+Rootตรวจ146publicpayloads/header rules/manifestbefore-afterครบ ProductionpinและLatestเดิมไม่เปลี่ยน
+- หลักฐานรวม [qualification-e8f1865](docs/evidence/qualification-e8f1865/README.md) เก็บexactreceipts+hashmanifest ไม่แทนoriginalZIPsหรือreleasevalidator สถานะpendingในreceiptเก่ารักษาtimestampเดิมไว้
+
+### กำลังทำและข้อจำกัดจริง
+
+| Agent จริง | งานเสร็จ / งานปัจจุบัน |
+| --- | --- |
+| Root | รวมและPushsource, ตรวจWindows/Linux/Host/Web/Androidshardsอิสระ, LivePreviewและhandoff; รอrequiredgatesแล้วpreflight/merge/releaseตามเดิม |
+| android_recovery | Build/sharedinputs/64primarymethods/9upgradephasesผ่าน; ตรวจAPI35+canonical+equivalenceต่อ |
+| host_security_qa | Nativepackages/Host/smokeผ่าน; เก็บold8620และnewe8fenduranceต้นฉบับ, ตรวจrelease readinessแบบreadonly |
+| web_streaming | Web8+Runtime4/full74filedist/live2originsผ่าน; ตรวจgapของMasterPlan/SmartStreamingแบบreadonlyโดยไม่เปลี่ยนcandidate |
+
+มีRoot+3subagentsจริงรวม4ตามเพดานแพลตฟอร์ม การทดสอบ e8f30นาทีเริ่มjobประมาณ19:38UTCและ60นาทียังวัดอยู่ ห้ามใช้เวลาclockแทนfinalreport, ห้ามยกเลิกรอบเดิมหรือretryAPI35ของold8620เพื่อมารับรองheadใหม่ ระบบพื้นที่ชั่วคราวเคยเต็มระหว่างดาวน์โหลดAndroid ไม่มีCI/productfailureจากเหตุนี้ เก็บpartialไว้แยกและตรวจoriginalก่อนแตกใหม่ คืนพื้นที่เฉพาะสำเนาตัวติดตั้ง/APKเก่าที่เทียบSHAตรงกับoriginalZIPที่ยังเก็บไว้แล้ว ไม่ลบsource/history/userdata/originalevidence
+
+### ขั้นถัดไป / ยังไม่เริ่มรับรอง
+
+1. รอoriginalAPI35/canonical/shard-equivalenceและ30/60minของe8fผ่านครบ แล้วใช้validatorเดิมตรวจsource/run/attempt/digestทั้งหมด
+2. อ่านmain/head/PR/tag/release/inflightใหม่ก่อนmergePR31ด้วย `[publish-preview-v0.2.1]` ตามอำนาจผู้ใช้ แล้วตรึงactualmainเพื่อbuildpackagesใหม่และreleasepipelineเดิม ห้ามmergePR30ก่อนหรือเอาPRbinaryไปลงproductionkey
+3. ตรวจproductionAPKsignature, install-over0.2.0code11→0.2.1code12, protectedreleaseและpublicdownloadทุกasset เผยแพร่เป็น `v0.2.1-preview` / prerelease / ไม่ตั้งLatest ไม่เปลี่ยนProductionWebpin
+4. PhysicalAndroid/iPad, carrier/OSreboot/externalgameplay/authorizedexternalHost และStable120minยังไม่ผ่าน ขอบเขตงานต่อไปอยู่ในMasterPlan/Issue3 ไม่เช่าVPS/เปิดPublicRelay/สร้างCloudPhoneเอง
+
 ## รวม capture repair และแก้ Preview deployment · 15 ธันวาคม 2569 เวลา 02:35 น. ไทย
 
 งานยังต่อเนื่องภายใต้ Master Task เดิม Root รวมแพตช์ใน `work/capture-integration-20261215` จาก checkpoint `865d28e` แล้ว **ยังไม่ Merge หรือ Release** ต้องส่ง exact source ใหม่นี้เข้าระบบ qualification ของ PR #31 และอ่าน original results จริงก่อนตัดสินใจ Main ยังเป็น `f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e`; published baseline ยังคง v0.2.0/code 11 และ Production Web 0.3.5 ไม่มีค่าใช้จ่ายหรือระบบภายนอกใหม่

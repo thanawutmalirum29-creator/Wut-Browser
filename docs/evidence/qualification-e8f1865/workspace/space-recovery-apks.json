@@ -1,0 +1,149 @@
+{
+  "recordType": "reversible reclamation of historical duplicate extracted CI APKs",
+  "timeUTC": "2026-12-14T19:51:56.978039+00:00",
+  "exactOriginalZipBytesComparedBeforeEachRemoval": true,
+  "archivesMetadataLogsReceiptsAndCurrentCandidateUntouched": true,
+  "bytesFreed": 261356693,
+  "rows": [
+    {
+      "removedExtractedCopy": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/android-inputs-1/fixture/app-debug-androidTest.apk",
+      "originalRetainedArchive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/android-inputs-1.zip",
+      "member": "fixture/app-debug-androidTest.apk",
+      "bytes": 864432,
+      "sha256": "c039b70fec8900adac3add8e41cdf920397cf4e155571789d1760687a87b0af6"
+    },
+    {
+      "removedExtractedCopy": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/android-inputs-1/fixture/app-debug.apk",
+      "originalRetainedArchive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/android-inputs-1.zip",
+      "member": "fixture/app-debug.apk",
+      "bytes": 21228916,
+      "sha256": "403cf0083b30f961b814725a5919a2724aa3c9d716460387e4c030af78cabfc8"
+    },
+    {
+      "removedExtractedCopy": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/android-inputs-1/fixture-next/app-debug.apk",
+      "originalRetainedArchive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/android-inputs-1.zip",
+      "member": "fixture-next/app-debug.apk",
+      "bytes": 21228916,
+      "sha256": "9549c4864faca2ac97668cdffe7e405bc7509eb37823edbfb79a003cdd97a270"
+    },
+    {
+      "removedExtractedCopy": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/android-inputs-1/plain/app-debug-androidTest.apk",
+      "originalRetainedArchive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/android-inputs-1.zip",
+      "member": "plain/app-debug-androidTest.apk",
+      "bytes": 857659,
+      "sha256": "40a998b5986ca480f15a4444879f69f74962c52c87270f2c55f86e9f471a9e20"
+    },
+    {
+      "removedExtractedCopy": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/android-inputs-1/plain/app-debug.apk",
+      "originalRetainedArchive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/android-inputs-1.zip",
+      "member": "plain/app-debug.apk",
+      "bytes": 21227062,
+      "sha256": "a1e73e5faf8cf528e681a719995942fc946a8c9c99f16b45efe887772ed6c8e9"
+    },
+    {
+      "removedExtractedCopy": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/android-inputs-1/plain-next/app-debug.apk",
+      "originalRetainedArchive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/android-inputs-1.zip",
+      "member": "plain-next/app-debug.apk",
+      "bytes": 21227062,
+      "sha256": "3ce16238a3f208448bbb7ff1cec0bb8e601549a17dd8e55f6299e52facfd6967"
+    },
+    {
+      "removedExtractedCopy": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/android-inputs-1/published/app-debug-androidTest.apk",
+      "originalRetainedArchive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/android-inputs-1.zip",
+      "member": "published/app-debug-androidTest.apk",
+      "bytes": 854551,
+      "sha256": "f0fe3ab9f4307f7f77b927cd4596180dda59de457e4a210409a6c8721a20f521"
+    },
+    {
+      "removedExtractedCopy": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/android-inputs-1/published/app-debug.apk",
+      "originalRetainedArchive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/android-inputs-1.zip",
+      "member": "published/app-debug.apk",
+      "bytes": 21098870,
+      "sha256": "833e257f7ac7942207e8111ebdec3849529051e34b3bd021674d7246a84ddea6"
+    },
+    {
+      "removedExtractedCopy": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/build-reports-and-debug-apk-1/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+      "originalRetainedArchive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/build-reports-and-debug-apk-1.zip",
+      "member": "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+      "bytes": 857659,
+      "sha256": "40a998b5986ca480f15a4444879f69f74962c52c87270f2c55f86e9f471a9e20"
+    },
+    {
+      "removedExtractedCopy": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/build-reports-and-debug-apk-1/app/build/outputs/apk/debug/app-debug.apk",
+      "originalRetainedArchive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49354021413/build-reports-and-debug-apk-1.zip",
+      "member": "app/build/outputs/apk/debug/app-debug.apk",
+      "bytes": 21227062,
+      "sha256": "a1e73e5faf8cf528e681a719995942fc946a8c9c99f16b45efe887772ed6c8e9"
+    },
+    {
+      "removedExtractedCopy": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/android-inputs-1/fixture/app-debug-androidTest.apk",
+      "originalRetainedArchive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/android-inputs-1.zip",
+      "member": "fixture/app-debug-androidTest.apk",
+      "bytes": 864435,
+      "sha256": "8edc025f1fd5f8e87f4639521d9951de85b6d362390b970454643d53d8d10e8b"
+    },
+    {
+      "removedExtractedCopy": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/android-inputs-1/fixture/app-debug.apk",
+      "originalRetainedArchive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/android-inputs-1.zip",
+      "member": "fixture/app-debug.apk",
+      "bytes": 21231376,
+      "sha256": "4eb9ee1edb20361c1663d81fbd3bfc189fbf7dfc81684bd66d5b78857926948f"
+    },
+    {
+      "removedExtractedCopy": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/android-inputs-1/fixture-next/app-debug.apk",
+      "originalRetainedArchive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/android-inputs-1.zip",
+      "member": "fixture-next/app-debug.apk",
+      "bytes": 21231376,
+      "sha256": "23de3b7a84f1db10b46ead54706a2bc3f7e96f6d3a72641b31d8a1e3e0dd7e77"
+    },
+    {
+      "removedExtractedCopy": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/android-inputs-1/plain/app-debug-androidTest.apk",
+      "originalRetainedArchive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/android-inputs-1.zip",
+      "member": "plain/app-debug-androidTest.apk",
+      "bytes": 857659,
+      "sha256": "3a10c8e934cdc631dcfb5a695509fa0a171b386b4e58eb49e816d7083783a2dd"
+    },
+    {
+      "removedExtractedCopy": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/android-inputs-1/plain/app-debug.apk",
+      "originalRetainedArchive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/android-inputs-1.zip",
+      "member": "plain/app-debug.apk",
+      "bytes": 21229526,
+      "sha256": "0e1992a40d21302ab21d10985b778a08047bf669dcbf2153e5246b17d94d11e9"
+    },
+    {
+      "removedExtractedCopy": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/android-inputs-1/plain-next/app-debug.apk",
+      "originalRetainedArchive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/android-inputs-1.zip",
+      "member": "plain-next/app-debug.apk",
+      "bytes": 21229526,
+      "sha256": "ac5ba927a2002e7344caac0e3fb06ae2e5e8e10cf469f5cea6854f5c162b7b6d"
+    },
+    {
+      "removedExtractedCopy": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/android-inputs-1/published/app-debug-androidTest.apk",
+      "originalRetainedArchive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/android-inputs-1.zip",
+      "member": "published/app-debug-androidTest.apk",
+      "bytes": 854551,
+      "sha256": "6a6e68c0f09fd64b5cbb3d9a25f2fe8f5d307a7f9cfe658cef0091f5ef65c42e"
+    },
+    {
+      "removedExtractedCopy": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/android-inputs-1/published/app-debug.apk",
+      "originalRetainedArchive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/android-inputs-1.zip",
+      "member": "published/app-debug.apk",
+      "bytes": 21098870,
+      "sha256": "50b3793501cba37e5e9238e426a60534448b20b4dd2f5f7ce4ffcec361750c84"
+    },
+    {
+      "removedExtractedCopy": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/build-reports-and-debug-apk-1/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+      "originalRetainedArchive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/build-reports-and-debug-apk-1.zip",
+      "member": "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+      "bytes": 857659,
+      "sha256": "3a10c8e934cdc631dcfb5a695509fa0a171b386b4e58eb49e816d7083783a2dd"
+    },
+    {
+      "removedExtractedCopy": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/build-reports-and-debug-apk-1/app/build/outputs/apk/debug/app-debug.apk",
+      "originalRetainedArchive": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/build-reports-and-debug-apk-1.zip",
+      "member": "app/build/outputs/apk/debug/app-debug.apk",
+      "bytes": 21229526,
+      "sha256": "0e1992a40d21302ab21d10985b778a08047bf669dcbf2153e5246b17d94d11e9"
+    }
+  ]
+}

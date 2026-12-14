@@ -1,0 +1,130 @@
+{
+  "failure": {
+    "scope": "local artifact materialization, not CI test execution",
+    "error": "OSError [Errno 28] No space left on device",
+    "browserCloud": {
+      "artifactId": 16802157582,
+      "stage": "extractall after original ZIP size/digest/CRC verification",
+      "originalZipRetained": true,
+      "partialExtractAccepted": false
+    },
+    "isolation": {
+      "artifactId": 16802840193,
+      "stage": "download write before verification",
+      "partialZipRetained": true,
+      "accepted": false
+    },
+    "metadata": {
+      "file": "jobs-first-device-artifacts.json",
+      "partial": true
+    },
+    "filesDeletedByThisAgent": 0,
+    "observedAfterUTC": "2026-12-14T19:47:55Z",
+    "recordedAtUTC": "2026-12-14 19:49:44 UTC"
+  },
+  "items": [
+    {
+      "id": 16802840193,
+      "node_id": "MDg6QXJ0aWZhY3QxNjgwMjg0MDE5Mw==",
+      "name": "shadow-isolation-1",
+      "size_in_bytes": 4583353,
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16802840193",
+      "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16802840193/zip",
+      "expired": false,
+      "digest": "sha256:0c3ea9a497c7e2e2f47e2a5ac4dd77a761ca11dacfa916d023430727799a7bd0",
+      "created_at": "2026-12-14T19:47:34Z",
+      "updated_at": "2026-12-14T19:47:34Z",
+      "expires_at": "2027-01-13T19:47:32Z",
+      "workflow_run": {
+        "id": 49374819338,
+        "repository_id": 1493799673,
+        "head_repository_id": 1493799673,
+        "head_branch": "feature/smart-streaming-host",
+        "head_sha": "e8f1865254747eedafc91aae21e75458a8c97391"
+      }
+    },
+    {
+      "id": 16802157582,
+      "node_id": "MDg6QXJ0aWZhY3QxNjgwMjE1NzU4Mg==",
+      "name": "shadow-browser-cloud-1",
+      "size_in_bytes": 3377458,
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16802157582",
+      "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16802157582/zip",
+      "expired": false,
+      "digest": "sha256:8e88074a1edcec46d0fc1a6eae0d7aee97ef4b5f0d1cb5bd39fa8115e1dfdc36",
+      "created_at": "2026-12-14T19:47:12Z",
+      "updated_at": "2026-12-14T19:47:12Z",
+      "expires_at": "2027-01-13T19:47:11Z",
+      "workflow_run": {
+        "id": 49374819338,
+        "repository_id": 1493799673,
+        "head_repository_id": 1493799673,
+        "head_branch": "feature/smart-streaming-host",
+        "head_sha": "e8f1865254747eedafc91aae21e75458a8c97391"
+      }
+    }
+  ],
+  "partialMetadataSnapshot": {
+    "path": "jobs-first-device-artifacts-enospc.partial.json",
+    "bytes": 40960,
+    "sha256": "3d0ae9e110806ace8d6f95de1819ba49c81480a8ed2df3c9ecb0a8f88fb2f0b0"
+  },
+  "recovery": [
+    {
+      "artifactId": 16802840193,
+      "expectedMetadata": {
+        "id": 16802840193,
+        "node_id": "MDg6QXJ0aWZhY3QxNjgwMjg0MDE5Mw==",
+        "name": "shadow-isolation-1",
+        "size_in_bytes": 4583353,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16802840193",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16802840193/zip",
+        "expired": false,
+        "digest": "sha256:0c3ea9a497c7e2e2f47e2a5ac4dd77a761ca11dacfa916d023430727799a7bd0",
+        "created_at": "2026-12-14T19:47:34Z",
+        "updated_at": "2026-12-14T19:47:34Z",
+        "expires_at": "2027-01-13T19:47:32Z",
+        "workflow_run": {
+          "id": 49374819338,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "feature/smart-streaming-host",
+          "head_sha": "e8f1865254747eedafc91aae21e75458a8c97391"
+        }
+      },
+      "actualBytes": 3145728,
+      "actualSha256": "98e98bc6876f6e31bee4485beb89a5a3538cd2a2866e0546edb7f11c6cdf6e11",
+      "partialDownloadQuarantine": "shadow-isolation-1.partial-download-enospc.zip",
+      "acceptedAsEvidence": false
+    },
+    {
+      "artifactId": 16802157582,
+      "expectedMetadata": {
+        "id": 16802157582,
+        "node_id": "MDg6QXJ0aWZhY3QxNjgwMjE1NzU4Mg==",
+        "name": "shadow-browser-cloud-1",
+        "size_in_bytes": 3377458,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16802157582",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16802157582/zip",
+        "expired": false,
+        "digest": "sha256:8e88074a1edcec46d0fc1a6eae0d7aee97ef4b5f0d1cb5bd39fa8115e1dfdc36",
+        "created_at": "2026-12-14T19:47:12Z",
+        "updated_at": "2026-12-14T19:47:12Z",
+        "expires_at": "2027-01-13T19:47:11Z",
+        "workflow_run": {
+          "id": 49374819338,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "feature/smart-streaming-host",
+          "head_sha": "e8f1865254747eedafc91aae21e75458a8c97391"
+        }
+      },
+      "actualBytes": 3377458,
+      "actualSha256": "8e88074a1edcec46d0fc1a6eae0d7aee97ef4b5f0d1cb5bd39fa8115e1dfdc36",
+      "uncompressedBytes": 26641634,
+      "originalZipValid": true,
+      "partialExtractQuarantine": "shadow-browser-cloud-1.partial-extract-enospc"
+    }
+  ],
+  "partialFilesPreserved": true
+}

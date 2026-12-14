@@ -1,0 +1,148 @@
+{
+  "recordType": "root independent original eight Android shard ZIP checks plus unchanged upgrade/profile validators",
+  "checkedAtUTC": "2026-12-14T19:56:06.404403+00:00",
+  "head": "e8f1865254747eedafc91aae21e75458a8c97391",
+  "source": "abfa0ea4c3b632026102905c2cb7ca8a68dcfc30",
+  "tree": "0bd2d5b1fe9e7e67634b1d74b088df4d8a5cc8c6",
+  "run": 49374819338,
+  "attempt": 1,
+  "officialOriginalArchives": [
+    {
+      "id": 16802157582,
+      "name": "shadow-browser-cloud-1",
+      "bytes": 3377458,
+      "sha256": "8e88074a1edcec46d0fc1a6eae0d7aee97ef4b5f0d1cb5bd39fa8115e1dfdc36",
+      "extractedMembersMatched": 142
+    },
+    {
+      "id": 16802840193,
+      "name": "shadow-isolation-1",
+      "bytes": 4583353,
+      "sha256": "0c3ea9a497c7e2e2f47e2a5ac4dd77a761ca11dacfa916d023430727799a7bd0",
+      "extractedMembersMatched": 374
+    },
+    {
+      "id": 16803055161,
+      "name": "shadow-localization-1",
+      "bytes": 3305451,
+      "sha256": "f57b6f7c5ab710af6b7bc22397bed42dbca75c691c62e1118df038d53d630d7e",
+      "extractedMembersMatched": 177
+    },
+    {
+      "id": 16802068536,
+      "name": "shadow-network-profiles-1",
+      "bytes": 5097745,
+      "sha256": "2437ac587a8704271ce7bbfa8f9fe953bca811e1c7227dc842a15add97aef69b",
+      "extractedMembersMatched": 248
+    },
+    {
+      "id": 16800449931,
+      "name": "shadow-controls-1",
+      "bytes": 8476699,
+      "sha256": "9e7a5bcec4c696ea63d2167effaf254e7fdd63b88070dcd20cbc3e25c912c04a",
+      "extractedMembersMatched": 291
+    },
+    {
+      "id": 16803385594,
+      "name": "shadow-profile-upgrade-1",
+      "bytes": 2010711,
+      "sha256": "06a5bfee5703b086b036b4f1ab8b589f59d965ff4a652c8455627a30e80d26b1",
+      "extractedMembersMatched": 54
+    },
+    {
+      "id": 16801184073,
+      "name": "shadow-published-source-migration-1",
+      "bytes": 1798907,
+      "sha256": "4ee5d4aa821e7bab2c621557379c03ee309b80a441061031eaec268b1abe36c4",
+      "extractedMembersMatched": 41
+    },
+    {
+      "id": 16802921234,
+      "name": "shadow-same-source-upgrade-1",
+      "bytes": 1290915,
+      "sha256": "f159d2d634d1bc210740b3a0a9cd7bbe92712b7146b006c1c2e3783d7eb2b716",
+      "extractedMembersMatched": 42
+    }
+  ],
+  "allOriginalAndExtractedBytesMatch": true,
+  "originalPredicatesModified": false,
+  "originalAgentReceiptsModified": false,
+  "primaryInventoryMethods": 64,
+  "upgradeResults": {
+    "run": 49374819338,
+    "attempt": 1,
+    "source": "abfa0ea4c3b632026102905c2cb7ca8a68dcfc30",
+    "tree": "0bd2d5b1fe9e7e67634b1d74b088df4d8a5cc8c6",
+    "allThreeLanesPassed": true,
+    "originalPhaseExecutions": 9,
+    "phaseFailures": 0,
+    "phaseSkips": 0,
+    "sharedBundleAndSignerVerified": true,
+    "allEightDeviceAndProviderBindingsMatch": true,
+    "profileContract": {
+      "status": "passed",
+      "populations": [
+        2,
+        4,
+        8
+      ],
+      "sharedDefaultControls": true,
+      "persistentStores": [
+        "cookie",
+        "local",
+        "indexed",
+        "cache",
+        "serviceWorker"
+      ],
+      "actualIndependentSplit": true,
+      "operations": {
+        "status": "passed",
+        "providerVersion": "145.0.7632.218",
+        "scopedClears": 2,
+        "durableCompletionBeforeSuccess": true,
+        "loadedDeletion": "pending_restart"
+      },
+      "websitePopup": {
+        "status": "passed",
+        "openerProfileSharedIntentionally": true,
+        "realGesture": true,
+        "retainedLocationPreserved": true,
+        "riskDecisionAndDurableMapping": true,
+        "actualPostMessageAndBack": true,
+        "savedTabsBeforePopup": 32,
+        "ownedGoogleRedirect": true,
+        "realGoogleLoginTested": false,
+        "cookieTransferClaimed": false,
+        "visualReviewRequired": true
+      },
+      "profileUi": {
+        "status": "passed",
+        "languages": [
+          "en",
+          "th"
+        ],
+        "multiProfileSupported": true,
+        "clearDataSupported": true,
+        "cancelPreservesSession": true,
+        "visualReviewRequired": true
+      },
+      "profileUpgrade": "passed_code_12_to_13_eight_profiles",
+      "closedProfileRetained": true,
+      "unknownNativeProfilesPreserved": true,
+      "rememberedFullscreenModePreserved": true,
+      "scope": "Owned fixtures; synthetic login is live-server evidence, persistent cookies are separately checked across process/update. No real-game session continuity claim."
+    },
+    "lanes": {
+      "profile-upgrade": "profile-upgrade-verification.json",
+      "published-source-migration": "published-source-migration-verification.json",
+      "same-source-upgrade": "same-source-upgrade-verification.json"
+    },
+    "canonicalComparison": "pending canonical completion",
+    "androidQualificationPassed": false,
+    "verifiedAtUTC": "2026-12-14T19:56:06.403468+00:00"
+  },
+  "limitations": [
+    "Canonical API37 and API35 verification remain pending",
+    "Disposable emulator debug signers do not establish production signed install-over"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "requestedAtUTC": "2026-12-14 19:51:33 UTC",
+  "run": 49374819542,
+  "originalAttempt": 1,
+  "job": 151957275331,
+  "source": "e8f1865254747eedafc91aae21e75458a8c97391",
+  "reason": "Observed selected-browser dependency download occupied the setup step until cancellation near the existing 12-minute job bound; no product method executed. Original log/partial ZIP and unchanged-validator rejection preserved. One selective retry with identical source and existing bounds.",
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Action completed."
+      }
+    ],
+    "structuredContent": {
+      "success": true
+    },
+    "isError": false
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "run": 49374819338,
+  "attempt": 1,
+  "candidateHead": "e8f1865254747eedafc91aae21e75458a8c97391",
+  "source": "abfa0ea4c3b632026102905c2cb7ca8a68dcfc30",
+  "tree": "0bd2d5b1fe9e7e67634b1d74b088df4d8a5cc8c6",
+  "lane": "published-source-migration",
+  "jobId": 151960506283,
+  "conclusion": "success",
+  "completedAt": "2026-12-14T19:52:56Z",
+  "originalArtifact": {
+    "id": 16801184073,
+    "name": "shadow-published-source-migration-1",
+    "bytes": 1798907,
+    "sha256": "4ee5d4aa821e7bab2c621557379c03ee309b80a441061031eaec268b1abe36c4",
+    "githubDigest": "sha256:4ee5d4aa821e7bab2c621557379c03ee309b80a441061031eaec268b1abe36c4",
+    "zipCrc": true,
+    "root": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49374819338/shadow-published-source-migration-1",
+    "savedAt": "2026-12-14T19:54:50.197878+00:00"
+  },
+  "device": {
+    "status": "passed",
+    "lane": "published-source-migration",
+    "serial": "emulator-5554",
+    "source": "abfa0ea4c3b632026102905c2cb7ca8a68dcfc30",
+    "androidApi": 37,
+    "sdkFull": "37.0",
+    "abi": "x86_64",
+    "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+    "systemImageRevision": "8",
+    "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+    "requiredProfileOperations": true,
+    "profileCapabilitiesMustActuallyPass": true,
+    "sequence": [
+      "published-source-11-to-12"
+    ],
+    "startedEpochMs": 1797277841377,
+    "finishedStage": "complete",
+    "exitCode": 0,
+    "finishedEpochMs": 1797277968907
+  },
+  "provider": [
+    "com.google.android.webview",
+    "145.0.7632.218"
+  ],
+  "bundleArtifactId": 16801387505,
+  "sharedInputsMatch": true,
+  "rawPhasesReparsed": true,
+  "phases": [
+    {
+      "phase": "baseline-seed",
+      "summary": {
+        "tests": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "runnerCompleted": true,
+        "incompleteTests": 0
+      },
+      "methods": [
+        {
+          "className": "dev.wut.browser.UpgradeDeviceTest",
+          "method": "seedUpgradeData",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "phase": "baseline-preflight",
+      "summary": {
+        "tests": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "runnerCompleted": true,
+        "incompleteTests": 0
+      },
+      "methods": [
+        {
+          "className": "dev.wut.browser.UpgradeDeviceTest",
+          "method": "verifySeedBeforeUpgrade",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "phase": "network-verify",
+      "summary": {
+        "tests": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "runnerCompleted": true,
+        "incompleteTests": 0
+      },
+      "methods": [
+        {
+          "className": "dev.wut.browser.UpgradeDeviceTest",
+          "method": "verifyBaselineSourceMigration",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "proof": {
+    "baselineSource": "fb8f8933b8445ac08cd86afd3d55b5c1fe8c37fd",
+    "candidateSource": "abfa0ea4c3b632026102905c2cb7ca8a68dcfc30",
+    "beforeVersionCode": 11,
+    "afterVersionCode": 12,
+    "baselineProductionAndTestSourcesUnmodified": true,
+    "matchingDebugSignerSha256": [
+      "6fe01188d49561ed556c762701e0d25d5e5cec05a17941dbd9a517d5589c36eb"
+    ],
+    "restoredTabCount": 8,
+    "networkMode": "SYSTEM",
+    "storedMarkersPreserved": true,
+    "baselineFreshProcessPreflightPassed": true
+  },
+  "scope": "Original disposable-emulator debug install-r evidence; not production-signing or real-game continuity proof."
+}

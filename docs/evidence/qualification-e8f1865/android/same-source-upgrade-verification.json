@@ -1,0 +1,120 @@
+{
+  "run": 49374819338,
+  "attempt": 1,
+  "candidateHead": "e8f1865254747eedafc91aae21e75458a8c97391",
+  "source": "abfa0ea4c3b632026102905c2cb7ca8a68dcfc30",
+  "tree": "0bd2d5b1fe9e7e67634b1d74b088df4d8a5cc8c6",
+  "lane": "same-source-upgrade",
+  "jobId": 151960506145,
+  "conclusion": "success",
+  "completedAt": "2026-12-14T19:53:53Z",
+  "originalArtifact": {
+    "id": 16802921234,
+    "name": "shadow-same-source-upgrade-1",
+    "bytes": 1290915,
+    "sha256": "f159d2d634d1bc210740b3a0a9cd7bbe92712b7146b006c1c2e3783d7eb2b716",
+    "githubDigest": "sha256:f159d2d634d1bc210740b3a0a9cd7bbe92712b7146b006c1c2e3783d7eb2b716",
+    "zipCrc": true,
+    "root": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49374819338/shadow-same-source-upgrade-1",
+    "savedAt": "2026-12-14T19:54:49.612171+00:00"
+  },
+  "device": {
+    "status": "passed",
+    "lane": "same-source-upgrade",
+    "serial": "emulator-5554",
+    "source": "abfa0ea4c3b632026102905c2cb7ca8a68dcfc30",
+    "androidApi": 37,
+    "sdkFull": "37.0",
+    "abi": "x86_64",
+    "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+    "systemImageRevision": "8",
+    "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+    "requiredProfileOperations": true,
+    "profileCapabilitiesMustActuallyPass": true,
+    "sequence": [
+      "same-source-12-to-13"
+    ],
+    "startedEpochMs": 1797277877148,
+    "finishedStage": "complete",
+    "exitCode": 0,
+    "finishedEpochMs": 1797278027312
+  },
+  "provider": [
+    "com.google.android.webview",
+    "145.0.7632.218"
+  ],
+  "bundleArtifactId": 16801387505,
+  "sharedInputsMatch": true,
+  "rawPhasesReparsed": true,
+  "phases": [
+    {
+      "phase": "upgrade-seed",
+      "summary": {
+        "tests": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "runnerCompleted": true,
+        "incompleteTests": 0
+      },
+      "methods": [
+        {
+          "className": "dev.wut.browser.UpgradeDeviceTest",
+          "method": "seedUpgradeData",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "phase": "upgrade-preflight",
+      "summary": {
+        "tests": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "runnerCompleted": true,
+        "incompleteTests": 0
+      },
+      "methods": [
+        {
+          "className": "dev.wut.browser.UpgradeDeviceTest",
+          "method": "verifySeedBeforeUpgrade",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "phase": "upgrade-verify",
+      "summary": {
+        "tests": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "runnerCompleted": true,
+        "incompleteTests": 0
+      },
+      "methods": [
+        {
+          "className": "dev.wut.browser.UpgradeDeviceTest",
+          "method": "verifyUpgradeData",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "proof": {
+    "beforeVersionCode": 12,
+    "afterVersionCode": 13,
+    "storedMarkersPreserved": true,
+    "profileIdentityPreserved": true,
+    "processStop": {
+      "operation": "adb shell am force-stop dev.wut.browser",
+      "beforePid": 4979,
+      "afterPid": null,
+      "fixtureRenderingConfirmed": true,
+      "timestampEpochMs": 1797278000798,
+      "scope": "Explicit host-controlled process stop; not an actual OS low-memory kill"
+    }
+  },
+  "scope": "Original disposable-emulator debug install-r evidence; not production-signing or real-game continuity proof."
+}

@@ -1,0 +1,180 @@
+{
+  "run": 49374819338,
+  "attempt": 1,
+  "candidateHead": "e8f1865254747eedafc91aae21e75458a8c97391",
+  "source": "abfa0ea4c3b632026102905c2cb7ca8a68dcfc30",
+  "tree": "0bd2d5b1fe9e7e67634b1d74b088df4d8a5cc8c6",
+  "lane": "profile-upgrade",
+  "jobId": 151960506166,
+  "conclusion": "success",
+  "completedAt": "2026-12-14T19:51:37Z",
+  "originalArtifact": {
+    "id": 16803385594,
+    "name": "shadow-profile-upgrade-1",
+    "bytes": 2010711,
+    "sha256": "06a5bfee5703b086b036b4f1ab8b589f59d965ff4a652c8455627a30e80d26b1",
+    "githubDigest": "sha256:06a5bfee5703b086b036b4f1ab8b589f59d965ff4a652c8455627a30e80d26b1",
+    "zipCrc": true,
+    "root": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49374819338/shadow-profile-upgrade-1",
+    "savedAt": "2026-12-14T19:54:49.680125+00:00"
+  },
+  "device": {
+    "status": "passed",
+    "lane": "profile-upgrade",
+    "serial": "emulator-5554",
+    "source": "abfa0ea4c3b632026102905c2cb7ca8a68dcfc30",
+    "androidApi": 37,
+    "sdkFull": "37.0",
+    "abi": "x86_64",
+    "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+    "systemImageRevision": "8",
+    "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+    "requiredProfileOperations": true,
+    "profileCapabilitiesMustActuallyPass": true,
+    "sequence": [
+      "profile-upgrade-12-to-13"
+    ],
+    "startedEpochMs": 1797277770961,
+    "finishedStage": "complete",
+    "exitCode": 0,
+    "finishedEpochMs": 1797277889593
+  },
+  "provider": [
+    "com.google.android.webview",
+    "145.0.7632.218"
+  ],
+  "bundleArtifactId": 16801387505,
+  "sharedInputsMatch": true,
+  "rawPhasesReparsed": true,
+  "phases": [
+    {
+      "phase": "seed-junit",
+      "summary": {
+        "tests": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "runnerCompleted": true,
+        "incompleteTests": 0
+      },
+      "methods": [
+        {
+          "className": "dev.wut.browser.ProfileUpgradeDeviceTest",
+          "method": "seedIndependentProfiles",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "phase": "preflight-junit",
+      "summary": {
+        "tests": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "runnerCompleted": true,
+        "incompleteTests": 0
+      },
+      "methods": [
+        {
+          "className": "dev.wut.browser.ProfileUpgradeDeviceTest",
+          "method": "verifyIndependentProfilesBeforeUpgrade",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "phase": "verify-junit",
+      "summary": {
+        "tests": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "runnerCompleted": true,
+        "incompleteTests": 0
+      },
+      "methods": [
+        {
+          "className": "dev.wut.browser.ProfileUpgradeDeviceTest",
+          "method": "verifyIndependentProfilesAfterUpgrade",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "proof": {
+    "beforeVersionCode": 12,
+    "afterVersionCode": 13,
+    "ownedProfileCount": 8,
+    "retainedClosedProfiles": 1,
+    "exactProfileIdsPreserved": true,
+    "allFivePersistentMarkersPreserved": true,
+    "pendingRetirementCompletedInFreshProcess": true,
+    "unknownNativeProfilePreserved": true,
+    "originalTabAndProfileMetadataPreserved": true,
+    "phasePids": {
+      "seed": 3301,
+      "preflight": 5117,
+      "verify": 5639
+    },
+    "sourceSha256": "5f3d0e72dca0afb53dbbdb62a84c2d4ef787c1c5c4b90894b8f26c502cda8136",
+    "checkpointSha256": "76b306642b9d125e5a987a9efa10326b5b02ffe6ec2dbcc01d3b6ba6bb6c74aa",
+    "uninstallOrDataClearBetweenPhases": false,
+    "downgradeUsed": false,
+    "temporaryPageContinuityClaimed": false
+  },
+  "scope": "Original disposable-emulator debug install-r evidence; not production-signing or real-game continuity proof.",
+  "crossLaneProfileContract": {
+    "status": "passed",
+    "populations": [
+      2,
+      4,
+      8
+    ],
+    "sharedDefaultControls": true,
+    "persistentStores": [
+      "cookie",
+      "local",
+      "indexed",
+      "cache",
+      "serviceWorker"
+    ],
+    "actualIndependentSplit": true,
+    "operations": {
+      "status": "passed",
+      "providerVersion": "145.0.7632.218",
+      "scopedClears": 2,
+      "durableCompletionBeforeSuccess": true,
+      "loadedDeletion": "pending_restart"
+    },
+    "websitePopup": {
+      "status": "passed",
+      "openerProfileSharedIntentionally": true,
+      "realGesture": true,
+      "retainedLocationPreserved": true,
+      "riskDecisionAndDurableMapping": true,
+      "actualPostMessageAndBack": true,
+      "savedTabsBeforePopup": 32,
+      "ownedGoogleRedirect": true,
+      "realGoogleLoginTested": false,
+      "cookieTransferClaimed": false,
+      "visualReviewRequired": true
+    },
+    "profileUi": {
+      "status": "passed",
+      "languages": [
+        "en",
+        "th"
+      ],
+      "multiProfileSupported": true,
+      "clearDataSupported": true,
+      "cancelPreservesSession": true,
+      "visualReviewRequired": true
+    },
+    "profileUpgrade": "passed_code_12_to_13_eight_profiles",
+    "closedProfileRetained": true,
+    "unknownNativeProfilesPreserved": true,
+    "rememberedFullscreenModePreserved": true,
+    "scope": "Owned fixtures; synthetic login is live-server evidence, persistent cookies are separately checked across process/update. No real-game session continuity claim."
+  }
+}
