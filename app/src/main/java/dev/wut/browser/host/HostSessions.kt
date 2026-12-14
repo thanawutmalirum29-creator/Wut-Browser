@@ -15,7 +15,7 @@ internal interface HostPage : AutoCloseable {
     fun history(op: String)
     fun resize(height: Int)
     suspend fun input(command: JSONObject): JSONObject
-    suspend fun snapshot(known: String): JSONObject
+    suspend fun snapshot(known: String, limit: Int, jpeg: Int): JSONObject
 }
 
 internal class HostRejection(val code: String) : Exception()
@@ -74,7 +74,13 @@ internal class HostSessions(
                 if (task.optBoolean("metadataOnly")) JSONObject()
                 else {
                     if (!tab.capture.tryLock()) throw HostRejection("busy")
-                    try { page.snapshot(task.optString("known")) } finally { tab.capture.unlock() }
+                    try {
+                        val capture = task.optJSONObject("capture")
+                        val limit = capture?.getInt("height") ?: 1080
+                        val jpeg = capture?.getInt("jpeg") ?: 65
+                        require(limit in listOf(144, 240, 360, 480, 720, 1080) && jpeg in 30..90)
+                        page.snapshot(task.optString("known"), limit, jpeg)
+                    } finally { tab.capture.unlock() }
                 }
             } else tab.queue.withLock {
                 if (tabs[session] !== tab) throw HostRejection("gone")

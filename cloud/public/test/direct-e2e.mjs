@@ -14,6 +14,7 @@ import { state } from '../../../desktop/supervisor/state.cjs'
 import { sessions } from '../../../desktop/host/sessions.mjs'
 import { hostState } from '../../../desktop/host/state.mjs'
 import { directServer, pairing } from '../direct.mjs'
+import { terminalInvitation } from '../direct-cli.mjs'
 import { engines, frozenBuild, staticOrigin, wait } from '../../../web/tests/local-runtime-support.mjs'
 
 const home = mkdtempSync(join(tmpdir(), 'wut-direct-browser-'))
@@ -111,9 +112,43 @@ try {
   assert.equal(await page.inputValue('#compute-source'), id)
   assert.equal(pairs.devices().length, 1)
   assert.ok(proofs >= 2)
+  await page.click('#direct-saved button:first-of-type')
+  await page.fill('#direct-rename input', 'เครื่องทดสอบ A')
+  await page.click('#direct-rename button.primary')
+  await page.waitForFunction(() => document.querySelector('#direct-status').textContent === 'เครื่องทดสอบ A')
   await page.reload()
   await page.waitForSelector('#compute-source option[data-device]', { state: 'attached' })
   assert.equal(await page.locator('#compute-source option[data-device]').getAttribute('value'), id)
+  assert.equal(await page.locator('#compute-source option[data-device]').getAttribute('data-device'), 'เครื่องทดสอบ A')
+  pairs.revoke(pairs.devices()[0].device)
+  assert.equal(pairs.devices().length, 0)
+  await page.click('#cloud-play summary')
+  // Reconstruct the terminal's pixels in memory. Only the shipped QR input
+  // receives an image. Never log, persist or upload a readable invitation.
+  const qr = terminalInvitation(pairs.issue()).split('\n').map(row => row.slice(9, -4))
+  await page.locator('#direct-image').evaluate(async (field, lines) => {
+    const canvas = document.createElement('canvas')
+    const cell = 8
+    canvas.width = lines[0].length * cell
+    canvas.height = lines.length * cell * 2
+    const ctx = canvas.getContext('2d')
+    ctx.fillStyle = 'white'
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    ctx.fillStyle = 'black'
+    lines.forEach((line, r) => Array.from(line).forEach((v, x) => {
+      if ('▀█'.includes(v)) ctx.fillRect(x * cell, r * 2 * cell, cell, cell)
+      if ('▄█'.includes(v)) ctx.fillRect(x * cell, (r * 2 + 1) * cell, cell, cell)
+    }))
+    const image = await new Promise(done => canvas.toBlob(done))
+    const data = new DataTransfer()
+    data.items.add(new File([image], 'invitation.png', { type: 'image/png' }))
+    field.files = data.files
+    field.dispatchEvent(new Event('change'))
+  }, qr)
+  await page.waitForFunction(() => document.querySelector('#direct-status').textContent === 'เครื่องทดสอบ A')
+  assert.equal(await page.inputValue('#direct-image'), '')
+  assert.equal(pairs.devices().length, 1)
+  assert.equal(await page.inputValue('#compute-source'), id)
   async function open(target, count) {
     if (count > 1) await page.click('#new-tab')
     await page.selectOption('#compute-source', target)
@@ -145,7 +180,17 @@ try {
   assert.ok(proofs > prior)
   assert.deepEqual(await game.evaluate(() => [window.instance, window.edits, window.taps,
     document.querySelector('input').value]), [original, 1, 1, 'ไทย A9!'])
+  // Prove adaptive capture on the retained session, then request a stable
+  // 360p first pane for the original simultaneous two-image assertion.
+  assert.equal(await first.inputValue('#mode'), 'auto')
+  await first.waitForFunction(() => document.querySelector('img').naturalHeight === 240)
+  assert.deepEqual(game.viewportSize(), { width: 640, height: 360 })
+  await first.click('#signal')
+  await first.selectOption('#mode', 'balanced')
+  await first.click('#signal')
+  await first.waitForFunction(() => document.querySelector('img').naturalHeight === 360)
   await open(id, 2)
+  assert.equal(await game.evaluate(() => window.instance), original)
   assert.deepEqual(await pages[1].evaluate(() => [localStorage.marker, document.querySelector('input').value]), [undefined, ''])
   pairs.revoke(pairs.devices()[0].device)
   await wait(() => pages.every(p => p.isClosed()), 'revoke closes both hosted profiles')

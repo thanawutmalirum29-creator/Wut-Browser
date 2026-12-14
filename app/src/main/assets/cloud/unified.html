@@ -9,6 +9,7 @@
   <script defer src="editor.js"></script>
   <script defer src="direct-client.js"></script>
   <script defer src="direct-worker.js"></script>
+  <script defer src="smart-network.js"></script>
   <script defer src="unified.js"></script>
   <script defer src="keyboard.js"></script>
 </head>
@@ -28,9 +29,19 @@
     <button id="keys" aria-label="Wut keyboard">⌨</button>
   </nav>
   <aside hidden id="details">
-    <output></output>
+    <strong id="summary"></strong>
+    <label>Network<select id="mode">
+      <option value="auto">Smart Auto</option>
+      <option value="saver">Ultra Saver</option>
+      <option value="balanced">Balanced</option>
+      <option value="high">High Quality</option>
+      <option value="custom">Custom</option>
+    </select></label>
+    <label hidden id="compression">JPEG<select id="jpeg">
+      <option>38</option><option>50</option><option selected>67</option><option>82</option><option>90</option>
+    </select></label>
     <label>Stream<select id="rate">
-      <option value="1">Snapshot · 1 FPS</option>
+      <option value="1">Snapshot</option>
       <option value="10">WebRTC · 10 FPS</option>
       <option value="20">WebRTC · 20 FPS</option>
       <option value="30">WebRTC · 30 FPS</option>
@@ -41,6 +52,7 @@
       <option>480</option><option>720</option><option>1080</option>
     </select></label>
     <small role="status" id="notice"></small>
+    <details><summary>Details</summary><output></output></details>
     <small id="privacy">Host operators may see your activity. Use trusted machines for personal accounts.</small>
   </aside>
 </body>

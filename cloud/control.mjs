@@ -55,7 +55,7 @@ function inspect(read) {
   const rich = el.isContentEditable
   if (!rich && el.tagName !== 'TEXTAREA' && !(el.tagName === 'INPUT' &&
       /^(text|number|password|url|email|tel|search)$/.test(el.type))) return {}
-  if (el.type === 'password' || /(?:^| )(?:one-time-code|current-password|new-password|cc-\S+)(?: |$)/i.test(el.autocomplete)) {
+  if (el.type === 'password' || /(?:^|\s)(?:one-time-code|current-password|new-password|cc-\S+)(?:\s|$)/i.test(el.getAttribute('autocomplete'))) {
     return { kind: el.inputMode === 'numeric' ? 'pin' : 'password', caret: { masked: true } }
   }
   const kind = el.type === 'number' || /^(numeric|decimal)$/.test(el.inputMode) ? 'number' : 'text'

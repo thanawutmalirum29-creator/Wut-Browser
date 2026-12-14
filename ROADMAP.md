@@ -1,5 +1,9 @@
 # Wut Browser — Roadmap และเกณฑ์เผยแพร่
 
+## 0.1.9 · Smart Performance & Stability
+
+[แผนงานและหลักฐาน](docs/SMART_0.1.9.md) มุ่งที่การปรับ Snapshot การรักษาเซสชันและโปรไฟล์ การจัดสรรทรัพยากร และ [การเผยแพร่ต่อจากขั้นที่ล้มเหลว](docs/RELEASE_PIPELINE.md) ยังคงลำดับ 0.2.0 Game Library & Clone Manager → 0.3.0 Parallel Game Runtime → 0.4.0 Virtual Installation & Storage ตาม Issue #3
+
 อัปเดต 13 ธันวาคม 2026 (Asia/Bangkok) ตามคำสั่งเจ้าของโครงการ เลข Web version เป็นเป้าหมายที่ปรับได้ตามผลตรวจจริง ไม่ใช่การประกาศว่าฟีเจอร์พร้อมแล้ว
 
 ## Multi-Screen Cloud Play · Android v0.1.5 และ Web 0.2.2

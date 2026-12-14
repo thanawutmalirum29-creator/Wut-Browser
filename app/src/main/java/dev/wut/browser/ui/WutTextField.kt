@@ -49,6 +49,9 @@ internal fun WutTextField(
     var manual by remember { mutableStateOf(false) }
     var editor by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
     val field = editor.copy(text = value)
+    // Parent fields may sanitize e.g. a port number or cap a URL. Reconcile
+    // after composition, without discarding taps between two rendered frames.
+    SideEffect { if (editor.text != value) editor = field }
     val secret = keyboardOptions.keyboardType in setOf(KeyboardType.Password, KeyboardType.NumberPassword)
     val transformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None
     val shown = WindowInsets.isImeVisible
@@ -58,8 +61,9 @@ internal fun WutTextField(
         }
     }
     fun change(next: TextFieldValue) {
+        val changed = next.text != editor.text
         editor = next
-        if (next.text != value) onValueChange(next.text)
+        if (changed) onValueChange(next.text)
     }
     fun dismiss() {
         if (manual) ime?.hide()
@@ -71,6 +75,8 @@ internal fun WutTextField(
         dismiss()
     }
     fun edit(op: String, arg: String) {
+        val field = editor
+        val value = field.text
         val start = field.selection.min
         val end = field.selection.max
         fun move(index: Int) = change(field.copy(selection = TextRange(index)))

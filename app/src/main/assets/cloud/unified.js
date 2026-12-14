@@ -30,7 +30,16 @@
   let polling = false, connected = false, closed = false, timer, failures = 0, streaming, queue = Promise.resolve()
   let intersecting = true, shown = true, applying = false, joining = false, lastPublished
   const visible = () => shown && intersecting && !document.hidden
-  let lastSnapshot = -Infinity, nextPoll = false
+  let wasVisible = visible()
+  let lastSnapshot = -Infinity, nextPoll = false, epoch = 0, connectedAt
+  const network = new WutNetwork()
+  let rtpJitter, rtpLost, inputDelay
+  const plan = () => network.plan(performance.now(), session, host)
+  function invalidate() {
+    epoch++
+    lastSnapshot = -Infinity
+    if (connected) schedule(0)
+  }
   let inbound = 0, outbound = 0, rtcBytes = 0, videoRate
   const encoder = new TextEncoder()
   const decoder = new TextDecoder()
@@ -45,6 +54,10 @@
     $('#alternative').textContent = 'เปิดแท็บใหม่บนเครื่องอื่น'
     $('#keys').setAttribute('aria-label', 'แป้นพิมพ์ Wut')
     $('#status').textContent = 'กำลังเชื่อมต่อ…'
+    $('#mode').parentElement.firstChild.textContent = 'เครือข่าย'
+    $('summary').textContent = 'รายละเอียด'
+    const names = ['อัตโนมัติ', 'ประหยัดสูงสุด', 'สมดุล', 'คุณภาพสูง', 'กำหนดเอง']
+    Array.from($('#mode').options).forEach((opt, i) => { opt.textContent = names[i] })
     $('#rate').parentElement.firstChild.textContent = 'โหมดภาพ'
     $('#height').parentElement.firstChild.textContent = 'ความละเอียด'
     $('#privacy').textContent = 'เจ้าของเครื่องอาจเห็นกิจกรรมของคุณ ใช้บัญชีส่วนตัวบนเครื่องที่เชื่อถือได้เท่านั้น'
@@ -68,15 +81,30 @@
       window.dispatchEvent(new CustomEvent('wut-location', { detail }))
     }
     $('#signal').textContent = '☁ ' + detail.host + (state === 'Online' ? '' : ' · ' + label(state))
-    const metrics = [detail.host + ' · ' + label(state)]
+    const now = performance.now()
+    const elapsed = connectedAt == null ? 0 : (now - connectedAt) / 1000
+    const metrics = [tr('Receiver · current visit', 'เครื่องนี้ · รอบปัจจุบัน')]
+    const summary = [detail.host, label(state)]
+    if (elapsed >= 1) {
+      metrics.push(Math.floor(elapsed) + tr(' s · reconnects ', ' วินาที · ต่อใหม่ ') + network.reconnects)
+      metrics.push(tr('Mean payload ', 'ข้อมูลเฉลี่ย ') + '↓ ' + ((inbound + rtcBytes) * 8 / elapsed / 1000).toFixed(1) +
+        ' ↑ ' + (outbound * 8 / elapsed / 1000).toFixed(1) + ' kbps')
+    }
+    if (inputDelay != null) metrics.push(tr('Input ACK ', 'ยืนยันคำสั่ง ') + inputDelay + ' ms')
+    if (network.variation != null) metrics.push(tr('Response variation ', 'ความแปรผันเวลาตอบ ') + Math.round(network.variation) + ' ms')
+    if (network.goodput != null) metrics.push(tr('Last image payload ', 'ข้อมูลภาพล่าสุด ') + Math.round(network.goodput) + ' kbps')
+    if (rtpJitter != null) metrics.push('RTP jitter ' + Math.round(rtpJitter * 1000) + ' ms')
+    if (rtpLost != null) metrics.push(tr('RTP packets lost ', 'แพ็กเก็ต RTP ที่สูญหาย ') + rtpLost)
     if (latency != null) metrics.push(tr('Session RTT ', 'เวลาไปกลับ ') + latency + ' ms')
     const height = video.hidden ? image.naturalHeight : video.videoHeight
     if (height) {
-      const mode = video.hidden ? 'Snapshot · 1 FPS' : 'WebRTC' + (videoRate != null ? ' · ' + videoRate + ' FPS' : '')
-      metrics.push(mode + ' · ' + height + 'p')
+      const mode = video.hidden ? 'Snapshot' + (elapsed >= 1 ? ' · ' + (network.frames / elapsed).toFixed(2) + ' FPS' : '') : 'WebRTC' + (videoRate != null ? ' · ' + videoRate + ' FPS' : '')
+      summary.push(mode + ' · ' + height + 'p')
     }
     metrics.push(tr('JSON sent ', 'ส่ง JSON ') + size(outbound) + tr(' · received ', ' · รับ ') + size(inbound))
     if (rtcBytes) metrics.push(tr('RTP video received ', 'รับภาพ RTP ') + size(rtcBytes))
+    $('#summary').textContent = summary.join(' · ')
+    if (host) metrics.push(tr('Host · ', 'เครื่องปลายทาง · ') + detail.host)
     if (host?.ping != null) metrics.push((direct ? tr('Direct probe ', 'ตรวจการเชื่อมต่อตรง ') : tr('Host ↔ gateway ', 'เครื่อง ↔ เกตเวย์ ')) + host.ping + ' ms')
     const cpu = [host?.cores && host.cores + ' CPU', host?.cpuPercent != null && Math.round(host.cpuPercent) + '%'].filter(Boolean)
     if (cpu.length) metrics.push(cpu.join(' · '))
@@ -99,6 +127,8 @@
         if (entry.type !== 'inbound-rtp' || entry.kind !== 'video') return
         bytes += entry.bytesReceived || 0
         videoRate = entry.framesPerSecond
+        rtpJitter = entry.jitter
+        rtpLost = entry.packetsLost
       })
       rtcBytes += Math.max(0, bytes - (pc.lastCount || 0))
       pc.lastCount = bytes
@@ -123,7 +153,7 @@
       const send = () => window.WutDirect('session', body)
       try { result = await send() }
       catch (error) {
-        if (body.op !== 'control' || !safeRetry || error.status < 500 || closed) throw error
+        if (body.op !== 'control' || !safeRetry || error.status < 500 || closed || !navigator.onLine) throw error
         result = await send() // Same sequence, grant and tab only.
       }
       if (closed) throw Error('Closed')
@@ -173,7 +203,7 @@
   function stopVideo() {
     const pc = streaming
     streaming = null
-    videoRate = undefined
+    videoRate = rtpJitter = rtpLost = undefined
     pc?.close()
     video.srcObject = null
     video.hidden = true
@@ -196,13 +226,16 @@
     if (!gone && navigator.onLine) schedule(Math.min(30000, 1000 * 2 ** Math.min(5, failures - 1)))
   }
   async function poll() {
-    if (closed || joining || polling) return
+    if (closed || joining || polling || applying) return
     if (!navigator.onLine) return status('Offline', tr('Waiting for network…', 'กำลังรอเครือข่าย…'))
     if (!connected) return join()
     const hidden = !visible()
     const metadataOnly = hidden || !video.hidden
     const at = performance.now()
-    if (!metadataOnly && at - lastSnapshot < 1000) return schedule(Math.ceil(1000 - (at - lastSnapshot)))
+    const version = epoch
+    const { period, height, jpeg } = plan()
+    if (!metadataOnly && buffered && state === 'Online') return schedule(100)
+    if (!metadataOnly && at - lastSnapshot < period) return schedule(Math.ceil(period - (at - lastSnapshot)))
     if (!metadataOnly) lastSnapshot = at
     polling = true
     nextPoll = false
@@ -210,28 +243,50 @@
       // Hidden tabs keep the session alive without requesting images. The
       // game and its profile remain on the host through tab switches.
       const result = await rpc('frame', {
-        ...(known ? { known } : {}), ...(metadataOnly ? { metadataOnly, suspend: hidden } : {})
+        ...(metadataOnly ? { metadataOnly, suspend: hidden } : { known, capture: { height, jpeg } })
       })
-      if (result.data && !metadataOnly && visible()) {
-        const bytes = Uint8Array.from(atob(result.data), c => c.charCodeAt(0))
-        const next = URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' }))
-        const previous = objectURL
-        objectURL = image.src = next
-        if (previous) URL.revokeObjectURL(previous)
-        image.hidden = !video.hidden
-        known = result.hash
+      // A response begun before a switch, change of mode or input must not
+      // replace the newer display or acknowledge a sequence after recovery.
+      if (closed || version !== epoch) return schedule(0)
+      const now = performance.now()
+      if (!metadataOnly && visible()) {
+        if (result.data) {
+          const raw = atob(result.data)
+          const bytes = new Uint8Array(raw.length)
+          for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i)
+          const next = URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' }))
+          const decoded = new Image()
+          decoded.src = next
+          try {
+            await decoded.decode()
+            if (closed || version !== epoch || !visible() || !video.hidden) return schedule(0)
+            if (objectURL) URL.revokeObjectURL(objectURL)
+            image.src = objectURL = next
+            image.hidden = false
+            known = result.hash
+          } finally {
+            if (next !== objectURL) URL.revokeObjectURL(next)
+          }
+        }
+        // Count a corrupt frame as a failure only, and ignore stale decodes.
+        network.sample({ now, elapsed: now - at, bytes: result.data?.length ?? 0, host })
       }
       if (Number.isSafeInteger(result.seq)) seq = Math.max(seq, result.seq)
+      if (connectedAt != null && state !== 'Online') network.reconnects++
+      connectedAt ??= at
       failures = 0
       if (!navigator.onLine) return status('Offline', tr('Waiting for network…', 'กำลังรอเครือข่าย…'))
       if (state !== 'Online') status('Online')
       emit(result)
       void sampleVideo(streaming)
-      const delay = hidden ? 20000 : !video.hidden ? 10000 : Math.max(0, 1000 - (performance.now() - at))
+      const delay = hidden ? 20000 : !video.hidden ? 10000 : Math.max(0, plan().period - (performance.now() - at))
       clearTimeout(timer)
       if (!closed) timer = setTimeout(poll, nextPoll || hidden !== !visible() ? 0 : delay)
-    } catch (e) { await unavailable(e) }
-    finally { polling = false }
+    } catch (e) {
+      if (version !== epoch) return schedule(0)
+      if (!metadataOnly) network.sample({ now: performance.now(), failed: true })
+      await unavailable(e)
+    } finally { polling = false }
   }
   async function join() {
     if (closed || joining) return
@@ -286,6 +341,12 @@
         await persist()
       }
       if (closed) return
+      session.mode ??= 'auto'
+      session.jpeg ??= 67
+      $('#mode').value = session.mode
+      $('#jpeg').value = String(session.jpeg)
+      $('#mode').disabled = session.fps !== 1
+      $('#compression').hidden = session.mode !== 'custom' || session.fps !== 1
       $('#height').value = String(session.height)
       $('#rate').value = String(session.fps)
       if (!session.opened) {
@@ -309,7 +370,7 @@
       if (!closed) {
         // Reconcile the host's last acknowledged sequence before new input.
         status('Recovering', tr('Checking input status…', 'กำลังตรวจสอบคำสั่ง…'))
-        schedule(0)
+        invalidate()
       }
       return false
     })
@@ -320,7 +381,7 @@
   function control(command, ack) {
     if (closed || !connected || state !== 'Online' || buffered >= 128) return Promise.resolve(false)
     if (command.op === 'game' && ['down', 'tap'].includes(command.type)) focusEpoch++
-    const epoch = focusEpoch
+    const focusAtSend = focusEpoch
     // Send control independently of snapshots. Fold movement while waiting
     // for an ACK, but never merge clicks, key transitions or clipboard edits.
     const move = command.op === 'game' && command.type === 'move'
@@ -336,9 +397,16 @@
       batch.done = ordered(async () => {
         if (waiting === batch) waiting = undefined
         const next = seq + 1
+        const before = performance.now()
         const response = await rpc('control', { seq: next, commands: batch.commands })
         if (response.seq !== next || response.results?.length !== batch.commands.length) throw new Error('Missing ACK')
         seq = Math.max(seq, next)
+        inputDelay = Math.round(performance.now() - before)
+        if (batch.commands.some(command => command.op !== 'copy')) {
+          network.interact(performance.now())
+          epoch++
+          schedule(0)
+        }
         return response.results
       }).finally(() => {
         buffered -= batch.commands.length
@@ -350,7 +418,7 @@
     buffered++
     return waiting.done.then(results => {
       const answer = results?.[index]
-      if (epoch === focusEpoch && visible() && typeof answer?.focus === 'string') {
+      if (focusAtSend === focusEpoch && visible() && typeof answer?.focus === 'string') {
         if (!answer.focus) window.WutKeyboard.hide()
         else if (command.op === 'game' || window.WutKeyboard.target?.kind !== answer.focus) keyboard(answer.focus, answer.caret)
       }
@@ -366,7 +434,7 @@
     return ordered(async () => {
       const result = await rpc(op, args, false)
       emit(result)
-      schedule(0)
+      invalidate()
       return true
     })
   }
@@ -392,8 +460,17 @@
     }
   }
   function visibilityChange() {
-    if (!visible()) { focusEpoch++; window.WutKeyboard?.hide() }
+    // The parent iframe, our stage and the document can all report one
+    // transition. A second notification must not invalidate the suspend ACK.
+    const active = visible()
+    if (active === wasVisible) return
+    wasVisible = active
+    if (!active) { focusEpoch++; window.WutKeyboard?.hide() }
     else if (connected && session.fps > 1 && !streaming && !applying) void quality()
+    // One outstanding request, with priority on return to a visible pane.
+    epoch++
+    network.resetMotion()
+    if (active && network.response < 350 && !network.slow) lastSnapshot = -Infinity
     if (connected) schedule(0)
   }
   function setVisible(value) {
@@ -407,6 +484,7 @@
   async function quality() {
     if (closed || applying || !connected) return
     applying = true
+    epoch++
     $('#height').disabled = $('#rate').disabled = true
     const height = Number($('#height').value), fps = Number($('#rate').value)
     $('#notice').textContent = ''
@@ -438,7 +516,8 @@
           if (streaming !== pc) return
           stopVideo()
           $('#rate').value = '1'
-          $('#notice').textContent = 'WebRTC disconnected · Snapshot 1 FPS'
+          $('#notice').textContent = 'WebRTC disconnected · Snapshot'
+          $('#mode').disabled = false
           session.fps = 1
           persist()
           rpc('quality', { height, fps: 1 }).catch(() => {})
@@ -456,7 +535,7 @@
     } catch {
       if (closed) return
       stopVideo()
-      $('#notice').textContent = 'Streaming unavailable · Snapshot 1 FPS'
+      $('#notice').textContent = 'Streaming unavailable · Snapshot'
       $('#rate').value = '1'
       session.fps = 1
       await rpc('quality', { height: session.height, fps: 1 }).catch(() => {})
@@ -464,11 +543,33 @@
     } finally {
       applying = false
       $('#height').disabled = $('#rate').disabled = false
+      $('#mode').disabled = session.fps !== 1
+      $('#compression').hidden = session.mode !== 'custom' || session.fps !== 1
       persist()
-      schedule(0)
+      invalidate()
     }
   }
-  $('#height').onchange = $('#rate').onchange = quality
+  $('#mode').onchange = $('#jpeg').onchange = () => {
+    if (!connected || applying) return
+    session.mode = $('#mode').value
+    session.jpeg = Number($('#jpeg').value)
+    $('#compression').hidden = session.mode !== 'custom'
+    network.resetMotion()
+    persist()
+    // Discard an old decode, but honour the new capture interval on slow
+    // connections. Changing mode must not queue back-to-back full images.
+    epoch++
+    schedule(0)
+  }
+  $('#height').onchange = () => {
+    if (!connected || applying) return
+    if (session.fps === 1) {
+      session.mode = $('#mode').value = 'custom'
+      $('#compression').hidden = false
+    }
+    void quality()
+  }
+  $('#rate').onchange = quality
   $('#retry').onclick = () => { failures = 0; schedule(0) }
   $('#alternative').onclick = () => {
     if (alternate) window.dispatchEvent(new CustomEvent('wut-alternative', { detail: { host: alternate.id, url } }))
@@ -485,7 +586,7 @@
       } catch {}
     }
   }
-  image.onload = () => emit()
+  image.onload = () => { network.frames++; emit() }
   image.onerror = () => { known = undefined }
   $('#keys').onclick = () => keyboard()
   for (const media of [image, video]) {
@@ -530,8 +631,11 @@
       visibilityChange()
     }
   }).observe(stage)
-  window.addEventListener('online', () => schedule(0))
+  window.addEventListener('online', invalidate)
+  window.addEventListener('pageshow', e => { if (e.persisted) invalidate() })
+  navigator.connection?.addEventListener('change', invalidate)
   window.addEventListener('offline', () => {
+    epoch++
     clearTimeout(timer)
     status('Offline', tr('Waiting for network…', 'กำลังรอเครือข่าย…'))
   })

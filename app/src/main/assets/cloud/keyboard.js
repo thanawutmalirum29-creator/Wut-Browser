@@ -26,6 +26,8 @@
     ArrowLeft: 'M15 5L8 12L15 19', ArrowRight: 'M9 5L16 12L9 19',
     ArrowUp: 'M5 15L12 8L19 15', ArrowDown: 'M5 9L12 16L19 9',
     Hide: 'M5 9L12 16L19 9',
+    'Collapse keyboard': 'M5 5L12 12L19 5M5 12L12 19L19 12',
+    'Expand keyboard': 'M5 19L12 12L19 19M5 12L12 5L19 12',
     Language: 'M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M2 12H22M12 2Q4 12 12 22Q20 12 12 2',
     'System keyboard': 'M2 5H22V19H2ZM6 9H7M11 9H12M16 9H17M6 12H7M11 12H12M16 12H17M8 16H16'
   }
@@ -36,7 +38,8 @@
     '.deck{--bg:#e6e8f1;--key:#fff;--ink:#1e2031;--tool:#d3d7eb;--accent:#5944bf;--gap:clamp(2px,.7vw,6px);font:500 16px/1.15 system-ui,sans-serif;background:var(--bg);color:var(--ink);box-shadow:0 -3px 16px #080b1d24;padding:5px max(3px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(3px,env(safe-area-inset-left));touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}',
     '@media(prefers-color-scheme:dark){.deck{--bg:#171929;--key:#32364d;--ink:#f4f3ff;--tool:#272a40;--accent:#6c57d5}}',
     '.row{display:flex;gap:var(--gap);margin:0 auto;max-width:800px;height:clamp(32px,7.25vh,55px);height:clamp(32px,7.25dvh,55px)}',
-    '.row+.row{margin-top:var(--gap)}.bar{height:clamp(30px,5.5dvh,44px)}',
+    '.row+.row{margin-top:var(--gap)}.bar{height:clamp(32px,5.5dvh,44px)}',
+    '.reader{align-items:center}.reader .preview{flex:1;min-width:0}.reader button{flex:none;width:44px;height:100%}',
     'button{min-width:0;flex:1;padding:0;border:0;background:var(--key);color:var(--ink);border-radius:clamp(5px,1.8vw,11px);font:inherit;font-size:clamp(16px,4.8vw,22px);-webkit-tap-highlight-color:transparent;touch-action:none}',
     'button.tool{background:var(--tool);font-size:clamp(12px,3.4vw,16px);font-weight:600}.bar button{background:transparent}',
     'button:active,button.on,button.enter{background:var(--accent);color:white}button:disabled{opacity:.38}button.lock{box-shadow:inset 0 -4px #77ecd0}',
@@ -49,8 +52,15 @@
   let host, root, deck, info, preview, proxy, back, owner, native = false, composing = false
   let lang = /^th/i.test(document.documentElement.lang || navigator.language) ? 'th' : 'en'
   let mode = lang, shift = 0, ctrl = false, alt = false, lastShift = 0
-  let repeat, notification, wasSmall = false, baseline = 0
+  let repeat, notification, wasSmall = false, baseline = 0, compact = false
   const thai = () => document.documentElement.lang === 'th'
+  const secret = target => target.masked || ['password','pin'].includes(target.kind)
+  const titles = {
+    Copy:'คัดลอก', Cut:'ตัด', Paste:'วาง', 'Select all':'เลือกทั้งหมด', 'System keyboard':'แป้นพิมพ์ระบบ',
+    ArrowLeft:'เลื่อนซ้าย', ArrowRight:'เลื่อนขวา', ArrowUp:'เลื่อนขึ้น', ArrowDown:'เลื่อนลง',
+    Language:'เปลี่ยนภาษา', Numbers:'ตัวเลข', Symbols:'สัญลักษณ์', Enter:'ตกลง', Backspace:'ลบ', Hide:'ซ่อน',
+    'Collapse keyboard':'ย่อแป้นพิมพ์', 'Expand keyboard':'ขยายแป้นพิมพ์'
+  }
   const stop = () => { clearTimeout(repeat); repeat = null }
   function notify() {
     if (!owner) return
@@ -83,15 +93,6 @@
     preview.className = 'preview'
     preview.setAttribute('role', 'status')
     preview.setAttribute('aria-live', 'off')
-    proxy = document.createElement('textarea')
-    proxy.className = 'proxy'
-    proxy.dataset.wutProxy = ''
-    proxy.setAttribute('autocomplete', 'off')
-    proxy.setAttribute('autocorrect', 'off')
-    proxy.spellcheck = false
-    proxy.autocapitalize = 'off'
-    proxy.setAttribute('aria-label', 'Wut system input')
-    proxy.tabIndex = -1
     back = document.createElement('button')
     back.className = 'back'
     back.type = 'button'
@@ -100,28 +101,7 @@
     back.onpointerup = () => returnToDeck()
     back.onclick = event => { if (!event.detail) returnToDeck() }
     back.addEventListener('touchend', event => event.preventDefault(), { passive: false })
-    proxy.onblur = () => { if (native) returnToDeck() }
-    proxy.oncompositionstart = () => { composing = true }
-    proxy.oncompositionend = () => {
-      composing = false
-      const target = owner
-      // Some IMEs emit a final input after compositionend, others omit it.
-      setTimeout(() => { if (target === owner && !composing) flush() }, 0)
-    }
-    proxy.oninput = e => { if (!composing && !e.isComposing) flush() }
-    proxy.onbeforeinput = e => {
-      if (composing || e.isComposing) return
-      if (e.inputType === 'deleteContentBackward' || /insert(LineBreak|Paragraph)/.test(e.inputType)) {
-        e.preventDefault()
-        run({ op: 'key', key: e.inputType === 'deleteContentBackward' ? 'Backspace' : 'Enter' })
-      }
-    }
-    proxy.onkeydown = e => {
-      if (composing || e.isComposing || !['Enter','Backspace','ArrowLeft','ArrowRight','Tab'].includes(e.key)) return
-      e.preventDefault()
-      run({ op: 'key', key: e.key })
-    }
-    root.append(deck, proxy, back)
+    root.append(deck, back)
     document.documentElement.append(host)
     new ResizeObserver(place).observe(host)
     deck.oncontextmenu = event => event.preventDefault()
@@ -130,6 +110,51 @@
     // once on pointerup and suppress the delayed compatibility mouse event.
     deck.addEventListener('touchend', event => event.preventDefault(), { passive: false })
     for (const name of ['pointerup','pointercancel','lostpointercapture']) root.addEventListener(name, stop, true)
+  }
+  // Keep compositions local to one activation. A late event from a hidden
+  // IME must never deliver its last word to a different tab.
+  function systemInput(target) {
+    const input = document.createElement(secret(target) ? 'input' : 'textarea')
+    if (secret(target)) input.type = 'password'
+    input.className = 'proxy'
+    input.dataset.wutProxy = ''
+    input.setAttribute('autocomplete', 'off')
+    input.setAttribute('autocorrect', 'off')
+    input.spellcheck = false
+    input.autocapitalize = 'off'
+    input.setAttribute('aria-label', 'Wut system input')
+    input.tabIndex = -1
+    input.inputMode = ['number','pin'].includes(target.kind) ? 'numeric' : 'text'
+    const active = () => native && input === proxy && valid(target)
+    input.onblur = () => { if (active()) returnToDeck() }
+    input.oncompositionstart = () => { if (active()) composing = true }
+    input.oncompositionend = () => {
+      if (!active()) return
+      composing = false
+      // Some IMEs emit a final input after compositionend, others omit it.
+      setTimeout(() => { if (active() && !composing) flush() }, 0)
+    }
+    input.oninput = e => { if (active() && !composing && !e.isComposing) flush() }
+    input.onbeforeinput = e => {
+      if (!active() || composing || e.isComposing) return
+      if (e.inputType === 'deleteContentBackward' || /insert(LineBreak|Paragraph)/.test(e.inputType)) {
+        e.preventDefault()
+        run({ op: 'key', key: e.inputType === 'deleteContentBackward' ? 'Backspace' : 'Enter' })
+      }
+    }
+    input.onkeydown = e => {
+      if (!active() || composing || e.isComposing || !['Enter','Backspace','ArrowLeft','ArrowRight','Tab'].includes(e.key)) return
+      e.preventDefault()
+      run({ op: 'key', key: e.key })
+    }
+    return input
+  }
+  function clearInput() {
+    if (!proxy) return
+    proxy.value = ''
+    proxy.remove()
+    proxy = null
+    composing = false
   }
   function flush() {
     if (!native) return
@@ -149,8 +174,7 @@
     place()
     if (native) window.WutIme?.postMessage('hide')
     native = composing = false
-    proxy.value = ''
-    proxy.blur()
+    clearInput()
     if (old.el) dom.system(false)
     info.textContent = ''
     return true
@@ -162,13 +186,15 @@
     owner = next
     owner.pending = []
     owner.model = reconcile(null, next.caret)
+    owner.masked = !!next.caret?.masked
+    compact = false
     const parent = next.el?.closest('dialog[open]') || document.documentElement
     if (host.parentNode !== parent) parent.append(host)
     shift = lastShift = 0
     ctrl = alt = false
     mode = ['number','pin'].includes(owner.kind) ? 'num' : lang
     deck.hidden = host.hidden = false
-    back.hidden = proxy.hidden = true
+    back.hidden = true
     render()
     refresh(next)
   }
@@ -180,8 +206,8 @@
     back.hidden = false
     if (owner.el) dom.system(true)
     else {
-      proxy.hidden = false
-      proxy.inputMode = ['number','pin'].includes(owner.kind) ? 'numeric' : 'text'
+      proxy = systemInput(owner)
+      root.append(proxy)
       proxy.focus({ preventScroll: true })
       navigator.virtualKeyboard?.show?.()
     }
@@ -189,16 +215,17 @@
   }
   function returnToDeck() {
     if (!native || !owner) return
+    if (proxy && !composing) flush()
     native = false
     const old = owner
     if (old.el) {
       dom.system(false)
       old.el.blur()
       old.el.focus({ preventScroll: true })
-    } else proxy.blur()
+    } else clearInput()
     window.WutIme?.postMessage('hide')
     navigator.virtualKeyboard?.hide?.()
-    if (owner === old) { proxy.hidden = back.hidden = true; deck.hidden = false }
+    if (owner === old) { back.hidden = true; deck.hidden = false; refresh(old) }
   }
   function visualHeight() { return window.visualViewport?.height || innerHeight }
   function resize() {
@@ -220,13 +247,17 @@
   }
   async function dispatch(command, target) {
     if (!valid(target)) return
+    if (secret(target) && (command.op === 'copy' || command.op === 'cut')) return false
     const item = { command }
-    if (!target.el && !target.read && target.model && !target.model.masked && target.pending.length < 128) {
+    if (!target.el && !target.read && target.model && !secret(target) && target.pending.length < 128) {
       target.pending.push(item)
       refresh(target)
     }
     try {
-      const result = await target.send(command, caret => { item.caret = caret })
+      const result = await target.send(command, caret => {
+        item.caret = caret
+        if (caret?.masked && valid(target)) mask(target)
+      })
       item.ok = result !== false
       if (result === false && valid(target)) notify()
       return result
@@ -256,7 +287,7 @@
         if (text && valid(target)) await dispatch({ op: 'insert', text }, target)
         return
       }
-      if (['password','pin'].includes(target.kind)) return
+      if (secret(target)) return
       const selected = Promise.resolve(earlier).then(() => dispatch({ op: 'copy' }, target))
       const checked = async () => {
         const text = await selected
@@ -280,14 +311,18 @@
     }
   }
   function press(key, letter = false) {
-    const cmd = letter && ((!ctrl && !alt) || !/^[a-zA-Z0-9]$/.test(key)) ? { op: 'insert', text: key, typed: true } :
-      { op: 'key', key, ctrl, alt, shift: !!shift }
-    run(cmd)
+    // Only ASCII keys use the host's Canvas key-event fallback. Keep each
+    // edit and its acknowledgement distinct while omitting unused fields.
+    const cmd = letter && ((!ctrl && !alt) || !/^[a-zA-Z0-9]$/.test(key))
+      ? { op: 'insert', text: key, ...(/^[a-zA-Z0-9 ]$/.test(key) && { typed: true }) }
+      : { op: 'key', key, ...(ctrl && { ctrl }), ...(alt && { alt }), ...(shift && { shift: true }) }
+    const sent = run(cmd)
     if (shift === 1 || ctrl || alt) {
       if (shift === 1) shift = 0
       ctrl = alt = false
       render()
     }
+    return sent
   }
   // Acknowledgments carry selection offsets, never the host's field value.
   // Mirror only edits made here from a known empty field, discard on mismatch.
@@ -300,6 +335,7 @@
   }
   function predict(model, { op, text, key, ctrl, alt, shift }) {
     if (!model || model.masked || ctrl || alt) return model
+    if (key === 'Tab' || key === 'Enter') return null
     const { value } = model
     let { start, end } = model
     if (op === 'all') return { value, start: 0, end: value.length }
@@ -319,22 +355,36 @@
     }
     return { value, start, end }
   }
+  function mask(target) {
+    target.masked = true
+    target.model = null
+    target.pending.length = 0
+    if (!preview.childElementCount && preview.textContent === '••••••') return
+    preview.textContent = '••••••'
+    for (const key of deck.querySelectorAll('[aria-label="Copy"],[aria-label="Cut"]')) key.disabled = true
+  }
   async function refresh(target) {
     if (!valid(target) || native) return
     const ticket = target.previewTicket = (target.previewTicket || 0) + 1
     let data
     try {
-      if (target.el) data = dom.preview(target.el)
+      if (secret(target)) data = { masked: true }
+      else if (target.el) data = dom.preview(target.el)
       else if (target.read) data = await target.read()
       else data = target.pending.reduce((state, item) => predict(state, item.command), target.model)
     } catch { /* No access to the current field. */ }
     if (!valid(target) || native || ticket !== target.previewTicket) return
     preview.classList.toggle('pending', target.pending.length > 0)
-    if (['password','pin'].includes(target.kind) || data?.masked) preview.textContent = '••••••'
+    if (secret(target) || data?.masked) mask(target)
     else if (typeof data?.value !== 'string') {
       preview.textContent = thai() ? 'ไม่สามารถอ่านตัวอย่างข้อความได้' : 'Input preview unavailable'
     } else {
       const value = data.value.replace(/[\r\n]/g, '↵')
+      // A single edit often fires input and selectionchange and then an
+      // acknowledgement. Skip a second DOM rebuild and forced layout.
+      if (preview.firstElementChild && preview.firstChild.length === data.start &&
+          preview.firstElementChild.textContent.length === data.end - data.start &&
+          preview.textContent === value) return
       const mark = document.createElement('mark')
       mark.textContent = value.slice(data.start, data.end)
       preview.replaceChildren(value.slice(0, data.start), mark, value.slice(data.end))
@@ -352,8 +402,9 @@
     window.WutDeck?.postMessage(String(height))
   }
   function render() {
+    stop()
     deck.textContent = ''
-    deck.append(info, preview)
+    deck.append(info)
     let row
     const line = (bar = false) => {
       row = document.createElement('div')
@@ -366,7 +417,7 @@
       b.tabIndex = -1
       b.className = css
       b.setAttribute('aria-label', label)
-      b.title = label
+      b.title = thai() ? titles[label] || label : label
       if (icons[label]) {
         const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
         svg.setAttribute('viewBox','0 0 24 24')
@@ -375,37 +426,52 @@
         svg.append(path)
         b.append(svg)
       } else b.textContent = display
+      const repeatable = ['Backspace','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(label)
       b.onpointerup = event => {
-        if (event.isTrusted && event.button === 0 && !b.disabled && label !== 'Backspace') fn()
+        if (event.isTrusted && event.button === 0 && !b.disabled && !repeatable) fn()
       }
       b.onclick = event => { if (event.isTrusted && !event.detail) fn() }
-      if (label === 'Backspace') {
+      if (repeatable) {
         b.onpointerdown = event => {
-          if (!event.isTrusted || event.button !== 0) return
+          if (!event.isTrusted || event.button !== 0 || b.disabled) return
           stop()
           b.setPointerCapture(event.pointerId)
           const target = owner
-          const remove = () => {
-            if (!valid(target)) return
-            run({ op: 'key', key: 'Backspace' }, target)
-            repeat = setTimeout(remove, repeat ? 74 : 410)
+          let pending = 0
+          const tick = () => {
+            if (!valid(target) || !b.isConnected || native) return
+            // A congested link must not leave seconds of auto-repeat in the
+            // input queue after release. Explicit taps are always dispatched.
+            if (pending < 2) {
+              pending++
+              const command = repeat ? { op: 'key', key: label } : null
+              Promise.resolve(command ? run(command, target) : fn()).finally(() => pending--)
+            }
+            if (b.isConnected && valid(target)) repeat = setTimeout(tick, repeat ? 74 : 410)
           }
-          remove()
+          tick()
         }
-        b.onclick = event => { if (event.isTrusted && !event.detail) fn() }
       }
       row.append(b)
       return b
     }
     line(true)
+    row.classList.add('reader')
+    row.append(preview)
+    button(compact ? 'Expand keyboard' : 'Collapse keyboard', () => {
+      compact = !compact
+      render()
+    }).setAttribute('aria-expanded', String(!compact))
+    line(true)
     for (const name of ['Copy','Cut','Paste','Select all']) {
       const b = button(name, () => name === 'Select all' ? run({ op: 'all' }) : clip(name))
-      b.disabled = (name === 'Copy' || name === 'Cut') && ['password','pin'].includes(owner.kind)
+      b.disabled = (name === 'Copy' || name === 'Cut') && secret(owner)
     }
     button('ArrowLeft', () => press('ArrowLeft'))
     button('ArrowRight', () => press('ArrowRight'))
     button('System keyboard', manual)
     button('Hide', hide)
+    if (compact) { place(); return }
     if (!owner.el && owner.runtime !== 'android') {
       line(true)
       button('Ctrl', () => { ctrl = !ctrl; render() }, ctrl ? 'tool on' : 'tool')

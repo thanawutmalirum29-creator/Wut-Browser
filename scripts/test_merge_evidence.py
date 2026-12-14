@@ -46,7 +46,7 @@ class MergeTests(unittest.TestCase):
             self.assertTrue(cmd[-1].endswith("/123/zip"))
             stdout.write(archive.getvalue())
         results = [[self.pr], {"workflow_runs": [self.run]}, {"jobs": [self.job], "total_count": 1},
-                   {"artifacts": [self.item]}, self.commit]
+                   {"artifacts": [self.item], "total_count": 1}, self.commit]
         with patch.object(m, "api", side_effect=results), patch.object(m, "git", return_value="main\ntree"), \
              patch.object(m.subprocess, "run", download), tempfile.TemporaryDirectory() as tmp:
             return m.verify_pr("ci", "main", "tree", "base", {"ImageVersion": "1"}, Path(tmp), platform)
@@ -161,7 +161,7 @@ class MergeTests(unittest.TestCase):
         from unittest.mock import Mock
         for platform in m.DESKTOP:
             for publish, failed in ((False, False), (True, False), (False, True)):
-                message = "[publish-stable-v0.1.8] release" if publish else "fix"
+                message = "[publish-stable-v0.1.9] release" if publish else "fix"
                 (self.root / "event").write_text(json.dumps({"before": "base", "head_commit": {"message": message}}))
                 env = dict(GITHUB_EVENT_PATH="event", GITHUB_EVENT_NAME="push", GITHUB_SHA="main",
                            GITHUB_REPOSITORY=m.REPO, GITHUB_RUN_ID="5", GITHUB_RUN_ATTEMPT="1",

@@ -159,6 +159,16 @@ test('two live tiles, actual clipboard, Unicode paste, focus, lost response and 
   await field.selectText()
   const guarded = await browserControls(games[1], null)({ op: 'copy' })
   assert.ok(!guarded.ok && !guarded.text)
+  // Even an invalid token list, which a browser may normalize to an empty
+  // .autocomplete property, must not reveal selected verification codes.
+  await field.evaluate(el => {
+    el.type = 'text'
+    el.setAttribute('autocomplete', 'custom\tone-time-code')
+    el.select()
+  })
+  const protectedInput = browserControls(games[1], null)
+  assert.deepEqual(await protectedInput({ op:'copy' }), {ok:false})
+  assert.deepEqual(await protectedInput({ op:'insert', text:'fixture' }), {ok:true, caret:{masked:true}})
   await ui.evaluate(() => window.onpagehide())
 })
 

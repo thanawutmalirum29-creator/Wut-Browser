@@ -1,0 +1,97 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import '../../app/src/main/assets/cloud/smart-network.js'
+
+const settings = { mode: 'auto', height: 1080 }
+test('Fast hashes cannot erase a slow picture or trigger a burst on a slow link', () => {
+  const n = new WutNetwork()
+  n.sample({ now: 0, elapsed: 1100, bytes: 12000 })
+  n.sample({ now: 100, elapsed: 50, bytes: 0 })
+  n.interact(150)
+  assert.equal(n.plan(180, settings).period, 1000)
+  n.sample({ now: 200, elapsed: 50, bytes: 512 })
+  assert.equal(n.level, 2)
+  n.sample({ now: 2000, elapsed: 1100, bytes: 12000 })
+  assert.equal(n.level, 1)
+  n.sample({ now: 4000, elapsed: 1250, bytes: 0 })
+  n.sample({ now: 6500, failed: true })
+  n.sample({ now: 10500, elapsed: 70, bytes: 0 })
+  assert.equal(n.level, 1, 'a neutral sample does not itself change a tier')
+  n.sample({ now: 11500, elapsed: 300, bytes: 12000 })
+  assert.equal(n.slow, 0)
+  assert.equal(n.level, 1, 'a healthy full reply clears the slow evidence')
+})
+
+test('Quiet Auto caps image size without cycling on re-encoding, motion or manual changes', () => {
+  const n = new WutNetwork()
+  const sample = (now, bytes = 0) => n.sample({ now, elapsed: 100, bytes })
+  sample(0, 12000)
+  sample(1000)
+  sample(2000)
+  assert.equal(n.plan(2000, settings).height, 360)
+  sample(3000)
+  assert.deepEqual(n.plan(3000, settings), { height: 240, jpeg: 38, period: 3000 })
+  assert.equal(n.plan(3000, { ...settings, mode: 'balanced' }).jpeg, 67)
+  assert.equal(n.plan(3000, { ...settings, mode: 'custom', jpeg: 90 }).jpeg, 90)
+  sample(6000, 6000)
+  sample(7600)
+  sample(9200, 6000)
+  assert.equal(n.plan(9200, settings).height, 240)
+  assert.equal(n.plan(9200, { ...settings, mode: 'balanced' }).height, 360)
+  sample(10800, 6000)
+  sample(12400, 6000)
+  assert.equal(n.plan(12400, settings).height, 360)
+  assert.equal(n.plan(12400, settings).jpeg, 67)
+  for (let i = 1; i <= 3; i++) sample(12400 + 1000 * i)
+  n.interact(15500)
+  assert.equal(n.plan(15500, settings).height, 360)
+  assert.equal(n.plan(15500, settings).period, 400)
+})
+
+test('Auto requires repeated evidence, cooldown and fresh full images for promotion', () => {
+  const n = new WutNetwork()
+  const at = (now, elapsed, bytes = 12000) => n.sample({ now, elapsed, bytes })
+  assert.equal(n.goodput, undefined)
+  at(0, 1200)
+  assert.equal(n.level, 2)
+  at(1500, 1200)
+  assert.equal(n.plan(1500, settings).height, 240)
+  for (let i = 0; i < 6; i++) at(2000 + i * 1000, 100)
+  assert.equal(n.level, 1)
+  at(10500, 100)
+  assert.equal(n.level, 2)
+  for (let i = 0; i < 10; i++) at(12000 + i * 3000, 65, 0)
+  assert.equal(n.level, 2)
+  assert.equal(n.plan(43000, settings).period, 3000)
+  assert.ok(n.plan(43000, settings, {sessions: 2}).period > 3000)
+  n.interact(43000)
+  assert.equal(n.plan(43100, settings).period, 400)
+  assert.equal(n.plan(46000, settings).period, 1000)
+})
+
+test('Slow or missing replies, device pressure and manual settings', () => {
+  const n = new WutNetwork()
+  n.sample({now:0, failed:true})
+  n.sample({now:1000, failed:true})
+  assert.equal(n.level, 1)
+  assert.equal(n.goodput, undefined)
+  for (const now of [10000,11000]) n.sample({ now, elapsed: 120, bytes: 80000, host: { freeMiB: 120 } })
+  assert.equal(n.level, 0)
+  for (const [mode, height, jpeg] of [['saver',144,38],['balanced',360,67],['high',720,82],['custom',1080,90]]) {
+    const plan = n.plan(12000, { mode, height: 1080, jpeg: 90 })
+    assert.equal(plan.height, height)
+    assert.equal(plan.jpeg, jpeg)
+  }
+  assert.equal(n.plan(12000, { mode:'high', height:240 }).height, 240)
+})
+
+test('Five shaped payload rates with deterministic latency variation', () => {
+  for (const kbps of [64, 128, 256, 512, 10000]) {
+    const n = new WutNetwork()
+    for (let i = 0; i < 16; i++) {
+      n.sample({ now:i * 2000, elapsed:12000 * 8 / kbps + 40 + i % 2 * 20, bytes:12000 })
+    }
+    assert.equal(n.level, kbps < 160 ? 0 : kbps < 1000 ? 2 : 3)
+    assert.ok(n.variation > 0)
+  }
+})

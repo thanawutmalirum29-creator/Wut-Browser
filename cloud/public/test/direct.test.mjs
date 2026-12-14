@@ -10,6 +10,7 @@ import { join } from 'node:path'
 import { WebSocket } from 'ws'
 import { state } from '../../../desktop/supervisor/state.cjs'
 import { digest } from '../protocol.mjs'
+import { terminalInvitation } from '../direct-cli.mjs'
 import { directServer, endpoint, pairing } from '../direct.mjs'
 
 const origin = 'https://wut.example.test'
@@ -26,6 +27,21 @@ function setup(t) {
   const invite = () => JSON.parse(Buffer.from(pairs.issue().slice(5), 'base64url').toString())
   return { dir, now, opts, store, pairs, invite, advance(ms) { clock += ms } }
 }
+
+test('terminal QR has a four-module quiet zone and never embeds terminal commands from its payload', t => {
+  const { pairs } = setup(t)
+  const code = pairs.issue()
+  const output = terminalInvitation(code)
+  assert(!output.includes(code))
+  const lines = output.split('\n').map(line => {
+    assert.match(line, /^\x1b\[30;107m[ ▀▄█]+\x1b\[0m$/)
+    return line.slice(9, -4)
+  })
+  assert.equal(lines.length, Math.ceil(lines[0].length / 2))
+  assert(lines.slice(0, 2).every(line => !line.trim()))
+  assert(lines.every(line => line.startsWith('    ') && line.endsWith('    ')))
+  assert(lines.some(line => line.includes('█')))
+})
 
 test('direct codes expire, rotate, bind the machine and survive restart only while authorized', t => {
   const { store, pairs, opts, invite, advance } = setup(t)

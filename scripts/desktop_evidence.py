@@ -11,8 +11,8 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 from merge_evidence import DESKTOP, REPO, check, digest, git, inputs, verify_pr
 
-VERSION = "0.1.8"
-WEB_ARCHIVE = "wut-web-0.3.3-static.zip"
+VERSION = "0.1.9"
+WEB_ARCHIVE = "wut-web-0.3.4-static.zip"
 SUFFIXES = {"linux": [".AppImage", ".deb"], "windows": ["-setup.exe", "-portable.exe"]}
 UNIT_FILES = ("desktop/test/*.test.cjs", "desktop/supervisor/test/*.test.cjs",
               "desktop/supervisor/test/gateway.integration.cjs", "desktop/host/test/*.test.mjs")
@@ -112,7 +112,7 @@ def package_hashes(folder, platform):
     if platform == "linux":
         path = folder / WEB_ARCHIVE
         with ZipFile(path) as web:
-            check(web.testzip() is None and {"index.html", "_headers", "network/unified.js",
+            check(web.testzip() is None and {"index.html", "_headers", "network/unified.js", "network/smart-network.js",
                   "manifest.webmanifest", "sw.js", "shell-manifest.json"}.issubset(web.namelist()),
                   "Incomplete static build")
             check(web.read("network/network.json") == Path("app/src/main/assets/cloud/network.json").read_bytes(),
@@ -125,6 +125,9 @@ def report(folder, platform, full):
     result = {"installers": launch_results(folder, "installers", platform), "sha256": package_hashes(folder, platform)}
     if full:
         result["tests"] = validate_node(folder / "desktop.xml", UNIT_FILES)
+        check((folder / "app.log").read_text(encoding="utf-8").splitlines().count(
+              "Owned restore fixture loaded visible + Keep running, then selected tab only") == 1,
+              "Missing or duplicate lazy restore result")
         for key in ("app", "network"):
             result[key] = launch_results(folder, key, platform)
     return result
@@ -135,7 +138,7 @@ def record(platform):
     check(source["commit"] == git("rev-parse", "HEAD") and source["platform"] == platform and
           source["mode"] in ("test", "reuse") and source["inputs"] == inputs("ci", platform), "Desktop source drift")
     check(json.loads(Path("desktop/package.json").read_text())["version"] == VERSION and
-          json.loads(Path("web/package.json").read_text())["version"] == "0.3.3", "Unexpected package versions")
+          json.loads(Path("web/package.json").read_text())["version"] == "0.3.4", "Unexpected package versions")
     folder = Path("evidence/desktop")
     for name in package_names(platform):
         shutil.copyfile(Path("desktop/dist") / name, folder / name)

@@ -225,7 +225,8 @@ $('change').onclick = () => {
 }
 
 function quality(s) {
-  if (s.snapshot || s.reconnecting || s.channel?.readyState !== 'open' || !s.sessionId) return
+  if (s.snapshot) return s.frames?.visibility()
+  if (s.reconnecting || s.channel?.readyState !== 'open' || !s.sessionId) return
   const target = targetQuality(s, active === s, document.hidden || !active || s.tile.hidden)
   const encoded = JSON.stringify(target)
   if (encoded === s.requested || s.channel.bufferedAmount > 8192) return

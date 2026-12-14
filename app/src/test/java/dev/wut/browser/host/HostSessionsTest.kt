@@ -36,7 +36,7 @@ class HostSessionsTest {
             edits++
             return JSONObject().put("ok", true)
         }
-        override suspend fun snapshot(known: String): JSONObject {
+        override suspend fun snapshot(known: String, limit: Int, jpeg: Int): JSONObject {
             snapshots++
             allowCapture.await()
             return JSONObject().put("hash", "new")

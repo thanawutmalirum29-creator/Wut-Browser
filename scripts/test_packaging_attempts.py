@@ -26,7 +26,7 @@ class PackagingAttempts(unittest.TestCase):
             if '/attempts/' in url:
                 rows = self.jobs[int(url.split('/attempts/')[1].split('/')[0])]
                 return {'jobs': rows, 'total_count': len(rows)}
-            return {'artifacts': []}
+            return {'artifacts': [], 'total_count': 0}
         api = patch('merge_evidence.api', side_effect=query)
         api.start()
         self.addCleanup(api.stop)
@@ -35,6 +35,23 @@ class PackagingAttempts(unittest.TestCase):
     def test_cannot_resolve_a_partial_list_of_jobs(self):
         for page in ({'jobs': []}, {'jobs': self.jobs[2], 'total_count': 2}):
             with patch('merge_evidence.api', return_value=page), self.assertRaisesRegex(ValueError, 'Incomplete'):
+                Evidence(self.run)
+
+    def test_cannot_resolve_a_partial_artifact_inventory(self):
+        for page in ({"artifacts": []}, {"artifacts": [], "total_count": 1}):
+            with patch("merge_evidence.api", side_effect=[dict(jobs=[], total_count=0), page]), \
+                    self.assertRaisesRegex(ValueError, "Incomplete artifact"):
+                Evidence(self.run)
+
+    def test_retry_artifacts_on_second_page_and_inventory_drift(self):
+        jobs = dict(jobs=[], total_count=0)
+        first = dict(artifacts=[dict(id=i) for i in range(1, 101)], total_count=101)
+        last = dict(artifacts=[dict(id=101)], total_count=101)
+        with patch("merge_evidence.api", side_effect=[jobs, first, last]) as fetch:
+            self.assertEqual(Evidence(self.run).artifacts[-1]["id"], 101)
+            self.assertTrue(fetch.call_args.args[0].endswith("&page=2"))
+        for change in (dict(artifacts=[dict(id=1)]), dict(total_count=102)):
+            with patch("merge_evidence.api", side_effect=[jobs, first, dict(last, **change)]), self.assertRaises(ValueError):
                 Evidence(self.run)
 
     def test_only_retry_changed_package(self):
@@ -62,7 +79,7 @@ class PackagingAttempts(unittest.TestCase):
             image = 'sha256:' + 'a'*64
             (root/'image.txt').write_text(image)
             (root/'container.log').write_text('Wut container smoke passed ' + image)
-            file = root/'wut-cloud-host-0.1.8.docker.tar.gz'
+            file = root/'wut-cloud-host-0.1.9.docker.tar.gz'
             file.write_bytes(b'offline staging control')
             (root/'SHA256SUMS').write_text(f'{digest(file)}  {file.name}')
             owner.downloaded['cloud-image-1'] = {'id': 1}

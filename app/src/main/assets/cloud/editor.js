@@ -5,6 +5,7 @@
   if (window.WutEditor) return
   const original = new WeakMap()
   const ranges = new WeakMap()
+  const secrets = new WeakSet()
   let manual
   function field(el) {
     if (!el || el.hasAttribute?.('data-wut-proxy') || el.disabled || el.readOnly || el.closest?.('[inert]')) return
@@ -22,12 +23,16 @@
   }
   function suppress(el) {
     if (!el || el === manual) return
+    sensitive(el)
     if (el.inputMode !== 'none' || !original.has(el)) original.set(el, el.getAttribute('inputmode'))
     el.inputMode = 'none'
     if ('virtualKeyboardPolicy' in el) el.virtualKeyboardPolicy = 'manual'
   }
   function sensitive(el) {
-    return el.type === 'password' || /(?:^| )(?:one-time-code|current-password|new-password|cc-\S+)(?: |$)/i.test(el.autocomplete)
+    // A site's "show password" button may change the type to text while
+    // editing. Keep treating the same field as private, even after a refocus.
+    if (el.type === 'password' || /(?:^|\s)(?:one-time-code|current-password|new-password|cc-\S+)(?:\s|$)/i.test(el.getAttribute('autocomplete'))) secrets.add(el)
+    return secrets.has(el)
   }
   function kind(el = current()) {
     if (!el) return ''
@@ -71,9 +76,9 @@
     const saved = ranges.get(el)
     return saved?.value === el.value ? saved.pos : [el.value.length, el.value.length]
   }
-  function position(el, from, to = from) {
-    if (el.selectionStart == null) ranges.set(el, { value: el.value, pos: [from, to] })
-    else el.setSelectionRange(from, to)
+  function position(el, from, to = from, backward = false) {
+    if (el.selectionStart == null) ranges.set(el, { value: el.value, pos: [from, to], backward })
+    else el.setSelectionRange(from, to, backward ? 'backward' : 'forward')
   }
   // A local, bounded window around the selection. Only offsets may leave
   // the host, and secret fields never expose even their length.
@@ -137,10 +142,11 @@
             /Up|Down/.test(key) ? 'line' : 'character')
           else {
             const [from, to] = range(el)
-            const target = dir < 0 ? from : to
-            const point = from !== to && !shift ? target : step(el.value, target, dir)
-            if (shift) position(el, Math.min(from, point), Math.max(to, point))
-            else position(el, point)
+            const backward = el.selectionStart == null ? ranges.get(el)?.backward : el.selectionDirection === 'backward'
+            const anchor = backward ? to : from
+            const point = step(el.value, backward ? from : to, dir)
+            if (shift) position(el, Math.min(anchor, point), Math.max(anchor, point), point < anchor)
+            else position(el, from === to ? point : dir < 0 ? from : to)
           }
         } else if (key === 'Tab') {
           const list = [...document.querySelectorAll('input, textarea, [contenteditable], button, a[href], select')]
@@ -155,6 +161,7 @@
     const inputType = remove ? (op === 'cut' ? 'deleteByCut' : 'deleteContentBackward') : 'insertText'
     const init = { inputType, data: remove ? null : text, bubbles: true, composed: true }
     if (!el.dispatchEvent(new InputEvent('beforeinput', { ...init, cancelable: true })) || current() !== el) return false
+    if (op === 'cut' && text !== selection(el)) return false
     if (rich) {
       const sel = getSelection()
       if (!el.contains(sel.anchorNode) || !el.contains(sel.focusNode)) return false

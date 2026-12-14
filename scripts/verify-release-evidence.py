@@ -372,14 +372,14 @@ def validate_evidence(evidence, source_sha, source_root):
 
 
 def require_endurance(channel, run):
-    """Only the explicitly designated 0.1.8 main push uses the short measurements."""
+    """Preview and Stable both require full duration evidence."""
     if channel == "preview":
         return True
-    require(channel == "stable" and (VERSION, CODE) == ("0.1.8", 9)
+    require(channel == "stable" and (VERSION, CODE) == ("0.1.9", 10)
             and run.get("event") == "push" and run.get("head_branch") == "main"
-            and (run.get("head_commit") or {}).get("message", "").startswith("[publish-stable-v0.1.8] "),
-            "Stable publication requires the designated v0.1.8/code 9 main push")
-    return False
+            and (run.get("head_commit") or {}).get("message", "").startswith("[publish-stable-v0.1.9] "),
+            "Stable publication requires the designated v0.1.9/code 10 main push")
+    return True
 
 
 def main():
@@ -465,6 +465,8 @@ def validate_run(evidence, tested, root, endurance, channel):
     reparse(regression_roots[0])
     result["api35Regression"] = validate_api35_regression(regression_roots[0], tested, source_root)
     result["api35Regression"].update(artifactId=regression_artifact["id"], artifactDigest=regression_artifact.get("digest"))
+    if channel == "stable":
+        require("shadowComparison" in verification, "Stable release requires the canonical and isolated API 37 comparison")
     if "shadowComparison" in verification:
         lanes = {}
         for lane in (*GROUPS, *UPGRADES):

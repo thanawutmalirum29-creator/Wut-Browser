@@ -56,9 +56,9 @@ export async function checkBrowser(directory, executablePath) {
 
 // Immediately after a navigation commit the compositor can still lack a
 // surface. Retry only the read, and only for this transient capture error.
-export async function captureJpeg(cdp) {
+export async function captureJpeg(cdp, quality = 67, clip) {
   const capture = () => cdp.send('Page.captureScreenshot', {
-    format: 'jpeg', quality: 67, optimizeForSpeed: true, captureBeyondViewport: false
+    format: 'jpeg', quality, ...(clip ? { clip } : {}), optimizeForSpeed: true, captureBeyondViewport: false
   })
   try {
     const frame = await capture()
@@ -132,12 +132,20 @@ export async function launchTab({ state, profile, executablePath, turn, onPage, 
       return input(command)
     })
     let lastFrame, frameAt = -Infinity, generation = 0, suspended = false
-    async function snapshot() {
+    async function snapshot(capture) {
+      // Scale only the encoded image. Keep the game viewport and pointer coordinates stable.
+      if (capture && (!heights.includes(capture.height) || !Number.isInteger(capture.jpeg) ||
+          capture.jpeg < 30 || capture.jpeg > 90)) throw new Error('invalid')
+      const height = Math.min(state.height, capture?.height ?? state.height)
+      const quality = capture?.jpeg ?? 67
+      const clip = height < state.height
+        ? { x: 0, y: 0, ...viewport(state.height), scale: height / state.height } : undefined
       const version = generation
-      if (lastFrame && performance.now() - frameAt < 1000) return lastFrame
+      if (lastFrame && performance.now() - frameAt < 1000 &&
+          lastFrame.height === height && lastFrame.quality === quality) return lastFrame
       const at = performance.now()
-      const { data } = await captureJpeg(cdp)
-      const frame = { data, hash: createHash('sha256').update(data).digest('base64url') }
+      const { data } = await captureJpeg(cdp, quality, clip)
+      const frame = { data, height, quality, hash: createHash('sha256').update(data).digest('base64url') }
       // A navigation or resize can finish while a screenshot is encoding.
       if (generation === version) { lastFrame = frame; frameAt = at }
       return frame
@@ -155,7 +163,7 @@ export async function launchTab({ state, profile, executablePath, turn, onPage, 
             await sender?.suspend(pause)
           }
           if (task.metadataOnly) return info()
-          const frame = await snapshot()
+          const frame = await snapshot(task.capture)
           return { ...await info(), hash: frame.hash, data: frame.hash === task.known ? null : frame.data }
         }
         case 'control': {
@@ -170,6 +178,8 @@ export async function launchTab({ state, profile, executablePath, turn, onPage, 
           }
           const result = await control({ sessionId: state.session, commands: task.commands, seq: task.seq - first })
           if (!result) throw new Error('invalid')
+          generation++
+          lastFrame = undefined
           return { seq: state.seq, results: result.results }
         }
         case 'navigate': {

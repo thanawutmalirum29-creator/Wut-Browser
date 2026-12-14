@@ -61,6 +61,7 @@ class DiagnosticsSampler(context: Context) {
         check(Looper.myLooper() == Looper.getMainLooper())
         if (running || disposed) return
         running = true
+        sample = DiagnosticsSample()
         generation++
         frames = 0
         previousWall = SystemClock.elapsedRealtime()

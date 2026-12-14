@@ -1,0 +1,344 @@
+{
+  "base": "9777ca3d17667d080ecb4e14a2d851fc8c332614",
+  "started": "2026-12-14T00:40:53.216Z",
+  "node": "v24.22.3",
+  "browser": "156.0.8078.79",
+  "benchmarkSha256": "81936696906f312dff040fa08b344ccac0f8e4bfcb07e8831323f5a1703df5bb",
+  "rates": [
+    {
+      "kbps": 64,
+      "old": {
+        "revision": "0.1.8",
+        "kbps": 64,
+        "up": 7754,
+        "down": 79215,
+        "frames": 5,
+        "polls": 25,
+        "packetsDelayed": 2,
+        "edits": 1,
+        "opens": 1,
+        "heights": [
+          360,
+          360,
+          360,
+          360,
+          360
+        ],
+        "controls": 2,
+        "ackMs": 287,
+        "elapsedMs": 30004,
+        "total": 86969,
+        "boards": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "current": {
+        "revision": "0.1.9",
+        "kbps": 64,
+        "up": 5776,
+        "down": 46926,
+        "frames": 6,
+        "polls": 16,
+        "packetsDelayed": 1,
+        "edits": 1,
+        "opens": 1,
+        "heights": [
+          360,
+          240,
+          240,
+          240,
+          144,
+          144
+        ],
+        "controls": 2,
+        "ackMs": 270,
+        "elapsedMs": 30001,
+        "total": 52702,
+        "boards": [
+          0,
+          1,
+          2,
+          3,
+          3,
+          4
+        ]
+      },
+      "savingsPct": 39.4
+    },
+    {
+      "kbps": 128,
+      "old": {
+        "revision": "0.1.8",
+        "kbps": 128,
+        "up": 9164,
+        "down": 79547,
+        "frames": 5,
+        "polls": 30,
+        "packetsDelayed": 2,
+        "edits": 1,
+        "opens": 1,
+        "heights": [
+          360,
+          360,
+          360,
+          360,
+          360
+        ],
+        "controls": 2,
+        "ackMs": 169,
+        "elapsedMs": 30000,
+        "total": 88711,
+        "boards": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "current": {
+        "revision": "0.1.9",
+        "kbps": 128,
+        "up": 5776,
+        "down": 46926,
+        "frames": 6,
+        "polls": 16,
+        "packetsDelayed": 1,
+        "edits": 1,
+        "opens": 1,
+        "heights": [
+          360,
+          240,
+          240,
+          240,
+          144,
+          144
+        ],
+        "controls": 2,
+        "ackMs": 206,
+        "elapsedMs": 30000,
+        "total": 52702,
+        "boards": [
+          0,
+          1,
+          2,
+          3,
+          3,
+          4
+        ]
+      },
+      "savingsPct": 40.59
+    },
+    {
+      "kbps": 256,
+      "old": {
+        "revision": "0.1.8",
+        "kbps": 256,
+        "up": 9164,
+        "down": 79630,
+        "frames": 5,
+        "polls": 30,
+        "packetsDelayed": 2,
+        "edits": 1,
+        "opens": 1,
+        "heights": [
+          360,
+          360,
+          360,
+          360,
+          360
+        ],
+        "controls": 2,
+        "ackMs": 220,
+        "elapsedMs": 30000,
+        "total": 88794,
+        "boards": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "current": {
+        "revision": "0.1.9",
+        "kbps": 256,
+        "up": 7361,
+        "down": 57857,
+        "frames": 6,
+        "polls": 21,
+        "packetsDelayed": 1,
+        "edits": 1,
+        "opens": 1,
+        "heights": [
+          360,
+          240,
+          240,
+          240,
+          240,
+          240
+        ],
+        "controls": 2,
+        "ackMs": 198,
+        "elapsedMs": 29999,
+        "total": 65218,
+        "boards": [
+          0,
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "savingsPct": 26.55
+    },
+    {
+      "kbps": 512,
+      "old": {
+        "revision": "0.1.8",
+        "kbps": 512,
+        "up": 9164,
+        "down": 79630,
+        "frames": 5,
+        "polls": 30,
+        "packetsDelayed": 2,
+        "edits": 1,
+        "opens": 1,
+        "heights": [
+          360,
+          360,
+          360,
+          360,
+          360
+        ],
+        "controls": 2,
+        "ackMs": 170,
+        "elapsedMs": 30000,
+        "total": 88794,
+        "boards": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "current": {
+        "revision": "0.1.9",
+        "kbps": 512,
+        "up": 6727,
+        "down": 49549,
+        "frames": 5,
+        "polls": 19,
+        "packetsDelayed": 1,
+        "edits": 1,
+        "opens": 1,
+        "heights": [
+          360,
+          240,
+          240,
+          240,
+          240
+        ],
+        "controls": 2,
+        "ackMs": 169,
+        "elapsedMs": 30000,
+        "total": 56276,
+        "boards": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "savingsPct": 36.62
+    },
+    {
+      "kbps": 10000,
+      "old": {
+        "revision": "0.1.8",
+        "kbps": 10000,
+        "up": 9164,
+        "down": 79630,
+        "frames": 5,
+        "polls": 30,
+        "packetsDelayed": 2,
+        "edits": 1,
+        "opens": 1,
+        "heights": [
+          360,
+          360,
+          360,
+          360,
+          360
+        ],
+        "controls": 2,
+        "ackMs": 209,
+        "elapsedMs": 30001,
+        "total": 88794,
+        "boards": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "current": {
+        "revision": "0.1.9",
+        "kbps": 10000,
+        "up": 7044,
+        "down": 49632,
+        "frames": 5,
+        "polls": 20,
+        "packetsDelayed": 1,
+        "edits": 1,
+        "opens": 1,
+        "heights": [
+          360,
+          240,
+          240,
+          240,
+          240
+        ],
+        "controls": 2,
+        "ackMs": 232,
+        "elapsedMs": 30000,
+        "total": 56676,
+        "boards": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "savingsPct": 36.17
+    }
+  ],
+  "fixture": "Five board states, same 30 s timeline per receiver",
+  "sha256": {
+    "0.1.8:app/src/main/assets/cloud/unified.html": "53c175be2cbc6b8e2a72b041becfcae3fa0d30bba238e4a4817f091a45253b10",
+    "0.1.8:app/src/main/assets/cloud/unified.css": "c1e9afef56ae2df2d53ff4643606907bfe2280687c4e4f9013051080999ee686",
+    "0.1.9:app/src/main/assets/cloud/unified.html": "25463aa2579964fb5f60a5277631b388112998db63ece85fdb8c6c6eb1be8acc",
+    "0.1.8:app/src/main/assets/cloud/editor.js": "e121127767b120fdfb88d1f9e6d8d4f3af6ecef796540da64b9cf9308b03112e",
+    "0.1.8:app/src/main/assets/cloud/direct-client.js": "7a0034abb0ce62062da42fa1be2d6ab85c04f8048aed17358c34125735d6e61b",
+    "0.1.9:app/src/main/assets/cloud/unified.css": "c6ad58af30e2d062b84a39f2fb5dca0de824e7fc21751772632f549d01a4458c",
+    "0.1.8:app/src/main/assets/cloud/direct-worker.js": "ec373d2f45f82b9aa888a78d4e7cc14f2cdd1920d5e2073c5faadc874ac1c105",
+    "0.1.9:app/src/main/assets/cloud/keyboard.js": "283c449b12f3b12d5ac7aafa9ec1f5bff13125a99d31074bea79ef743619df5b",
+    "0.1.8:app/src/main/assets/cloud/unified.js": "c02505f19b7d903bbf06f4d80dd6a689d06dd59ae96135b8616e28a3c31dfb3c",
+    "0.1.9:app/src/main/assets/cloud/editor.js": "8ae095588c3db22cac31837073973cb0e57c170ff5b110407e40f692eba2141c",
+    "0.1.8:app/src/main/assets/cloud/keyboard.js": "f3457812229c8bfb46ebe957c78a73fe5bfe32b75b24b84a30ff965150a68b89",
+    "0.1.9:app/src/main/assets/cloud/direct-client.js": "433d2071bb6a4cef63dc2854c6ab4bdbf086f4987f9acdc4720f812671c03dd4",
+    "0.1.9:app/src/main/assets/cloud/direct-worker.js": "4f38403d56b7354506a8a74ee60aad4c7f25215ff7d77bd28aaabd126edf1bf8",
+    "0.1.9:app/src/main/assets/cloud/smart-network.js": "56800e58ac9601d28f239c6d0724c5c4861a46d7cc97564eec4c20c124ea1f32",
+    "0.1.9:app/src/main/assets/cloud/unified.js": "6e80e53b741bc3e3ce3619e701f989693ffe88e3d0bf83900d56b6004f11a646"
+  },
+  "finished": "2026-12-14T00:43:29.977Z"
+}

@@ -2,10 +2,30 @@ package dev.wut.browser.core
 
 enum class MemoryPressure { NONE, MODERATE, CRITICAL }
 
+/** Runtime-independent scheduling order. Visibility and lifecycle protection are separate. */
+enum class TabPriority { CONTROLLED, VISIBLE, KEEP_RUNNING, ESSENTIAL, IDLE }
+
 data class ResourceDecision(val tabId: String, val target: TabLifecycle, val reason: String)
 
 /** Pure, bounded decisions. The engine must repeat protection checks immediately before applying. */
 object ResourcePolicy {
+    fun priority(controlled: Boolean, visible: Boolean, keepAlive: Boolean, essential: Boolean): TabPriority = when {
+        controlled -> TabPriority.CONTROLLED
+        visible -> TabPriority.VISIBLE
+        keepAlive -> TabPriority.KEEP_RUNNING
+        essential -> TabPriority.ESSENTIAL
+        else -> TabPriority.IDLE
+    }
+
+    /** Only automatic drawing hints have a per-pane budget. Retain the selected pane's full
+     * allowance and leave manual limits, site opt-in and per-view audio choices alone. */
+    fun drawingPressure(pressure: PressureLevel, priority: TabPriority): PressureLevel = maxOf(pressure,
+        when (priority) {
+            TabPriority.CONTROLLED -> PressureLevel.NORMAL
+            TabPriority.VISIBLE, TabPriority.KEEP_RUNNING -> PressureLevel.ELEVATED
+            TabPriority.ESSENTIAL, TabPriority.IDLE -> PressureLevel.CONSTRAINED
+        })
+
     fun lightweight(settings: BrowserSettings, state: AdaptivePerformanceState): Boolean =
         settings.performanceMode == PerformanceMode.ECO ||
             (settings.performanceMode == PerformanceMode.AUTO && PressureTracker.baseResidentCap(state.metrics) == 1)
@@ -39,7 +59,7 @@ object ResourcePolicy {
     fun splitLimit(settings: BrowserSettings, state: AdaptivePerformanceState): Int = guidance(settings, state).maxVisiblePanes
 
     /**
-     * At most one lifecycle action per call, chosen LRU first. A cap is a budget, not permission
+     * At most one lifecycle action per call, LRU within each priority. A cap is a budget, not permission
      * to discard a visible/active/game session. Protected tabs may legitimately exceed the cap.
      */
     fun planAdaptive(
@@ -58,10 +78,16 @@ object ResourcePolicy {
         val critical = state.pressure == PressureLevel.CRITICAL
         // Extra live tabs were explicitly requested. Revisit that choice under pressure.
         val cap = maxOf(residentCap(settings, state), if (state.pressure == PressureLevel.NORMAL) approvedResidents else 0)
-        val ordinary = tabs.filter {
-            it.id in resident && it.id !in visibleIds && it.state != TabLifecycle.Active && !it.isGame &&
-                it.state in setOf(TabLifecycle.Background, TabLifecycle.Suspended, TabLifecycle.Disconnected)
-        }.sortedBy { it.lastSelectedAt }
+        // The view registry caps real work. Never sort a potentially large saved tab list
+        // on the UI thread, and never consider a remote session or either end of a popup.
+        val openers = tabs.mapNotNullTo(mutableSetOf()) { it.openerTabId }
+        val ordinary = tabs.asSequence().filter {
+            it.id in resident && it.id !in visibleIds && !it.isGame && it.cloud == null &&
+                it.openerTabId == null && it.id !in openers &&
+                (it.state == TabLifecycle.Background || it.state == TabLifecycle.Suspended ||
+                    it.state == TabLifecycle.Disconnected)
+        }
+        fun backgroundPriority(tab: BrowserTab) = priority(false, false, tab.keepAlive, tab.pinned)
         fun idle(tab: BrowserTab) = (nowMillis - tab.lastSelectedAt).coerceAtLeast(0)
         val evictAfter = when (state.pressure) {
             PressureLevel.CRITICAL -> 5_000L
@@ -69,7 +95,8 @@ object ResourcePolicy {
             else -> 20_000L
         }
         if (resident.size > cap || critical) {
-            val victim = ordinary.firstOrNull { (critical || (!it.keepAlive && !it.pinned)) && idle(it) >= evictAfter }
+            val victim = ordinary.filter { (critical || (!it.keepAlive && !it.pinned)) && idle(it) >= evictAfter }
+                .minWithOrNull(compareByDescending<BrowserTab> { backgroundPriority(it) }.thenBy { it.lastSelectedAt })
             if (victim != null) {
                 val reason = when {
                     critical && (victim.keepAlive || victim.pinned) -> "Critical system pressure: reclaimed ordinary background tab despite pin/keep-running preference; game sessions protected"
@@ -84,18 +111,19 @@ object ResourcePolicy {
             settings.performanceMode == PerformanceMode.BALANCED || settings.performanceMode == PerformanceMode.AUTO -> 300_000L
             else -> Long.MAX_VALUE
         }
-        val pauseCandidate = ordinary.firstOrNull {
+        val pauseCandidate = ordinary.filter {
             it.state == TabLifecycle.Background && !it.keepAlive && !it.pinned &&
                 ((pauseAfter != Long.MAX_VALUE && idle(it) >= pauseAfter) ||
                     (state.pressure >= PressureLevel.CONSTRAINED && idle(it) >= 30_000L))
-        }
+        }.minByOrNull { it.lastSelectedAt }
         if (pauseCandidate != null) return listOf(ResourceDecision(pauseCandidate.id, TabLifecycle.Suspended,
             "Idle ordinary background tab; per-view onPause is not a guarantee that JavaScript or sockets stop"))
 
         // Gradual recovery resumes only an already resident suspended view. Never reload Unloaded.
         if (state.pressure == PressureLevel.NORMAL && resident.size <= cap && settings.performanceMode != PerformanceMode.ECO) {
-            val candidate = ordinary.lastOrNull { it.state == TabLifecycle.Suspended && (resumableIds == null || it.id in resumableIds) &&
+            val candidate = ordinary.filter { it.state == TabLifecycle.Suspended && (resumableIds == null || it.id in resumableIds) &&
                 (it.keepAlive || it.pinned || settings.performanceMode in setOf(PerformanceMode.PERFORMANCE, PerformanceMode.CUSTOM) || idle(it) < pauseAfter) }
+                .minWithOrNull(compareBy<BrowserTab> { backgroundPriority(it) }.thenByDescending { it.lastSelectedAt })
             if (candidate != null) return listOf(ResourceDecision(candidate.id, TabLifecycle.Background,
                 "Pressure recovered: resumed one existing background WebView without reloading"))
         }

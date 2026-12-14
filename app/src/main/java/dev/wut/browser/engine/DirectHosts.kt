@@ -22,6 +22,9 @@ import java.security.SecureRandom
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 
+internal enum class DirectIssue { INVALID, EXPIRED, DENIED, WSS, RATE, LIMIT, STORAGE, OFFLINE }
+internal class DirectFailure(val issue: DirectIssue) : Exception(issue.name)
+
 /** Only Wut's tab protocol can consume a grant. Never send credentials on a redirect. */
 internal class DirectHosts(private val store: SessionStore) {
     private val client = OkHttpClient.Builder()
@@ -40,6 +43,8 @@ internal class DirectHosts(private val store: SessionStore) {
         if (auth) request.header("Authorization", "Bearer " + row.getString("token"))
         if (body != null) request.post(body.toString().toRequestBody("application/json".toMediaType()))
         return client.newCall(request.build()).execute().use { response ->
+            if (response.code == 403) throw DirectFailure(DirectIssue.DENIED)
+            if (response.code == 429) throw DirectFailure(DirectIssue.RATE)
             require(response.code == 200)
             val source = requireNotNull(response.body).source()
             require(!source.request(16385))
@@ -54,7 +59,9 @@ internal class DirectHosts(private val store: SessionStore) {
             override fun onMessage(webSocket: WebSocket, text: String) { response.complete(text.take(1024)) }
             override fun onFailure(webSocket: WebSocket, t: Throwable, reason: Response?) { response.completeExceptionally(t) }
         })
-        return try { JSONObject(response.get(6, TimeUnit.SECONDS)) } finally { ws.cancel() }
+        return try { JSONObject(response.get(6, TimeUnit.SECONDS)) }
+        catch (_: Exception) { throw DirectFailure(DirectIssue.WSS) }
+        finally { ws.cancel() }
     }
 
     private fun prove(row: JSONObject) {
@@ -70,6 +77,9 @@ internal class DirectHosts(private val store: SessionStore) {
         }
     }
 
+    private fun device(row: JSONObject) =
+        row.getString("token").encodeUtf8().sha256().hex().encodeUtf8().sha256().hex().take(16)
+
     private fun describe(row: JSONObject): CloudMachine {
         prove(row)
         val hosts = send(row, "/v1/hosts").getJSONArray("hosts")
@@ -78,25 +88,39 @@ internal class DirectHosts(private val store: SessionStore) {
         val sessions = h.getInt("sessions")
         val capacity = h.getInt("capacity")
         require(sessions in 0..64 && capacity in 0..64)
-        val device = row.getString("token").encodeUtf8().sha256().hex().encodeUtf8().sha256().hex().take(16)
-        return CloudMachine(CloudTarget(h.getString("id"), h.getString("name")),
-            "Direct · $sessions/$capacity · $device", sessions < capacity, true)
+        return CloudMachine(CloudTarget(h.getString("id"), row.optString("alias").ifBlank { h.getString("name") }),
+            "Direct · $sessions/$capacity · ${device(row)}", sessions < capacity, true)
     }
 
     suspend fun pair(code: String): CloudMachine = withContext(Dispatchers.IO) {
-        require(code.matches(Regex("WUT1\\.[A-Za-z0-9_-]{1,1200}")))
-        val row = validate(JSONObject(String(Base64.decode(code.drop(5), Base64.URL_SAFE or Base64.NO_WRAP))))
-        require(row.getString("protocol") == "wut-direct-v1" && row.getString("scope") == "tabs" &&
-            row.getLong("expires") - System.currentTimeMillis() in 1..660000)
+        val row = try {
+            require(code.matches(Regex("WUT1\\.[A-Za-z0-9_-]{1,1200}")))
+            validate(JSONObject(String(Base64.decode(code.drop(5), Base64.URL_SAFE or Base64.NO_WRAP)))).also {
+                require(it.getString("protocol") == "wut-direct-v1" && it.getString("scope") == "tabs")
+            }
+        } catch (_: Exception) { throw DirectFailure(DirectIssue.INVALID) }
+        val now = System.currentTimeMillis()
+        if (row.optLong("expires") !in (now + 1)..(now + 660000)) throw DirectFailure(DirectIssue.EXPIRED)
         val id = row.getString("id")
-        require(saved().let { it.size < 16 || it.any { h -> h.getString("id") == id } })
+        val hosts = saved()
+        val previous = hosts.find { it.getString("id") == id }
+        if (hosts.size >= 16 && previous == null) throw DirectFailure(DirectIssue.LIMIT)
         prove(row)
         val result = send(row, "/v1/direct/pair", JSONObject().put("id", id))
         require(result.getString("id") == id && result.getString("scope") == "tabs")
         val grant = validate(JSONObject().put("origin", row.getString("origin")).put("id", id).put("token", result.getString("grant")))
+        previous?.optString("alias")?.takeIf { it.isNotBlank() }?.let { grant.put("alias", it) }
         val machine = describe(grant)
-        store.updateDirectHosts(id, grant)
+        try { store.updateDirectHosts(id, grant) }
+        catch (_: Exception) { throw DirectFailure(DirectIssue.STORAGE) }
         machine
+    }
+
+    suspend fun rename(id: String, alias: String) = withContext(Dispatchers.IO) {
+        require(hex.matches(id) && alias.length <= 48)
+        val target = CloudTarget(id, alias.trim())
+        store.renameDirectHost(id, target.name)
+        target
     }
 
     suspend fun forget(id: String) = withContext(Dispatchers.IO) { store.updateDirectHosts(id, null) }
@@ -107,8 +131,9 @@ internal class DirectHosts(private val store: SessionStore) {
     }
 
     fun discover(row: JSONObject) = runCatching { describe(row) }.getOrElse {
-        CloudMachine(CloudTarget(row.getString("id"), row.getString("origin").removePrefix("https://").take(48)),
-            "Unreachable", false, true)
+        CloudMachine(CloudTarget(row.getString("id"), row.optString("alias").ifBlank {
+            row.getString("origin").removePrefix("https://").take(48)
+        }), device(row), false, true, (it as? DirectFailure)?.issue ?: DirectIssue.OFFLINE)
     }
 
     companion object {
