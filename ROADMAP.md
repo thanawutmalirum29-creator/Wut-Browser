@@ -1,5 +1,7 @@
 # Wut Browser — Roadmap และเกณฑ์เผยแพร่
 
+[แผนรวมจากเจ้าของ รวม Smart Streaming, Update Center, Universal Host และ Android Always-On](docs/MASTER_PLAN.md)
+
 ## 0.2.1 · การเชื่อมต่อข้ามแอป
 
 - ขยายการกู้สิทธิ์ WUT1 จากเว็บไปยัง Android และรองรับการกู้ WUT2 ระหว่าง Android กับ Desktop ตรวจสิทธิ์เดิม การเปลี่ยนชื่อ และการลืมเครื่องเมื่อมีคำตอบกลับมาช้า

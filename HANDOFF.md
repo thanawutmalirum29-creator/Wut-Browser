@@ -1,5 +1,11 @@
 # Wut Browser integration handoff · 14 December 2026
 
+## Phase 2 and 3 · feature/smart-streaming-host
+
+Read the [complete owner plan](docs/MASTER_PLAN.md) before continuing. This phase starts at [1e2e203](https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/1e2e203) and keeps the hotfix under test on #30. It includes #29 at 39685fd. Confirm with `git merge-base --is-ancestor 39685fd HEAD` and `gh pr checks 30`. Record the exact checkpoint with `git log -1 --format=%H`.
+
+The [new run](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49328541180) passed Android build, Windows (including 480p after failover), Linux and Cloud Host. Web CI and Runtime passed. Device and endurance results were pending at the plan checkpoint. Next implement and test the shared scheduler, channel selection, Android service recovery and supported Host transports. Preview first. Stable must wait for physical acceptance and the release gate. No new VPS is authorized.
+
 ## 0.2.1 · Android versionCode 12, Desktop, Cloud and Web 0.3.6
 
 Branch `release/connections-021` starts at PR 29 head `39685fd`, including main `f38df59`. The published v0.2.0 APK matched SHA256SUMS, release metadata and the pinned source `fb8f893`. Preserve its certificate and application ID. Track work here and in [release controls](docs/RELEASE_PIPELINE.md). No release is implied by a version bump.
