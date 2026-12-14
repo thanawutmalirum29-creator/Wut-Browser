@@ -1,0 +1,115 @@
+{
+  "schema": 1,
+  "baseCandidate": "e7a59afcaba550d6e030ef28044087f086403d63",
+  "files": [
+    {
+      "file": "before/loopback-pacer.mjs",
+      "bytes": 5500,
+      "sha256": "b83759f60eb57bd1feb643d6500426ca9cea309e0534d508110c9df0c49ce3f1",
+      "original": "/workspace/scratch/7b31a3e72acd/evidence/transport-benchmark/first-pacer/loopback-pacer.mjs"
+    },
+    {
+      "file": "before/loopback-pacer.test.mjs",
+      "bytes": 4305,
+      "sha256": "ef66cab1398e4f9b0a9699f993c34510241e356f568a5796d214272523fba840",
+      "original": "/workspace/scratch/7b31a3e72acd/evidence/transport-benchmark/first-pacer/loopback-pacer.test.mjs"
+    },
+    {
+      "file": "before/tests.log",
+      "bytes": 3599,
+      "sha256": "ee3a8d4bc81ceda37785b94cb930021e154b7666f5b95c9df6fdb608237b81bc",
+      "original": "/workspace/scratch/7b31a3e72acd/evidence/transport-benchmark/first-pacer/tests.log"
+    },
+    {
+      "file": "before/receipt.json",
+      "bytes": 413,
+      "sha256": "4dd421356402e0d9869ffb8ecb608d7d684337adedf1c317d62c34571f0488c4",
+      "original": "/workspace/scratch/7b31a3e72acd/evidence/transport-benchmark/first-pacer/receipt.json"
+    },
+    {
+      "file": "native-half-close-probe.mjs",
+      "bytes": 1775,
+      "sha256": "8173a99ea5fe592e012146a11c2ff8560a437cdfa74e7735e5f15730e67682ff",
+      "original": "/workspace/scratch/7b31a3e72acd/evidence/transport-benchmark/native-half-close-probe.mjs"
+    },
+    {
+      "file": "native-half-close-probe.json",
+      "bytes": 2182,
+      "sha256": "5b1c9cbbd3a2e44d6e9b65ee712918bb2b13bd8593944c8e3b8dd1fb7fadac4c",
+      "original": "/workspace/scratch/7b31a3e72acd/evidence/transport-benchmark/native-half-close-probe.json"
+    },
+    {
+      "file": "fairness-before/pacer-reviewed.mjs",
+      "bytes": 7043,
+      "sha256": "a63f2f98def1a3c565c0e7af3c9e1040494d27670a4f058b715d042763462c40",
+      "original": "/workspace/scratch/7b31a3e72acd/evidence/transport-benchmark/host-independent-pacer/pacer-reviewed.mjs"
+    },
+    {
+      "file": "fairness-before/pacer-negative.test.mjs",
+      "bytes": 3883,
+      "sha256": "7e60d65d71375c6fd9aac5b3e19c19b76602fd7d4bb0e8086db239c6a6486a24",
+      "original": "/workspace/scratch/7b31a3e72acd/evidence/transport-benchmark/host-independent-pacer/pacer-negative.test.mjs"
+    },
+    {
+      "file": "fairness-before/first-fin-fixture.mjs",
+      "bytes": 3871,
+      "sha256": "2b860825f96bd778ec665704d5d98e2c14eff923e4a96301e51fb3eb08614861",
+      "original": "/workspace/scratch/7b31a3e72acd/evidence/transport-benchmark/host-independent-pacer/first-fin-fixture.mjs"
+    },
+    {
+      "file": "fairness-before/before-negative.tap",
+      "bytes": 2027,
+      "sha256": "967bf971dcfa42139a2cb0546b490107016e87ae6fd305b4150072adbdfb9a1b",
+      "original": "/workspace/scratch/7b31a3e72acd/evidence/transport-benchmark/host-independent-pacer/before-negative.tap"
+    },
+    {
+      "file": "fairness-before/before-observations.json",
+      "bytes": 2384,
+      "sha256": "4ca23151d9eed94f2f579c4a5c8990fc3df9e2b1ae818b23cedb3a2aa72da30c",
+      "original": "/workspace/scratch/7b31a3e72acd/evidence/transport-benchmark/host-independent-pacer/before-observations.json"
+    },
+    {
+      "file": "fairness-before/before-rst-negative.tap",
+      "bytes": 1951,
+      "sha256": "8b3434185bdf1d4f38105fdded1594ebcf8e3b38392ce642f52ba935348ca466",
+      "original": "/workspace/scratch/7b31a3e72acd/evidence/transport-benchmark/host-independent-pacer/before-rst-negative.tap"
+    },
+    {
+      "file": "fairness-before/before-rst-observations.json",
+      "bytes": 4584,
+      "sha256": "f0f81b406b0384ff61d240ba42ac6c8da499e3903823443f374b8cf0bcfcc61f",
+      "original": "/workspace/scratch/7b31a3e72acd/evidence/transport-benchmark/host-independent-pacer/before-rst-observations.json"
+    },
+    {
+      "file": "fairness-before/before-source.json",
+      "bytes": 405,
+      "sha256": "e2c2f8f21a754192e6754e36161e1305e35753c5a609d4eaf26f3e3db879cf9f",
+      "original": "/workspace/scratch/7b31a3e72acd/evidence/transport-benchmark/host-independent-pacer/before-source.json"
+    },
+    {
+      "file": "author/receipt.json",
+      "bytes": 498,
+      "sha256": "63ba59b17aa057f745ac595b9d829c79e2a32ec9d7af378e9a80e861a08bc1b2",
+      "original": "/workspace/scratch/7b31a3e72acd/evidence/transport-benchmark/pacer-final/receipt.json"
+    },
+    {
+      "file": "author/tests.log",
+      "bytes": 3772,
+      "sha256": "8b9f3dbd732938f7ef7449ed6261e38642a24d996abe7fad761b1898e0830960",
+      "original": "/workspace/scratch/7b31a3e72acd/evidence/transport-benchmark/pacer-final/tests.log"
+    },
+    {
+      "file": "independent/review.json",
+      "bytes": 1712,
+      "sha256": "5ceb3e9d4161ced341c8312da3217aba421a385282e7391b74dca361492e5bd8",
+      "original": "/workspace/scratch/7b31a3e72acd/evidence/transport-benchmark/host-independent-pacer/independent-final-review.json"
+    },
+    {
+      "file": "independent/tests.log",
+      "bytes": 3771,
+      "sha256": "aecd8efce1f584d979fa17dfdf83fbb7fbe1aa5ed571831f5b56136cae5a8680",
+      "original": "/workspace/scratch/7b31a3e72acd/evidence/transport-benchmark/host-independent-pacer/final-six.tap"
+    }
+  ],
+  "scope": "Exact preserved development failures and independent real TCP receipts; not receiver, release or WAN qualification."
+}

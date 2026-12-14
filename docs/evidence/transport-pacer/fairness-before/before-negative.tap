@@ -1,0 +1,49 @@
+✖ an abandoned slow epoch cannot delay a fresh unqueued fast measurement (515.807496ms)
+✖ three simultaneously ready connections all receive a pacing turn (262.032476ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 905.031414
+
+✖ failing tests:
+
+test at evidence/transport-benchmark/host-independent-pacer/pacer-negative.test.mjs:39:1
+✖ an abandoned slow epoch cannot delay a fresh unqueued fast measurement (515.807496ms)
+  AssertionError [ERR_ASSERTION]: owned sockets reached the intended precondition within the bounded wait
+      at until (file:///workspace/scratch/7b31a3e72acd/evidence/transport-benchmark/host-independent-pacer/pacer-negative.test.mjs:15:10)
+      at async TestContext.<anonymous> (file:///workspace/scratch/7b31a3e72acd/evidence/transport-benchmark/host-independent-pacer/pacer-negative.test.mjs:43:17)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at evidence/transport-benchmark/host-independent-pacer/pacer-negative.test.mjs:64:1
+✖ three simultaneously ready connections all receive a pacing turn (262.032476ms)
+  AssertionError [ERR_ASSERTION]: a continuously ready middle connection must receive a turn before the others finish their entire chunks
+  + actual - expected
+  
+    [
+      1,
+  -   2,
+      3
+    ]
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/7b31a3e72acd/evidence/transport-benchmark/host-independent-pacer/pacer-negative.test.mjs:81:10)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 1, 3 ],
+    expected: [ 1, 2, 3 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

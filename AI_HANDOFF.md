@@ -1,5 +1,17 @@
 # Wut Browser · สถานะการรับช่วงงานอัตโนมัติ
 
+## เครื่องมือวัด TCP แยกสาขาผ่านการตรวจ · 15 December 2026 03:33 Asia/Bangkok
+
+งาน Master Task ยังดำเนินต่อ Candidate PR#31 คง `e7a59afcaba550d6e030ef28044087f086403d63` / merge `345e86820ade1cda3abb500bef5fcf3ed64cf3f0` / tree `85303a1690194d53baa2b5e2cda3cb0a41eb3025` ไม่รวมเครื่องมือใหม่นี้ระหว่าง qualification และ main ยังคง f38df59 ตาม API ล่าสุด
+
+- สาขานี้ `work/transport-byte-benchmark-20261215` เพิ่มเฉพาะ test-only loopback byte pacer กับ real-TCP regressions6กรณี ผู้เขียนและผู้ตรวจอิสระผ่าน6/6 ไม่มีskip คงoriginal failures/negativecontrols/sourcehashesใน [หลักฐาน](docs/evidence/transport-pacer/README.md)
+- แก้EOFที่ตัดreply, ready-queueที่ทำให้หนึ่งconnectionอดส่งข้อมูล และtimerจากepochที่ยกเลิกยังหน่วงงานใหม่ โดยไม่เพิ่มtimeoutหรือเปลี่ยนsourceแอป แยกsubmitted/callbackCompleted/uncertain/pending/discardedbytes ไม่ใช้callbackแทนACKปลายทาง
+- Benchmarkหลายจอ4–1000kbpsยังอยู่ระหว่างพัฒนา ยังไม่มีผลreceiver/performancematrixให้ประกาศ ใช้ownedHTTPloopbackและactualreceiverเท่านั้น ไม่ใช่physicalWAN/TLS/gameFPS/productionHostCPU
+- NewcandidateAndroid build/inputผ่าน101JVM,0lint errors,original8APKs/128assetcomparisonsตรวจโดยRootแล้ว Web8+Runtime4/DesktopLinux69/Windows69/Host28ใช้originale8fตามunchangedplannerผ่านการตรวจอิสระและRoot CloudPlay112กับsmoke1/2/4/6/8รันใหม่ผ่าน ชุดAndroiddeviceและ30/60minยังทำงาน ห้ามเอาผลpartialมาmerge/release
+- ทีมจริงRoot+3: Rootดูpacer/sourceintegration/independentCI; android_recoveryดูfreshAndroid; web_streamingทำbenchmarkfile/docsโดยไม่แตะpacer; host_security_qaตรวจpacerอิสระพร้อมติดตามold e8f60minและnew30/60min
+
+ขั้นต่อไป: รวมbenchmarkหลังตรวจmetrics/ACK/ภาพจริงกับผู้ตรวจที่ไม่ได้เขียน,เก็บfixedwindow/teardownแยก; รอoriginaldevice/enduranceของe7ผ่านครบก่อนpreflightmergeและexact-main/releaseเดิม Separatewordingbranch f26adafยังไม่รวม Candidateยังไม่มีsignedReleaseใหม่
+
 ## แก้ fixture อ่านสถานะ fullscreen เก่า · 15 December 2026 03:17 Asia/Bangkok
 
 **ยังไม่ Merge หรือ Release** Canonical Android ของ e8f ล้มจริง ต้องให้ candidate ที่แก้แล้วผ่าน required CI ใหม่ทั้งหมด จัดเตรียมบน `work/fullscreen-observation-integration-20261215` จาก durable checkpoint `e0edf4b` รวม author `9023b8c5e03c0226b69aa240e103de9bcc78babb` เป็น local `096d6d4` ก่อนส่ง reviewed exact tree เข้า PR #31 ไม่มีการแก้ source แอปหรือผ่อน gate

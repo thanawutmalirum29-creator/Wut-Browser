@@ -1,0 +1,92 @@
+{
+  "node": "v24.24.0",
+  "scope": "Actual owned loopback TCP; no pacing or application code involved",
+  "cases": [
+    {
+      "preserve": false,
+      "received": "",
+      "trace": [
+        {
+          "side": "server",
+          "event": "end",
+          "value": "undefined",
+          "destroyed": false,
+          "readableEnded": true,
+          "writableEnded": false
+        },
+        {
+          "side": "server",
+          "phase": "after-iterator",
+          "length": 7,
+          "destroyed": true,
+          "readableEnded": true,
+          "writableEnded": false
+        },
+        {
+          "side": "server",
+          "event": "error",
+          "value": "AbortError: The operation was aborted",
+          "destroyed": true,
+          "readableEnded": true,
+          "writableEnded": false
+        },
+        {
+          "side": "server",
+          "phase": "write-callback",
+          "error": "ERR_STREAM_DESTROYED"
+        },
+        {
+          "side": "server",
+          "event": "close",
+          "value": "true",
+          "destroyed": true,
+          "readableEnded": true,
+          "writableEnded": false
+        }
+      ]
+    },
+    {
+      "preserve": true,
+      "received": "reply",
+      "trace": [
+        {
+          "side": "server",
+          "event": "end",
+          "value": "undefined",
+          "destroyed": false,
+          "readableEnded": true,
+          "writableEnded": false
+        },
+        {
+          "side": "server",
+          "phase": "after-iterator",
+          "length": 7,
+          "destroyed": false,
+          "readableEnded": true,
+          "writableEnded": false
+        },
+        {
+          "side": "server",
+          "phase": "write-callback",
+          "error": null
+        },
+        {
+          "side": "server",
+          "event": "finish",
+          "value": "undefined",
+          "destroyed": false,
+          "readableEnded": true,
+          "writableEnded": true
+        },
+        {
+          "side": "server",
+          "event": "close",
+          "value": "false",
+          "destroyed": true,
+          "readableEnded": true,
+          "writableEnded": true
+        }
+      ]
+    }
+  ]
+}

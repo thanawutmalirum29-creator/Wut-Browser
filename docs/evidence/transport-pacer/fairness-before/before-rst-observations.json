@@ -1,0 +1,192 @@
+[
+  {
+    "case": "abandoned-timer-at-epoch-reset",
+    "abandoned": {
+      "read": {
+        "up": 128,
+        "down": 0
+      },
+      "submitted": {
+        "up": 0,
+        "down": 0
+      },
+      "callbackCompleted": {
+        "up": 0,
+        "down": 0
+      },
+      "erroredWriteBytes": {
+        "up": 0,
+        "down": 0
+      },
+      "pendingWriteBytes": {
+        "up": 0,
+        "down": 0
+      },
+      "discardedQueuedBytes": {
+        "up": 128,
+        "down": 0
+      },
+      "maxQueuedBytes": 128,
+      "writes": 0,
+      "newConnections": 1,
+      "activeConnectionsAtStart": 0,
+      "errors": [],
+      "elapsedMs": 13.377066999999997,
+      "kbps": 0.008,
+      "queuedBytes": 0,
+      "queuedByDirection": {
+        "up": 0,
+        "down": 0
+      },
+      "queuedChunks": 0,
+      "inFlight": 0,
+      "activeConnections": 0,
+      "scope": "aggregate bidirectional TCP payload submitted to local sockets; callbacks are not endpoint ACKs; no IP/TCP headers, ACKs, retransmissions or packet-loss model; queued bytes exclude native socket/kernel buffers"
+    },
+    "result": {
+      "kind": "deadline"
+    },
+    "elapsedMs": 353.351361,
+    "snapshot": {
+      "read": {
+        "up": 9,
+        "down": 0
+      },
+      "submitted": {
+        "up": 0,
+        "down": 0
+      },
+      "callbackCompleted": {
+        "up": 0,
+        "down": 0
+      },
+      "erroredWriteBytes": {
+        "up": 0,
+        "down": 0
+      },
+      "pendingWriteBytes": {
+        "up": 0,
+        "down": 0
+      },
+      "discardedQueuedBytes": {
+        "up": 0,
+        "down": 0
+      },
+      "maxQueuedBytes": 9,
+      "writes": 0,
+      "newConnections": 1,
+      "activeConnectionsAtStart": 0,
+      "errors": [],
+      "elapsedMs": 353.478874,
+      "kbps": 1024,
+      "queuedBytes": 9,
+      "queuedByDirection": {
+        "up": 9,
+        "down": 0
+      },
+      "queuedChunks": 1,
+      "inFlight": 0,
+      "activeConnections": 1,
+      "scope": "aggregate bidirectional TCP payload submitted to local sockets; callbacks are not endpoint ACKs; no IP/TCP headers, ACKs, retransmissions or packet-loss model; queued bytes exclude native socket/kernel buffers"
+    }
+  },
+  {
+    "case": "three-ready-fairness",
+    "ready": {
+      "read": {
+        "up": 12288,
+        "down": 0
+      },
+      "submitted": {
+        "up": 0,
+        "down": 0
+      },
+      "callbackCompleted": {
+        "up": 0,
+        "down": 0
+      },
+      "erroredWriteBytes": {
+        "up": 0,
+        "down": 0
+      },
+      "pendingWriteBytes": {
+        "up": 0,
+        "down": 0
+      },
+      "discardedQueuedBytes": {
+        "up": 0,
+        "down": 0
+      },
+      "maxQueuedBytes": 12288,
+      "writes": 0,
+      "newConnections": 3,
+      "activeConnectionsAtStart": 0,
+      "errors": [],
+      "elapsedMs": 7.1675220000000195,
+      "kbps": 64,
+      "queuedBytes": 12288,
+      "queuedByDirection": {
+        "up": 12288,
+        "down": 0
+      },
+      "queuedChunks": 3,
+      "inFlight": 0,
+      "activeConnections": 3,
+      "scope": "aggregate bidirectional TCP payload submitted to local sockets; callbacks are not endpoint ACKs; no IP/TCP headers, ACKs, retransmissions or packet-loss model; queued bytes exclude native socket/kernel buffers"
+    },
+    "first": [
+      {
+        "marker": 1,
+        "at": 517.646811,
+        "msFromAllReady": 15.850360999999964
+      },
+      {
+        "marker": 3,
+        "at": 538.024999,
+        "msFromAllReady": 36.22854899999999
+      }
+    ],
+    "snapshot": {
+      "read": {
+        "up": 12288,
+        "down": 0
+      },
+      "submitted": {
+        "up": 1920,
+        "down": 0
+      },
+      "callbackCompleted": {
+        "up": 1920,
+        "down": 0
+      },
+      "erroredWriteBytes": {
+        "up": 0,
+        "down": 0
+      },
+      "pendingWriteBytes": {
+        "up": 0,
+        "down": 0
+      },
+      "discardedQueuedBytes": {
+        "up": 0,
+        "down": 0
+      },
+      "maxQueuedBytes": 12288,
+      "writes": 12,
+      "newConnections": 3,
+      "activeConnectionsAtStart": 0,
+      "errors": [],
+      "elapsedMs": 257.23057500000004,
+      "kbps": 64,
+      "queuedBytes": 10368,
+      "queuedByDirection": {
+        "up": 10368,
+        "down": 0
+      },
+      "queuedChunks": 3,
+      "inFlight": 0,
+      "activeConnections": 3,
+      "scope": "aggregate bidirectional TCP payload submitted to local sockets; callbacks are not endpoint ACKs; no IP/TCP headers, ACKs, retransmissions or packet-loss model; queued bytes exclude native socket/kernel buffers"
+    }
+  }
+]

@@ -1,0 +1,78 @@
+✖ actual two-connection traffic shares one duplex byte budget without loss (2032.778405ms)
+✖ half-closed request drains fully before the upstream creates its response (2084.774504ms)
+✖ closing one queued client discards its pending bytes and preserves a later connection (149.653453ms)
+✔ invalid rates and non-port destinations cannot create a fixture (5.442269ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 1
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4397.620704
+
+✖ failing tests:
+
+test at web/tests/loopback-pacer.test.mjs:23:1
+✖ actual two-connection traffic shares one duplex byte budget without loss (2032.778405ms)
+  AssertionError [ERR_ASSERTION]: actual receiving endpoints retain every byte
+  + actual - expected
+  
+    [
+  +   'c2798ba6c4afd22edf2e675295e4324270b079605455f164c4ee00cbdd5594ff',
+  +   '3dc908a81dde3678e468ea1104e1039d12f7a80e93df533d25b3f305b126337d'
+  -   '90bc1c34d998af8e438f655e5e880f997b07cd9d165c7d1626ba9705ddf122e7',
+  -   '1a9f10a78c2f9cbe6386d0e16c6a3c0af2d9b6a609d769eac07ce2bef448ab3c'
+    ]
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/7b31a3e72acd/Wut-Browser-transport-benchmark/web/tests/loopback-pacer.test.mjs:30:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'c2798ba6c4afd22edf2e675295e4324270b079605455f164c4ee00cbdd5594ff', '3dc908a81dde3678e468ea1104e1039d12f7a80e93df533d25b3f305b126337d' ],
+    expected: [ '90bc1c34d998af8e438f655e5e880f997b07cd9d165c7d1626ba9705ddf122e7', '1a9f10a78c2f9cbe6386d0e16c6a3c0af2d9b6a609d769eac07ce2bef448ab3c' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at web/tests/loopback-pacer.test.mjs:40:1
+✖ half-closed request drains fully before the upstream creates its response (2084.774504ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + ''
+  - '49adf92423c1499e07399fc303be0b0b8efc4efccf2ffd2fc21faf5bbf6611dc'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/7b31a3e72acd/Wut-Browser-transport-benchmark/web/tests/loopback-pacer.test.mjs:53:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: '49adf92423c1499e07399fc303be0b0b8efc4efccf2ffd2fc21faf5bbf6611dc',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at web/tests/loopback-pacer.test.mjs:59:1
+✖ closing one queued client discards its pending bytes and preserves a later connection (149.653453ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + ''
+  - 'fresh owned connection'
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/7b31a3e72acd/Wut-Browser-transport-benchmark/web/tests/loopback-pacer.test.mjs:86:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: 'fresh owned connection',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

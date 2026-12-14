@@ -1,0 +1,6 @@
+{
+  "source": "/workspace/scratch/7b31a3e72acd/Wut-Browser-transport-benchmark/web/tests/support/loopback-pacer.mjs",
+  "sha256": "a63f2f98def1a3c565c0e7af3c9e1040494d27670a4f058b715d042763462c40",
+  "snapshot": "/workspace/scratch/7b31a3e72acd/evidence/transport-benchmark/host-independent-pacer/pacer-reviewed.mjs",
+  "scope": "read-only immutable source snapshot for real loopback negative controls"
+}

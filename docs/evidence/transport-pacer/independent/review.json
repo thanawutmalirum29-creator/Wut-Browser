@@ -1,0 +1,34 @@
+{
+  "status": "independent_real_loopback_pacer_approved",
+  "timeUTC": "2026-12-14T20:32:29.980931+00:00",
+  "sourceHashes": {
+    "web/tests/support/loopback-pacer.mjs": "b32a71f0544e129944b66eb0fe071df2bde8c64191bab65a8c798d46bba61cbf",
+    "web/tests/loopback-pacer.test.mjs": "d9888c80808d36ed3cba3a1987861a1ceff94156d70776c446f2ad75eb2769d5",
+    "web/tests/loopback-pacer-lifecycle.test.mjs": "ec41d5b876283a688727e81651e5cd62462fec23e680147d13e8191ca92d0065"
+  },
+  "sourcesUnchanged": true,
+  "tests": {
+    "tests": 6,
+    "pass": 6,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "rawLogSHA256": "aecd8efce1f584d979fa17dfdf83fbb7fbe1aa5ed571831f5b56136cae5a8680",
+  "negativeControls": "Same lifecycle assertions failed on original a63f2f98 source: first epoch reply remained queued at353ms; middle of3ready connections received no turn across12writes. Original FIN precondition failure also preserved; intended abort proof uses native RST.",
+  "contracts": [
+    "one aggregate bidirectional rate",
+    "stable queue rotation between ready connections",
+    "timer belongs to selected job and is cleared on abandonment",
+    "idle epoch clears stale timer before measurement",
+    "per-direction read=submitted+discarded+queued",
+    "submitted=callbackCompleted+erroredWriteBytes+pendingWriteBytes",
+    "snapshots copied; successful callbacks do not imply endpoint acknowledgment",
+    "only fixed127.0.0.1listener/upstream; no external network"
+  ],
+  "limits": [
+    "TCP payload excludes IP/TCP headers, ACKs, retransmissions and native/kernel queued buffers",
+    "Fixture-only verification; no production receiver or physical network performance qualification"
+  ]
+}

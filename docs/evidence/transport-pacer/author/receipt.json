@@ -1,0 +1,10 @@
+{
+  "exitCode": 0,
+  "files": {
+    "web/tests/support/loopback-pacer.mjs": "b32a71f0544e129944b66eb0fe071df2bde8c64191bab65a8c798d46bba61cbf",
+    "web/tests/loopback-pacer.test.mjs": "d9888c80808d36ed3cba3a1987861a1ceff94156d70776c446f2ad75eb2769d5",
+    "web/tests/loopback-pacer-lifecycle.test.mjs": "ec41d5b876283a688727e81651e5cd62462fec23e680147d13e8191ca92d0065"
+  },
+  "logSHA256": "8b9f3dbd732938f7ef7449ed6261e38642a24d996abe7fad761b1898e0830960",
+  "sourceUnchangedDuringTests": true
+}

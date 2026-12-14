@@ -1,0 +1,9 @@
+{
+  "exitCode": 1,
+  "files": {
+    "loopback-pacer.mjs": "b83759f60eb57bd1feb643d6500426ca9cea309e0534d508110c9df0c49ce3f1",
+    "tests.log": "ee3a8d4bc81ceda37785b94cb930021e154b7666f5b95c9df6fdb608237b81bc",
+    "loopback-pacer.test.mjs": "ef66cab1398e4f9b0a9699f993c34510241e356f568a5796d214272523fba840"
+  },
+  "scope": "Original pre-repair pacing fixture; standalone TCP tests, no product source change."
+}
