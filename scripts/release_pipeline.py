@@ -111,6 +111,44 @@ def dependency_names(stage):
     return result
 
 
+def checkpoint_origin(evidence, name, attempts):
+    """Map carried GitHub jobs to the attempt that actually produced their immutable archive."""
+    current = evidence.for_job(name)
+    while current.attempt > 1:
+        label = f"release-{name}-{current.attempt}"
+        if any(item["name"] == label for item in current.artifacts):
+            return current  # Validate this artifact even when it is expired or corrupt.
+        # GitHub can copy a successful job into the retry with a new ID and
+        # attempt number. The execution must predate this retry, with the same
+        # steps, timestamps and runner as the preceding successful occurrence.
+        def execution(record):
+            return one((j for j in record.jobs if j["name"] == name), name)
+
+        def attempt(number):
+            if number not in attempts:
+                run = api(f"actions/runs/{evidence.run['id']}/attempts/{number}")
+                check(run["run_attempt"] == number and run["status"] == "completed"
+                      and all(run[k] == evidence.run[k] for k in
+                              ("id", "head_sha", "head_branch", "event", "path"))
+                      and run["repository"]["id"] == run["head_repository"]["id"]
+                      == evidence.run["repository"]["id"], "Wrong prior release attempt")
+                attempts[number] = Evidence(run)
+            return attempts[number]
+
+        row = execution(current)
+        start = attempt(current.attempt).run.get("run_started_at")
+        times = (row.get("started_at"), row.get("completed_at"), start)
+        check(all(isinstance(t, str) and re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", t) for t in times)
+              and times[0] <= times[1] < times[2] and row.get("runner_id") and row.get("runner_name")
+              and row.get("steps"), f"Missing original execution for {name}")
+        previous = attempt(current.attempt - 1).for_job(name)
+        original = execution(previous)
+        check(all(row[k] == original[k] for k in ("started_at", "completed_at", "runner_id", "runner_name", "steps")),
+              f"Changed carried execution for {name}")
+        current = previous
+    return current
+
+
 def restore(stage, ctx, attempt):
     run = api(f"actions/runs/{ctx['run']}")
     check(run["id"] == ctx["run"] and run["run_attempt"] == attempt
@@ -121,9 +159,9 @@ def restore(stage, ctx, attempt):
     evidence = Evidence(run)
     # Bind every ancestor to its latest successful occurrence, even on a partial retry.
     # Matching the complete graph prevents combining an old upgrade with a new APK.
-    origins, links = {}, {}
+    origins, links, attempts = {}, {}, {attempt: evidence}
     for name in sorted(dependency_names(stage)):
-        origin = evidence.for_job(name)
+        origin = checkpoint_origin(evidence, name, attempts)
         job = one((j for j in origin.jobs if j["name"] == name), name)
         artifact = origin.artifact(f"release-{name}")
         origins[name] = origin
@@ -253,6 +291,23 @@ def published(release, ctx, expected, notes):
     check(git("ls-remote", "--refs", "origin", ref) == ctx["source"] + "\t" + ref, "Wrong release tag")
 
 
+def observe_draft(ctx, notes, expected=None, release_id=None):
+    """Allow GitHub's read API to catch up after a write without repeating the write."""
+    for retry in range(12):
+        if retry:
+            time.sleep(5)
+        matches = drafts_and_releases()
+        if not matches:
+            continue
+        draft = one(matches, TAG)
+        release_identity(draft, ctx, notes)
+        check(draft["draft"] is True and (release_id is None or draft["id"] == release_id),
+              "Draft changed while waiting for GitHub")
+        if expected is None or not missing_assets(draft["assets"], expected):
+            return matches
+    raise ValueError("Draft or its uploaded assets did not become visible")
+
+
 def publish():
     ctx = context()
     expected = verified_assets()
@@ -263,7 +318,7 @@ def publish():
         subprocess.run(["bash", "scripts/check-release-source.sh"], check=True)
         subprocess.run(["gh", "release", "create", TAG, "--repo", REPO, "--draft", "--target", ctx["source"],
                         "--title", f"Wut Browser {TAG}", "--notes-file", str(DIST / "RELEASE_NOTES.md")], check=True)
-        matches = drafts_and_releases()
+        matches = observe_draft(ctx, notes)
     release = one(matches, TAG)
     release_identity(release, ctx, notes)
     if release["draft"] is True:
@@ -272,7 +327,7 @@ def publish():
         if pending:
             subprocess.run(["gh", "release", "upload", TAG, "--repo", REPO,
                             *(str(DIST / name) for name in pending)], check=True)
-        matches = drafts_and_releases()
+        matches = observe_draft(ctx, notes, expected, release["id"])
         release_id = verify_draft(matches, ctx["source"], expected)
         release_identity(matches[0], ctx, notes)
         check(release_id == release["id"], "Draft ID changed during upload")
@@ -283,7 +338,14 @@ def publish():
                         "-F", "draft=false", "-F", f"prerelease={str(not stable).lower()}",
                         "-f", f"make_latest={str(stable).lower()}", "--jq", ".html_url"], check=True)
     # If the response was lost after PATCH, a retry can only read back the identical publication.
-    actual = api(f"releases/{release['id']}")
+    for retry in range(12):
+        if retry:
+            time.sleep(5)
+        actual = api(f"releases/{release['id']}")
+        release_identity(actual, ctx, notes)
+        check(actual["id"] == release["id"], "Publication changed")
+        if not actual["draft"] and git("ls-remote", "--refs", "origin", "refs/tags/" + TAG):
+            break
     published(actual, ctx, expected, notes)
     write(OUTPUT / "publication.json", {"id": actual["id"], "url": actual["html_url"]})
     (OUTPUT / "RELEASE_NOTES.md").write_text(notes)
@@ -336,13 +398,13 @@ def promote_web():
     main = api("commits/main")
     if main["sha"] != ctx["source"]:
         check([p["sha"] for p in main["parents"]] == [ctx["source"]] and main["commit"]["message"] == message
-              and [f["filename"] for f in main["files"]] == ["production-web.json"],
+              and [f["filename"] for f in main["files"]] == ["web/production-web.json"],
               "Main changed before Web promotion")
         import base64
-        check(json.loads(base64.b64decode(api("contents/production-web.json?ref=" + main["sha"])["content"])) == pin,
+        check(json.loads(base64.b64decode(api("contents/web/production-web.json?ref=" + main["sha"])["content"])) == pin,
               "Unexpected Web pin")
         return
-    tree = create("trees", dict(base_tree=ctx["tree"], tree=[dict(path="production-web.json", mode="100644",
+    tree = create("trees", dict(base_tree=ctx["tree"], tree=[dict(path="web/production-web.json", mode="100644",
                   type="blob", content=json.dumps(pin, indent=2) + "\n")]))
     commit = create("commits", dict(message=message, tree=tree, parents=[ctx["source"]]))
     subprocess.run(["gh", "api", "--method", "PATCH", f"repos/{REPO}/git/refs/heads/main",
