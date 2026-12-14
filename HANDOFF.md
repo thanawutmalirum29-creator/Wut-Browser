@@ -2,6 +2,8 @@
 
 ## Phase 2 and 3 · feature/smart-streaming-host
 
+- After `dbd753d` · Shared snapshot scheduler and focus rules. `node --test cloud/test/stream-budget.test.mjs` passed 5/5, including dropped frames, UTC caps and stale lease release. No receiver UI connected in this checkpoint. Next wire into the existing receiver with isolated input and compatibility checks.
+
 Read the [complete owner plan](docs/MASTER_PLAN.md) before continuing. This phase starts at [1e2e203](https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/1e2e203) and keeps the hotfix under test on #30. It includes #29 at 39685fd. Confirm with `git merge-base --is-ancestor 39685fd HEAD` and `gh pr checks 30`. Record the exact checkpoint with `git log -1 --format=%H`.
 
 The [new run](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49328541180) passed Android build, Windows (including 480p after failover), Linux and Cloud Host. Web CI and Runtime passed. Device and endurance results were pending at the plan checkpoint. Next implement and test the shared scheduler, channel selection, Android service recovery and supported Host transports. Preview first. Stable must wait for physical acceptance and the release gate. No new VPS is authorized.
