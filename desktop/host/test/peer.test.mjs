@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomBytes, randomUUID } from 'node:crypto'
 import { once } from 'node:events'
-import { authority, open, seal, parseCode, peerGrant } from '../peer.mjs'
+import { authority, open, seal, parseCode, peerGrant, call, PeerRejection } from '../peer.mjs'
 import { relayServer } from '../../../cloud/public/relay.mjs'
 
 const fixture = () => {
@@ -13,6 +13,25 @@ const fixture = () => {
   })
   return { host, sessions }
 }
+
+test('only an authenticated request-bound peer reply produces a recovery rejection', async t => {
+  const row = {protocol:'wut-peer-v2',scope:'tabs',id:'a'.repeat(64),token:'b'.repeat(64),addresses:[],relay:true}
+  let mode = 'recovering'
+  const original = globalThis.fetch
+  t.after(() => { globalThis.fetch = original })
+  globalThis.fetch = async (_url, {body:packet}) => {
+    if (mode==='transport') throw Error('recovering')
+    if (mode==='http') return new Response('{"error":"recovering"}',{status:503})
+    const bytes = seal(row,{ok:false,error:'recovering'},mode==='wrong-request' ? Buffer.from('another request') : packet)
+    if (mode==='tampered') bytes[bytes.length-1] ^= 1
+    return new Response(bytes,{headers:{'content-length':String(bytes.length)}})
+  }
+  const request = () => call(row,{op:'frame'},'https://relay.example.org')
+  await assert.rejects(request(), error => error instanceof PeerRejection && error.code==='recovering')
+  for (mode of ['transport','http','tampered','wrong-request']) {
+    await assert.rejects(request(), error => !(error instanceof PeerRejection),mode)
+  }
+})
 
 test('peer pairing consumes an invitation, rejects tampering, binds the device and allows 130 sessions', async () => {
   const { host, sessions } = fixture()

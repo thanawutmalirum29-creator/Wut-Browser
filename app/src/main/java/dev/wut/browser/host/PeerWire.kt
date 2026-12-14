@@ -148,6 +148,13 @@ internal object PeerWire {
 
 /** Main-thread confinement makes grant redemption and replay checks atomic across transport paths. */
 internal class PeerGrants(private val now: () -> Long = System::currentTimeMillis) {
+    companion object {
+        private const val CLOCK_SKEW_MS = 120_000L
+        // This bounds replay metadata, not the number of tabs or devices.
+        internal const val MAX_MUTATION_NONCES = 16_384
+        private val noncePattern = Regex("[0-9a-f]{24}")
+    }
+
     var routeKey = PeerWire.token()
         private set
     val id get() = PeerWire.hash(routeKey)
@@ -155,26 +162,56 @@ internal class PeerGrants(private val now: () -> Long = System::currentTimeMilli
         val handle = PeerWire.hash(key)
         var paused = false
         val used = mutableMapOf<String, Long>()
+        val mutations = mutableMapOf<String, Long>()
     }
     private var ticket: String? = null
     var expires = 0L
         private set
     val devices = mutableMapOf<String, Device>()
     private var recoveredAt = 0L
+    private var mutationAfter = 0L
+
+    private fun trimReplay(time: Long) {
+        for (device in devices.values) {
+            // The timestamp window is inclusive, so an entry expiring exactly
+            // now is still needed to reject a replay at its last valid instant.
+            device.used.entries.removeAll { it.value < time }
+            device.mutations.entries.removeAll { it.value < time }
+        }
+    }
+
     fun checkpoint(): JSONObject {
+        trimReplay(now())
         val rows = JSONArray()
         for (device in devices.values) {
-            rows.put(JSONObject().put("key", device.key).put("name", device.name).put("paused", device.paused))
+            val nonces = JSONObject()
+            device.mutations.forEach { (nonce, expires) -> nonces.put(nonce, expires) }
+            rows.put(JSONObject().put("key", device.key).put("name", device.name)
+                .put("paused", device.paused).put("nonces", nonces))
         }
         // Never persist one-use invitations or the payloads of user commands.
         return JSONObject().put("route", routeKey).put("devices", rows)
+            .put("replayVersion", 1).put("mutationAfter", mutationAfter)
     }
 
     fun restore(state: JSONObject, interrupted: Map<String, String> = emptyMap()) {
         require(devices.isEmpty() && ticket == null)
+        val time = now()
+        val replay = state.has("replayVersion")
+        val cutoff = if (replay) {
+            require(state.get("replayVersion") == 1)
+            exactLong(state.get("mutationAfter")).also { require(it in 0..(time + CLOCK_SKEW_MS)) }
+        } else {
+            require(!state.has("mutationAfter"))
+            // Development checkpoints made before replay metadata existed
+            // cannot identify previously accepted future-dated packets. Keep
+            // the grants and profiles, but wait out their timestamp window.
+            time + CLOCK_SKEW_MS
+        }
         val route = state.getString("route").also { require(PeerWire.hex.matches(it)) }
         val rows = state.getJSONArray("devices")
         val valid = mutableMapOf<String, Device>()
+        var count = 0
         repeat(rows.length()) { i ->
             val row = rows.getJSONObject(i)
             val device = Device(row.getString("key").also { require(PeerWire.hex.matches(it)) },
@@ -183,11 +220,55 @@ internal class PeerGrants(private val now: () -> Long = System::currentTimeMilli
             // can only restrict a grant. A torn resume must never widen access.
             if (interrupted[device.handle] == "revoke") return@repeat
             device.paused = row.getBoolean("paused") || interrupted.containsKey(device.handle)
+            if (replay) {
+                val nonces = row.getJSONObject("nonces")
+                require(nonces.length() <= MAX_MUTATION_NONCES - count)
+                count += nonces.length()
+                for (nonce in nonces.keys()) {
+                    require(noncePattern.matches(nonce))
+                    val expires = exactLong(nonces.get(nonce))
+                    require(expires in 1..(time + 2 * CLOCK_SKEW_MS))
+                    if (expires >= time) {
+                        device.mutations[nonce] = expires
+                        device.used[nonce] = expires
+                    }
+                }
+            } else require(!row.has("nonces"))
             require(valid.put(device.handle, device) == null)
         }
         routeKey = route
-        recoveredAt = now()
+        recoveredAt = time
+        mutationAfter = cutoff
         devices.putAll(valid)
+    }
+
+    private fun exactLong(value: Any): Long = when (value) {
+        is Long -> value
+        is Int -> value.toLong()
+        else -> throw IllegalArgumentException("Invalid replay metadata")
+    }
+
+    fun authorize(request: Request) {
+        if (request.device.paused || devices[request.device.handle] !== request.device) throw HostRejection("denied")
+    }
+
+    /** Reserve before the caller durably checkpoints and dispatches a mutation. */
+    fun protect(request: Request, restoringFrame: Boolean = false) {
+        authorize(request)
+        require(!request.paired)
+        val time = now()
+        require(request.at in (time - CLOCK_SKEW_MS)..(time + CLOCK_SKEW_MS))
+        // Active-frame reads are not written for every screenshot. A frame
+        // accepted as a read before process death must not later reopen a page.
+        // A fresh, idempotent open can restore that exact session immediately.
+        val frameCutoff = if (restoringFrame && recoveredAt != 0L) recoveredAt + CLOCK_SKEW_MS else 0L
+        if (request.at <= maxOf(mutationAfter, frameCutoff)) throw HostRejection("recovering")
+        trimReplay(time)
+        val nonce = requireNotNull(request.nonce)
+        require(request.device.used[nonce] == request.at + CLOCK_SKEW_MS)
+        require(!request.device.mutations.containsKey(nonce))
+        if (devices.values.sumOf { it.mutations.size } >= MAX_MUTATION_NONCES) throw HostRejection("busy")
+        request.device.mutations[nonce] = request.at + CLOCK_SKEW_MS
     }
 
     fun invite(ips: List<String>, relay: Boolean): String {
@@ -202,7 +283,8 @@ internal class PeerGrants(private val now: () -> Long = System::currentTimeMilli
         return code
     }
     fun forgetInvite() { ticket = null; expires = 0 }
-    data class Request(val device: Device, val body: JSONObject, val key: String, val paired: Boolean)
+    data class Request(val device: Device, val body: JSONObject, val key: String, val paired: Boolean,
+        val at: Long, val nonce: String?)
     fun accept(packet: ByteArray): Request {
         require(packet.size in 60..PeerWire.REQUEST)
         val handle = packet.toByteString(0, 32).hex()
@@ -211,7 +293,7 @@ internal class PeerGrants(private val now: () -> Long = System::currentTimeMilli
         val message = PeerWire.open(id, key, packet)
         val at = message.getLong("at")
         val time = now()
-        require(at in (time - 120_000)..(time + 120_000))
+        require(at in (time - CLOCK_SKEW_MS)..(time + CLOCK_SKEW_MS))
         val body = message.getJSONObject("body")
         if (device == null) {
             require(body.getString("op") == "pair")
@@ -221,15 +303,15 @@ internal class PeerGrants(private val now: () -> Long = System::currentTimeMilli
             val name = body.optString("name").filterNot(Char::isISOControl).take(48).ifBlank { "Wut" }
             val grant = Device(grantKey, name, time)
             devices[grant.handle] = grant
-            return Request(grant, body, key, true)
+            return Request(grant, body, key, true, at, null)
         }
-        // Nonce sets are intentionally ephemeral. Disallow pre-recovery mutations.
-        // Reads still require a fresh signed connection and a valid capability.
+        // Reject stale requests as before. Durable mutation nonces additionally
+        // reject already accepted packets whose client clock was ahead of ours.
         require(at > recoveredAt || recoveredAt == 0L)
         device.used.entries.removeAll { it.value < time }
         val nonce = packet.toByteString(32, 12).hex()
-        require(device.used.putIfAbsent(nonce, at + 120_000) == null)
+        require(device.used.putIfAbsent(nonce, at + CLOCK_SKEW_MS) == null)
         if (!device.paused) device.seen = time
-        return Request(device, body, key, false)
+        return Request(device, body, key, false, at, nonce)
     }
 }

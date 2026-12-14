@@ -151,17 +151,7 @@ internal class PrivateHost(
                         info().put("grant", device.key)
                     }
                     body.getString("op") == "info" -> info()
-                    else -> {
-                        require(body.getString("host") == grants.id && PeerWire.hex.matches(body.getString("token")))
-                        val tabId = body.getString("id")
-                        require(java.util.UUID.fromString(tabId).toString() == tabId)
-                        val session = PeerWire.hash(listOf(grants.id, device.handle, tabId, body.getString("token")).joinToString("|"))
-                        body.remove("token")
-                        body.put("session", session)
-                        val data = withTimeout(16000) { tabs.execute(body, device.handle) }
-                        require(!device.paused && grants.devices[device.handle] === device)
-                        data
-                    }
+                    else -> withTimeout(16000) { tabs.executePeer(req, grants, persist) }
                 }
             }
             result.put("ok", true).put("value", value)

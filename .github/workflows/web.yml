@@ -147,6 +147,7 @@ jobs:
       WUT_LOCAL_RUNTIME_LAB_EVIDENCE: ${{ github.workspace }}/evidence/local-runtime-lab-${{ matrix.engine }}
       WUT_LOCAL_RUNTIME_UPGRADE_EVIDENCE: ${{ github.workspace }}/evidence/local-runtime-upgrade-${{ matrix.engine }}
       WUT_LOCAL_RUNTIME_UPGRADE_BASE_DIST: ${{ github.workspace }}/baselines/released-web-020
+      WUT_UPDATE_CENTER_EVIDENCE: ${{ github.workspace }}/web/test-results/update-center-${{ matrix.engine }}
     steps:
       - name: Compare runner with evidence job
         id: runner
@@ -177,6 +178,8 @@ jobs:
         run: npm run build
       - name: Install the selected real desktop engine
         run: npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Verify Stable and Preview switching with retained data
+        run: node tests/update-center.mjs ${{ matrix.engine }}
       - name: Verify actual Worker, WASM, rendering and saved-game behavior
         run: npm run test:runtime
       - name: Verify the retained launcher, runtime and file-manager integration
@@ -226,8 +229,12 @@ jobs:
           git rev-parse HEAD > test-results/runtime-${{ matrix.engine }}/source-sha.txt
           git rev-parse HEAD:web > test-results/runtime-${{ matrix.engine }}/web-tree-sha.txt
           node --version > test-results/runtime-${{ matrix.engine }}/node-version.txt
-          sha256sum package-lock.json dist/sw.js dist/shell-manifest.json public/runtime/orbit-core.wasm > test-results/runtime-${{ matrix.engine }}/build-sha256.txt
+          {
+            sha256sum package-lock.json public/runtime/orbit-core.wasm
+            find dist -type f -print0 | sort -z | xargs -0 sha256sum
+          } > test-results/runtime-${{ matrix.engine }}/build-sha256.txt
           sha256sum scripts/local-runtime-files.mjs scripts/build-local-runtime.mjs scripts/prepare-runtime-lab-baseline.py scripts/create-upgrade-plan.mjs tests/platform-upgrade.mjs tests/local-runtime-lab.mjs tests/local-runtime-lab-upgrade.mjs tests/local-runtime-support.mjs tests/local-runtime-retry-fixture.mjs > test-results/runtime-${{ matrix.engine }}/lab-harness-sha256.txt
+          sha256sum tests/update-center.mjs public/update-center.js public/sw-source.js scripts/build-shell.mjs scripts/pack-stable.py production-web.json > test-results/runtime-${{ matrix.engine }}/update-center-sha256.txt
           git diff --exit-code -- src public scripts tests package.json package-lock.json
       - name: Upload the selected runtime evidence
         if: always()
@@ -241,6 +248,7 @@ jobs:
             web/test-results/runtime-adaptive-${{ matrix.engine }}
             web/test-results/runtime-adaptive-ui-${{ matrix.engine }}
             web/test-results/session-lab-coexistence-${{ matrix.engine }}
+            web/test-results/update-center-${{ matrix.engine }}
             evidence/platform-upgrade-plan.json
             evidence/platform-upgrade-${{ matrix.engine }}
             evidence/released-web-020.json

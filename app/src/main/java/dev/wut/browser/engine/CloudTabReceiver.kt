@@ -114,9 +114,7 @@ internal class CloudTabReceiver(
                     require(body.getString("op") == "info" || (body.getString("id") == tab.id && body.getString("host") == id))
                     response.put("value", dev.wut.browser.host.PeerWire.call(row, body, relay))
                 } catch (e: Exception) {
-                    response.put("status", when ((e as? dev.wut.browser.host.HostRejection)?.code) {
-                        "gone" -> 410; "busy" -> 429; "denied" -> 403; else -> 503
-                    })
+                    response.peerFailure(e)
                 }
                 val text = response.toString()
                 view.post { runCatching { reply.postMessage(text) } }

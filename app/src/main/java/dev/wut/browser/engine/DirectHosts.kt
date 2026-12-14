@@ -25,6 +25,15 @@ import java.util.concurrent.TimeUnit
 internal enum class DirectIssue { INVALID, EXPIRED, DENIED, WSS, RATE, STORAGE, OFFLINE }
 internal class DirectFailure(val issue: DirectIssue) : Exception(issue.name)
 
+/** Only the authenticated peer result may request an idempotent session reopen. */
+internal fun JSONObject.peerFailure(cause: Exception): JSONObject {
+    val code = (cause as? dev.wut.browser.host.HostRejection)?.code
+    remove("error")
+    put("status", when (code) { "gone" -> 410; "busy" -> 429; "denied" -> 403; else -> 503 })
+    if (code == "recovering") put("error", "recovering")
+    return this
+}
+
 /** Only Wut's tab protocol can consume a grant. Never send credentials on a redirect. */
 internal class DirectHosts(private val store: SessionStore, private val relay: String? = null) {
     private val client = OkHttpClient.Builder()

@@ -1,6 +1,6 @@
 # Wut Browser · สถานะการรับช่วงงานอัตโนมัติ
 
-## รับช่วงจาก Master Task · 15 ธันวาคม 2569 เวลา 00:03 น. ไทย
+## รับช่วงจาก Master Task · 15 ธันวาคม 2569 เวลา 00:15 น. ไทย
 
 เจ้าของสั่งให้กลับมาพัฒนาต่อและอนุญาตการแก้โค้ด Commit, Push, PR, Merge และ Release ที่ผ่านเกณฑ์แล้ว คำสั่งหยุดในบันทึกเดิมด้านล่างเป็นประวัติ ไม่ใช่สถานะปัจจุบัน การเผยแพร่ยังต้องผ่านข้อกำหนด Preview ก่อน Stable และข้อกำหนดของแพลตฟอร์ม
 
@@ -12,22 +12,31 @@
 
 | ผู้รับผิดชอบ | หน้าที่ | ขอบเขตรอบนี้ | สถานะ |
 | --- | --- | --- | --- |
-| Root | สถาปัตยกรรม, ประสานงาน, QA ร่วม, 12 CI/Build/Release/Update | `.github/workflows`, ตัวตรวจหลักฐานใน `scripts`, เอกสารส่งต่อและรวมงาน | ตรวจอิสระและเพิ่ม Update Center CI |
-| android_recovery | 01 Android, 06 หลายแท็บ/จอ, 07 Recovery | Kotlin Host และการทดสอบ Android | แก้ dormant session close และ nonce หลัง process restart |
-| web_streaming | 02 Web, 05 Receiver, 08 UI/UX | Web Library, UI regression, Update Center test | จำลองบั๊ก Firefox บน build เดิมตรงตัวแล้ว กำลังแก้ |
-| host_security_qa | 03 Host, 04 Network, 09 Security, 10 Resource, 11 QA อิสระ | Cloud Gateway, scheduler และ tests | clipboard fix ผ่าน; กำลังตรวจ late snapshot accounting และทบทวน Android |
+| Root | สถาปัตยกรรม, ประสานงาน, QA ร่วม, 12 CI/Build/Release/Update | `.github/workflows`, ตัวตรวจหลักฐานใน `scripts`, เอกสารส่งต่อและรวมงาน | รวมงานที่ตรวจแล้ว เตรียม qualification Preview |
+| android_recovery | 01 Android, 06 หลายแท็บ/จอ, 07 Recovery | Kotlin Host และการทดสอบ Android | replay/close/capture แก้แล้ว; กำลังแก้ hidden metadata ไม่ให้ปลุก WebView |
+| web_streaming | 02 Web, 05 Receiver, 08 UI/UX | Web Library, UI regression, Update Center test และ QA receiver อิสระ | แก้ click แล้ว; กำลังรัน Web ทั้งชุดบนโค้ดที่รวมแล้ว |
+| host_security_qa | 03 Host, 04 Network, 09 Security, 10 Resource, 11 QA อิสระ | Cloud Gateway, scheduler, peer transport และ tests | รวม privacy/budget/recovery แล้ว; ตรวจ Android และ release lineage อิสระ |
 
 ### Milestone ที่ตรวจแล้ว
 
-- Gateway ไม่ส่ง clipboard จากคำตอบล้มเหลว ช่อง password/PIN หรือ caret ที่ปกปิดข้อมูลแล้ว รักษา provider รุ่นเดิมที่ copy สำเร็จ และจำกัด caret metadata โดยไม่บันทึกข้อความผู้ใช้
-- Regression ใหม่ 2 รายการล้มเหลวบนโค้ดเดิมและผ่านหลังแก้ ผู้รวมงานรันซ้ำ 2/2 ผ่าน; ชุด agent/gateway ที่ผู้พัฒนารันผ่าน 7/7
-- ตัวตรวจ CI/Release เดิมใน Python ผ่าน 62/62 ก่อนแก้ workflow
-- Web build พร้อม Stable ZIP ที่ตรวจ digest แล้วให้ shell `f2ac8bd625aa5516bb102e0e` ตรงจุดส่งต่อเดิม บั๊กที่พิสูจน์ได้คือรายการเกมเปลี่ยน DOM node ระหว่าง pointer down/up จึงทำให้ click ไม่เลือกเกม ยังต้องตรวจว่าเป็นต้นเหตุเดียวกับ Firefox process-reopen failure เดิมหรือไม่
-- Android replay review พบว่าหน้าต่างเวลา client +120 วินาทีทำให้ timestamp-only recovery barrier ไม่เพียงพอ กำลังเพิ่ม nonce ledger ใน encrypted checkpoint ก่อน side effect โดยไม่แก้ wire protocol; ยังไม่ถือว่าแก้สำเร็จจนกว่าจะตรวจ tests
+- Gateway ไม่ส่ง clipboard จากคำตอบล้มเหลว ช่อง password/PIN หรือ caret ที่ปกปิดแล้ว รักษา provider รุ่นเดิมที่ copy สำเร็จ Regression ใหม่ 2 รายการล้มเหลวบนโค้ดเดิมและผ่านหลังแก้ ผู้รวมงานตรวจและรันซ้ำผ่าน บันทึกแรกขึ้น GitHub แล้วที่ `0c75a7f581b9b5e3a5cd6084422961d798f681cd`
+- Web Library รักษา DOM node ของเกมตาม ID ระหว่าง refresh จึงไม่ทำ click หายกลาง pointer down/up จำลองบั๊กบน build เดิม `f2ac8bd625aa5516bb102e0e` ได้จริง และ regression ผ่านหลังแก้ 202 assertions ครอบคลุม Chromium/Firefox ชุด Web ทั้ง 7 ชุดผ่านบน shell `1cbef0c9d44be8770664f587` ก่อนรวม recovery/budget รอบสุดท้าย ไม่อ้างว่าพิสูจน์ต้นเหตุเดียวกับ Firefox process-reopen failure เดิมทุกครั้ง
+- Android close ของ dormant session มี tombstone เหมือนแท็บที่ยังทำงาน จึงไม่สร้างแท็บใหม่ระหว่างรอบบันทึกที่ปิดไปแล้ว แยก owner และ profile ของแท็บข้างเคียง
+- Android เก็บ bounded nonce/expiry ledger ใน encrypted checkpoint ก่อนคำสั่งที่เปลี่ยนสถานะ ตรวจเจ้าของซ้ำหลังรอเขียนดิสก์ ป้องกัน replay ของ packet ที่เวลา client นำหน้า และป้องกัน frame เก่ากลายเป็นการเปิด WebView หลัง restart โดยไม่เปลี่ยน WUT2 wire format Legacy checkpoint รอหน้าต่างเวลาอย่างปลอดภัยและรักษา grants/profiles
+- ผู้ตรวจสอบอีกสองเอเจนต์ตรวจ replay/close โดยอิสระไม่พบ blocker ผลจริงก่อน capture fix: Core 52 + App 37 = 89 tests ผ่าน ไม่มี skip, Debug APK และ AndroidTest APK สร้างและตรวจ ZIP CRC ได้, lint 0 error/71 warnings นี่ไม่ใช่ signed release หรือ device test
+- PixelCopy คืน bitmap ครั้งเดียวหลัง native callback จบ ครอบคลุมการยกเลิกก่อน callback และหลัง callback แต่ก่อน coroutine รับผล รวมถึง registration failure แยก completion Handler จากการปิด renderer ผู้ตรวจอิสระตรวจแล้ว และ deterministic tests 5/5 ผ่าน เก็บผลแรกที่ oracle ของ exception identity ไม่ตรงกับ Kotlin stack-trace recovery ไว้ด้วย
+- Snapshot budget คิด bytes ที่มาถึงหลัง lease หมดอายุ/ปิด pane และไม่คืนงบผิดหรือคิดซ้ำ Receiver เปิดคืนเฉพาะ authenticated `recovering` ด้วย host/id/token เดิม ไม่ replay input/navigation และไม่เปิดคืนเพราะ HTTP 503 ทั่วไปหรือ session ended ชุดรวม browser/crypto/budget 19/19 ผ่าน; QA receiver อิสระ 9/9 และ regression 2 ข้อล้มเหลวบน receiver เดิม
+- Update Center ถูกเพิ่มใน CI ของ Chromium/Firefox/WebKit พร้อม frozen distribution, source-before/after, engine version, Stable bundle digest และหลักฐาน 8 ขั้น ตัวตรวจอิสระเทียบทุกไฟล์กับ build manifest/CI digest และ worker Stable pin ไม่เชื่อ self-reported hashes เพียงอย่างเดียว Python 68/68 ผ่าน และ actionlint ผ่านทุก workflow ผู้ตรวจอิสระยืนยันว่าบันทึกสถานะสี่ไฟล์ไม่ลด release/artifact/source checks
+- บนโค้ดที่รวมแล้ว `ca57b19` build ใหม่เป็น shell `064b674f155de68cebcdf821` Update Center ผ่านทั้ง 3 engines (Chromium 151.0.7922.34, Firefox 153, WebKit 26.5) รายละ 8/8 และตัวตรวจรับหลักฐานจริงแล้ว ชุด Web ทั้ง 7 ยังรันใน checkpoint นี้ New receiver/Update Center tests เปิด sandbox; legacy Web harness คงการตั้งค่าที่รายงานไว้เดิม
+- Desktop unit/supervisor 34/34 และ Public gateway 23/23 ผ่าน Desktop Host 9/10 และ Cloud 71/73 ยังมีข้อจำกัดเครื่องนี้: OS network interfaces ตอบ EPERM และ headless getDisplayMedia ไม่รองรับ ไม่ซ่อนผล ไม่ลด sandbox หรือเปลี่ยน egress policy; ต้องตรวจชุดเต็มบน CI
 
 ### งานที่ยังต้องทำก่อนรวม/เผยแพร่
 
-แก้และตรวจ Firefox บนซอร์สเดียวกัน, Android recovery/security, scheduler late-byte debt, เพิ่ม Update Center evidence ใน CI และตรวจร่วมกันก่อนส่ง qualification Preview ของชุดรวม รักษา PR #30 ที่ `1e2e203` และหลักฐานเดิมแยกจาก feature; ห้ามใช้ผลของ #30 แทนโค้ดที่เพิ่มใหม่ สถานะรอบ #30 ล่าสุดยังรอ endurance และ aggregate gate ไม่เผยแพร่หรือเปลี่ยน Production ใน milestone นี้
+จุดรวมในเครื่องคือ branch `work/autonomous-20261214` ต่อจาก checkpoint GitHub `0c75a7f` รวมต้นฉบับงานที่ตรวจแล้ว: Web `b07b390`/`637bd91`, Android `c1928a2`/`1fd1bda`/`5f9fb60`, Host `95a97a0`/`ab81b01`, QA `12a4c2d` และ CI verifier/impact ของ root SHA ของการบันทึกผ่าน connector อาจต่างจาก local แต่ต้องเทียบ Git tree ตรงกันก่อนขยับสาขา ตรวจ remote `feature/smart-streaming-host` เพื่อรับโค้ดครบ อย่า cherry-pick งานเดิมซ้ำ
+
+กำลังแก้ hidden metadata ของ dormant Android tab: การส่ง `metadataOnly + suspend` ต้องตอบจากข้อมูลที่เก็บไว้โดยไม่ปลุก WebView และไม่ทำ durable mutation เมื่อผ่าน regression/peer review จึงรวมและรัน Gradle ทั้งชุดกับ assets ล่าสุด จากนั้นเปิด qualification Preview สำหรับ feature ชุดรวมไปยัง main เดิม ไม่ merge #30 ก่อน เพราะจะเปลี่ยนฐานที่ CI ของ feature ตรวจ ไม่ปิด/ลบ #29/#30 หรือยกเลิก endurance ที่ยังทำงาน
+
+PR #30 ที่ `1e2e203` แยกจาก feature: run `49328541180` ผ่าน 30 และ 60 นาทีแล้ว ล่าสุด 23 jobs สำเร็จ, 120 นาทียังทำงานและ aggregate ยังไม่จบ ผลเหล่านี้ไม่รับรองโค้ด feature ที่เพิ่มใหม่ main ยัง `f38df59` และ Stable ยัง v0.2.0 / Web 0.3.5 ต้องผ่าน CI ของ Preview ชุดรวม, exact-main, signing certificate, install-over APK 0.2.0 code 11 และตรวจไฟล์ดาวน์โหลดก่อนรายงาน Release
 
 ยังขาดเครื่อง Android/iPad จริงและ VPS ใหม่ที่ได้รับอนุญาตสำหรับ physical-device/public-network/gameplay acceptance ไม่ใช้ VPS ที่เลิกแล้ว ไม่เช่าเครื่อง ไม่เปลี่ยน Stable pin และไม่รับรองผลที่ยังไม่ได้รัน ขั้นถัดไปคือรวม commits ที่ผ่านการทดสอบ ตรวจทั้งชุด ส่ง GitHub CI และอัปเดตส่วนนี้ด้วย commit/PR/run ที่เกิดขึ้นจริง
 

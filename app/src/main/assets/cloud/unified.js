@@ -261,7 +261,7 @@
     emit()
   }
   let direct
-  async function request(path, body, safeRetry = true) {
+  async function request(path, body, safeRetry = true, observation) {
     if (direct) {
       if (!body) {
         const fresh = await window.WutDirect('metrics', direct.id)
@@ -272,13 +272,16 @@
       const send = () => window.WutDirect('session', body)
       try { result = await send() }
       catch (error) {
-        if (body.op !== 'control' || !safeRetry || error.status < 500 || closed || !navigator.onLine) throw error
+        if (body.op !== 'control' || !safeRetry || error.error === 'recovering' ||
+            error.status < 500 || closed || !navigator.onLine) throw error
         result = await send() // Same sequence, grant and tab only.
       }
+      const received = encoder.encode(JSON.stringify(result)).length
+      outbound += encoder.encode(JSON.stringify(body)).length
+      inbound += received
+      if (observation) observation.bytes += received
       if (closed) throw Error('Closed')
       latency = Math.round(performance.now() - at)
-      outbound += encoder.encode(JSON.stringify(body)).length
-      inbound += encoder.encode(JSON.stringify(result)).length
       return result
     }
     let error
@@ -298,6 +301,7 @@
         if (payload) outbound += encoder.encode(payload).length
         const bytes = await response.arrayBuffer()
         inbound += bytes.byteLength
+        if (observation) observation.bytes += bytes.byteLength
         if (!response.ok) throw Object.assign(new Error('Gateway unavailable'), { status: response.status })
         const result = JSON.parse(decoder.decode(bytes))
         if (closed && body?.op !== 'close') throw new Error('Closed')
@@ -311,8 +315,8 @@
     }
     throw error || new Error('No gateway')
   }
-  const rpc = (op, args = {}, retry = true) => request('/v1/session',
-    { ...args, op, host: session.host, token: session.token, id }, retry)
+  const rpc = (op, args = {}, retry = true, observation) => request('/v1/session',
+    { ...args, op, host: session.host, token: session.token, id }, retry, observation)
   function schedule(delay) {
     clearTimeout(timer)
     if (closed) return
@@ -359,7 +363,8 @@
     if (buffered && state === 'Online' && !hidden) return schedule(100)
     polling = true
     nextPoll = false
-    let permit,metadataOnly=true
+    let permit,metadataOnly=true,charged=false
+    const observation = { bytes:0 }
     try {
       // Periodic metadata keeps the session alive even at 0 FPS and during
       // very long byte-debt intervals. Input never queues behind this permit.
@@ -370,9 +375,9 @@
       if (!metadataOnly) lastSnapshot = at
       const fps = kbps ? 1 : [1,2,5,10].find(rate => rate >= 1000 / period) || 10
       const result = await rpc('frame', metadataOnly ? { metadataOnly, suspend: hidden } :
-        permit.probe ? {probe:true,capture:{height:64,jpeg:30,fps:1}} : { known, capture:{height,jpeg,fps} })
-      const bytesIn = metadataOnly ? 0 : encoder.encode(JSON.stringify(result)).length
-      if (!metadataOnly && kbps) network.charge(mode,at,bytesIn)
+        permit.probe ? {probe:true,capture:{height:64,jpeg:30,fps:1}} : { known, capture:{height,jpeg,fps} }, true, observation)
+      const bytesIn = metadataOnly ? 0 : observation.bytes
+      if (!metadataOnly && kbps) { network.charge(mode,at,bytesIn); charged=true }
       await smart.settle(permit,bytesIn,result)
       permit.ticket = null
       // A response begun before a switch, change of mode or input must not
@@ -428,9 +433,33 @@
       if (version !== epoch) return schedule(0)
       diagnostic('frame', at, e)
       if (!metadataOnly) network.sample({ now: performance.now(), failed: true })
+      // Only an authenticated peer rejection can ask for this. Recovery uses
+      // a fresh request with the existing tab capability; it never replays a
+      // navigation or input. Hidden/closed panes must not allocate a page.
+      if (direct && e.error === 'recovering' && !closed && visible()) {
+        status('Recovering', tr('Restoring this tab…', 'กำลังกู้คืนแท็บนี้…'))
+        try {
+          const view = paneSize()
+          const result = await rpc('open', { view, url, height:session.height, fps:1 }, false)
+          if (closed || version !== epoch) return schedule(0)
+          capability(result, view)
+          if (Number.isSafeInteger(result.seq)) seq = Math.max(seq, result.seq)
+          known = undefined
+          lastSnapshot = -Infinity
+          emit(result)
+          // If a Host still cannot serve a frame, avoid an open/frame loop.
+          failures++
+          return schedule(failures===1 ? 0 : Math.min(30000,1000 * 2 ** Math.min(5,failures-1)))
+        } catch (error) { e = error }
+      }
       await unavailable(e)
     } finally {
-      if (permit?.ticket) await smart.settle(permit,0,null)
+      // The HTTP body may have arrived after the pane closed or before a
+      // rejected/invalid response. Discarding it must not refund those bytes.
+      if (permit?.ticket) {
+        if (!charged && !metadataOnly && kbps && observation.bytes) network.charge(mode,at,observation.bytes)
+        await smart.settle(permit,metadataOnly ? 0 : observation.bytes,null)
+      }
       polling = false
     }
   }

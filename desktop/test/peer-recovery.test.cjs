@@ -90,3 +90,35 @@ test('WUT2 retries, health checks and tab metrics stay on the desktop bridge', a
   vm.runInNewContext(source, {window:web,location:{protocol:'https:'}})
   await assert.rejects(web.WutDirect('pair','WUT2.fake'), {reason:'native'})
 })
+
+test('desktop session bridge preserves typed recovery and never infers it from exception text', async t => {
+  const { authority, seal, open, PeerRejection } = await import('../host/peer.mjs')
+  const host = authority({metrics:() => ({name:'Phone',unbounded:true,sessions:0,freeMiB:0})})
+  const {root,storage} = vault(t)
+  let failure
+  const api = peers(root,storage,async (row,body) => {
+    if (body.op==='frame') throw failure
+    const packet = seal(row,{at:Date.now(),body})
+    return open(row,await host.processPacket(packet),packet).value
+  })
+  await api('pair',host.issue(['192.168.1.2']).code)
+  const request = {op:'frame',host:host.id}
+  failure = new PeerRejection('recovering')
+  assert.deepEqual(await api('session',request),{status:503,error:'recovering'})
+  failure = Error('recovering')
+  assert.deepEqual(await api('session',request),{status:503})
+  failure = new PeerRejection('gone')
+  assert.deepEqual(await api('session',request),{status:410})
+
+  const source = readFileSync(join(__dirname,'../../app/src/main/assets/cloud/direct-client.js'),'utf8')
+  let response
+  const peer = async op => op==='select' ? {id:host.id,status:'Online'} : response
+  const window = {parent:{wutDesktop:{peer}}}
+  vm.runInNewContext(source,{window,location:{protocol:'wut:'},performance})
+  await window.WutDirect('select',host.id)
+  response = {status:503,error:'recovering'}
+  await assert.rejects(window.WutDirect('session',request),error => error.error==='recovering' && error.status===503)
+  for (response of [{status:503},{status:410},{status:503,error:'other'}]) {
+    await assert.rejects(window.WutDirect('session',request),error => error.error===undefined)
+  }
+})

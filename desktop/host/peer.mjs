@@ -17,6 +17,16 @@ const check = ok => { if (!ok) throw Error('Invalid peer message') }
 const maxRequest = 128 * 1024
 const maxResponse = 4 * 1024 * 1024
 
+// This type is created only after authenticating a reply bound to our request.
+// A transport failure or arbitrary exception message cannot request a reopen.
+export class PeerRejection extends Error {
+  constructor(code) {
+    const known = ['gone','busy','recovering','denied'].includes(code) ? code : 'denied'
+    super(known)
+    this.code = known
+  }
+}
+
 // Matches Android PeerWire.grant. A missed first reply can be recovered
 // with a fresh, authenticated info request, never by replaying the ticket.
 export function peerGrant(id, ticket, seed) {
@@ -232,7 +242,8 @@ export async function call(row, body, relay) {
     check(response.ok && Number(response.headers.get('content-length')) <= maxResponse)
     reply = open(row, Buffer.from(await response.arrayBuffer()), packet)
   }
-  if (!reply?.ok) throw Error(reply?.error || 'offline')
+  if (!reply) throw Error('offline')
+  if (reply.ok !== true) throw new PeerRejection(reply.error)
   return reply.value
 }
 

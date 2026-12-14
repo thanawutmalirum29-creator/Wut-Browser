@@ -1,5 +1,11 @@
 # Wut Browser integration handoff · 14 December 2026
 
+## Autonomous development resumed · 15 December 2026 (Thailand)
+
+The owner has authorized continued implementation, testing and verified publication. Read the current section of [AI_HANDOFF.md](AI_HANDOFF.md) before the historical emergency stop below. Root and three actual subagents have integrated reviewed Library click retention, Android durable replay guards and dormant-close tombstones, PixelCopy ownership, authenticated receiver recovery, late snapshot byte accounting and Update Center CI evidence. Python 68/68 and actionlint pass. The updated Web build is `064b674f155de68cebcdf821`; its Update Center passes all three engines, while its full Web regression and the final combined Android build remain pending at this checkpoint. Hidden dormant metadata is the remaining concrete Android fix before qualification.
+
+Keep main `f38df59` unchanged during the new feature Preview qualification. PR #29 and #30 are ancestors; preserve their work and running endurance, but never use their older binary results to qualify new feature files. The original #30 run has passed 30/60 minutes and still awaits 120 minutes plus aggregation. No new release or production promotion has happened. The detailed test limits, local source commits, agent ownership and next steps are recorded in AI_HANDOFF.md.
+
 ## Phase 2 and 3 · feature/smart-streaming-host
 
 - After `f402b08` · **STOP · Emergency handoff** Read [AI_HANDOFF.md](AI_HANDOFF.md) and [the 50-branch and changed-file inventory](docs/plan/CHECKPOINT_2026-12-14.md) first. Last source is f402b08. Update Center passed three engines. Full Web regression on this source FAILED in Firefox at `web/tests/local-files-ui.mjs:217` after restart (selected exact game timed out). Six prior suites passed. Next reproduce with `npm --prefix web run test:local-files-ui` when work is authorized again. #29 remains Draft. #30 is separate and still awaiting 60/120-minute runs and final verification. No merge or release.

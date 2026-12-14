@@ -103,7 +103,12 @@ def category(path):
         if path.startswith(("desktop/scripts/", "desktop/electron-builder")):
             return "desktop-packaging"
         return "desktop"
-    if path.startswith("docs/") and path != "docs/RELEASE_NOTES.md" or path == "README.md":
+    # Frequent handoffs describe completed work; they are not application or
+    # build inputs. Keep this explicit: unknown root files and AGENTS.md still
+    # invalidate all groups, and release notes remain part of qualification.
+    if path.startswith("docs/") and path != "docs/RELEASE_NOTES.md" or path in {
+        "README.md", "AI_HANDOFF.md", "HANDOFF.md", "PROJECT_STATUS.md", "PROJECT_STATE.md",
+    }:
         return "documentation"
     # The isolated cancellation job cannot build, test or provide evidence.
     # Its policy has its own hash. Actual verifier changes remain universal.

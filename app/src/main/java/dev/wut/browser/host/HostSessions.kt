@@ -142,6 +142,29 @@ internal class HostSessions(
         tabs.filterValues { it.owner == owner }.keys.toList().forEach(::remove)
     }
 
+    /** Private peer dispatch keeps the durable replay barrier ahead of every side effect. */
+    suspend fun executePeer(request: PeerGrants.Request, grants: PeerGrants, checkpoint: suspend () -> Unit): JSONObject {
+        grants.authorize(request)
+        require(!request.paired)
+        val body = JSONObject(request.body.toString())
+        require(body.getString("host") == grants.id && PeerWire.hex.matches(body.getString("token")))
+        val tabId = body.getString("id")
+        require(UUID.fromString(tabId).toString() == tabId)
+        val owner = request.device.handle
+        val session = PeerWire.hash(listOf(grants.id, owner, tabId, body.getString("token")).joinToString("|"))
+        body.remove("token")
+        body.put("session", session)
+        val frame = body.getString("op") == "frame"
+        val restoringFrame = frame && dormant.containsKey(session)
+        if (!frame || restoringFrame) {
+            grants.protect(request, restoringFrame)
+            checkpoint()
+            // Owner revocation, pause or stop can occur while storage is writing.
+            grants.authorize(request)
+        }
+        return execute(body, owner).also { grants.authorize(request) }
+    }
+
     suspend fun execute(task: JSONObject, owner: String = ""): JSONObject {
         val session = task.getString("session")
         require(session.matches(Regex("[0-9a-f]{64}")))
@@ -155,6 +178,9 @@ internal class HostSessions(
                 if (saved.getString("owner") != owner || saved.getString("id") != task.optString("id")) throw HostRejection("gone")
                 if (op == "close") {
                     dormant.remove(session)
+                    // Match active-tab close: a delayed open must not create a
+                    // replacement while the encrypted removal is being saved.
+                    ended[session] = now()
                     persist()
                     return JSONObject()
                 }

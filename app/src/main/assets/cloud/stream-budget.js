@@ -160,34 +160,52 @@
       delete row.waiting
       row.flight = ++this.serial
       row.started = now
-      return {...answer, ticket:row.flight}
+      // Scheduling leases may expire or disappear with a closed pane. The
+      // pending request alone retains this one-use accounting receipt, so its
+      // eventual bytes are still charged without retaining abandoned records.
+      // Only the numeric lease enters export()/cross-WebView storage.
+      const serial = row.flight, started = now
+      let consumed = false
+      const ticket = owner => {
+        if (consumed || owner !== id) return
+        consumed = true
+        return { serial, started }
+      }
+      return {...answer, ticket}
     }
     settle(id, ticket, now, bytes, changed, hash) {
+      const receipt = typeof ticket === 'function' && ticket(id)
+      if (!receipt) return false
+      const { serial, started } = receipt
       const row = this.views.get(id)
-      if (!row || !ticket || row.flight !== ticket) return false
-      delete row.flight
-      row.served = now
+      if (row) {
+        if (row.flight === serial) delete row.flight
+        row.served = now
+      }
       if (bytes <= 0 || !Number.isSafeInteger(bytes)) return true
       this.usage(now)
       const l = this.ledger
       l.bytes += bytes
       l.hourBytes += bytes
       l.dayBytes += bytes
-      row.bytes += bytes
-      row.received++
-      if (hash) row.seen = now
-      if (changed) { row.changed = now; row.last = now; l.images++ }
-      if (this.config.auto && bytes>=1024 && now>row.started) {
+      if (row) {
+        row.bytes += bytes
+        row.received++
+        if (hash) row.seen = now
+        if (changed) { row.changed = now; row.last = now }
+      }
+      if (changed) l.images++
+      if (this.config.auto && bytes>=1024 && now>started) {
         // Measured application throughput includes Host work. Use a cautious
         // moving target, not a claim about the underlying connection speed.
-        const sample = bytes*8 / (now-row.started)
+        const sample = bytes*8 / (now-started)
         this.estimate = Math.round(Math.max(4,Math.min(10000,.7*this.estimate+.3*sample)))
       }
       const limit = this.rate, {image} = this.config
       // Decimal kbps == bits/ms. JSON payload only. A frame can overshoot
       // the initial allocation. The next request pays that debt in full.
-      if (limit) this.next = Math.max(this.next,row.started) + Math.ceil(bytes * 8 * 100 / (limit*image))
-      if (row.limit) row.due = row.started + Math.ceil(bytes*8 / row.limit)
+      if (limit) this.next = Math.max(this.next,started) + Math.ceil(bytes * 8 * 100 / (limit*image))
+      if (row?.limit) row.due = Math.max(row.due,started) + Math.ceil(bytes*8 / row.limit)
       return true
     }
     drop(id) {

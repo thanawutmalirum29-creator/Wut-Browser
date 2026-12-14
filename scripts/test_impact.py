@@ -53,6 +53,18 @@ class Scheduling(unittest.TestCase):
         edges = {"android-ui": {"web-ui"}, "web-ui": {"android-ui"}}
         self.assertIn("web-ui", ci.closure("android", edges))
 
+    def test_checkpoint_notes_do_not_invalidate_matching_product_inputs(self):
+        tree = ci.local_tree()
+        groups = (*self.diff, "web", "web-experiments")
+        for path in ("AI_HANDOFF.md", "HANDOFF.md", "PROJECT_STATUS.md", "PROJECT_STATE.md"):
+            with self.subTest(path=path):
+                changes = ci.compare_sources(tree, dict(tree, **{path: "updated verified status"}), groups)
+                self.assertTrue(all(changes.values()))
+        for path in ("AGENTS.md", "AI_HANDOFF.mjs", "docs/RELEASE_NOTES.md", "scripts/merge_evidence.py"):
+            with self.subTest(path=path):
+                changes = ci.compare_sources(tree, dict(tree, **{path: "changed required input"}), groups)
+                self.assertTrue(all(not matches for matches in changes.values()))
+
     def test_suite_hashes_pin_environment_configuration_and_artifact_digest(self):
         old = deepcopy(self.plan)
         ci.record_inputs(old, True)

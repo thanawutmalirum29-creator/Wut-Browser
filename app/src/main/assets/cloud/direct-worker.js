@@ -73,7 +73,8 @@
       additionalData:await crypto.subtle.digest('SHA-256',packet)},await key('response'),answer.subarray(12))
     const result=JSON.parse(new TextDecoder().decode(plain))
     if (result.ok!==true || !result.value) throw Object.assign(Error('Host declined'),{
-      status:({busy:429,gone:410,recovering:503})[result.error] || 403,reason:'peer'})
+      status:({busy:429,gone:410,recovering:503})[result.error] || 403,reason:'peer',
+      ...(result.ok===false && result.error==='recovering' ? {error:'recovering'} : {})})
     return result.value
   }
   async function webPair(value,saved,trace) {
@@ -112,11 +113,12 @@
     return new Promise((resolve, reject) => {
       const request = crypto.randomUUID()
       const timer = setTimeout(() => finish({ status: 503 }), 24000)
-      function finish({ status, value }) {
+      function finish({ status, value, error }) {
         pending.delete(request)
         clearTimeout(timer)
         if (value) resolve(value)
-        else reject(Object.assign(Error('Peer unavailable'), { status }))
+        else reject(Object.assign(Error('Peer unavailable'), { status,
+          ...(error==='recovering' ? {error:'recovering'} : {}) }))
       }
       pending.set(request, finish)
       window.WutPeer.postMessage(JSON.stringify({ request, host: row.id, body }))
@@ -487,6 +489,7 @@
   else self.onmessage = async ({ data }) => {
     const trace = data.trace ? step => self.postMessage({ id: data.id, step }) : undefined
     try { self.postMessage({ id: data.id, result: await handle(data, trace) }) }
-    catch (e) { self.postMessage({ id: data.id, failed: true, status: e.status, reason: e.reason }) }
+    catch (e) { self.postMessage({ id: data.id, failed: true, status: e.status, reason: e.reason,
+      ...(e.error==='recovering' ? {error:'recovering'} : {}) }) }
   }
 })()

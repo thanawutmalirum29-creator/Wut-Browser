@@ -148,7 +148,7 @@ function peers(directory, storage, transport) {
   }
   const relay = require('./network.json').relay
   return async (op, value) => {
-    const { call, parseCode, peerGrant } = await import('./host/peer.mjs')
+    const { call, parseCode, peerGrant, PeerRejection } = await import('./host/peer.mjs')
     const send = transport ?? call
     const view = row => ({ id:row.id, name:row.alias, direct:true, device:row.device, peer:true,
       persistent:writable && unlocked(), status:'Unreachable' })
@@ -226,7 +226,10 @@ function peers(directory, storage, transport) {
     }
     if (row && op === 'session' && ['open','frame','quality','back','forward','reload','control','navigate','close'].includes(value?.op)) {
       try { return {value:await send(row, value, relay)} }
-      catch (e) { return {status:({gone:410,denied:403,busy:429})[e.message] || 503} }
+      catch (e) {
+        return {status:({gone:410,denied:403,busy:429})[e.message] || 503,
+          ...(e instanceof PeerRejection && e.code==='recovering' ? {error:'recovering'} : {})}
+      }
     }
     throw Error('Unsupported operation')
   }

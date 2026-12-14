@@ -72,6 +72,9 @@ internal class HostedWebView(
     }
 
     private val handler = Handler(Looper.getMainLooper())
+    // Completion must still run after preserve() cancels renderer/image-reader
+    // callbacks. Native PixelCopy owns its destination until that completion.
+    private val captureHandler = Handler(Looper.getMainLooper())
     private val sink = ImageReader.newInstance(WIDTH, HEIGHT, PixelFormat.RGBA_8888, 2).apply {
         setOnImageAvailableListener({ it.acquireLatestImage()?.close() }, handler)
     }
@@ -263,18 +266,17 @@ internal class HostedWebView(
         val frame = cache?.takeIf { now - capturedAt < 1000 / fps && lastHeight == size.height && lastQuality == jpeg } ?: run {
             val position = IntArray(2).also(page::getLocationInWindow)
             val crop = Rect(position[0], position[1], position[0] + page.width, position[1] + page.height)
-            val image = createBitmap(size.width, size.height, Bitmap.Config.ARGB_8888)
-            val result = suspendCancellableCoroutine { source ->
+            val captured = awaitCapture(createBitmap(size.width, size.height, Bitmap.Config.ARGB_8888), Bitmap::recycle) { image, complete ->
                 PixelCopy.request(requireNotNull(presentation.window), crop, image, { status ->
-                    if (source.isActive) source.resume(status) else image.recycle()
-                }, handler)
+                    complete(if (status == PixelCopy.SUCCESS) null else HostRejection("recovering"))
+                }, captureHandler)
             }
-            try {
-                if (result != PixelCopy.SUCCESS || closed) throw HostRejection("recovering")
+            captured.use { resource ->
+                if (closed) throw HostRejection("recovering")
                 withContext(Dispatchers.Default) {
                     val captured = SystemClock.elapsedRealtime()
                     val out = ByteArrayOutputStream()
-                    check(image.compress(Bitmap.CompressFormat.JPEG, jpeg, out))
+                    check(resource.value.compress(Bitmap.CompressFormat.JPEG, jpeg, out))
                     val bytes = out.toByteArray()
                     val hash = Base64.encodeToString(MessageDigest.getInstance("SHA-256").digest(bytes),
                         Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP)
@@ -288,7 +290,7 @@ internal class HostedWebView(
                         lastQuality = jpeg
                     }
                 }
-            } finally { image.recycle() }
+            }
         }
         val hash = frame.getString("hash")
         return JSONObject().put("hash", hash).put("data", if (hash == known) JSONObject.NULL else frame.get("data"))

@@ -38,7 +38,8 @@
       }
       if (op === 'session' && peerId && peerId === value.host) {
         const response = await bridge.peer(op, value)
-        if (!response?.value) throw Object.assign(Error('Unavailable'), { status: response?.status || 403 })
+        if (!response?.value) throw Object.assign(Error('Unavailable'), { status: response?.status || 403,
+          ...(response?.error==='recovering' ? {error:'recovering'} : {}) })
         return response.value
       }
     }
@@ -56,7 +57,8 @@
         const pair = pending.get(data.id)
         if (data.step) { pair?.progress?.(data.step); return }
         pending.delete(data.id)
-        if (data.failed) pair?.reject(Object.assign(Error('Direct host unavailable'), { status: data.status, reason: data.reason }))
+        if (data.failed) pair?.reject(Object.assign(Error('Direct host unavailable'), { status: data.status, reason: data.reason,
+          ...(data.error==='recovering' ? {error:'recovering'} : {}) }))
         else pair?.resolve(data.result)
       }
       worker.onerror = () => {

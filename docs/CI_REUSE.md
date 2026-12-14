@@ -14,6 +14,12 @@ The main CI run remains the release trigger. The release environment and reviewe
 
 Run offline controls with `python3 -m unittest discover -s scripts -p 'test_*.py'` and lint the workflows with actionlint. A first live reuse requires a PR with the new receipts. Historical runs without receipts cannot qualify.
 
+## Update Center qualification for Web 0.3.6
+
+The existing Chromium, Firefox and WebKit owned-runtime jobs also run the real Stable/Preview channel switch. Each job builds the pinned released ZIP into the candidate, verifies its SHA-256, and records the exact browser, source hashes before and after testing, frozen distribution, shell and Stable bundle. The test checks sibling-window rejection, a corrupt package, an online switch to Stable, three switches with the origin stopped, retained history/preferences/encrypted fixture access, a newer storage schema and an active game.
+
+The merge and release verifier requires the successful workflow step and every named scenario, then independently hashes the preserved snapshot and matches its service worker and manifest against the job's build checks. Wrong engines, missing results, changed source, changed bytes, extra assets or incomplete attempts fail closed. Console output and an older successful Web job without this report cannot substitute for the new gate. These desktop engine results do not certify a physical iPad, Android device or public network.
+
 ## PR scheduling in 0.1.8
 
 Read `source.json` in each source artifact. Schema 2 identifies the operating system, runner image and architecture, available tools, component inputs and each required suite. Git object IDs include lockfiles, build configuration, source, tests and workflow revisions. The planner combines the dependency graph for Gradle, Vite, Docker and Desktop packaging with cross-component imports read from tracked source. Unknown root inputs invalidate all groups. The Android APK and test APK stay together for API 35, API 37 and the optional eight-way comparison. Windows and Linux plan separately. The Cloud stream matrix and Cloud Host now make independent decisions. Direct Host, keyboard, shared receiver, network and rendering dependencies feed their consumers.
@@ -27,6 +33,8 @@ Read `source.json` in each source artifact. Schema 2 identifies the operating sy
 | Cancel Superseded | Every group of an older run has changed. Only a separate job may request cancellation after rechecking the current PR and both runs. |
 
 The planner checks recent previous heads and ongoing work within the last 30 PR runs. It refuses to fall back past a failed match. Waits are bounded at 7–30 minutes depending on the group. API errors or uncertain inputs require fresh tests. A completed first PR attempt with an unrelated failed job can still supply a successful group. The complete jobs list must show every required job succeeded on the same SHA and attempt, and all failures must belong to other known groups. A failed aggregate, a cancelled run or an unverified job cannot supply results. The original raw files and digests are still required. PR evidence can be incremental. A production release still requires a complete tested tree, fresh main packages and the protected signed upgrade check.
+
+The explicit status files `AI_HANDOFF.md`, `HANDOFF.md`, `PROJECT_STATUS.md` and `PROJECT_STATE.md` are documentation inputs, like README. Updating a checkpoint alone does not invalidate unchanged product fingerprints. Every receipt, required successful job and artifact check still applies. Unknown root files, `AGENTS.md`, verifier code and release notes continue to invalidate the affected qualification; a filename resembling a handoff is not automatically excluded.
 
 GitHub cancels whole runs. A mixed run with any potentially reusable group stays alive. Cancellation is limited to first attempts in the same repository, PR, branch and CI workflow. The guard checks ancestry and the live head again and never checks out code or executes artifacts. Main pushes, tags, manual runs, unknown jobs, active endurance runs, deployments, signing and publication are outside this policy. Losing permission to cancel leaves the earlier work intact.
 

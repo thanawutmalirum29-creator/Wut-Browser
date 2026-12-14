@@ -204,6 +204,48 @@ class HostSessionsTest {
         assertEquals(0,fresh.resting)
     }
 
+    @Test fun closingADormantTabRejectsDelayedReopenAndPreservesItsSibling() = runBlocking {
+        val owner = "5".repeat(64)
+        val otherOwner = "6".repeat(64)
+        val id = java.util.UUID.randomUUID().toString()
+        val otherId = java.util.UUID.randomUUID().toString()
+        sessions.execute(task("open").put("id", id), owner)
+        sessions.execute(task("open", second).put("id", otherId), otherOwner)
+        val saved = sessions.snapshot()
+        val siblingProfile = pages.last().profile
+        sessions.releaseForRestart()
+        val restored = HostSessions({ now }) { profile, h, url ->
+            Page(profile, h, url).also(pages::add)
+        }
+        restored.restore(saved, setOf(owner, otherOwner))
+        assertEquals(2, restored.resting)
+        assertTrue(runCatching { restored.execute(task("close").put("id", id), otherOwner) }.isFailure)
+        assertEquals(2, restored.resting)
+        var durable = JSONArray()
+        restored.persist = {
+            durable = restored.snapshot()
+            // Closing a saved tab must not recreate its WebView, including
+            // while the encrypted checkpoint is still being written.
+            assertEquals(2, pages.size)
+            val replay = runCatching { restored.execute(task("open").put("id", id), owner) }
+            assertEquals("gone", (replay.exceptionOrNull() as? HostRejection)?.code)
+        }
+        restored.execute(task("close").put("id", id), owner)
+        assertEquals(1, restored.resting)
+        assertEquals(second, durable.getJSONObject(0).getString("session"))
+        for (op in listOf("open", "frame")) {
+            val replay = runCatching { restored.execute(task(op).put("id", id), owner) }
+            assertEquals("gone", (replay.exceptionOrNull() as? HostRejection)?.code)
+        }
+        assertEquals(2, pages.size)
+        restored.persist = {}
+        restored.execute(task("frame", second).put("id", otherId).put("metadataOnly", true), otherOwner)
+        assertEquals(siblingProfile, pages.last().profile)
+        restored.execute(control(1).put("session", second).put("id", otherId), otherOwner)
+        assertEquals(1, pages.last().edits)
+        assertFalse(pages.last().closed)
+    }
+
     @Test fun ownerPauseAndClosingOneDisplayDoNotAffectOtherPages() = runBlocking {
         sessions.execute(task("open"))
         sessions.execute(task("open",second))
