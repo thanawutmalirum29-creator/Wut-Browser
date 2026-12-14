@@ -99,8 +99,8 @@ async function receiver(t, { direct = true } = {}) {
   const onlineAfterFrame = count => page.waitForFunction(count =>
     window.receiverFixture.calls.filter(call => call.op === 'frame').length >= count &&
     window.wutTab.info().status === 'Online',count)
-  const unchanged = async () => {
-    assert.deepEqual(await page.evaluate(() => window.receiverFixture.profile),initial)
+  const unchanged = async (expectedSequence = initial.seq) => {
+    assert.deepEqual(await page.evaluate(() => window.receiverFixture.profile),{...initial,seq:expectedSequence})
     assert.equal(await page.evaluate(() => window.receiverFixture.allocations),1)
     assert.deepEqual(errors,[])
   }
@@ -165,28 +165,14 @@ test('authenticated recovery never replays keyboard input or unnumbered navigati
     assert.equal(await r.page.evaluate(() => window.wutTab.navigate('https://game.example/other')),false)
     await r.page.waitForFunction(() => window.wutTab.info().status === 'Online')
     const calls = await r.calls()
-    // Diagnostic-only: retain the exact call snapshot used by the unchanged
-    // assertions below. Tokens and owned fixture identifiers are redacted.
-    const stateAtDiagnostic = await r.page.evaluate(() => ({
-      profile: structuredClone(window.receiverFixture.profile),
-      allocations: window.receiverFixture.allocations,
-      calls: structuredClone(window.receiverFixture.calls)
-    }))
-    const redact = value => Object.fromEntries(Object.entries(value).map(([key, item]) =>
-      ['host', 'id', 'token'].includes(key) ? [key, item === r.initial[key] ? '<same-owned-'+key+'>' : '<different-'+key+'>']
-        : [key, item]))
-    console.log('WUT_RECOVERY_DIAGNOSTIC '+JSON.stringify({
-      diagnosticOnly: true, qualification: false, originalAssertionsRetained: true,
-      scope: 'Shipped receiver in real Chromium with the original authenticated-worker-result fixture; not a native remote Host execution.',
-      initialProfile: redact(r.initial),
-      assertionCalls: calls.map(redact),
-      stateAtDiagnostic: {profile: redact(stateAtDiagnostic.profile), allocations: stateAtDiagnostic.allocations,
-        calls: stateAtDiagnostic.calls.map(redact)}
-    }))
-    assert.equal(calls.filter(call => call.op === 'control').length,1,'recovery is not a lost control ACK')
+    const binding = {op:'control',host:r.initial.host,token:r.initial.token,id:r.initial.id}
+    assert.deepEqual(calls.filter(call => call.op === 'control'),[
+      {...binding,seq:r.initial.seq+1,commands:[{op:'game',type:'key',key:'KeyA',down:true}]},
+      {...binding,seq:r.initial.seq+1,commands:[{op:'game',type:'key',key:'KeyA',down:false}]}
+    ],'one original press and exactly its numbered release cleanup on the same capability')
     assert.equal(calls.filter(call => call.op === 'navigate').length,1,'an unnumbered navigation is never replayed')
     assert.equal(calls.filter(call => call.op === 'open').length,1,'only a frame may ask to reopen')
-    await r.unchanged()
+    await r.unchanged(r.initial.seq+1)
   })
 
 test('closing or hiding a pane before a held recovery reply prevents reopening it',
