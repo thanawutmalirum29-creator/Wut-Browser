@@ -145,11 +145,63 @@ class ProfileRetirementsTest {
         val newer = ledger.capture(olderSnapshot.copy(retiredProfileIds = acceptedIds))
         acceptedIds.clear()
         assertEquals(setOf(retired, unknown), newer.retiredProfileIds)
-        // A queued older snapshot is re-owned before writing, so it cannot erase a newer ID.
+        // A newly submitted older snapshot cannot erase an already accepted ID.
         val coalesced = ledger.capture(olderSnapshot)
         assertEquals(setOf(retired, unknown), coalesced.retiredProfileIds)
         assertEquals("en", coalesced.settings.language)
         assertTrue(coalesced.profileOperations.isEmpty())
+    }
+
+    @Test fun twoAcceptedDeletesKeepTheirOrderedCheckpointAndDurabilityBoundaries() {
+        val ledger = ProfileRetirementLedger()
+        val deleteA = ProfileOperation(retired, "First deletion", ProfileOperationKind.DELETE)
+        val deleteB = ProfileOperation(sibling, "Second deletion", ProfileOperationKind.DELETE)
+        val first = ledger.capture(BrowserSnapshot(
+            profiles = listOf(BrowserProfile(), BrowserProfile(sibling), BrowserProfile(unknown)),
+            tabs = listOf(BrowserTab(id = "still_live", profileId = sibling)), profileOperations = listOf(deleteA)))
+        val second = ledger.capture(BrowserSnapshot(profiles = listOf(BrowserProfile(), BrowserProfile(unknown)),
+            profileOperations = listOf(deleteA, deleteB)))
+
+        // This is an older owned write, not a new submission restoring an accepted retired ID.
+        val checkpointA = ledger.prepareWrite(first)
+        assertEquals(setOf(retired), checkpointA.retiredProfileIds)
+        assertEquals(sibling, checkpointA.tabs.single().profileId)
+        ledger.written(checkpointA)
+        val checkpointB = ledger.prepareWrite(second)
+        assertEquals(setOf(retired, sibling), checkpointB.retiredProfileIds)
+        ledger.written(checkpointB)
+        assertEquals(setOf(DEFAULT_PROFILE, unknown), checkpointB.profiles.map { it.id }.toSet())
+
+        assertThrows(IllegalArgumentException::class.java) { ledger.prepareWrite(first) }
+        assertThrows(IllegalArgumentException::class.java) { ledger.capture(first) }
+        assertEquals(setOf(retired, sibling), ledger.prepareWrite(BrowserSnapshot()).retiredProfileIds)
+    }
+
+    @Test fun aPreparedButUnwrittenCheckpointDoesNotBecomeDurableAuthority() {
+        val ledger = ProfileRetirementLedger()
+        ledger.restored(setOf(retired))
+        val pending = ledger.capture(BrowserSnapshot(retiredProfileIds = setOf(sibling)))
+        assertEquals(setOf(retired, sibling), ledger.prepareWrite(pending).retiredProfileIds)
+        // A failed atomic write does not call written(). Existing disk authority is unchanged.
+        assertEquals(setOf(retired), ledger.prepareWrite(BrowserSnapshot()).retiredProfileIds)
+        assertThrows(IllegalArgumentException::class.java) {
+            ledger.capture(BrowserSnapshot(profiles = listOf(BrowserProfile(sibling))))
+        }
+        val retry = ledger.capture(BrowserSnapshot())
+        ledger.written(ledger.prepareWrite(retry))
+        assertEquals(setOf(retired, sibling), ledger.prepareWrite(BrowserSnapshot()).retiredProfileIds)
+    }
+
+    @Test fun authenticatedColdAuthorityRejectsTheWholeConflictingProposalBeforeReservation() {
+        val ledger = ProfileRetirementLedger()
+        ledger.restored(setOf(retired))
+        assertThrows(IllegalArgumentException::class.java) {
+            ledger.capture(BrowserSnapshot(profiles = listOf(BrowserProfile(retired)),
+                retiredProfileIds = setOf(sibling)))
+        }
+        val legitimate = ledger.capture(BrowserSnapshot(profiles = listOf(BrowserProfile(), BrowserProfile(sibling))))
+        assertEquals(setOf(retired), legitimate.retiredProfileIds)
+        assertTrue(sibling in legitimate.profiles.map { it.id })
     }
 
     @Test fun anOldWriterCannotRestoreAProfileWithAnAcceptedRetiredId() {

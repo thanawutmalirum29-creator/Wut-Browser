@@ -153,6 +153,19 @@ class SessionStoreDeviceTest {
         assertFalse("A first save cannot restore a retired profile", conflict.awaitIdle())
         assertArrayEquals("Rejected reuse preserves the exact previous ciphertext", original, conflictFile.readBytes())
 
+        val (coldConflict, coldConflictFile) = freshStore("rejected-cold-authority")
+        val newProfile = "new-unrelated-profile"
+        coldConflict.save(BrowserSnapshot(profiles = listOf(BrowserProfile(), BrowserProfile(retired)),
+            retiredProfileIds = setOf(newProfile)))
+        assertFalse("A cold proposal must validate against authenticated disk before reserving IDs", coldConflict.awaitIdle())
+        assertArrayEquals(original, coldConflictFile.readBytes())
+        assertNotNull("The actual rejected write remains signaled", coldConflict.storageError)
+        coldConflict.save(BrowserSnapshot(profiles = listOf(BrowserProfile(), BrowserProfile(newProfile))))
+        assertTrue("A rejected cold proposal cannot retire an unrelated legitimate profile", coldConflict.awaitIdle())
+        assertEquals(setOf(retired), coldConflict.load().retiredProfileIds)
+        assertTrue(coldConflict.load().profiles.any { it.id == newProfile })
+        assertNotNull("A later success does not suppress the recorded genuine failure", coldConflict.storageError)
+
         val (corrupt, corruptFile) = freshStore("first-corrupt")
         val invalid = original.copyOf().apply { this[lastIndex] = (this[lastIndex].toInt() xor 1).toByte() }
         corruptFile.writeBytes(invalid)
@@ -160,6 +173,56 @@ class SessionStoreDeviceTest {
         assertFalse("A first save must authenticate the previous snapshot", corrupt.awaitIdle())
         assertFalse(corrupt.snapshotReadable)
         assertArrayEquals("Unreadable retirement authority is never overwritten", invalid, corruptFile.readBytes())
+    }
+
+    @Test fun consecutiveDeletesKeepBothOrderedDurableCheckpointsWithoutAStorageError() {
+        val store = SessionStore(context)
+        val first = "ordered-first"
+        val second = "ordered-second"
+        val kept = "ordered-kept"
+        val profiles = listOf(BrowserProfile(), BrowserProfile(first), BrowserProfile(second),
+            BrowserProfile(kept, lastTitle = "Unrelated metadata remains"))
+        val initial = BrowserSnapshot(profiles = profiles,
+            tabs = listOf(BrowserTab(id = "first-tab", profileId = first), BrowserTab(id = "second-tab", profileId = second)))
+        store.save(initial)
+        assertTrue(store.awaitIdle())
+        val encoderEntered = CountDownLatch(1)
+        val encoderRelease = CountDownLatch(1)
+        val qualities = mapOf("https://example.com" to LocalQuality())
+        val heldQuality = object : Map<String, LocalQuality> by qualities {
+            override val entries: Set<Map.Entry<String, LocalQuality>> get() {
+                encoderEntered.countDown()
+                check(encoderRelease.await(5, TimeUnit.SECONDS)) { "The test did not release its owned encoder" }
+                return qualities.entries
+            }
+        }
+        val firstCheckpoint = java.util.concurrent.atomic.AtomicReference<Boolean>()
+        val firstFlushed = CountDownLatch(1)
+        val firstRead = java.util.concurrent.atomic.AtomicReference<BrowserSnapshot>()
+        val firstReadDone = CountDownLatch(1)
+        val deletionA = ProfileOperation(first, "First", ProfileOperationKind.DELETE, affectedTabIds = listOf("first-tab"))
+        val deletionB = ProfileOperation(second, "Second", ProfileOperationKind.DELETE, affectedTabIds = listOf("second-tab"))
+        try {
+            store.save(initial.copy(profiles = profiles.map { if (it.id == kept) it.copy(siteQuality = heldQuality) else it }))
+            assertTrue("The preceding real encoder holds the worker", encoderEntered.await(5, TimeUnit.SECONDS))
+            store.save(initial.copy(profiles = profiles.filter { it.id != first },
+                tabs = initial.tabs.filter { it.profileId != first }, profileOperations = listOf(deletionA)))
+            store.flushAsync { firstCheckpoint.set(it); firstFlushed.countDown() }
+            store.loadAsync { firstRead.set(it); firstReadDone.countDown() }
+            store.save(initial.copy(profiles = profiles.filter { it.id !in setOf(first, second) },
+                tabs = emptyList(), profileOperations = listOf(deletionA, deletionB)))
+        } finally { encoderRelease.countDown() }
+        assertTrue("Both writes and the ordered barriers finish", store.awaitIdle())
+        assertTrue(firstFlushed.await(5, TimeUnit.SECONDS))
+        assertTrue(firstReadDone.await(5, TimeUnit.SECONDS))
+        assertEquals("The first deletion checkpoint is genuinely durable", true, firstCheckpoint.get())
+        assertEquals(setOf(first), firstRead.get().retiredProfileIds)
+        assertEquals(second, firstRead.get().tabs.single().profileId)
+        val final = store.load()
+        assertEquals(setOf(first, second), final.retiredProfileIds)
+        assertEquals(setOf(DEFAULT_PROFILE, kept), final.profiles.map { it.id }.toSet())
+        assertEquals("Unrelated metadata remains", final.profiles.single { it.id == kept }.lastTitle)
+        assertNull("A later accepted deletion cannot turn an earlier owned write into a storage error", store.storageError)
     }
 
     @Test fun malformedRetirementReferencesCannotHideBehindDiscardedTabUrls() {

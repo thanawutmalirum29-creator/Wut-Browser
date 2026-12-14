@@ -50,9 +50,9 @@ class SessionStore(context: Context) {
 
     fun save(snapshot: BrowserSnapshot) {
         val owned = try {
-            worker.retirements.capture(snapshot.copy(tabs = snapshot.tabs.toList(), profiles = snapshot.profiles.toList(),
+            snapshot.copy(tabs = snapshot.tabs.toList(), profiles = snapshot.profiles.toList(),
                 favorites = snapshot.favorites.toList(), profileOperations = snapshot.profileOperations.map { it.copy(affectedTabIds = it.affectedTabIds.toList()) },
-                retiredProfileIds = snapshot.retiredProfileIds.toSet()))
+                retiredProfileIds = snapshot.retiredProfileIds.toSet()).also { ProfileRetirements.recordedIds(it) }
         } catch (_: Exception) {
             worker.write("session") {
                 worker.failedWrites.add("session")
@@ -60,20 +60,26 @@ class SessionStore(context: Context) {
             }
             return
         }
-        worker.write("session") {
-            if (worker.writesBlocked) return@write
-            // A caller may save before loading. Authenticate existing retirement authority on
-            // this serialized worker once before any metadata replacement can reach disk.
-            if (!worker.retirementsLoaded) readSnapshot()
-            if (worker.writesBlocked) return@write
-            try {
-                // A later accepted deletion may have arrived while this snapshot was queued.
-                val retained = worker.retirements.capture(owned)
-                writeEncrypted(File(directory, "session.bin"), encodeSnapshot(retained).toString().toByteArray())
-                worker.failedWrites.remove("session")
-            }
-            catch (_: Exception) { worker.failedWrites.add("session"); reportError("Session could not be saved securely. Previous saved data has been preserved.") }
-        }
+        worker.session(
+            prepare = {
+                // Cold submissions run on the worker, before they can reserve any new ID.
+                if (!worker.retirementsLoaded && !worker.writesBlocked) readSnapshot()
+                if (worker.writesBlocked) null else worker.retirements.capture(owned)
+            },
+            persist = { accepted ->
+                if (!worker.writesBlocked) try {
+                    val retained = worker.retirements.prepareWrite(accepted)
+                    writeEncrypted(File(directory, "session.bin"), encodeSnapshot(retained).toString().toByteArray())
+                    worker.retirements.written(retained)
+                    worker.failedWrites.remove("session")
+                }
+                catch (_: Exception) { worker.failedWrites.add("session"); reportError("Session could not be saved securely. Previous saved data has been preserved.") }
+            },
+            reject = {
+                worker.failedWrites.add("session")
+                reportError("Session conflicts with a recorded profile retirement. Previous saved data has been preserved.")
+            },
+        )
     }
 
     fun saveWebViewState(tabId: String, state: Bundle) {
@@ -139,7 +145,9 @@ class SessionStore(context: Context) {
                 val retired = operations.filter { it.kind == ProfileOperationKind.DELETE }.map { it.profileId }.toSet()
                 val saved = current.copy(tabs = current.tabs.filter { it.profileId !in retired },
                     profiles = current.profiles.filter { it.id !in retired }, profileOperations = operations)
-                writeEncrypted(File(directory, "session.bin"), encodeSnapshot(worker.retirements.capture(saved)).toString().toByteArray())
+                val retained = worker.retirements.prepareWrite(saved)
+                writeEncrypted(File(directory, "session.bin"), encodeSnapshot(retained).toString().toByteArray())
+                worker.retirements.written(retained)
                 worker.failedWrites.remove("session")
             } catch (_: Exception) { worker.failedWrites.add("session"); reportError("Profile cleanup could not be saved securely.") }
         }
@@ -524,11 +532,13 @@ class SessionStore(context: Context) {
     /** One serialized queue per app storage directory, without retaining an Activity/Context. */
     private class StorageWorker {
         val retirements = ProfileRetirementLedger()
-        var retirementsLoaded = false // Accessed only on this worker's serialized queue.
+        @Volatile var retirementsLoaded = false // Set only after this worker authenticates its disk snapshot.
         @Volatile var storageError: String? = null
         @Volatile var writesBlocked = false
         val failedWrites: MutableSet<String> = ConcurrentHashMap.newKeySet()
         private val queueLock = Any()
+        private val admissionLock = Any()
+        private var coldAdmissions = 0
         private val pending = linkedMapOf<String, () -> Unit>()
         private var draining = false
         private var epoch = 0L
@@ -546,6 +556,24 @@ class SessionStore(context: Context) {
             epoch++ // Writes requested after this read/checkpoint cannot replace earlier writes.
             startDrain()
         }
+        /** Cold saves authenticate in order. Warm saves retain the existing coalescing epochs. */
+        fun session(prepare: () -> BrowserSnapshot?, persist: (BrowserSnapshot) -> Unit, reject: () -> Unit) =
+            synchronized(admissionLock) {
+                if (!retirementsLoaded || coldAdmissions > 0) {
+                    coldAdmissions++
+                    read {
+                        try {
+                            val owned = try { prepare() } catch (_: Exception) { reject(); null }
+                            owned?.let(persist)
+                        } finally { synchronized(admissionLock) { coldAdmissions-- } }
+                    }
+                } else {
+                    // No I/O in this section. A cold predecessor must finish before new callers
+                    // can advance accepted authority; the writer itself uses committed authority.
+                    val owned = try { prepare() } catch (_: Exception) { write("session", reject); null }
+                    if (owned != null) write("session") { persist(owned) }
+                }
+            }
         fun <T> call(action: () -> T): T {
             val result = CompletableFuture<T>()
             read { try { result.complete(action()) } catch (error: Exception) { result.completeExceptionally(error) } }
