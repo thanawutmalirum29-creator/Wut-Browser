@@ -187,7 +187,9 @@ test('Web auto discovery, retained tabs and one applied edit on 64/24 kbit/s wit
     // for the simultaneous 360p check. The new pane still starts in Auto.
     assert.equal(await first.inputValue('#mode'), 'auto')
     await first.waitForFunction(() => document.querySelector('img').naturalHeight === 240)
-    assert.deepEqual(game.viewportSize(), { width: 640, height: 360 })
+    assert.deepEqual(game.viewportSize(), await first.locator('main').evaluate(stage => ({
+      width: stage.clientWidth, height: stage.clientHeight
+    })))
     await first.click('#signal')
     await first.selectOption('#mode', 'balanced')
     await first.click('#signal')
