@@ -1,3 +1,48 @@
+## แก้ลำดับการบันทึก retirement พร้อมรักษาผล CI ที่ล้ม · 15 December 2026 04:51 Asia/Bangkok
+
+**ยังไม่ Merge main และยังไม่ออก Release** รอบนี้เป็น checkpoint แยกบน `work/retirement-write-order-20261215` หลังพบข้อบกพร่องที่ทำซ้ำได้ในลำดับ Store writes ไม่แก้ candidate ระหว่าง CI และไม่ลด timeout หรือ assertion ของอุปกรณ์ หลักฐานที่ต้องรับช่วงอยู่ใน [retirement-write-order](docs/evidence/retirement-write-order/README.md) พร้อม manifest ของไฟล์ต้นฉบับ
+
+### Source, Branch และผล CI เดิม
+
+- Source repair commit `77b471c162ad46db913298f427d332a6d3345dd6`, tree `f81f71f83141246b80ec39532df81798b6993992`, parent `bc3960a2084a55c8ece19bce98538d1b87dd790c` เปลี่ยนเพียง 4 ไฟล์: Core ledger/test และ SessionStore/device test เอกสาร commit นี้ตามหลัง source โดยไม่มี executable input เปลี่ยน
+- PR #31 ของผลที่ตรวจคือ head `bc3960a2084a55c8ece19bce98538d1b87dd790c`, actual tested merge `5d59d7d09358bd045e29fcc65f8afcc21edab477`, tree `cabb257a0b6f954508b7eedae4782f38c24413ca`, base/main parent `f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e`; run `49393004573` attempt 1 เก็บ Git object/parent/source/input bindings จริง ห้ามนำผลนี้ไปอ้างว่า repaired source ผ่านแล้ว
+- API35 job `152026052978` ล้มจริง: **40 methods = 36 pass + 2 fail + 2 allowed unsupported-profile skips**, runner จบครบ สอง failures เป็น Gaming fullscreen และ Menu lookup ตามข้อความเดิม ทั้งคู่หมดเวลา 45 วินาที ไม่แก้ selector หรือเพิ่มเวลา Original ZIP `16810814777`, 12,260,143 bytes, SHA `ca18bbae870b827c8a8bb10930d7aad15fea47818b2f70bf1c724449679bbce2`; 783 members และ source/shared inputs/provider ตรวจแล้ว
+- PNG ของสอง failures เห็น toolbar แต่ XML ไม่มี descriptions ที่ต้องหาและ parent/child bounds ต่างกัน ภาพ/ลำดับก่อนหน้ามี secure-save-error Snackbar จริง อย่างไรก็ตาม original generic catch ไม่บันทึกชนิดหรือ stack ของ exception จึง **ยังไม่พิสูจน์ exception แรกหรือกลไก accessibility ของ CI นั้นโดยตรง** Store tests เดิมทั้ง 15 methods ผ่านและใช้ directory แยก ไม่มีหลักฐานให้สรุปว่าตัวทดสอบ corruption ส่ง error ข้าม worker
+- Canonical job `152026053497` จบ exit 124 ใน full-suite ที่ boundary เดิม 1200 วินาที: **32 completed pass, 0 completed failure/skip, runner ไม่สมบูรณ์ และ 1 incomplete method** คือ `NetworkDeviceTest.failedHttpSubresourceRetainsThePageAndSanitizesItsIssue` ยังไม่รัน canonical upgrade phases ห้ามเติม pass จาก logcat ที่เดินต่อระหว่างเก็บ failure Original ZIP `16811373429`, 16,191,703 bytes, SHA `3362b6d9558149794e86eedf420f6c0aabf8d2c427afcf08d2d5038efad67275`; Root ตรวจ 1,160 members และ unchanged validator ปฏิเสธซ้ำแล้ว
+- ส่วนที่ผ่านของ bc ยังเก็บแยกตามจริง: build JVM 116, shared input APK 8 ไฟล์/asset comparisons 128 คู่; primary API37 union 66 = 58 pass + 8 allowed skips; isolated upgrade ทั้งสาม lanes รวม 9 phases ผ่าน การผ่านเหล่านี้ไม่แทน failed API35/canonical
+
+### ข้อบกพร่องที่ทำซ้ำได้และสิ่งที่แก้
+
+Web reviewer คอมไพล์ Core ต้นฉบับ 10 ไฟล์จาก actual tested source แล้วทำลำดับ A accepted → B accepted → writer A พบ `IllegalArgumentException: Retired profile still has active references` จริง ขณะที่ลำดับเขียน A ให้จบก่อนรับ B ผ่าน และ writer B ยังผ่าน สาเหตุคือ ledger เดิมใช้ accepted set เดียว ทำให้การลบ B ที่รับภายหลังย้อนทำให้ snapshot A ซึ่งรับไว้ก่อนหน้าถูกปฏิเสธ Read/flush barriers ของ Store ทำให้ลำดับนี้เกิดได้โดยไม่รับประกัน coalescing เก็บ probe/source hashes/compiler/run log ครบ นี่เป็น exact-source scheduling proof ไม่ใช่การอ้างว่าได้เห็น exception ใน CI เก่าที่ไม่ได้บันทึก
+
+- แยก accepted IDs สำหรับตรวจ submission ใหม่ออกจาก authenticated/committed IDs สำหรับตรวจ owned write ตามลำดับ การยืนยันการลบใหม่ยังกัน stale caller และการใช้รหัสเดิมกลับมา แต่ไม่ย้อนทำให้ checkpoint เก่าที่รับถูกต้องแล้วล้ม
+- Publish committed IDs หลัง encrypted atomic write สำเร็จเท่านั้น; failed write ไม่ได้สิทธิ์ durable เพิ่มและยังส่ง genuine error ตามเดิม
+- Cold saves ต้องอ่าน/authenticate ข้อมูลเดิมก่อนรับ IDs ใหม่ ใช้คิว noncoalesced จน cold predecessors จบ และ pending counter กัน warm caller แซง ไม่ถือ admission lock ระหว่าง I/O; failed cold proposal ไม่ reserve รหัสอื่นที่ไม่มีสิทธิ์
+- คง schema3, encryption, exact-ID native deletion, completed CLEAR non-repetition, ID reservations, existing read barriers และทุก device deadline ไม่มี Gaming/coordinate/cache workaround
+- เพิ่ม deterministic device source ที่บล็อก encoder จริงด้วย latch 5 วินาทีแล้วส่ง A → flush/read → B ต้องเห็นทั้งสอง durable checkpoints และไม่มี false storage error อีก control ปฏิเสธ cold proposal ที่ชน disk-retired B แล้วพิสูจน์ว่า active C ที่ถูกต้องยังบันทึกได้ ไม่ซ่อน genuine error
+
+### การตรวจ repair ที่ทำจริงและสิ่งที่ยังรอ
+
+- Author ใช้ existing offline JDK21/SDK/Gradle รัน **119 JVM = Core 66 + App 53**, zero fail/error/skip พร้อม compile instrumentation ผ่าน 1m7s/41 tasks executed เก็บ original 17 XMLs, full log และ compiled fixture class hashes 6 ไฟล์ไว้ครบ
+- ผู้ตรวจอิสระ Web ตรวจ original XML ทั้ง 17 และ compiled class metadata ซ้ำ จากนั้นรัน Core retirement **14/14** ใหม่โดยไม่มี fail/error/skip สี่ source hashes ตรง frozen bytes ก่อน/หลังทั้งสองรอบและตรง source commit
+- Instrumentation inventory ของ repair เป็น **67 methods**, API35 planned **41 methods** นี่เป็น source/compile inventory ยังไม่มี device execution ของ repair ใน local และยังไม่ใช่ API35/canonical pass
+- Root แยกวิเคราะห์ canonical slowdown: 32 matched completed methods ใช้ 707.189s ใน e7 เทียบ 1179.292s ใน bc; provider/image และ relevant fixtures ตรงกัน แต่ไม่มี host CPU provenance จึงไม่สรุปว่าเป็น infrastructure อย่างเดียว หรืออ้างว่า ledger repair แก้ timeout ทั้งชุดแล้ว เก็บ comparison JSON แบบไม่แก้ต้นฉบับไว้ด้วย
+- Bundle นี้เก็บ 40 exact members จาก failed ZIPs รวมสอง failure PNG/XML, error-bearing hierarchies, raw instrumentation/XML/summary และ source/provider/input metadata ส่วน original ZIPs ทั้ง 28,451,846 bytes ยังคงใน workspace และ Actions ตามวันหมดอายุ ไม่ใส่ APK/large logcat ซ้ำเข้า Git ไฟล์ manifest ระบุที่มา/hash/CRC และขอบเขต retention ชัดเจน
+
+### สถานะทีมและงานถัดไป
+
+| Agent จริง | เสร็จแล้ว / งานปัจจุบัน |
+| --- | --- |
+| Root | ตรวจ ordering/cold-authority design; รับ source + evidence commits เพื่อ publish/integrate; วิเคราะห์ canonical duration/readiness ต่อโดยไม่ผ่อน gate |
+| android_recovery | Author source `77b471c`, local 119/compile และหลักฐาน failures ครบ; จัดทำ durable handoff นี้ แล้วรับ next exact-head Android qualification |
+| web_streaming | Reproduce original scheduling defect; independent frozen review และ 14-case run ผ่าน; ยืนยันขอบเขตที่ยังไม่ได้รันอุปกรณ์ |
+| host_security_qa | แก้ control-only outage/input lease ใน branch แยก มี checkpoint `fb8914d122852b479fe0e1b43c2fd1fa5ac3e342`; queued expiry ไม่ใช่ hard completion ของ native await ให้ตรวจ limits ของงานนั้นก่อนรวม |
+
+1. Root รวมเฉพาะ reviewed source/evidence และงาน Host ที่ผ่าน review แล้ว ตรวจ actual new head/merge/tree/planner/shared APK bundle ก่อนรับผลใหม่ ไม่มี agent push candidate เองจาก checkpoint นี้
+2. ให้ source ใหม่ผ่าน unchanged API35/canonical/5 primary/3 upgrade gates จริง โดยต้องเห็น new Store ordering method execute คง Gaming assertions และ native retirement/process/storage oracles เดิม
+3. เก็บ failures และการวัดเดิมทุกชุดไว้ตาม source; ห้าม retry เพื่อทับผล ห้ามแก้ timeout/selection ให้ข้าม canonical ปัญหา duration ยังต้องวิเคราะห์ต่อแยกจาก repair นี้
+4. เมื่อ required reviewed-source CI ครบเท่านั้นจึง preflight main/release/signing/install-over และ normal merge/publish Preview ตามระบบเดิม งาน physical device, carrier/reboot/thermal, installed iPad/Safari และ Stable endurance ยังไม่เริ่มผ่านจากหลักฐานรอบนี้
+
 ## แก้การลบโปรไฟล์ให้คงอยู่หลังโปรเซสหยุด · 15 December 2026 04:06 Asia/Bangkok
 
 ดำเนินงานต่อภายใต้ MASTER TASK เดิมด้วย Root + 3 Subagents จริงตามเพดาน 4 ตัว **ยังไม่ Merge main และยังไม่ออก Release** รอบนี้แก้บั๊กการลบโปรไฟล์ที่พบจาก original CI พร้อมรวมงานข้อความหน้า Host ที่ตรวจไว้แล้วเป็นคนละ commit เอกสารและผลต้นฉบับอยู่ใน [profile-retirement-repair](docs/evidence/profile-retirement-repair/README.md)

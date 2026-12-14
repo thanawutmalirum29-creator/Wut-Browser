@@ -1,0 +1,255 @@
+{
+  "status": "diagnostic-observations; cause-not-yet-proven",
+  "candidateHead": "bc3960a2084a55c8ece19bce98538d1b87dd790c",
+  "testedSource": "5d59d7d09358bd045e29fcc65f8afcc21edab477",
+  "originalArtifact": 16810814777,
+  "originalSha256": "ca18bbae870b827c8a8bb10930d7aad15fea47818b2f70bf1c724449679bbce2",
+  "observed": [
+    "Both failure PNGs were viewed and show normal unobscured toolbar icons, without system education or a modal dialog.",
+    "The corresponding XML lacks Gaming mode/Menu descriptions. Toolbar clickable parents retain y1857..1867 bounds while child Button nodes remain y1751..1856.",
+    "The app/Compose root is full screen [0,0][1080,1920]. This is not demonstrated root-window clipping.",
+    "Earlier same-lane captures contain the secure-session-save error Snackbar over the toolbar region.",
+    "The production store retains storageError even after a later successful save removes its failed-write marker; the engine republishes it at startup and every persistNow.",
+    "All fifteen SessionStore methods, including the two newly added cases, completed successfully. Their distinct noBackup directories have distinct StorageWorkers."
+  ],
+  "inference": [
+    "Two consecutive BrowserDeviceTest profile deletions can synchronously advance the shared accepted-ID ledger before an older queued write revalidates. This could reject that older checkpoint while a later checkpoint succeeds. Independent exact-source reproduction is pending.",
+    "Snackbar occlusion and later cached hierarchy geometry are consistent with the missing controls, but the raw capture alone does not establish the platform cache mechanism."
+  ],
+  "limitations": [
+    "Original generic save catch discards exception type and stack; the original first failing write cannot be identified conclusively from these bytes.",
+    "No source edits, test retries, coordinate fallback, cache manipulation, or timeout relaxation performed."
+  ],
+  "chronology": [
+    {
+      "line": 23965,
+      "text": "12-14 21:15:43.057  2377  2709 I TestRunner: started: sameProfileSharesStorageAndDifferentProfilesIsolateStorage(dev.wut.browser.BrowserDeviceTest)"
+    },
+    {
+      "line": 33810,
+      "text": "12-14 21:15:59.093  2377  2709 I TestRunner: finished: sameProfileSharesStorageAndDifferentProfilesIsolateStorage(dev.wut.browser.BrowserDeviceTest)"
+    },
+    {
+      "line": 67404,
+      "text": "12-14 21:19:34.503  2377  2709 I TestRunner: started: malformedRetirementReferencesCannotHideBehindDiscardedTabUrls(dev.wut.browser.SessionStoreDeviceTest)"
+    },
+    {
+      "line": 67405,
+      "text": "12-14 21:19:34.532  2377  2709 I TestRunner: finished: malformedRetirementReferencesCannotHideBehindDiscardedTabUrls(dev.wut.browser.SessionStoreDeviceTest)"
+    },
+    {
+      "line": 67408,
+      "text": "12-14 21:19:34.549  2377  2709 I TestRunner: started: aColdFirstSavePreservesAuthenticatedRetirementsWithoutAnEarlierLoad(dev.wut.browser.SessionStoreDeviceTest)"
+    },
+    {
+      "line": 67414,
+      "text": "12-14 21:19:34.579  2377  2709 I TestRunner: finished: aColdFirstSavePreservesAuthenticatedRetirementsWithoutAnEarlierLoad(dev.wut.browser.SessionStoreDeviceTest)"
+    },
+    {
+      "line": 84038,
+      "text": "12-14 21:26:20.560  2377  2709 I TestRunner: started: fullscreenPickerRepeatsUntilRememberedAndSurvivesActivityRecreation(dev.wut.browser.GamingControlsDeviceTest)"
+    },
+    {
+      "line": 84935,
+      "text": "12-14 21:27:10.295  2377  2709 D UiDevice: Dumping window hierarchy to /data/user/0/dev.wut.browser/files/gaming-controls/fullscreen_choice-failure.xml."
+    },
+    {
+      "line": 85175,
+      "text": "12-14 21:27:12.825  2377  2709 E TestRunner: failed: fullscreenPickerRepeatsUntilRememberedAndSurvivesActivityRecreation(dev.wut.browser.GamingControlsDeviceTest)"
+    },
+    {
+      "line": 85223,
+      "text": "12-14 21:27:12.838  2377  2709 I TestRunner: finished: fullscreenPickerRepeatsUntilRememberedAndSurvivesActivityRecreation(dev.wut.browser.GamingControlsDeviceTest)"
+    },
+    {
+      "line": 85224,
+      "text": "12-14 21:27:12.843  2377  2709 I TestRunner: started: popupReturnControlAndExternalSignInExplanationPreserveTheOpener(dev.wut.browser.GamingControlsDeviceTest)"
+    },
+    {
+      "line": 85401,
+      "text": "12-14 21:27:16.324  2377  2709 D UiDevice: Dumping window hierarchy to /data/user/0/dev.wut.browser/files/gaming-controls/popup_return-popup-before-gesture.xml."
+    },
+    {
+      "line": 85425,
+      "text": "12-14 21:27:20.760  2377  2709 D UiDevice: Dumping window hierarchy to /data/user/0/dev.wut.browser/files/gaming-controls/popup_return-popup-return-banner.xml."
+    },
+    {
+      "line": 85432,
+      "text": "12-14 21:27:21.510  2377  2709 D UiDevice: Dumping window hierarchy to /data/user/0/dev.wut.browser/files/gaming-controls/popup_return-popup-returned.xml."
+    },
+    {
+      "line": 86218,
+      "text": "12-14 21:28:07.420  2377  2709 D UiDevice: Dumping window hierarchy to /data/user/0/dev.wut.browser/files/gaming-controls/popup_return-failure.xml."
+    },
+    {
+      "line": 86416,
+      "text": "12-14 21:28:09.556  2377  2709 E TestRunner: failed: popupReturnControlAndExternalSignInExplanationPreserveTheOpener(dev.wut.browser.GamingControlsDeviceTest)"
+    },
+    {
+      "line": 86465,
+      "text": "12-14 21:28:09.564  2377  2709 I TestRunner: finished: popupReturnControlAndExternalSignInExplanationPreserveTheOpener(dev.wut.browser.GamingControlsDeviceTest)"
+    },
+    {
+      "line": 86466,
+      "text": "12-14 21:28:09.578  2377  2709 I TestRunner: started: resourceWarningCancellationAndAcceptanceUseTheVisibleControls(dev.wut.browser.GamingControlsDeviceTest)"
+    },
+    {
+      "line": 86810,
+      "text": "12-14 21:28:17.753  2377  2709 D UiDevice: Dumping window hierarchy to /data/user/0/dev.wut.browser/files/gaming-controls/resource_warning-warning-cancel.xml."
+    },
+    {
+      "line": 86909,
+      "text": "12-14 21:28:26.769  2377  2709 D UiDevice: Dumping window hierarchy to /data/user/0/dev.wut.browser/files/gaming-controls/resource_warning-warning-accept.xml."
+    },
+    {
+      "line": 86949,
+      "text": "12-14 21:28:30.249  2377  2709 D UiDevice: Dumping window hierarchy to /data/user/0/dev.wut.browser/files/gaming-controls/resource_warning-warning-accepted.xml."
+    },
+    {
+      "line": 87182,
+      "text": "12-14 21:28:33.099  2377  2709 I TestRunner: finished: resourceWarningCancellationAndAcceptanceUseTheVisibleControls(dev.wut.browser.GamingControlsDeviceTest)"
+    },
+    {
+      "selector": "Gaming mode",
+      "queryCount": 279,
+      "first": {
+        "line": 84298,
+        "text": "12-14 21:26:25.143  2377  2709 D UiDevice: Retrieving nodes with selector: BySelector [DESC='\\QGaming mode\\E']."
+      },
+      "last": {
+        "line": 84934,
+        "text": "12-14 21:27:10.087  2377  2709 D UiDevice: Retrieving nodes with selector: BySelector [DESC='\\QGaming mode\\E']."
+      }
+    },
+    {
+      "selector": "Menu",
+      "queryCount": 421,
+      "first": {
+        "line": 85445,
+        "text": "12-14 21:27:22.339  2377  2709 D UiDevice: Retrieving nodes with selector: BySelector [DESC='\\QMenu\\E']."
+      },
+      "last": {
+        "line": 86217,
+        "text": "12-14 21:28:07.312  2377  2709 D UiDevice: Retrieving nodes with selector: BySelector [DESC='\\QMenu\\E']."
+      }
+    }
+  ],
+  "noticeCaptures": [
+    {
+      "file": "gaming-controls/popup_return-popup-before-gesture.xml",
+      "text": "Session could not be saved securely. Previous saved data has been preserved.",
+      "bounds": "[74,1686][1006,1792]"
+    },
+    {
+      "file": "gaming-controls/popup_return-popup-return-banner.xml",
+      "text": "Session could not be saved securely. Previous saved data has been preserved.",
+      "bounds": "[74,1686][1006,1792]"
+    },
+    {
+      "file": "gaming-controls/popup_return-popup-returned.xml",
+      "text": "Session could not be saved securely. Previous saved data has been preserved.",
+      "bounds": "[74,1686][1006,1792]"
+    },
+    {
+      "file": "gaming-controls/resource_warning-warning-accepted.xml",
+      "text": "Session could not be saved securely. Previous saved data has been preserved.",
+      "bounds": "[74,1686][1006,1792]"
+    },
+    {
+      "file": "independent-popup/before.xml",
+      "text": "Session could not be saved securely. Previous saved data has been preserved.",
+      "bounds": "[74,1686][1006,1792]"
+    },
+    {
+      "file": "independent-popup/open.xml",
+      "text": "Session could not be saved securely. Previous saved data has been preserved.",
+      "bounds": "[74,1686][1006,1792]"
+    },
+    {
+      "file": "independent-popup/back.xml",
+      "text": "Session could not be saved securely. Previous saved data has been preserved.",
+      "bounds": "[74,1686][1006,1792]"
+    },
+    {
+      "file": "independent-popup/google-return.xml",
+      "text": "Session could not be saved securely. Previous saved data has been preserved.",
+      "bounds": "[74,1686][1006,1792]"
+    }
+  ],
+  "originalFiles": {
+    "gaming-controls/fullscreen_choice-failure.png": {
+      "bytes": 207684,
+      "sha256": "c2363b70a5220b855ce9e56b84c90a62ed5d46942534a35d8f03be37ee9f33eb"
+    },
+    "gaming-controls/fullscreen_choice-failure.xml": {
+      "bytes": 37188,
+      "sha256": "45317965fa924c7f5de03673118341ce0b4b8d4a211c20be9ced695ad9fb5103"
+    },
+    "gaming-controls/popup_return-failure.png": {
+      "bytes": 148522,
+      "sha256": "729d4545880662aa4f1905dc17a5bb96f6ad6bf9a558f7f37d4407f5a3c6926d"
+    },
+    "gaming-controls/popup_return-failure.xml": {
+      "bytes": 30237,
+      "sha256": "213b0d64801615693d03380d2c94cca8b7938324d54b3260f8b0bb7c21cda840"
+    },
+    "gaming-controls/popup_return-popup-before-gesture.xml": {
+      "bytes": 31147,
+      "sha256": "38c0dfcab4106c84ef044e39935c9d7831da95f0b2c058d034b1921c138213e9"
+    },
+    "gaming-controls/popup_return-popup-return-banner.xml": {
+      "bytes": 35348,
+      "sha256": "76ae13a9ae617a518d3d8df7afe536bef294666771d52ddc793b6b4f0ef4b7ae"
+    },
+    "gaming-controls/popup_return-popup-returned.xml": {
+      "bytes": 31148,
+      "sha256": "b78329af881156a6e94e58365a8d3ef5c1ce843314934e699f5b1d6483261315"
+    },
+    "gaming-controls/resource_warning-warning-accepted.xml": {
+      "bytes": 40189,
+      "sha256": "936ea3a4b72031f77b710ff9d9543a5ac61994f4977300c2e16e70fbf5fc6a0f"
+    },
+    "independent-popup/before.xml": {
+      "bytes": 34106,
+      "sha256": "c3aab6024731cf07efc881e69916dc42f38d1859162cc2e18104bac25576e9a2"
+    },
+    "independent-popup/open.xml": {
+      "bytes": 36336,
+      "sha256": "573da7bf9b6f2262555c27102cfa3b57439edbcfa1a64ef43679c9d3b3c39e1d"
+    },
+    "independent-popup/back.xml": {
+      "bytes": 34106,
+      "sha256": "d4eef627078bfe914067619ac38c1664f793c5c0484b377bf4c9dcfde88fe483"
+    },
+    "independent-popup/google-return.xml": {
+      "bytes": 34056,
+      "sha256": "892e0b28017b03f695ff6cd520ca99cea8c60ad6ab3a16c73807b4f4d1b37fc5"
+    },
+    "gaming-controls-evidence.json": {
+      "bytes": 10967,
+      "sha256": "3cfe7bfa017cf6387de14da5b4d2d03c665d5858b7657bc0d38b231f8bda4471"
+    },
+    "instrumentation-raw.txt": {
+      "bytes": 36007,
+      "sha256": "6776b1a6f07ec58456314bab5098f84fffcd5d3dd63cf72c6c298774eb47839c"
+    },
+    "android-tests.xml": {
+      "bytes": 8898,
+      "sha256": "eae5e20f2d8176cd848984cfa05da55c1f25cb1df6e571f7254d04f806371ee3"
+    },
+    "logcat.txt": {
+      "bytes": 13069893,
+      "sha256": "b86307f710c43b4b236f28532ede36b8830d88a0e658a86b32899a9378fd06a9"
+    }
+  },
+  "sourceFiles": {
+    "app/src/main/java/dev/wut/browser/data/SessionStore.kt": "8ff0cb313cb25e66dca7909d07de89353e6cef35083edddc6c765c836e1954a4",
+    "core/src/main/kotlin/dev/wut/browser/core/ProfileRetirements.kt": "472fababb4f928a27a1ab1d9c0a21ffdef53bd50210b1bdbb3ca9ce7afa1e66b",
+    "app/src/main/java/dev/wut/browser/engine/BrowserEngine.kt": "e9f91b4218477cb3018c878110dee5aee77ac8bcf2e22d7cbe3300c9bb7f53a8",
+    "app/src/main/java/dev/wut/browser/ui/BrowserScreen.kt": "854a7c602db7400b93e420d536d8014641c624a05d11b8e9e05f16b6f98d1e18",
+    "app/src/androidTest/java/dev/wut/browser/GamingControlsDeviceTest.kt": "241fa4ab3401eee214eabc1d88355d7625d4809295e353474415d481955c0ac1",
+    "app/src/androidTest/java/dev/wut/browser/BrowserDeviceTest.kt": "fe55f7d1277a7e17e646819b1976c90d8c964fc16b3db8b7329a0a96f3a9888d",
+    "app/src/androidTest/java/dev/wut/browser/SessionStoreDeviceTest.kt": "09be2ebdc47267b6a673a6aabf0b78e3caef250b7daf69a3162e24f462529422"
+  },
+  "savedAtUTC": "2026-12-14T21:37:07.215750+00:00"
+}

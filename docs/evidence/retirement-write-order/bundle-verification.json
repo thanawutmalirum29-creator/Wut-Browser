@@ -1,0 +1,65 @@
+{
+  "status": "bundle-copy-integrity-verified; failed-device-results-preserved",
+  "sourceCommit": "77b471c162ad46db913298f427d332a6d3345dd6",
+  "unchangedCopiedFiles": 97,
+  "unchangedCopiedBytes": 1411170,
+  "exactSelectedZipMembers": 40,
+  "originalArchiveBytesRetainedOutsideGit": 28451846,
+  "authorJvmOriginalXmlCount": 17,
+  "authorJvmTotals": {
+    "tests": 119,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "independentRetirementCases": 14,
+  "api35OriginalSummary": {
+    "tests": 40,
+    "passed": 36,
+    "failed": 2,
+    "skipped": 2,
+    "runnerCompleted": true,
+    "incompleteTests": 0
+  },
+  "canonicalOriginalSummary": {
+    "tests": 32,
+    "passed": 32,
+    "failed": 0,
+    "skipped": 0,
+    "runnerCompleted": false,
+    "incompleteTests": 1
+  },
+  "sourceFourFilesMatchCommitAndFrozenHashes": true,
+  "fullArchiveDigestsRecheckedBeforeSelection": true,
+  "selectedZipMemberReadsPassedCrc": true,
+  "notPerformed": [
+    "No device test rerun",
+    "No deadline or assertion changes",
+    "No source edit after tested commit",
+    "No candidate push or release",
+    "No claim original CI exception was observed"
+  ],
+  "recordedAtUTC": "2026-12-14T21:51:26.048235+00:00",
+  "stagedGitBlobBytesMatchManifest": true,
+  "authoredMarkdownDiffCheckPassed": true,
+  "originalWhitespacePreserved": {
+    "gitDiffCheckExit": 2,
+    "reportedLines": 1276,
+    "files": {
+      "docs/evidence/retirement-write-order/original/api35/raw/gaming-controls/fullscreen_choice-failure.xml": 134,
+      "docs/evidence/retirement-write-order/original/api35/raw/gaming-controls/popup_return-failure.xml": 114,
+      "docs/evidence/retirement-write-order/original/api35/raw/gaming-controls/popup_return-popup-before-gesture.xml": 118,
+      "docs/evidence/retirement-write-order/original/api35/raw/gaming-controls/popup_return-popup-return-banner.xml": 131,
+      "docs/evidence/retirement-write-order/original/api35/raw/gaming-controls/popup_return-popup-returned.xml": 118,
+      "docs/evidence/retirement-write-order/original/api35/raw/gaming-controls/resource_warning-warning-accepted.xml": 144,
+      "docs/evidence/retirement-write-order/original/api35/raw/independent-popup/back.xml": 124,
+      "docs/evidence/retirement-write-order/original/api35/raw/independent-popup/before.xml": 124,
+      "docs/evidence/retirement-write-order/original/api35/raw/independent-popup/google-return.xml": 124,
+      "docs/evidence/retirement-write-order/original/api35/raw/independent-popup/open.xml": 134,
+      "docs/evidence/retirement-write-order/repair/candidate.patch": 8,
+      "docs/evidence/retirement-write-order/repair/independent-core/execution.log": 1,
+      "docs/evidence/retirement-write-order/repair/jvm-and-instrumentation.log": 2
+    },
+    "reason": "Unchanged original UI dump CRLF, literal patch context and build-log whitespace are preserved byte for byte. No evidence normalization or gate/configuration change performed."
+  }
+}

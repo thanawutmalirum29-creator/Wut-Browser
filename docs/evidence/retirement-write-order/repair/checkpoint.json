@@ -1,0 +1,69 @@
+{
+  "status": "committed-reviewed-local-source; fresh-device-qualification-required",
+  "branch": "work/retirement-write-order-20261215",
+  "commit": "77b471c162ad46db913298f427d332a6d3345dd6",
+  "tree": "f81f71f83141246b80ec39532df81798b6993992",
+  "parent": "bc3960a2084a55c8ece19bce98538d1b87dd790c",
+  "worktree": "/workspace/scratch/7b31a3e72acd/Wut-Browser-retirement-write-order",
+  "clean": true,
+  "sourceFiles": {
+    "app/src/androidTest/java/dev/wut/browser/SessionStoreDeviceTest.kt": "9dc00a1c9ec487458bfd8bbc3797e08dfc223312fa6349de993cdbebb10dbc92",
+    "app/src/main/java/dev/wut/browser/data/SessionStore.kt": "a429b11f60589bdc2f5b571e780b2ae52d03fd74e0dcb9b1b5716e3638b28b60",
+    "core/src/main/kotlin/dev/wut/browser/core/ProfileRetirements.kt": "6dba146c620ce0eedaa4eefc1253544450cc6294f2e39da754d8adb5921faec1",
+    "core/src/test/kotlin/dev/wut/browser/core/ProfileRetirementsTest.kt": "2cb99a9f342174a4d70b30dc18e87612717ca7a326834942de9266d811a67ee4"
+  },
+  "evidence": {
+    "source-freeze.json": {
+      "bytes": 675,
+      "sha256": "52cef5c8407849e0ff413965d16d2688ce69d3c70c3aa077ab41c2ec67f805d4"
+    },
+    "jvm-compile-receipt.json": {
+      "bytes": 5690,
+      "sha256": "7844838fabba24292173627db47487107fc9ad8e7dca4840598e94c3c01ea389"
+    },
+    "jvm-and-instrumentation.log": {
+      "bytes": 5764,
+      "sha256": "1b6ed82b48aa27bed1f976f4ebfe78d1963e28ad6b0894a743ac7c59bf5024dc"
+    },
+    "independent-ordering-review.json": {
+      "bytes": 4664,
+      "sha256": "c787da28cef082ef60b7db4a006e4eb1a9894dc9d1d5cdd8715e7f162dd95141"
+    },
+    "independent-core/execution.json": {
+      "bytes": 7424,
+      "sha256": "164ceec5be6dd4fdb3d75b34827b4f232ddb0dd3481792931b41ce857bd3cbbf"
+    },
+    "candidate.patch": {
+      "bytes": 19284,
+      "sha256": "e3a71e6d5d39d5f47e1352b6b6e0cf68000a741f4c3ee975e3285d2a22aa06f7"
+    },
+    "design-and-scope.json": {
+      "bytes": 3576,
+      "sha256": "d7885d11c1858c0e352f9ba4cc5ef39fffb2b4f5c9f218ff6ae0c0284326e86e"
+    }
+  },
+  "validation": {
+    "jvm": {
+      "tests": 119,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "independentCore": {
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "instrumentationCompiled": true,
+    "instrumentationSourceMethods": 67,
+    "api35PlannedMethods": 41,
+    "deviceMethodsExecutedLocally": 0
+  },
+  "limitations": [
+    "Current bc API35 original two failures and canonical 1200-second incomplete result remain failed.",
+    "The exact original ledger scheduling defect is reproduced; the first swallowed CI storage exception and accessibility mechanism are not claimed as directly observed.",
+    "No remote push, merge, APK signing or release qualification performed by this checkpoint."
+  ],
+  "recordedAtUTC": "2026-12-14T21:48:08.982924+00:00"
+}
