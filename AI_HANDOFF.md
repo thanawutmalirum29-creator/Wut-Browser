@@ -1,5 +1,40 @@
 # Wut Browser · สถานะการรับช่วงงานอัตโนมัติ
 
+## Qualification ยังไม่ผ่านครบ · 15 ธันวาคม 2569 เวลา 02:12 น. ไทย
+
+งานยังดำเนินต่อภายใต้ Master Task เดิม บันทึกนี้อยู่บน `work/qualification-handoff-8620` เพื่อรักษาหลักฐานโดยไม่เปลี่ยน candidate ระหว่างการวัดต่อเนื่อง **ห้าม Merge หรือ Release `8620e2b` ในสถานะนี้** พบปัญหาจับภาพของ Desktop Host ที่ทำซ้ำได้ และกำลังแก้ใน worktree แยกโดยมีผู้ตรวจอิสระ ไม่ลด assertion หรือเพิ่ม timeout เพื่อให้ผ่าน
+
+### Source และผลที่ตรวจแล้ว
+
+- PR #31 ยังเป็น head `8620e2b2ab386df03d783b14994a0452175f39b3`, tree `8d924b5507a4cb36861de7840aad7fd6e129c813`, main/base `f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e` และ actual tested merge `cd47e3cb5d0c227f368e7b36bba1d9f356266f31` ซึ่งมี parents และ full tree ตรงกัน ไม่มี auto-merge
+- [Web CI 49366700881](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49366700881) และ [Runtime CI 49366700783](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49366700783) สำเร็จ ตรวจ original ZIP 14 ชิ้นกับ GitHub digest/size, source receipts และ Web dist 74 ไฟล์แล้ว ตัวตรวจ aggregate เดิมผ่าน Web 8 และ Runtime 4 กลุ่มโดยไม่เปลี่ยน predicate หรือสร้างข้อมูลการทดสอบแทน
+- Web static ผ่าน 7 suites; CloudPlay ทั้งสาม engines ถอดรหัส video 1280 × 720, snapshot 640 × 360 และ keyboard ACK ได้ Update Center ผ่าน 8 ขั้นต่อ engine และ Local Runtime ผ่าน 229 assertions ต่อ engine รวม controls การกู้คืน 11 แบบ ส่วน prototype host 55 และชุด browser 80/226/218/93/48 ผ่านตามขอบเขตเดิม ไม่ใช่การรับรองอุปกรณ์จริงหรือ WAN
+- [Android/Desktop/Cloud CI 49366700829](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49366700829) ยังทำงานอยู่ Android JVM 101/101, build app/test APK, immutable shared inputs, signatures, ZIP CRC และ bundled source assets 128 คู่ตรง exact source ผ่านการตรวจอิสระแล้ว Online lint 0 errors / 86 warnings / 2 hints
+- API37 หลาย shards ผ่านสถานะ CI แล้ว ส่วน canonical และสาม upgrade lanes ยังต้องตรวจ original artifacts และ method inventory ก่อนสรุป Device qualification ไม่ได้ผ่านครบ
+- CloudPlay 112/112 และ smoke 1/2/4/6/8 streams ผ่าน validator/inventory/source hashes/digests ทั้งหมด รอบต่อเนื่อง 30/60 นาทีของ head นี้ยังวัดอยู่ ห้ามแทนด้วยรอบเก่า
+- Historical `34632d1` จบ 60 นาทีแล้ว: original artifact `16798267414`, SHA256 `da5b9638eaf041fb36852a04edda6e686f77c6bb95d5f4d87d832656addede7d`, 121 points / 8 streams / 3,600,288 ms; frames และ bytes ก้าวหน้าทุก stream, identity เดิม, ไม่มี replacement launches ตัวตรวจเดิมรับครบทั้ง 7 workloads แต่ผลนี้ไม่ใช่หลักฐานของ receiver ใหม่
+
+### ปัญหาที่กำลังแก้และข้อจำกัดจริง
+
+1. Windows job `151928236331` ผ่าน unit 60/60 และ native app/lazy-restore แต่ล้มใน network smoke ที่ `first.waitForURL('**/next')` หลัง Forward (`desktop/test/network-smoke.mjs:100`) เพราะ original page ถูกปิด เก็บ original artifact `16797517155` และ log ไว้แล้ว
+2. Linux local diagnostic บน source `8620e2b` ทำ Navigate → Back → Forward → Reload เพียงรอบเดียวเสร็จภายใน 529 ms แต่ `Page.captureScreenshot` ที่เริ่ม 445 ms ค้างต่อจน frame deadline 18 วินาที แม้ renderer health probes ผ่านที่ประมาณ 10 วินาที ไม่มี persistence failure จึงพบข้อบกพร่องจริงที่ browser recovery ปิด renderer ที่ยังตอบสนอง หลักฐาน Windows เดิมไม่มี CDP trace จึงยังไม่อ้างว่าพิสูจน์สาเหตุ Windows ได้ทั้งหมด
+3. Host author ได้รับมอบหมายแก้ capture-specific CDP lifetime ใน `desktop/host/browser.mjs` และ helper/tests ที่จำเป็น: ยกเลิก read ที่ถูก document navigation ทำให้ใช้ไม่ได้, กัน delayed attachment/late result/cleanup ของ lifetime เก่า, ปล่อย surface queue และคง primary input/touch/screencast CDP ไว้ ไม่เปลี่ยน health/operation deadline 8/18 วินาที และไม่ serialize input/navigation ตามหลังภาพ ผู้ตรวจอิสระเป็น Web agent ต้องมี fresh-frame/same-profile และ genuine-hung-renderer controls ก่อนรวม แล้วตรวจ Windows CI ใหม่
+4. API35 job `151931728726` ล้มก่อน boot emulator: `sdkmanager` เตรียม system image แล้วอ่าน ZIP ไม่ได้ (`Error reading Zip content from a SeekableByteChannel`) มี 0 instrumentation methods และไม่มี product assertion failure เก็บ original log 182,408 bytes, SHA256 `80fc1cc8e67df03c9ce57fe0ca5c4ff21a731a1c98979d0a6e5b17126e854364` Root ขอรันซ้ำเฉพาะ lane นี้แล้ว แต่ GitHub ตอบ 403 ว่า workflow ยังทำงานอยู่ รอให้จบก่อน ห้ามยกเลิกรอบต่อเนื่องหรืออ้อมข้อจำกัด
+5. ตรวจ live branch Preview ด้วย HTTPS ปกติแล้วยังได้ shell `078b2da0a4186bd3494bc3c0` เก่า ไม่ใช่ `73c64f71aba5e421fce75e13` ของ candidate ใหม่ จึงหยุดการเทียบ asset เพื่อไม่ปน build Root ต้องตรวจ deployment จริงก่อนอ้างว่า Web ใหม่ออนไลน์แล้ว Production Web pin ยังคงเดิม
+
+### ทีมจริงและงานถัดไป
+
+| ผู้รับผิดชอบ | งานที่กำลังทำ |
+| --- | --- |
+| Root | รักษา candidate/main, ตรวจ deployment, PR และบันทึกส่งต่อ, รอ independent review แล้วรวมเฉพาะ patch ที่ตรวจครบ |
+| host_security_qa | ผู้เขียน capture-lifetime fix พร้อม original negative controls; เก็บ Linux/Host และ 30/60-minute artifacts ของ run ปัจจุบัน |
+| web_streaming | ตรวจ capture fix อิสระและ cancellation/primary CDP; Web/Runtime aggregate ตรวจครบแล้ว; บันทึก live Preview mismatch |
+| android_recovery | ตรวจ API37 canonical/shards/upgrade และ shared inputs จริง; เก็บ API35 setup failure และรอ targeted retry ตาม lifecycle ของ GitHub |
+
+ยังมี Subagents จริง 3 ตัวกับ Root รวม 4 ตามเพดานแพลตฟอร์ม ไม่มีการเริ่มระบบทดแทนหรือทิ้งงานเดิม ข้อมูลล่าสุดและ compact evidence อยู่ใน `docs/evidence/qualification-8620/` ส่วน original job/artifact logs อยู่ใน run links ข้างต้น หลักฐาน failure ยังคงเดิมทุกชุด
+
+เมื่อ patch ผ่าน review ให้บันทึก exact source/hashes และใช้ qualification ตาม workflow เดิม ไม่เอาผลคนละต้นไม้ไฟล์มาอ้างครบชุด หลังทุก gate ผ่านจึงตรวจ main/head/tag collision ใหม่และ normal merge PR #31 ตาม `[publish-preview-v0.2.1]` จากนั้นคง exact-main, signing, production install-over 11 → 12 และ public-download verification Release ยังเป็น `v0.2.1-preview` / prerelease / ไม่เปลี่ยน Latest งาน physical Android/iPad, real carrier/reboot/gameplay และ Stable 120-minute acceptance ยังไม่ผ่านและต้องแยกขอบเขตไว้
+
 ## Candidate รวมครบก่อน qualification ใหม่ · 15 ธันวาคม 2569 เวลา 01:55 น. ไทย
 
 การแก้ concrete follow-up ทั้งหมดผ่าน development gates และ independent review แล้ว Root รวม receiver ต้นฉบับ `92b49f5ffe3f05ec8b998ed0366c1a02b13aafa1` เป็น local `239aebbd42456b53f656b5f365381540acc568c1` ต่อจาก GitHub checkpoint `71c6ab8fa11d4649892f8aac9184cf5d4f27c15d` โดยเทียบ patch และ source hashes ตรงกันทุกชิ้น ขั้นถัดไปส่งต้นไม้ไฟล์ที่รวมครบเข้า **PR #31 เดิม** แล้วรับรอง exact head ใหม่นั้น ไม่ใช้ผล CI ของ `34632d1` แทน

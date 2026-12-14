@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "status": "pending-capture-causality-confirmed-source-unchanged",
+  "head": "8620e2b2ab386df03d783b14994a0452175f39b3",
+  "sources": {
+    "desktop/host/browser.mjs": "5444a37a36e12401e49c8a8f0181c81e7ad7eed183750c9cd857e1e8aebf22bb",
+    "desktop/host/sessions.mjs": "944bd5fc7cfda8326adc2582e230c8b164b3a9fbb4e40e52801308dd1c861133",
+    "desktop/host/state.mjs": "e8d83bc6fe119a76c2b792b6d298cea5b7ccd787af9ee1b96ac047cc87e42b80",
+    "desktop/host/egress.mjs": "ca13a1aa21dcabdcbbce9ddb0b404725d8b6ef5bbf8a0c26b6a1189b8a0679ed"
+  },
+  "scope": "Independent read-only source and raw original diagnostic review. Local real Chromium reproduction on unchanged8620; not a new Windows execution.",
+  "rawEvidence": {
+    "windows-history-cdp-diagnostic.mjs": "47e398e28507a6c91f79a9075a23dacafd3f47168e76e267cbaffafbbc839700",
+    "windows-history-cdp-diagnostic.json": "48aa1ff1f50039bcfd4515efdda538fdefb1d422a98fe1f0d489fae64fb982f9",
+    "windows-history-diagnostic.json": "0a102e264f34658b90e0c76f5ad6b0c5bdf14c3112a66d8a62e3ffe03e229538",
+    "desktop-windows-151928236331.log": "3dfa4a00f9870d6a965ee680189ff086d32a0cc2093e07e16c54e5866910af25"
+  },
+  "observations": [
+    {
+      "ms": 517,
+      "phase": "cdp-start",
+      "ordinal": 0,
+      "method": "Page.getLayoutMetrics"
+    },
+    {
+      "ms": 520,
+      "phase": "cdp-finished",
+      "ordinal": 0,
+      "method": "Page.getLayoutMetrics",
+      "elapsed": 4
+    },
+    {
+      "ms": 521,
+      "phase": "cdp-start",
+      "ordinal": 0,
+      "method": "Page.captureScreenshot"
+    },
+    {
+      "ms": 10045,
+      "phase": "waitForFunction-ok",
+      "ordinal": 1,
+      "elapsed": 36
+    },
+    {
+      "ms": 10147,
+      "phase": "waitForFunction-ok",
+      "ordinal": 0,
+      "elapsed": 139
+    },
+    {
+      "ms": 18518,
+      "phase": "frame-rejected",
+      "ordinal": 0,
+      "kind": "unresponsive"
+    },
+    {
+      "ms": 18524,
+      "phase": "page-close",
+      "ordinal": 0
+    },
+    {
+      "ms": 18534,
+      "phase": "cdp-rejected",
+      "ordinal": 0,
+      "method": "Page.captureScreenshot",
+      "elapsed": 18014,
+      "kind": "closed"
+    },
+    {
+      "ms": 18540,
+      "phase": "result",
+      "completed": 170,
+      "readFailures": 1,
+      "operationFailures": 2,
+      "originalPageClosed": true,
+      "pageLaunches": 2,
+      "sessionCount": 2
+    },
+    {
+      "ms": 18544,
+      "phase": "page-close",
+      "ordinal": 1
+    }
+  ],
+  "mechanism": [
+    "Page.getLayoutMetrics completes; Page.captureScreenshot alone remains pending through repeated successful navigation and successful renderer probes.",
+    "onSurface retains the pending screenshot promise, so later viewport work cannot leave that surface queue; Tab keeps its single-read flag until execute settles.",
+    "sessions.execute expires the existing18s deadline and unconditionally invokes full browser recovery for this read, closing a healthy original page.",
+    "The current shared CDP session also owns touch events and the live screencast. Resetting that shared session would affect unrelated working input/media."
+  ],
+  "proposalStatus": "Design recommendation only; no production edit or post-fix proof.",
+  "recommendedScope": [
+    "A capture-specific CDP lifetime that is cancelled/disposed when real main-document navigation invalidates its read, without replaying navigation/input.",
+    "Return the established recovering result for an interrupted read and release only its own surface lifetime; next frame reattaches and verifies viewport metrics.",
+    "Preserve current8s watchdog/18s operation deadlines and actual hung-renderer recovery; do not serialize navigation/input behind captures.",
+    "Handle interruption during CDP attachment and metric awaits, guard late cleanup against clearing a new lifetime, and avoid unbounded cleanup awaits.",
+    "Retain genuine navigation, input/media, scaled-capture/AutoFit, interrupted-read, and frozen-renderer controls before integration."
+  ],
+  "limits": [
+    "The actual Windows CI artifact establishes page closure at network-smoke navigation; it does not contain this CDP-level trace. The local exact-source trace establishes the concrete independent bug."
+  ]
+}

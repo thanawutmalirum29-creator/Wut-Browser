@@ -1,0 +1,116 @@
+{
+  "scope": "Read-only real Chromium history/concurrent Host reads on exact8620. Linux local diagnostic, not Windows qualification.",
+  "events": [
+    {
+      "ms": 224,
+      "phase": "goto-ok",
+      "ordinal": 0,
+      "elapsed": 18
+    },
+    {
+      "ms": 424,
+      "phase": "goto-ok",
+      "ordinal": 1,
+      "elapsed": 10
+    },
+    {
+      "ms": 443,
+      "phase": "cdp-start",
+      "ordinal": 0,
+      "method": "Page.getLayoutMetrics"
+    },
+    {
+      "ms": 445,
+      "phase": "cdp-finished",
+      "ordinal": 0,
+      "method": "Page.getLayoutMetrics",
+      "elapsed": 2
+    },
+    {
+      "ms": 445,
+      "phase": "cdp-start",
+      "ordinal": 0,
+      "method": "Page.captureScreenshot"
+    },
+    {
+      "ms": 450,
+      "phase": "goto-ok",
+      "ordinal": 0,
+      "elapsed": 7
+    },
+    {
+      "ms": 473,
+      "phase": "goBack-ok",
+      "ordinal": 0,
+      "elapsed": 8
+    },
+    {
+      "ms": 501,
+      "phase": "goForward-ok",
+      "ordinal": 0,
+      "elapsed": 10
+    },
+    {
+      "ms": 529,
+      "phase": "reload-ok",
+      "ordinal": 0,
+      "elapsed": 11
+    },
+    {
+      "ms": 10043,
+      "phase": "waitForFunction-ok",
+      "ordinal": 0,
+      "elapsed": 33
+    },
+    {
+      "ms": 10045,
+      "phase": "waitForFunction-ok",
+      "ordinal": 1,
+      "elapsed": 33
+    },
+    {
+      "ms": 18450,
+      "phase": "frame-rejected",
+      "ordinal": 0,
+      "kind": "unresponsive"
+    },
+    {
+      "ms": 18455,
+      "phase": "result",
+      "completed": 1,
+      "readFailures": 1,
+      "operationFailures": 0,
+      "originalPageClosed": false,
+      "pageLaunches": 2,
+      "sessionCount": 2
+    },
+    {
+      "ms": 18461,
+      "phase": "page-close",
+      "ordinal": 0
+    },
+    {
+      "ms": 18463,
+      "phase": "cdp-rejected",
+      "ordinal": 0,
+      "method": "Page.captureScreenshot",
+      "elapsed": 18018,
+      "kind": "closed"
+    },
+    {
+      "ms": 18467,
+      "phase": "page-close",
+      "ordinal": 1
+    },
+    {
+      "ms": 18470,
+      "phase": "context-close",
+      "ordinal": 0
+    },
+    {
+      "ms": 18471,
+      "phase": "context-close",
+      "ordinal": 1
+    }
+  ]
+}

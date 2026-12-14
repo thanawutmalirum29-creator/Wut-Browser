@@ -1,0 +1,79 @@
+{
+  "manifest": {
+    "attempt": 1,
+    "buildType": "debug",
+    "fixture": {
+      "caSha256": {
+        "trusted": "9ac70f39a041e0758bdda3f3f4ccb09b36152f3c78a05942f466104e687ccef9",
+        "untrusted": "877dd145594c6676fc24810e27875ffe3d24ecfbeaaf7ce8584fd0540d9c8e9d"
+      },
+      "privateCaKeysRetained": false,
+      "reuseRequiresRemainingSeconds": 3600,
+      "scope": "Disposable test PKI; trust limited to localhost/127.0.0.1 in opted-in debug only",
+      "validityDays": 2
+    },
+    "repository": "thanawutmalirum29-creator/Wut-Browser",
+    "run": 49366700829,
+    "signer": "ffe38c752192525d76d115e36b99b6f03c00a1b88f97c9d4e878556782d47e5e",
+    "source": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+    "tools": "36.0.0",
+    "tree": "8d924b5507a4cb36861de7840aad7fd6e129c813",
+    "variants": {
+      "fixture": {
+        "code": 12,
+        "fixtures": true,
+        "sha256": {
+          "app-debug-androidTest.apk": "8edc025f1fd5f8e87f4639521d9951de85b6d362390b970454643d53d8d10e8b",
+          "app-debug.apk": "4eb9ee1edb20361c1663d81fbd3bfc189fbf7dfc81684bd66d5b78857926948f",
+          "output-metadata.json": "5be28a0d08297fc98dd48ddf17ec01933f9ea253de36c5c7b537059ea3be23a5"
+        },
+        "source": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+        "version": "0.2.1"
+      },
+      "fixture-next": {
+        "code": 13,
+        "fixtures": true,
+        "sha256": {
+          "app-debug.apk": "23de3b7a84f1db10b46ead54706a2bc3f7e96f6d3a72641b31d8a1e3e0dd7e77",
+          "output-metadata.json": "ef28047a38db8363b373dfc70dfab19a9fe9b5d771bb5c4c0f97ac689868f1a8"
+        },
+        "source": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+        "version": "0.2.1"
+      },
+      "plain": {
+        "code": 12,
+        "fixtures": false,
+        "sha256": {
+          "app-debug-androidTest.apk": "3a10c8e934cdc631dcfb5a695509fa0a171b386b4e58eb49e816d7083783a2dd",
+          "app-debug.apk": "0e1992a40d21302ab21d10985b778a08047bf669dcbf2153e5246b17d94d11e9",
+          "output-metadata.json": "5be28a0d08297fc98dd48ddf17ec01933f9ea253de36c5c7b537059ea3be23a5"
+        },
+        "source": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+        "version": "0.2.1"
+      },
+      "plain-next": {
+        "code": 13,
+        "fixtures": false,
+        "sha256": {
+          "app-debug.apk": "ac5ba927a2002e7344caac0e3fb06ae2e5e8e10cf469f5cea6854f5c162b7b6d",
+          "output-metadata.json": "ef28047a38db8363b373dfc70dfab19a9fe9b5d771bb5c4c0f97ac689868f1a8"
+        },
+        "source": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+        "version": "0.2.1"
+      },
+      "published": {
+        "code": 11,
+        "fixtures": false,
+        "sha256": {
+          "app-debug-androidTest.apk": "6a6e68c0f09fd64b5cbb3d9a25f2fe8f5d307a7f9cfe658cef0091f5ef65c42e",
+          "app-debug.apk": "50b3793501cba37e5e9238e426a60534448b20b4dd2f5f7ce4ffcec361750c84",
+          "output-metadata.json": "163ac6216c712352455b464214afa0bf8e5b4765ee4f3faf6468d2a4ddf394c1"
+        },
+        "source": "fb8f8933b8445ac08cd86afd3d55b5c1fe8c37fd",
+        "version": "0.2.0"
+      }
+    }
+  },
+  "digest": "sha256:3bc4496fd5776b81546b0f4966abb53ff2d6724183706ea61338e3dae038824c",
+  "artifactId": 16797297305
+}
