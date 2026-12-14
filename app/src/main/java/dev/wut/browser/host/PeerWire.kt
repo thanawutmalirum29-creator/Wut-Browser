@@ -9,6 +9,7 @@ import java.net.Socket
 import java.security.SecureRandom
 import java.util.Base64
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.TimeUnit
 import javax.crypto.Cipher
 import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
@@ -19,6 +20,9 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import okio.ByteString.Companion.decodeHex
 import okio.ByteString.Companion.encodeUtf8
 import okio.ByteString.Companion.toByteString
+import okio.buffer
+import okio.sink
+import okio.source
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -113,6 +117,25 @@ internal object PeerWire {
         stream.flush()
     }
 
+    /** One connected outbound exchange; authentication remains bound to the caller's packet. */
+    fun exchange(socket: Socket, packet: ByteArray, info: Boolean): ByteArray {
+        val timeoutMillis = if (info) 3500 else 18000
+        socket.soTimeout = timeoutMillis
+        val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMillis.toLong())
+        // Okio's existing socket watchdog closes blocked native I/O. A progressing
+        // response cannot renew this deadline; request writes share the same budget.
+        val output = socket.sink().buffer()
+        output.timeout().deadlineNanoTime(deadline)
+        output.writeInt(packet.size).write(packet).flush()
+        val input = socket.source().buffer()
+        input.timeout().deadlineNanoTime(deadline)
+        val size = input.readInt()
+        require(size in 28..RESPONSE)
+        return input.readByteArray(size.toLong()).also {
+            input.timeout().throwIfReached()
+        }
+    }
+
     /** Only the installed application chooses the relay. Invitation URLs are never followed. */
     fun call(row: JSONObject, body: JSONObject, relay: String?): JSONObject {
         val id = row.getString("id")
@@ -125,9 +148,8 @@ internal object PeerWire {
             runCatching {
                 Socket().use { socket ->
                     socket.connect(InetSocketAddress(address(ip), PORT), 1400)
-                    socket.soTimeout = if (body.optString("op") == "info") 3500 else 18000
-                    send(socket, packet)
-                    open(id, token, receive(socket, RESPONSE), packet).also { preferred[id] = ip }
+                    open(id, token, exchange(socket, packet, body.optString("op") == "info"), packet)
+                        .also { preferred[id] = ip }
                 }
             }.getOrNull()
         } ?: run {

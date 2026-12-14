@@ -226,14 +226,26 @@ export async function call(row, body, relay) {
   for (const ip of row.addresses) {
     const socket = connect({ host: ip, port })
     const timer = setTimeout(() => socket.destroy(), 1500)
+    let responseTimer, responseDeadline = 0
     socket.once('connect', () => {
       clearTimeout(timer)
-      socket.setTimeout(body.op === 'info' ? 3500 : 20000, () => socket.destroy())
+      const timeout = body.op === 'info' ? 3500 : 20000
+      // Activity can prolong an idle timeout. Bound writing and the complete
+      // reply separately, once per endpoint, without renewing on partial data.
+      responseDeadline = performance.now() + timeout
+      responseTimer = setTimeout(() => socket.destroy(), timeout)
+      socket.setTimeout(timeout, () => socket.destroy())
       socket.write(frame(packet))
     })
-    try { reply = open(row, await receive(socket, maxResponse), packet); break }
+    try {
+      const bytes = await receive(socket, maxResponse)
+      // A delayed timer must not admit a reply after its response budget.
+      check(performance.now() <= responseDeadline)
+      reply = open(row, bytes, packet)
+      break
+    }
     catch { /* Try the next address using the identical single-use packet. */ }
-    finally { clearTimeout(timer); socket.destroy() }
+    finally { clearTimeout(timer); clearTimeout(responseTimer); socket.destroy() }
   }
   if (!reply && row.relay && relay && /^https:\/\/[a-z0-9.-]+$/.test(relay)) {
     const response = await fetch(relay + '/route/' + row.id, {

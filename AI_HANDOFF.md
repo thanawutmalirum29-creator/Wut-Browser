@@ -1,5 +1,30 @@
 # Wut Browser · สถานะการรับช่วงงานอัตโนมัติ
 
+## Checkpoint งานขนาน · 15 ธันวาคม 2569 เวลา 01:20 น. ไทย
+
+Candidate สำหรับ Preview ใน PR #31 ยังคงเป็น `34632d163cc667b603d08205411579e9e3a92f0e` การแก้ชุดถัดไปอยู่บน `work/transport-capability-followup` โดยเริ่มจาก checkpoint เอกสาร `4d6581bbf0449cf35f101f438b6a2b959983bfef` ไม่ใช่ source ที่ใช้รับรอง Preview รอบนี้ ห้ามนำผลของทั้งสองต้นไม้ไฟล์มาปะปนกัน Main ต้องคงที่ผ่านกระบวนการเผยแพร่เดิม
+
+### หลักฐานเพิ่มของ candidate 34632d1
+
+- API 35 job `151886171740` สำเร็จ; original artifact `16792328631` ขนาด 11,654,678 bytes ผ่าน GitHub SHA-256 และ ZIP CRC ตัวตรวจ `validate_api35_regression` กับ raw runner/XML และ APK bundle binding ผ่าน **38 วิธี = 36 ผ่าน, 0 ล้มเหลว, 2 ข้ามเนื่องจากไม่รองรับ native profile operation** บน WebView 124.0.6367.219
+- บั๊ก localization เดิมยืนยันว่าแก้บน API 35 จริง: ปัด 5 ครั้งทั้งหมดจบด้วย actual movement/settlement 965–2612 ms, ขอบเขตแผงคงเดิม, document/WebView และ locale ถูกเก็บ/คืนถูกต้อง Root รับการตรวจอิสระของสองเอเจนต์ต่อภาพและ XML ที่มี Port/พอร์ต แยกเป็น TextView ชัดเจน ไม่มีการขยาย selector หรือตัด assertion
+- API 37 primary shards ทั้ง 5 ชุดมี 64 วิธีไม่ซ้ำ = 56 ผ่าน + 8 deliberate skips ถูกต้องตาม source ตัวตรวจ gaming/adaptive และ raw method inventory ผ่าน ทั้ง 3 upgrade lanes ผ่าน phase methods 3/3 ต่อชุด: profile 12 → 13, same-source 12 → 13 และ published-source 11 → 12 ข้อมูล profile/storage/fresh-process/signer ผูกกับ shared inputs ถูกต้อง ทั้งหมดเป็น debug qualification ยังไม่แทน production-signed install-over
+- Windows/Linux original artifacts ผ่านการตรวจ source receipts, input pins, component fingerprints, raw 47-test inventories, native/vault/network records, installer launches และ package hashes ซ้ำโดยเอเจนต์อื่น Cloud Host original evidence ผ่าน validator เดิมด้วย
+- Canonical Android และ 8-stream 30/60-minute ของ candidate ใหม่ยังต้องตรวจผลสุดท้าย เก็บรอบ `31b286e` และรอบ `1e2e203` แยกไว้; รอบหลังจบสำเร็จแล้วแต่ไม่รับรอง source ใหม่
+
+### การแก้ต่อในสาขาแยก
+
+**Outbound WUT2 response lifetime:** พบ medium availability/resource-retention gap จาก idle-only TCP timeout เมื่อ peer ทยอยส่งข้อมูล ไม่มีหลักฐาน authentication bypass หรือการอ่านข้อมูลลับ Host intake และ HTTPS relay มี absolute bounds เดิมอยู่แล้ว จึงแก้เฉพาะ outbound TCP ในรอบนี้
+
+- Android commit ต้นฉบับ `4fd4a3ed0892c6c0615ac3259246109dfc3bf9fc` (รวมเป็น `9ec2800`): ใช้ Okio 3.6 SocketAsyncTimeout ที่มีอยู่แล้วและ deadline แบบ monotonic เดียว ครอบคลุม request write และ full framed response โดยคง connect 1400 ms, info 3500 ms, other 18000 ms ไว้ ไม่เปลี่ยน address validation, AEAD, inbound handler หรือ packet ที่ส่งระหว่าง fallback
+- Android baseline ที่แยก helper โดยไม่เปลี่ยนพฤติกรรมล้มจริงที่ 5.749 s ด้วย TimeoutException; หลังแก้ real-loopback regression 4/4 ผ่าน รวม authenticated fragmentation/request binding, partial-header/body drip, invalid length และ blocked native write ที่ยังไม่ได้เริ่มอ่าน response Socket ถูกปิดจริง ผู้ตรวจอิสระอ่านโค้ด, raw XML และ bytecode ของ Okio แล้วอนุมัติ
+- Desktop commit ต้นฉบับ `21b9cbf65145cc932cf1014447de3a1892583889` (รวมเป็น `532a37b`): คง connect 1500 ms และ info 3500 / other 20000 ms เพิ่ม response deadline และ monotonic late-completion guard พร้อมล้าง timers/socket ทุกกรณี คง packet เดียวตลอด fallback ไม่มีการสร้าง input ใหม่
+- Desktop exact-harness baseline 2 ผ่าน / 3 ล้มเหลว; หลังแก้รวม peer/transport/recovery **14/14 ผ่าน ไม่มี skip** มี real TCP 20-second command case ซึ่ง Host ทำ key command ครั้งเดียว และ fallback ใช้ packet bytes เดิม ถูกปฏิเสธ replay ตามเดิม Root และเอเจนต์ที่ไม่ได้เขียนตรวจแล้ว
+- ขอบเขตทั้งสองแพลตฟอร์มเป็น **ต่อ endpoint** การลองหลาย addresses รวม relay ยังอาจเกินเวลา UI 24 วินาที จึงไม่อ้างว่าเพิ่ม global cancellation/deadline ให้ทั้ง operation แล้ว
+- Receiver capability UI: เอเจนต์พบ dropdown 1080p ที่ยังเลือกได้บน Android Host ซึ่งประกาศ maxSnapshot 720 และ legacy fast-snapshot choices ที่ไม่ตรงความสามารถ อยู่ระหว่างแก้ใน worktree แยก โดยรักษา requested preference, แสดง effective target ให้ตรง, ไม่ส่ง quality/navigation/input เพื่อเปลี่ยน snapshot target และไม่เปลี่ยน viewport/session
+
+หลักฐาน follow-up อยู่ใน `android-evidence/peer-deadline/`, `evidence/tcp-lifetime-assessment/`, `evidence/desktop-peer-deadline/` และ `evidence/receiver-capabilities/` แยกจาก CI candidate เดิม ต้นฉบับ failure/setup logs ยังอยู่ตามจริง เมื่อรวม code ต่อครบแล้วต้องตรวจ CI/version/release scope ของสาขาใหม่ตามขั้นตอน ห้ามเผยแพร่จากผล local เพียงอย่างเดียว
+
 ## Checkpoint ระหว่าง qualification · 15 ธันวาคม 2569 เวลา 01:06 น. ไทย
 
 งานยังดำเนินต่อภายใต้ Master Task เดิม ไม่ได้หยุดหรือรอคำสั่งใหม่ เอกสาร checkpoint นี้อยู่บน `work/handoff-20261215` เพื่อเก็บผลล่าสุดโดยไม่เปลี่ยนต้นไม้ไฟล์ของ candidate ที่กำลังทดสอบต่อเนื่อง เมื่อเผยแพร่เสร็จจึงรวมบันทึกส่งต่อเข้ากับ main ตามขั้นตอนปกติ ห้ามใช้ branch เอกสารนี้แทน source ที่ผ่าน qualification
