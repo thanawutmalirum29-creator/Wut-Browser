@@ -19,12 +19,131 @@ function localRuntimeAsset(pathname) {
   return pathname.startsWith(localRuntimePrefix) && /^[a-f0-9]{24}\/(?:runtime-library|runtime-coordinator|wasi-packages|wasi-preview1)\/(?:[a-z0-9-]+\/)*[a-z0-9.-]+\.(?:mjs|css|json)$/.test(pathname.slice(localRuntimePrefix.length));
 }
 
+// The signed/reviewed worker pins both build manifests. Channel switching
+// replaces just one selection record, after every staged response is checked.
+const stable = SHELL.channels?.stable;
+const stableKeys = new Set(stable?.assets.map(a => new URL(a.path, appEntry).href));
+const stableCache = stable && 'wut-web-rollback:' + SHELL.base + ':' + stable.build;
+const preferences = 'wut-web-choice:' + SHELL.base;
+const preference = new URL('channel-v1',appEntry).href;
+let selection, changing = false;
+function selected() {
+  if (!stable) return Promise.resolve(false);
+  return selection ??= caches.match(preference,{cacheName:preferences})
+    .then(async row => !!row && await row.text() === 'stable');
+}
+async function digest(buffer) {
+  return new Uint8Array(await crypto.subtle.digest('SHA-256',buffer));
+}
+async function verified(bytes, integrity) {
+  return 'sha256-' + btoa(String.fromCharCode(...await digest(bytes))) === integrity;
+}
+async function intact(cache, assets) {
+  for (const {path,integrity} of assets) {
+    const found = await caches.match(new URL(path,appEntry).href,{cacheName:cache});
+    if (!found?.ok || !await verified(await found.arrayBuffer(),integrity)) return false;
+  }
+  return true;
+}
+async function installStable() {
+  if (await intact(stableCache,stable.assets)) return;
+  const bundle = await fetch(new URL(stable.path,appEntry),{cache:'no-store',credentials:'omit',redirect:'error'});
+  if (!bundle.ok) throw Error('download');
+  const bytes = await bundle.arrayBuffer();
+  if (Array.from(await digest(bytes),n=>n.toString(16).padStart(2,'0')).join('') !== stable.sha256) throw Error('digest');
+  const payload = JSON.parse(new TextDecoder().decode(bytes));
+  const cache = await caches.open(stableCache);
+  const types = {js:'text/javascript',mjs:'text/javascript',css:'text/css',wasm:'application/wasm',
+    webmanifest:'application/manifest+json',json:'application/json',png:'image/png',svg:'image/svg+xml',woff2:'font/woff2'};
+  for (const {path,integrity} of stable.assets) {
+    const url = new URL(path,appEntry);
+    if (url.origin !== self.location.origin || url.pathname !== path || !payload[path]) throw Error('scope');
+    const data = Uint8Array.from(atob(payload[path]), v=>v.charCodeAt(0));
+    if (!await verified(data,integrity)) throw Error('integrity');
+    const mime = path.endsWith('/') ? 'text/html; charset=utf-8' : types[path.split('.').pop()];
+    if (!mime) throw Error('unsupported');
+    // Apply the host deployment's reviewed CSP, including the more restrictive
+    // policy for the network worker. Never accept headers from a download.
+    const source = await caches.match(path.endsWith('/direct-worker.js') ? url.href : appEntry,{cacheName:CACHE});
+    if (!source) throw Error('policy');
+    const headers = new Headers({'Content-Type':mime,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
+    for (const name of ['Content-Security-Policy','X-Frame-Options','Referrer-Policy','Permissions-Policy']) {
+      if (source.headers.has(name)) headers.set(name,source.headers.get(name));
+    }
+    await cache.put(url.href,new Response(data,{headers}));
+  }
+  if (!await intact(stableCache,stable.assets)) throw Error('storage');
+}
+async function compatible() {
+  if (!stable || stable.schema !== SHELL.channels.schema || stable.schema !== 1 || !indexedDB.databases) return false;
+  for (const {name,version} of await indexedDB.databases()) {
+    const launcher = name === 'wut-web-launcher' || name?.startsWith('wut-web-launcher:profile:');
+    const files = name === 'wut-web-local-files';
+    if (!launcher && !files && name !== 'wut.direct.v1') continue;
+    if (version !== 1) return false;
+    const valid = await new Promise(resolve=>{
+      const request = indexedDB.open(name);
+      request.onupgradeneeded = () => request.transaction.abort();
+      request.onblocked = request.onerror = () => resolve(false);
+      request.onsuccess = () => {
+        const db = request.result;
+        const tables = launcher ? ['records'] : files ? ['blobs','bytes','files','games','meta'] : ['hosts'];
+        try {
+          if (db.version !== 1 || Array.from(db.objectStoreNames).sort().join() !== tables.join()) return resolve(false);
+          // The worker never reads keys, grants or game file bytes.
+          if (!launcher && !files) return resolve(true);
+          const tx = db.transaction(launcher ? ['records'] : ['meta','games','files','blobs'],'readonly');
+          tx.oncomplete = () => resolve(true);
+          tx.onabort = tx.onerror = () => resolve(false);
+          for (const table of tx.objectStoreNames) {
+            const read = tx.objectStore(table).openCursor();
+            read.onsuccess = () => {
+              if (!read.result) return;
+              if (read.result.value.schema !== 1) tx.abort();
+              else read.result.continue();
+            };
+          }
+        } catch { resolve(false); } finally { db.close(); }
+      };
+    });
+    if (!valid) return false;
+  }
+  return true;
+}
+async function choose(client,data) {
+  const current = await selected();
+  if (data.type === 'WUT_CHANNELS') return {
+    active:current ? 'stable' : 'preview', stable:stable?.version, preview:SHELL.channels.version, build:SHELL.build
+  };
+  if (changing || data.build !== SHELL.build || !stable ||
+      !['stable','preview'].includes(data.channel) || (data.channel === 'stable') === current) return {error:'changed'};
+  changing = true;
+  try {
+    const alone = async () => {
+      const windows = await self.clients.matchAll({type:'window',includeUncontrolled:true});
+      return windows.length === 1 && windows[0].id === client.id && !self.registration.waiting;
+    };
+    if (!await alone()) return {error:'busy'};
+    if (!await compatible()) return {error:'schema'};
+    if (current) {
+      if (!await intact(CACHE,SHELL.assets)) return {error:'integrity'};
+    } else await installStable();
+    if (!await alone()) return {error:'busy'};
+    if (!await compatible()) return {error:'schema'};
+    const meta = await caches.open(preferences);
+    await meta.put(preference,new Response(data.channel));
+    selection = Promise.resolve(!current);
+    return {ok:true};
+  } finally { changing = false; }
+}
+
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
     await cache.addAll(SHELL.assets.map(asset => new Request(new URL(asset.path, self.location.origin), {
       cache: 'reload', credentials: 'same-origin', redirect: 'error', integrity: asset.integrity,
     })));
+    if (await selected()) await installStable();
   })());
   // Updates stay waiting. Activation is requested only by the launcher's explicit UI action.
 });
@@ -38,7 +157,8 @@ self.addEventListener('activate', event => {
   })());
 });
 async function ready() {
-  const found = await Promise.all([...urls].map(url => caches.match(url, { cacheName: CACHE })));
+  const past = await selected();
+  const found = await Promise.all([...(past ? stableKeys : urls)].map(url => caches.match(url, { cacheName: past ? stableCache : CACHE })));
   return found.every(Boolean);
 }
 self.addEventListener('message', event => {
@@ -46,7 +166,9 @@ self.addEventListener('message', event => {
   if (!client || client.type !== 'window') return;
   const url = new URL(client.url);
   if (url.origin !== self.location.origin || ![SHELL.base, SHELL.base + 'index.html'].includes(url.pathname)) return;
-  if (event.data?.type === 'WUT_SHELL_STATUS') {
+  if (SHELL.channels && ['WUT_CHANNELS','WUT_CHOOSE_CHANNEL'].includes(event.data?.type) && event.ports[0]) {
+    event.waitUntil(choose(client,event.data).catch(()=>({error:'integrity'})).then(reply=>event.ports[0].postMessage(reply)));
+  } else if (event.data?.type === 'WUT_SHELL_STATUS') {
     event.waitUntil(ready().then(value => event.ports[0]?.postMessage({ type: 'WUT_SHELL_STATUS', ready: value, build: SHELL.build })));
   } else if (event.data?.type === 'WUT_ACTIVATE_UPDATE') {
     event.waitUntil(self.skipWaiting());
@@ -80,7 +202,14 @@ self.addEventListener('fetch', event => {
     else if ([SHELL.base + 'runtime/', SHELL.base + 'runtime', SHELL.base + 'runtime/index.html'].includes(url.pathname)) key = runtimeEntry;
     else { key = localRuntimeEntry(url.pathname); if (!key) return; }
   } else if (url.search) return;
-  if (urls.has(key)) {
+  if (stable && (urls.has(key) || stableKeys.has(key))) {
+    event.respondWith((async()=>{
+      const past = await selected();
+      if (!(past ? stableKeys : urls).has(key)) return Response.error();
+      // Missing immutable files must not silently mix builds.
+      return await caches.match(key,{cacheName:past ? stableCache : CACHE}) || Response.error();
+    })());
+  } else if (urls.has(key)) {
     event.respondWith(caches.match(key, { cacheName: CACHE }).then(response => response || fetch(request)));
   } else if ((url.pathname.startsWith(SHELL.base + 'assets/') && /-[A-Za-z0-9_-]{6,}\.(?:js|css|woff2?|svg|png|webp)$/.test(url.pathname)) || localRuntimeAsset(url.pathname) || (request.mode === 'navigate' && localRuntimeEntry(url.pathname))) {
     // Versioned files are served only when an earlier owned manifest names the exact URL.
