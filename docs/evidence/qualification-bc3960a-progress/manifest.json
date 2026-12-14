@@ -1,0 +1,408 @@
+{
+  "schema": 1,
+  "createdUTC": "2026-12-14T21:28:44.942216+00:00",
+  "candidateHead": "bc3960a2084a55c8ece19bce98538d1b87dd790c",
+  "testedSource": "5d59d7d09358bd045e29fcc65f8afcc21edab477",
+  "tree": "cabb257a0b6f954508b7eedae4782f38c24413ca",
+  "profileUpgradeOriginal": {
+    "file": "profile-upgrade-original.zip",
+    "artifact": 16812140578,
+    "bytes": 1860944,
+    "digest": "sha256:19a7aeeb7b0d84cb9bf74c9b5d8c2674e7a3a3208359b88963fb493d32284f06",
+    "members": [
+      {
+        "path": "evidence/build-inputs.json",
+        "bytes": 3224,
+        "sha256": "3550145e5239eaa7346a677c5944de7da936968b4774aa2b8fd02329d3844c54"
+      },
+      {
+        "path": "evidence/device-fingerprint.txt",
+        "bytes": 85,
+        "sha256": "c48dc581bd2abfaa3f122516d4d554c23b64a2ae633ecdde68fc16be6b7b7afd"
+      },
+      {
+        "path": "evidence/cpu-after.txt",
+        "bytes": 8581,
+        "sha256": "fed688a8c75d0434c9ab188fc2ab10e07d7fed4c3f22625349e69740a042b7ef"
+      },
+      {
+        "path": "evidence/device-memory-before.txt",
+        "bytes": 23090,
+        "sha256": "78fc8e3973e522b89f568d8dcbd037d90163e1e12f4fffcb904b6520458e23f9"
+      },
+      {
+        "path": "evidence/device-run.json",
+        "bytes": 656,
+        "sha256": "b6258b15c38583e690a07eece4e239e2ab045ca49188b79c5763ea22af0f2be4"
+      },
+      {
+        "path": "evidence/emulator-image-package.xml",
+        "bytes": 19307,
+        "sha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1"
+      },
+      {
+        "path": "evidence/emulator-version.txt",
+        "bytes": 185,
+        "sha256": "3ff97565dc43f47ef8751d5e1f25224e7f12a6283ebd43cd574071a26064e6e1"
+      },
+      {
+        "path": "evidence/logcat.txt",
+        "bytes": 7175121,
+        "sha256": "61ad46419e98af52de604ec625ad2493bbd476723453b2ef77e7ac04d1c93043"
+      },
+      {
+        "path": "evidence/profile-upgrade/baseline-output-metadata.json",
+        "bytes": 400,
+        "sha256": "5be28a0d08297fc98dd48ddf17ec01933f9ea253de36c5c7b537059ea3be23a5"
+      },
+      {
+        "path": "evidence/profile-upgrade/baseline-packaging.json",
+        "bytes": 249,
+        "sha256": "ee7fa4b0ff8af245b9f2a995e34a44549ece8946b7e2bba5599b3c1af45472c5"
+      },
+      {
+        "path": "evidence/profile-upgrade/before-install-launch.txt",
+        "bytes": 164,
+        "sha256": "547a5fe8ea8f3e022d2d5ecb1cb335d1e5be5e7ccf8da81c9d3c50e39815d620"
+      },
+      {
+        "path": "evidence/profile-upgrade/before-install-process-stop.json",
+        "bytes": 227,
+        "sha256": "dbf5f2cf32eaa36fa7094984729ad8cae968d0eaf66a1d9fe20e3c5e3eedf06e"
+      },
+      {
+        "path": "evidence/profile-upgrade/before-install-processes-before.txt",
+        "bytes": 425625,
+        "sha256": "8adce1001738c94cc7bb437b08b366fbce11b8da7255747863f618d7015167c5"
+      },
+      {
+        "path": "evidence/profile-upgrade/before-preflight-process-stop.json",
+        "bytes": 227,
+        "sha256": "03b0ed5e5e852e9fa00c3a6b3edafbc760234e871579ee8105df0268bc812e0d"
+      },
+      {
+        "path": "evidence/profile-upgrade/before-preflight-launch.txt",
+        "bytes": 164,
+        "sha256": "38706224a22d0d5a0eb10b6ebafacb30c01f80e62c0af1a7836d20079a027f20"
+      },
+      {
+        "path": "evidence/profile-upgrade/before-preflight-processes-before.txt",
+        "bytes": 427111,
+        "sha256": "3560397de9ee95032bc603a9ee831626261d3f78c9aa49c772a6cc237c144270"
+      },
+      {
+        "path": "evidence/profile-upgrade/candidate-output-metadata.json",
+        "bytes": 400,
+        "sha256": "ef28047a38db8363b373dfc70dfab19a9fe9b5d771bb5c4c0f97ac689868f1a8"
+      },
+      {
+        "path": "evidence/profile-upgrade/candidate-packaging.json",
+        "bytes": 209,
+        "sha256": "de297642e4b1ce18e076eb739c73cfc32be17657f0d3ee5b29e9e8a7154874cc"
+      },
+      {
+        "path": "evidence/profile-upgrade/checkpoint-copy-error.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "evidence/profile-upgrade/checkpoint.json",
+        "bytes": 26083,
+        "sha256": "7784c352a162d6a58de3549e68d27ba9b4e32b2823013152791d3477e54cef4c"
+      },
+      {
+        "path": "evidence/profile-upgrade/conditions.json",
+        "bytes": 821,
+        "sha256": "e614f82a3fd3ff8010d6b54e679c399d9b8f8c976deee503534e301122db9bc5"
+      },
+      {
+        "path": "evidence/profile-upgrade/install-code12.txt",
+        "bytes": 36,
+        "sha256": "781a31c82430c97897af612ece5e0ca2205e301cb5ff121ce2660541ea5182c7"
+      },
+      {
+        "path": "evidence/profile-upgrade/install-r-code13.txt",
+        "bytes": 36,
+        "sha256": "781a31c82430c97897af612ece5e0ca2205e301cb5ff121ce2660541ea5182c7"
+      },
+      {
+        "path": "evidence/profile-upgrade/install-test.txt",
+        "bytes": 36,
+        "sha256": "781a31c82430c97897af612ece5e0ca2205e301cb5ff121ce2660541ea5182c7"
+      },
+      {
+        "path": "evidence/profile-upgrade/logcat-error.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "evidence/profile-upgrade/logcat.txt",
+        "bytes": 7165896,
+        "sha256": "ff640ceb61ef955afd96b45c7754592cdae8eb03f9f819bd31cedf5399b3e143"
+      },
+      {
+        "path": "evidence/profile-upgrade/package-code12.txt",
+        "bytes": 9980,
+        "sha256": "7ad2abe6690b380571e8dec7df25672a9f56af7d494f2c229c017554e849242f"
+      },
+      {
+        "path": "evidence/profile-upgrade/package-code13.txt",
+        "bytes": 9980,
+        "sha256": "aaf75df051883a0616c55ddeb73e56326af165f86d860a6c4432f50d40a94c57"
+      },
+      {
+        "path": "evidence/profile-upgrade/preflight-copy-error.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "evidence/profile-upgrade/preflight-junit.json",
+        "bytes": 114,
+        "sha256": "2afd211557d7df00612dc2470cded73cf35105d237dfa2c99b46a5fd48920aad"
+      },
+      {
+        "path": "evidence/profile-upgrade/preflight-junit.xml",
+        "bytes": 245,
+        "sha256": "91c0557a79f2e2320b351809f7d70b2805ea9f54413559027142818f9b0b10b3"
+      },
+      {
+        "path": "evidence/profile-upgrade/preflight-raw.txt",
+        "bytes": 763,
+        "sha256": "c9b4564c8fa5ad25a5b56066789b1e47d604d5fd29191cd79e0a950c71b0f039"
+      },
+      {
+        "path": "evidence/profile-upgrade/preflight.json",
+        "bytes": 14969,
+        "sha256": "f4f4778cf398640b075b4b01d4582da4336f0502d4aa76bd83541397951ca94e"
+      },
+      {
+        "path": "evidence/profile-upgrade/result.json",
+        "bytes": 1267,
+        "sha256": "adc34d0542c5d70f34a96b9a6f077f575f70049e15e7e9ea7387914ada1d44d7"
+      },
+      {
+        "path": "evidence/profile-upgrade/seed-copy-error.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "evidence/profile-upgrade/seed-junit.json",
+        "bytes": 114,
+        "sha256": "2afd211557d7df00612dc2470cded73cf35105d237dfa2c99b46a5fd48920aad"
+      },
+      {
+        "path": "evidence/profile-upgrade/seed-junit.xml",
+        "bytes": 230,
+        "sha256": "4382e5195197e056318fcff8fb6c8e4bda0f13e1ffad43b2eceb9597ce98fa1a"
+      },
+      {
+        "path": "evidence/profile-upgrade/seed-raw.txt",
+        "bytes": 732,
+        "sha256": "3ba25e3262485e302e1340a25613d1ded93d8791f95781b67fa3c1afdb1e9bf9"
+      },
+      {
+        "path": "evidence/profile-upgrade/seed.json",
+        "bytes": 27216,
+        "sha256": "b01d1663816b13df0bc58f814681a70bc1c0cc10c7e91a4021b2d20ba3e88f85"
+      },
+      {
+        "path": "evidence/profile-upgrade/source-before-seed.json",
+        "bytes": 21631,
+        "sha256": "050dffc5161c946e57e41b16d0151b8e8504cdb28a6c1a41f3957bd7fd2e5805"
+      },
+      {
+        "path": "evidence/profile-upgrade/source-before-update.json",
+        "bytes": 21631,
+        "sha256": "050dffc5161c946e57e41b16d0151b8e8504cdb28a6c1a41f3957bd7fd2e5805"
+      },
+      {
+        "path": "evidence/profile-upgrade/verify-copy-error.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "evidence/profile-upgrade/verify-junit.json",
+        "bytes": 114,
+        "sha256": "2afd211557d7df00612dc2470cded73cf35105d237dfa2c99b46a5fd48920aad"
+      },
+      {
+        "path": "evidence/profile-upgrade/verify-junit.xml",
+        "bytes": 244,
+        "sha256": "1d444efb347e41152882705327ac32bfaaaf81a256a6e544b9a5c8129a7c035d"
+      },
+      {
+        "path": "evidence/profile-upgrade/verify-raw.txt",
+        "bytes": 760,
+        "sha256": "9019b7d10fdd8a3cef7dec47fabb2af9c17bf6d6e24482c2d070183bb413af28"
+      },
+      {
+        "path": "evidence/profile-upgrade/verify.json",
+        "bytes": 14966,
+        "sha256": "ef3baf07121bb45834b2fbb9d36be7b4da286492c0ab1b305c028e45581e013f"
+      },
+      {
+        "path": "evidence/profile-upgrade/webview-provider.txt",
+        "bytes": 855,
+        "sha256": "a78c98b74e45c0d266ddacca8a3b7070f1c8890727c636fdab2f25bd0133b278"
+      },
+      {
+        "path": "evidence/resource-provenance/kernel-memory-after.txt",
+        "bytes": 1292,
+        "sha256": "8cb4532009907fd98fd85dff4b2b4b22fc35bbdeeb6e6ae21ce925f69fbb1b46"
+      },
+      {
+        "path": "evidence/resource-provenance/kernel-memory-before.txt",
+        "bytes": 1291,
+        "sha256": "0af116596964daaa680c10843ea7273e8bf104cd8169f0c60e6936d940874ba6"
+      },
+      {
+        "path": "evidence/resource-provenance/system-memory-after.txt",
+        "bytes": 31422,
+        "sha256": "63d10700257da7ea3559b8d8845ee0629b3f8c79521847bfd9fe2fd4247063a1"
+      },
+      {
+        "path": "evidence/resource-provenance/system-memory-before.txt",
+        "bytes": 118,
+        "sha256": "4e813989a263ce6f5800f2295fb642d039e7f206ed11e5c5f29e0b84d1fb7528"
+      },
+      {
+        "path": "evidence/resource-provenance/thermal-after.txt",
+        "bytes": 1004,
+        "sha256": "98daba3cb9ae651dd972246384204adf43bda326b87df8a9f7065dc75897d004"
+      },
+      {
+        "path": "evidence/resource-provenance/thermal-before.txt",
+        "bytes": 1004,
+        "sha256": "98daba3cb9ae651dd972246384204adf43bda326b87df8a9f7065dc75897d004"
+      },
+      {
+        "path": "evidence/webview-provider.txt",
+        "bytes": 855,
+        "sha256": "a78c98b74e45c0d266ddacca8a3b7070f1c8890727c636fdab2f25bd0133b278"
+      }
+    ]
+  },
+  "observations": {
+    "file": "observations-and-receipts.zip",
+    "bytes": 54890,
+    "sha256": "aceca90ceff27678d61c63734a274c0978e255dd30d7b75d9e8bf1bb2707f38a",
+    "members": [
+      {
+        "path": "legacy-snapshot/observation.json",
+        "bytes": 39729,
+        "sha256": "2237c55868aaf8ca72666edf74ca99994d2bad3d19c876922ad4f0292e290da2"
+      },
+      {
+        "path": "legacy-snapshot/probe.mjs",
+        "bytes": 9972,
+        "sha256": "f0a50805f6291dc917927779ed816150b4d1f9d3144b9f002c97970903664a9c"
+      },
+      {
+        "path": "legacy-snapshot/probe.log",
+        "bytes": 631,
+        "sha256": "0aa4ec4869a941a48441b8931503523b8a402cfb891ba7e56a074985f8a00264"
+      },
+      {
+        "path": "legacy-snapshot/verification.json",
+        "bytes": 1920,
+        "sha256": "814f774350b5201584223afc6111afe60d54a299532c46c5e1310e88f533462b"
+      },
+      {
+        "path": "legacy-snapshot/root-independent-verification.json",
+        "bytes": 1300,
+        "sha256": "d5b857ea25cea36c2ac8fd6b5138c25886383fcd2f9e42a3f782d7fb65c36c41"
+      },
+      {
+        "path": "current-android/source-binding.json",
+        "bytes": 617,
+        "sha256": "8e86d82526668114e8b154c02808a5d5f1bb0e2b22a54468c7827784c251e4cd"
+      },
+      {
+        "path": "current-android/root-primary-repeat/primary-shards-verification.json",
+        "bytes": 10859,
+        "sha256": "78ec61873f526549070d5dfb0f43c775cb475545a795ab764fb6202c87c3515d"
+      },
+      {
+        "path": "current-android/primary-skip-scope.json",
+        "bytes": 2034,
+        "sha256": "be58677597bdfbd6154dc7395011517e3f3eb6484f6c66ae9467bb52da4840c1"
+      },
+      {
+        "path": "current-android/root-profile-upgrade/profile-upgrade-early-verification.json",
+        "bytes": 68497,
+        "sha256": "edb753ff261fbe49a6926921aba80b191ed3e875ce38b0b4b1a5bd64ed34d102"
+      },
+      {
+        "path": "current-android/root-profile-upgrade/verification.log",
+        "bytes": 1123,
+        "sha256": "7a645374f4cb91586f207eed24f5843bae7e5405470a97e3fecb1f009d86193d"
+      },
+      {
+        "path": "current-android/root-profile-upgrade/jobs-latest.json",
+        "bytes": 100787,
+        "sha256": "7cebe94da602146d30a3f758e0e834b24e02d18d1d1f2da5d4786b21e6bfd6bd"
+      },
+      {
+        "path": "current-android/root-profile-upgrade/artifacts-latest.json",
+        "bytes": 15511,
+        "sha256": "278e298c310135a496a157e7b0249a34d9f5698a1f11c88db6edac3e8f929926"
+      },
+      {
+        "path": "current-android/root-localization-visual-review.json",
+        "bytes": 3291,
+        "sha256": "0f98f10278bbe346c47c90004c57b350bef2acc4f08aee4084abfa79ac84e08b"
+      },
+      {
+        "path": "current-android/root-adaptive-fullscreen-visual-review.json",
+        "bytes": 5434,
+        "sha256": "80efdadac689c5eadb8e78ff7752fdf682f0ca7a5bca97ce894a65ed3e13ad7a"
+      },
+      {
+        "path": "current-android/popup-independent-visual-review.json",
+        "bytes": 9805,
+        "sha256": "aa70c8b0ff7e06ea817ffd10cc3c0db7695ed104160939d168a9e6d9c986d2ea"
+      },
+      {
+        "path": "current-android/profile-localization-independent-visual-review.json",
+        "bytes": 23918,
+        "sha256": "7a26df501191ad7e21ca42ae544a797b45cafef1cf07c1ed50102ff02302eb75"
+      },
+      {
+        "path": "current-android/retirement-store-device-verification.json",
+        "bytes": 2195,
+        "sha256": "7ae37c583375c218a61425317c308c616c0827e1fcb9caf24c090d65347e81c7"
+      },
+      {
+        "path": "current-android/verify_profile_upgrade_ready.py",
+        "bytes": 5240,
+        "sha256": "cc5e78b275ad2c7d9f2a5cefe5a4c724148560475d7ca182a3258cdfe02aee82"
+      },
+      {
+        "path": "current-android/verify_primary_shards.py",
+        "bytes": 7190,
+        "sha256": "7f076bfdf9621f3fc4677476917fed252ebd32955b964ee4e2c1bae196d7a88c"
+      },
+      {
+        "path": "current-android/primary-visual-inventory.json",
+        "bytes": 2213,
+        "sha256": "17c89dbbf37b1b31e4e47fad4f49e2dc0762c4bf5ff3841565dbccf2ca257180"
+      },
+      {
+        "path": "historical-e7-cloud60/root-verification.json",
+        "bytes": 1640,
+        "sha256": "e5c9e9236087d7d034e49831bd5752c8f4d4c96ace4481adb7a0c619f25de102"
+      },
+      {
+        "path": "historical-e7-cloud60/cloud-original-completeness-final.json",
+        "bytes": 1829,
+        "sha256": "56d039000784b585f63460e78333f09c4c2acc26e4281a6b0841e037f67f2b95"
+      },
+      {
+        "path": "space-recovery-clean-worktrees.json",
+        "bytes": 11701,
+        "sha256": "0cf0ee2d521613dda693064d83fddf19e3cb5def6c968c60da96edeabfcc9bbe"
+      }
+    ]
+  },
+  "scope": "Partial candidate qualification and proven legacy Snapshot input-lifetime blocker; not an aggregate/release pass."
+}

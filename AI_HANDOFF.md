@@ -1,3 +1,26 @@
+## Native retirement upgrade passed; Snapshot input lease blocks merge · 15 December 2026 04:28 Asia/Bangkok
+
+รับช่วง MASTER TASK ต่อด้วย Root+3agentsจริง **ยังไม่ Merge/Release** ชุดหลักฐานแยกจาก frozencandidate: [qualification-bc3960a-progress](docs/evidence/qualification-bc3960a-progress/README.md)
+
+- PR31head `bc3960a2084a55c8ece19bce98538d1b87dd790c`, actualmerge `5d59d7d09358bd045e29fcc65f8afcc21edab477`, tree `cabb257a0b6f954508b7eedae4782f38c24413ca`; mainยังf38 ตามsnapshotล่าสุด ไม่มีauto-merge
+- จุดเสียold e7 nativeprofileกลับมาหลังprocessstop **repairedcandidateผ่านisolatedprofileupgradeจริงแล้ว**: originalartifact16812140578/SHA19a7aeeb7b0d84cb9bf74c9b5d8c2674e7a3a3208359b88963fb493d32284f06/54members, seed/preflight/verify3phasesผ่าน;Nativeabsence+appregistryabsence+transientoperationremoved+permanentExactIdRetainedตรงsameID/token,8profiles/5persistentstores/unknownnativeยังครบ เป็นsame-sourcecode12→13ไม่ใช่production-signed11→12
+- Primary5lanes66methods=58pass+8skip,0fail/incomplete;RootrepeatoriginalZIP/member/unchangedvalidatorsผ่าน แยกskip7upgradephase+1opt-inOfficialWolvesvilleexternal smokeซึ่งไม่ได้รัน ไม่เรียกทั้งหมดว่าphase-only
+- Rootเห็นlocalization4/adaptive3/systemtutorial2ภาพจริง,Webเห็นpopup5/profileUI8พร้อมXML/digest/source; gaming11/API35/canonicalvisualsยังต้องตรวจแยก ไม่มีนำภาพcandidateเก่ามารับรองใหม่
+- พบ**Preview merge blockerเพิ่มที่LegacyCloudSnapshot**: originalnativekeyค้าง125309msหลังฝั่งplayerปล่อยปุ่ม แต่มี121WebPframesผ่านและsessionคงเดิม 35HTTP503controlretriesเป็นsame-seq/samecommands;คืนcontrolแล้วkeyupครั้งเดียว~2619ms Rootตรวจ26sourcehashes/probe/rawtrusted events/sandbox/cleanupซ้ำแล้ว ไม่อ้างจากfakeHostbenchmark
+- Hostทำrepairbranch `work/legacy-input-lease-20261215` ในsparseworktreeWut-Browser-legacy-input-leaseจากbc: ownercloud/host.mjs,snapshot.mjs,server.mjs,assetsplayer.js,remote.js,scopedtests/protocoldocs; agreed15sserverlease+5sboundednegotiatedheartbeat,actualonControl capability inputLeaseMs15000,serialization/staleexpiry/cleanup ไม่มีอ้างรองรับจากชื่อlauncher ต้องnativeoutage+normalhold+ordering+cleanupและindependentreviewก่อนintegrate
+- PRbodyขึ้นactiveholdแล้ว: currentCIgreenอย่างเดียวไม่พอmerge จนrepairถัดไปผ่าน คงcurrentjobsวิ่งและต้นฉบับไว้ ไม่ยกเลิกAndroid/Cloud30/60หรือแก้predicateเพื่อให้ผ่าน
+- Historicale7Cloud60จบจริง3,600,265ms/121points/8streams/37sourceinputs,Root+Hostผ่านvalidator;oldrunยังfailureจากpreflightเดิม ไม่ใช้แทนbcendurance
+- Original45casebenchmark/42measured3setupfailedเก็บบน `eabff05ab61309a5669bde58fc8e7b9384101750` / work/transport-matrix-evidence-20261215 แล้วครบ47rawmembers+reviews ต่อมาWebพิสูจน์observerค้างที่inactiveaboutblankและทำdocument-firstguardในbranchแยก ยังไม่เปลี่ยนoriginalmatrix/predicate/deadline/product
+
+| Agentจริง | สถานะ / ขั้นต่อไป |
+| --- | --- |
+| Root | รวมหลักฐานถาวร/PRhold,independentprimary66+profileupgrade+originalCloud60+visual9;รอreviewleasepatch/benchmarkguardและรับremainingcandidateCI |
+| android_recovery | repairauthor,116JVM/build/66primary/nativeprofileupgradeผ่าน;ตรวจcanonical/API35/published-source/same-source originalsต่อและเก็บskipsตามจริง |
+| web_streaming | bcWeb/Runtimereuseและvisual13ผ่าน;แก้เฉพาะbenchmarkwarmupobserverในwork/transport-warmup-diagnostics-20261215,เก็บnegatives/focusedcasesแล้วรับindependentlease-review |
+| host_security_qa | nativeleasebaselineproof+Cloudshort/planner/old60ผ่าน;เขียนisolatedleasefixตามcontract,reviewgaming11และติดตามbc30/60 |
+
+ข้อจำกัดปล่อยรุ่นคงเดิม: freshsourceทุกgate, exact-mainCI/signing/install-overจริง/publicdownloadก่อนv0.2.1-preview(prereleaseไม่Latest);Stable0.2.0และProductionWeb0.3.5ไม่เปลี่ยน PhysicalAndroid/iPad/OSreboot/carrier/realgame/externalHost/Stable120minยังไม่รับรอง ไม่มีเพิ่มค่าบริการ/เผยSecrets/ลบhistoryหรือuserdata
+
 ## Transport matrix completed; repaired candidate in fresh CI · 15 December 2026 04:19 Asia/Bangkok
 
 ดำเนินงาน MASTER TASK ต่อด้วย Root + 3 Subagents จริงตามเพดาน 4 ตัว **ยังไม่ Merge main และยังไม่ Release** หลักฐานชุดนี้อยู่บน `work/transport-matrix-evidence-20261215` จาก frozen benchmark `2e888eaf790e4cf5f1718e22f1abe3fd8860897d` แยกจาก PR candidate เพื่อไม่เปลี่ยน source ที่กำลังตรวจรับ รายละเอียด/ต้นฉบับ/manifest: [transport-matrix-20261215](docs/evidence/transport-matrix-20261215/README.md)

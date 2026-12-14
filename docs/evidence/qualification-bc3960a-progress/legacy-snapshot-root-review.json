@@ -1,0 +1,17 @@
+{
+  "status": "root_independent_read_only_reproduction_audit_passed",
+  "createdUTC": "2026-12-14T21:24:58.782664+00:00",
+  "head": "bc3960a2084a55c8ece19bce98538d1b87dd790c",
+  "source": "5d59d7d09358bd045e29fcc65f8afcc21edab477",
+  "sourceInputsVerified": 26,
+  "rawSha256": "2237c55868aaf8ca72666edf74ca99994d2bad3d19c876922ad4f0292e290da2",
+  "trustedNativeHoldSampleCount": 25,
+  "heldDurationObservedMs": 125308.98681640625,
+  "frameResponsesDuringControlOutage": 121,
+  "sameSequence503Retries": 35,
+  "restoringPathReleasesOnce": true,
+  "sourceUnchangedAndCleanupVerified": true,
+  "review": "Read complete probe: original createHost/launchSnapshot/gameInput/player execute with read-only Host input listeners. Only owned control response handler returns503; frame handler delegates unchanged. UI keyup and held-map removal do not reach Host until same-sequence retry recovers. Sandbox enabled and both browser owners cleaned up.",
+  "finding": "A server-owned finite input lease is required to bound a native key hold during continuing control-only outage while frames keep the legacy snapshot session alive. A single transient lost request is already retried.",
+  "scope": "Owned local reproduction, not WAN/physical device. No production source or candidate changes in this diagnosis."
+}

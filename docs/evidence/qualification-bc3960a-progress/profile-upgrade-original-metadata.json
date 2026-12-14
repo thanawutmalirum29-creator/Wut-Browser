@@ -1,0 +1,20 @@
+{
+  "id": 16812140578,
+  "node_id": "MDg6QXJ0aWZhY3QxNjgxMjE0MDU3OA==",
+  "name": "shadow-profile-upgrade-1",
+  "size_in_bytes": 1860944,
+  "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16812140578",
+  "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16812140578/zip",
+  "expired": false,
+  "digest": "sha256:19a7aeeb7b0d84cb9bf74c9b5d8c2674e7a3a3208359b88963fb493d32284f06",
+  "created_at": "2026-12-14T21:23:22Z",
+  "updated_at": "2026-12-14T21:23:22Z",
+  "expires_at": "2027-01-13T21:23:21Z",
+  "workflow_run": {
+    "id": 49393004573,
+    "repository_id": 1493799673,
+    "head_repository_id": 1493799673,
+    "head_branch": "feature/smart-streaming-host",
+    "head_sha": "bc3960a2084a55c8ece19bce98538d1b87dd790c"
+  }
+}

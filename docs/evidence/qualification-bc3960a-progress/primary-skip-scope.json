@@ -1,0 +1,49 @@
+{
+  "run": 49393004573,
+  "source": "5d59d7d09358bd045e29fcc65f8afcc21edab477",
+  "expectedPhaseMethods": 7,
+  "optInOfficialNetworkSmoke": 1,
+  "skips": [
+    {
+      "class": "dev.wut.browser.UpgradeDeviceTest",
+      "method": "seedUpgradeData",
+      "message": "org.junit.AssumptionViolatedException: Run through upgrade-device-test.sh"
+    },
+    {
+      "class": "dev.wut.browser.UpgradeDeviceTest",
+      "method": "verifySeedBeforeUpgrade",
+      "message": "org.junit.AssumptionViolatedException: Run through upgrade-device-test.sh"
+    },
+    {
+      "class": "dev.wut.browser.UpgradeDeviceTest",
+      "method": "verifyBaselineSourceMigration",
+      "message": "org.junit.AssumptionViolatedException: Run through source-migration-device-test.sh"
+    },
+    {
+      "class": "dev.wut.browser.UpgradeDeviceTest",
+      "method": "verifyUpgradeData",
+      "message": "org.junit.AssumptionViolatedException: Run through upgrade-device-test.sh"
+    },
+    {
+      "class": "dev.wut.browser.ProfileUpgradeDeviceTest",
+      "method": "verifyIndependentProfilesAfterUpgrade",
+      "message": "org.junit.AssumptionViolatedException: Run via scripts/profile-upgrade-device-test.sh"
+    },
+    {
+      "class": "dev.wut.browser.ProfileUpgradeDeviceTest",
+      "method": "seedIndependentProfiles",
+      "message": "org.junit.AssumptionViolatedException: Run via scripts/profile-upgrade-device-test.sh"
+    },
+    {
+      "class": "dev.wut.browser.ProfileUpgradeDeviceTest",
+      "method": "verifyIndependentProfilesBeforeUpgrade",
+      "message": "org.junit.AssumptionViolatedException: Run via scripts/profile-upgrade-device-test.sh"
+    },
+    {
+      "class": "dev.wut.browser.OfficialGameSmokeDeviceTest",
+      "method": "openOneOfficialWolvesvillePageForVisualReview",
+      "message": "org.junit.AssumptionViolatedException: Official network smoke is opt-in only"
+    }
+  ],
+  "scope": "Controlled local CI; native upgrade phases are separately required, official external game smoke is opt-in and was not executed."
+}
