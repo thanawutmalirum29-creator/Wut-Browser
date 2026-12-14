@@ -44,7 +44,7 @@
     return { width, height }
   }
   const sameSize = (a, b) => a?.width === b?.width && a?.height === b?.height
-  let fitted, autoFit, fitTimer, fitting = false, retriedSize, pendingQuality = false
+  let fitted, autoFit, fitTimer, fitting = false, retriedSize, pendingQuality
   function resize() {
     clearTimeout(fitTimer)
     fitTimer = setTimeout(fit, 120)
@@ -57,9 +57,10 @@
     fitting = true
     epoch++
     try {
-      const result = await rpc('quality', { view, height: session.height, fps: session.fps })
+      const height = session.fps===1 ? smart.captureHeight(session.height) : session.height
+      const result = await rpc('quality', { view, height, fps: session.fps })
       autoFit = result.autoFit === true
-      if (autoFit) session.hostHeight = session.height
+      if (autoFit) session.hostHeight = height
       fitted = autoFit ? view : undefined
       known = undefined
       invalidate()
@@ -71,8 +72,9 @@
       // Keep resize and quality requests serialized across gateway failover.
       // Read the latest controls after either a successful or a failed fit.
       if (pendingQuality) {
-        pendingQuality = false
-        void quality()
+        const next = pendingQuality
+        pendingQuality = undefined
+        void quality(next)
       }
     }
   }
@@ -161,7 +163,7 @@
     const names = ['อัตโนมัติ', 'ประหยัดสูงสุด', 'สมดุล', 'คุณภาพสูง', 'กำหนดเอง']
     Array.from($('#mode').options).slice(0, names.length).forEach((opt, i) => { opt.textContent = names[i] })
     $('#rate').parentElement.firstChild.textContent = 'โหมดภาพ'
-    $('#height').parentElement.firstChild.textContent = 'ความละเอียด'
+    $('#height').parentElement.firstChild.textContent = 'เป้าหมายความสูงภาพ'
     $('#privacy').textContent = 'เจ้าของเครื่องอาจเห็นกิจกรรมของคุณ ใช้บัญชีส่วนตัวบนเครื่องที่เชื่อถือได้เท่านั้น'
   }
   const storeKey = 'wut.network.tab.v1.' + id
@@ -174,7 +176,7 @@
   }
   const smart = WutStreamControls.create({
     tr, session:()=>session, website:()=>url, active:visible, save:persist,
-    setVideo:()=>{ $('#rate').value='1'; if (connected) void quality() },
+    setVideo:()=>{ if (connected) void quality({fps:1}) },
     wake:()=>{ known=undefined; resize(); invalidate() }
   })
   const info = () => ({ url, title, host: host?.name || 'Cloud', status: state })
@@ -685,19 +687,19 @@
   window.wutTab = { info, close, keyboard, connection: () => toggleDetails(), visible: setVisible, reload: () => action('reload'), back: () => action('back'),
     forward: () => action('forward'), navigate: value => https(value) && action('navigate', { url: https(value) }) }
 
-  async function quality() {
+  async function quality(change = {}) {
     if (closed || applying || !connected) return
     if (fitting) {
-      pendingQuality = true
+      pendingQuality = {...pendingQuality,...change}
       return
     }
     applying = true
     epoch++
     $('#height').disabled = $('#rate').disabled = true
-    if (Number($('#rate').value)>1 && !smart.canVideo()) $('#rate').value='1'
-    const rate = $('#rate').value
-    const snapshotRate = rate.startsWith('s') ? Number(rate.slice(1)) : 1
-    const height = Number($('#height').value), fps = snapshotRate > 1 ? 1 : Number(rate)
+    const requestedHeight = change.height ?? session.height
+    const snapshotRate = change.snapshotRate ?? session.snapshotRate
+    const fps = smart.canVideo() ? change.fps ?? session.fps : 1
+    const height = fps===1 ? smart.captureHeight(requestedHeight) : requestedHeight
     $('#notice').textContent = ''
     stopVideo()
     try {
@@ -738,6 +740,7 @@
           $('#notice').textContent = 'WebRTC disconnected · Snapshot'
           $('#mode').disabled = false
           session.fps = 1
+          smart.refresh()
           persist()
           rpc('quality', { height: hostHeight, fps: 1 }).catch(() => {})
           schedule(0)
@@ -750,21 +753,21 @@
         }
         setTimeout(() => { if (video.hidden) fallback() }, 12000)
       }
-      Object.assign(session, { height, fps, snapshotRate })
+      Object.assign(session, { height:requestedHeight, fps, snapshotRate })
     } catch {
       if (closed) return
       stopVideo()
       $('#notice').textContent = 'Streaming unavailable · Snapshot'
       $('#rate').value = '1'
-      session.fps = session.snapshotRate = 1
+      session.fps = 1
       await rpc('quality', { height: session.hostHeight, fps: 1 }).catch(() => {})
-      $('#height').value = String(session.height)
     } finally {
       applying = false
       resize()
       $('#height').disabled = $('#rate').disabled = false
       $('#mode').disabled = session.fps !== 1
       $('#compression').hidden = session.mode !== 'custom' || session.fps !== 1
+      smart.refresh()
       persist()
       invalidate()
     }
@@ -791,11 +794,13 @@
       session.mode = $('#mode').value = 'custom'
       $('#compression').hidden = false
     }
-    void quality()
+    void quality({height:Number($('#height').value)})
   }
   $('#rate').onchange = () => {
     if (plan().kbps && $('#rate').value !== '1') session.mode = $('#mode').value = 'auto'
-    void quality()
+    const rate = $('#rate').value
+    void quality(rate.startsWith('s') ? {fps:1,snapshotRate:Number(rate.slice(1))} :
+      rate==='1' ? {fps:1,snapshotRate:1} : {fps:Number(rate)})
   }
   $('#retry').onclick = () => { failures = 0; schedule(0) }
   $('#alternative').onclick = () => {

@@ -1,5 +1,35 @@
 # Wut Browser · สถานะการรับช่วงงานอัตโนมัติ
 
+## Native follow-up ตรวจครบ · 15 ธันวาคม 2569 เวลา 01:46 น. ไทย
+
+ยังคง publication hold ของ `34632d1` ตามส่วนด้านล่าง Root กำลังรวมงานบน `work/transport-capability-followup`; main และ PR #31 ยังไม่เลื่อน ห้ามใช้ checkpoint ระหว่างพัฒนานี้เป็นหลักฐานว่า Preview พร้อมเผยแพร่
+
+- Android native peer deadline ผ่านชุด JVM รวม **101/101 = Core 52 + App 49** ไม่มี fail/error/skip ใช้เวลา 63.25 วินาที และ Kotlin/build-configuration hashes ไม่เปลี่ยนระหว่างรัน หลักฐาน `docs/evidence/preview-021-followup/android-unit.json` ยังไม่ใช่ final shared-receiver APK หรือ production-signed upgrade
+- Desktop relay body cap ต้นฉบับ `5bcf256de0fde39eac387d9b1456dc226d9edc77` รวม local `d1ebc84` แล้ว ผ่านรวม **22/22** ผู้ตรวจที่ไม่ได้เขียนรัน relay **8/8** และตรวจ 65,598 empty/reused-byte fragments เพิ่ม หน่วยความจำ accumulator มีขอบเขตจริง, actual-body cap 4 MiB, cleanup ไม่รอ promise ที่ค้าง, exact-request AEAD คงเดิม Root ตรวจ hash ของ source/test หลังรวมตรงกับชุดที่ทดสอบ
+- Capability milestone `56c85e5` รวม local `c75821b` แล้ว การแก้ manual/Sharp Auto Fit อยู่ใน worktree ของ Web agent และยังไม่รวม: รอบแรกผ่าน Chromium 43/43, Firefox 20/20, WebKit 20/20 แต่ independent review พบ newer-manual admission race กับ cancellation ก่อนรับ ticket ต้องแก้ก่อนอนุมัติ อีก control รักษา explicit hidden change probing ซึ่งต่างจาก default hidden suspension
+- เก็บ original native negative/positive logs, XML และ receipts พร้อม file digests ที่ [หลักฐาน follow-up](docs/evidence/preview-021-followup/README.md) Android baseline ระบุชัดว่าเป็นการแยก unchanged outbound path มาทดสอบ ไม่ใช่ untouched-commit build; Desktop/Relay ใช้ harness เดียวกับผลก่อนแก้ ผลเก่าที่ล้มยังเก็บตามจริง
+
+ทีมจริงยังมี Root + 3 subagents: `web_streaming` แก้ ownership ของคำขอภาพและทดสอบ, `android_recovery` ตรวจอิสระและเตรียมรับ Android CI ของ head ใหม่, `host_security_qa` ตรวจอิสระและรอ original 60-minute artifact ของ `34632d1`, Root รวมโค้ด/บันทึกหลักฐาน/เตรียม final build และ release pipeline ไม่เพิ่มงานฟีเจอร์ใหม่ก่อนปิด candidate นี้
+
+ขั้นถัดไปคือจบ receiver intent lifecycle โดยรักษา newer Refresh/Sharp, cancellation ก่อน/หลัง admission, Auto Fit retry และ explicit background policy; ตรวจสาม engines/negative controls/source hashes และ independent review แล้วจึงรวม, build APK/Web, push candidate เข้า PR #31 เดิมและตรวจ 30/60-minute evidence ใหม่ตาม source จริง
+
+## Publication hold · 15 ธันวาคม 2569 เวลา 01:31 น. ไทย
+
+**ห้าม Merge หรือเผยแพร่ checkpoint `34632d1` แม้ gate ที่เหลือจะผ่าน** หลังตรวจรอบเดิม พบและจำลองข้อผิดพลาดเพิ่มเติมจาก source จริง: outbound TCP ใช้ idle timeout อย่างเดียว, Desktop relay buffer ข้อมูลโดยไม่มี body cap ที่แท้จริง, ตัวเลือก snapshot ไม่ตรง capability และ manual image หายเมื่อ Auto Fit ทำให้ response กลายเป็นเฟรมเก่า ทั้งหมดกำลังแก้แยก commit โดยเก็บ negative controls
+
+Root ตัดสินใจให้นำการแก้ที่ตรวจอิสระครบแล้วรวมกลับเข้า PR #31 เป็น candidate ถัดไปของ Preview 0.2.1 และตรวจ exact-source qualification ใหม่ก่อนเผยแพร่ ไม่จำเป็นต้องเปลี่ยนเลขรุ่นเพียงเพื่อแบ่งงานระหว่างพัฒนา Main ยังไม่ถูกรวม PR นี้ และ auto-merge ของ #31 เป็น null ตาม API ล่าสุด ไม่มีการยกเลิก timed runs เดิม หลักฐานที่ receiver/source hashes เปลี่ยนใช้แทนรุ่นใหม่ไม่ได้
+
+### Milestone ของ checkpoint เดิมที่เสร็จเพิ่ม
+
+- Android run `49354021413` ตรวจ original archives ครบ 13 ชุด SHA/size/CRC ตรง GitHub: JVM **97/97**; canonical **64 = 56 ผ่าน + 8 deliberate skips**; profile/same-source/published-source upgrade ครบ; isolated lanes ทั้ง 8 equivalent ตาม `android_shards.compare`; API 35 **38 = 36 ผ่าน + 2 unsupported-profile skips** ไม่มี failure/incomplete
+- Canonical artifact `16793273280` ผูกกับ exact merge `5b4ed045` และ tree `04b09f03` พร้อม raw runner/XML, WebView/provider, source/suite/input fingerprints และ shared APK/signer/storage-marker evidence ตัวตรวจเดิมทุกชุดผ่าน ผลรวมเก็บใน `android-evidence/ci-49354021413/verification.json` โดยระบุ releaseQualified:false
+- New 30-minute artifact `16794592452` SHA-256 `23b77a737faa7296b33deb99504d532e9079660281450beb32fe8d0281d61737` ผ่านตัวตรวจเดิมและการเทียบ counters อิสระ: 8 streams, 61 checkpoints, **1,800,260 ms** ทุก stream มี frames/bytes เพิ่มทุกจุด อัตลักษณ์คงเดิม การกู้คืนไม่สร้าง launch ทดแทน และเหลือ 7 streams หลังหยุดหนึ่งจอ ช่วงวัดจริง 17:57:55.025–18:27:55.291 UTC, decoded FPS 12.22653–12.58703 บน Chromium 158 owned loopback
+- รอบ 60 นาทีของ source เดิม `31b286e` จบและตรวจแล้ว 3,600,262 ms / 121 checkpoints; เก็บแยกจาก `34632d1` ส่วนรอบ 60 นาทีของ `34632d1` ยังรอรายงานสุดท้าย
+- Native TCP fixes ที่ผ่าน review ถูก push แล้วที่ `701927a6880c274940fbf9e970e852d42b7aa3cf` บน `work/transport-capability-followup` ต้นฉบับ commits/local checkpoints ยังเก็บอยู่ ไม่ force-push หรือเปลี่ยน candidate เก่า
+- Capability-only commit `56c85e5` เก็บบน worktree ของ Web agent: Chromium 34/34, Firefox 11/11; WebKit 10/11 พบ manual-refit race จริง ไม่ถือว่าผ่านครบ การจำลองด้วย held image + real viewport resize ยืนยันทั้ง source นี้และ `34632d1`: 1,447-byte response ถูกคิดงบแล้วทิ้งเพราะ epoch เปลี่ยน แต่ไม่มีภาพใหม่หลัง trusted Refresh ต้องแก้โดยคง late-byte accounting และเคารพ intent ใหม่/Freeze/hidden/close/input
+
+ขั้นถัดไป: ตรวจ relay streaming body cap กับ Auto Fit/manual refresh repair โดยเอเจนต์ที่ไม่ได้เขียน, รวมและตรวจ integrated source, อัปเดต release notes ตามจริง, push head ใหม่ของ PR #31, รับรอง candidate ใหม่นั้นก่อนใช้ exact-main release pipeline เดิม ผู้รับช่วงต้องอ่านส่วนนี้ก่อน checkpoint ประวัติด้านล่าง
+
 ## Checkpoint งานขนาน · 15 ธันวาคม 2569 เวลา 01:20 น. ไทย
 
 Candidate สำหรับ Preview ใน PR #31 ยังคงเป็น `34632d163cc667b603d08205411579e9e3a92f0e` การแก้ชุดถัดไปอยู่บน `work/transport-capability-followup` โดยเริ่มจาก checkpoint เอกสาร `4d6581bbf0449cf35f101f438b6a2b959983bfef` ไม่ใช่ source ที่ใช้รับรอง Preview รอบนี้ ห้ามนำผลของทั้งสองต้นไม้ไฟล์มาปะปนกัน Main ต้องคงที่ผ่านกระบวนการเผยแพร่เดิม
@@ -23,7 +53,7 @@ Candidate สำหรับ Preview ใน PR #31 ยังคงเป็น `
 - ขอบเขตทั้งสองแพลตฟอร์มเป็น **ต่อ endpoint** การลองหลาย addresses รวม relay ยังอาจเกินเวลา UI 24 วินาที จึงไม่อ้างว่าเพิ่ม global cancellation/deadline ให้ทั้ง operation แล้ว
 - Receiver capability UI: เอเจนต์พบ dropdown 1080p ที่ยังเลือกได้บน Android Host ซึ่งประกาศ maxSnapshot 720 และ legacy fast-snapshot choices ที่ไม่ตรงความสามารถ อยู่ระหว่างแก้ใน worktree แยก โดยรักษา requested preference, แสดง effective target ให้ตรง, ไม่ส่ง quality/navigation/input เพื่อเปลี่ยน snapshot target และไม่เปลี่ยน viewport/session
 
-หลักฐาน follow-up อยู่ใน `android-evidence/peer-deadline/`, `evidence/tcp-lifetime-assessment/`, `evidence/desktop-peer-deadline/` และ `evidence/receiver-capabilities/` แยกจาก CI candidate เดิม ต้นฉบับ failure/setup logs ยังอยู่ตามจริง เมื่อรวม code ต่อครบแล้วต้องตรวจ CI/version/release scope ของสาขาใหม่ตามขั้นตอน ห้ามเผยแพร่จากผล local เพียงอย่างเดียว
+หลักฐาน follow-up อยู่ใน `android-evidence/peer-deadline/`, `evidence/tcp-lifetime-assessment/`, `evidence/peer-response-deadline/` และ `evidence/receiver-capabilities/` แยกจาก CI candidate เดิม ต้นฉบับ failure/setup logs ยังอยู่ตามจริง เมื่อรวม code ต่อครบแล้วต้องตรวจ CI/version/release scope ของสาขาใหม่ตามขั้นตอน ห้ามเผยแพร่จากผล local เพียงอย่างเดียว
 
 ## Checkpoint ระหว่าง qualification · 15 ธันวาคม 2569 เวลา 01:06 น. ไทย
 

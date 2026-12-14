@@ -61,10 +61,11 @@
       <option value="30">WebRTC · 30 FPS</option>
       <option value="60">WebRTC · 60 FPS</option>
     </select></label>
-    <label>Resolution<select id="height">
+    <label>Capture target<select id="height">
       <option>144</option><option>240</option><option selected>360</option>
       <option>480</option><option>720</option><option>1080</option>
     </select></label>
+    <small role="status" id="capability" hidden></small>
     <small role="status" id="notice"></small>
     <details><summary>Details</summary><output></output></details>
     <div id="smart-stream"></div>

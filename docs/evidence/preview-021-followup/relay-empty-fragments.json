@@ -1,0 +1,10 @@
+{
+  "status": "passed",
+  "scope": "Independent empty/one-byte reused-buffer producer through native Response; fetch mocked, no network claim",
+  "bytes": 65598,
+  "emptyChunks": 65598,
+  "requests": 1,
+  "closed": true,
+  "elapsedMs": 42.935496,
+  "sourceSHA256": "21f2bab00dc533ad23d9719b7d7180bfee45f79e5ed04a2cb6ab9af44107871a"
+}

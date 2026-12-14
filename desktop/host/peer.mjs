@@ -218,6 +218,40 @@ export async function servePeers({ pool, metrics, owner, relay, report }) {
   }
 }
 
+async function readRelayResponse(response) {
+  const body = response.body
+  let reader, complete = false
+  try {
+    reader = body?.getReader()
+    check(response.ok && Number(response.headers.get('content-length')) <= maxResponse && reader)
+    let bytes = Buffer.alloc(0)
+    let size = 0
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) { complete = true; break }
+      const nextSize = size + value.byteLength
+      check(nextSize <= maxResponse)
+      if (nextSize === size) continue
+      // Keep one bounded accumulator even if a peer fragments every byte.
+      if (nextSize > bytes.length) {
+        const grown = Buffer.alloc(Math.min(maxResponse, Math.max(4096, bytes.length * 2, nextSize)))
+        bytes.copy(grown, 0, 0, size)
+        bytes = grown
+      }
+      bytes.set(value, size)
+      size = nextSize
+    }
+    return bytes.subarray(0, size)
+  } finally {
+    // A rejected or interrupted body must stop producing bytes. Cancellation
+    // acknowledgement cannot hold up rejection or replace the original error.
+    if (!complete) {
+      try { (reader ? reader.cancel() : body?.cancel())?.catch(() => {}) } catch {}
+    }
+    try { reader?.releaseLock() } catch {}
+  }
+}
+
 export async function call(row, body, relay) {
   validate(row)
   const packet = seal(row, { at: Date.now(), body })
@@ -251,8 +285,7 @@ export async function call(row, body, relay) {
     const response = await fetch(relay + '/route/' + row.id, {
       method: 'POST', redirect: 'error', signal: AbortSignal.timeout(20000), body: packet
     })
-    check(response.ok && Number(response.headers.get('content-length')) <= maxResponse)
-    reply = open(row, Buffer.from(await response.arrayBuffer()), packet)
+    reply = open(row, await readRelayResponse(response), packet)
   }
   if (!reply) throw Error('offline')
   if (reply.ok !== true) throw new PeerRejection(reply.error)

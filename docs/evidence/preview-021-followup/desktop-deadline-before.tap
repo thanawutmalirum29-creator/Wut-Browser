@@ -1,0 +1,76 @@
+TAP version 13
+# Subtest: native peer accepts authenticated fragmented replies and retains address validation
+ok 1 - native peer accepts authenticated fragmented replies and retains address validation
+  ---
+  duration_ms: 332.977559
+  type: 'test'
+  ...
+# Subtest: silent native peer retains the existing information timeout
+ok 2 - silent native peer retains the existing information timeout
+  ---
+  duration_ms: 3504.849923
+  type: 'test'
+  ...
+# Subtest: continuously progressing information reply cannot retain a native socket
+not ok 3 - continuously progressing information reply cannot retain a native socket
+  ---
+  duration_ms: 5505.839895
+  type: 'test'
+  location: '/workspace/scratch/7b31a3e72acd/Wut-Browser-desktop-deadline/desktop/host/test/peer-transport.test.mjs:127:1'
+  failureType: 'testCodeFailure'
+  error: 'The original call stayed pending past its full response budget'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  stack: |-
+    bounded (file:///workspace/scratch/7b31a3e72acd/Wut-Browser-desktop-deadline/desktop/host/test/peer-transport.test.mjs:25:12)
+    async TestContext.<anonymous> (file:///workspace/scratch/7b31a3e72acd/Wut-Browser-desktop-deadline/desktop/host/test/peer-transport.test.mjs:130:17)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: command response deadline preserves the same packet on fallback without replaying input
+not ok 4 - command response deadline preserves the same packet on fallback without replaying input
+  ---
+  duration_ms: 23512.861562
+  type: 'test'
+  location: '/workspace/scratch/7b31a3e72acd/Wut-Browser-desktop-deadline/desktop/host/test/peer-transport.test.mjs:137:1'
+  failureType: 'testCodeFailure'
+  error: 'The original call stayed pending past its full response budget'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  stack: |-
+    bounded (file:///workspace/scratch/7b31a3e72acd/Wut-Browser-desktop-deadline/desktop/host/test/peer-transport.test.mjs:25:12)
+    async TestContext.<anonymous> (file:///workspace/scratch/7b31a3e72acd/Wut-Browser-desktop-deadline/desktop/host/test/peer-transport.test.mjs:156:17)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: late authenticated completion is rejected even if deadline delivery is delayed
+not ok 5 - late authenticated completion is rejected even if deadline delivery is delayed
+  ---
+  duration_ms: 4048.75877
+  type: 'test'
+  location: '/workspace/scratch/7b31a3e72acd/Wut-Browser-desktop-deadline/desktop/host/test/peer-transport.test.mjs:168:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(reply.error && !(reply.error instanceof PeerRejection))
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/scratch/7b31a3e72acd/Wut-Browser-desktop-deadline/desktop/host/test/peer-transport.test.mjs:179:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 2
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 37089.746987
