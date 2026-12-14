@@ -24,18 +24,48 @@ function viewport(height, view) {
 }
 const load = { waitUntil: 'commit', timeout: 15000 }
 
-function gameInput(page) {
-  // orderedControl performs the same bounds, key and type checks as 0.1.6.
-  return { async dispatch(c) {
+function gameInput(page, cdp) {
+  let timer, mouse = false, touch = false
+  const keys = new Set()
+  const dispatchTouch = (type, touchPoints = []) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints })
+  async function release() {
+    clearTimeout(timer)
+    const held = [...keys]
+    keys.clear()
+    const pending = held.map(key => page.keyboard.up(key))
+    if (mouse) pending.push(page.mouse.up())
+    if (touch) pending.push(dispatchTouch('touchCancel'))
+    mouse = touch = false
+    await Promise.allSettled(pending)
+  }
+  return { release, async dispatch(c) {
+    if (c.type === 'release') { await release(); return true }
+    // A lost connection cannot leave buttons down indefinitely. Long holds
+    // refresh this lease independently of the frame clock.
+    clearTimeout(timer)
+    timer = setTimeout(release, 15000).unref()
+    if (c.type === 'keep') return true
     if (c.type === 'key') {
+      if (c.down) keys.add(c.key)
+      else keys.delete(c.key)
       await page.keyboard[c.down ? 'down' : 'up'](c.key)
     } else {
       const { width, height } = page.viewportSize()
       const x = Math.round(c.x * (width - 1)), y = Math.round(c.y * (height - 1))
       if (c.type === 'tap') await page.touchscreen.tap(x, y)
-      else {
+      else if (c.type.startsWith('touch')) {
+        if (c.type === 'touchStart' && touch) await dispatchTouch('touchCancel')
+        if (c.type !== 'touchStart' && !touch) return false
+        touch = c.type === 'touchStart' || c.type === 'touchMove'
+        await dispatchTouch(c.type, touch ? [{ x, y, id: 1 }] : [])
+      } else {
         await page.mouse.move(x, y)
-        if (c.type !== 'move') await page.mouse[c.type]()
+        if (c.type === 'wheel') await page.mouse.wheel(c.dx, c.dy)
+        else if (c.type !== 'move') {
+          if (c.type === 'up' && !mouse) return false
+          mouse = c.type === 'down'
+          await page.mouse[c.type]()
+        }
       }
     }
     return true
@@ -61,17 +91,38 @@ export async function checkBrowser(directory, executablePath) {
   }
 }
 
+// Scaled CDP captures temporarily change device metrics. If a rotation
+// overlapped an older capture, Chromium can have restored the old layout
+// while Playwright still remembers the requested size. Reapplying that same
+// size through Playwright alone is a no-op. Allow for non-overlay scrollbars.
+async function measureSurface(cdp, view, resized = false) {
+  let metrics = resized ? null : await cdp.send('Page.getLayoutMetrics')
+  const drifted = ({ cssLayoutViewport: layout }) => {
+    const dw = view.width - layout.clientWidth, dh = view.height - layout.clientHeight
+    return dw < 0 || dh < 0 || dw > 20 || dh > 20
+  }
+  // Chromium restores the override associated with the capturing CDP
+  // session. Keep that session in sync even when another client resized it.
+  if (!metrics || drifted(metrics)) {
+    if (metrics) await cdp.send('Emulation.clearDeviceMetricsOverride')
+    await cdp.send('Emulation.setDeviceMetricsOverride', {
+      width: view.width, height: view.height, screenWidth: view.width, screenHeight: view.height,
+      deviceScaleFactor: 1, mobile: false
+    })
+    metrics = await cdp.send('Page.getLayoutMetrics')
+    if (drifted(metrics)) throw Error('recovering')
+  }
+  return metrics.cssVisualViewport
+}
+
 // Immediately after a navigation commit the compositor can still lack a
 // surface. Retry only the read, and only for this transient capture error.
-export async function captureJpeg(cdp, quality = 67, clip) {
+export async function captureJpeg(cdp, quality = 67, clip, view = clip) {
   const capture = async () => {
     // CDP clip coordinates are document-relative even when captureBeyondViewport
     // is false. Read the compositor offset on each attempt, including retries.
-    let region
-    if (clip) {
-      const { cssVisualViewport: { pageX, pageY } } = await cdp.send('Page.getLayoutMetrics')
-      region = { ...clip, x: pageX, y: pageY }
-    }
+    const visual = view && await measureSurface(cdp, view)
+    const region = clip && { ...clip, x: visual.pageX, y: visual.pageY }
     return cdp.send('Page.captureScreenshot', {
       format: 'jpeg', quality, ...(region ? { clip: region } : {}), optimizeForSpeed: true, captureBeyondViewport: false
     })
@@ -91,11 +142,12 @@ export async function captureJpeg(cdp, quality = 67, clip) {
 export async function launchTab({ state, profile, executablePath, turn, onPage, onFault, save }) {
   await mkdir(profile, { recursive: true, mode: 0o700 })
   const proxy = await tunnel()
-  let context, sender, stopped = false
+  let context, sender, game, stopped = false
   const fault = () => { if (!stopped) onFault() }
   async function close() {
     stopped = true
     proxy.close()
+    await game?.release()
     await Promise.allSettled([context?.close(), sender?.close()])
   }
   try {
@@ -133,7 +185,8 @@ export async function launchTab({ state, profile, executablePath, turn, onPage, 
     })
     await page.goto(state.url, load)
     const first = state.seq
-    const input = browserControls(page, gameInput(page))
+    game = gameInput(page, cdp)
+    const input = browserControls(page, game)
     let reserveInput
     const control = orderedControl(state.session, async command => {
       // orderedControl calls this only after validating the complete batch.
@@ -148,6 +201,14 @@ export async function launchTab({ state, profile, executablePath, turn, onPage, 
       return input(command)
     })
     let lastFrame, frameAt = -Infinity, generation = 0, suspended = false
+    // Only capture and viewport changes share this per-tab lock. Input,
+    // navigation, JPEG transfer and metadata do not wait on the frame queue.
+    let surface = Promise.resolve()
+    function onSurface(operation) {
+      const result = surface.then(operation)
+      surface = result.then(() => {}, () => {})
+      return result
+    }
     async function snapshot(capture) {
       // Scale only the encoded image. Keep the game viewport and pointer coordinates stable.
       if (capture && (!heights.includes(capture.height) || !Number.isInteger(capture.jpeg) ||
@@ -165,14 +226,14 @@ export async function launchTab({ state, profile, executablePath, turn, onPage, 
       if (lastFrame && performance.now() - frameAt < 1000 / fps &&
           lastFrame.height === height && lastFrame.quality === quality) return lastFrame
       const at = performance.now()
-      const { data } = await captureJpeg(cdp, quality, clip)
+      const { data } = await captureJpeg(cdp, quality, clip, view)
       const frame = { data, height, quality, hash: createHash('sha256').update(data).digest('base64url') }
       // A navigation or resize can finish while a screenshot is encoding.
       if (generation === version) { lastFrame = frame; frameAt = at }
       return frame
     }
     const info = async () => ({
-      autoFit: true, url: website(page.url()) || state.url, title: (await page.title()).slice(0, 160), seq: state.seq
+      autoFit: true, touchScroll: true, url: website(page.url()) || state.url, title: (await page.title()).slice(0, 160), seq: state.seq
     })
     async function execute(task) {
       switch (task.op) {
@@ -184,7 +245,7 @@ export async function launchTab({ state, profile, executablePath, turn, onPage, 
             await sender?.suspend(pause)
           }
           if (task.metadataOnly) return info()
-          const frame = await snapshot(task.capture)
+          const frame = await onSurface(() => snapshot(task.capture))
           return { ...await info(), hash: frame.hash, data: frame.hash === task.known ? null : frame.data }
         }
         case 'control': {
@@ -215,11 +276,16 @@ export async function launchTab({ state, profile, executablePath, turn, onPage, 
         case 'quality': {
           if (!heights.includes(task.height) || !rates.includes(task.fps)) throw new Error('invalid')
           const next = viewport(task.height, task.view ?? state.view)
-          const current = page.viewportSize()
-          if (current.width !== next.width || current.height !== next.height) await page.setViewportSize(next)
-          if (task.view) state.view = next
-          state.fps = task.fps
-          state.height = task.height
+          await onSurface(async () => {
+            const current = page.viewportSize()
+            const changed = current.width !== next.width || current.height !== next.height
+            if (changed) await page.setViewportSize(next)
+            await measureSurface(cdp, next, changed)
+            if (task.view) state.view = next
+            state.fps = task.fps
+            state.height = task.height
+            lastFrame = undefined
+          })
           if (sender && state.fps === 1) { await sender.close(); sender = undefined }
           if (sender) await sender.quality(state)
           await save()

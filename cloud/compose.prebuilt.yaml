@@ -11,6 +11,7 @@ services:
       - ./public/protocol.mjs:/opt/wut/desktop/public/protocol.mjs:ro
       - ./public/server.mjs:/opt/wut/desktop/public/server.mjs:ro
       - ../desktop/host/sender.mjs:/opt/wut/desktop/host/sender.mjs:ro
+      - ./control.mjs:/opt/wut/desktop/host/vendor/control.mjs:ro
       - ./runtime.mjs:/opt/wut/desktop/host/vendor/runtime.mjs:ro
       - ./public/protocol.mjs:/opt/wut/desktop/host/vendor/protocol.mjs:ro
       - ../desktop/host/browser.mjs:/opt/wut/desktop/host/browser.mjs:ro

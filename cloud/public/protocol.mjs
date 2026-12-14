@@ -87,6 +87,14 @@ function input(c) {
     if (['down', 'move', 'up', 'tap'].includes(type) && metric(x, 1) != null && metric(y, 1) != null) {
       return { op, type, x, y }
     }
+    if (['touchStart','touchMove','touchEnd','touchCancel'].includes(type) && metric(x, 1) != null && metric(y, 1) != null) {
+      return { op, type, x, y }
+    }
+    if (type === 'keep' || type === 'release') return { op, type }
+    if (type === 'wheel' && metric(x, 1) != null && metric(y, 1) != null &&
+        [c.dx, c.dy].every(v => Number.isFinite(v) && Math.abs(v) <= 4096)) {
+      return { op, type, x, y, dx: c.dx, dy: c.dy }
+    }
     if (type === 'key' && typeof down === 'boolean' && typeof key === 'string' &&
         /^(?:Arrow(?:Left|Up|Down|Right)|Key[A-Z]|Digit[0-9]|Space|Enter|Escape|ShiftLeft|Backspace)$/.test(key)) {
       return { op, type, key, down }
@@ -157,6 +165,7 @@ export function result(cmd, value) {
   if (!value || typeof value !== 'object') return
   const data = {}
   if (value.autoFit === true) data.autoFit = true
+  if (value.touchScroll === true) data.touchScroll = true
   if (value.url) {
     data.url = publicURL(value.url)
     if (!data.url && value.url !== 'about:blank') return

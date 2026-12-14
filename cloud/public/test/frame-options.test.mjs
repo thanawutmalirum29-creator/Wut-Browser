@@ -24,3 +24,18 @@ test('Auto Fit accepts bounded CSS pane sizes without changing legacy requests',
     assert.equal(command({...base,view:size}), undefined)
   }
 })
+
+test('touch and scroll commands are bounded and carry only approved fields', () => {
+  const base = { op:'control', host:'f'.repeat(64), id:crypto.randomUUID(), token:'a'.repeat(64), seq:1 }
+  const read = data => command({ ...base, commands:[{ op:'game', ...data, extra:'discard' }] })
+  const point = { x:0, y:1 }
+  const wheel = { ...point, type:'wheel', dx:-2.5, dy:4096 }
+  for (const data of [{ type:'keep' }, { type:'release' }, wheel,
+    ...['touchStart','touchMove','touchEnd','touchCancel'].map(type => ({ ...point, type }))]) {
+    assert.deepEqual(read(data), { op:'control', seq:1, commands:[{ op:'game', ...data }] })
+  }
+  for (const data of [{ ...point, type:'touchMove', x:-1 }, { ...point, type:'touchStart', y:1.1 },
+    { ...point, type:'touch' }, { ...wheel, dx:Infinity }, { ...wheel, dy:4097 }, { ...wheel, dx:'1' }]) {
+    assert.equal(read(data), undefined)
+  }
+})

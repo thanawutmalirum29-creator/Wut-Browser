@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { randomBytes, randomUUID } from 'node:crypto'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { createGateway } from '../../../cloud/public/server.mjs'
-import { captureJpeg } from '../browser.mjs'
+import { captureJpeg, launchTab } from '../browser.mjs'
 import { startHost } from '../index.mjs'
 import { hostState } from '../state.mjs'
 import { resolveTarget, website } from '../egress.mjs'
@@ -82,6 +82,55 @@ test('first paint retries a missing surface once without swallowing CDP failures
   reads = 0
   await assert.rejects(captureJpeg({ async send() { reads++; return { data: '' } } }), /recovering/)
   assert.equal(reads, 2)
+})
+
+test('scaled capture cannot roll back a concurrent Auto Fit, and a stale renderer is repaired', async t => {
+  const profile = await mkdtemp(join(tmpdir(), 'wut-fit-'))
+  t.after(() => rm(profile, { recursive: true, force: true, maxRetries: 4 }))
+  const large = { width: 889, height: 966 }, small = { width: 889, height: 545 }
+  const state = { url: 'https://fit.example.test/', height: 360, fps: 1, view: small,
+    profileId: randomUUID(), session: randomBytes(32).toString('hex'), seq: 0 }
+  let page
+  const tab = await launchTab({
+    state, profile, executablePath: process.env.WUT_CHROMIUM || '/usr/bin/chromium',
+    async save() {}, onFault() { assert.fail('lost session') },
+    async onPage(p) {
+      page = p
+      await p.route(state.url, r => r.fulfill({contentType:'text/html', body:
+        '<!doctype html><style>html{background:#191b1d}body{margin:0;height:100vh;background:#00ff00}</style><script>window.marker=crypto.randomUUID()</script>'}))
+    }
+  })
+  t.after(() => tab.close())
+  const marker = await page.evaluate(() => window.marker)
+  const resize = view => tab.execute({ op:'quality', height:360, fps:1, view })
+  const capture = height => tab.execute({ op:'frame', capture:{ height, jpeg:67, fps:10 } })
+  const actual = () => page.evaluate(() => ({width:innerWidth,height:innerHeight}))
+  for (const ms of [0,2,5,10,15,25]) {
+    await resize(small)
+    await Promise.all([capture(360), sleep(ms).then(() => resize(large))])
+    assert.deepEqual(await actual(), large)
+  }
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Emulation.setDeviceMetricsOverride', { ...small, deviceScaleFactor:1, mobile:false })
+  assert.deepEqual(page.viewportSize(), large)
+  assert.deepEqual(await actual(), small)
+  const {data} = await capture(480)
+  assert.deepEqual(await actual(), large)
+  const green = await page.evaluate(async jpeg => {
+    const img = new Image()
+    img.src = 'data:image/jpeg;base64,' + jpeg
+    await img.decode()
+    const ctx = document.createElement('canvas').getContext('2d')
+    ctx.drawImage(img,0,0,100,100)
+    return ctx.getImageData(50,97,1,1).data[1]
+  }, data)
+  assert.ok(green > 220, 'the bottom of the portrait frame contains the rendered page')
+  for (const view of [{width:1180,height:688}, large]) {
+    await resize(view)
+    await capture(240)
+    assert.deepEqual(await actual(), view)
+  }
+  assert.equal(await page.evaluate(() => window.marker), marker)
 })
 
 test('real sandboxed Chromium tabs, gateway failover and per-tab/runtime recovery', { timeout: 150000 }, async t => {
