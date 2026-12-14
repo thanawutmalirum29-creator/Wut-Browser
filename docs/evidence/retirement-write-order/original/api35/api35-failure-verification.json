@@ -1,0 +1,159 @@
+{
+  "status": "failed-preserved-and-source-bound",
+  "run": 49393004573,
+  "attempt": 1,
+  "candidateHead": "bc3960a2084a55c8ece19bce98538d1b87dd790c",
+  "testedSource": "5d59d7d09358bd045e29fcc65f8afcc21edab477",
+  "tree": "cabb257a0b6f954508b7eedae4782f38c24413ca",
+  "actualParents": [
+    "f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e",
+    "bc3960a2084a55c8ece19bce98538d1b87dd790c"
+  ],
+  "jobId": 152026052978,
+  "completedAt": "2026-12-14T21:29:12Z",
+  "originalArtifact": {
+    "id": 16810814777,
+    "name": "android-api35-regression-evidence-1",
+    "bytes": 12260143,
+    "sha256": "ca18bbae870b827c8a8bb10930d7aad15fea47818b2f70bf1c724449679bbce2",
+    "zipCrc": true,
+    "originalMembersMatched": 783
+  },
+  "originalJobLog": {
+    "path": "api35-job-152026052978-original.log",
+    "bytes": 258032,
+    "sha256": "05194fda69d8ed6c697acaa31364f5ccdfec1e29e89632644ee8c22806f8c934"
+  },
+  "rawInstrumentation": {
+    "summary": {
+      "tests": 40,
+      "passed": 36,
+      "failed": 2,
+      "skipped": 2,
+      "runnerCompleted": true,
+      "incompleteTests": 0
+    },
+    "parserExit": 1,
+    "rawMatchesOriginalXmlAndSummary": true,
+    "sourceSelectedInventoryMatches": true
+  },
+  "sharedInputsMatch": true,
+  "provider": [
+    "com.google.android.webview",
+    "124.0.6367.219"
+  ],
+  "regression": {
+    "status": "failed",
+    "lane": "api35-regression",
+    "fullControlledSuite": false,
+    "source": "5d59d7d09358bd045e29fcc65f8afcc21edab477",
+    "androidApi": 35,
+    "abi": "x86_64",
+    "systemImagePackage": "system-images;android-35;google_apis;x86_64",
+    "systemImageRevision": "9",
+    "systemImageMetadataSha256": "59248096a60c13aca907c4945f2aceec3264973ef3578b9e7b5a5d002d6f8b78",
+    "profileOperationPolicy": "Actual support runs the native tests; unsupported capability remains an explicit skip",
+    "externalGameNavigation": false,
+    "instrumentationTimeoutSeconds": 1200,
+    "startedEpochMs": 1797282907188,
+    "appVersion": "0.2.1",
+    "versionCode": 12,
+    "appApkSha256": "8876b50d7200efeaa5a1d56bc9fd561cc739ed68882badada4f4adb4be97c5bc",
+    "testApkSha256": "5a7354777d988fa1b5d02a4600be76b9b94d7d0fbf5084e4e37aeb1c348ab7f2",
+    "finishedStage": "focused-instrumentation",
+    "exitCode": 1,
+    "finishedEpochMs": 1797283744472
+  },
+  "failures": [
+    {
+      "classname": "dev.wut.browser.GamingControlsDeviceTest",
+      "name": "fullscreenPickerRepeatsUntilRememberedAndSurvivesActivityRecreation",
+      "message": "java.lang.AssertionError: Rendered control: enter fullscreen for first choice",
+      "stack": "java.lang.AssertionError: Rendered control: enter fullscreen for first choice\n\tat org.junit.Assert.fail(Assert.java:89)\n\tat dev.wut.browser.GamingControlsDeviceTest.waitFor(GamingControlsDeviceTest.kt:584)\n\tat dev.wut.browser.GamingControlsDeviceTest.requireControl(GamingControlsDeviceTest.kt:400)\n\tat dev.wut.browser.GamingControlsDeviceTest.requireControl$default(GamingControlsDeviceTest.kt:398)\n\tat dev.wut.browser.GamingControlsDeviceTest.tap(GamingControlsDeviceTest.kt:408)\n\tat dev.wut.browser.GamingControlsDeviceTest.tap$default(GamingControlsDeviceTest.kt:407)\n\tat dev.wut.browser.GamingControlsDeviceTest.fullscreenPickerRepeatsUntilRememberedAndSurvivesActivityRecreation$lambda$0(GamingControlsDeviceTest.kt:65)\n\tat dev.wut.browser.GamingControlsDeviceTest.$r8$lambda$xmjvSCLPSOdLi7uvLLFQ5y3qksE(Unknown Source:0)\n\tat dev.wut.browser.GamingControlsDeviceTest$$ExternalSyntheticLambda21.invoke(D8$$SyntheticClass:0)\n\tat dev.wut.browser.GamingControlsDeviceTest.controlled(GamingControlsDeviceTest.kt:308)\n\tat dev.wut.browser.GamingControlsDeviceTest.fullscreenPickerRepeatsUntilRememberedAndSurvivesActivityRecreation(GamingControlsDeviceTest.kt:59)\n"
+    },
+    {
+      "classname": "dev.wut.browser.GamingControlsDeviceTest",
+      "name": "popupReturnControlAndExternalSignInExplanationPreserveTheOpener",
+      "message": "java.lang.AssertionError: Rendered control: open the native menu",
+      "stack": "java.lang.AssertionError: Rendered control: open the native menu\n\tat org.junit.Assert.fail(Assert.java:89)\n\tat dev.wut.browser.GamingControlsDeviceTest.waitFor(GamingControlsDeviceTest.kt:584)\n\tat dev.wut.browser.GamingControlsDeviceTest.requireControl(GamingControlsDeviceTest.kt:400)\n\tat dev.wut.browser.GamingControlsDeviceTest.requireControl$default(GamingControlsDeviceTest.kt:398)\n\tat dev.wut.browser.GamingControlsDeviceTest.tap(GamingControlsDeviceTest.kt:408)\n\tat dev.wut.browser.GamingControlsDeviceTest.tap$default(GamingControlsDeviceTest.kt:407)\n\tat dev.wut.browser.GamingControlsDeviceTest.popupReturnControlAndExternalSignInExplanationPreserveTheOpener$lambda$0(GamingControlsDeviceTest.kt:239)\n\tat dev.wut.browser.GamingControlsDeviceTest.$r8$lambda$5qzoT3HYL9lvfTrk75JuZC2xvU0(Unknown Source:0)\n\tat dev.wut.browser.GamingControlsDeviceTest$$ExternalSyntheticLambda25.invoke(D8$$SyntheticClass:0)\n\tat dev.wut.browser.GamingControlsDeviceTest.controlled(GamingControlsDeviceTest.kt:308)\n\tat dev.wut.browser.GamingControlsDeviceTest.popupReturnControlAndExternalSignInExplanationPreserveTheOpener(GamingControlsDeviceTest.kt:191)\n"
+    }
+  ],
+  "skips": [
+    {
+      "classname": "dev.wut.browser.ProfileOperationDeviceTest",
+      "name": "scopedClearCheckpointsCompletionAndCanRepeatAfterActivityRecreation",
+      "message": "org.junit.AssumptionViolatedException: This provider lacks MULTI_PROFILE or DELETE_BROWSING_DATA; profile operations are not simulated"
+    },
+    {
+      "classname": "dev.wut.browser.ProfileOperationDeviceTest",
+      "name": "deletingLoadedProfileRetainsNamedIntentAndPreservesOtherNativeProfiles",
+      "message": "org.junit.AssumptionViolatedException: This provider lacks MULTI_PROFILE or DELETE_BROWSING_DATA; profile operations are not simulated"
+    }
+  ],
+  "passedStoreMethods": [
+    {
+      "classname": "dev.wut.browser.SessionStoreDeviceTest",
+      "name": "authenticatedMissingProfileIdIsPreservedAndOnlyAbsentLegacyFieldUsesDefault"
+    },
+    {
+      "classname": "dev.wut.browser.SessionStoreDeviceTest",
+      "name": "encryptedMetadataAndNavigationStateRoundTrip"
+    },
+    {
+      "classname": "dev.wut.browser.SessionStoreDeviceTest",
+      "name": "mixedCloudTabsKeepTheirOwnEncryptedProfileAndHostBindings"
+    },
+    {
+      "classname": "dev.wut.browser.SessionStoreDeviceTest",
+      "name": "authenticatedMalformedLegacyDeletionIntentPreservesBothSourcesAndBlocksSaving"
+    },
+    {
+      "classname": "dev.wut.browser.SessionStoreDeviceTest",
+      "name": "corruptCiphertextIsPreservedAndCannotBeSilentlyOverwritten"
+    },
+    {
+      "classname": "dev.wut.browser.SessionStoreDeviceTest",
+      "name": "malformedOrUnavailableSavedNetworkNeverBecomesSystemRouting"
+    },
+    {
+      "classname": "dev.wut.browser.SessionStoreDeviceTest",
+      "name": "schemaThreeLabelsRetainedLocationAndExactOperationRoundTrip"
+    },
+    {
+      "classname": "dev.wut.browser.SessionStoreDeviceTest",
+      "name": "moreThanThirtyTwoTabsAndFullscreenChoicesSurviveEncryptedRestoration"
+    },
+    {
+      "classname": "dev.wut.browser.SessionStoreDeviceTest",
+      "name": "legacyDeletionIntentMigratesWithRemovedReferencesInOneDurableSnapshot"
+    },
+    {
+      "classname": "dev.wut.browser.SessionStoreDeviceTest",
+      "name": "tabStateIdentifiersCannotEscapeTheirPrivateDirectory"
+    },
+    {
+      "classname": "dev.wut.browser.SessionStoreDeviceTest",
+      "name": "authenticatedVersionOneSchemaRejectsCoercedPortsAndUnknownModes"
+    },
+    {
+      "classname": "dev.wut.browser.SessionStoreDeviceTest",
+      "name": "corruptLegacyDeletionIntentPreservesBothSourcesAndBlocksSaving"
+    },
+    {
+      "classname": "dev.wut.browser.SessionStoreDeviceTest",
+      "name": "malformedRetirementReferencesCannotHideBehindDiscardedTabUrls"
+    },
+    {
+      "classname": "dev.wut.browser.SessionStoreDeviceTest",
+      "name": "schemaTwoRetirementNormalizesOldReferencesDurablyBeforeCleanup"
+    },
+    {
+      "classname": "dev.wut.browser.SessionStoreDeviceTest",
+      "name": "aColdFirstSavePreservesAuthenticatedRetirementsWithoutAnEarlierLoad"
+    }
+  ],
+  "unchangedReleaseValidatorRejected": "API35 regression is incomplete or belongs to another source/version",
+  "finding": "Both failing rendered-control lookups exhausted their original 45 s budget. Failure PNGs show the toolbar, while their XML omits Gaming/Menu descriptions; preceding same-lane captures contain the secure-save-error Snackbar. The first save exception is not recorded by the original generic catch.",
+  "scope": "Evidence integrity and exact failed-method inventory only. No API35 qualification, no retry, no source edit, no relaxed predicate or timeout. Cause investigation remains open.",
+  "verifiedAtUTC": "2026-12-14T21:35:44.639572+00:00"
+}

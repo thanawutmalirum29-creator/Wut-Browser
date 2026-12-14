@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "status": "approved-local-read-only-observation",
+  "started": "2026-12-14T21:48:22.358864+00:00",
+  "finished": "2026-12-14T21:48:22.395777+00:00",
+  "worktree": "/workspace/scratch/7b31a3e72acd/Wut-Browser-runner-resources",
+  "sourceBefore": {
+    "scripts/android_runner_resources.py": "8d50b68a0d19c11710d4e07de42a6cee38ba5d7c87531e1fdc3d38b5762dbb7c",
+    "scripts/device-tests.sh": "061dc3b6cebe5622116574200ff8084fff7cd5e0c5252f639d15021e51068a68"
+  },
+  "sourceAfter": {
+    "scripts/android_runner_resources.py": "8d50b68a0d19c11710d4e07de42a6cee38ba5d7c87531e1fdc3d38b5762dbb7c",
+    "scripts/device-tests.sh": "061dc3b6cebe5622116574200ff8084fff7cd5e0c5252f639d15021e51068a68"
+  },
+  "command": [
+    "timeout",
+    "5s",
+    "python3",
+    "/workspace/scratch/7b31a3e72acd/Wut-Browser-runner-resources/scripts/android_runner_resources.py",
+    "/workspace/scratch/7b31a3e72acd/evidence/canonical-bc-timing/runner-observation/independent-local.json"
+  ],
+  "exitCode": 0,
+  "processWallMs": 36.624204,
+  "collectorElapsedMs": 1.002632,
+  "raw": {
+    "path": "/workspace/scratch/7b31a3e72acd/evidence/canonical-bc-timing/runner-observation/independent-local.json",
+    "sha256": "ea51471470ff94ca90b6877b53c97340431d526b4844844cf3bf0bae36d57cc4",
+    "bytes": 2834
+  },
+  "stderr": {
+    "path": "/workspace/scratch/7b31a3e72acd/evidence/canonical-bc-timing/runner-observation/independent-local-stderr.txt",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  "classification": {
+    "scripts/android_runner_resources.py": "android-tests",
+    "scripts/device-tests.sh": "android-tests"
+  },
+  "syntax": {
+    "pythonCompile": true,
+    "bashN": true
+  },
+  "exactShellChange": "Removing the four additive observer/comment lines restores the original HEAD script byte for byte.",
+  "review": [
+    "Reads are bounded and restricted to fixed procfs/cgroup hardware and resource fields plus KVM availability; no environment, process argv, credentials, network or host configuration is collected or changed.",
+    "CPU descriptors exclude serials, and optional resource reads explicitly report unavailable reason classes without substituting unlimited capacity.",
+    "Output is written atomically to the existing resource-provenance evidence location; the collector does not inspect or alter Android state.",
+    "The observer has a five-second wrapper and ignored nonzero exit; the existing finish trap retains the original suite status. Its before/after locations remain outside the unchanged 1200-second instrumentation command.",
+    "Only observational wall-time overhead is added. No test inventory, UI selector, timeout, runner hardware, scheduling or acceptance condition changed."
+  ],
+  "limitations": [
+    "This actual execution observes the local development container only; it does not establish a GitHub runner capacity or explain the historical slowdown.",
+    "Missing cgroup files do not imply unlimited quota. The recorded conventional mount scope may omit a host parent constraint.",
+    "The host observation is additional setup/teardown work; local measured milliseconds are not a bound for a future runner, whose wrapper is five seconds.",
+    "If the whole collector cannot run, its JSON can be absent and stderr may be empty on wrapper timeout; that is missing observation, never capacity or test-pass evidence."
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "archive": {
+    "name": "observations-and-reviews.zip",
+    "bytes": 29569,
+    "sha256": "acc756e77e0bedcc96c477e50bda7ebb1d6754be01fb766c58e2daf27449da0c",
+    "members": {
+      "canonical-failure-verification.json": {
+        "bytes": 2952,
+        "sha256": "8cd8cd7151bfcdcf6c1c44a380880e6c09c9b09b6165e6b912fdd979293a5193"
+      },
+      "current-test-runner-excerpt.txt": {
+        "bytes": 11243,
+        "sha256": "5a85c264cf1ac46265353d47193f92bcc0dca0ce1805d7104691a1c1d5b24b9a"
+      },
+      "original-method-comparison.json": {
+        "bytes": 99360,
+        "sha256": "db604e1e137280d6cde4336dea7d57830d6ccab13a742e4ab9239a3edbe1960c"
+      },
+      "previous-test-runner-excerpt.txt": {
+        "bytes": 21427,
+        "sha256": "114a170a7be839cfd7f8ac97d72b7de3286c0716fdc094a690b3a2a1dcc5fe3e"
+      },
+      "root-canonical-failure-verification.json": {
+        "bytes": 2952,
+        "sha256": "5785fc467c049ac4f25478caaffd5b07ee80061ec905fac334cc5bb87c47a553"
+      },
+      "root-canonical-verification.log": {
+        "bytes": 834,
+        "sha256": "c6dfe5eb1d8f189c93fc504ec4663f4c9862d7944c0c3a9f50e39676c4403dea"
+      },
+      "runner-observation/final-local.json": {
+        "bytes": 2835,
+        "sha256": "0efc20963264be82bc7d617eccca23333f88c0f21bf3aa7075d09e816eb09b61"
+      },
+      "runner-observation/independent-local-stderr.txt": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "runner-observation/independent-local.json": {
+        "bytes": 2834,
+        "sha256": "ea51471470ff94ca90b6877b53c97340431d526b4844844cf3bf0bae36d57cc4"
+      },
+      "runner-observation/independent-review.json": {
+        "bytes": 3425,
+        "sha256": "7f8fd2e3460bf4e3c3f09fa2970a608a12d135ba42e3c0a679fd99eb21d176fe"
+      },
+      "runner-observation/local.json": {
+        "bytes": 2835,
+        "sha256": "c36b30aebfd7ec9d71f2ad443eb158a30153da742109309910c63e705e5c2449"
+      },
+      "runner-observation/verification.json": {
+        "bytes": 901,
+        "sha256": "d05aeffbde26ab99002b2f163337bcba6ae4ce322b9f5862eb6a1c7273820330"
+      },
+      "source-resource-comparison.json": {
+        "bytes": 5675,
+        "sha256": "656d7732bf1578ff83f8e0c8df773b3cd0cb516f72a7558081865960c6e4e8f2"
+      },
+      "timing-reproduction-verification.json": {
+        "bytes": 1778,
+        "sha256": "dc4c65cc91c7d5a651642e3462806a737e3cc6d80447430463d7963e07707ce7"
+      },
+      "verify_original_timings.py": {
+        "bytes": 4358,
+        "sha256": "08b232c2fffc4be5085011219ab34f8139c375dfad26320ff4ed39e47003b55f"
+      }
+    }
+  },
+  "sourceCommit": "9bde93925ca1c446274cf471288d40359bd7dd1a",
+  "base": "bc3960a2084a55c8ece19bce98538d1b87dd790c",
+  "scope": "Bounded original-derived receipts and explicit TestRunner excerpts, not complete official artifact ZIPs. Full original ZIP hashes and Actions artifact IDs are recorded in timing-reproduction-verification.json and original failure receipts."
+}

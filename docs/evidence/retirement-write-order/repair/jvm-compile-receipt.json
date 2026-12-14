@@ -1,0 +1,81 @@
+{
+  "status": "passed-jvm-and-instrumentation-compile",
+  "base": "bc3960a2084a55c8ece19bce98538d1b87dd790c",
+  "branch": "work/retirement-write-order-20261215",
+  "sourceFiles": {
+    "app/src/androidTest/java/dev/wut/browser/SessionStoreDeviceTest.kt": "9dc00a1c9ec487458bfd8bbc3797e08dfc223312fa6349de993cdbebb10dbc92",
+    "app/src/main/java/dev/wut/browser/data/SessionStore.kt": "a429b11f60589bdc2f5b571e780b2ae52d03fd74e0dcb9b1b5716e3638b28b60",
+    "core/src/main/kotlin/dev/wut/browser/core/ProfileRetirements.kt": "6dba146c620ce0eedaa4eefc1253544450cc6294f2e39da754d8adb5921faec1",
+    "core/src/test/kotlin/dev/wut/browser/core/ProfileRetirementsTest.kt": "2cb99a9f342174a4d70b30dc18e87612717ca7a326834942de9266d811a67ee4"
+  },
+  "sourceUnchangedSinceBeforeExecution": true,
+  "jvm": {
+    "core": {
+      "tests": 66,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "app": {
+      "tests": 53,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "totalJvm": 119,
+  "unchangedUnitSourceInventoryValidatorPassed": true,
+  "xmlReports": {
+    "core": {
+      "TEST-dev.wut.browser.core.AdaptivePolicyTest.xml": "c52c23759029d2ff77824a9aaf56918026bd04206a5268dda80b56e8e8dcedef",
+      "TEST-dev.wut.browser.core.BrowserPolicyTest.xml": "4447169144d7d01a346d5fd46972bc2563d22279413d229bb389ae76dadb86dd",
+      "TEST-dev.wut.browser.core.CloudTargetTest.xml": "372119a5acd3b0fb0ca4a0c9c5135309aa89766d0222d6e4ae3e224f19f801a5",
+      "TEST-dev.wut.browser.core.LocalQualityTest.xml": "08bcfe6d46a6f335d623979f729cc1e20e667cf1687201a6c07394305c1d57af",
+      "TEST-dev.wut.browser.core.NetworkPolicyTest.xml": "f4b161a742942c65a766891c4c0e25a8911a68e4792c7f07e042950ffafaaf09",
+      "TEST-dev.wut.browser.core.PressureTrackerTest.xml": "662e797f776fb1f0b9436361e6ea66dadc995b53d7957d02f4ec5b2e740b96a4",
+      "TEST-dev.wut.browser.core.ProfileRetirementsTest.xml": "c0b18fc147c3ef96ec7a54eaf34891e44bab8585bcc6d6793a4445e8b693ce73"
+    },
+    "app": {
+      "TEST-dev.wut.browser.data.SessionRetirementMetadataTest.xml": "b843c009ff1376b203923e7699ce54fa72700e0df5435b1b2c4f7f596f0e7882",
+      "TEST-dev.wut.browser.engine.DirectHostsTest.xml": "79b44b9e2b7f5df222568157f344565b27cec02b1bc24577902ceb2b92651b10",
+      "TEST-dev.wut.browser.engine.DirectRecoveryTest.xml": "5bbea94d64baec0a47b3a074e484565e42512d0b6371ecd917115903cb3ed69b",
+      "TEST-dev.wut.browser.host.CaptureResourceTest.xml": "501179ea463582effaa5be132e6d834df9e10dc0c6e586ca4994abb2f0800e05",
+      "TEST-dev.wut.browser.host.HostSessionsTest.xml": "23cf4f57373fbbc70e9958b45e1c926eb95d920fc86be2d48411a591319c4591",
+      "TEST-dev.wut.browser.host.PeerExchangeTest.xml": "d40e10414f5011357f4f954cb17f78a5ad7b3d69280d83d3aa3fd57be670348d",
+      "TEST-dev.wut.browser.host.PeerRecoveryTest.xml": "5825b8e35796d9c2bb04d5451cfd6c8a9e36a020fcb7a6f7d3cbe474e056436a",
+      "TEST-dev.wut.browser.host.PeerWireTest.xml": "0d9e5b2187c27fc74024c45a5337b1fad46d759dbe9cb71c2f56d4fb8364b3ba",
+      "TEST-dev.wut.browser.ui.WebsiteKeyboardTest.xml": "3144df907318b12c39be63872eecbb8be5d859b4ae68b125c3d9e42ac890c03f",
+      "TEST-dev.wut.browser.update.ReleaseUpdaterTest.xml": "27546c010eac1fd055f725f0e19ef147bd9a7efcf72d2380c514235770469725"
+    }
+  },
+  "instrumentation": {
+    "compilePassed": true,
+    "sourceMethods": 67,
+    "api35PlannedMethods": 41,
+    "compiledSessionStoreClasses": {
+      "app/build/tmp/kotlin-classes/debugAndroidTest/dev/wut/browser/SessionStoreDeviceTest$aColdFirstSavePreservesAuthenticatedRetirementsWithoutAnEarlierLoad$heldQuality$1.class": "27255305933193e06e0359517847dd4ffe649d5c48dc1e2ce2ad8698454b44fa",
+      "app/build/tmp/kotlin-classes/debugAndroidTest/dev/wut/browser/SessionStoreDeviceTest$malformedRetirementReferencesCannotHideBehindDiscardedTabUrls$1$isolated$1.class": "775e4c537050859ffb893b3f7755e7bd3289583c5f3a30e73588515b950a5f8f",
+      "app/build/tmp/kotlin-classes/debugAndroidTest/dev/wut/browser/SessionStoreDeviceTest$setup$2.class": "83ad98aee734af3ce7f885976c2195e7b042e4b19b2a096f9f3956d7ec7a6d62",
+      "app/build/tmp/kotlin-classes/debugAndroidTest/dev/wut/browser/SessionStoreDeviceTest$consecutiveDeletesKeepBothOrderedDurableCheckpointsWithoutAStorageError$heldQuality$1.class": "59f3d360e36923fa95ed7d4951d2cd64502f3801d71d71e1b2dd59afe585e883",
+      "app/build/tmp/kotlin-classes/debugAndroidTest/dev/wut/browser/SessionStoreDeviceTest.class": "7757f98c4ff2b0cdc542c7d5733de4dd507df5609a885d37c88002c14a274bf1",
+      "app/build/tmp/kotlin-classes/debugAndroidTest/dev/wut/browser/SessionStoreDeviceTest$aColdFirstSavePreservesAuthenticatedRetirementsWithoutAnEarlierLoad$freshStore$coldContext$1.class": "ec7d1fb271cf466bbd53d097de13161bd350b560f7594227058d8234163ec7ec"
+    },
+    "executedDeviceMethods": 0
+  },
+  "log": {
+    "path": "/workspace/scratch/7b31a3e72acd/evidence/retirement-write-order/jvm-and-instrumentation.log",
+    "bytes": 5764,
+    "sha256": "1b6ed82b48aa27bed1f976f4ebfe78d1963e28ad6b0894a743ac7c59bf5024dc"
+  },
+  "patchSha256": "e3a71e6d5d39d5f47e1352b6b6e0cf68000a741f4c3ee975e3285d2a22aa06f7",
+  "gradle": {
+    "offline": true,
+    "durationReported": "1m 7s",
+    "tasksExecuted": 41,
+    "javaHome": "/workspace/scratch/42faeb953c7a/android-build-tools/jdk21",
+    "sdk": "/workspace/scratch/42faeb953c7a/android-build-tools/sdk",
+    "cache": "/workspace/scratch/42faeb953c7a/android-build-tools/gradle-user-home"
+  },
+  "scope": "Actual local JVM execution and instrumentation compilation only. No local emulator/provider/APK/signing or release qualification. Original failed bc CI remains preserved.",
+  "recordedAtUTC": "2026-12-14T21:45:48.106777+00:00"
+}

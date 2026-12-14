@@ -87,20 +87,37 @@ object ProfileRetirements {
     }
 }
 
-/** One storage worker keeps accepted IDs monotonic even when a caller restores an older snapshot. */
+/** New submissions preserve accepted IDs; ordered writes preserve their durable predecessors. */
 class ProfileRetirementLedger {
-    private var remembered: Set<String> = emptySet()
+    private var accepted: Set<String> = emptySet()
+    private var committed: Set<String> = emptySet()
 
     @Synchronized fun restored(ids: Set<String>) {
         ProfileRetirements.validateIds(ids)
-        remembered = remembered + ids.toSet()
+        committed = committed + ids.toSet()
+        accepted = accepted + ids.toSet()
     }
 
     @Synchronized fun capture(snapshot: BrowserSnapshot): BrowserSnapshot {
-        val ids = remembered + ProfileRetirements.recordedIds(snapshot)
-        val owned = snapshot.copy(retiredProfileIds = ids.toSet())
+        val owned = retaining(snapshot, accepted)
+        accepted = owned.retiredProfileIds.toSet()
+        return owned
+    }
+
+    /** A later accepted deletion cannot invalidate an earlier owned checkpoint before it writes. */
+    @Synchronized fun prepareWrite(snapshot: BrowserSnapshot): BrowserSnapshot = retaining(snapshot, committed)
+
+    /** Call only after the atomic write succeeds, or use restored() after an authenticated read. */
+    @Synchronized fun written(snapshot: BrowserSnapshot) {
+        val owned = retaining(snapshot, committed)
+        require(owned.retiredProfileIds == snapshot.retiredProfileIds) { "Written snapshot omitted durable retirement authority" }
+        committed = owned.retiredProfileIds.toSet()
+        accepted = accepted + committed
+    }
+
+    private fun retaining(snapshot: BrowserSnapshot, ids: Set<String>): BrowserSnapshot {
+        val owned = snapshot.copy(retiredProfileIds = ids + ProfileRetirements.recordedIds(snapshot))
         ProfileRetirements.recordedIds(owned)
-        remembered = ids.toSet()
         return owned
     }
 }

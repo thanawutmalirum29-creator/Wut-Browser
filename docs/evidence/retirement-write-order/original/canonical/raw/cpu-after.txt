@@ -1,0 +1,42 @@
+Load: 13.54 / 11.55 / 10.36
+CPU usage from 25624ms to 13545ms ago (2026-12-14 21:36:48.949 to 2026-12-14 21:37:01.028):
+  37% 472/android.hardware.graphics.composer3-service.ranchu: 0.3% user + 37% kernel
+  25% 3210/dev.wut.browser: 6.1% user + 19% kernel / faults: 3797 minor
+  17% 495/surfaceflinger: 1.9% user + 15% kernel / faults: 171 minor
+  10% 620/system_server: 5.3% user + 5.4% kernel / faults: 9857 minor
+  5.6% 517/android.hardware.graphics.allocator-service.ranchu: 0.1% user + 5.4% kernel
+  5.3% 1050/com.android.systemui: 1.9% user + 3.3% kernel / faults: 1320 minor
+  3.8% 1334/com.google.android.apps.nexuslauncher: 0.9% user + 2.9% kernel / faults: 402 minor
+  3.3% 513/adbd: 0.8% user + 2.4% kernel / faults: 19223 minor
+  2.5% 265/logd: 0.7% user + 1.8% kernel / faults: 4329 minor
+  1.9% 4325/dev.wut.browser.test: 0.1% user + 1.7% kernel / faults: 2104 minor 43 major
+  1.4% 13007/com.google.android.dialer: 1.1% user + 0.2% kernel / faults: 2279 minor 1334 major
+  1.2% 555/logcat: 0% user + 1.1% kernel
+  1.1% 459/android.hardware.sensors-service.multihal: 0.6% user + 0.4% kernel
+  0.3% 4917/com.google.android.gms.persistent: 0.2% user + 0% kernel / faults: 106 minor
+  0.3% 6345/kworker/1:4-virtio_vsock: 0% user + 0.3% kernel
+  0.3% 8941/kworker/1:0-virtio_vsock: 0% user + 0.3% kernel
+  0.3% 11810/kworker/1:2-virtio_vsock: 0% user + 0.3% kernel
+  0.2% 292/keystore2: 0.1% user + 0% kernel
+  0.1% 270/servicemanager: 0% user + 0% kernel
+  0.1% 1207/com.android.phone: 0% user + 0% kernel / faults: 185 minor
+  0% 19/rcuog/0: 0% user + 0% kernel
+  0% 20/rcuop/0: 0% user + 0% kernel
+  0% 33/rcuop/1: 0% user + 0% kernel
+  0% 61/khvcd: 0% user + 0% kernel
+  0% 197/kworker/u8:2-loop49: 0% user + 0% kernel
+  0% 293/android.hardware.security.keymint-service: 0% user + 0% kernel
+  0% 326/jbd2/dm-6-8: 0% user + 0% kernel
+  0% 428/netd: 0% user + 0% kernel / faults: 44 minor
+  0% 429/statsd: 0% user + 0% kernel
+  0% 753/vivid-000-tch-cap: 0% user + 0% kernel
+  0% 1145/com.android.networkstack.process: 0% user + 0% kernel / faults: 15 minor
+  0% 1533/com.google.android.inputmethod.latin: 0% user + 0% kernel / faults: 35 minor
+  0% 1674/com.google.android.cellbroadcastreceiver: 0% user + 0% kernel
+  0% 1808/com.google.android.as: 0% user + 0% kernel / faults: 93 minor
+  0% 2224/android.process.acore: 0% user + 0% kernel / faults: 19 minor 7 major
+  0% 9290/kworker/u8:1-ext4-rsv-conversion: 0% user + 0% kernel
+  0% 11835/kworker/0:1-virtio_vsock: 0% user + 0% kernel
+ +0% 13388/com.google.android.apps.docs: 0% user + 0% kernel
+ +0% 13425/dumpsys: 0% user + 0% kernel
+99% TOTAL: 19% user + 77% kernel + 1.4% irq + 0.2% softirq
