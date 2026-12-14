@@ -86,6 +86,19 @@ def require_current(runs):
     check(runs, "Missing test provenance")
     for workflow, run_id, attempt, sha, event in runs:
         run = api(f"actions/runs/{run_id}")
+        if event == "pull_request":
+            # The Actions API reports the feature head. The receipt names
+            # GitHub's tested merge commit. Re-check the binding at sign and
+            # publish, without substituting the current tip of either branch.
+            check(re.fullmatch("[a-f0-9]{40}", sha), "Invalid tested merge SHA")
+            merge = api(f"git/commits/{sha}")
+            check(merge["sha"] == sha and merge["tree"]["sha"] == git("rev-parse", "HEAD^{tree}")
+                  and [p["sha"] for p in merge["parents"]] == [git("rev-parse", "HEAD^1"), run["head_sha"]],
+                  "Tested PR merge no longer matches the release tree, base or head")
+            sha = merge["parents"][1]["sha"]
+        else:
+            check(event in ("push", "workflow_dispatch") and run["head_branch"] == "main"
+                  and sha == git("rev-parse", "HEAD"), "Not the current main CI source")
         verify_run(run, workflow, sha, event)
         check((run["id"], run["run_attempt"]) == (run_id, attempt), "CI attempt changed after validation")
 
@@ -111,10 +124,7 @@ def restore(stage, ctx, attempt):
     for name in sorted(dependency_names(stage)):
         origin = evidence.for_job(name)
         job = one((j for j in origin.jobs if j["name"] == name), name)
-        label = f"release-{name}-{origin.attempt}"
-        artifact = one((a for a in evidence.artifacts if a["name"] == label), label)
-        check(not artifact["expired"] and re.fullmatch("sha256:[0-9a-f]{64}", artifact["digest"] or ""),
-              f"Expired or invalid checkpoint {label}")
+        artifact = origin.artifact(f"release-{name}")
         origins[name] = origin
         links[name] = dict(attempt=origin.attempt, job=job["id"], artifact=artifact["id"], digest=artifact["digest"])
     tested = None

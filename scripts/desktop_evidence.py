@@ -112,7 +112,7 @@ def package_hashes(folder, platform):
     if platform == "linux":
         path = folder / WEB_ARCHIVE
         with ZipFile(path) as web:
-            check(web.testzip() is None and {"index.html", "_headers", "network/unified.js",
+            check(web.testzip() is None and {"index.html", "_headers", "network/unified.js", "network/smart-network.js",
                   "manifest.webmanifest", "sw.js", "shell-manifest.json"}.issubset(web.namelist()),
                   "Incomplete static build")
             check(web.read("network/network.json") == Path("app/src/main/assets/cloud/network.json").read_bytes(),
@@ -125,6 +125,9 @@ def report(folder, platform, full):
     result = {"installers": launch_results(folder, "installers", platform), "sha256": package_hashes(folder, platform)}
     if full:
         result["tests"] = validate_node(folder / "desktop.xml", UNIT_FILES)
+        check((folder / "app.log").read_text(encoding="utf-8").splitlines().count(
+              "Owned restore fixture loaded visible + Keep running, then selected tab only") == 1,
+              "Missing or duplicate lazy restore result")
         for key in ("app", "network"):
             result[key] = launch_results(folder, key, platform)
     return result

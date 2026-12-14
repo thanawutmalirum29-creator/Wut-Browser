@@ -97,7 +97,19 @@ class Evidence:
         self.jobs = page["jobs"]
         # A truncated page could hide a newer failed occurrence of the job.
         check(len(self.jobs) == page.get("total_count"), "Incomplete attempt job inventory")
-        self.artifacts = api(f"{prefix}/artifacts?per_page=100")["artifacts"]
+        url = f"{prefix}/artifacts?per_page=100"
+        listing = api(url)
+        self.artifacts = list(listing["artifacts"])
+        total = listing.get("total_count")
+        check(type(total) is int and total >= 0, "Incomplete artifact inventory")
+        # Selective retries can accumulate more than one page of artifacts.
+        # Refuse a partial or shifting inventory instead of selecting by order.
+        for offset in range(100, total, 100):
+            listing = api(f"{url}&page={offset // 100 + 1}")
+            check(listing.get("total_count") == total, "Artifact inventory changed")
+            self.artifacts.extend(listing["artifacts"])
+        check(len(self.artifacts) == len({a["id"] for a in self.artifacts}) == total,
+              "Incomplete artifact inventory")
 
     def for_job(self, name):
         """Latest occurrence wins. A failure or skip cannot fall back to an older success."""
@@ -126,7 +138,7 @@ class Evidence:
             step = one((s for s in job["steps"] if s["name"] == name), name)
             check(step["conclusion"] == "success", f"Required step did not pass: {name}")
 
-    def download(self, name, folder):
+    def artifact(self, name):
         name = f"{name}-{self.attempt}"
         item = one((a for a in self.artifacts if a["name"] == name), name)
         origin = item["workflow_run"]
@@ -134,6 +146,11 @@ class Evidence:
               origin["repository_id"] == origin["head_repository_id"] == self.run["repository"]["id"]
               and origin["head_sha"] == self.run["head_sha"], "Untrusted or expired artifact")
         check(re.fullmatch("sha256:[0-9a-f]{64}", item["digest"] or ""), "Missing artifact digest")
+        return item
+
+    def download(self, name, folder):
+        item = self.artifact(name)
+        name = item["name"]
         with tempfile.TemporaryFile() as archive:
             subprocess.run(["gh", "api", f"repos/{REPO}/actions/artifacts/{item['id']}/zip"],
                            stdout=archive, stderr=subprocess.DEVNULL, check=True, timeout=300)
@@ -200,19 +217,22 @@ def web_inventory(workflow):
 
 def verify_web(evidence, workflow, tested, root):
     inventory = web_inventory(workflow)
-    evidence.require_jobs(inventory, check_image=evidence.run["event"] == "pull_request")
-    for name in inventory.values():
+    for job, name in inventory.items():
+        origin = evidence.for_job(job)
+        origin.require_jobs([job], check_image=evidence.run["event"] == "pull_request")
         folder = root / name
-        evidence.download(f"{name}-{tested}", folder)
+        origin.download(f"{name}-{tested}", folder)
         if name.startswith("wut-web-cloud-"):
             sources = git("rev-parse", "HEAD:web", "HEAD:app/src/main/assets/cloud", "HEAD:cloud")
             check((folder / "source.txt").read_text().strip() == tested + "\n" + sources, "Wrong cloud sources")
             checks = folder / "sha256.txt"
             engine = name.removeprefix("wut-web-cloud-")
             reports = ["profiles", "profiles-upgrade", "result"]
+            if engine in ("chromium", "webkit"):
+                origin.require_steps(job, ["Check local touch keyboard with a stopped origin"])
             if engine == "chromium":
                 reports.append("unified")
-                evidence.require_steps("Cloud Play from Wut Web on chromium", ["Verify unified Local and Cloud tabs"])
+                origin.require_steps(job, ["Verify unified Local and Cloud tabs"])
             for report in reports:
                 details = json.loads((folder / (report + ".json")).read_text())
                 check(details["status"] == "passed", f"Incomplete {engine} {report} evidence")
@@ -352,9 +372,8 @@ def related():
         run = runs[0]
         verify_run(run, flow, main, "push")
         evidence = Evidence(run)
-        evidence.require_jobs(["evidence"])
         with tempfile.TemporaryDirectory() as tmp:
-            data = evidence.receipt(Path(tmp) / "receipt")
+            data = evidence.for_job("evidence").receipt(Path(tmp) / "receipt")
             check(data["commit"] == main and data["tree"] == git("rev-parse", "HEAD^{tree}")
                   and data["workflow"] == flow, "Wrong Web receipt")
             if data["mode"] == "reuse":

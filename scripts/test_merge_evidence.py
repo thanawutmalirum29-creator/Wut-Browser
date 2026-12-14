@@ -46,7 +46,7 @@ class MergeTests(unittest.TestCase):
             self.assertTrue(cmd[-1].endswith("/123/zip"))
             stdout.write(archive.getvalue())
         results = [[self.pr], {"workflow_runs": [self.run]}, {"jobs": [self.job], "total_count": 1},
-                   {"artifacts": [self.item]}, self.commit]
+                   {"artifacts": [self.item], "total_count": 1}, self.commit]
         with patch.object(m, "api", side_effect=results), patch.object(m, "git", return_value="main\ntree"), \
              patch.object(m.subprocess, "run", download), tempfile.TemporaryDirectory() as tmp:
             return m.verify_pr("ci", "main", "tree", "base", {"ImageVersion": "1"}, Path(tmp), platform)

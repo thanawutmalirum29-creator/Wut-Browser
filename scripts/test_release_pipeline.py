@@ -105,8 +105,29 @@ class Checkpoints(unittest.TestCase):
 
     def test_test_evidence_attempt_changed_after_validation(self):
         with (patch.object(pipeline, "api", return_value=dict(self.run, status="completed", conclusion="success",
-              event="push", path=".github/workflows/ci.yml")), self.assertRaisesRegex(ValueError, "attempt changed")):
+              event="push", path=".github/workflows/ci.yml")), patch.object(pipeline, "git", return_value=self.ctx["source"]),
+              self.assertRaisesRegex(ValueError, "attempt changed")):
             pipeline.require_current([["ci", 17, 1, self.ctx["source"], "push"]])
+
+    def test_recheck_pr_merge_against_actual_run_head(self):
+        base, head, tested = ("c" * 40, "d" * 40, "e" * 40)
+        run = dict(self.run, status="completed", conclusion="success", head_sha=head,
+                   event="pull_request", path=".github/workflows/web.yml")
+        merge = dict(sha=tested, tree={"sha": self.ctx["tree"]}, parents=[{"sha": base}, {"sha": head}])
+        rows = [["web", 17, 2, tested, "pull_request"]]
+        with (patch.object(pipeline, "api", side_effect={"actions/runs/17": run,
+              f"git/commits/{tested}": merge}.__getitem__),
+              patch.object(pipeline, "git", side_effect=lambda _, ref: {"HEAD^1": base, "HEAD^{tree}": self.ctx["tree"]}[ref])):
+            pipeline.require_current(rows)
+            for change in (dict(sha=head), dict(tree={"sha": head}), dict(parents=[{"sha": head}]),
+                           dict(parents=[{"sha": base}, {"sha": tested}]),
+                           dict(parents=[{"sha": tested}, {"sha": head}])):
+                with self.subTest(change=change), patch.dict(merge, change), self.assertRaisesRegex(ValueError, "PR merge"):
+                    pipeline.require_current(rows)
+
+    def test_untrusted_transitive_artifact_is_rejected_before_signing(self):
+        with patch.dict(self.artifacts[0]["workflow_run"], head_sha="c"*40), self.assertRaisesRegex(ValueError, "Untrusted"):
+            self.restore()
 
 
 class Publication(unittest.TestCase):

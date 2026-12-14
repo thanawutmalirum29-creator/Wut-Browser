@@ -2,6 +2,8 @@
 
 ## 0.1.9 · 14 ธันวาคม 2026 UTC
 
+รับช่วงจาก `feature/smart-stability-019` ที่ `c2eb439` ตรวจ diff 110 ไฟล์เทียบ `c6ac4e9` พร้อม Issue #3 และ PR #18–21 ดาวน์โหลด APK v0.1.8 จาก GitHub แล้วตรวจด้วย SHA-256, apksigner และ aapt ตรงกับ baseline ของโครงการ รวมถึงแพ็กเกจและ code 9 ปรับตัวตรวจ Release ให้แยก SHA ของ PR กับ merge ที่ทดสอบจริง และตรวจการใช้หลักฐานข้าม attempt ยังไม่มีการรัน Release 0.1.9 บน main
+
 เริ่มจาก main `c6ac4e9` หลัง [v0.1.8](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.8) เผยแพร่แล้วที่ `9777ca3` ตรวจ SHA-256 และ signer ของ APK รุ่นเดิมแล้ว ดู [สถานะ 0.1.9](docs/SMART_0.1.9.md) และ [ข้อกำหนด Release](docs/RELEASE_PIPELINE.md) ต้องรอหลักฐานที่ผูกกับซอร์สล่าสุด การอัปเกรดด้วยคีย์จริงและการตรวจ production ก่อนยืนยัน Stable
 
 อัปเดต: 13 ธันวาคม 2026 (Asia/Bangkok)
