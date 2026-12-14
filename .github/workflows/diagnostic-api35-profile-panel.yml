@@ -1,8 +1,8 @@
-name: API35 profile panel observation diagnostic
+name: API35 profile panel state prelude diagnostic
 
 on:
   push:
-    branches: ['diagnostic/api35-profile-panel-20261215']
+    branches: ['diagnostic/api35-profile-state-20261215']
 
 permissions:
   contents: read
@@ -38,7 +38,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Observe the original localized profile method once
+      - name: Observe four original methods with the retained-state prelude
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         with:
           api-level: '35'
@@ -65,3 +65,4 @@ jobs:
             app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
           if-no-files-found: error
           retention-days: 30
+          include-hidden-files: true
