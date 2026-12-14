@@ -172,7 +172,7 @@ test('Web auto discovery, retained tabs and one applied edit on 64/24 kbit/s wit
     assert.ok(+measured.rtt >= halfRTT * 2 && +measured.inbound >= frames()[0].bytes && +measured.outbound > 0)
     const [game] = pages.values()
     const original = await game.evaluate(() => window.instance)
-    await first.click('#keys')
+    await client.locator('.pane[data-kind=cloud]:visible [data-keys]').first().click()
     assert.equal(await first.evaluate(() => WutKeyboard.target.send({ op: 'insert', text: 'ไทย ABC 123!' })), true)
     await first.evaluate(() => WutKeyboard.hide())
     assert.equal(stats.controls.length, 2)
@@ -190,9 +190,9 @@ test('Web auto discovery, retained tabs and one applied edit on 64/24 kbit/s wit
     assert.deepEqual(game.viewportSize(), await first.locator('main').evaluate(stage => ({
       width: stage.clientWidth, height: stage.clientHeight
     })))
-    await first.click('#signal')
+    await client.locator('.pane[data-kind=cloud]:visible [data-connection]').first().click()
     await first.selectOption('#mode', 'balanced')
-    await first.click('#signal')
+    await client.locator('.pane[data-kind=cloud]:visible [data-connection]').first().click()
     await first.waitForFunction(() => document.querySelector('#snapshot').height === 360)
     // Opening the address view also hides the first game. Deliberately
     // observe this earlier suspension so it cannot satisfy the later one.
@@ -225,9 +225,9 @@ test('Web auto discovery, retained tabs and one applied edit on 64/24 kbit/s wit
       'no in-flight or completed requests after the new suspension')
     await buttons.nth(1).click()
     await wait(() => frames().length > before && !frames().at(-1).metadata, 'visible snapshot resumed')
-    await first.click('#signal')
+    await client.locator('.pane[data-kind=cloud]:visible [data-connection]').first().click()
     await first.selectOption('#mode', 'auto')
-    await first.click('#signal')
+    await client.locator('.pane[data-kind=cloud]:visible [data-connection]').first().click()
     await first.waitForFunction(() => document.querySelector('#snapshot').height < 360 &&
       document.querySelector('#snapshot').height > 0)
     // Observe the affected session before cutting its transfers. Record even

@@ -42,6 +42,7 @@ interface Receiver {
   reload(): void;
   close(): void;
   keyboard(): void;
+  connection(): Promise<void>;
   visible(value: boolean): void;
   info(): RemoteState;
 }
@@ -550,7 +551,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
       pane.dataset.kind = 'cloud';
       cloud.set(id, { id, launcherId, target, url });
       if (!restored) save();
-      frame.src = network + 'unified.html#' + new URLSearchParams({ host: target, url, id, lang: document.documentElement.lang });
+      frame.src = network + 'unified.html#' + new URLSearchParams({ host: target, url, id, toolbar: 'pane', lang: document.documentElement.lang });
       frame.addEventListener('load', () => {
         const win = frame.contentWindow;
         if (!win?.wutTab) { failed(); return; }
@@ -570,6 +571,11 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
           pane.querySelector<HTMLElement>('.pane-label')!.title = info.status;
           state(pane, info.url, info.title, String(info.host || 'Cloud').slice(0, 60));
         };
+        const signal = pane.querySelector<HTMLButtonElement>('[data-connection]')!;
+        win.addEventListener('wut-details', event => {
+          signal.setAttribute('aria-expanded', String((event as CustomEvent).detail === true));
+        });
+        signal.onclick = () => { void win.wutTab?.connection().catch(failed); };
         win.addEventListener('wut-location', update);
         win.addEventListener('wut-direct-step', event => {
           if (cloud.has(id) && launcherId === hooks.profile() && !pane.hidden) {

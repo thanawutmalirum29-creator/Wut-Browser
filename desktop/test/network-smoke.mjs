@@ -102,7 +102,7 @@ try {
   await first.waitForLoadState()
   assert.equal(await first.evaluate(() => localStorage.test), 'one')
   await gateways[0].shutdown()
-  await frames[0].click('#signal')
+  await page.locator('.pane[data-kind=cloud]:visible [data-connection]').first().click()
   await frames[0].selectOption('#height','480')
   await frames[0].waitForFunction(() => document.querySelector('#snapshot').height === 480)
   assert.equal(await second.evaluate(() => window.instance), instance)

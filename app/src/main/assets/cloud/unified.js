@@ -8,6 +8,8 @@
   const th = document.documentElement.lang === 'th'
   const tr = (en, thai) => th ? thai : en
   const id = params.get('id'), requested = params.get('host')
+  const docked = window.parent !== window && params.get('toolbar') === 'pane'
+  if (docked) document.documentElement.classList.add('wut-docked')
   const image = $('#snapshot'), video = $('video'), stage = $('main')
   const validHost = s => typeof s === 'string' && /^[a-f0-9]{64}$/.test(s)
   const gateway = value => {
@@ -66,7 +68,15 @@
       if (!closed && navigator.onLine) fitTimer = setTimeout(fit, 3000)
     } finally { fitting = false }
   }
+  let touchScroll = false
+  $('#touch-mode span').textContent = tr('Swipe to scroll · off for mouse drag', 'ปัดเพื่อเลื่อน · ปิดเพื่อลากแบบเมาส์')
+  $('#swipe').onchange = () => {
+    if (session) { session.swipe = $('#swipe').checked; void persist() }
+  }
   function capability(result, view) {
+    touchScroll = result.touchScroll === true
+    $('#touch-mode').hidden = !touchScroll
+    $('#swipe').checked = session.swipe !== false
     // A retained receiver can outlive the Host process. Re-negotiate when
     // the response changes, including the first frame after an upgrade.
     const supported = result.autoFit === true
@@ -92,8 +102,9 @@
     const legacy = autoFit === false && direct
     const message = legacy ? tr('Legacy Host · fixed layout, up to ', 'Host รุ่นเดิม · คงขนาดหน้าเว็บ ส่งได้สูงสุด ') +
       session.hostHeight + tr('p · Run wut update on the VPS for Auto Fit', 'p · รัน wut update บน VPS เพื่อใช้ Auto Fit')
+      : direct && autoFit && !touchScroll ? tr('Run wut update on the VPS for the portrait and swipe fixes', 'รัน wut update บน VPS เพื่อแก้ภาพแนวตั้งและการปัดเลื่อน')
       : mismatch ? tr('Frame ratio differs from pane', 'สัดส่วนภาพยังไม่ตรงกับจอ') : ''
-    $('#geometry').textContent = ['Web 0.3.6 · Fit 3', view && tr('Pane ', 'จอ ') + view.width + '×' + view.height,
+    $('#geometry').textContent = ['Web 0.3.6 · Fit 4', view && tr('Pane ', 'จอ ') + view.width + '×' + view.height,
       w && tr('Image ', 'ภาพ ') + w + '×' + h, message].filter(Boolean).join(' · ')
     $('#refit').hidden = !autoFit
     if (legacy || mismatch) $('#signal').textContent = (legacy ? '⚠ Host' : '↻ Fit') + ' · ' + (host?.name || 'Cloud')
@@ -501,13 +512,13 @@
   let focusEpoch = 0
   function control(command, ack) {
     if (closed || !connected || state !== 'Online' || buffered >= 128) return Promise.resolve(false)
-    if (command.op === 'game' && ['down', 'tap'].includes(command.type)) focusEpoch++
+    if (command.op === 'game' && ['down', 'tap', 'touchStart'].includes(command.type)) focusEpoch++
     const focusAtSend = focusEpoch
     // Send control independently of snapshots. Fold movement while waiting
     // for an ACK, but never merge clicks, key transitions or clipboard edits.
-    const move = command.op === 'game' && command.type === 'move'
+    const move = command.op === 'game' && ['move', 'touchMove'].includes(command.type)
     const previous = waiting?.commands.at(-1)
-    if (move && previous?.op === 'game' && previous.type === 'move') {
+    if (move && previous?.op === 'game' && previous.type === command.type) {
       waiting.commands[waiting.commands.length - 1] = command
       return Promise.resolve(true)
     }
@@ -551,6 +562,7 @@
     })
   }
   const keyboard = (kind = 'text', caret) => {
+    if (docked && !$('#details').hidden) void toggleDetails(false)
     if (!closed && visible()) window.WutKeyboard.open({ kind, caret, send: control, live: () => !closed && visible() })
   }
   const action = (op, args) => {
@@ -591,7 +603,13 @@
     if (active === wasVisible) return
     wasVisible = active
     if (active) resize()
-    if (!active) { releasePointer(); focusEpoch++; window.WutKeyboard?.hide() }
+    if (!active) {
+      releasePointer()
+      releaseKeys()
+      focusEpoch++
+      window.WutKeyboard?.hide()
+      if (docked) void toggleDetails(false)
+    }
     else if (connected && session.fps > 1 && !streaming && !applying) void quality()
     // One outstanding request, with priority on return to a visible pane.
     epoch++
@@ -604,7 +622,7 @@
     shown = value
     visibilityChange()
   }
-  window.wutTab = { info, close, keyboard, visible: setVisible, reload: () => action('reload'), back: () => action('back'),
+  window.wutTab = { info, close, keyboard, connection: () => toggleDetails(), visible: setVisible, reload: () => action('reload'), back: () => action('back'),
     forward: () => action('forward'), navigate: value => https(value) && action('navigate', { url: https(value) }) }
 
   async function quality() {
@@ -718,10 +736,18 @@
   $('#alternative').onclick = () => {
     if (alternate) window.dispatchEvent(new CustomEvent('wut-alternative', { detail: { host: alternate.id, url } }))
   }
-  $('#signal').onclick = async () => {
-    $('#details').hidden = !$('#details').hidden
-    $('#signal').setAttribute('aria-expanded', String(!$('#details').hidden))
-    if (!$('#details').hidden && host) {
+  async function toggleDetails(open = $('#details').hidden) {
+    if (open === !$('#details').hidden) return
+    $('#details').hidden = !open
+    $('#signal').setAttribute('aria-expanded', String(open))
+    if (docked) {
+      if (open) {
+        window.WutKeyboard?.hide()
+        $('#close-details').focus({ preventScroll: true })
+      }
+      window.dispatchEvent(new CustomEvent('wut-details', { detail: open }))
+    }
+    if (open && host) {
       void sampleVideo(streaming)
       try {
         const result = await request('/v1/hosts?id=' + host.id)
@@ -730,6 +756,15 @@
       } catch {}
     }
   }
+  $('#signal').onclick = () => toggleDetails()
+  $('#close-details').textContent = tr('Close', 'ปิด')
+  $('#close-details').onclick = () => toggleDetails(false)
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !$('#details').hidden) {
+      e.preventDefault()
+      void toggleDetails(false)
+    }
+  })
   $('#keys').onclick = () => keyboard()
   // Capture on the stable stage, not the image/video that can be replaced
   // mid-press. Never synthesize a second click or tap on pointerup.
@@ -754,22 +789,29 @@
   }
   function releasePointer(event) {
     if (!held || (event?.pointerId != null && event.pointerId !== held.id)) return
-    const { id, media, last } = held
+    const { id, media, last, touch } = held
     held = undefined
     const point = event?.type === 'pointerup' && position(event, media) || last
-    void control({ op: 'game', type: 'up', ...point })
+    const type = touch ? (event?.type === 'pointerup' ? 'touchEnd' : 'touchCancel') : 'up'
+    void control({ op: 'game', type, ...point })
     if (stage.hasPointerCapture(id)) stage.releasePointerCapture(id)
   }
   stage.onpointerdown = e => {
     if (!surface(e.target)) return
     e.preventDefault()
+    if (docked && !$('#details').hidden) {
+      // Consume the dismissing touch here. Do not also click the remote page.
+      void toggleDetails(false)
+      return
+    }
     if (held || fitting || e.button !== 0 || !e.isPrimary || state !== 'Online') return
     const media = video.hidden ? image : video
     const last = position(e, media, true)
     if (!last) return
     stage.focus({ preventScroll: true })
-    held = { id: e.pointerId, media, last }
-    void control({ op: 'game', type: 'down', ...last })
+    const touch = touchScroll && session.swipe !== false && e.pointerType === 'touch'
+    held = { id: e.pointerId, media, last, touch }
+    void control({ op: 'game', type: touch ? 'touchStart' : 'down', ...last })
     try { stage.setPointerCapture(e.pointerId) } catch { /* Window still receives pointerup. */ }
   }
   window.addEventListener('pointermove', e => {
@@ -778,16 +820,35 @@
     if (!point) return
     held.last = point
     lastMove = performance.now()
-    void control({ op: 'game', type: 'move', ...point })
+    void control({ op: 'game', type: held.touch ? 'touchMove' : 'move', ...point })
   })
   for (const name of ['pointerup', 'pointercancel', 'blur', 'pagehide']) window.addEventListener(name, releasePointer)
   stage.addEventListener('lostpointercapture', e => { if (e.target === stage) releasePointer(e) })
   const observer = new ResizeObserver(resize)
   observer.observe(stage)
+  stage.addEventListener('wheel', e => {
+    if (!touchScroll || !surface(e.target) || e.ctrlKey) return
+    const point = position(e, video.hidden ? image : video, true)
+    if (!point) return
+    e.preventDefault()
+    const pixels = n => Math.max(-4096, Math.min(4096, n * [1,16,stage.clientHeight][e.deltaMode]))
+    void control({ op:'game', type:'wheel', ...point, dx:pixels(e.deltaX), dy:pixels(e.deltaY) })
+  }, { passive:false })
+  const pressed = new Set()
+  setInterval(() => {
+    if (touchScroll && visible() && (held || pressed.size)) void control({ op:'game', type:'keep' })
+  }, 5000)
+  function releaseKeys() {
+    if (touchScroll && pressed.size) void control({ op:'game', type:'release' })
+    pressed.clear()
+  }
+  window.addEventListener('blur', releaseKeys)
   stage.onkeydown = stage.onkeyup = e => {
     if (e.target !== stage || e.ctrlKey || e.metaKey || e.altKey) return
     if (/^(Arrow(Left|Right|Up|Down)|Key[A-Z]|Digit[0-9]|Space|Enter|Escape|ShiftLeft|Backspace)$/.test(e.code)) {
       e.preventDefault()
+      if (e.type === 'keydown') pressed.add(e.code)
+      else pressed.delete(e.code)
       if (!e.repeat) void control({ op: 'game', type: 'key', key: e.code, down: e.type === 'keydown' })
     } else if (e.key.length === 1 && e.type === 'keydown') void control({ op: 'insert', text: e.key })
   }

@@ -258,6 +258,9 @@ try {
     await page.setViewportSize({ width, height })
     await checkFit(first, game)
     assert.equal(await game.evaluate(() => window.instance), original)
+    assert.equal(await first.locator('nav').isVisible(), false)
+    assert.ok(await first.evaluate(() => [[5,5],[innerWidth-15,18],[innerWidth-115,18],[5,innerHeight-5],[innerWidth-5,innerHeight-5]]
+      .every(([x,y]) => document.elementFromPoint(x,y) === document.querySelector('main'))))
     if (width !== 820) continue
     const rect = await first.locator('#snapshot').boundingBox()
     const client = await page.context().newCDPSession(page)
@@ -279,6 +282,28 @@ try {
     await sleep(300)
     assert.deepEqual(await game.evaluate(() => [presses.length, taps]), [4, 2])
   }
+  // An actual touch on the former keyboard button reaches the Host.
+  const finger = await page.context().newCDPSession(page)
+  const box = await first.locator('main').boundingBox()
+  const gesture = (type, x, y) => finger.send('Input.dispatchTouchEvent', { type, touchPoints:
+    y == null ? [] : [{ x: box.x + box.width * x, y: box.y + box.height * y }] })
+  await gesture('touchStart', .98, .025)
+  await gesture('touchEnd')
+  await wait(() => game.evaluate(() => presses.length === 6 && taps === 3), 'former keyboard area is interactive')
+  const point = await game.evaluate(() => presses[4])
+  assert.ok(point[1] >= box.width * .97 && point[2] < 25)
+  await game.evaluate(() => { document.body.style.minHeight = '240vh' })
+  await gesture('touchStart', .6, .79)
+  await sleep(75)
+  await gesture('touchMove', .6, .56)
+  await sleep(75)
+  await gesture('touchMove', .6, .28)
+  await gesture('touchEnd')
+  await wait(() => game.evaluate(() => scrollY > 70), 'swipe scrolls remote document')
+  assert.equal(await page.evaluate(() => scrollY), 0)
+  console.error(JSON.stringify({ scope:'unobstructed corner and touch scroll', point, offset:await game.evaluate(() => scrollY) }))
+  await game.evaluate(() => { document.body.style.minHeight = ''; scrollTo(0,0) })
+  await wait(() => game.evaluate(() => scrollY === 0), 'scroll restored')
   // A scaled CDP clip starts at the scrolled viewport, not document (0,0).
   await game.evaluate(() => {
     const marker = document.createElement('div')
@@ -299,7 +324,7 @@ try {
   })
   await game.evaluate(() => { scrollTo(0, 0); document.querySelector('#scroll-marker').remove() })
   await game.locator('input').focus()
-  await first.click('#keys')
+  await page.locator('.pane[data-kind=cloud]:visible [data-keys]').first().click()
   assert.equal(await first.evaluate(() => WutKeyboard.target.send({ op: 'insert', text: 'ไทย A9!' })), true)
   await first.evaluate(() => WutKeyboard.hide())
   await page.waitForFunction(() => ['Remote session','Decoded image','Input ACK'].every(name =>
@@ -323,13 +348,13 @@ try {
   assert.equal(await page.locator('#test-host').evaluate(el => el.hidden), false)
   assert.ok(proofs > prior)
   assert.deepEqual(await game.evaluate(() => [window.instance, window.edits, window.taps,
-    document.querySelector('input').value]), [original, 1, 2, 'ไทย A9!'])
+    document.querySelector('input').value]), [original, 1, 3, 'ไทย A9!'])
   // Prove adaptive capture on the retained session, then request a stable
   // 360p first pane for the original simultaneous two-image assertion.
   assert.equal(await first.inputValue('#mode'), 'auto')
   await first.waitForFunction(() => document.querySelector('#snapshot').height === 240)
   await checkFit(first, game)
-  await first.click('#signal')
+  await page.locator('.pane[data-kind=cloud]:visible [data-connection]').first().click()
   for (const [kbps, height] of [[64,144], [128,240], [512,360]]) {
     shape = kbps
     pacedBytes = pacedFrames = 0
@@ -344,9 +369,9 @@ try {
   }
   shape = 0
   await first.selectOption('#mode', 'balanced')
-  await first.click('#signal')
+  await page.locator('.pane[data-kind=cloud]:visible [data-connection]').first().click()
   await first.waitForFunction(() => document.querySelector('#snapshot').height === 360)
-  await first.click('#signal')
+  await page.locator('.pane[data-kind=cloud]:visible [data-connection]').first().click()
   for (const rate of ['s2','s5','s10','1']) {
     await first.selectOption('#rate', rate)
     await first.waitForFunction(() => !document.querySelector('#rate').disabled)
@@ -363,8 +388,15 @@ try {
     assert.deepEqual(await game.locator('input').boundingBox(), inputBox)
     console.error(JSON.stringify({ scope: 'snapshot resolution', height, viewport: view }))
   }
-  await first.click('#signal')
+  await page.locator('.pane[data-kind=cloud]:visible [data-connection]').first().click()
   const second = await open(id, 2)
+  const tools = page.locator('.pane[data-kind=cloud]:visible [data-connection]')
+  assert.equal(await tools.count(), 2)
+  await tools.last().click()
+  assert.equal(await first.locator('#details').isVisible(), false)
+  assert.equal(await second.locator('#details').isVisible(), true)
+  await second.click('#close-details')
+  assert.equal(await tools.last().getAttribute('aria-expanded'), 'false')
   await checkFit(first, game)
   await checkFit(second, pages[1])
   const { cpuPercent, totalMiB, freeMiB, swapMiB } = await measure()

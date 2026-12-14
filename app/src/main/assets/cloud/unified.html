@@ -29,9 +29,10 @@
     <button id="keys" aria-label="Wut keyboard">⌨</button>
   </nav>
   <aside hidden id="details">
-    <strong id="summary"></strong>
+    <header><strong id="summary"></strong><button id="close-details" type="button">Close</button></header>
     <small id="geometry" role="status"></small>
     <button id="refit" hidden type="button">Retry Auto Fit</button>
+    <label id="touch-mode" hidden><span>Swipe to scroll</span><input type="checkbox" id="swipe" checked></label>
     <label>Network<select id="mode">
       <option value="auto">Smart Auto</option>
       <option value="saver">Ultra Saver</option>

@@ -160,7 +160,20 @@ body:not(.gaming,.floating-tabs) .shell[data-view=workspace]:has(#desktop-settin
 .shell #panes .pane[data-status=Unreachable] .pane-label strong { color: var(--danger); }
 .shell #panes.single .pane[data-kind=cloud] { grid-template-rows: minmax(0,1fr); border: 0; }
 .shell #panes.single .pane[data-kind=cloud] .pane-head { position: absolute; top: auto; bottom: -46px; height: 44px; right: 4px; }
-.shell #workspace-view:has(.single .pane[data-kind=cloud]:not([hidden])) .workspace { overflow: visible; }
+/* Reuse the existing pane header. In single view it sits entirely in
+   the tab row, in a split it belongs to the individual pane above its frame. */
+.shell #panes .pane[data-kind=cloud] .pane-head { padding:0; gap:0; }
+.shell #panes .pane[data-kind=cloud] .pane-head button { flex:none; }
+.shell #panes .pane[data-kind=cloud] .pane-label { padding-left:6px; }
+.shell #panes .pane[data-kind=cloud] .pane-head button svg { width:19px; }
+.shell #panes .pane[data-kind=cloud] [data-connection][aria-expanded=true] { background:var(--tab); color:var(--ink-on-tab); }
+.shell #panes:not(.single) .pane[data-kind=cloud] .pane-head { overflow-x:auto; scrollbar-width:none; }
+.shell #panes.single .pane[data-kind=cloud] .pane-head button { width:40px; min-height:40px; }
+.shell #workspace-view:has(.single .pane[data-kind=cloud]:not([hidden])) .workspace { overflow:visible; }
+.shell #workspace-view:has(.single .pane[data-kind=cloud]:not([hidden])) .tab-tools {
+  padding-right:0; margin-right:122px; overflow-x:auto; scrollbar-width:none; max-width:calc(100% - 186px);
+}
+.shell #workspace-view .tab-tools .icon { flex:none; }
 .sheet {
   margin: auto auto 0; width: min(100%,480px); max-width: 100%; max-height: 94dvh; background: var(--sheet);
   border: 0; border-radius: 26px 26px 0 0; padding: 12px 20px calc(20px + env(safe-area-inset-bottom)); color: var(--text);
@@ -179,7 +192,15 @@ dialog.sheet[open] { animation: none; }
 .swap-controls select { flex: 1; min-width: 90px; padding-right: 26px; }
 #pane-size { width: 100%; accent-color: var(--accent); }
 #exit-game { display: none; }
-.gaming #exit-game { display: flex; position: fixed; z-index: 10; right: 12px; bottom: max(12px,env(safe-area-inset-bottom)); border-radius: 50%; opacity: .72; }
+/* Keep the way out accessible in installed PWAs, outside the remote viewport. */
+.gaming { --exit-height:calc(32px + env(safe-area-inset-bottom, 0px)); }
+.gaming .shell[data-view=workspace] { height:calc(100dvh - var(--exit-height)); }
+.gaming #exit-game {
+  display:flex; position:fixed; inset:auto 0 0; width:100%; height:var(--exit-height);
+  min-height:0; padding:0 0 env(safe-area-inset-bottom, 0px); border:0; border-radius:0;
+  background:var(--surface); color:var(--accent);
+}
+.shell[data-view=workspace]:has(.pane[data-kind=cloud]:not([hidden])) ~ #float-top { display:none; }
 :is(.gaming,.floating-tabs) .shell :is(.rail,.launch-pad,#workspace-view .section-heading,#panes .pane-head) { display: none; }
 :is(.gaming,.floating-tabs) .shell #panes .pane { grid-template-rows: minmax(0,1fr); }
 @media (max-width: 760px), (max-height: 520px) {

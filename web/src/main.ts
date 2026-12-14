@@ -804,10 +804,11 @@ function addPane(url: string, name: string, target: string, restored?: { id: str
   pane.hidden = group !== activeId;
   const source = target === 'local' || target === 'lab' ? 'Local' :
     [...compute.options].find(o => o.value === target)?.dataset.device || 'Cloud';
-  const key = desktop && target === 'local';
+  const cloud = target !== 'local' && target !== 'lab';
   pane.innerHTML = `<div class="pane-head"><div class="pane-label">
     <strong>${esc(source)} · ${esc(name)}</strong><small title="${esc(url)}">${esc(url)}</small></div>
-    ${key ? '<button class="icon" data-keys aria-label="Wut keyboard">⌨</button>' : ''}
+    ${cloud ? `<button type="button" class="icon" data-connection aria-expanded="false">${glyph('M7 19h11a4.5 4.5 0 0 0 0-9 6.5 6.5 0 0 0-12-1A5 5 0 0 0 7 19Z')}${text('paneConnection','span','class="sr-only"')}</button>` : ''}
+    ${cloud || (desktop && target === 'local') ? `<button type="button" class="icon" data-keys>${glyph('M2 5h20v14H2z M6 9h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1 M6 12h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1 M8 15h8')}${text('paneKeyboard','span','class="sr-only"')}</button>` : ''}
     ${target === 'local' && !desktop ? `<a class="button icon" href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-pane-url="${esc(url)}" aria-label="${esc(t('externalTab'))}">${glyph('M6 18 18 6H8m10 0v10')}</a>` : ''}
     <button class="icon" data-close-pane="${id}" aria-label="${esc(t('closePane'))}">${glyph('M6 6l12 12M18 6 6 18')}</button>
     </div><p class="pane-note" data-pane-note></p>`;

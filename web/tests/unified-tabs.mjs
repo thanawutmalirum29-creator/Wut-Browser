@@ -109,7 +109,7 @@ try {
   await page.locator('#pane-tabs button').first().click();
   const cloudIds = await page.locator('[data-kind=cloud]').evaluateAll(panes => panes.map(pane => pane.dataset.tabId));
   assert.equal(new Set(cloudIds).size, 2);
-  for (const [width, height] of [[390, 844], [812, 375], [1280, 768]]) {
+  for (const [width, height] of [[320, 568], [390, 844], [812, 375], [889, 1098], [1280, 768]]) {
     await page.setViewportSize({ width, height });
     await page.locator('#pane-tabs button').nth(2).click();
     const surface = await page.locator('[data-kind=cloud] iframe:visible').boundingBox();
@@ -119,7 +119,19 @@ try {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.screenshot({ path: resolve(output, 'unified-' + width + '.png') });
     const visible = page.frameLocator('[data-kind=cloud]:visible iframe');
-    await visible.locator('#keys').click();
+    const tools = page.locator('[data-kind=cloud]:visible .pane-head');
+    assert.equal(await visible.locator('nav').isVisible(), false);
+    const signal = tools.locator('[data-connection]');
+    for (const selector of ['[data-connection]', '[data-keys]', '[data-close-pane]']) {
+      const b = await tools.locator(selector).boundingBox();
+      assert.ok(b.y >= surface.y + surface.height - 1 && b.x >= 0 && b.x + b.width <= width, 'controls outside the game');
+    }
+    await signal.click();
+    assert.ok(await visible.locator('#details').isVisible());
+    assert.deepEqual(await page.locator('[data-kind=cloud] iframe:visible').boundingBox(), surface);
+    await visible.locator('#close-details').click();
+    assert.equal(await signal.getAttribute('aria-expanded'), 'false');
+    await tools.locator('[data-keys]').click();
     const keyboard = visible.locator('wut-keyboard');
     await keyboard.getByRole('button', { name: 'Language' }).click();
     const bounds = await keyboard.boundingBox();
@@ -127,6 +139,12 @@ try {
       'Thai and English receivers fit the focused pane');
     await keyboard.getByRole('button', { name: 'Hide', exact: true }).click();
   }
+  await page.click('#open-menu');
+  await page.click('[data-menu=gaming]');
+  const full = await page.locator('[data-kind=cloud] iframe:visible').boundingBox();
+  const exit = await page.locator('#exit-game').boundingBox();
+  assert.ok(full.height >= 730 && exit.y >= full.y + full.height - 1, 'exit control stays below the picture');
+  await page.click('#exit-game');
   await page.locator('[data-kind=cloud]:visible [data-close-pane]').click();
   await page.click('#dialog-form button[type=submit]');
   assert.equal(await page.locator('[data-kind=cloud]').count(), 1);
