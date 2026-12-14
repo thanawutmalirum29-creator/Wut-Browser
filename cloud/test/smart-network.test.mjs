@@ -3,6 +3,48 @@ import assert from 'node:assert/strict'
 import '../../app/src/main/assets/cloud/smart-network.js'
 
 const settings = { mode: 'auto', height: 1080 }
+test('Fast hashes cannot erase a slow picture or trigger a burst on a slow link', () => {
+  const n = new WutNetwork()
+  n.sample({ now: 0, elapsed: 1100, bytes: 12000 })
+  n.sample({ now: 100, elapsed: 50, bytes: 0 })
+  n.interact(150)
+  assert.equal(n.plan(180, settings).period, 1000)
+  n.sample({ now: 200, elapsed: 50, bytes: 512 })
+  assert.equal(n.level, 2)
+  n.sample({ now: 2000, elapsed: 1100, bytes: 12000 })
+  assert.equal(n.level, 1)
+  n.sample({ now: 4000, elapsed: 1250, bytes: 0 })
+  n.sample({ now: 6500, failed: true })
+  n.sample({ now: 10500, elapsed: 70, bytes: 0 })
+  assert.equal(n.level, 1, 'a neutral sample does not itself change a tier')
+  n.sample({ now: 11500, elapsed: 300, bytes: 12000 })
+  assert.equal(n.slow, 0)
+  assert.equal(n.level, 1, 'a healthy full reply clears the slow evidence')
+})
+
+test('Quiet Auto caps image size without cycling on re-encoding, motion or manual changes', () => {
+  const n = new WutNetwork()
+  const sample = (now, bytes = 0) => n.sample({ now, elapsed: 100, bytes })
+  sample(0, 12000)
+  sample(1000)
+  sample(2000)
+  assert.equal(n.plan(2000, settings).height, 360)
+  sample(3000)
+  assert.deepEqual(n.plan(3000, settings), { height: 240, jpeg: 50, period: 3000 })
+  sample(6000, 6000)
+  sample(7600)
+  sample(9200, 6000)
+  assert.equal(n.plan(9200, settings).height, 240)
+  assert.equal(n.plan(9200, { ...settings, mode: 'balanced' }).height, 360)
+  sample(10800, 6000)
+  sample(12400, 6000)
+  assert.equal(n.plan(12400, settings).height, 360)
+  for (let i = 1; i <= 3; i++) sample(12400 + 1000 * i)
+  n.interact(15500)
+  assert.equal(n.plan(15500, settings).height, 360)
+  assert.equal(n.plan(15500, settings).period, 400)
+})
+
 test('Auto requires repeated evidence, cooldown and fresh full images for promotion', () => {
   const n = new WutNetwork()
   const at = (now, elapsed, bytes = 12000) => n.sample({ now, elapsed, bytes })

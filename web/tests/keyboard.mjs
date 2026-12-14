@@ -145,8 +145,16 @@ for (const name of ['chromium','webkit']) test(name + ' · local keyboard, touch
   await page.locator('#bottom-chat').evaluate(el => el.remove())
   await page.tap('#chat')
   await tap('Language')
-  await tap('Shift')
-  await tap('Shift')
+  // Use two real touches at one position. Re-running actionability checks
+  // on the rebuilt deck can consume the double-tap interval on a busy CI VM.
+  const shift = key('Shift')
+  await shift.waitFor({ state: 'visible' })
+  const shiftBox = await shift.boundingBox()
+  const touchShift = () => page.touchscreen.tap(shiftBox.x + shiftBox.width / 2, shiftBox.y + shiftBox.height / 2)
+  await touchShift()
+  await touchShift()
+  assert.equal(await shift.getAttribute('aria-pressed'), 'true')
+  assert.equal(await shift.evaluate(el => el.classList.contains('lock')), true)
   await tap('A')
   await tap('B')
   await check('#chat','AB')

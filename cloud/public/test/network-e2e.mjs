@@ -182,6 +182,16 @@ test('Web auto discovery, retained tabs and one applied edit on 64/24 kbit/s wit
       await navigator.serviceWorker.register('/sw.js', { scope: '/private/' })
       history.pushState({ tab: 'first' }, '', '/private/history')
     })
+    // Auto may downshift the retained pane before the second connection
+    // completes. Verify that downshift, then explicitly hold its 360p target
+    // for the simultaneous 360p check. The new pane still starts in Auto.
+    assert.equal(await first.inputValue('#mode'), 'auto')
+    await first.waitForFunction(() => document.querySelector('img').naturalHeight === 240)
+    assert.deepEqual(game.viewportSize(), { width: 640, height: 360 })
+    await first.click('#signal')
+    await first.selectOption('#mode', 'balanced')
+    await first.click('#signal')
+    await first.waitForFunction(() => document.querySelector('img').naturalHeight === 360)
     // Opening the address view also hides the first game. Deliberately
     // observe this earlier suspension so it cannot satisfy the later one.
     const suspendedAfter = start => frames().find(f => f.at >= start && f.hidden && f.metadata && !f.compressed)
@@ -189,7 +199,8 @@ test('Web auto discovery, retained tabs and one applied edit on 64/24 kbit/s wit
     await client.click('#new-tab')
     await wait(() => suspendedAfter(homeAt), 'first tab suspended on the address view')
     const splitAt = performance.now()
-    await open(machine.id, 2)
+    const second = await open(machine.id, 2)
+    assert.equal(await second.inputValue('#mode'), 'auto')
     await wait(() => frames().some(f => f.at >= splitAt && !f.metadata && !f.hidden),
       'first game resumed in the two-pane view')
     const [, other] = pages.values()
@@ -212,6 +223,11 @@ test('Web auto discovery, retained tabs and one applied edit on 64/24 kbit/s wit
       'no in-flight or completed requests after the new suspension')
     await buttons.nth(1).click()
     await wait(() => frames().length > before && !frames().at(-1).metadata, 'visible snapshot resumed')
+    await first.click('#signal')
+    await first.selectOption('#mode', 'auto')
+    await first.click('#signal')
+    await first.waitForFunction(() => document.querySelector('img').naturalHeight < 360 &&
+      document.querySelector('img').naturalHeight > 0)
     // Observe the affected session before cutting its transfers. Record even
     // short-lived state changes when a background frame has no animation ticks.
     await first.evaluate(() => {

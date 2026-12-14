@@ -30,6 +30,7 @@
   let polling = false, connected = false, closed = false, timer, failures = 0, streaming, queue = Promise.resolve()
   let intersecting = true, shown = true, applying = false, joining = false, lastPublished
   const visible = () => shown && intersecting && !document.hidden
+  let wasVisible = visible()
   let lastSnapshot = -Infinity, nextPoll = false, epoch = 0, connectedAt
   const network = new WutNetwork()
   let rtpJitter, rtpLost, inputDelay
@@ -249,7 +250,6 @@
       if (closed || version !== epoch) return schedule(0)
       const now = performance.now()
       if (!metadataOnly && visible()) {
-        network.sample({ now, elapsed: now - at, bytes: result.data?.length ?? 0, host })
         if (result.data) {
           const raw = atob(result.data)
           const bytes = new Uint8Array(raw.length)
@@ -268,6 +268,8 @@
             if (next !== objectURL) URL.revokeObjectURL(next)
           }
         }
+        // Count a corrupt frame as a failure only, and ignore stale decodes.
+        network.sample({ now, elapsed: now - at, bytes: result.data?.length ?? 0, host })
       }
       if (Number.isSafeInteger(result.seq)) seq = Math.max(seq, result.seq)
       if (connectedAt != null && state !== 'Online') network.reconnects++
@@ -458,12 +460,17 @@
     }
   }
   function visibilityChange() {
-    if (!visible()) { focusEpoch++; window.WutKeyboard?.hide() }
+    // The parent iframe, our stage and the document can all report one
+    // transition. A second notification must not invalidate the suspend ACK.
+    const active = visible()
+    if (active === wasVisible) return
+    wasVisible = active
+    if (!active) { focusEpoch++; window.WutKeyboard?.hide() }
     else if (connected && session.fps > 1 && !streaming && !applying) void quality()
     // One outstanding request, with priority on return to a visible pane.
     epoch++
-    network.still = 0
-    if (visible() && network.response < 350) lastSnapshot = -Infinity
+    network.resetMotion()
+    if (active && network.response < 350 && !network.slow) lastSnapshot = -Infinity
     if (connected) schedule(0)
   }
   function setVisible(value) {
@@ -547,9 +554,12 @@
     session.mode = $('#mode').value
     session.jpeg = Number($('#jpeg').value)
     $('#compression').hidden = session.mode !== 'custom'
-    network.still = 0
+    network.resetMotion()
     persist()
-    invalidate()
+    // Discard an old decode, but honour the new capture interval on slow
+    // connections. Changing mode must not queue back-to-back full images.
+    epoch++
+    schedule(0)
   }
   $('#height').onchange = () => {
     if (!connected || applying) return

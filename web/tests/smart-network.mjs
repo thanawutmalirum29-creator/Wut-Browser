@@ -23,7 +23,9 @@ function file(revision, name) {
   return cache.get(key)
 }
 const browser = await chromium.launch(process.env.WUT_CHROMIUM ? { executablePath: process.env.WUT_CHROMIUM } : {})
-const report = { base, browser:browser.version(), rates:[], fixture:'Five board states, same 30 s timeline per receiver' }
+const report = { base, started:new Date().toISOString(), node:process.version, browser:browser.version(),
+  benchmarkSha256:digest(readFileSync(new URL(import.meta.url))),
+  rates:[], fixture:'Five board states, same 30 s timeline per receiver' }
 try {
   const encoder = await browser.newPage()
   const frames = await encoder.evaluate(() => {
@@ -57,7 +59,8 @@ try {
   async function run(revision, kbps) {
     const host = 'a'.repeat(64)
     const row = {revision, kbps, up:0, down:0, frames:0, polls:0, packetsDelayed:0, edits:0, opens:0, heights:[]}
-    let start, packet = 0, seq = 0, lost = false, firstToken
+    let start, packet = 0, seq = 0, lost = false, firstToken, controlDigest
+    row.controls = 0
     const server = createServer(async (req, res) => {
       const name = req.url.slice(1)
       if (name === 'network.json') return res.end('{"sameOrigin":true}')
@@ -78,6 +81,9 @@ try {
       const reply = {seq}
       if (task.op === 'open') row.opens++
       if (task.op === 'control') {
+        controlDigest ??= digest(raw)
+        assert.ok(controlDigest === digest(raw), 'only an identical command may be retried')
+        row.controls++
         assert.ok(task.seq === seq || task.seq === seq+1)
         if (task.seq > seq) row.edits++
         reply.seq = seq = task.seq
@@ -113,6 +119,25 @@ try {
     const page = await context.newPage()
     const errors = []
     page.on('pageerror', error => errors.push(error.name))
+    // A different JPEG of the same board must not stand in for a missed turn.
+    // Read the green cell from the image installed by the actual receiver.
+    await page.addInitScript(() => {
+      window.boards = []
+      document.addEventListener('load', ({ target }) => {
+        if (!(target instanceof HTMLImageElement) || !target.isConnected) return
+        const canvas = document.createElement('canvas')
+        canvas.width = 640
+        canvas.height = 360
+        const ctx = canvas.getContext('2d', { willReadFrequently:true })
+        ctx.drawImage(target, 0, 0, 640, 360)
+        const active = []
+        for (let i = 0; i < 12; i++) {
+          const [, g, b] = ctx.getImageData(40 + i % 3 * 200, 32 + Math.floor(i/3) * 80, 1, 1).data
+          if (g > b) active.push(i)
+        }
+        window.boards.push(active.length === 1 ? active[0] : -1)
+      }, true)
+    })
     try {
       const origin = 'http://127.0.0.1:' + server.address().port
       await page.goto(origin + '/unified.html#id=' + randomUUID() + '&host=auto&url=https://fixture.example.test/')
@@ -127,13 +152,19 @@ try {
       })
       row.ackMs = Math.round(performance.now() - ack)
       await sleep(Math.max(0, start+30000-performance.now()))
-      row.elapsedMs = Math.round(performance.now()-start)
-      row.total = row.down + row.up
-      assert.equal(row.edits,1)
-      assert.equal(row.opens,1)
-      assert.equal(row.frames >= 5,true)
+      // Freeze the counters before awaiting the DOM or closing the context.
+      // A final in-flight request can otherwise mutate the reported totals.
+      const measured = structuredClone(row)
+      measured.elapsedMs = Math.round(performance.now()-start)
+      measured.total = measured.down + measured.up
+      measured.boards = await page.evaluate(() => window.boards)
+      assert.deepEqual(measured.boards.filter((state, i) => state !== measured.boards[i-1]), [0,1,2,3,4])
+      assert.equal(measured.controls,2)
+      assert.equal(measured.edits,1)
+      assert.equal(measured.opens,1)
+      assert.equal(measured.frames >= 5,true)
       assert.deepEqual(errors,[])
-      return row
+      return measured
     } finally {
       await context.close()
       server.closeAllConnections()
@@ -145,5 +176,6 @@ try {
     report.rates.push({kbps, old, current, savingsPct:+((1-current.total/old.total)*100).toFixed(2)})
   }
   report.sha256 = Object.fromEntries([...cache].map(([name,bytes]) => [name,digest(bytes)]))
+  report.finished = new Date().toISOString()
   console.log(JSON.stringify(report,null,2))
 } finally { await browser.close() }

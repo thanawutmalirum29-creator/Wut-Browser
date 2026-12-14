@@ -180,7 +180,17 @@ try {
   assert.ok(proofs > prior)
   assert.deepEqual(await game.evaluate(() => [window.instance, window.edits, window.taps,
     document.querySelector('input').value]), [original, 1, 1, 'ไทย A9!'])
+  // Prove adaptive capture on the retained session, then request a stable
+  // 360p first pane for the original simultaneous two-image assertion.
+  assert.equal(await first.inputValue('#mode'), 'auto')
+  await first.waitForFunction(() => document.querySelector('img').naturalHeight === 240)
+  assert.deepEqual(game.viewportSize(), { width: 640, height: 360 })
+  await first.click('#signal')
+  await first.selectOption('#mode', 'balanced')
+  await first.click('#signal')
+  await first.waitForFunction(() => document.querySelector('img').naturalHeight === 360)
   await open(id, 2)
+  assert.equal(await game.evaluate(() => window.instance), original)
   assert.deepEqual(await pages[1].evaluate(() => [localStorage.marker, document.querySelector('input').value]), [undefined, ''])
   pairs.revoke(pairs.devices()[0].device)
   await wait(() => pages.every(p => p.isClosed()), 'revoke closes both hosted profiles')

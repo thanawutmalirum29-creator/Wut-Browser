@@ -13,15 +13,22 @@
     slow = 0
     fast = 0
     still = 0
+    motion = 0
+    quiet = false
     changedAt = -Infinity
     activeUntil = -Infinity
     reconnects = 0
     failures = 0
     frames = 0
 
+    resetMotion() {
+      this.still = this.motion = 0
+      this.quiet = false
+    }
+
     interact(now) {
       this.activeUntil = now + 1800
-      this.still = 0
+      this.resetMotion()
     }
 
     sample({ now, elapsed, bytes, host, failed = false }) {
@@ -32,16 +39,23 @@
         }
         this.response = elapsed
         this.still = bytes ? 0 : this.still + 1
+        // A change of encoding alone can produce a new hash. Keep a quiet
+        // board at one size until sustained motion or explicit interaction.
+        this.motion = bytes ? this.motion + 1 : 0
+        if (this.still >= 3 && now >= this.activeUntil) this.quiet = true
+        if (this.motion >= 3) this.quiet = false
       } else this.failures++
       const transfer = bytes >= 1024 && elapsed > 0 ? bytes * 8 / elapsed : undefined
       if (transfer != null) this.goodput = transfer
       const pressure = host?.cpuPercent >= 85 || (host?.freeMiB != null && host.freeMiB < 384)
       const slow = failed || pressure || elapsed > 900 || transfer < 160
       const fast = !slow && transfer >= 512 && elapsed < 400 && !(this.variation > 180)
-      this.slow = slow ? this.slow + 1 : 0
-      // Unchanged frames are neutral when gathering evidence for an upgrade.
-      if (fast) this.fast++
-      else if (bytes || slow) this.fast = 0
+      // A quick hash-only reply cannot contradict a slow image transfer.
+      // Only a substantive transfer, pressure or a timeout changes evidence.
+      if (slow || transfer != null) {
+        this.slow = slow ? this.slow + 1 : 0
+        this.fast = fast ? this.fast + 1 : 0
+      } else return
       if (now - this.changedAt < 8000) return
       const next = this.slow >= 2 ? Math.max(0, this.level - 1)
         : this.fast >= 4 ? Math.min(levels.length - 1, this.level + 1) : this.level
@@ -53,12 +67,13 @@
     }
 
     plan(now, { mode, height, jpeg }, host) {
-      const tier = levels[({ saver: 0, balanced: 2, high: 3, custom: 2 })[mode] ?? this.level]
+      const auto = this.quiet ? Math.min(1, this.level) : this.level
+      const tier = levels[({ saver: 0, balanced: 2, high: 3, custom: 2 })[mode] ?? auto]
       const busy = host?.sessions > 1
       const active = now < this.activeUntil
       // Conserve captures on a still screen. A slow host/link keeps its floor
       // even after a tap. No polling burst while a request is in flight.
-      const burst = active && this.response < 350 && tier.period === 1000 && mode !== 'custom'
+      const burst = active && !this.slow && this.response < 350 && tier.period === 1000 && mode !== 'custom'
       const idle = !active && this.still >= 3 && mode !== 'custom'
       const period = burst ? 400 : idle ? Math.max(tier.period, busy ? 4500 : 3000) : tier.period
       return { period, height: mode === 'custom' ? height : Math.min(height, tier.height),

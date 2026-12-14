@@ -9,7 +9,8 @@ const { newer, authenticate, saveVerified } = require('../updates.cjs')
 const { verify } = require('../scripts/verify-update.cjs')
 
 test('require strict monotonic stable versions', () => {
-  for (const value of ['0.1.7','0.1.6','1.2.3-alpha','v0.1.9','0.01.8']) assert(!newer(value, '0.1.7'))
+  for (const value of ['0.1.9','0.1.8','0.1.7','0.1.6','1.2.3-alpha','v0.1.10','0.01.10']) assert(!newer(value, '0.1.9'))
+  assert(newer('0.1.9', '0.1.8'))
   assert(newer('0.1.10', '0.1.9'))
 })
 
@@ -24,11 +25,13 @@ test('bind update receipt to certificate, version, installer and exact signed by
     const envelope = {certificate:cert.toString('base64'),payload:data.toString('base64'),
       signature:sign('sha256',data,readFileSync(join(cwd,'key'))).toString('base64')}
     assert.equal(authenticate(envelope,'0.1.9','test.deb',pin),pin)
-    assert.throws(() => authenticate(envelope,'0.1.9','test.deb'))
-    assert.throws(() => authenticate(envelope,'0.1.9','test.deb',pin))
-    assert.throws(() => authenticate(envelope,'0.1.9','test.exe',pin))
+    assert.throws(() => authenticate(envelope,'0.1.9','test.deb'), /signature/)
+    for (const version of ['0.1.8', '0.1.10']) {
+      assert.throws(() => authenticate(envelope,version,'test.deb',pin), /manifest/)
+    }
+    assert.throws(() => authenticate(envelope,'0.1.9','test.exe',pin), /manifest/)
     envelope.payload = 'e30='
-    assert.throws(() => authenticate(envelope,'0.1.9','test.deb',pin))
+    assert.throws(() => authenticate(envelope,'0.1.9','test.deb',pin), /signature/)
   } finally { rmSync(cwd,{recursive:true,force:true}) }
 })
 
