@@ -8,7 +8,7 @@ import { gateway } from './gateway.mjs'
 import { deviceAuth, privateJson, fingerprint } from './devices.mjs'
 import { orderedControl } from './control.mjs'
 import { launchSnapshot, readSnapshot } from './snapshot.mjs'
-import { launchGame } from './host.mjs'
+import { inputLeaseMs, launchGame } from './host.mjs'
 import { configureAuth } from './auth.mjs'
 import { catalog, channel } from './updates.mjs'
 import { capacity, monitor, runtimeConfig } from './runtime.mjs'
@@ -27,6 +27,7 @@ const pages = new Map([
   ['/player.js', ['player.js', 'application/javascript']]
 ])
 const api = new Set(['/api/device', '/api/config', '/api/snapshot', '/api/frame', '/api/control', '/api/play', '/api/stop', '/api/pair', '/api/resume', '/api/health', '/api/reserve'])
+const inputCapability = session => session.inputLeaseMs === inputLeaseMs ? { inputLeaseMs } : {}
 function exactOrigin(value) {
   if (!value.startsWith('https://') || value.includes('*') || !URL.canParse(value)) return false
   const url = new URL(value)
@@ -243,7 +244,7 @@ export function createHost(options, launch = launchGame) {
       try {
         const answer = await session.resume({ offer: description, rtc: options.rtc() })
         if (!sessions.has(token)) return reply(410)
-        return reply(200, { answer, serverId: origin, sessionId: session.id })
+        return reply(200, { answer, serverId: origin, sessionId: session.id, ...inputCapability(session) })
       } catch { return reply(503) }
       finally { session.resuming = false }
     }
@@ -290,7 +291,7 @@ export function createHost(options, launch = launchGame) {
       for (const [stopKey, existing] of sessions) {
         if (existing.requestId !== request.requestId || existing.source !== source || existing.owner !== owner) continue
         if (existing.game !== request.game.id || !existing.frame) return reply(409)
-        return reply(200, { stopKey, serverId: origin, sessionId: existing.id })
+        return reply(200, { stopKey, serverId: origin, sessionId: existing.id, ...inputCapability(existing) })
       }
     }
     if (closing || !slots.admit(request.lease, token, source, request.game.id)) return reply(409)
@@ -321,7 +322,10 @@ export function createHost(options, launch = launchGame) {
     try {
       const run = request.game.agent ? options.registry.launch : snapshot ? (options.launchSnapshot ?? launchSnapshot) : launch
       const answer = await run({
-        onControl: apply => { session.control = orderedControl(session.id, apply) },
+        onControl: (apply, capability) => {
+          session.control = orderedControl(session.id, apply)
+          session.inputLeaseMs = capability?.inputLeaseMs === inputLeaseMs ? inputLeaseMs : undefined
+        },
         onFrame: capture => { session.frame = capture; session.touch() },
         executablePath: options.executablePath, sandbox: options.sandbox,
         ...request, rtc: options.rtc(), connected, end, signal, maxHeight, maxFps,
@@ -329,7 +333,7 @@ export function createHost(options, launch = launchGame) {
         onResume: callback => { session.resume = callback }
       })
       if (signal.aborted) return reply(503)
-      reply(200, { answer, stopKey, serverId: origin, sessionId: session.id })
+      reply(200, { answer, stopKey, serverId: origin, sessionId: session.id, ...inputCapability(session) })
     } catch (error) {
       end()
       if (error?.message === 'game-denied') return reply(422, { error: 'game-denied' })

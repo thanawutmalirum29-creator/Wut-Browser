@@ -95,9 +95,14 @@ export function agentRuntime(apps, adapters) {
       try {
         await adapters.get(app.runtime)({ session, app, game: app, snapshot: task.snapshot,
           signal: controller.signal, connected() {}, end: () => close(session),
-          onFrame: fn => { s.frame = fn }, onControl: fn => { s.input = fn } })
+          onFrame: fn => { s.frame = fn }, onControl: (fn, capability) => {
+            s.input = fn
+            s.inputLeaseMs = capability?.inputLeaseMs === 15000 ? 15000 : undefined
+          } })
         if (controller.signal.aborted || !s.frame || !s.input) throw new Error('Unavailable')
-        return true
+        // Old adapters keep their boolean response. Only an explicitly leased
+        // controller can opt the player into keep messages through the gateway.
+        return s.inputLeaseMs === 15000 ? { inputLeaseMs: 15000 } : true
       } catch (error) { close(session); throw error }
     }
     const s = sessions.get(session)

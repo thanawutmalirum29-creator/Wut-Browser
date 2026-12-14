@@ -135,7 +135,7 @@ export function gateway(settings, now = Date.now) {
       m.sessions.delete(sid)
       call(m, sid, 'close').catch(() => {})
     }, { once: true })
-    await rpc('open', { app: game.app, snapshot })
+    const opened = await rpc('open', { app: game.app, snapshot })
     onFrame(async known => {
       const frame = await rpc('frame', { known })
       if (!frame) return null
@@ -160,7 +160,7 @@ export function gateway(settings, now = Date.now) {
             start <= end && end <= length && length <= 4096) response.caret = { length, start, end }
       }
       return response
-    })
+    }, opened?.inputLeaseMs === 15000 ? { inputLeaseMs: 15000 } : undefined)
     connected()
   }
   function accepts(token) {

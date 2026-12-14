@@ -449,6 +449,7 @@ function stop(s, message = '') {
   s.frames?.close()
   s.control?.close()
   clearInterval(s.interval)
+  clearInterval(s.inputKeep)
   clearTimeout(s.disconnect)
   s.cancel?.()
   s.pc?.close()
@@ -506,6 +507,7 @@ async function start(game, chosen = account, lease, request) {
     }
     if (s.ended) return
     if (config.protocol?.control === 1 && s.stopKey && s.sessionId) s.control = controlLane(s)
+    startInputLease(s)
     s.started = performance.now()
     if (!snapshot) s.interval = setInterval(() => sample(s).catch(() => {}), 1000)
     s.tile.className = 'tile'
@@ -608,6 +610,7 @@ async function connect(s, key, deadline) {
   if (s.serverId !== origin || (resume && (result.sessionId !== s.sessionId || result.serverId !== origin))) {
     throw new Error('identity')
   }
+  s.inputLeaseMs = result.inputLeaseMs === 15000 ? 15000 : 0
   const timeout = resume ? Math.min(10000, deadline - performance.now()) : 20000
   if (timeout <= 0) throw new Error('timeout')
   await attachPeer(s, result.answer, { timeout, legacy: !s.sessionId, waitForFrame: !resume })
@@ -633,6 +636,7 @@ async function reconnect(s) {
       await connect(s, undefined, deadline)
       if (s.ended) return
       s.reconnecting = false
+      startInputLease(s)
       audioState(s)
       quality(s)
       refresh(s)
@@ -643,6 +647,17 @@ async function reconnect(s) {
     }
   }
   stop(s, t('Could not resume ', 'กู้เซสชันไม่ได้ ') + s.title)
+}
+
+function startInputLease(s) {
+  clearInterval(s.inputKeep)
+  if (s.inputLeaseMs !== 15000 || !s.control) return
+  s.inputKeep = setInterval(() => {
+    if (s.inputLeaseMs !== 15000 || s.ended || disposed || document.hidden ||
+        active !== s || s.reconnecting || s.tile.hidden) return
+    if (!s.drag && !Array.from(held.values()).includes(s)) return
+    s.control.send({ op: 'game', type: 'keep' })
+  }, 5000)
 }
 
 function send(s, command) {
