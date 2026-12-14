@@ -24,11 +24,12 @@ class PeerRecoveryTest {
         override val title = "Owned fixture"
         var closed = false
         var edits = 0
+        var captures = 0
         override fun navigate(url: String) { this.url = url }
         override fun history(op: String) {}
         override fun resize(height: Int, viewport: HostViewport?) {}
         override suspend fun input(command: JSONObject) = JSONObject().put("ok", true).also { edits++ }
-        override suspend fun snapshot(known: String, limit: Int?, jpeg: Int, fps: Int) = JSONObject()
+        override suspend fun snapshot(known: String, limit: Int?, jpeg: Int, fps: Int) = JSONObject().also { captures++ }
         override fun close() { closed = true }
     }
 
@@ -246,5 +247,136 @@ class PeerRecoveryTest {
         now += 120_000
         next.protect(next.accept(packet(device.key, body("open"))))
         assertEquals(1, next.checkpoint().getJSONArray("devices").getJSONObject(0).getJSONObject("nonces").length())
+    }
+
+    @Test fun hiddenDormantReadsKeepProfilesAsleepAcrossTheRecoveryWindow() = runBlocking {
+        val device = pair()
+        val sibling = pair()
+        val siblingId = UUID.randomUUID().toString()
+        val tabs = sessions()
+        tabs.executePeer(grants.accept(packet(device.key, body("open"))), grants) {}
+        tabs.executePeer(grants.accept(packet(sibling.key, body("open", siblingId))), grants) {}
+        tabs.executePeer(grants.accept(packet(device.key, body("navigate").put("url", "$site/saved"))), grants) {}
+        tabs.executePeer(grants.accept(packet(device.key, body("control").put("seq", 1)
+            .put("commands", JSONArray().put(JSONObject().put("op", "insert").put("text", "owned input"))))), grants) {}
+        val savedTabs = tabs.snapshot()
+        val firstProfile = pages.first().profile
+        val siblingProfile = pages.last().profile
+        val savedGrants = grants.checkpoint()
+        tabs.releaseForRestart()
+        now += 1_000
+        val next = PeerGrants { now }
+        next.restore(savedGrants)
+        val restored = sessions()
+        restored.restore(savedTabs, next.devices.keys)
+        val baseline = restored.snapshot().toString()
+        var checkpoints = 0
+        restored.persist = { checkpoints++ }
+        now++
+        // Both flags are required. A visible metadata request, or an image
+        // request carrying only suspend, still follows normal recovery policy.
+        for (requestBody in listOf(body("frame").put("metadataOnly", true), body("frame").put("suspend", true))) {
+            assertEquals("recovering", (runCatching {
+                restored.executePeer(next.accept(packet(device.key, requestBody)), next) { checkpoints++ }
+            }.exceptionOrNull() as? HostRejection)?.code)
+        }
+        for (elapsed in listOf(0L, 120_001L)) {
+            now += elapsed
+            val response = restored.executePeer(next.accept(packet(device.key, body("frame")
+                .put("metadataOnly", true).put("suspend", true))), next) { checkpoints++ }
+            assertEquals("$site/saved", response.getString("url"))
+            assertEquals(1L, response.getLong("seq"))
+            assertTrue(response.getBoolean("snapshotV2"))
+            assertTrue(response.getBoolean("autoFit"))
+            assertTrue(response.getBoolean("touchScroll"))
+            assertEquals(720, response.getInt("maxSnapshot"))
+            for (field in listOf("title", "data", "hash", "captureMs", "encodeMs")) assertFalse(field, response.has(field))
+            assertEquals(0, checkpoints)
+            assertEquals(2, pages.size)
+            assertEquals(0, pages.sumOf { it.captures })
+            assertEquals(0, restored.count)
+            assertEquals(2, restored.resting)
+            assertEquals(baseline, restored.snapshot().toString())
+        }
+        restored.persist = {}
+        val opened = restored.executePeer(next.accept(packet(device.key, body("open"))), next) {}
+        assertEquals(firstProfile, pages.last().profile)
+        assertEquals("$site/saved", opened.getString("url"))
+        assertEquals(1L, opened.getLong("seq"))
+        assertEquals(0, pages.last().edits)
+        assertEquals(1, restored.count)
+        assertEquals(1, restored.resting)
+        assertEquals(siblingProfile, restored.snapshot().getJSONObject(0).getString("profile"))
+    }
+
+    @Test fun visibleDormantMetadataStillRestoresAfterItsRecoveryBarrier() = runBlocking {
+        val device = pair()
+        val tabs = sessions()
+        tabs.executePeer(grants.accept(packet(device.key, body("open"))), grants) {}
+        val savedTabs = tabs.snapshot()
+        val savedGrants = grants.checkpoint()
+        tabs.releaseForRestart()
+        now++
+        val next = PeerGrants { now }
+        next.restore(savedGrants)
+        val restored = sessions()
+        restored.restore(savedTabs, next.devices.keys)
+        now += 120_001
+        var checkpoints = 0
+        val response = restored.executePeer(next.accept(packet(device.key, body("frame").put("metadataOnly", true))), next) {
+            checkpoints++
+            assertEquals(1, pages.size)
+        }
+        assertEquals(1, checkpoints)
+        assertEquals(2, pages.size)
+        assertEquals(pages.first().profile, pages.last().profile)
+        assertEquals(1, restored.count)
+        assertEquals(0, restored.resting)
+        assertEquals("Owned fixture", response.getString("title"))
+        assertEquals(0, pages.sumOf { it.captures })
+    }
+
+    @Test fun hiddenMetadataCannotBypassOwnerClosePauseRevokeOrServiceStop() = runBlocking {
+        val device = pair()
+        val sibling = pair()
+        val siblingId = UUID.randomUUID().toString()
+        val tabs = sessions()
+        tabs.executePeer(grants.accept(packet(device.key, body("open"))), grants) {}
+        tabs.executePeer(grants.accept(packet(sibling.key, body("open", siblingId))), grants) {}
+        val savedTabs = tabs.snapshot()
+        val savedGrants = grants.checkpoint()
+        tabs.releaseForRestart()
+        fun recovered(): Pair<PeerGrants, HostSessions> {
+            now++
+            val peer = PeerGrants { now }.apply { restore(savedGrants) }
+            val table = sessions().apply { restore(savedTabs, peer.devices.keys) }
+            now++
+            return peer to table
+        }
+        fun hidden(tab: String = id) = body("frame", tab).put("metadataOnly", true).put("suspend", true)
+        suspend fun read(peer: PeerGrants, table: HostSessions, key: String, tab: String = id) =
+            table.executePeer(peer.accept(packet(key, hidden(tab))), peer) { error("Hidden read must never write") }
+        val (peer, table) = recovered()
+        assertEquals("gone", (runCatching { read(peer, table, sibling.key) }.exceptionOrNull() as? HostRejection)?.code)
+        assertEquals("gone", (runCatching { read(peer, table, device.key, UUID.randomUUID().toString()) }
+            .exceptionOrNull() as? HostRejection)?.code)
+        peer.devices.getValue(device.handle).paused = true
+        assertEquals("denied", (runCatching { read(peer, table, device.key) }.exceptionOrNull() as? HostRejection)?.code)
+        peer.devices.remove(device.handle)
+        assertTrue(runCatching { read(peer, table, device.key) }.isFailure)
+        assertEquals(site, read(peer, table, sibling.key, siblingId).getString("url"))
+        assertEquals(2, table.resting)
+
+        val (closingPeer, closingTable) = recovered()
+        closingTable.executePeer(closingPeer.accept(packet(device.key, body("close"))), closingPeer) {}
+        assertEquals("gone", (runCatching { read(closingPeer, closingTable, device.key) }.exceptionOrNull() as? HostRejection)?.code)
+        assertEquals(site, read(closingPeer, closingTable, sibling.key, siblingId).getString("url"))
+        assertEquals(1, closingTable.resting)
+
+        val (stoppedPeer, stoppedTable) = recovered()
+        stoppedTable.releaseForRestart()
+        assertEquals("gone", (runCatching { read(stoppedPeer, stoppedTable, device.key) }.exceptionOrNull() as? HostRejection)?.code)
+        assertEquals(2, pages.size)
+        assertEquals(0, pages.sumOf { it.captures })
     }
 }

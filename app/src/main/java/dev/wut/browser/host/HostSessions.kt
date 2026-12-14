@@ -133,6 +133,11 @@ internal class HostSessions(
         require(it in listOf(144, 240, 360, 480, 720, 1080) && task.getInt("fps") == 1)
     }
 
+    private fun hiddenMetadata(task: JSONObject) = task.optBoolean("metadataOnly") && task.optBoolean("suspend")
+    private fun metadata(reply: JSONObject, url: String, seq: Long) = reply
+        .put("snapshotV2", true).put("maxSnapshot", 720).put("autoFit", true).put("touchScroll", true)
+        .put("url", url).put("seq", seq)
+
     fun describe() = JSONArray().apply {
         tabs.values.forEach { put(it.owner.take(10) + " · " + it.page.title.take(80)) }
     }
@@ -155,7 +160,7 @@ internal class HostSessions(
         body.remove("token")
         body.put("session", session)
         val frame = body.getString("op") == "frame"
-        val restoringFrame = frame && dormant.containsKey(session)
+        val restoringFrame = frame && dormant.containsKey(session) && !hiddenMetadata(body)
         if (!frame || restoringFrame) {
             grants.protect(request, restoringFrame)
             checkpoint()
@@ -176,6 +181,12 @@ internal class HostSessions(
             val saved = dormant[session]
             if (saved != null) {
                 if (saved.getString("owner") != owner || saved.getString("id") != task.optString("id")) throw HostRejection("gone")
+                if (op == "frame" && hiddenMetadata(task)) {
+                    // Hidden panes keep their saved binding alive without
+                    // allocating a display, loading a site or writing storage.
+                    // A dormant page has no live title or captured image.
+                    return metadata(JSONObject(), saved.getString("url"), saved.getLong("seq"))
+                }
                 if (op == "close") {
                     dormant.remove(session)
                     // Match active-tab close: a delayed open must not create a
@@ -255,7 +266,7 @@ internal class HostSessions(
                 persist()
                 if (tabs[session] !== tab) throw HostRejection("gone")
             }
-            return reply.put("snapshotV2", true).put("maxSnapshot", 720).put("autoFit", true).put("touchScroll", true).put("url", page.url).put("title", page.title.take(160)).put("seq", tab.seq)
+            return metadata(reply, page.url, tab.seq).put("title", page.title.take(160))
         } finally { tab.pending-- }
     }
 

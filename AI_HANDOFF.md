@@ -1,6 +1,6 @@
 # Wut Browser · สถานะการรับช่วงงานอัตโนมัติ
 
-## รับช่วงจาก Master Task · 15 ธันวาคม 2569 เวลา 00:15 น. ไทย
+## รับช่วงจาก Master Task · 15 ธันวาคม 2569 เวลา 00:18 น. ไทย
 
 เจ้าของสั่งให้กลับมาพัฒนาต่อและอนุญาตการแก้โค้ด Commit, Push, PR, Merge และ Release ที่ผ่านเกณฑ์แล้ว คำสั่งหยุดในบันทึกเดิมด้านล่างเป็นประวัติ ไม่ใช่สถานะปัจจุบัน การเผยแพร่ยังต้องผ่านข้อกำหนด Preview ก่อน Stable และข้อกำหนดของแพลตฟอร์ม
 
@@ -13,8 +13,8 @@
 | ผู้รับผิดชอบ | หน้าที่ | ขอบเขตรอบนี้ | สถานะ |
 | --- | --- | --- | --- |
 | Root | สถาปัตยกรรม, ประสานงาน, QA ร่วม, 12 CI/Build/Release/Update | `.github/workflows`, ตัวตรวจหลักฐานใน `scripts`, เอกสารส่งต่อและรวมงาน | รวมงานที่ตรวจแล้ว เตรียม qualification Preview |
-| android_recovery | 01 Android, 06 หลายแท็บ/จอ, 07 Recovery | Kotlin Host และการทดสอบ Android | replay/close/capture แก้แล้ว; กำลังแก้ hidden metadata ไม่ให้ปลุก WebView |
-| web_streaming | 02 Web, 05 Receiver, 08 UI/UX | Web Library, UI regression, Update Center test และ QA receiver อิสระ | แก้ click แล้ว; กำลังรัน Web ทั้งชุดบนโค้ดที่รวมแล้ว |
+| android_recovery | 01 Android, 06 หลายแท็บ/จอ, 07 Recovery | Kotlin Host และการทดสอบ Android | replay/close/capture/hidden metadata ผ่าน targeted checks; กำลังรัน Gradle ชุดรวม |
+| web_streaming | 02 Web, 05 Receiver, 08 UI/UX | Web Library, UI regression, Update Center test และ QA receiver อิสระ | Web ชุดรวมผ่านทั้งหมด; กำลังตรวจ Update Center บน HTTPS Preview จริง |
 | host_security_qa | 03 Host, 04 Network, 09 Security, 10 Resource, 11 QA อิสระ | Cloud Gateway, scheduler, peer transport และ tests | รวม privacy/budget/recovery แล้ว; ตรวจ Android และ release lineage อิสระ |
 
 ### Milestone ที่ตรวจแล้ว
@@ -27,14 +27,15 @@
 - PixelCopy คืน bitmap ครั้งเดียวหลัง native callback จบ ครอบคลุมการยกเลิกก่อน callback และหลัง callback แต่ก่อน coroutine รับผล รวมถึง registration failure แยก completion Handler จากการปิด renderer ผู้ตรวจอิสระตรวจแล้ว และ deterministic tests 5/5 ผ่าน เก็บผลแรกที่ oracle ของ exception identity ไม่ตรงกับ Kotlin stack-trace recovery ไว้ด้วย
 - Snapshot budget คิด bytes ที่มาถึงหลัง lease หมดอายุ/ปิด pane และไม่คืนงบผิดหรือคิดซ้ำ Receiver เปิดคืนเฉพาะ authenticated `recovering` ด้วย host/id/token เดิม ไม่ replay input/navigation และไม่เปิดคืนเพราะ HTTP 503 ทั่วไปหรือ session ended ชุดรวม browser/crypto/budget 19/19 ผ่าน; QA receiver อิสระ 9/9 และ regression 2 ข้อล้มเหลวบน receiver เดิม
 - Update Center ถูกเพิ่มใน CI ของ Chromium/Firefox/WebKit พร้อม frozen distribution, source-before/after, engine version, Stable bundle digest และหลักฐาน 8 ขั้น ตัวตรวจอิสระเทียบทุกไฟล์กับ build manifest/CI digest และ worker Stable pin ไม่เชื่อ self-reported hashes เพียงอย่างเดียว Python 68/68 ผ่าน และ actionlint ผ่านทุก workflow ผู้ตรวจอิสระยืนยันว่าบันทึกสถานะสี่ไฟล์ไม่ลด release/artifact/source checks
-- บนโค้ดที่รวมแล้ว `ca57b19` build ใหม่เป็น shell `064b674f155de68cebcdf821` Update Center ผ่านทั้ง 3 engines (Chromium 151.0.7922.34, Firefox 153, WebKit 26.5) รายละ 8/8 และตัวตรวจรับหลักฐานจริงแล้ว ชุด Web ทั้ง 7 ยังรันใน checkpoint นี้ New receiver/Update Center tests เปิด sandbox; legacy Web harness คงการตั้งค่าที่รายงานไว้เดิม
+- บนโค้ดที่รวมแล้ว `ca57b19` build ใหม่เป็น shell `064b674f155de68cebcdf821` Update Center ผ่านทั้ง 3 engines (Chromium 151.0.7922.34, Firefox 153, WebKit 26.5) รายละ 8/8 และตัวตรวจรับหลักฐานจริงแล้ว ชุด Web ทั้ง 7 ผ่านทั้งหมด รวม storage 16 scenarios, PWA สอง engines, hosting 421, browser 130, PWA compatibility 172, local-files 306 และ local-files UI 202 assertions ตรวจ source/dist หลังจบยังตรงกัน New receiver/Update Center tests เปิด sandbox; legacy Web harness คงการตั้งค่าที่รายงานไว้เดิม
+- Android hidden metadata (`metadataOnly && suspend`) ตอบจาก saved URL/sequence และ capabilities โดยไม่สร้าง WebView ไม่จับภาพ ไม่เขียนดิสก์ และไม่แต่ง title/image ที่ยังไม่มี Regression บนโค้ดเดิมล้มเหลวตามคาด หลังแก้ host suites 26/26 ผ่านและผู้ตรวจอิสระอนุมัติ รวมใน candidate แล้ว ต้องรอ Gradle ชุดรวมยืนยันผลสุดท้าย
 - Desktop unit/supervisor 34/34 และ Public gateway 23/23 ผ่าน Desktop Host 9/10 และ Cloud 71/73 ยังมีข้อจำกัดเครื่องนี้: OS network interfaces ตอบ EPERM และ headless getDisplayMedia ไม่รองรับ ไม่ซ่อนผล ไม่ลด sandbox หรือเปลี่ยน egress policy; ต้องตรวจชุดเต็มบน CI
 
 ### งานที่ยังต้องทำก่อนรวม/เผยแพร่
 
-จุดรวมในเครื่องคือ branch `work/autonomous-20261214` ต่อจาก checkpoint GitHub `0c75a7f` รวมต้นฉบับงานที่ตรวจแล้ว: Web `b07b390`/`637bd91`, Android `c1928a2`/`1fd1bda`/`5f9fb60`, Host `95a97a0`/`ab81b01`, QA `12a4c2d` และ CI verifier/impact ของ root SHA ของการบันทึกผ่าน connector อาจต่างจาก local แต่ต้องเทียบ Git tree ตรงกันก่อนขยับสาขา ตรวจ remote `feature/smart-streaming-host` เพื่อรับโค้ดครบ อย่า cherry-pick งานเดิมซ้ำ
+จุดรวมในเครื่องคือ branch `work/autonomous-20261214` ต่อจาก checkpoint GitHub `d28edc302c7d2c486039e481ebd003c72c8eb9c6` รวมต้นฉบับงานที่ตรวจแล้ว: Web `b07b390`/`637bd91`, Android `c1928a2`/`1fd1bda`/`5f9fb60`/`7de9d96`, Host `95a97a0`/`ab81b01`, QA `12a4c2d` และ CI verifier/impact ของ root SHA ของการบันทึกผ่าน connector อาจต่างจาก local แต่ต้องเทียบ Git tree ตรงกันก่อนขยับสาขา ตรวจ remote `feature/smart-streaming-host` เพื่อรับโค้ดครบ อย่า cherry-pick งานเดิมซ้ำ
 
-กำลังแก้ hidden metadata ของ dormant Android tab: การส่ง `metadataOnly + suspend` ต้องตอบจากข้อมูลที่เก็บไว้โดยไม่ปลุก WebView และไม่ทำ durable mutation เมื่อผ่าน regression/peer review จึงรวมและรัน Gradle ทั้งชุดกับ assets ล่าสุด จากนั้นเปิด qualification Preview สำหรับ feature ชุดรวมไปยัง main เดิม ไม่ merge #30 ก่อน เพราะจะเปลี่ยนฐานที่ CI ของ feature ตรวจ ไม่ปิด/ลบ #29/#30 หรือยกเลิก endurance ที่ยังทำงาน
+เตรียม qualification Preview สำหรับ feature ชุดรวมไปยัง main เดิม ค้น PR ปัจจุบันจากหัวสาขานี้ก่อนสร้างซ้ำ ใช้ title `[qualify-preview-v0.2.1]` และตรวจ GitHub Actions ของ head ที่ส่งจริง พร้อมรัน Gradle ทั้งชุดในเครื่องขนานกัน เมื่อเริ่ม qualification แล้วให้รักษาซอร์ส candidate คงที่จนจบหรือพบข้อผิดพลาดจริง ไม่ merge #30 ก่อน เพราะจะเปลี่ยนฐานที่ CI ของ feature ตรวจ ไม่ปิด/ลบ #29/#30 หรือยกเลิก endurance ที่ยังทำงาน
 
 PR #30 ที่ `1e2e203` แยกจาก feature: run `49328541180` ผ่าน 30 และ 60 นาทีแล้ว ล่าสุด 23 jobs สำเร็จ, 120 นาทียังทำงานและ aggregate ยังไม่จบ ผลเหล่านี้ไม่รับรองโค้ด feature ที่เพิ่มใหม่ main ยัง `f38df59` และ Stable ยัง v0.2.0 / Web 0.3.5 ต้องผ่าน CI ของ Preview ชุดรวม, exact-main, signing certificate, install-over APK 0.2.0 code 11 และตรวจไฟล์ดาวน์โหลดก่อนรายงาน Release
 
