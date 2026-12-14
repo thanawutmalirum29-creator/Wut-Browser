@@ -1,0 +1,55 @@
+{
+  "status": "root-verified-original-short-gates",
+  "head": "e7a59afcaba550d6e030ef28044087f086403d63",
+  "source": "345e86820ade1cda3abb500bef5fcf3ed64cf3f0",
+  "tree": "85303a1690194d53baa2b5e2cda3cb0a41eb3025",
+  "smokes": [
+    {
+      "streams": 1,
+      "durationMs": 5256,
+      "artifact": 16805945623,
+      "digest": "sha256:131caa32bffb6c8ca7cfcebe557855b483a7260ab54c78b641ab8af0d759a69b",
+      "job": 151989298031
+    },
+    {
+      "streams": 2,
+      "durationMs": 5258,
+      "artifact": 16806235461,
+      "digest": "sha256:97bba640ab5bb702402409cf472cb9448d89ef7f242bf2679be23efd6666b897",
+      "job": 151989298021
+    },
+    {
+      "streams": 4,
+      "durationMs": 5255,
+      "artifact": 16805885562,
+      "digest": "sha256:12ae9c1955eccf8fd61bfb2fd288d7c8009592597d65a5cfb60fc2f8e1a7ada7",
+      "job": 151989298120
+    },
+    {
+      "streams": 6,
+      "durationMs": 5257,
+      "artifact": 16805308672,
+      "digest": "sha256:6ad067ec6fd77c0fd9a151d07dac1c749ed251fbbb74f7fdbb7aa1361f316d59",
+      "job": 151989297960
+    },
+    {
+      "streams": 8,
+      "durationMs": 5299,
+      "artifact": 16805268716,
+      "digest": "sha256:18f862f7faf895418c3e1b37e66adea1646a4ebedb5dc66e72aaddb3d40733c5",
+      "job": 151989298144
+    }
+  ],
+  "sourceFiles": 37,
+  "cloudPlay": {
+    "tests": 112,
+    "pass": 112,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "originalLogSHA256": "f4eb0836ed0df929b09cf89d3ef14bfa4e492dfb643fc88b7190045b816d7180"
+  },
+  "remaining": "Original30/60 reports plus Android/exact-main/signed release gates; no physical/WAN claim",
+  "localVerificationCorrection": "First ad-hoc log parser expected TAP # counters. The preserved original log uses Node spec reporter \u2139 counters; exact112/112/0 assertions are retained with that actual format. No CI source, log or repository validator was changed."
+}

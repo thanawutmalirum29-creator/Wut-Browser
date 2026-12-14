@@ -1,0 +1,100 @@
+# Owned loopback Snapshot transport benchmark
+
+This opt-in benchmark measures the shipped Wut receiver over actual byte-paced
+loopback TCP. It is a measurement fixture, with no production behavior changes
+and no new CI performance thresholds. The current Preview candidate remains
+separate from this follow-up branch.
+
+Run from `web/` with the repository's pinned dependencies and an installed
+Chromium. The sandbox stays enabled. `WUT_CHROMIUM` may select an existing
+supported executable; it does not change browser flags or system protections.
+
+```sh
+WUT_CHROMIUM=/path/to/chromium node tests/transport-benchmark.mjs \
+  --rates 128 --screens 2 --seconds 20 --output /absolute/new/evidence-directory
+```
+
+The default matrix is 4, 8, 16, 32, 64, 128, 256, 512 and 1000 decimal kbps,
+with 1, 2, 4, 6 and 8 visible receivers, for 30 seconds per case. These are test
+matrix sizes, not application tab limits. Use a new output directory for each
+run; an existing report is not overwritten by another invocation. Each case is
+persisted separately, including setup or measurement failures, and `report.json`
+records the matrix progress and source hashes.
+
+## What the fixture exercises
+
+The parent page creates same-origin receiver iframes using the original
+`app/src/main/assets/cloud` HTML, scripts and styles. Those receivers share the
+real `WutStreamGroup` scheduler. A test-only `network.json` selects the owned
+same-origin HTTP gateway. The fixture advertises Snapshot V2 up to 720p, with
+Auto Fit and WebRTC disabled. No connection code, account, public relay or
+external game is used.
+
+Before measurement, native Chromium encodes deterministic 16:9 JPEG boards at
+the capture heights and quality levels the adaptive policy can request. The
+owned gateway returns those preencoded images and enforces actual per-session
+control sequence deduplication. This exercises receiver capture selection,
+transport, decoding, painting and input acknowledgement. It does not measure
+production Host capture cost, Host viewport management or Host CPU usage.
+
+The browser initially loads all assets, opens its synthetic sessions and paints
+an image without pacing. The fixture calls the existing `visible(false)` API,
+configures the shared image budget to the requested rate, and drains bootstrap
+traffic. It then starts the TCP pacing epoch and calls `visible(true)` for every
+pane. Session mode remains Smart Auto and delivery remains adaptive. All
+subsequent forwarded TCP payload shares one budget, in both directions across
+all connections. This is named **aggregateTcpKbps**, not an independent uplink
+and downlink rate. A trusted `ArrowRight` press is sent once to each pane during
+the measurement window.
+
+## Reading the measurements
+
+| Field | Meaning |
+| --- | --- |
+| `window.transport.read` | Bytes the proxy has read from its two socket sides. |
+| `submitted` | TCP payload handed to socket writes, including HTTP framing. |
+| `callbackCompleted` | Bytes in writes whose local callback completed successfully. This alone does not prove browser receipt. |
+| `erroredWriteBytes` | Submitted chunks with failed callbacks; partial delivery is unknown. |
+| `pendingWriteBytes` | Submitted bytes whose write callbacks had not settled at the snapshot. |
+| `queuedByDirection` / `discardedQueuedBytes` | Read bytes still awaiting their pacing turn, or discarded before submission. Native socket and kernel buffers are outside this queue counter. |
+| `window.json` | Separately counted JSON request bodies at browser dispatch and origin receipt, plus response bodies at origin creation and actual browser completion. |
+| `window.perPane.paints` | Actual receiver canvas updates, their dimensions and sampled JPEG pixels. One green cell identifies a decoded board state. |
+| `decodedCanvasFps` | Painted canvas updates during the observed window divided by its actual duration. Server-generated images are not substituted for decoded frames. |
+| `acknowledgements` | Actual control request-to-complete-JSON-ACK latency, plus trusted-gesture-to-ACK latency. |
+| `displayedInputAck` | The receiver's own displayed Input ACK values, retained as corroborating observations. |
+| `pendingAtBoundary` | HTTP operations that had neither a complete observed body nor an observed failure at the fixed boundary. |
+| `sessionEffects` | Distinct acknowledged command sequences and exact test-key effects; retries cannot apply the same sequence twice. |
+
+Every snapshot checks `read = submitted + queued + discarded` and
+`submitted = callbackCompleted + erroredWriteBytes + pendingWriteBytes` for
+each direction. Endpoint body completion and canvas pixels are independent
+observations of successful delivery. Socket callback completion is not an
+application acknowledgement.
+
+The fixed-window TCP counters and network rows are copied before later DOM reads
+or teardown. Browser pixel/input timestamps use a measured browser-to-driver
+clock offset, with its round-trip uncertainty recorded. A separate bounded drain
+and final context abort record later traffic; they do not replace pending work at
+the original window boundary. New requests or aborted operations remain visible
+in the raw per-case traces. The source hashes must remain identical before and
+after every case and at the end of the run.
+
+## Limits and failures
+
+At very low rates, metadata and control traffic compete with image bodies, and
+an operation may still be pending or fail under the receiver's existing 20-second
+deadline. The benchmark does not extend that deadline, retry the case until it
+looks successful, or require every board state to paint. A network abort is
+recorded with its actual error and elapsed timeline; it is not automatically
+called a timeout when the browser exposes only a generic abort. `measured` means
+that a case produced its measurement record, not that it met a minimum FPS,
+latency or usability target.
+
+The current transport is plain HTTP on owned `127.0.0.1` sockets. Counts include
+HTTP payload/framing but exclude IP/TCP headers, TCP ACK packets and
+retransmissions. There is no TLS, packet-loss, physical mobile, WAN, power or
+production-host-capacity claim. Bootstrap is explicitly excluded. Optional
+process statistics refer only to the Node fixture and Playwright driver, not a
+renderer, the whole browser, the operating system or a real Host. The program
+does not alter production versions, distribution pins, workflow gates or user
+data.

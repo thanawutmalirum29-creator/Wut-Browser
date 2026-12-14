@@ -1,5 +1,20 @@
 # Wut Browser · สถานะการรับช่วงงานอัตโนมัติ
 
+## ตรวจ benchmark จริงและพบ retirement recovery blocker · 15 December 2026 03:44 Asia/Bangkok
+
+**ยังไม่ Merge/Release** Candidate PR#31 ยัง e7a59af / tested merge345e868 / tree85303a ตามรายละเอียดใน [qualification milestone](docs/evidence/qualification-e7a59af/README.md) งานนี้อยู่ `work/transport-byte-benchmark-20261215` แยกจาก candidate
+
+- Benchmark driver/docs author commit `78cd3b954848dcccedfb53023f13fe1ac19bb1bc` ผ่าน Root+Host independent review บน sourceba19e2bb/e3b3a18f/pacerb32a71f0 จริง Positive128kbps2จอ20วินาทีได้4paintedstatesและ2validACKต่อจอ; independent4kbps1จอ5วินาทีได้0paint/ACKในwindowและเก็บlateACK/queued/discardedแยกตรงจริง ไม่มีperformancefloor ข้อมูลต้นฉบับและsourceแต่ละรอบอยู่ [controls](docs/evidence/transport-benchmark-controls/README.md)
+- Full45-case4–1000kbps×1/2/4/6/8จอ×30วินาที **ยังไม่เริ่ม ณ checkpointนี้** ต้องfreezeหลังPushแล้วให้web_streamingรันต่อ ห้ามเอาผลpositivecontrolแทนmatrixหรือphysicalWAN/Hostcost
+- e7Android primary5shardsผ่าน64unique=56pass+8allowedskip, build101JVM/sharedAPKs/sourceทั้งหมด Rootตรวจซ้ำแล้ว รวมvisual7+8+16PNGแยกผู้ตรวจ Canonical/API35ยังรอoriginals; published-source/same-source upgradejobsขึ้นsuccessแต่ยังต้องตรวจoriginalphasecontracts
+- **Profile-upgradeใหม่ล้มก่อนAPKupdate** job151993236276/artifact16806157843, exact native retired IDยังอยู่ทั้งที่appoperationไม่มี Seedผ่าน; pendingcompletionคาบเกี่ยวintermediateprocess4899ที่ถูกforce-stop ก่อนpreflight4993 ล้ม อ่าน [originalfailure](docs/evidence/qualification-e7a59af/root-profile-upgrade-failure-review.json) ไม่มีnativeoperationtraceจึงระบุdurabilitycauseเป็นinferenceและไม่อ้างลำดับที่ไม่ได้เก็บ
+- android_recoveryกำลังออกแบบ/ทำisolatedrepairจากe7: durable exact-ID retiredProfileIds/schema3 แยกจากpendingUIoperation,เก็บก่อนnativeDELETEและหลังcompletion,reconcileตอนstartup,สงวนID,ไม่ลบunknownnamesและไม่ทำcompletedCLEARซ้ำ ต้องมีfaultregression/migration/actualdevicequalificationใหม่ ไม่เปลี่ยนเวลาหรือassertionเดิม
+- e8f60นาทีจบจริง121checkpoints/3,600,260ms/source37 Root+HostตรวจoriginalZIPแล้ว TerminaloldrunยังfailureเพราะcanonicalAndroid; successfulLinux/Windows/Hostgroupsยังผ่านunchangedreusepolicy New e7Cloud30/60ยังทำงาน ไม่ยกเลิก
+- Root+3agentsจริง: Rootintegration/push/independentproof/schema review; Androidretirementrepairและpendingdevice; WebbenchmarkmatrixและWebproof; Hostindependentbenchmark/schema/security reviewและtimedCloud ไม่มีสร้าง12agentsจำลอง
+
+ขั้นต่อไป: Pushreviewedbenchmarkcheckpointแล้วfreezeรัน45กรณี; แก้retirementrecoveryพร้อมindependentreviewและstrictCIใหม่; เก็บnewcanonical/API35/30/60originalsทั้งหมดแม้candidateถูกhold; อัปเดตPR#31และhandoffต่อที่milestoneจริง Mainf38df59/Stable0.2.0/ProductionWeb0.3.5ยังไม่เปลี่ยน ไม่มีsigned0.2.1releaseในcheckpointนี้
+
+
 ## เครื่องมือวัด TCP แยกสาขาผ่านการตรวจ · 15 December 2026 03:33 Asia/Bangkok
 
 งาน Master Task ยังดำเนินต่อ Candidate PR#31 คง `e7a59afcaba550d6e030ef28044087f086403d63` / merge `345e86820ade1cda3abb500bef5fcf3ed64cf3f0` / tree `85303a1690194d53baa2b5e2cda3cb0a41eb3025` ไม่รวมเครื่องมือใหม่นี้ระหว่าง qualification และ main ยังคง f38df59 ตาม API ล่าสุด

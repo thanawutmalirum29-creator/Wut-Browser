@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "status": "passed-with-capture-scope",
+  "reviewer": "web_streaming",
+  "head": "e7a59afcaba550d6e030ef28044087f086403d63",
+  "testedMerge": "345e86820ade1cda3abb500bef5fcf3ed64cf3f0",
+  "run": 49383688332,
+  "artifact": {
+    "id": 16806407082,
+    "size": 4531077,
+    "digest": "sha256:a5649d6b62484ead9116743e043d3f6e08cb26cfce94b618c0d74f48c2017653"
+  },
+  "originalMembersMatched": 17,
+  "screenshotsActuallyViewed": [
+    "en-profiles.png",
+    "en-new-tab.png",
+    "en-clear.png",
+    "en-delete.png",
+    "th-profiles.png",
+    "th-new-tab.png",
+    "th-clear.png",
+    "th-delete.png"
+  ],
+  "sourceEvidence": {
+    "build-inputs.json": "b1c088c2f155e7d83f61274d05daa901bc2d37d732b6444008db4e3db3e32a32",
+    "device-run.json": "580a16d684df78e072f5d022c5e352661ea5d621aa6b16f2edb5ae7c49053c0b"
+  },
+  "findings": [
+    "Both English and Thai profile cards show readable target profile names, Go to tab, Clear data and Delete profile. Clear data is enabled on this provider.",
+    "New-tab dialogs show independent-profile explanation, Local and Auto Cloud choices, and unobscured Cancel/Open actions.",
+    "Clear dialogs identify the owned profile and explicitly scope closure, cookies/logins/site storage/cache/service-worker removal to its profile and all its tabs. Cancel and Continue are visible.",
+    "Delete dialogs identify permanent profile/site-data/tab removal and the possible next-process completion boundary. Cancel and Continue are visible.",
+    "No overlapping or obscured confirmation action is visible in these eight original images."
+  ],
+  "nonBlockingCopy": [
+    "English singular count remains 1 open tabs; unchanged known copy polish."
+  ],
+  "captureLimits": [
+    "Profile sheet captures are scrolled to the owned row. Earlier explanatory paragraphs above that viewport are supported by the raw fixture observations, not claimed visible in these screenshots.",
+    "The captures and existing test receipts show cancellation/retained marker checks. This review did not perform any destructive operation, replay an app test, or claim physical-device coverage.",
+    "This visual review does not replace the separate canonical fullscreen-helper or whole-suite-duration gate."
+  ],
+  "files": {
+    "en-clear.png": "239248349fca4389e18db87f881521ad340dcece92c1a4689bc97130aa172167",
+    "en-clear.xml": "98111b00e859b28915766c1c529f820135104e6f4bda13a106361be57cf8c3ad",
+    "en-delete.png": "7b624816c5546aff97db586491e50d116fbe26e83a589bfbcfd63c4aa9c32bd3",
+    "en-delete.xml": "35f7c4e4a728a3de14386c7eee5d79009b4289a6c35a1ce194d6c67654d05dd2",
+    "en-new-tab.png": "37c9a7fcf6a5152fc3053587b6f5a7f2444322d1cd49c104f5e7ee1bcd6b286c",
+    "en-new-tab.xml": "007533f3d921a3c8f23fedde4391508330afbac4d5da3a9ab67210577154075e",
+    "en-profiles.png": "4bb882c926dc46e5693bfd8f70f39f00661c32c3e07380371df27cad217e7d88",
+    "en-profiles.xml": "7356ec6a7093b47ea8dc7de1bcd13c0cbf53538c6fb5df2e8ebdbf3dd20d7b03",
+    "evidence.json": "85e912931227840d78e7615eddc3cace389e32487c700deef2c34cad0852b630",
+    "th-clear.png": "3747c5417850029886f3cf0ab643ae1fc5065039f57d2764013988319732e398",
+    "th-clear.xml": "0a0c85c6b4ce74014878f09b54ec133b200af313eaf7cc2afc87ef31347cd338",
+    "th-delete.png": "ff4f5fdf9c0f05031f86f8fbdc5159b1a6cd9ac5c4cdcb01394f9a5cc448456e",
+    "th-delete.xml": "166afe51fe1554ef9c174f1cedf0fbed681889748b1b3dd18cc99621da2b835f",
+    "th-new-tab.png": "1ce186a9a9f6469b50bdba9e7b53a1eca44bf5c2c6bd2a785df99c5074d3cc13",
+    "th-new-tab.xml": "7ab5de062548b502875ba931141aefdb2268cd3751c436250a41b5939ddd24c7",
+    "th-profiles.png": "c32c22edbf0d38f22413bc112fa4fa1990b1fab9689d8aa937784c34603ecd92",
+    "th-profiles.xml": "0973d61833c7b5c3f910f5630ca7cab88c8108c1d01088f40e12d7aea5e656ae"
+  },
+  "androidApi": 37,
+  "sourceEvidenceAlsoMatchedOriginalZip": true
+}

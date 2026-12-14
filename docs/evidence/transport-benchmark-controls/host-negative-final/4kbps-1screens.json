@@ -1,0 +1,810 @@
+{
+  "schema": 1,
+  "status": "measured",
+  "aggregateTcpKbps": 4,
+  "screens": 1,
+  "requestedSeconds": 5,
+  "started": "2026-12-14T20:41:43.859Z",
+  "sourceBefore": {
+    "app/src/main/assets/cloud/unified.html": "24654be0964ed182b22516e885ff3b7b337b1ddbe46cd11b5cbe15707f37bcd8",
+    "app/src/main/assets/cloud/unified.css": "19bb8bf5c71b573a7cf7878c3989eb0226af40956e09cb72d9b7b1cf219638af",
+    "app/src/main/assets/cloud/unified.js": "39488118b298c79ada1815860c33abef03980efc79bbe8f96a338f08b8f3232c",
+    "app/src/main/assets/cloud/editor.js": "8ae095588c3db22cac31837073973cb0e57c170ff5b110407e40f692eba2141c",
+    "app/src/main/assets/cloud/direct-client.js": "eb95fc28577d8a98bc5a22ce27cb74e8bb18015407468c10def6342bc2263fe1",
+    "app/src/main/assets/cloud/direct-worker.js": "36a52871dd791dd88a5d4e51298f73ea757b4fb7dfba37ae8580acb900d5bd1d",
+    "app/src/main/assets/cloud/smart-network.js": "1c3dd79f371d0e1a61cb06d24972ff2db4c1734a74e643bfff2234441aad2f8b",
+    "app/src/main/assets/cloud/stream-budget.js": "01afb5cf1eae706c15809c27e34b4a9480a3fde7cc13cf4cdfe8819db18d36bf",
+    "app/src/main/assets/cloud/stream-controls.js": "3090dc90af759751c2bcaa7c90ab117da50d50da6ff64849ca8ebf541ca2f22c",
+    "app/src/main/assets/cloud/keyboard.js": "2f6ef316e139d4528c2b8cc0ba0373e7bd770c3e09ca3d5dab8dbce2a6887baa",
+    "app/src/main/assets/cloud/network.json": "d1173135a364b6e2548f10afdf4a8fa633ce8106f3a559b27caf99ed8856177e",
+    "web/tests/transport-benchmark.mjs": "ba19e2bb61c9de692c3059c1ad066344e389f5863b1c7de372f8bb843d57c0dc",
+    "web/tests/support/loopback-pacer.mjs": "b32a71f0544e129944b66eb0fe071df2bde8c64191bab65a8c798d46bba61cbf",
+    "web/package.json": "151f548c74b499b798de14dfbd03764b38315d5579c364ba1b129df0a51aed38",
+    "web/package-lock.json": "e2edbbe1e0e71f3b43b5082676add8de9e92b06d7943f3874f08ede801810249",
+    "docs/TRANSPORT_BENCHMARK.md": "e3b3a18fc938b73e6af791fb3f3d6dfd3d9a2e2de4ab25170b111e6fc0a4e530"
+  },
+  "gitBefore": {
+    "head": "da230b013f8f53ac25fc13f6b98b1a1a01f0e688",
+    "tree": "999aa480524736a08943af2eda0d9b977fa6034c",
+    "paths": {
+      "app/src/main/assets/cloud/unified.html": "matches HEAD",
+      "app/src/main/assets/cloud/unified.css": "matches HEAD",
+      "app/src/main/assets/cloud/unified.js": "matches HEAD",
+      "app/src/main/assets/cloud/editor.js": "matches HEAD",
+      "app/src/main/assets/cloud/direct-client.js": "matches HEAD",
+      "app/src/main/assets/cloud/direct-worker.js": "matches HEAD",
+      "app/src/main/assets/cloud/smart-network.js": "matches HEAD",
+      "app/src/main/assets/cloud/stream-budget.js": "matches HEAD",
+      "app/src/main/assets/cloud/stream-controls.js": "matches HEAD",
+      "app/src/main/assets/cloud/keyboard.js": "matches HEAD",
+      "app/src/main/assets/cloud/network.json": "matches HEAD",
+      "web/tests/transport-benchmark.mjs": "uncommitted new file; exact working bytes are SHA-pinned in sourceBefore",
+      "web/tests/support/loopback-pacer.mjs": "matches HEAD",
+      "web/package.json": "matches HEAD",
+      "web/package-lock.json": "matches HEAD",
+      "docs/TRANSPORT_BENCHMARK.md": "uncommitted new file; exact working bytes are SHA-pinned in sourceBefore"
+    }
+  },
+  "gestures": [
+    {
+      "pane": 0,
+      "key": "ArrowRight",
+      "status": "dispatched",
+      "plannedOffsetMs": 1000,
+      "startedAt": 1797280905248.3823,
+      "dispatchedAt": 1797280905297.6765
+    }
+  ],
+  "originCalls": [
+    {
+      "serial": 1,
+      "pane": null,
+      "op": "hosts",
+      "phase": "bootstrap",
+      "receivedAt": 1797280904030.587,
+      "requestJsonBytes": 0,
+      "responseJsonBytes": 260,
+      "responseCreatedAt": 1797280904030.596,
+      "originWriteFinishedAt": 1797280904030.77,
+      "originClosedAt": 1797280904030.813,
+      "originWriteFinished": true
+    },
+    {
+      "serial": 2,
+      "pane": 0,
+      "op": "open",
+      "phase": "bootstrap",
+      "receivedAt": 1797280904040.168,
+      "requestJsonBytes": 304,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "capture": null,
+      "hadKnown": false,
+      "responseJsonBytes": 147,
+      "responseCreatedAt": 1797280904040.1985,
+      "originWriteFinishedAt": 1797280904040.3748,
+      "originClosedAt": 1797280904040.3896,
+      "originWriteFinished": true
+    },
+    {
+      "serial": 3,
+      "pane": 0,
+      "op": "frame",
+      "phase": "bootstrap",
+      "receivedAt": 1797280904053.7126,
+      "requestJsonBytes": 250,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "capture": {
+        "height": 360,
+        "jpeg": 67,
+        "fps": 1
+      },
+      "hadKnown": false,
+      "image": {
+        "scene": 0,
+        "width": 640,
+        "height": 360,
+        "jpeg": 67,
+        "included": true,
+        "jpegBytes": 20163
+      },
+      "responseJsonBytes": 27115,
+      "responseCreatedAt": 1797280904053.8723,
+      "originWriteFinishedAt": 1797280904054.0881,
+      "originClosedAt": 1797280904054.094,
+      "originWriteFinished": true
+    },
+    {
+      "serial": 4,
+      "pane": 0,
+      "op": "frame",
+      "phase": "bootstrap",
+      "receivedAt": 1797280904083.774,
+      "requestJsonBytes": 242,
+      "seq": null,
+      "metadataOnly": true,
+      "probe": false,
+      "capture": null,
+      "hadKnown": false,
+      "responseJsonBytes": 147,
+      "responseCreatedAt": 1797280904083.7896,
+      "originWriteFinishedAt": 1797280904083.929,
+      "originClosedAt": 1797280904083.9321,
+      "originWriteFinished": true
+    },
+    {
+      "serial": 5,
+      "pane": 0,
+      "op": "frame",
+      "phase": "measurement",
+      "receivedAt": 1797280906602.8606,
+      "requestJsonBytes": 249,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "capture": {
+        "height": 64,
+        "jpeg": 30,
+        "fps": 1
+      },
+      "hadKnown": false,
+      "image": {
+        "scene": 0,
+        "width": 114,
+        "height": 64,
+        "jpeg": 30,
+        "included": true,
+        "jpegBytes": 1665
+      },
+      "responseJsonBytes": 2451,
+      "responseCreatedAt": 1797280906602.9712,
+      "originWriteFinishedAt": 1797280906603.123,
+      "originClosedAt": 1797280906603.1262,
+      "originWriteFinished": true
+    },
+    {
+      "serial": 6,
+      "pane": 0,
+      "op": "control",
+      "phase": "measurement",
+      "receivedAt": 1797280908851.6467,
+      "requestJsonBytes": 288,
+      "seq": 1,
+      "metadataOnly": false,
+      "probe": false,
+      "capture": null,
+      "hadKnown": false,
+      "duplicate": false,
+      "commands": {
+        "down": 1,
+        "up": 0
+      },
+      "responseJsonBytes": 171,
+      "responseCreatedAt": 1797280908855.2026,
+      "originWriteFinishedAt": 1797280908855.471,
+      "originClosedAt": 1797280908855.4773,
+      "originWriteFinished": true
+    }
+  ],
+  "browserCalls": [
+    {
+      "serial": 1,
+      "pane": null,
+      "op": "hosts",
+      "phase": "bootstrap",
+      "requestedAt": 1797280904025.157,
+      "requestJsonBytes": 0,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "commandCount": null,
+      "status": 200,
+      "headersAt": 1797280904035.455,
+      "finishedAt": 1797280904035.8005,
+      "bodyReceivedAt": 1797280904037.7053,
+      "responseJsonBytes": 260
+    },
+    {
+      "serial": 2,
+      "pane": 0,
+      "op": "open",
+      "phase": "bootstrap",
+      "requestedAt": 1797280904036.982,
+      "requestJsonBytes": 304,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "commandCount": null,
+      "status": 200,
+      "headersAt": 1797280904043.373,
+      "finishedAt": 1797280904043.616,
+      "bodyReceivedAt": 1797280904049.4521,
+      "responseJsonBytes": 147
+    },
+    {
+      "serial": 3,
+      "pane": 0,
+      "op": "frame",
+      "phase": "bootstrap",
+      "requestedAt": 1797280904050.8984,
+      "requestJsonBytes": 250,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "commandCount": null,
+      "status": 200,
+      "headersAt": 1797280904057.0835,
+      "finishedAt": 1797280904057.721,
+      "bodyReceivedAt": 1797280904062.6824,
+      "responseJsonBytes": 27115
+    },
+    {
+      "serial": 4,
+      "pane": 0,
+      "op": "frame",
+      "phase": "bootstrap",
+      "requestedAt": 1797280904080.6594,
+      "requestJsonBytes": 242,
+      "seq": null,
+      "metadataOnly": true,
+      "probe": false,
+      "commandCount": null,
+      "status": 200,
+      "headersAt": 1797280904086.7532,
+      "finishedAt": 1797280904087.4258,
+      "bodyReceivedAt": 1797280904087.835,
+      "responseJsonBytes": 147
+    },
+    {
+      "serial": 5,
+      "pane": 0,
+      "op": "frame",
+      "phase": "measurement",
+      "requestedAt": 1797280904250.3362,
+      "requestJsonBytes": 249,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "commandCount": null,
+      "status": 200,
+      "headersAt": 1797280907375.0366,
+      "bodyError": "Error"
+    },
+    {
+      "serial": 6,
+      "pane": 0,
+      "op": "control",
+      "phase": "measurement",
+      "requestedAt": 1797280905287.7117,
+      "requestJsonBytes": 288,
+      "seq": 1,
+      "metadataOnly": false,
+      "probe": false,
+      "commandCount": 1,
+      "status": 200,
+      "headersAt": 1797280909668.8872,
+      "finishedAt": 1797280910337.2405,
+      "bodyReceivedAt": 1797280910339.405,
+      "responseJsonBytes": 171,
+      "ack": {
+        "seq": 1,
+        "results": 1,
+        "allAccepted": true,
+        "valid": true
+      }
+    },
+    {
+      "serial": 7,
+      "pane": 0,
+      "op": "control",
+      "phase": "drain",
+      "requestedAt": 1797280910338.9407,
+      "requestJsonBytes": 289,
+      "seq": 2,
+      "metadataOnly": false,
+      "probe": false,
+      "commandCount": 1
+    }
+  ],
+  "serverErrors": [],
+  "pageErrors": [],
+  "forbiddenRequests": [],
+  "blockedRequests": [],
+  "clock": {
+    "browserMinusNodeMs": 0.067138671875,
+    "roundTripUncertaintyMs": 0.5098876953125
+  },
+  "warmup": {
+    "elapsedMs": 387.991943359375,
+    "transport": {
+      "read": {
+        "up": 9603,
+        "down": 206972
+      },
+      "submitted": {
+        "up": 9603,
+        "down": 206972
+      },
+      "callbackCompleted": {
+        "up": 9603,
+        "down": 206972
+      },
+      "erroredWriteBytes": {
+        "up": 0,
+        "down": 0
+      },
+      "pendingWriteBytes": {
+        "up": 0,
+        "down": 0
+      },
+      "discardedQueuedBytes": {
+        "up": 0,
+        "down": 0
+      },
+      "maxQueuedBytes": 98626,
+      "writes": 32,
+      "newConnections": 7,
+      "activeConnectionsAtStart": 0,
+      "errors": [],
+      "elapsedMs": 385.2058710000001,
+      "kbps": 0,
+      "queuedBytes": 0,
+      "queuedByDirection": {
+        "up": 0,
+        "down": 0
+      },
+      "queuedChunks": 0,
+      "inFlight": 0,
+      "activeConnections": 7,
+      "scope": "aggregate bidirectional TCP payload submitted to local sockets; callbacks are not endpoint ACKs; no IP/TCP headers, ACKs, retransmissions or packet-loss model; queued bytes exclude native socket/kernel buffers"
+    },
+    "originRequests": 4,
+    "browserRequests": 4,
+    "excluded": true
+  },
+  "window": {
+    "startedAt": 1797280904248.017,
+    "endedAt": 1797280909252.2983,
+    "elapsedMs": 5004.28125,
+    "deadlineOvershootMs": 4.28125,
+    "domReadCompletedAt": 1797280909289.6404,
+    "transport": {
+      "read": {
+        "up": 1717,
+        "down": 2985
+      },
+      "submitted": {
+        "up": 1717,
+        "down": 730
+      },
+      "callbackCompleted": {
+        "up": 1717,
+        "down": 730
+      },
+      "erroredWriteBytes": {
+        "up": 0,
+        "down": 0
+      },
+      "pendingWriteBytes": {
+        "up": 0,
+        "down": 0
+      },
+      "discardedQueuedBytes": {
+        "up": 0,
+        "down": 0
+      },
+      "maxQueuedBytes": 3191,
+      "writes": 245,
+      "newConnections": 1,
+      "activeConnectionsAtStart": 7,
+      "errors": [],
+      "elapsedMs": 5005.420281000001,
+      "kbps": 4,
+      "queuedBytes": 2255,
+      "queuedByDirection": {
+        "up": 0,
+        "down": 2255
+      },
+      "queuedChunks": 2,
+      "inFlight": 0,
+      "activeConnections": 8,
+      "scope": "aggregate bidirectional TCP payload submitted to local sockets; callbacks are not endpoint ACKs; no IP/TCP headers, ACKs, retransmissions or packet-loss model; queued bytes exclude native socket/kernel buffers"
+    },
+    "perPane": [
+      {
+        "pane": 0,
+        "sameDocument": true,
+        "observedStateAfterBoundary": "Online",
+        "paints": [],
+        "paintedFrames": 0,
+        "decodedCanvasFps": 0,
+        "distinctScenes": [],
+        "trustedInputs": [
+          {
+            "at": 1797280905284.6328,
+            "type": "keydown",
+            "trusted": true,
+            "repeat": false
+          },
+          {
+            "at": 1797280905293.233,
+            "type": "keyup",
+            "trusted": true,
+            "repeat": false
+          }
+        ],
+        "acknowledgements": [],
+        "displayedInputAck": [],
+        "observerFaults": []
+      }
+    ],
+    "pendingAtBoundary": [
+      {
+        "serial": 5,
+        "pane": 0,
+        "op": "frame",
+        "elapsedMs": 5001.962158203125
+      },
+      {
+        "serial": 6,
+        "pane": 0,
+        "op": "control",
+        "elapsedMs": 3964.586669921875
+      }
+    ],
+    "gestures": [
+      {
+        "pane": 0,
+        "key": "ArrowRight",
+        "status": "dispatched",
+        "plannedOffsetMs": 1000,
+        "startedAt": 1797280905248.3823,
+        "dispatchedAt": 1797280905297.6765
+      }
+    ],
+    "apiRequests": {
+      "origin": [
+        {
+          "serial": 5,
+          "pane": 0,
+          "op": "frame",
+          "phase": "measurement",
+          "receivedAt": 1797280906602.8606,
+          "requestJsonBytes": 249,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "capture": {
+            "height": 64,
+            "jpeg": 30,
+            "fps": 1
+          },
+          "hadKnown": false,
+          "image": {
+            "scene": 0,
+            "width": 114,
+            "height": 64,
+            "jpeg": 30,
+            "included": true,
+            "jpegBytes": 1665
+          },
+          "responseJsonBytes": 2451,
+          "responseCreatedAt": 1797280906602.9712,
+          "originWriteFinishedAt": 1797280906603.123,
+          "originClosedAt": 1797280906603.1262,
+          "originWriteFinished": true
+        },
+        {
+          "serial": 6,
+          "pane": 0,
+          "op": "control",
+          "phase": "measurement",
+          "receivedAt": 1797280908851.6467,
+          "requestJsonBytes": 288,
+          "seq": 1,
+          "metadataOnly": false,
+          "probe": false,
+          "capture": null,
+          "hadKnown": false,
+          "duplicate": false,
+          "commands": {
+            "down": 1,
+            "up": 0
+          },
+          "responseJsonBytes": 171,
+          "responseCreatedAt": 1797280908855.2026,
+          "originWriteFinishedAt": 1797280908855.471,
+          "originClosedAt": 1797280908855.4773,
+          "originWriteFinished": true
+        }
+      ],
+      "browser": [
+        {
+          "serial": 5,
+          "pane": 0,
+          "op": "frame",
+          "phase": "measurement",
+          "requestedAt": 1797280904250.3362,
+          "requestJsonBytes": 249,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "commandCount": null,
+          "status": 200,
+          "headersAt": 1797280907375.0366
+        },
+        {
+          "serial": 6,
+          "pane": 0,
+          "op": "control",
+          "phase": "measurement",
+          "requestedAt": 1797280905287.7117,
+          "requestJsonBytes": 288,
+          "seq": 1,
+          "metadataOnly": false,
+          "probe": false,
+          "commandCount": 1
+        }
+      ]
+    },
+    "json": {
+      "browserRequestBodiesStarted": 537,
+      "originRequestBodiesReceived": 537,
+      "originResponseBodiesCreated": 2622,
+      "browserResponseBodiesReceived": 0
+    },
+    "requestFailures": [],
+    "nodeHarness": {
+      "cpuMicroseconds": {
+        "user": 119189,
+        "system": 36701
+      },
+      "memoryBefore": {
+        "rss": 138555392,
+        "heapTotal": 116678656,
+        "heapUsed": 63391952,
+        "external": 11678875,
+        "arrayBuffers": 4126808
+      },
+      "memoryAfter": {
+        "rss": 141701120,
+        "heapTotal": 117592064,
+        "heapUsed": 66027072,
+        "external": 11737948,
+        "arrayBuffers": 4154369
+      },
+      "scope": "This Node fixture and Playwright driver process only; not renderer, Host or whole-browser CPU/RAM"
+    }
+  },
+  "drain": {
+    "completed": false,
+    "maximumMs": 2500,
+    "observedAt": 1797280911813.4336,
+    "transport": {
+      "read": {
+        "up": 2596,
+        "down": 2985
+      },
+      "submitted": {
+        "up": 2067,
+        "down": 1612
+      },
+      "callbackCompleted": {
+        "up": 2067,
+        "down": 1612
+      },
+      "erroredWriteBytes": {
+        "up": 0,
+        "down": 0
+      },
+      "pendingWriteBytes": {
+        "up": 0,
+        "down": 0
+      },
+      "discardedQueuedBytes": {
+        "up": 0,
+        "down": 0
+      },
+      "maxQueuedBytes": 3191,
+      "writes": 369,
+      "newConnections": 1,
+      "activeConnectionsAtStart": 7,
+      "errors": [],
+      "elapsedMs": 7565.521392999999,
+      "kbps": 4,
+      "queuedBytes": 1902,
+      "queuedByDirection": {
+        "up": 529,
+        "down": 1373
+      },
+      "queuedChunks": 2,
+      "inFlight": 0,
+      "activeConnections": 2,
+      "scope": "aggregate bidirectional TCP payload submitted to local sockets; callbacks are not endpoint ACKs; no IP/TCP headers, ACKs, retransmissions or packet-loss model; queued bytes exclude native socket/kernel buffers"
+    },
+    "activeHttpRequests": 2,
+    "excludedFromWindow": true
+  },
+  "observerAfterDrain": [
+    {
+      "pane": 0,
+      "sameDocument": true,
+      "paints": [
+        {
+          "at": 1797280904074,
+          "counter": 1,
+          "width": 640,
+          "height": 360,
+          "scene": 0,
+          "pixels": [
+            [
+              39,
+              161,
+              104,
+              255
+            ],
+            [
+              49,
+              82,
+              189,
+              255
+            ],
+            [
+              49,
+              82,
+              189,
+              255
+            ],
+            [
+              49,
+              82,
+              189,
+              255
+            ]
+          ]
+        }
+      ],
+      "inputs": [
+        {
+          "at": 1797280905284.7,
+          "type": "keydown",
+          "trusted": true,
+          "repeat": false
+        },
+        {
+          "at": 1797280905293.3,
+          "type": "keyup",
+          "trusted": true,
+          "repeat": false
+        }
+      ],
+      "output": [
+        {
+          "at": 1797280904044.9,
+          "inputAckMs": null,
+          "inbound": 407,
+          "outbound": 304,
+          "state": "Connecting…"
+        },
+        {
+          "at": 1797280904074,
+          "inputAckMs": null,
+          "inbound": 27522,
+          "outbound": 554,
+          "state": "Online"
+        },
+        {
+          "at": 1797280904086.6,
+          "inputAckMs": null,
+          "inbound": 27669,
+          "outbound": 796,
+          "state": "Online"
+        }
+      ],
+      "faults": [],
+      "info": {
+        "state": "Online"
+      },
+      "canvas": {
+        "width": 640,
+        "height": 360
+      }
+    }
+  ],
+  "workload": {
+    "plannedGestures": 1,
+    "complete": true,
+    "missingGestures": []
+  },
+  "delivery": {
+    "panesWithPaint": 0,
+    "panesWithAck": 0,
+    "observedRequestFailures": 0,
+    "note": "Counts and latency observations are results, not a minimum FPS or low-bandwidth pass assertion."
+  },
+  "abort": {
+    "observedAt": 1797280911837.6294,
+    "transport": {
+      "read": {
+        "up": 2596,
+        "down": 2985
+      },
+      "submitted": {
+        "up": 2067,
+        "down": 1622
+      },
+      "callbackCompleted": {
+        "up": 2067,
+        "down": 1622
+      },
+      "erroredWriteBytes": {
+        "up": 0,
+        "down": 0
+      },
+      "pendingWriteBytes": {
+        "up": 0,
+        "down": 0
+      },
+      "discardedQueuedBytes": {
+        "up": 529,
+        "down": 1363
+      },
+      "maxQueuedBytes": 3191,
+      "writes": 370,
+      "newConnections": 1,
+      "activeConnectionsAtStart": 7,
+      "errors": [],
+      "elapsedMs": 7589.646123999999,
+      "kbps": 4,
+      "queuedBytes": 0,
+      "queuedByDirection": {
+        "up": 0,
+        "down": 0
+      },
+      "queuedChunks": 0,
+      "inFlight": 0,
+      "activeConnections": 0,
+      "scope": "aggregate bidirectional TCP payload submitted to local sockets; callbacks are not endpoint ACKs; no IP/TCP headers, ACKs, retransmissions or packet-loss model; queued bytes exclude native socket/kernel buffers"
+    },
+    "excludedFromWindow": true
+  },
+  "finished": "2026-12-14T20:41:51.837Z",
+  "totalElapsedMs": 7978.203857421875,
+  "sessionEffects": [
+    {
+      "pane": 0,
+      "opens": 1,
+      "appliedDistinctSequences": 1,
+      "completeValidBrowserAckBodies": 1,
+      "rightKeyDownEffects": 1,
+      "distinctKeyDownCommands": 1,
+      "distinctKeyUpCommands": 0
+    }
+  ],
+  "sourceAfter": {
+    "app/src/main/assets/cloud/unified.html": "24654be0964ed182b22516e885ff3b7b337b1ddbe46cd11b5cbe15707f37bcd8",
+    "app/src/main/assets/cloud/unified.css": "19bb8bf5c71b573a7cf7878c3989eb0226af40956e09cb72d9b7b1cf219638af",
+    "app/src/main/assets/cloud/unified.js": "39488118b298c79ada1815860c33abef03980efc79bbe8f96a338f08b8f3232c",
+    "app/src/main/assets/cloud/editor.js": "8ae095588c3db22cac31837073973cb0e57c170ff5b110407e40f692eba2141c",
+    "app/src/main/assets/cloud/direct-client.js": "eb95fc28577d8a98bc5a22ce27cb74e8bb18015407468c10def6342bc2263fe1",
+    "app/src/main/assets/cloud/direct-worker.js": "36a52871dd791dd88a5d4e51298f73ea757b4fb7dfba37ae8580acb900d5bd1d",
+    "app/src/main/assets/cloud/smart-network.js": "1c3dd79f371d0e1a61cb06d24972ff2db4c1734a74e643bfff2234441aad2f8b",
+    "app/src/main/assets/cloud/stream-budget.js": "01afb5cf1eae706c15809c27e34b4a9480a3fde7cc13cf4cdfe8819db18d36bf",
+    "app/src/main/assets/cloud/stream-controls.js": "3090dc90af759751c2bcaa7c90ab117da50d50da6ff64849ca8ebf541ca2f22c",
+    "app/src/main/assets/cloud/keyboard.js": "2f6ef316e139d4528c2b8cc0ba0373e7bd770c3e09ca3d5dab8dbce2a6887baa",
+    "app/src/main/assets/cloud/network.json": "d1173135a364b6e2548f10afdf4a8fa633ce8106f3a559b27caf99ed8856177e",
+    "web/tests/transport-benchmark.mjs": "ba19e2bb61c9de692c3059c1ad066344e389f5863b1c7de372f8bb843d57c0dc",
+    "web/tests/support/loopback-pacer.mjs": "b32a71f0544e129944b66eb0fe071df2bde8c64191bab65a8c798d46bba61cbf",
+    "web/package.json": "151f548c74b499b798de14dfbd03764b38315d5579c364ba1b129df0a51aed38",
+    "web/package-lock.json": "e2edbbe1e0e71f3b43b5082676add8de9e92b06d7943f3874f08ede801810249",
+    "docs/TRANSPORT_BENCHMARK.md": "e3b3a18fc938b73e6af791fb3f3d6dfd3d9a2e2de4ab25170b111e6fc0a4e530"
+  },
+  "gitAfter": {
+    "head": "da230b013f8f53ac25fc13f6b98b1a1a01f0e688",
+    "tree": "999aa480524736a08943af2eda0d9b977fa6034c"
+  },
+  "sourceUnchanged": true
+}

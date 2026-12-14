@@ -1,0 +1,115 @@
+{
+  "files": [
+    {
+      "path": "root-primary-shards-verification.json",
+      "bytes": 13945,
+      "sha256": "d702d195964bc172ed53fb3ae085a0f9af16ecff4cb7f6c39374bf82fa4fa7ae"
+    },
+    {
+      "path": "root-build-input-verification.json",
+      "bytes": 1352,
+      "sha256": "225d7e14c691af205eeb08177519b90bf563579407647ce1daa52e5447e6e1c3"
+    },
+    {
+      "path": "root-controls-localization-visual-review.json",
+      "bytes": 17106,
+      "sha256": "e599f60853ddefa42d3b978ef1f1ea0448c3896c8c6f06d32d110fea081ee0d3"
+    },
+    {
+      "path": "root-visual-member-checks.json",
+      "bytes": 4745,
+      "sha256": "f49bed74520be860986a84fea89bbc7207d82858e34801ab5ba01d63fc23c148"
+    },
+    {
+      "path": "profile-localization-independent-visual-review.json",
+      "bytes": 3844,
+      "sha256": "fd969589cfe0d00fb24e5d35bc63fbfe9023dd5af66398c7264c399258f3e5bd"
+    },
+    {
+      "path": "controls-popup-independent-visual-review.json",
+      "bytes": 10726,
+      "sha256": "94042dc722b84592aec1abb29fc3e850a46ab61351e037d527b2b20399a0fccd"
+    },
+    {
+      "path": "root-profile-upgrade-failure-review.json",
+      "bytes": 4292,
+      "sha256": "239b971a1a1b1a6733e0db738f1cb605ef3957583b95dc908618f88376bcfccb"
+    },
+    {
+      "path": "profile-upgrade-failure.json",
+      "bytes": 4315,
+      "sha256": "da1381346410443cff207cb83063d47417b5a9f929546bee6e4b1a7d8a098e59"
+    },
+    {
+      "path": "profile-upgrade-original-job.log",
+      "bytes": 210368,
+      "sha256": "1a98e49f251b34418ba91e4311118484de8abae148ba69a4161dc526db057383"
+    },
+    {
+      "path": "root-short-gates-verification.json",
+      "bytes": 1888,
+      "sha256": "58dacbab6a4cf92292882e9f4e0c03a1abedd27c493bb7937b1617c8ad763a65"
+    },
+    {
+      "path": "root-desktop-host-reuse-verification.json",
+      "bytes": 8437,
+      "sha256": "477dd148dc1fef8eee4bc7f7a1a96c7395cfda1f2e71dc7b38faf9137daf96e8"
+    },
+    {
+      "path": "producer-terminal-eligibility.json",
+      "bytes": 805,
+      "sha256": "92aaebc397407184dc9f10fbe5ec382ae1ad2ba0f0ba337e60d3075dda08a1d6"
+    },
+    {
+      "path": "root-web-runtime-verification.json",
+      "bytes": 6095,
+      "sha256": "f0060058ce96a4e20d66e33a5a9295925d562e1f80bc912d78065d6637652ec4"
+    },
+    {
+      "path": "e8f60-root-verification.json",
+      "bytes": 2310,
+      "sha256": "fb8edc5a31c7a1216ffe0c5a8ce14ab30791969d31202b5d280026c48d50c2d2"
+    },
+    {
+      "path": "profile-upgrade-original/seed.json",
+      "bytes": 27216,
+      "sha256": "d89132f52e669523e096e0af4eb2f38521e15df6a3ccf581bd0817b48a58bc17"
+    },
+    {
+      "path": "profile-upgrade-original/preflight.json",
+      "bytes": 977,
+      "sha256": "b6bb0d40ebbf5a515fa684d1d9cae0d761d883dd889d8062581cb5f27d884f5e"
+    },
+    {
+      "path": "profile-upgrade-original/checkpoint.json",
+      "bytes": 26083,
+      "sha256": "e146a02e25536c2fe753a883d1e0b615382d658270c502178161b7164c32709a"
+    },
+    {
+      "path": "profile-upgrade-original/result.json",
+      "bytes": 468,
+      "sha256": "7195588533a5b4034d261f6d2d9bd9a2b07ab6fef8417b3a40e92a05eac9eac0"
+    },
+    {
+      "path": "profile-upgrade-original/preflight-raw.txt",
+      "bytes": 3558,
+      "sha256": "4ca979322a8d91932078bad188e668d9a3c9677fea274bb587c2854d6ccb6b2a"
+    },
+    {
+      "path": "profile-upgrade-original/preflight-junit.json",
+      "bytes": 114,
+      "sha256": "9ab0bdb1c795608b5ce77b8b2ef565993c23afbbf1fac1de1da1ddd7c50e5c26"
+    },
+    {
+      "path": "profile-upgrade-original/before-preflight-process-stop.json",
+      "bytes": 227,
+      "sha256": "b9e00613e9125fec283e609a37e843b0ba2d7221d7beb8f54d4c87ec27e2f58f"
+    },
+    {
+      "path": "profile-upgrade-original/before-preflight-launch.txt",
+      "bytes": 164,
+      "sha256": "8607b64c7575379de7a257f29e0e4f0d1200e5caeec2f5530906bbc87d08b86e"
+    }
+  ],
+  "note": "Source-bound receipts and selected exact failed-original records; complete original artifact ZIPs remain in original GitHub run and local evidence directories."
+}

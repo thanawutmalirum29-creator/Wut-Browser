@@ -1,0 +1,4579 @@
+{
+  "schema": 1,
+  "status": "measured",
+  "aggregateTcpKbps": 128,
+  "screens": 2,
+  "requestedSeconds": 20,
+  "started": "2026-12-14T20:36:50.058Z",
+  "sourceBefore": {
+    "app/src/main/assets/cloud/unified.html": "24654be0964ed182b22516e885ff3b7b337b1ddbe46cd11b5cbe15707f37bcd8",
+    "app/src/main/assets/cloud/unified.css": "19bb8bf5c71b573a7cf7878c3989eb0226af40956e09cb72d9b7b1cf219638af",
+    "app/src/main/assets/cloud/unified.js": "39488118b298c79ada1815860c33abef03980efc79bbe8f96a338f08b8f3232c",
+    "app/src/main/assets/cloud/editor.js": "8ae095588c3db22cac31837073973cb0e57c170ff5b110407e40f692eba2141c",
+    "app/src/main/assets/cloud/direct-client.js": "eb95fc28577d8a98bc5a22ce27cb74e8bb18015407468c10def6342bc2263fe1",
+    "app/src/main/assets/cloud/direct-worker.js": "36a52871dd791dd88a5d4e51298f73ea757b4fb7dfba37ae8580acb900d5bd1d",
+    "app/src/main/assets/cloud/smart-network.js": "1c3dd79f371d0e1a61cb06d24972ff2db4c1734a74e643bfff2234441aad2f8b",
+    "app/src/main/assets/cloud/stream-budget.js": "01afb5cf1eae706c15809c27e34b4a9480a3fde7cc13cf4cdfe8819db18d36bf",
+    "app/src/main/assets/cloud/stream-controls.js": "3090dc90af759751c2bcaa7c90ab117da50d50da6ff64849ca8ebf541ca2f22c",
+    "app/src/main/assets/cloud/keyboard.js": "2f6ef316e139d4528c2b8cc0ba0373e7bd770c3e09ca3d5dab8dbce2a6887baa",
+    "app/src/main/assets/cloud/network.json": "d1173135a364b6e2548f10afdf4a8fa633ce8106f3a559b27caf99ed8856177e",
+    "web/tests/transport-benchmark.mjs": "b235eade0d7662736f91006e6a76c2c230fcad9e73ed9bc51e6415cc7275301b",
+    "web/tests/support/loopback-pacer.mjs": "b32a71f0544e129944b66eb0fe071df2bde8c64191bab65a8c798d46bba61cbf",
+    "web/package.json": "151f548c74b499b798de14dfbd03764b38315d5579c364ba1b129df0a51aed38",
+    "web/package-lock.json": "e2edbbe1e0e71f3b43b5082676add8de9e92b06d7943f3874f08ede801810249",
+    "docs/TRANSPORT_BENCHMARK.md": "0e5c49b461de7d11d2d3dd9aca886901e37d48838eff80487725ea97eedbc38f"
+  },
+  "gitBefore": {
+    "head": "da230b013f8f53ac25fc13f6b98b1a1a01f0e688",
+    "tree": "999aa480524736a08943af2eda0d9b977fa6034c",
+    "paths": {
+      "app/src/main/assets/cloud/unified.html": "matches HEAD",
+      "app/src/main/assets/cloud/unified.css": "matches HEAD",
+      "app/src/main/assets/cloud/unified.js": "matches HEAD",
+      "app/src/main/assets/cloud/editor.js": "matches HEAD",
+      "app/src/main/assets/cloud/direct-client.js": "matches HEAD",
+      "app/src/main/assets/cloud/direct-worker.js": "matches HEAD",
+      "app/src/main/assets/cloud/smart-network.js": "matches HEAD",
+      "app/src/main/assets/cloud/stream-budget.js": "matches HEAD",
+      "app/src/main/assets/cloud/stream-controls.js": "matches HEAD",
+      "app/src/main/assets/cloud/keyboard.js": "matches HEAD",
+      "app/src/main/assets/cloud/network.json": "matches HEAD",
+      "web/tests/transport-benchmark.mjs": "uncommitted new file; exact working bytes are SHA-pinned in sourceBefore",
+      "web/tests/support/loopback-pacer.mjs": "matches HEAD",
+      "web/package.json": "matches HEAD",
+      "web/package-lock.json": "matches HEAD",
+      "docs/TRANSPORT_BENCHMARK.md": "uncommitted new file; exact working bytes are SHA-pinned in sourceBefore"
+    }
+  },
+  "gestures": [
+    {
+      "pane": 0,
+      "startedAt": 1797280612454.7107,
+      "key": "ArrowRight",
+      "dispatchedAt": 1797280612489.051
+    },
+    {
+      "pane": 1,
+      "startedAt": 1797280612803.6646,
+      "key": "ArrowRight",
+      "dispatchedAt": 1797280612833.291
+    }
+  ],
+  "originCalls": [
+    {
+      "serial": 1,
+      "pane": null,
+      "op": "hosts",
+      "phase": "bootstrap",
+      "receivedAt": 1797280610235.7856,
+      "requestJsonBytes": 0,
+      "responseJsonBytes": 260,
+      "responseCreatedAt": 1797280610235.7942,
+      "originWriteFinishedAt": 1797280610235.9556,
+      "originClosedAt": 1797280610235.9783,
+      "originWriteFinished": true
+    },
+    {
+      "serial": 2,
+      "pane": null,
+      "op": "hosts",
+      "phase": "bootstrap",
+      "receivedAt": 1797280610238.042,
+      "requestJsonBytes": 0,
+      "responseJsonBytes": 260,
+      "responseCreatedAt": 1797280610238.0479,
+      "originWriteFinishedAt": 1797280610238.1697,
+      "originClosedAt": 1797280610238.1777,
+      "originWriteFinished": true
+    },
+    {
+      "serial": 3,
+      "pane": 0,
+      "op": "open",
+      "phase": "bootstrap",
+      "receivedAt": 1797280610242.466,
+      "requestJsonBytes": 303,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "capture": null,
+      "hadKnown": false,
+      "responseJsonBytes": 147,
+      "responseCreatedAt": 1797280610242.498,
+      "originWriteFinishedAt": 1797280610242.585,
+      "originClosedAt": 1797280610242.597,
+      "originWriteFinished": true
+    },
+    {
+      "serial": 4,
+      "pane": 1,
+      "op": "open",
+      "phase": "bootstrap",
+      "receivedAt": 1797280610245.2285,
+      "requestJsonBytes": 303,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "capture": null,
+      "hadKnown": false,
+      "responseJsonBytes": 147,
+      "responseCreatedAt": 1797280610245.2412,
+      "originWriteFinishedAt": 1797280610245.2993,
+      "originClosedAt": 1797280610245.3013,
+      "originWriteFinished": true
+    },
+    {
+      "serial": 5,
+      "pane": 0,
+      "op": "frame",
+      "phase": "bootstrap",
+      "receivedAt": 1797280610257.3398,
+      "requestJsonBytes": 250,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "capture": {
+        "height": 360,
+        "jpeg": 67,
+        "fps": 1
+      },
+      "hadKnown": false,
+      "image": {
+        "scene": 0,
+        "width": 640,
+        "height": 360,
+        "jpeg": 67,
+        "included": true,
+        "jpegBytes": 20163
+      },
+      "responseJsonBytes": 27115,
+      "responseCreatedAt": 1797280610257.4177,
+      "originWriteFinishedAt": 1797280610257.52,
+      "originClosedAt": 1797280610257.5237,
+      "originWriteFinished": true
+    },
+    {
+      "serial": 6,
+      "pane": 1,
+      "op": "frame",
+      "phase": "bootstrap",
+      "receivedAt": 1797280610262.2974,
+      "requestJsonBytes": 250,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "capture": {
+        "height": 360,
+        "jpeg": 67,
+        "fps": 1
+      },
+      "hadKnown": false,
+      "image": {
+        "scene": 0,
+        "width": 640,
+        "height": 360,
+        "jpeg": 67,
+        "included": true,
+        "jpegBytes": 20139
+      },
+      "responseJsonBytes": 27083,
+      "responseCreatedAt": 1797280610262.3582,
+      "originWriteFinishedAt": 1797280610262.4387,
+      "originClosedAt": 1797280610262.441,
+      "originWriteFinished": true
+    },
+    {
+      "serial": 7,
+      "pane": 0,
+      "op": "frame",
+      "phase": "bootstrap",
+      "receivedAt": 1797280610287.58,
+      "requestJsonBytes": 242,
+      "seq": null,
+      "metadataOnly": true,
+      "probe": false,
+      "capture": null,
+      "hadKnown": false,
+      "responseJsonBytes": 147,
+      "responseCreatedAt": 1797280610287.5967,
+      "originWriteFinishedAt": 1797280610287.678,
+      "originClosedAt": 1797280610287.6797,
+      "originWriteFinished": true
+    },
+    {
+      "serial": 8,
+      "pane": 1,
+      "op": "frame",
+      "phase": "bootstrap",
+      "receivedAt": 1797280610287.9062,
+      "requestJsonBytes": 242,
+      "seq": null,
+      "metadataOnly": true,
+      "probe": false,
+      "capture": null,
+      "hadKnown": false,
+      "responseJsonBytes": 147,
+      "responseCreatedAt": 1797280610287.9187,
+      "originWriteFinishedAt": 1797280610288.0464,
+      "originClosedAt": 1797280610288.0488,
+      "originWriteFinished": true
+    },
+    {
+      "serial": 9,
+      "pane": 0,
+      "op": "frame",
+      "phase": "measurement",
+      "receivedAt": 1797280610511.6316,
+      "requestJsonBytes": 250,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "capture": {
+        "height": 144,
+        "jpeg": 42,
+        "fps": 1
+      },
+      "hadKnown": false,
+      "image": {
+        "scene": 0,
+        "width": 256,
+        "height": 144,
+        "jpeg": 42,
+        "included": true,
+        "jpegBytes": 4894
+      },
+      "responseJsonBytes": 6759,
+      "responseCreatedAt": 1797280610511.7166,
+      "originWriteFinishedAt": 1797280610511.8772,
+      "originClosedAt": 1797280610511.8796,
+      "originWriteFinished": true
+    },
+    {
+      "serial": 10,
+      "pane": 1,
+      "op": "frame",
+      "phase": "measurement",
+      "receivedAt": 1797280611076.4243,
+      "requestJsonBytes": 250,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "capture": {
+        "height": 144,
+        "jpeg": 42,
+        "fps": 1
+      },
+      "hadKnown": false,
+      "image": {
+        "scene": 0,
+        "width": 256,
+        "height": 144,
+        "jpeg": 42,
+        "included": true,
+        "jpegBytes": 4866
+      },
+      "responseJsonBytes": 6719,
+      "responseCreatedAt": 1797280611076.5234,
+      "originWriteFinishedAt": 1797280611076.6572,
+      "originClosedAt": 1797280611076.6597,
+      "originWriteFinished": true
+    },
+    {
+      "serial": 11,
+      "pane": 0,
+      "op": "frame",
+      "phase": "measurement",
+      "receivedAt": 1797280611641.5552,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "capture": {
+        "height": 144,
+        "jpeg": 42,
+        "fps": 1
+      },
+      "hadKnown": true,
+      "image": {
+        "scene": 0,
+        "width": 256,
+        "height": 144,
+        "jpeg": 42,
+        "included": false,
+        "jpegBytes": 0
+      },
+      "responseJsonBytes": 221,
+      "responseCreatedAt": 1797280611641.5916,
+      "originWriteFinishedAt": 1797280611641.7185,
+      "originClosedAt": 1797280611641.7227,
+      "originWriteFinished": true
+    },
+    {
+      "serial": 12,
+      "pane": 1,
+      "op": "frame",
+      "phase": "measurement",
+      "receivedAt": 1797280612081.9082,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "capture": {
+        "height": 144,
+        "jpeg": 42,
+        "fps": 1
+      },
+      "hadKnown": true,
+      "image": {
+        "scene": 0,
+        "width": 256,
+        "height": 144,
+        "jpeg": 42,
+        "included": false,
+        "jpegBytes": 0
+      },
+      "responseJsonBytes": 221,
+      "responseCreatedAt": 1797280612081.9397,
+      "originWriteFinishedAt": 1797280612082.0923,
+      "originClosedAt": 1797280612082.1018,
+      "originWriteFinished": true
+    },
+    {
+      "serial": 13,
+      "pane": 0,
+      "op": "control",
+      "phase": "measurement",
+      "receivedAt": 1797280612544.812,
+      "requestJsonBytes": 288,
+      "seq": 1,
+      "metadataOnly": false,
+      "probe": false,
+      "capture": null,
+      "hadKnown": false,
+      "duplicate": false,
+      "commands": {
+        "down": 1,
+        "up": 0
+      },
+      "responseJsonBytes": 171,
+      "responseCreatedAt": 1797280612546.0173,
+      "originWriteFinishedAt": 1797280612546.152,
+      "originClosedAt": 1797280612546.1577,
+      "originWriteFinished": true
+    },
+    {
+      "serial": 14,
+      "pane": 0,
+      "op": "control",
+      "phase": "measurement",
+      "receivedAt": 1797280612629.5603,
+      "requestJsonBytes": 289,
+      "seq": 2,
+      "metadataOnly": false,
+      "probe": false,
+      "capture": null,
+      "hadKnown": false,
+      "duplicate": false,
+      "commands": {
+        "down": 0,
+        "up": 1
+      },
+      "responseJsonBytes": 171,
+      "responseCreatedAt": 1797280612629.6934,
+      "originWriteFinishedAt": 1797280612629.8452,
+      "originClosedAt": 1797280612629.848,
+      "originWriteFinished": true
+    },
+    {
+      "serial": 15,
+      "pane": 0,
+      "op": "frame",
+      "phase": "measurement",
+      "receivedAt": 1797280612715.4382,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "capture": {
+        "height": 144,
+        "jpeg": 42,
+        "fps": 1
+      },
+      "hadKnown": true,
+      "image": {
+        "scene": 0,
+        "width": 256,
+        "height": 144,
+        "jpeg": 42,
+        "included": false,
+        "jpegBytes": 0
+      },
+      "responseJsonBytes": 221,
+      "responseCreatedAt": 1797280612715.4734,
+      "originWriteFinishedAt": 1797280612715.5986,
+      "originClosedAt": 1797280612715.6006,
+      "originWriteFinished": true
+    },
+    {
+      "serial": 16,
+      "pane": 1,
+      "op": "control",
+      "phase": "measurement",
+      "receivedAt": 1797280612889.8857,
+      "requestJsonBytes": 288,
+      "seq": 1,
+      "metadataOnly": false,
+      "probe": false,
+      "capture": null,
+      "hadKnown": false,
+      "duplicate": false,
+      "commands": {
+        "down": 1,
+        "up": 0
+      },
+      "responseJsonBytes": 171,
+      "responseCreatedAt": 1797280612889.9927,
+      "originWriteFinishedAt": 1797280612890.105,
+      "originClosedAt": 1797280612890.1074,
+      "originWriteFinished": true
+    },
+    {
+      "serial": 17,
+      "pane": 1,
+      "op": "control",
+      "phase": "measurement",
+      "receivedAt": 1797280612972.5776,
+      "requestJsonBytes": 289,
+      "seq": 2,
+      "metadataOnly": false,
+      "probe": false,
+      "capture": null,
+      "hadKnown": false,
+      "duplicate": false,
+      "commands": {
+        "down": 0,
+        "up": 1
+      },
+      "responseJsonBytes": 171,
+      "responseCreatedAt": 1797280612972.6953,
+      "originWriteFinishedAt": 1797280612972.7998,
+      "originClosedAt": 1797280612972.802,
+      "originWriteFinished": true
+    },
+    {
+      "serial": 18,
+      "pane": 1,
+      "op": "frame",
+      "phase": "measurement",
+      "receivedAt": 1797280613056.716,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "capture": {
+        "height": 144,
+        "jpeg": 42,
+        "fps": 1
+      },
+      "hadKnown": true,
+      "image": {
+        "scene": 0,
+        "width": 256,
+        "height": 144,
+        "jpeg": 42,
+        "included": false,
+        "jpegBytes": 0
+      },
+      "responseJsonBytes": 221,
+      "responseCreatedAt": 1797280613056.7456,
+      "originWriteFinishedAt": 1797280613056.912,
+      "originClosedAt": 1797280613056.9143,
+      "originWriteFinished": true
+    },
+    {
+      "serial": 19,
+      "pane": 0,
+      "op": "frame",
+      "phase": "measurement",
+      "receivedAt": 1797280613717.0715,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "capture": {
+        "height": 144,
+        "jpeg": 42,
+        "fps": 1
+      },
+      "hadKnown": true,
+      "image": {
+        "scene": 0,
+        "width": 256,
+        "height": 144,
+        "jpeg": 42,
+        "included": false,
+        "jpegBytes": 0
+      },
+      "responseJsonBytes": 221,
+      "responseCreatedAt": 1797280613717.1033,
+      "originWriteFinishedAt": 1797280613717.318,
+      "originClosedAt": 1797280613717.3208,
+      "originWriteFinished": true
+    },
+    {
+      "serial": 20,
+      "pane": 1,
+      "op": "frame",
+      "phase": "measurement",
+      "receivedAt": 1797280614060.9675,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "capture": {
+        "height": 144,
+        "jpeg": 42,
+        "fps": 1
+      },
+      "hadKnown": true,
+      "image": {
+        "scene": 0,
+        "width": 256,
+        "height": 144,
+        "jpeg": 42,
+        "included": false,
+        "jpegBytes": 0
+      },
+      "responseJsonBytes": 221,
+      "responseCreatedAt": 1797280614061.0005,
+      "originWriteFinishedAt": 1797280614061.1685,
+      "originClosedAt": 1797280614061.1714,
+      "originWriteFinished": true
+    },
+    {
+      "serial": 21,
+      "pane": 0,
+      "op": "frame",
+      "phase": "measurement",
+      "receivedAt": 1797280614715.807,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "capture": {
+        "height": 144,
+        "jpeg": 42,
+        "fps": 1
+      },
+      "hadKnown": true,
+      "image": {
+        "scene": 0,
+        "width": 256,
+        "height": 144,
+        "jpeg": 42,
+        "included": false,
+        "jpegBytes": 0
+      },
+      "responseJsonBytes": 221,
+      "responseCreatedAt": 1797280614715.8643,
+      "originWriteFinishedAt": 1797280614715.9695,
+      "originClosedAt": 1797280614715.9717,
+      "originWriteFinished": true
+    },
+    {
+      "serial": 22,
+      "pane": 1,
+      "op": "frame",
+      "phase": "measurement",
+      "receivedAt": 1797280615059.4194,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "capture": {
+        "height": 144,
+        "jpeg": 42,
+        "fps": 1
+      },
+      "hadKnown": true,
+      "image": {
+        "scene": 0,
+        "width": 256,
+        "height": 144,
+        "jpeg": 42,
+        "included": false,
+        "jpegBytes": 0
+      },
+      "responseJsonBytes": 221,
+      "responseCreatedAt": 1797280615059.4456,
+      "originWriteFinishedAt": 1797280615059.6511,
+      "originClosedAt": 1797280615059.6533,
+      "originWriteFinished": true
+    },
+    {
+      "serial": 23,
+      "pane": 0,
+      "op": "frame",
+      "phase": "measurement",
+      "receivedAt": 1797280619220.6602,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "capture": {
+        "height": 144,
+        "jpeg": 38,
+        "fps": 1
+      },
+      "hadKnown": true,
+      "image": {
+        "scene": 1,
+        "width": 256,
+        "height": 144,
+        "jpeg": 38,
+        "included": true,
+        "jpegBytes": 4620
+      },
+      "responseJsonBytes": 6391,
+      "responseCreatedAt": 1797280619220.7405,
+      "originWriteFinishedAt": 1797280619221.0242,
+      "originClosedAt": 1797280619221.0303,
+      "originWriteFinished": true
+    },
+    {
+      "serial": 24,
+      "pane": 1,
+      "op": "frame",
+      "phase": "measurement",
+      "receivedAt": 1797280619757.107,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "capture": {
+        "height": 144,
+        "jpeg": 38,
+        "fps": 1
+      },
+      "hadKnown": true,
+      "image": {
+        "scene": 1,
+        "width": 256,
+        "height": 144,
+        "jpeg": 38,
+        "included": true,
+        "jpegBytes": 4721
+      },
+      "responseJsonBytes": 6527,
+      "responseCreatedAt": 1797280619757.206,
+      "originWriteFinishedAt": 1797280619757.3342,
+      "originClosedAt": 1797280619757.3367,
+      "originWriteFinished": true
+    },
+    {
+      "serial": 25,
+      "pane": 0,
+      "op": "frame",
+      "phase": "measurement",
+      "receivedAt": 1797280620819.5015,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "capture": {
+        "height": 144,
+        "jpeg": 38,
+        "fps": 1
+      },
+      "hadKnown": true,
+      "image": {
+        "scene": 2,
+        "width": 256,
+        "height": 144,
+        "jpeg": 38,
+        "included": true,
+        "jpegBytes": 4719
+      },
+      "responseJsonBytes": 6523,
+      "responseCreatedAt": 1797280620819.5586,
+      "originWriteFinishedAt": 1797280620819.7136,
+      "originClosedAt": 1797280620819.716,
+      "originWriteFinished": true
+    },
+    {
+      "serial": 26,
+      "pane": 1,
+      "op": "frame",
+      "phase": "measurement",
+      "receivedAt": 1797280621363.272,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "capture": {
+        "height": 144,
+        "jpeg": 38,
+        "fps": 1
+      },
+      "hadKnown": true,
+      "image": {
+        "scene": 2,
+        "width": 256,
+        "height": 144,
+        "jpeg": 38,
+        "included": true,
+        "jpegBytes": 4742
+      },
+      "responseJsonBytes": 6555,
+      "responseCreatedAt": 1797280621363.3374,
+      "originWriteFinishedAt": 1797280621363.5159,
+      "originClosedAt": 1797280621363.5188,
+      "originWriteFinished": true
+    },
+    {
+      "serial": 27,
+      "pane": 0,
+      "op": "frame",
+      "phase": "measurement",
+      "receivedAt": 1797280622422.8438,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "capture": {
+        "height": 144,
+        "jpeg": 38,
+        "fps": 1
+      },
+      "hadKnown": true,
+      "image": {
+        "scene": 2,
+        "width": 256,
+        "height": 144,
+        "jpeg": 38,
+        "included": false,
+        "jpegBytes": 0
+      },
+      "responseJsonBytes": 221,
+      "responseCreatedAt": 1797280622422.8845,
+      "originWriteFinishedAt": 1797280622423.0928,
+      "originClosedAt": 1797280622423.096,
+      "originWriteFinished": true
+    },
+    {
+      "serial": 28,
+      "pane": 1,
+      "op": "frame",
+      "phase": "measurement",
+      "receivedAt": 1797280622964.24,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "capture": {
+        "height": 144,
+        "jpeg": 38,
+        "fps": 1
+      },
+      "hadKnown": true,
+      "image": {
+        "scene": 2,
+        "width": 256,
+        "height": 144,
+        "jpeg": 38,
+        "included": false,
+        "jpegBytes": 0
+      },
+      "responseJsonBytes": 221,
+      "responseCreatedAt": 1797280622964.2634,
+      "originWriteFinishedAt": 1797280622964.4185,
+      "originClosedAt": 1797280622964.4211,
+      "originWriteFinished": true
+    },
+    {
+      "serial": 29,
+      "pane": 0,
+      "op": "frame",
+      "phase": "measurement",
+      "receivedAt": 1797280624053.9565,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "capture": {
+        "height": 144,
+        "jpeg": 38,
+        "fps": 1
+      },
+      "hadKnown": true,
+      "image": {
+        "scene": 2,
+        "width": 256,
+        "height": 144,
+        "jpeg": 38,
+        "included": false,
+        "jpegBytes": 0
+      },
+      "responseJsonBytes": 221,
+      "responseCreatedAt": 1797280624053.9897,
+      "originWriteFinishedAt": 1797280624054.2185,
+      "originClosedAt": 1797280624054.2214,
+      "originWriteFinished": true
+    },
+    {
+      "serial": 30,
+      "pane": 1,
+      "op": "frame",
+      "phase": "measurement",
+      "receivedAt": 1797280624566.8867,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "capture": {
+        "height": 144,
+        "jpeg": 38,
+        "fps": 1
+      },
+      "hadKnown": true,
+      "image": {
+        "scene": 2,
+        "width": 256,
+        "height": 144,
+        "jpeg": 38,
+        "included": false,
+        "jpegBytes": 0
+      },
+      "responseJsonBytes": 221,
+      "responseCreatedAt": 1797280624566.9177,
+      "originWriteFinishedAt": 1797280624567.041,
+      "originClosedAt": 1797280624567.044,
+      "originWriteFinished": true
+    },
+    {
+      "serial": 31,
+      "pane": 0,
+      "op": "frame",
+      "phase": "measurement",
+      "receivedAt": 1797280625624.3843,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "capture": {
+        "height": 144,
+        "jpeg": 38,
+        "fps": 1
+      },
+      "hadKnown": true,
+      "image": {
+        "scene": 3,
+        "width": 256,
+        "height": 144,
+        "jpeg": 38,
+        "included": true,
+        "jpegBytes": 4715
+      },
+      "responseJsonBytes": 6519,
+      "responseCreatedAt": 1797280625624.518,
+      "originWriteFinishedAt": 1797280625624.6802,
+      "originClosedAt": 1797280625624.6965,
+      "originWriteFinished": true
+    },
+    {
+      "serial": 32,
+      "pane": 1,
+      "op": "frame",
+      "phase": "measurement",
+      "receivedAt": 1797280626168.9475,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "capture": {
+        "height": 144,
+        "jpeg": 38,
+        "fps": 1
+      },
+      "hadKnown": true,
+      "image": {
+        "scene": 3,
+        "width": 256,
+        "height": 144,
+        "jpeg": 38,
+        "included": true,
+        "jpegBytes": 4735
+      },
+      "responseJsonBytes": 6547,
+      "responseCreatedAt": 1797280626169.1995,
+      "originWriteFinishedAt": 1797280626169.3755,
+      "originClosedAt": 1797280626169.3782,
+      "originWriteFinished": true
+    },
+    {
+      "serial": 33,
+      "pane": 0,
+      "op": "frame",
+      "phase": "measurement",
+      "receivedAt": 1797280627224.6978,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "capture": {
+        "height": 144,
+        "jpeg": 38,
+        "fps": 1
+      },
+      "hadKnown": true,
+      "image": {
+        "scene": 3,
+        "width": 256,
+        "height": 144,
+        "jpeg": 38,
+        "included": false,
+        "jpegBytes": 0
+      },
+      "responseJsonBytes": 221,
+      "responseCreatedAt": 1797280627224.729,
+      "originWriteFinishedAt": 1797280627224.943,
+      "originClosedAt": 1797280627224.9456,
+      "originWriteFinished": true
+    },
+    {
+      "serial": 34,
+      "pane": 1,
+      "op": "frame",
+      "phase": "measurement",
+      "receivedAt": 1797280627770.432,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "capture": {
+        "height": 144,
+        "jpeg": 38,
+        "fps": 1
+      },
+      "hadKnown": true,
+      "image": {
+        "scene": 3,
+        "width": 256,
+        "height": 144,
+        "jpeg": 38,
+        "included": false,
+        "jpegBytes": 0
+      },
+      "responseJsonBytes": 221,
+      "responseCreatedAt": 1797280627770.5002,
+      "originWriteFinishedAt": 1797280627770.7427,
+      "originClosedAt": 1797280627770.7456,
+      "originWriteFinished": true
+    },
+    {
+      "serial": 35,
+      "pane": 0,
+      "op": "frame",
+      "phase": "measurement",
+      "receivedAt": 1797280628826.7961,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "capture": {
+        "height": 144,
+        "jpeg": 38,
+        "fps": 1
+      },
+      "hadKnown": true,
+      "image": {
+        "scene": 3,
+        "width": 256,
+        "height": 144,
+        "jpeg": 38,
+        "included": false,
+        "jpegBytes": 0
+      },
+      "responseJsonBytes": 221,
+      "responseCreatedAt": 1797280628826.8528,
+      "originWriteFinishedAt": 1797280628827.039,
+      "originClosedAt": 1797280628827.0417,
+      "originWriteFinished": true
+    },
+    {
+      "serial": 36,
+      "pane": 1,
+      "op": "frame",
+      "phase": "measurement",
+      "receivedAt": 1797280629370.9055,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "capture": {
+        "height": 144,
+        "jpeg": 38,
+        "fps": 1
+      },
+      "hadKnown": true,
+      "image": {
+        "scene": 3,
+        "width": 256,
+        "height": 144,
+        "jpeg": 38,
+        "included": false,
+        "jpegBytes": 0
+      },
+      "responseJsonBytes": 221,
+      "responseCreatedAt": 1797280629370.937,
+      "originWriteFinishedAt": 1797280629371.1238,
+      "originClosedAt": 1797280629371.1265,
+      "originWriteFinished": true
+    },
+    {
+      "serial": 37,
+      "pane": 0,
+      "op": "frame",
+      "phase": "measurement",
+      "receivedAt": 1797280630427.8801,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "capture": {
+        "height": 144,
+        "jpeg": 38,
+        "fps": 1
+      },
+      "hadKnown": true,
+      "image": {
+        "scene": 3,
+        "width": 256,
+        "height": 144,
+        "jpeg": 38,
+        "included": false,
+        "jpegBytes": 0
+      },
+      "responseJsonBytes": 221,
+      "responseCreatedAt": 1797280630427.9966,
+      "originWriteFinishedAt": 1797280630428.2466,
+      "originClosedAt": 1797280630428.2495,
+      "originWriteFinished": true
+    },
+    {
+      "serial": 38,
+      "pane": 0,
+      "op": "frame",
+      "phase": "drain",
+      "receivedAt": 1797280630572.8813,
+      "requestJsonBytes": 242,
+      "seq": null,
+      "metadataOnly": true,
+      "probe": false,
+      "capture": null,
+      "hadKnown": false,
+      "responseJsonBytes": 147,
+      "responseCreatedAt": 1797280630572.9087,
+      "originWriteFinishedAt": 1797280630573.028,
+      "originClosedAt": 1797280630573.0334,
+      "originWriteFinished": true
+    },
+    {
+      "serial": 39,
+      "pane": 1,
+      "op": "frame",
+      "phase": "drain",
+      "receivedAt": 1797280630585.6208,
+      "requestJsonBytes": 242,
+      "seq": null,
+      "metadataOnly": true,
+      "probe": false,
+      "capture": null,
+      "hadKnown": false,
+      "responseJsonBytes": 147,
+      "responseCreatedAt": 1797280630585.633,
+      "originWriteFinishedAt": 1797280630585.7192,
+      "originClosedAt": 1797280630585.7217,
+      "originWriteFinished": true
+    }
+  ],
+  "browserCalls": [
+    {
+      "serial": 1,
+      "pane": null,
+      "op": "hosts",
+      "phase": "bootstrap",
+      "requestedAt": 1797280610233.9878,
+      "requestJsonBytes": 0,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "commandCount": null,
+      "status": 200,
+      "headersAt": 1797280610238.2744,
+      "finishedAt": 1797280610239.2686,
+      "bodyReceivedAt": 1797280610240.2263,
+      "responseJsonBytes": 260
+    },
+    {
+      "serial": 2,
+      "pane": null,
+      "op": "hosts",
+      "phase": "bootstrap",
+      "requestedAt": 1797280610235.4956,
+      "requestJsonBytes": 0,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "commandCount": null,
+      "status": 200,
+      "headersAt": 1797280610241.0188,
+      "finishedAt": 1797280610241.3655,
+      "bodyReceivedAt": 1797280610243.0676,
+      "responseJsonBytes": 260
+    },
+    {
+      "serial": 3,
+      "pane": 0,
+      "op": "open",
+      "phase": "bootstrap",
+      "requestedAt": 1797280610239.8438,
+      "requestJsonBytes": 303,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "commandCount": null,
+      "status": 200,
+      "headersAt": 1797280610245.3525,
+      "finishedAt": 1797280610245.6882,
+      "bodyReceivedAt": 1797280610253.2827,
+      "responseJsonBytes": 147
+    },
+    {
+      "serial": 4,
+      "pane": 1,
+      "op": "open",
+      "phase": "bootstrap",
+      "requestedAt": 1797280610242.8796,
+      "requestJsonBytes": 303,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "commandCount": null,
+      "status": 200,
+      "headersAt": 1797280610253.74,
+      "finishedAt": 1797280610255.4426,
+      "bodyReceivedAt": 1797280610258.7893,
+      "responseJsonBytes": 147
+    },
+    {
+      "serial": 5,
+      "pane": 0,
+      "op": "frame",
+      "phase": "bootstrap",
+      "requestedAt": 1797280610254.9954,
+      "requestJsonBytes": 250,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "commandCount": null,
+      "status": 200,
+      "headersAt": 1797280610260.4136,
+      "finishedAt": 1797280610260.9375,
+      "bodyReceivedAt": 1797280610265.1252,
+      "responseJsonBytes": 27115
+    },
+    {
+      "serial": 6,
+      "pane": 1,
+      "op": "frame",
+      "phase": "bootstrap",
+      "requestedAt": 1797280610259.9465,
+      "requestJsonBytes": 250,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "commandCount": null,
+      "status": 200,
+      "headersAt": 1797280610265.7766,
+      "finishedAt": 1797280610266.579,
+      "bodyReceivedAt": 1797280610275.087,
+      "responseJsonBytes": 27083
+    },
+    {
+      "serial": 7,
+      "pane": 0,
+      "op": "frame",
+      "phase": "bootstrap",
+      "requestedAt": 1797280610284.8616,
+      "requestJsonBytes": 242,
+      "seq": null,
+      "metadataOnly": true,
+      "probe": false,
+      "commandCount": null,
+      "status": 200,
+      "headersAt": 1797280610290.8853,
+      "finishedAt": 1797280610291.2273,
+      "bodyReceivedAt": 1797280610291.7139,
+      "responseJsonBytes": 147
+    },
+    {
+      "serial": 8,
+      "pane": 1,
+      "op": "frame",
+      "phase": "bootstrap",
+      "requestedAt": 1797280610285.4346,
+      "requestJsonBytes": 242,
+      "seq": null,
+      "metadataOnly": true,
+      "probe": false,
+      "commandCount": null,
+      "status": 200,
+      "headersAt": 1797280610291.353,
+      "finishedAt": 1797280610291.676,
+      "bodyReceivedAt": 1797280610291.9565,
+      "responseJsonBytes": 147
+    },
+    {
+      "serial": 9,
+      "pane": 0,
+      "op": "frame",
+      "phase": "measurement",
+      "requestedAt": 1797280610455.9417,
+      "requestJsonBytes": 250,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "commandCount": null,
+      "status": 200,
+      "headersAt": 1797280610534.4878,
+      "finishedAt": 1797280610953.5947,
+      "bodyReceivedAt": 1797280610955.2754,
+      "responseJsonBytes": 6759
+    },
+    {
+      "serial": 10,
+      "pane": 1,
+      "op": "frame",
+      "phase": "measurement",
+      "requestedAt": 1797280611021.2122,
+      "requestJsonBytes": 250,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "commandCount": null,
+      "status": 200,
+      "headersAt": 1797280611099.2537,
+      "finishedAt": 1797280611514.7632,
+      "bodyReceivedAt": 1797280611516.4756,
+      "responseJsonBytes": 6719
+    },
+    {
+      "serial": 11,
+      "pane": 0,
+      "op": "frame",
+      "phase": "measurement",
+      "requestedAt": 1797280611581.6377,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "commandCount": null,
+      "status": 200,
+      "headersAt": 1797280611668.649,
+      "finishedAt": 1797280611673.146,
+      "bodyReceivedAt": 1797280611673.6978,
+      "responseJsonBytes": 221
+    },
+    {
+      "serial": 12,
+      "pane": 1,
+      "op": "frame",
+      "phase": "measurement",
+      "requestedAt": 1797280612022.145,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "commandCount": null,
+      "status": 200,
+      "headersAt": 1797280612107.4004,
+      "finishedAt": 1797280612109.8032,
+      "bodyReceivedAt": 1797280612111.0444,
+      "responseJsonBytes": 221
+    },
+    {
+      "serial": 13,
+      "pane": 0,
+      "op": "control",
+      "phase": "measurement",
+      "requestedAt": 1797280612487.6982,
+      "requestJsonBytes": 288,
+      "seq": 1,
+      "metadataOnly": false,
+      "probe": false,
+      "commandCount": 1,
+      "status": 200,
+      "headersAt": 1797280612569.3567,
+      "finishedAt": 1797280612570.139,
+      "bodyReceivedAt": 1797280612571.888,
+      "responseJsonBytes": 171,
+      "ack": {
+        "seq": 1,
+        "results": 1,
+        "allAccepted": true,
+        "valid": true
+      }
+    },
+    {
+      "serial": 14,
+      "pane": 0,
+      "op": "control",
+      "phase": "measurement",
+      "requestedAt": 1797280612571.4138,
+      "requestJsonBytes": 289,
+      "seq": 2,
+      "metadataOnly": false,
+      "probe": false,
+      "commandCount": 1,
+      "status": 200,
+      "headersAt": 1797280612652.7424,
+      "finishedAt": 1797280612653.647,
+      "bodyReceivedAt": 1797280612654.857,
+      "responseJsonBytes": 171,
+      "ack": {
+        "seq": 2,
+        "results": 1,
+        "allAccepted": true,
+        "valid": true
+      }
+    },
+    {
+      "serial": 15,
+      "pane": 0,
+      "op": "frame",
+      "phase": "measurement",
+      "requestedAt": 1797280612654.5735,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "commandCount": null,
+      "status": 200,
+      "headersAt": 1797280612738.2537,
+      "finishedAt": 1797280612742.7908,
+      "bodyReceivedAt": 1797280612743.361,
+      "responseJsonBytes": 221
+    },
+    {
+      "serial": 16,
+      "pane": 1,
+      "op": "control",
+      "phase": "measurement",
+      "requestedAt": 1797280612832.2896,
+      "requestJsonBytes": 288,
+      "seq": 1,
+      "metadataOnly": false,
+      "probe": false,
+      "commandCount": 1,
+      "status": 200,
+      "headersAt": 1797280612912.803,
+      "finishedAt": 1797280612914.369,
+      "bodyReceivedAt": 1797280612915.7336,
+      "responseJsonBytes": 171,
+      "ack": {
+        "seq": 1,
+        "results": 1,
+        "allAccepted": true,
+        "valid": true
+      }
+    },
+    {
+      "serial": 17,
+      "pane": 1,
+      "op": "control",
+      "phase": "measurement",
+      "requestedAt": 1797280612915.4631,
+      "requestJsonBytes": 289,
+      "seq": 2,
+      "metadataOnly": false,
+      "probe": false,
+      "commandCount": 1,
+      "status": 200,
+      "headersAt": 1797280612995.6716,
+      "finishedAt": 1797280612996.3809,
+      "bodyReceivedAt": 1797280612997.7031,
+      "responseJsonBytes": 171,
+      "ack": {
+        "seq": 2,
+        "results": 1,
+        "allAccepted": true,
+        "valid": true
+      }
+    },
+    {
+      "serial": 18,
+      "pane": 1,
+      "op": "frame",
+      "phase": "measurement",
+      "requestedAt": 1797280612997.4575,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "commandCount": null,
+      "status": 200,
+      "headersAt": 1797280613098.5789,
+      "finishedAt": 1797280613099.2332,
+      "bodyReceivedAt": 1797280613099.71,
+      "responseJsonBytes": 221
+    },
+    {
+      "serial": 19,
+      "pane": 0,
+      "op": "frame",
+      "phase": "measurement",
+      "requestedAt": 1797280613657.3064,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "commandCount": null,
+      "status": 200,
+      "headersAt": 1797280613740.15,
+      "finishedAt": 1797280613744.592,
+      "bodyReceivedAt": 1797280613745.1443,
+      "responseJsonBytes": 221
+    },
+    {
+      "serial": 20,
+      "pane": 1,
+      "op": "frame",
+      "phase": "measurement",
+      "requestedAt": 1797280613998.5205,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "commandCount": null,
+      "status": 200,
+      "headersAt": 1797280614083.704,
+      "finishedAt": 1797280614089.605,
+      "bodyReceivedAt": 1797280614090.0933,
+      "responseJsonBytes": 221
+    },
+    {
+      "serial": 21,
+      "pane": 0,
+      "op": "frame",
+      "phase": "measurement",
+      "requestedAt": 1797280614656.124,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "commandCount": null,
+      "status": 200,
+      "headersAt": 1797280614738.6472,
+      "finishedAt": 1797280614743.3777,
+      "bodyReceivedAt": 1797280614744.0964,
+      "responseJsonBytes": 221
+    },
+    {
+      "serial": 22,
+      "pane": 1,
+      "op": "frame",
+      "phase": "measurement",
+      "requestedAt": 1797280614999.144,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "commandCount": null,
+      "status": 200,
+      "headersAt": 1797280615081.9446,
+      "finishedAt": 1797280615087.5618,
+      "bodyReceivedAt": 1797280615088.03,
+      "responseJsonBytes": 221
+    },
+    {
+      "serial": 23,
+      "pane": 0,
+      "op": "frame",
+      "phase": "measurement",
+      "requestedAt": 1797280619158.3335,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "commandCount": null,
+      "status": 200,
+      "headersAt": 1797280619244.163,
+      "finishedAt": 1797280619650.945,
+      "bodyReceivedAt": 1797280619652.305,
+      "responseJsonBytes": 6391
+    },
+    {
+      "serial": 24,
+      "pane": 1,
+      "op": "frame",
+      "phase": "measurement",
+      "requestedAt": 1797280619697.6826,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "commandCount": null,
+      "status": 200,
+      "headersAt": 1797280619781.9316,
+      "finishedAt": 1797280620187.9,
+      "bodyReceivedAt": 1797280620189.095,
+      "responseJsonBytes": 6527
+    },
+    {
+      "serial": 25,
+      "pane": 0,
+      "op": "frame",
+      "phase": "measurement",
+      "requestedAt": 1797280620758.3196,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "commandCount": null,
+      "status": 200,
+      "headersAt": 1797280620842.5225,
+      "finishedAt": 1797280621246.9556,
+      "bodyReceivedAt": 1797280621248.7415,
+      "responseJsonBytes": 6523
+    },
+    {
+      "serial": 26,
+      "pane": 1,
+      "op": "frame",
+      "phase": "measurement",
+      "requestedAt": 1797280621302.9434,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "commandCount": null,
+      "status": 200,
+      "headersAt": 1797280621386.2493,
+      "finishedAt": 1797280621863.4214,
+      "bodyReceivedAt": 1797280621870.4043,
+      "responseJsonBytes": 6555
+    },
+    {
+      "serial": 27,
+      "pane": 0,
+      "op": "frame",
+      "phase": "measurement",
+      "requestedAt": 1797280622360.4146,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "commandCount": null,
+      "status": 200,
+      "headersAt": 1797280622446.5713,
+      "finishedAt": 1797280622452.915,
+      "bodyReceivedAt": 1797280622453.0208,
+      "responseJsonBytes": 221
+    },
+    {
+      "serial": 28,
+      "pane": 1,
+      "op": "frame",
+      "phase": "measurement",
+      "requestedAt": 1797280622903.4832,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "commandCount": null,
+      "status": 200,
+      "headersAt": 1797280622986.9973,
+      "finishedAt": 1797280622991.5742,
+      "bodyReceivedAt": 1797280622991.9106,
+      "responseJsonBytes": 221
+    },
+    {
+      "serial": 29,
+      "pane": 0,
+      "op": "frame",
+      "phase": "measurement",
+      "requestedAt": 1797280623989.5107,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "commandCount": null,
+      "status": 200,
+      "headersAt": 1797280624078.9744,
+      "finishedAt": 1797280624085.3687,
+      "bodyReceivedAt": 1797280624085.8726,
+      "responseJsonBytes": 221
+    },
+    {
+      "serial": 30,
+      "pane": 1,
+      "op": "frame",
+      "phase": "measurement",
+      "requestedAt": 1797280624504.6633,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "commandCount": null,
+      "status": 200,
+      "headersAt": 1797280624589.9678,
+      "finishedAt": 1797280624595.5525,
+      "bodyReceivedAt": 1797280624596.5444,
+      "responseJsonBytes": 221
+    },
+    {
+      "serial": 31,
+      "pane": 0,
+      "op": "frame",
+      "phase": "measurement",
+      "requestedAt": 1797280625563.4248,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "commandCount": null,
+      "status": 200,
+      "headersAt": 1797280625648.7854,
+      "finishedAt": 1797280626058.1108,
+      "bodyReceivedAt": 1797280626060.1306,
+      "responseJsonBytes": 6519
+    },
+    {
+      "serial": 32,
+      "pane": 1,
+      "op": "frame",
+      "phase": "measurement",
+      "requestedAt": 1797280626107.6987,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "commandCount": null,
+      "status": 200,
+      "headersAt": 1797280626191.8984,
+      "finishedAt": 1797280626604.9707,
+      "bodyReceivedAt": 1797280626606.3625,
+      "responseJsonBytes": 6547
+    },
+    {
+      "serial": 33,
+      "pane": 0,
+      "op": "frame",
+      "phase": "measurement",
+      "requestedAt": 1797280627163.369,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "commandCount": null,
+      "status": 200,
+      "headersAt": 1797280627248.6567,
+      "finishedAt": 1797280627253.0862,
+      "bodyReceivedAt": 1797280627253.37,
+      "responseJsonBytes": 221
+    },
+    {
+      "serial": 34,
+      "pane": 1,
+      "op": "frame",
+      "phase": "measurement",
+      "requestedAt": 1797280627708.7512,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "commandCount": null,
+      "status": 200,
+      "headersAt": 1797280627836.9937,
+      "finishedAt": 1797280627839.9663,
+      "bodyReceivedAt": 1797280627840.3606,
+      "responseJsonBytes": 221
+    },
+    {
+      "serial": 35,
+      "pane": 0,
+      "op": "frame",
+      "phase": "measurement",
+      "requestedAt": 1797280628764.9385,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "commandCount": null,
+      "status": 200,
+      "headersAt": 1797280628850.1487,
+      "finishedAt": 1797280628855.0518,
+      "bodyReceivedAt": 1797280628855.3848,
+      "responseJsonBytes": 221
+    },
+    {
+      "serial": 36,
+      "pane": 1,
+      "op": "frame",
+      "phase": "measurement",
+      "requestedAt": 1797280629308.9185,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "commandCount": null,
+      "status": 200,
+      "headersAt": 1797280629394.2485,
+      "finishedAt": 1797280629400.0903,
+      "bodyReceivedAt": 1797280629400.5923,
+      "responseJsonBytes": 221
+    },
+    {
+      "serial": 37,
+      "pane": 0,
+      "op": "frame",
+      "phase": "measurement",
+      "requestedAt": 1797280630366.6865,
+      "requestJsonBytes": 325,
+      "seq": null,
+      "metadataOnly": false,
+      "probe": false,
+      "commandCount": null,
+      "status": 200,
+      "headersAt": 1797280630451.1074,
+      "finishedAt": 1797280630457.8108,
+      "bodyReceivedAt": 1797280630474.0613,
+      "responseJsonBytes": 221
+    },
+    {
+      "serial": 38,
+      "pane": 0,
+      "op": "frame",
+      "phase": "drain",
+      "requestedAt": 1797280630477.576,
+      "requestJsonBytes": 242,
+      "seq": null,
+      "metadataOnly": true,
+      "probe": false,
+      "commandCount": null,
+      "status": 200,
+      "headersAt": 1797280630607.5078,
+      "finishedAt": 1797280630627.19,
+      "bodyReceivedAt": 1797280630628.4185,
+      "responseJsonBytes": 147
+    },
+    {
+      "serial": 39,
+      "pane": 1,
+      "op": "frame",
+      "phase": "drain",
+      "requestedAt": 1797280630478.2434,
+      "requestJsonBytes": 242,
+      "seq": null,
+      "metadataOnly": true,
+      "probe": false,
+      "commandCount": null,
+      "status": 200,
+      "headersAt": 1797280630627.9192,
+      "finishedAt": 1797280630628.6257,
+      "bodyReceivedAt": 1797280630629.5854,
+      "responseJsonBytes": 147
+    }
+  ],
+  "serverErrors": [],
+  "pageErrors": [],
+  "forbiddenRequests": [],
+  "blockedRequests": [],
+  "clock": {
+    "browserMinusNodeMs": 1.181396484375,
+    "roundTripUncertaintyMs": 1.466796875
+  },
+  "warmup": {
+    "elapsedMs": 395.2314453125,
+    "transport": {
+      "read": {
+        "up": 18528,
+        "down": 413453
+      },
+      "submitted": {
+        "up": 18528,
+        "down": 413453
+      },
+      "callbackCompleted": {
+        "up": 18528,
+        "down": 413453
+      },
+      "erroredWriteBytes": {
+        "up": 0,
+        "down": 0
+      },
+      "pendingWriteBytes": {
+        "up": 0,
+        "down": 0
+      },
+      "discardedQueuedBytes": {
+        "up": 0,
+        "down": 0
+      },
+      "maxQueuedBytes": 121393,
+      "writes": 62,
+      "newConnections": 8,
+      "activeConnectionsAtStart": 0,
+      "errors": [],
+      "elapsedMs": 391.41869199999996,
+      "kbps": 0,
+      "queuedBytes": 0,
+      "queuedByDirection": {
+        "up": 0,
+        "down": 0
+      },
+      "queuedChunks": 0,
+      "inFlight": 0,
+      "activeConnections": 8,
+      "scope": "aggregate bidirectional TCP payload submitted to local sockets; callbacks are not endpoint ACKs; no IP/TCP headers, ACKs, retransmissions or packet-loss model; queued bytes exclude native socket/kernel buffers"
+    },
+    "originRequests": 8,
+    "browserRequests": 8,
+    "excluded": true
+  },
+  "window": {
+    "startedAt": 1797280610453.6904,
+    "endedAt": 1797280630454.7363,
+    "elapsedMs": 20001.0458984375,
+    "deadlineOvershootMs": 1.0458984375,
+    "domReadCompletedAt": 1797280630470.6973,
+    "transport": {
+      "read": {
+        "up": 26239,
+        "down": 62238
+      },
+      "submitted": {
+        "up": 26239,
+        "down": 62156
+      },
+      "callbackCompleted": {
+        "up": 26239,
+        "down": 62156
+      },
+      "erroredWriteBytes": {
+        "up": 0,
+        "down": 0
+      },
+      "pendingWriteBytes": {
+        "up": 0,
+        "down": 0
+      },
+      "discardedQueuedBytes": {
+        "up": 0,
+        "down": 0
+      },
+      "maxQueuedBytes": 6941,
+      "writes": 300,
+      "newConnections": 0,
+      "activeConnectionsAtStart": 8,
+      "errors": [],
+      "elapsedMs": 20001.116295,
+      "kbps": 128,
+      "queuedBytes": 82,
+      "queuedByDirection": {
+        "up": 0,
+        "down": 82
+      },
+      "queuedChunks": 1,
+      "inFlight": 0,
+      "activeConnections": 1,
+      "scope": "aggregate bidirectional TCP payload submitted to local sockets; callbacks are not endpoint ACKs; no IP/TCP headers, ACKs, retransmissions or packet-loss model; queued bytes exclude native socket/kernel buffers"
+    },
+    "perPane": [
+      {
+        "pane": 0,
+        "sameDocument": true,
+        "observedStateAfterBoundary": "Online",
+        "paints": [
+          {
+            "at": 1797280610961.7185,
+            "counter": 2,
+            "width": 256,
+            "height": 144,
+            "scene": 0,
+            "pixels": [
+              [
+                33,
+                164,
+                112,
+                255
+              ],
+              [
+                52,
+                78,
+                191,
+                255
+              ],
+              [
+                52,
+                78,
+                191,
+                255
+              ],
+              [
+                52,
+                78,
+                191,
+                255
+              ]
+            ]
+          },
+          {
+            "at": 1797280619653.2185,
+            "counter": 3,
+            "width": 256,
+            "height": 144,
+            "scene": 1,
+            "pixels": [
+              [
+                54,
+                77,
+                193,
+                255
+              ],
+              [
+                35,
+                162,
+                109,
+                255
+              ],
+              [
+                54,
+                77,
+                193,
+                255
+              ],
+              [
+                54,
+                77,
+                193,
+                255
+              ]
+            ]
+          },
+          {
+            "at": 1797280621248.8186,
+            "counter": 4,
+            "width": 256,
+            "height": 144,
+            "scene": 2,
+            "pixels": [
+              [
+                54,
+                77,
+                193,
+                255
+              ],
+              [
+                54,
+                77,
+                193,
+                255
+              ],
+              [
+                35,
+                162,
+                109,
+                255
+              ],
+              [
+                54,
+                77,
+                193,
+                255
+              ]
+            ]
+          },
+          {
+            "at": 1797280626062.7185,
+            "counter": 5,
+            "width": 256,
+            "height": 144,
+            "scene": 3,
+            "pixels": [
+              [
+                54,
+                77,
+                193,
+                255
+              ],
+              [
+                54,
+                77,
+                193,
+                255
+              ],
+              [
+                54,
+                77,
+                193,
+                255
+              ],
+              [
+                35,
+                162,
+                109,
+                255
+              ]
+            ]
+          }
+        ],
+        "paintedFrames": 4,
+        "decodedCanvasFps": 0.19998954156254817,
+        "distinctScenes": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "trustedInputs": [
+          {
+            "at": 1797280612484.4187,
+            "type": "keydown",
+            "trusted": true,
+            "repeat": false
+          },
+          {
+            "at": 1797280612486.2185,
+            "type": "keyup",
+            "trusted": true,
+            "repeat": false
+          }
+        ],
+        "acknowledgements": [
+          {
+            "seq": 1,
+            "ack": {
+              "seq": 1,
+              "results": 1,
+              "allAccepted": true,
+              "valid": true
+            },
+            "requestToAckBodyMs": 84.189697265625,
+            "gestureToAckBodyMs": 117.17724609375
+          },
+          {
+            "seq": 2,
+            "ack": {
+              "seq": 2,
+              "results": 1,
+              "allAccepted": true,
+              "valid": true
+            },
+            "requestToAckBodyMs": 83.443115234375,
+            "gestureToAckBodyMs": 200.146240234375
+          }
+        ],
+        "displayedInputAck": [
+          {
+            "at": 1797280612741.8186,
+            "inputAckMs": 83,
+            "inbound": 35212,
+            "outbound": 2272,
+            "state": "Online"
+          },
+          {
+            "at": 1797280613743.6187,
+            "inputAckMs": 83,
+            "inbound": 35433,
+            "outbound": 2597,
+            "state": "Online"
+          },
+          {
+            "at": 1797280614742.4187,
+            "inputAckMs": 83,
+            "inbound": 35654,
+            "outbound": 2922,
+            "state": "Online"
+          },
+          {
+            "at": 1797280619653.2185,
+            "inputAckMs": 83,
+            "inbound": 42045,
+            "outbound": 3247,
+            "state": "Online"
+          },
+          {
+            "at": 1797280621248.8186,
+            "inputAckMs": 83,
+            "inbound": 48568,
+            "outbound": 3572,
+            "state": "Online"
+          },
+          {
+            "at": 1797280622450.3186,
+            "inputAckMs": 83,
+            "inbound": 48789,
+            "outbound": 3897,
+            "state": "Online"
+          },
+          {
+            "at": 1797280624082.7185,
+            "inputAckMs": 83,
+            "inbound": 49010,
+            "outbound": 4222,
+            "state": "Online"
+          },
+          {
+            "at": 1797280626062.7185,
+            "inputAckMs": 83,
+            "inbound": 55529,
+            "outbound": 4547,
+            "state": "Online"
+          },
+          {
+            "at": 1797280627251.3186,
+            "inputAckMs": 83,
+            "inbound": 55750,
+            "outbound": 4872,
+            "state": "Online"
+          },
+          {
+            "at": 1797280628853.8186,
+            "inputAckMs": 83,
+            "inbound": 55971,
+            "outbound": 5197,
+            "state": "Online"
+          }
+        ],
+        "observerFaults": []
+      },
+      {
+        "pane": 1,
+        "sameDocument": true,
+        "observedStateAfterBoundary": "Online",
+        "paints": [
+          {
+            "at": 1797280611517.9185,
+            "counter": 2,
+            "width": 256,
+            "height": 144,
+            "scene": 0,
+            "pixels": [
+              [
+                33,
+                164,
+                112,
+                255
+              ],
+              [
+                52,
+                78,
+                191,
+                255
+              ],
+              [
+                52,
+                78,
+                191,
+                255
+              ],
+              [
+                52,
+                78,
+                191,
+                255
+              ]
+            ]
+          },
+          {
+            "at": 1797280620189.7185,
+            "counter": 3,
+            "width": 256,
+            "height": 144,
+            "scene": 1,
+            "pixels": [
+              [
+                54,
+                77,
+                193,
+                255
+              ],
+              [
+                35,
+                162,
+                109,
+                255
+              ],
+              [
+                54,
+                77,
+                193,
+                255
+              ],
+              [
+                54,
+                77,
+                193,
+                255
+              ]
+            ]
+          },
+          {
+            "at": 1797280621873.1187,
+            "counter": 4,
+            "width": 256,
+            "height": 144,
+            "scene": 2,
+            "pixels": [
+              [
+                54,
+                77,
+                193,
+                255
+              ],
+              [
+                54,
+                77,
+                193,
+                255
+              ],
+              [
+                35,
+                162,
+                109,
+                255
+              ],
+              [
+                54,
+                77,
+                193,
+                255
+              ]
+            ]
+          },
+          {
+            "at": 1797280626607.3186,
+            "counter": 5,
+            "width": 256,
+            "height": 144,
+            "scene": 3,
+            "pixels": [
+              [
+                54,
+                77,
+                193,
+                255
+              ],
+              [
+                54,
+                77,
+                193,
+                255
+              ],
+              [
+                54,
+                77,
+                193,
+                255
+              ],
+              [
+                35,
+                162,
+                109,
+                255
+              ]
+            ]
+          }
+        ],
+        "paintedFrames": 4,
+        "decodedCanvasFps": 0.19998954156254817,
+        "distinctScenes": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "trustedInputs": [
+          {
+            "at": 1797280612828.4185,
+            "type": "keydown",
+            "trusted": true,
+            "repeat": false
+          },
+          {
+            "at": 1797280612830.7185,
+            "type": "keyup",
+            "trusted": true,
+            "repeat": false
+          }
+        ],
+        "acknowledgements": [
+          {
+            "seq": 1,
+            "ack": {
+              "seq": 1,
+              "results": 1,
+              "allAccepted": true,
+              "valid": true
+            },
+            "requestToAckBodyMs": 83.444091796875,
+            "gestureToAckBodyMs": 112.069091796875
+          },
+          {
+            "seq": 2,
+            "ack": {
+              "seq": 2,
+              "results": 1,
+              "allAccepted": true,
+              "valid": true
+            },
+            "requestToAckBodyMs": 82.239990234375,
+            "gestureToAckBodyMs": 194.03857421875
+          }
+        ],
+        "displayedInputAck": [
+          {
+            "at": 1797280613093.9185,
+            "inputAckMs": 81,
+            "inbound": 35140,
+            "outbound": 2272,
+            "state": "Online"
+          },
+          {
+            "at": 1797280614088.5186,
+            "inputAckMs": 81,
+            "inbound": 35361,
+            "outbound": 2597,
+            "state": "Online"
+          },
+          {
+            "at": 1797280615086.5186,
+            "inputAckMs": 81,
+            "inbound": 35582,
+            "outbound": 2922,
+            "state": "Online"
+          },
+          {
+            "at": 1797280620189.7185,
+            "inputAckMs": 81,
+            "inbound": 42109,
+            "outbound": 3247,
+            "state": "Online"
+          },
+          {
+            "at": 1797280621873.1187,
+            "inputAckMs": 81,
+            "inbound": 48664,
+            "outbound": 3572,
+            "state": "Online"
+          },
+          {
+            "at": 1797280622990.4185,
+            "inputAckMs": 81,
+            "inbound": 48885,
+            "outbound": 3897,
+            "state": "Online"
+          },
+          {
+            "at": 1797280624593.6187,
+            "inputAckMs": 81,
+            "inbound": 49106,
+            "outbound": 4222,
+            "state": "Online"
+          },
+          {
+            "at": 1797280626607.3186,
+            "inputAckMs": 81,
+            "inbound": 55653,
+            "outbound": 4547,
+            "state": "Online"
+          },
+          {
+            "at": 1797280627835.1187,
+            "inputAckMs": 81,
+            "inbound": 55874,
+            "outbound": 4872,
+            "state": "Online"
+          },
+          {
+            "at": 1797280629398.9185,
+            "inputAckMs": 81,
+            "inbound": 56095,
+            "outbound": 5197,
+            "state": "Online"
+          }
+        ],
+        "observerFaults": []
+      }
+    ],
+    "pendingAtBoundary": [
+      {
+        "serial": 37,
+        "pane": 0,
+        "op": "frame",
+        "elapsedMs": 88.0498046875
+      }
+    ],
+    "apiRequests": {
+      "origin": [
+        {
+          "serial": 9,
+          "pane": 0,
+          "op": "frame",
+          "phase": "measurement",
+          "receivedAt": 1797280610511.6316,
+          "requestJsonBytes": 250,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "capture": {
+            "height": 144,
+            "jpeg": 42,
+            "fps": 1
+          },
+          "hadKnown": false,
+          "image": {
+            "scene": 0,
+            "width": 256,
+            "height": 144,
+            "jpeg": 42,
+            "included": true,
+            "jpegBytes": 4894
+          },
+          "responseJsonBytes": 6759,
+          "responseCreatedAt": 1797280610511.7166,
+          "originWriteFinishedAt": 1797280610511.8772,
+          "originClosedAt": 1797280610511.8796,
+          "originWriteFinished": true
+        },
+        {
+          "serial": 10,
+          "pane": 1,
+          "op": "frame",
+          "phase": "measurement",
+          "receivedAt": 1797280611076.4243,
+          "requestJsonBytes": 250,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "capture": {
+            "height": 144,
+            "jpeg": 42,
+            "fps": 1
+          },
+          "hadKnown": false,
+          "image": {
+            "scene": 0,
+            "width": 256,
+            "height": 144,
+            "jpeg": 42,
+            "included": true,
+            "jpegBytes": 4866
+          },
+          "responseJsonBytes": 6719,
+          "responseCreatedAt": 1797280611076.5234,
+          "originWriteFinishedAt": 1797280611076.6572,
+          "originClosedAt": 1797280611076.6597,
+          "originWriteFinished": true
+        },
+        {
+          "serial": 11,
+          "pane": 0,
+          "op": "frame",
+          "phase": "measurement",
+          "receivedAt": 1797280611641.5552,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "capture": {
+            "height": 144,
+            "jpeg": 42,
+            "fps": 1
+          },
+          "hadKnown": true,
+          "image": {
+            "scene": 0,
+            "width": 256,
+            "height": 144,
+            "jpeg": 42,
+            "included": false,
+            "jpegBytes": 0
+          },
+          "responseJsonBytes": 221,
+          "responseCreatedAt": 1797280611641.5916,
+          "originWriteFinishedAt": 1797280611641.7185,
+          "originClosedAt": 1797280611641.7227,
+          "originWriteFinished": true
+        },
+        {
+          "serial": 12,
+          "pane": 1,
+          "op": "frame",
+          "phase": "measurement",
+          "receivedAt": 1797280612081.9082,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "capture": {
+            "height": 144,
+            "jpeg": 42,
+            "fps": 1
+          },
+          "hadKnown": true,
+          "image": {
+            "scene": 0,
+            "width": 256,
+            "height": 144,
+            "jpeg": 42,
+            "included": false,
+            "jpegBytes": 0
+          },
+          "responseJsonBytes": 221,
+          "responseCreatedAt": 1797280612081.9397,
+          "originWriteFinishedAt": 1797280612082.0923,
+          "originClosedAt": 1797280612082.1018,
+          "originWriteFinished": true
+        },
+        {
+          "serial": 13,
+          "pane": 0,
+          "op": "control",
+          "phase": "measurement",
+          "receivedAt": 1797280612544.812,
+          "requestJsonBytes": 288,
+          "seq": 1,
+          "metadataOnly": false,
+          "probe": false,
+          "capture": null,
+          "hadKnown": false,
+          "duplicate": false,
+          "commands": {
+            "down": 1,
+            "up": 0
+          },
+          "responseJsonBytes": 171,
+          "responseCreatedAt": 1797280612546.0173,
+          "originWriteFinishedAt": 1797280612546.152,
+          "originClosedAt": 1797280612546.1577,
+          "originWriteFinished": true
+        },
+        {
+          "serial": 14,
+          "pane": 0,
+          "op": "control",
+          "phase": "measurement",
+          "receivedAt": 1797280612629.5603,
+          "requestJsonBytes": 289,
+          "seq": 2,
+          "metadataOnly": false,
+          "probe": false,
+          "capture": null,
+          "hadKnown": false,
+          "duplicate": false,
+          "commands": {
+            "down": 0,
+            "up": 1
+          },
+          "responseJsonBytes": 171,
+          "responseCreatedAt": 1797280612629.6934,
+          "originWriteFinishedAt": 1797280612629.8452,
+          "originClosedAt": 1797280612629.848,
+          "originWriteFinished": true
+        },
+        {
+          "serial": 15,
+          "pane": 0,
+          "op": "frame",
+          "phase": "measurement",
+          "receivedAt": 1797280612715.4382,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "capture": {
+            "height": 144,
+            "jpeg": 42,
+            "fps": 1
+          },
+          "hadKnown": true,
+          "image": {
+            "scene": 0,
+            "width": 256,
+            "height": 144,
+            "jpeg": 42,
+            "included": false,
+            "jpegBytes": 0
+          },
+          "responseJsonBytes": 221,
+          "responseCreatedAt": 1797280612715.4734,
+          "originWriteFinishedAt": 1797280612715.5986,
+          "originClosedAt": 1797280612715.6006,
+          "originWriteFinished": true
+        },
+        {
+          "serial": 16,
+          "pane": 1,
+          "op": "control",
+          "phase": "measurement",
+          "receivedAt": 1797280612889.8857,
+          "requestJsonBytes": 288,
+          "seq": 1,
+          "metadataOnly": false,
+          "probe": false,
+          "capture": null,
+          "hadKnown": false,
+          "duplicate": false,
+          "commands": {
+            "down": 1,
+            "up": 0
+          },
+          "responseJsonBytes": 171,
+          "responseCreatedAt": 1797280612889.9927,
+          "originWriteFinishedAt": 1797280612890.105,
+          "originClosedAt": 1797280612890.1074,
+          "originWriteFinished": true
+        },
+        {
+          "serial": 17,
+          "pane": 1,
+          "op": "control",
+          "phase": "measurement",
+          "receivedAt": 1797280612972.5776,
+          "requestJsonBytes": 289,
+          "seq": 2,
+          "metadataOnly": false,
+          "probe": false,
+          "capture": null,
+          "hadKnown": false,
+          "duplicate": false,
+          "commands": {
+            "down": 0,
+            "up": 1
+          },
+          "responseJsonBytes": 171,
+          "responseCreatedAt": 1797280612972.6953,
+          "originWriteFinishedAt": 1797280612972.7998,
+          "originClosedAt": 1797280612972.802,
+          "originWriteFinished": true
+        },
+        {
+          "serial": 18,
+          "pane": 1,
+          "op": "frame",
+          "phase": "measurement",
+          "receivedAt": 1797280613056.716,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "capture": {
+            "height": 144,
+            "jpeg": 42,
+            "fps": 1
+          },
+          "hadKnown": true,
+          "image": {
+            "scene": 0,
+            "width": 256,
+            "height": 144,
+            "jpeg": 42,
+            "included": false,
+            "jpegBytes": 0
+          },
+          "responseJsonBytes": 221,
+          "responseCreatedAt": 1797280613056.7456,
+          "originWriteFinishedAt": 1797280613056.912,
+          "originClosedAt": 1797280613056.9143,
+          "originWriteFinished": true
+        },
+        {
+          "serial": 19,
+          "pane": 0,
+          "op": "frame",
+          "phase": "measurement",
+          "receivedAt": 1797280613717.0715,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "capture": {
+            "height": 144,
+            "jpeg": 42,
+            "fps": 1
+          },
+          "hadKnown": true,
+          "image": {
+            "scene": 0,
+            "width": 256,
+            "height": 144,
+            "jpeg": 42,
+            "included": false,
+            "jpegBytes": 0
+          },
+          "responseJsonBytes": 221,
+          "responseCreatedAt": 1797280613717.1033,
+          "originWriteFinishedAt": 1797280613717.318,
+          "originClosedAt": 1797280613717.3208,
+          "originWriteFinished": true
+        },
+        {
+          "serial": 20,
+          "pane": 1,
+          "op": "frame",
+          "phase": "measurement",
+          "receivedAt": 1797280614060.9675,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "capture": {
+            "height": 144,
+            "jpeg": 42,
+            "fps": 1
+          },
+          "hadKnown": true,
+          "image": {
+            "scene": 0,
+            "width": 256,
+            "height": 144,
+            "jpeg": 42,
+            "included": false,
+            "jpegBytes": 0
+          },
+          "responseJsonBytes": 221,
+          "responseCreatedAt": 1797280614061.0005,
+          "originWriteFinishedAt": 1797280614061.1685,
+          "originClosedAt": 1797280614061.1714,
+          "originWriteFinished": true
+        },
+        {
+          "serial": 21,
+          "pane": 0,
+          "op": "frame",
+          "phase": "measurement",
+          "receivedAt": 1797280614715.807,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "capture": {
+            "height": 144,
+            "jpeg": 42,
+            "fps": 1
+          },
+          "hadKnown": true,
+          "image": {
+            "scene": 0,
+            "width": 256,
+            "height": 144,
+            "jpeg": 42,
+            "included": false,
+            "jpegBytes": 0
+          },
+          "responseJsonBytes": 221,
+          "responseCreatedAt": 1797280614715.8643,
+          "originWriteFinishedAt": 1797280614715.9695,
+          "originClosedAt": 1797280614715.9717,
+          "originWriteFinished": true
+        },
+        {
+          "serial": 22,
+          "pane": 1,
+          "op": "frame",
+          "phase": "measurement",
+          "receivedAt": 1797280615059.4194,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "capture": {
+            "height": 144,
+            "jpeg": 42,
+            "fps": 1
+          },
+          "hadKnown": true,
+          "image": {
+            "scene": 0,
+            "width": 256,
+            "height": 144,
+            "jpeg": 42,
+            "included": false,
+            "jpegBytes": 0
+          },
+          "responseJsonBytes": 221,
+          "responseCreatedAt": 1797280615059.4456,
+          "originWriteFinishedAt": 1797280615059.6511,
+          "originClosedAt": 1797280615059.6533,
+          "originWriteFinished": true
+        },
+        {
+          "serial": 23,
+          "pane": 0,
+          "op": "frame",
+          "phase": "measurement",
+          "receivedAt": 1797280619220.6602,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "capture": {
+            "height": 144,
+            "jpeg": 38,
+            "fps": 1
+          },
+          "hadKnown": true,
+          "image": {
+            "scene": 1,
+            "width": 256,
+            "height": 144,
+            "jpeg": 38,
+            "included": true,
+            "jpegBytes": 4620
+          },
+          "responseJsonBytes": 6391,
+          "responseCreatedAt": 1797280619220.7405,
+          "originWriteFinishedAt": 1797280619221.0242,
+          "originClosedAt": 1797280619221.0303,
+          "originWriteFinished": true
+        },
+        {
+          "serial": 24,
+          "pane": 1,
+          "op": "frame",
+          "phase": "measurement",
+          "receivedAt": 1797280619757.107,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "capture": {
+            "height": 144,
+            "jpeg": 38,
+            "fps": 1
+          },
+          "hadKnown": true,
+          "image": {
+            "scene": 1,
+            "width": 256,
+            "height": 144,
+            "jpeg": 38,
+            "included": true,
+            "jpegBytes": 4721
+          },
+          "responseJsonBytes": 6527,
+          "responseCreatedAt": 1797280619757.206,
+          "originWriteFinishedAt": 1797280619757.3342,
+          "originClosedAt": 1797280619757.3367,
+          "originWriteFinished": true
+        },
+        {
+          "serial": 25,
+          "pane": 0,
+          "op": "frame",
+          "phase": "measurement",
+          "receivedAt": 1797280620819.5015,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "capture": {
+            "height": 144,
+            "jpeg": 38,
+            "fps": 1
+          },
+          "hadKnown": true,
+          "image": {
+            "scene": 2,
+            "width": 256,
+            "height": 144,
+            "jpeg": 38,
+            "included": true,
+            "jpegBytes": 4719
+          },
+          "responseJsonBytes": 6523,
+          "responseCreatedAt": 1797280620819.5586,
+          "originWriteFinishedAt": 1797280620819.7136,
+          "originClosedAt": 1797280620819.716,
+          "originWriteFinished": true
+        },
+        {
+          "serial": 26,
+          "pane": 1,
+          "op": "frame",
+          "phase": "measurement",
+          "receivedAt": 1797280621363.272,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "capture": {
+            "height": 144,
+            "jpeg": 38,
+            "fps": 1
+          },
+          "hadKnown": true,
+          "image": {
+            "scene": 2,
+            "width": 256,
+            "height": 144,
+            "jpeg": 38,
+            "included": true,
+            "jpegBytes": 4742
+          },
+          "responseJsonBytes": 6555,
+          "responseCreatedAt": 1797280621363.3374,
+          "originWriteFinishedAt": 1797280621363.5159,
+          "originClosedAt": 1797280621363.5188,
+          "originWriteFinished": true
+        },
+        {
+          "serial": 27,
+          "pane": 0,
+          "op": "frame",
+          "phase": "measurement",
+          "receivedAt": 1797280622422.8438,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "capture": {
+            "height": 144,
+            "jpeg": 38,
+            "fps": 1
+          },
+          "hadKnown": true,
+          "image": {
+            "scene": 2,
+            "width": 256,
+            "height": 144,
+            "jpeg": 38,
+            "included": false,
+            "jpegBytes": 0
+          },
+          "responseJsonBytes": 221,
+          "responseCreatedAt": 1797280622422.8845,
+          "originWriteFinishedAt": 1797280622423.0928,
+          "originClosedAt": 1797280622423.096,
+          "originWriteFinished": true
+        },
+        {
+          "serial": 28,
+          "pane": 1,
+          "op": "frame",
+          "phase": "measurement",
+          "receivedAt": 1797280622964.24,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "capture": {
+            "height": 144,
+            "jpeg": 38,
+            "fps": 1
+          },
+          "hadKnown": true,
+          "image": {
+            "scene": 2,
+            "width": 256,
+            "height": 144,
+            "jpeg": 38,
+            "included": false,
+            "jpegBytes": 0
+          },
+          "responseJsonBytes": 221,
+          "responseCreatedAt": 1797280622964.2634,
+          "originWriteFinishedAt": 1797280622964.4185,
+          "originClosedAt": 1797280622964.4211,
+          "originWriteFinished": true
+        },
+        {
+          "serial": 29,
+          "pane": 0,
+          "op": "frame",
+          "phase": "measurement",
+          "receivedAt": 1797280624053.9565,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "capture": {
+            "height": 144,
+            "jpeg": 38,
+            "fps": 1
+          },
+          "hadKnown": true,
+          "image": {
+            "scene": 2,
+            "width": 256,
+            "height": 144,
+            "jpeg": 38,
+            "included": false,
+            "jpegBytes": 0
+          },
+          "responseJsonBytes": 221,
+          "responseCreatedAt": 1797280624053.9897,
+          "originWriteFinishedAt": 1797280624054.2185,
+          "originClosedAt": 1797280624054.2214,
+          "originWriteFinished": true
+        },
+        {
+          "serial": 30,
+          "pane": 1,
+          "op": "frame",
+          "phase": "measurement",
+          "receivedAt": 1797280624566.8867,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "capture": {
+            "height": 144,
+            "jpeg": 38,
+            "fps": 1
+          },
+          "hadKnown": true,
+          "image": {
+            "scene": 2,
+            "width": 256,
+            "height": 144,
+            "jpeg": 38,
+            "included": false,
+            "jpegBytes": 0
+          },
+          "responseJsonBytes": 221,
+          "responseCreatedAt": 1797280624566.9177,
+          "originWriteFinishedAt": 1797280624567.041,
+          "originClosedAt": 1797280624567.044,
+          "originWriteFinished": true
+        },
+        {
+          "serial": 31,
+          "pane": 0,
+          "op": "frame",
+          "phase": "measurement",
+          "receivedAt": 1797280625624.3843,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "capture": {
+            "height": 144,
+            "jpeg": 38,
+            "fps": 1
+          },
+          "hadKnown": true,
+          "image": {
+            "scene": 3,
+            "width": 256,
+            "height": 144,
+            "jpeg": 38,
+            "included": true,
+            "jpegBytes": 4715
+          },
+          "responseJsonBytes": 6519,
+          "responseCreatedAt": 1797280625624.518,
+          "originWriteFinishedAt": 1797280625624.6802,
+          "originClosedAt": 1797280625624.6965,
+          "originWriteFinished": true
+        },
+        {
+          "serial": 32,
+          "pane": 1,
+          "op": "frame",
+          "phase": "measurement",
+          "receivedAt": 1797280626168.9475,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "capture": {
+            "height": 144,
+            "jpeg": 38,
+            "fps": 1
+          },
+          "hadKnown": true,
+          "image": {
+            "scene": 3,
+            "width": 256,
+            "height": 144,
+            "jpeg": 38,
+            "included": true,
+            "jpegBytes": 4735
+          },
+          "responseJsonBytes": 6547,
+          "responseCreatedAt": 1797280626169.1995,
+          "originWriteFinishedAt": 1797280626169.3755,
+          "originClosedAt": 1797280626169.3782,
+          "originWriteFinished": true
+        },
+        {
+          "serial": 33,
+          "pane": 0,
+          "op": "frame",
+          "phase": "measurement",
+          "receivedAt": 1797280627224.6978,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "capture": {
+            "height": 144,
+            "jpeg": 38,
+            "fps": 1
+          },
+          "hadKnown": true,
+          "image": {
+            "scene": 3,
+            "width": 256,
+            "height": 144,
+            "jpeg": 38,
+            "included": false,
+            "jpegBytes": 0
+          },
+          "responseJsonBytes": 221,
+          "responseCreatedAt": 1797280627224.729,
+          "originWriteFinishedAt": 1797280627224.943,
+          "originClosedAt": 1797280627224.9456,
+          "originWriteFinished": true
+        },
+        {
+          "serial": 34,
+          "pane": 1,
+          "op": "frame",
+          "phase": "measurement",
+          "receivedAt": 1797280627770.432,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "capture": {
+            "height": 144,
+            "jpeg": 38,
+            "fps": 1
+          },
+          "hadKnown": true,
+          "image": {
+            "scene": 3,
+            "width": 256,
+            "height": 144,
+            "jpeg": 38,
+            "included": false,
+            "jpegBytes": 0
+          },
+          "responseJsonBytes": 221,
+          "responseCreatedAt": 1797280627770.5002,
+          "originWriteFinishedAt": 1797280627770.7427,
+          "originClosedAt": 1797280627770.7456,
+          "originWriteFinished": true
+        },
+        {
+          "serial": 35,
+          "pane": 0,
+          "op": "frame",
+          "phase": "measurement",
+          "receivedAt": 1797280628826.7961,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "capture": {
+            "height": 144,
+            "jpeg": 38,
+            "fps": 1
+          },
+          "hadKnown": true,
+          "image": {
+            "scene": 3,
+            "width": 256,
+            "height": 144,
+            "jpeg": 38,
+            "included": false,
+            "jpegBytes": 0
+          },
+          "responseJsonBytes": 221,
+          "responseCreatedAt": 1797280628826.8528,
+          "originWriteFinishedAt": 1797280628827.039,
+          "originClosedAt": 1797280628827.0417,
+          "originWriteFinished": true
+        },
+        {
+          "serial": 36,
+          "pane": 1,
+          "op": "frame",
+          "phase": "measurement",
+          "receivedAt": 1797280629370.9055,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "capture": {
+            "height": 144,
+            "jpeg": 38,
+            "fps": 1
+          },
+          "hadKnown": true,
+          "image": {
+            "scene": 3,
+            "width": 256,
+            "height": 144,
+            "jpeg": 38,
+            "included": false,
+            "jpegBytes": 0
+          },
+          "responseJsonBytes": 221,
+          "responseCreatedAt": 1797280629370.937,
+          "originWriteFinishedAt": 1797280629371.1238,
+          "originClosedAt": 1797280629371.1265,
+          "originWriteFinished": true
+        },
+        {
+          "serial": 37,
+          "pane": 0,
+          "op": "frame",
+          "phase": "measurement",
+          "receivedAt": 1797280630427.8801,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "capture": {
+            "height": 144,
+            "jpeg": 38,
+            "fps": 1
+          },
+          "hadKnown": true,
+          "image": {
+            "scene": 3,
+            "width": 256,
+            "height": 144,
+            "jpeg": 38,
+            "included": false,
+            "jpegBytes": 0
+          },
+          "responseJsonBytes": 221,
+          "responseCreatedAt": 1797280630427.9966,
+          "originWriteFinishedAt": 1797280630428.2466,
+          "originClosedAt": 1797280630428.2495,
+          "originWriteFinished": true
+        }
+      ],
+      "browser": [
+        {
+          "serial": 9,
+          "pane": 0,
+          "op": "frame",
+          "phase": "measurement",
+          "requestedAt": 1797280610455.9417,
+          "requestJsonBytes": 250,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "commandCount": null,
+          "status": 200,
+          "headersAt": 1797280610534.4878,
+          "finishedAt": 1797280610953.5947,
+          "bodyReceivedAt": 1797280610955.2754,
+          "responseJsonBytes": 6759
+        },
+        {
+          "serial": 10,
+          "pane": 1,
+          "op": "frame",
+          "phase": "measurement",
+          "requestedAt": 1797280611021.2122,
+          "requestJsonBytes": 250,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "commandCount": null,
+          "status": 200,
+          "headersAt": 1797280611099.2537,
+          "finishedAt": 1797280611514.7632,
+          "bodyReceivedAt": 1797280611516.4756,
+          "responseJsonBytes": 6719
+        },
+        {
+          "serial": 11,
+          "pane": 0,
+          "op": "frame",
+          "phase": "measurement",
+          "requestedAt": 1797280611581.6377,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "commandCount": null,
+          "status": 200,
+          "headersAt": 1797280611668.649,
+          "finishedAt": 1797280611673.146,
+          "bodyReceivedAt": 1797280611673.6978,
+          "responseJsonBytes": 221
+        },
+        {
+          "serial": 12,
+          "pane": 1,
+          "op": "frame",
+          "phase": "measurement",
+          "requestedAt": 1797280612022.145,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "commandCount": null,
+          "status": 200,
+          "headersAt": 1797280612107.4004,
+          "finishedAt": 1797280612109.8032,
+          "bodyReceivedAt": 1797280612111.0444,
+          "responseJsonBytes": 221
+        },
+        {
+          "serial": 13,
+          "pane": 0,
+          "op": "control",
+          "phase": "measurement",
+          "requestedAt": 1797280612487.6982,
+          "requestJsonBytes": 288,
+          "seq": 1,
+          "metadataOnly": false,
+          "probe": false,
+          "commandCount": 1,
+          "status": 200,
+          "headersAt": 1797280612569.3567,
+          "finishedAt": 1797280612570.139,
+          "bodyReceivedAt": 1797280612571.888,
+          "responseJsonBytes": 171,
+          "ack": {
+            "seq": 1,
+            "results": 1,
+            "allAccepted": true,
+            "valid": true
+          }
+        },
+        {
+          "serial": 14,
+          "pane": 0,
+          "op": "control",
+          "phase": "measurement",
+          "requestedAt": 1797280612571.4138,
+          "requestJsonBytes": 289,
+          "seq": 2,
+          "metadataOnly": false,
+          "probe": false,
+          "commandCount": 1,
+          "status": 200,
+          "headersAt": 1797280612652.7424,
+          "finishedAt": 1797280612653.647,
+          "bodyReceivedAt": 1797280612654.857,
+          "responseJsonBytes": 171,
+          "ack": {
+            "seq": 2,
+            "results": 1,
+            "allAccepted": true,
+            "valid": true
+          }
+        },
+        {
+          "serial": 15,
+          "pane": 0,
+          "op": "frame",
+          "phase": "measurement",
+          "requestedAt": 1797280612654.5735,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "commandCount": null,
+          "status": 200,
+          "headersAt": 1797280612738.2537,
+          "finishedAt": 1797280612742.7908,
+          "bodyReceivedAt": 1797280612743.361,
+          "responseJsonBytes": 221
+        },
+        {
+          "serial": 16,
+          "pane": 1,
+          "op": "control",
+          "phase": "measurement",
+          "requestedAt": 1797280612832.2896,
+          "requestJsonBytes": 288,
+          "seq": 1,
+          "metadataOnly": false,
+          "probe": false,
+          "commandCount": 1,
+          "status": 200,
+          "headersAt": 1797280612912.803,
+          "finishedAt": 1797280612914.369,
+          "bodyReceivedAt": 1797280612915.7336,
+          "responseJsonBytes": 171,
+          "ack": {
+            "seq": 1,
+            "results": 1,
+            "allAccepted": true,
+            "valid": true
+          }
+        },
+        {
+          "serial": 17,
+          "pane": 1,
+          "op": "control",
+          "phase": "measurement",
+          "requestedAt": 1797280612915.4631,
+          "requestJsonBytes": 289,
+          "seq": 2,
+          "metadataOnly": false,
+          "probe": false,
+          "commandCount": 1,
+          "status": 200,
+          "headersAt": 1797280612995.6716,
+          "finishedAt": 1797280612996.3809,
+          "bodyReceivedAt": 1797280612997.7031,
+          "responseJsonBytes": 171,
+          "ack": {
+            "seq": 2,
+            "results": 1,
+            "allAccepted": true,
+            "valid": true
+          }
+        },
+        {
+          "serial": 18,
+          "pane": 1,
+          "op": "frame",
+          "phase": "measurement",
+          "requestedAt": 1797280612997.4575,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "commandCount": null,
+          "status": 200,
+          "headersAt": 1797280613098.5789,
+          "finishedAt": 1797280613099.2332,
+          "bodyReceivedAt": 1797280613099.71,
+          "responseJsonBytes": 221
+        },
+        {
+          "serial": 19,
+          "pane": 0,
+          "op": "frame",
+          "phase": "measurement",
+          "requestedAt": 1797280613657.3064,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "commandCount": null,
+          "status": 200,
+          "headersAt": 1797280613740.15,
+          "finishedAt": 1797280613744.592,
+          "bodyReceivedAt": 1797280613745.1443,
+          "responseJsonBytes": 221
+        },
+        {
+          "serial": 20,
+          "pane": 1,
+          "op": "frame",
+          "phase": "measurement",
+          "requestedAt": 1797280613998.5205,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "commandCount": null,
+          "status": 200,
+          "headersAt": 1797280614083.704,
+          "finishedAt": 1797280614089.605,
+          "bodyReceivedAt": 1797280614090.0933,
+          "responseJsonBytes": 221
+        },
+        {
+          "serial": 21,
+          "pane": 0,
+          "op": "frame",
+          "phase": "measurement",
+          "requestedAt": 1797280614656.124,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "commandCount": null,
+          "status": 200,
+          "headersAt": 1797280614738.6472,
+          "finishedAt": 1797280614743.3777,
+          "bodyReceivedAt": 1797280614744.0964,
+          "responseJsonBytes": 221
+        },
+        {
+          "serial": 22,
+          "pane": 1,
+          "op": "frame",
+          "phase": "measurement",
+          "requestedAt": 1797280614999.144,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "commandCount": null,
+          "status": 200,
+          "headersAt": 1797280615081.9446,
+          "finishedAt": 1797280615087.5618,
+          "bodyReceivedAt": 1797280615088.03,
+          "responseJsonBytes": 221
+        },
+        {
+          "serial": 23,
+          "pane": 0,
+          "op": "frame",
+          "phase": "measurement",
+          "requestedAt": 1797280619158.3335,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "commandCount": null,
+          "status": 200,
+          "headersAt": 1797280619244.163,
+          "finishedAt": 1797280619650.945,
+          "bodyReceivedAt": 1797280619652.305,
+          "responseJsonBytes": 6391
+        },
+        {
+          "serial": 24,
+          "pane": 1,
+          "op": "frame",
+          "phase": "measurement",
+          "requestedAt": 1797280619697.6826,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "commandCount": null,
+          "status": 200,
+          "headersAt": 1797280619781.9316,
+          "finishedAt": 1797280620187.9,
+          "bodyReceivedAt": 1797280620189.095,
+          "responseJsonBytes": 6527
+        },
+        {
+          "serial": 25,
+          "pane": 0,
+          "op": "frame",
+          "phase": "measurement",
+          "requestedAt": 1797280620758.3196,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "commandCount": null,
+          "status": 200,
+          "headersAt": 1797280620842.5225,
+          "finishedAt": 1797280621246.9556,
+          "bodyReceivedAt": 1797280621248.7415,
+          "responseJsonBytes": 6523
+        },
+        {
+          "serial": 26,
+          "pane": 1,
+          "op": "frame",
+          "phase": "measurement",
+          "requestedAt": 1797280621302.9434,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "commandCount": null,
+          "status": 200,
+          "headersAt": 1797280621386.2493,
+          "finishedAt": 1797280621863.4214,
+          "bodyReceivedAt": 1797280621870.4043,
+          "responseJsonBytes": 6555
+        },
+        {
+          "serial": 27,
+          "pane": 0,
+          "op": "frame",
+          "phase": "measurement",
+          "requestedAt": 1797280622360.4146,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "commandCount": null,
+          "status": 200,
+          "headersAt": 1797280622446.5713,
+          "finishedAt": 1797280622452.915,
+          "bodyReceivedAt": 1797280622453.0208,
+          "responseJsonBytes": 221
+        },
+        {
+          "serial": 28,
+          "pane": 1,
+          "op": "frame",
+          "phase": "measurement",
+          "requestedAt": 1797280622903.4832,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "commandCount": null,
+          "status": 200,
+          "headersAt": 1797280622986.9973,
+          "finishedAt": 1797280622991.5742,
+          "bodyReceivedAt": 1797280622991.9106,
+          "responseJsonBytes": 221
+        },
+        {
+          "serial": 29,
+          "pane": 0,
+          "op": "frame",
+          "phase": "measurement",
+          "requestedAt": 1797280623989.5107,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "commandCount": null,
+          "status": 200,
+          "headersAt": 1797280624078.9744,
+          "finishedAt": 1797280624085.3687,
+          "bodyReceivedAt": 1797280624085.8726,
+          "responseJsonBytes": 221
+        },
+        {
+          "serial": 30,
+          "pane": 1,
+          "op": "frame",
+          "phase": "measurement",
+          "requestedAt": 1797280624504.6633,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "commandCount": null,
+          "status": 200,
+          "headersAt": 1797280624589.9678,
+          "finishedAt": 1797280624595.5525,
+          "bodyReceivedAt": 1797280624596.5444,
+          "responseJsonBytes": 221
+        },
+        {
+          "serial": 31,
+          "pane": 0,
+          "op": "frame",
+          "phase": "measurement",
+          "requestedAt": 1797280625563.4248,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "commandCount": null,
+          "status": 200,
+          "headersAt": 1797280625648.7854,
+          "finishedAt": 1797280626058.1108,
+          "bodyReceivedAt": 1797280626060.1306,
+          "responseJsonBytes": 6519
+        },
+        {
+          "serial": 32,
+          "pane": 1,
+          "op": "frame",
+          "phase": "measurement",
+          "requestedAt": 1797280626107.6987,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "commandCount": null,
+          "status": 200,
+          "headersAt": 1797280626191.8984,
+          "finishedAt": 1797280626604.9707,
+          "bodyReceivedAt": 1797280626606.3625,
+          "responseJsonBytes": 6547
+        },
+        {
+          "serial": 33,
+          "pane": 0,
+          "op": "frame",
+          "phase": "measurement",
+          "requestedAt": 1797280627163.369,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "commandCount": null,
+          "status": 200,
+          "headersAt": 1797280627248.6567,
+          "finishedAt": 1797280627253.0862,
+          "bodyReceivedAt": 1797280627253.37,
+          "responseJsonBytes": 221
+        },
+        {
+          "serial": 34,
+          "pane": 1,
+          "op": "frame",
+          "phase": "measurement",
+          "requestedAt": 1797280627708.7512,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "commandCount": null,
+          "status": 200,
+          "headersAt": 1797280627836.9937,
+          "finishedAt": 1797280627839.9663,
+          "bodyReceivedAt": 1797280627840.3606,
+          "responseJsonBytes": 221
+        },
+        {
+          "serial": 35,
+          "pane": 0,
+          "op": "frame",
+          "phase": "measurement",
+          "requestedAt": 1797280628764.9385,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "commandCount": null,
+          "status": 200,
+          "headersAt": 1797280628850.1487,
+          "finishedAt": 1797280628855.0518,
+          "bodyReceivedAt": 1797280628855.3848,
+          "responseJsonBytes": 221
+        },
+        {
+          "serial": 36,
+          "pane": 1,
+          "op": "frame",
+          "phase": "measurement",
+          "requestedAt": 1797280629308.9185,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "commandCount": null,
+          "status": 200,
+          "headersAt": 1797280629394.2485,
+          "finishedAt": 1797280629400.0903,
+          "bodyReceivedAt": 1797280629400.5923,
+          "responseJsonBytes": 221
+        },
+        {
+          "serial": 37,
+          "pane": 0,
+          "op": "frame",
+          "phase": "measurement",
+          "requestedAt": 1797280630366.6865,
+          "requestJsonBytes": 325,
+          "seq": null,
+          "metadataOnly": false,
+          "probe": false,
+          "commandCount": null,
+          "status": 200,
+          "headersAt": 1797280630451.1074
+        }
+      ]
+    },
+    "json": {
+      "browserRequestBodiesStarted": 9129,
+      "originRequestBodiesReceived": 9129,
+      "originResponseBodiesCreated": 56981,
+      "browserResponseBodiesReceived": 56760
+    },
+    "requestFailures": [],
+    "nodeHarness": {
+      "cpuMicroseconds": {
+        "user": 569612,
+        "system": 37535
+      },
+      "memoryBefore": {
+        "rss": 163278848,
+        "heapTotal": 123629568,
+        "heapUsed": 59939536,
+        "external": 12716850,
+        "arrayBuffers": 1782571
+      },
+      "memoryAfter": {
+        "rss": 122183680,
+        "heapTotal": 57307136,
+        "heapUsed": 55248784,
+        "external": 5273333,
+        "arrayBuffers": 1068061
+      },
+      "scope": "This Node fixture and Playwright driver process only; not renderer, Host or whole-browser CPU/RAM"
+    }
+  },
+  "drain": {
+    "completed": true,
+    "maximumMs": 2500,
+    "observedAt": 1797280630800.6248,
+    "transport": {
+      "read": {
+        "up": 27903,
+        "down": 62894
+      },
+      "submitted": {
+        "up": 27903,
+        "down": 62894
+      },
+      "callbackCompleted": {
+        "up": 27903,
+        "down": 62894
+      },
+      "erroredWriteBytes": {
+        "up": 0,
+        "down": 0
+      },
+      "pendingWriteBytes": {
+        "up": 0,
+        "down": 0
+      },
+      "discardedQueuedBytes": {
+        "up": 0,
+        "down": 0
+      },
+      "maxQueuedBytes": 6941,
+      "writes": 311,
+      "newConnections": 1,
+      "activeConnectionsAtStart": 8,
+      "errors": [],
+      "elapsedMs": 20346.964314999997,
+      "kbps": 128,
+      "queuedBytes": 0,
+      "queuedByDirection": {
+        "up": 0,
+        "down": 0
+      },
+      "queuedChunks": 0,
+      "inFlight": 0,
+      "activeConnections": 2,
+      "scope": "aggregate bidirectional TCP payload submitted to local sockets; callbacks are not endpoint ACKs; no IP/TCP headers, ACKs, retransmissions or packet-loss model; queued bytes exclude native socket/kernel buffers"
+    },
+    "activeHttpRequests": 0,
+    "excludedFromWindow": true
+  },
+  "observerAfterDrain": [
+    {
+      "pane": 0,
+      "sameDocument": true,
+      "paints": [
+        {
+          "at": 1797280610273.1,
+          "counter": 1,
+          "width": 640,
+          "height": 360,
+          "scene": 0,
+          "pixels": [
+            [
+              39,
+              161,
+              104,
+              255
+            ],
+            [
+              49,
+              82,
+              189,
+              255
+            ],
+            [
+              49,
+              82,
+              189,
+              255
+            ],
+            [
+              49,
+              82,
+              189,
+              255
+            ]
+          ]
+        },
+        {
+          "at": 1797280610962.9,
+          "counter": 2,
+          "width": 256,
+          "height": 144,
+          "scene": 0,
+          "pixels": [
+            [
+              33,
+              164,
+              112,
+              255
+            ],
+            [
+              52,
+              78,
+              191,
+              255
+            ],
+            [
+              52,
+              78,
+              191,
+              255
+            ],
+            [
+              52,
+              78,
+              191,
+              255
+            ]
+          ]
+        },
+        {
+          "at": 1797280619654.4,
+          "counter": 3,
+          "width": 256,
+          "height": 144,
+          "scene": 1,
+          "pixels": [
+            [
+              54,
+              77,
+              193,
+              255
+            ],
+            [
+              35,
+              162,
+              109,
+              255
+            ],
+            [
+              54,
+              77,
+              193,
+              255
+            ],
+            [
+              54,
+              77,
+              193,
+              255
+            ]
+          ]
+        },
+        {
+          "at": 1797280621250,
+          "counter": 4,
+          "width": 256,
+          "height": 144,
+          "scene": 2,
+          "pixels": [
+            [
+              54,
+              77,
+              193,
+              255
+            ],
+            [
+              54,
+              77,
+              193,
+              255
+            ],
+            [
+              35,
+              162,
+              109,
+              255
+            ],
+            [
+              54,
+              77,
+              193,
+              255
+            ]
+          ]
+        },
+        {
+          "at": 1797280626063.9,
+          "counter": 5,
+          "width": 256,
+          "height": 144,
+          "scene": 3,
+          "pixels": [
+            [
+              54,
+              77,
+              193,
+              255
+            ],
+            [
+              54,
+              77,
+              193,
+              255
+            ],
+            [
+              54,
+              77,
+              193,
+              255
+            ],
+            [
+              35,
+              162,
+              109,
+              255
+            ]
+          ]
+        }
+      ],
+      "inputs": [
+        {
+          "at": 1797280612485.6,
+          "type": "keydown",
+          "trusted": true,
+          "repeat": false
+        },
+        {
+          "at": 1797280612487.4,
+          "type": "keyup",
+          "trusted": true,
+          "repeat": false
+        }
+      ],
+      "output": [
+        {
+          "at": 1797280610247.6,
+          "inputAckMs": null,
+          "inbound": 407,
+          "outbound": 303,
+          "state": "Connecting…"
+        },
+        {
+          "at": 1797280610273.2,
+          "inputAckMs": null,
+          "inbound": 27522,
+          "outbound": 553,
+          "state": "Online"
+        },
+        {
+          "at": 1797280610291.1,
+          "inputAckMs": null,
+          "inbound": 27669,
+          "outbound": 795,
+          "state": "Online"
+        },
+        {
+          "at": 1797280610962.9,
+          "inputAckMs": null,
+          "inbound": 34428,
+          "outbound": 1045,
+          "state": "Online"
+        },
+        {
+          "at": 1797280611669.7,
+          "inputAckMs": null,
+          "inbound": 34649,
+          "outbound": 1370,
+          "state": "Online"
+        },
+        {
+          "at": 1797280612743,
+          "inputAckMs": 83,
+          "inbound": 35212,
+          "outbound": 2272,
+          "state": "Online"
+        },
+        {
+          "at": 1797280613744.8,
+          "inputAckMs": 83,
+          "inbound": 35433,
+          "outbound": 2597,
+          "state": "Online"
+        },
+        {
+          "at": 1797280614743.6,
+          "inputAckMs": 83,
+          "inbound": 35654,
+          "outbound": 2922,
+          "state": "Online"
+        },
+        {
+          "at": 1797280619654.4,
+          "inputAckMs": 83,
+          "inbound": 42045,
+          "outbound": 3247,
+          "state": "Online"
+        },
+        {
+          "at": 1797280621250,
+          "inputAckMs": 83,
+          "inbound": 48568,
+          "outbound": 3572,
+          "state": "Online"
+        },
+        {
+          "at": 1797280622451.5,
+          "inputAckMs": 83,
+          "inbound": 48789,
+          "outbound": 3897,
+          "state": "Online"
+        },
+        {
+          "at": 1797280624083.9,
+          "inputAckMs": 83,
+          "inbound": 49010,
+          "outbound": 4222,
+          "state": "Online"
+        },
+        {
+          "at": 1797280626063.9,
+          "inputAckMs": 83,
+          "inbound": 55529,
+          "outbound": 4547,
+          "state": "Online"
+        },
+        {
+          "at": 1797280627252.5,
+          "inputAckMs": 83,
+          "inbound": 55750,
+          "outbound": 4872,
+          "state": "Online"
+        },
+        {
+          "at": 1797280628855,
+          "inputAckMs": 83,
+          "inbound": 55971,
+          "outbound": 5197,
+          "state": "Online"
+        },
+        {
+          "at": 1797280630457.2,
+          "inputAckMs": 83,
+          "inbound": 56192,
+          "outbound": 5522,
+          "state": "Online"
+        },
+        {
+          "at": 1797280630627.1,
+          "inputAckMs": 83,
+          "inbound": 56339,
+          "outbound": 5764,
+          "state": "Online"
+        }
+      ],
+      "faults": [],
+      "info": {
+        "state": "Online"
+      },
+      "canvas": {
+        "width": 256,
+        "height": 144
+      }
+    },
+    {
+      "pane": 1,
+      "sameDocument": true,
+      "paints": [
+        {
+          "at": 1797280610279.7,
+          "counter": 1,
+          "width": 640,
+          "height": 360,
+          "scene": 0,
+          "pixels": [
+            [
+              39,
+              161,
+              104,
+              255
+            ],
+            [
+              49,
+              82,
+              189,
+              255
+            ],
+            [
+              49,
+              82,
+              189,
+              255
+            ],
+            [
+              49,
+              82,
+              189,
+              255
+            ]
+          ]
+        },
+        {
+          "at": 1797280611519.0999,
+          "counter": 2,
+          "width": 256,
+          "height": 144,
+          "scene": 0,
+          "pixels": [
+            [
+              33,
+              164,
+              112,
+              255
+            ],
+            [
+              52,
+              78,
+              191,
+              255
+            ],
+            [
+              52,
+              78,
+              191,
+              255
+            ],
+            [
+              52,
+              78,
+              191,
+              255
+            ]
+          ]
+        },
+        {
+          "at": 1797280620190.9,
+          "counter": 3,
+          "width": 256,
+          "height": 144,
+          "scene": 1,
+          "pixels": [
+            [
+              54,
+              77,
+              193,
+              255
+            ],
+            [
+              35,
+              162,
+              109,
+              255
+            ],
+            [
+              54,
+              77,
+              193,
+              255
+            ],
+            [
+              54,
+              77,
+              193,
+              255
+            ]
+          ]
+        },
+        {
+          "at": 1797280621874.3,
+          "counter": 4,
+          "width": 256,
+          "height": 144,
+          "scene": 2,
+          "pixels": [
+            [
+              54,
+              77,
+              193,
+              255
+            ],
+            [
+              54,
+              77,
+              193,
+              255
+            ],
+            [
+              35,
+              162,
+              109,
+              255
+            ],
+            [
+              54,
+              77,
+              193,
+              255
+            ]
+          ]
+        },
+        {
+          "at": 1797280626608.5,
+          "counter": 5,
+          "width": 256,
+          "height": 144,
+          "scene": 3,
+          "pixels": [
+            [
+              54,
+              77,
+              193,
+              255
+            ],
+            [
+              54,
+              77,
+              193,
+              255
+            ],
+            [
+              54,
+              77,
+              193,
+              255
+            ],
+            [
+              35,
+              162,
+              109,
+              255
+            ]
+          ]
+        }
+      ],
+      "inputs": [
+        {
+          "at": 1797280612829.5999,
+          "type": "keydown",
+          "trusted": true,
+          "repeat": false
+        },
+        {
+          "at": 1797280612831.9,
+          "type": "keyup",
+          "trusted": true,
+          "repeat": false
+        }
+      ],
+      "output": [
+        {
+          "at": 1797280610255.4,
+          "inputAckMs": null,
+          "inbound": 407,
+          "outbound": 303,
+          "state": "Connecting…"
+        },
+        {
+          "at": 1797280610279.7,
+          "inputAckMs": null,
+          "inbound": 27490,
+          "outbound": 553,
+          "state": "Online"
+        },
+        {
+          "at": 1797280610291.5999,
+          "inputAckMs": null,
+          "inbound": 27637,
+          "outbound": 795,
+          "state": "Online"
+        },
+        {
+          "at": 1797280611519.0999,
+          "inputAckMs": null,
+          "inbound": 34356,
+          "outbound": 1045,
+          "state": "Online"
+        },
+        {
+          "at": 1797280612110.3,
+          "inputAckMs": null,
+          "inbound": 34577,
+          "outbound": 1370,
+          "state": "Online"
+        },
+        {
+          "at": 1797280613095.0999,
+          "inputAckMs": 81,
+          "inbound": 35140,
+          "outbound": 2272,
+          "state": "Online"
+        },
+        {
+          "at": 1797280614089.7,
+          "inputAckMs": 81,
+          "inbound": 35361,
+          "outbound": 2597,
+          "state": "Online"
+        },
+        {
+          "at": 1797280615087.7,
+          "inputAckMs": 81,
+          "inbound": 35582,
+          "outbound": 2922,
+          "state": "Online"
+        },
+        {
+          "at": 1797280620190.9,
+          "inputAckMs": 81,
+          "inbound": 42109,
+          "outbound": 3247,
+          "state": "Online"
+        },
+        {
+          "at": 1797280621874.3,
+          "inputAckMs": 81,
+          "inbound": 48664,
+          "outbound": 3572,
+          "state": "Online"
+        },
+        {
+          "at": 1797280622991.5999,
+          "inputAckMs": 81,
+          "inbound": 48885,
+          "outbound": 3897,
+          "state": "Online"
+        },
+        {
+          "at": 1797280624594.8,
+          "inputAckMs": 81,
+          "inbound": 49106,
+          "outbound": 4222,
+          "state": "Online"
+        },
+        {
+          "at": 1797280626608.5,
+          "inputAckMs": 81,
+          "inbound": 55653,
+          "outbound": 4547,
+          "state": "Online"
+        },
+        {
+          "at": 1797280627836.3,
+          "inputAckMs": 81,
+          "inbound": 55874,
+          "outbound": 4872,
+          "state": "Online"
+        },
+        {
+          "at": 1797280629400.0999,
+          "inputAckMs": 81,
+          "inbound": 56095,
+          "outbound": 5197,
+          "state": "Online"
+        },
+        {
+          "at": 1797280630627.9,
+          "inputAckMs": 81,
+          "inbound": 56242,
+          "outbound": 5439,
+          "state": "Online"
+        }
+      ],
+      "faults": [],
+      "info": {
+        "state": "Online"
+      },
+      "canvas": {
+        "width": 256,
+        "height": 144
+      }
+    }
+  ],
+  "delivery": {
+    "panesWithPaint": 2,
+    "panesWithAck": 2,
+    "observedRequestFailures": 0,
+    "note": "Counts and latency observations are results, not a minimum FPS or low-bandwidth pass assertion."
+  },
+  "abort": {
+    "observedAt": 1797280630827.3977,
+    "transport": {
+      "read": {
+        "up": 27903,
+        "down": 62894
+      },
+      "submitted": {
+        "up": 27903,
+        "down": 62894
+      },
+      "callbackCompleted": {
+        "up": 27903,
+        "down": 62894
+      },
+      "erroredWriteBytes": {
+        "up": 0,
+        "down": 0
+      },
+      "pendingWriteBytes": {
+        "up": 0,
+        "down": 0
+      },
+      "discardedQueuedBytes": {
+        "up": 0,
+        "down": 0
+      },
+      "maxQueuedBytes": 6941,
+      "writes": 311,
+      "newConnections": 1,
+      "activeConnectionsAtStart": 8,
+      "errors": [],
+      "elapsedMs": 20373.738873,
+      "kbps": 128,
+      "queuedBytes": 0,
+      "queuedByDirection": {
+        "up": 0,
+        "down": 0
+      },
+      "queuedChunks": 0,
+      "inFlight": 0,
+      "activeConnections": 0,
+      "scope": "aggregate bidirectional TCP payload submitted to local sockets; callbacks are not endpoint ACKs; no IP/TCP headers, ACKs, retransmissions or packet-loss model; queued bytes exclude native socket/kernel buffers"
+    },
+    "excludedFromWindow": true
+  },
+  "finished": "2026-12-14T20:37:10.827Z",
+  "totalElapsedMs": 20769.577392578125,
+  "sessionEffects": [
+    {
+      "pane": 0,
+      "opens": 1,
+      "appliedDistinctSequences": 2,
+      "completeValidBrowserAckBodies": 2,
+      "rightKeyDownEffects": 1,
+      "distinctKeyDownCommands": 1,
+      "distinctKeyUpCommands": 1
+    },
+    {
+      "pane": 1,
+      "opens": 1,
+      "appliedDistinctSequences": 2,
+      "completeValidBrowserAckBodies": 2,
+      "rightKeyDownEffects": 1,
+      "distinctKeyDownCommands": 1,
+      "distinctKeyUpCommands": 1
+    }
+  ],
+  "sourceAfter": {
+    "app/src/main/assets/cloud/unified.html": "24654be0964ed182b22516e885ff3b7b337b1ddbe46cd11b5cbe15707f37bcd8",
+    "app/src/main/assets/cloud/unified.css": "19bb8bf5c71b573a7cf7878c3989eb0226af40956e09cb72d9b7b1cf219638af",
+    "app/src/main/assets/cloud/unified.js": "39488118b298c79ada1815860c33abef03980efc79bbe8f96a338f08b8f3232c",
+    "app/src/main/assets/cloud/editor.js": "8ae095588c3db22cac31837073973cb0e57c170ff5b110407e40f692eba2141c",
+    "app/src/main/assets/cloud/direct-client.js": "eb95fc28577d8a98bc5a22ce27cb74e8bb18015407468c10def6342bc2263fe1",
+    "app/src/main/assets/cloud/direct-worker.js": "36a52871dd791dd88a5d4e51298f73ea757b4fb7dfba37ae8580acb900d5bd1d",
+    "app/src/main/assets/cloud/smart-network.js": "1c3dd79f371d0e1a61cb06d24972ff2db4c1734a74e643bfff2234441aad2f8b",
+    "app/src/main/assets/cloud/stream-budget.js": "01afb5cf1eae706c15809c27e34b4a9480a3fde7cc13cf4cdfe8819db18d36bf",
+    "app/src/main/assets/cloud/stream-controls.js": "3090dc90af759751c2bcaa7c90ab117da50d50da6ff64849ca8ebf541ca2f22c",
+    "app/src/main/assets/cloud/keyboard.js": "2f6ef316e139d4528c2b8cc0ba0373e7bd770c3e09ca3d5dab8dbce2a6887baa",
+    "app/src/main/assets/cloud/network.json": "d1173135a364b6e2548f10afdf4a8fa633ce8106f3a559b27caf99ed8856177e",
+    "web/tests/transport-benchmark.mjs": "b235eade0d7662736f91006e6a76c2c230fcad9e73ed9bc51e6415cc7275301b",
+    "web/tests/support/loopback-pacer.mjs": "b32a71f0544e129944b66eb0fe071df2bde8c64191bab65a8c798d46bba61cbf",
+    "web/package.json": "151f548c74b499b798de14dfbd03764b38315d5579c364ba1b129df0a51aed38",
+    "web/package-lock.json": "e2edbbe1e0e71f3b43b5082676add8de9e92b06d7943f3874f08ede801810249",
+    "docs/TRANSPORT_BENCHMARK.md": "0e5c49b461de7d11d2d3dd9aca886901e37d48838eff80487725ea97eedbc38f"
+  },
+  "gitAfter": {
+    "head": "da230b013f8f53ac25fc13f6b98b1a1a01f0e688",
+    "tree": "999aa480524736a08943af2eda0d9b977fa6034c"
+  },
+  "sourceUnchanged": true
+}

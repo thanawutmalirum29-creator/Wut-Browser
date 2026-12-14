@@ -1,0 +1,56 @@
+{
+  "status": "independently_verified",
+  "binding": {
+    "run": 49374819338,
+    "head": "e8f1865254747eedafc91aae21e75458a8c97391",
+    "source": "abfa0ea4c3b632026102905c2cb7ca8a68dcfc30",
+    "tree": "0bd2d5b1fe9e7e67634b1d74b088df4d8a5cc8c6",
+    "parents": [
+      "f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e",
+      "e8f1865254747eedafc91aae21e75458a8c97391"
+    ],
+    "base": "f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e",
+    "job": 151957397033,
+    "artifact": 16807620903,
+    "minutes": 60,
+    "channel": "preview",
+    "archiveSize": 31482,
+    "archiveDigest": "sha256:f15cb3cb5e7b20d48019fef032d38571bb85576389683e7976879f4b0fc680c9"
+  },
+  "originalReportSHA256": "0e99818198a293b84ce1239443357f92c0abfd5e02b939f828df4d0a97fe1bcf",
+  "sourceFilesVerified": 37,
+  "canonicalReportValidatorPassed": true,
+  "streams": 8,
+  "checkpoints": 121,
+  "continuousFramesAndBytes": true,
+  "durationMs": 3600260,
+  "perStreamSecondsRange": [
+    3600.263283935547,
+    3600.272887939453
+  ],
+  "measurementBaselineUTC": "2026-12-14T19:38:44.316854+00:00",
+  "measurementLastSampleUTC": "2026-12-14T20:38:44.589742+00:00",
+  "timestampBasis": "RTC stats baseline/last sample; report.started includes pre-measurement setup",
+  "reportStarted": "2026-12-14T19:38:12.984Z",
+  "reportFinished": "2026-12-14T20:38:47.117Z",
+  "browser": "158.0.8127.88",
+  "decodedFpsRange": [
+    12.399092796683254,
+    12.409092068433612
+  ],
+  "recovery": {
+    "droppedSignallingPost": 1,
+    "replacementLaunches": 0,
+    "survivorsAfterSelectedStop": 7
+  },
+  "scope": "Chromium, owned Orbit game, independent HTTPS loopback servers on one machine",
+  "reviewer": "root",
+  "freshTerminalApiBindingVerified": true,
+  "reviewedAtUtc": "2026-12-14T20:42:21.443355+00:00",
+  "validationHelperSha256": "a01128f049dfde14904e03995094aef51a6358cc536984cbf20a4a1cb81aa0a3",
+  "originalExtractedReportNotRewritten": true,
+  "localVerifierCorrection": {
+    "priorAttempt": "Preflight failed before report validation because the selected qualification checkout was at e8f feature head, not the actual merge.",
+    "resolution": "Selected existing immutable Android evidence checkout at actual abfa merge, keeping every SHA/parent/tree predicate unchanged. Both checkouts have the same tree. This is not a CI/product failure."
+  }
+}

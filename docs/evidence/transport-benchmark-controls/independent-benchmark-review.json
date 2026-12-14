@@ -1,0 +1,83 @@
+{
+  "status": "independent_benchmark_source_and_control_review_approved",
+  "reviewer": "host_security_qa",
+  "recordedUTC": "2026-12-14T20:43:06.078131+00:00",
+  "sourceHashes": {
+    "web/tests/transport-benchmark.mjs": "ba19e2bb61c9de692c3059c1ad066344e389f5863b1c7de372f8bb843d57c0dc",
+    "docs/TRANSPORT_BENCHMARK.md": "e3b3a18fc938b73e6af791fb3f3d6dfd3d9a2e2de4ab25170b111e6fc0a4e530",
+    "web/tests/support/loopback-pacer.mjs": "b32a71f0544e129944b66eb0fe071df2bde8c64191bab65a8c798d46bba61cbf",
+    "web/tests/loopback-pacer.test.mjs": "d9888c80808d36ed3cba3a1987861a1ceff94156d70776c446f2ad75eb2769d5",
+    "web/tests/loopback-pacer-lifecycle.test.mjs": "ec41d5b876283a688727e81651e5cd62462fec23e680147d13e8191ca92d0065"
+  },
+  "controls": [
+    {
+      "kind": "positive-author-run-independently-recomputed",
+      "path": "receiver-smoke-final/128kbps-2screens.json",
+      "sha256": "49379bb31c5f4f05723b00c91375adaf288fb0d573ee80cc1dc2c536016f3a9c",
+      "windowMs": 20001.329833984375,
+      "rateKbps": 128,
+      "screens": 2,
+      "delivery": {
+        "panesWithPaint": 2,
+        "panesWithAck": 2,
+        "observedRequestFailures": 0,
+        "note": "Counts and latency observations are results, not a minimum FPS or low-bandwidth pass assertion."
+      },
+      "completeTrustedWorkload": true,
+      "queuedAtFixedBoundary": 275,
+      "browserACKsAfterWholeCase": [
+        2,
+        2
+      ],
+      "discardedAtAbort": {
+        "up": 0,
+        "down": 0
+      }
+    },
+    {
+      "kind": "negative-independent-real-browser-run",
+      "path": "host-negative-final/4kbps-1screens.json",
+      "sha256": "d335d6a6b03dcf7b4d7b8e6d8167a90935d1be475e5ba63d9f52014bb6346fc8",
+      "windowMs": 5004.28125,
+      "rateKbps": 4,
+      "screens": 1,
+      "delivery": {
+        "panesWithPaint": 0,
+        "panesWithAck": 0,
+        "observedRequestFailures": 0,
+        "note": "Counts and latency observations are results, not a minimum FPS or low-bandwidth pass assertion."
+      },
+      "completeTrustedWorkload": true,
+      "queuedAtFixedBoundary": 2255,
+      "browserACKsAfterWholeCase": [
+        1
+      ],
+      "discardedAtAbort": {
+        "up": 529,
+        "down": 1363
+      }
+    }
+  ],
+  "pacerProof": "host-independent-pacer/independent-final-review.json",
+  "preservedNegatives": [
+    "host-independent-pacer/before-negative.tap",
+    "host-independent-pacer/before-rst-negative.tap",
+    "host-independent-pacer/before-rst-observations.json",
+    "host-negative-4kbps-1screen/4kbps-1screens.json"
+  ],
+  "contractsReviewed": [
+    "Fixed-window counters and request rows are copied before DOM/drain/abort and remain immutable.",
+    "Origin acceptance/application and actual complete browser ACK bodies are separate fields.",
+    "Trusted workload failure is classified as harness measurement failure; missing network ACK/paint has no minimum-performance pass rule.",
+    "Read-only canvas pixels and monotonically observed frame counters identify actual painted board scenes.",
+    "Actual owned-origin TCP requests continue without synthetic fulfillment; non-owned destinations are aborted and sanitized in diagnostics.",
+    "All rate and directional accounting identities hold across warmup/window/drain/abort.",
+    "Node CPU/RAM is limited to the harness/driver process; no renderer/Host/device-capacity claim.",
+    "Plain HTTP loopback excludes TLS, packet loss, IP/TCP headers, ACK packets, retransmissions and physical/mobile/WAN claims."
+  ],
+  "scopeLimit": "Controlled measurement fixture approval only; not Preview/release qualification or proof of usable gameplay at4kbps. Full45-case matrix was not run by this reviewer.",
+  "sourceEditsByReviewer": [
+    "web/tests/loopback-pacer-lifecycle.test.mjs only, as assigned"
+  ],
+  "candidateUnchanged": true
+}

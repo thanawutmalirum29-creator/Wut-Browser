@@ -1,0 +1,102 @@
+{
+  "status": "failed",
+  "run": 49383688332,
+  "attempt": 1,
+  "head": "e7a59afcaba550d6e030ef28044087f086403d63",
+  "source": "345e86820ade1cda3abb500bef5fcf3ed64cf3f0",
+  "artifactId": 16806157843,
+  "originalSha256": "51ce58d87ca6bdeaa316fc8980e68ff1e2f2fbc3e00f17fe25fb7b6c14bc650f",
+  "originalBytes": 2892555,
+  "originalMembersMatched": 43,
+  "method": "ProfileUpgradeDeviceTest.verifyIndependentProfilesBeforeUpgrade",
+  "assertion": "Retired native profile is absent",
+  "location": "ProfileUpgradeDeviceTest.kt:259",
+  "stage": "preflight; package upgrade not reached",
+  "current": {
+    "status": "failed",
+    "phase": "preflight",
+    "runToken": "7ff32d1b084d4392ba9641f857805fa5",
+    "pid": 4993,
+    "androidApi": 37,
+    "installedVersionCode": 12,
+    "installedApkSha256": "c938265abe12693aa47a06b57358747441b87db604432b7dbcbb09afeb80e1e1",
+    "webViewPackage": "com.google.android.webview",
+    "webViewVersion": "145.0.7632.218",
+    "fixtureUrl": "https://appassets.androidplatform.net/test/profiles/index.html",
+    "scope": "Settled owned same-origin storage, explicit process stop and same-source install-r",
+    "startedEpochMs": 1797280610915,
+    "fullscreenMode": "WITH_TABS",
+    "profiles": [],
+    "ownedProfileCount": 8,
+    "ownedOpenTabCount": 7,
+    "seedPid": 3593,
+    "hostStoppedPid": 4899,
+    "immutableCheckpointSha256": "e146a02e25536c2fe753a883d1e0b615382d658270c502178161b7164c32709a",
+    "multiProfileSupported": true,
+    "serviceWorkerSupported": true,
+    "failure": "AssertionError: Retired native profile is absent",
+    "finishedEpochMs": 1797280613810
+  },
+  "priorPassingSource": "abfa0ea4c3b632026102905c2cb7ca8a68dcfc30",
+  "priorArtifactId": 16803385594,
+  "priorArtifactSha256": "06a5bfee5703b086b036b4f1ab8b589f59d965ff4a652c8455627a30e80d26b1",
+  "priorPreflightStatus": "passed",
+  "sameDeviceImageAndProvider": true,
+  "environment": {
+    "androidApi": 37,
+    "sdkFull": "37.0",
+    "abi": "x86_64",
+    "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+    "systemImageRevision": "8",
+    "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1"
+  },
+  "sourceFilesIdenticalToPriorPass": {
+    "app/src/androidTest/java/dev/wut/browser/ProfileUpgradeDeviceTest.kt": "da3f34a11d227118f40c53bc6ad1ebbbd14a428a7c4e5217ceb2ddc39909fd7c",
+    "scripts/profile-upgrade-device-test.sh": "fb41d332247a8d453d398ca80ca9c71caafb0985886dca92e11ca079d9322a67",
+    "app/src/main/java/dev/wut/browser/engine/BrowserEngine.kt": "03b28a3e5b5641a0842325404db396f5e916eb6887b83f0d68a86c6bfd4e54e7",
+    "app/src/main/java/dev/wut/browser/data/SessionStore.kt": "b2c9de211edaf600e2459a0348a3378ab234e27eb0bbb6631c1a611731007e4c"
+  },
+  "sameBuildInputBundleWithinRun": true,
+  "currentDebugSigner": "3005632482343d29d3752395bfd345dc4aaa9a77521c7872bc5afd01d949a6a8",
+  "priorDebugSigner": "6fe01188d49561ed556c762701e0d25d5e5cec05a17941dbd9a517d5589c36eb",
+  "signerScope": "Each run uses one internally consistent disposable debug signer; fresh signers intentionally differ between runs. No production signing claim.",
+  "rawSeed": {
+    "tests": 1,
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "runnerCompleted": true,
+    "incompleteTests": 0
+  },
+  "rawPreflight": {
+    "tests": 1,
+    "passed": 0,
+    "failed": 1,
+    "skipped": 0,
+    "runnerCompleted": true,
+    "incompleteTests": 0
+  },
+  "unchangedRawParserRejectsFailure": true,
+  "rawReproducesOriginalXmlAndJson": true,
+  "upgradedApkInstalled": false,
+  "retirement": {
+    "profileId": "wut_5f187f8791c644d7aa2cc453d274fa62",
+    "profileName": "Retire only this upgrade fixture",
+    "token": "ed7dd05a-af7c-485f-8655-482b80af8bab",
+    "affectedTabIds": [
+      "398610cc-eb53-47ca-ada1-0eeaae87889e"
+    ],
+    "statusBeforeStop": "PENDING_RESTART",
+    "marker": "retired-owned-a89dc6a7-da51-4e54-8de5-aa76819b3eaa"
+  },
+  "interveningExplicitProcessStop": {
+    "operation": "adb shell am force-stop dev.wut.browser",
+    "beforePid": 4899,
+    "afterPid": null,
+    "timestampEpochMs": 1797280609766,
+    "scope": "Observed explicit process stop; no actual Android low-memory kill claimed"
+  },
+  "androidQualificationPassed": false,
+  "releaseQualified": false,
+  "recordedAtUTC": "2026-12-14T20:41:18.872659+00:00"
+}

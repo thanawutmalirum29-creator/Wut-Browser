@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "status": "completed",
+  "started": "2026-12-14T20:34:22.932Z",
+  "node": "v24.24.0",
+  "options": {
+    "rates": [
+      128
+    ],
+    "screens": [
+      2
+    ],
+    "seconds": 20,
+    "output": "/workspace/scratch/7b31a3e72acd/evidence/transport-benchmark/receiver-smoke-1"
+  },
+  "sourceBefore": {
+    "app/src/main/assets/cloud/unified.html": "24654be0964ed182b22516e885ff3b7b337b1ddbe46cd11b5cbe15707f37bcd8",
+    "app/src/main/assets/cloud/unified.css": "19bb8bf5c71b573a7cf7878c3989eb0226af40956e09cb72d9b7b1cf219638af",
+    "app/src/main/assets/cloud/unified.js": "39488118b298c79ada1815860c33abef03980efc79bbe8f96a338f08b8f3232c",
+    "app/src/main/assets/cloud/editor.js": "8ae095588c3db22cac31837073973cb0e57c170ff5b110407e40f692eba2141c",
+    "app/src/main/assets/cloud/direct-client.js": "eb95fc28577d8a98bc5a22ce27cb74e8bb18015407468c10def6342bc2263fe1",
+    "app/src/main/assets/cloud/direct-worker.js": "36a52871dd791dd88a5d4e51298f73ea757b4fb7dfba37ae8580acb900d5bd1d",
+    "app/src/main/assets/cloud/smart-network.js": "1c3dd79f371d0e1a61cb06d24972ff2db4c1734a74e643bfff2234441aad2f8b",
+    "app/src/main/assets/cloud/stream-budget.js": "01afb5cf1eae706c15809c27e34b4a9480a3fde7cc13cf4cdfe8819db18d36bf",
+    "app/src/main/assets/cloud/stream-controls.js": "3090dc90af759751c2bcaa7c90ab117da50d50da6ff64849ca8ebf541ca2f22c",
+    "app/src/main/assets/cloud/keyboard.js": "2f6ef316e139d4528c2b8cc0ba0373e7bd770c3e09ca3d5dab8dbce2a6887baa",
+    "app/src/main/assets/cloud/network.json": "d1173135a364b6e2548f10afdf4a8fa633ce8106f3a559b27caf99ed8856177e",
+    "web/tests/transport-benchmark.mjs": "16dcd0989f46d6251266ef38f660c061decd83f83c610d867a5a2e3b92cd65df",
+    "web/tests/support/loopback-pacer.mjs": "b32a71f0544e129944b66eb0fe071df2bde8c64191bab65a8c798d46bba61cbf",
+    "web/package.json": "151f548c74b499b798de14dfbd03764b38315d5579c364ba1b129df0a51aed38",
+    "web/package-lock.json": "e2edbbe1e0e71f3b43b5082676add8de9e92b06d7943f3874f08ede801810249"
+  },
+  "cases": [
+    {
+      "aggregateTcpKbps": 128,
+      "screens": 2,
+      "status": "measured",
+      "file": "128kbps-2screens.json",
+      "delivery": {
+        "panesWithPaint": 2,
+        "panesWithAck": 2,
+        "observedRequestFailures": 0,
+        "note": "Counts and latency observations are results, not a minimum FPS or low-bandwidth pass assertion."
+      },
+      "error": null
+    }
+  ],
+  "scope": {
+    "transport": "Plain HTTP over owned 127.0.0.1 TCP connections",
+    "rate": "aggregateTcpKbps is one shared bidirectional TCP-payload budget across all sockets",
+    "receiver": "Unmodified shipped receiver in same-origin child iframes sharing its real parent scheduler",
+    "fixture": "Preencoded deterministic JPEG boards; no production Host capture or CPU measurement",
+    "excluded": [
+      "IP/TCP headers",
+      "ACK packets",
+      "retransmissions",
+      "TLS",
+      "packet loss",
+      "physical or mobile networks",
+      "public relays",
+      "production launcher UI",
+      "production Host scheduling and capture cost"
+    ],
+    "bootstrap": "Unpaced warmup is excluded. Fixed-window, drain and abort observations remain separate."
+  },
+  "browser": {
+    "engine": "chromium",
+    "version": "151.0.7922.34",
+    "sandbox": true,
+    "executable": "/workspace/scratch/42faeb953c7a/web-test-tools/vendor/chrome-headless-shell-linux64/chrome-headless-shell"
+  },
+  "encoder": {
+    "count": 392,
+    "elapsedMs": 887.996337890625,
+    "imageSetSha256": "2b7ff9370ad1aefc01bd939b048e75168c1bc3a53b6f16685426436ddbeaabbd",
+    "scenes": 4,
+    "scenePeriodMs": 5000,
+    "source": "Native Chromium canvas JPEG encoder before warmup",
+    "pixelOracle": "Four top cells; exactly one green-dominant center identifies the decoded board state"
+  },
+  "sourceAfter": {
+    "app/src/main/assets/cloud/unified.html": "24654be0964ed182b22516e885ff3b7b337b1ddbe46cd11b5cbe15707f37bcd8",
+    "app/src/main/assets/cloud/unified.css": "19bb8bf5c71b573a7cf7878c3989eb0226af40956e09cb72d9b7b1cf219638af",
+    "app/src/main/assets/cloud/unified.js": "39488118b298c79ada1815860c33abef03980efc79bbe8f96a338f08b8f3232c",
+    "app/src/main/assets/cloud/editor.js": "8ae095588c3db22cac31837073973cb0e57c170ff5b110407e40f692eba2141c",
+    "app/src/main/assets/cloud/direct-client.js": "eb95fc28577d8a98bc5a22ce27cb74e8bb18015407468c10def6342bc2263fe1",
+    "app/src/main/assets/cloud/direct-worker.js": "36a52871dd791dd88a5d4e51298f73ea757b4fb7dfba37ae8580acb900d5bd1d",
+    "app/src/main/assets/cloud/smart-network.js": "1c3dd79f371d0e1a61cb06d24972ff2db4c1734a74e643bfff2234441aad2f8b",
+    "app/src/main/assets/cloud/stream-budget.js": "01afb5cf1eae706c15809c27e34b4a9480a3fde7cc13cf4cdfe8819db18d36bf",
+    "app/src/main/assets/cloud/stream-controls.js": "3090dc90af759751c2bcaa7c90ab117da50d50da6ff64849ca8ebf541ca2f22c",
+    "app/src/main/assets/cloud/keyboard.js": "2f6ef316e139d4528c2b8cc0ba0373e7bd770c3e09ca3d5dab8dbce2a6887baa",
+    "app/src/main/assets/cloud/network.json": "d1173135a364b6e2548f10afdf4a8fa633ce8106f3a559b27caf99ed8856177e",
+    "web/tests/transport-benchmark.mjs": "16dcd0989f46d6251266ef38f660c061decd83f83c610d867a5a2e3b92cd65df",
+    "web/tests/support/loopback-pacer.mjs": "b32a71f0544e129944b66eb0fe071df2bde8c64191bab65a8c798d46bba61cbf",
+    "web/package.json": "151f548c74b499b798de14dfbd03764b38315d5579c364ba1b129df0a51aed38",
+    "web/package-lock.json": "e2edbbe1e0e71f3b43b5082676add8de9e92b06d7943f3874f08ede801810249"
+  },
+  "sourceUnchanged": true,
+  "finished": "2026-12-14T20:34:45.514Z"
+}

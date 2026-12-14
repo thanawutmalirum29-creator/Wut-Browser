@@ -1,0 +1,89 @@
+{
+  "checks": [
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49383688332/shadow-controls-1/evidence/system-fullscreen-notices/adaptive-with-tabs-before.png",
+      "member": "evidence/system-fullscreen-notices/adaptive-with-tabs-before.png",
+      "archive": 16805777225,
+      "sha256": "9987af327d5ebafa71010d46e395ac0e0005ee3543dd75e4d5c94533e38d47d1"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49383688332/shadow-controls-1/evidence/system-fullscreen-notices/adaptive-with-tabs-before.xml",
+      "member": "evidence/system-fullscreen-notices/adaptive-with-tabs-before.xml",
+      "archive": 16805777225,
+      "sha256": "edaf44ec875b254cd456c58be842d835613d1b4ccb52e819fdf82f47f4a37e3c"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49383688332/shadow-controls-1/evidence/system-fullscreen-notices/adaptive-with-tabs-after.png",
+      "member": "evidence/system-fullscreen-notices/adaptive-with-tabs-after.png",
+      "archive": 16805777225,
+      "sha256": "fb069fc86eed61fd3990d657031bbeab96bcc4bad25d0645374e188fc5b1d33b"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49383688332/shadow-controls-1/evidence/system-fullscreen-notices/adaptive-with-tabs-after.xml",
+      "member": "evidence/system-fullscreen-notices/adaptive-with-tabs-after.xml",
+      "archive": 16805777225,
+      "sha256": "07c4e1f10c5110176702a7b7af932b2e17884f7079eb8daf3fe34631aa9aba01"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49383688332/shadow-controls-1/evidence/adaptive-fullscreen/with-tabs.png",
+      "member": "evidence/adaptive-fullscreen/with-tabs.png",
+      "archive": 16805777225,
+      "sha256": "ccec7aae787a0e46976ef96882061a1f417b4ec0f84dbfbbbb843c932b9a96e5"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49383688332/shadow-controls-1/evidence/adaptive-fullscreen/with-tabs.xml",
+      "member": "evidence/adaptive-fullscreen/with-tabs.xml",
+      "archive": 16805777225,
+      "sha256": "88e3223e1fd2f327e916520530e169d4d4a45d7489adb62319a48c0fdd34eeab"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49383688332/shadow-controls-1/evidence/adaptive-fullscreen/plain.png",
+      "member": "evidence/adaptive-fullscreen/plain.png",
+      "archive": 16805777225,
+      "sha256": "d39d3339d6cb2b568f76e8d1057d761998a37325763fd35b37f98dd9e137d2a1"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49383688332/shadow-controls-1/evidence/adaptive-fullscreen/plain.xml",
+      "member": "evidence/adaptive-fullscreen/plain.xml",
+      "archive": 16805777225,
+      "sha256": "df8f8ff4c58185a90fc918cce59c046811e3d21f2159a4c20570a8bdbecfabd2"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49383688332/shadow-controls-1/evidence/adaptive-fullscreen/floating.png",
+      "member": "evidence/adaptive-fullscreen/floating.png",
+      "archive": 16805777225,
+      "sha256": "a13953cde5d817e935cc908140ec366c7efa454721be4b357d97583dd208223b"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49383688332/shadow-controls-1/evidence/adaptive-fullscreen/floating.xml",
+      "member": "evidence/adaptive-fullscreen/floating.xml",
+      "archive": 16805777225,
+      "sha256": "182cd39f5961d029451b9c174ee5051a983eddcfee53f835f239e9a4ce72f62e"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49383688332/shadow-localization-1/evidence/localization/en.png",
+      "member": "evidence/localization/en.png",
+      "archive": 16806702525,
+      "sha256": "8e4cd807c9c10aff9fe5b067932729cf30af432cca39475e8d67b9dd6efd645d"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49383688332/shadow-localization-1/evidence/localization/en.xml",
+      "member": "evidence/localization/en.xml",
+      "archive": 16806702525,
+      "sha256": "77ed850ad766ac2f44902133eef661292f0e9d97c82b5b763818e95ed94318f0"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49383688332/shadow-localization-1/evidence/localization/th.png",
+      "member": "evidence/localization/th.png",
+      "archive": 16806702525,
+      "sha256": "547683c34fcea43b20c782fdbacc9fa7875cdc811185526cc08e7f649a30ddb9"
+    },
+    {
+      "path": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49383688332/shadow-localization-1/evidence/localization/th.xml",
+      "member": "evidence/localization/th.xml",
+      "archive": 16806702525,
+      "sha256": "9ef79fbc1c4fe117dd79c19c056620c8da6cce4c21a473c5211df89e0d66fc4c"
+    }
+  ],
+  "visualReview": "Pending actual PNG viewing"
+}

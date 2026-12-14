@@ -1,0 +1,188 @@
+{
+  "status": "all_three_actual_PR_reuse_receipts_verified",
+  "recordedUTC": "2026-12-14T20:26:14.819506+00:00",
+  "run": 49383688332,
+  "attempt": 1,
+  "head": "e7a59afcaba550d6e030ef28044087f086403d63",
+  "source": "345e86820ade1cda3abb500bef5fcf3ed64cf3f0",
+  "tree": "85303a1690194d53baa2b5e2cda3cb0a41eb3025",
+  "groups": [
+    {
+      "status": "independently_verified_PR_component_reuse",
+      "group": "linux",
+      "newSource": "345e86820ade1cda3abb500bef5fcf3ed64cf3f0",
+      "newHead": "e7a59afcaba550d6e030ef28044087f086403d63",
+      "newTree": "85303a1690194d53baa2b5e2cda3cb0a41eb3025",
+      "mode": "incremental",
+      "newArtifact": 16805985407,
+      "newArtifactDigest": "sha256:001aba123507a7873421e6875b0380f4832dbd56fee668bf71486515e5780546",
+      "producer": {
+        "run": 49374819338,
+        "attempt": 1,
+        "source": "abfa0ea4c3b632026102905c2cb7ca8a68dcfc30",
+        "tree": "0bd2d5b1fe9e7e67634b1d74b088df4d8a5cc8c6",
+        "head": "e8f1865254747eedafc91aae21e75458a8c97391",
+        "fingerprint": "fe74833dd27c1cf3a290879419fc75713f09321f44c07007e11240005cb5f7b8",
+        "artifacts": {
+          "source-linux-1": {
+            "id": 16801551692,
+            "digest": "sha256:452f2d294bc2b18b45ca47eeb4c7482a49ce5ce2d744f91af525355abf3051b6"
+          },
+          "desktop-linux-1": {
+            "id": 16801632088,
+            "digest": "sha256:8ae9fc457f41a125fb6abf67f6a81b84fba07d2081441773d5a1380c18dee8c1"
+          }
+        },
+        "proof": "e328b5652da8020f4b49fc4b22bfd19c9357d9d854a1dcd57f252efb70661aa5"
+      },
+      "rawChecks": {
+        "tests": 69,
+        "nativeApp": true,
+        "nativeNetworkAndVault": true,
+        "installerLaunches": 2,
+        "packageHashesStreamedFromOriginalZIP": {
+          "wut-browser-0.2.1.AppImage": "ac6531dc0ddcd96f387d15e03fcd9f99239d762859ef6640ea5891b1c38e6d30",
+          "wut-browser-0.2.1.deb": "e1e5420f38c15055ba22894b121fc17292af7cb58e4f2bf1a992aad7f33f9423",
+          "wut-web-0.3.6-static.zip": "b7234ef058cf66083ee9684e8d1536f64d3ce040fda0a5fb9cf10f0135678f3d"
+        }
+      },
+      "fingerprintAndProofRecomputed": true,
+      "environmentAndExplicitInputsEqual": true,
+      "releaseQualification": "PR-only incremental receipt; does not authorize exact-main release reuse"
+    },
+    {
+      "status": "independently_verified_PR_component_reuse",
+      "group": "windows",
+      "newSource": "345e86820ade1cda3abb500bef5fcf3ed64cf3f0",
+      "newHead": "e7a59afcaba550d6e030ef28044087f086403d63",
+      "newTree": "85303a1690194d53baa2b5e2cda3cb0a41eb3025",
+      "mode": "incremental",
+      "newArtifact": 16804664928,
+      "newArtifactDigest": "sha256:244f362ba4dd63a3c6938c50371c3699a775e4b14ccdb504cdb9bb67e1ebe658",
+      "producer": {
+        "run": 49374819338,
+        "attempt": 1,
+        "source": "abfa0ea4c3b632026102905c2cb7ca8a68dcfc30",
+        "tree": "0bd2d5b1fe9e7e67634b1d74b088df4d8a5cc8c6",
+        "head": "e8f1865254747eedafc91aae21e75458a8c97391",
+        "fingerprint": "dd6729f451e0b4552813db2b76d8fcbbbf17e7f677e6947938129540c6ba571e",
+        "artifacts": {
+          "source-windows-1": {
+            "id": 16801801215,
+            "digest": "sha256:46ddaafd807995f1bee55b63c36bf945f7040df193d56be49e76ef893e71ebec"
+          },
+          "desktop-windows-1": {
+            "id": 16800449025,
+            "digest": "sha256:07bd12a410deba1cd266b5ef99dd40d80941601f3269ce46dc1b4f804e73c4ab"
+          }
+        },
+        "proof": "2f2cee0503256770f41cf023f987fceea15c6455e78c79dec62aa530ceba18d5"
+      },
+      "rawChecks": {
+        "tests": 69,
+        "nativeApp": true,
+        "nativeNetworkAndVault": true,
+        "installerLaunches": 2,
+        "packageHashesStreamedFromOriginalZIP": {
+          "wut-browser-0.2.1-setup.exe": "658ea9893cbe79a8582bf5aa5adbe79c5297e10356b6c894a42a773eef19e4bf",
+          "wut-browser-0.2.1-portable.exe": "a6c1b4f3fd315bf2871db8f9abca4348d4e958df96d2d924d2eac40a2763899b"
+        }
+      },
+      "fingerprintAndProofRecomputed": true,
+      "environmentAndExplicitInputsEqual": true,
+      "releaseQualification": "PR-only incremental receipt; does not authorize exact-main release reuse"
+    },
+    {
+      "status": "independently_verified_PR_component_reuse",
+      "group": "host",
+      "newSource": "345e86820ade1cda3abb500bef5fcf3ed64cf3f0",
+      "newHead": "e7a59afcaba550d6e030ef28044087f086403d63",
+      "newTree": "85303a1690194d53baa2b5e2cda3cb0a41eb3025",
+      "mode": "incremental",
+      "newArtifact": 16805740531,
+      "newArtifactDigest": "sha256:3e6b12ba207f65c342b739a2ebbf66bd8e9de35b62d8a665c6a8b4a20a7e58aa",
+      "producer": {
+        "run": 49374819338,
+        "attempt": 1,
+        "source": "abfa0ea4c3b632026102905c2cb7ca8a68dcfc30",
+        "tree": "0bd2d5b1fe9e7e67634b1d74b088df4d8a5cc8c6",
+        "head": "e8f1865254747eedafc91aae21e75458a8c97391",
+        "fingerprint": "b885e83e36b80b4b1fd03e19ad3c1d5b355a8bd7da45f649d0af14673372f367",
+        "artifacts": {
+          "source-1": {
+            "id": 16801576628,
+            "digest": "sha256:34fb68e3df4ae9aba4a4676cdce1a9d14b960778447b819118513124044231f4"
+          },
+          "cloud-host-1": {
+            "id": 16799628927,
+            "digest": "sha256:05e471461dfa5db76acb822bcda7fa2ec4595d8982e655a942d2c29fa08a4b47"
+          }
+        },
+        "proof": "360df1700f132a27498f304ec5b03e6f2c9162d5035ca2b19a4752a5602360a0"
+      },
+      "rawChecks": {
+        "tests": 28,
+        "image": "sha256:7188eb2706e7d53c83a87a0a2601791ffcb1d0f14995aba78ba01b11078f681a",
+        "loopbackFrames": 10,
+        "directLoopback": "passed",
+        "caddyLoopback": "passed"
+      },
+      "fingerprintAndProofRecomputed": true,
+      "environmentAndExplicitInputsEqual": true,
+      "releaseQualification": "PR-only incremental receipt; does not authorize exact-main release reuse"
+    }
+  ],
+  "archives": {
+    "/workspace/scratch/7b31a3e72acd/evidence/ci-49383688332/source-linux/artifact.zip": {
+      "artifact": 16805985407,
+      "bytes": 3371,
+      "digest": "sha256:001aba123507a7873421e6875b0380f4832dbd56fee668bf71486515e5780546"
+    },
+    "/workspace/scratch/7b31a3e72acd/evidence/ci-49374819338/desktop-linux/artifact.zip": {
+      "artifact": 16801632088,
+      "bytes": 257318246,
+      "digest": "sha256:8ae9fc457f41a125fb6abf67f6a81b84fba07d2081441773d5a1380c18dee8c1"
+    },
+    "/workspace/scratch/7b31a3e72acd/evidence/ci-49374819338/source-linux/artifact.zip": {
+      "artifact": 16801551692,
+      "bytes": 3055,
+      "digest": "sha256:452f2d294bc2b18b45ca47eeb4c7482a49ce5ce2d744f91af525355abf3051b6"
+    },
+    "/workspace/scratch/7b31a3e72acd/evidence/ci-49383688332/source-windows/artifact.zip": {
+      "artifact": 16804664928,
+      "bytes": 3419,
+      "digest": "sha256:244f362ba4dd63a3c6938c50371c3699a775e4b14ccdb504cdb9bb67e1ebe658"
+    },
+    "/workspace/scratch/7b31a3e72acd/evidence/ci-49374819338/desktop-windows/artifact.zip": {
+      "artifact": 16800449025,
+      "bytes": 237215947,
+      "digest": "sha256:07bd12a410deba1cd266b5ef99dd40d80941601f3269ce46dc1b4f804e73c4ab"
+    },
+    "/workspace/scratch/7b31a3e72acd/evidence/ci-49374819338/source-windows/artifact.zip": {
+      "artifact": 16801801215,
+      "bytes": 3093,
+      "digest": "sha256:46ddaafd807995f1bee55b63c36bf945f7040df193d56be49e76ef893e71ebec"
+    },
+    "/workspace/scratch/7b31a3e72acd/evidence/ci-49383688332/source-ci/artifact.zip": {
+      "artifact": 16805740531,
+      "bytes": 4325,
+      "digest": "sha256:3e6b12ba207f65c342b739a2ebbf66bd8e9de35b62d8a665c6a8b4a20a7e58aa"
+    },
+    "/workspace/scratch/7b31a3e72acd/evidence/ci-49374819338/cloud-host/artifact.zip": {
+      "artifact": 16799628927,
+      "bytes": 3170,
+      "digest": "sha256:05e471461dfa5db76acb822bcda7fa2ec4595d8982e655a942d2c29fa08a4b47"
+    },
+    "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49374819338/source-1.zip": {
+      "artifact": 16801576628,
+      "bytes": 3988,
+      "digest": "sha256:34fb68e3df4ae9aba4a4676cdce1a9d14b960778447b819118513124044231f4"
+    }
+  },
+  "freshRequirements": {
+    "android": "Changed helper requires fresh canonical and requested shards",
+    "cloud": "Five smoke workloads, Cloud Play, 30 and 60 minutes on new source"
+  },
+  "enduranceActionStartedUTC": "2026-12-14T20:21:47Z",
+  "publicationHold": "Not an aggregate qualification. Fresh Android/Cloud and exact-main gates remain."
+}

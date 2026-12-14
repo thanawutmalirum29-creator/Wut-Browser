@@ -1,0 +1,1 @@
+{"aggregateTcpKbps":4,"screens":1,"status":"measured","file":"4kbps-1screens.json","delivery":{"panesWithPaint":0,"panesWithAck":0,"observedRequestFailures":0,"note":"Counts and latency observations are results, not a minimum FPS or low-bandwidth pass assertion."},"error":null}

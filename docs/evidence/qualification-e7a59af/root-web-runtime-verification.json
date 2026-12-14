@@ -1,0 +1,144 @@
+{
+  "schema": 1,
+  "status": "passed-unchanged-pr-component-verifiers",
+  "candidateHead": "e7a59afcaba550d6e030ef28044087f086403d63",
+  "testedMerge": "345e86820ade1cda3abb500bef5fcf3ed64cf3f0",
+  "tree": "85303a1690194d53baa2b5e2cda3cb0a41eb3025",
+  "transport": "Original REST JSON and retained immutable GitHub ZIPs; no synthesized fields",
+  "repositoryPredicatesModified": false,
+  "verifierSha256": "2acbc047f2ee95e6a934d9d25ab7a6cd668bd742c39ca3b83ed63f04dc112a1b",
+  "impactSha256": "9056cdf86dec9dbbec44ebdceb2d6d5c519ff48bcbf5fab3f8b27fe03e7acee3",
+  "temporaryDuplicateExtractionsRemoved": true,
+  "results": [
+    {
+      "workflow": "web",
+      "run": 49383688311,
+      "attempt": 1,
+      "status": "passed",
+      "mode": "incremental",
+      "disposition": "reused-original-execution",
+      "requiredArtifactGroups": 8,
+      "sourceProducerAttempt": 1,
+      "currentSourceArtifacts": {
+        "source-1": {
+          "id": 16804869648,
+          "digest": "sha256:5d6dbd5d26193979f509db00d5f4ce3dc9f93199c86ab927b83b1f1019cf2b17"
+        }
+      },
+      "environment": {
+        "ImageOS": "ubuntu26",
+        "ImageVersion": "20261129.15.1",
+        "RUNNER_ARCH": "X64",
+        "RUNNER_OS": "Linux",
+        "chrome": "Google Chrome 158.0.8127.88"
+      },
+      "originalProof": {
+        "run": 49374819542,
+        "attempt": 2,
+        "source": "abfa0ea4c3b632026102905c2cb7ca8a68dcfc30",
+        "tree": "0bd2d5b1fe9e7e67634b1d74b088df4d8a5cc8c6",
+        "head": "e8f1865254747eedafc91aae21e75458a8c97391",
+        "fingerprint": "92a8674181f2d13d6e13175403b5cc4a92d45cd3af12bea7f27489371f62b771",
+        "artifacts": {
+          "source-1": {
+            "id": 16800547903,
+            "digest": "sha256:cdc4508ad4679fd0ba220623c99e9d176ec1aac9546b9d4d310c1f59604b71e3"
+          },
+          "wut-web-abfa0ea4c3b632026102905c2cb7ca8a68dcfc30-1": {
+            "id": 16800274227,
+            "digest": "sha256:b03d81a58c51d83efea8b321cd91bd2b3d21c8bbf9bb8f6ed15f3fd5293d877b"
+          },
+          "wut-webkit-pwa-abfa0ea4c3b632026102905c2cb7ca8a68dcfc30-1": {
+            "id": 16802290387,
+            "digest": "sha256:adf7cbfe454cb1ffae6704afb0983b6a36cc7cf28b7128ecddda5a1a907ac9ba"
+          },
+          "wut-runtime-chromium-abfa0ea4c3b632026102905c2cb7ca8a68dcfc30-1": {
+            "id": 16801237313,
+            "digest": "sha256:38d32b49dfa0808715daa477fe8628fab1f3383dcc12875074a31970f853c5af"
+          },
+          "wut-runtime-firefox-abfa0ea4c3b632026102905c2cb7ca8a68dcfc30-1": {
+            "id": 16800218348,
+            "digest": "sha256:7ab1f0ee6cc0a55f69892126515b4e75fadda2ff9cb05cd6b8083fa0b8032bec"
+          },
+          "wut-runtime-webkit-abfa0ea4c3b632026102905c2cb7ca8a68dcfc30-1": {
+            "id": 16802515384,
+            "digest": "sha256:5fb95b99f4816b17340d939e546a048750807b91dc5fa323d9d8dfc8c03c7554"
+          },
+          "wut-web-cloud-chromium-abfa0ea4c3b632026102905c2cb7ca8a68dcfc30-1": {
+            "id": 16801347374,
+            "digest": "sha256:4ffcc7c14ab717e538a8658a939e736d6b2cd2e1f716e0d390ec8a1ead5acff3"
+          },
+          "wut-web-cloud-firefox-abfa0ea4c3b632026102905c2cb7ca8a68dcfc30-1": {
+            "id": 16799758880,
+            "digest": "sha256:70ed0072c2d1b80f76191f53458eba7ddeccbe200ba8514ea3fffb1aa0c7b410"
+          },
+          "wut-web-cloud-webkit-abfa0ea4c3b632026102905c2cb7ca8a68dcfc30-2": {
+            "id": 16801648489,
+            "digest": "sha256:04a0008a6cbc44bd811b6d1ba58cb82837d502ba14cb5b60977eb2d5818b0e1e"
+          }
+        },
+        "proof": "b88f094d7afdc09fd84dea4fcf8a02090c79f687e8d7f29070d2b2ecb1b3aa70"
+      }
+    },
+    {
+      "workflow": "web-experiments",
+      "run": 49383688341,
+      "attempt": 1,
+      "status": "passed",
+      "mode": "incremental",
+      "disposition": "reused-original-execution",
+      "requiredArtifactGroups": 4,
+      "sourceProducerAttempt": 1,
+      "currentSourceArtifacts": {
+        "source-1": {
+          "id": 16805208612,
+          "digest": "sha256:c148bbf88e8041f891981c4f02c7e7ec51e4fd2273fe74123db91b7fa4688bb0"
+        }
+      },
+      "environment": {
+        "ImageOS": "ubuntu26",
+        "ImageVersion": "20261129.15.1",
+        "RUNNER_ARCH": "X64",
+        "RUNNER_OS": "Linux",
+        "chrome": "Google Chrome 158.0.8127.88"
+      },
+      "originalProof": {
+        "run": 49374819324,
+        "attempt": 1,
+        "source": "abfa0ea4c3b632026102905c2cb7ca8a68dcfc30",
+        "tree": "0bd2d5b1fe9e7e67634b1d74b088df4d8a5cc8c6",
+        "head": "e8f1865254747eedafc91aae21e75458a8c97391",
+        "fingerprint": "d9be451e348ad58202c4f5245c4aae344fefd64d364ea938c7d2ee6cc84f5a22",
+        "artifacts": {
+          "source-1": {
+            "id": 16802365048,
+            "digest": "sha256:4d87d4a6b2a221f967817efa20a94727fdbfcd3aaa162eb04d69806287ec1469"
+          },
+          "wut-runtime-prototype-host-abfa0ea4c3b632026102905c2cb7ca8a68dcfc30-1": {
+            "id": 16799859788,
+            "digest": "sha256:95e596139b1726db016bb78d6a357039517dad2f3cc53ec3abeca14cb6103bca"
+          },
+          "wut-runtime-prototype-chromium-abfa0ea4c3b632026102905c2cb7ca8a68dcfc30-1": {
+            "id": 16801551770,
+            "digest": "sha256:612215d3b320ddbf10c35911edcdec78f4458733c5b3dec6c2f2ee5ade3d29b7"
+          },
+          "wut-runtime-prototype-firefox-abfa0ea4c3b632026102905c2cb7ca8a68dcfc30-1": {
+            "id": 16800663566,
+            "digest": "sha256:7678a0c1be8b971e4fbae2b37eed5d5fcac1a4e5c88f03402d0bd5f553d5ce66"
+          },
+          "wut-runtime-prototype-webkit-abfa0ea4c3b632026102905c2cb7ca8a68dcfc30-1": {
+            "id": 16799668977,
+            "digest": "sha256:33171f44276839102f76a26008e77e3ab54b8f9e175e27c4753a2988b834d1a4"
+          }
+        },
+        "proof": "f0663598a1fb2c0b711dd1e96c6e3e15a377239a0c94d61f19ce59648ea20810"
+      }
+    }
+  ],
+  "notClaimed": [
+    "future exact-main qualification",
+    "signed or published release validation",
+    "fresh execution for a reused component",
+    "physical-device or public-network coverage"
+  ]
+}

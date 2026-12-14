@@ -1,0 +1,36 @@
+{
+  "status": "positive-smoke-observed",
+  "harnessSha256": "b235eade0d7662736f91006e6a76c2c230fcad9e73ed9bc51e6415cc7275301b",
+  "pacerSha256": "b32a71f0544e129944b66eb0fe071df2bde8c64191bab65a8c798d46bba61cbf",
+  "caseSha256": "da4257608dd595cedfd1c47587daa75e836111e322bcbe40997e2ea7c294ce9b",
+  "sourceUnchanged": true,
+  "seconds": 20.0010458984375,
+  "rate": 128,
+  "screens": 2,
+  "paintedFrames": [
+    4,
+    4
+  ],
+  "validAckBodies": [
+    2,
+    2
+  ],
+  "exactInputEffects": [
+    1,
+    1
+  ],
+  "pendingAtBoundary": [
+    {
+      "serial": 37,
+      "pane": 0,
+      "op": "frame",
+      "elapsedMs": 88.0498046875
+    }
+  ],
+  "allFourPhaseAccountingIdentitiesPassed": true,
+  "limits": [
+    "Author receipt; independent reviewer is inspecting original raw JSON.",
+    "Positive control does not establish a minimum FPS or ACK latency at other rates.",
+    "No full matrix has run."
+  ]
+}

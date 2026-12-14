@@ -1,0 +1,1 @@
+{"aggregateTcpKbps":128,"screens":2,"status":"measured","file":"128kbps-2screens.json","delivery":{"panesWithPaint":2,"panesWithAck":2,"observedRequestFailures":0,"note":"Counts and latency observations are results, not a minimum FPS or low-bandwidth pass assertion."},"error":null}

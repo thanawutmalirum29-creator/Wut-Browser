@@ -1,0 +1,283 @@
+{
+  "status": "independent_visual_review_passed",
+  "reviewer": "host_security_qa",
+  "recordedUTC": "2026-12-14T20:40:13.622165+00:00",
+  "run": 49383688332,
+  "attempt": 1,
+  "head": "e7a59afcaba550d6e030ef28044087f086403d63",
+  "source": "345e86820ade1cda3abb500bef5fcf3ed64cf3f0",
+  "tree": "85303a1690194d53baa2b5e2cda3cb0a41eb3025",
+  "artifacts": [
+    {
+      "name": "shadow-controls-1",
+      "id": 16805777225,
+      "bytes": 7440662,
+      "sha256": "ca5b9871e6dc09d2d57b2e89b71698864d580b411594bf4c29099e5beb710d9b",
+      "rawMethods": 9,
+      "androidInputArtifact": 16804518458,
+      "androidInputDigest": "sha256:2a4aaf5df51c88ed55a427c044387b61e738947556d39ca0887742493fb061c1",
+      "device": {
+        "status": "passed",
+        "lane": "controls",
+        "serial": "emulator-5554",
+        "source": "345e86820ade1cda3abb500bef5fcf3ed64cf3f0",
+        "androidApi": 37,
+        "sdkFull": "37.0",
+        "abi": "x86_64",
+        "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+        "systemImageRevision": "8",
+        "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+        "requiredProfileOperations": true,
+        "profileCapabilitiesMustActuallyPass": true,
+        "sequence": [
+          "controls-code12"
+        ],
+        "startedEpochMs": 1797280178490,
+        "finishedStage": "complete",
+        "exitCode": 0,
+        "finishedEpochMs": 1797280362031
+      }
+    },
+    {
+      "name": "shadow-isolation-1",
+      "id": 16807525847,
+      "bytes": 5020054,
+      "sha256": "bda79dcdfb66e933907b4bd623e9a15f5c9eaac86e5fcb56bbca18d38aeac500",
+      "rawMethods": 7,
+      "androidInputArtifact": 16804518458,
+      "androidInputDigest": "sha256:2a4aaf5df51c88ed55a427c044387b61e738947556d39ca0887742493fb061c1",
+      "device": {
+        "status": "passed",
+        "lane": "isolation",
+        "serial": "emulator-5554",
+        "source": "345e86820ade1cda3abb500bef5fcf3ed64cf3f0",
+        "androidApi": 37,
+        "sdkFull": "37.0",
+        "abi": "x86_64",
+        "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+        "systemImageRevision": "8",
+        "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+        "requiredProfileOperations": true,
+        "profileCapabilitiesMustActuallyPass": true,
+        "sequence": [
+          "isolation-code12"
+        ],
+        "startedEpochMs": 1797280176550,
+        "finishedStage": "complete",
+        "exitCode": 0,
+        "finishedEpochMs": 1797280438008
+      }
+    }
+  ],
+  "captures": [
+    {
+      "artifact": "shadow-controls-1",
+      "path": "gaming-controls/fullscreen_choice-picker-cancel.png",
+      "sha256": "84b44cdf66903be10995a8ec6cca24d2dacaaf718c3bde6f4a40c942cdc7bb49",
+      "bytes": 133355,
+      "size": [
+        1080,
+        1920
+      ],
+      "xmlSHA256": "2b2c4b1d1261affa9609be547df1666694099de8570b0182ae1999d69758ed0e"
+    },
+    {
+      "artifact": "shadow-controls-1",
+      "path": "gaming-controls/fullscreen_choice-unremembered-tabs.png",
+      "sha256": "1d777304b499fac45fb1af35c5cb91307c0e196a2cc022929bc352bab2500e10",
+      "bytes": 177515,
+      "size": [
+        1080,
+        1920
+      ],
+      "xmlSHA256": "a30e405676963894ca7304fa14e3bea05d1b3b8b4e1b2fbe5bb4f113814c98e5"
+    },
+    {
+      "artifact": "shadow-controls-1",
+      "path": "gaming-controls/fullscreen_choice-picker-remember.png",
+      "sha256": "83a4707e4b1f8e08d2a935bc840c1764462de6b2e89f187a4d59c25a40543143",
+      "bytes": 132790,
+      "size": [
+        1080,
+        1920
+      ],
+      "xmlSHA256": "dcaa1bf6b21bfd8d8006735600cc78655c46b1ab3a206548b9e3458b390e1ae6"
+    },
+    {
+      "artifact": "shadow-controls-1",
+      "path": "gaming-controls/fullscreen_choice-remembered-after-recreate.png",
+      "sha256": "d75b7a31febc21d59f8d9dc854b9260524160d2cd3135df19db33a04a6bf72f9",
+      "bytes": 184808,
+      "size": [
+        1080,
+        1920
+      ],
+      "xmlSHA256": "b853d6ed29db61fa5edfd42304aae937e74bfc9483def921ea5b662b02c4e2ae"
+    },
+    {
+      "artifact": "shadow-controls-1",
+      "path": "gaming-controls/popup_return-popup-before-gesture.png",
+      "sha256": "43fdbc63de887fecad669fb2fb28eded8bff718cefe14b3bc953847b03867c00",
+      "bytes": 148338,
+      "size": [
+        1080,
+        1920
+      ],
+      "xmlSHA256": "b55c0f51d2395e961708d8caac9f15626f941b555709b143a029a315e81a7706"
+    },
+    {
+      "artifact": "shadow-controls-1",
+      "path": "gaming-controls/popup_return-popup-return-banner.png",
+      "sha256": "e872985179e556611e67f2264d5211232c5163ac71722dfec480bde7d19c5081",
+      "bytes": 174071,
+      "size": [
+        1080,
+        1920
+      ],
+      "xmlSHA256": "9eb1fa0685ea976a7b28363a385024f6d870704cf81cf126e9b746678de0b1b2"
+    },
+    {
+      "artifact": "shadow-controls-1",
+      "path": "gaming-controls/popup_return-popup-returned.png",
+      "sha256": "43fdbc63de887fecad669fb2fb28eded8bff718cefe14b3bc953847b03867c00",
+      "bytes": 148338,
+      "size": [
+        1080,
+        1920
+      ],
+      "xmlSHA256": "2e08e0603ff3dbf7bca13106bc399684c3266d950dc3cb6ffb2facfa0b57f6f1"
+    },
+    {
+      "artifact": "shadow-controls-1",
+      "path": "gaming-controls/popup_return-external-explanation.png",
+      "sha256": "1e54544f06dc86d4bba8832636a49df7930b1eb0a4947c761a2274b2cb1e743b",
+      "bytes": 181576,
+      "size": [
+        1080,
+        1920
+      ],
+      "xmlSHA256": "06e28ccf118a48a736623bf35f9038379350848fb5e60aa028e18c50540bf592"
+    },
+    {
+      "artifact": "shadow-controls-1",
+      "path": "gaming-controls/resource_warning-warning-cancel.png",
+      "sha256": "2354fd4635ac0c8be4efe33e6cdf5dea67832e8da6e0b92cc9c10b284f696cd5",
+      "bytes": 167275,
+      "size": [
+        1080,
+        1920
+      ],
+      "xmlSHA256": "65c4c67280fa162a0dbfdb4ab6c35e6f867452a8db4385022c539c0d1c6f7073"
+    },
+    {
+      "artifact": "shadow-controls-1",
+      "path": "gaming-controls/resource_warning-warning-accept.png",
+      "sha256": "2354fd4635ac0c8be4efe33e6cdf5dea67832e8da6e0b92cc9c10b284f696cd5",
+      "bytes": 167275,
+      "size": [
+        1080,
+        1920
+      ],
+      "xmlSHA256": "65c4c67280fa162a0dbfdb4ab6c35e6f867452a8db4385022c539c0d1c6f7073"
+    },
+    {
+      "artifact": "shadow-controls-1",
+      "path": "gaming-controls/resource_warning-warning-accepted.png",
+      "sha256": "c01db14666e43baacb7403b265097aad66ba64c4c6735f2f6385e80423d267e6",
+      "bytes": 214504,
+      "size": [
+        1080,
+        1920
+      ],
+      "xmlSHA256": "13f9a6457d4da12c47985bc2df170d7be8150d51960c20ee0d083d553b6baf08"
+    },
+    {
+      "artifact": "shadow-isolation-1",
+      "path": "independent-popup/before.png",
+      "sha256": "99129f3b93208bde9bb76fc7cc4371e5336acd1bc77a144c24f3ba6664bd6ca2",
+      "bytes": 335320,
+      "size": [
+        1080,
+        1920
+      ],
+      "xmlSHA256": "cb27af4d4ff32b25796727d6f4db64dce860f2cdaee2b74c663800629c207bcc"
+    },
+    {
+      "artifact": "shadow-isolation-1",
+      "path": "independent-popup/warning.png",
+      "sha256": "b27fbbca1d6ffb98150800355b844131ef94b8e7acac40fa68a48e4979e958a6",
+      "bytes": 227868,
+      "size": [
+        1080,
+        1920
+      ],
+      "xmlSHA256": "f0d45a247f68c47ce06365a99945766a49d52f15d7e533b0bf20e5946192fe0d"
+    },
+    {
+      "artifact": "shadow-isolation-1",
+      "path": "independent-popup/open.png",
+      "sha256": "c087a22f8fe61dd45e4ba09bf8498675255af455c9b21cacc07ff6776c1bc3e6",
+      "bytes": 174596,
+      "size": [
+        1080,
+        1920
+      ],
+      "xmlSHA256": "14ec24ad6a72e8690e6b57b275cb4ce16d66d5a561774c1c1f34b3125b053899"
+    },
+    {
+      "artifact": "shadow-isolation-1",
+      "path": "independent-popup/back.png",
+      "sha256": "81239afbbfb46521b46b839245b3bba68d518243fd29b82063d6ed9dfc62e566",
+      "bytes": 335071,
+      "size": [
+        1080,
+        1920
+      ],
+      "xmlSHA256": "f5889ea17f8fe5479d474aaa52955c85feb449b5bc44e9c8cdaba1dbc3e86c8d"
+    },
+    {
+      "artifact": "shadow-isolation-1",
+      "path": "independent-popup/google-return.png",
+      "sha256": "ce9e243053fadb2d0e9cfd79a4d8c592fcf55c278f53976e2c8c3cf61fb740b5",
+      "bytes": 335347,
+      "size": [
+        1080,
+        1920
+      ],
+      "xmlSHA256": "fed1d75b6956dd322a3c3c4ca3ab6230fb5930a8f4911e3f2ba562c4b4556775"
+    }
+  ],
+  "visuallyInspectedPNGCount": 16,
+  "matchingXMLCount": 16,
+  "visualFindings": [
+    {
+      "group": "fullscreen_choice",
+      "count": 4,
+      "finding": "Readable native picker shows all three fullscreen options and Cancel; remember switch visibly changes off to on. WITH_TABS retains the tab bar, while remembered plain mode after recreation shows the owned document and floating W control without the tab bar. Document identity changes only across the explicitly tested Activity recreation."
+    },
+    {
+      "group": "gaming_popup_return",
+      "count": 4,
+      "finding": "Owned popup opens in a separate tab with a clear Back to site banner. Returning shows the original opener document ID. The Google explanation has visible Back to game/Open game actions and cancellation preserves that opener; no external browser or real Google authentication is shown."
+    },
+    {
+      "group": "resource_warning",
+      "count": 3,
+      "finding": "Recommendation1/request2 warning keeps both Cancel and Accept risk and open accessible. Acceptance admits Controls B; JSON confirms protected original View/Document retained and resident count2. This is consent to a custom recommendation, not an enforced tab cap or OS pressure test."
+    },
+    {
+      "group": "independent_popup",
+      "count": 5,
+      "finding": "Before/warning/open/back/Google-return images show the same owned loopback site and distinct popup document. Warning request3/recommendation1 is visible. Back and the synthetic redirect return restore the exact original document and opener label; raw evidence records32saved\u219233with popup while3Views are resident."
+    }
+  ],
+  "limits": [
+    "Controlled Android37 emulator and WebView145.0.7632.218 only.",
+    "PNG evidence corroborates specific visible states; raw JSON/XML provides state/source/sequence proofs.",
+    "No physical-device, actual low-memory pressure, external-browser launch, real Google/game login or cross-browser cookie-transfer claim.",
+    "Network-profiles artifact was not used for these popup claims; the corrected binding is the isolation artifact.",
+    "Original copy-error sidecars remain retained; all16reviewed final PNG/XML members are present and byte-equal to their original ZIP entries."
+  ],
+  "sourceEdited": false,
+  "deviceTestsRerun": false
+}

@@ -1,0 +1,27 @@
+{
+  "status": "terminal_producer_remains_eligible_for_PR_component_reuse",
+  "recordedUTC": "2026-12-14T20:41:42.716599+00:00",
+  "producerRun": 49374819338,
+  "attempt": 1,
+  "sourceHead": "e8f1865254747eedafc91aae21e75458a8c97391",
+  "conclusion": "failure",
+  "completeJobs": 25,
+  "failedJobs": [
+    {
+      "name": "device-tests",
+      "id": 151960506092
+    }
+  ],
+  "aggregate": {
+    "id": 152001676743,
+    "conclusion": "skipped"
+  },
+  "unchangedSuccessfulGroupFunction": {
+    "linux": true,
+    "windows": true,
+    "host": true
+  },
+  "allPinnedOriginalArtifactIdsAndDigestsStillPresent": true,
+  "apiTransport": "Read-only original terminal API snapshot; the unchanged successful_group function receives only its exact expected attempt1 jobs response.",
+  "releaseQualification": false
+}

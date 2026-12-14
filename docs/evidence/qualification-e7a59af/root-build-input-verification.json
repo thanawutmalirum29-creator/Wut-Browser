@@ -1,0 +1,53 @@
+{
+  "status": "root-verified-original-build-and-inputs",
+  "archives": [
+    {
+      "name": "source-1",
+      "artifact": 16805740531,
+      "bytes": 4325,
+      "sha256": "3e6b12ba207f65c342b739a2ebbf66bd8e9de35b62d8a665c6a8b4a20a7e58aa",
+      "originalMembersVerified": 1
+    },
+    {
+      "name": "build-reports-and-debug-apk-1",
+      "artifact": 16805811134,
+      "bytes": 21519477,
+      "sha256": "fb3413abd04f3067eaa5fe0d59666fb56b5d253b0ac1f883a34650c41ed9610f",
+      "originalMembersVerified": 54
+    },
+    {
+      "name": "android-inputs-1",
+      "artifact": 16804518458,
+      "bytes": 108610114,
+      "sha256": "2a4aaf5df51c88ed55a427c044387b61e738947556d39ca0887742493fb061c1",
+      "originalMembersVerified": 14
+    }
+  ],
+  "source": "345e86820ade1cda3abb500bef5fcf3ed64cf3f0",
+  "tree": "85303a1690194d53baa2b5e2cda3cb0a41eb3025",
+  "unitTests": {
+    "app": {
+      "tests": 49,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "suites": 9
+    },
+    "core": {
+      "tests": 52,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "suites": 6
+    }
+  },
+  "lint": {
+    "Warning": 86,
+    "Hint": 2
+  },
+  "actualApks": 8,
+  "assetComparisons": 128,
+  "signer": "3005632482343d29d3752395bfd345dc4aaa9a77521c7872bc5afd01d949a6a8",
+  "productionSigned": false,
+  "outputOnlyRedirection": true
+}

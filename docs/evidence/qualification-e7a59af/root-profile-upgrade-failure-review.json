@@ -1,0 +1,70 @@
+{
+  "reviewer": "root",
+  "observedAtUtc": "2026-12-14T20:42:50.279685+00:00",
+  "runId": 49383688332,
+  "attempt": 1,
+  "jobId": 151993236276,
+  "candidate": "e7a59afcaba550d6e030ef28044087f086403d63",
+  "testedMerge": "345e86820ade1cda3abb500bef5fcf3ed64cf3f0",
+  "originalArtifact": {
+    "id": 16806157843,
+    "size": 2892555,
+    "digest": "sha256:51ce58d87ca6bdeaa316fc8980e68ff1e2f2fbc3e00f17fe25fb7b6c14bc650f",
+    "zipCrcPassed": true,
+    "exactMembersCompared": 43
+  },
+  "originalFailure": {
+    "test": "ProfileUpgradeDeviceTest.verifyIndependentProfilesBeforeUpgrade",
+    "assertion": "AssertionError: Retired native profile is absent",
+    "stage": "phase-preflight",
+    "apkUpdateHadRun": false,
+    "seedPid": 3593,
+    "interveningPid": 4899,
+    "preflightPid": 4993,
+    "forceStopEpochMs": 1797280609766,
+    "preflightStartedEpochMs": 1797280610915,
+    "preflightFinishedEpochMs": 1797280613810,
+    "webView": "145.0.7632.218",
+    "retiredProfileId": "wut_5f187f8791c644d7aa2cc453d274fa62",
+    "retirementToken": "ed7dd05a-af7c-485f-8655-482b80af8bab",
+    "seedPendingStatus": "PENDING_RESTART"
+  },
+  "originalPathsUnchangedFromE8": {
+    "app/src/androidTest/java/dev/wut/browser/ProfileUpgradeDeviceTest.kt": {
+      "sha256": "da3f34a11d227118f40c53bc6ad1ebbbd14a428a7c4e5217ceb2ddc39909fd7c",
+      "unchangedFromE8": true
+    },
+    "app/src/main/java/dev/wut/browser/engine/BrowserEngine.kt": {
+      "sha256": "03b28a3e5b5641a0842325404db396f5e916eb6887b83f0d68a86c6bfd4e54e7",
+      "unchangedFromE8": true
+    },
+    "app/src/main/java/dev/wut/browser/data/SessionStore.kt": {
+      "sha256": "b2c9de211edaf600e2459a0348a3378ab234e27eb0bbb6631c1a611731007e4c",
+      "unchangedFromE8": true
+    },
+    "scripts/profile-upgrade-device-test.sh": {
+      "sha256": "fb41d332247a8d453d398ca80ca9c71caafb0985886dca92e11ca079d9322a67",
+      "unchangedFromE8": true
+    }
+  },
+  "observedConclusion": "Fresh preflight observes no pending app operation but still finds the exact owned retired native profile. Seed passed; preflight storage readback and APK update did not complete. This remains a qualification blocker.",
+  "inference": "The ordinary MainActivity process started solely to observe a stoppable PID could complete the app deletion journal before provider state was durably persisted. The force-stop can expose that durability boundary. No native deletion return value or native preference-write trace was captured, so this is a supported failure mechanism rather than a claimed observed internal sequence.",
+  "sourceReview": {
+    "app": "engine() waits sessionReady and networkReady. BrowserEngine removes its durable operation after native deletion succeeds. nativeComplete DELETE also bypasses a fresh native reconciliation.",
+    "upstream": "Reviewed official current Chromium C++: list reads the in-memory context map, deletion erases that map and updates profile-list prefs; JsonPrefStore schedules writes. AndroidX documents asynchronous deletion work. Exact installed Google WebView145.0.7632.218 native source could not be retrieved with the browser source tool.",
+    "references": [
+      "https://developer.android.com/reference/androidx/webkit/ProfileStore",
+      "https://chromium.googlesource.com/chromium/src.git/+/refs/heads/lkgr/android_webview/browser/aw_browser_context_store.cc",
+      "https://chromium.googlesource.com/chromium/src/+/refs/heads/main/components/prefs/json_pref_store.cc",
+      "https://chromium.googlesource.com/chromium/src/+/HEAD/base/files/important_file_writer.cc"
+    ]
+  },
+  "repairConstraints": [
+    "Preserve original process-stop and native-absence assertions; no new sleep, retry-until-green or increased deadline.",
+    "Persist exact-ID authorized DELETE tombstones atomically before native mutation and retain independently of completed UI operations.",
+    "Reconcile recorded DELETE IDs on startup, including previously nativeComplete DELETE; do not repeat completed CLEAR.",
+    "Never prune unregistered native names or infer authorization from a name prefix.",
+    "Keep unaffected metadata, native unknown-profile cookies and all eight owned profile stores intact."
+  ],
+  "repairStatus": "Android agent owns isolated implementation; no candidate mutation or claimed fix yet."
+}

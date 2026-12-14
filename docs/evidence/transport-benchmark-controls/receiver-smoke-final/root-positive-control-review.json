@@ -1,0 +1,118 @@
+{
+  "reviewer": "root independent of driver author",
+  "verifiedAtUtc": "2026-12-14T20:41:09.749918+00:00",
+  "rawCaseSha256": "49379bb31c5f4f05723b00c91375adaf288fb0d573ee80cc1dc2c536016f3a9c",
+  "reportSha256": "04f82d6ec58a34c67aeee6e6b5aa9bffbd1befe67bc95ab98679dd96f53e4fa5",
+  "exactSources": {
+    "app/src/main/assets/cloud/unified.html": "24654be0964ed182b22516e885ff3b7b337b1ddbe46cd11b5cbe15707f37bcd8",
+    "app/src/main/assets/cloud/unified.css": "19bb8bf5c71b573a7cf7878c3989eb0226af40956e09cb72d9b7b1cf219638af",
+    "app/src/main/assets/cloud/unified.js": "39488118b298c79ada1815860c33abef03980efc79bbe8f96a338f08b8f3232c",
+    "app/src/main/assets/cloud/editor.js": "8ae095588c3db22cac31837073973cb0e57c170ff5b110407e40f692eba2141c",
+    "app/src/main/assets/cloud/direct-client.js": "eb95fc28577d8a98bc5a22ce27cb74e8bb18015407468c10def6342bc2263fe1",
+    "app/src/main/assets/cloud/direct-worker.js": "36a52871dd791dd88a5d4e51298f73ea757b4fb7dfba37ae8580acb900d5bd1d",
+    "app/src/main/assets/cloud/smart-network.js": "1c3dd79f371d0e1a61cb06d24972ff2db4c1734a74e643bfff2234441aad2f8b",
+    "app/src/main/assets/cloud/stream-budget.js": "01afb5cf1eae706c15809c27e34b4a9480a3fde7cc13cf4cdfe8819db18d36bf",
+    "app/src/main/assets/cloud/stream-controls.js": "3090dc90af759751c2bcaa7c90ab117da50d50da6ff64849ca8ebf541ca2f22c",
+    "app/src/main/assets/cloud/keyboard.js": "2f6ef316e139d4528c2b8cc0ba0373e7bd770c3e09ca3d5dab8dbce2a6887baa",
+    "app/src/main/assets/cloud/network.json": "d1173135a364b6e2548f10afdf4a8fa633ce8106f3a559b27caf99ed8856177e",
+    "web/tests/transport-benchmark.mjs": "ba19e2bb61c9de692c3059c1ad066344e389f5863b1c7de372f8bb843d57c0dc",
+    "web/tests/support/loopback-pacer.mjs": "b32a71f0544e129944b66eb0fe071df2bde8c64191bab65a8c798d46bba61cbf",
+    "web/package.json": "151f548c74b499b798de14dfbd03764b38315d5579c364ba1b129df0a51aed38",
+    "web/package-lock.json": "e2edbbe1e0e71f3b43b5082676add8de9e92b06d7943f3874f08ede801810249",
+    "docs/TRANSPORT_BENCHMARK.md": "e3b3a18fc938b73e6af791fb3f3d6dfd3d9a2e2de4ab25170b111e6fc0a4e530"
+  },
+  "sourceUnchanged": true,
+  "gitBefore": {
+    "head": "da230b013f8f53ac25fc13f6b98b1a1a01f0e688",
+    "tree": "999aa480524736a08943af2eda0d9b977fa6034c",
+    "paths": {
+      "app/src/main/assets/cloud/unified.html": "matches HEAD",
+      "app/src/main/assets/cloud/unified.css": "matches HEAD",
+      "app/src/main/assets/cloud/unified.js": "matches HEAD",
+      "app/src/main/assets/cloud/editor.js": "matches HEAD",
+      "app/src/main/assets/cloud/direct-client.js": "matches HEAD",
+      "app/src/main/assets/cloud/direct-worker.js": "matches HEAD",
+      "app/src/main/assets/cloud/smart-network.js": "matches HEAD",
+      "app/src/main/assets/cloud/stream-budget.js": "matches HEAD",
+      "app/src/main/assets/cloud/stream-controls.js": "matches HEAD",
+      "app/src/main/assets/cloud/keyboard.js": "matches HEAD",
+      "app/src/main/assets/cloud/network.json": "matches HEAD",
+      "web/tests/transport-benchmark.mjs": "uncommitted new file; exact working bytes are SHA-pinned in sourceBefore",
+      "web/tests/support/loopback-pacer.mjs": "matches HEAD",
+      "web/package.json": "matches HEAD",
+      "web/package-lock.json": "matches HEAD",
+      "docs/TRANSPORT_BENCHMARK.md": "uncommitted new file; exact working bytes are SHA-pinned in sourceBefore"
+    }
+  },
+  "gitAfter": {
+    "head": "da230b013f8f53ac25fc13f6b98b1a1a01f0e688",
+    "tree": "999aa480524736a08943af2eda0d9b977fa6034c"
+  },
+  "observedElapsedMs": 20001.329833984375,
+  "allFourPhaseDirectionalAccountingIdentities": true,
+  "sharedBudgetUpperBoundChecked": true,
+  "panes": [
+    {
+      "pane": 0,
+      "paintedFrames": 4,
+      "distinctScenes": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "ackLatenciesMs": [
+        89.9541015625,
+        83.205078125
+      ],
+      "trustedEvents": 2
+    },
+    {
+      "pane": 1,
+      "paintedFrames": 4,
+      "distinctScenes": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "ackLatenciesMs": [
+        87.384521484375,
+        88.8857421875
+      ],
+      "trustedEvents": 2
+    }
+  ],
+  "sessionEffects": [
+    {
+      "pane": 0,
+      "opens": 1,
+      "appliedDistinctSequences": 2,
+      "completeValidBrowserAckBodies": 2,
+      "rightKeyDownEffects": 1,
+      "distinctKeyDownCommands": 1,
+      "distinctKeyUpCommands": 1
+    },
+    {
+      "pane": 1,
+      "opens": 1,
+      "appliedDistinctSequences": 2,
+      "completeValidBrowserAckBodies": 2,
+      "rightKeyDownEffects": 1,
+      "distinctKeyDownCommands": 1,
+      "distinctKeyUpCommands": 1
+    }
+  ],
+  "pendingWindowOperations": [
+    {
+      "serial": 37,
+      "pane": 0,
+      "op": "frame",
+      "elapsedMs": 65.26953125
+    }
+  ],
+  "windowQueuedBytes": 275,
+  "drainCompleted": true,
+  "classification": "positive fixture control passed",
+  "scope": "Owned loopback two receivers at128kbps20s; not a full-matrix/WAN/production-Host performance pass."
+}
