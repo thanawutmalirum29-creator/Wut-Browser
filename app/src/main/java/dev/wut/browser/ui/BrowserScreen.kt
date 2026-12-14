@@ -232,6 +232,9 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                                 }
                             }
                         }
+                        // A notice over the phone toolbar can clip its accessibility nodes.
+                        // Overlay only the page without changing the WebView's measured size.
+                        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
                     }
                     if (!full && !tablet) {
                         tabs()
@@ -241,7 +244,6 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                 if (engine.savingForExternal) Surface(Modifier.align(Alignment.TopCenter).safeDrawingPadding().padding(8.dp), shape = RoundedCornerShape(10.dp)) {
                     Text(t("Saving tabs before leaving…", "กำลังบันทึกแท็บก่อนเปิดแอปอื่น…"), Modifier.padding(10.dp), fontSize = 12.sp)
                 }
-                SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
                 ShareTab(activity, th, !cloudPlay && panel == null && activity.customView == null &&
                     engine.networkReady && engine.settings.network.mode == NetworkMode.SYSTEM,
                     chooseAgent, { chooseAgent = false }, Modifier.align(Alignment.TopCenter))

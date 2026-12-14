@@ -143,6 +143,23 @@ class GamingControlsDeviceTest {
         val originalView = main { requireNotNull(engine.webView(seed)) }
         val originalDocument = document(seed)
         val before = observation(seed)
+        // Trigger an ordinary warning without corrupting the session or navigating.
+        // The phone toolbar used to disappear from accessibility behind the snackbar.
+        assertNull("No earlier session write may leave a hidden storage error", store.storageError)
+        assertFalse("A visible tab cannot be suspended", main { engine.suspendTab(seed) })
+        val notice = requireControl(By.pkg(context.packageName).textContains("Visible tabs cannot be suspended."),
+            "rendered suspension notice", actionable = false)
+        val visiblePage = main {
+            val origin = IntArray(2).also(originalView::getLocationOnScreen)
+            Rect(origin[0], origin[1], origin[0] + originalView.width, origin[1] + originalView.height)
+        }
+        assertTrue("The notice stays inside the page, away from the toolbar", visiblePage.contains(notice.bounds))
+        val gaming = requireControl(By.desc("Gaming mode"), "gaming control after suspension refusal")
+        val menu = requireControl(By.desc("Menu"), "menu after suspension refusal")
+        assertFalse(Rect.intersects(notice.bounds, gaming.bounds))
+        assertFalse(Rect.intersects(notice.bounds, menu.bounds))
+        current.put("suspensionNotice", notice.json()).put("noticePage", visiblePage.flattenToString())
+            .put("gamingControl", gaming.json()).put("menuControl", menu.json())
         val extra = main { engine.addTab(TEST_URL, profileId = DEFAULT_PROFILE, isGame = true, select = false) }
         assertTrue("Owned metadata tab was accepted", extra.isNotEmpty())
         ownedTabs += extra
