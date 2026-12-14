@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "status": "approved-independent-prebuilt-module-closure",
+  "candidateBase": "e333dee9e31bae53b759cc7b9fc6eecc1b8dbf86",
+  "pinnedSource": "fb8f8933b8445ac08cd86afd3d55b5c1fe8c37fd",
+  "sources": {
+    "cloud/compose.prebuilt.yaml": "bfcc7ae759b7f80ef1877ff2aa1477d89a5138b15c19f613363ee3b4f2a5c139",
+    "scripts/test_direct_install.py": "90f0561f31591110d286e6d74cf6b7cf944358625b0e58e877c93145a3ec5d15",
+    "desktop/host/browser.mjs": "0ceaed79e88ee6e151eb36154d6918b4c5d82976cac87d54261538156fb4605e",
+    "desktop/host/capture-lifetime.mjs": "d31bc457b94f6390ef155346ffb888771904fd7faaceaad5011773e7e20a97a3"
+  },
+  "harnessSha256": "d976d0b115fe7ccd66c6ce475c11fca54d1abb21aedf253841613ac19e322ca6",
+  "diffScope": "Exactly one readonly bind mount plus a targeted import-closure regression; no other source change.",
+  "mount": {
+    "source": "../desktop/host/capture-lifetime.mjs",
+    "destination": "/opt/wut/desktop/host/capture-lifetime.mjs",
+    "mode": "ro",
+    "totalReadonlyOverlayFiles": 15,
+    "uniqueDestinations": true
+  },
+  "baselineInventory": [
+    "browser.mjs",
+    "egress.mjs",
+    "index.mjs",
+    "peer.mjs",
+    "sender.mjs",
+    "sessions.mjs",
+    "state.mjs",
+    "vendor/control.mjs",
+    "vendor/protocol.mjs",
+    "vendor/runtime.mjs"
+  ],
+  "inventoryMatchedPinnedGitSource": true,
+  "pinnedDependencyRecordsMatched": true,
+  "independentNodeLink": {
+    "node": "v24.24.0",
+    "browser": true,
+    "host": true,
+    "exitCode": 0,
+    "hostOrBrowserStarted": false
+  },
+  "unitTests": {
+    "passed": 3,
+    "failed": 0,
+    "before": {
+      "passed": 2,
+      "failed": 1,
+      "exactFailure": "unmounted ./capture-lifetime.mjs"
+    }
+  },
+  "negativeControl": {
+    "identicalHarness": true,
+    "nodeError": "ERR_MODULE_NOT_FOUND",
+    "module": "capture-lifetime.mjs"
+  },
+  "unchangedSecurityAndNetworkSources": {
+    "cloud/compose.host.yaml": "d87fef78bca8349d4f23e9cad380ba0546370a1cf2ab90faf1b9e28e85ff4d86",
+    "cloud/compose.direct.yaml": "c4d774d25893d390b0daeb34ad8a654308893c9a51799fbf591f803e4bbc0a01",
+    "cloud/compose.provider.yaml": "0fdf2599af50dcdf4b3bc60f40107c2e570c3ddebf9f9896fe7a7be11a244e14",
+    "cloud/Dockerfile": "880bf19542a07303bcc9c969e169257e7347ccbdff74f20dd2ea022e051b0c95",
+    "cloud/deploy/prepare-direct.sh": "89dd58f4e1e7bd96311b9a8eada545dd5647d3c6774a60ac43ecb75afe77b7ee",
+    "cloud/deploy/container-seccomp.json": "5767c9364c8baf6cc5ab8678b9a40bda1841808a1eb35dcd0e922afe5e6d118f",
+    "cloud/install-direct.sh": "de276edac827a82cd811267ea82202048ba96c11958e159b4a8ed344a8cddf76",
+    "cloud/bootstrap.sh": "2e290b9d02e6934729185c6b3750d7af54a273f0dc7a6e690068a4d7c265a597",
+    "desktop/host/egress.mjs": "ca13a1aa21dcabdcbbce9ddb0b404725d8b6ef5bbf8a0c26b6a1189b8a0679ed",
+    "app/src/main/assets/cloud/network.json": "d1173135a364b6e2548f10afdf4a8fa633ce8106f3a559b27caf99ed8856177e"
+  },
+  "evidence": {
+    "before-receipt.json": "d346405b3c790142722132e34207aad89668ff51b991b05e8bff00c67230f9ad",
+    "before-link.stderr": "1e16b0730bc2a016250ad5df2002dad7931d9f949255c4c996091dee542fed83",
+    "before-unit.log": "0dc25864f6f76b198cd847428c7029d9919e06b323a6ac318d34ac7d535bdc51",
+    "after-receipt.json": "beda9eb925ab59514da77e4779682229474aa48d2299de6d3b824010dd00e542",
+    "after-link.stdout": "b1424df8aea70254714acf4ddad39c9c0533e4a1cd628b01717f1f3059a69d6a",
+    "after-unit.log": "820d864cfdece16391234e6f30bcaf134e1e3ac7375a7e36043c9ae0fd62907d",
+    "independent-review-receipt.json": "fdf7afd77352776295ff9d3e89ffb1eae399a3032e3d85a9b3fe2d20a3ac07ee",
+    "independent-review-link.stdout": "b1424df8aea70254714acf4ddad39c9c0533e4a1cd628b01717f1f3059a69d6a",
+    "independent-review-unit.log": "9325067e08a94f6344dc77a716062a88c9d167502513450f960c9d6765c798f5"
+  },
+  "limitations": [
+    "Offline proof reconstructs relevant Host/public ESM import layout from pinned source plus actual overlays; it does not reconstruct or execute supervisor/network startup.",
+    "No Docker image was pulled, built or launched. Container preflight/TLS and full integration remain their existing separate gates."
+  ],
+  "ciCoverage": "Existing Python unittest discovery in ci.yml, web.yml and web-experiments.yml executes the added regression."
+}

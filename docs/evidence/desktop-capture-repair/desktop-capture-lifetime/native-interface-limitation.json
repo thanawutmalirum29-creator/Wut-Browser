@@ -1,0 +1,6 @@
+{
+  "available": false,
+  "code": "ERR_SYSTEM_ERROR",
+  "message": "A system error occurred: uv_interface_addresses returned Unknown system error 1 (Unknown system error 1)",
+  "syscall": "uv_interface_addresses"
+}

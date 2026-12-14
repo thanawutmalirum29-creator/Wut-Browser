@@ -1,5 +1,45 @@
 # Wut Browser · สถานะการรับช่วงงานอัตโนมัติ
 
+## รวม capture repair และแก้ Preview deployment · 15 ธันวาคม 2569 เวลา 02:35 น. ไทย
+
+งานยังต่อเนื่องภายใต้ Master Task เดิม Root รวมแพตช์ใน `work/capture-integration-20261215` จาก checkpoint `865d28e` แล้ว **ยังไม่ Merge หรือ Release** ต้องส่ง exact source ใหม่นี้เข้าระบบ qualification ของ PR #31 และอ่าน original results จริงก่อนตัดสินใจ Main ยังเป็น `f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e`; published baseline ยังคง v0.2.0/code 11 และ Production Web 0.3.5 ไม่มีค่าใช้จ่ายหรือระบบภายนอกใหม่
+
+### งานแก้ที่รวมและตรวจแล้ว
+
+- Capture author `e333dee9e31bae53b759cc7b9fc6eecc1b8dbf86` รวมเป็น local `a13a121`: แยก capture CDP ออกจาก primary input/touch/screencast, ยกเลิกเฉพาะ read ของ document เก่าทันที, จำกัด retiring attachment/session หนึ่งชุด, กัน late result/cleanup และปล่อย pending waiter เมื่อ close คง health/operation bounds 8/18 วินาทีและ genuine-hung-renderer recovery เดิม
+- Harness finite-history เดียวกันล้มบน untouched `8620e2b` หลัง 18,544 ms แต่ผ่านหลังแก้ใน 772 ms โดยเก็บสอง pages/profiles เดิมและรับภาพใหม่ 231 × 180 ที่ actual viewport 901 × 701 ผู้ตรวจอิสระผ่าน 12 focused cases รวม trusted keyboard/touch, primary CDP screencast ต่อเนื่อง, same-document retention และ close ระหว่าง cleanup
+- Combined local Host gate ต้องรายงาน **15 ผ่าน / 1 ล้มเหลว / 0 ข้าม**: unchanged egress test เรียก native `os.networkInterfaces()` ไม่ได้ใน environment นี้ และ direct OS diagnostic ทำซ้ำได้ ไม่มีการปลอม network interface, ข้าม assertion หรือเพิ่ม timeout ผล local ไม่แทน fresh Windows CI
+- Prebuilt author `8eb9c44a6f2a1e9128b065f8cf91c4103f66f7f6` รวม local `02477ed`: เพิ่ม read-only mount ของ `capture-lifetime.mjs` ใน pinned runtime overlay พร้อม import-closure regression ต้นฉบับล้มจริง `ERR_MODULE_NOT_FOUND`; หลังแก้ actual Node linking และ installer tests 3/3 ผ่านทั้งผู้เขียนและผู้ตรวจอิสระ Image/Caddy pins และ network/security controls เดิมไม่เปลี่ยน ไม่มีการอ้างว่ารัน Docker จาก offline linker
+- Root เทียบหก source hashes ตรง independent approvals, Python CI decision tests 69/69 และ helper 8/8 ผ่าน การตรวจ inventory พบสอง generated helper case names ไม่ถูกบังคับรายชื่อโดย validator เดิม ผู้เขียนแก้เฉพาะ declarations เป็น literal ใน `0bea0ec3a2c3c618c3b4a6f5d5dd1fc57d4c0ca8` (รวม local `97450c9`), รักษา assertions เดิมและทดสอบ8/8ผ่าน Web ตรวจอิสระแล้วว่า inventory เดิมบังคับครบทุกชื่อ ไม่แก้ validator หรือทำ gate อ่อนลง
+- หลักฐานเดิมทั้งหมดอยู่ใน [capture repair bundle](docs/evidence/desktop-capture-repair/README.md) พร้อม hash inventory, raw original failures และ independent reviews การเปลี่ยนชื่อ declaration ต้องมี receipt แยกจาก e333dee
+
+### ผล qualification ของ source เดิม 8620e2b
+
+- Web/Runtime ครบและตรวจ original ZIP 14 ชุดแล้ว; Linux 60 tests, native package launches, vault/navigation, bundled Web 74 ไฟล์ และ Cloud Host 28 tests/TURN/Direct/Caddy ผ่าน original validators และ source/digest binding
+- Android JVM 101/101, app/test APKs, shared immutable input APKs/signers/assets ผ่านการตรวจจริง API37 primary ห้า shards มี 64 methods = 56 ผ่าน + 8 deliberate allowed skips; isolated upgrade ทั้งสาม lanes ผ่าน 3 phases ต่อ laneพร้อม marker/storage/fresh-process/profile/signer checks
+- Canonical API37 job `151931729028` จบสำเร็จ 19:31:40 UTC; agent ตรวจ original artifact `16801226295` กับ digest/CRC, raw status/XML, full source inventory, nine upgrade phases และ canonical/shard equivalence ผ่านแล้ว API35 ยังมี **0 methods** เพราะ SDK image ZIP preparation ล้มก่อน boot; original failure และ GitHub 403 สำหรับ targeted retry ขณะ workflow ยัง active ถูกเก็บไว้
+- Original 30-minute job `151928585634` ผ่านและตรวจ artifact `16800337228` แล้ว: 8 streams / 61 checkpoints / 1,800,263 ms, source merge `cd47e3c`/tree `8d924b5` และ 37 input hashes ตรง ทุก stream frames/bytes ก้าวหน้า validator เดิมผ่าน รอบ 60-minute job `151928585504` ยังทำงาน ไม่ยกเลิกและไม่แทนด้วยหลักฐาน historical `34632d1`
+- Windows เดิมยังล้ม network Forward navigation เก็บ artifact/log ไว้ครบ ต้องให้ Windows ของ repaired source ใหม่พิสูจน์ผลจริง ก่อนบอกว่าแก้ Windows สมบูรณ์
+
+### Live Web พร้อมตรวจบน source 8620
+
+Root พบ Pages เคย skip exact candidate เพราะ watch paths มีเพียง `web/*` ทั้งที่ Web build ใช้ shared receiver ใน Android assets จึงบันทึกและตรวจ settings เป็น `web/*` และ `app/src/main/assets/cloud/*`, retry exact skipped commit ด้วย dashboard เดิม Deployment `a666e7d9-ff9f-41e0-a9cd-047b1d263ee2` สำเร็จ 46 วินาที เวลา 02:18 น. ไทย ทั้ง branch Preview และ immutable origin ให้ shell `73c64f71aba5e421fce75e13`
+
+Web reviewer ตรวจ 73 public files / 1,915,675 bytes ต่อ origin ผ่าน HTTPS ปกติ Root ตรวจ raw responses ทั้ง 146 ชุดเทียบ frozen distribution และ actual header rules อีกครั้ง CSP/worker/no-cache/immutable policies ตรง ส่วน root `/` เป็น `public,max-age=0,must-revalidate` ตามจริง เก็บ old-build mismatch และ initial header-oracle correction ไว้ Browser จริงรับ waiting update แล้วสลับ Preview 0.3.6 → Stable 0.3.5 → Preview 0.3.6 โดย saved website/profile/language/theme/performance preferences ยังอยู่ นี่เป็น browser-tab evidence ไม่ใช่ installed Safari/iPad หรือ gameplay [รายละเอียดและต้นฉบับ](docs/evidence/live-preview-8620/README.md)
+
+### ทีมและขั้นถัดไป
+
+| Agent จริง | สถานะและหน้าที่ถัดไป |
+| --- | --- |
+| Root | รวม source/evidence, handoff, root review และส่ง reviewed exact tree เข้า PR #31; ตรวจ CI ใหม่และแก้เฉพาะต้นเหตุจริง |
+| host_security_qa | Capture author; literal test inventory ผ่าน8/8และ independent approvalแล้ว; เฝ้า original 60-minute lane และรักษา source identity |
+| android_recovery | Prebuilt mount author; canonical/shards/upgrade ผ่าน review; เก็บ Android receiptsครบและรับ source ใหม่เมื่อเริ่ม CI |
+| web_streaming | Independent capture/prebuilt reviewer; อนุมัติ final integrated `97450c9`, หก source hashes, literal inventory และ packaging/component closure แล้ว; รับ Web/Runtime CI ใหม่ |
+
+Root + 3 subagents รวม 4 ตามเพดานจริง หลังส่ง source ใหม่ workflow concurrency แยกตาม SHA และ `cancel-in-progress:false` จึงไม่ยกเลิกงานวัดเดิม ห้ามนำ source เก่ามาอ้างครบ candidate ใหม่หรือแก้ title/predicate เพื่อหลบ gates หาก reuse ที่ระบบเดิมอนุญาตไม่ผ่านต้องรันตามเดิมทุกส่วน
+
+หลัง exact repaired candidate ผ่านทุก required gate จึงตรวจ main/head/PR/tag/release/inflight ใหม่และ merge PR #31 ด้วย marker `[publish-preview-v0.2.1]`, ตรวจ actual main SHA, production signing/install-over 11 → 12 และ public downloads ตาม pipeline เดิม Release เป็น `v0.2.1-preview` / prerelease / ไม่เปลี่ยน Latest หรือ Production Web pin งาน physical Android/iPad, carrier changes, reboot/gameplay, external authorized Host และ Stable 120-minute acceptance ยังไม่ผ่าน ต้องรักษาขอบเขตนี้และไม่สร้าง paid infrastructure
+
 ## Qualification ยังไม่ผ่านครบ · 15 ธันวาคม 2569 เวลา 02:12 น. ไทย
 
 งานยังดำเนินต่อภายใต้ Master Task เดิม บันทึกนี้อยู่บน `work/qualification-handoff-8620` เพื่อรักษาหลักฐานโดยไม่เปลี่ยน candidate ระหว่างการวัดต่อเนื่อง **ห้าม Merge หรือ Release `8620e2b` ในสถานะนี้** พบปัญหาจับภาพของ Desktop Host ที่ทำซ้ำได้ และกำลังแก้ใน worktree แยกโดยมีผู้ตรวจอิสระ ไม่ลด assertion หรือเพิ่ม timeout เพื่อให้ผ่าน

@@ -1,0 +1,19 @@
+✖ close rejects an already waiting replacement during deferred attachment (3.665297ms)
+✔ close rejects an already waiting replacement during deferred detach (2.960775ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 171.020267
+
+✖ failing tests:
+
+test at evidence/desktop-capture-independent/close-waiter.mjs:23:3
+✖ close rejects an already waiting replacement during deferred attachment (3.665297ms)
+  Error: fixture cleanup
+      at TestContext.<anonymous> (file:///workspace/scratch/7b31a3e72acd/evidence/desktop-capture-independent/close-waiter.mjs:46:70)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)

@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "recordedAtUTC": "2026-12-14 19:21:36 UTC",
+  "source": "8620e2b2ab386df03d783b14994a0452175f39b3",
+  "branch": "feature/smart-streaming-host",
+  "evidenceKind": "Root-authored observation of actual Cloud Browser UI; not exported service API data",
+  "project": "wut-browser-web",
+  "formerSkippedDeployment": "afa881b0-aec4-4eb4-84bc-9f57cda3395f",
+  "watchPathChange": {
+    "before": [
+      "web/*"
+    ],
+    "after": [
+      "web/*",
+      "app/src/main/assets/cloud/*"
+    ],
+    "excludes": [],
+    "savedValueObserved": true,
+    "reason": "web/scripts/network.mjs reads receiver files from app/src/main/assets/cloud and build-shell.mjs copies them into the public distribution."
+  },
+  "unchangedSettings": {
+    "root": "web",
+    "command": "npm run build",
+    "output": "dist",
+    "node": "24.24.0",
+    "productionBranch": "main",
+    "productionAutomaticDeployments": true,
+    "previewBranchMode": "custom",
+    "previewInclude": [
+      "*",
+      "feature/web-*"
+    ],
+    "previewExclude": []
+  },
+  "deployment": {
+    "id": "a666e7d9-ff9f-41e0-a9cd-047b1d263ee2",
+    "environment": "Preview",
+    "status": "success",
+    "durationSeconds": 46,
+    "displayedCompletion": "2:18AM December 15, 2026 (Asia/Bangkok)",
+    "publicUrl": "https://a666e7d9.wut-browser-web.pages.dev/",
+    "alias": "https://feature-smart-streaming-host.wut-browser-web.pages.dev/",
+    "cloneLogHead": "8620e2b2ab386df03d783b14994a0452175f39b3",
+    "cloneLogAtUTC": "2026-12-14T19:17:40.553933Z"
+  },
+  "limits": [
+    "No Production deployment or production pin change was requested.",
+    "HTTPS body/header qualification is recorded separately.",
+    "No credentials, security permissions, plan, external resources or other projects were changed."
+  ]
+}

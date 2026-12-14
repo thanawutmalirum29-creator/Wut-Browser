@@ -1,0 +1,1289 @@
+{
+  "schema": 1,
+  "status": "failed",
+  "source": "8620e2b2ab386df03d783b14994a0452175f39b3",
+  "origin": "https://a666e7d9.wut-browser-web.pages.dev",
+  "expectedBuild": "73c64f71aba5e421fce75e13",
+  "started": "2026-12-14T19:23:06.793611+00:00",
+  "method": "curl normal TLS, no redirects, no UA/header/query overrides; all publicly served distribution payloads.",
+  "files": [
+    {
+      "file": "assets/capability-worker-CSZ9B_br.js",
+      "path": "/assets/capability-worker-CSZ9B_br.js",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 206,
+      "sha256": "62f89b135848726d9ea97d398b6f00e407d1bf6a741ec4d25e5955f99bcfad3a",
+      "expectedSha256": "62f89b135848726d9ea97d398b6f00e407d1bf6a741ec4d25e5955f99bcfad3a",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()",
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "errors": []
+    },
+    {
+      "file": "assets/diagnostics-DuWo3U19.js",
+      "path": "/assets/diagnostics-DuWo3U19.js",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 407,
+      "sha256": "24605597d159ffe750d2f41f46dba81159d14e3f0836c77b6eb2be197c5d25af",
+      "expectedSha256": "24605597d159ffe750d2f41f46dba81159d14e3f0836c77b6eb2be197c5d25af",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()",
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "errors": []
+    },
+    {
+      "file": "assets/direct-qr-B0pVkPd1.js",
+      "path": "/assets/direct-qr-B0pVkPd1.js",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 131429,
+      "sha256": "ff2be48979976eaca5ca381da45c5dee60ccc145be67954825c79a3315e07f48",
+      "expectedSha256": "ff2be48979976eaca5ca381da45c5dee60ccc145be67954825c79a3315e07f48",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()",
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "errors": []
+    },
+    {
+      "file": "assets/library-0n8VpDM6.css",
+      "path": "/assets/library-0n8VpDM6.css",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 3907,
+      "sha256": "84a83a7017c9069b88e3e138edd4fd77ef5da3946474594f24e2b4d83a1a5ea1",
+      "expectedSha256": "84a83a7017c9069b88e3e138edd4fd77ef5da3946474594f24e2b4d83a1a5ea1",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()",
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "errors": []
+    },
+    {
+      "file": "assets/library-BI5-u6ea.js",
+      "path": "/assets/library-BI5-u6ea.js",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 33404,
+      "sha256": "8ee07a5613bc5e569324c88968d4412ed68b5c4ad5171027d3733d361f0555c8",
+      "expectedSha256": "8ee07a5613bc5e569324c88968d4412ed68b5c4ad5171027d3733d361f0555c8",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()",
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "errors": []
+    },
+    {
+      "file": "assets/main-DfuBXFys.css",
+      "path": "/assets/main-DfuBXFys.css",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 39659,
+      "sha256": "3ec5aef3164ce3f13c76562e3dc4f1074d08d98ac509a049a8d1dfd8123200c3",
+      "expectedSha256": "3ec5aef3164ce3f13c76562e3dc4f1074d08d98ac509a049a8d1dfd8123200c3",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()",
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "errors": []
+    },
+    {
+      "file": "assets/main-eYBbBwoW.js",
+      "path": "/assets/main-eYBbBwoW.js",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 184666,
+      "sha256": "e1d797922452df1d75700ecb7d1e2ed4c2e16a6ef41f8e2be87a5f9453f37d61",
+      "expectedSha256": "e1d797922452df1d75700ecb7d1e2ed4c2e16a6ef41f8e2be87a5f9453f37d61",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()",
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "errors": []
+    },
+    {
+      "file": "assets/modulepreload-polyfill-P2Xu9kJm.js",
+      "path": "/assets/modulepreload-polyfill-P2Xu9kJm.js",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 670,
+      "sha256": "418c206484b89b68ef5f067277831e583fc9193a62aadf4de269acaaeb12a85f",
+      "expectedSha256": "418c206484b89b68ef5f067277831e583fc9193a62aadf4de269acaaeb12a85f",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()",
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "errors": []
+    },
+    {
+      "file": "assets/opfs-worker-BlzTAKnr.js",
+      "path": "/assets/opfs-worker-BlzTAKnr.js",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 3067,
+      "sha256": "18d2bd0a02649d036bb1b57a0000a091234fb5d33bb3b97edee37fb9f149bcbf",
+      "expectedSha256": "18d2bd0a02649d036bb1b57a0000a091234fb5d33bb3b97edee37fb9f149bcbf",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()",
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "errors": []
+    },
+    {
+      "file": "assets/panel-BMS2HD6C.css",
+      "path": "/assets/panel-BMS2HD6C.css",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 1274,
+      "sha256": "3740f364423277542627f10630e96ae7536c946dbfec95e1b0d5f7578feddda7",
+      "expectedSha256": "3740f364423277542627f10630e96ae7536c946dbfec95e1b0d5f7578feddda7",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()",
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "errors": []
+    },
+    {
+      "file": "assets/panel-CERTK3SM.js",
+      "path": "/assets/panel-CERTK3SM.js",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 23972,
+      "sha256": "01628b5cdea6c2a4a42b322f9d2ff314aae4e86452924d5204226359f65f1c46",
+      "expectedSha256": "01628b5cdea6c2a4a42b322f9d2ff314aae4e86452924d5204226359f65f1c46",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()",
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "errors": []
+    },
+    {
+      "file": "assets/pwa-gAHWvclZ.js",
+      "path": "/assets/pwa-gAHWvclZ.js",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 5942,
+      "sha256": "d4b78321cf1308c35f8a39efb6ac221230ac59246b147b4ce14b926278bc34ab",
+      "expectedSha256": "d4b78321cf1308c35f8a39efb6ac221230ac59246b147b4ce14b926278bc34ab",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()",
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "errors": []
+    },
+    {
+      "file": "assets/pwa-qmNAoVWP.css",
+      "path": "/assets/pwa-qmNAoVWP.css",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 15606,
+      "sha256": "0fab6739723ed0db45847156b1d251c949bd6d59938d970da73ed639149826fd",
+      "expectedSha256": "0fab6739723ed0db45847156b1d251c949bd6d59938d970da73ed639149826fd",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()",
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "errors": []
+    },
+    {
+      "file": "assets/runtime-Cl-TWIFk.js",
+      "path": "/assets/runtime-Cl-TWIFk.js",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 37642,
+      "sha256": "ed782f308d391f3be86270ac3066b660020f8765481cd78507ae16066f776e24",
+      "expectedSha256": "ed782f308d391f3be86270ac3066b660020f8765481cd78507ae16066f776e24",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()",
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "errors": []
+    },
+    {
+      "file": "assets/runtime-ybI58NsT.css",
+      "path": "/assets/runtime-ybI58NsT.css",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 13670,
+      "sha256": "07106b8c22bf4dbf78d1092d6be763718f3fb96fd8796f6572a87e3b1224df48",
+      "expectedSha256": "07106b8c22bf4dbf78d1092d6be763718f3fb96fd8796f6572a87e3b1224df48",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()",
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "errors": []
+    },
+    {
+      "file": "assets/session-DHDpNgac.js",
+      "path": "/assets/session-DHDpNgac.js",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 5753,
+      "sha256": "9d046a131d49598595f2962766dbe59cd412c65d3b7be31d42ed5c12f7663c7a",
+      "expectedSha256": "9d046a131d49598595f2962766dbe59cd412c65d3b7be31d42ed5c12f7663c7a",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()",
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "errors": []
+    },
+    {
+      "file": "assets/storage-DFtQk2Ei.js",
+      "path": "/assets/storage-DFtQk2Ei.js",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 23353,
+      "sha256": "a7524ea267910ee3b77f522d50596b0eecbc7a9bd06767cde2c8642941e1141e",
+      "expectedSha256": "a7524ea267910ee3b77f522d50596b0eecbc7a9bd06767cde2c8642941e1141e",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()",
+        "cache-control": "public, max-age=31536000, immutable"
+      },
+      "errors": []
+    },
+    {
+      "file": "channels/37113deab638e72f915fcf43f0e2aef6b02f38f8e6e1d5d8040d490d23f4f972.json",
+      "path": "/channels/37113deab638e72f915fcf43f0e2aef6b02f38f8e6e1d5d8040d490d23f4f972.json",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 973557,
+      "sha256": "37113deab638e72f915fcf43f0e2aef6b02f38f8e6e1d5d8040d490d23f4f972",
+      "expectedSha256": "37113deab638e72f915fcf43f0e2aef6b02f38f8e6e1d5d8040d490d23f4f972",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "diagnostics/index.html",
+      "path": "/diagnostics/",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 1446,
+      "sha256": "5b20e97a30de261cf5079bd29717c68788878e81c5597b0b13f66115829ec3dd",
+      "expectedSha256": "5b20e97a30de261cf5079bd29717c68788878e81c5597b0b13f66115829ec3dd",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "direct-host.json",
+      "path": "/direct-host.json",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 141,
+      "sha256": "7abc433f07f3638b3a4ecea2f7acebd2043e8b126d5cd255ce8ac56e02e5c40a",
+      "expectedSha256": "7abc433f07f3638b3a4ecea2f7acebd2043e8b126d5cd255ce8ac56e02e5c40a",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "direct-test/index.html",
+      "path": "/direct-test/",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 743,
+      "sha256": "7d5de548681a528e54563a617a802bfb3491d522f00caaf872adbed660b6e92a",
+      "expectedSha256": "7d5de548681a528e54563a617a802bfb3491d522f00caaf872adbed660b6e92a",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "direct-test/test.css",
+      "path": "/direct-test/test.css",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 521,
+      "sha256": "b4087a933474bd5a9b2c43bb4a30a430f0190fdb2796cc94553427d36d1c3e48",
+      "expectedSha256": "b4087a933474bd5a9b2c43bb4a30a430f0190fdb2796cc94553427d36d1c3e48",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "direct-test/test.js",
+      "path": "/direct-test/test.js",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 283,
+      "sha256": "246a5fb200dd8225ed0fefe92614ab5491136250e41925cea84b1154f1d69b33",
+      "expectedSha256": "246a5fb200dd8225ed0fefe92614ab5491136250e41925cea84b1154f1d69b33",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "icons/icon-192.png",
+      "path": "/icons/icon-192.png",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 9237,
+      "sha256": "f6477296e940128706e69066a2c81d160719adda48878493b2bd859e72bec77e",
+      "expectedSha256": "f6477296e940128706e69066a2c81d160719adda48878493b2bd859e72bec77e",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "icons/icon-512.png",
+      "path": "/icons/icon-512.png",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 27933,
+      "sha256": "7091854adf8c83a8a52eacfcde9b9ebd3fa01467f3cd87a54b66de1879046787",
+      "expectedSha256": "7091854adf8c83a8a52eacfcde9b9ebd3fa01467f3cd87a54b66de1879046787",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "icons/icon-maskable-512.png",
+      "path": "/icons/icon-maskable-512.png",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 16946,
+      "sha256": "782869ba871ba062e3da147e1cefc84ff928f30dbf6672fbfa749cbc0e86500f",
+      "expectedSha256": "782869ba871ba062e3da147e1cefc84ff928f30dbf6672fbfa749cbc0e86500f",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "icons/icon.svg",
+      "path": "/icons/icon.svg",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 310,
+      "sha256": "cfec182dd3b1b7bb024539a265c774ca0c975021ccc6d163aaee550c5a0f177b",
+      "expectedSha256": "cfec182dd3b1b7bb024539a265c774ca0c975021ccc6d163aaee550c5a0f177b",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "index.html",
+      "path": "/",
+      "status": "failed",
+      "httpStatus": 200,
+      "bytes": 1765,
+      "sha256": "e5bd1df5ce395fe92bbeb35c3c926d727ccb674bf884c49614c0a93212fc3d9b",
+      "expectedSha256": "e5bd1df5ce395fe92bbeb35c3c926d727ccb674bf884c49614c0a93212fc3d9b",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()",
+        "cache-control": "public, max-age=0, must-revalidate"
+      },
+      "errors": [
+        "header-mismatch:cache-control"
+      ]
+    },
+    {
+      "file": "lab/index.html",
+      "path": "/lab/",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 2037,
+      "sha256": "15784819f8ac2c933fbec320ae303ff3bf699eed560ef09581e4711a3e21d1c8",
+      "expectedSha256": "15784819f8ac2c933fbec320ae303ff3bf699eed560ef09581e4711a3e21d1c8",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "lab/playground.js",
+      "path": "/lab/playground.js",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 4729,
+      "sha256": "94f743d22efffabb6dcbe728d6f31652d90a7aec8c7f46d201815f5df6cb0ac9",
+      "expectedSha256": "94f743d22efffabb6dcbe728d6f31652d90a7aec8c7f46d201815f5df6cb0ac9",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "lab/style.css",
+      "path": "/lab/style.css",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 1367,
+      "sha256": "6a8ecf9d9c68d6e3a6a993586b8ddcf3825a811b06e0fa8fcbae1428b9b48843",
+      "expectedSha256": "6a8ecf9d9c68d6e3a6a993586b8ddcf3825a811b06e0fa8fcbae1428b9b48843",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "local-runtime/62e7a3003097312cd1a949e0/runtime-coordinator/coordinator.mjs",
+      "path": "/local-runtime/62e7a3003097312cd1a949e0/runtime-coordinator/coordinator.mjs",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 11083,
+      "sha256": "b0e5734b00baa0fe77a027c71e9f18c1a967428d4db1bbf3bf4790908a0d8cf9",
+      "expectedSha256": "b0e5734b00baa0fe77a027c71e9f18c1a967428d4db1bbf3bf4790908a0d8cf9",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "local-runtime/62e7a3003097312cd1a949e0/runtime-coordinator/wasi-adapter.mjs",
+      "path": "/local-runtime/62e7a3003097312cd1a949e0/runtime-coordinator/wasi-adapter.mjs",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 5360,
+      "sha256": "1a86dc46e38bef3ce1d26ab02297cc4ee0754c961ba2c6fb5cbfe628aebb72fa",
+      "expectedSha256": "1a86dc46e38bef3ce1d26ab02297cc4ee0754c961ba2c6fb5cbfe628aebb72fa",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "local-runtime/62e7a3003097312cd1a949e0/runtime-coordinator/wasi-worker.mjs",
+      "path": "/local-runtime/62e7a3003097312cd1a949e0/runtime-coordinator/wasi-worker.mjs",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 2201,
+      "sha256": "5d0111da6c8b1b28992818ea3d7449c621ea8b88c383370641f3113ad9d48e4e",
+      "expectedSha256": "5d0111da6c8b1b28992818ea3d7449c621ea8b88c383370641f3113ad9d48e4e",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "local-runtime/62e7a3003097312cd1a949e0/runtime-library/index.html",
+      "path": "/local-runtime/62e7a3003097312cd1a949e0/runtime-library/",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 2455,
+      "sha256": "0cde8c75ea6757beb23add8ecc39cb2b566dd9bc78524e82a0310f1e69d0bdbb",
+      "expectedSha256": "0cde8c75ea6757beb23add8ecc39cb2b566dd9bc78524e82a0310f1e69d0bdbb",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "local-runtime/62e7a3003097312cd1a949e0/runtime-library/locks.mjs",
+      "path": "/local-runtime/62e7a3003097312cd1a949e0/runtime-library/locks.mjs",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 708,
+      "sha256": "254f116f0936c79417a0d16ad9979e74c96a6e7c406b6a4d6177acd323ae8900",
+      "expectedSha256": "254f116f0936c79417a0d16ad9979e74c96a6e7c406b6a4d6177acd323ae8900",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "local-runtime/62e7a3003097312cd1a949e0/runtime-library/main.mjs",
+      "path": "/local-runtime/62e7a3003097312cd1a949e0/runtime-library/main.mjs",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 15850,
+      "sha256": "130cc150fc30cd3cead4e8db7a9a88189f76021514629fca3c427d3078814477",
+      "expectedSha256": "130cc150fc30cd3cead4e8db7a9a88189f76021514629fca3c427d3078814477",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "local-runtime/62e7a3003097312cd1a949e0/runtime-library/model.mjs",
+      "path": "/local-runtime/62e7a3003097312cd1a949e0/runtime-library/model.mjs",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 2554,
+      "sha256": "ed698dae1aa2e28e8321af0527d127e77744f3fcf0e1dcfd5b4a312e8b544d3d",
+      "expectedSha256": "ed698dae1aa2e28e8321af0527d127e77744f3fcf0e1dcfd5b4a312e8b544d3d",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "local-runtime/62e7a3003097312cd1a949e0/runtime-library/runner.mjs",
+      "path": "/local-runtime/62e7a3003097312cd1a949e0/runtime-library/runner.mjs",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 8098,
+      "sha256": "747d776d0758672ca6599b723107d0df47b31ca0b30762c4362b2e13ec3a903a",
+      "expectedSha256": "747d776d0758672ca6599b723107d0df47b31ca0b30762c4362b2e13ec3a903a",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "local-runtime/62e7a3003097312cd1a949e0/runtime-library/store.mjs",
+      "path": "/local-runtime/62e7a3003097312cd1a949e0/runtime-library/store.mjs",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 6551,
+      "sha256": "e8bb97415bfaa12071fae3ec1bc3137bfdb6f3c63fa0a083a89874f180411acd",
+      "expectedSha256": "e8bb97415bfaa12071fae3ec1bc3137bfdb6f3c63fa0a083a89874f180411acd",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "local-runtime/62e7a3003097312cd1a949e0/runtime-library/style.css",
+      "path": "/local-runtime/62e7a3003097312cd1a949e0/runtime-library/style.css",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 2026,
+      "sha256": "e4d3e7d76a1a0370159d7abf1a64044b61d53fb75b106301392b4ce662b0639a",
+      "expectedSha256": "e4d3e7d76a1a0370159d7abf1a64044b61d53fb75b106301392b4ce662b0639a",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "local-runtime/62e7a3003097312cd1a949e0/wasi-packages/catalog.mjs",
+      "path": "/local-runtime/62e7a3003097312cd1a949e0/wasi-packages/catalog.mjs",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 979,
+      "sha256": "bdcfa204aeaa989725d9cd652cac6934935abf78edde618211c7c0a4013a5476",
+      "expectedSha256": "bdcfa204aeaa989725d9cd652cac6934935abf78edde618211c7c0a4013a5476",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "local-runtime/62e7a3003097312cd1a949e0/wasi-packages/packages/hello-1.0.0.wutpkg.json",
+      "path": "/local-runtime/62e7a3003097312cd1a949e0/wasi-packages/packages/hello-1.0.0.wutpkg.json",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 647,
+      "sha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+      "expectedSha256": "b8917cf5b9f2cc6895fb36d65036e965f8677fc4aa5ff6bc0cb00eb018326263",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "local-runtime/62e7a3003097312cd1a949e0/wasi-packages/packages/hello-2.0.0.wutpkg.json",
+      "path": "/local-runtime/62e7a3003097312cd1a949e0/wasi-packages/packages/hello-2.0.0.wutpkg.json",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 651,
+      "sha256": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec",
+      "expectedSha256": "9c7b5d21d7de03124143e54ad8d277ce1e0f5de792ed2c3425c6f4c4e91a80ec",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "local-runtime/62e7a3003097312cd1a949e0/wasi-packages/store.mjs",
+      "path": "/local-runtime/62e7a3003097312cd1a949e0/wasi-packages/store.mjs",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 7358,
+      "sha256": "ff91c886ccd5b5156f4e48eb80a065532939a52d2bf8fa07df55868a9c9eb2a4",
+      "expectedSha256": "ff91c886ccd5b5156f4e48eb80a065532939a52d2bf8fa07df55868a9c9eb2a4",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "local-runtime/62e7a3003097312cd1a949e0/wasi-packages/validation.mjs",
+      "path": "/local-runtime/62e7a3003097312cd1a949e0/wasi-packages/validation.mjs",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 4739,
+      "sha256": "cc5fe895717560b4e0271568b7c0bf7f7d12682c95ae1a94fbbab2f23b81c01d",
+      "expectedSha256": "cc5fe895717560b4e0271568b7c0bf7f7d12682c95ae1a94fbbab2f23b81c01d",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "local-runtime/62e7a3003097312cd1a949e0/wasi-preview1/console-host.mjs",
+      "path": "/local-runtime/62e7a3003097312cd1a949e0/wasi-preview1/console-host.mjs",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 3065,
+      "sha256": "3b09877390ef9d60743fa2a3e26994ca96c24b43c10634406507059e25d94268",
+      "expectedSha256": "3b09877390ef9d60743fa2a3e26994ca96c24b43c10634406507059e25d94268",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "manifest.webmanifest",
+      "path": "/manifest.webmanifest",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 720,
+      "sha256": "345c8cca0e2260322c808cfc6588d2794b4757c6698f8114eae2e9a803e19579",
+      "expectedSha256": "345c8cca0e2260322c808cfc6588d2794b4757c6698f8114eae2e9a803e19579",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "network/direct-client.js",
+      "path": "/network/direct-client.js",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 3777,
+      "sha256": "eb95fc28577d8a98bc5a22ce27cb74e8bb18015407468c10def6342bc2263fe1",
+      "expectedSha256": "eb95fc28577d8a98bc5a22ce27cb74e8bb18015407468c10def6342bc2263fe1",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "network/direct-worker.js",
+      "path": "/network/direct-worker.js",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 24539,
+      "sha256": "36a52871dd791dd88a5d4e51298f73ea757b4fb7dfba37ae8580acb900d5bd1d",
+      "expectedSha256": "36a52871dd791dd88a5d4e51298f73ea757b4fb7dfba37ae8580acb900d5bd1d",
+      "headers": {
+        "content-security-policy": "default-src 'none'; connect-src https: wss:; base-uri 'none'; object-src 'none'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()",
+        "cache-control": "no-cache"
+      },
+      "errors": []
+    },
+    {
+      "file": "network/editor.js",
+      "path": "/network/editor.js",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 8996,
+      "sha256": "8ae095588c3db22cac31837073973cb0e57c170ff5b110407e40f692eba2141c",
+      "expectedSha256": "8ae095588c3db22cac31837073973cb0e57c170ff5b110407e40f692eba2141c",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "network/index.html",
+      "path": "/network/",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 3473,
+      "sha256": "24654be0964ed182b22516e885ff3b7b337b1ddbe46cd11b5cbe15707f37bcd8",
+      "expectedSha256": "24654be0964ed182b22516e885ff3b7b337b1ddbe46cd11b5cbe15707f37bcd8",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "network/keyboard.js",
+      "path": "/network/keyboard.js",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 33841,
+      "sha256": "2f6ef316e139d4528c2b8cc0ba0373e7bd770c3e09ca3d5dab8dbce2a6887baa",
+      "expectedSha256": "2f6ef316e139d4528c2b8cc0ba0373e7bd770c3e09ca3d5dab8dbce2a6887baa",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "network/network.json",
+      "path": "/network/network.json",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 36,
+      "sha256": "d1173135a364b6e2548f10afdf4a8fa633ce8106f3a559b27caf99ed8856177e",
+      "expectedSha256": "d1173135a364b6e2548f10afdf4a8fa633ce8106f3a559b27caf99ed8856177e",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "network/smart-network.js",
+      "path": "/network/smart-network.js",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 4807,
+      "sha256": "1c3dd79f371d0e1a61cb06d24972ff2db4c1734a74e643bfff2234441aad2f8b",
+      "expectedSha256": "1c3dd79f371d0e1a61cb06d24972ff2db4c1734a74e643bfff2234441aad2f8b",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "network/stream-budget.js",
+      "path": "/network/stream-budget.js",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 10563,
+      "sha256": "01afb5cf1eae706c15809c27e34b4a9480a3fde7cc13cf4cdfe8819db18d36bf",
+      "expectedSha256": "01afb5cf1eae706c15809c27e34b4a9480a3fde7cc13cf4cdfe8819db18d36bf",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "network/stream-controls.js",
+      "path": "/network/stream-controls.js",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 32127,
+      "sha256": "3090dc90af759751c2bcaa7c90ab117da50d50da6ff64849ca8ebf541ca2f22c",
+      "expectedSha256": "3090dc90af759751c2bcaa7c90ab117da50d50da6ff64849ca8ebf541ca2f22c",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "network/unified.css",
+      "path": "/network/unified.css",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 4101,
+      "sha256": "19bb8bf5c71b573a7cf7878c3989eb0226af40956e09cb72d9b7b1cf219638af",
+      "expectedSha256": "19bb8bf5c71b573a7cf7878c3989eb0226af40956e09cb72d9b7b1cf219638af",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "network/unified.html",
+      "path": "/network/unified",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 3473,
+      "sha256": "24654be0964ed182b22516e885ff3b7b337b1ddbe46cd11b5cbe15707f37bcd8",
+      "expectedSha256": "24654be0964ed182b22516e885ff3b7b337b1ddbe46cd11b5cbe15707f37bcd8",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "network/unified.js",
+      "path": "/network/unified.js",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 49893,
+      "sha256": "39488118b298c79ada1815860c33abef03980efc79bbe8f96a338f08b8f3232c",
+      "expectedSha256": "39488118b298c79ada1815860c33abef03980efc79bbe8f96a338f08b8f3232c",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "qr-license.txt",
+      "path": "/qr-license.txt",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 11402,
+      "sha256": "0c626db4dd1e8dd277148b77fb22bfd47732377fb35879a874101061c4d23878",
+      "expectedSha256": "0c626db4dd1e8dd277148b77fb22bfd47732377fb35879a874101061c4d23878",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "runtime/index.html",
+      "path": "/runtime/",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 739,
+      "sha256": "ad1f8c6a254721c071851ad8f3cf5c16c88067882fdea61b873244af41473c85",
+      "expectedSha256": "ad1f8c6a254721c071851ad8f3cf5c16c88067882fdea61b873244af41473c85",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "runtime/orbit-core.json",
+      "path": "/runtime/orbit-core.json",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 320,
+      "sha256": "c22d9b9921f84d872a004dd1432b3781daafb7eb7722f87b6212490ff7864640",
+      "expectedSha256": "c22d9b9921f84d872a004dd1432b3781daafb7eb7722f87b6212490ff7864640",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "runtime/orbit-core.wasm",
+      "path": "/runtime/orbit-core.wasm",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 143,
+      "sha256": "aba2ac162bff4e37eb6ac38218e7bab97fe1661a2ff41081a85611a01a1d7209",
+      "expectedSha256": "aba2ac162bff4e37eb6ac38218e7bab97fe1661a2ff41081a85611a01a1d7209",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "runtime/orbit-worker.js",
+      "path": "/runtime/orbit-worker.js",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 4616,
+      "sha256": "96ce8f52ca002283355d049bc5d9b9dcea3862fa4a8e58b0d1cea8113947c1c8",
+      "expectedSha256": "96ce8f52ca002283355d049bc5d9b9dcea3862fa4a8e58b0d1cea8113947c1c8",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "session-lab/index.html",
+      "path": "/session-lab/",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 1297,
+      "sha256": "336817709af68467ac62f6a425889cf2f2fd85232b241a328495e1c341447763",
+      "expectedSha256": "336817709af68467ac62f6a425889cf2f2fd85232b241a328495e1c341447763",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "session-lab/main.js",
+      "path": "/session-lab/main.js",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 8767,
+      "sha256": "7d206a9339dd9164053accf4231ca6a3cc4830c3bd3daa747aeff7adfce36dde",
+      "expectedSha256": "7d206a9339dd9164053accf4231ca6a3cc4830c3bd3daa747aeff7adfce36dde",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "session-lab/storage.js",
+      "path": "/session-lab/storage.js",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 15954,
+      "sha256": "5c241f1879f3bae280f377b5012343322a30dc538eb1cbf2bf46a747993b2b57",
+      "expectedSha256": "5c241f1879f3bae280f377b5012343322a30dc538eb1cbf2bf46a747993b2b57",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "session-lab/style.css",
+      "path": "/session-lab/style.css",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 996,
+      "sha256": "730debc544e0916856ea055e0c10828c63397babcd7a7ae767bd0555cf050bb9",
+      "expectedSha256": "730debc544e0916856ea055e0c10828c63397babcd7a7ae767bd0555cf050bb9",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "session-lab/sw.js",
+      "path": "/session-lab/sw.js",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 4686,
+      "sha256": "6926e2bbca2f35d0a9a46edb1ae1250b0738f6df947212d533a3ffe80871e93f",
+      "expectedSha256": "6926e2bbca2f35d0a9a46edb1ae1250b0738f6df947212d533a3ffe80871e93f",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    },
+    {
+      "file": "shell-manifest.json",
+      "path": "/shell-manifest.json",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 8789,
+      "sha256": "9f3a22977ead2361185a650ec3e46cf76c344e9e390614a1adf40fe3c47cb0aa",
+      "expectedSha256": "9f3a22977ead2361185a650ec3e46cf76c344e9e390614a1adf40fe3c47cb0aa",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()",
+        "cache-control": "no-cache"
+      },
+      "errors": []
+    },
+    {
+      "file": "sw.js",
+      "path": "/sw.js",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 29756,
+      "sha256": "a63d51a224416884cb28db1bdad83fc425f311992a9c08cf27842aac68ac232e",
+      "expectedSha256": "a63d51a224416884cb28db1bdad83fc425f311992a9c08cf27842aac68ac232e",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()",
+        "cache-control": "no-cache"
+      },
+      "errors": []
+    },
+    {
+      "file": "update-center.js",
+      "path": "/update-center.js",
+      "status": "passed",
+      "httpStatus": 200,
+      "bytes": 7897,
+      "sha256": "6f0abee4e2801f48a333bb0cf1a4b830c349cca1a1bf0aa0a8b4ec4ce8f3d705",
+      "expectedSha256": "6f0abee4e2801f48a333bb0cf1a4b830c349cca1a1bf0aa0a8b4ec4ce8f3d705",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "no-referrer",
+        "x-frame-options": "SAMEORIGIN",
+        "permissions-policy": "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+      },
+      "errors": []
+    }
+  ],
+  "serverOnlyExcluded": [
+    "_headers"
+  ],
+  "initialMismatchPreserved": "../receipt.json",
+  "manifestUnchanged": true,
+  "localDistributionUnchanged": true,
+  "build": "73c64f71aba5e421fce75e13",
+  "fileCount": 73,
+  "bytes": 1915675,
+  "finished": "2026-12-14T19:24:36.060266+00:00",
+  "limits": [
+    "Static deployed payload/header verification only; not physical-device, installation, runtime UI, or media qualification.",
+    "The _headers deployment configuration is validated through received effective response headers, not requested as a public file."
+  ]
+}

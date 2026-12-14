@@ -1,0 +1,158 @@
+{
+  "schema": 1,
+  "status": "approved-independent-source-and-focused-regressions",
+  "base": "8620e2b2ab386df03d783b14994a0452175f39b3",
+  "sourceWorktree": "/workspace/scratch/7b31a3e72acd/Wut-Browser-desktop-capture-lifetime",
+  "sources": {
+    "desktop/host/browser.mjs": "0ceaed79e88ee6e151eb36154d6918b4c5d82976cac87d54261538156fb4605e",
+    "desktop/host/capture-lifetime.mjs": "d31bc457b94f6390ef155346ffb888771904fd7faaceaad5011773e7e20a97a3",
+    "desktop/host/sessions.mjs": "944bd5fc7cfda8326adc2582e230c8b164b3a9fbb4e40e52801308dd1c861133",
+    "desktop/host/egress.mjs": "ca13a1aa21dcabdcbbce9ddb0b404725d8b6ef5bbf8a0c26b6a1189b8a0679ed",
+    "desktop/host/test/capture-lifetime.test.mjs": "c1820f005fd0569aaf7f420d94ad955ad8fe072c1479adc60707340929812374",
+    "desktop/host/test/capture-navigation.test.mjs": "fb3e8de817b6c0021b50738018246eb0c02ea7b22fc1c8e327227dba9e160dad",
+    "desktop/host/test/runtime.test.mjs": "00bdcb947f1e69ea53a63f572d87bc64ffcc06daa7943bf1ff163e0e5e115cae",
+    "desktop/host/test/health.test.mjs": "22ef433db64d08d5797fed33c9ad5963996d863c4a2d0b28e2fe8b18af710edf"
+  },
+  "sourcesAfter": {
+    "desktop/host/browser.mjs": "0ceaed79e88ee6e151eb36154d6918b4c5d82976cac87d54261538156fb4605e",
+    "desktop/host/capture-lifetime.mjs": "d31bc457b94f6390ef155346ffb888771904fd7faaceaad5011773e7e20a97a3",
+    "desktop/host/sessions.mjs": "944bd5fc7cfda8326adc2582e230c8b164b3a9fbb4e40e52801308dd1c861133",
+    "desktop/host/egress.mjs": "ca13a1aa21dcabdcbbce9ddb0b404725d8b6ef5bbf8a0c26b6a1189b8a0679ed",
+    "desktop/host/test/capture-lifetime.test.mjs": "c1820f005fd0569aaf7f420d94ad955ad8fe072c1479adc60707340929812374",
+    "desktop/host/test/capture-navigation.test.mjs": "fb3e8de817b6c0021b50738018246eb0c02ea7b22fc1c8e327227dba9e160dad",
+    "desktop/host/test/runtime.test.mjs": "00bdcb947f1e69ea53a63f572d87bc64ffcc06daa7943bf1ff163e0e5e115cae",
+    "desktop/host/test/health.test.mjs": "22ef433db64d08d5797fed33c9ad5963996d863c4a2d0b28e2fe8b18af710edf"
+  },
+  "independentTests": {
+    "finiteHistoryPrimaryContinuity": 1,
+    "deferredCloseWaiters": 2,
+    "existingScaledAutoFit": 1,
+    "captureLifetimeHelper": 8,
+    "totalPassed": 12,
+    "failures": 0,
+    "skips": 0
+  },
+  "realBrowser": {
+    "version": "151.0.7922.34",
+    "chromiumSandbox": true,
+    "historyOverlaps": 8,
+    "outcomes": [
+      {
+        "operation": "navigate",
+        "elapsed": 36,
+        "status": "rejected",
+        "error": "recovering"
+      },
+      {
+        "operation": "back",
+        "elapsed": 44,
+        "status": "rejected",
+        "error": "recovering"
+      },
+      {
+        "operation": "forward",
+        "elapsed": 39,
+        "status": "rejected",
+        "error": "recovering"
+      },
+      {
+        "operation": "reload",
+        "elapsed": 30,
+        "status": "rejected",
+        "error": "recovering"
+      },
+      {
+        "operation": "navigate",
+        "elapsed": 38,
+        "status": "rejected",
+        "error": "recovering"
+      },
+      {
+        "operation": "back",
+        "elapsed": 36,
+        "status": "rejected",
+        "error": "recovering"
+      },
+      {
+        "operation": "forward",
+        "elapsed": 49,
+        "status": "rejected",
+        "error": "recovering"
+      },
+      {
+        "operation": "reload",
+        "elapsed": 51,
+        "status": "rejected",
+        "error": "recovering"
+      }
+    ],
+    "samePageProfile": true,
+    "actualViewportAfterEveryInterruption": [
+      640,
+      360
+    ],
+    "freshImage": [
+      640,
+      360
+    ],
+    "trustedInput": {
+      "sentinel": "retained-capture-fixture",
+      "key": 10,
+      "touchStart": 1,
+      "touchEnd": 1,
+      "trusted": "true"
+    },
+    "sequence": 10,
+    "sameDocument": {
+      "retainedPendingCapture": true,
+      "attachmentCount": 10,
+      "detachCount": 8
+    },
+    "captureSessions": {
+      "total": 9,
+      "peakLive": 1
+    },
+    "primaryDetached": false,
+    "primaryScreencastFrames": [
+      14,
+      19
+    ]
+  },
+  "review": [
+    "Current8s health and18s operation bounds are unchanged; sessions.mjs and egress.mjs exactly match8620.",
+    "Only a new main-document CDP frameNavigated event invalidates capture; primary input/media session is never detached.",
+    "Cancellation races attachment and every operation; guards prevent delayed measurement from issuing an obsolete screenshot.",
+    "One retirement lease gates replacement allocation; delayed old completion cannot detach or clear the new capture.",
+    "Closing rejects new work and already waiting replacements without awaiting deferred attachment/detach.",
+    "Private-session geometry baseline and existing concurrent AutoFit/stale-renderer repair passed actual Chromium checks."
+  ],
+  "artifacts": {
+    "finite-history-primary-continuity.mjs": "4e463249715b8f623af09a8d302f60c5073e9e14071694c1a4df47524aae260e",
+    "finite-history-primary-continuity.tap": "6559c3a03e1798322738289d202b18778b03490f80c9e66a570c0fb9012539d5",
+    "finite-history-primary-continuity.json": "1a7076b51f54e9b58a97cb71a5724b42a8ef83ac627e96630ed1134719d248b9",
+    "close-waiter.mjs": "f88c520374021607a306be79f15aab423a66daf8e8036a4d2a03e4bdbbe3bd0f",
+    "close-waiter.tap": "6df070a67b12d3631036492c43a6db032c4e6858baf92bbbb1b1090a37a1f85d",
+    "close-waiter.json": "f35b60e71970ef563abea4e118ea60c7f39279f2188f93c2c97c08ad22312ad9",
+    "scaled-autofit.tap": "8b83628e11b5f98dab175f7f7acf52652a4188451355800dd514eae8bd92f6fd",
+    "capture-lifetime-helper.tap": "bb529e4e59604f7d49700150c2ef97c8b98f6e992e9a5c4b9c0aaf01e5bbebc0",
+    "setup-cleanup-first-close-waiter.mjs": "c72b2866c149130ff7c7c10f725c4fbbf90e90afe6be467917d4a619ee3ec7db",
+    "setup-cleanup-first-close-waiter.tap": "25971a953cb585abe1e1885ec76f3ba13269aa946d3d9bd27df9e4e75ad9db7e",
+    "setup-cleanup-first-close-waiter.json": "f35b60e71970ef563abea4e118ea60c7f39279f2188f93c2c97c08ad22312ad9",
+    "scaled-autofit-setup-failure.tap": "88a94b8813210b03b8b32936682ee014e13b8e3e101fe558c3eeaceea8effdff"
+  },
+  "preservedSetupFailures": [
+    {
+      "file": "setup-cleanup-first-close-waiter.tap",
+      "cause": "Independent fixture rejected an unused cleanup promise in attachment case after its functional assertions passed. Changed only finally cleanup to resolve; original source and TAP preserved."
+    },
+    {
+      "file": "scaled-autofit-setup-failure.tap",
+      "cause": "Author worktree cloud/public dependency link was not ready; ws import failed before any product test. Author repaired link after checking identical tracked lockfile; original failure preserved."
+    }
+  ],
+  "limits": [
+    "Actual browser execution is sandboxed Linux Chromium151; fresh Windows CI and integration verification remain necessary.",
+    "Raw primary CDP screencast continuity is observed. This receipt does not claim TURN/WebRTC/WAN media qualification.",
+    "Author owns additional real history/unchanged frozen-renderer recovery gates; this review does not substitute for their source-bound results."
+  ]
+}

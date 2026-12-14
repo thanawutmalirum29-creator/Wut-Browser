@@ -1,0 +1,196 @@
+{
+  "schema": 1,
+  "status": "approved-integrated-source-and-ci-inventory",
+  "integratedHead": "97450c9c62c6fe4bd842109e67c3e9c784462597",
+  "integratedTree": "226ee97a3fac60ee8af5abbd66c58b594e5d3868",
+  "comparisonBase": "8620e2b2ab386df03d783b14994a0452175f39b3",
+  "files": {
+    "desktop/host/browser.mjs": {
+      "sha256": "0ceaed79e88ee6e151eb36154d6918b4c5d82976cac87d54261538156fb4605e",
+      "approvedAuthorCommit": "e333dee9e31bae53b759cc7b9fc6eecc1b8dbf86",
+      "gitBlob": "504b7f982461a3187746e8cdcfc320f7540d360b"
+    },
+    "desktop/host/capture-lifetime.mjs": {
+      "sha256": "d31bc457b94f6390ef155346ffb888771904fd7faaceaad5011773e7e20a97a3",
+      "approvedAuthorCommit": "e333dee9e31bae53b759cc7b9fc6eecc1b8dbf86",
+      "gitBlob": "7d40cd7ef359eaa30c8fcb89f1a76c789f2db5b0"
+    },
+    "desktop/host/test/capture-lifetime.test.mjs": {
+      "sha256": "4c86c96992c620d0dbdfc3ff381156b81baf98cde6ddce32289aa78e73995669",
+      "approvedAuthorCommit": "0bea0ec3a2c3c618c3b4a6f5d5dd1fc57d4c0ca8",
+      "gitBlob": "00e679547c2d5dde11e4244e5c56d2e4e796ee46"
+    },
+    "desktop/host/test/capture-navigation.test.mjs": {
+      "sha256": "fb3e8de817b6c0021b50738018246eb0c02ea7b22fc1c8e327227dba9e160dad",
+      "approvedAuthorCommit": "e333dee9e31bae53b759cc7b9fc6eecc1b8dbf86",
+      "gitBlob": "bab5599e6ccc35b9979fc1fac01c5c99902c1915"
+    },
+    "cloud/compose.prebuilt.yaml": {
+      "sha256": "bfcc7ae759b7f80ef1877ff2aa1477d89a5138b15c19f613363ee3b4f2a5c139",
+      "approvedAuthorCommit": "8eb9c44a6f2a1e9128b065f8cf91c4103f66f7f6",
+      "gitBlob": "c54e4aed54d0dd39a9d060f3ea7460c4ad4c4ebf"
+    },
+    "scripts/test_direct_install.py": {
+      "sha256": "90f0561f31591110d286e6d74cf6b7cf944358625b0e58e877c93145a3ec5d15",
+      "approvedAuthorCommit": "8eb9c44a6f2a1e9128b065f8cf91c4103f66f7f6",
+      "gitBlob": "b440a960cbc418ae26930d3d99495d9955f4e1c9"
+    }
+  },
+  "sourcePolicyHashesUnchangedFrom8620": {
+    ".github/workflows/ci.yml": "7be6b5e42c23b22736e6b8b1a4c48442894217794022be4595bfa14136f53bc1",
+    ".github/workflows/web.yml": "1eb303a370805a880425b3bfd6510e15df83f6b9debfa294f1a8fd81ff9d4309",
+    ".github/workflows/web-experiments.yml": "df913204d2120d3abe5ef1f066e2cef6bdd5e75387645c5cbc0fe980c2b5a7c9",
+    "scripts/desktop_evidence.py": "183ad37a171fa70315c6d3bd2782f27328d200017a9191ce3c20e4bfb15c1bf2",
+    "scripts/impact.py": "9056cdf86dec9dbbec44ebdceb2d6d5c519ff48bcbf5fab3f8b27fe03e7acee3",
+    "scripts/merge_evidence.py": "2acbc047f2ee95e6a934d9d25ab7a6cd668bd742c39ca3b83ed63f04dc112a1b",
+    "scripts/verify-ci.py": "2992ec401cbed471e8671047d161339852e20cd621f0593704de48dc7871477f",
+    "scripts/verify-release-evidence.py": "bb829b9ac5c841570c332333c99490d549de42f3473d5747ee75197fc8e55257",
+    "scripts/release_pipeline.py": "8af25cb06652d90a4ef9eef865fe415dfd55e4ee6a16e0b59e3502747f18a267",
+    "scripts/release_assets.py": "b97790aaae0d754042df4d84a04c8a7f5df0c2a45090eb50988c3b5b03241246",
+    "desktop/electron-builder.yml": "bcf92b35eb857959bc990bf4a602c26f3c1a3811b443a9bfd9e360e2ebd63ae1",
+    "cloud/Dockerfile": "880bf19542a07303bcc9c969e169257e7347ccbdff74f20dd2ea022e051b0c95",
+    "cloud/Dockerfile.dockerignore": "2ae3dac0b2a6ff8396960880a7677318d4df53afe3ac9ceb6beb2e62762d528a",
+    "scripts/package-cloud.sh": "db5146189ab4e7b04cdb9649a647465d26a0047f286997433f4280a7f0fd3660"
+  },
+  "ciInventory": {
+    "patterns": [
+      "desktop/test/*.test.cjs",
+      "desktop/supervisor/test/*.test.cjs",
+      "desktop/supervisor/test/gateway.integration.cjs",
+      "desktop/host/test/*.test.mjs"
+    ],
+    "newFilesDiscovered": [
+      "desktop/host/test/capture-lifetime.test.mjs",
+      "desktop/host/test/capture-navigation.test.mjs"
+    ],
+    "literalRequiredNames": {
+      "desktop/host/test/capture-lifetime.test.mjs": [
+        "navigation during attachment releases that session before allocating a replacement",
+        "navigation during measurement cannot issue a stale screenshot after that measurement finishes",
+        "a late old screenshot cannot clear or detach the replacement capture",
+        "a pending detach retains one lease until actual close",
+        "a rejected detach retains one lease until actual close",
+        "closing during attachment never allocates another capture or waits for cleanup to reject new work",
+        "an unsuccessful attachment can be retried without retaining a poisoned capture",
+        "closing also releases a frame already waiting behind retired cleanup"
+      ],
+      "desktop/host/test/capture-navigation.test.mjs": [
+        "a finite history transition abandons only its capture and keeps the same profile ready for fresh scaled images"
+      ]
+    },
+    "helperNamesMatchExecutedTap": true,
+    "helperTapSha256": "1f83c92f1c4769cfdb1fd26094d9809c168b5a149fb97cf44c8af7e5712cc675",
+    "noHardcoded60TestRequirement": true,
+    "previous60Meaning": "Original8620 Windows JUnit contains60 actual cases; validator derives current required file/name inventory and returns observed count."
+  },
+  "components": {
+    "desktop/host/browser.mjs": {
+      "category": "supervisor",
+      "tracked": true,
+      "fingerprintedBy": [
+        "supervisor",
+        "desktop",
+        "docker",
+        "host",
+        "linux",
+        "windows",
+        "web",
+        "release"
+      ]
+    },
+    "desktop/host/capture-lifetime.mjs": {
+      "category": "supervisor",
+      "tracked": true,
+      "fingerprintedBy": [
+        "supervisor",
+        "desktop",
+        "docker",
+        "host",
+        "linux",
+        "windows",
+        "web",
+        "release"
+      ]
+    },
+    "desktop/host/test/capture-lifetime.test.mjs": {
+      "category": "supervisor",
+      "tracked": true,
+      "fingerprintedBy": [
+        "supervisor",
+        "desktop",
+        "docker",
+        "host",
+        "linux",
+        "windows",
+        "web",
+        "release"
+      ]
+    },
+    "desktop/host/test/capture-navigation.test.mjs": {
+      "category": "supervisor",
+      "tracked": true,
+      "fingerprintedBy": [
+        "supervisor",
+        "desktop",
+        "docker",
+        "host",
+        "linux",
+        "windows",
+        "web",
+        "release"
+      ]
+    },
+    "cloud/compose.prebuilt.yaml": {
+      "category": "docker",
+      "tracked": true,
+      "fingerprintedBy": [
+        "docker",
+        "host",
+        "web",
+        "release"
+      ]
+    },
+    "scripts/test_direct_install.py": {
+      "category": "*",
+      "tracked": true,
+      "fingerprintedBy": [
+        "supervisor",
+        "desktop",
+        "docker",
+        "host",
+        "linux",
+        "windows",
+        "web",
+        "cloud",
+        "android",
+        "web-experiments",
+        "release"
+      ]
+    }
+  },
+  "fingerprintsChangedComparedWith8620": {
+    "supervisor": true,
+    "desktop": true,
+    "docker": true,
+    "host": true,
+    "linux": true,
+    "windows": true,
+    "web": true,
+    "cloud": true,
+    "android": true,
+    "web-experiments": true,
+    "release": true
+  },
+  "packaging": {
+    "desktop": "electron-builder host/**/* includes helper; test excludes omit only test sources",
+    "cloudImage": "Docker host-files COPY desktop/host/*.mjs and Dockerfile.dockerignore allow the helper",
+    "cloudSourceArchive": "git archive desktop/host plus host/*.mjs byte validation includes helper",
+    "prebuilt": "Explicit readonly mount already qualified by independent actual Node import-closure proof"
+  },
+  "resolvedInventoryFinding": "Two generated detach tests became8 total literal helper declarations via0bea0ec; assertion body and runtime bytes unchanged. Validator/workflow gates were not modified.",
+  "correctedPreliminaryConcern": "compare-snapshot-host.mjs explicit copy list belongs only to pinnedv0.1.8 baseline; current module uses full tree. No utility defect or change.",
+  "limits": [
+    "Read-only inventory/source/package-input verification; no additional product tests or builds were run for this receipt.",
+    "Actual installed packages/images and fresh exact-source CI results remain required; no historical source receipt is promoted to the new candidate."
+  ]
+}

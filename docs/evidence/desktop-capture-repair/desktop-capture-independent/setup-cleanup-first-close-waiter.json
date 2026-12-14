@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source": "/workspace/scratch/7b31a3e72acd/Wut-Browser-desktop-capture-lifetime/desktop/host/capture-lifetime.mjs",
+  "before": "d31bc457b94f6390ef155346ffb888771904fd7faaceaad5011773e7e20a97a3",
+  "after": "d31bc457b94f6390ef155346ffb888771904fd7faaceaad5011773e7e20a97a3",
+  "scope": "Independent deterministic lifecycle controls with deferred CDP resources; no browser or timeout policy substitution.",
+  "cases": [
+    {
+      "phase": "attachment",
+      "status": "passed",
+      "elapsedMs": 0,
+      "attaches": 1,
+      "sends": 0
+    },
+    {
+      "phase": "detach",
+      "status": "passed",
+      "elapsedMs": 0,
+      "attaches": 1,
+      "sends": 1
+    }
+  ]
+}

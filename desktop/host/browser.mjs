@@ -5,6 +5,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { chromium } from 'playwright-core'
 import { browserOptions, tunnel, website } from './egress.mjs'
 import { startSender } from './sender.mjs'
+import { captureLifetime } from './capture-lifetime.mjs'
 
 const controls = new URL('./vendor/control.mjs', import.meta.url)
 const { browserControls, orderedControl } = await import(controls.href).catch(error => {
@@ -142,10 +143,11 @@ export async function captureJpeg(cdp, quality = 67, clip, view = clip) {
 export async function launchTab({ state, profile, executablePath, turn, onPage, onFault, save }) {
   await mkdir(profile, { recursive: true, mode: 0o700 })
   const proxy = await tunnel()
-  let context, sender, game, stopped = false
+  let context, sender, game, captures, stopped = false
   const fault = () => { if (!stopped) onFault() }
   async function close() {
     stopped = true
+    captures?.close()
     proxy.close()
     await game?.release()
     await Promise.allSettled([context?.close(), sender?.close()])
@@ -167,6 +169,12 @@ export async function launchTab({ state, profile, executablePath, turn, onPage, 
     page.on('filechooser', f => f.setFiles([]).catch(() => {}))
     page.on('download', d => d.cancel().catch(() => {}))
     const cdp = await context.newCDPSession(page)
+    captures = captureLifetime(() => context.newCDPSession(page))
+    // This event represents a new document, including history/BFCache and
+    // page-initiated navigation. Hash/history state changes have their own
+    // navigatedWithinDocument event and leave an active capture intact.
+    cdp.on('Page.frameNavigated', ({ frame }) => { if (!frame.parentId) captures.invalidate() })
+    await cdp.send('Page.enable')
     await cdp.send('Browser.setDownloadBehavior', { behavior: 'deny' })
     for (const name of ['clipboard-read', 'clipboard-write', 'microphone', 'camera', 'geolocation']) {
       await cdp.send('Browser.setPermission', { permission: { name }, setting: 'denied' })
@@ -226,7 +234,16 @@ export async function launchTab({ state, profile, executablePath, turn, onPage, 
       if (lastFrame && performance.now() - frameAt < 1000 / fps &&
           lastFrame.height === height && lastFrame.quality === quality) return lastFrame
       const at = performance.now()
-      const { data } = await captureJpeg(cdp, quality, clip, view)
+      const { data } = await captures.run(async (surface, cache) => {
+        // Scaled captures restore the override associated with their own
+        // CDP session. Initialize that baseline and update it after Auto Fit.
+        if (cache.width !== view.width || cache.height !== view.height) {
+          await measureSurface(surface, view, true)
+          cache.width = view.width
+          cache.height = view.height
+        }
+        return captureJpeg(surface, quality, clip, view)
+      })
       const frame = { data, height, quality, captureMs: Math.round(performance.now()-at), hash: createHash('sha256').update(data).digest('base64url') }
       // A navigation or resize can finish while a screenshot is encoding.
       if (generation === version) { lastFrame = frame; frameAt = at }

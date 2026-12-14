@@ -1,0 +1,17 @@
+{
+  "commit": "8eb9c44a6f2a1e9128b065f8cf91c4103f66f7f6",
+  "parent": "e333dee9e31bae53b759cc7b9fc6eecc1b8dbf86",
+  "sourceSha256": {
+    "cloud/compose.prebuilt.yaml": "bfcc7ae759b7f80ef1877ff2aa1477d89a5138b15c19f613363ee3b4f2a5c139",
+    "scripts/test_direct_install.py": "90f0561f31591110d286e6d74cf6b7cf944358625b0e58e877c93145a3ec5d15"
+  },
+  "sourceUnchangedAfterTests": true,
+  "linkBeforeExitCode": 1,
+  "linkAfterExitCode": 0,
+  "unitBeforeExitCode": 1,
+  "unitAfterExitCode": 0,
+  "unitTests": 3,
+  "independentApproval": "independent-approval.json",
+  "scope": "Relevant Host/public ESM imports reconstructed from pinned v0.2.0 source plus actual overlays. Node linking and static policy checks only; not Docker, supervisor startup, Chromium, network, TLS, or production qualification.",
+  "completedAtUTC": "2026-12-14T19:32:57.845369+00:00"
+}
