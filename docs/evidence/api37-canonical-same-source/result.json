@@ -1,0 +1,798 @@
+{
+  "inputs": [
+    {
+      "artifact": 16807797156,
+      "lane": "canonical",
+      "source": "345e86820ade1cda3abb500bef5fcf3ed64cf3f0",
+      "status": "passed",
+      "exit": 0,
+      "summary": {
+        "tests": 64,
+        "passed": 56,
+        "failed": 0,
+        "skipped": 8,
+        "runnerCompleted": true,
+        "incompleteTests": 0
+      },
+      "logSha256": "aae79d7c2e36fb8e3861fdf8647b44dc1ab1b6c8112470e98a95a2541f18bbe0",
+      "bootMs": 39747,
+      "apks": {
+        "app-debug.apk": "91a2d5c8c589cb90bb9ab65b68802c19eae4d08a6f0321f25f4b2a12c9f329e3",
+        "app-debug-androidTest.apk": "22a50b3ff17889f8d5f3191f6e89a820d0c5f1f45f494223610720501b998634",
+        "output-metadata.json": "5be28a0d08297fc98dd48ddf17ec01933f9ea253de36c5c7b537059ea3be23a5"
+      },
+      "image": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+      "emulator": "3ff97565dc43f47ef8751d5e1f25224e7f12a6283ebd43cd574071a26064e6e1",
+      "provider": "a78c98b74e45c0d266ddacca8a3b7070f1c8890727c636fdab2f25bd0133b278"
+    },
+    {
+      "artifact": 16811373429,
+      "lane": "canonical",
+      "source": "5d59d7d09358bd045e29fcc65f8afcc21edab477",
+      "status": "failed",
+      "exit": 124,
+      "summary": {
+        "tests": 32,
+        "passed": 32,
+        "failed": 0,
+        "skipped": 0,
+        "runnerCompleted": false,
+        "incompleteTests": 1
+      },
+      "logSha256": "bb1fbc27a14c1d6082587521fc55582b15275b08719502feb2fbde2e0f6ff78f",
+      "bootMs": 57201,
+      "apks": {
+        "app-debug.apk": "8876b50d7200efeaa5a1d56bc9fd561cc739ed68882badada4f4adb4be97c5bc",
+        "app-debug-androidTest.apk": "5a7354777d988fa1b5d02a4600be76b9b94d7d0fbf5084e4e37aeb1c348ab7f2",
+        "output-metadata.json": "5be28a0d08297fc98dd48ddf17ec01933f9ea253de36c5c7b537059ea3be23a5"
+      },
+      "image": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+      "emulator": "3ff97565dc43f47ef8751d5e1f25224e7f12a6283ebd43cd574071a26064e6e1",
+      "provider": "a78c98b74e45c0d266ddacca8a3b7070f1c8890727c636fdab2f25bd0133b278"
+    },
+    {
+      "artifact": 16811580222,
+      "lane": "controls",
+      "source": "5d59d7d09358bd045e29fcc65f8afcc21edab477",
+      "status": "passed",
+      "exit": 0,
+      "summary": {
+        "tests": 9,
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "runnerCompleted": true,
+        "incompleteTests": 0
+      },
+      "logSha256": "28a796295c7288d7ff11863bc6dace9a31adf4d1ea42aafde9e8f8ea65db1488",
+      "bootMs": 41095,
+      "apks": {
+        "app-debug.apk": "8876b50d7200efeaa5a1d56bc9fd561cc739ed68882badada4f4adb4be97c5bc",
+        "app-debug-androidTest.apk": "5a7354777d988fa1b5d02a4600be76b9b94d7d0fbf5084e4e37aeb1c348ab7f2",
+        "output-metadata.json": "5be28a0d08297fc98dd48ddf17ec01933f9ea253de36c5c7b537059ea3be23a5"
+      },
+      "image": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+      "emulator": "3ff97565dc43f47ef8751d5e1f25224e7f12a6283ebd43cd574071a26064e6e1",
+      "provider": "a78c98b74e45c0d266ddacca8a3b7070f1c8890727c636fdab2f25bd0133b278"
+    },
+    {
+      "artifact": 16810662744,
+      "lane": "localization",
+      "source": "5d59d7d09358bd045e29fcc65f8afcc21edab477",
+      "status": "passed",
+      "exit": 0,
+      "summary": {
+        "tests": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "runnerCompleted": true,
+        "incompleteTests": 0
+      },
+      "logSha256": "c3804b6fa6278e3791537e5595d4f896cad145254979f797be757df2c046c744",
+      "bootMs": 46210,
+      "apks": {
+        "app-debug.apk": "8876b50d7200efeaa5a1d56bc9fd561cc739ed68882badada4f4adb4be97c5bc",
+        "app-debug-androidTest.apk": "5a7354777d988fa1b5d02a4600be76b9b94d7d0fbf5084e4e37aeb1c348ab7f2",
+        "output-metadata.json": "5be28a0d08297fc98dd48ddf17ec01933f9ea253de36c5c7b537059ea3be23a5"
+      },
+      "image": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+      "emulator": "3ff97565dc43f47ef8751d5e1f25224e7f12a6283ebd43cd574071a26064e6e1",
+      "provider": "a78c98b74e45c0d266ddacca8a3b7070f1c8890727c636fdab2f25bd0133b278"
+    },
+    {
+      "artifact": 16809344874,
+      "lane": "network-profiles",
+      "source": "5d59d7d09358bd045e29fcc65f8afcc21edab477",
+      "status": "passed",
+      "exit": 0,
+      "summary": {
+        "tests": 13,
+        "passed": 13,
+        "failed": 0,
+        "skipped": 0,
+        "runnerCompleted": true,
+        "incompleteTests": 0
+      },
+      "logSha256": "73de5a096de10580f0cc00af96ed463e301c952c2a7c3a6677b7270682f54019",
+      "bootMs": 44868,
+      "apks": {
+        "app-debug.apk": "8876b50d7200efeaa5a1d56bc9fd561cc739ed68882badada4f4adb4be97c5bc",
+        "app-debug-androidTest.apk": "5a7354777d988fa1b5d02a4600be76b9b94d7d0fbf5084e4e37aeb1c348ab7f2",
+        "output-metadata.json": "5be28a0d08297fc98dd48ddf17ec01933f9ea253de36c5c7b537059ea3be23a5"
+      },
+      "image": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+      "emulator": "3ff97565dc43f47ef8751d5e1f25224e7f12a6283ebd43cd574071a26064e6e1",
+      "provider": "a78c98b74e45c0d266ddacca8a3b7070f1c8890727c636fdab2f25bd0133b278"
+    },
+    {
+      "artifact": 16810302124,
+      "lane": "browser-cloud",
+      "source": "5d59d7d09358bd045e29fcc65f8afcc21edab477",
+      "status": "passed",
+      "exit": 0,
+      "summary": {
+        "tests": 36,
+        "passed": 28,
+        "failed": 0,
+        "skipped": 8,
+        "runnerCompleted": true,
+        "incompleteTests": 0
+      },
+      "logSha256": "aacf4c4b7d03c57e5f7d07a2a5dcff7046631242ac8c026e2ea4884e9b5952d8",
+      "bootMs": 47858,
+      "apks": {
+        "app-debug.apk": "8876b50d7200efeaa5a1d56bc9fd561cc739ed68882badada4f4adb4be97c5bc",
+        "app-debug-androidTest.apk": "5a7354777d988fa1b5d02a4600be76b9b94d7d0fbf5084e4e37aeb1c348ab7f2",
+        "output-metadata.json": "5be28a0d08297fc98dd48ddf17ec01933f9ea253de36c5c7b537059ea3be23a5"
+      },
+      "image": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+      "emulator": "3ff97565dc43f47ef8751d5e1f25224e7f12a6283ebd43cd574071a26064e6e1",
+      "provider": "a78c98b74e45c0d266ddacca8a3b7070f1c8890727c636fdab2f25bd0133b278"
+    },
+    {
+      "artifact": 16811405070,
+      "lane": "isolation",
+      "source": "5d59d7d09358bd045e29fcc65f8afcc21edab477",
+      "status": "passed",
+      "exit": 0,
+      "summary": {
+        "tests": 7,
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "runnerCompleted": true,
+        "incompleteTests": 0
+      },
+      "logSha256": "be4190c20bee48c13d75203e4be91ee73e7f236fc32e86ce52a6b7aca50604fa",
+      "bootMs": 40682,
+      "apks": {
+        "app-debug.apk": "8876b50d7200efeaa5a1d56bc9fd561cc739ed68882badada4f4adb4be97c5bc",
+        "app-debug-androidTest.apk": "5a7354777d988fa1b5d02a4600be76b9b94d7d0fbf5084e4e37aeb1c348ab7f2",
+        "output-metadata.json": "5be28a0d08297fc98dd48ddf17ec01933f9ea253de36c5c7b537059ea3be23a5"
+      },
+      "image": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+      "emulator": "3ff97565dc43f47ef8751d5e1f25224e7f12a6283ebd43cd574071a26064e6e1",
+      "provider": "a78c98b74e45c0d266ddacca8a3b7070f1c8890727c636fdab2f25bd0133b278"
+    }
+  ],
+  "matchedTotals": {
+    "previousCanonical": {
+      "elapsedMs": 707189,
+      "firstSixMs": 136569,
+      "longFrameMessages": 83,
+      "firstSixLongFrameMessages": 23,
+      "swipeToNextDumpMs": 99101
+    },
+    "failedCanonical": {
+      "elapsedMs": 1179292,
+      "firstSixMs": 239609,
+      "longFrameMessages": 387,
+      "firstSixLongFrameMessages": 66,
+      "swipeToNextDumpMs": 149367
+    },
+    "sameSourceIsolated": {
+      "elapsedMs": 829069,
+      "firstSixMs": 125685,
+      "longFrameMessages": 117,
+      "firstSixLongFrameMessages": 19,
+      "swipeToNextDumpMs": 92203
+    }
+  },
+  "methods": {
+    "AdaptiveDeviceTest#unopenedMetadataDoesNotAllocateAndAFullBudgetPreservesGameDocuments": {
+      "previousCanonical": {
+        "longFrameMessages": 3,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 17290
+      },
+      "failedCanonical": {
+        "longFrameMessages": 11,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 27658
+      },
+      "sameSourceIsolated": {
+        "longFrameMessages": 3,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 12374,
+        "lane": "controls"
+      }
+    },
+    "AdaptiveDeviceTest#fullscreenWithTabsSwitchesLiveDocumentsAndPlainModeHidesControls": {
+      "previousCanonical": {
+        "longFrameMessages": 12,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 72509
+      },
+      "failedCanonical": {
+        "longFrameMessages": 32,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 134421
+      },
+      "sameSourceIsolated": {
+        "longFrameMessages": 7,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 65908,
+        "lane": "controls"
+      }
+    },
+    "AdaptiveDeviceTest#criticalPolicyReclaimsOrdinaryBackgroundButRetainsVisibleAndGameSessions": {
+      "previousCanonical": {
+        "longFrameMessages": 1,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 8470
+      },
+      "failedCanonical": {
+        "longFrameMessages": 7,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 15947
+      },
+      "sameSourceIsolated": {
+        "longFrameMessages": 4,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 10253,
+        "lane": "controls"
+      }
+    },
+    "AdaptiveDeviceTest#adaptiveSettingsAndGameFlagsSurviveEncryptedSaveAndActivityRecreation": {
+      "previousCanonical": {
+        "longFrameMessages": 2,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 7201
+      },
+      "failedCanonical": {
+        "longFrameMessages": 6,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 12045
+      },
+      "sameSourceIsolated": {
+        "longFrameMessages": 2,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 8781,
+        "lane": "controls"
+      }
+    },
+    "AdaptiveDeviceTest#repeatedOpenCloseReleasesOwnershipAndKeepsProtectedDocument": {
+      "previousCanonical": {
+        "longFrameMessages": 3,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 25798
+      },
+      "failedCanonical": {
+        "longFrameMessages": 4,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 36248
+      },
+      "sameSourceIsolated": {
+        "longFrameMessages": 2,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 22770,
+        "lane": "controls"
+      }
+    },
+    "AdaptiveDeviceTest#normalRecoveryDoesNotOverrideManualSuspension": {
+      "previousCanonical": {
+        "longFrameMessages": 2,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 5301
+      },
+      "failedCanonical": {
+        "longFrameMessages": 6,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 13290
+      },
+      "sameSourceIsolated": {
+        "longFrameMessages": 1,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 5599,
+        "lane": "controls"
+      }
+    },
+    "AndroidHostDeviceTest#signedAgentControlsTwoPrivateDisplaysAndStopsOnlyTheSelectedSession": {
+      "previousCanonical": {
+        "longFrameMessages": 0,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 4579
+      },
+      "failedCanonical": {
+        "longFrameMessages": 2,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 6736
+      },
+      "sameSourceIsolated": {
+        "longFrameMessages": 0,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 3661,
+        "lane": "browser-cloud"
+      }
+    },
+    "BrowserDeviceTest#backgroundResumeAndMemoryPressureDoNotUnloadVisibleOrProtectedTabs": {
+      "previousCanonical": {
+        "longFrameMessages": 3,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 9489
+      },
+      "failedCanonical": {
+        "longFrameMessages": 9,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 15882
+      },
+      "sameSourceIsolated": {
+        "longFrameMessages": 8,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 21246,
+        "lane": "browser-cloud"
+      }
+    },
+    "BrowserDeviceTest#selectingControlledDownloadReturnsAContentUriAndTheFixtureFilename": {
+      "previousCanonical": {
+        "longFrameMessages": 1,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 10167
+      },
+      "failedCanonical": {
+        "longFrameMessages": 5,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 17654
+      },
+      "sameSourceIsolated": {
+        "longFrameMessages": 5,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 21089,
+        "lane": "browser-cloud"
+      }
+    },
+    "BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage": {
+      "previousCanonical": {
+        "longFrameMessages": 2,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 8782
+      },
+      "failedCanonical": {
+        "longFrameMessages": 4,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 11709
+      },
+      "sameSourceIsolated": {
+        "longFrameMessages": 2,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 13301,
+        "lane": "browser-cloud"
+      }
+    },
+    "BrowserDeviceTest#oneTwoFourEightTabsAndOneHundredSwitchesRetainWebViewsAndDocuments": {
+      "previousCanonical": {
+        "longFrameMessages": 2,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 48475
+      },
+      "failedCanonical": {
+        "longFrameMessages": 4,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 80236
+      },
+      "sameSourceIsolated": {
+        "longFrameMessages": 7,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 76016,
+        "lane": "browser-cloud"
+      }
+    },
+    "BrowserDeviceTest#metadataRestoresAfterActivityRecreationWithSameProfileAndTabSettings": {
+      "previousCanonical": {
+        "longFrameMessages": 2,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 6573
+      },
+      "failedCanonical": {
+        "longFrameMessages": 3,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 10426
+      },
+      "sameSourceIsolated": {
+        "longFrameMessages": 3,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 8355,
+        "lane": "browser-cloud"
+      }
+    },
+    "BrowserDeviceTest#splitVisibilityAndOrientationKeepTheSameDocuments": {
+      "previousCanonical": {
+        "longFrameMessages": 2,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 25753
+      },
+      "failedCanonical": {
+        "longFrameMessages": 9,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 45416
+      },
+      "sameSourceIsolated": {
+        "longFrameMessages": 5,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 39698,
+        "lane": "browser-cloud"
+      }
+    },
+    "BrowserDeviceTest#closingTabsReleasesEngineOwnershipWithoutDestroyingTheRemainingTab": {
+      "previousCanonical": {
+        "longFrameMessages": 2,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 9048
+      },
+      "failedCanonical": {
+        "longFrameMessages": 5,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 13542
+      },
+      "sameSourceIsolated": {
+        "longFrameMessages": 1,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 10409,
+        "lane": "browser-cloud"
+      }
+    },
+    "BrowserDeviceTest#canceledFilePickerReturnsNullAfterDurableCheckpointWithoutReloadingThePage": {
+      "previousCanonical": {
+        "longFrameMessages": 2,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 9443
+      },
+      "failedCanonical": {
+        "longFrameMessages": 4,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 14767
+      },
+      "sameSourceIsolated": {
+        "longFrameMessages": 2,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 10576,
+        "lane": "browser-cloud"
+      }
+    },
+    "BrowserDeviceTest#clearingOneProfilePreservesAnotherProfilesStorageAndDocument": {
+      "previousCanonical": {
+        "longFrameMessages": 2,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 7969
+      },
+      "failedCanonical": {
+        "longFrameMessages": 3,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 17458
+      },
+      "sameSourceIsolated": {
+        "longFrameMessages": 1,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 13134,
+        "lane": "browser-cloud"
+      }
+    },
+    "BrowserDeviceTest#rendererTerminationIsReportedAndRecoveryRequiresExplicitAction": {
+      "previousCanonical": {
+        "longFrameMessages": 2,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 5014
+      },
+      "failedCanonical": {
+        "longFrameMessages": 3,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 8568
+      },
+      "sameSourceIsolated": {
+        "longFrameMessages": 5,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 7238,
+        "lane": "browser-cloud"
+      }
+    },
+    "CloudPlayerDeviceTest#packagedReceiverKeepsDocumentAcrossResize": {
+      "previousCanonical": {
+        "longFrameMessages": 2,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 7971
+      },
+      "failedCanonical": {
+        "longFrameMessages": 3,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 12541
+      },
+      "sameSourceIsolated": {
+        "longFrameMessages": 3,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 15204,
+        "lane": "browser-cloud"
+      }
+    },
+    "GamingControlsDeviceTest#fullscreenPickerRepeatsUntilRememberedAndSurvivesActivityRecreation": {
+      "previousCanonical": {
+        "longFrameMessages": 4,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 47585
+      },
+      "failedCanonical": {
+        "longFrameMessages": 22,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 96261
+      },
+      "sameSourceIsolated": {
+        "longFrameMessages": 5,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 41603,
+        "lane": "controls"
+      }
+    },
+    "GamingControlsDeviceTest#popupReturnControlAndExternalSignInExplanationPreserveTheOpener": {
+      "previousCanonical": {
+        "longFrameMessages": 2,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 14831
+      },
+      "failedCanonical": {
+        "longFrameMessages": 5,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 20724
+      },
+      "sameSourceIsolated": {
+        "longFrameMessages": 0,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 13703,
+        "lane": "controls"
+      }
+    },
+    "GamingControlsDeviceTest#resourceWarningCancellationAndAcceptanceUseTheVisibleControls": {
+      "previousCanonical": {
+        "longFrameMessages": 3,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 18203
+      },
+      "failedCanonical": {
+        "longFrameMessages": 13,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 36795
+      },
+      "sameSourceIsolated": {
+        "longFrameMessages": 2,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 19386,
+        "lane": "controls"
+      }
+    },
+    "IndependentSessionDeviceTest#userGesturePopupSharesItsOpenerProfileAndKeepsTheRetainedLocation": {
+      "previousCanonical": {
+        "longFrameMessages": 1,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 16206
+      },
+      "failedCanonical": {
+        "longFrameMessages": 3,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 22242
+      },
+      "sameSourceIsolated": {
+        "longFrameMessages": 3,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 27408,
+        "lane": "isolation"
+      }
+    },
+    "IndependentSessionDeviceTest#independentGameDocumentsSurviveCriticalPolicyAndOrdinaryReloadKeepsItsProfile": {
+      "previousCanonical": {
+        "longFrameMessages": 2,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 11700
+      },
+      "failedCanonical": {
+        "longFrameMessages": 3,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 18206
+      },
+      "sameSourceIsolated": {
+        "longFrameMessages": 2,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 17463,
+        "lane": "isolation"
+      }
+    },
+    "IndependentSessionDeviceTest#syntheticServerLoginAndLogoutRespectIndependentAndExplicitSharedSessions": {
+      "previousCanonical": {
+        "longFrameMessages": 0,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 14059
+      },
+      "failedCanonical": {
+        "longFrameMessages": 2,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 18051
+      },
+      "sameSourceIsolated": {
+        "longFrameMessages": 2,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 18515,
+        "lane": "isolation"
+      }
+    },
+    "IndependentSessionDeviceTest#matchedTwoFourEightMatricesRetainAllStoresWorkersAndDocuments": {
+      "previousCanonical": {
+        "longFrameMessages": 2,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 91176
+      },
+      "failedCanonical": {
+        "longFrameMessages": 3,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 133335
+      },
+      "sameSourceIsolated": {
+        "longFrameMessages": 3,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 91622,
+        "lane": "isolation"
+      }
+    },
+    "IndependentSessionDeviceTest#renameDuplicateCloseAndReopenPreserveTheExactRetainedProfile": {
+      "previousCanonical": {
+        "longFrameMessages": 1,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 9448
+      },
+      "failedCanonical": {
+        "longFrameMessages": 3,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 18732
+      },
+      "sameSourceIsolated": {
+        "longFrameMessages": 0,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 8441,
+        "lane": "isolation"
+      }
+    },
+    "LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations": {
+      "previousCanonical": {
+        "longFrameMessages": 11,
+        "swipeToNextDumpMs": [
+          20284,
+          19776,
+          19807,
+          19172,
+          20062
+        ],
+        "elapsedMs": 155802
+      },
+      "failedCanonical": {
+        "longFrameMessages": 189,
+        "swipeToNextDumpMs": [
+          30177,
+          29766,
+          30772,
+          29077,
+          29575
+        ],
+        "elapsedMs": 258052
+      },
+      "sameSourceIsolated": {
+        "longFrameMessages": 18,
+        "swipeToNextDumpMs": [
+          20375,
+          19475,
+          20193,
+          16123,
+          16037
+        ],
+        "elapsedMs": 162399,
+        "lane": "localization"
+      }
+    },
+    "NetworkDeviceTest#nativeDiagnosticsCompletesRealConnectAndTlsWithoutFetchingContent": {
+      "previousCanonical": {
+        "longFrameMessages": 2,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 6783
+      },
+      "failedCanonical": {
+        "longFrameMessages": 4,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 10051
+      },
+      "sameSourceIsolated": {
+        "longFrameMessages": 3,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 16136,
+        "lane": "network-profiles"
+      }
+    },
+    "NetworkDeviceTest#closingUpdaterCancelsItsStalledConnectionAndPreventsFutureRequests": {
+      "previousCanonical": {
+        "longFrameMessages": 1,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 5297
+      },
+      "failedCanonical": {
+        "longFrameMessages": 2,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 9808
+      },
+      "sameSourceIsolated": {
+        "longFrameMessages": 4,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 10638,
+        "lane": "network-profiles"
+      }
+    },
+    "NetworkDeviceTest#nativeDiagnosticRejectsUntrustedTls": {
+      "previousCanonical": {
+        "longFrameMessages": 2,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 6882
+      },
+      "failedCanonical": {
+        "longFrameMessages": 4,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 10752
+      },
+      "sameSourceIsolated": {
+        "longFrameMessages": 5,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 9182,
+        "lane": "network-profiles"
+      }
+    },
+    "NetworkDeviceTest#unavailableSavedModeBlocksInitialWebViewsUntilExplicitSystemSelection": {
+      "previousCanonical": {
+        "longFrameMessages": 5,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 11575
+      },
+      "failedCanonical": {
+        "longFrameMessages": 11,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 18521
+      },
+      "sameSourceIsolated": {
+        "longFrameMessages": 6,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 15330,
+        "lane": "network-profiles"
+      }
+    },
+    "NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges": {
+      "previousCanonical": {
+        "longFrameMessages": 2,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 7810
+      },
+      "failedCanonical": {
+        "longFrameMessages": 3,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 13218
+      },
+      "sameSourceIsolated": {
+        "longFrameMessages": 3,
+        "swipeToNextDumpMs": [],
+        "elapsedMs": 11631,
+        "lane": "network-profiles"
+      }
+    }
+  }
+}
