@@ -1,0 +1,32 @@
+{
+  "status": "root_independent_guard_review_and_native_controls_passed",
+  "createdUTC": "2026-12-14T21:32:20.343398+00:00",
+  "sources": {
+    "web/tests/transport-benchmark.mjs": "1b3ef36d3696a491151022a25eb72d91ba31d65f5c6b6cf19de77882681ba4b0",
+    "docs/TRANSPORT_BENCHMARK.md": "b240bab87f2569154a5437602aaebf83865a8a3e52c14e0402e89d31d189ad07",
+    "web/tests/support/loopback-pacer.mjs": "b32a71f0544e129944b66eb0fe071df2bde8c64191bab65a8c798d46bba61cbf"
+  },
+  "sourceBaseline": "2e888eaf790e4cf5f1718e22f1abe3fd8860897d",
+  "reviewedMilestone": "5e3bb8d32299010ee9d991a5df3a439f48eda54f",
+  "changes": "Only passive warmup diagnostic serialization/document descriptions and a stricter requested-Document readiness prerequisite before receiver globals. Product receiver and pacer are unchanged.",
+  "canonicalObserverAndPixelBaselineUnchanged": true,
+  "warmupDeadlineMs": 15000,
+  "originalDiagnosticReportSHA256": "657cccd6f1966fa7c2b5ffd8c9e9323993954c89222c85d3dd5ec501109931b3",
+  "rawFilesIndependentlyRechecked": 44,
+  "phaseCounterSnapshots": 12,
+  "focusedActualReceiverObservations": 3,
+  "completeAcks": 24,
+  "paintedUpdates": 56,
+  "rootActualNativeControls": {
+    "cases": 4,
+    "status": "passed",
+    "browser": {
+      "version": "151.0.7922.34",
+      "sandbox": true
+    },
+    "rawSHA256": "f633bb0a03fbd21b8f8fa6cdecdf104ebf4c3d19ebee2f5e425416fdfedc057a",
+    "outputIsolation": "Copied nativecontrol script changes only output filename. Repeatverifier redirects only derived output filename; acceptance, source and arithmetic predicates unchanged."
+  },
+  "original45CaseMatrixPreserved": true,
+  "approvalScope": "Harness source only. Three single observations do not establish elimination of all intermittent lifecycle failures or a Chromium defect. Deliberate negative controls prove rejection sensitivity, not rate performance."
+}

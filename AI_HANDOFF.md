@@ -1,5 +1,30 @@
 # Wut Browser · สถานะการรับช่วงงานอัตโนมัติ
 
+## เก็บหลักฐาน warmup Document และตรวจ guard แยกสาขา · 15 December 2026 04:35 Asia/Bangkok
+
+**ยังไม่ Merge หรือ Release จาก checkpoint นี้** งานอยู่บน `work/transport-warmup-diagnostics-20261215` ซึ่งต่อจาก benchmark `2e888eaf790e4cf5f1718e22f1abe3fd8860897d` ไม่ใช่ head ของ PR #31 ข้อมูล candidate ล่าสุดที่ Root ส่งให้คือ `bc3960a2084a55c8ece19bce98538d1b87dd790c` / tested merge `5d59d7d09358bd045e29fcc65f8afcc21edab477` / tree `cabb257a0b6f954508b7eedae4782f38c24413ca` ห้ามเอาสาขาทดสอบนี้มาแทน source ของ candidate
+
+### เสร็จแล้วและหลักฐานจริง
+
+- Matrix เดิมจบครบ 45 กรณีด้วย exit 1: **42 measured + 3 setup-failed** ไม่ได้ถูกทดสอบซ้ำหรือแทนผลใน checkpoint นี้ ฉบับเต็มอยู่ใน [matrix checkpoint 3489549](https://github.com/thanawutmalirum29-creator/Wut-Browser/tree/348954961da6e7ebfd9f5771e5e22d8a49908b6f/docs/evidence/transport-matrix-20261215) ชุดใหม่นี้ยังเก็บ report เดิมและสาม failed cases แบบ byte-identical ด้วย
+- Commit `5e3bb8d32299010ee9d991a5df3a439f48eda54f` บันทึก baseline จริงก่อน assertion เดิม รอบ diagnostic ใหม่ 8 kbps / 2 จอ ล้มก่อน pacing และพบ observer ชี้ Document เก่า ขณะที่ canvas ปัจจุบันมี `data-frame=1` รอบถัดไปเก็บเพิ่มจนระบุได้ว่า observer อยู่กับ `about:blank` ส่วน `/unified.html` ปัจจุบันโหลดและวาดภาพแล้ว ไม่ย้อนสรุปสาเหตุของสาม failure เก่าที่ไม่ได้บันทึก conjunct
+- Commit `767666b5dea16bb11cebc8fc41001024f4c24ff4` เพิ่มเงื่อนไขให้ warmup readiness ตรวจ URL และการ parse ของ Document ที่ร้องขอก่อนอ่าน receiver globals พร้อม metadata แบบอ่านอย่างเดียว คง MutationObserver, pixel oracle, baseline assertion และ timeout 15 วินาทีเดิมทุกประการ ไม่มีการ rebind observer หรือสร้าง paint ปลอม
+- Source driver `1b3ef36d…681ba4b0` / docs `b240bab8…189ad07` / pacer เดิม `b32a71f0…61cbf` ตรึงตลอดการตรวจจริง 8/2, 32/6, 512/4 อย่างละหนึ่งรอบ 30 วินาที: ทั้งสามเป็น measured / exit 0 รวม 56 painted updates และ 24 complete valid ACK bodies; 16 source hashes ต่อรอบไม่เปลี่ยน ไม่มีข้ออ้างว่าแก้ความไม่แน่นอนทั้งหมดหรือเป็น Chromium defect
+- Native controls 4 กรณีพิสูจน์ว่า initial blank ที่จงใจใส่ readiness ปลอมยังถูกปฏิเสธ, Document ปกติพร้อม pixels จริงผ่าน, stale Document แม้ pixels ถูกต้องยังถูกปฏิเสธ และ missing observer ยังถูกปฏิเสธ Root อ่าน diff และตรวจ 44 ไฟล์ / 12 counter phases ซ้ำ พร้อมรัน native controls อิสระจริง 4/4 โดยเปิด sandbox
+- เก็บ diagnostic failures, native probes ที่ไม่ reproduce, scratch control แรกที่ตั้งสมมติฐาน positive ผิด และ intermediate control ไว้ครบใน [หลักฐานและข้อจำกัด](docs/evidence/transport-warmup-diagnostics-20261215/README.md) Archive มี 52 members ตรวจ CRC / SHA / byte equality แล้ว ไม่รวม browser binaries หรือ credentials
+- Web 8 groups + Runtime 4 groups ของ candidate bc ผ่าน unchanged planner/reuse validators จาก original artifacts จริงและ Root ตรวจซ้ำแล้ว ส่วนการตรวจภาพ Android ชุด bc ของเอเจนต์นี้เสร็จ popup 5 คู่ และ profile localization 8 คู่ PNG/XML พร้อม original ZIP/source binding อยู่ใน scratch receipts ของ run `49393004573`; ไม่ใช่การทดสอบอุปกรณ์ใหม่และไม่อนุมานจากภาพ source เก่า
+
+### งานกำลังทำ / ทีมจริง
+
+- Root: ตรวจ qualification ของ candidate, รวมหลักฐานและ publish checkpoint ผ่าน owner API, ดู merge/release gates เดิม และเอกสาร Cloud input lease
+- `web_streaming`: warmup guard และหลักฐานเสร็จ ตรึง source แล้ว; งานต่อไปตรวจ Cloud input-lifetime patch ของ Host แบบอิสระเมื่อผู้เขียนตรึงไฟล์
+- `host_security_qa`: พัฒนา legacy Cloud input lease บน `work/legacy-input-lease-20261215` จาก bc แยกจากสาขานี้ ผู้เขียนดู `cloud/{host,snapshot,server}.mjs`, shared `player.js` / `remote.js` และ tests ที่เกี่ยวข้อง
+- `android_recovery`: ดู original Android device / upgrade / canonical evidence ของ candidate ตามงาน Root ทีมมี Root + 3 subagents จริงตามข้อจำกัดแพลตฟอร์ม ไม่ได้อ้างว่ามี 12 agents พร้อมกัน
+
+### ข้อจำกัดและขั้นต่อไป
+
+Root ต้อง publish source/evidence/handoff ชุดนี้แยกจาก candidate แล้วคง matrix เดิมไว้ ใช้ guard เพื่อการวัดในอนาคตโดยไม่แก้ผลย้อนหลัง ทดสอบ lease ต่อโดยรักษา sequence deduplication, native release ordering และการเจรจา capability; ยังไม่อ้างผลก่อนผู้เขียนและผู้ตรวจอิสระตรวจจริง การวัด carrier/WAN, TLS byte shaping, packet loss, physical Android/iPad, production Host capture cost และ repeated-trial statistics ยังไม่ได้ทำในงานนี้ Source หลักและ release ต้องผ่าน exact-source gates เดิมครบก่อนตัดสินใจ ไม่มี signed release ใหม่จาก checkpoint นี้
+
 ## ตรวจ benchmark จริงและพบ retirement recovery blocker · 15 December 2026 03:44 Asia/Bangkok
 
 **ยังไม่ Merge/Release** Candidate PR#31 ยัง e7a59af / tested merge345e868 / tree85303a ตามรายละเอียดใน [qualification milestone](docs/evidence/qualification-e7a59af/README.md) งานนี้อยู่ `work/transport-byte-benchmark-20261215` แยกจาก candidate

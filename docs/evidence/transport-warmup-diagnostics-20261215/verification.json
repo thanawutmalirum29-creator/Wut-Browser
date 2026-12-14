@@ -1,0 +1,422 @@
+{
+  "schema": 1,
+  "status": "bounded-source-and-raw-evidence-checks-passed",
+  "sources": {
+    "web/tests/transport-benchmark.mjs": "1b3ef36d3696a491151022a25eb72d91ba31d65f5c6b6cf19de77882681ba4b0",
+    "docs/TRANSPORT_BENCHMARK.md": "b240bab87f2569154a5437602aaebf83865a8a3e52c14e0402e89d31d189ad07",
+    "web/tests/support/loopback-pacer.mjs": "b32a71f0544e129944b66eb0fe071df2bde8c64191bab65a8c798d46bba61cbf"
+  },
+  "originalObserverSha256": "299d83764895450e912590ece8c703dfee1a205234bc8edc48f19929830de90e",
+  "originalBaselineExpressionSha256": "8d573b41f14306b25af8fc867d8b52bc9da0195d753a8035af2a84bca4c8153d",
+  "originalObserverAndBaselineUnchanged": true,
+  "warmupDeadlineMs": 15000,
+  "originalDiagnosticFailures": [
+    {
+      "folder": "warmup-diagnostic-observation",
+      "status": "setup-failed",
+      "windowStarted": false,
+      "sourceSha256": "0d97fc6f3a44fe0b11f8f4b894f984e23098f177b54e1d82bd0c8a3853d7bde6",
+      "baselineChecks": [
+        {
+          "pane": 0,
+          "sameDocument": false,
+          "hasObservedPaint": false,
+          "allScenesIdentified": true,
+          "unidentifiedPaintIndices": [],
+          "observerFaultCount": 0
+        },
+        {
+          "pane": 1,
+          "sameDocument": true,
+          "hasObservedPaint": true,
+          "allScenesIdentified": true,
+          "unidentifiedPaintIndices": [],
+          "observerFaultCount": 0
+        }
+      ],
+      "documents": [
+        null,
+        null
+      ]
+    },
+    {
+      "folder": "warmup-document-observation",
+      "status": "setup-failed",
+      "windowStarted": false,
+      "sourceSha256": "7a51df49cbb6bfd30e3f75654f391908626a1861c6d8d135bd4f66f7e6b6ab4c",
+      "baselineChecks": [
+        {
+          "pane": 0,
+          "sameDocument": false,
+          "hasObservedPaint": false,
+          "allScenesIdentified": true,
+          "unidentifiedPaintIndices": [],
+          "observerFaultCount": 0
+        },
+        {
+          "pane": 1,
+          "sameDocument": true,
+          "hasObservedPaint": true,
+          "allScenesIdentified": true,
+          "unidentifiedPaintIndices": [],
+          "observerFaultCount": 0
+        }
+      ],
+      "documents": [
+        {
+          "observed": {
+            "protocol": "about:",
+            "path": "blank",
+            "readyState": "complete",
+            "hasSnapshot": false,
+            "hasCurrentWindow": false
+          },
+          "current": {
+            "protocol": "http:",
+            "path": "/unified.html",
+            "readyState": "complete",
+            "hasSnapshot": true,
+            "hasCurrentWindow": true
+          }
+        },
+        {
+          "observed": {
+            "protocol": "http:",
+            "path": "/unified.html",
+            "readyState": "complete",
+            "hasSnapshot": true,
+            "hasCurrentWindow": true
+          },
+          "current": {
+            "protocol": "http:",
+            "path": "/unified.html",
+            "readyState": "complete",
+            "hasSnapshot": true,
+            "hasCurrentWindow": true
+          }
+        }
+      ]
+    }
+  ],
+  "focusedActualReceiverObservations": [
+    {
+      "folder": "warmup-document-guard-observation",
+      "aggregateTcpKbps": 8,
+      "screens": 2,
+      "status": "measured",
+      "exitCode": 0,
+      "started": "2026-12-14T21:26:38.567041+00:00",
+      "finished": "2026-12-14T21:27:13.722467+00:00",
+      "sourceInputCount": 16,
+      "actualWindowMs": 30000.498779296875,
+      "perPane": [
+        {
+          "pane": 0,
+          "sameDocument": true,
+          "paintedFrames": 3,
+          "validCompleteAckBodies": 2
+        },
+        {
+          "pane": 1,
+          "sameDocument": true,
+          "paintedFrames": 2,
+          "validCompleteAckBodies": 2
+        }
+      ]
+    },
+    {
+      "folder": "warmup-document-guard-32x6",
+      "aggregateTcpKbps": 32,
+      "screens": 6,
+      "status": "measured",
+      "exitCode": 0,
+      "started": "2026-12-14T21:28:35.529627+00:00",
+      "finished": "2026-12-14T21:29:12.100290+00:00",
+      "sourceInputCount": 16,
+      "actualWindowMs": 30000.9951171875,
+      "perPane": [
+        {
+          "pane": 0,
+          "sameDocument": true,
+          "paintedFrames": 5,
+          "validCompleteAckBodies": 2
+        },
+        {
+          "pane": 1,
+          "sameDocument": true,
+          "paintedFrames": 5,
+          "validCompleteAckBodies": 2
+        },
+        {
+          "pane": 2,
+          "sameDocument": true,
+          "paintedFrames": 4,
+          "validCompleteAckBodies": 2
+        },
+        {
+          "pane": 3,
+          "sameDocument": true,
+          "paintedFrames": 5,
+          "validCompleteAckBodies": 2
+        },
+        {
+          "pane": 4,
+          "sameDocument": true,
+          "paintedFrames": 4,
+          "validCompleteAckBodies": 2
+        },
+        {
+          "pane": 5,
+          "sameDocument": true,
+          "paintedFrames": 4,
+          "validCompleteAckBodies": 2
+        }
+      ]
+    },
+    {
+      "folder": "warmup-document-guard-512x4",
+      "aggregateTcpKbps": 512,
+      "screens": 4,
+      "status": "measured",
+      "exitCode": 0,
+      "started": "2026-12-14T21:29:12.100934+00:00",
+      "finished": "2026-12-14T21:29:45.245496+00:00",
+      "sourceInputCount": 16,
+      "actualWindowMs": 30002.516357421875,
+      "perPane": [
+        {
+          "pane": 0,
+          "sameDocument": true,
+          "paintedFrames": 6,
+          "validCompleteAckBodies": 2
+        },
+        {
+          "pane": 1,
+          "sameDocument": true,
+          "paintedFrames": 6,
+          "validCompleteAckBodies": 2
+        },
+        {
+          "pane": 2,
+          "sameDocument": true,
+          "paintedFrames": 6,
+          "validCompleteAckBodies": 2
+        },
+        {
+          "pane": 3,
+          "sameDocument": true,
+          "paintedFrames": 6,
+          "validCompleteAckBodies": 2
+        }
+      ]
+    }
+  ],
+  "counterPhasesVerified": 12,
+  "nativeOracleControls": [
+    {
+      "name": "initial blank with deliberately misleading ready globals is rejected",
+      "status": "passed"
+    },
+    {
+      "name": "untouched actual current Document with original native observer and pixels is accepted",
+      "status": "passed"
+    },
+    {
+      "name": "deliberately stale observer Document cannot be hidden by a current painted canvas",
+      "status": "passed"
+    },
+    {
+      "name": "deliberately missing observer is still a setup rejection",
+      "status": "passed"
+    }
+  ],
+  "preservedFailedControl": "The first negative script incorrectly expected a deliberately touched initial-blank context to regain a healthy observer. Its source, failure JSON and log are retained. The final controls isolate the healthy context and the stale-Document conjunct without changing the benchmark oracle.",
+  "original45CaseMatrixUntouched": true,
+  "scopeLimits": [
+    "The two new diagnostic failures identify their own stale initial Document; the three original matrix failures lacked baseline details and retain unknown failed conjuncts.",
+    "The Document-first prerequisite structurally avoids the warmup predicate reading globals before the requested iframe document is parsed. These three single observations do not prove all intermittent lifecycle failures eliminated or establish a Chromium defect.",
+    "The native oracle controls intentionally alter fixture globals/markers. They prove rejection sensitivity, not production performance or a naturally occurring failure rate.",
+    "The minimal native lifecycle and early-global probes were non-reproductions and are retained as such.",
+    "Warmup failure timestamps precede browser-to-driver clock calibration and cannot establish millisecond cross-clock causality.",
+    "The focused observations retain plain owned-loopback, preencoded JPEG, offered five-second scene, shared bidirectional payload, fixed-window/drain/abort, and local-host-contention limits. They do not replace or improve original matrix outcomes.",
+    "One bounded native oracle control process overlapped the latter focused observation; no independent or exclusive-machine performance claim."
+  ],
+  "files": {
+    "warmup-diagnostic-observation/report.json": {
+      "sha256": "767c1f585e9a24be4c47928c2df4be78611fab146d64894013a472254f86271d",
+      "bytes": 7799
+    },
+    "warmup-diagnostic-observation/8kbps-2screens.json": {
+      "sha256": "66c90069cc01d1dfeb4784fa5f4c9523b22326bfd8c21ca4732fa0c082320f11",
+      "bytes": 22367
+    },
+    "warmup-diagnostic-observation/8kbps-2screens.warmup.json": {
+      "sha256": "1a6abac7cb1b4c3b850f862d63192065947a787c57ca116d843e468cc6f597b0",
+      "bytes": 6274
+    },
+    "warmup-diagnostic-observation.log": {
+      "sha256": "a24f11063c4ec030773813a898b26c90ec40a29320e1d1c048f2976f48954df1",
+      "bytes": 790
+    },
+    "warmup-document-observation/report.json": {
+      "sha256": "9a71708dc1ce1933909084220226f0136e400de4e16ca0d1d7c7d1eb7ff4be83",
+      "bytes": 7778
+    },
+    "warmup-document-observation/8kbps-2screens.json": {
+      "sha256": "fc4ebc76097183759a8296b746c3bf75404f474759bcc8b43fb8764d0cb2abf2",
+      "bytes": 23255
+    },
+    "warmup-document-observation/8kbps-2screens.warmup.json": {
+      "sha256": "13ab860a7526d7d029339a10bcf07332bc547b8c857f1d06eaa3a6980c6333af",
+      "bytes": 7117
+    },
+    "warmup-document-observation.log": {
+      "sha256": "ebd7f6d9d063c5dc4db9775cd75a30442183796fb4fd355945e3e5a1e3444321",
+      "bytes": 790
+    },
+    "warmup-document-guard-observation/report.json": {
+      "sha256": "91bfc6b919391ae0d856bbdea0e4b909192894c39393597db80c3620413f8142",
+      "bytes": 7280
+    },
+    "warmup-document-guard-observation/8kbps-2screens.json": {
+      "sha256": "af28e65353d13bf086048dace54f2ebc9d4b99abfb97c4c5713e45a663727162",
+      "bytes": 73778
+    },
+    "warmup-document-guard-observation/8kbps-2screens.warmup.json": {
+      "sha256": "016572532e2ff7fb6e1ada55ff567c78f2deddb0bbdd6060090b199af9746618",
+      "bytes": 8243
+    },
+    "warmup-document-guard-observation.log": {
+      "sha256": "45ebcc4748b7ee2cec7aef4b85642c912bdf439138c64f26677f31b20598a91f",
+      "bytes": 279
+    },
+    "warmup-document-guard-execution.json": {
+      "sha256": "dd4df3e1da58e8442d131bf5cfd4bede836a0fd707a288b490e3c30f261c86e9",
+      "bytes": 1242
+    },
+    "warmup-document-guard-32x6/report.json": {
+      "sha256": "0455d4715072b6ef402b67b9de756f78619b9197156f1e388c2baf0d0e3c9245",
+      "bytes": 7276
+    },
+    "warmup-document-guard-32x6/32kbps-6screens.json": {
+      "sha256": "3e828f033e1ce35c0d1580ff3a0cc34a02c41c1e4b0e9a6be2f17e6aa31543e7",
+      "bytes": 227220
+    },
+    "warmup-document-guard-32x6/32kbps-6screens.warmup.json": {
+      "sha256": "c9c0172b9224e4a837541e4fb508fb602dc1065643355b9e1db2ee3f46dcfff6",
+      "bytes": 16334
+    },
+    "warmup-document-guard-32x6.log": {
+      "sha256": "bcf2bcb0ced16146416e70819777e0d5b6a217a38cf8db02fa0a31c0f4c80902",
+      "bytes": 281
+    },
+    "warmup-document-guard-32x6-execution.json": {
+      "sha256": "16274833a7c1a0db23d40e76c57db8cf133fd71073e50e21f0ead930e078b5be",
+      "bytes": 1236
+    },
+    "warmup-document-guard-512x4/report.json": {
+      "sha256": "4426f08125c42d1b87a8b9fe990557c9b1a08c2d98821eec7cb7c2ed9dc45334",
+      "bytes": 7277
+    },
+    "warmup-document-guard-512x4/512kbps-4screens.json": {
+      "sha256": "3cfbddcaff356ba9daa2532af7a53685f0ec3358589ffbe2bbc7361a239129ba",
+      "bytes": 349201
+    },
+    "warmup-document-guard-512x4/512kbps-4screens.warmup.json": {
+      "sha256": "c7a24dcee84da0581e467f540fbc9035f5767d0cba0f3ed1a5b4333d531952f2",
+      "bytes": 12286
+    },
+    "warmup-document-guard-512x4.log": {
+      "sha256": "8cbd06c761ad378fca55470eaefc52680da80cfa8a65000ac9fb8cbeaf66cbad",
+      "bytes": 283
+    },
+    "warmup-document-guard-512x4-execution.json": {
+      "sha256": "4ffea03d850749441c544a24cfda7a2d95d263b1800f496d9d1fddecb4eb76ec",
+      "bytes": 1238
+    },
+    "warmup-document-negative.mjs": {
+      "sha256": "64d846ac23e924252f76535f43d8747ea19530b85bfd8a55ba5aba64c60c205c",
+      "bytes": 7646
+    },
+    "warmup-document-negative.json": {
+      "sha256": "0e9a99fd53c22289ea3a79c8e1a29394d54bfbd834c45f0e1b9ce94c37a10b47",
+      "bytes": 1821
+    },
+    "warmup-document-negative.log": {
+      "sha256": "cfd236aea981506500e0fdb580f5403241c63309fca76c7169e8e4b077b0199b",
+      "bytes": 440
+    },
+    "warmup-document-negative-controls.mjs": {
+      "sha256": "502060c0c44a98e4e8dae37a3e38d5b28f236885191b10bc2f429ffbf3d373d3",
+      "bytes": 8993
+    },
+    "warmup-document-negative-controls.json": {
+      "sha256": "a101459b9034a740739b22fa57f231c58de98a20d27136f55d8d05a4fceef00e",
+      "bytes": 7162
+    },
+    "warmup-document-negative-controls.log": {
+      "sha256": "bfe76f89aa134af9f168f73cc03fe9de682ff47adcfd1c97caa60ce02ddf5fe8",
+      "bytes": 557
+    },
+    "warmup-document-oracle-controls.mjs": {
+      "sha256": "b53124df10276fb6b197ea42e7575a5f78b4e240134b56e95f0d59b19cacda64",
+      "bytes": 9240
+    },
+    "warmup-document-oracle-controls.json": {
+      "sha256": "5af6868a7d040898cf83fffd67cc177d357f2727cf190d132c83da53113351e7",
+      "bytes": 7185
+    },
+    "warmup-document-oracle-controls.log": {
+      "sha256": "d99d142bc4330e43505a12eb101b3b2f5457cb029846c708429031b8785562b5",
+      "bytes": 557
+    },
+    "native-observer-lifecycle.mjs": {
+      "sha256": "437d61efc4e326d141aba7c93715ae8e2b9518df2c692af76909f0c05f24fb2d",
+      "bytes": 5609
+    },
+    "native-observer-lifecycle.json": {
+      "sha256": "79d68aea4bfce8f785bde3f0922425e6df6846fd91540955dcc3daaf8f5c0495",
+      "bytes": 39585
+    },
+    "native-observer-lifecycle.log": {
+      "sha256": "4bc546b6d0b913fd0a7a03da8c9c88e95dce4dff9565b61064f24518ec4d7860",
+      "bytes": 3679
+    },
+    "native-observer-window-read.mjs": {
+      "sha256": "db4625cc75af6e06385ec5446b6af6057019a9997c98e5ec886847c81e9eef77",
+      "bytes": 5712
+    },
+    "native-observer-window-read.json": {
+      "sha256": "bb089b84913e498ac93d525e5b9108dcb5f44106a0f5b438bb7b0c6e40c62eba",
+      "bytes": 39778
+    },
+    "native-observer-window-read.log": {
+      "sha256": "4bc546b6d0b913fd0a7a03da8c9c88e95dce4dff9565b61064f24518ec4d7860",
+      "bytes": 3679
+    },
+    "warmup-document-source-before.mjs": {
+      "sha256": "7a51df49cbb6bfd30e3f75654f391908626a1861c6d8d135bd4f66f7e6b6ab4c",
+      "bytes": 34804
+    },
+    "receiver-matrix-final/report.json": {
+      "sha256": "8a41da5bdc8577328c8e14b7b61a92362893167eb429f675da3dcfb01a1c0f46",
+      "bytes": 25883
+    },
+    "receiver-matrix-final/8kbps-2screens.json": {
+      "sha256": "f43d77b40619f7f1cda87a72d532c2d65aff5888a72def8801affc0dc5a11a71",
+      "bytes": 15585
+    },
+    "receiver-matrix-final/32kbps-6screens.json": {
+      "sha256": "f6847a78a11e5bf4286559fb470fc5ff881dc8c8e424835fb5ca311d08ec33cb",
+      "bytes": 32411
+    },
+    "receiver-matrix-final/512kbps-4screens.json": {
+      "sha256": "a51f26b60ed583c797debd7f1d7893b03c00a406bb8a55a3273406641a8cd45e",
+      "bytes": 23988
+    },
+    "verify_warmup_document_guard.py": {
+      "sha256": "dd3848a7c17c5b76c533dec2ff1f6f1ad368d770f168a5f224330db7d4d37a28",
+      "bytes": 9912
+    }
+  }
+}
