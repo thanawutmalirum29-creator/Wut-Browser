@@ -1,11 +1,11 @@
 # การเผยแพร่ Wut Browser และการรันต่อเมื่อบางขั้นตอนไม่ผ่าน
 
-Android 0.2.0 (11) และ Web 0.3.5 ใช้ APK ที่เผยแพร่จริง 0.1.9 (10) เป็นฐานทดสอบการติดตั้งทับ
+Android 0.2.1 (12) และ Web 0.3.6 ใช้ APK ที่เผยแพร่จริง 0.2.0 (11) เป็นฐานทดสอบการติดตั้งทับ
 
 | ช่องทาง | หัวข้อ PR สำหรับทดสอบ | ทดสอบต่อเนื่องที่ 8 สตรีม | ผลลัพธ์ |
 | --- | --- | --- | --- |
-| Preview | `[qualify-preview-v0.2.0] …` | 30, 60 นาที | APK ทดลองและ Web Preview ใช้แท็ก v0.2.0-preview ไม่ตั้ง Latest |
-| Stable | `[qualify-cloud-v0.2.0] …` | 30, 60, 120 นาที | ตรวจ Release Gate และการติดตั้งทับก่อนเผยแพร่ v0.2.0 และเว็บไซต์จริง |
+| Preview | `[qualify-preview-v0.2.1] …` | 30, 60 นาที | APK ทดลองและ Web Preview ใช้แท็ก v0.2.1-preview ไม่ตั้ง Latest |
+| Stable | `[qualify-cloud-v0.2.1] …` | 30, 60, 120 นาที | ตรวจ Release Gate และการติดตั้งทับก่อนเผยแพร่ v0.2.1 และเว็บไซต์จริง |
 
 รันแต่ละช่วงเวลาต่อเนื่องแยกกันและขนานกันได้เมื่อทรัพยากรพร้อม ห้ามรวมหลายรอบสั้นแทนรอบยาว เมื่อ PR ผ่าน Preview และ merge ไป Stable ด้วยต้นไม้ไฟล์เดียวกัน ระบบตรวจหลักฐานเดิมและรันเพิ่มเฉพาะ 120 นาทีเมื่อเงื่อนไขครบ ความแตกต่างในซอร์สหรือสภาพแวดล้อมที่ตรวจสอบไม่ได้ต้องรันใหม่ ห้ามแก้รายงานเก่า หลังยืนยันไฟล์ Stable ที่เผยแพร่แล้วจึงอัปเดต `web/production-web.json` เพื่อให้ Pages ใช้ ZIP ที่ตรวจ SHA-256 แล้ว ตรวจเว็บไซต์จริงกับ manifest อีกครั้ง
 
@@ -13,7 +13,7 @@ Android 0.2.0 (11) และ Web 0.3.5 ใช้ APK ที่เผยแพร
 
 1. ตรวจ [PR #18](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/18), [#20](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/20) และ [#21](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/21) เมื่อต้องวิเคราะห์ปัญหาแป้นพิมพ์ทับปุ่มเขียนข้อมูล, Windows ปิด process ไม่ครบ หรือการอ่าน marker เร็วเกินไป
 2. ใช้ [CI และการนำหลักฐานกลับมาใช้](CI_REUSE.md) บนสาขางานก่อน Merge ตรวจ suite เดิม การทดสอบ Windows/Linux และ Web รวมถึง Cloud Play ตามช่องทางด้านบน ตรวจซ้ำบน main ตามกฎ reuse ของโครงการ
-3. เมื่อเจ้าของอนุญาตจึงใช้หัว commit บน main ที่เริ่มด้วย `[publish-stable-v0.2.0] ` หรือ `[publish-preview-v0.2.0] ` ตามช่องทาง ห้ามใส่ marker เพื่อทดลอง workflow เมื่อ Android CI บน main สำเร็จ workflow จะเริ่มเฉพาะ commit ที่ตรงกันและได้รับการระบุให้เผยแพร่
+3. เมื่อเจ้าของอนุญาตจึงใช้หัว commit บน main ที่เริ่มด้วย `[publish-stable-v0.2.1] ` หรือ `[publish-preview-v0.2.1] ` ตามช่องทาง ห้ามใส่ marker เพื่อทดลอง workflow เมื่อ Android CI บน main สำเร็จ workflow จะเริ่มเฉพาะ commit ที่ตรงกันและได้รับการระบุให้เผยแพร่
 4. กรณีเริ่มเอง ใช้ [Signed Wut Browser release](../.github/workflows/release.yml) บน main เลือก tag ที่ตรวจแล้ว ส่ง ID ของ CI เต็มบน SHA นั้น ค่าเริ่มต้นคือ Preview การเลือก Stable ยังต้องมี CI จาก main push ที่ระบุ marker สำหรับ Stable และผ่านเกณฑ์ทั้งหมด ห้ามแนบ key ลง artifact หรือส่ง secrets ผ่าน inputs
 
 ## ขั้นตอนและหลักฐาน
@@ -57,4 +57,4 @@ Android 0.2.0 (11) และ Web 0.3.5 ใช้ APK ที่เผยแพร
 
 เมื่อเลือก Re-run failed jobs ระบบอาจแสดงงานที่สำเร็จจากรอบเดิมด้วยเลขงานและรอบใหม่ กรณีไม่มี artifact ใหม่จะย้อนดูรอบก่อนเฉพาะเมื่อเวลาสิ้นสุดงานอยู่ก่อนเวลาเริ่มลองใหม่ และเวลาเริ่ม เวลาจบ runner และรายการขั้นตอนตรงกันทั้งหมด ไฟล์ต้องผ่านการตรวจรหัสและแฮชของรอบที่สร้างจริง หากมี artifact ของรอบปัจจุบันแต่เสียหายหรือหมดอายุ จะไม่ใช้ไฟล์เก่าแทน
 
-รุ่น [0.2.0](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.2.0) ตรวจสอบย้อนกลับได้จาก [CI](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49207935039) [การลงนามและติดตั้งทับ](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49223204390) และ [การเผยแพร่จากไฟล์ต้นฉบับ](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49225098534) โดยไม่ลงนามซ้ำ
+รุ่น [0.2.1](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.2.1) ตรวจสอบย้อนกลับได้จาก [CI](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49207935039) [การลงนามและติดตั้งทับ](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49223204390) และ [การเผยแพร่จากไฟล์ต้นฉบับ](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49225098534) โดยไม่ลงนามซ้ำ

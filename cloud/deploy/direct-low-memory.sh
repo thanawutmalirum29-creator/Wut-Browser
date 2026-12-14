@@ -7,7 +7,7 @@ docker run --rm -i --cpus 1 --memory 1g --memory-swap 1g --network none \
   --read-only --cap-drop ALL --security-opt no-new-privileges:true \
   --security-opt seccomp=./cloud/deploy/container-seccomp.json \
   --tmpfs /tmp:rw,nosuid,nodev,size=512m,mode=1777 --shm-size 512m \
-  --entrypoint node "${1:-wut-cloud-host:0.2.0}" --input-type=module - <<'JS'
+  --entrypoint node "${1:-wut-cloud-host:0.2.1}" --input-type=module - <<'JS'
 import assert from 'node:assert/strict'
 import { randomBytes } from 'node:crypto'
 import { setTimeout as sleep } from 'node:timers/promises'

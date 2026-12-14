@@ -11,7 +11,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 from merge_evidence import DESKTOP, REPO, check, digest, git, inputs, verify_pr
 
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 WEB_ARCHIVE = "wut-web-0.3.6-static.zip"
 SUFFIXES = {"linux": [".AppImage", ".deb"], "windows": ["-setup.exe", "-portable.exe"]}
 UNIT_FILES = ("desktop/test/*.test.cjs", "desktop/supervisor/test/*.test.cjs",

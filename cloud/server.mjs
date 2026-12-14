@@ -357,7 +357,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const options = config(process.env)
   const { server, shutdown, graceful } = createHost(options)
   server.listen(options.port, options.bind, () => {
-    console.log('Wut Cloud Play 0.2.0 · ' + (options.publicOrigin ?? 'http://127.0.0.1:' + options.port))
+    console.log('Wut Cloud Play 0.2.1 · ' + (options.publicOrigin ?? 'http://127.0.0.1:' + options.port))
   })
   process.once('SIGTERM', graceful)
   process.once('SIGINT', shutdown)

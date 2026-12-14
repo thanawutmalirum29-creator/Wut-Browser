@@ -1,6 +1,12 @@
 # Wut Browser integration handoff · 14 December 2026
 
-## Web-first handoff · 0.3.6 preview
+## 0.2.1 · Android versionCode 12, Desktop, Cloud and Web 0.3.6
+
+Branch `release/connections-021` starts at PR 29 head `39685fd`, including main `f38df59`. The published v0.2.0 APK matched SHA256SUMS, release metadata and the pinned source `fb8f893`. Preserve its certificate and application ID. Track work here and in [release controls](docs/RELEASE_PIPELINE.md). No release is implied by a version bump.
+
+The next checks are loss of the pairing reply on Android and desktop, reconnecting to an existing host without reusing a QR, then full qualification. Use a fresh authorized endpoint for external device checks. Do not change the verified Pages archive before a public Stable release is checked.
+
+## Earlier Web-first handoff · 0.3.6 preview
 
 Start with [the Thai setup guide, screenshots and test boundary](docs/WEB_DIRECT_036.md) and [draft PR 29](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/29). The old VPS was permanently deleted. Its former address belongs to someone else. Never test it or reuse old codes. Do not provision paid infrastructure. Leave the production archive, APK identity, desktop releases and WutOS keyboard source unchanged.
 

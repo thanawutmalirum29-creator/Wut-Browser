@@ -23,11 +23,11 @@ class Channels(unittest.TestCase):
 
     def test_only_designated_sources(self):
         for marker, expected in [("preview", "preview"), ("cloud", "stable")]:
-            pr = {"title": "[qualify-" + marker + "-v0.2.0] candidate", "head": {"repo": {"full_name": REPO}}}
+            pr = {"title": "[qualify-" + marker + "-v0.2.1] candidate", "head": {"repo": {"full_name": REPO}}}
             self.assertEqual(channel_for("pull_request", {"pull_request": pr}), expected)
             pr["head"]["repo"]["full_name"] = "other/fork"
             self.assertEqual(channel_for("pull_request", {"pull_request": pr}), "smoke")
         for tier in ("preview", "stable"):
-            self.assertEqual(channel_for("push", {"head_commit": {"message": f"[publish-{tier}-v0.2.0] ship"}}), tier)
+            self.assertEqual(channel_for("push", {"head_commit": {"message": f"[publish-{tier}-v0.2.1] ship"}}), tier)
             self.assertEqual(channel_for("workflow_dispatch", {"inputs": {"channel": tier}}), tier)
         self.assertEqual(channel_for("workflow_dispatch", {"inputs": {"channel": "stable", "migration_only": "true"}}), "smoke")
