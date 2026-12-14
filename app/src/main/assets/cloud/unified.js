@@ -30,6 +30,48 @@
   let polling = false, connected = false, closed = false, timer, failures = 0, streaming, queue = Promise.resolve()
   let intersecting = true, shown = true, applying = false, joining = false, lastPublished
   const visible = () => shown && intersecting && !document.hidden
+  // CSS pixels, not device pixels. Keep the full aspect ratio when a large
+  // pane exceeds the Host's compositor budget. Ignore hidden/zero-sized panes.
+  const paneSize = () => {
+    const w = stage.clientWidth, h = stage.clientHeight
+    if (!w || !h || !visible()) return
+    const scale = Math.min(2048 / Math.max(w, h), Math.sqrt(2400000 / (w * h)),
+      Math.max(1, 64 / Math.min(w, h)))
+    const width = Math.floor(w * scale), height = Math.floor(h * scale)
+    if (Math.min(width, height) < 64 || Math.max(width, height) > 8 * Math.min(width, height)) return
+    return { width, height }
+  }
+  const sameSize = (a, b) => a?.width === b?.width && a?.height === b?.height
+  let fitted, autoFit, fitTimer, fitting = false
+  function resize() {
+    clearTimeout(fitTimer)
+    fitTimer = setTimeout(fit, 120)
+  }
+  async function fit() {
+    const view = paneSize()
+    if (!view || closed || !connected || !autoFit || fitting || sameSize(fitted, view)) return
+    if (applying) return resize()
+    releasePointer()
+    fitting = true
+    epoch++
+    try {
+      const result = await rpc('quality', { view, height: session.height, fps: session.fps })
+      autoFit = result.autoFit === true
+      fitted = view
+      known = undefined
+      invalidate()
+      if (!sameSize(view, paneSize())) resize()
+    } catch {
+      if (!closed && navigator.onLine) fitTimer = setTimeout(fit, 3000)
+    } finally { fitting = false }
+  }
+  function capability(result, view) {
+    if (autoFit !== undefined) return
+    autoFit = result.autoFit === true
+    if (autoFit) { fitted = view; resize() }
+    else if (direct) $('#notice').textContent = tr('Original aspect ratio · Update Host for Auto Fit',
+      'สัดส่วนเดิม · อัปเดต Host เพื่อใช้ Auto Fit')
+  }
   let wasVisible = visible()
   let lastSnapshot = -Infinity, nextPoll = false, epoch = 0, connectedAt
   const network = new WutNetwork()
@@ -97,6 +139,7 @@
     const elapsed = connectedAt == null ? 0 : (now - connectedAt) / 1000
     const metrics = [tr('Receiver · current visit', 'เครื่องนี้ · รอบปัจจุบัน')]
     const summary = [detail.host, label(state)]
+    if (autoFit && fitted) metrics.push('Auto Fit · ' + fitted.width + ' × ' + fitted.height + ' CSS px')
     if (elapsed >= 1) {
       metrics.push(Math.floor(elapsed) + tr(' s · reconnects ', ' วินาที · ต่อใหม่ ') + network.reconnects)
       metrics.push(tr('Mean payload ', 'ข้อมูลเฉลี่ย ') + '↓ ' + ((inbound + rtcBytes) * 8 / elapsed / 1000).toFixed(1) +
@@ -275,6 +318,7 @@
       // A response begun before a switch, change of mode or input must not
       // replace the newer display or acknowledge a sequence after recovery.
       if (closed || version !== epoch) return schedule(0)
+      capability(result)
       const now = performance.now()
       if (!metadataOnly && visible()) {
         if (result.data) {
@@ -383,11 +427,13 @@
       $('#rate').value = session.fps === 1 && session.snapshotRate > 1 ? 's' + session.snapshotRate : String(session.fps)
       if (!session.opened) {
         const before = performance.now()
-        const result = await rpc('open', { url, height: session.height, fps: 1 }).catch(error => {
+        const view = paneSize()
+        const result = await rpc('open', { view, url, height: session.height, fps: 1 }).catch(error => {
           diagnostic('open', before, error)
           throw error
         })
         diagnostic('open', before)
+        capability(result, view)
         session.opened = true
         persist()
         emit(result)
@@ -482,6 +528,8 @@
     if (closed) return
     closed = true
     clearTimeout(timer)
+    clearTimeout(fitTimer)
+    observer.disconnect()
     stopVideo()
     if (objectURL) URL.revokeObjectURL(objectURL)
     if (desktop) void desktop.saveSession(id, null).catch(() => {})
@@ -505,7 +553,8 @@
     const active = visible()
     if (active === wasVisible) return
     wasVisible = active
-    if (!active) { focusEpoch++; window.WutKeyboard?.hide() }
+    if (active) resize()
+    if (!active) { releasePointer(); focusEpoch++; window.WutKeyboard?.hide() }
     else if (connected && session.fps > 1 && !streaming && !applying) void quality()
     // One outstanding request, with priority on return to a visible pane.
     epoch++
@@ -522,7 +571,7 @@
     forward: () => action('forward'), navigate: value => https(value) && action('navigate', { url: https(value) }) }
 
   async function quality() {
-    if (closed || applying || !connected) return
+    if (closed || applying || fitting || !connected) return
     applying = true
     epoch++
     $('#height').disabled = $('#rate').disabled = true
@@ -532,7 +581,9 @@
     $('#notice').textContent = ''
     stopVideo()
     try {
-      await rpc('quality', { height, fps })
+      const view = autoFit ? paneSize() : undefined
+      await rpc('quality', { height, fps, view })
+      if (view) fitted = view
       if (closed) return
       if (fps !== 1) {
         if (!host.rtc) throw new Error("Relay unavailable")
@@ -584,6 +635,7 @@
       $('#height').value = String(session.height)
     } finally {
       applying = false
+      resize()
       $('#height').disabled = $('#rate').disabled = false
       $('#mode').disabled = session.fps !== 1
       $('#compression').hidden = session.mode !== 'custom' || session.fps !== 1
@@ -638,35 +690,59 @@
   image.onload = () => { network.frames++; emit() }
   image.onerror = () => { known = undefined }
   $('#keys').onclick = () => keyboard()
-  for (const media of [image, video]) {
-    let active, lastMove = 0
-    const point = (event, type) => {
-      const rect = media.getBoundingClientRect()
-      const ratio = (media.naturalWidth || media.videoWidth) / (media.naturalHeight || media.videoHeight)
-      const w = Math.min(rect.width, rect.height * ratio), h = w / ratio
-      if (!w || !h) return
-      const x = (event.clientX - rect.x - (rect.width - w) / 2) / w
-      const y = (event.clientY - rect.y - (rect.height - h) / 2) / h
-      if (type === 'down' && (x < 0 || x > 1 || y < 0 || y > 1)) return
-      const clamp = v => Math.max(0, Math.min(1, v))
-      void control({ op: 'game', type, x: clamp(x), y: clamp(y) })
-      return true
-    }
-    media.onpointerdown = e => {
-      if (active != null || !point(e, 'down')) return
-      stage.focus()
-      active = e.pointerId
-      media.setPointerCapture(active)
-    }
-    media.onpointermove = e => {
-      if (e.pointerId !== active || performance.now() - lastMove < 40) return
-      lastMove = performance.now()
-      point(e, 'move')
-    }
-    media.onpointerup = media.onpointercancel = e => {
-      if (e.pointerId === active) { point(e, 'up'); active = null }
-    }
+  // Capture on the stable stage, not the image/video that can be replaced
+  // mid-press. Never synthesize a second click or tap on pointerup.
+  let held, lastMove = 0
+  const surface = target => target === image || target === video || target === stage
+  for (const name of ['contextmenu', 'selectstart', 'dragstart', 'dblclick', 'gesturestart',
+    'gesturechange', 'touchstart', 'touchmove']) {
+    stage.addEventListener(name, event => {
+      if (surface(event.target) && event.cancelable) event.preventDefault()
+    }, { passive: false })
   }
+  function position(event, media, down = false) {
+    const rect = media.getBoundingClientRect()
+    const ratio = (media.naturalWidth || media.videoWidth) / (media.naturalHeight || media.videoHeight)
+    const w = Math.min(rect.width, rect.height * ratio), h = w / ratio
+    if (!w || !h) return
+    const x = (event.clientX - rect.left - (rect.width - w) / 2) / w
+    const y = (event.clientY - rect.top - (rect.height - h) / 2) / h
+    if (down && (x < 0 || x > 1 || y < 0 || y > 1)) return
+    const clamp = v => Math.max(0, Math.min(1, v))
+    return { x: clamp(x), y: clamp(y) }
+  }
+  function releasePointer(event) {
+    if (!held || (event?.pointerId != null && event.pointerId !== held.id)) return
+    const { id, media, last } = held
+    held = undefined
+    const point = event?.type === 'pointerup' && position(event, media) || last
+    void control({ op: 'game', type: 'up', ...point })
+    if (stage.hasPointerCapture(id)) stage.releasePointerCapture(id)
+  }
+  stage.onpointerdown = e => {
+    if (!surface(e.target)) return
+    e.preventDefault()
+    if (held || fitting || e.button !== 0 || !e.isPrimary || state !== 'Online') return
+    const media = video.hidden ? image : video
+    const last = position(e, media, true)
+    if (!last) return
+    stage.focus({ preventScroll: true })
+    held = { id: e.pointerId, media, last }
+    void control({ op: 'game', type: 'down', ...last })
+    try { stage.setPointerCapture(e.pointerId) } catch { /* Window still receives pointerup. */ }
+  }
+  window.addEventListener('pointermove', e => {
+    if (e.pointerId !== held?.id || performance.now() - lastMove < 32) return
+    const point = position(e, held.media)
+    if (!point) return
+    held.last = point
+    lastMove = performance.now()
+    void control({ op: 'game', type: 'move', ...point })
+  })
+  for (const name of ['pointerup', 'pointercancel', 'blur', 'pagehide']) window.addEventListener(name, releasePointer)
+  stage.addEventListener('lostpointercapture', e => { if (e.target === stage) releasePointer(e) })
+  const observer = new ResizeObserver(resize)
+  observer.observe(stage)
   stage.onkeydown = stage.onkeyup = e => {
     if (e.target !== stage || e.ctrlKey || e.metaKey || e.altKey) return
     if (/^(Arrow(Left|Right|Up|Down)|Key[A-Z]|Digit[0-9]|Space|Enter|Escape|ShiftLeft|Backspace)$/.test(e.code)) {

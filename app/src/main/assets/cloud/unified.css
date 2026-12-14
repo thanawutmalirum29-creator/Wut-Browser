@@ -26,3 +26,16 @@ nav button { min-height:40px; min-width:40px }
 aside { top:50px; max-height:calc(100dvh - 88px) }
 aside summary { padding:8px 0; cursor:pointer; color:#bbbfff }
 output { display:block; font-variant-numeric:tabular-nums }
+
+/* Scope gesture suppression to the remote surface. The Wut keyboard,
+   clipboard editor and other form fields retain native editing. */
+main { grid-template: minmax(0, 1fr) / minmax(0, 1fr); overflow:hidden; overscroll-behavior:none }
+main, main > img, main > video {
+  touch-action:none;
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-user-drag:none;
+  -webkit-tap-highlight-color:transparent;
+}
+main:focus-visible { box-shadow:inset 0 0 0 2px #abaaff }

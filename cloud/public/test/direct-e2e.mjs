@@ -60,9 +60,11 @@ try {
     async onPage(page) {
       pages.push(page)
       await page.route(fixture + '**', route => route.fulfill({ contentType: 'text/html', body:
-        `<!doctype html><style>body { margin:0; background:#123 } input { caret-color:transparent }</style>
+        `<!doctype html><style>body { margin:0; background:#123 } input { caret-color:transparent } canvas { display:block; width:100%; height:85vh }</style>
         <input autofocus><canvas width="640" height="300"></canvas><script>
         window.instance=crypto.randomUUID(); window.edits=0; window.taps=0
+        window.presses=[]
+        for(const t of ['pointerdown','pointerup']) document.addEventListener(t,e=>presses.push([t,e.clientX,e.clientY]))
         document.querySelector('input').oninput=()=>window.edits++
         document.querySelector('canvas').onclick=()=>{ window.taps++; document.body.style.background='#cc3300' }
         </script>` }))
@@ -132,7 +134,7 @@ try {
   browser = await engines.chromium.launch({ chromiumSandbox: true, executablePath,
     env: { HOME: home, PATH: process.env.PATH, LANG: 'en_US.UTF-8' },
     args: [`--host-resolver-rules=MAP ${endpoint}:443 127.0.0.1:${port}, MAP ${player}:443 127.0.0.1:${shellPort}`] })
-  const page = await browser.newPage({ viewport: { width: 1280, height: 850 } })
+  const page = await browser.newPage({ hasTouch: true, viewport: { width: 1280, height: 850 } })
   page.setDefaultTimeout(18000)
   await page.goto(playerOrigin)
   await page.click('#cloud-play summary')
@@ -231,12 +233,50 @@ try {
   }
   const first = await open('auto', 1)
   const game = pages[0]
+  async function checkFit(frame, remote) {
+    await wait(async () => {
+      const [w,h,iw,ih] = await frame.evaluate(() => {
+        const stage = document.querySelector('main'), img = document.querySelector('img')
+        return [stage.clientWidth, stage.clientHeight, img.naturalWidth, img.naturalHeight]
+      })
+      const view = remote.viewportSize()
+      return w === view.width && h === view.height && ih && Math.abs(iw - ih * w / h) <= 1
+    }, 'remote CSS viewport and received aspect follow pane')
+    console.error(JSON.stringify({ pane: remote.viewportSize(), image: await frame.evaluate(() =>
+      [document.querySelector('img').naturalWidth, document.querySelector('img').naturalHeight]) }))
+  }
+  await checkFit(first, game)
   const original = await game.evaluate(() => { localStorage.marker = 'one'; return window.instance })
   await wait(() => duplicates > 0, 'unchanged Direct frame suppressed')
   const before = await first.locator('img').getAttribute('src')
   await first.locator('img').click()
   await wait(() => game.evaluate(() => window.taps === 1), 'game pointer delivered once')
   await wait(async () => await first.locator('img').getAttribute('src') !== before, 'changed game frame')
+  // Real Chromium touch input over the HTTPS receiver. Down must arrive
+  // before release. A long press must produce exactly one up and one click.
+  for (const [width, height] of [[820,1180], [1180,820], [1280,850]]) {
+    await page.setViewportSize({ width, height })
+    await checkFit(first, game)
+    assert.equal(await game.evaluate(() => window.instance), original)
+    if (width !== 820) continue
+    const rect = await first.locator('img').boundingBox()
+    const client = await page.context().newCDPSession(page)
+    const point = { x: rect.x + rect.width * .72, y: rect.y + rect.height * .63 }
+    await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+    await wait(() => game.evaluate(() => presses.length === 3), 'immediate pointerdown')
+    await sleep(1100)
+    const events = await game.evaluate(() => presses)
+    assert.equal(events.length, 3)
+    assert.equal(events[2][0], 'pointerdown')
+    assert.ok(Math.abs(events[2][1] - .72 * game.viewportSize().width) < 3)
+    assert.ok(Math.abs(events[2][2] - .63 * game.viewportSize().height) < 3)
+    assert.ok(await first.locator('img').evaluate(img => ['contextmenu','dragstart','selectstart'].every(type =>
+      !img.dispatchEvent(new Event(type, { bubbles: true, cancelable: true })))))
+    await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await wait(() => game.evaluate(() => presses.length === 4 && taps === 2), 'single release')
+    await sleep(300)
+    assert.deepEqual(await game.evaluate(() => [presses.length, taps]), [4, 2])
+  }
   await game.locator('input').focus()
   await first.click('#keys')
   assert.equal(await first.evaluate(() => WutKeyboard.target.send({ op: 'insert', text: 'ไทย A9!' })), true)
@@ -262,12 +302,12 @@ try {
   assert.equal(await page.locator('#test-host').evaluate(el => el.hidden), false)
   assert.ok(proofs > prior)
   assert.deepEqual(await game.evaluate(() => [window.instance, window.edits, window.taps,
-    document.querySelector('input').value]), [original, 1, 1, 'ไทย A9!'])
+    document.querySelector('input').value]), [original, 1, 2, 'ไทย A9!'])
   // Prove adaptive capture on the retained session, then request a stable
   // 360p first pane for the original simultaneous two-image assertion.
   assert.equal(await first.inputValue('#mode'), 'auto')
   await first.waitForFunction(() => document.querySelector('img').naturalHeight === 240)
-  assert.deepEqual(game.viewportSize(), { width: 640, height: 360 })
+  await checkFit(first, game)
   await first.click('#signal')
   for (const [kbps, height] of [[64,144], [128,240], [512,360]]) {
     shape = kbps
@@ -277,7 +317,7 @@ try {
     await first.waitForFunction(h => document.querySelector('img').naturalHeight === h, height)
     assert.ok(pacedBytes > 0 && pacedFrames > 0)
     assert.equal(await game.evaluate(() => window.instance), original)
-    assert.deepEqual(game.viewportSize(), { width: 640, height: 360 })
+    await checkFit(first, game)
     console.error(JSON.stringify({ scope: 'paced loopback image body', kbps, height, pacedBytes,
       switchToDecodeMs: Math.round(performance.now() - at) }))
   }
@@ -291,12 +331,16 @@ try {
     await first.waitForFunction(() => !document.querySelector('#rate').disabled)
     assert.equal(await first.inputValue('#rate'), rate)
   }
+  const view = game.viewportSize()
   for (const height of [480,720,360]) {
     await first.selectOption('#height', String(height))
     await first.waitForFunction(h => document.querySelector('img').naturalHeight === h, height)
+    assert.deepEqual(game.viewportSize(), view)
   }
   await first.click('#signal')
-  await open(id, 2)
+  const second = await open(id, 2)
+  await checkFit(first, game)
+  await checkFit(second, pages[1])
   const { cpuPercent, totalMiB, freeMiB, swapMiB } = await measure()
   const sessionRTTms = await first.locator('output').getAttribute('data-rtt')
   console.error(JSON.stringify({ scope: 'loopback, two profiles', cpuPercent, totalMiB, freeMiB, swapMiB, sessionRTTms, frames, duplicates }))
