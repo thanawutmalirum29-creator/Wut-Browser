@@ -80,7 +80,7 @@ async function receiver(t, capabilities, preferences = {}, rtc = false, standalo
         if (body.op==='frame' && !body.metadataOnly) frames.push(receipt)
         if (hold) await hold.gate.promise
         receipt.sentAt = Date.now()
-        return reply(200,'application/json',serialized)
+        return reply(hold?.status ?? 200,'application/json',serialized)
       }
       if (!assets.has(path)) return reply(404,'text/plain','Missing fixture resource')
       return reply(200,path.endsWith('.js')?'text/javascript':path.endsWith('.css')?'text/css':'text/html',
@@ -754,5 +754,73 @@ for (const modern of [true,false]) test('hiding a pane ends its game key hold on
     await r.operation(keyAck('ArrowLeft',false),()=>keyboard.press('ArrowLeft'))
     assert.deepEqual(gameCommands(r),[gameKey('ArrowRight',true),release,
       gameKey('ArrowLeft',true),gameKey('ArrowLeft',false)])
+    await r.identity()
+  })
+
+for (const modern of [true,false]) test('a reconnect discards queued game inputs before a late ACK on a '+(modern?'current':'legacy')+' Host',
+  {timeout:15000},async t => {
+    const r = await receiver(t,modern ? v2(720) : {})
+    const {page} = r
+    const ack = r.holdNext('control')
+    await page.locator('main').focus()
+    await r.operation(keyAck('ArrowRight',true),()=>page.keyboard.down('ArrowRight'))
+    await page.keyboard.press('ArrowLeft')
+    // Reconnect while the original control is still in flight and the
+    // second gesture remains queued. The frame confirms the first sequence.
+    await r.operation(r.full,()=>page.evaluate(()=>{
+      window.dispatchEvent(new Event('offline'))
+      window.dispatchEvent(new Event('online'))
+      document.querySelector('#stream-refresh').click()
+    }))
+    await page.waitForFunction(()=>window.wutTab.info().status==='Online')
+    assert.equal(gameCommands(r).length,1)
+    await page.keyboard.up('ArrowRight')
+    ack.release()
+    await r.operation(keyAck('ArrowUp',false),()=>page.keyboard.press('ArrowUp'))
+    assert.deepEqual(gameCommands(r),[gameKey('ArrowRight',true),
+      modern ? {op:'game',type:'release'} : gameKey('ArrowRight',false),gameKey('ArrowUp',true),gameKey('ArrowUp',false)])
+    await r.identity()
+  })
+
+test('a lost control response after reconnect never retries the original gesture',
+  {timeout:15000},async t => {
+    const r = await receiver(t,v2(720))
+    const ack = r.holdNext('control')
+    ack.status = 503
+    await r.page.locator('main').focus()
+    await r.operation(keyAck('ArrowRight',true),()=>r.page.keyboard.down('ArrowRight'))
+    await r.operation(r.full,()=>r.page.evaluate(()=>{
+      window.dispatchEvent(new Event('offline'))
+      window.dispatchEvent(new Event('online'))
+      document.querySelector('#stream-refresh').click()
+    }))
+    await r.page.waitForFunction(()=>window.wutTab.info().status==='Online')
+    ack.release()
+    await r.operation(keyAck('ArrowUp',false),()=>r.page.keyboard.press('ArrowUp'))
+    assert.deepEqual(gameCommands(r),[gameKey('ArrowRight',true),{op:'game',type:'release'},
+      gameKey('ArrowUp',true),gameKey('ArrowUp',false)])
+    await r.identity()
+  })
+
+test('a frozen receiver reconciles input via metadata and clears a drag without replaying its motion',
+  {timeout:15000},async t => {
+    const r = await receiver(t,v2(720),{stream:{delivery:'freeze'}})
+    await r.capture()
+    await r.page.locator('#signal').click()
+    await r.page.mouse.move(300,300)
+    const ack = r.holdNext('control')
+    await r.operation(body=>body.commands?.some(c=>c.type==='down'),()=>r.page.mouse.down())
+    await r.page.mouse.move(400,300)
+    await r.operation(body=>body.op==='frame' && body.metadataOnly,()=>r.page.evaluate(()=>{
+      window.dispatchEvent(new Event('offline'))
+      window.dispatchEvent(new Event('online'))
+    }))
+    await r.page.waitForFunction(()=>window.wutTab.info().status==='Online')
+    await r.page.mouse.move(500,300)
+    await r.page.mouse.up()
+    ack.release()
+    await r.operation(keyAck('ArrowUp',false),()=>r.page.keyboard.press('ArrowUp'))
+    assert.deepEqual(gameCommands(r).map(c=>c.type),['down','release','key','key'])
+    assert.equal(r.frames.length,1,'recovery and cleanup did not request an image')
     await r.identity()
   })

@@ -266,7 +266,20 @@
     } catch { /* An engine may not expose transport statistics. */ }
   }
   function status(value, reason = '') {
+    if (state === 'Online' && value !== 'Online') {
+      // A frame can reconnect before an earlier control ACK comes back.
+      // Retire the whole old queue, including its open batch and local holds.
+      inputEpoch++
+      focusEpoch++
+      waiting = undefined
+      pressed.clear()
+      const pointer = held?.id
+      held = undefined
+      if (pointer != null && stage.hasPointerCapture(pointer)) stage.releasePointerCapture(pointer)
+      window.WutKeyboard?.hide()
+    }
     state = value
+    if (value === 'Online') releaseInterruptedHolds()
     $('section').hidden = state === 'Online'
     $('#status').textContent = label(value)
     $('#reason').textContent = reason
@@ -276,6 +289,7 @@
   }
   let direct
   async function request(path, body, safeRetry = true, observation) {
+    const started = inputEpoch
     if (direct) {
       if (!body) {
         const fresh = await window.WutDirect('metrics', direct.id)
@@ -286,7 +300,7 @@
       const send = () => window.WutDirect('session', body)
       try { result = await send() }
       catch (error) {
-        if (body.op !== 'control' || !safeRetry || error.error === 'recovering' ||
+        if (body.op !== 'control' || started !== inputEpoch || !safeRetry || error.error === 'recovering' ||
             error.status < 500 || closed || !navigator.onLine) throw error
         result = await send() // Same sequence, grant and tab only.
       }
@@ -324,7 +338,8 @@
         return result
       } catch (e) {
         error = e
-        if (!safeRetry || closed || (e.status < 500 && e.status !== 404)) break
+        if (!safeRetry || closed || (body?.op === 'control' && started !== inputEpoch) ||
+            (e.status < 500 && e.status !== 404)) break
       }
     }
     throw error || new Error('No gateway')
@@ -389,6 +404,8 @@
       // Periodic metadata keeps the session alive even at 0 FPS and during
       // very long byte-debt intervals. Input never queues behind this permit.
       permit = await smart.permit(hidden,!video.hidden,at,lastSnapshot,period,wait,ownsIntent)
+      // Reconcile lost controls even when images are frozen or throttled.
+      if (permit.sleep && state !== 'Online') permit = {metadata:true,wait:1}
       if (permit.sleep) return schedule(nextPoll ? 0 : permit.sleep)
       if (version !== epoch || !ownsIntent() || buffered && !hidden && state === 'Online') return schedule(0)
       metadataOnly = !!permit.metadata
@@ -440,7 +457,7 @@
         network.sample({ now, elapsed: now - at, bytes: result.data?.length ?? 0, host })
       }
       if (!metadataOnly && image.width && state === 'Recovering') diagnostic('frame', at)
-      if (Number.isSafeInteger(result.seq)) seq = Math.max(seq, result.seq)
+      acknowledge(result.seq)
       if (connectedAt != null && state !== 'Online') network.reconnects++
       connectedAt ??= at
       failures = 0
@@ -466,7 +483,7 @@
           const result = await rpc('open', { view, url, height:session.height, fps:1 }, false)
           if (closed || version !== epoch) return schedule(0)
           capability(result, view)
-          if (Number.isSafeInteger(result.seq)) seq = Math.max(seq, result.seq)
+          acknowledge(result.seq)
           known = undefined
           lastSnapshot = -Infinity
           emit(result)
@@ -574,13 +591,14 @@
     } catch (e) { await unavailable(e) }
     finally { joining = false }
   }
+  let inputEpoch = 0
   function ordered(fn) {
-    const next = queue.then(async () => {
-      if (closed || !connected || state !== 'Online') return false
-      return fn()
-    })
+    if (closed || !connected || state !== 'Online') return Promise.resolve(false)
+    const generation = inputEpoch
+    const current = () => !closed && connected && state === 'Online' && generation === inputEpoch
+    const next = queue.then(() => current() && fn(current))
     queue = next.catch(() => {
-      if (!closed) {
+      if (current()) {
         // Reconcile the host's last acknowledged sequence before new input.
         status('Recovering', tr('Checking input status…', 'กำลังตรวจสอบคำสั่ง…'))
         invalidate()
@@ -588,6 +606,47 @@
       return false
     })
     return queue
+  }
+  // Retain only game holds, never text or a list of commands. A frame can
+  // acknowledge an applied batch whose control response went missing.
+  let remoteKeys = new Set(), remotePointer = false, pendingHolds
+  function acknowledge(value) {
+    if (Number.isSafeInteger(value)) seq = Math.max(seq,value)
+    if (pendingHolds && seq >= pendingHolds.seq) {
+      remoteKeys = pendingHolds.keys
+      remotePointer = pendingHolds.pointer
+      pendingHolds = undefined
+    }
+  }
+  function trackHolds(next,commands) {
+    const keys = new Set(remoteKeys)
+    let pointer = remotePointer
+    for (const c of commands) {
+      if (c.op !== 'game') continue
+      if (c.type === 'key') c.down ? keys.add(c.key) : keys.delete(c.key)
+      if (c.type === 'release') { keys.clear(); pointer = false }
+      if (['down','touchStart'].includes(c.type)) pointer = true
+      if (['up','touchEnd','touchCancel'].includes(c.type)) pointer = false
+    }
+    pendingHolds = {seq:next,keys,pointer}
+  }
+  function releaseInterruptedHolds() {
+    if (!pendingHolds && !remotePointer && !remoteKeys.size) return
+    // Serialize cleanup after any late ACK but before new user input. Legacy
+    // Hosts have no cancel operation. Never manufacture a mouse click there.
+    void ordered(async () => {
+      const commands = touchScroll && (remotePointer || remoteKeys.size)
+        ? [{op:'game',type:'release'}]
+        : Array.from(remoteKeys,key => ({op:'game',type:'key',key,down:false}))
+      remoteKeys.clear()
+      remotePointer = false
+      pendingHolds = undefined
+      if (!commands.length) return
+      const next = seq + 1
+      const response = await rpc('control',{seq:next,commands})
+      if (response.seq !== next || response.results?.length !== commands.length) throw new Error('Missing ACK')
+      acknowledge(next)
+    })
   }
   let waiting, buffered = 0
   let focusEpoch = 0
@@ -611,16 +670,18 @@
     if (bytes > 97000) return Promise.resolve(false)
     if (!waiting || waiting.commands.length === 64 || waiting.bytes + bytes > 97000) {
       const batch = waiting = { commands: [], bytes: 0 }
-      batch.done = ordered(async () => {
+      batch.done = ordered(async current => {
         if (waiting === batch) waiting = undefined
         const next = seq + 1
+        trackHolds(next,batch.commands)
         const before = performance.now()
         const response = await rpc('control', { seq: next, commands: batch.commands }).catch(error => {
           diagnostic('control', before, error)
           throw error
         })
         if (response.seq !== next || response.results?.length !== batch.commands.length) throw new Error('Missing ACK')
-        seq = Math.max(seq, next)
+        acknowledge(next)
+        if (!current()) return false
         // A lease renewal advances the sequence only. It is not a new
         // gesture and must not discard an in-flight image or its demand.
         if (batch.commands.every(command => command.type === 'keep')) return response.results
@@ -663,8 +724,9 @@
     // as it waits for input ACKs and quality changes. Do not capture a page
     // which an outstanding action is still replacing.
     pendingActions++
-    return ordered(async () => {
+    return ordered(async current => {
       const result = await rpc(op, args, false)
+      if (!current()) return false
       emit(result)
       invalidate(false,true)
       return true
