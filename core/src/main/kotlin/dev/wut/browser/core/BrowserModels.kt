@@ -104,6 +104,8 @@ data class BrowserSnapshot(
     val settings: BrowserSettings = BrowserSettings(),
     val selectedTabId: String? = null,
     val profileOperations: List<ProfileOperation> = emptyList(),
+    /** Exact authorized deletions remain reserved after UI completion; native persistence has no durable ACK. */
+    val retiredProfileIds: Set<String> = emptySet(),
 )
 
 data class RendererEvent(val tabId: String, val timestamp: Long, val crashed: Boolean, val detail: String)
