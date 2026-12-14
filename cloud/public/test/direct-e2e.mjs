@@ -5,6 +5,9 @@ import { execFileSync } from 'node:child_process'
 import { once } from 'node:events'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:https'
+import { WebSocket } from 'ws'
+import { relayServer } from '../relay.mjs'
+import { authority } from '../../../desktop/host/peer.mjs'
 import { connect } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -47,7 +50,7 @@ async function listen(server) {
   return server.address().port
 }
 
-let app, pool, web, edge, shell, browser, disconnected = false
+let app, pool, web, edge, shell, browser, socket, relay, disconnected = false
 try {
   const directory = join(home, 'machine')
   const machine = await hostState(directory)
@@ -84,9 +87,24 @@ try {
       return result
     } } })
   const credentials = certificates()
+  const peer = authority({pool,metrics:()=>({capacity:2,sessions:pool.count,name:'WUT2 test host'})})
+  relay = relayServer({origins:[playerOrigin],allowedHosts:[peer.id]})
+  let losePairAck = true
   edge = createServer(credentials)
   for (const event of ['request', 'upgrade']) edge.on(event, (req, ...args) => {
     if (disconnected) return req.socket.destroy()
+    if (req.url.startsWith('/route/') || req.url.startsWith('/host/')) {
+      if (losePairAck && req.method==='POST') {
+        losePairAck=false
+        args[0].end=()=>{
+          // Send only the headers. A reused HTTP socket that closes before
+          // headers can trigger a transparent transport retry in Chromium.
+          args[0].flushHeaders()
+          setTimeout(()=>req.socket.destroy(),70)
+        }
+      }
+      return relay.emit(event,req,...args)
+    }
     if (event === 'upgrade') proofs++
     if (req.method === 'POST' && req.url === '/v1/direct/pair' && dropReply) {
       dropReply = false
@@ -473,8 +491,59 @@ try {
   assert.equal(await page.locator('#direct-saved button').count(), 0)
   // Forget is local. Device revocation remains in the owner's control.
   pairs.revoke()
+  // A real TLS worker, opt-in relay and peer Host use the exact WUT2 wire.
+  // This test does not grant a QR permission to choose a relay URL.
+  socket = new WebSocket('wss://127.0.0.1:'+port+'/host/'+peer.id,{
+    servername:endpoint,ca:readFileSync(join(home,'root.crt')), headers:{Authorization:'Bearer '+peer.routeKey}
+  })
+  let consumedPacket
+  socket.on('message',async packet=>{
+    if (peer.active) consumedPacket=Buffer.from(packet.subarray(16))
+    const answer=await peer.processPacket(packet.subarray(16))
+    socket.send(Buffer.concat([packet.subarray(0,16),answer]))
+  })
+  await once(socket,'open')
+  const voucher=peer.issue([],true).code
+  const webPeer = (op,value)=>page.evaluate(([op,value])=>window.WutDirect(op,value,'/network/direct-worker.js'),[op,value])
+  await assert.rejects(webPeer('pair',voucher))
+  assert.equal(peer.active,true)
+  await page.locator('#peer-relay').evaluate((el,v)=>{ el.value=v },origin)
+  await assert.rejects(webPeer('pair',voucher))
+  assert.equal(peer.active,false)
+  assert.equal(losePairAck,false)
+  await assert.rejects(peer.processPacket(consumedPacket))
+  await page.reload()
+  await page.waitForFunction(()=>typeof window.WutDirect==='function')
+  const remote=await webPeer('select',peer.id)
+  assert.equal(remote.id,peer.id)
+  assert.equal(remote.status,'Online')
+  assert.ok(!('token' in remote || 'grant' in remote || 'addresses' in remote))
+  const request=await page.evaluate(host=>({host,id:crypto.randomUUID(),token:crypto.randomUUID().replaceAll('-','').repeat(2)}),peer.id)
+  const session=(op,args={})=>webPeer('session',{...request,op,...args})
+  const start=await session('open',{url:fixture,height:360,fps:1,view:{width:320,height:540}})
+  assert.equal(start.snapshotV2,true)
+  const picture=await session('frame',{capture:{height:180,jpeg:60,fps:1}})
+  assert.ok(picture.data?.startsWith('/9j/'))
+  const hash=await session('frame',{probe:true,capture:{height:64,jpeg:35,fps:1}})
+  assert.ok(hash.hash && !hash.data)
+  await session('close')
+  await webPeer('forget',peer.id)
+  assert.equal(await webPeer('select',peer.id),null)
+  await assert.rejects(session('frame'))
+  await page.evaluate(()=>{ document.querySelector('#cloud-play').open=true; document.querySelector('#peer-settings').open=true })
+  await page.fill('#peer-relay',origin)
+  await page.fill('#direct-code',peer.issue([],true).code)
+  await page.click('#direct-connect')
+  await page.waitForFunction(id=>document.querySelector('#compute-source')?.value===id,peer.id)
+  assert.equal(await page.inputValue('#direct-code'),'')
+  assert.doesNotMatch(await page.innerText('#report-body'),/WUT2\.|Bearer |[a-f0-9]{64}/i)
+  await webPeer('forget',peer.id)
+  socket.close()
+  console.error('WUT2 worker, HTTPS / WSS relay, lost ACK, reload, peer frame, change probe and close passed')
   console.log('Direct HTTPS/WSS loopback passed: Web pairing, reload, Auto, game frames, input, recovery, profiles and revocation')
 } finally {
+  socket?.terminate()
+  relay?.emit('close')
   await browser?.close()
   shell?.close()
   await web?.stop()

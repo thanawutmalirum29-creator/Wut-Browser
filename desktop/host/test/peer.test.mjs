@@ -83,3 +83,23 @@ test('Android and Desktop recover the same single-use WUT2 grant after a dropped
   host.clear()
   await assert.rejects(host.processPacket(info(row)))
 })
+
+test('browser relay requires exact owner-approved sites and host IDs', async t => {
+  const {host} = fixture()
+  const site = 'https://player.example.org'
+  assert.throws(()=>relayServer({origins:[site]}))
+  for (const origin of ['*','http://player.example.org',site+'/path',site+'/']) {
+    assert.throws(()=>relayServer({origins:[origin],allowedHosts:[host.id]}))
+  }
+  const server = relayServer({origins:[site],allowedHosts:[host.id]}).listen(0,'127.0.0.1')
+  await once(server,'listening')
+  t.after(()=>server.close())
+  const url='http://127.0.0.1:'+server.address().port+'/route/'
+  const check=(origin,id=host.id)=>fetch(url+id,{method:'OPTIONS',headers:{origin,'Access-Control-Request-Method':'POST'}})
+  const ok=await check(site)
+  assert.equal(ok.status,204)
+  assert.equal(ok.headers.get('access-control-allow-origin'),site)
+  assert.equal((await check(site+'.example.org')).status,403)
+  assert.equal((await check(site,'a'.repeat(64))).status,403)
+  assert.equal((await fetch(url+host.id,{method:'POST',headers:{origin:site},body:'no'})).status,415)
+})

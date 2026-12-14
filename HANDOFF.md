@@ -2,6 +2,8 @@
 
 ## Phase 2 and 3 · feature/smart-streaming-host
 
+- After `d42261b` · Web WUT2 now requires a separate trusted HTTPS relay and a seeded one-use invitation. Browser relay access requires allowed Origins and Host IDs. `npm --prefix web run build`, `npm --prefix desktop run sync`, `node cloud/public/test/direct-e2e.mjs`, `node --test desktop/host/test/peer.test.mjs` (4) and `npm --prefix cloud/public test` (23) passed locally. Chromium and Desktop host exercised UI pairing, dropped ACK, reload, frame, probe, forget and revocation over TLS loopback. Android owner UI and interrupted-revoke tests in progress. No public relay configured and no external-device claim. PR #30 on 1e2e203 passed 30 minutes, 60/120 still running.
+
 - After `1ee5a61` · Android Host opt-in reboot recovery, encrypted authorized grants and tabs, backoff, notification and owner dashboard. Local :core:test 52 and :app:testDebugUnitTest 26 passed. Debug APK, test APK and lint passed. No physical phone test yet. Next validate device gates and complete Web peer transport.
 
 - After `b01a456` · The shared receiver now negotiates V2 capture size, probes 64p hashes, controls global snapshot pacing, separate streaming focus and per-pane profiles. `node cloud/public/test/direct-e2e.mjs` passed two real loopback tabs including 96p, freeze, manual refresh, independent rotation, gateway-free pairing, lost replies and revocation. Android debug + test APKs built. Rebuild Web before the next test. This is source only. No traffic claim for headers, audio, controls, or internet links. Next test throttling across 1–8 panes and implement opt-in Android restart and encrypted Host state.

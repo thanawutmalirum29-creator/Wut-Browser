@@ -9,9 +9,9 @@ const labels = {
 };
 const reasons: Record<string, [string, string]> = {
   expired: ['Invitation time outside the 10-minute window. Check the device clock.', 'เวลาอยู่นอกช่วง 10 นาทีของรหัส ตรวจนาฬิกาอุปกรณ์'],
-  native: ['WUT2 needs the Android or Desktop app.', 'เปิดรหัส WUT2 ในแอป Android หรือ Desktop'],
+  native: ['Use the Android or Desktop app or enter an approved HTTPS relay for WUT2.', 'เปิด WUT2 ใน Android หรือ Desktop หรือกรอกที่อยู่ HTTPS Relay ที่อนุญาต'],
   peer: ['Check the WUT2 host and network route.', 'ตรวจเครื่อง WUT2 และเส้นทางเครือข่าย'],
-  invalid: ['Invalid WUT1 code or endpoint.', 'รหัส WUT1 หรือที่อยู่ไม่ถูกต้อง'],
+  invalid: ['Invalid code or endpoint.', 'รหัสหรือที่อยู่ไม่ถูกต้อง'],
   proof: ['Host identity proof did not match.', 'หลักฐานยืนยันเครื่องไม่ตรงกัน'],
   worker: ['Direct worker could not load. Check for an app update.', 'โหลด Direct Worker ไม่ได้ ตรวจอัปเดตเว็บ'],
   csp: ['The worker security policy blocked this connection.', 'นโยบายความปลอดภัยของ Worker ปิดกั้นการเชื่อมต่อ'],
@@ -47,7 +47,7 @@ export function connectionReport() {
   let target = '';
   let currentTab = '';
   function render() {
-    version.textContent = (peer ? 'Desktop · WUT2' : 'Web ' + APP_VERSION + ' · Host ' + hostVersion);
+    version.textContent = (peer ? (location.protocol === 'wut:' ? 'Desktop · WUT2' : 'Web ' + APP_VERSION + ' · WUT2') : 'Web ' + APP_VERSION + ' · Host ' + hostVersion);
     list.replaceChildren(...Object.entries(labels).filter(([key]) =>
       !peer || ['pair','discovery','open','frame','control'].includes(key)).map(([key, name]) => {
       const item = document.createElement('li');

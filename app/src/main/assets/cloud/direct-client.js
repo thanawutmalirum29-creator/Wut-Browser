@@ -43,7 +43,9 @@
       }
     }
     if (!bridge?.peer && op === 'pair' && typeof value === 'string' && value.startsWith('WUT2.')) {
-      throw Object.assign(Error('Native app required'), { reason:'native' })
+      const relay = typeof document !== 'undefined' && document.getElementById('peer-relay')?.value.trim()
+      if (!relay) throw Object.assign(Error('Native app required'), { reason:'native' })
+      return legacyDirect(op, {peerCode:value,relay}, script, progress)
     }
     return legacyDirect(op, value, script, progress)
   }

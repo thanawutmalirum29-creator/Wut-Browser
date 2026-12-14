@@ -34,7 +34,81 @@
     const data = JSON.parse(event.data)
     pending.get(data.request)?.(data)
   }
+  // Web clients cannot open a TCP socket. The owner enters a distinct HTTPS
+  // relay origin; neither addresses nor URLs supplied by the QR are used.
+  const unhex = s => Uint8Array.from(s.match(/../g), byte=>parseInt(byte,16))
+  async function webPeer(row,body) {
+    check(!native && hex(row.id) && hex(row.token) && publicOrigin(row.origin) && row.peer===true)
+    const mac = await crypto.subtle.importKey('raw',unhex(row.token),{name:'HMAC',hash:'SHA-256'},false,['sign'])
+    const key = async direction => crypto.subtle.importKey('raw',
+      await crypto.subtle.sign('HMAC',mac,encode('WUT2|'+row.id+'|'+direction)),'AES-GCM',false,
+      [direction==='request'?'encrypt':'decrypt'])
+    const iv = crypto.getRandomValues(new Uint8Array(12))
+    const payload = encode(JSON.stringify({at:Date.now(),body}))
+    check(payload.length+60<=131072)
+    const cipher = await crypto.subtle.encrypt({name:'AES-GCM',iv},await key('request'),payload)
+    const packet = new Uint8Array(44+cipher.byteLength)
+    packet.set(unhex(await sha(row.token)))
+    packet.set(iv,32)
+    packet.set(new Uint8Array(cipher),44)
+    const response = await fetch(row.origin+'/route/'+row.id,{...options,method:'POST',
+      headers:{'Content-Type':'application/octet-stream'},body:packet,signal:AbortSignal.timeout(22000)})
+    if (!response.ok) throw Object.assign(Error('Relay unavailable'),{status:response.status,reason:'peer'})
+    const size=Number(response.headers.get('content-length'))
+    if (!Number.isSafeInteger(size) || size<28 || size>4194304 || !response.body) problem('response')
+    const answer = new Uint8Array(size)
+    let pos=0
+    const stream=response.body.getReader()
+    try {
+      while (true) {
+        const {value,done}=await stream.read()
+        if (done) break
+        if (pos+value.length>size) problem('response')
+        answer.set(value,pos)
+        pos+=value.length
+      }
+    } finally { await stream.cancel().catch(()=>{}) }
+    if (pos!==size) problem('response')
+    const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:answer.subarray(0,12),
+      additionalData:await crypto.subtle.digest('SHA-256',packet)},await key('response'),answer.subarray(12))
+    const result=JSON.parse(new TextDecoder().decode(plain))
+    if (result.ok!==true || !result.value) throw Object.assign(Error('Host declined'),{
+      status:({busy:429,gone:410,recovering:503})[result.error] || 403,reason:'peer'})
+    return result.value
+  }
+  async function webPair(value,saved,trace) {
+    const ticket = await measure(trace,'code',()=>{
+      try {
+        check(!native && publicOrigin(value.relay) && /^WUT2\.[A-Za-z0-9_-]{1,1200}$/.test(value.peerCode))
+        const data=JSON.parse(atob(value.peerCode.slice(5).replace(/-/g,'+').replace(/_/g,'/')))
+        check(data.protocol==='wut-peer-v2' && data.scope==='tabs' && hex(data.id) && hex(data.token))
+        check(Number.isSafeInteger(data.expires))
+        return data
+      } catch { problem('invalid') }
+    })
+    if (ticket.relay!==true || ticket.seededGrant!==true) problem('native')
+    if (ticket.expires<=Date.now() || ticket.expires>Date.now()+330000) problem('expired')
+    const row={id:ticket.id,token:ticket.token,origin:value.relay,peer:true}
+    const seed=toHex(crypto.getRandomValues(new Uint8Array(32)))
+    const grant={...row,token:await sha(['wut-peer-v2','grant',row.id,row.token,seed].join('|')),
+      alias:saved.find(h=>h.id===row.id)?.alias}
+    await measure(trace,'storage',async()=>{
+      try {
+        await save(grant,true)
+        check((await rows(true)).some(h=>h.pending && h.id===grant.id && h.peer && h.token===grant.token))
+      } catch { problem('storage') }
+    })
+    retry={id:row.id}
+    await measure(trace,'pair',async()=>{
+      const ack=await webPeer(row,{op:'pair',name:'Wut Web',seed})
+      if (ack.id!==row.id || ack.grant!==grant.token) problem('response')
+    })
+    // Use the same compare-and-promote transaction as a reload after a
+    // dropped reply. A concurrent Forget must not be undone.
+    return handle({op:'inspect',value:row.id},trace)
+  }
   function peer(row, body) {
+    if (!native) return webPeer(row,body)
     return new Promise((resolve, reject) => {
       const request = crypto.randomUUID()
       const timer = setTimeout(() => finish({ status: 503 }), 24000)
@@ -200,10 +274,11 @@
   }
   async function save(row, pending = false) {
     const { id, origin, token, alias } = row
+    const peer = row.peer===true
     const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt'])
     const iv = crypto.getRandomValues(new Uint8Array(12))
-    const bytes = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: encode(id + origin) }, key, encode(token))
-    const record = { id, origin, bytes, key, iv, alias, fingerprint: pending ? await sha(await sha(token)) : undefined }
+    const bytes = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: encode((peer?'WUT2|':'') + id + origin) }, key, encode(token))
+    const record = { id, origin, bytes, key, iv, alias, peer, fingerprint: pending ? await sha(await sha(token)) : undefined }
     await storage(db => {
       if (!pending) db.delete('pending:' + id)
       return db.put({ ...record, id: pending ? 'pending:' + id : id })
@@ -213,20 +288,26 @@
     if (native) return (await (await fetch('direct-config.json', options)).json()).map(validate)
     const saved = (await storage(db => db.getAll())).filter(r => includePending || hex(r.id))
     // A damaged entry must not disable other machines or prevent a new pairing.
-    const entries = await Promise.allSettled(saved.map(async ({ id, origin, key, bytes, iv, alias }) => {
+    const entries = await Promise.allSettled(saved.map(async ({ id, origin, key, bytes, iv, alias, peer }) => {
       const pending = String(id).startsWith('pending:')
       if (pending) id = id.slice(8)
-      const raw = await crypto.subtle.decrypt({ name: 'AES-GCM', iv, additionalData: encode(id + origin) }, key, bytes)
-      return validate({ id, origin, token: new TextDecoder().decode(raw), alias, pending })
+      const raw = await crypto.subtle.decrypt({ name: 'AES-GCM', iv, additionalData: encode((peer?'WUT2|':'') + id + origin) }, key, bytes)
+      return validate({ id, origin, token: new TextDecoder().decode(raw), alias, pending, peer:peer===true })
     }))
     return entries.filter(entry => entry.status === 'fulfilled').map(entry => entry.value)
   }
   async function directory(row, trace) {
     const start = performance.now()
     if (row.peer) {
-      const info = await peer(row, { op: 'info' })
+      const info = await measure(trace,'discovery',()=>peer(row, { op: 'info' }))
       check(info.id === row.id && info.status === 'Online')
-      return { ...info, direct: true, ping: Math.round(performance.now() - start) }
+      const summary = { id:row.id, status:'Online', direct:true, peer:true, rtc:false,
+        name:row.alias || String(info.name||'Wut').slice(0,48),ping:Math.round(performance.now()-start),
+        unbounded:info.unbounded===true,device:(await sha(await sha(row.token))).slice(0,16) }
+      for (const key of ['sessions','capacity','freeMiB','totalMiB','cores','cpuPercent','swapMiB']) {
+        if (Number.isFinite(info[key]) && info[key]>=0) summary[key]=info[key]
+      }
+      return summary
     }
     await prove(row, trace)
     const response = await measure(trace, 'discovery', async () => {
@@ -289,6 +370,7 @@
     }
     if (op === 'pair' && !native) {
       clearRetry()
+      if (value?.peerCode) return webPair(value,saved,trace)
       const row = await measure(trace, 'code', () => {
         try {
           check(typeof value === 'string' && /^WUT1\.[A-Za-z0-9_-]{1,1200}$/.test(value))
@@ -339,6 +421,7 @@
     if (op === 'forget' && !native) {
       check(hex(value))
       clearRetry()
+      if (active?.id === value) active = undefined
       await storage(db => { db.delete('pending:' + value); return db.delete(value) })
       return true
     }
@@ -362,7 +445,7 @@
             // Promote only the row we actually proved, in one transaction.
             // A concurrent Forget or another pairing must win.
             const fingerprint = await sha(await sha(row.token))
-            await storage(db => {
+            const candidate = await storage(db => {
               const read = db.get('pending:' + id)
               read.onsuccess = () => {
                 if (read.result?.fingerprint === fingerprint) {
@@ -372,6 +455,10 @@
               }
               return read
             })
+            if (candidate?.fingerprint !== fingerprint) {
+              const current=await storage(db=>db.get(id))
+              if (current?.fingerprint!==fingerprint) problem('storage')
+            }
           }
           selected.set(id, row)
           return host
