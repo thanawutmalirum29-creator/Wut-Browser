@@ -42,10 +42,18 @@ Cloud Play ผ่าน 149/150 แต่กรณี authenticated recovery พ
 
 Smoke 1/2/4/6/8 ผ่านตรวจต้นฉบับทั้ง QA และ Root; Runtime ผ่านตรวจหลักฐานแยก; Android build ผ่านและ native lanes กำลังทำงาน ยังไม่ Merge/Release
 
+## ผลตรวจเฉพาะจุดล่าสุด
+
+ตรวจคำสั่ง Cloud Play จริงแล้วเป็น KeyA-down หนึ่งครั้งและคำสั่งปล่อยปุ่มหนึ่งครั้ง ซอร์สแอปไม่เปลี่ยน แก้ test ให้ตรวจ command/sequence/สิทธิ์และข้อมูลทั้งหมดอย่างเจาะจง ผู้ตรวจอิสระอนุมัติ และ Chromium รันทั้งไฟล์ผ่าน 9/9; กำลังตรวจ Cloud ชุดสั้นเต็มก่อนรวมรอบถัดไป
+
+Android API 35 ผ่าน 39/42 ล้ม 1 และข้ามตาม provider 2: retirement ใหม่และ GamingControls ผ่านแล้ว จุดที่ล้มใหม่คือ Profiles panel หายระหว่าง scroll ภาษาไทย กำลังตรวจสาเหตุจากภาพ/XML จริง ส่วน API 37 controls ผ่าน 9/9 และ upgrade ทั้งสาม lane สำเร็จ
+
 ## งานที่เหลือ
 
+**คำสั่งล่าสุดของเจ้าของ:** พัก 30/60 นาทีระหว่างพัฒนา แล้วทดสอบบนซอร์สสุดท้ายก่อนเผยแพร่ เปลี่ยนหัว PR เป็น `[qualify-shards]` แล้ว จึงยังรัน Android ชุดเดิมและ smoke แต่ไม่เริ่มรอบยาวบนแพตช์ระหว่างทาง ตัวตรวจและเกณฑ์เผยแพร่สุดท้ายคงเดิม
+
 1. ทดสอบแพตช์รวมบน CI ใหม่: Android canonical/API 35/shards/upgrades, Web, Runtime, Desktop และ Cloud
-2. ตรวจผล browser/native, storage regression ใหม่และ 8-stream 30/60 นาทีจากต้นฉบับที่ตรงซอร์ส โดยคง assertions และเวลาเดิม
+2. ตรวจผล browser/native และ storage regression ใหม่ก่อน พัก 8-stream 30/60 นาทีไว้รันตอนซอร์สสุดท้ายพร้อม โดยคง assertions และเวลาเดิม
 3. เมื่อผ่านครบจึง normal merge/exact-main/signing/install-over และเผยแพร่ Preview; เก็บ checkpoint สถานะแยกจาก candidate ระหว่างรัน
 4. ทดสอบอุปกรณ์จริง, iPad/PWA, เครือข่ายภายนอกและ 120 นาทีตามเกณฑ์ Stable; ไม่สร้างบริการเสียเงิน
 

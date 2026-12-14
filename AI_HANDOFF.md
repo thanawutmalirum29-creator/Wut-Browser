@@ -11,6 +11,8 @@ Updated: 2026-12-15 06:28 Asia/Bangkok. Continue the existing PR; do not restart
 
 ## Progress — unchanged acceptance rubric
 
+**Latest owner instruction (15 December): postpone 30/60-minute endurance during development; run it only when the final source is ready, before publication.** PR #31 now uses the existing `[qualify-shards]` title, which keeps native qualification shards and short suites while selecting the smoke channel. Do not start intermediate endurance again. Existing validators and final release requirements remain unchanged. The active mixed run has no individual-job cancel control; preserve its finishing Android originals before cancelling remaining endurance. Cancelled work is never a pass or forced reuse.
+
 Overall **10/21 = 47.6% (48% rounded)**. A bug fix or a passing subset does not complete a delivery stage.
 
 | Workstream | Accepted stages |
@@ -60,6 +62,12 @@ The published integration includes all approved source and preserved evidence be
 - Isolated diagnostic branch `work/receiver-recovery-diagnostic-434`, remote `d5782a74433142615f31d882cd064bf98f3662c2`, exact tree `e54b91a77de1cbcbd151966ecc8589d16ad0f350`, matches author `24150dd`. Only sanitized owned-fixture logging and a dedicated push workflow; original assertions/deadlines retained. Root and Host independently reviewed it. It cannot qualify the candidate.
 - [Original failure and smoke proof](docs/evidence/qualification-434f871-20261215/README.md); [source and diagnostic identity](docs/evidence/qualification-434f871/cloud-play-blocker.json). Candidate and main remain unchanged; further work must fix or correctly establish the cause before any candidate update.
 
+## Reviewed short-suite follow-up and remaining Android failure
+
+The receiver recovery diagnostic `49419622019` preserved the original failure and recorded one rejected KeyA-down followed by a single numbered release-only KeyA-up, both at sequence 8. No extra navigation/open occurred; profile identity, URL, saved score and allocation stayed intact. Reviewed test-only correction `a54b0f8` replaces a broad RPC count with the exact two full command bodies and full profile equality with explicitly acknowledged sequence 8. It permits no extra/down/navigation/open replay and changes no product bytes, sandbox or deadline. Isolated full-peer verification `49420668675` on `d058944` passed **9/9, no skips**; Root independently validated original ZIP `16823956462` and all eight bound source hashes. Full Cloud short-suite verification is next while the Android defect is investigated; this does not make old candidate 434 pass.
+
+Fresh Android API 35 completed **42 = 39 pass / 1 fail / 2 allowed skips**. New retirement and all three GamingControls cases pass; the remaining failure is `ProfileLocalizationDeviceTest.englishAndThaiExplainProfilesAndCancelDestructiveActions`, where the actual Profiles sheet disappears during a scroll while seeking Thai Go to tab. PNG/XML agree the sheet is absent, so it is not classified as the earlier stale-cache problem. API 37 controls pass 9/9, and the other short shards/three upgrade lanes report success; canonical remains active at this checkpoint. Host agent is diagnosing the original localization failure without changing deadlines or dropping assertions.
+
 ## Actual four-agent team and isolated work
 
 | Agent | Ownership / current state |
@@ -83,7 +91,7 @@ Use four agents total. Historical references to six agents in the archive descri
 
 1. Observe the three fresh runs above. Publication used checked expected-head fast-forwards and exact-tree verification. Validate native inventories (canonical 68, API 35 42, controls 9) and the unchanged predicates against their actual originals; do not infer success from local compilation.
 2. Freeze the candidate while collecting fresh originals. Keep diagnostic evidence and subsequent status-only checkpoints on the separate work branch so they do not restart qualification. Diagnose actual failures without changing deadlines or lowering assertions.
-3. Require the unchanged Android canonical/API 35/shards/upgrades, Web, Runtime, Desktop, Cloud and independent 8-stream 30/60-minute Preview gates. Reuse only when the existing planner and validators allow the exact inputs.
+3. First complete repaired-source short suites and unchanged Android canonical/API 35/shards/upgrades, Web, Runtime, Desktop and Cloud. Per the latest owner instruction, defer independent 8-stream 30/60-minute Preview gates until the final source is ready. Then use the final qualification title/checkpoint and require both original reports before release. Reuse only when the existing planner and validators allow the exact inputs.
 4. Only after all required gates pass: preflight main, PR, release/tag collisions and in-flight publication; merge #31 with `[publish-preview-v0.2.1]`. Freeze actual main through signing, production-signed 11→12 install-over and public-download verification.
 5. Publish only `v0.2.1-preview`, prerelease, not Latest. Physical Android/iPad/Safari, real carrier changes/reboot/gameplay, authorized external hosts and Stable 120-minute acceptance remain separate pending requirements. No paid infrastructure or public relay.
 

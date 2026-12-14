@@ -1,0 +1,51 @@
+{
+  "run": 49418134247,
+  "job": 152113752112,
+  "head": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+  "testedMerge": "36ee0920b6d81bb4ca52d61db6fde5af58c5597f",
+  "tree": "27dc51f577d2c1bec47b9810baa6bf3ff89d3cbe",
+  "artifact": 16822701862,
+  "artifactSha256": "ca19a6e576c8aafea14104d939281626fdba44393993a6654ad868d727c04e9c",
+  "artifactSize": 3981285,
+  "summary": {
+    "tests": 38,
+    "passed": 30,
+    "failed": 0,
+    "skipped": 8,
+    "runnerCompleted": true,
+    "incompleteTests": 0
+  },
+  "newRetirementMethodPassed": true,
+  "exactSourceInventory": true,
+  "rawReparsedAndMatched": true,
+  "immutableBuildInputsMatchedGitHubArtifactMetadata": true,
+  "device": {
+    "status": "passed",
+    "lane": "browser-cloud",
+    "serial": "emulator-5554",
+    "source": "36ee0920b6d81bb4ca52d61db6fde5af58c5597f",
+    "androidApi": 37,
+    "sdkFull": "37.0",
+    "abi": "x86_64",
+    "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+    "systemImageRevision": "8",
+    "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+    "requiredProfileOperations": true,
+    "profileCapabilitiesMustActuallyPass": true,
+    "sequence": [
+      "browser-cloud-code12"
+    ],
+    "startedEpochMs": 1797290778719,
+    "finishedStage": "complete",
+    "exitCode": 0,
+    "finishedEpochMs": 1797291000689
+  },
+  "originalHashes": {
+    "android-tests.json": "561c4fe1dd9abcb48edad2dc7087c468b70961cf888fc5aa2eef75ca0ba1942a",
+    "android-tests.xml": "b51a608339a695d24b5c8d82a2de0cd5b01d5850123428da6b8a9ea9d0afb263",
+    "instrumentation-raw.txt": "fc56da561e58031c37ab7f61496e38f49b27831e8c2739ccc964e46e5a3ffb79",
+    "build-inputs.json": "0d2a5f441031b049aaeb6e0a5c004e42f91bb2e9234656d40baf08eff73937bd",
+    "device-run.json": "4911bcc96522d739ae06f0fb6578dffa45bbf2a8f32fb109edd1b543813a7cff"
+  },
+  "scope": "One successful native shadow; canonical/API35 and complete qualification still required."
+}

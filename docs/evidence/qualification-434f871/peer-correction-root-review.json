@@ -1,0 +1,21 @@
+{
+  "reviewer": "Root",
+  "artifact": 16823956462,
+  "zipSha256": "a36e6edb2022c6e7e0227eb3702ce2f23553b2da941ef724da847065468f7a66",
+  "run": 49420668675,
+  "source": "d058944998b3b7a3ddd16469925e65a382f99765",
+  "tree": "94837b48b7ab1b4d7f8c69e0ead5c454e52c3e18",
+  "sourceHashes": 8,
+  "counts": {
+    "tests": 9,
+    "pass": 9,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "testExact": true,
+  "rawReporter": "Node spec reporter; filename retains original-test.tap, parsed actual \u2139 footer without altering original bytes",
+  "rawLogSha256": "ebedd79e9f0e97bc63daa3a4ca46350fa7f03ded88df5bfeb07d817080fd0bca",
+  "scope": "Entire original peer file in actual Chromium on isolated correction branch; not full candidate qualification."
+}

@@ -1,0 +1,31 @@
+{
+  "run": 49418134247,
+  "job": 152113752112,
+  "head": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+  "testedMerge": "36ee0920b6d81bb4ca52d61db6fde5af58c5597f",
+  "tree": "27dc51f577d2c1bec47b9810baa6bf3ff89d3cbe",
+  "artifactId": 16822701862,
+  "artifactName": "shadow-browser-cloud-1",
+  "archiveBytes": 3981285,
+  "archiveSha256": "ca19a6e576c8aafea14104d939281626fdba44393993a6654ad868d727c04e9c",
+  "archiveRetainedLocally": "/workspace/scratch/a3dade00c754/android-native-49418134247/browser-cloud/original-16822701862.zip",
+  "selectedOriginalFiles": {
+    "android-tests.json": "561c4fe1dd9abcb48edad2dc7087c468b70961cf888fc5aa2eef75ca0ba1942a",
+    "android-tests.xml": "b51a608339a695d24b5c8d82a2de0cd5b01d5850123428da6b8a9ea9d0afb263",
+    "instrumentation-raw.txt": "fc56da561e58031c37ab7f61496e38f49b27831e8c2739ccc964e46e5a3ffb79",
+    "device-run.json": "4911bcc96522d739ae06f0fb6578dffa45bbf2a8f32fb109edd1b543813a7cff",
+    "build-inputs.json": "0d2a5f441031b049aaeb6e0a5c004e42f91bb2e9234656d40baf08eff73937bd",
+    "device-fingerprint.txt": "c48dc581bd2abfaa3f122516d4d554c23b64a2ae633ecdde68fc16be6b7b7afd",
+    "webview-provider.txt": "a78c98b74e45c0d266ddacca8a3b7070f1c8890727c636fdab2f25bd0133b278",
+    "preserved-candidate-inputs.json": "3e38049cbda5bb6cc53829b7f3b4c40933f5b1f48b0f3b3734e6cf92a0219494",
+    "network-fixture-packaging.json": "8373c73e4d9d3e32f037003c3d20bf523f4ce9332b09e7a84d87430913d41b4d",
+    "network-fixture-pki.json": "59e8b13080ffcbbcbf6a39998bf3a3bee671e16f751a1fba964bea7048fee962",
+    "emulator-image-package.xml": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+    "emulator-version.txt": "3ff97565dc43f47ef8751d5e1f25224e7f12a6283ebd43cd574071a26064e6e1",
+    "main-suite-metrics.json": "34a10449eade50fe55877ca0995f17f6528cdd4815d1f28cbbe300744b32d027",
+    "device-test-evidence.json": "34a10449eade50fe55877ca0995f17f6528cdd4815d1f28cbbe300744b32d027"
+  },
+  "analysisReceiptSha256": "9173e8eb318d374008cd5e1ee1fedd0dee65c41a36c7968ab338beed6b0382d7",
+  "scope": "Selected original runner/receipt/device evidence retained byte-for-byte; full original artifact ZIP remains in GitHub Actions and the local checkpoint. No recompression or rewritten original test records.",
+  "qualification": false
+}
