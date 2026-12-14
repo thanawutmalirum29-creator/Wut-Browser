@@ -34,6 +34,12 @@ internal object PeerWire {
         .retryOnConnectionFailure(false).callTimeout(20, java.util.concurrent.TimeUnit.SECONDS).build()
     fun token() = ByteArray(32).also(random::nextBytes).toByteString().hex()
     fun hash(value: String) = value.encodeUtf8().sha256().hex()
+    // The receiver can retain this grant before the single-use invitation is spent.
+    // Never persist the ticket or the independently generated receiver seed.
+    fun grant(id: String, ticket: String, seed: String): String {
+        require(hex.matches(id) && hex.matches(ticket) && hex.matches(seed))
+        return hash("wut-peer-v2|grant|$id|$ticket|$seed")
+    }
     fun encode(value: JSONObject) = "WUT2." + Base64.getUrlEncoder().withoutPadding().encodeToString(value.toString().toByteArray())
     fun decode(code: String) = validate(JSONObject(String(Base64.getUrlDecoder().decode(code.substring(5)))))
 
@@ -66,7 +72,10 @@ internal object PeerWire {
         return JSONObject().put("protocol", "wut-peer-v2").put("scope", "tabs")
             .put("id", row.getString("id")).put("token", row.getString("token"))
             .put("addresses", array).put("relay", row.optBoolean("relay"))
-            .also { if (row.has("expires")) it.put("expires", row.getLong("expires")) }
+            .also {
+                if (row.has("expires")) it.put("expires", row.getLong("expires"))
+                if (row.opt("seededGrant") == true) it.put("seededGrant", true)
+            }
     }
 
     // Independent keys for each direction. A reply authenticates the exact request, including its random IV.
@@ -154,7 +163,7 @@ internal class PeerGrants(private val now: () -> Long = System::currentTimeMilli
         val secret = PeerWire.token()
         expires = now() + 300_000
         val code = PeerWire.encode(JSONObject().put("protocol", "wut-peer-v2").put("scope", "tabs")
-            .put("id", id).put("token", secret).put("expires", expires)
+            .put("id", id).put("token", secret).put("expires", expires).put("seededGrant", true)
             .put("addresses", JSONArray(ips)).put("relay", relay))
         require(code.length <= 1205)
         PeerWire.decode(code)
@@ -175,9 +184,11 @@ internal class PeerGrants(private val now: () -> Long = System::currentTimeMilli
         val body = message.getJSONObject("body")
         if (device == null) {
             require(body.getString("op") == "pair")
+            val grantKey = if (body.has("seed")) PeerWire.grant(id, key, body.get("seed") as String)
+                else PeerWire.token() // pre-0.2.1 receivers
             forgetInvite()
             val name = body.optString("name").filterNot(Char::isISOControl).take(48).ifBlank { "Wut" }
-            val grant = Device(PeerWire.token(), name, time)
+            val grant = Device(grantKey, name, time)
             devices[grant.handle] = grant
             return Request(grant, body, key, true)
         }

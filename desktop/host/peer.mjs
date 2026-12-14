@@ -17,6 +17,13 @@ const check = ok => { if (!ok) throw Error('Invalid peer message') }
 const maxRequest = 128 * 1024
 const maxResponse = 4 * 1024 * 1024
 
+// Matches Android PeerWire.grant. A missed first reply can be recovered
+// with a fresh, authenticated info request, never by replaying the ticket.
+export function peerGrant(id, ticket, seed) {
+  check(hex(id) && hex(ticket) && hex(seed))
+  return handle(['wut-peer-v2', 'grant', id, ticket, seed].join('|'))
+}
+
 function validAddress(ip) {
   if (!isIP(ip) || ip.includes('%') || ip === '168.63.129.16') return false
   const address = ipaddr.parse(ip)
@@ -28,7 +35,7 @@ function validate(row) {
     Array.isArray(row.addresses) && JSON.stringify(row.addresses).length <= 600 &&
     (row.addresses.length || row.relay === true) && row.addresses.every(validAddress))
   const { protocol, scope, id, token, expires, addresses, relay } = row
-  return { protocol, scope, id, token, expires, addresses, relay: relay === true }
+  return { protocol, scope, id, token, expires, addresses, relay: relay === true, seededGrant: row.seededGrant === true }
 }
 
 function cipherKey(row, replyTo) {
@@ -95,8 +102,8 @@ export function authority({ pool, metrics, now = Date.now }) {
     try {
       if (!guest) {
         check(body.op === 'pair')
+        const grant = body.seed === undefined ? token() : peerGrant(id, ticket, body.seed)
         ticket = null
-        const grant = token()
         devices.set(handle(grant), { token: grant, nonces: new Map() })
         value = { ...await info(), grant }
       } else {
@@ -123,7 +130,7 @@ export function authority({ pool, metrics, now = Date.now }) {
     issue(addresses, relay = false) {
       ticket = token()
       expires = now() + 300000
-      const data = validate({ protocol: 'wut-peer-v2', scope: 'tabs', addresses, id, token: ticket, expires, relay })
+      const data = validate({ protocol: 'wut-peer-v2', scope: 'tabs', addresses, id, token: ticket, expires, relay, seededGrant: true })
       const code = 'WUT2.' + Buffer.from(JSON.stringify(data)).toString('base64url')
       check(code.length <= 1205)
       return { code, expires }
@@ -233,6 +240,5 @@ export function parseCode(code) {
   check(/^WUT2\.[A-Za-z0-9_-]{1,1200}$/.test(code))
   const row = validate(JSON.parse(Buffer.from(code.slice(5), 'base64url')))
   check(Number.isSafeInteger(row.expires) && row.expires > Date.now() && row.expires <= Date.now() + 660000)
-  const { protocol, scope, id, token, expires, addresses, relay } = row
-  return { protocol, scope, id, token, expires, addresses, relay: relay === true }
+  return row
 }

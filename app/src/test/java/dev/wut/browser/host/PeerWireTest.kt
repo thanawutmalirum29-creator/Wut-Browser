@@ -34,6 +34,23 @@ class PeerWireTest {
         assertSame(other.device, grants.accept(packet(other.device.key, "open")).device)
     }
 
+    @Test fun seededGrantSurvivesLostReplyButCannotRedeemTheInvitationTwice() {
+        val row = invite()
+        assertTrue(row.getBoolean("seededGrant"))
+        val key = row.getString("token")
+        val seed = "01".repeat(32)
+        fun pair(value: String) = PeerWire.seal(grants.id, key, JSONObject().put("at", now)
+            .put("body", JSONObject().put("op", "pair").put("seed", value)))
+        assertTrue(runCatching { grants.accept(pair("short")) }.isFailure)
+        grants.accept(pair(seed)) // discard the reply
+        assertTrue(runCatching { grants.accept(pair(seed)) }.isFailure)
+        val candidate = PeerWire.grant(grants.id, key, seed)
+        assertEquals(candidate, grants.accept(packet(candidate, "info")).device.key)
+        assertTrue(runCatching { grants.accept(packet(PeerWire.grant(grants.id, key, PeerWire.token()), "info")) }.isFailure)
+        assertEquals("ed40eee4ceaa5d2a290ed64905df3878e11e8843711c0f91275b04d86c595439",
+            PeerWire.grant("45".repeat(32), "ab".repeat(32), seed))
+    }
+
     @Test fun desktopFramesAndUntrustedMetadata() {
         // desktop/host/peer.mjs seal(), 12-byte IVs filled with 19 and 20, respectively.
         val b64 = java.util.Base64.getDecoder()

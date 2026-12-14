@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomBytes, randomUUID } from 'node:crypto'
 import { once } from 'node:events'
-import { authority, open, seal, parseCode } from '../peer.mjs'
+import { authority, open, seal, parseCode, peerGrant } from '../peer.mjs'
 import { relayServer } from '../../../cloud/public/relay.mjs'
 
 const fixture = () => {
@@ -60,4 +60,26 @@ test('opaque relay routes only to the registered device and returns its authenti
   const response = await fetch(url, { method:'POST', body:packet })
   assert.equal(response.status, 200)
   assert.equal(open(ticket, Buffer.from(await response.arrayBuffer()), packet).value.id, host.id)
+})
+
+
+test('Android and Desktop recover the same single-use WUT2 grant after a dropped reply', async () => {
+  const { host } = fixture()
+  const ticket = parseCode(host.issue(['192.168.1.8']).code)
+  assert.equal(ticket.seededGrant, true)
+  const seed = '01'.repeat(32)
+  assert.equal(peerGrant('45'.repeat(32), 'ab'.repeat(32), seed),
+    'ed40eee4ceaa5d2a290ed64905df3878e11e8843711c0f91275b04d86c595439')
+  const pair = seed => seal(ticket, { at: Date.now(), body: { op:'pair', seed } })
+  const bad = pair('short')
+  assert.equal(open(ticket, await host.processPacket(bad), bad).ok, false)
+  await host.processPacket(pair(seed))
+  await assert.rejects(host.processPacket(pair(seed)))
+  const row = { ...ticket, token:peerGrant(ticket.id, ticket.token, seed) }
+  const info = row => seal(row, { at:Date.now(), body:{op:'info'} })
+  const req = info(row)
+  assert.equal(open(row, await host.processPacket(req), req).value.id, host.id)
+  await assert.rejects(host.processPacket(info({...row, token:peerGrant(ticket.id,ticket.token,'00'.repeat(32))})))
+  host.clear()
+  await assert.rejects(host.processPacket(info(row)))
 })
