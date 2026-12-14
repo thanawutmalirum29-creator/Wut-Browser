@@ -398,13 +398,13 @@ def promote_web():
     main = api("commits/main")
     if main["sha"] != ctx["source"]:
         check([p["sha"] for p in main["parents"]] == [ctx["source"]] and main["commit"]["message"] == message
-              and [f["filename"] for f in main["files"]] == ["production-web.json"],
+              and [f["filename"] for f in main["files"]] == ["web/production-web.json"],
               "Main changed before Web promotion")
         import base64
-        check(json.loads(base64.b64decode(api("contents/production-web.json?ref=" + main["sha"])["content"])) == pin,
+        check(json.loads(base64.b64decode(api("contents/web/production-web.json?ref=" + main["sha"])["content"])) == pin,
               "Unexpected Web pin")
         return
-    tree = create("trees", dict(base_tree=ctx["tree"], tree=[dict(path="production-web.json", mode="100644",
+    tree = create("trees", dict(base_tree=ctx["tree"], tree=[dict(path="web/production-web.json", mode="100644",
                   type="blob", content=json.dumps(pin, indent=2) + "\n")]))
     commit = create("commits", dict(message=message, tree=tree, parents=[ctx["source"]]))
     subprocess.run(["gh", "api", "--method", "PATCH", f"repos/{REPO}/git/refs/heads/main",

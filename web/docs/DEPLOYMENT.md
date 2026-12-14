@@ -2,7 +2,7 @@
 
 ## Production and preview since Web 0.3.5
 
-Keep the Pages build command as `npm run build` from `web`. Branch builds compile Web Preview from source. On the production branch, Pages must use the SHA-256 pinned public release ZIP in `production-web.json`. A missing or invalid archive fails the build. A verified Stable release promotes the pin after the full 30/60/120 gate and public asset verification. Check the deployed shell-manifest.json and service worker against the ZIP after the promotion. The production origin stays unchanged. Earlier deployment notes below are historical.
+Keep the Pages build command as `npm run build` from `web`. Branch builds compile Web Preview from source. On the production branch, Pages must use the SHA-256 pinned public release ZIP in `web/production-web.json`. A missing or invalid archive fails the build. A verified Stable release promotes the pin after the full 30/60/120 gate and public asset verification. Check the deployed shell-manifest.json and service worker against the ZIP after the promotion. Keep the pin inside the Pages project root so the release commit changes a watched path. The production origin stays unchanged. Earlier deployment notes below are historical.
 
 Status checkpoint: **13 December 2026 (Asia/Bangkok)**. The dedicated **`wut-browser-web`** Cloudflare Pages project serves **Web 0.2.1 Preview** at **[https://wut-browser-web.pages.dev/](https://wut-browser-web.pages.dev/)**. Existing projects were left intact. The account plan screen was checked during the initial 12 December deployment: **Free, $0, Current plan**. This release adds no paid upgrade, custom domain, Functions, database or storage binding.
 

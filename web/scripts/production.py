@@ -8,7 +8,7 @@ import subprocess
 import zipfile
 
 root = Path(__file__).resolve().parents[1]
-pin = json.loads((root.parent / "production-web.json").read_text())
+pin = json.loads((root / "production-web.json").read_text())
 tag, name = pin["release"], pin["archive"]
 if not re.fullmatch(r"v\d+\.\d+\.\d+", tag) or not re.fullmatch(r"wut-web-\d+\.\d+\.\d+-static\.zip", name):
     raise ValueError("Expected a production release and Web archive")

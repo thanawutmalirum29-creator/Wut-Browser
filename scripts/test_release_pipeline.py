@@ -185,6 +185,28 @@ class Publication(unittest.TestCase):
             pipeline.publish()
             return [call.args[0] for call in run.call_args_list]
 
+    def test_stable_pin_is_written_only_inside_the_pages_project(self):
+        digest = "sha256:" + "e" * 64
+        ctx = dict(self.ctx, tree="b" * 40)
+        uploads = [{pipeline.WEB_ARCHIVE: {"digest": digest}}, {pipeline.WEB_ARCHIVE: digest}, {"id": 777}]
+        with (patch.dict(pipeline.os.environ, {"GITHUB_JOB": "post"}),
+              patch.object(pipeline, "OUTPUT", self.path),
+              patch.object(pipeline, "context", return_value=ctx),
+              patch.object(pipeline, "read", side_effect=uploads),
+              patch.object(pipeline, "api", side_effect=[{"id": 777}, {"sha": ctx["source"]}]),
+              patch("release_pipeline.subprocess.check_output", side_effect=[b'{"sha":"tree"}', b'{"sha":"commit"}']) as create,
+              patch("release_pipeline.subprocess.run") as update):
+            pipeline.promote_web()
+            tree = json.loads(create.call_args_list[0].kwargs["input"])
+            self.assertEqual(len(tree["tree"]), 1)
+            pin = tree["tree"][0]
+            self.assertEqual(pin["path"], "web/production-web.json")
+            self.assertEqual(json.loads(pin["content"]), dict(release=pipeline.TAG, archive=pipeline.WEB_ARCHIVE, digest=digest))
+            self.assertIn("force=false", update.call_args.args[0])
+            with patch.dict(ctx, channel="preview"), self.assertRaises(ValueError):
+                pipeline.promote_web()
+            self.assertEqual(update.call_count, 1)
+
     def test_interrupted_upload_only_appends_missing_files(self):
         calls = self.resume([[self.draft], [self.complete]])
         uploads = [args for args in calls if args[:3] == ["gh", "release", "upload"]]
