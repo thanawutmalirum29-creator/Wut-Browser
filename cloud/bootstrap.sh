@@ -8,6 +8,7 @@ install_wut_direct() {
   [[ $player =~ ^https://([a-z0-9-]+\.)?wut-browser-web\.pages\.dev$ ]] || {
     echo 'Use the exact Wut Browser production or Pages preview origin.' >&2; return 1;
   }
+  command -v sha256sum >/dev/null || { echo 'Install coreutils before starting setup.' >&2; return 1; }
   [[ -t 1 && -t 2 ]] || { echo 'Run in a private interactive terminal to display the one-use QR.' >&2; return 1; }
   if (( EUID != 0 )); then
     command -v sudo >/dev/null || { echo 'Use a root terminal on the new host.' >&2; return 1; }

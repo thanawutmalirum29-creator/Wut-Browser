@@ -6,6 +6,8 @@ services:
     pull_policy: never
     volumes:
       - ./deploy/container.cjs:/opt/wut/desktop/deploy/container.cjs:ro
+      - ./public/package.json:/opt/wut/desktop/public/package.json:ro
+      - ../desktop/host/peer.mjs:/opt/wut/desktop/host/peer.mjs:ro
       - ./public/direct-cli.mjs:/opt/wut/desktop/public/direct-cli.mjs:ro
       - ./public/direct.mjs:/opt/wut/desktop/public/direct.mjs:ro
       - ./public/protocol.mjs:/opt/wut/desktop/public/protocol.mjs:ro

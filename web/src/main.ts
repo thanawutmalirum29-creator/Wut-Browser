@@ -923,11 +923,13 @@ const cloudPanel = $<HTMLDetailsElement>('#cloud-play');
 const installer = $('#host-installer');
 // Pin the reviewed Host independently of the Pages branch and Web build.
 declare const __HOST_REVISION__: string;
+declare const __HOST_SHA__: string;
 const hostRevision = __HOST_REVISION__;
 if (/^https:\/\/([a-z0-9-]+\.)?wut-browser-web\.pages\.dev$/.test(location.origin)) {
   const command = installer.querySelector('textarea')!;
   const src = 'https://raw.githubusercontent.com/thanawutmalirum29-creator/Wut-Browser/' + hostRevision + '/cloud/bootstrap.sh';
-  command.value = 'curl -fsSL ' + src + ' | bash -s -- ' + hostRevision + ' ' + location.origin;
+  // Verify the full file before invoking Bash, including on a truncated download.
+  command.value = `(set -eu; f=$(mktemp); trap 'unlink "$f"' EXIT; curl -fsSL --proto '=https' --proto-redir '=https' --retry 3 -o "$f" ${src}; echo "${__HOST_SHA__}  $f" | sha256sum -c -; bash "$f" ${hostRevision} ${location.origin})`;
   installer.hidden = false;
   $('#copy-install').onclick = async () => {
     try { await navigator.clipboard.writeText(command.value); toast(t('copiedSetup')); }

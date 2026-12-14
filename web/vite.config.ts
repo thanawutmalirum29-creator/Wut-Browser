@@ -42,7 +42,7 @@ export default defineConfig({
       });
     },
   }],
-  define: { __HOST_REVISION__: JSON.stringify(hostPin.revision), __APP_VERSION__: JSON.stringify(pkg.version), __LOCAL_RUNTIME_LAB_PATH__: JSON.stringify(base + localRuntime.entry) },
+  define: { __HOST_REVISION__: JSON.stringify(hostPin.revision), __HOST_SHA__: JSON.stringify(hostPin.sha256), __APP_VERSION__: JSON.stringify(pkg.version), __LOCAL_RUNTIME_LAB_PATH__: JSON.stringify(base + localRuntime.entry) },
   build: { target: ['chrome109', 'firefox115', 'safari16.4'], sourcemap: false, assetsInlineLimit: 0,
     rollupOptions: { input: { main: new URL('./index.html', import.meta.url).pathname,
       diagnostics: new URL('./diagnostics/index.html', import.meta.url).pathname,
