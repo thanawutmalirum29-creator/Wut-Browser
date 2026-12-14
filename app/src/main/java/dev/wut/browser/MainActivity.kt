@@ -102,7 +102,7 @@ class MainActivity : ComponentActivity(), BrowserHost {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        acceptExternalLink(intent)
+        if (::engine.isInitialized) acceptExternalLink(intent)
     }
 
     private val browserRole = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { }
@@ -120,6 +120,22 @@ class MainActivity : ComponentActivity(), BrowserHost {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // An installed WebView APK can still have no active Android provider. Engine
+        // construction probes WebView features, so handle this before opening a session.
+        if (runCatching { android.webkit.WebView.getCurrentWebViewPackage() }.getOrNull() == null) {
+            val thai = resources.configuration.locales[0].language == "th"
+            AlertDialog.Builder(this)
+                .setTitle("Wut Browser")
+                .setMessage(if (thai) "โปรดเปิดใช้หรืออัปเดต Android System WebView ในการตั้งค่า Android แล้วเปิด Wut Browser อีกครั้ง"
+                    else "Enable or update Android System WebView in Android settings, then reopen Wut Browser.")
+                .setPositiveButton(if (thai) "เปิดการตั้งค่า" else "Open settings") { _, _ ->
+                    runCatching { startActivity(Intent(Settings.ACTION_APPLICATION_SETTINGS)) }
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .setOnDismissListener { finish() }
+                .show()
+            return
+        }
         enableEdgeToEdge()
         gaming = savedInstanceState?.getBoolean("wutGaming", false) ?: false
         fullscreenTabs = savedInstanceState?.getBoolean("wutFullscreenTabs", false) ?: false

@@ -119,3 +119,9 @@ PR #8 รวมจริงที่ main`2d9dabc` เมื่อ04:40:20น. �
 วันที่13ธันวาคม2026 ตรวจ [Roblox Web Play Beta](https://en.help.roblox.com/hc/en-us/articles/56268653893524-Play-Roblox-in-Your-Web-Browser-Web-Play-Beta) และ [ประกาศ Public Beta วันที่1ธันวาคม2026](https://devforum.roblox.com/t/web-play-public-beta-now-rolling-out/5011667): ช่องทางทางการรองรับ Chrome บน Windows/macOS/Android ตามสิทธิ์บัญชีและอุปกรณ์ ผู้ใช้กด Play in browser จากเว็บ Roblox เอง ขณะนี้ Roblox ระบุว่ายังไม่เปิดบน iPhone/iPad/Safari ดังนั้นการเพิ่ม Wut ไป Home Screen ไม่ทำให้ช่องทางนี้รองรับ iOS โดยอัตโนมัติ Wut ยังไม่ได้ทดสอบบัญชี/เกม Roblox จริงและไม่แก้ eligibility, browser identity หรือ security controls
 
 สำหรับพื้นที่จัดเก็บใช้ [นโยบาย WebKit](https://webkit.org/blog/14403/updates-to-storage-policy/) และ [OPFS ของ WebKit](https://webkit.org/blog/12257/the-file-system-access-api-with-origin-private-file-system/) เป็นข้อจำกัดตั้งต้น แต่เลือก backend จาก API ที่ตรวจพบจริงและทดสอบ readback ไม่ใช้หมายเลข Safari เป็นหลักฐานว่าการเก็บข้อมูลสำเร็จ ค่า quota เป็นค่าประมาณและอาจถูก OS/browser ล้างได้
+
+## Wut Keyboard และการเชื่อมกับ WutOS
+
+Wut Keyboard เป็นแป้นมาตรฐานสำหรับทุกผลิตภัณฑ์ Wut ใช้ [ข้อกำหนดกลางแบบมีเวอร์ชัน](https://github.com/thanawutmalirum29-creator/WutOS/tree/main/keyboard) และ [วิธีทดสอบแต่ละแพลตฟอร์ม](docs/KEYBOARD_OVERLAY.md) คงแป้นภายในเป็นค่าเริ่มต้นในช่องที่รองรับ ให้ผู้ใช้เลือกแป้นระบบได้ และตรวจการปกปิดช่องรหัสผ่าน การย้ายโฟกัส และการยกเลิกคำสั่งขณะสลับแท็บ
+
+ก่อนประกาศรองรับบทบาทเบราว์เซอร์หลัก ให้ทดสอบการเปิดลิงก์จากแอปอื่นและการเปลี่ยนค่า default ด้วย APK ที่ลงนามจริง ตรวจการย้ายข้อมูลจากรุ่นเสถียรล่าสุด แล้วตรวจการรับรุ่นผ่าน Wut Update Center และ AOSP import โดยคง Application ID และกุญแจเดิม

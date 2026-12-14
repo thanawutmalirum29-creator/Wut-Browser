@@ -1,0 +1,7 @@
+# Working on Wut Browser
+
+Read [project status](PROJECT_STATUS.md), [roadmap](ROADMAP.md) and [release controls](docs/RELEASE_PIPELINE.md) before changes. Check in-flight releases, recovery jobs and overlapping pull requests before merging. Do not advance main during publication that requires its exact SHA. Keep release evidence tied to the tested files, build tools, runner and signing identity. Preserve existing data, app ID, browser profiles and Local and Cloud modes.
+
+Wut Keyboard is the common keyboard for every Wut product. Its original web layouts came from this repository. Change the [central WutOS spec](https://github.com/thanawutmalirum29-creator/WutOS/tree/main/keyboard) once and follow [the generation and verification procedure](docs/KEYBOARD_OVERLAY.md). Keep the Web, Compose, Cloud and desktop clients in sync with the Android IME. Avoid logging typed content or transferring edits outside the selected session. Keep the system keyboard available by explicit choice.
+
+Use the browser repository as the sole source of browser code. WutOS consumes signed stable APKs. See [architecture](ARCHITECTURE.md) and [handoff](HANDOFF.md) for integration checks.
