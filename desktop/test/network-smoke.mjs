@@ -104,7 +104,17 @@ try {
   await gateways[0].shutdown()
   await page.locator('.pane[data-kind=cloud]:visible [data-connection]').first().click()
   await frames[0].selectOption('#height','480')
-  await frames[0].waitForFunction(() => document.querySelector('#snapshot').height === 480)
+  try {
+    await frames[0].waitForFunction(() => document.querySelector('#snapshot').height === 480)
+  } catch (error) {
+    // Only geometry and status. Never include a URL, session, credential or user input.
+    console.error('Backup gateway snapshot', await frames[0].evaluate(() => ({
+      status: window.wutTab.info().status, selected: document.querySelector('#height').value,
+      received: document.querySelector('#snapshot').height, mode: document.querySelector('#mode').value,
+      viewport: [innerWidth, innerHeight], visibility: document.visibilityState
+    })))
+    throw error
+  }
   assert.equal(await second.evaluate(() => window.instance), instance)
   assert.equal(tabs.size, 2)
   const identities = await page.evaluate(async () => {

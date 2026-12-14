@@ -44,7 +44,7 @@
     return { width, height }
   }
   const sameSize = (a, b) => a?.width === b?.width && a?.height === b?.height
-  let fitted, autoFit, fitTimer, fitting = false, retriedSize
+  let fitted, autoFit, fitTimer, fitting = false, retriedSize, pendingQuality = false
   function resize() {
     clearTimeout(fitTimer)
     fitTimer = setTimeout(fit, 120)
@@ -66,7 +66,15 @@
       if (!sameSize(view, paneSize())) resize()
     } catch {
       if (!closed && navigator.onLine) fitTimer = setTimeout(fit, 3000)
-    } finally { fitting = false }
+    } finally {
+      fitting = false
+      // Keep resize and quality requests serialized across gateway failover.
+      // Read the latest controls after either a successful or a failed fit.
+      if (pendingQuality) {
+        pendingQuality = false
+        void quality()
+      }
+    }
   }
   let touchScroll = false
   $('#touch-mode span').textContent = tr('Swipe to scroll · off for mouse drag', 'ปัดเพื่อเลื่อน · ปิดเพื่อลากแบบเมาส์')
@@ -626,7 +634,11 @@
     forward: () => action('forward'), navigate: value => https(value) && action('navigate', { url: https(value) }) }
 
   async function quality() {
-    if (closed || applying || fitting || !connected) return
+    if (closed || applying || !connected) return
+    if (fitting) {
+      pendingQuality = true
+      return
+    }
     applying = true
     epoch++
     $('#height').disabled = $('#rate').disabled = true

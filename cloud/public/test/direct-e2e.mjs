@@ -381,7 +381,22 @@ try {
   const bounds = await first.locator('#snapshot').boundingBox()
   const inputBox = await game.locator('input').boundingBox()
   for (const height of [144,480,720,1080,360]) {
-    await first.selectOption('#height', String(height))
+    // Change resolution in the same event turn as an Auto Fit request.
+    // The host has not acknowledged the fit yet. The latest selection must win.
+    if (height === 144) {
+      await first.evaluate(() => {
+        const refit = document.querySelector('#refit')
+        if (refit.hidden) throw Error('Auto Fit unavailable')
+        refit.click()
+        const choose = value => {
+          const field = document.querySelector('#height')
+          field.value = value
+          field.dispatchEvent(new Event('change', { bubbles: true }))
+        }
+        choose('480')
+        choose('144')
+      })
+    } else await first.selectOption('#height', String(height))
     await first.waitForFunction(h => document.querySelector('#snapshot').height === h, height)
     assert.deepEqual(game.viewportSize(), view)
     assert.deepEqual(await first.locator('#snapshot').boundingBox(), bounds)
