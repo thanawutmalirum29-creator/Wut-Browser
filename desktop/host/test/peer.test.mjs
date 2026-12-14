@@ -1,0 +1,63 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { randomBytes, randomUUID } from 'node:crypto'
+import { once } from 'node:events'
+import { authority, open, seal, parseCode } from '../peer.mjs'
+import { relayServer } from '../../../cloud/public/relay.mjs'
+
+const fixture = () => {
+  const sessions = new Set()
+  const host = authority({
+    metrics: () => ({ name: 'Owned', unbounded: true, capacity: null, sessions: sessions.size, freeMiB: 0 }),
+    pool: { async execute(cmd) { sessions.add(cmd.session); return { url: cmd.url, seq: 0 } } }
+  })
+  return { host, sessions }
+}
+
+test('peer pairing consumes an invitation, rejects tampering, binds the device and allows 130 sessions', async () => {
+  const { host, sessions } = fixture()
+  const ticket = parseCode(host.issue(['192.168.1.9']).code)
+  const packet = (row, body) => seal(row, { at: Date.now(), body })
+  const request = packet(ticket, { op: 'pair' })
+  const response = await host.processPacket(request)
+  const grant = { ...ticket, token: open(ticket, response, request).value.grant }
+  await assert.rejects(host.processPacket(request))
+  assert.throws(() => open(ticket, response, packet(ticket, {op:'pair'})))
+  const cmd = { op:'open', id:randomUUID(), token: randomBytes(32).toString('hex'), host:host.id, url:'https://game.example/' }
+  const damaged = packet(grant, cmd)
+  damaged[damaged.length - 1] ^= 1
+  await assert.rejects(host.processPacket(damaged))
+  for (let n = 0; n < 130; n++) {
+    const p = packet(grant, { ...cmd, id:randomUUID() })
+    assert.equal(open(grant, await host.processPacket(p), p).ok, true)
+  }
+  assert.equal(sessions.size, 130)
+  const read = packet(grant, { op:'info' })
+  assert.equal(open(grant, await host.processPacket(read), read).value.sessions, 130)
+  assert.equal(open(grant, await host.processPacket(read), read).ok, false)
+  host.clear()
+  await assert.rejects(host.processPacket(packet(grant, {op:'info'})))
+})
+
+test('opaque relay routes only to the registered device and returns its authenticated response', async t => {
+  const { host } = fixture()
+  const server = relayServer().listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  const origin = '127.0.0.1:' + server.address().port
+  const url = 'http://' + origin + '/route/' + host.id
+  const ws = new WebSocket('ws://' + origin + '/host/' + host.id, 'wut2.' + host.routeKey)
+  t.after(() => { ws.close(); server.close() })
+  ws.binaryType = 'arraybuffer'
+  ws.onmessage = async ({data}) => {
+    const packet = Buffer.from(data)
+    ws.send(Buffer.concat([packet.subarray(0,16), await host.processPacket(packet.subarray(16))]))
+  }
+  await once(ws, 'open')
+  const ticket = parseCode(host.issue([], true).code)
+  const packet = seal(ticket, { at: Date.now(), body: { op:'pair' } })
+  const wrong = await fetch(url.slice(0, -64) + 'a'.repeat(64), { method:'POST', body:packet })
+  assert.equal(wrong.status, 503)
+  const response = await fetch(url, { method:'POST', body:packet })
+  assert.equal(response.status, 200)
+  assert.equal(open(ticket, Buffer.from(await response.arrayBuffer()), packet).value.id, host.id)
+})

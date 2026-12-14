@@ -25,7 +25,7 @@ class SignDesktop {
         var signature = Signature.getInstance("SHA256with" + (key.getAlgorithm().equals("EC") ? "ECDSA" : "RSA"));
         var files = new StringJoiner(",");
         for (var suffix : List.of("-setup.exe", "-portable.exe", ".AppImage", ".deb")) {
-            var file = "wut-browser-0.1.9" + suffix;
+            var file = "wut-browser-0.2.0" + suffix;
             var path = Path.of("distribution", file);
             if (!Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS) ||
                     Files.size(path) < 1_000_000 || Files.size(path) > 512L * 1024 * 1024)
@@ -40,7 +40,7 @@ class SignDesktop {
             }
             files.add("\"" + file + "\":\"" + hex.formatHex(digest.digest()) + "\"");
         }
-        var body = ("{\"format\":\"wut-desktop-v1\",\"version\":\"0.1.9\",\"files\":{" + files + "}}")
+        var body = ("{\"format\":\"wut-desktop-v1\",\"version\":\"0.2.0\",\"files\":{" + files + "}}")
                    .getBytes(StandardCharsets.UTF_8);
         signature.initSign(key);
         signature.update(body);

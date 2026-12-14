@@ -1,5 +1,13 @@
 # Wut Browser
 
+## 0.2.0 · Game Library and Clone Manager
+
+Android 0.2.0 (11) · Desktop/Cloud 0.2.0 · Web 0.3.5 ต่อจาก [Stable 0.1.9](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.9) ดู [คลังเกมและ Host ส่วนตัว](docs/GAME_LIBRARY_020.md) กับ [เกณฑ์เผยแพร่](docs/RELEASE_PIPELINE.md) เปิดแท็บได้ตามทรัพยากรของเครื่อง การเชื่อมข้ามเครือข่ายต้องมีเส้นทางเข้าถึงได้หรือ Relay ที่ได้รับอนุญาต ยังไม่มี Relay สาธารณะที่กำหนดไว้
+
+Preview ใช้ 30 และ 60 นาที Stable รวมถึงเว็บจริงใช้ 30, 60 และ 120 นาทีต่อเนื่อง ใช้หลักฐานเดิมได้เมื่อตรวจสอบแหล่งที่มา สภาพแวดล้อม และไฟล์ที่เกี่ยวข้องครบถ้วน ตรวจรุ่นเผยแพร่จริงจาก [Latest](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/latest)
+
+## บันทึกรุ่นก่อนหน้า
+
 ## Smart Performance & Stability · 0.1.9 (Web 0.3.4)
 
 ดู [ฟีเจอร์ที่พัฒนาและข้อจำกัด](docs/SMART_0.1.9.md) และ [สถานะการทดสอบ](PROJECT_STATUS.md) สำหรับการติดตั้งให้ตรวจ [รุ่นที่เผยแพร่จริง](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/latest) ก่อนเสมอ

@@ -30,9 +30,9 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  RELEASE_TAG: ${{ github.event_name == 'workflow_run' && 'v0.1.9' || inputs.tag }}
+  RELEASE_TAG: ${{ github.event_name == 'workflow_run' && (startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.2.0] ') && 'v0.2.0' || 'v0.2.0-preview') || inputs.tag }}
   RELEASE_CHANNEL: >-
-    ${{ ((github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.1.9] ')) ||
+    ${{ ((github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.2.0] ')) ||
          (github.event_name == 'workflow_dispatch' && inputs.prerelease == false)) && 'stable' || 'preview' }}
   EVIDENCE_RUN_ID: ${{ github.event.workflow_run.id || inputs.evidence_run_id }}
 
@@ -49,8 +49,8 @@ jobs:
        github.event.workflow_run.head_repository.full_name == github.repository &&
        github.event.workflow_run.head_branch == 'main' &&
        github.event.workflow_run.head_sha == github.sha &&
-       (startsWith(github.event.workflow_run.head_commit.message, '[publish-preview-v0.1.9] ') ||
-        startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.1.9] '))))
+       (startsWith(github.event.workflow_run.head_commit.message, '[publish-preview-v0.2.0] ') ||
+        startsWith(github.event.workflow_run.head_commit.message, '[publish-stable-v0.2.0] '))))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -221,7 +221,8 @@ jobs:
           "$tools/apksigner" verify --verbose --print-certs "$candidate" > checkpoint/distribution/apk-signature.txt
           python3 scripts/verify-network-fixture-packaging.py "$candidate" --expect-fixtures no \
             > checkpoint/distribution/production-network-security.json
-          python3 scripts/verify-release-version.py "${RELEASE_TAG#v}" inputs/build/output-metadata.json \
+          version="${RELEASE_TAG#v}"
+          python3 scripts/verify-release-version.py "${version%-preview}" inputs/build/output-metadata.json \
             --apk "$candidate" --baseline-apk "checkpoint/$BASELINE" --build-tools "$tools" \
             > checkpoint/distribution/version-and-signer-continuity.json
       - *seal
@@ -327,6 +328,10 @@ jobs:
 
   post:
     needs: [verify, publish]
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: read
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -336,6 +341,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/release_pipeline.py post
+      - name: Promote the verified production Web archive
+        if: env.RELEASE_CHANNEL == 'stable'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/release_pipeline.py promote-web
       - *seal
       - *failure
       - *upload

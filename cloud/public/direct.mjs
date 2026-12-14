@@ -194,7 +194,7 @@ export function directServer({ origin, id, pairs, pool, metrics, report, playerO
         if (!host || !pairs.active(handle)) return reply(503)
         verified.set(handle, connected.get(handle))
         return reply(200, { hosts: [{ ...host, id, status: 'Online' }],
-          recommended: host.sessions < host.capacity ? id : null })
+          recommended: host.unbounded || host.sessions < host.capacity ? id : null })
       }
       if (!post || req.url !== '/v1/session') return reply(404)
       const body = await read(req)

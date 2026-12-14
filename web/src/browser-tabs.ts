@@ -7,14 +7,14 @@ interface LocalTab {
   status?: string; canGoBack?: boolean; canGoForward?: boolean;
 }
 type Control = Record<string, unknown>;
-type HostState = { enabled: boolean; status: string; reason?: string };
+type HostState = { code?: string; qr?: string; enabled: boolean; status: string; reason?: string };
 type Update = { available: boolean; verified: boolean; version: string; url?: string; reason?: string };
 interface Desktop {
   quality: QualityBridge;
   load(): Promise<LocalTab[]>;
   saveCloudTabs(rows: CloudTab[]): Promise<boolean>;
   loadCloudTabs(): Promise<CloudTab[]>;
-  create(id: string, url: string, launcherId: string): Promise<LocalTab>;
+  create(id: string, url: string, launcherId: string, instance?: string): Promise<LocalTab>;
   bounds(id: string, bounds: { x: number; y: number; width: number; height: number; clip?: number } | null): Promise<void>;
   navigate(id: string, url: string): Promise<void>;
   back(id: string): Promise<void>;
@@ -27,6 +27,7 @@ interface Desktop {
   onState(callback: (state: LocalTab) => void): void;
   onKeyboard(callback: (id: string, kind: string) => void): void;
   setHost(enabled: boolean): Promise<HostState>;
+  inviteHost(): Promise<void>;
   hostStatus(): Promise<HostState>;
   checkUpdates(): Promise<Update>;
   downloadUpdate(): Promise<void>;
@@ -61,7 +62,7 @@ const validHost = (value: unknown): value is string =>
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 
 type Host = { id: string; name: string; reason?: string; device?: string; cores?: number; sessions?: number; ping?: number;
-  freeMiB?: number; totalMiB?: number; status?: string; gpu?: string; capacity?: number; cpuPercent?: number };
+  freeMiB?: number; totalMiB?: number; status?: string; gpu?: string; unbounded?: boolean; capacity?: number | null; cpuPercent?: number };
 interface CloudTab { id: string; target: string; launcherId: string; url: string }
 type Address = 'back' | 'forward' | 'reload' | 'keyboard';
 type Hooks = {
@@ -97,7 +98,7 @@ async function directory(origins: string[]): Promise<Host[] | null> {
       const result = await response.json();
       if (!Array.isArray(result.hosts)) return;
       reachable = true;
-      for (const h of result.hosts.slice(0, 512)) {
+      for (const h of result.hosts) {
         if (h && validHost(h.id) && h.id !== 'auto' && typeof h.name === 'string' &&
             h.status === 'Online' && !hosts.has(h.id)) hosts.set(h.id, h);
       }
@@ -128,7 +129,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
   const directIssue = (error: { status?: number; reason?: string }) => {
     const issues: Record<string, CopyKey> = {
       denied: 'directDenied', wss: 'directWss', invalid: 'directInvalid', expired: 'directExpired',
-      rate: 'directRate', limit: 'directLimit', storage: 'cloudStorageError', qr: 'directQRFailed'
+      rate: 'directRate', storage: 'cloudStorageError', qr: 'directQRFailed'
     };
     return hooks.text(error.status === 403 ? 'directDenied' : error.status === 429 ? 'directRate'
       : issues[error.reason ?? ''] ?? 'directError');
@@ -266,9 +267,9 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
       };
       const label = document.createElement('span');
       const online = hosts.some(r => r.id === h.id);
-      const ready = online ? hooks.text(h.sessions! < h.capacity! ? 'directReady' : 'directBusy')
+      const ready = online ? hooks.text(h.unbounded || h.sessions! < h.capacity! ? 'directReady' : 'directBusy')
         : h.reason ? directIssue({ reason: h.reason }) : hooks.text('networkOffline');
-      label.textContent = [h.name.slice(0, 60), ready, online && h.sessions + '/' + h.capacity, h.device].filter(Boolean).join(' · ');
+      label.textContent = [h.name.slice(0, 60), ready, online && h.sessions + '/' + (h.unbounded ? '∞' : h.capacity), h.device].filter(Boolean).join(' · ');
       const edit = document.createElement('button');
       edit.type = 'button'; edit.className = 'quiet'; edit.textContent = hooks.text('directRename');
       edit.onclick = () => rename(h);
@@ -277,7 +278,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
     }));
     discovery = !navigator.onLine ? 'networkOffline' : !paired.length && origins?.length === 0 ? 'gatewayMissing'
       : !rows ? 'gatewayOffline' : !available ? 'noHosts'
-      : rows.some(h => h.sessions! < h.capacity!) ? 'hostsOnline' : 'hostsBusy';
+      : rows.some(h => h.unbounded || h.sessions! < h.capacity!) ? 'hostsOnline' : 'hostsBusy';
     showStatus();
     const old = picker.value;
     const prior = picker.selectedOptions[0]?.label;
@@ -286,7 +287,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
       const stats = [Number.isFinite(h.ping) && h.ping + ' ms', Number.isFinite(h.cores) && h.cores + ' CPU',
         Number.isFinite(h.cpuPercent) && Math.round(h.cpuPercent!) + '%', h.gpu,
         Number.isFinite(h.freeMiB) && Math.round(h.freeMiB!) + (h.totalMiB ? '/' + h.totalMiB : '') + ' MiB',
-        Number.isFinite(h.sessions) && h.sessions + '/' + (h.capacity ?? '?') + ' tabs',
+        Number.isFinite(h.sessions) && h.sessions + '/' + (h.unbounded ? '∞' : h.capacity ?? '?') + ' tabs',
         typeof h.status === 'string' && h.status].filter(Boolean);
       const option = new Option([h.name.slice(0, 60), ...stats].join(' · '), h.id);
       option.dataset.device = h.name.slice(0, 60);
@@ -413,7 +414,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
       head.after(view);
       native.set(id, pane);
       resize.observe(view);
-      if (!restored) void desktop.create(id, url, launcherId).then(data => {
+      if (!restored) void desktop.create(id, url, launcherId, pane.dataset.instance).then(data => {
         nativeState(data); lastBounds.delete(id); layout();
       }).catch(failed);
       return;
@@ -509,7 +510,25 @@ function bindSettings(bridge: Desktop, hooks: Hooks) {
   document.querySelector<HTMLElement>('#install-panel')!.hidden = true;
   const sharing = document.querySelector<HTMLInputElement>('#share-host')!;
   const status = document.querySelector<HTMLElement>('#host-status')!;
+  const panel = document.createElement('section');
+  const code = document.createElement('textarea');
+  code.readOnly = true;
+  code.rows = 3;
+  code.setAttribute('aria-label', 'Connection Code');
+  const image = document.createElement('img');
+  image.alt = 'QR';
+  image.width = 264;
+  const buttonInvite = document.createElement('button');
+  buttonInvite.textContent = document.documentElement.lang === 'th' ? 'สร้างรหัสและ QR ใหม่' : 'Generate code and QR';
+  buttonInvite.onclick = () => void bridge.inviteHost().then(() => setTimeout(refresh, 1300));
+  panel.append(image, code, buttonInvite);
+  panel.hidden = true;
+  status.after(panel);
   const render = (state: HostState) => {
+    panel.hidden = state.status !== 'Listening';
+    image.hidden = code.hidden = !state.code;
+    if (state.code !== code.value) code.value = state.code ?? '';
+    if (state.qr && image.src !== state.qr) image.src = state.qr;
     sharing.checked = state.enabled;
     status.textContent = [state.status, state.reason].filter(Boolean).join(' · ');
   };

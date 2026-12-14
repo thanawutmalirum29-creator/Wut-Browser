@@ -29,7 +29,27 @@
       !['192.0.0', '192.0.2', '192.88.99', '192.175.48', '192.31.196', '192.52.193',
         '198.51.100', '203.0.113'].includes([a, b, c].join('.'))
   }
+  const pending = new Map()
+  if (native && window.WutPeer) window.WutPeer.onmessage = event => {
+    const data = JSON.parse(event.data)
+    pending.get(data.request)?.(data)
+  }
+  function peer(row, body) {
+    return new Promise((resolve, reject) => {
+      const request = crypto.randomUUID()
+      const timer = setTimeout(() => finish({ status: 503 }), 24000)
+      function finish({ status, value }) {
+        pending.delete(request)
+        clearTimeout(timer)
+        if (value) resolve(value)
+        else reject(Object.assign(Error('Peer unavailable'), { status }))
+      }
+      pending.set(request, finish)
+      window.WutPeer.postMessage(JSON.stringify({ request, host: row.id, body }))
+    })
+  }
   function validate(row) {
+    if (native && window.WutPeer && row?.peer && hex(row.id)) return row
     check(row && hex(row.id) && hex(row.token) && publicOrigin(row.origin))
     return row
   }
@@ -129,18 +149,24 @@
   }
   async function directory(row) {
     const start = performance.now()
+    if (row.peer) {
+      const info = await peer(row, { op: 'info' })
+      check(info.id === row.id && info.status === 'Online')
+      return { ...info, direct: true, ping: Math.round(performance.now() - start) }
+    }
     await prove(row)
     const response = await request(row, '/v1/hosts')
     const h = response.hosts?.[0]
     check(response.hosts.length === 1 && h?.id === row.id && h.status === 'Online' &&
-      typeof h.name === 'string' && Number.isInteger(h.capacity) && h.capacity >= 0 && h.capacity <= 64 &&
-      Number.isInteger(h.sessions) && h.sessions >= 0)
+      typeof h.name === 'string' && (h.unbounded === true || (Number.isSafeInteger(h.capacity) && h.capacity >= 0)) &&
+      Number.isSafeInteger(h.sessions) && h.sessions >= 0)
     return { ...h, name: row.alias || h.name, device: (await sha(await sha(row.token))).slice(0, 16), direct: true, ping: Math.round(performance.now() - start) }
   }
   let active, verifiedAt = 0
   async function handle({ op, value }) {
     if (op === 'session') {
       check(active && value.host === active.id)
+      if (active.peer) return peer(active, value)
       try {
         if (value.op !== 'close' && performance.now() - verifiedAt >= 20000) {
           await prove(active)
@@ -153,7 +179,7 @@
     const saved = await rows()
     if (op === 'saved' && !native) {
       return Promise.all(saved.map(async row => ({
-        id: row.id, name: row.alias || new URL(row.origin).host, status: 'Unreachable',
+        id: row.id, name: row.alias || (row.peer ? "Wut" : new URL(row.origin).host), status: 'Unreachable',
         device: (await sha(await sha(row.token))).slice(0, 16)
       })))
     }
@@ -166,7 +192,6 @@
       } catch { problem('invalid') }
       if (row.expires <= Date.now() || row.expires > Date.now() + 660000) problem('expired')
       const previous = saved.find(h => h.id === row.id)
-      if (saved.length >= 16 && !previous) problem('limit')
       await prove(row)
       const paired = await request(row, '/v1/direct/pair', { id: row.id })
       check(paired.id === row.id && paired.scope === 'tabs' && hex(paired.grant))
@@ -184,14 +209,14 @@
     const candidates = op === 'list' || value === 'auto' ? saved : saved.filter(r => r.id === value)
     const results = await Promise.all(candidates.map(async row => {
       try { return await directory(row) } catch (e) {
-        return { id: row.id, name: row.alias || new URL(row.origin).host, status: 'Unreachable',
+        return { id: row.id, name: row.alias || (row.peer ? "Wut" : new URL(row.origin).host), status: 'Unreachable',
           reason: e.status === 403 ? 'denied' : e.status === 429 ? 'rate' : e.reason,
           device: (await sha(await sha(row.token))).slice(0, 16) }
       }
     }))
     if (op === 'list') return results
     if (!candidates.length) return null
-    const best = results.filter(r => r.status === 'Online' && (value !== 'auto' || r.sessions < r.capacity))
+    const best = results.filter(r => r.status === 'Online' && (value !== 'auto' || r.unbounded || r.sessions < r.capacity))
       .sort((a, b) => (a.sessions / (a.capacity || 1) - b.sessions / (b.capacity || 1)) || a.ping - b.ping)[0]
     check(best)
     active = candidates.find(r => r.id === best.id)

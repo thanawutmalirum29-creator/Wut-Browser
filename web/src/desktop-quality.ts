@@ -98,6 +98,10 @@ export function desktopQuality(panel: HTMLDetailsElement, quality: QualityBridge
         const loaded = t('Loaded local tabs', 'แท็บในเครื่องที่โหลดแล้ว');
         const deferred = m.deferred ? t(' · Loads when shown', ' · โหลดเมื่อแสดงแท็บ') : '';
         device.textContent = `${loaded} ${m.resident} / ${m.saved}${deferred}`;
+        if (m.free < .1 || (m.mainCPU ?? 0) >= 85 || (m.gpuCPU ?? 0) >= 85 ||
+            m.thermal === 'serious' || m.thermal === 'critical') {
+          device.textContent += t(' · ⚠ High resource use', ' · ⚠ ใช้ทรัพยากรสูง');
+        }
         const ram = m.mainKB == null ? '—' : (m.mainKB / 1024).toFixed(1) + ' MiB';
         details.textContent = [
           t('Main process', 'กระบวนการหลัก') + ` · RAM ${ram} · CPU ${cpu(m.mainCPU)}`,

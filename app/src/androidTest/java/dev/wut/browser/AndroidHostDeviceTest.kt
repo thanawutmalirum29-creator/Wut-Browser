@@ -58,7 +58,7 @@ class AndroidHostDeviceTest {
                 document.title = previous || 'fresh'
               })()
             </script></body></html>"""
-        val tabs = HostSessions(2, SystemClock::elapsedRealtime) { profile, height, url ->
+        val tabs = HostSessions(SystemClock::elapsedRealtime) { profile, height, url ->
             profiles.add(profile)
             HostedWebView(context, profile, height, url, editor) { target ->
                 check(target == owned)

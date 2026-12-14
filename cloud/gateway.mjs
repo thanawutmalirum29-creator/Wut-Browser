@@ -120,9 +120,7 @@ export function gateway(settings, now = Date.now) {
     const m = machines.get(game.agent)
     if (!online(m)) throw new Error('Agent offline')
     const entry = current().find(a => a.id === game.agent)
-    if (!entry || (entry.maxSessions != null && (!Number.isSafeInteger(entry.maxSessions) ||
-        (m.sessions?.size ?? 0) >= entry.maxSessions)) || (entry.minFreeMiB != null &&
-        (m.facts.freeMiB == null || m.facts.freeMiB < entry.minFreeMiB))) throw new Error('Agent busy')
+    if (!entry) throw new Error('Agent permission')
     const sid = randomUUID()
     const rpc = async (op, data) => {
       if (signal.aborted || !directory(game.player).games.some(g => g.id === game.id) || machines.get(game.agent) !== m) {

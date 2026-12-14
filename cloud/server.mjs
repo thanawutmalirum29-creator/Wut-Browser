@@ -269,8 +269,7 @@ export function createHost(options, launch = launchGame) {
       const machine = await measure().catch(() => null)
       if (!machine || Date.now() - machine.measuredAt > 8000 || closing) return reply(503)
       const state = slots.status()
-      const ready = !state.draining && (machine.installed || hosts.some(h => ['ready','running'].includes(h.state))) &&
-        machine.freeMiB >= options.runtime.floorMiB
+      const ready = !state.draining && (machine.installed || hosts.some(h => ['ready','running'].includes(h.state)))
       if (req.url === '/api/health') {
         // Pool admission sees aggregate load. Game and stream details belong
         // only to the player whose session generated them.
@@ -287,11 +286,6 @@ export function createHost(options, launch = launchGame) {
       ? readSnapshot(await readJson(req, 2048).catch(() => null), catalog, maxHeight)
       : await readOffer(req, local).catch(() => null)
     if (!request || req.aborted || res.destroyed) return reply(400)
-    if (options.runtime.floorMiB) {
-      const machine = await measure().catch(() => null)
-      if (!machine || machine.freeMiB < options.runtime.floorMiB) return reply(409)
-    }
-    if (req.aborted || res.destroyed) return reply(400)
     if (snapshot) {
       for (const [stopKey, existing] of sessions) {
         if (existing.requestId !== request.requestId || existing.source !== source || existing.owner !== owner) continue
@@ -363,7 +357,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const options = config(process.env)
   const { server, shutdown, graceful } = createHost(options)
   server.listen(options.port, options.bind, () => {
-    console.log('Wut Cloud Play 0.1.9 · ' + (options.publicOrigin ?? 'http://127.0.0.1:' + options.port))
+    console.log('Wut Cloud Play 0.2.0 · ' + (options.publicOrigin ?? 'http://127.0.0.1:' + options.port))
   })
   process.once('SIGTERM', graceful)
   process.once('SIGINT', shutdown)

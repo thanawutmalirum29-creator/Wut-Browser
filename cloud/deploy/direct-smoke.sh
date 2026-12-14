@@ -13,7 +13,7 @@ cleanup() {
 trap cleanup EXIT
 "${stack[@]}" up -d --no-build >&2
 image=$(docker inspect --format '{{.Image}}' "$("${stack[@]}" ps -q host)")
-[[ "$image" == "$(docker image inspect --format '{{.Id}}' wut-cloud-host:0.1.9)" ]]
+[[ "$image" == "$(docker image inspect --format '{{.Id}}' wut-cloud-host:0.2.0)" ]]
 [[ "$("${stack[@]}" port https 8080)" == "127.0.0.1:$WUT_PROXY_PORT" ]]
 for attempt in {1..60}; do
   if "${stack[@]}" exec -T host test -S /run/wut/direct.sock &&

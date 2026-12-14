@@ -10,7 +10,7 @@ if (process.isMainFrame && location.href === 'wut://app/') {
   }
   for (const name of ['load', 'create', 'navigate', 'back', 'forward', 'quality', 'reload', 'close', 'bounds', 'control',
     'loadCloudTabs', 'saveCloudTabs', 'readSession', 'saveSession',
-    'hostStatus', 'setHost', 'checkUpdates', 'downloadUpdate']) {
+    'hostStatus', 'setHost', 'inviteHost', 'peer', 'checkUpdates', 'downloadUpdate']) {
     api[name] = (...args) => ipcRenderer.invoke('wut:' + name, ...args)
   }
   api.onState = callback => {

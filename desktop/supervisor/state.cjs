@@ -3,7 +3,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const { randomUUID } = require('node:crypto')
 
-const states = ['Online', 'Offline', 'Recovering', 'Restarting', 'Unreachable']
+const states = ['Listening', 'Online', 'Offline', 'Recovering', 'Restarting', 'Unreachable']
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
 function state(directory) {

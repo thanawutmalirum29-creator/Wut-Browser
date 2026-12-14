@@ -132,7 +132,7 @@ test('Web auto discovery, retained tabs and one applied edit on 64/24 kbit/s wit
     })
     await wait(async () => (await hosts()).length === 1, 'automatic signed registration')
     const [machine] = await hosts()
-    assert.ok(machine.capacity >= 2, 'two free slots required on the runner')
+    assert.equal(machine.unbounded, true)
     const build = await frozenBuild(resolve(import.meta.dirname, '../../../web/dist'), join(dir, 'ui'))
     // Only the ephemeral copy uses loopback. Skip PWA registration since this
     // test injects the gateway after the build manifest has been hashed.

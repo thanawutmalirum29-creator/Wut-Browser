@@ -149,7 +149,7 @@ export function fleet({ settings, journal, registry = providers, probe = runtime
         continue
       }
       const status = await probe(h)
-      if (!status.draining && status.limit && status.playing + status.reserved < status.limit) {
+      if (!status.draining && (status.unbounded || (status.limit && status.playing + status.reserved < status.limit))) {
         return { available: h.id }
       }
       requireValue(!status.draining && status.limit, 'unavailable')

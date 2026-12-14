@@ -72,7 +72,7 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
   </aside>
   <div class="main-wrap">
     <header class="topbar"><div class="app-title"><img class="brand-mark mobile-brand" src="/icons/icon.svg" alt="" width="32" height="32"><strong class="mobile-brand">Wut Browser</strong><div id="section-name">${esc(t('home'))}</div></div>
-      <div class="top-actions"><span class="version">${desktop ? '0.1.9 · Desktop' : esc(APP_VERSION) + ' · ' + text('edition')}</span><button class="icon" id="theme-toggle" aria-label="${esc(t('theme'))}">${glyph('M20 14a8.8 8.8 0 0 1-10-11A9 9 0 1 0 20 14Z')}</button><button class="icon" id="fullscreen" aria-label="${esc(t('fullscreen'))}">${glyph('M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5')}</button><button id="install-top" class="quiet" hidden>${text('install')}</button></div>
+      <div class="top-actions"><span class="version">${desktop ? '0.2.0 · Desktop' : esc(APP_VERSION) + ' · ' + text('edition')}</span><button class="icon" id="theme-toggle" aria-label="${esc(t('theme'))}">${glyph('M20 14a8.8 8.8 0 0 1-10-11A9 9 0 1 0 20 14Z')}</button><button class="icon" id="fullscreen" aria-label="${esc(t('fullscreen'))}">${glyph('M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5')}</button><button id="install-top" class="quiet" hidden>${text('install')}</button></div>
     </header>
     <div class="profiles" data-views="home library history workspace settings">
       <div id="profile-tabs" role="tablist"></div>
@@ -183,14 +183,14 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
         <div class="section-heading"><div>${text('settings', 'h2')}${text('settingsHint', 'p')}</div></div>
         <details class="panel fold" id="desktop-quality" hidden></details>
         <div class="panel" id="desktop-settings" hidden>
-          <h3>Wut Desktop · 0.1.9</h3>
+          <h3>Wut Desktop · 0.2.0</h3>
           <label class="row"><input type="checkbox" id="share-host" role="switch">Cloud Host <output id="host-status"></output></label>
           ${text('sharingHint', 'p', 'class="hint"')}
           <div class="row"><button id="desktop-update">${text('checkUpdate')}</button><output id="desktop-result"></output></div>
         </div>
         <div class="panel settings-grid"><div class="field"><label for="language" data-i18n="language"></label><select id="language"><option value="th">ไทย</option><option value="en">English</option></select></div><div class="field"><label for="theme" data-i18n="theme"></label><select id="theme">${option('system','system')}${option('dark','dark')}${option('light','light')}</select></div><div class="field"><label for="performance" data-i18n="performance"></label><select id="performance">${option('auto','auto')}${option('battery','batterySaver')}${option('balanced','balanced')}${option('performance','performanceMode')}</select><small>${text('effects')} · <strong id="metric-effects" role="status"></strong></small>${text('performanceHint','small')}</div><div class="field"><label data-i18n="savedLabel"></label><p id="saved-count"></p>${text('noExternalControl','small')}</div></div>
         <details class="panel fold">${text('capabilitiesTitle','summary')}<dl class="metrics"><div class="metric">${text('hardware','dt')}<dd id="metric-cores"></dd></div><div class="metric">${text('deviceMemory','dt')}<dd id="metric-memory"></dd></div><div class="metric">${text('visibility','dt')}<dd id="metric-visibility"></dd></div><div class="metric">${text('battery','dt')}<dd id="metric-battery"></dd></div></dl>${text('performanceLimit','p','class="hint"')}</details>
-        <div class="panel" id="install-panel"><div class="install-heading">${text('pwaTitle','h3')}<span class="install-version">${desktop ? '0.1.9 · Desktop' : esc(APP_VERSION) + ' · ' + text('edition')}</span></div><p id="install-context" role="status"></p><p id="install-reported" class="hint" hidden data-i18n="installReported"></p><p id="pwa-status" class="hint"></p><div class="row pwa-actions"><button id="install-settings" hidden>${text('install')}</button><button id="check-update">${text('checkUpdate')}</button><button data-update id="apply-update" hidden>${text('updateNow')}</button></div>${text('installUnknown','p','class="hint"')}<details id="apple-install-help"><summary data-i18n="appleInstallTitle"></summary><ol class="help-list"><li data-i18n="appleInstallOpen"></li><li data-i18n="appleInstallShare"></li><li data-i18n="appleInstallAdd"></li><li data-i18n="appleInstallWebApp"></li><li data-i18n="appleInstallLaunch"></li></ol>${text('appleInstallLimits','p','class="hint"')}<a href="https://support.apple.com/guide/iphone/iphea86e5236/ios" target="_blank" rel="noopener noreferrer" data-i18n="appleInstallSource"></a> · <a href="https://support.apple.com/guide/ipad/ipad8f1f7a29/ipados" target="_blank" rel="noopener noreferrer" data-i18n="appleInstallIpadSource"></a></details>${text('installGuide','p','class="hint"')}<p class="link-line"><button id="diagnostics-link" type="button" data-i18n="diagnostics"></button></p>${text('diagnosticsHint','p','class="hint"')}</div>
+        <div class="panel" id="install-panel"><div class="install-heading">${text('pwaTitle','h3')}<span class="install-version">${desktop ? '0.2.0 · Desktop' : esc(APP_VERSION) + ' · ' + text('edition')}</span></div><p id="install-context" role="status"></p><p id="install-reported" class="hint" hidden data-i18n="installReported"></p><p id="pwa-status" class="hint"></p><div class="row pwa-actions"><button id="install-settings" hidden>${text('install')}</button><button id="check-update">${text('checkUpdate')}</button><button data-update id="apply-update" hidden>${text('updateNow')}</button></div>${text('installUnknown','p','class="hint"')}<details id="apple-install-help"><summary data-i18n="appleInstallTitle"></summary><ol class="help-list"><li data-i18n="appleInstallOpen"></li><li data-i18n="appleInstallShare"></li><li data-i18n="appleInstallAdd"></li><li data-i18n="appleInstallWebApp"></li><li data-i18n="appleInstallLaunch"></li></ol>${text('appleInstallLimits','p','class="hint"')}<a href="https://support.apple.com/guide/iphone/iphea86e5236/ios" target="_blank" rel="noopener noreferrer" data-i18n="appleInstallSource"></a> · <a href="https://support.apple.com/guide/ipad/ipad8f1f7a29/ipados" target="_blank" rel="noopener noreferrer" data-i18n="appleInstallIpadSource"></a></details>${text('installGuide','p','class="hint"')}<p class="link-line"><button id="diagnostics-link" type="button" data-i18n="diagnostics"></button></p>${text('diagnosticsHint','p','class="hint"')}</div>
         <div class="panel">${text('sessionTitle','h3')}${text('sessionBody','p','class="hint"')}<p class="link-line"><a href="${REPO}/tree/feature/web-edition/extensions/firefox-containers" target="_blank" rel="noopener noreferrer" data-i18n="extension"></a></p><p class="link-line"><a id="session-lab-link" href="/session-lab/" target="_blank" rel="noopener noreferrer" data-i18n="sessionLab"></a></p>${text('sessionLabHint','p','class="hint"')}</div>
         <div class="panel backup-panel">${text('launcherBackup','h3')}<div class="row"><button id="export-data">${text('export')}</button><button id="import-data">${text('import')}</button><input id="import-file" type="file" accept="application/json,.json" hidden></div>${text('importHint','p','class="hint"')}</div>
         <details class="panel fold">${text('knownLimits','summary')}${text('limitsIntro','p','class="hint"')}<ul class="help-list"><li data-i18n="wolvesvilleLimit"></li><li data-i18n="mobileLimit"></li><li data-i18n="keyboard"></li></ul><div class="row"><a class="button" href="${REPO}/tree/feature/web-edition/web/docs" target="_blank" rel="noopener noreferrer" data-i18n="guide"></a><a class="button" href="${REPO}/releases" target="_blank" rel="noopener noreferrer" data-i18n="android"></a></div></details>
@@ -540,11 +540,14 @@ function confirmAction(title: string, message: string, action: () => void | Prom
 
 function editCard(card?: Card, initialUrl = ''): void {
   const url = card?.url ?? initialUrl;
-  showDialog(t(card ? 'edit' : 'add'), `<div class="field"><label for="site-name">${esc(t('name'))}</label><input id="site-name" name="name" value="${esc(card?.name ?? '')}" maxlength="100" autocomplete="off"></div><div class="field"><label for="site-url">${esc(t('url'))}</label><input id="site-url" name="url" type="text" inputmode="url" required maxlength="2048" value="${esc(url)}" spellcheck="false"></div>`, async data => {
+  showDialog(t(card ? 'edit' : 'add'), `<div class="field"><label for="site-name">${esc(t('name'))}</label><input id="site-name" name="name" value="${esc(card?.name ?? '')}" maxlength="100" autocomplete="off"></div><div class="field"><label for="site-url">${esc(t('url'))}</label><input id="site-url" name="url" type="text" inputmode="url" required maxlength="2048" value="${esc(url)}" spellcheck="false"></div>
+    <div class="field"><label for="game-group">${esc(t('gameGroup'))}</label><input id="game-group" name="group" maxlength="48" value="${esc(card?.group)}"></div>
+    <div class="field"><label for="game-icon">${esc(t('gameIcon'))}</label><input id="game-icon" name="icon" maxlength="12" value="${esc(card?.icon)}" placeholder="🎮"></div>`, async data => {
     let safe: string;
     try { safe = userUrl(String(data.get('url') ?? '')); } catch { toast(t('invalidUrl')); return; }
     const name = String(data.get('name') ?? '').trim() || new URL(safe).hostname;
-    await commit(() => card ? store.updateCard(card.id, { name, url: safe }) : store.addCard({ name, url: safe }), 'saved');
+    const values = { name, url: safe, group: String(data.get('group') ?? ''), icon: String(data.get('icon') ?? '') };
+    await commit(() => card ? store.updateCard(card.id, values) : store.addCard(values), 'saved');
   }, t('save'));
 }
 
@@ -561,8 +564,8 @@ function cardMarkup(card: Card, index: number, total: number): string {
   const peers = store.state.cards.filter(c => c.pinned === card.pinned);
   index = peers.findIndex(c => c.id === card.id);
   total = peers.length;
-  const mark = card.name.trim().slice(0, 1).toLocaleUpperCase();
-  return `<article class="card" draggable="${!blocked}" data-card-id="${esc(card.id)}"><div class="card-header"><span class="site-mark" aria-hidden="true">${esc(mark)}</span><div class="card-tags">${card.pinned ? `<span class="card-tag">${esc(t('pinned'))}</span>` : ''}${card.favorite ? '<span class="card-tag" aria-hidden="true">★</span>' : ''}</div></div><h3>${esc(card.name)}</h3><p class="card-url" title="${esc(card.url)}">${esc(card.url)}</p><a class="button primary" href="${esc(card.url)}" target="_blank" rel="noopener noreferrer" data-launch="${esc(card.id)}">${esc(t('open'))}</a><div class="card-tools">${cardButton('favorite',card.id,card.favorite?'unfavorite':'favorite','M12 3l2.8 5.8L21 10l-4.5 4.4 1 6.1L12 17.6l-5.5 2.9 1-6.1L3 10l6.2-1.2Z',card.favorite,blocked)}${cardButton('pin',card.id,card.pinned?'unpin':'pin','m14 3 7 7-3 1-4 4-1 4-8-8 4-1 4-4Z M9 15l-6 6',card.pinned,blocked)}${cardButton('embed',card.id,'embed','M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM12 3v18')}${cardButton('edit',card.id,'edit','m15 5 4 4 M4 16 17 3a2 2 0 0 1 3 0l1 1a2 2 0 0 1 0 3L8 20l-5 1Z',undefined,blocked)}${cardButton('up',card.id,'up','M12 20V4m-6 6 6-6 6 6',undefined,blocked||index===0)}${cardButton('down',card.id,'down','M12 4v16m-6-6 6 6 6-6',undefined,blocked||index===total-1)}${cardButton('remove',card.id,'remove','M6 6l12 12M18 6 6 18',undefined,blocked)}</div></article>`;
+  const mark = card.icon || card.name.trim().slice(0, 1).toLocaleUpperCase();
+  return `<article class="card" draggable="${!blocked}" data-card-id="${esc(card.id)}"><div class="card-header"><span class="site-mark" aria-hidden="true">${esc(mark)}</span><div class="card-tags">${card.group ? `<span class="card-tag">${esc(card.group)}</span>` : ''}${card.pinned ? `<span class="card-tag">${esc(t('pinned'))}</span>` : ''}${card.favorite ? '<span class="card-tag" aria-hidden="true">★</span>' : ''}</div></div><h3>${esc(card.name)}</h3><p class="card-url" title="${esc(card.url)}">${esc(card.url)}</p><a class="button primary" href="${esc(card.url)}" target="_blank" rel="noopener noreferrer" data-launch="${esc(card.id)}">${esc(t('open'))}</a><div class="card-tools">${cardButton('clone',card.id,'cloneGame','M9 9h12v12H9z M5 15H3V3h12v2 M12 15h6 M15 12v6',undefined,blocked)}${cardButton('favorite',card.id,card.favorite?'unfavorite':'favorite','M12 3l2.8 5.8L21 10l-4.5 4.4 1 6.1L12 17.6l-5.5 2.9 1-6.1L3 10l6.2-1.2Z',card.favorite,blocked)}${cardButton('pin',card.id,card.pinned?'unpin':'pin','m14 3 7 7-3 1-4 4-1 4-8-8 4-1 4-4Z M9 15l-6 6',card.pinned,blocked)}${cardButton('embed',card.id,'embed','M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM12 3v18')}${cardButton('edit',card.id,'edit','m15 5 4 4 M4 16 17 3a2 2 0 0 1 3 0l1 1a2 2 0 0 1 0 3L8 20l-5 1Z',undefined,blocked)}${cardButton('up',card.id,'up','M12 20V4m-6 6 6-6 6 6',undefined,blocked||index===0)}${cardButton('down',card.id,'down','M12 4v16m-6-6 6 6 6-6',undefined,blocked||index===total-1)}${cardButton('remove',card.id,'remove','M6 6l12 12M18 6 6 18',undefined,blocked)}</div></article>`;
 }
 
 function formatTime(value: string | number): string {
@@ -570,8 +573,18 @@ function formatTime(value: string | number): string {
   return Number.isNaN(date.getTime()) ? '' : new Intl.DateTimeFormat(store.state.settings.lang, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
 }
 
+const gameGroup = document.createElement('select');
+gameGroup.id = 'game-group-filter';
+$('#cards').before(gameGroup);
+gameGroup.onchange = () => { shown = 24; renderCards(); };
 function renderCards(): void {
-  const cards = orderedCards();
+  const previous = gameGroup.value;
+  const groups = [...new Set(store.state.cards.map(card => card.group ?? '').filter(Boolean))];
+  gameGroup.hidden = !groups.length;
+  gameGroup.setAttribute('aria-label', t('gameGroup'));
+  gameGroup.replaceChildren(new Option(t('allGames'), ''), ...groups.map(g => new Option(g,g)));
+  if (groups.includes(previous)) gameGroup.value = previous;
+  const cards = orderedCards().filter(c => !gameGroup.value || c.group === gameGroup.value);
   const signature = JSON.stringify([cards, store.status, store.state.settings.lang, filter, shown]);
   if (signature !== cardsSignature) {
     const active = document.activeElement as HTMLElement | null;
@@ -699,10 +712,14 @@ function requestPane(url: string, name: string, target = compute.value, cardId?:
   if (target !== 'lab' && !(target === 'local' && desktop) && !url.startsWith('https://')) {
     toast(t('embedHttps')); return;
   }
-  addPane(url, name, target);
+  if (cardId && target !== 'lab') {
+    const existing = [...panes].find(([, item]) => item.dataset.instance === cardId && item.dataset.target === target);
+    if (existing) { focusPane(existing[0]); navigate('workspace'); return; }
+  }
+  addPane(url, name, target, undefined, cardId);
 }
 
-function addPane(url: string, name: string, target: string, restored?: { id: string; launcherId: string }): void {
+function addPane(url: string, name: string, target: string, restored?: { id: string; launcherId: string; instance?: string }, instance = restored?.instance): void {
   const id = restored?.id ?? crypto.randomUUID();
   const group = restored?.launcherId ?? activeId;
   if (!profiles.some(p => p.id === group)) return;
@@ -710,6 +727,8 @@ function addPane(url: string, name: string, target: string, restored?: { id: str
   if (session.panes.has(id)) return;
   const pane = document.createElement('article');
   pane.className = 'pane';
+  if (instance) pane.dataset.instance = instance;
+  pane.dataset.target = target;
   pane.hidden = group !== activeId;
   const source = target === 'local' || target === 'lab' ? 'Local' :
     [...compute.options].find(o => o.value === target)?.dataset.device || 'Cloud';
@@ -797,6 +816,7 @@ document.addEventListener('click', event => {
   const c=store.state.cards.find(c=>c.id===button.dataset.cardId);
   if(!c) return;
   switch(button.dataset.cardAction) {
+    case 'clone': void commit(()=>store.cloneCard(c.id), 'saved'); break;
     case 'pin': void commit(()=>store.updateCard(c.id,{pinned:!c.pinned})); break;
     case 'favorite': void commit(()=>store.updateCard(c.id,{favorite:!c.favorite})); break;
     case 'edit': editCard(c); break;

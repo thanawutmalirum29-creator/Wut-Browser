@@ -1,6 +1,6 @@
 {
   "name": "wut-browser-web",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "private": true,
   "type": "module",
   "engines": {
@@ -17,7 +17,8 @@
     "test:keyboard": "node tests/keyboard.mjs",
     "test:browser": "node tests/browser.mjs",
     "test:pwa-compat": "node tests/pwa-compat.mjs",
-    "build": "node scripts/build-owned-wasm.mjs --check && tsc --noEmit && vite build && node scripts/build-local-runtime.mjs && node scripts/build-shell.mjs",
+    "build": "node scripts/build.mjs",
+    "build:source": "node scripts/build-owned-wasm.mjs --check && tsc --noEmit && vite build && node scripts/build-local-runtime.mjs && node scripts/build-shell.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "test:local-files": "node tests/local-files.mjs",
     "test:local-files-ui": "node tests/local-files-ui.mjs",

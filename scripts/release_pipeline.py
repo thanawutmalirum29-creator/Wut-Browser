@@ -13,6 +13,7 @@ from xml.etree import ElementTree
 from android_versions import BASELINE_CODE, BASELINE_SHA256, BASELINE_VERSION, CODE, VERSION
 from merge_evidence import Evidence, REPO, api, check, digest, git, one, related, verify_run
 from release_assets import TAG, drafts_and_releases, inventory, verify_draft
+from desktop_evidence import WEB_ARCHIVE
 
 # Every edge below also appears in release.yml. Only direct inputs need downloading.
 NEEDS = {
@@ -318,9 +319,40 @@ def post():
             write(OUTPUT / "downloads.json", verified)
 
 
+def promote_web():
+    """Advance the Pages pin only after public downloads match the authenticated publication."""
+    ctx = context()
+    check(ctx["channel"] == "stable" and os.environ["GITHUB_JOB"] == "post", "Production only")
+    asset = read(OUTPUT / "downloads.json")[WEB_ARCHIVE]
+    check(asset["digest"] == read(INPUT / "verify/assets.json")[WEB_ARCHIVE]
+          and api("releases/latest")["id"] == read(INPUT / "publish/publication.json")["id"],
+          "Production release changed")
+    pin = dict(release=TAG, archive=WEB_ARCHIVE, digest=asset["digest"])
+    def create(path, data):
+        return json.loads(subprocess.check_output(
+            ["gh", "api", "--method", "POST", f"repos/{REPO}/git/{path}", "--input", "-"],
+            input=json.dumps(data).encode()))["sha"]
+    message = f"Deploy verified Wut Web from {TAG}"
+    main = api("commits/main")
+    if main["sha"] != ctx["source"]:
+        check([p["sha"] for p in main["parents"]] == [ctx["source"]] and main["commit"]["message"] == message
+              and [f["filename"] for f in main["files"]] == ["production-web.json"],
+              "Main changed before Web promotion")
+        import base64
+        check(json.loads(base64.b64decode(api("contents/production-web.json?ref=" + main["sha"])["content"])) == pin,
+              "Unexpected Web pin")
+        return
+    tree = create("trees", dict(base_tree=ctx["tree"], tree=[dict(path="production-web.json", mode="100644",
+                  type="blob", content=json.dumps(pin, indent=2) + "\n")]))
+    commit = create("commits", dict(message=message, tree=tree, parents=[ctx["source"]]))
+    subprocess.run(["gh", "api", "--method", "PATCH", f"repos/{REPO}/git/refs/heads/main",
+                    "-f", "sha=" + commit, "-F", "force=false"], check=True)
+    write(OUTPUT / "web-promotion.json", dict(commit=commit, **pin))
+
+
 if __name__ == "__main__":
     commands = {"prepare": prepare, "seal": seal, "related": ci_bindings,
                 "upgrade": lambda: verify_upgrade(OUTPUT / "evidence/signed-upgrade", INPUT / "sign/distribution"),
                 "verify": lambda: write(OUTPUT / "assets.json", verified_assets()),
-                "publish": publish, "post": post}
+                "publish": publish, "post": post, "promote-web": promote_web}
     commands[one(sys.argv[1:], "command")]()

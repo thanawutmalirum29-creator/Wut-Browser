@@ -284,6 +284,9 @@ def plan(workflow, platform=None):
                 inputs=None, run=int(os.environ["GITHUB_RUN_ID"]), attempt=int(os.environ["GITHUB_RUN_ATTEMPT"]),
                 commit=head, tree=tree, before=before, pr=event.get("number"), mode="test",
                 environment=None, reason="Run required suites")
+    from cloud_evidence import channel_for, remaining
+    channel = channel_for(kind, event) if workflow == "ci" and not platform else "smoke"
+    minutes = remaining(channel)
     try:
         data["inputs"] = inputs(workflow, platform)
         if kind in ("pull_request", "push", "workflow_dispatch"):
@@ -305,8 +308,10 @@ def plan(workflow, platform=None):
                     elif workflow == "ci":
                         from importlib import import_module
                         gate = import_module("verify-release-evidence")
-                        channel = "stable" if message.startswith("[publish-stable-") else "ci"
-                        gate.validate_run(evidence, tested, root, message.startswith(("[publish-preview-", "[publish-stable-")), channel)
+                        proof = gate.validate_run(evidence, tested, root,
+                                                  "promote" if channel == "stable" else channel, channel)
+                        minutes = remaining(channel, proof["cloudPlay"])
+                        data["baseChannel"] = proof["baseChannel"]
                     else:
                         verify_web(evidence, workflow, tested, root)
                     data.update(mode="reuse", origin=[evidence.run["id"], evidence.attempt, tested],
@@ -315,6 +320,8 @@ def plan(workflow, platform=None):
     except (Exception, SystemExit) as error:
         for key in ("reused", "retire", "required", "schedule"):
             data.pop(key, None)
+        minutes = remaining(channel)
+        data.pop("baseChannel", None)
         data.update(mode="test", reason=f"Full checks required ({type(error).__name__}): {str(error)[:180]}")
     Path("source.json").write_text(json.dumps(data, indent=2))
     summary = f"### {platform or workflow} · {data['mode']}\n\n{data['reason']}\n\nCommit `{head}` · Tree `{tree}`\n"
@@ -338,6 +345,8 @@ def plan(workflow, platform=None):
         out.write(summary)
     with open(os.environ["GITHUB_OUTPUT"], "a") as out:
         print("mode=" + data["mode"], file=out)
+        print("channel=" + channel, file=out)
+        print("minutes=" + json.dumps(minutes), file=out)
         print("retire=" + json.dumps([r["run"] for r in data.get("retire", [])]), file=out)
         # Reuse test results only. Never sign or distribute a PR's binaries.
         packages = data["mode"] == "test" or (data["mode"] == "reuse" and message.startswith("[publish-"))

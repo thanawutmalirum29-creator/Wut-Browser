@@ -1,5 +1,9 @@
 # Verified merge evidence
 
+## Channel policy since 0.2.0
+
+Preview requires independent continuous 30 and 60 minute samples. Stable requires 30, 60 and 120 minutes. Smoke alone cannot authorize publication. A fully validated Preview PR can supply the shorter measurements to a matching Stable merge. The planner schedules just the missing 120 minutes. The release verifier checks both runs and every raw sample again. See [release instructions](RELEASE_PIPELINE.md) for title markers, retry scope, and the public web pin.
+
 The first job in Android/Cloud, Web and Web runtime CI writes a source receipt for the current attempt. PRs run the applicable suites. Dispatch always requests fresh work. The normal path filters keep Web, extensions and prototype checks scoped to their inputs.
 
 On a main push the verifier resolves the merged PR by the exact merge commit. The Actions API identifies a PR run by its head SHA, while checkout tests a synthetic merge. The verifier checks both repositories, event, workflow, latest attempt, completion before merge, jobs, PR number, both synthetic parents and the **complete** Git tree via GitHub's Git API. It compares runner image, architecture, Chrome, SDK versions for Android, and the pinned workflow, action, dependency, configuration and harness files in the tree. The receipt alone cannot skip tests.

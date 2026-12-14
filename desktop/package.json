@@ -1,6 +1,6 @@
 {
   "name": "wut-browser",
-  "version": "0.1.9",
+  "version": "0.2.0",
   "description": "Wut Browser with independent local and cloud tabs",
   "productName": "Wut Browser",
   "private": true,
@@ -16,7 +16,8 @@
   },
   "dependencies": {
     "ipaddr.js": "2.5.0",
-    "playwright-core": "1.62.1"
+    "playwright-core": "1.62.1",
+    "qrcode-generator": "2.0.4"
   },
   "scripts": {
     "sync": "node scripts/sync.cjs",

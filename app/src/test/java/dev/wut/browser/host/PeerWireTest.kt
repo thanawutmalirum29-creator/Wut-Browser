@@ -1,0 +1,61 @@
+package dev.wut.browser.host
+
+import org.json.JSONObject
+import org.junit.Assert.*
+import org.junit.Test
+
+class PeerWireTest {
+    private var now = 1_800_000_000_000L
+    private val grants = PeerGrants { now }
+    private fun invite() = PeerWire.decode(grants.invite(listOf("192.168.1.5"), false))
+    private fun packet(key: String, op: String) = PeerWire.seal(grants.id, key, JSONObject()
+        .put("at", now).put("body", JSONObject().put("op", op).put("name", "phone")))
+
+    @Test fun redemptionIsSingleUseAndRequestAndReplyAreBound() {
+        val key = invite().getString("token")
+        val request = packet(key, "pair")
+        assertTrue(runCatching { grants.accept(packet(key, "open")) }.isFailure)
+        val paired = grants.accept(request)
+        assertTrue(paired.paired)
+        assertNotEquals(key, paired.device.key)
+        assertTrue(runCatching { grants.accept(request) }.isFailure)
+        val response = PeerWire.seal(grants.id, key, JSONObject().put("grant", paired.device.key), request)
+        assertEquals(paired.device.key, PeerWire.open(grants.id, key, response, request).getString("grant"))
+        assertTrue(runCatching { PeerWire.open(grants.id, key, response, packet(key, "pair")) }.isFailure)
+        val open = packet(paired.device.key, "open")
+        assertSame(paired.device, grants.accept(open).device)
+        assertTrue(runCatching { grants.accept(open) }.isFailure)
+        val tampered = packet(paired.device.key, "info")
+        tampered[tampered.lastIndex] = (tampered.last().toInt() xor 1).toByte()
+        assertTrue(runCatching { grants.accept(tampered) }.isFailure)
+        val other = grants.accept(packet(invite().getString("token"), "pair"))
+        grants.devices.remove(paired.device.handle)
+        assertTrue(runCatching { grants.accept(packet(paired.device.key, "open")) }.isFailure)
+        assertSame(other.device, grants.accept(packet(other.device.key, "open")).device)
+    }
+
+    @Test fun desktopFramesAndUntrustedMetadata() {
+        // desktop/host/peer.mjs seal(), 12-byte IVs filled with 19 and 20, respectively.
+        val b64 = java.util.Base64.getDecoder()
+        val request = b64.decode("JxpBO9M5xXCf3OrsQfFPEen7+1BC1y0zHGXzKyhM0JoTExMTExMTExMTExOa5epkJ5zQaq4U5YL2OagpCeXt90yQ1M5fLsBPnFM+2dteA74Isa75LH+KMK38jrEP9Y3AcV3EW9iWnWUI5azHUHajA+TTzsE37Rh+kVefirJAeGsx")
+        val response = b64.decode("FBQUFBQUFBQUFBQUZBcmzrUSMnS3OAQQGu6sOLQs1oxCBkdnd200")
+        val id = "45".repeat(32)
+        val key = "ab".repeat(32)
+        assertEquals("มือถือ", PeerWire.open(id, key, request).getJSONObject("body").getString("name"))
+        assertTrue(PeerWire.open(id, key, response, request).getBoolean("ok"))
+        val code = PeerWire.encode(invite().put("origin", "https://example.com").put("alias", "spoof"))
+        assertFalse(PeerWire.decode(code).has("origin"))
+        assertFalse(PeerWire.decode(code).has("alias"))
+    }
+
+    @Test fun expiryRegenerationAndAddressChecksFailClosed() {
+        val old = invite()
+        val fresh = invite()
+        assertTrue(runCatching { grants.accept(packet(old.getString("token"), "pair")) }.isFailure)
+        now += 300001
+        assertTrue(runCatching { grants.accept(packet(fresh.getString("token"), "pair")) }.isFailure)
+        listOf("127.0.0.1", "169.254.169.254", "::1", "0.0.0.0", "224.0.0.1", "example.com", "fe80::1", "100.64.0.1")
+            .forEach { assertTrue(it, runCatching { PeerWire.address(it) }.isFailure) }
+        assertNotNull(PeerWire.address("2606:4700:4700::1111"))
+    }
+}

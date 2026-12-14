@@ -6,7 +6,7 @@ import { hostState } from './state.mjs'
 import { readTurn } from './sender.mjs'
 
 const runtime = new URL('./vendor/runtime.mjs', import.meta.url)
-const { monitor, runtimeConfig } = await import(runtime.href).catch(error => {
+const { monitor } = await import(runtime.href).catch(error => {
   if (error.code !== 'ERR_MODULE_NOT_FOUND') throw error
   return import('../../cloud/runtime.mjs')
 })
@@ -165,19 +165,16 @@ function register(origin, store, pool, metrics, status) {
   }
 }
 
-export async function startHost({ directory, report, signal, networkFile, onPage, direct }) {
+export async function startHost({ directory, report, signal, networkFile, onPage, direct, owner }) {
   const network = JSON.parse(await readFile(networkFile ?? new URL('../network.json', import.meta.url), 'utf8'))
   const origins = direct ? [] : [...new Set([network.gateway, network.backup].filter(Boolean))]
   const executablePath = await findBrowser()
-  if ((!direct && !origins.length) || !executablePath) {
+  if ((!direct && !owner && !origins.length) || !executablePath) {
     report('Unreachable', !origins.length ? 'Gateway unavailable' : 'Chromium unavailable')
     return async () => {}
   }
   origins.forEach(endpoint)
   signal.throwIfAborted()
-  const { limit, floorMiB } = runtimeConfig({
-    WUT_SESSION_LIMIT: process.env.WUT_SESSION_LIMIT, WUT_MIN_FREE_MIB: process.env.WUT_MIN_FREE_MIB
-  })
   const store = await hostState(directory)
   const turn = await readTurn(directory)
   // A browser binary can exist on disk yet be unusable (e.g. missing sandbox
@@ -191,21 +188,13 @@ export async function startHost({ directory, report, signal, networkFile, onPage
   }
   signal.throwIfAborted()
   const measure = monitor(executablePath)
-  const first = await measure()
-  const capacity = Math.max(1, Math.min(limit ?? 8, 8, Math.floor(first.cores), Math.floor(first.totalMiB / 768)))
-  // Share admission across all gateways. No network request can override the
-  // owner ceiling or claim the same free memory for two simultaneous tabs.
-  const room = facts => Math.max(0, Math.floor((facts.freeMiB - floorMiB) / 512))
-  let available = Math.min(capacity, room(first))
-  const pool = await sessions({ store, directory, executablePath, turn, onPage, capacity,
-    canAdmit: count => count < available })
+  const pool = await sessions({ store, directory, executablePath, turn, onPage })
   const metrics = async () => {
     const facts = await measure()
-    available = Math.min(capacity, pool.count + room(facts))
     const platform = { win32: 'Windows', linux: 'Linux', darwin: 'macOS' }[facts.platform] ?? facts.platform
     return { name: platform + ' ' + store.id.slice(0, 6), platform, cores: Math.floor(facts.cores),
       totalMiB: facts.totalMiB, freeMiB: facts.freeMiB, cpuPercent: facts.cpuPercent, gpu: facts.gpus[0]?.name,
-      capacity: available, sessions: pool.count, rtc: !!turn }
+      capacity: null, unbounded: true, gpuPercent: facts.gpus[0]?.load, sessions: pool.count, rtc: !!turn }
   }
   const live = new Set()
   const status = (origin, connected) => {
@@ -214,6 +203,11 @@ export async function startHost({ directory, report, signal, networkFile, onPage
     report(live.size ? 'Online' : 'Unreachable')
   }
   const disconnect = origins.map(origin => register(origin, store, pool, metrics, status))
+  if (owner && !origins.length && !direct) {
+    const { servePeers } = await import('./peer.mjs')
+    try { disconnect.push(await servePeers({ pool, metrics, owner, relay: network.relay, report })) }
+    catch (error) { await pool.stop(); throw error }
+  }
   if (direct) {
     const { directServer, pairing } = await import('../public/direct.mjs')
     const { rm, chmod } = await import('node:fs/promises')

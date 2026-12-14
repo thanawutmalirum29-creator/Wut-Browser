@@ -23,7 +23,7 @@ export function registry(now = Date.now) {
   function directory(id) {
     const candidates = [...hosts.values()].filter(h => online(h) && (!id || h.id === id))
     const rows = candidates.map(summary).sort((a, b) => score(b) - score(a))
-    const recommended = rows.find(h => h.sessions < h.capacity)?.id ?? null
+    const recommended = rows.find(h => h.unbounded || h.sessions < h.capacity)?.id ?? null
     return { hosts: rows, recommended,
       ...(id ? { status: rows.length ? 'Online' : hosts.has(id) ? 'Offline' : 'Unreachable' } : {}) }
   }
@@ -153,9 +153,8 @@ export function registry(now = Date.now) {
     const stats = summary(host)
     // A full host may already have this tab after a lost open response or
     // a gateway restart. Probe the exact session without creating another.
-    const resume = opening && !known && stats.sessions >= stats.capacity
+    const resume = opening && !known && !stats.unbounded && stats.sessions >= stats.capacity
     if (body.host === 'auto') {
-      if (!auto.has(key) && auto.size >= 32768) return failure(429)
       auto.set(key, { host: target, at: now() })
     }
     const task = send(host, session, resume ? { op: 'frame', metadataOnly: true } : cmd).then(reply => {
@@ -173,7 +172,7 @@ export function registry(now = Date.now) {
       const data = result(cmd, reply.data)
       if (!data) return failure(502)
       if (cmd.op !== 'close') {
-        if (host.active.size < 64 || known) host.active.set(session, now())
+        host.active.set(session, now())
         if (auto.has(key)) auto.get(key).at = now()
       }
       if (opening) Object.assign(data, { id: body.id, token: body.token, host: summary(host) })

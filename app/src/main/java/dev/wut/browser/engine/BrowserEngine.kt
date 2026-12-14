@@ -207,7 +207,12 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         if (!disposed) {
             val pressureChanged = adaptiveState.pressure != state.pressure
             adaptiveState = state
-            if (pressureChanged) refreshLocalQuality()
+            if (pressureChanged) {
+                if (state.pressure >= PressureLevel.CONSTRAINED && foreground) message(
+                    if (settings.language == "th") "ทรัพยากรเครื่องตึงตัว ดูสถานะได้ในเมนูประสิทธิภาพ"
+                    else "High resource use. See Performance for details.")
+                refreshLocalQuality()
+            }
             applyAdaptivePolicy(state)
         }
     }
@@ -359,7 +364,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
 
     /** Explicit sharing is reserved for existing debug instrumentation positive controls. */
     fun addTab(url: String = WOLVESVILLE_URL, profileId: String? = null, isGame: Boolean? = null,
-               select: Boolean = true, cloud: CloudTarget? = null): String {
+               select: Boolean = true, cloud: CloudTarget? = null, gameId: String? = null): String {
         if (!usable() || (profileId != null && (!BuildConfig.DEBUG || cloud != null))) return ""
         if (cloud != null && !cloudSupported) {
             message("Public cloud is unavailable. / คลาวด์สาธารณะยังไม่พร้อมใช้งาน")
@@ -368,13 +373,17 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         val safeUrl = normalizeUrl(url) ?: run { message("Only HTTPS website URLs are supported. / รองรับเฉพาะ URL เว็บไซต์ HTTPS"); return "" }
         val profile = if (profileId == null) {
             if (!multiProfileSupported) { independentProfileUnavailable(); return "" }
-            reserveProfile(nextSessionName(), lastUrl = safeUrl, cloud = cloud)
+            val game = favorites.firstOrNull { it.id == gameId && it.url == safeUrl }
+            if (gameId != null && game == null) return ""
+            val label = if (game == null) nextSessionName() else
+                "${game.name} · ${1 + profiles.count { it.gameId == game.id }}"
+            reserveProfile(label, lastUrl = safeUrl, cloud = cloud, gameId = gameId)
         } else {
             if (!canUseProfile(profileId)) return ""
             profiles.firstOrNull { it.id == profileId && it.cloud == null } ?: return ""
         }
         val record = BrowserTab(cloud = cloud, url = safeUrl, title = Uri.parse(safeUrl).host ?: "New tab", profileId = profile.id)
-            .let { if (isGame == null) it else it.copy(isGame = isGame) }
+            .let { if (profile.gameId != null) it.copy(isGame = true) else if (isGame == null) it else it.copy(isGame = isGame) }
         addTabRecord(record, select)
         return record.id
     }
@@ -384,18 +393,19 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         rememberProfileLocation(record)
         pendingTabIds = pendingTabIds + record.id
         // Keep the opener visible while saving an over-budget tab. Cancellation leaves only metadata.
-        val askAfterSave = select && views.size >= resourceGuidance.residentCap
+        val askAfterSave = select && settings.smartResources && views.size >= resourceGuidance.residentCap
         if (select && !askAfterSave) selectTab(record.id)
         checkpointTab(record.id, requestLoad = select && !askAfterSave, selectAfterSave = askAfterSave)
     }
 
     /** Reserve metadata only. The provider first sees this ID after a tab mapping is durable. */
     private fun reserveProfile(name: String, colorArgb: Long = 0xFF8576FF, lastUrl: String = WOLVESVILLE_URL,
-                               cloud: CloudTarget? = null): BrowserProfile {
+                               cloud: CloudTarget? = null, gameId: String? = null): BrowserProfile {
         var id: String
         do { id = "wut_" + UUID.randomUUID().toString().replace("-", "") }
         while (profiles.any { it.id == id } || id in profileOperationStates)
         return BrowserProfile(id, name.trim().take(160).ifEmpty { nextSessionName() }, colorArgb,
+            gameId = gameId, instanceId = gameId?.let { UUID.randomUUID().toString() },
             lastUrl = lastUrl, lastTitle = Uri.parse(lastUrl).host ?: "New tab", cloud = cloud).also(profiles::add)
     }
 
@@ -469,7 +479,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     ) {
         val budget = resourceGuidance
         val projected = views.size + additional
-        if ((additional == 0 || projected <= budget.residentCap) && panes <= budget.maxVisiblePanes) {
+        if ((!settings.smartResources && !popup) || (additional == 0 || projected <= budget.residentCap) && panes <= budget.maxVisiblePanes) {
             decide(true)
             return
         }
@@ -497,7 +507,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         val record = tab(id) ?: return
         if (id in pendingPopups) return
         if (networkReady && id !in views && id !in pendingTabIds && record.state != TabLifecycle.Disconnected) {
-            if (views.size >= resourceGuidance.residentCap) deferForCapacity(id)
+            if (settings.smartResources && views.size >= resourceGuidance.residentCap) deferForCapacity(id)
             requestCapacity(1) { if (it) showTab(id) }
         } else showTab(id)
     }
@@ -523,7 +533,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
 
     fun setVisibleTabs(ids: List<String>) {
         if (!usable()) return
-        val valid = ids.distinct().filter { tab(it) != null && it !in pendingPopups }.take(4)
+        val valid = ids.distinct().filter { tab(it) != null && it !in pendingPopups }
         if (valid.isEmpty()) return
         val additional = valid.count { it !in views && tab(it)?.state != TabLifecycle.Disconnected }
         val expansion = if (valid.size > visibleIds.size) valid.size else 0
@@ -570,7 +580,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         }
         if (record.state == TabLifecycle.Disconnected) return null
         if (!userRequested && id in deferredTabs) return null
-        if (!approved && views.size >= resourceGuidance.residentCap) {
+        if (!approved && settings.smartResources && views.size >= resourceGuidance.residentCap) {
             deferForCapacity(id)
             if (userRequested) requestCapacity(1) { accepted ->
                 if (accepted && tab(id)?.profileId == record.profileId) loadTab(id, userRequested = true, approved = true)
@@ -670,6 +680,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         val profile = profiles.first { it.id == id }
         val url = normalizeUrl(profile.lastUrl) ?: return null
         val record = BrowserTab(url = url, title = profile.lastTitle, profileId = id, userTitle = profile.lastUserTitle, cloud = profile.cloud)
+            .let { if (profile.gameId != null) it.copy(isGame = true) else it }
         addTabRecord(record, select = true)
         return record.id
     }
@@ -840,7 +851,8 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
             UrlPolicy.origin(record.url) != view.url?.let(UrlPolicy::origin)) return
         val priority = ResourcePolicy.priority(!hidden && selectedId == id, !hidden, record.keepAlive,
             record.pinned || record.isGame || inPopupSession(id))
-        val pressure = if (q.preset == LocalPreset.AUTO) ResourcePolicy.drawingPressure(adaptiveState.pressure, priority)
+        val pressure = if (!settings.smartResources) PressureLevel.NORMAL
+            else if (q.preset == LocalPreset.AUTO) ResourcePolicy.drawingPressure(adaptiveState.pressure, priority)
             else adaptiveState.pressure
         pageQuality[id]?.request(view, q.resolve(pressure, hidden, record.keepAlive))
     }
@@ -868,23 +880,43 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         persistSoon()
     }
 
-    fun addFavorite(name: String, url: String): Boolean {
+    fun addFavorite(name: String, url: String, group: String = "", icon: String = "🎮"): Boolean {
         if (!usable()) return false
         val valid = normalizeUrl(url) ?: return false
-        favorites.add(Favorite(name = name.trim().ifEmpty { Uri.parse(valid).host ?: "Game" }, url = valid))
+        favorites.add(Favorite(name = name.trim().ifEmpty { Uri.parse(valid).host ?: "Game" }, url = valid,
+            group = group.trim().take(48), icon = icon.ifBlank { "🎮" }.take(12)))
         persistSoon()
         return true
     }
-    fun editFavorite(id: String, name: String, url: String): Boolean {
+    fun editFavorite(id: String, name: String, url: String, group: String? = null, icon: String? = null): Boolean {
         if (!usable()) return false
         val valid = normalizeUrl(url) ?: return false
         val index = favorites.indexOfFirst { it.id == id }
         if (index < 0) return false
-        favorites[index] = favorites[index].copy(name = name.trim().ifEmpty { "Game" }, url = valid)
+        favorites[index] = favorites[index].copy(name = name.trim().ifEmpty { "Game" }, url = valid,
+            group = group?.trim()?.take(48) ?: favorites[index].group, icon = icon?.ifBlank { "🎮" }?.take(12) ?: favorites[index].icon)
         persistSoon()
         return true
     }
-    fun removeFavorite(id: String) { if (!usable()) return; favorites.removeAll { it.id == id }; persistSoon() }
+    fun removeFavorite(id: String) {
+        if (!usable()) return
+        favorites.removeAll { it.id == id }
+        // Removing the launcher never deletes a signed-in profile.
+        profiles.forEachIndexed { index, profile ->
+            if (profile.gameId == id) profiles[index] = profile.copy(gameId = null, instanceId = null)
+        }
+        persistNow()
+    }
+    fun moveInstance(id: String, delta: Int) {
+        if (!usable()) return
+        val row = profiles.firstOrNull { it.id == id && it.gameId != null } ?: return
+        val siblings = profiles.filter { it.gameId == row.gameId }
+        val other = siblings.getOrNull(siblings.indexOf(row) + delta) ?: return
+        val index = profiles.indexOf(other)
+        profiles[profiles.indexOf(row)] = other
+        profiles[index] = row
+        persistSoon()
+    }
     fun moveFavorite(id: String, delta: Int) {
         if (!usable()) return
         val index = favorites.indexOfFirst { it.id == id }
@@ -1694,6 +1726,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
     }
 
     private fun applyAdaptiveDecision(state: AdaptivePerformanceState, instrumentation: Boolean) {
+        if (!settings.smartResources) return
         if (state.pressure != PressureLevel.NORMAL && !instrumentation) approvedResidents = 0
         // Never overwrite encrypted history with a blank view awaiting its restore callback.
         val protectedIds = visibleIds + popupOpeners.keys + popupOpeners.values +

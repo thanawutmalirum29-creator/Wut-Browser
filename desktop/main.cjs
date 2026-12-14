@@ -90,6 +90,7 @@ async function start() {
   const actions = {
     ...createTabs(window, userData),
     ...supervisor,
+    peer: require('./vault.cjs').peers(userData, require('electron').safeStorage),
     ...require('./vault.cjs').createVault(userData, require('electron').safeStorage),
     checkUpdates: async () => {
       offered = null

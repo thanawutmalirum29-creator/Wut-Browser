@@ -112,7 +112,7 @@ class Tab {
   }
 }
 
-export async function sessions({ directory, store, executablePath, turn, onPage, capacity, canAdmit = () => true }) {
+export async function sessions({ directory, store, executablePath, turn, onPage }) {
   const root = join(directory, 'profiles')
   const tabs = new Map()
   const save = () => store.save([...tabs.values()].map(tab => tab.state))
@@ -127,7 +127,7 @@ export async function sessions({ directory, store, executablePath, turn, onPage,
   for (const state of await store.load()) {
     if (!validProfile(state.profileId) || !validSession(state.session) ||
         retained.has(state.profileId) || tabs.has(state.session) || !website(state.url) ||
-        !(Date.now() - state.seen < ttl) || tabs.size >= capacity) continue
+        !(Date.now() - state.seen < ttl)) continue
     retained.add(state.profileId)
     attach(state)
   }
@@ -153,10 +153,9 @@ export async function sessions({ directory, store, executablePath, turn, onPage,
       let tab = tabs.get(task.session)
       if (!tab) {
         if (task.op !== 'open') throw new Error('gone')
-        if (tabs.size >= capacity || !canAdmit(tabs.size)) throw new Error('busy')
         const url = website(task.url)
         if (!url || !heights.includes(task.height) || !rates.includes(task.fps)) throw new Error('invalid')
-        // Claim capacity synchronously before any I/O. Replays always take
+        // Register the session synchronously before any I/O. Replays always take
         // the same entry even when the second request uses another gateway.
         tab = attach({ session: task.session, tabId: randomUUID(), profileId: randomUUID(), seq: 0,
           url, height: task.height, fps: task.fps, seen: Date.now() })
