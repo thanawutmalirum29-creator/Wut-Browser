@@ -4,7 +4,7 @@ Updated: 2026-12-15 06:20 Asia/Bangkok. Continue the existing PR; do not restart
 
 ## Current source and release boundary
 
-- Candidate: [PR #31](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/31), `feature/smart-streaming-host`. This checkpoint publishes the reviewed repairs below; read the live PR head and new workflow inputs before qualification.
+- Candidate: [PR #31](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/31), `feature/smart-streaming-host`. Frozen head `434f871de9c3c6f54036ac0fe4221cbccac7a4a2`, tree `27dc51f577d2c1bec47b9810baa6bf3ff89d3cbe`; new synthetic merge `36ee0920b6d81bb4ca52d61db6fde5af58c5597f` has the exact same tree and parents main `f38df59` + head `434f871`. [Publication identity](docs/evidence/qualification-434f871/publication.json) is bound to live GitHub data.
 - Previous failed candidate: `48af8cdf02594d14f102d06cc6fbf337635c1f7f`, tree `8b097947776609e5db86ff4c050826031d964758`, tested PR merge `9c4943138fe23ad44732e45f5b5da7c77f3c5cf7`. Main/base remains `f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e`. PR #29 and #30 are already ancestors; do not merge their work again.
 - Published: [Stable v0.2.0](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.2.0), Android code 11, production Web 0.3.5. Candidate Android/Desktop/Cloud 0.2.1, code 12, Web 0.3.6 is not released.
 - Merge and publication remain on hold. Preserve main, signed stable assets and `web/production-web.json` until the existing release gates pass.
@@ -40,9 +40,9 @@ Overall **10/21 = 47.6% (48% rounded)**. A bug fix or a passing subset does not 
 
 Original job logs, artifact IDs, hashes and exact-source bindings are retained in the continuation evidence. A missing native trace remains unknown, even when a separate defect is reproduced.
 
-## Reviewed integration prepared for new qualification
+## Reviewed integration published; fresh qualification running
 
-The working integration includes all approved source and preserved evidence below. The actual new PR head/merge/run IDs must be read after publication. The old run remains failed and is never rewritten. Author commit IDs in local receipts identify worktree snapshots; GitHub publication uses an exactly equal Git tree with a new server-authored commit ID. The publication source map records those local source trees and the integrated blob hashes.
+The published integration includes all approved source and preserved evidence below. Fresh run IDs: Android/Desktop/Cloud `49418134247`, Web `49418134377`, Runtime `49418134289`, all first attempts on `434f871`. At this checkpoint Android source planning succeeded and product jobs are running/queued; no whole-run success is inferred. The old run remains failed and is never rewritten. Author commit IDs in local receipts identify worktree snapshots; GitHub publication uses an exactly equal Git tree with a new server-authored commit ID. The publication source map records those local source trees and the integrated blob hashes.
 
 - Android SessionStore: reject callbacks no longer replace pending authorized retirement writes; source `f3f9640`. JVM 119/119, instrumentation 68-method compile; new native method still pending.
 - Receiver: cancelled unsent old input, possible-hold ownership through unknown ACKs, immutable cleanup retries, and legacy drag input pause without closing/relaunching the session. Final author `8935ba8`, full evidence tip `9920eab`; independent 11/11. The early healthy-frame inference was corrected in its retained evidence.
@@ -56,7 +56,7 @@ The working integration includes all approved source and preserved evidence belo
 
 | Agent | Ownership / current state |
 | --- | --- |
-| Root | Publish the reviewed integrated tree to the existing PR, freeze candidate, inspect full evidence, and control Preview merge/publication |
+| Root | Published `434f871`, froze candidate, records status/evidence separately; inspect full evidence and control Preview merge/publication |
 | `host_android` | Observer diagnosis and Desktop startup repairs complete; own fresh Android native lanes, SessionStore method, upgrade and canonical evidence |
 | `web_streaming` | Receiver repair and independent Android review complete; own fresh Web/Runtime artifacts and exact built asset closure |
 | `qa_security` | Independent source reviews complete; own fresh Desktop/Cloud smoke and 30/60-minute originals, with old-source endurance kept separate |
@@ -73,7 +73,7 @@ Use four agents total. Historical references to six agents in the archive descri
 
 ## Next actions
 
-1. Publish the reviewed integration with expected-head checks. Local source validation and independent reviews are complete; native qualification remains pending. Bind new CI to its actual head, merge, tree, inputs and runner.
+1. Observe the three fresh runs above. Publication used checked expected-head fast-forwards and exact-tree verification. Validate native inventories (canonical 68, API 35 42, controls 9) and the unchanged predicates against their actual originals; do not infer success from local compilation.
 2. Freeze the candidate while collecting fresh originals. Keep diagnostic evidence and subsequent status-only checkpoints on the separate work branch so they do not restart qualification. Diagnose actual failures without changing deadlines or lowering assertions.
 3. Require the unchanged Android canonical/API 35/shards/upgrades, Web, Runtime, Desktop, Cloud and independent 8-stream 30/60-minute Preview gates. Reuse only when the existing planner and validators allow the exact inputs.
 4. Only after all required gates pass: preflight main, PR, release/tag collisions and in-flight publication; merge #31 with `[publish-preview-v0.2.1]`. Freeze actual main through signing, production-signed 11→12 install-over and public-download verification.

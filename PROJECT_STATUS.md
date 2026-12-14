@@ -10,7 +10,7 @@
 | --- | --- |
 | รุ่นที่เผยแพร่ | [Stable v0.2.0](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.2.0), Android code 11; Production Web 0.3.5 |
 | รุ่นกำลังพัฒนา | Android/Desktop/Cloud 0.2.1, Android code 12; Web 0.3.6 |
-| PR หลัก | [#31](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/31), `feature/smart-streaming-host`; ส่งซอร์สรวมที่ตรวจแล้ว ให้ตรวจ head/CI ล่าสุดจาก PR |
+| PR หลัก | [#31](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/31), `feature/smart-streaming-host`, frozen head `434f871`; tree ตรงกับ merge ทดสอบ `36ee092` |
 | ผลรอบก่อน | `48af8cd` ไม่ผ่าน; ผลและหลักฐานเดิมยังเก็บครบ |
 | Main | `f38df59`; คงเดิมระหว่างซ่อมและตรวจรับ |
 | PR #29 / #30 | งานอยู่ในสาย #31 แล้ว ไม่รวมซ้ำ |
@@ -26,7 +26,9 @@
 - ตัวตรวจ release/CI ที่มีอยู่ผ่าน 70/70 ในเครื่อง แยกจากผล Android, browser, endurance และ signed install-over
 - 8-stream 30 นาทีของ candidate เดิมผ่านตรวจรายงานต้นฉบับแล้ว ส่วน 60 นาทียังทำงาน ณ 06:18 เวลาไทย; ไม่ใช้ผลเก่าแทนซอร์สอินพุตที่เปลี่ยน
 
-## ซอร์สรวมที่พร้อมตรวจรับรอบใหม่
+## ซอร์สรวมที่ส่งตรวจรับแล้ว
+
+ส่ง head `434f871` แล้ว: Android/Desktop/Cloud `49418134247`, Web `49418134377`, Runtime `49418134289` เริ่มทำงาน ต้องรอผลจริงครบ ส่วน checkpoint เอกสารอยู่แยกเพื่อไม่เริ่ม CI ซ้ำ
 
 รวมแพตช์ SessionStore, receiver หลังเน็ตหลุด/ACK หาย, ตัวจับเวลา input lease, Desktop Host เมื่อพอร์ตชน และตัวอ่าน native UI Android ที่ใช้แคชเก่าแล้ว ผ่านผู้ตรวจอิสระทุกส่วน คงเกณฑ์เดิมและรุ่น Stable ไว้
 

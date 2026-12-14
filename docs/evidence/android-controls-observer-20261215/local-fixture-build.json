@@ -1,0 +1,32 @@
+{
+  "diagnosticOnly": true,
+  "qualification": false,
+  "baseline": "48af8cdf02594d14f102d06cc6fbf337635c1f7f",
+  "priorDiagnosticCommit": "33379aa452eb721471e8d7d1b31bb3f00148965b",
+  "priorDiagnosticRun": 49414361996,
+  "priorBuildVariant": {
+    "wutNetworkFixtures": false
+  },
+  "correction": "Whole GamingControlsDeviceTest includes an owned HTTPS popup fixture and requires -PwutNetworkFixtures=true, matching the canonical prepare-device-inputs.sh variant. Prior result cannot prove same full-class lead-in.",
+  "command": "python3 /workspace/scratch/a3dade00c754/android-toolchain/run-gradle.py -PwutNetworkFixtures=true :app:assembleDebug :app:assembleDebugAndroidTest",
+  "result": {
+    "success": true,
+    "seconds": 103,
+    "tasks": 73,
+    "executed": 56,
+    "upToDate": 17
+  },
+  "gradleProperties": {
+    "wutNetworkFixtures": true
+  },
+  "files": {
+    ".github/workflows/diagnostic-android-controls.yml": "cff852a89ffcdca68d91df6a9ffe8a6c792bfc929c6f4872d79e4012bf57fed0",
+    "scripts/diagnose-android-controls.sh": "def681e4f382438d9da39f75d061772861cfc2306829fb93a0f80ee54efe59ee",
+    "app/src/androidTest/java/dev/wut/browser/GamingControlsDeviceTest.kt": "20d289429f1d707aa3e426ec6771c60f880c2399621fddd0abf085d2531bd6cb",
+    "app/build/generated/source/buildConfig/debug/dev/wut/browser/BuildConfig.java": "f5b5153d2d53ccb2cd809a57d9ba693cdf42ef10d34caa26106fa87a8d580e37",
+    "app/build/outputs/apk/debug/app-debug.apk": "dd5c6aaa0dd69ad83c5b4cd11827a7d94122dcf1609c75a09554edfec192671c",
+    "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk": "647739f44d79740747e2afd6f030d92ad982ffa9509ad8808458bae396048a07"
+  },
+  "logSha256": "cd94c3aba169d04d8cc905a086c2d0327d7a0f59dd40c57664e5def90e2c7485",
+  "scope": "Local OpenJDK21.0.2, Gradle8.13, Build Tools35.0.0; APK assembly and fixture BuildConfig validation only. Fresh native diagnostic must retain its own source/APK receipts."
+}

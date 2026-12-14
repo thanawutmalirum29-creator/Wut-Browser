@@ -1,0 +1,191 @@
+{
+  "run": 49415911793,
+  "job": 152103268172,
+  "attempt": 1,
+  "source": "6fa8e52fd4228a7a79d794a4e1c0e0add9ffafd2",
+  "tree": "3cd8ba9d65d1bfd699f5177ab77deb37ce4523f0",
+  "artifactId": 16820167674,
+  "artifactName": "android-control-observer-1",
+  "archiveBytes": 24297977,
+  "archiveSha256": "168ebe92cc71b466b39be3a65f383a38a65806b3945d7f110fabc5e51055f17c",
+  "gradleProperties": {
+    "wutNetworkFixtures": true
+  },
+  "sourceAndApkChecks": {
+    "app/src/androidTest/java/dev/wut/browser/GamingControlsDeviceTest.kt": {
+      "kind": "tracked_source",
+      "verified": true,
+      "sha256": "20d289429f1d707aa3e426ec6771c60f880c2399621fddd0abf085d2531bd6cb"
+    },
+    "app/src/main/java/dev/wut/browser/ui/BrowserScreen.kt": {
+      "kind": "tracked_source",
+      "verified": true,
+      "sha256": "ef825753923e11e9b954ae430462dda4407c98a0272ea75bd94cccb9f1ede5bf"
+    },
+    "app/src/main/java/dev/wut/browser/engine/BrowserEngine.kt": {
+      "kind": "tracked_source",
+      "verified": true,
+      "sha256": "e9f91b4218477cb3018c878110dee5aee77ac8bcf2e22d7cbe3300c9bb7f53a8"
+    },
+    "app/src/main/java/dev/wut/browser/data/SessionStore.kt": {
+      "kind": "tracked_source",
+      "verified": true,
+      "sha256": "a429b11f60589bdc2f5b571e780b2ae52d03fd74e0dcb9b1b5716e3638b28b60"
+    },
+    "app/build.gradle.kts": {
+      "kind": "tracked_source",
+      "verified": true,
+      "sha256": "fd34f06711a2b1a0a56edeb6ee51cd371c5e842d0717b95820332fd986428289"
+    },
+    "build.gradle.kts": {
+      "kind": "tracked_source",
+      "verified": true,
+      "sha256": "6f774354e02ce06170800791346666801c32337e46c19f7de48911407d6767eb"
+    },
+    "gradle/wrapper/gradle-wrapper.properties": {
+      "kind": "tracked_source",
+      "verified": true,
+      "sha256": "73264cc750c0709363660b921e78b7e2d082216bb08389ee9d3b0652424b0626"
+    },
+    "app/build/outputs/apk/debug/app-debug.apk": {
+      "kind": "archive_member",
+      "verified": true,
+      "sha256": "8cb3e5388bbb39e827377ec3b2b72830fd993709ef1fd136d776c5d8132711e7"
+    },
+    "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk": {
+      "kind": "archive_member",
+      "verified": true,
+      "sha256": "07f38ebbb14f1839b0f51a29ec59f26835d47d61f13b63797c2d4b383f6a28af"
+    },
+    ".github/workflows/diagnostic-android-controls.yml": {
+      "kind": "tracked_source",
+      "verified": true,
+      "sha256": "cff852a89ffcdca68d91df6a9ffe8a6c792bfc929c6f4872d79e4012bf57fed0"
+    },
+    "scripts/diagnose-android-controls.sh": {
+      "kind": "tracked_source",
+      "verified": true,
+      "sha256": "def681e4f382438d9da39f75d061772861cfc2306829fb93a0f80ee54efe59ee"
+    },
+    "app/build/generated/source/buildConfig/debug/dev/wut/browser/BuildConfig.java": {
+      "kind": "generated_file_not_archived",
+      "recordedSha256": "f5b5153d2d53ccb2cd809a57d9ba693cdf42ef10d34caa26106fa87a8d580e37",
+      "equivalentLocalFileMatches": true
+    }
+  },
+  "tests": {
+    "total": 3,
+    "passed": 2,
+    "failed": 1,
+    "skipped": 0,
+    "runnerComplete": true
+  },
+  "cases": {
+    "fullscreen_choice": {
+      "status": "passed",
+      "failure": null,
+      "actions": 13,
+      "observerDiagnostic": null
+    },
+    "popup_return": {
+      "status": "passed",
+      "failure": null,
+      "actions": 5,
+      "observerDiagnostic": null
+    },
+    "resource_warning": {
+      "status": "failed",
+      "failure": "AssertionError: Rendered control: request the deferred tab through the tab strip",
+      "actions": 0,
+      "observerDiagnostic": {
+        "diagnosticOnly": true,
+        "originalFailurePreserved": true,
+        "startedAtElapsedMs": 247189,
+        "sdk": 37,
+        "beforeMetadata": {
+          "selectedTabId": "gaming-controls-806cdfcd-7d41-41ad-870f-89267dda9301",
+          "residentViews": 1,
+          "pendingTabIds": [],
+          "tabs": [
+            {
+              "id": "gaming-controls-806cdfcd-7d41-41ad-870f-89267dda9301",
+              "title": "Controls A",
+              "resident": true
+            },
+            {
+              "id": "420e18a4-348f-4442-9326-0ff60aaf18dd",
+              "title": "Controls B",
+              "resident": false
+            }
+          ]
+        },
+        "beforeControl": null,
+        "beforeCapture": {
+          "hierarchy": "files/gaming-controls/resource_warning-cache-before.xml",
+          "screenshot": "files/gaming-controls/resource_warning-cache-before.png"
+        },
+        "cacheClearSucceeded": true,
+        "afterControl": {
+          "label": "Controls B",
+          "className": "android.view.View",
+          "enabled": true,
+          "clickable": true,
+          "checked": false,
+          "bounds": [
+            322,
+            1474,
+            610,
+            1600
+          ]
+        },
+        "afterCapture": {
+          "hierarchy": "files/gaming-controls/resource_warning-cache-after.xml",
+          "screenshot": "files/gaming-controls/resource_warning-cache-after.png"
+        },
+        "afterMetadata": {
+          "selectedTabId": "gaming-controls-806cdfcd-7d41-41ad-870f-89267dda9301",
+          "residentViews": 1,
+          "pendingTabIds": [],
+          "tabs": [
+            {
+              "id": "gaming-controls-806cdfcd-7d41-41ad-870f-89267dda9301",
+              "title": "Controls A",
+              "resident": true
+            },
+            {
+              "id": "420e18a4-348f-4442-9326-0ff60aaf18dd",
+              "title": "Controls B",
+              "resident": false
+            }
+          ]
+        },
+        "metadataUnchanged": true,
+        "completedAtElapsedMs": 248037,
+        "status": "recorded"
+      }
+    }
+  },
+  "independentMetadataEquality": true,
+  "failureAndBeforeXmlByteIdentical": true,
+  "qualification": false,
+  "interpretation": "Corrected fixture-enabled full class passes fullscreen and owned HTTPS popup, then preserves the original resource warning failure. A public observer cache refresh exposes native actionable B without input or metadata changes. Supports observer freshness correction; app/framework invalidation cause remains unassigned. Integrated candidate native qualification is still required.",
+  "files": {
+    "diagnostic-controls/source.json": "b8c8db53667ee056aa3a6e14b36e811d8e566eb7f8a78bf772d5845da9332472",
+    "diagnostic-controls/gaming-controls-evidence.json": "993678df583b73ae36d73cd115237c6cc076b0b0bdf50b45c8d11d11e3cc20ef",
+    "diagnostic-controls/android-tests.xml": "35a20100968210ad4ec3005e2d86f28b35efb3ec1ff904ec0e9508e6326ad9d1",
+    "diagnostic-controls/android-tests.json": "171942b6cf0a520b76c5e3048a1866fd1e93bababc80ae36f969e8dd33079d99",
+    "diagnostic-controls/instrumentation-raw.txt": "2973a88c5cafb450f2ebe71d37e20b787f6fb611bb22f03180d09ca8eb6d9255",
+    "diagnostic-controls/instrumentation-exit.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "diagnostic-controls/webview-provider.txt": "a78c98b74e45c0d266ddacca8a3b7070f1c8890727c636fdab2f25bd0133b278",
+    "files/gaming-controls/resource_warning-failure.xml": "8e29864008b713ccf3eea5e9c7828570b8846afa0e1ccc45937117018a5f0cb3",
+    "files/gaming-controls/resource_warning-failure.png": "d17bf1fdfb1498386e14929ae5c8c8ef20d1dcce2b832ef695f72f93567e3c8f",
+    "files/gaming-controls/resource_warning-cache-before.xml": "8e29864008b713ccf3eea5e9c7828570b8846afa0e1ccc45937117018a5f0cb3",
+    "files/gaming-controls/resource_warning-cache-before.png": "ae13e3dfad00a130938ad1a789edb82debed1c6980ee84259c6144d8bc2c4bd2",
+    "files/gaming-controls/resource_warning-cache-after.xml": "c074370de16f90b639cbc032e45768fca318a6e758f22a3ca417e5bca31c44d3",
+    "files/gaming-controls/resource_warning-cache-after.png": "5c930987531d6a3cbd76d60a6c56372a24af8079e25f70a85e1304bd7af828aa"
+  },
+  "independentReviews": {
+    "android-diagnostic-49415911793-independent-review.json": "776601b9e8c9be949472aa650a621a977efd18a055e0621e747b91be375a12dc",
+    "android-observer-corrected-independent-review.json": "ea7e5fb3c00a9d0c8afcca13e90d7fccbf2353b35935e38bf94af2dd0db7b3f5"
+  }
+}

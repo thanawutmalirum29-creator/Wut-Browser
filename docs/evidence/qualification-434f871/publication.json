@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "recordedAt": "2026-12-14 23:20:37 UTC",
+  "repository": "thanawutmalirum29-creator/Wut-Browser",
+  "pullRequest": 31,
+  "head": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+  "tree": "27dc51f577d2c1bec47b9810baa6bf3ff89d3cbe",
+  "localEqualTreeCommit": "0ce239e883fd6f765b703c2496485afe6a9147b6",
+  "syntheticMerge": {
+    "sha": "36ee0920b6d81bb4ca52d61db6fde5af58c5597f",
+    "tree": "27dc51f577d2c1bec47b9810baa6bf3ff89d3cbe",
+    "parents": [
+      "f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e",
+      "434f871de9c3c6f54036ac0fe4221cbccac7a4a2"
+    ]
+  },
+  "publishedBranches": [
+    "feature/smart-streaming-host",
+    "work/continuous-20261215"
+  ],
+  "expectedPreviousHeads": {
+    "feature/smart-streaming-host": "48af8cdf02594d14f102d06cc6fbf337635c1f7f",
+    "work/continuous-20261215": "5a59c99a65cc324ccaf59f087c87226a4b52bdf1"
+  },
+  "qualificationRuns": [
+    {
+      "id": 49418134289,
+      "name": "Web runtime prototype CI",
+      "head": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+      "event": "pull_request",
+      "attempt": 1
+    },
+    {
+      "id": 49418134247,
+      "name": "Android build and device tests",
+      "head": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+      "event": "pull_request",
+      "attempt": 1
+    },
+    {
+      "id": 49418134377,
+      "name": "Web CI",
+      "head": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+      "event": "pull_request",
+      "attempt": 1
+    }
+  ],
+  "localResults": {
+    "jvm": 119,
+    "input": 22,
+    "desktopStartup": 3,
+    "instrumentation": "compiled; new 68-method native inventory pending",
+    "webBuildShell": "2ec516dafac1c93b106680a6"
+  },
+  "scope": "Publication identity, independent local reviews and pending qualification only. No native, endurance, merge or release acceptance is inferred.",
+  "sourceFreeze": "Subsequent docs/evidence checkpoints are kept off the candidate; main and production pin remain unchanged."
+}

@@ -26,9 +26,12 @@ current page counter. The original archive and selected evidence are bound in
 That first diagnostic used ordinary debug by mistake after expanding selection
 to the full controls class. Its popup method failed the existing owned HTTPS
 fixture assertion. The corrected fixture-enabled run `49415911793` is separate
-evidence; its result remains required before drawing a conclusion about the
-full original class sequence. Neither diagnostic qualifies a release or changes
-its original failed assertion into a pass.
+evidence. It completed with fullscreen and owned HTTPS popup passing, then the
+same original resource failure. The probe again exposed B after the cache clear
+with unchanged metadata, zero inputs and an 848 ms observation interval. Its
+verified originals and both independent reviews are retained in
+[the corrected manifest](diagnostic-49415911793/manifest.json). Neither diagnostic
+qualifies a release or changes its original failed assertion into a pass.
 
 This correction addresses the demonstrated stale test observation. It does not
 establish why the app, framework or cache missed invalidation. That distinction

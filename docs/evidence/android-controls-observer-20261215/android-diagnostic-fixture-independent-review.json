@@ -1,0 +1,22 @@
+{
+  "reviewer": "qa_security",
+  "commit": "6389666d7526ad6ca697305e7dea282507c39c8e",
+  "verified_at_utc": "2026-12-14T23:08:33.719394+00:00",
+  "decision": "source approved for separate diagnostic execution; not qualification",
+  "checks": {
+    "product_diff_against_48af": "empty",
+    "bash_syntax": "pass",
+    "actionlint": "pass",
+    "fixture_variant": "WUT_NETWORK_FIXTURES true, same property as canonical prepare-device-inputs.sh"
+  },
+  "files": {
+    ".github/workflows/diagnostic-android-controls.yml": "cff852a89ffcdca68d91df6a9ffe8a6c792bfc929c6f4872d79e4012bf57fed0",
+    "scripts/diagnose-android-controls.sh": "def681e4f382438d9da39f75d061772861cfc2306829fb93a0f80ee54efe59ee",
+    "app/src/androidTest/java/dev/wut/browser/GamingControlsDeviceTest.kt": "20d289429f1d707aa3e426ec6771c60f880c2399621fddd0abf085d2531bd6cb"
+  },
+  "limits": [
+    "First diagnostic 49414361996 used ordinary debug without fixture support; its original full-class failure is preserved and not treated as canonical-equivalent.",
+    "Correction preserves original 45s control assertion and 1200s runner deadline. Post-failure cache probe cannot turn the assertion into success.",
+    "APK assembly result is author evidence; QA independently checked final generated BuildConfig and source receipts, not a second compile."
+  ]
+}
