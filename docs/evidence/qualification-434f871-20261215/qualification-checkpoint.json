@@ -1,0 +1,384 @@
+{
+  "run": 49418134247,
+  "attempt": 1,
+  "head": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+  "testedMerge": "36ee0920b6d81bb4ca52d61db6fde5af58c5597f",
+  "tree": "27dc51f577d2c1bec47b9810baa6bf3ff89d3cbe",
+  "candidateStatus": "blocked",
+  "smoke": {
+    "independentlyValidated": [
+      1,
+      2,
+      4,
+      6,
+      8
+    ],
+    "unchangedValidatorSha256": "397f0af0cfeb8fd77b2a2517ed10b7f8d156166e58ef27b860404d13d64d11c6",
+    "completeInputHashesPerWorkload": 37,
+    "actualGitHubRunJobAttemptAndArtifactPredicates": "passed using unchanged Evidence.require_jobs(check_image=True) and Evidence.artifact against original full API observations",
+    "matchingRunnerImageStep": "success for all five"
+  },
+  "cloudPlay": {
+    "job": 152111469583,
+    "status": "failed",
+    "tests": 150,
+    "pass": 149,
+    "fail": 1,
+    "skip": 0,
+    "cancelled": 0,
+    "duration_ms": 99943.25011,
+    "failure": {
+      "name": "authenticated recovery never replays keyboard input or unnumbered navigation",
+      "path": "cloud/test/peer-session-recovery.test.mjs",
+      "line": 168,
+      "assertion": "recovery is not a lost control ACK",
+      "actual": 2,
+      "expected": 1,
+      "meaning": "Recorded number of control RPC calls; original job log does not retain their command bodies. A replay-versus-cleanup conclusion requires separate diagnosis."
+    },
+    "browserReceiverPasses": [
+      {
+        "name": "a 720p Host exposes effective capture choices and retains a saved 1080p target",
+        "duration_ms": 969.160568
+      },
+      {
+        "name": "downgrade and upgrade restore requested capture settings until the user replaces them",
+        "duration_ms": 1498.554227
+      },
+      {
+        "name": "legacy Hosts retain discrete capture settings without advertising fast snapshots or a proven maximum",
+        "duration_ms": 948.997763
+      },
+      {
+        "name": "advanced saved targets and change-only mode have explicit effective fallbacks",
+        "duration_ms": 1138.37554
+      },
+      {
+        "name": "capability fields require exact protocol types and supported maxima",
+        "duration_ms": 1170.137356
+      },
+      {
+        "name": "boolean",
+        "duration_ms": 500.993123
+      },
+      {
+        "name": "string",
+        "duration_ms": 487.042695
+      },
+      {
+        "name": "video availability requires an actual boolean even when the streaming policy allows video",
+        "duration_ms": 988.728432
+      },
+      {
+        "name": "saved targets survive a receiver reload without replacing the session or the website viewport",
+        "duration_ms": 857.736658
+      },
+      {
+        "name": "a truthy autoFit value cannot expose viewport controls",
+        "duration_ms": 769.478739
+      },
+      {
+        "name": "a saved change-only preference follows the effective legacy network policy without losing intent",
+        "duration_ms": 958.787072
+      },
+      {
+        "name": "Auto Fit retains one manual Refresh and admits a fresh image under byte debt",
+        "duration_ms": 4987.929516
+      },
+      {
+        "name": "Auto Fit retains one Sharp once and admits a fresh image under byte debt",
+        "duration_ms": 4690.370731
+      },
+      {
+        "name": "a later freeze cancels a held manual image across Auto Fit",
+        "duration_ms": 984.066856
+      },
+      {
+        "name": "a later close cancels a held manual image across Auto Fit",
+        "duration_ms": 948.520248
+      },
+      {
+        "name": "a later hidden cancels a held manual image across Auto Fit",
+        "duration_ms": 949.342643
+      },
+      {
+        "name": "a later settings cancels a held manual image across Auto Fit",
+        "duration_ms": 957.135011
+      },
+      {
+        "name": "a later input cancels a held manual image across Auto Fit",
+        "duration_ms": 960.458198
+      },
+      {
+        "name": "a later navigation cancels a held manual image across Auto Fit",
+        "duration_ms": 934.876434
+      },
+      {
+        "name": "hiding during byte debt cancels a requeued fit retry even after the pane becomes visible again",
+        "duration_ms": 2746.999139
+      },
+      {
+        "name": "an Auto Fit wake survives stale admission and a separately held native budget lock",
+        "duration_ms": 1082.169997
+      },
+      {
+        "name": "a fresh Sharp once survives an older admission held by a native budget lock",
+        "duration_ms": 888.906089
+      },
+      {
+        "name": "a fresh Refresh survives an older admission held by a native budget lock",
+        "duration_ms": 886.446524
+      },
+      {
+        "name": "an explicitly allowed hidden change probe may request its changed image without painting the hidden pane",
+        "duration_ms": 1338.099056
+      },
+      {
+        "name": "hide and show cancels an unconsumed manual request waiting for native admission",
+        "duration_ms": 807.245162
+      },
+      {
+        "name": "a new manual request made during a held input ACK survives completion of that older input",
+        "duration_ms": 834.514183
+      },
+      {
+        "name": "a new Sharp once survives application of an older quality choice queued behind Auto Fit",
+        "duration_ms": 1014.93339
+      },
+      {
+        "name": "a newer manual image waits for every older queued navigation before receiving the final page",
+        "duration_ms": 1216.964682
+      },
+      {
+        "name": "game key release follows the original press across modifier and local focus changes",
+        "duration_ms": 443.832054
+      },
+      {
+        "name": "a slow game key ACK cannot queue stale renewals ahead of its release",
+        "duration_ms": 5911.730759
+      },
+      {
+        "name": "renewing a legitimate game key hold preserves an in-flight one-shot image",
+        "duration_ms": 6233.25228
+      },
+      {
+        "name": "hiding a pane ends its game key hold once on a current Host",
+        "duration_ms": 416.643691
+      },
+      {
+        "name": "hiding a pane ends its game key hold once on a legacy Host",
+        "duration_ms": 448.437441
+      },
+      {
+        "name": "a reconnect discards queued game inputs before a late ACK on a current Host",
+        "duration_ms": 465.115971
+      },
+      {
+        "name": "a reconnect discards queued game inputs before a late ACK on a legacy Host",
+        "duration_ms": 472.025942
+      },
+      {
+        "name": "a lost control response after reconnect never retries the original gesture",
+        "duration_ms": 428.816835
+      },
+      {
+        "name": "a frozen receiver reconciles input via metadata and clears a drag without replaying its motion",
+        "duration_ms": 610.528023
+      },
+      {
+        "name": "interrupted hold cleanup survives a negative ACK",
+        "duration_ms": 660.84116
+      },
+      {
+        "name": "interrupted hold cleanup survives a pre-intake rejection",
+        "duration_ms": 683.083386
+      },
+      {
+        "name": "successful frames preserve an uninterrupted key hold on a current Host",
+        "duration_ms": 1005.43259
+      },
+      {
+        "name": "successful frames preserve an uninterrupted key hold on a legacy Host",
+        "duration_ms": 1049.963075
+      },
+      {
+        "name": "an interrupted legacy pointer pauses input while retaining the same visible session and snapshots",
+        "duration_ms": 850.500245
+      }
+    ],
+    "controlledLifecyclePasses": [
+      {
+        "name": "an unsupported interrupted pointer pauses new input until a supported cleanup ACK",
+        "duration_ms": 12.666347
+      },
+      {
+        "name": "receiver current ordered lifecycle: lost-down-ack-after-old-frame",
+        "duration_ms": 252.89931
+      },
+      {
+        "name": "receiver current ordered lifecycle: lost-cleanup-ack",
+        "duration_ms": 253.789235
+      },
+      {
+        "name": "receiver current ordered lifecycle: negative-cleanup-ack",
+        "duration_ms": 252.892458
+      },
+      {
+        "name": "receiver current ordered lifecycle: pre-intake-cleanup-rejection",
+        "duration_ms": 253.45787
+      },
+      {
+        "name": "receiver current ordered lifecycle: healthy-frame",
+        "duration_ms": 1.378444
+      },
+      {
+        "name": "receiver legacy ordered lifecycle: lost-down-ack-after-old-frame",
+        "duration_ms": 256.525819
+      },
+      {
+        "name": "receiver legacy ordered lifecycle: lost-cleanup-ack",
+        "duration_ms": 252.929966
+      },
+      {
+        "name": "receiver legacy ordered lifecycle: negative-cleanup-ack",
+        "duration_ms": 252.454893
+      },
+      {
+        "name": "receiver legacy ordered lifecycle: pre-intake-cleanup-rejection",
+        "duration_ms": 253.461031
+      },
+      {
+        "name": "receiver legacy ordered lifecycle: healthy-frame",
+        "duration_ms": 4.371232
+      }
+    ],
+    "nativeLeasePasses": [
+      {
+        "name": "real Snapshot holds survive negotiated keep and expire during a control-only outage with live frames",
+        "duration_ms": 50640.284245
+      },
+      {
+        "name": "a real browser Agent preserves negotiated holds and bounded expiry through the authenticated gateway",
+        "duration_ms": 38488.678269
+      }
+    ]
+  },
+  "sourceReceipts": {
+    "source-1": {
+      "mode": "test",
+      "inputs": {
+        ".github/workflows/ci.yml": true,
+        "scripts/merge_evidence.py": true,
+        "scripts/impact.py": true,
+        "gradle/wrapper/gradle-wrapper.properties": true,
+        "app/build.gradle.kts": true,
+        "core/build.gradle.kts": true,
+        "cloud/package-lock.json": true,
+        "cloud/public/package-lock.json": true,
+        "desktop/package-lock.json": true,
+        "cloud/Dockerfile": true,
+        "scripts/verify-release-evidence.py": true
+      },
+      "environment": {
+        "ImageOS": "ubuntu26",
+        "ImageVersion": "20261129.15.1",
+        "RUNNER_ARCH": "X64",
+        "RUNNER_OS": "Linux",
+        "chrome": "Google Chrome 158.0.8127.88",
+        "docker": "29.4.2",
+        "emulator": "37.3.10",
+        "platform-tools": "37.0.3",
+        "build-tools;36.0.0": "36.0.0",
+        "platforms;android-36": "2",
+        "system-images;android-35;google_apis;x86_64": "9",
+        "system-images;android-37.0;google_apis;x86_64": "8"
+      }
+    },
+    "source-linux-1": {
+      "mode": "test",
+      "inputs": {
+        ".github/workflows/ci.yml": true,
+        "scripts/merge_evidence.py": true,
+        "scripts/impact.py": true,
+        "desktop/electron-builder.yml": true,
+        "desktop/package.json": true,
+        "desktop/package-lock.json": true,
+        "cloud/public/package-lock.json": true,
+        "web/package-lock.json": true,
+        "app/src/main/assets/cloud/network.json": true,
+        "scripts/desktop_evidence.py": true
+      },
+      "environment": {
+        "ImageOS": "ubuntu24",
+        "ImageVersion": "20261129.29.1",
+        "RUNNER_ARCH": "X64",
+        "RUNNER_OS": "Linux",
+        "node": "v24.24.0",
+        "npm": "11.21.3",
+        "java": "openjdk 21.0.13.1 2026-11-17 LTS",
+        "chrome": "Google Chrome 158.0.8127.88",
+        "browser": "/usr/bin/google-chrome"
+      }
+    },
+    "source-windows-1": {
+      "mode": "test",
+      "inputs": {
+        ".github/workflows/ci.yml": true,
+        "scripts/merge_evidence.py": true,
+        "scripts/impact.py": true,
+        "desktop/electron-builder.yml": true,
+        "desktop/package.json": true,
+        "desktop/package-lock.json": true,
+        "cloud/public/package-lock.json": true,
+        "web/package-lock.json": true,
+        "app/src/main/assets/cloud/network.json": true,
+        "scripts/desktop_evidence.py": true
+      },
+      "environment": {
+        "ImageOS": "win25-vs2026",
+        "ImageVersion": "20261207.335.1",
+        "RUNNER_ARCH": "X64",
+        "RUNNER_OS": "Windows",
+        "node": "v24.24.0",
+        "npm": "11.21.3",
+        "java": "openjdk 21.0.13.1 2026-11-17 LTS",
+        "chrome": "158.0.8127.108",
+        "browser": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+      }
+    }
+  },
+  "originalEncodings": {
+    "cloud-play-job-152111469583.log": {
+      "path": "cloud-play-job-152111469583.log.gz",
+      "encoding": "gzip",
+      "originalSha256": "85f6edc5992cdd09e86fbfa026269b5b46149b71478b24b70d043668ee9b68bd",
+      "compressedSha256": "53c87423547ba5e752dea1b62864d613f9ad15179011c8ecc75e6fcc1cfb431d"
+    },
+    "run-and-jobs-smoke-observation.json": {
+      "path": "run-and-jobs-smoke-observation.json.gz",
+      "encoding": "gzip",
+      "originalSha256": "66bdb4c66e33a54187c7e5602bdfcb65b0c31913fe08334dde6632ecaeb8ca40",
+      "compressedSha256": "087f1679d51e0bbcc6d334fad07efaeca1a9e3e713da9d630514a9692cc371a2"
+    },
+    "artifact-listing-original.json": {
+      "path": "artifact-listing-original.json.gz",
+      "encoding": "gzip",
+      "originalSha256": "d301ea9f1a6b4d4d665ac27a393502e792d8036e06444a0afb154b81a4699cb7",
+      "compressedSha256": "ec6fa64b1a0a0754192fb91a5c559c459d083f98123319ba13edfa1d949b7a5c"
+    }
+  },
+  "pending": [
+    "Desktop package gates",
+    "Cloud Host/image validation",
+    "30 and60 minute measurements",
+    "Android lanes",
+    "Complete release qualification"
+  ],
+  "limitations": [
+    "Scoped pass evidence cannot convert the Cloud-play failure into success.",
+    "Receiver browser rows execute actual Chromium; lifecycle11 rows use controlled DOM/native models and actual orderedControl.",
+    "Native lease tests execute real Snapshot/Agent browsers on owned loopback fixtures; no WAN or physical mobile gameplay inference.",
+    "Original48af endurance results are separate and cannot qualify the changed receiver.",
+    "Frozen candidate source was not modified or rerun for these observations."
+  ]
+}

@@ -1,6 +1,6 @@
 # Wut Browser — current handoff
 
-Updated: 2026-12-15 06:20 Asia/Bangkok. Continue the existing PR; do not restart the project.
+Updated: 2026-12-15 06:28 Asia/Bangkok. Continue the existing PR; do not restart the project.
 
 ## Current source and release boundary
 
@@ -51,6 +51,14 @@ The published integration includes all approved source and preserved evidence be
 - Android observation: author `d84511bb`, 15 test-only lines clear the public observer cache before the same native predicates. Both original and fixture-enabled diagnostics show missing cached B → fresh enabled/clickable B without input or metadata change. Corrected run `49415911793`, artifact `16820167674`, remains 2 pass/1 original failure; it is diagnosis, not qualification. All original selectors, assertions, physical taps and 45-second deadline remain unchanged.
 - Integrated targeted input tests: 22/22; Desktop JUnit 3/3 accepted by the unchanged inventory validator. Integrated Web typecheck/build passed, shell `2ec516dafac1c93b106680a6`. Actual browser tests remain pending because local native launch was denied at socket creation; no sandbox reduction.
 - Main, production pin, version numbers, original test inventories, canonical timeout and qualification title remain unchanged.
+
+## Fresh qualification blocker — 434f871
+
+- Android/Desktop/Cloud run `49418134247`, Cloud Play job `152111469583`: **149/150 pass**, one failure in authenticated recovery. The existing assertion expects one control RPC and observes two; original output lacks command bodies. Do not classify the extra call as replay or cleanup before examining actual trace and Host semantics.
+- All original smoke 1/2/4/6/8 ZIPs pass the unchanged validator with all 37 input hashes, verified independently by QA and Root against GitHub digests. The successful native receiver subcases do not replace the failed suite.
+- Runtime run `49418134289` originals independently validated by Agent 2; prototype scope only. Android build succeeds; canonical/API 35/controls/retirement and upgrade lanes are active or queued. Endurance remains pending.
+- Isolated diagnostic branch `work/receiver-recovery-diagnostic-434`, remote `d5782a74433142615f31d882cd064bf98f3662c2`, exact tree `e54b91a77de1cbcbd151966ecc8589d16ad0f350`, matches author `24150dd`. Only sanitized owned-fixture logging and a dedicated push workflow; original assertions/deadlines retained. Root and Host independently reviewed it. It cannot qualify the candidate.
+- [Original failure and smoke proof](docs/evidence/qualification-434f871-20261215/README.md); [source and diagnostic identity](docs/evidence/qualification-434f871/cloud-play-blocker.json). Candidate and main remain unchanged; further work must fix or correctly establish the cause before any candidate update.
 
 ## Actual four-agent team and isolated work
 
