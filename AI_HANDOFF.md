@@ -1,4 +1,37 @@
-# Wut Browser · จุดส่งต่องานฉุกเฉิน 14 ธันวาคม 2569
+# Wut Browser · สถานะการรับช่วงงานอัตโนมัติ
+
+## รับช่วงจาก Master Task · 15 ธันวาคม 2569 เวลา 00:03 น. ไทย
+
+เจ้าของสั่งให้กลับมาพัฒนาต่อและอนุญาตการแก้โค้ด Commit, Push, PR, Merge และ Release ที่ผ่านเกณฑ์แล้ว คำสั่งหยุดในบันทึกเดิมด้านล่างเป็นประวัติ ไม่ใช่สถานะปัจจุบัน การเผยแพร่ยังต้องผ่านข้อกำหนด Preview ก่อน Stable และข้อกำหนดของแพลตฟอร์ม
+
+รับซอร์สปลาย `feature/smart-streaming-host` ที่ `40fba4e0d552fad8ba0ce88678445fbc1070c0cf` โดยตรวจ Git blobs และ tree `918f38cc6aaebf39a8c8b300632b69e29d7a299b` ตรงกับ GitHub ครบ ไม่เริ่มจาก main เก่าหรือทำฟีเจอร์เดิมซ้ำ ตรวจ PR #29/#30, 50 สาขา, Issues, Releases และ Actions ผ่าน GitHub connector ของเจ้าของแล้ว
+
+### ทีมจริงและขอบเขตไฟล์
+
+ระบบรองรับพร้อมกัน 4 ตัวรวมตัวหลัก จึงเรียก Subagents จริง 3 ตัวและหมุนเวียนหน้าที่ทั้ง 12 ด้าน ไม่มีการจำลองจำนวน Agent
+
+| ผู้รับผิดชอบ | หน้าที่ | ขอบเขตรอบนี้ | สถานะ |
+| --- | --- | --- | --- |
+| Root | สถาปัตยกรรม, ประสานงาน, QA ร่วม, 12 CI/Build/Release/Update | `.github/workflows`, ตัวตรวจหลักฐานใน `scripts`, เอกสารส่งต่อและรวมงาน | ตรวจอิสระและเพิ่ม Update Center CI |
+| android_recovery | 01 Android, 06 หลายแท็บ/จอ, 07 Recovery | Kotlin Host และการทดสอบ Android | แก้ dormant session close และ nonce หลัง process restart |
+| web_streaming | 02 Web, 05 Receiver, 08 UI/UX | Web Library, UI regression, Update Center test | จำลองบั๊ก Firefox บน build เดิมตรงตัวแล้ว กำลังแก้ |
+| host_security_qa | 03 Host, 04 Network, 09 Security, 10 Resource, 11 QA อิสระ | Cloud Gateway, scheduler และ tests | clipboard fix ผ่าน; กำลังตรวจ late snapshot accounting และทบทวน Android |
+
+### Milestone ที่ตรวจแล้ว
+
+- Gateway ไม่ส่ง clipboard จากคำตอบล้มเหลว ช่อง password/PIN หรือ caret ที่ปกปิดข้อมูลแล้ว รักษา provider รุ่นเดิมที่ copy สำเร็จ และจำกัด caret metadata โดยไม่บันทึกข้อความผู้ใช้
+- Regression ใหม่ 2 รายการล้มเหลวบนโค้ดเดิมและผ่านหลังแก้ ผู้รวมงานรันซ้ำ 2/2 ผ่าน; ชุด agent/gateway ที่ผู้พัฒนารันผ่าน 7/7
+- ตัวตรวจ CI/Release เดิมใน Python ผ่าน 62/62 ก่อนแก้ workflow
+- Web build พร้อม Stable ZIP ที่ตรวจ digest แล้วให้ shell `f2ac8bd625aa5516bb102e0e` ตรงจุดส่งต่อเดิม บั๊กที่พิสูจน์ได้คือรายการเกมเปลี่ยน DOM node ระหว่าง pointer down/up จึงทำให้ click ไม่เลือกเกม ยังต้องตรวจว่าเป็นต้นเหตุเดียวกับ Firefox process-reopen failure เดิมหรือไม่
+- Android replay review พบว่าหน้าต่างเวลา client +120 วินาทีทำให้ timestamp-only recovery barrier ไม่เพียงพอ กำลังเพิ่ม nonce ledger ใน encrypted checkpoint ก่อน side effect โดยไม่แก้ wire protocol; ยังไม่ถือว่าแก้สำเร็จจนกว่าจะตรวจ tests
+
+### งานที่ยังต้องทำก่อนรวม/เผยแพร่
+
+แก้และตรวจ Firefox บนซอร์สเดียวกัน, Android recovery/security, scheduler late-byte debt, เพิ่ม Update Center evidence ใน CI และตรวจร่วมกันก่อนส่ง qualification Preview ของชุดรวม รักษา PR #30 ที่ `1e2e203` และหลักฐานเดิมแยกจาก feature; ห้ามใช้ผลของ #30 แทนโค้ดที่เพิ่มใหม่ สถานะรอบ #30 ล่าสุดยังรอ endurance และ aggregate gate ไม่เผยแพร่หรือเปลี่ยน Production ใน milestone นี้
+
+ยังขาดเครื่อง Android/iPad จริงและ VPS ใหม่ที่ได้รับอนุญาตสำหรับ physical-device/public-network/gameplay acceptance ไม่ใช้ VPS ที่เลิกแล้ว ไม่เช่าเครื่อง ไม่เปลี่ยน Stable pin และไม่รับรองผลที่ยังไม่ได้รัน ขั้นถัดไปคือรวม commits ที่ผ่านการทดสอบ ตรวจทั้งชุด ส่ง GitHub CI และอัปเดตส่วนนี้ด้วย commit/PR/run ที่เกิดขึ้นจริง
+
+## บันทึกจุดส่งต่อเดิม · 14 ธันวาคม 2569
 
 **หยุดพัฒนาตามคำสั่งเจ้าของ เก็บงานไว้บน [feature/smart-streaming-host](https://github.com/thanawutmalirum29-creator/Wut-Browser/tree/feature/smart-streaming-host)** เริ่มอ่านที่นี่เมื่อเจ้าของสั่งให้ทำต่อ ห้ามเริ่มจาก main เพียงอย่างเดียว โค้ดล่าสุดก่อนเอกสารนี้คือ [f402b08](https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/f402b08dc25e9c5882f659419a94687acf9b58ed) มี Git tree `9f5b584624c5345b4f7cb6a7bafa24bb785d995e` ปลายสาขาหลังจากนั้นเพิ่มเอกสารส่งต่อ ไม่มีการ Merge เปลี่ยน Production หรือลบสาขา
 
