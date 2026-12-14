@@ -1,0 +1,19 @@
+✖ an explicitly allowed hidden change probe may request its changed image without painting the hidden pane (5533.585236ms)
+ℹ chromium 151.0.7922.34
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6255.583517
+
+✖ failing tests:
+
+test at test/receiver-capabilities.test.mjs:552:1
+✖ an explicitly allowed hidden change probe may request its changed image without painting the hidden pane (5533.585236ms)
+  Error: No matching HTTP request after the action
+      at Timeout.<anonymous> (file:///workspace/scratch/7b31a3e72acd/Wut-Browser-receiver-capabilities/cloud/test/receiver-capabilities.test.mjs:125:42)
+      at listOnTimeout (node:internal/timers:685:17)
+      at process.processTimers (node:internal/timers:618:7)

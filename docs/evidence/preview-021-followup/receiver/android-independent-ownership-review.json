@@ -1,0 +1,57 @@
+{
+  "status": "approved",
+  "reviewer": "android_recovery",
+  "timeUTC": "2026-12-14T18:52:36.190726+00:00",
+  "sourceSHA256": {
+    "app/src/main/assets/cloud/unified.js": "39488118b298c79ada1815860c33abef03980efc79bbe8f96a338f08b8f3232c",
+    "app/src/main/assets/cloud/stream-controls.js": "3090dc90af759751c2bcaa7c90ab117da50d50da6ff64849ca8ebf541ca2f22c",
+    "app/src/main/assets/cloud/stream-budget.js": "01afb5cf1eae706c15809c27e34b4a9480a3fde7cc13cf4cdfe8819db18d36bf",
+    "app/src/main/assets/cloud/unified.html": "24654be0964ed182b22516e885ff3b7b337b1ddbe46cd11b5cbe15707f37bcd8",
+    "cloud/test/receiver-capabilities.test.mjs": "54b78c9df050189fb301797e66a8de142b9ebec66f335181f3809bb9aafa034c",
+    "cloud/package-lock.json": "dae47ad28f26b6c9fe2426ff2ab79c2089bfe11df0cc424eabd9383d056ca60a"
+  },
+  "sourceUnchanged": true,
+  "independent": {
+    "tests": 6,
+    "pass": 6,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "durationMilliseconds": 6376.903711,
+    "engine": "Chromium 151.0.7922.34",
+    "chromiumSandbox": true,
+    "executable": "/workspace/scratch/42faeb953c7a/web-test-tools/vendor/chrome-headless-shell-linux64/chrome-headless-shell",
+    "testNames": [
+      "a fresh Sharp once survives an older admission held by a native budget lock",
+      "a fresh Refresh survives an older admission held by a native budget lock",
+      "hide and show cancels an unconsumed manual request waiting for native admission",
+      "a new manual request made during a held input ACK survives completion of that older input",
+      "a new Sharp once survives application of an older quality choice queued behind Auto Fit",
+      "a newer manual image waits for every older queued navigation before receiving the final page"
+    ],
+    "receipt": "android-independent-ownership.tap",
+    "receiptSHA256": "af621ba70312c551ea0888075f496288e6910788aa7adf8dd532b51806296b87"
+  },
+  "reviewed": [
+    "A later manual request cannot be consumed by an older locked budget admission",
+    "Sharp-to-Refresh and Refresh-to-Sharp preserve only the latest requested quality",
+    "Hide/show cancels unconsumed old demand and releases its stale admission with zero bytes",
+    "New manual demand after an older input request survives its eventual ACK",
+    "New Sharp once survives deferred application of an older quality choice",
+    "Image admission waits for every previously queued navigation; each navigation is sent once",
+    "Captured serialized bytes are charged exactly once, stale requests settle, and retry requests honor existing debt",
+    "EventListener truthy arguments do not accidentally enable preservation; only explicit boolean true does so"
+  ],
+  "negativeEvidenceReviewed": [
+    "fresh-intent-before-final.log",
+    "pending-lifecycle-before.log",
+    "independent-navigation-before.tap",
+    "queued-navigation-before.tap"
+  ],
+  "setupDiagnostics": [
+    "android-independent-ownership-launch-failure.tap",
+    "android-independent-ownership-default-path-failure.tap"
+  ],
+  "setupExplanation": "Two initial launches used unavailable platform/default executable paths and failed before creating pages. Final execution used the existing sandboxed Chromium binary supplied by the author. No source, timeout, assertion or sandbox change.",
+  "scope": "Owned loopback HTTP gateway, actual sandboxed Chromium and native browser Web Locks; no physical Android WebView, TLS, WAN or physical Host qualification claim. Broad 3-engine author gates and fresh exact-head CI remain separate."
+}

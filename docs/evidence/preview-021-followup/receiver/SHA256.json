@@ -1,0 +1,102 @@
+{
+  "README.md": {
+    "bytes": 5840,
+    "sha256": "7a97dff9cd16b32310cde64e8fff1ff50d37fe038df179706acff0ac5c367cfa"
+  },
+  "android-independent-ownership-default-path-failure.tap": {
+    "bytes": 5506,
+    "sha256": "fe917e3ae144ebfe1c81831f9ca44b33198dbbcbbc5fba0f96f7216205bee1b5"
+  },
+  "android-independent-ownership-launch-failure.tap": {
+    "bytes": 31089,
+    "sha256": "e0a88c0c00d207d5293217acd6e8cf26fbb624f56966af7ef2905ff69ae1095b"
+  },
+  "android-independent-ownership-review.json": {
+    "bytes": 3526,
+    "sha256": "1fc97bd35f7684725e4a76a87ed3a10deea951f3a8834ff3d98512bbe3f72e8a"
+  },
+  "android-independent-ownership.tap": {
+    "bytes": 1699,
+    "sha256": "af621ba70312c551ea0888075f496288e6910788aa7adf8dd532b51806296b87"
+  },
+  "background-intent-before-sources.json": {
+    "bytes": 346,
+    "sha256": "af66a62941b2ac867211544cd150d8b77d79b7b41c7a90f96067f16830555b8f"
+  },
+  "background-intent-before.log": {
+    "bytes": 781,
+    "sha256": "90a0630a24b2dabfb1a003e70ab29cfe8b94254c64245dcd7051a316b2889d46"
+  },
+  "final-chromium.tap": {
+    "bytes": 12364,
+    "sha256": "8b8f1e4aa5e9c78a7029e26e60e9217e7b28bf720936aab5859218e3504e1aa6"
+  },
+  "final-firefox.tap": {
+    "bytes": 7289,
+    "sha256": "8fb5dc0e71eac13bb9c755f5940961172b588b7058ec4cee18cd297b30603548"
+  },
+  "final-original-sources.json": {
+    "bytes": 638,
+    "sha256": "0068101508f27accd06c8db6f8279a5f9781f1e877e6abfa498e4283518f1da6"
+  },
+  "final-original34632-negative.tap": {
+    "bytes": 3302,
+    "sha256": "ade09ba30be9ab0ae8811d350187b73bce7ca167ae6b4d047294858ebe0de36b"
+  },
+  "final-webkit.tap": {
+    "bytes": 7234,
+    "sha256": "6adf6a65008e1bdb2a7cb06f88ba1f6c46f276eed015802145cfba330616f6b6"
+  },
+  "fresh-intent-before-final.log": {
+    "bytes": 1159,
+    "sha256": "62bff3dd823f31c1ba9b084de7a5ae7c9086922a703e936dd5b67e603b037884"
+  },
+  "fresh-intent-before-sources.json": {
+    "bytes": 416,
+    "sha256": "a883a8c9a1ae91741f18d25becb1f26321246835b919dce79492a5782586aece"
+  },
+  "fresh-intent-before.patch": {
+    "bytes": 36087,
+    "sha256": "3c68ddde13b3cf10816f87abb23991d6ca89d0f352260ab4b148f7742b38ad97"
+  },
+  "independent-lifecycle-final-review.json": {
+    "bytes": 2368,
+    "sha256": "dde4d1bbda46368c203be4a9262a9dfc4f900e38adc0f5c30cf2954a311f487c"
+  },
+  "independent-navigation-before.tap": {
+    "bytes": 803,
+    "sha256": "c5ab6abe3499ae7b57bb217b93cb285c2e91b68039daea6e062dbdcefda546fc"
+  },
+  "independent-navigation-completion.mjs": {
+    "bytes": 12649,
+    "sha256": "3410251db79c3e745a3161a224f9cf8aba0fb05ce64e30b9a88ea90a655b39c3"
+  },
+  "independent-navigation-sources-before.json": {
+    "bytes": 231,
+    "sha256": "a9be11057b324fd78f353345135669f892ccd4f4da377557ece2d06be27c8225"
+  },
+  "independent-refit-final.tap": {
+    "bytes": 3585,
+    "sha256": "d66e17ddc94336ca7b61f4f9c3aba957487a8d7e00784ad7a4bdcccbe6c7c0a9"
+  },
+  "pending-lifecycle-before-sources.json": {
+    "bytes": 346,
+    "sha256": "c794698843c25f5d4e64c0621cfd0311148a8a065228d579d1bd6b9879ca5039"
+  },
+  "pending-lifecycle-before.log": {
+    "bytes": 1188,
+    "sha256": "9ffdbfeadb7698414f7051d59c91cec4fbaba8f01fa210d622a0820cd0148a78"
+  },
+  "queued-navigation-before.tap": {
+    "bytes": 1094,
+    "sha256": "f55fdab534711aaa76c4d446e7481356c2a27d09e3b7c350727e6c2ad8a58b83"
+  },
+  "receipt.json": {
+    "bytes": 8879,
+    "sha256": "7e8beacf7077927cbe1637780e8cfa6b87be634c0ef14e7cd6bcf284fd2634d1"
+  },
+  "refit-final-sources.json": {
+    "bytes": 689,
+    "sha256": "b2663ff20c663150b9209669b32caee28feffeccf38c653853df35d4b62873f9"
+  }
+}

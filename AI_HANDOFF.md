@@ -1,5 +1,37 @@
 # Wut Browser · สถานะการรับช่วงงานอัตโนมัติ
 
+## Candidate รวมครบก่อน qualification ใหม่ · 15 ธันวาคม 2569 เวลา 01:55 น. ไทย
+
+การแก้ concrete follow-up ทั้งหมดผ่าน development gates และ independent review แล้ว Root รวม receiver ต้นฉบับ `92b49f5ffe3f05ec8b998ed0366c1a02b13aafa1` เป็น local `239aebbd42456b53f656b5f365381540acc568c1` ต่อจาก GitHub checkpoint `71c6ab8fa11d4649892f8aac9184cf5d4f27c15d` โดยเทียบ patch และ source hashes ตรงกันทุกชิ้น ขั้นถัดไปส่งต้นไม้ไฟล์ที่รวมครบเข้า **PR #31 เดิม** แล้วรับรอง exact head ใหม่นั้น ไม่ใช้ผล CI ของ `34632d1` แทน
+
+### สิ่งที่แก้และตรวจครบในชุดรวม
+
+- Android/ Desktop outbound peer TCP มี deadline ต่อ endpoint ครอบคลุม response lifetime และ blocked write ตามขอบเขตแต่ละแพลตฟอร์ม ใช้ packet เดิมข้าม fallback และคง authentication/replay protection; Desktop relay มี actual-byte body cap และ bounded accumulator พร้อม cleanup ที่ไม่ค้าง ขอบเขตหลาย addresses/Relay ยังไม่ใช่ global operation deadline
+- Receiver แสดง effective snapshot height/rate ตาม capability ที่ประกาศอย่างถูกชนิด เก็บ requested preference ไว้และคืนค่าเมื่อ Host รองรับ การเปลี่ยน target ไม่ส่ง navigation/input หรือเปิด session ใหม่
+- Manual Refresh/Sharp ที่ถูก Auto Fit ทำให้เฟรมเก่าจะขอภาพใหม่ด้วย fresh admission โดยคิด bytes ที่รับจริงเพียงครั้งเดียว เคารพการยกเลิกทั้งก่อน admission ระหว่างรับภาพ และช่วงรอ byte debt คำขอเก่าที่รอ Web Lock ไม่กินสิทธิ์ของการกดใหม่
+- คำขอภาพใหม่ไม่ถูกลบด้วย ACK ของ input หรือการใช้ quality choice ที่เริ่มก่อนหน้า รอ queued navigation ทั้งหมดจบก่อนรับภาพของหน้าปัจจุบันโดยไม่ส่ง navigation/input ซ้ำ Default hidden suspension และ explicit hidden change-probe policy ยังแยกกันตามเจตนาผู้ใช้
+
+### หลักฐานที่ตรึงแล้ว
+
+- Receiver **107/107**: Chromium 51/51 (receiver 28 + recovery/budget/network เดิม 23), Firefox 28/28, WebKit 28/28; ไม่มี failure/skip/cancellation ใช้ sandbox ใน Chromium ตามเดิม Same-final-harness negative controls บน untouched product `34632d1` ล้มตามคาด 4/4; เก็บ intermediate ownership/navigation failures แยกตาม source
+- Independent Host QA **12/12** และ Android reviewer **6/6** ผ่านบน bytes เดียวกัน ครอบคลุม completion boundaries, native Web Locks, cancellation, exact byte accounting และ queued navigation ไม่มี source blocker เหลือก่อนส่ง integrated CI
+- Final receiver SHA-256: `unified.js` = `39488118b298c79ada1815860c33abef03980efc79bbe8f96a338f08b8f3232c`, `stream-controls.js` = `3090dc90af759751c2bcaa7c90ab117da50d50da6ff64849ca8ebf541ca2f22c`; regression fixture = `54b78c9df050189fb301797e66a8de142b9ebec66f335181f3809bb9aafa034c`
+- Integrated Web build สำเร็จเป็น shell **`73c64f71aba5e421fce75e13`** ครบ **74 ไฟล์** และตรวจ distribution hashes หลัง build คงเดิม ยังต้องตรวจ CI artifact และ HTTPS Preview ของ shell ใหม่นี้
+- JVM รวม **101/101** ไม่มี fail/error/skip; final debug APK, instrumentation APK และ lint build สำเร็จ 107.79 วินาที ZIP CRC และ receiver assets ทั้งสามไฟล์ใน APK ตรง source ที่ตรึง App APK 21,229,526 bytes SHA-256 `abc6cec4a9b86e72e332ed59f57f6bb58581bcf930955eb734fbfe062428a588`; test APK 857,659 bytes SHA-256 `cdf700e42adae43a256f6bdaa12248df0fe8bb5b2761321c50b29b6cf5f3b55d` ยังเป็น debug ไม่ใช่ production release หรือ device acceptance
+- Desktop peer/relay รวม **22/22** และ independent relay **8/8** ผ่านตาม checkpoint ก่อนหน้า Source hashes หลังรวมตรงกับผลตรวจ ไม่รันทดสอบซ้ำโดยไม่มีความเสี่ยงใหม่
+- Independent APK review ยืนยัน package/code/name, v2 debug signature เดียวกัน, ไม่มี fixture CA/config/key ใน plain APK ทั้งคู่ และ lint **0 errors/fatal, 71 warnings, 1 hint** ตรง issue inventory ของ offline build เดิม หลักฐาน Native + Receiver + build ถูกเก็บใน [durable follow-up bundle](docs/evidence/preview-021-followup/README.md) พร้อม raw before/after logs และ SHA inventories ไม่มี APK หรือ signing key ใน bundle
+
+### ทีมและขั้นตอนที่ยังต้องทำ
+
+| ผู้รับผิดชอบจริง | สถานะ/งานถัดไป |
+| --- | --- |
+| Root | รวมครบและ build แล้ว; เก็บ durable evidence/notes/handoff, ส่ง PR head ใหม่, ตรวจ exact-source CI, merge และ release ตาม pipeline เดิม |
+| android_recovery | Independent receiver review ผ่าน; ตรวจ final debug APK/lint และรับ Android CI ใหม่ทั้ง API 35/37, canonical/shards, upgrade/input/source/signature |
+| web_streaming | Receiver 107/107 และ milestone commit เสร็จ; จัด durable bundle แล้วรับ Web/Runtime CI, distribution และ browser artifacts ของ head ใหม่ |
+| host_security_qa | Independent review ผ่าน; เก็บ original `34632d1` 60-minute artifact เมื่อจบ แล้วตรวจ Desktop/Host/Cloud และ 30/60-minute ของ candidate ใหม่ |
+
+ต้องรัน Preview 30/60 นาทีใหม่เพราะ shared receiver hashes เปลี่ยน พร้อมตรวจกลุ่ม Android, Web, Desktop และ Cloud ของ source ใหม่นี้ ห้ามนำผลอายุงานเก่ามารวมเป็นรอบใหม่ เมื่อครบจึง normal merge #31 ด้วย marker Preview และคง main ไว้จน exact-main/signing/production install-over 11→12/public-download checks ผ่าน ยังไม่มีการเผยแพร่รุ่นใหม่หรือเปลี่ยน production Web pin; Stable/physical Android/iPad/WAN/gameplay acceptance ยังแยกตามเกณฑ์เดิม
+
 ## Native follow-up ตรวจครบ · 15 ธันวาคม 2569 เวลา 01:46 น. ไทย
 
 ยังคง publication hold ของ `34632d1` ตามส่วนด้านล่าง Root กำลังรวมงานบน `work/transport-capability-followup`; main และ PR #31 ยังไม่เลื่อน ห้ามใช้ checkpoint ระหว่างพัฒนานี้เป็นหลักฐานว่า Preview พร้อมเผยแพร่

@@ -29,7 +29,7 @@
   }
   let url = https(params.get('url')), title = '', state = 'Offline'
   let host, alternate, endpoints = [], session, seq = 0, known, latency
-  let polling = false, connected = false, closed = false, timer, failures = 0, streaming, queue = Promise.resolve()
+  let polling = false, connected = false, closed = false, timer, failures = 0, streaming, queue = Promise.resolve(), pendingActions = 0
   let intersecting = true, shown = true, applying = false, joining = false, lastPublished
   const visible = () => shown && intersecting && !document.hidden
   // CSS pixels, not device pixels. Keep the full aspect ratio when a large
@@ -55,7 +55,7 @@
     if (applying) return resize()
     releasePointer()
     fitting = true
-    epoch++
+    advance(true)
     try {
       const height = session.fps===1 ? smart.captureHeight(session.height) : session.height
       const result = await rpc('quality', { view, height, fps: session.fps })
@@ -63,7 +63,7 @@
       if (autoFit) session.hostHeight = height
       fitted = autoFit ? view : undefined
       known = undefined
-      invalidate()
+      invalidate(true)
       if (!sameSize(view, paneSize())) resize()
     } catch {
       if (!closed && navigator.onLine) fitTimer = setTimeout(fit, 3000)
@@ -74,8 +74,9 @@
       if (pendingQuality) {
         const next = pendingQuality
         pendingQuality = undefined
-        void quality(next)
+        void quality(next,true)
       }
+      if (connected) schedule(0)
     }
   }
   let touchScroll = false
@@ -123,7 +124,7 @@
   $('#refit').textContent = tr('Retry Auto Fit', 'ปรับภาพให้พอดีอีกครั้ง')
   $('#refit').onclick = () => { fitted = retriedSize = undefined; void fit() }
   let wasVisible = visible()
-  let lastSnapshot = -Infinity, nextPoll = false, epoch = 0, connectedAt
+  let lastSnapshot = -Infinity, nextPoll = false, epoch = 0, intentEpoch = 0, connectedAt
   const network = new WutNetwork()
   let rtpJitter, rtpLost, inputDelay
   const plan = () => {
@@ -139,8 +140,19 @@
       status: error ? error.status : 200, reason: error?.reason }
     window.dispatchEvent(new CustomEvent('wut-direct-step', { detail: { machine: direct.id, step } }))
   }
-  function invalidate() {
+  function cancelIntent(preserveDemand = false) {
+    intentEpoch++
+    if (preserveDemand !== true) smart.cancelDemand()
+  }
+  function advance(fitOnly = false,preserveDemand = false) {
     epoch++
+    // Only an internal Auto Fit transition can retain a consumed one-shot
+    // image request. User settings/input, visibility and network changes end
+    // that intent even when their old response is still being decoded.
+    if (fitOnly !== true) cancelIntent(preserveDemand)
+  }
+  function invalidate(fitOnly = false,preserveDemand = false) {
+    advance(fitOnly,preserveDemand)
     lastSnapshot = -Infinity
     if (connected) schedule(0)
   }
@@ -353,12 +365,13 @@
     if (!gone && navigator.onLine) schedule(Math.min(30000, 1000 * 2 ** Math.min(5, failures - 1)))
   }
   async function poll() {
-    if (closed || joining || polling || applying) return
+    if (closed || joining || polling || applying || fitting || pendingActions) return
     if (!navigator.onLine) return status('Offline', tr('Waiting for network…', 'กำลังรอเครือข่าย…'))
     if (!connected) return join()
     const hidden = !visible()
     const at = performance.now()
     const version = epoch
+    const intent = intentEpoch, owner = session
     const { period, height, jpeg, kbps } = plan()
     const mode = session.mode
     const wait = network.wait(at, mode)
@@ -366,13 +379,18 @@
     polling = true
     nextPoll = false
     let permit,metadataOnly=true,charged=false
+    const ownsIntent = () => !closed && session===owner && intent===intentEpoch
+    const currentSnapshot = () => ownsIntent() && connected && navigator.onLine && video.hidden && session.fps===1
+    const retryAfterFit = () => {
+      if (version!==epoch && currentSnapshot() && visible()) smart.retry(permit)
+    }
     const observation = { bytes:0 }
     try {
       // Periodic metadata keeps the session alive even at 0 FPS and during
       // very long byte-debt intervals. Input never queues behind this permit.
-      permit = await smart.permit(hidden,!video.hidden,at,lastSnapshot,period,wait)
+      permit = await smart.permit(hidden,!video.hidden,at,lastSnapshot,period,wait,ownsIntent)
       if (permit.sleep) return schedule(nextPoll ? 0 : permit.sleep)
-      if (version !== epoch || closed || buffered && !hidden && state === 'Online') return schedule(0)
+      if (version !== epoch || !ownsIntent() || buffered && !hidden && state === 'Online') return schedule(0)
       metadataOnly = !!permit.metadata
       if (!metadataOnly) lastSnapshot = at
       const fps = kbps ? 1 : [1,2,5,10].find(rate => rate >= 1000 / period) || 10
@@ -380,11 +398,11 @@
         permit.probe ? {probe:true,capture:{height:64,jpeg:30,fps:1}} : { known, capture:{height,jpeg,fps} }, true, observation)
       const bytesIn = metadataOnly ? 0 : observation.bytes
       if (!metadataOnly && kbps) { network.charge(mode,at,bytesIn); charged=true }
-      await smart.settle(permit,bytesIn,result)
+      await smart.settle(permit,bytesIn,result,currentSnapshot())
       permit.ticket = null
       // A response begun before a switch, change of mode or input must not
       // replace the newer display or acknowledge a sequence after recovery.
-      if (closed || version !== epoch) return schedule(0)
+      if (closed || version !== epoch) { retryAfterFit(); return schedule(0) }
       capability(result)
       const now = performance.now()
       if (!metadataOnly && !permit.probe && visible()) {
@@ -398,7 +416,10 @@
           try {
             try { await decoded.decode() }
             catch { throw Object.assign(Error('Invalid image'), { reason: 'decode' }) }
-            if (closed || version !== epoch || !visible() || !video.hidden) return schedule(0)
+            if (closed || version !== epoch || !visible() || !video.hidden) {
+              retryAfterFit()
+              return schedule(0)
+            }
             // The decoder stays off-DOM. iPad browsers can offer an image
             // action sheet for a visible blob URL even with callout disabled.
             const first = !image.width
@@ -432,7 +453,7 @@
       clearTimeout(timer)
       if (!closed) timer = setTimeout(poll, nextPoll || hidden !== !visible() ? 0 : delay)
     } catch (e) {
-      if (version !== epoch) return schedule(0)
+      if (version !== epoch) { retryAfterFit(); return schedule(0) }
       diagnostic('frame', at, e)
       if (!metadataOnly) network.sample({ now: performance.now(), failed: true })
       // Only an authenticated peer rejection can ask for this. Recovery uses
@@ -460,9 +481,12 @@
       // rejected/invalid response. Discarding it must not refund those bytes.
       if (permit?.ticket) {
         if (!charged && !metadataOnly && kbps && observation.bytes) network.charge(mode,at,observation.bytes)
-        await smart.settle(permit,metadataOnly ? 0 : observation.bytes,null)
+        await smart.settle(permit,metadataOnly ? 0 : observation.bytes,null,currentSnapshot())
       }
       polling = false
+      // A budget transaction may await another receiver's Web Lock after an
+      // immediate wake has already fired. Consume that wake after settlement.
+      if (nextPoll) { nextPoll = false; schedule(0) }
     }
   }
   async function join() {
@@ -570,7 +594,10 @@
   function control(command, ack) {
     if (closed || !connected || state !== 'Online' || buffered >= 128) return Promise.resolve(false)
     if (command.op === 'game' && ['down', 'tap', 'touchStart'].includes(command.type)) focusEpoch++
-    if (!['keep','release','touchCancel'].includes(command.type)) smart.interact()
+    if (!['keep','release','touchCancel'].includes(command.type)) {
+      if (command.op!=='copy') cancelIntent()
+      smart.interact()
+    }
     const focusAtSend = focusEpoch
     // Send control independently of snapshots. Fold movement while waiting
     // for an ACK, but never merge clicks, key transitions or clipboard edits.
@@ -598,8 +625,10 @@
         diagnostic('control', before, response.results.some(r => r?.ok === false) ? { reason: 'response' } : undefined)
         if (batch.commands.some(command => command.op !== 'copy')) {
           network.interact(performance.now())
-          if (smart.forced()) invalidate()
-          else { epoch++; schedule(0) }
+          // The input boundary already cancelled its predecessor. Its ACK
+          // must not cancel a newer manual request waiting behind this input.
+          if (smart.forced()) invalidate(false,true)
+          else { advance(false,true); schedule(0) }
         }
         return response.results
       }).finally(() => {
@@ -625,12 +654,20 @@
     if (!closed && visible()) window.WutKeyboard.open({ kind, caret, send: control, live: () => !closed && visible() })
   }
   const action = (op, args) => {
+    cancelIntent()
     waiting = undefined
+    // Snapshot demand waits for all already queued navigation actions, just
+    // as it waits for input ACKs and quality changes. Do not capture a page
+    // which an outstanding action is still replacing.
+    pendingActions++
     return ordered(async () => {
       const result = await rpc(op, args, false)
       emit(result)
-      invalidate()
+      invalidate(false,true)
       return true
+    }).finally(() => {
+      pendingActions--
+      if (!pendingActions && connected && !closed) schedule(0)
     })
   }
   function close() {
@@ -662,6 +699,7 @@
     const active = visible()
     if (active === wasVisible) return
     wasVisible = active
+    advance()
     smart.visibility()
     if (active) resize()
     if (!active) {
@@ -673,7 +711,6 @@
     }
     else if (connected && session.fps > 1 && !streaming && !applying) void quality()
     // One outstanding request, with priority on return to a visible pane.
-    epoch++
     network.resetMotion()
     if (active && network.response < 350 && !network.slow) lastSnapshot = -Infinity
     if (connected) schedule(0)
@@ -687,14 +724,15 @@
   window.wutTab = { info, close, keyboard, connection: () => toggleDetails(), visible: setVisible, reload: () => action('reload'), back: () => action('back'),
     forward: () => action('forward'), navigate: value => https(value) && action('navigate', { url: https(value) }) }
 
-  async function quality(change = {}) {
+  async function quality(change = {},deferred = false) {
     if (closed || applying || !connected) return
+    if (!deferred) cancelIntent()
     if (fitting) {
       pendingQuality = {...pendingQuality,...change}
       return
     }
     applying = true
-    epoch++
+    advance(false,true)
     $('#height').disabled = $('#rate').disabled = true
     const requestedHeight = change.height ?? session.height
     const snapshotRate = change.snapshotRate ?? session.snapshotRate
@@ -769,7 +807,9 @@
       $('#compression').hidden = session.mode !== 'custom' || session.fps !== 1
       smart.refresh()
       persist()
-      invalidate()
+      // A deferred choice owns its original request boundary. Applying it
+      // must preserve a newer one-shot queued while fit/quality was pending.
+      invalidate(false,true)
     }
   }
   $('#mode').onchange = $('#jpeg').onchange = () => {
@@ -785,7 +825,7 @@
     persist()
     // Discard an old decode, but honour the new capture interval on slow
     // connections. Changing mode must not queue back-to-back full images.
-    epoch++
+    advance()
     schedule(0)
   }
   $('#height').onchange = () => {
@@ -933,7 +973,7 @@
   window.addEventListener('pageshow', e => { if (e.persisted) invalidate() })
   navigator.connection?.addEventListener('change', invalidate)
   window.addEventListener('offline', () => {
-    epoch++
+    advance()
     clearTimeout(timer)
     status('Offline', tr('Waiting for network…', 'กำลังรอเครือข่าย…'))
   })

@@ -18,7 +18,7 @@ const v2 = maximum => ({ snapshotV2:true, maxSnapshot:maximum, autoFit:true, tou
 // the shipped receiver's actual requests. It is not a physical Host benchmark.
 // The same suite can run with WUT_RECEIVER_ENGINE=firefox or webkit locally;
 // the existing Cloud CI test glob runs Chromium with its sandbox enabled.
-async function receiver(t, capabilities, preferences = {}, rtc = false) {
+async function receiver(t, capabilities, preferences = {}, rtc = false, standalone = false) {
   const browser = await browserType.launch({
     ...(engine === 'chromium' ? { executablePath:process.env.WUT_CHROMIUM, chromiumSandbox:true } : {})
   })
@@ -27,18 +27,24 @@ async function receiver(t, capabilities, preferences = {}, rtc = false) {
   const context = await browser.newContext({ viewport:{width:900,height:700} })
   const page = await context.newPage()
   page.setDefaultTimeout(5000)
-  const errors = [], calls = [], serverErrors = [], captures = new EventEmitter()
+  const errors = [], calls = [], serverErrors = [], frames = [], captures = new EventEmitter(), holds = new Set()
   page.on('pageerror',error => errors.push(error.message))
-  const images = (await page.evaluate(() => {
+  const images = await page.evaluate(() => {
     const canvas = document.createElement('canvas')
-    canvas.width = 180; canvas.height = 140
     const context = canvas.getContext('2d')
-    return ['#31a487','#ba7631'].map(color => {
-      context.fillStyle = color; context.fillRect(0,0,canvas.width,canvas.height)
-      return canvas.toDataURL('image/jpeg').split(',')[1]
-    })
-  })).map(data => ({ data, hash:createHash('sha256').update(Buffer.from(data,'base64')).digest('base64url') }))
-  let offer = capabilities, frame = 0, revision = 0
+    return Object.fromEntries([900,960].map(width => {
+      canvas.width = width / 5; canvas.height = 140
+      return [width,['#31a487','#ba7631'].map(color => {
+        context.fillStyle = color; context.fillRect(0,0,canvas.width,canvas.height)
+        return canvas.toDataURL('image/jpeg').split(',')[1]
+      })]
+    }))
+  })
+  for (const [width,values] of Object.entries(images)) images[width] = values.map(data => ({
+    data, hash:createHash('sha256').update(Buffer.from(data,'base64')).digest('base64url') }))
+  const nextHold = new Map()
+  let offer = capabilities, frame = 0, revision = 0, sequence = 0, currentUrl = website, view = {width:900,height:700}
+  t.after(() => { for (const hold of holds) hold.release() })
   const server = createServer((request,response) => {
     const reply = (status,contentType,body) => {
       response.writeHead(status, { 'content-type':contentType, 'cache-control':'no-store' })
@@ -47,7 +53,7 @@ async function receiver(t, capabilities, preferences = {}, rtc = false) {
     const json = value => reply(200,'application/json',JSON.stringify(value))
     void (async () => {
       const path = new URL(request.url,'http://127.0.0.1').pathname.slice(1)
-      if (path === 'network.json') return json({sameOrigin:true})
+      if (path === 'network.json') return json(standalone ? {gateway:'https://wut-cloud.invalid'} : {sameOrigin:true})
       if (path === 'v1/hosts') return json({recommended:host,
         hosts:[{id:host,name:'Owned capability fixture',status:'Online',unbounded:true,sessions:1,rtc}]})
       if (path === 'v1/session') {
@@ -55,10 +61,26 @@ async function receiver(t, capabilities, preferences = {}, rtc = false) {
         for await (const chunk of request) chunks.push(chunk)
         const body = JSON.parse(Buffer.concat(chunks).toString())
         calls.push(body)
+        if (body.view) view = body.view
+        if (body.op === 'control') sequence = body.seq
+        if (body.op === 'navigate') currentUrl = body.url
         const capture = body.op === 'frame' && !body.metadataOnly && !body.probe
-        const image = capture ? images[frame++ % images.length] : body.probe ? {hash:images[frame % images.length].hash} : {}
+        // The held image retains the geometry at request time. A retry after
+        // a real viewport resize receives an image for the newly fitted view.
+        const variants = images[view.width]
+        assert.ok(variants, 'the fixture must generate the requested viewport geometry')
+        const image = capture ? variants[frame++ % variants.length] : body.probe ? {hash:variants[frame % variants.length].hash} : {}
+        const serialized = JSON.stringify({seq:sequence,url:currentUrl,title:'Retained owned page · '+revision,...offer,...image,
+          ...(body.op==='control' ? {results:body.commands.map(()=>({ok:true}))} : {})})
+        const receipt = {request:body,view:{...view},bytes:Buffer.byteLength(serialized),requestedAt:Date.now()}
+        const hold = (body.op!=='frame' || capture) && nextHold.get(body.op)
+        if (hold) { nextHold.delete(body.op); hold.received.resolve(receipt) }
+        captures.emit('request',body)
         if (capture) captures.emit('capture',body)
-        return json({seq:0,url:website,title:'Retained owned page · '+revision,...offer,...image})
+        if (body.op==='frame' && !body.metadataOnly) frames.push(receipt)
+        if (hold) await hold.gate.promise
+        receipt.sentAt = Date.now()
+        return reply(200,'application/json',serialized)
       }
       if (!assets.has(path)) return reply(404,'text/plain','Missing fixture resource')
       return reply(200,path.endsWith('.js')?'text/javascript':path.endsWith('.css')?'text/css':'text/html',
@@ -67,13 +89,25 @@ async function receiver(t, capabilities, preferences = {}, rtc = false) {
   })
   await new Promise(resolve => server.listen(0,'127.0.0.1',resolve))
   t.after(() => new Promise(resolve => { server.close(resolve); server.closeAllConnections() }))
-  const origin = 'http://127.0.0.1:'+server.address().port
+  const loopback = 'http://127.0.0.1:'+server.address().port
+  const origin = standalone ? 'https://wut-cloud.invalid' : loopback
+  if (standalone) {
+    // Exercise the shipped standalone WebView origin and its real Web Locks.
+    // Every resource still comes from this owned HTTP fixture; this is not a
+    // TLS or Android WebView qualification claim.
+    await context.route(origin+'/**',async route => {
+      const target = new URL(route.request().url())
+      const response = await route.fetch({url:loopback+target.pathname+target.search})
+      await route.fulfill({response})
+    })
+  }
   const id = randomUUID(), key = 'wut.network.tab.v1.'+id
   const saved = { token,host,requested:host,direct:false,opened:false,height:1080,hostHeight:1080,
     fps:1,snapshotRate:10,mode:'custom',jpeg:67,stream:{delivery:'manual'},...preferences }
-  await page.addInitScript(({key,saved}) => {
-    if (!sessionStorage.getItem(key)) sessionStorage.setItem(key,JSON.stringify(saved))
-  },{key,saved})
+  await page.addInitScript(({key,saved,standalone}) => {
+    const storage = standalone ? localStorage : sessionStorage
+    if (!storage.getItem(key)) storage.setItem(key,JSON.stringify(saved))
+  },{key,saved,standalone})
   await page.goto(origin+'/unified.html#'+new URLSearchParams({id,host,url:website,lang:'en'}))
   await page.waitForFunction(() => window.wutTab?.info().status === 'Online')
   await page.locator('#signal').click()
@@ -82,25 +116,59 @@ async function receiver(t, capabilities, preferences = {}, rtc = false) {
   const selected = selector => page.inputValue(selector)
   const offered = selector => page.locator(selector+' option').evaluateAll(options => options
     .filter(option => !option.disabled && !option.hidden).map(option => option.value))
-  const stored = () => page.evaluate(key => JSON.parse(sessionStorage.getItem(key)),key)
-  const capture = async () => {
-    const before = Number(await page.locator('#snapshot').getAttribute('data-frame')) || 0
+  const stored = () => page.evaluate(({key,standalone}) =>
+    JSON.parse((standalone ? localStorage : sessionStorage).getItem(key)),{key,standalone})
+  const operation = async (predicate,action) => {
     let received, deadline
     const request = new Promise((resolve,reject) => {
-      received = resolve
-      captures.once('capture',received)
-      deadline = setTimeout(() => reject(Error('No HTTP capture request after Refresh')),5000)
+      received = body => { if (predicate(body)) resolve(body) }
+      captures.on('request',received)
+      deadline = setTimeout(() => reject(Error('No matching HTTP request after the action')),5000)
     })
     try {
-      // A previous adaptive frame can finish painting while the single trusted
-      // click is dispatched. Await a real subsequent HTTP request as well.
-      const [receipt] = await Promise.all([request,page.locator('#stream-refresh').click()])
-      await page.waitForFunction(count => Number(document.querySelector('#snapshot').dataset.frame) > count,before)
+      const [receipt] = await Promise.all([request,action()])
       return receipt
     } finally {
       clearTimeout(deadline)
-      captures.removeListener('capture',received)
+      captures.removeListener('request',received)
     }
+  }
+  const full = body => body.op==='frame' && !body.metadataOnly && !body.probe
+  const capture = async () => {
+    const before = Number(await page.locator('#snapshot').getAttribute('data-frame')) || 0
+    // A previous adaptive frame can finish painting while the single trusted
+    // click is dispatched. Await a real subsequent HTTP request as well.
+    const receipt = await operation(full,()=>page.locator('#stream-refresh').click())
+    await page.waitForFunction(count => Number(document.querySelector('#snapshot').dataset.frame) > count,before)
+    return receipt
+  }
+  const holdNext = op => {
+    assert.equal(nextHold.has(op),false,'only one next operation of each kind may be held')
+    const gate = Promise.withResolvers(), received = Promise.withResolvers()
+    const hold = {gate,received,release:()=>{ gate.resolve(); holds.delete(hold) }}
+    holds.add(hold)
+    nextHold.set(op,hold)
+    return hold
+  }
+  const budget = () => page.evaluate(() => window.wutStreamGroup.budget.export())
+  const charged = async bytes => {
+    await page.waitForFunction(bytes => window.wutStreamGroup.budget.ledger.bytes >= bytes,bytes)
+    assert.equal((await budget()).ledger.bytes,bytes,'every actual snapshot response byte is charged once')
+  }
+  const quiet = async milliseconds => {
+    const before = calls.filter(full).length
+    let unexpected, deadline
+    try {
+      await new Promise((resolve,reject) => {
+        unexpected = () => reject(Error('Unexpected automatic image request after one-shot completion or cancellation'))
+        captures.on('capture',unexpected)
+        deadline = setTimeout(resolve,milliseconds)
+      })
+    } finally {
+      clearTimeout(deadline)
+      captures.removeListener('capture',unexpected)
+    }
+    assert.equal(calls.filter(full).length,before)
   }
   const advertise = async next => {
     offer = next
@@ -112,13 +180,16 @@ async function receiver(t, capabilities, preferences = {}, rtc = false) {
     const settings = page.locator('#smart-stream > details').filter({has:page.locator('#stream-delivery')})
     if (await settings.evaluate(node => !node.open)) await settings.locator(':scope > summary').click()
   }
-  const retained = async () => {
+  const identity = async () => {
     assert.equal(calls.filter(call => call.op === 'open').length,1,'one session open only')
-    assert.deepEqual(calls.filter(call => ['navigate','reload','back','forward','control'].includes(call.op)),[],
-      'snapshot preferences never navigate the Host or send input')
     for (const call of calls) assert.deepEqual({id:call.id,host:call.host,token:call.token},{id,host,token})
     assert.deepEqual(errors,[])
     assert.deepEqual(serverErrors,[])
+  }
+  const retained = async () => {
+    await identity()
+    assert.deepEqual(calls.filter(call => ['navigate','reload','back','forward','control'].includes(call.op)),[],
+      'snapshot preferences never navigate the Host or send input')
   }
   const unchanged = async () => {
     await retained()
@@ -127,7 +198,8 @@ async function receiver(t, capabilities, preferences = {}, rtc = false) {
     assert.deepEqual(calls.filter(call => call.op === 'quality'),[],
       'snapshot preferences never resize the Host')
   }
-  return {page,calls,selected,offered,stored,capture,advertise,screen,unchanged,retained}
+  return {page,calls,frames,full,operation,holdNext,budget,charged,quiet,identity,
+    selected,offered,stored,capture,advertise,screen,unchanged,retained}
 }
 
 test('a 720p Host exposes effective capture choices and retains a saved 1080p target',
@@ -299,4 +371,306 @@ test('a saved change-only preference follows the effective legacy network policy
     assert.ok((await r.offered('#rate')).includes('60'))
     assert.equal((await r.stored()).stream.delivery,'change')
     await r.unchanged()
+  })
+
+async function refitting(t,{sharp = false,limit = 0,holdFit = false} = {}) {
+  const r = await receiver(t,v2(720),{height:240,snapshotRate:1,stream:{delivery:'manual'}})
+  if (limit) {
+    const all = r.page.locator('#smart-stream > details').filter({has:r.page.locator('#stream-budget')})
+    await all.locator(':scope > summary').click()
+    await r.page.selectOption('#stream-budget',String(limit))
+    assert.equal((await r.budget()).serial,0)
+  }
+  const frame = r.holdNext('frame')
+  const request = await r.operation(r.full,()=>r.page.locator(sharp ? '#stream-sharp' : '#stream-refresh').click())
+  const held = await frame.received.promise
+  assert.deepEqual(held.view,{width:900,height:700})
+  assert.deepEqual(request.capture,{height:sharp ? 720 : 240,jpeg:sharp ? 88 : 67,fps:1})
+  const fit = holdFit ? r.holdNext('quality') : undefined
+  const quality = await r.operation(body => body.op==='quality' && body.view?.width===960,
+    ()=>r.page.setViewportSize({width:960,height:700}))
+  assert.deepEqual(quality.view,{width:960,height:700},'Auto Fit receives the real changed viewport')
+  assert.equal(await r.page.locator('#snapshot').getAttribute('data-frame'),null,'the actual first response is still held')
+  return {...r,frame,held,fit}
+}
+
+for (const sharp of [false,true]) test(`Auto Fit retains one ${sharp ? 'Sharp once' : 'manual Refresh'} and admits a fresh image under byte debt`,
+  {timeout:20000},async t => {
+    const r = await refitting(t,{sharp,limit:8})
+    r.frame.release()
+    await r.charged(r.held.bytes)
+    const debt = await r.budget()
+    assert.equal(debt.serial,1,'settling the discarded response does not admit a retry for free')
+    assert.ok(debt.next > Date.now(),'the received image leaves real outstanding byte debt')
+    assert.equal(debt.views[0][1].flight,undefined,'the old request settles its one-use ticket')
+    // This is the original five-second paint bound. Do not wait for initial
+    // fit or click Refresh again to conceal the lost one-shot request.
+    await r.page.waitForFunction(() => Number(document.querySelector('#snapshot').dataset.frame)===1)
+    assert.equal(r.frames.length,2,'one held image and exactly one newly admitted image')
+    assert.deepEqual(r.frames[1].request.capture,r.held.request.capture,'Sharp once survives only this fit retry')
+    assert.deepEqual(r.frames[1].view,{width:960,height:700})
+    assert.ok(r.frames[1].requestedAt >= debt.next,'the retry waits for the actual shared byte debt')
+    await r.charged(r.frames.reduce((total,frame)=>total+frame.bytes,0))
+    const done = await r.budget()
+    assert.equal(done.serial,2,'the retry requires a new budget admission')
+    const untilNext = Math.max(250,done.next-Date.now()+250)
+    assert.ok(untilNext<5000,'the owned small image permits observing beyond its debt within five seconds')
+    await r.quiet(untilNext)
+    assert.equal(r.frames.length,2,'manual delivery does not become an automatic forced polling loop')
+    assert.equal((await r.stored()).height,240,'Sharp once never changes the saved target')
+    await r.retained()
+    t.diagnostic(JSON.stringify({case:sharp?'sharp-refit':'manual-refit',frames:r.frames.map(({view,bytes,requestedAt,sentAt})=>
+      ({view,bytes,requestedAt,sentAt})),charged:done.ledger.bytes,admissions:done.serial}))
+  })
+
+for (const cancel of ['freeze','close','hidden','settings','input','navigation']) test(`a later ${cancel} cancels a held manual image across Auto Fit`,
+  {timeout:20000},async t => {
+    const r = await refitting(t,{holdFit:cancel==='settings'})
+    if (cancel==='freeze') await r.page.locator('#stream-pause').click()
+    if (cancel==='close') await r.operation(body=>body.op==='close',()=>r.page.evaluate(()=>window.wutTab.close()))
+    if (cancel==='hidden') await r.page.evaluate(()=>window.wutTab.visible(false))
+    if (cancel==='settings') await r.page.selectOption('#height','480')
+    if (cancel==='navigation') await r.operation(body=>body.op==='navigate',
+      ()=>r.page.evaluate(()=>window.wutTab.navigate('https://game.example/newer')))
+    if (cancel==='input') {
+      await r.page.locator('main').focus()
+      await r.operation(body=>body.op==='control',()=>r.page.keyboard.press('a'))
+    }
+    r.frame.release()
+    await r.charged(r.held.bytes)
+    r.fit?.release()
+    if (cancel==='hidden') await r.page.evaluate(()=>window.wutTab.visible(true))
+    if (cancel==='settings') await r.page.waitForFunction(() => document.querySelector('#height').value==='480' &&
+      !document.querySelector('#height').disabled)
+    await r.quiet(350)
+    assert.equal(r.frames.length,1,'no image, open, input or navigation is replayed by fit completion')
+    assert.equal(await r.page.locator('#snapshot').getAttribute('data-frame'),null)
+    const done = await r.budget()
+    assert.equal(done.serial,1)
+    if (cancel==='close') assert.deepEqual(done.views,[],'late settlement never restores a closed view')
+    if (cancel==='freeze') assert.equal((await r.stored()).stream.delivery,'freeze')
+    if (cancel==='settings') assert.equal((await r.stored()).height,480)
+    if (cancel==='input') {
+      await r.identity()
+      assert.deepEqual(r.calls.filter(call=>call.op==='control').flatMap(call=>call.commands),[
+        {op:'game',type:'key',key:'KeyA',down:true},{op:'game',type:'key',key:'KeyA',down:false}
+      ],'the one trusted key press is acknowledged exactly once in each direction')
+      assert.deepEqual(r.calls.filter(call=>['navigate','reload','back','forward'].includes(call.op)),[])
+    } else if (cancel==='navigation') {
+      await r.identity()
+      assert.equal(r.calls.filter(call=>call.op==='navigate').length,1)
+      assert.deepEqual(r.calls.filter(call=>['control','reload','back','forward'].includes(call.op)),[])
+    } else await r.retained()
+  })
+
+test('hiding during byte debt cancels a requeued fit retry even after the pane becomes visible again',
+  {timeout:20000},async t => {
+    const r = await refitting(t,{sharp:true,limit:8})
+    r.frame.release()
+    await r.charged(r.held.bytes)
+    const debt = await r.budget()
+    assert.equal(debt.serial,1)
+    assert.ok(debt.next>Date.now(),'cancellation occurs while the new image is still waiting for admission')
+    await r.page.evaluate(()=>window.wutTab.visible(false))
+    await r.page.evaluate(()=>window.wutTab.visible(true))
+    const untilNext = Math.max(250,debt.next-Date.now()+250)
+    assert.ok(untilNext<5000)
+    await r.quiet(untilNext)
+    assert.equal(r.frames.length,1)
+    assert.equal((await r.budget()).serial,1)
+    assert.equal(await r.page.locator('#snapshot').getAttribute('data-frame'),null)
+    // A subsequent user request is new intent and still works at the saved
+    // ordinary quality; it must not inherit the cancelled Sharp once flag.
+    assert.deepEqual((await r.capture()).capture,{height:240,jpeg:67,fps:1})
+    await r.charged(r.frames.reduce((total,frame)=>total+frame.bytes,0))
+    await r.retained()
+  })
+
+test('an Auto Fit wake survives stale admission and a separately held native budget lock',
+  {timeout:20000},async t => {
+    const r = await receiver(t,v2(720),{height:240,snapshotRate:1,stream:{delivery:'manual'}},false,true)
+    const name = 'wut.stream.v1.controller'
+    assert.equal(await r.page.evaluate(()=>typeof navigator.locks?.request),'function')
+    t.after(async()=>{
+      await r.page.evaluate(()=>{ window.fixtureLockA?.(); window.fixtureLockB?.() }).catch(()=>{})
+    })
+    await r.page.evaluate(async name => {
+      await new Promise(ready=>{
+        void navigator.locks.request(name,()=>new Promise(release=>{ window.fixtureLockA=release; ready() }))
+      })
+    },name)
+    await r.page.locator('#stream-refresh').click()
+    await r.page.waitForFunction(async name=>(await navigator.locks.query()).pending.filter(lock=>lock.name===name).length===1,name)
+    // B queues after the receiver's admission and before its stale settlement.
+    await r.page.evaluate(name => {
+      window.fixtureLockBAcquired=false
+      void navigator.locks.request(name,()=>new Promise(release=>{
+        window.fixtureLockB=release; window.fixtureLockBAcquired=true
+      }))
+    },name)
+    const fitted = r.page.waitForResponse(response=>response.url().endsWith('/v1/session') &&
+      response.request().postDataJSON()?.op==='quality' && response.request().postDataJSON()?.view?.width===960)
+    await r.operation(body=>body.op==='quality' && body.view?.width===960,
+      ()=>r.page.setViewportSize({width:960,height:700}))
+    await (await fitted).finished()
+    await r.page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
+    await r.page.evaluate(()=>window.fixtureLockA())
+    await r.page.waitForFunction(()=>window.fixtureLockBAcquired)
+    await r.page.waitForFunction(async name=>(await navigator.locks.query()).pending.some(lock=>lock.name===name),name)
+    assert.equal(r.frames.length,0,'the admitted request was invalidated before any image fetch')
+    // Let zero-delay wakes run while settlement waits behind B. Releasing
+    // the actual lock must be sufficient to resume, with no second gesture.
+    await r.page.evaluate(()=>new Promise(resolve=>setTimeout(resolve,50)))
+    await r.page.evaluate(()=>window.fixtureLockB())
+    await r.page.waitForFunction(()=>Number(document.querySelector('#snapshot').dataset.frame)===1)
+    assert.equal(r.frames.length,1)
+    assert.deepEqual(r.frames[0].view,{width:960,height:700})
+    await r.charged(r.frames[0].bytes)
+    assert.equal((await r.budget()).serial,2,'both stale and fresh admissions settle independently')
+    await r.quiet(350)
+    await r.retained()
+  })
+
+for (const sharp of [true,false]) test(`a fresh ${sharp ? 'Sharp once' : 'Refresh'} survives an older admission held by a native budget lock`,
+  {timeout:15000},async t => {
+    const r = await receiver(t,v2(720),{height:240,snapshotRate:1,stream:{delivery:'manual'}},false,true)
+    const name = 'wut.stream.v1.controller'
+    t.after(async()=>{ await r.page.evaluate(()=>window.fixtureLockA?.()).catch(()=>{}) })
+    await r.page.evaluate(async name => {
+      await new Promise(ready=>{
+        void navigator.locks.request(name,()=>new Promise(release=>{ window.fixtureLockA=release; ready() }))
+      })
+    },name)
+    await r.page.locator(sharp ? '#stream-refresh' : '#stream-sharp').click()
+    await r.page.waitForFunction(async name=>(await navigator.locks.query()).pending.some(lock=>lock.name===name),name)
+    await r.page.locator(sharp ? '#stream-sharp' : '#stream-refresh').click()
+    await r.page.evaluate(()=>window.fixtureLockA())
+    await r.page.waitForFunction(()=>Number(document.querySelector('#snapshot').dataset.frame)===1)
+    assert.equal(r.frames.length,1,'the stale admission cannot steal the later user request')
+    assert.deepEqual(r.frames[0].request.capture,{height:sharp ? 720 : 240,jpeg:sharp ? 88 : 67,fps:1},
+      'only the latest requested quality is sent; an old Sharp flag cannot leak into a new Refresh')
+    await r.charged(r.frames[0].bytes)
+    assert.equal((await r.budget()).serial,2,'the stale admission settles before the new intent is admitted')
+    assert.equal((await r.stored()).height,240,'the new Sharp once gesture still does not change saved quality')
+    await r.quiet(350)
+    await r.retained()
+  })
+
+test('an explicitly allowed hidden change probe may request its changed image without painting the hidden pane',
+  {timeout:15000},async t => {
+    const r = await receiver(t,v2(720),{height:240,snapshotRate:1,stream:{delivery:'change',background:.1}})
+    const painted = Number(await r.page.locator('#snapshot').getAttribute('data-frame'))
+    assert.equal(painted,1)
+    const next = await r.operation(r.full,()=>r.page.evaluate(()=>window.wutTab.visible(false)))
+    assert.ok(r.calls.some(body=>body.op==='frame' && body.probe),'the explicit hidden cadence checks for change first')
+    assert.deepEqual(next.capture,{height:144,jpeg:67,fps:1},'the existing hidden quality bound still applies')
+    assert.equal(r.frames.filter(frame=>r.full(frame.request)).length,2)
+    await r.charged(r.frames.reduce((total,frame)=>total+frame.bytes,0))
+    assert.equal(Number(await r.page.locator('#snapshot').getAttribute('data-frame')),painted,
+      'permitted background reception does not paint an inactive pane')
+    await r.retained()
+  })
+
+test('hide and show cancels an unconsumed manual request waiting for native admission',
+  {timeout:15000},async t => {
+    const r = await receiver(t,v2(720),{height:240,snapshotRate:1,stream:{delivery:'manual'}},false,true)
+    const name = 'wut.stream.v1.controller'
+    t.after(async()=>{ await r.page.evaluate(()=>window.fixtureLockA?.()).catch(()=>{}) })
+    await r.page.evaluate(async name => {
+      await new Promise(ready=>{
+        void navigator.locks.request(name,()=>new Promise(release=>{ window.fixtureLockA=release; ready() }))
+      })
+    },name)
+    await r.page.locator('#stream-refresh').click()
+    await r.page.waitForFunction(async name=>(await navigator.locks.query()).pending.some(lock=>lock.name===name),name)
+    await r.page.evaluate(()=>window.wutTab.visible(false))
+    await r.page.evaluate(()=>window.wutTab.visible(true))
+    const release = r.page.evaluate(()=>window.fixtureLockA())
+    await r.quiet(350)
+    await release
+    assert.equal(r.frames.length,0)
+    const done = await r.budget()
+    assert.equal(done.serial,1,'the obsolete ticket settles without another admission')
+    assert.equal(done.ledger.bytes,0,'no network image bytes were requested')
+    assert.equal(done.views[0][1].flight,undefined,'cancellation releases the old budget lease')
+    assert.equal(await r.page.locator('#snapshot').getAttribute('data-frame'),null)
+    await r.retained()
+  })
+
+test('a new manual request made during a held input ACK survives completion of that older input',
+  {timeout:15000},async t => {
+    const r = await receiver(t,v2(720),{height:240,snapshotRate:1,stream:{delivery:'manual'}})
+    const ack = r.holdNext('control')
+    await r.page.locator('main').focus()
+    await r.operation(body=>body.op==='control',()=>r.page.keyboard.press('a'))
+    await r.page.locator('#stream-refresh').click()
+    assert.equal(r.frames.length,0,'input has priority while its ACK is outstanding')
+    ack.release()
+    await r.page.waitForFunction(()=>Number(document.querySelector('#snapshot').dataset.frame)===1)
+    assert.equal(r.frames.length,1)
+    assert.deepEqual(r.frames[0].request.capture,{height:240,jpeg:67,fps:1})
+    await r.charged(r.frames[0].bytes)
+    assert.equal((await r.budget()).serial,1)
+    await r.quiet(350)
+    assert.deepEqual(r.calls.filter(call=>call.op==='control').flatMap(call=>call.commands),[
+      {op:'game',type:'key',key:'KeyA',down:true},{op:'game',type:'key',key:'KeyA',down:false}
+    ])
+    assert.deepEqual(r.calls.filter(call=>['navigate','reload','back','forward'].includes(call.op)),[])
+    await r.identity()
+  })
+
+test('a new Sharp once survives application of an older quality choice queued behind Auto Fit',
+  {timeout:15000},async t => {
+    const r = await refitting(t,{holdFit:true})
+    await r.page.selectOption('#height','480')
+    await r.page.locator('#stream-sharp').click()
+    r.frame.release()
+    await r.charged(r.held.bytes)
+    r.fit.release()
+    await r.page.waitForFunction(()=>Number(document.querySelector('#snapshot').dataset.frame)===1)
+    assert.equal(r.frames.length,2)
+    assert.deepEqual(r.frames[1].request.capture,{height:720,jpeg:88,fps:1})
+    assert.equal((await r.stored()).height,480,'the earlier explicit quality choice still applies')
+    await r.charged(r.frames.reduce((total,frame)=>total+frame.bytes,0))
+    assert.equal((await r.budget()).serial,2)
+    await r.quiet(350)
+    await r.retained()
+  })
+
+test('a newer manual image waits for every older queued navigation before receiving the final page',
+  {timeout:15000},async t => {
+    const r = await receiver(t,v2(720),{height:240,snapshotRate:1,stream:{delivery:'manual'}})
+    const first = r.holdNext('navigate')
+    await r.operation(body=>body.op==='navigate',()=>r.page.evaluate(()=>{
+      window.fixtureFirstDone=false
+      void window.wutTab.navigate('https://game.example/first').then(()=>{window.fixtureFirstDone=true})
+    }))
+    const second = r.holdNext('navigate')
+    await r.page.evaluate(()=>{
+      window.fixtureSecondDone=false
+      void window.wutTab.navigate('https://game.example/final').then(()=>{window.fixtureSecondDone=true})
+    })
+    await r.page.locator('#stream-refresh').click()
+    await r.quiet(200)
+    assert.equal((await r.budget()).serial,0,'navigation has priority before any new image admission')
+    await r.operation(body=>body.op==='navigate' && body.url==='https://game.example/final',async()=>{
+      first.release()
+      await r.page.waitForFunction(()=>window.fixtureFirstDone)
+    })
+    await r.quiet(200)
+    assert.equal((await r.budget()).serial,0,'finishing the first action cannot reopen image polling before the second')
+    second.release()
+    await r.page.waitForFunction(()=>window.fixtureSecondDone)
+    await r.page.waitForFunction(()=>Number(document.querySelector('#snapshot').dataset.frame)===1)
+    assert.equal(r.frames.length,1)
+    assert.deepEqual(r.frames[0].request.capture,{height:240,jpeg:67,fps:1})
+    assert.equal(await r.page.evaluate(()=>window.wutTab.info().url),'https://game.example/final')
+    await r.charged(r.frames[0].bytes)
+    assert.equal((await r.budget()).serial,1)
+    await r.quiet(350)
+    await r.identity()
+    assert.deepEqual(r.calls.filter(call=>call.op==='navigate').map(call=>call.url),[
+      'https://game.example/first','https://game.example/final'
+    ],'each original navigation is sent exactly once')
+    assert.deepEqual(r.calls.filter(call=>['control','reload','back','forward'].includes(call.op)),[])
   })

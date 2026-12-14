@@ -1,0 +1,208 @@
+TAP version 13
+# Subtest: a 720p Host exposes effective capture choices and retains a saved 1080p target
+ok 1 - a 720p Host exposes effective capture choices and retains a saved 1080p target
+  ---
+  duration_ms: 1586.840353
+  type: 'test'
+  ...
+# webkit 26.5
+# Subtest: downgrade and upgrade restore requested capture settings until the user replaces them
+ok 2 - downgrade and upgrade restore requested capture settings until the user replaces them
+  ---
+  duration_ms: 1927.799335
+  type: 'test'
+  ...
+# webkit 26.5
+# Subtest: legacy Hosts retain discrete capture settings without advertising fast snapshots or a proven maximum
+ok 3 - legacy Hosts retain discrete capture settings without advertising fast snapshots or a proven maximum
+  ---
+  duration_ms: 1300.654601
+  type: 'test'
+  ...
+# webkit 26.5
+# Subtest: advanced saved targets and change-only mode have explicit effective fallbacks
+ok 4 - advanced saved targets and change-only mode have explicit effective fallbacks
+  ---
+  duration_ms: 1448.497679
+  type: 'test'
+  ...
+# webkit 26.5
+# Subtest: capability fields require exact protocol types and supported maxima
+ok 5 - capability fields require exact protocol types and supported maxima
+  ---
+  duration_ms: 1566.9698
+  type: 'test'
+  ...
+# webkit 26.5
+# Subtest: video availability requires an actual boolean even when the streaming policy allows video
+    # Subtest: boolean
+    ok 1 - boolean
+      ---
+      duration_ms: 766.636146
+      type: 'test'
+      ...
+    # webkit 26.5
+    # Subtest: string
+    ok 2 - string
+      ---
+      duration_ms: 682.391968
+      type: 'test'
+      ...
+    # webkit 26.5
+    1..2
+ok 6 - video availability requires an actual boolean even when the streaming policy allows video
+  ---
+  duration_ms: 1449.951196
+  type: 'test'
+  ...
+# Subtest: saved targets survive a receiver reload without replacing the session or the website viewport
+ok 7 - saved targets survive a receiver reload without replacing the session or the website viewport
+  ---
+  duration_ms: 1016.727656
+  type: 'test'
+  ...
+# webkit 26.5
+# Subtest: a truthy autoFit value cannot expose viewport controls
+ok 8 - a truthy autoFit value cannot expose viewport controls
+  ---
+  duration_ms: 709.360747
+  type: 'test'
+  ...
+# webkit 26.5
+# Subtest: a saved change-only preference follows the effective legacy network policy without losing intent
+ok 9 - a saved change-only preference follows the effective legacy network policy without losing intent
+  ---
+  duration_ms: 1094.546042
+  type: 'test'
+  ...
+# webkit 26.5
+# Subtest: Auto Fit retains one manual Refresh and admits a fresh image under byte debt
+ok 10 - Auto Fit retains one manual Refresh and admits a fresh image under byte debt
+  ---
+  duration_ms: 4968.277986
+  type: 'test'
+  ...
+# webkit 26.5
+# {"case":"manual-refit","frames":[{"view":{"width":900,"height":700},"bytes":1447,"requestedAt":1797274314526,"sentAt":1797274314655},{"view":{"width":960,"height":700},"bytes":1447,"requestedAt":1797274316458,"sentAt":1797274316458}],"charged":2894,"admissions":2}
+# Subtest: Auto Fit retains one Sharp once and admits a fresh image under byte debt
+ok 11 - Auto Fit retains one Sharp once and admits a fresh image under byte debt
+  ---
+  duration_ms: 4934.277113
+  type: 'test'
+  ...
+# webkit 26.5
+# {"case":"sharp-refit","frames":[{"view":{"width":900,"height":700},"bytes":1447,"requestedAt":1797274319519,"sentAt":1797274319654},{"view":{"width":960,"height":700},"bytes":1447,"requestedAt":1797274321450,"sentAt":1797274321450}],"charged":2894,"admissions":2}
+# Subtest: a later freeze cancels a held manual image across Auto Fit
+ok 12 - a later freeze cancels a held manual image across Auto Fit
+  ---
+  duration_ms: 1241.49546
+  type: 'test'
+  ...
+# webkit 26.5
+# Subtest: a later close cancels a held manual image across Auto Fit
+ok 13 - a later close cancels a held manual image across Auto Fit
+  ---
+  duration_ms: 1323.750961
+  type: 'test'
+  ...
+# webkit 26.5
+# Subtest: a later hidden cancels a held manual image across Auto Fit
+ok 14 - a later hidden cancels a held manual image across Auto Fit
+  ---
+  duration_ms: 1434.873325
+  type: 'test'
+  ...
+# webkit 26.5
+# Subtest: a later settings cancels a held manual image across Auto Fit
+ok 15 - a later settings cancels a held manual image across Auto Fit
+  ---
+  duration_ms: 1257.201804
+  type: 'test'
+  ...
+# webkit 26.5
+# Subtest: a later input cancels a held manual image across Auto Fit
+ok 16 - a later input cancels a held manual image across Auto Fit
+  ---
+  duration_ms: 1484.387071
+  type: 'test'
+  ...
+# webkit 26.5
+# Subtest: a later navigation cancels a held manual image across Auto Fit
+ok 17 - a later navigation cancels a held manual image across Auto Fit
+  ---
+  duration_ms: 1471.900177
+  type: 'test'
+  ...
+# webkit 26.5
+# Subtest: hiding during byte debt cancels a requeued fit retry even after the pane becomes visible again
+ok 18 - hiding during byte debt cancels a requeued fit retry even after the pane becomes visible again
+  ---
+  duration_ms: 2999.427554
+  type: 'test'
+  ...
+# webkit 26.5
+# Subtest: an Auto Fit wake survives stale admission and a separately held native budget lock
+ok 19 - an Auto Fit wake survives stale admission and a separately held native budget lock
+  ---
+  duration_ms: 1448.600659
+  type: 'test'
+  ...
+# webkit 26.5
+# Subtest: a fresh Sharp once survives an older admission held by a native budget lock
+ok 20 - a fresh Sharp once survives an older admission held by a native budget lock
+  ---
+  duration_ms: 1073.332221
+  type: 'test'
+  ...
+# webkit 26.5
+# Subtest: a fresh Refresh survives an older admission held by a native budget lock
+ok 21 - a fresh Refresh survives an older admission held by a native budget lock
+  ---
+  duration_ms: 1149.005344
+  type: 'test'
+  ...
+# webkit 26.5
+# Subtest: an explicitly allowed hidden change probe may request its changed image without painting the hidden pane
+ok 22 - an explicitly allowed hidden change probe may request its changed image without painting the hidden pane
+  ---
+  duration_ms: 1588.445564
+  type: 'test'
+  ...
+# webkit 26.5
+# Subtest: hide and show cancels an unconsumed manual request waiting for native admission
+ok 23 - hide and show cancels an unconsumed manual request waiting for native admission
+  ---
+  duration_ms: 1505.64227
+  type: 'test'
+  ...
+# webkit 26.5
+# Subtest: a new manual request made during a held input ACK survives completion of that older input
+ok 24 - a new manual request made during a held input ACK survives completion of that older input
+  ---
+  duration_ms: 1209.783428
+  type: 'test'
+  ...
+# webkit 26.5
+# Subtest: a new Sharp once survives application of an older quality choice queued behind Auto Fit
+ok 25 - a new Sharp once survives application of an older quality choice queued behind Auto Fit
+  ---
+  duration_ms: 1476.048985
+  type: 'test'
+  ...
+# webkit 26.5
+# Subtest: a newer manual image waits for every older queued navigation before receiving the final page
+ok 26 - a newer manual image waits for every older queued navigation before receiving the final page
+  ---
+  duration_ms: 1577.455598
+  type: 'test'
+  ...
+# webkit 26.5
+1..26
+# tests 28
+# suites 0
+# pass 28
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 44998.608563

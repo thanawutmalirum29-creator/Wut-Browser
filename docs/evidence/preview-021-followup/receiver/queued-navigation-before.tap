@@ -1,0 +1,26 @@
+TAP version 13
+# Subtest: a newer manual image waits for every older queued navigation before receiving the final page
+not ok 1 - a newer manual image waits for every older queued navigation before receiving the final page
+  ---
+  duration_ms: 513.950927
+  type: 'test'
+  location: '/workspace/scratch/7b31a3e72acd/Wut-Browser-receiver-capabilities/cloud/test/receiver-capabilities.test.mjs:640:1'
+  failureType: 'testCodeFailure'
+  error: 'Unexpected automatic image request after one-shot completion or cancellation'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    EventEmitter.unexpected (file:///workspace/scratch/7b31a3e72acd/Wut-Browser-receiver-capabilities/cloud/test/receiver-capabilities.test.mjs:163:35)
+    EventEmitter.emit (node:events:514:28)
+    file:///workspace/scratch/7b31a3e72acd/Wut-Browser-receiver-capabilities/cloud/test/receiver-capabilities.test.mjs:79:31
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+  ...
+# chromium 151.0.7922.34
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1144.917701

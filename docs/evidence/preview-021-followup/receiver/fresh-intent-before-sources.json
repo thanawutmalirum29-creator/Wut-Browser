@@ -1,0 +1,8 @@
+{
+  "sources": {
+    "app/src/main/assets/cloud/unified.js": "8d37ac391e4c217da1d58ae2495f85b4f8c1d2f2e5aa673fa718def76ef34fcc",
+    "app/src/main/assets/cloud/stream-controls.js": "31e3666fd58820f1b0a5f72f4fd2f72288eb3c237df4df457e85c4c85a800615",
+    "cloud/test/receiver-capabilities.test.mjs": "ab781686ae7a1564a6ebd0174a87647ecbee500aceae8c5fecc86b1a9987155d"
+  },
+  "snapshot": "fresh-intent-before-sources"
+}

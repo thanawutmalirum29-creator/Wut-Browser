@@ -57,3 +57,28 @@ The producer's safety ceiling is 8 MiB so the original negative control cannot
 allocate indefinitely. The fixed reader cancels at 4 MiB plus the one 64-KiB
 chunk that reveals overflow. This is a payload limit, not a claim that the whole
 process or every simultaneous buffer uses at most 4 MiB.
+
+## Receiver lifecycle and integrated builds
+
+The [receiver bundle](receiver/README.md) preserves the final source-bound
+Chromium 51/51, Firefox 28/28 and WebKit 28/28 gates, independent 12/12 and 6/6
+reviews, and original failures. Its own digest inventory covers every included
+file. The root independently checked the byte digests, TAP summaries and equality
+of the author commit's patch with the integrated receiver files.
+
+The final integrated Web build is shell `73c64f71aba5e421fce75e13` with 74 files.
+`web-build.json` records the complete frozen distribution and source hashes.
+`android-build.json` and `android-independent-verification.json` record the
+completed debug builds, exact packaged receiver bytes, manifest/signature/fixture
+checks and lint: zero errors/fatal issues, 71 warnings and one hint, matching the
+previous offline issue inventory. `build-files.json` records their original
+digests. No APK or signing key is committed in this evidence directory.
+
+The three-engine receiver tests use real browser engines and owned HTTP fixtures;
+they are not physical Android, installed iPad PWA, external TLS or gameplay
+acceptance. The previous candidate's CI and timed reports retain their original
+source binding. The changed shared receiver requires fresh candidate CI and
+continuous Preview 30/60-minute evidence before the normal release pipeline.
+
+Raw TAP and historical patch files intentionally retain their original bytes,
+including whitespace and failed setup diagnostics.

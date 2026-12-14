@@ -1,0 +1,139 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "reviewer": "android_recovery",
+  "verifiedAtUTC": "2026-12-14T18:55:18.473338+00:00",
+  "build": {
+    "command": [
+      "bash",
+      "gradlew",
+      "--offline",
+      "--no-daemon",
+      "--console=plain",
+      "--max-workers=2",
+      ":app:assembleDebug",
+      ":app:assembleDebugAndroidTest",
+      ":app:lintDebug"
+    ],
+    "seconds": 107.78607034683228,
+    "sourceUnchanged": true,
+    "receiptSha256": "64b6840663dfa0a9ab734ff0b992c285538711bb62b88306ded5e733d02db8ab",
+    "logSha256": "663287bd2ef155e271123ca7feafbe2c01adac262c94b015c1f23aace245ae03",
+    "actionableTasks": 81,
+    "executed": 58,
+    "upToDate": 23
+  },
+  "apks": {
+    "app": {
+      "package": "dev.wut.browser",
+      "versionCode": "12",
+      "versionName": "0.2.1",
+      "bytes": 21229526,
+      "sha256": "abc6cec4a9b86e72e332ed59f57f6bb58581bcf930955eb734fbfe062428a588",
+      "zipCrcPassed": true,
+      "duplicateEntries": false,
+      "debuggable": true,
+      "signatureVerified": true,
+      "signerSha256": "45a6f74b57ea627884f4fff34e6b64e89e5257d0ee480bf1393dc43ad75e4c8d",
+      "productionSigned": false
+    },
+    "androidTest": {
+      "package": "dev.wut.browser.test",
+      "versionCode": "",
+      "versionName": "",
+      "bytes": 857659,
+      "sha256": "cdf700e42adae43a256f6bdaa12248df0fe8bb5b2761321c50b29b6cf5f3b55d",
+      "zipCrcPassed": true,
+      "duplicateEntries": false,
+      "debuggable": true,
+      "signatureVerified": true,
+      "signerSha256": "45a6f74b57ea627884f4fff34e6b64e89e5257d0ee480bf1393dc43ad75e4c8d",
+      "productionSigned": false,
+      "instrumentationTarget": "dev.wut.browser",
+      "instrumentationRunner": "androidx.test.runner.AndroidJUnitRunner"
+    }
+  },
+  "receiverAssets": {
+    "assets/cloud/unified.js": "39488118b298c79ada1815860c33abef03980efc79bbe8f96a338f08b8f3232c",
+    "assets/cloud/unified.html": "24654be0964ed182b22516e885ff3b7b337b1ddbe46cd11b5cbe15707f37bcd8",
+    "assets/cloud/stream-controls.js": "3090dc90af759751c2bcaa7c90ab117da50d50da6ff64849ca8ebf541ca2f22c"
+  },
+  "fixturePackaging": {
+    "expected": "plain debug; fixtures disabled",
+    "fixtureCaPresent": false,
+    "fixtureConfigPresent": false,
+    "privateFixtureFilesInEitherApk": false,
+    "unchangedRepositoryVerifierPassed": true,
+    "verifierSha256": "d1c5c3f102a56847b9972e8da3bcff1372baadac2808478dd8526536ddb45d12"
+  },
+  "lint": {
+    "errors": 0,
+    "fatal": 0,
+    "warnings": 71,
+    "hints": 1,
+    "severityCounts": {
+      "Warning": 71,
+      "Hint": 1
+    },
+    "totalIssues": 72,
+    "xmlSha256": "0a9b90681cf865807b0918462fe88413697857bca1de19ab52d736afd43ca073",
+    "issueCountsById": [
+      {
+        "severity": "Hint",
+        "id": "AutoboxingStateCreation",
+        "count": 1
+      },
+      {
+        "severity": "Warning",
+        "id": "ApplySharedPref",
+        "count": 2
+      },
+      {
+        "severity": "Warning",
+        "id": "ClickableViewAccessibility",
+        "count": 4
+      },
+      {
+        "severity": "Warning",
+        "id": "ComposableNaming",
+        "count": 1
+      },
+      {
+        "severity": "Warning",
+        "id": "ConfigurationScreenWidthHeight",
+        "count": 1
+      },
+      {
+        "severity": "Warning",
+        "id": "InlinedApi",
+        "count": 1
+      },
+      {
+        "severity": "Warning",
+        "id": "RequiresFeature",
+        "count": 43
+      },
+      {
+        "severity": "Warning",
+        "id": "UseKtx",
+        "count": 19
+      }
+    ],
+    "sameIssueIdSeverityCountsAsPriorOfflineBuild": true
+  },
+  "sourceBinding": {
+    "receiverMatchesFrozenRefitAndIntegratedSource": true,
+    "rootBuildReceiptApkDigestsMatchIndependentInspection": true
+  },
+  "limitations": [
+    "Local debug compilation, artifact integrity, public certificate and packaging verification only",
+    "Both APKs use the same disposable debug signer; neither uses the production certificate",
+    "The application is version 0.2.1/code 12; instrumentation declares its target and runner without a separate versionName/code",
+    "Offline lint uses cached dependencies and does not check online update advisories",
+    "No installation, device runtime, production signing, production install-over or release qualification is claimed"
+  ],
+  "rawEvidence": {
+    "apkReceiptSha256": "550dc6161c9329251c875c767ed00c2bccd806aa8dadffbb368679758eaae7d2",
+    "directory": "evidence/integrated-preview-followup/android-independent"
+  }
+}

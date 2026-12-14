@@ -51,7 +51,7 @@
     const panel = document.querySelector('#smart-stream')
     const rate = document.querySelector('#rate')
     let view = pane(), max = 0, negotiated = false, canFit = false, rtc = false, joined = false, ended = false
-    let latest = true, sharp = false, probe, lastCheck = 0, previous, lastResult, details, storageError = false
+    let latest = true, sharp = false, demand = false, probe, lastCheck = 0, previous, lastResult, details, storageError = false
     let changedAt = 0, decoded = 0, repeated = 0, total = 0, paints = 0, began = 0, targetPeriod = 0
     const store = (name,v) => { if (!write(name,v)) storageError = true }
     const canVideo = () => rtc && !shared.budget.rate && !view.limit &&
@@ -111,6 +111,7 @@
         view = pane(next)
         if (session()) { session().stream = view; save() }
       }
+      cancelDemand()
       latest = !['manual','freeze'].includes(view.delivery)
       probe = undefined
       checkVideo()
@@ -189,7 +190,13 @@
       void transact(b=>b.update(id,Date.now(),{active:visible}))
       if (visible && !['freeze','manual'].includes(view.delivery)) latest = true
     }
-    function manual(hd) { latest = true; sharp=hd; wake() }
+    function manual(hd) {
+      // Waking cancels the preceding user intent before this new one-shot
+      // is established. Timers cannot consume it until this call returns.
+      wake()
+      latest = demand = true
+      sharp = hd
+    }
     function adjust(plan) {
       if (!joined) return plan
       const c = shared.budget.config
@@ -222,7 +229,7 @@
     }
     // Metadata keeps the existing session alive, without requesting imagery.
     // A change probe asks a V2 host for a 64p hash only.
-    async function permit(hidden,video,now,lastSnapshot,period,networkWait) {
+    async function permit(hidden,video,now,lastSnapshot,period,networkWait,ownsIntent) {
       const c = shared.budget.config
       const hold = ['manual','freeze','input'].includes(view.delivery) && !latest
       const background = hidden && !!view.background && !video
@@ -237,10 +244,15 @@
         grant = await transact(b=>b.admit(id,requestTime,{active:!hidden,background,probe:probeOnly,
           rotate:view.rotate,limit:view.limit,weight:view.weight}))
         if (grant.ticket) {
-          const forced = latest
+          // A newer gesture may arrive while another WebView holds the
+          // budget lock. Settle the obsolete admission without consuming
+          // that newer request's one-shot or Sharp state.
+          if (!ownsIntent()) return {ticket:grant.ticket,probe:probeOnly}
+          const forced = latest, hd = sharp
           latest = false
           sharp = false
-          return {ticket:grant.ticket,probe:probeOnly,forced}
+          demand = false
+          return {ticket:grant.ticket,probe:probeOnly,forced,sharp:hd}
         }
       }
       const sleep = grant?.wait ?? (idle ? (video ? 10000 : 20000) : Math.ceil(remain))
@@ -252,15 +264,25 @@
       await transact(b=>b.update(id,requestTime,{active:!hidden,rotate:view.rotate,background}))
       return {metadata:true,wait:Math.max(1,Math.min(20000,sleep))}
     }
-    function settle(permit,bytes,result) {
+    function retry(permit) {
+      if (!permit?.forced || !joined || ended || !active()) return
+      latest = true
+      sharp ||= permit.sharp
+      demand = true
+    }
+    function cancelDemand() {
+      if (!demand) return
+      latest = sharp = demand = false
+    }
+    function settle(permit,bytes,result,current = false) {
       if (!permit?.ticket) return
       const now = Date.now()
       const signal = permit.probe && result?.hash && probe !== result.hash
       if (permit.probe && result?.hash) {
         probe = result.hash
-        if (signal) latest = true
+        if (signal && current) latest = true
       }
-      if (permit.forced && !result) latest = true
+      if (!result && current) retry(permit)
       if (result) {
         lastCheck = now
         previous = false
@@ -538,7 +560,7 @@
       for (const k of ['width','rows']) if (field(k)) field(k).parentElement.hidden=view.view!=='custom'
     }
     return { join, leave, capabilities, fit, interact, visibility, permit, settle, painted,
-      metrics, adjust, canVideo, captureHeight, refresh:checkVideo,
+      metrics, adjust, canVideo, captureHeight, retry, cancelDemand, refresh:checkVideo,
       forced:()=>latest, inspect:()=>({primary:shared.budget.focus===id,delivery:view.delivery}) }
   }
   globalThis.WutStreamControls = {create}
