@@ -129,6 +129,10 @@
 .shell[data-view=workspace] .quick-games { display: block; margin: 0; height: 0; }
 .shell[data-view=workspace] .quick-games :is(button.quick-tile,#cloud-play:not([open]),#scan-now) { display: none; }
 .shell[data-view=workspace] :is(.topbar,.profiles) { display: none; }
+/* Desktop restores directly into the workspace. Keep its machine picker accessible. */
+body:not(.gaming,.floating-tabs) .shell[data-view=workspace]:has(#desktop-settings:not([hidden])) .profiles {
+  display: flex; padding-block: 6px;
+}
 .shell[data-view=workspace] #main { padding: env(safe-area-inset-top) 0 0; max-width: none; background: var(--surface); }
 .shell[data-view=workspace] #workspace-view { order: 1; height: auto; }
 .shell[data-view=workspace] .launch-pad { order: 2; margin: 0 6px; }
