@@ -10,6 +10,8 @@
   <script defer src="direct-client.js"></script>
   <script defer src="direct-worker.js"></script>
   <script defer src="smart-network.js"></script>
+  <script defer src="stream-budget.js"></script>
+  <script defer src="stream-controls.js"></script>
   <script defer src="unified.js"></script>
   <script defer src="keyboard.js"></script>
 </head>
@@ -51,6 +53,9 @@
       <option value="s2">Snapshot · 2 FPS</option>
       <option value="s5">Snapshot · 5 FPS</option>
       <option value="s10">Snapshot · 10 FPS</option>
+      <option value="5">WebRTC · 5 FPS</option>
+      <option value="15">WebRTC · 15 FPS</option>
+      <option value="24">WebRTC · 24 FPS</option>
       <option value="10">WebRTC · 10 FPS</option>
       <option value="20">WebRTC · 20 FPS</option>
       <option value="30">WebRTC · 30 FPS</option>
@@ -62,6 +67,7 @@
     </select></label>
     <small role="status" id="notice"></small>
     <details><summary>Details</summary><output></output></details>
+    <div id="smart-stream"></div>
     <small id="privacy">Host operators may see your activity. Use trusted machines for personal accounts.</small>
   </aside>
 </body>

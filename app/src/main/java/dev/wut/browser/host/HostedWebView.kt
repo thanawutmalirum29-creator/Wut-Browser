@@ -255,12 +255,14 @@ internal class HostedWebView(
             try {
                 if (result != PixelCopy.SUCCESS || closed) throw HostRejection("recovering")
                 withContext(Dispatchers.Default) {
+                    val captured = SystemClock.elapsedRealtime()
                     val out = ByteArrayOutputStream()
                     check(image.compress(Bitmap.CompressFormat.JPEG, jpeg, out))
                     val bytes = out.toByteArray()
                     val hash = Base64.encodeToString(MessageDigest.getInstance("SHA-256").digest(bytes),
                         Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP)
                     JSONObject().put("hash", hash).put("data", Base64.encodeToString(bytes, Base64.NO_WRAP))
+                        .put("captureMs", captured - now).put("encodeMs", SystemClock.elapsedRealtime() - captured)
                 }.also {
                     if (!closed && generation == version) {
                         cache = it
@@ -273,6 +275,7 @@ internal class HostedWebView(
         }
         val hash = frame.getString("hash")
         return JSONObject().put("hash", hash).put("data", if (hash == known) JSONObject.NULL else frame.get("data"))
+            .put("captureMs", frame.getLong("captureMs")).put("encodeMs", frame.getLong("encodeMs"))
     }
 
     private fun detach() {

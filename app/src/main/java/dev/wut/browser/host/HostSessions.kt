@@ -109,9 +109,11 @@ internal class HostSessions(
                         val limit = capture?.getInt("height")
                         val jpeg = capture?.getInt("jpeg") ?: 65
                         val fps = if (capture?.has("fps") == true) capture.getInt("fps") else 1
-                        require((limit == null || limit in listOf(144, 240, 360, 480, 720, 1080)) &&
+                        require((limit == null || limit in 64..1080) &&
                             jpeg in 30..90 && fps in listOf(1, 2, 5, 10))
-                        page.snapshot(task.optString("known"), limit, jpeg, fps)
+                        page.snapshot(task.optString("known"), limit, jpeg, fps).also {
+                            if (task.optBoolean("probe")) it.put("data", JSONObject.NULL)
+                        }
                     } finally { tab.capture.unlock() }
                 }
             } else tab.queue.withLock {
@@ -127,7 +129,7 @@ internal class HostSessions(
                 JSONObject()
             }
             if (tabs[session] !== tab) throw HostRejection("gone")
-            return reply.put("autoFit", true).put("touchScroll", true).put("url", page.url).put("title", page.title.take(160)).put("seq", tab.seq)
+            return reply.put("snapshotV2", true).put("maxSnapshot", 720).put("autoFit", true).put("touchScroll", true).put("url", page.url).put("title", page.title.take(160)).put("seq", tab.seq)
         } finally { tab.pending-- }
     }
 

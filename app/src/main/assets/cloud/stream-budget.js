@@ -26,7 +26,7 @@
     const image = number(value.image,75,1,100)
     const control = number(value.control,Math.min(15,100-image),0,100-image)
     const audio = number(value.audio,0,0,100-image-control)
-    return { limit:number(value.limit,0,0,1000000), image, control, audio, system:100-image-control-audio,
+    return { auto:value.auto===true, limit:number(value.limit,0,0,1000000), image, control, audio, system:100-image-control-audio,
       share: one(value.share,policies), focus: one(value.focus,focusModes),
       seconds:number(value.seconds,10,1,86400), secondary:number(value.secondary,2,.1,86400),
       capHour:number(value.capHour,0,0,1e9), capDay:number(value.capDay,0,0,1e9),
@@ -50,17 +50,19 @@
       this.focusAt = restore.focusAt || 0
       this.next = restore.next || 0
       this.serial = restore.serial || 0
+      this.estimate = restore.estimate || 512
     }
     export() {
       const { ledger, focus, focusAt, next, serial } = this
-      return { views:[...this.views], ledger, focus, focusAt, next, serial }
+      return { views:[...this.views], ledger, focus, focusAt, next, serial, estimate:this.estimate }
     }
     configure(settings) {
       const updated = config(settings)
       // Changing the selected target must not erase outstanding byte debt.
-      if (!updated.limit) this.next = 0
+      if (!updated.limit && !updated.auto) this.next = 0
       this.config = updated
     }
+    get rate() { return this.config.auto ? this.estimate : this.config.limit }
     usage(now) {
       const l = this.ledger
       if (!l.since) l.since = now
@@ -79,7 +81,7 @@
       const row = this.views.get(id) || { joined:now, at:now, due:0, active:true, seen:0, received:0,
         bytes:0, changed:0, last:0, served:0, interacted:0, rotate:true, weight:1, limit:0 }
       Object.assign(row, value, {at:now})
-      if (!row.active) row.waiting = 0
+      if (!row.active) delete row.waiting
       this.views.set(id,row)
       for (const [key, other] of this.views) {
         if (now - other.at > 90000 && !other.flight) this.views.delete(key)
@@ -132,8 +134,8 @@
     // charges it, even when a newer input makes the decoder discard its image.
     admit(id, now, value = {}) {
       const row = this.update(id, now, value)
-      const {share,limit} = this.config
-      const primary = this.focus === id || !this.views.get(this.focus)?.active && this.config.focus === 'lock' && share !== 'main'
+      const {share} = this.config, limit = this.rate
+      const primary = this.focus === id
       const answer = {primary, wait:0, usage:this.usage(now)}
       const denied = (wait,reason) => ({...answer,wait:Math.max(1,Math.ceil(wait)),reason})
       if (row.flight) return denied(50,'busy')
@@ -142,7 +144,7 @@
       if (share === 'main' && !primary && !row.probe) return denied(500,'secondary')
       if (row.limit && now < row.due) return denied(row.due-now,'tab')
       if (limit || share === 'sequence') {
-        row.waiting ||= now
+        row.waiting ??= now
         row.ready = now
         if (now < this.next) return denied(this.next-now,'group')
         const peers = [...this.views]
@@ -151,11 +153,11 @@
           const weight = share === 'weighted' ? v.weight : share === 'priority' && key === this.focus ? 4 : 1
           return (now-v.waiting) * weight
         }
-        const next = peers.filter(([,v]) => v.waiting && now-v.ready < 1250 && (v.active || v.background))
+        const next = peers.filter(([,v]) => v.waiting != null && now-v.ready < 1250 && (v.active || v.background))
           .sort((a,b) => score(b)-score(a) || a[1].served-b[1].served)[0]
         if (next && next[0] !== id) return denied(70,'order')
       }
-      row.waiting = 0
+      delete row.waiting
       row.flight = ++this.serial
       row.started = now
       return {...answer, ticket:row.flight}
@@ -175,7 +177,13 @@
       row.received++
       if (hash) row.seen = now
       if (changed) { row.changed = now; row.last = now; l.images++ }
-      const {limit,image} = this.config
+      if (this.config.auto && bytes>=1024 && now>row.started) {
+        // Measured application throughput includes Host work. Use a cautious
+        // moving target, not a claim about the underlying connection speed.
+        const sample = bytes*8 / (now-row.started)
+        this.estimate = Math.round(Math.max(4,Math.min(10000,.7*this.estimate+.3*sample)))
+      }
+      const limit = this.rate, {image} = this.config
       // Decimal kbps == bits/ms. JSON payload only. A frame can overshoot
       // the initial allocation. The next request pays that debt in full.
       if (limit) this.next = Math.max(this.next,row.started) + Math.ceil(bytes * 8 * 100 / (limit*image))

@@ -35,7 +35,7 @@
   // CSS pixels, not device pixels. Keep the full aspect ratio when a large
   // pane exceeds the Host's compositor budget. Ignore hidden/zero-sized panes.
   const paneSize = () => {
-    const w = stage.clientWidth, h = stage.clientHeight
+    const [w,h] = smart.fit(stage.clientWidth,stage.clientHeight)
     if (!w || !h || !visible()) return
     const scale = Math.min(2048 / Math.max(w, h), Math.sqrt(2400000 / (w * h)),
       Math.max(1, 64 / Math.min(w, h)))
@@ -82,6 +82,7 @@
     if (session) { session.swipe = $('#swipe').checked; void persist() }
   }
   function capability(result, view) {
+    smart.capabilities(result,host?.rtc)
     touchScroll = result.touchScroll === true
     $('#touch-mode').hidden = !touchScroll
     $('#swipe').checked = session.swipe !== false
@@ -128,7 +129,7 @@
     if (!result.kbps && session.fps === 1 && [2, 5, 10].includes(session.snapshotRate)) {
       result.period = 1000 / session.snapshotRate
     }
-    return result
+    return smart.adjust(result)
   }
   const diagnostic = (stage, start, error) => {
     if (!direct) return
@@ -171,6 +172,11 @@
     if (desktop) return desktop.saveSession(id, session).catch(() => false)
     try { storage().setItem(storeKey, JSON.stringify(session)) } catch {}
   }
+  const smart = WutStreamControls.create({
+    tr, session:()=>session, website:()=>url, active:visible, save:persist,
+    setVideo:()=>{ $('#rate').value='1'; if (connected) void quality() },
+    wake:()=>{ known=undefined; resize(); invalidate() }
+  })
   const info = () => ({ url, title, host: host?.name || 'Cloud', status: state })
   const emit = data => {
     if (https(data?.url)) url = https(data.url)
@@ -223,6 +229,7 @@
     const output = $('output')
     Object.assign(output.dataset, { inbound, outbound, rtc: rtcBytes, rtt: latency ?? '' })
     output.textContent = metrics.join('\n')
+    smart.metrics()
   }
   // Count acknowledged JSON bodies in UTF-8 and decoded WebRTC RTP payloads.
   // Excludes HTTP/TLS headers and requests with no response. Never estimate from FPS.
@@ -344,31 +351,36 @@
     if (!navigator.onLine) return status('Offline', tr('Waiting for network…', 'กำลังรอเครือข่าย…'))
     if (!connected) return join()
     const hidden = !visible()
-    const metadataOnly = hidden || !video.hidden
     const at = performance.now()
     const version = epoch
     const { period, height, jpeg, kbps } = plan()
     const mode = session.mode
     const wait = network.wait(at, mode)
-    if (!metadataOnly && wait > 0) return schedule(Math.ceil(wait))
-    if (!metadataOnly && buffered && state === 'Online') return schedule(100)
-    if (!metadataOnly && at - lastSnapshot < period) return schedule(Math.ceil(period - (at - lastSnapshot)))
-    if (!metadataOnly) lastSnapshot = at
+    if (buffered && state === 'Online' && !hidden) return schedule(100)
     polling = true
     nextPoll = false
+    let permit,metadataOnly=true
     try {
-      // Hidden tabs keep the session alive without requesting images. The
-      // game and its profile remain on the host through tab switches.
-      const result = await rpc('frame', {
-        ...(metadataOnly ? { metadataOnly, suspend: hidden } : { known, capture: { height, jpeg, fps: kbps ? 1 : session.snapshotRate || 1 } })
-      })
-      if (!metadataOnly && kbps) network.charge(mode, at, encoder.encode(JSON.stringify(result)).length)
+      // Periodic metadata keeps the session alive even at 0 FPS and during
+      // very long byte-debt intervals. Input never queues behind this permit.
+      permit = await smart.permit(hidden,!video.hidden,at,lastSnapshot,period,wait)
+      if (permit.sleep) return schedule(nextPoll ? 0 : permit.sleep)
+      if (version !== epoch || closed || buffered && !hidden && state === 'Online') return schedule(0)
+      metadataOnly = !!permit.metadata
+      if (!metadataOnly) lastSnapshot = at
+      const fps = kbps ? 1 : [1,2,5,10].find(rate => rate >= 1000 / period) || 10
+      const result = await rpc('frame', metadataOnly ? { metadataOnly, suspend: hidden } :
+        permit.probe ? {probe:true,capture:{height:64,jpeg:30,fps:1}} : { known, capture:{height,jpeg,fps} })
+      const bytesIn = metadataOnly ? 0 : encoder.encode(JSON.stringify(result)).length
+      if (!metadataOnly && kbps) network.charge(mode,at,bytesIn)
+      await smart.settle(permit,bytesIn,result)
+      permit.ticket = null
       // A response begun before a switch, change of mode or input must not
       // replace the newer display or acknowledge a sequence after recovery.
       if (closed || version !== epoch) return schedule(0)
       capability(result)
       const now = performance.now()
-      if (!metadataOnly && visible()) {
+      if (!metadataOnly && !permit.probe && visible()) {
         if (result.data) {
           const raw = atob(result.data)
           const bytes = new Uint8Array(raw.length)
@@ -387,6 +399,7 @@
             if (image.height !== decoded.naturalHeight) image.height = decoded.naturalHeight
             image.getContext('2d', { alpha: false }).drawImage(decoded, 0, 0)
             if (first || state !== 'Online') diagnostic('frame', at)
+            smart.painted(bytes.length, performance.now()-now)
             network.frames++
             image.dataset.frame = network.frames
             image.hidden = false
@@ -407,7 +420,8 @@
       if (state !== 'Online') status('Online')
       emit(result)
       void sampleVideo(streaming)
-      const delay = hidden ? 20000 : !video.hidden ? 10000 : Math.max(0, plan().period - (performance.now() - at))
+      const delay = metadataOnly ? permit.wait : smart.forced() ? 0 :
+        Math.max(0, Math.min(20000,plan().period - (performance.now()-at)))
       clearTimeout(timer)
       if (!closed) timer = setTimeout(poll, nextPoll || hidden !== !visible() ? 0 : delay)
     } catch (e) {
@@ -415,7 +429,10 @@
       diagnostic('frame', at, e)
       if (!metadataOnly) network.sample({ now: performance.now(), failed: true })
       await unavailable(e)
-    } finally { polling = false }
+    } finally {
+      if (permit?.ticket) await smart.settle(permit,0,null)
+      polling = false
+    }
   }
   async function join() {
     if (closed || joining) return
@@ -495,6 +512,7 @@
         persist()
         emit(result)
       }
+      await smart.join()
       connected = true
       schedule(0)
       if (session.fps > 1 && visible()) void quality()
@@ -521,6 +539,7 @@
   function control(command, ack) {
     if (closed || !connected || state !== 'Online' || buffered >= 128) return Promise.resolve(false)
     if (command.op === 'game' && ['down', 'tap', 'touchStart'].includes(command.type)) focusEpoch++
+    if (!['keep','release','touchCancel'].includes(command.type)) smart.interact()
     const focusAtSend = focusEpoch
     // Send control independently of snapshots. Fold movement while waiting
     // for an ACK, but never merge clicks, key transitions or clipboard edits.
@@ -548,7 +567,8 @@
         diagnostic('control', before, response.results.some(r => r?.ok === false) ? { reason: 'response' } : undefined)
         if (batch.commands.some(command => command.op !== 'copy')) {
           network.interact(performance.now())
-          invalidate()
+          if (smart.forced()) invalidate()
+          else { epoch++; schedule(0) }
         }
         return response.results
       }).finally(() => {
@@ -588,6 +608,7 @@
     clearTimeout(timer)
     clearTimeout(fitTimer)
     observer.disconnect()
+    smart.leave()
     stopVideo()
     if (desktop) void desktop.saveSession(id, null).catch(() => {})
     else try { storage().removeItem(storeKey) } catch {}
@@ -610,6 +631,7 @@
     const active = visible()
     if (active === wasVisible) return
     wasVisible = active
+    smart.visibility()
     if (active) resize()
     if (!active) {
       releasePointer()
@@ -625,6 +647,7 @@
     if (active && network.response < 350 && !network.slow) lastSnapshot = -Infinity
     if (connected) schedule(0)
   }
+  window.addEventListener('pagehide', event => { if (!event.persisted) smart.leave() })
   function setVisible(value) {
     if (typeof value !== 'boolean' || shown === value) return
     shown = value
@@ -642,6 +665,7 @@
     applying = true
     epoch++
     $('#height').disabled = $('#rate').disabled = true
+    if (Number($('#rate').value)>1 && !smart.canVideo()) $('#rate').value='1'
     const rate = $('#rate').value
     const snapshotRate = rate.startsWith('s') ? Number(rate.slice(1)) : 1
     const height = Number($('#height').value), fps = snapshotRate > 1 ? 1 : Number(rate)
@@ -760,6 +784,7 @@
       window.dispatchEvent(new CustomEvent('wut-details', { detail: open }))
     }
     if (open && host) {
+      smart.metrics()
       void sampleVideo(streaming)
       try {
         const result = await request('/v1/hosts?id=' + host.id)

@@ -2,6 +2,8 @@
 
 ## Phase 2 and 3 · feature/smart-streaming-host
 
+- After `b01a456` · The shared receiver now negotiates V2 capture size, probes 64p hashes, controls global snapshot pacing, separate streaming focus and per-pane profiles. `node cloud/public/test/direct-e2e.mjs` passed two real loopback tabs including 96p, freeze, manual refresh, independent rotation, gateway-free pairing, lost replies and revocation. Android debug + test APKs built. Rebuild Web before the next test. This is source only. No traffic claim for headers, audio, controls, or internet links. Next test throttling across 1–8 panes and implement opt-in Android restart and encrypted Host state.
+
 - After `dbd753d` · Shared snapshot scheduler and focus rules. `node --test cloud/test/stream-budget.test.mjs` passed 5/5, including dropped frames, UTC caps and stale lease release. No receiver UI connected in this checkpoint. Next wire into the existing receiver with isolated input and compatibility checks.
 
 Read the [complete owner plan](docs/MASTER_PLAN.md) before continuing. This phase starts at [1e2e203](https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/1e2e203) and keeps the hotfix under test on #30. It includes #29 at 39685fd. Confirm with `git merge-base --is-ancestor 39685fd HEAD` and `gh pr checks 30`. Record the exact checkpoint with `git log -1 --format=%H`.

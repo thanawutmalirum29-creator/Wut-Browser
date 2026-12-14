@@ -211,7 +211,7 @@ export async function launchTab({ state, profile, executablePath, turn, onPage, 
     }
     async function snapshot(capture) {
       // Scale only the encoded image. Keep the game viewport and pointer coordinates stable.
-      if (capture && (!heights.includes(capture.height) || !Number.isInteger(capture.jpeg) ||
+      if (capture && (!Number.isInteger(capture.height) || capture.height < 64 || capture.height > 1080 || !Number.isInteger(capture.jpeg) ||
           capture.jpeg < 30 || capture.jpeg > 90)) throw new Error('invalid')
       const height = capture?.height ?? state.height
       const quality = capture?.jpeg ?? 67
@@ -227,13 +227,13 @@ export async function launchTab({ state, profile, executablePath, turn, onPage, 
           lastFrame.height === height && lastFrame.quality === quality) return lastFrame
       const at = performance.now()
       const { data } = await captureJpeg(cdp, quality, clip, view)
-      const frame = { data, height, quality, hash: createHash('sha256').update(data).digest('base64url') }
+      const frame = { data, height, quality, captureMs: Math.round(performance.now()-at), hash: createHash('sha256').update(data).digest('base64url') }
       // A navigation or resize can finish while a screenshot is encoding.
       if (generation === version) { lastFrame = frame; frameAt = at }
       return frame
     }
     const info = async () => ({
-      autoFit: true, touchScroll: true, url: website(page.url()) || state.url, title: (await page.title()).slice(0, 160), seq: state.seq
+      autoFit: true, touchScroll: true, snapshotV2: true, maxSnapshot:1080, url: website(page.url()) || state.url, title: (await page.title()).slice(0, 160), seq: state.seq
     })
     async function execute(task) {
       switch (task.op) {
@@ -245,8 +245,14 @@ export async function launchTab({ state, profile, executablePath, turn, onPage, 
             await sender?.suspend(pause)
           }
           if (task.metadataOnly) return info()
-          const frame = await onSurface(() => snapshot(task.capture))
-          return { ...await info(), hash: frame.hash, data: frame.hash === task.known ? null : frame.data }
+          const queued = performance.now()
+          let started
+          const frame = await onSurface(() => {
+            started = performance.now()
+            return snapshot(task.capture)
+          })
+          return { ...await info(), hash: frame.hash, captureMs:frame.captureMs,
+            queueMs:Math.round(started-queued), data: task.probe || frame.hash === task.known ? null : frame.data }
         }
         case 'control': {
           if (!Number.isSafeInteger(task.seq) || task.seq <= first) throw new Error('invalid')

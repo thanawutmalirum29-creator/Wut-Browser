@@ -51,6 +51,7 @@ internal class CloudTabReceiver(
         "direct-client.js" to "application/javascript", "direct-worker.js" to "application/javascript",
         "unified.html" to "text/html", "unified.css" to "text/css", "network.json" to "application/json",
         "smart-network.js" to "application/javascript",
+        "stream-budget.js" to "application/javascript", "stream-controls.js" to "application/javascript",
         "unified.js" to "application/javascript", "keyboard.js" to "application/javascript",
         "editor.js" to "application/javascript"
     )

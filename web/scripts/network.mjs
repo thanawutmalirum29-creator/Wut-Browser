@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 
 export const assets = new URL('../../app/src/main/assets/cloud/', import.meta.url);
-export const networkFiles = ['unified.html', 'direct-worker.js', 'direct-client.js', 'unified.css', 'unified.js', 'smart-network.js', 'network.json', 'editor.js', 'keyboard.js'];
+export const networkFiles = ['unified.html', 'direct-worker.js', 'direct-client.js', 'unified.css', 'unified.js', 'smart-network.js', 'stream-budget.js', 'stream-controls.js', 'network.json', 'editor.js', 'keyboard.js'];
 
 export function withGateways(header) {
   const { gateway, backup } = JSON.parse(readFileSync(new URL('network.json', assets), 'utf8'));
