@@ -1,3 +1,17 @@
+## Preview 0.2.1 · 15 Dec 2026, 05:31 Bangkok · merge on hold
+
+[PR #31](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/31) now points to `48af8cdf02594d14f102d06cc6fbf337635c1f7f` from `checkpoint/preview-021-integration-20261215`. Its synthetic merge `9c4943138fe23ad44732e45f5b5da7c77f3c5cf7` has main `f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e` first and that head second. Both trees match `8b097947776609e5db86ff4c050826031d964758`. #29 and #30 are ancestors. No release or change to Stable 0.2.0 / production Web 0.3.5.
+
+- [Android, Desktop, Cloud 49409267785](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49409267785), [Web 49409267818](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49409267818), [Runtime 49409267754](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49409267754) started 22:30 UTC. Read the latest attempt and source decisions before drawing conclusions.
+- Includes accepted/committed save ordering, toolbar notice placement, timed localization drags, runner resource measurements, legacy input leases and stricter Cloud ordered-input checks. Old `bc3960a` Cloud 30 and 60 passed, but its API 35 failures and canonical API 37 timeout remain failures. Never promote old measurements to changed inputs.
+- New hold. The unified receiver sent queued pre-disconnect input after a delayed ACK across offline/online in both capability fixtures. Verify cancellation on reconnect, legacy down retry and auto-repeat, and whether a rejected stale save can replace queued profile retirement before approving.
+
+Root handles CI, review, integration and Desktop Update Center. Six agents work separately under `work/<name>-followup-021`. Android handles profile safety and recovery, stream handles unified input and Smart Streaming, lease handles native Cloud and legacy controls, desktop handles installers, qa handles independent CI and runner review, bench handles original and follow-up transport measurements. Branches remain local until checkpointed. Keep original 42/45 measurements and three setup failures on `3489549` and the separate diagnostics on `af04d8d`.
+
+Resume with `git fetch origin`, `gh pr view 31`, `gh run view 49409267785`, `git branch -r --list 'origin/work/*' 'origin/checkpoint/*'`. Inspect newer checkpoints before changing the candidate. Recheck each new SHA with the planner and original evidence. Preserve the 1,200 s canonical deadline. Physical Android, iPad, network switching and real reboot checks remain pending per [recovery plan](docs/plan/03-android-recovery.md). No public relay or retired VPS.
+
+The seven categories below retain 2/3, 2/3, 2/3, 2/3, 2/3, 0/3 and 0/3, or **10/21 (47.6%)**. First-stage deliverables 5/7, preliminary testing 5/7, full acceptance 0/7. Neither new distribution has been signed and published.
+
 ## แก้คีย์ค้างใน legacy Snapshot · 15 December 2026 04:47 Asia/Bangkok
 
 รับช่วง MASTER TASK ต่อด้วย Root + 3 Subagents จริงตามเพดานระบบ **ยังไม่ Merge main และยังไม่ออก Release** งานนี้อยู่ branch `work/legacy-input-lease-20261215` แยกจาก PR31 candidate `bc3960a2084a55c8ece19bce98538d1b87dd790c` เพื่อซ่อม Preview blocker ที่พบจากการทดสอบ native จริง รายละเอียดและผลต้นฉบับ: [legacy input lease](docs/evidence/legacy-input-lease-20261215/README.md)
