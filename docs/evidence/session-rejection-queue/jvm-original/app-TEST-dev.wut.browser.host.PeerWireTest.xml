@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.wut.browser.host.PeerWireTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-14T23:00:03.413Z" hostname="7a624da5b87e" time="0.016">
+  <properties/>
+  <testcase name="bootIsOptInAndOwnerStopAlwaysWins" classname="dev.wut.browser.host.PeerWireTest" time="0.002"/>
+  <testcase name="restartRestoresOnlyPairedDevicesAndRejectsPreRestartPackets" classname="dev.wut.browser.host.PeerWireTest" time="0.002"/>
+  <testcase name="interruptedRevokeAndDisconnectOverrideOlderEncryptedCheckpoint" classname="dev.wut.browser.host.PeerWireTest" time="0.002"/>
+  <testcase name="desktopFramesAndUntrustedMetadata" classname="dev.wut.browser.host.PeerWireTest" time="0.001"/>
+  <testcase name="redemptionIsSingleUseAndRequestAndReplyAreBound" classname="dev.wut.browser.host.PeerWireTest" time="0.003"/>
+  <testcase name="expiryRegenerationAndAddressChecksFailClosed" classname="dev.wut.browser.host.PeerWireTest" time="0.001"/>
+  <testcase name="seededGrantSurvivesLostReplyButCannotRedeemTheInvitationTwice" classname="dev.wut.browser.host.PeerWireTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -55,7 +55,7 @@ Use four agents total. Historical references to six agents in the archive descri
 
 - Read live branches, commits, PRs, Actions and releases through the owner GitHub connection; clone matched the current candidate SHA/tree. Preserved existing follow-up branches instead of rewriting them.
 - Reviewed the existing input-lease timer repair. Exact original player source fails its new phase regression; the repaired targeted suite passes 11/11. Native/browser execution and new full CI are still required.
-- Fixed rejected session saves replacing an earlier accepted retirement queued under the same coalescing key. Error delivery is now an ordered, noncoalescing barrier. Added a deterministic Android test for both malformed and stale rejection paths, authenticating real ciphertext with a fresh worker. Two independent source reviews approved it; compile/device execution is pending.
+- Fixed rejected session saves replacing an earlier accepted retirement queued under the same coalescing key. Error delivery is now an ordered, noncoalescing barrier. Added a deterministic Android test for both malformed and stale rejection paths, authenticating real ciphertext with a fresh worker. Two independent source reviews approved it; local JVM 119/119 and instrumentation compilation passed, while device execution remains pending.
 - Existing Python release/CI checks pass 70/70. This does not certify Android, browser, endurance or signed upgrade.
 - Local browser installation initially failed because binaries were absent and the official Playwright download returned HTTP 403. Preserve setup failures separately from product failures. Recover only through supported project artifacts or CI; retain sandbox and TLS validation.
 

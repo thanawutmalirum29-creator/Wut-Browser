@@ -21,7 +21,7 @@
 - API 35 จบ 41 methods = ผ่าน 38, ล้ม 1, ข้ามตามข้อจำกัด provider 2; canonical จบ 67 = ผ่าน 58, ล้ม 1, ข้ามตามเงื่อนไขเดิม 8 ไม่มี timeout ในรอบนี้ เก็บความล้มเหลวเดิมไว้
 - GitHub รายงาน Web/Runtime, build, Desktop สองระบบ, Cloud Host/Play, smoke 1/2/4/6, Android shards อื่นและ isolated upgrades สำเร็จ ต้องตรวจหลักฐานของ combined source ใหม่ก่อนนำมาใช้
 - รับแพตช์ timer จากงานเดิม: regression บนซอร์สเดิมล้ม และชุดเฉพาะจุดหลังแก้ผ่าน 11/11; native/browser และ CI ใหม่ยังรอ ไม่สรุปว่าเป็นสาเหตุของ smoke 8 เดิมที่ไม่มี actual trace
-- แก้คิว SessionStore ไม่ให้ rejected save แทนที่การบันทึก retirement ที่รับไว้แล้ว พร้อม regression สองเส้นทางและผู้ตรวจอิสระสองคน การคอมไพล์/รันอุปกรณ์ยังรอ
+- แก้คิว SessionStore ไม่ให้ rejected save แทนที่การบันทึก retirement ที่รับไว้แล้ว พร้อม regression สองเส้นทางและผู้ตรวจอิสระสองคน JVM 119/119 และคอมไพล์ instrumentation ผ่าน; การรันอุปกรณ์ยังรอ
 - ตัวตรวจ release/CI ที่มีอยู่ผ่าน 70/70 ในเครื่อง แยกจากผล Android, browser, endurance และ signed install-over
 - 8-stream 30/60 นาทีของ candidate เดิมยังรอผลสุดท้าย ณ checkpoint; ไม่ใช้เวลาที่ผ่านไปแทนรายงานจริง
 

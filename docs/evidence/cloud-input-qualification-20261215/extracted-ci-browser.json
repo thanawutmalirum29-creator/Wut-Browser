@@ -1,0 +1,139 @@
+{
+  "artifact": 16817803270,
+  "artifactSha256": "4e504c3d46c4206213aa115e0f3ab6cd4d88d60c5966a12a926154d7878f56d9",
+  "files": [
+    {
+      "path": "usr/lib/chromium/chrome-sandbox",
+      "bytes": 14840,
+      "sha256": "6262f7a958f0f610e698cc7ff967c292d09274da5cea8dc17373e33bcda81e8a",
+      "layer": "blobs/sha256/ed78c502c5ffd0ad6038bdb6b6aa5bdf962e0dbea7badf792486f24c7c7a6a41",
+      "mode": "0o4755"
+    },
+    {
+      "path": "usr/lib/chromium/chrome_100_percent.pak",
+      "bytes": 583841,
+      "sha256": "6e72e9e8a4efcbf422359a14e7e1a2c288e60a9e45e9479a8e22d359c61dc0af",
+      "layer": "blobs/sha256/ed78c502c5ffd0ad6038bdb6b6aa5bdf962e0dbea7badf792486f24c7c7a6a41",
+      "mode": "0o644"
+    },
+    {
+      "path": "usr/lib/chromium/chrome_200_percent.pak",
+      "bytes": 946546,
+      "sha256": "7ced1e7018bd1853ad537e67349d1e8f69152c4b2a6e03a30f87053677655820",
+      "layer": "blobs/sha256/ed78c502c5ffd0ad6038bdb6b6aa5bdf962e0dbea7badf792486f24c7c7a6a41",
+      "mode": "0o644"
+    },
+    {
+      "path": "usr/lib/chromium/chrome_crashpad_handler",
+      "bytes": 3438928,
+      "sha256": "1b4b5d0faa8226635d2366d82b997b231abd8e35d6f14c8c4c773346fe91ad94",
+      "layer": "blobs/sha256/ed78c502c5ffd0ad6038bdb6b6aa5bdf962e0dbea7badf792486f24c7c7a6a41",
+      "mode": "0o755"
+    },
+    {
+      "path": "usr/lib/chromium/chromium",
+      "bytes": 296860504,
+      "sha256": "0546d4595bc204943a98b259cde55f663bbb79e0c5337df93eceff62f7c167e0",
+      "layer": "blobs/sha256/ed78c502c5ffd0ad6038bdb6b6aa5bdf962e0dbea7badf792486f24c7c7a6a41",
+      "mode": "0o755"
+    },
+    {
+      "path": "usr/lib/chromium/icudtl.dat",
+      "bytes": 10824576,
+      "sha256": "e1ed8f674bb8449731b79cae956042da59f9ecbd37c8d3f86586a22b4836e5b2",
+      "layer": "blobs/sha256/ed78c502c5ffd0ad6038bdb6b6aa5bdf962e0dbea7badf792486f24c7c7a6a41",
+      "mode": "0o644"
+    },
+    {
+      "path": "usr/lib/chromium/libEGL.so",
+      "bytes": 3664,
+      "sha256": "ee4fc8c173501c8a40af9dcdc32859106146b8316240c62f942b78dd6c992ee7",
+      "layer": "blobs/sha256/ed78c502c5ffd0ad6038bdb6b6aa5bdf962e0dbea7badf792486f24c7c7a6a41",
+      "mode": "0o644"
+    },
+    {
+      "path": "usr/lib/chromium/libGLESv2.so",
+      "bytes": 3664,
+      "sha256": "bf532e1860bd0ef72af3d7dfa34a48c90071fe2bce7745344a0f50705dfca21a",
+      "layer": "blobs/sha256/ed78c502c5ffd0ad6038bdb6b6aa5bdf962e0dbea7badf792486f24c7c7a6a41",
+      "mode": "0o644"
+    },
+    {
+      "path": "usr/lib/chromium/libVkICD_mock_icd.so",
+      "bytes": 544176,
+      "sha256": "1bbdb7e71aacf8da316b37b8d6b3a4e29e1a5278fdf1b43e9d6b191294db371b",
+      "layer": "blobs/sha256/ed78c502c5ffd0ad6038bdb6b6aa5bdf962e0dbea7badf792486f24c7c7a6a41",
+      "mode": "0o644"
+    },
+    {
+      "path": "usr/lib/chromium/libVkLayer_khronos_validation.so",
+      "bytes": 23230920,
+      "sha256": "35bba790e85a306861bac15bce1f28d123424ab273427a9857b7f0128c6efa77",
+      "layer": "blobs/sha256/ed78c502c5ffd0ad6038bdb6b6aa5bdf962e0dbea7badf792486f24c7c7a6a41",
+      "mode": "0o644"
+    },
+    {
+      "path": "usr/lib/chromium/libvk_swiftshader.so",
+      "bytes": 5369144,
+      "sha256": "bdab739e9e389fc1ea0876270625a38077db4ce4005c7cc63cf0668554214793",
+      "layer": "blobs/sha256/ed78c502c5ffd0ad6038bdb6b6aa5bdf962e0dbea7badf792486f24c7c7a6a41",
+      "mode": "0o644"
+    },
+    {
+      "path": "usr/lib/chromium/libvulkan.so.1",
+      "bytes": 480184,
+      "sha256": "2a7561d95eaae578b66f5ee7c38d381c79bb76baa1fd0db7b9905c87079dfe44",
+      "layer": "blobs/sha256/ed78c502c5ffd0ad6038bdb6b6aa5bdf962e0dbea7badf792486f24c7c7a6a41",
+      "mode": "0o644"
+    },
+    {
+      "path": "usr/lib/chromium/libvulkan.so.1.TOC",
+      "bytes": 8653,
+      "sha256": "044eafcf51c3e8128366e3942a371ade774f3c6b3d753f1bc1d0c6ef36694b2f",
+      "layer": "blobs/sha256/ed78c502c5ffd0ad6038bdb6b6aa5bdf962e0dbea7badf792486f24c7c7a6a41",
+      "mode": "0o644"
+    },
+    {
+      "path": "usr/lib/chromium/locales/en-US.pak",
+      "bytes": 592014,
+      "sha256": "4662b9ae940542a373d1e5e2df3c554cb1f14e2dff2bcddee5173e935d44f856",
+      "layer": "blobs/sha256/ed78c502c5ffd0ad6038bdb6b6aa5bdf962e0dbea7badf792486f24c7c7a6a41",
+      "mode": "0o644"
+    },
+    {
+      "path": "usr/lib/chromium/resources.pak",
+      "bytes": 20369420,
+      "sha256": "d09ef23964f944369726a88c3a193c4a9c4a1e7b63b134acdfff343de90255f2",
+      "layer": "blobs/sha256/ed78c502c5ffd0ad6038bdb6b6aa5bdf962e0dbea7badf792486f24c7c7a6a41",
+      "mode": "0o644"
+    },
+    {
+      "path": "usr/lib/chromium/snapshot_blob.bin",
+      "bytes": 374320,
+      "sha256": "124a7538f93bd13110ae01287ee3707e789d5dfb85b5004b3291686ab1eb4c43",
+      "layer": "blobs/sha256/ed78c502c5ffd0ad6038bdb6b6aa5bdf962e0dbea7badf792486f24c7c7a6a41",
+      "mode": "0o644"
+    },
+    {
+      "path": "usr/lib/chromium/v8_context_snapshot.bin",
+      "bytes": 753352,
+      "sha256": "847593bd497f2b6faa4c11b34e0db30a7368ad44426b29ba6d8b512c34d6c02d",
+      "layer": "blobs/sha256/ed78c502c5ffd0ad6038bdb6b6aa5bdf962e0dbea7badf792486f24c7c7a6a41",
+      "mode": "0o644"
+    },
+    {
+      "path": "usr/lib/chromium/vk_swiftshader_icd.json",
+      "bytes": 107,
+      "sha256": "c9eef28b6b984fec220ef0abfecc40b502d46946706e47bfe97707027cb818bd",
+      "layer": "blobs/sha256/ed78c502c5ffd0ad6038bdb6b6aa5bdf962e0dbea7badf792486f24c7c7a6a41",
+      "mode": "0o644"
+    },
+    {
+      "path": "usr/share/chromium/initial_bookmarks.html",
+      "bytes": 1948,
+      "sha256": "4b6cc9c394292bbb4e747a2dfd2a3ee3508d3a7af0e415bec363e7833c69003e",
+      "layer": "blobs/sha256/ed78c502c5ffd0ad6038bdb6b6aa5bdf962e0dbea7badf792486f24c7c7a6a41",
+      "mode": "0o644"
+    }
+  ]
+}

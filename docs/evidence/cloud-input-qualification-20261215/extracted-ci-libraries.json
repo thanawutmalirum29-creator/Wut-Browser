@@ -1,0 +1,45 @@
+{
+  "artifact": 16817803270,
+  "artifactSha256": "4e504c3d46c4206213aa115e0f3ab6cd4d88d60c5966a12a926154d7878f56d9",
+  "files": [
+    {
+      "path": "usr/lib/x86_64-linux-gnu/libFLAC.so.12",
+      "link": "libFLAC.so.12.0.0",
+      "bytes": 0,
+      "layer": "blobs/sha256/ed78c502c5ffd0ad6038bdb6b6aa5bdf962e0dbea7badf792486f24c7c7a6a41"
+    },
+    {
+      "path": "usr/lib/x86_64-linux-gnu/libFLAC.so.12.0.0",
+      "bytes": 407488,
+      "sha256": "356a0a7f8f9d593ea6302c65c2dbcbab4367129ff22c7fe1ecea651fcbabd352",
+      "layer": "blobs/sha256/ed78c502c5ffd0ad6038bdb6b6aa5bdf962e0dbea7badf792486f24c7c7a6a41",
+      "mode": "0o644"
+    },
+    {
+      "path": "usr/lib/x86_64-linux-gnu/libdav1d.so.6",
+      "link": "libdav1d.so.6.6.0",
+      "bytes": 0,
+      "layer": "blobs/sha256/ed78c502c5ffd0ad6038bdb6b6aa5bdf962e0dbea7badf792486f24c7c7a6a41"
+    },
+    {
+      "path": "usr/lib/x86_64-linux-gnu/libdav1d.so.6.6.0",
+      "bytes": 1630208,
+      "sha256": "5c14fcb11d700445ad113c8dccee7094c35821b9a23fd768f8280f74e1f9568c",
+      "layer": "blobs/sha256/ed78c502c5ffd0ad6038bdb6b6aa5bdf962e0dbea7badf792486f24c7c7a6a41",
+      "mode": "0o644"
+    },
+    {
+      "path": "usr/lib/x86_64-linux-gnu/libopenh264.so.2.3.1",
+      "bytes": 1128456,
+      "sha256": "65f40fcbb53da72fd99493e6410f1242e81421435551993a098c2c552e6c9317",
+      "layer": "blobs/sha256/ed78c502c5ffd0ad6038bdb6b6aa5bdf962e0dbea7badf792486f24c7c7a6a41",
+      "mode": "0o644"
+    },
+    {
+      "path": "usr/lib/x86_64-linux-gnu/libopenh264.so.7",
+      "link": "libopenh264.so.2.3.1",
+      "bytes": 0,
+      "layer": "blobs/sha256/ed78c502c5ffd0ad6038bdb6b6aa5bdf962e0dbea7badf792486f24c7c7a6a41"
+    }
+  ]
+}
