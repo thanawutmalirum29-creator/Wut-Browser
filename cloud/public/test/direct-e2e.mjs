@@ -226,7 +226,7 @@ try {
     await page.fill('#address', fixture)
     await page.click('#address-form button[type=submit]')
     await page.waitForFunction(n => [...document.querySelectorAll('.pane iframe')].filter(f =>
-      f.contentWindow.wutTab?.info().status === 'Online' && f.contentDocument.querySelector('img').naturalHeight === 360
+      f.contentWindow.wutTab?.info().status === 'Online' && f.contentDocument.querySelector('#snapshot').height === 360
     ).length === n, count)
     assert.equal(pages.length, count)
     return page.frames().filter(f => f.url().startsWith(playerOrigin + '/network/'))[count - 1]
@@ -236,22 +236,22 @@ try {
   async function checkFit(frame, remote) {
     await wait(async () => {
       const [w,h,iw,ih] = await frame.evaluate(() => {
-        const stage = document.querySelector('main'), img = document.querySelector('img')
-        return [stage.clientWidth, stage.clientHeight, img.naturalWidth, img.naturalHeight]
+        const stage = document.querySelector('main'), img = document.querySelector('#snapshot')
+        return [stage.clientWidth, stage.clientHeight, img.width, img.height]
       })
       const view = remote.viewportSize()
       return w === view.width && h === view.height && ih && Math.abs(iw - ih * w / h) <= 1
     }, 'remote CSS viewport and received aspect follow pane')
     console.error(JSON.stringify({ pane: remote.viewportSize(), image: await frame.evaluate(() =>
-      [document.querySelector('img').naturalWidth, document.querySelector('img').naturalHeight]) }))
+      [document.querySelector('#snapshot').width, document.querySelector('#snapshot').height]) }))
   }
   await checkFit(first, game)
   const original = await game.evaluate(() => { localStorage.marker = 'one'; return window.instance })
   await wait(() => duplicates > 0, 'unchanged Direct frame suppressed')
-  const before = await first.locator('img').getAttribute('src')
-  await first.locator('img').click()
+  const before = await first.locator('#snapshot').getAttribute('data-frame')
+  await first.locator('main').click()
   await wait(() => game.evaluate(() => window.taps === 1), 'game pointer delivered once')
-  await wait(async () => await first.locator('img').getAttribute('src') !== before, 'changed game frame')
+  await wait(async () => await first.locator('#snapshot').getAttribute('data-frame') !== before, 'changed game frame')
   // Real Chromium touch input over the HTTPS receiver. Down must arrive
   // before release. A long press must produce exactly one up and one click.
   for (const [width, height] of [[820,1180], [1180,820], [1280,850]]) {
@@ -259,7 +259,7 @@ try {
     await checkFit(first, game)
     assert.equal(await game.evaluate(() => window.instance), original)
     if (width !== 820) continue
-    const rect = await first.locator('img').boundingBox()
+    const rect = await first.locator('#snapshot').boundingBox()
     const client = await page.context().newCDPSession(page)
     const point = { x: rect.x + rect.width * .72, y: rect.y + rect.height * .63 }
     await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
@@ -270,7 +270,9 @@ try {
     assert.equal(events[2][0], 'pointerdown')
     assert.ok(Math.abs(events[2][1] - .72 * game.viewportSize().width) < 3)
     assert.ok(Math.abs(events[2][2] - .63 * game.viewportSize().height) < 3)
-    assert.ok(await first.locator('img').evaluate(img => ['contextmenu','dragstart','selectstart'].every(type =>
+    assert.equal(await first.locator('main img').count(), 0)
+    assert.ok(await first.evaluate(() => document.elementFromPoint(innerWidth / 2, innerHeight / 2) === document.querySelector('main')))
+    assert.ok(await first.locator('main').evaluate(img => ['contextmenu','dragstart','selectstart'].every(type =>
       !img.dispatchEvent(new Event(type, { bubbles: true, cancelable: true })))))
     await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
     await wait(() => game.evaluate(() => presses.length === 4 && taps === 2), 'single release')
@@ -286,8 +288,8 @@ try {
     scrollTo(0, innerHeight)
   })
   await first.waitForFunction(() => {
-    const img = document.querySelector('img')
-    if (!img.complete || !img.naturalWidth) return false
+    const img = document.querySelector('#snapshot')
+    if (!img.width) return false
     const ctx = document.createElement('canvas').getContext('2d')
     ctx.drawImage(img, 0, 0, 100, 100)
     return [[5,5],[95,5],[50,50],[5,95],[95,95]].every(([x,y]) => {
@@ -325,7 +327,7 @@ try {
   // Prove adaptive capture on the retained session, then request a stable
   // 360p first pane for the original simultaneous two-image assertion.
   assert.equal(await first.inputValue('#mode'), 'auto')
-  await first.waitForFunction(() => document.querySelector('img').naturalHeight === 240)
+  await first.waitForFunction(() => document.querySelector('#snapshot').height === 240)
   await checkFit(first, game)
   await first.click('#signal')
   for (const [kbps, height] of [[64,144], [128,240], [512,360]]) {
@@ -333,7 +335,7 @@ try {
     pacedBytes = pacedFrames = 0
     const at = performance.now()
     await first.selectOption('#mode', 'kb' + kbps)
-    await first.waitForFunction(h => document.querySelector('img').naturalHeight === h, height)
+    await first.waitForFunction(h => document.querySelector('#snapshot').height === h, height)
     assert.ok(pacedBytes > 0 && pacedFrames > 0)
     assert.equal(await game.evaluate(() => window.instance), original)
     await checkFit(first, game)
@@ -343,7 +345,7 @@ try {
   shape = 0
   await first.selectOption('#mode', 'balanced')
   await first.click('#signal')
-  await first.waitForFunction(() => document.querySelector('img').naturalHeight === 360)
+  await first.waitForFunction(() => document.querySelector('#snapshot').height === 360)
   await first.click('#signal')
   for (const rate of ['s2','s5','s10','1']) {
     await first.selectOption('#rate', rate)
@@ -351,10 +353,15 @@ try {
     assert.equal(await first.inputValue('#rate'), rate)
   }
   const view = game.viewportSize()
-  for (const height of [480,720,360]) {
+  const bounds = await first.locator('#snapshot').boundingBox()
+  const inputBox = await game.locator('input').boundingBox()
+  for (const height of [144,480,720,1080,360]) {
     await first.selectOption('#height', String(height))
-    await first.waitForFunction(h => document.querySelector('img').naturalHeight === h, height)
+    await first.waitForFunction(h => document.querySelector('#snapshot').height === h, height)
     assert.deepEqual(game.viewportSize(), view)
+    assert.deepEqual(await first.locator('#snapshot').boundingBox(), bounds)
+    assert.deepEqual(await game.locator('input').boundingBox(), inputBox)
+    console.error(JSON.stringify({ scope: 'snapshot resolution', height, viewport: view }))
   }
   await first.click('#signal')
   const second = await open(id, 2)

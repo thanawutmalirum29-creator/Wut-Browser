@@ -8,7 +8,7 @@
   const th = document.documentElement.lang === 'th'
   const tr = (en, thai) => th ? thai : en
   const id = params.get('id'), requested = params.get('host')
-  const image = $('img'), video = $('video'), stage = $('main')
+  const image = $('#snapshot'), video = $('video'), stage = $('main')
   const validHost = s => typeof s === 'string' && /^[a-f0-9]{64}$/.test(s)
   const gateway = value => {
     try {
@@ -26,7 +26,7 @@
     return ''
   }
   let url = https(params.get('url')), title = '', state = 'Offline'
-  let host, alternate, endpoints = [], session, seq = 0, known, objectURL, latency
+  let host, alternate, endpoints = [], session, seq = 0, known, latency
   let polling = false, connected = false, closed = false, timer, failures = 0, streaming, queue = Promise.resolve()
   let intersecting = true, shown = true, applying = false, joining = false, lastPublished
   const visible = () => shown && intersecting && !document.hidden
@@ -57,6 +57,7 @@
     try {
       const result = await rpc('quality', { view, height: session.height, fps: session.fps })
       autoFit = result.autoFit === true
+      if (autoFit) session.hostHeight = session.height
       fitted = autoFit ? view : undefined
       known = undefined
       invalidate()
@@ -77,8 +78,8 @@
   }
   function geometry() {
     const view = paneSize()
-    const w = video.hidden ? image.naturalWidth : video.videoWidth
-    const h = video.hidden ? image.naturalHeight : video.videoHeight
+    const w = video.hidden ? image.width : video.videoWidth
+    const h = video.hidden ? image.height : video.videoHeight
     const mismatch = view && w && h && Math.abs(w * view.height - h * view.width) > 2 * Math.max(view.height, view.width)
     if (autoFit && mismatch && !fitting && sameSize(fitted, view) && !sameSize(retriedSize, view)) {
       // An idempotent open can refer to a previous viewport. Retry once
@@ -89,9 +90,10 @@
     }
     if (!mismatch && view && h && sameSize(fitted, view)) retriedSize = undefined
     const legacy = autoFit === false && direct
-    const message = legacy ? tr('Host has no Auto Fit · Run wut update on the VPS', 'Host ไม่รองรับ Auto Fit · รัน wut update บน VPS')
+    const message = legacy ? tr('Legacy Host · fixed layout, up to ', 'Host รุ่นเดิม · คงขนาดหน้าเว็บ ส่งได้สูงสุด ') +
+      session.hostHeight + tr('p · Run wut update on the VPS for Auto Fit', 'p · รัน wut update บน VPS เพื่อใช้ Auto Fit')
       : mismatch ? tr('Frame ratio differs from pane', 'สัดส่วนภาพยังไม่ตรงกับจอ') : ''
-    $('#geometry').textContent = ['Web 0.3.6 · Fit 2', view && tr('Pane ', 'จอ ') + view.width + '×' + view.height,
+    $('#geometry').textContent = ['Web 0.3.6 · Fit 3', view && tr('Pane ', 'จอ ') + view.width + '×' + view.height,
       w && tr('Image ', 'ภาพ ') + w + '×' + h, message].filter(Boolean).join(' · ')
     $('#refit').hidden = !autoFit
     if (legacy || mismatch) $('#signal').textContent = (legacy ? '⚠ Host' : '↻ Fit') + ' · ' + (host?.name || 'Cloud')
@@ -180,7 +182,7 @@
     if (rtpJitter != null) metrics.push('RTP jitter ' + Math.round(rtpJitter * 1000) + ' ms')
     if (rtpLost != null) metrics.push(tr('RTP packets lost ', 'แพ็กเก็ต RTP ที่สูญหาย ') + rtpLost)
     if (latency != null) metrics.push(tr('Session RTT ', 'เวลาไปกลับ ') + latency + ' ms')
-    const height = video.hidden ? image.naturalHeight : video.videoHeight
+    const height = video.hidden ? image.height : video.videoHeight
     if (height) {
       const mode = video.hidden ? 'Snapshot' + (elapsed >= 1 ? ' · ' + (network.frames / elapsed).toFixed(2) + ' FPS' : '') : 'WebRTC' + (videoRate != null ? ' · ' + videoRate + ' FPS' : '')
       summary.push(mode + ' · ' + height + 'p')
@@ -298,7 +300,7 @@
     pc?.close()
     video.srcObject = null
     video.hidden = true
-    image.hidden = !objectURL
+    image.hidden = !image.width
   }
   async function unavailable(error) {
     if (closed) return
@@ -359,19 +361,25 @@
             try { await decoded.decode() }
             catch { throw Object.assign(Error('Invalid image'), { reason: 'decode' }) }
             if (closed || version !== epoch || !visible() || !video.hidden) return schedule(0)
-            if (objectURL) URL.revokeObjectURL(objectURL)
-            if (!objectURL || state !== 'Online') diagnostic('frame', at)
-            image.src = objectURL = next
+            // The decoder stays off-DOM. iPad browsers can offer an image
+            // action sheet for a visible blob URL even with callout disabled.
+            const first = !image.width
+            if (image.width !== decoded.naturalWidth) image.width = decoded.naturalWidth
+            if (image.height !== decoded.naturalHeight) image.height = decoded.naturalHeight
+            image.getContext('2d', { alpha: false }).drawImage(decoded, 0, 0)
+            if (first || state !== 'Online') diagnostic('frame', at)
+            network.frames++
+            image.dataset.frame = network.frames
             image.hidden = false
             known = result.hash
           } finally {
-            if (next !== objectURL) URL.revokeObjectURL(next)
+            URL.revokeObjectURL(next)
           }
         }
         // Count a corrupt frame as a failure only, and ignore stale decodes.
         network.sample({ now, elapsed: now - at, bytes: result.data?.length ?? 0, host })
       }
-      if (!metadataOnly && objectURL && state === 'Recovering') diagnostic('frame', at)
+      if (!metadataOnly && image.width && state === 'Recovering') diagnostic('frame', at)
       if (Number.isSafeInteger(result.seq)) seq = Math.max(seq, result.seq)
       if (connectedAt != null && state !== 'Online') network.reconnects++
       connectedAt ??= at
@@ -443,6 +451,9 @@
         await persist()
       }
       if (closed) return
+      // Legacy quality(height) resizes the remote page. Remember the
+      // original negotiated height across reloads and only scale captures.
+      session.hostHeight ??= session.height
       session.mode ??= 'auto'
       session.jpeg ??= 67
       $('#mode').value = session.mode
@@ -558,7 +569,6 @@
     clearTimeout(fitTimer)
     observer.disconnect()
     stopVideo()
-    if (objectURL) URL.revokeObjectURL(objectURL)
     if (desktop) void desktop.saveSession(id, null).catch(() => {})
     else try { storage().removeItem(storeKey) } catch {}
     if (session) {
@@ -609,8 +619,14 @@
     stopVideo()
     try {
       const view = autoFit ? paneSize() : undefined
-      await rpc('quality', { height, fps, view })
-      if (view) fitted = view
+      const hostHeight = autoFit ? height : session.hostHeight
+      // Snapshot-only changes already travel on capture. Do not resize
+      // an old Host, or race a pending Auto Fit by changing its viewport.
+      if (fps !== 1 || session.fps !== 1) {
+        await rpc('quality', { height: hostHeight, fps, view })
+        session.hostHeight = hostHeight
+        if (view) fitted = view
+      }
       if (closed) return
       if (fps !== 1) {
         if (!host.rtc) throw new Error("Relay unavailable")
@@ -640,7 +656,7 @@
           $('#mode').disabled = false
           session.fps = 1
           persist()
-          rpc('quality', { height, fps: 1 }).catch(() => {})
+          rpc('quality', { height: hostHeight, fps: 1 }).catch(() => {})
           schedule(0)
         }
         pc.onconnectionstatechange = () => {
@@ -658,7 +674,7 @@
       $('#notice').textContent = 'Streaming unavailable · Snapshot'
       $('#rate').value = '1'
       session.fps = session.snapshotRate = 1
-      await rpc('quality', { height: session.height, fps: 1 }).catch(() => {})
+      await rpc('quality', { height: session.hostHeight, fps: 1 }).catch(() => {})
       $('#height').value = String(session.height)
     } finally {
       applying = false
@@ -714,8 +730,6 @@
       } catch {}
     }
   }
-  image.onload = () => { network.frames++; emit() }
-  image.onerror = () => { known = undefined }
   $('#keys').onclick = () => keyboard()
   // Capture on the stable stage, not the image/video that can be replaced
   // mid-press. Never synthesize a second click or tap on pointerup.
@@ -729,7 +743,7 @@
   }
   function position(event, media, down = false) {
     const rect = media.getBoundingClientRect()
-    const ratio = (media.naturalWidth || media.videoWidth) / (media.naturalHeight || media.videoHeight)
+    const ratio = media === image ? image.width / image.height : video.videoWidth / video.videoHeight
     const w = Math.min(rect.width, rect.height * ratio), h = w / ratio
     if (!w || !h) return
     const x = (event.clientX - rect.left - (rect.width - w) / 2) / w

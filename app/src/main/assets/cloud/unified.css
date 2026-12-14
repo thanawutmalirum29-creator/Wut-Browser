@@ -3,7 +3,7 @@
 .wut-floating nav, .wut-floating aside { display:none }
 body { margin:0; overflow:hidden }
 main { height:100dvh; display:grid; place-items:center; outline:none }
-video,img { display:block; object-fit:contain; width:100%; height:100%; min-width:0; min-height:0; touch-action:none; user-select:none }
+main > video, #snapshot { pointer-events:none; display:block; object-fit:contain; width:100%; height:100%; min-width:0; min-height:0; touch-action:none; user-select:none }
 button,select { font:inherit; border:1px solid #ffffff2a; background:#202339ed; color:inherit; padding:6px 10px; border-radius:9px; cursor:pointer }
 button:hover,button:focus-visible { background:#464574 }
 nav,aside { position:fixed; right:6px; top:6px }
@@ -30,7 +30,7 @@ output { display:block; font-variant-numeric:tabular-nums }
 /* Scope gesture suppression to the remote surface. The Wut keyboard,
    clipboard editor and other form fields retain native editing. */
 main { grid-template: minmax(0, 1fr) / minmax(0, 1fr); overflow:hidden; overscroll-behavior:none }
-main, main > img, main > video {
+main, #snapshot, main > video {
   touch-action:none;
   -webkit-touch-callout:none;
   -webkit-user-select:none;

@@ -76,7 +76,7 @@ try {
     const count = target === 'auto' ? 1 : 2
     await page.waitForFunction(n => [...document.querySelectorAll('.pane iframe')]
       .filter(frame => frame.contentWindow.wutTab?.info().status === 'Online' &&
-        frame.contentDocument.querySelector('img').naturalHeight === 360).length === n, count)
+        frame.contentDocument.querySelector('#snapshot').height === 360).length === n, count)
     assert.equal(tabs.size, count)
   }
   const [first, second] = [...tabs.values()]
@@ -104,7 +104,7 @@ try {
   await gateways[0].shutdown()
   await frames[0].click('#signal')
   await frames[0].selectOption('#height','480')
-  await frames[0].waitForFunction(() => document.querySelector('img').naturalHeight === 480)
+  await frames[0].waitForFunction(() => document.querySelector('#snapshot').height === 480)
   assert.equal(await second.evaluate(() => window.instance), instance)
   assert.equal(tabs.size, 2)
   const identities = await page.evaluate(async () => {
