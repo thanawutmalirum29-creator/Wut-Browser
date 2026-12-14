@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "status": "approved-source-and-compile",
+  "reviewer": "web_streaming",
+  "base": "e8f1865254747eedafc91aae21e75458a8c97391",
+  "branch": "work/fullscreen-observer-20261215",
+  "file": "app/src/androidTest/java/dev/wut/browser/fixtures/SystemFullscreenNotice.kt",
+  "sourceBeforeSha256": "38a1b84512e999cbb766596cd81bcac8139ea96c461db636377256bf123d0538",
+  "sourceAfterSha256": "d79a53e07bbe7bb49f343d97a0c05cebef75d49a8dc3e34cb23b8d1aafc8d8ae",
+  "diffSha256": "64808b47fd256ad92cba9a1762bd934c38c1596abcaa4f6f23ad943327710038",
+  "productionSourceChanged": false,
+  "reviewedChecks": {
+    "freshness": "The exact secure-setting read follows the completed notice observation in the same attempt.",
+    "oneTap": "Initial unconfirmed-to-confirmed success still requires exactly one recorded physical acknowledgement; already-confirmed requires none. No input occurs inside observation retry.",
+    "unknownValue": "Only empty, null and exact confirmed values are recognized; only exact confirmed plus absent notice succeeds.",
+    "stillVisible": "A visible notice cannot pass merely because the setting is confirmed.",
+    "identity": "Exact allowlisted OS package, resource tuple, title, explanation, button class/text/visibility/enabled/clickable and refreshed same-package checks remain unchanged.",
+    "bounds": "15s start-attempt deadline,100ms poll,1000ms UI idle,5s stale retry and five-observation failure limit unchanged.",
+    "journal": "Failure record includes raw reads, completed observation, stage, partial capture files and delivery timestamps/result. It is status failed, never substituted for a passed return.",
+    "error": "Throwable catches AssertionError; diagnostic failures are suppressed on the original throwable, which is rethrown.",
+    "staleJournal": "Prior same-phase failure JSON must be removed before a new invocation.",
+    "collection": "Both unchanged device-tests.sh and api35-regression-tests.sh tar the complete system-fullscreen-notices directory.",
+    "validator": "Unchanged gaming_evidence.system_notice_record requires status passed, exact confirmation, legal initial state, one/no action according to initial state, captures and bounds. No weakened validator is included."
+  },
+  "unchangedFingerprintImplementationSha256": "9056cdf86dec9dbbec44ebdceb2d6d5c519ff48bcbf5fab3f8b27fe03e7acee3",
+  "componentCategory": "native",
+  "inputGroupsChanged": {
+    "android": true,
+    "cloud": false,
+    "host": false,
+    "windows": false,
+    "linux": false,
+    "web": false,
+    "web-experiments": false
+  },
+  "inputComparisonScope": "Exact tracked e8f entries with only the reviewed helper blob substituted; same synthetic environment on each side. This is input-closure review, not CI reuse authorization.",
+  "causalEvidence": {
+    "path": "canonical-fullscreen-independent-review.json",
+    "sha256": "947d1667420a397a635bd162eb1e2fd98b2d740acac81470b461b453df36bf7d"
+  },
+  "validationLimitations": [
+    "No local emulator or fresh device pass is claimed by source review.",
+    "Fresh Android test APK/CI evidence is required for this helper source.",
+    "The separate overall1200s suite cutoff remains unresolved and is not attributed to this ordering correction."
+  ],
+  "compile": {
+    "target": ":app:compileDebugAndroidTestKotlin",
+    "offline": true,
+    "sourceUnchanged": true,
+    "duration": "57s",
+    "tasks": "33 executed",
+    "logPath": "evidence/fullscreen-observer/compile.log",
+    "logSha256": "574bb043b1abe4a34a8c72d14dd04afea92fd03875aee78792461ecc50313d88",
+    "authorReceiptSha256": "19772bed8f63f3a4e0a9fb2b4215fd27c9dd2bbdf84797f8c1586bc912ddbb00",
+    "compiledClasses": {
+      "app/build/tmp/kotlin-classes/debugAndroidTest/dev/wut/browser/fixtures/SystemFullscreenNotice.class": {
+        "bytes": 21098,
+        "sha256": "441d94b3ab1628f01059ed2382e722c1c3fb297ce393dd26b5f147b3643c3537"
+      },
+      "app/build/tmp/kotlin-classes/debugAndroidTest/dev/wut/browser/fixtures/SystemFullscreenNotice$Notice.class": {
+        "bytes": 6104,
+        "sha256": "678b115df5446c1baccc1ba0a99bfd29ea714e8235d85ca1099487ed2e0d73a6"
+      }
+    },
+    "newDiagnosticMarkersPresentInCompiledObject": true
+  },
+  "approvalScope": "Approved for isolated integration and fresh exact-source Android CI. This does not qualify the new helper on a device, repair the original failed receipt, or resolve the independent1200s suite cutoff."
+}

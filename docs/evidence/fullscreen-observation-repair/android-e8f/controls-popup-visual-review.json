@@ -1,0 +1,151 @@
+{
+  "run": 49374819338,
+  "attempt": 1,
+  "testedSource": "abfa0ea4c3b632026102905c2cb7ca8a68dcfc30",
+  "candidateHead": "e8f1865254747eedafc91aae21e75458a8c97391",
+  "reviewer": "android_recovery",
+  "imagesActuallyViewed": 19,
+  "observations": {
+    "fullscreen": "All three choices and Cancel are readable in the centered selector. Remember switch is visibly off/on in its two captures. The with-tabs mode retains the top tab strip; plain mode shows the W control; floating mode shows its numbered control over the live fixture. Adaptive captures display the same fixture instance ID across all three modes.",
+    "popupControls": "The owned opener and returned captures retain their visible instance ID; the popup has a visible Back to site banner, owned loopback origin and separate tab. The external sign-in explanation clearly states the separate browser/session and network-setting scope, with Back to game/Open game actions.",
+    "resourceConsent": "The warning clearly distinguishes two tabs requested from the recommendation of one, with readable Cancel and Accept risk and open actions. After acceptance both Controls A/B tabs are visible and B is selected; no hard tab limit is inferred.",
+    "independentPopup": "The Thai popup warning has readable cancel/accept choices; the popup has its own tab with the same visible session label and a Back to site banner. Return captures show the owned opener and its original instance ID. The google-return filename denotes the controlled redirect/return test, not a real Google sign-in."
+  },
+  "captures": [
+    {
+      "path": "shadow-controls-1/evidence/gaming-controls/fullscreen_choice-picker-cancel.png",
+      "artifactId": 16800449931,
+      "pngSha256": "443bd320dd38ed7ccfaf10ef2c596caf0be2e304c8ab5d6ac8e9c0801f92bca1",
+      "xmlSha256": "8de82d8f29e76c2100a7cef5caddb05b772f213991e053e54db9d6cd039e301a",
+      "actuallyViewed": true
+    },
+    {
+      "path": "shadow-controls-1/evidence/gaming-controls/fullscreen_choice-picker-remember.png",
+      "artifactId": 16800449931,
+      "pngSha256": "5f1c61e4cb9b5977041a58169043a75ea63fc5e032c5cf70a7834c23fdd1db65",
+      "xmlSha256": "bdc2b2ff43fddfb496a07760bf2173b3e467d01b1d4726f84d49f6c5882fae2c",
+      "actuallyViewed": true
+    },
+    {
+      "path": "shadow-controls-1/evidence/gaming-controls/fullscreen_choice-remembered-after-recreate.png",
+      "artifactId": 16800449931,
+      "pngSha256": "3cda9f43613cb7de51f7251985866c9e090ba219888cc3f038616cf513995320",
+      "xmlSha256": "2b56ac0e2aa0a137af8150bbe488fbdc7099a5a968d6eeddf0722fa8f1f6dfad",
+      "actuallyViewed": true
+    },
+    {
+      "path": "shadow-controls-1/evidence/gaming-controls/fullscreen_choice-unremembered-tabs.png",
+      "artifactId": 16800449931,
+      "pngSha256": "446a7e394e87a7055e9ee9684b095d62f222f32c96190120f39161cd0be0534b",
+      "xmlSha256": "a5aa3ce81275faa66cd175bae38c781d39d1c031c6458df1334eec5f42f0fa81",
+      "actuallyViewed": true
+    },
+    {
+      "path": "shadow-controls-1/evidence/gaming-controls/popup_return-external-explanation.png",
+      "artifactId": 16800449931,
+      "pngSha256": "0584dfb8a7e5a43b55bff6cdb482f4d9849ef0c669bb92cdc10810354e392d11",
+      "xmlSha256": "ae4b36d778665ac17018848f5266129c1afd3e5ae10a3d57c2b88060e3b2422f",
+      "actuallyViewed": true
+    },
+    {
+      "path": "shadow-controls-1/evidence/gaming-controls/popup_return-popup-before-gesture.png",
+      "artifactId": 16800449931,
+      "pngSha256": "8a1f0e5d4d0997feb29d67b318f8d108f0a8abfb6ac01cf1e94c0ed10f805de0",
+      "xmlSha256": "bc0f0a7a9a4c644cc668a0264cab77ea19fa6e20253fab95156c98237e1369cc",
+      "actuallyViewed": true
+    },
+    {
+      "path": "shadow-controls-1/evidence/gaming-controls/popup_return-popup-return-banner.png",
+      "artifactId": 16800449931,
+      "pngSha256": "3cf90ac071d83be2a92afba596746bc1f42253095728e4e2b999514bd78eaf8e",
+      "xmlSha256": "ad4df322b8746135b7a83e1d519002abc536f08e235dafd11493e0a7d5f41e32",
+      "actuallyViewed": true
+    },
+    {
+      "path": "shadow-controls-1/evidence/gaming-controls/popup_return-popup-returned.png",
+      "artifactId": 16800449931,
+      "pngSha256": "8a1f0e5d4d0997feb29d67b318f8d108f0a8abfb6ac01cf1e94c0ed10f805de0",
+      "xmlSha256": "175f8b38424f670f016c2705fe1b0283ce7b8d2e1dcda01df9abdb807cc7c6c6",
+      "actuallyViewed": true
+    },
+    {
+      "path": "shadow-controls-1/evidence/gaming-controls/resource_warning-warning-accept.png",
+      "artifactId": 16800449931,
+      "pngSha256": "789d81596133bedf23a070139e13d59197530d3f159e4bee968c7ee631bb3503",
+      "xmlSha256": "c801b090ab5cd1ccf138a9f11b0a11d0f88abb1c2af895e28bf0be9940326c17",
+      "actuallyViewed": true
+    },
+    {
+      "path": "shadow-controls-1/evidence/gaming-controls/resource_warning-warning-accepted.png",
+      "artifactId": 16800449931,
+      "pngSha256": "e0a3481167d9f9ca0ba32f20bb267587b4002f9a6e022a2264a1edb912f2709c",
+      "xmlSha256": "f81e95a7b57bd99378a2ec61d170d7c3a122205833cceac0e2b8352f528f8829",
+      "actuallyViewed": true
+    },
+    {
+      "path": "shadow-controls-1/evidence/gaming-controls/resource_warning-warning-cancel.png",
+      "artifactId": 16800449931,
+      "pngSha256": "ea4545e58f317e92d6c9221272bbffbd552ad410c6c385c220334c6ec078c997",
+      "xmlSha256": "ae861c511c7503526cc89c8e5cd0471e4961c2f2d6f44a780293c0aaa6ebdd3b",
+      "actuallyViewed": true
+    },
+    {
+      "path": "shadow-controls-1/evidence/adaptive-fullscreen/floating.png",
+      "artifactId": 16800449931,
+      "pngSha256": "f3a95318d48a0305290e9bcc40e10fe6e05c30da8e3cbcd9a23ac032b0ad1da8",
+      "xmlSha256": "94233ea40355a0cacdc9b43e89bf6decbb117fbface78b65f1b6a9a3e7cbbf18",
+      "actuallyViewed": true
+    },
+    {
+      "path": "shadow-controls-1/evidence/adaptive-fullscreen/plain.png",
+      "artifactId": 16800449931,
+      "pngSha256": "0f8d70de051ff4baf9aa7e72b0608510c25dc1168fdb91503a12f1499df6b9eb",
+      "xmlSha256": "403c0e8608315fdef1fb13e2284636c4445537cf9b51845c85a55bafebbdcc2e",
+      "actuallyViewed": true
+    },
+    {
+      "path": "shadow-controls-1/evidence/adaptive-fullscreen/with-tabs.png",
+      "artifactId": 16800449931,
+      "pngSha256": "e6b61acab275685d33846cf8eaaba7a9119f18a46b872ea864fbad43e51f78f2",
+      "xmlSha256": "d12786d323c9b862e6d3d94254ddd62cff80ae219d2f1e0f428f900409a7d458",
+      "actuallyViewed": true
+    },
+    {
+      "path": "shadow-isolation-1/evidence/independent-popup/back.png",
+      "artifactId": 16802840193,
+      "pngSha256": "c8b4b6e6e499d0fae0a467f7109581723dafbde4a6a1bfeeaa12a212e2458c5c",
+      "xmlSha256": "35b843155e9447a90c11ac5d3e1d3bdf6fff3478554d390290a43dd0c2c87036",
+      "actuallyViewed": true
+    },
+    {
+      "path": "shadow-isolation-1/evidence/independent-popup/before.png",
+      "artifactId": 16802840193,
+      "pngSha256": "4709089358ebe76bfbefe8c2f4e2560c0b8773118e7949f5e36179b0ed9e5c59",
+      "xmlSha256": "399bcd449da194842013a41545f7f366863c8363bc7eaf9dda31698a4b5bc199",
+      "actuallyViewed": true
+    },
+    {
+      "path": "shadow-isolation-1/evidence/independent-popup/google-return.png",
+      "artifactId": 16802840193,
+      "pngSha256": "1cf8de6e44e73df814a7126b4bf1849331bb185a8bbb3692b003a9d496ef2a83",
+      "xmlSha256": "3be4ac9f05e1199fbe5a18f7eac810ebf3a45b9a301bb3f62223e7c9290970df",
+      "actuallyViewed": true
+    },
+    {
+      "path": "shadow-isolation-1/evidence/independent-popup/open.png",
+      "artifactId": 16802840193,
+      "pngSha256": "67ad6eef395f87e636a3fd830adf9c7975b3aafe508acc7b346a523c57833205",
+      "xmlSha256": "dfe0b1ecc2949afb0b5fe7336a470f01b8769c5fe3f6fa587300f63d76cb52be",
+      "actuallyViewed": true
+    },
+    {
+      "path": "shadow-isolation-1/evidence/independent-popup/warning.png",
+      "artifactId": 16802840193,
+      "pngSha256": "4fcc8280be4545953b053f8d2a60b05f65daa4353148620b4a48496211c15f53",
+      "xmlSha256": "eb9f3996186f61e60e7868f5e032f2181d9d789044301954a77412574d2444bf",
+      "actuallyViewed": true
+    }
+  ],
+  "scope": "Read-only visual review of original primary shard artifacts, complementing already-passed unchanged gaming/adaptive/profile validators. Controlled fixtures only; not real-game, external-browser or Google sign-in qualification.",
+  "reviewedAtUTC": "2026-12-14T19:56:50.551075+00:00"
+}

@@ -1,5 +1,38 @@
 # Wut Browser · สถานะการรับช่วงงานอัตโนมัติ
 
+## แก้ fixture อ่านสถานะ fullscreen เก่า · 15 December 2026 03:17 Asia/Bangkok
+
+**ยังไม่ Merge หรือ Release** Canonical Android ของ e8f ล้มจริง ต้องให้ candidate ที่แก้แล้วผ่าน required CI ใหม่ทั้งหมด จัดเตรียมบน `work/fullscreen-observation-integration-20261215` จาก durable checkpoint `e0edf4b` รวม author `9023b8c5e03c0226b69aa240e103de9bcc78babb` เป็น local `096d6d4` ก่อนส่ง reviewed exact tree เข้า PR #31 ไม่มีการแก้ source แอปหรือผ่อน gate
+
+### ความล้มเหลวที่รักษาไว้และแพตช์จริง
+
+- Run49374819338/job151960506092 canonical ล้ม `SystemFullscreenNotice.awaitAcknowledged` ใน Adaptive fullscreen test และถูก wrapper1200วินาทีตัดขณะยังไม่ครบชุด Original artifact16803936464/14,940,546bytes/SHA25691f4715b…73bb4 ผ่านการตรวจ1,150members/source/APK/signature/imageจริง ตัว parser เดิมรายงาน29completed=28pass+1fail,1incomplete และ runnerCompleted=false ห้ามนำlogcatหลังtimeoutมานับเติมให้ผ่าน
+- Raw device log แสดง tapปุ่มGotitจริง19:47:03.366, OSแจ้งconfirmationเปลี่ยน19:47:05.505 ระหว่างaccessibilityobservationที่ยาวถึง19:47:16.151 โค้ดเดิมอ่านsettingก่อนobserveและนำค่าเดิมไปตัดสิน; GamingControlsภายหลังสี่phaseอ่านconfirmedเดิมโดยไม่แตะซ้ำ ค่าreadbackของiterationที่ล้มไม่ได้ถูกเขียนออกมา จึงระบุstale-readcauseเป็นข้อสรุปจากหลักฐาน ไม่อ้างว่ามีค่าที่ไม่ได้เก็บ
+- Authorเปลี่ยนเฉพาะ `app/src/androidTest/java/dev/wut/browser/fixtures/SystemFullscreenNotice.kt` ให้อ่านexactconfirmationหลังobserveและเก็บfailurejournalจริง คง15s start-attempt budget,5s stale-observer window,100ms poll,1s UIidle,one physicaltapและexactconfirmed+noticeabsentทั้งหมด ไม่เขียนsecure setting ไม่เพิ่มtimeout ไม่เปลี่ยนvalidator/collector
+- Compile instrumentationผ่าน57s/33tasks ผู้ตรวจอิสระยืนยันactualcompiledclassesกับsourceSHA `d79a53e07bbe7bb49f343d97a0c05cebef75d49a8dc3e34cb23b8d1aafc8d8ae` และRootตรวจdiff/unchangedgate/ไฟล์ที่รวมตรงกัน นี่ยังไม่ใช่ผลทดสอบdeviceของแพตช์ใหม่
+- แยกตรวจwhole-suite slowdown:118 app/core filesและ10harness/buildfilesตรงold8620, emulator/provider/fingerprintตรง;27matchedpassingmethodsใช้1077.894sเทียบ783.750sเดิม=1.3753เท่า ยังไม่พิสูจน์สาเหตุinfraเดียวและไม่บอกว่าการแก้helperแก้1200s cutoffแล้ว
+
+ดู [original failure / chronology / review / compile / ขอบเขตที่ยังค้าง](docs/evidence/fullscreen-observation-repair/README.md) และhashmanifest ไฟล์เก่าและสถานะล้มเหลวยังอยู่ครบในoriginalZIPs
+
+### งานที่เสร็จเพิ่มบน e8f และงานที่กำลังรอ
+
+- API35original38methods=36pass+2allowedunsupportedskips,Rootตรวจ859membersและsource/sharedinputs/providerซ้ำแล้ว พร้อมvisualreviewไทย/อังกฤษ ไม่เอาผลe8fมารับรองnewhelperอัตโนมัติ
+- e8f30minผ่าน8streams/61points/1,800,255ms ผู้ตรวจและRootตรวจoriginalZIP/all37hashes/ทุกcheckpointตรงกัน e8f60minยังทำงาน ไม่cancelหรือretryรอบเดิม
+- Old862060minจบ3,600,265ms/121points/all7Cloudworkloadsผ่านแล้ว ถือเป็นhistoricalคนละsource ไม่ทิ้งงานเดิมหรือใช้แทนheadใหม่
+- Source auditไม่พบreleaseblockerเพิ่มในDesktop/Host/Web: productionbaseline0.2.0/code11, candidate0.2.1/code12; full30/60ตามPreviewtitleยังบังคับรันใหม่และmodeincrementalไม่ผ่านexact-mainreuse ต้องยอมให้pipelineทดสอบใหม่ตามจริง ไม่เปลี่ยนpredicate/titleเพื่อเลี่ยง
+- งานP2ข้อความหน้าHostเสร็จและPushแยกแล้ว `work/host-dashboard-wording-20261215` → `f26adafcea8c842738274f993772262f38876ac7` (localc65e9bb/tree1b7a8ef4): แสดงqualitysetting,ภาพล่าสุดที่ได้รับและrefreshinterval0.5/1/5วินาที คงทุกtiming/protocolและผ่านcompile ยังไม่รวมในfixturecandidateนี้
+
+### สถานะทีมและขั้นต่อไป
+
+| Agent จริง | งานปัจจุบัน |
+| --- | --- |
+| Root | รวมapprovedfixture+หลักฐานและPushcandidateใหม่ด้วยleaseจากe8f; ตรวจactualsource/run/plannerทุกตัวก่อนรายงานผล; mainยังไม่ขยับ |
+| android_recovery | Author fixture; เก็บcanonicalfailure+comparisonครบ รับfreshAndroidCIและวิเคราะห์หาก1200sหรือdevicecaseยังล้ม |
+| web_streaming | Independentfixture/compile reviewผ่าน; ดูWeb/Runtime actualdecisionใหม่ และเก็บwordingbranchที่reviewedแยก |
+| host_security_qa | เก็บe8f60minต่อและตรวจnewhead30/60/Desktop/Hostกับactualplannerreceipt ไม่อนุมานreuseจากhashอย่างเดียว |
+
+ยังมีRoot+3subagentsจริงตามเพดาน4ตัว เมื่อexactcandidateผ่านครบจึงpreflightmain/PR/tag/release/inflightใหม่ ใช้normalmergeพร้อม `[publish-preview-v0.2.1]` แล้วคงactualmain/CIattemptsจนsignedupgrade/publicdownloadsผ่าน สร้าง `v0.2.1-preview` แบบprerelease ไม่เปลี่ยนLatest/ProductionWebpin PhysicalAndroid/iPad/carrier/reboot/gameplayและStable120minยังไม่ผ่าน ไม่มีบริการเสียเงินหรือPublicRelayใหม่
+
 ## ตรวจ Windows และ Web ชุดใหม่ผ่าน · 15 December 2026 02:57 Asia/Bangkok
 
 รับช่วงและพัฒนาต่อภายใต้ Master Task เดิม บันทึกบน `work/qualification-handoff-e8f1865` แยกจาก candidate ที่กำลังวัดต่อเนื่อง **ยังไม่ Merge หรือ Release** PR #31 head `e8f1865254747eedafc91aae21e75458a8c97391`, tested merge `abfa0ea4c3b632026102905c2cb7ca8a68dcfc30`, full tree `0bd2d5b1fe9e7e67634b1d74b088df4d8a5cc8c6`; main ยัง `f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e` ตาม snapshot ก่อนหน้า ต้องอ่านใหม่ก่อน merge

@@ -1,0 +1,65 @@
+{
+  "status": "independently_verified_original_cloud_preview_inventory",
+  "run": 49366700829,
+  "head": "8620e2b2ab386df03d783b14994a0452175f39b3",
+  "source": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+  "tree": "8d924b5507a4cb36861de7840aad7fd6e129c813",
+  "channel": "preview",
+  "sourceFiles": 37,
+  "unchangedCanonicalValidator": true,
+  "workloads": [
+    {
+      "streams": 8,
+      "minutes": 30,
+      "durationMs": 1800263,
+      "browser": "158.0.8127.88",
+      "reportSha256": "074beb17949cf1e3e1f02e7170d6f950b19596bdbe8a9217b7a4a4d0cae307f3"
+    },
+    {
+      "streams": 8,
+      "minutes": 60,
+      "durationMs": 3600265,
+      "browser": "158.0.8127.88",
+      "reportSha256": "71ae077288040199c612273a5b8b6fdb523ed3f53b55db962906c1d6b18c2b98"
+    },
+    {
+      "streams": 1,
+      "minutes": 0,
+      "durationMs": 5254,
+      "browser": "158.0.8127.88",
+      "reportSha256": "01c8fd8ba01f0f2d5c7c6d00e5298bd3e68b41fccc5073902c0c0ba0efcc0280"
+    },
+    {
+      "streams": 2,
+      "minutes": 0,
+      "durationMs": 5253,
+      "browser": "158.0.8127.88",
+      "reportSha256": "0eb3da260290ccd56e7b56dbf70028f0e739d33e01803fa397ef8303164f0ba2"
+    },
+    {
+      "streams": 4,
+      "minutes": 0,
+      "durationMs": 5259,
+      "browser": "158.0.8127.88",
+      "reportSha256": "0837d85739975a26e9b9caffbfb493c6fd56ac610661fe7015f1dcc45de54d80"
+    },
+    {
+      "streams": 6,
+      "minutes": 0,
+      "durationMs": 5261,
+      "browser": "158.0.8127.88",
+      "reportSha256": "c4cb29eaefdf10a26c978f59d8cb5496e06eb1cea5e1769a25ca68177e8cd588"
+    },
+    {
+      "streams": 8,
+      "minutes": 0,
+      "durationMs": 5290,
+      "browser": "158.0.8127.88",
+      "reportSha256": "3ef62da176f0d67a1980044495a77f274dbd355d8612384505b3563f5cba97ff"
+    }
+  ],
+  "limits": [
+    "Historical source only; this does not qualify the repaired e8f candidate.",
+    "Original Windows failure and API35 infrastructure failure remain preserved; no release eligibility follows."
+  ]
+}

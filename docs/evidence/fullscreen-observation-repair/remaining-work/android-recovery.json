@@ -1,0 +1,116 @@
+{
+  "recordType": "Read-only Android Always-On Host Master Task acceptance audit; no new product tests executed",
+  "recordedAtUTC": "2026-12-14T20:01:58.012439+00:00",
+  "head": "e8f1865254747eedafc91aae21e75458a8c97391",
+  "tree": "0bd2d5b1fe9e7e67634b1d74b088df4d8a5cc8c6",
+  "concreteNewReleaseBlockerFound": false,
+  "implementationAndPhysicalAcceptanceKeptSeparate": true,
+  "sourceFiles": {
+    "app/src/main/AndroidManifest.xml": "8c0e117a111a44f2a292ada0d51fe1c21965add55688107de3b107048680c372",
+    "app/src/main/java/dev/wut/browser/host/HostRecovery.kt": "bf18ed612233164bf76243daaead1552617618188382095d3daa5bd394eb2a36",
+    "app/src/main/java/dev/wut/browser/host/CloudHostService.kt": "22393e384002343d512731e847f91004dba7eac3b1f1cff02793e09180c2bab1",
+    "app/src/main/java/dev/wut/browser/host/HostSessions.kt": "cea97a63b005068449953624c979585e895a674d497a15c921078c689fd2a87f",
+    "app/src/main/java/dev/wut/browser/host/HostedWebView.kt": "cc7ebc14227178242fadf5a39ce47dcf7447c90ccfe072e7cdc929cd334a84a6",
+    "app/src/main/java/dev/wut/browser/host/PrivateHost.kt": "a289b5c49e16d1d0e0ebb4e16206fee0d9b95debe4fc9a84d9894f622acc5411",
+    "app/src/main/java/dev/wut/browser/data/SessionStore.kt": "b2c9de211edaf600e2459a0348a3378ab234e27eb0bbb6631c1a611731007e4c",
+    "app/src/test/java/dev/wut/browser/host/PeerWireTest.kt": "a8b804335cfa4754753ff3d955d1c9480b10627a1032d0f894562776019c2d0c",
+    "app/src/test/java/dev/wut/browser/host/PeerRecoveryTest.kt": "44f957f74415ae8eb7e1959a313f675945b35bc9e53ce45b1f642aebf648448e",
+    "app/src/test/java/dev/wut/browser/host/HostSessionsTest.kt": "35b4f9a5097fef2802a09f7ca14d39dc93623058a70a061dcb10046ae1e14d74",
+    "docs/plan/03-android-recovery.md": "37210bd19f35d119c0b6fdec80f3916e0bdae166100036044750bbd0944ba444"
+  },
+  "requirements": [
+    {
+      "requirement": "Owner-controlled background Host and opt-in boot",
+      "implementation": [
+        "CloudHostService.onStartCommand START/BOOT/null paths",
+        "HostOwner.start/stop/automatic",
+        "HostBootReceiver.onReceive",
+        "non-exported cloud_host service/receiver and specialUse declaration"
+      ],
+      "verifiedScope": "Read-only exact-source review; HostBackoff policy unit controls are in the reviewed 101-test JVM inventory. No actual service-start/boot result inferred from them.",
+      "remaining": "Device service lifecycle, opt-in/off reboot and vendor-policy behavior."
+    },
+    {
+      "requirement": "Respect notification Stop, Force Stop and revoked permission",
+      "implementation": [
+        "notification immutable STOP PendingIntent",
+        "stopByOwner invalidates activation before clearing checkpoint",
+        "HostOwner.automatic checks ApplicationExitInfo USER_REQUESTED/USER_STOPPED and notification availability",
+        "service loop rechecks activation/notification each cycle"
+      ],
+      "verifiedScope": "Code/policy review only for actual OS-stop scenarios.",
+      "remaining": "Independently exercise notification stop, Android Active apps stop, Settings Force Stop, permission revocation while disconnected and subsequent explicit foreground restart."
+    },
+    {
+      "requirement": "Network and listener recovery without new pairing",
+      "implementation": [
+        "ConnectivityManager default-network callbacks to peer.networkChanged",
+        "listener health check with HostBackoff",
+        "PrivateHost retry loop",
+        "encrypted authority/tabs checkpoint restore"
+      ],
+      "verifiedScope": "Existing peer/recovery model and owned device protocol tests cover defined contracts; no Wi-Fi/mobile handover measurement.",
+      "remaining": "Real network handover/IP changes and authorized external Host route, with old-device revocation retained."
+    },
+    {
+      "requirement": "Recover only crashed Host page and retain paired session identity",
+      "implementation": [
+        "HostedWebView.onRenderProcessGone/detach/retryRenderer",
+        "same retained profile on attach",
+        "HostSessions dormant owner/tab/profile rows and lazy visible restore"
+      ],
+      "verifiedScope": "Model-level restore and replay controls; separate owned Host device controls.",
+      "remaining": "Observed actual renderer process death with a sibling live WebView, no sibling profile/input effects."
+    },
+    {
+      "requirement": "Do not replay game input or auto-open dormant pages on boot",
+      "implementation": [
+        "HostSessions.restore validates dormant rows without create",
+        "hidden metadata frame returns before allocation",
+        "executePeer durable grants.protect reservation before side effects",
+        "control sequence persisted before dispatch; missing cached answer not replayed"
+      ],
+      "verifiedScope": "Source plus existing negative/control tests in PeerRecoveryTest/HostSessionsTest.",
+      "remaining": "Physical process loss/restart interaction and observed game/session continuity; no gameplay guarantee."
+    },
+    {
+      "requirement": "Wake-lock and thermal/battery restraint",
+      "implementation": [
+        "explicit owner.wake option defaults false",
+        "updatePower only while non-interactive, not power-save, thermal below severe, and tabs exist",
+        "bounded 30-second acquisition; release on policy change/onDestroy"
+      ],
+      "verifiedScope": "Read-only policy review; no battery/temperature benchmark inferred.",
+      "remaining": "Physical display-off, other-app foreground, battery saver, thermal and OEM background tests with timestamps and actual power-lock state."
+    },
+    {
+      "requirement": "Private recovery storage and no typed-content history",
+      "implementation": [
+        "SessionStore encrypted host-runtime.bin using separate host recovery key",
+        "activation bound checkpoint",
+        "snapshot stores tab identity/profile/URL/sequence/viewport, not input text",
+        "interrupted revoke/disconnect retained until durable checkpoint"
+      ],
+      "verifiedScope": "Source and existing checkpoint/replay regression coverage.",
+      "remaining": "Device storage failure/revocation crash-window evidence and physical post-upgrade Host continuity."
+    }
+  ],
+  "officialReferences": [
+    {
+      "url": "https://developer.android.com/develop/background-work/services/fgs/handle-user-stopping",
+      "checked": "2026-12-14",
+      "application": "Task Manager stop gives no callback; check recorded USER_REQUESTED reason. Distinguish this from ordinary process eviction."
+    },
+    {
+      "url": "https://developer.android.com/about/versions/15/behavior-changes-all",
+      "checked": "2026-12-14",
+      "application": "Force Stop remains owner-controlled; user action can later cause BOOT_COMPLETED delivery. Do not infer a real boot from that action alone."
+    },
+    {
+      "url": "https://developer.android.com/develop/background-work/services/fgs/service-types",
+      "checked": "2026-12-14",
+      "application": "specialUse requires the corresponding permission/type and use-case property. This is not a claim that OS/vendor restrictions or store review are bypassed."
+    }
+  ],
+  "nextWork": "After frozen Preview qualification/release, use an isolated follow-on branch for missing lifecycle evidence with actual original device logs. Keep physical/carrier prerequisites explicit. Do not weaken current gates, auto-create infrastructure, or imply that generic unit tests establish hardware results."
+}

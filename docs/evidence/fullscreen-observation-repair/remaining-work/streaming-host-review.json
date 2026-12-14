@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "status": "reviewed",
+  "source": "e8f1865254747eedafc91aae21e75458a8c97391",
+  "tree": "0bd2d5b1fe9e7e67634b1d74b088df4d8a5cc8c6",
+  "scope": "Read-only plan-to-source/evidence mapping. No source changes or new tests. No new release-blocking failure established.",
+  "sourceSha256": {
+    "docs/plan/01-browser-release.md": "573c1261744cde6a1b5756fb85fcbb22d9ed9150c8334a60308033bee7253b1c",
+    "docs/plan/02-streaming-host.md": "a658b799803ac050a2eb9800dd824f7a0569d767a7466ef507ef10ddd21b6d9b",
+    "docs/WEB_DIRECT_036.md": "1c647e18b2cd05bc660e73b0b7dca061fd5d3139a694e3f6479ac3efe6f620fe",
+    "app/src/main/assets/cloud/stream-budget.js": "01afb5cf1eae706c15809c27e34b4a9480a3fde7cc13cf4cdfe8819db18d36bf",
+    "app/src/main/assets/cloud/stream-controls.js": "3090dc90af759751c2bcaa7c90ab117da50d50da6ff64849ca8ebf541ca2f22c",
+    "app/src/main/assets/cloud/unified.js": "39488118b298c79ada1815860c33abef03980efc79bbe8f96a338f08b8f3232c",
+    "app/src/main/assets/cloud/manager.js": "60f89b115590d36eca1469a4cbaf0787f0aac1f0ac6fe0b9f764305e52bbcd81",
+    "app/src/main/assets/cloud/pool.js": "f0cd8660a2bdc1a9d9825d50e875281e431cda73a60746ea8d018fa4a59d3845",
+    "app/src/main/java/dev/wut/browser/host/HostSessions.kt": "cea97a63b005068449953624c979585e895a674d497a15c921078c689fd2a87f",
+    "app/src/main/java/dev/wut/browser/host/HostedWebView.kt": "cc7ebc14227178242fadf5a39ce47dcf7447c90ccfe072e7cdc929cd334a84a6",
+    "app/src/main/java/dev/wut/browser/host/CloudHostService.kt": "22393e384002343d512731e847f91004dba7eac3b1f1cff02793e09180c2bab1",
+    "app/src/main/java/dev/wut/browser/host/PrivateHost.kt": "a289b5c49e16d1d0e0ebb4e16206fee0d9b95debe4fc9a84d9894f622acc5411",
+    "app/src/main/java/dev/wut/browser/ui/CloudHostSwitch.kt": "fb4957826490005811abf4d7f35ccd2964974e181a3b720e21b84c93ac5a8295",
+    "app/src/androidTest/java/dev/wut/browser/AndroidHostDeviceTest.kt": "d5da847e2f97e87088d27b7ed662fe3789da340f435135046642602ef87ce57b",
+    "app/src/main/java/dev/wut/browser/update/ReleaseUpdater.kt": "20bb77ce467e91473f013759cc4d5c23e6c12215f48dd98da370165dea538d70",
+    "desktop/host/index.mjs": "429dc9017d56c6fd9bc2f5bb4736a7d4321708d3e269c9397936b88edda26977",
+    "desktop/host/browser.mjs": "0ceaed79e88ee6e151eb36154d6918b4c5d82976cac87d54261538156fb4605e",
+    "desktop/host/sessions.mjs": "944bd5fc7cfda8326adc2582e230c8b164b3a9fbb4e40e52801308dd1c861133",
+    "desktop/updates.cjs": "672172dc72d7a61f44dd510125152885360916c9948da8c8570ac24b9eb1a90d",
+    "cloud/public/protocol.mjs": "bdc6a6f3a420bae868a8d7e1b171ca38f8c05a4d61376d1abb5657f6bf042a4e",
+    "cloud/runtime.mjs": "0aa494d46708c21cbca63ba2da7fbca185f493791579da3b9e82473593894e76",
+    "cloud/test/stream-budget.test.mjs": "86223812b9816bdb1c9628128da98644583fad08cd346bfdca295492157a1eb0",
+    "cloud/test/stream-receiver.test.mjs": "5c80d39c07c26a68c60b08f44a07f3db300be7d269889726e003aca2593e97cb",
+    "cloud/test/receiver-capabilities.test.mjs": "54b78c9df050189fb301797e66a8de142b9ebec66f335181f3809bb9aafa034c",
+    "cloud/test/multiscreen.mjs": "cff78d7f37707044902920eb86b6087b8dd30895d22042fc06c5e3ce26e43f5f",
+    "web/public/update-center.js": "6f0abee4e2801f48a333bb0cf1a4b830c349cca1a1bf0aa0a8b4ec4ce8f3d705",
+    "web/public/sw-source.js": "ff96ad8b7334940d45133505d82d1bd03b110fcc0372de6f206a21b4cbc1fa02",
+    "web/tests/update-center.mjs": "56d6ef6ec2567ae473d712a2e809ddc5244be7cdb500e6448fb1abec00ea069c"
+  },
+  "evidenceSha256": {
+    "evidence/ci-e8f1865/aggregate-merge-evidence.json": "74711924919f5d93ccda1c6ea712329026f306a9d744ea9302a0f9e8a5c4bb7e",
+    "evidence/ci-e8f1865/root-aggregate-merge-evidence.json": "c3a2a0a84a6ff3d74d592c59b56ed999932742d11fbefa1fe45cf54d04ba21ad",
+    "evidence/ci-e8f1865/original-scenario-review.json": "e45af930f1c64a79feb826e24eb35fbd292028df58f39151a00d4ef5c3ea90f8",
+    "evidence/ci-e8f1865/webkit-raw-source-review.json": "8f2ebbb976f5a27a8a330028b11360321cac04959ad0ebaaac7bb2d5c7d45c77",
+    "evidence/live-preview-e8f1865/final-review.json": "5d5985af8b0233e1d1c48f5ee7389ec9952ac2d0b9e63d90622ab906572864c2"
+  },
+  "report": {
+    "path": "review.md",
+    "sha256": "88d3459aeed0beffd9eab49e2f4df8d5f7d9df5c81a2a012fad8bfbbdcfab1d0"
+  },
+  "followOn": {
+    "priority": "P2",
+    "branchScope": [
+      "app/src/main/java/dev/wut/browser/ui/CloudHostSwitch.kt"
+    ],
+    "description": "Clarify stored quality setting and cached last-received preview in English/Thai, without capture/protocol/scheduling changes. Separate from PR31."
+  },
+  "unverifiedScope": [
+    "physical iPad/WAN and public-provider network matrix",
+    "physical Android screen-off/power/thermal endurance",
+    "full 4\u20131000 kbps shaping matrix across 1/2/4/6/8 screens"
+  ],
+  "futureFeatures": [
+    "delta/tile/region transmission",
+    "capability-gated formats/resolutions beyond current bounds",
+    "independent opt-in Host monitor capture",
+    "build-specific Web changelog presentation"
+  ]
+}

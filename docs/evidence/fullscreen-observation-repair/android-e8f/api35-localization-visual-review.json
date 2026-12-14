@@ -1,0 +1,59 @@
+{
+  "run": 49374819338,
+  "attempt": 1,
+  "testedSource": "abfa0ea4c3b632026102905c2cb7ca8a68dcfc30",
+  "artifactId": 16804265493,
+  "androidApi": 35,
+  "webViewVersion": "124.0.6367.219",
+  "reviewer": "android_recovery",
+  "imagesActuallyViewed": true,
+  "observations": "English Network and Thai เครือข่าย sheets remain open. Exact Port / พอร์ต labels and 8080 fields are readable; host field, consent and validation labels are visible. No keyboard or modal obscures the fields.",
+  "languages": [
+    {
+      "language": "en",
+      "image": "en.png",
+      "imageSha256": "265e68730b0630d106b682bf8bdfb797b62c58eb7880b77e1adfee7a07652bc9",
+      "xmlSha256": "fdb68b0403312884b22d4c42caa70d3919110bc63dc82489c3594df9c21dfed4",
+      "exactPortLabel": "Port",
+      "portBounds": "[95,1157][159,1199]",
+      "separateTextView": true,
+      "actualSwipes": 3,
+      "observationElapsedMs": [
+        1289,
+        982,
+        1630
+      ],
+      "allGesturesMovementSettled": true,
+      "sheetBoundsStable": true,
+      "sameDocumentAndWebView": true,
+      "appliedMode": "SYSTEM",
+      "probeStatus": "IDLE",
+      "persistedAndRestoredLanguage": "en"
+    },
+    {
+      "language": "th",
+      "image": "th.png",
+      "imageSha256": "483a7b8156b7a30f5899b44261d5c5c0d5e3f5eefb35e34379b86f4cb6d9700b",
+      "xmlSha256": "d9e131fae3f6b015dc9e30fe028da86313f098aa8b3852f1d59e8e08f939b44e",
+      "exactPortLabel": "พอร์ต",
+      "portBounds": "[95,1094][176,1137]",
+      "separateTextView": true,
+      "actualSwipes": 2,
+      "observationElapsedMs": [
+        1481,
+        1602
+      ],
+      "allGesturesMovementSettled": true,
+      "sheetBoundsStable": true,
+      "sameDocumentAndWebView": true,
+      "appliedMode": "SYSTEM",
+      "probeStatus": "IDLE",
+      "persistedAndRestoredLanguage": "th"
+    }
+  ],
+  "externalNavigation": false,
+  "networkProbeStarted": false,
+  "proxyApplied": false,
+  "scope": "Original API35 older-provider regression localization captures and raw gesture metadata; no external navigation or actual proxy application.",
+  "verifiedAtUTC": "2026-12-14T20:00:38.579322+00:00"
+}

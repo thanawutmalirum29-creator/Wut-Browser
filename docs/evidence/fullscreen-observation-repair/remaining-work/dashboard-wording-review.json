@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "status": "compiled-awaiting-final-independent-review",
+  "base": "e8f1865254747eedafc91aae21e75458a8c97391",
+  "branch": "work/host-dashboard-wording-20261215",
+  "source": {
+    "path": "app/src/main/java/dev/wut/browser/ui/CloudHostSwitch.kt",
+    "beforeSha256": "fb4957826490005811abf4d7f35ccd2964974e181a3b720e21b84c93ac5a8295",
+    "afterSha256": "3406fd97bace58584e56fc4fcb522859e7a130b7b7379b8154bbf7c7efd87885"
+  },
+  "scope": "Only English/Thai presentation strings, image descriptions and display formatting of unchanged preview periods. No Host/protocol/timing/capture/keyboard changes. Separate from frozen PR31.",
+  "changes": [
+    "Label stored height as Quality setting / ค่าคุณภาพที่ตั้งไว้",
+    "Describe grid and selected images as last received",
+    "Use refresh interval header and 0.5/1/5 s (วิ) labels for existing 500/1000/5000 ms periods"
+  ],
+  "validation": {
+    "command": "bash gradlew --offline --no-daemon :app:compileDebugKotlin",
+    "exitCode": 0,
+    "elapsed": "21s",
+    "tasks": {
+      "executed": 1,
+      "upToDate": 18
+    },
+    "log": "final-compile.log",
+    "logSha256": "db02abefa90563c0d9c5182c727ed2b28669ac0e60d62f7fbe946a5bbd56bf9e",
+    "diffCheck": "passed",
+    "existingSelectorSearch": "No references to changed old image descriptions or preview FPS labels found in app tests or scripts; existing assertions retained.",
+    "testsAdded": 0
+  },
+  "tools": {
+    "javaHome": "/workspace/scratch/42faeb953c7a/android-build-tools/jdk21",
+    "androidHome": "/workspace/scratch/42faeb953c7a/android-build-tools/sdk",
+    "gradleUserHome": "/workspace/scratch/42faeb953c7a/android-build-tools/gradle-user-home",
+    "dependencyMode": "offline; no dependency or SDK changes"
+  },
+  "patch": {
+    "path": "final.patch",
+    "sha256": "930e71e45724350a3c54ff7b5b8c9ac796fb375e50d5b028a3d5c69cd3e77590"
+  },
+  "limitations": [
+    "No new device screenshot or runtime behavior claim from this wording-only compile.",
+    "Not included in candidate e8f or current release qualification."
+  ],
+  "commit": "c65e9bb98c4285f03eabc9b878671604fe8b1a33",
+  "tree": "1b7a8ef45322bf87451ddcbc5bab7c941840a939",
+  "trackedClean": true
+}

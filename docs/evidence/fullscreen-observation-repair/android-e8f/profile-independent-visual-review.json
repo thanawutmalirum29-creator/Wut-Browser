@@ -1,0 +1,193 @@
+{
+  "schema": 1,
+  "status": "passed-independent-visual-review",
+  "reviewer": "web_streaming",
+  "source": "abfa0ea4c3b632026102905c2cb7ca8a68dcfc30",
+  "candidateHead": "e8f1865254747eedafc91aae21e75458a8c97391",
+  "run": 49374819338,
+  "attempt": 1,
+  "job": 151960505968,
+  "artifact": {
+    "id": 16802068536,
+    "name": "shadow-network-profiles-1",
+    "digest": "sha256:2437ac587a8704271ce7bbfa8f9fe953bca811e1c7227dc842a15add97aef69b",
+    "bytes": 5097745
+  },
+  "scope": "Viewed all8 actual PNGs and cross-read paired XML from the original SHA-checked artifact. No replayed tests, source changes or destructive action.",
+  "captures": [
+    {
+      "screen": "en-profiles",
+      "png": "shadow-network-profiles-1/evidence/profile-localization/en-profiles.png",
+      "pngSha256": "e4dd275d060a913327f6d4b13193c1e68b8bcb16ef6833763154867a0d4dd376",
+      "xml": "shadow-network-profiles-1/evidence/profile-localization/en-profiles.xml",
+      "xmlSha256": "fd0be33b8a1addfd3ce7c71c0b8764c01d497b7e0596bfb786f89fa28013413e",
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "requiredLabelsInHierarchy": [
+        "Profiles",
+        "Go to tab",
+        "Clear data",
+        "Delete profile"
+      ],
+      "visualResult": "readable controls and scoped content; no clipped or obscured required actions",
+      "dialog": false
+    },
+    {
+      "screen": "en-new-tab",
+      "png": "shadow-network-profiles-1/evidence/profile-localization/en-new-tab.png",
+      "pngSha256": "469f82bea4897c76f68589cfa0eaa25d91471eb0147ed845deee11f96ffddcf9",
+      "xml": "shadow-network-profiles-1/evidence/profile-localization/en-new-tab.xml",
+      "xmlSha256": "d3a2c2be56b3903cf12f4f8f47d5337565381657d2767b60de16485ca556a802",
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "requiredLabelsInHierarchy": [
+        "New tab",
+        "New independent profile",
+        "Cancel",
+        "Open"
+      ],
+      "visualResult": "readable controls and scoped content; no clipped or obscured required actions",
+      "dialog": false
+    },
+    {
+      "screen": "en-clear",
+      "png": "shadow-network-profiles-1/evidence/profile-localization/en-clear.png",
+      "pngSha256": "7d1d5de3da7989e12a0555b61e0c53096cc65a49a250dc2fe07b998df51b93b1",
+      "xml": "shadow-network-profiles-1/evidence/profile-localization/en-clear.xml",
+      "xmlSha256": "e4606c23be9f00c634cf6b7f97dbfb9b93f0026f61b6946ab1a9ca3e15cc8246",
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "requiredLabelsInHierarchy": [
+        "Please confirm",
+        "Cancel",
+        "Continue"
+      ],
+      "visualResult": "readable controls and scoped content; no clipped or obscured required actions",
+      "dialog": true
+    },
+    {
+      "screen": "en-delete",
+      "png": "shadow-network-profiles-1/evidence/profile-localization/en-delete.png",
+      "pngSha256": "4b098c68143c417b8f2082f4334201bff6b94637850a5715153c9ee03302c278",
+      "xml": "shadow-network-profiles-1/evidence/profile-localization/en-delete.xml",
+      "xmlSha256": "c9be91f00659358c995935db6f9acebb209ba9d406e282fa17ab7934b2fbd76d",
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "requiredLabelsInHierarchy": [
+        "Please confirm",
+        "Cancel",
+        "Continue"
+      ],
+      "visualResult": "readable controls and scoped content; no clipped or obscured required actions",
+      "dialog": true
+    },
+    {
+      "screen": "th-profiles",
+      "png": "shadow-network-profiles-1/evidence/profile-localization/th-profiles.png",
+      "pngSha256": "af51b27dbe2d5fed4e9f1f6461e615191d3fafcaff0bf5400088b5cc454c6342",
+      "xml": "shadow-network-profiles-1/evidence/profile-localization/th-profiles.xml",
+      "xmlSha256": "2435df99c1cee433d11085920f3123df290b9345ff721f91cc7e395d0bb377a3",
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "requiredLabelsInHierarchy": [
+        "โปรไฟล์",
+        "ไปยังแท็บ",
+        "ล้างข้อมูล",
+        "ลบโปรไฟล์"
+      ],
+      "visualResult": "readable controls and scoped content; no clipped or obscured required actions",
+      "dialog": false
+    },
+    {
+      "screen": "th-new-tab",
+      "png": "shadow-network-profiles-1/evidence/profile-localization/th-new-tab.png",
+      "pngSha256": "20d17b609c2450932a6eea48d8363da46c1b59249161666ee294897983da56c0",
+      "xml": "shadow-network-profiles-1/evidence/profile-localization/th-new-tab.xml",
+      "xmlSha256": "82e746e25462438e1563b8542bff8929fcd7b8b94cf99d323e2b9d3b2bc56ad8",
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "requiredLabelsInHierarchy": [
+        "แท็บใหม่",
+        "โปรไฟล์อิสระใหม่",
+        "ยกเลิก",
+        "เปิด"
+      ],
+      "visualResult": "readable controls and scoped content; no clipped or obscured required actions",
+      "dialog": false
+    },
+    {
+      "screen": "th-clear",
+      "png": "shadow-network-profiles-1/evidence/profile-localization/th-clear.png",
+      "pngSha256": "516be69fd0ebb69dc7a39200364a3de0129b214ca61490e04161b61d4a0cd112",
+      "xml": "shadow-network-profiles-1/evidence/profile-localization/th-clear.xml",
+      "xmlSha256": "7554be037f7a0e308b40816968c1ad9143a48585c5985408a0a11f4e21f25d10",
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "requiredLabelsInHierarchy": [
+        "ยืนยันการดำเนินการ",
+        "ยกเลิก",
+        "ดำเนินการ"
+      ],
+      "visualResult": "readable controls and scoped content; no clipped or obscured required actions",
+      "dialog": true
+    },
+    {
+      "screen": "th-delete",
+      "png": "shadow-network-profiles-1/evidence/profile-localization/th-delete.png",
+      "pngSha256": "30602e27260457e5ee6ce2ab438c1550b884cc462c3732e12b0f26c75f87cee0",
+      "xml": "shadow-network-profiles-1/evidence/profile-localization/th-delete.xml",
+      "xmlSha256": "d879ca5f928c1f5b8e7ddc957a7cc051e942039f3eafd7049fc1ad6c046818cb",
+      "dimensions": [
+        1080,
+        1920
+      ],
+      "requiredLabelsInHierarchy": [
+        "ยืนยันการดำเนินการ",
+        "ยกเลิก",
+        "ดำเนินการ"
+      ],
+      "visualResult": "readable controls and scoped content; no clipped or obscured required actions",
+      "dialog": true
+    }
+  ],
+  "observations": [
+    "English and Thai profile actions are fully visible; the captured profile sheet is already scrolled to the owned profile row.",
+    "New-tab dialogs show independent-profile explanation, Local/Auto Cloud choice, connection/QR controls and separate Cancel/Open actions without obstruction.",
+    "Clear/delete dialogs name the owned fixture profile, describe the affected website data/tabs, and show separate cancellation/continuation controls in both languages.",
+    "Background content is dimmed behind the confirmation dialogs; no screenshot shows keyboard occlusion or clipped required action labels."
+  ],
+  "nonBlockingCopyPolish": [
+    {
+      "screen": "en-profiles",
+      "observed": "1 open tabs",
+      "suggestion": "Use singular tab for a count of1 in a later copy-only change.",
+      "severity": "minor"
+    }
+  ],
+  "existingAutomation": {
+    "evidenceSha256": "0624d56033464dd8effde37f611788c9ecb76f828d69e725787e47fc2471197b",
+    "status": "passed",
+    "sdk": 37,
+    "webViewVersion": "com.google.android.webview 145.0.7632.218",
+    "externalNavigation": false,
+    "destructiveActionsConfirmed": false
+  },
+  "limitations": [
+    "This review covers the captured1080×1920 API37 emulator screens and their recorded language states, not every screen size or physical Android device.",
+    "Existing automated cancellation/marker results are referenced separately; this visual review did not execute clear/delete."
+  ]
+}
