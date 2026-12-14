@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "status": "blocked-by-deployed-build-mismatch",
+  "checkedAt": "2026-12-14T19:12:14.854119+00:00",
+  "origin": "https://feature-smart-streaming-host.wut-browser-web.pages.dev",
+  "path": "/shell-manifest.json",
+  "httpStatus": 200,
+  "client": "curl; normal TLS, no redirects, no UA/header/query overrides",
+  "expected": {
+    "source": "8620e2b2ab386df03d783b14994a0452175f39b3",
+    "build": "73c64f71aba5e421fce75e13",
+    "sha256": "9f3a22977ead2361185a650ec3e46cf76c344e9e390614a1adf40fe3c47cb0aa"
+  },
+  "actual": {
+    "build": "078b2da0a4186bd3494bc3c0",
+    "sha256": "6cfafdc2d2509c1ba15ce0ae3b652b8680ec78e9859e50f1731ed30924734e1c",
+    "headers": {
+      "date": "Mon, 14 Dec 2026 19:11:49 GMT",
+      "content-type": "application/json",
+      "cache-control": "no-cache",
+      "etag": "\"793126f5141446be325d4fc532d0cadd\"",
+      "server": "envoy"
+    }
+  },
+  "assetRequestsAfterMismatch": 0,
+  "limits": [
+    "Observed response bytes at the recorded time; no inference about deployment-job outcome or cache origin.",
+    "No candidate source or deployment change made."
+  ]
+}

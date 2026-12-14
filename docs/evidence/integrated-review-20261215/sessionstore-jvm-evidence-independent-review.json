@@ -1,0 +1,27 @@
+{
+  "reviewer": "qa_security",
+  "artifact_source": "f3f96403be0c5d1ab5c1bed5164801b5fa80cd2a",
+  "tree": "9beee32ee9256c6327a566c76af942b937081ac7",
+  "integrated_source": "618537f28974d1564a62452a46d19e9bbcd03f67",
+  "actual_junit_xml_sums": {
+    "app": {
+      "tests": 53,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "core": {
+      "tests": 66,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "reported_junit_counts_match": true,
+  "reported_source_hashes_match_integrated_tree": {
+    "app/src/main/java/dev/wut/browser/data/SessionStore.kt": true,
+    "app/src/androidTest/java/dev/wut/browser/SessionStoreDeviceTest.kt": true,
+    "core/src/main/kotlin/dev/wut/browser/core/ProfileRetirements.kt": true
+  },
+  "device_execution": "pending; compilation and JVM counts are not device execution"
+}

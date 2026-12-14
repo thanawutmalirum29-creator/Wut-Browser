@@ -1,0 +1,53 @@
+{
+  "commit": "e333dee9e31bae53b759cc7b9fc6eecc1b8dbf86",
+  "parent": "8620e2b2ab386df03d783b14994a0452175f39b3",
+  "timeUTC": "2026-12-14T19:28:54.491033+00:00",
+  "files": {
+    "desktop/host/browser.mjs": "0ceaed79e88ee6e151eb36154d6918b4c5d82976cac87d54261538156fb4605e",
+    "desktop/host/capture-lifetime.mjs": "d31bc457b94f6390ef155346ffb888771904fd7faaceaad5011773e7e20a97a3",
+    "desktop/host/test/capture-lifetime.test.mjs": "c1820f005fd0569aaf7f420d94ad955ad8fe072c1479adc60707340929812374",
+    "desktop/host/test/capture-navigation.test.mjs": "fb3e8de817b6c0021b50738018246eb0c02ea7b22fc1c8e327227dba9e160dad"
+  },
+  "negativeControl": {
+    "source": "8620e2b2ab386df03d783b14994a0452175f39b3",
+    "sameHarness": "fb3e8de817b6c0021b50738018246eb0c02ea7b22fc1c8e327227dba9e160dad",
+    "tests": 1,
+    "failed": 1,
+    "durationMs": 18544.131475,
+    "failure": "Unresponsive frame after finite history sequence"
+  },
+  "fixedFiniteHistory": {
+    "tests": 1,
+    "passed": 1,
+    "durationMs": 771.971294,
+    "originalProfilesRetained": 2,
+    "freshFrame": [
+      231,
+      180
+    ],
+    "viewport": [
+      901,
+      701
+    ]
+  },
+  "combined": {
+    "tests": 16,
+    "passed": 15,
+    "failed": 1,
+    "skipped": 0,
+    "durationMs": 12206.220695,
+    "failure": "Unchanged egress test cannot enumerate native network interfaces in this environment. Direct node:os call reproduces ERR_SYSTEM_ERROR/uv_interface_addresses."
+  },
+  "passingCoverage": [
+    "8 capture lifetime ownership/cleanup/close tests",
+    "real finite navigation with fresh scaled frame and same profiles",
+    "unchanged real 8 s hung/closed renderer recovery",
+    "unchanged renderer navigation probes",
+    "unchanged Auto Fit/scaled/stale-metrics test",
+    "real sandboxed Host profiles/input/navigation/failover/recovery",
+    "identity persistence and screenshot error bounds"
+  ],
+  "independentReview": "../desktop-capture-independent/independent-final-review.json (12 focused tests passed; browser/helper hashes match)",
+  "knownIntegrationFollowup": "cloud/compose.prebuilt.yaml must mount the new sibling helper. Android agent owns its separate reviewed patch.",
+  "ciRequirement": "Windows original failure mechanism is reproduced locally and repaired; actual Windows and full candidate CI must still confirm. No merge/release authorization is inferred from the local partial gate."
+}

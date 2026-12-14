@@ -104,12 +104,29 @@ export function mountLocalLibrary(host: HTMLElement, options: { language: Librar
     if (force || gameSignature !== nextGames) {
       gameSignature = nextGames; const list = q('[data-lf-games]');
       const focused = (document.activeElement as HTMLElement | null)?.dataset.lfGameId;
-      list.replaceChildren();
-      for (const game of games) {
-        const item = node('li'), button = node('button', game.title); button.type = 'button'; button.dataset.lfGameId = game.gameId;
-        button.setAttribute('aria-pressed', String(game.gameId === selected)); item.append(button, node('small', `${game.fileCount} ${t('count')} · ${game.bytes.toLocaleString(language)} ${t('bytes')}`)); list.append(item);
-        if (focused === game.gameId) button.focus();
+      const existing = new Map([...list.querySelectorAll<HTMLLIElement>('li')].map(item => [item.querySelector('button')!.dataset.lfGameId, item]));
+      // A refresh can finish between native pointerdown and pointerup. Retain
+      // each folder's button so the browser can deliver that one click.
+      for (const [index, game] of games.entries()) {
+        let item = existing.get(game.gameId);
+        if (!item) {
+          item = node('li'); const button = node('button'); button.type = 'button'; button.dataset.lfGameId = game.gameId;
+          item.append(button, node('small'));
+        }
+        existing.delete(game.gameId);
+        const button = item.querySelector('button')!;
+        if (button.textContent !== game.title) {
+          // WebKit also retains the pressed Text node as a native click target.
+          const label = button.firstChild;
+          if (label?.nodeType === Node.TEXT_NODE) label.nodeValue = game.title;
+          else button.textContent = game.title;
+        }
+        button.setAttribute('aria-pressed', String(game.gameId === selected));
+        item.querySelector('small')!.textContent = `${game.fileCount} ${t('count')} · ${game.bytes.toLocaleString(language)} ${t('bytes')}`;
+        if (list.children[index] !== item) list.insertBefore(item, list.children[index] ?? null);
+        if (focused === game.gameId && document.activeElement !== button) button.focus({ preventScroll: true });
       }
+      for (const item of existing.values()) item.remove();
     }
     q('[data-lf-empty-games]').textContent = games.length ? '' : t('noGames');
     const game = current(); q('[data-lf-game]').hidden = !game; q('[data-lf-select-hint]').textContent = game ? '' : t('select');

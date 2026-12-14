@@ -1,0 +1,23 @@
+{
+  "base": "21b9cbf65145cc932cf1014447de3a1892583889",
+  "command": [
+    "node",
+    "--test",
+    "--test-concurrency=1",
+    "--test-reporter=tap",
+    "desktop/host/test/peer-relay-body.test.mjs",
+    "desktop/host/test/peer-transport.test.mjs",
+    "desktop/host/test/peer.test.mjs",
+    "desktop/test/peer-recovery.test.cjs"
+  ],
+  "exitCode": 0,
+  "node": "v24.24.0",
+  "files": {
+    "desktop/host/peer.mjs": "21f2bab00dc533ad23d9719b7d7180bfee45f79e5ed04a2cb6ab9af44107871a",
+    "desktop/host/test/peer-relay-body.test.mjs": "34fa50116bfa5bbf4558883318f5c0372f8981e6afe87b0ec146ae061d481677"
+  },
+  "sourceUnchangedDuringTests": true,
+  "regressionFileUnchangedSinceOriginalFailure": true,
+  "accumulator": "One geometrically grown Buffer, capped at4MiB after observed-byte check; zero-length chunks discarded",
+  "scope": "Native streamed-body allocation/cleanup with owned mocked fetch; combined real TCP/AEAD/fallback and existing peer/vault recovery. No relay TLS qualification claim."
+}

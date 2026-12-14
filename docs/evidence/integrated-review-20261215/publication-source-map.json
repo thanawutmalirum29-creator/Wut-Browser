@@ -1,0 +1,84 @@
+{
+  "scope": "Local source audit identifiers; remote server-authored publication has an exactly equal complete Git tree and a different commit SHA. Use the current PR and subsequent publication receipt for remote identity.",
+  "local_sources": {
+    "sessionstore": {
+      "commit": "b24c49dc6ae8f06ff5de34229ba786449c52210c",
+      "tree": "9beee32ee9256c6327a566c76af942b937081ac7"
+    },
+    "receiver": {
+      "commit": "8935ba8b3b419568d3c53b02bcd340601a03f6b3",
+      "tree": "098c39d872a34274fba08ba01432ee217b5cf1bf"
+    },
+    "desktop": {
+      "commit": "ad9795901286f2fe6de3c637bb19100ffae11aaa",
+      "tree": "ec7d4dfebae97e1d67ad7fc87798c272fb9c7002"
+    },
+    "observer": {
+      "commit": "d84511bb3f33de40ca0c19b4ed81d071b9c0e811",
+      "tree": "69deead263b320622c1ecccc37d4583513c46f91"
+    },
+    "desktop_inventory": {
+      "commit": "34f463c5a40e9a39b7d94ab26ec5dceeecd03ec2",
+      "tree": "9866d9d214ba571a11e1b2b9285f30db3a1bc05a"
+    },
+    "integration_before_publication_map": {
+      "commit": "5234754ab3bfb87f13924f01bc1b75a9ea4b9dbd",
+      "tree": "deee0afff36835583cfdac60a6a44f14c9e7ce18"
+    }
+  },
+  "prior_remote_checkpoint": {
+    "commit": "5a59c99a65cc324ccaf59f087c87226a4b52bdf1",
+    "tree": "9d47cf113fabc603b8dcd97d589afe678831d8ed",
+    "local_equal_tree_commit": "11e8ae6"
+  },
+  "integrated_files": {
+    "app/src/androidTest/java/dev/wut/browser/GamingControlsDeviceTest.kt": {
+      "sha256": "93ff15967811060eec25e87096ea72a8991cf97503b045afb9187c79ee81cf0a",
+      "git_blob": "6e3c36e299eff1f98219f8513f4f7bbf43b20fae"
+    },
+    "app/src/androidTest/java/dev/wut/browser/SessionStoreDeviceTest.kt": {
+      "sha256": "33d7135a0bb9de9b2bb0818e576f019242e334b9637c0d39deed5ceeabe6a73a",
+      "git_blob": "368780a2bf7e3064f16901a98a5f413a5599cfb3"
+    },
+    "app/src/main/assets/cloud/player.js": {
+      "sha256": "758d3228bb93f4f995271bd09010e1ec34460c19ea34dac7d0500ba308c54bb1",
+      "git_blob": "5aee358cab504433cc1eb23209d1a84220527250"
+    },
+    "app/src/main/assets/cloud/unified.js": {
+      "sha256": "5d19885ac7f7990b4c3c204464fe667dd7743658b54b4e584e48c5a7370dca3a",
+      "git_blob": "e70e50b9e21e470e5d0ba876b12e41d30c9e8775"
+    },
+    "app/src/main/java/dev/wut/browser/data/SessionStore.kt": {
+      "sha256": "231d13a854bf126705e7fc4063be3e33776ad633f93be5d5f5ca72846fc73e28",
+      "git_blob": "3db9e7fecfbe6a7f4cd324d56e68fbaa6abf4615"
+    },
+    "cloud/test/input-lease-phase.test.mjs": {
+      "sha256": "c5ea72156b56fb521966c0a68ae78106a5e95d04c363427164c87ac9bf9338e5",
+      "git_blob": "9ca71ad0ea79b87d106f311ded751f395a4f0e9c"
+    },
+    "cloud/test/multiscreen.mjs": {
+      "sha256": "567fc1852f95c728c3c0858276e6bcf0a0c5cda8974502950f77d9bb857b660b",
+      "git_blob": "778f8bb190076bda785d251a2a76d9265003ee7e"
+    },
+    "cloud/test/receiver-capabilities.test.mjs": {
+      "sha256": "f42afb63bade9b0418362c5f413c54c70ba2aff83e0b0684e480a5fd5081b3a8",
+      "git_blob": "2e4ad0954fa8aeed2b25effd465c2a2247270bc2"
+    },
+    "cloud/test/receiver-lifecycle.test.mjs": {
+      "sha256": "7010e847f734505ab45c0808fd194fb8202132ad8633ef069ac4526a93972fb7",
+      "git_blob": "ca0ea1295979bf08a5722525da5c845e97a229f0"
+    },
+    "desktop/host/index.mjs": {
+      "sha256": "73e81a8d4e4e01d4127c2a66d55e4a11bd9a8084031dee3deb1909ed8d315fcb",
+      "git_blob": "dfe4eb5cb9d7e51c0e8bd1795cbc792d165a8f85"
+    },
+    "desktop/host/test/startup-retention-fixture.mjs": {
+      "sha256": "7c74e2c8ada727d21dc9d204479cd9581ca8fba39fed35ed59e9551c1916cd20",
+      "git_blob": "9a2f9d5a960b569207fc18ef5e2db0882ba51416"
+    },
+    "desktop/host/test/startup-retention.test.mjs": {
+      "sha256": "0bb9039a536bc033f72a9169c373cf8f6b1e54a787e918591aca008cbb70eb6a",
+      "git_blob": "6db57fa165fe0a1569614a90420490605a7c3d3b"
+    }
+  }
+}

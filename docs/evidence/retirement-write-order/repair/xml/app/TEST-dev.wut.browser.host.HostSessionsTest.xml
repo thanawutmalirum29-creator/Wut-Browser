@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.wut.browser.host.HostSessionsTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-14T21:45:11.549Z" hostname="f357160adf38" time="0.066">
+  <properties/>
+  <testcase name="abandonedProfileCannotBeAttachedTwiceOrAsOwnerData" classname="dev.wut.browser.host.HostSessionsTest" time="0.016"/>
+  <testcase name="stalledCaptureDoesNotDelayControlAndACrossGatewayRetryEditsOnce" classname="dev.wut.browser.host.HostSessionsTest" time="0.012"/>
+  <testcase name="rejectsNonHttpsLocalDestinationsAndMixedDnsAnswers" classname="dev.wut.browser.host.HostSessionsTest" time="0.005"/>
+  <testcase name="authorizedRestoreIsLazyScopedAndNeverReplaysAControl" classname="dev.wut.browser.host.HostSessionsTest" time="0.007"/>
+  <testcase name="closingADormantTabRejectsDelayedReopenAndPreservesItsSibling" classname="dev.wut.browser.host.HostSessionsTest" time="0.004"/>
+  <testcase name="twoProfilesReconnectAndOwnerStopRemainScoped" classname="dev.wut.browser.host.HostSessionsTest" time="0.017"/>
+  <testcase name="portraitAndSplitUseTheSamePageAndFrameRateStaysIndependent" classname="dev.wut.browser.host.HostSessionsTest" time="0.002"/>
+  <testcase name="ownerPauseAndClosingOneDisplayDoNotAffectOtherPages" classname="dev.wut.browser.host.HostSessionsTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

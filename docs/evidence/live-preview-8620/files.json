@@ -1,0 +1,58 @@
+{
+  "files": [
+    {
+      "file": "cloudflare-observation.json",
+      "originalWorkspacePath": "evidence/live-preview-8620e2b/cloudflare-observation.json",
+      "bytes": 1779,
+      "sha256": "3e10d252a6c966b661867d5beb0d140a1450c75b84de5d5943574c86a8f403ef"
+    },
+    {
+      "file": "browser-roundtrip.json",
+      "originalWorkspacePath": "evidence/live-preview-8620e2b/browser-roundtrip.json",
+      "bytes": 2084,
+      "sha256": "dc7c4c10d33ba36e774d7df1a1bb07d0fbda1ce557e0eedace7b227b79f7152c"
+    },
+    {
+      "file": "final-review.json",
+      "originalWorkspacePath": "evidence/live-preview-8620e2b/final-review.json",
+      "bytes": 1270,
+      "sha256": "8c4b85bfe0d886c4ace08b35508e52c51befd0936111210a9530fc107e00bdd9"
+    },
+    {
+      "file": "root-review.json",
+      "originalWorkspacePath": "evidence/live-preview-8620e2b/root-review.json",
+      "bytes": 950,
+      "sha256": "6c2ad4c5de43f423d2a55a3f0516a6084475854720651615941f418986863de3"
+    },
+    {
+      "file": "original-build-mismatch.json",
+      "originalWorkspacePath": "evidence/live-preview-8620e2b/receipt.json",
+      "bytes": 1115,
+      "sha256": "c574f5d57e0812f5cba910fd92a098ce1f967f0a79e7c06ad8aacede4c5d48ad"
+    },
+    {
+      "file": "branch-canonical.json",
+      "originalWorkspacePath": "evidence/live-preview-8620e2b/branch-alias/canonical-receipt.json",
+      "bytes": 126925,
+      "sha256": "0791d230f665e787add6fb14f801fa8a692f37b7b9d039c991efac5f0ac88930"
+    },
+    {
+      "file": "immutable-canonical.json",
+      "originalWorkspacePath": "evidence/live-preview-8620e2b/immutable-a666e7d9/canonical-receipt.json",
+      "bytes": 126905,
+      "sha256": "cfe2863394ef5ce151bb319dcd58afc2df52258b61abf01ab5295f8128264033"
+    },
+    {
+      "file": "branch-first-header-pass.json",
+      "originalWorkspacePath": "evidence/live-preview-8620e2b/branch-alias/receipt.json",
+      "bytes": 73269,
+      "sha256": "96266c6d0582d678120d0893736ff3f5bb9f50fef24ded25aedcdff08b7afafd"
+    },
+    {
+      "file": "immutable-first-header-pass.json",
+      "originalWorkspacePath": "evidence/live-preview-8620e2b/immutable-a666e7d9/receipt.json",
+      "bytes": 73249,
+      "sha256": "7b712bc111456f5b32a761f0161c15cee39414b3a53480493ca56ea3fed829dd"
+    }
+  ]
+}

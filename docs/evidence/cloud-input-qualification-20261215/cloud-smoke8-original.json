@@ -1,0 +1,91 @@
+{
+  "started": "2026-12-14T22:31:12.470Z",
+  "channel": "smoke",
+  "streams": 8,
+  "minutes": 0,
+  "status": "failed",
+  "checkpoints": [],
+  "source": "9c4943138fe23ad44732e45f5b5da7c77f3c5cf7",
+  "scope": "Chromium, owned Orbit game, independent HTTPS loopback servers on one machine",
+  "phase": "input stream 1",
+  "sha256": {
+    "cloud/test/multiscreen.mjs": "cff78d7f37707044902920eb86b6087b8dd30895d22042fc06c5e3ce26e43f5f",
+    "cloud/package-lock.json": "dae47ad28f26b6c9fe2426ff2ab79c2089bfe11df0cc424eabd9383d056ca60a",
+    "web/public/runtime/orbit-worker.js": "96ce8f52ca002283355d049bc5d9b9dcea3862fa4a8e58b0d1cea8113947c1c8",
+    "web/public/runtime/orbit-core.wasm": "aba2ac162bff4e37eb6ac38218e7bab97fe1661a2ff41081a85611a01a1d7209",
+    "cloud/agent.mjs": "3354999cf350bd227fbb51d929d0602437cdfee0b5743c05556f4dfcf37fd71a",
+    "cloud/auth.mjs": "ce589c8c22c59a671ad1eed022c6ea5be4ce855532a00af58fcb4fd92eecbbff",
+    "cloud/control.mjs": "e664b543b449a0da361f82f9c45e8e528f532f5ade52c6f62b1e3808e4aaacc7",
+    "cloud/devices.mjs": "9561a6be3fac3456e132fef3c31378e2f89abe8b49131f2a3051d2ac6c1288e1",
+    "cloud/directory.mjs": "9716420007143c881b0fb8aaa178764def4c6bf98eb9e592a89d02fa7ad1940a",
+    "cloud/gateway.mjs": "9fc721b3dc75c959d820448f8c3590085cd57b7c6231690d2a482f8df08f0dd0",
+    "cloud/host.mjs": "bdd595d05fb7130a75ea591d85607e80ab65bb4e8baa084ba88b57aa4a1488ac",
+    "cloud/orbit.js": "13e53d0e9d40755546a36b28ed7b195f90cae2462cac322d7e2c36a716bf7055",
+    "cloud/publisher.js": "c7d30e1bf99f26fe602b158b9294c046b53b527378066e5c340571d83e6c9986",
+    "cloud/runtime.mjs": "0aa494d46708c21cbca63ba2da7fbca185f493791579da3b9e82473593894e76",
+    "cloud/server.mjs": "818bbde31bbe184a084db19ab9f1459b5611fe59299cc3c8edb6bbfc5120c616",
+    "cloud/snapshot.mjs": "9580829f3e00103f0d47b9593bb61e80da3052499106e776b4edaf7a41680b8f",
+    "cloud/updates.mjs": "0ba1c708fbe6c5220845d0b47e9f04347a84c6977ebd1c178d4f5191d9dec27a",
+    "app/src/main/assets/cloud/accounts.js": "6ee5b96dd45f5762defaad16e205763bf554dc167812a7dad08b2629cd3dee8c",
+    "app/src/main/assets/cloud/devices.js": "a2f96e2694e67857d2c357a5c1a5a7750c3e769bf4cd95eb7042e030bab45641",
+    "app/src/main/assets/cloud/direct-client.js": "eb95fc28577d8a98bc5a22ce27cb74e8bb18015407468c10def6342bc2263fe1",
+    "app/src/main/assets/cloud/direct-worker.js": "36a52871dd791dd88a5d4e51298f73ea757b4fb7dfba37ae8580acb900d5bd1d",
+    "app/src/main/assets/cloud/editor.js": "8ae095588c3db22cac31837073973cb0e57c170ff5b110407e40f692eba2141c",
+    "app/src/main/assets/cloud/index.html": "80a39ca5ea1a5e524a457765e2f5cb1e144328dbcf60661099906a93ca2ed296",
+    "app/src/main/assets/cloud/keyboard.js": "2f6ef316e139d4528c2b8cc0ba0373e7bd770c3e09ca3d5dab8dbce2a6887baa",
+    "app/src/main/assets/cloud/layout.js": "73e1e8aa9dee30301d6ed87ba4a2901697e8dad1e14e39b2d5d6b43d8c33750a",
+    "app/src/main/assets/cloud/manager.js": "60f89b115590d36eca1469a4cbaf0787f0aac1f0ac6fe0b9f764305e52bbcd81",
+    "app/src/main/assets/cloud/player.css": "3a7ae381d3dd2749d35df9ef08091c5a411f7f96e3a06b093f13e753716005a5",
+    "app/src/main/assets/cloud/player.js": "3dbf9011f2da31a50ca9f7acef5d90e7fe5a0221fed1a61f676963909222baef",
+    "app/src/main/assets/cloud/pool.js": "f0cd8660a2bdc1a9d9825d50e875281e431cda73a60746ea8d018fa4a59d3845",
+    "app/src/main/assets/cloud/remote.js": "c53c1e2913d0ec1a74d7ea1392eebf7fa007b3ed8e550fbc08a0d511206c92e5",
+    "app/src/main/assets/cloud/rtc.js": "799e78e0051359241037b087044971d9d1e3c627167190362cebd5669d3bb596",
+    "app/src/main/assets/cloud/smart-network.js": "1c3dd79f371d0e1a61cb06d24972ff2db4c1734a74e643bfff2234441aad2f8b",
+    "app/src/main/assets/cloud/stream-budget.js": "01afb5cf1eae706c15809c27e34b4a9480a3fde7cc13cf4cdfe8819db18d36bf",
+    "app/src/main/assets/cloud/stream-controls.js": "3090dc90af759751c2bcaa7c90ab117da50d50da6ff64849ca8ebf541ca2f22c",
+    "app/src/main/assets/cloud/unified.css": "19bb8bf5c71b573a7cf7878c3989eb0226af40956e09cb72d9b7b1cf219638af",
+    "app/src/main/assets/cloud/unified.html": "24654be0964ed182b22516e885ff3b7b337b1ddbe46cd11b5cbe15707f37bcd8",
+    "app/src/main/assets/cloud/unified.js": "452073b00168b093e5e75672bcc0c8497396007b35677e3f1a707ddf3f784923"
+  },
+  "browser": "158.0.8127.88",
+  "identities": [
+    {
+      "sessionId": "8407dc4d-c426-4601-9b48-51c6b5e9ce23",
+      "serverId": "https://127.0.0.1:45177"
+    },
+    {
+      "sessionId": "555137ad-d513-4603-a16d-b13617c42766",
+      "serverId": "https://127.0.0.1:45177"
+    },
+    {
+      "sessionId": "4b60f378-4b08-4f3b-b871-fc55ec6cceca",
+      "serverId": "https://127.0.0.1:41847"
+    },
+    {
+      "sessionId": "f6be06b1-370a-40d0-a205-a69971f98fdd",
+      "serverId": "https://127.0.0.1:41847"
+    },
+    {
+      "sessionId": "9da34288-b407-4749-b662-5cc98365b6ab",
+      "serverId": "https://127.0.0.1:34301"
+    },
+    {
+      "sessionId": "9822ee04-974d-4347-a4ec-7ddb1a18923f",
+      "serverId": "https://127.0.0.1:34301"
+    },
+    {
+      "sessionId": "30d22572-80bf-4054-9ede-ee177e80c28b",
+      "serverId": "https://127.0.0.1:40575"
+    },
+    {
+      "sessionId": "3f3f363e-bb47-441a-a3f3-22d3d77d963b",
+      "serverId": "https://127.0.0.1:40575"
+    }
+  ],
+  "inputs": [],
+  "failure": {
+    "type": "AssertionError",
+    "line": "191"
+  },
+  "finished": "2026-12-14T22:31:25.748Z"
+}

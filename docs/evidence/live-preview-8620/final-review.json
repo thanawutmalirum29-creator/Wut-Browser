@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source": "8620e2b2ab386df03d783b14994a0452175f39b3",
+  "build": "73c64f71aba5e421fce75e13",
+  "origins": [
+    {
+      "origin": "https://feature-smart-streaming-host.wut-browser-web.pages.dev",
+      "status": "passed",
+      "fileCount": 73,
+      "bytes": 1915675,
+      "build": "73c64f71aba5e421fce75e13",
+      "manifestUnchanged": true,
+      "rootCachePolicy": {
+        "url": "/",
+        "configuredRules": [
+          "/*"
+        ],
+        "observed": "public, max-age=0, must-revalidate",
+        "indexHtmlNoCacheClaimed": false
+      }
+    },
+    {
+      "origin": "https://a666e7d9.wut-browser-web.pages.dev",
+      "status": "passed",
+      "fileCount": 73,
+      "bytes": 1915675,
+      "build": "73c64f71aba5e421fce75e13",
+      "manifestUnchanged": true,
+      "rootCachePolicy": {
+        "url": "/",
+        "configuredRules": [
+          "/*"
+        ],
+        "observed": "public, max-age=0, must-revalidate",
+        "indexHtmlNoCacheClaimed": false
+      }
+    }
+  ],
+  "priorMismatchRetained": {
+    "path": "receipt.json",
+    "sha256": "c574f5d57e0812f5cba910fd92a098ce1f967f0a79e7c06ad8aacede4c5d48ad"
+  },
+  "sourceHeaderPolicyUnchanged": true,
+  "newNetworkRequestsDuringCanonicalReview": 0
+}

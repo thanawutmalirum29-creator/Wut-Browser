@@ -1,0 +1,112 @@
+TAP version 13
+# Subtest: outbound registry binds an approved machine to a player across IP changes, discovery and revocation
+ok 1 - outbound registry binds an approved machine to a player across IP changes, discovery and revocation
+  ---
+  duration_ms: 5.797149
+  type: 'test'
+  ...
+# Subtest: agent only opens configured resources and suppresses duplicate deliveries
+ok 2 - agent only opens configured resources and suppresses duplicate deliveries
+  ---
+  duration_ms: 1.289386
+  type: 'test'
+  ...
+# Subtest: local capability probe and pinned Ed25519 package validation
+ok 3 - local capability probe and pinned Ed25519 package validation
+  ---
+  duration_ms: 40.500586
+  type: 'test'
+  ...
+# Subtest: external resource must approve that exact session before any control or capture
+ok 4 - external resource must approve that exact session before any control or capture
+  ---
+  duration_ms: 6.156902
+  type: 'test'
+  ...
+# Subtest: one gateway receives two hosts and sends each frame and input only to the chosen machine
+ok 5 - one gateway receives two hosts and sends each frame and input only to the chosen machine
+  ---
+  duration_ms: 103.671326
+  type: 'test'
+  ...
+# Subtest: gateway never forwards failed, masked or password copy responses
+ok 6 - gateway never forwards failed, masked or password copy responses
+  ---
+  duration_ms: 5.628865
+  type: 'test'
+  ...
+# Subtest: gateway keeps ordinary copy compatibility and only forwards bounded caret metadata
+ok 7 - gateway keeps ordinary copy compatibility and only forwards bounded caret metadata
+  ---
+  duration_ms: 1.496078
+  type: 'test'
+  ...
+# Subtest: held native keys and pointer expire without frame renewal and late releases stay idempotent
+ok 8 - held native keys and pointer expire without frame renewal and late releases stay idempotent
+  ---
+  duration_ms: 7.805781
+  type: 'test'
+  ...
+# Subtest: a native down completing after expiry is released after completion without a fresh lease
+ok 9 - a native down completing after expiry is released after completion without a fresh lease
+  ---
+  duration_ms: 1.354535
+  type: 'test'
+  ...
+# Subtest: an accepted keep before queued expiry protects the new lease from stale cleanup
+ok 10 - an accepted keep before queued expiry protects the new lease from stale cleanup
+  ---
+  duration_ms: 1.003425
+  type: 'test'
+  ...
+# Subtest: same sequence retries acknowledge the original down without reapplying or renewing it
+ok 11 - same sequence retries acknowledge the original down without reapplying or renewing it
+  ---
+  duration_ms: 1.746256
+  type: 'test'
+  ...
+# Subtest: close drains accepted native input, cancels its lease and rejects queued or later commands
+ok 12 - close drains accepted native input, cancels its lease and rejects queued or later commands
+  ---
+  duration_ms: 0.691544
+  type: 'test'
+  ...
+# Subtest: queued native commands own their input and cleanup attempts every held control
+ok 13 - queued native commands own their input and cleanup attempts every held control
+  ---
+  duration_ms: 1.215074
+  type: 'test'
+  ...
+# Subtest: only an opted-in controller advertises the lease on initial, duplicate and resumed sessions
+ok 14 - only an opted-in controller advertises the lease on initial, duplicate and resumed sessions
+  ---
+  duration_ms: 94.999293
+  type: 'test'
+  ...
+# Subtest: one pending keep preserves command order and never changes user ACK, focus or frame dirtiness
+ok 15 - one pending keep preserves command order and never changes user ACK, focus or frame dirtiness
+  ---
+  duration_ms: 6.788846
+  type: 'test'
+  ...
+# Subtest: the client only renews a negotiated visible active hold and replaces its timer on resume
+ok 16 - the client only renews a negotiated visible active hold and replaces its timer on resume
+  ---
+  duration_ms: 2.673756
+  type: 'test'
+  ...
+# Subtest: Agent open and gateway forwarding retain old booleans and only advertise an explicit supported lease
+ok 17 - Agent open and gateway forwarding retain old booleans and only advertise an explicit supported lease
+  ---
+  duration_ms: 4.342474
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1628.560417

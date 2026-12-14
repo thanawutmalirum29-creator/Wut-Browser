@@ -1,0 +1,88 @@
+# Wut Browser — current handoff
+
+Updated: 2026-12-15 06:20 Asia/Bangkok. Continue the existing PR; do not restart the project.
+
+## Current source and release boundary
+
+- Candidate: [PR #31](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/31), `feature/smart-streaming-host`. This checkpoint publishes the reviewed repairs below; read the live PR head and new workflow inputs before qualification.
+- Previous failed candidate: `48af8cdf02594d14f102d06cc6fbf337635c1f7f`, tree `8b097947776609e5db86ff4c050826031d964758`, tested PR merge `9c4943138fe23ad44732e45f5b5da7c77f3c5cf7`. Main/base remains `f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e`. PR #29 and #30 are already ancestors; do not merge their work again.
+- Published: [Stable v0.2.0](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.2.0), Android code 11, production Web 0.3.5. Candidate Android/Desktop/Cloud 0.2.1, code 12, Web 0.3.6 is not released.
+- Merge and publication remain on hold. Preserve main, signed stable assets and `web/production-web.json` until the existing release gates pass.
+
+## Progress — unchanged acceptance rubric
+
+Overall **10/21 = 47.6% (48% rounded)**. A bug fix or a passing subset does not complete a delivery stage.
+
+| Workstream | Accepted stages |
+| --- | --- |
+| Existing connection fixes | 2/3 |
+| Smart Streaming | 2/3 |
+| Update Center | 2/3 |
+| Universal Host and Android recovery | 2/3 |
+| Preview | 2/3 |
+| Physical devices and networks | 0/3 |
+| Stable release and final branch organization | 0/3 |
+
+## Original candidate failures (48af8cd)
+
+[Android/Desktop/Cloud run 49409267785](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49409267785), attempt 1, belongs to the candidate above. Read its latest status before using the table; an in-progress run is not qualified.
+
+| Scope | Observed result |
+| --- | --- |
+| Web 49409267818 / Runtime 49409267754 | GitHub reports success; previous evidence remains tied to its own source |
+| Build, Windows/Linux Desktop, Cloud Host, Cloud Play, smoke 1/2/4/6 | GitHub jobs report success; not a whole-release acceptance |
+| Cloud smoke 8 | Failed at the unchanged exact ordered-input trace assertion; original report omitted the actual sequence |
+| API 37 controls | Failed: rendered control for requesting the deferred tab through the tab strip |
+| API 35 regression | 41 methods: 38 pass, 1 fail, 2 allowed unsupported-provider skips; same rendered-control failure |
+| API 37 canonical | 67 methods: 58 pass, 1 fail, 8 deliberate skips; runner complete, same rendered-control failure; no timeout in this run |
+| API 37 other primary shards and three isolated upgrade lanes | GitHub jobs report success; failed controls/canonical cannot be replaced by these |
+| Cloud 8-stream 30/60 minutes | Original 30-minute report verified: 1,800,277 ms, 61 checkpoints, 8 streams. 60 minutes still running; neither certifies repaired input bytes |
+
+Original job logs, artifact IDs, hashes and exact-source bindings are retained in the continuation evidence. A missing native trace remains unknown, even when a separate defect is reproduced.
+
+## Reviewed integration prepared for new qualification
+
+The working integration includes all approved source and preserved evidence below. The actual new PR head/merge/run IDs must be read after publication. The old run remains failed and is never rewritten. Author commit IDs in local receipts identify worktree snapshots; GitHub publication uses an exactly equal Git tree with a new server-authored commit ID. The publication source map records those local source trees and the integrated blob hashes.
+
+- Android SessionStore: reject callbacks no longer replace pending authorized retirement writes; source `f3f9640`. JVM 119/119, instrumentation 68-method compile; new native method still pending.
+- Receiver: cancelled unsent old input, possible-hold ownership through unknown ACKs, immutable cleanup retries, and legacy drag input pause without closing/relaunching the session. Final author `8935ba8`, full evidence tip `9920eab`; independent 11/11. The early healthy-frame inference was corrected in its retained evidence.
+- Legacy lease timer: predecessor `ee8f3bf` adopted; independent 11/11 and original failure trace retained.
+- Desktop startup: preserve still-authorized encrypted sessions/profiles after real EADDRINUSE; author `ad979590`, independent 3/3, browser stub scope explicit. Three literal test names now satisfy the unchanged release inventory; no validator change.
+- Android observation: author `d84511bb`, 15 test-only lines clear the public observer cache before the same native predicates. Both original and fixture-enabled diagnostics show missing cached B → fresh enabled/clickable B without input or metadata change. Corrected run `49415911793`, artifact `16820167674`, remains 2 pass/1 original failure; it is diagnosis, not qualification. All original selectors, assertions, physical taps and 45-second deadline remain unchanged.
+- Integrated targeted input tests: 22/22; Desktop JUnit 3/3 accepted by the unchanged inventory validator. Integrated Web typecheck/build passed, shell `2ec516dafac1c93b106680a6`. Actual browser tests remain pending because local native launch was denied at socket creation; no sandbox reduction.
+- Main, production pin, version numbers, original test inventories, canonical timeout and qualification title remain unchanged.
+
+## Actual four-agent team and isolated work
+
+| Agent | Ownership / current state |
+| --- | --- |
+| Root | Publish the reviewed integrated tree to the existing PR, freeze candidate, inspect full evidence, and control Preview merge/publication |
+| `host_android` | Observer diagnosis and Desktop startup repairs complete; own fresh Android native lanes, SessionStore method, upgrade and canonical evidence |
+| `web_streaming` | Receiver repair and independent Android review complete; own fresh Web/Runtime artifacts and exact built asset closure |
+| `qa_security` | Independent source reviews complete; own fresh Desktop/Cloud smoke and 30/60-minute originals, with old-source endurance kept separate |
+
+Use four agents total. Historical references to six agents in the archive describe the predecessor's run, not available concurrency now.
+
+## Work completed in this continuation
+
+- Read live branches, commits, PRs, Actions and releases through the owner GitHub connection; clone matched the current candidate SHA/tree. Preserved existing follow-up branches instead of rewriting them.
+- Reviewed the existing input-lease timer repair. Exact original player source fails its new phase regression; the repaired targeted suite passes 11/11. Native/browser execution and new full CI are still required.
+- Fixed rejected session saves replacing an earlier accepted retirement queued under the same coalescing key. Error delivery is now an ordered, noncoalescing barrier. Added a deterministic Android test for both malformed and stale rejection paths, authenticating real ciphertext with a fresh worker. Two independent source reviews approved it; local JVM 119/119 and instrumentation compilation passed, while device execution remains pending.
+- Existing Python release/CI checks pass 70/70. This does not certify Android, browser, endurance or signed upgrade.
+- Local browser installation initially failed because binaries were absent and the official Playwright download returned HTTP 403. Preserve setup failures separately from product failures. Recover only through supported project artifacts or CI; retain sandbox and TLS validation.
+
+## Next actions
+
+1. Publish the reviewed integration with expected-head checks. Local source validation and independent reviews are complete; native qualification remains pending. Bind new CI to its actual head, merge, tree, inputs and runner.
+2. Freeze the candidate while collecting fresh originals. Keep diagnostic evidence and subsequent status-only checkpoints on the separate work branch so they do not restart qualification. Diagnose actual failures without changing deadlines or lowering assertions.
+3. Require the unchanged Android canonical/API 35/shards/upgrades, Web, Runtime, Desktop, Cloud and independent 8-stream 30/60-minute Preview gates. Reuse only when the existing planner and validators allow the exact inputs.
+4. Only after all required gates pass: preflight main, PR, release/tag collisions and in-flight publication; merge #31 with `[publish-preview-v0.2.1]`. Freeze actual main through signing, production-signed 11→12 install-over and public-download verification.
+5. Publish only `v0.2.1-preview`, prerelease, not Latest. Physical Android/iPad/Safari, real carrier changes/reboot/gameplay, authorized external hosts and Stable 120-minute acceptance remain separate pending requirements. No paid infrastructure or public relay.
+
+## Durable history and governing documents
+
+- [Previous complete handoff](AI_HANDOFF_ARCHIVE_20261215.md) preserves every prior checkpoint, failed result, source and original reference, including `work/qualification-48af8cd` at `7aa3aa8`.
+- [Previous complete project status](PROJECT_STATUS_ARCHIVE_20261215.md); [current project status](PROJECT_STATUS.md).
+- [Roadmap](ROADMAP.md), [master plan](docs/MASTER_PLAN.md), [release controls](docs/RELEASE_PIPELINE.md), [CI reuse](docs/CI_REUSE.md), [legacy handoff](HANDOFF.md).
+
+Update this summary and the technical evidence when actual results change. Local commits and unqualified checkpoints are not releases.

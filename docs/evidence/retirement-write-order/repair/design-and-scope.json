@@ -1,0 +1,46 @@
+{
+  "status": "independently-reviewed-local-checkpoint-awaiting-fresh-device-ci",
+  "base": "bc3960a2084a55c8ece19bce98538d1b87dd790c",
+  "branch": "work/retirement-write-order-20261215",
+  "scope": [
+    "core ProfileRetirementLedger and its regression tests",
+    "SessionStore ordered metadata submission/writing and real-device regression source"
+  ],
+  "authority": [
+    "New caller snapshots validate against accepted IDs, so coalescing or stale new submissions cannot resurrect an accepted retirement.",
+    "Already-owned writes merge only authenticated or successfully committed predecessors, so a future accepted retirement cannot retroactively invalidate an earlier checkpoint.",
+    "An atomic successful write updates committed IDs; encoding or persistence failure does not.",
+    "Before authenticated authority is loaded, submissions enter a serialized noncoalesced queue. A pending-cold counter prevents warm acceptance overtaking them.",
+    "Cold authenticated conflict rejects the complete new proposal before it can reserve unrelated IDs.",
+    "Legacy queue writes use the same committed-predecessor validation and success publication.",
+    "Existing failed-write markers, read barriers and genuine failure notices remain operative."
+  ],
+  "synchronization": [
+    "admissionLock protects the cold count and warm acceptance/enqueue only; it does not cover disk I/O.",
+    "Queued actions run outside queueLock. Cold work decrements its counter in finally.",
+    "retirementsLoaded is volatile and is set only after an authenticated snapshot read/migration.",
+    "Ledger set operations are synchronized and return owned sets; no rollback removes another valid submission."
+  ],
+  "regressions": [
+    "Exact original pure-core proof independently reproduces A prequeue, B prequeue, A revalidation failure; sequential control passes.",
+    "New core cases preserve two ordered checkpoints, reject writes stale after durable retirement, keep unwritten IDs separate, and reject a cold conflicting proposal without reserving its unrelated ID.",
+    "New real-device fixture source blocks the preceding actual encoder with a bounded latch, queues deletionA, flush/read barriers, then deletionB, and requires both durable checkpoints, exact retained IDs, untouched metadata and no false storage error.",
+    "Cold device control authenticates disk-retiredB, rejects a conflicting proposal retiringC without changing ciphertext, then successfully saves legitimate activeC; genuine failure signaling remains.",
+    "All previous migration, corruption, ownership, CLEAR non-replay, restore and malformed-token tests remain required."
+  ],
+  "unchanged": [
+    "Gaming controls/selectors/timeout budgets",
+    "API35/canonical release validator and CI selection",
+    "schema3 wire fields and encryption/signing",
+    "native exact-ID deletion and CLEAR semantics",
+    "profile/tab identity reservations and no tab limit"
+  ],
+  "qualification": [
+    "Local119JVM passed and instrumentation compiled. No device execution performed locally.",
+    "Currentbc API35 actual2failures and canonical1200s incomplete result remain preserved, with unchanged validators rejecting both.",
+    "The first original Store exception was swallowed; the exact-source scheduling defect is proven, but original exception and accessibility mechanism are not claimed as directly traced.",
+    "Root owns separate canonical elapsed-time/resource investigation."
+  ],
+  "recordedAtUTC": "2026-12-14T21:46:38.445591+00:00",
+  "independentReview": "independent-ordering-review.json"
+}

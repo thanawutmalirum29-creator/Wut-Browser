@@ -95,3 +95,20 @@ test('Five shaped payload rates with deterministic latency variation', () => {
     assert.ok(n.variation > 0)
   }
 })
+
+test('64/128/512 kbps presets budget real response bytes and keep pacing through a tap', () => {
+  for (const [rate, height] of [[64, 144], [128, 240], [512, 360]]) {
+    const n = new WutNetwork()
+    const mode = 'kb' + rate
+    const plan = n.plan(0, { mode, height: 720 })
+    assert.equal(plan.height, height)
+    assert.equal(plan.kbps, rate)
+    n.charge(mode, 100, 48000)
+    n.interact(101)
+    assert.equal(n.wait(101, mode), Math.ceil((48000 + 512) * 8 / (rate * .75)) - 1)
+    assert.equal(n.wait(101, 'auto'), 0)
+    assert.equal(n.wait(12000, mode), 0)
+    assert.equal(n.plan(200, { mode, height: 144 }).height, 144)
+    assert.equal(new WutNetwork().wait(200, mode), 0)
+  }
+})

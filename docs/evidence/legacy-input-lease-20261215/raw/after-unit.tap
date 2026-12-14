@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: held native keys and pointer expire without frame renewal and late releases stay idempotent
+ok 1 - held native keys and pointer expire without frame renewal and late releases stay idempotent
+  ---
+  duration_ms: 6.624356
+  type: 'test'
+  ...
+# Subtest: a native down completing after expiry is released after completion without a fresh lease
+ok 2 - a native down completing after expiry is released after completion without a fresh lease
+  ---
+  duration_ms: 1.280875
+  type: 'test'
+  ...
+# Subtest: an accepted keep before queued expiry protects the new lease from stale cleanup
+ok 3 - an accepted keep before queued expiry protects the new lease from stale cleanup
+  ---
+  duration_ms: 1.069836
+  type: 'test'
+  ...
+# Subtest: same sequence retries acknowledge the original down without reapplying or renewing it
+ok 4 - same sequence retries acknowledge the original down without reapplying or renewing it
+  ---
+  duration_ms: 2.305172
+  type: 'test'
+  ...
+# Subtest: close drains accepted native input, cancels its lease and rejects queued or later commands
+ok 5 - close drains accepted native input, cancels its lease and rejects queued or later commands
+  ---
+  duration_ms: 1.07216
+  type: 'test'
+  ...
+# Subtest: queued native commands own their input and cleanup attempts every held control
+ok 6 - queued native commands own their input and cleanup attempts every held control
+  ---
+  duration_ms: 1.071488
+  type: 'test'
+  ...
+# Subtest: only an opted-in controller advertises the lease on initial, duplicate and resumed sessions
+ok 7 - only an opted-in controller advertises the lease on initial, duplicate and resumed sessions
+  ---
+  duration_ms: 74.043473
+  type: 'test'
+  ...
+# Subtest: one pending keep preserves command order and never changes user ACK, focus or frame dirtiness
+ok 8 - one pending keep preserves command order and never changes user ACK, focus or frame dirtiness
+  ---
+  duration_ms: 4.739819
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 689.515587

@@ -1,0 +1,1472 @@
+{
+  "schema": 1,
+  "status": "passed-independent-original-artifact-review",
+  "head": "e8f1865254747eedafc91aae21e75458a8c97391",
+  "base": "f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e",
+  "tested": "abfa0ea4c3b632026102905c2cb7ca8a68dcfc30",
+  "testedParents": [
+    "f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e",
+    "e8f1865254747eedafc91aae21e75458a8c97391"
+  ],
+  "tree": "0bd2d5b1fe9e7e67634b1d74b088df4d8a5cc8c6",
+  "shell": "73c64f71aba5e421fce75e13",
+  "method": "Read-only assertions over original SHA-checked GitHub artifacts and genuine REST metadata; no product rebuild or test rerun.",
+  "runs": [
+    {
+      "id": 49374819542,
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49374819542",
+      "status": "success",
+      "attempt": 2,
+      "sourceProducerAttempt": 1,
+      "activeJobs": 9,
+      "retire": "intentionally skipped",
+      "environment": {
+        "ImageOS": "ubuntu26",
+        "ImageVersion": "20261129.15.1",
+        "RUNNER_ARCH": "X64",
+        "RUNNER_OS": "Linux",
+        "chrome": "Google Chrome 158.0.8127.88"
+      },
+      "jobs": [
+        {
+          "id": 151967393568,
+          "name": "Cloud Play from Wut Web on webkit",
+          "conclusion": "success"
+        },
+        {
+          "id": 151967395842,
+          "name": "Cloud Play from Wut Web on chromium",
+          "conclusion": "success"
+        },
+        {
+          "id": 151967396822,
+          "name": "Cloud Play from Wut Web on firefox",
+          "conclusion": "success"
+        },
+        {
+          "id": 151967397161,
+          "name": "retire",
+          "conclusion": "skipped"
+        },
+        {
+          "id": 151967397813,
+          "name": "PWA and local files on Linux WebKit",
+          "conclusion": "success"
+        },
+        {
+          "id": 151967458755,
+          "name": "Owned runtime on chromium",
+          "conclusion": "success"
+        },
+        {
+          "id": 151967476342,
+          "name": "evidence",
+          "conclusion": "success"
+        },
+        {
+          "id": 151967480104,
+          "name": "static-web",
+          "conclusion": "success"
+        },
+        {
+          "id": 151967495047,
+          "name": "Owned runtime on firefox",
+          "conclusion": "success"
+        },
+        {
+          "id": 151967499284,
+          "name": "Owned runtime on webkit",
+          "conclusion": "success"
+        }
+      ],
+      "sourceReceipt": {
+        "path": "source-web/source.json",
+        "sha256": "1581024f3e44dc086cfff05ebdd8d109fd302dc69bb63978009099cd1d5ce6c0"
+      }
+    },
+    {
+      "id": 49374819324,
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49374819324",
+      "status": "success",
+      "attempt": 1,
+      "sourceProducerAttempt": 1,
+      "activeJobs": 5,
+      "retire": "intentionally skipped",
+      "environment": {
+        "ImageOS": "ubuntu26",
+        "ImageVersion": "20261129.15.1",
+        "RUNNER_ARCH": "X64",
+        "RUNNER_OS": "Linux",
+        "chrome": "Google Chrome 158.0.8127.88"
+      },
+      "jobs": [
+        {
+          "id": 151957128091,
+          "name": "evidence",
+          "conclusion": "success"
+        },
+        {
+          "id": 151957297562,
+          "name": "Owned WASI host and package contracts",
+          "conclusion": "success"
+        },
+        {
+          "id": 151957297564,
+          "name": "Owned runtime contracts on firefox",
+          "conclusion": "success"
+        },
+        {
+          "id": 151957297614,
+          "name": "Owned runtime contracts on chromium",
+          "conclusion": "success"
+        },
+        {
+          "id": 151957297620,
+          "name": "Owned runtime contracts on webkit",
+          "conclusion": "success"
+        },
+        {
+          "id": 151957300706,
+          "name": "retire",
+          "conclusion": "skipped"
+        }
+      ],
+      "sourceReceipt": {
+        "path": "source-runtime/source.json",
+        "sha256": "084b711ea6299b68b5045ef07e5db94458a89585e4c74e479bc725d0a93d7ba1"
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16802290387,
+      "name": "wut-webkit-pwa-abfa0ea4c3b632026102905c2cb7ca8a68dcfc30-1",
+      "localName": "webkit-pwa",
+      "size_in_bytes": 1188957,
+      "digest": "sha256:adf7cbfe454cb1ffae6704afb0983b6a36cc7cf28b7128ecddda5a1a907ac9ba",
+      "qualifying": true
+    },
+    {
+      "id": 16801347374,
+      "name": "wut-web-cloud-chromium-abfa0ea4c3b632026102905c2cb7ca8a68dcfc30-1",
+      "localName": "cloud-chromium",
+      "size_in_bytes": 3501189,
+      "digest": "sha256:4ffcc7c14ab717e538a8658a939e736d6b2cd2e1f716e0d390ec8a1ead5acff3",
+      "qualifying": true
+    },
+    {
+      "id": 16800547903,
+      "name": "source-1",
+      "localName": "source-web",
+      "size_in_bytes": 3153,
+      "digest": "sha256:cdc4508ad4679fd0ba220623c99e9d176ec1aac9546b9d4d310c1f59604b71e3",
+      "qualifying": true
+    },
+    {
+      "id": 16799758880,
+      "name": "wut-web-cloud-firefox-abfa0ea4c3b632026102905c2cb7ca8a68dcfc30-1",
+      "localName": "cloud-firefox",
+      "size_in_bytes": 2693165,
+      "digest": "sha256:70ed0072c2d1b80f76191f53458eba7ddeccbe200ba8514ea3fffb1aa0c7b410",
+      "qualifying": true
+    },
+    {
+      "id": 16802365048,
+      "name": "source-1",
+      "localName": "source-runtime",
+      "size_in_bytes": 2968,
+      "digest": "sha256:4d87d4a6b2a221f967817efa20a94727fdbfcd3aaa162eb04d69806287ec1469",
+      "qualifying": true
+    },
+    {
+      "id": 16801551770,
+      "name": "wut-runtime-prototype-chromium-abfa0ea4c3b632026102905c2cb7ca8a68dcfc30-1",
+      "localName": "prototype-chromium",
+      "size_in_bytes": 832904,
+      "digest": "sha256:612215d3b320ddbf10c35911edcdec78f4458733c5b3dec6c2f2ee5ade3d29b7",
+      "qualifying": true
+    },
+    {
+      "id": 16800663566,
+      "name": "wut-runtime-prototype-firefox-abfa0ea4c3b632026102905c2cb7ca8a68dcfc30-1",
+      "localName": "prototype-firefox",
+      "size_in_bytes": 919029,
+      "digest": "sha256:7678a0c1be8b971e4fbae2b37eed5d5fcac1a4e5c88f03402d0bd5f553d5ce66",
+      "qualifying": true
+    },
+    {
+      "id": 16799859788,
+      "name": "wut-runtime-prototype-host-abfa0ea4c3b632026102905c2cb7ca8a68dcfc30-1",
+      "localName": "prototype-host",
+      "size_in_bytes": 2498,
+      "digest": "sha256:95e596139b1726db016bb78d6a357039517dad2f3cc53ec3abeca14cb6103bca",
+      "qualifying": true
+    },
+    {
+      "id": 16799668977,
+      "name": "wut-runtime-prototype-webkit-abfa0ea4c3b632026102905c2cb7ca8a68dcfc30-1",
+      "localName": "prototype-webkit",
+      "size_in_bytes": 939371,
+      "digest": "sha256:33171f44276839102f76a26008e77e3ab54b8f9e175e27c4753a2988b834d1a4",
+      "qualifying": true
+    },
+    {
+      "id": 16802515384,
+      "name": "wut-runtime-webkit-abfa0ea4c3b632026102905c2cb7ca8a68dcfc30-1",
+      "localName": "owned-webkit",
+      "size_in_bytes": 6617540,
+      "digest": "sha256:5fb95b99f4816b17340d939e546a048750807b91dc5fa323d9d8dfc8c03c7554",
+      "qualifying": true
+    },
+    {
+      "id": 16801237313,
+      "name": "wut-runtime-chromium-abfa0ea4c3b632026102905c2cb7ca8a68dcfc30-1",
+      "localName": "owned-chromium",
+      "size_in_bytes": 6358790,
+      "digest": "sha256:38d32b49dfa0808715daa477fe8628fab1f3383dcc12875074a31970f853c5af",
+      "qualifying": true
+    },
+    {
+      "id": 16800218348,
+      "name": "wut-runtime-firefox-abfa0ea4c3b632026102905c2cb7ca8a68dcfc30-1",
+      "localName": "owned-firefox",
+      "size_in_bytes": 6802352,
+      "digest": "sha256:7ab1f0ee6cc0a55f69892126515b4e75fadda2ff9cb05cd6b8083fa0b8032bec",
+      "qualifying": true
+    },
+    {
+      "id": 16800274227,
+      "name": "wut-web-abfa0ea4c3b632026102905c2cb7ca8a68dcfc30-1",
+      "localName": "static-web",
+      "size_in_bytes": 6936930,
+      "digest": "sha256:b03d81a58c51d83efea8b321cd91bd2b3d21c8bbf9bb8f6ed15f3fd5293d877b",
+      "qualifying": true
+    },
+    {
+      "id": 16800024856,
+      "name": "wut-web-cloud-webkit-abfa0ea4c3b632026102905c2cb7ca8a68dcfc30-1",
+      "localName": "cloud-webkit-attempt1",
+      "size_in_bytes": 574,
+      "digest": "sha256:44d08ed5cb146637868d0ab27ca7d72125a6b01a7b22f72ffff125a7cb4e7e1d",
+      "qualifying": false
+    },
+    {
+      "id": 16801648489,
+      "name": "wut-web-cloud-webkit-abfa0ea4c3b632026102905c2cb7ca8a68dcfc30-2",
+      "localName": "cloud-webkit",
+      "size_in_bytes": 2692649,
+      "digest": "sha256:04a0008a6cbc44bd811b6d1ba58cb82837d502ba14cb5b60977eb2d5818b0e1e",
+      "qualifying": true
+    }
+  ],
+  "staticDistribution": {
+    "path": "static-distribution-review.json",
+    "sha256": "2c3acfa738511952cf913c2999ead7517724a1287444277cded590f6846f5e8e"
+  },
+  "selectiveRetry": {
+    "acceptedWebAttempt": 2,
+    "freshWebKitJob": 151967393568,
+    "originalSetupCancellation": {
+      "path": "webkit-attempt1-diagnostic.json",
+      "sha256": "0c316e59ace14e92afec5943ea0a96536a833b2cfc757cbd2c8eaa1a5ca1f40a"
+    },
+    "copiedJobsProvenance": {
+      "path": "copied-job-provenance-review.json",
+      "sha256": "efa216b31eee7a4f799afde14b97979d8c92775113f179d8d9f989cd0a009ed3"
+    },
+    "failedPartialArtifactExcluded": 16800024856
+  },
+  "staticSuites": [
+    {
+      "report": {
+        "path": "static-web/test-results/browser/browser-report.json",
+        "sha256": "89283a2880c2cd9aaa2434c1d473da95011b010e4b66337ecf5be54579abb4bd"
+      },
+      "status": "passed",
+      "assertions": 130,
+      "engines": [
+        {
+          "engine": "chromium",
+          "version": "151.0.7922.34",
+          "status": "passed"
+        },
+        {
+          "engine": "firefox",
+          "version": "153.0",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "report": {
+        "path": "static-web/test-results/hosting/hosting-report.json",
+        "sha256": "50a803b1137d05a35127b64c0808d08c805c15ab211c4fb052d1e6b13024cbf6"
+      },
+      "status": "passed",
+      "assertions": 421,
+      "engines": [
+        {
+          "engine": "chromium",
+          "version": "151.0.7922.34",
+          "status": "passed"
+        },
+        {
+          "engine": "firefox",
+          "version": "153.0",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "report": {
+        "path": "static-web/test-results/local-files/report.json",
+        "sha256": "9ace750bec5c1d96bf45edb07c95e9ba88daba4c1c856bd6c2ae77e345b57838"
+      },
+      "status": "passed",
+      "assertions": 306,
+      "engines": [
+        {
+          "engine": "chromium",
+          "version": "151.0.7922.34",
+          "status": "passed"
+        },
+        {
+          "engine": "firefox",
+          "version": "153.0",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "report": {
+        "path": "static-web/test-results/local-files-ui/report.json",
+        "sha256": "d18e2ad327c464a7803d6bfb5bf92f06369381d5d8d8e6b5db34a0dccc13a98a"
+      },
+      "status": "passed",
+      "assertions": 204,
+      "engines": [
+        {
+          "engine": "chromium",
+          "version": "151.0.7922.34",
+          "status": "passed"
+        },
+        {
+          "engine": "firefox",
+          "version": "153.0",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "report": {
+        "path": "static-web/test-results/pwa/pwa-lifecycle-report.json",
+        "sha256": "887637f5bcf844c924b36212f3e01c000e1319127e402f59064fdefa81ee180a"
+      },
+      "status": "passed",
+      "assertions": null,
+      "engines": [
+        {
+          "engine": "chromium",
+          "version": "151.0.7922.34",
+          "status": "passed"
+        },
+        {
+          "engine": "firefox",
+          "version": "153.0",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "report": {
+        "path": "static-web/test-results/pwa-compat/pwa-compat-report.json",
+        "sha256": "2fc5673bd9a5794177d51a58c61679a8b6730dfe7755dc0269fc8ca96d422eaf"
+      },
+      "status": "passed",
+      "assertions": 172,
+      "engines": [
+        {
+          "engine": "chromium",
+          "version": "151.0.7922.34",
+          "status": "passed"
+        },
+        {
+          "engine": "firefox",
+          "version": "153.0",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "report": {
+        "path": "static-web/test-results/storage/storage-report.json",
+        "sha256": "e68d9cdc41b52df626211db29d25060692248225a2187794fad4ca850afbed39"
+      },
+      "status": "passed",
+      "assertions": null,
+      "engines": [
+        {
+          "engine": "chromium",
+          "version": "151.0.7922.34",
+          "status": "passed"
+        },
+        {
+          "engine": "firefox",
+          "version": "153.0",
+          "status": "passed"
+        }
+      ]
+    }
+  ],
+  "trustedPointerRegression": [
+    {
+      "engine": "chromium",
+      "version": "151.0.7922.34",
+      "report": {
+        "path": "static-web/test-results/local-files-ui/report.json",
+        "sha256": "d18e2ad327c464a7803d6bfb5bf92f06369381d5d8d8e6b5db34a0dccc13a98a"
+      },
+      "assertions": 100,
+      "sources": {
+        "files": 16,
+        "candidateCommit": "e8f1865254747eedafc91aae21e75458a8c97391",
+        "allMatched": true
+      },
+      "selectionRefresh": {
+        "retained": true,
+        "retainedLabel": true,
+        "selected": "26f71ae3-943b-43d4-a8d7-c2957da9781a",
+        "events": [
+          {
+            "type": "pointerdown",
+            "trusted": true
+          },
+          {
+            "type": "pointerup",
+            "trusted": true
+          },
+          {
+            "type": "click",
+            "trusted": true
+          }
+        ]
+      }
+    },
+    {
+      "engine": "firefox",
+      "version": "153.0",
+      "report": {
+        "path": "static-web/test-results/local-files-ui/report.json",
+        "sha256": "d18e2ad327c464a7803d6bfb5bf92f06369381d5d8d8e6b5db34a0dccc13a98a"
+      },
+      "assertions": 103,
+      "sources": {
+        "files": 16,
+        "candidateCommit": "e8f1865254747eedafc91aae21e75458a8c97391",
+        "allMatched": true
+      },
+      "selectionRefresh": {
+        "retained": true,
+        "retainedLabel": true,
+        "selected": "284a98e0-73eb-4fda-8557-5216ebe44482",
+        "events": [
+          {
+            "type": "pointerdown",
+            "trusted": true
+          },
+          {
+            "type": "pointerup",
+            "trusted": true
+          },
+          {
+            "type": "click",
+            "trusted": true
+          }
+        ]
+      }
+    },
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "report": {
+        "path": "webkit-pwa/local-files-ui-webkit/report.json",
+        "sha256": "0da926a7a7621986507744e4206c15484abb543e04093f71286f56e068bade30"
+      },
+      "assertions": 101,
+      "sources": {
+        "files": 16,
+        "candidateCommit": "e8f1865254747eedafc91aae21e75458a8c97391",
+        "allMatched": true
+      },
+      "selectionRefresh": {
+        "retained": true,
+        "retainedLabel": true,
+        "selected": "5d416c68-0125-4528-ab9b-9cc46a033df0",
+        "events": [
+          {
+            "type": "pointerdown",
+            "trusted": true
+          },
+          {
+            "type": "pointerup",
+            "trusted": true
+          },
+          {
+            "type": "click",
+            "trusted": true
+          }
+        ]
+      }
+    }
+  ],
+  "cloudPlay": [
+    {
+      "engine": "chromium",
+      "version": "151.0.7922.34",
+      "status": "passed",
+      "report": {
+        "path": "cloud-chromium/result.json",
+        "sha256": "1e1a5a31c0f89c6f296c6f17451fce09b1f55b5bfe93f3a1815a4519d0e1f069"
+      },
+      "scope": "Desktop engines with touch and responsive layouts. HTTPS fixture routed to the real local Wut host. No physical iOS or WAN claim.",
+      "stream": true,
+      "mediaDecoded": [
+        1280,
+        720,
+        true,
+        true,
+        0,
+        1
+      ],
+      "snapshot": {
+        "decoded": [
+          640,
+          360
+        ],
+        "keyboardAck": true,
+        "canvasStable": true
+      },
+      "profileOrigin": "canonical launch, reload, profile switch, restore and forget passed",
+      "profilesReport": {
+        "path": "cloud-chromium/profiles.json",
+        "sha256": "d8f9e232b2871f693789f039ed3b30aa5e0e213ce4a18f29efecf3e120f29bf8"
+      },
+      "upgrade": {
+        "from": "7f46fe7e1e852701d05fd17a",
+        "to": "73c64f71aba5e421fce75e13",
+        "report": {
+          "path": "cloud-chromium/profiles-upgrade.json",
+          "sha256": "342deef52847f2b9bab0b762c0d8f0aee38d83356527ecf683ea54d60d782cd5"
+        }
+      }
+    },
+    {
+      "engine": "firefox",
+      "version": "153.0",
+      "status": "passed",
+      "report": {
+        "path": "cloud-firefox/result.json",
+        "sha256": "cbafbb95f1c86984370de903a37048c26a70d231599ab09c2673a6ab7f3bee88"
+      },
+      "scope": "Desktop engines with touch and responsive layouts. HTTPS fixture routed to the real local Wut host. No physical iOS or WAN claim.",
+      "stream": true,
+      "mediaDecoded": [
+        1280,
+        720,
+        true,
+        true,
+        0,
+        1
+      ],
+      "snapshot": {
+        "decoded": [
+          640,
+          360
+        ],
+        "keyboardAck": true,
+        "canvasStable": true
+      },
+      "profileOrigin": "canonical launch, reload, profile switch, restore and forget passed",
+      "profilesReport": {
+        "path": "cloud-firefox/profiles.json",
+        "sha256": "2a5715baff52f18a6cfd1ba894fcabd94dcb36953a37152ae284fac2efef3a97"
+      },
+      "upgrade": {
+        "from": "7f46fe7e1e852701d05fd17a",
+        "to": "73c64f71aba5e421fce75e13",
+        "report": {
+          "path": "cloud-firefox/profiles-upgrade.json",
+          "sha256": "f5d879c08571328203d5f6862d9559bc6b25dd2333c7c3143589623a46cb8c73"
+        }
+      }
+    },
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "status": "passed",
+      "report": {
+        "path": "cloud-webkit/result.json",
+        "sha256": "17b7ec5e0bde341e3f30629d0bc71cef88fa00a00d02285087c6870e29e296c4"
+      },
+      "scope": "Desktop engines with touch and responsive layouts. HTTPS fixture routed to the real local Wut host. No physical iOS or WAN claim.",
+      "stream": true,
+      "mediaDecoded": [
+        1280,
+        720,
+        true,
+        true,
+        0,
+        1
+      ],
+      "snapshot": {
+        "decoded": [
+          640,
+          360
+        ],
+        "keyboardAck": true,
+        "canvasStable": true
+      },
+      "profileOrigin": "canonical launch, reload, profile switch, restore and forget passed",
+      "profilesReport": {
+        "path": "cloud-webkit/profiles.json",
+        "sha256": "c69ee504f0eebd3d398d74ff413447d5de4d4ad72a3e4e426a74674cc2123806"
+      },
+      "upgrade": {
+        "from": "7f46fe7e1e852701d05fd17a",
+        "to": "73c64f71aba5e421fce75e13",
+        "report": {
+          "path": "cloud-webkit/profiles-upgrade.json",
+          "sha256": "a4ec5bb80623c61a22e4168816d4ae5391ce0f830e1b1b58afcbd3425cb8ffaf"
+        }
+      }
+    }
+  ],
+  "updateCenter": [
+    {
+      "engine": "chromium",
+      "version": "158.0.8127.88",
+      "report": {
+        "path": "owned-chromium/web/test-results/update-center-chromium/report.json",
+        "sha256": "caef459798b90c428b70761efe17753f40db4375ea2e0988173eba9ac4386b1c"
+      },
+      "status": "passed",
+      "pageErrors": [],
+      "steps": [
+        {
+          "name": "seed-owned-launcher-and-encrypted-host",
+          "status": "passed"
+        },
+        {
+          "name": "reject-sibling-window",
+          "status": "passed"
+        },
+        {
+          "name": "reject-corrupt-stable-bundle",
+          "status": "passed"
+        },
+        {
+          "name": "switch-to-released-stable",
+          "status": "passed"
+        },
+        {
+          "name": "offline-stable-preview-roundtrip",
+          "status": "passed"
+        },
+        {
+          "name": "reject-newer-storage-schema",
+          "status": "passed"
+        },
+        {
+          "name": "reject-active-game",
+          "status": "passed"
+        },
+        {
+          "name": "no-page-errors",
+          "status": "passed"
+        }
+      ],
+      "sources": {
+        "files": 10,
+        "candidateCommit": "e8f1865254747eedafc91aae21e75458a8c97391",
+        "allMatched": true
+      },
+      "snapshot": {
+        "files": 74,
+        "bytes": 1916563,
+        "allMatchedStaticArtifact": true
+      },
+      "stable": {
+        "version": "0.3.5",
+        "bundleSha256": "37113deab638e72f915fcf43f0e2aef6b02f38f8e6e1d5d8040d490d23f4f972"
+      }
+    },
+    {
+      "engine": "firefox",
+      "version": "153.0",
+      "report": {
+        "path": "owned-firefox/web/test-results/update-center-firefox/report.json",
+        "sha256": "5fb5626758c3e6b9538a44cb42dab3527508b7de4cf28046323ef41ae39dd9c2"
+      },
+      "status": "passed",
+      "pageErrors": [],
+      "steps": [
+        {
+          "name": "seed-owned-launcher-and-encrypted-host",
+          "status": "passed"
+        },
+        {
+          "name": "reject-sibling-window",
+          "status": "passed"
+        },
+        {
+          "name": "reject-corrupt-stable-bundle",
+          "status": "passed"
+        },
+        {
+          "name": "switch-to-released-stable",
+          "status": "passed"
+        },
+        {
+          "name": "offline-stable-preview-roundtrip",
+          "status": "passed"
+        },
+        {
+          "name": "reject-newer-storage-schema",
+          "status": "passed"
+        },
+        {
+          "name": "reject-active-game",
+          "status": "passed"
+        },
+        {
+          "name": "no-page-errors",
+          "status": "passed"
+        }
+      ],
+      "sources": {
+        "files": 10,
+        "candidateCommit": "e8f1865254747eedafc91aae21e75458a8c97391",
+        "allMatched": true
+      },
+      "snapshot": {
+        "files": 74,
+        "bytes": 1916563,
+        "allMatchedStaticArtifact": true
+      },
+      "stable": {
+        "version": "0.3.5",
+        "bundleSha256": "37113deab638e72f915fcf43f0e2aef6b02f38f8e6e1d5d8040d490d23f4f972"
+      }
+    },
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "report": {
+        "path": "owned-webkit/web/test-results/update-center-webkit/report.json",
+        "sha256": "cb87d0660f80755e917bc7d4822bf79b4e933b06c945f847ca8822c5c4137b74"
+      },
+      "status": "passed",
+      "pageErrors": [],
+      "steps": [
+        {
+          "name": "seed-owned-launcher-and-encrypted-host",
+          "status": "passed"
+        },
+        {
+          "name": "reject-sibling-window",
+          "status": "passed"
+        },
+        {
+          "name": "reject-corrupt-stable-bundle",
+          "status": "passed"
+        },
+        {
+          "name": "switch-to-released-stable",
+          "status": "passed"
+        },
+        {
+          "name": "offline-stable-preview-roundtrip",
+          "status": "passed"
+        },
+        {
+          "name": "reject-newer-storage-schema",
+          "status": "passed"
+        },
+        {
+          "name": "reject-active-game",
+          "status": "passed"
+        },
+        {
+          "name": "no-page-errors",
+          "status": "passed"
+        }
+      ],
+      "sources": {
+        "files": 10,
+        "candidateCommit": "e8f1865254747eedafc91aae21e75458a8c97391",
+        "allMatched": true
+      },
+      "snapshot": {
+        "files": 74,
+        "bytes": 1916563,
+        "allMatchedStaticArtifact": true
+      },
+      "stable": {
+        "version": "0.3.5",
+        "bundleSha256": "37113deab638e72f915fcf43f0e2aef6b02f38f8e6e1d5d8040d490d23f4f972"
+      }
+    }
+  ],
+  "localRuntimeRecovery": [
+    {
+      "engine": "chromium",
+      "launches": [
+        {
+          "at": "2026-12-14T19:40:14.510Z",
+          "version": "158.0.8127.88",
+          "existingProfile": false
+        },
+        {
+          "at": "2026-12-14T19:40:34.316Z",
+          "version": "158.0.8127.88",
+          "existingProfile": true
+        }
+      ],
+      "report": {
+        "path": "owned-chromium/evidence/local-runtime-lab-chromium/report.json",
+        "sha256": "7cb5ad29a4ff8d61b60d570ddc3eda693a633ecb3b7e5cee021768a33881ee2c"
+      },
+      "status": "passed",
+      "assertions": 229,
+      "sources": {
+        "files": 4,
+        "candidateCommit": "e8f1865254747eedafc91aae21e75458a8c97391",
+        "allMatched": true
+      },
+      "snapshot": {
+        "files": 74,
+        "bytes": 1916563,
+        "allMatchedStaticArtifact": true
+      },
+      "initialLoadRetry": {
+        "kind": "actual-owned-http503-once",
+        "status": "passed",
+        "pageErrors": [],
+        "cacheEviction": {
+          "name": "wut-web-shell:/:73c64f71aba5e421fce75e13",
+          "path": "/local-runtime/62e7a3003097312cd1a949e0/runtime-library/",
+          "originalSha256": "0cde8c75ea6757beb23add8ecc39cb2b566dd9bc78524e82a0310f1e69d0bdbb",
+          "deleted": true,
+          "absent": true
+        },
+        "originResponses": [
+          {
+            "path": "/local-runtime/62e7a3003097312cd1a949e0/runtime-library/",
+            "method": "GET",
+            "shell": "73c64f71aba5e421fce75e13",
+            "status": 503
+          },
+          {
+            "path": "/local-runtime/62e7a3003097312cd1a949e0/runtime-library/",
+            "method": "GET",
+            "shell": "73c64f71aba5e421fce75e13",
+            "status": 200
+          }
+        ],
+        "responses": [
+          {
+            "url": "http://127.0.0.1:38839/local-runtime/62e7a3003097312cd1a949e0/runtime-library/",
+            "status": 503,
+            "fromServiceWorker": true
+          },
+          {
+            "url": "http://127.0.0.1:38839/local-runtime/62e7a3003097312cd1a949e0/runtime-library/",
+            "status": 200,
+            "fromServiceWorker": true
+          }
+        ],
+        "retainedOrbitId": "9cd9c4b5-66cf-4d22-8926-53ee8375e369",
+        "workerBefore": [
+          {
+            "url": "http://127.0.0.1:38839/runtime/orbit-worker.js",
+            "terminateCalls": 0
+          }
+        ],
+        "workerAfter": [
+          {
+            "url": "http://127.0.0.1:38839/runtime/orbit-worker.js",
+            "terminateCalls": 0
+          }
+        ],
+        "profileRemoved": true
+      },
+      "shellRecovery": {
+        "status": "passed",
+        "workerSha256": "a63d51a224416884cb28db1bdad83fc425f311992a9c08cf27842aac68ac232e",
+        "steps": [
+          {
+            "title": "concurrent-preview-miss-has-one-verified-download",
+            "status": "passed"
+          },
+          {
+            "title": "gzip-repair-preserves-native-response-semantics",
+            "status": "passed"
+          },
+          {
+            "title": "modified-navigation-is-inert-and-retry-fetches-again",
+            "status": "passed"
+          },
+          {
+            "title": "redirect-is-rejected-without-following",
+            "status": "passed"
+          },
+          {
+            "title": "body-timeout-aborts-and-clears-the-flight",
+            "status": "passed"
+          },
+          {
+            "title": "stopped-origin-is-inert-and-online-retry-keeps-data",
+            "status": "passed"
+          },
+          {
+            "title": "held-preview-response-cannot-cross-a-channel-change",
+            "status": "passed"
+          },
+          {
+            "title": "corrupt-stable-bundle-never-falls-back-to-current-assets",
+            "status": "passed"
+          },
+          {
+            "title": "wrong-preview-policy-build-fails-closed",
+            "status": "passed"
+          },
+          {
+            "title": "stable-repair-retains-its-bytes-and-stricter-worker-policy",
+            "status": "passed"
+          },
+          {
+            "title": "recovery-has-no-unexpected-errors-or-external-traffic",
+            "status": "passed"
+          }
+        ],
+        "bodyTimeoutMs": 10033,
+        "pageErrors": [],
+        "expectedRejectionDiagnostics": [],
+        "nativeWorkerChecks": [
+          {
+            "path": "/sw.js",
+            "method": "GET",
+            "shell": "73c64f71aba5e421fce75e13",
+            "status": 200,
+            "serviceWorker": "script"
+          }
+        ]
+      }
+    },
+    {
+      "engine": "firefox",
+      "launches": [
+        {
+          "at": "2026-12-14T19:40:13.847Z",
+          "version": "153.0",
+          "existingProfile": false
+        },
+        {
+          "at": "2026-12-14T19:40:18.273Z",
+          "version": "153.0",
+          "existingProfile": true
+        }
+      ],
+      "report": {
+        "path": "owned-firefox/evidence/local-runtime-lab-firefox/report.json",
+        "sha256": "014e7998082e25fef6cc96c3bf2e4cf7e659854082912bd39c0c77ecd6f6f4f0"
+      },
+      "status": "passed",
+      "assertions": 229,
+      "sources": {
+        "files": 4,
+        "candidateCommit": "e8f1865254747eedafc91aae21e75458a8c97391",
+        "allMatched": true
+      },
+      "snapshot": {
+        "files": 74,
+        "bytes": 1916563,
+        "allMatchedStaticArtifact": true
+      },
+      "initialLoadRetry": {
+        "kind": "actual-owned-http503-once",
+        "status": "passed",
+        "pageErrors": [],
+        "cacheEviction": {
+          "name": "wut-web-shell:/:73c64f71aba5e421fce75e13",
+          "path": "/local-runtime/62e7a3003097312cd1a949e0/runtime-library/",
+          "originalSha256": "0cde8c75ea6757beb23add8ecc39cb2b566dd9bc78524e82a0310f1e69d0bdbb",
+          "deleted": true,
+          "absent": true
+        },
+        "originResponses": [
+          {
+            "path": "/local-runtime/62e7a3003097312cd1a949e0/runtime-library/",
+            "method": "GET",
+            "shell": "73c64f71aba5e421fce75e13",
+            "status": 503
+          },
+          {
+            "path": "/local-runtime/62e7a3003097312cd1a949e0/runtime-library/",
+            "method": "GET",
+            "shell": "73c64f71aba5e421fce75e13",
+            "status": 200
+          }
+        ],
+        "responses": [
+          {
+            "url": "http://127.0.0.1:45455/local-runtime/62e7a3003097312cd1a949e0/runtime-library/",
+            "status": 503,
+            "fromServiceWorker": true
+          },
+          {
+            "url": "http://127.0.0.1:45455/local-runtime/62e7a3003097312cd1a949e0/runtime-library/",
+            "status": 200,
+            "fromServiceWorker": true
+          }
+        ],
+        "retainedOrbitId": "ec3c6f5d-f8c1-4f6e-b8fb-3aa14ece4a67",
+        "workerBefore": [
+          {
+            "url": "http://127.0.0.1:45455/runtime/orbit-worker.js",
+            "terminateCalls": 0
+          }
+        ],
+        "workerAfter": [
+          {
+            "url": "http://127.0.0.1:45455/runtime/orbit-worker.js",
+            "terminateCalls": 0
+          }
+        ],
+        "profileRemoved": true
+      },
+      "shellRecovery": {
+        "status": "passed",
+        "workerSha256": "a63d51a224416884cb28db1bdad83fc425f311992a9c08cf27842aac68ac232e",
+        "steps": [
+          {
+            "title": "concurrent-preview-miss-has-one-verified-download",
+            "status": "passed"
+          },
+          {
+            "title": "gzip-repair-preserves-native-response-semantics",
+            "status": "passed"
+          },
+          {
+            "title": "modified-navigation-is-inert-and-retry-fetches-again",
+            "status": "passed"
+          },
+          {
+            "title": "redirect-is-rejected-without-following",
+            "status": "passed"
+          },
+          {
+            "title": "body-timeout-aborts-and-clears-the-flight",
+            "status": "passed"
+          },
+          {
+            "title": "stopped-origin-is-inert-and-online-retry-keeps-data",
+            "status": "passed"
+          },
+          {
+            "title": "held-preview-response-cannot-cross-a-channel-change",
+            "status": "passed"
+          },
+          {
+            "title": "corrupt-stable-bundle-never-falls-back-to-current-assets",
+            "status": "passed"
+          },
+          {
+            "title": "wrong-preview-policy-build-fails-closed",
+            "status": "passed"
+          },
+          {
+            "title": "stable-repair-retains-its-bytes-and-stricter-worker-policy",
+            "status": "passed"
+          },
+          {
+            "title": "recovery-has-no-unexpected-errors-or-external-traffic",
+            "status": "passed"
+          }
+        ],
+        "bodyTimeoutMs": 10121,
+        "pageErrors": [],
+        "expectedRejectionDiagnostics": [],
+        "nativeWorkerChecks": [
+          {
+            "path": "/sw.js",
+            "method": "GET",
+            "shell": "73c64f71aba5e421fce75e13",
+            "status": 200,
+            "serviceWorker": "script"
+          },
+          {
+            "path": "/sw.js",
+            "method": "GET",
+            "shell": "73c64f71aba5e421fce75e13",
+            "status": 200,
+            "serviceWorker": "script"
+          }
+        ]
+      }
+    },
+    {
+      "engine": "webkit",
+      "launches": [
+        {
+          "at": "2026-12-14T19:40:15.385Z",
+          "version": "26.5",
+          "existingProfile": false
+        },
+        {
+          "at": "2026-12-14T19:40:18.961Z",
+          "version": "26.5",
+          "existingProfile": true
+        }
+      ],
+      "report": {
+        "path": "owned-webkit/evidence/local-runtime-lab-webkit/report.json",
+        "sha256": "979113d211e468a54227b9308781814d70e41263066e7bddd1ef8c7bbc6282a5"
+      },
+      "status": "passed",
+      "assertions": 229,
+      "sources": {
+        "files": 4,
+        "candidateCommit": "e8f1865254747eedafc91aae21e75458a8c97391",
+        "allMatched": true
+      },
+      "snapshot": {
+        "files": 74,
+        "bytes": 1916563,
+        "allMatchedStaticArtifact": true
+      },
+      "initialLoadRetry": {
+        "kind": "actual-owned-http503-once",
+        "status": "passed",
+        "pageErrors": [],
+        "cacheEviction": {
+          "name": "wut-web-shell:/:73c64f71aba5e421fce75e13",
+          "path": "/local-runtime/62e7a3003097312cd1a949e0/runtime-library/",
+          "originalSha256": "0cde8c75ea6757beb23add8ecc39cb2b566dd9bc78524e82a0310f1e69d0bdbb",
+          "deleted": true,
+          "absent": true
+        },
+        "originResponses": [
+          {
+            "path": "/local-runtime/62e7a3003097312cd1a949e0/runtime-library/",
+            "method": "GET",
+            "shell": "73c64f71aba5e421fce75e13",
+            "status": 503
+          },
+          {
+            "path": "/local-runtime/62e7a3003097312cd1a949e0/runtime-library/",
+            "method": "GET",
+            "shell": "73c64f71aba5e421fce75e13",
+            "status": 200
+          }
+        ],
+        "responses": [
+          {
+            "url": "http://127.0.0.1:42789/local-runtime/62e7a3003097312cd1a949e0/runtime-library/",
+            "status": 503,
+            "fromServiceWorker": true
+          },
+          {
+            "url": "http://127.0.0.1:42789/local-runtime/62e7a3003097312cd1a949e0/runtime-library/",
+            "status": 200,
+            "fromServiceWorker": true
+          }
+        ],
+        "retainedOrbitId": "f587ea6f-0683-4be0-99a8-25128732baf3",
+        "workerBefore": [
+          {
+            "url": "http://127.0.0.1:42789/runtime/orbit-worker.js",
+            "terminateCalls": 0
+          }
+        ],
+        "workerAfter": [
+          {
+            "url": "http://127.0.0.1:42789/runtime/orbit-worker.js",
+            "terminateCalls": 0
+          }
+        ],
+        "profileRemoved": true
+      },
+      "shellRecovery": {
+        "status": "passed",
+        "workerSha256": "a63d51a224416884cb28db1bdad83fc425f311992a9c08cf27842aac68ac232e",
+        "steps": [
+          {
+            "title": "concurrent-preview-miss-has-one-verified-download",
+            "status": "passed"
+          },
+          {
+            "title": "gzip-repair-preserves-native-response-semantics",
+            "status": "passed"
+          },
+          {
+            "title": "modified-navigation-is-inert-and-retry-fetches-again",
+            "status": "passed"
+          },
+          {
+            "title": "redirect-is-rejected-without-following",
+            "status": "passed"
+          },
+          {
+            "title": "body-timeout-aborts-and-clears-the-flight",
+            "status": "passed"
+          },
+          {
+            "title": "stopped-origin-is-inert-and-online-retry-keeps-data",
+            "status": "passed"
+          },
+          {
+            "title": "held-preview-response-cannot-cross-a-channel-change",
+            "status": "passed"
+          },
+          {
+            "title": "corrupt-stable-bundle-never-falls-back-to-current-assets",
+            "status": "passed"
+          },
+          {
+            "title": "wrong-preview-policy-build-fails-closed",
+            "status": "passed"
+          },
+          {
+            "title": "stable-repair-retains-its-bytes-and-stricter-worker-policy",
+            "status": "passed"
+          },
+          {
+            "title": "recovery-has-no-unexpected-errors-or-external-traffic",
+            "status": "passed"
+          }
+        ],
+        "bodyTimeoutMs": 10040,
+        "pageErrors": [
+          "Response served by service worker is an error",
+          "Response served by service worker is an error",
+          "Response served by service worker is an error",
+          "Response served by service worker is an error"
+        ],
+        "expectedRejectionDiagnostics": [
+          {
+            "message": "Response served by service worker is an error",
+            "pageUrl": "http://127.0.0.1:37411/",
+            "phase": "held-preview-response-cannot-cross-a-channel-change",
+            "at": "2026-12-14T19:40:15.003Z"
+          },
+          {
+            "message": "Response served by service worker is an error",
+            "pageUrl": "http://127.0.0.1:37411/",
+            "phase": "corrupt-stable-bundle-never-falls-back-to-current-assets",
+            "at": "2026-12-14T19:40:15.019Z"
+          },
+          {
+            "message": "Response served by service worker is an error",
+            "pageUrl": "http://127.0.0.1:37411/",
+            "phase": "corrupt-stable-bundle-never-falls-back-to-current-assets",
+            "at": "2026-12-14T19:40:15.020Z"
+          },
+          {
+            "message": "Response served by service worker is an error",
+            "pageUrl": "http://127.0.0.1:37411/",
+            "phase": "wrong-preview-policy-build-fails-closed",
+            "at": "2026-12-14T19:40:15.044Z"
+          }
+        ],
+        "nativeWorkerChecks": [
+          {
+            "path": "/sw.js",
+            "method": "GET",
+            "shell": "73c64f71aba5e421fce75e13",
+            "status": 200,
+            "serviceWorker": "script"
+          },
+          {
+            "path": "/sw.js",
+            "method": "GET",
+            "shell": "73c64f71aba5e421fce75e13",
+            "status": 200,
+            "serviceWorker": "script"
+          }
+        ]
+      }
+    }
+  ],
+  "prototypeRuntime": [
+    {
+      "engine": "chromium",
+      "category": "concurrency",
+      "status": "passed",
+      "assertions": 80,
+      "report": {
+        "path": "prototype-chromium/concurrency/report.json",
+        "sha256": "e067694c89636303f2523a06849572823fdda3332c9384b5ad02a5a1d4b5d3d9"
+      }
+    },
+    {
+      "engine": "chromium",
+      "category": "library",
+      "status": "passed",
+      "assertions": 226,
+      "report": {
+        "path": "prototype-chromium/library/report.json",
+        "sha256": "4973cbaac3e70226937f5eac14f29b4df4fd90bbeadde095d1328b9ca1c48d3a"
+      }
+    },
+    {
+      "engine": "chromium",
+      "category": "coordinator",
+      "status": "passed",
+      "assertions": 218,
+      "report": {
+        "path": "prototype-chromium/coordinator/report.json",
+        "sha256": "4121068527f140dc848811e7f828f03539414b3e647ec165de8e6e06e6b77198"
+      }
+    },
+    {
+      "engine": "chromium",
+      "category": "packages",
+      "status": "passed",
+      "assertions": 93,
+      "report": {
+        "path": "prototype-chromium/packages/report.json",
+        "sha256": "0d61efeb58e137e1fabe9868bb82ce9a42bdba37496cc63258438f06794dc243"
+      }
+    },
+    {
+      "engine": "chromium",
+      "category": "wasi",
+      "status": "passed",
+      "assertions": 48,
+      "report": {
+        "path": "prototype-chromium/wasi/report.json",
+        "sha256": "548afddef709f332ed585d24d341ad7bb351e47d9cfbe29442bfec356ee0d26a"
+      }
+    },
+    {
+      "engine": "firefox",
+      "category": "concurrency",
+      "status": "passed",
+      "assertions": 80,
+      "report": {
+        "path": "prototype-firefox/concurrency/report.json",
+        "sha256": "aa316a6e58a46607455edcaf972a7ba09a2f1579cb67a13be477d03a3e2ba23c"
+      }
+    },
+    {
+      "engine": "firefox",
+      "category": "library",
+      "status": "passed",
+      "assertions": 226,
+      "report": {
+        "path": "prototype-firefox/library/report.json",
+        "sha256": "887674bbcc7bcf698df4e79e41e0fe60e28181b9117b0978b41738082675652b"
+      }
+    },
+    {
+      "engine": "firefox",
+      "category": "coordinator",
+      "status": "passed",
+      "assertions": 218,
+      "report": {
+        "path": "prototype-firefox/coordinator/report.json",
+        "sha256": "19b9be009003a30bd68f5c59ee84ade0bdd4f765fa988f650c3325459b622620"
+      }
+    },
+    {
+      "engine": "firefox",
+      "category": "packages",
+      "status": "passed",
+      "assertions": 93,
+      "report": {
+        "path": "prototype-firefox/packages/report.json",
+        "sha256": "4616f09d3eefa5c0e9c092ca1b80a24f74eadb63e783a5027a5a9bf79df73552"
+      }
+    },
+    {
+      "engine": "firefox",
+      "category": "wasi",
+      "status": "passed",
+      "assertions": 48,
+      "report": {
+        "path": "prototype-firefox/wasi/report.json",
+        "sha256": "65988b665ee6848e3edb2a01b9f14a0f1cbbead4da1a5f48bb4ee93c52075a6b"
+      }
+    },
+    {
+      "engine": "webkit",
+      "category": "concurrency",
+      "status": "passed",
+      "assertions": 80,
+      "report": {
+        "path": "prototype-webkit/concurrency/report.json",
+        "sha256": "fcd58cdcda1efa978eca170a872095813a2f7e797e46997c16e1fe661bed8f5f"
+      }
+    },
+    {
+      "engine": "webkit",
+      "category": "library",
+      "status": "passed",
+      "assertions": 226,
+      "report": {
+        "path": "prototype-webkit/library/report.json",
+        "sha256": "5af53a27588ea241177d2767e9635267293f053117cb0de7e366f17634afa936"
+      }
+    },
+    {
+      "engine": "webkit",
+      "category": "coordinator",
+      "status": "passed",
+      "assertions": 218,
+      "report": {
+        "path": "prototype-webkit/coordinator/report.json",
+        "sha256": "4b6271221c9a49d9d22df620ae072700ffa2ebbec9774b6b09be59838c257d99"
+      }
+    },
+    {
+      "engine": "webkit",
+      "category": "packages",
+      "status": "passed",
+      "assertions": 93,
+      "report": {
+        "path": "prototype-webkit/packages/report.json",
+        "sha256": "b8879038f3568261e5ea163f5ee85280bd5cb127b60ad27652017e061548f9c7"
+      }
+    },
+    {
+      "engine": "webkit",
+      "category": "wasi",
+      "status": "passed",
+      "assertions": 48,
+      "report": {
+        "path": "prototype-webkit/wasi/report.json",
+        "sha256": "fe0ace1f1ac5a20408503ca97a6c61b11f2cc45e02443981e57182e147a1cdf2"
+      }
+    }
+  ],
+  "prototypeHost": {
+    "status": "passed",
+    "assertions": 55,
+    "report": {
+      "path": "prototype-host/packages/report.json",
+      "sha256": "74271354a098496c6e1ac19fd517b51abfe4f620de77627d2d43c9f8bbdff9b8"
+    }
+  },
+  "aggregateVerifier": {
+    "path": "aggregate-merge-evidence.json",
+    "sha256": "74711924919f5d93ccda1c6ea712329026f306a9d744ea9302a0f9e8a5c4bb7e"
+  },
+  "limitations": [
+    "These are exact PR synthetic-merge receipts, not future merged-main or release publication receipts.",
+    "Desktop browser engine tests do not establish physical iOS/Android, installed Home Screen, or WAN behavior.",
+    "Cloud Play proves actual CI media/snapshot decode and controls; no FPS or bandwidth performance number is inferred.",
+    "Four WebKit native error diagnostics are expected in deliberate shell-recovery rejection controls; initial real503 retry and Update Center have no page errors.",
+    "Android, standalone Cloud/Host/Desktop, timed endurance, live deployment, and final release gates are reviewed separately."
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "status": "independently_verified_original_windows_artifact",
+  "run": 49374819338,
+  "attempt": 1,
+  "head": "e8f1865254747eedafc91aae21e75458a8c97391",
+  "source": "abfa0ea4c3b632026102905c2cb7ca8a68dcfc30",
+  "tree": "0bd2d5b1fe9e7e67634b1d74b088df4d8a5cc8c6",
+  "artifact": 16800449025,
+  "archiveBytes": 237215947,
+  "archiveDigest": "sha256:07bd12a410deba1cd266b5ef99dd40d80941601f3269ce46dc1b4f804e73c4ab",
+  "originalZipCRC": true,
+  "sourceReceiptExactlyMatches": true,
+  "sourceReceiptVerification": "../source-windows/verification.json",
+  "unchangedCanonicalReportValidatorPassed": true,
+  "checks": {
+    "installers": [
+      {
+        "status": "passed",
+        "executable": "Wut Browser.exe",
+        "platform": "win32",
+        "scope": "installer-launch-and-isolation",
+        "versions": {
+          "electron": "45.7.0",
+          "chrome": "156.0.8078.129"
+        }
+      },
+      {
+        "status": "passed",
+        "executable": "wut-browser-0.2.1-portable.exe",
+        "platform": "win32",
+        "scope": "installer-launch-and-isolation",
+        "versions": {
+          "electron": "45.7.0",
+          "chrome": "156.0.8078.129"
+        }
+      }
+    ],
+    "sha256": {
+      "wut-browser-0.2.1-setup.exe": "658ea9893cbe79a8582bf5aa5adbe79c5297e10356b6c894a42a773eef19e4bf",
+      "wut-browser-0.2.1-portable.exe": "a6c1b4f3fd315bf2871db8f9abca4348d4e958df96d2d924d2eac40a2763899b"
+    },
+    "tests": 69,
+    "app": [
+      {
+        "status": "passed",
+        "platform": "win32",
+        "scope": "isolation-navigation-recovery-and-reopen",
+        "versions": {
+          "electron": "45.7.0",
+          "chrome": "156.0.8078.129"
+        }
+      }
+    ],
+    "network": [
+      {
+        "status": "passed",
+        "platform": "win32",
+        "scope": "cloud-profiles-input-navigation-failover-and-host",
+        "recovery": "os-vault-reopen",
+        "versions": {
+          "electron": "45.7.0",
+          "chrome": "156.0.8078.129"
+        }
+      }
+    ]
+  },
+  "captureRegressionCases": [
+    {
+      "name": "navigation during attachment releases that session before allocating a replacement",
+      "file": "D:/a/Wut-Browser/Wut-Browser/desktop/host/test/capture-lifetime.test.mjs",
+      "time": "0.003520"
+    },
+    {
+      "name": "navigation during measurement cannot issue a stale screenshot after that measurement finishes",
+      "file": "D:/a/Wut-Browser/Wut-Browser/desktop/host/test/capture-lifetime.test.mjs",
+      "time": "0.000459"
+    },
+    {
+      "name": "a late old screenshot cannot clear or detach the replacement capture",
+      "file": "D:/a/Wut-Browser/Wut-Browser/desktop/host/test/capture-lifetime.test.mjs",
+      "time": "0.000492"
+    },
+    {
+      "name": "a pending detach retains one lease until actual close",
+      "file": "D:/a/Wut-Browser/Wut-Browser/desktop/host/test/capture-lifetime.test.mjs",
+      "time": "0.000576"
+    },
+    {
+      "name": "a rejected detach retains one lease until actual close",
+      "file": "D:/a/Wut-Browser/Wut-Browser/desktop/host/test/capture-lifetime.test.mjs",
+      "time": "0.001005"
+    },
+    {
+      "name": "closing during attachment never allocates another capture or waits for cleanup to reject new work",
+      "file": "D:/a/Wut-Browser/Wut-Browser/desktop/host/test/capture-lifetime.test.mjs",
+      "time": "0.000342"
+    },
+    {
+      "name": "an unsuccessful attachment can be retried without retaining a poisoned capture",
+      "file": "D:/a/Wut-Browser/Wut-Browser/desktop/host/test/capture-lifetime.test.mjs",
+      "time": "0.000395"
+    },
+    {
+      "name": "closing also releases a frame already waiting behind retired cleanup",
+      "file": "D:/a/Wut-Browser/Wut-Browser/desktop/host/test/capture-lifetime.test.mjs",
+      "time": "0.000366"
+    },
+    {
+      "name": "a finite history transition abandons only its capture and keeps the same profile ready for fresh scaled images",
+      "file": "D:/a/Wut-Browser/Wut-Browser/desktop/host/test/capture-navigation.test.mjs",
+      "time": "9.525959"
+    }
+  ],
+  "limits": [
+    "Qualification artifact only; no publication authorization inferred.",
+    "Timed workload and other platform qualification are tracked independently."
+  ]
+}

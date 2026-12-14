@@ -1,0 +1,178 @@
+INSTRUMENTATION_STATUS: class=dev.wut.browser.AdaptiveDeviceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=9
+INSTRUMENTATION_STATUS: stream=
+dev.wut.browser.AdaptiveDeviceTest:
+INSTRUMENTATION_STATUS: test=unopenedMetadataDoesNotAllocateAndAFullBudgetPreservesGameDocuments
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=dev.wut.browser.AdaptiveDeviceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=9
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=unopenedMetadataDoesNotAllocateAndAFullBudgetPreservesGameDocuments
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=dev.wut.browser.AdaptiveDeviceTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=9
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=fullscreenWithTabsSwitchesLiveDocumentsAndPlainModeHidesControls
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=dev.wut.browser.AdaptiveDeviceTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=9
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=fullscreenWithTabsSwitchesLiveDocumentsAndPlainModeHidesControls
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=dev.wut.browser.AdaptiveDeviceTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=9
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=criticalPolicyReclaimsOrdinaryBackgroundButRetainsVisibleAndGameSessions
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=dev.wut.browser.AdaptiveDeviceTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=9
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=criticalPolicyReclaimsOrdinaryBackgroundButRetainsVisibleAndGameSessions
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=dev.wut.browser.AdaptiveDeviceTest
+INSTRUMENTATION_STATUS: current=4
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=9
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=adaptiveSettingsAndGameFlagsSurviveEncryptedSaveAndActivityRecreation
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=dev.wut.browser.AdaptiveDeviceTest
+INSTRUMENTATION_STATUS: current=4
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=9
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=adaptiveSettingsAndGameFlagsSurviveEncryptedSaveAndActivityRecreation
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=dev.wut.browser.AdaptiveDeviceTest
+INSTRUMENTATION_STATUS: current=5
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=9
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=repeatedOpenCloseReleasesOwnershipAndKeepsProtectedDocument
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=dev.wut.browser.AdaptiveDeviceTest
+INSTRUMENTATION_STATUS: current=5
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=9
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=repeatedOpenCloseReleasesOwnershipAndKeepsProtectedDocument
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=dev.wut.browser.AdaptiveDeviceTest
+INSTRUMENTATION_STATUS: current=6
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=9
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=normalRecoveryDoesNotOverrideManualSuspension
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=dev.wut.browser.AdaptiveDeviceTest
+INSTRUMENTATION_STATUS: current=6
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=9
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=normalRecoveryDoesNotOverrideManualSuspension
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=dev.wut.browser.GamingControlsDeviceTest
+INSTRUMENTATION_STATUS: current=7
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=9
+INSTRUMENTATION_STATUS: stream=
+dev.wut.browser.GamingControlsDeviceTest:
+INSTRUMENTATION_STATUS: test=fullscreenPickerRepeatsUntilRememberedAndSurvivesActivityRecreation
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=dev.wut.browser.GamingControlsDeviceTest
+INSTRUMENTATION_STATUS: current=7
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=9
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=fullscreenPickerRepeatsUntilRememberedAndSurvivesActivityRecreation
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=dev.wut.browser.GamingControlsDeviceTest
+INSTRUMENTATION_STATUS: current=8
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=9
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=popupReturnControlAndExternalSignInExplanationPreserveTheOpener
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=dev.wut.browser.GamingControlsDeviceTest
+INSTRUMENTATION_STATUS: current=8
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=9
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=popupReturnControlAndExternalSignInExplanationPreserveTheOpener
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=dev.wut.browser.GamingControlsDeviceTest
+INSTRUMENTATION_STATUS: current=9
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=9
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=resourceWarningCancellationAndAcceptanceUseTheVisibleControls
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=dev.wut.browser.GamingControlsDeviceTest
+INSTRUMENTATION_STATUS: current=9
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=9
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Rendered control: request the deferred tab through the tab strip
+	at org.junit.Assert.fail(Assert.java:89)
+	at dev.wut.browser.GamingControlsDeviceTest.waitFor(GamingControlsDeviceTest.kt:601)
+	at dev.wut.browser.GamingControlsDeviceTest.requireControl(GamingControlsDeviceTest.kt:417)
+	at dev.wut.browser.GamingControlsDeviceTest.requireControl$default(GamingControlsDeviceTest.kt:415)
+	at dev.wut.browser.GamingControlsDeviceTest.tap(GamingControlsDeviceTest.kt:425)
+	at dev.wut.browser.GamingControlsDeviceTest.tap$default(GamingControlsDeviceTest.kt:424)
+	at dev.wut.browser.GamingControlsDeviceTest.resourceWarningCancellationAndAcceptanceUseTheVisibleControls$lambda$0(GamingControlsDeviceTest.kt:175)
+	at dev.wut.browser.GamingControlsDeviceTest.$r8$lambda$H4ARCSorB0Pn3Sxgaj4QD-MTX6c(GamingControlsDeviceTest.kt:0)
+	at dev.wut.browser.GamingControlsDeviceTest$$ExternalSyntheticLambda16.invoke(D8$$SyntheticClass:0)
+	at dev.wut.browser.GamingControlsDeviceTest.controlled(GamingControlsDeviceTest.kt:325)
+	at dev.wut.browser.GamingControlsDeviceTest.resourceWarningCancellationAndAcceptanceUseTheVisibleControls(GamingControlsDeviceTest.kt:142)
+
+INSTRUMENTATION_STATUS: stream=
+Error in resourceWarningCancellationAndAcceptanceUseTheVisibleControls(dev.wut.browser.GamingControlsDeviceTest):
+java.lang.AssertionError: Rendered control: request the deferred tab through the tab strip
+	at org.junit.Assert.fail(Assert.java:89)
+	at dev.wut.browser.GamingControlsDeviceTest.waitFor(GamingControlsDeviceTest.kt:601)
+	at dev.wut.browser.GamingControlsDeviceTest.requireControl(GamingControlsDeviceTest.kt:417)
+	at dev.wut.browser.GamingControlsDeviceTest.requireControl$default(GamingControlsDeviceTest.kt:415)
+	at dev.wut.browser.GamingControlsDeviceTest.tap(GamingControlsDeviceTest.kt:425)
+	at dev.wut.browser.GamingControlsDeviceTest.tap$default(GamingControlsDeviceTest.kt:424)
+	at dev.wut.browser.GamingControlsDeviceTest.resourceWarningCancellationAndAcceptanceUseTheVisibleControls$lambda$0(GamingControlsDeviceTest.kt:175)
+	at dev.wut.browser.GamingControlsDeviceTest.$r8$lambda$H4ARCSorB0Pn3Sxgaj4QD-MTX6c(GamingControlsDeviceTest.kt:0)
+	at dev.wut.browser.GamingControlsDeviceTest$$ExternalSyntheticLambda16.invoke(D8$$SyntheticClass:0)
+	at dev.wut.browser.GamingControlsDeviceTest.controlled(GamingControlsDeviceTest.kt:325)
+	at dev.wut.browser.GamingControlsDeviceTest.resourceWarningCancellationAndAcceptanceUseTheVisibleControls(GamingControlsDeviceTest.kt:142)
+
+INSTRUMENTATION_STATUS: test=resourceWarningCancellationAndAcceptanceUseTheVisibleControls
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 208.272
+There was 1 failure:
+1) resourceWarningCancellationAndAcceptanceUseTheVisibleControls(dev.wut.browser.GamingControlsDeviceTest)
+java.lang.AssertionError: Rendered control: request the deferred tab through the tab strip
+	at org.junit.Assert.fail(Assert.java:89)
+	at dev.wut.browser.GamingControlsDeviceTest.waitFor(GamingControlsDeviceTest.kt:601)
+	at dev.wut.browser.GamingControlsDeviceTest.requireControl(GamingControlsDeviceTest.kt:417)
+	at dev.wut.browser.GamingControlsDeviceTest.requireControl$default(GamingControlsDeviceTest.kt:415)
+	at dev.wut.browser.GamingControlsDeviceTest.tap(GamingControlsDeviceTest.kt:425)
+	at dev.wut.browser.GamingControlsDeviceTest.tap$default(GamingControlsDeviceTest.kt:424)
+	at dev.wut.browser.GamingControlsDeviceTest.resourceWarningCancellationAndAcceptanceUseTheVisibleControls$lambda$0(GamingControlsDeviceTest.kt:175)
+	at dev.wut.browser.GamingControlsDeviceTest.$r8$lambda$H4ARCSorB0Pn3Sxgaj4QD-MTX6c(GamingControlsDeviceTest.kt:0)
+	at dev.wut.browser.GamingControlsDeviceTest$$ExternalSyntheticLambda16.invoke(D8$$SyntheticClass:0)
+	at dev.wut.browser.GamingControlsDeviceTest.controlled(GamingControlsDeviceTest.kt:325)
+	at dev.wut.browser.GamingControlsDeviceTest.resourceWarningCancellationAndAcceptanceUseTheVisibleControls(GamingControlsDeviceTest.kt:142)
+
+FAILURES!!!
+Tests run: 9,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

@@ -232,6 +232,9 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                                 }
                             }
                         }
+                        // A notice over the phone toolbar can clip its accessibility nodes.
+                        // Overlay only the page without changing the WebView's measured size.
+                        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
                     }
                     if (!full && !tablet) {
                         tabs()
@@ -241,7 +244,6 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                 if (engine.savingForExternal) Surface(Modifier.align(Alignment.TopCenter).safeDrawingPadding().padding(8.dp), shape = RoundedCornerShape(10.dp)) {
                     Text(t("Saving tabs before leaving…", "กำลังบันทึกแท็บก่อนเปิดแอปอื่น…"), Modifier.padding(10.dp), fontSize = 12.sp)
                 }
-                SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
                 ShareTab(activity, th, !cloudPlay && panel == null && activity.customView == null &&
                     engine.networkReady && engine.settings.network.mode == NetworkMode.SYSTEM,
                     chooseAgent, { chooseAgent = false }, Modifier.align(Alignment.TopCenter))
@@ -661,7 +663,7 @@ private fun directMessage(issue: DirectIssue, th: Boolean): String {
     fun t(en: String, thai: String) = if (th) thai else en
     return when (issue) {
         DirectIssue.INVALID -> t("Use a WUT1 / WUT2 code from a trusted host.", "ใช้รหัส WUT1 / WUT2 จากเครื่องที่ไว้ใจ")
-        DirectIssue.EXPIRED -> t("Check your clock or request a new code. Codes last 10 minutes.", "ตรวจเวลาบนอุปกรณ์หรือขอรหัสใหม่ รหัสใช้ได้ 10 นาที")
+        DirectIssue.EXPIRED -> t("Check the clock. WUT1 lasts 10 minutes and WUT2 lasts 5.", "ตรวจนาฬิกา รหัส WUT1 ใช้ได้ 10 นาที และ WUT2 ใช้ได้ 5 นาที")
         DirectIssue.DENIED -> t("Access denied. Check for a used code or revoked device.", "เครื่องปฏิเสธสิทธิ์ ตรวจว่ารหัสใช้แล้วหรือถูกเพิกถอน")
         DirectIssue.WSS -> t("Check WebSocket (WSS) access.", "ตรวจว่าเครือข่ายอนุญาต WebSocket (WSS)")
         DirectIssue.RATE -> t("Too many requests. Try again later.", "คำขอมากเกินไป โปรดลองอีกครั้งภายหลัง")
@@ -827,6 +829,11 @@ private fun directMessage(issue: DirectIssue, th: Boolean): String {
                             }.onFailure { storageFailed = true }
                     }
                 }) { Text(t("Forget", "ลืมเครื่อง")) }
+            }
+        }
+        if (available && machines.orEmpty().any { it.direct }) {
+            TextButton(onClick = { fetched = false; refresh++ }) {
+                Text(t("Retry saved hosts", "เชื่อมต่อเครื่องที่บันทึกไว้อีกครั้ง"))
             }
         }
         if (storageFailed) Text(directMessage(DirectIssue.STORAGE, th))

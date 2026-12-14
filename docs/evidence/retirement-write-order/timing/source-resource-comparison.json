@@ -1,0 +1,141 @@
+{
+  "previous": {
+    "samplesSHA256": "263cceed0474e74e6386003bec3a6ce752a3b436381fe6052f54b3f7f8f1d734",
+    "allSamples": 119,
+    "matchedMethodLiveMainSamples": 70,
+    "cpuPercentOneCoreFromProc": {
+      "count": 70,
+      "median": 58.350054756495645,
+      "range": [
+        22.924350324238283,
+        113.65266873378489
+      ]
+    },
+    "mainPssKb": {
+      "count": 70,
+      "median": 290178.0,
+      "range": [
+        245811,
+        336763
+      ]
+    },
+    "localizationGestures": 5,
+    "localizationGestureObservationMs": 5470,
+    "localizationSettlements": [
+      "movement_settled",
+      "movement_settled",
+      "movement_settled",
+      "movement_settled",
+      "movement_settled"
+    ],
+    "deviceRun": {
+      "status": "passed",
+      "lane": "canonical",
+      "serial": "emulator-5554",
+      "source": "345e86820ade1cda3abb500bef5fcf3ed64cf3f0",
+      "androidApi": 37,
+      "sdkFull": "37.0",
+      "abi": "x86_64",
+      "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+      "systemImageRevision": "8",
+      "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+      "requiredProfileOperations": true,
+      "profileCapabilitiesMustActuallyPass": true,
+      "sequence": [
+        "full-suite-code12",
+        "profile-upgrade-12-to-13",
+        "published-source-11-to-12",
+        "same-source-12-to-13"
+      ],
+      "startedEpochMs": 1797280185864,
+      "finishedStage": "complete",
+      "exitCode": 0,
+      "finishedEpochMs": 1797281391852
+    },
+    "providerSHA256": "a78c98b74e45c0d266ddacca8a3b7070f1c8890727c636fdab2f25bd0133b278",
+    "emulatorVersionSHA256": "3ff97565dc43f47ef8751d5e1f25224e7f12a6283ebd43cd574071a26064e6e1"
+  },
+  "current": {
+    "samplesSHA256": "4007eadab04932304a05c425afbeea0073f60292eb19a39e153993df8863e376",
+    "allSamples": 120,
+    "matchedMethodLiveMainSamples": 114,
+    "cpuPercentOneCoreFromProc": {
+      "count": 113,
+      "median": 61.86121930569264,
+      "range": [
+        18.8115621276106,
+        101.95369041951304
+      ]
+    },
+    "mainPssKb": {
+      "count": 113,
+      "median": 288541,
+      "range": [
+        244953,
+        321651
+      ]
+    },
+    "localizationGestures": 5,
+    "localizationGestureObservationMs": 7935,
+    "localizationSettlements": [
+      "movement_settled",
+      "movement_settled",
+      "movement_settled",
+      "movement_settled",
+      "movement_settled"
+    ],
+    "deviceRun": {
+      "status": "failed",
+      "lane": "canonical",
+      "serial": "emulator-5554",
+      "source": "5d59d7d09358bd045e29fcc65f8afcc21edab477",
+      "androidApi": 37,
+      "sdkFull": "37.0",
+      "abi": "x86_64",
+      "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+      "systemImageRevision": "8",
+      "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+      "requiredProfileOperations": true,
+      "profileCapabilitiesMustActuallyPass": true,
+      "sequence": [
+        "full-suite-code12",
+        "profile-upgrade-12-to-13",
+        "published-source-11-to-12",
+        "same-source-12-to-13"
+      ],
+      "startedEpochMs": 1797282970292,
+      "finishedStage": "full-suite",
+      "exitCode": 124,
+      "finishedEpochMs": 1797284236316
+    },
+    "providerSHA256": "a78c98b74e45c0d266ddacca8a3b7070f1c8890727c636fdab2f25bd0133b278",
+    "emulatorVersionSHA256": "3ff97565dc43f47ef8751d5e1f25224e7f12a6283ebd43cd574071a26064e6e1"
+  },
+  "changedPaths": [
+    "app/src/androidTest/java/dev/wut/browser/ProfileOperationDeviceTest.kt",
+    "app/src/androidTest/java/dev/wut/browser/ProfileUpgradeDeviceTest.kt",
+    "app/src/androidTest/java/dev/wut/browser/SessionStoreDeviceTest.kt",
+    "app/src/main/java/dev/wut/browser/data/SessionStore.kt",
+    "app/src/main/java/dev/wut/browser/engine/BrowserEngine.kt",
+    "app/src/main/java/dev/wut/browser/ui/CloudHostSwitch.kt",
+    "app/src/test/java/dev/wut/browser/data/SessionRetirementMetadataTest.kt",
+    "core/src/main/kotlin/dev/wut/browser/core/BrowserModels.kt",
+    "core/src/main/kotlin/dev/wut/browser/core/ProfileRetirements.kt",
+    "core/src/test/kotlin/dev/wut/browser/core/ProfileRetirementsTest.kt"
+  ],
+  "unchangedRelevantSources": {
+    "app/src/androidTest/java/dev/wut/browser/AdaptiveDeviceTest.kt": "c7ce97b8bb387d828ce9043bae9fba110e403690dc0ca43afd824b4100bbeac2",
+    "app/src/androidTest/java/dev/wut/browser/GamingControlsDeviceTest.kt": "241fa4ab3401eee214eabc1d88355d7625d4809295e353474415d481955c0ac1",
+    "app/src/androidTest/java/dev/wut/browser/LocalizationDeviceTest.kt": "edacb4cfd84fcd1db8b0a6a57b597254b648daea3a2ba1a510bf02019f9f5532",
+    "app/src/androidTest/java/dev/wut/browser/fixtures/SystemFullscreenNotice.kt": "d79a53e07bbe7bb49f343d97a0c05cebef75d49a8dc3e34cb23b8d1aafc8d8ae",
+    "scripts/device-tests.sh": "b50516c7c5fd60a99931f8a07108df1f3f5b70134fa11af110edd7cf971cc83e",
+    "scripts/collect-process-metrics.py": "8289c56dec99bcebee8f3774654b8fc589e64e008d27e1efb0d70228acc66a51",
+    ".github/workflows/ci.yml": "7be6b5e42c23b22736e6b8b1a4c48442894217794022be4595bfa14136f53bc1"
+  },
+  "limits": [
+    "Guest app-only CPU samples are not host CPU or total emulator demand. Renderer attribution is unavailable where binding cannot be verified.",
+    "This is source/time correlation, not a controlled A/B causal measurement. Product retirement logic changed; hardware/runner scheduling was not recorded.",
+    "Later canonical logcat completions remain excluded from original raw pass counts.",
+    "Post-failure cpu-after is not comparable to earlier completed post-upgrade idle state."
+  ]
+}

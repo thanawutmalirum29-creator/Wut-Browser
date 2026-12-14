@@ -1,0 +1,121 @@
+{
+  "scope": "actual queue/status functions and frame transition guard; DOM effects stubbed; no browser/native proof",
+  "source": "/workspace/scratch/a3dade00c754/web-evidence/original-unified.js",
+  "sha256": "452073b00168b093e5e75672bcc0c8497396007b35677e3f1a707ddf3f784923",
+  "reports": [
+    {
+      "scenario": "late-ack-after-reconnect",
+      "modern": true,
+      "pass": false,
+      "failure": "queued pre-disconnect input must never start after reconnect\n\ntrue !== false\n",
+      "requests": [
+        {
+          "op": "control",
+          "seq": 1,
+          "commands": [
+            {
+              "op": "game",
+              "type": "key",
+              "key": "ArrowRight",
+              "down": true
+            }
+          ]
+        },
+        {
+          "op": "control",
+          "seq": 2,
+          "commands": [
+            {
+              "op": "game",
+              "type": "key",
+              "key": "ArrowLeft",
+              "down": true
+            },
+            {
+              "op": "game",
+              "type": "key",
+              "key": "ArrowLeft",
+              "down": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "uninterrupted-frame",
+      "modern": true,
+      "pass": true,
+      "requests": [
+        {
+          "op": "control",
+          "seq": 1,
+          "commands": [
+            {
+              "op": "game",
+              "type": "key",
+              "key": "ArrowRight",
+              "down": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "late-ack-after-reconnect",
+      "modern": false,
+      "pass": false,
+      "failure": "queued pre-disconnect input must never start after reconnect\n\ntrue !== false\n",
+      "requests": [
+        {
+          "op": "control",
+          "seq": 1,
+          "commands": [
+            {
+              "op": "game",
+              "type": "key",
+              "key": "ArrowRight",
+              "down": true
+            }
+          ]
+        },
+        {
+          "op": "control",
+          "seq": 2,
+          "commands": [
+            {
+              "op": "game",
+              "type": "key",
+              "key": "ArrowLeft",
+              "down": true
+            },
+            {
+              "op": "game",
+              "type": "key",
+              "key": "ArrowLeft",
+              "down": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "uninterrupted-frame",
+      "modern": false,
+      "pass": true,
+      "requests": [
+        {
+          "op": "control",
+          "seq": 1,
+          "commands": [
+            {
+              "op": "game",
+              "type": "key",
+              "key": "ArrowRight",
+              "down": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

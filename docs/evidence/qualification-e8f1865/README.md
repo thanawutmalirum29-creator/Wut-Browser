@@ -1,0 +1,22 @@
+# e8f1865 qualification checkpoint
+
+Recorded 15 December 2026 02:57 Asia/Bangkok. This evidence-only branch leaves the tested feature branch frozen.
+Candidate: `e8f1865254747eedafc91aae21e75458a8c97391`; tested PR merge: `abfa0ea4c3b632026102905c2cb7ca8a68dcfc30`; tree: `0bd2d5b1fe9e7e67634b1d74b088df4d8a5cc8c6`.
+The feature remains unmerged and no 0.2.1 release is claimed here.
+
+## Completed and independently reviewed
+
+- Windows and Linux original packages and raw results pass the unchanged report validators, including 69 Node cases on each platform and all nine added capture regression cases. Root independently rechecked the complete original ZIPs and extracted bytes, original source receipts, all inputs/environment/fingerprints, native launch/network/vault results and installer launches.
+- Cloud Host, Cloud Play 112 cases and all five smoke stream counts passed. The 30/60-minute reports of this candidate are still required.
+- Web run [49374819542](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49374819542) attempt 2 and Runtime run [49374819324](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49374819324) attempt 1 passed the unchanged aggregate verifier independently for the reviewer and root: eight Web groups and four Runtime groups. The copied successful rows were matched to actual attempt-1 timestamps, runner and step lists. The fresh WebKit job used its own attempt-2 original artifact.
+- The first WebKit cloud lane was cancelled while installing Ubuntu dependencies, before any product test. Its original 574-byte partial artifact is retained and excluded. No timeout, source, assertion or dependency pin changed. The successful selective retry is not evidence of a first-attempt product pass.
+- Android build: 101 JVM tests and zero lint errors; shared APK inputs/signers/assets checked. Five primary API37 shards contain exactly 64 methods: 56 pass and eight allowed skips. Three isolated upgrades contain nine successful original phases. Root rechecked eight original shard ZIPs and all 1,369 extracted members before applying the unchanged source/profile/migration/input predicates. Canonical API37 and API35 remain pending at this checkpoint.
+- New Cloudflare deployment `c0149f1d-0ed2-46d7-bd12-c3ff9ad8c29b` built automatically from e8f1865. The new CI dist contains 74 files, 1,916,563 bytes, shell `73c64f71aba5e421fce75e13`. The branch alias and [immutable Preview](https://c0149f1d.wut-browser-web.pages.dev/) each serve all 73 public files correctly. Root independently recomputed all 146 retained payload hashes, header rules and four before/after manifest observations. This is byte/deployment proof, not another physical iPad test or new gameplay result.
+
+## Preserved limits and next steps
+
+Android/Desktop/Cloud [run 49374819338](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49374819338) must finish with valid API35, canonical/shard equivalence, and genuine continuous 30/60-minute evidence. Earlier candidates' completed durations do not substitute for this source. Then refresh main/head/PR/tag/release/in-flight state before the authorized Preview merge. Exact-main packaging, protected production signing, installation over the signed 0.2.0 APK, all public download hashes and channel verification still follow. Preview must not replace Latest or the Production Web pin.
+
+Original archives remain in scratch and in GitHub Actions, with immutable IDs/digests in these exact receipts. The root Web verifier's temporary duplicate extraction was removed only after success; its original archives and reviewer extraction remain. When disk space ran out, incomplete Android local copies were quarantined and excluded. Only duplicate old installer/APK extractions were removed after byte-for-byte comparison with retained original ZIP members. No source, history, user data, original archive or current candidate binary was deleted.
+
+`files.json` records exact bytes of all copied receipts. Some earlier receipts explicitly mark then-pending subchecks; preserve their original timestamps and consult the newer aggregate next to them. These receipts do not bypass the repository validators, replace original artifact downloads, or authorize a release by themselves. The live site review used ordinary verified HTTPS through the managed execution proxy; no certificate pinning claim is made.

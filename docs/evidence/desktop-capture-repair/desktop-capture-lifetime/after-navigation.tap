@@ -1,0 +1,17 @@
+TAP version 13
+# Subtest: a finite history transition abandons only its capture and keeps the same profile ready for fresh scaled images
+ok 1 - a finite history transition abandons only its capture and keeps the same profile ready for fresh scaled images
+  ---
+  duration_ms: 771.971294
+  type: 'test'
+  ...
+# {"historyMs":68,"initialCapture":"recovering","decoded":{"width":231,"height":180},"samePage":true,"profileLaunches":2}
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1436.405807

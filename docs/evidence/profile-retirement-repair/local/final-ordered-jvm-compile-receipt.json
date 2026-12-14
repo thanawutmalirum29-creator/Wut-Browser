@@ -1,0 +1,148 @@
+{
+  "base": "e7a59afcaba550d6e030ef28044087f086403d63",
+  "createdUtc": "2026-12-14T20:59:44.093110+00:00",
+  "files": {
+    "app/src/test/java/dev/wut/browser/data/SessionRetirementMetadataTest.kt": {
+      "sha256": "8d654d4c10fc9f0c3a486daee9b71075bfa46230759750d93394d03e96a61430",
+      "bytes": 3264
+    },
+    "core/src/main/kotlin/dev/wut/browser/core/ProfileRetirements.kt": {
+      "sha256": "472fababb4f928a27a1ab1d9c0a21ffdef53bd50210b1bdbb3ca9ce7afa1e66b",
+      "bytes": 5817
+    },
+    "core/src/test/kotlin/dev/wut/browser/core/ProfileRetirementsTest.kt": {
+      "sha256": "e0595d42b070fcebae090820f24e17932c3de1a3ad0127950090c3c151cfbbc8",
+      "bytes": 10955
+    },
+    "app/src/androidTest/java/dev/wut/browser/ProfileOperationDeviceTest.kt": {
+      "sha256": "a1c85612b6edb0b4f9ca5323b253a8221048ef1ab6421d60b970b6ec091d4b7a",
+      "bytes": 27636
+    },
+    "app/src/androidTest/java/dev/wut/browser/ProfileUpgradeDeviceTest.kt": {
+      "sha256": "c45ab4c0a0dacd7b26cc50115996a997c3bf1b88649285f2dec73ea4bf895fff",
+      "bytes": 34475
+    },
+    "app/src/androidTest/java/dev/wut/browser/SessionStoreDeviceTest.kt": {
+      "sha256": "84da27d8377126faf68e0c6455e83ccd33cd72228f9d07f8056a4e0330e4f386",
+      "bytes": 32191
+    },
+    "app/src/main/java/dev/wut/browser/data/SessionStore.kt": {
+      "sha256": "8ff0cb313cb25e66dca7909d07de89353e6cef35083edddc6c765c836e1954a4",
+      "bytes": 36259
+    },
+    "app/src/main/java/dev/wut/browser/engine/BrowserEngine.kt": {
+      "sha256": "e9f91b4218477cb3018c878110dee5aee77ac8bcf2e22d7cbe3300c9bb7f53a8",
+      "bytes": 125994
+    },
+    "core/src/main/kotlin/dev/wut/browser/core/BrowserModels.kt": {
+      "sha256": "2a556ac045445620e6c32888d66629c18286d76b96bc1d832503e72e82bd83bf",
+      "bytes": 4545
+    }
+  },
+  "scope": "final source including ordered rejected-save reporting; fresh exact-source device execution remains required",
+  "commandExitCode": 0,
+  "result": "pass",
+  "deviceExecuted": false,
+  "command": "bash gradlew --offline --no-daemon :core:test :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin",
+  "log": {
+    "path": "/workspace/scratch/7b31a3e72acd/evidence/profile-retirement-recovery/final-ordered-jvm-compile.log",
+    "sha256": "3343c18e04c8c2dc551c8cb99d5c0f95e0b3bcbda24ad18d1c011ba98c8cd7d5"
+  },
+  "sourceUnchanged": true,
+  "suites": {
+    "core": {
+      "totals": {
+        "tests": 63,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "xml": [
+        {
+          "name": "TEST-dev.wut.browser.core.AdaptivePolicyTest.xml",
+          "sha256": "b63074eaa35f83ae6d151bcbc69c7de353629cb79d33401737ad5a8ea05292b4"
+        },
+        {
+          "name": "TEST-dev.wut.browser.core.BrowserPolicyTest.xml",
+          "sha256": "ec4c345f3b62c4ff53b457318204ce390e38bbf13441c60b127b7dee1447b96d"
+        },
+        {
+          "name": "TEST-dev.wut.browser.core.CloudTargetTest.xml",
+          "sha256": "19a708c9c00a2aee0edebe1bf89933eabd65cb39f5933256aeec71aa233a7431"
+        },
+        {
+          "name": "TEST-dev.wut.browser.core.LocalQualityTest.xml",
+          "sha256": "68b02854c51030e1c86dc5fb4d8fe6ba4919dab8b49f5180fee8822b37b8b81a"
+        },
+        {
+          "name": "TEST-dev.wut.browser.core.NetworkPolicyTest.xml",
+          "sha256": "a040084de81e43d00d6f1ee1adda3e4ba9ac9371d5bbe404581b1bcf8f0f02a0"
+        },
+        {
+          "name": "TEST-dev.wut.browser.core.PressureTrackerTest.xml",
+          "sha256": "2b147bf7e80d886f44aa396d29923dc6af03b3c6470a8865875facdb752b78ca"
+        },
+        {
+          "name": "TEST-dev.wut.browser.core.ProfileRetirementsTest.xml",
+          "sha256": "1d8a8def62b441906d906bdc19309a86e51c0d7536e9fd01b402b16ef6a9aadb"
+        }
+      ]
+    },
+    "app": {
+      "totals": {
+        "tests": 53,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "xml": [
+        {
+          "name": "TEST-dev.wut.browser.data.SessionRetirementMetadataTest.xml",
+          "sha256": "c3f11e4f91d835fc186eb52bdbd2d9afa5cd1dd671b5a59c7d41f0bd2bb77375"
+        },
+        {
+          "name": "TEST-dev.wut.browser.engine.DirectHostsTest.xml",
+          "sha256": "b518827fda62995c05b437cc4e77aaa98848d1418857c1321590e30e355dcffe"
+        },
+        {
+          "name": "TEST-dev.wut.browser.engine.DirectRecoveryTest.xml",
+          "sha256": "f98dc084e2a03e08452368cc1bca7b458ce116d6fa58560657f2f74e5a4e2656"
+        },
+        {
+          "name": "TEST-dev.wut.browser.host.CaptureResourceTest.xml",
+          "sha256": "add685c50db74593fb3806066ccde218986b760b5850b401a371fc718f3fd2ca"
+        },
+        {
+          "name": "TEST-dev.wut.browser.host.HostSessionsTest.xml",
+          "sha256": "60ea20e5b0a9d7596f1aa1f5708115b8315803285ac8ee38cc4b3fb6d8245385"
+        },
+        {
+          "name": "TEST-dev.wut.browser.host.PeerExchangeTest.xml",
+          "sha256": "52fed0988df95585e88c21e3b61e73a13b4460fcea5f55c896e6d2247c7635d3"
+        },
+        {
+          "name": "TEST-dev.wut.browser.host.PeerRecoveryTest.xml",
+          "sha256": "38e705cff41e4a836f78db0d4781c7be2d37393374a3ed91baea1e14254e31e0"
+        },
+        {
+          "name": "TEST-dev.wut.browser.host.PeerWireTest.xml",
+          "sha256": "1543b0140e470275a2829ce85894d41d2ce3d0d2b6f9129979058cb5547918ca"
+        },
+        {
+          "name": "TEST-dev.wut.browser.ui.WebsiteKeyboardTest.xml",
+          "sha256": "a903b69bb3d7f85ee0279b328acc4bb00cc7b0929f098a540c7d697707ad1e08"
+        },
+        {
+          "name": "TEST-dev.wut.browser.update.ReleaseUpdaterTest.xml",
+          "sha256": "f252e61defb6715b2c5857183b071d0341a0de9cdc3f0b8a2a30bb3bb9c633fd"
+        }
+      ]
+    }
+  },
+  "totals": {
+    "tests": 116,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source": "e8f1865254747eedafc91aae21e75458a8c97391",
+  "build": "73c64f71aba5e421fce75e13",
+  "origins": [
+    {
+      "origin": "https://feature-smart-streaming-host.wut-browser-web.pages.dev",
+      "status": "passed",
+      "fileCount": 73,
+      "bytes": 1915675,
+      "manifestUnchanged": true,
+      "finished": "2026-12-14T19:44:07.704903+00:00"
+    },
+    {
+      "origin": "https://c0149f1d.wut-browser-web.pages.dev",
+      "status": "passed",
+      "fileCount": 73,
+      "bytes": 1915675,
+      "manifestUnchanged": true,
+      "finished": "2026-12-14T19:45:10.981923+00:00"
+    }
+  ],
+  "historicalMismatch": {
+    "path": "../live-preview-8620e2b/receipt.json",
+    "sha256": "c574f5d57e0812f5cba910fd92a098ce1f967f0a79e7c06ad8aacede4c5d48ad"
+  },
+  "newStaticArtifactProvenance": {
+    "path": "../ci-e8f1865/static-provenance-review.json",
+    "sha256": "f501f71a85887866072b7e56b2154fd72a31250f5daa249e7a406d9620e6de80"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "recordType": "authored observation of actual Cloudflare dashboard UI, not a service API response",
+  "source": "e8f1865254747eedafc91aae21e75458a8c97391",
+  "project": "wut-browser-web",
+  "branch": "feature/smart-streaming-host",
+  "deploymentId": "c0149f1d-0ed2-46d7-bd12-c3ff9ad8c29b",
+  "deploymentUrl": "https://c0149f1d.wut-browser-web.pages.dev/",
+  "branchAlias": "https://feature-smart-streaming-host.wut-browser-web.pages.dev/",
+  "dashboardStatus": "success",
+  "dashboardTimeAsiaBangkok": "2026-12-15 02:38",
+  "dashboardDurationSeconds": 27,
+  "cloneStartedUTC": "2026-12-14T19:38:15.154485Z",
+  "exactSourceCheckoutUTC": "2026-12-14T19:38:18.162703Z",
+  "build": {
+    "node": "24.24.0",
+    "npm": "10.9.9",
+    "command": "npm run build",
+    "packageVersion": "0.3.6",
+    "ownedWasmCheck": "passed",
+    "vite": "8.4.2"
+  },
+  "productionObserved": {
+    "source": "73dca107f046115851d8911869b28a5b6eff4e2d",
+    "deploymentId": "750b4d43-faf5-4d00-8c7d-c41efcb789dd"
+  },
+  "actionsThisObservation": [
+    "Read existing deployment tab after runtime reinitialization",
+    "Open project deployments through its visible breadcrumb",
+    "Read new feature-branch deployment through its visible Details link",
+    "Preserve the actual success page for user review"
+  ],
+  "mutations": "No project setting, retry, production, account, security or billing change was made during this observation. This candidate deployed automatically after the authorized GitHub update.",
+  "limitations": "Dashboard provenance and success only. Public-byte/TLS/header and browser behavior are separate proofs. Two initial tool-binding errors did not act on the website."
+}

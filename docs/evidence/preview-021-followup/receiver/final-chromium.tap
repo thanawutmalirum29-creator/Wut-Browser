@@ -1,0 +1,348 @@
+TAP version 13
+# Subtest: an authenticated dormant-frame response reopens the same capability and preserves the current game
+ok 1 - an authenticated dormant-frame response reopens the same capability and preserves the current game
+  ---
+  duration_ms: 867.614947
+  type: 'test'
+  ...
+# Subtest: generic direct and public gateway failures cannot authorize an extra open
+    # Subtest: direct transport 503
+    ok 1 - direct transport 503
+      ---
+      duration_ms: 1713.749424
+      type: 'test'
+      ...
+    # Subtest: gateway 503 with recovering text
+    ok 2 - gateway 503 with recovering text
+      ---
+      duration_ms: 1828.774812
+      type: 'test'
+      ...
+    1..2
+ok 2 - generic direct and public gateway failures cannot authorize an extra open
+  ---
+  duration_ms: 3544.753778
+  type: 'test'
+  ...
+# Subtest: an ended session stays ended without opening a replacement
+ok 3 - an ended session stays ended without opening a replacement
+  ---
+  duration_ms: 685.532747
+  type: 'test'
+  ...
+# Subtest: authenticated recovery never replays keyboard input or unnumbered navigation
+ok 4 - authenticated recovery never replays keyboard input or unnumbered navigation
+  ---
+  duration_ms: 1041.726994
+  type: 'test'
+  ...
+# Subtest: closing or hiding a pane before a held recovery reply prevents reopening it
+    # Subtest: close
+    ok 1 - close
+      ---
+      duration_ms: 668.905025
+      type: 'test'
+      ...
+    # Subtest: hide
+    ok 2 - hide
+      ---
+      duration_ms: 621.553458
+      type: 'test'
+      ...
+    1..2
+ok 5 - closing or hiding a pane before a held recovery reply prevents reopening it
+  ---
+  duration_ms: 1291.859897
+  type: 'test'
+  ...
+# Subtest: a 720p Host exposes effective capture choices and retains a saved 1080p target
+ok 6 - a 720p Host exposes effective capture choices and retains a saved 1080p target
+  ---
+  duration_ms: 862.022217
+  type: 'test'
+  ...
+# chromium 151.0.7922.34
+# Subtest: downgrade and upgrade restore requested capture settings until the user replaces them
+ok 7 - downgrade and upgrade restore requested capture settings until the user replaces them
+  ---
+  duration_ms: 1202.786325
+  type: 'test'
+  ...
+# chromium 151.0.7922.34
+# Subtest: legacy Hosts retain discrete capture settings without advertising fast snapshots or a proven maximum
+ok 8 - legacy Hosts retain discrete capture settings without advertising fast snapshots or a proven maximum
+  ---
+  duration_ms: 855.603697
+  type: 'test'
+  ...
+# chromium 151.0.7922.34
+# Subtest: advanced saved targets and change-only mode have explicit effective fallbacks
+ok 9 - advanced saved targets and change-only mode have explicit effective fallbacks
+  ---
+  duration_ms: 807.101611
+  type: 'test'
+  ...
+# chromium 151.0.7922.34
+# Subtest: capability fields require exact protocol types and supported maxima
+ok 10 - capability fields require exact protocol types and supported maxima
+  ---
+  duration_ms: 1163.560034
+  type: 'test'
+  ...
+# chromium 151.0.7922.34
+# Subtest: video availability requires an actual boolean even when the streaming policy allows video
+    # Subtest: boolean
+    ok 1 - boolean
+      ---
+      duration_ms: 456.29253
+      type: 'test'
+      ...
+    # chromium 151.0.7922.34
+    # Subtest: string
+    ok 2 - string
+      ---
+      duration_ms: 493.47537
+      type: 'test'
+      ...
+    # chromium 151.0.7922.34
+    1..2
+ok 11 - video availability requires an actual boolean even when the streaming policy allows video
+  ---
+  duration_ms: 950.522688
+  type: 'test'
+  ...
+# Subtest: saved targets survive a receiver reload without replacing the session or the website viewport
+ok 12 - saved targets survive a receiver reload without replacing the session or the website viewport
+  ---
+  duration_ms: 626.822857
+  type: 'test'
+  ...
+# chromium 151.0.7922.34
+# Subtest: a truthy autoFit value cannot expose viewport controls
+ok 13 - a truthy autoFit value cannot expose viewport controls
+  ---
+  duration_ms: 515.141213
+  type: 'test'
+  ...
+# chromium 151.0.7922.34
+# Subtest: a saved change-only preference follows the effective legacy network policy without losing intent
+ok 14 - a saved change-only preference follows the effective legacy network policy without losing intent
+  ---
+  duration_ms: 711.986947
+  type: 'test'
+  ...
+# chromium 151.0.7922.34
+# Subtest: Auto Fit retains one manual Refresh and admits a fresh image under byte debt
+ok 15 - Auto Fit retains one manual Refresh and admits a fresh image under byte debt
+  ---
+  duration_ms: 4558.323079
+  type: 'test'
+  ...
+# chromium 151.0.7922.34
+# {"case":"manual-refit","frames":[{"view":{"width":900,"height":700},"bytes":1447,"requestedAt":1797274309869,"sentAt":1797274310008},{"view":{"width":960,"height":700},"bytes":1447,"requestedAt":1797274311798,"sentAt":1797274311798}],"charged":2894,"admissions":2}
+# Subtest: Auto Fit retains one Sharp once and admits a fresh image under byte debt
+ok 16 - Auto Fit retains one Sharp once and admits a fresh image under byte debt
+  ---
+  duration_ms: 4637.192754
+  type: 'test'
+  ...
+# chromium 151.0.7922.34
+# {"case":"sharp-refit","frames":[{"view":{"width":900,"height":700},"bytes":1447,"requestedAt":1797274314500,"sentAt":1797274314638},{"view":{"width":960,"height":700},"bytes":1447,"requestedAt":1797274316430,"sentAt":1797274316430}],"charged":2894,"admissions":2}
+# Subtest: a later freeze cancels a held manual image across Auto Fit
+ok 17 - a later freeze cancels a held manual image across Auto Fit
+  ---
+  duration_ms: 1015.392536
+  type: 'test'
+  ...
+# chromium 151.0.7922.34
+# Subtest: a later close cancels a held manual image across Auto Fit
+ok 18 - a later close cancels a held manual image across Auto Fit
+  ---
+  duration_ms: 874.809164
+  type: 'test'
+  ...
+# chromium 151.0.7922.34
+# Subtest: a later hidden cancels a held manual image across Auto Fit
+ok 19 - a later hidden cancels a held manual image across Auto Fit
+  ---
+  duration_ms: 830.980241
+  type: 'test'
+  ...
+# chromium 151.0.7922.34
+# Subtest: a later settings cancels a held manual image across Auto Fit
+ok 20 - a later settings cancels a held manual image across Auto Fit
+  ---
+  duration_ms: 917.523175
+  type: 'test'
+  ...
+# chromium 151.0.7922.34
+# Subtest: a later input cancels a held manual image across Auto Fit
+ok 21 - a later input cancels a held manual image across Auto Fit
+  ---
+  duration_ms: 1192.419127
+  type: 'test'
+  ...
+# chromium 151.0.7922.34
+# Subtest: a later navigation cancels a held manual image across Auto Fit
+ok 22 - a later navigation cancels a held manual image across Auto Fit
+  ---
+  duration_ms: 899.426799
+  type: 'test'
+  ...
+# chromium 151.0.7922.34
+# Subtest: hiding during byte debt cancels a requeued fit retry even after the pane becomes visible again
+ok 23 - hiding during byte debt cancels a requeued fit retry even after the pane becomes visible again
+  ---
+  duration_ms: 2964.472312
+  type: 'test'
+  ...
+# chromium 151.0.7922.34
+# Subtest: an Auto Fit wake survives stale admission and a separately held native budget lock
+ok 24 - an Auto Fit wake survives stale admission and a separately held native budget lock
+  ---
+  duration_ms: 1143.635997
+  type: 'test'
+  ...
+# chromium 151.0.7922.34
+# Subtest: a fresh Sharp once survives an older admission held by a native budget lock
+ok 25 - a fresh Sharp once survives an older admission held by a native budget lock
+  ---
+  duration_ms: 839.520713
+  type: 'test'
+  ...
+# chromium 151.0.7922.34
+# Subtest: a fresh Refresh survives an older admission held by a native budget lock
+ok 26 - a fresh Refresh survives an older admission held by a native budget lock
+  ---
+  duration_ms: 1123.076022
+  type: 'test'
+  ...
+# chromium 151.0.7922.34
+# Subtest: an explicitly allowed hidden change probe may request its changed image without painting the hidden pane
+ok 27 - an explicitly allowed hidden change probe may request its changed image without painting the hidden pane
+  ---
+  duration_ms: 1315.304928
+  type: 'test'
+  ...
+# chromium 151.0.7922.34
+# Subtest: hide and show cancels an unconsumed manual request waiting for native admission
+ok 28 - hide and show cancels an unconsumed manual request waiting for native admission
+  ---
+  duration_ms: 828.963096
+  type: 'test'
+  ...
+# chromium 151.0.7922.34
+# Subtest: a new manual request made during a held input ACK survives completion of that older input
+ok 29 - a new manual request made during a held input ACK survives completion of that older input
+  ---
+  duration_ms: 791.638283
+  type: 'test'
+  ...
+# chromium 151.0.7922.34
+# Subtest: a new Sharp once survives application of an older quality choice queued behind Auto Fit
+ok 30 - a new Sharp once survives application of an older quality choice queued behind Auto Fit
+  ---
+  duration_ms: 1064.601007
+  type: 'test'
+  ...
+# chromium 151.0.7922.34
+# Subtest: a newer manual image waits for every older queued navigation before receiving the final page
+ok 31 - a newer manual image waits for every older queued navigation before receiving the final page
+  ---
+  duration_ms: 1109.944897
+  type: 'test'
+  ...
+# chromium 151.0.7922.34
+# Subtest: Fast hashes cannot erase a slow picture or trigger a burst on a slow link
+ok 32 - Fast hashes cannot erase a slow picture or trigger a burst on a slow link
+  ---
+  duration_ms: 1.403737
+  type: 'test'
+  ...
+# Subtest: Quiet Auto caps image size without cycling on re-encoding, motion or manual changes
+ok 33 - Quiet Auto caps image size without cycling on re-encoding, motion or manual changes
+  ---
+  duration_ms: 1.064485
+  type: 'test'
+  ...
+# Subtest: Auto requires repeated evidence, cooldown and fresh full images for promotion
+ok 34 - Auto requires repeated evidence, cooldown and fresh full images for promotion
+  ---
+  duration_ms: 0.422046
+  type: 'test'
+  ...
+# Subtest: Slow or missing replies, device pressure and manual settings
+ok 35 - Slow or missing replies, device pressure and manual settings
+  ---
+  duration_ms: 0.261565
+  type: 'test'
+  ...
+# Subtest: Five shaped payload rates with deterministic latency variation
+ok 36 - Five shaped payload rates with deterministic latency variation
+  ---
+  duration_ms: 0.520365
+  type: 'test'
+  ...
+# Subtest: 64/128/512 kbps presets budget real response bytes and keep pacing through a tap
+ok 37 - 64/128/512 kbps presets budget real response bytes and keep pacing through a tap
+  ---
+  duration_ms: 0.467075
+  type: 'test'
+  ...
+# Subtest: aggregate ceiling charges JSON before the next pane even after input invalidation
+ok 38 - aggregate ceiling charges JSON before the next pane even after input invalidation
+  ---
+  duration_ms: 8.48087
+  type: 'test'
+  ...
+# Subtest: rotation, change, oldest, interaction and lock only switch the streaming focus
+ok 39 - rotation, change, oldest, interaction and lock only switch the streaming focus
+  ---
+  duration_ms: 0.971375
+  type: 'test'
+  ...
+# Subtest: a sequential queue releases failures, bounds stale leases and honors the per-screen limit
+ok 40 - a sequential queue releases failures, bounds stale leases and honors the per-screen limit
+  ---
+  duration_ms: 0.809401
+  type: 'test'
+  ...
+# Subtest: late frames still pay their byte debt after a lease expires or its pane leaves
+ok 41 - late frames still pay their byte debt after a lease expires or its pane leaves
+  ---
+  duration_ms: 0.628588
+  type: 'test'
+  ...
+# Subtest: an expired request cannot release or erase debt from a newer request in the same pane
+ok 42 - an expired request cannot release or erase debt from a newer request in the same pane
+  ---
+  duration_ms: 0.420154
+  type: 'test'
+  ...
+# Subtest: hours, UTC days and sessions have separate counters and pause never charges a control
+ok 43 - hours, UTC days and sessions have separate counters and pause never charges a control
+  ---
+  duration_ms: 0.409217
+  type: 'test'
+  ...
+# Subtest: settings reject invalid ranges and contain no session credentials
+ok 44 - settings reject invalid ranges and contain no session credentials
+  ---
+  duration_ms: 0.439533
+  type: 'test'
+  ...
+# Subtest: a receiver charges a frame body arriving after the pane closes without restoring its lease
+ok 45 - a receiver charges a frame body arriving after the pane closes without restoring its lease
+  ---
+  duration_ms: 564.379509
+  type: 'test'
+  ...
+1..45
+# tests 51
+# suites 0
+# pass 51
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34618.090315

@@ -1,0 +1,8 @@
+test_prebuilt_host_import_closure (test_direct_install.Installer.test_prebuilt_host_import_closure) ... ok
+test_shell_and_immutable_runtime (test_direct_install.Installer.test_shell_and_immutable_runtime) ... ok
+test_swap_guard (test_direct_install.Installer.test_swap_guard) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.075s
+
+OK

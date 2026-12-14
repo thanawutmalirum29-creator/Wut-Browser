@@ -1,0 +1,10 @@
+{
+  "sourceCommit": "f3f96403be0c5d1ab5c1bed5164801b5fa80cd2a",
+  "sourceTree": "9beee32ee9256c6327a566c76af942b937081ac7",
+  "baseline": "48af8cdf02594d14f102d06cc6fbf337635c1f7f",
+  "deviceExecution": "pending",
+  "files": {
+    "app/src/main/java/dev/wut/browser/data/SessionStore.kt": "231d13a854bf126705e7fc4063be3e33776ad633f93be5d5f5ca72846fc73e28",
+    "app/src/androidTest/java/dev/wut/browser/SessionStoreDeviceTest.kt": "33d7135a0bb9de9b2bb0818e576f019242e334b9637c0d39deed5ceeabe6a73a"
+  }
+}

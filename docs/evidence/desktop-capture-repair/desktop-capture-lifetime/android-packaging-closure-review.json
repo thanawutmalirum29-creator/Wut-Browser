@@ -1,0 +1,69 @@
+{
+  "status": "desktop_packaging_closure_approved; prebuilt_cloud_overlay_gap_found",
+  "review": "read_only_source_and_pinned_dependency_review",
+  "reviewer": "android_recovery",
+  "base": "e333dee9e31bae53b759cc7b9fc6eecc1b8dbf86",
+  "reviewedAtUTC": "2026-12-14T19:28:48.555105+00:00",
+  "sourceSha256": {
+    "desktop/host/capture-lifetime.mjs": "d31bc457b94f6390ef155346ffb888771904fd7faaceaad5011773e7e20a97a3",
+    "desktop/host/browser.mjs": "0ceaed79e88ee6e151eb36154d6918b4c5d82976cac87d54261538156fb4605e",
+    "desktop/host/index.mjs": "429dc9017d56c6fd9bc2f5bb4736a7d4321708d3e269c9397936b88edda26977",
+    "desktop/supervisor/runtime.cjs": "b59364d897312ad7bd00f9f16d1f02ac10fe5e0ac120040ebd927f3da953744e",
+    "desktop/supervisor/watch.cjs": "540b1d3cfe0681791d1e13a441c33162b6b16f8dc3f305e8d93382ce202dd613",
+    "desktop/electron-builder.yml": "bcf92b35eb857959bc990bf4a602c26f3c1a3811b443a9bfd9e360e2ebd63ae1",
+    "desktop/scripts/sync.cjs": "fa7218996a6620f7f2110bcf58160869b597f9234e9f439848ccaffe952fdcae",
+    "desktop/package.json": "d8dbfc48c3da7b74bc2dc7944c3b2685bdcce3e9bf4e3881a2a5137d8659a6dc",
+    "desktop/package-lock.json": "505239a6efd8f7fcda089d3e9a8405b2cdbeecab727f68a908f0f9cbabcc1703",
+    ".github/workflows/ci.yml": "7be6b5e42c23b22736e6b8b1a4c48442894217794022be4595bfa14136f53bc1",
+    "cloud/Dockerfile": "880bf19542a07303bcc9c969e169257e7347ccbdff74f20dd2ea022e051b0c95",
+    "cloud/Dockerfile.dockerignore": "2ae3dac0b2a6ff8396960880a7677318d4df53afe3ac9ceb6beb2e62762d528a",
+    "scripts/package-cloud.sh": "db5146189ab4e7b04cdb9649a647465d26a0047f286997433f4280a7f0fd3660",
+    "cloud/compose.prebuilt.yaml": "49bb93d636a191b224611be731cff3eed45156c0b088bd2eb4d77a58417ed2bd",
+    "cloud/install-direct.sh": "de276edac827a82cd811267ea82202048ba96c11958e159b4a8ed344a8cddf76",
+    "cloud/deploy/prepare-direct.sh": "89dd58f4e1e7bd96311b9a8eada545dd5647d3c6774a60ac43ecb75afe77b7ee",
+    "scripts/test_direct_install.py": "27a84737956a22537f5c5cf0272eb4eda83cb98ab9bdb2ec1fc369a9c1198efa"
+  },
+  "electron": {
+    "platforms": [
+      "linux",
+      "windows"
+    ],
+    "includesNewHelper": "desktop/electron-builder.yml files host/**/*; no matching exclusions",
+    "asar": false,
+    "newNativeDependencies": false,
+    "syncPreservesModule": "sync.cjs replaces only app-ui and creates/copies host/vendor; it never filters or replaces host/*.mjs",
+    "startupChain": [
+      "supervisor/watch.cjs forks runtime.cjs with ELECTRON_RUN_AS_NODE=1",
+      "runtime.cjs imports ../host/index.mjs",
+      "index.mjs imports ./browser.mjs",
+      "browser.mjs imports ./capture-lifetime.mjs"
+    ],
+    "moduleResolution": "relative .mjs import from packaged sibling directory; no cwd or absolute host path dependency",
+    "pinnedElectron": "45.7.0",
+    "pinnedBuilder": "26.18.0",
+    "pinnedPlaywrightCore": "1.62.1",
+    "nodeEngine": ">=22.12",
+    "ciNode": "24.24.0",
+    "helperLanguageFeatures": "Standard async/await, Promise resolve/then/catch/finally/race, optional chaining and nullish coalescing; no new Node or native-module dependency",
+    "eventMethods": "Playwright CDPSession EventEmitter on/once/off/detach remain supplied by existing pinned playwright-core"
+  },
+  "cloudFreshBuild": {
+    "dockerCopy": "COPY desktop/host/*.mjs ./host/",
+    "dockerContext": "Dockerfile.dockerignore permits desktop/host/*.mjs",
+    "sourceArchive": "git archive includes desktop/host directory; archive verifier checks host/*.mjs after the new file is committed"
+  },
+  "finding": {
+    "path": "cloud/compose.prebuilt.yaml",
+    "cause": "Old pinned v0.2.0 runtime receives new browser.mjs overlay but not newly imported capture-lifetime.mjs",
+    "affectedPath": "WUT_PREBUILT=1 in install-direct.sh and direct-tls-smoke.sh",
+    "impact": "Unconditional sibling import cannot resolve in the old runtime; Host preflight/startup fails",
+    "recommendedRepair": "Add read-only ../desktop/host/capture-lifetime.mjs to /opt/wut/desktop/host/capture-lifetime.mjs overlay and protect the dependency in static installer coverage",
+    "notFixedByReviewer": true
+  },
+  "otherExplicitList": "compare-snapshot-host.mjs copies a fixed v0.1.8 baseline which predates this helper; current source imports directly, so no current closure defect there",
+  "limits": [
+    "No package rebuild, installer launch, or additional runtime tests were run for this review",
+    "This static review does not replace exact-candidate Windows/Linux package and startup CI",
+    "No production signing or release claim"
+  ]
+}

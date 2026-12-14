@@ -1,0 +1,75 @@
+{
+  "status": "incomplete-failure-preserved-and-source-bound",
+  "run": 49393004573,
+  "attempt": 1,
+  "candidateHead": "bc3960a2084a55c8ece19bce98538d1b87dd790c",
+  "testedSource": "5d59d7d09358bd045e29fcc65f8afcc21edab477",
+  "tree": "cabb257a0b6f954508b7eedae4782f38c24413ca",
+  "actualParents": [
+    "f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e",
+    "bc3960a2084a55c8ece19bce98538d1b87dd790c"
+  ],
+  "jobId": 152026053497,
+  "completedAt": "2026-12-14T21:37:23Z",
+  "originalArtifact": {
+    "id": 16811373429,
+    "name": "android-device-test-evidence-1",
+    "bytes": 16191703,
+    "sha256": "3362b6d9558149794e86eedf420f6c0aabf8d2c427afcf08d2d5038efad67275",
+    "zipCrc": true,
+    "originalMembersMatched": 1160
+  },
+  "originalJobLog": {
+    "path": "canonical-job-152026053497-original.log",
+    "bytes": 241247,
+    "sha256": "422dfb669c642956891e6e8bc8d237dadceb5f1c0d7a552a0099b1fa584ed3fe"
+  },
+  "rawInstrumentation": {
+    "summary": {
+      "tests": 32,
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "runnerCompleted": false,
+      "incompleteTests": 1
+    },
+    "parserExit": 1,
+    "rawMatchesOriginalXmlAndSummary": true,
+    "completedSourceMethodCount": 32,
+    "sourceMethodCount": 66,
+    "incompleteMethod": "dev.wut.browser.NetworkDeviceTest.failedHttpSubresourceRetainsThePageAndSanitizesItsIssue"
+  },
+  "sharedBuildBundleCandidateApkAndTlsMatch": true,
+  "provider": [
+    "com.google.android.webview",
+    "145.0.7632.218"
+  ],
+  "device": {
+    "status": "failed",
+    "lane": "canonical",
+    "serial": "emulator-5554",
+    "source": "5d59d7d09358bd045e29fcc65f8afcc21edab477",
+    "androidApi": 37,
+    "sdkFull": "37.0",
+    "abi": "x86_64",
+    "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+    "systemImageRevision": "8",
+    "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+    "requiredProfileOperations": true,
+    "profileCapabilitiesMustActuallyPass": true,
+    "sequence": [
+      "full-suite-code12",
+      "profile-upgrade-12-to-13",
+      "published-source-11-to-12",
+      "same-source-12-to-13"
+    ],
+    "startedEpochMs": 1797282970292,
+    "finishedStage": "full-suite",
+    "exitCode": 124,
+    "finishedEpochMs": 1797284236316
+  },
+  "unchangedReleaseValidatorRejected": "Device provenance is incomplete or belongs to another source/provider lane",
+  "observation": "The unchanged 1200-second full-suite command ended124. The raw instrumentation lacks runner completion and retains one unfinished method. Later logcat messages during failure collection show further device execution, which is not added to the qualifying raw method inventory. No canonical upgrade stage ran.",
+  "scope": "Original incomplete evidence integrity only. The independent shard/upgrades cannot replace this failed canonical gate. No rerun, source edit or timeout change.",
+  "verifiedAtUTC": "2026-12-14T21:44:14.583947+00:00"
+}

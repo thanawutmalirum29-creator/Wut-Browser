@@ -1,0 +1,218 @@
+{
+  "reviewer": "root",
+  "verifiedAtUtc": "2026-12-14T20:49:08.103774+00:00",
+  "run": 49383688332,
+  "attempt": 1,
+  "source": "345e86820ade1cda3abb500bef5fcf3ed64cf3f0",
+  "tree": "85303a1690194d53baa2b5e2cda3cb0a41eb3025",
+  "successfulComponents": {
+    "published-source-migration": {
+      "jobId": 151993236230,
+      "artifactId": 16807386724,
+      "artifactDigest": "sha256:57841bb3c8d6b1a97d342fabb9ef9b2153ee73dff5f03ae6318aa2979114bd5e",
+      "originalMembersCompared": 41,
+      "source": "345e86820ade1cda3abb500bef5fcf3ed64cf3f0",
+      "device": {
+        "status": "passed",
+        "lane": "published-source-migration",
+        "serial": "emulator-5554",
+        "source": "345e86820ade1cda3abb500bef5fcf3ed64cf3f0",
+        "androidApi": 37,
+        "sdkFull": "37.0",
+        "abi": "x86_64",
+        "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+        "systemImageRevision": "8",
+        "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+        "requiredProfileOperations": true,
+        "profileCapabilitiesMustActuallyPass": true,
+        "sequence": [
+          "published-source-11-to-12"
+        ],
+        "startedEpochMs": 1797280525805,
+        "finishedStage": "complete",
+        "exitCode": 0,
+        "finishedEpochMs": 1797280635163
+      },
+      "provider": [
+        "com.google.android.webview",
+        "145.0.7632.218"
+      ],
+      "unchangedComponentValidatorPassed": true,
+      "rawPhasesReparsedAndMatched": true,
+      "phases": [
+        {
+          "phase": "baseline-seed",
+          "summary": {
+            "tests": 1,
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "runnerCompleted": true,
+            "incompleteTests": 0
+          },
+          "methods": [
+            {
+              "className": "dev.wut.browser.UpgradeDeviceTest",
+              "method": "seedUpgradeData",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "phase": "baseline-preflight",
+          "summary": {
+            "tests": 1,
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "runnerCompleted": true,
+            "incompleteTests": 0
+          },
+          "methods": [
+            {
+              "className": "dev.wut.browser.UpgradeDeviceTest",
+              "method": "verifySeedBeforeUpgrade",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "phase": "network-verify",
+          "summary": {
+            "tests": 1,
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "runnerCompleted": true,
+            "incompleteTests": 0
+          },
+          "methods": [
+            {
+              "className": "dev.wut.browser.UpgradeDeviceTest",
+              "method": "verifyBaselineSourceMigration",
+              "passed": true
+            }
+          ]
+        }
+      ],
+      "proof": {
+        "baselineSource": "fb8f8933b8445ac08cd86afd3d55b5c1fe8c37fd",
+        "networkSource": "345e86820ade1cda3abb500bef5fcf3ed64cf3f0",
+        "beforeVersionCode": 11,
+        "afterVersionCode": 12,
+        "baselineProductionAndTestSourcesUnmodified": true,
+        "matchingDebugSignerSha256": [
+          "3005632482343d29d3752395bfd345dc4aaa9a77521c7872bc5afd01d949a6a8"
+        ]
+      }
+    },
+    "same-source-upgrade": {
+      "jobId": 151993236314,
+      "artifactId": 16805578445,
+      "artifactDigest": "sha256:b93a5bc0609136e212de64314f1f40184248723385ef47f88129e2a11a143423",
+      "originalMembersCompared": 42,
+      "source": "345e86820ade1cda3abb500bef5fcf3ed64cf3f0",
+      "device": {
+        "status": "passed",
+        "lane": "same-source-upgrade",
+        "serial": "emulator-5554",
+        "source": "345e86820ade1cda3abb500bef5fcf3ed64cf3f0",
+        "androidApi": 37,
+        "sdkFull": "37.0",
+        "abi": "x86_64",
+        "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+        "systemImageRevision": "8",
+        "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+        "requiredProfileOperations": true,
+        "profileCapabilitiesMustActuallyPass": true,
+        "sequence": [
+          "same-source-12-to-13"
+        ],
+        "startedEpochMs": 1797280558147,
+        "finishedStage": "complete",
+        "exitCode": 0,
+        "finishedEpochMs": 1797280683231
+      },
+      "provider": [
+        "com.google.android.webview",
+        "145.0.7632.218"
+      ],
+      "unchangedComponentValidatorPassed": true,
+      "rawPhasesReparsedAndMatched": true,
+      "phases": [
+        {
+          "phase": "upgrade-seed",
+          "summary": {
+            "tests": 1,
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "runnerCompleted": true,
+            "incompleteTests": 0
+          },
+          "methods": [
+            {
+              "className": "dev.wut.browser.UpgradeDeviceTest",
+              "method": "seedUpgradeData",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "phase": "upgrade-preflight",
+          "summary": {
+            "tests": 1,
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "runnerCompleted": true,
+            "incompleteTests": 0
+          },
+          "methods": [
+            {
+              "className": "dev.wut.browser.UpgradeDeviceTest",
+              "method": "verifySeedBeforeUpgrade",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "phase": "upgrade-verify",
+          "summary": {
+            "tests": 1,
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "runnerCompleted": true,
+            "incompleteTests": 0
+          },
+          "methods": [
+            {
+              "className": "dev.wut.browser.UpgradeDeviceTest",
+              "method": "verifyUpgradeData",
+              "passed": true
+            }
+          ]
+        }
+      ],
+      "proof": {
+        "beforeVersionCode": 12,
+        "afterVersionCode": 13,
+        "profileIdentityPreserved": true,
+        "processStop": {
+          "operation": "adb shell am force-stop dev.wut.browser",
+          "beforePid": 4975,
+          "afterPid": null,
+          "fixtureRenderingConfirmed": true,
+          "timestampEpochMs": 1797280665400,
+          "scope": "Explicit host-controlled process stop; not an actual OS low-memory kill"
+        }
+      }
+    }
+  },
+  "successfulOriginalPhases": 6,
+  "allThreeUpgradeLanesPassed": false,
+  "androidQualificationPassed": false,
+  "blockingOriginalProfileUpgradeJob": 151993236276,
+  "scope": "Only two successful isolated debug-emulator upgrade components. The third profile-upgrade remains failed and whole-candidate qualification remains blocked. No repository validator or gate was modified."
+}

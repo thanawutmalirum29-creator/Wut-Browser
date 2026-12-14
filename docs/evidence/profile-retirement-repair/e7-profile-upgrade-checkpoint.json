@@ -1,0 +1,490 @@
+{
+  "runToken": "7ff32d1b084d4392ba9641f857805fa5",
+  "seedPid": 3593,
+  "seedVersionCode": 12,
+  "seedApkSha256": "c938265abe12693aa47a06b57358747441b87db604432b7dbcbb09afeb80e1e1",
+  "fixtureUrl": "https:\/\/appassets.androidplatform.net\/test\/profiles\/index.html",
+  "ownedProfileCount": 8,
+  "expectedFullscreenMode": "WITH_TABS",
+  "originalTabFingerprints": {},
+  "originalProfileFingerprints": {
+    "Default": "81a14e6344a6f7e22cc0772b8e4e885bfa1fc35dcdf773822ff17b48bfe4b5e6"
+  },
+  "profiles": [
+    {
+      "index": 0,
+      "tabId": "f0d1dbe4-9e8b-4868-82c3-4513dde9b758",
+      "profileId": "wut_14cc7affed1645318110e20b1daa50d9",
+      "profileName": "Upgrade account 1",
+      "userTitle": "Owned tab 1",
+      "url": "https:\/\/appassets.androidplatform.net\/test\/profiles\/index.html",
+      "marker": "profile-upgrade-c71cc717-8610-4ed4-86b6-e725555a5e45",
+      "writtenSessionToken": "temporary-c0eec05c-768d-44cb-92d6-58ca29b05440",
+      "immediateSeedReadback": {
+        "cache": "profile-upgrade-c71cc717-8610-4ed4-86b6-e725555a5e45",
+        "cookie": "profile-upgrade-c71cc717-8610-4ed4-86b6-e725555a5e45",
+        "documentId": "62a0179a-eb49-4a32-a0bc-4bcbaef18f65",
+        "indexed": "profile-upgrade-c71cc717-8610-4ed4-86b6-e725555a5e45",
+        "local": "profile-upgrade-c71cc717-8610-4ed4-86b6-e725555a5e45",
+        "serviceWorker": "profile-upgrade-c71cc717-8610-4ed4-86b6-e725555a5e45",
+        "session": "temporary-c0eec05c-768d-44cb-92d6-58ca29b05440",
+        "worker": {
+          "cacheMarker": "profile-upgrade-c71cc717-8610-4ed4-86b6-e725555a5e45",
+          "challenge": "dd4ec93f-c061-4e7e-9080-9ae4f19841e3",
+          "controlling": true,
+          "fetchHandled": true,
+          "indexedMarker": "profile-upgrade-c71cc717-8610-4ed4-86b6-e725555a5e45",
+          "registered": true,
+          "replyChallenge": "dd4ec93f-c061-4e7e-9080-9ae4f19841e3",
+          "scope": "https:\/\/appassets.androidplatform.net\/test\/profiles\/",
+          "scriptUrl": "https:\/\/appassets.androidplatform.net\/test\/profiles\/sw.js"
+        }
+      },
+      "seedDocumentId": "62a0179a-eb49-4a32-a0bc-4bcbaef18f65",
+      "sessionBeforeStop": "temporary-c0eec05c-768d-44cb-92d6-58ca29b05440",
+      "siteTitle": "Owned independent-session fixture",
+      "finalSeedReadback": {
+        "cache": "profile-upgrade-c71cc717-8610-4ed4-86b6-e725555a5e45",
+        "cookie": "profile-upgrade-c71cc717-8610-4ed4-86b6-e725555a5e45",
+        "documentId": "62a0179a-eb49-4a32-a0bc-4bcbaef18f65",
+        "indexed": "profile-upgrade-c71cc717-8610-4ed4-86b6-e725555a5e45",
+        "local": "profile-upgrade-c71cc717-8610-4ed4-86b6-e725555a5e45",
+        "serviceWorker": "profile-upgrade-c71cc717-8610-4ed4-86b6-e725555a5e45",
+        "session": "temporary-c0eec05c-768d-44cb-92d6-58ca29b05440",
+        "worker": {
+          "cacheMarker": "profile-upgrade-c71cc717-8610-4ed4-86b6-e725555a5e45",
+          "challenge": "35c77049-e04a-4938-af9a-78effe3965e2",
+          "controlling": true,
+          "fetchHandled": true,
+          "indexedMarker": "profile-upgrade-c71cc717-8610-4ed4-86b6-e725555a5e45",
+          "registered": true,
+          "replyChallenge": "35c77049-e04a-4938-af9a-78effe3965e2",
+          "scope": "https:\/\/appassets.androidplatform.net\/test\/profiles\/",
+          "scriptUrl": "https:\/\/appassets.androidplatform.net\/test\/profiles\/sw.js"
+        }
+      }
+    },
+    {
+      "index": 1,
+      "tabId": "a77e8f3c-c162-40ac-8cee-08d66ace6dc9",
+      "profileId": "wut_d1a2231f7ae240bcb10416082acd86ab",
+      "profileName": "Upgrade account 2",
+      "userTitle": "Owned tab 2",
+      "url": "https:\/\/appassets.androidplatform.net\/test\/profiles\/index.html",
+      "marker": "profile-upgrade-988c0d64-c6dd-4593-9c50-616995770223",
+      "writtenSessionToken": "temporary-865329ce-1ab7-4c2a-8c81-d7d73afee323",
+      "immediateSeedReadback": {
+        "cache": "profile-upgrade-988c0d64-c6dd-4593-9c50-616995770223",
+        "cookie": "profile-upgrade-988c0d64-c6dd-4593-9c50-616995770223",
+        "documentId": "d240f02b-a80b-44cf-9177-6f0988d5d309",
+        "indexed": "profile-upgrade-988c0d64-c6dd-4593-9c50-616995770223",
+        "local": "profile-upgrade-988c0d64-c6dd-4593-9c50-616995770223",
+        "serviceWorker": "profile-upgrade-988c0d64-c6dd-4593-9c50-616995770223",
+        "session": "temporary-865329ce-1ab7-4c2a-8c81-d7d73afee323",
+        "worker": {
+          "cacheMarker": "profile-upgrade-988c0d64-c6dd-4593-9c50-616995770223",
+          "challenge": "0f9ba77e-7a8a-4639-85a6-3381149b0e02",
+          "controlling": true,
+          "fetchHandled": true,
+          "indexedMarker": "profile-upgrade-988c0d64-c6dd-4593-9c50-616995770223",
+          "registered": true,
+          "replyChallenge": "0f9ba77e-7a8a-4639-85a6-3381149b0e02",
+          "scope": "https:\/\/appassets.androidplatform.net\/test\/profiles\/",
+          "scriptUrl": "https:\/\/appassets.androidplatform.net\/test\/profiles\/sw.js"
+        }
+      },
+      "seedDocumentId": "d240f02b-a80b-44cf-9177-6f0988d5d309",
+      "sessionBeforeStop": "temporary-865329ce-1ab7-4c2a-8c81-d7d73afee323",
+      "siteTitle": "Owned independent-session fixture",
+      "finalSeedReadback": {
+        "cache": "profile-upgrade-988c0d64-c6dd-4593-9c50-616995770223",
+        "cookie": "profile-upgrade-988c0d64-c6dd-4593-9c50-616995770223",
+        "documentId": "d240f02b-a80b-44cf-9177-6f0988d5d309",
+        "indexed": "profile-upgrade-988c0d64-c6dd-4593-9c50-616995770223",
+        "local": "profile-upgrade-988c0d64-c6dd-4593-9c50-616995770223",
+        "serviceWorker": "profile-upgrade-988c0d64-c6dd-4593-9c50-616995770223",
+        "session": "temporary-865329ce-1ab7-4c2a-8c81-d7d73afee323",
+        "worker": {
+          "cacheMarker": "profile-upgrade-988c0d64-c6dd-4593-9c50-616995770223",
+          "challenge": "43e65df4-6f7f-4a70-af6f-6a68053e5e6f",
+          "controlling": true,
+          "fetchHandled": true,
+          "indexedMarker": "profile-upgrade-988c0d64-c6dd-4593-9c50-616995770223",
+          "registered": true,
+          "replyChallenge": "43e65df4-6f7f-4a70-af6f-6a68053e5e6f",
+          "scope": "https:\/\/appassets.androidplatform.net\/test\/profiles\/",
+          "scriptUrl": "https:\/\/appassets.androidplatform.net\/test\/profiles\/sw.js"
+        }
+      }
+    },
+    {
+      "index": 2,
+      "tabId": "9f7c7ed6-111e-4532-bd7d-0992677bbb55",
+      "profileId": "wut_8b9a10aa782d43b08b1c50203e654c65",
+      "profileName": "Upgrade account 3",
+      "userTitle": "Owned tab 3",
+      "url": "https:\/\/appassets.androidplatform.net\/test\/profiles\/index.html",
+      "marker": "profile-upgrade-6daf5259-21c4-47f1-a96d-800195fc1779",
+      "writtenSessionToken": "temporary-f92b34ed-215b-4857-8b2c-5e7b6279d92a",
+      "immediateSeedReadback": {
+        "cache": "profile-upgrade-6daf5259-21c4-47f1-a96d-800195fc1779",
+        "cookie": "profile-upgrade-6daf5259-21c4-47f1-a96d-800195fc1779",
+        "documentId": "413d0357-0724-4bfc-a835-52a993ce0ed4",
+        "indexed": "profile-upgrade-6daf5259-21c4-47f1-a96d-800195fc1779",
+        "local": "profile-upgrade-6daf5259-21c4-47f1-a96d-800195fc1779",
+        "serviceWorker": "profile-upgrade-6daf5259-21c4-47f1-a96d-800195fc1779",
+        "session": "temporary-f92b34ed-215b-4857-8b2c-5e7b6279d92a",
+        "worker": {
+          "cacheMarker": "profile-upgrade-6daf5259-21c4-47f1-a96d-800195fc1779",
+          "challenge": "c67c146c-3d67-4147-a21c-e070c0abd00f",
+          "controlling": true,
+          "fetchHandled": true,
+          "indexedMarker": "profile-upgrade-6daf5259-21c4-47f1-a96d-800195fc1779",
+          "registered": true,
+          "replyChallenge": "c67c146c-3d67-4147-a21c-e070c0abd00f",
+          "scope": "https:\/\/appassets.androidplatform.net\/test\/profiles\/",
+          "scriptUrl": "https:\/\/appassets.androidplatform.net\/test\/profiles\/sw.js"
+        }
+      },
+      "seedDocumentId": "413d0357-0724-4bfc-a835-52a993ce0ed4",
+      "sessionBeforeStop": "temporary-f92b34ed-215b-4857-8b2c-5e7b6279d92a",
+      "siteTitle": "Owned independent-session fixture",
+      "finalSeedReadback": {
+        "cache": "profile-upgrade-6daf5259-21c4-47f1-a96d-800195fc1779",
+        "cookie": "profile-upgrade-6daf5259-21c4-47f1-a96d-800195fc1779",
+        "documentId": "413d0357-0724-4bfc-a835-52a993ce0ed4",
+        "indexed": "profile-upgrade-6daf5259-21c4-47f1-a96d-800195fc1779",
+        "local": "profile-upgrade-6daf5259-21c4-47f1-a96d-800195fc1779",
+        "serviceWorker": "profile-upgrade-6daf5259-21c4-47f1-a96d-800195fc1779",
+        "session": "temporary-f92b34ed-215b-4857-8b2c-5e7b6279d92a",
+        "worker": {
+          "cacheMarker": "profile-upgrade-6daf5259-21c4-47f1-a96d-800195fc1779",
+          "challenge": "7d60af5d-e882-4efc-82ae-83048f067fb4",
+          "controlling": true,
+          "fetchHandled": true,
+          "indexedMarker": "profile-upgrade-6daf5259-21c4-47f1-a96d-800195fc1779",
+          "registered": true,
+          "replyChallenge": "7d60af5d-e882-4efc-82ae-83048f067fb4",
+          "scope": "https:\/\/appassets.androidplatform.net\/test\/profiles\/",
+          "scriptUrl": "https:\/\/appassets.androidplatform.net\/test\/profiles\/sw.js"
+        }
+      }
+    },
+    {
+      "index": 3,
+      "tabId": "18430838-4716-49d2-b4c7-9e604a2f367c",
+      "profileId": "wut_428a44fefc0e45d9afac8da0341e59ab",
+      "profileName": "Upgrade account 4",
+      "userTitle": "Owned tab 4",
+      "url": "https:\/\/appassets.androidplatform.net\/test\/profiles\/index.html",
+      "marker": "profile-upgrade-8d511bba-0184-45b4-b6d7-08694bbff3f4",
+      "writtenSessionToken": "temporary-28fdcea4-c503-454c-bc09-b1540e9516e2",
+      "immediateSeedReadback": {
+        "cache": "profile-upgrade-8d511bba-0184-45b4-b6d7-08694bbff3f4",
+        "cookie": "profile-upgrade-8d511bba-0184-45b4-b6d7-08694bbff3f4",
+        "documentId": "569294e4-be55-4ae0-8ae6-e21eaeef9fc9",
+        "indexed": "profile-upgrade-8d511bba-0184-45b4-b6d7-08694bbff3f4",
+        "local": "profile-upgrade-8d511bba-0184-45b4-b6d7-08694bbff3f4",
+        "serviceWorker": "profile-upgrade-8d511bba-0184-45b4-b6d7-08694bbff3f4",
+        "session": "temporary-28fdcea4-c503-454c-bc09-b1540e9516e2",
+        "worker": {
+          "cacheMarker": "profile-upgrade-8d511bba-0184-45b4-b6d7-08694bbff3f4",
+          "challenge": "c4da6906-0dc4-4ef6-9956-dbdb21f85230",
+          "controlling": true,
+          "fetchHandled": true,
+          "indexedMarker": "profile-upgrade-8d511bba-0184-45b4-b6d7-08694bbff3f4",
+          "registered": true,
+          "replyChallenge": "c4da6906-0dc4-4ef6-9956-dbdb21f85230",
+          "scope": "https:\/\/appassets.androidplatform.net\/test\/profiles\/",
+          "scriptUrl": "https:\/\/appassets.androidplatform.net\/test\/profiles\/sw.js"
+        }
+      },
+      "seedDocumentId": "569294e4-be55-4ae0-8ae6-e21eaeef9fc9",
+      "sessionBeforeStop": "temporary-28fdcea4-c503-454c-bc09-b1540e9516e2",
+      "siteTitle": "Owned independent-session fixture",
+      "finalSeedReadback": {
+        "cache": "profile-upgrade-8d511bba-0184-45b4-b6d7-08694bbff3f4",
+        "cookie": "profile-upgrade-8d511bba-0184-45b4-b6d7-08694bbff3f4",
+        "documentId": "569294e4-be55-4ae0-8ae6-e21eaeef9fc9",
+        "indexed": "profile-upgrade-8d511bba-0184-45b4-b6d7-08694bbff3f4",
+        "local": "profile-upgrade-8d511bba-0184-45b4-b6d7-08694bbff3f4",
+        "serviceWorker": "profile-upgrade-8d511bba-0184-45b4-b6d7-08694bbff3f4",
+        "session": "temporary-28fdcea4-c503-454c-bc09-b1540e9516e2",
+        "worker": {
+          "cacheMarker": "profile-upgrade-8d511bba-0184-45b4-b6d7-08694bbff3f4",
+          "challenge": "1ff29ba4-aa9c-4963-9657-837eab9ad6e7",
+          "controlling": true,
+          "fetchHandled": true,
+          "indexedMarker": "profile-upgrade-8d511bba-0184-45b4-b6d7-08694bbff3f4",
+          "registered": true,
+          "replyChallenge": "1ff29ba4-aa9c-4963-9657-837eab9ad6e7",
+          "scope": "https:\/\/appassets.androidplatform.net\/test\/profiles\/",
+          "scriptUrl": "https:\/\/appassets.androidplatform.net\/test\/profiles\/sw.js"
+        }
+      }
+    },
+    {
+      "index": 4,
+      "tabId": "c093c82a-b732-44d7-a805-7f4ee247125a",
+      "profileId": "wut_8e91bc5607714aa5b29cc4650f18fcd1",
+      "profileName": "Upgrade account 5",
+      "userTitle": "Owned tab 5",
+      "url": "https:\/\/appassets.androidplatform.net\/test\/profiles\/index.html",
+      "marker": "profile-upgrade-4c348bab-e26c-422e-80b9-a1c76935f5dd",
+      "writtenSessionToken": "temporary-07503956-b5cb-4223-a4a9-713c11073613",
+      "immediateSeedReadback": {
+        "cache": "profile-upgrade-4c348bab-e26c-422e-80b9-a1c76935f5dd",
+        "cookie": "profile-upgrade-4c348bab-e26c-422e-80b9-a1c76935f5dd",
+        "documentId": "57479a52-c6e0-41c2-9bb3-3f07e49162ee",
+        "indexed": "profile-upgrade-4c348bab-e26c-422e-80b9-a1c76935f5dd",
+        "local": "profile-upgrade-4c348bab-e26c-422e-80b9-a1c76935f5dd",
+        "serviceWorker": "profile-upgrade-4c348bab-e26c-422e-80b9-a1c76935f5dd",
+        "session": "temporary-07503956-b5cb-4223-a4a9-713c11073613",
+        "worker": {
+          "cacheMarker": "profile-upgrade-4c348bab-e26c-422e-80b9-a1c76935f5dd",
+          "challenge": "68c2d957-3358-40bd-8ae2-3c3c8b448b61",
+          "controlling": true,
+          "fetchHandled": true,
+          "indexedMarker": "profile-upgrade-4c348bab-e26c-422e-80b9-a1c76935f5dd",
+          "registered": true,
+          "replyChallenge": "68c2d957-3358-40bd-8ae2-3c3c8b448b61",
+          "scope": "https:\/\/appassets.androidplatform.net\/test\/profiles\/",
+          "scriptUrl": "https:\/\/appassets.androidplatform.net\/test\/profiles\/sw.js"
+        }
+      },
+      "seedDocumentId": "57479a52-c6e0-41c2-9bb3-3f07e49162ee",
+      "sessionBeforeStop": "temporary-07503956-b5cb-4223-a4a9-713c11073613",
+      "siteTitle": "Owned independent-session fixture",
+      "finalSeedReadback": {
+        "cache": "profile-upgrade-4c348bab-e26c-422e-80b9-a1c76935f5dd",
+        "cookie": "profile-upgrade-4c348bab-e26c-422e-80b9-a1c76935f5dd",
+        "documentId": "57479a52-c6e0-41c2-9bb3-3f07e49162ee",
+        "indexed": "profile-upgrade-4c348bab-e26c-422e-80b9-a1c76935f5dd",
+        "local": "profile-upgrade-4c348bab-e26c-422e-80b9-a1c76935f5dd",
+        "serviceWorker": "profile-upgrade-4c348bab-e26c-422e-80b9-a1c76935f5dd",
+        "session": "temporary-07503956-b5cb-4223-a4a9-713c11073613",
+        "worker": {
+          "cacheMarker": "profile-upgrade-4c348bab-e26c-422e-80b9-a1c76935f5dd",
+          "challenge": "30752f2d-6e92-4eba-b84b-a54e8f167f6e",
+          "controlling": true,
+          "fetchHandled": true,
+          "indexedMarker": "profile-upgrade-4c348bab-e26c-422e-80b9-a1c76935f5dd",
+          "registered": true,
+          "replyChallenge": "30752f2d-6e92-4eba-b84b-a54e8f167f6e",
+          "scope": "https:\/\/appassets.androidplatform.net\/test\/profiles\/",
+          "scriptUrl": "https:\/\/appassets.androidplatform.net\/test\/profiles\/sw.js"
+        }
+      }
+    },
+    {
+      "index": 5,
+      "tabId": "6df9a15c-58bd-4610-8831-a437cd9e7439",
+      "profileId": "wut_a5c71ca5b1e34a7c875536aa657c183d",
+      "profileName": "Upgrade account 6",
+      "userTitle": "Owned tab 6",
+      "url": "https:\/\/appassets.androidplatform.net\/test\/profiles\/index.html",
+      "marker": "profile-upgrade-41be375b-02ea-4b5a-938b-05b58e260977",
+      "writtenSessionToken": "temporary-de624dba-be22-48a3-a745-676cd1f6ca5b",
+      "immediateSeedReadback": {
+        "cache": "profile-upgrade-41be375b-02ea-4b5a-938b-05b58e260977",
+        "cookie": "profile-upgrade-41be375b-02ea-4b5a-938b-05b58e260977",
+        "documentId": "5d431b6a-b792-4027-91a8-a58cb53fe5ce",
+        "indexed": "profile-upgrade-41be375b-02ea-4b5a-938b-05b58e260977",
+        "local": "profile-upgrade-41be375b-02ea-4b5a-938b-05b58e260977",
+        "serviceWorker": "profile-upgrade-41be375b-02ea-4b5a-938b-05b58e260977",
+        "session": "temporary-de624dba-be22-48a3-a745-676cd1f6ca5b",
+        "worker": {
+          "cacheMarker": "profile-upgrade-41be375b-02ea-4b5a-938b-05b58e260977",
+          "challenge": "eb71e6d9-5baa-42af-aa40-7da3699b9a82",
+          "controlling": true,
+          "fetchHandled": true,
+          "indexedMarker": "profile-upgrade-41be375b-02ea-4b5a-938b-05b58e260977",
+          "registered": true,
+          "replyChallenge": "eb71e6d9-5baa-42af-aa40-7da3699b9a82",
+          "scope": "https:\/\/appassets.androidplatform.net\/test\/profiles\/",
+          "scriptUrl": "https:\/\/appassets.androidplatform.net\/test\/profiles\/sw.js"
+        }
+      },
+      "seedDocumentId": "5d431b6a-b792-4027-91a8-a58cb53fe5ce",
+      "sessionBeforeStop": "temporary-de624dba-be22-48a3-a745-676cd1f6ca5b",
+      "siteTitle": "Owned independent-session fixture",
+      "finalSeedReadback": {
+        "cache": "profile-upgrade-41be375b-02ea-4b5a-938b-05b58e260977",
+        "cookie": "profile-upgrade-41be375b-02ea-4b5a-938b-05b58e260977",
+        "documentId": "5d431b6a-b792-4027-91a8-a58cb53fe5ce",
+        "indexed": "profile-upgrade-41be375b-02ea-4b5a-938b-05b58e260977",
+        "local": "profile-upgrade-41be375b-02ea-4b5a-938b-05b58e260977",
+        "serviceWorker": "profile-upgrade-41be375b-02ea-4b5a-938b-05b58e260977",
+        "session": "temporary-de624dba-be22-48a3-a745-676cd1f6ca5b",
+        "worker": {
+          "cacheMarker": "profile-upgrade-41be375b-02ea-4b5a-938b-05b58e260977",
+          "challenge": "9414ba68-5979-4d5c-a167-3b26156e0594",
+          "controlling": true,
+          "fetchHandled": true,
+          "indexedMarker": "profile-upgrade-41be375b-02ea-4b5a-938b-05b58e260977",
+          "registered": true,
+          "replyChallenge": "9414ba68-5979-4d5c-a167-3b26156e0594",
+          "scope": "https:\/\/appassets.androidplatform.net\/test\/profiles\/",
+          "scriptUrl": "https:\/\/appassets.androidplatform.net\/test\/profiles\/sw.js"
+        }
+      }
+    },
+    {
+      "index": 6,
+      "tabId": "d1790896-ea82-4f55-8650-b793a0141be3",
+      "profileId": "wut_a05054e4bb984374ae07db66673dc19b",
+      "profileName": "Upgrade account 7",
+      "userTitle": "Owned tab 7",
+      "url": "https:\/\/appassets.androidplatform.net\/test\/profiles\/index.html",
+      "marker": "profile-upgrade-624a0f15-e75e-432e-816e-4c22aebd3dcc",
+      "writtenSessionToken": "temporary-ca0a83ed-e42e-4fc2-acd1-c2aa209975de",
+      "immediateSeedReadback": {
+        "cache": "profile-upgrade-624a0f15-e75e-432e-816e-4c22aebd3dcc",
+        "cookie": "profile-upgrade-624a0f15-e75e-432e-816e-4c22aebd3dcc",
+        "documentId": "aaa66d88-8c00-403c-9623-11a992aa5c56",
+        "indexed": "profile-upgrade-624a0f15-e75e-432e-816e-4c22aebd3dcc",
+        "local": "profile-upgrade-624a0f15-e75e-432e-816e-4c22aebd3dcc",
+        "serviceWorker": "profile-upgrade-624a0f15-e75e-432e-816e-4c22aebd3dcc",
+        "session": "temporary-ca0a83ed-e42e-4fc2-acd1-c2aa209975de",
+        "worker": {
+          "cacheMarker": "profile-upgrade-624a0f15-e75e-432e-816e-4c22aebd3dcc",
+          "challenge": "d093756d-9808-40a9-94d6-284bb25f6825",
+          "controlling": true,
+          "fetchHandled": true,
+          "indexedMarker": "profile-upgrade-624a0f15-e75e-432e-816e-4c22aebd3dcc",
+          "registered": true,
+          "replyChallenge": "d093756d-9808-40a9-94d6-284bb25f6825",
+          "scope": "https:\/\/appassets.androidplatform.net\/test\/profiles\/",
+          "scriptUrl": "https:\/\/appassets.androidplatform.net\/test\/profiles\/sw.js"
+        }
+      },
+      "seedDocumentId": "aaa66d88-8c00-403c-9623-11a992aa5c56",
+      "sessionBeforeStop": "temporary-ca0a83ed-e42e-4fc2-acd1-c2aa209975de",
+      "siteTitle": "Owned independent-session fixture",
+      "finalSeedReadback": {
+        "cache": "profile-upgrade-624a0f15-e75e-432e-816e-4c22aebd3dcc",
+        "cookie": "profile-upgrade-624a0f15-e75e-432e-816e-4c22aebd3dcc",
+        "documentId": "aaa66d88-8c00-403c-9623-11a992aa5c56",
+        "indexed": "profile-upgrade-624a0f15-e75e-432e-816e-4c22aebd3dcc",
+        "local": "profile-upgrade-624a0f15-e75e-432e-816e-4c22aebd3dcc",
+        "serviceWorker": "profile-upgrade-624a0f15-e75e-432e-816e-4c22aebd3dcc",
+        "session": "temporary-ca0a83ed-e42e-4fc2-acd1-c2aa209975de",
+        "worker": {
+          "cacheMarker": "profile-upgrade-624a0f15-e75e-432e-816e-4c22aebd3dcc",
+          "challenge": "e1bc15ac-e738-4bea-b6d1-8e1839870f91",
+          "controlling": true,
+          "fetchHandled": true,
+          "indexedMarker": "profile-upgrade-624a0f15-e75e-432e-816e-4c22aebd3dcc",
+          "registered": true,
+          "replyChallenge": "e1bc15ac-e738-4bea-b6d1-8e1839870f91",
+          "scope": "https:\/\/appassets.androidplatform.net\/test\/profiles\/",
+          "scriptUrl": "https:\/\/appassets.androidplatform.net\/test\/profiles\/sw.js"
+        }
+      }
+    },
+    {
+      "index": 7,
+      "tabId": "151a627b-78c2-427a-94c3-51af5a560a19",
+      "profileId": "wut_d47baebf2fb2429abd764f80d129639f",
+      "profileName": "Upgrade account 8",
+      "userTitle": "Owned tab 8",
+      "url": "https:\/\/appassets.androidplatform.net\/test\/profiles\/index.html",
+      "marker": "profile-upgrade-c6580df6-c97f-4f56-b77f-9a2c4edf759c",
+      "writtenSessionToken": "temporary-f3306577-e5d5-413c-8b2d-6bf3fb2c2116",
+      "immediateSeedReadback": {
+        "cache": "profile-upgrade-c6580df6-c97f-4f56-b77f-9a2c4edf759c",
+        "cookie": "profile-upgrade-c6580df6-c97f-4f56-b77f-9a2c4edf759c",
+        "documentId": "81dd3f9b-9cab-4c44-b587-3c0486639657",
+        "indexed": "profile-upgrade-c6580df6-c97f-4f56-b77f-9a2c4edf759c",
+        "local": "profile-upgrade-c6580df6-c97f-4f56-b77f-9a2c4edf759c",
+        "serviceWorker": "profile-upgrade-c6580df6-c97f-4f56-b77f-9a2c4edf759c",
+        "session": "temporary-f3306577-e5d5-413c-8b2d-6bf3fb2c2116",
+        "worker": {
+          "cacheMarker": "profile-upgrade-c6580df6-c97f-4f56-b77f-9a2c4edf759c",
+          "challenge": "a785636b-5b6b-4ddd-8b04-d052f84e5403",
+          "controlling": true,
+          "fetchHandled": true,
+          "indexedMarker": "profile-upgrade-c6580df6-c97f-4f56-b77f-9a2c4edf759c",
+          "registered": true,
+          "replyChallenge": "a785636b-5b6b-4ddd-8b04-d052f84e5403",
+          "scope": "https:\/\/appassets.androidplatform.net\/test\/profiles\/",
+          "scriptUrl": "https:\/\/appassets.androidplatform.net\/test\/profiles\/sw.js"
+        }
+      },
+      "seedDocumentId": "81dd3f9b-9cab-4c44-b587-3c0486639657",
+      "sessionBeforeStop": "temporary-f3306577-e5d5-413c-8b2d-6bf3fb2c2116",
+      "siteTitle": "Owned independent-session fixture",
+      "finalSeedReadback": {
+        "cache": "profile-upgrade-c6580df6-c97f-4f56-b77f-9a2c4edf759c",
+        "cookie": "profile-upgrade-c6580df6-c97f-4f56-b77f-9a2c4edf759c",
+        "documentId": "81dd3f9b-9cab-4c44-b587-3c0486639657",
+        "indexed": "profile-upgrade-c6580df6-c97f-4f56-b77f-9a2c4edf759c",
+        "local": "profile-upgrade-c6580df6-c97f-4f56-b77f-9a2c4edf759c",
+        "serviceWorker": "profile-upgrade-c6580df6-c97f-4f56-b77f-9a2c4edf759c",
+        "session": "temporary-f3306577-e5d5-413c-8b2d-6bf3fb2c2116",
+        "worker": {
+          "cacheMarker": "profile-upgrade-c6580df6-c97f-4f56-b77f-9a2c4edf759c",
+          "challenge": "455eb45e-d723-4e53-873c-06e50802f3c1",
+          "controlling": true,
+          "fetchHandled": true,
+          "indexedMarker": "profile-upgrade-c6580df6-c97f-4f56-b77f-9a2c4edf759c",
+          "registered": true,
+          "replyChallenge": "455eb45e-d723-4e53-873c-06e50802f3c1",
+          "scope": "https:\/\/appassets.androidplatform.net\/test\/profiles\/",
+          "scriptUrl": "https:\/\/appassets.androidplatform.net\/test\/profiles\/sw.js"
+        }
+      },
+      "retainedClosed": true
+    }
+  ],
+  "earlierAuthorizedRetirementsCompleted": [],
+  "closedProfileId": "wut_d47baebf2fb2429abd764f80d129639f",
+  "retirement": {
+    "profileId": "wut_5f187f8791c644d7aa2cc453d274fa62",
+    "profileName": "Retire only this upgrade fixture",
+    "token": "ed7dd05a-af7c-485f-8655-482b80af8bab",
+    "affectedTabIds": [
+      "398610cc-eb53-47ca-ada1-0eeaae87889e"
+    ],
+    "statusBeforeStop": "PENDING_RESTART",
+    "marker": "retired-owned-a89dc6a7-da51-4e54-8de5-aa76819b3eaa",
+    "seedReadback": {
+      "cache": "retired-owned-a89dc6a7-da51-4e54-8de5-aa76819b3eaa",
+      "cookie": "retired-owned-a89dc6a7-da51-4e54-8de5-aa76819b3eaa",
+      "documentId": "e1a70b57-ea1a-41fb-9e9f-c08c417fb79a",
+      "indexed": "retired-owned-a89dc6a7-da51-4e54-8de5-aa76819b3eaa",
+      "local": "retired-owned-a89dc6a7-da51-4e54-8de5-aa76819b3eaa",
+      "serviceWorker": "retired-owned-a89dc6a7-da51-4e54-8de5-aa76819b3eaa",
+      "session": null,
+      "worker": {
+        "cacheMarker": "retired-owned-a89dc6a7-da51-4e54-8de5-aa76819b3eaa",
+        "challenge": "33ba258b-68be-4342-948c-915a9b358b53",
+        "controlling": true,
+        "fetchHandled": true,
+        "indexedMarker": "retired-owned-a89dc6a7-da51-4e54-8de5-aa76819b3eaa",
+        "registered": true,
+        "replyChallenge": "33ba258b-68be-4342-948c-915a9b358b53",
+        "scope": "https:\/\/appassets.androidplatform.net\/test\/profiles\/",
+        "scriptUrl": "https:\/\/appassets.androidplatform.net\/test\/profiles\/sw.js"
+      }
+    }
+  },
+  "unknownNativeProfile": {
+    "profileId": "wut_523fb48c418345548bbcee8eb0dd64b7",
+    "cookieValue": "unknown-7e0f5443-149d-4a77-9665-82e5d7fc1e8c"
+  },
+  "nativeNamesBeforeStop": [
+    "Default",
+    "wut_14cc7affed1645318110e20b1daa50d9",
+    "wut_428a44fefc0e45d9afac8da0341e59ab",
+    "wut_523fb48c418345548bbcee8eb0dd64b7",
+    "wut_5f187f8791c644d7aa2cc453d274fa62",
+    "wut_8b9a10aa782d43b08b1c50203e654c65",
+    "wut_8e91bc5607714aa5b29cc4650f18fcd1",
+    "wut_a05054e4bb984374ae07db66673dc19b",
+    "wut_a5c71ca5b1e34a7c875536aa657c183d",
+    "wut_d1a2231f7ae240bcb10416082acd86ab",
+    "wut_d47baebf2fb2429abd764f80d129639f"
+  ],
+  "seedCompletedAtEpochMs": 1797280577351
+}

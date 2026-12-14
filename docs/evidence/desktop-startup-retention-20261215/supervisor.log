@@ -1,0 +1,15 @@
+✔ crashed and blocked runtime are replaced with increasing delay, owner stop cancels recovery (5989.184122ms)
+✔ lost network recovers on same process, simulated reboot restores only a persisted opt-in (3818.586972ms)
+✔ stale health, malformed consent, and new revision never report old Online state (1.564082ms)
+✔ service templates escape paths and AppImage startup avoids transient mount path (0.392313ms)
+✔ after an interrupted stop revoke guest mappings and generated profiles only (1.318531ms)
+✔ service restart no longer reports an earlier worker as live (112.839794ms)
+✔ portable startup retains the package path instead of a temporary extraction (0.419854ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10064.544267

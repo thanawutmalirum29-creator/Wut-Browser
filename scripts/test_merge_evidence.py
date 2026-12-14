@@ -1,5 +1,6 @@
 """Offline verifier controls. Fixtures stay in memory or temporary directories."""
 from contextlib import chdir, redirect_stdout
+import copy
 import hashlib
 import io
 import json
@@ -12,6 +13,125 @@ import zipfile
 import merge_evidence as m
 import desktop_evidence as desktop
 import release_assets
+
+
+class UpdateCenterTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        for name in m.UPDATE_CENTER_SOURCES:
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(name)
+        (self.root / "web/production-web.json").write_text(json.dumps({"archive": "wut-web-0.3.5-static.zip"}))
+        self.folder = self.root / "update-center-chromium"
+        self.snapshot = self.folder / "stage-fixture"
+        (self.snapshot / "channels").mkdir(parents=True)
+        self.bundle = hashlib.sha256(b'{"owned":"stable"}').hexdigest()
+        (self.snapshot / "channels" / (self.bundle + ".json")).write_bytes(b'{"owned":"stable"}')
+        (self.snapshot / "index.html").write_text("owned launcher fixture")
+        integrity = "sha256-" + m.base64.b64encode(bytes.fromhex(m.digest(self.snapshot / "index.html"))).decode()
+        shell = dict(schema=1, base="/", build="a" * 24, assets=[dict(path="/", integrity=integrity)])
+        worker = dict(build=shell["build"], channels={"stable": dict(version="0.3.5", sha256=self.bundle,
+                      path="/channels/" + self.bundle + ".json")})
+        (self.snapshot / "sw.js").write_text("const SHELL = " + json.dumps(worker) + ";\n")
+        (self.snapshot / "shell-manifest.json").write_text(json.dumps(shell))
+        files = [dict(path=p.relative_to(self.snapshot).as_posix(), bytes=p.stat().st_size, sha256=m.digest(p))
+                 for p in self.snapshot.rglob("*") if p.is_file()]
+        self.checks = self.root / "build-sha256.txt"
+        self.checks.write_text("".join(item["sha256"] + "  dist/" + item["path"] + "\n" for item in files))
+        sources = {path: m.digest(self.root / path) for path in m.UPDATE_CENTER_SOURCES}
+        self.report = dict(schema=1, status="passed", sources=sources, sourcesAfter=copy.deepcopy(sources),
+                           engines=[dict(engine="chromium", version="151", status="passed", pageErrors=[],
+                                         steps=[dict(name=name, status="passed") for name in m.UPDATE_CENTER_STEPS])],
+                           snapshot="stage-fixture", distribution=files, shell=shell,
+                           stable=dict(version="0.3.5", bundleSha256=self.bundle))
+
+    def verify(self, report=None, engine="chromium"):
+        (self.folder / "report.json").write_text(json.dumps(report or self.report))
+        with chdir(self.root):
+            m.verify_update_center(self.folder, engine, self.checks)
+
+    def test_real_inventory_and_all_selected_engines_are_accepted(self):
+        for engine in m.ENGINES:
+            self.report["engines"][0]["engine"] = engine
+            self.verify(engine=engine)
+
+    def test_incomplete_stale_or_wrong_channel_evidence_is_rejected(self):
+        def replace(path, value):
+            report = copy.deepcopy(self.report)
+            target = report
+            for key in path[:-1]:
+                target = target[key]
+            target[path[-1]] = value
+            return report
+        cases = [
+            (("schema",), 2), (("status",), "running"), (("sources",), {}), (("sourcesAfter",), {}),
+            (("engines",), []), (("engines", 0, "engine"), "firefox"),
+            (("engines", 0, "version"), ""), (("engines", 0, "status"), "failed"),
+            (("engines", 0, "pageErrors"), ["script failed"]),
+            (("engines", 0, "steps"), self.report["engines"][0]["steps"][:-1]),
+            (("engines", 0, "steps", 4, "status"), "skipped"),
+            (("snapshot",), "../stage-fixture"), (("distribution",), []),
+            (("distribution", 0, "path"), "../outside"), (("distribution", 0, "bytes"), -1),
+            (("distribution", 0, "sha256"), "0" * 64), (("shell", "build"), "b" * 24),
+            (("stable", "version"), "0.3.4"), (("stable", "bundleSha256"), "b" * 64),
+        ]
+        for path, value in cases:
+            with self.subTest(path=path), self.assertRaises((ValueError, FileNotFoundError)):
+                self.verify(replace(path, value))
+        for key in ("engines", "distribution"):
+            report = copy.deepcopy(self.report)
+            report[key].append(copy.deepcopy(report[key][0]))
+            with self.subTest(duplicate=key), self.assertRaises(ValueError):
+                self.verify(report)
+
+    def test_source_snapshot_and_workflow_build_must_still_match(self):
+        self.verify()
+        source = self.root / m.UPDATE_CENTER_SOURCES[0]
+        source.write_text("changed harness")
+        with self.assertRaisesRegex(ValueError, "source drift"):
+            self.verify()
+        source.write_text(m.UPDATE_CENTER_SOURCES[0])
+        worker = self.snapshot / "sw.js"
+        original = worker.read_bytes()
+        worker.write_bytes(original + b"changed")
+        with self.assertRaisesRegex(ValueError, "integrity"):
+            self.verify()
+        worker.write_bytes(original)
+        extra = self.snapshot / "unreported.json"
+        extra.write_text("{}")
+        with self.assertRaisesRegex(ValueError, "inventory"):
+            self.verify()
+        extra.unlink()
+        linked = self.snapshot / "outside.js"
+        linked.symlink_to(source)
+        with self.assertRaisesRegex(ValueError, "symlink"):
+            self.verify()
+        linked.unlink()
+        self.checks.write_text("0" * 64 + "  dist/sw.js\n")
+        with self.assertRaisesRegex(ValueError, "build mismatch"):
+            self.verify()
+
+    def test_rehashing_a_tampered_report_cannot_rebind_tested_assets(self):
+        self.verify()
+        launcher = self.snapshot / "index.html"
+        launcher.write_text("modified after browser testing")
+        entry = next(row for row in self.report["distribution"] if row["path"] == "index.html")
+        entry.update(bytes=launcher.stat().st_size, sha256=m.digest(launcher))
+        with self.assertRaisesRegex(ValueError, "shell asset integrity"):
+            self.verify()
+
+    def test_worker_must_pin_the_reported_stable_bundle(self):
+        worker = self.snapshot / "sw.js"
+        worker.write_text(worker.read_text().replace(self.bundle, "f" * 64))
+        entry = next(row for row in self.report["distribution"] if row["path"] == "sw.js")
+        entry.update(bytes=worker.stat().st_size, sha256=m.digest(worker))
+        self.checks.write_text("".join(item["sha256"] + "  dist/" + item["path"] + "\n"
+                                      for item in self.report["distribution"]))
+        with self.assertRaisesRegex(ValueError, "worker pins another"):
+            self.verify()
 
 
 class MergeTests(unittest.TestCase):
@@ -161,7 +281,7 @@ class MergeTests(unittest.TestCase):
         from unittest.mock import Mock
         for platform in m.DESKTOP:
             for publish, failed in ((False, False), (True, False), (False, True)):
-                message = "[publish-stable-v0.2.0] release" if publish else "fix"
+                message = "[publish-stable-v0.2.1] release" if publish else "fix"
                 (self.root / "event").write_text(json.dumps({"before": "base", "head_commit": {"message": message}}))
                 env = dict(GITHUB_EVENT_PATH="event", GITHUB_EVENT_NAME="push", GITHUB_SHA="main",
                            GITHUB_REPOSITORY=m.REPO, GITHUB_RUN_ID="5", GITHUB_RUN_ATTEMPT="1",

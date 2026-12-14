@@ -1,0 +1,25 @@
+{
+  "status": "root-independently-verified-retained-original-responses",
+  "source": "8620e2b2ab386df03d783b14994a0452175f39b3",
+  "build": "73c64f71aba5e421fce75e13",
+  "newNetworkRequests": 0,
+  "origins": [
+    {
+      "origin": "https://feature-smart-streaming-host.wut-browser-web.pages.dev",
+      "files": 73,
+      "bytes": 1915675,
+      "manifestUnchanged": true,
+      "headersMatchActualRequestRules": true,
+      "rootPolicy": "public, max-age=0, must-revalidate"
+    },
+    {
+      "origin": "https://a666e7d9.wut-browser-web.pages.dev",
+      "files": 73,
+      "bytes": 1915675,
+      "manifestUnchanged": true,
+      "headersMatchActualRequestRules": true,
+      "rootPolicy": "public, max-age=0, must-revalidate"
+    }
+  ],
+  "scope": "Root independently parsed source header rules and raw response headers, compared all body bytes/digests, actual curl HTTPS/redirect metadata and before/after manifests. Browser UI is separate."
+}

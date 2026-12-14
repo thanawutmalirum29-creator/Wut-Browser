@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: receiver current ordered lifecycle: lost-down-ack-after-old-frame
+ok 1 - receiver current ordered lifecycle: lost-down-ack-after-old-frame
+  ---
+  duration_ms: 261.500847
+  type: 'test'
+  ...
+# Subtest: receiver current ordered lifecycle: lost-cleanup-ack
+ok 2 - receiver current ordered lifecycle: lost-cleanup-ack
+  ---
+  duration_ms: 253.584445
+  type: 'test'
+  ...
+# Subtest: receiver current ordered lifecycle: negative-cleanup-ack
+ok 3 - receiver current ordered lifecycle: negative-cleanup-ack
+  ---
+  duration_ms: 256.994006
+  type: 'test'
+  ...
+# Subtest: receiver current ordered lifecycle: pre-intake-cleanup-rejection
+ok 4 - receiver current ordered lifecycle: pre-intake-cleanup-rejection
+  ---
+  duration_ms: 254.658185
+  type: 'test'
+  ...
+# Subtest: receiver current ordered lifecycle: healthy-frame
+ok 5 - receiver current ordered lifecycle: healthy-frame
+  ---
+  duration_ms: 1.999893
+  type: 'test'
+  ...
+# Subtest: receiver legacy ordered lifecycle: lost-down-ack-after-old-frame
+ok 6 - receiver legacy ordered lifecycle: lost-down-ack-after-old-frame
+  ---
+  duration_ms: 260.324786
+  type: 'test'
+  ...
+# Subtest: receiver legacy ordered lifecycle: lost-cleanup-ack
+ok 7 - receiver legacy ordered lifecycle: lost-cleanup-ack
+  ---
+  duration_ms: 255.0814
+  type: 'test'
+  ...
+# Subtest: receiver legacy ordered lifecycle: negative-cleanup-ack
+ok 8 - receiver legacy ordered lifecycle: negative-cleanup-ack
+  ---
+  duration_ms: 254.239192
+  type: 'test'
+  ...
+# Subtest: receiver legacy ordered lifecycle: pre-intake-cleanup-rejection
+ok 9 - receiver legacy ordered lifecycle: pre-intake-cleanup-rejection
+  ---
+  duration_ms: 254.986841
+  type: 'test'
+  ...
+# Subtest: receiver legacy ordered lifecycle: healthy-frame
+ok 10 - receiver legacy ordered lifecycle: healthy-frame
+  ---
+  duration_ms: 2.847835
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2189.000571

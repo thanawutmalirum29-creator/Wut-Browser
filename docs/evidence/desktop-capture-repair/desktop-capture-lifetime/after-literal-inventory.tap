@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: navigation during attachment releases that session before allocating a replacement
+ok 1 - navigation during attachment releases that session before allocating a replacement
+  ---
+  duration_ms: 5.234259
+  type: 'test'
+  ...
+# Subtest: navigation during measurement cannot issue a stale screenshot after that measurement finishes
+ok 2 - navigation during measurement cannot issue a stale screenshot after that measurement finishes
+  ---
+  duration_ms: 0.987266
+  type: 'test'
+  ...
+# Subtest: a late old screenshot cannot clear or detach the replacement capture
+ok 3 - a late old screenshot cannot clear or detach the replacement capture
+  ---
+  duration_ms: 1.78295
+  type: 'test'
+  ...
+# Subtest: a pending detach retains one lease until actual close
+ok 4 - a pending detach retains one lease until actual close
+  ---
+  duration_ms: 0.538846
+  type: 'test'
+  ...
+# Subtest: a rejected detach retains one lease until actual close
+ok 5 - a rejected detach retains one lease until actual close
+  ---
+  duration_ms: 0.639308
+  type: 'test'
+  ...
+# Subtest: closing during attachment never allocates another capture or waits for cleanup to reject new work
+ok 6 - closing during attachment never allocates another capture or waits for cleanup to reject new work
+  ---
+  duration_ms: 0.480218
+  type: 'test'
+  ...
+# Subtest: an unsuccessful attachment can be retried without retaining a poisoned capture
+ok 7 - an unsuccessful attachment can be retried without retaining a poisoned capture
+  ---
+  duration_ms: 0.524094
+  type: 'test'
+  ...
+# Subtest: closing also releases a frame already waiting behind retired cleanup
+ok 8 - closing also releases a frame already waiting behind retired cleanup
+  ---
+  duration_ms: 0.601421
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 146.891997

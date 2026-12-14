@@ -1,0 +1,10 @@
+{
+  "base": "bc3960a2084a55c8ece19bce98538d1b87dd790c",
+  "files": {
+    "app/src/androidTest/java/dev/wut/browser/SessionStoreDeviceTest.kt": "9dc00a1c9ec487458bfd8bbc3797e08dfc223312fa6349de993cdbebb10dbc92",
+    "app/src/main/java/dev/wut/browser/data/SessionStore.kt": "a429b11f60589bdc2f5b571e780b2ae52d03fd74e0dcb9b1b5716e3638b28b60",
+    "core/src/main/kotlin/dev/wut/browser/core/ProfileRetirements.kt": "6dba146c620ce0eedaa4eefc1253544450cc6294f2e39da754d8adb5921faec1",
+    "core/src/test/kotlin/dev/wut/browser/core/ProfileRetirementsTest.kt": "2cb99a9f342174a4d70b30dc18e87612717ca7a326834942de9266d811a67ee4"
+  },
+  "sourceUnchangedSinceBeforeExecution": true
+}

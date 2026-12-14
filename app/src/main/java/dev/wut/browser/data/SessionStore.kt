@@ -49,13 +49,39 @@ class SessionStore(context: Context) {
     }
 
     fun save(snapshot: BrowserSnapshot) {
-        val owned = snapshot.copy(tabs = snapshot.tabs.toList(), profiles = snapshot.profiles.toList(),
-            favorites = snapshot.favorites.toList(), profileOperations = snapshot.profileOperations.map { it.copy(affectedTabIds = it.affectedTabIds.toList()) })
-        worker.write("session") {
-            if (worker.writesBlocked) return@write
-            try { writeEncrypted(File(directory, "session.bin"), encodeSnapshot(owned).toString().toByteArray()); worker.failedWrites.remove("session") }
-            catch (_: Exception) { worker.failedWrites.add("session"); reportError("Session could not be saved securely. Previous saved data has been preserved.") }
+        val owned = try {
+            snapshot.copy(tabs = snapshot.tabs.toList(), profiles = snapshot.profiles.toList(),
+                favorites = snapshot.favorites.toList(), profileOperations = snapshot.profileOperations.map { it.copy(affectedTabIds = it.affectedTabIds.toList()) },
+                retiredProfileIds = snapshot.retiredProfileIds.toSet()).also { ProfileRetirements.recordedIds(it) }
+        } catch (_: Exception) {
+            // A rejection reports an ordered failure; it is not a replacement snapshot.
+            // Keep any previously accepted retirement write ahead of this barrier.
+            worker.read {
+                worker.failedWrites.add("session")
+                reportError("Session conflicts with a recorded profile retirement. Previous saved data has been preserved.")
+            }
+            return
         }
+        worker.session(
+            prepare = {
+                // Cold submissions run on the worker, before they can reserve any new ID.
+                if (!worker.retirementsLoaded && !worker.writesBlocked) readSnapshot()
+                if (worker.writesBlocked) null else worker.retirements.capture(owned)
+            },
+            persist = { accepted ->
+                if (!worker.writesBlocked) try {
+                    val retained = worker.retirements.prepareWrite(accepted)
+                    writeEncrypted(File(directory, "session.bin"), encodeSnapshot(retained).toString().toByteArray())
+                    worker.retirements.written(retained)
+                    worker.failedWrites.remove("session")
+                }
+                catch (_: Exception) { worker.failedWrites.add("session"); reportError("Session could not be saved securely. Previous saved data has been preserved.") }
+            },
+            reject = {
+                worker.failedWrites.add("session")
+                reportError("Session conflicts with a recorded profile retirement. Previous saved data has been preserved.")
+            },
+        )
     }
 
     fun saveWebViewState(tabId: String, state: Bundle) {
@@ -121,7 +147,9 @@ class SessionStore(context: Context) {
                 val retired = operations.filter { it.kind == ProfileOperationKind.DELETE }.map { it.profileId }.toSet()
                 val saved = current.copy(tabs = current.tabs.filter { it.profileId !in retired },
                     profiles = current.profiles.filter { it.id !in retired }, profileOperations = operations)
-                writeEncrypted(File(directory, "session.bin"), encodeSnapshot(saved).toString().toByteArray())
+                val retained = worker.retirements.prepareWrite(saved)
+                writeEncrypted(File(directory, "session.bin"), encodeSnapshot(retained).toString().toByteArray())
+                worker.retirements.written(retained)
                 worker.failedWrites.remove("session")
             } catch (_: Exception) { worker.failedWrites.add("session"); reportError("Profile cleanup could not be saved securely.") }
         }
@@ -157,32 +185,11 @@ class SessionStore(context: Context) {
             val legacyFile = File(directory, "profile-deletions.bin")
             val hasLegacy = exists(legacyFile)
             val legacy = if (hasLegacy) readLegacyPendingDeletions(legacyFile) else emptySet()
-            val operations = saved.profileOperations.toMutableList()
-            legacy.forEach { id ->
-                val existing = operations.firstOrNull { it.profileId == id }
-                require(existing == null || existing.kind == ProfileOperationKind.DELETE) { "Conflicting profile operations" }
-                if (existing == null) operations.add(ProfileOperation(id,
-                    saved.profiles.firstOrNull { it.id == id }?.name ?: id, ProfileOperationKind.DELETE))
-            }
-            operations.indices.forEach { index ->
-                val operation = operations[index]
-                require(saved.tabs.none { it.id in operation.affectedTabIds && it.profileId != operation.profileId }) {
-                    "Cleanup history identifier belongs to another profile"
-                }
-                operations[index] = operation.copy(affectedTabIds = (operation.affectedTabIds +
-                    saved.tabs.filter { it.profileId == operation.profileId }.map { it.id }).distinct())
-            }
-            val retired = operations.filter { it.kind == ProfileOperationKind.DELETE }.map { it.profileId }.toSet()
-            val remainingTabs = saved.tabs.filter { it.profileId !in retired }
-            val migrated = saved.copy(tabs = remainingTabs, profiles = saved.profiles.filter { it.id !in retired },
-                selectedTabId = saved.selectedTabId?.takeIf { id -> remainingTabs.any { it.id == id } }
-                    ?: remainingTabs.firstOrNull()?.id, profileOperations = operations)
-            val normalizedRetirements = remainingTabs != saved.tabs || migrated.profiles != saved.profiles ||
-                migrated.selectedTabId != saved.selectedTabId || operations != saved.profileOperations
-            if (hasLegacy || (json != null && json.getInt("schema") == 1) || normalizedRetirements) {
+            val migrated = ProfileRetirements.migrate(saved, legacy)
+            if (hasLegacy || (json != null && json.getInt("schema") < 3) || migrated != saved) {
                 check(!worker.writesBlocked) { "Session writes are blocked" }
-                // The old queue remains authoritative until its intent AND the removed references
-                // are in one durable snapshot. No native profile API is called by this migration.
+                // Intent, removed references and permanent exact-ID retirement must be durable
+                // together before the engine can call any native profile API.
                 writeEncrypted(file, encodeSnapshot(migrated).toString().toByteArray())
                 worker.failedWrites.remove("session")
                 if (hasLegacy) {
@@ -190,6 +197,8 @@ class SessionStore(context: Context) {
                     check(!exists(legacyFile)) { "Legacy cleanup journal could not be retired" }
                 }
             }
+            worker.retirements.restored(migrated.retiredProfileIds)
+            worker.retirementsLoaded = true
             migrated
         }
         catch (_: Exception) {
@@ -230,40 +239,46 @@ class SessionStore(context: Context) {
         return File(directory, "tab-$id.bin")
     }
     // Direct machine capabilities are separate from exportable tab metadata.
+    // Only the dedicated Host process owns this file. It is not part of exports
+    // or client-side direct pairing. Bind ciphertext to the owner activation.
+    internal fun hostCheckpoint(activation: String): JSONObject? = worker.call {
+        val file = File(directory, "host-runtime.bin")
+        if (!exists(file)) null else JSONObject(String(readEncrypted(file))).takeIf {
+            it.getString("activation") == activation && it.getInt("schema") == 1
+        }
+    }
+
+    internal fun saveHostCheckpoint(value: String?) = worker.call {
+        val file = File(directory, "host-runtime.bin")
+        if (value == null) AtomicFile(file).delete()
+        else writeEncrypted(file, value.toByteArray())
+    }
+
     private fun readHosts(): JSONArray {
         val file = File(directory, "direct-hosts.bin")
         return if (exists(file)) JSONArray(String(readEncrypted(file))) else JSONArray()
     }
-    internal fun directHosts(): JSONArray = worker.call { readHosts() }
-    // Serialize rename with pairing and forgetting so a stale label edit cannot restore a grant.
-    internal fun renameDirectHost(id: String, alias: String) = worker.call {
+    internal fun directHosts() = worker.call { DirectGrants(readHosts()) }
+
+    internal fun editDirectHosts(edit: DirectGrants.() -> Unit) = worker.call {
         val rows = readHosts()
-        val host = (0 until rows.length()).map { rows.getJSONObject(it) }.single { it.getString("id") == id }
-        host.put("alias", alias)
+        DirectGrants(rows).edit()
         writeEncrypted(File(directory, "direct-hosts.bin"), rows.toString().toByteArray())
     }
 
-    internal fun updateDirectHosts(id: String, grant: JSONObject?) = worker.call {
-        val rows = readHosts()
-        val next = JSONArray()
-        for (i in 0 until rows.length()) {
-            val host = rows.getJSONObject(i)
-            if (host.getString("id") != id) next.put(host)
-        }
-        if (grant != null) next.put(grant)
-        writeEncrypted(File(directory, "direct-hosts.bin"), next.toString().toByteArray())
-    }
-
-    private fun key(): SecretKey = synchronized(keyLock) {
-        cachedKey?.let { return@synchronized it }
+    private fun key(file: File): SecretKey = synchronized(keyLock) {
+        // The Host is a second process. It must never race the browser to
+        // initialize its session key on the first boot.
+        val alias = if (file.name == "host-runtime.bin") "wut-host-recovery-v1" else KEY_ALIAS
+        cachedKeys[alias]?.let { return@synchronized it }
         val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-        val existing = store.getKey(KEY_ALIAS, null) as? SecretKey
+        val existing = store.getKey(alias, null) as? SecretKey
         val result = existing ?: KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore").apply {
-            init(KeyGenParameterSpec.Builder(KEY_ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+            init(KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
                 .setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
                 .setKeySize(256).setRandomizedEncryptionRequired(true).build())
         }.generateKey()
-        cachedKey = result
+        cachedKeys[alias] = result
         result
     }
     private fun readEncrypted(file: File): ByteArray {
@@ -273,7 +288,7 @@ class SessionStore(context: Context) {
         }
         require(input.size >= 1 + 12 + 16 && input[0] == 1.toByte()) { "Unknown encrypted format" }
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-        cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, input.copyOfRange(1, 13)))
+        cipher.init(Cipher.DECRYPT_MODE, key(file), GCMParameterSpec(128, input.copyOfRange(1, 13)))
         cipher.updateAAD(file.name.toByteArray(Charsets.UTF_8))
         return cipher.doFinal(input, 13, input.size - 13)
     }
@@ -281,7 +296,7 @@ class SessionStore(context: Context) {
         require(plain.size < MAX_BYTES - 64) { "Saved state exceeds limit" }
         check(directory.exists() || directory.mkdirs()) { "Session directory unavailable" }
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-        cipher.init(Cipher.ENCRYPT_MODE, key())
+        cipher.init(Cipher.ENCRYPT_MODE, key(file))
         cipher.updateAAD(file.name.toByteArray(Charsets.UTF_8))
         require(cipher.iv.size == 12)
         val encrypted = byteArrayOf(1) + cipher.iv + cipher.doFinal(plain)
@@ -323,18 +338,9 @@ class SessionStore(context: Context) {
     }
 
     private fun encodeSnapshot(snapshot: BrowserSnapshot): JSONObject = JSONObject().apply {
-        require(snapshot.profileOperations.distinctBy { it.profileId }.size == snapshot.profileOperations.size)
-        require(snapshot.profileOperations.distinctBy { it.token }.size == snapshot.profileOperations.size)
-        require(snapshot.tabs.distinctBy { it.id }.size == snapshot.tabs.size && snapshot.profiles.distinctBy { it.id }.size == snapshot.profiles.size)
-        snapshot.profileOperations.forEach {
-            require(validIdentifier(it.profileId) && validIdentifier(it.token))
-            require(it.kind != ProfileOperationKind.DELETE || it.profileId != DEFAULT_PROFILE)
-            require(it.affectedTabIds.all(::validIdentifier))
-            require(snapshot.tabs.none { tab -> tab.id in it.affectedTabIds && tab.profileId != it.profileId }) { "Cleanup references another profile's history" }
-        }
-        val retired = snapshot.profileOperations.filter { it.kind == ProfileOperationKind.DELETE }.map { it.profileId }.toSet()
-        require(snapshot.profiles.none { it.id in retired } && snapshot.tabs.none { it.profileId in retired }) { "Retired profile still has active references" }
-        put("schema", 2)
+        put("schema", 3)
+        // Shared with pre-queue capture: malformed operations must never become authority.
+        put("retiredProfileIds", encodeRetiredProfileIds(snapshot))
         put("selected", snapshot.selectedTabId)
         put("tabs", JSONArray().apply { snapshot.tabs.forEach { tab -> put(JSONObject().apply {
             put("id", tab.id); put("url", tab.url); put("title", tab.title); put("profileId", tab.profileId)
@@ -388,9 +394,9 @@ class SessionStore(context: Context) {
 
     private fun decodeSnapshot(json: JSONObject): BrowserSnapshot {
         val schema = json.getInt("schema")
-        require(schema in 1..2) { "Unknown session schema" }
-        val tabs = json.optJSONArray("tabs") ?: JSONArray()
-        val profiles = json.optJSONArray("profiles") ?: JSONArray()
+        require(schema in 1..3) { "Unknown session schema" }
+        val tabs = if (schema >= 3) json.getJSONArray("tabs") else json.optJSONArray("tabs") ?: JSONArray()
+        val profiles = if (schema >= 3) json.getJSONArray("profiles") else json.optJSONArray("profiles") ?: JSONArray()
         val favorites = json.optJSONArray("favorites") ?: JSONArray()
         val operations = if (schema >= 2) json.getJSONArray("profileOperations") else JSONArray()
         val parsedOperations = (0 until operations.length()).map { index -> operations.getJSONObject(index).let {
@@ -410,6 +416,7 @@ class SessionStore(context: Context) {
         } }
         require(parsedOperations.distinctBy { it.profileId }.size == parsedOperations.size) { "Conflicting profile operations" }
         require(parsedOperations.distinctBy { it.token }.size == parsedOperations.size) { "Conflicting operation tokens" }
+        val retired = decodeRetiredProfileIds(json, schema, parsedOperations)
         val parsedProfiles = (0 until profiles.length()).map { index -> profiles.getJSONObject(index).let {
             val id = it.getString("id")
             require(validIdentifier(id)) { "Invalid profile identifier" }
@@ -441,6 +448,12 @@ class SessionStore(context: Context) {
             if (target != null) require(profile != DEFAULT_PROFILE && opener == null)
             require(owners[profile]?.cloud?.id == target?.id) { "Mismatched cloud profile" }
             require(validIdentifier(id) && validIdentifier(profile) && (opener == null || validIdentifier(opener))) { "Invalid tab/profile identifier" }
+            // An invalid URL may be discarded below, but it cannot hide a conflicting raw
+            // profile/history reference and thereby authorize native or history deletion.
+            require(profile !in retired) { "Retired profile still has active references" }
+            require(parsedOperations.none { it.profileId != profile && id in it.affectedTabIds }) {
+                "Cleanup history identifier belongs to another profile"
+            }
             // Preserve an explicit missing profile reference for a truthful blocked tab. Dropping
             // the last such tab would silently turn restoration into a fresh-session bootstrap.
             if (!UrlPolicy.isAllowedNavigation(url) && !(url == "about:blank" && opener != null)) null
@@ -487,7 +500,7 @@ class SessionStore(context: Context) {
                 proxyPort = savedPort ?: 0,
             )
         }
-        return BrowserSnapshot(tabs = parsedTabs, profiles = parsedProfiles,
+        val snapshot = BrowserSnapshot(tabs = parsedTabs, profiles = parsedProfiles,
             favorites = (0 until favorites.length()).mapNotNull { index -> favorites.getJSONObject(index).let {
                 val url = UrlPolicy.normalize(it.getString("url"))
                 url?.let { safeUrl -> Favorite(it.getString("id"), it.getString("name"), safeUrl,
@@ -508,7 +521,9 @@ class SessionStore(context: Context) {
                     ?: FullscreenMode.ASK,
                 network = network),
             selectedTabId = json.optString("selected").takeIf { selected -> parsedTabs.any { it.id == selected } }
-                ?: parsedTabs.firstOrNull()?.id, profileOperations = parsedOperations)
+                ?: parsedTabs.firstOrNull()?.id, profileOperations = parsedOperations, retiredProfileIds = retired)
+        if (schema >= 3) ProfileRetirements.recordedIds(snapshot)
+        return snapshot
     }
 
     private fun optionalString(json: JSONObject, key: String): String? {
@@ -518,10 +533,14 @@ class SessionStore(context: Context) {
 
     /** One serialized queue per app storage directory, without retaining an Activity/Context. */
     private class StorageWorker {
+        val retirements = ProfileRetirementLedger()
+        @Volatile var retirementsLoaded = false // Set only after this worker authenticates its disk snapshot.
         @Volatile var storageError: String? = null
         @Volatile var writesBlocked = false
         val failedWrites: MutableSet<String> = ConcurrentHashMap.newKeySet()
         private val queueLock = Any()
+        private val admissionLock = Any()
+        private var coldAdmissions = 0
         private val pending = linkedMapOf<String, () -> Unit>()
         private var draining = false
         private var epoch = 0L
@@ -539,6 +558,24 @@ class SessionStore(context: Context) {
             epoch++ // Writes requested after this read/checkpoint cannot replace earlier writes.
             startDrain()
         }
+        /** Cold saves authenticate in order. Warm saves retain the existing coalescing epochs. */
+        fun session(prepare: () -> BrowserSnapshot?, persist: (BrowserSnapshot) -> Unit, reject: () -> Unit) =
+            synchronized(admissionLock) {
+                if (!retirementsLoaded || coldAdmissions > 0) {
+                    coldAdmissions++
+                    read {
+                        try {
+                            val owned = try { prepare() } catch (_: Exception) { reject(); null }
+                            owned?.let(persist)
+                        } finally { synchronized(admissionLock) { coldAdmissions-- } }
+                    }
+                } else {
+                    // No I/O in this section. A cold predecessor must finish before new callers
+                    // can advance accepted authority; the writer itself uses committed authority.
+                    val owned = try { prepare() } catch (_: Exception) { read(reject); null }
+                    if (owned != null) write("session") { persist(owned) }
+                }
+            }
         fun <T> call(action: () -> T): T {
             val result = CompletableFuture<T>()
             read { try { result.complete(action()) } catch (error: Exception) { result.completeExceptionally(error) } }
@@ -559,10 +596,32 @@ class SessionStore(context: Context) {
         }
     }
     companion object {
+        internal fun encodeRetiredProfileIds(snapshot: BrowserSnapshot): JSONArray =
+            JSONArray(ProfileRetirements.recordedIds(snapshot).sorted())
+
+        internal fun decodeRetiredProfileIds(json: JSONObject, schema: Int, operations: List<ProfileOperation>): Set<String> {
+            require(schema in 1..3) { "Unknown session schema" }
+            if (schema < 3) {
+                require(!json.has("retiredProfileIds")) { "Retirement metadata requires its declared schema" }
+                return emptySet()
+            }
+            val values = json.getJSONArray("retiredProfileIds")
+            val ids = (0 until values.length()).map { index ->
+                values.get(index) as? String ?: error("Invalid retired profile identifier")
+            }
+            require(ids.size == ids.toSet().size) { "Repeated retired profile identifier" }
+            val retired = ids.toSet()
+            ProfileRetirements.validateIds(retired)
+            require(operations.filter { it.kind == ProfileOperationKind.DELETE }.all { it.profileId in retired }) {
+                "Deletion intent lost its permanent retirement"
+            }
+            return retired
+        }
+
         private const val KEY_ALIAS = "wut-browser-session-v1"
         private const val MAX_BYTES = 8 * 1024 * 1024
         private val workers = mutableMapOf<String, StorageWorker>()
         private val keyLock = Any()
-        private var cachedKey: SecretKey? = null
+        private val cachedKeys = mutableMapOf<String, SecretKey>()
     }
 }

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.wut.browser.host.CaptureResourceTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-14T21:00:08.689Z" hostname="f357160adf38" time="0.056">
+  <properties/>
+  <testcase name="cancellationBeforeNativeCompletionDoesNotRecycleAnInFlightDestination" classname="dev.wut.browser.host.CaptureResourceTest" time="0.045"/>
+  <testcase name="cancellationAfterCallbackButBeforeCoroutineDeliveryRecyclesTheFrame" classname="dev.wut.browser.host.CaptureResourceTest" time="0.002"/>
+  <testcase name="nativeFailureReleasesTheFrameAndPreservesTheFailure" classname="dev.wut.browser.host.CaptureResourceTest" time="0.002"/>
+  <testcase name="synchronousRegistrationFailureReleasesTheAllocatedDestination" classname="dev.wut.browser.host.CaptureResourceTest" time="0.006"/>
+  <testcase name="successfulCaptureTransfersOwnershipAndClosesOnlyOnce" classname="dev.wut.browser.host.CaptureResourceTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

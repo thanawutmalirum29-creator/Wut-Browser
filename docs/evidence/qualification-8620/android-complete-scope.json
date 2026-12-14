@@ -1,0 +1,1155 @@
+{
+  "status": "api37_canonical_shards_and_upgrades_verified; api35_setup_blocked",
+  "candidateHead": "8620e2b2ab386df03d783b14994a0452175f39b3",
+  "testedSource": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+  "tree": "8d924b5507a4cb36861de7840aad7fd6e129c813",
+  "run": 49366700829,
+  "attempt": 1,
+  "androidQualificationPassed": false,
+  "releaseQualified": false,
+  "build": {
+    "run": 49366700829,
+    "attempt": 1,
+    "candidateHead": "8620e2b2ab386df03d783b14994a0452175f39b3",
+    "testedSource": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+    "tree": "8d924b5507a4cb36861de7840aad7fd6e129c813",
+    "artifactId": 16798920193,
+    "artifactSha256": "ecbadf0c5a1d6166a25e38a4dea40660b3a926c1a10de2d212609b0803688e45",
+    "unitInventoryMatchesSource": true,
+    "unitTests": {
+      "app": {
+        "tests": 49,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "suites": 9
+      },
+      "core": {
+        "tests": 52,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "suites": 6
+      }
+    },
+    "lint": {
+      "Warning": 86,
+      "Hint": 2
+    },
+    "apks": [
+      {
+        "path": "app/build/outputs/apk/debug/app-debug.apk",
+        "bytes": 21229526,
+        "sha256": "0e1992a40d21302ab21d10985b778a08047bf669dcbf2153e5246b17d94d11e9",
+        "zipCrc": true,
+        "duplicateEntries": false,
+        "package": "dev.wut.browser",
+        "versionCode": "12",
+        "versionName": "0.2.1",
+        "debugSignerSha256": "ffe38c752192525d76d115e36b99b6f03c00a1b88f97c9d4e878556782d47e5e"
+      },
+      {
+        "path": "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
+        "bytes": 857659,
+        "sha256": "3a10c8e934cdc631dcfb5a695509fa0a171b386b4e58eb49e816d7083783a2dd",
+        "zipCrc": true,
+        "duplicateEntries": false,
+        "package": "dev.wut.browser.test",
+        "versionCode": "",
+        "versionName": "",
+        "debugSignerSha256": "ffe38c752192525d76d115e36b99b6f03c00a1b88f97c9d4e878556782d47e5e"
+      }
+    ],
+    "packagedSourceAssets": {
+      "assets/cloud/accounts.js": "6ee5b96dd45f5762defaad16e205763bf554dc167812a7dad08b2629cd3dee8c",
+      "assets/cloud/devices.js": "a2f96e2694e67857d2c357a5c1a5a7750c3e769bf4cd95eb7042e030bab45641",
+      "assets/cloud/direct-client.js": "eb95fc28577d8a98bc5a22ce27cb74e8bb18015407468c10def6342bc2263fe1",
+      "assets/cloud/direct-worker.js": "36a52871dd791dd88a5d4e51298f73ea757b4fb7dfba37ae8580acb900d5bd1d",
+      "assets/cloud/editor.js": "8ae095588c3db22cac31837073973cb0e57c170ff5b110407e40f692eba2141c",
+      "assets/cloud/index.html": "80a39ca5ea1a5e524a457765e2f5cb1e144328dbcf60661099906a93ca2ed296",
+      "assets/cloud/keyboard.js": "2f6ef316e139d4528c2b8cc0ba0373e7bd770c3e09ca3d5dab8dbce2a6887baa",
+      "assets/cloud/layout.js": "73e1e8aa9dee30301d6ed87ba4a2901697e8dad1e14e39b2d5d6b43d8c33750a",
+      "assets/cloud/manager.js": "60f89b115590d36eca1469a4cbaf0787f0aac1f0ac6fe0b9f764305e52bbcd81",
+      "assets/cloud/network.json": "d1173135a364b6e2548f10afdf4a8fa633ce8106f3a559b27caf99ed8856177e",
+      "assets/cloud/player.css": "3a7ae381d3dd2749d35df9ef08091c5a411f7f96e3a06b093f13e753716005a5",
+      "assets/cloud/player.js": "0513048fa47cc5bfaf3ef6fe1bf3f01493f591b5e16b02de32c0e08cf7948be1",
+      "assets/cloud/pool.js": "f0cd8660a2bdc1a9d9825d50e875281e431cda73a60746ea8d018fa4a59d3845",
+      "assets/cloud/remote.js": "3fdf02d464d5d7925db30b8294a6b5237de6754cd62b135771a2bbf86bc54c12",
+      "assets/cloud/rtc.js": "799e78e0051359241037b087044971d9d1e3c627167190362cebd5669d3bb596",
+      "assets/cloud/smart-network.js": "1c3dd79f371d0e1a61cb06d24972ff2db4c1734a74e643bfff2234441aad2f8b",
+      "assets/cloud/stream-budget.js": "01afb5cf1eae706c15809c27e34b4a9480a3fde7cc13cf4cdfe8819db18d36bf",
+      "assets/cloud/stream-controls.js": "3090dc90af759751c2bcaa7c90ab117da50d50da6ff64849ca8ebf541ca2f22c",
+      "assets/cloud/unified.css": "19bb8bf5c71b573a7cf7878c3989eb0226af40956e09cb72d9b7b1cf219638af",
+      "assets/cloud/unified.html": "24654be0964ed182b22516e885ff3b7b337b1ddbe46cd11b5cbe15707f37bcd8",
+      "assets/cloud/unified.js": "39488118b298c79ada1815860c33abef03980efc79bbe8f96a338f08b8f3232c",
+      "assets/qr-license.txt": "dabf87ffa20a31130133a79a9d5c766eea997f8ff14069c1d215a193c704c013",
+      "assets/test/fixture.js": "f6605131aca638748202d7b8e87febaaf3cd0aa487cb6880a634c4a497290b02",
+      "assets/test/index.html": "109c6e3b3bd4992883325bda2a217f5ec0ea54d3647c253daab603f9f062d8a1",
+      "assets/test/popup.html": "d6dedb99054458591b5a92172adef4f4c9fdfa167c7c9767760c2ba3e68e0d30",
+      "assets/test/popup.js": "a49b6e759a9e8c76fbdf71f389c96618f86a2142bc742314fe2527d04d8b32c8",
+      "assets/test/profiles/fixture.js": "f108b126bc68f9201721909e718e7e632f48fe763e18adf1acd0bed1d8bd113d",
+      "assets/test/profiles/index.html": "fb7c856e26cc229e8082ed88b9c632386fc2847418ba5967952bfe437b16bba8",
+      "assets/test/profiles/probe.json": "c010ab22eabbc57ddfb49a692c69843bf8e05c4115db1c83a2a6e91d18edd88d",
+      "assets/test/profiles/sw.js": "475260070d65768c33c813953588e98ac56c84501f5a02e4dfdd14c597a77434",
+      "assets/test/sw.js": "d9115801c7ccbf2c3fa22aa2cf1a34f954c494aa1b6c2dc33560e3436f03b9e1",
+      "assets/test/test.css": "f9bdd9e88c12db28bc445ea95cfbd36dc4260d1d8e794693f78c176bdd16b637"
+    },
+    "packagedSourceAssetCount": 32,
+    "scope": "Original completed CI build artifact verified. Build step, immutable input preparation and upload success confirmed; runtime qualification pending.",
+    "buildJobConclusion": "success",
+    "buildJobId": 151928585354,
+    "plainInputsMatchOriginalBuildApks": true
+  },
+  "inputVerification": {
+    "run": 49366700829,
+    "attempt": 1,
+    "source": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+    "tree": "8d924b5507a4cb36861de7840aad7fd6e129c813",
+    "artifactId": 16797297305,
+    "artifactDigest": "sha256:3bc4496fd5776b81546b0f4966abb53ff2d6724183706ea61338e3dae038824c",
+    "actualManifestMatches": true,
+    "actualApksVerified": 8,
+    "candidateSourceAssetComparisons": 128,
+    "sharedDisposableSigner": "ffe38c752192525d76d115e36b99b6f03c00a1b88f97c9d4e878556782d47e5e",
+    "productionSigned": false,
+    "plainInputsMatchOriginalBuildApks": true,
+    "variants": {
+      "plain": {
+        "source": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+        "version": "0.2.1",
+        "code": 12,
+        "fixtures": false
+      },
+      "plain-next": {
+        "source": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+        "version": "0.2.1",
+        "code": 13,
+        "fixtures": false
+      },
+      "published": {
+        "source": "fb8f8933b8445ac08cd86afd3d55b5c1fe8c37fd",
+        "version": "0.2.0",
+        "code": 11,
+        "fixtures": false
+      },
+      "fixture": {
+        "source": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+        "version": "0.2.1",
+        "code": 12,
+        "fixtures": true
+      },
+      "fixture-next": {
+        "source": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+        "version": "0.2.1",
+        "code": 13,
+        "fixtures": true
+      }
+    },
+    "apkCrcAndDigests": [
+      {
+        "variant": "plain",
+        "file": "app-debug-androidTest.apk",
+        "sha256": "3a10c8e934cdc631dcfb5a695509fa0a171b386b4e58eb49e816d7083783a2dd",
+        "bytes": 857659,
+        "zipCrc": true
+      },
+      {
+        "variant": "plain",
+        "file": "app-debug.apk",
+        "sha256": "0e1992a40d21302ab21d10985b778a08047bf669dcbf2153e5246b17d94d11e9",
+        "bytes": 21229526,
+        "zipCrc": true
+      },
+      {
+        "variant": "plain-next",
+        "file": "app-debug.apk",
+        "sha256": "ac5ba927a2002e7344caac0e3fb06ae2e5e8e10cf469f5cea6854f5c162b7b6d",
+        "bytes": 21229526,
+        "zipCrc": true
+      },
+      {
+        "variant": "published",
+        "file": "app-debug-androidTest.apk",
+        "sha256": "6a6e68c0f09fd64b5cbb3d9a25f2fe8f5d307a7f9cfe658cef0091f5ef65c42e",
+        "bytes": 854551,
+        "zipCrc": true
+      },
+      {
+        "variant": "published",
+        "file": "app-debug.apk",
+        "sha256": "50b3793501cba37e5e9238e426a60534448b20b4dd2f5f7ce4ffcec361750c84",
+        "bytes": 21098870,
+        "zipCrc": true
+      },
+      {
+        "variant": "fixture",
+        "file": "app-debug-androidTest.apk",
+        "sha256": "8edc025f1fd5f8e87f4639521d9951de85b6d362390b970454643d53d8d10e8b",
+        "bytes": 864435,
+        "zipCrc": true
+      },
+      {
+        "variant": "fixture",
+        "file": "app-debug.apk",
+        "sha256": "4eb9ee1edb20361c1663d81fbd3bfc189fbf7dfc81684bd66d5b78857926948f",
+        "bytes": 21231376,
+        "zipCrc": true
+      },
+      {
+        "variant": "fixture-next",
+        "file": "app-debug.apk",
+        "sha256": "23de3b7a84f1db10b46ead54706a2bc3f7e96f6d3a72641b31d8a1e3e0dd7e77",
+        "bytes": 21231376,
+        "zipCrc": true
+      }
+    ],
+    "fixtureChecks": {
+      "caProvenanceMatches": true,
+      "fixtureCaPreservedAcrossUpgrade": true,
+      "testServerPublicKeysMatch": true,
+      "trustedLeafValidForLocalhost": true,
+      "fixtureRemainingValidityAtLeastSeconds": 3600,
+      "privateCaKeysRetained": false
+    },
+    "completedAtUTC": "2026-12-14T19:06:53.757515+00:00",
+    "scope": "Unchanged android_inputs.describe and android_shards.verify_bundle validated the actual bundle of 5 variants and 8 APKs. No local installation or production-signing claim."
+  },
+  "primaryShards": {
+    "run": 49366700829,
+    "attempt": 1,
+    "source": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+    "tree": "8d924b5507a4cb36861de7840aad7fd6e129c813",
+    "uniqueMethods": 64,
+    "passed": 56,
+    "skipped": 8,
+    "failed": 0,
+    "inventories": {
+      "browser-cloud": {
+        "tests": 34,
+        "passed": 26,
+        "failed": 0,
+        "skipped": 8,
+        "runnerCompleted": true,
+        "incompleteTests": 0
+      },
+      "isolation": {
+        "tests": 7,
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "runnerCompleted": true,
+        "incompleteTests": 0
+      },
+      "localization": {
+        "tests": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "runnerCompleted": true,
+        "incompleteTests": 0
+      },
+      "network-profiles": {
+        "tests": 13,
+        "passed": 13,
+        "failed": 0,
+        "skipped": 0,
+        "runnerCompleted": true,
+        "incompleteTests": 0
+      },
+      "controls": {
+        "tests": 9,
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "runnerCompleted": true,
+        "incompleteTests": 0
+      }
+    },
+    "inventoryMatchesSource": true,
+    "rawRecordsMatchXml": true,
+    "allEightDeviceAndProviderBindingsMatch": true,
+    "provider": [
+      "com.google.android.webview",
+      "145.0.7632.218"
+    ],
+    "systemImageRevision": "8",
+    "canonicalComparison": "passed unchanged android_shards.compare against original canonical artifact",
+    "upgradeContracts": {
+      "profile-upgrade": {
+        "status": "passed",
+        "tests": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "beforeVersionCode": 12,
+        "afterVersionCode": 13
+      },
+      "same-source-upgrade": {
+        "status": "passed",
+        "tests": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "beforeVersionCode": 12,
+        "afterVersionCode": 13
+      },
+      "published-source-migration": {
+        "status": "passed",
+        "tests": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "beforeVersionCode": 11,
+        "afterVersionCode": 12
+      }
+    },
+    "api35": "setup failure before boot; no device methods executed; retry waits for run completion",
+    "scope": "Five primary shards equal the canonical inventory and results; all eight isolated lane environments and upgrade/profile contracts validated. API35 remains required."
+  },
+  "upgrades": {
+    "profile-upgrade": {
+      "status": "passed",
+      "source": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+      "artifactId": 16796459760,
+      "artifactDigest": "sha256:9054e8c9fdf8d381e788420b4b80e7a4bbd60f83071b8cd94ba6561cf118f7d8",
+      "beforeVersionCode": 12,
+      "afterVersionCode": 13,
+      "phases": {
+        "seed-junit": {
+          "tests": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "runnerCompleted": true,
+          "incompleteTests": 0
+        },
+        "preflight-junit": {
+          "tests": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "runnerCompleted": true,
+          "incompleteTests": 0
+        },
+        "verify-junit": {
+          "tests": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "runnerCompleted": true,
+          "incompleteTests": 0
+        }
+      },
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "rawPhaseRecordsMatchXml": true,
+      "actualInputsMatchSharedBundle": true,
+      "sharedDisposableSigner": "ffe38c752192525d76d115e36b99b6f03c00a1b88f97c9d4e878556782d47e5e",
+      "provider": [
+        "com.google.android.webview",
+        "145.0.7632.218"
+      ],
+      "scope": "Debug-signed original source-bound install-over runtime evidence; production install-over is separate.",
+      "eightExactProfiles": true,
+      "storageAndWorkerChallengesVerified": true,
+      "threeObservedProcesses": true,
+      "pendingRetirementCompleted": true,
+      "unknownNativeProfilePreserved": true
+    },
+    "same-source-upgrade": {
+      "status": "passed",
+      "source": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+      "artifactId": 16796599841,
+      "artifactDigest": "sha256:d18a5f99aedeb6a866a78a4b9bb322284899d26d5dcf1f1e0d8e99ed7a91cc67",
+      "beforeVersionCode": 12,
+      "afterVersionCode": 13,
+      "phases": {
+        "upgrade-seed": {
+          "tests": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "runnerCompleted": true,
+          "incompleteTests": 0
+        },
+        "upgrade-preflight": {
+          "tests": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "runnerCompleted": true,
+          "incompleteTests": 0
+        },
+        "upgrade-verify": {
+          "tests": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "runnerCompleted": true,
+          "incompleteTests": 0
+        }
+      },
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "rawPhaseRecordsMatchXml": true,
+      "actualInputsMatchSharedBundle": true,
+      "sharedDisposableSigner": "ffe38c752192525d76d115e36b99b6f03c00a1b88f97c9d4e878556782d47e5e",
+      "provider": [
+        "com.google.android.webview",
+        "145.0.7632.218"
+      ],
+      "scope": "Debug-signed original source-bound install-over runtime evidence; production install-over is separate.",
+      "allFourMarkersMatch": true
+    },
+    "published-source-migration": {
+      "status": "passed",
+      "source": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+      "artifactId": 16799016253,
+      "artifactDigest": "sha256:c001754e39d204b3ab3de6297ffdd34d1d6b1fe1a45eecf809af6fa5f0ce1560",
+      "beforeVersionCode": 11,
+      "afterVersionCode": 12,
+      "phases": {
+        "baseline-seed": {
+          "tests": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "runnerCompleted": true,
+          "incompleteTests": 0
+        },
+        "baseline-preflight": {
+          "tests": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "runnerCompleted": true,
+          "incompleteTests": 0
+        },
+        "network-verify": {
+          "tests": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "runnerCompleted": true,
+          "incompleteTests": 0
+        }
+      },
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "rawPhaseRecordsMatchXml": true,
+      "actualInputsMatchSharedBundle": true,
+      "sharedDisposableSigner": "ffe38c752192525d76d115e36b99b6f03c00a1b88f97c9d4e878556782d47e5e",
+      "provider": [
+        "com.google.android.webview",
+        "145.0.7632.218"
+      ],
+      "scope": "Debug-signed original source-bound install-over runtime evidence; production install-over is separate.",
+      "baselineSource": "fb8f8933b8445ac08cd86afd3d55b5c1fe8c37fd",
+      "baselineProductionAndTestSourcesUnmodified": true,
+      "allFourMarkersMatchCheckpoint": true,
+      "restoredTabs": 8
+    }
+  },
+  "api35": {
+    "status": "infrastructure_failure_before_emulator_and_instrumentation",
+    "run": 49366700829,
+    "attempt": 1,
+    "jobId": 151931728726,
+    "candidateHead": "8620e2b2ab386df03d783b14994a0452175f39b3",
+    "testedSource": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+    "tree": "8d924b5507a4cb36861de7840aad7fd6e129c813",
+    "completedAt": "2026-12-14T19:04:35Z",
+    "failedStep": "Run focused API35 regression tests",
+    "failedOperation": "sdkmanager --install system-images;android-35;google_apis;x86_64 --channel=0",
+    "failureDiagnostic": "Error reading Zip content from a SeekableByteChannel",
+    "emulatorBooted": false,
+    "instrumentationMethodsExecuted": 0,
+    "instrumentationStatusRecords": 0,
+    "productAssertionFailureObserved": false,
+    "deviceEvidenceArtifactAvailable": false,
+    "matchingRunnerImageStepPassed": true,
+    "signedInputsVerifiedBeforeFailure": true,
+    "inputArtifactDigest": "sha256:3bc4496fd5776b81546b0f4966abb53ff2d6724183706ea61338e3dae038824c",
+    "originalLog": "api35-job-151931728726-original.log",
+    "originalLogBytes": 182408,
+    "originalLogSha256": "80fc1cc8e67df03c9ce57fe0ca5c4ff21a731a1c98979d0a6e5b17126e854364",
+    "observedCauseScope": "Android SDK system-image package preparation could not read ZIP contents; this log does not isolate download corruption from another SDK/archive-processing fault. Product tests never started.",
+    "nextAction": "Root-coordinated same-source API35 lane retry after retaining this failure; no product, test, timeout, assertion or image-version changes proposed.",
+    "retryRequestedByThisAgent": false,
+    "savedAtUTC": "2026-12-14T19:10:09.913714+00:00",
+    "retryState": "Root reported targeted rerun rejected with HTTP403 because this workflow is still active; no cancellation or bypass. Wait until completion unless a newer reviewed source supplies required evidence."
+  },
+  "canonical": {
+    "fullSuite": {
+      "tests": 64,
+      "passed": 56,
+      "failed": 0,
+      "skipped": 8,
+      "runnerCompleted": true,
+      "incompleteTests": 0
+    },
+    "requiredNetworkScenarios": [
+      "diagnostic_cancellation",
+      "https_wss_route_changes",
+      "manual_proxy_no_fallback",
+      "native_tls_diagnostic",
+      "native_untrusted_tls",
+      "profile_storage_route_changes",
+      "saved_unavailable_route",
+      "subresource_failure",
+      "tls_subresource_failure",
+      "untrusted_tls",
+      "updater_cancellation",
+      "updater_proxy_route"
+    ],
+    "canonicalDevice": {
+      "androidApi": 37,
+      "abi": "x86_64",
+      "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+      "systemImageRevision": "8",
+      "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1"
+    },
+    "independentProfiles": {
+      "status": "passed",
+      "populations": [
+        2,
+        4,
+        8
+      ],
+      "sharedDefaultControls": true,
+      "persistentStores": [
+        "cookie",
+        "local",
+        "indexed",
+        "cache",
+        "serviceWorker"
+      ],
+      "actualIndependentSplit": true,
+      "operations": {
+        "status": "passed",
+        "providerVersion": "145.0.7632.218",
+        "scopedClears": 2,
+        "durableCompletionBeforeSuccess": true,
+        "loadedDeletion": "pending_restart"
+      },
+      "websitePopup": {
+        "status": "passed",
+        "openerProfileSharedIntentionally": true,
+        "realGesture": true,
+        "retainedLocationPreserved": true,
+        "riskDecisionAndDurableMapping": true,
+        "actualPostMessageAndBack": true,
+        "savedTabsBeforePopup": 32,
+        "ownedGoogleRedirect": true,
+        "realGoogleLoginTested": false,
+        "cookieTransferClaimed": false,
+        "visualReviewRequired": true
+      },
+      "profileUi": {
+        "status": "passed",
+        "languages": [
+          "en",
+          "th"
+        ],
+        "multiProfileSupported": true,
+        "clearDataSupported": true,
+        "cancelPreservesSession": true,
+        "visualReviewRequired": true
+      },
+      "profileUpgrade": "passed_code_12_to_13_eight_profiles",
+      "closedProfileRetained": true,
+      "unknownNativeProfilesPreserved": true,
+      "rememberedFullscreenModePreserved": true,
+      "scope": "Owned fixtures; synthetic login is live-server evidence, persistent cookies are separately checked across process/update. No real-game session continuity claim."
+    },
+    "gamingControls": {
+      "status": "passed",
+      "outputVersion": 1,
+      "sdk": 37,
+      "device": "sdk_gphone64_x86_64",
+      "webViewVersion": "145.0.7632.218",
+      "webViewProvider": {
+        "raw": "com.google.android.webview 145.0.7632.218",
+        "package": "com.google.android.webview",
+        "version": "145.0.7632.218"
+      },
+      "hostProviderCheck": {
+        "status": "matched",
+        "path": "webview-provider.txt",
+        "sha256": "a78c98b74e45c0d266ddacca8a3b7070f1c8890727c636fdab2f25bd0133b278"
+      },
+      "cases": {
+        "fullscreen_choice": {
+          "status": "passed",
+          "tabId": "gaming-controls-06e47fc7-0893-43f1-8a85-b7b7af0f0540",
+          "documentPreservedWithinActivity": true,
+          "pickerEntries": 3,
+          "persistedMode": "PLAIN",
+          "restoredMode": "PLAIN",
+          "liveStateAcrossRecreationClaimed": false
+        },
+        "popup_return": {
+          "status": "passed",
+          "openerTabId": "gaming-controls-9bc9c558-4c62-44b4-9c16-8f7a71518d18",
+          "popupTabId": "8140fde3-0a32-4dec-a3e4-99289ec24ae0",
+          "sameNativeProfile": "Default",
+          "retainedUrl": "https://127.0.0.1:41341/test/profiles/index.html",
+          "externalBrowserLaunched": false,
+          "googleNavigationTested": false,
+          "accountTransferClaimed": false,
+          "ownedButtonObserver": "owned_document_layout_and_hit_test",
+          "trustedPhysicalPopupClicks": 1
+        },
+        "resource_warning": {
+          "status": "passed",
+          "originalTabId": "gaming-controls-01b23be5-840f-4641-bce9-68bcd39db3c0",
+          "acceptedTabId": "416bd609-4ed9-4f68-8af8-1bddc84c00c9",
+          "recommendedResidents": 1,
+          "acceptedResidents": 2,
+          "cancelPreservesDocument": true
+        }
+      },
+      "actualRequiredTests": 3,
+      "physicalActions": 22,
+      "actionReplayObserved": false,
+      "physicalActionScope": "Wut controls and one owned HTML popup button",
+      "systemFullscreenNotices": {
+        "status": "passed",
+        "phases": [
+          "gaming-unremembered-tabs",
+          "gaming-remembered-plain",
+          "gaming-remembered-entry",
+          "gaming-restored-entry"
+        ],
+        "systemPhysicalActions": 0,
+        "settingWritePerformed": false,
+        "capturePairs": 0,
+        "captureSha256": {},
+        "scope": "Android fullscreen education only; Wut control actions and assertions are checked separately"
+      },
+      "capturePairs": 11,
+      "captureSha256": {
+        "gaming-controls/fullscreen_choice-picker-cancel.xml": "797f3b6b2a2621746f59c28e550929d708567cea165042a39869f97b427606a4",
+        "gaming-controls/fullscreen_choice-picker-cancel.png": "f6bce93e887e9e331d006a91c4b86da68d3e5fac799e0e067f061c768066f8ef",
+        "gaming-controls/fullscreen_choice-unremembered-tabs.xml": "03cf2798d2b69ba1ad2d17bad8b1b14f8f44d2ea7e27a48f22b3f867537f4ad9",
+        "gaming-controls/fullscreen_choice-unremembered-tabs.png": "ae9cb0817f7a16433cbf7078fbcb46e54c09512886ce63672b88be6c6efa5e9b",
+        "gaming-controls/fullscreen_choice-picker-remember.xml": "06e6c7f12ffaf0f2e9086d546755c9586a118ab28f02d20bc417f96db34f5260",
+        "gaming-controls/fullscreen_choice-picker-remember.png": "052ac1993f975930d895d03fe1aed01feebf4575a3b7102966ae94b6f25552b3",
+        "gaming-controls/fullscreen_choice-remembered-after-recreate.xml": "d6e9d82854f66fa9f4f25c178c9ee21169d58569d0c002b6d5b843bf145dfe2c",
+        "gaming-controls/fullscreen_choice-remembered-after-recreate.png": "14e7ca9482bf28a1083b998e168fd9b8ec248fdbf30d0a136ad60fd367b2a0e0",
+        "gaming-controls/popup_return-popup-before-gesture.xml": "1b010e4f7240c4ef3c7cf659a571e23882c2f575e80a1816c271ffdf0342dfb2",
+        "gaming-controls/popup_return-popup-before-gesture.png": "85df5b1ded2633bf25760671066cb97cca1be22372aa8d6ab7395cdd92e01ddc",
+        "gaming-controls/popup_return-popup-return-banner.xml": "fea507290e561beb58d24b407211c69bbd2ef22b113d2239fee8aa7df22499fb",
+        "gaming-controls/popup_return-popup-return-banner.png": "a4f3463f0c0b7b614e3119b429a21b58feb3aac4086d5f3dbfc47d2b1efec020",
+        "gaming-controls/popup_return-popup-returned.xml": "61e2276d04a75ebd7e7f02d684365dc2949c5f106b7d8cbe14faaa618353a031",
+        "gaming-controls/popup_return-popup-returned.png": "85df5b1ded2633bf25760671066cb97cca1be22372aa8d6ab7395cdd92e01ddc",
+        "gaming-controls/popup_return-external-explanation.xml": "fadb23041c6b0c3ae5ab07f9d85e26bccf3b7a2ba144fea514e856ecbfb3e7f6",
+        "gaming-controls/popup_return-external-explanation.png": "eb6d8b275ae53c4ce9e92924d3395c777ca99bdab993ccd6c30ad46a3c2f5812",
+        "gaming-controls/resource_warning-warning-cancel.xml": "af6c74cacca6d3669cb7e18e670bff2640a3f59cb6756a9290e3c6e294910850",
+        "gaming-controls/resource_warning-warning-cancel.png": "079aa28457256d9e3a83deedc86f739df09a40cfe5baf0669a2057c472db5212",
+        "gaming-controls/resource_warning-warning-accept.xml": "90d8951f2e1c650755a4ed4a3b49591c985ffde12ee3b225fd1157594a07cdeb",
+        "gaming-controls/resource_warning-warning-accept.png": "058f49a1e9e6f139436d9df1b0f84576ad29c0b0528bee5bc01998215d718477",
+        "gaming-controls/resource_warning-warning-accepted.xml": "787f7b7f7a7228fae8f29052cbc586c6db57379bbc327c2828cb3b66386fd44e",
+        "gaming-controls/resource_warning-warning-accepted.png": "f51f83da63c02fbf53ce35e8bca55f45de571bf2fe6dd0bfcf8dbf2b4698fb65"
+      },
+      "originalSessionRestored": true,
+      "finalDurableJournalPreserved": true,
+      "externalBrowserLaunched": false,
+      "visualReviewRequired": true,
+      "evidenceSha256": "d8ab27c4741ffa503d585ae40ddd5baabe64406a6aad895227e5ab79e70f4da9"
+    },
+    "adaptiveControls": {
+      "status": "passed",
+      "sdk": 37,
+      "device": "sdk_gphone64_x86_64",
+      "webViewVersion": "145.0.7632.218",
+      "actualRequiredTests": 3,
+      "fullscreen": {
+        "status": "passed",
+        "modes": [
+          "WITH_TABS",
+          "PLAIN",
+          "FLOATING"
+        ],
+        "liveDocumentsPreserved": 2,
+        "selectedFromStrip": "adaptive-fixture",
+        "systemFullscreenNotices": {
+          "status": "passed",
+          "phases": [
+            "adaptive-with-tabs",
+            "adaptive-plain"
+          ],
+          "systemPhysicalActions": 1,
+          "settingWritePerformed": false,
+          "capturePairs": 2,
+          "captureSha256": {
+            "system-fullscreen-notices/adaptive-with-tabs-before.xml": "c4e0b4b8de7ebcb6aa784b8cc2e61d7531bc90816accb807023247a6e98e472e",
+            "system-fullscreen-notices/adaptive-with-tabs-before.png": "e5ff83dcbf6dbcbae5f751f56b5655521a737c4ef8c386a022b088073f46f38a",
+            "system-fullscreen-notices/adaptive-with-tabs-after.xml": "f5aaa24eac02f8e61b2a68c3c72a08af2b79ba2ce0a9359eee00c7b0abda53d5",
+            "system-fullscreen-notices/adaptive-with-tabs-after.png": "302cb9e57a3bcd218807eb2479c5b7ace35e5426010520b648321db0c0250e02"
+          },
+          "scope": "Android fullscreen education only; Wut control actions and assertions are checked separately"
+        }
+      },
+      "lazyAdmission": {
+        "status": "passed",
+        "independentMetadataProfiles": [
+          "wut_c2111f81070e4252836a952e55c6811f",
+          "wut_afad65f93b344e2baa6de74f6a705dae",
+          "wut_142b44982e544520bdd92623846718cc",
+          "wut_8dc7ad7dcbd340d3940793706cc5f560",
+          "wut_335d48ab21f24757b4031252cd4fb334",
+          "wut_1bb12578930548b3840ed171766b9a7f",
+          "wut_152069e765d94d698a346e65f5295a77"
+        ],
+        "residentBefore": 1,
+        "residentAfterConsent": 2,
+        "nextRequestRequiresNewConsent": true,
+        "documentPreservationProof": "Mandatory JUnit assertions; compact lazy-admission JSON records their outcome"
+      },
+      "settingsPersistence": {
+        "status": "passed",
+        "allocatedProfileId": "wut_a27cb7636c2442b380982f1f8806aba5",
+        "storedMode": "WITH_TABS",
+        "restoredMode": "WITH_TABS",
+        "processRestartTestedHere": false
+      },
+      "capturePairs": 2,
+      "captureSha256": {
+        "adaptive-fullscreen/with-tabs.xml": "8eae67f340522c6fbde1bfc2078798306e55e0919f18e94ecdb34c02f2dc50b9",
+        "adaptive-fullscreen/with-tabs.png": "92e19d44dcdea93a0384a6b7fbc77b820ea7d0756867986283908337aa715ddf",
+        "adaptive-fullscreen/plain.xml": "7f17bfe161c4e0ad2645d22d2ca7c9ad088e0ca9a2a10d9cbed71492871d2513",
+        "adaptive-fullscreen/plain.png": "2c9ae2766c83f00efd2846a2280196e4381de9b7b192b248587366f98524f78f",
+        "adaptive-fullscreen/floating.xml": "1226c8776360cd66f33df3ee513c247c97ae261450317c6465fd6f0dfbcad7cc",
+        "adaptive-fullscreen/floating.png": "07a99b678d204ddf4199e819f4b28717a9844858966782a4abc4d33d1b58718a"
+      },
+      "visualReviewRequired": true,
+      "evidenceSha256": "8d3816c18b848c9a48df1195eb5cd9cb530863bc47d4e1e99a779d3b36f2bbf5"
+    },
+    "localization": {
+      "status": "passed",
+      "languages": [
+        "en",
+        "th"
+      ],
+      "originalSessionRestored": true,
+      "sdk": 37,
+      "webViewVersion": "145.0.7632.218",
+      "visualReviewRequired": true
+    },
+    "sameSourceUpgrade": "passed_code_12_to_13",
+    "actualSourceMigration": "passed_code_11_to_12",
+    "baselineSource": "fb8f8933b8445ac08cd86afd3d55b5c1fe8c37fd",
+    "scope": "Exact-source debug instrumentation; production signer/install-r has a separate release gate"
+  },
+  "receipts": [
+    {
+      "id": 16797297305,
+      "name": "android-inputs-1",
+      "bytes": 108604317,
+      "sha256": "3bc4496fd5776b81546b0f4966abb53ff2d6724183706ea61338e3dae038824c",
+      "githubDigest": "sha256:3bc4496fd5776b81546b0f4966abb53ff2d6724183706ea61338e3dae038824c",
+      "zipCrc": true,
+      "root": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/android-inputs-1",
+      "savedAt": "2026-12-14T19:06:04.049244+00:00"
+    },
+    {
+      "id": 16798920193,
+      "name": "build-reports-and-debug-apk-1",
+      "bytes": 21516562,
+      "sha256": "ecbadf0c5a1d6166a25e38a4dea40660b3a926c1a10de2d212609b0803688e45",
+      "githubDigest": "sha256:ecbadf0c5a1d6166a25e38a4dea40660b3a926c1a10de2d212609b0803688e45",
+      "zipCrc": true,
+      "root": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/build-reports-and-debug-apk-1",
+      "savedAt": "2026-12-14T19:02:55.907846+00:00"
+    },
+    {
+      "id": 16798990242,
+      "name": "shadow-browser-cloud-1",
+      "bytes": 3888286,
+      "sha256": "7384e25c54b39bce533ed0b50244865a3821135c54e7d46071685b00745f15ab",
+      "githubDigest": "sha256:7384e25c54b39bce533ed0b50244865a3821135c54e7d46071685b00745f15ab",
+      "zipCrc": true,
+      "root": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-browser-cloud-1",
+      "savedAt": "2026-12-14T19:11:26.545578+00:00"
+    },
+    {
+      "id": 16798739301,
+      "name": "shadow-controls-1",
+      "bytes": 7640231,
+      "sha256": "87856a668829701e8408c04e09455a43be981dd352b3bb37988edf3177f35516",
+      "githubDigest": "sha256:87856a668829701e8408c04e09455a43be981dd352b3bb37988edf3177f35516",
+      "zipCrc": true,
+      "root": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-controls-1",
+      "savedAt": "2026-12-14T19:11:28.765692+00:00"
+    },
+    {
+      "id": 16797853176,
+      "name": "shadow-isolation-1",
+      "bytes": 5214002,
+      "sha256": "4c6cbc6777596a76eec5810ce1167a6e90cfbeaddc45949e84632306e23b8561",
+      "githubDigest": "sha256:4c6cbc6777596a76eec5810ce1167a6e90cfbeaddc45949e84632306e23b8561",
+      "zipCrc": true,
+      "root": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-isolation-1",
+      "savedAt": "2026-12-14T19:11:34.624898+00:00"
+    },
+    {
+      "id": 16798519518,
+      "name": "shadow-localization-1",
+      "bytes": 3842451,
+      "sha256": "95f31522436bdedd303e9a39c7f9e5f60312041bb6d7d2121d55d23dc2bee4f5",
+      "githubDigest": "sha256:95f31522436bdedd303e9a39c7f9e5f60312041bb6d7d2121d55d23dc2bee4f5",
+      "zipCrc": true,
+      "root": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-localization-1",
+      "savedAt": "2026-12-14T19:11:29.809731+00:00"
+    },
+    {
+      "id": 16799110600,
+      "name": "shadow-network-profiles-1",
+      "bytes": 5638540,
+      "sha256": "f0c24cfed743b41fe1ed04b2156cd2c14f4a260041ece5e1992d6c9821bcb16c",
+      "githubDigest": "sha256:f0c24cfed743b41fe1ed04b2156cd2c14f4a260041ece5e1992d6c9821bcb16c",
+      "zipCrc": true,
+      "root": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-network-profiles-1",
+      "savedAt": "2026-12-14T19:21:31.935852+00:00"
+    },
+    {
+      "id": 16796459760,
+      "name": "shadow-profile-upgrade-1",
+      "bytes": 1934427,
+      "sha256": "9054e8c9fdf8d381e788420b4b80e7a4bbd60f83071b8cd94ba6561cf118f7d8",
+      "githubDigest": "sha256:9054e8c9fdf8d381e788420b4b80e7a4bbd60f83071b8cd94ba6561cf118f7d8",
+      "zipCrc": true,
+      "root": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-profile-upgrade-1",
+      "savedAt": "2026-12-14T19:21:34.489764+00:00"
+    },
+    {
+      "id": 16799016253,
+      "name": "shadow-published-source-migration-1",
+      "bytes": 1773057,
+      "sha256": "c001754e39d204b3ab3de6297ffdd34d1d6b1fe1a45eecf809af6fa5f0ce1560",
+      "githubDigest": "sha256:c001754e39d204b3ab3de6297ffdd34d1d6b1fe1a45eecf809af6fa5f0ce1560",
+      "zipCrc": true,
+      "root": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-published-source-migration-1",
+      "savedAt": "2026-12-14T19:21:32.792418+00:00"
+    },
+    {
+      "id": 16796599841,
+      "name": "shadow-same-source-upgrade-1",
+      "bytes": 1386251,
+      "sha256": "d18a5f99aedeb6a866a78a4b9bb322284899d26d5dcf1f1e0d8e99ed7a91cc67",
+      "githubDigest": "sha256:d18a5f99aedeb6a866a78a4b9bb322284899d26d5dcf1f1e0d8e99ed7a91cc67",
+      "zipCrc": true,
+      "root": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/shadow-same-source-upgrade-1",
+      "savedAt": "2026-12-14T19:21:33.608572+00:00"
+    },
+    {
+      "id": 16796792464,
+      "name": "source-1",
+      "bytes": 3978,
+      "sha256": "46fac35b86fb8dcd7ce98cc6969a1b259b0391574750357d59e7429d165de636",
+      "githubDigest": "sha256:46fac35b86fb8dcd7ce98cc6969a1b259b0391574750357d59e7429d165de636",
+      "zipCrc": true,
+      "root": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/source-1",
+      "savedAt": "2026-12-14T18:59:45.347056+00:00"
+    },
+    {
+      "id": 16801226295,
+      "name": "android-device-test-evidence-1",
+      "bytes": 23890218,
+      "sha256": "b471c5bd4175ef626e39f9434103e476759bb50b2d38daaecf04dc9ce9091479",
+      "githubDigest": "sha256:b471c5bd4175ef626e39f9434103e476759bb50b2d38daaecf04dc9ce9091479",
+      "zipCrc": true,
+      "root": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49366700829/android-device-test-evidence-1",
+      "savedAt": "2026-12-14T19:32:39.823260+00:00"
+    }
+  ],
+  "updatedAtUTC": "2026-12-14T19:34:44.481414+00:00",
+  "canonicalReceipt": {
+    "run": 49366700829,
+    "attempt": 1,
+    "candidateHead": "8620e2b2ab386df03d783b14994a0452175f39b3",
+    "source": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+    "tree": "8d924b5507a4cb36861de7840aad7fd6e129c813",
+    "jobId": 151931729028,
+    "artifactId": 16801226295,
+    "artifactDigest": "sha256:b471c5bd4175ef626e39f9434103e476759bb50b2d38daaecf04dc9ce9091479",
+    "rawStatusMatchesXml": true,
+    "allUpgradeRawPhasesMatch": true,
+    "sourceInventoryMatches": true,
+    "sharedInputBundleMatches": true,
+    "originalCandidateInputsRestoredExactly": true,
+    "fullSuite": {
+      "tests": 64,
+      "passed": 56,
+      "failed": 0,
+      "skipped": 8,
+      "runnerCompleted": true,
+      "incompleteTests": 0
+    },
+    "canonicalEqualsFivePrimaryShards": true,
+    "uniqueMethods": 64,
+    "passedMethods": 56,
+    "isolatedUpgradeLanes": 3,
+    "canonicalUpgradePhases": 9,
+    "allNineDeviceProviderBindingsMatch": true,
+    "webViewProvider": [
+      "com.google.android.webview",
+      "145.0.7632.218"
+    ],
+    "debugSigner": "ffe38c752192525d76d115e36b99b6f03c00a1b88f97c9d4e878556782d47e5e",
+    "productionSigned": false,
+    "api35": "setup failed before boot; no methods executed; not qualified",
+    "androidQualificationPassed": false,
+    "releaseQualified": false,
+    "validatorSha256": {
+      "android_shards.py": "bafb154b7ae61268e4adf27914bada673e55194fcb2182a3a324fa64f4484a64",
+      "verify-release-evidence.py": "bb829b9ac5c841570c332333c99490d549de42f3473d5747ee75197fc8e55257",
+      "profile_evidence.py": "19f93964455aa86e2c016c5b2e6742559a9dc97d85885731c37aa9b16344fbfb",
+      "gaming_evidence.py": "03d4b40ea045a1153d8f71b06f1f914e424857640e773e62c7fe8a7be2eb5eb4",
+      "merge_evidence.py": "2acbc047f2ee95e6a934d9d25ab7a6cd668bd742c39ca3b83ed63f04dc112a1b",
+      "parse-instrumentation.py": "7eb3336275da6c32a25cd6c629b4bbff4553920d8b2c958deebf9fe71502ea58"
+    },
+    "verifiedAtUTC": "2026-12-14T19:33:31.691772+00:00",
+    "scope": "Original canonical artifact and all eight isolated lanes validated with unchanged source validators. Canonical/shards represent 64 unique source methods, not 128. API35 qualification and production release remain separate."
+  },
+  "shardComparison": {
+    "cases": 64,
+    "passed": 56,
+    "devices": {
+      "browser-cloud": {
+        "status": "passed",
+        "lane": "browser-cloud",
+        "serial": "emulator-5554",
+        "source": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+        "androidApi": 37,
+        "sdkFull": "37.0",
+        "abi": "x86_64",
+        "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+        "systemImageRevision": "8",
+        "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+        "requiredProfileOperations": true,
+        "profileCapabilitiesMustActuallyPass": true,
+        "sequence": [
+          "browser-cloud-code12"
+        ],
+        "startedEpochMs": 1797275141412,
+        "finishedStage": "complete",
+        "exitCode": 0,
+        "finishedEpochMs": 1797275358573
+      },
+      "isolation": {
+        "status": "passed",
+        "lane": "isolation",
+        "serial": "emulator-5554",
+        "source": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+        "androidApi": 37,
+        "sdkFull": "37.0",
+        "abi": "x86_64",
+        "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+        "systemImageRevision": "8",
+        "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+        "requiredProfileOperations": true,
+        "profileCapabilitiesMustActuallyPass": true,
+        "sequence": [
+          "isolation-code12"
+        ],
+        "startedEpochMs": 1797275139623,
+        "finishedStage": "complete",
+        "exitCode": 0,
+        "finishedEpochMs": 1797275417634
+      },
+      "localization": {
+        "status": "passed",
+        "lane": "localization",
+        "serial": "emulator-5554",
+        "source": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+        "androidApi": 37,
+        "sdkFull": "37.0",
+        "abi": "x86_64",
+        "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+        "systemImageRevision": "8",
+        "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+        "requiredProfileOperations": true,
+        "profileCapabilitiesMustActuallyPass": true,
+        "sequence": [
+          "localization-code12"
+        ],
+        "startedEpochMs": 1797275144975,
+        "finishedStage": "complete",
+        "exitCode": 0,
+        "finishedEpochMs": 1797275419598
+      },
+      "network-profiles": {
+        "status": "passed",
+        "lane": "network-profiles",
+        "serial": "emulator-5554",
+        "source": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+        "androidApi": 37,
+        "sdkFull": "37.0",
+        "abi": "x86_64",
+        "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+        "systemImageRevision": "8",
+        "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+        "requiredProfileOperations": true,
+        "profileCapabilitiesMustActuallyPass": true,
+        "sequence": [
+          "network-profiles-code12"
+        ],
+        "startedEpochMs": 1797275160493,
+        "finishedStage": "complete",
+        "exitCode": 0,
+        "finishedEpochMs": 1797275517208
+      },
+      "controls": {
+        "status": "passed",
+        "lane": "controls",
+        "serial": "emulator-5554",
+        "source": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+        "androidApi": 37,
+        "sdkFull": "37.0",
+        "abi": "x86_64",
+        "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+        "systemImageRevision": "8",
+        "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+        "requiredProfileOperations": true,
+        "profileCapabilitiesMustActuallyPass": true,
+        "sequence": [
+          "controls-code12"
+        ],
+        "startedEpochMs": 1797275148290,
+        "finishedStage": "complete",
+        "exitCode": 0,
+        "finishedEpochMs": 1797275400162
+      },
+      "profile-upgrade": {
+        "status": "passed",
+        "lane": "profile-upgrade",
+        "serial": "emulator-5554",
+        "source": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+        "androidApi": 37,
+        "sdkFull": "37.0",
+        "abi": "x86_64",
+        "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+        "systemImageRevision": "8",
+        "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+        "requiredProfileOperations": true,
+        "profileCapabilitiesMustActuallyPass": true,
+        "sequence": [
+          "profile-upgrade-12-to-13"
+        ],
+        "startedEpochMs": 1797275509032,
+        "finishedStage": "complete",
+        "exitCode": 0,
+        "finishedEpochMs": 1797275627112
+      },
+      "published-source-migration": {
+        "status": "passed",
+        "lane": "published-source-migration",
+        "serial": "emulator-5554",
+        "source": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+        "androidApi": 37,
+        "sdkFull": "37.0",
+        "abi": "x86_64",
+        "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+        "systemImageRevision": "8",
+        "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+        "requiredProfileOperations": true,
+        "profileCapabilitiesMustActuallyPass": true,
+        "sequence": [
+          "published-source-11-to-12"
+        ],
+        "startedEpochMs": 1797275564806,
+        "finishedStage": "complete",
+        "exitCode": 0,
+        "finishedEpochMs": 1797275672611
+      },
+      "same-source-upgrade": {
+        "status": "passed",
+        "lane": "same-source-upgrade",
+        "serial": "emulator-5554",
+        "source": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+        "androidApi": 37,
+        "sdkFull": "37.0",
+        "abi": "x86_64",
+        "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+        "systemImageRevision": "8",
+        "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+        "requiredProfileOperations": true,
+        "profileCapabilitiesMustActuallyPass": true,
+        "sequence": [
+          "same-source-12-to-13"
+        ],
+        "startedEpochMs": 1797275586538,
+        "finishedStage": "complete",
+        "exitCode": 0,
+        "finishedEpochMs": 1797275731222
+      }
+    },
+    "canonicalDevice": {
+      "status": "passed",
+      "lane": "canonical",
+      "serial": "emulator-5554",
+      "source": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+      "androidApi": 37,
+      "sdkFull": "37.0",
+      "abi": "x86_64",
+      "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+      "systemImageRevision": "8",
+      "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+      "requiredProfileOperations": true,
+      "profileCapabilitiesMustActuallyPass": true,
+      "sequence": [
+        "full-suite-code12",
+        "profile-upgrade-12-to-13",
+        "published-source-11-to-12",
+        "same-source-12-to-13"
+      ],
+      "startedEpochMs": 1797275142817,
+      "finishedStage": "complete",
+      "exitCode": 0,
+      "finishedEpochMs": 1797276692428
+    },
+    "equivalentInventory": true,
+    "releaseEvidence": false
+  },
+  "visualReview": {
+    "source": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+    "run": 49366700829,
+    "artifactId": 16801226295,
+    "reviewer": "android_recovery",
+    "status": "reviewed",
+    "screenshots": {
+      "localization/en.png": "b101ce721ff7fc3106671e1e8920f5e22e59856263570ffeb4e30294826b5134",
+      "localization/th.png": "a7e3d544ca0cb806388462e0bc458515edb659413c365158be1ad4d68e06f37b",
+      "profile-localization/en-profiles.png": "5fbb8cab9a709946d43c89fd60d75a7e0cab205eba834856dfd1ec1aefb2b67c",
+      "profile-localization/en-clear.png": "2b7032d42eba9a880a7791d3180aaeb39532ebdaabbaed1dc7778330b2f12e9f",
+      "profile-localization/en-delete.png": "d633507393f8c52f17fda221308042399573749243ac638d7f37a4cd692a0014",
+      "profile-localization/en-new-tab.png": "54dcbe41dfb2d8279eb57eab94717161dd87ff7153cc69cdba10ee5fb67adf1d",
+      "profile-localization/th-profiles.png": "017996205f35c4b26aba3b700c9803a5923c0e8687a47f3abd30078711c90bdf",
+      "profile-localization/th-clear.png": "793c20748a8df0e05528e8261e973b733be686d2b67df2e14ee680a545a537d1",
+      "profile-localization/th-delete.png": "76127e36c6304fd8a86186e00d26ff4f80ffc1ed9ed1dbaad05a573337c4b3fe",
+      "profile-localization/th-new-tab.png": "9f17fb2f30b11ef941b3ad6fce10dfe9ce2b9026412e4d257802e17f418dd8d5",
+      "independent-popup/before.png": "81b5f6cd7736a0210fbce6484bdefe5db9bdef69efdbafd8dac02cc6acde0997",
+      "independent-popup/warning.png": "754481e0ac1e32721cb70e3addcadbba3091c556eef45db8a3419c79f8f7afc2",
+      "independent-popup/open.png": "f7bcb1fbdd6ff59aa7a61a9cafd7c1c21cff9ea09899e3af54bc67706cd40a58",
+      "independent-popup/back.png": "65edcc8c8faea972beff5bfdf7ddda5480536d1d8f5a04eca1e1ac594ebc8024",
+      "independent-popup/google-return.png": "8d57f8eeec993b6a6cf60f342791a8c5449357f553a242465d273cb25b02abc5"
+    },
+    "findings": [
+      "Both Network screenshots show the exact Port / \u0e1e\u0e2d\u0e23\u0e4c\u0e15 label and retained sheet with readable proxy capability text.",
+      "English and Thai profile lists, new-tab sheets, clear-data confirmations and delete confirmations remain readable, with decision buttons visible and distinct.",
+      "The owned popup warning exposes cancel and accept/open, the popup has a visible return banner, and Back/owned redirect screenshots return to the retained opener.",
+      "Captured viewport contains scrollable content; partially clipped text at a scroll edge is not evidence of a dismissed sheet."
+    ],
+    "scope": "Visual inspection of these 15 original canonical API37 PNGs, alongside unchanged validators for matching XML/JSON and runtime method evidence. No physical-device, API35, real Google login or real-game qualification.",
+    "reviewedAtUTC": "2026-12-14T19:34:44.480553+00:00"
+  },
+  "publicationStatus": "Exact-source checkpoint only. New reviewed Desktop capture/prebuilt fixes are being integrated separately; no claim that this run qualifies the later source."
+}

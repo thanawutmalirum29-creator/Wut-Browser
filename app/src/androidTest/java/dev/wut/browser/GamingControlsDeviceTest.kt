@@ -52,6 +52,10 @@ class GamingControlsDeviceTest {
     private lateinit var current: JSONObject
     private lateinit var caseKey: String
     private val observerRetries = JSONArray()
+    private val observerCache = JSONObject().put("api", "UiAutomation.clearCache")
+        .put("minimumSdk", 34).put("enabled", Build.VERSION.SDK_INT >= 34)
+        .put("scope", "before_each_native_observation")
+        .put("attempts", 0).put("cleared", 0).put("notCleared", 0)
     private val actions = JSONArray()
     private val captures = JSONObject()
     private val systemFullscreenNotices = JSONArray()
@@ -143,6 +147,23 @@ class GamingControlsDeviceTest {
         val originalView = main { requireNotNull(engine.webView(seed)) }
         val originalDocument = document(seed)
         val before = observation(seed)
+        // Trigger an ordinary warning without corrupting the session or navigating.
+        // The phone toolbar used to disappear from accessibility behind the snackbar.
+        assertNull("No earlier session write may leave a hidden storage error", store.storageError)
+        assertFalse("A visible tab cannot be suspended", main { engine.suspendTab(seed) })
+        val notice = requireControl(By.pkg(context.packageName).textContains("Visible tabs cannot be suspended."),
+            "rendered suspension notice", actionable = false)
+        val visiblePage = main {
+            val origin = IntArray(2).also(originalView::getLocationOnScreen)
+            Rect(origin[0], origin[1], origin[0] + originalView.width, origin[1] + originalView.height)
+        }
+        assertTrue("The notice stays inside the page, away from the toolbar", visiblePage.contains(notice.bounds))
+        val gaming = requireControl(By.desc("Gaming mode"), "gaming control after suspension refusal")
+        val menu = requireControl(By.desc("Menu"), "menu after suspension refusal")
+        assertFalse(Rect.intersects(notice.bounds, gaming.bounds))
+        assertFalse(Rect.intersects(notice.bounds, menu.bounds))
+        current.put("suspensionNotice", notice.json()).put("noticePage", visiblePage.flattenToString())
+            .put("gamingControl", gaming.json()).put("menuControl", menu.json())
         val extra = main { engine.addTab(TEST_URL, profileId = DEFAULT_PROFILE, isGame = true, select = false) }
         assertTrue("Owned metadata tab was accepted", extra.isNotEmpty())
         ownedTabs += extra
@@ -278,6 +299,7 @@ class GamingControlsDeviceTest {
         current = JSONObject().put("status", "running").put("fixtureUrl", TEST_URL)
             .put("externalBrowserLaunched", false).put("sdk", Build.VERSION.SDK_INT).put("device", Build.MODEL)
             .put("captures", captures).put("actions", actions).put("observerRetries", observerRetries)
+            .put("observerCache", observerCache)
             .put("systemFullscreenNotices", systemFullscreenNotices)
             .put("observerRetryPolicy", JSONObject().put("maxStaleObservations", 5).put("retryWindowMs", 5_000)
                 .put("retryWindowStartsAt", "first_stale_observation").put("retryWindowAppliesTo", "starting_new_attempts")
@@ -368,6 +390,16 @@ class GamingControlsDeviceTest {
         while (true) {
             firstStaleAt?.let { assertTrue("Stale observation window expired: $description", SystemClock.elapsedRealtime() - it < 5_000) }
             try {
+                // Reacquire the current native hierarchy: a cached tree can omit a
+                // rendered deferred tab without throwing StaleObjectException.
+                // This only refreshes the observer; the same predicates and
+                // physical input below still decide whether the control works.
+                if (Build.VERSION.SDK_INT >= 34) {
+                    observerCache.put("attempts", observerCache.getInt("attempts") + 1)
+                    val cleared = InstrumentationRegistry.getInstrumentation().uiAutomation.clearCache()
+                    val result = if (cleared) "cleared" else "notCleared"
+                    observerCache.put(result, observerCache.getInt(result) + 1)
+                }
                 val matches = device.findObjects(selector).mapNotNull { label ->
                     val bounds = Rect(label.visibleBounds)
                     if (bounds.isEmpty) return@mapNotNull null

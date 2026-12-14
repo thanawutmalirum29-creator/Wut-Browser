@@ -1,0 +1,636 @@
+{
+  "source": "abfa0ea4c3b632026102905c2cb7ca8a68dcfc30",
+  "run": 49374819338,
+  "evidence": "Original logcat TestRunner boundaries, includes setup and teardown",
+  "scope": "Diagnostic timings only; logcat events after adb timeout do not replace incomplete instrumentation records.",
+  "methods": [
+    {
+      "className": "dev.wut.browser.AdaptiveDeviceTest",
+      "method": "unopenedMetadataDoesNotAllocateAndAFullBudgetPreservesGameDocuments",
+      "startedAt": "2026-12-14T19:45:53.153Z",
+      "startedLine": 7101,
+      "finishedAt": "2026-12-14T19:46:23.891Z",
+      "finishedLine": 17759,
+      "elapsedMs": 30738,
+      "matchingPrimaryShard": {
+        "className": "dev.wut.browser.AdaptiveDeviceTest",
+        "method": "unopenedMetadataDoesNotAllocateAndAFullBudgetPreservesGameDocuments",
+        "startedAt": "2026-12-14T19:45:19.263Z",
+        "startedLine": 20597,
+        "finishedAt": "2026-12-14T19:45:41.307Z",
+        "finishedLine": 28717,
+        "elapsedMs": 22044,
+        "lane": "controls"
+      },
+      "canonicalToShardDurationRatio": 1.394
+    },
+    {
+      "className": "dev.wut.browser.AdaptiveDeviceTest",
+      "method": "fullscreenWithTabsSwitchesLiveDocumentsAndPlainModeHidesControls",
+      "startedAt": "2026-12-14T19:46:23.905Z",
+      "startedLine": 17782,
+      "failedAt": "2026-12-14T19:47:34.852Z",
+      "failedLine": 31667,
+      "finishedAt": "2026-12-14T19:47:34.863Z",
+      "finishedLine": 31711,
+      "elapsedMs": 70958,
+      "matchingPrimaryShard": {
+        "className": "dev.wut.browser.AdaptiveDeviceTest",
+        "method": "fullscreenWithTabsSwitchesLiveDocumentsAndPlainModeHidesControls",
+        "startedAt": "2026-12-14T19:45:41.464Z",
+        "startedLine": 28837,
+        "finishedAt": "2026-12-14T19:47:18.539Z",
+        "finishedLine": 47987,
+        "elapsedMs": 97075,
+        "lane": "controls"
+      },
+      "canonicalToShardDurationRatio": 0.731
+    },
+    {
+      "className": "dev.wut.browser.AdaptiveDeviceTest",
+      "method": "criticalPolicyReclaimsOrdinaryBackgroundButRetainsVisibleAndGameSessions",
+      "startedAt": "2026-12-14T19:47:34.898Z",
+      "startedLine": 31720,
+      "finishedAt": "2026-12-14T19:47:52.891Z",
+      "finishedLine": 34692,
+      "elapsedMs": 17993,
+      "matchingPrimaryShard": {
+        "className": "dev.wut.browser.AdaptiveDeviceTest",
+        "method": "criticalPolicyReclaimsOrdinaryBackgroundButRetainsVisibleAndGameSessions",
+        "startedAt": "2026-12-14T19:47:18.543Z",
+        "startedLine": 47988,
+        "finishedAt": "2026-12-14T19:47:31.395Z",
+        "finishedLine": 48915,
+        "elapsedMs": 12852,
+        "lane": "controls"
+      },
+      "canonicalToShardDurationRatio": 1.4
+    },
+    {
+      "className": "dev.wut.browser.AdaptiveDeviceTest",
+      "method": "adaptiveSettingsAndGameFlagsSurviveEncryptedSaveAndActivityRecreation",
+      "startedAt": "2026-12-14T19:47:52.892Z",
+      "startedLine": 34693,
+      "finishedAt": "2026-12-14T19:48:11.215Z",
+      "finishedLine": 37808,
+      "elapsedMs": 18323,
+      "matchingPrimaryShard": {
+        "className": "dev.wut.browser.AdaptiveDeviceTest",
+        "method": "adaptiveSettingsAndGameFlagsSurviveEncryptedSaveAndActivityRecreation",
+        "startedAt": "2026-12-14T19:47:31.412Z",
+        "startedLine": 48916,
+        "finishedAt": "2026-12-14T19:47:39.701Z",
+        "finishedLine": 49717,
+        "elapsedMs": 8289,
+        "lane": "controls"
+      },
+      "canonicalToShardDurationRatio": 2.211
+    },
+    {
+      "className": "dev.wut.browser.AdaptiveDeviceTest",
+      "method": "repeatedOpenCloseReleasesOwnershipAndKeepsProtectedDocument",
+      "startedAt": "2026-12-14T19:48:11.244Z",
+      "startedLine": 38052,
+      "finishedAt": "2026-12-14T19:49:04.272Z",
+      "finishedLine": 63702,
+      "elapsedMs": 53028,
+      "matchingPrimaryShard": {
+        "className": "dev.wut.browser.AdaptiveDeviceTest",
+        "method": "repeatedOpenCloseReleasesOwnershipAndKeepsProtectedDocument",
+        "startedAt": "2026-12-14T19:47:39.702Z",
+        "startedLine": 49718,
+        "finishedAt": "2026-12-14T19:48:08.105Z",
+        "finishedLine": 51737,
+        "elapsedMs": 28403,
+        "lane": "controls"
+      },
+      "canonicalToShardDurationRatio": 1.867
+    },
+    {
+      "className": "dev.wut.browser.AdaptiveDeviceTest",
+      "method": "normalRecoveryDoesNotOverrideManualSuspension",
+      "startedAt": "2026-12-14T19:49:04.277Z",
+      "startedLine": 63703,
+      "finishedAt": "2026-12-14T19:49:15.687Z",
+      "finishedLine": 65033,
+      "elapsedMs": 11410,
+      "matchingPrimaryShard": {
+        "className": "dev.wut.browser.AdaptiveDeviceTest",
+        "method": "normalRecoveryDoesNotOverrideManualSuspension",
+        "startedAt": "2026-12-14T19:48:08.129Z",
+        "startedLine": 51738,
+        "finishedAt": "2026-12-14T19:48:16.499Z",
+        "finishedLine": 52485,
+        "elapsedMs": 8370,
+        "lane": "controls"
+      },
+      "canonicalToShardDurationRatio": 1.363
+    },
+    {
+      "className": "dev.wut.browser.AndroidHostDeviceTest",
+      "method": "signedAgentControlsTwoPrivateDisplaysAndStopsOnlyTheSelectedSession",
+      "startedAt": "2026-12-14T19:49:15.878Z",
+      "startedLine": 65051,
+      "finishedAt": "2026-12-14T19:49:22.542Z",
+      "finishedLine": 65982,
+      "elapsedMs": 6664,
+      "matchingPrimaryShard": {
+        "className": "dev.wut.browser.AndroidHostDeviceTest",
+        "method": "signedAgentControlsTwoPrivateDisplaysAndStopsOnlyTheSelectedSession",
+        "startedAt": "2026-12-14T19:46:57.744Z",
+        "startedLine": 69357,
+        "finishedAt": "2026-12-14T19:46:59.884Z",
+        "finishedLine": 70043,
+        "elapsedMs": 2140,
+        "lane": "browser-cloud"
+      },
+      "canonicalToShardDurationRatio": 3.114
+    },
+    {
+      "className": "dev.wut.browser.BrowserDeviceTest",
+      "method": "backgroundResumeAndMemoryPressureDoNotUnloadVisibleOrProtectedTabs",
+      "startedAt": "2026-12-14T19:49:22.550Z",
+      "startedLine": 65983,
+      "finishedAt": "2026-12-14T19:49:40.912Z",
+      "finishedLine": 73093,
+      "elapsedMs": 18362,
+      "matchingPrimaryShard": {
+        "className": "dev.wut.browser.BrowserDeviceTest",
+        "method": "backgroundResumeAndMemoryPressureDoNotUnloadVisibleOrProtectedTabs",
+        "startedAt": "2026-12-14T19:44:33.328Z",
+        "startedLine": 16675,
+        "finishedAt": "2026-12-14T19:44:44.262Z",
+        "finishedLine": 22777,
+        "elapsedMs": 10934,
+        "lane": "browser-cloud"
+      },
+      "canonicalToShardDurationRatio": 1.679
+    },
+    {
+      "className": "dev.wut.browser.BrowserDeviceTest",
+      "method": "selectingControlledDownloadReturnsAContentUriAndTheFixtureFilename",
+      "startedAt": "2026-12-14T19:49:40.920Z",
+      "startedLine": 73094,
+      "finishedAt": "2026-12-14T19:49:59.639Z",
+      "finishedLine": 75560,
+      "elapsedMs": 18719,
+      "matchingPrimaryShard": {
+        "className": "dev.wut.browser.BrowserDeviceTest",
+        "method": "selectingControlledDownloadReturnsAContentUriAndTheFixtureFilename",
+        "startedAt": "2026-12-14T19:44:44.287Z",
+        "startedLine": 22783,
+        "finishedAt": "2026-12-14T19:44:59.682Z",
+        "finishedLine": 29731,
+        "elapsedMs": 15395,
+        "lane": "browser-cloud"
+      },
+      "canonicalToShardDurationRatio": 1.216
+    },
+    {
+      "className": "dev.wut.browser.BrowserDeviceTest",
+      "method": "sameProfileSharesStorageAndDifferentProfilesIsolateStorage",
+      "startedAt": "2026-12-14T19:49:59.661Z",
+      "startedLine": 75563,
+      "finishedAt": "2026-12-14T19:50:14.195Z",
+      "finishedLine": 76690,
+      "elapsedMs": 14534,
+      "matchingPrimaryShard": {
+        "className": "dev.wut.browser.BrowserDeviceTest",
+        "method": "sameProfileSharesStorageAndDifferentProfilesIsolateStorage",
+        "startedAt": "2026-12-14T19:44:59.683Z",
+        "startedLine": 29732,
+        "finishedAt": "2026-12-14T19:45:08.379Z",
+        "finishedLine": 32619,
+        "elapsedMs": 8696,
+        "lane": "browser-cloud"
+      },
+      "canonicalToShardDurationRatio": 1.671
+    },
+    {
+      "className": "dev.wut.browser.BrowserDeviceTest",
+      "method": "oneTwoFourEightTabsAndOneHundredSwitchesRetainWebViewsAndDocuments",
+      "startedAt": "2026-12-14T19:50:14.206Z",
+      "startedLine": 76692,
+      "finishedAt": "2026-12-14T19:51:39.623Z",
+      "finishedLine": 80306,
+      "elapsedMs": 85417,
+      "matchingPrimaryShard": {
+        "className": "dev.wut.browser.BrowserDeviceTest",
+        "method": "oneTwoFourEightTabsAndOneHundredSwitchesRetainWebViewsAndDocuments",
+        "startedAt": "2026-12-14T19:45:08.381Z",
+        "startedLine": 32620,
+        "finishedAt": "2026-12-14T19:45:59.302Z",
+        "finishedLine": 61850,
+        "elapsedMs": 50921,
+        "lane": "browser-cloud"
+      },
+      "canonicalToShardDurationRatio": 1.677
+    },
+    {
+      "className": "dev.wut.browser.BrowserDeviceTest",
+      "method": "metadataRestoresAfterActivityRecreationWithSameProfileAndTabSettings",
+      "startedAt": "2026-12-14T19:51:39.625Z",
+      "startedLine": 80307,
+      "finishedAt": "2026-12-14T19:51:49.138Z",
+      "finishedLine": 81002,
+      "elapsedMs": 9513,
+      "matchingPrimaryShard": {
+        "className": "dev.wut.browser.BrowserDeviceTest",
+        "method": "metadataRestoresAfterActivityRecreationWithSameProfileAndTabSettings",
+        "startedAt": "2026-12-14T19:45:59.303Z",
+        "startedLine": 61851,
+        "finishedAt": "2026-12-14T19:46:05.018Z",
+        "finishedLine": 62809,
+        "elapsedMs": 5715,
+        "lane": "browser-cloud"
+      },
+      "canonicalToShardDurationRatio": 1.665
+    },
+    {
+      "className": "dev.wut.browser.BrowserDeviceTest",
+      "method": "splitVisibilityAndOrientationKeepTheSameDocuments",
+      "startedAt": "2026-12-14T19:51:49.140Z",
+      "startedLine": 81003,
+      "finishedAt": "2026-12-14T19:52:37.063Z",
+      "finishedLine": 83777,
+      "elapsedMs": 47923,
+      "matchingPrimaryShard": {
+        "className": "dev.wut.browser.BrowserDeviceTest",
+        "method": "splitVisibilityAndOrientationKeepTheSameDocuments",
+        "startedAt": "2026-12-14T19:46:05.018Z",
+        "startedLine": 62810,
+        "finishedAt": "2026-12-14T19:46:27.022Z",
+        "finishedLine": 65348,
+        "elapsedMs": 22004,
+        "lane": "browser-cloud"
+      },
+      "canonicalToShardDurationRatio": 2.178
+    },
+    {
+      "className": "dev.wut.browser.BrowserDeviceTest",
+      "method": "closingTabsReleasesEngineOwnershipWithoutDestroyingTheRemainingTab",
+      "startedAt": "2026-12-14T19:52:37.118Z",
+      "startedLine": 83781,
+      "finishedAt": "2026-12-14T19:52:54.362Z",
+      "finishedLine": 84810,
+      "elapsedMs": 17244,
+      "matchingPrimaryShard": {
+        "className": "dev.wut.browser.BrowserDeviceTest",
+        "method": "closingTabsReleasesEngineOwnershipWithoutDestroyingTheRemainingTab",
+        "startedAt": "2026-12-14T19:46:27.027Z",
+        "startedLine": 65352,
+        "finishedAt": "2026-12-14T19:46:32.806Z",
+        "finishedLine": 66089,
+        "elapsedMs": 5779,
+        "lane": "browser-cloud"
+      },
+      "canonicalToShardDurationRatio": 2.984
+    },
+    {
+      "className": "dev.wut.browser.BrowserDeviceTest",
+      "method": "canceledFilePickerReturnsNullAfterDurableCheckpointWithoutReloadingThePage",
+      "startedAt": "2026-12-14T19:52:54.507Z",
+      "startedLine": 84830,
+      "finishedAt": "2026-12-14T19:53:09.804Z",
+      "finishedLine": 86126,
+      "elapsedMs": 15297,
+      "matchingPrimaryShard": {
+        "className": "dev.wut.browser.BrowserDeviceTest",
+        "method": "canceledFilePickerReturnsNullAfterDurableCheckpointWithoutReloadingThePage",
+        "startedAt": "2026-12-14T19:46:32.809Z",
+        "startedLine": 66090,
+        "finishedAt": "2026-12-14T19:46:40.326Z",
+        "finishedLine": 67153,
+        "elapsedMs": 7517,
+        "lane": "browser-cloud"
+      },
+      "canonicalToShardDurationRatio": 2.035
+    },
+    {
+      "className": "dev.wut.browser.BrowserDeviceTest",
+      "method": "clearingOneProfilePreservesAnotherProfilesStorageAndDocument",
+      "startedAt": "2026-12-14T19:53:10.049Z",
+      "startedLine": 86137,
+      "finishedAt": "2026-12-14T19:53:29.409Z",
+      "finishedLine": 87507,
+      "elapsedMs": 19360,
+      "matchingPrimaryShard": {
+        "className": "dev.wut.browser.BrowserDeviceTest",
+        "method": "clearingOneProfilePreservesAnotherProfilesStorageAndDocument",
+        "startedAt": "2026-12-14T19:46:40.358Z",
+        "startedLine": 67156,
+        "finishedAt": "2026-12-14T19:46:47.649Z",
+        "finishedLine": 68061,
+        "elapsedMs": 7291,
+        "lane": "browser-cloud"
+      },
+      "canonicalToShardDurationRatio": 2.655
+    },
+    {
+      "className": "dev.wut.browser.BrowserDeviceTest",
+      "method": "rendererTerminationIsReportedAndRecoveryRequiresExplicitAction",
+      "startedAt": "2026-12-14T19:53:29.413Z",
+      "startedLine": 87508,
+      "finishedAt": "2026-12-14T19:53:39.735Z",
+      "finishedLine": 88288,
+      "elapsedMs": 10322,
+      "matchingPrimaryShard": {
+        "className": "dev.wut.browser.BrowserDeviceTest",
+        "method": "rendererTerminationIsReportedAndRecoveryRequiresExplicitAction",
+        "startedAt": "2026-12-14T19:46:47.652Z",
+        "startedLine": 68068,
+        "finishedAt": "2026-12-14T19:46:52.129Z",
+        "finishedLine": 68740,
+        "elapsedMs": 4477,
+        "lane": "browser-cloud"
+      },
+      "canonicalToShardDurationRatio": 2.306
+    },
+    {
+      "className": "dev.wut.browser.CloudPlayerDeviceTest",
+      "method": "packagedReceiverKeepsDocumentAcrossResize",
+      "startedAt": "2026-12-14T19:53:39.753Z",
+      "startedLine": 88289,
+      "finishedAt": "2026-12-14T19:53:57.730Z",
+      "finishedLine": 89346,
+      "elapsedMs": 17977,
+      "matchingPrimaryShard": {
+        "className": "dev.wut.browser.CloudPlayerDeviceTest",
+        "method": "packagedReceiverKeepsDocumentAcrossResize",
+        "startedAt": "2026-12-14T19:46:52.131Z",
+        "startedLine": 68743,
+        "finishedAt": "2026-12-14T19:46:57.742Z",
+        "finishedLine": 69356,
+        "elapsedMs": 5611,
+        "lane": "browser-cloud"
+      },
+      "canonicalToShardDurationRatio": 3.204
+    },
+    {
+      "className": "dev.wut.browser.GamingControlsDeviceTest",
+      "method": "fullscreenPickerRepeatsUntilRememberedAndSurvivesActivityRecreation",
+      "startedAt": "2026-12-14T19:53:57.781Z",
+      "startedLine": 89348,
+      "finishedAt": "2026-12-14T19:55:41.130Z",
+      "finishedLine": 92827,
+      "elapsedMs": 103349,
+      "matchingPrimaryShard": {
+        "className": "dev.wut.browser.GamingControlsDeviceTest",
+        "method": "fullscreenPickerRepeatsUntilRememberedAndSurvivesActivityRecreation",
+        "startedAt": "2026-12-14T19:48:16.503Z",
+        "startedLine": 52487,
+        "finishedAt": "2026-12-14T19:49:38.145Z",
+        "finishedLine": 70883,
+        "elapsedMs": 81642,
+        "lane": "controls"
+      },
+      "canonicalToShardDurationRatio": 1.266
+    },
+    {
+      "className": "dev.wut.browser.GamingControlsDeviceTest",
+      "method": "popupReturnControlAndExternalSignInExplanationPreserveTheOpener",
+      "startedAt": "2026-12-14T19:55:41.144Z",
+      "startedLine": 92830,
+      "finishedAt": "2026-12-14T19:56:02.937Z",
+      "finishedLine": 94181,
+      "elapsedMs": 21793,
+      "matchingPrimaryShard": {
+        "className": "dev.wut.browser.GamingControlsDeviceTest",
+        "method": "popupReturnControlAndExternalSignInExplanationPreserveTheOpener",
+        "startedAt": "2026-12-14T19:49:38.147Z",
+        "startedLine": 70884,
+        "finishedAt": "2026-12-14T19:49:55.053Z",
+        "finishedLine": 72111,
+        "elapsedMs": 16906,
+        "lane": "controls"
+      },
+      "canonicalToShardDurationRatio": 1.289
+    },
+    {
+      "className": "dev.wut.browser.GamingControlsDeviceTest",
+      "method": "resourceWarningCancellationAndAcceptanceUseTheVisibleControls",
+      "startedAt": "2026-12-14T19:56:03.043Z",
+      "startedLine": 94188,
+      "finishedAt": "2026-12-14T19:56:52.735Z",
+      "finishedLine": 96030,
+      "elapsedMs": 49692,
+      "matchingPrimaryShard": {
+        "className": "dev.wut.browser.GamingControlsDeviceTest",
+        "method": "resourceWarningCancellationAndAcceptanceUseTheVisibleControls",
+        "startedAt": "2026-12-14T19:49:55.112Z",
+        "startedLine": 72127,
+        "finishedAt": "2026-12-14T19:50:29.665Z",
+        "finishedLine": 73931,
+        "elapsedMs": 34553,
+        "lane": "controls"
+      },
+      "canonicalToShardDurationRatio": 1.438
+    },
+    {
+      "className": "dev.wut.browser.IndependentSessionDeviceTest",
+      "method": "userGesturePopupSharesItsOpenerProfileAndKeepsTheRetainedLocation",
+      "startedAt": "2026-12-14T19:56:52.739Z",
+      "startedLine": 96031,
+      "finishedAt": "2026-12-14T19:57:20.636Z",
+      "finishedLine": 97470,
+      "elapsedMs": 27897,
+      "matchingPrimaryShard": {
+        "className": "dev.wut.browser.IndependentSessionDeviceTest",
+        "method": "userGesturePopupSharesItsOpenerProfileAndKeepsTheRetainedLocation",
+        "startedAt": "2026-12-14T19:44:44.382Z",
+        "startedLine": 18705,
+        "finishedAt": "2026-12-14T19:45:08.686Z",
+        "finishedLine": 29924,
+        "elapsedMs": 24304,
+        "lane": "isolation"
+      },
+      "canonicalToShardDurationRatio": 1.148
+    },
+    {
+      "className": "dev.wut.browser.IndependentSessionDeviceTest",
+      "method": "independentGameDocumentsSurviveCriticalPolicyAndOrdinaryReloadKeepsItsProfile",
+      "startedAt": "2026-12-14T19:57:20.639Z",
+      "startedLine": 97471,
+      "finishedAt": "2026-12-14T19:57:37.684Z",
+      "finishedLine": 98629,
+      "elapsedMs": 17045,
+      "matchingPrimaryShard": {
+        "className": "dev.wut.browser.IndependentSessionDeviceTest",
+        "method": "independentGameDocumentsSurviveCriticalPolicyAndOrdinaryReloadKeepsItsProfile",
+        "startedAt": "2026-12-14T19:45:08.701Z",
+        "startedLine": 29932,
+        "finishedAt": "2026-12-14T19:45:25.520Z",
+        "finishedLine": 45962,
+        "elapsedMs": 16819,
+        "lane": "isolation"
+      },
+      "canonicalToShardDurationRatio": 1.013
+    },
+    {
+      "className": "dev.wut.browser.IndependentSessionDeviceTest",
+      "method": "syntheticServerLoginAndLogoutRespectIndependentAndExplicitSharedSessions",
+      "startedAt": "2026-12-14T19:57:37.708Z",
+      "startedLine": 98633,
+      "finishedAt": "2026-12-14T19:57:57.878Z",
+      "finishedLine": 99845,
+      "elapsedMs": 20170,
+      "matchingPrimaryShard": {
+        "className": "dev.wut.browser.IndependentSessionDeviceTest",
+        "method": "syntheticServerLoginAndLogoutRespectIndependentAndExplicitSharedSessions",
+        "startedAt": "2026-12-14T19:45:25.522Z",
+        "startedLine": 45963,
+        "finishedAt": "2026-12-14T19:45:40.566Z",
+        "finishedLine": 57885,
+        "elapsedMs": 15044,
+        "lane": "isolation"
+      },
+      "canonicalToShardDurationRatio": 1.341
+    },
+    {
+      "className": "dev.wut.browser.IndependentSessionDeviceTest",
+      "method": "matchedTwoFourEightMatricesRetainAllStoresWorkersAndDocuments",
+      "startedAt": "2026-12-14T19:57:57.881Z",
+      "startedLine": 99846,
+      "finishedAt": "2026-12-14T20:00:19.634Z",
+      "finishedLine": 104949,
+      "elapsedMs": 141753,
+      "matchingPrimaryShard": {
+        "className": "dev.wut.browser.IndependentSessionDeviceTest",
+        "method": "matchedTwoFourEightMatricesRetainAllStoresWorkersAndDocuments",
+        "startedAt": "2026-12-14T19:45:40.567Z",
+        "startedLine": 57886,
+        "finishedAt": "2026-12-14T19:46:56.310Z",
+        "finishedLine": 63644,
+        "elapsedMs": 75743,
+        "lane": "isolation"
+      },
+      "canonicalToShardDurationRatio": 1.871
+    },
+    {
+      "className": "dev.wut.browser.IndependentSessionDeviceTest",
+      "method": "renameDuplicateCloseAndReopenPreserveTheExactRetainedProfile",
+      "startedAt": "2026-12-14T20:00:19.639Z",
+      "startedLine": 104950,
+      "finishedAt": "2026-12-14T20:00:41.431Z",
+      "finishedLine": 106243,
+      "elapsedMs": 21792,
+      "matchingPrimaryShard": {
+        "className": "dev.wut.browser.IndependentSessionDeviceTest",
+        "method": "renameDuplicateCloseAndReopenPreserveTheExactRetainedProfile",
+        "startedAt": "2026-12-14T19:46:56.312Z",
+        "startedLine": 63645,
+        "finishedAt": "2026-12-14T19:47:04.513Z",
+        "finishedLine": 64626,
+        "elapsedMs": 8201,
+        "lane": "isolation"
+      },
+      "canonicalToShardDurationRatio": 2.657
+    },
+    {
+      "className": "dev.wut.browser.LocalizationDeviceTest",
+      "method": "persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations",
+      "startedAt": "2026-12-14T20:00:41.517Z",
+      "startedLine": 106252,
+      "finishedAt": "2026-12-14T20:05:11.526Z",
+      "finishedLine": 115455,
+      "elapsedMs": 270009,
+      "matchingPrimaryShard": {
+        "className": "dev.wut.browser.LocalizationDeviceTest",
+        "method": "persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations",
+        "startedAt": "2026-12-14T19:45:13.437Z",
+        "startedLine": 16606,
+        "finishedAt": "2026-12-14T19:48:21.331Z",
+        "finishedLine": 68263,
+        "elapsedMs": 187894,
+        "lane": "localization"
+      },
+      "canonicalToShardDurationRatio": 1.437
+    },
+    {
+      "className": "dev.wut.browser.NetworkDeviceTest",
+      "method": "nativeDiagnosticsCompletesRealConnectAndTlsWithoutFetchingContent",
+      "startedAt": "2026-12-14T20:05:11.529Z",
+      "startedLine": 115456,
+      "finishedAt": "2026-12-14T20:05:23.684Z",
+      "finishedLine": 116220,
+      "elapsedMs": 12155,
+      "matchingPrimaryShard": {
+        "className": "dev.wut.browser.NetworkDeviceTest",
+        "method": "nativeDiagnosticsCompletesRealConnectAndTlsWithoutFetchingContent",
+        "startedAt": "2026-12-14T19:46:15.706Z",
+        "startedLine": 17552,
+        "finishedAt": "2026-12-14T19:46:32.388Z",
+        "finishedLine": 23013,
+        "elapsedMs": 16682,
+        "lane": "network-profiles"
+      },
+      "canonicalToShardDurationRatio": 0.729
+    },
+    {
+      "className": "dev.wut.browser.NetworkDeviceTest",
+      "method": "closingUpdaterCancelsItsStalledConnectionAndPreventsFutureRequests",
+      "startedAt": "2026-12-14T20:05:23.696Z",
+      "startedLine": 116221,
+      "finishedAt": "2026-12-14T20:05:33.849Z",
+      "finishedLine": 117078,
+      "elapsedMs": 10153,
+      "matchingPrimaryShard": {
+        "className": "dev.wut.browser.NetworkDeviceTest",
+        "method": "closingUpdaterCancelsItsStalledConnectionAndPreventsFutureRequests",
+        "startedAt": "2026-12-14T19:46:32.414Z",
+        "startedLine": 23020,
+        "finishedAt": "2026-12-14T19:46:43.567Z",
+        "finishedLine": 25866,
+        "elapsedMs": 11153,
+        "lane": "network-profiles"
+      },
+      "canonicalToShardDurationRatio": 0.91
+    },
+    {
+      "className": "dev.wut.browser.NetworkDeviceTest",
+      "method": "nativeDiagnosticRejectsUntrustedTls",
+      "startedAt": "2026-12-14T20:05:33.856Z",
+      "startedLine": 117079,
+      "finishedAt": "2026-12-14T20:05:45.936Z",
+      "finishedLine": 117898,
+      "elapsedMs": 12080,
+      "matchingPrimaryShard": {
+        "className": "dev.wut.browser.NetworkDeviceTest",
+        "method": "nativeDiagnosticRejectsUntrustedTls",
+        "startedAt": "2026-12-14T19:46:43.675Z",
+        "startedLine": 25927,
+        "finishedAt": "2026-12-14T19:46:59.149Z",
+        "finishedLine": 30393,
+        "elapsedMs": 15474,
+        "lane": "network-profiles"
+      },
+      "canonicalToShardDurationRatio": 0.781
+    },
+    {
+      "className": "dev.wut.browser.NetworkDeviceTest",
+      "method": "unavailableSavedModeBlocksInitialWebViewsUntilExplicitSystemSelection",
+      "startedAt": "2026-12-14T20:05:45.955Z",
+      "startedLine": 117907,
+      "finishedAt": "2026-12-14T20:06:06.624Z",
+      "finishedLine": 119434,
+      "elapsedMs": 20669,
+      "matchingPrimaryShard": {
+        "className": "dev.wut.browser.NetworkDeviceTest",
+        "method": "unavailableSavedModeBlocksInitialWebViewsUntilExplicitSystemSelection",
+        "startedAt": "2026-12-14T19:46:59.157Z",
+        "startedLine": 30398,
+        "finishedAt": "2026-12-14T19:47:21.375Z",
+        "finishedLine": 35491,
+        "elapsedMs": 22218,
+        "lane": "network-profiles"
+      },
+      "canonicalToShardDurationRatio": 0.93
+    },
+    {
+      "className": "dev.wut.browser.NetworkDeviceTest",
+      "method": "isolatedProfileStoresAndWebViewsSurviveBothRouteChanges",
+      "startedAt": "2026-12-14T20:06:06.737Z",
+      "startedLine": 119437
+    }
+  ]
+}

@@ -56,7 +56,7 @@ export async function relayCompositor({ state, cdp, source, ice, offer }) {
     await source.evaluate(() => window.stopRelay?.()).catch(() => {})
   }
   try {
-    const answer = await source.evaluate(async ({ ice, offer, height, fps }) => {
+    const answer = await source.evaluate(async ({ ice, offer, height, fps, view }) => {
       const pc = new RTCPeerConnection({ iceServers: [ice], iceTransportPolicy: 'relay' })
       window.stopRelay = () => pc.close()
       const canvas = document.createElement('canvas')
@@ -75,16 +75,18 @@ export async function relayCompositor({ state, cdp, source, ice, offer }) {
         config.encodings[0].active = !paused
         await sender.setParameters(config)
       }
-      window.quality = async ({ height, fps }) => {
-        canvas.height = height
-        canvas.width = Math.round(height * 16 / 9)
+      window.quality = async ({ height, fps, view }) => {
+        const ratio = view ? view.width / view.height : 16 / 9
+        const rows = Math.min(height, 2048 / ratio, Math.sqrt(2100000 / ratio))
+        canvas.height = Math.round(rows)
+        canvas.width = Math.round(rows * ratio)
         const config = sender.getParameters()
         config.encodings[0].maxFramerate = fps
         config.encodings[0].maxBitrate = 4000000
         await sender.setParameters(config)
       }
       await pc.setLocalDescription(await pc.createAnswer())
-      await window.quality({ height, fps })
+      await window.quality({ height, fps, view })
       if (pc.iceGatheringState !== 'complete') await new Promise(resolve => {
         const timeout = setTimeout(resolve, 6000)
         pc.onicegatheringstatechange = () => {
@@ -93,7 +95,7 @@ export async function relayCompositor({ state, cdp, source, ice, offer }) {
       })
       if (!/ typ relay /.test(pc.localDescription.sdp)) throw new Error('No operator relay')
       return pc.localDescription.toJSON()
-    }, { ice, offer, height: state.height, fps: state.fps })
+    }, { ice, offer, height: state.height, fps: state.fps, view: state.view })
     cdp.on('Page.screencastFrame', paint)
     const capture = () => cdp.send('Page.startScreencast', { format: 'jpeg', quality: 73 })
     await capture()
@@ -105,7 +107,7 @@ export async function relayCompositor({ state, cdp, source, ice, offer }) {
       changes = task.catch(() => {})
       return task
     }
-    const quality = ({ height, fps }) => change(() => source.evaluate(p => window.quality(p), { height, fps }))
+    const quality = ({ height, fps, view }) => change(() => source.evaluate(p => window.quality(p), { height, fps, view }))
     const suspend = value => change(async () => {
       if (paused === value) return
       await source.evaluate(value => window.suspend(value), value)

@@ -1,0 +1,68 @@
+{
+  "status": "read_only_source_review_no_new_code_blocker",
+  "timeUTC": "2026-12-14T20:02:29.601696+00:00",
+  "head": "e8f1865254747eedafc91aae21e75458a8c97391",
+  "tree": "0bd2d5b1fe9e7e67634b1d74b088df4d8a5cc8c6",
+  "sourceSHA256": {
+    "docs/RELEASE_PIPELINE.md": "b5ff5d40b881c3d7583b6814b0ce7c75614cb48dbcd07561f4b1cfa836fc4c7f",
+    "docs/CI_REUSE.md": "1cf60169e1d08566f940b405cd03ec699afbf56bc5f84e0415415c7b801dfded",
+    ".github/workflows/release.yml": "1c3b9264b776e00adf153555c49e27c3eeaa6862d20d3cba08b9c5b8f6f771c3",
+    ".github/workflows/ci.yml": "7be6b5e42c23b22736e6b8b1a4c48442894217794022be4595bfa14136f53bc1",
+    ".github/workflows/web.yml": "1eb303a370805a880425b3bfd6510e15df83f6b9debfa294f1a8fd81ff9d4309",
+    "scripts/merge_evidence.py": "2acbc047f2ee95e6a934d9d25ab7a6cd668bd742c39ca3b83ed63f04dc112a1b",
+    "scripts/impact.py": "9056cdf86dec9dbbec44ebdceb2d6d5c519ff48bcbf5fab3f8b27fe03e7acee3",
+    "scripts/desktop_evidence.py": "183ad37a171fa70315c6d3bd2782f27328d200017a9191ce3c20e4bfb15c1bf2",
+    "scripts/cloud_evidence.py": "5b6fe45255ff203cc399fd167285dbc49a20bc554a61434c76bcf5e55353ae68",
+    "scripts/verify-release-evidence.py": "bb829b9ac5c841570c332333c99490d549de42f3473d5747ee75197fc8e55257",
+    "scripts/release_pipeline.py": "8af25cb06652d90a4ef9eef865fe415dfd55e4ee6a16e0b59e3502747f18a267",
+    "scripts/release_assets.py": "b97790aaae0d754042df4d84a04c8a7f5df0c2a45090eb50988c3b5b03241246",
+    "scripts/check-release-source.sh": "1c32e85a57e0ce73ec3db30c25ff27f9510fdd94b418e983b203ad5eab9520ed",
+    "scripts/package-cloud.sh": "db5146189ab4e7b04cdb9649a647465d26a0047f286997433f4280a7f0fd3660",
+    "scripts/SignDesktop.java": "f03da63e23f19ae248d6139c2c1e294219a1fdae7c665fc664bbaffde40e2554",
+    "scripts/verify-release-version.py": "0296634b2c01d7728851cd6796a8702ed033dc23455d141ca7c318051ec7a396",
+    "scripts/android_versions.py": "eaa5ecb3d66ef3260997c3571140079e9d54e1033d302bec5458c771b62b93db",
+    "scripts/release_notes.py": "45f091803079386ae9c638e34fe3ec41a3cf1a5ddd707c7c34132fb56353aa7d",
+    "desktop/scripts/verify-update.cjs": "00db0a1d74a4eb35b9d50e41c9183daf45eee83971d2d537ef73e016b67be9ec",
+    "desktop/updates.cjs": "672172dc72d7a61f44dd510125152885360916c9948da8c8570ac24b9eb1a90d",
+    "web/production-web.json": "1e09d5d2a6fd74f5ef5c1dad3871c3ab93c28a3552dc3d05b2320f0ecce1e764"
+  },
+  "newCodeBlockers": [],
+  "checks": {
+    "exactMain": "release.yml source condition, check-release-source.sh and release_pipeline.context/require_current bind main SHA, version/channel, exact tree and tested PR merge parents. Normal reviewed merge preserves f38 base and e8f tree.",
+    "mixedAttempts": "Evidence.for_job/check_carried validates copied timestamps, runner, step list and original producing attempt; artifacts reject a conflicting later archive. Current Web run49374819542 attempt2 and Runtime49374819324 attempt1 passed the unchanged aggregate verifier in both Web and root receipts.",
+    "productionBytes": "desktop_evidence.stage_release and cloud_evidence.stage_image only stage exact-main CI packages/image. Main publishing still requires fresh installers, both launch checks and Docker restart/export even when tests reuse a PR.",
+    "signing": "New unsigned production APK is release-linted/aligned; release environment protects key use; pinned signer and baseline v0.2.0/code11 SHA are checked; candidate is v0.2.1/code12. Four exact installer hashes are signed and rechecked through shipped updater after key cleanup.",
+    "checkpointGraph": "release_pipeline.restore revalidates all transitive parent identities/digests and same-run context. Failed/skipped/fresh or altered newer producers cannot silently fall back to stale bytes.",
+    "upgrade": "Protected signed APK is tested with fresh API35 baseline seed, restart/preflight, install-r and storage readback; cannot be substituted by debug or source-migration evidence.",
+    "publication": "Only a matching same-run/source/channel/notes draft may resume; complete assets and SHA256SUMS precede publish. Lost ACK path reads the existing publication without creating a new tag.",
+    "publicDownload": "post verifies tag/channel and downloads every canonical asset without an auth header, permits HTTPS redirects only, then checks actual size and SHA. Stable additionally checks Latest and alone may advance production-web.json.",
+    "versions": "Android/Desktop/Cloud0.2.1, Androidcode12, Web0.3.6 and production baseline0.2.0/code11 are internally consistent; Preview leaves pinned Stable Web0.3.5 unchanged."
+  },
+  "currentObservations": {
+    "apiSnapshot": "release-readiness-api.json",
+    "main": "f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e",
+    "requestedVersionTagRefs": {
+      "command": "timeout 25s git ls-remote --refs origin refs/heads/main refs/tags/v0.2.1 refs/tags/v0.2.1-preview",
+      "exitCode": 0,
+      "stdout": "f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e\trefs/heads/main\n",
+      "versionTagsAbsent": true
+    },
+    "activeReleaseRuns": 0,
+    "qualifyingWebProof": "../ci-e8f1865/aggregate-merge-evidence.json",
+    "independentWebProof": "../ci-e8f1865/root-aggregate-merge-evidence.json"
+  },
+  "operationalBoundaries": [
+    "Finish all e8f required gates, including new30/60 and canonical/API35 aggregate, before merging. Historical8620/34632 Cloud passes do not replace the new candidate.",
+    "Use normal merge with [publish-preview-v0.2.1] at the beginning of the actual main merge message; a qualify-preview PR title alone does not trigger publication.",
+    "Keep main and qualifying run attempt numbers fixed through exact-main CI, signing and post/download verification. signed-release concurrency serializes release jobs but is not a repository branch lock.",
+    "Checkpoint docs stay on a separate branch while source is frozen. Do not merge ancestor PR30 first and change the tested base.",
+    "The Desktop updater intentionally follows Stable latest and rejects prereleases; this Preview is a manual download. Installer hash signing is not Windows Authenticode.",
+    "Preview remains prerelease and make_latest=false; Stable needs the additional uninterrupted120-minute workload and its designated main marker.",
+    "After a transient failure, inspect original logs and use same-run failed-job retry. Never overwrite a conflicting tag/draft or replace original evidence."
+  ],
+  "limits": [
+    "This read-only review does not certify future main artifacts, protected signing, upgrade or public downloads; those must execute on exact main.",
+    "Live ref/release/attempt observations must be refreshed immediately before merge and publication."
+  ],
+  "sourceChangesMade": false
+}

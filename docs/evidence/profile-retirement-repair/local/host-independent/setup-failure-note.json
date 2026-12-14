@@ -1,0 +1,7 @@
+{
+  "status": "setup-failed-before-test-execution",
+  "qualifyingTests": 0,
+  "reason": "Inherited Gradle wrapper cache lacked distribution; wrapper failed before any Gradle test task. Existing XML copied by the initial collector came from the author run and must not count as independent execution.",
+  "originalLogSha256": "1099035152ade020243726eba8e2833bfa049097481b8b974a6854f293dd6036",
+  "originalExecutionReceiptSha256": "00259877db16b982d4ae20c180f802cf27a0390c56a29ddde6c19ea9c6a2c917"
+}

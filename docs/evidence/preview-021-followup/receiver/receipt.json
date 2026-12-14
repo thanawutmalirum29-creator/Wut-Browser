@@ -1,0 +1,275 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "scope": "isolated receiver follow-up; fresh integrated build and exact-source CI still required",
+  "baseCommit": "34632d163cc667b603d08205411579e9e3a92f0e",
+  "capabilityCommit": "56c85e5514661381ca9d6d730c6869b480248c6d",
+  "refitCommit": "92b49f5ffe3f05ec8b998ed0366c1a02b13aafa1",
+  "tree": "e66d2447a223d7c848e4ece8a5170e4b333e433e",
+  "commitMadeAfterTestsWithIdenticalSources": true,
+  "sources": {
+    "app/src/main/assets/cloud/unified.js": "39488118b298c79ada1815860c33abef03980efc79bbe8f96a338f08b8f3232c",
+    "app/src/main/assets/cloud/unified.html": "24654be0964ed182b22516e885ff3b7b337b1ddbe46cd11b5cbe15707f37bcd8",
+    "app/src/main/assets/cloud/stream-controls.js": "3090dc90af759751c2bcaa7c90ab117da50d50da6ff64849ca8ebf541ca2f22c",
+    "cloud/test/receiver-capabilities.test.mjs": "54b78c9df050189fb301797e66a8de142b9ebec66f335181f3809bb9aafa034c",
+    "cloud/package-lock.json": "dae47ad28f26b6c9fe2426ff2ab79c2089bfe11df0cc424eabd9383d056ca60a"
+  },
+  "sourcesAfter": {
+    "app/src/main/assets/cloud/unified.js": "39488118b298c79ada1815860c33abef03980efc79bbe8f96a338f08b8f3232c",
+    "app/src/main/assets/cloud/unified.html": "24654be0964ed182b22516e885ff3b7b337b1ddbe46cd11b5cbe15707f37bcd8",
+    "app/src/main/assets/cloud/stream-controls.js": "3090dc90af759751c2bcaa7c90ab117da50d50da6ff64849ca8ebf541ca2f22c",
+    "cloud/test/receiver-capabilities.test.mjs": "54b78c9df050189fb301797e66a8de142b9ebec66f335181f3809bb9aafa034c",
+    "cloud/package-lock.json": "dae47ad28f26b6c9fe2426ff2ab79c2089bfe11df0cc424eabd9383d056ca60a"
+  },
+  "trackedClean": true,
+  "node": "v24.24.0",
+  "playwright": "1.62.1",
+  "chromiumSandbox": true,
+  "runs": [
+    {
+      "engine": "chromium",
+      "version": "151.0.7922.34",
+      "tests": 51,
+      "pass": 51,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "report": "final-chromium.tap",
+      "sha256": "8b8f1e4aa5e9c78a7029e26e60e9217e7b28bf720936aab5859218e3504e1aa6",
+      "frames": [
+        {
+          "case": "manual-refit",
+          "frames": [
+            {
+              "view": {
+                "width": 900,
+                "height": 700
+              },
+              "bytes": 1447,
+              "requestedAt": 1797274309869,
+              "sentAt": 1797274310008
+            },
+            {
+              "view": {
+                "width": 960,
+                "height": 700
+              },
+              "bytes": 1447,
+              "requestedAt": 1797274311798,
+              "sentAt": 1797274311798
+            }
+          ],
+          "charged": 2894,
+          "admissions": 2
+        },
+        {
+          "case": "sharp-refit",
+          "frames": [
+            {
+              "view": {
+                "width": 900,
+                "height": 700
+              },
+              "bytes": 1447,
+              "requestedAt": 1797274314500,
+              "sentAt": 1797274314638
+            },
+            {
+              "view": {
+                "width": 960,
+                "height": 700
+              },
+              "bytes": 1447,
+              "requestedAt": 1797274316430,
+              "sentAt": 1797274316430
+            }
+          ],
+          "charged": 2894,
+          "admissions": 2
+        }
+      ]
+    },
+    {
+      "engine": "firefox",
+      "version": "153.0",
+      "tests": 28,
+      "pass": 28,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "report": "final-firefox.tap",
+      "sha256": "8fb5dc0e71eac13bb9c755f5940961172b588b7058ec4cee18cd297b30603548",
+      "frames": [
+        {
+          "case": "manual-refit",
+          "frames": [
+            {
+              "view": {
+                "width": 900,
+                "height": 700
+              },
+              "bytes": 2019,
+              "requestedAt": 1797274333767,
+              "sentAt": 1797274333999
+            },
+            {
+              "view": {
+                "width": 960,
+                "height": 700
+              },
+              "bytes": 2063,
+              "requestedAt": 1797274336460,
+              "sentAt": 1797274336460
+            }
+          ],
+          "charged": 4082,
+          "admissions": 2
+        },
+        {
+          "case": "sharp-refit",
+          "frames": [
+            {
+              "view": {
+                "width": 900,
+                "height": 700
+              },
+              "bytes": 2019,
+              "requestedAt": 1797274342366,
+              "sentAt": 1797274342539
+            },
+            {
+              "view": {
+                "width": 960,
+                "height": 700
+              },
+              "bytes": 2063,
+              "requestedAt": 1797274345056,
+              "sentAt": 1797274345056
+            }
+          ],
+          "charged": 4082,
+          "admissions": 2
+        }
+      ]
+    },
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "tests": 28,
+      "pass": 28,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "report": "final-webkit.tap",
+      "sha256": "6adf6a65008e1bdb2a7cb06f88ba1f6c46f276eed015802145cfba330616f6b6",
+      "frames": [
+        {
+          "case": "manual-refit",
+          "frames": [
+            {
+              "view": {
+                "width": 900,
+                "height": 700
+              },
+              "bytes": 1447,
+              "requestedAt": 1797274314526,
+              "sentAt": 1797274314655
+            },
+            {
+              "view": {
+                "width": 960,
+                "height": 700
+              },
+              "bytes": 1447,
+              "requestedAt": 1797274316458,
+              "sentAt": 1797274316458
+            }
+          ],
+          "charged": 2894,
+          "admissions": 2
+        },
+        {
+          "case": "sharp-refit",
+          "frames": [
+            {
+              "view": {
+                "width": 900,
+                "height": 700
+              },
+              "bytes": 1447,
+              "requestedAt": 1797274319519,
+              "sentAt": 1797274319654
+            },
+            {
+              "view": {
+                "width": 960,
+                "height": 700
+              },
+              "bytes": 1447,
+              "requestedAt": 1797274321450,
+              "sentAt": 1797274321450
+            }
+          ],
+          "charged": 2894,
+          "admissions": 2
+        }
+      ]
+    }
+  ],
+  "originalNegative": {
+    "head": "34632d163cc667b603d08205411579e9e3a92f0e",
+    "sameFinalHarness": true,
+    "productionUnchanged": true,
+    "tests": 4,
+    "pass": 0,
+    "fail": 4,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "expectedFailureNames": [
+      "a 720p Host exposes effective capture choices and retains a saved 1080p target",
+      "Auto Fit retains one manual Refresh and admits a fresh image under byte debt",
+      "Auto Fit retains one Sharp once and admits a fresh image under byte debt",
+      "an Auto Fit wake survives stale admission and a separately held native budget lock"
+    ],
+    "report": "final-original34632-negative.tap",
+    "sha256": "ade09ba30be9ab0ae8811d350187b73bce7ca167ae6b4d047294858ebe0de36b"
+  },
+  "freshIntentBefore": {
+    "capabilityBase": "56c85e5514661381ca9d6d730c6869b480248c6d",
+    "sourceReceipt": "fresh-intent-before-sources.json",
+    "reconstructionPatch": "fresh-intent-before.patch",
+    "patchSha256": "3c68ddde13b3cf10816f87abb23991d6ca89d0f352260ab4b148f7742b38ad97",
+    "report": "fresh-intent-before-final.log",
+    "reportSha256": "62bff3dd823f31c1ba9b084de7a5ae7c9086922a703e936dd5b67e603b037884",
+    "expectedFailures": 2,
+    "paintTimeoutMs": 5000
+  },
+  "independentReviews": [
+    {
+      "reviewer": "host_security_qa",
+      "review": "independent-lifecycle-final-review.json",
+      "sha256": "dde4d1bbda46368c203be4a9262a9dfc4f900e38adc0f5c30cf2954a311f487c",
+      "tests": 12,
+      "report": "independent-refit-final.tap",
+      "reportSha256": "d66e17ddc94336ca7b61f4f9c3aba957487a8d7e00784ad7a4bdcccbe6c7c0a9"
+    },
+    {
+      "reviewer": "android_recovery",
+      "review": "android-independent-ownership-review.json",
+      "sha256": "1fc97bd35f7684725e4a76a87ed3a10deea951f3a8834ff3d98512bbe3f72e8a",
+      "tests": 6,
+      "report": "android-independent-ownership.tap",
+      "reportSha256": "af621ba70312c551ea0888075f496288e6910788aa7adf8dd532b51806296b87"
+    }
+  ],
+  "limitations": [
+    "Owned loopback HTTP gateway and native browser JPEG/resize/Web Lock fixtures; not physical Host performance",
+    "Standalone wut-cloud.invalid is an owned Playwright route to that gateway; no TLS or physical Android WebView claim",
+    "No public relays, user credentials, external services, real gameplay or sandbox changes",
+    "Historical34632 integrated Web/Runtime/timed evidence does not qualify these new product bytes"
+  ]
+}

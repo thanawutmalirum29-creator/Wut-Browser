@@ -32,8 +32,11 @@ export async function usage(cdp, sampleGPU = false) {
 
 const valid = n => Number.isFinite(n) && n >= 0 && n <= 1
 const keys = /^(?:Arrow(?:Left|Up|Down|Right)|Key[A-Z]|Digit[0-9]|Space|Enter|Escape|ShiftLeft|Backspace)$/
+const validInput = msg => Number.isSafeInteger(msg?.id) && msg.id > 0 && (
+  (['down', 'move', 'up', 'tap'].includes(msg.type) && valid(msg.x) && valid(msg.y)) ||
+  (msg.type === 'key' && typeof msg.key === 'string' && keys.test(msg.key) && typeof msg.down === 'boolean'))
 export async function dispatchInput(page, msg) {
-  if (!Number.isSafeInteger(msg?.id) || msg.id < 1) return false
+  if (!validInput(msg)) return false
   const { width, height } = page.viewportSize?.() ?? { width: 1280, height: 720 }
   if (['down', 'move', 'up'].includes(msg.type) && valid(msg.x) && valid(msg.y)) {
     await page.mouse.move(Math.round(msg.x * (width - 1)), Math.round(msg.y * (height - 1)))
@@ -52,28 +55,91 @@ export async function dispatchInput(page, msg) {
   return false
 }
 
-// One controller per game, independent of the peer that is currently attached.
-// A broken data channel cannot deliver keyup/pointerup. Drain in-flight input
-// before releasing it so a resumed player never inherits a held key or drag.
+export const inputLeaseMs = 15000
+
+// Frames keep the session alive, not its held input. Serialize native input and
+// lease cleanup so a delayed down cannot land after its corresponding release.
 export function gameInput(page) {
   const held = new Set()
-  let dragging = false
+  let dragging = false, stopped = false, timer, generation = 0, deadline = 0
+  let tail = Promise.resolve()
+  const enqueue = operation => {
+    const pending = tail.then(operation)
+    tail = pending.catch(() => {})
+    return pending
+  }
+  function clearLease() {
+    clearTimeout(timer)
+    timer = undefined
+    deadline = 0
+    generation++
+  }
+  async function releaseHeld() {
+    clearLease()
+    const pointer = dragging, keys = [...held]
+    dragging = false
+    held.clear()
+    let failed = false
+    if (pointer) try { await page.mouse.up() } catch { failed = true }
+    for (const key of keys) try { await page.keyboard.up(key) } catch { failed = true }
+    if (failed) {
+      // Preserve the publisher's release rejection, and do not keep a live
+      // Snapshot page with an unknown held-input state after cleanup failed.
+      stopped = true
+      void page.close().catch(() => {})
+      throw new Error('input-release')
+    }
+    return true
+  }
+  function renew() {
+    clearLease()
+    if (stopped || (!dragging && !held.size)) return
+    deadline = performance.now() + inputLeaseMs
+    const expected = generation
+    const expire = () => {
+      timer = undefined
+      void enqueue(async () => {
+        if (stopped || generation !== expected) return
+        // A timer may fire early. Only this unchanged lease can reschedule it.
+        const remaining = deadline - performance.now()
+        if (remaining > 0) { timer = setTimeout(expire, remaining).unref(); return }
+        await releaseHeld()
+      }).catch(() => {})
+    }
+    timer = setTimeout(expire, inputLeaseMs).unref()
+  }
   return {
-    async dispatch(msg) {
-      if (!await dispatchInput(page, msg)) return false
-      if (msg.type === 'key') {
-        if (msg.down) held.add(msg.key)
-        else held.delete(msg.key)
-      }
-      if (msg.type === 'down') dragging = true
-      if (msg.type === 'up') dragging = false
-      return true
+    dispatch(message) {
+      const msg = { ...message }
+      if (stopped || (!validInput(msg) && !(Number.isSafeInteger(msg.id) && msg.id > 0 &&
+          ['keep', 'release'].includes(msg.type)))) return Promise.resolve(false)
+      return enqueue(async () => {
+        if (stopped) return false
+        if (msg.type === 'release') return releaseHeld()
+        if (msg.type === 'keep') { renew(); return true }
+        // Late keyup/pointerup after expiry acknowledges the original command
+        // without sending a second native release or recreating the hold.
+        if ((msg.type === 'key' && !msg.down && !held.has(msg.key)) || (msg.type === 'up' && !dragging)) {
+          renew()
+          return true
+        }
+        // Own a down before awaiting the browser: a rejected/late native reply
+        // can have an unknown outcome and still needs the bounded cleanup.
+        if (msg.type === 'key' && msg.down) held.add(msg.key)
+        if (msg.type === 'down') dragging = true
+        renew()
+        if (!await dispatchInput(page, msg)) return false
+        if (msg.type === 'key' && !msg.down) held.delete(msg.key)
+        if (msg.type === 'up') dragging = false
+        if (!dragging && !held.size) clearLease()
+        return true
+      })
     },
-    async release() {
-      if (dragging) await page.mouse.up()
-      dragging = false
-      for (const key of held) await page.keyboard.up(key)
-      held.clear()
+    release() { return enqueue(releaseHeld) },
+    close() {
+      stopped = true
+      clearLease()
+      return enqueue(releaseHeld)
     }
   }
 }
@@ -156,12 +222,13 @@ export async function launchGame({
   }
   let stage = 'Chromium launch'
   let browser
+  let input
   let grace
   let timer
   const close = () => {
     clearTimeout(grace)
     clearTimeout(timer)
-    return browser?.close().catch(() => {})
+    return Promise.allSettled([input?.close(), browser?.close()])
   }
   try {
     browser = await launchChromium(options, signal)
@@ -203,8 +270,8 @@ export async function launchGame({
     await publisher.route('https://sender.wut.invalid/publisher.js', route => route.fulfill({
       path: fileURLToPath(new URL('publisher.js', import.meta.url)), contentType: 'application/javascript'
     }))
-    const input = gameInput(page)
-    onControl?.(browserControls(page, input))
+    input = gameInput(page)
+    onControl?.(browserControls(page, input), { inputLeaseMs })
     await publisher.exposeFunction('dispatchInput', input.dispatch)
     await publisher.exposeFunction('releaseInput', input.release)
     await publisher.goto('https://sender.wut.invalid/')

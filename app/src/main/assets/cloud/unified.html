@@ -10,12 +10,14 @@
   <script defer src="direct-client.js"></script>
   <script defer src="direct-worker.js"></script>
   <script defer src="smart-network.js"></script>
+  <script defer src="stream-budget.js"></script>
+  <script defer src="stream-controls.js"></script>
   <script defer src="unified.js"></script>
   <script defer src="keyboard.js"></script>
 </head>
 <body>
   <main tabindex="0" aria-label="Cloud tab">
-    <img hidden alt="Cloud snapshot" draggable="false">
+    <canvas id="snapshot" hidden width="0" height="0" aria-label="Cloud view"></canvas>
     <video hidden muted autoplay playsinline></video>
     <section role="status">
       <strong id="status">Connecting…</strong>
@@ -29,30 +31,44 @@
     <button id="keys" aria-label="Wut keyboard">⌨</button>
   </nav>
   <aside hidden id="details">
-    <strong id="summary"></strong>
+    <header><strong id="summary"></strong><button id="close-details" type="button">Close</button></header>
+    <small id="geometry" role="status"></small>
+    <button id="refit" hidden type="button">Retry Auto Fit</button>
+    <label id="touch-mode" hidden><span>Swipe to scroll</span><input type="checkbox" id="swipe" checked></label>
     <label>Network<select id="mode">
       <option value="auto">Smart Auto</option>
       <option value="saver">Ultra Saver</option>
       <option value="balanced">Balanced</option>
       <option value="high">High Quality</option>
       <option value="custom">Custom</option>
+      <option value="kb64">64 kbps · 144p</option>
+      <option value="kb128">128 kbps · 240p</option>
+      <option value="kb512">512 kbps · 360p</option>
     </select></label>
     <label hidden id="compression">JPEG<select id="jpeg">
       <option>38</option><option>50</option><option selected>67</option><option>82</option><option>90</option>
     </select></label>
     <label>Stream<select id="rate">
-      <option value="1">Snapshot</option>
+      <option value="1">Snapshot · 1 FPS</option>
+      <option value="s2">Snapshot · 2 FPS</option>
+      <option value="s5">Snapshot · 5 FPS</option>
+      <option value="s10">Snapshot · 10 FPS</option>
+      <option value="5">WebRTC · 5 FPS</option>
+      <option value="15">WebRTC · 15 FPS</option>
+      <option value="24">WebRTC · 24 FPS</option>
       <option value="10">WebRTC · 10 FPS</option>
       <option value="20">WebRTC · 20 FPS</option>
       <option value="30">WebRTC · 30 FPS</option>
       <option value="60">WebRTC · 60 FPS</option>
     </select></label>
-    <label>Resolution<select id="height">
+    <label>Capture target<select id="height">
       <option>144</option><option>240</option><option selected>360</option>
       <option>480</option><option>720</option><option>1080</option>
     </select></label>
+    <small role="status" id="capability" hidden></small>
     <small role="status" id="notice"></small>
     <details><summary>Details</summary><output></output></details>
+    <div id="smart-stream"></div>
     <small id="privacy">Host operators may see your activity. Use trusted machines for personal accounts.</small>
   </aside>
 </body>

@@ -1,0 +1,242 @@
+{
+  "reviewer": "Agent 2 / web_streaming",
+  "reviewedAtUTC": "2026-12-14T23:11:38.002611+00:00",
+  "status": "source-review-approved-pending-native-CI",
+  "baseline": "48af8cdf02594d14f102d06cc6fbf337635c1f7f",
+  "original": {
+    "run": 49414361996,
+    "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49414361996",
+    "artifactId": 16819732278,
+    "artifactSHA256": "dc7563b5b701a2861f679afc8e1d069f0589a1053c0ac05854069aa0fff125a8",
+    "githubReportedDigest": "sha256:dc7563b5b701a2861f679afc8e1d069f0589a1053c0ac05854069aa0fff125a8",
+    "source": "33379aa452eb721471e8d7d1b31bb3f00148965b",
+    "tree": "0b42270bd8bfc363a33da96c62ea8e118fc8241a",
+    "hashChecks": {
+      "app/src/androidTest/java/dev/wut/browser/GamingControlsDeviceTest.kt": {
+        "expected": "20d289429f1d707aa3e426ec6771c60f880c2399621fddd0abf085d2531bd6cb",
+        "actual": "20d289429f1d707aa3e426ec6771c60f880c2399621fddd0abf085d2531bd6cb",
+        "matched": true
+      },
+      "app/src/main/java/dev/wut/browser/ui/BrowserScreen.kt": {
+        "expected": "ef825753923e11e9b954ae430462dda4407c98a0272ea75bd94cccb9f1ede5bf",
+        "actual": "ef825753923e11e9b954ae430462dda4407c98a0272ea75bd94cccb9f1ede5bf",
+        "matched": true
+      },
+      "app/src/main/java/dev/wut/browser/engine/BrowserEngine.kt": {
+        "expected": "e9f91b4218477cb3018c878110dee5aee77ac8bcf2e22d7cbe3300c9bb7f53a8",
+        "actual": "e9f91b4218477cb3018c878110dee5aee77ac8bcf2e22d7cbe3300c9bb7f53a8",
+        "matched": true
+      },
+      "app/src/main/java/dev/wut/browser/data/SessionStore.kt": {
+        "expected": "a429b11f60589bdc2f5b571e780b2ae52d03fd74e0dcb9b1b5716e3638b28b60",
+        "actual": "a429b11f60589bdc2f5b571e780b2ae52d03fd74e0dcb9b1b5716e3638b28b60",
+        "matched": true
+      },
+      "app/build.gradle.kts": {
+        "expected": "fd34f06711a2b1a0a56edeb6ee51cd371c5e842d0717b95820332fd986428289",
+        "actual": "fd34f06711a2b1a0a56edeb6ee51cd371c5e842d0717b95820332fd986428289",
+        "matched": true
+      },
+      "build.gradle.kts": {
+        "expected": "6f774354e02ce06170800791346666801c32337e46c19f7de48911407d6767eb",
+        "actual": "6f774354e02ce06170800791346666801c32337e46c19f7de48911407d6767eb",
+        "matched": true
+      },
+      "gradle/wrapper/gradle-wrapper.properties": {
+        "expected": "73264cc750c0709363660b921e78b7e2d082216bb08389ee9d3b0652424b0626",
+        "actual": "73264cc750c0709363660b921e78b7e2d082216bb08389ee9d3b0652424b0626",
+        "matched": true
+      },
+      "app/build/outputs/apk/debug/app-debug.apk": {
+        "expected": "131287d94e12046a392c4a9a7afb5fdee4dc72df5231b1c303271c4567d34b08",
+        "actual": "131287d94e12046a392c4a9a7afb5fdee4dc72df5231b1c303271c4567d34b08",
+        "matched": true
+      },
+      "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk": {
+        "expected": "a0105fb5a50254d97ad901b4a58a0e2f8c338c46e33b5e4c379574973e804d56",
+        "actual": "a0105fb5a50254d97ad901b4a58a0e2f8c338c46e33b5e4c379574973e804d56",
+        "matched": true
+      },
+      ".github/workflows/diagnostic-android-controls.yml": {
+        "expected": "861fbcc9a5c72880aed8f525848efca4a7071e84fdb73d1234a1d6d31d67c242",
+        "actual": "861fbcc9a5c72880aed8f525848efca4a7071e84fdb73d1234a1d6d31d67c242",
+        "matched": true
+      },
+      "scripts/diagnose-android-controls.sh": {
+        "expected": "ed4ddc4f8b241005ef0f5fff50206a8dd6056b5af09996af240728c283ac152a",
+        "actual": "ed4ddc4f8b241005ef0f5fff50206a8dd6056b5af09996af240728c283ac152a",
+        "matched": true
+      }
+    },
+    "qualification": false,
+    "summary": {
+      "tests": 3,
+      "passed": 1,
+      "failed": 2,
+      "skipped": 0,
+      "runnerCompleted": true,
+      "incompleteTests": 0
+    },
+    "originalResourceFailure": "AssertionError: Rendered control: request the deferred tab through the tab strip",
+    "originalPopupFailure": "AssertionError: Owned HTTPS fixture trust must be enabled in this test APK",
+    "observerDiagnostic": {
+      "diagnosticOnly": true,
+      "originalFailurePreserved": true,
+      "startedAtElapsedMs": 304965,
+      "sdk": 37,
+      "beforeMetadata": {
+        "selectedTabId": "gaming-controls-23957ec3-3abb-4714-8594-45f0d93714b1",
+        "residentViews": 1,
+        "pendingTabIds": [],
+        "tabs": [
+          {
+            "id": "gaming-controls-23957ec3-3abb-4714-8594-45f0d93714b1",
+            "title": "Controls A",
+            "resident": true
+          },
+          {
+            "id": "d3670757-7449-4ac7-a9b3-a8a9ebbc0d97",
+            "title": "Controls B",
+            "resident": false
+          }
+        ]
+      },
+      "beforeControl": null,
+      "beforeCapture": {
+        "hierarchy": "files/gaming-controls/resource_warning-cache-before.xml",
+        "screenshot": "files/gaming-controls/resource_warning-cache-before.png"
+      },
+      "cacheClearSucceeded": true,
+      "afterControl": {
+        "label": "Controls B",
+        "className": "android.view.View",
+        "enabled": true,
+        "clickable": true,
+        "checked": false,
+        "bounds": [
+          322,
+          1474,
+          610,
+          1600
+        ]
+      },
+      "afterCapture": {
+        "hierarchy": "files/gaming-controls/resource_warning-cache-after.xml",
+        "screenshot": "files/gaming-controls/resource_warning-cache-after.png"
+      },
+      "afterMetadata": {
+        "selectedTabId": "gaming-controls-23957ec3-3abb-4714-8594-45f0d93714b1",
+        "residentViews": 1,
+        "pendingTabIds": [],
+        "tabs": [
+          {
+            "id": "gaming-controls-23957ec3-3abb-4714-8594-45f0d93714b1",
+            "title": "Controls A",
+            "resident": true
+          },
+          {
+            "id": "d3670757-7449-4ac7-a9b3-a8a9ebbc0d97",
+            "title": "Controls B",
+            "resident": false
+          }
+        ]
+      },
+      "metadataUnchanged": true,
+      "completedAtElapsedMs": 305899,
+      "status": "recorded"
+    },
+    "xml": {
+      "failure": {
+        "path": "files/gaming-controls/resource_warning-failure.xml",
+        "sha256": "4b32502d6d6e5f67bb1ab5005c3a002becc506df639481e051a26446c7de12bf",
+        "targetChains": []
+      },
+      "cache-before": {
+        "path": "files/gaming-controls/resource_warning-cache-before.xml",
+        "sha256": "4b32502d6d6e5f67bb1ab5005c3a002becc506df639481e051a26446c7de12bf",
+        "targetChains": []
+      },
+      "cache-after": {
+        "path": "files/gaming-controls/resource_warning-cache-after.xml",
+        "sha256": "feefa5c187f2453e24fb921b3ca6c874ddf09c9660ef73256b39298064c5135c",
+        "targetChains": [
+          [
+            {
+              "text": "Controls B",
+              "class": "android.widget.TextView",
+              "bounds": "[378,1500][536,1542]",
+              "clickable": "false",
+              "enabled": "true",
+              "visible-to-user": "true",
+              "package": "dev.wut.browser"
+            },
+            {
+              "text": "",
+              "class": "android.view.View",
+              "bounds": "[322,1474][610,1600]",
+              "clickable": "true",
+              "enabled": "true",
+              "visible-to-user": "true",
+              "package": "dev.wut.browser"
+            }
+          ]
+        ]
+      }
+    },
+    "visualReview": {
+      "images": [
+        {
+          "path": "files/gaming-controls/resource_warning-failure.png",
+          "sha256": "6a27fd8ee3fe5b55f2163d51ba5741515827310bb15cd90bbe6f16315ccc97b1"
+        },
+        {
+          "path": "files/gaming-controls/resource_warning-cache-before.png",
+          "sha256": "5b0ac48b1cec1d0385e202522a60de64b0594266cfdd41e2a461f546df84c722"
+        },
+        {
+          "path": "files/gaming-controls/resource_warning-cache-after.png",
+          "sha256": "3db11cb9163d114e3aacaf2e8fa6353de1d5c0d40086caaa407fcd6ac773f4c0"
+        }
+      ],
+      "observations": "Viewed all three original native PNGs: Controls A and Controls B are rendered in the tab strip throughout, selected A and same document instance visible. Failure/before XML omit Controls B; after clearCache XML includes its enabled, visible, clickable app-owned ancestor. Timers/canvas continue between captures; screenshots are not claimed pixel-identical."
+    }
+  },
+  "patch": {
+    "path": "app/src/androidTest/java/dev/wut/browser/GamingControlsDeviceTest.kt",
+    "sourceSHA256": "93ff15967811060eec25e87096ea72a8991cf97503b045afb9187c79ee81cf0a",
+    "changedLinesAdded": 15,
+    "productDiffEmpty": true,
+    "unchangedRegions": {
+      "all3TestBodies": {
+        "unchanged": true,
+        "sha256": "23a80bc07ae0a0240a8b721c89a88fe6834f717269634931f8a62a5fabe782da"
+      },
+      "nativePredicatesAndStaleRetries": {
+        "unchanged": true,
+        "sha256": "b53c5062690712efa5aaff0a6dcaac4416f980f912e9f6e631229bf5daf87396"
+      },
+      "requireControl": {
+        "unchanged": true,
+        "sha256": "1937ab429bc15363b46235fc6052bf95dd6af3d6cbc32c13cd58334f09a46495"
+      },
+      "physicalTap": {
+        "unchanged": true,
+        "sha256": "04701846942ca0d644c5e1ccc1bf20ab51fcbff322a901e0c621726267f2bf91"
+      },
+      "deadline": {
+        "unchanged": true,
+        "sha256": "427d35d4d0850b4db8f611956694598e49d07a7886b76981380b03619b592dc4"
+      }
+    },
+    "behavior": "API 34+ UiAutomation.clearCache immediately before native observation. Aggregate attempts/cleared/notCleared evidence; false result does not create a pass, non-stale exceptions propagate. Existing predicates, action behavior, stale retries and deadline are retained.",
+    "apiReference": "https://developer.android.com/reference/android/app/UiAutomation#clearCache()",
+    "APIAdded": 34
+  },
+  "limits": [
+    "Diagnostic capture does not establish a product defect or product repair.",
+    "Popup failure in original diagnostic is the missing owned HTTPS trust build flag; it remains an original failed case.",
+    "No pass is inferred from screenshots alone.",
+    "Compile and fresh complete native qualification are still required.",
+    "Corrected diagnostic run 49415911793 was in progress when checked."
+  ]
+}

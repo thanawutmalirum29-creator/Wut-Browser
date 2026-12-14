@@ -19,6 +19,7 @@ import androidx.webkit.WebViewCompat
 import dev.wut.browser.core.*
 import dev.wut.browser.data.SessionStore
 import dev.wut.browser.engine.BrowserEngine
+import dev.wut.browser.fixtures.swipePanel
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.UUID
@@ -507,7 +508,7 @@ class ProfileLocalizationDeviceTest {
                 val gesture = JSONObject().put("target", target).put("direction", direction.name)
                     .put("before", before.evidence()).put("status", "started")
                 gestures.put(gesture)
-                assertTrue("Swipe stays inside the freshly observed panel", device.swipe(bounds.centerX(), from, bounds.centerX(), to, 100))
+                assertTrue("Swipe stays inside the freshly observed panel", swipePanel(bounds.centerX(), from, to, gesture))
                 val after = settledPanelViewport(device, panelClass)
                 val moved = after.signature != before.signature
                 gesture.put("after", after.evidence()).put("contentMoved", moved).put("status", "observed")

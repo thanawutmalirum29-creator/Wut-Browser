@@ -1,9 +1,15 @@
 :root { color-scheme:dark; font:14px/1.4 system-ui,sans-serif; color:#eff1ff; background:#0c0d15 }
 [hidden] { display:none !important }
-.wut-floating nav, .wut-floating aside { display:none }
+.wut-floating nav, .wut-floating aside, .wut-docked nav { display:none }
+#details header { display:flex; align-items:center; justify-content:space-between; gap:8px }
+#summary { overflow-wrap:anywhere }
+#close-details { display:none; min-height:40px; flex:none }
+.wut-docked #close-details { display:block }
+.wut-docked #details { top:auto; bottom:6px; max-height:calc(100% - 42px); overscroll-behavior:contain }
+.wut-docked main { position:absolute; inset:0; height:auto }
 body { margin:0; overflow:hidden }
 main { height:100dvh; display:grid; place-items:center; outline:none }
-video,img { display:block; object-fit:contain; width:100%; height:100%; min-width:0; min-height:0; touch-action:none; user-select:none }
+main > video, #snapshot { pointer-events:none; display:block; object-fit:contain; width:100%; height:100%; min-width:0; min-height:0; touch-action:none; user-select:none }
 button,select { font:inherit; border:1px solid #ffffff2a; background:#202339ed; color:inherit; padding:6px 10px; border-radius:9px; cursor:pointer }
 button:hover,button:focus-visible { background:#464574 }
 nav,aside { position:fixed; right:6px; top:6px }
@@ -26,3 +32,32 @@ nav button { min-height:40px; min-width:40px }
 aside { top:50px; max-height:calc(100dvh - 88px) }
 aside summary { padding:8px 0; cursor:pointer; color:#bbbfff }
 output { display:block; font-variant-numeric:tabular-nums }
+
+/* Scope gesture suppression to the remote surface. The Wut keyboard,
+   clipboard editor and other form fields retain native editing. */
+main { grid-template: minmax(0, 1fr) / minmax(0, 1fr); overflow:hidden; overscroll-behavior:none }
+main, #snapshot, main > video {
+  touch-action:none;
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-user-drag:none;
+  -webkit-tap-highlight-color:transparent;
+}
+main:focus-visible { box-shadow:inset 0 0 0 2px #abaaff }
+
+#touch-mode { min-height:40px; cursor:pointer }
+#swipe { width:22px; height:22px; accent-color:#a795ff }
+
+/* Keep all stream settings within the overlay and out of the game layout. */
+#smart-stream { display:grid; gap:7px; margin:8px 0; font-size:13px; min-width:0 }
+#smart-stream details { border-top:1px solid #ffffff24 }
+#smart-stream summary { min-height:26px; display:list-item; padding:10px 2px 4px; font-weight:600 }
+#smart-stream label { padding:3px 0; min-height:40px; min-width:0 }
+#smart-stream input { box-sizing:border-box; width:42%; padding:6px; min-height:38px; background:#131628; color:inherit; font:inherit; border:1px solid #ffffff38; border-radius:8px }
+#smart-stream input[type=checkbox] { width:24px; margin-inline:8px; accent-color:#a99cff }
+#smart-stream .stream-quick { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin-block:6px }
+#smart-stream button { min-height:42px; white-space:normal; overflow-wrap:anywhere; padding:5px }
+#smart-stream button:first-child { background:#493f86 }
+#smart-stream #stream-metrics { white-space:pre-line; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; font-size:12px; line-height:1.55; padding:8px; background:#101324; border-radius:8px }
+#smart-stream small { display:block; line-height:1.5; margin-bottom:4px }

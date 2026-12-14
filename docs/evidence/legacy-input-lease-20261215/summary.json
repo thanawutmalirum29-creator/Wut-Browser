@@ -1,0 +1,117 @@
+{
+  "schema": 1,
+  "status": "reviewed-local-source-checkpoint-fresh-ci-required",
+  "sourceCommit": "fb8914d122852b479fe0e1b43c2fd1fa5ac3e342",
+  "sourceTree": "bd7ffd8dffefec2d834086e4b0a916d684a4e64c",
+  "base": "bc3960a2084a55c8ece19bce98538d1b87dd790c",
+  "recordedAt": "2026-12-14T21:47:53.846944+00:00",
+  "files": {
+    "cloud/host.mjs": "bdd595d05fb7130a75ea591d85607e80ab65bb4e8baa084ba88b57aa4a1488ac",
+    "cloud/snapshot.mjs": "9580829f3e00103f0d47b9593bb61e80da3052499106e776b4edaf7a41680b8f",
+    "cloud/server.mjs": "818bbde31bbe184a084db19ab9f1459b5611fe59299cc3c8edb6bbfc5120c616",
+    "cloud/agent.mjs": "3354999cf350bd227fbb51d929d0602437cdfee0b5743c05556f4dfcf37fd71a",
+    "cloud/gateway.mjs": "9fc721b3dc75c959d820448f8c3590085cd57b7c6231690d2a482f8df08f0dd0",
+    "app/src/main/assets/cloud/remote.js": "c53c1e2913d0ec1a74d7ea1392eebf7fa007b3ed8e550fbc08a0d511206c92e5",
+    "app/src/main/assets/cloud/player.js": "3dbf9011f2da31a50ca9f7acef5d90e7fe5a0221fed1a61f676963909222baef",
+    "cloud/README.md": "223f06c540be1690c53d96b2968130f51d5bf4cbe354bf1422a8e54f3c566ab8",
+    "cloud/test/input-lease.test.mjs": "57ab485cb4d1d74996e7fb4d5b50974679fdfb23dec1a8d70f3954ad06ff5aaa",
+    "cloud/test/input-lease-native.test.mjs": "27f1bd4beabe8bcdf638dc488b2dc107fc764306ea1f79a796844688d18c38e5"
+  },
+  "completeLocalCloud": {
+    "command": [
+      "npm",
+      "test"
+    ],
+    "exitCode": 1,
+    "tests": 124,
+    "pass": 122,
+    "fail": 2,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "duration_ms": 88676.002966,
+    "sourceInputs": 66,
+    "sourceUnchanged": true,
+    "raw": "raw/full-cloud.log",
+    "execution": "raw/full-cloud-execution.json"
+  },
+  "newTests": {
+    "native": 2,
+    "interfaceAndProtocol": 10,
+    "allPassedWithinFullCommand": true
+  },
+  "nativeObservationsWithinFullCommand": [
+    {
+      "scope": "real legacy Snapshot on owned loopback, native keys/pointer, Chromium sandbox enabled",
+      "viaAuthenticatedGatewayAndAgentRuntime": false,
+      "browser": "151.0.7922.34",
+      "legitimateHoldMs": 16213.209228515625,
+      "acceptedKeeps": 3,
+      "deniedSameSequenceRetries": 7,
+      "liveWebPFramesDuringOutage": 13,
+      "leaseReleaseMsAfterLastKeep": [
+        14995.827880859375,
+        14996.6279296875
+      ],
+      "nativeEvents": [
+        "keydown",
+        "mousedown",
+        "mouseup",
+        "keyup"
+      ]
+    },
+    {
+      "scope": "real legacy Snapshot on owned loopback, native keys/pointer, Chromium sandbox enabled",
+      "viaAuthenticatedGatewayAndAgentRuntime": true,
+      "browser": "151.0.7922.34",
+      "legitimateHoldMs": 16213.805419921875,
+      "acceptedKeeps": 3,
+      "deniedSameSequenceRetries": 7,
+      "liveWebPFramesDuringOutage": 12,
+      "leaseReleaseMsAfterLastKeep": [
+        14995.9638671875,
+        14997.163818359375
+      ],
+      "nativeEvents": [
+        "keydown",
+        "mousedown",
+        "mouseup",
+        "keyup"
+      ]
+    }
+  ],
+  "originalExpiryNegative": {
+    "tests": 3,
+    "pass": 0,
+    "fail": 3,
+    "harnessSameAsFinal": true,
+    "execution": "raw/before-final-expiry-execution.json"
+  },
+  "originalMediaNegative": {
+    "tests": 2,
+    "pass": 0,
+    "fail": 2,
+    "sameTabCaptureNotSupported": true,
+    "execution": "raw/original-media-failures-execution.json"
+  },
+  "independentReviews": [
+    "raw/independent-unit-final-reconciled-review.json",
+    "raw/independent-native-evidence-review.json"
+  ],
+  "baselineNativeProof": {
+    "commit": "348954961da6e7ebfd9f5771e5e22d8a49908b6f",
+    "path": "docs/evidence/qualification-bc3960a-progress",
+    "outageMs": 125308.98681640625,
+    "liveFrames": 121,
+    "sameSequenceRetries": 35,
+    "nativeReleaseAfterRecovery": 1
+  },
+  "limits": [
+    "Local working-tree executions are bound to committed runtime hashes; they are not GitHub exact-head qualification.",
+    "Two full-media tests remain failed locally in sandboxed Chrome151 headless shell and reproduce on the original runtime; proper-Chrome CI still must pass.",
+    "Fifteen seconds is the hold renewal cutoff and queued cleanup decision; a never-settling native input call can delay cleanup. Native release rejection closes the owned page.",
+    "Older clients that do not send keep cannot maintain completely stationary input beyond the new Host lease; update player, Host, Agent and Gateway together.",
+    "Loopback owned Orbit fixtures only; no physical device, carrier, external game or production WAN claim.",
+    "Original bc Cloud30/60 evidence binds its old37runtime inputs and cannot qualify these changed Cloud/player bytes."
+  ]
+}

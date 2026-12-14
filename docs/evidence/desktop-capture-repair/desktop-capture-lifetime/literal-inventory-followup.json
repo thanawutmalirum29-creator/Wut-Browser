@@ -1,0 +1,22 @@
+{
+  "status": "verified_inventory_only_followup",
+  "timeUTC": "2026-12-14T19:34:32.272210+00:00",
+  "commit": "0bea0ec3a2c3c618c3b4a6f5d5dd1fc57d4c0ca8",
+  "parent": "e333dee9e31bae53b759cc7b9fc6eecc1b8dbf86",
+  "changedFile": "desktop/host/test/capture-lifetime.test.mjs",
+  "beforeSHA256": "c1820f005fd0569aaf7f420d94ad955ad8fe072c1479adc60707340929812374",
+  "afterSHA256": "4c86c96992c620d0dbdfc3ff381156b81baf98cde6ddce32289aa78e73995669",
+  "runtimeUnchangedSHA256": {
+    "desktop/host/browser.mjs": "0ceaed79e88ee6e151eb36154d6918b4c5d82976cac87d54261538156fb4605e",
+    "desktop/host/capture-lifetime.mjs": "d31bc457b94f6390ef155346ffb888771904fd7faaceaad5011773e7e20a97a3"
+  },
+  "tests": 8,
+  "passed": 8,
+  "failed": 0,
+  "skipped": 0,
+  "literalDeclaredNamesMatchExecutedNames": true,
+  "tap": "after-literal-inventory.tap",
+  "tapSHA256": "1f83c92f1c4769cfdb1fd26094d9809c168b5a149fb97cf44c8af7e5712cc675",
+  "originalVerificationSHA256": "b7673e3b36608a6976daaf16d645027cad2e0865d0cfd44887f4716a26166049",
+  "scope": "Only two test registrations became explicit literals with their previous assertion body shared unchanged. No runtime, validator, assertion, or deadline change."
+}

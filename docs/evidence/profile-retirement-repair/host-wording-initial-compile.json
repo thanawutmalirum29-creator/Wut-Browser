@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "sourceBase": "e8f1865254747eedafc91aae21e75458a8c97391",
+  "file": "app/src/main/java/dev/wut/browser/ui/CloudHostSwitch.kt",
+  "fileSha256": "ac865151026933e4c88c2ca97d5b1e9152435d4f01b139b54895cd84cf90e3fd",
+  "command": "bash gradlew --offline --no-daemon :app:compileDebugKotlin",
+  "exitCode": 0,
+  "duration": "50s",
+  "tasks": "19 executed",
+  "log": "compile.log",
+  "logSha256": "8963949c6f8d9918a587746173ad0998cd3b97a704a667a24b156d1d1010aac4",
+  "scope": "Initial three-description wording change; final period-label follow-up is not part of this receipt."
+}

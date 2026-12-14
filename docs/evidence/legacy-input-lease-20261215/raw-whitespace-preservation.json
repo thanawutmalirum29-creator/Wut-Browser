@@ -1,0 +1,53 @@
+{
+  "reason": "Unmodified original Node assertion output; twelve whitespace-only diff-marker rows are retained byte-for-byte. Runtime, tests and authored prose pass whitespace checks.",
+  "rows": [
+    {
+      "file": "raw/before-expiry.tap",
+      "line": 12
+    },
+    {
+      "file": "raw/before-expiry.tap",
+      "line": 26
+    },
+    {
+      "file": "raw/before-expiry.tap",
+      "line": 59
+    },
+    {
+      "file": "raw/before-expiry.tap",
+      "line": 72
+    },
+    {
+      "file": "raw/before-expiry.tap",
+      "line": 108
+    },
+    {
+      "file": "raw/before-expiry.tap",
+      "line": 119
+    },
+    {
+      "file": "raw/before-final-expiry.tap",
+      "line": 12
+    },
+    {
+      "file": "raw/before-final-expiry.tap",
+      "line": 26
+    },
+    {
+      "file": "raw/before-final-expiry.tap",
+      "line": 59
+    },
+    {
+      "file": "raw/before-final-expiry.tap",
+      "line": 72
+    },
+    {
+      "file": "raw/before-final-expiry.tap",
+      "line": 108
+    },
+    {
+      "file": "raw/before-final-expiry.tap",
+      "line": 119
+    }
+  ]
+}

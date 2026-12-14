@@ -1,0 +1,212 @@
+{
+  "schema": 1,
+  "status": "passed-with-capture-scope",
+  "reviewer": "web_streaming",
+  "createdUTC": "2026-12-14T20:52:10.404233+00:00",
+  "artifact": {
+    "id": 16806803931,
+    "run": 49383688332,
+    "attempt": 1,
+    "zip": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49383688332/android-api35-regression-evidence-1.zip",
+    "bytes": 11197529,
+    "sha256": "1207d40db6ae9f77b29c96fca28493a95c8b5beea8b2c3068cf801feeacddd52"
+  },
+  "source": {
+    "head": "e7a59afcaba550d6e030ef28044087f086403d63",
+    "testedMerge": "345e86820ade1cda3abb500bef5fcf3ed64cf3f0",
+    "tree": "85303a1690194d53baa2b5e2cda3cb0a41eb3025"
+  },
+  "device": {
+    "api": 35,
+    "webView": "com.google.android.webview 124.0.6367.219",
+    "multiProfileSupported": true,
+    "clearDataSupported": false
+  },
+  "visuallyInspectedOriginalPngs": [
+    "profile-localization/en-profiles.png",
+    "profile-localization/en-new-tab.png",
+    "profile-localization/en-clear.png",
+    "profile-localization/en-delete.png",
+    "profile-localization/th-profiles.png",
+    "profile-localization/th-new-tab.png",
+    "profile-localization/th-clear.png",
+    "profile-localization/th-delete.png",
+    "localization/en-menu.png",
+    "localization/th-menu.png"
+  ],
+  "originalMembersIndependentlyCompared": {
+    "profile-localization/en-profiles.png": {
+      "bytes": 145511,
+      "sha256": "7755c5e43cd26788e7433de9dcaef5a827c110c04b642620e5da2b3482180c1f",
+      "originalZipMember": "profile-localization/en-profiles.png"
+    },
+    "profile-localization/en-new-tab.png": {
+      "bytes": 135940,
+      "sha256": "c33f7897bfdef7fd61676a0177a17140dab28abe65aeb07cd07e36c11dd25eb4",
+      "originalZipMember": "profile-localization/en-new-tab.png"
+    },
+    "profile-localization/en-clear.png": {
+      "bytes": 145511,
+      "sha256": "7755c5e43cd26788e7433de9dcaef5a827c110c04b642620e5da2b3482180c1f",
+      "originalZipMember": "profile-localization/en-clear.png"
+    },
+    "profile-localization/en-delete.png": {
+      "bytes": 150636,
+      "sha256": "8d2359f7263fb91aa6be0bab2ecc6349e768eb503aad5ab25713f5821657c537",
+      "originalZipMember": "profile-localization/en-delete.png"
+    },
+    "profile-localization/th-profiles.png": {
+      "bytes": 122747,
+      "sha256": "cd288018a5cbb951aa1e629f158857187a8c2d463fc4a0cbd91c4528b853d4d5",
+      "originalZipMember": "profile-localization/th-profiles.png"
+    },
+    "profile-localization/th-new-tab.png": {
+      "bytes": 146531,
+      "sha256": "8cd390b1737a083dcd24e1cb6b73f7c916e17da8f3b0c00e0df535b50b8db606",
+      "originalZipMember": "profile-localization/th-new-tab.png"
+    },
+    "profile-localization/th-clear.png": {
+      "bytes": 122747,
+      "sha256": "cd288018a5cbb951aa1e629f158857187a8c2d463fc4a0cbd91c4528b853d4d5",
+      "originalZipMember": "profile-localization/th-clear.png"
+    },
+    "profile-localization/th-delete.png": {
+      "bytes": 172504,
+      "sha256": "1e5d77ad554cbcf64176ed11d4f7f65c1b98cf527d4f6e2c5c6b94f33afa9150",
+      "originalZipMember": "profile-localization/th-delete.png"
+    },
+    "localization/en-menu.png": {
+      "bytes": 144178,
+      "sha256": "9799b7f60579fed78ace852a81e1f31fce7efe4e68869cd6bc10d280ef140388",
+      "originalZipMember": "localization/en-menu.png"
+    },
+    "localization/th-menu.png": {
+      "bytes": 159258,
+      "sha256": "5308118c963762788480c11feb04b0b9bac15106bf5725027a3ee4ca2e106c86",
+      "originalZipMember": "localization/th-menu.png"
+    },
+    "profile-localization/en-profiles.xml": {
+      "bytes": 36272,
+      "sha256": "9952e3c88a71508500bed7c1614da476ab022462e71b27a058a39f7a6c7ccbbc",
+      "originalZipMember": "profile-localization/en-profiles.xml"
+    },
+    "profile-localization/en-new-tab.xml": {
+      "bytes": 33501,
+      "sha256": "85a87bb662688f3a06a8222e8a73cdb40d0a578a8a4bb6c87b74c4045233080a",
+      "originalZipMember": "profile-localization/en-new-tab.xml"
+    },
+    "profile-localization/en-clear.xml": {
+      "bytes": 36272,
+      "sha256": "9952e3c88a71508500bed7c1614da476ab022462e71b27a058a39f7a6c7ccbbc",
+      "originalZipMember": "profile-localization/en-clear.xml"
+    },
+    "profile-localization/en-delete.xml": {
+      "bytes": 18866,
+      "sha256": "9cd224c72447590cb458ad24411842f2c746080434a4c0190918b4f46c50e492",
+      "originalZipMember": "profile-localization/en-delete.xml"
+    },
+    "profile-localization/th-profiles.xml": {
+      "bytes": 40922,
+      "sha256": "a3523f5fe099fb7bbd06f799d6ddf126401bc5f10eff5c1abd60acd4a4387859",
+      "originalZipMember": "profile-localization/th-profiles.xml"
+    },
+    "profile-localization/th-new-tab.xml": {
+      "bytes": 34723,
+      "sha256": "cf1395e13d5cc0703c0946847a505ff38bf15d206f57a2c1bb395af4f6d6e45b",
+      "originalZipMember": "profile-localization/th-new-tab.xml"
+    },
+    "profile-localization/th-clear.xml": {
+      "bytes": 40922,
+      "sha256": "a3523f5fe099fb7bbd06f799d6ddf126401bc5f10eff5c1abd60acd4a4387859",
+      "originalZipMember": "profile-localization/th-clear.xml"
+    },
+    "profile-localization/th-delete.xml": {
+      "bytes": 19171,
+      "sha256": "d4af231f2c6a219600d9087299541d1051be867f7046b22b45273c4046530fa2",
+      "originalZipMember": "profile-localization/th-delete.xml"
+    },
+    "localization/en-menu.xml": {
+      "bytes": 30283,
+      "sha256": "1991634a701d64bb32d10fedda1dea8b36b02eb046892a8e0c1f3587c20b44ff",
+      "originalZipMember": "localization/en-menu.xml"
+    },
+    "localization/th-menu.xml": {
+      "bytes": 30682,
+      "sha256": "6041a041b5904be7e42d8c739a1220d1677c3439858fd9f5d9c67f4823618392",
+      "originalZipMember": "localization/th-menu.xml"
+    },
+    "profile-localization/evidence.json": {
+      "bytes": 16944,
+      "sha256": "a5cf119fe2f3d81f17a30a2be17e06c755e42024ddb07df7ebcf2f2fac993938",
+      "originalZipMember": "profile-localization/evidence.json"
+    },
+    "localization/evidence.json": {
+      "bytes": 12091,
+      "sha256": "d423f41603127f59dd10bf47752c3f225642ac1faa18ff3234cd3cc8a6a1388c",
+      "originalZipMember": "localization/evidence.json"
+    },
+    "build-inputs.json": {
+      "bytes": 3224,
+      "sha256": "b1c088c2f155e7d83f61274d05daa901bc2d37d732b6444008db4e3db3e32a32",
+      "originalZipMember": "build-inputs.json"
+    },
+    "device-test-evidence.json": {
+      "bytes": 10915,
+      "sha256": "9d94fcdc06bf6998478872a8d71c2f26a0f16b8968fd384c11cf5c78be7e796e",
+      "originalZipMember": "device-test-evidence.json"
+    }
+  },
+  "clearControlXml": {
+    "en": [
+      {
+        "label": "Clear data",
+        "labelEnabled": "true",
+        "buttonEnabled": "false",
+        "buttonBounds": "[319,923][550,1049]"
+      },
+      {
+        "label": "Clear data",
+        "labelEnabled": "true",
+        "buttonEnabled": "false",
+        "buttonBounds": "[319,1523][550,1649]"
+      }
+    ],
+    "th": [
+      {
+        "label": "ล้างข้อมูล",
+        "labelEnabled": "true",
+        "buttonEnabled": "false",
+        "buttonBounds": "[323,667][537,793]"
+      },
+      {
+        "label": "ล้างข้อมูล",
+        "labelEnabled": "true",
+        "buttonEnabled": "false",
+        "buttonBounds": "[323,1267][537,1393]"
+      },
+      {
+        "label": "ล้างข้อมูล",
+        "labelEnabled": "true",
+        "buttonEnabled": "false",
+        "buttonBounds": "[354,1008][568,1134]"
+      }
+    ]
+  },
+  "findings": [
+    "All ten original screenshots were visually inspected at their captured portrait size. No overlapping controls, keyboard obstruction or clipped confirmation action was observed.",
+    "English and Thai profile cards show the owned target profile, Go to tab and Delete profile. Clear data is visibly grey; its clickable parent control is disabled in the original XML even though the child text node is enabled.",
+    "Both new-tab dialogs show an independent-profile explanation, Local and Auto Cloud choices, and readable Cancel/Open controls. No new tab was created by this visual review.",
+    "The API35 clear captures show the profile list with disabled clear controls, not a clear confirmation dialog. The raw capability record says DELETE_BROWSING_DATA unavailable and the disabled tap made no change.",
+    "Both delete confirmation dialogs name the owned target profile, scope deletion to its website data/tabs, explain deferred removal when WebView retains it, and expose unobscured Cancel/Continue controls.",
+    "Both menu captures show readable localized Games/Cloud Play/profiles/split view/performance/network/settings/local-test-lab entries and version0.2.1. The Cloud Host requirement text is visible alongside its disabled-looking switch.",
+    "Minor existing English pluralization remains: 1 open tabs. No functional defect is inferred from this copy issue."
+  ],
+  "limits": [
+    "The unsupported-clear explanatory sentence was observed by the raw test after scrolling; it is not visible in the supplied clear PNG crops. This review does not claim that offscreen text was visually inspected.",
+    "Thai profile/clear captures are scrolled; above-viewport introductory copy is not claimed visible in those two PNGs. Related copy is visible behind the Thai delete dialog and separately recorded by the test.",
+    "Original copy-error sidecars are preserved. This review uses existing complete PNG/XML members whose bytes independently match the original artifact ZIP.",
+    "Visual capture/source identity review only; no fresh emulator/browser test, destructive action, native clear/delete success, API37 claim, canonical whole-suite pass, or resolution of the separate retirement blocker."
+  ],
+  "sourceEdits": [],
+  "newTestRuns": []
+}

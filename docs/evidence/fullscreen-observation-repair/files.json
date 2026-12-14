@@ -1,0 +1,201 @@
+{
+  "schema": 1,
+  "recordedAtUTC": "2026-12-14T20:17:30.196267+00:00",
+  "failedCandidate": "e8f1865254747eedafc91aae21e75458a8c97391",
+  "authorCommit": "9023b8c5e03c0226b69aa240e103de9bcc78babb",
+  "scope": "Exact copied original receipts plus separately identified root review. Original GitHub ZIPs remain necessary for the gates.",
+  "files": [
+    {
+      "path": "author/compile.log",
+      "originalWorkspacePath": "evidence/fullscreen-observer/compile.log",
+      "bytes": 5238,
+      "sha256": "574bb043b1abe4a34a8c72d14dd04afea92fd03875aee78792461ecc50313d88"
+    },
+    {
+      "path": "author/compile-receipt.json",
+      "originalWorkspacePath": "evidence/fullscreen-observer/compile-receipt.json",
+      "bytes": 1512,
+      "sha256": "19772bed8f63f3a4e0a9fb2b4215fd27c9dd2bbdf84797f8c1586bc912ddbb00"
+    },
+    {
+      "path": "author/checkpoint.json",
+      "originalWorkspacePath": "evidence/fullscreen-observer/checkpoint.json",
+      "bytes": 1835,
+      "sha256": "7baf0cf5d51c99bd217bc4a17fd97c4b4ae8f10188e60b478361253715e91d36"
+    },
+    {
+      "path": "author/candidate.patch",
+      "originalWorkspacePath": "evidence/fullscreen-observer/candidate.patch",
+      "bytes": 10365,
+      "sha256": "64808b47fd256ad92cba9a1762bd934c38c1596abcaa4f6f23ad943327710038"
+    },
+    {
+      "path": "failure/canonical-failure.json",
+      "originalWorkspacePath": "android-evidence/ci-49374819338/canonical-failure.json",
+      "bytes": 3548,
+      "sha256": "108fae636036a43aaa71019cb84c7a66cdaa26b4a05b65d0e0549d5bccfda167"
+    },
+    {
+      "path": "failure/canonical-method-timings.json",
+      "originalWorkspacePath": "android-evidence/ci-49374819338/canonical-method-timings.json",
+      "bytes": 24852,
+      "sha256": "a490aa8ede9fcaa282a18916cd6c21dc5e045a6c0c7a75c19da5cc0578285985"
+    },
+    {
+      "path": "failure/canonical-vs-8620-timing.json",
+      "originalWorkspacePath": "android-evidence/ci-49374819338/canonical-vs-8620-timing.json",
+      "bytes": 19078,
+      "sha256": "52f6b19568dcebafb60c3feb4197400eeaace81b2f457af75cf4031498832181"
+    },
+    {
+      "path": "failure/independent-chronology.json",
+      "originalWorkspacePath": "android-evidence/ci-49374819338/canonical-fullscreen-independent-review.json",
+      "bytes": 15769,
+      "sha256": "947d1667420a397a635bd162eb1e2fd98b2d740acac81470b461b453df36bf7d"
+    },
+    {
+      "path": "failure/original-log-receipt.json",
+      "originalWorkspacePath": "android-evidence/ci-49374819338/canonical-original-log-receipt.json",
+      "bytes": 248,
+      "sha256": "ad8db8c96d705bf2c5f505f7f4e67492644892ba95e46e280996745a0bb3c1c9"
+    },
+    {
+      "path": "failure/root-job-api.json",
+      "originalWorkspacePath": "android-evidence/ci-49374819338/root-canonical-failure-api.json",
+      "bytes": 4885,
+      "sha256": "b1e8ae6fb10bcb6aef5828a8735368502d9e765037c1dda3ba5e14bb42694ce9"
+    },
+    {
+      "path": "review/independent-patch-review.json",
+      "originalWorkspacePath": "android-evidence/ci-49374819338/canonical-fullscreen-patch-independent-review.json",
+      "bytes": 4434,
+      "sha256": "69141e95725d724438fb99a3c606314ce44b9fabde4efdde9f5f84064feedaa4"
+    },
+    {
+      "path": "android-e8f/api35-verification.json",
+      "originalWorkspacePath": "android-evidence/ci-49374819338/api35-verification.json",
+      "bytes": 18734,
+      "sha256": "6df8696047483262c2420fa900f379819722ec23c672eee6561d083c912e8a3c"
+    },
+    {
+      "path": "android-e8f/root-api35-verification.json",
+      "originalWorkspacePath": "android-evidence/ci-49374819338/root-api35-verification.json",
+      "bytes": 20371,
+      "sha256": "d19bda78975738c02d6fbaaf4aed33b61c77f9749ce6fc3d3dd2a6731b8ec914"
+    },
+    {
+      "path": "android-e8f/api35-localization-visual-review.json",
+      "originalWorkspacePath": "android-evidence/ci-49374819338/api35-localization-visual-review.json",
+      "bytes": 2164,
+      "sha256": "f7b30d839970fbcf8060e4cb5a6b90521bdfac6c17200859ac6185e6f0b4bf27"
+    },
+    {
+      "path": "android-e8f/api35-profile-independent-visual-review.json",
+      "originalWorkspacePath": "android-evidence/ci-49374819338/api35-profile-localization-independent-visual-review.json",
+      "bytes": 6996,
+      "sha256": "7902395a0bfea24a36cdfa163ab21559391fdf2bbc2f3f02a1aa6a52ab92f5f8"
+    },
+    {
+      "path": "android-e8f/profile-independent-visual-review.json",
+      "originalWorkspacePath": "android-evidence/ci-49374819338/profile-localization-independent-visual-review.json",
+      "bytes": 7935,
+      "sha256": "8d65d23cad5e2103e424d7b0a2abfed19c13ee04b3223eb95d360f3bafe474b8"
+    },
+    {
+      "path": "android-e8f/controls-popup-visual-review.json",
+      "originalWorkspacePath": "android-evidence/ci-49374819338/controls-popup-visual-review.json",
+      "bytes": 8279,
+      "sha256": "8dffca2f4d1ded8f9c86edb5d5315a77180fef401d15f0e4955ae24b7f0bb9b4"
+    },
+    {
+      "path": "cloud-e8f/endurance-30-verification.json",
+      "originalWorkspacePath": "evidence/ci-49374819338/cloud-endurance-30/verification.json",
+      "bytes": 1636,
+      "sha256": "a9597cf42cdaae582fcb5d62e27e609492a83a16e8722ba76e14de2641bb00ec"
+    },
+    {
+      "path": "cloud-e8f/endurance-30-root-verification.json",
+      "originalWorkspacePath": "evidence/ci-49374819338/cloud-endurance-30/root-verification.json",
+      "bytes": 1636,
+      "sha256": "a9597cf42cdaae582fcb5d62e27e609492a83a16e8722ba76e14de2641bb00ec"
+    },
+    {
+      "path": "cloud-e8f/endurance-30-artifact-metadata.json",
+      "originalWorkspacePath": "evidence/ci-49374819338/cloud-endurance-30/artifact-metadata.json",
+      "bytes": 828,
+      "sha256": "3d8de949ea9eb68f4022a96bd35a33b3a9402eee56c35f4c45834f31e8ffc2a4"
+    },
+    {
+      "path": "cloud-e8f/group-completeness.json",
+      "originalWorkspacePath": "evidence/ci-49374819338/group-completeness.json",
+      "bytes": 2881,
+      "sha256": "cebe964eab1d847249b736f42f2448ffe7d3ee7f959c1052dbf90757fdb3f413"
+    },
+    {
+      "path": "historical-8620/endurance-60-verification.json",
+      "originalWorkspacePath": "evidence/ci-49366700829/cloud-endurance-60/verification.json",
+      "bytes": 1641,
+      "sha256": "e61ee9d3768683f9d4ee4061913d24fa1db403b2da35df3741a55c3b5e0b8688"
+    },
+    {
+      "path": "historical-8620/preview-validation.json",
+      "originalWorkspacePath": "evidence/ci-49366700829/preview-validation.json",
+      "bytes": 2001,
+      "sha256": "ba4871958abed7856bdf2444c51543ae81a8544c4b62576844211c43831f65fa"
+    },
+    {
+      "path": "release/readiness.json",
+      "originalWorkspacePath": "evidence/ci-49374819338/release-readiness.json",
+      "bytes": 6689,
+      "sha256": "8cf2e7f33012afcbf8b9a0b1a3d729898af7216717344540281fc9039e3b8bf9"
+    },
+    {
+      "path": "release/planner-boundaries.json",
+      "originalWorkspacePath": "evidence/ci-49374819338/planner-followup-boundaries.json",
+      "bytes": 1800,
+      "sha256": "669d6fa7bc1c4b77a880d642f9c9b674d29cff5518a165d73d3840ccd9cccda2"
+    },
+    {
+      "path": "remaining-work/android-recovery.json",
+      "originalWorkspacePath": "evidence/master-task-audit-e8f1865/root-android-recovery.json",
+      "bytes": 7468,
+      "sha256": "2d4a4cace9a17a4edc8cac1d1ebc4ff5f1f37170fceb645f261bfb9a9d4e71ab"
+    },
+    {
+      "path": "remaining-work/streaming-host-review.md",
+      "originalWorkspacePath": "evidence/gap-audit-e8f1865/review.md",
+      "bytes": 10639,
+      "sha256": "88d3459aeed0beffd9eab49e2f4df8d5f7d9df5c81a2a012fad8bfbbdcfab1d0"
+    },
+    {
+      "path": "remaining-work/streaming-host-review.json",
+      "originalWorkspacePath": "evidence/gap-audit-e8f1865/review.json",
+      "bytes": 4976,
+      "sha256": "fc0d79cb3b593720b355dc6a9b3be83cf1586c693cf483c44a5718b5ed98d9e4"
+    },
+    {
+      "path": "remaining-work/dashboard-wording-review.json",
+      "originalWorkspacePath": "evidence/host-dashboard-wording/final-review.json",
+      "bytes": 2241,
+      "sha256": "c7af57fdc24872f0d2f0979212720bc948d0b76561b300db65343c4ca50dc075"
+    },
+    {
+      "path": "remaining-work/dashboard-wording-remote.json",
+      "originalWorkspacePath": "evidence/host-dashboard-wording/remote-checkpoint.json",
+      "bytes": 1258,
+      "sha256": "9575f6c44557e71be6a73789b2263ab18c03b30a700030607fcb649f1ae4ae3a"
+    },
+    {
+      "path": "workspace/space-recovery.json",
+      "originalWorkspacePath": "android-evidence/space-recovery-20261214-2000.json",
+      "bytes": 22234,
+      "sha256": "a5df3cadcbb2a8940f55b640d92ef51eec7642fdf3e8b3efc9a19d12d826ed2d"
+    },
+    {
+      "path": "review/root-review.json",
+      "originalWorkspacePath": "root-authored review in integration checkpoint",
+      "bytes": 1578,
+      "sha256": "2c7f3e33e53ba28cb278625b0a11f63043dd9bc6832fc763097cf89f00b34921"
+    }
+  ]
+}

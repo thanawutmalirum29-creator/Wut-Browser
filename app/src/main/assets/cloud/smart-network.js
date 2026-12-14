@@ -8,7 +8,30 @@
     { height: 360, jpeg: 67, period: 1000 },
     { height: 720, jpeg: 82, period: 1000 }
   ]
+  // Targets are per tab. Leave room for headers, control and health traffic.
+  // Actual on-wire bandwidth also depends on the proxy and retransmissions.
+  const budgets = new Map([
+    ['kb64', { kbps: 64, height: 144, jpeg: 36, period: 1800 }],
+    ['kb128', { kbps: 128, height: 240, jpeg: 44, period: 1300 }],
+    ['kb512', { kbps: 512, height: 360, jpeg: 62, period: 1000 }],
+  ])
   class Network {
+    nextCapture = 0
+    budgetMode = ''
+
+    // Charge the actual encoded JSON body, including base64 expansion, even
+    // if a later input invalidates the response before the decoder sees it.
+    charge(mode, startedAt, bytes) {
+      const target = budgets.get(mode)
+      if (!target) return
+      this.budgetMode = mode
+      this.nextCapture = startedAt + Math.ceil((bytes + 512) * 8 / (.75 * target.kbps))
+    }
+
+    wait(now, mode) {
+      return this.budgetMode === mode ? Math.max(0, this.nextCapture - now) : 0
+    }
+
     level = 2
     slow = 0
     fast = 0
@@ -67,6 +90,12 @@
     }
 
     plan(now, { mode, height, jpeg }, host) {
+      const limited = budgets.get(mode)
+      if (limited) {
+        const idle = now >= this.activeUntil && this.still >= 3
+        return { ...limited, height: Math.min(height, limited.height),
+          period: idle ? 4000 : limited.period }
+      }
       const manual = ({ saver: 0, balanced: 2, high: 3, custom: 2 })[mode]
       const quiet = manual == null && this.quiet
       const tier = levels[manual ?? (quiet ? Math.min(1, this.level) : this.level)]

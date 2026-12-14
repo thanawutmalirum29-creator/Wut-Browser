@@ -1,0 +1,190 @@
+{
+  "candidateBase": "e333dee9e31bae53b759cc7b9fc6eecc1b8dbf86",
+  "baselineSource": "fb8f8933b8445ac08cd86afd3d55b5c1fe8c37fd",
+  "image": "wut-direct-runtime:80297ec79df3",
+  "imageExecution": false,
+  "networkUsed": false,
+  "scope": "Exact pinned-source host-files layout plus actual read-only overlay table; existing dependency versions match the pinned release. Node imports only, no Host startup or Chromium.",
+  "sourceSha256": {
+    "cloud/compose.prebuilt.yaml": "bfcc7ae759b7f80ef1877ff2aa1477d89a5138b15c19f613363ee3b4f2a5c139",
+    "scripts/test_direct_install.py": "90f0561f31591110d286e6d74cf6b7cf944358625b0e58e877c93145a3ec5d15",
+    "desktop/host/browser.mjs": "0ceaed79e88ee6e151eb36154d6918b4c5d82976cac87d54261538156fb4605e",
+    "desktop/host/capture-lifetime.mjs": "d31bc457b94f6390ef155346ffb888771904fd7faaceaad5011773e7e20a97a3"
+  },
+  "harnessSha256": "d976d0b115fe7ccd66c6ce475c11fca54d1abb21aedf253841613ac19e322ca6",
+  "pinnedDependencyRecordsMatch": true,
+  "baselineFiles": {
+    "host/browser.mjs": {
+      "source": "desktop/host/browser.mjs",
+      "sha256": "f8af06903ce71a2454e5b2d50665cef39c3b195f54664ec30b6dce2245916054"
+    },
+    "host/egress.mjs": {
+      "source": "desktop/host/egress.mjs",
+      "sha256": "ca13a1aa21dcabdcbbce9ddb0b404725d8b6ef5bbf8a0c26b6a1189b8a0679ed"
+    },
+    "host/index.mjs": {
+      "source": "desktop/host/index.mjs",
+      "sha256": "3236100529d6342b11e51c3cd114296c8ca44548653398fa74c11aca731338b2"
+    },
+    "host/peer.mjs": {
+      "source": "desktop/host/peer.mjs",
+      "sha256": "a06b543be224acb825c7a6efe3add3ebea29cf36c013ca4a6ebbd3fcf2c8efae"
+    },
+    "host/sender.mjs": {
+      "source": "desktop/host/sender.mjs",
+      "sha256": "0ed357f46dec3c2c5eea0b99b7d381014082cf97490a94370108f25dcf14a7df"
+    },
+    "host/sessions.mjs": {
+      "source": "desktop/host/sessions.mjs",
+      "sha256": "9b8af42e699034e41d7f56ea978000ab5adfbe48be1e892b93a1b8ef945e7c35"
+    },
+    "host/state.mjs": {
+      "source": "desktop/host/state.mjs",
+      "sha256": "e8d83bc6fe119a76c2b792b6d298cea5b7ccd787af9ee1b96ac047cc87e42b80"
+    },
+    "public/direct-cli.mjs": {
+      "source": "cloud/public/direct-cli.mjs",
+      "sha256": "c455f220cd5441a05d6f3ff6cee6b74f8234217bdbe3c2f06282584061ca753c"
+    },
+    "public/direct.mjs": {
+      "source": "cloud/public/direct.mjs",
+      "sha256": "f6bec8552e6efc2cfe163b1531e28c68975e7b29000bd19d77f8923b0e06eefa"
+    },
+    "public/protocol.mjs": {
+      "source": "cloud/public/protocol.mjs",
+      "sha256": "279bd714b0dfeece32018a6cea65e02adaea760ea52ed9d7bbfef2c7be3a96e6"
+    },
+    "public/registry.mjs": {
+      "source": "cloud/public/registry.mjs",
+      "sha256": "852f27bb894972929c7e6a757e3a788224dd3bcacf4ea566f4cc5166c2c0f677"
+    },
+    "public/relay.mjs": {
+      "source": "cloud/public/relay.mjs",
+      "sha256": "93aca39d7d23c30fa22323567f4f4f3de15e2971f5e5aded6dfee91ffc5e059c"
+    },
+    "public/server.mjs": {
+      "source": "cloud/public/server.mjs",
+      "sha256": "31a34f44284e8719e05daaee184ee5d7bd01816d1d9f29e9a6285435878b15fa"
+    },
+    "host/vendor/control.mjs": {
+      "source": "cloud/control.mjs",
+      "sha256": "c7e0be13e52b29e54c09db54ab3066e3cfc7eae5189d8493f249e83ad5502e30"
+    },
+    "host/vendor/runtime.mjs": {
+      "source": "cloud/runtime.mjs",
+      "sha256": "b43d1f56c47c032082e02b5c0c408ffaf4d99f985f793228d054a861ed6458c7"
+    },
+    "host/vendor/protocol.mjs": {
+      "source": "cloud/public/protocol.mjs",
+      "sha256": "279bd714b0dfeece32018a6cea65e02adaea760ea52ed9d7bbfef2c7be3a96e6"
+    },
+    "package.json": {
+      "source": "desktop/package.json",
+      "sha256": "fbd6a444f73982d7cd621e52903c6da4ecbb9f0953d0083a3bb7bfbedb75fb4c"
+    },
+    "public/package.json": {
+      "source": "cloud/public/package.json",
+      "sha256": "2fbd690e9e7ade52ea1b3b99e038fbe4b8fb487f295376c1cbf11f533554426d"
+    }
+  },
+  "mounts": [
+    {
+      "source": "./deploy/container.cjs",
+      "target": "deploy/container.cjs",
+      "mode": "ro",
+      "sha256": "8cca002eba7d0b64704d9e1cda20d73d18c26bf0b3683039658de291207b9273"
+    },
+    {
+      "source": "./public/package.json",
+      "target": "public/package.json",
+      "mode": "ro",
+      "sha256": "c56780e9b48bb755ff6982dbb2772d3316db8afb4c09248cfc64e9c9529f0586"
+    },
+    {
+      "source": "../desktop/host/peer.mjs",
+      "target": "host/peer.mjs",
+      "mode": "ro",
+      "sha256": "21f2bab00dc533ad23d9719b7d7180bfee45f79e5ed04a2cb6ab9af44107871a"
+    },
+    {
+      "source": "./public/direct-cli.mjs",
+      "target": "public/direct-cli.mjs",
+      "mode": "ro",
+      "sha256": "44ec7e84dd6d548c8639de90d9275cefbbb27c166d1193f809d148e541fd8d2b"
+    },
+    {
+      "source": "./public/direct.mjs",
+      "target": "public/direct.mjs",
+      "mode": "ro",
+      "sha256": "c094beecd33ca488b5b8204c2feea39f81bb533276b4e022e3781a64cb0db413"
+    },
+    {
+      "source": "./public/protocol.mjs",
+      "target": "public/protocol.mjs",
+      "mode": "ro",
+      "sha256": "bdc6a6f3a420bae868a8d7e1b171ca38f8c05a4d61376d1abb5657f6bf042a4e"
+    },
+    {
+      "source": "./public/server.mjs",
+      "target": "public/server.mjs",
+      "mode": "ro",
+      "sha256": "b112de3dbee0d99e77173992b561844531c0ec7159bf0555b70f56a90792a07c"
+    },
+    {
+      "source": "../desktop/host/sender.mjs",
+      "target": "host/sender.mjs",
+      "mode": "ro",
+      "sha256": "7e485d97a74227e207efad7ec7efca858b3ef4a8f13bff111fb239288efbfb79"
+    },
+    {
+      "source": "./control.mjs",
+      "target": "host/vendor/control.mjs",
+      "mode": "ro",
+      "sha256": "e664b543b449a0da361f82f9c45e8e528f532f5ade52c6f62b1e3808e4aaacc7"
+    },
+    {
+      "source": "./runtime.mjs",
+      "target": "host/vendor/runtime.mjs",
+      "mode": "ro",
+      "sha256": "0aa494d46708c21cbca63ba2da7fbca185f493791579da3b9e82473593894e76"
+    },
+    {
+      "source": "./public/protocol.mjs",
+      "target": "host/vendor/protocol.mjs",
+      "mode": "ro",
+      "sha256": "bdc6a6f3a420bae868a8d7e1b171ca38f8c05a4d61376d1abb5657f6bf042a4e"
+    },
+    {
+      "source": "../desktop/host/browser.mjs",
+      "target": "host/browser.mjs",
+      "mode": "ro",
+      "sha256": "0ceaed79e88ee6e151eb36154d6918b4c5d82976cac87d54261538156fb4605e"
+    },
+    {
+      "source": "../desktop/host/capture-lifetime.mjs",
+      "target": "host/capture-lifetime.mjs",
+      "mode": "ro",
+      "sha256": "d31bc457b94f6390ef155346ffb888771904fd7faaceaad5011773e7e20a97a3"
+    },
+    {
+      "source": "../desktop/host/index.mjs",
+      "target": "host/index.mjs",
+      "mode": "ro",
+      "sha256": "429dc9017d56c6fd9bc2f5bb4736a7d4321708d3e269c9397936b88edda26977"
+    },
+    {
+      "source": "../desktop/host/sessions.mjs",
+      "target": "host/sessions.mjs",
+      "mode": "ro",
+      "sha256": "944bd5fc7cfda8326adc2582e230c8b164b3a9fbb4e40e52801308dd1c861133"
+    }
+  ],
+  "linkExitCode": 0,
+  "linkStdoutSha256": "b1424df8aea70254714acf4ddad39c9c0533e4a1cd628b01717f1f3059a69d6a",
+  "linkStderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "missingCaptureModule": false,
+  "linked": true,
+  "unitExitCode": 0,
+  "unitLogSha256": "9325067e08a94f6344dc77a716062a88c9d167502513450f960c9d6765c798f5",
+  "sourceUnchangedDuringRun": true
+}

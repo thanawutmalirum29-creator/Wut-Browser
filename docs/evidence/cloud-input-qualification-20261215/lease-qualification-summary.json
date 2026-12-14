@@ -1,0 +1,47 @@
+{
+  "reviewedSource": "1c39aed",
+  "adoptedFrom": "ee8f3bf478a4bdacaa03c712b3285869ef8b12bd",
+  "scope": "Source review and actual-function tests; real native scenarios blocked at browser launch",
+  "runtime": "v24.24.0",
+  "browserVersion": "Chromium 156.0.8078.149",
+  "browserOrigin": {
+    "artifactId": 16817803270,
+    "runId": 49409267785,
+    "outerBytes": 377795442,
+    "outerSha256": "4e504c3d46c4206213aa115e0f3ab6cd4d88d60c5966a12a926154d7878f56d9",
+    "image": "sha256:dd225a0208c05b6973d44ed6f37d5a52e3b8cc806e89e6dfa9032a43a7d01f33"
+  },
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "originalCiBrowser": "158.0.8127.88",
+  "productFiles": {
+    "app/src/main/assets/cloud/player.js": "758d3228bb93f4f995271bd09010e1ec34460c19ea34dac7d0500ba308c54bb1",
+    "cloud/test/input-lease-phase.test.mjs": "c5ea72156b56fb521966c0a68ae78106a5e95d04c363427164c87ac9bf9338e5",
+    "cloud/test/input-lease-native.test.mjs": "27f1bd4beabe8bcdf638dc488b2dc107fc764306ea1f79a796844688d18c38e5",
+    "cloud/test/input-lease.test.mjs": "57ab485cb4d1d74996e7fb4d5b50974679fdfb23dec1a8d70f3954ad06ff5aaa",
+    "cloud/test/multiscreen.mjs": "567fc1852f95c728c3c0858276e6bcf0a0c5cda8974502950f77d9bb857b660b"
+  },
+  "results": {
+    "oldRuntimeRegression": {
+      "tests": 1,
+      "passed": 0,
+      "failed": 1
+    },
+    "repairedUnitAndPhase": {
+      "tests": 11,
+      "passed": 11,
+      "failed": 0
+    },
+    "sandboxedNativeLaunch": {
+      "attempted": 2,
+      "passed": 0,
+      "failed": 2,
+      "nativeScenariosExecuted": 0,
+      "reason": "Browser process singleton UNIX socket returned EPERM before a page existed; sandbox was not disabled."
+    },
+    "localEightStream": {
+      "executed": false,
+      "reason": "Same denied browser launch prerequisite; a redundant launch was not attempted."
+    }
+  },
+  "boundary": "No merge, release, gate reduction or native success claim. A required fresh CI run must verify the repaired full sequence and independent 30/60-minute Preview gates."
+}

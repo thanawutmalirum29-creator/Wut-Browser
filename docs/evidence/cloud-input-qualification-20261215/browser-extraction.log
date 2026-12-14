@@ -1,0 +1,8 @@
+SHA256SUMS: 09ce145dae9a16ca43dece06b2efec6c680fe5ce368aff82c462cecc379840d9  wut-cloud-host-0.2.1.docker.tar.gz
+image.txt: sha256:dd225a0208c05b6973d44ed6f37d5a52e3b8cc806e89e6dfa9032a43a7d01f33
+source.txt: 9c4943138fe23ad44732e45f5b5da7c77f3c5cf7
+8b097947776609e5db86ff4c050826031d964758
+v24.24.0
+container.log: {"scope":"isolated Docker, one local document, no network","cores":1,"totalMiB":1024,"freeMiB":760,"swapMiB":0,"cpuPercent":42,"ackMs":14,"imageBytes":3685}
+Wut container smoke passed sha256:dd225a0208c05b6973d44ed6f37d5a52e3b8cc806e89e6dfa9032a43a7d01f33
+{"files": 19, "bytes": 364400801}

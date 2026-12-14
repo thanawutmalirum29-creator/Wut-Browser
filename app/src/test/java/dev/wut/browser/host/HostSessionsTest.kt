@@ -25,18 +25,24 @@ class HostSessionsTest {
         override val title = "Test"
         var edits = 0
         var snapshots = 0
+        var viewport = HostViewport.display
+        var rate = 0
         var closed = false
         val allowCapture = CompletableDeferred<Unit>()
         override fun navigate(url: String) { this.url = url }
         override fun history(op: String) { error("unexpected") }
-        override fun resize(height: Int) { this.height = height }
+        override fun resize(height: Int, viewport: HostViewport?) {
+            this.height = height
+            if (viewport != null) this.viewport = viewport
+        }
         override fun close() { closed = true }
         override suspend fun input(command: JSONObject): JSONObject {
             check(!closed)
             edits++
             return JSONObject().put("ok", true)
         }
-        override suspend fun snapshot(known: String, limit: Int, jpeg: Int): JSONObject {
+        override suspend fun snapshot(known: String, limit: Int?, jpeg: Int, fps: Int): JSONObject {
+            rate = fps
             snapshots++
             allowCapture.await()
             return JSONObject().put("hash", "new")
@@ -95,6 +101,27 @@ class HostSessionsTest {
         assertEquals(0, sessions.count)
     }
 
+    @Test fun portraitAndSplitUseTheSamePageAndFrameRateStaysIndependent() = runBlocking {
+        fun view(w: Int, h: Int) = JSONObject().put("width", w).put("height", h)
+        for (bad in listOf(view(0, 500), view(64, 1500), view(2000, 2000))) {
+            assertTrue(runCatching { sessions.execute(task("open").put("view", bad)) }.isFailure)
+        }
+        assertTrue(pages.isEmpty())
+        val opened = sessions.execute(task("open").put("view", view(540, 1080)))
+        assertTrue(opened.getBoolean("autoFit") && opened.getBoolean("touchScroll"))
+        val page = pages.single()
+        assertEquals(HostViewport(360, 720), page.viewport)
+        page.allowCapture.complete(Unit)
+        val capture = JSONObject().put("height", 240).put("fps", 5).put("jpeg", 65)
+        sessions.execute(task("frame").put("capture", capture))
+        assertEquals(5, page.rate)
+        assertEquals(HostViewport(120, 240), page.viewport.image(240))
+        assertTrue(runCatching { sessions.execute(task("frame").put("capture", capture.put("fps", 99))) }.isFailure)
+        sessions.execute(task("quality").put("view", view(880, 500)))
+        assertEquals(HostViewport(880, 500), page.viewport)
+        assertSame(page, pages.single())
+    }
+
     @Test fun rejectsNonHttpsLocalDestinationsAndMixedDnsAnswers() {
         listOf("file:///a", "content://provider/a", "javascript:1", "https://127.0.0.1/",
             "http://example.com", "https://a.local/", "https://a.localhost/", "https://example.com:444/",
@@ -122,5 +149,113 @@ class HostSessionsTest {
         assertThrows(IllegalArgumentException::class.java) {
             HostEgress.resolve("game.example:80", { error("should not resolve") }, { false })
         }
+    }
+
+    @Test fun authorizedRestoreIsLazyScopedAndNeverReplaysAControl() = runBlocking {
+        val owner = "5".repeat(64)
+        val id = java.util.UUID.randomUUID().toString()
+        val view = JSONObject().put("width",360).put("height",720)
+        sessions.execute(task("open").put("id",id).put("view",view),owner)
+        var durable = ""
+        sessions.persist = {
+            assertEquals(0,pages.single().edits)
+            durable = sessions.snapshot().toString()
+        }
+        sessions.execute(control(1,"private keyboard input").put("id",id),owner)
+        assertEquals(1,pages.single().edits)
+        assertFalse(durable.contains("private keyboard input"))
+        val partition = pages.single().profile
+        sessions.releaseForRestart()
+        val next = HostSessions({ now }) { profile,h,url ->
+            Page(profile,h,url).also(pages::add)
+        }
+        assertEquals(setOf(partition),next.restore(JSONArray(durable),setOf(owner)))
+        assertEquals(0,next.count)
+        assertEquals(1,next.resting)
+        assertTrue(runCatching { next.execute(task("frame").put("id",id),second) }.isFailure)
+        assertTrue(runCatching { next.execute(control(1).put("id",id),owner) }.isFailure)
+        assertEquals(1,pages.size)
+        val state = next.execute(task("frame").put("id",id).put("metadataOnly",true),owner)
+        assertEquals(1L,state.getLong("seq"))
+        assertEquals(partition,pages.last().profile)
+        assertEquals(HostViewport(360,720),pages.last().viewport)
+        assertTrue(runCatching { next.execute(control(1),owner) }.isFailure)
+        assertEquals(0,pages.last().edits)
+        next.execute(control(2),owner)
+        assertEquals(1,pages.last().edits)
+        next.disconnect(owner)
+        assertEquals(0,next.snapshot().length())
+        assertTrue(pages.last().closed)
+        val revoked = HostSessions({now}) { _,_,_->error("no access") }
+        assertTrue(revoked.restore(JSONArray(durable),emptySet()).isEmpty())
+    }
+
+    @Test fun abandonedProfileCannotBeAttachedTwiceOrAsOwnerData() = runBlocking {
+        val owner = "6".repeat(64)
+        sessions.execute(task("open").put("id",java.util.UUID.randomUUID().toString()),owner)
+        val rows = sessions.snapshot()
+        val copy = JSONObject(rows.getJSONObject(0).toString()).put("session",second)
+        val fresh = HostSessions({now}) { _,_,_->error("no startup load") }
+        assertThrows(IllegalArgumentException::class.java) { fresh.restore(rows.put(copy),setOf(owner)) }
+        assertEquals(0,fresh.resting)
+        assertThrows(IllegalArgumentException::class.java) {
+            fresh.restore(JSONArray().put(copy.put("profile","Default")),setOf(owner))
+        }
+        assertEquals(0,fresh.resting)
+    }
+
+    @Test fun closingADormantTabRejectsDelayedReopenAndPreservesItsSibling() = runBlocking {
+        val owner = "5".repeat(64)
+        val otherOwner = "6".repeat(64)
+        val id = java.util.UUID.randomUUID().toString()
+        val otherId = java.util.UUID.randomUUID().toString()
+        sessions.execute(task("open").put("id", id), owner)
+        sessions.execute(task("open", second).put("id", otherId), otherOwner)
+        val saved = sessions.snapshot()
+        val siblingProfile = pages.last().profile
+        sessions.releaseForRestart()
+        val restored = HostSessions({ now }) { profile, h, url ->
+            Page(profile, h, url).also(pages::add)
+        }
+        restored.restore(saved, setOf(owner, otherOwner))
+        assertEquals(2, restored.resting)
+        assertTrue(runCatching { restored.execute(task("close").put("id", id), otherOwner) }.isFailure)
+        assertEquals(2, restored.resting)
+        var durable = JSONArray()
+        restored.persist = {
+            durable = restored.snapshot()
+            // Closing a saved tab must not recreate its WebView, including
+            // while the encrypted checkpoint is still being written.
+            assertEquals(2, pages.size)
+            val replay = runCatching { restored.execute(task("open").put("id", id), owner) }
+            assertEquals("gone", (replay.exceptionOrNull() as? HostRejection)?.code)
+        }
+        restored.execute(task("close").put("id", id), owner)
+        assertEquals(1, restored.resting)
+        assertEquals(second, durable.getJSONObject(0).getString("session"))
+        for (op in listOf("open", "frame")) {
+            val replay = runCatching { restored.execute(task(op).put("id", id), owner) }
+            assertEquals("gone", (replay.exceptionOrNull() as? HostRejection)?.code)
+        }
+        assertEquals(2, pages.size)
+        restored.persist = {}
+        restored.execute(task("frame", second).put("id", otherId).put("metadataOnly", true), otherOwner)
+        assertEquals(siblingProfile, pages.last().profile)
+        restored.execute(control(1).put("session", second).put("id", otherId), otherOwner)
+        assertEquals(1, pages.last().edits)
+        assertFalse(pages.last().closed)
+    }
+
+    @Test fun ownerPauseAndClosingOneDisplayDoNotAffectOtherPages() = runBlocking {
+        sessions.execute(task("open"))
+        sessions.execute(task("open",second))
+        sessions.manage("pauseTab",first)
+        val result = sessions.execute(task("frame"))
+        assertFalse(result.has("data"))
+        assertEquals(0,pages.first().snapshots)
+        sessions.manage("stopTab",first)
+        assertTrue(pages.first().closed)
+        assertFalse(pages.last().closed)
+        assertEquals(1,sessions.count)
     }
 }

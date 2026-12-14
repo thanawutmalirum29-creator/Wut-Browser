@@ -1,0 +1,34 @@
+{
+  "status": "passed",
+  "seconds": 107.78607034683228,
+  "command": [
+    "bash",
+    "gradlew",
+    "--offline",
+    "--no-daemon",
+    "--console=plain",
+    "--max-workers=2",
+    ":app:assembleDebug",
+    ":app:assembleDebugAndroidTest",
+    ":app:lintDebug"
+  ],
+  "sources": {
+    "app/src/main/assets/cloud/unified.js": "39488118b298c79ada1815860c33abef03980efc79bbe8f96a338f08b8f3232c",
+    "app/src/main/assets/cloud/unified.html": "24654be0964ed182b22516e885ff3b7b337b1ddbe46cd11b5cbe15707f37bcd8",
+    "app/src/main/assets/cloud/stream-controls.js": "3090dc90af759751c2bcaa7c90ab117da50d50da6ff64849ca8ebf541ca2f22c",
+    "cloud/test/receiver-capabilities.test.mjs": "54b78c9df050189fb301797e66a8de142b9ebec66f335181f3809bb9aafa034c",
+    "cloud/package-lock.json": "dae47ad28f26b6c9fe2426ff2ab79c2089bfe11df0cc424eabd9383d056ca60a"
+  },
+  "sourceUnchanged": true,
+  "apks": {
+    "app/build/outputs/apk/debug/app-debug.apk": {
+      "bytes": 21229526,
+      "sha256": "abc6cec4a9b86e72e332ed59f57f6bb58581bcf930955eb734fbfe062428a588"
+    },
+    "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk": {
+      "bytes": 857659,
+      "sha256": "cdf700e42adae43a256f6bdaa12248df0fe8bb5b2761321c50b29b6cf5f3b55d"
+    }
+  },
+  "scope": "Debug app/instrumentation APK compilation, ZIP CRC, exact bundled receiver bytes and lint; not signed release or device qualification"
+}

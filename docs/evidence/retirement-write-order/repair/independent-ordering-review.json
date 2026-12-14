@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "status": "approved-source-jvm-and-compile",
+  "reviewedAt": "2026-12-14T21:47:17.137520+00:00",
+  "worktree": "/workspace/scratch/7b31a3e72acd/Wut-Browser-retirement-write-order",
+  "base": "bc3960a2084a55c8ece19bce98538d1b87dd790c",
+  "sourceHashes": {
+    "app/src/androidTest/java/dev/wut/browser/SessionStoreDeviceTest.kt": "9dc00a1c9ec487458bfd8bbc3797e08dfc223312fa6349de993cdbebb10dbc92",
+    "app/src/main/java/dev/wut/browser/data/SessionStore.kt": "a429b11f60589bdc2f5b571e780b2ae52d03fd74e0dcb9b1b5716e3638b28b60",
+    "core/src/main/kotlin/dev/wut/browser/core/ProfileRetirements.kt": "6dba146c620ce0eedaa4eefc1253544450cc6294f2e39da754d8adb5921faec1",
+    "core/src/test/kotlin/dev/wut/browser/core/ProfileRetirementsTest.kt": "2cb99a9f342174a4d70b30dc18e87612717ca7a326834942de9266d811a67ee4"
+  },
+  "candidatePatchSha256": "e3a71e6d5d39d5f47e1352b6b6e0cf68000a741f4c3ee975e3285d2a22aa06f7",
+  "independentExecution": {
+    "path": "/workspace/scratch/7b31a3e72acd/evidence/retirement-write-order/independent-core/execution.json",
+    "sha256": "164ceec5be6dd4fdb3d75b34827b4f232ddb0dd3481792931b41ce857bd3cbbf",
+    "counts": {
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "authorOriginalEvidence": {
+    "path": "/workspace/scratch/7b31a3e72acd/evidence/retirement-write-order/jvm-compile-receipt.json",
+    "sha256": "7844838fabba24292173627db47487107fc9ad8e7dca4840598e94c3c01ea389",
+    "independentlyRecomputedJvmTotals": {
+      "core": {
+        "tests": 66,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "app": {
+        "tests": 53,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "archivedXmlCount": 17,
+    "compiledInstrumentationClassesVerified": 6
+  },
+  "beforeProof": {
+    "path": "/workspace/scratch/7b31a3e72acd/evidence/api35-ledger-interleaving/execution.json",
+    "sha256": "634e5ffb5b081fa92b68bb4e71fec8a4b73fdece60fab1a401859207ece198ca",
+    "scope": "Compile all ten exact original pure core files, then execute actual ledger order. This is a permitted scheduling reproduction, not an original CI exception trace, Android keystore, UI or complete storage-worker reproduction.",
+    "result": {
+      "status": "reproduced",
+      "sequentialCheckpointsAccepted": true,
+      "olderAcceptedCheckpointRejectedAfterNewerCapture": true,
+      "exceptionClass": "java.lang.IllegalArgumentException",
+      "exceptionMessage": "Retired profile still has active references",
+      "newerCheckpointStillAccepted": true,
+      "actualSessionStoreOrKeystoreExecuted": false
+    }
+  },
+  "review": [
+    "A new proposal is checked against accepted retirement IDs, so an older caller still cannot resurrect an already accepted deletion.",
+    "An already owned ordered write is checked against committed predecessors rather than later accepted requests; the A then B sequence can preserve both valid checkpoints.",
+    "Atomic write completion precedes written(). A failed write does not advance committed authority, and accepted retirement IDs remain available for a valid retry.",
+    "Cold proposals authenticate existing disk retirement authority before reserving any IDs. coldAdmissions keeps later arrivals in the serialized read queue until all cold predecessors finish, including their persistence.",
+    "Warm coalescing and existing flush/read epoch barriers remain. Queue locks are released before actions execute; the reviewed admission/queue lock order has no inverse held-lock path.",
+    "Both the ordinary save and compatibility deletion writer call written only after writeEncrypted succeeds. Read authentication still fails closed and preserves existing ciphertext.",
+    "The actual encoder-latch instrumentation fixture retains the original five-second bounds and tests A\u2192flush/read\u2192B durability and unrelated metadata. The cold conflict fixture proves a rejected proposal cannot reserve an unrelated retirement ID.",
+    "Genuine storageError remains recorded; the repair prevents the false ordering error rather than hiding existing diagnostics or broadening UI selectors."
+  ],
+  "limitations": [
+    "Actual Android device methods executed by this review: 0. Compilation and pure JVM execution do not qualify keystore/provider/UI behavior.",
+    "The next required original API35/canonical CI results must verify the new storage fixture and existing UI behavior with unchanged device/selector deadlines.",
+    "The source defect is reproduced; its role in the original swallowed generic storage exception and observed PNG/XML discrepancy remains unproven."
+  ]
+}

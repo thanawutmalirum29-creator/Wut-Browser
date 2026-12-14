@@ -10,8 +10,24 @@ import { join } from 'node:path'
 import { WebSocket } from 'ws'
 import { state } from '../../../desktop/supervisor/state.cjs'
 import { digest } from '../protocol.mjs'
-import { terminalInvitation } from '../direct-cli.mjs'
+import { operatorMessage, terminalInvitation } from '../direct-cli.mjs'
 import { directServer, endpoint, pairing } from '../direct.mjs'
+import { rateLimit } from '../server.mjs'
+
+test('eight Direct renewals plus discovery stay bounded without exhausting WSS', () => {
+  let clock = 0
+  const rate = rateLimit(() => clock, { agentPerSecond: 1 })
+  const gateway = rateLimit(() => clock)
+  for (let n = 0; n < 16; n++) assert(gateway.allow('client', 'agent'))
+  clock += 1000
+  assert(!gateway.allow('client', 'agent'))
+  for (let tick = 0; tick < 180; tick++) {
+    clock += 20000
+    for (let tab = 0; tab < 10; tab++) assert(rate.allow('client', 'agent'))
+  }
+  for (let n = 0; n < 6; n++) assert(rate.allow('client', 'agent'))
+  assert(!rate.allow('client', 'agent'))
+})
 
 const origin = 'https://wut.example.test'
 const id = digest('test-machine')
@@ -69,6 +85,24 @@ test('direct codes expire, rotate, bind the machine and survive restart only whi
   assert(!pairs.authorized(other.grant))
   store.set(true)
   assert(!pairing({ ...opts, revision: store.intent() }).authorized(other.grant))
+})
+
+test('a lost pair response is recoverable only with the device seed, without replay', t => {
+  const { pairs, opts, invite } = setup(t)
+  const { token } = invite()
+  const seed = digest(randomUUID())
+  const derive = secret => digest(['wut-direct-v1', 'grant', origin, id, token, secret].join('|'))
+  assert(!pairs.redeem(token, 'bad'))
+  assert(pairs.redeem(token, seed))
+  const restarted = pairing(opts)
+  assert(!restarted.redeem(token, seed))
+  assert(!restarted.redeem(token))
+  assert(!restarted.authorized(token))
+  assert(!restarted.authorized(derive(digest(randomUUID()))))
+  assert(restarted.authorized(derive(seed)))
+  assert.equal(restarted.devices().length, 1)
+  restarted.revoke()
+  assert(!restarted.authorized(derive(seed)))
 })
 
 test('only canonical public IPv4 and HTTPS names are accepted', () => {
@@ -181,4 +215,16 @@ test('direct TLS and WSS challenge gates discovery and isolates tab commands', a
   pairs.revoke()
   assert.equal((await session(a, tab)).status, 403)
   assert.equal((await session(b, tab)).status, 403)
+})
+
+test('operator diagnostics use fixed text and compact terminal QR stays private', t => {
+  const { pairs } = setup(t)
+  const code = pairs.issue()
+  const qr = terminalInvitation(code, true)
+  assert(!qr.includes(code))
+  assert(qr.split('\n')[0].slice(9, -4).length <= 80)
+  assert.match(operatorMessage({ cause: { code: 'CERT_HAS_EXPIRED' } }), /TLS/)
+  assert.match(operatorMessage({ message: 'WSS timeout' }), /WebSocket/)
+  assert.match(operatorMessage({ message: 'Direct CORS preflight failed' }), /CORS/)
+  assert(!operatorMessage({ message: code }).includes(code))
 })

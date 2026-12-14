@@ -1,0 +1,20 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'bdd595d05fb7130a75ea591d85607e80ab65bb4e8baa084ba88b57aa4a1488ac'
+- '5791115fa1211c5eb497a09780343fc718cef9b268d29a8531a4c8d5e0007fd5'
+
+    at file:///workspace/scratch/7b31a3e72acd/evidence/legacy-input-lease/independent-release-failure.mjs:9:8 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'bdd595d05fb7130a75ea591d85607e80ab65bb4e8baa084ba88b57aa4a1488ac',
+  expected: '5791115fa1211c5eb497a09780343fc718cef9b268d29a8531a4c8d5e0007fd5',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.24.0

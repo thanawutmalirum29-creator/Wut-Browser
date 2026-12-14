@@ -33,7 +33,7 @@ export async function frozenBuild(source, destination) {
   const rules = pagesHeaders(await readFile(join(destination, '_headers'), 'utf8'));
   return { source, snapshot: destination, files, manifest, rules };
 }
-export async function staticOrigin(initial) {
+export async function staticOrigin(initial, { beforeResponse } = {}) {
   let serving = initial;
   let nextFailure = null;
   const requests = [], faults = [], sockets = new Set(), mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.wasm': 'application/wasm' };
@@ -42,10 +42,11 @@ export async function staticOrigin(initial) {
     const observed = { path: url.pathname, method: request.method, shell: build.manifest.build, status: null }; requests.push(observed);
     for (const rule of build.rules) if (rule.path.endsWith('*') ? url.pathname.startsWith(rule.path.slice(0, -1)) : rule.path === url.pathname) for (const [name, value] of Object.entries(rule.headers)) response.setHeader(name, value);
     if (request.method !== 'GET') { response.writeHead(405).end(); return; }
+    if (beforeResponse && await beforeResponse({ request, response, url, observed, build })) return;
     if (nextFailure === url.pathname) {
       nextFailure = null; observed.status = 503; faults.push({ ...observed, at: new Date().toISOString() });
       response.writeHead(503, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
-      response.end('<!doctype html><html><title>Owned initial-load HTTP 503 fixture</title><body><h1>Owned unavailable response</h1></body></html>'); return;
+      response.end('<!doctype html><html><title>Owned initial-load HTTP 503 fixture</title><body><h1>Owned unavailable response</h1><script src="/owned-unverified-error-script.js"></script><img src="/owned-unverified-error-image.png"></body></html>'); return;
     }
     if (url.pathname.endsWith('/index.html')) { response.writeHead(301, { Location: url.pathname.slice(0, -10) + url.search }).end(); return; }
     try {

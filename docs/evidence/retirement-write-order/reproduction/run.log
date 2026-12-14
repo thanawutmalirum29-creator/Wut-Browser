@@ -1,0 +1,1 @@
+{"status":"reproduced","sequentialCheckpointsAccepted":true,"olderAcceptedCheckpointRejectedAfterNewerCapture":true,"exceptionClass":"java.lang.IllegalArgumentException","exceptionMessage":"Retired profile still has active references","newerCheckpointStillAccepted":true,"actualSessionStoreOrKeystoreExecuted":false}

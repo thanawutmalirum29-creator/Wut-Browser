@@ -1,0 +1,24 @@
+{
+  "command": [
+    "node",
+    "--import",
+    "/workspace/scratch/7b31a3e72acd/evidence/legacy-input-lease/original-source-loader.mjs",
+    "--test",
+    "--test-reporter=tap",
+    "--test-name-pattern=real sender adapts|default sessions negotiate",
+    "cloud/test/publisher.test.mjs",
+    "cloud/test/stream.test.mjs"
+  ],
+  "started": "2026-12-14T21:45:32.309963+00:00",
+  "finished": "2026-12-14T21:45:39.863495+00:00",
+  "exitCode": 1,
+  "originalCommit": "bc3960a2084a55c8ece19bce98538d1b87dd790c",
+  "originalTestFilesUnchanged": {
+    "cloud/test/publisher.test.mjs": "98b524f88f1fb88b8691e0f97357f7a4b4efb59e63414104a75d0a7df48bb140",
+    "cloud/test/stream.test.mjs": "ef78402721441d36e2a1af457579485f6288d241da67c862cc29500acf93b798",
+    "cloud/test/fixture.mjs": "bbc418ce2da71d03f12bd10b688163585bbf608ff459b56d66c9b347f9ad7dc3"
+  },
+  "logSha256": "e1887fa9adbae34310ed98870cb7285e7e46a848715f75a6a3bb94ff1906bfed",
+  "browser": "Chromium151 headless shell, sandbox enabled",
+  "scope": "Only original full-media failures retried as a baseline diagnostic, not to change any current pass/fail result. Runtime load hooks use exactbc host/server/snapshot; all three test/fixture files matchbc. No live CI rerun or gate waiver."
+}

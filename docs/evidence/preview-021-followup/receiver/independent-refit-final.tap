@@ -1,0 +1,96 @@
+TAP version 13
+# Subtest: Auto Fit retains one manual Refresh and admits a fresh image under byte debt
+ok 1 - Auto Fit retains one manual Refresh and admits a fresh image under byte debt
+  ---
+  duration_ms: 4820.650614
+  type: 'test'
+  ...
+# chromium 151.0.7922.34
+# {"case":"manual-refit","frames":[{"view":{"width":900,"height":700},"bytes":1447,"requestedAt":1797274301217,"sentAt":1797274301361},{"view":{"width":960,"height":700},"bytes":1447,"requestedAt":1797274303149,"sentAt":1797274303149}],"charged":2894,"admissions":2}
+# Subtest: Auto Fit retains one Sharp once and admits a fresh image under byte debt
+ok 2 - Auto Fit retains one Sharp once and admits a fresh image under byte debt
+  ---
+  duration_ms: 4735.106023
+  type: 'test'
+  ...
+# chromium 151.0.7922.34
+# {"case":"sharp-refit","frames":[{"view":{"width":900,"height":700},"bytes":1447,"requestedAt":1797274305950,"sentAt":1797274306091},{"view":{"width":960,"height":700},"bytes":1447,"requestedAt":1797274307881,"sentAt":1797274307881}],"charged":2894,"admissions":2}
+# Subtest: a later freeze cancels a held manual image across Auto Fit
+ok 3 - a later freeze cancels a held manual image across Auto Fit
+  ---
+  duration_ms: 976.28155
+  type: 'test'
+  ...
+# chromium 151.0.7922.34
+# Subtest: a later close cancels a held manual image across Auto Fit
+ok 4 - a later close cancels a held manual image across Auto Fit
+  ---
+  duration_ms: 1019.751919
+  type: 'test'
+  ...
+# chromium 151.0.7922.34
+# Subtest: a later hidden cancels a held manual image across Auto Fit
+ok 5 - a later hidden cancels a held manual image across Auto Fit
+  ---
+  duration_ms: 850.177733
+  type: 'test'
+  ...
+# chromium 151.0.7922.34
+# Subtest: a later settings cancels a held manual image across Auto Fit
+ok 6 - a later settings cancels a held manual image across Auto Fit
+  ---
+  duration_ms: 914.920888
+  type: 'test'
+  ...
+# chromium 151.0.7922.34
+# Subtest: a later input cancels a held manual image across Auto Fit
+ok 7 - a later input cancels a held manual image across Auto Fit
+  ---
+  duration_ms: 944.642352
+  type: 'test'
+  ...
+# chromium 151.0.7922.34
+# Subtest: a later navigation cancels a held manual image across Auto Fit
+ok 8 - a later navigation cancels a held manual image across Auto Fit
+  ---
+  duration_ms: 848.414138
+  type: 'test'
+  ...
+# chromium 151.0.7922.34
+# Subtest: hiding during byte debt cancels a requeued fit retry even after the pane becomes visible again
+ok 9 - hiding during byte debt cancels a requeued fit retry even after the pane becomes visible again
+  ---
+  duration_ms: 2818.597119
+  type: 'test'
+  ...
+# chromium 151.0.7922.34
+# Subtest: an Auto Fit wake survives stale admission and a separately held native budget lock
+ok 10 - an Auto Fit wake survives stale admission and a separately held native budget lock
+  ---
+  duration_ms: 1098.754066
+  type: 'test'
+  ...
+# chromium 151.0.7922.34
+# Subtest: an explicitly allowed hidden change probe may request its changed image without painting the hidden pane
+ok 11 - an explicitly allowed hidden change probe may request its changed image without painting the hidden pane
+  ---
+  duration_ms: 1279.072996
+  type: 'test'
+  ...
+# chromium 151.0.7922.34
+# Subtest: a newer manual image waits for every older queued navigation before receiving the final page
+ok 12 - a newer manual image waits for every older queued navigation before receiving the final page
+  ---
+  duration_ms: 1141.99023
+  type: 'test'
+  ...
+# chromium 151.0.7922.34
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21813.102246

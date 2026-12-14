@@ -1,0 +1,114 @@
+{
+  "run": 49366700829,
+  "attempt": 1,
+  "source": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+  "tree": "8d924b5507a4cb36861de7840aad7fd6e129c813",
+  "artifactId": 16797297305,
+  "artifactDigest": "sha256:3bc4496fd5776b81546b0f4966abb53ff2d6724183706ea61338e3dae038824c",
+  "actualManifestMatches": true,
+  "actualApksVerified": 8,
+  "candidateSourceAssetComparisons": 128,
+  "sharedDisposableSigner": "ffe38c752192525d76d115e36b99b6f03c00a1b88f97c9d4e878556782d47e5e",
+  "productionSigned": false,
+  "plainInputsMatchOriginalBuildApks": true,
+  "variants": {
+    "plain": {
+      "source": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+      "version": "0.2.1",
+      "code": 12,
+      "fixtures": false
+    },
+    "plain-next": {
+      "source": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+      "version": "0.2.1",
+      "code": 13,
+      "fixtures": false
+    },
+    "published": {
+      "source": "fb8f8933b8445ac08cd86afd3d55b5c1fe8c37fd",
+      "version": "0.2.0",
+      "code": 11,
+      "fixtures": false
+    },
+    "fixture": {
+      "source": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+      "version": "0.2.1",
+      "code": 12,
+      "fixtures": true
+    },
+    "fixture-next": {
+      "source": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+      "version": "0.2.1",
+      "code": 13,
+      "fixtures": true
+    }
+  },
+  "apkCrcAndDigests": [
+    {
+      "variant": "plain",
+      "file": "app-debug-androidTest.apk",
+      "sha256": "3a10c8e934cdc631dcfb5a695509fa0a171b386b4e58eb49e816d7083783a2dd",
+      "bytes": 857659,
+      "zipCrc": true
+    },
+    {
+      "variant": "plain",
+      "file": "app-debug.apk",
+      "sha256": "0e1992a40d21302ab21d10985b778a08047bf669dcbf2153e5246b17d94d11e9",
+      "bytes": 21229526,
+      "zipCrc": true
+    },
+    {
+      "variant": "plain-next",
+      "file": "app-debug.apk",
+      "sha256": "ac5ba927a2002e7344caac0e3fb06ae2e5e8e10cf469f5cea6854f5c162b7b6d",
+      "bytes": 21229526,
+      "zipCrc": true
+    },
+    {
+      "variant": "published",
+      "file": "app-debug-androidTest.apk",
+      "sha256": "6a6e68c0f09fd64b5cbb3d9a25f2fe8f5d307a7f9cfe658cef0091f5ef65c42e",
+      "bytes": 854551,
+      "zipCrc": true
+    },
+    {
+      "variant": "published",
+      "file": "app-debug.apk",
+      "sha256": "50b3793501cba37e5e9238e426a60534448b20b4dd2f5f7ce4ffcec361750c84",
+      "bytes": 21098870,
+      "zipCrc": true
+    },
+    {
+      "variant": "fixture",
+      "file": "app-debug-androidTest.apk",
+      "sha256": "8edc025f1fd5f8e87f4639521d9951de85b6d362390b970454643d53d8d10e8b",
+      "bytes": 864435,
+      "zipCrc": true
+    },
+    {
+      "variant": "fixture",
+      "file": "app-debug.apk",
+      "sha256": "4eb9ee1edb20361c1663d81fbd3bfc189fbf7dfc81684bd66d5b78857926948f",
+      "bytes": 21231376,
+      "zipCrc": true
+    },
+    {
+      "variant": "fixture-next",
+      "file": "app-debug.apk",
+      "sha256": "23de3b7a84f1db10b46ead54706a2bc3f7e96f6d3a72641b31d8a1e3e0dd7e77",
+      "bytes": 21231376,
+      "zipCrc": true
+    }
+  ],
+  "fixtureChecks": {
+    "caProvenanceMatches": true,
+    "fixtureCaPreservedAcrossUpgrade": true,
+    "testServerPublicKeysMatch": true,
+    "trustedLeafValidForLocalhost": true,
+    "fixtureRemainingValidityAtLeastSeconds": 3600,
+    "privateCaKeysRetained": false
+  },
+  "completedAtUTC": "2026-12-14T19:06:53.757515+00:00",
+  "scope": "Unchanged android_inputs.describe and android_shards.verify_bundle validated the actual bundle of 5 variants and 8 APKs. No local installation or production-signing claim."
+}

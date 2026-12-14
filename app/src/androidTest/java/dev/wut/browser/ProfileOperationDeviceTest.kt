@@ -202,6 +202,8 @@ class ProfileOperationDeviceTest {
         assertFalse("A loaded-profile rejection does not claim native completion", operation.nativeComplete)
         assertTrue(operation.token.isNotBlank())
         assertEquals(setOf(firstA), operation.affectedTabIds.toSet())
+        assertTrue("The exact deletion remains authorized beyond its pending UI entry", profileA in durable.retiredProfileIds)
+        assertFalse("An unrelated native profile is never inferred as deleted", unregistered in durable.retiredProfileIds)
         assertFalse(durable.tabs.any { it.profileId == profileA })
         assertFalse(durable.profiles.any { it.id == profileA })
         assertNull("The retired tab's saved navigation history is removed", SessionStore(context).readWebViewState(firstA))
@@ -294,7 +296,11 @@ class ProfileOperationDeviceTest {
             updateAAD(file.name.toByteArray(Charsets.UTF_8))
         }
         val snapshot = JSONObject(cipher.doFinal(bytes, 13, bytes.size - 13).toString(Charsets.UTF_8))
-        check(snapshot.getInt("schema") == 2)
+        check(snapshot.getInt("schema") == 3)
+        val retired = snapshot.getJSONArray("retiredProfileIds")
+        check((0 until retired.length()).none { retired.getString(it) == profileId }) {
+            "A clear completion must not retire its retained profile"
+        }
         val operations = snapshot.getJSONArray("profileOperations")
         val absent = (0 until operations.length()).none { operations.getJSONObject(it).getString("profileId") == profileId }
         val digest = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { (it.toInt() and 0xff).toString(16).padStart(2, '0') }

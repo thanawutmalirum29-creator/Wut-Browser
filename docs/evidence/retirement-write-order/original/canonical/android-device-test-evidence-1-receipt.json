@@ -1,0 +1,10 @@
+{
+  "id": 16811373429,
+  "name": "android-device-test-evidence-1",
+  "bytes": 16191703,
+  "sha256": "3362b6d9558149794e86eedf420f6c0aabf8d2c427afcf08d2d5038efad67275",
+  "githubDigest": "sha256:3362b6d9558149794e86eedf420f6c0aabf8d2c427afcf08d2d5038efad67275",
+  "zipCrc": true,
+  "root": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49393004573/android-device-test-evidence-1",
+  "savedAt": "2026-12-14T21:39:03.959296+00:00"
+}

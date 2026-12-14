@@ -18,5 +18,10 @@ async function readInvitation(file: File): Promise<string | undefined> {
   } finally { bitmap.close(); }
 }
 self.onmessage = ({ data }) => {
+  if (data instanceof ImageData) {
+    const code = jsQR(data.data, data.width, data.height)?.data;
+    self.postMessage(code && /^WUT[12]\.[A-Za-z0-9_-]{1,1200}$/.test(code) ? code : null);
+    return;
+  }
   void readInvitation(data).then(code => self.postMessage(code), () => self.postMessage(null));
 };

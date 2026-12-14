@@ -23,7 +23,8 @@ if (window.WutClipboard && location.origin === 'https://wut-cloud.invalid') {
 function controlLane(s) {
   const { origin, stopKey, sessionId } = s
   const queue = []
-  let seq = 0, sending = false, closed = false
+  let seq = 0, sending = false, closed = false, pendingKeep
+  const keep = command => command.op === 'game' && command.type === 'keep'
   function close() {
     closed = true
     for (const item of queue.splice(0)) item.resolve(false)
@@ -59,17 +60,19 @@ function controlLane(s) {
       for (const [i, item] of items.entries()) {
         const result = answer?.results?.[i]
         if (closed || !result?.ok) { item.resolve(false); continue }
-        s.ack = Math.round(performance.now() - item.at)
-        if (typeof result.focus === 'string' && active === s && item.focus === s.focus && !s.ended) {
-          if (result.focus) openKeyboard(s, result.focus, result.caret, item.command.op === 'game')
-          else if (WutKeyboard.target?.session === s) WutKeyboard.hide()
+        if (!keep(item.command)) {
+          s.ack = Math.round(performance.now() - item.at)
+          if (typeof result.focus === 'string' && active === s && item.focus === s.focus && !s.ended) {
+            if (result.focus) openKeyboard(s, result.focus, result.caret, item.command.op === 'game')
+            else if (WutKeyboard.target?.session === s) WutKeyboard.hide()
+          }
+          item.ack?.(result.caret)
         }
-        item.ack?.(result.caret)
         item.resolve(item.command.op === 'copy' ? result.text : true)
       }
       if (!closed && !s.ended) {
         refresh(s)
-        if (s.snapshot && items.some(item => item.command.op !== 'copy')) s.frames?.dirty()
+        if (s.snapshot && items.some(item => item.command.op !== 'copy' && !keep(item.command))) s.frames?.dirty()
       }
     }
     sending = false
@@ -77,15 +80,23 @@ function controlLane(s) {
   }
   function send(command, ack) {
     if (closed || s.ended || command.text?.length > 32768) return Promise.resolve(false)
+    // One heartbeat can wait behind an unknown command outcome. Do not grow
+    // an offline queue, reorder user input, or change its numbered retry body.
+    if (keep(command) && pendingKeep) return pendingKeep
     // Coalesce only superseded pointer positions, never edits, down or up.
     if (command.type === 'move' && queue[queue.length - 1]?.command.type === 'move') {
       queue[queue.length - 1].command = command
       return Promise.resolve(true)
     }
-    return new Promise(resolve => {
+    const pending = new Promise(resolve => {
       queue.push({ command, resolve, at: performance.now(), focus: s.focus, ack })
       drain()
     })
+    if (keep(command)) {
+      pendingKeep = pending
+      pending.then(() => { if (pendingKeep === pending) pendingKeep = undefined })
+    }
+    return pending
   }
   return { send, close }
 }
@@ -108,6 +119,7 @@ async function startSnapshot(s, key, options) {
   }
   if (result.serverId !== origin || !result.sessionId || !result.stopKey) throw new Error('identity')
   Object.assign(s, { snapshot: true, serverId: origin, stopKey: result.stopKey, sessionId: result.sessionId,
+    inputLeaseMs: result.inputLeaseMs === 15000 ? 15000 : 0,
     video: document.createElement('canvas'), audio: false, sound: false, fps: '—', size: '—' })
   const canvas = s.video
   const ctx = canvas.getContext('2d', { alpha: false })

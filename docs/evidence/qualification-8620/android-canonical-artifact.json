@@ -1,0 +1,48 @@
+{
+  "run": 49366700829,
+  "attempt": 1,
+  "candidateHead": "8620e2b2ab386df03d783b14994a0452175f39b3",
+  "source": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+  "tree": "8d924b5507a4cb36861de7840aad7fd6e129c813",
+  "jobId": 151931729028,
+  "artifactId": 16801226295,
+  "artifactDigest": "sha256:b471c5bd4175ef626e39f9434103e476759bb50b2d38daaecf04dc9ce9091479",
+  "rawStatusMatchesXml": true,
+  "allUpgradeRawPhasesMatch": true,
+  "sourceInventoryMatches": true,
+  "sharedInputBundleMatches": true,
+  "originalCandidateInputsRestoredExactly": true,
+  "fullSuite": {
+    "tests": 64,
+    "passed": 56,
+    "failed": 0,
+    "skipped": 8,
+    "runnerCompleted": true,
+    "incompleteTests": 0
+  },
+  "canonicalEqualsFivePrimaryShards": true,
+  "uniqueMethods": 64,
+  "passedMethods": 56,
+  "isolatedUpgradeLanes": 3,
+  "canonicalUpgradePhases": 9,
+  "allNineDeviceProviderBindingsMatch": true,
+  "webViewProvider": [
+    "com.google.android.webview",
+    "145.0.7632.218"
+  ],
+  "debugSigner": "ffe38c752192525d76d115e36b99b6f03c00a1b88f97c9d4e878556782d47e5e",
+  "productionSigned": false,
+  "api35": "setup failed before boot; no methods executed; not qualified",
+  "androidQualificationPassed": false,
+  "releaseQualified": false,
+  "validatorSha256": {
+    "android_shards.py": "bafb154b7ae61268e4adf27914bada673e55194fcb2182a3a324fa64f4484a64",
+    "verify-release-evidence.py": "bb829b9ac5c841570c332333c99490d549de42f3473d5747ee75197fc8e55257",
+    "profile_evidence.py": "19f93964455aa86e2c016c5b2e6742559a9dc97d85885731c37aa9b16344fbfb",
+    "gaming_evidence.py": "03d4b40ea045a1153d8f71b06f1f914e424857640e773e62c7fe8a7be2eb5eb4",
+    "merge_evidence.py": "2acbc047f2ee95e6a934d9d25ab7a6cd668bd742c39ca3b83ed63f04dc112a1b",
+    "parse-instrumentation.py": "7eb3336275da6c32a25cd6c629b4bbff4553920d8b2c958deebf9fe71502ea58"
+  },
+  "verifiedAtUTC": "2026-12-14T19:33:31.691772+00:00",
+  "scope": "Original canonical artifact and all eight isolated lanes validated with unchanged source validators. Canonical/shards represent 64 unique source methods, not 128. API35 qualification and production release remain separate."
+}

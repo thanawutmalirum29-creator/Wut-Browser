@@ -1,0 +1,41 @@
+{
+  "status": "approved",
+  "reviewer": "host_security_qa",
+  "timeUTC": "2026-12-14T18:52:16.733993+00:00",
+  "sources": {
+    "app/src/main/assets/cloud/unified.js": "39488118b298c79ada1815860c33abef03980efc79bbe8f96a338f08b8f3232c",
+    "app/src/main/assets/cloud/stream-controls.js": "3090dc90af759751c2bcaa7c90ab117da50d50da6ff64849ca8ebf541ca2f22c",
+    "cloud/test/receiver-capabilities.test.mjs": "54b78c9df050189fb301797e66a8de142b9ebec66f335181f3809bb9aafa034c"
+  },
+  "independentTests": {
+    "tests": 12,
+    "passed": 12,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "durationMs": 21813.102246,
+    "engine": "Chromium 151.0.7922.34",
+    "sandbox": true,
+    "report": "independent-refit-final.tap",
+    "sha256": "d66e17ddc94336ca7b61f4f9c3aba957487a8d7e00784ad7a4bdcccbe6c7c0a9"
+  },
+  "review": [
+    "request-boundary cancellation clears unconsumed and requeued manual demand",
+    "manual wake cancels prior demand before establishing the new one",
+    "post-lock stale admission cannot consume newer manual or Sharp state",
+    "only current visible same-session fit transitions restore consumed demand",
+    "stale response bytes settle once before image discard and retry needs fresh admission",
+    "pending input and quality completions preserve newer pending manual demand",
+    "all queued navigation actions gate snapshot polling; finally releases counter and final action wakes",
+    "configured hidden background probes retain ownership and request changes without painting hidden panes",
+    "close/hide/freeze/settings/input/navigation cancellation and real delayed-Web-Lock wake passed"
+  ],
+  "originalNavigationFailure": {
+    "report": "independent-navigation-before.tap",
+    "sourceReceipt": "independent-navigation-sources-before.json",
+    "failedAt": "No frame painted within original 5000 ms bound after older navigation completes and newer held image arrives",
+    "diagnosticRetainedUnchanged": true,
+    "finalPermanentControl": "No image/admission during either of two queued navigations, then one final image and exactly two original navigation calls"
+  },
+  "scope": "Shipped receiver in actual sandboxed Chromium against owned loopback HTTP fixture. Standalone-origin routing exercises native Web Locks, not Android device/TLS/WAN. Broader final author/browser and integrated CI gates remain separate."
+}
