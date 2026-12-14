@@ -621,6 +621,9 @@
         })
         if (response.seq !== next || response.results?.length !== batch.commands.length) throw new Error('Missing ACK')
         seq = Math.max(seq, next)
+        // A lease renewal advances the sequence only. It is not a new
+        // gesture and must not discard an in-flight image or its demand.
+        if (batch.commands.every(command => command.type === 'keep')) return response.results
         inputDelay = Math.round(performance.now() - before)
         diagnostic('control', before, response.results.some(r => r?.ok === false) ? { reason: 'response' } : undefined)
         if (batch.commands.some(command => command.op !== 'copy')) {
@@ -947,21 +950,33 @@
   }, { passive:false })
   const pressed = new Set()
   setInterval(() => {
-    if (touchScroll && visible() && (held || pressed.size)) void control({ op:'game', type:'keep' })
+    // Never queue a renewal behind an unacknowledged press or navigation.
+    if (touchScroll && visible() && !buffered && !pendingActions && (held || pressed.size)) {
+      void control({ op:'game', type:'keep' })
+    }
   }, 5000)
   function releaseKeys() {
     if (touchScroll && pressed.size) void control({ op:'game', type:'release' })
+    else for (const key of pressed) void control({ op:'game', type:'key', key, down:false })
     pressed.clear()
   }
   window.addEventListener('blur', releaseKeys)
-  stage.onkeydown = stage.onkeyup = e => {
+  window.addEventListener('pagehide', releaseKeys)
+  // Only this receiver's original presses own releases. Modifiers and the
+  // focused element can change before the physical key comes back up.
+  window.addEventListener('keyup', e => {
+    if (!pressed.delete(e.code)) return
+    if (e.target === stage) e.preventDefault()
+    void control({ op:'game', type:'key', key:e.code, down:false })
+  }, true)
+  stage.onkeydown = e => {
     if (e.target !== stage || e.ctrlKey || e.metaKey || e.altKey) return
     if (/^(Arrow(Left|Right|Up|Down)|Key[A-Z]|Digit[0-9]|Space|Enter|Escape|ShiftLeft|Backspace)$/.test(e.code)) {
       e.preventDefault()
-      if (e.type === 'keydown') pressed.add(e.code)
-      else pressed.delete(e.code)
-      if (!e.repeat) void control({ op: 'game', type: 'key', key: e.code, down: e.type === 'keydown' })
-    } else if (e.key.length === 1 && e.type === 'keydown') void control({ op: 'insert', text: e.key })
+      if (e.repeat || pressed.has(e.code) || !visible() || state !== 'Online') return
+      pressed.add(e.code)
+      void control({ op:'game', type:'key', key:e.code, down:true })
+    } else if (e.key.length === 1) void control({ op: 'insert', text: e.key })
   }
   new IntersectionObserver(([entry]) => {
     if (intersecting !== entry.isIntersecting) {

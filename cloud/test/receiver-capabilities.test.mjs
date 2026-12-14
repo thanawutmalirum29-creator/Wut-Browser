@@ -674,3 +674,85 @@ test('a newer manual image waits for every older queued navigation before receiv
     ],'each original navigation is sent exactly once')
     assert.deepEqual(r.calls.filter(call=>['control','reload','back','forward'].includes(call.op)),[])
   })
+
+const gameCommands = r => r.calls.filter(call => call.op === 'control').flatMap(call => call.commands)
+const gameKey = (key,down) => ({op:'game',type:'key',key,down})
+const keyAck = (key,down) => body => body.op==='control' &&
+  body.commands.some(command => command.type==='key' && command.key===key && command.down===down)
+
+test('game key release follows the original press across modifier and local focus changes',
+  {timeout:15000},async t => {
+    const r = await receiver(t,v2(720))
+    const stage = r.page.locator('main'), keyboard = r.page.keyboard
+    await stage.focus()
+    await r.operation(keyAck('ArrowRight',true),()=>keyboard.down('ArrowRight'))
+    await keyboard.down('Control')
+    await keyboard.up('ArrowRight')
+    await keyboard.up('Control')
+    // A local shortcut did not start a remote hold. Its up is local too.
+    await keyboard.down('Control')
+    await keyboard.down('ArrowLeft')
+    await keyboard.up('Control')
+    await keyboard.up('ArrowLeft')
+    await r.operation(keyAck('ArrowDown',true),()=>keyboard.down('ArrowDown'))
+    await r.page.locator('#signal').focus()
+    assert.equal(await r.page.evaluate(() => document.activeElement.id),'signal')
+    await keyboard.up('ArrowDown')
+    await stage.focus()
+    await r.operation(keyAck('ArrowUp',false),()=>keyboard.press('ArrowUp'))
+    assert.deepEqual(gameCommands(r),['ArrowRight','ArrowDown','ArrowUp']
+      .flatMap(key=>[gameKey(key,true),gameKey(key,false)]))
+    await r.identity()
+  })
+
+test('a slow game key ACK cannot queue stale renewals ahead of its release',
+  {timeout:18000},async t => {
+    const r = await receiver(t,v2(720))
+    const ack = r.holdNext('control')
+    await r.page.locator('main').focus()
+    await r.operation(keyAck('ArrowRight',true),()=>r.page.keyboard.down('ArrowRight'))
+    await r.quiet(5500)
+    await r.page.keyboard.up('ArrowRight')
+    await r.operation(keyAck('ArrowRight',false),()=>ack.release())
+    assert.deepEqual(gameCommands(r),[gameKey('ArrowRight',true),gameKey('ArrowRight',false)])
+    await r.identity()
+  })
+
+test('renewing a legitimate game key hold preserves an in-flight one-shot image',
+  {timeout:20000},async t => {
+    const r = await receiver(t,v2(720))
+    const frame = r.holdNext('frame')
+    await r.page.locator('main').focus()
+    await r.operation(keyAck('ArrowRight',true),()=>r.page.keyboard.down('ArrowRight'))
+    await r.operation(r.full,()=>r.page.locator('#stream-refresh').click())
+    await r.quiet(5500)
+    const commands = gameCommands(r)
+    assert.deepEqual(commands[0],gameKey('ArrowRight',true))
+    assert.ok(commands.length>=2,'a stationary hold was renewed by the receiver')
+    for (const command of commands.slice(1)) assert.deepEqual(command,{op:'game',type:'keep'})
+    frame.release()
+    await r.page.waitForFunction(()=>Number(document.querySelector('#snapshot').dataset.frame)===1)
+    await r.quiet(250)
+    assert.equal(r.frames.length,1,'no discard and no second capture')
+    await r.operation(keyAck('ArrowRight',false),()=>r.page.keyboard.up('ArrowRight'))
+    await r.identity()
+  })
+
+for (const modern of [true,false]) test('hiding a pane ends its game key hold once on a '+(modern?'current':'legacy')+' Host',
+  {timeout:15000},async t => {
+    const r = await receiver(t,modern ? v2(720) : {})
+    const keyboard = r.page.keyboard
+    await r.page.locator('main').focus()
+    await r.operation(keyAck('ArrowRight',true),()=>keyboard.down('ArrowRight'))
+    const release = modern ? {op:'game',type:'release'} : gameKey('ArrowRight',false)
+    await r.operation(body=>body.op==='control' && body.commands.some(command=>command.type===release.type),
+      ()=>r.page.evaluate(()=>window.wutTab.visible(false)))
+    await r.page.evaluate(()=>window.wutTab.visible(true))
+    // The OS may repeat the still-depressed key after the pane returns.
+    await keyboard.down('ArrowRight')
+    await keyboard.up('ArrowRight')
+    await r.operation(keyAck('ArrowLeft',false),()=>keyboard.press('ArrowLeft'))
+    assert.deepEqual(gameCommands(r),[gameKey('ArrowRight',true),release,
+      gameKey('ArrowLeft',true),gameKey('ArrowLeft',false)])
+    await r.identity()
+  })
