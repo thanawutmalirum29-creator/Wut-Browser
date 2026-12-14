@@ -48,6 +48,11 @@ class Checkpoints(unittest.TestCase):
                                    head_repository_id=11, head_sha=self.ctx["source"])))
         self.links[stage] = dict(job=stage_id, artifact=stage_id, digest=digest, attempt=attempt)
 
+    def lookup(self, path):
+        if path.endswith("/attempts/1"):
+            return dict(self.run, run_attempt=1, status="completed")
+        return self.run
+
     def restore(self, stage="upgrade", **changes):
         def api(url):
             if "/attempts/" in url:
@@ -61,7 +66,7 @@ class Checkpoints(unittest.TestCase):
 
         with (tempfile.TemporaryDirectory(dir=self.path) as tmp,
               patch.object(pipeline, "INPUT", Path(tmp)),
-              patch.object(pipeline, "api", return_value=self.run),
+              patch.object(pipeline, "api", side_effect=self.lookup),
               patch("merge_evidence.api", side_effect=api),
               patch("merge_evidence.subprocess.run", side_effect=download)):
             return pipeline.restore(stage, dict(self.ctx, **changes), 2)
@@ -76,6 +81,29 @@ class Checkpoints(unittest.TestCase):
         self.assertEqual(self.restore()[0], self.links)
         self.add_stage("upgrade", 2)
         self.assertEqual(self.restore("assemble")[0], self.links)
+
+    def carried(self):
+        self.run["run_started_at"] = "2026-12-14T06:08:40Z"
+        job = self.jobs[1][-2]
+        job.update(started_at="2026-12-14T06:00:06Z", completed_at="2026-12-14T06:00:57Z",
+                   runner_id=81, runner_name="hosted", steps=[{"name": "sign", "conclusion": "success"}])
+        copy = dict(job, run_attempt=2, id=9999)
+        self.jobs[2].append(copy)
+        return copy
+
+    def test_carried_success_resolves_the_original_signed_receipt(self):
+        self.carried()
+        self.assertEqual(self.restore()[0], self.links)
+
+    def test_never_fallback_after_a_changed_rerun(self):
+        job = self.carried()
+        for change in ({"steps": []}, {"runner_id": 99}, {"runner_name": "different"},
+                       {"completed_at": self.run["run_started_at"]}, {"conclusion": "failure"}):
+            with self.subTest(change=change), patch.dict(job, change), self.assertRaises(ValueError):
+                self.restore()
+        self.artifacts.append(dict(self.artifacts[-1], id=55, name="release-sign-2", expired=True))
+        with self.assertRaisesRegex(ValueError, "expired"):
+            self.restore()
 
     def test_wrong_source_tree_runner_channel_or_ci(self):
         for key in ("source", "tree", "runner", "channel", "ci"):
@@ -149,6 +177,7 @@ class Publication(unittest.TestCase):
         with (patch.object(pipeline, "DIST", self.path), patch.object(pipeline, "OUTPUT", self.path),
               patch.object(pipeline, "context", return_value=self.ctx), patch.object(pipeline, "git", return_value=ref),
               patch.object(pipeline, "verified_assets", return_value=self.assets),
+              patch("release_pipeline.time.sleep"),
               patch.object(pipeline, "drafts_and_releases", side_effect=matches),
               patch.object(pipeline, "require_current"), patch.object(pipeline, "api", return_value=self.live),
               patch.object(pipeline, "read", side_effect=[self.assets, {"tested": []}]),
@@ -175,7 +204,17 @@ class Publication(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 self.resume([[dict(self.draft, **change)]])
         with self.assertRaises(ValueError):
-            self.resume([[self.draft], [self.draft]])
+            self.resume([[self.draft]] * 13)
+
+    def test_eventual_consistency_does_not_repeat_a_mutation(self):
+        calls = self.resume([[], [], [], [self.draft], [], [self.draft], [self.complete]])
+        for verb in ("create", "upload"):
+            self.assertEqual(sum(c[:3] == ["gh", "release", verb] for c in calls), 1)
+        self.assertEqual(sum("PATCH" in c for c in calls), 1)
+        with self.assertRaisesRegex(ValueError, "Draft changed"):
+            self.resume([[self.draft], [dict(self.complete, id=888)]])
+        with self.assertRaisesRegex(ValueError, "ambiguous"):
+            self.resume([[], [self.draft, self.draft]])
 
     def test_incomplete_or_stale_checksum_list_is_rejected(self):
         sums = self.path / "SHA256SUMS"

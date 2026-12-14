@@ -50,3 +50,11 @@ Android 0.2.0 (11) และ Web 0.3.5 ใช้ APK ที่เผยแพร
 ตรวจเครื่องมือด้วย `python3 -m unittest discover -s scripts -p 'test_*.py'` และ actionlint 1.7.12 หรือรุ่นที่รองรับ YAML anchors การทดสอบ offline ตรวจตรรกะและการปฏิเสธหลักฐานผิดเท่านั้น ก่อนเปลี่ยนรุ่นถัดไป ให้แก้รุ่นและ baseline ใน `scripts/android_versions.py`, release marker, ตัวตรวจ CI, ชื่อแพ็กเกจทุกแพลตฟอร์ม และ release notes พร้อมกัน
 
 การตรวจ Web ZIP ใน workflow นี้ยืนยันไฟล์ที่แจกใน GitHub ต้องตรวจ deployment ของ Web และ HTTPS ที่ให้บริการจาก production แยกต่างหาก
+
+## การอ่านผลหลังเขียน Draft และการลองใหม่
+
+หลังสร้าง Draft หรืออัปโหลดไฟล์ GitHub อาจยังรายงานรายการเดิมชั่วคราว ให้รอการอ่านซ้ำแบบจำกัดเวลา ตรวจชื่อ รุ่น เนื้อหา รหัส Draft และ SHA-256 ก่อนเผยแพร่เสมอ หากข้อมูลขัดแย้งกันให้หยุด ระบบจะไม่อัปโหลดทับไฟล์ที่มีอยู่
+
+เมื่อเลือก Re-run failed jobs ระบบอาจแสดงงานที่สำเร็จจากรอบเดิมด้วยเลขงานและรอบใหม่ กรณีไม่มี artifact ใหม่จะย้อนดูรอบก่อนเฉพาะเมื่อเวลาสิ้นสุดงานอยู่ก่อนเวลาเริ่มลองใหม่ และเวลาเริ่ม เวลาจบ runner และรายการขั้นตอนตรงกันทั้งหมด ไฟล์ต้องผ่านการตรวจรหัสและแฮชของรอบที่สร้างจริง หากมี artifact ของรอบปัจจุบันแต่เสียหายหรือหมดอายุ จะไม่ใช้ไฟล์เก่าแทน
+
+รุ่น [0.2.0](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.2.0) ตรวจสอบย้อนกลับได้จาก [CI](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49207935039) [การลงนามและติดตั้งทับ](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49223204390) และ [การเผยแพร่จากไฟล์ต้นฉบับ](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49225098534) โดยไม่ลงนามซ้ำ
