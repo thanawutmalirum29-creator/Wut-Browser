@@ -5,6 +5,24 @@ import java.util.Locale
 
 /** App navigation never accepts executable, local-file, credential-bearing or cleartext URLs. */
 object UrlPolicy {
+    /** External intents are untrusted. Never send a cleartext request or open a private asset origin. */
+    fun externalLink(input: String): String? {
+        if (input.length !in 1..8192 || input != input.trim()) return null
+        val parsed = runCatching { URI(input) }.getOrNull() ?: return null
+        val host = parsed.host?.lowercase(Locale.ROOT) ?: return null
+        if (host == "appassets.androidplatform.net" || host.endsWith(".invalid")) return null
+        val secure = when (parsed.scheme?.lowercase(Locale.ROOT)) {
+            "https" -> "https:" + input.substringAfter(':')
+            "http" -> {
+                // Upgrade default HTTP ports. Do not guess at nonstandard TLS ports.
+                if (parsed.port != -1 && parsed.port != 80) return null
+                "https://" + parsed.rawAuthority.removeSuffix(":80") + input.substring(input.indexOf("://") + 3 + parsed.rawAuthority.length)
+            }
+            else -> return null
+        }
+        return normalize(secure)
+    }
+
     fun normalize(input: String): String? {
         if (input.any { it.code < 0x20 || it.code == 0x7f }) return null
         val candidate = input.trim()

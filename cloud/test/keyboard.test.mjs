@@ -114,6 +114,20 @@ test('two live tiles, actual clipboard, Unicode paste, focus, lost response and 
   const tiles = ui.locator('.tile canvas')
   await tiles.nth(0).tap()
   const keyTap = label => ui.locator('wut-keyboard').getByRole('button', { name: label, exact: true }).tap()
+  // The deck uses the same layout and timing as the local player. Appearance
+  // changes and dismissed choices must never be forwarded to the active tile.
+  assert.match(await ui.evaluate(() => WutKeyboard.version), /^\d+\.\d+\.\d+$/)
+  await keyTap('Settings')
+  await keyTap('AMOLED')
+  await keyTap('Compact')
+  await keyTap('Done')
+  const base = await ui.locator('wut-keyboard').getByRole('button', { name: 'a', exact: true }).boundingBox()
+  await ui.mouse.move(base.x + base.width / 2, base.y + base.height / 2)
+  await ui.mouse.down()
+  await ui.locator('wut-keyboard .choices').waitFor()
+  await ui.mouse.up()
+  await keyTap('Dismiss choices')
+  assert.equal(inserts, 0)
   let lost = false
   await ui.route('**/api/control', async route => {
     if (lost) return route.continue()
