@@ -86,12 +86,25 @@ def verify_run(run, workflow, sha, event):
           run["path"] == f".github/workflows/{workflow}.yml", "Wrong workflow or SHA")
 
 
+def check_carried(row, original, start):
+    """GitHub gives a copied job a new ID, but never a new execution."""
+    name = row["name"]
+    times = (row.get("started_at"), row.get("completed_at"), start)
+    check(all(isinstance(t, str) and re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", t) for t in times)
+          and times[0] <= times[1] < times[2] and row.get("runner_id") and row.get("runner_name")
+          and row.get("steps"), f"Missing original execution for {name}")
+    check(all(row[k] == original.get(k) for k in
+              ("started_at", "completed_at", "runner_id", "runner_name", "steps")),
+          f"Changed carried execution for {name}")
+
+
 class Evidence:
     def __init__(self, run):
         self.run = run
         self.downloaded = {}
         self._prior = None
         self.attempt = run["run_attempt"]
+        self.latest_attempt = self.attempt
         prefix = f"actions/runs/{run['id']}"
         page = api(f"{prefix}/attempts/{self.attempt}/jobs?per_page=100")
         self.jobs = page["jobs"]
@@ -112,14 +125,37 @@ class Evidence:
               "Incomplete artifact inventory")
 
     def for_job(self, name):
-        """Latest occurrence wins. A failure or skip cannot fall back to an older success."""
-        if any(row["name"] == name for row in self.jobs) or self.attempt == 1:
+        """Resolve the actual producer. Never step past a failed, skipped or fresh execution."""
+        ci = self.run.get("path") in {f".github/workflows/{workflow}.yml" for workflow in WORKFLOWS}
+        row = None
+        if any(j["name"] == name for j in self.jobs) or self.attempt == 1:
             self.require_jobs([name])
-            return self
+            if self.attempt == 1 or not ci:
+                return self
+            row = one((j for j in self.jobs if j["name"] == name), name)
+            start = self.run.get("run_started_at")
+            # Retry inventories may include a synthetic copy of a successful job.
+            # Missing metadata never authorizes use of an earlier artifact.
+            if not start or not row.get("completed_at") or row["completed_at"] >= start:
+                return self
         if self._prior is None:
-            self._prior = Evidence(dict(self.run, run_attempt=self.attempt - 1))
+            number = self.attempt - 1
+            prior = dict(self.run, run_attempt=number)
+            if ci:
+                prior = api(f"actions/runs/{self.run['id']}/attempts/{number}")
+                check(prior["run_attempt"] == number and prior["status"] == "completed"
+                      and all(prior[k] == self.run[k] for k in ("id", "head_sha", "head_branch", "event", "path"))
+                      and prior["repository"]["id"] == prior["head_repository"]["id"]
+                      == self.run["repository"]["id"] == self.run["head_repository"]["id"],
+                      "Wrong prior CI attempt")
+            self._prior = Evidence(prior)
             self._prior.downloaded = self.downloaded
-        return self._prior.for_job(name)
+            if ci:
+                self._prior.latest_attempt = self.latest_attempt
+        owner = self._prior.for_job(name)
+        if row is not None:
+            check_carried(row, one((j for j in owner.jobs if j["name"] == name), name), start)
+        return owner
 
     def require_jobs(self, names, *, check_image=False):
         for name in names:
@@ -139,6 +175,9 @@ class Evidence:
             check(step["conclusion"] == "success", f"Required step did not pass: {name}")
 
     def artifact(self, name):
+        # A conflicting new archive, even an expired one, must not be hidden by a copied job.
+        newer = {f"{name}-{n}" for n in range(self.attempt + 1, self.latest_attempt + 1)}
+        check(not any(a["name"] in newer for a in self.artifacts), f"Conflicting newer artifact for {name}")
         name = f"{name}-{self.attempt}"
         item = one((a for a in self.artifacts if a["name"] == name), name)
         origin = item["workflow_run"]
@@ -304,7 +343,7 @@ def plan(workflow, platform=None):
                     evidence, tested = verify_pr(workflow, head, tree, before, env, root / "pr", platform)
                     if platform:
                         from desktop_evidence import verify_desktop
-                        verify_desktop(evidence, tested, platform, env, root / "desktop")
+                        verify_desktop(evidence.for_job(f"desktop-{platform}"), tested, platform, env, root / "desktop")
                     elif workflow == "ci":
                         from importlib import import_module
                         gate = import_module("verify-release-evidence")

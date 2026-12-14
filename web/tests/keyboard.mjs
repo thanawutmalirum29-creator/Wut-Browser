@@ -45,6 +45,65 @@ for (const name of ['chromium','webkit']) test(name + ' · local keyboard, touch
   const before = await size()
   await page.tap('#chat')
   assert.equal(await page.getAttribute('#chat', 'inputmode'), 'none')
+  assert.match(await page.evaluate(() => WutKeyboard.version), /^\d+\.\d+\.\d+$/)
+  const deck = page.locator('wut-keyboard .deck')
+  const deckHeight = async () => (await deck.boundingBox()).height
+  const initial = await deckHeight()
+  await page.evaluate(() => {
+    window.outsideClicks = 0
+    document.addEventListener('click', event => {
+      if (!event.composedPath().includes(document.querySelector('wut-keyboard'))) window.outsideClicks++
+    }, true)
+  })
+  await tap('Settings')
+  assert.equal(await key('Sound').getAttribute('aria-pressed'), 'false')
+  assert.equal(await key('Vibration').getAttribute('aria-pressed'), 'false')
+  for (const name of ['Sound','Vibration']) {
+    if (await key(name).isEnabled()) {
+      await tap(name)
+      assert.equal(await key(name).getAttribute('aria-pressed'), 'true')
+      await tap(name)
+    }
+  }
+  for (const [theme, color] of [['Light','rgb(230, 232, 241)'],['Dark','rgb(23, 25, 41)'],['AMOLED','rgb(0, 0, 0)']]) {
+    await tap(theme)
+    assert.equal(await deck.evaluate(el => getComputedStyle(el).backgroundColor), color)
+  }
+  await tap('Tall')
+  await tap('Done')
+  assert.ok(await deckHeight() > initial)
+  await tap('Settings')
+  await tap('Compact')
+  await tap('Done')
+  assert.ok(await deckHeight() < initial)
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('wut.keyboard.v1'))),
+    { theme: 'amoled', height: 'compact', sound: false, haptics: false })
+  await tap('Settings')
+  await tap('Standard')
+  await tap('System')
+  await tap('Done')
+  assert.equal(await page.evaluate(() => window.outsideClicks), 0)
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'chat')
+  const hold = async (glyph, alternate) => {
+    const box = await key(glyph).boundingBox()
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.mouse.down()
+    try { await key(alternate).waitFor() } finally { await page.mouse.up() }
+  }
+  await hold('a', 'á')
+  await check('#chat', '')
+  await tap('Dismiss choices')
+  await check('#chat', '')
+  await hold('a', 'á')
+  await tap('á')
+  await check('#chat', 'á')
+  await tap('Backspace')
+  await tap('Language')
+  await hold('ๆ', '๏')
+  await tap('๏')
+  await check('#chat', '๏')
+  await tap('Language')
+  await tap('Backspace')
   await tap('Shift')
   await tap('W')
   await tap('u')
@@ -204,6 +263,10 @@ for (const name of ['chromium','webkit']) test(name + ' · local keyboard, touch
     openTile(0)
     navigator.clipboard.readText = () => new Promise(resolve => { window.allow = resolve })
   })
+  // Switching the remote owner invalidates every held choice.
+  await hold('e', 'é')
+  await page.evaluate(() => openTile(0))
+  assert.equal(await key('é').count(), 0)
   await tap('Paste')
   await tap('x')
   assert.ok(await page.evaluate(() => edited[0].length === 0))

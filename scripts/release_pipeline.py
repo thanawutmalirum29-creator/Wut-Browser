@@ -11,7 +11,7 @@ from importlib import import_module
 from xml.etree import ElementTree
 
 from android_versions import BASELINE_CODE, BASELINE_SHA256, BASELINE_VERSION, CODE, VERSION
-from merge_evidence import Evidence, REPO, api, check, digest, git, one, related, verify_run
+from merge_evidence import Evidence, REPO, api, check, check_carried, digest, git, one, related, verify_run
 from release_assets import TAG, drafts_and_releases, inventory, verify_draft
 from desktop_evidence import WEB_ARCHIVE
 
@@ -137,14 +137,8 @@ def checkpoint_origin(evidence, name, attempts):
 
         row = execution(current)
         start = attempt(current.attempt).run.get("run_started_at")
-        times = (row.get("started_at"), row.get("completed_at"), start)
-        check(all(isinstance(t, str) and re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", t) for t in times)
-              and times[0] <= times[1] < times[2] and row.get("runner_id") and row.get("runner_name")
-              and row.get("steps"), f"Missing original execution for {name}")
         previous = attempt(current.attempt - 1).for_job(name)
-        original = execution(previous)
-        check(all(row[k] == original[k] for k in ("started_at", "completed_at", "runner_id", "runner_name", "steps")),
-              f"Changed carried execution for {name}")
+        check_carried(row, execution(previous), start)
         current = previous
     return current
 

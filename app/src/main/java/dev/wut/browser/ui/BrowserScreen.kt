@@ -147,6 +147,20 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
         if (engine.multiProfileSupported) engine.addTab(url, isGame = isGame)
         else { newTabUrl = url; newTabGame = isGame; newTab = true }
     }
+    // Reuse the ordinary independent-tab flow, after session restore. Never navigate an existing
+    // cloud session, overwrite an active tab, or accept profile or proxy settings from an intent.
+    LaunchedEffect(activity.incomingUrl, newTab) {
+        val url = activity.incomingUrl ?: return@LaunchedEffect
+        // Keep an open game/profile draft intact. NewTabDialog remembers its initial URL and
+        // host until it closes, so handing off a link to that same instance would lose it.
+        if (newTab) return@LaunchedEffect
+        activity.consumeIncomingUrl()
+        panel = null
+        cloudPlay = false
+        if (activity.customView != null) activity.onHideCustomView()
+        activity.gaming = false
+        openIndependent(url, isGame = false)
+    }
     LaunchedEffect(activity.gaming, lightweight, engine.settings.keepScreenOn, engine.settings.orientation, engine.settings.prefer60HzDisplay, pressure, activity.customView) { activity.applyWindowPreferences() }
     LaunchedEffect(engine.notice) { engine.notice?.let { snackbar.showSnackbar(it); engine.clearNotice() } }
     LaunchedEffect(engine.appliedNetworkRoute) { activity.networkDiagnostics.cancel("route_changed") }
@@ -1157,6 +1171,9 @@ private fun resourceReason(reason: String, th: Boolean): String {
     var apk by remember{mutableStateOf<VerifiedApk?>(null)}
     Column(Modifier.verticalScroll(rememberScrollState())){
         Text("Wut Browser ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",fontWeight=FontWeight.SemiBold,color=MaterialTheme.colorScheme.secondary)
+        TextButton(onClick = activity::requestDefaultBrowser) {
+            Text(t("Set default browser", "ตั้งเบราว์เซอร์เริ่มต้น"))
+        }
         Text(t("Appearance","รูปแบบ"),Modifier.padding(top=16.dp),fontWeight=FontWeight.SemiBold)
         Row(horizontalArrangement=Arrangement.spacedBy(5.dp)){listOf("dark" to t("Dark","มืด"),"light" to t("Light","สว่าง"),"system" to t("System","ระบบ")).forEach{(key,label)->FilterChip(s.theme==key,{engine.updateSettings(s.copy(theme=key))},label={Text(label)})}}
         Text(t("Language","ภาษา"),fontWeight=FontWeight.SemiBold)

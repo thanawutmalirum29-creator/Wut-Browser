@@ -32,6 +32,45 @@ class PackagingAttempts(unittest.TestCase):
         self.addCleanup(api.stop)
         self.evidence = Evidence(self.run)
 
+    def copied_plan(self, change=None, prior_change=None, conflict=False):
+        start = "2026-12-14T06:42:38Z"
+        run = dict(self.run, path=".github/workflows/ci.yml", run_started_at=start,
+                   head_repository=self.run["repository"])
+        prior = dict(run, run_attempt=1, run_started_at="2026-12-14T06:15:21Z")
+        prior.update(prior_change or {})
+        job = dict(self.jobs[1][1], name="evidence", id=100, runner_id=8, runner_name="linux",
+                   started_at="2026-12-14T06:15:25Z", completed_at="2026-12-14T06:15:35Z")
+        copy = dict(job, id=200, run_attempt=2)
+        copy.update(change or {})
+        retry = dict(self.jobs[2][0], name="device-tests-api35-regression", completed_at="2026-12-14T06:56:16Z")
+        record = dict(id=91, name="source-1", expired=False, digest="sha256:" + "1"*64,
+                      workflow_run=dict(id=65, repository_id=12, head_repository_id=12, head_sha="main-sha"))
+        files = [record, dict(record, id=92, name="android-api35-regression-evidence-2")]
+        if conflict:
+            files.append(dict(record, id=93, name="source-2", expired=True))
+        listing = {"total_count": len(files), "artifacts": files}
+        calls = [dict(total_count=2, jobs=[copy, retry]), listing, prior, dict(total_count=1, jobs=[job]), listing]
+        with patch("merge_evidence.api", side_effect=calls):
+            evidence = Evidence(run)
+            self.assertEqual(evidence.for_job(retry["name"]).artifact("android-api35-regression-evidence")["id"], 92)
+            owner = evidence.for_job("evidence")
+            self.assertIs(owner.downloaded, evidence.downloaded)
+            return owner.artifact("source")["id"]
+
+    def test_api35_only_retry_uses_original_plan_and_new_device_result(self):
+        self.assertEqual(self.copied_plan(), 91)
+
+    def test_reject_changed_execution_different_attempt_or_conflicting_file(self):
+        for change in ({"runner_id": 9}, {"steps": []}, {"conclusion": "failure"},
+                       {"completed_at": "2026-12-14T06:42:38Z"}, {"started_at": "2026-12-14T06:15:29Z"}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                self.copied_plan(change)
+        for change in ({"head_sha": "changed"}, {"status": "in_progress"}, {"run_attempt": 2}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                self.copied_plan(prior_change=change)
+        with self.assertRaisesRegex(ValueError, "Conflicting newer artifact"):
+            self.copied_plan(conflict=True)
+
     def test_cannot_resolve_a_partial_list_of_jobs(self):
         for page in ({'jobs': []}, {'jobs': self.jobs[2], 'total_count': 2}):
             with patch('merge_evidence.api', return_value=page), self.assertRaisesRegex(ValueError, 'Incomplete'):

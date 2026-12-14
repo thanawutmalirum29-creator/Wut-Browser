@@ -63,3 +63,7 @@ The verifier needs read access to the pull requests associated with the main com
 ## Publishing after a partial retry
 
 A Windows-only retry can leave the current Linux and container packages in the preceding attempt of the same main run. Resolve each job by its most recent occurrence, require a complete jobs list and a successful result for that occurrence, and read the receipt, launch checks and package from the same attempt. The current main run must be successful. A failed or skipped newer job blocks fallback. The PR can supply verified tests only. All published packages still come from the exact main SHA and the protected workflow repeats the signature, upgrade and public asset checks.
+
+### Selective retries that copy job rows
+
+A retry can assign a new job ID to a previously successful execution without producing a new archive. The CI and Web verifier checks that it finished before the retry started and matches the preceding successful job's timestamps, runner ID, runner name and complete step list. It verifies prior attempt identity and the original artifact's workflow, SHA and digest. A newly executed job must have its own evidence. A failure, skipped job, altered copy or conflicting newer archive stops validation. See `test_packaging_attempts.py` for the mixed API 35 retry in [run 49225554999](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49225554999).

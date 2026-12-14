@@ -2,6 +2,9 @@ package dev.wut.browser
 
 import android.Manifest
 import android.app.AlertDialog
+import android.app.role.RoleManager
+import android.os.Build
+import dev.wut.browser.core.UrlPolicy
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
@@ -86,8 +89,54 @@ class MainActivity : ComponentActivity(), BrowserHost {
         completion?.invoke(it)
     }
 
+    var incomingUrl by mutableStateOf<String?>(null)
+        private set
+
+    fun consumeIncomingUrl() { incomingUrl = null }
+
+    private fun acceptExternalLink(request: Intent) {
+        if (request.action != Intent.ACTION_VIEW) return
+        val url = request.dataString?.let(UrlPolicy::externalLink)
+        if (url == null) onMessage(tr("Unsupported web link", "ไม่รองรับลิงก์นี้"))
+        else incomingUrl = url
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (::engine.isInitialized) acceptExternalLink(intent)
+    }
+
+    private val browserRole = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { }
+
+    fun requestDefaultBrowser() {
+        if (Build.VERSION.SDK_INT >= 29) {
+            val roles = getSystemService(RoleManager::class.java)
+            if (roles != null && roles.isRoleAvailable(RoleManager.ROLE_BROWSER) && !roles.isRoleHeld(RoleManager.ROLE_BROWSER)) {
+                if (runCatching { browserRole.launch(roles.createRequestRoleIntent(RoleManager.ROLE_BROWSER)) }.isSuccess) return
+            }
+        }
+        runCatching { startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) }
+            .onFailure { onMessage(tr("Default apps unavailable", "ไม่พบการตั้งค่าแอปเริ่มต้น")) }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // An installed WebView APK can still have no active Android provider. Engine
+        // construction probes WebView features, so handle this before opening a session.
+        if (runCatching { android.webkit.WebView.getCurrentWebViewPackage() }.getOrNull() == null) {
+            val thai = resources.configuration.locales[0].language == "th"
+            AlertDialog.Builder(this)
+                .setTitle("Wut Browser")
+                .setMessage(if (thai) "โปรดเปิดใช้หรืออัปเดต Android System WebView ในการตั้งค่า Android แล้วเปิด Wut Browser อีกครั้ง"
+                    else "Enable or update Android System WebView in Android settings, then reopen Wut Browser.")
+                .setPositiveButton(if (thai) "เปิดการตั้งค่า" else "Open settings") { _, _ ->
+                    runCatching { startActivity(Intent(Settings.ACTION_APPLICATION_SETTINGS)) }
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .setOnDismissListener { finish() }
+                .show()
+            return
+        }
         enableEdgeToEdge()
         gaming = savedInstanceState?.getBoolean("wutGaming", false) ?: false
         fullscreenTabs = savedInstanceState?.getBoolean("wutFullscreenTabs", false) ?: false
@@ -102,6 +151,9 @@ class MainActivity : ComponentActivity(), BrowserHost {
             if (networkSnapshot.routeVersion != snapshot.routeVersion) networkDiagnostics.cancel("network_changed")
             networkSnapshot = snapshot
             engine.updateNetworkAvailability(snapshot.available && snapshot.blocked != true)
+        }
+        if (savedInstanceState == null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) {
+            acceptExternalLink(intent)
         }
         setContent { BrowserScreen(this, engine, diagnostics) }
     }
@@ -355,8 +407,16 @@ class MainActivity : ComponentActivity(), BrowserHost {
                     runCatching {
                         if (uri.scheme == "https") {
                             val browser = CustomTabsIntent.Builder().setShowTitle(true).build()
-                            if (signInTab != null) CustomTabsClient.getPackageName(this, null)?.let { browser.intent.setPackage(it) }
-                            browser.launchUrl(this, uri)
+                            // A default Wut Browser must never route an external sign-in back to itself.
+                            val provider = CustomTabsClient.getPackageName(this, null)?.takeUnless { it == packageName }
+                            if (provider != null) {
+                                browser.intent.setPackage(provider)
+                                browser.launchUrl(this, uri)
+                            } else {
+                                val outside = Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE)
+                                startActivity(Intent.createChooser(outside, title)
+                                    .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(componentName)))
+                            }
                         } else startActivity(Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE))
                     }.onFailure { onMessage(tr("No app can open this link.", "ไม่มีแอปที่เปิดลิงก์นี้ได้")) }
                 }

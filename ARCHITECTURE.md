@@ -1,0 +1,7 @@
+# Wut Browser integration
+
+The Browser project owns dev.wut.browser, the Local engine, remote sessions, profiles and signed release artifacts. WutOS launches this package and checks stable GitHub release metadata, digest, signer, SDK, ABI and version before requesting an Android installation. Changes to app ID, certificate, version codes, name of the universal APK or release tag affect installed users and the AOSP import. Coordinate those changes with [Wut Update](https://github.com/thanawutmalirum29-creator/WutOS/blob/main/docs/update.md).
+
+Android resolves general web links through MainActivity. UrlPolicy validates external input and upgrades supported HTTP links to HTTPS. BrowserScreen waits for session restoration and routes accepted links to the existing engine. Custom Tabs and the chooser avoid sending external sign-in back to Wut Browser. Android controls default app consent. Guard engine creation when Android has no active WebView provider.
+
+[Wut Keyboard](docs/KEYBOARD_OVERLAY.md) uses versioned layouts and timing derived from this project's keyboard and maintained in [WutOS](https://github.com/thanawutmalirum29-creator/WutOS/tree/main/keyboard). Generated Java and JavaScript stay local. Compose and Web render input for their respective editors. Cloud and desktop receivers use the same web implementation and the existing selected-session protocol. The Android IME lives in WutOS. No consumer fetches its layout at typing time.

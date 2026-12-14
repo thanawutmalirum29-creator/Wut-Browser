@@ -4,6 +4,25 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class BrowserPolicyTest {
+    @Test fun `link upgrades remove the parsed HTTP port without rewriting the URL suffix`() {
+        assertEquals("https://example.org/a%2Fb?v=:80#p", UrlPolicy.externalLink("http://example.org:080/a%2Fb?v=:80#p"))
+        assertEquals("https://[2001:db8::1]/", UrlPolicy.externalLink("HTTP://[2001:db8::1]:80/"))
+        assertEquals("https://[2001:db8::80]?x", UrlPolicy.externalLink("http://[2001:db8::80]?x"))
+        assertNull(UrlPolicy.externalLink("http://example.org:/"))
+        assertNull(UrlPolicy.externalLink("https://example.org:?q"))
+        assertNull(UrlPolicy.externalLink("http://user@example.org:080/"))
+    }
+
+    @Test fun `browser role input only opens explicit external web addresses`() {
+        assertEquals("https://example.org/game?a=1#room", UrlPolicy.externalLink("http://example.org:80/game?a=1#room"))
+        assertEquals("https://example.org/%2F?a=%25#x", UrlPolicy.externalLink("HTTPS://example.org/%2F?a=%25#x"))
+        assertEquals("https://example.org:8443/", UrlPolicy.externalLink("https://example.org:8443/"))
+        listOf("javascript:alert(1)", "file:///tmp/a", "content://private/a", "intent://example.org",
+            "example.org", "http://example.org:8080", "https://user@host/", "https://example.org/\n",
+            "https://wut-cloud.invalid/", "https://appassets.androidplatform.net/test/",
+            "https://example.org/" + "a".repeat(8192)).forEach { assertNull(UrlPolicy.externalLink(it)) }
+    }
+
     @Test fun `web addresses normalize to HTTPS and preserve legitimate query`() {
         assertEquals("https://app.wolvesville.com/", UrlPolicy.normalize("app.wolvesville.com/"))
         assertEquals("https://example.org/game?a=1#room", UrlPolicy.normalize(" https://example.org/game?a=1#room "))

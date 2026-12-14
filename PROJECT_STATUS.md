@@ -1,5 +1,7 @@
 # Wut Browser — สถานะและเอกสารรับช่วงงาน
 
+ดู [สถานะ Wut Keyboard และการรับลิงก์ Android](PROJECT_STATE.md) สำหรับหลักฐานการรวมกับ WutOS และ [งานส่งต่อ](HANDOFF.md) ก่อนทดสอบรุ่นถัดไป
+
 ## 0.2.0 · Game Library and Clone Manager
 
 Android 0.2.0 (11) · Desktop/Cloud 0.2.0 · Web 0.3.5 ต่อจาก [Stable 0.1.9](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.9) ดู [คลังเกมและ Host ส่วนตัว](docs/GAME_LIBRARY_020.md) กับ [เกณฑ์เผยแพร่](docs/RELEASE_PIPELINE.md) เปิดแท็บได้ตามทรัพยากรของเครื่อง การเชื่อมข้ามเครือข่ายต้องมีเส้นทางเข้าถึงได้หรือ Relay ที่ได้รับอนุญาต ยังไม่มี Relay สาธารณะที่กำหนดไว้
