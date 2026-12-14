@@ -1,3 +1,11 @@
+## Preview 0.2.1 · 15 Dec 2026, 05:31 Bangkok · merge on hold
+
+[PR #31](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/31) now points to `48af8cdf02594d14f102d06cc6fbf337635c1f7f` from `checkpoint/preview-021-integration-20261215`. Its synthetic merge `9c4943138fe23ad44732e45f5b5da7c77f3c5cf7` has main `f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e` first and that head second. Both trees match `8b097947776609e5db86ff4c050826031d964758`. #29 and #30 are ancestors. No release or change to Stable 0.2.0 / production Web 0.3.5.
+
+- [Android, Desktop, Cloud 49409267785](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49409267785), [Web 49409267818](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49409267818), [Runtime 49409267754](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49409267754) started 22:30 UTC. Read the latest attempt and source decisions before drawing conclusions.
+- Includes accepted/committed save ordering, toolbar notice placement, timed localization drags, runner resource measurements, legacy input leases and stricter Cloud ordered-input checks. Old `bc3960a` Cloud 30 and 60 passed, but its API 35 failures and canonical API 37 timeout remain failures. Never promote old measurements to changed inputs.
+- New hold. The unified receiver sent queued pre-disconnect input after a delayed ACK across offline/online in both capability fixtures. Verify cancellation on reconnect, legacy down retry and auto-repeat, and whether a rejected stale save can replace queued profile retirement before approving.
+
 # WutOS integration status · 14 December 2026
 
 ## Web 0.3.6 preview · [PR 29](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/29)
