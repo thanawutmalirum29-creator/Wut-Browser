@@ -1,5 +1,13 @@
 # WutOS integration status · 14 December 2026
 
+## Web 0.3.6 preview · [PR 29](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/29)
+
+[Guide, Android comparison and evidence](docs/WEB_DIRECT_036.md) · [Preview](https://fix-web-direct-recovery.wut-browser-web.pages.dev/)
+
+The checked preview build is `8bcd0f61ee06be1894282910` from `32572a842784539daad8b4895bbb409c7cfa00f1`. Both Pages hosts served all 62 shell routes byte-for-byte. Production remains Web 0.3.5. The Direct installer at `4da5271c300c9431cea8cb3a2587209a73317664` uses an integrity-checked released image and pinned source fixes. The old VPS and its address are retired permanently.
+
+Local and CI tests covered interrupted pairing recovery, Direct input and frames, isolated Caddy TLS, one 360p Host fixture with enforced 1 vCPU and 1024 MiB, paced 64/128/512 kbps image responses, live WebKit preview, and 8 retained local panes in three engines. The old external failure remains unattributed. A new owner-authorized public endpoint, physical iPad, manual Wolvesville check and endurance evidence are still pending. Keep release gates closed.
+
 [Project status](PROJECT_STATUS.md) tracks the product and release history. [PR 25](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/25) integrates Wut Keyboard 1.0.0 and HTTP/HTTPS intents. The public [v0.2.0](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.2.0) is code 11 and predates this integration. Keep its signed bytes and the verified Web 0.3.5 production pin unchanged.
 
 ## Verified integration
