@@ -1,0 +1,131 @@
+# Wut Browser · จุดส่งต่องานฉุกเฉิน 14 ธันวาคม 2569
+
+**หยุดพัฒนาตามคำสั่งเจ้าของ เก็บงานไว้บน [feature/smart-streaming-host](https://github.com/thanawutmalirum29-creator/Wut-Browser/tree/feature/smart-streaming-host)** เริ่มอ่านที่นี่เมื่อเจ้าของสั่งให้ทำต่อ ห้ามเริ่มจาก main เพียงอย่างเดียว โค้ดล่าสุดก่อนเอกสารนี้คือ [f402b08](https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/f402b08dc25e9c5882f659419a94687acf9b58ed) มี Git tree `9f5b584624c5345b4f7cb6a7bafa24bb785d995e` ปลายสาขาหลังจากนั้นเพิ่มเอกสารส่งต่อ ไม่มีการ Merge เปลี่ยน Production หรือลบสาขา
+
+**ความคืบหน้าประมาณ 48%** ตามเกณฑ์ 10 จาก 21 ขั้น เวลาตรวจ 16:37–16:41 UTC หรือ 23:37–23:41 น. ไทย ผล CI ด้านล่างเป็นภาพขณะส่งงาน ไม่ใช่ผลรับรองรุ่นใหม่
+
+- [แผนทั้งหมด](docs/MASTER_PLAN.md) ครอบคลุมคำสั่งเดิมให้พัฒนาแอปทุกแพลตฟอร์ม เชื่อมต่อให้ครบ แก้บั๊ก ออกรุ่นใหม่ และทยอยบันทึก GitHub พร้อมรายงานสถานะ
+- อ่านคำสั่งเต็มทั้งสามชุด [Browser, Release และ GitHub](docs/plan/01-browser-release.md) · [Smart Streaming และ Universal Host พร้อมเกณฑ์ทั้ง 14 ข้อ](docs/plan/02-streaming-host.md) · [Android Always-On และ Auto Recovery](docs/plan/03-android-recovery.md)
+- [ทะเบียน 50 สาขา สถานะ CI รายงานทดสอบ และไฟล์ที่เปลี่ยนทุกช่วง](docs/plan/CHECKPOINT_2026-12-14.md) · [บันทึกการทำงานและทดสอบก่อนหน้า](HANDOFF.md) · [สถานะโครงการ](PROJECT_STATUS.md) · [Roadmap](ROADMAP.md) · [กฎของ repo](AGENTS.md)
+- [Release Pipeline](docs/RELEASE_PIPELINE.md) · [การใช้ผลเดิม](docs/CI_REUSE.md) · [คำสั่ง CI เดิมของเจ้าของ](https://github.com/thanawutmalirum29-creator/Wut-Browser/issues/3) · [Wut Keyboard](docs/KEYBOARD_OVERLAY.md)
+
+**บล็อกการ Merge ของ feature** ชุด Web เต็มที่เริ่มก่อนคำสั่งหยุดจบด้วยข้อผิดพลาดบน Firefox ใน local-files-ui ที่บรรทัด 217 ห้ามอ้างว่าชุดทั้งหมดผ่าน ไม่มีการแก้หรือรันทดสอบรอบใหม่หลังคำสั่งหยุด
+
+## รุ่นและปลายสาขา
+
+| รายการ | ข้อมูลที่ยืนยันได้ | สถานะและข้อควรระวัง |
+| --- | --- | --- |
+| [Stable v0.2.0](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.2.0) | Android 0.2.0 versionCode 11, Desktop และ Cloud 0.2.0, [Web Production 0.3.5](https://wut-browser-web.pages.dev/) | Release ล่าสุดที่ตรวจพบ มาจาก fb8f893 มี 19 assets รวม SHA256SUMS ข้อมูล Production อยู่ใน web/production-web.json |
+| [main](https://github.com/thanawutmalirum29-creator/Wut-Browser/tree/main) | `f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e` | ยังไม่รวม #29 หรือ #30 เก็บ pin เว็บเดิม |
+| [#29](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/29) · [fix/web-direct-recovery](https://github.com/thanawutmalirum29-creator/Wut-Browser/tree/fix/web-direct-recovery) | `39685fd0ac70f20f2dd24cc11a1c4ada738bb8ae` · Web 0.3.6 Fit 4 | Draft เปิดอยู่ [Web Preview เดิม](https://fix-web-direct-recovery.wut-browser-web.pages.dev/) ต้องรักษาไว้ Web และ Runtime ผ่าน Android ถูกยกเลิก |
+| [#30](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/30) · [release/connections-021](https://github.com/thanawutmalirum29-creator/Wut-Browser/tree/release/connections-021) | `1e2e20384d0cf37c08bb3623ec726ef0bee02436` · Android 0.2.1 versionCode 12, Desktop และ Cloud 0.2.1, Web 0.3.6 | เปิดอยู่ ฐาน main สถานะ MERGEABLE และ UNSTABLE ณ เวลาตรวจ รอผลรอบยาว หัวข้อ PR ยังกำหนด qualify-cloud ห้ามตีความว่าพร้อมปล่อย Stable |
+| [feature/smart-streaming-host](https://github.com/thanawutmalirum29-creator/Wut-Browser/tree/feature/smart-streaming-host) | `f402b08dc25e9c5882f659419a94687acf9b58ed` · เลขรุ่นเหมือน #30 มีโค้ดเพิ่ม 43 ไฟล์ก่อนเอกสารนี้ | สาขาที่ต้องทำต่อ ยังไม่เปิด PR แยก Workflows ทดสอบเต็มของ #30 ไม่ได้ตรวจงานเพิ่มนี้ |
+| [Web Preview ที่ผูกกับ f402b08](https://ba524316.wut-browser-web.pages.dev/) | GitHub Check ของ Cloudflare Pages รายงาน deploy สำเร็จ [ลิงก์ประจำสาขา](https://feature-smart-streaming-host.wut-browser-web.pages.dev/) | มี Update Center ในซอร์ส ทดสอบการสลับในเครื่องแล้ว ยังไม่ได้เทียบไฟล์ออนไลน์ทุกรายการของ f402b08 หรือทดลองบน iPad จริง |
+| รุ่นถัดไป | เป้าหมาย v0.2.1-preview ก่อน v0.2.1 Stable | ยังไม่ออก GitHub Preview ที่ลงนาม ยังไม่ได้โปรโมตเว็บจริง เลขรุ่นในซอร์สไม่ยืนยันการเผยแพร่ |
+
+ตรวจด้วย git merge-base แล้วว่า main → #29 → #30 → สาขา feature เป็นงานต่อเนื่องกัน แก้คำอธิบาย #29 และ #30 พร้อมตรวจหัวสาขาและสถานะ Draft เดิมแล้ว จึงไม่ต้องสร้าง PR ซ้ำ ไม่ต้อง cherry-pick #29 ทับงานเดิม และยังไม่ควรปิดหรือลบสาขา
+
+## วิธีคิดเปอร์เซ็นต์
+
+แบ่ง 7 หมวดน้ำหนักเท่ากัน หมวดละ 3 ขั้น ได้แก่ เริ่มมีโค้ดหรือผลงานที่ตรวจได้ ผ่านการทดสอบเบื้องต้นของหมวด และผ่านเกณฑ์รับงานทั้งหมด ตัวเลขสะท้อนขั้นที่มีหลักฐาน ไม่ได้ประมาณชั่วโมงที่เหลือ งานย่อยภายในแต่ละหมวดยังมีความยากต่างกัน
+
+| หมวด | ขั้น | ความคืบหน้า | ทำแล้ว | เกณฑ์ที่ยังขาด |
+| --- | ---: | ---: | --- | --- |
+| Hotfix และการเชื่อมต่อเดิม | 2/3 | 67% | แก้ ZXing และ Windows เปลี่ยนคุณภาพระหว่าง Auto Fit กับ failover, QR, WUT1/WUT2, API 35/37 | รอผลครบและตรวจหลักฐานตาม SHA |
+| Smart Streaming | 2/3 | 67% | แบ่งงบ Snapshot, แยกโฟกัสภาพกับคำสั่ง, โหมดตามเวลา/เปลี่ยนภาพ/สั่งเอง/พัก, preset, profile, เพดานข้อมูล, probe และ Auto Fit | ทดสอบทุกความเร็ว ทุกจำนวนจอ หลาย Host ความเที่ยงตรง และความสามารถที่ยังขาด |
+| Update Center | 2/3 | 67% | แพ็ก Stable ที่ตรวจแฮช ใช้ SW เดียว แยกแคช สลับไปกลับด้วยการยืนยัน ตรวจ schema ทดสอบสาม engine | ตรวจบน deployment จริง อัปเกรดข้ามรุ่น PWA และ iPad รวมถึงกรณีพื้นที่ไม่พอ |
+| Universal Host รวม Android Always-On | 2/3 | 67% | Dashboard, จอเสมือน, บริการเบื้องหลัง, การกู้สิทธิ์และแท็บ, Relay แบบเลือกเอง, Desktop และ Linux ที่มีอยู่ | ยังไม่ผ่าน Android จริงกับ Web, Windows Native เพิ่มเติมและ Linux installer ครบชุด ดูรายการด้านล่าง |
+| Preview | 2/3 | 67% | มี Web Preview ผ่านการตรวจไฟล์ออนไลน์ของ 15739ba และการทดสอบในเครื่องของ f402b08 | APK และชุดเผยแพร่ Preview ที่ลงนามยัง 0% ต้องผ่าน qualification และติดตั้งทับ |
+| อุปกรณ์และเครือข่ายจริง | 0/3 | 0% | มีแผนทดสอบและผลจำลองแยกไว้ | ยังไม่มีโทรศัพท์ iPad และ VPS ใหม่ที่เจ้าของอนุญาตสำหรับงานนี้ |
+| Stable รุ่นใหม่และจัดสาขาขั้นสุดท้าย | 0/3 | 0% | บันทึกสถานะและความสัมพันธ์สาขาไว้แล้ว | ยังไม่เริ่มเผยแพร่ Stable และลบสาขา ต้องตรวจ WutOS, Tags, Releases, Deployment ครบก่อน |
+
+## จุดแก้ไขและผลกระทบ
+
+| Commit หรือช่วง | ไฟล์หลักและสิ่งที่เปลี่ยน |
+| --- | --- |
+| #29 ถึง [1e2e203](https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/1e2e203) | settings.gradle.kts เพิ่มแหล่ง Maven ที่จำกัด dependency ของ ZXing คงระบบ QR ไว้ แก้ลำดับปรับความละเอียดหลัง Auto Fit ในตัวรับภาพ ปรับ desktop/test/network-smoke.mjs ให้ตรวจการเปลี่ยนถี่ระหว่างเชื่อมต่อคืน แก้การกู้สิทธิ์ Android และ Desktop ตรวจ build.gradle.kts และ release controls ประกอบ |
+| [dbd753d](https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/dbd753d) | docs/MASTER_PLAN.md, docs/plan และ ROADMAP.md รวมแผนเดิมกับแผนใหม่ |
+| [b01a456](https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/b01a456) และ [1ee5a61](https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/1ee5a61) | app/src/main/assets/cloud/stream-budget.js, stream-controls.js, unified.js/html/css, CloudTabReceiver.kt, web/scripts/network.mjs, cloud/public/protocol.mjs, desktop/host/browser.mjs และ HostSessions.kt ทำงานร่วมกันบน Web, Desktop และ Android |
+| [d42261b](https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/d42261b) | AndroidManifest.xml, CloudHostService.kt, HostRecovery.kt, SessionStore.kt, HostSessions.kt, HostedWebView.kt, PeerWire.kt, PrivateHost.kt, CloudHostSwitch.kt และ unit tests เพิ่มการกู้คืนแบบเจ้าของควบคุม การแจ้งเตือน ปุ่มหยุด และภาพย่อ |
+| [15739ba](https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/15739ba) | direct-client.js, direct-worker.js, cloud/public/relay.mjs, cloud/public/test/direct-e2e.mjs, desktop/host/test/peer.test.mjs, web/src/main.ts, i18n.ts และ direct-diagnostics.ts รองรับ Web WUT2 ผ่าน HTTPS/WSS ที่อนุญาต ดู [วิธีเชื่อม](docs/WEB_PEER.md) |
+| [c3178b9](https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/c3178b9) | DirectHosts.kt แชร์นโยบาย DNS สาธารณะ, PrivateHost.kt และ Dashboard รับ Relay ที่เจ้าของยืนยัน บันทึกข้อจำกัดก่อน disconnect/revoke ป้องกันสิทธิ์เก่ากลับมาหลัง process หาย |
+| [f402b08](https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/f402b08) | web/public/sw-source.js, update-center.js, web/scripts/build-shell.mjs, pack-stable.py และ web/tests/update-center.mjs เก็บงานล่าสุดทั้งหมด แยก Stable/Preview ภายใน Origin เดียว ไฟล์ ZIP เดิมยืนยันด้วย SHA-256 แล้ว เพิ่มทางกลับใน HTML ของ Stable ภายในแพ็ก โดยไม่เปลี่ยนสคริปต์แอปเก่าและไม่แก้ Production |
+
+## หลักฐานทดสอบล่าสุด
+
+- [รอบ #30 บน 1e2e203](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49328541180) ผ่าน 22 จาก 25 งานที่ต้องใช้ หรือ 88% ที่ 16:37:55 UTC ผ่าน build, Desktop สองระบบ, Cloud Host, smoke 1/2/4/6/8 จอ, เครื่องจำลอง API 35 และ 37 และ 8 สตรีม 30 นาที จบ 16:29:24 UTC รอบ 60 และ 120 นาทีเริ่มพร้อมกัน 15:58:32 UTC ยังรันอยู่ รอ verify-complete-evidence ไม่นับ retire ที่ข้ามตามเงื่อนไข
+- [Web CI ของ #30](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49328541090) ผ่าน 9 งาน [Web Runtime](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49328541107) ผ่าน 5 งาน [รอบก่อนหน้า 27cf277](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49327230670) มีปัญหา ZXing และ Windows อย่าปะปนผล
+- สาขา feature ผ่าน Core 52/52 และ Android JVM 27/27 ที่ c3178b9 รวม 79 รายการ สร้าง Debug APK และ AndroidTest APK พร้อม lintDebug สำเร็จ ยังไม่ได้ทดสอบชุดเพิ่มนี้บนโทรศัพท์หรือยืนยันติดตั้งทับด้วยลายเซ็นจริง
+- Smart Streaming ผ่าน scheduler 5/5, ชุด Node Desktop รวม Host และ Supervisor 43/43 โดยใช้ Electron 45.7.0 กับ sandbox ของ Chromium และ Cloud public 23/23 HTTPS/WSS บน loopback ผ่าน UI จับคู่ Web กับ Desktop Host, คำตอบแรกหาย, reload, ขอภาพ, probe, ปิดและลืมเครื่อง ทดสอบสองโปรไฟล์และการปรับภาพ 64/128/512 kbps เฉพาะการหน่วงส่วนข้อมูลภาพ
+- ที่ 15739ba ตรวจไฟล์จาก [Preview เดิมของ feature](https://0c8a7292.wut-browser-web.pages.dev) ตรง 63/63 รวมทั้งตรวจ manifest แยก build 92260c0d2e0ecdb4f4ed33b1 ส่วน f402b08 สร้างในเครื่องได้ build f2ac8bd625aa5516bb102e0e ผ่านชุด Update Center ใน Chromium, Firefox และ WebKit ทั้งสลับรุ่นออนไลน์และออฟไลน์ ตรวจไฟล์เสีย ฐานข้อมูลใหม่กว่า ป้องกันสลับเมื่อเปิดหน้าต่างอื่นหรือเกม รักษาประวัติ ค่าตั้ง และอ่านสิทธิ์จำลองที่เข้ารหัสได้อีกครั้งเมื่อกลับ Preview
+- ผลสุดท้ายของ `npm --prefix web test` บนโค้ด f402b08 เป็น **FAILED** ผ่าน 6 จาก 7 ชุด ได้แก่ storage, pwa-lifecycle, hosting (421 assertions), browser (130), pwa-compat (172) และ local-files (306) ชุด local-files-ui ผ่าน Chromium 92 assertions ส่วน Firefox ทำถึง 79 assertions แล้วล้มเหลวในขั้น actual browser-process reopen and stopped-origin offline file download ด้วย `Error: Timed out: selected exact game` ที่ web/tests/local-files-ui.mjs ตำแหน่ง 39:220 → 42:110 → 217:198 รุ่น Firefox ในเครื่อง 153.0 สาเหตุยังไม่ยืนยัน รอบก่อนเคยผ่านจึงต้องแยกปัญหาจังหวะเวลาออกจาก regression ผลนี้คนละชุดกับ Update Center สาม engine และ CI ของ #30
+
+## บั๊กที่เจอและข้อควรระวังสำหรับคนรับงาน
+
+1. เคย resolve com.google.zxing:core:3.5.3 ไม่ได้ และ Windows ไม่กลับมาที่ 480p หลังเปลี่ยน Gateway ขณะปรับ Auto Fit แก้ทั้งสองจุดแล้วบน #30 ห้ามเอา QR ออก ลด assertion หรือเพิ่ม timeout เป็นทางแก้หลัก
+2. Chromium อาจส่ง HTTP ซ้ำเมื่อ socket ปิดก่อน headers มาถึง Host ต้องปฏิเสธรหัสเดิมที่ถูกใช้ไปแล้ว ชุดทดสอบแยกกรณีรับ headers แต่คำตอบหายกับกรณี replay ออกจากกัน ตรวจการกู้ grant ด้วย info ใหม่ ห้ามเล่นเกมเองหรือส่ง input เดิมซ้ำ
+3. WUT2 จาก Web ต้องใช้ Relay ที่เจ้าของอนุมัติแยกจาก QR และต้องรองรับ seeded grant ตรวจ Origin และ Host ID ตาม allowlist ไม่มี Relay สาธารณะเปิดให้เอง แอปยังใช้ Direct ได้เมื่อมีเส้นทาง TCP ส่วน WUT1 ใช้ Linux Direct สิทธิ์ผูกกับ Origin อย่าคัดลอก key, QR, grant, cookie หรือข้อความที่พิมพ์ลง log
+4. Android ต้องรองรับโปรไฟล์ WebView และ proxy การกู้เก็บ activation, profile, session, URL และลำดับควบคุมในข้อมูลที่ป้องกันด้วย Keystore โปรไฟล์ที่อนุญาตต้องไม่ถูกลบทิ้งเมื่อเริ่มใหม่ การกู้หลัง process ตายอาจโหลดหน้าใหม่และไม่สามารถคืนหน่วยความจำเกมได้ ตรวจกรณีสิทธิ์ถูกเพิกถอนขณะบันทึก การเริ่มหลังเปิดเครื่องต้อง opt-in หยุดทันทีเมื่อเจ้าของสั่งหยุด Force Stop หรือเพิกถอนสิทธิ์ ห้ามเปิด Activity มารบกวน
+5. งบปัจจุบันวัดข้อมูลภาพ Snapshot ที่ชั้นแอป อาจเกินชั่วคราวได้หนึ่งเฟรม ยังไม่ได้รับรองปริมาณรวม TLS, headers, เสียง, WebRTC หรือระดับเครือข่าย ห้ามแสดงความละเอียด FPS และ codec ที่ Host ไม่ประกาศ ยังขาดผลหลาย Host, Delta/tiles/region, เสียง และการทดสอบโหมดความละเอียดสูงจริง
+6. Update Center ต้องใช้ HTTPS หรือ localhost ที่รองรับ Service Worker และ IndexedDB หากตรวจความเข้ากันไม่ได้ให้คงรุ่นเดิมไว้ การ build ในเครื่องต้องส่ง WUT_STABLE_ARCHIVE จึงจะมีตัวเลือก Stable ส่วน GitHub Actions และ Pages ใช้แพ็กตาม digest ที่ pin อัตโนมัติ อย่าเปลี่ยน web/production-web.json เพื่อทดลอง ทดสอบการเปลี่ยนชุด SW ข้าม deployment แคชหาย และ schema ก่อนอนุมัติจริง ตรวจชื่อเวอร์ชันใน web/tests/update-center.mjs เมื่อ bump รุ่น
+7. Linux Direct ยัง pin ที่ e1dfdc1 ใน web/public/direct-host.json แยกจากงาน feature ต้องตรวจ bootstrap.sh SHA-256, architecture และ image digest ก่อนเปลี่ยน pin ตรวจ bind mounts ของ compose.prebuilt.yaml ให้ตรงซอร์สและทดสอบ rollback โดยเก็บ volume เดิม ห้ามใช้ IP เก่าที่เลิกเช่า ห้ามสร้างเครื่องเสียเงินหรือเปิด Public Relay เอง
+8. เคยได้ HTTP 403 จาก Wolvesville และ TikTok บน VPS ทั้งผ่าน Host และ Chrome ตรง ยังไม่มีผลจาก Android หรือ Windows จริง ห้ามหลบระบบยืนยันตัวตนหรือสรุปว่าหายแล้ว ต้องรักษา Local, Cloud, โปรไฟล์เดิม, Wut Keyboard และตัวเลือกแป้นพิมพ์ระบบ
+
+## วิธีรับงานและตรวจซ้ำเมื่อได้รับคำสั่งให้ทำต่อ
+
+เริ่มจาก clone ใหม่หรือ checkout ปลาย remote ที่ตรวจแล้ว ถ้ามีงานค้างในเครื่องเดิมให้เก็บไว้ก่อน สาขา local ชื่อเดียวกันอาจยังอยู่ที่ SHA ของการเตรียม commit ให้ยึด origin เป็นหลัก ตรวจ tree และผลจริงจาก GitHub ทุกครั้ง
+
+```bash
+git clone --branch feature/smart-streaming-host https://github.com/thanawutmalirum29-creator/Wut-Browser.git
+cd Wut-Browser
+git fetch origin --tags
+git status --short --branch
+git log -5 --oneline
+git merge-base --is-ancestor 39685fd 1e2e203
+git merge-base --is-ancestor 1e2e203 HEAD
+git diff --name-status f402b08 HEAD
+gh pr list --state open
+gh pr checks 30
+gh run view 49328541180
+gh run list --branch main --limit 10
+gh release list --limit 5
+```
+
+รอบนี้ git push ด้วยบัญชี CLI คนละบัญชีเคยได้ 403 จึงบันทึกผ่าน GitHub connector ที่เข้าถึง repo เจ้าของ แล้ว fetch และเปรียบเทียบ Git tree ทุกครั้ง ห้ามเก็บ token ในไฟล์ ห้าม force push การเปลี่ยน SHA ของ commit ที่มี tree ตรงกันไม่ใช่งานที่หาย
+
+คำสั่งทดสอบหลักสำหรับรอบถัดไป ใช้ JDK 21, Android SDK ตาม Gradle, Node 24 ตาม CI, Python 3, sandbox ของ Chromium และ Electron ตาม lockfile ติดตั้งเฉพาะ dependency ที่ยังไม่มี เลือก WUT_CHROMIUM ตามเครื่อง ตามลำดับเดียวกับ workflow ของ repo
+
+```bash
+bash gradlew :core:test :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug
+npm --prefix web ci
+npm --prefix desktop ci
+npm --prefix cloud/public ci --ignore-scripts
+npm --prefix cloud ci --ignore-scripts
+(cd web && npx playwright install chromium firefox webkit)
+export WUT_CHROMIUM="$(cd web && node -p 'require("playwright").chromium.executablePath()')"
+archive_dir="$(mktemp -d)"
+gh release download v0.2.0 --pattern 'wut-web-0.3.5-static.zip' --dir "$archive_dir"
+export WUT_STABLE_ARCHIVE="$archive_dir/wut-web-0.3.5-static.zip"
+npm --prefix web run build
+npm --prefix desktop run sync
+node --test cloud/test/stream-budget.test.mjs
+npm --prefix cloud/public test
+node --test --test-concurrency=1 desktop/test/*.test.cjs desktop/host/test/*.test.mjs desktop/supervisor/test/*.test.cjs desktop/supervisor/test/gateway.integration.cjs
+node cloud/public/test/direct-e2e.mjs
+(cd web && node tests/update-center.mjs chromium,firefox,webkit)
+npm --prefix web test
+python3 -m unittest discover -s scripts -p 'test_*.py'
+```
+
+## ลำดับงานค้าง
+
+1. **ตรวจหลักฐานก่อนขยับสาขา** อ่าน AGENTS.md และแผนเต็ม เปิด Actions ของ #30 ตรวจ 60/120 นาทีและ verify-complete-evidence แยกจากรอบเก่า ตรวจ PR ที่ทับกัน release ที่กำลังทำงาน เวอร์ชันและหัว main หากพบปัญหาให้วิเคราะห์ job และไฟล์จริงก่อนรันซ้ำ ห้ามนำผลคนละ tree มานับแทนกัน
+2. **ตรวจข้อผิดพลาด Firefox ก่อน** ใช้ build และ archive เดียวกับด้านล่าง รัน `npm --prefix web run test:local-files-ui` เก็บ web/test-results/local-files-ui/report.json ตรวจการคืนค่า game ที่เลือกหลังเปิด process ใหม่, สถานะ offline, Cache และ IndexedDB เทียบ c3178b9 กับ f402b08 อย่าลด assertion หรือแค่เพิ่ม timeout เมื่อแก้แล้วให้รัน Web เต็มซ้ำ เช็กไฟล์และ manifest ของ Preview f402b08 จาก HTTPS เทียบ SHA-256 กับ build ที่ตรวจแล้ว ตรวจการอัปเกรด SW จากรุ่นก่อนและย้อนกลับใน Origin เดิมบน PWA จริง ตรวจ UI เกมไม่เลื่อนเมื่อเปิดเมนู คีย์บอร์ดไทย/อังกฤษ คัดลอกและวาง การสัมผัส การหมุนจอ และกรณีที่ข้อมูลเคยเสีย วางการทดสอบ Update Center เข้า CI หลังตรวจ dependency ของแต่ละ runner
+3. **ยืนยัน Android Host ร่วมกับ Web และ Smart Streaming** ต่อจาก AndroidHostDeviceTest.kt ตรวจหลายจอเสมือนแยกโปรไฟล์ คราวละแท็บ ทั้ง LAN และ Relay ส่วนตัว ตรวจหลุดเน็ต สลับ Wi-Fi/มือถือ ล็อกจอ เปิดแอปอื่น renderer crash, process death, reboot หลัง unlock, ปิด opt-in, Stop จาก notification, Force Stop, ถอนสิทธิ์ระหว่าง offline ตรวจ Wake Lock, battery, thermal, ลดโหลดภาพย่อ และไม่ทำคำสั่งซ้ำ เก็บผลเครื่องจำลองกับเครื่องจริงคนละชุด
+4. **วัดหลายจอและหลาย Host** ทำ traffic shaping ที่ 4/8/16/32/64/128/256/512/1000 kbps กับ 1/2/4/6/8 จอและเพิ่มตามทรัพยากร เก็บ throughput จริง FPS อายุภาพ input latency, CPU, RAM, swap และความร้อน ตรวจสลับโฟกัสอัตโนมัติและล็อกโฟกัส การพิมพ์ไม่ผิดจอ การหยุดภาพจอซ่อน การรักษา Session, caps, codec, audio, negotiation และ Host รุ่นเก่า เทียบเกณฑ์ทุกข้อในแผน
+5. **งานติดตั้งและ Native Host ที่ยังไม่ได้ทำครบ** เพิ่มหน้าเลือก Android APK, Windows EXE กับ PowerShell ตรวจ SHA-256 และ Linux Terminal ตรวจ Windows 10/11 และ Server 2022/2025, engine ที่ติดตั้งจริง, หน้าต่างที่อนุญาต, headless, startup, lock/RDP และ Native Linux desktop รักษา Docker รุ่นเดิม ทดสอบรุ่นใหม่และเก่า เพิ่ม wut logs และ help ที่ชัดเจนโดยไม่เผยข้อมูลลับ ดู cloud/bootstrap.sh, cloud/deploy/wut และ cloud/deploy/prepare-direct.sh
+6. **Preview ก่อน Stable** รักษา #29 และ #30 จนยืนยันสายงาน ตรวจการรวมงาน feature กับ hotfix โดยไม่ทำ PR ซ้ำ ใช้แผนตาม docs/RELEASE_PIPELINE.md และช่องทาง Preview ให้ตรงกับ commit ที่จะเผยแพร่ ตรวจ Android upgrade จาก APK 0.2.0 versionCode 11 โดยไม่ล้างข้อมูล ตรวจ certificate เดิม Windows/Linux packages และ 8 สตรีม 30/60 นาทีของรุ่นที่จะออก ตรวจทุก artifact และแท็ก v0.2.1-preview ก่อนรายงาน อย่าตั้ง Latest หรือเปลี่ยน Production
+7. **ทดสอบจริงก่อนรับงาน** รอเครื่องใหม่ที่เจ้าของอนุญาตสำหรับ VPS, iPad และ Android จริง ทดสอบการเข้าเกมโดยผู้ใช้เอง ตรวจการเข้าถึงเว็บตามจริง เมื่อครบเกณฑ์ทั้งหมดรวม 30/60/120 นาทีของ Stable จึงทำ release ตามกระบวนการ ตรวจไฟล์ที่เผยแพร่ เว็บไซต์ Production และ WutOS ที่รับเฉพาะ signed stable APK
+8. **จัด GitHub ขั้นสุดท้าย** ตรวจ diff, commits ที่ยังไม่ได้รวม, cherry-pick, workflow และ deployment ทีละสาขาตามทะเบียนที่แนบ คง Tags และ Releases ลบเฉพาะเมื่อยืนยันไม่มีงานหายและถึงขั้นตอนที่เจ้าของกำหนด เป้าหมายระยะสุดท้ายคือเหลือ main ถาวร ทุกช่วงลงมือครั้งถัดไปให้ปรับ HANDOFF.md กับ AI_HANDOFF.md และบันทึกขึ้น GitHub บ่อย ๆ
+
+**สถานะหยุด** เจ้าของสั่งให้ใช้รอบนี้เพื่อบันทึกและส่งต่อเท่านั้น ไม่มีคำสั่งให้เริ่มขั้นถัดไปในรอบเดียวกัน
