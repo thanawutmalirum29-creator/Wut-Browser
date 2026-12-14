@@ -1,0 +1,76 @@
+name: Receiver authenticated recovery diagnostic
+
+on:
+  push:
+    branches: ['work/receiver-recovery-diagnostic-434']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: receiver-recovery-diagnostic-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  observe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24.24.0'
+          cache: npm
+          cache-dependency-path: cloud/package-lock.json
+      - name: Install the unchanged locked receiver test dependencies
+        working-directory: cloud
+        run: npm ci --ignore-scripts
+      - name: Retain exact diagnostic source and browser identity
+        run: |
+          mkdir -p evidence/receiver-recovery-diagnostic
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, subprocess
+          baseline = '434f871de9c3c6f54036ac0fe4221cbccac7a4a2'
+          test = 'cloud/test/peer-session-recovery.test.mjs'
+          workflow = '.github/workflows/diagnostic-receiver-recovery.yml'
+          def git(*args):
+              return subprocess.check_output(['git', *args], text=True).strip()
+          changed = git('diff', '--name-only', baseline, 'HEAD').splitlines()
+          assert set(changed) == {test, workflow}, changed
+          files = [test, workflow, 'app/src/main/assets/cloud/unified.js',
+                   'app/src/main/assets/cloud/direct-client.js', 'app/src/main/assets/cloud/direct-worker.js',
+                   'cloud/control.mjs', 'cloud/package.json', 'cloud/package-lock.json']
+          report = {'diagnosticOnly': True, 'qualification': False, 'baseline': baseline,
+                    'source': git('rev-parse', 'HEAD'), 'tree': git('rev-parse', 'HEAD^{tree}'),
+                    'run': os.environ['GITHUB_RUN_ID'], 'attempt': os.environ['GITHUB_RUN_ATTEMPT'],
+                    'imageVersion': os.environ.get('ImageVersion'),
+                    'node': subprocess.check_output(['node', '--version'], text=True).strip(),
+                    'browser': subprocess.check_output(['/usr/bin/google-chrome', '--version'], text=True).strip(),
+                    'sandbox': 'The selected original fixture explicitly sets chromiumSandbox:true.',
+                    'testSelection': 'authenticated recovery never replays keyboard input or unnumbered navigation',
+                    'changedFiles': changed,
+                    'files': {p: hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest() for p in files}}
+          assert report['node'] == 'v24.24.0'
+          pathlib.Path('evidence/receiver-recovery-diagnostic/source.json').write_text(json.dumps(report, indent=2) + '\n')
+          PY
+      - name: Observe the unchanged assertion once in real Chromium
+        working-directory: cloud
+        env:
+          WUT_CHROMIUM: /usr/bin/google-chrome
+        run: |
+          set +e
+          node --test --test-name-pattern='^authenticated recovery never replays keyboard input or unnumbered navigation$' test/peer-session-recovery.test.mjs 2>&1 | tee ../evidence/receiver-recovery-diagnostic/original-test.tap
+          status=${PIPESTATUS[0]}
+          printf '%s\n' "$status" > ../evidence/receiver-recovery-diagnostic/test-exit.txt
+          exit "$status"
+      - name: Retain diagnostic originals even when the assertion fails
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: receiver-recovery-diagnostic-${{ github.run_attempt }}
+          path: evidence/receiver-recovery-diagnostic
+          if-no-files-found: error
+          retention-days: 30

@@ -165,6 +165,24 @@ test('authenticated recovery never replays keyboard input or unnumbered navigati
     assert.equal(await r.page.evaluate(() => window.wutTab.navigate('https://game.example/other')),false)
     await r.page.waitForFunction(() => window.wutTab.info().status === 'Online')
     const calls = await r.calls()
+    // Diagnostic-only: retain the exact call snapshot used by the unchanged
+    // assertions below. Tokens and owned fixture identifiers are redacted.
+    const stateAtDiagnostic = await r.page.evaluate(() => ({
+      profile: structuredClone(window.receiverFixture.profile),
+      allocations: window.receiverFixture.allocations,
+      calls: structuredClone(window.receiverFixture.calls)
+    }))
+    const redact = value => Object.fromEntries(Object.entries(value).map(([key, item]) =>
+      ['host', 'id', 'token'].includes(key) ? [key, item === r.initial[key] ? '<same-owned-'+key+'>' : '<different-'+key+'>']
+        : [key, item]))
+    console.log('WUT_RECOVERY_DIAGNOSTIC '+JSON.stringify({
+      diagnosticOnly: true, qualification: false, originalAssertionsRetained: true,
+      scope: 'Shipped receiver in real Chromium with the original authenticated-worker-result fixture; not a native remote Host execution.',
+      initialProfile: redact(r.initial),
+      assertionCalls: calls.map(redact),
+      stateAtDiagnostic: {profile: redact(stateAtDiagnostic.profile), allocations: stateAtDiagnostic.allocations,
+        calls: stateAtDiagnostic.calls.map(redact)}
+    }))
     assert.equal(calls.filter(call => call.op === 'control').length,1,'recovery is not a lost control ACK')
     assert.equal(calls.filter(call => call.op === 'navigate').length,1,'an unnumbered navigation is never replayed')
     assert.equal(calls.filter(call => call.op === 'open').length,1,'only a frame may ask to reopen')
