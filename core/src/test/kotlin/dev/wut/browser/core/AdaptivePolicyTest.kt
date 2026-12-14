@@ -146,4 +146,43 @@ class AdaptivePolicyTest {
         assertEquals(1, ResourcePolicy.residentCap(custom.copy(customResidentCap = -20), normal))
         assertEquals(16, ResourcePolicy.residentCap(custom.copy(customResidentCap = 100), normal))
     }
+
+    @Test fun `critical reclamation exhausts idle residents before pinned and keep running`() {
+        val critical = normal.copy(pressure = PressureLevel.CRITICAL)
+        val protected = listOf(ordinary("game").copy(isGame = true), ordinary("opener"),
+            ordinary("popup").copy(openerTabId = "opener"), ordinary("remote").copy(cloud = CloudTarget.Auto),
+            ordinary("visible"), ordinary("input", state = TabLifecycle.Active))
+        val idle = ordinary("idle", selectedAt = 20_000)
+        val pin = ordinary("pinned", selectedAt = 10_000).copy(pinned = true)
+        val keep = ordinary("keep").copy(keepAlive = true)
+        fun next(vararg rows: BrowserTab) = ResourcePolicy.planAdaptive(protected + rows, setOf("visible"),
+            custom, critical, 100_000).singleOrNull()?.tabId
+        assertEquals("idle", next(keep, pin, ordinary("newer", 30_000), idle))
+        assertEquals("pinned", next(keep, pin))
+        assertEquals("keep", next(keep))
+        assertNull(next())
+    }
+
+    @Test fun `recovery gives a kept resident priority without undoing a manual suspension`() {
+        val keep = ordinary("keep", 1, TabLifecycle.Suspended).copy(keepAlive = true)
+        val others = listOf(ordinary("recent", 90_000, TabLifecycle.Suspended),
+            ordinary("manual", 95_000, TabLifecycle.Suspended).copy(keepAlive = true))
+        val next = ResourcePolicy.planAdaptive(others + keep, emptySet(), custom, normal, 100_000,
+            resumableIds = setOf("keep", "recent"))
+        assertEquals("keep", next.single().tabId)
+        assertEquals(TabLifecycle.Background, next.single().target)
+    }
+
+    @Test fun `automatic drawing budgets prioritize controlled and visible panes and never override heat limits`() {
+        val tiers = listOf(ResourcePolicy.priority(true, true, true, true), ResourcePolicy.priority(false, true, true, true),
+            ResourcePolicy.priority(false, false, true, true), ResourcePolicy.priority(false, false, false, true),
+            ResourcePolicy.priority(false, false, false, false))
+        assertEquals(TabPriority.entries, tiers)
+        fun requests(pressure: PressureLevel) = tiers.map { tier ->
+            LocalQuality(LocalPreset.AUTO).resolve(ResourcePolicy.drawingPressure(pressure, tier),
+                tier > TabPriority.VISIBLE, tier == TabPriority.KEEP_RUNNING).fps
+        }
+        assertEquals(listOf(60, 30, 30, 15, 15), requests(PressureLevel.NORMAL))
+        assertEquals(listOf(5, 5, 5, 5, 5), requests(PressureLevel.CRITICAL))
+    }
 }

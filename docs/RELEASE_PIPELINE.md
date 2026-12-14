@@ -1,0 +1,41 @@
+# การเผยแพร่ Wut Browser และการรันต่อเมื่อบางขั้นตอนไม่ผ่าน
+
+เริ่มใช้กับซอร์ส 0.1.9 (10) และ Web 0.3.4 คู่มืออธิบายวิธีตรวจ ยังไม่มีการยืนยันว่า APK 0.1.9 ผ่านการติดตั้งทับจริง
+
+## ก่อนเริ่ม
+
+1. ตรวจ [PR #18](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/18), [#20](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/20) และ [#21](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/21) เมื่อต้องวิเคราะห์ปัญหาแป้นพิมพ์ทับปุ่มเขียนข้อมูล, Windows ปิด process ไม่ครบ หรือการอ่าน marker เร็วเกินไป
+2. ใช้ [CI และการนำหลักฐานกลับมาใช้](CI_REUSE.md) บนสาขางานก่อน Merge ตรวจ suite เดิม การทดสอบ Windows/Linux และ Web รวมถึง Cloud Play 30, 60 และ 120 นาที ตรวจซ้ำบน main ตามกฎ reuse ของโครงการ
+3. เมื่อเจ้าของอนุญาตจึงใช้หัว commit บน main ที่เริ่มด้วย `[publish-stable-v0.1.9] ` หรือ `[publish-preview-v0.1.9] ` ตามช่องทาง ห้ามใส่ marker เพื่อทดลอง workflow เมื่อ Android CI บน main สำเร็จ workflow จะเริ่มเฉพาะ commit ที่ตรงกันและได้รับการระบุให้เผยแพร่
+4. กรณีเริ่มเอง ใช้ [Signed Wut Browser release](../.github/workflows/release.yml) บน main เลือก tag ที่ตรวจแล้ว ส่ง ID ของ CI เต็มบน SHA นั้น ค่าเริ่มต้นคือ Preview การเลือก Stable ยังต้องมี CI จาก main push ที่ระบุ marker สำหรับ Stable และผ่านเกณฑ์ทั้งหมด ห้ามแนบ key ลง artifact หรือส่ง secrets ผ่าน inputs
+
+## ขั้นตอนและหลักฐาน
+
+ทุก job ใช้ artifact ชื่อ `release-<job>-<attempt>` แยกกัน เก็บ 30 วันตามข้อจำกัดบัญชี อ่าน `receipt.json` เพื่อตรวจ SHA, tree ซึ่งรวม lockfiles และเวอร์ชันเครื่องมือ, runner image, channel, run, attempt, SHA-256 ของผลและรหัส job/artifact พร้อม digest ของงานต้นทาง งานที่ล้มเหลวจะพยายามส่ง `failure.txt` และหลักฐานใน checkpoint ที่เหลืออยู่ การยกเลิกทันทีหรือ artifact service ล่มอาจทำให้เหลือเฉพาะ log ของ Actions
+
+| Job | ต้องรอ | สิ่งที่ตรวจหรือเก็บ |
+| --- | --- | --- |
+| source | การอนุญาตตาม trigger | main ตรงตัว, รุ่น, tag และการชนกับ release ที่มีอยู่ |
+| validate | source | หลักฐาน Android, Web, Cloud และ Desktop, สถานะ endurance, ไฟล์ติดตั้ง, Web archive, container, รายงานอุปกรณ์และ CI |
+| build | source | lint, APK release ที่ยังไม่ลงนามและจัด alignment แล้ว, metadata, รายงาน Gradle |
+| package | source | ZIP Cloud จากไฟล์ใน commit และ SHA-256 ของ APK รุ่นก่อนจาก GitHub |
+| sign | validate, build, package | ใช้ environment `release` อ่าน key เฉพาะตอนลงนาม APK กับ hash ของไฟล์ Desktop สี่ไฟล์ ตรวจ package, versionCode, certificate เดิม, fixture, updater และสถานะ debug |
+| upgrade | sign | API 35 เครื่องจำลองใหม่ ใช้ APK สองรุ่นจาก checkpoint เดียวกัน เก็บผลติดตั้ง ภาพหน้าจอ และ XML ทุกช่วงที่กำหนด |
+| assemble | validate, build, package, sign, upgrade | เทียบ assets ใน APK, ประกอบไฟล์ทั้งชุด, รายงาน, release notes และ SHA256SUMS |
+| verify | assemble | ตรวจรายการไฟล์ ขนาด แฮช และ Desktop updater อีกครั้ง |
+| publish | assemble, verify | ใช้ environment `release` ตรวจร่าง ชื่อรุ่น SHA และ digest ครบทุกไฟล์ก่อนเผยแพร่ เก็บ ID และ URL |
+| post | verify, publish | ตรวจ tag, channel และ Latest สำหรับ Stable ดาวน์โหลดลิงก์ HTTPS สาธารณะทุกไฟล์กลับมาตรวจขนาดและ hash ใน `downloads.json` |
+
+## เมื่อเกิดความผิดพลาด
+
+เลือก **Re-run failed jobs** ใน run เดิมหลังตรวจสาเหตุ GitHub จะรันงานที่ล้มเหลวกับงานปลายทางตาม dependency ตรวจ `receipt.json` ว่าใช้ artifact และ attempt ที่ต้องการจริง ตัวตรวจเลือกการรันครั้งล่าสุดของแต่ละงาน หากงานล่าสุดล้มเหลว ถูกข้าม ถูกยกเลิก หรือมีผลไม่ครบ จะไม่ย้อนกลับไปหยิบผลที่เก่ากว่า
+
+- Windows packaging ล้มเหลวใน CI ให้ retry งานที่ล้มเหลวใน CI เดิม เมื่อตรวจไฟล์จากทั้งสองระบบจะเลือก attempt ล่าสุดแยกกันตามกฎเดียวกับ PR #20
+- Signed upgrade ล้มเหลว ให้เปิดหลักฐาน `release-upgrade-<attempt>` ตรวจการซ่อน keyboard, ปุ่ม Write ที่กดได้จริง, marker สี่ค่าเมื่อเขียนเสร็จและเมื่อ Read สำเร็จ ถ้าเป็นความผิดพลาดชั่วคราวให้ retry บน emulator ใหม่ตั้งแต่ seed, preflight, install-r และ verify ตามลำดับ ใช้ APK ที่ลงนามแล้วเดิม ห้าม reseed ระหว่างขั้น ห้าม clear data หรือ uninstall เพื่อให้ผ่าน
+- การอัปโหลดล้มเหลว ให้ retry ใน run เดิม จะเพิ่มเฉพาะไฟล์ที่ขาดจากร่างที่ตรงทั้ง run, source, channel และ notes หากมีไฟล์สถานะ starter, ไฟล์แปลกปลอม หรือแฮชไม่ตรง ให้เจ้าของตรวจร่างก่อน ระบบจะไม่ลบหรือเขียนทับ หาก GitHub เผยแพร่แล้วแต่ ACK หาย จะอ่านกลับและตรวจเท่านั้น
+- ถ้า post ล้มเหลว ให้ตรวจหน้า Release และ Latest จริงก่อน retry เฉพาะงานนี้ Release อาจเผยแพร่ไปแล้ว ห้ามออก tag ใหม่หรืออัปโหลดซ้ำเพื่อแก้ผลตรวจ
+- หากซอร์สเปลี่ยน, main เคลื่อน, runner หรือหลักฐาน CI เปลี่ยน, artifact หมดอายุหรือเสียหาย ให้เริ่มรอบตรวจที่ตรงกับเงื่อนไขใหม่ ระบบรับ checkpoint เฉพาะ run เดียวกันและไม่รับ URL ภายนอก การแก้โค้ด harness ข้าม commit ต้องผ่านการทบทวนและตรวจใหม่ ไม่อนุญาตให้ป้อนสคริปต์จาก PR เข้า job ที่มี key
+
+ตรวจเครื่องมือด้วย `python3 -m unittest discover -s scripts -p 'test_*.py'` และ actionlint 1.7.12 หรือรุ่นที่รองรับ YAML anchors การทดสอบ offline ตรวจตรรกะและการปฏิเสธหลักฐานผิดเท่านั้น ก่อนเปลี่ยนรุ่นถัดไป ให้แก้รุ่นและ baseline ใน `scripts/android_versions.py`, release marker, ตัวตรวจ CI, ชื่อแพ็กเกจทุกแพลตฟอร์ม และ release notes พร้อมกัน
+
+การตรวจ Web ZIP ใน workflow นี้ยืนยันไฟล์ที่แจกใน GitHub ต้องตรวจ deployment ของ Web และ HTTPS ที่ให้บริการจาก production แยกต่างหาก

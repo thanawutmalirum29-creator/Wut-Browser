@@ -1,6 +1,6 @@
-# Wut Cloud Host 0.1.8 บน Container
+# Wut Cloud Host 0.1.9 บน Container
 
-## เชื่อมต่อโดยตรงจาก Android หรือ Web Edition
+## เชื่อมต่อโดยตรงจาก Android, Desktop และ Web Edition
 
 ใช้เครื่อง Linux ที่ได้รับสิทธิ์ มี Docker Engine, Compose v2 และ Python 3.9 ขึ้นไป เปิดใช้ Docker หลังบูตและคง volume ข้อมูลไว้ แตกไฟล์ Cloud ZIP แล้วรันจากโฟลเดอร์หลัก
 
@@ -8,7 +8,14 @@
 bash cloud/install-direct.sh
 ```
 
-เมื่อโฮสต์ตอบการตรวจ HTTPS และ WSS ที่ URL สาธารณะได้แล้ว คำสั่งจะแสดงรหัส `WUT1.` หนึ่งชุด ใช้ได้ครั้งเดียวภายใน 10 นาที บน Android เปิด **แท็บใหม่** หรือบนเว็บเปิด **เล่นบนคลาวด์** วางรหัส กด **เชื่อมต่อ** แล้วเปิดเว็บไซต์ HTTPS ครั้งถัดไปเลือกเครื่องที่บันทึกไว้หรือ **Auto Cloud** ใช้รหัสใหม่สำหรับอุปกรณ์อื่น อย่าบันทึกรหัสลง log สิทธิ์นี้ใช้กับแท็บเท่านั้น เจ้าของเครื่องอาจเห็นข้อมูลที่ป้อนในแท็บ
+เมื่อโฮสต์ผ่านการตรวจ HTTPS และ WSS ที่ URL สาธารณะ คำสั่งจะแสดงรหัส `WUT1.` และ QR ในเทอร์มินัลส่วนตัวที่รองรับสีและตัวอักษร Unicode ใช้ได้ครั้งเดียวภายใน 10 นาที เมื่อส่งผลลัพธ์ผ่าน pipe หรือไฟล์จะได้เฉพาะรหัส ควรใช้เทอร์มินัลกว้างอย่างน้อย 120 คอลัมน์ และปรับขนาดตัวอักษรให้เห็นภาพครบหากบรรทัดตัด
+
+1. บน Android เปิด **แท็บใหม่** บนเว็บหรือ Desktop เปิด **เล่นบนคลาวด์** วางรหัสจากเครื่องที่เชื่อถือได้แล้วกด **เชื่อมต่อ** หรือกด **สแกนรูป QR** แล้วเลือกรูป PNG, JPEG หรือ WebP ขนาดไม่เกิน 8 MiB จากเครื่อง เมื่ออ่านรูปสำเร็จ ระบบจะตรวจสอบและจับคู่อัตโนมัติ
+2. ระบบอ่านรูปในอุปกรณ์ เครื่องจะต้องผ่านการตรวจ HTTPS และ WSS ทั้งสองช่องทางก่อนรับรหัส รูป QR มีสิทธิ์เหมือนรหัส หลีกเลี่ยงการบันทึกลง log การส่งผ่านบริการ QR ภายนอก และการสำรองรูปขึ้นคลาวด์อัตโนมัติ ลบรูปเมื่อใช้เสร็จ หากกล้องระบบอ่าน QR เป็นข้อความ สามารถนำข้อความมาวางได้โดยตรง แอปไม่ขอสิทธิ์กล้อง
+3. เปิดเว็บไซต์ HTTPS เมื่อเครื่องพร้อม หรือเลือก **Auto Cloud** สำหรับแท็บใหม่ **เปลี่ยนชื่อ** จะตั้งชื่อเฉพาะในอุปกรณ์นี้ โดยคงรหัสเครื่องเดิมไว้ **เต็ม** หมายถึงโฮสต์ออนไลน์แต่ไม่มีที่รับแท็บเพิ่ม **ลืมเครื่อง** ลบข้อมูลจับคู่ภายในอุปกรณ์ ใช้คำสั่ง `revoke` ด้านล่างเพื่อถอนสิทธิ์บน Host
+4. แต่ละอุปกรณ์ต้องใช้รหัสใหม่ หากเลย 10 นาทีหรือการเชื่อมต่อขาดระหว่างรับสิทธิ์ ให้ตรวจสอบรายการอุปกรณ์แล้วขอรหัสใหม่ด้วย `bash cloud/install-direct.sh code` การออกรหัสใหม่ยกเลิกรหัสที่ยังไม่ได้ใช้ สิทธิ์นี้ใช้กับแท็บเท่านั้น เจ้าของเครื่องอาจเห็นข้อมูลที่ป้อนในแท็บ
+
+Pairing works through the host’s public HTTPS/WSS endpoint. Run the command in a private terminal. Paste the one-use code in **New tab** (Android) or **Cloud Play** (Web and Desktop), or select **Scan QR image** to connect using a local screenshot or photo. Delete the picture afterwards. Each code lasts ten minutes. For another device, generate a fresh code. The host can see your activity. A network behind carrier NAT needs a reachable endpoint or trusted HTTPS and WebSocket proxy. The installer cannot provision a public address or open provider firewalls.
 
 | สภาพแวดล้อม | วิธีเลือกปลายทางและสิ่งที่ต้องเปิด |
 | --- | --- |
@@ -45,7 +52,7 @@ bash cloud/install-direct.sh enable
 ใช้คำสั่งจากโฟลเดอร์หลักของซอร์สหรือแพ็กเกจ Cloud ที่มีโครงสร้างเดียวกัน
 
 ```sh
-docker build -f cloud/Dockerfile --target host -t wut-cloud-host:0.1.8 .
+docker build -f cloud/Dockerfile --target host -t wut-cloud-host:0.1.9 .
 docker compose -f cloud/compose.host.yaml run --rm --no-deps host preflight
 ```
 
@@ -55,7 +62,7 @@ docker compose -f cloud/compose.host.yaml run --rm --no-deps host preflight
 
 ```sh
 npm --prefix cloud/public ci --ignore-scripts
-node cloud/deploy/container-smoke.mjs wut-cloud-host:0.1.8
+node cloud/deploy/container-smoke.mjs wut-cloud-host:0.1.9
 ```
 
 การทดสอบใช้ volume ชั่วคราวและไม่เผยแพร่พอร์ต ตรวจการค้นพบเครื่อง, health, การเริ่ม Container ใหม่โดยใช้ Machine ID เดิม, การปิดโดยเจ้าของ, การไม่เปิดซ้ำหลัง restart และการอนุญาตใหม่ ผลนี้ไม่ยืนยันการติดตั้งบนผู้ให้บริการใดหรือการเล่นเกมจริง

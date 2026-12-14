@@ -88,6 +88,9 @@ internal class HostedWebView(
     private var faults = 0
     private var cache: JSONObject? = null
     private var capturedAt = 0L
+    private var generation = 0L
+    private var lastQuality = 0
+    private var lastHeight = 0
     override val url get() = location
     override val title get() = view?.title.orEmpty()
 
@@ -206,17 +209,22 @@ internal class HostedWebView(
 
     override fun resize(height: Int) {
         this.height = height
+        generation++
         cache = null
     }
 
     override suspend fun input(command: JSONObject) =
-        controls?.input(command) ?: throw HostRejection("recovering")
+        controls?.input(command)?.also {
+            generation++
+            cache = null
+        } ?: throw HostRejection("recovering")
 
-    override suspend fun snapshot(known: String): JSONObject {
+    override suspend fun snapshot(known: String, limit: Int, jpeg: Int): JSONObject {
         current()
         val now = SystemClock.elapsedRealtime()
-        val frame = cache?.takeIf { now - capturedAt < 1000 } ?: run {
-            val outputHeight = height.coerceAtMost(HEIGHT)
+        val version = generation
+        val outputHeight = minOf(height, HEIGHT, limit)
+        val frame = cache?.takeIf { now - capturedAt < 1000 && lastHeight == outputHeight && lastQuality == jpeg } ?: run {
             val outputWidth = (outputHeight * 16f / 9).roundToInt()
             val image = createBitmap(outputWidth, outputHeight, Bitmap.Config.ARGB_8888)
             val result = suspendCancellableCoroutine { source ->
@@ -228,12 +236,19 @@ internal class HostedWebView(
                 if (result != PixelCopy.SUCCESS || closed) throw HostRejection("recovering")
                 withContext(Dispatchers.Default) {
                     val out = ByteArrayOutputStream()
-                    check(image.compress(Bitmap.CompressFormat.JPEG, 65, out))
+                    check(image.compress(Bitmap.CompressFormat.JPEG, jpeg, out))
                     val bytes = out.toByteArray()
                     val hash = Base64.encodeToString(MessageDigest.getInstance("SHA-256").digest(bytes),
                         Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP)
                     JSONObject().put("hash", hash).put("data", Base64.encodeToString(bytes, Base64.NO_WRAP))
-                }.also { if (!closed && height.coerceAtMost(HEIGHT) == outputHeight) { cache = it; capturedAt = now } }
+                }.also {
+                    if (!closed && generation == version) {
+                        cache = it
+                        capturedAt = now
+                        lastHeight = outputHeight
+                        lastQuality = jpeg
+                    }
+                }
             } finally { image.recycle() }
         }
         val hash = frame.getString("hash")
@@ -244,6 +259,7 @@ internal class HostedWebView(
         val previous = view ?: return
         view = null
         controls = null
+        generation++
         cache = null
         (previous.parent as? ViewGroup)?.removeView(previous)
         previous.destroy()

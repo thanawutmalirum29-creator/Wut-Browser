@@ -1,8 +1,28 @@
 import { createHmac, randomBytes } from 'node:crypto'
+import qrcode from 'qrcode-generator'
 import { lookup } from 'node:dns/promises'
 import { join } from 'node:path'
 import { digest } from './protocol.mjs'
 import { endpoint, pairing, publicAddress } from './direct.mjs'
+
+// Local-only renderer. Four white modules surround the symbol. Two pixels
+// per cell keep modules square in a normal dark or light terminal.
+export function terminalInvitation(code) {
+  const qr = qrcode(0, 'M')
+  qr.addData(code, 'Byte')
+  qr.make()
+  const n = qr.getModuleCount()
+  const dark = (y, x) => x >= 0 && x < n && y >= 0 && y < n && qr.isDark(y, x)
+  const lines = []
+  for (let y = -4; y < n + 4; y += 2) {
+    let line = ''
+    for (let x = -4; x < n + 4; x++) {
+      line += ' ▀▄█'[Number(dark(y, x)) + 2 * Number(dark(y + 1, x))]
+    }
+    lines.push('\x1b[30;107m' + line + '\x1b[0m')
+  }
+  return lines.join('\n')
+}
 
 export async function administer(state, operation, device) {
   const origin = endpoint(process.env.WUT_DIRECT_ORIGIN)
@@ -38,5 +58,11 @@ export async function administer(state, operation, device) {
     ws.onclose = ws.onerror = () => { clearTimeout(timer); reject(Error('WSS unavailable')) }
   })
   proof('wss', JSON.parse(message))
-  console.log(pairs.issue())
+  const code = pairs.issue()
+  // The caller explicitly opts in only for an interactive owner terminal.
+  if (device === 'qr') {
+    console.error('Private connection code · one use · 10 minutes')
+    console.error(terminalInvitation(code))
+  }
+  console.log(code)
 }

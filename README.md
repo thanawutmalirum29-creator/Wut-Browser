@@ -1,5 +1,9 @@
 # Wut Browser
 
+## Smart Performance & Stability · 0.1.9 (Web 0.3.4)
+
+ดู [ฟีเจอร์ที่พัฒนาและข้อจำกัด](docs/SMART_0.1.9.md) และ [สถานะการทดสอบ](PROJECT_STATUS.md) สำหรับการติดตั้งให้ตรวจ [รุ่นที่เผยแพร่จริง](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/latest) ก่อนเสมอ
+
 **Android browser with local tabs and opt-in Cloud Play, plus a Web/PWA launcher.**
 
 ## Wut Browser 0.1.8 และ Web Edition 0.3.3

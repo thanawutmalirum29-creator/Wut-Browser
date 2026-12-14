@@ -71,6 +71,7 @@ import dev.wut.browser.core.ProfileOperationKind
 import dev.wut.browser.core.ProfileOperationStatus
 import dev.wut.browser.core.RendererEvent
 import dev.wut.browser.core.ResourcePolicy
+import dev.wut.browser.core.LocalPreset
 import dev.wut.browser.core.ResourceGuidance
 import dev.wut.browser.core.TabLifecycle
 import dev.wut.browser.core.TabOrder
@@ -837,7 +838,11 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         if (muteSupported) WebViewCompat.setAudioMuted(view, record.muted || hidden && q?.muteBackground == true)
         if (q == null || record.progress != 100 || record.error != null ||
             UrlPolicy.origin(record.url) != view.url?.let(UrlPolicy::origin)) return
-        pageQuality[id]?.request(view, q.resolve(adaptiveState.pressure, hidden, record.keepAlive))
+        val priority = ResourcePolicy.priority(!hidden && selectedId == id, !hidden, record.keepAlive,
+            record.pinned || record.isGame || inPopupSession(id))
+        val pressure = if (q.preset == LocalPreset.AUTO) ResourcePolicy.drawingPressure(adaptiveState.pressure, priority)
+            else adaptiveState.pressure
+        pageQuality[id]?.request(view, q.resolve(pressure, hidden, record.keepAlive))
     }
 
     fun toggleMute(id: String): Boolean {
@@ -1690,8 +1695,9 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
 
     private fun applyAdaptiveDecision(state: AdaptivePerformanceState, instrumentation: Boolean) {
         if (state.pressure != PressureLevel.NORMAL && !instrumentation) approvedResidents = 0
+        // Never overwrite encrypted history with a blank view awaiting its restore callback.
         val protectedIds = visibleIds + popupOpeners.keys + popupOpeners.values +
-            tabs.filter { it.cloud != null }.map { it.id }
+            restoringTabIds + pendingTabIds + pendingPopups.keys + pendingPopups.values.map { it.openerId }
         val decisions = ResourcePolicy.planAdaptive(tabs.toList(), protectedIds, settings, state,
             System.currentTimeMillis(), residentIds = views.keys.toSet(), resumableIds = policySuspendedIds.toSet(),
             approvedResidents = approvedResidents)
@@ -1699,7 +1705,7 @@ class BrowserEngine(private val activity: Activity, private val store: SessionSt
         val record = tab(decision.tabId) ?: return
         val view = views[record.id] ?: return
         // Defence in depth: a stale policy decision cannot discard a newly visible/game tab.
-        if (record.id in protectedIds || record.state == TabLifecycle.Active || record.isGame) return
+        if (record.id in protectedIds || record.state == TabLifecycle.Active || record.isGame || record.cloud != null) return
         if (decision.target in setOf(TabLifecycle.Suspended, TabLifecycle.Unloaded) &&
             state.pressure != PressureLevel.CRITICAL && (record.pinned || record.keepAlive)) return
         val reason = if (instrumentation) "Instrumentation policy scenario: ${decision.reason}" else decision.reason

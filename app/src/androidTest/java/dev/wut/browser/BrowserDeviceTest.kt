@@ -421,10 +421,38 @@ class BrowserDeviceTest {
                 javascript(seed, "document.activeElement.value === 'ไทย Wut 7!'") == "true"
         }
         assertEquals(viewport, javascript(seed, dimensions))
+        main { view.edit("extend", "ArrowLeft") }
+        waitFor("Shift + left selects the last character") {
+            main { view.preview?.let { it.end == it.value.length && it.start == it.end - 1 } == true }
+        }
+        main { view.edit("extend", "ArrowRight") }
+        waitFor("Reverse shift selection returns to its original anchor") {
+            main { view.preview?.let { it.start == it.end && it.end == it.value.length } == true }
+        }
         main { view.edit("key", "Backspace") }
         waitFor("Backspace reflected") { main { view.preview?.value == "ไทย Wut 7" } }
         device.findObject(enter).click()
         waitFor("Page cleared field after Enter") { main { view.preview?.value == "" } }
+        javascript(seed, """(() => {
+            const field = document.createElement('input')
+            field.id = 'test-private-field'
+            field.type = 'password'
+            field.style.position = 'fixed'
+            document.body.append(field)
+            field.focus({preventScroll:true})
+        })()""")
+        main { view.edit("insert", "owned-test") }
+        waitFor("A sensitive focus change cannot expose a preview") {
+            main { view.kind == "password" && view.preview == dev.wut.browser.ui.InputPreview.Masked }
+        }
+        assertEquals("true", javascript(seed, """(() => {
+            const field = document.getElementById('test-private-field')
+            field.type = 'text'
+            field.select()
+            const safe = WutEditor.preview()?.masked && WutEditor.edit({op:'copy'}) === ''
+            field.remove()
+            return safe
+        })()"""))
         main { view.dismissKeys() }
         assertEquals(viewport, javascript(seed, dimensions))
         assertEquals(document, javascript(seed, "window.fixtureInstanceId"))

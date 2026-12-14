@@ -6,6 +6,10 @@ type DesktopQuality = LocalQuality & {
 type Scope = 'defaults' | 'site' | 'tab';
 type State = {
   origin: string; defaults: DesktopQuality; site?: DesktopQuality; tab?: DesktopQuality;
+  device?: {
+    mainCPU?: number; mainKB?: number; gpuCPU?: number; free: number;
+    battery: boolean; thermal?: string; resident: number; saved: number; deferred: boolean;
+  };
   optedIn?: boolean; requested: { height: number; fps: number };
 };
 type Edit = { origin: string; scope: Scope; value: DesktopQuality | null };
@@ -31,6 +35,14 @@ export function desktopQuality(panel: HTMLDetailsElement, quality: QualityBridge
           <option value="defaults">${t('App default','ค่าเริ่มต้นทั้งแอป')}</option>
         </select></label>
       </div>
+      <div>
+        <p id="local-device"></p>
+        <button type="button" id="device-details" aria-expanded="false" aria-controls="device-readings">${t('Device readings', 'ข้อมูลเครื่อง')}</button>
+        <div id="device-readings" hidden>
+          <p id="local-process" class="hint"></p>
+          <button type="button" id="local-refresh">${t('Refresh', 'อัปเดต')}</button>
+        </div>
+      </div>
       <fieldset class="settings-grid" disabled>
         <label>${t('Preset','โหมด')}<select id="local-preset">${presetOptions(t)}</select></label>
         ${qualityFields(t)}
@@ -46,6 +58,9 @@ export function desktopQuality(panel: HTMLDetailsElement, quality: QualityBridge
     const scope = panel.querySelector<HTMLSelectElement>('#quality-scope')!;
     const fields = panel.querySelector('fieldset')!;
     const status = panel.querySelector<HTMLElement>('#local-status')!;
+    const device = panel.querySelector<HTMLElement>('#local-device')!;
+    const details = panel.querySelector<HTMLElement>('#local-process')!;
+    const reload = panel.querySelector<HTMLButtonElement>('#local-refresh')!;
     const inherit = panel.querySelector<HTMLButtonElement>('#local-inherit')!;
     const mute = panel.querySelector<HTMLInputElement>('#local-mute')!;
     const reduce = panel.querySelector<HTMLInputElement>('#local-hidden')!;
@@ -77,11 +92,28 @@ export function desktopQuality(panel: HTMLDetailsElement, quality: QualityBridge
         : state.optedIn === false ? t('Site does not accept rendering hints','เว็บไซต์ไม่รองรับคำขอด้านภาพ')
         : t('Site support unknown','ไม่ทราบการรองรับของเว็บไซต์');
       status.textContent = `${t('Selected tab requests','ค่าที่ขอในแท็บนี้')} · ${height ? height + 'p' : t('Native','ดั้งเดิม')} · ${fps || '∞'} FPS · ${support}`;
-      fields.disabled = scope.disabled = false;
+      const m = state.device;
+      const cpu = (value?: number) => value == null ? '—' : value.toFixed(1) + '%';
+      if (m) {
+        const loaded = t('Loaded local tabs', 'แท็บในเครื่องที่โหลดแล้ว');
+        const deferred = m.deferred ? t(' · Loads when shown', ' · โหลดเมื่อแสดงแท็บ') : '';
+        device.textContent = `${loaded} ${m.resident} / ${m.saved}${deferred}`;
+        const ram = m.mainKB == null ? '—' : (m.mainKB / 1024).toFixed(1) + ' MiB';
+        details.textContent = [
+          t('Main process', 'กระบวนการหลัก') + ` · RAM ${ram} · CPU ${cpu(m.mainCPU)}`,
+          t('GPU process CPU', 'CPU ของกระบวนการ GPU') + ' ' + cpu(m.gpuCPU),
+          t('1 core = 100%', '1 คอร์ = 100%'),
+          t('Free system RAM', 'RAM ว่างทั้งระบบ') + ' ' + cpu(m.free * 100),
+          m.battery ? t('On battery','ใช้แบตเตอรี่') : t('No battery use reported','ระบบไม่ได้รายงานการใช้แบตเตอรี่'),
+          t('Thermal status', 'ความร้อน') + ' ' + (m.thermal ?? '—'),
+          t('CPU needs two samples at least 4 seconds apart.', 'การวัด CPU ต้องเก็บข้อมูลสองครั้งห่างกันอย่างน้อย 4 วินาที'),
+        ].join(' · ');
+      }
+      fields.disabled = scope.disabled = reload.disabled = false;
     };
     async function refresh(edit?: Edit) {
       const at = ++generation;
-      fields.disabled = scope.disabled = true;
+      fields.disabled = scope.disabled = reload.disabled = true;
       try {
         const result = await quality(tab.value, edit);
         if (at !== generation || !tab.isConnected) return;
@@ -90,6 +122,8 @@ export function desktopQuality(panel: HTMLDetailsElement, quality: QualityBridge
       } catch {
         if (at !== generation) return;
         state = undefined;
+        details.textContent = device.textContent = '';
+        reload.disabled = false;
         status.textContent = t('Could not read or save settings. Reopen this panel.', 'อ่านหรือบันทึกการตั้งค่าไม่ได้ กรุณาเปิดแผงใหม่');
       }
     }
@@ -98,6 +132,14 @@ export function desktopQuality(panel: HTMLDetailsElement, quality: QualityBridge
     }
     save.onchange = mute.onchange = reduce.onchange = alive.onchange = () =>
       update({ ...active, saveData:save.checked, muteBackground:mute.checked, reduceBackground:reduce.checked, keepAlive:alive.checked });
+    const toggle = panel.querySelector<HTMLButtonElement>('#device-details')!;
+    const readings = panel.querySelector<HTMLElement>('#device-readings')!;
+    toggle.onclick = () => {
+      readings.hidden = !readings.hidden;
+      toggle.setAttribute('aria-expanded', String(!readings.hidden));
+      if (!readings.hidden && !reload.disabled) void refresh();
+    };
+    reload.onclick = () => void refresh();
     inherit.onclick = () => update(null);
     tab.onchange = () => { state = undefined; void refresh(); };
     scope.onchange = draw;

@@ -110,3 +110,73 @@ test('desktop pressure recovery requires sustained fresh measurements', () => {
   for (let i = 0; i < 8; ++i) assert.equal(observe(.3, 5, false), true)
   assert.equal(observe(.3, 5, false), false)
 })
+
+test('lazy restore serializes background work and abandons stale requests', t => {
+  t.mock.timers.enable({apis:['setTimeout']})
+  const {EventEmitter} = require('node:events')
+  const {restoreTabs} = require('../tabs.cjs')
+  const saved = store(t)
+  const live = new Map()
+  const rows = Array.from({length:7}, () => saved.create(randomUUID(), 'https://example.org/'))
+  const normal = effective(saved.quality, rows[0])
+  for (const row of rows.slice(1)) saved.quality.set('tab/' + row.id, {...normal, keepAlive:true})
+  const launches = []
+  const queue = restoreTabs(saved, live, row => {
+    launches.push(row.id)
+    const webContents = new EventEmitter()
+    webContents.isLoading = () => true
+    const tab = {view:{webContents}}
+    live.set(row.id, tab)
+    return tab
+  })
+  queue.refresh()
+  queue.refresh()
+  // The visible pane takes priority over pending work.
+  live.set(rows[1].id, {})
+  t.mock.timers.tick(250)
+  assert.deepEqual(launches, [rows[2].id])
+  saved.rows.delete(rows[3].id)
+  saved.quality.delete('tab/' + rows[4].id)
+  t.mock.timers.tick(1000)
+  assert.equal(launches.length, 1)
+  const first = live.get(rows[2].id).view.webContents
+  first.emit('did-stop-loading')
+  assert.equal(first.listenerCount('destroyed'), 0)
+  t.mock.timers.tick(250)
+  assert.deepEqual(launches, [rows[2].id, rows[5].id])
+  live.get(rows[5].id).view.webContents.emit('destroyed')
+  queue.stop()
+  t.mock.timers.tick(1000)
+  assert.equal(launches.length, 2)
+  assert.equal(saved.rows.get(rows[0].id).sessionId, rows[0].sessionId)
+})
+
+test('first, recycled and unavailable CPU readings are never interpreted as measurements', () => {
+  const {processReadings} = require('../local-quality.cjs')
+  const row = {pid:20, creationTime:5, memory:{workingSetSize:1200}, cpu:{percentCPUUsage:0}}
+  const first = processReadings([row], new Map(), 4)
+  assert.equal(first.get(20).cpu, undefined)
+  assert.equal(first.get(20).kb, 1200)
+  assert.equal(processReadings([row], first, 4).get(20).cpu, 0)
+  assert.equal(processReadings([{...row, cpu:{percentCPUUsage:10}}], first, 4).get(20).cpu, 40)
+  assert.equal(processReadings([{...row, creationTime:6}], first, 4).get(20).cpu, undefined)
+  assert.equal(processReadings([row], first, 0).get(20).cpu, undefined)
+})
+
+test('Auto drawing hints shed hidden work and respond to device heat and GPU process CPU', t => {
+  const original = effective(new Map(), store(t).create(randomUUID(), 'https://example.org/'))
+  const auto = {...original, preset:'auto', fps:'auto', size:'auto'}
+  assert.equal(hints(auto, false, true).fps, 15)
+  assert.equal(hints({...auto, keepAlive:true}, false, true).fps, 30)
+  assert.equal(hints(auto, false, false).fps, 30)
+  assert.equal(hints(auto, false, false, true).fps, 20)
+  assert.equal(hints(auto, true, false, true).fps, 10)
+  assert.equal(hints(original, true, true).fps, 0)
+  for (const signal of [['serious', 5], ['nominal', 90]]) {
+    const observe = pressureTracker()
+    assert.equal(observe(.6, 10, false, ...signal), false)
+    assert.equal(observe(.6, 10, false, ...signal), true)
+    for (let i = 0; i < 8; ++i) assert.equal(observe(.6, 10, false, 'nominal', 5), true)
+    assert.equal(observe(.6, 10, false, 'nominal', 5), false)
+  }
+})

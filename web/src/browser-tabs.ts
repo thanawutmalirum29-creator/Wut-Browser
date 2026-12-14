@@ -60,7 +60,7 @@ const validHost = (value: unknown): value is string =>
   typeof value === 'string' && (value === 'auto' || /^[a-f0-9]{64}$/.test(value));
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 
-type Host = { id: string; name: string; device?: string; cores?: number; sessions?: number; ping?: number;
+type Host = { id: string; name: string; reason?: string; device?: string; cores?: number; sessions?: number; ping?: number;
   freeMiB?: number; totalMiB?: number; status?: string; gpu?: string; capacity?: number; cpuPercent?: number };
 interface CloudTab { id: string; target: string; launcherId: string; url: string }
 type Address = 'back' | 'forward' | 'reload' | 'keyboard';
@@ -110,9 +110,10 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
   const native = new Map<string, HTMLElement>();
   const cloud = new Map<string, CloudTab>();
   let refreshing = false;
+  let lastPoll = -Infinity;
   let refreshAgain = false;
   let paired: Host[] = [];
-  const direct = (op: string, value?: string) => window.WutDirect(op, value, network + 'direct-worker.js');
+  const direct = (op: string, value?: unknown) => window.WutDirect(op, value, network + 'direct-worker.js');
   let origins: string[] | undefined;
   let discovery: CopyKey = 'findingHosts';
   let available = 0;
@@ -124,56 +125,130 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
   };
   const get = <T extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
   const failed = () => hooks.toast(hooks.text('tabUnavailable'));
+  const directIssue = (error: { status?: number; reason?: string }) => {
+    const issues: Record<string, CopyKey> = {
+      denied: 'directDenied', wss: 'directWss', invalid: 'directInvalid', expired: 'directExpired',
+      rate: 'directRate', limit: 'directLimit', storage: 'cloudStorageError', qr: 'directQRFailed'
+    };
+    return hooks.text(error.status === 403 ? 'directDenied' : error.status === 429 ? 'directRate'
+      : issues[error.reason ?? ''] ?? 'directError');
+  };
+  function readQR(file: File) {
+    return new Promise<string>((resolve, reject) => {
+      const worker = new Worker(new URL('./direct-qr.ts', import.meta.url), { type: 'module' });
+      const done = (code?: string) => {
+        clearTimeout(timer);
+        worker.terminate();
+        if (code) resolve(code);
+        else reject({ reason: 'qr' });
+      };
+      const timer = setTimeout(done, 12000);
+      worker.onmessage = ({ data }) => done(data);
+      worker.onerror = () => done();
+      worker.postMessage(file);
+    });
+  }
   const options = () => {
     if (!supportsLocal) picker.querySelector<HTMLOptionElement>('[value=local]')!.disabled = true;
     if (desktop) picker.querySelector<HTMLOptionElement>('[value=external]')?.remove();
     else if (!supportsLocal) picker.value = 'external';
     const connect = get<HTMLButtonElement>('#direct-connect');
-    connect.onclick = async () => {
+    const scan = get<HTMLButtonElement>('#direct-qr');
+    const image = get<HTMLInputElement>('#direct-image');
+    scan.onclick = () => image.click();
+    image.onchange = () => {
+      const file = image.files?.[0];
+      image.value = '';
+      if (file) void pair(file);
+    };
+    connect.onclick = () => void pair();
+    async function pair(file?: File) {
+      if (connect.disabled) return;
       const field = get<HTMLInputElement>('#direct-code');
       const code = field.value.trim();
       field.value = '';
       window.WutKeyboard.hide();
-      connect.disabled = true;
+      scan.disabled = connect.disabled = true;
       const status = get('#direct-status');
       status.textContent = hooks.text('findingHosts');
       try {
-        const host = await direct('pair', code) as Host;
+        const host = await direct('pair', file ? await readQR(file) : code) as Host;
         paired = [...paired.filter(h => h.id !== host.id), host];
         display(paired.filter(h => h.status === 'Online'));
         picker.value = host.id;
         status.textContent = host.name;
         void refresh();
-      } catch { status.textContent = hooks.text('directError'); }
-      finally { connect.disabled = false; }
-    };
+      } catch (error) { status.textContent = directIssue(error as { status?: number; reason?: string }); }
+      finally { scan.disabled = connect.disabled = false; }
+    }
     picker.addEventListener('focus', refresh);
     picker.addEventListener('change', () => {
       if (validHost(picker.value)) hooks.toast(hooks.text('hostWarning'));
     });
     window.addEventListener('online', refresh);
-    window.addEventListener('offline', () => display(null));
+    window.addEventListener('offline', () => { display(null); void refresh(); });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) void refresh(); });
     get('#cloud-play').addEventListener('toggle', () => { if (get<HTMLDetailsElement>('#cloud-play').open) void refresh(); });
     void refresh();
     setInterval(() => {
-      // Updating a focused <select> would disrupt a keyboard selection.
-      if (!document.hidden && (origins?.length !== 0 || paired.length) && (document.activeElement !== picker || !available)) void refresh();
+      // Each private probe opens HTTPS and WSS. Refresh on demand above,
+      // and only occasionally while the directory is out of view.
+      const interval = get<HTMLDetailsElement>('#cloud-play').open ? 10000 : 30000;
+      if (navigator.onLine && !document.hidden && !refreshing && performance.now() - lastPoll >= interval &&
+          (origins?.length !== 0 || paired.length) && (document.activeElement !== picker || !available)) void refresh();
     }, 5000);
   };
   async function refresh() {
     if (refreshing) { refreshAgain = true; return; }
-    if (!navigator.onLine) return display(null);
     refreshing = true;
     try {
+      if (!navigator.onLine) {
+        paired = await direct('saved') as Host[];
+        return display(null);
+      }
+      lastPoll = performance.now();
       origins ??= await gateways();
       const [hosts, privateRows] = await Promise.all([directory(origins), direct('list').catch(() => [])]);
+      if (refreshAgain) return;
       paired = privateRows as Host[];
       const online = paired.filter(h => h.status === 'Online');
       const publicRows = (hosts ?? []).filter(h => !paired.some(p => p.id === h.id));
       display(navigator.onLine && (hosts || paired.length) ? [...online, ...publicRows] : null);
     } catch { display(null); }
     finally { refreshing = false; if (refreshAgain) { refreshAgain = false; void refresh(); } }
+  }
+  // Keep editing independent of the periodic directory refresh.
+  function rename(h: Host) {
+    const parent = get('#direct-saved');
+    get('#direct-rename')?.remove();
+    const edit = document.createElement('div');
+    edit.id = 'direct-rename';
+    edit.className = 'cloud-controls';
+    const name = document.createElement('input');
+    name.setAttribute('aria-label', hooks.text('directName'));
+    name.maxLength = 48;
+    name.value = h.name.slice(0, 48);
+    const save = document.createElement('button');
+    save.type = 'button'; save.className = 'primary'; save.textContent = hooks.text('confirm');
+    save.onclick = async () => {
+      const alias = name.value.trim();
+      if (!alias || /[\p{Cc}\p{Cf}]/u.test(alias)) { name.focus(); return; }
+      save.disabled = true;
+      try {
+        await direct('rename', { id: h.id, alias });
+        edit.remove();
+        get('#direct-status').textContent = alias;
+        await refresh();
+      } catch { hooks.toast(hooks.text('cloudStorageError')); }
+      finally { save.disabled = false; }
+    };
+    const cancel = document.createElement('button');
+    cancel.type = 'button'; cancel.className = 'quiet'; cancel.textContent = hooks.text('cancel');
+    cancel.onclick = () => edit.remove();
+    edit.append(name, save, cancel);
+    parent.before(edit);
+    name.focus();
+    name.select();
   }
   function display(rows: Host[] | null) {
     const hosts = rows ?? [];
@@ -183,14 +258,21 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
       const remove = document.createElement('button');
       remove.type = 'button'; remove.className = 'quiet'; remove.textContent = hooks.text('directForget');
       remove.onclick = async () => {
-        await direct('forget', h.id);
+        try { await direct('forget', h.id); }
+        catch { hooks.toast(hooks.text('cloudStorageError')); return; }
+        get('#direct-rename')?.remove();
         get('#direct-status').textContent = '';
         await refresh();
       };
       const label = document.createElement('span');
       const online = hosts.some(r => r.id === h.id);
-      label.textContent = [h.name.slice(0, 60), h.device, online ? 'Online' : 'Unreachable'].filter(Boolean).join(' · ');
-      row.append(label, remove);
+      const ready = online ? hooks.text(h.sessions! < h.capacity! ? 'directReady' : 'directBusy')
+        : h.reason ? directIssue({ reason: h.reason }) : hooks.text('networkOffline');
+      label.textContent = [h.name.slice(0, 60), ready, online && h.sessions + '/' + h.capacity, h.device].filter(Boolean).join(' · ');
+      const edit = document.createElement('button');
+      edit.type = 'button'; edit.className = 'quiet'; edit.textContent = hooks.text('directRename');
+      edit.onclick = () => rename(h);
+      row.append(label, edit, remove);
       return row;
     }));
     discovery = !navigator.onLine ? 'networkOffline' : !paired.length && origins?.length === 0 ? 'gatewayMissing'

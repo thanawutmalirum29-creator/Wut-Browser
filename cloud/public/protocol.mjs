@@ -108,6 +108,11 @@ export function command(body) {
     if (!qualities.includes(cmd.height) || !rates.includes(cmd.fps)) return
   }
   if (body.op === 'frame') {
+    if (body.capture != null) {
+      const { height, jpeg } = body.capture
+      if (body.metadataOnly || !qualities.includes(height) || !Number.isInteger(jpeg) || jpeg < 30 || jpeg > 90) return
+      cmd.capture = { height, jpeg }
+    }
     if (body.known != null) {
       if (typeof body.known !== 'string' || !/^[a-zA-Z0-9_-]{0,128}$/.test(body.known)) return
       cmd.known = body.known

@@ -235,6 +235,14 @@ class SessionStore(context: Context) {
         return if (exists(file)) JSONArray(String(readEncrypted(file))) else JSONArray()
     }
     internal fun directHosts(): JSONArray = worker.call { readHosts() }
+    // Serialize rename with pairing and forgetting so a stale label edit cannot restore a grant.
+    internal fun renameDirectHost(id: String, alias: String) = worker.call {
+        val rows = readHosts()
+        val host = (0 until rows.length()).map { rows.getJSONObject(it) }.single { it.getString("id") == id }
+        host.put("alias", alias)
+        writeEncrypted(File(directory, "direct-hosts.bin"), rows.toString().toByteArray())
+    }
+
     internal fun updateDirectHosts(id: String, grant: JSONObject?) = worker.call {
         val rows = readHosts()
         val next = JSONArray()

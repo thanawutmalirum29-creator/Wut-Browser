@@ -6,6 +6,8 @@ import android.view.MotionEvent
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -42,6 +44,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
@@ -58,6 +61,9 @@ import dev.wut.browser.core.*
 import dev.wut.browser.diagnostics.DiagnosticsSampler
 import dev.wut.browser.engine.BrowserEngine
 import dev.wut.browser.engine.CloudMachine
+import dev.wut.browser.engine.DirectFailure
+import dev.wut.browser.engine.DirectInvitation
+import dev.wut.browser.engine.DirectIssue
 import kotlinx.coroutines.delay
 import dev.wut.browser.update.ReleaseInfo
 import dev.wut.browser.update.ReleaseUpdater
@@ -144,11 +150,6 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
     LaunchedEffect(engine.appliedNetworkRoute) { activity.networkDiagnostics.cancel("route_changed") }
     DisposableEffect(panel == "network") {
         onDispose { activity.networkDiagnostics.cancel("panel_closed") }
-    }
-    DisposableEffect(panel == "performance") {
-        activity.monitorVisible = panel == "performance"
-        if (panel == "performance") diagnostics.start() else diagnostics.stop()
-        onDispose { activity.monitorVisible = false; diagnostics.stop() }
     }
     BackHandler {
         when {
@@ -263,7 +264,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                 when (panel) {
                     "settings" -> SettingsPanel(activity, engine, th)
                     "profiles" -> ProfilesPanel(engine, th, onConfirm = { text, action -> confirm = text to action })
-                    "performance" -> PerformancePanel(engine, diagnostics, th)
+                    "performance" -> PerformancePanel(activity, engine, diagnostics, th)
                     "network" -> NetworkPanel(activity, engine, th)
                     "games" -> GamesPanel(engine, th, onOpen = { url ->
                         newTabUrl = url; newTabGame = true; newTab = true; panel = null
@@ -630,6 +631,64 @@ private fun FullscreenPicker(activity: MainActivity, th: Boolean) {
     }
 }
 
+private fun directMessage(issue: DirectIssue, th: Boolean): String {
+    fun t(en: String, thai: String) = if (th) thai else en
+    return when (issue) {
+        DirectIssue.INVALID -> t("Use a WUT1 code from a trusted host.", "ใช้รหัส WUT1 จากเครื่องที่ไว้ใจ")
+        DirectIssue.EXPIRED -> t("Check your clock or request a new code. Codes last 10 minutes.", "ตรวจเวลาบนอุปกรณ์หรือขอรหัสใหม่ รหัสใช้ได้ 10 นาที")
+        DirectIssue.DENIED -> t("Access denied. Check for a used code or revoked device.", "เครื่องปฏิเสธสิทธิ์ ตรวจว่ารหัสใช้แล้วหรือถูกเพิกถอน")
+        DirectIssue.WSS -> t("Check WebSocket (WSS) access.", "ตรวจว่าเครือข่ายอนุญาต WebSocket (WSS)")
+        DirectIssue.RATE -> t("Too many requests. Try again later.", "คำขอมากเกินไป โปรดลองอีกครั้งภายหลัง")
+        DirectIssue.LIMIT -> t("Sixteen hosts saved. Forget one first.", "บันทึกได้ 16 เครื่อง ลืมเครื่องเดิมก่อน")
+        DirectIssue.STORAGE -> t("Cannot update saved hosts.", "แก้ไขรายชื่อเครื่องที่บันทึกไว้ไม่ได้")
+        DirectIssue.OFFLINE -> t("Unreachable. Check HTTPS and WSS.", "ติดต่อไม่ได้ ตรวจสอบ HTTPS และ WSS")
+    }
+}
+
+@Composable private fun DirectPairing(engine: BrowserEngine, th: Boolean, available: Boolean, paired: (CloudMachine) -> Unit) {
+    fun t(en: String, thai: String) = if (th) thai else en
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    var code by remember { mutableStateOf("") }
+    var pairing by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    fun pair(image: android.net.Uri? = null) {
+        if (pairing || !available) return
+        val text = code.trim()
+        code = ""
+        pairing = true
+        error = null
+        scope.launch {
+            try {
+                val invitation = if (image == null) text else try {
+                    DirectInvitation.scan(context.contentResolver, image)
+                } catch (_: Exception) {
+                    error = t("Choose a clear QR image up to 8 MB or paste a code.", "เลือกรูป QR ที่ชัดไม่เกิน 8 MB หรือวางรหัส")
+                    return@launch
+                }
+                paired(engine.cloudDirectory.direct.pair(invitation))
+            } catch (failure: Exception) {
+                error = directMessage((failure as? DirectFailure)?.issue ?: DirectIssue.OFFLINE, th)
+            } finally { pairing = false }
+        }
+    }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) pair(uri)
+    }
+    WutTextField(th, code, { code = it.take(1205) }, enabled = available && !pairing,
+        label = { Text(t("Add Cloud Host · Connection Code", "เพิ่ม Cloud Host · รหัสเชื่อมต่อ")) },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
+    Row {
+        TextButton(enabled = available && !pairing && code.isNotBlank(), onClick = { pair() }) {
+            Text(if (pairing) t("Connecting…", "กำลังเชื่อมต่อ…") else t("Connect", "เชื่อมต่อ"))
+        }
+        TextButton(enabled = available && !pairing, onClick = {
+            runCatching { picker.launch("image/*") }.onFailure { error = t("Paste the code instead.", "โปรดวางรหัส") }
+        }) { Text(t("Scan QR image", "สแกนรูป QR")) }
+    }
+    error?.let { Text(it) }
+}
+
 @Composable private fun NewTabDialog(engine: BrowserEngine, th: Boolean, initialUrl: String, initialGame: Boolean, onDismiss: () -> Unit) {
     fun t(en: String, thai: String) = if (th) thai else en
     var url by remember { mutableStateOf(initialUrl) }
@@ -638,10 +697,11 @@ private fun FullscreenPicker(activity: MainActivity, th: Boolean) {
     var fetched by remember { mutableStateOf(false) }
     val available = engine.cloudSupported
     val scope = rememberCoroutineScope()
-    var code by remember { mutableStateOf("") }
-    var pairing by remember { mutableStateOf(false) }
-    var failed by remember { mutableStateOf(false) }
-    LaunchedEffect(available) {
+    var renaming by remember { mutableStateOf<String?>(null) }
+    var alias by remember { mutableStateOf("") }
+    var storageFailed by remember { mutableStateOf(false) }
+    var refresh by remember { mutableIntStateOf(0) }
+    LaunchedEffect(available, refresh) {
         if (!available) { machines = null; return@LaunchedEffect }
         while (true) {
             machines = engine.cloudDirectory.discover()
@@ -683,7 +743,7 @@ private fun FullscreenPicker(activity: MainActivity, th: Boolean) {
             engine.cloudDirectory.origins.isEmpty() && machines.isNullOrEmpty() ->
                 t("Paste a connection code from your Cloud Host below.", "วางรหัสเชื่อมต่อจาก Cloud Host ของคุณด้านล่าง")
             machines == null -> t("Gateway unreachable", "ติดต่อเกตเวย์ไม่ได้")
-            machines.orEmpty().isNotEmpty() && machines.orEmpty().all { it.details == "Unreachable" } ->
+            machines.orEmpty().isNotEmpty() && machines.orEmpty().all { it.issue != null } ->
                 t("Saved hosts are unreachable", "ติดต่อเครื่องที่บันทึกไว้ไม่ได้")
             machines.isNullOrEmpty() -> t("No hosts online", "ไม่มีเครื่องออนไลน์")
             machines.orEmpty().none { it.available } -> t("All hosts busy", "เครื่องเต็มทุกเครื่อง")
@@ -692,33 +752,55 @@ private fun FullscreenPicker(activity: MainActivity, th: Boolean) {
         }
         Text(explanation, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         machines.orEmpty().forEach { host ->
-            source(host.target, "☁ " + host.target.name, available && host.available, host.details)
-            if (host.direct) TextButton(onClick = {
-                scope.launch {
-                    runCatching { engine.cloudDirectory.direct.forget(host.target.id) }.onFailure { failed = true }
-                    if (machine?.id == host.target.id) machine = null
-                    machines = engine.cloudDirectory.discover()
-                }
-            }) { Text(t("Forget", "ลืมเครื่อง")) }
-        }
-        WutTextField(th, code, { code = it.take(1205) }, enabled = available && !pairing,
-            label = { Text(t("Add Cloud Host · Connection Code", "เพิ่ม Cloud Host · รหัสเชื่อมต่อ")) },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
-        TextButton(enabled = available && !pairing && code.isNotBlank(), onClick = {
-            val invitation = code.trim()
-            code = ""
-            pairing = true
-            failed = false
-            scope.launch {
-                try {
-                    val host = engine.cloudDirectory.direct.pair(invitation)
-                    machines = listOf(host) + machines.orEmpty().filterNot { it.target.id == host.target.id }
-                    machine = host.target
-                } catch (_: Exception) { failed = true }
-                finally { pairing = false }
+            val status = when {
+                !host.direct -> ""
+                host.issue != null -> directMessage(host.issue, th)
+                host.available -> t("Ready", "พร้อมใช้งาน")
+                else -> t("Full", "เต็ม")
             }
-        }) { Text(if (pairing) t("Connecting…", "กำลังเชื่อมต่อ…") else t("Connect", "เชื่อมต่อ")) }
-        if (failed) Text(t("Check HTTPS and WSS or request a fresh code.", "ตรวจสอบ HTTPS และ WSS หรือขอรหัสใหม่"))
+            source(host.target, "☁ " + host.target.name, available && host.available,
+                listOf(status, host.details).filter { it.isNotBlank() }.joinToString(" · "))
+            if (host.direct && renaming == host.target.id) {
+                WutTextField(th, alias, { alias = it.take(48) }, label = { Text(t("Host name", "ชื่อเครื่อง")) })
+                Row {
+                    TextButton(enabled = alias.isNotBlank() && alias.none { it.isISOControl() || it.category == CharCategory.FORMAT }, onClick = {
+                        val name = alias
+                        scope.launch {
+                            runCatching { engine.cloudDirectory.direct.rename(host.target.id, name) }
+                                .onSuccess { target ->
+                                    if (machine?.id == target.id) machine = target
+                                    machines = machines?.map { if (it.target.id == target.id) it.copy(target = target) else it }
+                                    storageFailed = false
+                                    renaming = null
+                                    refresh++
+                                }.onFailure { storageFailed = true }
+                        }
+                    }) { Text(t("Save", "บันทึก")) }
+                    TextButton(onClick = { renaming = null }) { Text(t("Cancel", "ยกเลิก")) }
+                }
+            } else if (host.direct) Row {
+                TextButton(onClick = { alias = host.target.name.take(48); renaming = host.target.id }) {
+                    Text(t("Rename", "เปลี่ยนชื่อ"))
+                }
+                TextButton(onClick = {
+                    scope.launch {
+                        runCatching { engine.cloudDirectory.direct.forget(host.target.id) }
+                            .onSuccess {
+                                if (machine?.id == host.target.id) machine = null
+                                machines = machines?.filterNot { row -> row.target.id == host.target.id }
+                                storageFailed = false
+                                refresh++
+                            }.onFailure { storageFailed = true }
+                    }
+                }) { Text(t("Forget", "ลืมเครื่อง")) }
+            }
+        }
+        if (storageFailed) Text(directMessage(DirectIssue.STORAGE, th))
+        DirectPairing(engine, th, available) { host ->
+            machines = listOf(host) + machines.orEmpty().filterNot { it.target.id == host.target.id }
+            machine = host.target
+            refresh++
+        }
         engine.favorites.take(5).forEach { favorite -> TextButton(onClick = { url = favorite.url; game = true }) { Text(favorite.name) } }
     } }, confirmButton = {
         TextButton(onClick = {
@@ -901,41 +983,59 @@ private fun resourceReason(reason: String, th: Boolean): String {
     return "$explanation\n$reason"
 }
 
-@Composable private fun PerformancePanel(engine: BrowserEngine, diagnostics: DiagnosticsSampler, th: Boolean) {
-    val s = diagnostics.sample
+@Composable private fun PerformancePanel(activity: MainActivity, engine: BrowserEngine, diagnostics: DiagnosticsSampler, th: Boolean) {
+    var details by rememberSaveable { mutableStateOf(false) }
+    // Only the expanded panel needs the per-frame callback and more frequent memory sampling.
+    DisposableEffect(details, activity, diagnostics) {
+        activity.monitorVisible = details
+        if (details) diagnostics.start()
+        onDispose { activity.monitorVisible = false; diagnostics.stop() }
+    }
+    val s = if (details) diagnostics.sample else null
     val adaptive = engine.adaptiveState
     val metrics = adaptive.metrics
     val guidance = engine.resourceGuidance
     fun value(number: Double?, suffix: String) = number?.let { "%.1f%s".format(it, suffix) } ?: "—"
     fun memory(bytes: Long?) = bytes?.let { "%.0f MiB".format(it / 1048576.0) } ?: "—"
     Column(Modifier.verticalScroll(rememberScrollState())) {
-        LocalQualityPanel(engine, th)
-        Text(if (th) "การปรับอัตโนมัติ: ${pressureLabel(adaptive.pressure, true)}" else "Adaptive state: ${pressureLabel(adaptive.pressure, false)}", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
-        Text(if (th) "ข้อมูลสภาพเครื่องตรวจเป็นช่วง ค่าไม่พร้อมแสดง —" else "Device conditions are sampled periodically; unavailable values show —.", fontSize = 11.sp)
-        Metric(if (th) "RAM ว่าง / ทั้งระบบ" else "System available / total RAM", "${memory(metrics.availableMemoryBytes)} / ${memory(metrics.totalMemoryBytes)}")
-        Metric(if (th) "ระดับความร้อนจาก Android" else "Android thermal status", thermalLabel(metrics.thermalStatus, th))
-        Metric(if (th) "ภาระความร้อน (1.0 = เริ่มลดประสิทธิภาพมาก)" else "Thermal load (1.0 = severe threshold)", metrics.thermalHeadroom?.let { "%.2f".format(it) } ?: "—")
-        Metric(if (th) "แบตเตอรี่" else "Battery", metrics.batteryPercent?.let { "$it%" + if (metrics.charging == true) { if (th) " · กำลังชาร์จ" else " · charging" } else "" } ?: "—")
-        Metric(if (th) "จำนวน WebView / งบแนะนำ" else "Resident WebViews / guidance", "${engine.webViewCount} / ${guidance.residentCap}")
-        Text(if (th) "จำนวนที่แนะนำเป็นงบอ่อน: แท็บเกมและแท็บที่แสดงอยู่ยังได้รับการป้องกัน" else "The resident budget is soft: game sessions and visible tabs remain protected.", fontSize = 11.sp)
-        HorizontalDivider(Modifier.padding(vertical = 10.dp))
-        Text(if (th) "ค่ากระบวนการแอปหลัก ไม่รวม Renderer แยก จึงไม่ใช่ RAM หรือ CPU ของเกมแต่ละแท็บ" else "Main-app process only. Separate renderers are excluded; these are not per-game RAM or CPU measurements.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Metric("RAM · PSS", s.memoryPssKb?.let { "%.1f MiB".format(it / 1024.0) } ?: "—")
-        Metric("CPU · 1 core = 100%", value(s.cpuPercentOneCore, "%"))
-        Metric(if (th) "หน่วยความจำ Java/Kotlin" else "Managed heap", memory(s.heapUsedBytes))
-        Metric(if (th) "จังหวะเฟรม UI (ไม่ใช่ FPS เกม)" else "UI callback cadence (not game FPS)", value(s.uiFrameCallbacksPerSecond, " /s"))
+        Text(if (th) "อุปกรณ์นี้ · ${pressureLabel(adaptive.pressure, true)}" else "This device · ${pressureLabel(adaptive.pressure, false)}",
+            fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
+        Text(if (th) "ค่าที่อุปกรณ์วัดไม่ได้จะแสดง —" else "Unavailable readings show —.", fontSize = 11.sp)
         Metric(if (th) "กำลังใช้ / เบื้องหลัง" else "Active / Background", "${engine.tabs.count { it.state == TabLifecycle.Active }} / ${engine.tabs.count { it.state == TabLifecycle.Background }}")
-        Metric(if (th) "พัก / คืนหน่วยความจำ" else "Suspended / Unloaded", "${engine.tabs.count { it.state == TabLifecycle.Suspended }} / ${engine.tabs.count { it.state == TabLifecycle.Unloaded }}")
-        Metric(if (th) "แท็บเกมที่ป้องกัน" else "Protected game tabs", engine.tabs.count { it.isGame }.toString())
-        Text(if (th) "เหตุผลของระดับปัจจุบัน" else "Reasons for current guidance", fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 12.dp))
-        adaptive.reasons.forEach { Text(resourceReason(it, th), fontSize = 11.sp, modifier = Modifier.padding(vertical = 4.dp)) }
-        engine.lastResourceAction?.let { Text(resourceReason(it, th), fontSize = 11.sp, color = MaterialTheme.colorScheme.secondary) }
-        Text("WebView: ${engine.webViewVersion}", fontSize = 11.sp, modifier = Modifier.padding(vertical = 8.dp))
-        Text(if (th) "onPause ไม่รับประกันว่าจะหยุด JavaScript เสียง หรือ WebSocket ทั้งหมด Android ยังอาจปิดกระบวนการได้ เว็บเป็นผู้กำหนดการวาดภาพและ FPS" else "Per-view onPause does not guarantee that JavaScript, audio or sockets stop. Android can still terminate the process. The site controls its own graphics and FPS.", fontSize = 11.sp)
-        HorizontalDivider(Modifier.padding(vertical = 12.dp))
-        Text(if (th) "เหตุการณ์ Renderer" else "Renderer events", fontWeight = FontWeight.SemiBold)
-        if (engine.rendererEvents.isEmpty()) Text(if (th) "ยังไม่พบเหตุการณ์ในรอบการเปิดนี้" else "No events observed in this app session.", fontSize = 12.sp)
-        engine.rendererEvents.take(8).forEach { event -> Text("${java.text.DateFormat.getTimeInstance().format(java.util.Date(event.timestamp))} · ${event.detail}", fontSize = 11.sp) }
+        Metric(if (th) "แอปหลัก · RAM (PSS)" else "Main process · RAM (PSS)",
+            (s?.memoryPssKb ?: metrics.appPssKb)?.let { "%.1f MiB".format(it / 1024.0) } ?: "—")
+        Metric(if (th) "แอปหลัก · CPU (1 คอร์ = 100%)" else "Main process · CPU (1 core = 100%)",
+            value(s?.cpuPercentOneCore ?: metrics.appCpuPercentOneCore, "%"))
+        TextButton(onClick = { details = !details }) {
+            Text(if (details) { if (th) "ซ่อนรายละเอียด" else "Hide details" }
+                else if (th) "แสดงรายละเอียด" else "Show details")
+        }
+        HorizontalDivider(Modifier.padding(vertical = 8.dp))
+        if (s != null) {
+            Metric(if (th) "RAM ว่าง / ทั้งระบบ" else "System available / total RAM", "${memory(metrics.availableMemoryBytes)} / ${memory(metrics.totalMemoryBytes)}")
+            Metric(if (th) "ระดับความร้อนจาก Android" else "Android thermal status", thermalLabel(metrics.thermalStatus, th))
+            Metric(if (th) "ภาระความร้อน (1.0 = เริ่มลดประสิทธิภาพมาก)" else "Thermal load (1.0 = severe threshold)", metrics.thermalHeadroom?.let { "%.2f".format(it) } ?: "—")
+            Metric(if (th) "แบตเตอรี่" else "Battery", metrics.batteryPercent?.let { "$it%" + if (metrics.charging == true) { if (th) " · กำลังชาร์จ" else " · charging" } else "" } ?: "—")
+            Metric(if (th) "จำนวน WebView / งบแนะนำ" else "Resident WebViews / guidance", "${engine.webViewCount} / ${guidance.residentCap}")
+            Text(if (th) "จำนวนที่แนะนำเป็นงบอ่อน: แท็บเกมและแท็บที่แสดงอยู่ยังได้รับการป้องกัน" else "The resident budget is soft: game sessions and visible tabs remain protected.", fontSize = 11.sp)
+            HorizontalDivider(Modifier.padding(vertical = 10.dp))
+            Text(if (th) "ค่ากระบวนการแอปหลัก ไม่รวม Renderer แยก จึงไม่ใช่ RAM หรือ CPU ของเกมแต่ละแท็บ" else "Main-app process only. Separate renderers are excluded; these are not per-game RAM or CPU measurements.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Metric(if (th) "หน่วยความจำ Java/Kotlin" else "Managed heap", memory(s.heapUsedBytes))
+            Metric(if (th) "จังหวะเฟรม UI (ไม่ใช่ FPS เกม)" else "UI callback cadence (not game FPS)", value(s.uiFrameCallbacksPerSecond, " /s"))
+            Metric(if (th) "พัก / คืนหน่วยความจำ" else "Suspended / Unloaded", "${engine.tabs.count { it.state == TabLifecycle.Suspended }} / ${engine.tabs.count { it.state == TabLifecycle.Unloaded }}")
+            Metric(if (th) "แท็บเกมที่ป้องกัน" else "Protected game tabs", engine.tabs.count { it.isGame }.toString())
+            Text(if (th) "เหตุผลของระดับปัจจุบัน" else "Reasons for current guidance", fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 12.dp))
+            adaptive.reasons.forEach { Text(resourceReason(it, th), fontSize = 11.sp, modifier = Modifier.padding(vertical = 4.dp)) }
+            engine.lastResourceAction?.let { Text(resourceReason(it, th), fontSize = 11.sp, color = MaterialTheme.colorScheme.secondary) }
+            Text("WebView: ${engine.webViewVersion}", fontSize = 11.sp, modifier = Modifier.padding(vertical = 8.dp))
+            Text(if (th) "onPause ไม่รับประกันว่าจะหยุด JavaScript เสียง หรือ WebSocket ทั้งหมด Android ยังอาจปิดกระบวนการได้ เว็บเป็นผู้กำหนดการวาดภาพและ FPS" else "Per-view onPause does not guarantee that JavaScript, audio or sockets stop. Android can still terminate the process. The site controls its own graphics and FPS.", fontSize = 11.sp)
+            HorizontalDivider(Modifier.padding(vertical = 12.dp))
+            Text(if (th) "เหตุการณ์ Renderer" else "Renderer events", fontWeight = FontWeight.SemiBold)
+            if (engine.rendererEvents.isEmpty()) Text(if (th) "ยังไม่พบเหตุการณ์ในรอบการเปิดนี้" else "No events observed in this app session.", fontSize = 12.sp)
+            engine.rendererEvents.take(8).forEach { event -> Text("${java.text.DateFormat.getTimeInstance().format(java.util.Date(event.timestamp))} · ${event.detail}", fontSize = 11.sp) }
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+        }
+        LocalQualityPanel(engine, th)
     }
 }
 @Composable private fun Metric(name:String,value:String){Row(Modifier.fillMaxWidth().padding(vertical=8.dp),verticalAlignment=Alignment.CenterVertically){Text(name,Modifier.weight(1f),fontSize=12.sp);Text(value,fontWeight=FontWeight.SemiBold,color=MaterialTheme.colorScheme.secondary)}}

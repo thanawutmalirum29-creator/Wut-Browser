@@ -112,6 +112,7 @@ def category(path):
     if path.startswith(".github/actions/cloud-sample/") or path == "scripts/cloud_evidence.py":
         return "cloud-tests"
     if path in (".github/workflows/release.yml", "scripts/SignDesktop.java", "scripts/release_assets.py",
+                "scripts/release_pipeline.py", "scripts/test_release_pipeline.py", "scripts/release_notes.py",
                 "scripts/package-cloud.sh", "scripts/check-release-source.sh", "scripts/signed-upgrade-smoke.py"):
         return "packaging"
     if path.startswith("scripts/") and (path.startswith("scripts/android_") or path.endswith("-device-test.sh")
@@ -442,7 +443,7 @@ def validate(event, data, group, folder, pinned=None, *, qualify=False):
 def decide(event, data):
     from concurrent.futures import ThreadPoolExecutor
     pr = request(event, data)
-    qualify = pr["title"].startswith("[qualify-shards] ")
+    qualify = pr["title"].startswith(("[qualify-shards] ", "[qualify-cloud-v0.1.9] "))
     record_inputs(data, qualify)
     data["reused"], data["required"], data["schedule"] = {}, {}, {}
     runs = predecessors(pr, data)

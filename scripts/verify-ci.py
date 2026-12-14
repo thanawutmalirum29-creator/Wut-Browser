@@ -101,8 +101,8 @@ def negative_controls(full, sha, android_source):
             raise SystemExit(f"Gate accepted invalid evidence: {label}")
 
     designated = {"event": "push", "head_branch": "main",
-                  "head_commit": {"message": "[publish-stable-v0.1.8] Release Wut Browser"}}
-    require(not gate.require_endurance("stable", designated), "Wrong stable workload selection")
+                  "head_commit": {"message": "[publish-stable-v0.1.9] Release Wut Browser"}}
+    require(gate.require_endurance("stable", designated), "Wrong stable workload selection")
     require(gate.require_endurance("preview", designated), "Preview still requires endurance")
     reject("unmarked-stable", lambda: gate.require_endurance("stable", dict(designated, head_commit={})))
     reject("pr-as-stable", lambda: gate.require_endurance("stable", dict(designated, event="pull_request")))
@@ -183,7 +183,7 @@ def verify():
         if pinned:
             require(run["event"] == "pull_request" and data["mode"] == "incremental" and
                     data["environment"]["ImageVersion"] == os.environ["ImageVersion"] and
-                    os.environ["ENDURANCE"] == "false", "PR reuse outside its environment")
+                    (group != "cloud" or os.environ["ENDURANCE"] == "false"), "PR reuse outside its environment")
             _, (value, roots) = validate(event, data, group, directory, pinned,
                                          qualify=group == "android" and qualify)
         else:

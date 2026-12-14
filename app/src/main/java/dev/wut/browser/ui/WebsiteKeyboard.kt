@@ -22,6 +22,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
@@ -46,6 +50,7 @@ internal class WebsiteView(context: Context) : WebView(context) {
     var manual by mutableStateOf(false)
         private set
     private var generation = 0
+    private var previewRequest = 0
     private val ime get() = context.getSystemService(InputMethodManager::class.java)
     private val atStart get() = WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
 
@@ -60,7 +65,11 @@ internal class WebsiteView(context: Context) : WebView(context) {
     // Input mode is set before the document focuses. Withhold the native
     // connection as well, including on WebView builds that ignore inputmode.
     override fun onCreateInputConnection(outAttrs: EditorInfo) =
-        if (manual) super.onCreateInputConnection(outAttrs) else null
+        if (!manual) null else super.onCreateInputConnection(outAttrs).also {
+            if (kind == "pin" || kind == "password") {
+                outAttrs.imeOptions = outAttrs.imeOptions or EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING
+            }
+        }
 
     // WebView handles taps and accessibility clicks in super.onTouchEvent.
     // Calling performClick here as well would turn scroll gestures into clicks.
@@ -94,15 +103,19 @@ internal class WebsiteView(context: Context) : WebView(context) {
 
     private fun refreshPreview(ticket: Int) {
         if (ticket != generation || manual || kind.isEmpty() || !isShown || !hasWindowFocus()) return
+        val request = ++previewRequest
         if (kind == "password" || kind == "pin") {
             preview = InputPreview.Masked
             return
         }
         evaluateJavascript("window.WutEditor?.preview()") { value ->
-            if (ticket != generation || manual || !isShown || !hasWindowFocus()) return@evaluateJavascript
+            if (ticket != generation || request != previewRequest || manual || !isShown || !hasWindowFocus()) return@evaluateJavascript
             preview = runCatching {
                 val data = JSONObject(value)
-                if (data.optBoolean("masked")) InputPreview.Masked else {
+                if (data.optBoolean("masked")) {
+                    kind = "password"
+                    InputPreview.Masked
+                } else {
                     val text = data.getString("value")
                     val start = data.getInt("start")
                     val end = data.getInt("end")
@@ -158,6 +171,7 @@ internal class WebsiteView(context: Context) : WebView(context) {
 }
 
 internal data class InputPreview(val value: String, val start: Int, val end: Int) {
+    override fun toString() = "InputPreview(redacted)"
     companion object { val Masked = InputPreview("••••••", 6, 6) }
 }
 
@@ -226,11 +240,9 @@ internal fun WutKeyboardLayout(
     fun edit(op: String, value: String = "") = currentEdit(op, value)
     var thai by remember { mutableStateOf(th) }
     var digits by remember(owner, kind) { mutableStateOf(kind in setOf("number", "pin")) }
-    var shift by remember(owner) { mutableIntStateOf(0) }
-    fun arrow(key: String) {
-        edit(if (shift == 0) "key" else "extend", key)
-        if (shift == 1) shift = 0
-    }
+    var shift by remember(owner, kind) { mutableIntStateOf(0) }
+    var compact by remember(owner, kind) { mutableStateOf(false) }
+    val secret = kind == "password" || kind == "pin"
     val keyHeight = with(LocalDensity.current) { (LocalWindowInfo.current.containerSize.height / 12).toDp().coerceIn(28.dp, 52.dp) }
     val rows = when {
         digits && shift != 0 -> listOf("~" + 96.toChar() + "|•√π÷×∆", "$€£¥^°={}\\", "[]<>*©®…")
@@ -239,8 +251,35 @@ internal fun WutKeyboardLayout(
         thai -> listOf("ๅ/-ภถุึคตจขช", "ๆไำพะัีรนยบลฃ", "ฟหกดเ้่าสวง", "ผปแอิืทมใฝ")
         else -> listOf("qwertyuiop", "asdfghjkl", "zxcvbnm").map { if (shift > 0) it.uppercase() else it }
     }
-    @Composable fun RowScope.control(icon: ImageVector, name: String, action: () -> Unit) {
-        IconButton(action, Modifier.weight(1f).fillMaxHeight()) { Icon(icon, name, Modifier.size(21.dp)) }
+    @Composable fun RowScope.control(icon: ImageVector, name: String, enabled: Boolean = true, action: () -> Unit) {
+        IconButton(action, Modifier.weight(1f).fillMaxHeight(), enabled = enabled) { Icon(icon, name, Modifier.size(21.dp)) }
+    }
+    @Composable fun RowScope.held(icon: ImageVector, name: String, key: String, weight: Float = 1f) {
+        fun press(): String {
+            val operation = if (shift == 0 || key == "Backspace") "key" else "extend"
+            if (operation == "extend" && shift == 1) shift = 0
+            edit(operation, key)
+            return operation
+        }
+        Box(Modifier.weight(weight).fillMaxHeight()
+            .semantics(mergeDescendants = true) {
+                role = Role.Button
+                onClick { press(); true }
+            }
+            .pointerInput(owner, kind, key) {
+                detectTapGestures(onPress = {
+                    coroutineScope {
+                        val operation = press()
+                        val repeat = launch {
+                            delay(410)
+                            while (true) { edit(operation, key); delay(74) }
+                        }
+                        try { tryAwaitRelease() } finally { repeat.cancel() }
+                    }
+                })
+            }, contentAlignment = androidx.compose.ui.Alignment.Center) {
+            Icon(icon, name, Modifier.size(21.dp))
+        }
     }
     @Composable fun RowScope.letter(value: String, weight: Float = 1f, action: () -> Unit) {
         Surface(onClick = action, modifier = Modifier.weight(weight).fillMaxHeight().padding(1.dp),
@@ -253,17 +292,25 @@ internal fun WutKeyboardLayout(
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
         Surface(modifier, color = MaterialTheme.colorScheme.surfaceVariant, shadowElevation = 6.dp) {
             Column(Modifier.padding(3.dp)) {
-                PreviewBar(preview, th)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) { PreviewBar(if (secret) InputPreview.Masked else preview, th) }
+                    IconButton({ compact = !compact }, Modifier.size(width = 44.dp, height = 36.dp)) {
+                        Icon(if (compact) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                            if (compact) { if (th) "ขยายแป้นพิมพ์" else "Expand keyboard" }
+                            else { if (th) "ย่อแป้นพิมพ์" else "Collapse keyboard" })
+                    }
+                }
                 Row(Modifier.fillMaxWidth().height(keyHeight)) {
-                    control(Icons.Default.ContentCopy, "Copy") { edit("copy") }
-                    control(Icons.Default.ContentCut, "Cut") { edit("cutSelection") }
+                    control(Icons.Default.ContentCopy, "Copy", !secret) { edit("copy") }
+                    control(Icons.Default.ContentCut, "Cut", !secret) { edit("cutSelection") }
                     control(Icons.Default.ContentPaste, "Paste") { edit("paste") }
                     control(Icons.Default.SelectAll, "Select all") { edit("all") }
-                    control(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Left") { arrow("ArrowLeft") }
-                    control(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Right") { arrow("ArrowRight") }
+                    held(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Left", "ArrowLeft")
+                    held(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Right", "ArrowRight")
                     control(Icons.Default.Keyboard, "System keyboard") { system() }
                     control(Icons.Default.KeyboardHide, "Hide") { hide() }
                 }
+                if (compact) return@Column
                 rows.forEachIndexed { i, row ->
                     Row(Modifier.fillMaxWidth().height(keyHeight)) {
                         if (i == rows.lastIndex) control(when (shift) {
@@ -275,20 +322,7 @@ internal fun WutKeyboardLayout(
                             edit("insert", c.toString())
                             if (shift == 1 && !digits) shift = 0
                         } }
-                        if (i == rows.lastIndex) Box(Modifier.weight(1.35f).fillMaxHeight().pointerInput(owner) {
-                            detectTapGestures(onPress = {
-                                coroutineScope {
-                                    edit("key", "Backspace")
-                                    val repeat = launch {
-                                        delay(410)
-                                        while (true) { edit("key", "Backspace"); delay(74) }
-                                    }
-                                    try { tryAwaitRelease() } finally { repeat.cancel() }
-                                }
-                            })
-                        }, contentAlignment = androidx.compose.ui.Alignment.Center) {
-                            Icon(Icons.AutoMirrored.Filled.Backspace, "Backspace")
-                        }
+                        if (i == rows.lastIndex) held(Icons.AutoMirrored.Filled.Backspace, "Backspace", "Backspace", 1.35f)
                     }
                 }
                 Row(Modifier.fillMaxWidth().height(keyHeight)) {

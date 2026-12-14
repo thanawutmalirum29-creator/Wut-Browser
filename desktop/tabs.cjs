@@ -2,7 +2,7 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const {randomUUID} = require('node:crypto')
-const {manageQuality, preference} = require('./local-quality.cjs')
+const {effective, manageQuality, preference} = require('./local-quality.cjs')
 
 const uuid = id => typeof id === 'string' && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(id)
 const validLauncher = id => id === 'main' || uuid(id)
@@ -91,7 +91,7 @@ function applyBounds(view, box, window, frame) {
 const selection = `(() => {
   let el = document.activeElement
   while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement
-  if (el?.type === 'password' || /(?:^| )(?:one-time-code|current-password|new-password|cc-\\S+)(?: |$)/i.test(el?.autocomplete)) return ''
+  if (el?.type === 'password' || /(?:^|\\s)(?:one-time-code|current-password|new-password|cc-\\S+)(?:\\s|$)/i.test(el?.getAttribute('autocomplete'))) return ''
   const text = el?.selectionStart == null ? getSelection().toString()
     : el.value.substring(el.selectionStart, el.selectionEnd)
   return text.length <= 32768 ? text : ''
@@ -115,11 +115,60 @@ async function control(wc, cmd) {
   return {ok:true}
 }
 
+// Keep saved tabs as metadata until the shell supplies visible bounds. Launch
+// explicitly kept tabs in the background one at a time. Recheck before dispatch
+// because the tab may have been shown, removed or had its preferences changed.
+function restoreTabs(store, live, materialize, failed) {
+  let timer, waiting, stopped = false
+  const pending = new Set()
+  function eligible(id) {
+    const row = store.rows.get(id)
+    return row && !live.has(id) && effective(store.quality, row).keepAlive
+  }
+  function schedule() {
+    if (timer || waiting || stopped || !pending.size) return
+    timer = setTimeout(() => {
+      timer = undefined
+      for (const id of pending) {
+        pending.delete(id)
+        if (!eligible(id)) continue
+        let wc
+        try { wc = materialize(store.rows.get(id)).view.webContents }
+        catch { failed(store.rows.get(id)); break }
+        if (!wc.isLoading()) break
+        waiting = () => {
+          wc.removeListener('did-stop-loading', waiting)
+          wc.removeListener('destroyed', waiting)
+          waiting = undefined
+          schedule()
+        }
+        wc.once('did-stop-loading', waiting)
+        wc.once('destroyed', waiting)
+        break
+      }
+      schedule()
+    }, 250)
+  }
+  function refresh() {
+    pending.clear()
+    for (const id of store.rows.keys()) if (eligible(id)) pending.add(id)
+    schedule()
+  }
+  return {
+    refresh,
+    stop() { stopped = true; clearTimeout(timer); pending.clear(); waiting?.() }
+  }
+}
+
 function createTabs(window, directory) {
   const { WebContentsView, View, session } = require('electron')
   const store = new TabStore(directory)
   const live = new Map()
   const quality = manageQuality(store, live)
+  const restore = restoreTabs(store, live, materialize, row => {
+    if (!window.isDestroyed()) window.webContents.send('wut:state',
+      {...row, status:'unreachable', canGoBack:false, canGoForward:false})
+  })
   // Isolated-world script, callable only by the packaged main frame. Never
   // evaluate code from a website or relay the value over the network.
   const preview = fs.readFileSync(path.join(__dirname, 'app-ui/network/editor.js'), 'utf8') +
@@ -204,7 +253,7 @@ function createTabs(window, directory) {
     wc.ipc.on('wut:field', (event, kind) => {
       if (event.senderFrame !== wc.mainFrame || !view.getVisible() || live.get(row.id) !== tab ||
           !['', 'number', 'text', 'password', 'pin'].includes(kind) || window.isDestroyed()) return
-      tab.editor = !!kind
+      tab.editor = kind
       window.webContents.send('wut:keyboard', row.id, kind)
     })
     wc.setWindowOpenHandler(() => ({action:'deny'}))
@@ -297,6 +346,7 @@ function createTabs(window, directory) {
     wc.close({waitForBeforeUnload:false})
   }
   window.on('close', () => {
+    restore.stop()
     if (ball) {
       window.contentView.removeChildView(ball)
       ball.webContents.close({waitForBeforeUnload:false})
@@ -307,11 +357,22 @@ function createTabs(window, directory) {
     if (main) for (const tab of live.values()) { tab.view.setVisible(false); quality.apply(tab) }
   })
   return {
-    load:() => [...store.rows.values()].map(row => state(materialize(row))),
+    load() {
+      restore.refresh()
+      return [...store.rows.values()].map(row => live.has(row.id) ? state(live.get(row.id))
+        : {...row, status:'deferred', canGoBack:false, canGoForward:false})
+    },
     create:(id, url, launcherId) => state(materialize(store.create(id, url, launcherId))),
     navigate:(id, url) => open(get(id), url),
-    quality:(id, edit) => quality.settings(get(id), edit),
+    quality:(id, edit) => {
+      const row = store.rows.get(id)
+      if (!row) throw Error('Unknown tab')
+      const result = quality.settings(live.get(id) ?? {row}, edit)
+      if (edit !== undefined) restore.refresh()
+      return result
+    },
     bounds:(id, box) => {
+      if (box === null && !live.has(id)) return
       const tab = get(id)
       applyBounds(tab.view, box, window, tab.frame)
       quality.apply(tab)
@@ -329,6 +390,10 @@ function createTabs(window, directory) {
       const tab = live.get(id)
       if (!tab?.view.getVisible()) return {ok:false}
       const wc = tab.view.webContents
+      if (tab.editor === 'password' || tab.editor === 'pin') {
+        if (cmd?.op === 'preview') return {ok:true, preview:{masked:true}}
+        if (cmd?.op === 'copy' || cmd?.op === 'cut') return {ok:false}
+      }
       if (cmd?.op === 'preview') {
         if (!tab.editor) return {ok:false}
         const data = await wc.executeJavaScriptInIsolatedWorld(1004, [{ code:preview }])
@@ -351,4 +416,4 @@ function createTabs(window, directory) {
     }
   }
 }
-module.exports = {createTabs, TabStore, site, applyBounds, uuid}
+module.exports = {createTabs, restoreTabs, TabStore, site, applyBounds, uuid}

@@ -14,6 +14,7 @@ import { state } from '../../../desktop/supervisor/state.cjs'
 import { sessions } from '../../../desktop/host/sessions.mjs'
 import { hostState } from '../../../desktop/host/state.mjs'
 import { directServer, pairing } from '../direct.mjs'
+import { terminalInvitation } from '../direct-cli.mjs'
 import { engines, frozenBuild, staticOrigin, wait } from '../../../web/tests/local-runtime-support.mjs'
 
 const home = mkdtempSync(join(tmpdir(), 'wut-direct-browser-'))
@@ -111,9 +112,43 @@ try {
   assert.equal(await page.inputValue('#compute-source'), id)
   assert.equal(pairs.devices().length, 1)
   assert.ok(proofs >= 2)
+  await page.click('#direct-saved button:first-of-type')
+  await page.fill('#direct-rename input', 'เครื่องทดสอบ A')
+  await page.click('#direct-rename button.primary')
+  await page.waitForFunction(() => document.querySelector('#direct-status').textContent === 'เครื่องทดสอบ A')
   await page.reload()
   await page.waitForSelector('#compute-source option[data-device]', { state: 'attached' })
   assert.equal(await page.locator('#compute-source option[data-device]').getAttribute('value'), id)
+  assert.equal(await page.locator('#compute-source option[data-device]').getAttribute('data-device'), 'เครื่องทดสอบ A')
+  pairs.revoke(pairs.devices()[0].device)
+  assert.equal(pairs.devices().length, 0)
+  await page.click('#cloud-play summary')
+  // Reconstruct the terminal's pixels in memory. Only the shipped QR input
+  // receives an image. Never log, persist or upload a readable invitation.
+  const qr = terminalInvitation(pairs.issue()).split('\n').map(row => row.slice(9, -4))
+  await page.locator('#direct-image').evaluate(async (field, lines) => {
+    const canvas = document.createElement('canvas')
+    const cell = 8
+    canvas.width = lines[0].length * cell
+    canvas.height = lines.length * cell * 2
+    const ctx = canvas.getContext('2d')
+    ctx.fillStyle = 'white'
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    ctx.fillStyle = 'black'
+    lines.forEach((line, r) => Array.from(line).forEach((v, x) => {
+      if ('▀█'.includes(v)) ctx.fillRect(x * cell, r * 2 * cell, cell, cell)
+      if ('▄█'.includes(v)) ctx.fillRect(x * cell, (r * 2 + 1) * cell, cell, cell)
+    }))
+    const image = await new Promise(done => canvas.toBlob(done))
+    const data = new DataTransfer()
+    data.items.add(new File([image], 'invitation.png', { type: 'image/png' }))
+    field.files = data.files
+    field.dispatchEvent(new Event('change'))
+  }, qr)
+  await page.waitForFunction(() => document.querySelector('#direct-status').textContent === 'เครื่องทดสอบ A')
+  assert.equal(await page.inputValue('#direct-image'), '')
+  assert.equal(pairs.devices().length, 1)
+  assert.equal(await page.inputValue('#compute-source'), id)
   async function open(target, count) {
     if (count > 1) await page.click('#new-tab')
     await page.selectOption('#compute-source', target)

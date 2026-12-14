@@ -4,6 +4,14 @@ set -euo pipefail
 cd "$(dirname "$0")"
 compose=(docker compose -p wut-direct -f compose.host.yaml)
 control() { "${compose[@]}" exec -T host node deploy/container.cjs "$@"; }
+invitation() {
+  # Keep pipes, redirects and machine consumers free of QR data.
+  if [[ -t 1 && -t 2 && ${TERM:-} != dumb ]]; then
+    control code qr
+  else
+    control code
+  fi
+}
 # Preserve "install-direct.sh name [command]" as well as zero-argument setup.
 endpoint=
 case "${1:-install}" in
@@ -22,7 +30,8 @@ if [[ $operation != install ]]; then
     revoke)
       if [[ $# -gt 1 || ( $# -eq 1 && ! ${1:-} =~ ^[a-f0-9]{16}$ ) ]]; then echo "Expected one device fingerprint" >&2; exit 1; fi
       control revoke "$@"; exit ;;
-    code|devices|disable|enable|health) (( $# == 0 )) || exit 1; control "$operation"; exit ;;
+    code) (( $# == 0 )) || exit 1; invitation; exit ;;
+    devices|disable|enable|health) (( $# == 0 )) || exit 1; control "$operation"; exit ;;
     *) echo 'Use install, code, devices, revoke [device], disable, enable or health' >&2; exit 1 ;;
   esac
 fi
@@ -46,7 +55,7 @@ while read -r mode host bind port; do
   # Keep stdout exclusively for the invitation. Never put it in service logs.
   "${stack[@]}" up -d --build >&2
   for attempt in {1..36}; do
-    if control code 2>/dev/null; then exit 0; fi
+    if invitation; then exit 0; fi
     sleep 5
   done
   if [[ $mode == proxy ]]; then

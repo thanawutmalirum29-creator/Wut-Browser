@@ -48,10 +48,12 @@ function mediaHint(details, origin, enabled) {
 
 function pressureTracker() {
   let high = 0, healthy = 0, reduced = false
-  return (fractionFree, cpuOneCore, battery) => {
-    const pressure = battery === true || (Number.isFinite(fractionFree) && fractionFree < .10) ||
+  return (fractionFree, cpuOneCore, battery, thermal, gpuCpu) => {
+    const pressure = battery === true || thermal === 'serious' || thermal === 'critical' ||
+      (Number.isFinite(fractionFree) && fractionFree < .10) || (Number.isFinite(gpuCpu) && gpuCpu >= 85) ||
       (Number.isFinite(cpuOneCore) && cpuOneCore >= 85)
-    const clear = battery === false && fractionFree >= .18 && Number.isFinite(cpuOneCore) && cpuOneCore < 55
+    const clear = !pressure && battery === false && Number.isFinite(fractionFree) && fractionFree >= .18 &&
+      Number.isFinite(cpuOneCore) && cpuOneCore < 55 && (!Number.isFinite(gpuCpu) || gpuCpu < 55)
     high = pressure ? high + 1 : 0
     healthy = clear ? healthy + 1 : 0
     if (high >= 2) reduced = true
@@ -60,40 +62,82 @@ function pressureTracker() {
   }
 }
 
-function hints(q, reduced, hidden) {
+function hints(q, reduced, hidden, secondary = false) {
+  if (q.preset === 'auto' && hidden && !q.keepAlive) reduced = true
   const low = q.reduceBackground && hidden && !q.keepAlive
   const size = q.size === 'auto' ? (reduced ? 240 : 480) : q.size === 'native' ? 0 : Number(q.size)
-  const fps = q.fps === 'auto' ? (reduced ? 15 : 30) : q.fps === 'unlimited' ? 0 : Number(q.fps)
+  const limited = q.preset === 'auto' && secondary && !hidden
+  const automatic = limited ? (reduced ? 10 : 20) : (reduced ? 15 : 30)
+  const fps = q.fps === 'auto' ? automatic : q.fps === 'unlimited' ? 0 : Number(q.fps)
   return {type:'wut-local-performance', schema:1, height:size, fps:low ? 1 : fps,
     reduceEffects:q.reduceEffects || low || (q.preset === 'auto' && reduced), saveData:q.saveData}
 }
 
+// The first Electron CPU reading is always zero. Do not display that as
+// measured activity or use it for recovery. PIDs alone can be recycled.
+function processReadings(rows, previous, cores) {
+  const processes = new Map()
+  for (const row of rows) {
+    const amount = row.cpu?.percentCPUUsage
+    const same = Number.isFinite(row.creationTime) && previous.get(row.pid)?.created === row.creationTime
+    const cpu = same && Number.isFinite(amount) && amount >= 0 && cores > 0 ? amount * cores : undefined
+    const kb = row.memory?.workingSetSize
+    processes.set(row.pid, {created:row.creationTime, cpu, kb:Number.isFinite(kb) && kb > 0 ? kb : undefined})
+  }
+  return processes
+}
+
 function manageQuality(store, live) {
   const {app, powerMonitor} = require('electron')
-  let interval
-  function sample() {
-    const metrics = app.getAppMetrics()
-    const free = os.freemem() / os.totalmem()
+  let interval, measuredAt, latest, controlledId
+  let processes = new Map()
+  function measure() {
+    const now = performance.now()
+    if (latest && now - measuredAt < 4000) return latest
+    const rows = app.getAppMetrics()
     const cores = os.cpus().length
-    const battery = powerMonitor.isOnBatteryPower()
+    processes = processReadings(rows, processes, cores)
+    const thermal = process.platform === 'darwin' ? powerMonitor.getCurrentThermalState() : undefined
+    const main = processes.get(process.pid)
+    const gpu = processes.get(rows.find(row => row.type === 'GPU')?.pid)
+    // GPU process CPU describes CPU work, not GPU hardware utilization.
+    latest = {mainCPU:main?.cpu, mainKB:main?.kb, gpuCPU:gpu?.cpu, free:os.freemem() / os.totalmem(),
+      battery:powerMonitor.isOnBatteryPower(), thermal}
+    measuredAt = now
+    return latest
+  }
+  function sample() {
+    const m = measure()
     for (const tab of live.values()) {
       if (!tab.automatic || tab.view.webContents.isDestroyed() || tab.view.webContents.isCrashed()) continue
       const pid = tab.view.webContents.getOSProcessId()
-      const cpu = metrics.find(m => m.pid === pid)?.cpu?.percentCPUUsage
-      // Process CPU is normalized across logical cores and may be shared.
-      const reduced = tab.tracker(free, cpu * cores, battery)
+      const reduced = tab.tracker(m.free, processes.get(pid)?.cpu, m.battery, m.thermal, m.gpuCPU)
       if (tab.reduced !== reduced) { tab.reduced = reduced; apply(tab) }
     }
   }
   function schedule() {
+    if (controlledId && !live.has(controlledId)) focus(undefined)
     const needed = [...live.values()].some(t => t.automatic)
     if (needed && !interval) interval = setInterval(sample, 5000).unref()
     if (!needed) { clearInterval(interval); interval = undefined }
+  }
+  function focus(id) {
+    if (id === controlledId) return
+    const previous = controlledId
+    controlledId = id
+    for (const item of live.values()) {
+      if (previous && id && previous !== item.row.id && id !== item.row.id) continue
+      if (item.view.getVisible() && item.automatic) apply(item)
+    }
+  }
+  function secondary(tab) {
+    return !!controlledId && controlledId !== tab.row.id
   }
   function apply(tab) {
     const wc = tab.view.webContents
     const q = effective(store.quality, tab.row)
     const hidden = !tab.view.getVisible()
+    if (hidden && controlledId === tab.row.id) focus(undefined)
     const muted = q.muteBackground && hidden
     if (tab.muted !== muted) { wc.setAudioMuted(muted); tab.muted = muted }
     // Leave the network path untouched until the user explicitly opts in.
@@ -116,7 +160,7 @@ function manageQuality(store, live) {
       schedule()
     }
     if (!tab.readyForHints) return
-    const data = hints(q, tab.reduced, hidden)
+    const data = hints(q, tab.reduced, hidden, secondary(tab))
     const payload = JSON.stringify(data)
     if (tab.lastHint === payload || (!tab.lastHint && payload === JSON.stringify(hints(original)))) return
     wc.send('wut:local-quality', new URL(tab.row.url).origin, payload)
@@ -124,6 +168,9 @@ function manageQuality(store, live) {
   }
   function attach(tab) {
     const wc = tab.view.webContents
+    wc.on('focus', () => {
+      if (live.get(tab.row.id) === tab && tab.view.getVisible()) focus(tab.row.id)
+    })
     wc.on('did-start-navigation', (_event, _url, inPage, main) => {
       if (!main || inPage) return
       tab.readyForHints = false
@@ -144,9 +191,10 @@ function manageQuality(store, live) {
       for (const item of live.values()) apply(item)
     }
     return {...lookup(store.quality, tab.row), optedIn:tab.optedIn, origin:new URL(tab.row.url).origin,
-      requested:hints(effective(store.quality, tab.row), tab.reduced, !tab.view.getVisible())}
+      device:{...measure(), resident:live.size, saved:store.rows.size, deferred:!tab.view},
+      requested:hints(effective(store.quality, tab.row), tab.reduced, !tab.view?.getVisible(), secondary(tab))}
   }
   return {attach, apply, settings, schedule}
 }
 
-module.exports = {preference, effective, change, mediaHint, pressureTracker, hints, manageQuality}
+module.exports = {preference, effective, change, mediaHint, pressureTracker, processReadings, hints, manageQuality}

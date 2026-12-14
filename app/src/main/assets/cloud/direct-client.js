@@ -9,7 +9,7 @@
       worker.onmessage = ({ data }) => {
         const pair = pending.get(data.id)
         pending.delete(data.id)
-        if (data.failed) pair?.reject(Object.assign(Error('Direct host unavailable'), { status: data.status }))
+        if (data.failed) pair?.reject(Object.assign(Error('Direct host unavailable'), { status: data.status, reason: data.reason }))
         else pair?.resolve(data.result)
       }
       worker.onerror = () => {

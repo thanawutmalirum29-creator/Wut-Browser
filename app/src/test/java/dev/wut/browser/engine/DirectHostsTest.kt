@@ -1,10 +1,25 @@
 package dev.wut.browser.engine
 
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.qrcode.QRCodeWriter
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DirectHostsTest {
+    @Test fun qrReaderAcceptsOnlyWutInvitationsBeforePairing() {
+        fun scan(text: String): String {
+            val size = 600
+            val bitmap = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, size, size)
+            val pixels = IntArray(size * size) { if (bitmap[it % size, it / size]) 0xff000000.toInt() else -1 }
+            return DirectInvitation.decode(size, size, pixels)
+        }
+        val code = "WUT1." + "aB0-_".repeat(80)
+        assertEquals(code, scan(code))
+        assertTrue(runCatching { scan("https://example.test/") }.exceptionOrNull() is IllegalArgumentException)
+    }
+
     @Test fun onlyCanonicalPublicHttpsOriginsCanReceiveTheGrant() {
         assertTrue(DirectHosts.publicOrigin("https://8.8.8.8"))
         assertTrue(DirectHosts.publicOrigin("https://host.example.com"))

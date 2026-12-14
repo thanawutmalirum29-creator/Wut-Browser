@@ -16,8 +16,8 @@ android {
         applicationId = "dev.wut.browser"
         minSdk = 26
         targetSdk = 36
-        versionCode = providers.gradleProperty("wutVersionCode").orNull?.toInt() ?: 9
-        versionName = providers.gradleProperty("wutVersionName").orNull ?: "0.1.8"
+        versionCode = providers.gradleProperty("wutVersionCode").orNull?.toInt() ?: 10
+        versionName = providers.gradleProperty("wutVersionName").orNull ?: "0.1.9"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {
@@ -39,7 +39,10 @@ android {
         release {
             buildConfigField("boolean", "WUT_NETWORK_FIXTURES", "false")
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("release")
+            // CI builds an unsigned release. Only the protected signing job has the key.
+            if (!System.getenv("WUT_KEYSTORE_PATH").isNullOrBlank()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
@@ -83,6 +86,7 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.webkit:webkit:1.14.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("com.google.zxing:core:3.5.3")
     implementation("androidx.browser:browser:1.9.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     debugImplementation("androidx.compose.ui:ui-tooling")

@@ -108,15 +108,19 @@ async function startSnapshot(s, key, options) {
   }
   if (result.serverId !== origin || !result.sessionId || !result.stopKey) throw new Error('identity')
   Object.assign(s, { snapshot: true, serverId: origin, stopKey: result.stopKey, sessionId: result.sessionId,
-    video: document.createElement('canvas'), audio: false, sound: false, fps: 1, size: options.height + 'p' })
+    video: document.createElement('canvas'), audio: false, sound: false, fps: '—', size: '—' })
   const canvas = s.video
   const ctx = canvas.getContext('2d', { alpha: false })
   let timer, hash, drawing = false, dirty = false, next = 0, failed = 0
+  const startedAt = performance.now()
+  let pictures = 0, received = 0, still = 0, revision = 0
+  const hidden = () => document.hidden || (sessions.has(s) && (!active || s.tile.hidden))
+  let paused = hidden()
   function schedule() {
     if (drawing || s.ended) return
     clearTimeout(timer)
-    const idle = document.hidden || active !== s || s.tile.hidden
-    const wait = dirty ? Math.max(0, next - performance.now()) : idle ? 4000 : 1000
+    const wait = hidden() ? 20000 : dirty ? Math.max(0, next - performance.now())
+      : active !== s ? 4000 : still >= 3 ? 3000 : 1000
     timer = setTimeout(draw, wait)
   }
   async function draw() {
@@ -124,22 +128,34 @@ async function startSnapshot(s, key, options) {
     drawing = true
     dirty = false
     try {
-      const response = await post(origin, 'frame', s.stopKey, { sessionId: s.sessionId, known: hash })
+      const version = revision
+      const metadataOnly = hidden()
+      const response = await post(origin, 'frame', s.stopKey, { sessionId: s.sessionId,
+        ...(metadataOnly ? { metadataOnly: true, known: hash } : { known: hash }) })
+      if (metadataOnly || version !== revision || hidden()) return
       if (s.ended) return
       if (response) {
         const blob = await response.blob()
         if (blob.size > 12 * 1024 * 1024 || !/^image\/(jpeg|webp)$/.test(blob.type)) throw new Error('frame')
         const bitmap = await createImageBitmap(blob)
         try {
-          if (s.ended) return
+          if (s.ended || version !== revision || hidden()) return
           if (canvas.width !== bitmap.width || canvas.height !== bitmap.height) {
             canvas.width = bitmap.width
             canvas.height = bitmap.height
           }
           ctx.drawImage(bitmap, 0, 0)
           hash = response.headers.get('X-Wut-Frame')
+          received += blob.size
+          pictures++
+          still = 0
           s.size = bitmap.width + '×' + bitmap.height
         } finally { bitmap.close() }
+      } else still++
+      const elapsed = performance.now() - startedAt
+      if (elapsed >= 1000) {
+        s.fps = (pictures * 1000 / elapsed).toFixed(2)
+        s.kbps = Math.round(received * 8 / elapsed)
       }
       failed = 0
       s.reconnecting = false
@@ -158,6 +174,14 @@ async function startSnapshot(s, key, options) {
     }
   }
   s.frames = {
+    visibility() {
+      if (paused === hidden()) return
+      paused = hidden()
+      revision++
+      next = still = 0
+      dirty = !paused
+      schedule()
+    },
     dirty() {
       if (dirty || s.ended) return
       dirty = true

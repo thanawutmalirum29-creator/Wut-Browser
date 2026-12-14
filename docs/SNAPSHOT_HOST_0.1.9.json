@@ -1,0 +1,72 @@
+{
+  "baseline": "9777ca3d17667d080ecb4e14a2d851fc8c332614",
+  "started": "2026-12-13T23:56:33.809Z",
+  "node": "v24.22.3",
+  "benchmarkSha256": "02012bb1cd445325cb0b435de2ede7c066dbe829ef28083010e4400a4df8fa2d",
+  "hostSha256": "f8af06903ce71a2454e5b2d50665cef39c3b195f54664ec30b6dce2245916054",
+  "policySha256": "131e1e663677cb5c31160dcdd191ccee2025b90e4a4178bb9a1d6cfd61b24c30",
+  "observations": [
+    {
+      "mode": "0.1.8",
+      "binaryBytes": 98232,
+      "base64Bytes": 130980,
+      "hostReplyBytes": 132240,
+      "changed": 5,
+      "unchanged": 5,
+      "decoded": [
+        640,
+        360
+      ]
+    },
+    {
+      "mode": "balanced",
+      "capture": {
+        "height": 360,
+        "jpeg": 67
+      },
+      "binaryBytes": 98232,
+      "base64Bytes": 130980,
+      "hostReplyBytes": 132240,
+      "changed": 5,
+      "unchanged": 5,
+      "decoded": [
+        640,
+        360
+      ]
+    },
+    {
+      "mode": "auto-level-1",
+      "capture": {
+        "height": 240,
+        "jpeg": 50
+      },
+      "binaryBytes": 44429,
+      "base64Bytes": 59244,
+      "hostReplyBytes": 60504,
+      "changed": 5,
+      "unchanged": 5,
+      "decoded": [
+        427,
+        240
+      ]
+    },
+    {
+      "mode": "saver",
+      "capture": {
+        "height": 144,
+        "jpeg": 38
+      },
+      "binaryBytes": 19251,
+      "base64Bytes": 25672,
+      "hostReplyBytes": 26932,
+      "changed": 5,
+      "unchanged": 5,
+      "decoded": [
+        256,
+        144
+      ]
+    }
+  ],
+  "browser": "151.0.7922.34",
+  "finished": "2026-12-13T23:57:49.417Z"
+}

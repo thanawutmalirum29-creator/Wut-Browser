@@ -10,6 +10,7 @@
   const toHex = buffer => Array.from(new Uint8Array(buffer), b => b.toString(16).padStart(2, '0')).join('')
   const sha = async value => toHex(await crypto.subtle.digest('SHA-256', encode(value)))
   function check(ok) { if (!ok) throw Error('Unverified direct connection') }
+  function problem(reason) { throw Object.assign(Error('Direct connection failed'), { reason }) }
   function publicOrigin(origin) {
     if (typeof origin !== 'string' || origin.length >= 262 || !origin.startsWith('https://')) return false
     const url = new URL(origin)
@@ -55,7 +56,7 @@
         ws.onclose = ws.onerror = null
         ws.close()
         if (data) resolve(data)
-        else reject(Error('WebSocket unavailable'))
+        else reject(Object.assign(Error('WebSocket unavailable'), { reason: 'wss' }))
       }
       const timer = setTimeout(() => finish(), 6000)
       ws.onerror = ws.onclose = () => finish()
@@ -78,7 +79,7 @@
       check(reply.id === row.id && reply.proof === toHex(await crypto.subtle.sign('HMAC', key, encode(text))))
     }
   }
-  // Only ciphertext and a non-exportable CryptoKey enter the shell's IndexedDB.
+  // The shell stores the encrypted grant, a non-exportable key and host metadata.
   // An invitation never enters storage. Android supplies a Keystore-backed list.
   function storage(action) {
     return new Promise((resolve, reject) => {
@@ -94,20 +95,35 @@
       }
     })
   }
+  // Modify just the label in the same transaction that reads the grant.
+  // A concurrent Forget in a second window must never recreate the entry.
+  async function rename({ id, alias }) {
+    check(hex(id) && typeof alias === 'string' && alias.length <= 48 &&
+      alias.trim() && !/[\p{Cc}\p{Cf}]/u.test(alias))
+    const existing = await storage(db => {
+      const read = db.get(id)
+      read.onsuccess = () => {
+        if (read.result) db.put({ ...read.result, alias: alias.trim() })
+      }
+      return read
+    })
+    check(existing)
+    return true
+  }
   async function save(row) {
-    const { id, origin, token } = row
+    const { id, origin, token, alias } = row
     const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt'])
     const iv = crypto.getRandomValues(new Uint8Array(12))
     const bytes = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: encode(id + origin) }, key, encode(token))
-    await storage(db => db.put({ id, origin, bytes, key, iv }))
+    await storage(db => db.put({ id, origin, bytes, key, iv, alias }))
   }
   async function rows() {
     if (native) return (await (await fetch('direct-config.json', options)).json()).map(validate)
     const saved = await storage(db => db.getAll())
     // A damaged entry must not disable other machines or prevent a new pairing.
-    const entries = await Promise.allSettled(saved.map(async ({ id, origin, key, bytes, iv }) => {
+    const entries = await Promise.allSettled(saved.map(async ({ id, origin, key, bytes, iv, alias }) => {
       const raw = await crypto.subtle.decrypt({ name: 'AES-GCM', iv, additionalData: encode(id + origin) }, key, bytes)
-      return validate({ id, origin, token: new TextDecoder().decode(raw) })
+      return validate({ id, origin, token: new TextDecoder().decode(raw), alias })
     }))
     return entries.filter(entry => entry.status === 'fulfilled').map(entry => entry.value)
   }
@@ -119,7 +135,7 @@
     check(response.hosts.length === 1 && h?.id === row.id && h.status === 'Online' &&
       typeof h.name === 'string' && Number.isInteger(h.capacity) && h.capacity >= 0 && h.capacity <= 64 &&
       Number.isInteger(h.sessions) && h.sessions >= 0)
-    return { ...h, device: (await sha(await sha(row.token))).slice(0, 16), direct: true, ping: Math.round(performance.now() - start) }
+    return { ...h, name: row.alias || h.name, device: (await sha(await sha(row.token))).slice(0, 16), direct: true, ping: Math.round(performance.now() - start) }
   }
   let active, verifiedAt = 0
   async function handle({ op, value }) {
@@ -133,19 +149,30 @@
         return await request(active, '/v1/session', value)
       } catch (error) { verifiedAt = -Infinity; throw error }
     }
+    if (op === 'rename' && !native) return rename(value)
     const saved = await rows()
+    if (op === 'saved' && !native) {
+      return Promise.all(saved.map(async row => ({
+        id: row.id, name: row.alias || new URL(row.origin).host, status: 'Unreachable',
+        device: (await sha(await sha(row.token))).slice(0, 16)
+      })))
+    }
     if (op === 'pair' && !native) {
-      check(typeof value === 'string' && /^WUT1\.[A-Za-z0-9_-]{1,1200}$/.test(value))
-      const row = validate(JSON.parse(atob(value.slice(5).replace(/-/g, '+').replace(/_/g, '/'))))
-      check(row.protocol === protocol && row.scope === 'tabs' && Number.isSafeInteger(row.expires) &&
-        row.expires > Date.now() && row.expires <= Date.now() + 660000)
-      check(saved.length < 16 || saved.some(h => h.id === row.id))
+      let row
+      try {
+        check(typeof value === 'string' && /^WUT1\.[A-Za-z0-9_-]{1,1200}$/.test(value))
+        row = validate(JSON.parse(atob(value.slice(5).replace(/-/g, '+').replace(/_/g, '/'))))
+        check(row.protocol === protocol && row.scope === 'tabs' && Number.isSafeInteger(row.expires))
+      } catch { problem('invalid') }
+      if (row.expires <= Date.now() || row.expires > Date.now() + 660000) problem('expired')
+      const previous = saved.find(h => h.id === row.id)
+      if (saved.length >= 16 && !previous) problem('limit')
       await prove(row)
       const paired = await request(row, '/v1/direct/pair', { id: row.id })
       check(paired.id === row.id && paired.scope === 'tabs' && hex(paired.grant))
-      const grant = { origin: row.origin, id: row.id, token: paired.grant }
+      const grant = { origin: row.origin, id: row.id, token: paired.grant, alias: previous?.alias }
       const result = await directory(grant)
-      await save(grant)
+      try { await save(grant) } catch { problem('storage') }
       return result
     }
     if (op === 'forget' && !native) {
@@ -156,7 +183,11 @@
     check(op === 'list' || op === 'select')
     const candidates = op === 'list' || value === 'auto' ? saved : saved.filter(r => r.id === value)
     const results = await Promise.all(candidates.map(async row => {
-      try { return await directory(row) } catch { return { id: row.id, name: new URL(row.origin).host, status: 'Unreachable' } }
+      try { return await directory(row) } catch (e) {
+        return { id: row.id, name: row.alias || new URL(row.origin).host, status: 'Unreachable',
+          reason: e.status === 403 ? 'denied' : e.status === 429 ? 'rate' : e.reason,
+          device: (await sha(await sha(row.token))).slice(0, 16) }
+      }
     }))
     if (op === 'list') return results
     if (!candidates.length) return null
@@ -170,6 +201,6 @@
   if (native) window.WutDirect = (op, value) => handle({ op, value })
   else self.onmessage = async ({ data }) => {
     try { self.postMessage({ id: data.id, result: await handle(data) }) }
-    catch (e) { self.postMessage({ id: data.id, failed: true, status: e.status }) }
+    catch (e) { self.postMessage({ id: data.id, failed: true, status: e.status, reason: e.reason }) }
   }
 })()

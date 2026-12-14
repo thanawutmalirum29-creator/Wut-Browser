@@ -285,7 +285,8 @@ def plan(workflow, platform=None):
                     elif workflow == "ci":
                         from importlib import import_module
                         gate = import_module("verify-release-evidence")
-                        gate.validate_run(evidence, tested, root, message.startswith("[publish-preview-"), "ci")
+                        channel = "stable" if message.startswith("[publish-stable-") else "ci"
+                        gate.validate_run(evidence, tested, root, message.startswith(("[publish-preview-", "[publish-stable-")), channel)
                     else:
                         verify_web(evidence, workflow, tested, root)
                     data.update(mode="reuse", origin=[evidence.run["id"], evidence.attempt, tested],
@@ -337,6 +338,7 @@ def related():
     paths = git("diff", "--name-only", "-z", "HEAD^1", "HEAD").split("\0")
     scopes = {"web": ("web/", "cloud/", "app/src/main/assets/cloud/", "extensions/firefox-containers/"),
               "web-experiments": ("web/experiments/", "web/package.json", "web/package-lock.json")}
+    verified = []
     deadline = time.monotonic() + 1200
     for flow, prefixes in scopes.items():
         if flow != "web" and not any(p.startswith(prefixes) or p == f".github/workflows/{flow}.yml" for p in paths):
@@ -372,7 +374,11 @@ def related():
                     check(len(z.namelist()) == len(expected) and
                           expected == {name: hashlib.sha256(z.read(name)).hexdigest() for name in z.namelist()},
                           "Static release differs from the tested Web build")
+        verified.append([flow, run["id"], run["run_attempt"], main, "push"])
+        if data["mode"] == "reuse":
+            verified.append([flow, evidence.run["id"], evidence.attempt, tested, "pull_request"])
         print(f"Verified {flow} run {run['id']} for {main}")
+    return verified
 
 
 if __name__ == "__main__":

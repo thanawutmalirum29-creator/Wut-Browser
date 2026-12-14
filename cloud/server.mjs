@@ -223,6 +223,7 @@ export function createHost(options, launch = launchGame) {
           return result ? reply(200, result) : reply(409)
         }
         if (!session.frame) return reply(410)
+        if (body.metadataOnly === true) return reply(204)
         try {
           const frame = await session.frame(body.known)
           if (!frame) return reply(204)
@@ -362,7 +363,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const options = config(process.env)
   const { server, shutdown, graceful } = createHost(options)
   server.listen(options.port, options.bind, () => {
-    console.log('Wut Cloud Play 0.1.8 · ' + (options.publicOrigin ?? 'http://127.0.0.1:' + options.port))
+    console.log('Wut Cloud Play 0.1.9 · ' + (options.publicOrigin ?? 'http://127.0.0.1:' + options.port))
   })
   process.once('SIGTERM', graceful)
   process.once('SIGINT', shutdown)

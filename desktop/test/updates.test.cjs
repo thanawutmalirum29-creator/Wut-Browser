@@ -9,7 +9,7 @@ const { newer, authenticate, saveVerified } = require('../updates.cjs')
 const { verify } = require('../scripts/verify-update.cjs')
 
 test('require strict monotonic stable versions', () => {
-  for (const value of ['0.1.7','0.1.6','1.2.3-alpha','v0.1.8','0.01.8']) assert(!newer(value, '0.1.7'))
+  for (const value of ['0.1.7','0.1.6','1.2.3-alpha','v0.1.9','0.01.8']) assert(!newer(value, '0.1.7'))
   assert(newer('0.1.10', '0.1.9'))
 })
 
@@ -20,15 +20,15 @@ test('bind update receipt to certificate, version, installer and exact signed by
       '-keyout','key','-outform','DER','-out','cert'], {cwd,stdio:'ignore'})
     const cert = readFileSync(join(cwd, 'cert'))
     const pin = createHash('sha256').update(cert).digest('hex')
-    const data = Buffer.from(JSON.stringify({format:'wut-desktop-v1',version:'0.1.8',files:{'test.deb':pin}}))
+    const data = Buffer.from(JSON.stringify({format:'wut-desktop-v1',version:'0.1.9',files:{'test.deb':pin}}))
     const envelope = {certificate:cert.toString('base64'),payload:data.toString('base64'),
       signature:sign('sha256',data,readFileSync(join(cwd,'key'))).toString('base64')}
-    assert.equal(authenticate(envelope,'0.1.8','test.deb',pin),pin)
-    assert.throws(() => authenticate(envelope,'0.1.8','test.deb'))
+    assert.equal(authenticate(envelope,'0.1.9','test.deb',pin),pin)
+    assert.throws(() => authenticate(envelope,'0.1.9','test.deb'))
     assert.throws(() => authenticate(envelope,'0.1.9','test.deb',pin))
-    assert.throws(() => authenticate(envelope,'0.1.8','test.exe',pin))
+    assert.throws(() => authenticate(envelope,'0.1.9','test.exe',pin))
     envelope.payload = 'e30='
-    assert.throws(() => authenticate(envelope,'0.1.8','test.deb',pin))
+    assert.throws(() => authenticate(envelope,'0.1.9','test.deb',pin))
   } finally { rmSync(cwd,{recursive:true,force:true}) }
 })
 
@@ -62,7 +62,7 @@ test('Java receipt verifies in the shipped Node updater and production rejects t
     const bytes = Buffer.alloc(1000000)
     bytes.write(magic)
     bytes.write(suffix, 128)
-    writeFileSync(join(directory, 'wut-browser-0.1.8' + suffix), bytes)
+    writeFileSync(join(directory, 'wut-browser-0.1.9' + suffix), bytes)
   }
   const key = join(cwd, 'fixture.p12')
   const env = {...process.env, WUT_KEYSTORE_PATH:key, WUT_KEYSTORE_PASSWORD:'ephemeral',
@@ -90,6 +90,6 @@ test('Java receipt verifies in the shipped Node updater and production rejects t
   const pin = createHash('sha256').update(cert).digest('hex')
   await assert.rejects(verify(directory), /signature/)
   assert.equal(Object.keys(await verify(directory, pin)).length, 4)
-  writeFileSync(join(directory, 'wut-browser-0.1.8.deb'), 'different bytes')
+  writeFileSync(join(directory, 'wut-browser-0.1.9.deb'), 'different bytes')
   await assert.rejects(verify(directory, pin), /digest mismatch/)
 })
