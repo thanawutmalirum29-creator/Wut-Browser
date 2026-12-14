@@ -269,7 +269,8 @@ async function measure(browser,boards,aggregateTcpKbps,screens) {
     ...frame.contentWindow.__transportObservation,
     info:{state:frame.contentWindow.wutTab?.info().status??null},
     canvas:{width:frame.contentDocument.getElementById('snapshot')?.width??0,
-      height:frame.contentDocument.getElementById('snapshot')?.height??0}
+      height:frame.contentDocument.getElementById('snapshot')?.height??0,
+      frameCounter:frame.contentDocument.getElementById('snapshot')?.getAttribute('data-frame')??null}
   })))
   try {
     await listen()
@@ -349,7 +350,19 @@ async function measure(browser,boards,aggregateTcpKbps,screens) {
       for (const client of group.clients.values()) client.changed()
     },aggregateTcpKbps)
     assert.ok(await drain(5000),'Unpaced bootstrap must drain before the measurement epoch')
+    const baselineRequestedAt=now()
     const baseline=await browserObservation()
+    result.warmupBaseline={schema:1,phase,excludedFromWindow:true,
+      observationRequestedAt:baselineRequestedAt,observationReturnedAt:now(),
+      aggregateTcpKbps,screens,sourceBefore,gitBefore,
+      transport:pacer.snapshot(),rows:baseline,
+      checks:baseline.map(row=>({pane:row.pane,sameDocument:row.sameDocument,
+        hasObservedPaint:Array.isArray(row.paints)?row.paints.length>0:null,
+        allScenesIdentified:Array.isArray(row.paints)?row.paints.every(paint=>paint.scene!==null):null,
+        unidentifiedPaintIndices:Array.isArray(row.paints)?row.paints.flatMap((paint,index)=>paint.scene===null?[index]:[]):null,
+        observerFaultCount:Array.isArray(row.faults)?row.faults.length:null}))}
+    result.warmupBaselineFile=aggregateTcpKbps+'kbps-'+screens+'screens.warmup.json'
+    await save(result.warmupBaselineFile,result.warmupBaseline)
     assert.ok(baseline.every(row=>row.sameDocument && row.paints.length>0 && row.paints.every(paint=>paint.scene!==null)))
     const beforeClock=now(), browserClock=await page.evaluate(()=>performance.timeOrigin+performance.now()), afterClock=now()
     clockOffset=browserClock-(beforeClock+afterClock)/2

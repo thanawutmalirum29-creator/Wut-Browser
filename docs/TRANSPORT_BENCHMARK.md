@@ -23,6 +23,15 @@ records the matrix progress, original Git HEAD/tree and source hashes. New or
 modified harness files are explicitly identified as working-tree input; a Git
 commit alone is not presented as their source identity.
 
+Before checking the initial decoded images, each case atomically saves a
+`<rate>kbps-<screens>screens.warmup.json` record. It contains the exact observed
+rows, canvas dimensions and `data-frame` counters, observer faults, each original
+assertion conjunct, source identity and the still-unpaced transport snapshot.
+The same record is retained in the per-case result as `warmupBaseline`. This
+diagnostic write occurs before the original assertion and outside the measured
+window; it changes no predicate or deadline. A failure here remains an unpaced
+setup failure and provides no delivery measurement at the requested rate.
+
 ## What the fixture exercises
 
 The parent page creates same-origin receiver iframes using the original
