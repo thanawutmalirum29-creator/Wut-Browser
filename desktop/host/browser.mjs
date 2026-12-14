@@ -14,7 +14,14 @@ const { browserControls, orderedControl } = await import(controls.href).catch(er
 
 export const heights = [144, 240, 360, 480, 720, 1080]
 export const rates = [1, 5, 10, 15, 20, 24, 30, 60]
-const viewport = height => ({ height, width: Math.round(height * 16 / 9) })
+// Older clients do not advertise their CSS pane size.
+function viewport(height, view) {
+  if (!view) return { height, width: Math.round(height * 16 / 9) }
+  const { width, height: rows } = view
+  if (![width, rows].every(n => Number.isInteger(n) && n >= 64 && n <= 2048) ||
+      width * rows > 2400000 || width > rows * 8 || rows > width * 8) throw Error('invalid')
+  return { width, height: rows }
+}
 const load = { waitUntil: 'commit', timeout: 15000 }
 
 function gameInput(page) {
@@ -87,7 +94,7 @@ export async function launchTab({ state, profile, executablePath, turn, onPage, 
     // registration and cache for every tab, including simultaneous opens.
     context = await chromium.launchPersistentContext(join(profile, 'data'), {
       ...browserOptions(executablePath, profile, proxy),
-      hasTouch: true, viewport: viewport(state.height), acceptDownloads: false,
+      hasTouch: true, viewport: viewport(state.height, state.view), acceptDownloads: false,
       downloadsPath: join(profile, 'discard'), permissions: [], serviceWorkers: 'allow'
     })
     const [page, ...extra] = context.pages()
@@ -136,10 +143,13 @@ export async function launchTab({ state, profile, executablePath, turn, onPage, 
       // Scale only the encoded image. Keep the game viewport and pointer coordinates stable.
       if (capture && (!heights.includes(capture.height) || !Number.isInteger(capture.jpeg) ||
           capture.jpeg < 30 || capture.jpeg > 90)) throw new Error('invalid')
-      const height = Math.min(state.height, capture?.height ?? state.height)
+      const height = capture?.height ?? state.height
       const quality = capture?.jpeg ?? 67
-      const clip = height < state.height
-        ? { x: 0, y: 0, ...viewport(state.height), scale: height / state.height } : undefined
+      const view = page.viewportSize()
+      // Scale the whole compositor surface, never the CSS layout. Bound
+      // wide split panes to the same pixel budget as a full HD capture.
+      const scale = Math.min(height / view.height, 2048 / view.width, Math.sqrt(2100000 / (view.width * view.height)))
+      const clip = scale === 1 ? undefined : { x: 0, y: 0, ...view, scale }
       const version = generation
       const fps = capture?.fps ?? 1
       if (![1, 2, 5, 10].includes(fps)) throw new Error('invalid')
@@ -153,7 +163,7 @@ export async function launchTab({ state, profile, executablePath, turn, onPage, 
       return frame
     }
     const info = async () => ({
-      url: website(page.url()) || state.url, title: (await page.title()).slice(0, 160), seq: state.seq
+      autoFit: true, url: website(page.url()) || state.url, title: (await page.title()).slice(0, 160), seq: state.seq
     })
     async function execute(task) {
       switch (task.op) {
@@ -195,9 +205,12 @@ export async function launchTab({ state, profile, executablePath, turn, onPage, 
         case 'reload': await page.reload(load); break
         case 'quality': {
           if (!heights.includes(task.height) || !rates.includes(task.fps)) throw new Error('invalid')
+          const next = viewport(task.height, task.view ?? state.view)
+          const current = page.viewportSize()
+          if (current.width !== next.width || current.height !== next.height) await page.setViewportSize(next)
+          if (task.view) state.view = next
           state.fps = task.fps
           state.height = task.height
-          await page.setViewportSize(viewport(state.height))
           if (sender && state.fps === 1) { await sender.close(); sender = undefined }
           if (sender) await sender.quality(state)
           await save()

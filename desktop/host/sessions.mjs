@@ -165,7 +165,7 @@ export async function sessions({ directory, store, executablePath, turn, onPage,
           if (facts.freeMiB != null && facts.freeMiB < 160 * (starting + 1)) throw new Error('busy')
         }
         tab = attach({ session: task.session, tabId: randomUUID(), profileId: randomUUID(), seq: 0,
-          url, height: task.height, fps: task.fps, seen: Date.now() })
+          url, view: task.view, height: task.height, fps: task.fps, seen: Date.now() })
         starting++
         try {
           await save()

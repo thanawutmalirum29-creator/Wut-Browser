@@ -105,6 +105,12 @@ export function command(body) {
     if (!cmd.url) return
   }
   if (body.op === 'open' || body.op === 'quality') {
+    if (body.view != null) {
+      const { width, height } = body.view
+      if (![width, height].every(n => Number.isInteger(n) && n >= 64 && n <= 2048) ||
+          width * height > 2400000 || width > height * 8 || height > width * 8) return
+      cmd.view = { width, height }
+    }
     cmd.height = body.height ?? 360
     cmd.fps = body.fps ?? 1
     if (!qualities.includes(cmd.height) || !rates.includes(cmd.fps)) return
@@ -150,6 +156,7 @@ export function result(cmd, value) {
   if (cmd.op === 'close') return {}
   if (!value || typeof value !== 'object') return
   const data = {}
+  if (value.autoFit === true) data.autoFit = true
   if (value.url) {
     data.url = publicURL(value.url)
     if (!data.url && value.url !== 'about:blank') return

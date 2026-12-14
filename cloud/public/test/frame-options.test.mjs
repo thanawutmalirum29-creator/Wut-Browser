@@ -12,3 +12,15 @@ test('Snapshot limits are optional and cannot widen the Host command', () => {
   assert.deepEqual(command({...base,capture:{...capture, token:'secret'}}), { op:'frame', capture })
   assert.equal(command({...base,capture,metadataOnly:true}), undefined)
 })
+
+test('Auto Fit accepts bounded CSS pane sizes without changing legacy requests', () => {
+  const base = { op:'quality', host:'f'.repeat(64), id:crypto.randomUUID(), token:'a'.repeat(64) }
+  const view = { width: 820, height: 1130 }
+  const old = { op:'quality', height:360, fps:1 }
+  assert.deepEqual(command(base), old)
+  assert.deepEqual(command({...base,view:{...view,host:'evil'}}), {...old,view})
+  for (const size of [{width:0,height:720}, {width:2048,height:2048}, {width:100.2,height:900},
+    {width:2049,height:700}, {width:70,height:1200}, {}, '820']) {
+    assert.equal(command({...base,view:size}), undefined)
+  }
+})
