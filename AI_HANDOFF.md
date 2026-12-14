@@ -1,5 +1,50 @@
 # Wut Browser · สถานะการรับช่วงงานอัตโนมัติ
 
+## Checkpoint ระหว่าง qualification · 15 ธันวาคม 2569 เวลา 01:06 น. ไทย
+
+งานยังดำเนินต่อภายใต้ Master Task เดิม ไม่ได้หยุดหรือรอคำสั่งใหม่ เอกสาร checkpoint นี้อยู่บน `work/handoff-20261215` เพื่อเก็บผลล่าสุดโดยไม่เปลี่ยนต้นไม้ไฟล์ของ candidate ที่กำลังทดสอบต่อเนื่อง เมื่อเผยแพร่เสร็จจึงรวมบันทึกส่งต่อเข้ากับ main ตามขั้นตอนปกติ ห้ามใช้ branch เอกสารนี้แทน source ที่ผ่าน qualification
+
+### Source ที่ต้องรักษา
+
+- [PR #31](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/31): head `34632d163cc667b603d08205411579e9e3a92f0e`, full tree `04b09f03ed763a8c09c56f0b9905fa4b92913de2` บน `feature/smart-streaming-host`
+- main ยังเป็น `f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e`; synthetic merge ที่ CI ใช้คือ `5b4ed045ee939c770f1b9f18c8e129cc3e868a5c` มี parents เป็น main และ head ข้างต้น และ full tree ตรงกัน
+- Web tree `1f694e3d07e57447f7d30a977c3c248bfd29bd7b`; shell `078b2da0a4186bd3494bc3c0`; receiver tree `352053bf6cd16209a0f6b83d3d01f60cdfeb64f6`; Cloud tree `0e7c0860b416fa126fba3debdd519632695c9de2`
+- Android 0.2.1 / code 12, Desktop/Cloud 0.2.1, Web 0.3.6 ยังเป็น candidate ไม่มีการเผยแพร่รุ่นใหม่ Main, production Web pin, ล่าสุด v0.2.0 และ PR #29/#30 ยังไม่เปลี่ยน
+
+### ผลรอบใหม่ที่ตรวจแล้ว
+
+- [Web CI 49354021369](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49354021369) และ [Runtime CI 49354021252](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49354021252) สำเร็จบน head นี้ Root ตรวจสถานะจาก API จริง และเอเจนต์อ่าน original artifacts พร้อมเทียบ GitHub digest/ZIP/source/build
+- Cloud Play ผ่านสาม engines: ถอดรหัส video จริง 1280 × 720, snapshot 640 × 360, keyboard acknowledgement, stable canvas และ profile/migration checks ไม่อ้างผล WAN หรืออุปกรณ์จริง
+- Update Center ผ่าน 8 scenarios ต่อ engine; Local Runtime/recovery ผ่าน 229 assertions ต่อ engine รวม 11 controls, real HTTP `[503, 200]`, manual retry และ zero initial-retry page errors ตัวตรวจเดิมยอมรับ source/frozen distribution receipts Chromium ของสอง sandboxed gates เป็น Google Chrome 158.0.8127.88, Firefox 153.0, WebKit 26.5
+- Linux WebKit Library regression รักษาทั้ง button และ Text node พร้อม trusted pointer-down/up/click หนึ่งครั้ง Static Web ผ่านรายงานทั้ง 7 ชุด และ dist 74 ไฟล์ตรงชุดที่ทดสอบในเครื่อง
+- Aggregate verifier เดิมผ่าน Web 8 artifact groups และ Runtime 4 groups พร้อม source receipts ทั้งสองชุด ใช้ raw GitHub REST run/attempt/jobs/artifact JSON และ original ZIPs ผ่าน read-only transport adapter โดยไม่เปลี่ยน predicate ของ `verify_run`, `Evidence`, `receipt` หรือ `verify_web` ทั้งสอง receipt ผูกกับ head/merge/tree ข้างต้น, Ubuntu 26 image 20261129.15.1 และ Chrome 158.0.8127.88 ยังต้องตรวจ exact-main หลัง merge ตาม workflow จริง
+- Live branch Preview ให้บริการ shell 078 ตรง SHA ครบ 66/66 ไฟล์ รวม 1,862,282 bytes; manifest ก่อนและหลังไม่เปลี่ยน Root ใช้ Cloud Browser กดตรวจอัปเดต/อัปเดตจริง แล้วสลับ Preview 0.3.6 → Stable 0.3.5 → Preview 0.3.6 ได้ รายการบันทึก 1, Main profile, ภาษา English, Theme System และ Auto / Adaptive คงอยู่ตาม UI ที่ตรวจเห็น ไม่อ้างว่าเป็น Safari/iPadOS installed-PWA
+- [Android/Desktop/Cloud CI 49354021413](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49354021413): JVM 97/97 ผ่าน (Core 52 + App 45), app/test APK ZIP/digest ถูกต้อง, lint 0 errors / 86 warnings / 2 hints คำเตือนเพิ่มเติมจาก offline run เป็น online dependency/target advisories
+- Shared Android input ZIP 108,594,466 bytes ผ่าน GitHub digest และ CRC; variants ทั้ง 5 ผูกกับ exact merge/tree/run/attempt แยก code 12 plain/fixture, disposable-next 13 และ published-source baseline 11 ถูกต้อง ยังไม่ใช่ production-signed upgrade
+- Windows และ Linux Desktop ผ่าน 47/47 และ native navigation/recovery, vault/profile, failover, installer launches ทั้งคู่ จุด Windows ที่ล้มในรอบก่อนผ่านในรอบใหม่นี้ Windows qualification installers ยังไม่ได้ลงนามแบบ release
+- Cloud Host ผ่าน 28/28, Docker restart และ loopback checks; Cloud Play ผ่าน 84/84 และ smoke 1/2/4/6/8 streams ไม่มี failure/skip ในชุดดังกล่าว
+
+### งานที่กำลังทำและทีมจริง
+
+| ผู้รับผิดชอบจริง | งานปัจจุบัน |
+| --- | --- |
+| Root | รวมการตรวจ, live Preview, PR metadata, checkpoint, รักษา main และ exact-source release sequence |
+| android_recovery | API 35 localization ที่แก้, API 37 canonical/shards, raw inventory และ profile/upgrade evidence ของ run ใหม่ |
+| web_streaming | ตรวจ aggregate ผ่านแล้ว; ตรวจบันทึก checkpoint อิสระและ map ข้อกำหนด Smart Streaming กับโค้ดจริงเพื่อจัดงานถัดไป โดยไม่เปลี่ยน candidate |
+| host_security_qa | original Windows/Linux/Cloud artifacts, 30/60-minute evidence ของ candidate ใหม่ และเก็บผลรอบเก่าแยก source |
+
+ระบบยังมีเอเจนต์จริง 3 ตัวกับ Root รวม 4 ตัวตามเพดานแพลตฟอร์ม แบ่งหน้าที่ 12 ด้านตามแผนเดิม Source candidate ถูกตรึงไว้ระหว่าง qualification ถ้าพบ failure จริงต้องเก็บ original log และวิเคราะห์ก่อนแก้ ไม่ลด assertion หรือข้าม gate
+
+### ขั้นตอนถัดไปและขอบเขตที่ยังไม่ผ่าน
+
+1. รอและตรวจ Android API 35/37, profile/storage upgrade และ aggregate ของ exact candidate พร้อม raw XML/log, shared inputs และ signer/source identities
+2. ตรวจ original 8-stream 30/60-minute reports หลังแต่ละรอบจบ ต้องมีระยะเวลาจริงและ frames/received bytes ก้าวหน้าทุก stream ห้ามเอารอบของ `31b286e` หรือ `1e2e203` มาแทน source นี้
+3. เมื่อ gate ครบ ตรวจ main/head/PR/releases ใหม่แล้ว normal merge #31 ด้วย `[publish-preview-v0.2.1] ...` ห้าม merge #30 ก่อนจนทำให้ tested base เปลี่ยน ตรึง main ผ่าน exact-main CI, signing, production install-over 11 → 12, artifact/public-download verification ตาม workflow เดิม
+4. ตรวจ tag `v0.2.1-preview`, prerelease=true, make_latest=false ไม่มีการเปลี่ยน production Web pin หรือ Latest เอง Stable ยังต้องมีเกณฑ์ 120 นาทีและ physical/WAN/gameplay acceptance ที่แยกจาก emulator/loopback
+5. งานต่อยอดด้าน outbound WUT2 response lifetime อยู่ระหว่างการวิเคราะห์แบบแยก source: idle timeout อาจไม่ครอบคลุม peer ที่ทยอยส่งข้อมูล มี byte cap/AEAD อยู่แล้ว ยังไม่ถือว่าได้แก้หรือมีผลทดสอบครบ ห้ามรวมการเปลี่ยนแปลงใหม่เข้ากับ candidate ที่กำลังรับรองโดยไม่ทดสอบใหม่
+
+หลักฐานชั่วคราวใน workspace รอบนี้: `evidence/ci-34632d/`, `evidence/live-preview-34632d1/`, `evidence/ci-49354021413/` และ `android-evidence/ci-49354021413/` ส่วน original artifacts อยู่ใน run links ข้างต้น PR #31 มีบันทึกสถานะล่าสุด คง failed logs และ negative controls รอบเก่าตามบันทึกด้านล่างทุกชุด
+
 ## รับช่วงจาก Master Task · 15 ธันวาคม 2569 เวลา 00:55 น. ไทย
 
 เจ้าของสั่งให้กลับมาพัฒนาต่อและอนุญาตการแก้โค้ด Commit, Push, PR, Merge และ Release ที่ผ่านเกณฑ์แล้ว คำสั่งหยุดในบันทึกเดิมด้านล่างเป็นประวัติ ไม่ใช่สถานะปัจจุบัน การเผยแพร่ยังต้องผ่านข้อกำหนด Preview ก่อน Stable และข้อกำหนดของแพลตฟอร์ม
