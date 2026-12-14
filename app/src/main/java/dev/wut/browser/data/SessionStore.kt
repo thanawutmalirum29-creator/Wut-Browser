@@ -234,24 +234,12 @@ class SessionStore(context: Context) {
         val file = File(directory, "direct-hosts.bin")
         return if (exists(file)) JSONArray(String(readEncrypted(file))) else JSONArray()
     }
-    internal fun directHosts(): JSONArray = worker.call { readHosts() }
-    // Serialize rename with pairing and forgetting so a stale label edit cannot restore a grant.
-    internal fun renameDirectHost(id: String, alias: String) = worker.call {
-        val rows = readHosts()
-        val host = (0 until rows.length()).map { rows.getJSONObject(it) }.single { it.getString("id") == id }
-        host.put("alias", alias)
-        writeEncrypted(File(directory, "direct-hosts.bin"), rows.toString().toByteArray())
-    }
+    internal fun directHosts() = worker.call { DirectGrants(readHosts()) }
 
-    internal fun updateDirectHosts(id: String, grant: JSONObject?) = worker.call {
+    internal fun editDirectHosts(edit: DirectGrants.() -> Unit) = worker.call {
         val rows = readHosts()
-        val next = JSONArray()
-        for (i in 0 until rows.length()) {
-            val host = rows.getJSONObject(i)
-            if (host.getString("id") != id) next.put(host)
-        }
-        if (grant != null) next.put(grant)
-        writeEncrypted(File(directory, "direct-hosts.bin"), next.toString().toByteArray())
+        DirectGrants(rows).edit()
+        writeEncrypted(File(directory, "direct-hosts.bin"), rows.toString().toByteArray())
     }
 
     private fun key(): SecretKey = synchronized(keyLock) {

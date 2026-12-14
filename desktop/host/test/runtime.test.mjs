@@ -84,14 +84,20 @@ test('first paint retries a missing surface once without swallowing CDP failures
   assert.equal(reads, 2)
 })
 
-test('scaled capture cannot roll back a concurrent Auto Fit, and a stale renderer is repaired', async t => {
+test('scaled capture cannot roll back a concurrent Auto Fit, and a stale renderer is repaired', { timeout: 90000 }, async t => {
   const profile = await mkdtemp(join(tmpdir(), 'wut-fit-'))
-  t.after(() => rm(profile, { recursive: true, force: true, maxRetries: 4 }))
+  let tab
+  // Windows locks the persistent profile while Chromium is alive. Keep cleanup
+  // ordered even when a launch or a viewport assertion fails.
+  t.after(async () => {
+    try { await tab?.close() }
+    finally { await rm(profile, { recursive: true, force: true, maxRetries: 4 }) }
+  })
   const large = { width: 889, height: 966 }, small = { width: 889, height: 545 }
   const state = { url: 'https://fit.example.test/', height: 360, fps: 1, view: small,
     profileId: randomUUID(), session: randomBytes(32).toString('hex'), seq: 0 }
   let page
-  const tab = await launchTab({
+  tab = await launchTab({
     state, profile, executablePath: process.env.WUT_CHROMIUM || '/usr/bin/chromium',
     async save() {}, onFault() { assert.fail('lost session') },
     async onPage(p) {
@@ -100,7 +106,6 @@ test('scaled capture cannot roll back a concurrent Auto Fit, and a stale rendere
         '<!doctype html><style>html{background:#191b1d}body{margin:0;height:100vh;background:#00ff00}</style><script>window.marker=crypto.randomUUID()</script>'}))
     }
   })
-  t.after(() => tab.close())
   const marker = await page.evaluate(() => window.marker)
   const resize = view => tab.execute({ op:'quality', height:360, fps:1, view })
   const capture = height => tab.execute({ op:'frame', capture:{ height, jpeg:67, fps:10 } })

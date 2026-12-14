@@ -16,7 +16,6 @@ import okhttp3.WebSocket
 import okhttp3.WebSocketListener
 import okio.ByteString.Companion.encodeUtf8
 import okio.ByteString.Companion.toByteString
-import org.json.JSONArray
 import org.json.JSONObject
 import java.net.InetAddress
 import java.security.SecureRandom
@@ -65,17 +64,20 @@ internal class DirectHosts(private val store: SessionStore, private val relay: S
         finally { ws.cancel() }
     }
 
-    private fun prove(row: JSONObject) {
+    private fun prove(row: JSONObject): Boolean {
         val origin = row.getString("origin")
         val id = row.getString("id")
         val key = row.getString("token").encodeUtf8().sha256().hex().encodeUtf8()
         val nonce = ByteArray(32).also { SecureRandom().nextBytes(it) }.toByteString().hex()
-        val request = JSONObject().put("id", id).put("nonce", nonce).put("handle", key.sha256().hex())
+        val request = JSONObject().put("id", id).put("nonce", nonce).put("handle", key.sha256().hex()).put("features", true)
+        var seeded = false
         for (channel in listOf("https", "wss")) {
             val reply = if (channel == "https") send(row, "/v1/direct/probe", request, false) else socket(origin, request)
             val expected = "wut-direct-v1|$channel|$origin|$id|$nonce".encodeUtf8().hmacSha256(key).hex()
             require(reply.getString("id") == id && reply.getString("proof") == expected)
+            if (channel == "https") seeded = reply.opt("seededGrant") == true
         }
+        return seeded
     }
 
     private fun device(row: JSONObject) =
@@ -99,6 +101,35 @@ internal class DirectHosts(private val store: SessionStore, private val relay: S
             "Direct · $sessions/${capacity ?: "∞"} · ${device(row)}", capacity == null || sessions < capacity, true)
     }
 
+    private fun persist(edit: dev.wut.browser.data.DirectGrants.() -> Unit) {
+        try { store.editDirectHosts(edit) }
+        catch (_: Exception) { throw DirectFailure(DirectIssue.STORAGE) }
+    }
+
+    // Stage only the derived device grant, never a QR, ticket or seed. Older hosts
+    // return a random grant. For those, a random placeholder preflights secure storage.
+    private fun redeem(candidate: JSONObject, seeded: Boolean, request: () -> JSONObject): CloudMachine {
+        val expected = candidate.getString("token")
+        val id = candidate.getString("id")
+        persist { stage(candidate) }
+        val response = try { request() } catch (error: Exception) {
+            if (!seeded || error is DirectFailure) {
+                persist { discard(id, expected) }
+                throw error
+            }
+            // The server may have spent the ticket. Ask with the new key only.
+            return discover(candidate, pending = true)
+        }
+        val token = response.getString("grant")
+        require(response.getString("id") == id && hex.matches(token) && (!seeded || token == expected))
+        candidate.put("token", token)
+        if (!candidate.has("alias") && response.has("name")) {
+            candidate.put("alias", CloudTarget(id, response.getString("name")).name)
+        }
+        persist { confirm(candidate, expected) }
+        return discover(candidate)
+    }
+
     suspend fun pair(code: String): CloudMachine = withContext(Dispatchers.IO) {
         if (code.startsWith("WUT2.")) {
             val peer = try {
@@ -107,15 +138,20 @@ internal class DirectHosts(private val store: SessionStore, private val relay: S
             } catch (_: Exception) { throw DirectFailure(DirectIssue.INVALID) }
             val now = System.currentTimeMillis()
             if (peer.optLong("expires") !in (now + 1)..(now + 660000)) throw DirectFailure(DirectIssue.EXPIRED)
-            val result = PeerWire.call(peer, JSONObject().put("op", "pair").put("name", android.os.Build.MODEL), relay)
             val id = peer.getString("id")
-            require(result.getString("id") == id)
-            PeerWire.validate(peer.put("token", result.getString("grant")))
-            peer.remove("expires")
-            peer.put("alias", CloudTarget(id, result.getString("name")).name)
-            val machine = describe(peer)
-            try { store.updateDirectHosts(id, peer) } catch (_: Exception) { throw DirectFailure(DirectIssue.STORAGE) }
-            return@withContext machine
+            val seed = PeerWire.token()
+            val seeded = peer.optBoolean("seededGrant")
+            val candidate = PeerWire.validate(peer)
+            candidate.remove("expires")
+            candidate.remove("seededGrant")
+            candidate.put("token", PeerWire.grant(id, peer.getString("token"), seed))
+            saved().find { it.getString("id") == id }?.optString("alias")?.takeIf { it.isNotBlank() }
+                ?.let { candidate.put("alias", it) }
+            return@withContext redeem(candidate, seeded) {
+                val body = JSONObject().put("op", "pair").put("name", android.os.Build.MODEL)
+                if (seeded) body.put("seed", seed)
+                PeerWire.call(peer, body, relay)
+            }
         }
         val row = try {
             require(code.matches(Regex("WUT1\\.[A-Za-z0-9_-]{1,1200}")))
@@ -128,38 +164,59 @@ internal class DirectHosts(private val store: SessionStore, private val relay: S
         val id = row.getString("id")
         val hosts = saved()
         val previous = hosts.find { it.getString("id") == id }
-        prove(row)
-        val result = send(row, "/v1/direct/pair", JSONObject().put("id", id))
-        require(result.getString("id") == id && result.getString("scope") == "tabs")
-        val grant = validate(JSONObject().put("origin", row.getString("origin")).put("id", id).put("token", result.getString("grant")))
-        previous?.optString("alias")?.takeIf { it.isNotBlank() }?.let { grant.put("alias", it) }
-        val machine = describe(grant)
-        try { store.updateDirectHosts(id, grant) }
-        catch (_: Exception) { throw DirectFailure(DirectIssue.STORAGE) }
-        machine
+        val seeded = prove(row)
+        val seed = PeerWire.token()
+        val candidate = directGrant(row, seed)
+        previous?.optString("alias")?.takeIf { it.isNotBlank() }?.let { candidate.put("alias", it) }
+        redeem(candidate, seeded) {
+            val body = JSONObject().put("id", id)
+            if (seeded) body.put("seed", seed)
+            send(row, "/v1/direct/pair", body).also { require(it.getString("scope") == "tabs") }
+        }
     }
 
     suspend fun rename(id: String, alias: String) = withContext(Dispatchers.IO) {
         require(hex.matches(id) && alias.length <= 48)
         val target = CloudTarget(id, alias.trim())
-        store.renameDirectHost(id, target.name)
+        persist { rename(id, target.name) }
         target
     }
 
-    suspend fun forget(id: String) = withContext(Dispatchers.IO) { store.updateDirectHosts(id, null) }
+    suspend fun forget(id: String) = withContext(Dispatchers.IO) { persist { forget(id) } }
 
-    fun saved(): List<JSONObject> {
+    private fun checked(rows: List<JSONObject>) = rows.mapNotNull { runCatching { validate(it) }.getOrNull() }
+
+    fun saved() = checked(store.directHosts().active())
+
+    fun candidates(): List<Pair<JSONObject?, JSONObject?>> {
         val rows = store.directHosts()
-        return (0 until rows.length()).mapNotNull { runCatching { validate(rows.getJSONObject(it)) }.getOrNull() }
+        val active = checked(rows.active()).associateBy { it.getString("id") }
+        val pending = checked(rows.pending()).associateBy { it.getString("id") }
+        return (active.keys + pending.keys).map { active[it] to pending[it] }
     }
 
-    fun discover(row: JSONObject) = runCatching { describe(row) }.getOrElse {
-        CloudMachine(CloudTarget(row.getString("id"), row.optString("alias").ifBlank {
-            row.optString("origin").removePrefix("https://").take(48).ifBlank { "Peer" }
-        }), device(row), false, true, (it as? DirectFailure)?.issue ?: DirectIssue.OFFLINE)
+    fun discover(row: JSONObject, pending: Boolean = false) = runCatching {
+        val machine = describe(row)
+        if (pending) persist { confirm(row, row.getString("token")) }
+        machine
+    }.getOrElse {
+        val label = row.optString("alias").ifBlank { row.optString("origin").removePrefix("https://").take(48) }
+        val target = runCatching { CloudTarget(row.getString("id"), label.ifBlank { "Peer" }) }
+            .getOrElse { CloudTarget(row.getString("id"), "Wut") }
+        CloudMachine(target, if (row.optString("protocol") == "wut-peer-v2") PeerWire.hash(row.getString("token")).take(10)
+            else device(row), false, true, (it as? DirectFailure)?.issue ?: DirectIssue.OFFLINE)
     }
 
     companion object {
+        internal fun directGrant(row: JSONObject, seed: String): JSONObject {
+            val origin = row.getString("origin")
+            val id = row.getString("id")
+            val token = row.getString("token")
+            require(hex.matches(seed) && hex.matches(token))
+            return validate(JSONObject().put("origin", origin).put("id", id)
+                .put("token", PeerWire.hash("wut-direct-v1|grant|$origin|$id|$token|$seed")))
+        }
+
         private val endpoint = Regex("""https://(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}""")
         private val hex = Regex("[a-f0-9]{64}")
         private fun publicAddress(address: InetAddress): Boolean {
