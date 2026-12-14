@@ -1,0 +1,320 @@
+{
+  "schema": 1,
+  "scope": "Read-only correlation of actual complete valid ACK bodies to the fixture-applied command sequence. Final application is not proof of browser delivery or production key-release safety.",
+  "sourceReportSha256": "8a41da5bdc8577328c8e14b7b61a92362893167eb429f675da3dcfb01a1c0f46",
+  "inputSha256": {
+    "4kbps-1screens.json": "75831c74b5321225340be9a98d418088ee27a990e3d2ca543defbb5968eb0025",
+    "4kbps-2screens.json": "41d86e03bce88b5c41f7d7603cc0cfcfb9960f8dd42e3592b56ef9b3162f97ad",
+    "4kbps-4screens.json": "72a853522a402b5aaa6d6783a27ac8d4a95afaad3e15793609a68a7a13bb39d8",
+    "4kbps-6screens.json": "38a45b9c68d2a7527aa9e369ffe11eb270c3867c02b9222b6aa22cc12d66fd3c",
+    "4kbps-8screens.json": "cca3f24f8a497e23ff4f0a15cec9b9beab861f18f7ad3dff438fd6487fb6c8d8",
+    "8kbps-1screens.json": "023238bfffb1ae823374fa655e7d6a2cd5bd635d7360bca3b481f3eacba80dd0",
+    "8kbps-2screens.json": "f43d77b40619f7f1cda87a72d532c2d65aff5888a72def8801affc0dc5a11a71",
+    "8kbps-4screens.json": "096235e1a2fbc32767cc27aeb6bd22b9aa8d59391ab0a8096c4d8a4527376a50",
+    "8kbps-6screens.json": "880fb62ec3eb808591ed203747e8843d98ffda805c56dec3b499ca206d0a019b",
+    "8kbps-8screens.json": "6c1bbf1989f2f5df4cd538924d64b18a3bdc2c6be95507fc16ad3b8703593166",
+    "16kbps-1screens.json": "1859c29ccf99fc5b27e50ed39d2a037f239492c2f94660f9b8a02b2e13fba4ea",
+    "16kbps-2screens.json": "615305b75e38209d5d8d687da22c3c2587cdb9e9ab07f37be6ff5cf851df4922",
+    "16kbps-4screens.json": "485c18595df0bcdab8c06e47d3b26eac327f5b7a8e6600e9b0b9aaf83f8e5576",
+    "16kbps-6screens.json": "b905cd746129d2864a97b1a3c60e52d8c0367f341c97154ae9f7a020d6a526aa",
+    "16kbps-8screens.json": "60c6e48802e7e22ff29a3a0a088ac647c40f80e8b11a7e7212609f90cd35965b",
+    "32kbps-1screens.json": "4f3e1600751a4af938ebc831b9af1e07b5791006cbbee364f52e74fd93183cce",
+    "32kbps-2screens.json": "03a99069c5977aad2f89bee56760cb130014c77d38245b494a298f85192bf243",
+    "32kbps-4screens.json": "1811dfcef4862e3bdb3d889543cbbfd291f12ccc225eeca5e5efbfd3b9323b9d",
+    "32kbps-6screens.json": "f6847a78a11e5bf4286559fb470fc5ff881dc8c8e424835fb5ca311d08ec33cb",
+    "32kbps-8screens.json": "36450ea9692c89dcc7b704b23257f8ed54e1d22a43cd49b70b93a741681d5493",
+    "64kbps-1screens.json": "09d7ee30908f3773819de2f114e52167857ebe79306a14eca342338977b98250",
+    "64kbps-2screens.json": "f78db95524180556d21e7e6bad48d6db24b1e8be75625d1b7dcc02fa13105998",
+    "64kbps-4screens.json": "42267d583e1a2b511bcde1a0e151dd73e7e04f3bc96fb0a04eea10d495a0195f",
+    "64kbps-6screens.json": "6f20dab2d338f08ae7b8809aa33d563023278069f99bb4703159b25c1e2e0d07",
+    "64kbps-8screens.json": "c2b2c9fd8d54b68d2ca55233f8d3effc84ed35026ebf29402b60ea811c07a1dc",
+    "128kbps-1screens.json": "24ca546e3b56f3fa7776d3ecd804525bf15628ab3c23c2d8540b4f0bb40d144b",
+    "128kbps-2screens.json": "442db0c55aa4e920e141a3d2ad9e9fb998e7abf9715d4907b2dadd95c46aaa4c",
+    "128kbps-4screens.json": "357ae83d3d6a5604ea603f3afc5895d0678c2a7485bbb7eb02cfcd55f5f87121",
+    "128kbps-6screens.json": "80b7f38690e644484cf984247f4cced7c8a512e6bc651b47e49e9fb406905aa2",
+    "128kbps-8screens.json": "121b827b89aeb3334fd857c05e14996e66b227bcc77c4a9df642d1579e583f1a",
+    "256kbps-1screens.json": "b6bb580d984d24b128f3556a57c01792ed692621799d0d90dd1ddcb0a8a5f5a8",
+    "256kbps-2screens.json": "bb7605abb6c97b11dba03919c93dcb81a2503d532edbdaf8ef6aaebced4c2722",
+    "256kbps-4screens.json": "5f35843facb73166f84924748ea6c8693c646ebc1783a8e9c3a3f38e38504943",
+    "256kbps-6screens.json": "2220e5b5c3692100c3454fa63ac92d7aedaec577055cbaa75414bb3d48a85672",
+    "256kbps-8screens.json": "2f0cb39208ed9b12cd86ec63244583dbb3c6780d53fb5eb1f4e1ca3a368083e3",
+    "512kbps-1screens.json": "96bbc7d072440fd428261fc8f41cd8e101427cc477907eb93337135330ba961e",
+    "512kbps-2screens.json": "c5c400f334d91a7541b4aa15ea2287c2ea5e84a4e442efdc0c7ad27e32d98063",
+    "512kbps-4screens.json": "a51f26b60ed583c797debd7f1d7893b03c00a406bb8a55a3273406641a8cd45e",
+    "512kbps-6screens.json": "23f78ca332c0f22628dbbbe39de383e4a30cb9ea81025078a2dda83ef1fbf788",
+    "512kbps-8screens.json": "94602b28e8ba90e4be34a0d67bd66ee5a2912c7a531b46e76ed1ef68beb1f2be",
+    "1000kbps-1screens.json": "6adf3f694fef6b351939cdb8e2763697163e0b95b6706a703227bc368c75c636",
+    "1000kbps-2screens.json": "8562de9a34245ca3d341b50f263918f323706c89bac137a6204ac0f4c45c928b",
+    "1000kbps-4screens.json": "54b2bbe9fb20a6b7cec10139eba0b8015ae8f24c13fa46b29e370cade0a27a32",
+    "1000kbps-6screens.json": "ee08b1511e0d289238c7faa5d5dd6fc7fe3af35cff3d42213895a1a7da16cdf9",
+    "1000kbps-8screens.json": "4d566dc648c87a6d1501af604eb2a4205af9833a342421069cc08ffacbe5f116"
+  },
+  "measuredPanes": 177,
+  "completeDownUpAckPairsInWindow": 163,
+  "anyCompleteAckInWindow": 173,
+  "finalAppliedDownUpPairs": 171,
+  "missingFinalAppliedKeyUp": [
+    {
+      "case": "4kbps-6screens.json",
+      "pane": 5,
+      "fixedWindowAckBodies": 0,
+      "fixedWindowAckedDistinctCommands": {
+        "down": 0,
+        "up": 0
+      },
+      "bothCommandsAcknowledgedInWindow": false,
+      "finalAppliedDown": 1,
+      "finalAppliedUp": 0,
+      "finalValidBrowserAckBodies": 0
+    },
+    {
+      "case": "4kbps-8screens.json",
+      "pane": 3,
+      "fixedWindowAckBodies": 1,
+      "fixedWindowAckedDistinctCommands": {
+        "down": 1,
+        "up": 0
+      },
+      "bothCommandsAcknowledgedInWindow": false,
+      "finalAppliedDown": 1,
+      "finalAppliedUp": 0,
+      "finalValidBrowserAckBodies": 1
+    },
+    {
+      "case": "4kbps-8screens.json",
+      "pane": 4,
+      "fixedWindowAckBodies": 1,
+      "fixedWindowAckedDistinctCommands": {
+        "down": 1,
+        "up": 0
+      },
+      "bothCommandsAcknowledgedInWindow": false,
+      "finalAppliedDown": 1,
+      "finalAppliedUp": 0,
+      "finalValidBrowserAckBodies": 1
+    },
+    {
+      "case": "4kbps-8screens.json",
+      "pane": 5,
+      "fixedWindowAckBodies": 0,
+      "fixedWindowAckedDistinctCommands": {
+        "down": 0,
+        "up": 0
+      },
+      "bothCommandsAcknowledgedInWindow": false,
+      "finalAppliedDown": 1,
+      "finalAppliedUp": 0,
+      "finalValidBrowserAckBodies": 0
+    },
+    {
+      "case": "4kbps-8screens.json",
+      "pane": 6,
+      "fixedWindowAckBodies": 0,
+      "fixedWindowAckedDistinctCommands": {
+        "down": 0,
+        "up": 0
+      },
+      "bothCommandsAcknowledgedInWindow": false,
+      "finalAppliedDown": 1,
+      "finalAppliedUp": 0,
+      "finalValidBrowserAckBodies": 0
+    },
+    {
+      "case": "4kbps-8screens.json",
+      "pane": 7,
+      "fixedWindowAckBodies": 0,
+      "fixedWindowAckedDistinctCommands": {
+        "down": 0,
+        "up": 0
+      },
+      "bothCommandsAcknowledgedInWindow": false,
+      "finalAppliedDown": 1,
+      "finalAppliedUp": 0,
+      "finalValidBrowserAckBodies": 0
+    }
+  ],
+  "incompleteWindowPairs": [
+    {
+      "case": "4kbps-6screens.json",
+      "pane": 0,
+      "fixedWindowAckBodies": 1,
+      "fixedWindowAckedDistinctCommands": {
+        "down": 1,
+        "up": 0
+      },
+      "bothCommandsAcknowledgedInWindow": false,
+      "finalAppliedDown": 1,
+      "finalAppliedUp": 1,
+      "finalValidBrowserAckBodies": 2
+    },
+    {
+      "case": "4kbps-6screens.json",
+      "pane": 1,
+      "fixedWindowAckBodies": 1,
+      "fixedWindowAckedDistinctCommands": {
+        "down": 1,
+        "up": 0
+      },
+      "bothCommandsAcknowledgedInWindow": false,
+      "finalAppliedDown": 1,
+      "finalAppliedUp": 1,
+      "finalValidBrowserAckBodies": 1
+    },
+    {
+      "case": "4kbps-6screens.json",
+      "pane": 2,
+      "fixedWindowAckBodies": 1,
+      "fixedWindowAckedDistinctCommands": {
+        "down": 1,
+        "up": 0
+      },
+      "bothCommandsAcknowledgedInWindow": false,
+      "finalAppliedDown": 1,
+      "finalAppliedUp": 1,
+      "finalValidBrowserAckBodies": 1
+    },
+    {
+      "case": "4kbps-6screens.json",
+      "pane": 3,
+      "fixedWindowAckBodies": 1,
+      "fixedWindowAckedDistinctCommands": {
+        "down": 1,
+        "up": 0
+      },
+      "bothCommandsAcknowledgedInWindow": false,
+      "finalAppliedDown": 1,
+      "finalAppliedUp": 1,
+      "finalValidBrowserAckBodies": 1
+    },
+    {
+      "case": "4kbps-6screens.json",
+      "pane": 4,
+      "fixedWindowAckBodies": 1,
+      "fixedWindowAckedDistinctCommands": {
+        "down": 1,
+        "up": 0
+      },
+      "bothCommandsAcknowledgedInWindow": false,
+      "finalAppliedDown": 1,
+      "finalAppliedUp": 1,
+      "finalValidBrowserAckBodies": 1
+    },
+    {
+      "case": "4kbps-6screens.json",
+      "pane": 5,
+      "fixedWindowAckBodies": 0,
+      "fixedWindowAckedDistinctCommands": {
+        "down": 0,
+        "up": 0
+      },
+      "bothCommandsAcknowledgedInWindow": false,
+      "finalAppliedDown": 1,
+      "finalAppliedUp": 0,
+      "finalValidBrowserAckBodies": 0
+    },
+    {
+      "case": "4kbps-8screens.json",
+      "pane": 0,
+      "fixedWindowAckBodies": 1,
+      "fixedWindowAckedDistinctCommands": {
+        "down": 1,
+        "up": 0
+      },
+      "bothCommandsAcknowledgedInWindow": false,
+      "finalAppliedDown": 1,
+      "finalAppliedUp": 1,
+      "finalValidBrowserAckBodies": 1
+    },
+    {
+      "case": "4kbps-8screens.json",
+      "pane": 1,
+      "fixedWindowAckBodies": 1,
+      "fixedWindowAckedDistinctCommands": {
+        "down": 1,
+        "up": 0
+      },
+      "bothCommandsAcknowledgedInWindow": false,
+      "finalAppliedDown": 1,
+      "finalAppliedUp": 1,
+      "finalValidBrowserAckBodies": 1
+    },
+    {
+      "case": "4kbps-8screens.json",
+      "pane": 2,
+      "fixedWindowAckBodies": 1,
+      "fixedWindowAckedDistinctCommands": {
+        "down": 1,
+        "up": 0
+      },
+      "bothCommandsAcknowledgedInWindow": false,
+      "finalAppliedDown": 1,
+      "finalAppliedUp": 1,
+      "finalValidBrowserAckBodies": 1
+    },
+    {
+      "case": "4kbps-8screens.json",
+      "pane": 3,
+      "fixedWindowAckBodies": 1,
+      "fixedWindowAckedDistinctCommands": {
+        "down": 1,
+        "up": 0
+      },
+      "bothCommandsAcknowledgedInWindow": false,
+      "finalAppliedDown": 1,
+      "finalAppliedUp": 0,
+      "finalValidBrowserAckBodies": 1
+    },
+    {
+      "case": "4kbps-8screens.json",
+      "pane": 4,
+      "fixedWindowAckBodies": 1,
+      "fixedWindowAckedDistinctCommands": {
+        "down": 1,
+        "up": 0
+      },
+      "bothCommandsAcknowledgedInWindow": false,
+      "finalAppliedDown": 1,
+      "finalAppliedUp": 0,
+      "finalValidBrowserAckBodies": 1
+    },
+    {
+      "case": "4kbps-8screens.json",
+      "pane": 5,
+      "fixedWindowAckBodies": 0,
+      "fixedWindowAckedDistinctCommands": {
+        "down": 0,
+        "up": 0
+      },
+      "bothCommandsAcknowledgedInWindow": false,
+      "finalAppliedDown": 1,
+      "finalAppliedUp": 0,
+      "finalValidBrowserAckBodies": 0
+    },
+    {
+      "case": "4kbps-8screens.json",
+      "pane": 6,
+      "fixedWindowAckBodies": 0,
+      "fixedWindowAckedDistinctCommands": {
+        "down": 0,
+        "up": 0
+      },
+      "bothCommandsAcknowledgedInWindow": false,
+      "finalAppliedDown": 1,
+      "finalAppliedUp": 0,
+      "finalValidBrowserAckBodies": 0
+    },
+    {
+      "case": "4kbps-8screens.json",
+      "pane": 7,
+      "fixedWindowAckBodies": 0,
+      "fixedWindowAckedDistinctCommands": {
+        "down": 0,
+        "up": 0
+      },
+      "bothCommandsAcknowledgedInWindow": false,
+      "finalAppliedDown": 1,
+      "finalAppliedUp": 0,
+      "finalValidBrowserAckBodies": 0
+    }
+  ]
+}

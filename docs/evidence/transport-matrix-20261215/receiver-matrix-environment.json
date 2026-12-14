@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "createdUTC": "2026-12-14T21:05:27.739202+00:00",
+  "sharedHost": true,
+  "knownConcurrentLocalWork": [
+    {
+      "receipt": "/workspace/scratch/7b31a3e72acd/evidence/profile-retirement-recovery/full-first-receipt.json",
+      "sha256": "1ace421ceee5aed14496ec193c6ddcc830b9d28a799c95ba73ee8834b57615d4",
+      "status": "116-JVM-tests-and-instrumentation-compilation-pass",
+      "exitCode": 0,
+      "receiptCreatedUTC": "2026-12-14T20:56:16.710319+00:00",
+      "log": {
+        "path": "/workspace/scratch/7b31a3e72acd/evidence/profile-retirement-recovery/full-jvm-compile.log",
+        "sha256": "26d23cd903c40f29ae83bbbcc091cef27a372a761c34cc2d62bc61940bc2b3d3",
+        "buildStatusLines": [
+          "BUILD SUCCESSFUL in 57s"
+        ]
+      }
+    },
+    {
+      "receipt": "/workspace/scratch/7b31a3e72acd/evidence/profile-retirement-recovery/final-jvm-compile-receipt.json",
+      "sha256": "0f2ce26a5e80a440d48d2d7350ffcda8956e607ee766fabb5b43ce31325872dd",
+      "status": "pass",
+      "exitCode": 0,
+      "receiptCreatedUTC": "2026-12-14T20:58:28.445849+00:00",
+      "log": {
+        "path": "/workspace/scratch/7b31a3e72acd/evidence/profile-retirement-recovery/final-jvm-compile.log",
+        "sha256": "3343c18e04c8c2dc551c8cb99d5c0f95e0b3bcbda24ad18d1c011ba98c8cd7d5",
+        "buildStatusLines": [
+          "BUILD SUCCESSFUL in 35s"
+        ]
+      }
+    },
+    {
+      "receipt": "/workspace/scratch/7b31a3e72acd/evidence/profile-retirement-recovery/final-ordered-jvm-compile-receipt.json",
+      "sha256": "7f6ddb7519a4d37c33424c63c9caf10d2384640053082288c097293f64c61f5c",
+      "status": "pass",
+      "exitCode": 0,
+      "receiptCreatedUTC": "2026-12-14T20:59:44.093110+00:00",
+      "log": {
+        "path": "/workspace/scratch/7b31a3e72acd/evidence/profile-retirement-recovery/final-ordered-jvm-compile.log",
+        "sha256": "3343c18e04c8c2dc551c8cb99d5c0f95e0b3bcbda24ad18d1c011ba98c8cd7d5",
+        "buildStatusLines": [
+          "BUILD SUCCESSFUL in 35s"
+        ]
+      }
+    },
+    {
+      "receipt": "/workspace/scratch/7b31a3e72acd/evidence/profile-retirement-recovery/final-instrumentation-compile-receipt.json",
+      "sha256": "f738ddfca2275b3283d1727e604a09f95209d1b46079030dcbfafb0ec65c5a8a",
+      "status": "compile-pass",
+      "exitCode": 0,
+      "receiptCreatedUTC": "2026-12-14T21:00:37.969531+00:00",
+      "log": {
+        "path": "/workspace/scratch/7b31a3e72acd/evidence/profile-retirement-recovery/final-instrumentation-compile.log",
+        "sha256": "88a03a4e7e7851bc8bda1852fa9c6be596442da658a5f3557b421a85caafbfc3",
+        "buildStatusLines": [
+          "BUILD SUCCESSFUL in 21s"
+        ]
+      }
+    },
+    {
+      "receipt": "/workspace/scratch/7b31a3e72acd/evidence/profile-retirement-recovery/host-independent/execution.json",
+      "sha256": "00259877db16b982d4ae20c180f802cf27a0390c56a29ddde6c19ea9c6a2c917",
+      "status": "failed",
+      "exitCode": 1,
+      "startedUTC": "2026-12-14T21:01:43.456743+00:00",
+      "finishedUTC": "2026-12-14T21:01:43.883670+00:00",
+      "log": {
+        "sha256": "1099035152ade020243726eba8e2833bfa049097481b8b974a6854f293dd6036",
+        "bytes": 2167
+      }
+    },
+    {
+      "receipt": "/workspace/scratch/7b31a3e72acd/evidence/profile-retirement-recovery/host-independent-run2/execution.json",
+      "sha256": "4cfa3114a49e13b7fa880812235c48b803694accea9c7e16961245eac4635f61",
+      "status": "passed",
+      "exitCode": 0,
+      "startedUTC": "2026-12-14T21:02:23.921163+00:00",
+      "finishedUTC": "2026-12-14T21:02:38.675505+00:00",
+      "log": {
+        "sha256": "29e728c9fd72e659d9b16cccaaa4a5a6388a2c141cba410255fa8cdd32620aa5",
+        "bytes": 2241
+      }
+    },
+    {
+      "receipt": "/workspace/scratch/7b31a3e72acd/evidence/profile-retirement-recovery/combined-compile-receipt.json",
+      "sha256": "3c7671c9cbd85797a61fe0f2e9968f1c0b5aff80ff980eac9d42691579a3b389",
+      "status": null,
+      "exitCode": 0,
+      "startedUTC": "2026-12-14T21:03:52.969673+00:00",
+      "finishedUTC": "2026-12-14T21:04:42.437498+00:00",
+      "log": {
+        "path": "/workspace/scratch/7b31a3e72acd/evidence/profile-retirement-recovery/combined-compile.log",
+        "sha256": "a376d38eebc56122700e17efe6c445f7ad73499fbbb1311f09b69f03b46ad16e",
+        "buildStatusLines": [
+          "BUILD SUCCESSFUL in 48s"
+        ]
+      }
+    }
+  ],
+  "scope": "Non-exhaustive evidence of concurrent local Android Gradle/JVM work during the matrix. Only supplied start/finish fields are execution intervals; receipt creation timestamps are not substituted for missing intervals. Identical log hashes are retained as provenance and are not automatically counted as distinct runs. Timing contention was not isolated or quantified, and none of these records establishes a cause of a setup failure or delivery result. No extra browser from these reviewers is claimed."
+}

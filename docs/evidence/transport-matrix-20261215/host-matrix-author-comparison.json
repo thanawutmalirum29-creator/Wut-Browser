@@ -1,0 +1,84 @@
+{
+  "status": "approved-evidence-and-derived-arithmetic-with-original-fixture-failures",
+  "recordedUTC": "2026-12-14T21:13:18.107472+00:00",
+  "head": "2e888eaf790e4cf5f1718e22f1abe3fd8860897d",
+  "tree": "d9d25950564475bcdb63c423f9cbf66e0001294e",
+  "originalReportSHA256": "8a41da5bdc8577328c8e14b7b61a92362893167eb429f675da3dcfb01a1c0f46",
+  "totalsIndependentlyMatched": {
+    "caseStatuses": {
+      "measured": 42,
+      "setup-failed": 3
+    },
+    "panes": 189,
+    "panesWithAvailableMeasurementWindow": 177,
+    "panesWithPaint": 143,
+    "panesWithAck": 173,
+    "paintedFrames": 729,
+    "completeFixedWindowAckBodies": 336,
+    "completeLateAckBodies": 1,
+    "explicitTeardownServerAborts": 10,
+    "fixedWindowFailures": {
+      "net::ERR_ABORTED": 7
+    }
+  },
+  "checks": [
+    "All46originalSHA256 identities match author index",
+    "All45 statuses and CSV rows match independently verified originals",
+    "All42 measured per-pane canvas and actual complete ACK arithmetic matches",
+    "ACK min/median/max independently recomputed from raw complete JSON bodies",
+    "All42 detailed Markdown rows match JSON values",
+    "Warmup, fixed window, drain and abort remain separate",
+    "171 counter snapshots and aggregate payload cap checked by independent original verifier",
+    "All10 exact teardown abort events retained;7 fixed-window browser failures remain separate",
+    "No new browser execution or source changes"
+  ],
+  "qualification": "The matrix exited1 with3 unpaced setup failures. This approves evidence accuracy, not a45-case product pass or a4kbps usability claim.",
+  "reviewerOracleCorrection": "Earlier reviewer upper bound on abort.observedAt was invalid: native read rejection may be journaled during server.close after snapshot. Exact phase/error and post-window/post-drain timestamp boundaries are verified; raw rows and first failure retained.",
+  "limits": [
+    "Plain HTTP owned loopback TCP payload; excludes TLS, IP/TCP headers, physical networks, retransmissions, packet loss and production Host capture cost.",
+    "Four preencoded states change every5seconds; observed canvas frames are not a30/60FPS capacity measurement.",
+    "Adaptive image dimensions and quality vary by case; rates are not equal-image workload comparisons.",
+    "Node CPU/memory covers the fixture/Playwright driver only, not renderer/Host/device totals.",
+    "Concurrent Android/JVM compilation is a shared-host context, not a diagnosed cause of any result.",
+    "No additional browser execution or source mutation by this reviewer.",
+    "One planned trusted down/up gesture per pane and one30second trial per setting; no confidence interval or sustained high-motion FPS assertion."
+  ],
+  "files": {
+    "host-matrix-independent-review.json": {
+      "bytes": 99767,
+      "sha256": "1d3b6360481ca322a8453a5cfd6b0db41070e529b0edc1797397011a07c13e43"
+    },
+    "host-matrix-review.py": {
+      "bytes": 16234,
+      "sha256": "0ab54560f988951ba4b376477fb1a0babdffd432ccfdccdd39206579abc81558"
+    },
+    "host-matrix-review-oracle-correction.json": {
+      "bytes": 3832,
+      "sha256": "f67055806e56254a84a5d49958a048fc7202d7afe7d8c867da037ef2ae53c6b2"
+    },
+    "receiver-matrix-analysis.json": {
+      "bytes": 207515,
+      "sha256": "bbe4de540285db045da7e83d411b3ba28d0cb70e70948551edbc74933db639fd"
+    },
+    "receiver-matrix-analysis.csv": {
+      "bytes": 6804,
+      "sha256": "f1caaae9f2070775729d012bcbe42446a60c9543d62d91843878f9a5775c8eca"
+    },
+    "receiver-matrix-analysis.md": {
+      "bytes": 6131,
+      "sha256": "0dab11f34759dd717567b485724cf2127f9013747f5821a59604a2b9b270f96e"
+    },
+    "analyze_matrix.py": {
+      "bytes": 19252,
+      "sha256": "3046473708922a4cf8a3592f859c76042dd22de3d25f1fa9fbcfbbd2c75bc2f5"
+    },
+    "receiver-matrix-environment.json": {
+      "bytes": 4899,
+      "sha256": "c96a9511deeac141436d8ff9b2d93cc76af84d6ca2fd77b9e207b6b39c45303a"
+    },
+    "host-matrix-compare.py": {
+      "bytes": 7061,
+      "sha256": "64ede5415fa6668bab09a68b7f4df83344e4a050c5390560d126c8d07b3860f8"
+    }
+  }
+}

@@ -1,3 +1,36 @@
+## Transport matrix completed; repaired candidate in fresh CI · 15 December 2026 04:19 Asia/Bangkok
+
+ดำเนินงาน MASTER TASK ต่อด้วย Root + 3 Subagents จริงตามเพดาน 4 ตัว **ยังไม่ Merge main และยังไม่ Release** หลักฐานชุดนี้อยู่บน `work/transport-matrix-evidence-20261215` จาก frozen benchmark `2e888eaf790e4cf5f1718e22f1abe3fd8860897d` แยกจาก PR candidate เพื่อไม่เปลี่ยน source ที่กำลังตรวจรับ รายละเอียด/ต้นฉบับ/manifest: [transport-matrix-20261215](docs/evidence/transport-matrix-20261215/README.md)
+
+### งานที่เสร็จและผลจริง
+
+- Matrix9rates4–1000kbps ×1/2/4/6/8panes ×30s จบจริง **42 measured +3 setup-failed**, exit1 ไม่ใช่45pass เก็บ45caseJSON+report+processlogเดิมครบ47membersในoriginal-matrix.zip และเก็บauthor/reviewer/root analysis รวมข้อแก้ไขตัววิเคราะห์โดยไม่แก้ raw observations
+- 3cases (`8kbps/2`, `32kbps/6`, `512kbps/4`) ล้มที่ unpaced warmup ก่อนเริ่มวัด ไม่มี rate-performance result และยังไม่ทราบ exactconjunct ของสามต้นฉบับ 143/177panesมีภาพใหม่,173/177มีACKอย่างน้อยหนึ่ง,163/177มีACKdown/upครบคู่,729paintedupdates,336in-windowACKs ผลต่างระหว่างภาพกับinputแสดงในตารางREADME
+- ขอบเขตคือ ownedHTTP/TCPpayloadloopback, shared bidirectional budget, receiverจริง + fakeHostJPEGboards sceneเปลี่ยนทุก5s ไม่ใช่maxFPS, WAN/game/productionHostcaptureหรือphysicalmobileproof มีlocalGradleงานอื่นรันซ้อนและบันทึกtimestamps/limitations ไม่อ้างพิสูจน์สาเหตุจากcontention
+- Repaired source ขึ้นPR31แล้ว: head **bc3960a2084a55c8ece19bce98538d1b87dd790c**, actualmerge **5d59d7d09358bd045e29fcc65f8afcc21edab477**, tree **cabb257a0b6f954508b7eedae4782f38c24413ca**; repair commitb93b1f549f0a06bb4a44ea04a41175844926cea4, Hostwording3509cbc8ce51ce30ec2872f2e318c17ccc45262e; durablebranch `work/profile-retirement-integration-20261215` รายละเอียดต้นฉบับอยู่ [retirement checkpoint](https://github.com/thanawutmalirum29-creator/Wut-Browser/tree/bc3960a2084a55c8ece19bce98538d1b87dd790c/docs/evidence/profile-retirement-repair)
+- Newrun [49393004573](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49393004573) attempt1: buildผ่าน JVM116=App53+Core63/zero fail-error-skip, lint0errors87warnings2hints,8inputAPKs/5variants/128assetchecks, RootตรวจoriginalZIPdigest+CRC+73membersและvalidatorsเดิมซ้ำครบ ไม่ใช่production-signedAPK
+- NewWeb [49393004398](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49393004398) และRuntime [49393004361](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49393004361) ผ่าน8+4groupsด้วยactualplannerreuseที่ผูกoriginale8receipts; DesktopLinux/Windows/Host3groupsก็reuseตามplannerจริง Rootตรวจsource/fingerprint/9originalZIPs/nativeinstaller/69testsต่อOS/28Hosttestsครบ ไม่อ้างfresh executionหรือexact-mainreleasequalification
+- FreshCloudshort: CloudPlay112/112,smoke1/2/4/6/8streamsผ่านตรง37sourceinputsและoriginalreports ผู้ตรวจ+Rootผ่านcanonicalvalidatorsตามเดิม
+
+### งานกำลังทำและ Agent จริง
+
+| Agent | งานเสร็จ / งานต่อเนื่อง |
+| --- | --- |
+| Root | เก็บmatrixต้นฉบับ/ตาราง/handoff,ตรวจbuild/APKs/Web/Runtime/Desktop/Host/Cloudshortอิสระ;คงbcsourceระหว่างCI,ตรวจหลักฐานnewdevice/enduranceก่อนmerge |
+| android_recovery | Durable profile-retirement author+116tests+compileเสร็จ;รับoriginalsของ66primarymethods/API35plan40/canonical/3upgrade lanes และแก้หากพบfailureจริง |
+| web_streaming | Matrix45caseและWeb/Runtimereuseverifyเสร็จ; diagnostic-only branch `work/transport-warmup-diagnostics-20261215` local5e3bb8d32299010ee9d991a5df3a439f48eda54f แยกจากcandidate ทำsameDocumentfailureซ้ำได้ก่อนpacing กำลังหาวงจรnativeframe/observerโดยไม่เปลี่ยนpredicate/deadline |
+| host_security_qa | ตรวจmatrixarithmetic/diagnosticdiff/retirement15tests/Cloudshort/plannerเสร็จ;รับold e7Cloud60และnewbc30/60 พร้อมoriginalreports;อ่านlegacySnapshotinputreleaseตามหลักฐานแยกจากfakeHost |
+
+### งานค้างและข้อจำกัด
+
+- NewAndroiddeviceและCloud30/60 ยัง pending ณcheckpoint (enduranceactualstepsเริ่ม21:08:08UTC) อ่านoriginalfinalreports ห้ามใช้เวลาคาดการณ์เป็นpass isolatedprofile-upgradeต้องพิสูจน์repairใหม่ Olde7run49383688332ยังfailedpreflight แม้canonical64methodsผ่าน;เก็บfailureเดิมและCloud60เดิมต่อ ไม่ยกเลิกเพื่อให้รายงานดูเขียว
+- การวัดdiagnosticใหม่8kbps/2panesล้มsameDocument=falseทั้งที่canvas640×360/data-frame1; เป็นหลักฐานของoccurrenceใหม่นี้ ไม่ย้อนกำหนดสาเหตุให้สามcaseเดิม ต้องแก้harnessจากdocumentlifecycleที่พิสูจน์ได้แล้วindependentreviewก่อนfocusedobservation ไม่ต้องรัน45ใหม่โดยไม่มีเหตุจำเป็น
+- FakeHost6panesไม่มีappliedkeyupตอนteardown ไม่ใช่ข้อพิสูจน์ว่าproductionคีย์ค้าง Desktopมี15sinputleaseและAndroidkeypressเป็นatomic;legacyCloudSnapshotcontrol-onlyoutageกำลังตรวจ boundedproof ยังไม่ประกาศบั๊ก/แก้candidateจากสมมติฐาน
+- Stablev0.2.0/code11/ProductionWeb0.3.5คงเดิม CandidateAndroid/Desktop/Host0.2.1/code12/Web0.3.6 Mainล่าสุดยังf38df59e7a7575b39edee96cdb0f5d03ae1b7c5e,PR31ยังopen/noauto-merge ไม่รวมPR30ก่อน
+- เมื่อPRsourceครบผ่านแล้วต้องfreshpreflightmain/head/attempts/tag/releases/inflight จึงnormalmergeด้วย `[publish-preview-v0.2.1]`;ตรึงactualmainและรันexistingexact-maingates/build/signature/productioninstall-over11→12/storage/publicdownloadchecksก่อนเผยแพร่ `v0.2.1-preview`,prerelease=true,make_latest=false ไม่มีpromoteStableหรือproductionWebpin
+- PhysicalAndroid/iPad/SafariinstalledPWA/carrier/reboot/thermal/productiongameplay/externalHost/Stable120minยังไม่รับรอง ไม่มีเพิ่มpaidservice/เผยSecrets/ลบuserdataหรือhistory
+- Scratchพื้นที่จำกัด:คืนเฉพาะduplicate extractedAPK/logหลังverifyoriginalZIP/SHA/memberตรง;เก็บZIPต้นฉบับและrematerializationreceiptsครบ ห้ามลบactiveoriginalsหรือแอบลดตัวตรวจเพื่อประหยัดพื้นที่
+
 # Wut Browser · สถานะการรับช่วงงานอัตโนมัติ
 
 ## ตรวจ benchmark จริงและพบ retirement recovery blocker · 15 December 2026 03:44 Asia/Bangkok

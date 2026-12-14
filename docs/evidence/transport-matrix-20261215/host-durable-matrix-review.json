@@ -1,0 +1,29 @@
+{
+  "status": "independent-approval-of-durable-matrix-bundle",
+  "recordedUTC": "2026-12-14T21:19:19.861620+00:00",
+  "READMEsha256": "aadf0ab0919f0c85cc2c9e50c12374aa295e08ffeacaeafa8e850c16e19431a5",
+  "manifestSHA256": "6f52dc6f41900397f7f1193825218235a4e7f6506a65c79e8f440ccc3db36e64",
+  "archives": {
+    "originals": {
+      "members": 47,
+      "bytes": 744951,
+      "sha256": "60609306f4754d58dc4b688ed208c6a19155e14ab7170c5fda74c6b2458488fd",
+      "CRCAndEveryOriginalByteEqual": true
+    },
+    "reviews": {
+      "members": 33,
+      "bytes": 121260,
+      "sha256": "a08eb3ae92824fee3998bb512ed731b11c3e08c6d874743b5874f90d4630e28a",
+      "CRCAndEveryOriginalByteEqual": true
+    }
+  },
+  "readableCopies": 6,
+  "independentActualCommandPairCounts": {
+    "panes": 177,
+    "both": 163,
+    "any": 173,
+    "missingFinalUp": 6
+  },
+  "tableCellsVerified": 45,
+  "wording": "Original exit1,3 unpaced setup failures,one30s trial,complete down/up pair versus any ACK,adaptive preencoded five-second scene limit,plain loopback scope,shared-host context and separate later diagnostic are accurately scoped. No production key-release inference."
+}

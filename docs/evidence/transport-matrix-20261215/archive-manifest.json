@@ -1,0 +1,517 @@
+{
+  "schema": 1,
+  "createdUTC": "2026-12-14T21:18:17.218234+00:00",
+  "sourceHead": "2e888eaf790e4cf5f1718e22f1abe3fd8860897d",
+  "sourceTree": "d9d25950564475bcdb63c423f9cbf66e0001294e",
+  "originalExitCode": 1,
+  "originalStatus": "completed-with-fixture-failures",
+  "originals": {
+    "file": "original-matrix.zip",
+    "bytes": 744951,
+    "sha256": "60609306f4754d58dc4b688ed208c6a19155e14ab7170c5fda74c6b2458488fd",
+    "members": [
+      {
+        "path": "receiver-matrix-final/1000kbps-1screens.json",
+        "bytes": 98205,
+        "sha256": "6adf3f694fef6b351939cdb8e2763697163e0b95b6706a703227bc368c75c636"
+      },
+      {
+        "path": "receiver-matrix-final/1000kbps-2screens.json",
+        "bytes": 179145,
+        "sha256": "8562de9a34245ca3d341b50f263918f323706c89bac137a6204ac0f4c45c928b"
+      },
+      {
+        "path": "receiver-matrix-final/1000kbps-4screens.json",
+        "bytes": 335383,
+        "sha256": "54b2bbe9fb20a6b7cec10139eba0b8015ae8f24c13fa46b29e370cade0a27a32"
+      },
+      {
+        "path": "receiver-matrix-final/1000kbps-6screens.json",
+        "bytes": 486195,
+        "sha256": "ee08b1511e0d289238c7faa5d5dd6fc7fe3af35cff3d42213895a1a7da16cdf9"
+      },
+      {
+        "path": "receiver-matrix-final/1000kbps-8screens.json",
+        "bytes": 635613,
+        "sha256": "4d566dc648c87a6d1501af604eb2a4205af9833a342421069cc08ffacbe5f116"
+      },
+      {
+        "path": "receiver-matrix-final/128kbps-1screens.json",
+        "bytes": 79473,
+        "sha256": "24ca546e3b56f3fa7776d3ecd804525bf15628ab3c23c2d8540b4f0bb40d144b"
+      },
+      {
+        "path": "receiver-matrix-final/128kbps-2screens.json",
+        "bytes": 144828,
+        "sha256": "442db0c55aa4e920e141a3d2ad9e9fb998e7abf9715d4907b2dadd95c46aaa4c"
+      },
+      {
+        "path": "receiver-matrix-final/128kbps-4screens.json",
+        "bytes": 278229,
+        "sha256": "357ae83d3d6a5604ea603f3afc5895d0678c2a7485bbb7eb02cfcd55f5f87121"
+      },
+      {
+        "path": "receiver-matrix-final/128kbps-6screens.json",
+        "bytes": 383835,
+        "sha256": "80b7f38690e644484cf984247f4cced7c8a512e6bc651b47e49e9fb406905aa2"
+      },
+      {
+        "path": "receiver-matrix-final/128kbps-8screens.json",
+        "bytes": 480100,
+        "sha256": "121b827b89aeb3334fd857c05e14996e66b227bcc77c4a9df642d1579e583f1a"
+      },
+      {
+        "path": "receiver-matrix-final/16kbps-1screens.json",
+        "bytes": 69726,
+        "sha256": "1859c29ccf99fc5b27e50ed39d2a037f239492c2f94660f9b8a02b2e13fba4ea"
+      },
+      {
+        "path": "receiver-matrix-final/16kbps-2screens.json",
+        "bytes": 103598,
+        "sha256": "615305b75e38209d5d8d687da22c3c2587cdb9e9ab07f37be6ff5cf851df4922"
+      },
+      {
+        "path": "receiver-matrix-final/16kbps-4screens.json",
+        "bytes": 118897,
+        "sha256": "485c18595df0bcdab8c06e47d3b26eac327f5b7a8e6600e9b0b9aaf83f8e5576"
+      },
+      {
+        "path": "receiver-matrix-final/16kbps-6screens.json",
+        "bytes": 139253,
+        "sha256": "b905cd746129d2864a97b1a3c60e52d8c0367f341c97154ae9f7a020d6a526aa"
+      },
+      {
+        "path": "receiver-matrix-final/16kbps-8screens.json",
+        "bytes": 162859,
+        "sha256": "60c6e48802e7e22ff29a3a0a088ac647c40f80e8b11a7e7212609f90cd35965b"
+      },
+      {
+        "path": "receiver-matrix-final/256kbps-1screens.json",
+        "bytes": 86829,
+        "sha256": "b6bb580d984d24b128f3556a57c01792ed692621799d0d90dd1ddcb0a8a5f5a8"
+      },
+      {
+        "path": "receiver-matrix-final/256kbps-2screens.json",
+        "bytes": 167978,
+        "sha256": "bb7605abb6c97b11dba03919c93dcb81a2503d532edbdaf8ef6aaebced4c2722"
+      },
+      {
+        "path": "receiver-matrix-final/256kbps-4screens.json",
+        "bytes": 332152,
+        "sha256": "5f35843facb73166f84924748ea6c8693c646ebc1783a8e9c3a3f38e38504943"
+      },
+      {
+        "path": "receiver-matrix-final/256kbps-6screens.json",
+        "bytes": 460007,
+        "sha256": "2220e5b5c3692100c3454fa63ac92d7aedaec577055cbaa75414bb3d48a85672"
+      },
+      {
+        "path": "receiver-matrix-final/256kbps-8screens.json",
+        "bytes": 622943,
+        "sha256": "2f0cb39208ed9b12cd86ec63244583dbb3c6780d53fb5eb1f4e1ca3a368083e3"
+      },
+      {
+        "path": "receiver-matrix-final/32kbps-1screens.json",
+        "bytes": 78261,
+        "sha256": "4f3e1600751a4af938ebc831b9af1e07b5791006cbbee364f52e74fd93183cce"
+      },
+      {
+        "path": "receiver-matrix-final/32kbps-2screens.json",
+        "bytes": 130802,
+        "sha256": "03a99069c5977aad2f89bee56760cb130014c77d38245b494a298f85192bf243"
+      },
+      {
+        "path": "receiver-matrix-final/32kbps-4screens.json",
+        "bytes": 197649,
+        "sha256": "1811dfcef4862e3bdb3d889543cbbfd291f12ccc225eeca5e5efbfd3b9323b9d"
+      },
+      {
+        "path": "receiver-matrix-final/32kbps-6screens.json",
+        "bytes": 32411,
+        "sha256": "f6847a78a11e5bf4286559fb470fc5ff881dc8c8e424835fb5ca311d08ec33cb"
+      },
+      {
+        "path": "receiver-matrix-final/32kbps-8screens.json",
+        "bytes": 227167,
+        "sha256": "36450ea9692c89dcc7b704b23257f8ed54e1d22a43cd49b70b93a741681d5493"
+      },
+      {
+        "path": "receiver-matrix-final/4kbps-1screens.json",
+        "bytes": 37163,
+        "sha256": "75831c74b5321225340be9a98d418088ee27a990e3d2ca543defbb5968eb0025"
+      },
+      {
+        "path": "receiver-matrix-final/4kbps-2screens.json",
+        "bytes": 48150,
+        "sha256": "41d86e03bce88b5c41f7d7603cc0cfcfb9960f8dd42e3592b56ef9b3162f97ad"
+      },
+      {
+        "path": "receiver-matrix-final/4kbps-4screens.json",
+        "bytes": 68215,
+        "sha256": "72a853522a402b5aaa6d6783a27ac8d4a95afaad3e15793609a68a7a13bb39d8"
+      },
+      {
+        "path": "receiver-matrix-final/4kbps-6screens.json",
+        "bytes": 83720,
+        "sha256": "38a45b9c68d2a7527aa9e369ffe11eb270c3867c02b9222b6aa22cc12d66fd3c"
+      },
+      {
+        "path": "receiver-matrix-final/4kbps-8screens.json",
+        "bytes": 99439,
+        "sha256": "cca3f24f8a497e23ff4f0a15cec9b9beab861f18f7ad3dff438fd6487fb6c8d8"
+      },
+      {
+        "path": "receiver-matrix-final/512kbps-1screens.json",
+        "bytes": 98207,
+        "sha256": "96bbc7d072440fd428261fc8f41cd8e101427cc477907eb93337135330ba961e"
+      },
+      {
+        "path": "receiver-matrix-final/512kbps-2screens.json",
+        "bytes": 170660,
+        "sha256": "c5c400f334d91a7541b4aa15ea2287c2ea5e84a4e442efdc0c7ad27e32d98063"
+      },
+      {
+        "path": "receiver-matrix-final/512kbps-4screens.json",
+        "bytes": 23988,
+        "sha256": "a51f26b60ed583c797debd7f1d7893b03c00a406bb8a55a3273406641a8cd45e"
+      },
+      {
+        "path": "receiver-matrix-final/512kbps-6screens.json",
+        "bytes": 466095,
+        "sha256": "23f78ca332c0f22628dbbbe39de383e4a30cb9ea81025078a2dda83ef1fbf788"
+      },
+      {
+        "path": "receiver-matrix-final/512kbps-8screens.json",
+        "bytes": 652758,
+        "sha256": "94602b28e8ba90e4be34a0d67bd66ee5a2912c7a531b46e76ed1ef68beb1f2be"
+      },
+      {
+        "path": "receiver-matrix-final/64kbps-1screens.json",
+        "bytes": 81122,
+        "sha256": "09d7ee30908f3773819de2f114e52167857ebe79306a14eca342338977b98250"
+      },
+      {
+        "path": "receiver-matrix-final/64kbps-2screens.json",
+        "bytes": 142131,
+        "sha256": "f78db95524180556d21e7e6bad48d6db24b1e8be75625d1b7dcc02fa13105998"
+      },
+      {
+        "path": "receiver-matrix-final/64kbps-4screens.json",
+        "bytes": 247230,
+        "sha256": "42267d583e1a2b511bcde1a0e151dd73e7e04f3bc96fb0a04eea10d495a0195f"
+      },
+      {
+        "path": "receiver-matrix-final/64kbps-6screens.json",
+        "bytes": 290944,
+        "sha256": "6f20dab2d338f08ae7b8809aa33d563023278069f99bb4703159b25c1e2e0d07"
+      },
+      {
+        "path": "receiver-matrix-final/64kbps-8screens.json",
+        "bytes": 381913,
+        "sha256": "c2b2c9fd8d54b68d2ca55233f8d3effc84ed35026ebf29402b60ea811c07a1dc"
+      },
+      {
+        "path": "receiver-matrix-final/8kbps-1screens.json",
+        "bytes": 55279,
+        "sha256": "023238bfffb1ae823374fa655e7d6a2cd5bd635d7360bca3b481f3eacba80dd0"
+      },
+      {
+        "path": "receiver-matrix-final/8kbps-2screens.json",
+        "bytes": 15585,
+        "sha256": "f43d77b40619f7f1cda87a72d532c2d65aff5888a72def8801affc0dc5a11a71"
+      },
+      {
+        "path": "receiver-matrix-final/8kbps-4screens.json",
+        "bytes": 84632,
+        "sha256": "096235e1a2fbc32767cc27aeb6bd22b9aa8d59391ab0a8096c4d8a4527376a50"
+      },
+      {
+        "path": "receiver-matrix-final/8kbps-6screens.json",
+        "bytes": 108080,
+        "sha256": "880fb62ec3eb808591ed203747e8843d98ffda805c56dec3b499ca206d0a019b"
+      },
+      {
+        "path": "receiver-matrix-final/8kbps-8screens.json",
+        "bytes": 126415,
+        "sha256": "6c1bbf1989f2f5df4cd538924d64b18a3bdc2c6be95507fc16ad3b8703593166"
+      },
+      {
+        "path": "receiver-matrix-final/report.json",
+        "bytes": 25883,
+        "sha256": "8a41da5bdc8577328c8e14b7b61a92362893167eb429f675da3dcfb01a1c0f46"
+      },
+      {
+        "path": "receiver-matrix-final.log",
+        "bytes": 14196,
+        "sha256": "acc0bdb4b8edb780db31ab46982922db948b4cecb35f49f05a1e9861306774de"
+      }
+    ]
+  },
+  "reviews": {
+    "file": "reviews-and-execution-context.zip",
+    "bytes": 121260,
+    "sha256": "a08eb3ae92824fee3998bb512ed731b11c3e08c6d874743b5874f90d4630e28a",
+    "members": [
+      {
+        "path": "reviews/receiver-matrix-analysis.json",
+        "bytes": 207515,
+        "sha256": "bbe4de540285db045da7e83d411b3ba28d0cb70e70948551edbc74933db639fd"
+      },
+      {
+        "path": "reviews/receiver-matrix-analysis.csv",
+        "bytes": 6804,
+        "sha256": "f1caaae9f2070775729d012bcbe42446a60c9543d62d91843878f9a5775c8eca"
+      },
+      {
+        "path": "reviews/receiver-matrix-analysis.md",
+        "bytes": 6131,
+        "sha256": "0dab11f34759dd717567b485724cf2127f9013747f5821a59604a2b9b270f96e"
+      },
+      {
+        "path": "reviews/analyze_matrix.py",
+        "bytes": 19252,
+        "sha256": "3046473708922a4cf8a3592f859c76042dd22de3d25f1fa9fbcfbbd2c75bc2f5"
+      },
+      {
+        "path": "reviews/receiver-matrix-analysis-initial.json",
+        "bytes": 204626,
+        "sha256": "eb3f2097c6fee41aa116f6fb5d804b25ec03500e03fe42f023b722ce3accd9b7"
+      },
+      {
+        "path": "reviews/receiver-matrix-analysis-initial.csv",
+        "bytes": 6804,
+        "sha256": "f1caaae9f2070775729d012bcbe42446a60c9543d62d91843878f9a5775c8eca"
+      },
+      {
+        "path": "reviews/receiver-matrix-analysis-initial.md",
+        "bytes": 6323,
+        "sha256": "55833b3fbed56dbf35681bf61fbf645a0eb92f40867c60b48d2f58e382e780d5"
+      },
+      {
+        "path": "reviews/analyze_matrix_initial.py",
+        "bytes": 18276,
+        "sha256": "4b24e4aa1abe3126a4b23372b0ce2678f79b67d69fff9151d9b66f1104222dce"
+      },
+      {
+        "path": "reviews/receiver-matrix-input-pairs.json",
+        "bytes": 11487,
+        "sha256": "d16ff2ee6c6825638404e12289277649e5cfc5b0f5abc474cb705350b198ac2f"
+      },
+      {
+        "path": "reviews/receiver-matrix-environment.json",
+        "bytes": 4899,
+        "sha256": "c96a9511deeac141436d8ff9b2d93cc76af84d6ca2fd77b9e207b6b39c45303a"
+      },
+      {
+        "path": "reviews/root-matrix-delivery-review.json",
+        "bytes": 38892,
+        "sha256": "2ed51c0be44a0f5ad14750694cb41f174ac18033e147e5377aa41625a6e2e12f"
+      },
+      {
+        "path": "reviews/host-matrix-independent-review.json",
+        "bytes": 99767,
+        "sha256": "1d3b6360481ca322a8453a5cfd6b0db41070e529b0edc1797397011a07c13e43"
+      },
+      {
+        "path": "reviews/host-matrix-author-comparison.json",
+        "bytes": 4084,
+        "sha256": "be99df7607c9838d4d6bc4668aacbfe5cf8e9f4882ccb8b320c855b673f4f251"
+      },
+      {
+        "path": "reviews/host-matrix-review.py",
+        "bytes": 16234,
+        "sha256": "0ab54560f988951ba4b376477fb1a0babdffd432ccfdccdd39206579abc81558"
+      },
+      {
+        "path": "reviews/host-matrix-compare.py",
+        "bytes": 7061,
+        "sha256": "64ede5415fa6668bab09a68b7f4df83344e4a050c5390560d126c8d07b3860f8"
+      },
+      {
+        "path": "reviews/host-matrix-review-before-correction.py",
+        "bytes": 16233,
+        "sha256": "2ab1924de8a68c5c5a719cf6a8fab7ff79264ccc353bdb8b447fc9a13f2be4b1"
+      },
+      {
+        "path": "reviews/host-matrix-review-first.log",
+        "bytes": 431,
+        "sha256": "51873854e96e2cdda873f7d407f806fd08bb018e8c6c1117b9d1379028aa7a10"
+      },
+      {
+        "path": "reviews/host-matrix-review-final.log",
+        "bytes": 229,
+        "sha256": "b23f86b21b3fdfb8c96a2576ff7350fc92f6b55d72dc51a22b7d566b16b0f741"
+      },
+      {
+        "path": "reviews/host-matrix-review-oracle-correction.json",
+        "bytes": 3832,
+        "sha256": "f67055806e56254a84a5d49958a048fc7202d7afe7d8c867da037ef2ae53c6b2"
+      },
+      {
+        "path": "concurrent-local-work/full-first-receipt.json",
+        "bytes": 5713,
+        "sha256": "1ace421ceee5aed14496ec193c6ddcc830b9d28a799c95ba73ee8834b57615d4"
+      },
+      {
+        "path": "concurrent-local-work/full-jvm-compile.log",
+        "bytes": 5935,
+        "sha256": "26d23cd903c40f29ae83bbbcc091cef27a372a761c34cc2d62bc61940bc2b3d3"
+      },
+      {
+        "path": "concurrent-local-work/final-jvm-compile-receipt.json",
+        "bytes": 5793,
+        "sha256": "0f2ce26a5e80a440d48d2d7350ffcda8956e607ee766fabb5b43ce31325872dd"
+      },
+      {
+        "path": "concurrent-local-work/final-jvm-compile.log",
+        "bytes": 3202,
+        "sha256": "3343c18e04c8c2dc551c8cb99d5c0f95e0b3bcbda24ad18d1c011ba98c8cd7d5"
+      },
+      {
+        "path": "concurrent-local-work/final-ordered-jvm-compile-receipt.json",
+        "bytes": 5793,
+        "sha256": "7f6ddb7519a4d37c33424c63c9caf10d2384640053082288c097293f64c61f5c"
+      },
+      {
+        "path": "concurrent-local-work/final-ordered-jvm-compile.log",
+        "bytes": 3202,
+        "sha256": "3343c18e04c8c2dc551c8cb99d5c0f95e0b3bcbda24ad18d1c011ba98c8cd7d5"
+      },
+      {
+        "path": "concurrent-local-work/final-instrumentation-compile-receipt.json",
+        "bytes": 7741,
+        "sha256": "f738ddfca2275b3283d1727e604a09f95209d1b46079030dcbfafb0ec65c5a8a"
+      },
+      {
+        "path": "concurrent-local-work/final-instrumentation-compile.log",
+        "bytes": 2665,
+        "sha256": "88a03a4e7e7851bc8bda1852fa9c6be596442da658a5f3557b421a85caafbfc3"
+      },
+      {
+        "path": "concurrent-local-work/host-independent/execution.json",
+        "bytes": 5980,
+        "sha256": "00259877db16b982d4ae20c180f802cf27a0390c56a29ddde6c19ea9c6a2c917"
+      },
+      {
+        "path": "concurrent-local-work/host-independent/targeted.log",
+        "bytes": 2167,
+        "sha256": "1099035152ade020243726eba8e2833bfa049097481b8b974a6854f293dd6036"
+      },
+      {
+        "path": "concurrent-local-work/host-independent-run2/execution.json",
+        "bytes": 6261,
+        "sha256": "4cfa3114a49e13b7fa880812235c48b803694accea9c7e16961245eac4635f61"
+      },
+      {
+        "path": "concurrent-local-work/host-independent-run2/targeted.log",
+        "bytes": 2241,
+        "sha256": "29e728c9fd72e659d9b16cccaaa4a5a6388a2c141cba410255fa8cdd32620aa5"
+      },
+      {
+        "path": "concurrent-local-work/combined-compile-receipt.json",
+        "bytes": 2843,
+        "sha256": "3c7671c9cbd85797a61fe0f2e9968f1c0b5aff80ff980eac9d42691579a3b389"
+      },
+      {
+        "path": "concurrent-local-work/combined-compile.log",
+        "bytes": 4047,
+        "sha256": "a376d38eebc56122700e17efe6c445f7ad73499fbbb1311f09b69f03b46ad16e"
+      }
+    ]
+  },
+  "readableCopies": [
+    {
+      "path": "host-matrix-author-comparison.json",
+      "bytes": 4084,
+      "sha256": "be99df7607c9838d4d6bc4668aacbfe5cf8e9f4882ccb8b320c855b673f4f251"
+    },
+    {
+      "path": "receiver-matrix-analysis.csv",
+      "bytes": 6804,
+      "sha256": "f1caaae9f2070775729d012bcbe42446a60c9543d62d91843878f9a5775c8eca"
+    },
+    {
+      "path": "receiver-matrix-analysis.md",
+      "bytes": 6131,
+      "sha256": "0dab11f34759dd717567b485724cf2127f9013747f5821a59604a2b9b270f96e"
+    },
+    {
+      "path": "receiver-matrix-environment.json",
+      "bytes": 4899,
+      "sha256": "c96a9511deeac141436d8ff9b2d93cc76af84d6ca2fd77b9e207b6b39c45303a"
+    },
+    {
+      "path": "receiver-matrix-input-pairs.json",
+      "bytes": 11487,
+      "sha256": "d16ff2ee6c6825638404e12289277649e5cfc5b0f5abc474cb705350b198ac2f"
+    },
+    {
+      "path": "root-matrix-delivery-review.json",
+      "bytes": 38892,
+      "sha256": "2ed51c0be44a0f5ad14750694cb41f174ac18033e147e5377aa41625a6e2e12f"
+    }
+  ],
+  "currentCandidateReceipts": {
+    "file": "qualification-bc3960a-receipts.zip",
+    "bytes": 39264,
+    "sha256": "2511c32ee2ac59c1e6fe83fa6c64670616e95508d4435e97b24a41f412974e57",
+    "members": [
+      {
+        "path": "evidence/ci-49393004573/root-checkpoint-api.json",
+        "bytes": 120729,
+        "sha256": "362527e7becfe73331de94c22496e4714a071d0a9d86bab75b9b18496f54d957"
+      },
+      {
+        "path": "evidence/ci-49393004573/root-planner-reuse-verification.json",
+        "bytes": 8456,
+        "sha256": "1db6eb2abf99ec9a77565856248784a44e9ba636c20faea937ebf3d130f1c73b"
+      },
+      {
+        "path": "evidence/ci-49393004573/root-short-gates-verification.json",
+        "bytes": 5855,
+        "sha256": "0a8bbf87c6470cead08daf33210d5106db543808fcc7f05293d0dcb7a9872d30"
+      },
+      {
+        "path": "evidence/ci-bc3960a/root-validation/aggregate-web-runtime-verification.json",
+        "bytes": 6095,
+        "sha256": "1acc7af26ef88e806e735e5ce656913152958cb951aed45beb3134fe907c7307"
+      },
+      {
+        "path": "evidence/ci-bc3960a/reused-distribution-review.json",
+        "bytes": 12201,
+        "sha256": "43bd02e037913b9f38bfec4feb6a0b862d8f6cff4f6167b3a9a4243024cac210"
+      },
+      {
+        "path": "android-evidence/ci-49393004573/source-binding.json",
+        "bytes": 617,
+        "sha256": "8e86d82526668114e8b154c02808a5d5f1bb0e2b22a54468c7827784c251e4cd"
+      },
+      {
+        "path": "android-evidence/ci-49393004573/ci-source-fingerprint-verification.json",
+        "bytes": 1161,
+        "sha256": "43274aad62f14646b7fd909df51d5ac76e76849d6feabf6a09ec581aec899f80"
+      },
+      {
+        "path": "android-evidence/ci-49393004573/root-validation/original-members.json",
+        "bytes": 16709,
+        "sha256": "fdc74915eafd3ba5a587e99491b51074c377d3ad1ec467bb50a990bd87a043b9"
+      },
+      {
+        "path": "android-evidence/ci-49393004573/root-validation/build-verification.json",
+        "bytes": 5068,
+        "sha256": "98dd28515d4c02b07175f2e0f7e69313f8fce288dce5f876d22bab15faeb3f72"
+      },
+      {
+        "path": "android-evidence/ci-49393004573/root-validation/android-input-actual-apk-verification.json",
+        "bytes": 3500,
+        "sha256": "33d359faca74804efa1b57d067c38f8bcd4dbbee79c22721d10e0d4419e4e7a6"
+      },
+      {
+        "path": "android-evidence/ci-49393004573/lint-delta.json",
+        "bytes": 2195,
+        "sha256": "cbe0ec0a43044eadd001c76ecc65f1903080a74e4846243f7717aae2fe9e7c5d"
+      }
+    ],
+    "scope": "Read-only PR checkpoint before Android device/Cloud30/60 completion. Original APK/action archives remain identified by full GitHub artifact digest, not embedded here. No aggregate or release qualification."
+  }
+}

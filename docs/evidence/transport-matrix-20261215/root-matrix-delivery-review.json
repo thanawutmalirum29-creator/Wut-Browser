@@ -1,0 +1,1729 @@
+{
+  "reportSha256": "8a41da5bdc8577328c8e14b7b61a92362893167eb429f675da3dcfb01a1c0f46",
+  "sourceHead": "2e888eaf790e4cf5f1718e22f1abe3fd8860897d",
+  "sourceHashesVerified": 16,
+  "cases": 45,
+  "measured": 42,
+  "setupFailures": [
+    {
+      "kbps": 8,
+      "panes": 2
+    },
+    {
+      "kbps": 32,
+      "panes": 6
+    },
+    {
+      "kbps": 512,
+      "panes": 4
+    }
+  ],
+  "measuredPanes": 177,
+  "panesWithPaint": 143,
+  "panesWithAnyAck": 173,
+  "panesWithBothAcks": 163,
+  "paintedFrames": 729,
+  "windowAckBodies": 336,
+  "requestFailures": 7,
+  "hostMissingKeyUpAfterTeardown": 6,
+  "rows": [
+    {
+      "kbps": 4,
+      "panes": 1,
+      "status": "measured",
+      "sourceFile": "4kbps-1screens.json",
+      "elapsedMs": 30001.07080078125,
+      "paintedPerPane": [
+        2
+      ],
+      "panesWithPaint": 1,
+      "ackBodiesPerPane": [
+        2
+      ],
+      "panesWithAnyAck": 1,
+      "panesWithBothAcks": 1,
+      "gestureAckRangeMs": [
+        5061.86181640625,
+        10097.09130859375
+      ],
+      "requestAckRangeMs": [
+        5029.858642578125,
+        5035.658203125
+      ],
+      "requestFailures": 0,
+      "submittedTcpPayloadBytes": 14630,
+      "queuedBytes": 1905,
+      "hostMissingKeyUpAfterTeardown": 0
+    },
+    {
+      "kbps": 4,
+      "panes": 2,
+      "status": "measured",
+      "sourceFile": "4kbps-2screens.json",
+      "elapsedMs": 30001.12841796875,
+      "paintedPerPane": [
+        1,
+        0
+      ],
+      "panesWithPaint": 1,
+      "ackBodiesPerPane": [
+        2,
+        2
+      ],
+      "panesWithAnyAck": 2,
+      "panesWithBothAcks": 2,
+      "gestureAckRangeMs": [
+        7346.5556640625,
+        14832.008544921875
+      ],
+      "requestAckRangeMs": [
+        7304.943603515625,
+        7501.13232421875
+      ],
+      "requestFailures": 0,
+      "submittedTcpPayloadBytes": 14660,
+      "queuedBytes": 1883,
+      "hostMissingKeyUpAfterTeardown": 0
+    },
+    {
+      "kbps": 4,
+      "panes": 4,
+      "status": "measured",
+      "sourceFile": "4kbps-4screens.json",
+      "elapsedMs": 30001.088134765625,
+      "paintedPerPane": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "panesWithPaint": 0,
+      "ackBodiesPerPane": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "panesWithAnyAck": 4,
+      "panesWithBothAcks": 4,
+      "gestureAckRangeMs": [
+        11602.337890625,
+        23467.638916015625
+      ],
+      "requestAckRangeMs": [
+        10915.68798828125,
+        12477.598388671875
+      ],
+      "requestFailures": 1,
+      "submittedTcpPayloadBytes": 14793,
+      "queuedBytes": 1278,
+      "hostMissingKeyUpAfterTeardown": 0
+    },
+    {
+      "kbps": 4,
+      "panes": 6,
+      "status": "measured",
+      "sourceFile": "4kbps-6screens.json",
+      "elapsedMs": 30000.826416015625,
+      "paintedPerPane": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "panesWithPaint": 0,
+      "ackBodiesPerPane": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "panesWithAnyAck": 5,
+      "panesWithBothAcks": 0,
+      "gestureAckRangeMs": [
+        13676.760986328125,
+        15156.493408203125
+      ],
+      "requestAckRangeMs": [
+        13650.62646484375,
+        15134.637939453125
+      ],
+      "requestFailures": 2,
+      "submittedTcpPayloadBytes": 14703,
+      "queuedBytes": 1635,
+      "hostMissingKeyUpAfterTeardown": 1
+    },
+    {
+      "kbps": 4,
+      "panes": 8,
+      "status": "measured",
+      "sourceFile": "4kbps-8screens.json",
+      "elapsedMs": 30000.74462890625,
+      "paintedPerPane": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "panesWithPaint": 0,
+      "ackBodiesPerPane": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "panesWithAnyAck": 5,
+      "panesWithBothAcks": 0,
+      "gestureAckRangeMs": [
+        13812.11474609375,
+        15087.53125
+      ],
+      "requestAckRangeMs": [
+        13775.88623046875,
+        15055.1962890625
+      ],
+      "requestFailures": 4,
+      "submittedTcpPayloadBytes": 14743,
+      "queuedBytes": 2315,
+      "hostMissingKeyUpAfterTeardown": 5
+    },
+    {
+      "kbps": 8,
+      "panes": 1,
+      "status": "measured",
+      "sourceFile": "8kbps-1screens.json",
+      "elapsedMs": 30001.048583984375,
+      "paintedPerPane": [
+        4
+      ],
+      "panesWithPaint": 1,
+      "ackBodiesPerPane": [
+        2
+      ],
+      "panesWithAnyAck": 1,
+      "panesWithBothAcks": 1,
+      "gestureAckRangeMs": [
+        2539.7919921875,
+        4064.351806640625
+      ],
+      "requestAckRangeMs": [
+        1524.93603515625,
+        2507.778564453125
+      ],
+      "requestFailures": 0,
+      "submittedTcpPayloadBytes": 27568,
+      "queuedBytes": 45,
+      "hostMissingKeyUpAfterTeardown": 0
+    },
+    {
+      "kbps": 8,
+      "panes": 2,
+      "status": "setup-failed",
+      "sourceFile": "8kbps-2screens.json"
+    },
+    {
+      "kbps": 8,
+      "panes": 4,
+      "status": "measured",
+      "sourceFile": "8kbps-4screens.json",
+      "elapsedMs": 30000.217529296875,
+      "paintedPerPane": [
+        2,
+        1,
+        0,
+        0
+      ],
+      "panesWithPaint": 2,
+      "ackBodiesPerPane": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "panesWithAnyAck": 4,
+      "panesWithBothAcks": 4,
+      "gestureAckRangeMs": [
+        5354.5458984375,
+        11055.53466796875
+      ],
+      "requestAckRangeMs": [
+        4726.8251953125,
+        6104.561767578125
+      ],
+      "requestFailures": 0,
+      "submittedTcpPayloadBytes": 29472,
+      "queuedBytes": 197,
+      "hostMissingKeyUpAfterTeardown": 0
+    },
+    {
+      "kbps": 8,
+      "panes": 6,
+      "status": "measured",
+      "sourceFile": "8kbps-6screens.json",
+      "elapsedMs": 30000.18359375,
+      "paintedPerPane": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "panesWithPaint": 1,
+      "ackBodiesPerPane": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "panesWithAnyAck": 6,
+      "panesWithBothAcks": 6,
+      "gestureAckRangeMs": [
+        6160.794921875,
+        15811.12939453125
+      ],
+      "requestAckRangeMs": [
+        3945.759765625,
+        11839.191162109375
+      ],
+      "requestFailures": 0,
+      "submittedTcpPayloadBytes": 29438,
+      "queuedBytes": 1593,
+      "hostMissingKeyUpAfterTeardown": 0
+    },
+    {
+      "kbps": 8,
+      "panes": 8,
+      "status": "measured",
+      "sourceFile": "8kbps-8screens.json",
+      "elapsedMs": 30001.018310546875,
+      "paintedPerPane": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "panesWithPaint": 0,
+      "ackBodiesPerPane": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "panesWithAnyAck": 8,
+      "panesWithBothAcks": 8,
+      "gestureAckRangeMs": [
+        6252.895751953125,
+        21144.315185546875
+      ],
+      "requestAckRangeMs": [
+        6213.970458984375,
+        13295.453125
+      ],
+      "requestFailures": 0,
+      "submittedTcpPayloadBytes": 29478,
+      "queuedBytes": 2303,
+      "hostMissingKeyUpAfterTeardown": 0
+    },
+    {
+      "kbps": 16,
+      "panes": 1,
+      "status": "measured",
+      "sourceFile": "16kbps-1screens.json",
+      "elapsedMs": 30001.220703125,
+      "paintedPerPane": [
+        6
+      ],
+      "panesWithPaint": 1,
+      "ackBodiesPerPane": [
+        2
+      ],
+      "panesWithAnyAck": 1,
+      "panesWithBothAcks": 1,
+      "gestureAckRangeMs": [
+        1075.455810546875,
+        1711.53369140625
+      ],
+      "requestAckRangeMs": [
+        637.30810546875,
+        1035.6220703125
+      ],
+      "requestFailures": 0,
+      "submittedTcpPayloadBytes": 40744,
+      "queuedBytes": 0,
+      "hostMissingKeyUpAfterTeardown": 0
+    },
+    {
+      "kbps": 16,
+      "panes": 2,
+      "status": "measured",
+      "sourceFile": "16kbps-2screens.json",
+      "elapsedMs": 30000.251220703125,
+      "paintedPerPane": [
+        6,
+        5
+      ],
+      "panesWithPaint": 2,
+      "ackBodiesPerPane": [
+        2,
+        2
+      ],
+      "panesWithAnyAck": 2,
+      "panesWithBothAcks": 2,
+      "gestureAckRangeMs": [
+        1715.195068359375,
+        3633.511474609375
+      ],
+      "requestAckRangeMs": [
+        1684.27783203125,
+        1907.200927734375
+      ],
+      "requestFailures": 0,
+      "submittedTcpPayloadBytes": 55317,
+      "queuedBytes": 0,
+      "hostMissingKeyUpAfterTeardown": 0
+    },
+    {
+      "kbps": 16,
+      "panes": 4,
+      "status": "measured",
+      "sourceFile": "16kbps-4screens.json",
+      "elapsedMs": 30000.6533203125,
+      "paintedPerPane": [
+        4,
+        2,
+        3,
+        3
+      ],
+      "panesWithPaint": 4,
+      "ackBodiesPerPane": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "panesWithAnyAck": 4,
+      "panesWithBothAcks": 4,
+      "gestureAckRangeMs": [
+        2254.23046875,
+        5808.07763671875
+      ],
+      "requestAckRangeMs": [
+        2217.407470703125,
+        3167.559814453125
+      ],
+      "requestFailures": 0,
+      "submittedTcpPayloadBytes": 57806,
+      "queuedBytes": 1613,
+      "hostMissingKeyUpAfterTeardown": 0
+    },
+    {
+      "kbps": 16,
+      "panes": 6,
+      "status": "measured",
+      "sourceFile": "16kbps-6screens.json",
+      "elapsedMs": 30004.68701171875,
+      "paintedPerPane": [
+        3,
+        1,
+        2,
+        2,
+        2,
+        1
+      ],
+      "panesWithPaint": 6,
+      "ackBodiesPerPane": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "panesWithAnyAck": 6,
+      "panesWithBothAcks": 6,
+      "gestureAckRangeMs": [
+        2372.57177734375,
+        7847.434814453125
+      ],
+      "requestAckRangeMs": [
+        2341.736572265625,
+        4885.31982421875
+      ],
+      "requestFailures": 0,
+      "submittedTcpPayloadBytes": 58067,
+      "queuedBytes": 2397,
+      "hostMissingKeyUpAfterTeardown": 0
+    },
+    {
+      "kbps": 16,
+      "panes": 8,
+      "status": "measured",
+      "sourceFile": "16kbps-8screens.json",
+      "elapsedMs": 30000.259765625,
+      "paintedPerPane": [
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "panesWithPaint": 8,
+      "ackBodiesPerPane": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "panesWithAnyAck": 8,
+      "panesWithBothAcks": 8,
+      "gestureAckRangeMs": [
+        2470.955322265625,
+        10112.9912109375
+      ],
+      "requestAckRangeMs": [
+        2431.69921875,
+        6326.88720703125
+      ],
+      "requestFailures": 0,
+      "submittedTcpPayloadBytes": 58406,
+      "queuedBytes": 554,
+      "hostMissingKeyUpAfterTeardown": 0
+    },
+    {
+      "kbps": 32,
+      "panes": 1,
+      "status": "measured",
+      "sourceFile": "32kbps-1screens.json",
+      "elapsedMs": 30001.59765625,
+      "paintedPerPane": [
+        6
+      ],
+      "panesWithPaint": 1,
+      "ackBodiesPerPane": [
+        2
+      ],
+      "panesWithAnyAck": 1,
+      "panesWithBothAcks": 1,
+      "gestureAckRangeMs": [
+        345.52685546875,
+        671.255615234375
+      ],
+      "requestAckRangeMs": [
+        317.407470703125,
+        326.243408203125
+      ],
+      "requestFailures": 0,
+      "submittedTcpPayloadBytes": 49600,
+      "queuedBytes": 0,
+      "hostMissingKeyUpAfterTeardown": 0
+    },
+    {
+      "kbps": 32,
+      "panes": 2,
+      "status": "measured",
+      "sourceFile": "32kbps-2screens.json",
+      "elapsedMs": 30000.3349609375,
+      "paintedPerPane": [
+        6,
+        6
+      ],
+      "panesWithPaint": 2,
+      "ackBodiesPerPane": [
+        2,
+        2
+      ],
+      "panesWithAnyAck": 2,
+      "panesWithBothAcks": 2,
+      "gestureAckRangeMs": [
+        833.44482421875,
+        1582.302001953125
+      ],
+      "requestAckRangeMs": [
+        621.33349609375,
+        902.656982421875
+      ],
+      "requestFailures": 0,
+      "submittedTcpPayloadBytes": 82864,
+      "queuedBytes": 0,
+      "hostMissingKeyUpAfterTeardown": 0
+    },
+    {
+      "kbps": 32,
+      "panes": 4,
+      "status": "measured",
+      "sourceFile": "32kbps-4screens.json",
+      "elapsedMs": 30000.79248046875,
+      "paintedPerPane": [
+        6,
+        6,
+        5,
+        5
+      ],
+      "panesWithPaint": 4,
+      "ackBodiesPerPane": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "panesWithAnyAck": 4,
+      "panesWithBothAcks": 4,
+      "gestureAckRangeMs": [
+        826.3251953125,
+        2702.16259765625
+      ],
+      "requestAckRangeMs": [
+        772.310546875,
+        1542.30810546875
+      ],
+      "requestFailures": 0,
+      "submittedTcpPayloadBytes": 109242,
+      "queuedBytes": 194,
+      "hostMissingKeyUpAfterTeardown": 0
+    },
+    {
+      "kbps": 32,
+      "panes": 6,
+      "status": "setup-failed",
+      "sourceFile": "32kbps-6screens.json"
+    },
+    {
+      "kbps": 32,
+      "panes": 8,
+      "status": "measured",
+      "sourceFile": "32kbps-8screens.json",
+      "elapsedMs": 30000.004638671875,
+      "paintedPerPane": [
+        4,
+        4,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "panesWithPaint": 8,
+      "ackBodiesPerPane": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "panesWithAnyAck": 8,
+      "panesWithBothAcks": 8,
+      "gestureAckRangeMs": [
+        796.824951171875,
+        4166.998046875
+      ],
+      "requestAckRangeMs": [
+        764.962158203125,
+        2430.0224609375
+      ],
+      "requestFailures": 0,
+      "submittedTcpPayloadBytes": 114293,
+      "queuedBytes": 737,
+      "hostMissingKeyUpAfterTeardown": 0
+    },
+    {
+      "kbps": 64,
+      "panes": 1,
+      "status": "measured",
+      "sourceFile": "64kbps-1screens.json",
+      "elapsedMs": 30000.841796875,
+      "paintedPerPane": [
+        6
+      ],
+      "panesWithPaint": 1,
+      "ackBodiesPerPane": [
+        2
+      ],
+      "panesWithAnyAck": 1,
+      "panesWithBothAcks": 1,
+      "gestureAckRangeMs": [
+        204.296142578125,
+        365.9296875
+      ],
+      "requestAckRangeMs": [
+        162.078125,
+        174.56494140625
+      ],
+      "requestFailures": 0,
+      "submittedTcpPayloadBytes": 62489,
+      "queuedBytes": 0,
+      "hostMissingKeyUpAfterTeardown": 0
+    },
+    {
+      "kbps": 64,
+      "panes": 2,
+      "status": "measured",
+      "sourceFile": "64kbps-2screens.json",
+      "elapsedMs": 30000.824462890625,
+      "paintedPerPane": [
+        6,
+        6
+      ],
+      "panesWithPaint": 2,
+      "ackBodiesPerPane": [
+        2,
+        2
+      ],
+      "panesWithAnyAck": 2,
+      "panesWithBothAcks": 2,
+      "gestureAckRangeMs": [
+        226.859619140625,
+        534.200439453125
+      ],
+      "requestAckRangeMs": [
+        163.0029296875,
+        321.258544921875
+      ],
+      "requestFailures": 0,
+      "submittedTcpPayloadBytes": 97883,
+      "queuedBytes": 0,
+      "hostMissingKeyUpAfterTeardown": 0
+    },
+    {
+      "kbps": 64,
+      "panes": 4,
+      "status": "measured",
+      "sourceFile": "64kbps-4screens.json",
+      "elapsedMs": 30004.673828125,
+      "paintedPerPane": [
+        6,
+        6,
+        6,
+        6
+      ],
+      "panesWithPaint": 4,
+      "ackBodiesPerPane": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "panesWithAnyAck": 4,
+      "panesWithBothAcks": 4,
+      "gestureAckRangeMs": [
+        373.34033203125,
+        1168.707275390625
+      ],
+      "requestAckRangeMs": [
+        333.97705078125,
+        618.16162109375
+      ],
+      "requestFailures": 0,
+      "submittedTcpPayloadBytes": 164420,
+      "queuedBytes": 0,
+      "hostMissingKeyUpAfterTeardown": 0
+    },
+    {
+      "kbps": 64,
+      "panes": 6,
+      "status": "measured",
+      "sourceFile": "64kbps-6screens.json",
+      "elapsedMs": 30001.356689453125,
+      "paintedPerPane": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        5
+      ],
+      "panesWithPaint": 6,
+      "ackBodiesPerPane": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "panesWithAnyAck": 6,
+      "panesWithBothAcks": 6,
+      "gestureAckRangeMs": [
+        317.360595703125,
+        1305.361083984375
+      ],
+      "requestAckRangeMs": [
+        286.28271484375,
+        712.108642578125
+      ],
+      "requestFailures": 0,
+      "submittedTcpPayloadBytes": 209521,
+      "queuedBytes": 0,
+      "hostMissingKeyUpAfterTeardown": 0
+    },
+    {
+      "kbps": 64,
+      "panes": 8,
+      "status": "measured",
+      "sourceFile": "64kbps-8screens.json",
+      "elapsedMs": 30000.094482421875,
+      "paintedPerPane": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        5,
+        5
+      ],
+      "panesWithPaint": 8,
+      "ackBodiesPerPane": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "panesWithAnyAck": 8,
+      "panesWithBothAcks": 8,
+      "gestureAckRangeMs": [
+        370.488525390625,
+        1388.46923828125
+      ],
+      "requestAckRangeMs": [
+        306.116943359375,
+        736.125732421875
+      ],
+      "requestFailures": 0,
+      "submittedTcpPayloadBytes": 215982,
+      "queuedBytes": 594,
+      "hostMissingKeyUpAfterTeardown": 0
+    },
+    {
+      "kbps": 128,
+      "panes": 1,
+      "status": "measured",
+      "sourceFile": "128kbps-1screens.json",
+      "elapsedMs": 30001.543212890625,
+      "paintedPerPane": [
+        7
+      ],
+      "panesWithPaint": 1,
+      "ackBodiesPerPane": [
+        2
+      ],
+      "panesWithAnyAck": 1,
+      "panesWithBothAcks": 1,
+      "gestureAckRangeMs": [
+        125.7861328125,
+        208.576416015625
+      ],
+      "requestAckRangeMs": [
+        83.30859375,
+        83.681884765625
+      ],
+      "requestFailures": 0,
+      "submittedTcpPayloadBytes": 89763,
+      "queuedBytes": 0,
+      "hostMissingKeyUpAfterTeardown": 0
+    },
+    {
+      "kbps": 128,
+      "panes": 2,
+      "status": "measured",
+      "sourceFile": "128kbps-2screens.json",
+      "elapsedMs": 30001.599853515625,
+      "paintedPerPane": [
+        6,
+        6
+      ],
+      "panesWithPaint": 2,
+      "ackBodiesPerPane": [
+        2,
+        2
+      ],
+      "panesWithAnyAck": 2,
+      "panesWithBothAcks": 2,
+      "gestureAckRangeMs": [
+        110.73388671875,
+        215.405029296875
+      ],
+      "requestAckRangeMs": [
+        82.253662109375,
+        88.495849609375
+      ],
+      "requestFailures": 0,
+      "submittedTcpPayloadBytes": 122600,
+      "queuedBytes": 0,
+      "hostMissingKeyUpAfterTeardown": 0
+    },
+    {
+      "kbps": 128,
+      "panes": 4,
+      "status": "measured",
+      "sourceFile": "128kbps-4screens.json",
+      "elapsedMs": 30000.51318359375,
+      "paintedPerPane": [
+        6,
+        6,
+        6,
+        6
+      ],
+      "panesWithPaint": 4,
+      "ackBodiesPerPane": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "panesWithAnyAck": 4,
+      "panesWithBothAcks": 4,
+      "gestureAckRangeMs": [
+        105.40087890625,
+        245.32861328125
+      ],
+      "requestAckRangeMs": [
+        82.157958984375,
+        140.86865234375
+      ],
+      "requestFailures": 0,
+      "submittedTcpPayloadBytes": 198572,
+      "queuedBytes": 0,
+      "hostMissingKeyUpAfterTeardown": 0
+    },
+    {
+      "kbps": 128,
+      "panes": 6,
+      "status": "measured",
+      "sourceFile": "128kbps-6screens.json",
+      "elapsedMs": 30000.96044921875,
+      "paintedPerPane": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "panesWithPaint": 6,
+      "ackBodiesPerPane": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "panesWithAnyAck": 6,
+      "panesWithBothAcks": 6,
+      "gestureAckRangeMs": [
+        114.492919921875,
+        386.961669921875
+      ],
+      "requestAckRangeMs": [
+        83.71484375,
+        185.0458984375
+      ],
+      "requestFailures": 0,
+      "submittedTcpPayloadBytes": 284918,
+      "queuedBytes": 0,
+      "hostMissingKeyUpAfterTeardown": 0
+    },
+    {
+      "kbps": 128,
+      "panes": 8,
+      "status": "measured",
+      "sourceFile": "128kbps-8screens.json",
+      "elapsedMs": 30001.662109375,
+      "paintedPerPane": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "panesWithPaint": 8,
+      "ackBodiesPerPane": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "panesWithAnyAck": 8,
+      "panesWithBothAcks": 8,
+      "gestureAckRangeMs": [
+        120.155517578125,
+        389.065673828125
+      ],
+      "requestAckRangeMs": [
+        84.1796875,
+        184.277587890625
+      ],
+      "requestFailures": 0,
+      "submittedTcpPayloadBytes": 327544,
+      "queuedBytes": 0,
+      "hostMissingKeyUpAfterTeardown": 0
+    },
+    {
+      "kbps": 256,
+      "panes": 1,
+      "status": "measured",
+      "sourceFile": "256kbps-1screens.json",
+      "elapsedMs": 30002.400634765625,
+      "paintedPerPane": [
+        6
+      ],
+      "panesWithPaint": 1,
+      "ackBodiesPerPane": [
+        2
+      ],
+      "panesWithAnyAck": 1,
+      "panesWithBothAcks": 1,
+      "gestureAckRangeMs": [
+        71.851806640625,
+        115.1806640625
+      ],
+      "requestAckRangeMs": [
+        43.876953125,
+        45.984375
+      ],
+      "requestFailures": 0,
+      "submittedTcpPayloadBytes": 110657,
+      "queuedBytes": 0,
+      "hostMissingKeyUpAfterTeardown": 0
+    },
+    {
+      "kbps": 256,
+      "panes": 2,
+      "status": "measured",
+      "sourceFile": "256kbps-2screens.json",
+      "elapsedMs": 30001.7119140625,
+      "paintedPerPane": [
+        6,
+        6
+      ],
+      "panesWithPaint": 2,
+      "ackBodiesPerPane": [
+        2,
+        2
+      ],
+      "panesWithAnyAck": 2,
+      "panesWithBothAcks": 2,
+      "gestureAckRangeMs": [
+        73.771240234375,
+        129.326416015625
+      ],
+      "requestAckRangeMs": [
+        44.466064453125,
+        50.84326171875
+      ],
+      "requestFailures": 0,
+      "submittedTcpPayloadBytes": 201664,
+      "queuedBytes": 0,
+      "hostMissingKeyUpAfterTeardown": 0
+    },
+    {
+      "kbps": 256,
+      "panes": 4,
+      "status": "measured",
+      "sourceFile": "256kbps-4screens.json",
+      "elapsedMs": 30001.5087890625,
+      "paintedPerPane": [
+        6,
+        6,
+        6,
+        6
+      ],
+      "panesWithPaint": 4,
+      "ackBodiesPerPane": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "panesWithAnyAck": 4,
+      "panesWithBothAcks": 4,
+      "gestureAckRangeMs": [
+        68.6474609375,
+        143.256103515625
+      ],
+      "requestAckRangeMs": [
+        44.6005859375,
+        72.638671875
+      ],
+      "requestFailures": 0,
+      "submittedTcpPayloadBytes": 273251,
+      "queuedBytes": 0,
+      "hostMissingKeyUpAfterTeardown": 0
+    },
+    {
+      "kbps": 256,
+      "panes": 6,
+      "status": "measured",
+      "sourceFile": "256kbps-6screens.json",
+      "elapsedMs": 30001.18017578125,
+      "paintedPerPane": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "panesWithPaint": 6,
+      "ackBodiesPerPane": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "panesWithAnyAck": 6,
+      "panesWithBothAcks": 6,
+      "gestureAckRangeMs": [
+        65.352783203125,
+        222.40771484375
+      ],
+      "requestAckRangeMs": [
+        45.28759765625,
+        112.898193359375
+      ],
+      "requestFailures": 0,
+      "submittedTcpPayloadBytes": 393449,
+      "queuedBytes": 0,
+      "hostMissingKeyUpAfterTeardown": 0
+    },
+    {
+      "kbps": 256,
+      "panes": 8,
+      "status": "measured",
+      "sourceFile": "256kbps-8screens.json",
+      "elapsedMs": 30000.812255859375,
+      "paintedPerPane": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "panesWithPaint": 8,
+      "ackBodiesPerPane": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "panesWithAnyAck": 8,
+      "panesWithBothAcks": 8,
+      "gestureAckRangeMs": [
+        65.640380859375,
+        182.426025390625
+      ],
+      "requestAckRangeMs": [
+        43.404052734375,
+        83.98046875
+      ],
+      "requestFailures": 0,
+      "submittedTcpPayloadBytes": 432943,
+      "queuedBytes": 0,
+      "hostMissingKeyUpAfterTeardown": 0
+    },
+    {
+      "kbps": 512,
+      "panes": 1,
+      "status": "measured",
+      "sourceFile": "512kbps-1screens.json",
+      "elapsedMs": 30001.02392578125,
+      "paintedPerPane": [
+        6
+      ],
+      "panesWithPaint": 1,
+      "ackBodiesPerPane": [
+        2
+      ],
+      "panesWithAnyAck": 1,
+      "panesWithBothAcks": 1,
+      "gestureAckRangeMs": [
+        67.761474609375,
+        92.1884765625
+      ],
+      "requestAckRangeMs": [
+        25.050048828125,
+        25.5888671875
+      ],
+      "requestFailures": 0,
+      "submittedTcpPayloadBytes": 128785,
+      "queuedBytes": 0,
+      "hostMissingKeyUpAfterTeardown": 0
+    },
+    {
+      "kbps": 512,
+      "panes": 2,
+      "status": "measured",
+      "sourceFile": "512kbps-2screens.json",
+      "elapsedMs": 30016.691650390625,
+      "paintedPerPane": [
+        6,
+        6
+      ],
+      "panesWithPaint": 2,
+      "ackBodiesPerPane": [
+        2,
+        2
+      ],
+      "panesWithAnyAck": 2,
+      "panesWithBothAcks": 2,
+      "gestureAckRangeMs": [
+        100.126220703125,
+        179.925537109375
+      ],
+      "requestAckRangeMs": [
+        33.240478515625,
+        57.472900390625
+      ],
+      "requestFailures": 0,
+      "submittedTcpPayloadBytes": 276557,
+      "queuedBytes": 0,
+      "hostMissingKeyUpAfterTeardown": 0
+    },
+    {
+      "kbps": 512,
+      "panes": 4,
+      "status": "setup-failed",
+      "sourceFile": "512kbps-4screens.json"
+    },
+    {
+      "kbps": 512,
+      "panes": 6,
+      "status": "measured",
+      "sourceFile": "512kbps-6screens.json",
+      "elapsedMs": 30000.36474609375,
+      "paintedPerPane": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "panesWithPaint": 6,
+      "ackBodiesPerPane": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "panesWithAnyAck": 6,
+      "panesWithBothAcks": 6,
+      "gestureAckRangeMs": [
+        50.089111328125,
+        391.25
+      ],
+      "requestAckRangeMs": [
+        24.702392578125,
+        39.518310546875
+      ],
+      "requestFailures": 0,
+      "submittedTcpPayloadBytes": 597955,
+      "queuedBytes": 0,
+      "hostMissingKeyUpAfterTeardown": 0
+    },
+    {
+      "kbps": 512,
+      "panes": 8,
+      "status": "measured",
+      "sourceFile": "512kbps-8screens.json",
+      "elapsedMs": 30000.396728515625,
+      "paintedPerPane": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "panesWithPaint": 8,
+      "ackBodiesPerPane": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "panesWithAnyAck": 8,
+      "panesWithBothAcks": 8,
+      "gestureAckRangeMs": [
+        46.378173828125,
+        109.2080078125
+      ],
+      "requestAckRangeMs": [
+        24.13232421875,
+        40.6923828125
+      ],
+      "requestFailures": 0,
+      "submittedTcpPayloadBytes": 544136,
+      "queuedBytes": 402,
+      "hostMissingKeyUpAfterTeardown": 0
+    },
+    {
+      "kbps": 1000,
+      "panes": 1,
+      "status": "measured",
+      "sourceFile": "1000kbps-1screens.json",
+      "elapsedMs": 30001.359375,
+      "paintedPerPane": [
+        6
+      ],
+      "panesWithPaint": 1,
+      "ackBodiesPerPane": [
+        2
+      ],
+      "panesWithAnyAck": 1,
+      "panesWithBothAcks": 1,
+      "gestureAckRangeMs": [
+        54.404296875,
+        69.625244140625
+      ],
+      "requestAckRangeMs": [
+        15.94384765625,
+        17.556640625
+      ],
+      "requestFailures": 0,
+      "submittedTcpPayloadBytes": 133485,
+      "queuedBytes": 0,
+      "hostMissingKeyUpAfterTeardown": 0
+    },
+    {
+      "kbps": 1000,
+      "panes": 2,
+      "status": "measured",
+      "sourceFile": "1000kbps-2screens.json",
+      "elapsedMs": 30001.315185546875,
+      "paintedPerPane": [
+        6,
+        6
+      ],
+      "panesWithPaint": 2,
+      "ackBodiesPerPane": [
+        2,
+        2
+      ],
+      "panesWithAnyAck": 2,
+      "panesWithBothAcks": 2,
+      "gestureAckRangeMs": [
+        43.567626953125,
+        76.07177734375
+      ],
+      "requestAckRangeMs": [
+        16.382080078125,
+        23.193359375
+      ],
+      "requestFailures": 0,
+      "submittedTcpPayloadBytes": 280508,
+      "queuedBytes": 0,
+      "hostMissingKeyUpAfterTeardown": 0
+    },
+    {
+      "kbps": 1000,
+      "panes": 4,
+      "status": "measured",
+      "sourceFile": "1000kbps-4screens.json",
+      "elapsedMs": 30000.9501953125,
+      "paintedPerPane": [
+        6,
+        6,
+        6,
+        6
+      ],
+      "panesWithPaint": 4,
+      "ackBodiesPerPane": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "panesWithAnyAck": 4,
+      "panesWithBothAcks": 4,
+      "gestureAckRangeMs": [
+        37.43994140625,
+        62.575439453125
+      ],
+      "requestAckRangeMs": [
+        15.629638671875,
+        19.32958984375
+      ],
+      "requestFailures": 0,
+      "submittedTcpPayloadBytes": 555856,
+      "queuedBytes": 0,
+      "hostMissingKeyUpAfterTeardown": 0
+    },
+    {
+      "kbps": 1000,
+      "panes": 6,
+      "status": "measured",
+      "sourceFile": "1000kbps-6screens.json",
+      "elapsedMs": 30001.340087890625,
+      "paintedPerPane": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "panesWithPaint": 6,
+      "ackBodiesPerPane": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "panesWithAnyAck": 6,
+      "panesWithBothAcks": 6,
+      "gestureAckRangeMs": [
+        43.264404296875,
+        74.582763671875
+      ],
+      "requestAckRangeMs": [
+        15.564453125,
+        23.304443359375
+      ],
+      "requestFailures": 0,
+      "submittedTcpPayloadBytes": 815630,
+      "queuedBytes": 0,
+      "hostMissingKeyUpAfterTeardown": 0
+    },
+    {
+      "kbps": 1000,
+      "panes": 8,
+      "status": "measured",
+      "sourceFile": "1000kbps-8screens.json",
+      "elapsedMs": 30000.213134765625,
+      "paintedPerPane": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "panesWithPaint": 8,
+      "ackBodiesPerPane": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "panesWithAnyAck": 8,
+      "panesWithBothAcks": 8,
+      "gestureAckRangeMs": [
+        39.38818359375,
+        78.97705078125
+      ],
+      "requestAckRangeMs": [
+        15.8359375,
+        26.7900390625
+      ],
+      "requestFailures": 0,
+      "submittedTcpPayloadBytes": 804500,
+      "queuedBytes": 0,
+      "hostMissingKeyUpAfterTeardown": 0
+    }
+  ],
+  "originalFiles": [
+    {
+      "path": "4kbps-1screens.json",
+      "bytes": 37163,
+      "sha256": "75831c74b5321225340be9a98d418088ee27a990e3d2ca543defbb5968eb0025"
+    },
+    {
+      "path": "4kbps-2screens.json",
+      "bytes": 48150,
+      "sha256": "41d86e03bce88b5c41f7d7603cc0cfcfb9960f8dd42e3592b56ef9b3162f97ad"
+    },
+    {
+      "path": "4kbps-4screens.json",
+      "bytes": 68215,
+      "sha256": "72a853522a402b5aaa6d6783a27ac8d4a95afaad3e15793609a68a7a13bb39d8"
+    },
+    {
+      "path": "4kbps-6screens.json",
+      "bytes": 83720,
+      "sha256": "38a45b9c68d2a7527aa9e369ffe11eb270c3867c02b9222b6aa22cc12d66fd3c"
+    },
+    {
+      "path": "4kbps-8screens.json",
+      "bytes": 99439,
+      "sha256": "cca3f24f8a497e23ff4f0a15cec9b9beab861f18f7ad3dff438fd6487fb6c8d8"
+    },
+    {
+      "path": "8kbps-1screens.json",
+      "bytes": 55279,
+      "sha256": "023238bfffb1ae823374fa655e7d6a2cd5bd635d7360bca3b481f3eacba80dd0"
+    },
+    {
+      "path": "8kbps-2screens.json",
+      "bytes": 15585,
+      "sha256": "f43d77b40619f7f1cda87a72d532c2d65aff5888a72def8801affc0dc5a11a71"
+    },
+    {
+      "path": "8kbps-4screens.json",
+      "bytes": 84632,
+      "sha256": "096235e1a2fbc32767cc27aeb6bd22b9aa8d59391ab0a8096c4d8a4527376a50"
+    },
+    {
+      "path": "8kbps-6screens.json",
+      "bytes": 108080,
+      "sha256": "880fb62ec3eb808591ed203747e8843d98ffda805c56dec3b499ca206d0a019b"
+    },
+    {
+      "path": "8kbps-8screens.json",
+      "bytes": 126415,
+      "sha256": "6c1bbf1989f2f5df4cd538924d64b18a3bdc2c6be95507fc16ad3b8703593166"
+    },
+    {
+      "path": "16kbps-1screens.json",
+      "bytes": 69726,
+      "sha256": "1859c29ccf99fc5b27e50ed39d2a037f239492c2f94660f9b8a02b2e13fba4ea"
+    },
+    {
+      "path": "16kbps-2screens.json",
+      "bytes": 103598,
+      "sha256": "615305b75e38209d5d8d687da22c3c2587cdb9e9ab07f37be6ff5cf851df4922"
+    },
+    {
+      "path": "16kbps-4screens.json",
+      "bytes": 118897,
+      "sha256": "485c18595df0bcdab8c06e47d3b26eac327f5b7a8e6600e9b0b9aaf83f8e5576"
+    },
+    {
+      "path": "16kbps-6screens.json",
+      "bytes": 139253,
+      "sha256": "b905cd746129d2864a97b1a3c60e52d8c0367f341c97154ae9f7a020d6a526aa"
+    },
+    {
+      "path": "16kbps-8screens.json",
+      "bytes": 162859,
+      "sha256": "60c6e48802e7e22ff29a3a0a088ac647c40f80e8b11a7e7212609f90cd35965b"
+    },
+    {
+      "path": "32kbps-1screens.json",
+      "bytes": 78261,
+      "sha256": "4f3e1600751a4af938ebc831b9af1e07b5791006cbbee364f52e74fd93183cce"
+    },
+    {
+      "path": "32kbps-2screens.json",
+      "bytes": 130802,
+      "sha256": "03a99069c5977aad2f89bee56760cb130014c77d38245b494a298f85192bf243"
+    },
+    {
+      "path": "32kbps-4screens.json",
+      "bytes": 197649,
+      "sha256": "1811dfcef4862e3bdb3d889543cbbfd291f12ccc225eeca5e5efbfd3b9323b9d"
+    },
+    {
+      "path": "32kbps-6screens.json",
+      "bytes": 32411,
+      "sha256": "f6847a78a11e5bf4286559fb470fc5ff881dc8c8e424835fb5ca311d08ec33cb"
+    },
+    {
+      "path": "32kbps-8screens.json",
+      "bytes": 227167,
+      "sha256": "36450ea9692c89dcc7b704b23257f8ed54e1d22a43cd49b70b93a741681d5493"
+    },
+    {
+      "path": "64kbps-1screens.json",
+      "bytes": 81122,
+      "sha256": "09d7ee30908f3773819de2f114e52167857ebe79306a14eca342338977b98250"
+    },
+    {
+      "path": "64kbps-2screens.json",
+      "bytes": 142131,
+      "sha256": "f78db95524180556d21e7e6bad48d6db24b1e8be75625d1b7dcc02fa13105998"
+    },
+    {
+      "path": "64kbps-4screens.json",
+      "bytes": 247230,
+      "sha256": "42267d583e1a2b511bcde1a0e151dd73e7e04f3bc96fb0a04eea10d495a0195f"
+    },
+    {
+      "path": "64kbps-6screens.json",
+      "bytes": 290944,
+      "sha256": "6f20dab2d338f08ae7b8809aa33d563023278069f99bb4703159b25c1e2e0d07"
+    },
+    {
+      "path": "64kbps-8screens.json",
+      "bytes": 381913,
+      "sha256": "c2b2c9fd8d54b68d2ca55233f8d3effc84ed35026ebf29402b60ea811c07a1dc"
+    },
+    {
+      "path": "128kbps-1screens.json",
+      "bytes": 79473,
+      "sha256": "24ca546e3b56f3fa7776d3ecd804525bf15628ab3c23c2d8540b4f0bb40d144b"
+    },
+    {
+      "path": "128kbps-2screens.json",
+      "bytes": 144828,
+      "sha256": "442db0c55aa4e920e141a3d2ad9e9fb998e7abf9715d4907b2dadd95c46aaa4c"
+    },
+    {
+      "path": "128kbps-4screens.json",
+      "bytes": 278229,
+      "sha256": "357ae83d3d6a5604ea603f3afc5895d0678c2a7485bbb7eb02cfcd55f5f87121"
+    },
+    {
+      "path": "128kbps-6screens.json",
+      "bytes": 383835,
+      "sha256": "80b7f38690e644484cf984247f4cced7c8a512e6bc651b47e49e9fb406905aa2"
+    },
+    {
+      "path": "128kbps-8screens.json",
+      "bytes": 480100,
+      "sha256": "121b827b89aeb3334fd857c05e14996e66b227bcc77c4a9df642d1579e583f1a"
+    },
+    {
+      "path": "256kbps-1screens.json",
+      "bytes": 86829,
+      "sha256": "b6bb580d984d24b128f3556a57c01792ed692621799d0d90dd1ddcb0a8a5f5a8"
+    },
+    {
+      "path": "256kbps-2screens.json",
+      "bytes": 167978,
+      "sha256": "bb7605abb6c97b11dba03919c93dcb81a2503d532edbdaf8ef6aaebced4c2722"
+    },
+    {
+      "path": "256kbps-4screens.json",
+      "bytes": 332152,
+      "sha256": "5f35843facb73166f84924748ea6c8693c646ebc1783a8e9c3a3f38e38504943"
+    },
+    {
+      "path": "256kbps-6screens.json",
+      "bytes": 460007,
+      "sha256": "2220e5b5c3692100c3454fa63ac92d7aedaec577055cbaa75414bb3d48a85672"
+    },
+    {
+      "path": "256kbps-8screens.json",
+      "bytes": 622943,
+      "sha256": "2f0cb39208ed9b12cd86ec63244583dbb3c6780d53fb5eb1f4e1ca3a368083e3"
+    },
+    {
+      "path": "512kbps-1screens.json",
+      "bytes": 98207,
+      "sha256": "96bbc7d072440fd428261fc8f41cd8e101427cc477907eb93337135330ba961e"
+    },
+    {
+      "path": "512kbps-2screens.json",
+      "bytes": 170660,
+      "sha256": "c5c400f334d91a7541b4aa15ea2287c2ea5e84a4e442efdc0c7ad27e32d98063"
+    },
+    {
+      "path": "512kbps-4screens.json",
+      "bytes": 23988,
+      "sha256": "a51f26b60ed583c797debd7f1d7893b03c00a406bb8a55a3273406641a8cd45e"
+    },
+    {
+      "path": "512kbps-6screens.json",
+      "bytes": 466095,
+      "sha256": "23f78ca332c0f22628dbbbe39de383e4a30cb9ea81025078a2dda83ef1fbf788"
+    },
+    {
+      "path": "512kbps-8screens.json",
+      "bytes": 652758,
+      "sha256": "94602b28e8ba90e4be34a0d67bd66ee5a2912c7a531b46e76ed1ef68beb1f2be"
+    },
+    {
+      "path": "1000kbps-1screens.json",
+      "bytes": 98205,
+      "sha256": "6adf3f694fef6b351939cdb8e2763697163e0b95b6706a703227bc368c75c636"
+    },
+    {
+      "path": "1000kbps-2screens.json",
+      "bytes": 179145,
+      "sha256": "8562de9a34245ca3d341b50f263918f323706c89bac137a6204ac0f4c45c928b"
+    },
+    {
+      "path": "1000kbps-4screens.json",
+      "bytes": 335383,
+      "sha256": "54b2bbe9fb20a6b7cec10139eba0b8015ae8f24c13fa46b29e370cade0a27a32"
+    },
+    {
+      "path": "1000kbps-6screens.json",
+      "bytes": 486195,
+      "sha256": "ee08b1511e0d289238c7faa5d5dd6fc7fe3af35cff3d42213895a1a7da16cdf9"
+    },
+    {
+      "path": "1000kbps-8screens.json",
+      "bytes": 635613,
+      "sha256": "4d566dc648c87a6d1501af604eb2a4205af9833a342421069cc08ffacbe5f116"
+    }
+  ],
+  "limits": [
+    "Fixed thirty-second windows on an owned loopback TCP payload budget, not WAN/TLS or physical games.",
+    "Boards change every five seconds and unchanged image data is suppressed. Six paints in thirty seconds is offered content cadence, not a measured maximum FPS.",
+    "All raw setup failures remain non-measurements. No rerun replaced them.",
+    "Any ACK, complete down/up ACK pair, and host application are different measures. Six fixture panes still lacked applied keyup at final teardown; this is not production Host key-release proof.",
+    "Concurrent Android Gradle work used this shared host. Timings are exploratory observations, not isolated throughput qualification."
+  ]
+}
