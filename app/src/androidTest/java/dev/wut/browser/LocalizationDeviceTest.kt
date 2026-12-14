@@ -23,6 +23,7 @@ import dev.wut.browser.core.NetworkSettings
 import dev.wut.browser.core.TEST_URL
 import dev.wut.browser.data.SessionStore
 import dev.wut.browser.engine.BrowserEngine
+import dev.wut.browser.fixtures.swipePanel
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.UUID
@@ -269,8 +270,7 @@ class LocalizationDeviceTest {
                 gesture.put("method", if (scrolled) "accessibility" else "swipe")
                 if (!scrolled) {
                     val x = if (unchangedGestures == 0) bounds.centerX() else bounds.left + bounds.width() / 5
-                    gesture.put("x", x)
-                    assertTrue("Panel swipe was injected", device.swipe(x, fromY, x, toY, 100))
+                    assertTrue("Panel swipe was injected", swipePanel(x, fromY, toY, gesture))
                 }
                 val after = settledPanelViewport(device, panelClass, before, gesture)
                 val moved = after.signature != before.signature

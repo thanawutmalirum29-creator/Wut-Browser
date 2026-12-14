@@ -62,6 +62,14 @@ def hashes(root):
     return {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
 
 
+def ordered_inputs(commands):
+    # Match cloud/test/multiscreen.mjs. Pointer moves can coalesce, but the tap,
+    # key pair, drag start and release must appear exactly once in that order.
+    return (isinstance(commands, list) and len(commands) >= 6
+            and commands[:4] == ["tap", "key", "key", "down"] and commands[-1] == "up"
+            and all(command == "move" for command in commands[4:-1]))
+
+
 def validate_report(report, streams, minutes, source_sha, expected_hashes):
     label = f"{streams} streams, {minutes} minutes"
     require(report.get("source") == source_sha and report.get("sha256") == expected_hashes,
@@ -82,9 +90,9 @@ def validate_report(report, streams, minutes, source_sha, expected_hashes):
             and recovery == dict(identities[0], interrupted=1, launches=streams, frames=recovery["frames"])
             and len(survivors) == streams - 1 and all(s["frames"] > 0 for s in survivors)
             and {s["sessionId"] for s in survivors} == set(ids) - {report["stopped"]}
-            and report["stopped"] in ids and len(report["inputs"]) == streams
-            and all(set(commands) >= {"tap", "key", "down", "move", "up"} and commands.count("key") == 2
-                    for commands in report["inputs"]), f"Missing input, resume or stop proof for {label}")
+            and report["stopped"] in ids and isinstance(report.get("inputs"), list)
+            and len(report["inputs"]) == streams and all(map(ordered_inputs, report["inputs"])),
+            f"Missing or invalid input, resume or stop proof for {label}")
     points = report["checkpoints"]
     minimum = minutes * 60_000 or 5_000
     wall = (datetime.fromisoformat(report["finished"]) - datetime.fromisoformat(report["started"])).total_seconds()

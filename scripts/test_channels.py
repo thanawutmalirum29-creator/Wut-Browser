@@ -1,10 +1,37 @@
 import unittest
 
-from cloud_evidence import channel_for, remaining, workloads
+from cloud_evidence import channel_for, remaining, validate_report, workloads
 from merge_evidence import REPO
 
 
 class Channels(unittest.TestCase):
+    def test_only_the_ordered_input_trace_qualifies(self):
+        identity = dict(sessionId="test", serverId="loopback")
+        sample = dict(identity, connection="connected", frameWidth=320, frameHeight=240)
+        report = dict(source="fixture", sha256={}, streams=1, minutes=0, channel="smoke",
+                      browser="fixture", status="passed", phase="complete", identities=[identity],
+                      recovery=dict(identity, interrupted=1, launches=1, frames=2),
+                      survivors=[], stopped="test", durationMs=5000,
+                      started="2026-01-01T00:00:00Z", finished="2026-01-01T00:00:06Z",
+                      checkpoints=[
+                          dict(elapsedMs=0, streams=[dict(sample, timestamp=0, framesDecoded=1, bytesReceived=1)]),
+                          dict(elapsedMs=5000, streams=[dict(sample, timestamp=5000, framesDecoded=6, bytesReceived=626)]),
+                      ],
+                      totals=[dict(sessionId="test", frames=5, bytes=625, seconds=5, decodedFps=1, kbps=1)])
+
+        def verify(commands):
+            return validate_report(dict(report, inputs=[commands]), 1, 0, "fixture", {})
+
+        prefix = ["tap", "key", "key", "down"]
+        for moves in (1, 2, 3):
+            self.assertEqual(verify(prefix + ["move"] * moves + ["up"])["streams"], 1)
+        valid = prefix + ["move", "up"]
+        for invalid in (["tap"] + valid, valid + ["up"], valid + ["keep"], prefix + ["up"],
+                        ["tap", "down", "key", "key", "move", "up"],
+                        prefix + ["move", "down", "up"], prefix + ["move", "key", "up"]):
+            with self.subTest(commands=invalid), self.assertRaisesRegex(SystemExit, "input"):
+                verify(invalid)
+
     def test_matrix_is_not_shared(self):
         self.assertEqual(remaining("preview"), [30, 60])
         self.assertEqual(remaining("stable"), [30, 60, 120])

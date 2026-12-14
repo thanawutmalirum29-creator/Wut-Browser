@@ -149,6 +149,12 @@ def negative_controls(full, sha, android_source):
     damaged = copy.deepcopy(report)
     damaged["checkpoints"][-1]["streams"][0] = damaged["checkpoints"][0]["streams"][0]
     reject("stalled-frames", lambda: validate_report(damaged, 2, 0, sha, expected))
+    damaged = copy.deepcopy(report)
+    damaged["inputs"][1].insert(0, "tap")
+    reject("duplicate-tap", lambda: validate_report(damaged, 2, 0, sha, expected))
+    damaged = copy.deepcopy(report)
+    damaged["inputs"][0].reverse()
+    reject("reversed-input", lambda: validate_report(damaged, 2, 0, sha, expected))
     reject("missing-duration", lambda: validate_report(report, 2, 120, sha, expected))
     return rejected
 
