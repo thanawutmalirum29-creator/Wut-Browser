@@ -1,5 +1,18 @@
 ## แก้การลบโปรไฟล์ให้คงอยู่หลังโปรเซสหยุด · 15 December 2026 04:06 Asia/Bangkok
 
+## ตรวจ original canonical timeout และเพิ่ม host observation · 15 December 2026 04:50 Asia/Bangkok
+
+**ยังไม่ Merge/Release** PR #31 ยัง head `bc3960a2084a55c8ece19bce98538d1b87dd790c`, tested merge `5d59d7d09358bd045e29fcc65f8afcc21edab477`, main `f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e` สาขานี้ `work/runner-resource-observation-20261215` มีเฉพาะตัวอ่านทรัพยากรและหลักฐาน ไม่ใช้แทน candidate หรือเปลี่ยนเกณฑ์ทดสอบ
+
+- Original canonical run49393004573 จบ124ที่1200วินาที:32pass/1incomplete/ไม่มีrunnercompletionและไม่มีcanonicalupgrades Rootตรวจ1160originalmembersกับsource/sharedAPKs/TLSและunchangedvalidatorแล้ว ผลล้มเหลวยังคงเดิม
+- เทียบ32methodที่จบจริงกับcanonicalก่อนหน้า707.189→1179.292วินาที (1.6676เท่า) หลายclassช้ารวมfirstAdaptiveก่อนdelete; provider/image/helper/scriptตรงกัน แต่ไม่มีhostCPUข้อมูลและproductretirementเปลี่ยน จึงยังไม่สรุปสาเหตุว่าเป็นinfraหรือแอปอย่างเดียว ไม่ใช้logcatหลังcutoffเพิ่มpass
+- Source local `9bde93925ca1c446274cf471288d40359bd7dd1a` เพิ่มread-onlyhostCPU/affinity/memory/counters/pressure/cgroup/KVMก่อนและหลังด้วยเพดาน5วินาทีต่อobservation ไม่มีenv/argv/network ไม่เปลี่ยนhardware/timeout/selection/acceptance Independentreview+actuallocalobservationผ่าน คงmissingเป็นunavailable; ยังไม่มีผลบนGitHubrunner ดู[หลักฐาน](docs/evidence/canonical-runner-observation-20261215/README.md)
+- ทีมจริงRoot+3: Rootintegration/publication+canonicalanalysis; Androidsource4ไฟล์ `77b471c162ad46db913298f427d332a6d3345dd6` ผ่าน119JVM+compile67methods/API35plan41+independent14cases กำลังเก็บdurablehandoff; Hostlease10ไฟล์ `fb8914d122852b479fe0e1b43c2fd1fa5ac3e342` และevidence `0660562030935281bd71af4dd17a7e4d9d08170b` ผ่านdirect+authenticatedAgentnativeและindependentreview แต่fullCloudlocal122/124ยังfailedสองfullmediacasesซึ่งreproduceบนoriginalbc; Webตรวจอิสระทั้งสองแพตช์และกำลังตรวจCIretirementpolicyก่อนpush
+- Currentbcprimary66=58pass8scopedskipกับisolated9upgradephasesผ่าน; API3540=36pass2fail2skip, canonicalfailedตามด้านบน ต้องfreshdeviceproofหลังซ่อม Snapshotoriginal125วินาทีheldinputเป็นblockerที่แพตช์กำลังรวม ไม่ให้ผลgreenส่วนอื่นข้ามblocker
+- CurrentCloud30ผ่าน8streams/61points/1,800,254ms Root+Hostตรวจoriginal16812152775แล้ว Cloud60ยังทำงานตามปกติ; Web/Runtime/Desktop/Hostreuseผ่านoriginalsourcevalidatorsแล้วแต่ไม่ใช่exact-mainreleaseproof Warmupdiagnosticsแยกสาขาpushถึง `af04d8d757512662d321e62e1002d1e217ea5121` และmatrixเดิมรวมfailuresอยู่ `348954961da6e7ebfd9f5771e5e22d8a49908b6f`
+
+ขั้นต่อไป: รวมเฉพาะreviewedsource+evidenceพร้อมรักษาoriginalงานเก่า ทำfreshCIบนactualmergeของcandidateใหม่ครบทุกgate แล้วค่อยพิจารณาmergeตามexpectedheadและexistingexact-main/signing/signed-upgrade/publicdownloadgates ไม่เพิ่มค่าใช้จ่าย ไม่เปลี่ยนStable0.2.0/ProductionWeb0.3.5 ยังไม่เริ่มfeatureถัดไปจนblockersปัจจุบันผ่าน
+
 ดำเนินงานต่อภายใต้ MASTER TASK เดิมด้วย Root + 3 Subagents จริงตามเพดาน 4 ตัว **ยังไม่ Merge main และยังไม่ออก Release** รอบนี้แก้บั๊กการลบโปรไฟล์ที่พบจาก original CI พร้อมรวมงานข้อความหน้า Host ที่ตรวจไว้แล้วเป็นคนละ commit เอกสารและผลต้นฉบับอยู่ใน [profile-retirement-repair](docs/evidence/profile-retirement-repair/README.md)
 
 ### Branch, PR และ Source
