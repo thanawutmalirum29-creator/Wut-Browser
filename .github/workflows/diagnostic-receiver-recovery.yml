@@ -1,4 +1,4 @@
-name: Receiver authenticated recovery correction check
+name: Cloud tests on reviewed receiver correction
 
 on:
   push:
@@ -15,11 +15,14 @@ jobs:
   observe:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      WUT_CHROMIUM: /usr/bin/google-chrome
+      WUT_TEST_NO_SANDBOX: '1'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-          fetch-depth: 3
+          fetch-depth: 4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24.24.0'
@@ -43,6 +46,9 @@ jobs:
           files = [test, workflow, 'app/src/main/assets/cloud/unified.js',
                    'app/src/main/assets/cloud/direct-client.js', 'app/src/main/assets/cloud/direct-worker.js',
                    'cloud/control.mjs', 'cloud/package.json', 'cloud/package-lock.json']
+          cloud_tests = git('ls-files', 'cloud/test').splitlines()
+          assert cloud_tests
+          files = sorted(set(files + cloud_tests))
           report = {'diagnosticOnly': True, 'qualification': False, 'reviewedCorrection': True,
                     'baseline': baseline,
                     'source': git('rev-parse', 'HEAD'), 'tree': git('rev-parse', 'HEAD^{tree}'),
@@ -50,20 +56,20 @@ jobs:
                     'imageVersion': os.environ.get('ImageVersion'),
                     'node': subprocess.check_output(['node', '--version'], text=True).strip(),
                     'browser': subprocess.check_output(['/usr/bin/google-chrome', '--version'], text=True).strip(),
-                    'sandbox': 'The selected original fixture explicitly sets chromiumSandbox:true.',
-                    'testSelection': 'Complete peer-session-recovery.test.mjs with all original per-case timeouts',
+                    'sandbox': 'Per-test sandbox policies are unchanged; environment matches ci.yml cloud-play.',
+                    'testEnvironment': {key: os.environ[key] for key in ('WUT_CHROMIUM', 'WUT_TEST_NO_SANDBOX')},
+                    'testSelection': 'npm test: node --test --test-concurrency=3 test/*.test.mjs',
+                    'trackedCloudTests': cloud_tests,
                     'changedFiles': changed,
                     'files': {p: hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest() for p in files}}
           assert report['node'] == 'v24.24.0'
           pathlib.Path('evidence/receiver-recovery-diagnostic/source.json').write_text(json.dumps(report, indent=2) + '\n')
           PY
-      - name: Verify reviewed recovery cases in real Chromium
+      - name: Run the unchanged Cloud test command on the reviewed correction
         working-directory: cloud
-        env:
-          WUT_CHROMIUM: /usr/bin/google-chrome
         run: |
           set +e
-          node --test test/peer-session-recovery.test.mjs 2>&1 | tee ../evidence/receiver-recovery-diagnostic/original-test.tap
+          npm test 2>&1 | tee ../evidence/receiver-recovery-diagnostic/cloud-test.log
           status=${PIPESTATUS[0]}
           printf '%s\n' "$status" > ../evidence/receiver-recovery-diagnostic/test-exit.txt
           exit "$status"
@@ -71,7 +77,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: receiver-recovery-correction-${{ github.run_attempt }}
+          name: receiver-recovery-cloud-tests-${{ github.run_attempt }}
           path: evidence/receiver-recovery-diagnostic
           if-no-files-found: error
           retention-days: 30
