@@ -42,12 +42,17 @@ function health(ready) {
 }
 
 switch (process.argv[2]) {
+  case 'verify':
   case 'code':
   case 'devices':
   case 'revoke':
     process.umask(0o077)
     import('../public/direct-cli.mjs').then(({ administer }) => administer(state(directory), process.argv[2], process.argv[3]))
-      .catch(() => { console.error('Direct host unavailable'); process.exitCode = 1 })
+      .catch(error => {
+        // Only locally defined, secret-free operator messages can reach stderr.
+        console.error(error?.operatorMessage || 'Direct Host unavailable. Check owner consent and run wut status.')
+        process.exitCode = 1
+      })
     break
   case 'run':
     process.umask(0o077)

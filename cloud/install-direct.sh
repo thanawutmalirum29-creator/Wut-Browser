@@ -7,10 +7,14 @@ control() { "${compose[@]}" exec -T host node deploy/container.cjs "$@"; }
 invitation() {
   # Keep pipes, redirects and machine consumers free of QR data.
   if [[ -t 1 && -t 2 ]]; then
-    if (( $(tput cols 2>/dev/null || echo 120) < 100 )); then
-      echo 'Widen the terminal to 100+ columns before scanning, or paste the WUT1 code.' >&2
+    local cols rows style=qr
+    cols=$(tput cols 2>/dev/null || echo 80)
+    rows=$(tput lines 2>/dev/null || echo 24)
+    if (( cols < 96 || rows < 48 )); then
+      style=compact
+      echo 'Zoom out to see the entire QR, or paste the WUT1 code in Cloud Play.' >&2
     fi
-    control code qr
+    control code "$style"
   else
     control code
   fi
@@ -56,7 +60,15 @@ while read -r mode host bind port; do
   fi
   echo "Checking $WUT_DIRECT_ORIGIN ($mode)" >&2
   # Keep stdout exclusively for the invitation. Never put it in service logs.
-  "${stack[@]}" up -d --build >&2
+  if [[ ${WUT_PREBUILT:-0} == 1 ]]; then
+    stack+=(-f compose.prebuilt.yaml)
+    "${stack[@]}" run --rm --no-deps -T host preflight >&2 ||
+      { echo 'Chromium sandbox preflight failed. Check user namespaces, seccomp and available memory.' >&2; exit 1; }
+    "${stack[@]}" up -d --no-build --pull never >&2 ||
+      { echo 'Failed to start Host/Caddy. Check Docker and conflicts on TCP 80 or 443.' >&2; exit 1; }
+  else
+    "${stack[@]}" up -d --build >&2
+  fi
   # The supervisor checks sandboxed Chromium before creating the socket.
   for attempt in {1..36}; do
     if "${compose[@]}" exec -T host test -S /run/wut/direct.sock && invitation; then exit 0; fi

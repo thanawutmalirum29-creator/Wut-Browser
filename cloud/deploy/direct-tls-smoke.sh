@@ -7,7 +7,9 @@ export WUT_DIRECT_HOST=wut.example.test WUT_DIRECT_ORIGIN=https://wut.example.te
 export WUT_DIRECT_MODE=lab WUT_PLAYER_ORIGINS=https://player.example.test
 dir=$(mktemp -d)
 stack=(docker compose -p "wut-lab-$(cat /proc/sys/kernel/random/uuid)" -f cloud/compose.host.yaml
-       -f cloud/compose.direct.yaml -f "$dir/lab.yaml")
+       -f cloud/compose.direct.yaml)
+if [[ ${WUT_PREBUILT:-0} == 1 ]]; then stack+=(-f cloud/compose.prebuilt.yaml); fi
+stack+=(-f "$dir/lab.yaml")
 cleanup() {
   "${stack[@]}" down --volumes --timeout 15 >&2
   rm -f "$dir/lab.yaml" "$dir/Caddyfile"
@@ -29,7 +31,8 @@ networks:
   default:
     internal: true
 YAML
-"${stack[@]}" up -d --no-build >&2
+"${stack[@]}" run --rm --no-deps -T host preflight >&2
+"${stack[@]}" up -d --no-build --pull never >&2
 for attempt in {1..60}; do
   if "${stack[@]}" exec -T host test -S /run/wut/direct.sock &&
      "${stack[@]}" exec -T https test -r /data/caddy/pki/authorities/local/root.crt; then break; fi

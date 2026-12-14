@@ -10,7 +10,7 @@ import { join } from 'node:path'
 import { WebSocket } from 'ws'
 import { state } from '../../../desktop/supervisor/state.cjs'
 import { digest } from '../protocol.mjs'
-import { terminalInvitation } from '../direct-cli.mjs'
+import { operatorMessage, terminalInvitation } from '../direct-cli.mjs'
 import { directServer, endpoint, pairing } from '../direct.mjs'
 import { rateLimit } from '../server.mjs'
 
@@ -215,4 +215,16 @@ test('direct TLS and WSS challenge gates discovery and isolates tab commands', a
   pairs.revoke()
   assert.equal((await session(a, tab)).status, 403)
   assert.equal((await session(b, tab)).status, 403)
+})
+
+test('operator diagnostics use fixed text and compact terminal QR stays private', t => {
+  const { pairs } = setup(t)
+  const code = pairs.issue()
+  const qr = terminalInvitation(code, true)
+  assert(!qr.includes(code))
+  assert(qr.split('\n')[0].slice(9, -4).length <= 80)
+  assert.match(operatorMessage({ cause: { code: 'CERT_HAS_EXPIRED' } }), /TLS/)
+  assert.match(operatorMessage({ message: 'WSS timeout' }), /WebSocket/)
+  assert.match(operatorMessage({ message: 'Direct CORS preflight failed' }), /CORS/)
+  assert(!operatorMessage({ message: code }).includes(code))
 })

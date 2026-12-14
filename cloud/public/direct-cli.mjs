@@ -8,8 +8,8 @@ import { endpoint, pairing, publicAddress } from './direct.mjs'
 
 // Local-only renderer. Four white modules surround the symbol. Two pixels
 // per cell keep modules square in a normal dark or light terminal.
-export function terminalInvitation(code) {
-  const qr = qrcode(0, 'M')
+export function terminalInvitation(code, compact = false) {
+  const qr = qrcode(0, compact ? 'L' : 'M')
   qr.addData(code, 'Byte')
   qr.make()
   const n = qr.getModuleCount()
@@ -25,6 +25,17 @@ export function terminalInvitation(code) {
   return lines.join('\n')
 }
 
+export function operatorMessage(error) {
+  const code = error.cause?.code ?? error.code ?? ''
+  if (error.message === 'Direct CORS preflight failed') return 'CORS refused the Web origin. Use the same Preview URL that supplied the setup command.'
+  if (error.message === 'WSS unavailable' || error.message === 'WSS timeout') return 'WebSocket upgrade failed. Check that HTTPS proxies forward WSS on TCP 443.'
+  if (error.message === 'Direct host proof failed') return 'HMAC verification failed. Check that HTTPS and WSS both reach this Host.'
+  if (error.message === 'Public address required' || ['ENOTFOUND', 'EAI_AGAIN'].includes(code)) return 'No public IP or usable DNS record. Check incoming IPv4 and DNS.'
+  if (/CERT|TLS|SSL|ISSUER/.test(code)) return 'TLS certificate not ready or invalid. Check time, firewall TCP 80/443 and Caddy issuance.'
+  if (code === 'ECONNREFUSED') return 'HTTPS refused. Wait for Caddy or check TCP 443.'
+  return 'No verified HTTPS response. Check DNS, TCP 80/443 and access from the VPS to its own public address.'
+}
+
 export async function administer(state, operation, device) {
   const origin = endpoint(process.env.WUT_DIRECT_ORIGIN)
   const revision = state.intent()
@@ -34,21 +45,26 @@ export async function administer(state, operation, device) {
   const pairs = pairing({ state, origin, id, revision })
   if (operation === 'revoke') return pairs.revoke(device)
   if (operation === 'devices') return console.log(JSON.stringify(pairs.devices()))
-  if (operation !== 'code') throw Error('Invalid operation')
-  const answers = await lookup(new URL(origin).hostname, { all: true })
-  if (!answers.length || answers.some(row => !publicAddress(row.address))) throw Error('Public address required')
+  if (!['code', 'verify'].includes(operation)) throw Error('Invalid operation')
   // A CLI without Origin bypasses the browser's allowlist. Check the exact
   // Web origin and header set before issuing a new, single-use invitation.
   const player = process.env.WUT_PLAYER_ORIGINS?.split(',').filter(Boolean)[0] || 'https://wut-browser-web.pages.dev'
-  await verifyRoutes({ origin, player, id, pairs })
+  try {
+    const answers = await lookup(new URL(origin).hostname, { all: true })
+    if (!answers.length || answers.some(row => !publicAddress(row.address))) throw Error('Public address required')
+    await verifyRoutes({ origin, player, id, pairs })
+  } catch (error) {
+    throw Object.assign(Error('Direct checks failed'), { operatorMessage: operatorMessage(error) })
+  }
+  if (operation === 'verify') return console.log('Host-side HTTPS / CORS / WSS / HMAC passed')
   const code = pairs.issue()
   // The caller explicitly opts in only for an interactive owner terminal.
-  if (device === 'qr') {
+  console.log(code)
+  if (device === 'qr' || device === 'compact') {
     console.error('HTTPS / CORS / WSS / HMAC passed from Host. Verify a remote device next.')
     console.error('Private connection code · one use · 10 minutes')
-    console.error(terminalInvitation(code))
+    console.error(terminalInvitation(code, device === 'compact'))
   }
-  console.log(code)
 }
 
 export async function verifyRoutes({ origin, player, id, pairs }) {
