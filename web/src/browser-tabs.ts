@@ -64,7 +64,7 @@ const validHost = (value: unknown): value is string =>
   typeof value === 'string' && (value === 'auto' || /^[a-f0-9]{64}$/.test(value));
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 
-type Host = { id: string; name: string; reason?: string; device?: string; cores?: number; sessions?: number; ping?: number;
+type Host = { peer?: boolean; persistent?: boolean; id: string; name: string; reason?: string; device?: string; cores?: number; sessions?: number; ping?: number;
   version?: string; swapMiB?: number; freeMiB?: number; totalMiB?: number; status?: string; gpu?: string; unbounded?: boolean; capacity?: number | null; cpuPercent?: number };
 interface CloudTab { id: string; target: string; launcherId: string; url: string }
 type Address = 'back' | 'forward' | 'reload' | 'keyboard';
@@ -159,7 +159,8 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
   const directIssue = (error: { status?: number; reason?: string }) => {
     const issues: Record<string, CopyKey> = {
       denied: 'directDenied', wss: 'directWss', invalid: 'directInvalid', expired: 'directExpired',
-      rate: 'directRate', storage: 'cloudStorageError', qr: 'directQRFailed'
+      rate: 'directRate', storage: 'directSaveError', qr: 'directQRFailed',
+      native: 'directNative', peer: 'peerUnavailable'
     };
     if (error.reason && !issues[error.reason]) return explanation(error);
     return hooks.text(error.status === 403 ? 'directDenied' : error.status === 429 ? 'directRate'
@@ -247,7 +248,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
         }) as Host;
         if (profile !== hooks.profile()) return;
         lastTest = host.id;
-        report.host(host.id, host.version);
+        report.host(host.id, host.version, host.peer);
         paired = [...paired.filter(h => h.id !== host.id), host];
         display(paired.filter(h => h.status === 'Online'));
         if (op !== 'inspect') {
@@ -262,7 +263,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
       } catch (error) {
         if (profile !== hooks.profile()) return;
         const failure = error as { status?: number; reason?: string };
-        if (['invalid','qr','worker'].includes(failure.reason ?? '')) report.update({ stage: 'code', state: 'FAIL', reason: failure.reason });
+        if (['invalid','qr','worker','native'].includes(failure.reason ?? '')) report.update({ stage: 'code', state: 'FAIL', reason: failure.reason });
         status.textContent = directIssue(failure);
         if (get('#report-body').hidden) toggle.click();
         panel.scrollTop = 0;
@@ -364,7 +365,8 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
       label.textContent = [h.name.slice(0, 60), ready].join(' · ');
       if (h.device) {
         const details = document.createElement('small');
-        details.textContent = [h.device, online && h.sessions + '/' + (h.unbounded ? '∞' : h.capacity)].filter(Boolean).join(' · ');
+        details.textContent = [h.peer && 'WUT2', h.device, online && h.sessions + '/' + (h.unbounded ? '∞' : h.capacity),
+          h.persistent === false && hooks.text('peerTemporary')].filter(Boolean).join(' · ');
         label.append(details);
       }
       const edit = document.createElement('button');

@@ -122,11 +122,12 @@ function createVault(directory, storage, platform = process.platform) {
   }
 }
 // Capabilities live only in the main process. Locked Linux keyrings use memory only.
-function peers(directory, storage) {
+function peers(directory, storage, transport) {
   const file = path.join(directory, 'peer-hosts.enc')
   const unlocked = () => storage.isEncryptionAvailable() && (process.platform !== 'linux' ||
     ['gnome_libsecret','kwallet','kwallet5','kwallet6'].includes(storage.getSelectedStorageBackend()))
   const rows = new Map()
+  const pending = new Map()
   let writable = false
   try {
     if (unlocked()) {
@@ -134,53 +135,97 @@ function peers(directory, storage) {
         const data = unseal(storage, fs.readFileSync(file))
         if (data.protocol !== 'wut-peer-v2') throw Error('Wrong vault')
         for (const row of data.hosts) rows.set(row.id, row)
+        for (const row of data.pending ?? []) pending.set(row.id, row)
       }
       writable = true
     }
-  } catch { rows.clear() }
+  } catch { rows.clear(); pending.clear() }
   function save() {
     if (!writable || !unlocked()) return
-    const data = seal(storage, {protocol:'wut-peer-v2', hosts:[...rows.values()]})
+    const data = seal(storage, {protocol:'wut-peer-v2', hosts:[...rows.values()], pending:[...pending.values()]})
     fs.writeFileSync(file + '.tmp', data, {mode:0o600, flush:true})
     fs.renameSync(file + '.tmp', file)
   }
   const relay = require('./network.json').relay
   return async (op, value) => {
-    const { call, parseCode } = await import('./host/peer.mjs')
-    const info = async row => {
+    const { call, parseCode, peerGrant } = await import('./host/peer.mjs')
+    const send = transport ?? call
+    const view = row => ({ id:row.id, name:row.alias, direct:true, device:row.device, peer:true,
+      persistent:writable && unlocked(), status:'Unreachable' })
+    const inspect = async row => {
       const start = Date.now()
-      const view = { id: row.id, name: row.alias, direct:true, device: row.device }
-      if (op !== 'saved') try {
-        const h = await call(row, {op:'info'}, relay)
-        if (h.id === row.id && h.status === 'Online') return {...view, status:'Online', unbounded:true,
-          sessions:h.sessions, rtc:false, ping:Date.now()-start}
-      } catch { /* Only a verified response is online. */ }
-      return {...view, status:'Unreachable'}
+      const h = await send(row, {op:'info'}, relay)
+      if (h.id !== row.id || h.status !== 'Online' || !Number.isSafeInteger(h.sessions) || h.sessions < 0) {
+        throw Error('Invalid host')
+      }
+      if (pending.get(row.id) === row) {
+        row.alias ||= rows.get(row.id)?.alias || h.name?.slice(0,48) || 'Wut'
+        pending.delete(row.id)
+        rows.set(row.id, row)
+        save()
+      }
+      if (rows.get(row.id) !== row) throw Error('Host changed')
+      return {...view(row), status:'Online', sessions:h.sessions, unbounded:true, rtc:false, ping:Date.now()-start}
     }
+    const info = async id => {
+      const active = rows.get(id), candidate = pending.get(id)
+      if (op !== 'saved') {
+        for (const row of [candidate, active]) {
+          if (!row) continue
+          try { return await inspect(row) } catch { /* Fall back to the previous verified grant. */ }
+        }
+      }
+      const row = rows.get(id) || pending.get(id)
+      return row ? {...view(row), name:row.alias || 'Wut'} : null
+    }
+    const ids = [...new Set([...rows.keys(), ...pending.keys()])]
     if (op === 'pair') {
       const ticket = parseCode(value)
-      const result = await call(ticket, {op:'pair', name:'Wut Desktop'}, relay)
-      if (result.id !== ticket.id || !/^[a-f0-9]{64}$/.test(result.grant) || typeof result.name !== 'string') throw Error('Bad grant')
-      const row = { ...ticket, token:result.grant, alias:result.name.slice(0,48),
-        device:require('node:crypto').createHash('sha256').update(result.grant).digest('hex').slice(0,10) }
+      const seed = randomBytes(32).toString('hex')
+      const token = peerGrant(ticket.id, ticket.token, seed)
+      const device = token => require('node:crypto').createHash('sha256').update(token).digest('hex').slice(0,10)
+      const row = { ...ticket, token, alias:rows.get(ticket.id)?.alias, device:device(token) }
       delete row.expires
+      delete row.seededGrant
+      // Keep the previous grant until this device has proved its new one.
+      // A sealed pending row survives a lost pair reply and process restart.
+      pending.set(row.id, row)
+      save()
+      let result
+      try {
+        result = await send(ticket, {op:'pair', name:'Wut Desktop', ...(ticket.seededGrant ? {seed} : {})}, relay)
+      } catch (error) {
+        if (!ticket.seededGrant) {
+          if (pending.get(row.id) === row) { pending.delete(row.id); save() }
+          throw error
+        }
+        try { return await inspect(row) } catch { return {...view(row), name:row.alias || 'Wut'} }
+      }
+      if (result.id !== ticket.id || !/^[a-f0-9]{64}$/.test(result.grant) || typeof result.name !== 'string' ||
+          (ticket.seededGrant && token !== result.grant)) throw Error('Bad grant')
+      if (pending.get(row.id) !== row && rows.get(row.id) !== row) throw Error('Host changed')
+      row.token = result.grant
+      row.device = device(row.token)
+      row.alias ||= result.name.slice(0,48)
+      pending.delete(row.id)
       rows.set(row.id, row)
       save()
-      return info(row)
+      return info(row.id)
     }
-    if (op === 'list' || op === 'saved') return Promise.all([...rows.values()].map(info))
-    if (op === 'select' && value === 'auto') return (await Promise.all([...rows.values()].map(info))).find(h => h.status === 'Online')
-    const row = rows.get(typeof value === 'string' ? value : op === 'session' ? value?.host : value?.id)
-    if (!row) return null
-    if (op === 'select') return info(row)
-    if (op === 'forget') { rows.delete(row.id); save(); return true }
+    if (op === 'list' || op === 'saved') return (await Promise.all(ids.map(info))).filter(Boolean)
+    if (op === 'select' && value === 'auto') return (await Promise.all(ids.map(info))).find(h => h?.status === 'Online')
+    const id = typeof value === 'string' ? value : op === 'session' ? value?.host : value?.id
+    const row = rows.get(id)
+    if (!row && !pending.has(id)) return null
+    if (op === 'select' || op === 'inspect' || op === 'metrics') return info(id)
+    if (op === 'forget') { pending.delete(id); rows.delete(id); save(); return true }
     if (op === 'rename' && typeof value.alias === 'string' && value.alias.trim() && value.alias.length <= 48) {
-      row.alias = value.alias.trim()
+      for (const item of [row, pending.get(id)]) if (item) item.alias = value.alias.trim()
       save()
       return true
     }
-    if (op === 'session' && ['open','frame','quality','back','forward','reload','control','navigate','close'].includes(value?.op)) {
-      try { return {value:await call(row, value, relay)} }
+    if (row && op === 'session' && ['open','frame','quality','back','forward','reload','control','navigate','close'].includes(value?.op)) {
+      try { return {value:await send(row, value, relay)} }
       catch (e) { return {status:({gone:410,denied:403,busy:429})[e.message] || 503} }
     }
     throw Error('Unsupported operation')

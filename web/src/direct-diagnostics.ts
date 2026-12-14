@@ -9,6 +9,8 @@ const labels = {
 };
 const reasons: Record<string, [string, string]> = {
   expired: ['Invitation time outside the 10-minute window. Check the device clock.', 'เวลาอยู่นอกช่วง 10 นาทีของรหัส ตรวจนาฬิกาอุปกรณ์'],
+  native: ['WUT2 needs the Android or Desktop app.', 'เปิดรหัส WUT2 ในแอป Android หรือ Desktop'],
+  peer: ['Check the WUT2 host and network route.', 'ตรวจเครื่อง WUT2 และเส้นทางเครือข่าย'],
   invalid: ['Invalid WUT1 code or endpoint.', 'รหัส WUT1 หรือที่อยู่ไม่ถูกต้อง'],
   proof: ['Host identity proof did not match.', 'หลักฐานยืนยันเครื่องไม่ตรงกัน'],
   worker: ['Direct worker could not load. Check for an app update.', 'โหลด Direct Worker ไม่ได้ ตรวจอัปเดตเว็บ'],
@@ -41,11 +43,13 @@ export function connectionReport() {
   const copy = panel.querySelector<HTMLButtonElement>('#copy-report')!;
   const records = new Map<string, Step>();
   let hostVersion = '—';
+  let peer = false;
   let target = '';
   let currentTab = '';
   function render() {
-    version.textContent = 'Web ' + APP_VERSION + ' · Host ' + hostVersion;
-    list.replaceChildren(...Object.entries(labels).map(([key, name]) => {
+    version.textContent = (peer ? 'Desktop · WUT2' : 'Web ' + APP_VERSION + ' · Host ' + hostVersion);
+    list.replaceChildren(...Object.entries(labels).filter(([key]) =>
+      !peer || ['pair','discovery','open','frame','control'].includes(key)).map(([key, name]) => {
       const item = document.createElement('li');
       const step = records.get(key);
       const state = step?.state ?? 'PENDING';
@@ -68,6 +72,7 @@ export function connectionReport() {
     if (!Object.hasOwn(labels, step?.stage) || !['PASS','FAIL'].includes(step.state)) return;
     // Only these scalar fields are shown or copied. Never serialize a worker
     // response, a URL, an exception message or content from the remote page.
+    if (step.reason === 'peer') peer = true;
     records.set(step.stage, { stage: step.stage, state: step.state,
       ms: Number.isFinite(step.ms) ? step.ms : undefined,
       status: Number.isInteger(step.status) && step.status! >= 100 && step.status! < 600 ? step.status : undefined,
@@ -87,13 +92,14 @@ export function connectionReport() {
   return {
     update, render,
     begin(id = '') {
-      target = id; currentTab = ''; records.clear(); hostVersion = '—';
+      target = id; peer = false; currentTab = ''; records.clear(); hostVersion = '—';
       panel.hidden = false;
       panel.querySelector('output')!.textContent = '';
       panel.querySelector('textarea')!.hidden = true;
       render();
     },
-    host(id: string, value?: string) {
+    host(id: string, value?: string, nativePeer = false) {
+      peer = nativePeer;
       target = id;
       if (value && /^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(value)) hostVersion = value;
       render();

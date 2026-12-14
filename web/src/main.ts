@@ -141,7 +141,7 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
             <video id="camera-view" muted playsinline hidden></video>
             <label for="direct-code">${text('directAdd')}</label>
             <div class="cloud-controls">
-              <input id="direct-code" type="password" autocomplete="off" autocapitalize="off" maxlength="1205" spellcheck="false" placeholder="WUT1.…" dir="ltr">
+              <input id="direct-code" type="password" autocomplete="off" autocapitalize="off" maxlength="1205" spellcheck="false" placeholder="${desktop ? 'WUT1.… / WUT2.…' : 'WUT1.…'}" dir="ltr">
               <input type="file" hidden id="direct-image" accept="image/png,image/jpeg,image/webp">
               <button type="button" class="primary" id="direct-connect">${text('directConnect')}</button>
             </div>
