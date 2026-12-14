@@ -1,0 +1,11 @@
+✔ transient peer startup failure preserves authorized encrypted sessions and profiles through retry (673.605436ms)
+✔ peer startup failure forgets guests when owner consent is withdrawn (483.354578ms)
+✔ peer startup failure forgets old guests without overwriting a newer consent revision (555.737549ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1841.918296

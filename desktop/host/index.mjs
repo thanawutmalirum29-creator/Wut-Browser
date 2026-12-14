@@ -206,7 +206,11 @@ export async function startHost({ directory, report, signal, networkFile, onPage
   if (owner && !origins.length && !direct) {
     const { servePeers } = await import('./peer.mjs')
     try { disconnect.push(await servePeers({ pool, metrics, owner, relay: network.relay, report })) }
-    catch (error) { await pool.stop(); throw error }
+    catch (error) {
+      // A transient listener failure is a runtime restart, not owner revocation.
+      await pool.stop({ forget: owner.store.intent() !== owner.revision })
+      throw error
+    }
   }
   if (direct) {
     const { directServer, pairing } = await import('../public/direct.mjs')

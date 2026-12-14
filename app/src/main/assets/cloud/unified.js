@@ -193,6 +193,7 @@
   })
   const info = () => ({ url, title, host: host?.name || 'Cloud', status: state })
   const emit = data => {
+    inputNotice()
     if (https(data?.url)) url = https(data.url)
     if (typeof data?.title === 'string') title = data.title.replace(/[\p{C}]/gu, '').slice(0, 160)
     const detail = info()
@@ -266,16 +267,44 @@
     } catch { /* An engine may not expose transport statistics. */ }
   }
   function status(value, reason = '') {
+    if (state === 'Online' && value !== 'Online') {
+      // A frame can reconnect before an earlier control ACK comes back.
+      // Retire the whole old queue, including its open batch and local holds.
+      inputEpoch++
+      focusEpoch++
+      if (remotePointer && !touchScroll) inputPaused = true
+      waiting = undefined
+      pressed.clear()
+      const pointer = held?.id
+      held = undefined
+      if (pointer != null && stage.hasPointerCapture(pointer)) stage.releasePointerCapture(pointer)
+      window.WutKeyboard?.hide()
+    }
     state = value
+    if (value === 'Online') {
+      if (remotePointer && !touchScroll) inputPaused = true
+      releaseInterruptedHolds()
+    }
     $('section').hidden = state === 'Online'
     $('#status').textContent = label(value)
     $('#reason').textContent = reason
     $('#retry').hidden = !['Offline', 'Unreachable'].includes(value)
     $('#alternative').hidden = !alternate || state !== 'Unreachable'
+    inputNotice()
     emit()
+  }
+  function inputNotice() {
+    if (state !== 'Online') return
+    $('section').hidden = !inputPaused
+    if (!inputPaused) return
+    $('#status').textContent = tr('Input paused', 'พักการควบคุม')
+    $('#reason').textContent = tr('Input paused after interruption. Stop this tab and reopen it to resume controls.',
+      'พักการควบคุมหลังการเชื่อมต่อขาด หากต้องการควบคุมต่อ ให้หยุดแท็บนี้แล้วเปิดใหม่')
+    $('#retry').hidden = $('#alternative').hidden = true
   }
   let direct
   async function request(path, body, safeRetry = true, observation) {
+    const started = inputEpoch
     if (direct) {
       if (!body) {
         const fresh = await window.WutDirect('metrics', direct.id)
@@ -286,7 +315,7 @@
       const send = () => window.WutDirect('session', body)
       try { result = await send() }
       catch (error) {
-        if (body.op !== 'control' || !safeRetry || error.error === 'recovering' ||
+        if (body.op !== 'control' || started !== inputEpoch || !safeRetry || error.error === 'recovering' ||
             error.status < 500 || closed || !navigator.onLine) throw error
         result = await send() // Same sequence, grant and tab only.
       }
@@ -324,7 +353,8 @@
         return result
       } catch (e) {
         error = e
-        if (!safeRetry || closed || (e.status < 500 && e.status !== 404)) break
+        if (!safeRetry || closed || (body?.op === 'control' && started !== inputEpoch) ||
+            (e.status < 500 && e.status !== 404)) break
       }
     }
     throw error || new Error('No gateway')
@@ -389,6 +419,8 @@
       // Periodic metadata keeps the session alive even at 0 FPS and during
       // very long byte-debt intervals. Input never queues behind this permit.
       permit = await smart.permit(hidden,!video.hidden,at,lastSnapshot,period,wait,ownsIntent)
+      // Reconcile lost controls even when images are frozen or throttled.
+      if (permit.sleep && state !== 'Online') permit = {metadata:true,wait:1}
       if (permit.sleep) return schedule(nextPoll ? 0 : permit.sleep)
       if (version !== epoch || !ownsIntent() || buffered && !hidden && state === 'Online') return schedule(0)
       metadataOnly = !!permit.metadata
@@ -440,12 +472,13 @@
         network.sample({ now, elapsed: now - at, bytes: result.data?.length ?? 0, host })
       }
       if (!metadataOnly && image.width && state === 'Recovering') diagnostic('frame', at)
-      if (Number.isSafeInteger(result.seq)) seq = Math.max(seq, result.seq)
+      acknowledge(result.seq)
       if (connectedAt != null && state !== 'Online') network.reconnects++
       connectedAt ??= at
       failures = 0
       if (!navigator.onLine) return status('Offline', tr('Waiting for network…', 'กำลังรอเครือข่าย…'))
       if (state !== 'Online') status('Online')
+      else if (inputPaused && !pointerCleanup && (touchScroll || remoteKeys.size || pendingCleanup)) releaseInterruptedHolds()
       emit(result)
       void sampleVideo(streaming)
       const delay = metadataOnly ? permit.wait : smart.forced() ? 0 :
@@ -466,7 +499,7 @@
           const result = await rpc('open', { view, url, height:session.height, fps:1 }, false)
           if (closed || version !== epoch) return schedule(0)
           capability(result, view)
-          if (Number.isSafeInteger(result.seq)) seq = Math.max(seq, result.seq)
+          acknowledge(result.seq)
           known = undefined
           lastSnapshot = -Infinity
           emit(result)
@@ -574,13 +607,14 @@
     } catch (e) { await unavailable(e) }
     finally { joining = false }
   }
+  let inputEpoch = 0
   function ordered(fn) {
-    const next = queue.then(async () => {
-      if (closed || !connected || state !== 'Online') return false
-      return fn()
-    })
+    if (closed || !connected || state !== 'Online') return Promise.resolve(false)
+    const generation = inputEpoch
+    const current = () => !closed && connected && state === 'Online' && generation === inputEpoch
+    const next = queue.then(() => current() && fn(current))
     queue = next.catch(() => {
-      if (!closed) {
+      if (current()) {
         // Reconcile the host's last acknowledged sequence before new input.
         status('Recovering', tr('Checking input status…', 'กำลังตรวจสอบคำสั่ง…'))
         invalidate()
@@ -589,10 +623,70 @@
     })
     return queue
   }
+  // Retain possible issued holds even if a frame predates control intake.
+  // A frame reports sequence reservation, not successful native execution.
+  const remoteKeys = new Set()
+  let remotePointer = false, pendingCleanup, inputPaused = false, pointerCleanup = false
+  function acknowledge(value) {
+    if (Number.isSafeInteger(value)) seq = Math.max(seq,value)
+  }
+  function trackHolds(commands,results) {
+    for (const [i,c] of commands.entries()) {
+      if (c.op !== 'game') continue
+      const confirmed = results?.[i]?.ok === true
+      if (c.type === 'key') {
+        if (c.down) remoteKeys.add(c.key)
+        else if (confirmed) remoteKeys.delete(c.key)
+      }
+      if (confirmed && c.type === 'release') { remoteKeys.clear(); remotePointer = false }
+      if (['down','touchStart'].includes(c.type)) remotePointer = true
+      if (confirmed && ['up','touchEnd','touchCancel'].includes(c.type)) remotePointer = false
+    }
+    // A later capability or sequence number cannot prove a release. Only
+    // an acknowledged native cancellation/release can reopen paused input.
+    if (inputPaused && !remotePointer) { inputPaused = false; inputNotice() }
+  }
+  let cleanupFailures = 0
+  function releaseInterruptedHolds() {
+    if (!pendingCleanup && !remotePointer && !remoteKeys.size) return
+    if (inputPaused && pointerCleanup) return
+    const paused = inputPaused
+    if (paused) pointerCleanup = true
+    // Serialize cleanup after any late ACK but before new user input. Legacy
+    // Hosts have no cancel operation. Never manufacture a mouse click there.
+    void ordered(async current => {
+      const cancel = touchScroll && (remotePointer || remoteKeys.size)
+      const commands = cancel ? [{op:'game',type:'release'}]
+        : Array.from(remoteKeys,key => ({op:'game',type:'key',key,down:false}))
+      if (!pendingCleanup && !commands.length) return
+      // A reachable image endpoint can coexist with a sustained control
+      // outage. Back off cleanup independently, without suppressing frames.
+      if (cleanupFailures) {
+        await new Promise(resolve => setTimeout(resolve,250 * 2 ** Math.min(4,cleanupFailures-1)))
+        if (!current()) return
+      }
+      // Only release commands survive an unknown cleanup outcome. Reuse
+      // their exact sequence/body so a legacy accepted key-up is not repeated.
+      const body = pendingCleanup ??= {seq:seq+1,commands}
+      cleanupFailures++
+      const response = await rpc('control',body).catch(error => {
+        // A conflicting reservation/busy predecessor rejected this batch.
+        // Reconcile fresh metadata before choosing another cleanup sequence.
+        if (error.status === 409) pendingCleanup = undefined
+        throw error
+      })
+      if (response.seq !== body.seq || response.results?.length !== body.commands.length) throw new Error('Missing ACK')
+      acknowledge(body.seq)
+      trackHolds(body.commands,response.results)
+      pendingCleanup = undefined
+      if (response.results.some(result => result?.ok !== true)) throw new Error('Hold cleanup rejected')
+      cleanupFailures = 0
+    }).finally(() => { if (paused) pointerCleanup = false })
+  }
   let waiting, buffered = 0
   let focusEpoch = 0
   function control(command, ack) {
-    if (closed || !connected || state !== 'Online' || buffered >= 128) return Promise.resolve(false)
+    if (closed || !connected || state !== 'Online' || inputPaused || buffered >= 128) return Promise.resolve(false)
     if (command.op === 'game' && ['down', 'tap', 'touchStart'].includes(command.type)) focusEpoch++
     if (!['keep','release','touchCancel'].includes(command.type)) {
       if (command.op!=='copy') cancelIntent()
@@ -611,16 +705,19 @@
     if (bytes > 97000) return Promise.resolve(false)
     if (!waiting || waiting.commands.length === 64 || waiting.bytes + bytes > 97000) {
       const batch = waiting = { commands: [], bytes: 0 }
-      batch.done = ordered(async () => {
+      batch.done = ordered(async current => {
         if (waiting === batch) waiting = undefined
         const next = seq + 1
+        trackHolds(batch.commands)
         const before = performance.now()
         const response = await rpc('control', { seq: next, commands: batch.commands }).catch(error => {
           diagnostic('control', before, error)
           throw error
         })
         if (response.seq !== next || response.results?.length !== batch.commands.length) throw new Error('Missing ACK')
-        seq = Math.max(seq, next)
+        acknowledge(next)
+        trackHolds(batch.commands,response.results)
+        if (!current()) return false
         // A lease renewal advances the sequence only. It is not a new
         // gesture and must not discard an in-flight image or its demand.
         if (batch.commands.every(command => command.type === 'keep')) return response.results
@@ -648,23 +745,26 @@
         if (!answer.focus) window.WutKeyboard.hide()
         else if (command.op === 'game' || window.WutKeyboard.target?.kind !== answer.focus) keyboard(answer.focus, answer.caret)
       }
-      ack?.(answer?.caret)
+      if (answer && focusAtSend === focusEpoch) ack?.(answer.caret)
       return command.op === 'copy' ? answer?.text : answer?.ok === true
     })
   }
   const keyboard = (kind = 'text', caret) => {
+    if (inputPaused) return
     if (docked && !$('#details').hidden) void toggleDetails(false)
     if (!closed && visible()) window.WutKeyboard.open({ kind, caret, send: control, live: () => !closed && visible() })
   }
   const action = (op, args) => {
+    if (inputPaused) return Promise.resolve(false)
     cancelIntent()
     waiting = undefined
     // Snapshot demand waits for all already queued navigation actions, just
     // as it waits for input ACKs and quality changes. Do not capture a page
     // which an outstanding action is still replacing.
     pendingActions++
-    return ordered(async () => {
+    return ordered(async current => {
       const result = await rpc(op, args, false)
+      if (!current()) return false
       emit(result)
       invalidate(false,true)
       return true
@@ -918,7 +1018,7 @@
       void toggleDetails(false)
       return
     }
-    if (held || fitting || e.button !== 0 || !e.isPrimary || state !== 'Online') return
+    if (held || fitting || inputPaused || e.button !== 0 || !e.isPrimary || state !== 'Online') return
     const media = video.hidden ? image : video
     const last = position(e, media, true)
     if (!last) return
@@ -973,7 +1073,7 @@
     if (e.target !== stage || e.ctrlKey || e.metaKey || e.altKey) return
     if (/^(Arrow(Left|Right|Up|Down)|Key[A-Z]|Digit[0-9]|Space|Enter|Escape|ShiftLeft|Backspace)$/.test(e.code)) {
       e.preventDefault()
-      if (e.repeat || pressed.has(e.code) || !visible() || state !== 'Online') return
+      if (e.repeat || pressed.has(e.code) || !visible() || inputPaused || state !== 'Online') return
       pressed.add(e.code)
       void control({ op:'game', type:'key', key:e.code, down:true })
     } else if (e.key.length === 1) void control({ op: 'insert', text: e.key })

@@ -1,6 +1,6 @@
 # Wut Browser — สถานะล่าสุด
 
-อัปเดต: 2026-12-15 05:53 Asia/Bangkok
+อัปเดต: 2026-12-15 06:20 Asia/Bangkok
 
 **ความคืบหน้า 48% (10/21 ขั้นตามเกณฑ์เดิม) · Root + 3 Agents จริง · ยังไม่ Merge/Release รุ่นใหม่**
 
@@ -10,7 +10,8 @@
 | --- | --- |
 | รุ่นที่เผยแพร่ | [Stable v0.2.0](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.2.0), Android code 11; Production Web 0.3.5 |
 | รุ่นกำลังพัฒนา | Android/Desktop/Cloud 0.2.1, Android code 12; Web 0.3.6 |
-| PR หลัก | [#31](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/31), `feature/smart-streaming-host`, `48af8cd` |
+| PR หลัก | [#31](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/31), `feature/smart-streaming-host`; ส่งซอร์สรวมที่ตรวจแล้ว ให้ตรวจ head/CI ล่าสุดจาก PR |
+| ผลรอบก่อน | `48af8cd` ไม่ผ่าน; ผลและหลักฐานเดิมยังเก็บครบ |
 | Main | `f38df59`; คงเดิมระหว่างซ่อมและตรวจรับ |
 | PR #29 / #30 | งานอยู่ในสาย #31 แล้ว ไม่รวมซ้ำ |
 
@@ -23,13 +24,21 @@
 - รับแพตช์ timer จากงานเดิม: regression บนซอร์สเดิมล้ม และชุดเฉพาะจุดหลังแก้ผ่าน 11/11; native/browser และ CI ใหม่ยังรอ ไม่สรุปว่าเป็นสาเหตุของ smoke 8 เดิมที่ไม่มี actual trace
 - แก้คิว SessionStore ไม่ให้ rejected save แทนที่การบันทึก retirement ที่รับไว้แล้ว พร้อม regression สองเส้นทางและผู้ตรวจอิสระสองคน JVM 119/119 และคอมไพล์ instrumentation ผ่าน; การรันอุปกรณ์ยังรอ
 - ตัวตรวจ release/CI ที่มีอยู่ผ่าน 70/70 ในเครื่อง แยกจากผล Android, browser, endurance และ signed install-over
-- 8-stream 30/60 นาทีของ candidate เดิมยังรอผลสุดท้าย ณ checkpoint; ไม่ใช้เวลาที่ผ่านไปแทนรายงานจริง
+- 8-stream 30 นาทีของ candidate เดิมผ่านตรวจรายงานต้นฉบับแล้ว ส่วน 60 นาทียังทำงาน ณ 06:18 เวลาไทย; ไม่ใช้ผลเก่าแทนซอร์สอินพุตที่เปลี่ยน
+
+## ซอร์สรวมที่พร้อมตรวจรับรอบใหม่
+
+รวมแพตช์ SessionStore, receiver หลังเน็ตหลุด/ACK หาย, ตัวจับเวลา input lease, Desktop Host เมื่อพอร์ตชน และตัวอ่าน native UI Android ที่ใช้แคชเก่าแล้ว ผ่านผู้ตรวจอิสระทุกส่วน คงเกณฑ์เดิมและรุ่น Stable ไว้
+
+ผลในเครื่องของส่วนที่เกี่ยวข้อง: JVM 119/119, อินพุตรวม 22/22, Desktop startup 3/3 และ inventory validator เดิมผ่าน, Web typecheck/build ผ่าน shell `2ec516dafac1c93b106680a6` เครื่องจำลองและเบราว์เซอร์จริงของซอร์สรวมต้องผ่าน CI ใหม่ก่อนเผยแพร่
+
+Diagnostic ที่เปิด fixture ถูกต้อง `49415911793` ยืนยันแคชตัวอ่าน UI เก่าโดยรักษาข้อผิดพลาดเดิม ไม่ใช่ผลรับรองรุ่นใหม่ ส่วน 30 นาทีของ candidate เก่า 48af8cd ผ่านตรวจต้นฉบับแล้ว แต่ไม่ใช้แทนซอร์สอินพุตที่เปลี่ยน
 
 ## งานที่เหลือ
 
-1. ซ่อมและตรวจ stale queued input หลัง offline/online, delayed/negative ACK และการกดค้างที่ยังใช้งานจริง
-2. หาสาเหตุ Android controls จาก native UI/emulator โดยคง assertions และเวลาเดิม ตรวจ compile, storage regression และการอัปเกรด
-3. รวมแพตช์ที่ตรวจแล้ว ทดสอบ source ใหม่ตามเกณฑ์ทั้งหมด ก่อน normal merge/exact-main/signing/install-over และเผยแพร่ Preview
+1. ทดสอบแพตช์รวมบน CI ใหม่: Android canonical/API 35/shards/upgrades, Web, Runtime, Desktop และ Cloud
+2. ตรวจผล browser/native, storage regression ใหม่และ 8-stream 30/60 นาทีจากต้นฉบับที่ตรงซอร์ส โดยคง assertions และเวลาเดิม
+3. เมื่อผ่านครบจึง normal merge/exact-main/signing/install-over และเผยแพร่ Preview; เก็บ checkpoint สถานะแยกจาก candidate ระหว่างรัน
 4. ทดสอบอุปกรณ์จริง, iPad/PWA, เครือข่ายภายนอกและ 120 นาทีตามเกณฑ์ Stable; ไม่สร้างบริการเสียเงิน
 
 รายละเอียด source, branch, agent ownership และขั้นรับช่วงอ่าน [AI_HANDOFF.md](AI_HANDOFF.md) ซึ่งเป็นสรุปล่าสุด ประวัติเดิมทั้งหมดอยู่ [PROJECT_STATUS_ARCHIVE_20261215.md](PROJECT_STATUS_ARCHIVE_20261215.md) และ [AI_HANDOFF_ARCHIVE_20261215.md](AI_HANDOFF_ARCHIVE_20261215.md) คง [Roadmap](ROADMAP.md), [แผนหลัก](docs/MASTER_PLAN.md) และ [เกณฑ์เผยแพร่](docs/RELEASE_PIPELINE.md) เดิม

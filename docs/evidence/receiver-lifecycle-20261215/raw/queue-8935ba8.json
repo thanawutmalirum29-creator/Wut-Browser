@@ -1,0 +1,105 @@
+{
+  "scope": "actual queue/status functions and frame transition guard; DOM effects stubbed; no browser/native proof",
+  "source": "app/src/main/assets/cloud/unified.js",
+  "sha256": "5d19885ac7f7990b4c3c204464fe667dd7743658b54b4e584e48c5a7370dca3a",
+  "reports": [
+    {
+      "scenario": "late-ack-after-reconnect",
+      "modern": true,
+      "pass": true,
+      "requests": [
+        {
+          "op": "control",
+          "seq": 1,
+          "commands": [
+            {
+              "op": "game",
+              "type": "key",
+              "key": "ArrowRight",
+              "down": true
+            }
+          ]
+        },
+        {
+          "op": "control",
+          "seq": 2,
+          "commands": [
+            {
+              "op": "game",
+              "type": "release"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "uninterrupted-frame",
+      "modern": true,
+      "pass": true,
+      "requests": [
+        {
+          "op": "control",
+          "seq": 1,
+          "commands": [
+            {
+              "op": "game",
+              "type": "key",
+              "key": "ArrowRight",
+              "down": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "late-ack-after-reconnect",
+      "modern": false,
+      "pass": true,
+      "requests": [
+        {
+          "op": "control",
+          "seq": 1,
+          "commands": [
+            {
+              "op": "game",
+              "type": "key",
+              "key": "ArrowRight",
+              "down": true
+            }
+          ]
+        },
+        {
+          "op": "control",
+          "seq": 2,
+          "commands": [
+            {
+              "op": "game",
+              "type": "key",
+              "key": "ArrowRight",
+              "down": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "uninterrupted-frame",
+      "modern": false,
+      "pass": true,
+      "requests": [
+        {
+          "op": "control",
+          "seq": 1,
+          "commands": [
+            {
+              "op": "game",
+              "type": "key",
+              "key": "ArrowRight",
+              "down": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

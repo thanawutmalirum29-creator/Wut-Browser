@@ -52,6 +52,10 @@ class GamingControlsDeviceTest {
     private lateinit var current: JSONObject
     private lateinit var caseKey: String
     private val observerRetries = JSONArray()
+    private val observerCache = JSONObject().put("api", "UiAutomation.clearCache")
+        .put("minimumSdk", 34).put("enabled", Build.VERSION.SDK_INT >= 34)
+        .put("scope", "before_each_native_observation")
+        .put("attempts", 0).put("cleared", 0).put("notCleared", 0)
     private val actions = JSONArray()
     private val captures = JSONObject()
     private val systemFullscreenNotices = JSONArray()
@@ -295,6 +299,7 @@ class GamingControlsDeviceTest {
         current = JSONObject().put("status", "running").put("fixtureUrl", TEST_URL)
             .put("externalBrowserLaunched", false).put("sdk", Build.VERSION.SDK_INT).put("device", Build.MODEL)
             .put("captures", captures).put("actions", actions).put("observerRetries", observerRetries)
+            .put("observerCache", observerCache)
             .put("systemFullscreenNotices", systemFullscreenNotices)
             .put("observerRetryPolicy", JSONObject().put("maxStaleObservations", 5).put("retryWindowMs", 5_000)
                 .put("retryWindowStartsAt", "first_stale_observation").put("retryWindowAppliesTo", "starting_new_attempts")
@@ -385,6 +390,16 @@ class GamingControlsDeviceTest {
         while (true) {
             firstStaleAt?.let { assertTrue("Stale observation window expired: $description", SystemClock.elapsedRealtime() - it < 5_000) }
             try {
+                // Reacquire the current native hierarchy: a cached tree can omit a
+                // rendered deferred tab without throwing StaleObjectException.
+                // This only refreshes the observer; the same predicates and
+                // physical input below still decide whether the control works.
+                if (Build.VERSION.SDK_INT >= 34) {
+                    observerCache.put("attempts", observerCache.getInt("attempts") + 1)
+                    val cleared = InstrumentationRegistry.getInstrumentation().uiAutomation.clearCache()
+                    val result = if (cleared) "cleared" else "notCleared"
+                    observerCache.put(result, observerCache.getInt(result) + 1)
+                }
                 val matches = device.findObjects(selector).mapNotNull { label ->
                     val bounds = Rect(label.visibleBounds)
                     if (bounds.isEmpty) return@mapNotNull null

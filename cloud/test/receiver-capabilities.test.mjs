@@ -62,7 +62,7 @@ async function receiver(t, capabilities, preferences = {}, rtc = false, standalo
         const body = JSON.parse(Buffer.concat(chunks).toString())
         calls.push(body)
         if (body.view) view = body.view
-        if (body.op === 'control') sequence = body.seq
+        if (body.op === 'control' && !nextHold.get('control')?.beforeIntake) sequence = body.seq
         if (body.op === 'navigate') currentUrl = body.url
         const capture = body.op === 'frame' && !body.metadataOnly && !body.probe
         // The held image retains the geometry at request time. A retry after
@@ -71,7 +71,7 @@ async function receiver(t, capabilities, preferences = {}, rtc = false, standalo
         assert.ok(variants, 'the fixture must generate the requested viewport geometry')
         const image = capture ? variants[frame++ % variants.length] : body.probe ? {hash:variants[frame % variants.length].hash} : {}
         const serialized = JSON.stringify({seq:sequence,url:currentUrl,title:'Retained owned page · '+revision,...offer,...image,
-          ...(body.op==='control' ? {results:body.commands.map(()=>({ok:true}))} : {})})
+          ...(body.op==='control' ? {results:body.commands.map(()=>({ok:!nextHold.get('control')?.denied}))} : {})})
         const receipt = {request:body,view:{...view},bytes:Buffer.byteLength(serialized),requestedAt:Date.now()}
         const hold = (body.op!=='frame' || capture) && nextHold.get(body.op)
         if (hold) { nextHold.delete(body.op); hold.received.resolve(receipt) }
@@ -80,7 +80,7 @@ async function receiver(t, capabilities, preferences = {}, rtc = false, standalo
         if (body.op==='frame' && !body.metadataOnly) frames.push(receipt)
         if (hold) await hold.gate.promise
         receipt.sentAt = Date.now()
-        return reply(200,'application/json',serialized)
+        return reply(hold?.status ?? 200,'application/json',serialized)
       }
       if (!assets.has(path)) return reply(404,'text/plain','Missing fixture resource')
       return reply(200,path.endsWith('.js')?'text/javascript':path.endsWith('.css')?'text/css':'text/html',
@@ -754,5 +754,149 @@ for (const modern of [true,false]) test('hiding a pane ends its game key hold on
     await r.operation(keyAck('ArrowLeft',false),()=>keyboard.press('ArrowLeft'))
     assert.deepEqual(gameCommands(r),[gameKey('ArrowRight',true),release,
       gameKey('ArrowLeft',true),gameKey('ArrowLeft',false)])
+    await r.identity()
+  })
+
+for (const modern of [true,false]) test('a reconnect discards queued game inputs before a late ACK on a '+(modern?'current':'legacy')+' Host',
+  {timeout:15000},async t => {
+    const r = await receiver(t,modern ? v2(720) : {})
+    const {page} = r
+    const ack = r.holdNext('control')
+    await page.locator('main').focus()
+    await r.operation(keyAck('ArrowRight',true),()=>page.keyboard.down('ArrowRight'))
+    await page.keyboard.press('ArrowLeft')
+    // Reconnect while the original control is still in flight and the
+    // second gesture remains queued. The frame confirms the first sequence.
+    await r.operation(r.full,()=>page.evaluate(()=>{
+      window.dispatchEvent(new Event('offline'))
+      window.dispatchEvent(new Event('online'))
+      document.querySelector('#stream-refresh').click()
+    }))
+    await page.waitForFunction(()=>window.wutTab.info().status==='Online')
+    assert.equal(gameCommands(r).length,1)
+    await page.keyboard.up('ArrowRight')
+    ack.release()
+    await r.operation(keyAck('ArrowUp',false),()=>page.keyboard.press('ArrowUp'))
+    assert.deepEqual(gameCommands(r),[gameKey('ArrowRight',true),
+      modern ? {op:'game',type:'release'} : gameKey('ArrowRight',false),gameKey('ArrowUp',true),gameKey('ArrowUp',false)])
+    await r.identity()
+  })
+
+test('a lost control response after reconnect never retries the original gesture',
+  {timeout:15000},async t => {
+    const r = await receiver(t,v2(720))
+    const ack = r.holdNext('control')
+    ack.status = 503
+    await r.page.locator('main').focus()
+    await r.operation(keyAck('ArrowRight',true),()=>r.page.keyboard.down('ArrowRight'))
+    await r.operation(r.full,()=>r.page.evaluate(()=>{
+      window.dispatchEvent(new Event('offline'))
+      window.dispatchEvent(new Event('online'))
+      document.querySelector('#stream-refresh').click()
+    }))
+    await r.page.waitForFunction(()=>window.wutTab.info().status==='Online')
+    ack.release()
+    await r.operation(keyAck('ArrowUp',false),()=>r.page.keyboard.press('ArrowUp'))
+    assert.deepEqual(gameCommands(r),[gameKey('ArrowRight',true),{op:'game',type:'release'},
+      gameKey('ArrowUp',true),gameKey('ArrowUp',false)])
+    await r.identity()
+  })
+
+test('a frozen receiver reconciles input via metadata and clears a drag without replaying its motion',
+  {timeout:15000},async t => {
+    const r = await receiver(t,v2(720),{stream:{delivery:'freeze'}})
+    await r.capture()
+    await r.page.locator('#signal').click()
+    await r.page.mouse.move(300,300)
+    const ack = r.holdNext('control')
+    await r.operation(body=>body.commands?.some(c=>c.type==='down'),()=>r.page.mouse.down())
+    await r.page.mouse.move(400,300)
+    await r.operation(body=>body.op==='frame' && body.metadataOnly,()=>r.page.evaluate(()=>{
+      window.dispatchEvent(new Event('offline'))
+      window.dispatchEvent(new Event('online'))
+    }))
+    await r.page.waitForFunction(()=>window.wutTab.info().status==='Online')
+    await r.page.mouse.move(500,300)
+    await r.page.mouse.up()
+    ack.release()
+    await r.operation(keyAck('ArrowUp',false),()=>r.page.keyboard.press('ArrowUp'))
+    assert.deepEqual(gameCommands(r).map(c=>c.type),['down','release','key','key'])
+    assert.equal(r.frames.length,1,'recovery and cleanup did not request an image')
+    await r.identity()
+  })
+
+for (const denied of [true,false]) test('interrupted hold cleanup survives '+(denied?'a negative ACK':'a pre-intake rejection'),
+  {timeout:15000},async t => {
+    const r = await receiver(t,v2(720))
+    await r.page.locator('main').focus()
+    await r.operation(keyAck('ArrowRight',true),()=>r.page.keyboard.down('ArrowRight'))
+    const lost = r.holdNext('control')
+    if (denied) lost.denied = true
+    else { lost.beforeIntake = true; lost.status = 409 }
+    const release = body => body.commands?.[0]?.type === 'release'
+    const cleanup = await r.operation(release,()=>r.page.evaluate(()=>{
+      window.dispatchEvent(new Event('offline'))
+      window.dispatchEvent(new Event('online'))
+    }))
+    assert.equal(cleanup.seq,2)
+    const retry = await r.operation(release,()=>lost.release())
+    assert.equal(retry.seq,denied ? 3 : 2,'use the sequence following the last host receipt')
+    await r.page.keyboard.up('ArrowRight')
+    await r.operation(keyAck('ArrowUp',false),()=>r.page.keyboard.press('ArrowUp'))
+    assert.deepEqual(gameCommands(r),[gameKey('ArrowRight',true),{op:'game',type:'release'},
+      {op:'game',type:'release'},gameKey('ArrowUp',true),gameKey('ArrowUp',false)])
+    await r.identity()
+  })
+
+for (const modern of [true,false]) test('successful frames preserve an uninterrupted key hold on a '+(modern?'current':'legacy')+' Host',
+  {timeout:15000},async t => {
+    const r = await receiver(t,modern ? v2(720) : {})
+    const {page} = r
+    const gestures = () => gameCommands(r).filter(command => command.type !== 'keep')
+    await page.locator('main').focus()
+    await r.operation(keyAck('ArrowRight',true),()=>page.keyboard.down('ArrowRight'))
+    await r.capture()
+    await r.quiet(250)
+    assert.deepEqual(gestures(),[gameKey('ArrowRight',true)],
+      'an ordinary frame receipt must not manufacture an interruption or release')
+    await r.capture()
+    await r.quiet(250)
+    assert.deepEqual(gestures(),[gameKey('ArrowRight',true)],
+      'repeated Online receipts preserve the same legitimate hold')
+    await r.operation(keyAck('ArrowRight',false),()=>page.keyboard.up('ArrowRight'))
+    assert.deepEqual(gestures(),[gameKey('ArrowRight',true),gameKey('ArrowRight',false)])
+    await r.identity()
+  })
+
+test('an interrupted legacy pointer pauses input while retaining the same visible session and snapshots',
+  {timeout:15000},async t => {
+    const r = await receiver(t,{})
+    const {page} = r
+    const document = await page.evaluateHandle(()=>window.document)
+    await r.capture()
+    await page.mouse.move(300,300)
+    const ack = r.holdNext('control')
+    await r.operation(body=>body.commands?.some(command=>command.type==='down'),()=>page.mouse.down())
+    await r.operation(r.full,()=>page.evaluate(()=>{
+      window.dispatchEvent(new Event('offline'))
+      window.dispatchEvent(new Event('online'))
+      document.querySelector('#stream-refresh').click()
+    }))
+    await page.waitForFunction(()=>window.wutTab.info().status==='Online')
+    await page.mouse.up()
+    ack.release()
+    await page.waitForFunction(()=>document.querySelector('#status').textContent==='Input paused')
+    await page.locator('main').focus()
+    await page.keyboard.press('ArrowLeft')
+    await page.mouse.click(200,200)
+    const before = r.frames.length
+    await r.capture()
+    await r.quiet(250)
+    assert.equal(r.frames.length,before+1,'paused input does not prevent a real new snapshot')
+    assert.deepEqual(gameCommands(r).map(command=>command.type),['down'],
+      'new gestures and synthetic up/tap/click remain blocked')
+    assert.equal(await page.locator('#snapshot').isVisible(),true)
+    assert.match(await page.textContent('#reason'),/Stop this tab and reopen it to resume controls/)
+    assert.equal(await document.evaluate(doc=>doc===window.document),true)
     await r.identity()
   })

@@ -1,0 +1,33 @@
+{
+  "commit": "8935ba8b3b419568d3c53b02bcd340601a03f6b3",
+  "decision": "source approved; targeted independent functional tests pass; browser qualification remains pending",
+  "worktree": "Wut-Browser-web",
+  "tap": "receiver-lifecycle-final-independent.tap",
+  "duration_ms": 2224.789761,
+  "findings": [
+    "Conservative possible-hold state is retained before remote intake and never discharged by sequence-only frame metadata.",
+    "Release-only unknown-ACK cleanup retains exact sequence/body; actual orderedControl fixtures cover pre-intake rejection, late down ACK, negative cleanup ACK, lost cleanup ACK and healthy holds on current and legacy capabilities.",
+    "Unsupported interrupted pointer blocks fresh input, navigation and stage ownership without synthesizing mouse-up/click. Session/frame state and explicit close remain available.",
+    "Capability changes and sequence reservation alone do not unlock input; a supported native-result ACK is required. User notice accurately advises Stop and reopen.",
+    "Earlier off-path repeated-Online inference was corrected; actual guarded poll transition is tested."
+  ],
+  "limits": [
+    "Tests execute extracted actual receiver functions and actual orderedControl with controlled DOM/native fixtures. These are not native browser or physical-device observations.",
+    "Browser lifecycle/snapshot tests require remote CI because local Chromium startup is denied by socket EPERM.",
+    "Original PR31 Cloud/Android failures remain recorded and this targeted pass does not qualify a release."
+  ],
+  "reviewer": "qa_security",
+  "verified_at_utc": "2026-12-14T23:07:44.144170+00:00",
+  "source_sha256": {
+    "app/src/main/assets/cloud/unified.js": "5d19885ac7f7990b4c3c204464fe667dd7743658b54b4e584e48c5a7370dca3a",
+    "cloud/test/receiver-lifecycle.test.mjs": "7010e847f734505ab45c0808fd194fb8202132ad8633ef069ac4526a93972fb7",
+    "cloud/test/receiver-capabilities.test.mjs": "f42afb63bade9b0418362c5f413c54c70ba2aff83e0b0684e480a5fd5081b3a8"
+  },
+  "tap_sha256": "4023fb650b72f28ed924579fd0bc05ae8654e510a98044bef3f3375563234365",
+  "result": {
+    "pass": 11,
+    "fail": 0,
+    "skip": 0,
+    "exit_code": 0
+  }
+}
