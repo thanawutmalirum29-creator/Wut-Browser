@@ -73,10 +73,12 @@ try {
   assert.equal(await page.locator('#cloud-target').innerText(), origin);
   assert.equal(await page.locator('#cloud-error').isVisible(), false);
   for (const lang of ['en', 'th']) {
+    await page.locator('#close-cloud').click();
     await page.locator('[data-nav=settings]').click();
     await page.selectOption('#language', lang);
     await page.waitForFunction(lang => document.documentElement.lang === lang, lang);
     await page.locator('[data-nav=home]').click();
+    await page.locator('#cloud-play summary').tap();
     assert.equal(await page.locator('#cloud-play strong').innerText(), lang === 'th' ? 'เล่นบนคลาวด์' : 'Cloud Play');
     for (const [width, height] of [[320, 568], [375, 667], [812, 375], [844, 390], [768, 1024], [390, 844]]) {
       await page.setViewportSize({ width, height });

@@ -27,13 +27,13 @@ export function floatingTabs(trigger: HTMLButtonElement, tabs: Tabs) {
     }
   } catch { /* The control also works with storage disabled. */ }
 
-  let maxX = 0, maxY = 0;
+  let maxX = 0, maxY = 0, ready = false;
   function draw() {
     if (!active) return;
     const index = [...tabs.panes().keys()].indexOf(tabs.current()) + 1;
     const point = { x: Math.round(x * maxX), y: Math.round(y * maxY), index };
     const local = desktop && tabs.panes().get(tabs.current())?.dataset.kind === 'desktop';
-    ball.hidden = !!local;
+    ball.hidden = !!local || !ready;
     if (local && desktop) {
       native = true;
       void desktop.floating(point).catch(exit);
@@ -56,9 +56,9 @@ export function floatingTabs(trigger: HTMLButtonElement, tabs: Tabs) {
   }
   function exit() {
     const restore = active && split;
-    active = native = false;
+    active = ready = native = false;
     drag = undefined;
-    document.body.classList.remove('floating-tabs');
+    document.body.classList.remove('floating-tabs', 'dragging-tabs');
     for (const pane of tabs.panes().values()) {
       if (pane.dataset.kind === 'cloud') pane.querySelector('iframe')?.contentDocument?.documentElement.classList.remove('wut-floating');
     }
@@ -100,11 +100,20 @@ export function floatingTabs(trigger: HTMLButtonElement, tabs: Tabs) {
     ball.addEventListener('pointer' + type, event => {
       const e = event as PointerEvent;
       if (!e.isPrimary || type === 'down' && e.button !== 0) return;
-      if (type === 'down') ball.setPointerCapture(e.pointerId);
+      if (type === 'down') {
+        document.body.classList.add('dragging-tabs');
+        ball.setPointerCapture(e.pointerId);
+      } else if (type === 'cancel' || type === 'up') {
+        document.body.classList.remove('dragging-tabs');
+      }
       e.preventDefault();
       gesture(type, e.screenX, e.screenY);
     });
   }
+  ball.onlostpointercapture = () => {
+    document.body.classList.remove('dragging-tabs');
+    drag = undefined;
+  };
   ball.oncontextmenu = e => e.preventDefault();
   ball.onclick = e => { if (!e.detail && active) next(); };
   trigger.onclick = async () => {
@@ -119,6 +128,11 @@ export function floatingTabs(trigger: HTMLButtonElement, tabs: Tabs) {
         if (pane.dataset.kind === 'cloud') pane.querySelector('iframe')?.contentDocument?.documentElement.classList.add('wut-floating');
       }
       tabs.select(tabs.current() || tabs.panes().keys().next().value!);
+      // Let Chromium commit the new hit-test regions of cross-origin frames
+      // before exposing a draggable target on top of them.
+      await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+      if (document.fullscreenElement !== document.documentElement || !tabs.panes().size) return;
+      ready = true;
       resize();
     } catch { exit(); tabs.failed(); }
   };

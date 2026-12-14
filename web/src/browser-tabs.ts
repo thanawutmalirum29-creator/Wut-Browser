@@ -137,7 +137,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
     try { remembered = localStorage.getItem(preference()) || ''; } catch { remembered = ''; }
     if (!validHost(remembered) || remembered === 'auto') remembered = '';
     lastTest = '';
-    get('#direct-report').hidden = get('#test-host').hidden = true;
+    get('#direct-report').hidden = get('.ready-actions').hidden = get('#test-host').hidden = true;
     void refresh();
   }
   let origins: string[] | undefined;
@@ -146,7 +146,9 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
   const showStatus = () => {
     const summary = hooks.text(discovery) + (available ? ' · ' + available : '');
     get('#cloud-status').textContent = summary;
-    get('#cloud-mode').textContent = summary;
+    const selected = paired.find(h => h.id === picker.value);
+    get('#cloud-mode').textContent = selected ? selected.name + ' · ' +
+      (selected.status === 'Online' ? hooks.text('directReady') : hooks.text('directUnavailable')) : summary;
     if (!get('#direct-report').hidden) report.render();
     picker.title = hooks.text('compute') + ' · ' + summary;
   };
@@ -206,6 +208,8 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
     camera.onclick = () => {
       if (endScan) return stop();
       window.WutKeyboard.hide();
+      get('.ready-actions').hidden = get('#test-host').hidden = true;
+      get('#direct-status').textContent = '';
       camera.textContent = hooks.text('stopCamera');
       endScan = scanCamera(video, code => { stop(); void pair(undefined, code); }, () => {
         stop();
@@ -232,7 +236,10 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
       status.textContent = hooks.text('findingHosts');
       lastTest = id;
       report.begin(id);
-      get('#test-host').hidden = true;
+      get('.ready-actions').hidden = get('#test-host').hidden = true;
+      const toggle = get('#show-report');
+      const detailed = op === 'inspect';
+      if (detailed !== !get('#report-body').hidden) toggle.click();
       try {
         const host = await direct(op, id || (file ? await readQR(file) : code), step => {
           if (profile === hooks.profile()) report.update(step);
@@ -245,21 +252,26 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
         if (op !== 'inspect') {
           picker.value = host.id;
           remember(host.id);
+          showStatus();
         }
-        get('#test-host').hidden = false;
+        get('.ready-actions').hidden = get('#test-host').hidden = false;
+        panel.scrollTop = 0;
         status.textContent = host.name;
         void refresh();
       } catch (error) {
         if (profile !== hooks.profile()) return;
         const failure = error as { status?: number; reason?: string };
-        if (['qr','worker'].includes(failure.reason ?? '')) report.update({ stage: 'code', state: 'FAIL', reason: failure.reason });
+        if (['invalid','qr','worker'].includes(failure.reason ?? '')) report.update({ stage: 'code', state: 'FAIL', reason: failure.reason });
         status.textContent = directIssue(failure);
+        if (get('#report-body').hidden) toggle.click();
+        panel.scrollTop = 0;
         void refresh();
       } finally { running = scan.disabled = connect.disabled = camera.disabled = retry.disabled = false; }
     }
     picker.addEventListener('focus', refresh);
     picker.addEventListener('change', () => {
       remember(paired.some(h => h.id === picker.value) ? picker.value : '');
+      showStatus();
       if (validHost(picker.value)) hooks.toast(hooks.text('hostWarning'));
     });
     window.addEventListener('online', refresh);
@@ -340,7 +352,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
         get('#direct-rename')?.remove();
         if (remembered === h.id) remember('');
         if (picker.value === h.id) picker.value = supportsLocal ? 'local' : 'external';
-        if (lastTest === h.id) { lastTest = ''; get('#direct-report').hidden = get('#test-host').hidden = true; }
+        if (lastTest === h.id) { lastTest = ''; get('#direct-report').hidden = get('.ready-actions').hidden = get('#test-host').hidden = true; }
         get('#direct-status').textContent = '';
         await refresh();
       };
@@ -348,7 +360,12 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
       const online = hosts.some(r => r.id === h.id);
       const ready = online ? hooks.text(h.unbounded || h.sessions! < h.capacity! ? 'directReady' : 'directBusy')
         : h.reason ? directIssue({ reason: h.reason }) : hooks.text('networkOffline');
-      label.textContent = [h.name.slice(0, 60), ready, online && h.sessions + '/' + (h.unbounded ? '∞' : h.capacity), h.device].filter(Boolean).join(' · ');
+      label.textContent = [h.name.slice(0, 60), ready].join(' · ');
+      if (h.device) {
+        const details = document.createElement('small');
+        details.textContent = [h.device, online && h.sessions + '/' + (h.unbounded ? '∞' : h.capacity)].filter(Boolean).join(' · ');
+        label.append(details);
+      }
       const edit = document.createElement('button');
       edit.type = 'button'; edit.className = 'quiet'; edit.textContent = hooks.text('directRename');
       edit.onclick = () => rename(h);
@@ -368,7 +385,6 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
     discovery = !navigator.onLine ? 'networkOffline' : !paired.length && origins?.length === 0 ? 'gatewayMissing'
       : !rows ? 'gatewayOffline' : !available ? 'noHosts'
       : rows.some(h => h.unbounded || h.sessions! < h.capacity!) ? 'hostsOnline' : 'hostsBusy';
-    showStatus();
     const old = remembered && paired.some(h => h.id === remembered) ? remembered : picker.value;
     const prior = picker.selectedOptions[0]?.label;
     picker.querySelectorAll('option[data-device]').forEach(o => o.remove());
@@ -384,12 +400,16 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
     }
     // A vanished explicit selection must never silently route the next tab elsewhere.
     if (validHost(old) && old !== 'auto' && !hosts.some(h => h.id === old)) {
-      const offline = new Option((prior?.split(' · ')[0] || old) + ' · Offline', old);
+      const offline = new Option((paired.find(h => h.id === old)?.name || prior?.split(' · ')[0] || old) + ' · Offline', old);
       offline.dataset.device = old;
       offline.disabled = true;
       picker.add(offline);
     }
     picker.value = old;
+    if (lastTest && !hosts.some(h => h.id === lastTest)) {
+      get('.ready-actions').hidden = get('#test-host').hidden = true;
+    }
+    showStatus();
   }
 
   function state(pane: HTMLElement, url: string, title: string, source: string) {
@@ -425,7 +445,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
       queued = false;
       const area = get('.workspace').getBoundingClientRect();
       const keyboard = document.querySelector('wut-keyboard:not([hidden])')?.getBoundingClientRect();
-      const covered = document.hidden || !!document.querySelector('dialog[open]');
+      const covered = document.hidden || !!document.querySelector('dialog[open], #cloud-play[open]');
       for (const [id, pane] of native) {
         const rect = pane.querySelector('.native-view')!.getBoundingClientRect();
         const x = Math.ceil(Math.max(area.left, rect.left));
@@ -597,7 +617,12 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
     }
   }
   options();
-  return { attach, command, layout, nativeState, saved, showStatus, restoreChoice, tested: () => lastTest };
+  function diagnose() {
+    const target = paired.find(h => h.id === picker.value) ?? paired[0];
+    if (target) inspect(target.id);
+    else report.begin();
+  }
+  return { attach, command, layout, nativeState, saved, showStatus, restoreChoice, diagnose, tested: () => lastTest };
 }
 
 function bindSettings(bridge: Desktop, hooks: Hooks) {

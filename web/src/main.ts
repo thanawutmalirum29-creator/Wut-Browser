@@ -9,6 +9,8 @@ import './app-shell.css';
 import { bindBrowserTabs, desktop, supportsLocal } from './browser-tabs';
 import { desktopQuality } from './desktop-quality';
 import './browser-tabs.css';
+import './android-shell.css';
+import { arrange, splitControls } from './split-view';
 import { floatingTabs } from './floating-tabs';
 import { initialProfile, observeProfiles, profileList, saveProfile, selectProfile } from './profiles';
 import { createLauncherStore, validateUrl } from './model';
@@ -64,14 +66,18 @@ const glyph = (path: string) => `<svg viewBox="0 0 24 24" width="22" height="22"
 const compactNav: Partial<Record<View,CopyKey>> = { home: 'shortHome', library: 'shortLibrary', localFiles: 'shortFiles', history: 'shortHistory', workspace: 'shortWorkspace' };
 const nav = (id: View, key: CopyKey, icon: string) => `<button class="nav-button" data-nav="${id}" aria-current="${id === 'home' ? 'page' : 'false'}"><span class="nav-symbol" aria-hidden="true">${glyph(icon)}</span>${text(key,'span','class="nav-label"')}${text(compactNav[id] ?? key,'span','class="nav-short" aria-hidden="true"')}</button>`;
 
+const gridIcon = glyph('M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z');
+const closeIcon = glyph('M6 6l12 12M18 6 6 18');
+const menuItem = (id: string, title: CopyKey, path: string) =>
+  `<button type="button" data-menu="${id}">${glyph(path)}${text(title)}</button>`;
 $('#app').innerHTML = `<div class="shell" data-view="home">
   <aside class="rail" aria-label="Wut Browser">
     <a class="brand" href="#home" data-home><img class="brand-mark" src="/icons/icon.svg" alt="" width="42" height="42"><span><strong>WUT</strong><small>BROWSER · ${desktop ? 'DESKTOP' : 'WEB'}</small></span></a>
-    <nav aria-label="Main navigation">${nav('home', 'home','M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z')}${nav('library', 'library','M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z')}${nav('localFiles', 'localFiles','M2.5 6a2 2 0 0 1 2-2H10l2 3h7.5a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2Z M3 10h18')}${nav('history', 'history','M3 5v5h5 M3.2 10a9 9 0 1 1 1 7 M12 7v5l3 2')}${nav('workspace', 'workspace','M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM12 3v18')}${nav('settings', 'settings','M3 7h8m4 0h6M3 17h5m4 0h9 M15 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M12 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0')}</nav>
+    <nav aria-label="Main navigation">${nav('home', 'home','M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z')}${nav('library', 'library','M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z')}${nav('localFiles', 'localFiles','M2.5 6a2 2 0 0 1 2-2H10l2 3h7.5a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2Z M3 10h18')}${nav('history', 'history','M3 5v5h5 M3.2 10a9 9 0 1 1 1 7 M12 7v5l3 2')}${nav('workspace', 'workspace','M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM12 3v18')}${nav('settings', 'settings','M3 7h8m4 0h6M3 17h5m4 0h9 M15 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M12 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0')}<button class="nav-button" id="open-menu" aria-haspopup="dialog"><span class="nav-symbol">${glyph('M4 6h16M4 12h16M4 18h16')}</span>${text('menuLabel','span','class="nav-label"')}${text('menuLabel','span','class="nav-short" aria-hidden="true"')}</button></nav>
     <div class="rail-bottom"><small><span class="local-dot"></span>${text('local')}</small>${text('localHint', 'p', 'class="hint"')}</div>
   </aside>
   <div class="main-wrap">
-    <header class="topbar"><div class="app-title"><img class="brand-mark mobile-brand" src="/icons/icon.svg" alt="" width="32" height="32"><strong class="mobile-brand">Wut Browser</strong><div id="section-name">${esc(t('home'))}</div></div>
+    <header class="topbar"><div class="app-title"><img class="brand-mark mobile-brand" src="/icons/icon.svg" alt="" width="32" height="32"><strong class="mobile-brand">WUT BROWSER</strong><div id="section-name">${esc(t('home'))}</div></div>
       <div class="top-actions"><span class="version">${desktop ? '0.2.0 · Desktop' : esc(APP_VERSION) + ' · ' + text('edition')}</span><button class="icon" id="theme-toggle" aria-label="${esc(t('theme'))}">${glyph('M20 14a8.8 8.8 0 0 1-10-11A9 9 0 1 0 20 14Z')}</button><button class="icon" id="fullscreen" aria-label="${esc(t('fullscreen'))}">${glyph('M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5')}</button><button id="install-top" class="quiet" hidden>${text('install')}</button></div>
     </header>
     <div class="profiles" data-views="home library history workspace settings">
@@ -105,6 +111,12 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
         <p id="address-error" class="error" role="alert"></p>
         <div class="quick-games" role="group" aria-labelledby="play-options">
         ${text('playOptions','h2','id="play-options" class="sr-only"')}
+        <div id="cloud-shade" hidden></div>
+        <div class="cloud-tile">
+        <button id="scan-now" type="button">
+          ${glyph('M3 9V3h6v6zM15 3h6v6h-6zM3 15h6v6H3zM15 15h2v2h-2zM21 15v2M15 21h2M21 21h.1')}
+          ${text('scanNow')}
+        </button>
         <details id="cloud-play">
           <summary>
             <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
@@ -113,30 +125,30 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
             </svg>
             <span class="planet" aria-hidden="true"><i></i></span>
             <span>${text('cloudTitle','strong')}<small id="cloud-mode"></small></span>
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+            <button id="close-cloud" class="icon quiet" type="button">${closeIcon}${text('closePanel','span','class="sr-only"')}</button>
           </summary>
           <div class="cloud-body">
-            <p id="cloud-status" role="status"></p>
-            ${text('cloudGuide','p')}
-            ${text('hostWarning','p','class="hint"')}
-            <div class="cloud-controls">
-              <button type="button" class="primary" id="use-auto">${text('useAuto')}</button>
-              <button type="button" class="quiet" id="show-legacy" aria-expanded="false" aria-controls="legacy-play">${text('legacyPlay')}</button>
+            <div id="direct-status" role="status"></div>
+            <div class="ready-actions" hidden>
+              <button type="button" class="primary" id="play-now"></button>
+              <button type="button" id="test-host" hidden>${text('testHost')}</button>
             </div>
+            <div id="direct-saved"></div>
+            <div class="pair-tools">
+              <button type="button" class="primary" id="direct-camera">${text('camera')}</button>
+              <button type="button" id="direct-qr">${text('directQR')}</button>
+            </div>
+            <video id="camera-view" muted playsinline hidden></video>
             <label for="direct-code">${text('directAdd')}</label>
             <div class="cloud-controls">
               <input id="direct-code" type="password" autocomplete="off" autocapitalize="off" maxlength="1205" spellcheck="false" placeholder="WUT1.…" dir="ltr">
               <input type="file" hidden id="direct-image" accept="image/png,image/jpeg,image/webp">
-              <button type="button" class="quiet" id="direct-qr">${text('directQR')}</button>
-              <button type="button" class="quiet" id="direct-camera">${text('camera')}</button>
               <button type="button" class="primary" id="direct-connect">${text('directConnect')}</button>
             </div>
-            <video id="camera-view" muted playsinline hidden></video>
-            <div id="direct-status" role="status"></div>
-            <div id="direct-saved"></div>
-            <button type="button" id="test-host" hidden>${text('testHost')}</button>
+            ${text('hostWarning','p','class="hint"')}
             <section id="direct-report" hidden>
-              <h3>${text('diagnoseHost')}</h3><small></small>
+              <button type="button" id="show-report" aria-expanded="false" aria-controls="report-body">${text('diagnoseHost')}</button>
+              <div id="report-body" hidden><small></small>
               <ol></ol>
               <div class="row">
                 <button type="button" id="direct-retry">${text('recheck')}</button>
@@ -144,7 +156,21 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
                 <output></output>
               </div>
               <textarea readonly hidden aria-label="Connection report"></textarea>
+              </div>
             </section>
+            <div id="host-installer" hidden>
+              <button id="show-installer" type="button" aria-expanded="false" aria-controls="installer-body">${text('hostInstall')}</button>
+              <div id="installer-body" hidden>
+                <p>${text('hostInstallInfo')}</p>
+                <textarea readonly rows="4" aria-label="Install Wut Cloud Host"></textarea>
+                <button type="button" id="copy-install">${text('copyInstall')}</button>
+              </div>
+            </div>
+            <p id="cloud-status" role="status"></p>
+            <div class="cloud-controls">
+              <button type="button" class="quiet" id="use-auto">${text('useAuto')}</button>
+              <button type="button" class="quiet" id="show-legacy" aria-expanded="false" aria-controls="legacy-play">${text('legacyPlay')}</button>
+            </div>
             <div hidden id="legacy-play">
             ${text('cloudIntro','p')}
             ${text('cloudHost','label','for="cloud-host"')}
@@ -165,6 +191,7 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
             </div>
           </div>
         </details>
+        </div>
         <button class="quick-tile" id="open-owned-runtime">
           <span class="tile-art orbit" aria-hidden="true"><i></i></span>
           ${glyph('M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M9 7C3 10 1 15 3 18s8 2 13-2 7-8 5-10c-1-1-3-1-5-1 M6 6h.01 M19 20h.01')}
@@ -186,6 +213,7 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
       <section data-views="history" hidden><div class="section-heading"><div>${text('history', 'h2')}${text('historyHint', 'p')}</div><button id="clear-history" class="quiet">${text('clearHistory')}</button></div><div class="panel"><ol id="history-list" class="history-list"></ol><p id="history-empty" class="empty" data-i18n="emptyHistory"></p></div></section>
       <section id="workspace-view" data-views="workspace" hidden><div class="section-heading"><div>${text('workspace', 'h2')}${text('workspaceHint', 'p')}</div><div id="pane-tabs" class="row" hidden></div>
         <div class="tab-tools">
+          <button type="button" id="pick-layout" class="icon">${gridIcon}${text('splitLabel','span','class="sr-only"')}</button>
           <button id="floating-screen" class="icon" hidden>${glyph('M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5 M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0')}</button>
           <button id="new-tab" class="icon primary">${glyph('M12 5v14M5 12h14')}${text('newTab','span','class="sr-only"')}</button>
           <button id="choose-pane" class="icon">${glyph('M6 3h12v18l-6-4-6 4Z')}${text('chooseSite','span','class="sr-only"')}</button>
@@ -220,7 +248,30 @@ $('#app').innerHTML = `<div class="shell" data-view="home">
       <div id="local-runtime-lab-recovery" class="notice" role="alert" hidden>${text('runtimeLabUnavailable', 'p')}<button id="retry-local-runtime-lab" hidden disabled>${text('runtimeLabRetry')}</button></div><div id="local-runtime-lab-host"></div></section>
       <footer>${text('footer')}<span><a href="${REPO}" target="_blank" rel="noopener noreferrer" data-i18n="source"></a> · ${text('footerScope')}</span></footer>
     </main>
-  </div></div><button class="float-controls icon" id="float-top" aria-label="${esc(t('toTop'))}" hidden>↑</button><div id="toast" class="toast" role="status" hidden></div><dialog id="dialog"><form id="dialog-form"></form></dialog>`;
+  </div></div>
+  <dialog class="sheet" id="app-menu" aria-labelledby="menu-title">
+    <div class="handle"></div>
+    <form method="dialog"><h2 id="menu-title" tabindex="-1" autofocus>WUT BROWSER</h2><button class="icon quiet">${closeIcon}${text('closePanel','span','class="sr-only"')}</button></form>
+    ${text('menuHint','p')}
+    ${menuItem('library','gameLibrary','M7 6h10q3 0 4 5l1 6q0 4-4 1l-3-3H9l-3 3q-4 3-4-1l1-6q1-5 4-5zM6 10h4M8 8v4m7-2h.1m2.9 2h.1')}
+    ${menuItem('cloud','cloudTitle','M7 19h11a4.5 4.5 0 0 0 0-9 6.5 6.5 0 0 0-12-1A5 5 0 0 0 7 19')}
+    ${menuItem('profiles','profileTitle','M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21v-2a8 5 0 1 1 16 0v2Z')}
+    <button data-menu="workspace">${gridIcon}${text('splitLabel')}</button>
+    ${menuItem('gaming','gaming','M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6')}
+    ${menuItem('diagnostics','diagnoseHost','M2 9q10-9 20 0M5 13q7-7 14 0M9 17q3-3 6 0M12 20h.1')}
+    ${menuItem('settings','settings','M3 7h8m4 0h6M3 17h5m4 0h9 M15 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M12 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0')}
+    ${menuItem('lab','playground','M8 3h8M10 3v8L4 20h16l-6-9V3M7 16h10')}
+    <small>${desktop ? 'v0.2.0 · Desktop' : 'v' + esc(APP_VERSION) + ' · Web Edition'}</small>
+  </dialog>
+  <dialog class="sheet" id="split-sheet" aria-labelledby="split-title">
+    <div class="handle"></div>
+    <form method="dialog">${text('splitLabel','h2','id="split-title" tabindex="-1" autofocus')}<button class="icon quiet">${closeIcon}${text('closePanel','span','class="sr-only"')}</button></form>
+    <div class="split-options">${[1,2,4,6,8].map(n => `<button data-count="${n}">${n}</button>`).join('')}<button data-count="0">${text('allScreens')}</button></div>
+    ${text('resizeLabel','label','for="pane-size"')}<input type="range" id="pane-size" min="28" max="72" value="50">
+    <div class="swap-controls"><select id="swap-a" aria-label="A"></select><select id="swap-b" aria-label="B"></select><button id="swap">${text('swapLabel')}</button></div>
+  </dialog>
+  <button id="exit-game" class="icon">${glyph('M9 3v6H3m12-6v6h6M3 15h6v6m12-6h-6v6')}${text('exitFullscreen','span','class="sr-only"')}</button>
+  <button class="float-controls icon" id="float-top" aria-label="${esc(t('toTop'))}" hidden>↑</button><div id="toast" class="toast" role="status" hidden></div><dialog id="dialog"><form id="dialog-form"></form></dialog>`;
 
 function toast(message: string): void {
   clearTimeout(toastTimer);
@@ -360,6 +411,8 @@ function focusPane(id: string) {
 const switcher = floatingTabs($<HTMLButtonElement>('#floating-screen'), {
   panes: () => panes, current: () => focusedPane, select: focusPane, failed: () => toast(t('fullscreenFailed')),
 });
+const split = splitControls(() => panes, focusPane);
+new ResizeObserver(() => arrange($('#panes'), panes, focusedPane)).observe($('#panes'));
 let paneSignature = '';
 function renderPanes(): void {
   if (view === 'settings') renderDesktopQuality?.(panes, focusedPane, store.state.settings.lang);
@@ -368,17 +421,18 @@ function renderPanes(): void {
   const next = JSON.stringify([activeId, [...panes].map(([id, pane]) => [id, pane.querySelector('strong')?.textContent]), focusedPane, store.state.settings.lang]);
   tabs.layout();
   syncAddress();
+  arrange($('#panes'), panes, focusedPane);
   if (paneSignature === next) return;
   paneSignature = next;
   bar.replaceChildren();
   bar.hidden = !panes.size;
-  $('#panes').classList.toggle('single', !!focusedPane || panes.size === 1);
+
   const add = (id: string, label: string) => {
     const button = document.createElement('button');
     button.textContent = label;
     button.setAttribute('aria-pressed', String(focusedPane === id));
     button.onclick = () => {
-      focusPane(id);
+      if (id) focusPane(id); else split.all();
       $('#pane-tabs [aria-pressed=true]').focus({ preventScroll: true });
     };
     bar.appendChild(button);
@@ -386,7 +440,6 @@ function renderPanes(): void {
   add('', t('allPanes'));
   let index = 0;
   panes.forEach((pane, id) => {
-    pane.hidden = !!focusedPane && focusedPane !== id;
     add(id, ++index + ' · ' + pane.querySelector('strong')!.textContent);
   });
   bar.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -400,6 +453,8 @@ async function commit(action: () => Promise<unknown>, success?: CopyKey): Promis
 
 function navigate(next: View): void {
   if (next !== view) {
+    $<HTMLDetailsElement>('#cloud-play').open = false;
+    document.body.classList.remove('gaming');
     $('#main').scrollTop = 0;
     if (view === 'workspace') $<HTMLInputElement>('#address').value = '';
     window.WutKeyboard.hide();
@@ -659,6 +714,8 @@ function applyPresentation(): void {
   fullscreen.title = t(document.fullscreenEnabled ? 'fullscreen' : 'fullscreenUnavailable');
   switcher.label(t(document.fullscreenEnabled ? 'floatingScreen' : 'fullscreenUnavailable'));
   tabs.showStatus();
+  $('#play-now').textContent = store.state.cards.some(c => c.id === 'wolvesville' && c.url === 'https://www.wolvesville.com/?play')
+    ? t('playWolves') : t('gameLibrary');
   $('#new-tab').title = t('newTab');
   $('#open-playground').title = t('playground');
   $('#choose-pane').title = t('chooseSite');
@@ -753,6 +810,10 @@ function addPane(url: string, name: string, target: string, restored?: { id: str
     ${target === 'local' && !desktop ? `<a class="button icon" href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-pane-url="${esc(url)}" aria-label="${esc(t('externalTab'))}">${glyph('M6 18 18 6H8m10 0v10')}</a>` : ''}
     <button class="icon" data-close-pane="${id}" aria-label="${esc(t('closePane'))}">${glyph('M6 6l12 12M18 6 6 18')}</button>
     </div><p class="pane-note" data-pane-note></p>`;
+  const label = pane.querySelector<HTMLElement>('.pane-label')!;
+  label.tabIndex = 0; label.setAttribute('role','button');
+  label.onclick = () => focusPane(id);
+  label.onkeydown = event => { if (['Enter',' '].includes(event.key)) { event.preventDefault(); focusPane(id); } };
   pane.querySelector('[data-keys]')?.addEventListener('click', () => tabs.command(pane, 'keyboard'));
   tabs.attach(pane, id, group, url, target, !!restored);
   $('#panes').append(pane);
@@ -855,6 +916,100 @@ $('#use-auto').addEventListener('click', () => {
   $<HTMLDetailsElement>('#cloud-play').open = false;
   compute.focus();
 });
+const menu = $<HTMLDialogElement>('#app-menu');
+const cloudPanel = $<HTMLDetailsElement>('#cloud-play');
+const installer = $('#host-installer');
+// Pin the reviewed Host independently of the Pages branch and Web build.
+const hostRevision = 'ca81a3760023894be37916bba328470ebd489411';
+if (/^https:\/\/([a-z0-9-]+\.)?wut-browser-web\.pages\.dev$/.test(location.origin)) {
+  const command = installer.querySelector('textarea')!;
+  const src = 'https://raw.githubusercontent.com/thanawutmalirum29-creator/Wut-Browser/' + hostRevision + '/cloud/bootstrap.sh';
+  command.value = 'curl -fsSL ' + src + ' | bash -s -- ' + hostRevision + ' ' + location.origin;
+  installer.hidden = false;
+  $('#copy-install').onclick = async () => {
+    try { await navigator.clipboard.writeText(command.value); toast(t('copiedSetup')); }
+    catch { command.select(); }
+  };
+}
+function expand(button: HTMLElement, expanded: boolean) {
+  $('#' + button.getAttribute('aria-controls')).hidden = !expanded;
+  button.setAttribute('aria-expanded', String(expanded));
+}
+for (const control of [$('#show-installer'), $('#show-report')]) {
+  control.onclick = () => expand(control, control.getAttribute('aria-expanded') !== 'true');
+}
+function dismissCloud(event: Event) {
+  event.preventDefault();
+  cloudPanel.open = false;
+}
+$('#close-cloud').onclick = dismissCloud;
+$('#cloud-shade').onclick = dismissCloud;
+cloudPanel.addEventListener('toggle', () => {
+  $('#cloud-shade').hidden = !cloudPanel.open;
+  if (cloudPanel.open) {
+    cloudPanel.scrollTop = 0;
+    window.WutKeyboard.hide();
+  } else {
+    $<HTMLInputElement>('#direct-code').value = '';
+  }
+});
+$('#scan-now').onclick = () => {
+  cloudPanel.open = true;
+  const camera = $('#direct-camera');
+  (camera.hidden ? $('#direct-qr') : camera).click();
+};
+$('#play-now').onclick = () => {
+  const id = tabs.tested();
+  if (!id) return;
+  cloudPanel.open = false;
+  const card = store.state.cards.find(c => c.id === 'wolvesville' && c.url === 'https://www.wolvesville.com/?play');
+  if (card) requestPane(card.url, card.name, id, card.id);
+  else { compute.value = id; compute.dispatchEvent(new Event('change')); navigate('library'); }
+};
+for (const sheet of document.querySelectorAll<HTMLDialogElement>('dialog.sheet')) {
+  sheet.addEventListener('click', event => {
+    if (event.target !== sheet) return;
+    const box = sheet.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top) sheet.close();
+  });
+}
+$('#pick-layout').onclick = split.show;
+$('#open-menu').onclick = () => {
+  window.WutKeyboard.hide();
+  menu.showModal();
+};
+function gaming() {
+  if (!panes.size) { navigate('workspace'); return; }
+  navigate('workspace');
+  document.body.classList.toggle('gaming');
+}
+menu.onclick = event => {
+  const action = (event.target as Element).closest<HTMLElement>('[data-menu]')?.dataset.menu;
+  if (!action) return;
+  menu.close();
+  if (action === 'cloud' || action === 'diagnostics') {
+    if (view !== 'workspace') navigate('home');
+    cloudPanel.open = true;
+    if (action === 'diagnostics') {
+      if ($('#direct-report').hidden) tabs.diagnose();
+      expand($('#show-report'), true);
+      requestAnimationFrame(() => $('#direct-report').scrollIntoView({ block: 'start' }));
+    }
+  } else if (action === 'profiles') {
+    navigate('home'); $('#profile-tabs [aria-selected=true]').focus();
+  } else if (action === 'workspace') {
+    navigate('workspace');
+    if (panes.size) split.show();
+  } else if (action === 'lab') $('#open-playground').click();
+  else if (action === 'gaming') gaming();
+  else navigate(action as View);
+};
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (cloudPanel.open) cloudPanel.open = false;
+  else document.body.classList.remove('gaming');
+});
+$('#exit-game').onclick = gaming;
 $('#test-host').addEventListener('click', () => {
   const id = tabs.tested();
   if (!id) return;

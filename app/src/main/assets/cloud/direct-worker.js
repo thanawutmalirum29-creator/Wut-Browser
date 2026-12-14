@@ -241,15 +241,26 @@
     return { ...h, name: row.alias || h.name, device: (await sha(await sha(row.token))).slice(0, 16), direct: true, ping: Math.round(performance.now() - start) }
   }
   let active, verifiedAt = 0
-  let retry
+  let retry, retryTimer, proofInFlight
+  function clearRetry() {
+    clearTimeout(retryTimer)
+    retry = undefined
+  }
+  function renew() {
+    if (performance.now() - verifiedAt < 20000) return
+    if (!proofInFlight) {
+      const row = active
+      proofInFlight = prove(row).then(() => {
+        if (active === row) verifiedAt = performance.now()
+      }).finally(() => { proofInFlight = undefined })
+    }
+    return proofInFlight
+  }
   async function handle({ op, value }, trace) {
     if (op === 'metrics') {
       check(active && value === active.id)
       if (active.peer) return directory(active)
-      if (performance.now() - verifiedAt >= 20000) {
-        await prove(active)
-        verifiedAt = performance.now()
-      }
+      await renew()
       const result = await request(active, '/v1/hosts')
       check(result.hosts?.length === 1 && result.hosts[0]?.id === active.id)
       return { ...result.hosts[0], name: active.alias || result.hosts[0].name }
@@ -258,10 +269,7 @@
       check(active && value.host === active.id)
       if (active.peer) return peer(active, value)
       try {
-        if (value.op !== 'close' && performance.now() - verifiedAt >= 20000) {
-          await prove(active)
-          verifiedAt = performance.now()
-        }
+        if (value.op !== 'close') await renew()
         return await measure(trace, value.op, () => request(active, '/v1/session', value))
       } catch (error) { verifiedAt = -Infinity; throw error }
     }
@@ -280,7 +288,7 @@
       })))
     }
     if (op === 'pair' && !native) {
-      retry = undefined
+      clearRetry()
       const row = await measure(trace, 'code', () => {
         try {
           check(typeof value === 'string' && /^WUT1\.[A-Za-z0-9_-]{1,1200}$/.test(value))
@@ -294,7 +302,7 @@
       })
       const previous = saved.find(h => h.id === row.id)
       retry = { code: value }
-      setTimeout(() => { if (retry?.code === value) retry = undefined }, row.expires - Date.now())
+      retryTimer = setTimeout(clearRetry, row.expires - Date.now())
       const proof = await prove(row, trace)
       const seed = toHex(crypto.getRandomValues(new Uint8Array(32)))
       const grant = { origin: row.origin, id: row.id, alias: previous?.alias,
@@ -307,6 +315,7 @@
           check((await rows(true)).some(h => h.pending && h.id === grant.id && h.token === grant.token))
         } catch { problem('storage') }
       })
+      clearRetry()
       retry = { id: row.id }
       await measure(trace, 'pair', async () => {
         const paired = await request(row, '/v1/direct/pair', { id: row.id, ...(proof.seededGrant ? { seed } : {}) })
@@ -329,7 +338,7 @@
     }
     if (op === 'forget' && !native) {
       check(hex(value))
-      retry = undefined
+      clearRetry()
       await storage(db => { db.delete('pending:' + value); return db.delete(value) })
       return true
     }

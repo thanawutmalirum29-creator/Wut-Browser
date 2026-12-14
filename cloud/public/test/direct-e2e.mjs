@@ -150,7 +150,7 @@ try {
   // receives an image. Never log, persist or upload a readable invitation.
   failDiscovery = true
   const qr = terminalInvitation(pairs.issue()).split('\n').map(row => row.slice(9, -4))
-  await page.locator('#direct-image').evaluate(async (field, lines) => {
+  const receiveQR = (lines, camera = false) => page.locator('#direct-image').evaluate(async (field, { lines, camera }) => {
     const canvas = document.createElement('canvas')
     const cell = 8
     canvas.width = lines[0].length * cell
@@ -163,12 +163,31 @@ try {
       if ('▀█'.includes(v)) ctx.fillRect(x * cell, r * 2 * cell, cell, cell)
       if ('▄█'.includes(v)) ctx.fillRect(x * cell, (r * 2 + 1) * cell, cell, cell)
     }))
+    if (camera) {
+      // Controlled MediaStream instead of a physical camera or OS permission.
+      navigator.mediaDevices.getUserMedia = async constraints => {
+        if (constraints.audio !== false) throw Error('Audio must not be requested')
+        const stream = canvas.captureStream(5)
+        window.testTrack = stream.getVideoTracks()[0]
+        const timer = setInterval(() => {
+          if (window.testTrack.readyState === 'ended') clearInterval(timer)
+          else {
+            ctx.fillStyle = 'white'
+            ctx.fillRect(0, 0, 1, 1)
+            window.testTrack.requestFrame()
+          }
+        }, 100)
+        return stream
+      }
+      return
+    }
     const image = await new Promise(done => canvas.toBlob(done))
     const data = new DataTransfer()
     data.items.add(new File([image], 'invitation.png', { type: 'image/png' }))
     field.files = data.files
     field.dispatchEvent(new Event('change'))
-  }, qr)
+  }, { lines, camera })
+  await receiveQR(qr)
   await page.waitForFunction(() => document.querySelector('#direct-report').textContent.includes('HTTP 503'))
   assert.equal(pairs.devices().length, 1)
   failDiscovery = false
@@ -203,6 +222,13 @@ try {
   await first.evaluate(() => WutKeyboard.hide())
   await page.waitForFunction(() => ['Remote session','Decoded image','Input ACK'].every(name =>
     Array.from(document.querySelectorAll('#direct-report li')).some(li => li.textContent.startsWith(name) && li.dataset.state === 'PASS')))
+  const surface = await page.locator('.pane iframe').boundingBox()
+  await page.click('#open-menu')
+  await page.click('[data-menu=diagnostics]')
+  await page.locator('#report-body').waitFor()
+  assert.deepEqual(await page.locator('.pane iframe').boundingBox(), surface)
+  await page.click('#close-cloud')
+  assert.deepEqual(await page.locator('.pane iframe').boundingBox(), surface)
   const prior = proofs
   disconnected = true
   await wait(() => first.evaluate(() => wutTab.info().status !== 'Online'), 'Direct disconnect detected')
@@ -243,6 +269,20 @@ try {
   const total = frames
   await sleep(1100)
   assert.equal(frames, total)
+  await page.click('[data-nav=home]')
+  await receiveQR(terminalInvitation(pairs.issue()).split('\n').map(row => row.slice(9, -4)), true)
+  await page.click('#scan-now')
+  await page.waitForFunction(() => window.testTrack?.readyState === 'ended')
+  await page.waitForSelector('#play-now')
+  assert.equal(await page.textContent('#play-now'), 'Play Wolvesville')
+  assert.equal(await page.evaluate(() => window.testTrack.readyState), 'ended')
+  assert.equal(await page.locator('#report-body').isVisible(), false)
+  assert.equal(pairs.devices().length, 1)
+  await page.click('#direct-saved button:nth-of-type(4)')
+  await page.waitForFunction(() => !document.querySelector('#compute-source option[data-device]'))
+  assert.equal(await page.locator('#direct-saved button').count(), 0)
+  // Forget is local. Device revocation remains in the owner's control.
+  pairs.revoke()
   console.log('Direct HTTPS/WSS loopback passed: Web pairing, reload, Auto, game frames, input, recovery, profiles and revocation')
 } finally {
   await browser?.close()
