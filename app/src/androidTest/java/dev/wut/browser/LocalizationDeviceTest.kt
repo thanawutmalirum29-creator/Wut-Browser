@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Rect
 import android.os.Build
 import android.os.SystemClock
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -259,7 +260,15 @@ class LocalizationDeviceTest {
                     .put("before", before.evidence()).put("fromY", fromY).put("toY", toY)
                     .put("status", "started")
                 gestures.put(gesture)
-                assertTrue("Panel swipe was injected", device.swipe(bounds.centerX(), fromY, bounds.centerX(), toY, 100))
+                // A delivered swipe can be consumed by a child or the enclosing bottom sheet.
+                // Retry on the accessibility node for this exact viewport, never on the WebView.
+                val scrolled = unchangedGestures > 0 && scrollPanel(panelClass, bounds, direction)
+                gesture.put("method", if (scrolled) "accessibility" else "swipe")
+                if (!scrolled) {
+                    val x = if (unchangedGestures == 0) bounds.centerX() else bounds.left + bounds.width() / 5
+                    gesture.put("x", x)
+                    assertTrue("Panel swipe was injected", device.swipe(x, fromY, x, toY, 100))
+                }
                 val after = settledPanelViewport(device, panelClass)
                 val moved = after.signature != before.signature
                 gesture.put("after", after.evidence()).put("contentMoved", moved).put("status", "observed")
@@ -270,6 +279,29 @@ class LocalizationDeviceTest {
             }
         }
         throw AssertionError("Localized text was not rendered in the panel: $expected")
+    }
+
+    @Suppress("DEPRECATION") // Nodes must still be recycled before Android 13.
+    private fun scrollPanel(className: String, bounds: Rect, direction: Direction): Boolean {
+        val action = if (direction == Direction.DOWN) AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
+            else AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
+        fun visit(node: AccessibilityNodeInfo): Boolean {
+            try {
+                if (node.isScrollable && node.packageName?.toString() == context.packageName &&
+                    node.className?.toString() == className && node.isVisibleToUser &&
+                    Rect().also { node.getBoundsInScreen(it) } == bounds) {
+                    return node.performAction(action)
+                }
+                for (i in 0 until node.childCount) {
+                    if (visit(node.getChild(i) ?: continue)) return true
+                }
+                return false
+            } finally {
+                node.recycle()
+            }
+        }
+        val root = InstrumentationRegistry.getInstrumentation().uiAutomation.rootInActiveWindow ?: return false
+        return visit(root)
     }
 
     private data class PanelViewport(val bounds: Rect, val signature: String, val texts: List<String>) {

@@ -19,6 +19,7 @@ class TabStore {
   constructor(directory) {
     this.file = path.join(directory, 'desktop-tabs.json')
     this.rows = new Map()
+    this.instances = new Map()
     this.quality = new Map()
     if (!fs.existsSync(this.file)) return
     const data = JSON.parse(fs.readFileSync(this.file, 'utf8'))
@@ -26,7 +27,14 @@ class TabStore {
     const profiles = new Set()
     const sessions = new Set()
     let migrated = false
-    for (const {id, profileId, launcherId, url, title, sessionId} of data.tabs) {
+    for (const [key, profile] of data.instances ?? []) {
+      if (!uuid(profile) || typeof key !== 'string' || this.instances.has(key) || profiles.has(profile))
+        throw Error('Invalid instance registry')
+      this.instances.set(key, profile)
+      profiles.add(profile)
+    }
+    profiles.clear()
+    for (const {id, profileId, launcherId, url, title, sessionId, instance} of data.tabs) {
       if (!uuid(id) || !uuid(profileId) || !validLauncher(launcherId) || profiles.has(profileId) ||
           this.rows.has(id) || typeof title !== 'string') throw Error('Invalid saved tab mapping')
       // Earlier 0.1.7 checkouts persisted just the partition and tab ID.
@@ -36,7 +44,9 @@ class TabStore {
       if (sessionId === undefined) migrated = true
       profiles.add(profileId)
       sessions.add(session)
-      this.rows.set(id, {id, profileId, sessionId:session, launcherId, url:site(url), title:title.slice(0,160)})
+      if (instance && this.instances.get(launcherId + '/' + instance) !== profileId) throw Error('Invalid instance binding')
+      this.rows.set(id, {id, profileId, sessionId:session, launcherId, url:site(url), title:title.slice(0,160),
+        ...(instance ? {instance} : {})})
     }
     if (Array.isArray(data.quality)) for (const entry of data.quality) {
       if (!Array.isArray(entry) || typeof entry[0] !== 'string') continue
@@ -48,17 +58,23 @@ class TabStore {
     }
     if (migrated) this.save()
   }
-  create(id, url, launcherId = 'main') {
+  create(id, url, launcherId = 'main', instance) {
     if (!uuid(id) || !validLauncher(launcherId) || this.rows.has(id)) throw Error('Invalid or existing tab')
-    const row = {id, profileId:randomUUID(), sessionId:randomUUID(), launcherId, url:site(url), title:new URL(url).hostname}
+    if (instance !== undefined && (typeof instance !== 'string' || !/^[A-Za-z0-9_-]{1,96}$/.test(instance))) throw Error('Invalid instance')
+    const key = launcherId + '/' + instance
+    const known = instance && this.instances.get(key)
+    if (known && [...this.rows.values()].some(row => row.profileId === known)) throw Error('Instance already active')
+    const row = {id, profileId:known || randomUUID(), sessionId:randomUUID(), launcherId, url:site(url),
+      title:new URL(url).hostname, ...(instance ? {instance} : {})}
+    if (instance) this.instances.set(key, row.profileId)
     this.rows.set(id, row)
     try { this.save() }
-    catch (error) { this.rows.delete(id); throw error }
+    catch (error) { this.rows.delete(id); if (!known) this.instances.delete(key); throw error }
     return row
   }
   save() {
     const temp = this.file + '.tmp'
-    fs.writeFileSync(temp, JSON.stringify({version:1, tabs:[...this.rows.values()], quality:[...this.quality]}), {mode:0o600, flush:true})
+    fs.writeFileSync(temp, JSON.stringify({version:1, instances:[...this.instances], tabs:[...this.rows.values()], quality:[...this.quality]}), {mode:0o600, flush:true})
     fs.renameSync(temp, this.file)
   }
 }
@@ -362,7 +378,7 @@ function createTabs(window, directory) {
       return [...store.rows.values()].map(row => live.has(row.id) ? state(live.get(row.id))
         : {...row, status:'deferred', canGoBack:false, canGoForward:false})
     },
-    create:(id, url, launcherId) => state(materialize(store.create(id, url, launcherId))),
+    create:(id, url, launcherId, instance) => state(materialize(store.create(id, url, launcherId, instance))),
     navigate:(id, url) => open(get(id), url),
     quality:(id, edit) => {
       const row = store.rows.get(id)

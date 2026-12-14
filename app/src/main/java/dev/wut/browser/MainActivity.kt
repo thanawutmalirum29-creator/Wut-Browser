@@ -96,8 +96,9 @@ class MainActivity : ComponentActivity(), BrowserHost {
 
     private fun acceptExternalLink(request: Intent) {
         if (request.action != Intent.ACTION_VIEW) return
-        incomingUrl = request.dataString?.let(UrlPolicy::externalLink)
-        if (incomingUrl == null) onMessage(tr("Unsupported web link", "ไม่รองรับลิงก์นี้"))
+        val url = request.dataString?.let(UrlPolicy::externalLink)
+        if (url == null) onMessage(tr("Unsupported web link", "ไม่รองรับลิงก์นี้"))
+        else incomingUrl = url
     }
 
     override fun onNewIntent(intent: Intent) {

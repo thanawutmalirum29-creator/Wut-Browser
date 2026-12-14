@@ -103,6 +103,9 @@
     }
     metrics.push(tr('JSON sent ', 'ส่ง JSON ') + size(outbound) + tr(' · received ', ' · รับ ') + size(inbound))
     if (rtcBytes) metrics.push(tr('RTP video received ', 'รับภาพ RTP ') + size(rtcBytes))
+    if (host?.cpuPercent >= 85 || host?.gpuPercent >= 85 || host?.totalMiB > 0 && host.freeMiB != null && host.freeMiB < host.totalMiB * .1) {
+      summary.unshift(tr('⚠ High host resource use', '⚠ เครื่องปลายทางใช้ทรัพยากรสูง'))
+    }
     $('#summary').textContent = summary.join(' · ')
     if (host) metrics.push(tr('Host · ', 'เครื่องปลายทาง · ') + detail.host)
     if (host?.ping != null) metrics.push((direct ? tr('Direct probe ', 'ตรวจการเชื่อมต่อตรง ') : tr('Host ↔ gateway ', 'เครื่อง ↔ เกตเวย์ ')) + host.ping + ' ms')
@@ -110,7 +113,7 @@
     if (cpu.length) metrics.push(cpu.join(' · '))
     if (host?.gpu) metrics.push(host.gpu)
     if (host?.freeMiB != null) metrics.push('RAM ' + Math.round(host.freeMiB) + (host.totalMiB ? '/' + host.totalMiB : '') + tr(' MiB free', ' MiB ว่าง'))
-    if (host?.sessions != null) metrics.push(host.sessions + '/' + host.capacity + tr(' sessions', ' เซสชัน'))
+    if (host?.sessions != null) metrics.push(host.sessions + '/' + (host.unbounded ? '∞' : host.capacity) + tr(' sessions', ' เซสชัน'))
     const output = $('output')
     Object.assign(output.dataset, { inbound, outbound, rtc: rtcBytes, rtt: latency ?? '' })
     output.textContent = metrics.join('\n')
@@ -219,7 +222,7 @@
     if (state === 'Unreachable') {
       try {
         const result = await request('/v1/hosts')
-        alternate = result.hosts.find(h => validHost(h.id) && h.id !== session?.host && h.sessions < h.capacity)
+        alternate = result.hosts.find(h => validHost(h.id) && h.id !== session?.host && (h.unbounded || h.sessions < h.capacity))
         $('#alternative').hidden = !alternate || state !== 'Unreachable'
       } catch {}
     }

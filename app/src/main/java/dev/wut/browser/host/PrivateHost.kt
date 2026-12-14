@@ -1,0 +1,196 @@
+package dev.wut.browser.host
+
+import android.app.ActivityManager
+import android.content.Context
+import android.os.PowerManager
+import android.os.SystemClock
+import dev.wut.browser.core.UrlPolicy
+import java.net.ServerSocket
+import java.net.Socket
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Semaphore
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicLong
+import kotlinx.coroutines.*
+import okhttp3.*
+import okio.ByteString
+import okio.ByteString.Companion.toByteString
+import org.json.JSONArray
+import org.json.JSONObject
+
+internal fun relayEndpoint(context: Context): String? = runCatching {
+    val value = context.assets.open("cloud/network.json").bufferedReader().use { JSONObject(it.readText()).optString("relay") }
+    value.takeIf { it.startsWith("https://") && UrlPolicy.origin(it) == it }
+}.getOrNull()
+
+/** No public directory dispatch. Both paths end at the same capability check. */
+internal class PrivateHost(private val context: Context, private val tabs: HostSessions) : AutoCloseable {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val grants = PeerGrants()
+    private val settings = context.getSharedPreferences("host-owner", Context.MODE_PRIVATE)
+    private var name = settings.getString("name", null) ?: "Android · " + grants.id.take(6)
+    private val listener = ServerSocket(PeerWire.PORT)
+    private val clients = ConcurrentHashMap.newKeySet<Socket>()
+    // Bound concurrent untrusted handshakes independently of open games.
+    private val handshakes = Semaphore(32)
+    private val received = AtomicLong()
+    private val sent = AtomicLong()
+    private val relay = relayEndpoint(context)
+    private var relayReady = false
+    private var invitation: String? = null
+    private var addresses = emptyList<String>()
+    private var lastCpu = android.os.Process.getElapsedCpuTime()
+    private var lastSample = SystemClock.elapsedRealtime()
+    private var cpu: Long? = null
+
+    suspend fun start() {
+        addresses = withContext(Dispatchers.IO) { PeerWire.candidates() }
+        scope.launch(Dispatchers.IO) {
+            while (isActive) {
+                val client = try { listener.accept() } catch (_: Exception) { break }
+                if (!handshakes.tryAcquire()) { client.close(); continue }
+                clients.add(client)
+                launch {
+                    val deadline = launch { delay(45_000); runCatching { client.close() } }
+                    try {
+                        client.use {
+                            it.soTimeout = 5000
+                            val input = PeerWire.receive(it, PeerWire.REQUEST)
+                            val output = handle(input) ?: return@use
+                            PeerWire.send(it, output)
+                        }
+                    } catch (_: Exception) {
+                        // Malformed requests receive no session information.
+                    } finally { deadline.cancel(); clients.remove(client); handshakes.release() }
+                }
+            }
+        }
+        if (relay != null) scope.launch { serveRelay(relay) }
+        if (addresses.isNotEmpty() || relay != null) issue()
+    }
+
+    private suspend fun serveRelay(origin: String) {
+        val client = OkHttpClient.Builder().followRedirects(false).followSslRedirects(false)
+            .pingInterval(15, TimeUnit.SECONDS).build()
+        while (scope.isActive) {
+            val ended = CompletableDeferred<Unit>()
+            val req = Request.Builder().url("$origin/host/" + grants.id)
+                .header("Authorization", "Bearer " + grants.routeKey).build()
+            val ws = client.newWebSocket(req, object : WebSocketListener() {
+                override fun onOpen(webSocket: WebSocket, response: Response) {
+                    scope.launch { relayReady = true }
+                }
+                override fun onMessage(webSocket: WebSocket, bytes: ByteString) {
+                    if (bytes.size !in 76..(PeerWire.REQUEST + 16) || !handshakes.tryAcquire()) return
+                    scope.launch(Dispatchers.IO) {
+                        try {
+                            val answer = handle(bytes.substring(16).toByteArray()) ?: return@launch
+                            webSocket.send((bytes.substring(0, 16).toByteArray() + answer).toByteString())
+                        } finally { handshakes.release() }
+                    }
+                }
+                override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) { ended.complete(Unit) }
+                override fun onClosing(webSocket: WebSocket, code: Int, reason: String) { ended.complete(Unit) }
+            })
+            try { ended.await() } finally { relayReady = false; ws.cancel() }
+            delay(5000)
+        }
+    }
+
+    private fun info() = JSONObject().put("id", grants.id).put("name", name).put("status", "Online")
+        .put("sessions", tabs.count).put("unbounded", true).put("capacity", JSONObject.NULL).put("rtc", false)
+        .put("platform", "Android").put("cores", Runtime.getRuntime().availableProcessors())
+
+    private suspend fun handle(input: ByteArray): ByteArray? {
+        received.addAndGet(input.size.toLong())
+        val req = runCatching { withContext(Dispatchers.Main) { grants.accept(input) } }.getOrNull() ?: return null
+        val result = JSONObject()
+        try {
+            val value = withContext(Dispatchers.Main) {
+                val device = req.device
+                require(!device.paused && grants.devices[device.handle] === device)
+                val body = req.body
+                when {
+                    req.paired -> {
+                        invitation = null
+                        info().put("grant", device.key)
+                    }
+                    body.getString("op") == "info" -> info()
+                    else -> {
+                        require(body.getString("host") == grants.id && PeerWire.hex.matches(body.getString("token")))
+                        val tabId = body.getString("id")
+                        require(java.util.UUID.fromString(tabId).toString() == tabId)
+                        val session = PeerWire.hash(listOf(grants.id, device.handle, tabId, body.getString("token")).joinToString("|"))
+                        body.remove("token")
+                        body.put("session", session)
+                        val data = withTimeout(16000) { tabs.execute(body, device.handle) }
+                        require(!device.paused && grants.devices[device.handle] === device)
+                        data
+                    }
+                }
+            }
+            result.put("ok", true).put("value", value)
+        } catch (e: Exception) {
+            result.put("ok", false).put("error", (e as? HostRejection)?.code ?: "denied")
+        }
+        return PeerWire.seal(grants.id, req.key, result, input).also { sent.addAndGet(it.size.toLong()) }
+    }
+
+    private fun issue() {
+        invitation = runCatching { grants.invite(addresses, relay != null) }.getOrNull()
+    }
+
+    fun manage(action: String?, value: String, done: () -> Unit) {
+        when (action) {
+            "invite" -> scope.launch {
+                addresses = withContext(Dispatchers.IO) { runCatching { PeerWire.candidates() }.getOrDefault(emptyList()) }
+                issue()
+                done()
+            }
+            "name" -> value.filterNot(Char::isISOControl).trim().take(48).takeIf { it.isNotEmpty() }?.let {
+                name = it
+                settings.edit().putString("name", it).apply()
+            }
+            "disconnect", "resume", "revoke" -> grants.devices[value]?.let { device ->
+                device.paused = action != "resume"
+                if (device.paused) tabs.disconnect(value)
+                if (action == "revoke") grants.devices.remove(value)
+            }
+        }
+    }
+
+    fun report(): JSONObject {
+        val now = System.currentTimeMillis()
+        val elapsed = SystemClock.elapsedRealtime()
+        if (elapsed - lastSample >= 1000L) {
+            val current = android.os.Process.getElapsedCpuTime()
+            cpu = (current - lastCpu) * 100 / (elapsed - lastSample)
+            lastCpu = current
+            lastSample = elapsed
+        }
+        val memory = ActivityManager.MemoryInfo().also { context.getSystemService(ActivityManager::class.java).getMemoryInfo(it) }
+        val thermal = if (android.os.Build.VERSION.SDK_INT >= 29) context.getSystemService(PowerManager::class.java).currentThermalStatus else 0
+        val devices = JSONArray()
+        grants.devices.values.forEach { device ->
+            devices.put(JSONObject().put("id", device.handle).put("name", device.name)
+                .put("paused", device.paused).put("active", !device.paused && now - device.seen in 0..35_000))
+        }
+        return JSONObject().put("name", name).put("devices", devices).put("tabs", tabs.describe())
+            .put("code", invitation.takeIf { now < grants.expires }).put("expires", grants.expires)
+            .put("lan", addresses.isNotEmpty()).put("relay", relayReady)
+            .put("public", addresses.any { !PeerWire.address(it).isSiteLocalAddress && !it.startsWith("fc") && !it.startsWith("fd") })
+            .put("sent", sent.get()).put("received", received.get()).put("cpu", cpu)
+            .put("free", memory.availMem / 1048576).put("total", memory.totalMem / 1048576)
+            .put("thermal", thermal).put("warning", memory.lowMemory || memory.availMem < memory.totalMem / 10 ||
+                thermal >= PowerManager.THERMAL_STATUS_SEVERE || (cpu ?: 0) >= 85)
+    }
+
+    override fun close() {
+        scope.cancel()
+        listener.close()
+        clients.forEach { runCatching { it.close() } }
+        grants.devices.clear()
+        grants.forgetInvite()
+        invitation = null
+    }
+}

@@ -9,7 +9,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { setTimeout as wait } from 'node:timers/promises'
 
-const image = process.argv[2] || 'wut-cloud-host:0.1.9'
+const image = process.argv[2] || 'wut-cloud-host:0.2.0'
 const root = fileURLToPath(new URL('../public/', import.meta.url))
 const profile = fileURLToPath(new URL('./container-seccomp.json', import.meta.url))
 const name = 'wut-smoke-' + randomUUID()
@@ -29,7 +29,7 @@ async function expectHost(expected) {
     if (expected === false && rows?.length === 0) return
     if (expected !== false && rows?.length === 1 && rows[0].status === 'Online') {
       assert.match(rows[0].id, /^[a-f0-9]{64}$/)
-      assert.equal(rows[0].capacity, 1)
+      assert.equal(rows[0].unbounded, true)
       if (expected) assert.equal(rows[0].id, expected)
       return rows[0].id
     }
@@ -72,7 +72,7 @@ try {
   created = docker('run', '-d', '--name', name, '--network', 'none', '--read-only',
     '--security-opt', 'no-new-privileges', '--security-opt', 'seccomp=' + profile, '--cap-drop', 'ALL',
     '--tmpfs', '/tmp:rw,nosuid,nodev,size=512m,mode=1777', '--shm-size', '512m',
-    '--env', 'WUT_HOST_ENABLED=1', '--env', 'WUT_SESSION_LIMIT=1',
+    '--env', 'WUT_HOST_ENABLED=1',
     '--mount', 'type=volume,src=' + volume + ',dst=/var/lib/wut',
     '--mount', 'type=bind,src=' + files + ',dst=/opt/check,readonly',
     '--mount', 'type=bind,src=' + join(files, 'network.json') + ',dst=/opt/wut/desktop/network.json,readonly',

@@ -25,6 +25,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -123,6 +124,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
     var tabMenu by remember { mutableStateOf<String?>(null) }
     var newTab by activity::newTabRequested
     var newTabUrl by remember { mutableStateOf(WOLVESVILLE_URL) }
+    var libraryGame by remember { mutableStateOf<Favorite?>(null) }
     var newTabGame by remember { mutableStateOf(true) }
     var renamingTab by remember { mutableStateOf<String?>(null) }
     var tabName by remember { mutableStateOf("") }
@@ -147,8 +149,11 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
     }
     // Reuse the ordinary independent-tab flow, after session restore. Never navigate an existing
     // cloud session, overwrite an active tab, or accept profile or proxy settings from an intent.
-    LaunchedEffect(activity.incomingUrl) {
+    LaunchedEffect(activity.incomingUrl, newTab) {
         val url = activity.incomingUrl ?: return@LaunchedEffect
+        // Keep an open game/profile draft intact. NewTabDialog remembers its initial URL and
+        // host until it closes, so handing off a link to that same instance would lose it.
+        if (newTab) return@LaunchedEffect
         activity.consumeIncomingUrl()
         panel = null
         cloudPlay = false
@@ -277,8 +282,9 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                     "profiles" -> ProfilesPanel(engine, th, onConfirm = { text, action -> confirm = text to action })
                     "performance" -> PerformancePanel(activity, engine, diagnostics, th)
                     "network" -> NetworkPanel(activity, engine, th)
-                    "games" -> GamesPanel(engine, th, onOpen = { url ->
-                        newTabUrl = url; newTabGame = true; newTab = true; panel = null
+                    "games" -> GamesPanel(engine, th, onDismiss = { panel = null }, onOpen = { game ->
+                        libraryGame = game
+                        newTabUrl = game.url; newTabGame = true; newTab = true; panel = null
                     })
                     else -> Column(Modifier.verticalScroll(rememberScrollState())) {
                         Text(t("Space for your next game.", "พื้นที่สำหรับเกมถัดไปของคุณ"), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 12.dp))
@@ -293,7 +299,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                                 chooseAgent = true
                             }
                         }
-                        CloudHostSwitch(activity, th, engine.cloudDirectory.origins.isNotEmpty())
+                        CloudHostSwitch(activity, th)
                         MenuRow(Icons.Default.Person, t("Browser profiles", "โปรไฟล์เบราว์เซอร์")) { panel = "profiles" }
                         MenuRow(Icons.Default.GridView, t("Split view", "แบ่งหน้าจอ")) { panel = null; splitPicker = true }
                         MenuRow(Icons.Default.Speed, t("Performance monitor", "ตรวจประสิทธิภาพ")) { panel = "performance" }
@@ -351,7 +357,8 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                 confirmButton = { TextButton(onClick = { engine.closeTab(id, true); activity.closeRequested = null }) { Text(t("Close tab", "ปิดแท็บ")) } },
                 dismissButton = { TextButton(onClick = { activity.closeRequested = null }) { Text(t("Keep playing", "เล่นต่อ")) } })
         }
-        if (newTab) NewTabDialog(engine, th, newTabUrl, newTabGame, onDismiss = {
+        if (newTab) NewTabDialog(engine, th, newTabUrl, newTabGame, libraryGame, onDismiss = {
+            libraryGame = null
             newTab = false
             newTabUrl = WOLVESVILLE_URL
             newTabGame = true
@@ -366,7 +373,7 @@ fun BrowserScreen(activity: MainActivity, engine: BrowserEngine, diagnostics: Di
                 confirmButton = { TextButton(onClick = { if (engine.renameTab(id, tabName)) renamingTab = null }) { Text(t("Save", "บันทึก")) } },
                 dismissButton = { TextButton(onClick = { renamingTab = null }) { Text(t("Cancel", "ยกเลิก")) } })
         }
-        if (splitPicker) SplitPicker(engine, tablet, activity, th, onDismiss = { splitPicker = false })
+        if (splitPicker) SplitPicker(engine, th, onDismiss = { splitPicker = false })
         chooserSlot?.let { slot ->
             AlertDialog(onDismissRequest = { chooserSlot = null }, title = { Text(t("Choose a tab", "เลือกแท็บ")) }, text = {
                 LazyColumn { items(engine.tabs, key = { it.id }) { tab ->
@@ -489,6 +496,14 @@ private fun SplitContent(engine: BrowserEngine, ids: List<String>, th: Boolean, 
                 pane(0, Modifier.weight(ratio).fillMaxWidth())
                 SplitHandle(false) { ratio = (ratio + it / heightPx).coerceIn(.2f, .8f) }
                 pane(1, Modifier.weight(1 - ratio).fillMaxWidth())
+            }
+            ids.size != 4 -> Column(Modifier.fillMaxSize()) {
+                val columns = kotlin.math.ceil(kotlin.math.sqrt(ids.size * if (landscape) 1.5 else 0.7)).toInt()
+                ids.indices.chunked(columns).forEach { row ->
+                    Row(Modifier.weight(1f).fillMaxWidth()) {
+                        row.forEach { pane(it, Modifier.weight(1f).fillMaxHeight()) }
+                    }
+                }
             }
             else -> Column(Modifier.fillMaxSize()) {
                 Row(Modifier.weight(rowRatio).fillMaxWidth()) {
@@ -645,14 +660,13 @@ private fun FullscreenPicker(activity: MainActivity, th: Boolean) {
 private fun directMessage(issue: DirectIssue, th: Boolean): String {
     fun t(en: String, thai: String) = if (th) thai else en
     return when (issue) {
-        DirectIssue.INVALID -> t("Use a WUT1 code from a trusted host.", "ใช้รหัส WUT1 จากเครื่องที่ไว้ใจ")
+        DirectIssue.INVALID -> t("Use a WUT1 / WUT2 code from a trusted host.", "ใช้รหัส WUT1 / WUT2 จากเครื่องที่ไว้ใจ")
         DirectIssue.EXPIRED -> t("Check your clock or request a new code. Codes last 10 minutes.", "ตรวจเวลาบนอุปกรณ์หรือขอรหัสใหม่ รหัสใช้ได้ 10 นาที")
         DirectIssue.DENIED -> t("Access denied. Check for a used code or revoked device.", "เครื่องปฏิเสธสิทธิ์ ตรวจว่ารหัสใช้แล้วหรือถูกเพิกถอน")
         DirectIssue.WSS -> t("Check WebSocket (WSS) access.", "ตรวจว่าเครือข่ายอนุญาต WebSocket (WSS)")
         DirectIssue.RATE -> t("Too many requests. Try again later.", "คำขอมากเกินไป โปรดลองอีกครั้งภายหลัง")
-        DirectIssue.LIMIT -> t("Sixteen hosts saved. Forget one first.", "บันทึกได้ 16 เครื่อง ลืมเครื่องเดิมก่อน")
         DirectIssue.STORAGE -> t("Cannot update saved hosts.", "แก้ไขรายชื่อเครื่องที่บันทึกไว้ไม่ได้")
-        DirectIssue.OFFLINE -> t("Unreachable. Check HTTPS and WSS.", "ติดต่อไม่ได้ ตรวจสอบ HTTPS และ WSS")
+        DirectIssue.OFFLINE -> t("No connection. Check the host, address and clock. NAT or CGNAT may block direct access without a relay.", "เชื่อมไม่ได้ ตรวจโฮสต์ ที่อยู่ และเวลา NAT หรือ CGNAT อาจปิดกั้นการเชื่อมโดยตรงเมื่อไม่มี Relay")
     }
 }
 
@@ -694,13 +708,22 @@ private fun directMessage(issue: DirectIssue, th: Boolean): String {
             Text(if (pairing) t("Connecting…", "กำลังเชื่อมต่อ…") else t("Connect", "เชื่อมต่อ"))
         }
         TextButton(enabled = available && !pairing, onClick = {
+            com.google.mlkit.vision.codescanner.GmsBarcodeScanning.getClient(context).startScan()
+                .addOnSuccessListener { result ->
+                    val value = result.rawValue.orEmpty()
+                    if (value.length <= 1205 && value.startsWith("WUT")) { code = value; pair() }
+                    else error = directMessage(DirectIssue.INVALID, th)
+                }.addOnFailureListener { error = t("Camera unavailable. Choose an image or paste the code.",
+                    "เปิดกล้องไม่ได้ เลือกรูปหรือวางรหัสแทน") }
+        }) { Text(t("Camera", "กล้อง")) }
+        TextButton(enabled = available && !pairing, onClick = {
             runCatching { picker.launch("image/*") }.onFailure { error = t("Paste the code instead.", "โปรดวางรหัส") }
         }) { Text(t("Scan QR image", "สแกนรูป QR")) }
     }
     error?.let { Text(it) }
 }
 
-@Composable private fun NewTabDialog(engine: BrowserEngine, th: Boolean, initialUrl: String, initialGame: Boolean, onDismiss: () -> Unit) {
+@Composable private fun NewTabDialog(engine: BrowserEngine, th: Boolean, initialUrl: String, initialGame: Boolean, libraryGame: Favorite?, onDismiss: () -> Unit) {
     fun t(en: String, thai: String) = if (th) thai else en
     var url by remember { mutableStateOf(initialUrl) }
     var machine by remember { mutableStateOf<CloudTarget?>(null) }
@@ -727,9 +750,9 @@ private fun directMessage(issue: DirectIssue, th: Boolean): String {
     val profileAvailable = engine.multiProfileSupported && (selected == null ||
         (available && machines?.any { it.available && (selected == CloudTarget.Auto || selected.id == it.target.id) } == true))
     AlertDialog(onDismissRequest = onDismiss, title = { Text(t("New tab", "แท็บใหม่")) }, text = { Column(Modifier.verticalScroll(rememberScrollState())) {
-        WutTextField(th, url, { url = it }, label = { Text("HTTPS URL") }, singleLine = true,
+        WutTextField(th, url, { url = it }, enabled = libraryGame == null, label = { Text("HTTPS URL") }, singleLine = true,
             isError = !validUrl, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri))
-        Toggle(t("Game tab · protect from automatic suspension", "แท็บเกม · ป้องกันการพักอัตโนมัติ"), game) { game = it }
+        if (libraryGame == null) Toggle(t("Game tab · protect from automatic suspension", "แท็บเกม · ป้องกันการพักอัตโนมัติ"), game) { game = it }
         Toggle(t("Add to tab list without loading", "เพิ่มรายการไว้ก่อน ยังไม่โหลด"), background) { background = it }
         Spacer(Modifier.height(10.dp))
         Text(t("New independent profile", "โปรไฟล์อิสระใหม่"), fontWeight = FontWeight.SemiBold)
@@ -812,44 +835,129 @@ private fun directMessage(issue: DirectIssue, th: Boolean): String {
             machine = host.target
             refresh++
         }
-        engine.favorites.take(5).forEach { favorite -> TextButton(onClick = { url = favorite.url; game = true }) { Text(favorite.name) } }
+        if (libraryGame == null) engine.favorites.forEach { favorite -> TextButton(onClick = { url = favorite.url; game = true }) { Text(favorite.name) } }
     } }, confirmButton = {
         TextButton(onClick = {
-            if (validUrl && profileAvailable && engine.addTab(url, isGame = game, select = !background, cloud = selected).isNotBlank()) onDismiss()
+            if (validUrl && profileAvailable && engine.addTab(url, isGame = game, select = !background, cloud = selected, gameId = libraryGame?.id).isNotBlank()) onDismiss()
         }, enabled = validUrl && profileAvailable) { Text(t("Open", "เปิด")) }
     }, dismissButton = { TextButton(onClick = onDismiss) { Text(t("Cancel", "ยกเลิก")) } })
 }
 
-@Composable private fun SplitPicker(engine: BrowserEngine, tablet: Boolean, activity: MainActivity, th: Boolean, onDismiss: () -> Unit) {
+@Composable private fun SplitPicker(engine: BrowserEngine, th: Boolean, onDismiss: () -> Unit) {
     val limit = engine.resourceGuidance.maxVisiblePanes
-    val existingPanes = engine.visibleIds.size
     var chosen by remember { mutableStateOf(engine.visibleIds.toList()) }
-    var count by remember { mutableIntStateOf(if (chosen.size>=4) 4 else if(chosen.size>=2) 2 else 1) }
     AlertDialog(onDismissRequest=onDismiss,title={Text(if(th) "แบ่งพื้นที่เล่น" else "Split your play space")},text={Column {
-        Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) { listOf(1,2,4).forEach { n -> FilterChip(count==n,onClick={count=n},label={Text("$n")},enabled=n != 4 || tablet || n <= existingPanes) } }
-        Text(if(th) "แนะนำขณะนี้ $limit ช่องตาม RAM และความร้อน · 4 ช่องต้องใช้จอใหญ่" else "Current resource guidance: $limit panes. Four panes also require a large screen.",fontSize=11.sp)
-        Text(if(th) "เลือก $count แท็บ · ลากตัวแบ่งเพื่อปรับขนาด" else "Choose $count tabs · drag dividers to resize",fontSize=12.sp,modifier=Modifier.padding(vertical=8.dp))
-        LazyColumn(Modifier.heightIn(max=280.dp)) {items(engine.tabs,key={it.id}) {tab -> Row(Modifier.fillMaxWidth().clickable {chosen=if(tab.id in chosen)chosen-tab.id else (chosen+tab.id).takeLast(count)},verticalAlignment=Alignment.CenterVertically) {
-            Checkbox(tab.id in chosen,{chosen=if(tab.id in chosen)chosen-tab.id else (chosen+tab.id).takeLast(count)});Text(tab.displayTitle,maxLines=1,overflow=TextOverflow.Ellipsis)
+        Text(if(th) "เลือกแล้ว ${chosen.size} แท็บ · แนะนำ $limit ช่องตามทรัพยากรเครื่อง"
+            else "${chosen.size} tabs selected · $limit panes recommended for this device", fontSize=12.sp)
+        TextButton(onClick = { chosen = if (chosen.size == engine.tabs.size) emptyList() else engine.tabs.map { it.id } }) {
+            Text(if (th) "เลือกทั้งหมด / ล้างการเลือก" else "Select all / clear")
+        }
+        LazyColumn(Modifier.heightIn(max=280.dp)) {items(engine.tabs,key={it.id}) {tab -> Row(Modifier.fillMaxWidth().clickable {chosen=if(tab.id in chosen)chosen-tab.id else chosen+tab.id},verticalAlignment=Alignment.CenterVertically) {
+            Checkbox(tab.id in chosen,{chosen=if(tab.id in chosen)chosen-tab.id else chosen+tab.id});Text(tab.displayTitle,maxLines=1,overflow=TextOverflow.Ellipsis)
         } } }
-    }},confirmButton={TextButton(onClick={engine.setVisibleTabs(chosen.take(count));onDismiss()},enabled=chosen.size>=count) {Text(if(th) "แสดง" else "Show")}},dismissButton={TextButton(onClick=onDismiss){Text(if(th) "ยกเลิก" else "Cancel")}})
+    }},confirmButton={TextButton(onClick={engine.setVisibleTabs(chosen);onDismiss()},enabled=chosen.isNotEmpty()) {Text(if(th) "แสดง" else "Show")}},dismissButton={TextButton(onClick=onDismiss){Text(if(th) "ยกเลิก" else "Cancel")}})
 }
 
-@Composable private fun GamesPanel(engine: BrowserEngine, th: Boolean, onOpen: (String) -> Unit) {
-    var editing by remember {mutableStateOf<Favorite?>(null)}
-    var adding by remember {mutableStateOf(false)}
-    var name by remember {mutableStateOf("")}
-    var url by remember {mutableStateOf("https://")}
-    Column(Modifier.verticalScroll(rememberScrollState())) {
-        Text(if(th) "เกมทำงานบนเครื่องคุณและเชื่อมต่อผู้ให้บริการโดยตรง" else "Games run on your device and connect directly to their providers.",fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
-        engine.favorites.forEach {favorite ->
-            Card(Modifier.fillMaxWidth().padding(top=12.dp)) {Column(Modifier.padding(12.dp)) {
-                Row(verticalAlignment=Alignment.CenterVertically) { Icon(Icons.Default.SportsEsports,null,tint=MaterialTheme.colorScheme.secondary);Spacer(Modifier.width(12.dp));Column(Modifier.weight(1f)){Text(favorite.name,fontWeight=FontWeight.SemiBold);Text(favorite.url,fontSize=10.sp,maxLines=1,overflow=TextOverflow.Ellipsis)};IconButton(onClick={onOpen(favorite.url)}){Icon(Icons.Default.PlayArrow,if(th) "เปิดเกม" else "Open game")} }
-                Row {TextButton(onClick={editing=favorite;name=favorite.name;url=favorite.url}){Text(if(th) "แก้ไข" else "Edit")};IconButton(onClick={engine.moveFavorite(favorite.id,-1)}){Icon(Icons.Default.ArrowUpward,if(th) "เลื่อนขึ้น" else "Move up",Modifier.size(17.dp))};IconButton(onClick={engine.moveFavorite(favorite.id,1)}){Icon(Icons.Default.ArrowDownward,if(th) "เลื่อนลง" else "Move down",Modifier.size(17.dp))};IconButton(onClick={engine.removeFavorite(favorite.id)}){Icon(Icons.Default.DeleteOutline,if(th) "ลบ" else "Delete",Modifier.size(17.dp))}}
-            }}
+@Composable
+private fun GamesPanel(engine: BrowserEngine, th: Boolean, onDismiss: () -> Unit, onOpen: (Favorite) -> Unit) {
+    fun t(en: String, thai: String) = if (th) thai else en
+    var editing by remember { mutableStateOf<Favorite?>(null) }
+    var rename by remember { mutableStateOf<BrowserProfile?>(null) }
+    var deleting by remember { mutableStateOf<BrowserProfile?>(null) }
+    var closing by remember { mutableStateOf<String?>(null) }
+    var group by remember { mutableStateOf<String?>(null) }
+    val groups = engine.favorites.map { it.group }.filter { it.isNotEmpty() }.distinct()
+    val list = engine.favorites.filter { group !in groups || it.group == group }
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        item {
+            Text(t("Open a saved instance or create a fresh profile. Cloud data may expire after closing.",
+                "เปิดอินสแตนซ์เดิมหรือสร้างโปรไฟล์ใหม่ ข้อมูลบนคลาวด์อาจหมดอายุหลังปิดแท็บ"), fontSize = 12.sp)
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FilterChip(group !in groups, { group = null }, label = { Text(t("All", "ทั้งหมด")) })
+                groups.forEach { label -> FilterChip(group == label, { group = label }, label = { Text(label) }) }
+            }
+            OutlinedButton(onClick = { editing = Favorite(id = "", name = "", url = "https://", group = group.orEmpty()) },
+                Modifier.fillMaxWidth()) { Icon(Icons.Default.Add, null); Text(t("Add a game website", "เพิ่มเว็บไซต์เกม")) }
         }
-        OutlinedButton(onClick={adding=true;name="";url="https://"},Modifier.fillMaxWidth().padding(top=16.dp)){Icon(Icons.Default.Add,null);Text(if(th) "เพิ่มเว็บไซต์เกม" else "Add a game website")}
-        if(adding||editing!=null) {WutTextField(th, name,{name=it},label={Text(if(th) "ชื่อเกม" else "Name")},modifier=Modifier.fillMaxWidth());WutTextField(th, url,{url=it},label={Text("HTTPS URL")},modifier=Modifier.fillMaxWidth());Row{TextButton(onClick={val okay=editing?.let{engine.editFavorite(it.id,name,url)}?:engine.addFavorite(name,url);if(okay){adding=false;editing=null}}){Text(if(th) "บันทึก" else "Save")};TextButton(onClick={adding=false;editing=null}){Text(if(th) "ยกเลิก" else "Cancel")}}}
+        list.forEach { game ->
+            item(key = "game-${game.id}") {
+                Card(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(12.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(game.icon, fontSize = 26.sp)
+                            Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                                Text(game.name, fontWeight = FontWeight.Bold)
+                                Text(listOf(game.group, game.url).filter { it.isNotBlank() }.joinToString(" · "),
+                                    fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                            IconButton(onClick = { onOpen(game) }) {
+                                Icon(Icons.Default.PlayArrow, t("Open game", "เปิดเกม"))
+                            }
+                        }
+                        Row(Modifier.horizontalScroll(rememberScrollState())) {
+                            TextButton(onClick = { onOpen(game) }) { Text(t("+ Clone", "+ โคลน")) }
+                            TextButton(onClick = { editing = game }) { Text(t("Edit", "แก้ไข")) }
+                            IconButton(onClick = { engine.moveFavorite(game.id, -1) }) { Icon(Icons.Default.ArrowUpward, t("Move up", "เลื่อนขึ้น")) }
+                            IconButton(onClick = { engine.moveFavorite(game.id, 1) }) { Icon(Icons.Default.ArrowDownward, t("Move down", "เลื่อนลง")) }
+                            IconButton(onClick = { engine.removeFavorite(game.id) }) { Icon(Icons.Default.DeleteOutline, t("Remove game, keep profiles", "ลบเกม เก็บโปรไฟล์")) }
+                        }
+                    }
+                }
+            }
+            items(engine.profiles.filter { it.gameId == game.id }, key = { it.id }) { profile ->
+                val open = engine.tabs.firstOrNull { it.profileId == profile.id && it.openerTabId == null }
+                Column(Modifier.fillMaxWidth().padding(start = 14.dp)) {
+                    Text(profile.name, fontWeight = FontWeight.SemiBold)
+                    Text("${profile.cloud?.name ?: "Local"} · ${profile.instanceId?.take(8)}", fontSize = 11.sp)
+                    Row(Modifier.horizontalScroll(rememberScrollState())) {
+                        TextButton(onClick = { if (engine.reopenProfile(profile.id) != null) onDismiss() }) {
+                            Text(if (open != null) t("View", "ดู") else t("Open", "เปิด"))
+                        }
+                        if (open != null) TextButton(onClick = { closing = open.id }) { Text(t("Close", "ปิด")) }
+                        TextButton(onClick = { rename = profile }) { Text(t("Rename", "เปลี่ยนชื่อ")) }
+                        IconButton(onClick = { engine.moveInstance(profile.id, -1) }) { Icon(Icons.Default.ArrowUpward, t("Move up", "เลื่อนขึ้น")) }
+                        IconButton(onClick = { engine.moveInstance(profile.id, 1) }) { Icon(Icons.Default.ArrowDownward, t("Move down", "เลื่อนลง")) }
+                        IconButton(onClick = { deleting = profile }) { Icon(Icons.Default.DeleteOutline, t("Delete instance", "ลบอินสแตนซ์")) }
+                    }
+                }
+            }
+        }
+    }
+    editing?.let { old ->
+        var draft by remember(old) { mutableStateOf(old) }
+        val add = old.id.isEmpty()
+        AlertDialog(onDismissRequest = { editing = null }, title = { Text(t("Game details", "ข้อมูลเกม")) },
+            text = { Column(Modifier.verticalScroll(rememberScrollState())) {
+                WutTextField(th, draft.name, { draft = draft.copy(name = it.take(120)) }, label = { Text(t("Name", "ชื่อเกม")) })
+                WutTextField(th, draft.url, { draft = draft.copy(url = it) }, label = { Text("HTTPS URL") }, isError = UrlPolicy.normalize(draft.url) == null)
+                WutTextField(th, draft.group, { draft = draft.copy(group = it.take(48)) }, label = { Text(t("Group", "กลุ่ม")) })
+                WutTextField(th, draft.icon, { if (it.length <= 12) draft = draft.copy(icon = it) }, label = { Text(t("Icon or emoji", "ไอคอนหรืออีโมจิ")) })
+            } }, confirmButton = { TextButton(onClick = {
+                if (if (add) engine.addFavorite(draft.name, draft.url, draft.group, draft.icon)
+                    else engine.editFavorite(old.id, draft.name, draft.url, draft.group, draft.icon)) {
+                    group = draft.group.trim()
+                    editing = null
+                }
+            }, enabled = UrlPolicy.normalize(draft.url) != null) { Text(t("Save", "บันทึก")) } },
+            dismissButton = { TextButton(onClick = { editing = null }) { Text(t("Cancel", "ยกเลิก")) } })
+    }
+    rename?.let { profile ->
+        var name by remember(profile) { mutableStateOf(profile.name) }
+        AlertDialog(onDismissRequest = { rename = null }, text = { WutTextField(th, name, { name = it.take(120) }) },
+            confirmButton = { TextButton(onClick = { engine.renameProfile(profile.id, name); rename = null },
+                enabled = name.isNotBlank()) { Text(t("Rename", "เปลี่ยนชื่อ")) } })
+    }
+    if (deleting != null || closing != null) {
+        val title = if (deleting != null) t("Delete ${deleting?.name} and its stored website data?", "ลบ ${deleting?.name} และข้อมูลเว็บไซต์ของอินสแตนซ์นี้หรือไม่")
+            else t("Close this session? Remote data may be lost.", "ปิดเซสชันนี้หรือไม่ ข้อมูลบนเครื่องระยะไกลอาจหายไป")
+        fun cancel() { deleting = null; closing = null }
+        AlertDialog(onDismissRequest = ::cancel, title = { Text(title) }, confirmButton = {
+            TextButton(onClick = {
+                deleting?.let { engine.deleteProfile(it.id) }
+                closing?.let { engine.closeTab(it, true) }
+                cancel()
+            }) { Text(t("Confirm", "ยืนยัน")) }
+        }, dismissButton = { TextButton(onClick = ::cancel) { Text(t("Cancel", "ยกเลิก")) } })
     }
 }
 
@@ -1071,8 +1179,11 @@ private fun resourceReason(reason: String, th: Boolean): String {
         Text(t("Language","ภาษา"),fontWeight=FontWeight.SemiBold)
         Row(horizontalArrangement=Arrangement.spacedBy(5.dp)){listOf("th" to "ไทย","en" to "English","system" to t("System","ระบบ")).forEach{(key,label)->FilterChip(s.language==key,{engine.updateSettings(s.copy(language=key))},label={Text(label)})}}
         Text(t("Resource mode","โหมดทรัพยากร"),fontWeight=FontWeight.SemiBold)
-        PerformanceMode.entries.forEach{mode->Row(Modifier.fillMaxWidth().clickable{engine.updateSettings(s.copy(performanceMode=mode))},verticalAlignment=Alignment.CenterVertically){RadioButton(s.performanceMode==mode,{engine.updateSettings(s.copy(performanceMode=mode))});Text(when(mode){PerformanceMode.AUTO->t("Automatic · recommended","อัตโนมัติ · แนะนำ");PerformanceMode.ECO->t("Save resources","ประหยัดทรัพยากร");PerformanceMode.BALANCED->t("Balanced","สมดุล");PerformanceMode.PERFORMANCE->t("High performance","ประสิทธิภาพสูง");PerformanceMode.CUSTOM->t("Custom","กำหนดเอง")})}}
-        Text(t("Every mode responds to critical heat or low memory. Visible tabs and protected game tabs stay active; pinned or Keep running ordinary tabs can be reclaimed in a crisis.","ทุกโหมดมีการรับมือความร้อนและ RAM วิกฤต แท็บที่แสดงกับแท็บเกมได้รับการป้องกัน ส่วนแท็บทั่วไปที่ปักหมุดหรือคงการทำงานอาจถูกคืนหน่วยความจำในภาวะวิกฤต"),fontSize=11.sp)
+        Toggle(t("Smart resource management", "จัดการทรัพยากรอัตโนมัติ"), s.smartResources) {
+            engine.updateSettings(s.copy(smartResources = it))
+        }
+        if (s.smartResources) PerformanceMode.entries.forEach{mode->Row(Modifier.fillMaxWidth().clickable{engine.updateSettings(s.copy(performanceMode=mode))},verticalAlignment=Alignment.CenterVertically){RadioButton(s.performanceMode==mode,{engine.updateSettings(s.copy(performanceMode=mode))});Text(when(mode){PerformanceMode.AUTO->t("Automatic · recommended","อัตโนมัติ · แนะนำ");PerformanceMode.ECO->t("Save resources","ประหยัดทรัพยากร");PerformanceMode.BALANCED->t("Balanced","สมดุล");PerformanceMode.PERFORMANCE->t("High performance","ประสิทธิภาพสูง");PerformanceMode.CUSTOM->t("Custom","กำหนดเอง")})}}
+        if (s.smartResources) Text(t("Every mode responds to critical heat or low memory. Visible tabs and protected game tabs stay active; pinned or Keep running ordinary tabs can be reclaimed in a crisis.","ทุกโหมดมีการรับมือความร้อนและ RAM วิกฤต แท็บที่แสดงกับแท็บเกมได้รับการป้องกัน ส่วนแท็บทั่วไปที่ปักหมุดหรือคงการทำงานอาจถูกคืนหน่วยความจำในภาวะวิกฤต"),fontSize=11.sp)
         if (s.performanceMode == PerformanceMode.CUSTOM) {
             Metric(t("Resident WebView budget","งบจำนวน WebView"), s.customResidentCap.toString())
             Slider(value = s.customResidentCap.toFloat(), onValueChange = { engine.updateSettings(s.copy(customResidentCap = it.roundToInt().coerceIn(1, 16))) }, valueRange = 1f..16f, steps = 14)

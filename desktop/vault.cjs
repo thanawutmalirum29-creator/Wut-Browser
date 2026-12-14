@@ -121,4 +121,69 @@ function createVault(directory, storage, platform = process.platform) {
     }
   }
 }
-module.exports = {createVault}
+// Capabilities live only in the main process. Locked Linux keyrings use memory only.
+function peers(directory, storage) {
+  const file = path.join(directory, 'peer-hosts.enc')
+  const unlocked = () => storage.isEncryptionAvailable() && (process.platform !== 'linux' ||
+    ['gnome_libsecret','kwallet','kwallet5','kwallet6'].includes(storage.getSelectedStorageBackend()))
+  const rows = new Map()
+  let writable = false
+  try {
+    if (unlocked()) {
+      if (fs.existsSync(file)) {
+        const data = unseal(storage, fs.readFileSync(file))
+        if (data.protocol !== 'wut-peer-v2') throw Error('Wrong vault')
+        for (const row of data.hosts) rows.set(row.id, row)
+      }
+      writable = true
+    }
+  } catch { rows.clear() }
+  function save() {
+    if (!writable || !unlocked()) return
+    const data = seal(storage, {protocol:'wut-peer-v2', hosts:[...rows.values()]})
+    fs.writeFileSync(file + '.tmp', data, {mode:0o600, flush:true})
+    fs.renameSync(file + '.tmp', file)
+  }
+  const relay = require('./network.json').relay
+  return async (op, value) => {
+    const { call, parseCode } = await import('./host/peer.mjs')
+    const info = async row => {
+      const start = Date.now()
+      const view = { id: row.id, name: row.alias, direct:true, device: row.device }
+      if (op !== 'saved') try {
+        const h = await call(row, {op:'info'}, relay)
+        if (h.id === row.id && h.status === 'Online') return {...view, status:'Online', unbounded:true,
+          sessions:h.sessions, rtc:false, ping:Date.now()-start}
+      } catch { /* Only a verified response is online. */ }
+      return {...view, status:'Unreachable'}
+    }
+    if (op === 'pair') {
+      const ticket = parseCode(value)
+      const result = await call(ticket, {op:'pair', name:'Wut Desktop'}, relay)
+      if (result.id !== ticket.id || !/^[a-f0-9]{64}$/.test(result.grant) || typeof result.name !== 'string') throw Error('Bad grant')
+      const row = { ...ticket, token:result.grant, alias:result.name.slice(0,48),
+        device:require('node:crypto').createHash('sha256').update(result.grant).digest('hex').slice(0,10) }
+      delete row.expires
+      rows.set(row.id, row)
+      save()
+      return info(row)
+    }
+    if (op === 'list' || op === 'saved') return Promise.all([...rows.values()].map(info))
+    if (op === 'select' && value === 'auto') return (await Promise.all([...rows.values()].map(info))).find(h => h.status === 'Online')
+    const row = rows.get(typeof value === 'string' ? value : op === 'session' ? value?.host : value?.id)
+    if (!row) return null
+    if (op === 'select') return info(row)
+    if (op === 'forget') { rows.delete(row.id); save(); return true }
+    if (op === 'rename' && typeof value.alias === 'string' && value.alias.trim() && value.alias.length <= 48) {
+      row.alias = value.alias.trim()
+      save()
+      return true
+    }
+    if (op === 'session' && ['open','frame','quality','back','forward','reload','control','navigate','close'].includes(value?.op)) {
+      try { return {value:await call(row, value, relay)} }
+      catch (e) { return {status:({gone:410,denied:403,busy:429})[e.message] || 503} }
+    }
+    throw Error('Unsupported operation')
+  }
+}
+module.exports = {createVault, peers}

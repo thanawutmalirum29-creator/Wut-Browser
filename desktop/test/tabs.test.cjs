@@ -180,3 +180,18 @@ test('Auto drawing hints shed hidden work and respond to device heat and GPU pro
     assert.equal(observe(.6, 10, false, 'nominal', 5), false)
   }
 })
+
+test('a library instance reopens only its own persistent partition', t => {
+  const saved = store(t)
+  const instance = randomUUID()
+  const first = saved.create(randomUUID(), 'https://game.example', 'main', instance)
+  const other = saved.create(randomUUID(), first.url, randomUUID(), instance)
+  const clone = saved.create(randomUUID(), first.url, 'main', randomUUID())
+  assert.equal(new Set([first, other, clone].map(row => row.profileId)).size, 3)
+  assert.throws(() => saved.create(randomUUID(), first.url, 'main', instance))
+  saved.rows.delete(first.id)
+  saved.save()
+  const reopened = new TabStore(path.dirname(saved.file)).create(randomUUID(), first.url, 'main', instance)
+  assert.equal(reopened.profileId, first.profileId)
+  assert.notEqual(reopened.sessionId, first.sessionId)
+})

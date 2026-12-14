@@ -4,6 +4,15 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class BrowserPolicyTest {
+    @Test fun `link upgrades remove the parsed HTTP port without rewriting the URL suffix`() {
+        assertEquals("https://example.org/a%2Fb?v=:80#p", UrlPolicy.externalLink("http://example.org:080/a%2Fb?v=:80#p"))
+        assertEquals("https://[2001:db8::1]/", UrlPolicy.externalLink("HTTP://[2001:db8::1]:80/"))
+        assertEquals("https://[2001:db8::80]?x", UrlPolicy.externalLink("http://[2001:db8::80]?x"))
+        assertNull(UrlPolicy.externalLink("http://example.org:/"))
+        assertNull(UrlPolicy.externalLink("https://example.org:?q"))
+        assertNull(UrlPolicy.externalLink("http://user@example.org:080/"))
+    }
+
     @Test fun `browser role input only opens explicit external web addresses`() {
         assertEquals("https://example.org/game?a=1#room", UrlPolicy.externalLink("http://example.org:80/game?a=1#room"))
         assertEquals("https://example.org/%2F?a=%25#x", UrlPolicy.externalLink("HTTPS://example.org/%2F?a=%25#x"))

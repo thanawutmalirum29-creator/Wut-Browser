@@ -9,7 +9,7 @@ from android_versions import VERSION
 from desktop_evidence import WEB_ARCHIVE, package_names
 from merge_evidence import REPO, check, digest, one
 
-TAG = "v" + VERSION
+TAG = "v" + VERSION + ("-preview" if os.environ.get("RELEASE_CHANNEL") == "preview" else "")
 
 
 def drafts_and_releases():

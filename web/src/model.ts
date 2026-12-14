@@ -4,7 +4,7 @@ export type Theme = 'system' | 'light' | 'dark';
 export type PerformanceMode = 'auto' | 'battery' | 'balanced' | 'performance';
 export interface LauncherSettings { lang: Language; theme: Theme; performance: PerformanceMode }
 export interface LauncherCard {
-  id: string; name: string; url: string; pinned: boolean; favorite: boolean;
+  id: string; gameId?: string; group?: string; icon?: string; name: string; url: string; pinned: boolean; favorite: boolean;
   order: number; createdAt: number; updatedAt: number;
 }
 export interface LaunchAttempt {
@@ -16,14 +16,13 @@ export interface LauncherState {
 }
 export interface StorageIssue { code: string; message: string; preserved: true }
 export type StoreStatus = 'loading' | 'ready' | 'blocked';
-export type CardInput = Pick<LauncherCard, 'name' | 'url'> & Partial<Pick<LauncherCard, 'pinned' | 'favorite'>>;
-export type CardPatch = Partial<Pick<LauncherCard, 'name' | 'url' | 'pinned' | 'favorite'>>;
+export type CardInput = Pick<LauncherCard, 'name' | 'url'> & Partial<Pick<LauncherCard, 'pinned' | 'favorite' | 'group' | 'icon'>>;
+export type CardPatch = Partial<Pick<LauncherCard, 'name' | 'url' | 'pinned' | 'favorite' | 'group' | 'icon'>>;
 export const DEFAULT_SETTINGS: Readonly<LauncherSettings> = Object.freeze({ lang: 'en', theme: 'system', performance: 'auto' });
 export const DATABASE_NAME = 'wut-web-launcher';
 export const HISTORY_LIMIT = 2000;
 const STORE = 'records';
 const CHANNEL = 'wut-web-launcher:committed';
-const CARD_LIMIT = 500;
 const controls = /[\p{Cc}\p{Cf}]/u;
 const identifier = /^[A-Za-z0-9][A-Za-z0-9_-]{0,95}$/;
 type Row = { key: string; schema: 1; kind: 'meta' | 'settings' | 'card' | 'history'; value: unknown };
@@ -71,9 +70,19 @@ function settings(value: unknown): LauncherSettings {
       !['auto', 'battery', 'balanced', 'performance'].includes(v.performance as string)) corrupt('Invalid launcher settings.');
   return { lang: v.lang as Language, theme: v.theme as Theme, performance: v.performance as PerformanceMode };
 }
+function decoration(value: {group?: unknown; icon?: unknown}) {
+  const fields: {group?: string; icon?: string} = {};
+  for (const key of ['group', 'icon'] as const) {
+    const raw = value[key];
+    if (raw === undefined) continue;
+    if (typeof raw !== 'string' || controls.test(raw) || raw.length > (key === 'group' ? 48 : 12)) invalid('Invalid game label.');
+    fields[key] = raw.trim();
+  }
+  return fields;
+}
 function card(value: unknown): LauncherCard {
-  const v = object(value); only(v, ['id', 'name', 'url', 'pinned', 'favorite', 'order', 'createdAt', 'updatedAt']);
-  const result = { id: id(v.id), name: name(v.name), url: validateUrl(v.url as string), pinned: v.pinned,
+  const v = object(value); only(v, ['id', 'name', 'url', 'pinned', 'favorite', 'order', 'createdAt', 'updatedAt', 'gameId', 'group', 'icon']);
+  const result = { id: id(v.id), ...decoration(v), ...(v.gameId === undefined ? {} : { gameId: id(v.gameId) }), name: name(v.name), url: validateUrl(v.url as string), pinned: v.pinned,
     favorite: v.favorite, order: time(v.order), createdAt: time(v.createdAt), updatedAt: time(v.updatedAt) };
   if (typeof result.pinned !== 'boolean' || typeof result.favorite !== 'boolean' || result.updatedAt < result.createdAt ||
       result.name !== v.name || result.url !== v.url) corrupt('Invalid saved card.');
@@ -98,7 +107,7 @@ function schema(value: unknown): void {
 }
 function validateState(value: unknown): LauncherState {
   const v = object(value); schema(v.schema); only(v, ['schema', 'cards', 'history', 'settings']);
-  if (!Array.isArray(v.cards) || !Array.isArray(v.history) || v.cards.length > CARD_LIMIT || v.history.length > HISTORY_LIMIT) corrupt('Invalid launcher collection.');
+  if (!Array.isArray(v.cards) || !Array.isArray(v.history) || v.history.length > HISTORY_LIMIT) corrupt('Invalid launcher collection.');
   const cards = v.cards.map(card), history = v.history.map(attempt);
   if (new Set(cards.map(item => item.id)).size !== cards.length || new Set(cards.map(item => item.order)).size !== cards.length ||
       new Set(history.map(item => item.id)).size !== history.length) corrupt('Duplicate saved identifiers or ordering.');
@@ -135,6 +144,7 @@ export interface LauncherStore {
   readonly state: LauncherState; readonly status: StoreStatus; readonly error: StorageIssue | null; readonly ready: Promise<void>;
   subscribe(listener: () => void): () => void;
   addCard(input: CardInput): Promise<LauncherCard>;
+  cloneCard(cardId: string): Promise<LauncherCard>;
   updateCard(id: string, patch: CardPatch): Promise<LauncherCard>;
   removeCard(id: string): Promise<void>;
   moveCard(id: string, direction: 'up' | 'down'): Promise<void>;
@@ -264,16 +274,30 @@ export function createLauncherStore(profile = 'main', initial: Readonly<Launcher
       const cleanName = name(input.name), url = validateUrl(input.url);
       if (input.pinned !== undefined && typeof input.pinned !== 'boolean' || input.favorite !== undefined && typeof input.favorite !== 'boolean') invalid('Invalid card flags.');
       return transaction(true, (current, editor) => {
-        if (current.cards.length >= CARD_LIMIT) invalid(`The launcher supports up to ${CARD_LIMIT} saved cards.`);
         const now = Date.now();
-        const added: LauncherCard = { id: crypto.randomUUID(), name: cleanName, url, pinned: input.pinned ?? false, favorite: input.favorite ?? false,
-          order: Math.max(-1, ...current.cards.map(item => item.order)) + 1, createdAt: now, updatedAt: now };
+        const added: LauncherCard = { id: crypto.randomUUID(), ...decoration(input), name: cleanName, url, pinned: input.pinned ?? false, favorite: input.favorite ?? false,
+          order: current.cards.reduce((n, item) => Math.max(n, item.order + 1), 0), createdAt: now, updatedAt: now };
         editor.put(row('card', added, `card:${added.id}`)); return { ...added };
       });
     },
+    async cloneCard(cardId) {
+      return transaction(true, (current, editor) => {
+        const source = current.cards.find(item => item.id === cardId);
+        if (!source) throw new LauncherError('not-found', 'Game removed.');
+        const now = Date.now();
+        const gameId = source.gameId ?? source.id;
+        const number = 1 + current.cards.filter(c => (c.gameId ?? c.id) === gameId).length;
+        // Only launcher metadata. A new identity can never select another instance's storage.
+        const copy: LauncherCard = { id: crypto.randomUUID(), gameId, ...decoration(source),
+          name: source.name.slice(0, 96) + ' · ' + number, url: source.url, pinned: source.pinned, favorite: false,
+          order: current.cards.reduce((n, item) => Math.max(n, item.order + 1), 0), createdAt: now, updatedAt: now };
+        editor.put(row('card', copy, 'card:' + copy.id));
+        return { ...copy };
+      });
+    },
     async updateCard(cardId, patch) {
-      const update: CardPatch = {};
-      if (Object.keys(patch).some(key => !['name', 'url', 'pinned', 'favorite'].includes(key))) invalid('Unknown card change.');
+      const update: CardPatch = decoration(patch);
+      if (Object.keys(patch).some(key => !['name', 'url', 'pinned', 'favorite', 'group', 'icon'].includes(key))) invalid('Unknown card change.');
       if (patch.name !== undefined) update.name = name(patch.name);
       if (patch.url !== undefined) update.url = validateUrl(patch.url);
       for (const key of ['pinned', 'favorite'] as const) if (patch[key] !== undefined) {

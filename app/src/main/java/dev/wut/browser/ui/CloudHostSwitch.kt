@@ -1,6 +1,13 @@
 package dev.wut.browser.ui
 
 import android.Manifest
+import android.graphics.Bitmap
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.ui.graphics.asImageBitmap
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.qrcode.QRCodeWriter
+import org.json.JSONObject
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -23,12 +30,18 @@ import dev.wut.browser.host.HostedWebView
 import kotlinx.coroutines.delay
 
 @Composable
-internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, configured: Boolean) {
+internal fun CloudHostSwitch(activity: MainActivity, th: Boolean) {
     fun t(en: String, thai: String) = if (th) thai else en
     var state by remember { mutableStateOf("off") }
     var sessions by remember { mutableIntStateOf(0) }
     var lastReport by remember { mutableLongStateOf(0) }
-    val running = state in setOf("online", "connecting")
+    var details by remember { mutableStateOf(JSONObject()) }
+    var show by remember { mutableStateOf(false) }
+    val running = state in setOf("ready", "connecting")
+    fun manage(op: String, value: String = "") {
+        activity.sendBroadcast(Intent(CloudHostService.QUERY).setPackage(activity.packageName)
+            .putExtra("op", op).putExtra("value", value))
+    }
     val supported = remember { Build.VERSION.SDK_INT >= 33 &&
         runCatching { HostedWebView.supported() }.getOrDefault(false) }
 
@@ -36,6 +49,7 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, configured: Bo
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
                 state = intent.getStringExtra("state") ?: "off"
+                details = JSONObject(intent.getStringExtra("details") ?: "{}")
                 sessions = intent.getIntExtra("sessions", 0)
                 lastReport = SystemClock.elapsedRealtime()
             }
@@ -64,22 +78,77 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean, configured: Bo
         Column(Modifier.weight(1f).padding(end = 10.dp)) {
             Text("Cloud Host")
             Text(when {
-                state == "online" -> t("Online · $sessions/2 sessions", "ออนไลน์ · $sessions/2 เซสชัน")
-                state == "connecting" -> t("Connecting to gateway…", "กำลังเชื่อมต่อเกตเวย์…")
-                state == "failed" -> t("Host unavailable. Check WebView and device key support.",
-                    "เปิดโฮสต์ไม่ได้ โปรดตรวจ WebView และการรองรับกุญแจของเครื่อง")
-                state == "permission" -> t("Allow notifications to show the Stop action.", "อนุญาตการแจ้งเตือนเพื่อแสดงปุ่มหยุด")
-                !configured -> t("No public gateway in this build.", "รุ่นนี้ยังไม่ได้ตั้งค่าเกตเวย์สาธารณะ")
+                state == "ready" -> t("Listening · $sessions tabs", "รอการเชื่อมต่อ · $sessions แท็บ")
+                state == "connecting" -> t("Preparing private host…", "กำลังเตรียมโฮสต์ส่วนตัว…")
+                state == "failed" -> t("Cannot start. Check WebView and the network.", "เปิดไม่ได้ ตรวจ WebView และเครือข่าย")
+                state == "permission" -> t("Allow notifications to show Stop.", "อนุญาตการแจ้งเตือนเพื่อแสดงปุ่มหยุด")
                 !supported -> t("Requires Android 13+ and a compatible WebView.", "ต้องใช้ Android 13 ขึ้นไปและ WebView ที่รองรับ")
-                else -> t("Allow public players to open isolated sites using your internet, IP and battery. 2 tabs · silent 1 FPS.",
-                    "อนุญาตผู้เล่นสาธารณะเปิดเว็บในแท็บแยกโดยใช้อินเทอร์เน็ต IP และแบตเตอรี่ของคุณ สูงสุด 2 แท็บ · 1 FPS ไม่มีเสียง")
+                else -> t("Only paired devices can use your IP, data and battery. Silent snapshots at 1 FPS.",
+                    "เฉพาะเครื่องที่จับคู่จะใช้ IP อินเทอร์เน็ตและแบตเตอรี่ของคุณ ภาพ 1 FPS ไม่มีเสียง")
             }, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Switch(checked = running, enabled = running || (configured && supported), onCheckedChange = { enabled ->
+        Switch(checked = running, enabled = running || supported, onCheckedChange = { enabled ->
             if (!enabled) {
                 activity.stopService(service)
                 state = "off"
-            } else if (Build.VERSION.SDK_INT >= 33) notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+                show = false
+            } else if (Build.VERSION.SDK_INT >= 33) {
+                show = true
+                notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
         })
     }
+    if (state != "ready") return
+    OutlinedButton({ show = !show }, Modifier.fillMaxWidth()) {
+        Text(t("Manage host · code and devices", "จัดการโฮสต์ · รหัสและอุปกรณ์"))
+    }
+    if (!show) return
+    var name by remember(details.optString("name")) { mutableStateOf(details.optString("name")) }
+    WutTextField(th, name, { name = it.take(48) }, label = { Text(t("Device name", "ชื่อเครื่อง")) })
+    TextButton({ manage("name", name) }, enabled = name.isNotBlank()) { Text(t("Save name", "บันทึกชื่อ")) }
+    Text(when {
+        details.optBoolean("relay") -> t("Relay connected. Direct is tried first.", "เชื่อมต่อ Relay แล้ว ระบบจะลองทางตรงก่อน")
+        details.optBoolean("public") -> t("Internet address found. Incoming access is unverified.", "พบที่อยู่อินเทอร์เน็ต ยังไม่ยืนยันว่าเชื่อมเข้าจากภายนอกได้")
+        details.optBoolean("lan") -> t("Private address only. NAT or CGNAT may block incoming connections. No relay.",
+            "พบเฉพาะที่อยู่ภายใน NAT หรือ CGNAT อาจปิดกั้นการเชื่อมจากภายนอก ยังไม่มี Relay")
+        else -> t("No reachable address. Check the network and regenerate.", "ไม่พบที่อยู่ ตรวจเครือข่ายแล้วสร้างรหัสใหม่")
+    }, fontSize = 12.sp)
+    val code = details.optString("code")
+    if (code.isNotEmpty()) {
+        val qr = remember(code) {
+            val matrix = QRCodeWriter().encode(code, BarcodeFormat.QR_CODE, 640, 640)
+            val pixels = IntArray(matrix.width * matrix.height) {
+                if (matrix[it % matrix.width, it / matrix.width]) android.graphics.Color.BLACK else android.graphics.Color.WHITE
+            }
+            Bitmap.createBitmap(pixels, matrix.width, matrix.height, Bitmap.Config.ARGB_8888).asImageBitmap()
+        }
+        Image(qr, "QR", Modifier.fillMaxWidth().height(260.dp))
+        Text(t("One use · 5 min. Share privately. Stopping revokes all access.",
+            "ใช้ได้ครั้งเดียวภายใน 5 นาที ส่งให้คนที่ไว้ใจเท่านั้น เมื่อหยุดจะเพิกถอนทุกสิทธิ์"), fontSize = 12.sp)
+        SelectionContainer { Text(code, fontSize = 11.sp, lineHeight = 14.sp) }
+    }
+    Button({ manage("invite") }, Modifier.fillMaxWidth()) { Text(t("New code and QR", "สร้างรหัสและ QR ใหม่")) }
+    Text("↓ " + details.optLong("received") + " B   ↑ " + details.optLong("sent") + " B")
+    Text("RAM " + details.optLong("free") + "/" + details.optLong("total") + " MiB " + t("free", "ว่าง") +
+        "   CPU " + details.optString("cpu", "—") + "%   " + t("Thermal level ", "ระดับความร้อน ") + details.optInt("thermal"), fontSize = 12.sp)
+    if (details.optBoolean("warning")) Text(t("High resource use", "เครื่องใช้ทรัพยากรสูง"), color = MaterialTheme.colorScheme.error)
+    HorizontalDivider(Modifier.padding(vertical = 8.dp))
+    Text(t("Paired devices", "อุปกรณ์ที่จับคู่"))
+    details.optJSONArray("devices")?.let { rows ->
+        repeat(rows.length()) { i ->
+            val row = rows.getJSONObject(i)
+            val handle = row.getString("id")
+            val paused = row.getBoolean("paused")
+            Text(row.getString("name") + " · " + handle.take(10) + " · " +
+                if (row.getBoolean("active")) t("Active", "เชื่อมต่ออยู่") else t("Idle", "ไม่ได้เชื่อมต่อ"), fontSize = 12.sp)
+            Row {
+                TextButton({ manage(if (paused) "resume" else "disconnect", handle) }) {
+                    Text(if (paused) t("Allow again", "อนุญาตอีกครั้ง") else t("Disconnect", "ตัดการเชื่อมต่อ"))
+                }
+                TextButton({ manage("revoke", handle) }) { Text(t("Revoke", "เพิกถอนสิทธิ์")) }
+            }
+        }
+    }
+    Text(t("Running tabs", "แท็บที่กำลังทำงาน"))
+    details.optJSONArray("tabs")?.let { rows -> repeat(rows.length()) { Text(rows.getString(it), fontSize = 12.sp) } }
 }

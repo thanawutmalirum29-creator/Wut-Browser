@@ -38,6 +38,7 @@ async function start() {
     store.write('last-owner-consent', revision)
   }
   stopHost = await startHost({
+    owner: { store, revision },
     direct: process.env.WUT_DIRECT_ORIGIN && {
       state: store, revision, origin: process.env.WUT_DIRECT_ORIGIN, socket: '/run/wut/direct.sock',
       playerOrigins: process.env.WUT_PLAYER_ORIGINS?.split(',').filter(Boolean)

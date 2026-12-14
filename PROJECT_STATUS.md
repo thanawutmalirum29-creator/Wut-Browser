@@ -1,5 +1,15 @@
 # Wut Browser — สถานะและเอกสารรับช่วงงาน
 
+ดู [สถานะ Wut Keyboard และการรับลิงก์ Android](PROJECT_STATE.md) สำหรับหลักฐานการรวมกับ WutOS และ [งานส่งต่อ](HANDOFF.md) ก่อนทดสอบรุ่นถัดไป
+
+## 0.2.0 · Game Library and Clone Manager
+
+Android 0.2.0 (11) · Desktop/Cloud 0.2.0 · Web 0.3.5 ต่อจาก [Stable 0.1.9](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.9) ดู [คลังเกมและ Host ส่วนตัว](docs/GAME_LIBRARY_020.md) กับ [เกณฑ์เผยแพร่](docs/RELEASE_PIPELINE.md) เปิดแท็บได้ตามทรัพยากรของเครื่อง การเชื่อมข้ามเครือข่ายต้องมีเส้นทางเข้าถึงได้หรือ Relay ที่ได้รับอนุญาต ยังไม่มี Relay สาธารณะที่กำหนดไว้
+
+Preview ใช้ 30 และ 60 นาที Stable รวมถึงเว็บจริงใช้ 30, 60 และ 120 นาทีต่อเนื่อง ใช้หลักฐานเดิมได้เมื่อตรวจสอบแหล่งที่มา สภาพแวดล้อม และไฟล์ที่เกี่ยวข้องครบถ้วน ตรวจรุ่นเผยแพร่จริงจาก [Latest](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/latest)
+
+## บันทึกรุ่นก่อนหน้า
+
 ## 0.1.9 · 14 ธันวาคม 2026 UTC
 
 รับช่วงจาก `feature/smart-stability-019` ที่ `c2eb439` ตรวจ diff 110 ไฟล์เทียบ `c6ac4e9` พร้อม Issue #3 และ PR #18–21 ดาวน์โหลด APK v0.1.8 จาก GitHub แล้วตรวจด้วย SHA-256, apksigner และ aapt ตรงกับ baseline ของโครงการ รวมถึงแพ็กเกจและ code 9 ปรับตัวตรวจ Release ให้แยก SHA ของ PR กับ merge ที่ทดสอบจริง และตรวจการใช้หลักฐานข้าม attempt ยังไม่มีการรัน Release 0.1.9 บน main

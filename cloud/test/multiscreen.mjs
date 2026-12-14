@@ -19,10 +19,13 @@ const { values } = parseArgs({ options: { streams: { type: 'string' }, minutes: 
 const streams = Number(values.streams)
 const minutes = Number(values.minutes ?? '0')
 assert.ok([1, 2, 4, 6, 8].includes(streams), 'Use --streams 1, 2, 4, 6 or 8')
-assert.ok([0, 30, 60, 120].includes(minutes), 'Use --minutes 30, 60 or 120, or omit for smoke')
+const channel = process.env.WUT_CHANNEL ?? 'preview'
+const durations = { smoke: [0], preview: [0, 30, 60], stable: [0, 30, 60, 120] }
+assert.ok(Object.hasOwn(durations, channel) && durations[channel].includes(minutes), 'Invalid duration for this channel')
+assert.ok(!minutes || streams === 8, 'Timed qualification requires eight simultaneous games')
 const root = new URL('../../', import.meta.url)
 const report = {
-  started: new Date().toISOString(), streams, minutes, status: 'failed', checkpoints: [],
+  started: new Date().toISOString(), channel, streams, minutes, status: 'failed', checkpoints: [],
   source: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(),
   scope: 'Chromium, owned Orbit game, independent HTTPS loopback servers on one machine'
 }

@@ -22,7 +22,20 @@ function detached(executable, directory, launcher) {
 function createSupervisor({ userData, executable, packaged }) {
   const store = state(path.join(userData, 'supervisor'))
   let service, queue = Promise.resolve()
-  const hostStatus = async () => ({ ...store.status(), service: service ?? null })
+  const invite = () => store.write('invite-request', { nonce: require('node:crypto').randomUUID() })
+  const hostStatus = async () => {
+    const state = { ...store.status(), service: service ?? null }
+    const item = store.read('invite')
+    if (state.status === 'Listening' && item?.revision === store.intent() && item.expires > Date.now() &&
+        typeof item.code === 'string' && /^WUT2\.[A-Za-z0-9_-]{1,1200}$/.test(item.code)) {
+      const qr = require('qrcode-generator')(0, 'M')
+      qr.addData(item.code)
+      qr.make()
+      state.code = item.code
+      state.qr = qr.createDataURL(4, 16)
+    }
+    return state
+  }
   async function sync() {
     const revision = store.intent()
     service = packaged ? await startup(!!revision, store, executable, script).catch(() => null) : null
@@ -37,9 +50,13 @@ function createSupervisor({ userData, executable, packaged }) {
     return queue.then(hostStatus)
   }
   if (store.intent()) enqueue().catch(() => {})
-  return { hostStatus, async setHost(enabled) {
+  return { hostStatus, async inviteHost() {
+    if (store.intent()) invite()
+  }, async setHost(enabled) {
     // Persist the owner's revocation synchronously, even while registration is pending.
     store.set(enabled)
+    if (enabled) invite()
+    else store.write('invite', null)
     return enqueue()
   } }
 }

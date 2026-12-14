@@ -21,6 +21,8 @@ import dev.wut.browser.ui.PLAYER_HOST
 import dev.wut.browser.ui.ReceiverView
 import dev.wut.browser.ui.installReceiverInput
 import org.json.JSONObject
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.cancel
 import java.io.ByteArrayInputStream
 
 private const val ORIGIN = "https://$PLAYER_HOST"
@@ -42,7 +44,9 @@ internal class CloudTabReceiver(
 ) : WebViewClient() {
     private val paired = DirectHosts(dev.wut.browser.data.SessionStore(context.applicationContext))
     @Volatile private var grants: List<JSONObject> = emptyList()
-    private val permitted get() = origins + grants.map { it.getString("origin") }
+    private val permitted get() = origins + grants.filter { it.optString("protocol") != "wut-peer-v2" && it.has("origin") }.map { it.getString("origin") }
+    private val relay by lazy { dev.wut.browser.host.relayEndpoint(context) }
+    private val peerScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
     private val mime = mapOf(
         "direct-client.js" to "application/javascript", "direct-worker.js" to "application/javascript",
         "unified.html" to "text/html", "unified.css" to "text/css", "network.json" to "application/json",
@@ -95,6 +99,28 @@ internal class CloudTabReceiver(
                 if (choice.id != "auto") alternative(url, choice)
             } else location(CloudLocation(url, title, host, info.optString("status") == "Online"))
         }
+        WebViewCompat.addWebMessageListener(view, "WutPeer", setOf(ORIGIN)) { _, msg, origin, main, reply ->
+            if (!main || origin.toString().trimEnd('/') != ORIGIN) return@addWebMessageListener
+            val json = msg.data?.takeIf { it.length <= 131072 } ?: return@addWebMessageListener
+            peerScope.launch {
+                val request = runCatching { JSONObject(json) }.getOrNull() ?: return@launch
+                val response = JSONObject().put("request", request.optString("request").take(64))
+                try {
+                    val id = request.getString("host")
+                    require(target.id == "auto" || id == target.id)
+                    val row = paired.saved().single { it.optString("protocol") == "wut-peer-v2" && it.getString("id") == id }
+                    val body = request.getJSONObject("body")
+                    require(body.getString("op") == "info" || (body.getString("id") == tab.id && body.getString("host") == id))
+                    response.put("value", dev.wut.browser.host.PeerWire.call(row, body, relay))
+                } catch (e: Exception) {
+                    response.put("status", when ((e as? dev.wut.browser.host.HostRejection)?.code) {
+                        "gone" -> 410; "busy" -> 429; "denied" -> 403; else -> 503
+                    })
+                }
+                val text = response.toString()
+                view.post { runCatching { reply.postMessage(text) } }
+            }
+        }
         val params = Uri.Builder().appendQueryParameter("host", target.id)
             .appendQueryParameter("url", tab.url).appendQueryParameter("id", tab.id)
             .appendQueryParameter("lang", if (th) "th" else "en").build().encodedQuery
@@ -111,7 +137,10 @@ internal class CloudTabReceiver(
             // for the packaged receiver, never from query parameters or a JS bridge.
             if (request.isForMainFrame) grants = runCatching { paired.saved() }.getOrDefault(emptyList())
             if (!request.isForMainFrame && uri.encodedPath == "/receiver/direct-config.json") {
-                val data = org.json.JSONArray(grants).toString().toByteArray()
+                val data = org.json.JSONArray(grants.map { row ->
+                    if (row.optString("protocol") == "wut-peer-v2") JSONObject().put("peer", true).put("id", row.getString("id"))
+                    else row
+                }).toString().toByteArray()
                 return WebResourceResponse("application/json", "utf-8", 200, "OK", headers, ByteArrayInputStream(data))
             }
             assets.shouldInterceptRequest(uri)?.let { return it }
@@ -135,6 +164,7 @@ internal class CloudTabReceiver(
     }
 
     override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+        peerScope.cancel()
         lost(view, detail)
         return true
     }

@@ -21,11 +21,12 @@ export function identity(hello, origin, challenge) {
 }
 
 export function telemetry(value, old = {}) {
-  const capacity = count(value.capacity ?? old.capacity, 64)
-  const sessions = count(value.sessions, 64)
-  if (capacity == null || sessions == null) return
+  const unbounded = (value.unbounded ?? old.unbounded) === true
+  const capacity = unbounded ? null : count(value.capacity ?? old.capacity, Number.MAX_SAFE_INTEGER)
+  const sessions = count(value.sessions, Number.MAX_SAFE_INTEGER)
+  if ((!unbounded && capacity == null) || sessions == null) return
   return {
-    capacity, sessions,
+    capacity, sessions, unbounded, gpuPercent: metric(value.gpuPercent, 100),
     rtc: (value.rtc ?? old.rtc) === true,
     name: label(value.name ?? old.name, 48) || 'Wut Host',
     platform: label(value.platform ?? old.platform, 32),
@@ -40,10 +41,10 @@ export function telemetry(value, old = {}) {
 // Prefer hosts with measured CPU and memory headroom per admitted session.
 // Ping is gateway-to-agent round-trip time, not a client RTT estimate.
 export function score(h) {
-  if (h.sessions >= h.capacity) return 0
+  if (!h.unbounded && h.sessions >= h.capacity) return 0
   const cpu = (h.cores ?? 1) * (100 - (h.cpuPercent ?? 75)) / 100
   const memory = (h.freeMiB ?? 256) / 1024
-  const available = (h.capacity - h.sessions) / h.capacity
+  const available = h.unbounded ? 1 / (1 + h.sessions / (h.cores || 1)) : (h.capacity - h.sessions) / h.capacity
   return (1 + Math.log1p(cpu) + Math.log1p(memory)) * available / (1 + (h.ping ?? 250) / 80)
 }
 

@@ -10,13 +10,17 @@ object UrlPolicy {
         if (input.length !in 1..8192 || input != input.trim()) return null
         val parsed = runCatching { URI(input) }.getOrNull() ?: return null
         val host = parsed.host?.lowercase(Locale.ROOT) ?: return null
+        if (parsed.rawUserInfo != null || parsed.rawAuthority.endsWith(':')) return null
         if (host == "appassets.androidplatform.net" || host.endsWith(".invalid")) return null
         val secure = when (parsed.scheme?.lowercase(Locale.ROOT)) {
             "https" -> "https:" + input.substringAfter(':')
             "http" -> {
                 // Upgrade default HTTP ports. Do not guess at nonstandard TLS ports.
                 if (parsed.port != -1 && parsed.port != 80) return null
-                "https://" + parsed.rawAuthority.removeSuffix(":80") + input.substring(input.indexOf("://") + 3 + parsed.rawAuthority.length)
+                // URI parses :080 as port 80. Drop the whole explicit port, retaining IPv6
+                // brackets and the original escaped path, query and fragment.
+                val authority = if (parsed.port == 80) parsed.rawAuthority.substringBeforeLast(':') else parsed.rawAuthority
+                "https://" + authority + input.substring(parsed.scheme.length + 3 + parsed.rawAuthority.length)
             }
             else -> return null
         }

@@ -372,14 +372,13 @@ def validate_evidence(evidence, source_sha, source_root):
 
 
 def require_endurance(channel, run):
-    """Preview and Stable both require full duration evidence."""
     if channel == "preview":
-        return True
-    require(channel == "stable" and (VERSION, CODE) == ("0.1.9", 10)
+        return channel
+    require(channel == "stable" and (VERSION, CODE) == ("0.2.0", 11)
             and run.get("event") == "push" and run.get("head_branch") == "main"
-            and (run.get("head_commit") or {}).get("message", "").startswith("[publish-stable-v0.1.9] "),
-            "Stable publication requires the designated v0.1.9/code 10 main push")
-    return True
+            and (run.get("head_commit") or {}).get("message", "").startswith(f"[publish-stable-v{VERSION}] "),
+            "Stable publication requires the designated v0.2.0/code 11 main push")
+    return channel
 
 
 def main():
@@ -417,7 +416,26 @@ def main():
         require(receipt["origin"] == [evidence.run["id"], evidence.attempt, tested], "Source attempt changed")
     else:
         require(receipt["mode"] == "test", "No full test run")
-    result = validate_run(evidence, tested, args.download_dir, endurance, args.channel)
+    base = receipt.get("baseChannel", endurance)
+    supplement = (base, endurance) == ("preview", "stable")
+    require(base == endurance or (supplement and receipt["mode"] == "reuse"), "Wrong base channel")
+    result = validate_run(evidence, tested, args.download_dir, base, args.channel)
+    if supplement:
+        from cloud_evidence import hashes, validate_report
+        name = "cloud-endurance-120"
+        producer = main_evidence.for_job(name)
+        producer.require_jobs([name], check_image=True)
+        folder = args.download_dir / "production"
+        item = producer.download("cloud-streams-8-120", folder)
+        raw = folder / "streams-8-120.json"
+        report = validate_report(read_json(raw), 8, 120, args.source_sha, hashes(source_root))
+        from merge_evidence import digest
+        report.update(reportSha256=digest(raw))
+        result["cloudPlay"].append(report)
+        result["productionSupplement"] = dict(run=run["id"], attempt=producer.attempt,
+                                                artifact=item["id"], digest=item["digest"])
+    require(sorted((r["streams"], r["minutes"]) for r in result["cloudPlay"]) == sorted(workloads(endurance)),
+            "Incomplete channel evidence")
     if receipt["mode"] == "reuse":
         require(receipt["artifacts"] == evidence.downloaded, "CI evidence changed after reuse")
     result.update(source=args.source_sha, mainRunId=run["id"], mainRunAttempt=run["run_attempt"], decision=receipt)
@@ -443,6 +461,11 @@ def validate_run(evidence, tested, root, endurance, channel):
     aggregate = job("verify-complete-evidence")
     aggregate.download("ci-verification", root / "verified")
     verification = read_json(root / "verified" / "verified.json")
+    recorded = verification.get("channel")
+    if endurance == "promote":
+        require(recorded in {"preview", "stable"}, "Missing endurance in PR")
+        endurance = recorded
+    require(recorded == endurance, "Qualification channel mismatch")
     build = job("build")
     build.require_steps("build", ["Prepare immutable device inputs", "Upload device inputs"])
     item = build.download("android-inputs", root / "inputs")
@@ -491,7 +514,8 @@ def validate_run(evidence, tested, root, endurance, channel):
     actual = {k: v for k, v in evidence.downloaded.items() if not k.startswith(("source-", "ci-verification-"))}
     require(verification.get("artifacts") == actual, "Aggregate artifact identity changed")
     result["releaseChannel"] = channel
-    result["cloudEndurance"] = "verified" if endurance else "not_run"
+    result["baseChannel"] = recorded
+    result["cloudEndurance"] = "verified" if endurance != "smoke" else "not_run"
     require(verification.get("source") == tested and verification.get("tree") == tree
             and verification.get("runId") == int(run['id']) and verification.get("attempt") == aggregate.attempt
             and verification.get("cloudPlay") == result["cloudPlay"]

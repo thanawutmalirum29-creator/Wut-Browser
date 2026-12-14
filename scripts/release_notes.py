@@ -27,7 +27,7 @@ def render(ci, continuity, result):
         check(lane['gamingControls']['status'] == lane['adaptiveControls']['status'] == 'passed',
               'Incomplete gaming or adaptive controls')
     check(ci['cloudEndurance'] == 'verified'
-          and sorted((run['streams'], run['minutes']) for run in ci['cloudPlay']) == sorted(workloads(True)),
+          and sorted((run['streams'], run['minutes']) for run in ci['cloudPlay']) == sorted(workloads(ci['releaseChannel'])),
           'Missing Cloud Play endurance evidence')
     source_url = f"https://github.com/{REPO}/commit/{ci['source']}"
     evidence = [

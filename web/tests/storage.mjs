@@ -194,6 +194,28 @@ try {
         assert.equal(evidence.saved.version, 2); assert.ok(evidence.saved.records.some(row => row.value === 'preserve after initial read'));
         assert.equal(evidence.afterRead.status, 'blocked'); assert.equal(evidence.afterRead.error?.code, 'future-schema');
       });
+      await runCase('game identities survive reload, cloning and a large import', async (context, evidence) => {
+        const page = await pageIn(context);
+        assert.equal((await initialize(page)).status, 'ready');
+        const result = await page.evaluate(async () => {
+          const first = await store.addCard({name:'Orbit', icon:'🪐', group:'Owned', url:location.origin + '/orbit'});
+          for (let count = 1; count < 8; count++) await store.cloneCard(first.id);
+          const backup = await store.exportData();
+          const next = 1 + Math.max(...backup.cards.map(c => c.order));
+          for (let order = next; order < next + 505; order++) {
+            backup.cards.push({...first, id: crypto.randomUUID(), gameId:first.id, order});
+          }
+          await store.importData(backup);
+          store.close();
+          window.store = model.createLauncherStore();
+          await store.ready;
+          const family = store.state.cards.filter(card => (card.gameId ?? card.id) === first.id);
+          return { unique: new Set(family.map(card => card.id)).size,
+            labels: family.every(card => card.group === 'Owned' && card.icon === '🪐') };
+        });
+        evidence.cloneRestore = result;
+        assert.deepEqual(result, {unique:513, labels:true});
+      });
       await runCase('closing a committed store from its observer still settles the mutation', async (context, evidence) => {
         const page = await pageIn(context); assert.equal((await initialize(page)).status, 'ready');
         const result = await page.evaluate(async () => {

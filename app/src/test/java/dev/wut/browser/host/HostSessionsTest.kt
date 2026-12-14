@@ -17,7 +17,7 @@ class HostSessionsTest {
     private val site = "https://game.example/path"
     private var now = 0L
     private val pages = mutableListOf<Page>()
-    private val sessions = HostSessions(2, { now }) { profile, height, url ->
+    private val sessions = HostSessions({ now }) { profile, height, url ->
         Page(profile, height, url).also(pages::add)
     }
 
@@ -58,8 +58,9 @@ class HostSessionsTest {
         assertEquals(site + "/next", sessions.execute(task("open")).getString("url"))
         assertEquals(2, pages.size)
         assertEquals(site, pages[1].url)
-        assertEquals("busy", (runCatching { sessions.execute(task("open", "c".repeat(64))) }
-            .exceptionOrNull() as HostRejection).code)
+        for (n in 1..128) sessions.execute(task("open", n.toString(16).padStart(64, '0')))
+        assertEquals(130, sessions.count)
+        assertEquals(130, pages.map { it.profile }.toSet().size)
         assertEquals("gone", (runCatching { sessions.execute(task("frame", "c".repeat(64))) }
             .exceptionOrNull() as HostRejection).code)
         assertTrue(runCatching { sessions.execute(task("restartMachine")) }.isFailure)

@@ -46,7 +46,7 @@ function createManager() {
   }
   function updateDirectory(update, catalog) {
     // Only labels and help text are accepted from remote directories.
-    if (Array.isArray(catalog)) for (const row of catalog.slice(0, 256)) {
+    if (Array.isArray(catalog)) for (const row of catalog) {
       if (!Array.isArray(row) || row.length < 2 || row.length > 4 ||
           !row.every(text => typeof text === 'string' && text.length <= 128 && !/\p{C}/u.test(text))) continue
       if (!directory.has(row[0])) directory.set(row[0], row)
@@ -210,7 +210,7 @@ function createManager() {
     if (data) {
       const m = data.machine
       const g = m.gpus[0]
-      const state = !data.ready || Date.now() - h.checked + data.ageMs > 20000 ? t('Unavailable', 'ไม่พร้อม') : data.limit == null ? t('Manual only', 'เลือกเองเท่านั้น') :
+      const state = !data.ready || Date.now() - h.checked + data.ageMs > 20000 ? t('Unavailable', 'ไม่พร้อม') : data.unbounded ? t('Ready', 'พร้อม') : data.limit == null ? t('Manual only', 'เลือกเองเท่านั้น') :
         data.playing + data.reserved < data.limit ? t('Ready', 'พร้อม') : t('Full', 'เต็ม')
       const info = node('div', null, 'metrics')
       const cost = priceFor(h)
@@ -221,7 +221,7 @@ function createManager() {
         ['GPU', g ? g.name + ' · ' + (g.load ?? '—') + '%' : '—'],
         [t('VRAM free / total', 'VRAM ว่าง / รวม'), g ? (g.freeMiB ?? '—') + ' / ' + (g.totalMiB ?? '—') + ' MiB' : '—'],
         ['WebRTC', link.length ? Math.min(...link) + ' kbps' : '—'],
-        [t('Games', 'เกม'), data.playing + ' / ' + (data.limit ?? '—')],
+        [t('Games', 'เกม'), data.playing + ' / ' + (data.unbounded ? '∞' : data.limit ?? '—')],
         [t('Estimate USD/h', 'ประมาณ USD/ชม.'), cost?.hourly ?? '—'],
         [t('Active time USD (est.)', 'ประมาณ USD ช่วงมีเกม'), cost?.hourly != null && Number.isFinite(data.activeSeconds)
           ? (cost.hourly * data.activeSeconds / 3600).toFixed(4) : '—'],

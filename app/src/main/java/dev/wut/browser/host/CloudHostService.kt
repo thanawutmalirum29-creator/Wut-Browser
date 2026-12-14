@@ -19,7 +19,6 @@ import androidx.webkit.ProxyConfig
 import androidx.webkit.ProxyController
 import dev.wut.browser.MainActivity
 import dev.wut.browser.R
-import dev.wut.browser.engine.CloudDirectory
 import kotlinx.coroutines.*
 
 /** Private, owner-initiated foreground work. Only a local stop action can end the service. */
@@ -36,10 +35,13 @@ class CloudHostService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var tunnel: HostTunnel? = null
     private var sessions: HostSessions? = null
-    private var gateway: HostGateway? = null
+    private var peer: PrivateHost? = null
     private var state = "off"
     private val observer = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) = report()
+        override fun onReceive(context: Context, intent: Intent) {
+            peer?.manage(intent.getStringExtra("op"), intent.getStringExtra("value").orEmpty(), ::report)
+            report()
+        }
     }
 
     override fun onCreate() {
@@ -76,10 +78,9 @@ class CloudHostService : Service() {
                 WebView.setDataDirectorySuffix("wut_cloud_host")
                 dataDirectoryReady = true
             }
-            val origins = CloudDirectory(this).origins
-            require(origins.isNotEmpty() && HostedWebView.supported())
+            require(HostedWebView.supported())
             scope.launch {
-                try { startHost(origins) }
+                try { startHost() }
                 catch (e: CancellationException) {
                     if (e is TimeoutCancellationException) failed() else throw e
                 } catch (_: Exception) { failed() }
@@ -92,8 +93,7 @@ class CloudHostService : Service() {
         return START_STICKY
     }
 
-    private suspend fun startHost(origins: List<String>) {
-        val identity = withContext(Dispatchers.IO) { HostIdentity() }
+    private suspend fun startHost() {
         val filter = HostTunnel().also { tunnel = it }
         val config = ProxyConfig.Builder().addProxyRule(filter.proxy).removeImplicitRules().build()
         val applied = CompletableDeferred<Unit>()
@@ -103,18 +103,15 @@ class CloudHostService : Service() {
         val store = ProfileStore.getInstance()
         store.allProfileNames.filter { it.startsWith("host-") }.forEach { runCatching { store.deleteProfile(it) } }
         val editor = assets.open("cloud/editor.js").bufferedReader().use { it.readText() }
-        val tabs = HostSessions(2, SystemClock::elapsedRealtime) { profile, height, url ->
+        val tabs = HostSessions(SystemClock::elapsedRealtime) { profile, height, url ->
             HostedWebView(this, profile, height, url, editor)
         }
         sessions = tabs
-        val agent = HostGateway(this, identity, tabs) { online ->
-            if (scope.isActive) {
-                state = if (online) "online" else "connecting"
-                report()
-            }
-        }
-        gateway = agent
-        origins.forEach { origin -> scope.launch { agent.serve(origin) } }
+        val host = withContext(Dispatchers.IO) { PrivateHost(this@CloudHostService, tabs) }
+        peer = host
+        host.start()
+        state = "ready"
+        report()
         while (scope.isActive) {
             delay(10_000)
             tabs.sweep()
@@ -129,13 +126,15 @@ class CloudHostService : Service() {
 
     private fun report() {
         sendBroadcast(Intent(STATUS).setPackage(packageName).putExtra("state", state)
-            .putExtra("sessions", sessions?.count ?: 0))
+            .putExtra("sessions", sessions?.count ?: 0)
+            .putExtra("details", peer?.report()?.toString()))
     }
 
     override fun onDestroy() {
         unregisterReceiver(observer)
         scope.cancel()
-        gateway?.close()
+        peer?.close()
+        peer = null
         sessions?.close()
         tunnel?.close()
         if (state != "failed") state = "off"

@@ -1,0 +1,293 @@
+name: Recover verified Wut Browser v0.2.0 publication
+on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/recover-v020-release.yml']
+  push:
+    branches: [main]
+    paths: ['.github/workflows/recover-v020-release.yml']
+
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+concurrency:
+  group: ${{ github.event_name == 'push' && 'signed-release' || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    if: >-
+      github.repository == 'thanawutmalirum29-creator/Wut-Browser' &&
+      ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) ||
+       (github.event_name == 'push' && startsWith(github.event.head_commit.message, '[recover-stable-v0.2.0] ')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - &checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: fb8f8933b8445ac08cd86afd3d55b5c1fe8c37fd
+          fetch-depth: 0
+          persist-credentials: false
+      - &prepare
+        name: Bind the recovery to the original protected main release
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin "$GITHUB_REF"
+          test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
+          cat > "$RUNNER_TEMP/recovered.py" <<'PY'
+          from release_pipeline import *
+          from zipfile import ZipFile
+          import shutil
+          from pathlib import Path
+
+          SOURCE = "fb8f8933b8445ac08cd86afd3d55b5c1fe8c37fd"
+          TREE = "685ed6d234516bc445305022b259fa16f53ba3f6"
+          ORIGIN = 49223204390
+          VERIFY = "sha256:6a8fbf229e21407c5dc1af6459d77ec43d0d7530806c4696b283d57bfd9ff307"
+          APK_HASH = "d87b736c618b6b1652d6395db251668ebe73468d29fdc29a8b4c0a6ac3094517"
+          CTX = dict(source=SOURCE, channel="stable")
+
+          def guard():
+              event = os.environ["GITHUB_EVENT_NAME"]
+              sha = os.environ["GITHUB_SHA"]
+              ref = os.environ["GITHUB_REF"]
+              check(os.environ["GITHUB_REPOSITORY"] == REPO and git("rev-parse", "HEAD") == SOURCE
+                    and git("rev-parse", "HEAD^{tree}") == TREE, "Wrong source")
+              if event == "pull_request":
+                  check(re.fullmatch(r"refs/pull/\d+/merge", ref) and os.environ["GITHUB_JOB"] == "audit", "Not a PR audit")
+                  main = SOURCE
+              else:
+                  check(event == "push" and ref == "refs/heads/main", "Expected main push")
+                  main = sha
+                  check(git("log", "-1", "--format=%s", sha).startswith("[recover-stable-v0.2.0] "), "Wrong marker")
+              check(git("ls-remote", "--refs", "origin", "refs/heads/main") == main + "\trefs/heads/main"
+                    and git("rev-parse", sha + "^1") == SOURCE
+                    and git("diff", "--name-status", SOURCE, sha) == "A\t.github/workflows/recover-v020-release.yml",
+                    "Main moved or recovery changed other files")
+              run = api(f"actions/runs/{ORIGIN}")
+              check(run["repository"]["full_name"] == run["head_repository"]["full_name"] == REPO
+                    and run["path"] == ".github/workflows/release.yml" and run["event"] == "workflow_run"
+                    and run["head_branch"] == "main" and run["head_sha"] == SOURCE and run["run_attempt"] == 2
+                    and run["status"] == "completed" and run["conclusion"] == "failure", "Source run changed")
+              return run
+
+          def original(run):
+              base = api(f"actions/runs/{ORIGIN}/attempts/1")
+              check(base["id"] == ORIGIN and base["head_sha"] == SOURCE and base["run_attempt"] == 1
+                    and base["conclusion"] == "failure" and base["status"] == "completed", "Wrong attempt")
+              first, retry = Evidence(base), Evidence(run)
+              producers = dependency_names("publish")
+              def job(e, name):
+                  return one((j for j in e.jobs if j["name"] == name), name)
+              for e, failed in [(first, 151433613478), (retry, 151434247003)]:
+                  check(len(e.jobs) == len(NEEDS) and {j["name"] for j in e.jobs} == set(NEEDS)
+                        and job(e, "publish")["id"] == failed and job(e, "publish")["conclusion"] == "failure"
+                        and job(e, "post")["conclusion"] == "skipped", "Unexpected job history")
+                  e.require_jobs(producers)
+              # In this exact retry GitHub assigned new job IDs to carried successes.
+              # Compare original execution, including timestamps, runner and every step.
+              links = {}
+              for name in producers:
+                  a, b = job(first, name), job(retry, name)
+                  check(all(a[k] == b[k] for k in ("started_at","completed_at","runner_id","runner_name","steps"))
+                        and a["completed_at"] < run["run_started_at"] and a["runner_id"]
+                        and not any(x["name"] == f"release-{name}-2" for x in retry.artifacts), "Changed producer " + name)
+                  art = first.artifact(f"release-{name}")
+                  links[name] = dict(job=a["id"], attempt=1, artifact=art["id"], digest=art["digest"])
+              check(links["verify"] == dict(job=151433346205, attempt=1, artifact=16722288197, digest=VERIFY),
+                    "Different verification artifact")
+              return first, links
+
+          def restore_original():
+              evidence, links = original(guard())
+              runner = {key:os.environ[key] for key in ("ImageOS","ImageVersion","RUNNER_ARCH","RUNNER_OS")}
+              ctx = dict(repository=REPO, source=SOURCE, tree=TREE, tag=TAG, channel="stable",
+                         runner=runner, ci=49222617180, run=ORIGIN)
+              tested = None
+              for name in ("verify", "sign", "upgrade", "assemble"):
+                  folder = INPUT / name
+                  evidence.download("release-" + name, folder)
+                  receipt = read(folder / "receipt.json")
+                  check(receipt["context"] == ctx and receipt["attempt"] == 1 and receipt["stage"] == name
+                        and receipt["files"] == files(folder)
+                        and receipt["parents"] == {n:links[n] for n in dependency_names(name)}
+                        and receipt["tested"] and tested in (None, receipt["tested"]), "Invalid receipt " + name)
+                  tested = receipt["tested"]
+              require_current(tested)
+              shutil.move(INPUT / "assemble/distribution", DIST)
+              expected = verified_assets()
+              check(expected == read(INPUT / "verify/assets.json") and len(expected) == 19
+                    and expected[APK] == "sha256:" + APK_HASH, "Package set changed")
+              ci = read(DIST / "ci-evidence.json")
+              check(ci["source"] == SOURCE and ci["testedSource"] == "91b559d1fbd4d2f61cd9807cfe9807a22fcba053"
+                    and ci["tree"] == TREE and ci["mainRunId"] == 49222617180 and ci["runId"] == 49207935039
+                    and ci["releaseChannel"] == "stable" and ci["cloudEndurance"] == "verified"
+                    and sorted((r["streams"],r["minutes"],r["durationMs"]) for r in ci["cloudPlay"] if r["minutes"]) ==
+                    [(8,30,1800313),(8,60,3600260),(8,120,7200291)], "Wrong Stable qualification")
+              signed = INPUT / "sign/distribution"
+              verify_upgrade(INPUT / "upgrade/evidence/signed-upgrade", signed)
+              check(digest(signed / APK) == APK_HASH and read(DIST / "signed-upgrade.json")
+                    == read(INPUT / "upgrade/evidence/signed-upgrade/result.json"), "Upgrade bytes changed")
+              android = import_module("verify-release-version")
+              sdk = Path(os.environ["ANDROID_HOME"]) / "build-tools/36.0.0"
+              check(android.inspect_apk(DIST / APK, sdk) == read(DIST / "version-and-signer-continuity.json")["candidate"],
+                    "Wrong APK signer or version")
+              subprocess.run(["node", "desktop/scripts/verify-update.cjs"], check=True)
+              subprocess.run(["python3","scripts/verify-network-fixture-packaging.py",str(DIST/APK),"--expect-fixtures","no"],check=True)
+              with ZipFile(DIST / APK) as apk:
+                  for f in Path("app/src/main/assets/cloud").iterdir():
+                      check(apk.read("assets/cloud/" + f.name) == f.read_bytes(), "Wrong receiver")
+              write(Path("checked.json"), dict(parents=links, tested=tested, files=expected, source=SOURCE))
+              print("Original eight jobs, signing, upgrade and 19 files verified")
+
+          if __name__ == "__main__":
+              restore_original()
+          PY
+      - &check
+        name: Verify original producer jobs, receipts, APK, upgrade and all assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: PYTHONPATH=scripts python3 "$RUNNER_TEMP/recovered.py"
+
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    environment: release
+    permissions:
+      actions: read
+      pull-requests: read
+      contents: write
+    outputs:
+      release_id: ${{ steps.resume.outputs.release_id }}
+    steps:
+      - *checkout
+      - *prepare
+      - *check
+      - name: Resume only the original matching draft
+        id: resume
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PYTHONPATH="$RUNNER_TEMP:scripts" python3 - <<'PY'
+          from recovered import *
+
+          check(os.environ["GITHUB_EVENT_NAME"] == "push" and os.environ["GITHUB_JOB"] == "publish", "Not a main publication")
+          record = read(Path("checked.json"))
+          expected = verified_assets()
+          check(record["files"] == expected and expected == read(INPUT / "verify/assets.json"), "Changed package")
+          notes = (DIST / "RELEASE_NOTES.md").read_text()
+          guard()
+          require_current(record["tested"])
+          # Never create a second draft, change the target or replace an asset.
+          for _ in range(6):
+              matches = drafts_and_releases()
+              if matches:
+                  break
+              time.sleep(5)
+          release = one(matches, TAG)
+          release_identity(release, CTX, notes)
+          rid = release["id"]
+          print("Matching release", rid, "draft", release["draft"], "assets", len(release["assets"]))
+          def protect():
+              guard()
+              check(api("releases/latest")["tag_name"] == "v0.1.9" and
+                    not git("ls-remote", "--refs", "origin", "refs/tags/" + TAG), "Unexpected tag or Latest")
+              current = api(f"releases/{rid}")
+              release_identity(current, CTX, notes)
+              check(current["draft"] is True and current["id"] == rid, "Draft changed")
+              return current
+          if release["draft"]:
+              pending = missing_assets(protect()["assets"], expected)
+              if pending:
+                  subprocess.run(["gh", "release", "upload", TAG, "--repo", REPO,
+                                  *(str(DIST / name) for name in pending)], check=True)
+              for _ in range(8):
+                  draft = protect()
+                  if not missing_assets(draft["assets"], expected):
+                      break
+                  time.sleep(5)
+              check(verify_draft([draft], SOURCE, expected) == rid, "Wrong draft")
+              check({a["name"]: a["size"] for a in draft["assets"]}
+                    == {n:(DIST/n).stat().st_size for n in expected}, "Size mismatch")
+              require_current(record["tested"])
+              check(verify_draft([protect()], SOURCE, expected) == rid, "Changed draft")
+              subprocess.run(["gh","api","--method","PATCH",f"repos/{REPO}/releases/{rid}",
+                              "-F","draft=false","-F","prerelease=false","-f","make_latest=true","--jq",".html_url"],check=True)
+          for _ in range(10):
+              actual = api(f"releases/{rid}")
+              if not actual["draft"] and git("ls-remote","--refs","origin","refs/tags/" + TAG):
+                  break
+              time.sleep(4)
+          published(actual, CTX, expected, notes)
+          with open(os.environ["GITHUB_OUTPUT"],"a") as out:
+              print(f"release_id={rid}",file=out)
+          write(Path("publication.json"),dict(id=rid,url=actual["html_url"],source=SOURCE,files=expected))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: publication-v020-${{ github.run_attempt }}
+          path: |
+            checked.json
+            publication.json
+          retention-days: 30
+          if-no-files-found: error
+
+  post:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - *checkout
+      - *prepare
+      - name: Recheck the original tag, Latest and every public file
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_ID: ${{ needs.publish.outputs.release_id }}
+        run: |
+          PYTHONPATH="$RUNNER_TEMP:scripts" python3 - <<'PY'
+          from recovered import *
+
+          check(os.environ["GITHUB_EVENT_NAME"] == "push" and os.environ["GITHUB_JOB"] == "post", "Not a main post check")
+          evidence, links = original(guard())
+          evidence.download("release-verify", INPUT / "verify")
+          expected = read(INPUT / "verify/assets.json")
+          check(len(expected) == 19 and expected[APK] == "sha256:" + APK_HASH, "Wrong assets")
+          rid = int(os.environ["RELEASE_ID"])
+          for _ in range(12):
+              if api("releases/latest")["id"] == rid:
+                  break
+              time.sleep(5)
+          check(api("releases/latest")["id"] == rid, "Stable is not Latest")
+          release = api("releases/tags/" + TAG)
+          check(release["id"] == rid, "Release changed")
+          results = {}
+          out = Path("checks")
+          out.mkdir()
+          with tempfile.TemporaryDirectory() as td:
+              for name in sorted(expected, key=lambda n: n != APK):
+                  a = one((a for a in release["assets"] if a["name"] == name), name)
+                  url = f"https://github.com/{REPO}/releases/download/{TAG}/{name}"
+                  check(a["browser_download_url"] == url and a["digest"] == expected[name], "Unexpected URL or digest")
+                  f = Path(td)/name
+                  subprocess.run(["curl","--fail","--silent","--show-error","--location","--proto","=https","--proto-redir","=https",
+                                  "--retry","3","--retry-all-errors","-o",str(f),url],check=True, timeout=600)
+                  check(f.stat().st_size == a["size"] and "sha256:"+digest(f) == expected[name], "Wrong download " + name)
+                  results[name] = dict(url=url,bytes=a["size"],digest=a["digest"])
+                  write(out/"downloads.json",results)
+                  print(name, a["size"], a["digest"])
+              actual = api(f"releases/{rid}")
+              published(actual, CTX, expected, (Path(td)/"RELEASE_NOTES.md").read_text())
+              check(api("releases/latest")["id"] == rid, "Latest changed")
+              write(out/"publication.json",dict(id=rid,url=actual["html_url"],source=SOURCE,parents=links))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: post-v020-${{ github.run_attempt }}
+          path: checks/
+          retention-days: 30
+          if-no-files-found: error

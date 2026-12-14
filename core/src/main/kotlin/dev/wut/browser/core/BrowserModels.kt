@@ -52,6 +52,8 @@ data class BrowserProfile(
     val lastUserTitle: String? = null,
     val cloud: CloudTarget? = null,
     val siteQuality: Map<String, LocalQuality> = emptyMap(),
+    val gameId: String? = null,
+    val instanceId: String? = null,
 )
 
 enum class ProfileOperationKind { CLEAR, DELETE }
@@ -74,6 +76,8 @@ data class Favorite(
     val id: String = UUID.randomUUID().toString(),
     val name: String,
     val url: String,
+    val group: String = "",
+    val icon: String = "🎮",
 )
 
 data class BrowserSettings(
@@ -83,6 +87,7 @@ data class BrowserSettings(
     val keepScreenOn: Boolean = false,
     val orientation: String = "auto",
     val protectTabs: Boolean = true,
+    val smartResources: Boolean = true,
     val thirdPartyCookies: Boolean = false,
     val customResidentCap: Int = 4,
     val reduceBrowserEffects: Boolean = false,
