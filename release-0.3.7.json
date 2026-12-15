@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "observed": "2026-12-15 06:32:08 UTC",
+  "observed": "2026-12-15 06:37:16 UTC",
   "release": "v0.3.7",
   "androidCode": 13,
   "channel": "stable",
@@ -20,9 +20,9 @@
   "head": "294f9f1798a0c7f89ffecb46d328de11e38ba92d",
   "tree": "d65d69e3037015139291061a46618cdb834383b7",
   "main": "606142767c960583c3378e7864df99093dca2c2c",
-  "phase": "Main Android build passed, device checks running",
+  "phase": "Diagnosed the Android file picker wait",
   "source": "606142767c960583c3378e7864df99093dca2c2c",
-  "next": "PR #32 is merged. Do not merge again or advance main manually. Follow main CI 49478505632 and the two Web runs. If a job fails, inspect the exact logs and retry failed jobs only for a transient cause. After main passes, track the automatic Signed Wut Browser release on this commit through post-verification. Validate v0.3.7 as Latest, 19 public assets, the signed production install-over and the live Web bundle. Update this branch with proof at each milestone.",
+  "next": "Inspect all remaining job conclusions in run 49478505632. For the intermittent picker confirmation state, re-run only failed jobs in that same workflow run on unchanged 6061427, keeping the original assertion and file fixture. Compare fresh JUnit, XML and rendered fixture filename. If the same failure persists, address the system action selector on a separate branch and requalify before release. The automatic signed workflow requires successful main CI. Continue through upgrade, publication and verification as recorded below.",
   "runs": [
     {
       "id": 49478505632,
@@ -101,12 +101,13 @@
         {
           "name": "device-api37-network-profiles",
           "id": 152318614631,
-          "state": "in_progress"
+          "state": "success"
         },
         {
           "name": "device-api37-browser-cloud",
           "id": 152318614635,
-          "state": "in_progress"
+          "state": "failure",
+          "failedStep": "Run controlled local WebView tests"
         },
         {
           "name": "device-tests",
@@ -116,32 +117,32 @@
         {
           "name": "device-api37-isolation",
           "id": 152318614649,
-          "state": "in_progress"
+          "state": "success"
         },
         {
           "name": "device-api37-published-source-migration",
           "id": 152318614650,
-          "state": "queued"
+          "state": "in_progress"
         },
         {
           "name": "device-api37-same-source-upgrade",
           "id": 152318614711,
-          "state": "queued"
+          "state": "in_progress"
         },
         {
           "name": "device-api37-localization",
           "id": 152318614721,
-          "state": "in_progress"
+          "state": "success"
         },
         {
           "name": "device-api37-controls",
           "id": 152318614732,
-          "state": "in_progress"
+          "state": "success"
         },
         {
           "name": "device-api37-profile-upgrade",
           "id": 152318614806,
-          "state": "queued"
+          "state": "in_progress"
         }
       ]
     },
@@ -282,6 +283,16 @@
       "hostProcess": ":cloud_host",
       "hostTabIdleSeconds": 180,
       "physicalSwipe": "not_tested"
+    },
+    "androidFilePicker": {
+      "job": 152318614635,
+      "artifact": 16851241493,
+      "artifactDigest": "sha256:b01962c83e2cd9276d8a02b10c65c6df323811ec3cfe4e0e9dedb8933d53d7df",
+      "action": "com.google.android.documentsui:id/action_menu_select",
+      "label": "Select",
+      "ownedFileSelected": true,
+      "callbackReturned": false,
+      "attempt": 1
     }
   }
 }

@@ -1,16 +1,16 @@
-# Wut Browser 0.3.7 Stable · Main Android build passed, device checks running
+# Wut Browser 0.3.7 Stable · Diagnosed the Android file picker wait
 
-2026-12-15 06:32:08 UTC · [PR #32](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/32) · [Resume record](release-0.3.7.json)
+2026-12-15 06:37:16 UTC · [PR #32](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/32) · [Resume record](release-0.3.7.json)
 
-The Android build job 152316087585 passed on 6061427. The API 37 suite, API 35 regression and eight device groups are scheduled. Both Desktop packages per OS, Cloud and Web have passed their main jobs. Android background behavior is documented below with links to this exact source. Standard background/resume and recreation passed before merge. Physical task removal remains unverified.
+Main API 37 browser-cloud job 152318614635 stopped on file selection. Verified artifact 16851241493 includes the final screenshot and XML. The owned file is selected, DocumentsUI still shows a clickable Select action with resource action_menu_select, and the test at BrowserDeviceTest.kt lines 351–355 checks only OPEN and SELECT. The same test returned the correct filename before merge. No product crash is established. Keep the candidate frozen while the remaining device jobs finish.
 
-- [Run 49478505632](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49478505632) · 11 success, 2 skipped, 7 in progress, 3 queued
+- [Run 49478505632](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49478505632) · 15 success, 2 skipped, 5 in progress, 1 failure
 - [Run 49478505616](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49478505616) · 1 success, 5 skipped
 - [Run 49478505615](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49478505615) · 5 success, 1 skipped
 
 **Next action**
 
-PR #32 is merged. Do not merge again or advance main manually. Follow main CI 49478505632 and the two Web runs. If a job fails, inspect the exact logs and retry failed jobs only for a transient cause. After main passes, track the automatic Signed Wut Browser release on this commit through post-verification. Validate v0.3.7 as Latest, 19 public assets, the signed production install-over and the live Web bundle. Update this branch with proof at each milestone.
+Inspect all remaining job conclusions in run 49478505632. For the intermittent picker confirmation state, re-run only failed jobs in that same workflow run on unchanged 6061427, keeping the original assertion and file fixture. Compare fresh JUnit, XML and rendered fixture filename. If the same failure persists, address the system action selector on a separate branch and requalify before release. The automatic signed workflow requires successful main CI. Continue through upgrade, publication and verification as recorded below.
 
 ## การทำงานเบื้องหลังบน Android รุ่น 0.3.7
 

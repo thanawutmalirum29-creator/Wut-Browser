@@ -1,8 +1,8 @@
-# Wut Browser 0.3.7 Stable · Main Android build passed, device checks running
+# Wut Browser 0.3.7 Stable · Diagnosed the Android file picker wait
 
-2026-12-15 06:32:08 UTC · [PR #32](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/32) · [Resume record](release-0.3.7.json)
+2026-12-15 06:37:16 UTC · [PR #32](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/32) · [Resume record](release-0.3.7.json)
 
-The Android build job 152316087585 passed on 6061427. The API 37 suite, API 35 regression and eight device groups are scheduled. Both Desktop packages per OS, Cloud and Web have passed their main jobs. Android background behavior is documented below with links to this exact source. Standard background/resume and recreation passed before merge. Physical task removal remains unverified.
+Main API 37 browser-cloud job 152318614635 stopped on file selection. Verified artifact 16851241493 includes the final screenshot and XML. The owned file is selected, DocumentsUI still shows a clickable Select action with resource action_menu_select, and the test at BrowserDeviceTest.kt lines 351–355 checks only OPEN and SELECT. The same test returned the correct filename before merge. No product crash is established. Keep the candidate frozen while the remaining device jobs finish.
 
 [Current status, exact references and next action](AI_HANDOFF.md)
 
