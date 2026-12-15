@@ -1,8 +1,8 @@
-# Wut Browser 0.3.7 Stable · Waiting for Android canonical verification
+# Wut Browser 0.3.7 Stable · PR 32 merged and main CI running
 
-2026-12-15 06:13:52 UTC · [PR #32](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/32) · [Resume record](release-0.3.7.json)
+2026-12-15 06:21:44 UTC · [PR #32](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/32) · [Resume record](release-0.3.7.json)
 
-The 294f9f1 Windows and Linux jobs passed 88/88 each and launched both installers. Both official PR artifact digests and all four installer checksums matched. The Web archive identifies Stable 0.3.7 with 64 matching asset digests. Recovery returned both tabs to the original sessions. The source-compatible run 49474194796 passed Cloud Play 165/165, Cloud Host 28/28, five short measurements, API 35 and the eight isolated API 37 lanes. Its Windows failure predates the repair. Wait for the current PR aggregate to validate the canonical Android result and all exact input bindings before merging.
+All three short PR workflows passed before merge. The aggregate accepted Android and Cloud Play from the matching inputs in 49474194796, reran Cloud Host and included both repaired Desktop jobs. API 37 had 60 passes, 8 skips and zero failures. API 35 had 40 passes, 2 skips and zero failures. The squash merge 606142767c960583c3378e7864df99093dca2c2c has exactly the tested PR tree. The Stable marker triggered the main checks below.
 
 [Current status, exact references and next action](AI_HANDOFF.md)
 

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "observed": "2026-12-15 06:13:52 UTC",
+  "observed": "2026-12-15 06:21:44 UTC",
   "release": "v0.3.7",
   "androidCode": 13,
   "channel": "stable",
@@ -19,110 +19,150 @@
   "branch": "fix/desktop-p0-20261215",
   "head": "294f9f1798a0c7f89ffecb46d328de11e38ba92d",
   "tree": "d65d69e3037015139291061a46618cdb834383b7",
-  "main": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
-  "phase": "Waiting for Android canonical verification",
-  "source": null,
-  "next": "Read the current PR head and all three run links below. The checked merge ref at this checkpoint was 87f39053464b60a13dd46c15cf79dc7d02f3efe5. Resolve failures on the PR branch. Once the checks pass, recheck main, concurrent PRs and publication jobs, then mark ready and merge the exact approved head with title beginning `[publish-stable-v0.3.7] `. Keep main fixed until post-verification and the automated Web pin update. Confirm Latest, all 19 public assets and the live Web version. Record each milestone here.",
+  "main": "606142767c960583c3378e7864df99093dca2c2c",
+  "phase": "PR 32 merged and main CI running",
+  "source": "606142767c960583c3378e7864df99093dca2c2c",
+  "next": "PR #32 is merged. Do not merge again or advance main manually. Follow main CI 49478505632 and the two Web runs. If a job fails, inspect the exact logs and retry failed jobs only for a transient cause. After main passes, track the automatic Signed Wut Browser release on this commit through post-verification. Validate v0.3.7 as Latest, 19 public assets, the signed production install-over and the live Web bundle. Update this branch with proof at each milestone.",
   "runs": [
     {
-      "id": 49474554911,
-      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49474554911",
+      "id": 49478505632,
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49478505632",
       "jobs": [
         {
-          "name": "evidence",
-          "id": 152302853754,
+          "name": "desktop-linux",
+          "id": 152315893928,
           "state": "in_progress"
         },
         {
           "name": "desktop-windows",
-          "id": 152302854089,
+          "id": 152315894277,
+          "state": "in_progress"
+        },
+        {
+          "name": "evidence",
+          "id": 152315894454,
           "state": "success"
         },
         {
-          "name": "desktop-linux",
-          "id": 152302854166,
-          "state": "success"
+          "name": "cloud-play",
+          "id": 152316087446,
+          "state": "in_progress"
+        },
+        {
+          "name": "cloud-smoke-6",
+          "id": 152316087511,
+          "state": "in_progress"
+        },
+        {
+          "name": "cloud-host",
+          "id": 152316087524,
+          "state": "in_progress"
+        },
+        {
+          "name": "cloud-smoke-2",
+          "id": 152316087545,
+          "state": "queued"
+        },
+        {
+          "name": "cloud-smoke-1",
+          "id": 152316087554,
+          "state": "queued"
+        },
+        {
+          "name": "cloud-smoke-4",
+          "id": 152316087572,
+          "state": "in_progress"
+        },
+        {
+          "name": "cloud-smoke-8",
+          "id": 152316087580,
+          "state": "in_progress"
+        },
+        {
+          "name": "build",
+          "id": 152316087585,
+          "state": "in_progress"
+        },
+        {
+          "name": "retire",
+          "id": 152316089091,
+          "state": "skipped"
+        },
+        {
+          "name": "cloud-endurance-${{ matrix.minutes }}",
+          "id": 152316089229,
+          "state": "skipped"
         }
       ]
     },
     {
-      "id": 49474555093,
-      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49474555093",
+      "id": 49478505616,
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49478505616",
       "jobs": [
         {
           "name": "evidence",
-          "id": 152302854609,
-          "state": "success"
-        },
-        {
-          "name": "PWA and local files on Linux WebKit",
-          "id": 152305040265,
-          "state": "success"
-        },
-        {
-          "name": "Cloud Play from Wut Web on webkit",
-          "id": 152305040269,
-          "state": "success"
-        },
-        {
-          "name": "Owned runtime on webkit",
-          "id": 152305040294,
-          "state": "success"
-        },
-        {
-          "name": "Owned runtime on firefox",
-          "id": 152305040296,
-          "state": "success"
-        },
-        {
-          "name": "Owned runtime on chromium",
-          "id": 152305040318,
+          "id": 152315894021,
           "state": "success"
         },
         {
           "name": "static-web",
-          "id": 152305040331,
-          "state": "success"
+          "id": 152316156553,
+          "state": "skipped"
         },
         {
-          "name": "Cloud Play from Wut Web on chromium",
-          "id": 152305040358,
-          "state": "success"
+          "name": "PWA and local files on Linux WebKit",
+          "id": 152316156780,
+          "state": "skipped"
         },
         {
-          "name": "Cloud Play from Wut Web on firefox",
-          "id": 152305040392,
-          "state": "success"
-        },
-        {
-          "name": "retire / guard",
-          "id": 152305040473,
-          "state": "success"
-        }
-      ]
-    },
-    {
-      "id": 49474554962,
-      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49474554962",
-      "jobs": [
-        {
-          "name": "evidence",
-          "id": 152302854605,
-          "state": "success"
-        },
-        {
-          "name": "Owned WASI host and package contracts",
-          "id": 152304890869,
+          "name": "Cloud Play from Wut Web on ${{ matrix.engine }}",
+          "id": 152316157127,
           "state": "skipped"
         },
         {
           "name": "retire",
-          "id": 152304890966,
+          "id": 152316157235,
           "state": "skipped"
         },
         {
-          "name": "Owned runtime contracts on ${{ matrix.engine }}",
-          "id": 152304890996,
+          "name": "Owned runtime on ${{ matrix.engine }}",
+          "id": 152316157477,
+          "state": "skipped"
+        }
+      ]
+    },
+    {
+      "id": 49478505615,
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49478505615",
+      "jobs": [
+        {
+          "name": "evidence",
+          "id": 152315893849,
+          "state": "success"
+        },
+        {
+          "name": "Owned runtime contracts on firefox",
+          "id": 152316080860,
+          "state": "in_progress"
+        },
+        {
+          "name": "Owned runtime contracts on chromium",
+          "id": 152316080889,
+          "state": "in_progress"
+        },
+        {
+          "name": "Owned WASI host and package contracts",
+          "id": 152316080891,
+          "state": "in_progress"
+        },
+        {
+          "name": "Owned runtime contracts on webkit",
+          "id": 152316081079,
+          "state": "in_progress"
+        },
+        {
+          "name": "retire",
+          "id": 152316082798,
           "state": "skipped"
         }
       ]
@@ -151,6 +191,30 @@
     },
     "web": 49474555093,
     "prototypeSource": 49474194701,
-    "priorComponentRun": 49474194796
+    "priorComponentRun": 49474194796,
+    "prChecks": [
+      49474554911,
+      49474555093,
+      49474554962
+    ],
+    "prMergeTree": "d65d69e3037015139291061a46618cdb834383b7",
+    "merge": "606142767c960583c3378e7864df99093dca2c2c",
+    "prVerification": 16850187895,
+    "android37": {
+      "tests": 68,
+      "passed": 60,
+      "failed": 0,
+      "skipped": 8,
+      "runnerCompleted": true,
+      "incompleteTests": 0
+    },
+    "android35": {
+      "tests": 42,
+      "passed": 40,
+      "failed": 0,
+      "skipped": 2,
+      "runnerCompleted": true,
+      "incompleteTests": 0
+    }
   }
 }

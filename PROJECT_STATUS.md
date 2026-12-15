@@ -1,16 +1,16 @@
-# Wut Browser 0.3.7 Stable · Waiting for Android canonical verification
+# Wut Browser 0.3.7 Stable · PR 32 merged and main CI running
 
-2026-12-15 06:13:52 UTC · [PR #32](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/32) · [Resume record](release-0.3.7.json)
+2026-12-15 06:21:44 UTC · [PR #32](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/32) · [Resume record](release-0.3.7.json)
 
-The 294f9f1 Windows and Linux jobs passed 88/88 each and launched both installers. Both official PR artifact digests and all four installer checksums matched. The Web archive identifies Stable 0.3.7 with 64 matching asset digests. Recovery returned both tabs to the original sessions. The source-compatible run 49474194796 passed Cloud Play 165/165, Cloud Host 28/28, five short measurements, API 35 and the eight isolated API 37 lanes. Its Windows failure predates the repair. Wait for the current PR aggregate to validate the canonical Android result and all exact input bindings before merging.
+All three short PR workflows passed before merge. The aggregate accepted Android and Cloud Play from the matching inputs in 49474194796, reran Cloud Host and included both repaired Desktop jobs. API 37 had 60 passes, 8 skips and zero failures. API 35 had 40 passes, 2 skips and zero failures. The squash merge 606142767c960583c3378e7864df99093dca2c2c has exactly the tested PR tree. The Stable marker triggered the main checks below.
 
-- [Run 49474554911](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49474554911) · 1 in progress, 2 success
-- [Run 49474555093](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49474555093) · 10 success
-- [Run 49474554962](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49474554962) · 1 success, 3 skipped
+- [Run 49478505632](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49478505632) · 8 in progress, 1 success, 2 queued, 2 skipped
+- [Run 49478505616](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49478505616) · 1 success, 5 skipped
+- [Run 49478505615](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49478505615) · 1 success, 4 in progress, 1 skipped
 
 **Next action**
 
-Read the current PR head and all three run links below. The checked merge ref at this checkpoint was 87f39053464b60a13dd46c15cf79dc7d02f3efe5. Resolve failures on the PR branch. Once the checks pass, recheck main, concurrent PRs and publication jobs, then mark ready and merge the exact approved head with title beginning `[publish-stable-v0.3.7] `. Keep main fixed until post-verification and the automated Web pin update. Confirm Latest, all 19 public assets and the live Web version. Record each milestone here.
+PR #32 is merged. Do not merge again or advance main manually. Follow main CI 49478505632 and the two Web runs. If a job fails, inspect the exact logs and retry failed jobs only for a transient cause. After main passes, track the automatic Signed Wut Browser release on this commit through post-verification. Validate v0.3.7 as Latest, 19 public assets, the signed production install-over and the live Web bundle. Update this branch with proof at each milestone.
 
 <!-- v037-current-end -->
 
