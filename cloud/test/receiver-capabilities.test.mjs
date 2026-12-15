@@ -43,7 +43,8 @@ async function receiver(t, capabilities, preferences = {}, rtc = false, standalo
   for (const [width,values] of Object.entries(images)) images[width] = values.map(data => ({
     data, hash:createHash('sha256').update(Buffer.from(data,'base64')).digest('base64url') }))
   const nextHold = new Map()
-  let offer = capabilities, frame = 0, revision = 0, sequence = 0, currentUrl = website, view = {width:900,height:700}
+  const sessions = new Map()
+  let offer = capabilities, revision = 0, currentUrl = website, view = {width:900,height:700}
   t.after(() => { for (const hold of holds) hold.release() })
   const server = createServer((request,response) => {
     const reply = (status,contentType,body) => {
@@ -61,16 +62,18 @@ async function receiver(t, capabilities, preferences = {}, rtc = false, standalo
         for await (const chunk of request) chunks.push(chunk)
         const body = JSON.parse(Buffer.concat(chunks).toString())
         calls.push(body)
+        const tab = sessions.get(body.id) ?? {frame:0,seq:0}
+        sessions.set(body.id,tab)
         if (body.view) view = body.view
-        if (body.op === 'control' && !nextHold.get('control')?.beforeIntake) sequence = body.seq
+        if (body.op === 'control' && !nextHold.get('control')?.beforeIntake) tab.seq = body.seq
         if (body.op === 'navigate') currentUrl = body.url
         const capture = body.op === 'frame' && !body.metadataOnly && !body.probe
         // The held image retains the geometry at request time. A retry after
         // a real viewport resize receives an image for the newly fitted view.
         const variants = images[view.width]
         assert.ok(variants, 'the fixture must generate the requested viewport geometry')
-        const image = capture ? variants[frame++ % variants.length] : body.probe ? {hash:variants[frame % variants.length].hash} : {}
-        const serialized = JSON.stringify({seq:sequence,url:currentUrl,title:'Retained owned page · '+revision,...offer,...image,
+        const image = capture ? variants[tab.frame++ % variants.length] : body.probe ? {hash:variants[tab.frame % variants.length].hash} : {}
+        const serialized = JSON.stringify({seq:tab.seq,url:currentUrl,title:'Retained owned page · '+revision,...offer,...image,
           ...(body.op==='control' ? {results:body.commands.map(()=>({ok:!nextHold.get('control')?.denied}))} : {})})
         const receipt = {request:body,view:{...view},bytes:Buffer.byteLength(serialized),requestedAt:Date.now()}
         const hold = (body.op!=='frame' || capture) && nextHold.get(body.op)
@@ -968,4 +971,38 @@ test('Android automatic capture lowers resolution and cadence under load and kee
     assert.equal(manual.capture.height,720)
     assert.equal(manual.capture.jpeg,67)
     await r.retained()
+  })
+
+test('two Android receivers share input focus, reduce secondary work and resume without reopening',
+  {timeout:25000},async t => {
+    const prefs = {height:720,hostHeight:720,snapshotRate:1,mode:'auto',stream:{delivery:'adaptive'}}
+    const r = await receiver(t,{...v2(720),adaptiveFps:10},prefs,false,true)
+    const first = r.calls.find(b=>b.op==='open').id, second = randomUUID()
+    const other = await r.page.context().newPage()
+    other.setDefaultTimeout(5000)
+    const errors = []
+    other.on('pageerror',e=>errors.push(e.message))
+    const target = new URL(r.page.url())
+    target.hash = new URLSearchParams({id:second,host,url:website,lang:'en'})
+    const saved = {...await r.stored(),opened:false}
+    await other.addInitScript(({id,saved})=>localStorage.setItem('wut.network.tab.v1.'+id,JSON.stringify(saved)),
+      {id:second,saved})
+    await other.goto(target.href)
+    await other.waitForFunction(()=>Number(document.querySelector('#snapshot').dataset.frame)>0)
+    const normal = id => b=>r.full(b) && b.id===id && b.capture.fps>=5 && b.capture.height>=360
+    const reduced = id => b=>r.full(b) && b.id===id && b.capture.fps===2 && b.capture.height===240
+    await r.operation(normal(first),()=>{})
+    await r.operation(reduced(first),()=>other.mouse.click(200,200))
+    await r.operation(normal(second),()=>{})
+    await r.page.evaluate(()=>window.wutTab.connection())
+    await r.operation(reduced(second),()=>r.page.mouse.click(200,200))
+    await r.operation(normal(first),()=>{})
+    await r.operation(b=>b.id===first && b.metadataOnly && b.suspend,()=>r.page.evaluate(()=>window.wutTab.visible(false)))
+    const afterHide = r.calls.length
+    await r.operation(normal(second),()=>{})
+    assert.equal(r.calls.slice(afterHide).some(b=>b.id===first && r.full(b)),false)
+    await r.operation(normal(first),()=>r.page.evaluate(()=>window.wutTab.visible(true)))
+    assert.deepEqual(r.calls.filter(b=>b.op==='open').map(b=>b.id),[first,second])
+    assert.equal((await r.stored()).height,720)
+    assert.deepEqual(errors,[])
   })

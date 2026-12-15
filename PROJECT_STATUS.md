@@ -1,3 +1,7 @@
+# Android streaming development for 0.3.9
+
+Follow [#36](https://github.com/thanawutmalirum29-creator/Wut-Browser/issues/36) and the [device acceptance plan](docs/plan/05-android-streaming-039.md). This branch adds an Android encoder capability check, per-tab send and paint rates, load feedback and a short preference for the last active screen. Android still uses JPEG Snapshot. A declared codec or requested rate cannot establish end-to-end video performance. Physical phone, locked-screen and WebRTC checks are pending. Stable remains 0.3.8.
+
 # Wut Browser 0.3.8 Stable
 
 Android code 14 upgrades the signed [0.3.7 release](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.3.7) in place. Cold launch keeps saved tabs unloaded. The signed upgrade harness must select the existing offline tab before checking the four stores. Android Host distinguishes a missing draw from a dormant session. See `host-frames.json` in the full Android suite for foreground, stopped Activity and resumed JPEG capture measurements. The separate loopback receiver test counts canvas paints. Neither measures a physical phone pair or locked-screen play.

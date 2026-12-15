@@ -213,6 +213,11 @@
         if (!view.limit && !shared.budget.rate) {
           target.period = autoPeriod
           target.jpeg = Math.min(target.jpeg,62)
+          if (shared.budget.yieldToInput(id,Date.now())) {
+            target.period = Math.max(target.period,500)
+            target.height = Math.min(target.height,240)
+            target.jpeg = Math.min(target.jpeg,48)
+          }
         }
         // Only reduce an automatic request. The explicit image overrides
         // below and the byte/cap ledger keep their original precedence.
@@ -412,6 +417,7 @@
       options(main,'focus',tr('Streaming focus','โฟกัสภาพ'),fields(focusModes,
         tr(['Last touched','Manual','Locked','Rotate','Change detection','Oldest first','Smart hybrid'],
           ['แตะล่าสุด','เลือกเอง','ล็อก','หมุนเวียน','ภาพเปลี่ยน','ภาพเก่าสุด','ผสมอัตโนมัติ'])))
+      toggle(main,'preferActive',tr('Auto · slow other screens for 3 s after input','อัตโนมัติ · ลดงานจออื่น 3 วินาทีหลังแตะ'))
       num(main,'seconds',tr('Rotate (s)','หมุนทุก (วิ)'),1,86400)
       num(main,'secondary',tr('Secondary (s)','จอรอง (วิ)'),.1,86400,.1)
       main.append(fragment('small',tr('Reserve capacity. Only snapshot replies are paced. Audio is not transmitted by this receiver.',
