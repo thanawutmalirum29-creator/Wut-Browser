@@ -1,0 +1,108 @@
+{
+  "reviewScope": "Read-only confirmation of the existing main qualification and production release boundaries; no source, policy, deadline, test or remote ref changed.",
+  "reviewedCodeHead": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+  "requiredMergeMessagePrefix": "[publish-preview-v0.2.1] ",
+  "existingChannelFunctionResult": {
+    "channel": "preview",
+    "minutes": [
+      30,
+      60
+    ]
+  },
+  "mainFullQualification": {
+    "priorIncrementalReceipt": "verify_pr requires mode=test; existing planner catches rejection and restores full mode=test with all requested minutes",
+    "native": "Fresh build, canonical full suite, complete API35 regression and all8 API37 shadow/upgrade lanes enabled by the exact main publish prefix",
+    "cloud": "Fresh Cloud contracts, all1/2/4/6/8 smoke groups and independent continuous30/60 minute runs",
+    "productionSigningDuringCI": false,
+    "actualFinalRunStillRequired": true
+  },
+  "releaseTrigger": "Only successful completed push CI on exact currentmain, matching repository/head and reviewed publish prefix; manual dispatch still passes all source/evidence validation.",
+  "releaseDependencyGraph": {
+    "source": {
+      "needs": [],
+      "protectedEnvironment": null
+    },
+    "validate": {
+      "needs": [
+        "source"
+      ],
+      "protectedEnvironment": null
+    },
+    "build": {
+      "needs": [
+        "source"
+      ],
+      "protectedEnvironment": null
+    },
+    "package": {
+      "needs": [
+        "source"
+      ],
+      "protectedEnvironment": null
+    },
+    "sign": {
+      "needs": [
+        "validate",
+        "build",
+        "package"
+      ],
+      "protectedEnvironment": "release"
+    },
+    "upgrade": {
+      "needs": [
+        "sign"
+      ],
+      "protectedEnvironment": null
+    },
+    "assemble": {
+      "needs": [
+        "validate",
+        "build",
+        "package",
+        "sign",
+        "upgrade"
+      ],
+      "protectedEnvironment": null
+    },
+    "verify": {
+      "needs": [
+        "assemble"
+      ],
+      "protectedEnvironment": null
+    },
+    "publish": {
+      "needs": [
+        "assemble",
+        "verify"
+      ],
+      "protectedEnvironment": "release"
+    },
+    "post": {
+      "needs": [
+        "verify",
+        "publish"
+      ],
+      "protectedEnvironment": null
+    }
+  },
+  "productionBuild": "Unsigned production APK build rejects network fixtures; it may run alongside validation but cannot reach sign before validate/build/package all pass.",
+  "productionInstallOver": "After signing, fresh API35 emulator installs the actual published baseline, checks seeded/fresh-process markers, installs candidate with -r, and checks full storage again before assemble.",
+  "previewPublication": {
+    "prerelease": true,
+    "make_latest": false,
+    "productionWebPromotion": false,
+    "previewPostDoesNotExplicitlyRecomparePreviousLatest": true,
+    "finalLiveStableLatestReadbackRequiredForOurReview": true
+  },
+  "sourceFreeze": "Existing check-release-source.sh requires remote main to remain the qualified source and rejects an existing target tag before signing/publication; keep further checkpoints off main.",
+  "sourceSha256": {
+    ".github/workflows/ci.yml": "7be6b5e42c23b22736e6b8b1a4c48442894217794022be4595bfa14136f53bc1",
+    ".github/workflows/release.yml": "1c3b9264b776e00adf153555c49e27c3eeaa6862d20d3cba08b9c5b8f6f771c3",
+    "scripts/cloud_evidence.py": "397f0af0cfeb8fd77b2a2517ed10b7f8d156166e58ef27b860404d13d64d11c6",
+    "scripts/merge_evidence.py": "2acbc047f2ee95e6a934d9d25ab7a6cd668bd742c39ca3b83ed63f04dc112a1b",
+    "scripts/verify-release-evidence.py": "bb829b9ac5c841570c332333c99490d549de42f3473d5747ee75197fc8e55257",
+    "scripts/check-release-source.sh": "1c32e85a57e0ce73ec3db30c25ff27f9510fdd94b418e983b203ad5eab9520ed",
+    "scripts/release_pipeline.py": "8af25cb06652d90a4ef9eef865fe415dfd55e4ee6a16e0b59e3502747f18a267",
+    "scripts/signed-upgrade-smoke.py": "2102c61c8205d70840c0db0d2bd42fbc7caeaaa2b1480c6154edb49aef31bb67"
+  }
+}

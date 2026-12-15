@@ -1,0 +1,74 @@
+{
+  "scope": "Read-only source review of the deliberate PR scheduling versus release-proof boundary. No defect, policy change, rerun or publication claimed.",
+  "source": "a1db52f94668656eac8ab89f61745c38ac028282",
+  "sha256": {
+    "scripts/merge_evidence.py": "2acbc047f2ee95e6a934d9d25ab7a6cd668bd742c39ca3b83ed63f04dc112a1b",
+    "scripts/verify-release-evidence.py": "bb829b9ac5c841570c332333c99490d549de42f3473d5747ee75197fc8e55257",
+    "scripts/verify-ci.py": "2b6ae087673778cdc0325b56838ad4c3b865fc590391b4ededc24910e629d7c8",
+    ".github/workflows/ci.yml": "7be6b5e42c23b22736e6b8b1a4c48442894217794022be4595bfa14136f53bc1"
+  },
+  "existingRules": [
+    {
+      "path": "scripts/merge_evidence.py",
+      "function": "verify_pr",
+      "lines": [
+        234,
+        255
+      ],
+      "finding": "Main-push reuse requires the selected latest successful PR receipt to have mode=test, exact merge tree/base/environment. An incremental PR receipt fails this check."
+    },
+    {
+      "path": "scripts/merge_evidence.py",
+      "function": "plan",
+      "lines": [
+        421,
+        446
+      ],
+      "finding": "On main, verify_pr failure is caught; planner resets mode=test and resets requested channel durations. For preview, this restores [30,60]."
+    },
+    {
+      "path": "scripts/verify-release-evidence.py",
+      "function": "main",
+      "lines": [
+        410,
+        422
+      ],
+      "finding": "Release validation accepts main receipt mode=reuse (rechecking verify_pr) or mode=test. PR incremental composition does not qualify as a release proof."
+    },
+    {
+      "path": "scripts/verify-release-evidence.py",
+      "function": "validate_run",
+      "lines": [
+        461,
+        489
+      ],
+      "finding": "Requires aggregate channel equal to requested channel and directly binds original build/native evidence to the tested full source. A smoke-only short run cannot be relabeled preview."
+    },
+    {
+      "path": "scripts/verify-ci.py",
+      "function": "verify",
+      "lines": [
+        177,
+        198
+      ],
+      "finding": "PR aggregate legitimately accepts incremental mode and validates each pinned component through impact.validate. This PR scheduling permission does not expand the release path."
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "lines": [
+        508,
+        523,
+        733,
+        739
+      ],
+      "finding": "The designated main [publish-preview-v0.2.1] push explicitly selects all eight Android shadow/upgrade lanes in addition to canonical/API35."
+    }
+  ],
+  "schedulingConsequence": "A final preview PR which reuses unchanged Android/Host/Web components can pass its PR aggregate yet cannot supply direct main release reuse. The unchanged main planner then executes full required checks and requested30/60. Running30/60 first on such an incremental PR would therefore duplicate those long workloads at main qualification.",
+  "unchangedPolicyOption": "Keep the final documentation PR in the short channel, then qualify the actual final main source once with the existing [publish-preview-v0.2.1] path after its required short PR checks succeed. Main then performs the complete required native/Cloud/Web checks and30/60 under the existing release rules. Root owns the scheduling/merge decision.",
+  "limits": [
+    "No change to release gates, predicates, suite scope, runner environment or source classification is proposed.",
+    "Earlier successful short evidence remains useful for PR development and diagnosis; it is not relabeled as release evidence.",
+    "Actual new event receipts and jobs must determine execution/reuse. No future result or permission to publish is inferred."
+  ]
+}

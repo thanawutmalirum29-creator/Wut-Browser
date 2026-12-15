@@ -1,0 +1,104 @@
+{
+  "name": "main",
+  "commit": {
+    "sha": "f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e",
+    "node_id": "C_kwDOWQmS-doAKGYzOGRmNTllN2E3NTc1YjM5ZWRlZTk2Y2RiMGY1ZDAzYWUxYjdjNWU",
+    "commit": {
+      "author": {
+        "name": "ZombiesVsTowers",
+        "email": "thanawutmalirum29@gmail.com",
+        "date": "2026-12-14T07:32:56Z"
+      },
+      "committer": {
+        "name": "GitHub",
+        "email": "noreply@github.com",
+        "date": "2026-12-14T07:32:56Z"
+      },
+      "message": "Record browser integration tests and release boundaries (#28)\n\nRecord PR 25 Android, Web and WutOS integration evidence",
+      "tree": {
+        "sha": "d6a29ee41478bcba281d5e373bd785123338a302",
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/git/trees/d6a29ee41478bcba281d5e373bd785123338a302"
+      },
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/git/commits/f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e",
+      "comment_count": 0,
+      "verification": {
+        "verified": true,
+        "reason": "valid",
+        "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrH5uoCRC1aQ7uu5UhlAAAccMQAIePaI68otG8cPYAwMNglKEH\nCWSVTfZBoemrudv8n7Bmg7CS5iZwJOEvWLv1SfhyXWgZ6/Ro/s6IZVP6UaT3Du9Q\nju5NQrliC+OcGprQqig5ZiNO0p4v0Ic+ZrEkmS5D/XZXVocnWMblw1YybR3ap+OK\nZUNfEVjZ0wdfalg3/dl28VZRK4qni5xbpY4AwEuAz98UAXodkT2Cb6tzYrogNI/r\nb/RHwaM4+BPZg3N0wTt5lYqN0javlMwYowpVUSUWv3+cA6a7J5D6L43TIjSKPCJY\nJeb81zMIEDn5E3yTwUqriwGE1zXSSm7NCZ+lF14yZKcvUfiwPSxA95jM6kaaU8SZ\ny+jQHAKrWxw7+UKyNzwycAiy5DlN/00QKJ+DjDLv6e6E8Hxt7OJ6dgVO1tCaHoG6\nUu8jBppXTxUWtA28qM1uq68V/LtaDUroJ87od73EfruEZ5h+MLVtoC5Em3zfZ0g8\nl0y3wdR9CeAbpw4u67hEdwH3xt+KP6qB6ueh/LIs7r9OGt8nw71KWphXhB/sX5EI\nFJL+greeXYiygLWk0FKURy0EKb6evReNjqPWajB5pJZxOjeyWVazdQ38ZCAJUANj\nW5J6987iFLKNJkCtgS7ZgrREYghbFC+e6Kn8JkCDLY5GAVn63hU+UNCzszvpEjD4\nE7EP67DKlhUk4OCbJ2tb\n=ue5h\n-----END PGP SIGNATURE-----\n",
+        "payload": "tree d6a29ee41478bcba281d5e373bd785123338a302\nparent 73dca107f046115851d8911869b28a5b6eff4e2d\nparent 4d14880ca93fccbfa995da8baf40eede2734f517\nauthor ZombiesVsTowers <thanawutmalirum29@gmail.com> 1797233576 +0700\ncommitter GitHub <noreply@github.com> 1797233576 +0700\n\nRecord browser integration tests and release boundaries (#28)\n\nRecord PR 25 Android, Web and WutOS integration evidence",
+        "verified_at": "2026-12-14T07:32:56Z"
+      }
+    },
+    "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/commits/f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e",
+    "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e",
+    "comments_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/commits/f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e/comments",
+    "author": {
+      "login": "thanawutmalirum29-creator",
+      "id": 294042780,
+      "node_id": "U_kgDOEYa8nA",
+      "avatar_url": "https://avatars.githubusercontent.com/u/294042780?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/thanawutmalirum29-creator",
+      "html_url": "https://github.com/thanawutmalirum29-creator",
+      "followers_url": "https://api.github.com/users/thanawutmalirum29-creator/followers",
+      "following_url": "https://api.github.com/users/thanawutmalirum29-creator/following{/other_user}",
+      "gists_url": "https://api.github.com/users/thanawutmalirum29-creator/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/thanawutmalirum29-creator/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/thanawutmalirum29-creator/subscriptions",
+      "organizations_url": "https://api.github.com/users/thanawutmalirum29-creator/orgs",
+      "repos_url": "https://api.github.com/users/thanawutmalirum29-creator/repos",
+      "events_url": "https://api.github.com/users/thanawutmalirum29-creator/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/thanawutmalirum29-creator/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "committer": {
+      "login": "web-flow",
+      "id": 19864447,
+      "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/web-flow",
+      "html_url": "https://github.com/web-flow",
+      "followers_url": "https://api.github.com/users/web-flow/followers",
+      "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+      "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+      "organizations_url": "https://api.github.com/users/web-flow/orgs",
+      "repos_url": "https://api.github.com/users/web-flow/repos",
+      "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/web-flow/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "parents": [
+      {
+        "sha": "73dca107f046115851d8911869b28a5b6eff4e2d",
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/commits/73dca107f046115851d8911869b28a5b6eff4e2d",
+        "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/73dca107f046115851d8911869b28a5b6eff4e2d"
+      },
+      {
+        "sha": "4d14880ca93fccbfa995da8baf40eede2734f517",
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/commits/4d14880ca93fccbfa995da8baf40eede2734f517",
+        "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/4d14880ca93fccbfa995da8baf40eede2734f517"
+      }
+    ]
+  },
+  "_links": {
+    "self": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/branches/main",
+    "html": "https://github.com/thanawutmalirum29-creator/Wut-Browser/tree/main"
+  },
+  "protected": false,
+  "protection": {
+    "enabled": false,
+    "required_status_checks": {
+      "enforcement_level": "off",
+      "contexts": [],
+      "checks": []
+    }
+  },
+  "protection_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/branches/main/protection"
+}

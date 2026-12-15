@@ -1,10 +1,10 @@
 # Wut Browser — current handoff
 
-Updated: 2026-12-15 07:54 Asia/Bangkok. Continue PR #31 and the existing plan. Earlier complete checkpoints and original failed/cancelled evidence remain preserved.
+Updated: 2026-12-15 08:01 Asia/Bangkok. Continue PR #31 and the existing plan. Earlier complete checkpoints and original failed/cancelled evidence remain preserved.
 
 ## Owner instruction and release boundary
 
-**No intermediate 30/60-minute endurance. Run both only on the final frozen candidate before release.** Development used the existing `[qualify-shards]` mode with the complete short/native gates unchanged. All short qualification is now accepted. The next candidate publication is the final Preview qualification, not another development endurance run.
+**No intermediate 30/60-minute endurance. Run both only on the final frozen candidate before release.** Development used the existing `[qualify-shards]` mode with the complete short/native gates unchanged. All short qualification is now accepted. The next documentation head must pass the short PR gates; final endurance will run exactly once on the frozen, normally merged main source before release. See the reviewed sequencing decision below.
 
 Stable remains [v0.2.0](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.2.0), Android code11; production Web0.3.5. Candidate Android/Desktop/Cloud0.2.1 code12 and Web0.3.6 remain unreleased. Target **v0.2.1-preview, prerelease, not Latest**. Keep production Web pin and signing assets unchanged.
 
@@ -42,11 +42,13 @@ Short-source changes are only the two independently reviewed test corrections pl
 
 ## Final qualification and release
 
-1. Publish this reviewed documentation/evidence checkpoint with all7 component input fingerprints unchanged from8e4. **Do not change ROADMAP.md or docs/RELEASE_NOTES.md:** both are universal qualification inputs.
-2. Before the final head push, set PR title `[qualify-preview-v0.2.1] Smart Streaming, Android Host recovery and verified Web updates`. Title-only edits do not start the normal PR workflow. Freeze the resulting source through qualification.
-3. Verify the actual planner selects Preview and independent8-stream **30/60-minute** runs, plus fresh Cloud150 and the five short smokes. Existing policy intentionally forces Cloud fresh with `Endurance requested`; reuse other groups only when the actual unchanged planner validates original files, suites, environment, lineage and producer identities. A local fingerprint match alone is not reuse acceptance.
-4. Once all final gates pass, recheck main, PR, tags/releases and active runs; normal merge31 with `[publish-preview-v0.2.1]` and exact expected head. Preserve actual main through exact-main CI, protected signing, certificate continuity, production-signed11→12 install-over and public asset download checks. Native fixture upgrades are not the production signed upgrade gate.
-5. Publish v0.2.1-preview as prerelease/notLatest. Physical Android/iPad/Safari, real carrier/reboot/gameplay/external-host and Stable120-minute acceptance remain pending. No paid infrastructure or public relay.
+**Reviewed sequencing correction:** the existing main verifier accepts only `mode=test` PR receipts. An incremental final Preview PR would pass its own gates but cannot supply main release reuse, so it would cause a second30/60 run. Root, Web, Host and independent QA reviewed the unchanged code. Under the owner's later final-before-release instruction, use a short PR followed by one full actual-main Preview qualification. This changes scheduling only; all durations, suites, assertions, validators and protected release gates remain required.
+
+1. Publish this reviewed documentation/evidence head under `[qualify-shards]` and wait for its actual short PR gates. All7 component input fingerprints match8e4; reuse only when the unchanged planner validates original files, suites, current environment, lineage and producer identities. Do not change ROADMAP.md or docs/RELEASE_NOTES.md to force cache invalidation.
+2. Before merge, recheck actual head/base, successful short runs, active release/recovery/publication work, overlapping PRs and tag/release collisions. Follow the existing repository operational guard: never advance main while exact-SHA publication is active. Then normal merge31 with genuine commit prefix `[publish-preview-v0.2.1] ` and the exact expected head.
+3. Freeze that actual main SHA. Verify its existing planner selects full `mode=test`, Preview channel and independent8-stream **30/60-minute** jobs. Full native canonical/API35/all8 shadows/upgrades, JVM, Cloud150, five smokes, Host/Desktop/packages and applicable Web/Runtime all remain required on this release source. Never mark a queued/skipped job as passed. The expected full main run is the single final endurance stage.
+4. Only after successful exact-main CI and original evidence verification can the existing release workflow proceed through protected signing, certificate continuity, production-signed11→12 install-over, package assembly/verification and public downloads. Native fixture upgrades do not replace the signed upgrade gate. Keep all later status/evidence commits on the continuation branch so main stays frozen.
+5. Publish **v0.2.1-preview, prerelease, not Latest**; independently read back StableLatestv0.2.0 and the production Web0.3.5 pin. Physical Android/iPad/Safari, real carrier/reboot/gameplay/external-host and Stable120-minute acceptance remain pending. No paid infrastructure or public relay.
 
 Old run49418134247 is cancelled, not qualified. All native jobs completed before its two intermediate endurance jobs stopped at2026-12-14T23:46:22Z. Its cancelled aggregate and old48af endurance are not acceptance of this candidate.
 
@@ -59,7 +61,7 @@ Root: exact-tree integration, final qualification, release. Host/Android: native
 ## Evidence and history
 
 - [Native complete originals](docs/evidence/android-native-8e4-20261215/), [short-CI closure and producer proofs](docs/evidence/qualification-8e4a54b-retry-20261215/), [component originals](docs/evidence/qualification-8e4a54b-20261215/).
-- [Cloud retry](docs/evidence/cloud-retry-8e4-20261215/) and [final planning](docs/evidence/final-preview-planning-20261215/), [independent readiness snapshot](docs/evidence/preview-readiness-8e4-20261215/), [final freeze publication receipts](docs/evidence/final-preview-freeze-20261215/).
+- [Cloud retry](docs/evidence/cloud-retry-8e4-20261215/) and [final planning](docs/evidence/final-preview-planning-20261215/), [independent readiness snapshot](docs/evidence/preview-readiness-8e4-20261215/), [final freeze publication receipts and independent one-final-main confirmation](docs/evidence/final-preview-freeze-20261215/).
 - [Web/Runtime originals and review](docs/evidence/web-review-20261215/), [source publication and original Cloud failure](docs/evidence/qualification-8e4a54b/).
 - [Complete previous handoff](docs/checkpoints/20261215-0754/AI_HANDOFF.md) and [previous status](docs/checkpoints/20261215-0754/PROJECT_STATUS.md); earlier archives/checkpoints remain intact.
 - [Roadmap](ROADMAP.md), [master plan](docs/MASTER_PLAN.md), [release controls](docs/RELEASE_PIPELINE.md), [reuse policy](docs/CI_REUSE.md), [current status](PROJECT_STATUS.md).
