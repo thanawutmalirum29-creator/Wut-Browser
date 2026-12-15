@@ -1,0 +1,185 @@
+{
+  "scope": "Owned minimal raw instrumentation fixtures exercise only the exact diagnostic order/outcome checker and unchanged parser; no product, emulator or native test is executed.",
+  "reviewedAtUTC": "2026-12-14T23:58:14.511266+00:00",
+  "source": "d75c5ce5a417949cb88324c5e43321c5686d19fc",
+  "scriptSHA256": "ee27e6992192a05b26a6aaf81197e66064676afca2638fac8bcc9a1fbb93d945",
+  "orderCodeSHA256": "dfdfcf03215117b093528bc8fd3321176ea351ba3810f8df5a5a273ef54eaa37",
+  "cases": [
+    {
+      "case": "all_pass",
+      "parserExit": 0,
+      "orderExit": 0,
+      "expectedParserExit": 0,
+      "expectedOrderExit": 0,
+      "matches": true,
+      "actualOrder": {
+        "expected": [
+          "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage",
+          "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges",
+          "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations",
+          "dev.wut.browser.ProfileLocalizationDeviceTest#englishAndThaiExplainProfilesAndCancelDestructiveActions"
+        ],
+        "started": [
+          "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage",
+          "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges",
+          "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations",
+          "dev.wut.browser.ProfileLocalizationDeviceTest#englishAndThaiExplainProfilesAndCancelDestructiveActions"
+        ],
+        "completed": [
+          "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage",
+          "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges",
+          "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations",
+          "dev.wut.browser.ProfileLocalizationDeviceTest#englishAndThaiExplainProfilesAndCancelDestructiveActions"
+        ],
+        "matches": true
+      }
+    },
+    {
+      "case": "prelude_skipped",
+      "parserExit": 0,
+      "orderExit": 0,
+      "expectedParserExit": 0,
+      "expectedOrderExit": 1,
+      "matches": false,
+      "actualOrder": {
+        "expected": [
+          "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage",
+          "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges",
+          "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations",
+          "dev.wut.browser.ProfileLocalizationDeviceTest#englishAndThaiExplainProfilesAndCancelDestructiveActions"
+        ],
+        "started": [
+          "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage",
+          "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges",
+          "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations",
+          "dev.wut.browser.ProfileLocalizationDeviceTest#englishAndThaiExplainProfilesAndCancelDestructiveActions"
+        ],
+        "completed": [
+          "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage",
+          "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges",
+          "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations",
+          "dev.wut.browser.ProfileLocalizationDeviceTest#englishAndThaiExplainProfilesAndCancelDestructiveActions"
+        ],
+        "matches": true
+      }
+    },
+    {
+      "case": "prelude_failed",
+      "parserExit": 1,
+      "orderExit": 0,
+      "expectedParserExit": 1,
+      "expectedOrderExit": 1,
+      "matches": false,
+      "actualOrder": {
+        "expected": [
+          "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage",
+          "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges",
+          "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations",
+          "dev.wut.browser.ProfileLocalizationDeviceTest#englishAndThaiExplainProfilesAndCancelDestructiveActions"
+        ],
+        "started": [
+          "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage",
+          "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges",
+          "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations",
+          "dev.wut.browser.ProfileLocalizationDeviceTest#englishAndThaiExplainProfilesAndCancelDestructiveActions"
+        ],
+        "completed": [
+          "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage",
+          "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges",
+          "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations",
+          "dev.wut.browser.ProfileLocalizationDeviceTest#englishAndThaiExplainProfilesAndCancelDestructiveActions"
+        ],
+        "matches": true
+      }
+    },
+    {
+      "case": "target_skipped",
+      "parserExit": 0,
+      "orderExit": 0,
+      "expectedParserExit": 0,
+      "expectedOrderExit": 1,
+      "matches": false,
+      "actualOrder": {
+        "expected": [
+          "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage",
+          "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges",
+          "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations",
+          "dev.wut.browser.ProfileLocalizationDeviceTest#englishAndThaiExplainProfilesAndCancelDestructiveActions"
+        ],
+        "started": [
+          "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage",
+          "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges",
+          "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations",
+          "dev.wut.browser.ProfileLocalizationDeviceTest#englishAndThaiExplainProfilesAndCancelDestructiveActions"
+        ],
+        "completed": [
+          "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage",
+          "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges",
+          "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations",
+          "dev.wut.browser.ProfileLocalizationDeviceTest#englishAndThaiExplainProfilesAndCancelDestructiveActions"
+        ],
+        "matches": true
+      }
+    },
+    {
+      "case": "target_failed_original_preserved",
+      "parserExit": 1,
+      "orderExit": 0,
+      "expectedParserExit": 1,
+      "expectedOrderExit": 0,
+      "matches": true,
+      "actualOrder": {
+        "expected": [
+          "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage",
+          "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges",
+          "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations",
+          "dev.wut.browser.ProfileLocalizationDeviceTest#englishAndThaiExplainProfilesAndCancelDestructiveActions"
+        ],
+        "started": [
+          "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage",
+          "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges",
+          "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations",
+          "dev.wut.browser.ProfileLocalizationDeviceTest#englishAndThaiExplainProfilesAndCancelDestructiveActions"
+        ],
+        "completed": [
+          "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage",
+          "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges",
+          "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations",
+          "dev.wut.browser.ProfileLocalizationDeviceTest#englishAndThaiExplainProfilesAndCancelDestructiveActions"
+        ],
+        "matches": true
+      }
+    },
+    {
+      "case": "wrong_order",
+      "parserExit": 0,
+      "orderExit": 1,
+      "expectedParserExit": 0,
+      "expectedOrderExit": 1,
+      "matches": true,
+      "actualOrder": {
+        "expected": [
+          "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage",
+          "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges",
+          "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations",
+          "dev.wut.browser.ProfileLocalizationDeviceTest#englishAndThaiExplainProfilesAndCancelDestructiveActions"
+        ],
+        "started": [
+          "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges",
+          "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage",
+          "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations",
+          "dev.wut.browser.ProfileLocalizationDeviceTest#englishAndThaiExplainProfilesAndCancelDestructiveActions"
+        ],
+        "completed": [
+          "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges",
+          "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage",
+          "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations",
+          "dev.wut.browser.ProfileLocalizationDeviceTest#englishAndThaiExplainProfilesAndCancelDestructiveActions"
+        ],
+        "matches": false
+      }
+    }
+  ],
+  "passed": 3,
+  "total": 6
+}

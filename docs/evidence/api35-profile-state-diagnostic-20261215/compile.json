@@ -1,0 +1,25 @@
+{
+  "source": "e1f478be37e769b83a0ef84127810968111d3a8a",
+  "tree": "9fd6efd6a03a008aad73505407d38ec576242513",
+  "baseline": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+  "diagnosticOnly": true,
+  "qualification": false,
+  "result": "passed",
+  "command": "python3 /workspace/scratch/a3dade00c754/android-toolchain/run-gradle.py -PwutNetworkFixtures=true :app:compileDebugAndroidTestKotlin",
+  "elapsed": "54s",
+  "tasksExecuted": 34,
+  "files": {
+    "app/src/androidTest/java/dev/wut/browser/ProfileLocalizationDeviceTest.kt": "a7c1b784eb9e154db0987d8b91c7012159c0e2c508d2e2e1a27dc5dfb2d1f2bc",
+    ".github/workflows/diagnostic-api35-profile-panel.yml": "67ba3e2d7a1fc1b615d686f450d9db893c67d316a38c246f3f1e06e6a65027f3",
+    "scripts/diagnose-api35-profile-panel.sh": "896ef1f9be6db9c60512dee335f74cfcdff8409bca038b3d7d729f5005a14d47"
+  },
+  "compiledClasses": {
+    "app/build/tmp/kotlin-classes/debugAndroidTest/dev/wut/browser/ProfileLocalizationDeviceTest.class": "d33339eada67558947fcffad04c0b0d4d963d1e0a60e6cb5e7cc704d6a238d57",
+    "app/build/tmp/kotlin-classes/debugAndroidTest/dev/wut/browser/ProfileLocalizationDeviceTest$CancellationState.class": "82777d4c21153e9af72a17ebbd0e9fd6d2b9812e95d3431f40ddec5d2637e862",
+    "app/build/tmp/kotlin-classes/debugAndroidTest/dev/wut/browser/ProfileLocalizationDeviceTest$ProfileAction.class": "86ebd6bf44d204254e195900be540f76fefa95cc1e444f0fad124c909ed3677c",
+    "app/build/tmp/kotlin-classes/debugAndroidTest/dev/wut/browser/ProfileLocalizationDeviceTest$PanelViewport.class": "e10801a31fbfc91e3aa1e4c7fc350ad3bccc75db7ba401b38a9b6f8f60ab1e54",
+    "app/build/tmp/kotlin-classes/debugAndroidTest/dev/wut/browser/ProfileLocalizationDeviceTest$Companion.class": "470600e307332f0dbead1c9a1c8dcf6be342c167f585a72da81d96f5270df710"
+  },
+  "logSha256": "a31bc78c0e6044bf44a8b97ea6598a4c15011a925d1814f94ca1da14cd0cd9ef",
+  "scope": "Compile only; actual four-case native state/observations remain pending. No product source edits or native acceptance claim."
+}

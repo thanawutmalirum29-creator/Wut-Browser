@@ -1,0 +1,93 @@
+{
+  "operation": "create_blob only; no trees, commits or refs changed",
+  "repository": "thanawutmalirum29-creator/Wut-Browser",
+  "payload": "/workspace/scratch/a3dade00c754/diagnostic-docs-delta-payload.json",
+  "payloadSHA256": "5cfe31ed026ae2eb86b4940fa119a0fa0fb2bae4d519516c78967696a8f7c1db",
+  "localCommit": "b682d9315e6c32e0a62d083002b37b16790d86eb",
+  "expectedTree": "32f0a210332fc6304a8a6974063b26a5501859d4",
+  "encoding": "base64",
+  "entryCount": 10,
+  "uniqueCount": 8,
+  "duplicateEntries": 2,
+  "knownAlreadyStored": [],
+  "uploadedBytes": 7495739,
+  "verified": 8,
+  "expected": 8,
+  "uploads": [
+    {
+      "sha": "0bb89335f305c5f9b13eef7fb692475536cc40df",
+      "paths": [
+        "docs/evidence/api35-profile-panel-diagnostic-20261215/run-49422529639/originals/profile-localization-en-clear.png",
+        "docs/evidence/api35-profile-panel-diagnostic-20261215/run-49422529639/originals/profile-localization-en-profiles.png"
+      ],
+      "bytes": 156054,
+      "sha256": "e94d1f5b72895f9520cfaeacc78d24eafddc0d0ceb0ce8fe2a824a477a56cd77",
+      "returnedSha": "0bb89335f305c5f9b13eef7fb692475536cc40df"
+    },
+    {
+      "sha": "103860134d6516bb217bd65a6f15d88965795a05",
+      "paths": [
+        "docs/evidence/api35-profile-panel-diagnostic-20261215/run-49422529639/originals/profile-localization-en-delete.png"
+      ],
+      "bytes": 158633,
+      "sha256": "5a4c408bb0a658179fabdba22e3f3801a78043cd012971f4f52f14e8122571f8",
+      "returnedSha": "103860134d6516bb217bd65a6f15d88965795a05"
+    },
+    {
+      "sha": "6aa7765377137514435bef8412abe9c6c5a45abf",
+      "paths": [
+        "docs/evidence/api35-profile-panel-diagnostic-20261215/run-49422529639/originals/profile-localization-en-new-tab.png"
+      ],
+      "bytes": 135265,
+      "sha256": "b11c332ba66cdceeacc0de5e6781da9e4e7458b6dd837fee587d026623716ea8",
+      "returnedSha": "6aa7765377137514435bef8412abe9c6c5a45abf"
+    },
+    {
+      "sha": "fdfd35df005500773e5da53db8a6e2bcf339aaa3",
+      "paths": [
+        "docs/evidence/api35-profile-panel-diagnostic-20261215/run-49422529639/originals/profile-localization-th-clear.png",
+        "docs/evidence/api35-profile-panel-diagnostic-20261215/run-49422529639/originals/profile-localization-th-profiles.png"
+      ],
+      "bytes": 171222,
+      "sha256": "917c856233f5f8952ea9cb5dcdf54475b86512ecf6b6eb402dfa191b1bca10d6",
+      "returnedSha": "fdfd35df005500773e5da53db8a6e2bcf339aaa3"
+    },
+    {
+      "sha": "8e607f623e7cb09b20eff52b3894370cd464716d",
+      "paths": [
+        "docs/evidence/api35-profile-panel-diagnostic-20261215/run-49422529639/originals/profile-localization-th-delete.png"
+      ],
+      "bytes": 182900,
+      "sha256": "9e8a2af38185501a2ac4b7415cf23dd0c7ce6c590435b0ffb631ddf9e2543503",
+      "returnedSha": "8e607f623e7cb09b20eff52b3894370cd464716d"
+    },
+    {
+      "sha": "1f0225019788acfe6dc3964d81a793d1e2fc4c8c",
+      "paths": [
+        "docs/evidence/api35-profile-panel-diagnostic-20261215/run-49422529639/originals/profile-localization-th-new-tab.png"
+      ],
+      "bytes": 146065,
+      "sha256": "0d8ac2c7654a03e0aca45ecb06031c6a05e518cf991ea406a198b5cf144a990a",
+      "returnedSha": "1f0225019788acfe6dc3964d81a793d1e2fc4c8c"
+    },
+    {
+      "sha": "65d0f35c59228cc4ca4abf1dab58c3deada13857",
+      "paths": [
+        "docs/evidence/receiver-recovery-434/full-cloud-49421523766/original-16823782691.zip"
+      ],
+      "bytes": 9615,
+      "sha256": "e2ca266cc58d8439dc5f4c0ea56385f0c2c4c02fc3fb635d7303b9939401acd2",
+      "returnedSha": "65d0f35c59228cc4ca4abf1dab58c3deada13857"
+    },
+    {
+      "sha": "2a1aae13fede3712840027be80206019bf8602ce",
+      "paths": [
+        "docs/evidence/web-runtime-434/archives/original-16823462601.zip"
+      ],
+      "bytes": 6535985,
+      "sha256": "cc2f2fceb945bde20c7ab13ad1ec5e910b46b076f0eb7834e06d2497b3d7a4cf",
+      "returnedSha": "2a1aae13fede3712840027be80206019bf8602ce"
+    }
+  ],
+  "transportNote": "The single-read executor output limit was detected before any large blob submission; the large base64 file was then read in exact-length contiguous chunks. Returned Git SHA matched the independently computed SHA for every upload."
+}

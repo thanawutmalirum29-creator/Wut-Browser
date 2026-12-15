@@ -1,0 +1,69 @@
+{
+  "run": 49418134247,
+  "artifact": 16824596069,
+  "artifactSha256": "82d58c4f745a41125b6a95ca75c83d6cd88a840994947123aa2bb670e60f60d7",
+  "rawSha256": "7a43ed096e2a30913d258c7513b6d693c8164de7dd2ce96107ab1835aa3e03df",
+  "source": "Actual raw status-code1 records; selected-cases.json is not used as execution-order proof.",
+  "original42Starts": [
+    "dev.wut.browser.BrowserDeviceTest#backgroundResumeAndMemoryPressureDoNotUnloadVisibleOrProtectedTabs",
+    "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage",
+    "dev.wut.browser.BrowserDeviceTest#metadataRestoresAfterActivityRecreationWithSameProfileAndTabSettings",
+    "dev.wut.browser.BrowserDeviceTest#splitVisibilityAndOrientationKeepTheSameDocuments",
+    "dev.wut.browser.BrowserDeviceTest#rendererTerminationIsReportedAndRecoveryRequiresExplicitAction",
+    "dev.wut.browser.AdaptiveDeviceTest#unopenedMetadataDoesNotAllocateAndAFullBudgetPreservesGameDocuments",
+    "dev.wut.browser.AdaptiveDeviceTest#fullscreenWithTabsSwitchesLiveDocumentsAndPlainModeHidesControls",
+    "dev.wut.browser.AdaptiveDeviceTest#criticalPolicyReclaimsOrdinaryBackgroundButRetainsVisibleAndGameSessions",
+    "dev.wut.browser.AdaptiveDeviceTest#adaptiveSettingsAndGameFlagsSurviveEncryptedSaveAndActivityRecreation",
+    "dev.wut.browser.AdaptiveDeviceTest#repeatedOpenCloseReleasesOwnershipAndKeepsProtectedDocument",
+    "dev.wut.browser.AdaptiveDeviceTest#normalRecoveryDoesNotOverrideManualSuspension",
+    "dev.wut.browser.SessionStoreDeviceTest#consecutiveDeletesKeepBothOrderedDurableCheckpointsWithoutAStorageError",
+    "dev.wut.browser.SessionStoreDeviceTest#authenticatedMissingProfileIdIsPreservedAndOnlyAbsentLegacyFieldUsesDefault",
+    "dev.wut.browser.SessionStoreDeviceTest#encryptedMetadataAndNavigationStateRoundTrip",
+    "dev.wut.browser.SessionStoreDeviceTest#mixedCloudTabsKeepTheirOwnEncryptedProfileAndHostBindings",
+    "dev.wut.browser.SessionStoreDeviceTest#authenticatedMalformedLegacyDeletionIntentPreservesBothSourcesAndBlocksSaving",
+    "dev.wut.browser.SessionStoreDeviceTest#corruptCiphertextIsPreservedAndCannotBeSilentlyOverwritten",
+    "dev.wut.browser.SessionStoreDeviceTest#malformedOrUnavailableSavedNetworkNeverBecomesSystemRouting",
+    "dev.wut.browser.SessionStoreDeviceTest#schemaThreeLabelsRetainedLocationAndExactOperationRoundTrip",
+    "dev.wut.browser.SessionStoreDeviceTest#moreThanThirtyTwoTabsAndFullscreenChoicesSurviveEncryptedRestoration",
+    "dev.wut.browser.SessionStoreDeviceTest#legacyDeletionIntentMigratesWithRemovedReferencesInOneDurableSnapshot",
+    "dev.wut.browser.SessionStoreDeviceTest#tabStateIdentifiersCannotEscapeTheirPrivateDirectory",
+    "dev.wut.browser.SessionStoreDeviceTest#authenticatedVersionOneSchemaRejectsCoercedPortsAndUnknownModes",
+    "dev.wut.browser.SessionStoreDeviceTest#corruptLegacyDeletionIntentPreservesBothSourcesAndBlocksSaving",
+    "dev.wut.browser.SessionStoreDeviceTest#malformedRetirementReferencesCannotHideBehindDiscardedTabUrls",
+    "dev.wut.browser.SessionStoreDeviceTest#schemaTwoRetirementNormalizesOldReferencesDurablyBeforeCleanup",
+    "dev.wut.browser.SessionStoreDeviceTest#aColdFirstSavePreservesAuthenticatedRetirementsWithoutAnEarlierLoad",
+    "dev.wut.browser.SessionStoreDeviceTest#rejectedSavesCannotReplaceAnAcceptedRetirementCheckpoint",
+    "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges",
+    "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations",
+    "dev.wut.browser.ProfileLocalizationDeviceTest#englishAndThaiExplainProfilesAndCancelDestructiveActions",
+    "dev.wut.browser.IndependentSessionDeviceTest#userGesturePopupSharesItsOpenerProfileAndKeepsTheRetainedLocation",
+    "dev.wut.browser.IndependentSessionDeviceTest#independentGameDocumentsSurviveCriticalPolicyAndOrdinaryReloadKeepsItsProfile",
+    "dev.wut.browser.IndependentSessionDeviceTest#syntheticServerLoginAndLogoutRespectIndependentAndExplicitSharedSessions",
+    "dev.wut.browser.IndependentSessionDeviceTest#renameDuplicateCloseAndReopenPreserveTheExactRetainedProfile",
+    "dev.wut.browser.ProfileOperationDeviceTest#scopedClearCheckpointsCompletionAndCanRepeatAfterActivityRecreation",
+    "dev.wut.browser.ProfileOperationDeviceTest#deletingLoadedProfileRetainsNamedIntentAndPreservesOtherNativeProfiles",
+    "dev.wut.browser.GamingControlsDeviceTest#fullscreenPickerRepeatsUntilRememberedAndSurvivesActivityRecreation",
+    "dev.wut.browser.GamingControlsDeviceTest#popupReturnControlAndExternalSignInExplanationPreserveTheOpener",
+    "dev.wut.browser.GamingControlsDeviceTest#resourceWarningCancellationAndAcceptanceUseTheVisibleControls",
+    "dev.wut.browser.CloudPlayerDeviceTest#packagedReceiverKeepsDocumentAcrossResize",
+    "dev.wut.browser.UnifiedCloudDeviceTest#sameMachineReceiversUseSeparateNativeProfilesAndRetainTheirOwnStorage"
+  ],
+  "selected": [
+    {
+      "originalPosition": 2,
+      "selector": "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage"
+    },
+    {
+      "originalPosition": 29,
+      "selector": "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges"
+    },
+    {
+      "originalPosition": 30,
+      "selector": "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations"
+    },
+    {
+      "originalPosition": 31,
+      "selector": "dev.wut.browser.ProfileLocalizationDeviceTest#englishAndThaiExplainProfilesAndCancelDestructiveActions"
+    }
+  ]
+}

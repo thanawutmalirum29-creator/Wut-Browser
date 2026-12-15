@@ -1,0 +1,178 @@
+{
+  "schema": 1,
+  "reviewedAtUTC": "2026-12-15T00:03:13.317921+00:00",
+  "reviewer": "Agent2 independent read-only ownership and validation design",
+  "pendingDiagnosticRun": 49424709129,
+  "status": "conditional-options-only; no source repair approved before original diagnostic inspection",
+  "baseline": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+  "reviewedDiagnosticSource": "e1f478be37e769b83a0ef84127810968111d3a8a",
+  "diagnosticTestSHA256": "a7c1b784eb9e154db0987d8b91c7012159c0e2c508d2e2e1a27dc5dfb2d1f2bc",
+  "originalHierarchy": {
+    "path": "/workspace/scratch/a3dade00c754/android-native-49418134247/api35/extracted/profile-localization/en-profiles.xml",
+    "sha256": "adbfa3ae191e634f5e2c701398ded59e42bb5dca2ad83f37bf6029ec979dfcab",
+    "owner": {
+      "index": "1",
+      "text": "Owned profile 8bedd160",
+      "resource-id": "",
+      "class": "android.widget.TextView",
+      "package": "dev.wut.browser",
+      "content-desc": "",
+      "checkable": "false",
+      "checked": "false",
+      "clickable": "false",
+      "enabled": "true",
+      "focusable": "false",
+      "focused": "false",
+      "scrollable": "false",
+      "long-clickable": "false",
+      "password": "false",
+      "selected": "false",
+      "visible-to-user": "true",
+      "bounds": "[143,702][869,765]",
+      "drawing-order": "1",
+      "hint": "",
+      "display-id": "0"
+    },
+    "cardBounds": "[53,638][1027,1206]",
+    "scrollBounds": "[53,333][1027,1857]",
+    "matchingGlobalActions": [
+      {
+        "label": "Go to tab",
+        "labelBounds": "[117,959][266,1012]",
+        "control": {
+          "index": "5",
+          "text": "",
+          "resource-id": "",
+          "class": "android.view.View",
+          "package": "dev.wut.browser",
+          "content-desc": "",
+          "checkable": "false",
+          "checked": "false",
+          "clickable": "true",
+          "enabled": "true",
+          "focusable": "true",
+          "focused": "false",
+          "scrollable": "false",
+          "long-clickable": "false",
+          "password": "false",
+          "selected": "false",
+          "visible-to-user": "true",
+          "bounds": "[85,923][298,1049]",
+          "drawing-order": "5",
+          "hint": "",
+          "display-id": "0"
+        },
+        "withinOwnedCard": true
+      },
+      {
+        "label": "Go to tab",
+        "labelBounds": "[117,1559][266,1612]",
+        "control": {
+          "index": "5",
+          "text": "",
+          "resource-id": "",
+          "class": "android.view.View",
+          "package": "dev.wut.browser",
+          "content-desc": "",
+          "checkable": "false",
+          "checked": "false",
+          "clickable": "true",
+          "enabled": "true",
+          "focusable": "true",
+          "focused": "false",
+          "scrollable": "false",
+          "long-clickable": "false",
+          "password": "false",
+          "selected": "false",
+          "visible-to-user": "true",
+          "bounds": "[85,1523][298,1649]",
+          "drawing-order": "5",
+          "hint": "",
+          "display-id": "0"
+        },
+        "withinOwnedCard": false
+      }
+    ],
+    "finding": "There are two visible same-label Go-to-tab actions. The existing owner-name to card ancestor restriction is materially necessary; the other action belongs to Default."
+  },
+  "pinnedObserverSource": {
+    "version": "androidx.test.uiautomator:uiautomator:2.3.0",
+    "url": "https://dl.google.com/dl/android/maven2/androidx/test/uiautomator/uiautomator/2.3.0/uiautomator-2.3.0-sources.jar",
+    "files": {
+      "uiautomator-2.3.0-sources.jar": "e2073bbf776baf17ffe232e2eb38a158d93a4d5911eff48a1a5bb9025f8d005a",
+      "ByMatcher.java": "358a19c34dac30ce6895888bded5ef547d314c3f115d17a82b70e0d8660f52f0",
+      "UiObject2.java": "18c7e4d05b7854cc48c3dd8fe4417af0b86737bb036449d294f88e694f6966fa",
+      "UiDevice.java": "8e51df40151ebec0b1ad3168c43da5a26b7b11844b44196dff1742787e208aaf",
+      "AccessibilityNodeInfoHelper.java": "e549e30ff7b4f395706f5fe23a42aa81b7725008a1db11834ad25237e9750288"
+    },
+    "semantics": "ByMatcher skips invisible nodes and their subtrees. Positive UiObject2 property reads separately wait for idle and refresh; failed refresh retries and may throw StaleObjectException. An absent match alone does not throw. Bounds are clipped when intersections succeed, but no-overlap attempts are logged and ignored, so nonempty visibleBounds alone does not prove panel intersection. These observations are not an atomic frame."
+  },
+  "discriminators": [
+    {
+      "case": "Owner header clipped",
+      "requiredEvidence": "In the exact before-swipe hierarchy and screenshot the action can remain visible while the owned name is offscreen or marked not visible. Check card ancestry and explicit bounds intersection. A native ownerCount of zero then matches normal ByMatcher behavior. Do not infer ownership from the first same-label action or card position.",
+      "contradicts": "The owned header and action are simultaneously visible and belong to the same card in a fresh matching hierarchy."
+    },
+    {
+      "case": "Stale observer data",
+      "requiredEvidence": "Native zero/old-label results conflict with a physically stable frame and a matching hierarchy at closely bound observation times. The strongest discriminating control is zero injected input plus a public cache refresh changing only the observation, with unchanged pixels and session metadata. The current diagnostic does not perform that control; timestamp-separated differences alone leave stale cache unproven.",
+      "contradicts": "The screenshot itself changes between observations, or the name is clipped at the time of lookup."
+    },
+    {
+      "case": "Delayed layout or semantics publication",
+      "requiredEvidence": "Compare profileFindDiagnostics elapsedRealtimeMs and per-snapshot profileFindCount, hierarchyObservedElapsedRealtimeMs and screenshot timing. Track owner/action text and bounds across after/before snapshots. A physical change after the alleged settled pair supports later layout; unchanged pixels with changed hierarchy supports later semantics publication but does not by itself identify cache cause.",
+      "contradicts": "All observed geometry/text stays unchanged and a cache-only refresh resolves the absence."
+    },
+    {
+      "case": "Additional swipe after target appears",
+      "requiredEvidence": "The next before snapshot contains the exact owned header and actionable target with both inside the same visible card, while the most recent failed native find predates that new viewport and no new find occurs before the logged swipe. A failed-after screenshot then shows whole-sheet displacement/disappearance. This directly supports rechecking the current target before committing another search gesture.",
+      "contradicts": "No owner/action match exists in the pre-swipe state, or the last pre-input find already observed the current state and correctly rejected it."
+    },
+    {
+      "case": "Actual parent dismissal",
+      "requiredEvidence": "Whole sheet/title/scroll container disappears or moves downward in native pixels and hierarchy after the same x540 finger-down gesture. The fixture and browser remain. In pinned Material3 this is consistent with downward scroll remainder moving the sheet to Hidden; source alone does not measure actual consumption.",
+      "contradicts": "The sheet remains visible and only its child label is absent."
+    }
+  ],
+  "smallestRepairOptions": [
+    {
+      "priority": 1,
+      "ifProven": "Target appears in the newer before viewport after the prior failed lookup",
+      "scope": "Test helper observation only",
+      "change": "Re-run the existing owned-target find after acquiring the current before viewport and before injecting the next original swipe. Return only the existing fully materialized ProfileAction. Preserve ambiguity, exact label, real control, package and visible-bounds requirements; no cached UiObject2 handles or global-label fallback.",
+      "limits": "This shrinks the demonstrated unchecked interval but does not itself prove or solve an underlying cache defect. No new gesture, fixed sleep, deadline extension or product change is needed."
+    },
+    {
+      "priority": 2,
+      "ifProven": "Zero-input public cache refresh resolves a stable-frame observation mismatch",
+      "scope": "Test observer only",
+      "change": "Use the narrow API-supported cache refresh immediately before the existing native query, recording availability/result as in the independently proven gaming observer repair. Preserve every original predicate and bounded retry policy.",
+      "limits": "Do not apply solely because ownerCount is zero or two timestamp-separated captures differ. Current pending diagnostic has no cache-only control."
+    },
+    {
+      "priority": 3,
+      "ifProven": "Clipped owned header is the actual recurring reason for missed ownership",
+      "scope": "Test reveal strategy only",
+      "change": "Keep the actual header-to-card ownership proof. Re-establish a visible owned header and action together before accepting a control; consider a bounded target-oriented observation/reveal adjustment only after native captures establish the required geometry.",
+      "limits": "No speculative concrete patch is selected. Global labels, remembered card positions, detached handles or fabricated disabled states cannot authorize a click. Preserve physical input semantics and avoid unproven changes to gesture distances."
+    },
+    {
+      "priority": 4,
+      "ifProven": "The product actually closes the sheet independently of any dismissing gesture or explicit close path",
+      "scope": "Product investigation",
+      "change": "Trace the observed real state transition and repair only the demonstrated application path.",
+      "limits": "Current source and original evidence support no product-side selection-driven dismiss path. No product edit is presently justified."
+    }
+  ],
+  "failurePreservingValidation": [
+    "Retain original434 failed42-case artifact and fresh1-case zero-swipe non-reproduction; never relabel either with a later pass.",
+    "Verify run49424709129 original ZIP digest, actual source/tree and test/APK hashes, pinned image/provider, actual four start/completion order and first-three passing outcomes. Inspect actual initial profiles, retiredIDs and pending journal rather than matching counts alone.",
+    "Bind every relevant before/after PNG/XML and native lookup record to its phase/timestamp. Respect capture64/find512 caps and screenshot/XML timing differences; absent captures are not inferred successful observations.",
+    "Require the baseline diagnostic to reach the same meaningful search/dismissal failure or establish concrete causal evidence before choosing a source repair. A pass with zero gestures cannot validate a scroll repair.",
+    "Review the smallest resulting diff independently: original owned-name/card assertions, disabled-control checks, no duplicate physical taps, retained-profile/session invariants, test case deadlines, swipe parameters and failure propagation stay unchanged.",
+    "Run the same scoped native case sequence once on the reviewed repair, retain its exact originals, and independently inspect the changed behavior. A focused pass remains qualification:false; do not claim full42 success from it.",
+    "If the four-method experiment omits the relevant process history or remains a zero-swipe non-reproduction, the original prefix through actual case31 preserves all earlier execution before the failing case. It is a bounded diagnostic alternative; only the unchanged required42-case lane can satisfy its eventual qualification gate.",
+    "Combine proven repairs for the next existing short current-source qualification. Keep final30/60 endurance deferred to final source under the user instruction and retain all final acceptance gates."
+  ],
+  "changedProductOrTestFiles": []
+}
