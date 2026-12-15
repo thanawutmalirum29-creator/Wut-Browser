@@ -5,7 +5,7 @@ test "$GITHUB_REPOSITORY" = thanawutmalirum29-creator/Wut-Browser
 test "$GITHUB_REF" = refs/heads/main
 test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
 read -r _ _ _ version _ _ < <(python3 scripts/android_versions.py)
-test "$version" = 0.2.1
+test "$version" = 0.3.7
 if [[ "$RELEASE_CHANNEL" == preview ]]; then version="$version-preview"; fi
 test "$RELEASE_TAG" = "v$version"
 refs=$(git ls-remote --refs origin refs/heads/main "refs/tags/v$version")

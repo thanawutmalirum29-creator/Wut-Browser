@@ -1,8 +1,10 @@
 # Wut Browser
 
-## 0.2.1 · เชื่อมต่อและกู้คืนเครื่องที่จับคู่
+## 0.3.7 · เต็มจอ แป้นพิมพ์ และการเชื่อมต่อ Cloud
 
-Android 0.2.1 (12) · Desktop และ Cloud 0.2.1 · Web Edition 0.3.6
+Android 8 ขึ้นไป (versionCode 13), Windows x64, Linux x64, Web และ Cloud ใช้เลขรุ่น 0.3.7 ร่วมกัน
+
+กด Esc หรือ F11 เพื่อออกจากเต็มจอบน Desktop ได้แม้โฟกัสอยู่ในเกม มีปุ่มออกเหนือหน้าต่างเกม ใช้แป้นพิมพ์จริงเป็นค่าเริ่มต้นและเปิด Wut Keyboard ได้ตามต้องการ ดู [สิ่งที่เปลี่ยนและขอบเขตการตรวจสอบ](docs/RELEASE_NOTES.md)
 
 [ไฟล์รุ่นที่เผยแพร่จริง](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/latest) · [วิธีเชื่อมต่อและตรวจปัญหา](docs/CONNECTIONS_021.md) · [เกณฑ์เผยแพร่](docs/RELEASE_PIPELINE.md)
 

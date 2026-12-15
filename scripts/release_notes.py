@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 
 from android_versions import BASELINE_CODE, BASELINE_VERSION, CODE, NEXT_CODE, VERSION
-from cloud_evidence import workloads
+from cloud_evidence import require_release_measurements
 from merge_evidence import REPO, check
 
 
@@ -26,9 +26,7 @@ def render(ci, continuity, result):
     for lane in (ci, older):
         check(lane['gamingControls']['status'] == lane['adaptiveControls']['status'] == 'passed',
               'Incomplete gaming or adaptive controls')
-    check(ci['cloudEndurance'] == 'verified'
-          and sorted((run['streams'], run['minutes']) for run in ci['cloudPlay']) == sorted(workloads(ci['releaseChannel'])),
-          'Missing Cloud Play endurance evidence')
+    require_release_measurements(ci)
     source_url = f"https://github.com/{REPO}/commit/{ci['source']}"
     evidence = [
         '## Release validation evidence', '',

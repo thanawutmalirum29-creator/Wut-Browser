@@ -90,11 +90,19 @@ async function run() {
     }
     for(const directory of ['desktop','web','cloud/public']) {
       const current=await fs.readFile(path.join(root,directory,'package-lock.json'))
-      assert.ok(current.equals(await fs.readFile(path.join(original,directory,'package-lock.json'))),
-        'Only byte-identical locked dependencies may be shared with the baseline')
+      const previous=await fs.readFile(path.join(original,directory,'package-lock.json'))
+      // Only the two root application version fields change for a release.
+      // Compare every locked dependency, URL and integrity field unchanged.
+      const originalLock=JSON.parse(previous), candidateLock=JSON.parse(current)
+      for(const lock of [originalLock,candidateLock]) {
+        assert.equal(lock.version,lock.packages[''].version)
+        delete lock.version
+        delete lock.packages[''].version
+      }
+      assert.deepEqual(candidateLock,originalLock,'Baseline dependencies must match the candidate exactly')
       const target=await fs.realpath(path.join(root,directory,'node_modules'))
       await fs.symlink(target,path.join(original,directory,'node_modules'),'junction')
-      receipt.dependencies[directory]={lockSha256:digest(current),target}
+      receipt.dependencies[directory]={lockSha256:digest(current),baselineLockSha256:digest(previous),target}
     }
     const build=await command('cmd.exe',['/d','/s','/c','npm run build'],path.join(original,'web'),path.join(output,'baseline-build.log'))
     assert.equal(build.code,0,'The original Web build must succeed before a native negative control')

@@ -1,3 +1,11 @@
+# Wut Browser 0.3.7 Stable
+
+The owner requested a single version for Android (code 13), Windows, Linux, Web and Cloud. [PR #32](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/32) must pass short CI before merge. [Release controls](docs/RELEASE_PIPELINE.md) require all five Cloud smoke measurements and record continuous testing as `not_run` for this version. No 30, 60 or 120 minute workload is scheduled for this release.
+
+Check [the published release](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/latest) and its signed upgrade evidence for the actual distribution status. Windows automation covers OS input. Physical Thai/English IME and reconnecting the original Windows and Android pair on a real network remain separate field checks.
+
+## Historical checkpoint before 0.3.7
+
 # Wut Browser — project status
 
 Updated: 2026-12-15 10:09 Asia/Bangkok.

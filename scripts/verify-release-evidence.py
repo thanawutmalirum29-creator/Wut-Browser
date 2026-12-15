@@ -9,7 +9,7 @@ import subprocess
 from pathlib import Path
 from xml.etree import ElementTree as ET
 from android_versions import BASELINE_SOURCE, BASELINE_CODE, BASELINE_VERSION, CODE, VERSION, NEXT_CODE, SEQUENCE, SHARDS
-from cloud_evidence import stage_image, validate_cloud, workloads
+from cloud_evidence import stage_image, validate_cloud, workloads, release_workload, require_release_measurements
 from desktop_evidence import stage_release, validate_cloud_host
 from profile_evidence import INDEPENDENT_CASES, OPERATION_CASES, validate_operations, validate_profiles, validate_popup, validate_profile_ui
 from gaming_evidence import validate_gaming, validate_adaptive
@@ -374,11 +374,11 @@ def validate_evidence(evidence, source_sha, source_root):
 def require_endurance(channel, run):
     if channel == "preview":
         return channel
-    require(channel == "stable" and (VERSION, CODE) == ("0.2.1", 12)
+    require(channel == "stable" and (VERSION, CODE) == ("0.3.7", 13)
             and run.get("event") == "push" and run.get("head_branch") == "main"
             and (run.get("head_commit") or {}).get("message", "").startswith(f"[publish-stable-v{VERSION}] "),
-            "Stable publication requires the designated v0.2.1/code 12 main push")
-    return channel
+            "Stable publication requires the designated v0.3.7/code 13 main push")
+    return release_workload(channel)
 
 
 def main():
@@ -434,8 +434,7 @@ def main():
         result["cloudPlay"].append(report)
         result["productionSupplement"] = dict(run=run["id"], attempt=producer.attempt,
                                                 artifact=item["id"], digest=item["digest"])
-    require(sorted((r["streams"], r["minutes"]) for r in result["cloudPlay"]) == sorted(workloads(endurance)),
-            "Incomplete channel evidence")
+    require_release_measurements(result)
     if receipt["mode"] == "reuse":
         require(receipt["artifacts"] == evidence.downloaded, "CI evidence changed after reuse")
     result.update(source=args.source_sha, mainRunId=run["id"], mainRunAttempt=run["run_attempt"], decision=receipt)

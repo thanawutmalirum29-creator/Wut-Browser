@@ -448,7 +448,7 @@ def validate(event, data, group, folder, pinned=None, *, qualify=False):
 def decide(event, data):
     from concurrent.futures import ThreadPoolExecutor
     pr = request(event, data)
-    qualify = pr["title"].startswith(("[qualify-shards] ", "[qualify-cloud-v0.2.1] ", "[qualify-preview-v0.2.1] "))
+    qualify = pr["title"].startswith(("[qualify-shards] ", "[qualify-cloud-v0.3.7] ", "[qualify-preview-v0.3.7] "))
     record_inputs(data, qualify)
     data["reused"], data["required"], data["schedule"] = {}, {}, {}
     runs = predecessors(pr, data)
