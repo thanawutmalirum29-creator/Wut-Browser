@@ -13,9 +13,9 @@ async function verify(t, mode) {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'wut-runtime-lock-'))
   const children = []
   t.after(async () => {
-    for (const { child, closed } of children) {
+    for (const { child, exited } of children) {
       if (child.exitCode == null && child.signalCode == null) child.kill('SIGKILL')
-      await closed
+      await exited
     }
     await fs.rm(directory, { recursive: true, force: true, maxRetries: 4 })
   })
@@ -23,11 +23,13 @@ async function verify(t, mode) {
   owner.set(true)
   function spawn(revision, mode) {
     const child = fork(path.join(__dirname, 'runtime-lock-worker.cjs'), [directory, revision, mode],
-      { stdio: ['ignore', 'ignore', 'pipe', 'ipc'], windowsHide: true })
-    const closed = once(child, 'close')
+      { stdio: ['ignore', 'ignore', 'inherit', 'ipc'], windowsHide: true })
+    // Disconnecting IPC from the parent can leave 'close' pending after the
+    // process has exited. The OS releases the lock on exit, independent of stdio.
+    const exited = once(child, 'exit')
     const ready = Promise.race([once(child, 'message').then(([message]) => message),
-      closed.then(([code]) => ({ exitedBeforeReady: code }))])
-    const entry = { child, closed, ready }
+      exited.then(([code]) => ({ exitedBeforeReady: code }))])
+    const entry = { child, exited, ready }
     children.push(entry)
     return entry
   }
@@ -45,9 +47,11 @@ async function verify(t, mode) {
   assert.equal(await fs.readFile(path.join(directory, 'draining'), 'utf8'), String(old.child.pid))
   const early = spawn(revision, 'graceful')
   assert.equal((await early.ready).error, 'EADDRINUSE', 'new daemon cannot start a competing runtime writer')
-  assert.equal((await early.closed)[0], 1)
+  assert.equal((await early.exited)[0], 1)
   if (mode === 'blocked') old.child.kill('SIGKILL')
-  await old.closed
+  const [code, signal] = await old.exited
+  if (mode === 'blocked') assert.equal(signal, 'SIGKILL')
+  else assert.equal(code, 0)
   assert.throws(() => process.kill(old.child.pid, 0), error => error.code === 'ESRCH', 'old worker is actually gone')
   const current = spawn(revision, 'graceful')
   assert.equal((await current.ready).ready, true)
@@ -59,7 +63,7 @@ async function verify(t, mode) {
   assert.deepEqual(await (await hostState(path.join(directory, 'machine'))).loadPeerAuthority(revision), saved,
     'delayed old cleanup cannot erase or replace the new authority')
   current.child.send('exit')
-  assert.equal((await current.closed)[0], 0)
+  assert.equal((await current.exited)[0], 0)
 }
 
 test('an orphan runtime retains its lifetime lock until delayed encrypted cleanup has exited',

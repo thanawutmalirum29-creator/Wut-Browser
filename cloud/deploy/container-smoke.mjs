@@ -78,6 +78,8 @@ try {
     '--mount', 'type=bind,src=' + join(files, 'network.json') + ',dst=/opt/wut/desktop/network.json,readonly',
     image)
   assert.notEqual(command('-e', 'console.log(process.getuid())'), '0')
+  // Worker stderr is private. Detect a missing lock module before polling discovery.
+  command('-e', "require('node:assert/strict').equal(typeof require('./supervisor/runtime-lock.cjs').runtimeLock, 'function')")
   gateway()
   const id = await expectHost()
   await expectHealth(true)

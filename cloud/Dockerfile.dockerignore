@@ -13,6 +13,7 @@
 !desktop/host/*.mjs
 !desktop/supervisor/daemon.cjs
 !desktop/supervisor/runtime.cjs
+!desktop/supervisor/runtime-lock.cjs
 !desktop/supervisor/watch.cjs
 !desktop/supervisor/state.cjs
 !cloud/public/*.mjs

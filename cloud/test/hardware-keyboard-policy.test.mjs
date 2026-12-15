@@ -12,7 +12,7 @@ const code = source.slice(source.indexOf('  function systemInput('), source.inde
 function input() {
   const commands = [], clipboard = [], notifications = []
   const target = {}, context = vm.createContext({
-    document: {createElement: () => ({dataset: {}, value: '', setAttribute() {}})},
+    document: {createElement: () => Object.assign(new EventTarget(), {dataset: {}, value: '', setAttribute() {}})},
     secret: () => false, valid: value => value === target,
     native: true, hardwareMode: true, composing: false, proxy: null, target,
     run: command => commands.push(JSON.parse(JSON.stringify(command))),
@@ -56,18 +56,31 @@ test('supported navigation and semantic clipboard shortcuts stay distinct from n
 
 test('composition commits once and late composition from a replaced proxy cannot reach its new target', async () => {
   const r = input(), old = r.context.proxy
-  old.oncompositionstart()
+  old.dispatchEvent(new Event('compositionstart'))
   old.value = 'ก'
   old.oninput({isComposing:true})
   old.value = 'กุ้ง'
-  old.oncompositionend()
+  old.dispatchEvent(new Event('compositionend'))
   old.oninput({isComposing:false})
   await new Promise(resolve => setTimeout(resolve, 0))
   assert.deepEqual(r.commands, [{op:'insert',text:'กุ้ง'}])
   r.context.proxy = {value:''}
   old.value = 'late owned fixture'
-  old.oncompositionend()
+  old.dispatchEvent(new Event('compositionend'))
   old.oninput({isComposing:false})
   await new Promise(resolve => setTimeout(resolve, 0))
   assert.deepEqual(r.commands, [{op:'insert',text:'กุ้ง'}])
+})
+
+test('compositionend commits once when the IME omits a final non-composing input', async () => {
+  const r = input(), proxy = r.context.proxy
+  proxy.dispatchEvent(new Event('compositionstart'))
+  proxy.value = 'ไท'
+  proxy.oninput({isComposing:true})
+  assert.deepEqual(r.commands, [])
+  proxy.value = 'ไทย'
+  proxy.dispatchEvent(new Event('compositionend'))
+  await new Promise(resolve => setTimeout(resolve, 0))
+  assert.deepEqual(r.commands, [{op:'insert',text:'ไทย'}])
+  assert.equal(proxy.value, '')
 })

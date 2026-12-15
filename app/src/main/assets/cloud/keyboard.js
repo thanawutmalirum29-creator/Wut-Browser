@@ -186,13 +186,13 @@
     input.inputMode = ['number','pin'].includes(target.kind) ? 'numeric' : 'text'
     const active = () => native && input === proxy && valid(target)
     input.onblur = () => { if (active()) hardwareMode ? hide() : returnToDeck() }
-    input.oncompositionstart = () => { if (active()) composing = true }
-    input.oncompositionend = () => {
+    input.addEventListener('compositionstart', () => { if (active()) composing = true })
+    input.addEventListener('compositionend', () => {
       if (!active()) return
       composing = false
       // Some IMEs emit a final input after compositionend, others omit it.
       setTimeout(() => { if (active() && !composing) flush() }, 0)
-    }
+    })
     input.oninput = e => { if (active() && !composing && !e.isComposing) flush() }
     input.onbeforeinput = e => {
       if (!active() || composing || e.isComposing) return

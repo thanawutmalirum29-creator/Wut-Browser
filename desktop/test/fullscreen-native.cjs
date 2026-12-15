@@ -140,7 +140,17 @@ async function run() {
         walk(win.contentView,0,0,true,null);return result
       }
       const game=index=>{const row=views().find(v=>v.wc.getURL()===origin+'/tab-'+index);if(!row)throw Error('Owned native game view missing '+index);return row}
-      globalThis.__wutFullscreenQA={win,trace,views,game,html:()=>html}
+      // Electron does not return additionalArguments in getLastWebPreferences().
+      // Identify the actual isolated exit button among the window's direct siblings.
+      async function overlays() {
+        const found=[]
+        for (const row of views()) {
+          if (!row.visible || !win.contentView.children.includes(row.view) || row.wc.getURL()!=='about:blank') continue
+          if (await row.wc.executeJavaScript('!!document.querySelector(\'button[data-action="exit-fullscreen"]\')')) found.push(row)
+        }
+        return found
+      }
+      globalThis.__wutFullscreenQA={win,trace,views,game,overlays,html:()=>html}
       return {window:win.id,process:process.pid,handle:win.getNativeWindowHandle().readBigUInt64LE().toString(),
         versions:{electron:process.versions.electron,chrome:process.versions.chrome}}
     },origin)
@@ -197,7 +207,7 @@ async function run() {
       if(exit==='overlay') {
         entry.overlay=await app.evaluate(async (_,index)=>{
           const q=globalThis.__wutFullscreenQA,g=q.game(index),content=q.win.getContentBounds()
-          const possible=q.views().filter(v=>v.visible&&v.wc.getLastWebPreferences().additionalArguments?.includes('--wut-fullscreen-exit'))
+          const possible=await q.overlays()
           if(possible.length!==1)throw Error('Expected exactly one visible native fullscreen exit overlay')
           const o=possible[0], prefs=o.wc.getLastWebPreferences()
           if(!prefs.sandbox||!prefs.contextIsolation||prefs.nodeIntegration)throw Error('Exit overlay is not isolated')
@@ -225,7 +235,7 @@ async function run() {
         assert.equal(delivered,true,'OS key did not reach the focused native child')
         assert.equal(await read(index,'keys.length'),keyCount,'Fullscreen control key leaked into the game')
       }
-      const overlayVisible=await app.evaluate(()=>globalThis.__wutFullscreenQA.views().filter(v=>v.visible&&v.wc.getLastWebPreferences().additionalArguments?.includes('--wut-fullscreen-exit')).length)
+      const overlayVisible=await app.evaluate(async()=>(await globalThis.__wutFullscreenQA.overlays()).length)
       assert.equal(overlayVisible,0,'Fullscreen overlay remains visible after exit')
       entry.restoredFocus=await until(()=>app.evaluate((_,index)=>{const q=globalThis.__wutFullscreenQA,g=q.game(index);return q.win.isFocused()&&g.wc.isFocused()&&g.visible?{window:true,view:true,id:g.wc.id}:null},index),'Native focus did not restore without test intervention')
       await capture(String(cycle).padStart(2,'0')+'-exited',index)

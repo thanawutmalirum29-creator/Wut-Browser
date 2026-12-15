@@ -107,7 +107,10 @@ async function fixture(t, desktop = true) {
     await frame.locator('#signal').click()
   }
   async function activate(index) {
-    await frames[index].locator('#snapshot').click()
+    // The canvas is display-only. Its parent owns pointer capture for both media types.
+    const stage = frames[index].locator('main')
+    if (desktop) await stage.click()
+    else await stage.tap()
     if (desktop) await frames[index].waitForFunction(() => !!document.activeElement?.hasAttribute('data-wut-proxy'))
     else await frames[index].locator('wut-keyboard:not([hidden])').waitFor()
   }

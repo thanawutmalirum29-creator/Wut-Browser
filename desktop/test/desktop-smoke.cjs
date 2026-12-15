@@ -204,19 +204,23 @@ async function smoke(executable, {quick = false, launcher = launch} = {}) {
         await app.evaluate(async ({BrowserWindow}, number) => {
           const win = BrowserWindow.getAllWindows()[0]
           const until = Date.now() + 8000
+          // Electron 45 omits additionalArguments from getLastWebPreferences().
+          // Only inspect the shell's direct about:blank controls, never a game.
+          let ball
           while (Date.now() < until) {
-            const ball = win.contentView.children.find(view =>
-              view.webContents?.getLastWebPreferences().additionalArguments?.includes('--wut-switcher'))
-            const wc = ball?.webContents
-            if (ball?.getVisible() && wc && !wc.isLoading() &&
-                await wc.executeJavaScript('document.body?.textContent') === String(number)) {
-              for (const type of ['mouseDown','mouseUp']) wc.sendInputEvent({type,x:20,y:20,button:'left',clickCount:1})
-              return
+            for (const view of win.contentView.children) {
+              const wc = view.webContents
+              if (!view.getVisible() || wc?.getURL() !== 'about:blank' || wc.isLoading()) continue
+              const label = await wc.executeJavaScript('document.querySelector(\'body[role="button"][aria-label="Next tab"]\')?.textContent')
+              if (label == null) continue
+              ball = view
+              if (label === String(number)) {
+                for (const type of ['mouseDown','mouseUp']) wc.sendInputEvent({type,x:20,y:20,button:'left',clickCount:1})
+                return
+              }
             }
             await new Promise(resolve => setTimeout(resolve, 40))
           }
-          const ball = win.contentView.children.find(view =>
-            view.webContents?.getLastWebPreferences().additionalArguments?.includes('--wut-switcher'))
           throw Error('Floating control missing ' + JSON.stringify([number, win.contentView.children.length,
             ball?.getBounds(), ball?.getVisible()]))
         }, expected)

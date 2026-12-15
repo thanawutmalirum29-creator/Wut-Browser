@@ -7,7 +7,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 FROM scratch AS host-files
 COPY --chmod=0444 cloud/control.mjs cloud/runtime.mjs cloud/public/protocol.mjs ./host/vendor/
 COPY --chmod=0444 desktop/host/*.mjs ./host/
-COPY --chmod=0444 desktop/supervisor/daemon.cjs desktop/supervisor/runtime.cjs desktop/supervisor/watch.cjs desktop/supervisor/state.cjs ./supervisor/
+COPY --chmod=0444 desktop/supervisor/daemon.cjs desktop/supervisor/runtime.cjs desktop/supervisor/runtime-lock.cjs \
+    desktop/supervisor/watch.cjs desktop/supervisor/state.cjs ./supervisor/
 COPY --chmod=0444 cloud/deploy/container.cjs ./deploy/
 COPY --chmod=0444 cloud/public/*.mjs ./public/
 COPY --chmod=0444 app/src/main/assets/cloud/network.json ./
