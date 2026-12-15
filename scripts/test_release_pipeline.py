@@ -12,6 +12,49 @@ from zipfile import ZipFile
 import release_pipeline as pipeline
 
 
+class SignedUpgradeKeyboard(unittest.TestCase):
+    def test_keyboard_reopened_by_scroll_must_clear_before_one_write(self):
+        from importlib import import_module
+        from xml.etree import ElementTree as ET
+
+        harness = import_module("signed-upgrade-smoke")
+        device = harness.Device.__new__(harness.Device)
+        marker = "signed-upgrade-" + "a" * 32
+        stores = dict.fromkeys(harness.STORAGE_KEYS, marker)
+
+        def node(parent, kind, text, bounds, description=""):
+            return ET.SubElement(parent, "node", {
+                "package": harness.PACKAGE, "text": text, "content-desc": description,
+                "class": "android." + kind, "bounds": bounds, "enabled": "true", "clickable": "true",
+            })
+
+        def frame(covered=False, clipped=False, written=False):
+            root = ET.Element("hierarchy")
+            if covered:
+                node(root, "view.View", "", "[300,840][340,880]", "System keyboard")
+                node(root, "view.View", "", "[420,840][460,880]", "Hide")
+            else:
+                node(root, "widget.EditText", harness.FIXTURE, "[0,850][500,900]")
+            page = node(root, "webkit.WebView", "", "[0,50][500,800]")
+            node(page, "widget.EditText", marker, "[50,340][260,420]")
+            node(page, "widget.Button", "Write local storage, cookie, IndexedDB, cache",
+                 "[60,770][440,800]" if clipped else "[60,460][440,540]")
+            node(page, "widget.Button", "Read marker", "[30,620][230,690]")
+            node(page, "widget.TextView", json.dumps(stores) if written else "Not read yet.", "[20,710][220,790]")
+            return root
+
+        sequence = iter([frame(covered=True), frame(clipped=True), frame(covered=True), frame(), frame(written=True)])
+        device.tree = lambda: next(sequence)
+        actions = []
+        device.adb = lambda *args: actions.append(args[2])
+        device.tap = lambda target: actions.append(device.text(target))
+        device.snapshot = lambda phase, refresh: actions.append(phase)
+        with patch.object(harness.time, "sleep"):
+            self.assertEqual(device.seed_write(marker), stores)
+        self.assertEqual(actions, ["Hide", "swipe", "Hide", "before-seed-write",
+                                   "Write local storage, cookie, IndexedDB, cache", "seed-write-completed"])
+
+
 class Checkpoints(unittest.TestCase):
     def setUp(self):
         self.folder = tempfile.TemporaryDirectory()
