@@ -20,7 +20,7 @@ const output = path.resolve(process.env.WUT_FULLSCREEN_EVIDENCE ||
 const deadlineMs = 10000
 const expectedCycles = 20
 const fixture = index => `<!doctype html><meta charset="utf-8"><title>Owned P0 ${index}</title>
-<style>html,body{margin:0;min-height:100%;background:${index ? '#573062' : '#164b63'};color:white;font:24px sans-serif}main{padding:96px 32px}button{font:inherit;padding:24px}</style>
+<style>html,body{margin:0;min-height:100%;background:${index ? '#573062' : '#164b63'};color:white;font:24px sans-serif}main{padding:32px}h1{font-size:32px}button{font:inherit;padding:24px}</style>
 <main><h1>Owned native tab ${index}</h1><p id="marker">P0</p><button id="target">Native target ${index}</button><p><textarea id="text-target" style="font:24px sans-serif;width:80%;height:90px"></textarea></p></main>
 <script>
 window.documentId=crypto.randomUUID();window.clicks=0;window.keys=[];window.ticks=0;
@@ -219,7 +219,9 @@ async function run() {
           if(possible.length!==1)throw Error('Expected exactly one visible native fullscreen exit overlay')
           const o=possible[0], prefs=o.wc.getLastWebPreferences()
           if(!prefs.sandbox||!prefs.contextIsolation||prefs.nodeIntegration)throw Error('Exit overlay is not isolated')
-          const hit=await o.wc.executeJavaScript(`(()=>{const b=document.querySelector('button[data-action="exit-fullscreen"]');if(!b)return null;const r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;if(document.elementFromPoint(x,y)!==b)return null;window.__qaExitClicks=[];b.addEventListener('click',e=>window.__qaExitClicks.push({trusted:e.isTrusted,button:e.button}));return{x,y,bridge:typeof wutDesktop,node:typeof require}})()`)
+          // The overlay survives all cycles. Register one observer and clear
+          // the samples per click so two real deliveries are still rejected.
+          const hit=await o.wc.executeJavaScript(`(()=>{const b=document.querySelector('button[data-action="exit-fullscreen"]');if(!b)return null;const r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;if(document.elementFromPoint(x,y)!==b)return null;if(!window.__qaExitClicks){window.__qaExitClicks=[];b.addEventListener('click',e=>window.__qaExitClicks.push({trusted:e.isTrusted,button:e.button}))}window.__qaExitClicks.length=0;return{x,y,bridge:typeof wutDesktop,node:typeof require}})()`)
           if(!hit||hit.bridge!=='undefined'||hit.node!=='undefined')throw Error('Native exit button is missing or exposes a game bridge')
           const x=o.x+hit.x,y=o.y+hit.y
           if(o.rootIndex<=g.rootIndex||x<g.x||y<g.y||x>=g.x+g.width||y>=g.y+g.height)throw Error('Exit must be above and overlap the actual native game view')
