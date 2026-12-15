@@ -11,7 +11,7 @@ function lockPath(directory) {
     process.platform === 'linux' ? '\0' + name : path.join(directory, 'supervisor.sock')
 }
 
-function startDaemon(directory, { managed = false, container = false, initialize } = {}) {
+function startDaemon(directory, { managed = false, container = false, initialize, shouldDrain } = {}) {
   // Lifetime lock only. This socket accepts no commands, capabilities or network data.
   const lock = createServer(socket => socket.destroy())
   lock.on('error', error => process.exit(!container && error.code === 'EADDRINUSE' ? 0 : 1))
@@ -19,7 +19,10 @@ function startDaemon(directory, { managed = false, container = false, initialize
     const store = state(directory)
     initialize?.(store)
     const supervisor = watch(store, { idle: () => !managed && !container })
-    supervisor.done.then(() => { lock.close(); process.stdin.unref?.() })
+    // A user-scoped native upgrade can drain the worker without revoking
+    // authorization or signalling a PID read from the filesystem.
+    const drain = shouldDrain && setInterval(() => { if (shouldDrain()) supervisor.close() }, 500)
+    supervisor.done.then(() => { clearInterval(drain); lock.close(); process.stdin.unref?.() })
     if (managed) {
       process.stdin.once('end', () => supervisor.close())
       process.stdin.resume()

@@ -261,7 +261,9 @@
         rtpJitter = entry.jitter
         rtpLost = entry.packetsLost
       })
-      rtcBytes += Math.max(0, bytes - (pc.lastCount || 0))
+      const delta = Math.max(0,bytes-(pc.lastCount||0))
+      smart.account(delta)
+      rtcBytes += delta
       pc.lastCount = bytes
       emit()
     } catch { /* An engine may not expose transport statistics. */ }
@@ -320,7 +322,9 @@
         result = await send() // Same sequence, grant and tab only.
       }
       const received = encoder.encode(JSON.stringify(result)).length
-      outbound += encoder.encode(JSON.stringify(body)).length
+      const sent = encoder.encode(JSON.stringify(body)).length
+      smart.account(sent+(observation && !body.metadataOnly ? 0 : received))
+      outbound += sent
       inbound += received
       if (observation) observation.bytes += received
       if (closed) throw Error('Closed')
@@ -341,8 +345,13 @@
           signal: AbortSignal.timeout(body?.op === 'open' ? 45000 : body ? 20000 : 5000),
           ...(body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload } : {})
         })
-        if (payload) outbound += encoder.encode(payload).length
+        if (payload) {
+          const sent = encoder.encode(payload).length
+          outbound += sent
+          smart.account(sent)
+        }
         const bytes = await response.arrayBuffer()
+        if (!observation || body?.metadataOnly) smart.account(bytes.byteLength)
         inbound += bytes.byteLength
         if (observation) observation.bytes += bytes.byteLength
         if (!response.ok) throw Object.assign(new Error('Gateway unavailable'), { status: response.status })
@@ -394,41 +403,69 @@
     }
     if (!gone && navigator.onLine) schedule(Math.min(30000, 1000 * 2 ** Math.min(5, failures - 1)))
   }
-  async function drawFrame(result,region,version,at,now) {
-    const {patch,data,hash} = result
-    if (patch!=null && (!region || !known || patch.base!==known || !hash || hash===known ||
-        ![patch.x,patch.y,patch.width,patch.height].every(Number.isSafeInteger) ||
-        patch.x<0 || patch.y<0 || patch.width<=0 || patch.height<=0 ||
-        patch.fullWidth!==image.width || patch.fullHeight!==image.height ||
-        patch.x+patch.width>image.width || patch.y+patch.height>image.height ||
-        !data?.startsWith('iVBORw0KGgo'))) throw Error('Invalid region')
+  async function decodeImage({data,patch}) {
     const raw = atob(data)
     const bytes = new Uint8Array(raw.length)
-    for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i)
-    const next = URL.createObjectURL(new Blob([bytes], { type: patch ? 'image/png' : 'image/jpeg' }))
+    for (let i=0;i<raw.length;i++) bytes[i] = raw.charCodeAt(i)
+    const next = URL.createObjectURL(new Blob([bytes],{type:patch?'image/png':'image/jpeg'}))
     const decoded = new Image()
     decoded.src = next
     try {
-      try { await decoded.decode() }
-      catch { throw Object.assign(Error('Invalid image'), { reason:'decode' }) }
-      if (closed || version!==epoch || !visible() || !video.hidden) return false
-      // The decoder stays off-DOM to avoid iPad image action sheets.
-      const first = !image.width
-      if (patch) {
-        if (patch.base!==known || decoded.naturalWidth!==patch.width ||
-            decoded.naturalHeight!==patch.height) throw Error('Region mismatch')
-      } else {
-        if (image.width!==decoded.naturalWidth) image.width = decoded.naturalWidth
-        if (image.height!==decoded.naturalHeight) image.height = decoded.naturalHeight
+      await decoded.decode()
+      if (patch && (decoded.naturalWidth!==patch.width || decoded.naturalHeight!==patch.height)) {
+        throw Error('Region mismatch')
       }
-      image.getContext('2d', { alpha:false }).drawImage(decoded,patch?.x ?? 0,patch?.y ?? 0)
-      if (first || state!=='Online') diagnostic('frame',at)
-      smart.painted(bytes.length,performance.now()-now,!!patch)
-      image.dataset.frame = ++network.frames
-      image.hidden = false
-      known = hash
-      return true
-    } finally { URL.revokeObjectURL(next) }
+      return {decoded,patch,bytes:bytes.length}
+    } catch { throw Object.assign(Error('Invalid image'),{reason:'decode'}) }
+    finally { URL.revokeObjectURL(next) }
+  }
+  function validateRegions(parts,hash) {
+    if (!known || !hash || hash===known || parts.length<1 || parts.length>8) throw Error('Invalid base')
+    const checked = []
+    for (const {patch:p,data} of parts) {
+      if (!p || p.base!==known || ![p.x,p.y,p.width,p.height].every(Number.isSafeInteger) ||
+          p.x<0 || p.y<0 || p.width<=0 || p.height<=0 ||
+          p.fullWidth!==image.width || p.fullHeight!==image.height ||
+          p.x+p.width>image.width || p.y+p.height>image.height ||
+          !data?.startsWith('iVBORw0KGgo')) throw Error('Invalid region')
+      for (const b of checked) {
+        if (p.x<b.x+b.width && b.x<p.x+p.width && p.y<b.y+b.height && b.y<p.y+p.height) {
+          throw Error('Overlapping regions')
+        }
+      }
+      checked.push(p)
+    }
+  }
+  async function drawFrame(result,region,tiles,version,at,now) {
+    const multiple = Array.isArray(result.tiles), partial = multiple || result.patch!=null
+    if (multiple && (!tiles || result.tiles.length<2 || result.patch!=null || result.data!=null)) throw Error('Invalid tiles')
+    if (partial && !region) throw Error('Unexpected region')
+    const parts = multiple ? result.tiles : [result]
+    if (partial) validateRegions(parts,result.hash)
+    // Keep every decoder off-DOM and commit only when the entire batch
+    // targets the current canvas and all tiles have successfully decoded.
+    const decoded = await Promise.all(parts.map(decodeImage))
+    if (closed || version!==epoch || !visible() || !video.hidden) return false
+    const first = !image.width
+    if (partial) {
+      if (parts[0].patch.base!==known) throw Error('Obsolete region')
+    } else {
+      const picture = decoded[0].decoded
+      if (image.width!==picture.naturalWidth) image.width = picture.naturalWidth
+      if (image.height!==picture.naturalHeight) image.height = picture.naturalHeight
+    }
+    const ctx=image.getContext('2d',{alpha:false})
+    let bytes=0
+    for (const part of decoded) {
+      ctx.drawImage(part.decoded,part.patch?.x ?? 0,part.patch?.y ?? 0)
+      bytes += part.bytes
+    }
+    if (first || state!=='Online') diagnostic('frame',at)
+    smart.painted(bytes,performance.now()-now,partial)
+    image.dataset.frame = ++network.frames
+    image.hidden = false
+    known = result.hash
+    return true
   }
   async function poll() {
     if (closed || joining || polling || applying || fitting || pendingActions) return
@@ -463,8 +500,9 @@
       if (!metadataOnly) lastSnapshot = at
       const fps = kbps ? 1 : smart.captureFps(period)
       const region = smart.regions() && !hidden
+      const tiles = region && smart.tiles()
       const result = await rpc('frame', metadataOnly ? { metadataOnly, suspend: hidden } :
-        permit.probe ? {probe:true,capture:{height:64,jpeg:30,fps:1}} : { known, capture:{height,jpeg,fps}, ...(region?{region:true}:{}) }, true, observation)
+        permit.probe ? {probe:true,capture:{height:64,jpeg:30,fps:1}} : { known, capture:{height,jpeg,fps}, ...(region?{region:true}:{}), ...(tiles?{tiles:true}:{}) }, true, observation)
       const bytesIn = metadataOnly ? 0 : observation.bytes
       if (!metadataOnly && kbps) { network.charge(mode,at,bytesIn); charged=true }
       await smart.settle(permit,bytesIn,result,currentSnapshot())
@@ -475,15 +513,16 @@
       capability(result)
       const now = performance.now()
       if (!metadataOnly && !permit.probe && visible()) {
-        if (result.data || result.patch != null) {
+        const multiple = Array.isArray(result.tiles)
+        if (result.data || result.patch!=null || multiple) {
           try {
-            const painted = await drawFrame(result,region,version,at,now)
+            const painted = await drawFrame(result,region,tiles,version,at,now)
             if (!painted) { retryAfterFit(); return schedule(0) }
           } catch (error) {
             // Never treat a region as a full frame. A lost, corrupted or
             // out-of-order patch leaves the old canvas intact. Rebuild from a
             // full frame, including one-shot requests, under the same budget.
-            if (version===epoch && currentSnapshot() && known && region && result.patch!=null) {
+            if (version===epoch && currentSnapshot() && known && region && (result.patch!=null || multiple)) {
               known = undefined
               smart.retry(permit)
               lastSnapshot = -Infinity
@@ -493,7 +532,8 @@
           }
         }
         // Count a corrupt frame as a failure only, and ignore stale decodes.
-        network.sample({ now, elapsed: now - at, bytes: result.data?.length ?? 0, host })
+        const bytes = multiple ? result.tiles.reduce((n,t)=>n+t.data.length,0) : result.data?.length ?? 0
+        network.sample({now,elapsed:now-at,bytes,host})
       }
       if (!metadataOnly && image.width && state === 'Recovering') diagnostic('frame', at)
       acknowledge(result.seq)

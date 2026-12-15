@@ -4,7 +4,7 @@ Working branch `feature/universal-host-next` from main `eefcbb0`. Scope follows 
 
 <!-- summary -->
 
-* **Feature Development Progress** 75.5% (71/94)
+* **Feature Development Progress** 77.7% (73/94)
 * **Testing & QA Progress** 35.0% (7/20)
 * **Release Progress** 0.0% (0/10)
 <!-- end -->
@@ -48,11 +48,11 @@ Count one point per implemented behavior in the table. Partial, in progress and 
 | S08 | Update after input and automatic hybrid mode · unified.js | พัฒนาครบแล้ว |
 | S09 | Change probes and suppression of identical snapshots · stream-controls, browser.mjs | พัฒนาครบแล้ว |
 | S10 | Changed-region transport with full recovery · desktop/host/region.mjs and unified.js | พัฒนาครบแล้ว |
-| S11 | Multi-tile delta for separated changes | พัฒนาบางส่วน |
+| S11 | Multi-tile delta for separated changes · desktop/host/region.mjs | พัฒนาครบแล้ว |
 | S12 | Simultaneous global and per-screen snapshot budgets · stream-budget | พัฒนาครบแล้ว |
 | S13 | Custom, automatic, unlimited and experimental 4–32 kbps options | พัฒนาครบแล้ว |
 | S14 | Image, control and system shares · stream-budget.config | พัฒนาครบแล้ว |
-| S15 | Shared scheduling across WUT1, WUT2 and live WebRTC | พัฒนาบางส่วน |
+| S15 | Shared scheduling across WUT1, WUT2 and live WebRTC · shared within each receiver, no cross-origin traffic ceiling | พัฒนาบางส่วน |
 | S16 | Hour/day/session thresholds with warn, lower, slower, pause · stream-budget | พัฒนาครบแล้ว |
 | S17 | Control focus separate from stream priority · unified.js | พัฒนาครบแล้ว |
 | S18 | Touch, manual and locked main screen · stream-controls | พัฒนาครบแล้ว |
@@ -90,7 +90,7 @@ Count one point per implemented behavior in the table. Partial, in progress and 
 | H10 | HTTPS, WSS and direct route without manual gateway for supported setups | พัฒนาครบแล้ว |
 | H11 | Low-memory preflight, restart, verified upgrades and recovery on every VPS target | พัฒนาบางส่วน |
 | H12 | Multi-provider adapters and authenticated agent routing · cloud/controller, gateway | พัฒนาครบแล้ว |
-| H13 | All provider install flows and self-contained native headless Linux operation | พัฒนาบางส่วน |
+| H13 | Self-contained native headless Linux operation · cloud/deploy/install-native.sh | พัฒนาครบแล้ว |
 | U01 | Stable/Preview selection and changes on Web · update-center.js | พัฒนาครบแล้ว |
 | U02 | Same-origin activation and manual return to compatible cached versions · sw-source.js | พัฒนาครบแล้ว |
 | U03 | Android Stable and prerelease checks, verified install-over · ReleaseUpdater | พัฒนาครบแล้ว |

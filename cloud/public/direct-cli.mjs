@@ -1,29 +1,11 @@
 import { createHmac, randomBytes } from 'node:crypto'
-import qrcode from 'qrcode-generator'
+import { terminalInvitation } from './terminal.mjs'
+export { terminalInvitation }
 import { WebSocket } from 'ws'
 import { lookup } from 'node:dns/promises'
 import { join } from 'node:path'
 import { digest } from './protocol.mjs'
 import { endpoint, pairing, publicAddress } from './direct.mjs'
-
-// Local-only renderer. Four white modules surround the symbol. Two pixels
-// per cell keep modules square in a normal dark or light terminal.
-export function terminalInvitation(code, compact = false) {
-  const qr = qrcode(0, compact ? 'L' : 'M')
-  qr.addData(code, 'Byte')
-  qr.make()
-  const n = qr.getModuleCount()
-  const dark = (y, x) => x >= 0 && x < n && y >= 0 && y < n && qr.isDark(y, x)
-  const lines = []
-  for (let y = -4; y < n + 4; y += 2) {
-    let line = ''
-    for (let x = -4; x < n + 4; x++) {
-      line += ' ▀▄█'[Number(dark(y, x)) + 2 * Number(dark(y + 1, x))]
-    }
-    lines.push('\x1b[30;107m' + line + '\x1b[0m')
-  }
-  return lines.join('\n')
-}
 
 export function operatorMessage(error) {
   const code = error.cause?.code ?? error.code ?? ''

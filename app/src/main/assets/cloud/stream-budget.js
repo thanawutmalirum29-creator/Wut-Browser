@@ -48,17 +48,21 @@
       this.focus = restore.focus
       this.focusAt = restore.focusAt || 0
       this.next = restore.next || 0
+      this.payloadNext = restore.payloadNext || 0
+      this.pendingFocus = restore.pendingFocus
       this.serial = restore.serial || 0
       this.estimate = restore.estimate || 512
     }
     export() {
       const { ledger, focus, focusAt, next, serial } = this
-      return { views:[...this.views], ledger, focus, focusAt, next, serial, estimate:this.estimate }
+      return { views:[...this.views], ledger, focus, focusAt, next, serial, estimate:this.estimate,
+        payloadNext:this.payloadNext,pendingFocus:this.pendingFocus }
     }
     configure(settings) {
       const updated = config(settings)
       // Changing the selected target must not erase outstanding byte debt.
-      if (!updated.limit && !updated.auto) this.next = 0
+      if (!updated.limit && !updated.auto) this.next = this.payloadNext = 0
+      if (updated.focus!==this.config.focus) this.pendingFocus = undefined
       this.config = updated
     }
     get rate() { return this.config.auto ? this.estimate : this.config.limit }
@@ -71,7 +75,7 @@
       if (day !== l.day) Object.assign(l,{day,dayBytes:0})
       let level = 0
       const c = this.config
-      for (const [bytes, max] of [[l.bytes,c.capSession],[l.hourBytes,c.capHour],[l.dayBytes,c.capDay]]) {
+      for (const [bytes, max] of [[l.bytes+(l.extraBytes||0),c.capSession],[l.hourBytes,c.capHour],[l.dayBytes,c.capDay]]) {
         if (max) level = Math.max(level, bytes / (max * 1000000))
       }
       return { ...l, level, action:level >= .9 ? c.action : '' }
@@ -91,6 +95,7 @@
     }
     select(id, now) {
       if (!this.views.get(id)?.active || this.focus === id) return
+      this.pendingFocus = undefined
       this.focus = id
       this.focusAt = now
     }
@@ -98,7 +103,18 @@
       const v = this.views.get(id)
       if (!v?.active) return
       v.interacted = now
-      if (['touch','hybrid'].includes(this.config.focus)) this.select(id, now)
+      if (['touch','hybrid'].includes(this.config.focus)) {
+        // Promote immediately, then coalesce oscillating input across panes.
+        // A later touch on the primary cancels any pending secondary switch.
+        this.pendingFocus = undefined
+        if (this.focus===id) return
+        const current = this.views.get(this.focus)
+        if (current?.interacted && now-this.focusAt<150) {
+          this.pendingFocus = id
+          return this.focusAt+150-now
+        }
+        this.select(id,now)
+      }
     }
     choose(now) {
       const active = [...this.views].filter(([,r]) => r.active)
@@ -109,6 +125,11 @@
         if (current && focus === 'lock') return
         this.select(active[0][0], now)
         return
+      }
+      if (this.pendingFocus && ['touch','hybrid'].includes(focus) && now-this.focusAt>=150) {
+        const pending = this.pendingFocus
+        this.pendingFocus = undefined
+        if (this.views.get(pending)?.active) return this.select(pending,now)
       }
       if (['touch','manual','lock'].includes(focus)) return
       const eligible = active.filter(([,r]) => r.rotate)
@@ -132,7 +153,8 @@
     // A permit covers a single fetch. Settling an obsolete response still
     // charges it, even when a newer input makes the decoder discard its image.
     admit(id, now, value = {}) {
-      const row = this.update(id, now, value)
+      const {explicit,...details} = value
+      const row = this.update(id, now, details)
       const {share} = this.config, limit = this.rate
       const primary = this.focus === id
       const answer = {primary, wait:0, usage:this.usage(now)}
@@ -140,12 +162,14 @@
       if (row.flight) return denied(50,'busy')
       if (!row.active && !row.background) return denied(20000,'hidden')
       if (answer.usage.action === 'pause' && answer.usage.level >= 1) return denied(20000,'cap')
-      if (share === 'main' && !primary && !row.probe) return denied(500,'secondary')
+      if (share === 'main' && !primary && !row.probe && !explicit) return denied(500,'secondary')
       if (row.limit && now < row.due) return denied(row.due-now,'tab')
       if (limit || share === 'sequence') {
         row.waiting ??= now
         row.ready = now
-        if (now < this.next) return denied(this.next-now,'group')
+        // Give a fresh group one initial image before charging setup traffic.
+        const due = Math.max(this.next,this.serial ? this.payloadNext : 0)
+        if (now < due) return denied(due-now,'group')
         const peers = [...this.views]
         if (peers.some(([,r]) => r.flight)) return denied(65,'busy')
         const score = ([key,v]) => {
@@ -172,6 +196,22 @@
       }
       return {...answer, ticket}
     }
+    // Keep controls and heartbeats independent. Only a later image request
+    // pays back measured JSON/RTP payload that exceeded reserved capacity.
+    // A second deadline avoids double charging frames against their share.
+    account(id, now, bytes, started = now, frame = false) {
+      if (!Number.isSafeInteger(bytes) || bytes<=0) return
+      this.usage(now)
+      const row = this.views.get(id), l = this.ledger
+      l.hourBytes += bytes
+      l.dayBytes += bytes
+      if (!frame) {
+        l.extraBytes = (l.extraBytes||0)+bytes
+        if (row) row.extraBytes = (row.extraBytes||0)+bytes
+      }
+      if (this.rate) this.payloadNext = Math.max(this.payloadNext,started)+Math.ceil(bytes*8/this.rate)
+      if (row?.limit) row.due = Math.max(row.due,started)+Math.ceil(bytes*8/row.limit)
+    }
     settle(id, ticket, now, bytes, changed, hash) {
       const receipt = typeof ticket === 'function' && ticket(id)
       if (!receipt) return false
@@ -182,11 +222,9 @@
         row.served = now
       }
       if (bytes <= 0 || !Number.isSafeInteger(bytes)) return true
-      this.usage(now)
+      this.account(id,now,bytes,started,true)
       const l = this.ledger
       l.bytes += bytes
-      l.hourBytes += bytes
-      l.dayBytes += bytes
       if (row) {
         row.bytes += bytes
         row.received++
@@ -204,7 +242,6 @@
       // Decimal kbps == bits/ms. JSON payload only. A frame can overshoot
       // the initial allocation. The next request pays that debt in full.
       if (limit) this.next = Math.max(this.next,started) + Math.ceil(bytes * 8 * 100 / (limit*image))
-      if (row?.limit) row.due = Math.max(row.due,started) + Math.ceil(bytes*8 / row.limit)
       return true
     }
     drop(id) {

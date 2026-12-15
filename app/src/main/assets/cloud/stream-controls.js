@@ -51,8 +51,9 @@
     const panel = document.querySelector('#smart-stream')
     const rate = document.querySelector('#rate')
     let view = pane(), max = 0, negotiated = false, canFit = false, rtc = false, joined = false, ended = false
-    let region = false, integerFps = false, patches = 0, patchBytes = 0, interactiveUntil = 0
+    let region = false, tiles = false, integerFps = false, patches = 0, patchBytes = 0, interactiveUntil = 0
     let latest = true, sharp = false, demand = false, probe, lastCheck = 0, previous, lastResult, details, storageError = false
+    let focusTimer
     let changedAt = 0, decoded = 0, repeated = 0, total = 0, paints = 0, began = 0, targetPeriod = 0
     const store = (name,v) => { if (!write(name,v)) storageError = true }
     const canVideo = () => rtc && !shared.budget.rate && !view.limit &&
@@ -158,6 +159,7 @@
     }
     window.addEventListener('storage',onStorage)
     function leave() {
+      clearTimeout(focusTimer)
       ended = true
       window.removeEventListener('storage',onStorage)
       shared.clients.delete(id)
@@ -168,10 +170,12 @@
       const enabled = result.autoFit===true
       const video = hasVideo===true
       const nextRegion = !!limit && result.region===true
+      const nextTiles = nextRegion && (result.tiles===true || Array.isArray(result.tiles))
       const nextFps = !!limit && result.maxSnapshotFps===10
       if (negotiated && max===limit && rtc===video && enabled===canFit &&
-          nextRegion===region && nextFps===integerFps) return
+          nextRegion===region && nextTiles===tiles && nextFps===integerFps) return
       region = nextRegion
+      tiles = nextTiles
       integerFps = nextFps
       negotiated = true
       max = limit
@@ -188,7 +192,13 @@
     function interact() {
       if (!joined || ended) return
       interactiveUntil = Date.now()+2500
-      void transact(b=>b.interact(id,Date.now()))
+      void Promise.resolve(transact(b=>b.interact(id,Date.now()))).then(wait=>{
+        if (ended || !wait) return
+        clearTimeout(focusTimer)
+        focusTimer = setTimeout(()=>{
+          if (!ended) void transact(b=>b.choose(Date.now()))
+        },wait)
+      })
       if (view.delivery==='input' || view.interaction && !['manual','freeze'].includes(view.delivery)) latest = true
     }
     function visibility() {
@@ -255,7 +265,7 @@
       const requestTime = Date.now()
       let grant
       if (!idle && remain<=0) {
-        grant = await transact(b=>b.admit(id,requestTime,{active:!hidden,background,probe:probeOnly,
+        grant = await transact(b=>b.admit(id,requestTime,{active:!hidden,background,probe:probeOnly,explicit:demand,
           rotate:view.rotate,limit:view.limit,weight:view.weight}))
         if (grant.ticket) {
           // A newer gesture may arrive while another WebView holds the
@@ -301,13 +311,22 @@
         lastCheck = now
         previous = false
         lastResult = { captureMs:result.captureMs, encodeMs:result.encodeMs, queueMs:result.queueMs }
-        if (!result.data && !permit.probe) repeated++
+        if (!result.data && !Array.isArray(result.tiles) && !permit.probe) repeated++
       }
       return transact(b => {
-        b.settle(id,permit.ticket,now,bytes,!!(result?.data || signal),result?.hash)
+        b.settle(id,permit.ticket,now,bytes,!!(result?.data || Array.isArray(result?.tiles) || signal),result?.hash)
         const {hour,day,hourBytes,dayBytes} = b.ledger
         if (b.config.capDay || b.config.capHour) store('caps',{hour,day,hourBytes,dayBytes})
         if (ended) b.drop(id)
+      })
+    }
+    function account(bytes) {
+      const at = Date.now()
+      if (!Number.isSafeInteger(bytes) || bytes<=0) return
+      void transact(b=>{
+        b.account(id,at,bytes)
+        const {hour,day,hourBytes,dayBytes} = b.ledger
+        if (b.config.capDay || b.config.capHour) store('caps',{hour,day,hourBytes,dayBytes})
       })
     }
     function painted(bytes,delay,partial) {
@@ -323,14 +342,16 @@
       const group = shared.budget
       const usage = group.usage(now)
       const row = group.views.get(id)
-      const kb = usage.bytes / Math.max(1,now-usage.since)
+      const received = usage.bytes+(usage.extraBytes||0)
+      const kb = received / Math.max(1,now-usage.since)
       const age = changedAt ? ((now-changedAt)/1000).toFixed(1)+' s' : '—'
       const lines = [
         (id===group.focus ? tr('Streaming focus','จอหลักรับภาพ') : tr('Secondary','จอรอง'))+' · '+group.views.size+tr(' screens',' จอ'),
         tr('Frames received','ภาพใหม่')+' '+paints+' · '+(paints*1000/Math.max(1,now-began)).toFixed(2)+' FPS',
         tr('Last change','ภาพเปลี่ยนล่าสุด')+' '+age+' · '+tr('Unchanged','ภาพเดิม')+' '+repeated,
-        tr('This screen','จอนี้')+' '+money(row?.bytes||0)+' · '+tr('Mean image','ภาพเฉลี่ย')+' '+(paints ? Math.round(total/paints/1000)+' KB' : '—'),
+        tr('This screen','จอนี้')+' '+money((row?.bytes||0)+(row?.extraBytes||0))+' · '+tr('Mean image','ภาพเฉลี่ย')+' '+(paints ? Math.round(total/paints/1000)+' KB' : '—'),
         tr('All snapshot replies','ข้อมูลตอบกลับภาพรวม')+' '+money(usage.bytes),
+        tr('All measured payloads','ข้อมูลที่วัดได้ทุกจอ')+' '+money(received),
         kb.toFixed(1)+' KB/s · '+(kb*.06).toFixed(2)+' MB/min · '+(kb*3.6).toFixed(1)+' MB/h',
       ]
       if (patches) lines.push(tr('Region updates ','ภาพเฉพาะส่วน ')+patches+' · '+money(patchBytes))
@@ -397,9 +418,10 @@
       button(line,'sharp','Sharp once','ภาพชัดครั้งเดียว',()=>manual(true))
       button(line,'pause','Freeze','หยุดภาพ',()=>changed({...view,delivery:view.delivery==='freeze'?'adaptive':'freeze'}))
       const main = section('All screens','ทุกจอ')
-      const usage = tr('Snapshot reply budget, not total traffic. 4–32 kbps is experimental.','งบข้อมูลตอบกลับภาพ ไม่รวมทราฟฟิกอื่น 4–32 kbps เป็นโหมดทดลอง')
+      const usage = tr('Measured JSON and video payloads across this player. Excludes transport overhead and lost replies. Controls stay live. A limit switches video to snapshots. 4–32 kbps is experimental.',
+        'งบ JSON และข้อมูลภาพที่วัดได้ทุกจอในตัวเล่นนี้ ไม่รวมข้อมูลส่วนเกินของเครือข่ายและคำตอบที่สูญหาย ควบคุมได้ตลอด ตั้งงบแล้วจะใช้ Snapshot โดย 4–32 kbps เป็นโหมดทดลอง')
       main.append(fragment('small',usage))
-      options(main,'budget',tr('Image budget','งบภาพ'),[
+      options(main,'budget',tr('Total budget','งบรวม'),[
         ['auto',tr('Auto · adaptive','อัตโนมัติ')],['0',tr('Unlimited','ไม่จำกัด')],
         ...rates.map(r=>[r,labelRate(r)]),['custom',tr('Custom','กำหนดเอง')]])
       num(main,'limit','kbps',0,1000000,.1)
@@ -581,9 +603,9 @@
       field('pause').textContent=view.delivery==='freeze'?tr('Resume','รับภาพต่อ'):tr('Freeze','หยุดภาพ')
       for (const k of ['width','rows']) if (field(k)) field(k).parentElement.hidden=view.view!=='custom'
     }
-    return { join, leave, capabilities, fit, interact, visibility, permit, settle, painted,
+    return { join, leave, capabilities, fit, interact, visibility, permit, settle, painted, account,
       metrics, adjust, canVideo, captureHeight, retry, cancelDemand, refresh:checkVideo,
-      regions:()=>region && view.region,
+      regions:()=>region && view.region, tiles:()=>tiles && view.region,
       captureFps:period=>integerFps ? Math.max(1,Math.min(10,Math.ceil(1000/period))) :
         [1,2,5,10].find(rate=>rate>=1000/period) || 10,
       forced:()=>latest, inspect:()=>({primary:shared.budget.focus===id,delivery:view.delivery}) }

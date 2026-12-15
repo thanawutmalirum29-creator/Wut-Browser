@@ -137,6 +137,10 @@ export function command(body) {
       if (body.region !== true || body.probe || body.metadataOnly) return
       cmd.region = true
     }
+    if (body.tiles !== undefined) {
+      if (!cmd.region || body.tiles !== true) return
+      cmd.tiles = true
+    }
     if (body.probe !== undefined) {
       if (body.probe !== true || !cmd.capture || cmd.capture.height !== 64) return
       cmd.probe = true
@@ -152,6 +156,10 @@ export function command(body) {
     }
   }
   if (body.op === 'control') {
+    if (body.sync !== undefined) {
+      if (!Number.isSafeInteger(body.sync) || body.sync < 1 || body.seq !== undefined || body.commands !== undefined) return
+      return { op:'control', sync:body.sync }
+    }
     if (!Number.isSafeInteger(body.seq) || body.seq < 1 || !Array.isArray(body.commands) ||
         !body.commands.length || body.commands.length > 64) return
     cmd.seq = body.seq
@@ -166,12 +174,26 @@ export function command(body) {
   return cmd
 }
 
+function region(item,known) {
+  if (!item?.patch || typeof item.data !== 'string' || !item.data.startsWith('iVBORw0KGgo') ||
+      !/^[a-zA-Z0-9+/]+=*$/.test(item.data)) return
+  const { base, x, y, width, height, fullWidth, fullHeight } = item.patch
+  if (base !== known || ![x,y,width,height,fullWidth,fullHeight].every(Number.isSafeInteger) ||
+      x < 0 || y < 0 || width <= 0 || height <= 0 || fullWidth > 2048 || fullHeight > 1080 ||
+      x + width > fullWidth || y + height > fullHeight) return
+  const header = Buffer.from(item.data.slice(0,32), 'base64')
+  if (header.length !== 24 || header.toString('ascii',12,16) !== 'IHDR' ||
+      header.readUInt32BE(16) !== width || header.readUInt32BE(20) !== height) return
+  return { base, x, y, width, height, fullWidth, fullHeight }
+}
+
 // Hosts are untrusted. Return only typed tab data, never arbitrary headers,
 // host responses, navigation schemes or internal exception text.
 export function result(cmd, value) {
   if (cmd.op === 'close') return {}
   if (!value || typeof value !== 'object') return
   const data = {}
+  if (value.controlSync === true) data.controlSync = true
   if (value.autoFit === true) data.autoFit = true
   if (value.touchScroll === true) data.touchScroll = true
   if (value.snapshotV2 === true && [720,1080].includes(value.maxSnapshot)) {
@@ -179,6 +201,7 @@ export function result(cmd, value) {
     data.maxSnapshot = value.maxSnapshot
     if (value.maxSnapshotFps === 10) data.maxSnapshotFps = 10
     if (value.region === true) data.region = true
+    if (data.region && (value.tiles === true || Array.isArray(value.tiles))) data.tiles = true
   }
   if (value.url) {
     data.url = publicURL(value.url)
@@ -187,17 +210,23 @@ export function result(cmd, value) {
   if (value.title != null) data.title = label(value.title, 160)
   if (count(value.seq, Number.MAX_SAFE_INTEGER) != null) data.seq = value.seq
   if (cmd.op === 'frame' && !cmd.metadataOnly) {
-    if (value.patch != null) {
-      if (!cmd.region || !cmd.known || cmd.probe || !value.hash || value.hash === cmd.known ||
-          typeof value.data !== 'string' || !value.data.startsWith('iVBORw0KGgo')) return
-      const { base, x, y, width, height, fullWidth, fullHeight } = value.patch
-      if (base !== cmd.known || ![x,y,width,height,fullWidth,fullHeight].every(Number.isSafeInteger) ||
-          x < 0 || y < 0 || width <= 0 || height <= 0 || fullWidth > 2048 || fullHeight > 1080 ||
-          x + width > fullWidth || y + height > fullHeight) return
-      const header = Buffer.from(value.data.slice(0, 32), 'base64')
-      if (header.length !== 24 || header.toString('ascii',12,16) !== 'IHDR' ||
-          header.readUInt32BE(16) !== width || header.readUInt32BE(20) !== height) return
-      data.patch = { base, x, y, width, height, fullWidth, fullHeight }
+    if (value.patch != null || Array.isArray(value.tiles)) {
+      if (!cmd.region || !cmd.known || cmd.probe || !value.hash || value.hash === cmd.known) return
+      if (Array.isArray(value.tiles)) {
+        if (!cmd.tiles || value.data != null || value.patch != null || value.tiles.length < 2 || value.tiles.length > 8) return
+        data.tiles = []
+        for (const item of value.tiles) {
+          const patch = region(item,cmd.known)
+          if (!patch || data.tiles.some(({patch:other}) =>
+            other.fullWidth !== patch.fullWidth || other.fullHeight !== patch.fullHeight ||
+            (patch.x < other.x + other.width && other.x < patch.x + patch.width &&
+             patch.y < other.y + other.height && other.y < patch.y + patch.height))) return
+          data.tiles.push({ patch, data:item.data })
+        }
+      } else {
+        data.patch = region(value,cmd.known)
+        if (!data.patch) return
+      }
     }
     if (value.data != null && (typeof value.data !== 'string' ||
         !data.patch && !value.data.startsWith('/9j/') || !/^[a-zA-Z0-9+/]+=*$/.test(value.data))) return
@@ -209,6 +238,10 @@ export function result(cmd, value) {
     data.hash = value.hash ?? ''
   }
   if (cmd.op === 'control') {
+    if (cmd.sync !== undefined) {
+      if (value.seq !== cmd.sync || typeof value.applied !== 'boolean') return
+      return { seq:value.seq, applied:value.applied }
+    }
     if (value.seq !== cmd.seq || !Array.isArray(value.results) || value.results.length !== cmd.commands.length) return
     data.results = value.results.map((item, i) => {
       const row = { ok: item?.ok === true }

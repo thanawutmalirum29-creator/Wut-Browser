@@ -261,7 +261,7 @@ export async function launchTab({ state, profile, executablePath, windowed = fal
     }
     const encode = regionEncoder(cdp)
     const info = async () => ({
-      autoFit: true, touchScroll: true, snapshotV2: true, maxSnapshot:1080, maxSnapshotFps:10, region:true, url: website(page.url()) || state.url, title: (await page.title()).slice(0, 160), seq: state.seq
+      autoFit: true, touchScroll: true, snapshotV2: true, maxSnapshot:1080, maxSnapshotFps:10, region:true, tiles:true, controlSync:true, url: website(page.url()) || state.url, title: (await page.title()).slice(0, 160), seq: state.seq
     })
     async function execute(task) {
       switch (task.op) {
@@ -283,6 +283,21 @@ export async function launchTab({ state, profile, executablePath, windowed = fal
             queueMs:Math.round(started-queued), ...await encode(task,frame) }
         }
         case 'control': {
+          if (task.sync !== undefined) {
+            const seq = task.sync
+            if (task.seq !== undefined || task.commands !== undefined || !Number.isSafeInteger(seq) ||
+                seq < 1 || seq < state.seq || seq > state.seq + 1) throw new Error('invalid')
+            // The persisted high water mark survives restarts. Without a
+            // live receipt we cannot attest that an earlier action succeeded.
+            if (seq === first) return { seq, applied:false }
+            const receipt = await control({ sessionId:state.session, sync:seq-first })
+            if (!receipt) throw new Error('invalid')
+            if (seq > state.seq) {
+              state.seq = seq
+              await save().catch(error => { fault(); throw error })
+            }
+            return { seq, applied:receipt.results?.every(row => row?.ok) === true }
+          }
           if (!Number.isSafeInteger(task.seq) || task.seq <= first) throw new Error('invalid')
           let write
           reserveInput = () => {

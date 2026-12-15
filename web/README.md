@@ -12,7 +12,7 @@ The legacy **Cloud Play** link opens the trusted host's player in a separate tab
 
 Use [the legacy Wut Cloud player](../cloud/README.md) on the player host for multi-screen controls. Start a game, then choose **+ Game**. To add another server in the same tab, select **Change server or key** and **Use another server**. Each additional host must allow the exact HTTPS origin of this player in `WUT_PLAYER_ORIGINS`. Trust the player with credentials for every connected host. Use PIN pairing only on an authorized private network. Public hosts require strong access keys. Older hosts continue to serve their own receiver and controls.
 
-Use the layout menu to arrange streams and **Quality / sound** to set per-game targets. Audio is opt-in before launch. Safari may require a gesture to play sound. Server availability, WebRTC routes, browser capabilities and device resources affect what works. The PWA serves no games over WebRTC itself.
+Use the layout menu to arrange streams and **Quality** to set per-game targets. Remote sessions are video-only. Local website playback is unchanged. Server availability, WebRTC routes, browser capabilities and device resources affect what works. The PWA serves no games over WebRTC itself.
 
 The new shell is identified by its build hash. [Deployment records](docs/DEPLOYMENT.md) describe the previously verified public builds. Physical iPhone and iPad remain untested.
 

@@ -70,6 +70,7 @@ import dev.wut.browser.update.ReleaseInfo
 import dev.wut.browser.update.ReleaseUpdater
 import dev.wut.browser.update.VerifiedApk
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.isActive
 import kotlin.math.roundToInt
 
 private val Violet = Color(0xFFA494FF)
@@ -1174,6 +1175,7 @@ private fun resourceReason(reason: String, th: Boolean): String {
     DisposableEffect(updater) { onDispose { updater.close() } }
     var status by remember{mutableStateOf("")}
     var busy by remember{mutableStateOf(false)}
+    val currentUpdater by rememberUpdatedState(updater)
     val updatePrefs = remember(activity) { activity.getSharedPreferences("updates", 0) }
     var preview by remember { mutableStateOf(updatePrefs.getBoolean("preview", false)) }
     var release by remember(updater) { mutableStateOf<ReleaseInfo?>(null) }
@@ -1271,20 +1273,24 @@ private fun resourceReason(reason: String, th: Boolean): String {
         release?.let{r->OutlinedButton(onClick={busy=true;status=t("Downloading and verifying…","กำลังดาวน์โหลดและตรวจสอบ…");scope.launch{try{apk=updater.downloadAndVerify(r);status=t("Verified. Ready to install.","ตรวจสอบผ่าน พร้อมติดตั้ง")}catch(e:Exception){status=e.message?:"Verification failed"}finally{busy=false}}},enabled=!busy&&engine.networkReady){Text(t("Download ${r.tag}","ดาวน์โหลด ${r.tag}"))}}
         apk?.let { verified ->
             Button(onClick = {
+                if (busy || apk != verified) return@Button
+                busy = true
                 scope.launch {
                     try {
                         val install = updater.installIntent(verified)
                         engine.prepareForExternalNavigation(
                             onSaved = {
                                 try {
-                                    if (!activity.isFinishing && !activity.isDestroyed) activity.startActivity(install)
+                                    if (scope.isActive && currentUpdater === updater && apk == verified &&
+                                        !activity.isFinishing && !activity.isDestroyed) activity.startActivity(install)
                                 } catch (e: Exception) {
                                     status = e.message ?: t("Installer unavailable", "ไม่สามารถเปิดตัวติดตั้งได้")
-                                }
+                                } finally { busy = false }
                             },
-                            onFailure = { status = t("Could not save the session before installation. Please try again.", "บันทึกสถานะก่อนติดตั้งไม่สำเร็จ โปรดลองอีกครั้ง") }
+                            onFailure = { busy = false; status = t("Could not save the session before installation. Please try again.", "บันทึกสถานะก่อนติดตั้งไม่สำเร็จ โปรดลองอีกครั้ง") }
                         )
                     } catch (e: Exception) {
+                        busy = false
                         status = e.message ?: t("Installer unavailable", "ไม่สามารถเปิดตัวติดตั้งได้")
                     }
                 }

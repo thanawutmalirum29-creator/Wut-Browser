@@ -88,7 +88,7 @@ test('a Cloud player retires a missed edit, clears queued gestures and fences a 
   ])
 })
 
-test('negotiated PNG patches require a matching canvas, invalid bases recover with a full frame and a user can disable regions',
+for (const multi of [false,true]) test(`negotiated PNG ${multi?'tiles':'regions'} require a matching canvas and recover with a full frame`,
   {timeout:20000}, async t => {
     const browser = await chromium.launch({ executablePath:process.env.WUT_CHROMIUM,chromiumSandbox:true })
     t.after(()=>browser.close())
@@ -108,7 +108,7 @@ test('negotiated PNG patches require a matching canvas, invalid bases recover wi
       return [image(200,100,'#ff0000','image/jpeg'),image(3,4,'#0000ff','image/png'),
         image(200,100,'#00ff00','image/jpeg')]
     })
-    const recovery = Promise.withResolvers()
+    const recovery = Promise.withResolvers(), rejected = Promise.withResolvers()
     t.after(()=>recovery.resolve())
     await page.route(origin+'/**',async route=>{
       const path = new URL(route.request().url()).pathname.slice(1)
@@ -117,13 +117,24 @@ test('negotiated PNG patches require a matching canvas, invalid bases recover wi
         hosts:[{id:host,name:'Fixture',status:'Online',unbounded:true,sessions:1,rtc:false}]}})
       if (path==='v1/session') {
         const req = route.request().postDataJSON()
-        const result = {seq:0,snapshotV2:true,maxSnapshot:720,maxSnapshotFps:10,region:true}
+        const result = {seq:0,snapshotV2:true,maxSnapshot:720,maxSnapshotFps:10,region:true,tiles:multi}
         if (req.op==='frame' && !req.metadataOnly) {
           frames.push(req)
           if (frames.length===1) Object.assign(result,{hash:'one',data:images[0]})
           if ([2,3].includes(frames.length)) Object.assign(result,{hash:frames.length===2?'two':'three',data:images[1],
             patch:{base:'one',x:8,y:12,width:3,height:4,fullWidth:200,fullHeight:100}})
-          if (frames.length===4) await recovery.promise
+          if (multi && [2,3].includes(frames.length)) {
+            const base = frames.length===2 ? 'one' : 'two'
+            const part = x=>({data:images[1],patch:{...result.patch,base,x}})
+            result.tiles = [part(8),part(180)]
+            if (frames.length===3) {
+              result.tiles[0].patch.x = 14
+              result.tiles[1].patch.width = 4 // second tile decodes at 3px
+            }
+            delete result.patch
+            result.data = null
+          }
+          if (frames.length===4) { rejected.resolve(); await recovery.promise }
           if (frames.length>=4) Object.assign(result,{hash:'four',data:images[2]})
         }
         return route.fulfill({json:result})
@@ -135,14 +146,19 @@ test('negotiated PNG patches require a matching canvas, invalid bases recover wi
     await page.addInitScript(()=>localStorage.setItem('wut.stream.v1.defaults',JSON.stringify({delivery:'interval',seconds:1/7})))
     await page.goto(origin+'/unified.html#'+new URLSearchParams({id:randomUUID(),host,url:'https://game.example/',lang:'en'}))
     await page.waitForFunction(()=>document.querySelector('#snapshot').dataset.frame==='2')
+    await rejected.promise
     const pixels = await page.locator('#snapshot').evaluate(el=>{
       const at=(x,y)=>[...el.getContext('2d').getImageData(x,y,1,1).data]
-      return [el.width,el.height,at(7,12),at(8,12),at(10,15),at(11,15)]
+      return [el.width,el.height,at(7,12),at(8,12),at(10,15),at(11,15),at(181,14)]
     })
     assert.deepEqual(pixels.slice(0,2),[200,100])
     assert.ok(pixels[2][0]>250 && pixels[5][0]>250)
     assert.deepEqual(pixels[3],[0,0,255,255])
     assert.deepEqual(pixels[4],[0,0,255,255])
+    if (multi) {
+      assert.deepEqual(pixels[6],[0,0,255,255])
+      assert.ok(await page.locator('#snapshot').evaluate(el=>el.getContext('2d').getImageData(14,12,1,1).data[0]>250))
+    }
     recovery.resolve()
     await page.waitForFunction(()=>Number(document.querySelector('#snapshot').dataset.frame)>=3)
     assert.equal(frames[0].region,true)
@@ -150,6 +166,7 @@ test('negotiated PNG patches require a matching canvas, invalid bases recover wi
     assert.equal(frames[1].region,true)
     assert.equal(frames[1].known,'one')
     assert.equal(frames[2].known,'two')
+    assert.equal(frames[2].tiles,multi||undefined)
     assert.equal(frames[3].known,undefined,'a stale patch was never applied')
     assert.ok(await page.locator('#snapshot').evaluate(el=>el.getContext('2d').getImageData(8,12,1,1).data[1]>250))
     await page.click('#signal')

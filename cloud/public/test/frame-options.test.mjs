@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { command } from '../protocol.mjs'
+import { command, result } from '../protocol.mjs'
 
 test('Snapshot limits are optional and cannot widen the Host command', () => {
   const base = { op:'frame', host:'f'.repeat(64), id:crypto.randomUUID(), token:'a'.repeat(64) }
@@ -38,4 +38,19 @@ test('touch and scroll commands are bounded and carry only approved fields', () 
     { ...point, type:'touch' }, { ...wheel, dx:Infinity }, { ...wheel, dy:4097 }, { ...wheel, dx:'1' }]) {
     assert.equal(read(data), undefined)
   }
+})
+
+test('control fences carry no command or edit and cannot skip malformed sequences', () => {
+  const base = { op:'control', host:'f'.repeat(64), id:crypto.randomUUID(), token:'a'.repeat(64), sync:9 }
+  const fence = command(base)
+  assert.deepEqual(fence, { op:'control', sync:9 })
+  for (const row of [{ seq:9 }, { commands:[] }, { sync:0 }, { sync:'9' }, { sync:2.1 }]) {
+    assert.equal(command({ ...base,...row }), undefined)
+  }
+  assert.deepEqual(result(fence,{ seq:9, applied:true, text:'private' }), { seq:9, applied:true })
+  assert.equal(result(fence,{ seq:8, applied:true }),undefined)
+  assert.equal(result(fence,{ seq:9, applied:'false' }),undefined)
+  const frame = { ...base, op:'frame', sync:undefined, tiles:true }
+  assert.equal(command(frame),undefined)
+  assert.deepEqual(command({ ...frame, region:true }),{ op:'frame', region:true, tiles:true })
 })

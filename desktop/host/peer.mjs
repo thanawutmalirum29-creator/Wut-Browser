@@ -178,7 +178,9 @@ export function authority({ pool, metrics, now = Date.now, saved = [], journal, 
 
 export async function servePeers({ pool, metrics, owner, relay, report, journal }) {
   const authorized = () => owner.store.intent() === owner.revision
-  const host = authority({ pool, metrics, journal, saved: await journal.load(), authorized })
+  const saved = await journal.load()
+  const host = authority({ pool, metrics, journal, saved, authorized })
+  if (!saved.length) await journal.save([host.routeKey])
   const sockets = new Set()
   const server = createServer(async socket => {
     if (sockets.size >= 32) return socket.destroy()
@@ -198,10 +200,15 @@ export async function servePeers({ pool, metrics, owner, relay, report, journal 
   server.listen(port)
   await once(server, 'listening')
   let stopped = false, ws, reconnect
+  const publish = connected => owner.store.write('peer-status', {
+    id: host.id, revision: owner.revision, relay: relay || '', connected
+  })
+  publish(false)
   function register() {
     if (stopped || !relay || !/^https:\/\/[a-z0-9.-]+$/.test(relay)) return
     ws = new WebSocket(relay.replace('https:', 'wss:') + '/host/' + host.id, 'wut2.' + host.routeKey)
     ws.binaryType = 'arraybuffer'
+    ws.onopen = () => { if (!stopped) publish(true) }
     ws.onmessage = async ({ data }) => {
       if (!(data instanceof ArrayBuffer) || data.byteLength > maxRequest + 16) return
       const packet = Buffer.from(data)
@@ -210,7 +217,9 @@ export async function servePeers({ pool, metrics, owner, relay, report, journal 
         if (!stopped && ws.readyState === WebSocket.OPEN) ws.send(Buffer.concat([packet.subarray(0,16), out]))
       } catch { /* Unauthenticated. */ }
     }
-    ws.onclose = () => { if (!stopped) reconnect = setTimeout(register, 5000) }
+    ws.onclose = () => {
+      if (!stopped) { publish(false); reconnect = setTimeout(register, 5000) }
+    }
   }
   register()
   // Never mint a fresh invitation on restart from an already used request.
