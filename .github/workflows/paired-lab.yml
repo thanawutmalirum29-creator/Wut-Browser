@@ -84,7 +84,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
       - name: Prepare isolated debug fixture on a disposable runner
         run: |
-          git diff --exit-code d790d3899436fdacfa9d39a09a6692be2bb53865 HEAD -- app/src/main app/build.gradle.kts core app/src/androidTest/java/dev/wut/browser/AndroidHostDeviceTest.kt
+          git diff --exit-code d790d3899436fdacfa9d39a09a6692be2bb53865 HEAD -- app/src/main app/build.gradle.kts core app/src/androidTest/java/dev/wut/browser/AndroidHostDeviceTest.kt ':!app/src/main/java/dev/wut/browser/host/AndroidTabPublisher.kt'
+          echo '1ef736cc991533a795bf33de618ebbdeda3025d0846d20359927c8a8ec86960f  app/src/main/java/dev/wut/browser/host/AndroidTabPublisher.kt' | sha256sum -c -
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm

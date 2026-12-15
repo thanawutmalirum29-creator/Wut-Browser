@@ -13,6 +13,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import org.webrtc.DataChannel
 import org.webrtc.EglBase
 import org.webrtc.HardwareVideoEncoderFactory
@@ -59,6 +60,7 @@ internal class AndroidTabPublisher(
     private var track: VideoTrack? = null
     private var texture: SurfaceTextureHelper? = null
     private var surface: Surface? = null
+    private val firstRoute = CompletableDeferred<Unit>()
     private val gathered = CompletableDeferred<Unit>()
 
     private val observer = object : PeerConnection.Observer {
@@ -72,7 +74,9 @@ internal class AndroidTabPublisher(
         override fun onSignalingChange(state: PeerConnection.SignalingState) {}
         override fun onIceConnectionChange(state: PeerConnection.IceConnectionState) {}
         override fun onIceConnectionReceivingChange(receiving: Boolean) {}
-        override fun onIceCandidate(candidate: IceCandidate) {}
+        override fun onIceCandidate(candidate: IceCandidate) {
+            if (candidate.sdp.isNotBlank()) firstRoute.complete(Unit)
+        }
         override fun onIceCandidatesRemoved(candidates: Array<IceCandidate>) {}
         override fun onAddStream(stream: MediaStream) {}
         override fun onRemoveStream(stream: MediaStream) {}
@@ -122,6 +126,7 @@ internal class AndroidTabPublisher(
             val config = PeerConnection.RTCConfiguration(emptyList()).apply {
                 sdpSemantics = PeerConnection.SdpSemantics.UNIFIED_PLAN
                 tcpCandidatePolicy = PeerConnection.TcpCandidatePolicy.DISABLED
+                continualGatheringPolicy = PeerConnection.ContinualGatheringPolicy.GATHER_CONTINUALLY
             }
             ensureActive()
             val pc = checkNotNull(engine.createPeerConnection(config, observer)).also { peer = it }
@@ -139,7 +144,11 @@ internal class AndroidTabPublisher(
                 maxBitrateBps = if (size.height <= 360) 1_200_000 else 3_000_000
             }
             check(sender.setParameters(params))
-            gathered.await()
+            // Android can complete an initial scan before it reports a usable
+            // interface. Wait for a real route within the existing negotiation
+            // deadline, then briefly collect sibling interfaces for our one answer.
+            firstRoute.await()
+            withTimeoutOrNull(350) { gathered.await() }
             ensureActive()
             val answer = checkNotNull(pc.localDescription).description
             require(answer.contains("a=sendonly") && answer.contains("a=candidate:"))
