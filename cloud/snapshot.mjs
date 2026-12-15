@@ -8,7 +8,7 @@ export function readSnapshot(body, games, maxHeight) {
   if (![360,480,720,1080].includes(height) || height > maxHeight ||
       !Number.isInteger(quality) || quality < 20 || quality > 95 ||
       !['webp','jpeg'].includes(format) || !/^[a-f0-9-]{36}$/.test(requestId)) return
-  return { game: games.get(body.game), snapshot: { height, quality, format }, requestId, audio: false, lease }
+  return { game: games.get(body.game), snapshot: { height, quality, format }, requestId, lease }
 }
 
 // One capture at a time, no frame queue. Do not compare against "last sent".
@@ -48,7 +48,7 @@ export async function launchSnapshot({ executablePath, sandbox, game, snapshot, 
     context.on('page', popup => popup.close().catch(() => {}))
     page.on('crash', end)
     page.on('close', end)
-    await loadGame(page, game, false, 10)
+    await loadGame(page, game, 10)
     const cdp = await context.newCDPSession(page)
     const capture = async () => {
       const { data } = await cdp.send('Page.captureScreenshot', { format, quality, optimizeForSpeed: true })

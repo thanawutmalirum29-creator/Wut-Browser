@@ -291,8 +291,6 @@ function createManager() {
         if (!lease || disposed || epoch !== generation) continue
         busy(false)
         close()
-        $('withAudio').checked = $('poolAudio').checked
-        $('poolAudio').checked = false
         return await start(game, h, lease, request)
       }
       status(t('No eligible host. Check the pool, quality and session limits.', 'ไม่มีเครื่องพร้อม ตรวจกลุ่ม คุณภาพ และเพดานเซสชัน'))

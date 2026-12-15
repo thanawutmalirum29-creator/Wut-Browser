@@ -48,6 +48,7 @@ test('CORS, authentication, game IDs and strict body checks run before Chromium 
     { id: 'orbit-catch', title: 'Orbit Catch' }, { id: 'my-game', title: 'Private Game' }
   ])
   for (const invalid of [{ ...offer, url: 'https://bad.example' }, { ...offer, game: '__proto__' },
+    { ...offer, audio: true, sdp: offer.sdp + 'm=audio 9 UDP/TLS/RTP/SAVPF 111\r\n' },
     { ...offer, audio: 'yes' }, { ...offer, audio: true },
     { ...offer, sdp: offer.sdp + 'm=audio 9 UDP/TLS/RTP/SAVPF 111\r\n' },
     { ...offer, game: games[0].url }, { ...offer, game: 'missing' }, { ...offer, sdp: 'x' }, null]) {
@@ -55,9 +56,9 @@ test('CORS, authentication, game IDs and strict body checks run before Chromium 
   }
   assert.equal((await fetch(origin + '/?key=x')).status, 404)
   assert.equal(calls.length, 0)
-  assert.equal((await post('play', keyB, { ...offer, game: 'my-game' })).status, 200)
+  assert.equal((await post('play', keyB, { ...offer, audio: false, game: 'my-game' })).status, 200)
   assert.deepEqual(calls[0].game, games[0])
-  assert.equal(calls[0].audio, false)
+  assert.equal(calls[0].audio, undefined)
 })
 
 test('concurrent reservations use independent capabilities and survive unrelated shutdowns', async t => {

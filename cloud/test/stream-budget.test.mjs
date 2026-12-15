@@ -105,8 +105,9 @@ test('hours, UTC days and sessions have separate counters and pause never charge
   assert.equal(q.usage(86400000).bytes,1000000)
 })
 test('settings reject invalid ranges and contain no session credentials', () => {
-  const c = config({limit:Infinity, image:98, control:30, token:'ignore'})
-  assert.equal(c.image+c.control+c.audio+c.system,100)
+  const c = config({limit:Infinity, image:98, control:30, audio:2, token:'ignore'})
+  assert.equal(c.image+c.control+c.system,100)
+  assert.equal('audio' in c,false)
   assert.equal(c.limit,0)
   assert.equal('token' in c,false)
   assert.equal(pane({height:65535,seconds:-1}).height,0)

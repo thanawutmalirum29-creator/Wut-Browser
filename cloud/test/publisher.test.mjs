@@ -64,7 +64,6 @@ test('real sender adapts without renegotiating and recovers the same capture aft
         const controls = window.controls = pc.createDataChannel('controls')
         controls.onmessage = event => messages.push(JSON.parse(event.data))
         pc.addTransceiver('video', { direction: 'recvonly' })
-        pc.addTransceiver('audio', { direction: 'recvonly' })
         pc.ontrack = e => { if (e.track.kind === 'video') document.querySelector('video').srcObject = e.streams[0] }
         await pc.setLocalDescription(await pc.createOffer())
         if (pc.iceGatheringState !== 'complete') await new Promise(resolve => {
@@ -110,7 +109,7 @@ test('real sender adapts without renegotiating and recovers the same capture aft
     let resume
     let connections = 0
     await attach(await launchGame({
-      game: options.games.get('orbit-catch'), executablePath: options.executablePath, sandbox, audio: true,
+      game: options.games.get('orbit-catch'), executablePath: options.executablePath, sandbox,
       maxHeight: options.maxHeight, maxFps: options.maxFps, rtc: options.rtc(), offer: await offer(),
       signal: controller.signal, connected: () => { connections++ }, end: () => controller.abort(),
       onResume: callback => { resume = callback }
@@ -126,30 +125,30 @@ test('real sender adapts without renegotiating and recovers the same capture aft
       await waitForHeight(height)
     }
     await send({ type: 'quality', height: 8000, fps: 300, bitrate: 1e9 })
-    await send({ type: 'audio', enabled: false })
-    await page.waitForFunction(() => messages.some(m => m.type === 'audio' && !m.enabled))
-    assert.equal(await page.evaluate(() => messages.filter(m => m.type === 'quality').length), 6)
     assert.equal(connections, 1)
     await assert.rejects(resume({ offer: { type: 'offer', sdp: 'bad' }, rtc: options.rtc() }))
     await send({ type: 'key', key: 'ArrowLeft', down: true, id: 1 })
     await page.waitForFunction(() => messages.some(m => m.type === 'ack' && m.id === 1))
+    assert.equal(await page.evaluate(() => messages.filter(m => m.type === 'quality').length), 6)
+    const custom = { type: 'quality', height: 540, fps: 5, bitrate: 320000 }
+    await send({ ...custom, paused: true })
+    await page.waitForFunction(() => messages.some(m => m.type === 'quality' && m.paused))
+    await send(custom)
+    await page.waitForFunction(() => messages.some(m => m.height === 540 && m.fps === 5 && !m.paused))
+    await waitForHeight(540)
+    await send({ type: 'quality', height: 720, fps: 30, bitrate: 3000000 })
+    await waitForHeight(720)
     await page.evaluate(() => pc.close())
     await attach(await resume({ offer: await offer(), rtc: options.rtc() }))
     await waitForHeight(720)
-    assert.equal((await audio()).packets, 0, 'the mute must survive reconnection')
-    // Match the player: Chrome can receive packets with a locally muted
-    // element without accumulating playout energy.
-    await page.evaluate(() => {
-      const video = document.querySelector('video')
-      video.muted = false
-      return video.play()
-    })
+    assert.equal(await page.evaluate(() => pc.remoteDescription.sdp.includes('m=audio')), false)
+    // A retired client command cannot activate a media track.
     await send({ type: 'audio', enabled: true })
-    await page.waitForFunction(() => messages.some(m => m.type === 'audio' && m.enabled))
-    await poll(audio, sample => sample.packets > 0, 'resumed audio packets')
     await send({ type: 'tap', x: 0.5, y: 0.5, id: 2 })
     await page.waitForFunction(() => messages.some(m => m.type === 'ack' && m.id === 2))
-    await poll(audio, sample => sample.energy > 0, 'resumed audio after tap')
+    assert.deepEqual(await audio(), { packets: 0, energy: 0 })
+    assert.equal(await page.evaluate(() => pc.getReceivers().some(r => r.track.kind === 'audio')), false)
+    assert.equal(await page.evaluate(() => messages.some(m => m.type === 'audio')), false)
     assert.equal(controller.signal.aborted, false)
     assert.equal(connections, 2)
   })

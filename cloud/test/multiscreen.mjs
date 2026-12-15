@@ -108,7 +108,7 @@ async function joinGames(page) {
     assert.equal(launches.length, i + 1)
     assert.equal(launches[i].origin, host.origin)
     assert.equal(launches[i].game, 'orbit-catch')
-    assert.equal(launches[i].audio, false)
+    assert.equal(launches[i].audio, undefined)
   }
   await page.selectOption('#layout', 'auto')
 }

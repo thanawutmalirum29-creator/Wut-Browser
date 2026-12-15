@@ -65,7 +65,7 @@
           </select>
         </label>
         <details id="snapshotOptions">
-          <summary data-th="ตั้งค่าภาพนิ่ง · ไม่มีเสียง">Snapshot settings · silent</summary>
+          <summary data-th="ตั้งค่าภาพนิ่ง">Snapshot settings</summary>
           <label>Format <select id="format"><option value="webp">WebP</option><option value="jpeg">JPEG</option></select></label>
           <label>Resolution <select id="resolution"><option>360</option><option>480</option><option>720</option><option>1080</option></select></label>
           <label>Quality <input id="compression" type="range" min="20" max="95" value="65"></label>
@@ -77,9 +77,6 @@
           <button id="join" data-th="＋ เพิ่มเข้ากลุ่มเครื่อง">＋ Add to pool</button>
           <button id="updates" data-th="ตรวจอัปเดต">Check updates</button>
         </div>
-        <label class="option"><input id="withAudio" type="checkbox" autocomplete="off">
-          <span data-th="ส่งเสียงด้วยสำหรับเกมถัดไป">Include audio for the next game</span>
-        </label>
         <div id="agents" hidden>
           <label><span data-th="เครื่องที่ลงทะเบียน">Registered machine</span><select id="agent"></select></label>
           <label><span data-th="ค้นหาชื่อเครื่อง ระบบ ภูมิภาค CPU GPU หรือแอป">Search machine, OS, region, CPU, GPU or app</span><input type="search" id="findAgent"></label>
@@ -155,7 +152,6 @@
           <label><span data-th="ความละเอียด">Resolution</span><select id="poolHeight"></select></label>
           <label><span data-th="เฟรมต่อวินาที">FPS</span><select id="poolFps"></select></label>
         </div>
-        <label class="option"><input type="checkbox" id="poolAudio"><span data-th="ส่งเสียงเกมนี้">Include audio</span></label>
         <button class="primary" id="dispatchGame" data-th="▶ เปิดเกม">▶ Launch game</button>
       </div>
       <h2 id="hostCount"></h2>
@@ -190,8 +186,7 @@
       <label id="columnBox" hidden><span data-th="คอลัมน์">Columns</span><input type="number" min="1" id="columns" value="2"></label>
       <button id="swap" data-th="สลับ">Swap</button>
       <button id="resize" data-th="ปรับขนาด">Resize</button>
-      <button id="options" aria-expanded="false" data-th="คุณภาพ / เสียง">Quality / sound</button>
-      <button id="sound"></button>
+      <button id="options" aria-expanded="false" data-th="คุณภาพ">Quality</button>
       <button id="pause" data-th="พัก / เล่น">Pause / play</button>
       <button id="stop" data-th="หยุดเกม">Stop</button>
     </div>
@@ -210,13 +205,6 @@
       <label><span data-th="ความละเอียดเป้าหมาย">Target resolution</span><select id="height"></select></label>
       <label><span data-th="เฟรมต่อวินาทีเป้าหมาย">Target FPS</span><select id="fps"></select></label>
       <p id="applied"></p>
-      <label><span data-th="เสียงทุกจอ">Audio across games</span>
-        <select id="mix">
-          <option value="focus" data-th="เฉพาะเกมที่เลือก">Selected only</option>
-          <option value="all" data-th="ตามที่เปิดแต่ละเกม">Per game</option>
-          <option value="mute" data-th="ปิดเสียงทั้งหมด">Mute all</option>
-        </select>
-      </label>
       <label class="option"><input type="checkbox" id="details"><span data-th="แสดงสถิติทุกจอ">Show stats on all tiles</span></label>
       <p id="hint" data-th="แตะดาวเพื่อเก็บคะแนน หรือใช้ปุ่มลูกศรและ Space">Tap the star, or aim with the arrow keys and press Space.</p>
     </aside>

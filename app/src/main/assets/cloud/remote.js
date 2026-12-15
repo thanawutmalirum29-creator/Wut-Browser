@@ -120,7 +120,7 @@ async function startSnapshot(s, key, options) {
   if (result.serverId !== origin || !result.sessionId || !result.stopKey) throw new Error('identity')
   Object.assign(s, { snapshot: true, serverId: origin, stopKey: result.stopKey, sessionId: result.sessionId,
     inputLeaseMs: result.inputLeaseMs === 15000 ? 15000 : 0,
-    video: document.createElement('canvas'), audio: false, sound: false, fps: '—', size: '—' })
+    video: document.createElement('canvas'), fps: '—', size: '—' })
   const canvas = s.video
   const ctx = canvas.getContext('2d', { alpha: false })
   let timer, hash, drawing = false, dirty = false, next = 0, failed = 0

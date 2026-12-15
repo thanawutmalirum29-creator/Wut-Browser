@@ -94,13 +94,23 @@ function frame(packet) {
   return Buffer.concat([size, packet])
 }
 
-export function authority({ pool, metrics, now = Date.now }) {
-  const routeKey = token()
+export function authority({ pool, metrics, now = Date.now, saved = [], journal, authorized = () => true }) {
+  const [routeKey = token(), ...rows] = saved
+  check(hex(routeKey))
   const id = handle(routeKey)
   const devices = new Map()
+  for (const { token, through } of rows) {
+    check(hex(token) && Number.isSafeInteger(through))
+    devices.set(handle(token), { token, through, cutoff: through, nonces: new Map() })
+  }
+  // Store only grants and a timestamp per device. Never store an invitation,
+  // frame, typed content or command. Nonces allow equal timestamps in a live
+  // process. A restarted process rejects every old mutation through cutoff.
+  const save = () => journal.save([routeKey, ...Array.from(devices.values(),
+    ({ token, through }) => ({ token, through }))])
   let ticket, expires
   async function processPacket(packet) {
-    check(packet.length >= 60 && packet.length <= maxRequest)
+    check(authorized() && packet.length >= 60 && packet.length <= maxRequest)
     const key = packet.subarray(0, 32).toString('hex')
     const guest = devices.get(key)
     check(guest || (ticket && key === handle(ticket) && expires > now()))
@@ -114,17 +124,33 @@ export function authority({ pool, metrics, now = Date.now }) {
         check(body.op === 'pair')
         const grant = body.seed === undefined ? token() : peerGrant(id, ticket, body.seed)
         ticket = null
-        devices.set(handle(grant), { token: grant, nonces: new Map() })
+        const device = { token: grant, through: 0, cutoff: 0, pairing: true, nonces: new Map() }
+        devices.set(handle(grant), device)
+        try { if (journal) await save() }
+        catch (error) { devices.delete(handle(grant)); throw error }
+        check(authorized() && devices.get(handle(grant)) === device)
+        device.pairing = false
         value = { ...await info(), grant }
       } else {
         const nonce = packet.subarray(32, 44).toString('hex')
         for (const [n, expiry] of guest.nonces) if (expiry < now()) guest.nonces.delete(n)
-        check(!guest.nonces.has(nonce))
+        check(!guest.pairing && !guest.nonces.has(nonce))
         guest.nonces.set(nonce, at + 120000)
         if (body.op === 'info') value = await info()
         else {
           const cmd = command(body)
           check(cmd && body.host === id)
+          if (journal && cmd.op !== 'frame') {
+            check(at > guest.cutoff)
+            // Reserve a short interval once for a burst of touch events.
+            // Concurrent requests in that interval share its durable write.
+            if (at > guest.through) {
+              guest.through = Math.ceil(at / 250) * 250
+              guest.reservation = save()
+            }
+            await guest.reservation
+            check(authorized() && devices.get(key) === guest)
+          }
           const session = handle([id, key, body.id, body.token].join('|'))
           value = result(cmd, await pool.execute({ ...cmd, session }))
           check(value && devices.get(key) === guest)
@@ -150,8 +176,9 @@ export function authority({ pool, metrics, now = Date.now }) {
   }
 }
 
-export async function servePeers({ pool, metrics, owner, relay, report }) {
-  const host = authority({ pool, metrics })
+export async function servePeers({ pool, metrics, owner, relay, report, journal }) {
+  const authorized = () => owner.store.intent() === owner.revision
+  const host = authority({ pool, metrics, journal, saved: await journal.load(), authorized })
   const sockets = new Set()
   const server = createServer(async socket => {
     if (sockets.size >= 32) return socket.destroy()
@@ -186,12 +213,14 @@ export async function servePeers({ pool, metrics, owner, relay, report }) {
     ws.onclose = () => { if (!stopped) reconnect = setTimeout(register, 5000) }
   }
   register()
-  let last, issued
+  // Never mint a fresh invitation on restart from an already used request.
+  owner.store.write('invite', null)
+  let last = owner.store.read('issued-request') ?? undefined, issued
   const refresh = () => {
+    if (!authorized()) return
     const request = owner.store.read('invite-request')?.nonce
     if (request !== last || !host.active && issued) {
       const create = request && request !== last
-      last = request
       issued = null
       owner.store.write('invite', null)
       if (create) {
@@ -199,7 +228,10 @@ export async function servePeers({ pool, metrics, owner, relay, report }) {
           .map(n => n.address).filter(validAddress))]
         try {
           issued = host.issue(ips, !!relay)
+          owner.store.write('issued-request', request)
+          last = request
           owner.store.write('invite', { ...issued, revision: owner.revision })
+          report('Listening')
         } catch { report('Unreachable') }
       }
     }

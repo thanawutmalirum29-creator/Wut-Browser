@@ -18,7 +18,7 @@ test('game navigation, asset and secure socket permissions are independent', asy
     routeWebSocket: (_, callback) => { socket = callback },
     goto: async () => ({ ok: () => true })
   }
-  await loadGame(page, game, false, 10)
+  await loadGame(page, game, 10)
   const check = async (url, nav = false, status = 200) => {
     let result
     await handle({
@@ -48,6 +48,6 @@ test('a denied game stays denied, distinct from Wut authentication', async () =>
     attempts++
     return { ok: () => false, status: () => 403 }
   } }
-  await assert.rejects(loadGame(page, entry, false, 10), /game-denied/)
+  await assert.rejects(loadGame(page, entry, 10), /game-denied/)
   assert.equal(attempts, 1)
 })

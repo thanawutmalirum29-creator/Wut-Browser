@@ -25,8 +25,7 @@
   function config(value = {}) {
     const image = number(value.image,75,1,100)
     const control = number(value.control,Math.min(15,100-image),0,100-image)
-    const audio = number(value.audio,0,0,100-image-control)
-    return { auto:value.auto===true, limit:number(value.limit,0,0,1000000), image, control, audio, system:100-image-control-audio,
+    return { auto:value.auto===true, limit:number(value.limit,0,0,1000000), image, control, system:100-image-control,
       share: one(value.share,policies), focus: one(value.focus,focusModes),
       seconds:number(value.seconds,10,1,86400), secondary:number(value.secondary,2,.1,86400),
       capHour:number(value.capHour,0,0,1e9), capDay:number(value.capDay,0,0,1e9),

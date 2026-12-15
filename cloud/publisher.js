@@ -4,18 +4,19 @@ let stream
 let current
 let limits
 let quality = { height: 720, fps: 30, bitrate: 3_000_000 }
-let audible = false
 
-window.captureTab = async ({ audio, width, height, maxFps }) => {
+window.captureTab = async ({ width, height, maxFps }) => {
   stream = await navigator.mediaDevices.getDisplayMedia({
     video: { displaySurface: 'browser', width, height, frameRate: { ideal: maxFps, max: maxFps } },
-    audio: audio && { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+    audio: false
   })
   const settings = stream.getVideoTracks()[0]?.getSettings()
   if (settings?.displaySurface !== 'browser' ||
-      stream.getAudioTracks().length !== Number(audio)) throw new Error('Tab capture unavailable')
+      stream.getVideoTracks().length !== 1 || stream.getAudioTracks().length) {
+    for (const track of stream.getTracks()) track.stop()
+    throw new Error('Tab capture unavailable')
+  }
   limits = { height: Math.min(height, settings.height || height), fps: Math.min(maxFps, settings.frameRate || maxFps) }
-  audible = audio
   for (const track of stream.getTracks()) track.onended = () => window.endSession()
 }
 
@@ -28,18 +29,20 @@ window.reportUsage = metrics => {
 }
 
 async function applyQuality(sender, request) {
-  const { height, fps, bitrate } = request
-  if (![144, 240, 360, 480, 720, 1080].includes(height) || ![10, 15, 20, 30, 60].includes(fps) ||
+  const { height, fps, bitrate, paused = false } = request
+  if (!Number.isInteger(height) || height < 64 || height > 1080 ||
+      !Number.isFinite(fps) || fps < 1 || fps > 60 || typeof paused !== 'boolean' ||
       !Number.isSafeInteger(bitrate) || bitrate <= 0) return
   const parameters = sender.getParameters()
   const encoding = parameters.encodings[0]
-  encoding.maxBitrate = Math.max(80_000, Math.min(12_000_000, bitrate))
+  encoding.active = !paused
+  encoding.maxBitrate = Math.max(1_000, Math.min(12_000_000, bitrate))
   encoding.maxFramerate = Math.min(limits.fps, fps)
   encoding.scaleResolutionDownBy = Math.max(1, limits.height / height)
   await sender.setParameters(parameters)
   // These are encoder limits. Only the receiver can report decoded FPS/size.
   return {
-    type: 'quality', height: Math.min(limits.height, height),
+    type: 'quality', paused, height: Math.min(limits.height, height),
     fps: encoding.maxFramerate, bitrate: encoding.maxBitrate
   }
 }
@@ -93,17 +96,6 @@ function handle(peer, data) {
       } catch {
         if (live()) send({ type: 'quality', unsupported: true })
       }
-    } else if (command?.type === 'audio') {
-      if (!peer.audio || typeof command.enabled !== 'boolean') return
-      try {
-        await peer.audio.replaceTrack(command.enabled ? stream.getAudioTracks()[0] : null)
-        if (live()) {
-          audible = command.enabled
-          send({ type: 'audio', enabled: audible })
-        }
-      } catch {
-        if (live()) send({ type: 'audio', unsupported: true })
-      }
     } else if (await window.dispatchInput(command) && live()) send({ type: 'ack', id: command.id })
   }).catch(() => window.endSession()).finally(() => queued--)
 }
@@ -126,9 +118,8 @@ window.publish = async ({ rtc, offer }) => {
   }
   try {
     await pc.setRemoteDescription(offer)
-    for (const track of stream.getTracks()) peer[track.kind] = pc.addTrack(track, stream)
+    peer.video = pc.addTrack(stream.getVideoTracks()[0], stream)
     await pc.setLocalDescription(await pc.createAnswer())
-    if (!audible && peer.audio) await peer.audio.replaceTrack(null)
     await applyQuality(peer.video, quality)
     if (pc.iceGatheringState !== 'complete') await new Promise(resolve => {
       const timer = setTimeout(resolve, 5500)

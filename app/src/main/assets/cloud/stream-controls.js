@@ -394,11 +394,10 @@
           ['แตะล่าสุด','เลือกเอง','ล็อก','หมุนเวียน','ภาพเปลี่ยน','ภาพเก่าสุด','ผสมอัตโนมัติ'])))
       num(main,'seconds',tr('Rotate (s)','หมุนทุก (วิ)'),1,86400)
       num(main,'secondary',tr('Secondary (s)','จอรอง (วิ)'),.1,86400,.1)
-      main.append(fragment('small',tr('Reserve capacity. Only snapshot replies are paced. Audio is not transmitted by this receiver.',
-        'กำหนดส่วนสำรอง จำกัดเฉพาะข้อมูลตอบกลับภาพ ตัวรับนี้ไม่ส่งเสียง')))
+      main.append(fragment('small',tr('Reserve capacity for input and system traffic.',
+        'กำหนดส่วนสำรองสำหรับคำสั่งควบคุมและระบบ')))
       num(main,'image',tr('Image %','ภาพ %'),1,100)
       num(main,'control',tr('Controls %','ควบคุม %'),0,99)
-      num(main,'audio',tr('Audio reserve %','สำรองเสียง %'),0,99)
       const system=fragment('small')
       system.id='stream-system'
       main.append(system)

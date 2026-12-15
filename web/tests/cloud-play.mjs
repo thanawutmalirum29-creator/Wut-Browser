@@ -118,15 +118,15 @@ try {
   assert.equal(await player.locator('#status').innerText(), '');
   assert.equal(await player.inputValue('#key'), '');
   assert.deepEqual(await player.locator('#games button').allTextContents(), ['Orbit Catch']);
-  assert.equal(await player.isChecked('#withAudio'), false);
-  console.log(name, 'authenticated, owner catalog, video-only default');
+  assert.equal(await player.locator('#withAudio,#sound,#mix,#poolAudio').count(), 0);
+  console.log(name, 'authenticated, owner catalog, video only');
   if (stream) {
     await player.locator('#games button').tap();
     await player.waitForFunction(() => !document.getElementById('play').hidden ||
       (!document.querySelector('#games button').disabled && document.getElementById('status').textContent),
     null, { timeout: 66000 });
     assert.equal(await player.locator('#status').textContent(), '');
-    assert.deepEqual(attempts, [{ id: 'orbit-catch', audio: false, offeredAudio: false }]);
+    assert.deepEqual(attempts, [{ id: 'orbit-catch', audio: undefined, offeredAudio: false }]);
     const video = player.locator('video');
     const decoded = await video.evaluate(v => [v.videoWidth, v.videoHeight, v.playsInline, v.muted,
       v.srcObject.getAudioTracks().length, v.srcObject.getVideoTracks().length]);

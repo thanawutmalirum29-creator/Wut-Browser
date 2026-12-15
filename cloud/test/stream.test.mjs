@@ -18,12 +18,11 @@ async function videoStats(page, index = 0) {
   }, index)
 }
 
-test('default sessions negotiate no audio, explicit audio remains isolated, and stops are independent', { timeout: 150000 }, async t => {
+test('all sessions negotiate video only, and stops are independent', { timeout: 150000 }, async t => {
   const run = await fixture()
   t.after(run.close)
   const [a, b] = await Promise.all([run.receive(0), run.receive(1, { width: 390, height: 844 })])
-  for (const page of [a, b]) assert.equal(await page.isChecked('#withAudio'), false)
-  await a.check('#withAudio')
+  for (const page of [a, b]) assert.equal(await page.locator('#withAudio,#poolAudio,#sound,#mix').count(), 0)
   await Promise.all([run.start(a), run.start(b)])
   for (const page of [a, b]) {
     await page.waitForFunction(() => document.querySelector('video').videoWidth === 1280)
@@ -31,12 +30,13 @@ test('default sessions negotiate no audio, explicit audio remains isolated, and 
     assert.equal(stats.height, 720)
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
   }
-  assert.equal((await videoStats(a)).audioTrack, true)
-  assert.equal(await a.isChecked('#withAudio'), false)
-  assert.equal(await b.isVisible('#sound'), false)
   await a.locator('video').tap()
   await a.waitForFunction(() => /ACK \d+ ms/.test(document.querySelector('#stats').textContent))
-  await poll(() => videoStats(a), sample => sample.audioEnergy > 0, 'audio after a tap')
+  const tapped = await videoStats(a)
+  assert.equal(tapped.audioOffered, false)
+  assert.equal(tapped.audioTrack, false)
+  assert.equal(tapped.audioPackets, undefined)
+  assert.equal(tapped.audioEnergy, undefined)
   const after = await videoStats(b)
   assert.equal(after.audioOffered, false)
   assert.equal(after.audioTrack, false)

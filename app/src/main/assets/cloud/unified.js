@@ -859,7 +859,7 @@
         const pc = streaming = new RTCPeerConnection({ iceServers: [] })
         pc.addTransceiver('video', { direction: 'recvonly' })
         pc.ontrack = ({ track }) => {
-          if (streaming !== pc) return
+          if (streaming !== pc || track.kind !== 'video') return
           video.srcObject = new MediaStream([track])
           video.onplaying = () => {
             if (streaming === pc) { video.hidden = false; image.hidden = true; emit(); schedule(0) }

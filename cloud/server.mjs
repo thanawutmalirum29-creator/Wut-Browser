@@ -118,18 +118,19 @@ async function readJson(req, limit = 64 * 1024) {
   return JSON.parse(Buffer.concat(chunks).toString())
 }
 
-function offer(value, audio) {
+function offer(value) {
   if (typeof value?.sdp !== 'string' || !value.sdp.startsWith('v=0\r\n') ||
-      typeof audio !== 'boolean' || audio !== /^m=audio /m.test(value.sdp)) return null
+      /^m=audio\b/im.test(value.sdp)) return null
   return { type: 'offer', sdp: value.sdp }
 }
 
 async function readOffer(req, games) {
   const value = await readJson(req)
   if (!games.has(value?.game) || Object.keys(value).some(k => !['game', 'sdp', 'audio', 'lease'].includes(k))) return null
-  const { audio = false } = value
-  const description = offer(value, audio)
-  return description && { lease: value.lease, game: games.get(value.game), audio, offer: description }
+  // Older receivers explicitly sent false. Never accept an opt-in.
+  if (value.audio !== undefined && value.audio !== false) return null
+  const description = offer(value)
+  return description && { lease: value.lease, game: games.get(value.game), offer: description }
 }
 
 export function createHost(options, launch = launchGame) {
@@ -236,7 +237,7 @@ export function createHost(options, launch = launchGame) {
         } catch { return reply(503) }
       }
       const value = await readJson(req).catch(() => null)
-      const description = offer(value, session.audio)
+      const description = offer(value)
       if (!description || Object.keys(value).length !== 1 || req.aborted || res.destroyed) return reply(400)
       if (!sessions.has(token) || !session.resume) return reply(410)
       if (session.resuming) return reply(409)
@@ -263,7 +264,7 @@ export function createHost(options, launch = launchGame) {
       } catch { return reply(503) }
     }
     const games = Array.from(catalog.values(), ({ id, title, agent, runtime }) => ({ id, title, agent, runtime }))
-    const common = { games, hosts, protocol: { version: 1, control: 1, snapshot: ['jpeg','webp'], runtime: 'browser' }, serverId: origin, maxHeight, maxFps, update }
+    const common = { games, hosts, protocol: { version: 1, control: 1, videoV2: true, snapshot: ['jpeg','webp'], runtime: 'browser' }, serverId: origin, maxHeight, maxFps, update }
     if (req.url === '/api/config') return reply(200, { ...common, providerCatalog, rtc: options.rtc() })
     if (req.url === '/api/health' || req.url === '/api/reserve') {
       const body = await readJson(req, 1024).catch(() => null)
@@ -311,7 +312,7 @@ export function createHost(options, launch = launchGame) {
     const handshake = setTimeout(end, 40_000)
     const connected = () => clearTimeout(handshake)
     const stopKey = randomBytes(32).toString('base64url')
-    const session = { id: randomUUID(), owner, deviceId, source, paired: access === 'paired', audio: request.audio, game: request.game.id, end }
+    const session = { id: randomUUID(), owner, deviceId, source, paired: access === 'paired', game: request.game.id, end }
     if (snapshot) {
       session.requestId = request.requestId
       session.touch = () => { clearTimeout(idle); idle = setTimeout(end, 120000) }

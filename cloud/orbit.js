@@ -1,4 +1,4 @@
-// The game, simulation clock, hit tests, audio and canvas all live in Chromium
+// The game, simulation clock, hit tests and canvas all live in Chromium
 // on the host. Only the resulting tracks and small control messages leave it.
 const canvas = document.querySelector('canvas')
 // Keep the game's coordinate space fixed across adaptive encoder changes.
@@ -17,7 +17,6 @@ const white = '#f7f6ff'
 let cursor = { x: 0.5, y: 0.5 }
 let mark
 let paused = false
-let audio
 let serial = 0
 let state
 let stepping = false
@@ -38,18 +37,6 @@ worker.onmessage = ({ data }) => {
   } else task.reject(new Error(data.code))
 }
 worker.onerror = () => { throw new Error('Orbit worker unavailable') }
-function tone(freq, duration) {
-  const oscillator = audio.createOscillator()
-  const gain = audio.createGain()
-  const now = audio.currentTime
-  oscillator.frequency.setValueAtTime(freq, now)
-  oscillator.frequency.exponentialRampToValueAtTime(freq * 1.5, now + duration)
-  gain.gain.setValueAtTime(0.16, now)
-  gain.gain.exponentialRampToValueAtTime(0.001, now + duration)
-  oscillator.connect(gain).connect(audio.destination)
-  oscillator.start()
-  oscillator.stop(now + duration)
-}
 function circle(x, y, radius, color, stroke = 0) {
   ctx.beginPath()
   ctx.arc(x, y, radius, 0, Math.PI * 2)
@@ -131,16 +118,11 @@ function draw() {
 }
 const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
 const clamp = n => Math.max(0, Math.min(1, n))
-window.startOrbit = async (withAudio, maxFps) => {
+window.startOrbit = async (maxFps) => {
   await request('init')
-  if (withAudio) {
-    audio = new AudioContext()
-    await audio.resume()
-  }
   async function catchStar() {
     const result = await request('pointer', cursor)
     mark = { ...cursor, hit: result.hit, until: performance.now() + 230 }
-    if (audio) tone(result.hit ? 660 : 180, 0.24)
   }
   canvas.onpointerdown = event => {
     if (paused) return

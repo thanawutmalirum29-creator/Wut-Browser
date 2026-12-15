@@ -157,11 +157,11 @@ async function serveOrbit(route) {
   return route.fulfill({ path: fileURLToPath(file[0]), contentType: file[1], headers })
 }
 
-export async function loadGame(page, game, audio, maxFps) {
+export async function loadGame(page, game, maxFps) {
   if (!game.url) {
     await page.route('**/*', serveOrbit)
     await page.goto(origin + '/')
-    await page.evaluate(({ audio, maxFps }) => window.startOrbit(audio, maxFps), { audio, maxFps })
+    await page.evaluate(fps => window.startOrbit(fps), maxFps)
     return
   }
   // The operator may opt in specific HTTPS asset origins. Navigation stays pinned.
@@ -172,7 +172,7 @@ export async function loadGame(page, game, audio, maxFps) {
     const url = new URL(request.url())
     url.hash = ''
     // Avoid downloading standalone audio assets in video-only sessions.
-    if (!audio && /\.(?:aac|flac|m4a|mp3|oga|ogg|opus|wav)$/i.test(url.pathname)) return route.abort()
+    if (/\.(?:aac|flac|m4a|mp3|oga|ogg|opus|wav)$/i.test(url.pathname)) return route.abort()
     if (request.isNavigationRequest() ? url.href !== allowed.href :
         url.origin !== allowed.origin && !game.assets?.includes(url.origin)) {
       return route.abort()
@@ -209,14 +209,13 @@ export async function launchChromium(options, signal, browserType = chromium) {
 }
 
 export async function launchGame({
-  executablePath, sandbox, game, audio = false, offer, rtc, signal, connected, end, onResume, onMetrics, onControl,
+  executablePath, sandbox, game, offer, rtc, signal, connected, end, onResume, onMetrics, onControl,
   maxHeight = 720, maxFps = 30
 }) {
   const marker = 'WutCapture-' + randomUUID()
   const options = {
     executablePath, chromiumSandbox: sandbox, timeout: 12_000,
-    ignoreDefaultArgs: audio ? ['--mute-audio'] : [],
-    args: [audio ? '--autoplay-policy=no-user-gesture-required' : '--disable-audio-output',
+    args: ['--disable-audio-output',
       '--auto-select-tab-capture-source-by-title=' + marker, ...(game.url ? [] : ['--disable-gpu'])],
     env: { HOME: process.env.HOME, PATH: process.env.PATH, LANG: 'en_US.UTF-8' }
   }
@@ -277,9 +276,9 @@ export async function launchGame({
     await publisher.goto('https://sender.wut.invalid/')
     await publisher.bringToFront()
     stage = 'tab capture'
-    await publisher.evaluate(args => window.captureTab(args), { ...viewport, maxFps, audio })
+    await publisher.evaluate(args => window.captureTab(args), { ...viewport, maxFps })
     stage = 'game load'
-    await loadGame(page, game, audio, maxFps)
+    await loadGame(page, game, maxFps)
     await page.bringToFront()
     stage = 'WebRTC negotiation'
     const publish = args => publisher.evaluate(data => window.publish(data), args)

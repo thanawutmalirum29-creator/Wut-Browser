@@ -217,7 +217,6 @@ setInterval(() => {
 }, 60000)
 $('change').onclick = () => {
   account = null
-  $('withAudio').checked = false
   $('games').replaceChildren()
   $('login').hidden = false
   $('catalog').hidden = true
@@ -234,22 +233,6 @@ function quality(s) {
   s.requested = encoded
 }
 
-function audioState(s) {
-  if (!s.audio) return
-  const mix = $('mix').value
-  const enabled = Boolean(active && s.sound && (mix === 'all' || (mix === 'focus' && s === active)))
-  if (!s.reconnecting && s.sessionId && s.audible !== enabled && s.channel.readyState === 'open') {
-    s.channel.send(JSON.stringify({ type: 'audio', enabled }))
-    s.audible = enabled
-  }
-  s.video.muted = !enabled
-  if (enabled || s.video.paused) s.video.play().catch(() => {
-    s.video.muted = true
-    s.video.play().catch(() => {})
-    refresh(s)
-  })
-}
-
 function refresh(s) {
   const elapsed = Math.floor((performance.now() - s.started) / 1000)
   const text = [
@@ -264,8 +247,6 @@ function refresh(s) {
     s.reconnecting ? t('Reconnecting…', 'กำลังเชื่อมต่อใหม่…') : sessions.size > 1 && !expanded ? String(s.number) : ''
   if (active !== s) return
   $('stats').textContent = text + ' · ' + s.title
-  $('sound').hidden = !s.audio
-  $('sound').textContent = s.video.muted ? t('Sound on', 'เปิดเสียง') : t('Mute', 'ปิดเสียง')
   const info = s.applied
   $('applied').textContent = !s.sessionId || info?.unsupported ? t('The host cannot change quality.', 'โฮสต์ปรับคุณภาพไม่ได้') :
     info ? t('Encoder limit ', 'เพดานการเข้ารหัส ') + info.height + 'p · ' + info.fps + ' FPS · ' + Math.round(info.bitrate / 1000) + ' kbps' : ''
@@ -337,7 +318,6 @@ function select(s) {
   for (const game of sessions) {
     game.tab.setAttribute('aria-current', String(game === s))
     game.tile.classList.toggle('current', game === s)
-    audioState(game)
     refresh(game)
     quality(game)
   }
@@ -364,7 +344,6 @@ function show(next) {
     active = null
     for (const s of sessions) {
       s.tab.setAttribute('aria-current', 'false')
-      audioState(s)
       quality(s)
     }
     return
@@ -433,15 +412,6 @@ for (const id of ['mode', 'height', 'fps']) $(id).onchange = () => {
   quality(active)
 }
 $('details').onchange = () => sessions.forEach(refresh)
-$('mix').onchange = () => {
-  for (const s of sessions) { audioState(s); refresh(s) }
-}
-$('sound').onclick = () => {
-  active.sound = active.video.muted
-  if (active.sound && $('mix').value === 'mute') $('mix').value = 'focus'
-  $('mix').onchange()
-}
-
 function stop(s, message = '') {
   if (!s || s.ended) return
   s.ended = true
@@ -469,13 +439,11 @@ async function start(game, chosen = account, lease, request) {
   if (connecting || !chosen || disposed) return
   busy(true, t('Starting game…', 'กำลังเริ่มเกม…'))
   const { origin, key } = chosen
-  const audio = $('withAudio').checked
-  $('withAudio').checked = false
   const number = ++sequence
   const video = document.createElement('video')
   video.autoplay = video.playsInline = video.muted = true
   const s = pendingSession = {
-    origin, lease, audio, sound: audio, game: game.id, number, video, weight: 1,
+    origin, lease, game: game.id, number, video, weight: 1,
     title: number + ' · ' + game.title + ' · ' + new URL(origin).host,
     tile: document.createElement('div'), badge: document.createElement('output'),
     focus: 0, id: 0, pending: new Map(), size: '—', fps: '—', dropped: '—', ack: '—', ram: '—',
@@ -530,11 +498,11 @@ async function start(game, chosen = account, lease, request) {
 // This is the only place that creates peers. A layout/focus change never negotiates.
 async function connect(s, key, deadline) {
   const resume = Boolean(s.stopKey)
-  const { video, origin, audio } = s
+  const { video, origin } = s
   const pc = s.pc = new RTCPeerConnection(s.rtc)
   const channel = s.channel = pc.createDataChannel('controls')
   const incoming = new MediaStream()
-  s.requested = s.audible = s.last = undefined
+  s.requested = s.last = undefined
   s.pending.clear()
   const current = () => s.pc === pc && !s.ended
   const recover = () => {
@@ -553,9 +521,8 @@ async function connect(s, key, deadline) {
     let msg
     try { msg = JSON.parse(data) } catch { return }
     if (msg?.type === 'ready' && sessions.has(s) && !s.reconnecting) {
-      s.requested = s.audible = undefined
+      s.requested = undefined
       quality(s)
-      audioState(s)
     }
     if (msg?.type === 'usage') {
       s.stream = msg.stream
@@ -570,10 +537,9 @@ async function connect(s, key, deadline) {
     refresh(s)
   }
   pc.ontrack = event => {
-    if (!current()) return
+    if (!current() || event.track.kind !== 'video') return
     if ('jitterBufferTarget' in event.receiver) event.receiver.jitterBufferTarget = 0
     incoming.addTrack(event.track)
-    if (event.track.kind !== 'video') return
     video.srcObject = incoming
     event.track.onunmute = () => {
       if (!current() || video.videoWidth) return
@@ -582,7 +548,6 @@ async function connect(s, key, deadline) {
     }
   }
   pc.addTransceiver('video', { direction: 'recvonly' })
-  if (audio) pc.addTransceiver('audio', { direction: 'recvonly' })
   await pc.setLocalDescription(await pc.createOffer())
   if (pc.iceGatheringState !== 'complete') await new Promise(resolve => {
     const timer = setTimeout(resolve, 5500)
@@ -596,7 +561,7 @@ async function connect(s, key, deadline) {
   const sdp = pc.localDescription.sdp
   if (resume && performance.now() >= deadline) throw new Error('timeout')
   const result = resume ? await post(origin, 'resume', s.stopKey, { sdp }) :
-    await post(origin, 'play', key, { game: s.game, audio, sdp, lease: s.lease })
+    await post(origin, 'play', key, { game: s.game, sdp, lease: s.lease })
   if (!current()) {
     if (result.stopKey) post(origin, 'stop', result.stopKey, {}, true).catch(() => {})
     throw new Error('closed')
@@ -637,7 +602,6 @@ async function reconnect(s) {
       if (s.ended) return
       s.reconnecting = false
       startInputLease(s)
-      audioState(s)
       quality(s)
       refresh(s)
       return
