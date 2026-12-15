@@ -1,3 +1,19 @@
+# Wut Browser 0.3.7 Stable · Short PR checks in progress
+
+2026-12-15 05:56:35 UTC · [PR #32](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/32) · [Resume record](release-0.3.7.json)
+
+The fixes and release configuration are committed to PR #32. Windows passed 20 fullscreen cycles before the Cloud coordinate repair. The latest head needs a complete short CI result before merge. No production release has started.
+
+- [Run 49474554911](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49474554911) · 1 queued, 2 in progress
+- [Run 49474555093](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49474555093) · 1 queued
+- [Run 49474554962](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49474554962) · 1 queued
+
+**Next action**
+
+Read the current PR head and all three run links below. The checked merge ref at this checkpoint was 87f39053464b60a13dd46c15cf79dc7d02f3efe5. Resolve failures on the PR branch. Once the checks pass, recheck main, concurrent PRs and publication jobs, then mark ready and merge the exact approved head with title beginning `[publish-stable-v0.3.7] `. Keep main fixed until post-verification and the automated Web pin update. Confirm Latest, all 19 public assets and the live Web version. Record each milestone here.
+
+<!-- v037-current-end -->
+
 # Wut Browser · project status
 
 ## 15 December 2026 · 04:44 UTC · PR #32 first qualification

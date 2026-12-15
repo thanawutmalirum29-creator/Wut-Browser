@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "observed": "2026-12-15 05:56:35 UTC",
+  "release": "v0.3.7",
+  "androidCode": 13,
+  "channel": "stable",
+  "cloud": {
+    "smokeStreams": [
+      1,
+      2,
+      4,
+      6,
+      8
+    ],
+    "continuousMinutes": [],
+    "endurance": "not_run"
+  },
+  "pullRequest": 32,
+  "branch": "fix/desktop-p0-20261215",
+  "head": "294f9f1798a0c7f89ffecb46d328de11e38ba92d",
+  "tree": "d65d69e3037015139291061a46618cdb834383b7",
+  "main": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+  "phase": "Short PR checks in progress",
+  "source": null,
+  "next": "Read the current PR head and all three run links below. The checked merge ref at this checkpoint was 87f39053464b60a13dd46c15cf79dc7d02f3efe5. Resolve failures on the PR branch. Once the checks pass, recheck main, concurrent PRs and publication jobs, then mark ready and merge the exact approved head with title beginning `[publish-stable-v0.3.7] `. Keep main fixed until post-verification and the automated Web pin update. Confirm Latest, all 19 public assets and the live Web version. Record each milestone here.",
+  "runs": [
+    {
+      "id": 49474554911,
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49474554911",
+      "jobs": [
+        {
+          "name": "evidence",
+          "id": 152302853754,
+          "state": "queued"
+        },
+        {
+          "name": "desktop-windows",
+          "id": 152302854089,
+          "state": "in_progress"
+        },
+        {
+          "name": "desktop-linux",
+          "id": 152302854166,
+          "state": "in_progress"
+        }
+      ]
+    },
+    {
+      "id": 49474555093,
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49474555093",
+      "jobs": [
+        {
+          "name": "evidence",
+          "id": 152302854609,
+          "state": "queued"
+        }
+      ]
+    },
+    {
+      "id": 49474554962,
+      "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49474554962",
+      "jobs": [
+        {
+          "name": "evidence",
+          "id": 152302854605,
+          "state": "queued"
+        }
+      ]
+    }
+  ]
+}

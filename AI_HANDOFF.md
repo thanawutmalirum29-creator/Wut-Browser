@@ -1,3 +1,33 @@
+# Wut Browser 0.3.7 Stable · Short PR checks in progress
+
+2026-12-15 05:56:35 UTC · [PR #32](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/32) · [Resume record](release-0.3.7.json)
+
+The fixes and release configuration are committed to PR #32. Windows passed 20 fullscreen cycles before the Cloud coordinate repair. The latest head needs a complete short CI result before merge. No production release has started.
+
+- [Run 49474554911](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49474554911) · 1 queued, 2 in progress
+- [Run 49474555093](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49474555093) · 1 queued
+- [Run 49474554962](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49474554962) · 1 queued
+
+**Next action**
+
+Read the current PR head and all three run links below. The checked merge ref at this checkpoint was 87f39053464b60a13dd46c15cf79dc7d02f3efe5. Resolve failures on the PR branch. Once the checks pass, recheck main, concurrent PRs and publication jobs, then mark ready and merge the exact approved head with title beginning `[publish-stable-v0.3.7] `. Keep main fixed until post-verification and the automated Web pin update. Confirm Latest, all 19 public assets and the live Web version. Record each milestone here.
+
+## Source and release scope
+
+- Implementation branch `fix/desktop-p0-20261215` at [`294f9f1798a0c7f89ffecb46d328de11e38ba92d`](https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/294f9f1798a0c7f89ffecb46d328de11e38ba92d), tree `d65d69e3037015139291061a46618cdb834383b7`. The continuation branch contains checkpoints only.
+- Observed main `eefcbb041b2a285bc1145794867d6aa33c948ba8`. Previous Latest is 0.2.0. Keep 0.2.1-preview assets and the signed 0.2.0/code 11 migration baseline intact.
+- The owner approved a single Stable 0.3.7 release for Android (code 13), Windows x64, Linux x64, Web and Cloud after short checks pass. No 30, 60 or 120 minute tests. The report must show `cloudEndurance=not_run` and five short measurements. Preserve production signing, install-over, device and download checks.
+- Windows automation uses OS input. No physical Thai IME, real phone reconnect, continuous video or field account acceptance is claimed. Desktop update metadata is signed during release. The EXEs lack Authenticode.
+
+## Diagnostics and fixes
+
+- [646931f](https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/646931f56c25fe4779c7694e5968a5822e868de4) fixed the Docker runtime lock allowlist, Cloud keyboard targeting, IME composition and the native process wait. [Run 49471579948](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49471579948) passed Cloud Play 165/165, Host and Linux. The old Windows baseline failed to build under an encoded temporary path.
+- [8572317](https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/85723173ffb0fac64b36787795b45c7baae76053) corrected missing F11 key-up handling, desktop version labels, Vite paths and Web save acknowledgement. [Web 49472790854](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49472790854) passed. Windows reproduced the original Escape failure but counted a retained listener twice.
+- `e6048c1` aligned release versions and short measurement checks. `049b3fc` fixed repeated overlay observation. [Windows job 152299860834](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49473645641/job/152299860834) reproduced stuck Escape on the original build and passed all 20 repaired cycles (10 Escape, 6 F11, 4 overlay). All 40 PNG hashes matched. Local Unicode passed, but Cloud click two used the old split-pane width.
+- `2f8029f` binds the actual Web channel to the released ZIP. `294f9f1` waits for a matching Cloud image and host viewport. The Linux X11 probe reproduced the stale second click at x=347 and verified x=100 after Auto Fit. Both fields, isolated edits and a two-route outage recovery passed with the original tabs. Offline CI tests passed 71/71 and native Linux tests 88/88. Check current GitHub results before acting.
+
+<!-- v037-current-end -->
+
 # Wut Browser · continuation
 
 ## 15 December 2026 · 04:44 UTC · PR #32 first qualification
