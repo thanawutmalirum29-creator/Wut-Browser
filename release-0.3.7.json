@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "observed": "2026-12-15 07:04:34 UTC",
+  "observed": "2026-12-15 07:08:25 UTC",
   "release": "v0.3.7",
   "androidCode": 13,
   "channel": "stable",
@@ -20,9 +20,9 @@
   "head": "294f9f1798a0c7f89ffecb46d328de11e38ba92d",
   "tree": "d65d69e3037015139291061a46618cdb834383b7",
   "main": "606142767c960583c3378e7864df99093dca2c2c",
-  "phase": "Stable APK and Desktop update signed",
+  "phase": "Repeating production install-over from a fresh baseline",
   "source": "606142767c960583c3378e7864df99093dca2c2c",
-  "next": "Check the signed upgrade on API 35 in job 152335940664 and follow assemble, verify, publish and post in release 49483790569. Do not advance main by hand. After publication check all 19 assets against their digests, confirm the APK matches the signed candidate, and verify Latest, the automatic Web pin and the production site.",
+  "next": "Check job 152338352664 for all four storage markers, no uninstall or clearing and restoration of the original fixture tab. Do not change the signed APK or publish before the gate succeeds. Follow this same workflow through assemble, verification, publication and post. Confirm GitHub Latest, all 19 downloads, the Web pin and the live production site.",
   "runs": [
     {
       "id": 49478505632,
@@ -155,34 +155,34 @@
       "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49483790569",
       "jobs": [
         {
-          "name": "source",
-          "id": 152333493513,
-          "state": "success"
-        },
-        {
-          "name": "validate",
-          "id": 152333648777,
-          "state": "success"
+          "name": "upgrade",
+          "id": 152338352664,
+          "state": "in_progress"
         },
         {
           "name": "package",
-          "id": 152333648834,
+          "id": 152338354598,
+          "state": "success"
+        },
+        {
+          "name": "source",
+          "id": 152338395391,
           "state": "success"
         },
         {
           "name": "build",
-          "id": 152333648950,
+          "id": 152338399330,
+          "state": "success"
+        },
+        {
+          "name": "validate",
+          "id": 152338402792,
           "state": "success"
         },
         {
           "name": "sign",
-          "id": 152335515767,
+          "id": 152338434380,
           "state": "success"
-        },
-        {
-          "name": "upgrade",
-          "id": 152335940664,
-          "state": "in_progress"
         }
       ]
     }
@@ -360,6 +360,14 @@
       ],
       "compiledHostProcess": ":cloud_host",
       "fixtureKeys": false
+    },
+    "upgradeAttempt1": {
+      "job": 152335940664,
+      "artifact": 16852498564,
+      "failedPhase": "baseline before Write",
+      "candidateInstalled": false,
+      "retryAt": "2026-12-15 07:08:13 UTC",
+      "nextJob": 152338352664
     }
   }
 }

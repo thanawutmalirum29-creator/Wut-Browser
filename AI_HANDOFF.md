@@ -1,15 +1,15 @@
-# Wut Browser 0.3.7 Stable · Stable APK and Desktop update signed
+# Wut Browser 0.3.7 Stable · Repeating production install-over from a fresh baseline
 
-2026-12-15 07:04:34 UTC · [PR #32](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/32) · [Resume record](release-0.3.7.json)
+2026-12-15 07:08:25 UTC · [PR #32](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/32) · [Resume record](release-0.3.7.json)
 
-Release 49483790569 completed source, validate, package, build and signing on the verified commit. Verified artifact 16852198509, its stable receipt and APK independently. The non-debug APK is dev.wut.browser 0.3.7 code 13, signatures v2 and v3 match the signer of the public 0.2.0 and 0.2.1-preview APKs. Its compiled manifest declares the separate CloudHostService process. No test CA, private fixture key or fixture network config was found. The production install-over check is running. Desktop update hashes are signed. Windows EXEs have no Authenticode.
+Release 49483790569 attempt 1 stopped in job 152335940664 on the old 0.2.0 APK before Write. The XML and screenshot in artifact 16852498564 show the unchanged profile-A field offscreen and the bottom of the fixture visible. No marker was written and candidate install-r never began. Requested a retry of the failed job in the same release run at 07:08 UTC. Upgrade job 152338352664 must use the existing signed inputs, a new emulator and the full seed, restart, install and readback sequence.
 
 - [Run 49478505632](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49478505632) · 22 success, 2 skipped
-- [Run 49483790569](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49483790569) · 5 success, 1 in progress
+- [Run 49483790569](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49483790569) · 1 in progress, 5 success
 
 **Next action**
 
-Check the signed upgrade on API 35 in job 152335940664 and follow assemble, verify, publish and post in release 49483790569. Do not advance main by hand. After publication check all 19 assets against their digests, confirm the APK matches the signed candidate, and verify Latest, the automatic Web pin and the production site.
+Check job 152338352664 for all four storage markers, no uninstall or clearing and restoration of the original fixture tab. Do not change the signed APK or publish before the gate succeeds. Follow this same workflow through assemble, verification, publication and post. Confirm GitHub Latest, all 19 downloads, the Web pin and the live production site.
 
 ## การทำงานเบื้องหลังบน Android รุ่น 0.3.7
 

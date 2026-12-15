@@ -1,8 +1,8 @@
-# Wut Browser 0.3.7 Stable · Stable APK and Desktop update signed
+# Wut Browser 0.3.7 Stable · Repeating production install-over from a fresh baseline
 
-2026-12-15 07:04:34 UTC · [PR #32](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/32) · [Resume record](release-0.3.7.json)
+2026-12-15 07:08:25 UTC · [PR #32](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/32) · [Resume record](release-0.3.7.json)
 
-Release 49483790569 completed source, validate, package, build and signing on the verified commit. Verified artifact 16852198509, its stable receipt and APK independently. The non-debug APK is dev.wut.browser 0.3.7 code 13, signatures v2 and v3 match the signer of the public 0.2.0 and 0.2.1-preview APKs. Its compiled manifest declares the separate CloudHostService process. No test CA, private fixture key or fixture network config was found. The production install-over check is running. Desktop update hashes are signed. Windows EXEs have no Authenticode.
+Release 49483790569 attempt 1 stopped in job 152335940664 on the old 0.2.0 APK before Write. The XML and screenshot in artifact 16852498564 show the unchanged profile-A field offscreen and the bottom of the fixture visible. No marker was written and candidate install-r never began. Requested a retry of the failed job in the same release run at 07:08 UTC. Upgrade job 152338352664 must use the existing signed inputs, a new emulator and the full seed, restart, install and readback sequence.
 
 [Current status, exact references and next action](AI_HANDOFF.md)
 
