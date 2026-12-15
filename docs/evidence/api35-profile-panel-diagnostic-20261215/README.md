@@ -35,3 +35,31 @@ instrumentation compilation: 52 seconds, 34 executed tasks. Native execution was
 not available locally. `independent-source-review.json` records QA's separate
 source review and unchanged-source reconstruction. The original failure remains
 preserved in the native evidence checkpoint commits `484ee84` and `a379f089`.
+
+## Actual isolated result: not reproduced
+
+Run `49422529639` used published diagnostic source
+`b17a57103137cd2e9e30a2c31c48b67d9c00306f`, exactly the reviewed source tree.
+Artifact `16825690041` has verified SHA-256
+`4220f597925cf2e4951ec05ee1e9993028299ff0e5ae1691cf0fc33bc859bd19`.
+The original selected method passed both languages: **one method passed, no
+failures or skips**, with complete raw runner. The exact original API35 image
+and WebView124 assertions passed. All 14 recorded source/generated/APK hashes
+were checked: 13 against archived bytes, and the workflow against the fetched
+actual remote Git object because the upload action excludes hidden `.github`
+paths by default. The separate verified-remote-workflow copy is labelled
+accordingly; it is not presented as an original archive member.
+
+The method performed **zero swipes** and produced **zero panel diagnostic
+snapshots**, with 42 native lookup-count records. It restored one original
+profile, whereas the failing full API35 suite restored three. Its optional
+capture collection consequently produced an unusable 1103-byte non-TAR stream
+because no diagnostic directory existed. Those bytes are preserved, not
+misrepresented as a successful screenshot capture. The ordinary test's native
+captures and raw outcome remain valid for their isolated scope.
+
+This is a non-reproduction. It does not explain the earlier miss, prove a cache
+cause, validate a scrolling repair, replace the failed 42-case source result,
+or qualify a release. The preceding full-suite profile/journal/UI state and
+additional rendering load were not replayed. See the original result and
+hash-bound review under `run-49422529639/`.

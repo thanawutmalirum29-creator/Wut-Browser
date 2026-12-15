@@ -1,13 +1,13 @@
 {
   "schema": 1,
   "candidate": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
-  "generatedAtUTC": "2026-12-14T23:37:09.008733+00:00",
+  "generatedAtUTC": "2026-12-14T23:51:53.444345+00:00",
   "algorithm": "SHA-256",
   "files": [
     {
       "path": "README.md",
-      "bytes": 3360,
-      "sha256": "dc5769127aa8cc8116b609309bfc68d6597961c42d7576d38a457e5cad3afe8f"
+      "bytes": 4972,
+      "sha256": "a956a5cd213e07bc948e62b55097ff16d10bff38187736744c883f4510404eee"
     },
     {
       "path": "archives/original-16821073542.zip",
@@ -65,6 +65,11 @@
       "sha256": "60fbe71ce4e88270cf4988cbda6a9587464be28fc7c182642cea42b81ff77c3d"
     },
     {
+      "path": "archives/original-16823462601.zip",
+      "bytes": 6535985,
+      "sha256": "cc2f2fceb945bde20c7ab13ad1ec5e910b46b076f0eb7834e06d2497b3d7a4cf"
+    },
+    {
       "path": "archives/original-16823900215.zip",
       "bytes": 1187773,
       "sha256": "155b1ee9fd14fd49f0f4a13276fbc3358ef0c0a6164ac6c9c2420d2552e38f5b"
@@ -88,6 +93,21 @@
       "path": "raw/api-final-runtime-run.json",
       "bytes": 17335,
       "sha256": "52bd642397bb5b1f96cf0f3a1bf2512f56f6ebff823251180af5c34a68f3c4bb"
+    },
+    {
+      "path": "raw/api-final-web-artifacts.json",
+      "bytes": 8553,
+      "sha256": "09283c5ab5f8b319974c65e3abaceb4c53968182d39edea18120eb71bc1bc418"
+    },
+    {
+      "path": "raw/api-final-web-jobs.json",
+      "bytes": 62773,
+      "sha256": "ee132f2424a4c0851d00c284b26d52bbdf0928d3f747b216a6ec891c5ba2cedb"
+    },
+    {
+      "path": "raw/api-final-web-run.json",
+      "bytes": 17299,
+      "sha256": "36b573104602449808761a3fe37442c2d9c33d394b1e5237d27cb39687b69ceb"
     },
     {
       "path": "raw/api-initial-pr.json",
@@ -130,6 +150,11 @@
       "sha256": "8b2c51ab8277fe29587628ad918654a88e92e86059683eeb0e5e223cfab659e7"
     },
     {
+      "path": "raw/original-static-web-job-152111214792.log",
+      "bytes": 103953,
+      "sha256": "ed079232b5589f71620dcb43c706f6743a844afd0396740d9482e00ef3285318"
+    },
+    {
       "path": "runtime-independent-review.json",
       "bytes": 12586,
       "sha256": "fe9137a61fad4d74c30aeb0ab1ab959799716731491cc63217c19c3fa94b7426"
@@ -145,9 +170,19 @@
       "sha256": "597f0c152a7e2dd7e70f20fc8e9be1f82c61963e82cdaaaca8ac6bbe98eed5ab"
     },
     {
+      "path": "web-cancellation-independent-review.json",
+      "bytes": 7540,
+      "sha256": "cba8fce5391e5e3d5a9a2404f83f4a98ae1be0a705a97f165c3d82bcd69cd0f5"
+    },
+    {
       "path": "web-seven-jobs-artifact-check.json",
       "bytes": 1660,
       "sha256": "b4f8e5af1da62994bb91a167ff0d0f45a279002a844e6360e20eb03048137f89"
+    },
+    {
+      "path": "web-validation/verification.json",
+      "bytes": 989,
+      "sha256": "d8f19adc28c29559e21297332dc176acbc625a239c79286d1580cbc8b4cdf219"
     }
   ]
 }

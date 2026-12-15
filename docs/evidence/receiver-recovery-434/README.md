@@ -46,7 +46,7 @@ limitation explicit. `recovering` does not provide a general wire-level
 `executed:false` guarantee across mixed Host versions, operations, or an earlier
 lost-ACK attempt. Existing possible-hold bookkeeping remains intact.
 
-## Reviewed correction and next verification
+## Reviewed correction and focused native verification
 
 Correction `a54b0f884ab614de4e2e4c4a08bfe2d4e1fdc12d` changes one test file only.
 The count proxy is replaced by the exact two complete control requests above,
@@ -68,7 +68,31 @@ reviewed correction and all eight source hashes are verified. Artifact `16823956
 has SHA-256 `a36e6edb2022c6e7e0227eb3702ce2f23553b2da941ef724da847065468f7a66`.
 The [originals and receipt](corrected-native-49420668675/) preserve the complete
 per-case output and Chrome 158.0.8127.88 / Node 24.24.0 binding.
+The [independent QA native review](peer-recovery-correction-native-independent-review.json)
+also verifies the original ZIP, live producer identity, all source hashes and
+the actual nine case results.
 
-This isolated check retains `qualification:false`; its workflow is not part of the
-candidate correction. Full current-source qualification remains required.
+## Full unchanged Cloud test command
+
+[Run 49421523766](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49421523766)
+then ran the normal Cloud `npm test` command, including its unchanged concurrency
+of three and normal CI environment, on isolated source
+`5f006bbf345b52503273a9b317a197ee4500e2ce`, tree
+`13fa0e9f0dda118108e9b4a7d98ec9f0a022b747`. All **150 of 150 tests passed**,
+with zero failures, skips or cancellations, in 90,148.428271 ms. The reviewed
+correction is byte-identical, all 38 recorded source hashes match Git, and all
+31 tracked Cloud test files are present in the source inventory. Product bytes,
+per-test browser sandbox policies and deadlines remain unchanged.
+
+Original artifact `16823782691` has SHA-256
+`e2ca266cc58d8439dc5f4c0ea56385f0c2c4c02fc3fb635d7303b9939401acd2`.
+[The full original log, exit status, ZIP and source receipt](full-cloud-49421523766/)
+are retained alongside the [independent QA review](cloud-correction-full-independent-review.json)
+and [live API metadata](cloud-correction-full-live-api.json).
+
+Both isolated checks retain `qualification:false`; their diagnostic workflow is
+not part of the candidate correction. These are scoped native browser proofs, not
+new release qualification. The 30/60-minute endurance runs are deferred to final
+source qualification under the user's instruction; their final acceptance gates
+remain unchanged. Full current-source qualification remains required.
 The original failed outcomes above are never replaced by a later pass.

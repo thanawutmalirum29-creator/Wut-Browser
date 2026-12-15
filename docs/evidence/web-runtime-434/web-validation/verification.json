@@ -1,0 +1,21 @@
+{
+  "reviewer": "Agent 2 / web_streaming",
+  "reviewedAtUTC": "2026-12-14T23:42:55.133969+00:00",
+  "workflow": "web",
+  "run": 49418134377,
+  "attempt": 1,
+  "expectedHead": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+  "expectedMerge": "36ee0920b6d81bb4ca52d61db6fde5af58c5597f",
+  "expectedTree": "27dc51f577d2c1bec47b9810baa6bf3ff89d3cbe",
+  "validatorPath": "scripts/merge_evidence.py",
+  "validatorSHA256": "2acbc047f2ee95e6a934d9d25ab7a6cd668bd742c39ca3b83ed63f04dc112a1b",
+  "transport": "Retained actual GitHub API responses and digest-verified original connector ZIPs; validator predicates unchanged.",
+  "metadataSHA256": {
+    "run": "36b573104602449808761a3fe37442c2d9c33d394b1e5237d27cb39687b69ceb",
+    "jobs": "ee132f2424a4c0851d00c284b26d52bbdf0928d3f747b216a6ec891c5ba2cedb",
+    "artifacts": "09283c5ab5f8b319974c65e3abaceb4c53968182d39edea18120eb71bc1bc418"
+  },
+  "localProductTestsExecuted": false,
+  "status": "failed",
+  "error": "ValueError: Run not successful"
+}

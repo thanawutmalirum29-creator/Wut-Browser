@@ -1,18 +1,28 @@
 {
   "schema": 1,
   "candidate": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
-  "generatedAtUTC": "2026-12-14T23:37:09.010995+00:00",
+  "generatedAtUTC": "2026-12-14T23:51:53.453351+00:00",
   "algorithm": "SHA-256",
   "files": [
     {
       "path": "README.md",
-      "bytes": 4617,
-      "sha256": "d46d3416892207d5478045931a6265a31dacbbc76fb0b524ccfa7052b46c9655"
+      "bytes": 6128,
+      "sha256": "454e6c686b639fd6ab2af4541da7fe90bc36b0875e643d6665a971a310da9f20"
     },
     {
       "path": "authenticated-recovery-dispatch-boundary-review.json",
       "bytes": 3622,
       "sha256": "be063f7ab73825f242d709d0e4b2a9d6b16b2364c3adfd1232e9bb26438f6e10"
+    },
+    {
+      "path": "cloud-correction-full-independent-review.json",
+      "bytes": 2875,
+      "sha256": "4727905a8ec5ee03c92e28d4e7ffb6bdad8077be6bb38372e070c00f490e1358"
+    },
+    {
+      "path": "cloud-correction-full-live-api.json",
+      "bytes": 22042,
+      "sha256": "1c3e6febfe791977f210d6f4048fd7759e68b998846c73566d632d6dde2b01c7"
     },
     {
       "path": "corrected-native-49420668675/artifacts.json",
@@ -58,6 +68,46 @@
       "path": "corrected-native-49420668675/run.json",
       "bytes": 16488,
       "sha256": "e16b5c0b9358d813bc268a7c14ffe09a00732dabc666d87b73e2b7c84aa3a3a9"
+    },
+    {
+      "path": "full-cloud-49421523766/artifacts.json",
+      "bytes": 972,
+      "sha256": "f0f4949fe3a029b764159ad5a3c0dfc5cff8eb2e42de9f697d04fd60abaedc0f"
+    },
+    {
+      "path": "full-cloud-49421523766/independent-verification.json",
+      "bytes": 7127,
+      "sha256": "8001b52ff35b1eeededb6620fe204849214a3fbdd77aed01c37382de52fb06c8"
+    },
+    {
+      "path": "full-cloud-49421523766/jobs.json",
+      "bytes": 4096,
+      "sha256": "85e00e025084ced6bd3a61cf97cf4ed915485c5764060cae0bf2b39f5fc223a4"
+    },
+    {
+      "path": "full-cloud-49421523766/original-16823782691.zip",
+      "bytes": 9615,
+      "sha256": "e2ca266cc58d8439dc5f4c0ea56385f0c2c4c02fc3fb635d7303b9939401acd2"
+    },
+    {
+      "path": "full-cloud-49421523766/originals/cloud-test.log",
+      "bytes": 17955,
+      "sha256": "d349c082cae7ee46b24ae261a9ac1f8cf3dc098ac329cc1932670b8eb1d7f624"
+    },
+    {
+      "path": "full-cloud-49421523766/originals/source.json",
+      "bytes": 6181,
+      "sha256": "a302433f258ca285b0b83c7bda0d89ee70baf45546b9e97475bd733e0255d22d"
+    },
+    {
+      "path": "full-cloud-49421523766/originals/test-exit.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "full-cloud-49421523766/run.json",
+      "bytes": 16356,
+      "sha256": "7642c5a7bb31dc5a1e62bbf4b6879a0f10df66b53e2efcb4d6d951c30d97f232"
     },
     {
       "path": "original-cloud-play-job-152111469583.log",
@@ -113,6 +163,11 @@
       "path": "peer-recovery-correction-independent-review.json",
       "bytes": 1230,
       "sha256": "d25bb0a13a95350f4bba91013d5443dcae1df61c5a7cfa589bf8cb22e1742fdc"
+    },
+    {
+      "path": "peer-recovery-correction-native-independent-review.json",
+      "bytes": 1472,
+      "sha256": "93f73a63b9834e8d50f2fe302230024e686890f8bc2b899cbb91084b0855b7ba"
     },
     {
       "path": "receiver-recovery-diagnostic-independent-review.json",

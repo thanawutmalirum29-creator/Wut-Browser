@@ -1,0 +1,1738 @@
+{
+  "total_count": 10,
+  "jobs": [
+    {
+      "id": 152111068085,
+      "run_id": 49418134377,
+      "workflow_name": "Web CI",
+      "head_branch": "feature/smart-streaming-host",
+      "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49418134377",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWQmS-c8AAAAjaoaztQ",
+      "head_sha": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152111068085",
+      "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49418134377/job/152111068085",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-14T23:19:29Z",
+      "started_at": "2026-12-14T23:19:32Z",
+      "completed_at": "2026-12-14T23:19:43Z",
+      "name": "evidence",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-14T23:19:33Z",
+          "completed_at": "2026-12-14T23:19:34Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-14T23:19:34Z",
+          "completed_at": "2026-12-14T23:19:37Z"
+        },
+        {
+          "name": "Validate CI decision logic",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-14T23:19:37Z",
+          "completed_at": "2026-12-14T23:19:38Z"
+        },
+        {
+          "name": "Verify previous test results",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-14T23:19:38Z",
+          "completed_at": "2026-12-14T23:19:41Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-14T23:19:41Z",
+          "completed_at": "2026-12-14T23:19:42Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-14T23:19:42Z",
+          "completed_at": "2026-12-14T23:19:42Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-14T23:19:42Z",
+          "completed_at": "2026-12-14T23:19:42Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152111068085",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000002410,
+      "runner_name": "GitHub Actions 1000002410",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 152111214788,
+      "run_id": 49418134377,
+      "workflow_name": "Web CI",
+      "head_branch": "feature/smart-streaming-host",
+      "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49418134377",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWQmS-c8AAAAjaojwxA",
+      "head_sha": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152111214788",
+      "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49418134377/job/152111214788",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-14T23:19:44Z",
+      "started_at": "2026-12-14T23:19:47Z",
+      "completed_at": "2026-12-14T23:30:40Z",
+      "name": "Cloud Play from Wut Web on webkit",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-14T23:19:48Z",
+          "completed_at": "2026-12-14T23:19:48Z"
+        },
+        {
+          "name": "Compare runner with evidence job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-14T23:19:48Z",
+          "completed_at": "2026-12-14T23:19:48Z"
+        },
+        {
+          "name": "Matching runner image",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-14T23:19:48Z",
+          "completed_at": "2026-12-14T23:19:48Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-14T23:19:48Z",
+          "completed_at": "2026-12-14T23:19:51Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-14T23:19:51Z",
+          "completed_at": "2026-12-14T23:19:57Z"
+        },
+        {
+          "name": "Build the same launcher and install the matching host",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-14T23:19:57Z",
+          "completed_at": "2026-12-14T23:20:01Z"
+        },
+        {
+          "name": "Install the selected browser",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-14T23:20:01Z",
+          "completed_at": "2026-12-14T23:29:55Z"
+        },
+        {
+          "name": "Check local touch keyboard with a stopped origin",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-14T23:29:55Z",
+          "completed_at": "2026-12-14T23:30:09Z"
+        },
+        {
+          "name": "Verify unified Local and Cloud tabs",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-12-14T23:30:09Z",
+          "completed_at": "2026-12-14T23:30:09Z"
+        },
+        {
+          "name": "Verify one-screen layouts, profile isolation and retained browser tabs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-14T23:30:09Z",
+          "completed_at": "2026-12-14T23:30:14Z"
+        },
+        {
+          "name": "Check out the profile-aware Web 0.2.1 source",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-14T23:30:14Z",
+          "completed_at": "2026-12-14T23:30:17Z"
+        },
+        {
+          "name": "Verify manual profile migration and offline reload",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-14T23:30:17Z",
+          "completed_at": "2026-12-14T23:30:23Z"
+        },
+        {
+          "name": "Prepare local relay for WebKit without starting a system service",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-14T23:30:23Z",
+          "completed_at": "2026-12-14T23:30:26Z"
+        },
+        {
+          "name": "Test touch layouts, HTTPS handoff and the real host",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-14T23:30:26Z",
+          "completed_at": "2026-12-14T23:30:35Z"
+        },
+        {
+          "name": "Bind results to the exact launcher, receiver and host",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-14T23:30:35Z",
+          "completed_at": "2026-12-14T23:30:35Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-14T23:30:35Z",
+          "completed_at": "2026-12-14T23:30:37Z"
+        },
+        {
+          "name": "Post Check out the profile-aware Web 0.2.1 source",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 30,
+          "started_at": "2026-12-14T23:30:37Z",
+          "completed_at": "2026-12-14T23:30:37Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 31,
+          "started_at": "2026-12-14T23:30:37Z",
+          "completed_at": "2026-12-14T23:30:37Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 32,
+          "started_at": "2026-12-14T23:30:37Z",
+          "completed_at": "2026-12-14T23:30:37Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 33,
+          "started_at": "2026-12-14T23:30:37Z",
+          "completed_at": "2026-12-14T23:30:37Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152111214788",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000002415,
+      "runner_name": "GitHub Actions 1000002415",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 152111214792,
+      "run_id": 49418134377,
+      "workflow_name": "Web CI",
+      "head_branch": "feature/smart-streaming-host",
+      "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49418134377",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWQmS-c8AAAAjaojwyA",
+      "head_sha": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152111214792",
+      "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49418134377/job/152111214792",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "created_at": "2026-12-14T23:19:44Z",
+      "started_at": "2026-12-14T23:19:46Z",
+      "completed_at": "2026-12-14T23:40:04Z",
+      "name": "static-web",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-14T23:19:47Z",
+          "completed_at": "2026-12-14T23:19:48Z"
+        },
+        {
+          "name": "Compare runner with evidence job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-14T23:19:48Z",
+          "completed_at": "2026-12-14T23:19:48Z"
+        },
+        {
+          "name": "Matching runner image",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-14T23:19:48Z",
+          "completed_at": "2026-12-14T23:19:48Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-14T23:19:48Z",
+          "completed_at": "2026-12-14T23:19:51Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-14T23:19:51Z",
+          "completed_at": "2026-12-14T23:19:57Z"
+        },
+        {
+          "name": "Install locked web dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-14T23:19:57Z",
+          "completed_at": "2026-12-14T23:19:58Z"
+        },
+        {
+          "name": "Build the static app and integrity-checked offline shell",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-14T23:19:58Z",
+          "completed_at": "2026-12-14T23:19:59Z"
+        },
+        {
+          "name": "Install real desktop test engines",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-14T23:19:59Z",
+          "completed_at": "2026-12-14T23:37:34Z"
+        },
+        {
+          "name": "Check storage, manual update lifecycle and real product UI",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "number": 9,
+          "started_at": "2026-12-14T23:37:34Z",
+          "completed_at": "2026-12-14T23:39:59Z"
+        },
+        {
+          "name": "Package the separate unsigned Firefox prototype",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 10,
+          "started_at": "2026-12-14T23:39:59Z",
+          "completed_at": "2026-12-14T23:39:59Z"
+        },
+        {
+          "name": "Preserve exact source and build provenance",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-14T23:39:59Z",
+          "completed_at": "2026-12-14T23:39:59Z"
+        },
+        {
+          "name": "Upload static build and browser evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-14T23:39:59Z",
+          "completed_at": "2026-12-14T23:40:01Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 23,
+          "started_at": "2026-12-14T23:40:01Z",
+          "completed_at": "2026-12-14T23:40:01Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 24,
+          "started_at": "2026-12-14T23:40:01Z",
+          "completed_at": "2026-12-14T23:40:02Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25,
+          "started_at": "2026-12-14T23:40:02Z",
+          "completed_at": "2026-12-14T23:40:02Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152111214792",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000002413,
+      "runner_name": "GitHub Actions 1000002413",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 152111214866,
+      "run_id": 49418134377,
+      "workflow_name": "Web CI",
+      "head_branch": "feature/smart-streaming-host",
+      "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49418134377",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWQmS-c8AAAAjaojxEg",
+      "head_sha": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152111214866",
+      "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49418134377/job/152111214866",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-14T23:19:44Z",
+      "started_at": "2026-12-14T23:19:46Z",
+      "completed_at": "2026-12-14T23:22:20Z",
+      "name": "Owned runtime on chromium",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-14T23:19:47Z",
+          "completed_at": "2026-12-14T23:19:47Z"
+        },
+        {
+          "name": "Compare runner with evidence job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-14T23:19:47Z",
+          "completed_at": "2026-12-14T23:19:48Z"
+        },
+        {
+          "name": "Matching runner image",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-14T23:19:48Z",
+          "completed_at": "2026-12-14T23:19:48Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-14T23:19:48Z",
+          "completed_at": "2026-12-14T23:19:50Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-14T23:19:50Z",
+          "completed_at": "2026-12-14T23:19:56Z"
+        },
+        {
+          "name": "Install locked web dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-14T23:19:56Z",
+          "completed_at": "2026-12-14T23:19:57Z"
+        },
+        {
+          "name": "Verify the owned module and build the static application",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-14T23:19:57Z",
+          "completed_at": "2026-12-14T23:19:58Z"
+        },
+        {
+          "name": "Install the selected real desktop engine",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-14T23:19:58Z",
+          "completed_at": "2026-12-14T23:20:16Z"
+        },
+        {
+          "name": "Verify Stable and Preview switching with retained data",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-14T23:20:16Z",
+          "completed_at": "2026-12-14T23:20:30Z"
+        },
+        {
+          "name": "Verify actual Worker, WASM, rendering and saved-game behavior",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-14T23:20:30Z",
+          "completed_at": "2026-12-14T23:20:39Z"
+        },
+        {
+          "name": "Verify the retained launcher, runtime and file-manager integration",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-14T23:20:39Z",
+          "completed_at": "2026-12-14T23:20:41Z"
+        },
+        {
+          "name": "Verify owned session markers, worker protocol and exact cleanup",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-14T23:20:41Z",
+          "completed_at": "2026-12-14T23:20:47Z"
+        },
+        {
+          "name": "Verify real adaptive timing and retained product state",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-14T23:20:47Z",
+          "completed_at": "2026-12-14T23:21:13Z"
+        },
+        {
+          "name": "Verify the root shell and scoped Session lab worker coexist",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-14T23:21:13Z",
+          "completed_at": "2026-12-14T23:21:15Z"
+        },
+        {
+          "name": "Check out the immutable reviewed PWA baseline",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-14T23:21:15Z",
+          "completed_at": "2026-12-14T23:21:16Z"
+        },
+        {
+          "name": "Check out the immutable reviewed local-file baseline",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-14T23:21:16Z",
+          "completed_at": "2026-12-14T23:21:17Z"
+        },
+        {
+          "name": "Build actual prior versions and pin the migration plan",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-14T23:21:17Z",
+          "completed_at": "2026-12-14T23:21:20Z"
+        },
+        {
+          "name": "Verify two manual updates, retained data and cold offline recovery",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-14T23:21:20Z",
+          "completed_at": "2026-12-14T23:21:34Z"
+        },
+        {
+          "name": "Verify the integrated owned Local Runtime Lab",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-14T23:21:34Z",
+          "completed_at": "2026-12-14T23:22:08Z"
+        },
+        {
+          "name": "Verify and unpack the actual published Web 0.2.0 baseline",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20,
+          "started_at": "2026-12-14T23:22:08Z",
+          "completed_at": "2026-12-14T23:22:09Z"
+        },
+        {
+          "name": "Verify the released Web 0.2.0 update preserves actual data and offline use",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-14T23:22:09Z",
+          "completed_at": "2026-12-14T23:22:15Z"
+        },
+        {
+          "name": "Preserve source and build provenance",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-12-14T23:22:15Z",
+          "completed_at": "2026-12-14T23:22:15Z"
+        },
+        {
+          "name": "Upload the selected runtime evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23,
+          "started_at": "2026-12-14T23:22:15Z",
+          "completed_at": "2026-12-14T23:22:17Z"
+        },
+        {
+          "name": "Post Check out the immutable reviewed local-file baseline",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 43,
+          "started_at": "2026-12-14T23:22:17Z",
+          "completed_at": "2026-12-14T23:22:17Z"
+        },
+        {
+          "name": "Post Check out the immutable reviewed PWA baseline",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 44,
+          "started_at": "2026-12-14T23:22:17Z",
+          "completed_at": "2026-12-14T23:22:17Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 45,
+          "started_at": "2026-12-14T23:22:17Z",
+          "completed_at": "2026-12-14T23:22:17Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 46,
+          "started_at": "2026-12-14T23:22:17Z",
+          "completed_at": "2026-12-14T23:22:17Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 47,
+          "started_at": "2026-12-14T23:22:17Z",
+          "completed_at": "2026-12-14T23:22:17Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152111214866",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000002416,
+      "runner_name": "GitHub Actions 1000002416",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 152111214951,
+      "run_id": 49418134377,
+      "workflow_name": "Web CI",
+      "head_branch": "feature/smart-streaming-host",
+      "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49418134377",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWQmS-c8AAAAjaojxZw",
+      "head_sha": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152111214951",
+      "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49418134377/job/152111214951",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-14T23:19:44Z",
+      "started_at": "2026-12-14T23:19:47Z",
+      "completed_at": "2026-12-14T23:21:36Z",
+      "name": "Cloud Play from Wut Web on chromium",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-14T23:19:48Z",
+          "completed_at": "2026-12-14T23:19:51Z"
+        },
+        {
+          "name": "Compare runner with evidence job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-14T23:19:51Z",
+          "completed_at": "2026-12-14T23:19:51Z"
+        },
+        {
+          "name": "Matching runner image",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-14T23:19:51Z",
+          "completed_at": "2026-12-14T23:19:51Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-14T23:19:51Z",
+          "completed_at": "2026-12-14T23:19:56Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-14T23:19:56Z",
+          "completed_at": "2026-12-14T23:20:03Z"
+        },
+        {
+          "name": "Build the same launcher and install the matching host",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-14T23:20:03Z",
+          "completed_at": "2026-12-14T23:20:06Z"
+        },
+        {
+          "name": "Install the selected browser",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-14T23:20:06Z",
+          "completed_at": "2026-12-14T23:20:44Z"
+        },
+        {
+          "name": "Check local touch keyboard with a stopped origin",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-14T23:20:44Z",
+          "completed_at": "2026-12-14T23:20:58Z"
+        },
+        {
+          "name": "Verify unified Local and Cloud tabs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-14T23:20:58Z",
+          "completed_at": "2026-12-14T23:21:02Z"
+        },
+        {
+          "name": "Verify one-screen layouts, profile isolation and retained browser tabs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-14T23:21:02Z",
+          "completed_at": "2026-12-14T23:21:06Z"
+        },
+        {
+          "name": "Check out the profile-aware Web 0.2.1 source",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-14T23:21:06Z",
+          "completed_at": "2026-12-14T23:21:08Z"
+        },
+        {
+          "name": "Verify manual profile migration and offline reload",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-14T23:21:08Z",
+          "completed_at": "2026-12-14T23:21:12Z"
+        },
+        {
+          "name": "Prepare local relay for WebKit without starting a system service",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 13,
+          "started_at": "2026-12-14T23:21:12Z",
+          "completed_at": "2026-12-14T23:21:12Z"
+        },
+        {
+          "name": "Test touch layouts, HTTPS handoff and the real host",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-14T23:21:12Z",
+          "completed_at": "2026-12-14T23:21:30Z"
+        },
+        {
+          "name": "Bind results to the exact launcher, receiver and host",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-14T23:21:30Z",
+          "completed_at": "2026-12-14T23:21:30Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-14T23:21:30Z",
+          "completed_at": "2026-12-14T23:21:32Z"
+        },
+        {
+          "name": "Post Check out the profile-aware Web 0.2.1 source",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 30,
+          "started_at": "2026-12-14T23:21:32Z",
+          "completed_at": "2026-12-14T23:21:32Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 31,
+          "started_at": "2026-12-14T23:21:32Z",
+          "completed_at": "2026-12-14T23:21:33Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 32,
+          "started_at": "2026-12-14T23:21:33Z",
+          "completed_at": "2026-12-14T23:21:33Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 33,
+          "started_at": "2026-12-14T23:21:33Z",
+          "completed_at": "2026-12-14T23:21:33Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152111214951",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000002414,
+      "runner_name": "GitHub Actions 1000002414",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 152111214955,
+      "run_id": 49418134377,
+      "workflow_name": "Web CI",
+      "head_branch": "feature/smart-streaming-host",
+      "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49418134377",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWQmS-c8AAAAjaojxaw",
+      "head_sha": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152111214955",
+      "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49418134377/job/152111214955",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-14T23:19:44Z",
+      "started_at": "2026-12-14T23:19:47Z",
+      "completed_at": "2026-12-14T23:22:49Z",
+      "name": "Owned runtime on webkit",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-14T23:19:48Z",
+          "completed_at": "2026-12-14T23:19:51Z"
+        },
+        {
+          "name": "Compare runner with evidence job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-14T23:19:51Z",
+          "completed_at": "2026-12-14T23:19:51Z"
+        },
+        {
+          "name": "Matching runner image",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-14T23:19:51Z",
+          "completed_at": "2026-12-14T23:19:51Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-14T23:19:51Z",
+          "completed_at": "2026-12-14T23:19:57Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-14T23:19:57Z",
+          "completed_at": "2026-12-14T23:20:03Z"
+        },
+        {
+          "name": "Install locked web dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-14T23:20:03Z",
+          "completed_at": "2026-12-14T23:20:04Z"
+        },
+        {
+          "name": "Verify the owned module and build the static application",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-14T23:20:04Z",
+          "completed_at": "2026-12-14T23:20:05Z"
+        },
+        {
+          "name": "Install the selected real desktop engine",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-14T23:20:05Z",
+          "completed_at": "2026-12-14T23:20:51Z"
+        },
+        {
+          "name": "Verify Stable and Preview switching with retained data",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-14T23:20:51Z",
+          "completed_at": "2026-12-14T23:21:04Z"
+        },
+        {
+          "name": "Verify actual Worker, WASM, rendering and saved-game behavior",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-14T23:21:04Z",
+          "completed_at": "2026-12-14T23:21:15Z"
+        },
+        {
+          "name": "Verify the retained launcher, runtime and file-manager integration",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-14T23:21:15Z",
+          "completed_at": "2026-12-14T23:21:19Z"
+        },
+        {
+          "name": "Verify owned session markers, worker protocol and exact cleanup",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-14T23:21:19Z",
+          "completed_at": "2026-12-14T23:21:25Z"
+        },
+        {
+          "name": "Verify real adaptive timing and retained product state",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-14T23:21:25Z",
+          "completed_at": "2026-12-14T23:21:52Z"
+        },
+        {
+          "name": "Verify the root shell and scoped Session lab worker coexist",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-14T23:21:52Z",
+          "completed_at": "2026-12-14T23:21:55Z"
+        },
+        {
+          "name": "Check out the immutable reviewed PWA baseline",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-14T23:21:55Z",
+          "completed_at": "2026-12-14T23:21:56Z"
+        },
+        {
+          "name": "Check out the immutable reviewed local-file baseline",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-14T23:21:56Z",
+          "completed_at": "2026-12-14T23:21:57Z"
+        },
+        {
+          "name": "Build actual prior versions and pin the migration plan",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-14T23:21:57Z",
+          "completed_at": "2026-12-14T23:21:59Z"
+        },
+        {
+          "name": "Verify two manual updates, retained data and cold offline recovery",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-14T23:21:59Z",
+          "completed_at": "2026-12-14T23:22:16Z"
+        },
+        {
+          "name": "Verify the integrated owned Local Runtime Lab",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-14T23:22:16Z",
+          "completed_at": "2026-12-14T23:22:34Z"
+        },
+        {
+          "name": "Verify and unpack the actual published Web 0.2.0 baseline",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20,
+          "started_at": "2026-12-14T23:22:34Z",
+          "completed_at": "2026-12-14T23:22:35Z"
+        },
+        {
+          "name": "Verify the released Web 0.2.0 update preserves actual data and offline use",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-14T23:22:35Z",
+          "completed_at": "2026-12-14T23:22:42Z"
+        },
+        {
+          "name": "Preserve source and build provenance",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-12-14T23:22:42Z",
+          "completed_at": "2026-12-14T23:22:42Z"
+        },
+        {
+          "name": "Upload the selected runtime evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23,
+          "started_at": "2026-12-14T23:22:42Z",
+          "completed_at": "2026-12-14T23:22:45Z"
+        },
+        {
+          "name": "Post Check out the immutable reviewed local-file baseline",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 43,
+          "started_at": "2026-12-14T23:22:45Z",
+          "completed_at": "2026-12-14T23:22:45Z"
+        },
+        {
+          "name": "Post Check out the immutable reviewed PWA baseline",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 44,
+          "started_at": "2026-12-14T23:22:45Z",
+          "completed_at": "2026-12-14T23:22:45Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 45,
+          "started_at": "2026-12-14T23:22:45Z",
+          "completed_at": "2026-12-14T23:22:45Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 46,
+          "started_at": "2026-12-14T23:22:45Z",
+          "completed_at": "2026-12-14T23:22:46Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 47,
+          "started_at": "2026-12-14T23:22:46Z",
+          "completed_at": "2026-12-14T23:22:46Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152111214955",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000002418,
+      "runner_name": "GitHub Actions 1000002418",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 152111214966,
+      "run_id": 49418134377,
+      "workflow_name": "Web CI",
+      "head_branch": "feature/smart-streaming-host",
+      "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49418134377",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWQmS-c8AAAAjaojxdg",
+      "head_sha": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152111214966",
+      "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49418134377/job/152111214966",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-14T23:19:44Z",
+      "started_at": "2026-12-14T23:19:46Z",
+      "completed_at": "2026-12-14T23:20:59Z",
+      "name": "Cloud Play from Wut Web on firefox",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-14T23:19:47Z",
+          "completed_at": "2026-12-14T23:19:48Z"
+        },
+        {
+          "name": "Compare runner with evidence job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-14T23:19:48Z",
+          "completed_at": "2026-12-14T23:19:48Z"
+        },
+        {
+          "name": "Matching runner image",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-14T23:19:48Z",
+          "completed_at": "2026-12-14T23:19:48Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-14T23:19:48Z",
+          "completed_at": "2026-12-14T23:19:51Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-14T23:19:51Z",
+          "completed_at": "2026-12-14T23:19:56Z"
+        },
+        {
+          "name": "Build the same launcher and install the matching host",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-14T23:19:56Z",
+          "completed_at": "2026-12-14T23:20:00Z"
+        },
+        {
+          "name": "Install the selected browser",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-14T23:20:00Z",
+          "completed_at": "2026-12-14T23:20:22Z"
+        },
+        {
+          "name": "Check local touch keyboard with a stopped origin",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 8,
+          "started_at": "2026-12-14T23:20:22Z",
+          "completed_at": "2026-12-14T23:20:22Z"
+        },
+        {
+          "name": "Verify unified Local and Cloud tabs",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-12-14T23:20:22Z",
+          "completed_at": "2026-12-14T23:20:22Z"
+        },
+        {
+          "name": "Verify one-screen layouts, profile isolation and retained browser tabs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-14T23:20:22Z",
+          "completed_at": "2026-12-14T23:20:29Z"
+        },
+        {
+          "name": "Check out the profile-aware Web 0.2.1 source",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-14T23:20:29Z",
+          "completed_at": "2026-12-14T23:20:30Z"
+        },
+        {
+          "name": "Verify manual profile migration and offline reload",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-14T23:20:30Z",
+          "completed_at": "2026-12-14T23:20:36Z"
+        },
+        {
+          "name": "Prepare local relay for WebKit without starting a system service",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 13,
+          "started_at": "2026-12-14T23:20:36Z",
+          "completed_at": "2026-12-14T23:20:36Z"
+        },
+        {
+          "name": "Test touch layouts, HTTPS handoff and the real host",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-14T23:20:36Z",
+          "completed_at": "2026-12-14T23:20:55Z"
+        },
+        {
+          "name": "Bind results to the exact launcher, receiver and host",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-14T23:20:55Z",
+          "completed_at": "2026-12-14T23:20:55Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-14T23:20:55Z",
+          "completed_at": "2026-12-14T23:20:57Z"
+        },
+        {
+          "name": "Post Check out the profile-aware Web 0.2.1 source",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 30,
+          "started_at": "2026-12-14T23:20:57Z",
+          "completed_at": "2026-12-14T23:20:57Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 31,
+          "started_at": "2026-12-14T23:20:57Z",
+          "completed_at": "2026-12-14T23:20:57Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 32,
+          "started_at": "2026-12-14T23:20:57Z",
+          "completed_at": "2026-12-14T23:20:57Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 33,
+          "started_at": "2026-12-14T23:20:57Z",
+          "completed_at": "2026-12-14T23:20:57Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152111214966",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000002419,
+      "runner_name": "GitHub Actions 1000002419",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 152111215021,
+      "run_id": 49418134377,
+      "workflow_name": "Web CI",
+      "head_branch": "feature/smart-streaming-host",
+      "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49418134377",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWQmS-c8AAAAjaojxrQ",
+      "head_sha": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152111215021",
+      "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49418134377/job/152111215021",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-14T23:19:44Z",
+      "started_at": "2026-12-14T23:19:47Z",
+      "completed_at": "2026-12-14T23:22:57Z",
+      "name": "Owned runtime on firefox",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-14T23:19:48Z",
+          "completed_at": "2026-12-14T23:19:50Z"
+        },
+        {
+          "name": "Compare runner with evidence job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-14T23:19:50Z",
+          "completed_at": "2026-12-14T23:19:50Z"
+        },
+        {
+          "name": "Matching runner image",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-14T23:19:50Z",
+          "completed_at": "2026-12-14T23:19:50Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-14T23:19:50Z",
+          "completed_at": "2026-12-14T23:19:56Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-14T23:19:56Z",
+          "completed_at": "2026-12-14T23:20:02Z"
+        },
+        {
+          "name": "Install locked web dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-14T23:20:02Z",
+          "completed_at": "2026-12-14T23:20:02Z"
+        },
+        {
+          "name": "Verify the owned module and build the static application",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-14T23:20:02Z",
+          "completed_at": "2026-12-14T23:20:03Z"
+        },
+        {
+          "name": "Install the selected real desktop engine",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-14T23:20:03Z",
+          "completed_at": "2026-12-14T23:20:36Z"
+        },
+        {
+          "name": "Verify Stable and Preview switching with retained data",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-14T23:20:36Z",
+          "completed_at": "2026-12-14T23:20:45Z"
+        },
+        {
+          "name": "Verify actual Worker, WASM, rendering and saved-game behavior",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-14T23:20:45Z",
+          "completed_at": "2026-12-14T23:20:56Z"
+        },
+        {
+          "name": "Verify the retained launcher, runtime and file-manager integration",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-14T23:20:56Z",
+          "completed_at": "2026-12-14T23:21:00Z"
+        },
+        {
+          "name": "Verify owned session markers, worker protocol and exact cleanup",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-14T23:21:00Z",
+          "completed_at": "2026-12-14T23:21:20Z"
+        },
+        {
+          "name": "Verify real adaptive timing and retained product state",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-14T23:21:20Z",
+          "completed_at": "2026-12-14T23:21:49Z"
+        },
+        {
+          "name": "Verify the root shell and scoped Session lab worker coexist",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-14T23:21:49Z",
+          "completed_at": "2026-12-14T23:21:54Z"
+        },
+        {
+          "name": "Check out the immutable reviewed PWA baseline",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-14T23:21:54Z",
+          "completed_at": "2026-12-14T23:21:54Z"
+        },
+        {
+          "name": "Check out the immutable reviewed local-file baseline",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-14T23:21:54Z",
+          "completed_at": "2026-12-14T23:21:55Z"
+        },
+        {
+          "name": "Build actual prior versions and pin the migration plan",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-14T23:21:55Z",
+          "completed_at": "2026-12-14T23:21:58Z"
+        },
+        {
+          "name": "Verify two manual updates, retained data and cold offline recovery",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-14T23:21:58Z",
+          "completed_at": "2026-12-14T23:22:17Z"
+        },
+        {
+          "name": "Verify the integrated owned Local Runtime Lab",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-14T23:22:17Z",
+          "completed_at": "2026-12-14T23:22:40Z"
+        },
+        {
+          "name": "Verify and unpack the actual published Web 0.2.0 baseline",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20,
+          "started_at": "2026-12-14T23:22:40Z",
+          "completed_at": "2026-12-14T23:22:40Z"
+        },
+        {
+          "name": "Verify the released Web 0.2.0 update preserves actual data and offline use",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-14T23:22:40Z",
+          "completed_at": "2026-12-14T23:22:49Z"
+        },
+        {
+          "name": "Preserve source and build provenance",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-12-14T23:22:49Z",
+          "completed_at": "2026-12-14T23:22:49Z"
+        },
+        {
+          "name": "Upload the selected runtime evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23,
+          "started_at": "2026-12-14T23:22:49Z",
+          "completed_at": "2026-12-14T23:22:52Z"
+        },
+        {
+          "name": "Post Check out the immutable reviewed local-file baseline",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 43,
+          "started_at": "2026-12-14T23:22:52Z",
+          "completed_at": "2026-12-14T23:22:53Z"
+        },
+        {
+          "name": "Post Check out the immutable reviewed PWA baseline",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 44,
+          "started_at": "2026-12-14T23:22:53Z",
+          "completed_at": "2026-12-14T23:22:53Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 45,
+          "started_at": "2026-12-14T23:22:53Z",
+          "completed_at": "2026-12-14T23:22:53Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 46,
+          "started_at": "2026-12-14T23:22:53Z",
+          "completed_at": "2026-12-14T23:22:53Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 47,
+          "started_at": "2026-12-14T23:22:53Z",
+          "completed_at": "2026-12-14T23:22:53Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152111215021",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000002417,
+      "runner_name": "GitHub Actions 1000002417",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 152111216873,
+      "run_id": 49418134377,
+      "workflow_name": "Web CI",
+      "head_branch": "feature/smart-streaming-host",
+      "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49418134377",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWQmS-c8AAAAjaoj46Q",
+      "head_sha": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152111216873",
+      "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49418134377/job/152111216873",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-14T23:19:44Z",
+      "started_at": "2026-12-14T23:19:46Z",
+      "completed_at": "2026-12-14T23:28:02Z",
+      "name": "PWA and local files on Linux WebKit",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-14T23:19:47Z",
+          "completed_at": "2026-12-14T23:19:48Z"
+        },
+        {
+          "name": "Compare runner with evidence job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-14T23:19:48Z",
+          "completed_at": "2026-12-14T23:19:48Z"
+        },
+        {
+          "name": "Matching runner image",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-14T23:19:48Z",
+          "completed_at": "2026-12-14T23:19:48Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-14T23:19:48Z",
+          "completed_at": "2026-12-14T23:19:50Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-14T23:19:50Z",
+          "completed_at": "2026-12-14T23:19:56Z"
+        },
+        {
+          "name": "Install locked web dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-14T23:19:56Z",
+          "completed_at": "2026-12-14T23:19:57Z"
+        },
+        {
+          "name": "Build the identical static app",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-14T23:19:57Z",
+          "completed_at": "2026-12-14T23:19:59Z"
+        },
+        {
+          "name": "Install actual Linux WebKit engine",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-14T23:19:59Z",
+          "completed_at": "2026-12-14T23:27:24Z"
+        },
+        {
+          "name": "Verify PWA compatibility in Linux WebKit, not physical Safari",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-14T23:27:24Z",
+          "completed_at": "2026-12-14T23:27:34Z"
+        },
+        {
+          "name": "Verify local file transactions in Linux WebKit",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-14T23:27:34Z",
+          "completed_at": "2026-12-14T23:27:40Z"
+        },
+        {
+          "name": "Verify real local file UI and retained data in Linux WebKit",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-14T23:27:40Z",
+          "completed_at": "2026-12-14T23:27:58Z"
+        },
+        {
+          "name": "Preserve source and build provenance",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-14T23:27:58Z",
+          "completed_at": "2026-12-14T23:27:58Z"
+        },
+        {
+          "name": "Upload Linux WebKit evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-14T23:27:58Z",
+          "completed_at": "2026-12-14T23:28:00Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25,
+          "started_at": "2026-12-14T23:28:00Z",
+          "completed_at": "2026-12-14T23:28:00Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 26,
+          "started_at": "2026-12-14T23:28:00Z",
+          "completed_at": "2026-12-14T23:28:00Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 27,
+          "started_at": "2026-12-14T23:28:00Z",
+          "completed_at": "2026-12-14T23:28:00Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152111216873",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000002420,
+      "runner_name": "GitHub Actions 1000002420",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 152111217704,
+      "run_id": 49418134377,
+      "workflow_name": "Web CI",
+      "head_branch": "feature/smart-streaming-host",
+      "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49418134377",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOWQmS-c8AAAAjaoj8KA",
+      "head_sha": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152111217704",
+      "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49418134377/job/152111217704",
+      "status": "completed",
+      "conclusion": "skipped",
+      "created_at": "2026-12-14T23:19:44Z",
+      "started_at": "2026-12-14T23:19:44Z",
+      "completed_at": "2026-12-14T23:19:44Z",
+      "name": "retire",
+      "steps": [],
+      "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152111217704",
+      "labels": [],
+      "runner_id": null,
+      "runner_name": null,
+      "runner_group_id": null,
+      "runner_group_name": null
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "reviewer": "Agent 2 / independent read-only source and original visual review",
+  "reviewedAtUTC": "2026-12-14T23:51:30.327856+00:00",
+  "candidate": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+  "testedSource": "36ee0920b6d81bb4ca52d61db6fde5af58c5597f",
+  "sourceHashes": {
+    "app/src/androidTest/java/dev/wut/browser/ProfileLocalizationDeviceTest.kt": "b40ec508066618957b22e3f1d1fc722c65cd4cf8b995cb5da09797d539241879",
+    "app/src/androidTest/java/dev/wut/browser/fixtures/PanelSwipe.kt": "23ffc98230b219dee7f63a294ac87fc054543183958b02ef6d5bc3ffd06302b9",
+    "app/src/main/java/dev/wut/browser/ui/BrowserScreen.kt": "ef825753923e11e9b954ae430462dda4407c98a0272ea75bd94cccb9f1ede5bf",
+    "app/build.gradle.kts": "fd34f06711a2b1a0a56edeb6ee51cd371c5e842d0717b95820332fd986428289"
+  },
+  "modifiedProductOrTestFiles": [],
+  "original": {
+    "run": 49418134247,
+    "artifact": 16824596069,
+    "zipSHA256": "82d58c4f745a41125b6a95ca75c83d6cd88a840994947123aa2bb670e60f60d7",
+    "files": {
+      "evidence.json": "bf95d0ee829fd4144f3741d235c6df3e3a590974b51ad3eb6d0fc44aab284521",
+      "th-failure.png": "6439f0fe0b23819bd44ecfe71778966b887ef9f8e4a8e5836c987b3c82710f0b",
+      "th-failure.xml": "daf3b87a7d9735ec0b382a639fb83215c91600b5dead2550a3dbd9fd6ca30259"
+    },
+    "status": "failed",
+    "sdk": 35,
+    "failedLanguage": "th",
+    "failure": "AssertionError: Exactly one visible scroll container owns the open panel expected:<1> but was:<0>",
+    "observedStaleExceptions": 0,
+    "pngViewed": true
+  },
+  "directObservations": [
+    "The final native screenshot displays the owned fixture and browser toolbar without the Profiles sheet; the failure XML likewise has no Profiles title or Thai Go-to-tab action. This is physical sheet disappearance, not merely an absent final selector.",
+    "The Thai Go-to-tab search issues six DOWN swipes (finger 1476 to 714) followed by four UP swipes (finger 714 to 1476), all x=540 within the recorded [53,333][1027,1857] panel.",
+    "UP3 after and before summaries match, beginning with the Thai one-open-tab label. UP4 before begins with the owned profile name and ends with Delete profile. That is a changed observation before the final injected gesture, with no intervening test tap.",
+    "The final swipe is delivered; settledPanelViewport then fails its unchanged exactly-one-panel assertion. No final after summary exists.",
+    "findProfileAction starts from the exact app-owned profile name and searches upward only until the scroll container. A visible action without an observed owner label may therefore return null even when another action with the same label exists elsewhere.",
+    "reveal checks the target at entry and after each settled viewport, but does not recheck after acquiring the next before viewport. Its stable condition is two consecutive equal XML signatures and bounds separated by a 100 ms sleep, within the unchanged 5 s deadline.",
+    "observeFresh retries only StaleObjectException; a successful null lookup is returned immediately. Zero recorded stale exceptions does not rule out silently stale accessibility data."
+  ],
+  "pinnedPrimarySource": {
+    "composeBom": "2025.10.01",
+    "material3": "1.4.0",
+    "versionEvidence": "Pinned app/build.gradle.kts and cached official compose-bom-2025.10.01.pom dependency mapping",
+    "url": "https://dl.google.com/dl/android/maven2/androidx/compose/material3/material3/1.4.0/material3-1.4.0-sources.jar",
+    "sha256": {
+      "material3-1.4.0-sources.jar": "08a23a069407ba2a59685f88d676fd38ede207301a0805ee904ed63735f5d0b5",
+      "ModalBottomSheet.kt": "d8cb7dba0d34bf6ab7dcda1f4cfe0d7ab065a8e3aee9691b1c3972e6f22fc18d",
+      "SheetDefaults.kt": "a41495fca2bc0c8c33f8d401bc9fafa815f62291b54619ffc331d1b83850f0a6"
+    },
+    "mechanism": "Material3 enables sheet gestures by default. Its nested-scroll connection routes child-unconsumed user delta into sheet displacement and settles on release. Hidden remains an anchor when PartiallyExpanded is skipped; settling hidden invokes onDismissRequest. BrowserScreen sets panel=null in that callback. Consequently a downward finger drag near the top of the child list can dismiss the parent even if both gesture endpoints lie inside the child bounds. The endpoint hold can reduce fling velocity but cannot undo accumulated displacement."
+  },
+  "inferencesAndLimits": [
+    "The observed sequence is compatible with an unnecessary final downward drag crossing from child scrolling into sheet dismissal. Exact list offset and sheet drag state were not captured in the original, so this does not establish which scroll delta was consumed by which component.",
+    "The next before viewport changes after two apparently equal samples, demonstrating that the prior equality was not a guarantee of later stability. The original summaries do not prove whether this was late layout, an earlier stale observation, or changed accessibility publication.",
+    "Owned-name anchoring can miss a partially clipped card; this is a separate mechanism from stale cache and requires inspection of both name and action bounds in original XML and pixels.",
+    "The ongoing diagnostic adds screenshots and writes, so elapsed timing differs. A diagnostic pass alone cannot demonstrate a repaired product or repaired observer."
+  ],
+  "diagnosticDiscriminators": [
+    {
+      "hypothesis": "Late layout or observation publication before next gesture",
+      "evidence": "Compare UP3-after XML and pixels with UP4-before XML and pixels and their monotonic timestamps. If the exact owner plus actionable target are visible in the later pre-swipe frame, the absent immediate target recheck explains a redundant swipe. Changed pixels indicate physical movement; unchanged pixels with changed XML indicate observer publication differences."
+    },
+    {
+      "hypothesis": "Owner clipped while target action remains visible",
+      "evidence": "Compare name and action visible bounds against the scroll container and their card ancestor. ownerCount=0 is consistent with clipping when name is offscreen; an unrelated matching action is insufficient to satisfy ownership."
+    },
+    {
+      "hypothesis": "Stale native selector",
+      "evidence": "A later XML and screenshot containing the owner and action with visible actionable bounds while the simultaneous original native selector returns zero would support inconsistency. The current diagnostic does not perform a zero-input cache-clear control, so unmatched timestamps alone cannot prove stale cache."
+    },
+    {
+      "hypothesis": "Parent sheet overscroll dismissal",
+      "evidence": "Compare the final before/failed-after native PNGs and XML. Loss or downward displacement of the whole sheet/header while the owned page remains is distinct from a still-present list with an absent target. Bounds-only summaries do not measure sheet offset or nested-scroll consumption."
+    }
+  ],
+  "disposition": "Read-only mechanism review. Preserve original failure and all existing assertions, gesture parameters and deadlines. No speculative source repair, gate change or qualification claim."
+}
