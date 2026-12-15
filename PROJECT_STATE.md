@@ -1,8 +1,8 @@
-# Wut Browser 0.3.7 Stable · Main device checks repeating on unchanged build
+# Wut Browser 0.3.7 Stable · Verified migration and profile data
 
-2026-12-15 06:40:41 UTC · [PR #32](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/32) · [Resume record](release-0.3.7.json)
+2026-12-15 06:45:56 UTC · [PR #32](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/32) · [Resume record](release-0.3.7.json)
 
-Run 49478505632 attempt 1 finished with 19 passed jobs, 2 failed and 3 skipped. The two device tests succeeded in complementary jobs on this same build. Canonical 16850602252 returned the owned 54-byte file, then failed to associate Go to tab with the English profile after scrolling the name offscreen. Network-profiles 16850681488 passed the same English and Thai test. Browser-cloud 16851241493 waited at the system Select button. All three upgrade or migration jobs and API 35 passed. Requested Re-run failed jobs at 06:40 UTC. No source, test or threshold change.
+Independent checks of the main Android evidence found 8 tabs restored in the controlled 11 to 13 source migration. The separate 13 to 14 disposable profile upgrade preserved all 8 owned IDs, original tab metadata and five storage markers without uninstall or data clear. API 35 passed 40 cases with 2 capability skips. Profile localization passed English and Thai there and in the 13/13 network-profiles checks. These are emulator checks. The release still requires a signed production 11 to 13 install-over. Two API 37 jobs are repeating after intermittent UI observations recorded in attempt 1.
 
 [Current status, exact references and next action](AI_HANDOFF.md)
 
