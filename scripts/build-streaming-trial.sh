@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 tools="${ANDROID_HOME:?Set ANDROID_HOME}/build-tools/36.0.0"
-version=0.3.9-test.3
+version=0.3.9-test.4
 bash gradlew --console=plain -PwutStreamingTrial=true -PwutVersionName="$version" \
   :core:test :app:testDebugUnitTest :app:assembleDebug
 apk=app/build/outputs/apk/debug/app-debug.apk

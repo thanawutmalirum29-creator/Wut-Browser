@@ -32,6 +32,29 @@ test('small moving Android images stay responsive at mobile RTT without promotin
   assert.equal(sample(145),200)
   assert.equal(n.plan(now,settings).height,240)
 })
+test('serial Android small-image motion uses the occupied slot without undoing resolution backoff', () => {
+  const n = new WutNetwork()
+  let now = 0
+  const image = (elapsed,bytes=1800,extra={}) => {
+    n.sample({now:now+=1000,elapsed,bytes,androidAuto:true,...extra})
+    return n.snapshotPeriod(now,{sessions:1},1)
+  }
+  assert.equal(image(515),1000)
+  for (const ms of [511,514,510,511,445,510,535,488,520,518,525]) assert.equal(image(ms),500)
+  assert.equal(n.level,0)
+  assert.equal(n.snapshotPeriod(now,{sessions:2},0),1000)
+  assert.equal(n.snapshotPeriod(now,{cpuPercent:90},0),1000)
+  assert.equal(n.snapshotPeriod(now,{sessions:1},2),1000)
+  assert.equal(image(517,0),1000)
+  assert.equal(image(522,10000),1000)
+  assert.equal(image(552),1000)
+  assert.equal(image(508),500)
+  assert.equal(image(900),1000)
+  assert.equal(image(504),1000)
+  assert.equal(image(480,1800,{failed:true}),1000)
+  for (let i=0;i<4;i++) assert.equal(image(510,1800,{androidAuto:false}),1000)
+})
+
 test('Fast hashes cannot erase a slow picture or trigger a burst on a slow link', () => {
   const n = new WutNetwork()
   n.sample({ now: 0, elapsed: 1100, bytes: 12000 })

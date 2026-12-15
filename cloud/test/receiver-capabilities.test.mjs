@@ -945,6 +945,20 @@ test('Android Auto keeps moving small images responsive across a 170 ms round tr
     await r.retained()
   })
 
+test('a 510 ms moving Android reply does not leave a second idle slot between serial frames',
+  {timeout:20000},async t => {
+    const r = await receiver(t,{...v2(720),adaptiveFps:10,snapshotLoad:1},
+      {height:360,snapshotRate:1,mode:'auto',stream:{delivery:'adaptive'}},false,false,false,510)
+    const start = r.frames.length
+    await new Promise(resolve=>setTimeout(resolve,6000))
+    const frames = r.frames.slice(start)
+    t.diagnostic(JSON.stringify({delay:510,frames:frames.length,targets:frames.map(f=>f.request.capture.fps)}))
+    assert.ok(frames.length>=7)
+    assert.ok(frames.some(f=>f.request.capture.fps===2))
+    assert.ok(frames.every(f=>f.request.capture.fps<=2 && f.request.capture.height<=240))
+    await r.retained()
+  })
+
 test('a tab shows measured sends, local paints and RTT separately and expires stale readings',
   {timeout:20000},async t => {
     const r = await receiver(t,{...v2(720),sentFps:6.25},{stream:{delivery:'manual'}})
