@@ -104,6 +104,11 @@ jobs:
           change(publisher, """val hardware = HardwareVideoEncoderFactory(egl.eglBaseContext, false, false) { codec ->
                       plan.encoders.any { it.name == codec.name }
                   }""", "val hardware = org.webrtc.SoftwareVideoEncoderFactory()")
+          change(publisher, 'require(answer.contains("a=sendonly") && answer.contains("a=candidate:"))',
+                 '''val canSend = answer.contains("a=sendonly")
+                      val routes = answer.lineSequence().count { it.startsWith("a=candidate:") }
+                      android.util.Log.i("WutTabVideo", "Answer target=${plan.fps} outbound=$canSend routes=$routes")
+                      require(canSend && routes > 0)''')
           change(test, "tabs.videoCapabilities = HostVideoCapabilities.discover()",
                  'tabs.videoCapabilities = HostVideoCapabilities(listOf(HostVideoCapabilities.Candidate("VP8") { _, _, _ -> true }))')
           change(test, 'val allowed = (0 until rates.length()).any { rates.getInt(it) == fps }',
