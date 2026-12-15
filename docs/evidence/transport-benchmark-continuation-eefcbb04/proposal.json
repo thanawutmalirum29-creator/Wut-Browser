@@ -1,0 +1,112 @@
+{
+  "schema": "wut-isolated-transport-benchmark-continuation-proposal-v1",
+  "status": "Prepared only; tests and observations pending. No commit/ref/PR/publication by Agent2.",
+  "base": {
+    "commit": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+    "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428"
+  },
+  "reuseFrom": {
+    "branch": "work/transport-warmup-diagnostics-20261215",
+    "commit": "af04d8d757512662d321e62e1002d1e217ea5121",
+    "tree": "4010947a6e75f90e000ea3ea74e2bca8b4c58826"
+  },
+  "additions": [
+    {
+      "path": "web/tests/transport-benchmark.mjs",
+      "gitBlob": "91f1f75dfede7c200af3ad301bb014bb953d0a92",
+      "bytes": 35008,
+      "sha256": "1b3ef36d3696a491151022a25eb72d91ba31d65f5c6b6cf19de77882681ba4b0",
+      "role": "Exact reviewed driver with requested-Document warmup prerequisite and passive baseline serialization."
+    },
+    {
+      "path": "web/tests/support/loopback-pacer.mjs",
+      "gitBlob": "a320ed96566cba5d5c7f8e1cd99ff1533c6ca599",
+      "bytes": 7487,
+      "sha256": "b32a71f0544e129944b66eb0fe071df2bde8c64191bab65a8c798d46bba61cbf",
+      "role": "Existing shared bidirectional TCP-payload pacer; retain accounting/window/drain/abort semantics."
+    },
+    {
+      "path": "web/tests/loopback-pacer.test.mjs",
+      "gitBlob": "59b621fde1de50701ad89c2a12846fcf7b78ca1e",
+      "bytes": 5367,
+      "role": "Existing pacer tests; retain source rather than writing duplicate checks.",
+      "sha256": "d9888c80808d36ed3cba3a1987861a1ceff94156d70776c446f2ad75eb2769d5"
+    },
+    {
+      "path": "web/tests/loopback-pacer-lifecycle.test.mjs",
+      "gitBlob": "3b66c5aa1b9ed128d13f9688fe78bf7c67b65c2b",
+      "bytes": 3674,
+      "role": "Existing lifecycle/accounting tests; retain their original predicates.",
+      "sha256": "ec41d5b876283a688727e81651e5cd62462fec23e680147d13e8191ca92d0065"
+    },
+    {
+      "path": "docs/TRANSPORT_BENCHMARK.md",
+      "gitBlob": "09dfb0193157f3ce6077c89ec30e816e359927ee",
+      "bytes": 8769,
+      "sha256": "b240bab87f2569154a5437602aaebf83865a8a3e52c14e0402e89d31d189ad07",
+      "role": "Existing opt-in usage, measurement meaning and explicit scope/limits."
+    }
+  ],
+  "scope": "Only the five exact existing files above and this evidence-only provenance note are added. No old handoff/history/application files are copied. Current unified.js, package scripts/dependencies, workflows, predicates, deadlines and production pins are unchanged.",
+  "preservedReceiver": {
+    "path": "app/src/main/assets/cloud/unified.js",
+    "gitBlob": "e70e50b9e21e470e5d0ba876b12e41d30c9e8775",
+    "sha256": "5d19885ac7f7990b4c3c204464fe667dd7743658b54b4e584e48c5a7370dca3a"
+  },
+  "executionCoverage": {
+    "existingAutomation": "No existing web/package.json script or relevant frozen-main workflow invokes these two pacer test files or transport-benchmark.mjs. Adding the files alone does not execute them.",
+    "webNpmTest": "Explicit chain of storage, PWA lifecycle, hosting, browser, PWA compatibility, local files and local-files UI; no wildcard Node test discovery.",
+    "webWorkflow": "web.yml invokes npm test plus named runtime/PWA/tabs/keyboard/profiles/migration suites; no pacer/benchmark invocation.",
+    "runtimeWorkflow": "web-experiments.yml explicitly invokes existing WASI/packages/coordinator/library host/browser scripts; no pacer/benchmark invocation.",
+    "mainWorkflow": "ci.yml cloud-play invokes cloud/npm test in the Cloud directory; desktop tests are explicit desktop suites. Neither executes the new Web benchmark files.",
+    "sixExistingShortCases": {
+      "status": "PENDING; not run",
+      "cwd": "web",
+      "command": "node --test tests/loopback-pacer.test.mjs tests/loopback-pacer-lifecycle.test.mjs",
+      "cases": 6,
+      "coverage": "Four existing pacer tests plus two lifecycle/fairness tests. They import the exact reused pacer module and exercise real owned TCP sockets; they do not run the browser driver, warmup guard or rate matrix."
+    },
+    "explicit45CaseRun": {
+      "status": "PENDING; not run or scheduled by this proposal",
+      "cwd": "web",
+      "command": "node tests/transport-benchmark.mjs --rates 4,8,16,32,64,128,256,512,1000 --screens 1,2,4,6,8 --seconds 30 --output /absolute/new/evidence-directory",
+      "cases": 45,
+      "requires": "Pinned dependencies and a supported installed Chromium, sandbox enabled; optional existing WUT_CHROMIUM executable override only. New output directory required; preserve raw setup/measurement failures.",
+      "meaning": "Each case has a30-second measurement window, separate warmup/drain/abort phases. This is an explicit owned-loopback measurement run, not the final30/60-minute release gate. Measured status is not a minimum-performance or release pass."
+    },
+    "additionalGuardControls": "Four original native warmup oracle controls remain in the preserved warmup evidence ZIP. They are not among these five source additions and are not automatically executed. Recover their exact manifest-bound scripts rather than reimplementing them when a later native validation is authorized.",
+    "impactCaution": "Unchanged scripts/impact.py categorizes the four new web/tests paths as web-app, and both documentation paths as documentation. A changed fingerprint or successful existing short CI is not evidence that these opt-in test files executed. Actual later planner/producer decisions remain authoritative."
+  },
+  "provenance": {
+    "sourceCompatibilityBlob": "fb80a0a537247adeac04b18db2c8555eee18fe83",
+    "postPreviewPrioritiesBlob": "427ac911f24d8b6f08df0855b279ec0da075d448",
+    "originalMatrixCommit": "348954961da6e7ebfd9f5771e5e22d8a49908b6f",
+    "originalWarmupEvidence": "https://github.com/thanawutmalirum29-creator/Wut-Browser/tree/af04d8d757512662d321e62e1002d1e217ea5121/docs/evidence/transport-warmup-diagnostics-20261215",
+    "preserve": "Original matrix42 measured/3 setup failures/exit1 and three focused guard observations/four native controls remain their original source evidence. They are not relabeled as current-main observations.",
+    "currentInputDifference": "Twelve of sixteen original bound inputs are identical; unified.js changed; driver, pacer and benchmark documentation are absent from main until these additions. Fresh exact-current observations are required for any new behavior claim."
+  },
+  "reviewedExistingAutomation": [
+    {
+      "path": "web/package.json",
+      "gitBlob": "1560228d296e1ad4789347d31037900f6cddd208"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "gitBlob": "343df80abd5d9a1f43c0595f2adb76c3059d8648"
+    },
+    {
+      "path": ".github/workflows/web.yml",
+      "gitBlob": "05483cd40044aa70d81c11edd318896be5f07ea8"
+    },
+    {
+      "path": ".github/workflows/web-experiments.yml",
+      "gitBlob": "a782ccafaa322a50af9785ef79da91754e4c552c"
+    },
+    {
+      "path": "scripts/impact.py",
+      "sha": "b161439ebd6ea3597ef5ea6df01e0eb16bcf78af",
+      "bytes": 24036
+    }
+  ],
+  "limits": "No executor or browser work was possible/attempted during the offline environment. Git/source/manifest identity checks are inspection only. Root alone may review/publish an isolated continuation branch; frozen main and its active qualification are untouched."
+}
