@@ -458,6 +458,11 @@ def decide(event, data):
     def resolve(group):
         record = data["schedule"][group] = {"action": "Run"}
         try:
+            # A draft's separate device jobs never prove the continuous run.
+            # The ready_for_review event must qualify the review commit, even
+            # when it has exactly the same SHA as a previously tested draft.
+            if group == "android":
+                check(not pr.get("draft") and event.get("action") != "ready_for_review", "Fresh Android matrix required")
             check(runs, "First run on branch")
             check(not (group == "cloud" and pr["title"].startswith(("[qualify-cloud-", "[qualify-preview-"))), "Endurance requested")
             # Do not look past a newer failure, different base or unverified receipt.

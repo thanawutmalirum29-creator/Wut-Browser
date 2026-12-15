@@ -465,6 +465,8 @@ jobs:
       attempt: ${{ steps.inputs.outputs.attempt }}
       digest: ${{ steps.upload.outputs.artifact-digest }}
       lanes: ${{ steps.inputs.outputs.lanes }}
+      api35: ${{ steps.inputs.outputs.api35 }}
+      development: ${{ steps.inputs.outputs.development }}
     steps:
       - name: Compare runner with evidence job
         id: runner
@@ -518,6 +520,7 @@ jobs:
       - name: Prepare immutable device inputs
         id: inputs
         env:
+          ENDURANCE: ${{ needs.evidence.outputs.channel }}
           QUALIFY_SHARDS: >-
             ${{ (github.event_name == 'workflow_dispatch' && inputs.qualify_shards && !inputs.migration_only) ||
                 (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository &&
@@ -528,14 +531,7 @@ jobs:
         run: |
           bash scripts/prepare-device-inputs.sh
           echo "attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
-          python3 - >> "$GITHUB_OUTPUT" <<'PYTHON'
-          import json, os
-          from scripts.android_versions import GROUPS, UPGRADES
-          lanes = ["canonical"]
-          if os.environ["QUALIFY_SHARDS"] == "true":
-              lanes += [*GROUPS, *UPGRADES]
-          print("lanes=" + json.dumps(lanes))
-          PYTHON
+          python3 scripts/android_matrix.py >> "$GITHUB_OUTPUT"
       - name: Upload device inputs
         id: upload
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -552,8 +548,8 @@ jobs:
       WUT_ANDROID_INPUTS: '1'
       WUT_BUILD_ATTEMPT: ${{ needs.build.outputs.attempt }}
       WUT_BUILD_DIGEST: ${{ needs.build.outputs.digest }}
-    # The extra emulators are qualification only. The canonical job still
-    # runs its complete sequence and keeps its original required check name.
+    # Drafts run the isolated checks. Review and release keep the required
+    # device-tests job and its complete sequence on a single emulator.
     name: ${{ matrix.lane == 'canonical' && 'device-tests' || format('device-api37-{0}', matrix.lane) }}
     strategy:
       fail-fast: false
@@ -635,6 +631,12 @@ jobs:
 
   device-tests-api35-regression:
     needs: [evidence, build]
+    name: ${{ matrix.group == 'all' && 'device-tests-api35-regression' || format('device-api35-{0}', matrix.group) }}
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        group: ${{ fromJSON(needs.build.outputs.api35 || '["all"]') }}
     env:
       WUT_ANDROID_INPUTS: '1'
       WUT_BUILD_ATTEMPT: ${{ needs.build.outputs.attempt }}
@@ -683,6 +685,8 @@ jobs:
           python3 scripts/android_inputs.py fetch bundle app/build
       - name: Run focused API35 regression tests
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        env:
+          WUT_API35_GROUP: ${{ matrix.group }}
         with:
           api-level: '35'
           system-image-api-level: '35'
@@ -701,11 +705,12 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: android-api35-regression-evidence-${{ github.run_attempt }}
+          name: ${{ matrix.group == 'all' && 'android-api35-regression-evidence' || format('draft-api35-{0}', matrix.group) }}-${{ github.run_attempt }}
           retention-days: 30
           path: evidence/api35-regression/
 
   verify-complete-evidence:
+    name: ${{ needs.build.outputs.development == 'true' && 'verify-development-evidence' || 'verify-complete-evidence' }}
     needs: [evidence, cloud-play, cloud-host, cloud-smoke, cloud-endurance, build, device-tests, device-tests-api35-regression]
     if: >-
       ${{ !cancelled() && !(github.event_name == 'workflow_dispatch' && inputs.migration_only) &&
@@ -753,7 +758,7 @@ jobs:
         run: python3 scripts/verify-ci.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: ci-verification-${{ github.run_attempt }}
+          name: ${{ needs.build.outputs.development == 'true' && 'draft-verification' || 'ci-verification' }}-${{ github.run_attempt }}
           path: verified.json
           retention-days: 30
           if-no-files-found: error

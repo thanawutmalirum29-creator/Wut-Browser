@@ -15,6 +15,9 @@ from desktop_evidence import validate_cloud_host
 from gaming_evidence import context as gaming_context
 from merge_evidence import REPO, api, Evidence
 from android_versions import GROUPS, UPGRADES
+from android_matrix import draft_android
+import android_regression
+import android_shards
 from android_shards import compare, verify_inputs, verify_bundle, reparse
 from cloud_evidence import workloads
 
@@ -23,7 +26,7 @@ gate = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(gate)
 
 
-def component(evidence, sha, tree, reports, group, *, endurance=False, qualify=False):
+def component(evidence, sha, tree, reports, group, *, endurance=False, qualify=False, development=False):
     folders = {}
 
     def fetch(job, name, marker=None):
@@ -57,6 +60,20 @@ def component(evidence, sha, tree, reports, group, *, endurance=False, qualify=F
     bundle = verify_bundle(directory, archive, sha, tree, evidence.run["id"], build.attempt)
     _, _, units = fetch("build", "build-reports-and-debug-apk")
     gate.validate_units(units, Path.cwd())
+    if development:
+        older, isolated = {}, {}
+        for group_name in android_regression.GROUPS:
+            _, _, older[group_name] = fetch("device-api35-" + group_name, "draft-api35-" + group_name, "regression.json")
+        for lane in (*GROUPS, *UPGRADES):
+            _, _, isolated[lane] = fetch("device-api37-" + lane, "shadow-" + lane, "device-run.json")
+        counts = {"api35": android_regression.verify_groups(older, sha, bundle),
+                  "api37": android_shards.development(sha, isolated, bundle)}
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+            print("### Draft checks only · full Android qualification runs on review", file=out)
+            for api_level, row in counts.items():
+                print(f"- {api_level} · {row['tests']} cases · {row['passed']} passed · {row['skipped']} skipped", file=out)
+        return {"development": counts, "releaseEvidence": False}, {
+            **isolated, **{"api35-" + name: root for name, root in older.items()}}
     _, _, full = fetch("device-tests", "android-device-test-evidence", "android-tests.json")
     _, _, older = fetch("device-tests-api35-regression", "android-api35-regression-evidence", "regression.json")
     for name, folder in (("canonical", full), ("api35-regression", older)):
@@ -76,7 +93,7 @@ def component(evidence, sha, tree, reports, group, *, endurance=False, qualify=F
 def timings(roots, comparison):
     rows = {}
     for lane, directory in roots.items():
-        device = gate.read_json(directory / ("regression.json" if lane == "api35-regression" else "device-run.json"))
+        device = gate.read_json(directory / ("regression.json" if lane.startswith("api35-") else "device-run.json"))
         rows[lane] = (device["finishedEpochMs"] - device["startedEpochMs"]) / 1000
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
         print("### Android device phases\n\nLane | Measured seconds\n---|---:", file=out)
@@ -172,6 +189,7 @@ def verify():
             and run["path"] == ".github/workflows/ci.yml", "Unexpected CI run")
     evidence = Evidence(run)
     event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
+    development = draft_android(run["event"], event, os.environ["ENDURANCE"])
     plan = evidence.for_job("evidence")
     plan.download("source", Path("decision"))
     data = gate.read_json(Path("decision/source.json"))
@@ -181,6 +199,8 @@ def verify():
     evidence.downloaded.clear()
     result = {"source": sha, "tree": tree, "runId": run_id, "attempt": evidence.attempt,
               "reused": data.get("reused", {})}
+    if development:
+        require("android" not in result["reused"], "Draft Android requires fresh isolated results")
     result["proofs"] = {}
     result["channel"] = os.environ["ENDURANCE"]
     for group in ("android", "cloud", "host"):
@@ -195,20 +215,22 @@ def verify():
                                          qualify=group == "android" and qualify)
         else:
             value, roots = component(evidence, sha, tree, directory, group,
-                                     endurance=os.environ["ENDURANCE"], qualify=qualify)
+                                     endurance=os.environ["ENDURANCE"], qualify=qualify, development=development)
         if data.get("suites"):
             artifacts = {k: v for k, v in evidence.downloaded.items() if k not in before}
             result["proofs"][group] = pinned["proof"] if pinned else identity(data["suites"][group], artifacts)
         result.update(value)
         if group == "android":
-            full = roots["canonical"]
-            result["deviceSeconds"] = timings(roots, qualify)
+            if not development:
+                full = roots["canonical"]
+            result["deviceSeconds"] = timings(roots, qualify and not development)
         status = "REUSED" if pinned else "TESTED"
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
             print(f"\n**{group} · {status}** · source " + (pinned["source"] if pinned else head), file=out)
-    result["negativeControls"] = negative_controls(
-        full, result["reused"].get("cloud", {}).get("source", sha),
-        result["reused"].get("android", {}).get("source", sha))
+    if not development:
+        result["negativeControls"] = negative_controls(
+            full, result["reused"].get("cloud", {}).get("source", sha),
+            result["reused"].get("android", {}).get("source", sha))
     result["artifacts"] = evidence.downloaded
     Path("verified.json").write_text(json.dumps(result, indent=2) + "\n")
 

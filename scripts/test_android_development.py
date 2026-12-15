@@ -4,6 +4,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
+from android_matrix import REPO, draft_android, matrices
 from android_progress import progress
 import android_regression as api35
 import android_shards as api37
@@ -12,6 +13,37 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class AndroidDevelopment(unittest.TestCase):
+    def test_draft_only_on_same_repo_main_smoke(self):
+        pr = {"draft": True, "base": {"ref": "main", "repo": {"full_name": REPO}},
+              "head": {"repo": {"full_name": REPO}}}
+        event = {"pull_request": pr}
+        self.assertTrue(draft_android("pull_request", event, "smoke"))
+        for kind in ("push", "workflow_dispatch"):
+            self.assertFalse(draft_android(kind, event, "smoke"))
+        for channel in ("preview", "stable"):
+            self.assertFalse(draft_android("pull_request", event, channel))
+        for update in ({"draft": False}, {"head": {"repo": {"full_name": "fork/test"}}},
+                       {"base": {**pr["base"], "ref": "other"}}):
+            self.assertFalse(draft_android("pull_request", {"pull_request": {**pr, **update}}, "smoke"))
+
+    def test_only_draft_skips_the_two_continuous_jobs(self):
+        isolated = [*api37.GROUPS, *api37.UPGRADES]
+        for qualify in (True, False):
+            self.assertEqual(matrices(True, qualify), dict(development=True, lanes=isolated, api35=list(api35.GROUPS)))
+            self.assertEqual(matrices(False, qualify), dict(development=False, api35=["all"],
+                             lanes=["canonical", *isolated] if qualify else ["canonical"]))
+
+    def test_missing_or_substituted_case_fails_even_with_valid_selection_file(self):
+        expected = api35.select("controls", ROOT)
+        actual = {(r["class"], r["method"]): True for r in expected[:-1]}
+        with patch.object(api35.gate, "read_json", return_value=expected), \
+             patch.object(api35, "reparse", return_value=actual):
+            with self.assertRaisesRegex(ValueError, "Wrong selection"):
+                api35.verify_group(ROOT, "controls")
+            actual[("test", "unrelated")] = True
+            with self.assertRaisesRegex(ValueError, "Wrong selection"):
+                api35.verify_group(ROOT, "controls")
+
     def test_coverage(self):
         for module, inventory in ((api35, api35.gate.regression_cases(ROOT)), (api37, api37.gate.source_cases(ROOT))):
             parts = module.partition(inventory)
