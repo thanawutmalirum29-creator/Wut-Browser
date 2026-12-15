@@ -381,9 +381,14 @@
     failures++
     const gone = error?.status === 410
     const reason = gone ? tr('Session ended. A new tab cannot transfer live game state.', 'เซสชันสิ้นสุดแล้ว แท็บใหม่จะไม่ย้ายสถานะเกมที่กำลังเล่น')
-      : error?.status === 429 ? tr('Host busy or low on memory. Retrying…', 'เครื่องไม่ว่างหรือหน่วยความจำเหลือน้อย กำลังลองใหม่…')
-      : error?.status ? 'HTTP ' + error.status
-      : error?.reason || tr('Waiting for the same host…', 'กำลังรอเครื่องเดิม…')
+      : direct && error?.error === 'recovering' ? tr('Host is restoring this tab. Retrying the same session…', 'Host กำลังกู้คืนแท็บนี้ กำลังลองเซสชันเดิมอีกครั้ง…')
+      : error?.status === 429 ? tr('Connection busy. Retrying the same tab…', 'การเชื่อมต่อไม่ว่าง กำลังลองแท็บเดิมอีกครั้ง…')
+      : [401,403].includes(error?.status) ? tr('Connection refused. Check access on the Host. Keeping this tab…', 'การเชื่อมต่อถูกปฏิเสธ ตรวจสิทธิ์ที่ Host โดยยังเก็บแท็บนี้ไว้…')
+      : error?.reason === 'csp' ? tr('This browser blocked the connection. Check connection settings. Keeping this tab…', 'เบราว์เซอร์บล็อกการเชื่อมต่อ ตรวจการตั้งค่าการเชื่อมต่อ โดยยังเก็บแท็บนี้ไว้…')
+      : error?.reason === 'decode' ? tr('Could not read the Host picture. Retrying the same tab…', 'อ่านภาพจาก Host ไม่ได้ กำลังลองแท็บเดิมอีกครั้ง…')
+      : error?.status || ['peer','network','timeout','http','wss'].includes(error?.reason)
+        ? tr('Connection unavailable. Retrying the same tab; the Host has not confirmed its state yet…', 'ยังเชื่อมต่อไม่ได้ กำลังลองแท็บเดิม โดย Host ยังไม่ได้ยืนยันสถานะเซสชัน…')
+        : error?.reason || tr('Waiting for the same host…', 'กำลังรอเครื่องเดิม…')
     status(gone || failures >= 3 ? 'Unreachable' : !session ? 'Offline' : 'Recovering', reason)
     if (state === 'Unreachable') {
       try {
@@ -743,16 +748,22 @@
       const answer = results?.[index]
       if (focusAtSend === focusEpoch && visible() && typeof answer?.focus === 'string') {
         if (!answer.focus) window.WutKeyboard.hide()
-        else if (command.op === 'game' || window.WutKeyboard.target?.kind !== answer.focus) keyboard(answer.focus, answer.caret)
+        else if (command.op === 'game' || window.WutKeyboard.target?.kind !== answer.focus) keyboard(answer.focus, answer.caret, true)
       }
       if (answer && focusAtSend === focusEpoch) ack?.(answer.caret)
       return command.op === 'copy' ? answer?.text : answer?.ok === true
     })
   }
-  const keyboard = (kind = 'text', caret) => {
+  const keyboard = (kind = 'text', caret, automatic = false) => {
     if (inputPaused) return
+    if (automatic && window.WutKeyboard.hardwareDefault && !document.hasFocus()) return
     if (docked && !$('#details').hidden) void toggleDetails(false)
-    if (!closed && visible()) window.WutKeyboard.open({ kind, caret, send: control, live: () => !closed && visible() })
+    if (closed || !visible()) return
+    const epoch = focusEpoch
+    const target = { kind, caret, identity: id + ':' + epoch, send: control,
+      live: () => !closed && visible() && epoch === focusEpoch }
+    if (automatic && window.WutKeyboard.hardwareDefault) window.WutKeyboard.hardware(target)
+    else window.WutKeyboard.open(target)
   }
   const action = (op, args) => {
     if (inputPaused) return Promise.resolve(false)
@@ -1060,7 +1071,13 @@
     else for (const key of pressed) void control({ op:'game', type:'key', key, down:false })
     pressed.clear()
   }
-  window.addEventListener('blur', releaseKeys)
+  window.addEventListener('blur', () => {
+    if (window.WutKeyboard?.hardwareDefault) {
+      focusEpoch++
+      window.WutKeyboard.hide()
+    }
+    releaseKeys()
+  })
   window.addEventListener('pagehide', releaseKeys)
   // Only this receiver's original presses own releases. Modifiers and the
   // focused element can change before the physical key comes back up.

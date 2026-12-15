@@ -176,7 +176,7 @@ function restoreTabs(store, live, materialize, failed) {
   }
 }
 
-function createTabs(window, directory) {
+function createTabs(window, directory, fullscreen) {
   const { WebContentsView, View, session } = require('electron')
   const store = new TabStore(directory)
   const live = new Map()
@@ -206,6 +206,7 @@ function createTabs(window, directory) {
       ball.setBackgroundColor('#00000000')
       window.contentView.addChildView(ball)
       const wc = ball.webContents
+      fullscreen?.observe(wc, false)
       wc.on('will-navigate', e => e.preventDefault())
       wc.setWindowOpenHandler(() => ({action:'deny'}))
       wc.ipc.on('wut:gesture', (event, type, x, y) => {
@@ -228,6 +229,7 @@ function createTabs(window, directory) {
     ball.setBorderRadius(Math.floor(size / 2))
     ball.setVisible(true)
     if (ballReady) ball.webContents.send('wut:index', box.index)
+    fullscreen?.raise()
   }
   function state(tab) {
     const history = tab.view.webContents.navigationHistory
@@ -258,6 +260,7 @@ function createTabs(window, directory) {
       preload:path.join(__dirname, 'local-preload.cjs')
     }})
     const wc = view.webContents
+    fullscreen?.observe(wc)
     const frame = new View()
     const tab = {row, view, frame, status:'loading', failures:0}
     live.set(row.id, tab)
@@ -266,6 +269,7 @@ function createTabs(window, directory) {
     frame.addChildView(view)
     window.contentView.addChildView(frame)
     if (ball) window.contentView.addChildView(ball)
+    fullscreen?.raise()
     wc.ipc.on('wut:field', (event, kind) => {
       if (event.senderFrame !== wc.mainFrame || !view.getVisible() || live.get(row.id) !== tab ||
           !['', 'number', 'text', 'password', 'pin'].includes(kind) || window.isDestroyed()) return

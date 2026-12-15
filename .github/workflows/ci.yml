@@ -204,6 +204,10 @@ jobs:
           display=()
           if [[ "$RUNNER_OS" == Linux ]]; then display=(xvfb-run -a); fi
           "${display[@]}" npm --prefix desktop run test:app | tee evidence/desktop/app.log
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            WUT_FULLSCREEN_EVIDENCE="$GITHUB_WORKSPACE/evidence/desktop/fullscreen-comparison" \
+              node desktop/test/fullscreen-comparison.cjs | tee evidence/desktop/fullscreen-comparison.log
+          fi
           if [[ "$RUNNER_OS" == Linux ]]; then
             sudo apt-get update -qq
             sudo apt-get install -y --no-install-recommends gnome-keyring dbus-x11

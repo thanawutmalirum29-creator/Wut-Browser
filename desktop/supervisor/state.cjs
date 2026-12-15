@@ -34,7 +34,9 @@ function state(directory) {
   function forgetGuests() {
     const machine = path.join(directory, 'machine')
     if (!fs.lstatSync(machine, { throwIfNoEntry: false })?.isDirectory()) return
-    for (const name of ['tabs.bin', 'tabs.bin.new']) fs.rmSync(path.join(machine, name), { force: true })
+    for (const name of ['tabs.bin', 'tabs.bin.new', 'peers.bin', 'peers.bin.new']) {
+      fs.rmSync(path.join(machine, name), { force: true })
+    }
     const profiles = path.join(machine, 'profiles')
     if (fs.lstatSync(profiles, { throwIfNoEntry: false })?.isDirectory()) {
       for (const id of fs.readdirSync(profiles)) {

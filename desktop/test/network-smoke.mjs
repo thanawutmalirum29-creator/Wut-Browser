@@ -9,6 +9,7 @@ import { _electron } from 'playwright-core'
 import electron from 'electron'
 import { createGateway } from '../../cloud/public/server.mjs'
 import { startHost } from '../host/index.mjs'
+import { exerciseFullRouteRecovery } from './full-route-recovery.mjs'
 
 const root = join(import.meta.dirname, '..')
 await mkdir(join(root, 'test-output'), { recursive: true })
@@ -91,6 +92,13 @@ try {
   assert.equal(await first.locator('input').inputValue(), 'ไทย')
   assert.equal(await second.locator('input').inputValue(), '')
   await frames[0].evaluate(() => WutKeyboard.hide())
+  if (process.platform === 'win32') {
+    const {exerciseCloud} = await import('./windows-keyboard.cjs')
+    await exerciseCloud({app, page, frames, remotes:[first,second],
+      output:join(root,'../evidence/desktop/windows-cloud-keyboard')})
+  }
+  await exerciseFullRouteRecovery({app, page, frames, tabs, gateways, origins, machine, createGateway, until,
+    output:join(root,'../evidence/desktop/full-route-recovery')})
   await page.fill('#address', 'https://game.example.test/next')
   await page.press('#address','Enter')
   await first.waitForURL('**/next')
