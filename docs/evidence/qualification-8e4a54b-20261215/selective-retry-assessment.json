@@ -1,0 +1,62 @@
+{
+  "reviewer": "Agent3 / qa_security",
+  "status": "one unchanged retry staged for Root after attempt1 is terminal",
+  "actionInvoked": false,
+  "run": 49426996803,
+  "failedJob": 152142134708,
+  "attempt": 1,
+  "head": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+  "testedMerge": "a1db52f94668656eac8ab89f61745c38ac028282",
+  "tree": "d6bcaded77a253b497ef6c8922e10b3913d3cb4d",
+  "originalFailure": {
+    "tests": 150,
+    "pass": 149,
+    "fail": 1,
+    "skipped": 0,
+    "cancelled": 0,
+    "durationMs": 82482.4139,
+    "location": "cloud/test/input-lease-native.test.mjs:28:29",
+    "error": "browserType.launch Timeout12000ms before the native lease scenario",
+    "logSha256": "d49a7398f928d7b3fc86477b0c95ec71c84c1a58d343f4e0370491b88b1109b9",
+    "causeLimit": "DBus and unwritable fontconfig-cache messages are retained symptoms; their causal role is not established"
+  },
+  "apiAssessment": {
+    "availableTool": "mcp__codex_apps__github_rerun_workflow_job",
+    "arguments": {
+      "job_id": 152142134708,
+      "repo_full_name": "thanawutmalirum29-creator/Wut-Browser",
+      "link_id": "link_6b1d6679f4e0819197432dec295f8798"
+    },
+    "scope": "Specified job and its dependent jobs; expect cloud-play plus verify-complete-evidence, not all native jobs",
+    "sameSource": "Official GitHub documentation retains original GITHUB_SHA and GITHUB_REF on retry",
+    "permission": "Requires Actions write. This read-only assessment did not probe the write endpoint.",
+    "whileActive": "Official REST and user documentation examined does not explicitly guarantee acceptance while other jobs remain active. No such API request was made."
+  },
+  "collectorAssessment": {
+    "supported": true,
+    "terminalPrecondition": "Evidence.for_job requires the earlier attempt status to be completed and all source/repository/event/path identities equal",
+    "carriedJobs": "Successful copied jobs must preserve exact prior runner, execution timestamps and steps, and complete before the new attempt started",
+    "noFailureBypass": "An existing failed/skipped/latest job is rejected; the collector does not step back to an older passing occurrence",
+    "artifactOwnership": "Each original artifact remains bound to its producing attempt. Do not rename or relabel attempt1 originals as attempt2; conflicting newer archives are rejected",
+    "aggregate": "Dependent aggregate must complete successfully with its own new attempt and unchanged original artifact identities; latest overall run must pass",
+    "sourceHashes": {
+      "scripts/merge_evidence.py": "2acbc047f2ee95e6a934d9d25ab7a6cd668bd742c39ca3b83ed63f04dc112a1b",
+      "scripts/verify-release-evidence.py": "bb829b9ac5c841570c332333c99490d549de42f3473d5747ee75197fc8e55257",
+      ".github/workflows/ci.yml": "7be6b5e42c23b22736e6b8b1a4c48442894217794022be4595bfa14136f53bc1"
+    }
+  },
+  "executionGuards": [
+    "Wait for complete attempt1 and all executing native jobs to finish; do not cancel anything",
+    "Re-read run/head/attempt and exact failed job before the single retry; preserve first failure bytes",
+    "If other source failures appear, review them before spending another unchanged run",
+    "Keep12000ms launch and55000ms case deadlines, concurrency3, Chromium sandbox and all assertions unchanged",
+    "Retain new job IDs, run_attempt and every producing-attempt artifact; validate with existing collectors",
+    "Do not convert the original149/150 failure into a pass or repeat blindly if the one retry fails",
+    "Keep existing smoke-only schedule; no intermediate30/60 endurance"
+  ],
+  "primarySources": [
+    "https://docs.github.com/en/rest/actions/workflow-runs#re-run-a-job-from-a-workflow-run",
+    "https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs"
+  ],
+  "qualification": false
+}

@@ -1,0 +1,40 @@
+{
+  "reviewer": "Agent3 / qa_security",
+  "operation": "read-only preflight; no tag, release, workflow, branch protection or environment mutation",
+  "stableLatestObserved": {
+    "id": 481178775,
+    "tag": "v0.2.0",
+    "targetCommitish": "fb8f8933b8445ac08cd86afd3d55b5c1fe8c37fd",
+    "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.2.0"
+  },
+  "candidateStableTag": "v0.2.1 absent via404",
+  "candidatePreviewTag": "v0.2.1-preview absent via404",
+  "candidateReleases": "Neither candidate tag appears in all12 returned releases; no matching draft/prerelease observed",
+  "main": {
+    "head": "f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e",
+    "protected": false,
+    "publicProtectionSummary": {
+      "enabled": false,
+      "required_status_checks": {
+        "enforcement_level": "off",
+        "contexts": [],
+        "checks": []
+      }
+    }
+  },
+  "visibleRulesets": [],
+  "branchProtectionDetails": {
+    "status": "unavailable",
+    "error": "403 Resource not accessible by integration",
+    "scope": "No bypass attempted; unavailable details are not interpreted as no requirements"
+  },
+  "workflowRequirements": "Tracked release.yml requires environment release on sign and publish jobs and retains evidence/signing/native-upgrade/public-download verification; no configuration changed. Live environment reviewer requirements were not read.",
+  "qualification": false,
+  "remainingSourceBlockers": [
+    "Current candidate API35 ProfileLocalization failure unresolved; reduced diagnostic running",
+    "Current candidate complete Cloud-play originally149/150; reviewed correction150/150 belongs to separate isolated source",
+    "Current candidate Web static job cancelled after dependency-install delay; no complete pass",
+    "Final frozen-source30/60 endurance still required before release; development runs intentionally cancelled"
+  ],
+  "originalApiSnapshotSha256": "1f6c01df66fc19725dfa5673d363aa71df9fbe86f232ea7d9f870e884dfa5498"
+}

@@ -1,70 +1,65 @@
 # Wut Browser — current handoff
 
-Updated: 2026-12-15 07:13 Asia/Bangkok. Continue the existing project and PR. This summary governs current state; original evidence and earlier complete checkpoints remain linked below.
+Updated: 2026-12-15 07:54 Asia/Bangkok. Continue PR #31 and the existing plan. Earlier complete checkpoints and original failed/cancelled evidence remain preserved.
 
 ## Owner instruction and release boundary
 
-**Postpone 30/60-minute endurance during development; run it on the final frozen source before release.** PR #31 uses the existing `[qualify-shards]` title: short Cloud smoke plus unchanged Android canonical/API 35/shards/upgrades. No validator, assertion or timeout was relaxed. Do not restart intermediate endurance.
+**No intermediate 30/60-minute endurance. Run both only on the final frozen candidate before release.** Development used the existing `[qualify-shards]` mode with the complete short/native gates unchanged. All short qualification is now accepted. The next candidate publication is the final Preview qualification, not another development endurance run.
 
-Run `49418134247` is **cancelled, not qualified**. All Android jobs were terminal before cancellation was accepted; both remaining endurance jobs stopped at `2026-12-14T23:46:22Z`. The dependent aggregate never ran. An earlier cancellation was blocked while canonical was active and was not bypassed. Never force reuse of cancelled work.
+Stable remains [v0.2.0](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.2.0), Android code11; production Web0.3.5. Candidate Android/Desktop/Cloud0.2.1 code12 and Web0.3.6 remain unreleased. Target **v0.2.1-preview, prerelease, not Latest**. Keep production Web pin and signing assets unchanged.
 
-Stable remains [v0.2.0](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.2.0), Android code 11; production Web 0.3.5. Candidate Android/Desktop/Cloud 0.2.1, code 12, Web 0.3.6 is unreleased. Preserve main, signing assets and production Web pin.
+## Verified identities
 
-## Source identity
-
-| Item | Exact source / state |
+| Item | Identity |
 | --- | --- |
-| [PR #31](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/31) | `feature/smart-streaming-host`: this source combines reviewed test corrections `3bbd577` and `a54b0f8` with the prior runtime `434f871`. Resolve the new exact head/run IDs from GitHub after publication; do not reuse the prior failure as a pass |
-| Previous tested PR merge | `36ee0920b6d81bb4ca52d61db6fde5af58c5597f`; same tree `27dc51f577d2c1bec47b9810baa6bf3ff89d3cbe` |
-| Main/base | `f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e`; PR #29/#30 are already ancestors |
-| Durable continuation | `work/continuous-20261215`; verified evidence checkpoint `8beb1ed8f2c003043af1674ea9508ca7d5febd40`, tree `32f0a210332fc6304a8a6974063b26a5501859d4` |
-| Original evidence published | Local `7c4b1fb` exactly matches remote `f5688dec`, tree `77d90b318d29ef27ac56340687af167d7afad1ce`; later local `b682d931` exactly matches `8beb1ed8` |
-| API 35 isolated diagnostic | `diagnostic/api35-profile-panel-20261215` at remote `b17a57103137cd2e9e30a2c31c48b67d9c00306f`, tree `242961bc481cc53a0f5b11321ead64da12b3c9cb` |
+| [PR #31](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/31) short-qualified head | `8e4a54b947ee63d32b8259fc19135c77eb197c6e` on `feature/smart-streaming-host` |
+| Actual tested merge / exact tree | `a1db52f94668656eac8ab89f61745c38ac028282` / `d6bcaded77a253b497ef6c8922e10b3913d3cb4d`; merge parents mainf38 + head8e4 |
+| Main/base | `f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e`; PR29/30 already ancestors |
+| Complete native evidence published | `work/continuous-20261215` at `633d480bc80c4a64e311ae34d8598190f0fa63ce`, tree `ee27688c31500ab4e2b7ecb13fd00e1230874431` |
+| API35 evidence predecessor | `8bdc5688d304b0389b25770ac54f6aac39bbb633`, tree `04947acb979774b3dbf3f20ad6430220cc3ff832` |
+| All shadow/Web/Runtime originals | Earlier continuation checkpoints `057eece`, `384b040`, `ccffddc`; preserved ancestors, not substitute results |
 
-Server-authored commit IDs differ from local commits: require full Git tree equality and expected-head fast-forward. Root alone moves refs. Keep evidence checkpoints off the candidate during qualification.
+Server-authored IDs differ from local author IDs. Verify exact full tree equality and live expected-head leases. Root alone moves refs. Final publication must descend from remote8e4 and preserve continuation history; use the latest continuation commit as an additional parent if necessary. A stale CLI mirror is not authority for a remote ref. Final head/run identity will be recorded after publication; this document does not invent that future SHA.
 
-Four-method state diagnostic is now published at `179de6bf4990681929c065c2fc6a37a06c85723f`, exact tree `9fd6efd6a03a008aad73505407d38ec576242513`, on `diagnostic/api35-profile-state-20261215`. Run `49424709129` passed all four original methods in order; artifact `16827525712` restores the relevant three profiles/three tabs and two retirement operations. It records 12 English and three Thai swipes, 30 snapshots. Required fixture-enabled instrumentation compilation passed in 54 seconds. Diagnostic only; its extra capture time can change timing and it did not reproduce the final sheet dismissal.
+## Accepted short qualification
 
-## Actual results and remaining blockers
-
-| Scope | Evidence and implication |
+| Scope | Actual accepted originals |
 | --- | --- |
-| API 35 original lane | **42 = 39 pass, 1 fail, 2 explicit provider skips.** Remaining failure is `ProfileLocalizationDeviceTest.englishAndThaiExplainProfilesAndCancelDestructiveActions`: Profiles sheet disappears during Thai scrolling, confirmed in PNG and XML. Retirement regression and all three GamingControls cases pass. |
-| API 35 isolated diagnostic | Run `49422529639`, artifact `16825690041`: original method passes both languages, but **zero swipes, zero panel snapshots, 42 lookup observations**, one restored profile versus three in the failing lane. This is non-reproduction, not a repair. Optional TAR contains an absent-directory error; normal original captures remain valid. |
-| API 37 | Canonical **68 = 60 pass + 8 explicit skips**. Unchanged evidence/input validators and all eight shadow comparisons pass, including every upgrade phase. Does not cure API 35 or qualify the cancelled run. |
-| Cloud original / correction | Original 434 is **149/150**. Actual diagnostic proves one rejected KeyA-down and one numbered release-only KeyA-up; no extra navigation/open. Reviewed test-only `a54b0f8` (root `0403957`) checks both exact full commands/bindings and full acknowledged profile at sequence 8. Product/deadlines/sandbox unchanged. Isolated peer file **9/9** and full Cloud **150/150**, no skips/cancels, on `5f006bb`, run `49421523766`, artifact `16823782691`. Root/QA verified all 38 bound hashes and 31 Cloud test files. The correction is included in this combined source; formal combined short CI remains required. |
-| Desktop / Host / smoke | Linux and Windows **72/72 each** with original package validation; Host **28/28** plus Direct/Caddy/TURN/restart/image/archive checks. Actual original smoke 1/2/4/6/8 reports independently pass unchanged source/input validators. |
-| Web / Runtime | Runtime originals pass. Seven Web jobs pass; static-web reached its existing 20-minute timeout after APT took 17m07s for 68.4 MB, leaving 2m25s for product tests. Whole Web gate remains unaccepted. Run next combined short-source candidate; do not extend timeout. |
+| [Main CI49426996803](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803) | **Attempt2 SUCCESS**, aggregate152158271627 success; all24 jobs terminal |
+| JVM | 119 pass: App53 + Core66, zero skips; actual17 XML originals and immutable build-input ZIP verified |
+| Android API35 | 42 complete: **40 pass +2 exact allowed provider skips**, zero failures. Corrected profile case passes EN/TH, owned Go-to-tab search needs zero swipes |
+| Android canonical / shadows | 68 complete: **60 pass +8 explicit phase skips**; all8 shadow comparisons and9 upgrade phases pass unchanged validators |
+| Desktop | Linux72/72 and Windows72/72; original installer/package and actual launch records validated |
+| Host | 28/28; Direct/Caddy/TURN, restart, image and source/archive proofs validated |
+| Cloud smoke | All five original 1/2/4/6/8-stream samples pass unchanged input/source validators |
+| Cloud Play | Retry job152157206359: **150/150**, zero fail/skip/cancel; same150-case inventory and unchanged source, concurrency, sandbox and launch deadline |
+| [Web49426996777](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996777) | All8 required jobs and unchanged full gate pass; all9 original ZIPs verified |
+| [Runtime49426996765](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996765) | All4 required jobs and unchanged full gate pass; all5 original ZIPs verified; prototype scope only |
 
-**Observed Android test race and reviewed correction:** in the four-method original diagnostic, the exact owned-action lookup misses at 258993 ms; the already existing viewport XML 80 ms later contains that same owned card and its fully visible enabled clickable Go-to-tab button. The helper then performs six DOWN and three UP searches without rechecking before its first swipe. Root, Web and QA verified ownership, bounds and the original screenshot. Clean author `3bbd577` adds only a comment and the same `find()` predicate after the newer viewport observation, before any gesture. All original selectors, ownership checks, bounds, taps, deadlines and assertions remain; product code is unchanged. This corrects acting on an older absence. Persistent cache staleness and the exact prior final-dismissal mechanism are not claimed; fresh full native qualification is still required.
+**One selective retry, fully preserved:** attempt1 failed only because the initial sandboxed Chromium launch exceeded its existing12s before the native lease scenario began (149/150). Root waited until every native job was terminal and retained actual originals before retrying that exact Cloud job once. Attempt2 passes150/150. Aggregate independently resolves20 carried executions and all18 input artifacts to their original producer attempt1; only Cloud and aggregate actually ran in attempt2. Do not relabel carried jobs or erase the original failure. Retry log SHA256 `8f8699347809b051d7de380d518d6a412bc1a74d6212e1cdbe27ada83c9dd22e`.
 
-## Next actions
+Short-source changes are only the two independently reviewed test corrections plus the previously owner-directed ROADMAP scheduling update: Android rechecks the same exact owned target after a newer viewport observation before swiping; Cloud checks the observed rejected-down plus release-only-up and exact bindings/profile acknowledgement. Product code, selectors, assertions, deadlines and validators were not relaxed. Full fresh qualification above now validates the combined source. Earlier diagnostics remain scoped diagnostics.
 
-1. Publish this combined source under the existing `[qualify-shards]` title, then inspect and retain fresh original short CI: Android build/canonical/API 35/all eight shadows/upgrades, Cloud full suite and five smokes, Host, Desktop Linux/Windows and all eight Web jobs. Source approval is not native acceptance.
-2. The two changed test files are `ProfileLocalizationDeviceTest.kt` (same-predicate recheck) and `peer-session-recovery.test.mjs` (exact cleanup/binding/profile assertions). No diagnostic logging enters the candidate; no product, gate, selector, assertion or deadline is weakened. Do not spend another isolated four-method run without a concrete remaining risk: the required full lane is the next validation.
-3. Unchanged planner rules disallow Desktop reuse from cancelled434 despite matching Desktop inputs; do not force it. Android/Cloud/Host/Web inputs changed and require fresh runs. Runtime may reuse successful49418134289 only if its original source/environment/artifact checks pass. Keep original diagnostic and failed/cancelled evidence on the continuation branch while the candidate is frozen.
-4. After short-source qualification, freeze final source; restore `[qualify-preview-v0.2.1]` before the final checkpoint push, then run unchanged independent 8-stream 30/60-minute gates at that final stage.
-5. Only after required gates: recheck main/PR/tag/release collisions; normal merge #31 with `[publish-preview-v0.2.1]`; freeze actual main through exact-main/signing/certificate continuity/production-signed 11→12 install-over/public-download checks. Publish **v0.2.1-preview, prerelease, not Latest**.
-6. Physical Android/iPad/Safari, real carrier/reboot/gameplay/external-host acceptance and Stable 120-minute acceptance remain pending. No paid infrastructure or public relay.
+## Final qualification and release
 
-## Progress and actual team
+1. Publish this reviewed documentation/evidence checkpoint with all7 component input fingerprints unchanged from8e4. **Do not change ROADMAP.md or docs/RELEASE_NOTES.md:** both are universal qualification inputs.
+2. Before the final head push, set PR title `[qualify-preview-v0.2.1] Smart Streaming, Android Host recovery and verified Web updates`. Title-only edits do not start the normal PR workflow. Freeze the resulting source through qualification.
+3. Verify the actual planner selects Preview and independent8-stream **30/60-minute** runs, plus fresh Cloud150 and the five short smokes. Existing policy intentionally forces Cloud fresh with `Endurance requested`; reuse other groups only when the actual unchanged planner validates original files, suites, environment, lineage and producer identities. A local fingerprint match alone is not reuse acceptance.
+4. Once all final gates pass, recheck main, PR, tags/releases and active runs; normal merge31 with `[publish-preview-v0.2.1]` and exact expected head. Preserve actual main through exact-main CI, protected signing, certificate continuity, production-signed11→12 install-over and public asset download checks. Native fixture upgrades are not the production signed upgrade gate.
+5. Publish v0.2.1-preview as prerelease/notLatest. Physical Android/iPad/Safari, real carrier/reboot/gameplay/external-host and Stable120-minute acceptance remain pending. No paid infrastructure or public relay.
 
-**10/21 = 47.6%, rounded 48%.** Original rubric: connection fixes, Smart Streaming, Update Center, Universal Host/recovery and Preview each 2/3; physical devices/networks 0/3; Stable/final branch organization 0/3. Partial tests do not advance a stage.
+Old run49418134247 is cancelled, not qualified. All native jobs completed before its two intermediate endurance jobs stopped at2026-12-14T23:46:22Z. Its cancelled aggregate and old48af endurance are not acceptance of this candidate.
 
-| Agent | Current responsibility |
-| --- | --- |
-| Root | Integration/source review, exact-tree publication, compact handoff, release gates |
-| host_android | Reproduce and repair remaining API 35 failure; original native evidence |
-| web_streaming | Independent native state/scroll review; Web/Runtime and corrected Cloud proof |
-| qa_security | Independent source/result review; immutable evidence blob publication |
+## Progress and team
 
-Four concurrency slots total. Reassign completed agents immediately; no fifth agent or duplicated work. Keep user chat brief and technical detail in the repository.
+**10/21 =47.6%, rounded48%.** Original rubric remains: connection fixes, Smart Streaming, Update Center, Universal Host/recovery and Preview each2/3; physical devices/networks0/3; Stable/final organization0/3. Partial tests do not advance a stage.
 
-## Evidence and preserved history
+Root: exact-tree integration, final qualification, release. Host/Android: native/Host/Desktop provenance and signed-upgrade readiness. Web: Web/Runtime reuse and public Web asset acceptance. QA: independent Cloud/final endurance/aggregate and producer validation. Four actual agents including Root; reassign completed workers immediately. Root alone moves refs, merges or releases.
 
-- [Continuation publication identity and blob coverage](docs/evidence/continuation-publication-20261215/), [state-prelude diagnostic source/compile reviews](docs/evidence/api35-profile-state-diagnostic-20261215/).
-- [434 publication/qualification](docs/evidence/qualification-434f871/), [independent Cloud originals](docs/evidence/qualification-434f871-20261215/), [native originals](docs/evidence/android-native-434-20261215/).
-- [API 35 diagnostic/non-reproduction](docs/evidence/api35-profile-panel-diagnostic-20261215/), [receiver trace/corrected tests](docs/evidence/receiver-recovery-434/), [Web/Runtime originals](docs/evidence/web-runtime-434/).
-- [Complete previous 06:49 handoff](docs/checkpoints/20261215-0649/AI_HANDOFF.md), [previous status](docs/checkpoints/20261215-0649/PROJECT_STATUS.md): historical intermediate states, not current instructions.
-- [Earlier complete handoff](AI_HANDOFF_ARCHIVE_20261215.md), [earlier status](PROJECT_STATUS_ARCHIVE_20261215.md), [legacy handoff](HANDOFF.md).
-- [Roadmap](ROADMAP.md), [master plan](docs/MASTER_PLAN.md), [release controls](docs/RELEASE_PIPELINE.md), [CI reuse](docs/CI_REUSE.md), [current status](PROJECT_STATUS.md).
+## Evidence and history
+
+- [Native complete originals](docs/evidence/android-native-8e4-20261215/), [short-CI closure and producer proofs](docs/evidence/qualification-8e4a54b-retry-20261215/), [component originals](docs/evidence/qualification-8e4a54b-20261215/).
+- [Cloud retry](docs/evidence/cloud-retry-8e4-20261215/) and [final planning](docs/evidence/final-preview-planning-20261215/), [independent readiness snapshot](docs/evidence/preview-readiness-8e4-20261215/), [final freeze publication receipts](docs/evidence/final-preview-freeze-20261215/).
+- [Web/Runtime originals and review](docs/evidence/web-review-20261215/), [source publication and original Cloud failure](docs/evidence/qualification-8e4a54b/).
+- [Complete previous handoff](docs/checkpoints/20261215-0754/AI_HANDOFF.md) and [previous status](docs/checkpoints/20261215-0754/PROJECT_STATUS.md); earlier archives/checkpoints remain intact.
+- [Roadmap](ROADMAP.md), [master plan](docs/MASTER_PLAN.md), [release controls](docs/RELEASE_PIPELINE.md), [reuse policy](docs/CI_REUSE.md), [current status](PROJECT_STATUS.md).

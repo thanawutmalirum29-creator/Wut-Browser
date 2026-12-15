@@ -1,0 +1,36 @@
+Load: 6.43 / 9.51 / 6.76
+CPU usage from 66827ms to 39778ms ago (2026-12-15 00:29:43.780 to 2026-12-15 00:30:10.829):
+  58% 3358/dev.wut.browser: 4.7% user + 53% kernel / faults: 10543 minor
+  27% 495/surfaceflinger: 0.7% user + 26% kernel / faults: 2 minor
+  26% 465/android.hardware.graphics.composer3-service.ranchu: 0.1% user + 25% kernel
+  9.5% 621/system_server: 3.6% user + 5.9% kernel / faults: 1121 minor
+  1.5% 9590/com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:50: 1.1% user + 0.3% kernel / faults: 3074 minor 1 major
+  1% 1045/com.android.systemui: 0.1% user + 0.8% kernel / faults: 915 minor
+  0.3% 501/adbd: 0% user + 0.3% kernel / faults: 31431 minor
+  0.3% 544/logcat: 0% user + 0.3% kernel
+  0.3% 504/android.hardware.graphics.allocator-service.ranchu: 0% user + 0.3% kernel
+  0.2% 459/android.hardware.sensors-service.multihal: 0% user + 0.2% kernel
+  0.1% 1328/com.google.android.apps.nexuslauncher: 0.1% user + 0% kernel / faults: 24 minor
+  0.1% 263/logd: 0% user + 0.1% kernel / faults: 118 minor
+  0.1% 1907/kworker/1:3: 0% user + 0.1% kernel
+  0% 10/kworker/0:1-events: 0% user + 0% kernel
+  0% 2682/com.google.android.apps.photos: 0% user + 0% kernel / faults: 96 minor 753 major
+  0% 12/kworker/u8:0-loop29: 0% user + 0% kernel
+  0% 20/rcuop/0: 0% user + 0% kernel
+  0% 30/ksoftirqd/1: 0% user + 0% kernel
+  0% 31/kworker/1:0-virtio_vsock: 0% user + 0% kernel
+  0% 33/rcuop/1: 0% user + 0% kernel
+  0% 61/khvcd: 0% user + 0% kernel
+  0% 325/jbd2/dm-6-8: 0% user + 0% kernel
+  0% 429/statsd: 0% user + 0% kernel
+  0% 431/ip6tables-restore: 0% user + 0% kernel
+  0% 481/android.hardware.power-service.example: 0% user + 0% kernel
+  0% 1148/com.android.networkstack.process: 0% user + 0% kernel / faults: 164 minor
+  0% 1181/com.android.phone: 0% user + 0% kernel / faults: 115 minor
+  0% 1299/com.android.settings: 0% user + 0% kernel / faults: 10 minor 4 major
+  0% 1510/com.google.android.gms: 0% user + 0% kernel / faults: 18 minor 241 major
+  0% 3209/com.google.android.gms.persistent: 0% user + 0% kernel / faults: 41 minor
+  0% 3337/app_process: 0% user + 0% kernel / faults: 5 minor
+  0% 6125/com.google.android.apps.docs: 0% user + 0% kernel / faults: 72 minor 378 major
+ +0% 10141/dumpsys: 0% user + 0% kernel
+97% TOTAL: 8.9% user + 87% kernel + 1.3% irq + 0% softirq

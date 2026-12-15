@@ -1,0 +1,16 @@
+{
+  "profile_storage_route_changes": {
+    "status": "passed",
+    "isolatedProfiles": 2,
+    "stores": [
+      "cookie",
+      "localStorage",
+      "IndexedDB",
+      "CacheStorage"
+    ],
+    "sameDocumentsAndViews": true,
+    "timestampEpochMs": 1797294278875,
+    "appVersion": "0.2.1",
+    "fixtureTrust": "Opted-in debug only; two-day generated CA scoped to loopback"
+  }
+}

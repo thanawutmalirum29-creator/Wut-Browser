@@ -1,0 +1,120 @@
+{
+  "scope": "Completed independent reviews; running candidate is not qualified by this checkpoint.",
+  "files": [
+    {
+      "sourceRelativeToEvidenceWeb": "combined-test-reuse-review/independent-planner-review.json",
+      "repositoryPath": "docs/evidence/web-review-20261215/combined-test-plan.json",
+      "sha256": "faa5fb371364f669acff881b540ab88a0688a1a60275637ecdb4c35dd94fe6cc",
+      "gitBlob": "236fd9475d04a6b4209c72655dbb23516eb11014",
+      "bytes": 8798,
+      "newCopy": true
+    },
+    {
+      "sourceRelativeToEvidenceWeb": "combined-test-reuse-review/ciRun.json",
+      "repositoryPath": "docs/evidence/web-review-20261215/planner-source-ci-run.json",
+      "sha256": "bfaba77bafa62083782b93d73e53306a744496c1df70066e07edc0dc18447ff1",
+      "gitBlob": "e8fe13ddf00300d73cf66442e9ef74745d5cb9c6",
+      "bytes": 17323,
+      "newCopy": true
+    },
+    {
+      "sourceRelativeToEvidenceWeb": "combined-test-reuse-review/ciJobs.json",
+      "repositoryPath": "docs/evidence/web-review-20261215/planner-source-ci-jobs.json",
+      "sha256": "0f944863efe6b4c779d6e3f144d6e42e7d30a8595f984489af3e37ca2768a4d7",
+      "gitBlob": "5471953294e35d18096ddaea8889352831029a36",
+      "bytes": 108411,
+      "newCopy": true
+    },
+    {
+      "sourceRelativeToEvidenceWeb": "combined-test-reuse-review/runtimeRun.json",
+      "repositoryPath": "docs/evidence/web-review-20261215/planner-source-runtime-run.json",
+      "sha256": "f33a9837a274ff530388bb64b4ce8dca423532da67b8f0f4c6d274bd17a9d7f2",
+      "gitBlob": "5358c424b63b2fb03eb1b725e5b2010072955e88",
+      "bytes": 17327,
+      "newCopy": true
+    },
+    {
+      "sourceRelativeToEvidenceWeb": "static-setup-review/independent-setup-review.json",
+      "repositoryPath": "docs/evidence/web-review-20261215/static-setup-review.json",
+      "sha256": "aab53983b273c596e18a687850fde11e602a62c8f549307de63e6df1b8f259f5",
+      "gitBlob": "ba6f6c8af91eee2298432fa25a24664d66976074",
+      "bytes": 5135,
+      "newCopy": true
+    },
+    {
+      "sourceRelativeToEvidenceWeb": "static-setup-review/original-logs-manifest.json",
+      "repositoryPath": "docs/evidence/web-review-20261215/static-original-logs-manifest.json",
+      "sha256": "d690a03c70743ae35a58ed0e0210200254252a04ab22b33286a28ea3f181cd11",
+      "gitBlob": "8a9fd8098bc602e08fe42d93a7fe46f1f9d5a0e5",
+      "bytes": 5751,
+      "newCopy": true
+    },
+    {
+      "sourceRelativeToEvidenceWeb": "static-setup-review/original-eight-job-logs.zip",
+      "repositoryPath": "docs/evidence/web-review-20261215/static-original-eight-job-logs.zip",
+      "sha256": "f6d0a328baf2ef6d18539a58b108fb68e9b570f2be2e17fec6b7dbaa5724dbb1",
+      "gitBlob": "77a1bb07309d2dd0197ba626f887583c477b80d6",
+      "bytes": 228229,
+      "newCopy": true
+    },
+    {
+      "sourceRelativeToEvidenceWeb": "localization-scroll-review/prelude-native-and-correction-independent-review.json",
+      "repositoryPath": "docs/evidence/web-review-20261215/profile-prelude-and-correction-review.json",
+      "sha256": "2878a51f96adbaee2e3d7826035c755d70111aaecf951c380f87d06c99398734",
+      "gitBlob": "1f9811b46889d9ea8f1b0253667e0ba3be8c3daa",
+      "bytes": 20497,
+      "newCopy": true
+    },
+    {
+      "sourceRelativeToEvidenceWeb": "localization-scroll-review/prelude-live-artifacts.json",
+      "repositoryPath": "docs/evidence/web-review-20261215/profile-prelude-live-artifacts.json",
+      "sha256": "1d6253c99d03a6e8447b1e51d3a4d6224bf7fa5d0e84858fb402b188e6ed8679",
+      "gitBlob": "12d05d1edfb65b0c217c2b4d4a2cd778e5fdd0b5",
+      "bytes": 977,
+      "newCopy": true
+    }
+  ],
+  "currentPlannerFiles": [
+    {
+      "path": "candidate8e4-runtime-artifacts-initial.json",
+      "bytes": 940,
+      "sha256": "52bce3535d47cd12bbb110eed8b7ed7dc9b9e124b9a992b329725edb2302f0f2"
+    },
+    {
+      "path": "candidate8e4-runtime-evidence-job-152141853949.log.gz",
+      "bytes": 4538,
+      "sha256": "b36390e5495bfb799a1d8dac404b9ae0319291edeeccceb83eec4e585cb29b2b"
+    },
+    {
+      "path": "candidate8e4-runtime-original-16827411432.zip",
+      "bytes": 2975,
+      "sha256": "665574724d90e9049f2e2191a71657e01871873fc943aedcbab26ceac935130c"
+    },
+    {
+      "path": "candidate8e4-runtime-source-source.json",
+      "bytes": 5585,
+      "sha256": "e4f2d5246ea49cd00e801286438c7cd221a41b942f8eadf1b47b7ed67d26a638"
+    },
+    {
+      "path": "candidate8e4-web-artifacts-initial.json",
+      "bytes": 940,
+      "sha256": "f9eb987fb1582ff1a8dddf6548c9416b2d8cc0f9692288ac3c606340039b7983"
+    },
+    {
+      "path": "candidate8e4-web-original-16826182743.zip",
+      "bytes": 3158,
+      "sha256": "a3252314703ef4e194a74fa8e6d41bc314ee91d83a2cf64b25247f6651618aa6"
+    },
+    {
+      "path": "candidate8e4-web-source-source.json",
+      "bytes": 5905,
+      "sha256": "ab6b8fdade29820f23a1591c459924835561f0c7c5b91239b447f54a6dd8bfbc"
+    }
+  ],
+  "currentRuntimeEvidenceLog": {
+    "job": 152141853949,
+    "decodedOriginalBytes": 16232,
+    "decodedOriginalSha256": "2142c6f7076556db712b33470e4d1e09ebcb128613541041aa847688a46297af",
+    "compression": "gzip, mtime=0; exact decompression verified"
+  }
+}

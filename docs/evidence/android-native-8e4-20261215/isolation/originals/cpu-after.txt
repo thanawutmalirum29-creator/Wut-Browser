@@ -1,0 +1,34 @@
+Load: 12.16 / 11.22 / 5.14
+CPU usage from 9180ms to 1717ms ago (2026-12-15 00:23:59.053 to 2026-12-15 00:24:06.516):
+  19% 473/android.hardware.graphics.composer3-service.ranchu: 0.8% user + 18% kernel
+  15% 501/surfaceflinger: 2.4% user + 12% kernel / faults: 112 minor
+  15% 616/system_server: 6.5% user + 8.4% kernel / faults: 8259 minor 8 major
+  5.4% 1309/com.google.android.apps.nexuslauncher: 0.6% user + 4.8% kernel / faults: 203 minor
+  4.5% 512/adbd: 0.8% user + 3.7% kernel / faults: 60992 minor
+  2.9% 517/android.hardware.graphics.allocator-service.ranchu: 0.1% user + 2.8% kernel
+  2.9% 1034/com.android.systemui: 0.8% user + 2.1% kernel / faults: 1096 minor 1 major
+  1.8% 4703/dev.wut.browser.test: 0.4% user + 1.4% kernel / faults: 2117 minor 15 major
+  1.3% 265/logd: 0.8% user + 0.5% kernel / faults: 2099 minor 1 major
+  0.3% 39/kcompactd0: 0% user + 0.3% kernel
+  1% 459/android.hardware.sensors-service.multihal: 0.4% user + 0.6% kernel
+  0.9% 571/logcat: 0.1% user + 0.8% kernel
+  0.4% 9/kworker/0:0-events: 0% user + 0.4% kernel
+  0.4% 258/kworker/1:2-virtio_vsock: 0% user + 0.4% kernel
+  0.4% 3155/kworker/1:4-virtio_vsock: 0% user + 0.4% kernel
+  0.2% 20/rcuop/0: 0% user + 0.2% kernel
+  0.2% 33/rcuop/1: 0% user + 0.2% kernel
+  0.2% 327/jbd2/dm-6-8: 0% user + 0.2% kernel
+  0.2% 5535/kworker/1:4H-kblockd: 0% user + 0.2% kernel
+  0% 18/rcu_preempt: 0% user + 0% kernel
+  0% 30/ksoftirqd/1: 0% user + 0% kernel
+  0.1% 61/khvcd: 0% user + 0.1% kernel
+  0.1% 266/lmkd: 0% user + 0.1% kernel
+  0.1% 267/servicemanager: 0% user + 0.1% kernel
+  0.1% 296/android.hardware.security.keymint-service: 0.1% user + 0% kernel
+  0% 567/traced: 0% user + 0% kernel / faults: 36 minor
+  0% 574/cameraserver: 0% user + 0% kernel / faults: 10 minor 2 major
+  0.1% 1818/com.google.android.as: 0.1% user + 0% kernel / faults: 59 minor
+  0% 2607/com.google.android.apps.photos: 0% user + 0% kernel / faults: 86 minor 29 major
+  0.1% 3321/com.google.android.gms.persistent: 0% user + 0.1% kernel / faults: 17 minor 1 major
+ +0% 7704/dumpsys: 0% user + 0% kernel
+70% TOTAL: 17% user + 51% kernel + 0.3% iowait + 1.1% irq + 0% softirq

@@ -1,0 +1,38 @@
+Load: 13.2 / 10.45 / 7.36
+CPU usage from 67956ms to 57104ms ago (2026-12-15 00:31:43.884 to 2026-12-15 00:31:54.736):
+  38% 3358/dev.wut.browser: 8.8% user + 29% kernel / faults: 6138 minor
+  35% 465/android.hardware.graphics.composer3-service.ranchu: 0.3% user + 35% kernel
+  20% 495/surfaceflinger: 1.1% user + 19% kernel / faults: 256 minor
+  9.4% 621/system_server: 5.8% user + 3.5% kernel / faults: 18841 minor
+  5.1% 504/android.hardware.graphics.allocator-service.ranchu: 0% user + 5.1% kernel
+  4.7% 1328/com.google.android.apps.nexuslauncher: 0.9% user + 3.8% kernel / faults: 488 minor
+  3.7% 1045/com.android.systemui: 0.9% user + 2.8% kernel / faults: 723 minor
+  3.4% 4301/dev.wut.browser.test: 0.2% user + 3.1% kernel / faults: 4256 minor 1 major
+  1.1% 544/logcat: 0% user + 1.1% kernel
+  0.3% 263/logd: 0% user + 0.2% kernel / faults: 141 minor
+  0.2% 48/kworker/1:1-mm_percpu_wq: 0% user + 0.2% kernel
+  0.1% 265/servicemanager: 0% user + 0% kernel
+  0.1% 291/keystore2: 0% user + 0% kernel
+  0.1% 459/android.hardware.sensors-service.multihal: 0% user + 0.1% kernel
+  0.1% 501/adbd: 0% user + 0.1% kernel / faults: 5931 minor
+  0.1% 1637/com.google.android.inputmethod.latin: 0% user + 0% kernel / faults: 97 minor
+  0.1% 1759/com.google.android.as: 0% user + 0% kernel / faults: 188 minor
+  0% 12/kworker/u8:0-loop29: 0% user + 0% kernel
+  0% 18/rcu_preempt: 0% user + 0% kernel
+  0% 33/rcuop/1: 0% user + 0% kernel
+  0% 61/khvcd: 0% user + 0% kernel
+  0% 292/android.hardware.security.keymint-service: 0% user + 0% kernel
+  0% 325/jbd2/dm-6-8: 0% user + 0% kernel
+  0% 428/netd: 0% user + 0% kernel / faults: 92 minor
+  0% 429/statsd: 0% user + 0% kernel
+  0% 481/android.hardware.power-service.example: 0% user + 0% kernel
+  0% 549/cameraserver: 0% user + 0% kernel
+  0% 640/kworker/1:5H-kverityd: 0% user + 0% kernel
+  0% 1106/webview_zygote: 0% user + 0% kernel / faults: 92 minor
+  0% 1219/com.google.android.bluetooth: 0% user + 0% kernel / faults: 2 minor
+  0% 1907/kworker/1:3: 0% user + 0% kernel
+  0% 3593/com.android.shell: 0% user + 0% kernel / faults: 1 minor
+  0% 4038/com.google.android.ondevicepersonalization.services: 0% user + 0% kernel / faults: 2 minor
+  0% 9104/kworker/0:2-virtio_vsock: 0% user + 0% kernel
+ +0% 10989/dumpsys: 0% user + 0% kernel
+93% TOTAL: 15% user + 77% kernel + 0.1% iowait + 1.3% irq + 0% softirq

@@ -1,0 +1,25 @@
+{
+  "total_count": 1,
+  "artifacts": [
+    {
+      "id": 16826182743,
+      "node_id": "MDg6QXJ0aWZhY3QxNjgyNjE4Mjc0Mw==",
+      "name": "source-1",
+      "size_in_bytes": 3158,
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16826182743",
+      "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16826182743/zip",
+      "expired": false,
+      "digest": "sha256:a3252314703ef4e194a74fa8e6d41bc314ee91d83a2cf64b25247f6651618aa6",
+      "created_at": "2026-12-15T00:13:30Z",
+      "updated_at": "2026-12-15T00:13:30Z",
+      "expires_at": "2027-01-14T00:13:30Z",
+      "workflow_run": {
+        "id": 49426996777,
+        "repository_id": 1493799673,
+        "head_repository_id": 1493799673,
+        "head_branch": "feature/smart-streaming-host",
+        "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e"
+      }
+    }
+  ]
+}

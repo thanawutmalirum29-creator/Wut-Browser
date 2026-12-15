@@ -1,0 +1,177 @@
+{
+  "reviewer": "Agent3 / qa_security",
+  "status": "verified four-method diagnostic; full failure not reproduced",
+  "qualification": false,
+  "run": 49424709129,
+  "artifact": 16827525712,
+  "artifactSize": 27250831,
+  "artifactDigest": "sha256:718d7a693d7e418096eb1e469fc1e9af78483c4460be29476b747feb4fb64dd7",
+  "source": "179de6bf4990681929c065c2fc6a37a06c85723f",
+  "tree": "9fd6efd6a03a008aad73505407d38ec576242513",
+  "matchesReviewedTree": true,
+  "all17SourceAndGeneratedHashesVerified": true,
+  "everyExtractedZipAndTarMemberMatchesOriginal": true,
+  "runtimeUnchanged": true,
+  "summary": {
+    "tests": 4,
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0,
+    "runnerCompleted": true,
+    "incompleteTests": 0
+  },
+  "actualOrder": {
+    "expected": [
+      "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage",
+      "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges",
+      "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations",
+      "dev.wut.browser.ProfileLocalizationDeviceTest#englishAndThaiExplainProfilesAndCancelDestructiveActions"
+    ],
+    "started": [
+      "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage",
+      "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges",
+      "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations",
+      "dev.wut.browser.ProfileLocalizationDeviceTest#englishAndThaiExplainProfilesAndCancelDestructiveActions"
+    ],
+    "completed": [
+      "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage",
+      "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges",
+      "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations",
+      "dev.wut.browser.ProfileLocalizationDeviceTest#englishAndThaiExplainProfilesAndCancelDestructiveActions"
+    ],
+    "matches": true,
+    "outcomes": [
+      "passed",
+      "passed",
+      "passed",
+      "passed"
+    ],
+    "preludeActuallyPassed": true,
+    "targetNotSkipped": true
+  },
+  "initialState": {
+    "phase": "before_original_profile_test_setup",
+    "profiles": [
+      {
+        "id": "Default",
+        "name": "Default"
+      },
+      {
+        "id": "wut_2f20d52315b14a729ea221317eaf889a",
+        "name": "Owned route A"
+      },
+      {
+        "id": "wut_584c5ddbffb844649513446268d0a1bb",
+        "name": "Owned route B"
+      }
+    ],
+    "tabs": [
+      {
+        "id": "network-safe-seed",
+        "profileId": "Default"
+      },
+      {
+        "id": "dd5ebbe6-077e-479d-a85e-3312b1e2c7c7",
+        "profileId": "wut_2f20d52315b14a729ea221317eaf889a"
+      },
+      {
+        "id": "491aa2a1-5163-4084-9661-342a0314430a",
+        "profileId": "wut_584c5ddbffb844649513446268d0a1bb"
+      }
+    ],
+    "retiredProfileIds": [
+      "wut_cf70290943124ec18cf54f5af10c6346",
+      "wut_efe8e775d97742f4966011df40e0cf19"
+    ],
+    "profileOperations": [
+      {
+        "profileId": "wut_cf70290943124ec18cf54f5af10c6346",
+        "profileName": "wut_cf70290943124ec18cf54f5af10c6346",
+        "kind": "DELETE",
+        "status": "PENDING_RESTART",
+        "nativeComplete": false,
+        "affectedTabIds": []
+      },
+      {
+        "profileId": "wut_efe8e775d97742f4966011df40e0cf19",
+        "profileName": "wut_efe8e775d97742f4966011df40e0cf19",
+        "kind": "DELETE",
+        "status": "PENDING_RESTART",
+        "nativeComplete": false,
+        "affectedTabIds": []
+      }
+    ]
+  },
+  "swipes": {
+    "en": 12,
+    "th": 3
+  },
+  "snapshots": 30,
+  "lookupRecords": 53,
+  "captureTimingMs": {
+    "min": 127,
+    "median": 138.0,
+    "max": 251,
+    "total": 4492,
+    "afterThirdUpBeforeSuccess": 142
+  },
+  "observedRace": {
+    "lookupStartMs": 258981,
+    "lastMissMs": 258993,
+    "ownerCount": 1,
+    "actionCounts": [
+      0,
+      0
+    ],
+    "existingHierarchyObservedMs": 259073,
+    "gapMs": 80,
+    "ownedActionBounds": "[117,959][266,1012]",
+    "pngVisuallyInspected": "00-en-before.png shows exact owned card and enabled Go-to-tab fully visible",
+    "originalActionAfterObservation": "Helper continued with DOWN6 and UP3 before finding target"
+  },
+  "comparisons": {
+    "original434": {
+      "status": "failed",
+      "failedLanguage": "th",
+      "restoredProfiles": 3,
+      "restoredTabs": 3,
+      "languages": [
+        {
+          "language": "en",
+          "status": "passed",
+          "swipes": 3
+        },
+        {
+          "language": "th",
+          "status": "running",
+          "swipes": 10
+        }
+      ]
+    },
+    "original48": {
+      "status": "passed",
+      "failedLanguage": null,
+      "restoredProfiles": 3,
+      "restoredTabs": 3,
+      "languages": [
+        {
+          "language": "en",
+          "status": "passed",
+          "swipes": 12
+        },
+        {
+          "language": "th",
+          "status": "passed",
+          "swipes": 3
+        }
+      ]
+    }
+  },
+  "limits": [
+    "The80ms gap cannot distinguish ordinary recomposition from persistent observer cache staleness",
+    "Added capture timing can change lookup behavior;4.492s total read-only capture overhead measured",
+    "Initial profile count and selected original methods do not establish equivalence with all42 cases; omitted startup/cache/rendering load remains",
+    "Original434 Thai fourth-UP dismissal cause is not proven; its failed result is preserved",
+    "No source repair or final qualification claimed from this pass"
+  ]
+}

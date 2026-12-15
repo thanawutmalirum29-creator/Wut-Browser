@@ -1,0 +1,327 @@
+{
+  "reviewer": "Agent 3 / qa_security",
+  "run": 49426996803,
+  "attempt": 1,
+  "head": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+  "source": "a1db52f94668656eac8ab89f61745c38ac028282",
+  "tree": "d6bcaded77a253b497ef6c8922e10b3913d3cb4d",
+  "originals": [
+    {
+      "lane": "browser-cloud",
+      "artifact": {
+        "id": 16827911569,
+        "node_id": "MDg6QXJ0aWZhY3QxNjgyNzkxMTU2OQ==",
+        "name": "shadow-browser-cloud-1",
+        "size_in_bytes": 3450577,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16827911569",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16827911569/zip",
+        "expired": false,
+        "digest": "sha256:140f4440e0b26a84f3d1abb476614a504d20e92a55a9651f52d6ee5c9bf4204c",
+        "created_at": "2026-12-15T00:23:29Z",
+        "updated_at": "2026-12-15T00:23:29Z",
+        "expires_at": "2027-01-14T00:23:28Z",
+        "workflow_run": {
+          "id": 49426996803,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "feature/smart-streaming-host",
+          "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e"
+        }
+      },
+      "originalZipSha256": "140f4440e0b26a84f3d1abb476614a504d20e92a55a9651f52d6ee5c9bf4204c",
+      "originalMembersVerified": 161,
+      "uncompressedBytesVerified": 27194613,
+      "immutableBuildReceiptMatches": true
+    },
+    {
+      "lane": "controls",
+      "artifact": {
+        "id": 16826848787,
+        "node_id": "MDg6QXJ0aWZhY3QxNjgyNjg0ODc4Nw==",
+        "name": "shadow-controls-1",
+        "size_in_bytes": 7364838,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16826848787",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16826848787/zip",
+        "expired": false,
+        "digest": "sha256:f167c7ff57e423726c4a48d31af4d01b8a5848c102f6811abe5d38626cbe7016",
+        "created_at": "2026-12-15T00:23:49Z",
+        "updated_at": "2026-12-15T00:23:49Z",
+        "expires_at": "2027-01-14T00:23:48Z",
+        "workflow_run": {
+          "id": 49426996803,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "feature/smart-streaming-host",
+          "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e"
+        }
+      },
+      "originalZipSha256": "f167c7ff57e423726c4a48d31af4d01b8a5848c102f6811abe5d38626cbe7016",
+      "originalMembersVerified": 201,
+      "uncompressedBytesVerified": 32397322,
+      "immutableBuildReceiptMatches": true
+    },
+    {
+      "lane": "isolation",
+      "artifact": {
+        "id": 16825724731,
+        "node_id": "MDg6QXJ0aWZhY3QxNjgyNTcyNDczMQ==",
+        "name": "shadow-isolation-1",
+        "size_in_bytes": 4835273,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16825724731",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16825724731/zip",
+        "expired": false,
+        "digest": "sha256:f298779680cf5108b7c74eb4616593f835a342f0adc204cc254f0911aa060275",
+        "created_at": "2026-12-15T00:24:13Z",
+        "updated_at": "2026-12-15T00:24:13Z",
+        "expires_at": "2027-01-14T00:24:10Z",
+        "workflow_run": {
+          "id": 49426996803,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "feature/smart-streaming-host",
+          "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e"
+        }
+      },
+      "originalZipSha256": "f298779680cf5108b7c74eb4616593f835a342f0adc204cc254f0911aa060275",
+      "originalMembersVerified": 391,
+      "uncompressedBytesVerified": 34305096,
+      "immutableBuildReceiptMatches": true
+    },
+    {
+      "lane": "localization",
+      "artifact": {
+        "id": 16827976507,
+        "node_id": "MDg6QXJ0aWZhY3QxNjgyNzk3NjUwNw==",
+        "name": "shadow-localization-1",
+        "size_in_bytes": 2842418,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16827976507",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16827976507/zip",
+        "expired": false,
+        "digest": "sha256:7c798e6195005c3c1d86a7aee8707db8d189c119464f6f92fa4ec14b1aaf9741",
+        "created_at": "2026-12-15T00:23:03Z",
+        "updated_at": "2026-12-15T00:23:03Z",
+        "expires_at": "2027-01-14T00:23:02Z",
+        "workflow_run": {
+          "id": 49426996803,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "feature/smart-streaming-host",
+          "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e"
+        }
+      },
+      "originalZipSha256": "7c798e6195005c3c1d86a7aee8707db8d189c119464f6f92fa4ec14b1aaf9741",
+      "originalMembersVerified": 130,
+      "uncompressedBytesVerified": 20104254,
+      "immutableBuildReceiptMatches": true
+    },
+    {
+      "lane": "network-profiles",
+      "artifact": {
+        "id": 16827104140,
+        "node_id": "MDg6QXJ0aWZhY3QxNjgyNzEwNDE0MA==",
+        "name": "shadow-network-profiles-1",
+        "size_in_bytes": 4514125,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16827104140",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16827104140/zip",
+        "expired": false,
+        "digest": "sha256:4d258ce9cdd21acea5cab37c5f8b636bee526e201b12d88814ca4ac51d8e6003",
+        "created_at": "2026-12-15T00:24:01Z",
+        "updated_at": "2026-12-15T00:24:01Z",
+        "expires_at": "2027-01-14T00:24:00Z",
+        "workflow_run": {
+          "id": 49426996803,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "feature/smart-streaming-host",
+          "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e"
+        }
+      },
+      "originalZipSha256": "4d258ce9cdd21acea5cab37c5f8b636bee526e201b12d88814ca4ac51d8e6003",
+      "originalMembersVerified": 190,
+      "uncompressedBytesVerified": 27926979,
+      "immutableBuildReceiptMatches": true
+    },
+    {
+      "lane": "profile-upgrade",
+      "artifact": {
+        "id": 16827728235,
+        "node_id": "MDg6QXJ0aWZhY3QxNjgyNzcyODIzNQ==",
+        "name": "shadow-profile-upgrade-1",
+        "size_in_bytes": 2174422,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16827728235",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16827728235/zip",
+        "expired": false,
+        "digest": "sha256:8e5339882343b38c0f7b63e05e74203109b3d28f41c12eb7cedbca6bfa37843e",
+        "created_at": "2026-12-15T00:28:17Z",
+        "updated_at": "2026-12-15T00:28:17Z",
+        "expires_at": "2027-01-14T00:28:16Z",
+        "workflow_run": {
+          "id": 49426996803,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "feature/smart-streaming-host",
+          "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e"
+        }
+      },
+      "originalZipSha256": "8e5339882343b38c0f7b63e05e74203109b3d28f41c12eb7cedbca6bfa37843e",
+      "originalMembersVerified": 58,
+      "uncompressedBytesVerified": 21087516,
+      "immutableBuildReceiptMatches": true
+    },
+    {
+      "lane": "published-source-migration",
+      "artifact": {
+        "id": 16828315640,
+        "node_id": "MDg6QXJ0aWZhY3QxNjgyODMxNTY0MA==",
+        "name": "shadow-published-source-migration-1",
+        "size_in_bytes": 1815047,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16828315640",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16828315640/zip",
+        "expired": false,
+        "digest": "sha256:fb805f409cc8e8b5b7237cb55fb04484efbead18b99242caff571e83b681fce4",
+        "created_at": "2026-12-15T00:28:01Z",
+        "updated_at": "2026-12-15T00:28:01Z",
+        "expires_at": "2027-01-14T00:27:59Z",
+        "workflow_run": {
+          "id": 49426996803,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "feature/smart-streaming-host",
+          "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e"
+        }
+      },
+      "originalZipSha256": "fb805f409cc8e8b5b7237cb55fb04484efbead18b99242caff571e83b681fce4",
+      "originalMembersVerified": 45,
+      "uncompressedBytesVerified": 17911538,
+      "immutableBuildReceiptMatches": true
+    },
+    {
+      "lane": "same-source-upgrade",
+      "artifact": {
+        "id": 16828455461,
+        "node_id": "MDg6QXJ0aWZhY3QxNjgyODQ1NTQ2MQ==",
+        "name": "shadow-same-source-upgrade-1",
+        "size_in_bytes": 1152580,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16828455461",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16828455461/zip",
+        "expired": false,
+        "digest": "sha256:6f7c6d3ce8e48c61972bc98cca191440ed0a71e95e395ae60c510df027f060e9",
+        "created_at": "2026-12-15T00:28:51Z",
+        "updated_at": "2026-12-15T00:28:51Z",
+        "expires_at": "2027-01-14T00:28:50Z",
+        "workflow_run": {
+          "id": 49426996803,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "feature/smart-streaming-host",
+          "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e"
+        }
+      },
+      "originalZipSha256": "6f7c6d3ce8e48c61972bc98cca191440ed0a71e95e395ae60c510df027f060e9",
+      "originalMembersVerified": 46,
+      "uncompressedBytesVerified": 6442557,
+      "immutableBuildReceiptMatches": true
+    }
+  ],
+  "buildArtifact": {
+    "id": 16827602018,
+    "node_id": "MDg6QXJ0aWZhY3QxNjgyNzYwMjAxOA==",
+    "name": "android-inputs-1",
+    "size_in_bytes": 108721953,
+    "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16827602018",
+    "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16827602018/zip",
+    "expired": false,
+    "digest": "sha256:53a17ff2f639368450da8d0fa38fce70b17dff671a7d449aa22c1e1976121fe1",
+    "created_at": "2026-12-15T00:18:00Z",
+    "updated_at": "2026-12-15T00:18:00Z",
+    "expires_at": "2026-12-29T00:17:58Z",
+    "workflow_run": {
+      "id": 49426996803,
+      "repository_id": 1493799673,
+      "head_repository_id": 1493799673,
+      "head_branch": "feature/smart-streaming-host",
+      "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e"
+    }
+  },
+  "buildReceipt": {
+    "manifest": {
+      "attempt": 1,
+      "buildType": "debug",
+      "fixture": {
+        "caSha256": {
+          "trusted": "d221225b0005ee6e3ce49d0b11fa1da6aae878a1cbb6722d427bd281d548b649",
+          "untrusted": "d30442062de1de3f78f144dcb7079ce16ea600fb533a22865f91c631479f2faa"
+        },
+        "privateCaKeysRetained": false,
+        "reuseRequiresRemainingSeconds": 3600,
+        "scope": "Disposable test PKI; trust limited to localhost/127.0.0.1 in opted-in debug only",
+        "validityDays": 2
+      },
+      "repository": "thanawutmalirum29-creator/Wut-Browser",
+      "run": 49426996803,
+      "signer": "f2ae59b0b1186373a6193cd482afcf87cd07a3d94cd181860d438b4f494dc995",
+      "source": "a1db52f94668656eac8ab89f61745c38ac028282",
+      "tools": "36.0.0",
+      "tree": "d6bcaded77a253b497ef6c8922e10b3913d3cb4d",
+      "variants": {
+        "fixture": {
+          "code": 12,
+          "fixtures": true,
+          "sha256": {
+            "app-debug-androidTest.apk": "a9c70b31aada61f53f195edb54327c1f690e45e567e0c00fc5a66c622b8ac17e",
+            "app-debug.apk": "34dd417600069233ea286c83397dbed8584108e5484399b6e775809ec7ca9c60",
+            "output-metadata.json": "5be28a0d08297fc98dd48ddf17ec01933f9ea253de36c5c7b537059ea3be23a5"
+          },
+          "source": "a1db52f94668656eac8ab89f61745c38ac028282",
+          "version": "0.2.1"
+        },
+        "fixture-next": {
+          "code": 13,
+          "fixtures": true,
+          "sha256": {
+            "app-debug.apk": "d7d97d79cf2ce3c50bbcf2fb8c316d2c642915980751f3fabf43c78fbf8e0ac5",
+            "output-metadata.json": "ef28047a38db8363b373dfc70dfab19a9fe9b5d771bb5c4c0f97ac689868f1a8"
+          },
+          "source": "a1db52f94668656eac8ab89f61745c38ac028282",
+          "version": "0.2.1"
+        },
+        "plain": {
+          "code": 12,
+          "fixtures": false,
+          "sha256": {
+            "app-debug-androidTest.apk": "c0f381b13ad3e0341b8d0bdb53c4cf8cee779a77f73733a7c2bd07c973e6da3a",
+            "app-debug.apk": "50cb8a6b051f80d54456b80778826fbb12e29a5a4d33ce441a0d00ee1495b4a9",
+            "output-metadata.json": "5be28a0d08297fc98dd48ddf17ec01933f9ea253de36c5c7b537059ea3be23a5"
+          },
+          "source": "a1db52f94668656eac8ab89f61745c38ac028282",
+          "version": "0.2.1"
+        },
+        "plain-next": {
+          "code": 13,
+          "fixtures": false,
+          "sha256": {
+            "app-debug.apk": "dc41c7a90b5a4b0edd5d4e479b6147da52081fd31160ca05726f28de6d83598d",
+            "output-metadata.json": "ef28047a38db8363b373dfc70dfab19a9fe9b5d771bb5c4c0f97ac689868f1a8"
+          },
+          "source": "a1db52f94668656eac8ab89f61745c38ac028282",
+          "version": "0.2.1"
+        },
+        "published": {
+          "code": 11,
+          "fixtures": false,
+          "sha256": {
+            "app-debug-androidTest.apk": "cead5bc2bf2cbc4bf19432f58d3afb8315622201f38760efcdb47919d716ae6e",
+            "app-debug.apk": "8a24e424a45d9a93f5bba6d06c20d0c85704e44274a4f37c552e6c1c56406b26",
+            "output-metadata.json": "163ac6216c712352455b464214afa0bf8e5b4765ee4f3faf6468d2a4ddf394c1"
+          },
+          "source": "fb8f8933b8445ac08cd86afd3d55b5c1fe8c37fd",
+          "version": "0.2.0"
+        }
+      }
+    },
+    "artifactId": 16827602018,
+    "digest": "sha256:53a17ff2f639368450da8d0fa38fce70b17dff671a7d449aa22c1e1976121fe1"
+  },
+  "allEightOriginalsBoundToFreshPrimaryAPI": true,
+  "scope": "Original archive integrity and exact extraction/build-receipt provenance. Full canonical comparison is pending and no device tests were rerun."
+}

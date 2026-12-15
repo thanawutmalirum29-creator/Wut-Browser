@@ -1,0 +1,1734 @@
+{
+  "status": "passed",
+  "languages": [
+    {
+      "language": "en",
+      "status": "passed",
+      "multiProfileSupported": true,
+      "clearDataSupported": false,
+      "persistedLanguage": "en",
+      "restoredLanguage": "en",
+      "scrollGestures": [
+        {
+          "target": "Owned profile bede901b \/ Go to tab",
+          "direction": "DOWN",
+          "before": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "Each new tab has an independent profile. Existing shared tabs and sign-in popups keep their original session.",
+            "lastVisibleText": "Owned route A"
+          },
+          "status": "observed",
+          "x": 540,
+          "fromY": 1476,
+          "toY": 714,
+          "swipeSteps": 24,
+          "stepDelayMs": 21,
+          "endHoldMs": 120,
+          "swipeDelivered": true,
+          "injectionElapsedMs": 3474,
+          "after": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "Delete profile",
+            "lastVisibleText": "https:\/\/127.0.0.1:34691\/fixture"
+          },
+          "contentMoved": true
+        },
+        {
+          "target": "Owned profile bede901b \/ Go to tab",
+          "direction": "DOWN",
+          "before": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "Delete profile",
+            "lastVisibleText": "https:\/\/127.0.0.1:34691\/fixture"
+          },
+          "status": "observed",
+          "x": 540,
+          "fromY": 1476,
+          "toY": 714,
+          "swipeSteps": 24,
+          "stepDelayMs": 21,
+          "endHoldMs": 120,
+          "swipeDelivered": true,
+          "injectionElapsedMs": 3661,
+          "after": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "Owned route A",
+            "lastVisibleText": "WebView kept this profile loaded or rejected deletion. Cleanup remains queued for a process restart."
+          },
+          "contentMoved": true
+        },
+        {
+          "target": "Owned profile bede901b \/ Go to tab",
+          "direction": "DOWN",
+          "before": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "Owned route A",
+            "lastVisibleText": "WebView kept this profile loaded or rejected deletion. Cleanup remains queued for a process restart."
+          },
+          "status": "observed",
+          "x": 540,
+          "fromY": 1476,
+          "toY": 714,
+          "swipeSteps": 24,
+          "stepDelayMs": 21,
+          "endHoldMs": 120,
+          "swipeDelivered": true,
+          "injectionElapsedMs": 3410,
+          "after": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "https:\/\/127.0.0.1:34691\/fixture",
+            "lastVisibleText": "New profile name"
+          },
+          "contentMoved": true
+        },
+        {
+          "target": "Owned profile bede901b \/ Go to tab",
+          "direction": "DOWN",
+          "before": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "https:\/\/127.0.0.1:34691\/fixture",
+            "lastVisibleText": "New profile name"
+          },
+          "status": "observed",
+          "x": 540,
+          "fromY": 1476,
+          "toY": 714,
+          "swipeSteps": 24,
+          "stepDelayMs": 21,
+          "endHoldMs": 120,
+          "swipeDelivered": true,
+          "injectionElapsedMs": 3401,
+          "after": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "wut_cf70290943124ec18cf54f5af10c6346",
+            "lastVisibleText": "Create profile"
+          },
+          "contentMoved": true
+        },
+        {
+          "target": "Owned profile bede901b \/ Go to tab",
+          "direction": "DOWN",
+          "before": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "wut_cf70290943124ec18cf54f5af10c6346",
+            "lastVisibleText": "Create profile"
+          },
+          "status": "observed",
+          "x": 540,
+          "fromY": 1476,
+          "toY": 714,
+          "swipeSteps": 24,
+          "stepDelayMs": 21,
+          "endHoldMs": 120,
+          "swipeDelivered": true,
+          "injectionElapsedMs": 3443,
+          "after": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "wut_cf70290943124ec18cf54f5af10c6346",
+            "lastVisibleText": "Create profile"
+          },
+          "contentMoved": false
+        },
+        {
+          "target": "Owned profile bede901b \/ Go to tab",
+          "direction": "DOWN",
+          "before": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "wut_cf70290943124ec18cf54f5af10c6346",
+            "lastVisibleText": "Create profile"
+          },
+          "status": "observed",
+          "x": 540,
+          "fromY": 1476,
+          "toY": 714,
+          "swipeSteps": 24,
+          "stepDelayMs": 21,
+          "endHoldMs": 120,
+          "swipeDelivered": true,
+          "injectionElapsedMs": 3595,
+          "after": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "wut_cf70290943124ec18cf54f5af10c6346",
+            "lastVisibleText": "Create profile"
+          },
+          "contentMoved": false
+        },
+        {
+          "target": "Owned profile bede901b \/ Go to tab",
+          "direction": "UP",
+          "before": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "wut_cf70290943124ec18cf54f5af10c6346",
+            "lastVisibleText": "Create profile"
+          },
+          "status": "observed",
+          "x": 540,
+          "fromY": 714,
+          "toY": 1476,
+          "swipeSteps": 24,
+          "stepDelayMs": 21,
+          "endHoldMs": 120,
+          "swipeDelivered": true,
+          "injectionElapsedMs": 3622,
+          "after": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "Delete profile",
+            "lastVisibleText": "WebView kept this profile loaded or rejected deletion. Cleanup remains queued for a process restart."
+          },
+          "contentMoved": true
+        },
+        {
+          "target": "Owned profile bede901b \/ Go to tab",
+          "direction": "UP",
+          "before": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "Delete profile",
+            "lastVisibleText": "WebView kept this profile loaded or rejected deletion. Cleanup remains queued for a process restart."
+          },
+          "status": "observed",
+          "x": 540,
+          "fromY": 714,
+          "toY": 1476,
+          "swipeSteps": 24,
+          "stepDelayMs": 21,
+          "endHoldMs": 120,
+          "swipeDelivered": true,
+          "injectionElapsedMs": 3565,
+          "after": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "Delete profile",
+            "lastVisibleText": "WebView kept this profile loaded or rejected deletion. Cleanup remains queued for a process restart."
+          },
+          "contentMoved": false
+        },
+        {
+          "target": "Owned profile bede901b \/ Go to tab",
+          "direction": "UP",
+          "before": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "1 open tabs",
+            "lastVisibleText": "WebView kept this profile loaded or rejected deletion. Cleanup remains queued for a process restart."
+          },
+          "status": "observed",
+          "x": 540,
+          "fromY": 714,
+          "toY": 1476,
+          "swipeSteps": 24,
+          "stepDelayMs": 21,
+          "endHoldMs": 120,
+          "swipeDelivered": true,
+          "injectionElapsedMs": 3599,
+          "after": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "Owned profile bede901b",
+            "lastVisibleText": "Delete profile"
+          },
+          "contentMoved": true
+        },
+        {
+          "target": "Complete profile clearing is unavailable on this WebView; the Clear data button is disabled.",
+          "direction": "DOWN",
+          "before": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "Owned profile bede901b",
+            "lastVisibleText": "Delete profile"
+          },
+          "status": "observed",
+          "x": 540,
+          "fromY": 1476,
+          "toY": 714,
+          "swipeSteps": 24,
+          "stepDelayMs": 21,
+          "endHoldMs": 120,
+          "swipeDelivered": true,
+          "injectionElapsedMs": 3694,
+          "after": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "1 open tabs",
+            "lastVisibleText": "wut_cf70290943124ec18cf54f5af10c6346"
+          },
+          "contentMoved": true
+        },
+        {
+          "target": "Complete profile clearing is unavailable on this WebView; the Clear data button is disabled.",
+          "direction": "DOWN",
+          "before": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "1 open tabs",
+            "lastVisibleText": "wut_cf70290943124ec18cf54f5af10c6346"
+          },
+          "status": "observed",
+          "x": 540,
+          "fromY": 1476,
+          "toY": 714,
+          "swipeSteps": 24,
+          "stepDelayMs": 21,
+          "endHoldMs": 120,
+          "swipeDelivered": true,
+          "injectionElapsedMs": 3380,
+          "after": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "Delete profile",
+            "lastVisibleText": "WebView kept this profile loaded or rejected deletion. Cleanup remains queued for a process restart."
+          },
+          "contentMoved": true
+        },
+        {
+          "target": "Complete profile clearing is unavailable on this WebView; the Clear data button is disabled.",
+          "direction": "DOWN",
+          "before": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "Delete profile",
+            "lastVisibleText": "WebView kept this profile loaded or rejected deletion. Cleanup remains queued for a process restart."
+          },
+          "status": "observed",
+          "x": 540,
+          "fromY": 1476,
+          "toY": 714,
+          "swipeSteps": 24,
+          "stepDelayMs": 21,
+          "endHoldMs": 120,
+          "swipeDelivered": true,
+          "injectionElapsedMs": 3553,
+          "after": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "wut_cf70290943124ec18cf54f5af10c6346",
+            "lastVisibleText": "Create profile"
+          },
+          "contentMoved": true
+        }
+      ],
+      "renderedNewTabLabels": [
+        "New independent profile",
+        "Each tab starts with separate website data and its own session.",
+        "Local · This device",
+        "Auto Cloud"
+      ],
+      "renderedProfileLabels": [
+        "Each new tab has an independent profile. Existing shared tabs and sign-in popups keep their original session.",
+        "Closing a tab keeps its local profile and website address. Reopening a cloud profile starts a new remote session.",
+        "Open profile",
+        "Go to tab",
+        "Complete profile clearing is unavailable on this WebView; the Clear data button is disabled."
+      ],
+      "captures": {
+        "newTab": {
+          "hierarchy": "files\/profile-localization-en-new-tab.xml",
+          "screenshot": "files\/profile-localization-en-new-tab.png"
+        },
+        "profiles": {
+          "hierarchy": "files\/profile-localization-en-profiles.xml",
+          "screenshot": "files\/profile-localization-en-profiles.png"
+        },
+        "clear": {
+          "hierarchy": "files\/profile-localization-en-clear.xml",
+          "screenshot": "files\/profile-localization-en-clear.png"
+        },
+        "delete": {
+          "hierarchy": "files\/profile-localization-en-delete.xml",
+          "screenshot": "files\/profile-localization-en-delete.png"
+        }
+      },
+      "newTabCancelledWithoutChanges": true,
+      "newTabCapabilityExplanation": "independent_supported",
+      "retainedProfileReopen": {
+        "status": "passed",
+        "profileId": "profile-ui-bede901b-c21a-46b6-80d7-bc1c26de42e7",
+        "actualNativeProfileId": "profile-ui-bede901b-c21a-46b6-80d7-bc1c26de42e7",
+        "closedTabId": "2b1ff942-2d0b-42ce-b37d-62ac4c967af9",
+        "reopenedTabId": "58a83b3f-5f37-4fa9-be4e-c7271d7a0d7e",
+        "retainedMarkerUnchanged": true
+      },
+      "clearCancellation": {
+        "status": "unsupported",
+        "buttonEnabled": false,
+        "controlClass": "android.view.View",
+        "controlClickable": true,
+        "controlBounds": "[319,560][550,686]",
+        "labelEnabled": true,
+        "storedMarkerUnchanged": true,
+        "disabledTapHadNoEffect": true,
+        "profileIdsUnchanged": true,
+        "tabProfileIdsUnchanged": true,
+        "sameWebViewAndDocument": true,
+        "noTargetOperation": true,
+        "reason": "DELETE_BROWSING_DATA unavailable",
+        "renderedCapabilityExplanation": "Complete profile clearing is unavailable on this WebView; the Clear data button is disabled."
+      },
+      "deleteCancellation": {
+        "status": "cancelled",
+        "renderedMessage": "Permanently delete Owned profile bede901b, its website data and all of its tabs? If WebView keeps the profile loaded, final removal waits for the next app process start.",
+        "profileIdsUnchanged": true,
+        "tabProfileIdsUnchanged": true,
+        "sameWebViewAndDocument": true,
+        "noTargetOperation": true,
+        "storedMarkerUnchanged": true
+      },
+      "profileId": "profile-ui-bede901b-c21a-46b6-80d7-bc1c26de42e7",
+      "ownedFixtureOnly": true,
+      "noDestructiveOperationRequested": true
+    },
+    {
+      "language": "th",
+      "status": "passed",
+      "multiProfileSupported": true,
+      "clearDataSupported": false,
+      "persistedLanguage": "th",
+      "restoredLanguage": "th",
+      "scrollGestures": [
+        {
+          "target": "WebView รุ่นนี้ยังไม่มี API ล้างข้อมูลโปรไฟล์อย่างครบถ้วน จึงปิดปุ่มล้างข้อมูลไว้",
+          "direction": "DOWN",
+          "before": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "ทุกแท็บใหม่มีโปรไฟล์อิสระ แท็บเก่าที่เคยใช้โปรไฟล์ร่วมกันและป๊อปอัปล็อกอินยังใช้เซสชันเดิม",
+            "lastVisibleText": "Owned route A"
+          },
+          "status": "observed",
+          "x": 540,
+          "fromY": 1476,
+          "toY": 714,
+          "swipeSteps": 24,
+          "stepDelayMs": 21,
+          "endHoldMs": 120,
+          "swipeDelivered": true,
+          "injectionElapsedMs": 3546,
+          "after": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "ทุกแท็บใหม่มีโปรไฟล์อิสระ แท็บเก่าที่เคยใช้โปรไฟล์ร่วมกันและป๊อปอัปล็อกอินยังใช้เซสชันเดิม",
+            "lastVisibleText": "Owned route A"
+          },
+          "contentMoved": false
+        },
+        {
+          "target": "WebView รุ่นนี้ยังไม่มี API ล้างข้อมูลโปรไฟล์อย่างครบถ้วน จึงปิดปุ่มล้างข้อมูลไว้",
+          "direction": "DOWN",
+          "before": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "ลบโปรไฟล์",
+            "lastVisibleText": "https:\/\/127.0.0.1:34691\/fixture"
+          },
+          "status": "observed",
+          "x": 540,
+          "fromY": 1476,
+          "toY": 714,
+          "swipeSteps": 24,
+          "stepDelayMs": 21,
+          "endHoldMs": 120,
+          "swipeDelivered": true,
+          "injectionElapsedMs": 3941,
+          "after": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "Owned route A",
+            "lastVisibleText": "WebView ยังถือโปรไฟล์อยู่หรือปฏิเสธการลบ จึงรอลบเมื่อเริ่มโปรเซสใหม่"
+          },
+          "contentMoved": true
+        },
+        {
+          "target": "WebView รุ่นนี้ยังไม่มี API ล้างข้อมูลโปรไฟล์อย่างครบถ้วน จึงปิดปุ่มล้างข้อมูลไว้",
+          "direction": "DOWN",
+          "before": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "Owned route A",
+            "lastVisibleText": "WebView ยังถือโปรไฟล์อยู่หรือปฏิเสธการลบ จึงรอลบเมื่อเริ่มโปรเซสใหม่"
+          },
+          "status": "observed",
+          "x": 540,
+          "fromY": 1476,
+          "toY": 714,
+          "swipeSteps": 24,
+          "stepDelayMs": 21,
+          "endHoldMs": 120,
+          "swipeDelivered": true,
+          "injectionElapsedMs": 3421,
+          "after": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "https:\/\/127.0.0.1:34691\/fixture",
+            "lastVisibleText": "ชื่อโปรไฟล์ใหม่"
+          },
+          "contentMoved": true
+        }
+      ],
+      "renderedNewTabLabels": [
+        "โปรไฟล์อิสระใหม่",
+        "ทุกแท็บมีข้อมูลเว็บไซต์และเซสชันของตัวเอง",
+        "Local · เครื่องนี้",
+        "Auto Cloud"
+      ],
+      "renderedProfileLabels": [
+        "ทุกแท็บใหม่มีโปรไฟล์อิสระ แท็บเก่าที่เคยใช้โปรไฟล์ร่วมกันและป๊อปอัปล็อกอินยังใช้เซสชันเดิม",
+        "ปิดแท็บแล้วโปรไฟล์ในเครื่องและที่อยู่เว็บไซต์ยังคงอยู่ การเปิดโปรไฟล์คลาวด์คืนจะเริ่มเซสชันคลาวด์ใหม่",
+        "เปิดโปรไฟล์",
+        "ไปยังแท็บ",
+        "WebView รุ่นนี้ยังไม่มี API ล้างข้อมูลโปรไฟล์อย่างครบถ้วน จึงปิดปุ่มล้างข้อมูลไว้"
+      ],
+      "captures": {
+        "newTab": {
+          "hierarchy": "files\/profile-localization-th-new-tab.xml",
+          "screenshot": "files\/profile-localization-th-new-tab.png"
+        },
+        "profiles": {
+          "hierarchy": "files\/profile-localization-th-profiles.xml",
+          "screenshot": "files\/profile-localization-th-profiles.png"
+        },
+        "clear": {
+          "hierarchy": "files\/profile-localization-th-clear.xml",
+          "screenshot": "files\/profile-localization-th-clear.png"
+        },
+        "delete": {
+          "hierarchy": "files\/profile-localization-th-delete.xml",
+          "screenshot": "files\/profile-localization-th-delete.png"
+        }
+      },
+      "newTabCancelledWithoutChanges": true,
+      "newTabCapabilityExplanation": "independent_supported",
+      "retainedProfileReopen": {
+        "status": "passed",
+        "profileId": "profile-ui-bede901b-c21a-46b6-80d7-bc1c26de42e7",
+        "actualNativeProfileId": "profile-ui-bede901b-c21a-46b6-80d7-bc1c26de42e7",
+        "closedTabId": "58a83b3f-5f37-4fa9-be4e-c7271d7a0d7e",
+        "reopenedTabId": "e58d6901-ff52-4e34-9829-d59edbc90dd3",
+        "retainedMarkerUnchanged": true
+      },
+      "clearCancellation": {
+        "status": "unsupported",
+        "buttonEnabled": false,
+        "controlClass": "android.view.View",
+        "controlClickable": true,
+        "controlBounds": "[323,923][537,1049]",
+        "labelEnabled": true,
+        "storedMarkerUnchanged": true,
+        "disabledTapHadNoEffect": true,
+        "profileIdsUnchanged": true,
+        "tabProfileIdsUnchanged": true,
+        "sameWebViewAndDocument": true,
+        "noTargetOperation": true,
+        "reason": "DELETE_BROWSING_DATA unavailable",
+        "renderedCapabilityExplanation": "WebView รุ่นนี้ยังไม่มี API ล้างข้อมูลโปรไฟล์อย่างครบถ้วน จึงปิดปุ่มล้างข้อมูลไว้"
+      },
+      "deleteCancellation": {
+        "status": "cancelled",
+        "renderedMessage": "ลบ Owned profile bede901b ข้อมูลเว็บไซต์ และแท็บทั้งหมดของโปรไฟล์นี้อย่างถาวรหรือไม่? หาก WebView ยังเก็บโปรไฟล์ไว้ การลบขั้นสุดท้ายจะรอเมื่อเริ่มโปรเซสแอปใหม่",
+        "profileIdsUnchanged": true,
+        "tabProfileIdsUnchanged": true,
+        "sameWebViewAndDocument": true,
+        "noTargetOperation": true,
+        "storedMarkerUnchanged": true
+      },
+      "profileId": "profile-ui-bede901b-c21a-46b6-80d7-bc1c26de42e7",
+      "ownedFixtureOnly": true,
+      "noDestructiveOperationRequested": true
+    }
+  ],
+  "fixtureUrl": "https:\/\/appassets.androidplatform.net\/test\/profiles\/index.html",
+  "sdk": 35,
+  "device": "sdk_gphone64_x86_64",
+  "requiredByRun": false,
+  "externalNavigation": false,
+  "destructiveActionsConfirmed": false,
+  "visualReviewRequired": true,
+  "ownedProfileId": "profile-ui-bede901b-c21a-46b6-80d7-bc1c26de42e7",
+  "observerRetries": [],
+  "panelDiagnostics": [
+    {
+      "index": 0,
+      "language": "en",
+      "target": "Owned profile bede901b \/ Go to tab",
+      "direction": "DOWN",
+      "phase": "before",
+      "elapsedRealtimeMs": 259096,
+      "hierarchyObservedElapsedRealtimeMs": 259073,
+      "profileFindCount": 9,
+      "viewport": {
+        "bounds": "[53,333][1027,1857]",
+        "firstVisibleText": "Each new tab has an independent profile. Existing shared tabs and sign-in popups keep their original session.",
+        "lastVisibleText": "Owned route A"
+      },
+      "hierarchy": "files\/profile-panel-diagnostic\/00-en-before.xml",
+      "screenshot": "files\/profile-panel-diagnostic\/00-en-before.png",
+      "screenshotCaptured": true,
+      "ownerAndActionXmlNodes": [
+        {
+          "text": "Owned profile bede901b",
+          "package": "dev.wut.browser",
+          "class": "android.widget.TextView",
+          "bounds": "[143,702][869,765]",
+          "enabled": "true",
+          "clickable": "false"
+        },
+        {
+          "text": "Go to tab",
+          "package": "dev.wut.browser",
+          "class": "android.widget.TextView",
+          "bounds": "[117,959][266,1012]",
+          "enabled": "true",
+          "clickable": "false"
+        },
+        {
+          "text": "Go to tab",
+          "package": "dev.wut.browser",
+          "class": "android.widget.TextView",
+          "bounds": "[117,1559][266,1612]",
+          "enabled": "true",
+          "clickable": "false"
+        }
+      ],
+      "status": "observed",
+      "finishedElapsedRealtimeMs": 259346
+    },
+    {
+      "index": 1,
+      "language": "en",
+      "target": "Owned profile bede901b \/ Go to tab",
+      "direction": "DOWN",
+      "phase": "after",
+      "elapsedRealtimeMs": 263022,
+      "hierarchyObservedElapsedRealtimeMs": 263017,
+      "profileFindCount": 9,
+      "viewport": {
+        "bounds": "[53,333][1027,1857]",
+        "firstVisibleText": "Delete profile",
+        "lastVisibleText": "https:\/\/127.0.0.1:34691\/fixture"
+      },
+      "hierarchy": "files\/profile-panel-diagnostic\/01-en-after.xml",
+      "screenshot": "files\/profile-panel-diagnostic\/01-en-after.png",
+      "screenshotCaptured": true,
+      "ownerAndActionXmlNodes": [
+        {
+          "text": "Go to tab",
+          "package": "dev.wut.browser",
+          "class": "android.widget.TextView",
+          "bounds": "[117,818][266,871]",
+          "enabled": "true",
+          "clickable": "false"
+        }
+      ],
+      "status": "observed",
+      "finishedElapsedRealtimeMs": 263160
+    },
+    {
+      "index": 2,
+      "language": "en",
+      "target": "Owned profile bede901b \/ Go to tab",
+      "direction": "DOWN",
+      "phase": "before",
+      "elapsedRealtimeMs": 263174,
+      "hierarchyObservedElapsedRealtimeMs": 263170,
+      "profileFindCount": 10,
+      "viewport": {
+        "bounds": "[53,333][1027,1857]",
+        "firstVisibleText": "Delete profile",
+        "lastVisibleText": "https:\/\/127.0.0.1:34691\/fixture"
+      },
+      "hierarchy": "files\/profile-panel-diagnostic\/02-en-before.xml",
+      "screenshot": "files\/profile-panel-diagnostic\/02-en-before.png",
+      "screenshotCaptured": true,
+      "ownerAndActionXmlNodes": [
+        {
+          "text": "Go to tab",
+          "package": "dev.wut.browser",
+          "class": "android.widget.TextView",
+          "bounds": "[117,818][266,871]",
+          "enabled": "true",
+          "clickable": "false"
+        }
+      ],
+      "status": "observed",
+      "finishedElapsedRealtimeMs": 263301
+    },
+    {
+      "index": 3,
+      "language": "en",
+      "target": "Owned profile bede901b \/ Go to tab",
+      "direction": "DOWN",
+      "phase": "after",
+      "elapsedRealtimeMs": 267164,
+      "hierarchyObservedElapsedRealtimeMs": 267147,
+      "profileFindCount": 10,
+      "viewport": {
+        "bounds": "[53,333][1027,1857]",
+        "firstVisibleText": "Owned route A",
+        "lastVisibleText": "WebView kept this profile loaded or rejected deletion. Cleanup remains queued for a process restart."
+      },
+      "hierarchy": "files\/profile-panel-diagnostic\/03-en-after.xml",
+      "screenshot": "files\/profile-panel-diagnostic\/03-en-after.png",
+      "screenshotCaptured": true,
+      "ownerAndActionXmlNodes": [],
+      "status": "observed",
+      "finishedElapsedRealtimeMs": 267295
+    },
+    {
+      "index": 4,
+      "language": "en",
+      "target": "Owned profile bede901b \/ Go to tab",
+      "direction": "DOWN",
+      "phase": "before",
+      "elapsedRealtimeMs": 267308,
+      "hierarchyObservedElapsedRealtimeMs": 267304,
+      "profileFindCount": 11,
+      "viewport": {
+        "bounds": "[53,333][1027,1857]",
+        "firstVisibleText": "Owned route A",
+        "lastVisibleText": "WebView kept this profile loaded or rejected deletion. Cleanup remains queued for a process restart."
+      },
+      "hierarchy": "files\/profile-panel-diagnostic\/04-en-before.xml",
+      "screenshot": "files\/profile-panel-diagnostic\/04-en-before.png",
+      "screenshotCaptured": true,
+      "ownerAndActionXmlNodes": [],
+      "status": "observed",
+      "finishedElapsedRealtimeMs": 267443
+    },
+    {
+      "index": 5,
+      "language": "en",
+      "target": "Owned profile bede901b \/ Go to tab",
+      "direction": "DOWN",
+      "phase": "after",
+      "elapsedRealtimeMs": 271014,
+      "hierarchyObservedElapsedRealtimeMs": 271010,
+      "profileFindCount": 11,
+      "viewport": {
+        "bounds": "[53,333][1027,1857]",
+        "firstVisibleText": "https:\/\/127.0.0.1:34691\/fixture",
+        "lastVisibleText": "New profile name"
+      },
+      "hierarchy": "files\/profile-panel-diagnostic\/05-en-after.xml",
+      "screenshot": "files\/profile-panel-diagnostic\/05-en-after.png",
+      "screenshotCaptured": true,
+      "ownerAndActionXmlNodes": [],
+      "status": "observed",
+      "finishedElapsedRealtimeMs": 271155
+    },
+    {
+      "index": 6,
+      "language": "en",
+      "target": "Owned profile bede901b \/ Go to tab",
+      "direction": "DOWN",
+      "phase": "before",
+      "elapsedRealtimeMs": 271170,
+      "hierarchyObservedElapsedRealtimeMs": 271167,
+      "profileFindCount": 12,
+      "viewport": {
+        "bounds": "[53,333][1027,1857]",
+        "firstVisibleText": "https:\/\/127.0.0.1:34691\/fixture",
+        "lastVisibleText": "New profile name"
+      },
+      "hierarchy": "files\/profile-panel-diagnostic\/06-en-before.xml",
+      "screenshot": "files\/profile-panel-diagnostic\/06-en-before.png",
+      "screenshotCaptured": true,
+      "ownerAndActionXmlNodes": [],
+      "status": "observed",
+      "finishedElapsedRealtimeMs": 271303
+    },
+    {
+      "index": 7,
+      "language": "en",
+      "target": "Owned profile bede901b \/ Go to tab",
+      "direction": "DOWN",
+      "phase": "after",
+      "elapsedRealtimeMs": 274876,
+      "hierarchyObservedElapsedRealtimeMs": 274865,
+      "profileFindCount": 12,
+      "viewport": {
+        "bounds": "[53,333][1027,1857]",
+        "firstVisibleText": "wut_cf70290943124ec18cf54f5af10c6346",
+        "lastVisibleText": "Create profile"
+      },
+      "hierarchy": "files\/profile-panel-diagnostic\/07-en-after.xml",
+      "screenshot": "files\/profile-panel-diagnostic\/07-en-after.png",
+      "screenshotCaptured": true,
+      "ownerAndActionXmlNodes": [],
+      "status": "observed",
+      "finishedElapsedRealtimeMs": 275014
+    },
+    {
+      "index": 8,
+      "language": "en",
+      "target": "Owned profile bede901b \/ Go to tab",
+      "direction": "DOWN",
+      "phase": "before",
+      "elapsedRealtimeMs": 275027,
+      "hierarchyObservedElapsedRealtimeMs": 275023,
+      "profileFindCount": 13,
+      "viewport": {
+        "bounds": "[53,333][1027,1857]",
+        "firstVisibleText": "wut_cf70290943124ec18cf54f5af10c6346",
+        "lastVisibleText": "Create profile"
+      },
+      "hierarchy": "files\/profile-panel-diagnostic\/08-en-before.xml",
+      "screenshot": "files\/profile-panel-diagnostic\/08-en-before.png",
+      "screenshotCaptured": true,
+      "ownerAndActionXmlNodes": [],
+      "status": "observed",
+      "finishedElapsedRealtimeMs": 275164
+    },
+    {
+      "index": 9,
+      "language": "en",
+      "target": "Owned profile bede901b \/ Go to tab",
+      "direction": "DOWN",
+      "phase": "after",
+      "elapsedRealtimeMs": 278752,
+      "hierarchyObservedElapsedRealtimeMs": 278747,
+      "profileFindCount": 13,
+      "viewport": {
+        "bounds": "[53,333][1027,1857]",
+        "firstVisibleText": "wut_cf70290943124ec18cf54f5af10c6346",
+        "lastVisibleText": "Create profile"
+      },
+      "hierarchy": "files\/profile-panel-diagnostic\/09-en-after.xml",
+      "screenshot": "files\/profile-panel-diagnostic\/09-en-after.png",
+      "screenshotCaptured": true,
+      "ownerAndActionXmlNodes": [],
+      "status": "observed",
+      "finishedElapsedRealtimeMs": 279003
+    },
+    {
+      "index": 10,
+      "language": "en",
+      "target": "Owned profile bede901b \/ Go to tab",
+      "direction": "DOWN",
+      "phase": "before",
+      "elapsedRealtimeMs": 279015,
+      "hierarchyObservedElapsedRealtimeMs": 279012,
+      "profileFindCount": 14,
+      "viewport": {
+        "bounds": "[53,333][1027,1857]",
+        "firstVisibleText": "wut_cf70290943124ec18cf54f5af10c6346",
+        "lastVisibleText": "Create profile"
+      },
+      "hierarchy": "files\/profile-panel-diagnostic\/10-en-before.xml",
+      "screenshot": "files\/profile-panel-diagnostic\/10-en-before.png",
+      "screenshotCaptured": true,
+      "ownerAndActionXmlNodes": [],
+      "status": "observed",
+      "finishedElapsedRealtimeMs": 279150
+    },
+    {
+      "index": 11,
+      "language": "en",
+      "target": "Owned profile bede901b \/ Go to tab",
+      "direction": "DOWN",
+      "phase": "after",
+      "elapsedRealtimeMs": 282884,
+      "hierarchyObservedElapsedRealtimeMs": 282881,
+      "profileFindCount": 14,
+      "viewport": {
+        "bounds": "[53,333][1027,1857]",
+        "firstVisibleText": "wut_cf70290943124ec18cf54f5af10c6346",
+        "lastVisibleText": "Create profile"
+      },
+      "hierarchy": "files\/profile-panel-diagnostic\/11-en-after.xml",
+      "screenshot": "files\/profile-panel-diagnostic\/11-en-after.png",
+      "screenshotCaptured": true,
+      "ownerAndActionXmlNodes": [],
+      "status": "observed",
+      "finishedElapsedRealtimeMs": 283026
+    },
+    {
+      "index": 12,
+      "language": "en",
+      "target": "Owned profile bede901b \/ Go to tab",
+      "direction": "UP",
+      "phase": "before",
+      "elapsedRealtimeMs": 283037,
+      "hierarchyObservedElapsedRealtimeMs": 283034,
+      "profileFindCount": 15,
+      "viewport": {
+        "bounds": "[53,333][1027,1857]",
+        "firstVisibleText": "wut_cf70290943124ec18cf54f5af10c6346",
+        "lastVisibleText": "Create profile"
+      },
+      "hierarchy": "files\/profile-panel-diagnostic\/12-en-before.xml",
+      "screenshot": "files\/profile-panel-diagnostic\/12-en-before.png",
+      "screenshotCaptured": true,
+      "ownerAndActionXmlNodes": [],
+      "status": "observed",
+      "finishedElapsedRealtimeMs": 283168
+    },
+    {
+      "index": 13,
+      "language": "en",
+      "target": "Owned profile bede901b \/ Go to tab",
+      "direction": "UP",
+      "phase": "after",
+      "elapsedRealtimeMs": 287068,
+      "hierarchyObservedElapsedRealtimeMs": 287062,
+      "profileFindCount": 15,
+      "viewport": {
+        "bounds": "[53,333][1027,1857]",
+        "firstVisibleText": "Delete profile",
+        "lastVisibleText": "WebView kept this profile loaded or rejected deletion. Cleanup remains queued for a process restart."
+      },
+      "hierarchy": "files\/profile-panel-diagnostic\/13-en-after.xml",
+      "screenshot": "files\/profile-panel-diagnostic\/13-en-after.png",
+      "screenshotCaptured": true,
+      "ownerAndActionXmlNodes": [],
+      "status": "observed",
+      "finishedElapsedRealtimeMs": 287218
+    },
+    {
+      "index": 14,
+      "language": "en",
+      "target": "Owned profile bede901b \/ Go to tab",
+      "direction": "UP",
+      "phase": "before",
+      "elapsedRealtimeMs": 287230,
+      "hierarchyObservedElapsedRealtimeMs": 287226,
+      "profileFindCount": 16,
+      "viewport": {
+        "bounds": "[53,333][1027,1857]",
+        "firstVisibleText": "Delete profile",
+        "lastVisibleText": "WebView kept this profile loaded or rejected deletion. Cleanup remains queued for a process restart."
+      },
+      "hierarchy": "files\/profile-panel-diagnostic\/14-en-before.xml",
+      "screenshot": "files\/profile-panel-diagnostic\/14-en-before.png",
+      "screenshotCaptured": true,
+      "ownerAndActionXmlNodes": [],
+      "status": "observed",
+      "finishedElapsedRealtimeMs": 287358
+    },
+    {
+      "index": 15,
+      "language": "en",
+      "target": "Owned profile bede901b \/ Go to tab",
+      "direction": "UP",
+      "phase": "after",
+      "elapsedRealtimeMs": 291076,
+      "hierarchyObservedElapsedRealtimeMs": 291073,
+      "profileFindCount": 16,
+      "viewport": {
+        "bounds": "[53,333][1027,1857]",
+        "firstVisibleText": "Delete profile",
+        "lastVisibleText": "WebView kept this profile loaded or rejected deletion. Cleanup remains queued for a process restart."
+      },
+      "hierarchy": "files\/profile-panel-diagnostic\/15-en-after.xml",
+      "screenshot": "files\/profile-panel-diagnostic\/15-en-after.png",
+      "screenshotCaptured": true,
+      "ownerAndActionXmlNodes": [],
+      "status": "observed",
+      "finishedElapsedRealtimeMs": 291205
+    },
+    {
+      "index": 16,
+      "language": "en",
+      "target": "Owned profile bede901b \/ Go to tab",
+      "direction": "UP",
+      "phase": "before",
+      "elapsedRealtimeMs": 291220,
+      "hierarchyObservedElapsedRealtimeMs": 291216,
+      "profileFindCount": 17,
+      "viewport": {
+        "bounds": "[53,333][1027,1857]",
+        "firstVisibleText": "1 open tabs",
+        "lastVisibleText": "WebView kept this profile loaded or rejected deletion. Cleanup remains queued for a process restart."
+      },
+      "hierarchy": "files\/profile-panel-diagnostic\/16-en-before.xml",
+      "screenshot": "files\/profile-panel-diagnostic\/16-en-before.png",
+      "screenshotCaptured": true,
+      "ownerAndActionXmlNodes": [
+        {
+          "text": "Go to tab",
+          "package": "dev.wut.browser",
+          "class": "android.widget.TextView",
+          "bounds": "[117,455][266,508]",
+          "enabled": "true",
+          "clickable": "false"
+        }
+      ],
+      "status": "observed",
+      "finishedElapsedRealtimeMs": 291356
+    },
+    {
+      "index": 17,
+      "language": "en",
+      "target": "Owned profile bede901b \/ Go to tab",
+      "direction": "UP",
+      "phase": "after",
+      "elapsedRealtimeMs": 295125,
+      "hierarchyObservedElapsedRealtimeMs": 295120,
+      "profileFindCount": 17,
+      "viewport": {
+        "bounds": "[53,333][1027,1857]",
+        "firstVisibleText": "Owned profile bede901b",
+        "lastVisibleText": "Delete profile"
+      },
+      "hierarchy": "files\/profile-panel-diagnostic\/17-en-after.xml",
+      "screenshot": "files\/profile-panel-diagnostic\/17-en-after.png",
+      "screenshotCaptured": true,
+      "ownerAndActionXmlNodes": [
+        {
+          "text": "Owned profile bede901b",
+          "package": "dev.wut.browser",
+          "class": "android.widget.TextView",
+          "bounds": "[143,339][869,402]",
+          "enabled": "true",
+          "clickable": "false"
+        },
+        {
+          "text": "Go to tab",
+          "package": "dev.wut.browser",
+          "class": "android.widget.TextView",
+          "bounds": "[117,596][266,649]",
+          "enabled": "true",
+          "clickable": "false"
+        },
+        {
+          "text": "Go to tab",
+          "package": "dev.wut.browser",
+          "class": "android.widget.TextView",
+          "bounds": "[117,1196][266,1249]",
+          "enabled": "true",
+          "clickable": "false"
+        }
+      ],
+      "status": "observed",
+      "finishedElapsedRealtimeMs": 295267
+    },
+    {
+      "index": 18,
+      "language": "en",
+      "target": "Complete profile clearing is unavailable on this WebView; the Clear data button is disabled.",
+      "direction": "DOWN",
+      "phase": "before",
+      "elapsedRealtimeMs": 295822,
+      "hierarchyObservedElapsedRealtimeMs": 295818,
+      "profileFindCount": 26,
+      "viewport": {
+        "bounds": "[53,333][1027,1857]",
+        "firstVisibleText": "Owned profile bede901b",
+        "lastVisibleText": "Delete profile"
+      },
+      "hierarchy": "files\/profile-panel-diagnostic\/18-en-before.xml",
+      "screenshot": "files\/profile-panel-diagnostic\/18-en-before.png",
+      "screenshotCaptured": true,
+      "ownerAndActionXmlNodes": [
+        {
+          "text": "Owned profile bede901b",
+          "package": "dev.wut.browser",
+          "class": "android.widget.TextView",
+          "bounds": "[143,339][869,402]",
+          "enabled": "true",
+          "clickable": "false"
+        }
+      ],
+      "status": "observed",
+      "finishedElapsedRealtimeMs": 295965
+    },
+    {
+      "index": 19,
+      "language": "en",
+      "target": "Complete profile clearing is unavailable on this WebView; the Clear data button is disabled.",
+      "direction": "DOWN",
+      "phase": "after",
+      "elapsedRealtimeMs": 299828,
+      "hierarchyObservedElapsedRealtimeMs": 299824,
+      "profileFindCount": 26,
+      "viewport": {
+        "bounds": "[53,333][1027,1857]",
+        "firstVisibleText": "1 open tabs",
+        "lastVisibleText": "wut_cf70290943124ec18cf54f5af10c6346"
+      },
+      "hierarchy": "files\/profile-panel-diagnostic\/19-en-after.xml",
+      "screenshot": "files\/profile-panel-diagnostic\/19-en-after.png",
+      "screenshotCaptured": true,
+      "ownerAndActionXmlNodes": [],
+      "status": "observed",
+      "finishedElapsedRealtimeMs": 299960
+    },
+    {
+      "index": 20,
+      "language": "en",
+      "target": "Complete profile clearing is unavailable on this WebView; the Clear data button is disabled.",
+      "direction": "DOWN",
+      "phase": "before",
+      "elapsedRealtimeMs": 299974,
+      "hierarchyObservedElapsedRealtimeMs": 299970,
+      "profileFindCount": 26,
+      "viewport": {
+        "bounds": "[53,333][1027,1857]",
+        "firstVisibleText": "1 open tabs",
+        "lastVisibleText": "wut_cf70290943124ec18cf54f5af10c6346"
+      },
+      "hierarchy": "files\/profile-panel-diagnostic\/20-en-before.xml",
+      "screenshot": "files\/profile-panel-diagnostic\/20-en-before.png",
+      "screenshotCaptured": true,
+      "ownerAndActionXmlNodes": [],
+      "status": "observed",
+      "finishedElapsedRealtimeMs": 300108
+    },
+    {
+      "index": 21,
+      "language": "en",
+      "target": "Complete profile clearing is unavailable on this WebView; the Clear data button is disabled.",
+      "direction": "DOWN",
+      "phase": "after",
+      "elapsedRealtimeMs": 303749,
+      "hierarchyObservedElapsedRealtimeMs": 303746,
+      "profileFindCount": 26,
+      "viewport": {
+        "bounds": "[53,333][1027,1857]",
+        "firstVisibleText": "Delete profile",
+        "lastVisibleText": "WebView kept this profile loaded or rejected deletion. Cleanup remains queued for a process restart."
+      },
+      "hierarchy": "files\/profile-panel-diagnostic\/21-en-after.xml",
+      "screenshot": "files\/profile-panel-diagnostic\/21-en-after.png",
+      "screenshotCaptured": true,
+      "ownerAndActionXmlNodes": [],
+      "status": "observed",
+      "finishedElapsedRealtimeMs": 303879
+    },
+    {
+      "index": 22,
+      "language": "en",
+      "target": "Complete profile clearing is unavailable on this WebView; the Clear data button is disabled.",
+      "direction": "DOWN",
+      "phase": "before",
+      "elapsedRealtimeMs": 303892,
+      "hierarchyObservedElapsedRealtimeMs": 303888,
+      "profileFindCount": 26,
+      "viewport": {
+        "bounds": "[53,333][1027,1857]",
+        "firstVisibleText": "Delete profile",
+        "lastVisibleText": "WebView kept this profile loaded or rejected deletion. Cleanup remains queued for a process restart."
+      },
+      "hierarchy": "files\/profile-panel-diagnostic\/22-en-before.xml",
+      "screenshot": "files\/profile-panel-diagnostic\/22-en-before.png",
+      "screenshotCaptured": true,
+      "ownerAndActionXmlNodes": [],
+      "status": "observed",
+      "finishedElapsedRealtimeMs": 304031
+    },
+    {
+      "index": 23,
+      "language": "en",
+      "target": "Complete profile clearing is unavailable on this WebView; the Clear data button is disabled.",
+      "direction": "DOWN",
+      "phase": "after",
+      "elapsedRealtimeMs": 307742,
+      "hierarchyObservedElapsedRealtimeMs": 307733,
+      "profileFindCount": 26,
+      "viewport": {
+        "bounds": "[53,333][1027,1857]",
+        "firstVisibleText": "wut_cf70290943124ec18cf54f5af10c6346",
+        "lastVisibleText": "Create profile"
+      },
+      "hierarchy": "files\/profile-panel-diagnostic\/23-en-after.xml",
+      "screenshot": "files\/profile-panel-diagnostic\/23-en-after.png",
+      "screenshotCaptured": true,
+      "ownerAndActionXmlNodes": [
+        {
+          "text": "Complete profile clearing is unavailable on this WebView; the Clear data button is disabled.",
+          "package": "dev.wut.browser",
+          "class": "android.widget.TextView",
+          "bounds": "[53,1190][1027,1316]",
+          "enabled": "true",
+          "clickable": "false"
+        }
+      ],
+      "status": "observed",
+      "finishedElapsedRealtimeMs": 307932
+    },
+    {
+      "index": 24,
+      "language": "th",
+      "target": "WebView รุ่นนี้ยังไม่มี API ล้างข้อมูลโปรไฟล์อย่างครบถ้วน จึงปิดปุ่มล้างข้อมูลไว้",
+      "direction": "DOWN",
+      "phase": "before",
+      "elapsedRealtimeMs": 329402,
+      "hierarchyObservedElapsedRealtimeMs": 329398,
+      "profileFindCount": 47,
+      "viewport": {
+        "bounds": "[53,333][1027,1857]",
+        "firstVisibleText": "ทุกแท็บใหม่มีโปรไฟล์อิสระ แท็บเก่าที่เคยใช้โปรไฟล์ร่วมกันและป๊อปอัปล็อกอินยังใช้เซสชันเดิม",
+        "lastVisibleText": "Owned route A"
+      },
+      "hierarchy": "files\/profile-panel-diagnostic\/24-th-before.xml",
+      "screenshot": "files\/profile-panel-diagnostic\/24-th-before.png",
+      "screenshotCaptured": true,
+      "ownerAndActionXmlNodes": [
+        {
+          "text": "Owned profile bede901b",
+          "package": "dev.wut.browser",
+          "class": "android.widget.TextView",
+          "bounds": "[143,702][869,765]",
+          "enabled": "true",
+          "clickable": "false"
+        }
+      ],
+      "status": "observed",
+      "finishedElapsedRealtimeMs": 329542
+    },
+    {
+      "index": 25,
+      "language": "th",
+      "target": "WebView รุ่นนี้ยังไม่มี API ล้างข้อมูลโปรไฟล์อย่างครบถ้วน จึงปิดปุ่มล้างข้อมูลไว้",
+      "direction": "DOWN",
+      "phase": "after",
+      "elapsedRealtimeMs": 333236,
+      "hierarchyObservedElapsedRealtimeMs": 333231,
+      "profileFindCount": 47,
+      "viewport": {
+        "bounds": "[53,333][1027,1857]",
+        "firstVisibleText": "ทุกแท็บใหม่มีโปรไฟล์อิสระ แท็บเก่าที่เคยใช้โปรไฟล์ร่วมกันและป๊อปอัปล็อกอินยังใช้เซสชันเดิม",
+        "lastVisibleText": "Owned route A"
+      },
+      "hierarchy": "files\/profile-panel-diagnostic\/25-th-after.xml",
+      "screenshot": "files\/profile-panel-diagnostic\/25-th-after.png",
+      "screenshotCaptured": true,
+      "ownerAndActionXmlNodes": [
+        {
+          "text": "Owned profile bede901b",
+          "package": "dev.wut.browser",
+          "class": "android.widget.TextView",
+          "bounds": "[143,702][869,765]",
+          "enabled": "true",
+          "clickable": "false"
+        }
+      ],
+      "status": "observed",
+      "finishedElapsedRealtimeMs": 333407
+    },
+    {
+      "index": 26,
+      "language": "th",
+      "target": "WebView รุ่นนี้ยังไม่มี API ล้างข้อมูลโปรไฟล์อย่างครบถ้วน จึงปิดปุ่มล้างข้อมูลไว้",
+      "direction": "DOWN",
+      "phase": "before",
+      "elapsedRealtimeMs": 333433,
+      "hierarchyObservedElapsedRealtimeMs": 333428,
+      "profileFindCount": 47,
+      "viewport": {
+        "bounds": "[53,333][1027,1857]",
+        "firstVisibleText": "ลบโปรไฟล์",
+        "lastVisibleText": "https:\/\/127.0.0.1:34691\/fixture"
+      },
+      "hierarchy": "files\/profile-panel-diagnostic\/26-th-before.xml",
+      "screenshot": "files\/profile-panel-diagnostic\/26-th-before.png",
+      "screenshotCaptured": true,
+      "ownerAndActionXmlNodes": [],
+      "status": "observed",
+      "finishedElapsedRealtimeMs": 333593
+    },
+    {
+      "index": 27,
+      "language": "th",
+      "target": "WebView รุ่นนี้ยังไม่มี API ล้างข้อมูลโปรไฟล์อย่างครบถ้วน จึงปิดปุ่มล้างข้อมูลไว้",
+      "direction": "DOWN",
+      "phase": "after",
+      "elapsedRealtimeMs": 337788,
+      "hierarchyObservedElapsedRealtimeMs": 337770,
+      "profileFindCount": 47,
+      "viewport": {
+        "bounds": "[53,333][1027,1857]",
+        "firstVisibleText": "Owned route A",
+        "lastVisibleText": "WebView ยังถือโปรไฟล์อยู่หรือปฏิเสธการลบ จึงรอลบเมื่อเริ่มโปรเซสใหม่"
+      },
+      "hierarchy": "files\/profile-panel-diagnostic\/27-th-after.xml",
+      "screenshot": "files\/profile-panel-diagnostic\/27-th-after.png",
+      "screenshotCaptured": true,
+      "ownerAndActionXmlNodes": [],
+      "status": "observed",
+      "finishedElapsedRealtimeMs": 337995
+    },
+    {
+      "index": 28,
+      "language": "th",
+      "target": "WebView รุ่นนี้ยังไม่มี API ล้างข้อมูลโปรไฟล์อย่างครบถ้วน จึงปิดปุ่มล้างข้อมูลไว้",
+      "direction": "DOWN",
+      "phase": "before",
+      "elapsedRealtimeMs": 338432,
+      "hierarchyObservedElapsedRealtimeMs": 338428,
+      "profileFindCount": 47,
+      "viewport": {
+        "bounds": "[53,333][1027,1857]",
+        "firstVisibleText": "Owned route A",
+        "lastVisibleText": "WebView ยังถือโปรไฟล์อยู่หรือปฏิเสธการลบ จึงรอลบเมื่อเริ่มโปรเซสใหม่"
+      },
+      "hierarchy": "files\/profile-panel-diagnostic\/28-th-before.xml",
+      "screenshot": "files\/profile-panel-diagnostic\/28-th-before.png",
+      "screenshotCaptured": true,
+      "ownerAndActionXmlNodes": [],
+      "status": "observed",
+      "finishedElapsedRealtimeMs": 338564
+    },
+    {
+      "index": 29,
+      "language": "th",
+      "target": "WebView รุ่นนี้ยังไม่มี API ล้างข้อมูลโปรไฟล์อย่างครบถ้วน จึงปิดปุ่มล้างข้อมูลไว้",
+      "direction": "DOWN",
+      "phase": "after",
+      "elapsedRealtimeMs": 342263,
+      "hierarchyObservedElapsedRealtimeMs": 342260,
+      "profileFindCount": 47,
+      "viewport": {
+        "bounds": "[53,333][1027,1857]",
+        "firstVisibleText": "https:\/\/127.0.0.1:34691\/fixture",
+        "lastVisibleText": "ชื่อโปรไฟล์ใหม่"
+      },
+      "hierarchy": "files\/profile-panel-diagnostic\/29-th-after.xml",
+      "screenshot": "files\/profile-panel-diagnostic\/29-th-after.png",
+      "screenshotCaptured": true,
+      "ownerAndActionXmlNodes": [
+        {
+          "text": "WebView รุ่นนี้ยังไม่มี API ล้างข้อมูลโปรไฟล์อย่างครบถ้วน จึงปิดปุ่มล้างข้อมูลไว้",
+          "package": "dev.wut.browser",
+          "class": "android.widget.TextView",
+          "bounds": "[53,1553][1027,1679]",
+          "enabled": "true",
+          "clickable": "false"
+        }
+      ],
+      "status": "observed",
+      "finishedElapsedRealtimeMs": 342403
+    }
+  ],
+  "profileFindDiagnostics": [
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 255421,
+      "label": "Open profile",
+      "ownerCount": 1,
+      "actionCount": null
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 255424,
+      "label": "Open profile",
+      "ownerCount": 1,
+      "actionCount": 0
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 255426,
+      "label": "Open profile",
+      "ownerCount": 1,
+      "actionCount": 1
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 255436,
+      "label": "Open profile",
+      "ownerCount": 1,
+      "actionCount": null
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 255437,
+      "label": "Open profile",
+      "ownerCount": 1,
+      "actionCount": 0
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 255439,
+      "label": "Open profile",
+      "ownerCount": 1,
+      "actionCount": 1
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 258981,
+      "label": "Go to tab",
+      "ownerCount": 1,
+      "actionCount": null
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 258989,
+      "label": "Go to tab",
+      "ownerCount": 1,
+      "actionCount": 0
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 258993,
+      "label": "Go to tab",
+      "ownerCount": 1,
+      "actionCount": 0
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 263163,
+      "label": "Go to tab",
+      "ownerCount": 0,
+      "actionCount": null
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 267299,
+      "label": "Go to tab",
+      "ownerCount": 0,
+      "actionCount": null
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 271159,
+      "label": "Go to tab",
+      "ownerCount": 0,
+      "actionCount": null
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 275018,
+      "label": "Go to tab",
+      "ownerCount": 0,
+      "actionCount": null
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 279007,
+      "label": "Go to tab",
+      "ownerCount": 0,
+      "actionCount": null
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 283029,
+      "label": "Go to tab",
+      "ownerCount": 0,
+      "actionCount": null
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 287221,
+      "label": "Go to tab",
+      "ownerCount": 0,
+      "actionCount": null
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 291211,
+      "label": "Go to tab",
+      "ownerCount": 0,
+      "actionCount": null
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 295272,
+      "label": "Go to tab",
+      "ownerCount": 1,
+      "actionCount": null
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 295273,
+      "label": "Go to tab",
+      "ownerCount": 1,
+      "actionCount": 0
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 295276,
+      "label": "Go to tab",
+      "ownerCount": 1,
+      "actionCount": 1
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 295436,
+      "label": "Clear data",
+      "ownerCount": 1,
+      "actionCount": null
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 295437,
+      "label": "Clear data",
+      "ownerCount": 1,
+      "actionCount": 0
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 295439,
+      "label": "Clear data",
+      "ownerCount": 1,
+      "actionCount": 1
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 295453,
+      "label": "Clear data",
+      "ownerCount": 1,
+      "actionCount": null
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 295454,
+      "label": "Clear data",
+      "ownerCount": 1,
+      "actionCount": 0
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 295457,
+      "label": "Clear data",
+      "ownerCount": 1,
+      "actionCount": 1
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 311934,
+      "label": "Delete profile",
+      "ownerCount": 1,
+      "actionCount": null
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 311936,
+      "label": "Delete profile",
+      "ownerCount": 1,
+      "actionCount": 0
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 311939,
+      "label": "Delete profile",
+      "ownerCount": 1,
+      "actionCount": 1
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 311960,
+      "label": "Delete profile",
+      "ownerCount": 1,
+      "actionCount": null
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 311961,
+      "label": "Delete profile",
+      "ownerCount": 1,
+      "actionCount": 0
+    },
+    {
+      "language": "en",
+      "elapsedRealtimeMs": 311965,
+      "label": "Delete profile",
+      "ownerCount": 1,
+      "actionCount": 1
+    },
+    {
+      "language": "th",
+      "elapsedRealtimeMs": 325491,
+      "label": "เปิดโปรไฟล์",
+      "ownerCount": 1,
+      "actionCount": null
+    },
+    {
+      "language": "th",
+      "elapsedRealtimeMs": 325493,
+      "label": "เปิดโปรไฟล์",
+      "ownerCount": 1,
+      "actionCount": 0
+    },
+    {
+      "language": "th",
+      "elapsedRealtimeMs": 325495,
+      "label": "เปิดโปรไฟล์",
+      "ownerCount": 1,
+      "actionCount": 1
+    },
+    {
+      "language": "th",
+      "elapsedRealtimeMs": 325504,
+      "label": "เปิดโปรไฟล์",
+      "ownerCount": 1,
+      "actionCount": null
+    },
+    {
+      "language": "th",
+      "elapsedRealtimeMs": 325505,
+      "label": "เปิดโปรไฟล์",
+      "ownerCount": 1,
+      "actionCount": 0
+    },
+    {
+      "language": "th",
+      "elapsedRealtimeMs": 325507,
+      "label": "เปิดโปรไฟล์",
+      "ownerCount": 1,
+      "actionCount": 1
+    },
+    {
+      "language": "th",
+      "elapsedRealtimeMs": 328388,
+      "label": "ไปยังแท็บ",
+      "ownerCount": 1,
+      "actionCount": null
+    },
+    {
+      "language": "th",
+      "elapsedRealtimeMs": 328527,
+      "label": "ไปยังแท็บ",
+      "ownerCount": 1,
+      "actionCount": 0
+    },
+    {
+      "language": "th",
+      "elapsedRealtimeMs": 328540,
+      "label": "ไปยังแท็บ",
+      "ownerCount": 1,
+      "actionCount": 1
+    },
+    {
+      "language": "th",
+      "elapsedRealtimeMs": 328976,
+      "label": "ล้างข้อมูล",
+      "ownerCount": 1,
+      "actionCount": null
+    },
+    {
+      "language": "th",
+      "elapsedRealtimeMs": 328977,
+      "label": "ล้างข้อมูล",
+      "ownerCount": 1,
+      "actionCount": 0
+    },
+    {
+      "language": "th",
+      "elapsedRealtimeMs": 328979,
+      "label": "ล้างข้อมูล",
+      "ownerCount": 1,
+      "actionCount": 1
+    },
+    {
+      "language": "th",
+      "elapsedRealtimeMs": 328994,
+      "label": "ล้างข้อมูล",
+      "ownerCount": 1,
+      "actionCount": null
+    },
+    {
+      "language": "th",
+      "elapsedRealtimeMs": 328995,
+      "label": "ล้างข้อมูล",
+      "ownerCount": 1,
+      "actionCount": 0
+    },
+    {
+      "language": "th",
+      "elapsedRealtimeMs": 328998,
+      "label": "ล้างข้อมูล",
+      "ownerCount": 1,
+      "actionCount": 1
+    },
+    {
+      "language": "th",
+      "elapsedRealtimeMs": 346791,
+      "label": "ลบโปรไฟล์",
+      "ownerCount": 1,
+      "actionCount": null
+    },
+    {
+      "language": "th",
+      "elapsedRealtimeMs": 346793,
+      "label": "ลบโปรไฟล์",
+      "ownerCount": 1,
+      "actionCount": 0
+    },
+    {
+      "language": "th",
+      "elapsedRealtimeMs": 346801,
+      "label": "ลบโปรไฟล์",
+      "ownerCount": 1,
+      "actionCount": 1
+    },
+    {
+      "language": "th",
+      "elapsedRealtimeMs": 346831,
+      "label": "ลบโปรไฟล์",
+      "ownerCount": 1,
+      "actionCount": null
+    },
+    {
+      "language": "th",
+      "elapsedRealtimeMs": 346833,
+      "label": "ลบโปรไฟล์",
+      "ownerCount": 1,
+      "actionCount": 0
+    },
+    {
+      "language": "th",
+      "elapsedRealtimeMs": 346837,
+      "label": "ลบโปรไฟล์",
+      "ownerCount": 1,
+      "actionCount": 1
+    }
+  ],
+  "diagnosticOnly": true,
+  "qualification": false,
+  "diagnosticCaptureLimit": 64,
+  "diagnosticFindLimit": 512,
+  "diagnosticTimingScope": "Additional read-only screenshots and file writes can affect timing; original assertions, gestures and deadlines remain unchanged",
+  "diagnosticInitialState": {
+    "phase": "before_original_profile_test_setup",
+    "profiles": [
+      {
+        "id": "Default",
+        "name": "Default"
+      },
+      {
+        "id": "wut_2f20d52315b14a729ea221317eaf889a",
+        "name": "Owned route A"
+      },
+      {
+        "id": "wut_584c5ddbffb844649513446268d0a1bb",
+        "name": "Owned route B"
+      }
+    ],
+    "tabs": [
+      {
+        "id": "network-safe-seed",
+        "profileId": "Default"
+      },
+      {
+        "id": "dd5ebbe6-077e-479d-a85e-3312b1e2c7c7",
+        "profileId": "wut_2f20d52315b14a729ea221317eaf889a"
+      },
+      {
+        "id": "491aa2a1-5163-4084-9661-342a0314430a",
+        "profileId": "wut_584c5ddbffb844649513446268d0a1bb"
+      }
+    ],
+    "retiredProfileIds": [
+      "wut_cf70290943124ec18cf54f5af10c6346",
+      "wut_efe8e775d97742f4966011df40e0cf19"
+    ],
+    "profileOperations": [
+      {
+        "profileId": "wut_cf70290943124ec18cf54f5af10c6346",
+        "profileName": "wut_cf70290943124ec18cf54f5af10c6346",
+        "kind": "DELETE",
+        "status": "PENDING_RESTART",
+        "nativeComplete": false,
+        "affectedTabIds": []
+      },
+      {
+        "profileId": "wut_efe8e775d97742f4966011df40e0cf19",
+        "profileName": "wut_efe8e775d97742f4966011df40e0cf19",
+        "kind": "DELETE",
+        "status": "PENDING_RESTART",
+        "nativeComplete": false,
+        "affectedTabIds": []
+      }
+    ]
+  },
+  "observerRetryPolicy": {
+    "maxAttempts": 5,
+    "retryWindowMs": 5000,
+    "retryWindowStartsAt": "first_stale_observation",
+    "retryWindowAppliesTo": "starting_new_attempts",
+    "retriedActions": false
+  },
+  "scope": "Actual English\/Thai controls, retained-profile reopening and confirmation cancellation; no native clear\/delete is requested",
+  "uiAutomatorIdleTimeoutMs": 1000,
+  "multiProfileSupported": true,
+  "clearDataSupported": false,
+  "webViewVersion": "com.google.android.webview 124.0.6367.219",
+  "originalSessionRestored": true,
+  "finalDurableJournalPreserved": true,
+  "restoredOriginalTabCount": 3,
+  "restoredOriginalProfileCount": 3,
+  "timestampEpochMs": 1797293294443
+}

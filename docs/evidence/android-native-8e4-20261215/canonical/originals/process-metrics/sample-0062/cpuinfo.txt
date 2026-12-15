@@ -1,0 +1,33 @@
+Load: 9.64 / 9.7 / 6.97
+CPU usage from 17952ms to 7649ms ago (2026-12-15 00:30:52.770 to 2026-12-15 00:31:03.073):
+  40% 3358/dev.wut.browser: 7% user + 33% kernel / faults: 5126 minor
+  36% 465/android.hardware.graphics.composer3-service.ranchu: 0.2% user + 36% kernel
+  22% 495/surfaceflinger: 0.8% user + 21% kernel / faults: 250 minor
+  7.8% 621/system_server: 4.3% user + 3.4% kernel / faults: 20169 minor
+  6.8% 504/android.hardware.graphics.allocator-service.ranchu: 0% user + 6.8% kernel
+  6.2% 1328/com.google.android.apps.nexuslauncher: 1% user + 5.1% kernel / faults: 658 minor
+  4.3% 1045/com.android.systemui: 0.7% user + 3.5% kernel / faults: 1005 minor
+  3.2% 4301/dev.wut.browser.test: 0% user + 3.1% kernel / faults: 4291 minor 90 major
+  0.9% 544/logcat: 0% user + 0.8% kernel
+  0.3% 263/logd: 0% user + 0.2% kernel / faults: 52 minor
+  0.3% 1759/com.google.android.as: 0.2% user + 0% kernel / faults: 200 minor
+  0.2% 459/android.hardware.sensors-service.multihal: 0% user + 0.1% kernel
+  0% 428/netd: 0% user + 0% kernel / faults: 150 minor
+  0.1% 501/adbd: 0% user + 0.1% kernel / faults: 5927 minor
+  0% 10/kworker/0:1-events: 0% user + 0% kernel
+  0% 24/migration/0: 0% user + 0% kernel
+  0% 48/kworker/1:1-mm_percpu_wq: 0% user + 0% kernel
+  0% 61/khvcd: 0% user + 0% kernel
+  0% 291/keystore2: 0% user + 0% kernel
+  0% 325/jbd2/dm-6-8: 0% user + 0% kernel
+  0% 429/statsd: 0% user + 0% kernel
+  0% 640/kworker/1:5H-kverityd: 0% user + 0% kernel
+  0% 1181/com.android.phone: 0% user + 0% kernel / faults: 128 minor
+  0% 1299/com.android.settings: 0% user + 0% kernel / faults: 3 minor 4 major
+  0% 1637/com.google.android.inputmethod.latin: 0% user + 0% kernel / faults: 72 minor
+  0% 1907/kworker/1:3: 0% user + 0% kernel
+  0% 3337/app_process: 0% user + 0% kernel / faults: 3 minor
+  0% 3393/com.android.camera2: 0% user + 0% kernel / faults: 5 minor 119 major
+  0% 3640/com.google.android.apps.pulse: 0% user + 0% kernel / faults: 3 minor
+ +0% 10444/dumpsys: 0% user + 0% kernel
+97% TOTAL: 12% user + 83% kernel + 0% iowait + 1.4% irq + 0.1% softirq

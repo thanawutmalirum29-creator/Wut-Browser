@@ -1,0 +1,26 @@
+[
+  {
+    "worktree": "Wut-Browser-web-negative",
+    "path": "cloud/node_modules",
+    "isSymlink": true,
+    "target": "/workspace/scratch/7b31a3e72acd/Wut-Browser/cloud/node_modules",
+    "targetExists": true,
+    "symlinkBytes": 62
+  },
+  {
+    "worktree": "Wut-Browser-desktop-startup",
+    "path": "cloud/public/node_modules",
+    "isSymlink": true,
+    "target": "/workspace/scratch/7b31a3e72acd/Wut-Browser-desktop-capture-lifetime/cloud/public/node_modules",
+    "targetExists": true,
+    "symlinkBytes": 94
+  },
+  {
+    "worktree": "Wut-Browser-desktop-startup",
+    "path": "desktop/node_modules",
+    "isSymlink": true,
+    "target": "/workspace/scratch/7b31a3e72acd/Wut-Browser-desktop-capture-lifetime/desktop/node_modules",
+    "targetExists": true,
+    "symlinkBytes": 89
+  }
+]

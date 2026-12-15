@@ -1,0 +1,93 @@
+Load: 13.35 / 12.35 / 6.06
+CPU usage from 151097ms to 7618ms ago (2026-12-15 00:22:33.519 to 2026-12-15 00:24:56.998):
+  67% 3358/dev.wut.browser: 18% user + 49% kernel / faults: 119171 minor 9 major
+  21% 465/android.hardware.graphics.composer3-service.ranchu: 0.2% user + 20% kernel / faults: 3 minor
+  20% 495/surfaceflinger: 1.1% user + 19% kernel / faults: 1727 minor 13 major
+  8.8% 621/system_server: 4.1% user + 4.6% kernel / faults: 121736 minor 4 major
+  2.6% 1328/com.google.android.apps.nexuslauncher: 0.7% user + 1.9% kernel / faults: 28326 minor 3 major
+  2.6% 1045/com.android.systemui: 0.8% user + 1.8% kernel / faults: 15626 minor 1 major
+  2.1% 504/android.hardware.graphics.allocator-service.ranchu: 0% user + 2.1% kernel / faults: 2 minor
+  1.3% 4301/dev.wut.browser.test: 0% user + 1.2% kernel / faults: 21604 minor 8062 major
+  0.9% 459/android.hardware.sensors-service.multihal: 0.1% user + 0.7% kernel
+  0.7% 544/logcat: 0% user + 0.7% kernel
+  0.5% 3209/com.google.android.gms.persistent: 0.4% user + 0.1% kernel / faults: 17176 minor 33 major
+  0.4% 2948/com.google.android.documentsui: 0.1% user + 0.2% kernel / faults: 8739 minor 546 major
+  0.4% 2863/com.google.android.dialer: 0.3% user + 0.1% kernel / faults: 28458 minor 4420 major
+  0.2% 263/logd: 0% user + 0.1% kernel / faults: 853 minor
+  0.2% 1637/com.google.android.inputmethod.latin: 0.2% user + 0% kernel / faults: 7088 minor 5 major
+  0.2% 501/adbd: 0% user + 0.1% kernel / faults: 87321 minor
+  0.2% 1907/kworker/1:3: 0% user + 0.2% kernel
+  0.1% 1510/com.google.android.gms: 0% user + 0% kernel / faults: 1462 minor 11052 major
+  0.1% 291/keystore2: 0% user + 0% kernel / faults: 67 minor
+  0.1% 61/khvcd: 0% user + 0.1% kernel
+  0.1% 265/servicemanager: 0% user + 0% kernel
+  0.1% 1759/com.google.android.as: 0% user + 0% kernel / faults: 943 minor
+  0% 640/kworker/1:5H-kverityd: 0% user + 0% kernel
+  0% 1181/com.android.phone: 0% user + 0% kernel / faults: 1948 minor
+  0% 48/kworker/1:1-mm_percpu_wq: 0% user + 0% kernel
+  0% 1148/com.android.networkstack.process: 0% user + 0% kernel / faults: 2059 minor 2 major
+  0% 325/jbd2/dm-6-8: 0% user + 0% kernel
+  0% 9/kworker/0:0-cgroup_release: 0% user + 0% kernel
+  0% 1106/webview_zygote: 0% user + 0% kernel / faults: 644 minor
+  0% 2682/com.google.android.apps.photos: 0% user + 0% kernel / faults: 481 minor 4805 major
+  0% 3455/com.google.android.gms.unstable: 0% user + 0% kernel / faults: 505 minor 2449 major
+  0% 428/netd: 0% user + 0% kernel / faults: 2079 minor 2 major
+  0% 31/kworker/1:0-virtio_vsock: 0% user + 0% kernel
+  0% 20/rcuop/0: 0% user + 0% kernel
+  0% 30/ksoftirqd/1: 0% user + 0% kernel
+  0% 292/android.hardware.security.keymint-service: 0% user + 0% kernel / faults: 9 minor 1 major
+  0% 429/statsd: 0% user + 0% kernel
+  0% 33/rcuop/1: 0% user + 0% kernel
+  0% 195/kworker/u8:2-loop27: 0% user + 0% kernel
+  0% 13/kworker/u8:1-loop37: 0% user + 0% kernel
+  0% 18/rcu_preempt: 0% user + 0% kernel
+  0% 19/rcuog/0: 0% user + 0% kernel
+  0% 264/lmkd: 0% user + 0% kernel
+  0% 481/android.hardware.power-service.example: 0% user + 0% kernel
+  0% 1056/com.google.android.permissioncontroller: 0% user + 0% kernel / faults: 195 minor 1681 major
+  0% 2267/android.process.media: 0% user + 0% kernel / faults: 235 minor 1204 major
+  0% 433/zygote64: 0% user + 0% kernel / faults: 289 minor
+  0% 493/gpuservice: 0% user + 0% kernel / faults: 13 minor
+  0% 1739/com.google.android.providers.media.module: 0% user + 0% kernel / faults: 235 minor 3 major
+  0% 1756/com.google.android.googlequicksearchbox:interactor: 0% user + 0% kernel / faults: 429 minor
+  0% 2117/android.process.acore: 0% user + 0% kernel / faults: 48 minor 660 major
+  0% 2210/com.google.android.as.oss: 0% user + 0% kernel / faults: 41 minor 335 major
+  0% 3337/app_process: 0% user + 0% kernel / faults: 16 minor
+  0% 4182/com.google.android.ext.services: 0% user + 0% kernel / faults: 61 minor 47 major
+  0% 57/kworker/0:1H-kverityd: 0% user + 0% kernel
+  0% 83/ueventd: 0% user + 0% kernel
+  0% 261/prng_seeder: 0% user + 0% kernel / faults: 3 minor
+  0% 430/iptables-restore: 0% user + 0% kernel
+  0% 449/android.hardware.health-service.example: 0% user + 0% kernel
+  0% 458/android.hardware.radio-service.ranchu: 0% user + 0% kernel
+  0% 491/audioserver: 0% user + 0% kernel / faults: 4 minor
+  0% 538/traced: 0% user + 0% kernel / faults: 155 minor
+  0% 549/cameraserver: 0% user + 0% kernel / faults: 40 minor 2 major
+  0% 752/vivid-000-tch-cap: 0% user + 0% kernel
+  0% 1017/ot-daemon: 0% user + 0% kernel
+  0% 1219/com.google.android.bluetooth: 0% user + 0% kernel / faults: 61 minor 6 major
+  0% 1256/wpa_supplicant: 0% user + 0% kernel
+  0% 1299/com.android.settings: 0% user + 0% kernel / faults: 33 minor 309 major
+  0% 1570/com.android.cellbroadcastreceiver: 0% user + 0% kernel / faults: 149 minor 92 major
+  0% 1699/com.google.android.apps.wellbeing: 0% user + 0% kernel / faults: 73 minor 650 major
+  0% 1773/com.android.printspooler: 0% user + 0% kernel / faults: 104 minor 95 major
+  0% 2108/com.android.carrierconfig: 0% user + 0% kernel / faults: 102 minor 88 major
+  0% 2606/com.android.imsserviceentitlement: 0% user + 0% kernel / faults: 255 minor 105 major
+  0% 2686/com.google.android.photopicker: 0% user + 0% kernel / faults: 326 minor 457 major
+  0% 2804/com.google.android.gms.ui: 0% user + 0% kernel / faults: 2 minor 225 major
+  0% 2819/com.android.externalstorage: 0% user + 0% kernel / faults: 125 minor 291 major
+  0% 2919/com.google.android.tts: 0% user + 0% kernel / faults: 1 minor 24 major
+  0% 3128/com.google.android.verifier: 0% user + 0% kernel
+  0% 3370/com.android.traceur: 0% user + 0% kernel / faults: 2 minor 92 major
+  0% 3499/com.android.dynsystem: 0% user + 0% kernel / faults: 98 minor 94 major
+  0% 3640/com.google.android.apps.pulse: 0% user + 0% kernel / faults: 37 minor
+  0% 3818/com.google.android.configupdater: 0% user + 0% kernel / faults: 3 minor 18 major
+  0% 4038/com.google.android.ondevicepersonalization.services: 0% user + 0% kernel / faults: 102 minor 90 major
+  0% 4105/com.google.android.webview:webview_service: 0% user + 0% kernel / faults: 3 minor 12 major
+  0% 4807/com.google.android.adservices.api: 0% user + 0% kernel / faults: 99 minor 336 major
+ +0% 5653/com.google.android.settings.intelligence: 0% user + 0% kernel
+ +0% 5816/kworker/1:4-virtio_vsock: 0% user + 0% kernel
+ +0% 6081/com.android.intentresolver: 0% user + 0% kernel
+ +0% 6125/com.google.android.apps.docs: 0% user + 0% kernel
+ +0% 6872/dumpsys: 0% user + 0% kernel
+95% TOTAL: 21% user + 72% kernel + 0.1% iowait + 1.2% irq + 0.1% softirq

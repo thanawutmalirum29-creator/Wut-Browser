@@ -1,0 +1,40 @@
+Load: 5.48 / 6.75 / 6.83
+CPU usage from 13280ms to 1572ms ago (2026-12-15 00:38:47.562 to 2026-12-15 00:38:59.270):
+  20% 465/android.hardware.graphics.composer3-service.ranchu: 0.1% user + 20% kernel
+  19% 495/surfaceflinger: 0.5% user + 18% kernel / faults: 90 minor
+  9.6% 621/system_server: 4.2% user + 5.3% kernel / faults: 6718 minor
+  2.9% 1328/com.google.android.apps.nexuslauncher: 0.3% user + 2.6% kernel / faults: 279 minor
+  2.7% 1045/com.android.systemui: 0.2% user + 2.4% kernel / faults: 1143 minor
+  1.7% 504/android.hardware.graphics.allocator-service.ranchu: 0% user + 1.7% kernel
+  0.1% 39/kcompactd0: 0% user + 0.1% kernel
+  1% 544/logcat: 0% user + 0.9% kernel
+  0.8% 501/adbd: 0.1% user + 0.6% kernel / faults: 23472 minor
+  0.7% 459/android.hardware.sensors-service.multihal: 0% user + 0.6% kernel
+  0.4% 263/logd: 0.2% user + 0.1% kernel / faults: 267 minor
+  0.4% 5816/kworker/1:4-virtio_vsock: 0% user + 0.4% kernel
+  0.3% 3209/com.google.android.gms.persistent: 0.2% user + 0% kernel / faults: 368 minor
+  0.2% 265/servicemanager: 0% user + 0.2% kernel
+  0.2% 1739/com.google.android.providers.media.module: 0% user + 0.1% kernel / faults: 407 minor 9 major
+  0.2% 1907/kworker/1:3: 0% user + 0.2% kernel
+  0.1% 33/rcuop/1: 0% user + 0.1% kernel
+  0.1% 1510/com.google.android.gms: 0% user + 0% kernel / faults: 90 minor 2 major
+  0.1% 12268/kworker/u8:1-events_unbound: 0% user + 0.1% kernel
+  0.1% 12534/com.google.android.apps.docs: 0% user + 0% kernel / faults: 61 minor 1564 major
+  0% 20/rcuop/0: 0% user + 0% kernel
+  0% 30/ksoftirqd/1: 0% user + 0% kernel
+  0% 61/khvcd: 0% user + 0% kernel
+  0% 264/lmkd: 0% user + 0% kernel
+  0% 291/keystore2: 0% user + 0% kernel
+  0% 325/jbd2/dm-6-8: 0% user + 0% kernel
+  0% 433/zygote64: 0% user + 0% kernel / faults: 41 minor
+  0% 481/android.hardware.power-service.example: 0% user + 0% kernel
+  0% 640/kworker/1:5H-kverityd: 0% user + 0% kernel
+  0% 1106/webview_zygote: 0% user + 0% kernel / faults: 46 minor
+  0% 1637/com.google.android.inputmethod.latin: 0% user + 0% kernel / faults: 23 minor
+  0% 1759/com.google.android.as: 0% user + 0% kernel / faults: 234 minor
+  0% 2210/com.google.android.as.oss: 0% user + 0% kernel / faults: 28 minor 22 major
+  0% 3818/com.google.android.configupdater: 0% user + 0% kernel / faults: 10 minor 47 major
+  0% 7570/kworker/u8:3-events_unbound: 0% user + 0% kernel
+  0% 15753/dev.wut.browser.test: 0% user + 0% kernel / faults: 8 minor 304 major
+ +0% 16623/dumpsys: 0% user + 0% kernel
+89% TOTAL: 25% user + 61% kernel + 0.3% iowait + 1.3% irq + 0.1% softirq

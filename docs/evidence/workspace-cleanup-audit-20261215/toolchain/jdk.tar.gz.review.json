@@ -1,0 +1,85 @@
+{
+  "archive": "/workspace/scratch/a3dade00c754/android-toolchain/downloads/jdk.tar.gz",
+  "archiveBytes": 203616881,
+  "archiveSha256": "a2def047a73941e01a73739f92755f86b895811afb1f91243db214cff5bdac3f",
+  "installedDistribution": "/workspace/scratch/a3dade00c754/android-toolchain/jdk-21.0.2",
+  "archivePrefix": "jdk-21.0.2",
+  "criticalMatches": [
+    {
+      "archiveMember": "jdk-21.0.2/bin/java",
+      "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/jdk-21.0.2/bin/java",
+      "bytes": 12328,
+      "archiveMemberSha256": "5dda16a9b19944151e5bfc0684f438a6a1a3d2a2e28d19cb5bc0422daeaf185d",
+      "installedSha256": "5dda16a9b19944151e5bfc0684f438a6a1a3d2a2e28d19cb5bc0422daeaf185d",
+      "matched": true
+    },
+    {
+      "archiveMember": "jdk-21.0.2/bin/javac",
+      "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/jdk-21.0.2/bin/javac",
+      "bytes": 12416,
+      "archiveMemberSha256": "11b7944c5ca2a06b03c24452bb2841f0cec2abc891cd0379ddf57bc1edad89d5",
+      "installedSha256": "11b7944c5ca2a06b03c24452bb2841f0cec2abc891cd0379ddf57bc1edad89d5",
+      "matched": true
+    },
+    {
+      "archiveMember": "jdk-21.0.2/lib/modules",
+      "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/jdk-21.0.2/lib/modules",
+      "bytes": 139257677,
+      "archiveMemberSha256": "9d7505f88da56f28139935bdbd4dc4205dcc21145d8a6ff393ad509dd42c5b6d",
+      "installedSha256": "9d7505f88da56f28139935bdbd4dc4205dcc21145d8a6ff393ad509dd42c5b6d",
+      "matched": true
+    },
+    {
+      "archiveMember": "jdk-21.0.2/lib/server/libjvm.so",
+      "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/jdk-21.0.2/lib/server/libjvm.so",
+      "bytes": 25397168,
+      "archiveMemberSha256": "469622a2ac334812bed71790e7e8ba9c66e7d04ecee5dc628b4c4df77315bf9f",
+      "installedSha256": "469622a2ac334812bed71790e7e8ba9c66e7d04ecee5dc628b4c4df77315bf9f",
+      "matched": true
+    },
+    {
+      "archiveMember": "jdk-21.0.2/release",
+      "installedPath": "/workspace/scratch/a3dade00c754/android-toolchain/jdk-21.0.2/release",
+      "bytes": 1223,
+      "archiveMemberSha256": "f99c9bbe8dc946d63909e319ba2d9dcd8cf7a3078721d1f7ab177bb275a740bb",
+      "installedSha256": "f99c9bbe8dc946d63909e319ba2d9dcd8cf7a3078721d1f7ab177bb275a740bb",
+      "matched": true
+    }
+  ],
+  "probes": [
+    {
+      "argv": [
+        "/workspace/scratch/a3dade00c754/android-toolchain/jdk-21.0.2/bin/java",
+        "-version"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 0.072,
+      "output": "openjdk version \"21.0.2\" 2024-01-16\nOpenJDK Runtime Environment (build 21.0.2+13-58)\nOpenJDK 64-Bit Server VM (build 21.0.2+13-58, mixed mode, sharing)\n",
+      "expectedOutputSubstring": "21.0.2",
+      "passed": true
+    },
+    {
+      "argv": [
+        "/workspace/scratch/a3dade00c754/android-toolchain/jdk-21.0.2/bin/javac",
+        "-version"
+      ],
+      "exitCode": 0,
+      "elapsedSeconds": 0.186,
+      "output": "javac 21.0.2\n",
+      "expectedOutputSubstring": "javac 21.0.2",
+      "passed": true
+    }
+  ],
+  "removedAnything": false,
+  "archiveMemberCount": 420,
+  "regularFileCount": 215,
+  "missingOrMismatchedMembers": [],
+  "installedInventoryComplete": true,
+  "inventory": {
+    "path": "/workspace/scratch/a3dade00c754/evidence/web/toolchain-installer-audit/jdk.tar.gz.inventory.json.gz",
+    "uncompressedSha256": "749d272c05d216afce7d6fdefe9d7e82591283b9e44de6a94184f47690fb4c7c",
+    "gzipSha256": "cbaab07b2c652bee03269a0d31d1193851d7753a8ba66753acdf4c35feb2882c"
+  },
+  "archiveUnchangedDuringAudit": true,
+  "eligibleForRootToRemoveRedundantDownload": true
+}

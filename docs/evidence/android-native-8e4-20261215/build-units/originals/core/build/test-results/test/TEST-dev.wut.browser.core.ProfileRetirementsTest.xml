@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.wut.browser.core.ProfileRetirementsTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-15T00:15:14.876Z" hostname="ip-10-0-136-81" time="0.042">
+  <properties/>
+  <testcase name="authenticatedColdAuthorityRejectsTheWholeConflictingProposalBeforeReservation" classname="dev.wut.browser.core.ProfileRetirementsTest" time="0.006"/>
+  <testcase name="staleAndCoalescedSnapshotsKeepAcceptedAndDurableRetirements" classname="dev.wut.browser.core.ProfileRetirementsTest" time="0.0"/>
+  <testcase name="legacyDeleteCannotBorrowAnotherProfilesHistoryOrClearAuthorization" classname="dev.wut.browser.core.ProfileRetirementsTest" time="0.002"/>
+  <testcase name="completedDeleteRetriesButCompletedClearDoesNotReplay" classname="dev.wut.browser.core.ProfileRetirementsTest" time="0.002"/>
+  <testcase name="rejectedMalformedSnapshotsCannotAuthorizeADeletionInALaterValidSave" classname="dev.wut.browser.core.ProfileRetirementsTest" time="0.004"/>
+  <testcase name="twoAcceptedDeletesKeepTheirOrderedCheckpointAndDurabilityBoundaries" classname="dev.wut.browser.core.ProfileRetirementsTest" time="0.005"/>
+  <testcase name="corruptRetirementMetadataFailsBeforeAnyNativeAction" classname="dev.wut.browser.core.ProfileRetirementsTest" time="0.002"/>
+  <testcase name="aPreparedButUnwrittenCheckpointDoesNotBecomeDurableAuthority" classname="dev.wut.browser.core.ProfileRetirementsTest" time="0.001"/>
+  <testcase name="anOldWriterCannotRestoreAProfileWithAnAcceptedRetiredId" classname="dev.wut.browser.core.ProfileRetirementsTest" time="0.001"/>
+  <testcase name="migrationOwnsItsRetirementSet" classname="dev.wut.browser.core.ProfileRetirementsTest" time="0.0"/>
+  <testcase name="completedDeletionReconcilesAfterProviderRollsBackAcrossProcessLoss" classname="dev.wut.browser.core.ProfileRetirementsTest" time="0.007"/>
+  <testcase name="legacyAuthorizationMovesOnlyItsExactReferencesIntoTheAtomicSnapshot" classname="dev.wut.browser.core.ProfileRetirementsTest" time="0.001"/>
+  <testcase name="aSuccessfulNativeReturnStillRequiresExactLiveAbsence" classname="dev.wut.browser.core.ProfileRetirementsTest" time="0.001"/>
+  <testcase name="unknownNativeNamesNeverBecomeAuthorization" classname="dev.wut.browser.core.ProfileRetirementsTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

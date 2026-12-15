@@ -1,0 +1,34 @@
+{
+  "reviewer": "Agent3 / qa_security",
+  "status": "source approved; native validation pending",
+  "qualification": false,
+  "commit": "3bbd577010829da467b57835592da68b6be4f31a",
+  "tree": "fef9d061cd4925215833057a6f38c175aaafe849",
+  "baseline": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+  "changedFile": "app/src/androidTest/java/dev/wut/browser/ProfileLocalizationDeviceTest.kt",
+  "fileSha256": "d1ad29c9a71f858419ad6841ac131c0b365a51d348982dba7765fb89475c38eb",
+  "originalFileSha256": "b40ec508066618957b22e3f1d1fc722c65cd4cf8b995cb5da09797d539241879",
+  "originalReconstruction": "Removing exactly the2 inserted lines reconstructs the434 test byte for byte",
+  "behavior": "Reacquires the original exact target after a newer panel observation and before creating/delivering a swipe; returns only through the same original native predicate",
+  "unchanged": [
+    "All original selectors and owner/action ambiguity assertions",
+    "Enabled/clickable validation and physical action paths",
+    "Panel bounds and swipe geometry",
+    "Per-control observation deadlines, loop limits and overall runner/workflow budgets",
+    "Test inventory and case bodies",
+    "Runtime source, qualification gates and production pins"
+  ],
+  "diagnosticsIncluded": false,
+  "supportingOriginalDiagnostic": {
+    "run": 49424709129,
+    "artifact": 16827525712,
+    "sha256": "718d7a693d7e418096eb1e469fc1e9af78483c4460be29476b747feb4fb64dd7",
+    "observation": "Exact owned Go-to-tab absent in lookup at258993ms, present in existing panel XML at259073ms before scroll",
+    "limits": "The80ms gap cannot identify cache staleness versus recomposition; added screenshot timing affected the diagnostic. Original434 failure remains retained."
+  },
+  "validation": {
+    "sourceDiffWhitespace": "passed",
+    "byteReconstruction": "passed",
+    "nativeProof": "Pending fresh integrated full short CI, including unchanged original42-case API35 suite; no extra isolated4-case rerun requested"
+  }
+}

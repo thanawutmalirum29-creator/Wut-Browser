@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.wut.browser.engine.DirectRecoveryTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-15T00:15:41.632Z" hostname="ip-10-0-136-81" time="0.212">
+  <properties/>
+  <testcase name="pendingMatchesWut1HostAndSurvivesRestartWithoutExposingTheInvite" classname="dev.wut.browser.engine.DirectRecoveryTest" time="0.205"/>
+  <testcase name="legacyGrantCanReplaceOnlyItsOwnPlaceholder" classname="dev.wut.browser.engine.DirectRecoveryTest" time="0.002"/>
+  <testcase name="rePairDoesNotOverwriteWorkingAccessOrUndoRenameOrForget" classname="dev.wut.browser.engine.DirectRecoveryTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

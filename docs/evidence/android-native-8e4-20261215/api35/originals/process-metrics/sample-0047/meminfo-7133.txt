@@ -1,0 +1,50 @@
+Applications Memory Usage (in Kilobytes):
+Uptime: 529690 Realtime: 529690
+
+** MEMINFO in pid 7133 [com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:34] **
+                   Pss  Private  Private     Swap      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap     1419     1340        0        0     5956    12648     5301     2189
+  Dalvik Heap      566      436        0        0     8376     4054     2059     1995
+ Dalvik Other      554      524        0        0     1508                           
+        Stack      446      444        0        0      464                           
+       Ashmem      139       60        0        0      752                           
+    Other dev        8        0        8        0      188                           
+     .so mmap      263       76        0        0    20132                           
+    .jar mmap      357        0        0        0    24636                           
+    .apk mmap    10153      188        0        0    53552                           
+    .ttf mmap       91        0        0        0     1524                           
+    .dex mmap       19        0        0        0      976                           
+    .oat mmap      137        0        0        0     8892                           
+    .art mmap      647      208        0        0    29368                           
+   Other mmap      822        4        0        0     4932                           
+      Unknown     8278     8268        0        0     9272                           
+        TOTAL    23899    11548        8        0   170528    16702     7360     4184
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:      644                          37744
+         Native Heap:     1340                           5956
+                Code:      280                         109728
+               Stack:      444                            464
+            Graphics:        0                              0
+       Private Other:     8848
+              System:    12343
+             Unknown:                                   16636
+ 
+           TOTAL PSS:    23899            TOTAL RSS:   170528      TOTAL SWAP (KB):        0
+ 
+ Objects
+               Views:        0         ViewRootImpl:        0
+         AppContexts:        4           Activities:        0
+              Assets:       22        AssetManagers:        0
+       Local Binders:        2        Proxy Binders:        7
+       Parcel memory:        4         Parcel count:       16
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 

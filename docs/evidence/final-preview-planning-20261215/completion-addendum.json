@@ -1,0 +1,131 @@
+{
+  "scope": "Addendum to the preserved historical planning observation; no original receipt rewritten.",
+  "originalPlanningReceiptSha256": "1cc4e9d78bcee2823f5011bd12ffc258eff74a5e06613ef1d8e6cc095df5aebe",
+  "actualShortRun": {
+    "run": 49426996803,
+    "attempt": 2,
+    "head": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+    "status": "completed",
+    "conclusion": "success",
+    "aggregateJob": {
+      "id": 152158271627,
+      "run_id": 49426996803,
+      "workflow_name": "Android build and device tests",
+      "head_branch": "feature/smart-streaming-host",
+      "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803",
+      "run_attempt": 2,
+      "node_id": "CR_kwDOWQmS-c8AAAAjbVb4iw",
+      "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152158271627",
+      "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803/job/152158271627",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-15T00:43:35Z",
+      "started_at": "2026-12-15T00:43:39Z",
+      "completed_at": "2026-12-15T00:44:37Z",
+      "name": "verify-complete-evidence",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-15T00:43:40Z",
+          "completed_at": "2026-12-15T00:43:43Z"
+        },
+        {
+          "name": "Compare runner with evidence job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-15T00:43:43Z",
+          "completed_at": "2026-12-15T00:43:43Z"
+        },
+        {
+          "name": "Matching runner image",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-15T00:43:43Z",
+          "completed_at": "2026-12-15T00:43:43Z"
+        },
+        {
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-15T00:43:43Z",
+          "completed_at": "2026-12-15T00:43:47Z"
+        },
+        {
+          "name": "Recheck raw JUnit, upgrade, migration, source bindings and WebRTC counters",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-15T00:43:47Z",
+          "completed_at": "2026-12-15T00:44:33Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-15T00:44:33Z",
+          "completed_at": "2026-12-15T00:44:34Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-15T00:44:34Z",
+          "completed_at": "2026-12-15T00:44:35Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-15T00:44:35Z",
+          "completed_at": "2026-12-15T00:44:35Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152158271627",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000002486,
+      "runner_name": "GitHub Actions 1000002486",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    "source": "a1db52f94668656eac8ab89f61745c38ac028282",
+    "tree": "d6bcaded77a253b497ef6c8922e10b3913d3cb4d"
+  },
+  "actualCloudRetry": {
+    "receipt": "../cloud-retry-8e4-20261215/cloud-retry-independent-review.json",
+    "sha256": "5a81cac414a44d3e45ab87bb7b5734c2604f91416fc572997d02ab79e3653555",
+    "tests": 150,
+    "passed": 150,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "originalFailedAttemptRetained": true
+  },
+  "aggregateIndependentProof": {
+    "receipt": "../qualification-8e4a54b-retry-20261215/aggregate-attempt2-independent-review.json",
+    "sha256": "dd6ba073c798027ea6396a04a4faad3082cb31c5242bbe174bb818633c4c44c2",
+    "qaCommit": "91e3ec8570fa9fc2ea99f76d2f47cc4b262ed436",
+    "producerReceipts": [
+      "docs/evidence/qualification-8e4a54b-retry-20261215/attempt2-terminal-producer-review.json"
+    ],
+    "carriedExecutions": 20,
+    "newExecutions": 2,
+    "retainedOriginalInputs": 18,
+    "originalInputProducerAttempt": 1,
+    "sourceReceiptProducerAttempt": 1
+  },
+  "eligibility": "Completed successful short-run attempt 2 is now proved. Prior source/build/native/Host/Desktop/smoke producers remain attempt 1, while Cloud and aggregate executions belong to attempt 2. This removes the previous in-progress condition, without changing environment, lineage, artifact or suite requirements.",
+  "finalHeadLimit": "The final published documentation head still needs a matching source comparison and remote ancestry from 8e4. Local evidence branches need not share that ancestry; Root must preserve it when publishing the final tree. Reuse remains subject to the unchanged live planner and original-artifact validators.",
+  "finalPreview": "No endurance result is supplied by this addendum. The existing final-preview title policy still requires fresh cloud-play, five smoke workloads and 30/60-minute endurance; Stable still requires 30/60/120."
+}

@@ -1,0 +1,53 @@
+Load: 14.63 / 12.81 / 6.48
+CPU usage from 155131ms to 127863ms ago (2026-12-15 00:25:10.796 to 2026-12-15 00:25:38.063):
+  41% 3358/dev.wut.browser: 8.5% user + 32% kernel / faults: 19102 minor
+  32% 465/android.hardware.graphics.composer3-service.ranchu: 0.2% user + 32% kernel
+  21% 495/surfaceflinger: 1% user + 20% kernel / faults: 569 minor
+  8.9% 621/system_server: 4.4% user + 4.5% kernel / faults: 40252 minor
+  5.1% 1328/com.google.android.apps.nexuslauncher: 0.7% user + 4.3% kernel / faults: 1195 minor
+  5% 504/android.hardware.graphics.allocator-service.ranchu: 0% user + 4.9% kernel
+  4.3% 1045/com.android.systemui: 1.1% user + 3.2% kernel / faults: 3079 minor
+  3% 4301/dev.wut.browser.test: 0.2% user + 2.8% kernel / faults: 8492 minor 63 major
+  1% 544/logcat: 0% user + 1% kernel
+  0.7% 459/android.hardware.sensors-service.multihal: 0.1% user + 0.6% kernel
+  0.3% 263/logd: 0.1% user + 0.1% kernel / faults: 286 minor
+  0.2% 31/kworker/1:0-virtio_vsock: 0% user + 0.2% kernel
+  0.2% 501/adbd: 0% user + 0.1% kernel / faults: 13805 minor
+  0.1% 265/servicemanager: 0% user + 0.1% kernel
+  0.1% 291/keystore2: 0.1% user + 0% kernel / faults: 1 minor
+  0.1% 2804/com.google.android.gms.ui: 0% user + 0% kernel / faults: 66 minor 1521 major
+  0.1% 5816/kworker/1:4-virtio_vsock: 0% user + 0.1% kernel
+  0% 9/kworker/0:0-cgroup_release: 0% user + 0% kernel
+  0.1% 1106/webview_zygote: 0% user + 0.1% kernel / faults: 322 minor
+  0.1% 1759/com.google.android.as: 0.1% user + 0% kernel / faults: 158 minor
+  0.1% 325/jbd2/dm-6-8: 0% user + 0.1% kernel
+  0.1% 1181/com.android.phone: 0% user + 0% kernel / faults: 321 minor
+  0.1% 3209/com.google.android.gms.persistent: 0% user + 0% kernel / faults: 93 minor
+  0% 61/khvcd: 0% user + 0% kernel
+  0% 428/netd: 0% user + 0% kernel / faults: 305 minor
+  0% 429/statsd: 0% user + 0% kernel
+  0% 1637/com.google.android.inputmethod.latin: 0% user + 0% kernel / faults: 124 minor
+  0% 12/kworker/u8:0-loop29: 0% user + 0% kernel
+  0% 13/kworker/u8:1-loop37: 0% user + 0% kernel
+  0% 18/rcu_preempt: 0% user + 0% kernel
+  0% 19/rcuog/0: 0% user + 0% kernel
+  0% 20/rcuop/0: 0% user + 0% kernel
+  0% 29/migration/1: 0% user + 0% kernel
+  0% 30/ksoftirqd/1: 0% user + 0% kernel
+  0% 33/rcuop/1: 0% user + 0% kernel
+  0% 264/lmkd: 0% user + 0% kernel
+  0% 292/android.hardware.security.keymint-service: 0% user + 0% kernel
+  0% 461/android.hardware.wifi-service: 0% user + 0% kernel
+  0% 491/audioserver: 0% user + 0% kernel
+  0% 640/kworker/1:5H-kverityd: 0% user + 0% kernel
+  0% 1148/com.android.networkstack.process: 0% user + 0% kernel / faults: 167 minor
+  0% 1188/com.google.android.googlesdksetup: 0% user + 0% kernel / faults: 12 minor 2 major
+  0% 1219/com.google.android.bluetooth: 0% user + 0% kernel / faults: 8 minor
+  0% 1299/com.android.settings: 0% user + 0% kernel / faults: 3 minor 11 major
+  0% 1510/com.google.android.gms: 0% user + 0% kernel / faults: 48 minor 725 major
+  0% 2210/com.google.android.as.oss: 0% user + 0% kernel / faults: 53 minor 313 major
+  0% 2422/com.google.android.apps.wallpaper: 0% user + 0% kernel / faults: 92 minor 504 major
+  0% 2769/com.android.providers.calendar: 0% user + 0% kernel / faults: 328 minor 101 major
+  0% 3455/com.google.android.gms.unstable: 0% user + 0% kernel / faults: 20 minor 328 major
+ +0% 7333/dumpsys: 0% user + 0% kernel
+94% TOTAL: 13% user + 79% kernel + 0.2% iowait + 1.2% irq + 0.1% softirq

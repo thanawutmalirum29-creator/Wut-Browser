@@ -1,0 +1,240 @@
+{
+  "native_tls_diagnostic": {
+    "status": "passed",
+    "elapsedMs": 460,
+    "stages": [
+      {
+        "kind": "TARGET_DNS",
+        "status": "UNAVAILABLE",
+        "elapsedMs": null,
+        "detail": "target_dns_delegated_to_proxy"
+      },
+      {
+        "kind": "PROXY_DNS",
+        "status": "SKIPPED",
+        "elapsedMs": null,
+        "detail": "numeric_endpoint_no_dns"
+      },
+      {
+        "kind": "TCP",
+        "status": "SUCCEEDED",
+        "elapsedMs": 10,
+        "detail": null
+      },
+      {
+        "kind": "PROXY_CONNECT",
+        "status": "SUCCEEDED",
+        "elapsedMs": 21,
+        "detail": null
+      },
+      {
+        "kind": "TLS",
+        "status": "SUCCEEDED",
+        "elapsedMs": 306,
+        "detail": null
+      }
+    ],
+    "httpRequests": 0,
+    "relay": {
+      "authorities": [
+        "127.0.0.1:35475"
+      ],
+      "forwardedLoopbackConnections": 1,
+      "tlsClientRecordPrefixesObserved": 1,
+      "encryptedBytesToOrigin": 297,
+      "encryptedBytesFromOrigin": 2621,
+      "scope": "CONNECT authority and aggregate encrypted relay counts only; no payload decryption or logging"
+    },
+    "timestampEpochMs": 1797294069968,
+    "appVersion": "0.2.1",
+    "fixtureTrust": "Opted-in debug only; two-day generated CA scoped to loopback"
+  },
+  "updater_cancellation": {
+    "status": "passed",
+    "closeCallElapsedMs": 174,
+    "connectionClosedWithinTestDeadlineMs": 5000,
+    "noFutureRequests": true,
+    "relay": {
+      "authorities": [
+        "api.github.com:443"
+      ],
+      "forwardedLoopbackConnections": 0,
+      "tlsClientRecordPrefixesObserved": 0,
+      "encryptedBytesToOrigin": 0,
+      "encryptedBytesFromOrigin": 0,
+      "scope": "CONNECT authority and aggregate encrypted relay counts only; no payload decryption or logging"
+    },
+    "timestampEpochMs": 1797294081101,
+    "appVersion": "0.2.1",
+    "fixtureTrust": "Opted-in debug only; two-day generated CA scoped to loopback"
+  },
+  "native_untrusted_tls": {
+    "status": "passed",
+    "diagnosticStatus": "FAILED",
+    "stages": [
+      {
+        "kind": "TARGET_DNS",
+        "status": "UNAVAILABLE",
+        "elapsedMs": null,
+        "detail": "target_dns_delegated_to_proxy"
+      },
+      {
+        "kind": "PROXY_DNS",
+        "status": "SKIPPED",
+        "elapsedMs": null,
+        "detail": "numeric_endpoint_no_dns"
+      },
+      {
+        "kind": "TCP",
+        "status": "SUCCEEDED",
+        "elapsedMs": 1,
+        "detail": null
+      },
+      {
+        "kind": "PROXY_CONNECT",
+        "status": "SUCCEEDED",
+        "elapsedMs": 9,
+        "detail": null
+      },
+      {
+        "kind": "TLS",
+        "status": "FAILED",
+        "elapsedMs": 173,
+        "detail": "tls_handshake_or_validation_failed"
+      }
+    ],
+    "httpRequests": 0,
+    "timestampEpochMs": 1797294093458,
+    "appVersion": "0.2.1",
+    "fixtureTrust": "Opted-in debug only; two-day generated CA scoped to loopback"
+  },
+  "saved_unavailable_route": {
+    "status": "passed",
+    "viewsBeforeExplicitChoice": 0,
+    "explicitSystemRecovery": true,
+    "timestampEpochMs": 1797294108984,
+    "appVersion": "0.2.1",
+    "fixtureTrust": "Opted-in debug only; two-day generated CA scoped to loopback"
+  },
+  "profile_storage_route_changes": {
+    "status": "passed",
+    "isolatedProfiles": 2,
+    "stores": [
+      "cookie",
+      "localStorage",
+      "IndexedDB",
+      "CacheStorage"
+    ],
+    "sameDocumentsAndViews": true,
+    "timestampEpochMs": 1797294120788,
+    "appVersion": "0.2.1",
+    "fixtureTrust": "Opted-in debug only; two-day generated CA scoped to loopback"
+  },
+  "subresource_failure": {
+    "status": "passed",
+    "httpStatus": 404,
+    "scope": "RESOURCE_OR_UNKNOWN",
+    "sameDocumentAndView": true,
+    "queryRetained": false,
+    "timestampEpochMs": 1797294128799,
+    "appVersion": "0.2.1",
+    "fixtureTrust": "Opted-in debug only; two-day generated CA scoped to loopback"
+  },
+  "untrusted_tls": {
+    "status": "passed",
+    "ownedHttpRequests": 0,
+    "documentPresenceResult": "false",
+    "tabError": "TLS certificate rejected (main page inferred). \/ ปฏิเสธใบรับรอง TLS (คาดว่าเป็นหน้าหลัก)\nCertificate authority is not trusted \/ ไม่เชื่อถือผู้ออกใบรับรอง",
+    "tabState": "Active",
+    "issues": [
+      {
+        "kind": "CERTIFICATE",
+        "origin": "https:\/\/127.0.0.1:59723",
+        "scope": "LIKELY_MAIN_FRAME",
+        "errorCode": 3,
+        "message": "Certificate rejected \/ ปฏิเสธใบรับรอง: Certificate authority is not trusted \/ ไม่เชื่อถือผู้ออกใบรับรอง\nSubject CN \/ ชื่อในใบรับรอง: localhost; issuer CN \/ ผู้ออก: Wut disposable untrusted loopback test CA\nValidity UTC \/ ช่วงอายุ UTC: 2026-12-15T00:17:39Z → 2026-12-17T00:17:39Z\nPending main-page URL matched before commit; this is an inference because the TLS callback has no frame flag. \/ URL ตรงกับหน้าหลักที่กำลังโหลดก่อนแสดงผล แต่เป็นเพียงการประเมินเพราะ API ไม่ระบุชนิดเฟรม"
+      }
+    ],
+    "timestampEpochMs": 1797294136749,
+    "appVersion": "0.2.1",
+    "fixtureTrust": "Opted-in debug only; two-day generated CA scoped to loopback",
+    "screenshotCaptured": true,
+    "hierarchyCaptured": true,
+    "visualReviewRequired": true,
+    "certificateAccepted": false
+  },
+  "updater_proxy_route": {
+    "status": "passed",
+    "errorClass": "IOException",
+    "relay": {
+      "authorities": [
+        "api.github.com:443"
+      ],
+      "forwardedLoopbackConnections": 0,
+      "tlsClientRecordPrefixesObserved": 0,
+      "encryptedBytesToOrigin": 0,
+      "encryptedBytesFromOrigin": 0,
+      "scope": "CONNECT authority and aggregate encrypted relay counts only; no payload decryption or logging"
+    },
+    "publicConnectionsFromFixture": 0,
+    "timestampEpochMs": 1797294141761,
+    "appVersion": "0.2.1",
+    "fixtureTrust": "Opted-in debug only; two-day generated CA scoped to loopback"
+  },
+  "tls_subresource_failure": {
+    "status": "passed",
+    "sameDocumentAndView": true,
+    "resourceFrameOnly": true,
+    "untrustedHttpRequests": 0,
+    "timestampEpochMs": 1797294149346,
+    "appVersion": "0.2.1",
+    "fixtureTrust": "Opted-in debug only; two-day generated CA scoped to loopback"
+  },
+  "manual_proxy_no_fallback": {
+    "status": "passed",
+    "originHttpRequests": 0,
+    "relay": {
+      "authorities": [
+        "127.0.0.1:46257"
+      ],
+      "forwardedLoopbackConnections": 0,
+      "tlsClientRecordPrefixesObserved": 0,
+      "encryptedBytesToOrigin": 0,
+      "encryptedBytesFromOrigin": 0,
+      "scope": "CONNECT authority and aggregate encrypted relay counts only; no payload decryption or logging"
+    },
+    "timestampEpochMs": 1797294156345,
+    "appVersion": "0.2.1",
+    "fixtureTrust": "Opted-in debug only; two-day generated CA scoped to loopback"
+  },
+  "diagnostic_cancellation": {
+    "status": "passed",
+    "remainingProxyClients": 0,
+    "sameDocumentAndView": true,
+    "timestampEpochMs": 1797294164777,
+    "appVersion": "0.2.1",
+    "fixtureTrust": "Opted-in debug only; two-day generated CA scoped to loopback"
+  },
+  "https_wss_route_changes": {
+    "status": "passed",
+    "sameWebView": true,
+    "sameDocument": true,
+    "systemHttpsAndWss": true,
+    "manualHttpsAndWss": true,
+    "systemClearVerifiedWithFreshDestination": true,
+    "relay": {
+      "authorities": [
+        "127.0.0.1:50075",
+        "127.0.0.1:50075"
+      ],
+      "forwardedLoopbackConnections": 2,
+      "tlsClientRecordPrefixesObserved": 2,
+      "encryptedBytesToOrigin": 5041,
+      "encryptedBytesFromOrigin": 5799,
+      "scope": "CONNECT authority and aggregate encrypted relay counts only; no payload decryption or logging"
+    },
+    "timestampEpochMs": 1797294175733,
+    "appVersion": "0.2.1",
+    "fixtureTrust": "Opted-in debug only; two-day generated CA scoped to loopback"
+  }
+}

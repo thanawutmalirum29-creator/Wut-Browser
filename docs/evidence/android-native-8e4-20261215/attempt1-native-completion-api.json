@@ -1,0 +1,3319 @@
+{
+  "jobs": {
+    "total_count": 24,
+    "jobs": [
+      {
+        "id": 152141854100,
+        "run_id": 49426996803,
+        "workflow_name": "Android build and device tests",
+        "head_branch": "feature/smart-streaming-host",
+        "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOWQmS-c8AAAAjbFx1lA",
+        "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152141854100",
+        "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803/job/152141854100",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-15T00:13:17Z",
+        "started_at": "2026-12-15T00:13:20Z",
+        "completed_at": "2026-12-15T00:20:29Z",
+        "name": "desktop-windows",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-15T00:13:21Z",
+            "completed_at": "2026-12-15T00:13:23Z"
+          },
+          {
+            "name": "Preserve exact input bytes on Windows",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-15T00:13:23Z",
+            "completed_at": "2026-12-15T00:13:24Z"
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-15T00:13:24Z",
+            "completed_at": "2026-12-15T00:13:33Z"
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-15T00:13:33Z",
+            "completed_at": "2026-12-15T00:13:43Z"
+          },
+          {
+            "name": "Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-15T00:13:43Z",
+            "completed_at": "2026-12-15T00:13:44Z"
+          },
+          {
+            "name": "Identify the actual browser on Windows",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-12-15T00:13:44Z",
+            "completed_at": "2026-12-15T00:13:44Z"
+          },
+          {
+            "name": "Identify the actual browser on Linux",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 7,
+            "started_at": "2026-12-15T00:13:44Z",
+            "completed_at": "2026-12-15T00:13:44Z"
+          },
+          {
+            "name": "Check the previous Desktop run on the same platform",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-15T00:13:44Z",
+            "completed_at": "2026-12-15T00:13:57Z"
+          },
+          {
+            "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-15T00:13:57Z",
+            "completed_at": "2026-12-15T00:13:58Z"
+          },
+          {
+            "name": "Allow Electron user namespaces for test executables on the hosted Linux runner",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 10,
+            "started_at": "2026-12-15T00:13:58Z",
+            "completed_at": "2026-12-15T00:13:58Z"
+          },
+          {
+            "name": "Install pinned shell and native dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-12-15T00:13:58Z",
+            "completed_at": "2026-12-15T00:14:15Z"
+          },
+          {
+            "name": "Exercise native tabs, host and failover",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-12-15T00:14:15Z",
+            "completed_at": "2026-12-15T00:16:30Z"
+          },
+          {
+            "name": "Build Desktop packages",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-12-15T00:16:30Z",
+            "completed_at": "2026-12-15T00:19:27Z"
+          },
+          {
+            "name": "Launch and verify both installers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14,
+            "started_at": "2026-12-15T00:19:27Z",
+            "completed_at": "2026-12-15T00:20:16Z"
+          },
+          {
+            "name": "Validate Desktop results",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15,
+            "started_at": "2026-12-15T00:20:16Z",
+            "completed_at": "2026-12-15T00:20:20Z"
+          },
+          {
+            "name": "Preserve Desktop evidence and tested installers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16,
+            "started_at": "2026-12-15T00:20:20Z",
+            "completed_at": "2026-12-15T00:20:25Z"
+          },
+          {
+            "name": "Post Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 30,
+            "started_at": "2026-12-15T00:20:25Z",
+            "completed_at": "2026-12-15T00:20:25Z"
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 31,
+            "started_at": "2026-12-15T00:20:25Z",
+            "completed_at": "2026-12-15T00:20:25Z"
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 32,
+            "started_at": "2026-12-15T00:20:25Z",
+            "completed_at": "2026-12-15T00:20:27Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 33,
+            "started_at": "2026-12-15T00:20:27Z",
+            "completed_at": "2026-12-15T00:20:27Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152141854100",
+        "labels": [
+          "windows-2025"
+        ],
+        "runner_id": 1000002452,
+        "runner_name": "GitHub Actions 1000002452",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 152141854559,
+        "run_id": 49426996803,
+        "workflow_name": "Android build and device tests",
+        "head_branch": "feature/smart-streaming-host",
+        "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOWQmS-c8AAAAjbFx3Xw",
+        "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152141854559",
+        "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803/job/152141854559",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-15T00:13:17Z",
+        "started_at": "2026-12-15T00:13:20Z",
+        "completed_at": "2026-12-15T00:17:34Z",
+        "name": "desktop-linux",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-15T00:13:21Z",
+            "completed_at": "2026-12-15T00:13:24Z"
+          },
+          {
+            "name": "Preserve exact input bytes on Windows",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 2,
+            "started_at": "2026-12-15T00:13:24Z",
+            "completed_at": "2026-12-15T00:13:24Z"
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-15T00:13:24Z",
+            "completed_at": "2026-12-15T00:13:31Z"
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-15T00:13:31Z",
+            "completed_at": "2026-12-15T00:13:38Z"
+          },
+          {
+            "name": "Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-15T00:13:38Z",
+            "completed_at": "2026-12-15T00:13:38Z"
+          },
+          {
+            "name": "Identify the actual browser on Windows",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 6,
+            "started_at": "2026-12-15T00:13:38Z",
+            "completed_at": "2026-12-15T00:13:38Z"
+          },
+          {
+            "name": "Identify the actual browser on Linux",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-15T00:13:38Z",
+            "completed_at": "2026-12-15T00:13:39Z"
+          },
+          {
+            "name": "Check the previous Desktop run on the same platform",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-15T00:13:39Z",
+            "completed_at": "2026-12-15T00:13:52Z"
+          },
+          {
+            "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-15T00:13:52Z",
+            "completed_at": "2026-12-15T00:13:53Z"
+          },
+          {
+            "name": "Allow Electron user namespaces for test executables on the hosted Linux runner",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10,
+            "started_at": "2026-12-15T00:13:53Z",
+            "completed_at": "2026-12-15T00:13:53Z"
+          },
+          {
+            "name": "Install pinned shell and native dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-12-15T00:13:53Z",
+            "completed_at": "2026-12-15T00:13:57Z"
+          },
+          {
+            "name": "Exercise native tabs, host and failover",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-12-15T00:13:57Z",
+            "completed_at": "2026-12-15T00:16:24Z"
+          },
+          {
+            "name": "Build Desktop packages",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-12-15T00:16:24Z",
+            "completed_at": "2026-12-15T00:17:20Z"
+          },
+          {
+            "name": "Launch and verify both installers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14,
+            "started_at": "2026-12-15T00:17:20Z",
+            "completed_at": "2026-12-15T00:17:25Z"
+          },
+          {
+            "name": "Validate Desktop results",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15,
+            "started_at": "2026-12-15T00:17:25Z",
+            "completed_at": "2026-12-15T00:17:25Z"
+          },
+          {
+            "name": "Preserve Desktop evidence and tested installers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16,
+            "started_at": "2026-12-15T00:17:25Z",
+            "completed_at": "2026-12-15T00:17:30Z"
+          },
+          {
+            "name": "Post Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 30,
+            "started_at": "2026-12-15T00:17:30Z",
+            "completed_at": "2026-12-15T00:17:30Z"
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 31,
+            "started_at": "2026-12-15T00:17:30Z",
+            "completed_at": "2026-12-15T00:17:30Z"
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 32,
+            "started_at": "2026-12-15T00:17:30Z",
+            "completed_at": "2026-12-15T00:17:31Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 33,
+            "started_at": "2026-12-15T00:17:31Z",
+            "completed_at": "2026-12-15T00:17:31Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152141854559",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "runner_id": 1000002453,
+        "runner_name": "GitHub Actions 1000002453",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 152141854630,
+        "run_id": 49426996803,
+        "workflow_name": "Android build and device tests",
+        "head_branch": "feature/smart-streaming-host",
+        "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOWQmS-c8AAAAjbFx3pg",
+        "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152141854630",
+        "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803/job/152141854630",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-15T00:13:17Z",
+        "started_at": "2026-12-15T00:13:20Z",
+        "completed_at": "2026-12-15T00:13:46Z",
+        "name": "evidence",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-15T00:13:21Z",
+            "completed_at": "2026-12-15T00:13:22Z"
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-15T00:13:22Z",
+            "completed_at": "2026-12-15T00:13:26Z"
+          },
+          {
+            "name": "Validate CI decision logic",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-15T00:13:26Z",
+            "completed_at": "2026-12-15T00:13:28Z"
+          },
+          {
+            "name": "Verify previous test results",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-15T00:13:28Z",
+            "completed_at": "2026-12-15T00:13:41Z"
+          },
+          {
+            "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-15T00:13:41Z",
+            "completed_at": "2026-12-15T00:13:44Z"
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10,
+            "started_at": "2026-12-15T00:13:44Z",
+            "completed_at": "2026-12-15T00:13:44Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-12-15T00:13:44Z",
+            "completed_at": "2026-12-15T00:13:44Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152141854630",
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "runner_id": 1000002454,
+        "runner_name": "GitHub Actions 1000002454",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 152142134663,
+        "run_id": 49426996803,
+        "workflow_name": "Android build and device tests",
+        "head_branch": "feature/smart-streaming-host",
+        "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOWQmS-c8AAAAjbGC9hw",
+        "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152142134663",
+        "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803/job/152142134663",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-15T00:13:47Z",
+        "started_at": "2026-12-15T00:13:49Z",
+        "completed_at": "2026-12-15T00:18:02Z",
+        "name": "build",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-15T00:13:50Z",
+            "completed_at": "2026-12-15T00:13:53Z"
+          },
+          {
+            "name": "Compare runner with evidence job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-15T00:13:53Z",
+            "completed_at": "2026-12-15T00:13:53Z"
+          },
+          {
+            "name": "Matching runner image",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-15T00:13:53Z",
+            "completed_at": "2026-12-15T00:13:53Z"
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-15T00:13:53Z",
+            "completed_at": "2026-12-15T00:13:59Z"
+          },
+          {
+            "name": "Restore executable permissions after browser upload",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-15T00:13:59Z",
+            "completed_at": "2026-12-15T00:13:59Z"
+          },
+          {
+            "name": "Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-12-15T00:13:59Z",
+            "completed_at": "2026-12-15T00:13:59Z"
+          },
+          {
+            "name": "Run android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-15T00:13:59Z",
+            "completed_at": "2026-12-15T00:14:11Z"
+          },
+          {
+            "name": "Run gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-15T00:14:11Z",
+            "completed_at": "2026-12-15T00:14:15Z"
+          },
+          {
+            "name": "Install pinned Android platform",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-15T00:14:15Z",
+            "completed_at": "2026-12-15T00:14:16Z"
+          },
+          {
+            "name": "Build and verify",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10,
+            "started_at": "2026-12-15T00:14:16Z",
+            "completed_at": "2026-12-15T00:16:55Z"
+          },
+          {
+            "name": "Upload build reports and test-installable APK",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-12-15T00:16:55Z",
+            "completed_at": "2026-12-15T00:16:57Z"
+          },
+          {
+            "name": "Prepare immutable device inputs",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-12-15T00:16:57Z",
+            "completed_at": "2026-12-15T00:17:58Z"
+          },
+          {
+            "name": "Upload device inputs",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-12-15T00:17:58Z",
+            "completed_at": "2026-12-15T00:18:00Z"
+          },
+          {
+            "name": "Post Run gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 24,
+            "started_at": "2026-12-15T00:18:00Z",
+            "completed_at": "2026-12-15T00:18:00Z"
+          },
+          {
+            "name": "Post Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 25,
+            "started_at": "2026-12-15T00:18:00Z",
+            "completed_at": "2026-12-15T00:18:00Z"
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 26,
+            "started_at": "2026-12-15T00:18:00Z",
+            "completed_at": "2026-12-15T00:18:00Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 27,
+            "started_at": "2026-12-15T00:18:00Z",
+            "completed_at": "2026-12-15T00:18:01Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152142134663",
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "runner_id": 1000002467,
+        "runner_name": "GitHub Actions 1000002467",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 152142134708,
+        "run_id": 49426996803,
+        "workflow_name": "Android build and device tests",
+        "head_branch": "feature/smart-streaming-host",
+        "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOWQmS-c8AAAAjbGC9tA",
+        "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152142134708",
+        "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803/job/152142134708",
+        "status": "completed",
+        "conclusion": "failure",
+        "created_at": "2026-12-15T00:13:47Z",
+        "started_at": "2026-12-15T00:13:50Z",
+        "completed_at": "2026-12-15T00:15:32Z",
+        "name": "cloud-play",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-15T00:13:51Z",
+            "completed_at": "2026-12-15T00:13:54Z"
+          },
+          {
+            "name": "Compare runner with evidence job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-15T00:13:54Z",
+            "completed_at": "2026-12-15T00:13:54Z"
+          },
+          {
+            "name": "Matching runner image",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-15T00:13:54Z",
+            "completed_at": "2026-12-15T00:13:54Z"
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-15T00:13:54Z",
+            "completed_at": "2026-12-15T00:13:59Z"
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-15T00:13:59Z",
+            "completed_at": "2026-12-15T00:14:04Z"
+          },
+          {
+            "name": "Run npm ci --ignore-scripts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-12-15T00:14:04Z",
+            "completed_at": "2026-12-15T00:14:06Z"
+          },
+          {
+            "name": "Exercise isolated game sessions and the real WebRTC receiver in parallel",
+            "status": "completed",
+            "conclusion": "failure",
+            "number": 7,
+            "started_at": "2026-12-15T00:14:06Z",
+            "completed_at": "2026-12-15T00:15:28Z"
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 13,
+            "started_at": "2026-12-15T00:15:28Z",
+            "completed_at": "2026-12-15T00:15:28Z"
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14,
+            "started_at": "2026-12-15T00:15:28Z",
+            "completed_at": "2026-12-15T00:15:28Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15,
+            "started_at": "2026-12-15T00:15:28Z",
+            "completed_at": "2026-12-15T00:15:28Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152142134708",
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "runner_id": 1000002469,
+        "runner_name": "GitHub Actions 1000002469",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 152142134749,
+        "run_id": 49426996803,
+        "workflow_name": "Android build and device tests",
+        "head_branch": "feature/smart-streaming-host",
+        "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOWQmS-c8AAAAjbGC93Q",
+        "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152142134749",
+        "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803/job/152142134749",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-15T00:13:47Z",
+        "started_at": "2026-12-15T00:14:30Z",
+        "completed_at": "2026-12-15T00:15:04Z",
+        "name": "cloud-smoke-2",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-15T00:14:31Z",
+            "completed_at": "2026-12-15T00:14:31Z"
+          },
+          {
+            "name": "Compare runner with evidence job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-15T00:14:31Z",
+            "completed_at": "2026-12-15T00:14:31Z"
+          },
+          {
+            "name": "Matching runner image",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-15T00:14:31Z",
+            "completed_at": "2026-12-15T00:14:31Z"
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-15T00:14:31Z",
+            "completed_at": "2026-12-15T00:14:34Z"
+          },
+          {
+            "name": "Run ./.github/actions/cloud-sample",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-15T00:14:34Z",
+            "completed_at": "2026-12-15T00:15:02Z"
+          },
+          {
+            "name": "Post Run ./.github/actions/cloud-sample",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-15T00:15:02Z",
+            "completed_at": "2026-12-15T00:15:02Z"
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10,
+            "started_at": "2026-12-15T00:15:02Z",
+            "completed_at": "2026-12-15T00:15:02Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-12-15T00:15:02Z",
+            "completed_at": "2026-12-15T00:15:02Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152142134749",
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "runner_id": 1000002473,
+        "runner_name": "GitHub Actions 1000002473",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 152142134794,
+        "run_id": 49426996803,
+        "workflow_name": "Android build and device tests",
+        "head_branch": "feature/smart-streaming-host",
+        "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOWQmS-c8AAAAjbGC-Cg",
+        "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152142134794",
+        "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803/job/152142134794",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-15T00:13:47Z",
+        "started_at": "2026-12-15T00:13:50Z",
+        "completed_at": "2026-12-15T00:14:43Z",
+        "name": "cloud-smoke-4",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-15T00:13:51Z",
+            "completed_at": "2026-12-15T00:13:52Z"
+          },
+          {
+            "name": "Compare runner with evidence job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-15T00:13:52Z",
+            "completed_at": "2026-12-15T00:13:52Z"
+          },
+          {
+            "name": "Matching runner image",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-15T00:13:52Z",
+            "completed_at": "2026-12-15T00:13:52Z"
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-15T00:13:52Z",
+            "completed_at": "2026-12-15T00:14:02Z"
+          },
+          {
+            "name": "Run ./.github/actions/cloud-sample",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-15T00:14:02Z",
+            "completed_at": "2026-12-15T00:14:40Z"
+          },
+          {
+            "name": "Post Run ./.github/actions/cloud-sample",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-15T00:14:40Z",
+            "completed_at": "2026-12-15T00:14:40Z"
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10,
+            "started_at": "2026-12-15T00:14:40Z",
+            "completed_at": "2026-12-15T00:14:40Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-12-15T00:14:40Z",
+            "completed_at": "2026-12-15T00:14:40Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152142134794",
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "runner_id": 1000002470,
+        "runner_name": "GitHub Actions 1000002470",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 152142134798,
+        "run_id": 49426996803,
+        "workflow_name": "Android build and device tests",
+        "head_branch": "feature/smart-streaming-host",
+        "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOWQmS-c8AAAAjbGC-Dg",
+        "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152142134798",
+        "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803/job/152142134798",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-15T00:13:47Z",
+        "started_at": "2026-12-15T00:13:49Z",
+        "completed_at": "2026-12-15T00:16:58Z",
+        "name": "cloud-host",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-15T00:13:50Z",
+            "completed_at": "2026-12-15T00:13:51Z"
+          },
+          {
+            "name": "Compare runner with evidence job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-15T00:13:51Z",
+            "completed_at": "2026-12-15T00:13:51Z"
+          },
+          {
+            "name": "Matching runner image",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-15T00:13:51Z",
+            "completed_at": "2026-12-15T00:13:51Z"
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-15T00:13:51Z",
+            "completed_at": "2026-12-15T00:13:54Z"
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-15T00:13:54Z",
+            "completed_at": "2026-12-15T00:14:00Z"
+          },
+          {
+            "name": "Install Gateway and preserve source binding",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-12-15T00:14:00Z",
+            "completed_at": "2026-12-15T00:14:00Z"
+          },
+          {
+            "name": "Public Gateway, owner recovery and impaired network",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-15T00:14:00Z",
+            "completed_at": "2026-12-15T00:14:46Z"
+          },
+          {
+            "name": "Verify relay-only video on loopback",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-15T00:14:46Z",
+            "completed_at": "2026-12-15T00:15:18Z"
+          },
+          {
+            "name": "Build and restart the container host",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-15T00:15:18Z",
+            "completed_at": "2026-12-15T00:16:42Z"
+          },
+          {
+            "name": "Check Cloud Host evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10,
+            "started_at": "2026-12-15T00:16:42Z",
+            "completed_at": "2026-12-15T00:16:42Z"
+          },
+          {
+            "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-12-15T00:16:42Z",
+            "completed_at": "2026-12-15T00:16:43Z"
+          },
+          {
+            "name": "Export the tested Docker image",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-12-15T00:16:43Z",
+            "completed_at": "2026-12-15T00:16:50Z"
+          },
+          {
+            "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-12-15T00:16:50Z",
+            "completed_at": "2026-12-15T00:16:55Z"
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 25,
+            "started_at": "2026-12-15T00:16:55Z",
+            "completed_at": "2026-12-15T00:16:55Z"
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 26,
+            "started_at": "2026-12-15T00:16:55Z",
+            "completed_at": "2026-12-15T00:16:55Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 27,
+            "started_at": "2026-12-15T00:16:55Z",
+            "completed_at": "2026-12-15T00:16:55Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152142134798",
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "runner_id": 1000002472,
+        "runner_name": "GitHub Actions 1000002472",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 152142134820,
+        "run_id": 49426996803,
+        "workflow_name": "Android build and device tests",
+        "head_branch": "feature/smart-streaming-host",
+        "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOWQmS-c8AAAAjbGC-JA",
+        "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152142134820",
+        "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803/job/152142134820",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-15T00:13:47Z",
+        "started_at": "2026-12-15T00:13:49Z",
+        "completed_at": "2026-12-15T00:14:28Z",
+        "name": "cloud-smoke-6",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-15T00:13:50Z",
+            "completed_at": "2026-12-15T00:13:51Z"
+          },
+          {
+            "name": "Compare runner with evidence job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-15T00:13:51Z",
+            "completed_at": "2026-12-15T00:13:51Z"
+          },
+          {
+            "name": "Matching runner image",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-15T00:13:51Z",
+            "completed_at": "2026-12-15T00:13:51Z"
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-15T00:13:51Z",
+            "completed_at": "2026-12-15T00:13:54Z"
+          },
+          {
+            "name": "Run ./.github/actions/cloud-sample",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-15T00:13:54Z",
+            "completed_at": "2026-12-15T00:14:25Z"
+          },
+          {
+            "name": "Post Run ./.github/actions/cloud-sample",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-15T00:14:25Z",
+            "completed_at": "2026-12-15T00:14:25Z"
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10,
+            "started_at": "2026-12-15T00:14:25Z",
+            "completed_at": "2026-12-15T00:14:26Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-12-15T00:14:26Z",
+            "completed_at": "2026-12-15T00:14:26Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152142134820",
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "runner_id": 1000002471,
+        "runner_name": "GitHub Actions 1000002471",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 152142134834,
+        "run_id": 49426996803,
+        "workflow_name": "Android build and device tests",
+        "head_branch": "feature/smart-streaming-host",
+        "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOWQmS-c8AAAAjbGC-Mg",
+        "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152142134834",
+        "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803/job/152142134834",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-15T00:13:47Z",
+        "started_at": "2026-12-15T00:13:49Z",
+        "completed_at": "2026-12-15T00:14:32Z",
+        "name": "cloud-smoke-8",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-15T00:13:50Z",
+            "completed_at": "2026-12-15T00:13:50Z"
+          },
+          {
+            "name": "Compare runner with evidence job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-15T00:13:50Z",
+            "completed_at": "2026-12-15T00:13:50Z"
+          },
+          {
+            "name": "Matching runner image",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-15T00:13:50Z",
+            "completed_at": "2026-12-15T00:13:50Z"
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-15T00:13:50Z",
+            "completed_at": "2026-12-15T00:13:53Z"
+          },
+          {
+            "name": "Run ./.github/actions/cloud-sample",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-15T00:13:53Z",
+            "completed_at": "2026-12-15T00:14:30Z"
+          },
+          {
+            "name": "Post Run ./.github/actions/cloud-sample",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-15T00:14:30Z",
+            "completed_at": "2026-12-15T00:14:30Z"
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10,
+            "started_at": "2026-12-15T00:14:30Z",
+            "completed_at": "2026-12-15T00:14:31Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-12-15T00:14:31Z",
+            "completed_at": "2026-12-15T00:14:31Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152142134834",
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "runner_id": 1000002468,
+        "runner_name": "GitHub Actions 1000002468",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 152142134867,
+        "run_id": 49426996803,
+        "workflow_name": "Android build and device tests",
+        "head_branch": "feature/smart-streaming-host",
+        "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOWQmS-c8AAAAjbGC-Uw",
+        "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152142134867",
+        "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803/job/152142134867",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-15T00:13:47Z",
+        "started_at": "2026-12-15T00:14:35Z",
+        "completed_at": "2026-12-15T00:15:09Z",
+        "name": "cloud-smoke-1",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-15T00:14:36Z",
+            "completed_at": "2026-12-15T00:14:36Z"
+          },
+          {
+            "name": "Compare runner with evidence job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-15T00:14:36Z",
+            "completed_at": "2026-12-15T00:14:36Z"
+          },
+          {
+            "name": "Matching runner image",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-15T00:14:36Z",
+            "completed_at": "2026-12-15T00:14:36Z"
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-15T00:14:36Z",
+            "completed_at": "2026-12-15T00:14:39Z"
+          },
+          {
+            "name": "Run ./.github/actions/cloud-sample",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-15T00:14:39Z",
+            "completed_at": "2026-12-15T00:15:07Z"
+          },
+          {
+            "name": "Post Run ./.github/actions/cloud-sample",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-15T00:15:07Z",
+            "completed_at": "2026-12-15T00:15:07Z"
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10,
+            "started_at": "2026-12-15T00:15:07Z",
+            "completed_at": "2026-12-15T00:15:07Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-12-15T00:15:07Z",
+            "completed_at": "2026-12-15T00:15:07Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152142134867",
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "runner_id": 1000002474,
+        "runner_name": "GitHub Actions 1000002474",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 152142137821,
+        "run_id": 49426996803,
+        "workflow_name": "Android build and device tests",
+        "head_branch": "feature/smart-streaming-host",
+        "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOWQmS-c8AAAAjbGDJ3Q",
+        "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152142137821",
+        "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803/job/152142137821",
+        "status": "completed",
+        "conclusion": "skipped",
+        "created_at": "2026-12-15T00:13:47Z",
+        "started_at": "2026-12-15T00:13:47Z",
+        "completed_at": "2026-12-15T00:13:47Z",
+        "name": "retire",
+        "steps": [],
+        "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152142137821",
+        "labels": [],
+        "runner_id": null,
+        "runner_name": null,
+        "runner_group_id": null,
+        "runner_group_name": null
+      },
+      {
+        "id": 152142138276,
+        "run_id": 49426996803,
+        "workflow_name": "Android build and device tests",
+        "head_branch": "feature/smart-streaming-host",
+        "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOWQmS-c8AAAAjbGDLpA",
+        "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152142138276",
+        "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803/job/152142138276",
+        "status": "completed",
+        "conclusion": "skipped",
+        "created_at": "2026-12-15T00:13:47Z",
+        "started_at": "2026-12-15T00:13:47Z",
+        "completed_at": "2026-12-15T00:13:47Z",
+        "name": "cloud-endurance-${{ matrix.minutes }}",
+        "steps": [],
+        "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152142138276",
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "runner_id": null,
+        "runner_name": null,
+        "runner_group_id": null,
+        "runner_group_name": null
+      },
+      {
+        "id": 152144508509,
+        "run_id": 49426996803,
+        "workflow_name": "Android build and device tests",
+        "head_branch": "feature/smart-streaming-host",
+        "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOWQmS-c8AAAAjbIT2XQ",
+        "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152144508509",
+        "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803/job/152144508509",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-15T00:18:02Z",
+        "started_at": "2026-12-15T00:18:05Z",
+        "completed_at": "2026-12-15T00:31:39Z",
+        "name": "device-tests-api35-regression",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-15T00:18:06Z",
+            "completed_at": "2026-12-15T00:18:07Z"
+          },
+          {
+            "name": "Compare runner with evidence job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-15T00:18:07Z",
+            "completed_at": "2026-12-15T00:18:07Z"
+          },
+          {
+            "name": "Matching runner image",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-15T00:18:07Z",
+            "completed_at": "2026-12-15T00:18:07Z"
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-15T00:18:07Z",
+            "completed_at": "2026-12-15T00:18:10Z"
+          },
+          {
+            "name": "Restore executable permissions after browser upload",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-15T00:18:10Z",
+            "completed_at": "2026-12-15T00:18:10Z"
+          },
+          {
+            "name": "Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-12-15T00:18:10Z",
+            "completed_at": "2026-12-15T00:18:10Z"
+          },
+          {
+            "name": "Run android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-15T00:18:10Z",
+            "completed_at": "2026-12-15T00:18:19Z"
+          },
+          {
+            "name": "Enable KVM",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-15T00:18:19Z",
+            "completed_at": "2026-12-15T00:18:19Z"
+          },
+          {
+            "name": "Verify signed device inputs from the build job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-15T00:18:19Z",
+            "completed_at": "2026-12-15T00:18:28Z"
+          },
+          {
+            "name": "Run focused API35 regression tests",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10,
+            "started_at": "2026-12-15T00:18:28Z",
+            "completed_at": "2026-12-15T00:31:35Z"
+          },
+          {
+            "name": "Upload focused API35 evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-12-15T00:31:35Z",
+            "completed_at": "2026-12-15T00:31:37Z"
+          },
+          {
+            "name": "Post Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 21,
+            "started_at": "2026-12-15T00:31:37Z",
+            "completed_at": "2026-12-15T00:31:37Z"
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 22,
+            "started_at": "2026-12-15T00:31:37Z",
+            "completed_at": "2026-12-15T00:31:38Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 23,
+            "started_at": "2026-12-15T00:31:38Z",
+            "completed_at": "2026-12-15T00:31:38Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152144508509",
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "runner_id": 1000002476,
+        "runner_name": "GitHub Actions 1000002476",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 152144508833,
+        "run_id": 49426996803,
+        "workflow_name": "Android build and device tests",
+        "head_branch": "feature/smart-streaming-host",
+        "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOWQmS-c8AAAAjbIT3oQ",
+        "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152144508833",
+        "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803/job/152144508833",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-15T00:18:03Z",
+        "started_at": "2026-12-15T00:18:05Z",
+        "completed_at": "2026-12-15T00:39:09Z",
+        "name": "device-tests",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-15T00:18:06Z",
+            "completed_at": "2026-12-15T00:18:08Z"
+          },
+          {
+            "name": "Compare runner with evidence job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-15T00:18:08Z",
+            "completed_at": "2026-12-15T00:18:08Z"
+          },
+          {
+            "name": "Matching runner image",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-15T00:18:08Z",
+            "completed_at": "2026-12-15T00:18:08Z"
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-15T00:18:08Z",
+            "completed_at": "2026-12-15T00:18:11Z"
+          },
+          {
+            "name": "Restore executable permissions after browser upload",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-15T00:18:11Z",
+            "completed_at": "2026-12-15T00:18:11Z"
+          },
+          {
+            "name": "Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-12-15T00:18:11Z",
+            "completed_at": "2026-12-15T00:18:11Z"
+          },
+          {
+            "name": "Run android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-15T00:18:11Z",
+            "completed_at": "2026-12-15T00:18:18Z"
+          },
+          {
+            "name": "Enable KVM",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-15T00:18:18Z",
+            "completed_at": "2026-12-15T00:18:18Z"
+          },
+          {
+            "name": "Verify signed device inputs from the build job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-15T00:18:18Z",
+            "completed_at": "2026-12-15T00:18:26Z"
+          },
+          {
+            "name": "Run controlled local WebView tests",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10,
+            "started_at": "2026-12-15T00:18:26Z",
+            "completed_at": "2026-12-15T00:39:03Z"
+          },
+          {
+            "name": "Upload device evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-12-15T00:39:03Z",
+            "completed_at": "2026-12-15T00:39:06Z"
+          },
+          {
+            "name": "Post Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 21,
+            "started_at": "2026-12-15T00:39:06Z",
+            "completed_at": "2026-12-15T00:39:06Z"
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 22,
+            "started_at": "2026-12-15T00:39:06Z",
+            "completed_at": "2026-12-15T00:39:06Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 23,
+            "started_at": "2026-12-15T00:39:06Z",
+            "completed_at": "2026-12-15T00:39:07Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152144508833",
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "runner_id": 1000002475,
+        "runner_name": "GitHub Actions 1000002475",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 152144508855,
+        "run_id": 49426996803,
+        "workflow_name": "Android build and device tests",
+        "head_branch": "feature/smart-streaming-host",
+        "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOWQmS-c8AAAAjbIT3tw",
+        "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152144508855",
+        "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803/job/152144508855",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-15T00:18:03Z",
+        "started_at": "2026-12-15T00:23:35Z",
+        "completed_at": "2026-12-15T00:28:04Z",
+        "name": "device-api37-published-source-migration",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-15T00:23:36Z",
+            "completed_at": "2026-12-15T00:23:39Z"
+          },
+          {
+            "name": "Compare runner with evidence job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-15T00:23:39Z",
+            "completed_at": "2026-12-15T00:23:39Z"
+          },
+          {
+            "name": "Matching runner image",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-15T00:23:39Z",
+            "completed_at": "2026-12-15T00:23:39Z"
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-15T00:23:39Z",
+            "completed_at": "2026-12-15T00:23:45Z"
+          },
+          {
+            "name": "Restore executable permissions after browser upload",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-15T00:23:45Z",
+            "completed_at": "2026-12-15T00:23:45Z"
+          },
+          {
+            "name": "Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-12-15T00:23:45Z",
+            "completed_at": "2026-12-15T00:23:45Z"
+          },
+          {
+            "name": "Run android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-15T00:23:45Z",
+            "completed_at": "2026-12-15T00:23:58Z"
+          },
+          {
+            "name": "Enable KVM",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-15T00:23:58Z",
+            "completed_at": "2026-12-15T00:23:58Z"
+          },
+          {
+            "name": "Verify signed device inputs from the build job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-15T00:23:58Z",
+            "completed_at": "2026-12-15T00:24:12Z"
+          },
+          {
+            "name": "Run controlled local WebView tests",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10,
+            "started_at": "2026-12-15T00:24:12Z",
+            "completed_at": "2026-12-15T00:27:59Z"
+          },
+          {
+            "name": "Upload device evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-12-15T00:27:59Z",
+            "completed_at": "2026-12-15T00:28:01Z"
+          },
+          {
+            "name": "Post Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 21,
+            "started_at": "2026-12-15T00:28:01Z",
+            "completed_at": "2026-12-15T00:28:01Z"
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 22,
+            "started_at": "2026-12-15T00:28:01Z",
+            "completed_at": "2026-12-15T00:28:01Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 23,
+            "started_at": "2026-12-15T00:28:01Z",
+            "completed_at": "2026-12-15T00:28:01Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152144508855",
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "runner_id": 1000002483,
+        "runner_name": "GitHub Actions 1000002483",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 152144508868,
+        "run_id": 49426996803,
+        "workflow_name": "Android build and device tests",
+        "head_branch": "feature/smart-streaming-host",
+        "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOWQmS-c8AAAAjbIT3xA",
+        "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152144508868",
+        "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803/job/152144508868",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-15T00:18:03Z",
+        "started_at": "2026-12-15T00:18:06Z",
+        "completed_at": "2026-12-15T00:24:16Z",
+        "name": "device-api37-isolation",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-15T00:18:07Z",
+            "completed_at": "2026-12-15T00:18:11Z"
+          },
+          {
+            "name": "Compare runner with evidence job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-15T00:18:11Z",
+            "completed_at": "2026-12-15T00:18:11Z"
+          },
+          {
+            "name": "Matching runner image",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-15T00:18:11Z",
+            "completed_at": "2026-12-15T00:18:11Z"
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-15T00:18:11Z",
+            "completed_at": "2026-12-15T00:18:20Z"
+          },
+          {
+            "name": "Restore executable permissions after browser upload",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-15T00:18:20Z",
+            "completed_at": "2026-12-15T00:18:20Z"
+          },
+          {
+            "name": "Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-12-15T00:18:20Z",
+            "completed_at": "2026-12-15T00:18:20Z"
+          },
+          {
+            "name": "Run android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-15T00:18:20Z",
+            "completed_at": "2026-12-15T00:18:32Z"
+          },
+          {
+            "name": "Enable KVM",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-15T00:18:32Z",
+            "completed_at": "2026-12-15T00:18:32Z"
+          },
+          {
+            "name": "Verify signed device inputs from the build job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-15T00:18:32Z",
+            "completed_at": "2026-12-15T00:18:48Z"
+          },
+          {
+            "name": "Run controlled local WebView tests",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10,
+            "started_at": "2026-12-15T00:18:48Z",
+            "completed_at": "2026-12-15T00:24:10Z"
+          },
+          {
+            "name": "Upload device evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-12-15T00:24:10Z",
+            "completed_at": "2026-12-15T00:24:13Z"
+          },
+          {
+            "name": "Post Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 21,
+            "started_at": "2026-12-15T00:24:13Z",
+            "completed_at": "2026-12-15T00:24:13Z"
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 22,
+            "started_at": "2026-12-15T00:24:13Z",
+            "completed_at": "2026-12-15T00:24:13Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 23,
+            "started_at": "2026-12-15T00:24:13Z",
+            "completed_at": "2026-12-15T00:24:13Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152144508868",
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "runner_id": 1000002478,
+        "runner_name": "GitHub Actions 1000002478",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 152144508886,
+        "run_id": 49426996803,
+        "workflow_name": "Android build and device tests",
+        "head_branch": "feature/smart-streaming-host",
+        "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOWQmS-c8AAAAjbIT31g",
+        "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152144508886",
+        "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803/job/152144508886",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-15T00:18:03Z",
+        "started_at": "2026-12-15T00:18:05Z",
+        "completed_at": "2026-12-15T00:23:32Z",
+        "name": "device-api37-browser-cloud",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-15T00:18:06Z",
+            "completed_at": "2026-12-15T00:18:08Z"
+          },
+          {
+            "name": "Compare runner with evidence job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-15T00:18:08Z",
+            "completed_at": "2026-12-15T00:18:08Z"
+          },
+          {
+            "name": "Matching runner image",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-15T00:18:08Z",
+            "completed_at": "2026-12-15T00:18:08Z"
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-15T00:18:08Z",
+            "completed_at": "2026-12-15T00:18:11Z"
+          },
+          {
+            "name": "Restore executable permissions after browser upload",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-15T00:18:11Z",
+            "completed_at": "2026-12-15T00:18:11Z"
+          },
+          {
+            "name": "Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-12-15T00:18:11Z",
+            "completed_at": "2026-12-15T00:18:11Z"
+          },
+          {
+            "name": "Run android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-15T00:18:11Z",
+            "completed_at": "2026-12-15T00:18:19Z"
+          },
+          {
+            "name": "Enable KVM",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-15T00:18:19Z",
+            "completed_at": "2026-12-15T00:18:19Z"
+          },
+          {
+            "name": "Verify signed device inputs from the build job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-15T00:18:19Z",
+            "completed_at": "2026-12-15T00:18:28Z"
+          },
+          {
+            "name": "Run controlled local WebView tests",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10,
+            "started_at": "2026-12-15T00:18:28Z",
+            "completed_at": "2026-12-15T00:23:28Z"
+          },
+          {
+            "name": "Upload device evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-12-15T00:23:28Z",
+            "completed_at": "2026-12-15T00:23:30Z"
+          },
+          {
+            "name": "Post Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 21,
+            "started_at": "2026-12-15T00:23:30Z",
+            "completed_at": "2026-12-15T00:23:30Z"
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 22,
+            "started_at": "2026-12-15T00:23:30Z",
+            "completed_at": "2026-12-15T00:23:30Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 23,
+            "started_at": "2026-12-15T00:23:30Z",
+            "completed_at": "2026-12-15T00:23:30Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152144508886",
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "runner_id": 1000002479,
+        "runner_name": "GitHub Actions 1000002479",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 152144508918,
+        "run_id": 49426996803,
+        "workflow_name": "Android build and device tests",
+        "head_branch": "feature/smart-streaming-host",
+        "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOWQmS-c8AAAAjbIT39g",
+        "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152144508918",
+        "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803/job/152144508918",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-15T00:18:03Z",
+        "started_at": "2026-12-15T00:23:09Z",
+        "completed_at": "2026-12-15T00:28:20Z",
+        "name": "device-api37-profile-upgrade",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-15T00:23:10Z",
+            "completed_at": "2026-12-15T00:23:12Z"
+          },
+          {
+            "name": "Compare runner with evidence job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-15T00:23:12Z",
+            "completed_at": "2026-12-15T00:23:12Z"
+          },
+          {
+            "name": "Matching runner image",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-15T00:23:12Z",
+            "completed_at": "2026-12-15T00:23:12Z"
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-15T00:23:12Z",
+            "completed_at": "2026-12-15T00:23:15Z"
+          },
+          {
+            "name": "Restore executable permissions after browser upload",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-15T00:23:15Z",
+            "completed_at": "2026-12-15T00:23:15Z"
+          },
+          {
+            "name": "Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-12-15T00:23:15Z",
+            "completed_at": "2026-12-15T00:23:16Z"
+          },
+          {
+            "name": "Run android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-15T00:23:16Z",
+            "completed_at": "2026-12-15T00:23:23Z"
+          },
+          {
+            "name": "Enable KVM",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-15T00:23:23Z",
+            "completed_at": "2026-12-15T00:23:23Z"
+          },
+          {
+            "name": "Verify signed device inputs from the build job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-15T00:23:23Z",
+            "completed_at": "2026-12-15T00:23:33Z"
+          },
+          {
+            "name": "Run controlled local WebView tests",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10,
+            "started_at": "2026-12-15T00:23:33Z",
+            "completed_at": "2026-12-15T00:28:15Z"
+          },
+          {
+            "name": "Upload device evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-12-15T00:28:15Z",
+            "completed_at": "2026-12-15T00:28:17Z"
+          },
+          {
+            "name": "Post Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 21,
+            "started_at": "2026-12-15T00:28:17Z",
+            "completed_at": "2026-12-15T00:28:17Z"
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 22,
+            "started_at": "2026-12-15T00:28:17Z",
+            "completed_at": "2026-12-15T00:28:18Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 23,
+            "started_at": "2026-12-15T00:28:18Z",
+            "completed_at": "2026-12-15T00:28:18Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152144508918",
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "runner_id": 1000002482,
+        "runner_name": "GitHub Actions 1000002482",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 152144508926,
+        "run_id": 49426996803,
+        "workflow_name": "Android build and device tests",
+        "head_branch": "feature/smart-streaming-host",
+        "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOWQmS-c8AAAAjbIT3_g",
+        "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152144508926",
+        "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803/job/152144508926",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-15T00:18:03Z",
+        "started_at": "2026-12-15T00:18:05Z",
+        "completed_at": "2026-12-15T00:23:51Z",
+        "name": "device-api37-controls",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-15T00:18:06Z",
+            "completed_at": "2026-12-15T00:18:08Z"
+          },
+          {
+            "name": "Compare runner with evidence job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-15T00:18:08Z",
+            "completed_at": "2026-12-15T00:18:08Z"
+          },
+          {
+            "name": "Matching runner image",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-15T00:18:08Z",
+            "completed_at": "2026-12-15T00:18:08Z"
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-15T00:18:08Z",
+            "completed_at": "2026-12-15T00:18:11Z"
+          },
+          {
+            "name": "Restore executable permissions after browser upload",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-15T00:18:11Z",
+            "completed_at": "2026-12-15T00:18:11Z"
+          },
+          {
+            "name": "Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-12-15T00:18:11Z",
+            "completed_at": "2026-12-15T00:18:11Z"
+          },
+          {
+            "name": "Run android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-15T00:18:11Z",
+            "completed_at": "2026-12-15T00:18:18Z"
+          },
+          {
+            "name": "Enable KVM",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-15T00:18:18Z",
+            "completed_at": "2026-12-15T00:18:18Z"
+          },
+          {
+            "name": "Verify signed device inputs from the build job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-15T00:18:18Z",
+            "completed_at": "2026-12-15T00:18:26Z"
+          },
+          {
+            "name": "Run controlled local WebView tests",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10,
+            "started_at": "2026-12-15T00:18:26Z",
+            "completed_at": "2026-12-15T00:23:48Z"
+          },
+          {
+            "name": "Upload device evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-12-15T00:23:48Z",
+            "completed_at": "2026-12-15T00:23:49Z"
+          },
+          {
+            "name": "Post Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 21,
+            "started_at": "2026-12-15T00:23:49Z",
+            "completed_at": "2026-12-15T00:23:50Z"
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 22,
+            "started_at": "2026-12-15T00:23:50Z",
+            "completed_at": "2026-12-15T00:23:50Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 23,
+            "started_at": "2026-12-15T00:23:50Z",
+            "completed_at": "2026-12-15T00:23:50Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152144508926",
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "runner_id": 1000002480,
+        "runner_name": "GitHub Actions 1000002480",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 152144508940,
+        "run_id": 49426996803,
+        "workflow_name": "Android build and device tests",
+        "head_branch": "feature/smart-streaming-host",
+        "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOWQmS-c8AAAAjbIT4DA",
+        "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152144508940",
+        "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803/job/152144508940",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-15T00:18:03Z",
+        "started_at": "2026-12-15T00:18:05Z",
+        "completed_at": "2026-12-15T00:24:03Z",
+        "name": "device-api37-network-profiles",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-15T00:18:06Z",
+            "completed_at": "2026-12-15T00:18:07Z"
+          },
+          {
+            "name": "Compare runner with evidence job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-15T00:18:07Z",
+            "completed_at": "2026-12-15T00:18:07Z"
+          },
+          {
+            "name": "Matching runner image",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-15T00:18:07Z",
+            "completed_at": "2026-12-15T00:18:07Z"
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-15T00:18:07Z",
+            "completed_at": "2026-12-15T00:18:10Z"
+          },
+          {
+            "name": "Restore executable permissions after browser upload",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-15T00:18:10Z",
+            "completed_at": "2026-12-15T00:18:10Z"
+          },
+          {
+            "name": "Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-12-15T00:18:10Z",
+            "completed_at": "2026-12-15T00:18:10Z"
+          },
+          {
+            "name": "Run android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-15T00:18:10Z",
+            "completed_at": "2026-12-15T00:18:19Z"
+          },
+          {
+            "name": "Enable KVM",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-15T00:18:19Z",
+            "completed_at": "2026-12-15T00:18:20Z"
+          },
+          {
+            "name": "Verify signed device inputs from the build job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-15T00:18:20Z",
+            "completed_at": "2026-12-15T00:18:27Z"
+          },
+          {
+            "name": "Run controlled local WebView tests",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10,
+            "started_at": "2026-12-15T00:18:27Z",
+            "completed_at": "2026-12-15T00:23:59Z"
+          },
+          {
+            "name": "Upload device evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-12-15T00:23:59Z",
+            "completed_at": "2026-12-15T00:24:01Z"
+          },
+          {
+            "name": "Post Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 21,
+            "started_at": "2026-12-15T00:24:01Z",
+            "completed_at": "2026-12-15T00:24:01Z"
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 22,
+            "started_at": "2026-12-15T00:24:01Z",
+            "completed_at": "2026-12-15T00:24:01Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 23,
+            "started_at": "2026-12-15T00:24:01Z",
+            "completed_at": "2026-12-15T00:24:01Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152144508940",
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "runner_id": 1000002477,
+        "runner_name": "GitHub Actions 1000002477",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 152144508941,
+        "run_id": 49426996803,
+        "workflow_name": "Android build and device tests",
+        "head_branch": "feature/smart-streaming-host",
+        "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOWQmS-c8AAAAjbIT4DQ",
+        "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152144508941",
+        "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803/job/152144508941",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-15T00:18:03Z",
+        "started_at": "2026-12-15T00:18:05Z",
+        "completed_at": "2026-12-15T00:23:06Z",
+        "name": "device-api37-localization",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-15T00:18:06Z",
+            "completed_at": "2026-12-15T00:18:08Z"
+          },
+          {
+            "name": "Compare runner with evidence job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-15T00:18:08Z",
+            "completed_at": "2026-12-15T00:18:08Z"
+          },
+          {
+            "name": "Matching runner image",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-15T00:18:08Z",
+            "completed_at": "2026-12-15T00:18:08Z"
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-15T00:18:08Z",
+            "completed_at": "2026-12-15T00:18:11Z"
+          },
+          {
+            "name": "Restore executable permissions after browser upload",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-15T00:18:11Z",
+            "completed_at": "2026-12-15T00:18:11Z"
+          },
+          {
+            "name": "Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-12-15T00:18:11Z",
+            "completed_at": "2026-12-15T00:18:11Z"
+          },
+          {
+            "name": "Run android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-15T00:18:11Z",
+            "completed_at": "2026-12-15T00:18:20Z"
+          },
+          {
+            "name": "Enable KVM",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-15T00:18:20Z",
+            "completed_at": "2026-12-15T00:18:20Z"
+          },
+          {
+            "name": "Verify signed device inputs from the build job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-15T00:18:20Z",
+            "completed_at": "2026-12-15T00:18:28Z"
+          },
+          {
+            "name": "Run controlled local WebView tests",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10,
+            "started_at": "2026-12-15T00:18:28Z",
+            "completed_at": "2026-12-15T00:23:02Z"
+          },
+          {
+            "name": "Upload device evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-12-15T00:23:02Z",
+            "completed_at": "2026-12-15T00:23:03Z"
+          },
+          {
+            "name": "Post Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 21,
+            "started_at": "2026-12-15T00:23:03Z",
+            "completed_at": "2026-12-15T00:23:04Z"
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 22,
+            "started_at": "2026-12-15T00:23:04Z",
+            "completed_at": "2026-12-15T00:23:04Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 23,
+            "started_at": "2026-12-15T00:23:04Z",
+            "completed_at": "2026-12-15T00:23:04Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152144508941",
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "runner_id": 1000002481,
+        "runner_name": "GitHub Actions 1000002481",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 152144509008,
+        "run_id": 49426996803,
+        "workflow_name": "Android build and device tests",
+        "head_branch": "feature/smart-streaming-host",
+        "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOWQmS-c8AAAAjbIT4UA",
+        "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152144509008",
+        "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803/job/152144509008",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-15T00:18:03Z",
+        "started_at": "2026-12-15T00:23:54Z",
+        "completed_at": "2026-12-15T00:28:54Z",
+        "name": "device-api37-same-source-upgrade",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-15T00:23:55Z",
+            "completed_at": "2026-12-15T00:23:57Z"
+          },
+          {
+            "name": "Compare runner with evidence job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-15T00:23:57Z",
+            "completed_at": "2026-12-15T00:23:58Z"
+          },
+          {
+            "name": "Matching runner image",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-15T00:23:58Z",
+            "completed_at": "2026-12-15T00:23:58Z"
+          },
+          {
+            "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-15T00:23:58Z",
+            "completed_at": "2026-12-15T00:24:01Z"
+          },
+          {
+            "name": "Restore executable permissions after browser upload",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-15T00:24:01Z",
+            "completed_at": "2026-12-15T00:24:01Z"
+          },
+          {
+            "name": "Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-12-15T00:24:01Z",
+            "completed_at": "2026-12-15T00:24:01Z"
+          },
+          {
+            "name": "Run android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-15T00:24:01Z",
+            "completed_at": "2026-12-15T00:24:08Z"
+          },
+          {
+            "name": "Enable KVM",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-15T00:24:08Z",
+            "completed_at": "2026-12-15T00:24:08Z"
+          },
+          {
+            "name": "Verify signed device inputs from the build job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-15T00:24:08Z",
+            "completed_at": "2026-12-15T00:24:17Z"
+          },
+          {
+            "name": "Run controlled local WebView tests",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10,
+            "started_at": "2026-12-15T00:24:17Z",
+            "completed_at": "2026-12-15T00:28:50Z"
+          },
+          {
+            "name": "Upload device evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11,
+            "started_at": "2026-12-15T00:28:50Z",
+            "completed_at": "2026-12-15T00:28:51Z"
+          },
+          {
+            "name": "Post Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 21,
+            "started_at": "2026-12-15T00:28:51Z",
+            "completed_at": "2026-12-15T00:28:52Z"
+          },
+          {
+            "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 22,
+            "started_at": "2026-12-15T00:28:52Z",
+            "completed_at": "2026-12-15T00:28:52Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 23,
+            "started_at": "2026-12-15T00:28:52Z",
+            "completed_at": "2026-12-15T00:28:52Z"
+          }
+        ],
+        "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152144509008",
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "runner_id": 1000002484,
+        "runner_name": "GitHub Actions 1000002484",
+        "runner_group_id": 0,
+        "runner_group_name": "GitHub Actions"
+      },
+      {
+        "id": 152155876225,
+        "run_id": 49426996803,
+        "workflow_name": "Android build and device tests",
+        "head_branch": "feature/smart-streaming-host",
+        "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803",
+        "run_attempt": 1,
+        "node_id": "CR_kwDOWQmS-c8AAAAjbTJrgQ",
+        "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152155876225",
+        "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803/job/152155876225",
+        "status": "completed",
+        "conclusion": "skipped",
+        "created_at": "2026-12-15T00:39:09Z",
+        "started_at": "2026-12-15T00:39:09Z",
+        "completed_at": "2026-12-15T00:39:09Z",
+        "name": "verify-complete-evidence",
+        "steps": [],
+        "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152155876225",
+        "labels": [
+          "ubuntu-latest"
+        ],
+        "runner_id": null,
+        "runner_name": null,
+        "runner_group_id": null,
+        "runner_group_name": null
+      }
+    ]
+  },
+  "artifacts": {
+    "total_count": 24,
+    "artifacts": [
+      {
+        "id": 16828876486,
+        "node_id": "MDg6QXJ0aWZhY3QxNjgyODg3NjQ4Ng==",
+        "name": "android-device-test-evidence-1",
+        "size_in_bytes": 22585949,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16828876486",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16828876486/zip",
+        "expired": false,
+        "digest": "sha256:3296b16a5d4b043f882b6fd36d12e678fc5bdf7ca0ba233df6a3c4dd5130c374",
+        "created_at": "2026-12-15T00:39:06Z",
+        "updated_at": "2026-12-15T00:39:06Z",
+        "expires_at": "2027-01-14T00:39:03Z",
+        "workflow_run": {
+          "id": 49426996803,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "feature/smart-streaming-host",
+          "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e"
+        }
+      },
+      {
+        "id": 16828455461,
+        "node_id": "MDg6QXJ0aWZhY3QxNjgyODQ1NTQ2MQ==",
+        "name": "shadow-same-source-upgrade-1",
+        "size_in_bytes": 1152580,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16828455461",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16828455461/zip",
+        "expired": false,
+        "digest": "sha256:6f7c6d3ce8e48c61972bc98cca191440ed0a71e95e395ae60c510df027f060e9",
+        "created_at": "2026-12-15T00:28:51Z",
+        "updated_at": "2026-12-15T00:28:51Z",
+        "expires_at": "2027-01-14T00:28:50Z",
+        "workflow_run": {
+          "id": 49426996803,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "feature/smart-streaming-host",
+          "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e"
+        }
+      },
+      {
+        "id": 16828315640,
+        "node_id": "MDg6QXJ0aWZhY3QxNjgyODMxNTY0MA==",
+        "name": "shadow-published-source-migration-1",
+        "size_in_bytes": 1815047,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16828315640",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16828315640/zip",
+        "expired": false,
+        "digest": "sha256:fb805f409cc8e8b5b7237cb55fb04484efbead18b99242caff571e83b681fce4",
+        "created_at": "2026-12-15T00:28:01Z",
+        "updated_at": "2026-12-15T00:28:01Z",
+        "expires_at": "2027-01-14T00:27:59Z",
+        "workflow_run": {
+          "id": 49426996803,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "feature/smart-streaming-host",
+          "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e"
+        }
+      },
+      {
+        "id": 16828156378,
+        "node_id": "MDg6QXJ0aWZhY3QxNjgyODE1NjM3OA==",
+        "name": "android-api35-regression-evidence-1",
+        "size_in_bytes": 11349177,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16828156378",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16828156378/zip",
+        "expired": false,
+        "digest": "sha256:98281bbd0fe9acf9a37eb091f525fda8f73a3d6640952084f3e57909dd3a6cc1",
+        "created_at": "2026-12-15T00:31:37Z",
+        "updated_at": "2026-12-15T00:31:37Z",
+        "expires_at": "2027-01-14T00:31:36Z",
+        "workflow_run": {
+          "id": 49426996803,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "feature/smart-streaming-host",
+          "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e"
+        }
+      },
+      {
+        "id": 16828020109,
+        "node_id": "MDg6QXJ0aWZhY3QxNjgyODAyMDEwOQ==",
+        "name": "build-reports-and-debug-apk-1",
+        "size_in_bytes": 21554044,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16828020109",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16828020109/zip",
+        "expired": false,
+        "digest": "sha256:8e1df6c3ba65b22b79bc59216009248451fe7bb7ca4df875b9ab8b8c6ec11708",
+        "created_at": "2026-12-15T00:16:57Z",
+        "updated_at": "2026-12-15T00:16:57Z",
+        "expires_at": "2026-12-29T00:16:55Z",
+        "workflow_run": {
+          "id": 49426996803,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "feature/smart-streaming-host",
+          "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e"
+        }
+      },
+      {
+        "id": 16827976507,
+        "node_id": "MDg6QXJ0aWZhY3QxNjgyNzk3NjUwNw==",
+        "name": "shadow-localization-1",
+        "size_in_bytes": 2842418,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16827976507",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16827976507/zip",
+        "expired": false,
+        "digest": "sha256:7c798e6195005c3c1d86a7aee8707db8d189c119464f6f92fa4ec14b1aaf9741",
+        "created_at": "2026-12-15T00:23:03Z",
+        "updated_at": "2026-12-15T00:23:03Z",
+        "expires_at": "2027-01-14T00:23:02Z",
+        "workflow_run": {
+          "id": 49426996803,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "feature/smart-streaming-host",
+          "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e"
+        }
+      },
+      {
+        "id": 16827911569,
+        "node_id": "MDg6QXJ0aWZhY3QxNjgyNzkxMTU2OQ==",
+        "name": "shadow-browser-cloud-1",
+        "size_in_bytes": 3450577,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16827911569",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16827911569/zip",
+        "expired": false,
+        "digest": "sha256:140f4440e0b26a84f3d1abb476614a504d20e92a55a9651f52d6ee5c9bf4204c",
+        "created_at": "2026-12-15T00:23:29Z",
+        "updated_at": "2026-12-15T00:23:29Z",
+        "expires_at": "2027-01-14T00:23:28Z",
+        "workflow_run": {
+          "id": 49426996803,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "feature/smart-streaming-host",
+          "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e"
+        }
+      },
+      {
+        "id": 16827728235,
+        "node_id": "MDg6QXJ0aWZhY3QxNjgyNzcyODIzNQ==",
+        "name": "shadow-profile-upgrade-1",
+        "size_in_bytes": 2174422,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16827728235",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16827728235/zip",
+        "expired": false,
+        "digest": "sha256:8e5339882343b38c0f7b63e05e74203109b3d28f41c12eb7cedbca6bfa37843e",
+        "created_at": "2026-12-15T00:28:17Z",
+        "updated_at": "2026-12-15T00:28:17Z",
+        "expires_at": "2027-01-14T00:28:16Z",
+        "workflow_run": {
+          "id": 49426996803,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "feature/smart-streaming-host",
+          "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e"
+        }
+      },
+      {
+        "id": 16827626462,
+        "node_id": "MDg6QXJ0aWZhY3QxNjgyNzYyNjQ2Mg==",
+        "name": "source-linux-1",
+        "size_in_bytes": 3057,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16827626462",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16827626462/zip",
+        "expired": false,
+        "digest": "sha256:33638c53e387d7025ce1c4a540af4c709e3ac7692e6029ebc03e15e3844720fb",
+        "created_at": "2026-12-15T00:13:53Z",
+        "updated_at": "2026-12-15T00:13:53Z",
+        "expires_at": "2027-01-14T00:13:52Z",
+        "workflow_run": {
+          "id": 49426996803,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "feature/smart-streaming-host",
+          "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e"
+        }
+      },
+      {
+        "id": 16827602018,
+        "node_id": "MDg6QXJ0aWZhY3QxNjgyNzYwMjAxOA==",
+        "name": "android-inputs-1",
+        "size_in_bytes": 108721953,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16827602018",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16827602018/zip",
+        "expired": false,
+        "digest": "sha256:53a17ff2f639368450da8d0fa38fce70b17dff671a7d449aa22c1e1976121fe1",
+        "created_at": "2026-12-15T00:18:00Z",
+        "updated_at": "2026-12-15T00:18:00Z",
+        "expires_at": "2026-12-29T00:17:58Z",
+        "workflow_run": {
+          "id": 49426996803,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "feature/smart-streaming-host",
+          "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e"
+        }
+      },
+      {
+        "id": 16827262919,
+        "node_id": "MDg6QXJ0aWZhY3QxNjgyNzI2MjkxOQ==",
+        "name": "cloud-image-1",
+        "size_in_bytes": 377796152,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16827262919",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16827262919/zip",
+        "expired": false,
+        "digest": "sha256:080d2bc4c257583e7ff3d1ce2c5e83467fd2dd2c0de171dc862f3f9a6fa6be5d",
+        "created_at": "2026-12-15T00:16:55Z",
+        "updated_at": "2026-12-15T00:16:55Z",
+        "expires_at": "2026-12-29T00:16:50Z",
+        "workflow_run": {
+          "id": 49426996803,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "feature/smart-streaming-host",
+          "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e"
+        }
+      },
+      {
+        "id": 16827227575,
+        "node_id": "MDg6QXJ0aWZhY3QxNjgyNzIyNzU3NQ==",
+        "name": "desktop-windows-1",
+        "size_in_bytes": 237224375,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16827227575",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16827227575/zip",
+        "expired": false,
+        "digest": "sha256:2f1a39d3ec45e42d733e02408b5924172686d451bdb6230caac7109e6df1689c",
+        "created_at": "2026-12-15T00:20:24Z",
+        "updated_at": "2026-12-15T00:20:24Z",
+        "expires_at": "2027-01-14T00:20:20Z",
+        "workflow_run": {
+          "id": 49426996803,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "feature/smart-streaming-host",
+          "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e"
+        }
+      },
+      {
+        "id": 16827104140,
+        "node_id": "MDg6QXJ0aWZhY3QxNjgyNzEwNDE0MA==",
+        "name": "shadow-network-profiles-1",
+        "size_in_bytes": 4514125,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16827104140",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16827104140/zip",
+        "expired": false,
+        "digest": "sha256:4d258ce9cdd21acea5cab37c5f8b636bee526e201b12d88814ca4ac51d8e6003",
+        "created_at": "2026-12-15T00:24:01Z",
+        "updated_at": "2026-12-15T00:24:01Z",
+        "expires_at": "2027-01-14T00:24:00Z",
+        "workflow_run": {
+          "id": 49426996803,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "feature/smart-streaming-host",
+          "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e"
+        }
+      },
+      {
+        "id": 16827062644,
+        "node_id": "MDg6QXJ0aWZhY3QxNjgyNzA2MjY0NA==",
+        "name": "cloud-streams-1-0-1",
+        "size_in_bytes": 2638,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16827062644",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16827062644/zip",
+        "expired": false,
+        "digest": "sha256:450290b9d8f7bb06855f19d9c04b4bf1a95e03df3e6c34aebef3cfb34ccb549b",
+        "created_at": "2026-12-15T00:15:07Z",
+        "updated_at": "2026-12-15T00:15:07Z",
+        "expires_at": "2027-01-14T00:15:06Z",
+        "workflow_run": {
+          "id": 49426996803,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "feature/smart-streaming-host",
+          "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e"
+        }
+      },
+      {
+        "id": 16826848787,
+        "node_id": "MDg6QXJ0aWZhY3QxNjgyNjg0ODc4Nw==",
+        "name": "shadow-controls-1",
+        "size_in_bytes": 7364838,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16826848787",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16826848787/zip",
+        "expired": false,
+        "digest": "sha256:f167c7ff57e423726c4a48d31af4d01b8a5848c102f6811abe5d38626cbe7016",
+        "created_at": "2026-12-15T00:23:49Z",
+        "updated_at": "2026-12-15T00:23:49Z",
+        "expires_at": "2027-01-14T00:23:48Z",
+        "workflow_run": {
+          "id": 49426996803,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "feature/smart-streaming-host",
+          "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e"
+        }
+      },
+      {
+        "id": 16826833569,
+        "node_id": "MDg6QXJ0aWZhY3QxNjgyNjgzMzU2OQ==",
+        "name": "cloud-host-1",
+        "size_in_bytes": 3186,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16826833569",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16826833569/zip",
+        "expired": false,
+        "digest": "sha256:259b76112493a9ea93ba5a6547d669b18f517d42342451d938415cff49aca4fc",
+        "created_at": "2026-12-15T00:16:43Z",
+        "updated_at": "2026-12-15T00:16:43Z",
+        "expires_at": "2027-01-14T00:16:42Z",
+        "workflow_run": {
+          "id": 49426996803,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "feature/smart-streaming-host",
+          "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e"
+        }
+      },
+      {
+        "id": 16826818290,
+        "node_id": "MDg6QXJ0aWZhY3QxNjgyNjgxODI5MA==",
+        "name": "cloud-streams-2-0-1",
+        "size_in_bytes": 2808,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16826818290",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16826818290/zip",
+        "expired": false,
+        "digest": "sha256:e3f80e36766da018d7781fc2d41a431da39411814798a1a19afb79845e0c59e5",
+        "created_at": "2026-12-15T00:15:01Z",
+        "updated_at": "2026-12-15T00:15:01Z",
+        "expires_at": "2027-01-14T00:15:00Z",
+        "workflow_run": {
+          "id": 49426996803,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "feature/smart-streaming-host",
+          "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e"
+        }
+      },
+      {
+        "id": 16826723183,
+        "node_id": "MDg6QXJ0aWZhY3QxNjgyNjcyMzE4Mw==",
+        "name": "source-1",
+        "size_in_bytes": 3965,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16826723183",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16826723183/zip",
+        "expired": false,
+        "digest": "sha256:3c2babab609fac1b3e83171f7a12e2145702cb97a7d702678bedfb83c4b3ed3f",
+        "created_at": "2026-12-15T00:13:43Z",
+        "updated_at": "2026-12-15T00:13:43Z",
+        "expires_at": "2027-01-14T00:13:42Z",
+        "workflow_run": {
+          "id": 49426996803,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "feature/smart-streaming-host",
+          "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e"
+        }
+      },
+      {
+        "id": 16826713208,
+        "node_id": "MDg6QXJ0aWZhY3QxNjgyNjcxMzIwOA==",
+        "name": "cloud-streams-6-0-1",
+        "size_in_bytes": 3442,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16826713208",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16826713208/zip",
+        "expired": false,
+        "digest": "sha256:9ca3e54615dbbdbde99e95753a852d3c643b3d9ef8b63488989067227319e3ec",
+        "created_at": "2026-12-15T00:14:25Z",
+        "updated_at": "2026-12-15T00:14:25Z",
+        "expires_at": "2027-01-14T00:14:24Z",
+        "workflow_run": {
+          "id": 49426996803,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "feature/smart-streaming-host",
+          "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e"
+        }
+      },
+      {
+        "id": 16826524404,
+        "node_id": "MDg6QXJ0aWZhY3QxNjgyNjUyNDQwNA==",
+        "name": "source-windows-1",
+        "size_in_bytes": 3093,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16826524404",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16826524404/zip",
+        "expired": false,
+        "digest": "sha256:f77c28a4637fba40919b422912ca3b4c606ff39fa0595a39c4df2c95ec12986f",
+        "created_at": "2026-12-15T00:13:58Z",
+        "updated_at": "2026-12-15T00:13:58Z",
+        "expires_at": "2027-01-14T00:13:57Z",
+        "workflow_run": {
+          "id": 49426996803,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "feature/smart-streaming-host",
+          "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e"
+        }
+      },
+      {
+        "id": 16826469703,
+        "node_id": "MDg6QXJ0aWZhY3QxNjgyNjQ2OTcwMw==",
+        "name": "cloud-streams-4-0-1",
+        "size_in_bytes": 3119,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16826469703",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16826469703/zip",
+        "expired": false,
+        "digest": "sha256:56d73ccd084d1bdf5467476f349743b8dd5689d912ca2a6b94342c4004c395a6",
+        "created_at": "2026-12-15T00:14:40Z",
+        "updated_at": "2026-12-15T00:14:40Z",
+        "expires_at": "2027-01-14T00:14:39Z",
+        "workflow_run": {
+          "id": 49426996803,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "feature/smart-streaming-host",
+          "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e"
+        }
+      },
+      {
+        "id": 16825893089,
+        "node_id": "MDg6QXJ0aWZhY3QxNjgyNTg5MzA4OQ==",
+        "name": "cloud-streams-8-0-1",
+        "size_in_bytes": 3715,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16825893089",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16825893089/zip",
+        "expired": false,
+        "digest": "sha256:bd4071a3287c36eae0d17b2e2b45829eab9aa0d81561cc7d9fd1dd2591f8ff9e",
+        "created_at": "2026-12-15T00:14:30Z",
+        "updated_at": "2026-12-15T00:14:30Z",
+        "expires_at": "2027-01-14T00:14:30Z",
+        "workflow_run": {
+          "id": 49426996803,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "feature/smart-streaming-host",
+          "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e"
+        }
+      },
+      {
+        "id": 16825783647,
+        "node_id": "MDg6QXJ0aWZhY3QxNjgyNTc4MzY0Nw==",
+        "name": "desktop-linux-1",
+        "size_in_bytes": 257318382,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16825783647",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16825783647/zip",
+        "expired": false,
+        "digest": "sha256:391242de1678055aa62fa9b6217d8e0f0f96151aa63f5ad715de8c23c06cbeb1",
+        "created_at": "2026-12-15T00:17:30Z",
+        "updated_at": "2026-12-15T00:17:30Z",
+        "expires_at": "2027-01-14T00:17:25Z",
+        "workflow_run": {
+          "id": 49426996803,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "feature/smart-streaming-host",
+          "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e"
+        }
+      },
+      {
+        "id": 16825724731,
+        "node_id": "MDg6QXJ0aWZhY3QxNjgyNTcyNDczMQ==",
+        "name": "shadow-isolation-1",
+        "size_in_bytes": 4835273,
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16825724731",
+        "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16825724731/zip",
+        "expired": false,
+        "digest": "sha256:f298779680cf5108b7c74eb4616593f835a342f0adc204cc254f0911aa060275",
+        "created_at": "2026-12-15T00:24:13Z",
+        "updated_at": "2026-12-15T00:24:13Z",
+        "expires_at": "2027-01-14T00:24:10Z",
+        "workflow_run": {
+          "id": 49426996803,
+          "repository_id": 1493799673,
+          "head_repository_id": 1493799673,
+          "head_branch": "feature/smart-streaming-host",
+          "head_sha": "8e4a54b947ee63d32b8259fc19135c77eb197c6e"
+        }
+      }
+    ]
+  }
+}

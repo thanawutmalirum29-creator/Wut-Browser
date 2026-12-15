@@ -1,0 +1,34 @@
+{
+  "reviewer": "Agent 3 / qa_security",
+  "replays": [
+    {
+      "lane": "web",
+      "run": 49426996777,
+      "attempt": 1,
+      "source": "a1db52f94668656eac8ab89f61745c38ac028282",
+      "tree": "d6bcaded77a253b497ef6c8922e10b3913d3cb4d",
+      "status": "passed",
+      "jobs": 8,
+      "originalArtifacts": 9,
+      "validatorSha256": "2acbc047f2ee95e6a934d9d25ab7a6cd668bd742c39ca3b83ed63f04dc112a1b",
+      "receiptSha256": "de6cccc3d727041ae1ac79e4c7c6af0fbbd5e34b9a0c5ed24ee616ec4e11a9c7",
+      "liveAPIMatchesAuthorSnapshot": true
+    },
+    {
+      "lane": "runtime",
+      "run": 49426996765,
+      "attempt": 1,
+      "source": "a1db52f94668656eac8ab89f61745c38ac028282",
+      "tree": "d6bcaded77a253b497ef6c8922e10b3913d3cb4d",
+      "status": "passed",
+      "jobs": 4,
+      "originalArtifacts": 5,
+      "validatorSha256": "2acbc047f2ee95e6a934d9d25ab7a6cd668bd742c39ca3b83ed63f04dc112a1b",
+      "receiptSha256": "75b6bffe1fa4838925e312cefee6e229b0eada5fb56ed9936c3a93308a896bfe",
+      "liveAPIMatchesAuthorSnapshot": true
+    }
+  ],
+  "validatorPredicatesModified": false,
+  "adapterModification": "Reviewer label only; transport consumes independently refreshed matching primary API rows and original ZIPs.",
+  "scope": "Independent unchanged Web and Runtime evidence gates, no local browser tests and no overall release qualification."
+}

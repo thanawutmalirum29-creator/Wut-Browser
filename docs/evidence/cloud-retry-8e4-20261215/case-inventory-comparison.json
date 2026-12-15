@@ -1,0 +1,1806 @@
+{
+  "attempt1": [
+    {
+      "name": "outbound registry binds an approved machine to a player across IP changes, discovery and revocation",
+      "status": "passed",
+      "durationMs": 4.300735,
+      "logLine": 198
+    },
+    {
+      "name": "agent only opens configured resources and suppresses duplicate deliveries",
+      "status": "passed",
+      "durationMs": 0.908927,
+      "logLine": 199
+    },
+    {
+      "name": "local capability probe and pinned Ed25519 package validation",
+      "status": "passed",
+      "durationMs": 76.897735,
+      "logLine": 200
+    },
+    {
+      "name": "external resource must approve that exact session before any control or capture",
+      "status": "passed",
+      "durationMs": 7.564636,
+      "logLine": 201
+    },
+    {
+      "name": "one gateway receives two hosts and sends each frame and input only to the chosen machine",
+      "status": "passed",
+      "durationMs": 128.347975,
+      "logLine": 202
+    },
+    {
+      "name": "no pairing on public endpoints or by default; restrict origins and encoder ceilings",
+      "status": "passed",
+      "durationMs": 90.440491,
+      "logLine": 203
+    },
+    {
+      "name": "PIN grants are bounded, origin and listener scoped, while the long-key path stays available",
+      "status": "passed",
+      "durationMs": 39.659349,
+      "logLine": 204
+    },
+    {
+      "name": "private TLS proxy needs distinct client evidence, token expiry and rolling lockout",
+      "status": "passed",
+      "durationMs": 1.449853,
+      "logLine": 205
+    },
+    {
+      "name": "resume is bound to a single host, session, receiver origin and original audio policy",
+      "status": "passed",
+      "durationMs": 22.840775,
+      "logLine": 206
+    },
+    {
+      "name": "a second negotiation cannot race a pending resume; stopping takes precedence",
+      "status": "passed",
+      "durationMs": 10.159743,
+      "logLine": 207
+    },
+    {
+      "name": "a public device needs owner approval, fresh proof and PIN. Grants rotate and revoke",
+      "status": "passed",
+      "durationMs": 260.123958,
+      "logLine": 208
+    },
+    {
+      "name": "game navigation, asset and secure socket permissions are independent",
+      "status": "passed",
+      "durationMs": 4.240081,
+      "logLine": 209
+    },
+    {
+      "name": "a denied game stays denied, distinct from Wut authentication",
+      "status": "passed",
+      "durationMs": 0.403347,
+      "logLine": 210
+    },
+    {
+      "name": "gateway never forwards failed, masked or password copy responses",
+      "status": "passed",
+      "durationMs": 6.886207,
+      "logLine": 211
+    },
+    {
+      "name": "gateway keeps ordinary copy compatibility and only forwards bounded caret metadata",
+      "status": "passed",
+      "durationMs": 1.219869,
+      "logLine": 212
+    },
+    {
+      "name": "real Snapshot holds survive negotiated keep and expire during a control-only outage with live frames",
+      "status": "failed",
+      "durationMs": 12011.735513,
+      "logLine": 213
+    },
+    {
+      "name": "a real browser Agent preserves negotiated holds and bounded expiry through the authenticated gateway",
+      "status": "passed",
+      "durationMs": 40864.774819,
+      "logLine": 214
+    },
+    {
+      "name": "a short press or drag straddling the session timer never emits a keep",
+      "status": "passed",
+      "durationMs": 5.93436,
+      "logLine": 216
+    },
+    {
+      "name": "held native keys and pointer expire without frame renewal and late releases stay idempotent",
+      "status": "passed",
+      "durationMs": 5.30301,
+      "logLine": 217
+    },
+    {
+      "name": "a native down completing after expiry is released after completion without a fresh lease",
+      "status": "passed",
+      "durationMs": 1.4895,
+      "logLine": 218
+    },
+    {
+      "name": "an accepted keep before queued expiry protects the new lease from stale cleanup",
+      "status": "passed",
+      "durationMs": 1.108444,
+      "logLine": 219
+    },
+    {
+      "name": "same sequence retries acknowledge the original down without reapplying or renewing it",
+      "status": "passed",
+      "durationMs": 1.847917,
+      "logLine": 220
+    },
+    {
+      "name": "close drains accepted native input, cancels its lease and rejects queued or later commands",
+      "status": "passed",
+      "durationMs": 0.929741,
+      "logLine": 221
+    },
+    {
+      "name": "queued native commands own their input and cleanup attempts every held control",
+      "status": "passed",
+      "durationMs": 1.142384,
+      "logLine": 222
+    },
+    {
+      "name": "only an opted-in controller advertises the lease on initial, duplicate and resumed sessions",
+      "status": "passed",
+      "durationMs": 84.425307,
+      "logLine": 223
+    },
+    {
+      "name": "one pending keep preserves command order and never changes user ACK, focus or frame dirtiness",
+      "status": "passed",
+      "durationMs": 6.935268,
+      "logLine": 224
+    },
+    {
+      "name": "the client only renews a negotiated visible active hold and replaces its timer on resume",
+      "status": "passed",
+      "durationMs": 2.203294,
+      "logLine": 225
+    },
+    {
+      "name": "Agent open and gateway forwarding retain old booleans and only advertise an explicit supported lease",
+      "status": "passed",
+      "durationMs": 3.874408,
+      "logLine": 226
+    },
+    {
+      "name": "in-flight, replay and gap handling are isolated by session",
+      "status": "passed",
+      "durationMs": 1.878735,
+      "logLine": 227
+    },
+    {
+      "name": "real Snapshot Orbit Catch sends WebP and JPEG, one reservation per reconnect",
+      "status": "passed",
+      "durationMs": 15086.757321,
+      "logLine": 229
+    },
+    {
+      "name": "same picture and overlapping reads never enqueue stale frames",
+      "status": "passed",
+      "durationMs": 0.324458,
+      "logLine": 230
+    },
+    {
+      "name": "two live tiles, actual clipboard, Unicode paste, focus, lost response and profile isolation",
+      "status": "passed",
+      "durationMs": 3657.694978,
+      "logLine": 231
+    },
+    {
+      "name": "private WebCrypto key survives reload, owner approval and revocation cover HTTP API",
+      "status": "passed",
+      "durationMs": 626.724748,
+      "logLine": 232
+    },
+    {
+      "name": "all tiles remain disjoint and fill the surface, including uneven and uncapped custom grids",
+      "status": "passed",
+      "durationMs": 5.861233,
+      "logLine": 233
+    },
+    {
+      "name": "focus, audio-independent video modes, manual and server caps",
+      "status": "passed",
+      "durationMs": 0.54062,
+      "logLine": 234
+    },
+    {
+      "name": "counter deltas lower only the stressed peer and sustained recovery restores quality",
+      "status": "passed",
+      "durationMs": 1.333089,
+      "logLine": 235
+    },
+    {
+      "name": "control endpoint requires exact origin, independent key, correct host and JSON. No SDK error disclosure",
+      "status": "passed",
+      "durationMs": 13.567347,
+      "logLine": 236
+    },
+    {
+      "name": "custom management connections fail closed on metadata, private, alternate IP formats and mixed DNS answers",
+      "status": "passed",
+      "durationMs": 4.362964,
+      "logLine": 237
+    },
+    {
+      "name": "denies wrong account, region, mismatched approval, unapproved or busy resources",
+      "status": "passed",
+      "durationMs": 1.381363,
+      "logLine": 238
+    },
+    {
+      "name": "commit budget before mutation. Serialize concurrent writes and reserve against both budgets",
+      "status": "passed",
+      "durationMs": 1.207371,
+      "logLine": 239
+    },
+    {
+      "name": "stale estimates, missing quota, zero daily limit, and quota-bound creation fail closed",
+      "status": "passed",
+      "durationMs": 0.601266,
+      "logLine": 240
+    },
+    {
+      "name": "ambiguous writes remain pending, create is single-use, idle policy is explicitly enabled",
+      "status": "passed",
+      "durationMs": 0.933225,
+      "logLine": 241
+    },
+    {
+      "name": "on-demand policy prefers available capacity and only wakes an authorized host when full",
+      "status": "passed",
+      "durationMs": 0.494805,
+      "logLine": 242
+    },
+    {
+      "name": "EC2 validates STS owner, paginates and issues scoped SDK commands against a fixture",
+      "status": "passed",
+      "durationMs": 2.089745,
+      "logLine": 243
+    },
+    {
+      "name": "Compute Engine scopes queries and operations to configured project and zone",
+      "status": "passed",
+      "durationMs": 0.699455,
+      "logLine": 244
+    },
+    {
+      "name": "Runpod v2 maps CPU/GPU, proxy address, fresh TCP ports, billing and typed actions without disclosing Pod env",
+      "status": "passed",
+      "durationMs": 0.784567,
+      "logLine": 245
+    },
+    {
+      "name": "DigitalOcean is read-only and does not follow upstream next links",
+      "status": "passed",
+      "durationMs": 0.266507,
+      "logLine": 246
+    },
+    {
+      "name": "bounded Retry-After for reads, no replay of mutation or upstream error body",
+      "status": "passed",
+      "durationMs": 9.816458,
+      "logLine": 247
+    },
+    {
+      "name": "a missing ready is recovered once on the same channel without replaying input or connecting twice",
+      "status": "passed",
+      "durationMs": 768.299188,
+      "logLine": 248
+    },
+    {
+      "name": "immediate ready is retained while applying the answer but the first frame is still required",
+      "status": "passed",
+      "durationMs": 1.464783,
+      "logLine": 249
+    },
+    {
+      "name": "stale and malformed markers cannot confirm a replacement, and cancellation cleans up",
+      "status": "passed",
+      "durationMs": 0.861879,
+      "logLine": 250
+    },
+    {
+      "name": "an open channel without publisher confirmation cannot complete a modern handshake",
+      "status": "passed",
+      "durationMs": 30.596786,
+      "logLine": 251
+    },
+    {
+      "name": "a closed control channel fails promptly and a legacy peer still opens without a ready marker",
+      "status": "passed",
+      "durationMs": 0.423639,
+      "logLine": 252
+    },
+    {
+      "name": "container admission uses reclaimable file cache without exceeding host or cgroup limits",
+      "status": "passed",
+      "durationMs": 1.350524,
+      "logLine": 253
+    },
+    {
+      "name": "one atomic update per revision with fallback and a safe public data schema",
+      "status": "passed",
+      "durationMs": 1.633252,
+      "logLine": 254
+    },
+    {
+      "name": "leases expire, bind key, origin and game and cannot be consumed twice",
+      "status": "passed",
+      "durationMs": 0.423559,
+      "logLine": 255
+    },
+    {
+      "name": "two receivers can reserve independently under memory pressure. Active and reserved games block drain",
+      "status": "passed",
+      "durationMs": 45.395179,
+      "logLine": 256
+    },
+    {
+      "name": "automatic placement excludes stale, unknown-capacity, unhealthy, full and incompatible hosts",
+      "status": "passed",
+      "durationMs": 0.801639,
+      "logLine": 257
+    },
+    {
+      "name": "Runpod exposure requires an explicit relay, matching proxy origin and no PIN",
+      "status": "passed",
+      "durationMs": 1.807887,
+      "logLine": 258
+    },
+    {
+      "name": "a cold Chromium timeout retries once with the same sandbox and launch options",
+      "status": "passed",
+      "durationMs": 252.852498,
+      "logLine": 261
+    },
+    {
+      "name": "permanent errors fail immediately and a second launch timeout is final",
+      "status": "passed",
+      "durationMs": 251.405927,
+      "logLine": 263
+    },
+    {
+      "name": "a cancelled session cannot start another process during retry backoff",
+      "status": "passed",
+      "durationMs": 0.942268,
+      "logLine": 264
+    },
+    {
+      "name": "Cloud Manager refreshes data, keeps secrets in memory and dispatches via the existing player",
+      "status": "passed",
+      "durationMs": 13640.773951,
+      "logLine": 265
+    },
+    {
+      "name": "private pairing UI exchanges a six-digit value for a grant and stores neither",
+      "status": "passed",
+      "durationMs": 543.956118,
+      "logLine": 266
+    },
+    {
+      "name": "browser worker forwards recovery only after authenticating the response to its exact request",
+      "status": "passed",
+      "durationMs": 481.893539,
+      "logLine": 267
+    },
+    {
+      "name": "native worker forwards the bounded recovery enum but never creates it from status",
+      "status": "passed",
+      "durationMs": 11.970405,
+      "logLine": 268
+    },
+    {
+      "name": "an authenticated dormant-frame response reopens the same capability and preserves the current game",
+      "status": "passed",
+      "durationMs": 891.409909,
+      "logLine": 269
+    },
+    {
+      "name": "direct transport 503",
+      "status": "passed",
+      "durationMs": 1845.180871,
+      "logLine": 271
+    },
+    {
+      "name": "gateway 503 with recovering text",
+      "status": "passed",
+      "durationMs": 1948.316819,
+      "logLine": 272
+    },
+    {
+      "name": "generic direct and public gateway failures cannot authorize an extra open",
+      "status": "passed",
+      "durationMs": 3794.474324,
+      "logLine": 273
+    },
+    {
+      "name": "an ended session stays ended without opening a replacement",
+      "status": "passed",
+      "durationMs": 847.702657,
+      "logLine": 274
+    },
+    {
+      "name": "authenticated recovery never replays keyboard input or unnumbered navigation",
+      "status": "passed",
+      "durationMs": 537.93671,
+      "logLine": 275
+    },
+    {
+      "name": "close",
+      "status": "passed",
+      "durationMs": 817.24285,
+      "logLine": 277
+    },
+    {
+      "name": "hide",
+      "status": "passed",
+      "durationMs": 813.62525,
+      "logLine": 278
+    },
+    {
+      "name": "closing or hiding a pane before a held recovery reply prevents reopening it",
+      "status": "passed",
+      "durationMs": 1631.801827,
+      "logLine": 279
+    },
+    {
+      "name": "input releases held controls once on disconnect, within one game only",
+      "status": "passed",
+      "durationMs": 2.03611,
+      "logLine": 280
+    },
+    {
+      "name": "real sender adapts without renegotiating and recovers the same capture after loss",
+      "status": "passed",
+      "durationMs": 11412.946196,
+      "logLine": 281
+    },
+    {
+      "name": "a 720p Host exposes effective capture choices and retains a saved 1080p target",
+      "status": "passed",
+      "durationMs": 994.686287,
+      "logLine": 290
+    },
+    {
+      "name": "downgrade and upgrade restore requested capture settings until the user replaces them",
+      "status": "passed",
+      "durationMs": 1413.911544,
+      "logLine": 292
+    },
+    {
+      "name": "legacy Hosts retain discrete capture settings without advertising fast snapshots or a proven maximum",
+      "status": "passed",
+      "durationMs": 1043.830158,
+      "logLine": 294
+    },
+    {
+      "name": "advanced saved targets and change-only mode have explicit effective fallbacks",
+      "status": "passed",
+      "durationMs": 1126.811587,
+      "logLine": 296
+    },
+    {
+      "name": "capability fields require exact protocol types and supported maxima",
+      "status": "passed",
+      "durationMs": 1150.624367,
+      "logLine": 298
+    },
+    {
+      "name": "boolean",
+      "status": "passed",
+      "durationMs": 520.980027,
+      "logLine": 301
+    },
+    {
+      "name": "string",
+      "status": "passed",
+      "durationMs": 480.941226,
+      "logLine": 303
+    },
+    {
+      "name": "video availability requires an actual boolean even when the streaming policy allows video",
+      "status": "passed",
+      "durationMs": 1002.645939,
+      "logLine": 305
+    },
+    {
+      "name": "saved targets survive a receiver reload without replacing the session or the website viewport",
+      "status": "passed",
+      "durationMs": 798.121239,
+      "logLine": 306
+    },
+    {
+      "name": "a truthy autoFit value cannot expose viewport controls",
+      "status": "passed",
+      "durationMs": 774.055812,
+      "logLine": 308
+    },
+    {
+      "name": "a saved change-only preference follows the effective legacy network policy without losing intent",
+      "status": "passed",
+      "durationMs": 1011.160243,
+      "logLine": 310
+    },
+    {
+      "name": "Auto Fit retains one manual Refresh and admits a fresh image under byte debt",
+      "status": "passed",
+      "durationMs": 4935.851197,
+      "logLine": 312
+    },
+    {
+      "name": "Auto Fit retains one Sharp once and admits a fresh image under byte debt",
+      "status": "passed",
+      "durationMs": 4697.055063,
+      "logLine": 315
+    },
+    {
+      "name": "a later freeze cancels a held manual image across Auto Fit",
+      "status": "passed",
+      "durationMs": 991.841759,
+      "logLine": 318
+    },
+    {
+      "name": "a later close cancels a held manual image across Auto Fit",
+      "status": "passed",
+      "durationMs": 951.106015,
+      "logLine": 320
+    },
+    {
+      "name": "a later hidden cancels a held manual image across Auto Fit",
+      "status": "passed",
+      "durationMs": 947.413572,
+      "logLine": 322
+    },
+    {
+      "name": "a later settings cancels a held manual image across Auto Fit",
+      "status": "passed",
+      "durationMs": 967.138735,
+      "logLine": 324
+    },
+    {
+      "name": "a later input cancels a held manual image across Auto Fit",
+      "status": "passed",
+      "durationMs": 963.816112,
+      "logLine": 326
+    },
+    {
+      "name": "a later navigation cancels a held manual image across Auto Fit",
+      "status": "passed",
+      "durationMs": 967.377752,
+      "logLine": 328
+    },
+    {
+      "name": "hiding during byte debt cancels a requeued fit retry even after the pane becomes visible again",
+      "status": "passed",
+      "durationMs": 2752.907543,
+      "logLine": 330
+    },
+    {
+      "name": "an Auto Fit wake survives stale admission and a separately held native budget lock",
+      "status": "passed",
+      "durationMs": 1080.982928,
+      "logLine": 332
+    },
+    {
+      "name": "a fresh Sharp once survives an older admission held by a native budget lock",
+      "status": "passed",
+      "durationMs": 880.458969,
+      "logLine": 334
+    },
+    {
+      "name": "a fresh Refresh survives an older admission held by a native budget lock",
+      "status": "passed",
+      "durationMs": 885.052121,
+      "logLine": 336
+    },
+    {
+      "name": "an explicitly allowed hidden change probe may request its changed image without painting the hidden pane",
+      "status": "passed",
+      "durationMs": 1344.408853,
+      "logLine": 338
+    },
+    {
+      "name": "hide and show cancels an unconsumed manual request waiting for native admission",
+      "status": "passed",
+      "durationMs": 823.442513,
+      "logLine": 340
+    },
+    {
+      "name": "a new manual request made during a held input ACK survives completion of that older input",
+      "status": "passed",
+      "durationMs": 816.868267,
+      "logLine": 342
+    },
+    {
+      "name": "a new Sharp once survives application of an older quality choice queued behind Auto Fit",
+      "status": "passed",
+      "durationMs": 1014.870935,
+      "logLine": 344
+    },
+    {
+      "name": "a newer manual image waits for every older queued navigation before receiving the final page",
+      "status": "passed",
+      "durationMs": 1200.620147,
+      "logLine": 346
+    },
+    {
+      "name": "game key release follows the original press across modifier and local focus changes",
+      "status": "passed",
+      "durationMs": 435.070826,
+      "logLine": 348
+    },
+    {
+      "name": "a slow game key ACK cannot queue stale renewals ahead of its release",
+      "status": "passed",
+      "durationMs": 5924.834034,
+      "logLine": 350
+    },
+    {
+      "name": "renewing a legitimate game key hold preserves an in-flight one-shot image",
+      "status": "passed",
+      "durationMs": 6252.352138,
+      "logLine": 352
+    },
+    {
+      "name": "hiding a pane ends its game key hold once on a current Host",
+      "status": "passed",
+      "durationMs": 454.643661,
+      "logLine": 354
+    },
+    {
+      "name": "hiding a pane ends its game key hold once on a legacy Host",
+      "status": "passed",
+      "durationMs": 405.848951,
+      "logLine": 356
+    },
+    {
+      "name": "a reconnect discards queued game inputs before a late ACK on a current Host",
+      "status": "passed",
+      "durationMs": 439.320071,
+      "logLine": 358
+    },
+    {
+      "name": "a reconnect discards queued game inputs before a late ACK on a legacy Host",
+      "status": "passed",
+      "durationMs": 443.143794,
+      "logLine": 360
+    },
+    {
+      "name": "a lost control response after reconnect never retries the original gesture",
+      "status": "passed",
+      "durationMs": 448.547507,
+      "logLine": 362
+    },
+    {
+      "name": "a frozen receiver reconciles input via metadata and clears a drag without replaying its motion",
+      "status": "passed",
+      "durationMs": 570.069479,
+      "logLine": 364
+    },
+    {
+      "name": "interrupted hold cleanup survives a negative ACK",
+      "status": "passed",
+      "durationMs": 676.61115,
+      "logLine": 366
+    },
+    {
+      "name": "interrupted hold cleanup survives a pre-intake rejection",
+      "status": "passed",
+      "durationMs": 676.320223,
+      "logLine": 368
+    },
+    {
+      "name": "successful frames preserve an uninterrupted key hold on a current Host",
+      "status": "passed",
+      "durationMs": 1016.690319,
+      "logLine": 370
+    },
+    {
+      "name": "successful frames preserve an uninterrupted key hold on a legacy Host",
+      "status": "passed",
+      "durationMs": 998.439726,
+      "logLine": 372
+    },
+    {
+      "name": "an interrupted legacy pointer pauses input while retaining the same visible session and snapshots",
+      "status": "passed",
+      "durationMs": 840.709045,
+      "logLine": 374
+    },
+    {
+      "name": "an unsupported interrupted pointer pauses new input until a supported cleanup ACK",
+      "status": "passed",
+      "durationMs": 10.309139,
+      "logLine": 376
+    },
+    {
+      "name": "receiver current ordered lifecycle: lost-down-ack-after-old-frame",
+      "status": "passed",
+      "durationMs": 252.829646,
+      "logLine": 377
+    },
+    {
+      "name": "receiver current ordered lifecycle: lost-cleanup-ack",
+      "status": "passed",
+      "durationMs": 251.998391,
+      "logLine": 378
+    },
+    {
+      "name": "receiver current ordered lifecycle: negative-cleanup-ack",
+      "status": "passed",
+      "durationMs": 252.097172,
+      "logLine": 379
+    },
+    {
+      "name": "receiver current ordered lifecycle: pre-intake-cleanup-rejection",
+      "status": "passed",
+      "durationMs": 252.662139,
+      "logLine": 380
+    },
+    {
+      "name": "receiver current ordered lifecycle: healthy-frame",
+      "status": "passed",
+      "durationMs": 5.313831,
+      "logLine": 381
+    },
+    {
+      "name": "receiver legacy ordered lifecycle: lost-down-ack-after-old-frame",
+      "status": "passed",
+      "durationMs": 256.378045,
+      "logLine": 382
+    },
+    {
+      "name": "receiver legacy ordered lifecycle: lost-cleanup-ack",
+      "status": "passed",
+      "durationMs": 255.666608,
+      "logLine": 383
+    },
+    {
+      "name": "receiver legacy ordered lifecycle: negative-cleanup-ack",
+      "status": "passed",
+      "durationMs": 255.856576,
+      "logLine": 384
+    },
+    {
+      "name": "receiver legacy ordered lifecycle: pre-intake-cleanup-rejection",
+      "status": "passed",
+      "durationMs": 252.858779,
+      "logLine": 385
+    },
+    {
+      "name": "receiver legacy ordered lifecycle: healthy-frame",
+      "status": "passed",
+      "durationMs": 2.186388,
+      "logLine": 386
+    },
+    {
+      "name": "no built-in access key, no duplicate games, no cleartext games or credential URLs",
+      "status": "passed",
+      "durationMs": 2.222177,
+      "logLine": 387
+    },
+    {
+      "name": "CORS, authentication, game IDs and strict body checks run before Chromium launch",
+      "status": "passed",
+      "durationMs": 70.611554,
+      "logLine": 388
+    },
+    {
+      "name": "concurrent reservations use independent capabilities and survive unrelated shutdowns",
+      "status": "passed",
+      "durationMs": 13.102084,
+      "logLine": 389
+    },
+    {
+      "name": "per-peer TURN credentials do not disclose the shared secret",
+      "status": "passed",
+      "durationMs": 0.904306,
+      "logLine": 390
+    },
+    {
+      "name": "only bounded game input reaches the selected tab",
+      "status": "passed",
+      "durationMs": 0.624308,
+      "logLine": 391
+    },
+    {
+      "name": "Fast hashes cannot erase a slow picture or trigger a burst on a slow link",
+      "status": "passed",
+      "durationMs": 1.059625,
+      "logLine": 392
+    },
+    {
+      "name": "Quiet Auto caps image size without cycling on re-encoding, motion or manual changes",
+      "status": "passed",
+      "durationMs": 0.793973,
+      "logLine": 393
+    },
+    {
+      "name": "Auto requires repeated evidence, cooldown and fresh full images for promotion",
+      "status": "passed",
+      "durationMs": 1.393123,
+      "logLine": 394
+    },
+    {
+      "name": "Slow or missing replies, device pressure and manual settings",
+      "status": "passed",
+      "durationMs": 0.248222,
+      "logLine": 395
+    },
+    {
+      "name": "Five shaped payload rates with deterministic latency variation",
+      "status": "passed",
+      "durationMs": 0.415758,
+      "logLine": 396
+    },
+    {
+      "name": "64/128/512 kbps presets budget real response bytes and keep pacing through a tap",
+      "status": "passed",
+      "durationMs": 0.276107,
+      "logLine": 397
+    },
+    {
+      "name": "aggregate ceiling charges JSON before the next pane even after input invalidation",
+      "status": "passed",
+      "durationMs": 4.186379,
+      "logLine": 398
+    },
+    {
+      "name": "rotation, change, oldest, interaction and lock only switch the streaming focus",
+      "status": "passed",
+      "durationMs": 5.378591,
+      "logLine": 399
+    },
+    {
+      "name": "a sequential queue releases failures, bounds stale leases and honors the per-screen limit",
+      "status": "passed",
+      "durationMs": 0.413468,
+      "logLine": 400
+    },
+    {
+      "name": "late frames still pay their byte debt after a lease expires or its pane leaves",
+      "status": "passed",
+      "durationMs": 0.345183,
+      "logLine": 401
+    },
+    {
+      "name": "an expired request cannot release or erase debt from a newer request in the same pane",
+      "status": "passed",
+      "durationMs": 0.235339,
+      "logLine": 402
+    },
+    {
+      "name": "hours, UTC days and sessions have separate counters and pause never charges a control",
+      "status": "passed",
+      "durationMs": 0.201131,
+      "logLine": 403
+    },
+    {
+      "name": "settings reject invalid ranges and contain no session credentials",
+      "status": "passed",
+      "durationMs": 0.337252,
+      "logLine": 404
+    },
+    {
+      "name": "a receiver charges a frame body arriving after the pane closes without restoring its lease",
+      "status": "passed",
+      "durationMs": 756.556635,
+      "logLine": 405
+    },
+    {
+      "name": "default sessions negotiate no audio, explicit audio remains isolated, and stops are independent",
+      "status": "passed",
+      "durationMs": 3744.157905,
+      "logLine": 406
+    }
+  ],
+  "attempt2": [
+    {
+      "name": "outbound registry binds an approved machine to a player across IP changes, discovery and revocation",
+      "status": "passed",
+      "durationMs": 7.365379,
+      "logLine": 197
+    },
+    {
+      "name": "agent only opens configured resources and suppresses duplicate deliveries",
+      "status": "passed",
+      "durationMs": 1.976703,
+      "logLine": 198
+    },
+    {
+      "name": "local capability probe and pinned Ed25519 package validation",
+      "status": "passed",
+      "durationMs": 122.570707,
+      "logLine": 199
+    },
+    {
+      "name": "external resource must approve that exact session before any control or capture",
+      "status": "passed",
+      "durationMs": 11.904813,
+      "logLine": 200
+    },
+    {
+      "name": "one gateway receives two hosts and sends each frame and input only to the chosen machine",
+      "status": "passed",
+      "durationMs": 152.086211,
+      "logLine": 201
+    },
+    {
+      "name": "no pairing on public endpoints or by default; restrict origins and encoder ceilings",
+      "status": "passed",
+      "durationMs": 105.396191,
+      "logLine": 202
+    },
+    {
+      "name": "PIN grants are bounded, origin and listener scoped, while the long-key path stays available",
+      "status": "passed",
+      "durationMs": 99.356797,
+      "logLine": 203
+    },
+    {
+      "name": "private TLS proxy needs distinct client evidence, token expiry and rolling lockout",
+      "status": "passed",
+      "durationMs": 1.112895,
+      "logLine": 204
+    },
+    {
+      "name": "resume is bound to a single host, session, receiver origin and original audio policy",
+      "status": "passed",
+      "durationMs": 39.198576,
+      "logLine": 205
+    },
+    {
+      "name": "a second negotiation cannot race a pending resume; stopping takes precedence",
+      "status": "passed",
+      "durationMs": 23.425355,
+      "logLine": 206
+    },
+    {
+      "name": "a public device needs owner approval, fresh proof and PIN. Grants rotate and revoke",
+      "status": "passed",
+      "durationMs": 322.394258,
+      "logLine": 207
+    },
+    {
+      "name": "game navigation, asset and secure socket permissions are independent",
+      "status": "passed",
+      "durationMs": 7.050379,
+      "logLine": 208
+    },
+    {
+      "name": "a denied game stays denied, distinct from Wut authentication",
+      "status": "passed",
+      "durationMs": 0.609011,
+      "logLine": 209
+    },
+    {
+      "name": "gateway never forwards failed, masked or password copy responses",
+      "status": "passed",
+      "durationMs": 7.097797,
+      "logLine": 210
+    },
+    {
+      "name": "gateway keeps ordinary copy compatibility and only forwards bounded caret metadata",
+      "status": "passed",
+      "durationMs": 2.1406,
+      "logLine": 211
+    },
+    {
+      "name": "real Snapshot holds survive negotiated keep and expire during a control-only outage with live frames",
+      "status": "passed",
+      "durationMs": 49604.943839,
+      "logLine": 212
+    },
+    {
+      "name": "a real browser Agent preserves negotiated holds and bounded expiry through the authenticated gateway",
+      "status": "passed",
+      "durationMs": 38845.977296,
+      "logLine": 214
+    },
+    {
+      "name": "a short press or drag straddling the session timer never emits a keep",
+      "status": "passed",
+      "durationMs": 6.453019,
+      "logLine": 216
+    },
+    {
+      "name": "held native keys and pointer expire without frame renewal and late releases stay idempotent",
+      "status": "passed",
+      "durationMs": 9.130535,
+      "logLine": 217
+    },
+    {
+      "name": "a native down completing after expiry is released after completion without a fresh lease",
+      "status": "passed",
+      "durationMs": 1.382711,
+      "logLine": 218
+    },
+    {
+      "name": "an accepted keep before queued expiry protects the new lease from stale cleanup",
+      "status": "passed",
+      "durationMs": 14.09701,
+      "logLine": 219
+    },
+    {
+      "name": "same sequence retries acknowledge the original down without reapplying or renewing it",
+      "status": "passed",
+      "durationMs": 2.439209,
+      "logLine": 220
+    },
+    {
+      "name": "close drains accepted native input, cancels its lease and rejects queued or later commands",
+      "status": "passed",
+      "durationMs": 0.775914,
+      "logLine": 221
+    },
+    {
+      "name": "queued native commands own their input and cleanup attempts every held control",
+      "status": "passed",
+      "durationMs": 1.88938,
+      "logLine": 222
+    },
+    {
+      "name": "only an opted-in controller advertises the lease on initial, duplicate and resumed sessions",
+      "status": "passed",
+      "durationMs": 104.719254,
+      "logLine": 223
+    },
+    {
+      "name": "one pending keep preserves command order and never changes user ACK, focus or frame dirtiness",
+      "status": "passed",
+      "durationMs": 7.134015,
+      "logLine": 224
+    },
+    {
+      "name": "the client only renews a negotiated visible active hold and replaces its timer on resume",
+      "status": "passed",
+      "durationMs": 7.842668,
+      "logLine": 225
+    },
+    {
+      "name": "Agent open and gateway forwarding retain old booleans and only advertise an explicit supported lease",
+      "status": "passed",
+      "durationMs": 10.576214,
+      "logLine": 226
+    },
+    {
+      "name": "in-flight, replay and gap handling are isolated by session",
+      "status": "passed",
+      "durationMs": 3.228529,
+      "logLine": 227
+    },
+    {
+      "name": "real Snapshot Orbit Catch sends WebP and JPEG, one reservation per reconnect",
+      "status": "passed",
+      "durationMs": 10997.002023,
+      "logLine": 228
+    },
+    {
+      "name": "same picture and overlapping reads never enqueue stale frames",
+      "status": "passed",
+      "durationMs": 4.915387,
+      "logLine": 229
+    },
+    {
+      "name": "two live tiles, actual clipboard, Unicode paste, focus, lost response and profile isolation",
+      "status": "passed",
+      "durationMs": 4462.815673,
+      "logLine": 230
+    },
+    {
+      "name": "private WebCrypto key survives reload, owner approval and revocation cover HTTP API",
+      "status": "passed",
+      "durationMs": 985.655839,
+      "logLine": 231
+    },
+    {
+      "name": "all tiles remain disjoint and fill the surface, including uneven and uncapped custom grids",
+      "status": "passed",
+      "durationMs": 9.531402,
+      "logLine": 232
+    },
+    {
+      "name": "focus, audio-independent video modes, manual and server caps",
+      "status": "passed",
+      "durationMs": 0.733953,
+      "logLine": 233
+    },
+    {
+      "name": "counter deltas lower only the stressed peer and sustained recovery restores quality",
+      "status": "passed",
+      "durationMs": 0.6311,
+      "logLine": 234
+    },
+    {
+      "name": "control endpoint requires exact origin, independent key, correct host and JSON. No SDK error disclosure",
+      "status": "passed",
+      "durationMs": 20.146226,
+      "logLine": 235
+    },
+    {
+      "name": "custom management connections fail closed on metadata, private, alternate IP formats and mixed DNS answers",
+      "status": "passed",
+      "durationMs": 5.732995,
+      "logLine": 236
+    },
+    {
+      "name": "denies wrong account, region, mismatched approval, unapproved or busy resources",
+      "status": "passed",
+      "durationMs": 2.069672,
+      "logLine": 237
+    },
+    {
+      "name": "commit budget before mutation. Serialize concurrent writes and reserve against both budgets",
+      "status": "passed",
+      "durationMs": 1.935812,
+      "logLine": 238
+    },
+    {
+      "name": "stale estimates, missing quota, zero daily limit, and quota-bound creation fail closed",
+      "status": "passed",
+      "durationMs": 0.995983,
+      "logLine": 239
+    },
+    {
+      "name": "ambiguous writes remain pending, create is single-use, idle policy is explicitly enabled",
+      "status": "passed",
+      "durationMs": 1.359854,
+      "logLine": 240
+    },
+    {
+      "name": "on-demand policy prefers available capacity and only wakes an authorized host when full",
+      "status": "passed",
+      "durationMs": 0.639025,
+      "logLine": 241
+    },
+    {
+      "name": "EC2 validates STS owner, paginates and issues scoped SDK commands against a fixture",
+      "status": "passed",
+      "durationMs": 3.023676,
+      "logLine": 242
+    },
+    {
+      "name": "Compute Engine scopes queries and operations to configured project and zone",
+      "status": "passed",
+      "durationMs": 1.035236,
+      "logLine": 243
+    },
+    {
+      "name": "Runpod v2 maps CPU/GPU, proxy address, fresh TCP ports, billing and typed actions without disclosing Pod env",
+      "status": "passed",
+      "durationMs": 1.32048,
+      "logLine": 244
+    },
+    {
+      "name": "DigitalOcean is read-only and does not follow upstream next links",
+      "status": "passed",
+      "durationMs": 0.428832,
+      "logLine": 245
+    },
+    {
+      "name": "bounded Retry-After for reads, no replay of mutation or upstream error body",
+      "status": "passed",
+      "durationMs": 14.31944,
+      "logLine": 246
+    },
+    {
+      "name": "a missing ready is recovered once on the same channel without replaying input or connecting twice",
+      "status": "passed",
+      "durationMs": 779.300627,
+      "logLine": 247
+    },
+    {
+      "name": "immediate ready is retained while applying the answer but the first frame is still required",
+      "status": "passed",
+      "durationMs": 2.110267,
+      "logLine": 248
+    },
+    {
+      "name": "stale and malformed markers cannot confirm a replacement, and cancellation cleans up",
+      "status": "passed",
+      "durationMs": 1.280335,
+      "logLine": 249
+    },
+    {
+      "name": "an open channel without publisher confirmation cannot complete a modern handshake",
+      "status": "passed",
+      "durationMs": 29.820074,
+      "logLine": 250
+    },
+    {
+      "name": "a closed control channel fails promptly and a legacy peer still opens without a ready marker",
+      "status": "passed",
+      "durationMs": 0.791471,
+      "logLine": 251
+    },
+    {
+      "name": "container admission uses reclaimable file cache without exceeding host or cgroup limits",
+      "status": "passed",
+      "durationMs": 1.729225,
+      "logLine": 252
+    },
+    {
+      "name": "one atomic update per revision with fallback and a safe public data schema",
+      "status": "passed",
+      "durationMs": 1.771503,
+      "logLine": 253
+    },
+    {
+      "name": "leases expire, bind key, origin and game and cannot be consumed twice",
+      "status": "passed",
+      "durationMs": 0.650246,
+      "logLine": 254
+    },
+    {
+      "name": "two receivers can reserve independently under memory pressure. Active and reserved games block drain",
+      "status": "passed",
+      "durationMs": 63.92838,
+      "logLine": 255
+    },
+    {
+      "name": "automatic placement excludes stale, unknown-capacity, unhealthy, full and incompatible hosts",
+      "status": "passed",
+      "durationMs": 1.498263,
+      "logLine": 256
+    },
+    {
+      "name": "Runpod exposure requires an explicit relay, matching proxy origin and no PIN",
+      "status": "passed",
+      "durationMs": 2.646651,
+      "logLine": 257
+    },
+    {
+      "name": "a cold Chromium timeout retries once with the same sandbox and launch options",
+      "status": "passed",
+      "durationMs": 253.423583,
+      "logLine": 260
+    },
+    {
+      "name": "permanent errors fail immediately and a second launch timeout is final",
+      "status": "passed",
+      "durationMs": 251.88771,
+      "logLine": 262
+    },
+    {
+      "name": "a cancelled session cannot start another process during retry backoff",
+      "status": "passed",
+      "durationMs": 1.279373,
+      "logLine": 263
+    },
+    {
+      "name": "Cloud Manager refreshes data, keeps secrets in memory and dispatches via the existing player",
+      "status": "passed",
+      "durationMs": 9313.820415,
+      "logLine": 264
+    },
+    {
+      "name": "private pairing UI exchanges a six-digit value for a grant and stores neither",
+      "status": "passed",
+      "durationMs": 800.741253,
+      "logLine": 265
+    },
+    {
+      "name": "browser worker forwards recovery only after authenticating the response to its exact request",
+      "status": "passed",
+      "durationMs": 768.903309,
+      "logLine": 266
+    },
+    {
+      "name": "native worker forwards the bounded recovery enum but never creates it from status",
+      "status": "passed",
+      "durationMs": 13.058307,
+      "logLine": 267
+    },
+    {
+      "name": "an authenticated dormant-frame response reopens the same capability and preserves the current game",
+      "status": "passed",
+      "durationMs": 1195.850999,
+      "logLine": 268
+    },
+    {
+      "name": "direct transport 503",
+      "status": "passed",
+      "durationMs": 2154.465799,
+      "logLine": 270
+    },
+    {
+      "name": "gateway 503 with recovering text",
+      "status": "passed",
+      "durationMs": 2196.781538,
+      "logLine": 271
+    },
+    {
+      "name": "generic direct and public gateway failures cannot authorize an extra open",
+      "status": "passed",
+      "durationMs": 4352.357295,
+      "logLine": 272
+    },
+    {
+      "name": "an ended session stays ended without opening a replacement",
+      "status": "passed",
+      "durationMs": 1101.055551,
+      "logLine": 273
+    },
+    {
+      "name": "authenticated recovery never replays keyboard input or unnumbered navigation",
+      "status": "passed",
+      "durationMs": 1135.863276,
+      "logLine": 274
+    },
+    {
+      "name": "close",
+      "status": "passed",
+      "durationMs": 1076.991831,
+      "logLine": 276
+    },
+    {
+      "name": "hide",
+      "status": "passed",
+      "durationMs": 1371.225275,
+      "logLine": 277
+    },
+    {
+      "name": "closing or hiding a pane before a held recovery reply prevents reopening it",
+      "status": "passed",
+      "durationMs": 2449.139472,
+      "logLine": 278
+    },
+    {
+      "name": "input releases held controls once on disconnect, within one game only",
+      "status": "passed",
+      "durationMs": 3.157879,
+      "logLine": 279
+    },
+    {
+      "name": "real sender adapts without renegotiating and recovers the same capture after loss",
+      "status": "passed",
+      "durationMs": 12572.602659,
+      "logLine": 280
+    },
+    {
+      "name": "a 720p Host exposes effective capture choices and retains a saved 1080p target",
+      "status": "passed",
+      "durationMs": 1416.70271,
+      "logLine": 289
+    },
+    {
+      "name": "downgrade and upgrade restore requested capture settings until the user replaces them",
+      "status": "passed",
+      "durationMs": 1722.065515,
+      "logLine": 291
+    },
+    {
+      "name": "legacy Hosts retain discrete capture settings without advertising fast snapshots or a proven maximum",
+      "status": "passed",
+      "durationMs": 1000.505514,
+      "logLine": 293
+    },
+    {
+      "name": "advanced saved targets and change-only mode have explicit effective fallbacks",
+      "status": "passed",
+      "durationMs": 1060.645584,
+      "logLine": 295
+    },
+    {
+      "name": "capability fields require exact protocol types and supported maxima",
+      "status": "passed",
+      "durationMs": 1634.057909,
+      "logLine": 297
+    },
+    {
+      "name": "boolean",
+      "status": "passed",
+      "durationMs": 1014.817715,
+      "logLine": 300
+    },
+    {
+      "name": "string",
+      "status": "passed",
+      "durationMs": 995.040417,
+      "logLine": 302
+    },
+    {
+      "name": "video availability requires an actual boolean even when the streaming policy allows video",
+      "status": "passed",
+      "durationMs": 2010.718441,
+      "logLine": 304
+    },
+    {
+      "name": "saved targets survive a receiver reload without replacing the session or the website viewport",
+      "status": "passed",
+      "durationMs": 1605.59212,
+      "logLine": 305
+    },
+    {
+      "name": "a truthy autoFit value cannot expose viewport controls",
+      "status": "passed",
+      "durationMs": 1637.568953,
+      "logLine": 307
+    },
+    {
+      "name": "a saved change-only preference follows the effective legacy network policy without losing intent",
+      "status": "passed",
+      "durationMs": 1952.667071,
+      "logLine": 309
+    },
+    {
+      "name": "Auto Fit retains one manual Refresh and admits a fresh image under byte debt",
+      "status": "passed",
+      "durationMs": 5305.427955,
+      "logLine": 311
+    },
+    {
+      "name": "Auto Fit retains one Sharp once and admits a fresh image under byte debt",
+      "status": "passed",
+      "durationMs": 4816.150478,
+      "logLine": 314
+    },
+    {
+      "name": "a later freeze cancels a held manual image across Auto Fit",
+      "status": "passed",
+      "durationMs": 1298.425796,
+      "logLine": 317
+    },
+    {
+      "name": "a later close cancels a held manual image across Auto Fit",
+      "status": "passed",
+      "durationMs": 1109.414508,
+      "logLine": 319
+    },
+    {
+      "name": "a later hidden cancels a held manual image across Auto Fit",
+      "status": "passed",
+      "durationMs": 1088.940449,
+      "logLine": 321
+    },
+    {
+      "name": "a later settings cancels a held manual image across Auto Fit",
+      "status": "passed",
+      "durationMs": 1155.708294,
+      "logLine": 323
+    },
+    {
+      "name": "a later input cancels a held manual image across Auto Fit",
+      "status": "passed",
+      "durationMs": 1109.739967,
+      "logLine": 325
+    },
+    {
+      "name": "a later navigation cancels a held manual image across Auto Fit",
+      "status": "passed",
+      "durationMs": 1097.839404,
+      "logLine": 327
+    },
+    {
+      "name": "hiding during byte debt cancels a requeued fit retry even after the pane becomes visible again",
+      "status": "passed",
+      "durationMs": 2918.313464,
+      "logLine": 329
+    },
+    {
+      "name": "an Auto Fit wake survives stale admission and a separately held native budget lock",
+      "status": "passed",
+      "durationMs": 1300.314887,
+      "logLine": 331
+    },
+    {
+      "name": "a fresh Sharp once survives an older admission held by a native budget lock",
+      "status": "passed",
+      "durationMs": 1089.587267,
+      "logLine": 333
+    },
+    {
+      "name": "a fresh Refresh survives an older admission held by a native budget lock",
+      "status": "passed",
+      "durationMs": 1081.957938,
+      "logLine": 335
+    },
+    {
+      "name": "an explicitly allowed hidden change probe may request its changed image without painting the hidden pane",
+      "status": "passed",
+      "durationMs": 1508.36073,
+      "logLine": 337
+    },
+    {
+      "name": "hide and show cancels an unconsumed manual request waiting for native admission",
+      "status": "passed",
+      "durationMs": 1001.379783,
+      "logLine": 339
+    },
+    {
+      "name": "a new manual request made during a held input ACK survives completion of that older input",
+      "status": "passed",
+      "durationMs": 1021.053387,
+      "logLine": 341
+    },
+    {
+      "name": "a new Sharp once survives application of an older quality choice queued behind Auto Fit",
+      "status": "passed",
+      "durationMs": 1224.202552,
+      "logLine": 343
+    },
+    {
+      "name": "a newer manual image waits for every older queued navigation before receiving the final page",
+      "status": "passed",
+      "durationMs": 1359.141859,
+      "logLine": 345
+    },
+    {
+      "name": "game key release follows the original press across modifier and local focus changes",
+      "status": "passed",
+      "durationMs": 669.246186,
+      "logLine": 347
+    },
+    {
+      "name": "a slow game key ACK cannot queue stale renewals ahead of its release",
+      "status": "passed",
+      "durationMs": 6080.309998,
+      "logLine": 349
+    },
+    {
+      "name": "renewing a legitimate game key hold preserves an in-flight one-shot image",
+      "status": "passed",
+      "durationMs": 6413.403016,
+      "logLine": 351
+    },
+    {
+      "name": "hiding a pane ends its game key hold once on a current Host",
+      "status": "passed",
+      "durationMs": 622.171826,
+      "logLine": 353
+    },
+    {
+      "name": "hiding a pane ends its game key hold once on a legacy Host",
+      "status": "passed",
+      "durationMs": 651.498219,
+      "logLine": 355
+    },
+    {
+      "name": "a reconnect discards queued game inputs before a late ACK on a current Host",
+      "status": "passed",
+      "durationMs": 691.03687,
+      "logLine": 357
+    },
+    {
+      "name": "a reconnect discards queued game inputs before a late ACK on a legacy Host",
+      "status": "passed",
+      "durationMs": 637.778598,
+      "logLine": 359
+    },
+    {
+      "name": "a lost control response after reconnect never retries the original gesture",
+      "status": "passed",
+      "durationMs": 650.128077,
+      "logLine": 361
+    },
+    {
+      "name": "a frozen receiver reconciles input via metadata and clears a drag without replaying its motion",
+      "status": "passed",
+      "durationMs": 761.886966,
+      "logLine": 363
+    },
+    {
+      "name": "interrupted hold cleanup survives a negative ACK",
+      "status": "passed",
+      "durationMs": 969.652972,
+      "logLine": 365
+    },
+    {
+      "name": "interrupted hold cleanup survives a pre-intake rejection",
+      "status": "passed",
+      "durationMs": 862.203594,
+      "logLine": 367
+    },
+    {
+      "name": "successful frames preserve an uninterrupted key hold on a current Host",
+      "status": "passed",
+      "durationMs": 1182.161401,
+      "logLine": 369
+    },
+    {
+      "name": "successful frames preserve an uninterrupted key hold on a legacy Host",
+      "status": "passed",
+      "durationMs": 1222.433417,
+      "logLine": 371
+    },
+    {
+      "name": "an interrupted legacy pointer pauses input while retaining the same visible session and snapshots",
+      "status": "passed",
+      "durationMs": 1036.097069,
+      "logLine": 373
+    },
+    {
+      "name": "an unsupported interrupted pointer pauses new input until a supported cleanup ACK",
+      "status": "passed",
+      "durationMs": 13.876996,
+      "logLine": 375
+    },
+    {
+      "name": "receiver current ordered lifecycle: lost-down-ack-after-old-frame",
+      "status": "passed",
+      "durationMs": 254.362011,
+      "logLine": 376
+    },
+    {
+      "name": "receiver current ordered lifecycle: lost-cleanup-ack",
+      "status": "passed",
+      "durationMs": 254.294144,
+      "logLine": 377
+    },
+    {
+      "name": "receiver current ordered lifecycle: negative-cleanup-ack",
+      "status": "passed",
+      "durationMs": 256.985434,
+      "logLine": 378
+    },
+    {
+      "name": "receiver current ordered lifecycle: pre-intake-cleanup-rejection",
+      "status": "passed",
+      "durationMs": 254.364035,
+      "logLine": 379
+    },
+    {
+      "name": "receiver current ordered lifecycle: healthy-frame",
+      "status": "passed",
+      "durationMs": 3.539896,
+      "logLine": 380
+    },
+    {
+      "name": "receiver legacy ordered lifecycle: lost-down-ack-after-old-frame",
+      "status": "passed",
+      "durationMs": 253.680383,
+      "logLine": 381
+    },
+    {
+      "name": "receiver legacy ordered lifecycle: lost-cleanup-ack",
+      "status": "passed",
+      "durationMs": 252.458895,
+      "logLine": 382
+    },
+    {
+      "name": "receiver legacy ordered lifecycle: negative-cleanup-ack",
+      "status": "passed",
+      "durationMs": 252.906897,
+      "logLine": 383
+    },
+    {
+      "name": "receiver legacy ordered lifecycle: pre-intake-cleanup-rejection",
+      "status": "passed",
+      "durationMs": 253.311768,
+      "logLine": 384
+    },
+    {
+      "name": "receiver legacy ordered lifecycle: healthy-frame",
+      "status": "passed",
+      "durationMs": 3.879767,
+      "logLine": 385
+    },
+    {
+      "name": "no built-in access key, no duplicate games, no cleartext games or credential URLs",
+      "status": "passed",
+      "durationMs": 4.66634,
+      "logLine": 386
+    },
+    {
+      "name": "CORS, authentication, game IDs and strict body checks run before Chromium launch",
+      "status": "passed",
+      "durationMs": 151.035977,
+      "logLine": 387
+    },
+    {
+      "name": "concurrent reservations use independent capabilities and survive unrelated shutdowns",
+      "status": "passed",
+      "durationMs": 20.719362,
+      "logLine": 388
+    },
+    {
+      "name": "per-peer TURN credentials do not disclose the shared secret",
+      "status": "passed",
+      "durationMs": 1.113543,
+      "logLine": 389
+    },
+    {
+      "name": "only bounded game input reaches the selected tab",
+      "status": "passed",
+      "durationMs": 0.738,
+      "logLine": 390
+    },
+    {
+      "name": "Fast hashes cannot erase a slow picture or trigger a burst on a slow link",
+      "status": "passed",
+      "durationMs": 1.535412,
+      "logLine": 391
+    },
+    {
+      "name": "Quiet Auto caps image size without cycling on re-encoding, motion or manual changes",
+      "status": "passed",
+      "durationMs": 1.408976,
+      "logLine": 392
+    },
+    {
+      "name": "Auto requires repeated evidence, cooldown and fresh full images for promotion",
+      "status": "passed",
+      "durationMs": 1.968312,
+      "logLine": 393
+    },
+    {
+      "name": "Slow or missing replies, device pressure and manual settings",
+      "status": "passed",
+      "durationMs": 0.281376,
+      "logLine": 394
+    },
+    {
+      "name": "Five shaped payload rates with deterministic latency variation",
+      "status": "passed",
+      "durationMs": 0.618728,
+      "logLine": 395
+    },
+    {
+      "name": "64/128/512 kbps presets budget real response bytes and keep pacing through a tap",
+      "status": "passed",
+      "durationMs": 0.335057,
+      "logLine": 396
+    },
+    {
+      "name": "aggregate ceiling charges JSON before the next pane even after input invalidation",
+      "status": "passed",
+      "durationMs": 5.219776,
+      "logLine": 397
+    },
+    {
+      "name": "rotation, change, oldest, interaction and lock only switch the streaming focus",
+      "status": "passed",
+      "durationMs": 0.594042,
+      "logLine": 398
+    },
+    {
+      "name": "a sequential queue releases failures, bounds stale leases and honors the per-screen limit",
+      "status": "passed",
+      "durationMs": 0.482793,
+      "logLine": 399
+    },
+    {
+      "name": "late frames still pay their byte debt after a lease expires or its pane leaves",
+      "status": "passed",
+      "durationMs": 0.448809,
+      "logLine": 400
+    },
+    {
+      "name": "an expired request cannot release or erase debt from a newer request in the same pane",
+      "status": "passed",
+      "durationMs": 0.259906,
+      "logLine": 401
+    },
+    {
+      "name": "hours, UTC days and sessions have separate counters and pause never charges a control",
+      "status": "passed",
+      "durationMs": 0.351838,
+      "logLine": 402
+    },
+    {
+      "name": "settings reject invalid ranges and contain no session credentials",
+      "status": "passed",
+      "durationMs": 0.360184,
+      "logLine": 403
+    },
+    {
+      "name": "a receiver charges a frame body arriving after the pane closes without restoring its lease",
+      "status": "passed",
+      "durationMs": 1120.774703,
+      "logLine": 404
+    },
+    {
+      "name": "default sessions negotiate no audio, explicit audio remains isolated, and stops are independent",
+      "status": "passed",
+      "durationMs": 6457.286214,
+      "logLine": 405
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.wut.browser.core.AdaptivePolicyTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-15T00:15:14.587Z" hostname="ip-10-0-136-81" time="0.109">
+  <properties/>
+  <testcase name="critical pressure may reclaim ordinary pinned preferences but never a game or visible tab" classname="dev.wut.browser.core.AdaptivePolicyTest" time="0.083"/>
+  <testcase name="acceptance keeps extra tabs live under normal conditions until pressure warrants reclaim" classname="dev.wut.browser.core.AdaptivePolicyTest" time="0.007"/>
+  <testcase name="recovery gives a kept resident priority without undoing a manual suspension" classname="dev.wut.browser.core.AdaptivePolicyTest" time="0.001"/>
+  <testcase name="known games default to session protection without trusting lookalike domains" classname="dev.wut.browser.core.AdaptivePolicyTest" time="0.001"/>
+  <testcase name="recovery resumes one existing automatically paused view and leaves manual pause and unloaded tabs alone" classname="dev.wut.browser.core.AdaptivePolicyTest" time="0.001"/>
+  <testcase name="custom eight preserves eight ordinary residents and reducing cap reclaims LRU one at a time" classname="dev.wut.browser.core.AdaptivePolicyTest" time="0.0"/>
+  <testcase name="critical reclamation exhausts idle residents before pinned and keep running" classname="dev.wut.browser.core.AdaptivePolicyTest" time="0.004"/>
+  <testcase name="resident identity set excludes metadata only tabs from memory reclamation" classname="dev.wut.browser.core.AdaptivePolicyTest" time="0.0"/>
+  <testcase name="ordinary pin and keep preferences survive noncritical pressure even over budget" classname="dev.wut.browser.core.AdaptivePolicyTest" time="0.0"/>
+  <testcase name="automatic drawing budgets prioritize controlled and visible panes and never override heat limits" classname="dev.wut.browser.core.AdaptivePolicyTest" time="0.003"/>
+  <testcase name="guidance clamps custom requests under measured pressure and only adjusts browser effects" classname="dev.wut.browser.core.AdaptivePolicyTest" time="0.001"/>
+  <testcase name="low RAM auto and eco reduce UI work and pause only ordinary idle pages" classname="dev.wut.browser.core.AdaptivePolicyTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

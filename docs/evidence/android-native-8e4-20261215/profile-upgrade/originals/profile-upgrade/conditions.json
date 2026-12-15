@@ -1,0 +1,22 @@
+{
+  "ownedRetainedProfiles": 8,
+  "closedRetainedProfiles": 1,
+  "persistentStores": [
+    "cookie",
+    "local",
+    "indexed",
+    "cache",
+    "serviceWorker"
+  ],
+  "seedRunnerInitialDelayMs": 30000,
+  "seedRunnerPostTestTeardownGraceMs": 30000,
+  "basis": "Chromium124 CacheStorage foreground index delay20050ms/background flush150ms; AndroidX Test1.7 DelayInjector",
+  "nativeStorageFlushAcknowledgementAvailable": false,
+  "immediateCrashDurabilityClaimed": false,
+  "freshProcessPreflightRequired": true,
+  "canonicalCapabilitiesRequiredWithoutSkips": true,
+  "sessionStorageAndDocumentContinuityRequired": false,
+  "readbacksRegisterSeedOrCreateMissingStores": false,
+  "target": "Disposable debug package; production signing/source-version migration are separate gates",
+  "networkFixtureTrustEnabled": false
+}

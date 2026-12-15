@@ -1,0 +1,15 @@
+{
+  "profile_storage": {
+    "status": "passed",
+    "checked": [
+      "cookies",
+      "localStorage",
+      "IndexedDB",
+      "CacheStorage"
+    ],
+    "timestampEpochMs": 1797293017009
+  },
+  "webViewVersion": "124.0.6367.219",
+  "device": "sdk_gphone64_x86_64",
+  "sdk": 35
+}

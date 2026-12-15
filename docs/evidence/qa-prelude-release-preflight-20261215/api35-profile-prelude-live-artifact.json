@@ -1,0 +1,23 @@
+{
+  "artifacts": [
+    {
+      "id": 16827525712,
+      "name": "api35-profile-panel-observer-1",
+      "size_in_bytes": 27250831,
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16827525712",
+      "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16827525712/zip",
+      "expired": false,
+      "created_at": "2026-12-15T00:08:21Z",
+      "expires_at": "2027-01-14T00:08:19Z",
+      "updated_at": "2026-12-15T00:08:21Z",
+      "digest": "sha256:718d7a693d7e418096eb1e469fc1e9af78483c4460be29476b747feb4fb64dd7",
+      "workflow_run": {
+        "id": 49424709129,
+        "repository_id": 1493799673,
+        "head_repository_id": 1493799673,
+        "head_branch": "diagnostic/api35-profile-state-20261215",
+        "head_sha": "179de6bf4990681929c065c2fc6a37a06c85723f"
+      }
+    }
+  ]
+}

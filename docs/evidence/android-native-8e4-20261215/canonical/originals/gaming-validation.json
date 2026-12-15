@@ -1,0 +1,166 @@
+{
+  "gamingControls": {
+    "status": "passed",
+    "outputVersion": 1,
+    "sdk": 37,
+    "device": "sdk_gphone64_x86_64",
+    "webViewVersion": "145.0.7632.218",
+    "webViewProvider": {
+      "raw": "com.google.android.webview 145.0.7632.218",
+      "package": "com.google.android.webview",
+      "version": "145.0.7632.218"
+    },
+    "hostProviderCheck": {
+      "status": "matched",
+      "path": "webview-provider.txt",
+      "sha256": "a78c98b74e45c0d266ddacca8a3b7070f1c8890727c636fdab2f25bd0133b278"
+    },
+    "cases": {
+      "fullscreen_choice": {
+        "status": "passed",
+        "tabId": "gaming-controls-af14f94d-9eea-4482-8284-e5c88a006e76",
+        "documentPreservedWithinActivity": true,
+        "pickerEntries": 3,
+        "persistedMode": "PLAIN",
+        "restoredMode": "PLAIN",
+        "liveStateAcrossRecreationClaimed": false
+      },
+      "popup_return": {
+        "status": "passed",
+        "openerTabId": "gaming-controls-baa58d44-8eb5-49af-a113-af6d7760e804",
+        "popupTabId": "47914d0a-8750-42cd-8e07-f4196c49aa6d",
+        "sameNativeProfile": "Default",
+        "retainedUrl": "https://127.0.0.1:35907/test/profiles/index.html",
+        "externalBrowserLaunched": false,
+        "googleNavigationTested": false,
+        "accountTransferClaimed": false,
+        "ownedButtonObserver": "owned_document_layout_and_hit_test",
+        "trustedPhysicalPopupClicks": 1
+      },
+      "resource_warning": {
+        "status": "passed",
+        "originalTabId": "gaming-controls-90cf86f8-a537-4348-8e2f-df407a4737e6",
+        "acceptedTabId": "74d91af9-f8b3-411d-94a4-0b10157ce3de",
+        "recommendedResidents": 1,
+        "acceptedResidents": 2,
+        "cancelPreservesDocument": true
+      }
+    },
+    "actualRequiredTests": 3,
+    "physicalActions": 22,
+    "actionReplayObserved": false,
+    "physicalActionScope": "Wut controls and one owned HTML popup button",
+    "systemFullscreenNotices": {
+      "status": "passed",
+      "phases": [
+        "gaming-unremembered-tabs",
+        "gaming-remembered-plain",
+        "gaming-remembered-entry",
+        "gaming-restored-entry"
+      ],
+      "systemPhysicalActions": 0,
+      "settingWritePerformed": false,
+      "capturePairs": 0,
+      "captureSha256": {},
+      "scope": "Android fullscreen education only; Wut control actions and assertions are checked separately"
+    },
+    "capturePairs": 11,
+    "captureSha256": {
+      "gaming-controls/fullscreen_choice-picker-cancel.xml": "06cd42319869749d6b0c98a897f910d806819bb98ab74dc4d5f3c720a1f31239",
+      "gaming-controls/fullscreen_choice-picker-cancel.png": "609449dad9bb40db26231824092cd959edf22d3bc25ed1f55e7166173b8584ab",
+      "gaming-controls/fullscreen_choice-unremembered-tabs.xml": "22df37625eefcb959e2f13aff2116f841f68d70ef101ef219c4c6bd45e29f26a",
+      "gaming-controls/fullscreen_choice-unremembered-tabs.png": "b1b491e98bf9fd06277750985fa7f2d9b4b6a7534bb8ea28be2e90e5ce1d6c84",
+      "gaming-controls/fullscreen_choice-picker-remember.xml": "dd3a31e183b3bc7f981f47e1bae4d8ec52a16fb82dea01c74c3be5f1c75174dc",
+      "gaming-controls/fullscreen_choice-picker-remember.png": "d4925fa123ed2966eea94453933d951b4ab524345e6e08c930190b83564e93d5",
+      "gaming-controls/fullscreen_choice-remembered-after-recreate.xml": "7237e36f26890986d1ac0c8622e7bd5c37116cf08ba3dcf03151ce907e8dea14",
+      "gaming-controls/fullscreen_choice-remembered-after-recreate.png": "bb2c106543cc84ecf5863d6f49343562da4269090a7847893dd1c8062428d4c1",
+      "gaming-controls/popup_return-popup-before-gesture.xml": "4ab77f00b14c3a5adaa02ca42a975e646baf80a5f3c1208cf2b3bca684c8cf02",
+      "gaming-controls/popup_return-popup-before-gesture.png": "3b1154b7cc93d978b11dce561fe46f7ac7d25e400dce4506f0cbb8285c05d146",
+      "gaming-controls/popup_return-popup-return-banner.xml": "15d6e109e94cdafe0572c31f6934fddd02f22efa6bf77b12f7939c9e1811f4a2",
+      "gaming-controls/popup_return-popup-return-banner.png": "002865df9be5f0c3e834c61bdf1592268f32badc79faa6df348d87506072dbae",
+      "gaming-controls/popup_return-popup-returned.xml": "fbc3ab2cf8acadc3602957fbcc7dc634b7a47bc67958cc886749a769128594d6",
+      "gaming-controls/popup_return-popup-returned.png": "3b1154b7cc93d978b11dce561fe46f7ac7d25e400dce4506f0cbb8285c05d146",
+      "gaming-controls/popup_return-external-explanation.xml": "aa69744161faf79b14c69fe4d9ef428b5e5fa26f7c514b0a3e9b4cf0ec2f265f",
+      "gaming-controls/popup_return-external-explanation.png": "418993adf908b0c306a6802c5d73318459f82ba6855c0fc57e6562d0fc2655e9",
+      "gaming-controls/resource_warning-warning-cancel.xml": "d1f9fd50a92184c96f8199c2979b6e170a843d2600261bf2d04c293df2d338d2",
+      "gaming-controls/resource_warning-warning-cancel.png": "73a0094f637b91a736b18f441eb6f1a7898e636961f5a7020e3c7bfcea4d09b0",
+      "gaming-controls/resource_warning-warning-accept.xml": "473bf9aa475e0037f264e255236a14ba9e0213e1d8e87ce6c5a6bfe4a0c357ba",
+      "gaming-controls/resource_warning-warning-accept.png": "1bc0afe44c35ec3d3455ed4bd31e66dc721bf4dea920c41795a2466ded6bf1fb",
+      "gaming-controls/resource_warning-warning-accepted.xml": "5f81c78975904b3059909df48540ea086bb067aa11b88070ffef19a095b91e60",
+      "gaming-controls/resource_warning-warning-accepted.png": "d54dbbcde0091570850e317a31c52e0acd44526370a6cf8188e172d753b1e016"
+    },
+    "originalSessionRestored": true,
+    "finalDurableJournalPreserved": true,
+    "externalBrowserLaunched": false,
+    "visualReviewRequired": true,
+    "evidenceSha256": "84b8e346478c53c2693b1e7285db516c6a0b4af830c18964148c372016282def"
+  },
+  "adaptiveControls": {
+    "status": "passed",
+    "sdk": 37,
+    "device": "sdk_gphone64_x86_64",
+    "webViewVersion": "145.0.7632.218",
+    "actualRequiredTests": 3,
+    "fullscreen": {
+      "status": "passed",
+      "modes": [
+        "WITH_TABS",
+        "PLAIN",
+        "FLOATING"
+      ],
+      "liveDocumentsPreserved": 2,
+      "selectedFromStrip": "adaptive-fixture",
+      "systemFullscreenNotices": {
+        "status": "passed",
+        "phases": [
+          "adaptive-with-tabs",
+          "adaptive-plain"
+        ],
+        "systemPhysicalActions": 1,
+        "settingWritePerformed": false,
+        "capturePairs": 2,
+        "captureSha256": {
+          "system-fullscreen-notices/adaptive-with-tabs-before.xml": "47ad30feff1609cff19fbc02cf12624b00042c01a8bb1601331e8dadf216f559",
+          "system-fullscreen-notices/adaptive-with-tabs-before.png": "3478c419dba6f81dc39b861912afa5ce699aec7b126c02ad409177a8251906c6",
+          "system-fullscreen-notices/adaptive-with-tabs-after.xml": "c225b20101a6b6776411f39d67c3c0c6cb734a4624f74b9973f46fc8ee32ecb7",
+          "system-fullscreen-notices/adaptive-with-tabs-after.png": "ca6b9e1f59bf956bea3a14cd198e3d25f0a9220f6a43edb65a89703046ca1ef4"
+        },
+        "scope": "Android fullscreen education only; Wut control actions and assertions are checked separately"
+      }
+    },
+    "lazyAdmission": {
+      "status": "passed",
+      "independentMetadataProfiles": [
+        "wut_9c35ad850bcb4f4783b37ab3da5abaaa",
+        "wut_b2cb110265ee45d3844b7f39ce80c070",
+        "wut_394f87871b7b4e6793bf320bfc0b9f13",
+        "wut_9cb0ee220520466ebd8e3b2d4c0ee04a",
+        "wut_725a61e86bb349cfb8732954ef392010",
+        "wut_1c32589b3a20436ab44bab04ed0e9899",
+        "wut_9a680db3683740188b3f71b842c52a89"
+      ],
+      "residentBefore": 1,
+      "residentAfterConsent": 2,
+      "nextRequestRequiresNewConsent": true,
+      "documentPreservationProof": "Mandatory JUnit assertions; compact lazy-admission JSON records their outcome"
+    },
+    "settingsPersistence": {
+      "status": "passed",
+      "allocatedProfileId": "wut_a6faaf34539345e7bf009879b3746de6",
+      "storedMode": "WITH_TABS",
+      "restoredMode": "WITH_TABS",
+      "processRestartTestedHere": false
+    },
+    "capturePairs": 2,
+    "captureSha256": {
+      "adaptive-fullscreen/with-tabs.xml": "20bd09136d56e005fa09569470381c903480f21ca31fa85efb599ead840b2080",
+      "adaptive-fullscreen/with-tabs.png": "cf49b57a348254722f502ce875bd0b1eae9d88629c5ec5ac7fb03c431d7025d8",
+      "adaptive-fullscreen/plain.xml": "9d4b3f1c8c9cb3e6ff3ca796debee0d545680a56b0f9359693b4cad0db216106",
+      "adaptive-fullscreen/plain.png": "bf3b1b5d937fe76821f6f97f353bdfda0eb7b772421f943a633adfc058bdc6a4",
+      "adaptive-fullscreen/floating.xml": "3f957623f1b5f61509aed2d967694fb762136baedd3585ca8d4c2140361e3b82",
+      "adaptive-fullscreen/floating.png": "fb03a07744e85381e6293bed7b5bca34a58037d709764ab600cdf419df8030e9"
+    },
+    "visualReviewRequired": true,
+    "evidenceSha256": "495e422d914f4548fc81313f9cb698d706deacadd8ea326b594bec40632b6eab"
+  }
+}

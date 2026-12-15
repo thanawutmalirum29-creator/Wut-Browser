@@ -1,0 +1,133 @@
+{
+  "status": "all five original smoke workloads independently passed",
+  "qualification": false,
+  "run": 49426996803,
+  "attempt": 1,
+  "head": "8e4a54b947ee63d32b8259fc19135c77eb197c6e",
+  "source": "a1db52f94668656eac8ab89f61745c38ac028282",
+  "tree": "d6bcaded77a253b497ef6c8922e10b3913d3cb4d",
+  "sourceArtifacts": [
+    {
+      "artifact": 16826723183,
+      "platform": null,
+      "digest": "sha256:3c2babab609fac1b3e83171f7a12e2145702cb97a7d702678bedfb83c4b3ed3f",
+      "inputsVerified": true,
+      "mode": "test",
+      "environment": {
+        "ImageOS": "ubuntu26",
+        "ImageVersion": "20261129.15.1",
+        "RUNNER_ARCH": "X64",
+        "RUNNER_OS": "Linux",
+        "chrome": "Google Chrome 158.0.8127.88",
+        "docker": "29.4.2",
+        "emulator": "37.3.10",
+        "platform-tools": "37.0.3",
+        "build-tools;36.0.0": "36.0.0",
+        "platforms;android-36": "2",
+        "system-images;android-35;google_apis;x86_64": "9",
+        "system-images;android-37.0;google_apis;x86_64": "8"
+      }
+    },
+    {
+      "artifact": 16827626462,
+      "platform": "linux",
+      "digest": "sha256:33638c53e387d7025ce1c4a540af4c709e3ac7692e6029ebc03e15e3844720fb",
+      "inputsVerified": true,
+      "mode": "test",
+      "environment": {
+        "ImageOS": "ubuntu24",
+        "ImageVersion": "20261129.29.1",
+        "RUNNER_ARCH": "X64",
+        "RUNNER_OS": "Linux",
+        "node": "v24.24.0",
+        "npm": "11.21.3",
+        "java": "openjdk 21.0.13.1 2026-11-17 LTS",
+        "chrome": "Google Chrome 158.0.8127.88",
+        "browser": "/usr/bin/google-chrome"
+      }
+    },
+    {
+      "artifact": 16826524404,
+      "platform": "windows",
+      "digest": "sha256:f77c28a4637fba40919b422912ca3b4c606ff39fa0595a39c4df2c95ec12986f",
+      "inputsVerified": true,
+      "mode": "test",
+      "environment": {
+        "ImageOS": "win25-vs2026",
+        "ImageVersion": "20261207.335.1",
+        "RUNNER_ARCH": "X64",
+        "RUNNER_OS": "Windows",
+        "node": "v24.24.0",
+        "npm": "11.21.3",
+        "java": "openjdk 21.0.13.1 2026-11-17 LTS",
+        "chrome": "158.0.8127.108",
+        "browser": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+      }
+    }
+  ],
+  "results": [
+    {
+      "streams": 1,
+      "job": 152142134867,
+      "artifact": 16827062644,
+      "durationMs": 5253,
+      "frames": 155,
+      "reportSha256": "8dfd2622177e6576d3584bcf90b1377fa151f9eea31a20f584e4f80d4a368304"
+    },
+    {
+      "streams": 2,
+      "job": 152142134749,
+      "artifact": 16826818290,
+      "durationMs": 5253,
+      "frames": 235,
+      "reportSha256": "98a2147e22c3780e4c7ca806f24235001e2c3debab1e31a0661304f21bab7511"
+    },
+    {
+      "streams": 4,
+      "job": 152142134794,
+      "artifact": 16826469703,
+      "durationMs": 5268,
+      "frames": 387,
+      "reportSha256": "53d860f6f4428760e4ae91cafa77caf1d045a8c7f7560d1f4f6b38f9f733f2b4"
+    },
+    {
+      "streams": 6,
+      "job": 152142134820,
+      "artifact": 16826713208,
+      "durationMs": 5265,
+      "frames": 540,
+      "reportSha256": "5c3d1a864c550e92038175d258586b056b048470a60765d26629e2203ac9cd12"
+    },
+    {
+      "streams": 8,
+      "job": 152142134834,
+      "artifact": 16825893089,
+      "durationMs": 5264,
+      "frames": 497,
+      "reportSha256": "ab7e98e0db493ef7aab6306e64011d4598ca3b7368f42ede35fd31632737b0af"
+    }
+  ],
+  "jobAndArtifactIdentityPredicates": "Unchanged Evidence.require_jobs(check_image=True) and Evidence.artifact accepted original API records",
+  "planner": {
+    "title": "[qualify-shards] Smart Streaming, Android Host recovery and verified Web updates",
+    "sourceMode": "test",
+    "reused": {},
+    "required": {
+      "android": "Dependency or test inputs changed",
+      "cloud": "Dependency or test inputs changed",
+      "host": "Dependency or test inputs changed"
+    },
+    "projectedChannelFromUnchangedChannelFunction": "smoke",
+    "projectedMinutes": [],
+    "observedEnduranceJob": {
+      "id": 152142138276,
+      "name": "cloud-endurance-${{ matrix.minutes }}",
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    "no30Or60JobCreated": true,
+    "observationLimit": "Step log records setting minutes but does not print the value. Exact source channel/remaining functions on the frozen current PR project smoke/[], and the actual unexpanded skipped endurance job confirms no long workload was scheduled."
+  },
+  "evidenceJobDecodedLogSha256": "0e3d445f923bd1a1e989928b11d655469ec9c39068653ff310abe5c407a136b1",
+  "wholeRunStatus": "Cloud-play failed149/150 at browser launch; native and other components are independently tracked. This does not qualify the whole run."
+}

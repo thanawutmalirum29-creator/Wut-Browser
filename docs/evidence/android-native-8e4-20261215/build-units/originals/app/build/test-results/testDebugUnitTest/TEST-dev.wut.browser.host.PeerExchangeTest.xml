@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.wut.browser.host.PeerExchangeTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-15T00:15:41.996Z" hostname="ip-10-0-136-81" time="7.301">
+  <properties/>
+  <testcase name="drippingHeaderAndBodyCannotRenewTheResponseDeadline" classname="dev.wut.browser.host.PeerExchangeTest" time="3.659"/>
+  <testcase name="fragmentedAuthenticatedReplyPreservesTheExactRequestBinding" classname="dev.wut.browser.host.PeerExchangeTest" time="0.119"/>
+  <testcase name="blockedRequestWriteUsesTheSameResponseDeadline" classname="dev.wut.browser.host.PeerExchangeTest" time="3.507"/>
+  <testcase name="invalidFrameLengthIsRejectedBeforePayloadRead" classname="dev.wut.browser.host.PeerExchangeTest" time="0.016"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
