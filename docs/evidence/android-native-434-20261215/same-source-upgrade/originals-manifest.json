@@ -1,0 +1,172 @@
+{
+  "run": 49418134247,
+  "artifact": 16823826696,
+  "artifactSha256": "59ed56c6d81aa8b54d3c8ae231feaeff01dc2caeb3bb3da32859032a2bbecec0",
+  "retainedOriginals": {
+    "process-restart-window.xml": {
+      "sha256": "5bb32b3af5d05ad87ae81987bb39200c11385e0637180ccc82aa59d6ead21960",
+      "bytes": 42355
+    },
+    "device-fingerprint.txt": {
+      "sha256": "c48dc581bd2abfaa3f122516d4d554c23b64a2ae633ecdde68fc16be6b7b7afd",
+      "bytes": 85
+    },
+    "upgrade-observations-verify.json": {
+      "sha256": "ebdf43d53194c0cb1ca3139b1ee5ad971c89a4184d5d6b917fa611dcd3a03a74",
+      "bytes": 1570
+    },
+    "process-restart.json": {
+      "sha256": "7801c54357f03e3337cbd079248c66fc16e1c7b150d7b960fc6a4341773a22b7",
+      "bytes": 261
+    },
+    "device-memory-before.txt": {
+      "sha256": "4e813989a263ce6f5800f2295fb642d039e7f206ed11e5c5f29e0b84d1fb7528",
+      "bytes": 118
+    },
+    "upgrade-seed.json": {
+      "sha256": "2afd211557d7df00612dc2470cded73cf35105d237dfa2c99b46a5fd48920aad",
+      "bytes": 114
+    },
+    "build-inputs.json": {
+      "sha256": "0d2a5f441031b049aaeb6e0a5c004e42f91bb2e9234656d40baf08eff73937bd",
+      "bytes": 3224
+    },
+    "upgrade-test-conditions.json": {
+      "sha256": "2445d79a8d6fc0d1e3646760fd9fd87482cdb267e59da0a7cea109ded418dc20",
+      "bytes": 509
+    },
+    "upgrade-candidate.sha256": {
+      "sha256": "04adf0100f572a8578460bd40f8a7251c6f182aecc8cc7b94d7a0b7a9a3f07ef",
+      "bytes": 65
+    },
+    "legacy-upgrade-metrics.json": {
+      "sha256": "3913b66569e76bc559e6f366f1f3eccf2a8e4586874ef8ec5fe79441e759ffea",
+      "bytes": 589
+    },
+    "upgrade-seed.txt": {
+      "sha256": "b3209e2abf1dc81cd5f92b2b1149d8f243e1e2c2ec9c8de1750e09233e2a04da",
+      "bytes": 696
+    },
+    "emulator-version.txt": {
+      "sha256": "3ff97565dc43f47ef8751d5e1f25224e7f12a6283ebd43cd574071a26064e6e1",
+      "bytes": 185
+    },
+    "upgrade-verify.json": {
+      "sha256": "2afd211557d7df00612dc2470cded73cf35105d237dfa2c99b46a5fd48920aad",
+      "bytes": 114
+    },
+    "upgrade-seed.xml": {
+      "sha256": "97500617d776cf92749b8bc48c90e932732bb6acbd3978df12112a8bf987ce83",
+      "bytes": 215
+    },
+    "webview-provider.txt": {
+      "sha256": "a78c98b74e45c0d266ddacca8a3b7070f1c8890727c636fdab2f25bd0133b278",
+      "bytes": 855
+    },
+    "cpu-after.txt": {
+      "sha256": "2b83eb3290773757ae8038871cbe419bb2a69df56244fbee586326bb81395b61",
+      "bytes": 8376
+    },
+    "upgrade-preflight.xml": {
+      "sha256": "989fc710621417051c2d2c198d220cb3d1692877877bc82ab2ab6188899f6c96",
+      "bytes": 223
+    },
+    "upgrade-observations-seed.json": {
+      "sha256": "f1e57aa23a5f09452603c1792110dfc6118d171c6b77421bf0100188ee0e6eec",
+      "bytes": 2163
+    },
+    "preserved-candidate-inputs.json": {
+      "sha256": "3e38049cbda5bb6cc53829b7f3b4c40933f5b1f48b0f3b3734e6cf92a0219494",
+      "bytes": 283
+    },
+    "process-restart-launch.txt": {
+      "sha256": "52a2406aa9cafabf0fe334f5bf8406242001557281f26c80f995857f03497760",
+      "bytes": 164
+    },
+    "upgrade-preflight.json": {
+      "sha256": "2afd211557d7df00612dc2470cded73cf35105d237dfa2c99b46a5fd48920aad",
+      "bytes": 114
+    },
+    "upgrade-preflight.txt": {
+      "sha256": "9af1e8834cb8943546c33ec926ec2238283cad22368e55947ed9893794811b49",
+      "bytes": 711
+    },
+    "upgrade-verify.txt": {
+      "sha256": "3b51deeec8b6e4dd78ade9fc99f43db69bb7d729c32f1f7af8af7f5fe80e7a92",
+      "bytes": 698
+    },
+    "device-run.json": {
+      "sha256": "29df3de66ccb960939ca08b09b7e456926eeb534f22d1d99309142c206e8e547",
+      "bytes": 656
+    },
+    "emulator-image-package.xml": {
+      "sha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+      "bytes": 19307
+    },
+    "process-restart-before.png": {
+      "sha256": "3d72cc593c47e8073604e6a416347d1506c64d923d969c28b20ca0d468704f1b",
+      "bytes": 237598
+    },
+    "upgrade-verify.xml": {
+      "sha256": "0a12c0bc66fcb2cd21b84413d5c7af422884c8f3fae5eb64e642ce6b2c552e38",
+      "bytes": 217
+    },
+    "network-fixture-pki.json": {
+      "sha256": "59e8b13080ffcbbcbf6a39998bf3a3bee671e16f751a1fba964bea7048fee962",
+      "bytes": 381
+    },
+    "upgrade-observations-preflight.json": {
+      "sha256": "140aef335eeb7f150dad00f62e6c427f8e955bece1aafd21c246c50a16dde7dd",
+      "bytes": 1596
+    },
+    "processes-before-stop.txt": {
+      "sha256": "22565019ace7bc7e11589f599348203270c5dd22dccfe0b656a98ffd8474e1a6",
+      "bytes": 428651
+    },
+    "network-fixture-packaging.json": {
+      "sha256": "8373c73e4d9d3e32f037003c3d20bf523f4ce9332b09e7a84d87430913d41b4d",
+      "bytes": 246
+    },
+    "resource-provenance/system-memory-after.txt": {
+      "sha256": "e53df6b8baefc283fd388402695c313a3100fbbb8a5647e095e777fb416edf94",
+      "bytes": 31412
+    },
+    "resource-provenance/thermal-after.txt": {
+      "sha256": "98daba3cb9ae651dd972246384204adf43bda326b87df8a9f7065dc75897d004",
+      "bytes": 1004
+    },
+    "resource-provenance/kernel-memory-before.txt": {
+      "sha256": "b9accac19c1f32efaf77b6218fef57be5e22334b221d3267c55e6e85eaa136e4",
+      "bytes": 1291
+    },
+    "resource-provenance/runner-after.json": {
+      "sha256": "051869644e81c4670bd843c732d54bb69b723daeed79b70e442dcfc2faecc723",
+      "bytes": 3248
+    },
+    "resource-provenance/system-memory-before.txt": {
+      "sha256": "4e813989a263ce6f5800f2295fb642d039e7f206ed11e5c5f29e0b84d1fb7528",
+      "bytes": 118
+    },
+    "resource-provenance/runner-before-error.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "resource-provenance/kernel-memory-after.txt": {
+      "sha256": "d9485a44d204a096fc618f1140da898789ce64459598aed30df44d1787e45608",
+      "bytes": 1292
+    },
+    "resource-provenance/thermal-before.txt": {
+      "sha256": "98daba3cb9ae651dd972246384204adf43bda326b87df8a9f7065dc75897d004",
+      "bytes": 1004
+    },
+    "resource-provenance/runner-before.json": {
+      "sha256": "1f9246f57f7d5393c009d29e8059e0d75dbe772ab6870764cb8bbc0d41e3a28f",
+      "bytes": 3250
+    },
+    "resource-provenance/runner-after-error.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  },
+  "scope": "Unmodified native originals; complete archive digest verified. Large logcat/process series and duplicate TARs remain in original GitHub artifact."
+}

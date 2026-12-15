@@ -1,0 +1,85 @@
+{
+  "run": 49418134247,
+  "head": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+  "testedMerge": "36ee0920b6d81bb4ca52d61db6fde5af58c5597f",
+  "tree": "27dc51f577d2c1bec47b9810baa6bf3ff89d3cbe",
+  "artifact": 16824596069,
+  "artifactSha256": "82d58c4f745a41125b6a95ca75c83d6cd88a840994947123aa2bb670e60f60d7",
+  "summary": {
+    "tests": 42,
+    "passed": 39,
+    "failed": 1,
+    "skipped": 2,
+    "runnerCompleted": true,
+    "incompleteTests": 0
+  },
+  "immutableBuildInputsMatchedGitHubArtifactMetadata": true,
+  "exactSourceInventory": true,
+  "rawReparsedAndMatched": true,
+  "parserExit": 1,
+  "failures": [
+    {
+      "class": "dev.wut.browser.ProfileLocalizationDeviceTest",
+      "method": "englishAndThaiExplainProfilesAndCancelDestructiveActions",
+      "trace": "java.lang.AssertionError: Exactly one visible scroll container owns the open panel expected:<1> but was:<0>\n\tat org.junit.Assert.fail(Assert.java:89)\n\tat org.junit.Assert.failNotEquals(Assert.java:835)\n\tat org.junit.Assert.assertEquals(Assert.java:120)\n\tat dev.wut.browser.ProfileLocalizationDeviceTest.panelViewport(ProfileLocalizationDeviceTest.kt:538)\n\tat dev.wut.browser.ProfileLocalizationDeviceTest.settledPanelViewport(ProfileLocalizationDeviceTest.kt:560)\n\tat dev.wut.browser.ProfileLocalizationDeviceTest.reveal(ProfileLocalizationDeviceTest.kt:512)\n\tat dev.wut.browser.ProfileLocalizationDeviceTest.revealProfileAction(ProfileLocalizationDeviceTest.kt:431)\n\tat dev.wut.browser.ProfileLocalizationDeviceTest.verifyLanguage(ProfileLocalizationDeviceTest.kt:236)\n\tat dev.wut.browser.ProfileLocalizationDeviceTest.englishAndThaiExplainProfilesAndCancelDestructiveActions(ProfileLocalizationDeviceTest.kt:118)\n"
+    }
+  ],
+  "skips": [
+    {
+      "class": "dev.wut.browser.ProfileOperationDeviceTest",
+      "method": "scopedClearCheckpointsCompletionAndCanRepeatAfterActivityRecreation",
+      "reason": "org.junit.AssumptionViolatedException: This provider lacks MULTI_PROFILE or DELETE_BROWSING_DATA; profile operations are not simulated\n\tat org.junit.Assume.assumeTrue(Assume.java:68)\n\tat dev.wut.browser.ProfileOperationDeviceTest.prepareOwnedProfile(ProfileOperationDeviceTest.kt:67)\n"
+    },
+    {
+      "class": "dev.wut.browser.ProfileOperationDeviceTest",
+      "method": "deletingLoadedProfileRetainsNamedIntentAndPreservesOtherNativeProfiles",
+      "reason": "org.junit.AssumptionViolatedException: This provider lacks MULTI_PROFILE or DELETE_BROWSING_DATA; profile operations are not simulated\n\tat org.junit.Assume.assumeTrue(Assume.java:68)\n\tat dev.wut.browser.ProfileOperationDeviceTest.prepareOwnedProfile(ProfileOperationDeviceTest.kt:67)\n"
+    }
+  ],
+  "newRetirementMethodPassed": true,
+  "originalFailurePreserved": true,
+  "originalHashes": {
+    "regression.json": "7e2cfd61002217f73f70cb9ca0a79085d1bde6d5da035bad1ee61584a3d23ddb",
+    "instrumentation-raw.txt": "7a43ed096e2a30913d258c7513b6d693c8164de7dd2ce96107ab1835aa3e03df",
+    "android-tests.xml": "7add6be33624dcf91ee63837020dd6bdea3e70268cf76324c69104bc67b2e71f",
+    "build-inputs.json": "0d2a5f441031b049aaeb6e0a5c004e42f91bb2e9234656d40baf08eff73937bd",
+    "android-tests.json": "e5b291b1fbf22a483bea72760522e311f920d7fbb37220e7a3017c082d8617b8",
+    "gaming-controls-evidence.json": "d3496523a4ce8577c616ef607272dfe557bd1f3193139aecd79ad94f80aa71cb",
+    "gaming-controls/popup_return-popup-return-banner.png": "87434572faf88c52003f82d8a72a67d2abd54a259a3f64b67af128858dbafc55",
+    "gaming-controls/popup_return-external-explanation.png": "28b19500e55d70fab80ec9a7b7642a40f4e8f269e36c0f3d3c965edd7524c372",
+    "gaming-controls/fullscreen_choice-unremembered-tabs.xml": "5f25127d8734432dfb2a484d8e5f9408247713280a786ec6beab871c70339102",
+    "gaming-controls/popup_return-popup-returned.xml": "3d0c0ea86c162029f346c0c6a153941cce92b47bea98a63280bd6dbefad46850",
+    "gaming-controls/resource_warning-warning-accepted.xml": "41aee3e9914aa89f4b80a6bd3ed8c8cd630132fd57f0cfc36ef2c0fb9e707f0e",
+    "gaming-controls/fullscreen_choice-unremembered-tabs.png": "9fc568e648671911fbf1d1b8a7b84481cafe55a1fed54d973b813e6ae20a5e5c",
+    "gaming-controls/fullscreen_choice-picker-remember.png": "90c084b0b7d3c4e7334b772f8657d532b7aea57b0201b68d11d8d555067044bb",
+    "gaming-controls/resource_warning-warning-cancel.png": "88eff5ab45d899488388cb0ac80a1aa984b9d2fdb9ab3105d956fd433cae52a1",
+    "gaming-controls/fullscreen_choice-remembered-after-recreate.png": "a5628cea05ac4152a5e9a3315a979e0fb9f6e51adc27d0313ca9dac23a669c5a",
+    "gaming-controls/popup_return-popup-before-gesture.png": "8ad6805f66656cc57e6ebffaa01dcf8253860672393113ae683d0d9f77d96138",
+    "gaming-controls/resource_warning-warning-accept.xml": "c80985f8e35b6394ac8981d386fdff1ba9e35d799c95a40b193cb0c6ccf69327",
+    "gaming-controls/resource_warning-warning-accepted.png": "420ab7d32ff33ea2e126d5726ea87f71e39196e4ea837f47a3b306caecde0779",
+    "gaming-controls/popup_return-popup-before-gesture.xml": "8b9aa3489aa441e0868fc4e45fa7c2e9dec433470e9b9026270a38b88098d6d4",
+    "gaming-controls/resource_warning-warning-cancel.xml": "730c68e04b95a5a6e10f860e9768c6922584e9e08c64b140613b50ab4eee7cda",
+    "gaming-controls/popup_return-external-explanation.xml": "1d222e63d2b6da2cf801496d15b632ea40f8b783194449311550b61673aecd6c",
+    "gaming-controls/popup_return-popup-returned.png": "8ad6805f66656cc57e6ebffaa01dcf8253860672393113ae683d0d9f77d96138",
+    "gaming-controls/fullscreen_choice-remembered-after-recreate.xml": "fdebc8c0fd8ea9eee4c829b97a461308f514d699ab29c906340e1315716066ad",
+    "gaming-controls/fullscreen_choice-picker-cancel.xml": "077b101133636c8ea3b8f73d8d2d74c6ed495c49714a5fefeb35d8b977a6cfff",
+    "gaming-controls/popup_return-popup-return-banner.xml": "f78ae03f490093fc91c85d747ea92a83758bec0782f411a54f722a1670f47954",
+    "gaming-controls/resource_warning-warning-accept.png": "1cfa48a72b0c4302f41cfc373f0f2ae70050ba854f0d83b62041a5b65d0fbcb5",
+    "gaming-controls/fullscreen_choice-picker-cancel.png": "99c47ccaa29abe23e3a8f18923cac08855b62b21b27c4a9c9a7af5d4e3c92966",
+    "gaming-controls/fullscreen_choice-picker-remember.xml": "b04c7b08fd32ba805b112fd641ceac7ccce816932e1a479f38d5a16fdc15ed85",
+    "profile-localization/th-failure.png": "6439f0fe0b23819bd44ecfe71778966b887ef9f8e4a8e5836c987b3c82710f0b",
+    "profile-localization/en-new-tab.png": "47868a9e30fceff9d1d42dc821a7857cccbcbea396c657f1dfc5fe94764662da",
+    "profile-localization/en-profiles.xml": "adbfa3ae191e634f5e2c701398ded59e42bb5dca2ad83f37bf6029ec979dfcab",
+    "profile-localization/en-profiles.png": "695dee56147c2f445de6c9e3c7637d549c438d6aa959878372061254b02b65f8",
+    "profile-localization/en-clear.xml": "adbfa3ae191e634f5e2c701398ded59e42bb5dca2ad83f37bf6029ec979dfcab",
+    "profile-localization/th-failure.xml": "daf3b87a7d9735ec0b382a639fb83215c91600b5dead2550a3dbd9fd6ca30259",
+    "profile-localization/en-delete.xml": "faa0b27002b34c39719bdbe6fec11f4984487ebc88bf314d2851a409c723b5a9",
+    "profile-localization/evidence.json": "bf95d0ee829fd4144f3741d235c6df3e3a590974b51ad3eb6d0fc44aab284521",
+    "profile-localization/en-clear.png": "695dee56147c2f445de6c9e3c7637d549c438d6aa959878372061254b02b65f8",
+    "profile-localization/th-new-tab.png": "5786fd38320e66d4e06e8c24b5606852ef4065f4c766c677831901f7b8f7b186",
+    "profile-localization/en-new-tab.xml": "33ce3e64c46c1f3b23eaed703fdc3ed6c6a76fea1751c80bcb1af178d2a4f324",
+    "profile-localization/th-new-tab.xml": "6ffb24f83d79017c97e4a2b5ce3f6a4ce9e8607068cfcd672181a2d70ccd440d",
+    "profile-localization/en-delete.png": "6a93441f7503688736093b731d683f73818af588b0f8449f05b13e021b1b3b78"
+  },
+  "scope": "Original native lane evidence; this review does not qualify a release or erase another lane failure."
+}

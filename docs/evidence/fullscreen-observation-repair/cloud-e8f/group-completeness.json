@@ -1,0 +1,88 @@
+{
+  "status": "partial_original_qualification",
+  "timeUTC": "2026-12-14T20:08:59.415830+00:00",
+  "run": 49374819338,
+  "attempt": 1,
+  "head": "e8f1865254747eedafc91aae21e75458a8c97391",
+  "source": "abfa0ea4c3b632026102905c2cb7ca8a68dcfc30",
+  "tree": "0bd2d5b1fe9e7e67634b1d74b088df4d8a5cc8c6",
+  "completed": [
+    {
+      "group": "desktop-windows",
+      "artifact": 16800449025,
+      "tests": 69,
+      "nativeApp": true,
+      "nativeNetworkAndVault": true,
+      "installers": 2,
+      "receipt": "desktop-windows/verification.json"
+    },
+    {
+      "group": "desktop-linux",
+      "artifact": 16801632088,
+      "tests": 69,
+      "nativeApp": true,
+      "nativeNetworkAndVault": true,
+      "installers": 2,
+      "receipt": "desktop-linux/verification.json"
+    },
+    {
+      "group": "cloud-host",
+      "artifact": 16799628927,
+      "tests": 28,
+      "receipt": "cloud-host/verification.json"
+    },
+    {
+      "group": "cloud-play",
+      "tests": 112,
+      "receipt": "cloud-play-151957397195.json"
+    },
+    {
+      "group": "cloud-smokes",
+      "streams": [
+        1,
+        2,
+        4,
+        6,
+        8
+      ],
+      "sourceFiles": 37,
+      "receipt": "initial-cloud-verification.json"
+    },
+    {
+      "group": "cloud-endurance-30",
+      "artifact": 16804731972,
+      "streams": 8,
+      "checkpoints": 61,
+      "durationMs": 1800255,
+      "receipt": "cloud-endurance-30/verification.json"
+    }
+  ],
+  "remainingInAssignedScope": [
+    {
+      "group": "cloud-endurance-60",
+      "job": 151957397033,
+      "actionStartedUTC": "2026-12-14T19:38:05Z",
+      "status": "running",
+      "requirement": "Original digest/source-bound raw report and unchanged canonical validator after completion"
+    }
+  ],
+  "failures": [],
+  "captureRepair": "The exact new Windows archive includes all nine new capture tests, unchanged native history/network coverage, and both installer launches.",
+  "webDistribution": {
+    "files": 74,
+    "inputFilesIdenticalToPriorBaseline": 213,
+    "shell": "73c64f71aba5e421fce75e13",
+    "receipt": "web-build-baseline.json"
+  },
+  "limits": [
+    "No release or aggregate qualification inferred while timed/Android/Web gates remain.",
+    "Original 8620 run 49366700829 remains a separate historical source binding."
+  ],
+  "externalQualificationBlocker": {
+    "group": "canonical Android",
+    "status": "failure reported and independently reviewed; candidate replacement pending",
+    "receipt": "../../android-evidence/ci-49374819338/canonical-fullscreen-independent-review.json",
+    "owner": "android_recovery with root and Web review"
+  },
+  "publicationHold": "The original e8f candidate is not fully qualified after its canonical Android failure. Preserve this source binding; its continuing 60-minute Cloud result remains evidence for e8f, not automatic qualification of the next candidate."
+}

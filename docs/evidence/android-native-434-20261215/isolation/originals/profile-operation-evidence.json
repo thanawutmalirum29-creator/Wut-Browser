@@ -1,0 +1,289 @@
+{
+  "capabilities": {
+    "MULTI_PROFILE": true,
+    "DELETE_BROWSING_DATA": true,
+    "SERVICE_WORKER_BASIC_USAGE": true,
+    "providerPackage": "com.google.android.webview",
+    "providerVersion": "145.0.7632.218",
+    "status": "supported",
+    "requiredByRun": true,
+    "timestampEpochMs": 1797291044969
+  },
+  "fixture": "https:\/\/appassets.androidplatform.net\/test\/profiles\/index.html",
+  "device": "sdk_gphone64_x86_64",
+  "sdk": 37,
+  "scoped_clear_and_recreation": {
+    "status": "passed",
+    "timestampEpochMs": 1797291042400,
+    "profileA": "wut_operation_a_0a1b1e95ca0144428d9c8a87c056c09a",
+    "profileB": "wut_9781ff691ce94116ab4f2b314f16948e",
+    "affectedTabs": [
+      "operation-tab-a-0a1b1e95ca0144428d9c8a87c056c09a",
+      "2cbd0434-9762-4ece-bfbe-a7a55bc767bc"
+    ],
+    "firstClear": {
+      "token": "56e97e9d-c638-434d-985b-b7ce5f229b51",
+      "initialStatus": "SAVING",
+      "callback": {
+        "durableTargetJournalAbsentAtCallback": true,
+        "snapshotCiphertextSha256AtCallback": "0f77878bd353998266cad1356b018765229c2ac949b7795665cf1ea4e9820e12",
+        "success": true,
+        "mainThread": true,
+        "targetOperationAbsent": true,
+        "targetViewsStillDeferred": true,
+        "unaffectedViewRetained": true
+      },
+      "callbackCount": 1,
+      "durableTargetJournalAbsent": true,
+      "durableAffectedHistoryAbsent": true,
+      "unaffectedProfileRead": {
+        "cache": "keep-b-c9e5a6b6-189c-4387-a019-65cc71ccc28a",
+        "cookie": "keep-b-c9e5a6b6-189c-4387-a019-65cc71ccc28a",
+        "documentId": "98e1ae15-bfa3-467c-a829-dbaa24cba8f0",
+        "indexed": "keep-b-c9e5a6b6-189c-4387-a019-65cc71ccc28a",
+        "local": "keep-b-c9e5a6b6-189c-4387-a019-65cc71ccc28a",
+        "serviceWorker": "keep-b-c9e5a6b6-189c-4387-a019-65cc71ccc28a",
+        "session": "session-b-one",
+        "worker": {
+          "cacheMarker": "keep-b-c9e5a6b6-189c-4387-a019-65cc71ccc28a",
+          "challenge": "be1811be-a469-4afe-992c-3531dc1e5161",
+          "controlling": true,
+          "fetchHandled": true,
+          "indexedMarker": "keep-b-c9e5a6b6-189c-4387-a019-65cc71ccc28a",
+          "registered": true,
+          "replyChallenge": "be1811be-a469-4afe-992c-3531dc1e5161",
+          "scope": "https:\/\/appassets.androidplatform.net\/test\/profiles\/",
+          "scriptUrl": "https:\/\/appassets.androidplatform.net\/test\/profiles\/sw.js"
+        }
+      },
+      "allAffectedViewsReloadedBlank": true,
+      "clearedProfileReads": [
+        {
+          "tabId": "operation-tab-a-0a1b1e95ca0144428d9c8a87c056c09a",
+          "read": {
+            "cache": null,
+            "cookie": null,
+            "documentId": "1ea00ae4-338b-468c-8a22-373e6b504304",
+            "indexed": null,
+            "local": null,
+            "serviceWorker": null,
+            "session": null,
+            "worker": {
+              "cacheMarker": null,
+              "challenge": null,
+              "controlling": false,
+              "fetchHandled": false,
+              "indexedMarker": null,
+              "registered": false,
+              "replyChallenge": null,
+              "scope": null,
+              "scriptUrl": null
+            }
+          },
+          "inventory": {
+            "authAvailable": false,
+            "cacheNames": [],
+            "databaseNames": [],
+            "documentId": "1ea00ae4-338b-468c-8a22-373e6b504304",
+            "origin": "https:\/\/appassets.androidplatform.net",
+            "secureContext": true,
+            "session": null,
+            "url": "https:\/\/appassets.androidplatform.net\/test\/profiles\/index.html",
+            "visibilityState": "visible",
+            "workerControlling": false,
+            "workerRegistered": false,
+            "workerScope": null
+          }
+        },
+        {
+          "tabId": "2cbd0434-9762-4ece-bfbe-a7a55bc767bc",
+          "read": {
+            "cache": null,
+            "cookie": null,
+            "documentId": "f43f8739-cf74-4fed-b099-d073561c0259",
+            "indexed": null,
+            "local": null,
+            "serviceWorker": null,
+            "session": null,
+            "worker": {
+              "cacheMarker": null,
+              "challenge": null,
+              "controlling": false,
+              "fetchHandled": false,
+              "indexedMarker": null,
+              "registered": false,
+              "replyChallenge": null,
+              "scope": null,
+              "scriptUrl": null
+            }
+          },
+          "inventory": {
+            "authAvailable": false,
+            "cacheNames": [],
+            "databaseNames": [],
+            "documentId": "f43f8739-cf74-4fed-b099-d073561c0259",
+            "origin": "https:\/\/appassets.androidplatform.net",
+            "secureContext": true,
+            "session": null,
+            "url": "https:\/\/appassets.androidplatform.net\/test\/profiles\/index.html",
+            "visibilityState": "visible",
+            "workerControlling": false,
+            "workerRegistered": false,
+            "workerScope": null
+          }
+        }
+      ]
+    },
+    "repeatedClear": {
+      "token": "7981444b-ad1a-4cc4-8dfc-a4ca3e976238",
+      "initialStatus": "SAVING",
+      "callback": {
+        "durableTargetJournalAbsentAtCallback": true,
+        "snapshotCiphertextSha256AtCallback": "4940d98624f10aa38467d13c27aa12a81c544754dbc18b1c71ff92b2f3f99f76",
+        "success": true,
+        "mainThread": true,
+        "targetOperationAbsent": true,
+        "targetViewsStillDeferred": true,
+        "unaffectedViewRetained": true
+      },
+      "callbackCount": 1,
+      "durableTargetJournalAbsent": true,
+      "durableAffectedHistoryAbsent": true,
+      "unaffectedProfileRead": {
+        "cache": "keep-b-c9e5a6b6-189c-4387-a019-65cc71ccc28a",
+        "cookie": "keep-b-c9e5a6b6-189c-4387-a019-65cc71ccc28a",
+        "documentId": "64d8c64b-bc60-4f73-89ac-042251a7c088",
+        "indexed": "keep-b-c9e5a6b6-189c-4387-a019-65cc71ccc28a",
+        "local": "keep-b-c9e5a6b6-189c-4387-a019-65cc71ccc28a",
+        "serviceWorker": "keep-b-c9e5a6b6-189c-4387-a019-65cc71ccc28a",
+        "session": "session-b-after-recreation",
+        "worker": {
+          "cacheMarker": "keep-b-c9e5a6b6-189c-4387-a019-65cc71ccc28a",
+          "challenge": "55a1252c-c877-4901-b465-507916a73173",
+          "controlling": true,
+          "fetchHandled": true,
+          "indexedMarker": "keep-b-c9e5a6b6-189c-4387-a019-65cc71ccc28a",
+          "registered": true,
+          "replyChallenge": "55a1252c-c877-4901-b465-507916a73173",
+          "scope": "https:\/\/appassets.androidplatform.net\/test\/profiles\/",
+          "scriptUrl": "https:\/\/appassets.androidplatform.net\/test\/profiles\/sw.js"
+        }
+      },
+      "allAffectedViewsReloadedBlank": true,
+      "clearedProfileReads": [
+        {
+          "tabId": "operation-tab-a-0a1b1e95ca0144428d9c8a87c056c09a",
+          "read": {
+            "cache": null,
+            "cookie": null,
+            "documentId": "685c8cc5-316d-4712-b786-5cb1ada01ce3",
+            "indexed": null,
+            "local": null,
+            "serviceWorker": null,
+            "session": null,
+            "worker": {
+              "cacheMarker": null,
+              "challenge": null,
+              "controlling": false,
+              "fetchHandled": false,
+              "indexedMarker": null,
+              "registered": false,
+              "replyChallenge": null,
+              "scope": null,
+              "scriptUrl": null
+            }
+          },
+          "inventory": {
+            "authAvailable": false,
+            "cacheNames": [],
+            "databaseNames": [],
+            "documentId": "685c8cc5-316d-4712-b786-5cb1ada01ce3",
+            "origin": "https:\/\/appassets.androidplatform.net",
+            "secureContext": true,
+            "session": null,
+            "url": "https:\/\/appassets.androidplatform.net\/test\/profiles\/index.html",
+            "visibilityState": "visible",
+            "workerControlling": false,
+            "workerRegistered": false,
+            "workerScope": null
+          }
+        },
+        {
+          "tabId": "2cbd0434-9762-4ece-bfbe-a7a55bc767bc",
+          "read": {
+            "cache": null,
+            "cookie": null,
+            "documentId": "436c34d7-6140-4577-9e04-a30f855c74ae",
+            "indexed": null,
+            "local": null,
+            "serviceWorker": null,
+            "session": null,
+            "worker": {
+              "cacheMarker": null,
+              "challenge": null,
+              "controlling": false,
+              "fetchHandled": false,
+              "indexedMarker": null,
+              "registered": false,
+              "replyChallenge": null,
+              "scope": null,
+              "scriptUrl": null
+            }
+          },
+          "inventory": {
+            "authAvailable": false,
+            "cacheNames": [],
+            "databaseNames": [],
+            "documentId": "436c34d7-6140-4577-9e04-a30f855c74ae",
+            "origin": "https:\/\/appassets.androidplatform.net",
+            "secureContext": true,
+            "session": null,
+            "url": "https:\/\/appassets.androidplatform.net\/test\/profiles\/index.html",
+            "visibilityState": "visible",
+            "workerControlling": false,
+            "workerRegistered": false,
+            "workerScope": null
+          }
+        }
+      ]
+    },
+    "scope": "Two actual native clears around Activity recreation; exact callback-window scheduling is not injected. B retains storage across recreation and its document within each clear."
+  },
+  "loaded_profile_delete": {
+    "status": "passed",
+    "timestampEpochMs": 1797291052342,
+    "profileA": "wut_operation_a_e790d45ad5354521ac7e19a49c3245c5",
+    "profileNameA": "Owned profile A e790d45a",
+    "profileB": "wut_cbc5df05e5f143cb8126a30631c348c4",
+    "unregisteredNativeProfile": "wut_unregistered_b1a1b17538c54db79c6121b186b49b49",
+    "loadedNativeName": "wut_operation_a_e790d45ad5354521ac7e19a49c3245c5",
+    "token": "d549b124-948e-488c-8596-d355ed21fc34",
+    "statusAfterRequest": "PENDING_RESTART",
+    "nativeComplete": false,
+    "affectedTabIds": [
+      "operation-tab-a-e790d45ad5354521ac7e19a49c3245c5"
+    ],
+    "unaffectedProfileRead": {
+      "cache": "keep-b-delete-c8bc11c6-18cd-4f84-b0bf-0276521d3800",
+      "cookie": "keep-b-delete-c8bc11c6-18cd-4f84-b0bf-0276521d3800",
+      "documentId": "86ca2d1a-3a59-4895-8673-a0f56f609eb6",
+      "indexed": "keep-b-delete-c8bc11c6-18cd-4f84-b0bf-0276521d3800",
+      "local": "keep-b-delete-c8bc11c6-18cd-4f84-b0bf-0276521d3800",
+      "serviceWorker": "keep-b-delete-c8bc11c6-18cd-4f84-b0bf-0276521d3800",
+      "session": "delete-session-b",
+      "worker": {
+        "cacheMarker": "keep-b-delete-c8bc11c6-18cd-4f84-b0bf-0276521d3800",
+        "challenge": "68b9b04e-5ea8-4364-bd51-3a638b9eeca0",
+        "controlling": true,
+        "fetchHandled": true,
+        "indexedMarker": "keep-b-delete-c8bc11c6-18cd-4f84-b0bf-0276521d3800",
+        "registered": true,
+        "replyChallenge": "68b9b04e-5ea8-4364-bd51-3a638b9eeca0",
+        "scope": "https:\/\/appassets.androidplatform.net\/test\/profiles\/",
+        "scriptUrl": "https:\/\/appassets.androidplatform.net\/test\/profiles\/sw.js"
+      }
+    },
+    "unregisteredNativeCookiePreserved": true,
+    "scope": "Same-process named pending deletion and unaffected-profile preservation. Fresh-process deletion and unregistered-native-profile preservation are verified by the separate profile-upgrade phases."
+  }
+}

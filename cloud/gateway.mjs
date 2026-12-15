@@ -135,7 +135,7 @@ export function gateway(settings, now = Date.now) {
       m.sessions.delete(sid)
       call(m, sid, 'close').catch(() => {})
     }, { once: true })
-    await rpc('open', { app: game.app, snapshot })
+    const opened = await rpc('open', { app: game.app, snapshot })
     onFrame(async known => {
       const frame = await rpc('frame', { known })
       if (!frame) return null
@@ -146,10 +146,21 @@ export function gateway(settings, now = Date.now) {
     onControl(async command => {
       const result = await rpc('input', { command })
       const response = { ok: result?.ok === true }
-      if (command.op === 'copy' && typeof result?.text === 'string') response.text = result.text.slice(0, 32768)
+      // Providers use the same clipboard boundary as direct tab Hosts. A
+      // failed copy or a masked field must never become a client clipboard.
+      if (command.op === 'copy' && response.ok && typeof result?.text === 'string' &&
+          result.caret?.masked !== true && !['password', 'pin'].includes(result.focus)) {
+        response.text = result.text.slice(0, 32768)
+      }
       if (['', 'text','password','pin','number'].includes(result?.focus)) response.focus = result.focus
+      if (response.ok && result.caret) {
+        const { length, start, end, masked } = result.caret
+        if (masked === true || ['password', 'pin'].includes(response.focus)) response.caret = { masked: true }
+        else if ([length, start, end].every(Number.isSafeInteger) && start >= 0 &&
+            start <= end && end <= length && length <= 4096) response.caret = { length, start, end }
+      }
       return response
-    })
+    }, opened?.inputLeaseMs === 15000 ? { inputLeaseMs: 15000 } : undefined)
     connected()
   }
   function accepts(token) {

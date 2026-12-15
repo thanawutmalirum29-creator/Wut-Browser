@@ -1,0 +1,451 @@
+{
+  "status": "failed",
+  "languages": [
+    {
+      "language": "en",
+      "status": "passed",
+      "multiProfileSupported": true,
+      "clearDataSupported": false,
+      "persistedLanguage": "en",
+      "restoredLanguage": "en",
+      "scrollGestures": [
+        {
+          "target": "Complete profile clearing is unavailable on this WebView; the Clear data button is disabled.",
+          "direction": "DOWN",
+          "before": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "Each new tab has an independent profile. Existing shared tabs and sign-in popups keep their original session.",
+            "lastVisibleText": "Owned route A"
+          },
+          "status": "observed",
+          "x": 540,
+          "fromY": 1476,
+          "toY": 714,
+          "swipeSteps": 24,
+          "stepDelayMs": 21,
+          "endHoldMs": 120,
+          "swipeDelivered": true,
+          "injectionElapsedMs": 2431,
+          "after": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "Delete profile",
+            "lastVisibleText": "https:\/\/127.0.0.1:36781\/fixture"
+          },
+          "contentMoved": true
+        },
+        {
+          "target": "Complete profile clearing is unavailable on this WebView; the Clear data button is disabled.",
+          "direction": "DOWN",
+          "before": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "Delete profile",
+            "lastVisibleText": "https:\/\/127.0.0.1:36781\/fixture"
+          },
+          "status": "observed",
+          "x": 540,
+          "fromY": 1476,
+          "toY": 714,
+          "swipeSteps": 24,
+          "stepDelayMs": 21,
+          "endHoldMs": 120,
+          "swipeDelivered": true,
+          "injectionElapsedMs": 2794,
+          "after": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "Owned route A",
+            "lastVisibleText": "WebView kept this profile loaded or rejected deletion. Cleanup remains queued for a process restart."
+          },
+          "contentMoved": true
+        },
+        {
+          "target": "Complete profile clearing is unavailable on this WebView; the Clear data button is disabled.",
+          "direction": "DOWN",
+          "before": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "Owned route A",
+            "lastVisibleText": "WebView kept this profile loaded or rejected deletion. Cleanup remains queued for a process restart."
+          },
+          "status": "observed",
+          "x": 540,
+          "fromY": 1476,
+          "toY": 714,
+          "swipeSteps": 24,
+          "stepDelayMs": 21,
+          "endHoldMs": 120,
+          "swipeDelivered": true,
+          "injectionElapsedMs": 2379,
+          "after": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "Owned route B",
+            "lastVisibleText": "New profile name"
+          },
+          "contentMoved": true
+        }
+      ],
+      "renderedNewTabLabels": [
+        "New independent profile",
+        "Each tab starts with separate website data and its own session.",
+        "Local · This device",
+        "Auto Cloud"
+      ],
+      "renderedProfileLabels": [
+        "Each new tab has an independent profile. Existing shared tabs and sign-in popups keep their original session.",
+        "Closing a tab keeps its local profile and website address. Reopening a cloud profile starts a new remote session.",
+        "Open profile",
+        "Go to tab",
+        "Complete profile clearing is unavailable on this WebView; the Clear data button is disabled."
+      ],
+      "captures": {
+        "newTab": {
+          "hierarchy": "files\/profile-localization-en-new-tab.xml",
+          "screenshot": "files\/profile-localization-en-new-tab.png"
+        },
+        "profiles": {
+          "hierarchy": "files\/profile-localization-en-profiles.xml",
+          "screenshot": "files\/profile-localization-en-profiles.png"
+        },
+        "clear": {
+          "hierarchy": "files\/profile-localization-en-clear.xml",
+          "screenshot": "files\/profile-localization-en-clear.png"
+        },
+        "delete": {
+          "hierarchy": "files\/profile-localization-en-delete.xml",
+          "screenshot": "files\/profile-localization-en-delete.png"
+        }
+      },
+      "newTabCancelledWithoutChanges": true,
+      "newTabCapabilityExplanation": "independent_supported",
+      "retainedProfileReopen": {
+        "status": "passed",
+        "profileId": "profile-ui-8bedd160-ca16-4ea2-a349-1e68caff6d05",
+        "actualNativeProfileId": "profile-ui-8bedd160-ca16-4ea2-a349-1e68caff6d05",
+        "closedTabId": "524809bc-771b-4284-aa5b-3e9664b8632c",
+        "reopenedTabId": "06e60ca4-fd44-4ecb-b79b-03f122ef7938",
+        "retainedMarkerUnchanged": true
+      },
+      "clearCancellation": {
+        "status": "unsupported",
+        "buttonEnabled": false,
+        "controlClass": "android.view.View",
+        "controlClickable": true,
+        "controlBounds": "[319,923][550,1049]",
+        "labelEnabled": true,
+        "storedMarkerUnchanged": true,
+        "disabledTapHadNoEffect": true,
+        "profileIdsUnchanged": true,
+        "tabProfileIdsUnchanged": true,
+        "sameWebViewAndDocument": true,
+        "noTargetOperation": true,
+        "reason": "DELETE_BROWSING_DATA unavailable",
+        "renderedCapabilityExplanation": "Complete profile clearing is unavailable on this WebView; the Clear data button is disabled."
+      },
+      "deleteCancellation": {
+        "status": "cancelled",
+        "renderedMessage": "Permanently delete Owned profile 8bedd160, its website data and all of its tabs? If WebView keeps the profile loaded, final removal waits for the next app process start.",
+        "profileIdsUnchanged": true,
+        "tabProfileIdsUnchanged": true,
+        "sameWebViewAndDocument": true,
+        "noTargetOperation": true,
+        "storedMarkerUnchanged": true
+      },
+      "profileId": "profile-ui-8bedd160-ca16-4ea2-a349-1e68caff6d05",
+      "ownedFixtureOnly": true,
+      "noDestructiveOperationRequested": true
+    },
+    {
+      "language": "th",
+      "status": "running",
+      "multiProfileSupported": true,
+      "clearDataSupported": false,
+      "persistedLanguage": "th",
+      "restoredLanguage": "th",
+      "scrollGestures": [
+        {
+          "target": "Owned profile 8bedd160 \/ ไปยังแท็บ",
+          "direction": "DOWN",
+          "before": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "ทุกแท็บใหม่มีโปรไฟล์อิสระ แท็บเก่าที่เคยใช้โปรไฟล์ร่วมกันและป๊อปอัปล็อกอินยังใช้เซสชันเดิม",
+            "lastVisibleText": "Owned route A"
+          },
+          "status": "observed",
+          "x": 540,
+          "fromY": 1476,
+          "toY": 714,
+          "swipeSteps": 24,
+          "stepDelayMs": 21,
+          "endHoldMs": 120,
+          "swipeDelivered": true,
+          "injectionElapsedMs": 2760,
+          "after": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "ลบโปรไฟล์",
+            "lastVisibleText": "https:\/\/127.0.0.1:36781\/fixture"
+          },
+          "contentMoved": true
+        },
+        {
+          "target": "Owned profile 8bedd160 \/ ไปยังแท็บ",
+          "direction": "DOWN",
+          "before": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "ลบโปรไฟล์",
+            "lastVisibleText": "https:\/\/127.0.0.1:36781\/fixture"
+          },
+          "status": "observed",
+          "x": 540,
+          "fromY": 1476,
+          "toY": 714,
+          "swipeSteps": 24,
+          "stepDelayMs": 21,
+          "endHoldMs": 120,
+          "swipeDelivered": true,
+          "injectionElapsedMs": 2373,
+          "after": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "Owned route A",
+            "lastVisibleText": "WebView ยังถือโปรไฟล์อยู่หรือปฏิเสธการลบ จึงรอลบเมื่อเริ่มโปรเซสใหม่"
+          },
+          "contentMoved": true
+        },
+        {
+          "target": "Owned profile 8bedd160 \/ ไปยังแท็บ",
+          "direction": "DOWN",
+          "before": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "Owned route A",
+            "lastVisibleText": "WebView ยังถือโปรไฟล์อยู่หรือปฏิเสธการลบ จึงรอลบเมื่อเริ่มโปรเซสใหม่"
+          },
+          "status": "observed",
+          "x": 540,
+          "fromY": 1476,
+          "toY": 714,
+          "swipeSteps": 24,
+          "stepDelayMs": 21,
+          "endHoldMs": 120,
+          "swipeDelivered": true,
+          "injectionElapsedMs": 2264,
+          "after": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "https:\/\/127.0.0.1:36781\/fixture",
+            "lastVisibleText": "ชื่อโปรไฟล์ใหม่"
+          },
+          "contentMoved": true
+        },
+        {
+          "target": "Owned profile 8bedd160 \/ ไปยังแท็บ",
+          "direction": "DOWN",
+          "before": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "https:\/\/127.0.0.1:36781\/fixture",
+            "lastVisibleText": "ชื่อโปรไฟล์ใหม่"
+          },
+          "status": "observed",
+          "x": 540,
+          "fromY": 1476,
+          "toY": 714,
+          "swipeSteps": 24,
+          "stepDelayMs": 21,
+          "endHoldMs": 120,
+          "swipeDelivered": true,
+          "injectionElapsedMs": 2525,
+          "after": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "wut_7cb7f25544ae4a4b913c5748b60342ae",
+            "lastVisibleText": "สร้างโปรไฟล์"
+          },
+          "contentMoved": true
+        },
+        {
+          "target": "Owned profile 8bedd160 \/ ไปยังแท็บ",
+          "direction": "DOWN",
+          "before": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "wut_7cb7f25544ae4a4b913c5748b60342ae",
+            "lastVisibleText": "สร้างโปรไฟล์"
+          },
+          "status": "observed",
+          "x": 540,
+          "fromY": 1476,
+          "toY": 714,
+          "swipeSteps": 24,
+          "stepDelayMs": 21,
+          "endHoldMs": 120,
+          "swipeDelivered": true,
+          "injectionElapsedMs": 2175,
+          "after": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "wut_7cb7f25544ae4a4b913c5748b60342ae",
+            "lastVisibleText": "สร้างโปรไฟล์"
+          },
+          "contentMoved": false
+        },
+        {
+          "target": "Owned profile 8bedd160 \/ ไปยังแท็บ",
+          "direction": "DOWN",
+          "before": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "wut_7cb7f25544ae4a4b913c5748b60342ae",
+            "lastVisibleText": "สร้างโปรไฟล์"
+          },
+          "status": "observed",
+          "x": 540,
+          "fromY": 1476,
+          "toY": 714,
+          "swipeSteps": 24,
+          "stepDelayMs": 21,
+          "endHoldMs": 120,
+          "swipeDelivered": true,
+          "injectionElapsedMs": 2166,
+          "after": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "wut_7cb7f25544ae4a4b913c5748b60342ae",
+            "lastVisibleText": "สร้างโปรไฟล์"
+          },
+          "contentMoved": false
+        },
+        {
+          "target": "Owned profile 8bedd160 \/ ไปยังแท็บ",
+          "direction": "UP",
+          "before": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "wut_7cb7f25544ae4a4b913c5748b60342ae",
+            "lastVisibleText": "สร้างโปรไฟล์"
+          },
+          "status": "observed",
+          "x": 540,
+          "fromY": 714,
+          "toY": 1476,
+          "swipeSteps": 24,
+          "stepDelayMs": 21,
+          "endHoldMs": 120,
+          "swipeDelivered": true,
+          "injectionElapsedMs": 2533,
+          "after": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "ลบโปรไฟล์",
+            "lastVisibleText": "WebView ยังถือโปรไฟล์อยู่หรือปฏิเสธการลบ จึงรอลบเมื่อเริ่มโปรเซสใหม่"
+          },
+          "contentMoved": true
+        },
+        {
+          "target": "Owned profile 8bedd160 \/ ไปยังแท็บ",
+          "direction": "UP",
+          "before": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "ลบโปรไฟล์",
+            "lastVisibleText": "WebView ยังถือโปรไฟล์อยู่หรือปฏิเสธการลบ จึงรอลบเมื่อเริ่มโปรเซสใหม่"
+          },
+          "status": "observed",
+          "x": 540,
+          "fromY": 714,
+          "toY": 1476,
+          "swipeSteps": 24,
+          "stepDelayMs": 21,
+          "endHoldMs": 120,
+          "swipeDelivered": true,
+          "injectionElapsedMs": 2365,
+          "after": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "เปิดอยู่ 1 แท็บ",
+            "lastVisibleText": "wut_7cb7f25544ae4a4b913c5748b60342ae"
+          },
+          "contentMoved": true
+        },
+        {
+          "target": "Owned profile 8bedd160 \/ ไปยังแท็บ",
+          "direction": "UP",
+          "before": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "เปิดอยู่ 1 แท็บ",
+            "lastVisibleText": "wut_7cb7f25544ae4a4b913c5748b60342ae"
+          },
+          "status": "observed",
+          "x": 540,
+          "fromY": 714,
+          "toY": 1476,
+          "swipeSteps": 24,
+          "stepDelayMs": 21,
+          "endHoldMs": 120,
+          "swipeDelivered": true,
+          "injectionElapsedMs": 2307,
+          "after": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "เปิดอยู่ 1 แท็บ",
+            "lastVisibleText": "wut_7cb7f25544ae4a4b913c5748b60342ae"
+          },
+          "contentMoved": false
+        },
+        {
+          "target": "Owned profile 8bedd160 \/ ไปยังแท็บ",
+          "direction": "UP",
+          "before": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "Owned profile 8bedd160",
+            "lastVisibleText": "ลบโปรไฟล์"
+          },
+          "status": "started",
+          "x": 540,
+          "fromY": 714,
+          "toY": 1476,
+          "swipeSteps": 24,
+          "stepDelayMs": 21,
+          "endHoldMs": 120,
+          "swipeDelivered": true,
+          "injectionElapsedMs": 2758
+        }
+      ],
+      "renderedNewTabLabels": [
+        "โปรไฟล์อิสระใหม่",
+        "ทุกแท็บมีข้อมูลเว็บไซต์และเซสชันของตัวเอง",
+        "Local · เครื่องนี้",
+        "Auto Cloud"
+      ],
+      "renderedProfileLabels": [
+        "ทุกแท็บใหม่มีโปรไฟล์อิสระ แท็บเก่าที่เคยใช้โปรไฟล์ร่วมกันและป๊อปอัปล็อกอินยังใช้เซสชันเดิม",
+        "ปิดแท็บแล้วโปรไฟล์ในเครื่องและที่อยู่เว็บไซต์ยังคงอยู่ การเปิดโปรไฟล์คลาวด์คืนจะเริ่มเซสชันคลาวด์ใหม่",
+        "เปิดโปรไฟล์"
+      ],
+      "captures": {
+        "newTab": {
+          "hierarchy": "files\/profile-localization-th-new-tab.xml",
+          "screenshot": "files\/profile-localization-th-new-tab.png"
+        }
+      },
+      "newTabCancelledWithoutChanges": true,
+      "newTabCapabilityExplanation": "independent_supported"
+    }
+  ],
+  "fixtureUrl": "https:\/\/appassets.androidplatform.net\/test\/profiles\/index.html",
+  "sdk": 35,
+  "device": "sdk_gphone64_x86_64",
+  "requiredByRun": false,
+  "externalNavigation": false,
+  "destructiveActionsConfirmed": false,
+  "visualReviewRequired": true,
+  "ownedProfileId": "profile-ui-8bedd160-ca16-4ea2-a349-1e68caff6d05",
+  "observerRetries": [],
+  "observerRetryPolicy": {
+    "maxAttempts": 5,
+    "retryWindowMs": 5000,
+    "retryWindowStartsAt": "first_stale_observation",
+    "retryWindowAppliesTo": "starting_new_attempts",
+    "retriedActions": false
+  },
+  "scope": "Actual English\/Thai controls, retained-profile reopening and confirmation cancellation; no native clear\/delete is requested",
+  "uiAutomatorIdleTimeoutMs": 1000,
+  "multiProfileSupported": true,
+  "clearDataSupported": false,
+  "webViewVersion": "com.google.android.webview 124.0.6367.219",
+  "failedLanguage": "th",
+  "failure": "AssertionError: Exactly one visible scroll container owns the open panel expected:<1> but was:<0>",
+  "failureCapture": {
+    "hierarchy": "files\/profile-localization-th-failure.xml",
+    "screenshot": "files\/profile-localization-th-failure.png"
+  },
+  "originalSessionRestored": true,
+  "finalDurableJournalPreserved": true,
+  "restoredOriginalTabCount": 3,
+  "restoredOriginalProfileCount": 3,
+  "timestampEpochMs": 1797291075533
+}

@@ -1,0 +1,364 @@
+{
+  "status": "passed",
+  "languages": [
+    {
+      "language": "en",
+      "status": "passed",
+      "multiProfileSupported": true,
+      "clearDataSupported": true,
+      "persistedLanguage": "en",
+      "restoredLanguage": "en",
+      "scrollGestures": [
+        {
+          "target": "Owned profile c1df1214 \/ Go to tab",
+          "direction": "DOWN",
+          "before": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "Each new tab has an independent profile. Existing shared tabs and sign-in popups keep their original session.",
+            "lastVisibleText": "Removal is queued until the next app process start. This profile cannot be reopened while removal is pending."
+          },
+          "status": "observed",
+          "x": 540,
+          "fromY": 1476,
+          "toY": 714,
+          "swipeSteps": 24,
+          "stepDelayMs": 21,
+          "endHoldMs": 120,
+          "swipeDelivered": true,
+          "injectionElapsedMs": 3817,
+          "after": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "Delete profile",
+            "lastVisibleText": "WebView kept this profile loaded or rejected deletion. Cleanup remains queued for a process restart."
+          },
+          "contentMoved": true
+        },
+        {
+          "target": "Owned profile c1df1214 \/ Go to tab",
+          "direction": "DOWN",
+          "before": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "Delete profile",
+            "lastVisibleText": "WebView kept this profile loaded or rejected deletion. Cleanup remains queued for a process restart."
+          },
+          "status": "observed",
+          "x": 540,
+          "fromY": 1476,
+          "toY": 714,
+          "swipeSteps": 24,
+          "stepDelayMs": 21,
+          "endHoldMs": 120,
+          "swipeDelivered": true,
+          "injectionElapsedMs": 2705,
+          "after": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "Removal is queued until the next app process start. This profile cannot be reopened while removal is pending.",
+            "lastVisibleText": "WebView kept this profile loaded or rejected deletion. Cleanup remains queued for a process restart."
+          },
+          "contentMoved": true
+        },
+        {
+          "target": "Owned profile c1df1214 \/ Go to tab",
+          "direction": "DOWN",
+          "before": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "Removal is queued until the next app process start. This profile cannot be reopened while removal is pending.",
+            "lastVisibleText": "WebView kept this profile loaded or rejected deletion. Cleanup remains queued for a process restart."
+          },
+          "status": "observed",
+          "x": 540,
+          "fromY": 1476,
+          "toY": 714,
+          "swipeSteps": 24,
+          "stepDelayMs": 21,
+          "endHoldMs": 120,
+          "swipeDelivered": true,
+          "injectionElapsedMs": 2685,
+          "after": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "WebView kept this profile loaded or rejected deletion. Cleanup remains queued for a process restart.",
+            "lastVisibleText": "Create profile"
+          },
+          "contentMoved": true
+        },
+        {
+          "target": "Owned profile c1df1214 \/ Go to tab",
+          "direction": "DOWN",
+          "before": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "WebView kept this profile loaded or rejected deletion. Cleanup remains queued for a process restart.",
+            "lastVisibleText": "Create profile"
+          },
+          "status": "observed",
+          "x": 540,
+          "fromY": 1476,
+          "toY": 714,
+          "swipeSteps": 24,
+          "stepDelayMs": 21,
+          "endHoldMs": 120,
+          "swipeDelivered": true,
+          "injectionElapsedMs": 2704,
+          "after": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "WebView kept this profile loaded or rejected deletion. Cleanup remains queued for a process restart.",
+            "lastVisibleText": "Create profile"
+          },
+          "contentMoved": false
+        },
+        {
+          "target": "Owned profile c1df1214 \/ Go to tab",
+          "direction": "DOWN",
+          "before": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "WebView kept this profile loaded or rejected deletion. Cleanup remains queued for a process restart.",
+            "lastVisibleText": "Create profile"
+          },
+          "status": "observed",
+          "x": 540,
+          "fromY": 1476,
+          "toY": 714,
+          "swipeSteps": 24,
+          "stepDelayMs": 21,
+          "endHoldMs": 120,
+          "swipeDelivered": true,
+          "injectionElapsedMs": 2712,
+          "after": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "WebView kept this profile loaded or rejected deletion. Cleanup remains queued for a process restart.",
+            "lastVisibleText": "Create profile"
+          },
+          "contentMoved": false
+        },
+        {
+          "target": "Owned profile c1df1214 \/ Go to tab",
+          "direction": "UP",
+          "before": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "WebView kept this profile loaded or rejected deletion. Cleanup remains queued for a process restart.",
+            "lastVisibleText": "Create profile"
+          },
+          "status": "observed",
+          "x": 540,
+          "fromY": 714,
+          "toY": 1476,
+          "swipeSteps": 24,
+          "stepDelayMs": 21,
+          "endHoldMs": 120,
+          "swipeDelivered": true,
+          "injectionElapsedMs": 2924,
+          "after": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "wut_1df84c0225b64741b9145e3485a70e2e",
+            "lastVisibleText": "Removal is queued until the next app process start. This profile cannot be reopened while removal is pending."
+          },
+          "contentMoved": true
+        },
+        {
+          "target": "Owned profile c1df1214 \/ Go to tab",
+          "direction": "UP",
+          "before": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "wut_1df84c0225b64741b9145e3485a70e2e",
+            "lastVisibleText": "Removal is queued until the next app process start. This profile cannot be reopened while removal is pending."
+          },
+          "status": "observed",
+          "x": 540,
+          "fromY": 714,
+          "toY": 1476,
+          "swipeSteps": 24,
+          "stepDelayMs": 21,
+          "endHoldMs": 120,
+          "swipeDelivered": true,
+          "injectionElapsedMs": 2900,
+          "after": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "Go to tab",
+            "lastVisibleText": "WebView kept this profile loaded or rejected deletion. Cleanup remains queued for a process restart."
+          },
+          "contentMoved": true
+        },
+        {
+          "target": "Owned profile c1df1214 \/ Go to tab",
+          "direction": "UP",
+          "before": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "Go to tab",
+            "lastVisibleText": "WebView kept this profile loaded or rejected deletion. Cleanup remains queued for a process restart."
+          },
+          "status": "observed",
+          "x": 540,
+          "fromY": 714,
+          "toY": 1476,
+          "swipeSteps": 24,
+          "stepDelayMs": 21,
+          "endHoldMs": 120,
+          "swipeDelivered": true,
+          "injectionElapsedMs": 2886,
+          "after": {
+            "bounds": "[53,333][1027,1857]",
+            "firstVisibleText": "Each new tab has an independent profile. Existing shared tabs and sign-in popups keep their original session.",
+            "lastVisibleText": "Removal is queued until the next app process start. This profile cannot be reopened while removal is pending."
+          },
+          "contentMoved": true
+        }
+      ],
+      "renderedNewTabLabels": [
+        "New independent profile",
+        "Each tab starts with separate website data and its own session.",
+        "Local · This device",
+        "Auto Cloud"
+      ],
+      "renderedProfileLabels": [
+        "Each new tab has an independent profile. Existing shared tabs and sign-in popups keep their original session.",
+        "Closing a tab keeps its local profile and website address. Reopening a cloud profile starts a new remote session.",
+        "Open profile",
+        "Go to tab"
+      ],
+      "captures": {
+        "newTab": {
+          "hierarchy": "files\/profile-localization-en-new-tab.xml",
+          "screenshot": "files\/profile-localization-en-new-tab.png"
+        },
+        "profiles": {
+          "hierarchy": "files\/profile-localization-en-profiles.xml",
+          "screenshot": "files\/profile-localization-en-profiles.png"
+        },
+        "clear": {
+          "hierarchy": "files\/profile-localization-en-clear.xml",
+          "screenshot": "files\/profile-localization-en-clear.png"
+        },
+        "delete": {
+          "hierarchy": "files\/profile-localization-en-delete.xml",
+          "screenshot": "files\/profile-localization-en-delete.png"
+        }
+      },
+      "newTabCancelledWithoutChanges": true,
+      "newTabCapabilityExplanation": "independent_supported",
+      "retainedProfileReopen": {
+        "status": "passed",
+        "profileId": "profile-ui-c1df1214-e57e-4df7-9d57-f6b84c2f93f5",
+        "actualNativeProfileId": "profile-ui-c1df1214-e57e-4df7-9d57-f6b84c2f93f5",
+        "closedTabId": "7aa87f38-9af3-4f2e-9a17-b7ecebf77ab9",
+        "reopenedTabId": "aba0e641-43ff-4ca7-8515-324a47e12378",
+        "retainedMarkerUnchanged": true
+      },
+      "clearCancellation": {
+        "status": "cancelled",
+        "renderedMessage": "Clear Owned profile c1df1214? This closes its live pages and erases this profile's cookies, logins, website storage, caches and service workers. All tabs using this profile are affected.",
+        "profileIdsUnchanged": true,
+        "tabProfileIdsUnchanged": true,
+        "sameWebViewAndDocument": true,
+        "noTargetOperation": true,
+        "storedMarkerUnchanged": true
+      },
+      "deleteCancellation": {
+        "status": "cancelled",
+        "renderedMessage": "Permanently delete Owned profile c1df1214, its website data and all of its tabs? If WebView keeps the profile loaded, final removal waits for the next app process start.",
+        "profileIdsUnchanged": true,
+        "tabProfileIdsUnchanged": true,
+        "sameWebViewAndDocument": true,
+        "noTargetOperation": true,
+        "storedMarkerUnchanged": true
+      },
+      "profileId": "profile-ui-c1df1214-e57e-4df7-9d57-f6b84c2f93f5",
+      "ownedFixtureOnly": true,
+      "noDestructiveOperationRequested": true
+    },
+    {
+      "language": "th",
+      "status": "passed",
+      "multiProfileSupported": true,
+      "clearDataSupported": true,
+      "persistedLanguage": "th",
+      "restoredLanguage": "th",
+      "scrollGestures": [],
+      "renderedNewTabLabels": [
+        "โปรไฟล์อิสระใหม่",
+        "ทุกแท็บมีข้อมูลเว็บไซต์และเซสชันของตัวเอง",
+        "Local · เครื่องนี้",
+        "Auto Cloud"
+      ],
+      "renderedProfileLabels": [
+        "ทุกแท็บใหม่มีโปรไฟล์อิสระ แท็บเก่าที่เคยใช้โปรไฟล์ร่วมกันและป๊อปอัปล็อกอินยังใช้เซสชันเดิม",
+        "ปิดแท็บแล้วโปรไฟล์ในเครื่องและที่อยู่เว็บไซต์ยังคงอยู่ การเปิดโปรไฟล์คลาวด์คืนจะเริ่มเซสชันคลาวด์ใหม่",
+        "เปิดโปรไฟล์",
+        "ไปยังแท็บ"
+      ],
+      "captures": {
+        "newTab": {
+          "hierarchy": "files\/profile-localization-th-new-tab.xml",
+          "screenshot": "files\/profile-localization-th-new-tab.png"
+        },
+        "profiles": {
+          "hierarchy": "files\/profile-localization-th-profiles.xml",
+          "screenshot": "files\/profile-localization-th-profiles.png"
+        },
+        "clear": {
+          "hierarchy": "files\/profile-localization-th-clear.xml",
+          "screenshot": "files\/profile-localization-th-clear.png"
+        },
+        "delete": {
+          "hierarchy": "files\/profile-localization-th-delete.xml",
+          "screenshot": "files\/profile-localization-th-delete.png"
+        }
+      },
+      "newTabCancelledWithoutChanges": true,
+      "newTabCapabilityExplanation": "independent_supported",
+      "retainedProfileReopen": {
+        "status": "passed",
+        "profileId": "profile-ui-c1df1214-e57e-4df7-9d57-f6b84c2f93f5",
+        "actualNativeProfileId": "profile-ui-c1df1214-e57e-4df7-9d57-f6b84c2f93f5",
+        "closedTabId": "aba0e641-43ff-4ca7-8515-324a47e12378",
+        "reopenedTabId": "46b4845f-e44c-4b93-bb5b-89dfbc2ce4cd",
+        "retainedMarkerUnchanged": true
+      },
+      "clearCancellation": {
+        "status": "cancelled",
+        "renderedMessage": "ล้างข้อมูล Owned profile c1df1214 หรือไม่? หน้าเว็บที่กำลังทำงานจะปิด และลบคุกกี้ บัญชีล็อกอิน ข้อมูลเว็บไซต์ แคช และ Service Worker ของโปรไฟล์นี้ ทุกแท็บที่ใช้โปรไฟล์นี้ได้รับผลด้วย",
+        "profileIdsUnchanged": true,
+        "tabProfileIdsUnchanged": true,
+        "sameWebViewAndDocument": true,
+        "noTargetOperation": true,
+        "storedMarkerUnchanged": true
+      },
+      "deleteCancellation": {
+        "status": "cancelled",
+        "renderedMessage": "ลบ Owned profile c1df1214 ข้อมูลเว็บไซต์ และแท็บทั้งหมดของโปรไฟล์นี้อย่างถาวรหรือไม่? หาก WebView ยังเก็บโปรไฟล์ไว้ การลบขั้นสุดท้ายจะรอเมื่อเริ่มโปรเซสแอปใหม่",
+        "profileIdsUnchanged": true,
+        "tabProfileIdsUnchanged": true,
+        "sameWebViewAndDocument": true,
+        "noTargetOperation": true,
+        "storedMarkerUnchanged": true
+      },
+      "profileId": "profile-ui-c1df1214-e57e-4df7-9d57-f6b84c2f93f5",
+      "ownedFixtureOnly": true,
+      "noDestructiveOperationRequested": true
+    }
+  ],
+  "fixtureUrl": "https:\/\/appassets.androidplatform.net\/test\/profiles\/index.html",
+  "sdk": 37,
+  "device": "sdk_gphone64_x86_64",
+  "requiredByRun": true,
+  "externalNavigation": false,
+  "destructiveActionsConfirmed": false,
+  "visualReviewRequired": true,
+  "ownedProfileId": "profile-ui-c1df1214-e57e-4df7-9d57-f6b84c2f93f5",
+  "observerRetries": [],
+  "observerRetryPolicy": {
+    "maxAttempts": 5,
+    "retryWindowMs": 5000,
+    "retryWindowStartsAt": "first_stale_observation",
+    "retryWindowAppliesTo": "starting_new_attempts",
+    "retriedActions": false
+  },
+  "scope": "Actual English\/Thai controls, retained-profile reopening and confirmation cancellation; no native clear\/delete is requested",
+  "uiAutomatorIdleTimeoutMs": 1000,
+  "multiProfileSupported": true,
+  "clearDataSupported": true,
+  "webViewVersion": "com.google.android.webview 145.0.7632.218",
+  "originalSessionRestored": true,
+  "finalDurableJournalPreserved": true,
+  "restoredOriginalTabCount": 2,
+  "restoredOriginalProfileCount": 1,
+  "timestampEpochMs": 1797291536204
+}

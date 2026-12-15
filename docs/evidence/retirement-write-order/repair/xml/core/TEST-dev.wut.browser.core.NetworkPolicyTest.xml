@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.wut.browser.core.NetworkPolicyTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-14T21:44:42.525Z" hostname="f357160adf38" time="0.104">
+  <properties/>
+  <testcase name="administratorProxyAcceptsOnlyHostAndValidPort" classname="dev.wut.browser.core.NetworkPolicyTest" time="0.057"/>
+  <testcase name="manualProxyIsTheOnlyEndpointEvenWhenSystemWouldSelectDirect" classname="dev.wut.browser.core.NetworkPolicyTest" time="0.003"/>
+  <testcase name="invalidSavedModeDoesNotBecomeSystemOrDirect" classname="dev.wut.browser.core.NetworkPolicyTest" time="0.0"/>
+  <testcase name="literalAndInternationalHostsAreCanonicalWithoutDns" classname="dev.wut.browser.core.NetworkPolicyTest" time="0.039"/>
+  <testcase name="noPacBypassSocksOrAmbiguousDirectFallback" classname="dev.wut.browser.core.NetworkPolicyTest" time="0.001"/>
+  <testcase name="diagnosticOriginDropsAllPageDataAndRejectsCredentials" classname="dev.wut.browser.core.NetworkPolicyTest" time="0.002"/>
+  <testcase name="unsupportedProcessBindingNeverSelectsAnotherNetwork" classname="dev.wut.browser.core.NetworkPolicyTest" time="0.0"/>
+  <testcase name="staticSystemProxyMustMatchSelectorExactly" classname="dev.wut.browser.core.NetworkPolicyTest" time="0.0"/>
+  <testcase name="defaultUsesOnlyAnAgreedSystemRoute" classname="dev.wut.browser.core.NetworkPolicyTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

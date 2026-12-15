@@ -123,8 +123,8 @@ try {
     // Read the green cell from the image installed by the actual receiver.
     await page.addInitScript(() => {
       window.boards = []
-      document.addEventListener('load', ({ target }) => {
-        if (!(target instanceof HTMLImageElement) || !target.isConnected) return
+      function sample(target) {
+        if (!target.isConnected) return
         const canvas = document.createElement('canvas')
         canvas.width = 640
         canvas.height = 360
@@ -136,14 +136,20 @@ try {
           if (g > b) active.push(i)
         }
         window.boards.push(active.length === 1 ? active[0] : -1)
+      }
+      document.addEventListener('load', ({ target }) => {
+        if (target instanceof HTMLImageElement) sample(target)
       }, true)
+      new MutationObserver(records => {
+        for (const { target } of records) if (target.id === 'snapshot') sample(target)
+      }).observe(document, { subtree:true, attributes:true, attributeFilter:['data-frame'] })
     })
     try {
       const origin = 'http://127.0.0.1:' + server.address().port
       await page.goto(origin + '/unified.html#id=' + randomUUID() + '&host=auto&url=https://fixture.example.test/')
       // Measure from first request after startup; one identical time window for every rate.
       await page.waitForFunction(() => window.wutTab != null)
-      await page.waitForFunction(() => document.querySelector('img').naturalWidth > 0)
+      await page.waitForFunction(() => (document.querySelector('#snapshot')?.width || document.querySelector('img')?.naturalWidth) > 0)
       const ack = performance.now()
       await page.evaluate(async () => {
         window.wutTab.keyboard()

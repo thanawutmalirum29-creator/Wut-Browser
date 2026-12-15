@@ -1,0 +1,16 @@
+{
+  "source": [
+    "36ee0920b6d81bb4ca52d61db6fde5af58c5597f",
+    "27dc51f577d2c1bec47b9810baa6bf3ff89d3cbe",
+    "v24.24.0"
+  ],
+  "image": "sha256:daf66be205281a6e58dedc90d0a1bdb0111a9d7360cb1d35a7abbbfd646bf55e",
+  "archive": "wut-cloud-host-0.2.1.docker.tar.gz",
+  "archiveBytes": 377804588,
+  "archiveSha256": "d6f0801a49e249b1040d170af9b692ee85895b3dd32cf0867576a44db74b6aaa",
+  "originalZipSha256": "9bfc520ce5c9ecf2b6deccc2f8f7139a0bb5b9ad7e6ed2dc157e4cd5132f0109",
+  "archiveHashMatchesOriginalManifest": true,
+  "hostArtifactImageMatches": true,
+  "containerRestartMarkerMatches": true,
+  "localContainerExecution": false
+}

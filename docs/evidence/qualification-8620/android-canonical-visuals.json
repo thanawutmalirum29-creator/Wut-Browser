@@ -1,0 +1,32 @@
+{
+  "source": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+  "run": 49366700829,
+  "artifactId": 16801226295,
+  "reviewer": "android_recovery",
+  "status": "reviewed",
+  "screenshots": {
+    "localization/en.png": "b101ce721ff7fc3106671e1e8920f5e22e59856263570ffeb4e30294826b5134",
+    "localization/th.png": "a7e3d544ca0cb806388462e0bc458515edb659413c365158be1ad4d68e06f37b",
+    "profile-localization/en-profiles.png": "5fbb8cab9a709946d43c89fd60d75a7e0cab205eba834856dfd1ec1aefb2b67c",
+    "profile-localization/en-clear.png": "2b7032d42eba9a880a7791d3180aaeb39532ebdaabbaed1dc7778330b2f12e9f",
+    "profile-localization/en-delete.png": "d633507393f8c52f17fda221308042399573749243ac638d7f37a4cd692a0014",
+    "profile-localization/en-new-tab.png": "54dcbe41dfb2d8279eb57eab94717161dd87ff7153cc69cdba10ee5fb67adf1d",
+    "profile-localization/th-profiles.png": "017996205f35c4b26aba3b700c9803a5923c0e8687a47f3abd30078711c90bdf",
+    "profile-localization/th-clear.png": "793c20748a8df0e05528e8261e973b733be686d2b67df2e14ee680a545a537d1",
+    "profile-localization/th-delete.png": "76127e36c6304fd8a86186e00d26ff4f80ffc1ed9ed1dbaad05a573337c4b3fe",
+    "profile-localization/th-new-tab.png": "9f17fb2f30b11ef941b3ad6fce10dfe9ce2b9026412e4d257802e17f418dd8d5",
+    "independent-popup/before.png": "81b5f6cd7736a0210fbce6484bdefe5db9bdef69efdbafd8dac02cc6acde0997",
+    "independent-popup/warning.png": "754481e0ac1e32721cb70e3addcadbba3091c556eef45db8a3419c79f8f7afc2",
+    "independent-popup/open.png": "f7bcb1fbdd6ff59aa7a61a9cafd7c1c21cff9ea09899e3af54bc67706cd40a58",
+    "independent-popup/back.png": "65edcc8c8faea972beff5bfdf7ddda5480536d1d8f5a04eca1e1ac594ebc8024",
+    "independent-popup/google-return.png": "8d57f8eeec993b6a6cf60f342791a8c5449357f553a242465d273cb25b02abc5"
+  },
+  "findings": [
+    "Both Network screenshots show the exact Port / \u0e1e\u0e2d\u0e23\u0e4c\u0e15 label and retained sheet with readable proxy capability text.",
+    "English and Thai profile lists, new-tab sheets, clear-data confirmations and delete confirmations remain readable, with decision buttons visible and distinct.",
+    "The owned popup warning exposes cancel and accept/open, the popup has a visible return banner, and Back/owned redirect screenshots return to the retained opener.",
+    "Captured viewport contains scrollable content; partially clipped text at a scroll edge is not evidence of a dismissed sheet."
+  ],
+  "scope": "Visual inspection of these 15 original canonical API37 PNGs, alongside unchanged validators for matching XML/JSON and runtime method evidence. No physical-device, API35, real Google login or real-game qualification.",
+  "reviewedAtUTC": "2026-12-14T19:34:44.480553+00:00"
+}

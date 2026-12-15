@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { gameInput, launchChromium, loadGame } from './host.mjs'
+import { gameInput, inputLeaseMs, launchChromium, loadGame } from './host.mjs'
 import { browserControls } from './control.mjs'
 
 export function readSnapshot(body, games, maxHeight) {
@@ -34,7 +34,8 @@ export async function launchSnapshot({ executablePath, sandbox, game, snapshot, 
     env: { HOME: process.env.HOME, PATH: process.env.PATH, LANG: 'en_US.UTF-8',
       ...(process.platform === 'win32' ? { SystemRoot: process.env.SystemRoot, TEMP: process.env.TEMP } : {}) }
   }, signal)
-  const close = () => browser.close().catch(() => {})
+  let input
+  const close = () => Promise.allSettled([input?.close(), browser.close()])
   try {
     signal.throwIfAborted()
     signal.addEventListener('abort', close, { once: true })
@@ -54,7 +55,8 @@ export async function launchSnapshot({ executablePath, sandbox, game, snapshot, 
       return Buffer.from(data, 'base64')
     }
     onFrame(captureLatest(capture, format))
-    onControl(browserControls(page, gameInput(page)))
+    input = gameInput(page)
+    onControl(browserControls(page, input), { inputLeaseMs })
     connected()
   } catch (error) {
     await close()

@@ -1,0 +1,14 @@
+{
+  "status": "failed",
+  "runToken": "7ff32d1b084d4392ba9641f857805fa5",
+  "serial": "emulator-5554",
+  "startedEpochMs": 1797280521773,
+  "beforeVersionCode": 12,
+  "afterVersionCode": 13,
+  "scope": "Eight independent same-origin profiles, settled data, real process stop, same-source debug install-r",
+  "uninstallOrDataClearBetweenPhases": false,
+  "downgradeUsed": false,
+  "failedStage": "phase-preflight",
+  "exitCode": 1,
+  "finishedEpochMs": 1797280615455
+}

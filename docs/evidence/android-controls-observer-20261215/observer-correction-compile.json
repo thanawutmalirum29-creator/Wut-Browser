@@ -1,0 +1,58 @@
+{
+  "baseline": "48af8cdf02594d14f102d06cc6fbf337635c1f7f",
+  "productSourceChanged": false,
+  "qualification": false,
+  "scope": "Instrumentation observer cache freshness only; native acceptance pending on integrated candidate",
+  "command": "python3 /workspace/scratch/a3dade00c754/android-toolchain/run-gradle.py -PwutNetworkFixtures=true :app:compileDebugAndroidTestKotlin",
+  "build": {
+    "result": "PASS",
+    "seconds": 63,
+    "tasks": 34,
+    "executed": 34,
+    "jdk": "OpenJDK 21.0.2",
+    "gradle": "8.13",
+    "compileSdk": 36,
+    "buildTools": "35.0.0",
+    "networkFixtures": true
+  },
+  "source": {
+    "app/src/androidTest/java/dev/wut/browser/GamingControlsDeviceTest.kt": "93ff15967811060eec25e87096ea72a8991cf97503b045afb9187c79ee81cf0a"
+  },
+  "unchangedSections": {
+    "testBodies": {
+      "unchanged": true,
+      "sha256": "23a80bc07ae0a0240a8b721c89a88fe6834f717269634931f8a62a5fabe782da"
+    },
+    "nativePredicatesAndStaleRetry": {
+      "unchanged": true,
+      "sha256": "b53c5062690712efa5aaff0a6dcaac4416f980f912e9f6e631229bf5daf87396"
+    },
+    "requireControlAndPhysicalTap": {
+      "unchanged": true,
+      "sha256": "a5117f68ae7f082e818444d57a0460f58bb6bea0084dda39d2e37616c48c10e5"
+    },
+    "deadline": {
+      "unchanged": true,
+      "sha256": "427d35d4d0850b4db8f611956694598e49d07a7886b76981380b03619b592dc4"
+    }
+  },
+  "publicApi": {
+    "name": "android.app.UiAutomation.clearCache",
+    "sdkInventory": {
+      "name": "clearCache()Z",
+      "since": "34"
+    },
+    "reference": "https://developer.android.com/reference/android/app/UiAutomation#clearCache()"
+  },
+  "compiledClasses": {
+    "app/build/tmp/kotlin-classes/debugAndroidTest/dev/wut/browser/GamingControlsDeviceTest$Companion.class": "2740dc04cb100a3701f2add69fc9075920c9034b2e5823241fdecd43e345ab3a",
+    "app/build/tmp/kotlin-classes/debugAndroidTest/dev/wut/browser/GamingControlsDeviceTest$Control.class": "bb2f1ff54cd1e3786fc322e249e76813adba448d26b9745f37c886f756cdc85f",
+    "app/build/tmp/kotlin-classes/debugAndroidTest/dev/wut/browser/GamingControlsDeviceTest$tapOwnedPopup$1$1.class": "a689828d7ae1c5ccc04435b44d626618000f1f9d8a87621205531693646754ef",
+    "app/build/tmp/kotlin-classes/debugAndroidTest/dev/wut/browser/GamingControlsDeviceTest.class": "b77c097fac248cf4afabf3e015fd69f6b3434260af4437440ee5ffce94170240"
+  },
+  "logSha256": "c46dc2cc43fcc6815e808235c364374223a45c7dffba6a780ad13e2c411bf75a",
+  "independentReviews": {
+    "android-observer-refresh-independent-review.json": "c197b4d32a6f3f561b0aae3633fc3e37b8184589a4a93345c291d15e14444dce",
+    "android-observer-independent-review.json": "f301e984182b18fcae05487f3ade7195fc6d038dc58080921e50786380135e05"
+  }
+}

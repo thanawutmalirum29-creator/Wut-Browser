@@ -1,0 +1,121 @@
+{
+  "schema": 1,
+  "status": "approved-state-focused-diagnostic-design; exact implementation review pending",
+  "reviewer": "Agent 2 independent",
+  "reviewedAtUTC": "2026-12-14T23:57:02.370120+00:00",
+  "candidate": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+  "testedSource": "36ee0920b6d81bb4ca52d61db6fde5af58c5597f",
+  "sourceHashes": {
+    "app/src/androidTest/java/dev/wut/browser/BrowserDeviceTest.kt": "fe55f7d1277a7e17e646819b1976c90d8c964fc16b3db8b7329a0a96f3a9888d",
+    "app/src/androidTest/java/dev/wut/browser/NetworkDeviceTest.kt": "1e0d8dade91e5982005fe11938308dc45fe68657e89b981ea73bf66633d52d4c",
+    "app/src/androidTest/java/dev/wut/browser/LocalizationDeviceTest.kt": "862472b7ff04f4743664384b4d18534d75b98b36e12e0ba84d2d306d7eda08ac",
+    "app/src/androidTest/java/dev/wut/browser/ProfileLocalizationDeviceTest.kt": "b40ec508066618957b22e3f1d1fc722c65cd4cf8b995cb5da09797d539241879",
+    "app/src/androidTest/java/dev/wut/browser/AdaptiveDeviceTest.kt": "c7ce97b8bb387d828ce9043bae9fba110e403690dc0ca43afd824b4100bbeac2",
+    "app/src/androidTest/java/dev/wut/browser/SessionStoreDeviceTest.kt": "33d7135a0bb9de9b2bb0818e576f019242e334b9637c0d39deed5ceeabe6a73a",
+    "app/src/main/java/dev/wut/browser/engine/BrowserEngine.kt": "e9f91b4218477cb3018c878110dee5aee77ac8bcf2e22d7cbe3300c9bb7f53a8",
+    "app/src/main/java/dev/wut/browser/data/SessionStore.kt": "231d13a854bf126705e7fc4063be3e33776ad633f93be5d5f5ca72846fc73e28",
+    "core/src/main/kotlin/dev/wut/browser/core/ProfileRetirements.kt": "6dba146c620ce0eedaa4eefc1253544450cc6294f2e39da754d8adb5921faec1",
+    "scripts/api35-regression-tests.sh": "e2dc5336d4cd634637a5f1a9df0e2e323d96d047c3d9453d6af628c3bca0c702",
+    "app/build.gradle.kts": "fd34f06711a2b1a0a56edeb6ee51cd371c5e842d0717b95820332fd986428289"
+  },
+  "originalRun": 49418134247,
+  "originalArtifact": 16824596069,
+  "originalFiles": {
+    "instrumentation-raw.txt": "7a43ed096e2a30913d258c7513b6d693c8164de7dd2ce96107ab1835aa3e03df",
+    "selected-cases.json": "984bd4ca4a4cc021f1ed12760fd09420ede01139bc9f85817ee5b21588d146fd",
+    "profile-localization/evidence.json": "bf95d0ee829fd4144f3741d235c6df3e3a590974b51ad3eb6d0fc44aab284521"
+  },
+  "originalActualExecutionOrder": [
+    "dev.wut.browser.BrowserDeviceTest#backgroundResumeAndMemoryPressureDoNotUnloadVisibleOrProtectedTabs",
+    "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage",
+    "dev.wut.browser.BrowserDeviceTest#metadataRestoresAfterActivityRecreationWithSameProfileAndTabSettings",
+    "dev.wut.browser.BrowserDeviceTest#splitVisibilityAndOrientationKeepTheSameDocuments",
+    "dev.wut.browser.BrowserDeviceTest#rendererTerminationIsReportedAndRecoveryRequiresExplicitAction",
+    "dev.wut.browser.AdaptiveDeviceTest#unopenedMetadataDoesNotAllocateAndAFullBudgetPreservesGameDocuments",
+    "dev.wut.browser.AdaptiveDeviceTest#fullscreenWithTabsSwitchesLiveDocumentsAndPlainModeHidesControls",
+    "dev.wut.browser.AdaptiveDeviceTest#criticalPolicyReclaimsOrdinaryBackgroundButRetainsVisibleAndGameSessions",
+    "dev.wut.browser.AdaptiveDeviceTest#adaptiveSettingsAndGameFlagsSurviveEncryptedSaveAndActivityRecreation",
+    "dev.wut.browser.AdaptiveDeviceTest#repeatedOpenCloseReleasesOwnershipAndKeepsProtectedDocument",
+    "dev.wut.browser.AdaptiveDeviceTest#normalRecoveryDoesNotOverrideManualSuspension",
+    "dev.wut.browser.SessionStoreDeviceTest#consecutiveDeletesKeepBothOrderedDurableCheckpointsWithoutAStorageError",
+    "dev.wut.browser.SessionStoreDeviceTest#authenticatedMissingProfileIdIsPreservedAndOnlyAbsentLegacyFieldUsesDefault",
+    "dev.wut.browser.SessionStoreDeviceTest#encryptedMetadataAndNavigationStateRoundTrip",
+    "dev.wut.browser.SessionStoreDeviceTest#mixedCloudTabsKeepTheirOwnEncryptedProfileAndHostBindings",
+    "dev.wut.browser.SessionStoreDeviceTest#authenticatedMalformedLegacyDeletionIntentPreservesBothSourcesAndBlocksSaving",
+    "dev.wut.browser.SessionStoreDeviceTest#corruptCiphertextIsPreservedAndCannotBeSilentlyOverwritten",
+    "dev.wut.browser.SessionStoreDeviceTest#malformedOrUnavailableSavedNetworkNeverBecomesSystemRouting",
+    "dev.wut.browser.SessionStoreDeviceTest#schemaThreeLabelsRetainedLocationAndExactOperationRoundTrip",
+    "dev.wut.browser.SessionStoreDeviceTest#moreThanThirtyTwoTabsAndFullscreenChoicesSurviveEncryptedRestoration",
+    "dev.wut.browser.SessionStoreDeviceTest#legacyDeletionIntentMigratesWithRemovedReferencesInOneDurableSnapshot",
+    "dev.wut.browser.SessionStoreDeviceTest#tabStateIdentifiersCannotEscapeTheirPrivateDirectory",
+    "dev.wut.browser.SessionStoreDeviceTest#authenticatedVersionOneSchemaRejectsCoercedPortsAndUnknownModes",
+    "dev.wut.browser.SessionStoreDeviceTest#corruptLegacyDeletionIntentPreservesBothSourcesAndBlocksSaving",
+    "dev.wut.browser.SessionStoreDeviceTest#malformedRetirementReferencesCannotHideBehindDiscardedTabUrls",
+    "dev.wut.browser.SessionStoreDeviceTest#schemaTwoRetirementNormalizesOldReferencesDurablyBeforeCleanup",
+    "dev.wut.browser.SessionStoreDeviceTest#aColdFirstSavePreservesAuthenticatedRetirementsWithoutAnEarlierLoad",
+    "dev.wut.browser.SessionStoreDeviceTest#rejectedSavesCannotReplaceAnAcceptedRetirementCheckpoint",
+    "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges",
+    "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations",
+    "dev.wut.browser.ProfileLocalizationDeviceTest#englishAndThaiExplainProfilesAndCancelDestructiveActions",
+    "dev.wut.browser.IndependentSessionDeviceTest#userGesturePopupSharesItsOpenerProfileAndKeepsTheRetainedLocation",
+    "dev.wut.browser.IndependentSessionDeviceTest#independentGameDocumentsSurviveCriticalPolicyAndOrdinaryReloadKeepsItsProfile",
+    "dev.wut.browser.IndependentSessionDeviceTest#syntheticServerLoginAndLogoutRespectIndependentAndExplicitSharedSessions",
+    "dev.wut.browser.IndependentSessionDeviceTest#renameDuplicateCloseAndReopenPreserveTheExactRetainedProfile",
+    "dev.wut.browser.ProfileOperationDeviceTest#scopedClearCheckpointsCompletionAndCanRepeatAfterActivityRecreation",
+    "dev.wut.browser.ProfileOperationDeviceTest#deletingLoadedProfileRetainsNamedIntentAndPreservesOtherNativeProfiles",
+    "dev.wut.browser.GamingControlsDeviceTest#fullscreenPickerRepeatsUntilRememberedAndSurvivesActivityRecreation",
+    "dev.wut.browser.GamingControlsDeviceTest#popupReturnControlAndExternalSignInExplanationPreserveTheOpener",
+    "dev.wut.browser.GamingControlsDeviceTest#resourceWarningCancellationAndAcceptanceUseTheVisibleControls",
+    "dev.wut.browser.CloudPlayerDeviceTest#packagedReceiverKeepsDocumentAcrossResize",
+    "dev.wut.browser.UnifiedCloudDeviceTest#sameMachineReceiversUseSeparateNativeProfilesAndRetainTheirOwnStorage"
+  ],
+  "proposedOriginalMethods": [
+    "dev.wut.browser.BrowserDeviceTest#sameProfileSharesStorageAndDifferentProfilesIsolateStorage",
+    "dev.wut.browser.NetworkDeviceTest#isolatedProfileStoresAndWebViewsSurviveBothRouteChanges",
+    "dev.wut.browser.LocalizationDeviceTest#persistedEnglishAndThaiRenderTheMenuAndNetworkExplanations",
+    "dev.wut.browser.ProfileLocalizationDeviceTest#englishAndThaiExplainProfilesAndCancelDestructiveActions"
+  ],
+  "actualOriginalPositions": [
+    2,
+    29,
+    30,
+    31
+  ],
+  "selectorPositions": [
+    4,
+    29,
+    30,
+    31
+  ],
+  "stateBasis": [
+    "Browser sameProfile creates Test A and Test B, loads their actual native WebViews and requests deletion of both. It executes in the shared instrumentation process; its normal Activity teardown does not restart that process.",
+    "SessionStore coordinates its worker by noBackupFilesDir/browser-session. ProfileRetirementLedger carries accepted and committed exact-ID retirements into later snapshots even when later test seeds omit their operation rows.",
+    "BrowserEngine startup reconciles retained IDs through the real native ProfileStore. A provider refusal regenerates an ID-named pending-restart row. Native success or refusal must be observed, not manufactured.",
+    "Network prepare writes its original controlled seed and settings. Its selected route method adds Owned route A and Owned route B and leaves these two profiles plus Default and three tabs after normal teardown.",
+    "Localization saves the original network snapshot, runs its original English/Thai UI actions and Activity recreations, and restores that snapshot. Including it preserves the immediately preceding UI observer activity; it is not replaced by a fabricated profile fixture.",
+    "ProfileLocalization copies original profiles and operation journal into its owned scenario. Original failing evidence restores three profiles and three tabs, while the fresh one-method diagnostic restores one profile and zero tabs and performs zero swipes.",
+    "SessionStoreDeviceTest methods use UUID-specific ContextWrapper noBackup directories and no live ProfileStore; omitting those tests does not deliberately discard main-session journals. Other omitted Browser/Adaptive tests can allocate additional native profiles and exercise startup, renderer and UI timing, so full process-history equivalence is not asserted."
+  ],
+  "runnerOrder": {
+    "version": "androidx.test:runner:1.7.0",
+    "dependency": "junit:junit:4.13.2",
+    "primarySource": "https://dl.google.com/dl/android/maven2/androidx/test/runner/1.7.0/runner-1.7.0-sources.jar",
+    "sourceHashes": {
+      "runner-1.7.0-sources.jar": "22d99db01579e249e415802fb7926dfbb04bf8b89d5ea62cba1459ccb0ff0628",
+      "RunnerArgs.java": "b0bc52d66d9d121201c2177b5c4480cac44dac9cea9ff43aad19beeddec3c732",
+      "ClassesArgTokenizer.java": "ff85b68e5f85bdec4495e6c248bf3f8a94f283a8e61390edbf4af378c79ad131",
+      "TestRequestBuilder.java": "4ba75cd70bda2526b7f08e3929f461f9953f129a38b137debb79fcbdc3bb9efe",
+      "TestLoader.java": "7689d2682e64bb8a722ff950750191c39d8bd6107f93287386bd1b20209ff32d"
+    },
+    "mechanism": "Class arguments are parsed into an ordered list. TestRequestBuilder stores included classes in a LinkedHashSet, TestLoader uses a LinkedHashMap and returns its runners as a list, and ExtendedSuite passes that list to JUnit Suite. Choosing one method per class avoids reliance on within-class method order. Original raw results, not the lexically sorted selector inventory, establish actual baseline order."
+  },
+  "requiredImplementationChecks": [
+    "Run the four original methods in one instrumentation invocation with the exact original bodies, assertions, gestures, per-case deadlines and API35 provider/image checks.",
+    "Keep original process/session continuity: no intermediate uninstall, force-stop, clear-data, orchestrator restart or synthetic state injection.",
+    "Retain raw instrumentation output and original exits; validate actual selected start/completion order and all four case outcomes, failing closed if a required prelude skipped or did not execute.",
+    "Record the existing target initial snapshot read-only: profile IDs/names/order, tab bindings/count, retired exact IDs and pending operation metadata. Do not recreate or clear journals to force expected shape.",
+    "Keep diagnosticOnly=true and qualification=false; record read-only capture timing overhead and explicitly exclude the omitted full42 native load/startup history.",
+    "A pass with zero gestures, absent expected retained state, or a different failure cannot establish that the original scroll failure was repaired. A matching failure narrows cause; release acceptance still uses original required suites."
+  ],
+  "disposition": "Four methods are the shortest justified state-focused reproduction of the observed retained-profile and pending-retirement layout plus immediately preceding localization observation. They are not a replacement for the original 42-case qualification. No source repair approved."
+}

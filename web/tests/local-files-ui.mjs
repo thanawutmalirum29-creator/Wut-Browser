@@ -39,7 +39,8 @@ const check = (actual, label) => { assert.ok(actual, label); assertions++; };
 const wait = async (predicate, label, timeout = 15000) => { const until = Date.now() + timeout; while (Date.now() < until) { if (await predicate()) return; await new Promise(resolve => setTimeout(resolve, 60)); } throw new Error(`Timed out: ${label}`); };
 const idle = page => wait(async () => await page.locator('[data-local-library]').getAttribute('data-busy') === 'false' && !await page.locator('[data-lf-controls]').isDisabled(), 'ready library controls');
 async function show(page) { await page.locator('[data-nav="localFiles"]').click(); await wait(async () => await page.locator('[data-local-library]').getAttribute('data-state') === 'ready', 'real library ready'); await idle(page); }
-async function select(page, id) { await page.locator(`[data-lf-game-id="${id}"]`).click(); await idle(page); await wait(async () => await page.locator('[data-local-library]').getAttribute('data-selected-game') === id, 'selected exact game'); }
+const selected = (page, id) => wait(async () => await page.locator('[data-local-library]').getAttribute('data-selected-game') === id && await page.locator(`[data-lf-game-id="${id}"]`).getAttribute('aria-pressed') === 'true' && !await page.locator('[data-lf-controls]').isDisabled(), 'selected exact game and completed native read');
+async function select(page, id) { await page.locator(`[data-lf-game-id="${id}"]`).click(); await selected(page, id); await idle(page); }
 async function create(page, title) { await page.locator('[data-lf-new-name]').fill(title); await page.locator('[data-lf-new-name]').press('Enter'); await idle(page); await wait(async () => await page.locator('[data-lf-game-title]').innerText() === title, 'created folder title'); return page.locator('[data-local-library]').getAttribute('data-selected-game'); }
 async function choose(page, selector, payload) { const event = page.waitForEvent('filechooser'); await page.locator(selector).click(); const chooser = await event; equal(chooser.isMultiple(), false, 'actual chooser accepts one file'); await chooser.setFiles(payload); }
 async function prepare(page, bytes, path = 'saves/slot.bin', filename = 'slot.bin', type = 'application/octet-stream') {
@@ -125,6 +126,37 @@ try {
         check((await page.locator('[data-lf-confirm-details]').innerText()).includes('Displayed file revision'), 'overwrite names captured displayed revision');
         await page.locator('[data-lf-cancel]').click(); await idle(page); equal(await page.locator('[data-lf-status]').getAttribute('data-result'), 'cancelled', 'overwrite has an actual cancellation path');
         equal((await fileDownload(page, 'saves/slot.bin', `${name}-after-cancel.bin`)).bytes, Buffer.from([0, 64, 128, 255, 10, 13, 19]), 'cancel preserves original file');
+      });
+      await step('folder selection survives a concurrent refresh during a real pointer press', async () => {
+        await select(page, beta);
+        const other = await context.newPage(); await other.goto(origin + '/'); await show(other); await select(other, alpha);
+        const button = await page.locator(`[data-lf-game-id="${alpha}"]`).elementHandle();
+        const label = await button.evaluateHandle(element => element.firstChild);
+        const box = await button.boundingBox(); check(box !== null, 'folder button has actual pointer coordinates');
+        await page.evaluate(id => {
+          window.ownedLibrarySelectionEvents = [];
+          const observe = event => { if (event.target.closest('[data-lf-game-id]')?.dataset.lfGameId === id) ownedLibrarySelectionEvents.push({ type: event.type, trusted: event.isTrusted }); };
+          for (const type of ['pointerdown', 'pointerup', 'click']) document.addEventListener(type, observe, true);
+          window.finishOwnedLibrarySelection = () => { for (const type of ['pointerdown', 'pointerup', 'click']) document.removeEventListener(type, observe, true); };
+        }, alpha);
+        try {
+          await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.mouse.down();
+          await other.locator('[data-lf-name]').fill('Owned Alpha while selecting'); await other.locator('[data-lf-name]').press('Enter'); await idle(other);
+          await wait(async () => await page.locator(`[data-lf-game-id="${alpha}"]`).innerText() === 'Owned Alpha while selecting', 'concurrent committed title actually rendered while pressed');
+          const retained = await button.evaluate((element, id) => element === document.querySelector(`[data-lf-game-id="${id}"]`) && element.isConnected, alpha);
+          const retainedLabel = await label.evaluate((node, id) => node === document.querySelector(`[data-lf-game-id="${id}"]`).firstChild && node.isConnected, alpha);
+          await page.mouse.up(); await idle(page);
+          result.selectionRefresh = { retained, retainedLabel, selected: await page.locator('[data-local-library]').getAttribute('data-selected-game'), events: await page.evaluate(() => ownedLibrarySelectionEvents) };
+          equal(result.selectionRefresh.retained, true, 'a refreshed folder retains its native button through the press');
+          equal(result.selectionRefresh.retainedLabel, true, 'a refreshed folder retains the pressed Text node');
+          await selected(page, alpha);
+          result.selectionRefresh.selected = await page.locator('[data-local-library]').getAttribute('data-selected-game');
+          result.selectionRefresh.events = await page.evaluate(() => ownedLibrarySelectionEvents);
+          equal(result.selectionRefresh.selected, alpha, 'the single real click selects its exact original folder');
+          equal(result.selectionRefresh.events, [{ type: 'pointerdown', trusted: true }, { type: 'pointerup', trusted: true }, { type: 'click', trusted: true }], 'one native click survives the concurrent refresh without replay');
+          equal(await page.locator('[data-lf-game-title]').innerText(), 'Owned Alpha while selecting', 'selection reads the newly committed folder revision');
+          equal((await fileDownload(page, 'saves/slot.bin', `${name}-selection-refresh.bin`)).bytes, Buffer.from([0, 64, 128, 255, 10, 13, 19]), 'folder refresh preserves its exact file bytes');
+        } finally { await page.mouse.up(); await page.evaluate(() => finishOwnedLibrarySelection()); await other.close(); }
       });
       await step('concurrent UI writes reject stale overwrite, file deletion and game deletion', async () => {
         const other = await context.newPage(); await other.goto(origin + '/'); await show(other); await select(other, alpha);

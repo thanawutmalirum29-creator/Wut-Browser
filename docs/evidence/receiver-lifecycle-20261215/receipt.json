@@ -1,0 +1,188 @@
+{
+  "sourceCommit": "8935ba8b3b419568d3c53b02bcd340601a03f6b3",
+  "baseCandidate": "48af8cdf02594d14f102d06cc6fbf337635c1f7f",
+  "adoptedPredecessor": [
+    "180e2085ef5438c29b499904eb6ac8f5a7cd58e9",
+    "5408410180cad854964baf788305298b245fa9cd"
+  ],
+  "productSHA256": {
+    "app/src/main/assets/cloud/unified.js": "5d19885ac7f7990b4c3c204464fe667dd7743658b54b4e584e48c5a7370dca3a",
+    "cloud/test/receiver-capabilities.test.mjs": "f42afb63bade9b0418362c5f413c54c70ba2aff83e0b0684e480a5fd5081b3a8",
+    "cloud/test/receiver-lifecycle.test.mjs": "7010e847f734505ab45c0808fd194fb8202132ad8633ef069ac4526a93972fb7",
+    "cloud/control.mjs": "e664b543b449a0da361f82f9c45e8e528f532f5ade52c6f62b1e3808e4aaacc7",
+    "cloud/package-lock.json": "dae47ad28f26b6c9fe2426ff2ab79c2089bfe11df0cc424eabd9383d056ca60a",
+    "web/package-lock.json": "e2edbbe1e0e71f3b43b5082676add8de9e92b06d7943f3874f08ede801810249"
+  },
+  "node": "v24.24.0",
+  "analysisCorrection": "Initial healthy-frame probes called status(Online) unconditionally, omitting the real production caller guard. Their failure counts are superseded analysis, not evidence of a healthy-frame product defect. The redundant proposed guard was removed; originals remain immutable.",
+  "correctedCallerProbe": {
+    "base48af8cd": {
+      "pass": 2,
+      "fail": 2
+    },
+    "predecessor5408410": {
+      "pass": 4,
+      "fail": 0
+    },
+    "current8935ba8": {
+      "pass": 4,
+      "fail": 0
+    },
+    "scope": "Actual queue/status and frame transition; DOM and RPC completion stubs, no browser/native claim."
+  },
+  "lateIntakeOriginal": {
+    "reports": "raw/receiver-unknown-ack-result.json",
+    "pass": 0,
+    "fail": 2,
+    "scope": "Independent actual-function timing probe. A stale frame and late applied down with lost ACK erase possible-hold ownership in predecessor logic."
+  },
+  "protocolTests": {
+    "author": {
+      "report": "raw/node-8935ba8.tap",
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0
+    },
+    "independentPreContainment": {
+      "report": "raw/receiver-real-ordered-control-v2-result.json",
+      "pass": 10,
+      "fail": 0,
+      "runtimeSHA256": "2f4d2684e1bf46e09206370ba770ad3ebb57095824b17eb455ad78222fdc6603"
+    },
+    "independentFinal": {
+      "review": "raw/receiver-final-independent-review.json",
+      "report": "raw/receiver-lifecycle-final-independent.tap",
+      "source": "8935ba8b3b419568d3c53b02bcd340601a03f6b3",
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0,
+      "approval": "source and scoped protocol tests; fresh browser/native CI remains required"
+    },
+    "scope": "Actual Host sequence/digest gate and shipped receiver functions; DOM/native effects are controlled synthetic fixtures."
+  },
+  "build": {
+    "report": "raw/build-8935ba8.log",
+    "pass": true,
+    "shell": "bee3969d800a0b3b990ce7cb",
+    "localRuntimeFiles": 16,
+    "shellAssets": 64
+  },
+  "browser": {
+    "scenariosExecuted": 0,
+    "status": "blocked during setup",
+    "reason": "Absent default binary, dangling system wrapper, ordinary pinned download HTTP403; recovered CI Chromium156 failed socket() EPERM with chromiumSandbox=true."
+  },
+  "remoteCI": "required; not run by this author",
+  "files": {
+    "README.md": {
+      "bytes": 7472,
+      "sha256": "99c2d5bc960a761edf081b2ceeed394df4220f7b4d69751e9e0f6411704891b7"
+    },
+    "raw/browser-install.log": {
+      "bytes": 4107,
+      "sha256": "62b456b35a746ab66c095f174641c73b271a287e7a0b92646dd9c162b0344e10"
+    },
+    "raw/build-8935ba8.log": {
+      "bytes": 2261,
+      "sha256": "ddfde61e31acaa0ad82fa8d2ce72fa8ecc820880c8c1e4093dfb8a41f2909ea5"
+    },
+    "raw/build-source.log": {
+      "bytes": 2261,
+      "sha256": "694b1fa7cb315bf076684129b8dd2feb96a89cc0a70f220de3d68f382acac4f2"
+    },
+    "raw/corrected-queue-probe.json": {
+      "bytes": 2196,
+      "sha256": "c1ae719edf32cda7509516b9e27c8203f938307ddc099e443eaf1d085c24a87d"
+    },
+    "raw/initial-queue-probe.mjs": {
+      "bytes": 3725,
+      "sha256": "0ad2cc709b2ffd4b255b40c9a431bf908d9dcb703fda11abb39f08fc5c7f4031"
+    },
+    "raw/node-8935ba8.tap": {
+      "bytes": 2217,
+      "sha256": "5adb753696bc3d69443e9778b3eea34f9719beee7d49a038a1176dd56404bf39"
+    },
+    "raw/original-caller-aware-probe.json": {
+      "bytes": 2807,
+      "sha256": "5f18bc25d3888ce4e6fa1026d5a7a8a615b67095dde77508dc0c435af93ab2d8"
+    },
+    "raw/original-queue-probe.json": {
+      "bytes": 2780,
+      "sha256": "b43b449435b1e3e5b22cb35df090f2bac1b00bf38d032cec3f53eeb2cc63bce6"
+    },
+    "raw/original-reconnect-browser.tap": {
+      "bytes": 10942,
+      "sha256": "76e6119df17bb1fd75f69fbcf221ba8030b2292ee49d544cddc13cc909dfc958"
+    },
+    "raw/original-reconnect-product.tap": {
+      "bytes": 10195,
+      "sha256": "04e800812b83438d000bcb18a135df05b73b36646814006c93d0fb08dfcff300"
+    },
+    "raw/original-reconnect.tap": {
+      "bytes": 3123,
+      "sha256": "d73240461ae79f6101e6bc7e17808bd96e902be6aba0fe90dc4b9e5e737d11e8"
+    },
+    "raw/pre-ownership-build-source.log": {
+      "bytes": 2261,
+      "sha256": "bff3983a782b693147bd1e12b1e5bddc159035d78e0435ca6b2c586b4eb169a3"
+    },
+    "raw/pre-ownership-caller-aware-probe.json": {
+      "bytes": 2223,
+      "sha256": "4afcf8e399ab0abd7f722377175a8e8a1680c97368ab20131266ac8576c25b30"
+    },
+    "raw/predecessor-caller-aware-probe.json": {
+      "bytes": 2254,
+      "sha256": "03472bdbff68cda781530a5191d99ac5becd64006411dd3de1ed1118c0a2689e"
+    },
+    "raw/predecessor-queue-probe.json": {
+      "bytes": 3259,
+      "sha256": "629e731bcffda45c0e98d11748eeb31bf5b221fc02641430d26a6e4e0345f08e"
+    },
+    "raw/queue-8935ba8.json": {
+      "bytes": 2223,
+      "sha256": "5ad24c5fe7aed30dbeb4f5e42876fd5061c3e6d4befd9e1212efa7d789202645"
+    },
+    "raw/receiver-final-independent-review.json": {
+      "bytes": 2183,
+      "sha256": "41d53153577508e9db3768738dd10ee711cecdd8eece3ac801660587f3764f6e"
+    },
+    "raw/receiver-lifecycle-final-independent.tap": {
+      "bytes": 2219,
+      "sha256": "4023fb650b72f28ed924579fd0bc05ae8654e510a98044bef3f3375563234365"
+    },
+    "raw/receiver-lifecycle-module.tap": {
+      "bytes": 1982,
+      "sha256": "12be39f33120ff07c2b76fa34239c16947b0c7e77e76e0de332bca7b1ffd1970"
+    },
+    "raw/receiver-real-ordered-control-probe-first.mjs": {
+      "bytes": 6148,
+      "sha256": "f483c79afcf13c7e6e80549afd800e5e30095800510277585355fdc85be7a36e"
+    },
+    "raw/receiver-real-ordered-control-probe.mjs": {
+      "bytes": 6155,
+      "sha256": "b53a9588a09dcd4aef627bb70b5a14acb88d9aec60a127f1be8f9647c83f4477"
+    },
+    "raw/receiver-real-ordered-control-result.json": {
+      "bytes": 13028,
+      "sha256": "ecee2e9a8c1dbfe6e340b6b0c1c5813edea1df736db1741ce0268f7d0d77cea3"
+    },
+    "raw/receiver-real-ordered-control-v2-result.json": {
+      "bytes": 12178,
+      "sha256": "bd10f7a1e8883e3175e24e35285764c17de83be887383a402c7e8b2c584a6893"
+    },
+    "raw/receiver-unknown-ack-probe.mjs": {
+      "bytes": 2937,
+      "sha256": "b8e3cafa4ec60a9b89ecf66a39c2f551f27220728724763e7564fa5fec11a8c9"
+    },
+    "raw/receiver-unknown-ack-result.json": {
+      "bytes": 1735,
+      "sha256": "4d6c4c14fc7da9fca2375d976b8f8802c0fe8c294b02cfc843a86cd8b000d4d7"
+    },
+    "receiver-queue-probe.mjs": {
+      "bytes": 4064,
+      "sha256": "0073c163ab7afd8277d3dbde14678a9ee54a849993d66aee5e64885f615aed67"
+    }
+  }
+}

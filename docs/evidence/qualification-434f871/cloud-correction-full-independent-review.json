@@ -1,0 +1,59 @@
+{
+  "reviewer": "Agent 3 / qa_security",
+  "status": "independently verified full corrected Cloud suite",
+  "qualification": false,
+  "run": 49421523766,
+  "job": 152122909440,
+  "artifact": 16823782691,
+  "originalArtifactSize": 9615,
+  "originalArtifactDigest": "sha256:e2ca266cc58d8439dc5f4c0ea56385f0c2c4c02fc3fb635d7303b9939401acd2",
+  "source": "5f006bbf345b52503273a9b317a197ee4500e2ce",
+  "tree": "13fa0e9f0dda118108e9b4a7d98ec9f0a022b747",
+  "baseline": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+  "allOriginalMembersMatchExtractedBytes": true,
+  "all38DeclaredSourceHashesMatchGit": true,
+  "completeTrackedCloudTestInventory": 31,
+  "changedFiles": [
+    ".github/workflows/diagnostic-receiver-recovery.yml",
+    "cloud/test/peer-session-recovery.test.mjs"
+  ],
+  "approvedCorrectionTestSha256": "f5d6a94d50383be23b248ff46915cc379c569deb9d23deb76fcb8038f86b71c1",
+  "runtimeUnchangedFrom434": true,
+  "command": "node --test --test-concurrency=3 test/*.test.mjs",
+  "environment": {
+    "WUT_CHROMIUM": "/usr/bin/google-chrome",
+    "WUT_TEST_NO_SANDBOX": "1"
+  },
+  "browser": "Google Chrome 158.0.8127.88",
+  "node": "v24.24.0",
+  "results": {
+    "tests": 150,
+    "pass": 150,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "duration_ms": 90148.428271
+  },
+  "exitCode": 0,
+  "rawLogSha256": "d349c082cae7ee46b24ae261a9ac1f8cf3dc098ac329cc1932670b8eb1d7f624",
+  "jobSteps": {
+    "Set up job": "success",
+    "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262": "success",
+    "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020": "success",
+    "Install the unchanged locked receiver test dependencies": "success",
+    "Retain exact diagnostic source and browser identity": "success",
+    "Run the unchanged Cloud test command on the reviewed correction": "success",
+    "Retain diagnostic originals even when the assertion fails": "success",
+    "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020": "success",
+    "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262": "success",
+    "Complete job": "success"
+  },
+  "reviewHarnessNote": "First independent read-only check expected the informal phrase full Cloud in the step name; corrected to the exact unchanged workflow step name. All artifact, source and result assertions already passed on that read. No test or source modified.",
+  "limits": [
+    "Original 434 Cloud-play failure 149/150 remains retained; this is a separate corrected-source run",
+    "Full unchanged npm test command with normal CI environment, not a release qualification or replacement for required workflow gates",
+    "Native browser tests run on actual Chrome; controlled receiver/worker fixtures do not prove remote native Host execution",
+    "No development endurance invoked; final-source endurance remains required before release"
+  ]
+}

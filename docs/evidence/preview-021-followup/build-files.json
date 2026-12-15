@@ -1,0 +1,22 @@
+{
+  "android-build.json": {
+    "bytes": 1397,
+    "sha256": "64b6840663dfa0a9ab734ff0b992c285538711bb62b88306ded5e733d02db8ab"
+  },
+  "android-independent-verification.json": {
+    "bytes": 4491,
+    "sha256": "8269b16b3d4cfce549f7f459581ac17c538568808be1227c84ff2f8a450eec08"
+  },
+  "web-build.json": {
+    "bytes": 18118,
+    "sha256": "098a4fdf22330d516ef7949bb2587240ef68178b6622aa3e1d87b1c6ff5e4ce0"
+  },
+  "receiver-integration.json": {
+    "bytes": 720,
+    "sha256": "b570e30cc50cd08ded26c6b08cc8257e43f5be458daa1c5445e1711c5d6da5a4"
+  },
+  "web-build-independent.json": {
+    "bytes": 4345,
+    "sha256": "f4f782aab95ab2aca352e7aabb4dac2c36d19a0084251a7cecdd415604e9f39d"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "status": "ready for Root create_tree",
+  "operation": "read-only union verification; no tree, commit or refs moved",
+  "localCommit": "7c4b1fb06b5841e71b2aa98bfd475a36973da437",
+  "expectedTree": "77d90b318d29ef27ac56340687af167d7afad1ce",
+  "baseTree": "8d00440d580821422919f21d8a57ad83f2681cec",
+  "textBlobs": {
+    "qa": 100,
+    "root": 80,
+    "totalUnique": 180,
+    "exactDisjointPlanCoverage": true
+  },
+  "binaryBlobs": {
+    "entries": 103,
+    "unique": 97,
+    "completeCoverage": true
+  },
+  "deltaBinaryBlobs": {
+    "entries": 10,
+    "unique": 8,
+    "completeCoverage": true
+  },
+  "treeElements": {
+    "total": 733,
+    "shaReferences": 379,
+    "inlineExactUtf8Contents": 354,
+    "deletions": 0,
+    "allMatchExactLocalGitTree": true,
+    "allReferencedBlobsAlreadyReachableOrUploaded": true
+  },
+  "receiptSources": [
+    {
+      "path": "evidence/qa/web-runtime434-original-blob-upload.json",
+      "verifiedEntries": 13,
+      "sha256": "e8fa0bc34dbf7f660e8ace34537eb453b02727577613175d9c5be8f34758a3c9"
+    },
+    {
+      "path": "evidence/qa/native434-original-blob-upload.json",
+      "verifiedEntries": 79,
+      "sha256": "51782d847691e681910d6e66a88ffdc2f7f6f9c97949079f8bfad3276c89742e"
+    },
+    {
+      "path": "evidence/web/diagnostic-delta-binary-upload.json",
+      "verifiedEntries": 8,
+      "sha256": "47e37d2e05bf04d7e1245c241af9c8ac762d519b9631a88c4388bc31cb3e6b2a"
+    },
+    {
+      "path": "evidence/qa/cancellation434-blob-upload.json",
+      "verifiedEntries": 3,
+      "sha256": "69f669c7295f17cdffa980935cc6cf89ab3e01bd2ac45d415e77ccb6beb06239"
+    },
+    {
+      "path": "evidence/qa/native-terminal-text-blob-upload.json",
+      "verifiedEntries": 100,
+      "sha256": "a15cc13bb3a1eb2347c98b1e82e6f51cf388a0cca2d95166182e060d4b5ff9be"
+    },
+    {
+      "path": "evidence/qa/root-native-terminal-text-blob-upload.json",
+      "verifiedEntries": 80,
+      "sha256": "aaeffcaab17550f488348846d0c6b9f90fcb13a14b0d3d052d77b261fd512a6b"
+    }
+  ]
+}

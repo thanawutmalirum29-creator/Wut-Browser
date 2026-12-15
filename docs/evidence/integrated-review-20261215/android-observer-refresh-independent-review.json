@@ -1,0 +1,35 @@
+{
+  "reviewer": "qa_security",
+  "baseline": "48af8cdf02594d14f102d06cc6fbf337635c1f7f",
+  "path": "app/src/androidTest/java/dev/wut/browser/GamingControlsDeviceTest.kt",
+  "source_sha256": "93ff15967811060eec25e87096ea72a8991cf97503b045afb9187c79ee81cf0a",
+  "baseline_sha256": "ce9fa9a1c7070e639e82a2000dfe09d158ee4efcf7d6cf51d4451b1933fb943e",
+  "decision": "source approved; native diagnostic and qualification still required",
+  "independent_checks": {
+    "added_lines": 15,
+    "deletions": 0,
+    "reconstruction": "Removing exactly the three reviewed addition blocks reproduces the original full file byte-for-byte.",
+    "all_existing_test_bodies_selectors_assertions_and_clicks_identical": true,
+    "original_deadlines_identical": true,
+    "unchanged_paths": [
+      "app/src/main",
+      "core/src/main",
+      ".github",
+      "scripts"
+    ],
+    "diff_check": "pass"
+  },
+  "findings": [
+    "Only the observer cache is refreshed before the existing native hierarchy lookup, on supported API34+.",
+    "The boolean clearCache result is recorded; it is never used as a success predicate.",
+    "Actual visible bounds, app ownership, unambiguous selector, actionable clickable ancestor and enabled control remain mandatory before the same one physical tap.",
+    "No exception swallowing, synthetic action, coordinate fallback, input replay, metadata mutation or extra wait was introduced.",
+    "All per-case original failures and captured evidence remain subject to the existing parser/gates."
+  ],
+  "evidence_basis": {
+    "first_diagnostic_run": 49414361996,
+    "original_assertion": "failure retained",
+    "observation": "Unchanged metadata and zero physical actions; B absent before cache refresh and present with enabled clickable ancestor afterward.",
+    "limitation": "First diagnostic ordinary-debug variant lacked the owned popup fixture; corrected full-class run is separately required."
+  }
+}

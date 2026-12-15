@@ -2,6 +2,8 @@ package dev.wut.browser.ui
 
 import android.Manifest
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.util.Base64
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.ui.graphics.asImageBitmap
@@ -25,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import dev.wut.browser.MainActivity
+import dev.wut.browser.engine.DirectHosts
 import dev.wut.browser.host.CloudHostService
 import dev.wut.browser.host.HostedWebView
 import kotlinx.coroutines.delay
@@ -37,6 +40,11 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean) {
     var lastReport by remember { mutableLongStateOf(0) }
     var details by remember { mutableStateOf(JSONObject()) }
     var show by remember { mutableStateOf(false) }
+    val previews = remember { mutableStateMapOf<String,Bitmap>() }
+    var monitor by remember { mutableStateOf("manage") }
+    var selected by remember { mutableStateOf("") }
+    var previewPeriod by remember { mutableLongStateOf(1000L) }
+    var confirm by remember { mutableStateOf<Pair<String,String>?>(null) }
     val running = state in setOf("ready", "connecting")
     fun manage(op: String, value: String = "") {
         activity.sendBroadcast(Intent(CloudHostService.QUERY).setPackage(activity.packageName)
@@ -48,15 +56,41 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean) {
     DisposableEffect(activity) {
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
+                if (intent.action == CloudHostService.PREVIEW) {
+                    if (!activity.hasWindowFocus() || !show || monitor == "manage") return
+                    val key = intent.getStringExtra("key") ?: return
+                    val jpeg = intent.getStringExtra("jpeg")?.takeIf { it.length in 4..80000 } ?: return
+                    val image = runCatching {
+                        val bytes = Base64.decode(jpeg,Base64.NO_WRAP)
+                        BitmapFactory.decodeByteArray(bytes,0,bytes.size)
+                    }.getOrNull()
+                    if (image != null) previews[key] = image
+                    return
+                }
                 state = intent.getStringExtra("state") ?: "off"
                 details = JSONObject(intent.getStringExtra("details") ?: "{}")
                 sessions = intent.getIntExtra("sessions", 0)
                 lastReport = SystemClock.elapsedRealtime()
             }
         }
-        ContextCompat.registerReceiver(activity, receiver, IntentFilter(CloudHostService.STATUS),
+        ContextCompat.registerReceiver(activity, receiver, IntentFilter(CloudHostService.STATUS).apply { addAction(CloudHostService.PREVIEW) },
             ContextCompat.RECEIVER_NOT_EXPORTED)
         onDispose { activity.unregisterReceiver(receiver) }
+    }
+    val dashboard = details.optJSONArray("dashboard")
+    val keys = List(dashboard?.length() ?: 0) { dashboard!!.getJSONObject(it).getString("key") }
+    LaunchedEffect(activity, show, monitor, selected, previewPeriod, keys, state) {
+        previews.keys.toList().filter { it !in keys || !show || monitor == "manage" ||
+            (monitor == "preview" && it != selected) }.forEach { previews.remove(it) }
+        if (!show || state != "ready" || monitor == "manage" || keys.isEmpty()) return@LaunchedEffect
+        var index = 0
+        while (true) {
+            if (activity.hasWindowFocus()) {
+                val key = if (monitor == "grid") keys[index++ % keys.size] else selected
+                if (key in keys) manage("preview",key)
+            }
+            delay(previewPeriod)
+        }
     }
     LaunchedEffect(activity) {
         while (true) {
@@ -69,7 +103,7 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean) {
     fun start() {
         lastReport = SystemClock.elapsedRealtime()
         state = "connecting"
-        runCatching { ContextCompat.startForegroundService(activity, service) }.onFailure { state = "failed" }
+        runCatching { ContextCompat.startForegroundService(activity, service.setAction(CloudHostService.START)) }.onFailure { state = "failed" }
     }
     val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) start() else state = "permission"
@@ -83,13 +117,15 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean) {
                 state == "failed" -> t("Cannot start. Check WebView and the network.", "เปิดไม่ได้ ตรวจ WebView และเครือข่าย")
                 state == "permission" -> t("Allow notifications to show Stop.", "อนุญาตการแจ้งเตือนเพื่อแสดงปุ่มหยุด")
                 !supported -> t("Requires Android 13+ and a compatible WebView.", "ต้องใช้ Android 13 ขึ้นไปและ WebView ที่รองรับ")
-                else -> t("Only paired devices can use your IP, data and battery. Silent snapshots at 1 FPS.",
-                    "เฉพาะเครื่องที่จับคู่จะใช้ IP อินเทอร์เน็ตและแบตเตอรี่ของคุณ ภาพ 1 FPS ไม่มีเสียง")
+                else -> t("Only paired devices can use your IP, data and battery. Silent snapshots. Stop revokes access.",
+                    "เฉพาะเครื่องที่จับคู่จะใช้ IP อินเทอร์เน็ตและแบตเตอรี่ของคุณ ภาพไม่มีเสียง กดหยุดเพื่อเพิกถอนสิทธิ์")
             }, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Switch(checked = running, enabled = running || supported, onCheckedChange = { enabled ->
             if (!enabled) {
-                activity.stopService(service)
+                // Explicit owner stop invalidates the activation and stored grants.
+                runCatching { activity.startService(service.setAction(CloudHostService.STOP)) }
+                    .onFailure { state = "failed"; return@Switch }
                 state = "off"
                 show = false
             } else if (Build.VERSION.SDK_INT >= 33) {
@@ -103,11 +139,66 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean) {
         Text(t("Manage host · code and devices", "จัดการโฮสต์ · รหัสและอุปกรณ์"))
     }
     if (!show) return
+    confirm?.let { (op,value) ->
+        AlertDialog(onDismissRequest = { confirm = null },
+            title = { Text(t("Confirm Host action","ยืนยันการจัดการ Host")) },
+            text = { Text(when(op) {
+                "relay" -> if (value.isBlank()) t("Disable this Host’s relay?", "ปิด Relay ของ Host นี้ใช่ไหม")
+                    else t("Allow $value to route encrypted sessions and see network metadata? Only allow a trusted operator.",
+                        "อนุญาตให้ $value ส่งต่อข้อมูลที่เข้ารหัสและเห็นข้อมูลเครือข่ายใช่ไหม เลือกผู้ดูแลที่ไว้ใจเท่านั้น")
+                "stopTab" -> t("Close this remote tab and remove its profile?", "ปิดแท็บนี้และลบโปรไฟล์ของแท็บใช่ไหม")
+                "pauseTab" -> t("Pause new images for this tab?", "พักการส่งภาพใหม่ของแท็บนี้ใช่ไหม")
+                "revoke" -> t("Remove this device and its tabs?", "เพิกถอนเครื่องนี้และปิดแท็บทั้งหมดของเครื่องนี้ใช่ไหม")
+                else -> t("Disconnect this device and close its tabs?", "ตัดการเชื่อมต่อและปิดแท็บทั้งหมดของเครื่องนี้ใช่ไหม")
+            }) },
+            confirmButton = { TextButton({ manage(op,value); confirm = null }) { Text(t("Confirm","ยืนยัน")) } },
+            dismissButton = { TextButton({ confirm = null }) { Text(t("Cancel","ยกเลิก")) } })
+    }
+    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+        Text(t("Start after reboot and unlock","เริ่มหลังเปิดเครื่องและปลดล็อก"),Modifier.weight(1f))
+        Switch(checked=details.optBoolean("boot"),onCheckedChange={ manage("boot",it.toString()) })
+    }
+    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+        Text(t("Keep CPU awake for active tabs while locked","ให้ CPU ทำงานขณะล็อกจอและมีแท็บใช้งาน"),Modifier.weight(1f))
+        Switch(checked=details.optBoolean("wake"),onCheckedChange={ manage("wake",it.toString()) })
+    }
+    Text(t("Android may restrict background operation. Power saving or severe heat releases the wake lock. Stop clears pairing and recovery.",
+        "Android อาจจำกัดงานเบื้องหลัง โหมดประหยัดพลังงานหรือความร้อนสูงจะปล่อย Wake Lock กดหยุดเพื่อล้างสิทธิ์และการกู้คืน"),
+        fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+    if (details.optBoolean("saving")) Text(t("Battery saver is on","กำลังประหยัดแบตเตอรี่"))
+    val displays=details.optInt("displays")
+    val dormant=details.optInt("dormant")
+    val battery=details.optInt("battery",-1)
+    val elapsed=details.optLong("upMs")
+    Text(t("$displays displays · $dormant waiting to reconnect","$displays จอเสมือน · $dormant รอเชื่อมต่อ"))
+    val fps=if (elapsed>1000) "%.2f".format(details.optLong("frames")*1000.0/elapsed) else "—"
+    Text(t("All tabs $fps FPS · battery ","รวม $fps FPS · แบตเตอรี่ ")+if(battery>=0) "$battery%" else "—")
+    HorizontalDivider(Modifier.padding(vertical = 8.dp))
     var name by remember(details.optString("name")) { mutableStateOf(details.optString("name")) }
     WutTextField(th, name, { name = it.take(48) }, label = { Text(t("Device name", "ชื่อเครื่อง")) })
     TextButton({ manage("name", name) }, enabled = name.isNotBlank()) { Text(t("Save name", "บันทึกชื่อ")) }
+    val route = details.optString("relayOrigin")
+    var relay by remember(route) { mutableStateOf(route) }
+    var editRoute by remember { mutableStateOf(false) }
+    TextButton({ editRoute = !editRoute }) { Text(t("Web connection · Relay","เชื่อมต่อเว็บ · Relay")) }
+    if (editRoute) {
+        Text(t("Ask the relay operator to allow this Host ID and your Web origin. Enter the same HTTPS origin in Wut Web, then create a new code.",
+            "ให้ผู้ดูแล Relay อนุญาต Host ID นี้กับเว็บไซต์ Wut ที่ใช้ กรอกที่อยู่ HTTPS เดียวกันใน Wut Web แล้วสร้างรหัสใหม่"),fontSize=12.sp)
+        SelectionContainer { Text(details.optString("peerId"),fontSize=12.sp) }
+        WutTextField(th,relay,{ relay = it.trim().take(262) },label={ Text("https://relay.example.org") })
+        val valid = relay.isBlank() || DirectHosts.publicOrigin(relay)
+        if (!valid) Text(t("Use a public HTTPS origin without a port or path","ใช้ HTTPS สาธารณะโดยไม่ระบุพอร์ตหรือเส้นทาง"))
+        Row {
+            TextButton({ confirm = "relay" to relay },enabled=valid && relay!=route && relay.isNotEmpty()) {
+                Text(t("Allow relay","อนุญาต Relay"))
+            }
+            if (route.isNotEmpty()) TextButton({ confirm = "relay" to "" }) { Text(t("Disable","ปิด Relay")) }
+        }
+    }
     Text(when {
         details.optBoolean("relay") -> t("Relay connected. Direct is tried first.", "เชื่อมต่อ Relay แล้ว ระบบจะลองทางตรงก่อน")
+        route.isNotEmpty() -> t("Relay offline. Check TLS, the approved Host ID and the network. Retrying.",
+            "ยังไม่เชื่อม Relay ตรวจ TLS การอนุญาต Host ID และอินเทอร์เน็ต ระบบกำลังลองใหม่")
         details.optBoolean("public") -> t("Internet address found. Incoming access is unverified.", "พบที่อยู่อินเทอร์เน็ต ยังไม่ยืนยันว่าเชื่อมเข้าจากภายนอกได้")
         details.optBoolean("lan") -> t("Private address only. NAT or CGNAT may block incoming connections. No relay.",
             "พบเฉพาะที่อยู่ภายใน NAT หรือ CGNAT อาจปิดกั้นการเชื่อมจากภายนอก ยังไม่มี Relay")
@@ -142,13 +233,53 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean) {
             Text(row.getString("name") + " · " + handle.take(10) + " · " +
                 if (row.getBoolean("active")) t("Active", "เชื่อมต่ออยู่") else t("Idle", "ไม่ได้เชื่อมต่อ"), fontSize = 12.sp)
             Row {
-                TextButton({ manage(if (paused) "resume" else "disconnect", handle) }) {
+                TextButton({ if (paused) manage("resume",handle) else confirm = "disconnect" to handle }) {
                     Text(if (paused) t("Allow again", "อนุญาตอีกครั้ง") else t("Disconnect", "ตัดการเชื่อมต่อ"))
                 }
-                TextButton({ manage("revoke", handle) }) { Text(t("Revoke", "เพิกถอนสิทธิ์")) }
+                TextButton({ confirm = "revoke" to handle }) { Text(t("Revoke", "เพิกถอนสิทธิ์")) }
             }
         }
     }
     Text(t("Running tabs", "แท็บที่กำลังทำงาน"))
-    details.optJSONArray("tabs")?.let { rows -> repeat(rows.length()) { Text(rows.getString(it), fontSize = 12.sp) } }
+    Row {
+        TextButton({ monitor="manage" }) { Text(t("Manage","จัดการ")) }
+        TextButton({ monitor="grid" }) { Text(t("Grid","ภาพรวม")) }
+    }
+    if (monitor!="manage") {
+        Text(t("Last received images · refresh interval","ภาพล่าสุดที่ได้รับ · ช่วงเวลารีเฟรช"))
+        Row { listOf(500L,1000L,5000L).forEach { period ->
+            TextButton({previewPeriod=period},enabled=previewPeriod!=period) {
+                Text((period / 1000.0).toString().removeSuffix(".0") + t(" s"," วิ"))
+            }
+        } }
+    }
+    if (monitor=="grid") keys.chunked(2).forEach { pair ->
+        Row(Modifier.fillMaxWidth()) {
+            pair.forEach { key ->
+                TextButton({ selected=key;monitor="preview" },Modifier.weight(1f)) {
+                    val bmp=previews[key]
+                    if (bmp!=null) Image(bmp.asImageBitmap(), t("Last received Host tab image","ภาพแท็บ Host ล่าสุดที่ได้รับ"), Modifier.fillMaxWidth().height(108.dp))
+                    else Text(key.take(6))
+                }
+            }
+        }
+    }
+    dashboard?.let { rows -> repeat(rows.length()) { i ->
+        val tab=rows.getJSONObject(i)
+        val key=tab.getString("key")
+        val paused=tab.optBoolean("paused")
+        Text(tab.optString("device")+" · "+tab.optString("title")+" · "+
+            t("Quality setting: ","ค่าคุณภาพที่ตั้งไว้: ")+tab.optInt("height")+"p",fontSize=12.sp)
+        if (monitor=="preview" && selected==key) previews[key]?.let {
+            Image(it.asImageBitmap(),t("Last received image for selected tab","ภาพล่าสุดที่ได้รับของแท็บที่เลือก"), Modifier.fillMaxWidth().height(176.dp))
+        }
+        Row {
+            TextButton({ selected=key;monitor="preview" }) { Text(t("Preview","ดูภาพ")) }
+            TextButton({ if (paused) manage("resumeTab",key) else confirm="pauseTab" to key }) {
+                Text(if (paused) t("Resume","ส่งต่อ") else t("Pause","พักภาพ"))
+            }
+            TextButton({ confirm="stopTab" to key }) { Text(t("Close","ปิดแท็บ")) }
+        }
+    } }
+
 }

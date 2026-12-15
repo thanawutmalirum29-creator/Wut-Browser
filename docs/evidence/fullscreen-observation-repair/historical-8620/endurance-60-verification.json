@@ -1,0 +1,47 @@
+{
+  "status": "independently_verified",
+  "binding": {
+    "run": 49366700829,
+    "head": "8620e2b2ab386df03d783b14994a0452175f39b3",
+    "source": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+    "tree": "8d924b5507a4cb36861de7840aad7fd6e129c813",
+    "parents": [
+      "f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e",
+      "8620e2b2ab386df03d783b14994a0452175f39b3"
+    ],
+    "base": "f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e",
+    "job": 151928585504,
+    "artifact": 16802464187,
+    "minutes": 60,
+    "channel": "preview",
+    "archiveSize": 31321,
+    "archiveDigest": "sha256:083fc7632e409e8d024195298a261c33e4483c27e9e92ee281a7489e2323e5d5"
+  },
+  "originalReportSHA256": "71ae077288040199c612273a5b8b6fdb523ed3f53b55db962906c1d6b18c2b98",
+  "sourceFilesVerified": 37,
+  "canonicalReportValidatorPassed": true,
+  "streams": 8,
+  "checkpoints": 121,
+  "continuousFramesAndBytes": true,
+  "durationMs": 3600265,
+  "perStreamSecondsRange": [
+    3600.2634228515626,
+    3600.2673259277344
+  ],
+  "measurementBaselineUTC": "2026-12-14T18:59:41.468539+00:00",
+  "measurementLastSampleUTC": "2026-12-14T19:59:41.735955+00:00",
+  "timestampBasis": "RTC stats baseline/last sample; report.started includes pre-measurement setup",
+  "reportStarted": "2026-12-14T18:59:11.653Z",
+  "reportFinished": "2026-12-14T19:59:43.817Z",
+  "browser": "158.0.8127.88",
+  "decodedFpsRange": [
+    12.409925229715881,
+    12.428535011074066
+  ],
+  "recovery": {
+    "droppedSignallingPost": 1,
+    "replacementLaunches": 0,
+    "survivorsAfterSelectedStop": 7
+  },
+  "scope": "Chromium, owned Orbit game, independent HTTPS loopback servers on one machine"
+}

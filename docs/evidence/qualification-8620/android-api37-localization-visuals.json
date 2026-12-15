@@ -1,0 +1,58 @@
+{
+  "reviewer": "android_recovery",
+  "source": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+  "run": 49366700829,
+  "artifactId": 16798519518,
+  "api": 37,
+  "providerVersion": "145.0.7632.218",
+  "viewedScreenshots": [
+    "localization/en.png",
+    "localization/th.png"
+  ],
+  "observations": [
+    {
+      "language": "en",
+      "exactLabel": "Port",
+      "labelClass": "android.widget.TextView",
+      "labelBounds": "[95,1157][159,1199]",
+      "visuallyReadableInRetainedNetworkSheet": true,
+      "actualSwipes": 3,
+      "settlementMilliseconds": [
+        1328,
+        1870,
+        2953
+      ],
+      "stableScrollBounds": "[53,333][1027,1857]",
+      "screenshotSha256": "b25fa3f1d7960b21969def959c15bff6abfeac867bdea0742f1e3bbe399f136a",
+      "hierarchySha256": "32d38060e77b4ba6eac9b45a4d6d6a4f3aaf73544c239134881140b96eead34f",
+      "sameDocumentAndWebView": true,
+      "restoredLanguage": "en",
+      "appliedMode": "SYSTEM",
+      "probeStatus": "IDLE"
+    },
+    {
+      "language": "th",
+      "exactLabel": "พอร์ต",
+      "labelClass": "android.widget.TextView",
+      "labelBounds": "[95,1094][176,1137]",
+      "visuallyReadableInRetainedNetworkSheet": true,
+      "actualSwipes": 2,
+      "settlementMilliseconds": [
+        1495,
+        1010
+      ],
+      "stableScrollBounds": "[53,333][1027,1857]",
+      "screenshotSha256": "f778485da2afcacbe5fa00bd96735a157aca0a598c324fd37e69039dd018bb60",
+      "hierarchySha256": "698eeb53174b26b3eba20be998e30cba3bb80b2f6b7a31f64887587cc4715b98",
+      "sameDocumentAndWebView": true,
+      "restoredLanguage": "th",
+      "appliedMode": "SYSTEM",
+      "probeStatus": "IDLE"
+    }
+  ],
+  "originalSessionRestored": true,
+  "externalNavigation": false,
+  "proxyApplied": false,
+  "networkProbeStarted": false,
+  "scope": "Direct visual review of the two original API37 Network captures plus exact hierarchy/gesture and mandatory runtime assertions. Current API35 has no capture because setup failed."
+}

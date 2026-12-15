@@ -29,6 +29,10 @@ legacy_started=0
 capture_resource_state() {
   local label=$1
   mkdir -p "$out/resource-provenance"
+  # Host capacity/pressure is distinct from the Android guest measurements below.
+  # Observation failures remain visible and never alter the test result or deadline.
+  timeout 5s python3 scripts/android_runner_resources.py "$out/resource-provenance/runner-$label.json" \
+    2> "$out/resource-provenance/runner-$label-error.txt" || true
   timeout 15s adb shell dumpsys -t 10 thermalservice > "$out/resource-provenance/thermal-$label.txt" 2>&1 || true
   timeout 5s adb shell cat /proc/meminfo > "$out/resource-provenance/kernel-memory-$label.txt" 2>&1 || true
   timeout 15s adb shell dumpsys -t 10 meminfo > "$out/resource-provenance/system-memory-$label.txt" 2>&1 || true

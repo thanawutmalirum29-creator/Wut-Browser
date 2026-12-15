@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: native peer accepts authenticated fragmented replies and retains address validation
+ok 1 - native peer accepts authenticated fragmented replies and retains address validation
+  ---
+  duration_ms: 324.245204
+  type: 'test'
+  ...
+# Subtest: silent native peer retains the existing information timeout
+ok 2 - silent native peer retains the existing information timeout
+  ---
+  duration_ms: 3506.992508
+  type: 'test'
+  ...
+# Subtest: continuously progressing information reply cannot retain a native socket
+ok 3 - continuously progressing information reply cannot retain a native socket
+  ---
+  duration_ms: 3512.896655
+  type: 'test'
+  ...
+# Subtest: command response deadline preserves the same packet on fallback without replaying input
+ok 4 - command response deadline preserves the same packet on fallback without replaying input
+  ---
+  duration_ms: 20043.372427
+  type: 'test'
+  ...
+# Subtest: late authenticated completion is rejected even if deadline delivery is delayed
+ok 5 - late authenticated completion is rejected even if deadline delivery is delayed
+  ---
+  duration_ms: 4030.783667
+  type: 'test'
+  ...
+# Subtest: only an authenticated request-bound peer reply produces a recovery rejection
+ok 6 - only an authenticated request-bound peer reply produces a recovery rejection
+  ---
+  duration_ms: 11.466804
+  type: 'test'
+  ...
+# Subtest: peer pairing consumes an invitation, rejects tampering, binds the device and allows 130 sessions
+ok 7 - peer pairing consumes an invitation, rejects tampering, binds the device and allows 130 sessions
+  ---
+  duration_ms: 57.606988
+  type: 'test'
+  ...
+# Subtest: opaque relay routes only to the registered device and returns its authenticated response
+ok 8 - opaque relay routes only to the registered device and returns its authenticated response
+  ---
+  duration_ms: 92.42841
+  type: 'test'
+  ...
+# Subtest: Android and Desktop recover the same single-use WUT2 grant after a dropped reply
+ok 9 - Android and Desktop recover the same single-use WUT2 grant after a dropped reply
+  ---
+  duration_ms: 1.809359
+  type: 'test'
+  ...
+# Subtest: browser relay requires exact owner-approved sites and host IDs
+ok 10 - browser relay requires exact owner-approved sites and host IDs
+  ---
+  duration_ms: 31.769843
+  type: 'test'
+  ...
+# Subtest: Desktop reopens a sealed pending WUT2 grant without the QR, even after losing both replies
+ok 11 - Desktop reopens a sealed pending WUT2 grant without the QR, even after losing both replies
+  ---
+  duration_ms: 22.85634
+  type: 'test'
+  ...
+# Subtest: Forgetting a pending WUT2 host wins over a delayed success
+ok 12 - Forgetting a pending WUT2 host wins over a delayed success
+  ---
+  duration_ms: 1.669798
+  type: 'test'
+  ...
+# Subtest: WUT2 retries, health checks and tab metrics stay on the desktop bridge
+ok 13 - WUT2 retries, health checks and tab metrics stay on the desktop bridge
+  ---
+  duration_ms: 4.191232
+  type: 'test'
+  ...
+# Subtest: desktop session bridge preserves typed recovery and never infers it from exception text
+ok 14 - desktop session bridge preserves typed recovery and never infers it from exception text
+  ---
+  duration_ms: 6.952965
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 31631.804055

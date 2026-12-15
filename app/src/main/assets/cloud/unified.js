@@ -8,7 +8,9 @@
   const th = document.documentElement.lang === 'th'
   const tr = (en, thai) => th ? thai : en
   const id = params.get('id'), requested = params.get('host')
-  const image = $('img'), video = $('video'), stage = $('main')
+  const docked = window.parent !== window && params.get('toolbar') === 'pane'
+  if (docked) document.documentElement.classList.add('wut-docked')
+  const image = $('#snapshot'), video = $('video'), stage = $('main')
   const validHost = s => typeof s === 'string' && /^[a-f0-9]{64}$/.test(s)
   const gateway = value => {
     try {
@@ -26,17 +28,131 @@
     return ''
   }
   let url = https(params.get('url')), title = '', state = 'Offline'
-  let host, alternate, endpoints = [], session, seq = 0, known, objectURL, latency
-  let polling = false, connected = false, closed = false, timer, failures = 0, streaming, queue = Promise.resolve()
+  let host, alternate, endpoints = [], session, seq = 0, known, latency
+  let polling = false, connected = false, closed = false, timer, failures = 0, streaming, queue = Promise.resolve(), pendingActions = 0
   let intersecting = true, shown = true, applying = false, joining = false, lastPublished
   const visible = () => shown && intersecting && !document.hidden
+  // CSS pixels, not device pixels. Keep the full aspect ratio when a large
+  // pane exceeds the Host's compositor budget. Ignore hidden/zero-sized panes.
+  const paneSize = () => {
+    const [w,h] = smart.fit(stage.clientWidth,stage.clientHeight)
+    if (!w || !h || !visible()) return
+    const scale = Math.min(2048 / Math.max(w, h), Math.sqrt(2400000 / (w * h)),
+      Math.max(1, 64 / Math.min(w, h)))
+    const width = Math.floor(w * scale), height = Math.floor(h * scale)
+    if (Math.min(width, height) < 64 || Math.max(width, height) > 8 * Math.min(width, height)) return
+    return { width, height }
+  }
+  const sameSize = (a, b) => a?.width === b?.width && a?.height === b?.height
+  let fitted, autoFit, fitTimer, fitting = false, retriedSize, pendingQuality
+  function resize() {
+    clearTimeout(fitTimer)
+    fitTimer = setTimeout(fit, 120)
+  }
+  async function fit() {
+    const view = paneSize()
+    if (!view || closed || !connected || !autoFit || fitting || sameSize(fitted, view)) return
+    if (applying) return resize()
+    releasePointer()
+    fitting = true
+    advance(true)
+    try {
+      const height = session.fps===1 ? smart.captureHeight(session.height) : session.height
+      const result = await rpc('quality', { view, height, fps: session.fps })
+      autoFit = result.autoFit === true
+      if (autoFit) session.hostHeight = height
+      fitted = autoFit ? view : undefined
+      known = undefined
+      invalidate(true)
+      if (!sameSize(view, paneSize())) resize()
+    } catch {
+      if (!closed && navigator.onLine) fitTimer = setTimeout(fit, 3000)
+    } finally {
+      fitting = false
+      // Keep resize and quality requests serialized across gateway failover.
+      // Read the latest controls after either a successful or a failed fit.
+      if (pendingQuality) {
+        const next = pendingQuality
+        pendingQuality = undefined
+        void quality(next,true)
+      }
+      if (connected) schedule(0)
+    }
+  }
+  let touchScroll = false
+  $('#touch-mode span').textContent = tr('Swipe to scroll · off for mouse drag', 'ปัดเพื่อเลื่อน · ปิดเพื่อลากแบบเมาส์')
+  $('#swipe').onchange = () => {
+    if (session) { session.swipe = $('#swipe').checked; void persist() }
+  }
+  function capability(result, view) {
+    smart.capabilities(result,host?.rtc)
+    touchScroll = result.touchScroll === true
+    $('#touch-mode').hidden = !touchScroll
+    $('#swipe').checked = session.swipe !== false
+    // A retained receiver can outlive the Host process. Re-negotiate when
+    // the response changes, including the first frame after an upgrade.
+    const supported = result.autoFit === true
+    if (autoFit === supported) return
+    autoFit = supported
+    fitted = supported ? view : undefined
+    retriedSize = undefined
+    if (supported) resize()
+  }
+  function geometry() {
+    const view = paneSize()
+    const w = video.hidden ? image.width : video.videoWidth
+    const h = video.hidden ? image.height : video.videoHeight
+    const mismatch = view && w && h && Math.abs(w * view.height - h * view.width) > 2 * Math.max(view.height, view.width)
+    if (autoFit && mismatch && !fitting && sameSize(fitted, view) && !sameSize(retriedSize, view)) {
+      // An idempotent open can refer to a previous viewport. Retry once
+      // per size rather than inferring success from the request alone.
+      retriedSize = view
+      fitted = undefined
+      resize()
+    }
+    if (!mismatch && view && h && sameSize(fitted, view)) retriedSize = undefined
+    const legacy = autoFit === false && direct
+    const message = legacy ? tr('Legacy Host · fixed layout, up to ', 'Host รุ่นเดิม · คงขนาดหน้าเว็บ ส่งได้สูงสุด ') +
+      session.hostHeight + tr('p · Run wut update on the VPS for Auto Fit', 'p · รัน wut update บน VPS เพื่อใช้ Auto Fit')
+      : direct && autoFit && !touchScroll ? tr('Run wut update on the VPS for the portrait and swipe fixes', 'รัน wut update บน VPS เพื่อแก้ภาพแนวตั้งและการปัดเลื่อน')
+      : mismatch ? tr('Frame ratio differs from pane', 'สัดส่วนภาพยังไม่ตรงกับจอ') : ''
+    $('#geometry').textContent = ['Web 0.3.6 · Fit 4', view && tr('Pane ', 'จอ ') + view.width + '×' + view.height,
+      w && tr('Image ', 'ภาพ ') + w + '×' + h, message].filter(Boolean).join(' · ')
+    $('#refit').hidden = !autoFit
+    if (legacy || mismatch) $('#signal').textContent = (legacy ? '⚠ Host' : '↻ Fit') + ' · ' + (host?.name || 'Cloud')
+  }
+  $('#refit').textContent = tr('Retry Auto Fit', 'ปรับภาพให้พอดีอีกครั้ง')
+  $('#refit').onclick = () => { fitted = retriedSize = undefined; void fit() }
   let wasVisible = visible()
-  let lastSnapshot = -Infinity, nextPoll = false, epoch = 0, connectedAt
+  let lastSnapshot = -Infinity, nextPoll = false, epoch = 0, intentEpoch = 0, connectedAt
   const network = new WutNetwork()
   let rtpJitter, rtpLost, inputDelay
-  const plan = () => network.plan(performance.now(), session, host)
-  function invalidate() {
+  const plan = () => {
+    const result = network.plan(performance.now(), session, host)
+    if (!result.kbps && session.fps === 1 && [2, 5, 10].includes(session.snapshotRate)) {
+      result.period = 1000 / session.snapshotRate
+    }
+    return smart.adjust(result)
+  }
+  const diagnostic = (stage, start, error) => {
+    if (!direct) return
+    const step = { stage, state: error ? 'FAIL' : 'PASS', ms: Math.round(performance.now() - start),
+      status: error ? error.status : 200, reason: error?.reason }
+    window.dispatchEvent(new CustomEvent('wut-direct-step', { detail: { machine: direct.id, step } }))
+  }
+  function cancelIntent(preserveDemand = false) {
+    intentEpoch++
+    if (preserveDemand !== true) smart.cancelDemand()
+  }
+  function advance(fitOnly = false,preserveDemand = false) {
     epoch++
+    // Only an internal Auto Fit transition can retain a consumed one-shot
+    // image request. User settings/input, visibility and network changes end
+    // that intent even when their old response is still being decoded.
+    if (fitOnly !== true) cancelIntent(preserveDemand)
+  }
+  function invalidate(fitOnly = false,preserveDemand = false) {
+    advance(fitOnly,preserveDemand)
     lastSnapshot = -Infinity
     if (connected) schedule(0)
   }
@@ -57,9 +173,9 @@
     $('#mode').parentElement.firstChild.textContent = 'เครือข่าย'
     $('summary').textContent = 'รายละเอียด'
     const names = ['อัตโนมัติ', 'ประหยัดสูงสุด', 'สมดุล', 'คุณภาพสูง', 'กำหนดเอง']
-    Array.from($('#mode').options).forEach((opt, i) => { opt.textContent = names[i] })
+    Array.from($('#mode').options).slice(0, names.length).forEach((opt, i) => { opt.textContent = names[i] })
     $('#rate').parentElement.firstChild.textContent = 'โหมดภาพ'
-    $('#height').parentElement.firstChild.textContent = 'ความละเอียด'
+    $('#height').parentElement.firstChild.textContent = 'เป้าหมายความสูงภาพ'
     $('#privacy').textContent = 'เจ้าของเครื่องอาจเห็นกิจกรรมของคุณ ใช้บัญชีส่วนตัวบนเครื่องที่เชื่อถือได้เท่านั้น'
   }
   const storeKey = 'wut.network.tab.v1.' + id
@@ -70,8 +186,14 @@
     if (desktop) return desktop.saveSession(id, session).catch(() => false)
     try { storage().setItem(storeKey, JSON.stringify(session)) } catch {}
   }
+  const smart = WutStreamControls.create({
+    tr, session:()=>session, website:()=>url, active:visible, save:persist,
+    setVideo:()=>{ if (connected) void quality({fps:1}) },
+    wake:()=>{ known=undefined; resize(); invalidate() }
+  })
   const info = () => ({ url, title, host: host?.name || 'Cloud', status: state })
   const emit = data => {
+    inputNotice()
     if (https(data?.url)) url = https(data.url)
     if (typeof data?.title === 'string') title = data.title.replace(/[\p{C}]/gu, '').slice(0, 160)
     const detail = info()
@@ -81,22 +203,26 @@
       window.dispatchEvent(new CustomEvent('wut-location', { detail }))
     }
     $('#signal').textContent = '☁ ' + detail.host + (state === 'Online' ? '' : ' · ' + label(state))
+    geometry()
     const now = performance.now()
     const elapsed = connectedAt == null ? 0 : (now - connectedAt) / 1000
     const metrics = [tr('Receiver · current visit', 'เครื่องนี้ · รอบปัจจุบัน')]
     const summary = [detail.host, label(state)]
+    if (autoFit && fitted) metrics.push('Auto Fit · ' + fitted.width + ' × ' + fitted.height + ' CSS px')
     if (elapsed >= 1) {
       metrics.push(Math.floor(elapsed) + tr(' s · reconnects ', ' วินาที · ต่อใหม่ ') + network.reconnects)
       metrics.push(tr('Mean payload ', 'ข้อมูลเฉลี่ย ') + '↓ ' + ((inbound + rtcBytes) * 8 / elapsed / 1000).toFixed(1) +
         ' ↑ ' + (outbound * 8 / elapsed / 1000).toFixed(1) + ' kbps')
     }
+    const budget = session?.fps === 1 && plan().kbps
+    if (budget) metrics.push(tr('Target per tab ', 'เป้าหมายต่อแท็บ ') + budget + ' kbps')
     if (inputDelay != null) metrics.push(tr('Input ACK ', 'ยืนยันคำสั่ง ') + inputDelay + ' ms')
     if (network.variation != null) metrics.push(tr('Response variation ', 'ความแปรผันเวลาตอบ ') + Math.round(network.variation) + ' ms')
     if (network.goodput != null) metrics.push(tr('Last image payload ', 'ข้อมูลภาพล่าสุด ') + Math.round(network.goodput) + ' kbps')
     if (rtpJitter != null) metrics.push('RTP jitter ' + Math.round(rtpJitter * 1000) + ' ms')
     if (rtpLost != null) metrics.push(tr('RTP packets lost ', 'แพ็กเก็ต RTP ที่สูญหาย ') + rtpLost)
     if (latency != null) metrics.push(tr('Session RTT ', 'เวลาไปกลับ ') + latency + ' ms')
-    const height = video.hidden ? image.naturalHeight : video.videoHeight
+    const height = video.hidden ? image.height : video.videoHeight
     if (height) {
       const mode = video.hidden ? 'Snapshot' + (elapsed >= 1 ? ' · ' + (network.frames / elapsed).toFixed(2) + ' FPS' : '') : 'WebRTC' + (videoRate != null ? ' · ' + videoRate + ' FPS' : '')
       summary.push(mode + ' · ' + height + 'p')
@@ -113,10 +239,12 @@
     if (cpu.length) metrics.push(cpu.join(' · '))
     if (host?.gpu) metrics.push(host.gpu)
     if (host?.freeMiB != null) metrics.push('RAM ' + Math.round(host.freeMiB) + (host.totalMiB ? '/' + host.totalMiB : '') + tr(' MiB free', ' MiB ว่าง'))
+    if (host?.swapMiB != null) metrics.push('Swap · ' + Math.round(host.swapMiB) + ' MiB')
     if (host?.sessions != null) metrics.push(host.sessions + '/' + (host.unbounded ? '∞' : host.capacity) + tr(' sessions', ' เซสชัน'))
     const output = $('output')
     Object.assign(output.dataset, { inbound, outbound, rtc: rtcBytes, rtt: latency ?? '' })
     output.textContent = metrics.join('\n')
+    smart.metrics()
   }
   // Count acknowledged JSON bodies in UTF-8 and decoded WebRTC RTP payloads.
   // Excludes HTTP/TLS headers and requests with no response. Never estimate from FPS.
@@ -139,30 +267,64 @@
     } catch { /* An engine may not expose transport statistics. */ }
   }
   function status(value, reason = '') {
+    if (state === 'Online' && value !== 'Online') {
+      // A frame can reconnect before an earlier control ACK comes back.
+      // Retire the whole old queue, including its open batch and local holds.
+      inputEpoch++
+      focusEpoch++
+      if (remotePointer && !touchScroll) inputPaused = true
+      waiting = undefined
+      pressed.clear()
+      const pointer = held?.id
+      held = undefined
+      if (pointer != null && stage.hasPointerCapture(pointer)) stage.releasePointerCapture(pointer)
+      window.WutKeyboard?.hide()
+    }
     state = value
+    if (value === 'Online') {
+      if (remotePointer && !touchScroll) inputPaused = true
+      releaseInterruptedHolds()
+    }
     $('section').hidden = state === 'Online'
     $('#status').textContent = label(value)
     $('#reason').textContent = reason
     $('#retry').hidden = !['Offline', 'Unreachable'].includes(value)
     $('#alternative').hidden = !alternate || state !== 'Unreachable'
+    inputNotice()
     emit()
   }
+  function inputNotice() {
+    if (state !== 'Online') return
+    $('section').hidden = !inputPaused
+    if (!inputPaused) return
+    $('#status').textContent = tr('Input paused', 'พักการควบคุม')
+    $('#reason').textContent = tr('Input paused after interruption. Stop this tab and reopen it to resume controls.',
+      'พักการควบคุมหลังการเชื่อมต่อขาด หากต้องการควบคุมต่อ ให้หยุดแท็บนี้แล้วเปิดใหม่')
+    $('#retry').hidden = $('#alternative').hidden = true
+  }
   let direct
-  async function request(path, body, safeRetry = true) {
+  async function request(path, body, safeRetry = true, observation) {
+    const started = inputEpoch
     if (direct) {
-      if (!body) return { hosts: [direct], recommended: direct.id }
+      if (!body) {
+        const fresh = await window.WutDirect('metrics', direct.id)
+        return { hosts: [fresh], recommended: direct.id }
+      }
       const at = performance.now()
       let result
       const send = () => window.WutDirect('session', body)
       try { result = await send() }
       catch (error) {
-        if (body.op !== 'control' || !safeRetry || error.status < 500 || closed || !navigator.onLine) throw error
+        if (body.op !== 'control' || started !== inputEpoch || !safeRetry || error.error === 'recovering' ||
+            error.status < 500 || closed || !navigator.onLine) throw error
         result = await send() // Same sequence, grant and tab only.
       }
+      const received = encoder.encode(JSON.stringify(result)).length
+      outbound += encoder.encode(JSON.stringify(body)).length
+      inbound += received
+      if (observation) observation.bytes += received
       if (closed) throw Error('Closed')
       latency = Math.round(performance.now() - at)
-      outbound += encoder.encode(JSON.stringify(body)).length
-      inbound += encoder.encode(JSON.stringify(result)).length
       return result
     }
     let error
@@ -182,6 +344,7 @@
         if (payload) outbound += encoder.encode(payload).length
         const bytes = await response.arrayBuffer()
         inbound += bytes.byteLength
+        if (observation) observation.bytes += bytes.byteLength
         if (!response.ok) throw Object.assign(new Error('Gateway unavailable'), { status: response.status })
         const result = JSON.parse(decoder.decode(bytes))
         if (closed && body?.op !== 'close') throw new Error('Closed')
@@ -190,13 +353,14 @@
         return result
       } catch (e) {
         error = e
-        if (!safeRetry || closed || (e.status < 500 && e.status !== 404)) break
+        if (!safeRetry || closed || (body?.op === 'control' && started !== inputEpoch) ||
+            (e.status < 500 && e.status !== 404)) break
       }
     }
     throw error || new Error('No gateway')
   }
-  const rpc = (op, args = {}, retry = true) => request('/v1/session',
-    { ...args, op, host: session.host, token: session.token, id }, retry)
+  const rpc = (op, args = {}, retry = true, observation) => request('/v1/session',
+    { ...args, op, host: session.host, token: session.token, id }, retry, observation)
   function schedule(delay) {
     clearTimeout(timer)
     if (closed) return
@@ -210,13 +374,15 @@
     pc?.close()
     video.srcObject = null
     video.hidden = true
-    image.hidden = !objectURL
+    image.hidden = !image.width
   }
   async function unavailable(error) {
     if (closed) return
     failures++
     const gone = error?.status === 410
     const reason = gone ? tr('Session ended. A new tab cannot transfer live game state.', 'เซสชันสิ้นสุดแล้ว แท็บใหม่จะไม่ย้ายสถานะเกมที่กำลังเล่น')
+      : error?.status === 429 ? tr('Host busy or low on memory. Retrying…', 'เครื่องไม่ว่างหรือหน่วยความจำเหลือน้อย กำลังลองใหม่…')
+      : error?.status ? 'HTTP ' + error.status
       : error?.reason || tr('Waiting for the same host…', 'กำลังรอเครื่องเดิม…')
     status(gone || failures >= 3 ? 'Unreachable' : !session ? 'Offline' : 'Recovering', reason)
     if (state === 'Unreachable') {
@@ -229,30 +395,49 @@
     if (!gone && navigator.onLine) schedule(Math.min(30000, 1000 * 2 ** Math.min(5, failures - 1)))
   }
   async function poll() {
-    if (closed || joining || polling || applying) return
+    if (closed || joining || polling || applying || fitting || pendingActions) return
     if (!navigator.onLine) return status('Offline', tr('Waiting for network…', 'กำลังรอเครือข่าย…'))
     if (!connected) return join()
     const hidden = !visible()
-    const metadataOnly = hidden || !video.hidden
     const at = performance.now()
     const version = epoch
-    const { period, height, jpeg } = plan()
-    if (!metadataOnly && buffered && state === 'Online') return schedule(100)
-    if (!metadataOnly && at - lastSnapshot < period) return schedule(Math.ceil(period - (at - lastSnapshot)))
-    if (!metadataOnly) lastSnapshot = at
+    const intent = intentEpoch, owner = session
+    const { period, height, jpeg, kbps } = plan()
+    const mode = session.mode
+    const wait = network.wait(at, mode)
+    if (buffered && state === 'Online' && !hidden) return schedule(100)
     polling = true
     nextPoll = false
+    let permit,metadataOnly=true,charged=false
+    const ownsIntent = () => !closed && session===owner && intent===intentEpoch
+    const currentSnapshot = () => ownsIntent() && connected && navigator.onLine && video.hidden && session.fps===1
+    const retryAfterFit = () => {
+      if (version!==epoch && currentSnapshot() && visible()) smart.retry(permit)
+    }
+    const observation = { bytes:0 }
     try {
-      // Hidden tabs keep the session alive without requesting images. The
-      // game and its profile remain on the host through tab switches.
-      const result = await rpc('frame', {
-        ...(metadataOnly ? { metadataOnly, suspend: hidden } : { known, capture: { height, jpeg } })
-      })
+      // Periodic metadata keeps the session alive even at 0 FPS and during
+      // very long byte-debt intervals. Input never queues behind this permit.
+      permit = await smart.permit(hidden,!video.hidden,at,lastSnapshot,period,wait,ownsIntent)
+      // Reconcile lost controls even when images are frozen or throttled.
+      if (permit.sleep && state !== 'Online') permit = {metadata:true,wait:1}
+      if (permit.sleep) return schedule(nextPoll ? 0 : permit.sleep)
+      if (version !== epoch || !ownsIntent() || buffered && !hidden && state === 'Online') return schedule(0)
+      metadataOnly = !!permit.metadata
+      if (!metadataOnly) lastSnapshot = at
+      const fps = kbps ? 1 : [1,2,5,10].find(rate => rate >= 1000 / period) || 10
+      const result = await rpc('frame', metadataOnly ? { metadataOnly, suspend: hidden } :
+        permit.probe ? {probe:true,capture:{height:64,jpeg:30,fps:1}} : { known, capture:{height,jpeg,fps} }, true, observation)
+      const bytesIn = metadataOnly ? 0 : observation.bytes
+      if (!metadataOnly && kbps) { network.charge(mode,at,bytesIn); charged=true }
+      await smart.settle(permit,bytesIn,result,currentSnapshot())
+      permit.ticket = null
       // A response begun before a switch, change of mode or input must not
       // replace the newer display or acknowledge a sequence after recovery.
-      if (closed || version !== epoch) return schedule(0)
+      if (closed || version !== epoch) { retryAfterFit(); return schedule(0) }
+      capability(result)
       const now = performance.now()
-      if (!metadataOnly && visible()) {
+      if (!metadataOnly && !permit.probe && visible()) {
         if (result.data) {
           const raw = atob(result.data)
           const bytes = new Uint8Array(raw.length)
@@ -261,35 +446,81 @@
           const decoded = new Image()
           decoded.src = next
           try {
-            await decoded.decode()
-            if (closed || version !== epoch || !visible() || !video.hidden) return schedule(0)
-            if (objectURL) URL.revokeObjectURL(objectURL)
-            image.src = objectURL = next
+            try { await decoded.decode() }
+            catch { throw Object.assign(Error('Invalid image'), { reason: 'decode' }) }
+            if (closed || version !== epoch || !visible() || !video.hidden) {
+              retryAfterFit()
+              return schedule(0)
+            }
+            // The decoder stays off-DOM. iPad browsers can offer an image
+            // action sheet for a visible blob URL even with callout disabled.
+            const first = !image.width
+            if (image.width !== decoded.naturalWidth) image.width = decoded.naturalWidth
+            if (image.height !== decoded.naturalHeight) image.height = decoded.naturalHeight
+            image.getContext('2d', { alpha: false }).drawImage(decoded, 0, 0)
+            if (first || state !== 'Online') diagnostic('frame', at)
+            smart.painted(bytes.length, performance.now()-now)
+            network.frames++
+            image.dataset.frame = network.frames
             image.hidden = false
             known = result.hash
           } finally {
-            if (next !== objectURL) URL.revokeObjectURL(next)
+            URL.revokeObjectURL(next)
           }
         }
         // Count a corrupt frame as a failure only, and ignore stale decodes.
         network.sample({ now, elapsed: now - at, bytes: result.data?.length ?? 0, host })
       }
-      if (Number.isSafeInteger(result.seq)) seq = Math.max(seq, result.seq)
+      if (!metadataOnly && image.width && state === 'Recovering') diagnostic('frame', at)
+      acknowledge(result.seq)
       if (connectedAt != null && state !== 'Online') network.reconnects++
       connectedAt ??= at
       failures = 0
       if (!navigator.onLine) return status('Offline', tr('Waiting for network…', 'กำลังรอเครือข่าย…'))
       if (state !== 'Online') status('Online')
+      else if (inputPaused && !pointerCleanup && (touchScroll || remoteKeys.size || pendingCleanup)) releaseInterruptedHolds()
       emit(result)
       void sampleVideo(streaming)
-      const delay = hidden ? 20000 : !video.hidden ? 10000 : Math.max(0, plan().period - (performance.now() - at))
+      const delay = metadataOnly ? permit.wait : smart.forced() ? 0 :
+        Math.max(0, Math.min(20000,plan().period - (performance.now()-at)))
       clearTimeout(timer)
       if (!closed) timer = setTimeout(poll, nextPoll || hidden !== !visible() ? 0 : delay)
     } catch (e) {
-      if (version !== epoch) return schedule(0)
+      if (version !== epoch) { retryAfterFit(); return schedule(0) }
+      diagnostic('frame', at, e)
       if (!metadataOnly) network.sample({ now: performance.now(), failed: true })
+      // Only an authenticated peer rejection can ask for this. Recovery uses
+      // a fresh request with the existing tab capability; it never replays a
+      // navigation or input. Hidden/closed panes must not allocate a page.
+      if (direct && e.error === 'recovering' && !closed && visible()) {
+        status('Recovering', tr('Restoring this tab…', 'กำลังกู้คืนแท็บนี้…'))
+        try {
+          const view = paneSize()
+          const result = await rpc('open', { view, url, height:session.height, fps:1 }, false)
+          if (closed || version !== epoch) return schedule(0)
+          capability(result, view)
+          acknowledge(result.seq)
+          known = undefined
+          lastSnapshot = -Infinity
+          emit(result)
+          // If a Host still cannot serve a frame, avoid an open/frame loop.
+          failures++
+          return schedule(failures===1 ? 0 : Math.min(30000,1000 * 2 ** Math.min(5,failures-1)))
+        } catch (error) { e = error }
+      }
       await unavailable(e)
-    } finally { polling = false }
+    } finally {
+      // The HTTP body may have arrived after the pane closed or before a
+      // rejected/invalid response. Discarding it must not refund those bytes.
+      if (permit?.ticket) {
+        if (!charged && !metadataOnly && kbps && observation.bytes) network.charge(mode,at,observation.bytes)
+        await smart.settle(permit,metadataOnly ? 0 : observation.bytes,null,currentSnapshot())
+      }
+      polling = false
+      // A budget transaction may await another receiver's Web Lock after an
+      // immediate wake has already fired. Consume that wake after settlement.
+      if (nextPoll) { nextPoll = false; schedule(0) }
+    }
   }
   async function join() {
     if (closed || joining) return
@@ -344,6 +575,9 @@
         await persist()
       }
       if (closed) return
+      // Legacy quality(height) resizes the remote page. Remember the
+      // original negotiated height across reloads and only scale captures.
+      session.hostHeight ??= session.height
       session.mode ??= 'auto'
       session.jpeg ??= 67
       $('#mode').value = session.mode
@@ -351,26 +585,36 @@
       $('#mode').disabled = session.fps !== 1
       $('#compression').hidden = session.mode !== 'custom' || session.fps !== 1
       $('#height').value = String(session.height)
-      $('#rate').value = String(session.fps)
+      if (![2, 5, 10].includes(session.snapshotRate)) session.snapshotRate = 1
+      $('#rate').value = session.fps === 1 && session.snapshotRate > 1 ? 's' + session.snapshotRate : String(session.fps)
       if (!session.opened) {
-        const result = await rpc('open', { url, height: session.height, fps: 1 })
+        const before = performance.now()
+        const view = paneSize()
+        const result = await rpc('open', { view, url, height: session.height, fps: 1 }).catch(error => {
+          diagnostic('open', before, error)
+          throw error
+        })
+        diagnostic('open', before)
+        capability(result, view)
         session.opened = true
         persist()
         emit(result)
       }
+      await smart.join()
       connected = true
       schedule(0)
       if (session.fps > 1 && visible()) void quality()
     } catch (e) { await unavailable(e) }
     finally { joining = false }
   }
+  let inputEpoch = 0
   function ordered(fn) {
-    const next = queue.then(async () => {
-      if (closed || !connected || state !== 'Online') return false
-      return fn()
-    })
+    if (closed || !connected || state !== 'Online') return Promise.resolve(false)
+    const generation = inputEpoch
+    const current = () => !closed && connected && state === 'Online' && generation === inputEpoch
+    const next = queue.then(() => current() && fn(current))
     queue = next.catch(() => {
-      if (!closed) {
+      if (current()) {
         // Reconcile the host's last acknowledged sequence before new input.
         status('Recovering', tr('Checking input status…', 'กำลังตรวจสอบคำสั่ง…'))
         invalidate()
@@ -379,17 +623,81 @@
     })
     return queue
   }
+  // Retain possible issued holds even if a frame predates control intake.
+  // A frame reports sequence reservation, not successful native execution.
+  const remoteKeys = new Set()
+  let remotePointer = false, pendingCleanup, inputPaused = false, pointerCleanup = false
+  function acknowledge(value) {
+    if (Number.isSafeInteger(value)) seq = Math.max(seq,value)
+  }
+  function trackHolds(commands,results) {
+    for (const [i,c] of commands.entries()) {
+      if (c.op !== 'game') continue
+      const confirmed = results?.[i]?.ok === true
+      if (c.type === 'key') {
+        if (c.down) remoteKeys.add(c.key)
+        else if (confirmed) remoteKeys.delete(c.key)
+      }
+      if (confirmed && c.type === 'release') { remoteKeys.clear(); remotePointer = false }
+      if (['down','touchStart'].includes(c.type)) remotePointer = true
+      if (confirmed && ['up','touchEnd','touchCancel'].includes(c.type)) remotePointer = false
+    }
+    // A later capability or sequence number cannot prove a release. Only
+    // an acknowledged native cancellation/release can reopen paused input.
+    if (inputPaused && !remotePointer) { inputPaused = false; inputNotice() }
+  }
+  let cleanupFailures = 0
+  function releaseInterruptedHolds() {
+    if (!pendingCleanup && !remotePointer && !remoteKeys.size) return
+    if (inputPaused && pointerCleanup) return
+    const paused = inputPaused
+    if (paused) pointerCleanup = true
+    // Serialize cleanup after any late ACK but before new user input. Legacy
+    // Hosts have no cancel operation. Never manufacture a mouse click there.
+    void ordered(async current => {
+      const cancel = touchScroll && (remotePointer || remoteKeys.size)
+      const commands = cancel ? [{op:'game',type:'release'}]
+        : Array.from(remoteKeys,key => ({op:'game',type:'key',key,down:false}))
+      if (!pendingCleanup && !commands.length) return
+      // A reachable image endpoint can coexist with a sustained control
+      // outage. Back off cleanup independently, without suppressing frames.
+      if (cleanupFailures) {
+        await new Promise(resolve => setTimeout(resolve,250 * 2 ** Math.min(4,cleanupFailures-1)))
+        if (!current()) return
+      }
+      // Only release commands survive an unknown cleanup outcome. Reuse
+      // their exact sequence/body so a legacy accepted key-up is not repeated.
+      const body = pendingCleanup ??= {seq:seq+1,commands}
+      cleanupFailures++
+      const response = await rpc('control',body).catch(error => {
+        // A conflicting reservation/busy predecessor rejected this batch.
+        // Reconcile fresh metadata before choosing another cleanup sequence.
+        if (error.status === 409) pendingCleanup = undefined
+        throw error
+      })
+      if (response.seq !== body.seq || response.results?.length !== body.commands.length) throw new Error('Missing ACK')
+      acknowledge(body.seq)
+      trackHolds(body.commands,response.results)
+      pendingCleanup = undefined
+      if (response.results.some(result => result?.ok !== true)) throw new Error('Hold cleanup rejected')
+      cleanupFailures = 0
+    }).finally(() => { if (paused) pointerCleanup = false })
+  }
   let waiting, buffered = 0
   let focusEpoch = 0
   function control(command, ack) {
-    if (closed || !connected || state !== 'Online' || buffered >= 128) return Promise.resolve(false)
-    if (command.op === 'game' && ['down', 'tap'].includes(command.type)) focusEpoch++
+    if (closed || !connected || state !== 'Online' || inputPaused || buffered >= 128) return Promise.resolve(false)
+    if (command.op === 'game' && ['down', 'tap', 'touchStart'].includes(command.type)) focusEpoch++
+    if (!['keep','release','touchCancel'].includes(command.type)) {
+      if (command.op!=='copy') cancelIntent()
+      smart.interact()
+    }
     const focusAtSend = focusEpoch
     // Send control independently of snapshots. Fold movement while waiting
     // for an ACK, but never merge clicks, key transitions or clipboard edits.
-    const move = command.op === 'game' && command.type === 'move'
+    const move = command.op === 'game' && ['move', 'touchMove'].includes(command.type)
     const previous = waiting?.commands.at(-1)
-    if (move && previous?.op === 'game' && previous.type === 'move') {
+    if (move && previous?.op === 'game' && previous.type === command.type) {
       waiting.commands[waiting.commands.length - 1] = command
       return Promise.resolve(true)
     }
@@ -397,18 +705,30 @@
     if (bytes > 97000) return Promise.resolve(false)
     if (!waiting || waiting.commands.length === 64 || waiting.bytes + bytes > 97000) {
       const batch = waiting = { commands: [], bytes: 0 }
-      batch.done = ordered(async () => {
+      batch.done = ordered(async current => {
         if (waiting === batch) waiting = undefined
         const next = seq + 1
+        trackHolds(batch.commands)
         const before = performance.now()
-        const response = await rpc('control', { seq: next, commands: batch.commands })
+        const response = await rpc('control', { seq: next, commands: batch.commands }).catch(error => {
+          diagnostic('control', before, error)
+          throw error
+        })
         if (response.seq !== next || response.results?.length !== batch.commands.length) throw new Error('Missing ACK')
-        seq = Math.max(seq, next)
+        acknowledge(next)
+        trackHolds(batch.commands,response.results)
+        if (!current()) return false
+        // A lease renewal advances the sequence only. It is not a new
+        // gesture and must not discard an in-flight image or its demand.
+        if (batch.commands.every(command => command.type === 'keep')) return response.results
         inputDelay = Math.round(performance.now() - before)
+        diagnostic('control', before, response.results.some(r => r?.ok === false) ? { reason: 'response' } : undefined)
         if (batch.commands.some(command => command.op !== 'copy')) {
           network.interact(performance.now())
-          epoch++
-          schedule(0)
+          // The input boundary already cancelled its predecessor. Its ACK
+          // must not cancel a newer manual request waiting behind this input.
+          if (smart.forced()) invalidate(false,true)
+          else { advance(false,true); schedule(0) }
         }
         return response.results
       }).finally(() => {
@@ -425,28 +745,42 @@
         if (!answer.focus) window.WutKeyboard.hide()
         else if (command.op === 'game' || window.WutKeyboard.target?.kind !== answer.focus) keyboard(answer.focus, answer.caret)
       }
-      ack?.(answer?.caret)
+      if (answer && focusAtSend === focusEpoch) ack?.(answer.caret)
       return command.op === 'copy' ? answer?.text : answer?.ok === true
     })
   }
   const keyboard = (kind = 'text', caret) => {
+    if (inputPaused) return
+    if (docked && !$('#details').hidden) void toggleDetails(false)
     if (!closed && visible()) window.WutKeyboard.open({ kind, caret, send: control, live: () => !closed && visible() })
   }
   const action = (op, args) => {
+    if (inputPaused) return Promise.resolve(false)
+    cancelIntent()
     waiting = undefined
-    return ordered(async () => {
+    // Snapshot demand waits for all already queued navigation actions, just
+    // as it waits for input ACKs and quality changes. Do not capture a page
+    // which an outstanding action is still replacing.
+    pendingActions++
+    return ordered(async current => {
       const result = await rpc(op, args, false)
+      if (!current()) return false
       emit(result)
-      invalidate()
+      invalidate(false,true)
       return true
+    }).finally(() => {
+      pendingActions--
+      if (!pendingActions && connected && !closed) schedule(0)
     })
   }
   function close() {
     if (closed) return
     closed = true
     clearTimeout(timer)
+    clearTimeout(fitTimer)
+    observer.disconnect()
+    smart.leave()
     stopVideo()
-    if (objectURL) URL.revokeObjectURL(objectURL)
     if (desktop) void desktop.saveSession(id, null).catch(() => {})
     else try { storage().removeItem(storeKey) } catch {}
     if (session) {
@@ -468,32 +802,57 @@
     const active = visible()
     if (active === wasVisible) return
     wasVisible = active
-    if (!active) { focusEpoch++; window.WutKeyboard?.hide() }
+    advance()
+    smart.visibility()
+    if (active) resize()
+    if (!active) {
+      releasePointer()
+      releaseKeys()
+      focusEpoch++
+      window.WutKeyboard?.hide()
+      if (docked) void toggleDetails(false)
+    }
     else if (connected && session.fps > 1 && !streaming && !applying) void quality()
     // One outstanding request, with priority on return to a visible pane.
-    epoch++
     network.resetMotion()
     if (active && network.response < 350 && !network.slow) lastSnapshot = -Infinity
     if (connected) schedule(0)
   }
+  window.addEventListener('pagehide', event => { if (!event.persisted) smart.leave() })
   function setVisible(value) {
     if (typeof value !== 'boolean' || shown === value) return
     shown = value
     visibilityChange()
   }
-  window.wutTab = { info, close, keyboard, visible: setVisible, reload: () => action('reload'), back: () => action('back'),
+  window.wutTab = { info, close, keyboard, connection: () => toggleDetails(), visible: setVisible, reload: () => action('reload'), back: () => action('back'),
     forward: () => action('forward'), navigate: value => https(value) && action('navigate', { url: https(value) }) }
 
-  async function quality() {
+  async function quality(change = {},deferred = false) {
     if (closed || applying || !connected) return
+    if (!deferred) cancelIntent()
+    if (fitting) {
+      pendingQuality = {...pendingQuality,...change}
+      return
+    }
     applying = true
-    epoch++
+    advance(false,true)
     $('#height').disabled = $('#rate').disabled = true
-    const height = Number($('#height').value), fps = Number($('#rate').value)
+    const requestedHeight = change.height ?? session.height
+    const snapshotRate = change.snapshotRate ?? session.snapshotRate
+    const fps = smart.canVideo() ? change.fps ?? session.fps : 1
+    const height = fps===1 ? smart.captureHeight(requestedHeight) : requestedHeight
     $('#notice').textContent = ''
     stopVideo()
     try {
-      await rpc('quality', { height, fps })
+      const view = autoFit ? paneSize() : undefined
+      const hostHeight = autoFit ? height : session.hostHeight
+      // Snapshot-only changes already travel on capture. Do not resize
+      // an old Host, or race a pending Auto Fit by changing its viewport.
+      if (fps !== 1 || session.fps !== 1) {
+        await rpc('quality', { height: hostHeight, fps, view })
+        session.hostHeight = hostHeight
+        if (view) fitted = view
+      }
       if (closed) return
       if (fps !== 1) {
         if (!host.rtc) throw new Error("Relay unavailable")
@@ -522,8 +881,9 @@
           $('#notice').textContent = 'WebRTC disconnected · Snapshot'
           $('#mode').disabled = false
           session.fps = 1
+          smart.refresh()
           persist()
-          rpc('quality', { height, fps: 1 }).catch(() => {})
+          rpc('quality', { height: hostHeight, fps: 1 }).catch(() => {})
           schedule(0)
         }
         pc.onconnectionstatechange = () => {
@@ -534,34 +894,41 @@
         }
         setTimeout(() => { if (video.hidden) fallback() }, 12000)
       }
-      Object.assign(session, { height, fps })
+      Object.assign(session, { height:requestedHeight, fps, snapshotRate })
     } catch {
       if (closed) return
       stopVideo()
       $('#notice').textContent = 'Streaming unavailable · Snapshot'
       $('#rate').value = '1'
       session.fps = 1
-      await rpc('quality', { height: session.height, fps: 1 }).catch(() => {})
-      $('#height').value = String(session.height)
+      await rpc('quality', { height: session.hostHeight, fps: 1 }).catch(() => {})
     } finally {
       applying = false
+      resize()
       $('#height').disabled = $('#rate').disabled = false
       $('#mode').disabled = session.fps !== 1
       $('#compression').hidden = session.mode !== 'custom' || session.fps !== 1
+      smart.refresh()
       persist()
-      invalidate()
+      // A deferred choice owns its original request boundary. Applying it
+      // must preserve a newer one-shot queued while fit/quality was pending.
+      invalidate(false,true)
     }
   }
   $('#mode').onchange = $('#jpeg').onchange = () => {
     if (!connected || applying) return
     session.mode = $('#mode').value
     session.jpeg = Number($('#jpeg').value)
+    if (plan().kbps) {
+      session.snapshotRate = 1
+      $('#rate').value = '1'
+    }
     $('#compression').hidden = session.mode !== 'custom'
     network.resetMotion()
     persist()
     // Discard an old decode, but honour the new capture interval on slow
     // connections. Changing mode must not queue back-to-back full images.
-    epoch++
+    advance()
     schedule(0)
   }
   $('#height').onchange = () => {
@@ -570,17 +937,31 @@
       session.mode = $('#mode').value = 'custom'
       $('#compression').hidden = false
     }
-    void quality()
+    void quality({height:Number($('#height').value)})
   }
-  $('#rate').onchange = quality
+  $('#rate').onchange = () => {
+    if (plan().kbps && $('#rate').value !== '1') session.mode = $('#mode').value = 'auto'
+    const rate = $('#rate').value
+    void quality(rate.startsWith('s') ? {fps:1,snapshotRate:Number(rate.slice(1))} :
+      rate==='1' ? {fps:1,snapshotRate:1} : {fps:Number(rate)})
+  }
   $('#retry').onclick = () => { failures = 0; schedule(0) }
   $('#alternative').onclick = () => {
     if (alternate) window.dispatchEvent(new CustomEvent('wut-alternative', { detail: { host: alternate.id, url } }))
   }
-  $('#signal').onclick = async () => {
-    $('#details').hidden = !$('#details').hidden
-    $('#signal').setAttribute('aria-expanded', String(!$('#details').hidden))
-    if (!$('#details').hidden && host) {
+  async function toggleDetails(open = $('#details').hidden) {
+    if (open === !$('#details').hidden) return
+    $('#details').hidden = !open
+    $('#signal').setAttribute('aria-expanded', String(open))
+    if (docked) {
+      if (open) {
+        window.WutKeyboard?.hide()
+        $('#close-details').focus({ preventScroll: true })
+      }
+      window.dispatchEvent(new CustomEvent('wut-details', { detail: open }))
+    }
+    if (open && host) {
+      smart.metrics()
       void sampleVideo(streaming)
       try {
         const result = await request('/v1/hosts?id=' + host.id)
@@ -589,44 +970,113 @@
       } catch {}
     }
   }
-  image.onload = () => { network.frames++; emit() }
-  image.onerror = () => { known = undefined }
+  $('#signal').onclick = () => toggleDetails()
+  $('#close-details').textContent = tr('Close', 'ปิด')
+  $('#close-details').onclick = () => toggleDetails(false)
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !$('#details').hidden) {
+      e.preventDefault()
+      void toggleDetails(false)
+    }
+  })
   $('#keys').onclick = () => keyboard()
-  for (const media of [image, video]) {
-    let active, lastMove = 0
-    const point = (event, type) => {
-      const rect = media.getBoundingClientRect()
-      const ratio = (media.naturalWidth || media.videoWidth) / (media.naturalHeight || media.videoHeight)
-      const w = Math.min(rect.width, rect.height * ratio), h = w / ratio
-      if (!w || !h) return
-      const x = (event.clientX - rect.x - (rect.width - w) / 2) / w
-      const y = (event.clientY - rect.y - (rect.height - h) / 2) / h
-      if (type === 'down' && (x < 0 || x > 1 || y < 0 || y > 1)) return
-      const clamp = v => Math.max(0, Math.min(1, v))
-      void control({ op: 'game', type, x: clamp(x), y: clamp(y) })
-      return true
-    }
-    media.onpointerdown = e => {
-      if (active != null || !point(e, 'down')) return
-      stage.focus()
-      active = e.pointerId
-      media.setPointerCapture(active)
-    }
-    media.onpointermove = e => {
-      if (e.pointerId !== active || performance.now() - lastMove < 40) return
-      lastMove = performance.now()
-      point(e, 'move')
-    }
-    media.onpointerup = media.onpointercancel = e => {
-      if (e.pointerId === active) { point(e, 'up'); active = null }
-    }
+  // Capture on the stable stage, not the image/video that can be replaced
+  // mid-press. Never synthesize a second click or tap on pointerup.
+  let held, lastMove = 0
+  const surface = target => target === image || target === video || target === stage
+  for (const name of ['contextmenu', 'selectstart', 'dragstart', 'dblclick', 'gesturestart',
+    'gesturechange', 'touchstart', 'touchmove']) {
+    stage.addEventListener(name, event => {
+      if (surface(event.target) && event.cancelable) event.preventDefault()
+    }, { passive: false })
   }
-  stage.onkeydown = stage.onkeyup = e => {
+  function position(event, media, down = false) {
+    const rect = media.getBoundingClientRect()
+    const ratio = media === image ? image.width / image.height : video.videoWidth / video.videoHeight
+    const w = Math.min(rect.width, rect.height * ratio), h = w / ratio
+    if (!w || !h) return
+    const x = (event.clientX - rect.left - (rect.width - w) / 2) / w
+    const y = (event.clientY - rect.top - (rect.height - h) / 2) / h
+    if (down && (x < 0 || x > 1 || y < 0 || y > 1)) return
+    const clamp = v => Math.max(0, Math.min(1, v))
+    return { x: clamp(x), y: clamp(y) }
+  }
+  function releasePointer(event) {
+    if (!held || (event?.pointerId != null && event.pointerId !== held.id)) return
+    const { id, media, last, touch } = held
+    held = undefined
+    const point = event?.type === 'pointerup' && position(event, media) || last
+    const type = touch ? (event?.type === 'pointerup' ? 'touchEnd' : 'touchCancel') : 'up'
+    void control({ op: 'game', type, ...point })
+    if (stage.hasPointerCapture(id)) stage.releasePointerCapture(id)
+  }
+  stage.onpointerdown = e => {
+    if (!surface(e.target)) return
+    e.preventDefault()
+    if (docked && !$('#details').hidden) {
+      // Consume the dismissing touch here. Do not also click the remote page.
+      void toggleDetails(false)
+      return
+    }
+    if (held || fitting || inputPaused || e.button !== 0 || !e.isPrimary || state !== 'Online') return
+    const media = video.hidden ? image : video
+    const last = position(e, media, true)
+    if (!last) return
+    stage.focus({ preventScroll: true })
+    const touch = touchScroll && session.swipe !== false && e.pointerType === 'touch'
+    held = { id: e.pointerId, media, last, touch }
+    void control({ op: 'game', type: touch ? 'touchStart' : 'down', ...last })
+    try { stage.setPointerCapture(e.pointerId) } catch { /* Window still receives pointerup. */ }
+  }
+  window.addEventListener('pointermove', e => {
+    if (e.pointerId !== held?.id || performance.now() - lastMove < 32) return
+    const point = position(e, held.media)
+    if (!point) return
+    held.last = point
+    lastMove = performance.now()
+    void control({ op: 'game', type: held.touch ? 'touchMove' : 'move', ...point })
+  })
+  for (const name of ['pointerup', 'pointercancel', 'blur', 'pagehide']) window.addEventListener(name, releasePointer)
+  stage.addEventListener('lostpointercapture', e => { if (e.target === stage) releasePointer(e) })
+  const observer = new ResizeObserver(resize)
+  observer.observe(stage)
+  stage.addEventListener('wheel', e => {
+    if (!touchScroll || !surface(e.target) || e.ctrlKey) return
+    const point = position(e, video.hidden ? image : video, true)
+    if (!point) return
+    e.preventDefault()
+    const pixels = n => Math.max(-4096, Math.min(4096, n * [1,16,stage.clientHeight][e.deltaMode]))
+    void control({ op:'game', type:'wheel', ...point, dx:pixels(e.deltaX), dy:pixels(e.deltaY) })
+  }, { passive:false })
+  const pressed = new Set()
+  setInterval(() => {
+    // Never queue a renewal behind an unacknowledged press or navigation.
+    if (touchScroll && visible() && !buffered && !pendingActions && (held || pressed.size)) {
+      void control({ op:'game', type:'keep' })
+    }
+  }, 5000)
+  function releaseKeys() {
+    if (touchScroll && pressed.size) void control({ op:'game', type:'release' })
+    else for (const key of pressed) void control({ op:'game', type:'key', key, down:false })
+    pressed.clear()
+  }
+  window.addEventListener('blur', releaseKeys)
+  window.addEventListener('pagehide', releaseKeys)
+  // Only this receiver's original presses own releases. Modifiers and the
+  // focused element can change before the physical key comes back up.
+  window.addEventListener('keyup', e => {
+    if (!pressed.delete(e.code)) return
+    if (e.target === stage) e.preventDefault()
+    void control({ op:'game', type:'key', key:e.code, down:false })
+  }, true)
+  stage.onkeydown = e => {
     if (e.target !== stage || e.ctrlKey || e.metaKey || e.altKey) return
     if (/^(Arrow(Left|Right|Up|Down)|Key[A-Z]|Digit[0-9]|Space|Enter|Escape|ShiftLeft|Backspace)$/.test(e.code)) {
       e.preventDefault()
-      if (!e.repeat) void control({ op: 'game', type: 'key', key: e.code, down: e.type === 'keydown' })
-    } else if (e.key.length === 1 && e.type === 'keydown') void control({ op: 'insert', text: e.key })
+      if (e.repeat || pressed.has(e.code) || !visible() || inputPaused || state !== 'Online') return
+      pressed.add(e.code)
+      void control({ op:'game', type:'key', key:e.code, down:true })
+    } else if (e.key.length === 1) void control({ op: 'insert', text: e.key })
   }
   new IntersectionObserver(([entry]) => {
     if (intersecting !== entry.isIntersecting) {
@@ -634,11 +1084,11 @@
       visibilityChange()
     }
   }).observe(stage)
-  window.addEventListener('online', invalidate)
+  window.addEventListener('online', () => { resize(); invalidate() })
   window.addEventListener('pageshow', e => { if (e.persisted) invalidate() })
   navigator.connection?.addEventListener('change', invalidate)
   window.addEventListener('offline', () => {
-    epoch++
+    advance()
     clearTimeout(timer)
     status('Offline', tr('Waiting for network…', 'กำลังรอเครือข่าย…'))
   })

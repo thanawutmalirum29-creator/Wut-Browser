@@ -1,0 +1,202 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { randomUUID } from 'node:crypto'
+import { chromium } from 'playwright-core'
+
+const origin = 'https://receiver.wut.invalid'
+const host = 'e'.repeat(64)
+const initialUrl = 'https://game.example/start'
+const savedUrl = 'https://game.example/saved-progress'
+const recovery = { status:503, reason:'peer', error:'recovering' }
+const assets = new Set(['unified.html','unified.css','unified.js','editor.js','direct-client.js',
+  'direct-worker.js','smart-network.js','stream-budget.js','stream-controls.js','keyboard.js'])
+
+// This fixture starts at the authenticated worker-result boundary. The real
+// encrypted peer and native bridge tests separately establish that authority;
+// this suite exercises the shipped receiver, scheduling, visibility and input.
+function installPeerFixture({ host, savedUrl, direct }) {
+  const failures = [], held = new Map()
+  const fixture = window.receiverFixture = { calls:[], settled:0, allocations:0, profile:null, held:0 }
+  fixture.fail = (op, error, hold = false) => failures.push({ op, error, hold })
+  fixture.release = () => {
+    for (const resolve of held.values()) resolve()
+    held.clear()
+    fixture.held = 0
+  }
+  const machine = { id:host, name:'Owned recovery fixture', status:'Online', unbounded:true, sessions:1, rtc:false }
+  const session = async body => {
+    fixture.calls.push(structuredClone(body))
+    const index = failures.findIndex(failure => failure.op === body.op)
+    if (index >= 0) {
+      const failure = failures.splice(index,1)[0]
+      if (failure.hold) await new Promise(resolve => {
+        held.set(fixture.calls.length,resolve)
+        fixture.held = held.size
+      })
+      fixture.settled++
+      throw Object.assign(Error('Owned fixture rejection'),failure.error)
+    }
+    if (body.op === 'open' && !fixture.profile) {
+      fixture.allocations++
+      fixture.profile = { host:body.host, id:body.id, token:body.token,
+        url:savedUrl, saved:{ score:137 }, seq:7 }
+    }
+    if (body.op === 'control') fixture.profile.seq = body.seq
+    if (body.op === 'navigate') fixture.profile.url = body.url
+    fixture.settled++
+    return { seq:fixture.profile?.seq ?? 0, title:'Retained owned game',
+      url:fixture.profile?.url ?? savedUrl, autoFit:false, snapshotV2:true, maxSnapshot:720,
+      ...(body.op === 'control' ? {results:body.commands.map(() => ({ok:true}))} : {}) }
+  }
+  fixture.session = session
+  window.WutDirect = async (op, body) => {
+    if (op === 'select') return direct ? machine : null
+    if (op === 'metrics') return machine
+    if (op === 'session') return session(body)
+    throw Error('Unexpected fixture boundary operation: '+op)
+  }
+}
+
+async function receiver(t, { direct = true } = {}) {
+  const browser = await chromium.launch({ executablePath:process.env.WUT_CHROMIUM, chromiumSandbox:true })
+  t.after(() => browser.close())
+  const context = await browser.newContext()
+  const page = await context.newPage()
+  const errors = []
+  page.on('pageerror',error => errors.push(error.message))
+  page.setDefaultTimeout(5000)
+  await context.route(origin+'/**',async route => {
+    const path = new URL(route.request().url()).pathname.slice(1)
+    if (path === 'network.json') return route.fulfill({json:{sameOrigin:true}})
+    if (path === 'v1/hosts') return route.fulfill({json:{recommended:host,
+      hosts:[{id:host,name:'Owned recovery fixture',status:'Online',unbounded:true,sessions:1,rtc:false}]}})
+    if (path === 'v1/session') {
+      const reply = await page.evaluate(async body => {
+        try { return {status:200,value:await window.receiverFixture.session(body)} }
+        catch (error) { return {status:error.status || 503,value:{error:error.error}} }
+      },route.request().postDataJSON())
+      return route.fulfill({status:reply.status,json:reply.value})
+    }
+    if (!assets.has(path)) return route.fulfill({status:404})
+    let body = await readFile(new URL('../../app/src/main/assets/cloud/'+path,import.meta.url),'utf8')
+    if (path === 'direct-client.js') body += '\n;('+installPeerFixture.toString()+')('+JSON.stringify({host,savedUrl,direct})+');\n'
+    return route.fulfill({contentType:path.endsWith('.js')?'text/javascript':
+      path.endsWith('.css')?'text/css':'text/html',body})
+  })
+  const id = randomUUID()
+  await page.addInitScript(() => localStorage.setItem('wut.stream.v1.config',JSON.stringify({limit:4})))
+  await page.goto(origin+'/unified.html#'+new URLSearchParams({id,host,url:initialUrl,lang:'en'}))
+  await page.waitForFunction(() => window.wutTab?.info().status === 'Online')
+  const initial = await page.evaluate(() => structuredClone(window.receiverFixture.profile))
+  assert.equal(initial.url,savedUrl)
+  assert.equal(initial.id,id)
+  const calls = () => page.evaluate(() => structuredClone(window.receiverFixture.calls))
+  const fail = (op,error,hold = false) => page.evaluate(({op,error,hold}) => {
+    window.receiverFixture.fail(op,error,hold)
+    if (op === 'frame') window.dispatchEvent(new Event('online'))
+  },{op,error,hold})
+  const onlineAfterFrame = count => page.waitForFunction(count =>
+    window.receiverFixture.calls.filter(call => call.op === 'frame').length >= count &&
+    window.wutTab.info().status === 'Online',count)
+  const unchanged = async (expectedSequence = initial.seq) => {
+    assert.deepEqual(await page.evaluate(() => window.receiverFixture.profile),{...initial,seq:expectedSequence})
+    assert.equal(await page.evaluate(() => window.receiverFixture.allocations),1)
+    assert.deepEqual(errors,[])
+  }
+  return { page, id, initial, calls, fail, onlineAfterFrame, unchanged }
+}
+
+test('an authenticated dormant-frame response reopens the same capability and preserves the current game',
+  {timeout:20000},async t => {
+    const r = await receiver(t)
+    const before = await r.calls()
+    const frameCount = before.filter(call => call.op === 'frame').length
+    await r.fail('frame',recovery)
+    await r.onlineAfterFrame(frameCount+2)
+    const calls = await r.calls()
+    const opens = calls.filter(call => call.op === 'open')
+    assert.equal(opens.length,2,'one initial open and exactly one idempotent recovery open')
+    assert.deepEqual(opens.map(({host,id,token}) => ({host,id,token})),[r.initial,r.initial]
+      .map(({host,id,token}) => ({host,id,token})))
+    assert.equal(opens[1].url,savedUrl,'recovery carries the last reported URL, not the stale launch URL')
+    assert.equal(opens[1].fps,1)
+    assert.equal(opens[1].height,360)
+    assert.ok(opens[1].view.width >= 64 && opens[1].view.height >= 64)
+    assert.equal(calls.filter(call => ['control','navigate','reload','back','forward'].includes(call.op)).length,0)
+    const saved = await r.page.evaluate(id => JSON.parse(sessionStorage.getItem('wut.network.tab.v1.'+id)),r.id)
+    assert.equal(saved.token,r.initial.token)
+    assert.equal(saved.host,r.initial.host)
+    assert.equal(saved.opened,true)
+    assert.equal(await r.page.evaluate(() => window.wutTab.info().url),savedUrl)
+    await r.unchanged()
+  })
+
+test('generic direct and public gateway failures cannot authorize an extra open',
+  {timeout:30000},async t => {
+    for (const direct of [true,false]) await t.test(direct?'direct transport 503':'gateway 503 with recovering text',async t => {
+      const r = await receiver(t,{direct})
+      const frameCount = (await r.calls()).filter(call => call.op === 'frame').length
+      await r.fail('frame',direct?{status:503,reason:'peer'}:recovery)
+      await r.onlineAfterFrame(frameCount+2)
+      assert.equal((await r.calls()).filter(call => call.op === 'open').length,1)
+      await r.unchanged()
+    })
+  })
+
+test('an ended session stays ended without opening a replacement', {timeout:15000},async t => {
+  const r = await receiver(t)
+  await r.fail('frame',{status:410,reason:'peer'})
+  await r.page.waitForFunction(() => window.wutTab.info().status === 'Unreachable')
+  assert.equal((await r.calls()).filter(call => call.op === 'open').length,1)
+  assert.match(await r.page.textContent('#reason'),/Session ended/)
+  await r.unchanged()
+})
+
+test('authenticated recovery never replays keyboard input or unnumbered navigation',
+  {timeout:20000},async t => {
+    const r = await receiver(t)
+    await r.fail('control',recovery)
+    await r.page.locator('main').focus()
+    await r.page.keyboard.press('a')
+    await r.page.waitForFunction(() => window.receiverFixture.calls.some(call => call.op === 'control'))
+    await r.page.waitForFunction(() => window.wutTab.info().status === 'Online')
+    await r.fail('navigate',recovery)
+    assert.equal(await r.page.evaluate(() => window.wutTab.navigate('https://game.example/other')),false)
+    await r.page.waitForFunction(() => window.wutTab.info().status === 'Online')
+    const calls = await r.calls()
+    const binding = {op:'control',host:r.initial.host,token:r.initial.token,id:r.initial.id}
+    assert.deepEqual(calls.filter(call => call.op === 'control'),[
+      {...binding,seq:r.initial.seq+1,commands:[{op:'game',type:'key',key:'KeyA',down:true}]},
+      {...binding,seq:r.initial.seq+1,commands:[{op:'game',type:'key',key:'KeyA',down:false}]}
+    ],'one original press and exactly its numbered release cleanup on the same capability')
+    assert.equal(calls.filter(call => call.op === 'navigate').length,1,'an unnumbered navigation is never replayed')
+    assert.equal(calls.filter(call => call.op === 'open').length,1,'only a frame may ask to reopen')
+    await r.unchanged(r.initial.seq+1)
+  })
+
+test('closing or hiding a pane before a held recovery reply prevents reopening it',
+  {timeout:30000},async t => {
+    for (const action of ['close','hide']) await t.test(action,async t => {
+      const r = await receiver(t)
+      await r.fail('frame',recovery,true)
+      await r.page.waitForFunction(() => window.receiverFixture.held === 1)
+      const before = await r.page.evaluate(() => window.receiverFixture.settled)
+      await r.page.evaluate(action => {
+        if (action === 'close') window.wutTab.close()
+        else window.wutTab.visible(false)
+        window.receiverFixture.release()
+      },action)
+      await r.page.waitForFunction(before => window.receiverFixture.settled > before,before)
+      if (action === 'hide') await r.page.waitForFunction(() => window.receiverFixture.calls.some(call =>
+        call.op === 'frame' && call.metadataOnly && call.suspend))
+      else {
+        await r.page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+        assert.equal(await r.page.evaluate(id => sessionStorage.getItem('wut.network.tab.v1.'+id),r.id),null)
+      }
+      const calls = await r.calls()
+      assert.equal(calls.filter(call => call.op === 'open').length,1)
+      assert.equal(calls.filter(call => call.op === 'close').length,action==='close'?1:0)
+      await r.unchanged()
+    })
+  })

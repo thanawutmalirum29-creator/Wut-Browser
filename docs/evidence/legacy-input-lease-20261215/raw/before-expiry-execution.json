@@ -1,0 +1,18 @@
+{
+  "command": [
+    "node",
+    "--import",
+    "/workspace/scratch/7b31a3e72acd/evidence/legacy-input-lease/original-source-loader.mjs",
+    "--test",
+    "--test-reporter=tap",
+    "--test-name-pattern=held native keys|native down completing|same sequence retries",
+    "cloud/test/input-lease.test.mjs"
+  ],
+  "started": "2026-12-14T21:37:29.112560+00:00",
+  "finished": "2026-12-14T21:37:29.984788+00:00",
+  "exitCode": 1,
+  "expectedExitCode": 1,
+  "logSha256": "ff5c7728e89c2ccf6df4225b5c803b3e246a418e25ff4cb9865a9448c25f308d",
+  "testSha256": "806406333ad13262e3b8c053467a743b7dcca211940e1543b2a7781bc91996b5",
+  "originalHead": "bc3960a2084a55c8ece19bce98538d1b87dd790c"
+}

@@ -1,0 +1,45 @@
+{
+  "diagnosticOnly": true,
+  "qualification": false,
+  "baseline": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+  "originalFailedRun": 49418134247,
+  "originalFailedArtifact": 16824596069,
+  "source": "b17a57103137cd2e9e30a2c31c48b67d9c00306f",
+  "tree": "242961bc481cc53a0f5b11321ead64da12b3c9cb",
+  "run": "49422529639",
+  "attempt": "1",
+  "imageVersion": "20261129.15.1",
+  "systemImageMetadataSha256": "59248096a60c13aca907c4945f2aceec3264973ef3578b9e7b5a5d002d6f8b78",
+  "webViewProvider": [
+    "com.google.android.webview",
+    "124.0.6367.219"
+  ],
+  "selection": "dev.wut.browser.ProfileLocalizationDeviceTest#englishAndThaiExplainProfilesAndCancelDestructiveActions",
+  "gradleProperties": {
+    "wutNetworkFixtures": true
+  },
+  "requireProfileOperations": false,
+  "instrumentationTimeoutSeconds": 1200,
+  "stateSetup": "Original method unchanged, fresh emulator and absent app/test packages before install",
+  "scopeLimits": [
+    "Isolated method does not replay preceding tests from the failed 42-case suite or their retained profiles and journals",
+    "Additional read-only PNG/XML retention and in-memory selector counts can affect timing",
+    "No cache clear, extra gesture, selector fallback, longer deadline, assertion or validator change"
+  ],
+  "files": {
+    "app/src/androidTest/java/dev/wut/browser/ProfileLocalizationDeviceTest.kt": "f694ff794a7b78fdf67bee8df3d22eb1b235398f5ae8b559ccf25d9ebe7bcbb9",
+    "app/src/androidTest/java/dev/wut/browser/fixtures/PanelSwipe.kt": "23ffc98230b219dee7f63a294ac87fc054543183958b02ef6d5bc3ffd06302b9",
+    "app/src/main/java/dev/wut/browser/ui/BrowserScreen.kt": "ef825753923e11e9b954ae430462dda4407c98a0272ea75bd94cccb9f1ede5bf",
+    "app/src/main/java/dev/wut/browser/engine/BrowserEngine.kt": "e9f91b4218477cb3018c878110dee5aee77ac8bcf2e22d7cbe3300c9bb7f53a8",
+    "app/src/main/java/dev/wut/browser/data/SessionStore.kt": "231d13a854bf126705e7fc4063be3e33776ad633f93be5d5f5ca72846fc73e28",
+    "app/build.gradle.kts": "fd34f06711a2b1a0a56edeb6ee51cd371c5e842d0717b95820332fd986428289",
+    "build.gradle.kts": "6f774354e02ce06170800791346666801c32337e46c19f7de48911407d6767eb",
+    "gradle/wrapper/gradle-wrapper.properties": "73264cc750c0709363660b921e78b7e2d082216bb08389ee9d3b0652424b0626",
+    "app/build/outputs/apk/debug/app-debug.apk": "6fff036b535df6ef4912c8a050ffec608e1cbd76cddd1c4abc07daedfc878c7b",
+    "app/build/outputs/apk/debug/output-metadata.json": "5be28a0d08297fc98dd48ddf17ec01933f9ea253de36c5c7b537059ea3be23a5",
+    "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk": "4fa81a8812498d97b9304280646c7f579b4cf1da499cae7b23fef5a8fddcd647",
+    ".github/workflows/diagnostic-api35-profile-panel.yml": "95e9fe89bbd5986bd94835cddc46cef9cb727089d5cf6f69b2a9d88a9bd7603c",
+    "scripts/diagnose-api35-profile-panel.sh": "9c867087a4d76c417d0c498504bc183ef1c1af2518c8b8db224fad4f92ace351",
+    "app/build/generated/source/buildConfig/debug/dev/wut/browser/BuildConfig.java": "f5b5153d2d53ccb2cd809a57d9ba693cdf42ef10d34caa26106fa87a8d580e37"
+  }
+}

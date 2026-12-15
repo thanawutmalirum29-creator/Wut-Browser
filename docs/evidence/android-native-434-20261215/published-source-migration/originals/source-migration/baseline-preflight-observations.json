@@ -1,0 +1,43 @@
+{
+  "phase": "preflight",
+  "installedVersionCode": 11,
+  "installedVersionName": "0.2.0",
+  "androidApi": 37,
+  "webViewPackage": "com.google.android.webview",
+  "webViewVersion": "145.0.7632.218",
+  "appDataUsableBytes": 4809183232,
+  "profile": "wut_db36902210a3426fa6503dfebd9d56ca",
+  "expectedMarker": "upgrade-9375b8d4-2d06-4c1c-9503-c6d773cf7865",
+  "transition": "fresh-process preflight before APK replacement",
+  "operation": {
+    "fixture": {
+      "cacheExists": true,
+      "cacheName": "wut-fixture",
+      "cacheNames": [
+        "wut-fixture"
+      ],
+      "markerRequestUrl": "https:\/\/appassets.androidplatform.net\/test\/marker",
+      "origin": "https:\/\/appassets.androidplatform.net",
+      "secureContext": true,
+      "url": "https:\/\/appassets.androidplatform.net\/test\/index.html",
+      "visibilityState": "visible"
+    },
+    "stage": "inspection",
+    "status": "completed",
+    "storage": {
+      "cache": "upgrade-9375b8d4-2d06-4c1c-9503-c6d773cf7865",
+      "cookie": "upgrade-9375b8d4-2d06-4c1c-9503-c6d773cf7865",
+      "indexed": "upgrade-9375b8d4-2d06-4c1c-9503-c6d773cf7865",
+      "local": "upgrade-9375b8d4-2d06-4c1c-9503-c6d773cf7865"
+    }
+  },
+  "operationElapsedMs": 267,
+  "storage": {
+    "cache": "upgrade-9375b8d4-2d06-4c1c-9503-c6d773cf7865",
+    "cookie": "upgrade-9375b8d4-2d06-4c1c-9503-c6d773cf7865",
+    "indexed": "upgrade-9375b8d4-2d06-4c1c-9503-c6d773cf7865",
+    "local": "upgrade-9375b8d4-2d06-4c1c-9503-c6d773cf7865"
+  },
+  "url": "https:\/\/appassets.androidplatform.net\/test\/index.html",
+  "observedAtEpochMs": 1797291270779
+}

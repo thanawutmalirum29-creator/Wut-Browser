@@ -2,6 +2,8 @@ package dev.wut.browser.engine
 
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.qrcode.QRCodeWriter
+import dev.wut.browser.host.HostRejection
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -30,5 +32,21 @@ class DirectHostsTest {
             assertFalse(host, DirectHosts.publicOrigin("https://$host"))
         }
         assertFalse(DirectHosts.publicOrigin("http://host.example.com"))
+    }
+
+    @Test fun onlyAnAuthenticatedRecoveryResultCanRequestReopen() {
+        val response = JSONObject().put("request", "owned-request")
+            .peerFailure(HostRejection("recovering"))
+        assertEquals(503, response.getInt("status"))
+        assertEquals("recovering", response.getString("error"))
+        assertEquals("owned-request", response.getString("request"))
+        // Network errors, supplied exception messages and other host failures
+        // must never acquire the recovery authority from a previous response.
+        for (cause in listOf(Exception("recovering"), java.io.IOException("recovering"),
+            HostRejection("gone"), HostRejection("busy"), HostRejection("denied"), HostRejection("unknown"))) {
+            response.peerFailure(cause)
+            assertFalse(response.has("error"))
+        }
+        assertFalse(response.toString().contains("unknown"))
     }
 }

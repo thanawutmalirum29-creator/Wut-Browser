@@ -1,0 +1,39 @@
+{
+  "base": "34632d163cc667b603d08205411579e9e3a92f0e",
+  "tests": {
+    "name": "dev.wut.browser.host.PeerExchangeTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-14T18:15:21.899Z",
+    "hostname": "f357160adf38",
+    "time": "7.524"
+  },
+  "cases": [
+    {
+      "name": "drippingHeaderAndBodyCannotRenewTheResponseDeadline",
+      "classname": "dev.wut.browser.host.PeerExchangeTest",
+      "time": "3.892"
+    },
+    {
+      "name": "fragmentedAuthenticatedReplyPreservesTheExactRequestBinding",
+      "classname": "dev.wut.browser.host.PeerExchangeTest",
+      "time": "0.117"
+    },
+    {
+      "name": "blockedRequestWriteUsesTheSameResponseDeadline",
+      "classname": "dev.wut.browser.host.PeerExchangeTest",
+      "time": "3.505"
+    },
+    {
+      "name": "invalidFrameLengthIsRejectedBeforePayloadRead",
+      "classname": "dev.wut.browser.host.PeerExchangeTest",
+      "time": "0.009"
+    }
+  ],
+  "files": {
+    "app/src/main/java/dev/wut/browser/host/PeerWire.kt": "751814602d055ddac47b39b4ecf8de920d5d53af80b3bb36e7250c8547e4b816",
+    "app/src/test/java/dev/wut/browser/host/PeerExchangeTest.kt": "b1b79284d3ec6a7e7cdb686b663cbd7ba78a2f373d81e8e8d9042cfe5df76022"
+  }
+}

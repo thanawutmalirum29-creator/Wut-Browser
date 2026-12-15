@@ -12,6 +12,20 @@ import org.json.JSONTokener
 /** An explicit input target. No system clipboard, native shortcuts or global screen events. */
 internal class RemoteViewInput(private val view: WebView, private val current: () -> Boolean) {
     private var downAt = 0L
+    private val release = Runnable { cancelTouch() }
+
+    private fun renewTouch() {
+        view.removeCallbacks(release)
+        if (downAt != 0L) view.postDelayed(release, 15_000)
+    }
+
+    fun cancelTouch() {
+        view.removeCallbacks(release)
+        if (downAt == 0L) return
+        val event = MotionEvent.obtain(downAt, SystemClock.uptimeMillis(), MotionEvent.ACTION_CANCEL, 0f, 0f, 0)
+        downAt = 0L
+        try { if (current()) view.dispatchTouchEvent(event) } finally { event.recycle() }
+    }
 
     private suspend fun evaluate(script: String) = suspendCancellableCoroutine { continuation ->
         view.evaluateJavascript(script) { result ->
@@ -24,7 +38,21 @@ internal class RemoteViewInput(private val view: WebView, private val current: (
         val result = JSONObject().put("ok", true)
         when (val op = c.getString("op")) {
             "game" -> {
-                val type = c.getString("type")
+                val type = when (val type = c.getString("type")) {
+                    "touchStart" -> "down"
+                    "touchMove" -> "move"
+                    "touchEnd" -> "up"
+                    "touchCancel", "release" -> { cancelTouch(); return result }
+                    "keep" -> { renewTouch(); return result }
+                    "wheel" -> {
+                        val dx = c.getDouble("dx")
+                        val dy = c.getDouble("dy")
+                        require(dx in -4096.0..4096.0 && dy in -4096.0..4096.0)
+                        view.scrollBy(dx.toInt(), dy.toInt())
+                        return result
+                    }
+                    else -> type
+                }
                 if (type == "key") {
                     if (c.optBoolean("down")) return input(JSONObject().put("op", "key").put("key", c.getString("key")))
                     return result
@@ -34,9 +62,17 @@ internal class RemoteViewInput(private val view: WebView, private val current: (
                 val y = (c.getDouble("y").coerceIn(0.0, 1.0) * (view.height - 1)).toFloat()
                 fun touch(action: Int) {
                     val time = SystemClock.uptimeMillis()
-                    if (action == MotionEvent.ACTION_DOWN) downAt = time
+                    if (action == MotionEvent.ACTION_DOWN) {
+                        cancelTouch()
+                        downAt = time
+                    }
+                    if (downAt == 0L) return
                     val event = MotionEvent.obtain(downAt, time, action, x, y, 0)
-                    try { view.dispatchTouchEvent(event) } finally { event.recycle() }
+                    try { view.dispatchTouchEvent(event) } finally {
+                        event.recycle()
+                        if (action == MotionEvent.ACTION_UP) downAt = 0L
+                        renewTouch()
+                    }
                 }
                 if (type == "down" || type == "tap") touch(MotionEvent.ACTION_DOWN)
                 if (type == "move") touch(MotionEvent.ACTION_MOVE)

@@ -1,0 +1,29 @@
+{
+  "diagnosticOnly": true,
+  "qualification": false,
+  "baseline": "48af8cdf02594d14f102d06cc6fbf337635c1f7f",
+  "source": "6fa8e52fd4228a7a79d794a4e1c0e0add9ffafd2",
+  "tree": "3cd8ba9d65d1bfd699f5177ab77deb37ce4523f0",
+  "run": "49415911793",
+  "attempt": "1",
+  "imageVersion": "20261129.15.1",
+  "selection": "dev.wut.browser.GamingControlsDeviceTest",
+  "observedMethod": "resourceWarningCancellationAndAcceptanceUseTheVisibleControls",
+  "gradleProperties": {
+    "wutNetworkFixtures": true
+  },
+  "files": {
+    "app/src/androidTest/java/dev/wut/browser/GamingControlsDeviceTest.kt": "20d289429f1d707aa3e426ec6771c60f880c2399621fddd0abf085d2531bd6cb",
+    "app/src/main/java/dev/wut/browser/ui/BrowserScreen.kt": "ef825753923e11e9b954ae430462dda4407c98a0272ea75bd94cccb9f1ede5bf",
+    "app/src/main/java/dev/wut/browser/engine/BrowserEngine.kt": "e9f91b4218477cb3018c878110dee5aee77ac8bcf2e22d7cbe3300c9bb7f53a8",
+    "app/src/main/java/dev/wut/browser/data/SessionStore.kt": "a429b11f60589bdc2f5b571e780b2ae52d03fd74e0dcb9b1b5716e3638b28b60",
+    "app/build.gradle.kts": "fd34f06711a2b1a0a56edeb6ee51cd371c5e842d0717b95820332fd986428289",
+    "build.gradle.kts": "6f774354e02ce06170800791346666801c32337e46c19f7de48911407d6767eb",
+    "gradle/wrapper/gradle-wrapper.properties": "73264cc750c0709363660b921e78b7e2d082216bb08389ee9d3b0652424b0626",
+    "app/build/outputs/apk/debug/app-debug.apk": "8cb3e5388bbb39e827377ec3b2b72830fd993709ef1fd136d776c5d8132711e7",
+    "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk": "07f38ebbb14f1839b0f51a29ec59f26835d47d61f13b63797c2d4b383f6a28af",
+    ".github/workflows/diagnostic-android-controls.yml": "cff852a89ffcdca68d91df6a9ffe8a6c792bfc929c6f4872d79e4012bf57fed0",
+    "scripts/diagnose-android-controls.sh": "def681e4f382438d9da39f75d061772861cfc2306829fb93a0f80ee54efe59ee",
+    "app/build/generated/source/buildConfig/debug/dev/wut/browser/BuildConfig.java": "f5b5153d2d53ccb2cd809a57d9ba693cdf42ef10d34caa26106fa87a8d580e37"
+  }
+}

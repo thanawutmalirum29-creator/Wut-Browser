@@ -1,0 +1,81 @@
+{
+  "scope": "actual queue/status/acknowledgement functions with owned synthetic RPC timing; not native qualification",
+  "source": "/workspace/scratch/a3dade00c754/Wut-Browser-web/app/src/main/assets/cloud/unified.js",
+  "sha256": "8c100041ed280f00ce8c7ac55ebf9223944f99994a961f466a1c4628c076c298",
+  "reports": [
+    {
+      "modern": true,
+      "before": {
+        "state": "Online",
+        "seq": 0,
+        "keys": [],
+        "pointer": false,
+        "pending": {
+          "seq": 1,
+          "keys": [
+            "ArrowRight"
+          ]
+        }
+      },
+      "afterLostAck": {
+        "state": "Online",
+        "seq": 0,
+        "keys": [],
+        "pointer": false
+      },
+      "afterFreshFrame": {
+        "state": "Online",
+        "seq": 1,
+        "keys": [],
+        "pointer": false
+      },
+      "commands": [
+        {
+          "op": "game",
+          "type": "key",
+          "key": "ArrowRight",
+          "down": true
+        }
+      ],
+      "released": false,
+      "pass": false
+    },
+    {
+      "modern": false,
+      "before": {
+        "state": "Online",
+        "seq": 0,
+        "keys": [],
+        "pointer": false,
+        "pending": {
+          "seq": 1,
+          "keys": [
+            "ArrowRight"
+          ]
+        }
+      },
+      "afterLostAck": {
+        "state": "Online",
+        "seq": 0,
+        "keys": [],
+        "pointer": false
+      },
+      "afterFreshFrame": {
+        "state": "Online",
+        "seq": 1,
+        "keys": [],
+        "pointer": false
+      },
+      "commands": [
+        {
+          "op": "game",
+          "type": "key",
+          "key": "ArrowRight",
+          "down": true
+        }
+      ],
+      "released": false,
+      "pass": false
+    }
+  ]
+}

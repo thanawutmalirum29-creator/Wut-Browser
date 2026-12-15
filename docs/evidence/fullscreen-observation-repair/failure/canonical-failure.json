@@ -1,0 +1,95 @@
+{
+  "status": "failed_and_preserved",
+  "run": 49374819338,
+  "attempt": 1,
+  "candidateHead": "e8f1865254747eedafc91aae21e75458a8c97391",
+  "testedSource": "abfa0ea4c3b632026102905c2cb7ca8a68dcfc30",
+  "tree": "0bd2d5b1fe9e7e67634b1d74b088df4d8a5cc8c6",
+  "jobId": 151960506092,
+  "completedAt": "2026-12-14T20:06:28Z",
+  "artifact": {
+    "id": 16803936464,
+    "name": "android-device-test-evidence-1",
+    "bytes": 14940546,
+    "sha256": "91f4715bc9cd3eece4c3d51597fe919a8c8c31a9262a9f4d79bd5dc0ebf73bb4",
+    "githubDigest": "sha256:91f4715bc9cd3eece4c3d51597fe919a8c8c31a9262a9f4d79bd5dc0ebf73bb4",
+    "zipCrc": true,
+    "root": "/workspace/scratch/7b31a3e72acd/android-evidence/ci-49374819338/android-device-test-evidence-1",
+    "savedAt": "2026-12-14T20:07:07.701125+00:00"
+  },
+  "originalZipAndExtractedMembersMatch": 1150,
+  "originalLog": {
+    "jobId": 151960506092,
+    "run": 49374819338,
+    "attempt": 1,
+    "path": "canonical-job-151960506092-original.log",
+    "bytes": 240000,
+    "sha256": "22bca33f36249cfeea0419a07b08e5e2fffa9b8c33c0a3dfdb8af79be2dcbcd6",
+    "containsExactMerge": true
+  },
+  "device": {
+    "status": "failed",
+    "lane": "canonical",
+    "serial": "emulator-5554",
+    "source": "abfa0ea4c3b632026102905c2cb7ca8a68dcfc30",
+    "androidApi": 37,
+    "sdkFull": "37.0",
+    "abi": "x86_64",
+    "systemImagePackage": "system-images;android-37.0;google_apis;x86_64",
+    "systemImageRevision": "8",
+    "systemImageMetadataSha256": "da6d82b603230c89c1881f3e327fd9b269b925e8d0d462cc1ce7b25bd91568b1",
+    "requiredProfileOperations": true,
+    "profileCapabilitiesMustActuallyPass": true,
+    "sequence": [
+      "full-suite-code12",
+      "profile-upgrade-12-to-13",
+      "published-source-11-to-12",
+      "same-source-12-to-13"
+    ],
+    "startedEpochMs": 1797277526813,
+    "finishedStage": "full-suite",
+    "exitCode": 124,
+    "finishedEpochMs": 1797278781176
+  },
+  "sharedFullSuiteInputsMatch": true,
+  "sharedDisposableSigner": "6fe01188d49561ed556c762701e0d25d5e5cec05a17941dbd9a517d5589c36eb",
+  "provider": [
+    "com.google.android.webview",
+    "145.0.7632.218"
+  ],
+  "summary": {
+    "tests": 29,
+    "passed": 28,
+    "failed": 1,
+    "skipped": 0,
+    "runnerCompleted": false,
+    "incompleteTests": 1
+  },
+  "failures": [
+    {
+      "className": "dev.wut.browser.AdaptiveDeviceTest",
+      "method": "fullscreenWithTabsSwitchesLiveDocumentsAndPlainModeHidesControls",
+      "message": "java.lang.AssertionError: Android fullscreen education was not confirmed and absent within its observation deadline: adaptive-with-tabs"
+    }
+  ],
+  "incompleteRunner": [
+    {
+      "className": "runner",
+      "method": "completion",
+      "message": "Missing runner completion or incomplete tests",
+      "detail": "[('dev.wut.browser.NetworkDeviceTest', 'nativeDiagnosticRejectsUntrustedTls')]"
+    }
+  ],
+  "rawFailureReparsedExactly": true,
+  "originalParserExitCode": 1,
+  "unchangedCanonicalGateRejected": true,
+  "gateRejection": "Device provenance is incomplete or belongs to another source/provider lane",
+  "canonicalUpgradePhasesExecuted": false,
+  "canonicalEquivalentToShards": false,
+  "diagnosis": "Under investigation. Exact OS notice exists before tap; failure capture has no notice. Helper failure omits readbacks/actions, so confirmation value at the deadline is unknown.",
+  "originalSourceFrozen": true,
+  "retryOrCancellationPerformed": false,
+  "androidQualificationPassed": false,
+  "releaseQualified": false,
+  "verifiedAtUTC": "2026-12-14T20:10:29.265348+00:00"
+}

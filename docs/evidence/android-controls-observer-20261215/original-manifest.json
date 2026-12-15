@@ -1,0 +1,56 @@
+{
+  "source": "48af8cdf02594d14f102d06cc6fbf337635c1f7f",
+  "run": 49409267785,
+  "attempt": 1,
+  "job": 152083800788,
+  "artifact": 16819140555,
+  "artifactName": "shadow-controls-1",
+  "archiveSize": 8068502,
+  "archiveSha256": "ed5efd9fb95c219d85ac6fabb3bd86b0a6e6da75fa7ef3341e288d8b940fe6b1",
+  "members": [
+    {
+      "member": "evidence/gaming-controls/resource_warning-failure.png",
+      "file": "original/resource_warning-failure.png",
+      "size": 214465,
+      "crc32": "37ed2bf1",
+      "sha256": "d46049f9fb9b74a24dc81da2af8c858b612a632cd55f66417da4851569a48aa5"
+    },
+    {
+      "member": "evidence/gaming-controls/resource_warning-failure.xml",
+      "file": "original/resource_warning-failure.xml",
+      "size": 41417,
+      "crc32": "8d8dc285",
+      "sha256": "74f6fff29bc31746e94114623b168028d282865ff362cdcae1fe2e8072b7f329"
+    },
+    {
+      "member": "evidence/gaming-controls-evidence.json",
+      "file": "original/gaming-controls-evidence.json",
+      "size": 25121,
+      "crc32": "9cb85c5c",
+      "sha256": "78b6cc3bb42bc7aea89f36843692b09d5d3762f41743a96b0f969734c82ccd34"
+    },
+    {
+      "member": "evidence/android-tests.xml",
+      "file": "original/android-tests.xml",
+      "size": 2630,
+      "crc32": "8764a07f",
+      "sha256": "9be976916b81dc7245998705cd7596de2527fe60133ba469230108ecc74d8687"
+    },
+    {
+      "member": "evidence/instrumentation-raw.txt",
+      "file": "original/instrumentation-raw.txt",
+      "size": 10096,
+      "crc32": "76cdaaab",
+      "sha256": "4cd3a267a84a5857f80d81510f76576db59b8a69403b29318c8d8283c98ca4f7"
+    },
+    {
+      "member": "evidence/build-inputs.json",
+      "file": "original/build-inputs.json",
+      "size": 3224,
+      "crc32": "2cb85231",
+      "sha256": "8eb995ddfcbc17b46ba1e07f113d4e0df0f7a5da3e59f56534bb8fd1a2868dd5"
+    }
+  ],
+  "completeArchiveIncluded": false,
+  "originalResult": "failed: 8 pass / 1 fail / 0 skip, runner completed"
+}

@@ -1,0 +1,28 @@
+{
+  "diagnosticOnly": true,
+  "qualification": false,
+  "baseline": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+  "source": "d5782a74433142615f31d882cd064bf98f3662c2",
+  "tree": "e54b91a77de1cbcbd151966ecc8589d16ad0f350",
+  "run": "49419622019",
+  "attempt": "1",
+  "imageVersion": "20261129.15.1",
+  "node": "v24.24.0",
+  "browser": "Google Chrome 158.0.8127.88",
+  "sandbox": "The selected original fixture explicitly sets chromiumSandbox:true.",
+  "testSelection": "authenticated recovery never replays keyboard input or unnumbered navigation",
+  "changedFiles": [
+    ".github/workflows/diagnostic-receiver-recovery.yml",
+    "cloud/test/peer-session-recovery.test.mjs"
+  ],
+  "files": {
+    "cloud/test/peer-session-recovery.test.mjs": "06db19e5a6239f007286633261b357098e7cad058a3e72c8f647174d3c76ee5f",
+    ".github/workflows/diagnostic-receiver-recovery.yml": "769f7a576329e416a091eae2e0f4805ed1a6016d1b653f4cee1e90348081c892",
+    "app/src/main/assets/cloud/unified.js": "5d19885ac7f7990b4c3c204464fe667dd7743658b54b4e584e48c5a7370dca3a",
+    "app/src/main/assets/cloud/direct-client.js": "eb95fc28577d8a98bc5a22ce27cb74e8bb18015407468c10def6342bc2263fe1",
+    "app/src/main/assets/cloud/direct-worker.js": "36a52871dd791dd88a5d4e51298f73ea757b4fb7dfba37ae8580acb900d5bd1d",
+    "cloud/control.mjs": "e664b543b449a0da361f82f9c45e8e528f532f5ade52c6f62b1e3808e4aaacc7",
+    "cloud/package.json": "85ddd19b9f773f6a0dc6acbdb4e49afe49d33f61ae83dedf4afb8dfb56a537ac",
+    "cloud/package-lock.json": "dae47ad28f26b6c9fe2426ff2ab79c2089bfe11df0cc424eabd9383d056ca60a"
+  }
+}

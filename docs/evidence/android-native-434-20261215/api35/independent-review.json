@@ -1,0 +1,45 @@
+{
+  "reviewer": "qa_security",
+  "run": 49418134247,
+  "artifact": 16824596069,
+  "zipSha256": "82d58c4f745a41125b6a95ca75c83d6cd88a840994947123aa2bb670e60f60d7",
+  "githubDigestVerified": true,
+  "reviewedOriginalBytes": {
+    "profile-localization/th-failure.png": "6439f0fe0b23819bd44ecfe71778966b887ef9f8e4a8e5836c987b3c82710f0b",
+    "profile-localization/th-failure.xml": "daf3b87a7d9735ec0b382a639fb83215c91600b5dead2550a3dbd9fd6ca30259",
+    "profile-localization/evidence.json": "bf95d0ee829fd4144f3741d235c6df3e3a590974b51ad3eb6d0fc44aab284521"
+  },
+  "result": "failure retained",
+  "failure": "AssertionError: Exactly one visible scroll container owns the open panel expected:<1> but was:<0>",
+  "failedLanguage": "th",
+  "observed": {
+    "png": "Owned retained tab is selected and visible; no Profiles panel is shown.",
+    "xml": "No profile/dialog labels; only the tab-strip scrollable node at [0,1474][959,1600].",
+    "captureTiming": "The source catch captures failure before finally closes Activity/restores original state.",
+    "lastGesture": {
+      "target": "Owned profile 8bedd160 / ไปยังแท็บ",
+      "direction": "UP",
+      "before": {
+        "bounds": "[53,333][1027,1857]",
+        "firstVisibleText": "Owned profile 8bedd160",
+        "lastVisibleText": "ลบโปรไฟล์"
+      },
+      "status": "started",
+      "x": 540,
+      "fromY": 714,
+      "toY": 1476,
+      "swipeSteps": 24,
+      "stepDelayMs": 21,
+      "endHoldMs": 120,
+      "swipeDelivered": true,
+      "injectionElapsedMs": 2758
+    },
+    "originalSessionRestored": true,
+    "finalDurableJournalPreserved": true
+  },
+  "assessment": "The missing panel is visible in both original pixels and hierarchy, so the assertion is consistent with an actually absent panel. Evidence does not establish cache staleness or the cause of dismissal.",
+  "limits": [
+    "No additional native gestures or test reruns were performed by QA.",
+    "The last retained search swipe lacks its after observation; causality among gesture routing, app callbacks and observer timing needs further diagnosis."
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "scope": "actual queue/status functions; DOM effects stubbed; no browser/native proof",
+  "source": "/workspace/scratch/a3dade00c754/web-evidence/predecessor-unified.js",
+  "sha256": "d07a1fd41b0acf9602b3b8ec031e38ea6fab1669609b2f2ae175520a2aaf7ecb",
+  "reports": [
+    {
+      "scenario": "late-ack-after-reconnect",
+      "modern": true,
+      "pass": true,
+      "requests": [
+        {
+          "op": "control",
+          "seq": 1,
+          "commands": [
+            {
+              "op": "game",
+              "type": "key",
+              "key": "ArrowRight",
+              "down": true
+            }
+          ]
+        },
+        {
+          "op": "control",
+          "seq": 2,
+          "commands": [
+            {
+              "op": "game",
+              "type": "release"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "uninterrupted-frame",
+      "modern": true,
+      "pass": false,
+      "failure": "ordinary Online frame receipts must preserve a legitimate hold\n+ actual - expected\n\n  [\n    {\n      down: true,\n      key: 'ArrowRight',\n      op: 'game',\n      type: 'key'\n    },\n+   {\n+     op: 'game',\n+     type: 'release'\n+   }\n  ]\n",
+      "requests": [
+        {
+          "op": "control",
+          "seq": 1,
+          "commands": [
+            {
+              "op": "game",
+              "type": "key",
+              "key": "ArrowRight",
+              "down": true
+            }
+          ]
+        },
+        {
+          "op": "control",
+          "seq": 2,
+          "commands": [
+            {
+              "op": "game",
+              "type": "release"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "late-ack-after-reconnect",
+      "modern": false,
+      "pass": true,
+      "requests": [
+        {
+          "op": "control",
+          "seq": 1,
+          "commands": [
+            {
+              "op": "game",
+              "type": "key",
+              "key": "ArrowRight",
+              "down": true
+            }
+          ]
+        },
+        {
+          "op": "control",
+          "seq": 2,
+          "commands": [
+            {
+              "op": "game",
+              "type": "key",
+              "key": "ArrowRight",
+              "down": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "uninterrupted-frame",
+      "modern": false,
+      "pass": false,
+      "failure": "ordinary Online frame receipts must preserve a legitimate hold\n+ actual - expected\n\n  [\n    {\n      down: true,\n      key: 'ArrowRight',\n      op: 'game',\n      type: 'key'\n    },\n+   {\n+     down: false,\n+     key: 'ArrowRight',\n+     op: 'game',\n+     type: 'key'\n+   }\n  ]\n",
+      "requests": [
+        {
+          "op": "control",
+          "seq": 1,
+          "commands": [
+            {
+              "op": "game",
+              "type": "key",
+              "key": "ArrowRight",
+              "down": true
+            }
+          ]
+        },
+        {
+          "op": "control",
+          "seq": 2,
+          "commands": [
+            {
+              "op": "game",
+              "type": "key",
+              "key": "ArrowRight",
+              "down": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

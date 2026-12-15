@@ -1,0 +1,82 @@
+{
+  "reviewer": "qa_security",
+  "run": 49414361996,
+  "attempt": 1,
+  "artifact": 16819732278,
+  "source": "33379aa452eb721471e8d7d1b31bb3f00148965b",
+  "tree": "0b42270bd8bfc363a33da96c62ea8e118fc8241a",
+  "artifact_sha256": "dc7563b5b701a2861f679afc8e1d069f0589a1053c0ac05854069aa0fff125a8",
+  "artifact_size": 24153202,
+  "github_digest_verified": true,
+  "source_and_apk_hashes_verified": {
+    "app/src/androidTest/java/dev/wut/browser/GamingControlsDeviceTest.kt": true,
+    "app/src/main/java/dev/wut/browser/ui/BrowserScreen.kt": true,
+    "app/src/main/java/dev/wut/browser/engine/BrowserEngine.kt": true,
+    "app/src/main/java/dev/wut/browser/data/SessionStore.kt": true,
+    "app/build.gradle.kts": true,
+    "build.gradle.kts": true,
+    "gradle/wrapper/gradle-wrapper.properties": true,
+    "app/build/outputs/apk/debug/app-debug.apk": true,
+    "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk": true,
+    ".github/workflows/diagnostic-android-controls.yml": true,
+    "scripts/diagnose-android-controls.sh": true
+  },
+  "assertion_result": "failure retained",
+  "observed_case_results": {
+    "fullscreen_choice": "passed",
+    "popup_return": "failed",
+    "resource_warning": "failed"
+  },
+  "observations": {
+    "beforeControl": null,
+    "cacheClearSucceeded": true,
+    "afterControl": {
+      "label": "Controls B",
+      "className": "android.view.View",
+      "enabled": true,
+      "clickable": true,
+      "checked": false,
+      "bounds": [
+        322,
+        1474,
+        610,
+        1600
+      ]
+    },
+    "metadataUnchanged": true,
+    "actions": 0,
+    "staleObserverRetries": 0,
+    "elapsedMs": 934,
+    "failureAndBeforeXmlIdentical": true,
+    "beforeXmlControlsBAbsent": true,
+    "afterXmlControlsBEnabledClickableAncestor": {
+      "index": "1",
+      "text": "",
+      "resource-id": "",
+      "class": "android.view.View",
+      "package": "dev.wut.browser",
+      "content-desc": "",
+      "checkable": "false",
+      "checked": "false",
+      "clickable": "true",
+      "enabled": "true",
+      "focusable": "true",
+      "focused": "false",
+      "scrollable": "false",
+      "long-clickable": "true",
+      "password": "false",
+      "selected": "false",
+      "visible-to-user": "true",
+      "bounds": "[322,1474][610,1600]",
+      "drawing-order": "1",
+      "hint": "",
+      "display-id": "0"
+    }
+  },
+  "assessment": "Observed stale accessibility cache is supported in this diagnostic: explicit observer cache clear reveals the already tracked Controls B without a UI action or metadata change. It is not a gate pass or proof of the corrected full-class fixture lead-in.",
+  "limits": [
+    "Original assertion still failed. Resource-warning path only was probed after failure.",
+    "Ordinary-debug fixture mismatch causes popup fixture failure; corrected fixture run is separately required.",
+    "No claim of product mutation or complete root-cause generalization across canonical runner."
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "phase": "source-migration",
+  "installedVersionCode": 12,
+  "installedVersionName": "0.2.1",
+  "androidApi": 37,
+  "webViewPackage": "com.google.android.webview",
+  "webViewVersion": "145.0.7632.218",
+  "appDataUsableBytes": 4846465024,
+  "profile": "wut_aab405409e9548deba36ebaef75d14b6",
+  "expectedMarker": "upgrade-92553b71-43b2-4a14-98e0-fa262a628066",
+  "operation": {
+    "fixture": {
+      "cacheExists": true,
+      "cacheName": "wut-fixture",
+      "cacheNames": [
+        "wut-fixture"
+      ],
+      "markerRequestUrl": "https:\/\/appassets.androidplatform.net\/test\/marker",
+      "origin": "https:\/\/appassets.androidplatform.net",
+      "secureContext": true,
+      "url": "https:\/\/appassets.androidplatform.net\/test\/index.html",
+      "visibilityState": "visible"
+    },
+    "stage": "inspection",
+    "status": "completed",
+    "storage": {
+      "cache": "upgrade-92553b71-43b2-4a14-98e0-fa262a628066",
+      "cookie": "upgrade-92553b71-43b2-4a14-98e0-fa262a628066",
+      "indexed": "upgrade-92553b71-43b2-4a14-98e0-fa262a628066",
+      "local": "upgrade-92553b71-43b2-4a14-98e0-fa262a628066"
+    }
+  },
+  "operationElapsedMs": 122,
+  "storage": {
+    "cache": "upgrade-92553b71-43b2-4a14-98e0-fa262a628066",
+    "cookie": "upgrade-92553b71-43b2-4a14-98e0-fa262a628066",
+    "indexed": "upgrade-92553b71-43b2-4a14-98e0-fa262a628066",
+    "local": "upgrade-92553b71-43b2-4a14-98e0-fa262a628066"
+  },
+  "url": "https:\/\/appassets.androidplatform.net\/test\/index.html",
+  "observedAtEpochMs": 1797291783182,
+  "beforeVersionCode": 11,
+  "afterVersionCode": 12,
+  "afterVersionName": "0.2.1",
+  "language": "en",
+  "performanceMode": "CUSTOM",
+  "customResidentCap": 3,
+  "reduceBrowserEffects": true,
+  "prefer60HzDisplay": true,
+  "isGame": true,
+  "networkMode": "SYSTEM",
+  "restoredTabCount": 8,
+  "timestampEpochMs": 1797291783182
+}

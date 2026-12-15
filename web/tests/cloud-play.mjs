@@ -58,7 +58,7 @@ try {
   await page.goto(app.origin);
   await page.waitForSelector('#language:enabled', { state: 'attached' });
   const input = page.locator('#cloud-host'), link = page.locator('#cloud-launch');
-  await page.locator('#cloud-play summary').tap();
+  await page.locator('#cloud-play > summary').tap();
   assert.equal(await input.isVisible(), false, 'manual credentials flow stays out of automatic discovery');
   await page.locator('#show-legacy').tap();
   for (const bad of ['http://host.test/', 'javascript:alert(1)', 'https://name:pass@host.test',
@@ -73,10 +73,12 @@ try {
   assert.equal(await page.locator('#cloud-target').innerText(), origin);
   assert.equal(await page.locator('#cloud-error').isVisible(), false);
   for (const lang of ['en', 'th']) {
+    await page.locator('#close-cloud').click();
     await page.locator('[data-nav=settings]').click();
     await page.selectOption('#language', lang);
     await page.waitForFunction(lang => document.documentElement.lang === lang, lang);
     await page.locator('[data-nav=home]').click();
+    await page.locator('#cloud-play > summary').tap();
     assert.equal(await page.locator('#cloud-play strong').innerText(), lang === 'th' ? 'เล่นบนคลาวด์' : 'Cloud Play');
     for (const [width, height] of [[320, 568], [375, 667], [812, 375], [844, 390], [768, 1024], [390, 844]]) {
       await page.setViewportSize({ width, height });
@@ -172,7 +174,7 @@ try {
   assert.equal(await link.getAttribute('href'), null);
   assert.equal(await page.locator('#cloud-reuse').textContent(), '');
   await page.locator('.profile-tab').first().tap();
-  if (!await page.locator('#show-legacy').isVisible()) await page.locator('#cloud-play summary').tap();
+  if (!await page.locator('#show-legacy').isVisible()) await page.locator('#cloud-play > summary').tap();
   if (!await input.isVisible()) await page.locator('#show-legacy').tap();
   assert.equal(await input.inputValue(), origin);
   await input.fill(origin + '/?credential');

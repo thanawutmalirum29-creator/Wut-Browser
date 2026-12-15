@@ -1,0 +1,25 @@
+{
+  "recordType": "Root independent source and original-evidence review; no new device run claimed",
+  "recordedAtUTC": "2026-12-14T20:17:30.196267+00:00",
+  "failedCandidate": "e8f1865254747eedafc91aae21e75458a8c97391",
+  "authorCommit": "9023b8c5e03c0226b69aa240e103de9bcc78babb",
+  "integrationCommit": "096d6d4",
+  "file": "app/src/androidTest/java/dev/wut/browser/fixtures/SystemFullscreenNotice.kt",
+  "approvedSourceSha256": "d79a53e07bbe7bb49f343d97a0c05cebef75d49a8dc3e34cb23b8d1aafc8d8ae",
+  "productionSourceChanged": false,
+  "checks": [
+    "Read actual original completed job log and exact pre-acknowledgement OS screenshot/XML",
+    "Reviewed independent device-time chronology rather than buffered CI output timestamps",
+    "Compared final diff with original fixture and unchanged gaming_evidence validator",
+    "Exact confirmed plus absent notice and initial-state/one-physical-tap contract retained",
+    "15-second start-attempt deadline,100ms poll,1-second UI idle and5-second stale-observer bounds retained",
+    "Failure journal cannot supply a successful result and original Throwable is rethrown",
+    "Integrated file hash equals reviewed compiled author file; no collector or validator change"
+  ],
+  "limitations": [
+    "Original failed raw readback values were not persisted, so stale-value causation is an evidence-based inference",
+    "Compile/source approval is not a device pass",
+    "The separate1200-second canonical wrapper cutoff is not declared fixed",
+    "Fresh required CI including requested duration gates remains mandatory"
+  ]
+}

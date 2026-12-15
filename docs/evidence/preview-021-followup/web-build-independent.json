@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "reviewer": "web_streaming",
+  "checkedAtUTC": "2026-12-14T18:57:19.367200+00:00",
+  "scope": "Read-only independent verification of existing integrated distribution; no build/test execution or candidate edits",
+  "observedHead": "239aebbd42456b53f656b5f365381540acc568c1",
+  "receiverIntegrationCommit": "239aebbd42456b53f656b5f365381540acc568c1",
+  "authorReceiverCommit": "92b49f5ffe3f05ec8b998ed0366c1a02b13aafa1",
+  "buildReceipt": {
+    "file": "web-build.json",
+    "sha256": "098a4fdf22330d516ef7949bb2587240ef68178b6622aa3e1d87b1c6ff5e4ce0"
+  },
+  "sources": {
+    "app/src/main/assets/cloud/unified.js": "39488118b298c79ada1815860c33abef03980efc79bbe8f96a338f08b8f3232c",
+    "app/src/main/assets/cloud/unified.html": "24654be0964ed182b22516e885ff3b7b337b1ddbe46cd11b5cbe15707f37bcd8",
+    "app/src/main/assets/cloud/stream-controls.js": "3090dc90af759751c2bcaa7c90ab117da50d50da6ff64849ca8ebf541ca2f22c",
+    "cloud/test/receiver-capabilities.test.mjs": "54b78c9df050189fb301797e66a8de142b9ebec66f335181f3809bb9aafa034c",
+    "cloud/package-lock.json": "dae47ad28f26b6c9fe2426ff2ab79c2089bfe11df0cc424eabd9383d056ca60a"
+  },
+  "sourcesUnchangedDuringVerification": true,
+  "distribution": {
+    "files": 74,
+    "bytes": 1916563,
+    "sha256OfCanonicalFileHashMap": "b040a001193a47a5031c1529b18e124ee533a01e6da009c5a6a64d8673860f43",
+    "exactlyMatchesBuildReceipt": true,
+    "unchangedDuringVerification": true
+  },
+  "shell": {
+    "schema": 1,
+    "base": "/",
+    "build": "73c64f71aba5e421fce75e13",
+    "manifestSha256": "9f3a22977ead2361185a650ec3e46cf76c344e9e390614a1adf40fe3c47cb0aa",
+    "manifestAssets": 63,
+    "workerAssets": 64,
+    "allRouteIntegrityHashesMatch": true,
+    "workerSha256": "a63d51a224416884cb28db1bdad83fc425f311992a9c08cf27842aac68ac232e",
+    "workerExactlyMatchesTemplateAndPinnedMetadata": true
+  },
+  "packagedReceiver": {
+    "filesCompared": 11,
+    "hashes": {
+      "network/unified.html": "24654be0964ed182b22516e885ff3b7b337b1ddbe46cd11b5cbe15707f37bcd8",
+      "network/direct-worker.js": "36a52871dd791dd88a5d4e51298f73ea757b4fb7dfba37ae8580acb900d5bd1d",
+      "network/direct-client.js": "eb95fc28577d8a98bc5a22ce27cb74e8bb18015407468c10def6342bc2263fe1",
+      "network/unified.css": "19bb8bf5c71b573a7cf7878c3989eb0226af40956e09cb72d9b7b1cf219638af",
+      "network/unified.js": "39488118b298c79ada1815860c33abef03980efc79bbe8f96a338f08b8f3232c",
+      "network/smart-network.js": "1c3dd79f371d0e1a61cb06d24972ff2db4c1734a74e643bfff2234441aad2f8b",
+      "network/stream-budget.js": "01afb5cf1eae706c15809c27e34b4a9480a3fde7cc13cf4cdfe8819db18d36bf",
+      "network/stream-controls.js": "3090dc90af759751c2bcaa7c90ab117da50d50da6ff64849ca8ebf541ca2f22c",
+      "network/network.json": "d1173135a364b6e2548f10afdf4a8fa633ce8106f3a559b27caf99ed8856177e",
+      "network/editor.js": "8ae095588c3db22cac31837073973cb0e57c170ff5b110407e40f692eba2141c",
+      "network/keyboard.js": "2f6ef316e139d4528c2b8cc0ba0373e7bd770c3e09ca3d5dab8dbce2a6887baa"
+    },
+    "directoryIndexEqualsUnifiedHtml": true,
+    "finalReceiverSourceMatches": true
+  },
+  "deploymentHeadersMatchSourceWithDeclaredGateways": true,
+  "versions": {
+    "preview": "0.3.6",
+    "stable": "0.3.5"
+  },
+  "stable": {
+    "release": "v0.2.0",
+    "archive": "wut-web-0.3.5-static.zip",
+    "archiveSha256": "9d3f6dc01d92bcfe86620f34831abe3e35b39586a9b827276dac1de1246dbcd4",
+    "archiveAssetsVerified": 56,
+    "releasedBuild": "bb5bab8eaa9bce37b1f632c9",
+    "packagedBuild": "b3d3878aa453cd994e7181c1",
+    "bundlePath": "/channels/37113deab638e72f915fcf43f0e2aef6b02f38f8e6e1d5d8040d490d23f4f972.json",
+    "bundleSha256": "37113deab638e72f915fcf43f0e2aef6b02f38f8e6e1d5d8040d490d23f4f972",
+    "bundleBytes": 973557,
+    "packagedAssets": 58,
+    "bundleExactlyReconstructedFromPinnedArchiveAndUpdateLauncher": true,
+    "workerMetadataMatchesBundle": true
+  },
+  "productionPin": {
+    "sha256": "1e09d5d2a6fd74f5ef5c1dad3871c3ab93c28a3552dc3d05b2320f0ecce1e764",
+    "byteIdenticalToPreviousCandidate": "34632d163cc667b603d08205411579e9e3a92f0e"
+  },
+  "limitations": [
+    "Static source/distribution verification only; fresh exact-head CI and deployed browser verification remain separate",
+    "No runtime, media, physical Android or release publication claim"
+  ]
+}

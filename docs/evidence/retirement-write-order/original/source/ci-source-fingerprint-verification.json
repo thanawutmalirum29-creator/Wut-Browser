@@ -1,0 +1,35 @@
+{
+  "run": 49393004573,
+  "attempt": 1,
+  "candidateHead": "bc3960a2084a55c8ece19bce98538d1b87dd790c",
+  "source": "5d59d7d09358bd045e29fcc65f8afcc21edab477",
+  "tree": "cabb257a0b6f954508b7eedae4782f38c24413ca",
+  "artifactId": 16810057350,
+  "artifactDigest": "sha256:53a1fc4ca2df4f248e1f13b9da2702b1b2a7affb7982b259833552451df3c682",
+  "mode": "incremental",
+  "explicitInputPins": 11,
+  "componentFingerprints": 42,
+  "androidSuiteFingerprints": 11,
+  "fingerprintsMatch": true,
+  "sourceMethodInventory": 66,
+  "androidScheduledFresh": true,
+  "required": {
+    "cloud": "Endurance requested",
+    "android": "Dependency or test inputs changed"
+  },
+  "environment": {
+    "ImageOS": "ubuntu26",
+    "ImageVersion": "20261129.15.1",
+    "RUNNER_ARCH": "X64",
+    "RUNNER_OS": "Linux",
+    "chrome": "Google Chrome 158.0.8127.88",
+    "docker": "29.4.2",
+    "emulator": "37.3.10",
+    "platform-tools": "37.0.3",
+    "build-tools;36.0.0": "36.0.0",
+    "platforms;android-36": "2",
+    "system-images;android-35;google_apis;x86_64": "9",
+    "system-images;android-37.0;google_apis;x86_64": "8"
+  },
+  "verifiedAtUTC": "2026-12-14T21:09:03.022447+00:00"
+}

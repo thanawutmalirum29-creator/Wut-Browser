@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomBytes, randomUUID } from 'node:crypto'
 import { once } from 'node:events'
-import { authority, open, seal, parseCode } from '../peer.mjs'
+import { authority, open, seal, parseCode, peerGrant, call, PeerRejection } from '../peer.mjs'
 import { relayServer } from '../../../cloud/public/relay.mjs'
 
 const fixture = () => {
@@ -13,6 +13,25 @@ const fixture = () => {
   })
   return { host, sessions }
 }
+
+test('only an authenticated request-bound peer reply produces a recovery rejection', async t => {
+  const row = {protocol:'wut-peer-v2',scope:'tabs',id:'a'.repeat(64),token:'b'.repeat(64),addresses:[],relay:true}
+  let mode = 'recovering'
+  const original = globalThis.fetch
+  t.after(() => { globalThis.fetch = original })
+  globalThis.fetch = async (_url, {body:packet}) => {
+    if (mode==='transport') throw Error('recovering')
+    if (mode==='http') return new Response('{"error":"recovering"}',{status:503})
+    const bytes = seal(row,{ok:false,error:'recovering'},mode==='wrong-request' ? Buffer.from('another request') : packet)
+    if (mode==='tampered') bytes[bytes.length-1] ^= 1
+    return new Response(bytes,{headers:{'content-length':String(bytes.length)}})
+  }
+  const request = () => call(row,{op:'frame'},'https://relay.example.org')
+  await assert.rejects(request(), error => error instanceof PeerRejection && error.code==='recovering')
+  for (mode of ['transport','http','tampered','wrong-request']) {
+    await assert.rejects(request(), error => !(error instanceof PeerRejection),mode)
+  }
+})
 
 test('peer pairing consumes an invitation, rejects tampering, binds the device and allows 130 sessions', async () => {
   const { host, sessions } = fixture()
@@ -60,4 +79,46 @@ test('opaque relay routes only to the registered device and returns its authenti
   const response = await fetch(url, { method:'POST', body:packet })
   assert.equal(response.status, 200)
   assert.equal(open(ticket, Buffer.from(await response.arrayBuffer()), packet).value.id, host.id)
+})
+
+
+test('Android and Desktop recover the same single-use WUT2 grant after a dropped reply', async () => {
+  const { host } = fixture()
+  const ticket = parseCode(host.issue(['192.168.1.8']).code)
+  assert.equal(ticket.seededGrant, true)
+  const seed = '01'.repeat(32)
+  assert.equal(peerGrant('45'.repeat(32), 'ab'.repeat(32), seed),
+    'ed40eee4ceaa5d2a290ed64905df3878e11e8843711c0f91275b04d86c595439')
+  const pair = seed => seal(ticket, { at: Date.now(), body: { op:'pair', seed } })
+  const bad = pair('short')
+  assert.equal(open(ticket, await host.processPacket(bad), bad).ok, false)
+  await host.processPacket(pair(seed))
+  await assert.rejects(host.processPacket(pair(seed)))
+  const row = { ...ticket, token:peerGrant(ticket.id, ticket.token, seed) }
+  const info = row => seal(row, { at:Date.now(), body:{op:'info'} })
+  const req = info(row)
+  assert.equal(open(row, await host.processPacket(req), req).value.id, host.id)
+  await assert.rejects(host.processPacket(info({...row, token:peerGrant(ticket.id,ticket.token,'00'.repeat(32))})))
+  host.clear()
+  await assert.rejects(host.processPacket(info(row)))
+})
+
+test('browser relay requires exact owner-approved sites and host IDs', async t => {
+  const {host} = fixture()
+  const site = 'https://player.example.org'
+  assert.throws(()=>relayServer({origins:[site]}))
+  for (const origin of ['*','http://player.example.org',site+'/path',site+'/']) {
+    assert.throws(()=>relayServer({origins:[origin],allowedHosts:[host.id]}))
+  }
+  const server = relayServer({origins:[site],allowedHosts:[host.id]}).listen(0,'127.0.0.1')
+  await once(server,'listening')
+  t.after(()=>server.close())
+  const url='http://127.0.0.1:'+server.address().port+'/route/'
+  const check=(origin,id=host.id)=>fetch(url+id,{method:'OPTIONS',headers:{origin,'Access-Control-Request-Method':'POST'}})
+  const ok=await check(site)
+  assert.equal(ok.status,204)
+  assert.equal(ok.headers.get('access-control-allow-origin'),site)
+  assert.equal((await check(site+'.example.org')).status,403)
+  assert.equal((await check(site,'a'.repeat(64))).status,403)
+  assert.equal((await fetch(url+host.id,{method:'POST',headers:{origin:site},body:'no'})).status,415)
 })

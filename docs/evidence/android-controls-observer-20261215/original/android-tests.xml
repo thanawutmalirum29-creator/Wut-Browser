@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="AndroidJUnitRunner" tests="9" failures="1" skipped="0" errors="0"><testcase classname="dev.wut.browser.AdaptiveDeviceTest" name="unopenedMetadataDoesNotAllocateAndAFullBudgetPreservesGameDocuments" /><testcase classname="dev.wut.browser.AdaptiveDeviceTest" name="fullscreenWithTabsSwitchesLiveDocumentsAndPlainModeHidesControls" /><testcase classname="dev.wut.browser.AdaptiveDeviceTest" name="criticalPolicyReclaimsOrdinaryBackgroundButRetainsVisibleAndGameSessions" /><testcase classname="dev.wut.browser.AdaptiveDeviceTest" name="adaptiveSettingsAndGameFlagsSurviveEncryptedSaveAndActivityRecreation" /><testcase classname="dev.wut.browser.AdaptiveDeviceTest" name="repeatedOpenCloseReleasesOwnershipAndKeepsProtectedDocument" /><testcase classname="dev.wut.browser.AdaptiveDeviceTest" name="normalRecoveryDoesNotOverrideManualSuspension" /><testcase classname="dev.wut.browser.GamingControlsDeviceTest" name="fullscreenPickerRepeatsUntilRememberedAndSurvivesActivityRecreation" /><testcase classname="dev.wut.browser.GamingControlsDeviceTest" name="popupReturnControlAndExternalSignInExplanationPreserveTheOpener" /><testcase classname="dev.wut.browser.GamingControlsDeviceTest" name="resourceWarningCancellationAndAcceptanceUseTheVisibleControls"><failure message="java.lang.AssertionError: Rendered control: request the deferred tab through the tab strip">java.lang.AssertionError: Rendered control: request the deferred tab through the tab strip
+	at org.junit.Assert.fail(Assert.java:89)
+	at dev.wut.browser.GamingControlsDeviceTest.waitFor(GamingControlsDeviceTest.kt:601)
+	at dev.wut.browser.GamingControlsDeviceTest.requireControl(GamingControlsDeviceTest.kt:417)
+	at dev.wut.browser.GamingControlsDeviceTest.requireControl$default(GamingControlsDeviceTest.kt:415)
+	at dev.wut.browser.GamingControlsDeviceTest.tap(GamingControlsDeviceTest.kt:425)
+	at dev.wut.browser.GamingControlsDeviceTest.tap$default(GamingControlsDeviceTest.kt:424)
+	at dev.wut.browser.GamingControlsDeviceTest.resourceWarningCancellationAndAcceptanceUseTheVisibleControls$lambda$0(GamingControlsDeviceTest.kt:175)
+	at dev.wut.browser.GamingControlsDeviceTest.$r8$lambda$H4ARCSorB0Pn3Sxgaj4QD-MTX6c(GamingControlsDeviceTest.kt:0)
+	at dev.wut.browser.GamingControlsDeviceTest$$ExternalSyntheticLambda16.invoke(D8$$SyntheticClass:0)
+	at dev.wut.browser.GamingControlsDeviceTest.controlled(GamingControlsDeviceTest.kt:325)
+	at dev.wut.browser.GamingControlsDeviceTest.resourceWarningCancellationAndAcceptanceUseTheVisibleControls(GamingControlsDeviceTest.kt:142)
+</failure></testcase></testsuite>

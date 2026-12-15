@@ -1,0 +1,37 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "--test-name-pattern=a real browser Agent",
+    "cloud/test/input-lease-native.test.mjs"
+  ],
+  "started": "2026-12-14T21:41:10.695515+00:00",
+  "finished": "2026-12-14T21:42:00.022472+00:00",
+  "exitCode": 0,
+  "logSha256": "7625e12bb20e1f4097afd5c12cd8879ea37cb7bcff0a95ef8d7c899829167edb",
+  "sourcesBefore": {
+    "cloud/host.mjs": "bdd595d05fb7130a75ea591d85607e80ab65bb4e8baa084ba88b57aa4a1488ac",
+    "cloud/snapshot.mjs": "9580829f3e00103f0d47b9593bb61e80da3052499106e776b4edaf7a41680b8f",
+    "cloud/server.mjs": "818bbde31bbe184a084db19ab9f1459b5611fe59299cc3c8edb6bbfc5120c616",
+    "cloud/agent.mjs": "3354999cf350bd227fbb51d929d0602437cdfee0b5743c05556f4dfcf37fd71a",
+    "cloud/gateway.mjs": "9fc721b3dc75c959d820448f8c3590085cd57b7c6231690d2a482f8df08f0dd0",
+    "app/src/main/assets/cloud/remote.js": "c53c1e2913d0ec1a74d7ea1392eebf7fa007b3ed8e550fbc08a0d511206c92e5",
+    "app/src/main/assets/cloud/player.js": "3dbf9011f2da31a50ca9f7acef5d90e7fe5a0221fed1a61f676963909222baef",
+    "cloud/README.md": "c3e6d4bcef1b98d5998701fc28c5d617652ef3a4a6eff1e8cab87704fd60fa44",
+    "cloud/test/input-lease.test.mjs": "57ab485cb4d1d74996e7fb4d5b50974679fdfb23dec1a8d70f3954ad06ff5aaa",
+    "cloud/test/input-lease-native.test.mjs": "27f1bd4beabe8bcdf638dc488b2dc107fc764306ea1f79a796844688d18c38e5"
+  },
+  "sourcesAfter": {
+    "cloud/host.mjs": "bdd595d05fb7130a75ea591d85607e80ab65bb4e8baa084ba88b57aa4a1488ac",
+    "cloud/snapshot.mjs": "9580829f3e00103f0d47b9593bb61e80da3052499106e776b4edaf7a41680b8f",
+    "cloud/server.mjs": "818bbde31bbe184a084db19ab9f1459b5611fe59299cc3c8edb6bbfc5120c616",
+    "cloud/agent.mjs": "3354999cf350bd227fbb51d929d0602437cdfee0b5743c05556f4dfcf37fd71a",
+    "cloud/gateway.mjs": "9fc721b3dc75c959d820448f8c3590085cd57b7c6231690d2a482f8df08f0dd0",
+    "app/src/main/assets/cloud/remote.js": "c53c1e2913d0ec1a74d7ea1392eebf7fa007b3ed8e550fbc08a0d511206c92e5",
+    "app/src/main/assets/cloud/player.js": "3dbf9011f2da31a50ca9f7acef5d90e7fe5a0221fed1a61f676963909222baef",
+    "cloud/README.md": "c3e6d4bcef1b98d5998701fc28c5d617652ef3a4a6eff1e8cab87704fd60fa44",
+    "cloud/test/input-lease.test.mjs": "57ab485cb4d1d74996e7fb4d5b50974679fdfb23dec1a8d70f3954ad06ff5aaa",
+    "cloud/test/input-lease-native.test.mjs": "27f1bd4beabe8bcdf638dc488b2dc107fc764306ea1f79a796844688d18c38e5"
+  }
+}

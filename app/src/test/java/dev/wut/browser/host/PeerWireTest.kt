@@ -34,6 +34,23 @@ class PeerWireTest {
         assertSame(other.device, grants.accept(packet(other.device.key, "open")).device)
     }
 
+    @Test fun seededGrantSurvivesLostReplyButCannotRedeemTheInvitationTwice() {
+        val row = invite()
+        assertTrue(row.getBoolean("seededGrant"))
+        val key = row.getString("token")
+        val seed = "01".repeat(32)
+        fun pair(value: String) = PeerWire.seal(grants.id, key, JSONObject().put("at", now)
+            .put("body", JSONObject().put("op", "pair").put("seed", value)))
+        assertTrue(runCatching { grants.accept(pair("short")) }.isFailure)
+        grants.accept(pair(seed)) // discard the reply
+        assertTrue(runCatching { grants.accept(pair(seed)) }.isFailure)
+        val candidate = PeerWire.grant(grants.id, key, seed)
+        assertEquals(candidate, grants.accept(packet(candidate, "info")).device.key)
+        assertTrue(runCatching { grants.accept(packet(PeerWire.grant(grants.id, key, PeerWire.token()), "info")) }.isFailure)
+        assertEquals("ed40eee4ceaa5d2a290ed64905df3878e11e8843711c0f91275b04d86c595439",
+            PeerWire.grant("45".repeat(32), "ab".repeat(32), seed))
+    }
+
     @Test fun desktopFramesAndUntrustedMetadata() {
         // desktop/host/peer.mjs seal(), 12-byte IVs filled with 19 and 20, respectively.
         val b64 = java.util.Base64.getDecoder()
@@ -57,5 +74,50 @@ class PeerWireTest {
         listOf("127.0.0.1", "169.254.169.254", "::1", "0.0.0.0", "224.0.0.1", "example.com", "fe80::1", "100.64.0.1")
             .forEach { assertTrue(it, runCatching { PeerWire.address(it) }.isFailure) }
         assertNotNull(PeerWire.address("2606:4700:4700::1111"))
+    }
+
+    @Test fun restartRestoresOnlyPairedDevicesAndRejectsPreRestartPackets() {
+        val invite = invite()
+        val paired = grants.accept(packet(invite.getString("token"),"pair"))
+        val stale = packet(paired.device.key,"control")
+        val state = grants.checkpoint()
+        assertFalse(state.toString().contains(invite.getString("token")))
+        now += 800
+        val next = PeerGrants { now }
+        next.restore(state)
+        assertEquals(grants.id,next.id)
+        assertEquals(0L,next.expires)
+        assertTrue(runCatching { next.accept(stale) }.isFailure)
+        now += 1
+        assertFalse(next.accept(packet(paired.device.key,"info")).paired)
+        next.devices.remove(paired.device.handle)
+        val another = PeerGrants { now }
+        another.restore(next.checkpoint())
+        now += 1
+        assertTrue(runCatching { another.accept(packet(paired.device.key,"info")) }.isFailure)
+    }
+
+    @Test fun interruptedRevokeAndDisconnectOverrideOlderEncryptedCheckpoint() {
+        val first = grants.accept(packet(invite().getString("token"), "pair")).device
+        val other = grants.accept(packet(invite().getString("token"), "pair")).device
+        val live = grants.accept(packet(invite().getString("token"), "pair")).device
+        val next = PeerGrants { now }
+        next.restore(grants.checkpoint(), mapOf(first.handle to "revoke", other.handle to "disconnect"))
+        assertFalse(next.devices.containsKey(first.handle))
+        assertTrue(next.devices.getValue(other.handle).paused)
+        assertFalse(next.devices.getValue(live.handle).paused)
+    }
+
+    @Test fun bootIsOptInAndOwnerStopAlwaysWins() {
+        for (boot in listOf(true,false)) {
+            assertFalse(HostBackoff.automatic(false,boot,true,false,true))
+            assertFalse(HostBackoff.automatic(true,boot,true,true,true))
+            assertFalse(HostBackoff.automatic(true,boot,true,false,false))
+        }
+        assertFalse(HostBackoff.automatic(true,true,false,false,true))
+        assertTrue(HostBackoff.automatic(true,true,true,false,true))
+        assertTrue(HostBackoff.automatic(true,false,false,false,true))
+        assertEquals(listOf(1000L,2000L,4000L,8000L,16000L,32000L,60000L,60000L),
+            (0..7).map(HostBackoff::delayMs))
     }
 }

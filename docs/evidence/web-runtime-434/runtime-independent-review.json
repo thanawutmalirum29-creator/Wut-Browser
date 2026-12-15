@@ -1,0 +1,270 @@
+{
+  "reviewer": "Agent 2 / web_streaming",
+  "reviewedAtUTC": "2026-12-14T23:23:40.368564+00:00",
+  "run": 49418134289,
+  "source": "36ee0920b6d81bb4ca52d61db6fde5af58c5597f",
+  "head": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+  "status": "passed",
+  "validatorReceiptSHA256": "46e266080353cb208b3bec85968ba191f2c4306d67037ac0b83e2cad4b16dbaf",
+  "requiredJobs": 4,
+  "originalArchives": 5,
+  "reports": [
+    {
+      "artifact": "wut-runtime-prototype-chromium",
+      "report": "concurrency/report.json",
+      "sha256": "df805462d361a58abc72cf69d7e8b8da74fedd9328d5e6691e0c2f376507e586",
+      "status": "passed",
+      "assertions": 80,
+      "engineResults": [
+        {
+          "engine": "chromium",
+          "status": "passed",
+          "version": "151.0.7922.34"
+        }
+      ],
+      "scope": "Two actual same-origin browser pages, separate real IndexedDB connections and overlapping package operations. Only delivery of an already completed real inspect() observation is gated. No IDB request/result/commit is mocked. IDB serializes conflicting writes; parallel CPU execution is not claimed. No production/PWA/iOS qualification."
+    },
+    {
+      "artifact": "wut-runtime-prototype-chromium",
+      "report": "coordinator/report.json",
+      "sha256": "04911dd0a0d50bddf4bbff16b79fe98cee09c3f93d46e5f01b95e6a4d26813b6",
+      "status": "passed",
+      "assertions": 218,
+      "engineResults": [
+        {
+          "engine": "chromium",
+          "status": "passed",
+          "version": "151.0.7922.34"
+        }
+      ],
+      "scope": "Experimental bounded preparation coordinator with actual native Workers, pinned installed WASM and actual IDB. Server response holds, one owned script crash and actual-result delivery gates are explicitly test fixtures. Not continuous games, performance/RAM, OS priority, process isolation, physical iOS, PWA/offline or persisted-instance qualification."
+    },
+    {
+      "artifact": "wut-runtime-prototype-chromium",
+      "report": "library/report.json",
+      "sha256": "9268b5eef78410e743c0274542c32a8312a3b166d158f5fb3f97a636ec79a150",
+      "status": "passed",
+      "assertions": 226,
+      "engineResults": [
+        {
+          "engine": "chromium",
+          "status": "passed",
+          "version": null
+        }
+      ],
+      "scope": "Saved owned-instance definitions and Wut-only profile notes, actual native IDB CAS/Workers/Web Locks, two real browser process launches per engine. No external cookie isolation, guest filesystem/save-game, live runtime restore, OS process-ID, physical iOS, PWA/offline or performance claim."
+    },
+    {
+      "artifact": "wut-runtime-prototype-chromium",
+      "report": "packages/report.json",
+      "sha256": "dae33e72c72734f7d402cba999381f1b814152879a82e372fecb272871b229b4",
+      "status": "passed",
+      "assertions": 93,
+      "engineResults": [
+        {
+          "engine": "chromium",
+          "status": "passed",
+          "version": null
+        }
+      ],
+      "scope": "Real IndexedDB atomic package install/update/rollback, actual installed WASM bytes in dedicated Workers, two persistent-browser launches per engine. Owned catalog only. Not PWA/offline launch, physical iOS, SaveGame, arbitrary-code, APK, Roblox or external-cookie isolation qualification."
+    },
+    {
+      "artifact": "wut-runtime-prototype-chromium",
+      "report": "wasi/report.json",
+      "sha256": "dc822cebc5c8ed1c5d63690c01f4830acd0c6b2746be94c2a8cf955c13345782",
+      "status": "passed",
+      "assertions": 48,
+      "engineResults": [
+        {
+          "engine": "chromium",
+          "status": "passed",
+          "version": "151.0.7922.34"
+        }
+      ],
+      "scope": "Actual bundled WASM console adapter and dedicated browser Workers. Limited Preview1 subset; no game, arbitrary program, physical Safari/iOS, APK, external session or OS isolation claim."
+    },
+    {
+      "artifact": "wut-runtime-prototype-firefox",
+      "report": "concurrency/report.json",
+      "sha256": "00c302c503cfd692c2cbb2788465736aefe82424ef80d971040d6e7877d664e9",
+      "status": "passed",
+      "assertions": 80,
+      "engineResults": [
+        {
+          "engine": "firefox",
+          "status": "passed",
+          "version": "153.0"
+        }
+      ],
+      "scope": "Two actual same-origin browser pages, separate real IndexedDB connections and overlapping package operations. Only delivery of an already completed real inspect() observation is gated. No IDB request/result/commit is mocked. IDB serializes conflicting writes; parallel CPU execution is not claimed. No production/PWA/iOS qualification."
+    },
+    {
+      "artifact": "wut-runtime-prototype-firefox",
+      "report": "coordinator/report.json",
+      "sha256": "e2732b719f90de08e3657fea856c4aef5b3c7f8204925fe71951ddd4497db274",
+      "status": "passed",
+      "assertions": 218,
+      "engineResults": [
+        {
+          "engine": "firefox",
+          "status": "passed",
+          "version": "153.0"
+        }
+      ],
+      "scope": "Experimental bounded preparation coordinator with actual native Workers, pinned installed WASM and actual IDB. Server response holds, one owned script crash and actual-result delivery gates are explicitly test fixtures. Not continuous games, performance/RAM, OS priority, process isolation, physical iOS, PWA/offline or persisted-instance qualification."
+    },
+    {
+      "artifact": "wut-runtime-prototype-firefox",
+      "report": "library/report.json",
+      "sha256": "0c02b917b01d7141f9d0bcc487c61c76980637879234729f9ff678235f446cb5",
+      "status": "passed",
+      "assertions": 226,
+      "engineResults": [
+        {
+          "engine": "firefox",
+          "status": "passed",
+          "version": null
+        }
+      ],
+      "scope": "Saved owned-instance definitions and Wut-only profile notes, actual native IDB CAS/Workers/Web Locks, two real browser process launches per engine. No external cookie isolation, guest filesystem/save-game, live runtime restore, OS process-ID, physical iOS, PWA/offline or performance claim."
+    },
+    {
+      "artifact": "wut-runtime-prototype-firefox",
+      "report": "packages/report.json",
+      "sha256": "08ab56f036b14d1b3c006e98f104d05b5f0afcd626e2916713d36641d222870c",
+      "status": "passed",
+      "assertions": 93,
+      "engineResults": [
+        {
+          "engine": "firefox",
+          "status": "passed",
+          "version": null
+        }
+      ],
+      "scope": "Real IndexedDB atomic package install/update/rollback, actual installed WASM bytes in dedicated Workers, two persistent-browser launches per engine. Owned catalog only. Not PWA/offline launch, physical iOS, SaveGame, arbitrary-code, APK, Roblox or external-cookie isolation qualification."
+    },
+    {
+      "artifact": "wut-runtime-prototype-firefox",
+      "report": "wasi/report.json",
+      "sha256": "bbb8eda55df07a1ad65c522969778af24e3274fa12035caf6b31049d17ee0fa3",
+      "status": "passed",
+      "assertions": 48,
+      "engineResults": [
+        {
+          "engine": "firefox",
+          "status": "passed",
+          "version": "153.0"
+        }
+      ],
+      "scope": "Actual bundled WASM console adapter and dedicated browser Workers. Limited Preview1 subset; no game, arbitrary program, physical Safari/iOS, APK, external session or OS isolation claim."
+    },
+    {
+      "artifact": "wut-runtime-prototype-host",
+      "report": "packages/report.json",
+      "sha256": "08a70b5cbf44b4c91f1cc2777b17a8170fc6e9d53286eaf953510a22104c7ca4",
+      "status": "passed",
+      "assertions": 55,
+      "engineResults": [],
+      "scope": "Actual package validation and owned WASM execution in Node; no IndexedDB or browser persistence claim."
+    },
+    {
+      "artifact": "wut-runtime-prototype-webkit",
+      "report": "concurrency/report.json",
+      "sha256": "2e60a2c3ea58827142cc2edb953dfa6431847e1a3ede6bdd66dd4e8f7f695cde",
+      "status": "passed",
+      "assertions": 80,
+      "engineResults": [
+        {
+          "engine": "webkit",
+          "status": "passed",
+          "version": "26.5"
+        }
+      ],
+      "scope": "Two actual same-origin browser pages, separate real IndexedDB connections and overlapping package operations. Only delivery of an already completed real inspect() observation is gated. No IDB request/result/commit is mocked. IDB serializes conflicting writes; parallel CPU execution is not claimed. No production/PWA/iOS qualification."
+    },
+    {
+      "artifact": "wut-runtime-prototype-webkit",
+      "report": "coordinator/report.json",
+      "sha256": "0d7ebf7fec440a3d16daf6766dcef8f04da338ffc5f522ad194f586e99f6a03d",
+      "status": "passed",
+      "assertions": 218,
+      "engineResults": [
+        {
+          "engine": "webkit",
+          "status": "passed",
+          "version": "26.5"
+        }
+      ],
+      "scope": "Experimental bounded preparation coordinator with actual native Workers, pinned installed WASM and actual IDB. Server response holds, one owned script crash and actual-result delivery gates are explicitly test fixtures. Not continuous games, performance/RAM, OS priority, process isolation, physical iOS, PWA/offline or persisted-instance qualification."
+    },
+    {
+      "artifact": "wut-runtime-prototype-webkit",
+      "report": "library/report.json",
+      "sha256": "b1f85433c6433f5f7ecf807589cfbee2ed66a5ce62b24cd644b4afac5f4d0d0f",
+      "status": "passed",
+      "assertions": 226,
+      "engineResults": [
+        {
+          "engine": "webkit",
+          "status": "passed",
+          "version": null
+        }
+      ],
+      "scope": "Saved owned-instance definitions and Wut-only profile notes, actual native IDB CAS/Workers/Web Locks, two real browser process launches per engine. No external cookie isolation, guest filesystem/save-game, live runtime restore, OS process-ID, physical iOS, PWA/offline or performance claim."
+    },
+    {
+      "artifact": "wut-runtime-prototype-webkit",
+      "report": "packages/report.json",
+      "sha256": "04584b89b045949eb6a2ef568d6bce5f5f0f6dd0d7f24fff06072be3ddb041e2",
+      "status": "passed",
+      "assertions": 93,
+      "engineResults": [
+        {
+          "engine": "webkit",
+          "status": "passed",
+          "version": null
+        }
+      ],
+      "scope": "Real IndexedDB atomic package install/update/rollback, actual installed WASM bytes in dedicated Workers, two persistent-browser launches per engine. Owned catalog only. Not PWA/offline launch, physical iOS, SaveGame, arbitrary-code, APK, Roblox or external-cookie isolation qualification."
+    },
+    {
+      "artifact": "wut-runtime-prototype-webkit",
+      "report": "wasi/report.json",
+      "sha256": "203eeb0ef58d04e95e964e295460fd3d123c338a8e25b74f795a0420a911f5cb",
+      "status": "passed",
+      "assertions": 48,
+      "engineResults": [
+        {
+          "engine": "webkit",
+          "status": "passed",
+          "version": "26.5"
+        }
+      ],
+      "scope": "Actual bundled WASM console adapter and dedicated browser Workers. Limited Preview1 subset; no game, arbitrary program, physical Safari/iOS, APK, external session or OS isolation claim."
+    },
+    {
+      "artifact": "wut-runtime-prototype-host",
+      "report": "host.txt",
+      "sha256": "36657d74cc0980c15c2292d4eec9dd0a6ed4777bcd71c01a74ff83f986efb0a5",
+      "status": "passed",
+      "assertions": 56,
+      "scope": "Actual owned WASM execution and bounded console host; not browser/device/WASI-wide compatibility"
+    }
+  ],
+  "reportedAssertions": 2106,
+  "harnessHashChecks": 20,
+  "reportSourceHashChecks": 193,
+  "screenshotHashChecks": 6,
+  "countsNote": "Reported assertion counters include source-integrity checks; not a claim of distinct user scenarios. packages.txt repeats the packages/report.json counter and is excluded.",
+  "scope": "Actual bounded owned WASI/Worker/package/IndexedDB prototype contracts on CI Chromium, Firefox, Linux WebKit and Node; not physical Safari, full Wut integration, third-party gameplay or endurance qualification.",
+  "capturedOperationalStatusCounts": {
+    "rejected": 24,
+    "completed": 249,
+    "fulfilled": 9,
+    "cancelled": 3,
+    "failed": 3
+  },
+  "statusReview": "Nested status fields describe intentional Worker/Promise lifecycle states, not test outcomes. All 17 top-level outcome reports and 15 browser engine outcomes passed. The three failed nested states are workerBoundaries.changedPackage: package-integrity-failed, one per engine, explicitly required negative controls by wasi-packages/test-browser.mjs.",
+  "unexpectedReportOrEngineFailures": 0
+}

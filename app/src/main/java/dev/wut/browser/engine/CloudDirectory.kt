@@ -25,8 +25,14 @@ internal class CloudDirectory(context: Context) {
     }.getOrDefault(emptyList())
 
     suspend fun discover(): List<CloudMachine>? = withContext(Dispatchers.IO) {
-        val saved = runCatching { direct.saved() }.getOrDefault(emptyList())
-        val privateHosts = saved.map { async { direct.discover(it) } }.awaitAll()
+        val saved = runCatching { direct.candidates() }.getOrDefault(emptyList())
+        val privateHosts = saved.map { (active, pending) ->
+            async {
+                val recovered = pending?.let { direct.discover(it, pending = true) }
+                if (active != null && (recovered == null || recovered.issue != null)) direct.discover(active)
+                else requireNotNull(recovered)
+            }
+        }.awaitAll()
         for (origin in origins) {
             val result = runCatching { listHosts(origin) }.getOrNull()
             if (result != null) return@withContext (privateHosts + result).distinctBy { it.target.id }

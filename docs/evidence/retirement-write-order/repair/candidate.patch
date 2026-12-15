@@ -1,0 +1,308 @@
+diff --git a/app/src/androidTest/java/dev/wut/browser/SessionStoreDeviceTest.kt b/app/src/androidTest/java/dev/wut/browser/SessionStoreDeviceTest.kt
+index dc486a7..e411262 100644
+--- a/app/src/androidTest/java/dev/wut/browser/SessionStoreDeviceTest.kt
++++ b/app/src/androidTest/java/dev/wut/browser/SessionStoreDeviceTest.kt
+@@ -153,6 +153,19 @@ class SessionStoreDeviceTest {
+         assertFalse("A first save cannot restore a retired profile", conflict.awaitIdle())
+         assertArrayEquals("Rejected reuse preserves the exact previous ciphertext", original, conflictFile.readBytes())
+ 
++        val (coldConflict, coldConflictFile) = freshStore("rejected-cold-authority")
++        val newProfile = "new-unrelated-profile"
++        coldConflict.save(BrowserSnapshot(profiles = listOf(BrowserProfile(), BrowserProfile(retired)),
++            retiredProfileIds = setOf(newProfile)))
++        assertFalse("A cold proposal must validate against authenticated disk before reserving IDs", coldConflict.awaitIdle())
++        assertArrayEquals(original, coldConflictFile.readBytes())
++        assertNotNull("The actual rejected write remains signaled", coldConflict.storageError)
++        coldConflict.save(BrowserSnapshot(profiles = listOf(BrowserProfile(), BrowserProfile(newProfile))))
++        assertTrue("A rejected cold proposal cannot retire an unrelated legitimate profile", coldConflict.awaitIdle())
++        assertEquals(setOf(retired), coldConflict.load().retiredProfileIds)
++        assertTrue(coldConflict.load().profiles.any { it.id == newProfile })
++        assertNotNull("A later success does not suppress the recorded genuine failure", coldConflict.storageError)
++
+         val (corrupt, corruptFile) = freshStore("first-corrupt")
+         val invalid = original.copyOf().apply { this[lastIndex] = (this[lastIndex].toInt() xor 1).toByte() }
+         corruptFile.writeBytes(invalid)
+@@ -162,6 +175,56 @@ class SessionStoreDeviceTest {
+         assertArrayEquals("Unreadable retirement authority is never overwritten", invalid, corruptFile.readBytes())
+     }
+ 
++    @Test fun consecutiveDeletesKeepBothOrderedDurableCheckpointsWithoutAStorageError() {
++        val store = SessionStore(context)
++        val first = "ordered-first"
++        val second = "ordered-second"
++        val kept = "ordered-kept"
++        val profiles = listOf(BrowserProfile(), BrowserProfile(first), BrowserProfile(second),
++            BrowserProfile(kept, lastTitle = "Unrelated metadata remains"))
++        val initial = BrowserSnapshot(profiles = profiles,
++            tabs = listOf(BrowserTab(id = "first-tab", profileId = first), BrowserTab(id = "second-tab", profileId = second)))
++        store.save(initial)
++        assertTrue(store.awaitIdle())
++        val encoderEntered = CountDownLatch(1)
++        val encoderRelease = CountDownLatch(1)
++        val qualities = mapOf("https://example.com" to LocalQuality())
++        val heldQuality = object : Map<String, LocalQuality> by qualities {
++            override val entries: Set<Map.Entry<String, LocalQuality>> get() {
++                encoderEntered.countDown()
++                check(encoderRelease.await(5, TimeUnit.SECONDS)) { "The test did not release its owned encoder" }
++                return qualities.entries
++            }
++        }
++        val firstCheckpoint = java.util.concurrent.atomic.AtomicReference<Boolean>()
++        val firstFlushed = CountDownLatch(1)
++        val firstRead = java.util.concurrent.atomic.AtomicReference<BrowserSnapshot>()
++        val firstReadDone = CountDownLatch(1)
++        val deletionA = ProfileOperation(first, "First", ProfileOperationKind.DELETE, affectedTabIds = listOf("first-tab"))
++        val deletionB = ProfileOperation(second, "Second", ProfileOperationKind.DELETE, affectedTabIds = listOf("second-tab"))
++        try {
++            store.save(initial.copy(profiles = profiles.map { if (it.id == kept) it.copy(siteQuality = heldQuality) else it }))
++            assertTrue("The preceding real encoder holds the worker", encoderEntered.await(5, TimeUnit.SECONDS))
++            store.save(initial.copy(profiles = profiles.filter { it.id != first },
++                tabs = initial.tabs.filter { it.profileId != first }, profileOperations = listOf(deletionA)))
++            store.flushAsync { firstCheckpoint.set(it); firstFlushed.countDown() }
++            store.loadAsync { firstRead.set(it); firstReadDone.countDown() }
++            store.save(initial.copy(profiles = profiles.filter { it.id !in setOf(first, second) },
++                tabs = emptyList(), profileOperations = listOf(deletionA, deletionB)))
++        } finally { encoderRelease.countDown() }
++        assertTrue("Both writes and the ordered barriers finish", store.awaitIdle())
++        assertTrue(firstFlushed.await(5, TimeUnit.SECONDS))
++        assertTrue(firstReadDone.await(5, TimeUnit.SECONDS))
++        assertEquals("The first deletion checkpoint is genuinely durable", true, firstCheckpoint.get())
++        assertEquals(setOf(first), firstRead.get().retiredProfileIds)
++        assertEquals(second, firstRead.get().tabs.single().profileId)
++        val final = store.load()
++        assertEquals(setOf(first, second), final.retiredProfileIds)
++        assertEquals(setOf(DEFAULT_PROFILE, kept), final.profiles.map { it.id }.toSet())
++        assertEquals("Unrelated metadata remains", final.profiles.single { it.id == kept }.lastTitle)
++        assertNull("A later accepted deletion cannot turn an earlier owned write into a storage error", store.storageError)
++    }
++
+     @Test fun malformedRetirementReferencesCannotHideBehindDiscardedTabUrls() {
+         initializedWireStore()
+         val template = readAuthenticatedSnapshot().toString()
+diff --git a/app/src/main/java/dev/wut/browser/data/SessionStore.kt b/app/src/main/java/dev/wut/browser/data/SessionStore.kt
+index d90d8f3..913b90c 100644
+--- a/app/src/main/java/dev/wut/browser/data/SessionStore.kt
++++ b/app/src/main/java/dev/wut/browser/data/SessionStore.kt
+@@ -50,9 +50,9 @@ class SessionStore(context: Context) {
+ 
+     fun save(snapshot: BrowserSnapshot) {
+         val owned = try {
+-            worker.retirements.capture(snapshot.copy(tabs = snapshot.tabs.toList(), profiles = snapshot.profiles.toList(),
++            snapshot.copy(tabs = snapshot.tabs.toList(), profiles = snapshot.profiles.toList(),
+                 favorites = snapshot.favorites.toList(), profileOperations = snapshot.profileOperations.map { it.copy(affectedTabIds = it.affectedTabIds.toList()) },
+-                retiredProfileIds = snapshot.retiredProfileIds.toSet()))
++                retiredProfileIds = snapshot.retiredProfileIds.toSet()).also { ProfileRetirements.recordedIds(it) }
+         } catch (_: Exception) {
+             worker.write("session") {
+                 worker.failedWrites.add("session")
+@@ -60,20 +60,26 @@ class SessionStore(context: Context) {
+             }
+             return
+         }
+-        worker.write("session") {
+-            if (worker.writesBlocked) return@write
+-            // A caller may save before loading. Authenticate existing retirement authority on
+-            // this serialized worker once before any metadata replacement can reach disk.
+-            if (!worker.retirementsLoaded) readSnapshot()
+-            if (worker.writesBlocked) return@write
+-            try {
+-                // A later accepted deletion may have arrived while this snapshot was queued.
+-                val retained = worker.retirements.capture(owned)
+-                writeEncrypted(File(directory, "session.bin"), encodeSnapshot(retained).toString().toByteArray())
+-                worker.failedWrites.remove("session")
+-            }
+-            catch (_: Exception) { worker.failedWrites.add("session"); reportError("Session could not be saved securely. Previous saved data has been preserved.") }
+-        }
++        worker.session(
++            prepare = {
++                // Cold submissions run on the worker, before they can reserve any new ID.
++                if (!worker.retirementsLoaded && !worker.writesBlocked) readSnapshot()
++                if (worker.writesBlocked) null else worker.retirements.capture(owned)
++            },
++            persist = { accepted ->
++                if (!worker.writesBlocked) try {
++                    val retained = worker.retirements.prepareWrite(accepted)
++                    writeEncrypted(File(directory, "session.bin"), encodeSnapshot(retained).toString().toByteArray())
++                    worker.retirements.written(retained)
++                    worker.failedWrites.remove("session")
++                }
++                catch (_: Exception) { worker.failedWrites.add("session"); reportError("Session could not be saved securely. Previous saved data has been preserved.") }
++            },
++            reject = {
++                worker.failedWrites.add("session")
++                reportError("Session conflicts with a recorded profile retirement. Previous saved data has been preserved.")
++            },
++        )
+     }
+ 
+     fun saveWebViewState(tabId: String, state: Bundle) {
+@@ -139,7 +145,9 @@ class SessionStore(context: Context) {
+                 val retired = operations.filter { it.kind == ProfileOperationKind.DELETE }.map { it.profileId }.toSet()
+                 val saved = current.copy(tabs = current.tabs.filter { it.profileId !in retired },
+                     profiles = current.profiles.filter { it.id !in retired }, profileOperations = operations)
+-                writeEncrypted(File(directory, "session.bin"), encodeSnapshot(worker.retirements.capture(saved)).toString().toByteArray())
++                val retained = worker.retirements.prepareWrite(saved)
++                writeEncrypted(File(directory, "session.bin"), encodeSnapshot(retained).toString().toByteArray())
++                worker.retirements.written(retained)
+                 worker.failedWrites.remove("session")
+             } catch (_: Exception) { worker.failedWrites.add("session"); reportError("Profile cleanup could not be saved securely.") }
+         }
+@@ -524,11 +532,13 @@ class SessionStore(context: Context) {
+     /** One serialized queue per app storage directory, without retaining an Activity/Context. */
+     private class StorageWorker {
+         val retirements = ProfileRetirementLedger()
+-        var retirementsLoaded = false // Accessed only on this worker's serialized queue.
++        @Volatile var retirementsLoaded = false // Set only after this worker authenticates its disk snapshot.
+         @Volatile var storageError: String? = null
+         @Volatile var writesBlocked = false
+         val failedWrites: MutableSet<String> = ConcurrentHashMap.newKeySet()
+         private val queueLock = Any()
++        private val admissionLock = Any()
++        private var coldAdmissions = 0
+         private val pending = linkedMapOf<String, () -> Unit>()
+         private var draining = false
+         private var epoch = 0L
+@@ -546,6 +556,24 @@ class SessionStore(context: Context) {
+             epoch++ // Writes requested after this read/checkpoint cannot replace earlier writes.
+             startDrain()
+         }
++        /** Cold saves authenticate in order. Warm saves retain the existing coalescing epochs. */
++        fun session(prepare: () -> BrowserSnapshot?, persist: (BrowserSnapshot) -> Unit, reject: () -> Unit) =
++            synchronized(admissionLock) {
++                if (!retirementsLoaded || coldAdmissions > 0) {
++                    coldAdmissions++
++                    read {
++                        try {
++                            val owned = try { prepare() } catch (_: Exception) { reject(); null }
++                            owned?.let(persist)
++                        } finally { synchronized(admissionLock) { coldAdmissions-- } }
++                    }
++                } else {
++                    // No I/O in this section. A cold predecessor must finish before new callers
++                    // can advance accepted authority; the writer itself uses committed authority.
++                    val owned = try { prepare() } catch (_: Exception) { write("session", reject); null }
++                    if (owned != null) write("session") { persist(owned) }
++                }
++            }
+         fun <T> call(action: () -> T): T {
+             val result = CompletableFuture<T>()
+             read { try { result.complete(action()) } catch (error: Exception) { result.completeExceptionally(error) } }
+diff --git a/core/src/main/kotlin/dev/wut/browser/core/ProfileRetirements.kt b/core/src/main/kotlin/dev/wut/browser/core/ProfileRetirements.kt
+index 711227a..0906a4b 100644
+--- a/core/src/main/kotlin/dev/wut/browser/core/ProfileRetirements.kt
++++ b/core/src/main/kotlin/dev/wut/browser/core/ProfileRetirements.kt
+@@ -87,20 +87,37 @@ object ProfileRetirements {
+     }
+ }
+ 
+-/** One storage worker keeps accepted IDs monotonic even when a caller restores an older snapshot. */
++/** New submissions preserve accepted IDs; ordered writes preserve their durable predecessors. */
+ class ProfileRetirementLedger {
+-    private var remembered: Set<String> = emptySet()
++    private var accepted: Set<String> = emptySet()
++    private var committed: Set<String> = emptySet()
+ 
+     @Synchronized fun restored(ids: Set<String>) {
+         ProfileRetirements.validateIds(ids)
+-        remembered = remembered + ids.toSet()
++        committed = committed + ids.toSet()
++        accepted = accepted + ids.toSet()
+     }
+ 
+     @Synchronized fun capture(snapshot: BrowserSnapshot): BrowserSnapshot {
+-        val ids = remembered + ProfileRetirements.recordedIds(snapshot)
+-        val owned = snapshot.copy(retiredProfileIds = ids.toSet())
++        val owned = retaining(snapshot, accepted)
++        accepted = owned.retiredProfileIds.toSet()
++        return owned
++    }
++
++    /** A later accepted deletion cannot invalidate an earlier owned checkpoint before it writes. */
++    @Synchronized fun prepareWrite(snapshot: BrowserSnapshot): BrowserSnapshot = retaining(snapshot, committed)
++
++    /** Call only after the atomic write succeeds, or use restored() after an authenticated read. */
++    @Synchronized fun written(snapshot: BrowserSnapshot) {
++        val owned = retaining(snapshot, committed)
++        require(owned.retiredProfileIds == snapshot.retiredProfileIds) { "Written snapshot omitted durable retirement authority" }
++        committed = owned.retiredProfileIds.toSet()
++        accepted = accepted + committed
++    }
++
++    private fun retaining(snapshot: BrowserSnapshot, ids: Set<String>): BrowserSnapshot {
++        val owned = snapshot.copy(retiredProfileIds = ids + ProfileRetirements.recordedIds(snapshot))
+         ProfileRetirements.recordedIds(owned)
+-        remembered = ids.toSet()
+         return owned
+     }
+ }
+diff --git a/core/src/test/kotlin/dev/wut/browser/core/ProfileRetirementsTest.kt b/core/src/test/kotlin/dev/wut/browser/core/ProfileRetirementsTest.kt
+index c4e6fb6..8e6be5c 100644
+--- a/core/src/test/kotlin/dev/wut/browser/core/ProfileRetirementsTest.kt
++++ b/core/src/test/kotlin/dev/wut/browser/core/ProfileRetirementsTest.kt
+@@ -145,13 +145,65 @@ class ProfileRetirementsTest {
+         val newer = ledger.capture(olderSnapshot.copy(retiredProfileIds = acceptedIds))
+         acceptedIds.clear()
+         assertEquals(setOf(retired, unknown), newer.retiredProfileIds)
+-        // A queued older snapshot is re-owned before writing, so it cannot erase a newer ID.
++        // A newly submitted older snapshot cannot erase an already accepted ID.
+         val coalesced = ledger.capture(olderSnapshot)
+         assertEquals(setOf(retired, unknown), coalesced.retiredProfileIds)
+         assertEquals("en", coalesced.settings.language)
+         assertTrue(coalesced.profileOperations.isEmpty())
+     }
+ 
++    @Test fun twoAcceptedDeletesKeepTheirOrderedCheckpointAndDurabilityBoundaries() {
++        val ledger = ProfileRetirementLedger()
++        val deleteA = ProfileOperation(retired, "First deletion", ProfileOperationKind.DELETE)
++        val deleteB = ProfileOperation(sibling, "Second deletion", ProfileOperationKind.DELETE)
++        val first = ledger.capture(BrowserSnapshot(
++            profiles = listOf(BrowserProfile(), BrowserProfile(sibling), BrowserProfile(unknown)),
++            tabs = listOf(BrowserTab(id = "still_live", profileId = sibling)), profileOperations = listOf(deleteA)))
++        val second = ledger.capture(BrowserSnapshot(profiles = listOf(BrowserProfile(), BrowserProfile(unknown)),
++            profileOperations = listOf(deleteA, deleteB)))
++
++        // This is an older owned write, not a new submission restoring an accepted retired ID.
++        val checkpointA = ledger.prepareWrite(first)
++        assertEquals(setOf(retired), checkpointA.retiredProfileIds)
++        assertEquals(sibling, checkpointA.tabs.single().profileId)
++        ledger.written(checkpointA)
++        val checkpointB = ledger.prepareWrite(second)
++        assertEquals(setOf(retired, sibling), checkpointB.retiredProfileIds)
++        ledger.written(checkpointB)
++        assertEquals(setOf(DEFAULT_PROFILE, unknown), checkpointB.profiles.map { it.id }.toSet())
++
++        assertThrows(IllegalArgumentException::class.java) { ledger.prepareWrite(first) }
++        assertThrows(IllegalArgumentException::class.java) { ledger.capture(first) }
++        assertEquals(setOf(retired, sibling), ledger.prepareWrite(BrowserSnapshot()).retiredProfileIds)
++    }
++
++    @Test fun aPreparedButUnwrittenCheckpointDoesNotBecomeDurableAuthority() {
++        val ledger = ProfileRetirementLedger()
++        ledger.restored(setOf(retired))
++        val pending = ledger.capture(BrowserSnapshot(retiredProfileIds = setOf(sibling)))
++        assertEquals(setOf(retired, sibling), ledger.prepareWrite(pending).retiredProfileIds)
++        // A failed atomic write does not call written(). Existing disk authority is unchanged.
++        assertEquals(setOf(retired), ledger.prepareWrite(BrowserSnapshot()).retiredProfileIds)
++        assertThrows(IllegalArgumentException::class.java) {
++            ledger.capture(BrowserSnapshot(profiles = listOf(BrowserProfile(sibling))))
++        }
++        val retry = ledger.capture(BrowserSnapshot())
++        ledger.written(ledger.prepareWrite(retry))
++        assertEquals(setOf(retired, sibling), ledger.prepareWrite(BrowserSnapshot()).retiredProfileIds)
++    }
++
++    @Test fun authenticatedColdAuthorityRejectsTheWholeConflictingProposalBeforeReservation() {
++        val ledger = ProfileRetirementLedger()
++        ledger.restored(setOf(retired))
++        assertThrows(IllegalArgumentException::class.java) {
++            ledger.capture(BrowserSnapshot(profiles = listOf(BrowserProfile(retired)),
++                retiredProfileIds = setOf(sibling)))
++        }
++        val legitimate = ledger.capture(BrowserSnapshot(profiles = listOf(BrowserProfile(), BrowserProfile(sibling))))
++        assertEquals(setOf(retired), legitimate.retiredProfileIds)
++        assertTrue(sibling in legitimate.profiles.map { it.id })
++    }
++
+     @Test fun anOldWriterCannotRestoreAProfileWithAnAcceptedRetiredId() {
+         val ledger = ProfileRetirementLedger()
+         ledger.capture(BrowserSnapshot(profileOperations = listOf(

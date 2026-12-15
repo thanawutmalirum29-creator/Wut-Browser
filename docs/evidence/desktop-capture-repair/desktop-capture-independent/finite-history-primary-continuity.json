@@ -1,0 +1,226 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "scope": "Actual sandboxed Chromium Host with owned routed HTTPS fixture; raw primary screencast continuity, not WebRTC/WAN qualification.",
+  "sources": {
+    "desktop/host/browser.mjs": "0ceaed79e88ee6e151eb36154d6918b4c5d82976cac87d54261538156fb4605e",
+    "desktop/host/capture-lifetime.mjs": "d31bc457b94f6390ef155346ffb888771904fd7faaceaad5011773e7e20a97a3",
+    "desktop/host/sessions.mjs": "944bd5fc7cfda8326adc2582e230c8b164b3a9fbb4e40e52801308dd1c861133",
+    "desktop/host/egress.mjs": "ca13a1aa21dcabdcbbce9ddb0b404725d8b6ef5bbf8a0c26b6a1189b8a0679ed"
+  },
+  "events": [
+    {
+      "ms": 248,
+      "phase": "cdp-send",
+      "ordinal": 0,
+      "method": "Page.startScreencast"
+    },
+    {
+      "ms": 262,
+      "phase": "cdp-send",
+      "ordinal": 1,
+      "method": "Page.captureScreenshot"
+    },
+    {
+      "ms": 273,
+      "phase": "cdp-detach",
+      "ordinal": 1
+    },
+    {
+      "ms": 312,
+      "phase": "cdp-send",
+      "ordinal": 2,
+      "method": "Page.captureScreenshot"
+    },
+    {
+      "ms": 321,
+      "phase": "cdp-detach",
+      "ordinal": 2
+    },
+    {
+      "ms": 366,
+      "phase": "cdp-send",
+      "ordinal": 3,
+      "method": "Page.captureScreenshot"
+    },
+    {
+      "ms": 381,
+      "phase": "cdp-detach",
+      "ordinal": 3
+    },
+    {
+      "ms": 415,
+      "phase": "cdp-send",
+      "ordinal": 4,
+      "method": "Page.captureScreenshot"
+    },
+    {
+      "ms": 426,
+      "phase": "cdp-detach",
+      "ordinal": 4
+    },
+    {
+      "ms": 453,
+      "phase": "cdp-send",
+      "ordinal": 5,
+      "method": "Page.captureScreenshot"
+    },
+    {
+      "ms": 462,
+      "phase": "cdp-detach",
+      "ordinal": 5
+    },
+    {
+      "ms": 498,
+      "phase": "cdp-send",
+      "ordinal": 6,
+      "method": "Page.captureScreenshot"
+    },
+    {
+      "ms": 506,
+      "phase": "cdp-detach",
+      "ordinal": 6
+    },
+    {
+      "ms": 542,
+      "phase": "cdp-send",
+      "ordinal": 7,
+      "method": "Page.captureScreenshot"
+    },
+    {
+      "ms": 558,
+      "phase": "cdp-detach",
+      "ordinal": 7
+    },
+    {
+      "ms": 604,
+      "phase": "cdp-send",
+      "ordinal": 8,
+      "method": "Page.captureScreenshot"
+    },
+    {
+      "ms": 620,
+      "phase": "cdp-detach",
+      "ordinal": 8
+    },
+    {
+      "ms": 670,
+      "phase": "cdp-send",
+      "ordinal": 9,
+      "method": "Page.captureScreenshot"
+    },
+    {
+      "ms": 711,
+      "phase": "cdp-send",
+      "ordinal": 0,
+      "method": "Input.dispatchTouchEvent"
+    },
+    {
+      "ms": 734,
+      "phase": "cdp-send",
+      "ordinal": 0,
+      "method": "Input.dispatchTouchEvent"
+    },
+    {
+      "ms": 756,
+      "phase": "cdp-send",
+      "ordinal": 9,
+      "method": "Page.captureScreenshot"
+    },
+    {
+      "ms": 794,
+      "phase": "cdp-detach",
+      "ordinal": 9
+    },
+    {
+      "ms": 798,
+      "phase": "page-close",
+      "ordinal": 0
+    }
+  ],
+  "captures": [
+    {
+      "operation": "navigate",
+      "elapsed": 36,
+      "status": "rejected",
+      "error": "recovering"
+    },
+    {
+      "operation": "back",
+      "elapsed": 44,
+      "status": "rejected",
+      "error": "recovering"
+    },
+    {
+      "operation": "forward",
+      "elapsed": 39,
+      "status": "rejected",
+      "error": "recovering"
+    },
+    {
+      "operation": "reload",
+      "elapsed": 30,
+      "status": "rejected",
+      "error": "recovering"
+    },
+    {
+      "operation": "navigate",
+      "elapsed": 38,
+      "status": "rejected",
+      "error": "recovering"
+    },
+    {
+      "operation": "back",
+      "elapsed": 36,
+      "status": "rejected",
+      "error": "recovering"
+    },
+    {
+      "operation": "forward",
+      "elapsed": 49,
+      "status": "rejected",
+      "error": "recovering"
+    },
+    {
+      "operation": "reload",
+      "elapsed": 51,
+      "status": "rejected",
+      "error": "recovering"
+    }
+  ],
+  "primary": {
+    "retained": {
+      "sentinel": "retained-capture-fixture",
+      "key": 10,
+      "touchStart": 1,
+      "touchEnd": 1,
+      "trusted": "true"
+    },
+    "sequence": 10,
+    "streamBefore": 14,
+    "streamAfter": 19,
+    "freshImage": [
+      640,
+      360
+    ],
+    "neverDetached": true
+  },
+  "pageLaunches": 1,
+  "browser": "151.0.7922.34",
+  "sameDocument": {
+    "retainedPendingCapture": true,
+    "attachmentCount": 10,
+    "detachCount": 8
+  },
+  "captureSessions": {
+    "total": 9,
+    "peakLive": 1
+  },
+  "sourcesAfter": {
+    "desktop/host/browser.mjs": "0ceaed79e88ee6e151eb36154d6918b4c5d82976cac87d54261538156fb4605e",
+    "desktop/host/capture-lifetime.mjs": "d31bc457b94f6390ef155346ffb888771904fd7faaceaad5011773e7e20a97a3",
+    "desktop/host/sessions.mjs": "944bd5fc7cfda8326adc2582e230c8b164b3a9fbb4e40e52801308dd1c861133",
+    "desktop/host/egress.mjs": "ca13a1aa21dcabdcbbce9ddb0b404725d8b6ef5bbf8a0c26b6a1189b8a0679ed"
+  },
+  "elapsedMs": 825
+}

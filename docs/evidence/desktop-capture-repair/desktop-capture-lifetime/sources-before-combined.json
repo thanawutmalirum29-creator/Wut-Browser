@@ -1,0 +1,10 @@
+{
+  "base": "8620e2b2ab386df03d783b14994a0452175f39b3",
+  "sameNegativeHarness": "fb3e8de817b6c0021b50738018246eb0c02ea7b22fc1c8e327227dba9e160dad",
+  "fixedSources": {
+    "desktop/host/browser.mjs": "0ceaed79e88ee6e151eb36154d6918b4c5d82976cac87d54261538156fb4605e",
+    "desktop/host/capture-lifetime.mjs": "d31bc457b94f6390ef155346ffb888771904fd7faaceaad5011773e7e20a97a3",
+    "desktop/host/test/capture-lifetime.test.mjs": "c1820f005fd0569aaf7f420d94ad955ad8fe072c1479adc60707340929812374",
+    "desktop/host/test/capture-navigation.test.mjs": "fb3e8de817b6c0021b50738018246eb0c02ea7b22fc1c8e327227dba9e160dad"
+  }
+}

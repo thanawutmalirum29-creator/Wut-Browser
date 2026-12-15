@@ -1,0 +1,25 @@
+{
+  "label": "shareddefault-8",
+  "startedElapsedMs": 536168,
+  "timestampEpochMs": 1797291251526,
+  "rendererAttribution": "verified-service-bindings",
+  "renderers": [
+    {
+      "pid": 8189,
+      "processName": "com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:39",
+      "memoryIdentityVerified": true,
+      "pssKb": 88971,
+      "associationProof": "Exact app PID in Client AppBindRecord and renderer app PID in ServiceRecord; both checked against ps"
+    }
+  ],
+  "scope": "App\/instrumentation process and only renderer PIDs verified by live service binding, process list, and meminfo identity; not per-tab or game-only memory",
+  "rawEvidenceDirectory": "files\/independent-session-metrics\/shareddefault-8",
+  "main": {
+    "pid": 3326,
+    "processName": "dev.wut.browser",
+    "memoryIdentityVerified": true,
+    "pssKb": 317462
+  },
+  "finishedElapsedMs": 536558,
+  "verifiedMainAndRendererPssKb": 406433
+}

@@ -1,0 +1,84 @@
+{
+  "checkedDate": "2026-12-15",
+  "timezone": "Asia/Bangkok",
+  "repository": "thanawutmalirum29-creator/Wut-Browser",
+  "branch": "work/continuous-20261215",
+  "checkpoints": [
+    {
+      "localCommit": "7c4b1fb06b5841e71b2aa98bfd475a36973da437",
+      "remoteCommit": "f5688dec01fa05047ce49574c5861eee0f20dca6",
+      "tree": "77d90b318d29ef27ac56340687af167d7afad1ce",
+      "expectedParent": "2cce642e63e3b0e9f16a351061d3214fdaa16509",
+      "force": false,
+      "exactTreeVerified": true
+    },
+    {
+      "localCommit": "b682d9315e6c32e0a62d083002b37b16790d86eb",
+      "remoteCommit": "8beb1ed8f2c003043af1674ea9508ca7d5febd40",
+      "tree": "32f0a210332fc6304a8a6974063b26a5501859d4",
+      "expectedParent": "f5688dec01fa05047ce49574c5861eee0f20dca6",
+      "force": false,
+      "exactTreeVerified": true
+    }
+  ],
+  "liveCommit": {
+    "sha": "8beb1ed8f2c003043af1674ea9508ca7d5febd40",
+    "node_id": "C_kwDOWQmS-doAKDhiZWIxZWQ4ZjJjMDAzMDQzYWYxNjc0ZWE5NTA4Y2E3ZDVmZWJkNDA",
+    "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/git/commits/8beb1ed8f2c003043af1674ea9508ca7d5febd40",
+    "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/8beb1ed8f2c003043af1674ea9508ca7d5febd40",
+    "author": {
+      "name": "ZombiesVsTowers",
+      "email": "thanawutmalirum29@gmail.com",
+      "date": "2026-12-15T00:02:32Z"
+    },
+    "committer": {
+      "name": "ZombiesVsTowers",
+      "email": "thanawutmalirum29@gmail.com",
+      "date": "2026-12-15T00:02:32Z"
+    },
+    "tree": {
+      "sha": "32f0a210332fc6304a8a6974063b26a5501859d4",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/git/trees/32f0a210332fc6304a8a6974063b26a5501859d4"
+    },
+    "message": "Preserve isolated API 35 limits, final Web infrastructure failure and compact handoff\n\nRetain original diagnostic non-reproduction, independently verified Cloud 150/150 and original partial Web artifacts. Archive previous status without deleting history and keep the current handoff concise. No product or release gate changes.",
+    "parents": [
+      {
+        "sha": "f5688dec01fa05047ce49574c5861eee0f20dca6",
+        "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/git/commits/f5688dec01fa05047ce49574c5861eee0f20dca6",
+        "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/commit/f5688dec01fa05047ce49574c5861eee0f20dca6"
+      }
+    ],
+    "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null,
+      "verified_at": null
+    }
+  },
+  "liveRef": {
+    "ref": "refs/heads/work/continuous-20261215",
+    "node_id": "REF_kwDOWQmS-doAI3JlZnMvaGVhZHMvd29yay9jb250aW51b3VzLTIwMjYxMjE1",
+    "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/git/refs/heads/work/continuous-20261215",
+    "object": {
+      "sha": "8beb1ed8f2c003043af1674ea9508ca7d5febd40",
+      "type": "commit",
+      "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/git/commits/8beb1ed8f2c003043af1674ea9508ca7d5febd40"
+    }
+  },
+  "diagnostic": {
+    "branch": "diagnostic/api35-profile-state-20261215",
+    "localCommit": "e1f478be37e769b83a0ef84127810968111d3a8a",
+    "remoteCommit": "179de6bf4990681929c065c2fc6a37a06c85723f",
+    "tree": "9fd6efd6a03a008aad73505407d38ec576242513",
+    "parent": "b17a57103137cd2e9e30a2c31c48b67d9c00306f",
+    "run": 49424709129,
+    "qualification": false
+  },
+  "candidate": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+  "main": "f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e",
+  "candidateAndMainUnchanged": true,
+  "prTitle": "[qualify-shards] Smart Streaming, Android Host recovery and verified Web updates",
+  "previousStatusBlock": "<!-- continuous-dev-status:start -->\n## Continuous development checkpoint \u2014 2026-12-15 06:21 Asia/Bangkok\n\nReviewed integration is now published at `434f871de9c3c6f54036ac0fe4221cbccac7a4a2`, tree `27dc51f577d2c1bec47b9810baa6bf3ff89d3cbe`, exactly equal to local source checkpoint `0ce239e883fd6f765b703c2496485afe6a9147b6`. Candidate is frozen for fresh qualification.\n\n**Current gate blocker:** fresh Android/Desktop/Cloud run [49418134247](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49418134247), Cloud Play job `152111469583`, completed **149/150 pass**. Its authenticated-recovery case observed two control RPCs where the old assertion expected one. Original log has no command-body trace, so an isolated diagnostic must establish replay versus cleanup before any repair or assertion change. All five 1/2/4/6/8-stream smoke originals passed unchanged validation; Runtime originals also passed. Android native lanes and endurance remain in progress. No merge or release is authorized by these partial successes.\n\n- Integrated authorized-retirement queue protection, stale/unknown-ACK input recovery, legacy lease phasing, Desktop same-consent startup retention, and a 15-line public Android observer-cache refresh preserving the original native UI predicates and deadlines.\n- Independent component reviews complete. Scoped local results: JVM 119/119, input 22/22, Desktop startup 3/3 with unchanged inventory validator, instrumentation compilation, and Web typecheck/build. These are not native/device/endurance acceptance.\n- Old head `48af8cd` remains failed at Cloud smoke 8 and three Android rendered-control lanes; original evidence is preserved. Two isolated native diagnostic runs retained the original failure while exposing stale observer cache. Neither is qualification.\n- Fresh Android/API 35/canonical/shards/upgrades, Web, Runtime, Desktop, Cloud and independent 8-stream 30/60-minute gates must complete and pass original-evidence validation on this source.\n- Four real agents: Root integration/release; Host/Android native lanes; Web/Runtime; independent QA/Desktop/Cloud.\n- Main stays `f38df59`; Stable v0.2.0 / production Web 0.3.5 unchanged. Preview remains unpublished. Progress stays **10/21 = 48%** until an acceptance stage is completed.\n- Current concise handoff and technical evidence: [AI_HANDOFF.md](https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/434f871de9c3c6f54036ac0fe4221cbccac7a4a2/AI_HANDOFF.md), [PROJECT_STATUS.md](https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/434f871de9c3c6f54036ac0fe4221cbccac7a4a2/PROJECT_STATUS.md). Status-only follow-ups go to [work/continuous-20261215](https://github.com/thanawutmalirum29-creator/Wut-Browser/tree/work/continuous-20261215), without restarting the frozen candidate.\n\n\n**User scheduling change \u2014 2026-12-15:** postpone 30/60-minute endurance during development. Use the existing `[qualify-shards]` smoke channel for intermediate fixes, retaining Android canonical/API35/shards/upgrades and all short suites. Run 30/60 only once the final source is ready for release qualification; no early release acceptance is implied. Existing failed results remain preserved. The active mixed workflow cannot cancel individual jobs in the available UI; preserve its finishing Android lanes before stopping the remaining endurance jobs.\n<!-- continuous-dev-status:end -->",
+  "currentStatusBlock": "<!-- continuous-dev-status:start -->\n## Current continuation status \u2014 15 December 2026 (Asia/Bangkok)\n\nCandidate remains **434f871**; main remains **f38df59**. **48% under the existing 10/21-stage rubric.** Root plus three real agents remain assigned. Current durable handoff: [work/continuous-20261215](https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/work/continuous-20261215/AI_HANDOFF.md), checkpoint **8beb1ed8**, exact tree **32f0a210**.\n\n**Owner scheduling instruction:** no intermediate 30/60-minute endurance. Keep `[qualify-shards]` for unchanged native qualification and short Cloud smoke; run 30/60 only on the final frozen source before release. Both intermediate endurance jobs were cancelled after every Android job was terminal. Run 49418134247 is cancelled, not accepted; validators and final release gates are unchanged.\n\n| Scope | Verified state |\n| --- | --- |\n| Android API 37 | Original canonical 68 = 60 pass + 8 explicit skips; all eight shard/upgrade comparisons validated independently. |\n| Android API 35 | Original 42 = 39 pass, 1 failure, 2 provider skips. Remaining failure: Thai Profiles sheet disappears during scrolling. Retirement regression and all GamingControls pass. |\n| API 35 diagnosis | Isolated method passes with zero scrolling and one restored profile, so it does not reproduce the failure. [State-prelude diagnostic 49424709129](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49424709129) runs four original methods in original order on source 179de6bf, with actual state/order checks and unchanged target assertions/actions/deadlines. |\n| Cloud | Original candidate is 149/150. A reviewed test-only correction checks the exact rejected key-down and numbered release cleanup, full bindings and acknowledged profile. Isolated whole peer file 9/9 and full Cloud 150/150, independently verified; correction awaits the next combined candidate update. |\n| Desktop / Host / smoke | Desktop Linux and Windows 72/72 each; Host 28/28 plus package/Direct/TURN/restart checks; original smoke 1/2/4/6/8 reports independently validated. |\n| Web / Runtime | Runtime originals pass. Seven Web jobs pass; static-web hit its existing timeout after slow APT downloads. Partial browser output is not accepted; fresh combined-source Web run still required. |\n\nNext: reproduce and repair the remaining API 35 defect, combine the proven repair with the reviewed Cloud assertion correction, and pass the unchanged short suites. Then run final-source 30/60, followed by exact-main/signing/production-signed install-over/public-download gates. Stable **v0.2.0** and production Web **0.3.5** remain unchanged. Eventual **v0.2.1-preview** must remain a prerelease, not Latest.\n<!-- continuous-dev-status:end -->"
+}

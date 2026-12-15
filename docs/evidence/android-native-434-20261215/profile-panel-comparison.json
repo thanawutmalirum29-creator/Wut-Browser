@@ -1,0 +1,265 @@
+{
+  "observations": [
+    {
+      "lane": "api35-48af",
+      "head": "48af8cdf02594d14f102d06cc6fbf337635c1f7f",
+      "evidenceSha256": "048756dc12ea1a64516e0ef7fc0a2ed44da45106467a8af749251c3775d7e0a8",
+      "sdk": 35,
+      "webViewVersion": "com.google.android.webview 124.0.6367.219",
+      "status": "passed",
+      "restoredOriginalProfileCount": 3,
+      "clearDataSupported": false,
+      "languages": [
+        {
+          "language": "en",
+          "status": "passed",
+          "profileActionSearchSwipes": 9,
+          "down": 6,
+          "up": 3,
+          "lastGesture": {
+            "target": "Owned profile 0075eed1 / Go to tab",
+            "direction": "UP",
+            "before": {
+              "bounds": "[53,333][1027,1857]",
+              "firstVisibleText": "1 open tabs",
+              "lastVisibleText": "wut_6f2f598b4004475786ec06c644917bf0"
+            },
+            "status": "observed",
+            "x": 540,
+            "fromY": 714,
+            "toY": 1476,
+            "swipeSteps": 24,
+            "stepDelayMs": 21,
+            "endHoldMs": 120,
+            "swipeDelivered": true,
+            "injectionElapsedMs": 2958,
+            "after": {
+              "bounds": "[53,333][1027,1857]",
+              "firstVisibleText": "Owned profile 0075eed1",
+              "lastVisibleText": "Delete profile"
+            },
+            "contentMoved": true
+          },
+          "adjacentViewportSummaryChanges": [
+            {
+              "previousIndex": 1,
+              "nextIndex": 2,
+              "previousAfter": {
+                "bounds": "[53,333][1027,1857]",
+                "firstVisibleText": "Delete profile",
+                "lastVisibleText": "https://127.0.0.1:45709/fixture"
+              },
+              "nextBefore": {
+                "bounds": "[53,333][1027,1857]",
+                "firstVisibleText": "Owned route A",
+                "lastVisibleText": "WebView kept this profile loaded or rejected deletion. Cleanup remains queued for a process restart."
+              }
+            }
+          ]
+        },
+        {
+          "language": "th",
+          "status": "passed",
+          "profileActionSearchSwipes": 0,
+          "down": 0,
+          "up": 0,
+          "lastGesture": null,
+          "adjacentViewportSummaryChanges": []
+        }
+      ]
+    },
+    {
+      "lane": "api35-434",
+      "head": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+      "evidenceSha256": "bf95d0ee829fd4144f3741d235c6df3e3a590974b51ad3eb6d0fc44aab284521",
+      "sdk": 35,
+      "webViewVersion": "com.google.android.webview 124.0.6367.219",
+      "status": "failed",
+      "restoredOriginalProfileCount": 3,
+      "clearDataSupported": false,
+      "languages": [
+        {
+          "language": "en",
+          "status": "passed",
+          "profileActionSearchSwipes": 0,
+          "down": 0,
+          "up": 0,
+          "lastGesture": null,
+          "adjacentViewportSummaryChanges": []
+        },
+        {
+          "language": "th",
+          "status": "running",
+          "profileActionSearchSwipes": 10,
+          "down": 6,
+          "up": 4,
+          "lastGesture": {
+            "target": "Owned profile 8bedd160 / \u0e44\u0e1b\u0e22\u0e31\u0e07\u0e41\u0e17\u0e47\u0e1a",
+            "direction": "UP",
+            "before": {
+              "bounds": "[53,333][1027,1857]",
+              "firstVisibleText": "Owned profile 8bedd160",
+              "lastVisibleText": "\u0e25\u0e1a\u0e42\u0e1b\u0e23\u0e44\u0e1f\u0e25\u0e4c"
+            },
+            "status": "started",
+            "x": 540,
+            "fromY": 714,
+            "toY": 1476,
+            "swipeSteps": 24,
+            "stepDelayMs": 21,
+            "endHoldMs": 120,
+            "swipeDelivered": true,
+            "injectionElapsedMs": 2758
+          },
+          "adjacentViewportSummaryChanges": [
+            {
+              "previousIndex": 8,
+              "nextIndex": 9,
+              "previousAfter": {
+                "bounds": "[53,333][1027,1857]",
+                "firstVisibleText": "\u0e40\u0e1b\u0e34\u0e14\u0e2d\u0e22\u0e39\u0e48 1 \u0e41\u0e17\u0e47\u0e1a",
+                "lastVisibleText": "wut_7cb7f25544ae4a4b913c5748b60342ae"
+              },
+              "nextBefore": {
+                "bounds": "[53,333][1027,1857]",
+                "firstVisibleText": "Owned profile 8bedd160",
+                "lastVisibleText": "\u0e25\u0e1a\u0e42\u0e1b\u0e23\u0e44\u0e1f\u0e25\u0e4c"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "lane": "canonical-434",
+      "head": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+      "evidenceSha256": "899a44aa0327e31ecb4589ef28bf3af53aceab5d748b13232cc65b1387d8a18f",
+      "sdk": 37,
+      "webViewVersion": "com.google.android.webview 145.0.7632.218",
+      "status": "passed",
+      "restoredOriginalProfileCount": 1,
+      "clearDataSupported": true,
+      "languages": [
+        {
+          "language": "en",
+          "status": "passed",
+          "profileActionSearchSwipes": 8,
+          "down": 5,
+          "up": 3,
+          "lastGesture": {
+            "target": "Owned profile c1df1214 / Go to tab",
+            "direction": "UP",
+            "before": {
+              "bounds": "[53,333][1027,1857]",
+              "firstVisibleText": "Go to tab",
+              "lastVisibleText": "WebView kept this profile loaded or rejected deletion. Cleanup remains queued for a process restart."
+            },
+            "status": "observed",
+            "x": 540,
+            "fromY": 714,
+            "toY": 1476,
+            "swipeSteps": 24,
+            "stepDelayMs": 21,
+            "endHoldMs": 120,
+            "swipeDelivered": true,
+            "injectionElapsedMs": 2886,
+            "after": {
+              "bounds": "[53,333][1027,1857]",
+              "firstVisibleText": "Each new tab has an independent profile. Existing shared tabs and sign-in popups keep their original session.",
+              "lastVisibleText": "Removal is queued until the next app process start. This profile cannot be reopened while removal is pending."
+            },
+            "contentMoved": true
+          },
+          "adjacentViewportSummaryChanges": []
+        },
+        {
+          "language": "th",
+          "status": "passed",
+          "profileActionSearchSwipes": 0,
+          "down": 0,
+          "up": 0,
+          "lastGesture": null,
+          "adjacentViewportSummaryChanges": []
+        }
+      ]
+    },
+    {
+      "lane": "network-profiles-434",
+      "head": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+      "evidenceSha256": "7f0e7612d39f60948dfb4d6106811c92e91cf07cfd9032cecb3bde5783024078",
+      "sdk": 37,
+      "webViewVersion": "com.google.android.webview 145.0.7632.218",
+      "status": "passed",
+      "restoredOriginalProfileCount": 1,
+      "clearDataSupported": true,
+      "languages": [
+        {
+          "language": "en",
+          "status": "passed",
+          "profileActionSearchSwipes": 1,
+          "down": 1,
+          "up": 0,
+          "lastGesture": {
+            "target": "Owned profile a0bcbcd3 / Go to tab",
+            "direction": "DOWN",
+            "before": {
+              "bounds": "[53,333][1027,1857]",
+              "firstVisibleText": "Each new tab has an independent profile. Existing shared tabs and sign-in popups keep their original session.",
+              "lastVisibleText": "New profile name"
+            },
+            "status": "observed",
+            "x": 540,
+            "fromY": 1476,
+            "toY": 714,
+            "swipeSteps": 24,
+            "stepDelayMs": 21,
+            "endHoldMs": 120,
+            "swipeDelivered": true,
+            "injectionElapsedMs": 3197,
+            "after": {
+              "bounds": "[53,333][1027,1857]",
+              "firstVisibleText": "Owned profile a0bcbcd3",
+              "lastVisibleText": "Create profile"
+            },
+            "contentMoved": true
+          },
+          "adjacentViewportSummaryChanges": []
+        },
+        {
+          "language": "th",
+          "status": "passed",
+          "profileActionSearchSwipes": 1,
+          "down": 1,
+          "up": 0,
+          "lastGesture": {
+            "target": "Owned profile a0bcbcd3 / \u0e44\u0e1b\u0e22\u0e31\u0e07\u0e41\u0e17\u0e47\u0e1a",
+            "direction": "DOWN",
+            "before": {
+              "bounds": "[53,333][1027,1857]",
+              "firstVisibleText": "\u0e17\u0e38\u0e01\u0e41\u0e17\u0e47\u0e1a\u0e43\u0e2b\u0e21\u0e48\u0e21\u0e35\u0e42\u0e1b\u0e23\u0e44\u0e1f\u0e25\u0e4c\u0e2d\u0e34\u0e2a\u0e23\u0e30 \u0e41\u0e17\u0e47\u0e1a\u0e40\u0e01\u0e48\u0e32\u0e17\u0e35\u0e48\u0e40\u0e04\u0e22\u0e43\u0e0a\u0e49\u0e42\u0e1b\u0e23\u0e44\u0e1f\u0e25\u0e4c\u0e23\u0e48\u0e27\u0e21\u0e01\u0e31\u0e19\u0e41\u0e25\u0e30\u0e1b\u0e4a\u0e2d\u0e1b\u0e2d\u0e31\u0e1b\u0e25\u0e47\u0e2d\u0e01\u0e2d\u0e34\u0e19\u0e22\u0e31\u0e07\u0e43\u0e0a\u0e49\u0e40\u0e0b\u0e2a\u0e0a\u0e31\u0e19\u0e40\u0e14\u0e34\u0e21",
+              "lastVisibleText": "\u0e0a\u0e37\u0e48\u0e2d\u0e42\u0e1b\u0e23\u0e44\u0e1f\u0e25\u0e4c\u0e43\u0e2b\u0e21\u0e48"
+            },
+            "status": "observed",
+            "x": 540,
+            "fromY": 1476,
+            "toY": 714,
+            "swipeSteps": 24,
+            "stepDelayMs": 21,
+            "endHoldMs": 120,
+            "swipeDelivered": true,
+            "injectionElapsedMs": 3543,
+            "after": {
+              "bounds": "[53,333][1027,1857]",
+              "firstVisibleText": "Owned profile a0bcbcd3",
+              "lastVisibleText": "\u0e2a\u0e23\u0e49\u0e32\u0e07\u0e42\u0e1b\u0e23\u0e44\u0e1f\u0e25\u0e4c"
+            },
+            "contentMoved": true
+          },
+          "adjacentViewportSummaryChanges": []
+        }
+      ]
+    }
+  ],
+  "inference": "Late native viewport summary changes can make the next unchanged physical swipe redundant; these summaries alone do not establish a cache cause or prove that the target was actionable before that swipe. Full original XML/PNG between gestures is absent, so isolated diagnostic captures are needed.",
+  "scope": "Old48 API35 artifact digest independently verified by QA. No assertion/deadline/source repair proposed from this comparison."
+}

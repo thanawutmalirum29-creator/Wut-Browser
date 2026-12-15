@@ -101,7 +101,7 @@ def negative_controls(full, sha, android_source):
             raise SystemExit(f"Gate accepted invalid evidence: {label}")
 
     designated = {"event": "push", "head_branch": "main",
-                  "head_commit": {"message": "[publish-stable-v0.2.0] Release Wut Browser"}}
+                  "head_commit": {"message": "[publish-stable-v0.2.1] Release Wut Browser"}}
     require(gate.require_endurance("stable", designated) == "stable", "Wrong stable workload selection")
     require(gate.require_endurance("preview", designated) == "preview", "Wrong preview policy")
     reject("unmarked-stable", lambda: gate.require_endurance("stable", dict(designated, head_commit={})))
@@ -149,6 +149,12 @@ def negative_controls(full, sha, android_source):
     damaged = copy.deepcopy(report)
     damaged["checkpoints"][-1]["streams"][0] = damaged["checkpoints"][0]["streams"][0]
     reject("stalled-frames", lambda: validate_report(damaged, 2, 0, sha, expected))
+    damaged = copy.deepcopy(report)
+    damaged["inputs"][1].insert(0, "tap")
+    reject("duplicate-tap", lambda: validate_report(damaged, 2, 0, sha, expected))
+    damaged = copy.deepcopy(report)
+    damaged["inputs"][0].reverse()
+    reject("reversed-input", lambda: validate_report(damaged, 2, 0, sha, expected))
     reject("missing-duration", lambda: validate_report(report, 2, 120, sha, expected))
     return rejected
 

@@ -1,0 +1,113 @@
+{
+  "status": "passed-copied-job-provenance-pending-fresh-webkit",
+  "head": "e8f1865254747eedafc91aae21e75458a8c97391",
+  "run": 49374819542,
+  "attempt": 2,
+  "retryStartedUTC": "2026-12-14T19:51:34Z",
+  "unchangedCheckCarriedUsed": true,
+  "verifierSha256": "2acbc047f2ee95e6a934d9d25ab7a6cd668bd742c39ca3b83ed63f04dc112a1b",
+  "copiedJobs": [
+    {
+      "name": "Cloud Play from Wut Web on chromium",
+      "newId": 151967395842,
+      "originalId": 151957275292,
+      "originalAttempt": 1,
+      "startedUTC": "2026-12-14T19:37:46Z",
+      "completedUTC": "2026-12-14T19:39:08Z",
+      "runnerId": 1000002288,
+      "runnerName": "GitHub Actions 1000002288",
+      "steps": 20,
+      "timestampsRunnerAndStepsExact": true
+    },
+    {
+      "name": "Cloud Play from Wut Web on firefox",
+      "newId": 151967396822,
+      "originalId": 151957275346,
+      "originalAttempt": 1,
+      "startedUTC": "2026-12-14T19:37:46Z",
+      "completedUTC": "2026-12-14T19:39:00Z",
+      "runnerId": 1000002294,
+      "runnerName": "GitHub Actions 1000002294",
+      "steps": 20,
+      "timestampsRunnerAndStepsExact": true
+    },
+    {
+      "name": "PWA and local files on Linux WebKit",
+      "newId": 151967397813,
+      "originalId": 151957275760,
+      "originalAttempt": 1,
+      "startedUTC": "2026-12-14T19:37:47Z",
+      "completedUTC": "2026-12-14T19:39:06Z",
+      "runnerId": 1000002293,
+      "runnerName": "GitHub Actions 1000002293",
+      "steps": 16,
+      "timestampsRunnerAndStepsExact": true
+    },
+    {
+      "name": "Owned runtime on chromium",
+      "newId": 151967458755,
+      "originalId": 151957275382,
+      "originalAttempt": 1,
+      "startedUTC": "2026-12-14T19:37:46Z",
+      "completedUTC": "2026-12-14T19:40:45Z",
+      "runnerId": 1000002290,
+      "runnerName": "GitHub Actions 1000002290",
+      "steps": 28,
+      "timestampsRunnerAndStepsExact": true
+    },
+    {
+      "name": "evidence",
+      "newId": 151967476342,
+      "originalId": 151957128424,
+      "originalAttempt": 1,
+      "startedUTC": "2026-12-14T19:37:34Z",
+      "completedUTC": "2026-12-14T19:37:44Z",
+      "runnerId": 1000002286,
+      "runnerName": "GitHub Actions 1000002286",
+      "steps": 7,
+      "timestampsRunnerAndStepsExact": true
+    },
+    {
+      "name": "static-web",
+      "newId": 151967480104,
+      "originalId": 151957275243,
+      "originalAttempt": 1,
+      "startedUTC": "2026-12-14T19:37:46Z",
+      "completedUTC": "2026-12-14T19:41:44Z",
+      "runnerId": 1000002292,
+      "runnerName": "GitHub Actions 1000002292",
+      "steps": 15,
+      "timestampsRunnerAndStepsExact": true
+    },
+    {
+      "name": "Owned runtime on firefox",
+      "newId": 151967495047,
+      "originalId": 151957275465,
+      "originalAttempt": 1,
+      "startedUTC": "2026-12-14T19:37:46Z",
+      "completedUTC": "2026-12-14T19:40:37Z",
+      "runnerId": 1000002291,
+      "runnerName": "GitHub Actions 1000002291",
+      "steps": 28,
+      "timestampsRunnerAndStepsExact": true
+    },
+    {
+      "name": "Owned runtime on webkit",
+      "newId": 151967499284,
+      "originalId": 151957275265,
+      "originalAttempt": 1,
+      "startedUTC": "2026-12-14T19:37:47Z",
+      "completedUTC": "2026-12-14T19:40:35Z",
+      "runnerId": 1000002289,
+      "runnerName": "GitHub Actions 1000002289",
+      "steps": 28,
+      "timestampsRunnerAndStepsExact": true
+    }
+  ],
+  "freshWebKitJob": {
+    "id": 151967393568,
+    "startedUTC": "2026-12-14T19:51:40Z",
+    "status": "in_progress"
+  },
+  "scope": "Original executions from the same candidate attempt1, not the historical8620candidate. Full Web qualification awaits fresh WebKit product scenarios."
+}

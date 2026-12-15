@@ -1,0 +1,10 @@
+{
+  "head": "34632d163cc667b603d08205411579e9e3a92f0e",
+  "sources": {
+    "app/src/main/assets/cloud/unified.js": "2ba19b1c48a625bbd3b3cd640f4366ca39087a20b4ba9e3de7706f5c5ba81d05",
+    "app/src/main/assets/cloud/unified.html": "5e401772f3c2017cb82010f37b2421059537aa60e874507a9b73df802d6107c0",
+    "app/src/main/assets/cloud/stream-controls.js": "5736eb60fa3b4c5e4148fb2a1dfd7159d561e93cb159fccab3b8ea10c29786e1",
+    "cloud/test/receiver-capabilities.test.mjs": "54b78c9df050189fb301797e66a8de142b9ebec66f335181f3809bb9aafa034c",
+    "cloud/package-lock.json": "dae47ad28f26b6c9fe2426ff2ab79c2089bfe11df0cc424eabd9383d056ca60a"
+  }
+}

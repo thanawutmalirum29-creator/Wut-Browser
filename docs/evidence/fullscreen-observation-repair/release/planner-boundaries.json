@@ -1,0 +1,35 @@
+{
+  "status": "read_only_policy_observation",
+  "sourceHead": "e8f1865254747eedafc91aae21e75458a8c97391",
+  "sourceSHA256": {
+    "scripts/impact.py": "9056cdf86dec9dbbec44ebdceb2d6d5c519ff48bcbf5fab3f8b27fe03e7acee3",
+    "scripts/merge_evidence.py": "2acbc047f2ee95e6a934d9d25ab7a6cd668bd742c39ca3b83ed63f04dc112a1b",
+    "scripts/verify-ci.py": "2992ec401cbed471e8671047d161339852e20cd621f0593704de48dc7871477f",
+    "scripts/verify-release-evidence.py": "bb829b9ac5c841570c332333c99490d549de42f3473d5747ee75197fc8e55257"
+  },
+  "observations": [
+    {
+      "path": "scripts/impact.py",
+      "function": "decide / resolve",
+      "behavior": "A qualify-preview or qualify-cloud title forces the cloud group to run with reason Endurance requested before selecting an unchanged predecessor."
+    },
+    {
+      "path": "scripts/impact.py",
+      "function": "decide",
+      "behavior": "Any reused PR component sets mode incremental, which is explicitly a PR-only receipt."
+    },
+    {
+      "path": "scripts/merge_evidence.py",
+      "function": "verify_pr / plan",
+      "behavior": "Exact-main PR reuse requires the prior receipt mode test; incremental PR receipts therefore cause fail-closed fresh main testing."
+    },
+    {
+      "path": "scripts/verify-ci.py",
+      "function": "verify / component",
+      "behavior": "PR aggregation can validate unchanged components against their original source/artifact identities; it does not rewrite old reports to the new head."
+    }
+  ],
+  "nextCandidateRequirement": "Inspect the actual new planner receipts, including requested endurance, chosen producer run/attempt/source/tree, fingerprints and artifact digests. Matching source hashes alone are not a reuse verdict.",
+  "sourceChangeNeeded": false,
+  "releaseGateReductionProposed": false
+}

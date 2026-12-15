@@ -1,0 +1,145 @@
+TAP version 13
+# Subtest: relay accepts a fragmented authenticated response without Content-Length
+ok 1 - relay accepts a fragmented authenticated response without Content-Length
+  ---
+  duration_ms: 9.535471
+  type: 'test'
+  ...
+# Subtest: relay accepts an authenticated response exactly at the four MiB boundary
+ok 2 - relay accepts an authenticated response exactly at the four MiB boundary
+  ---
+  duration_ms: 213.452749
+  type: 'test'
+  ...
+# Subtest: relay cancels a continuously oversized body with no declared length
+ok 3 - relay cancels a continuously oversized body with no declared length
+  ---
+  duration_ms: 19.518417
+  type: 'test'
+  ...
+# {"emitted":4259840,"cancelled":1,"closed":false}
+# Subtest: relay counts actual bytes despite a dishonest small declared length
+ok 4 - relay counts actual bytes despite a dishonest small declared length
+  ---
+  duration_ms: 47.516253
+  type: 'test'
+  ...
+# {"emitted":4259840,"cancelled":1,"closed":false}
+# Subtest: relay cancels unconsumed bodies rejected by status or declared length
+ok 5 - relay cancels unconsumed bodies rejected by status or declared length
+  ---
+  duration_ms: 1.79682
+  type: 'test'
+  ...
+# Subtest: relay overflow rejection does not wait for a stuck cancellation promise
+ok 6 - relay overflow rejection does not wait for a stuck cancellation promise
+  ---
+  duration_ms: 47.591586
+  type: 'test'
+  ...
+# {"emitted":4259840,"cancelled":1,"closed":false}
+# Subtest: relay preserves the original read error when cancellation and release fail
+ok 7 - relay preserves the original read error when cancellation and release fail
+  ---
+  duration_ms: 1.698342
+  type: 'test'
+  ...
+# Subtest: relay recovery rejection requires authentication against the exact request
+ok 8 - relay recovery rejection requires authentication against the exact request
+  ---
+  duration_ms: 4.745627
+  type: 'test'
+  ...
+# Subtest: native peer accepts authenticated fragmented replies and retains address validation
+ok 9 - native peer accepts authenticated fragmented replies and retains address validation
+  ---
+  duration_ms: 318.537576
+  type: 'test'
+  ...
+# Subtest: silent native peer retains the existing information timeout
+ok 10 - silent native peer retains the existing information timeout
+  ---
+  duration_ms: 3505.968691
+  type: 'test'
+  ...
+# Subtest: continuously progressing information reply cannot retain a native socket
+ok 11 - continuously progressing information reply cannot retain a native socket
+  ---
+  duration_ms: 3505.976813
+  type: 'test'
+  ...
+# Subtest: command response deadline preserves the same packet on fallback without replaying input
+ok 12 - command response deadline preserves the same packet on fallback without replaying input
+  ---
+  duration_ms: 20013.821281
+  type: 'test'
+  ...
+# Subtest: late authenticated completion is rejected even if deadline delivery is delayed
+ok 13 - late authenticated completion is rejected even if deadline delivery is delayed
+  ---
+  duration_ms: 4015.643564
+  type: 'test'
+  ...
+# Subtest: only an authenticated request-bound peer reply produces a recovery rejection
+ok 14 - only an authenticated request-bound peer reply produces a recovery rejection
+  ---
+  duration_ms: 11.014439
+  type: 'test'
+  ...
+# Subtest: peer pairing consumes an invitation, rejects tampering, binds the device and allows 130 sessions
+ok 15 - peer pairing consumes an invitation, rejects tampering, binds the device and allows 130 sessions
+  ---
+  duration_ms: 51.129304
+  type: 'test'
+  ...
+# Subtest: opaque relay routes only to the registered device and returns its authenticated response
+ok 16 - opaque relay routes only to the registered device and returns its authenticated response
+  ---
+  duration_ms: 43.3204
+  type: 'test'
+  ...
+# Subtest: Android and Desktop recover the same single-use WUT2 grant after a dropped reply
+ok 17 - Android and Desktop recover the same single-use WUT2 grant after a dropped reply
+  ---
+  duration_ms: 1.395635
+  type: 'test'
+  ...
+# Subtest: browser relay requires exact owner-approved sites and host IDs
+ok 18 - browser relay requires exact owner-approved sites and host IDs
+  ---
+  duration_ms: 14.15825
+  type: 'test'
+  ...
+# Subtest: Desktop reopens a sealed pending WUT2 grant without the QR, even after losing both replies
+ok 19 - Desktop reopens a sealed pending WUT2 grant without the QR, even after losing both replies
+  ---
+  duration_ms: 18.685977
+  type: 'test'
+  ...
+# Subtest: Forgetting a pending WUT2 host wins over a delayed success
+ok 20 - Forgetting a pending WUT2 host wins over a delayed success
+  ---
+  duration_ms: 2.289562
+  type: 'test'
+  ...
+# Subtest: WUT2 retries, health checks and tab metrics stay on the desktop bridge
+ok 21 - WUT2 retries, health checks and tab metrics stay on the desktop bridge
+  ---
+  duration_ms: 3.456552
+  type: 'test'
+  ...
+# Subtest: desktop session bridge preserves typed recovery and never infers it from exception text
+ok 22 - desktop session bridge preserves typed recovery and never infers it from exception text
+  ---
+  duration_ms: 4.437082
+  type: 'test'
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 22
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 32446.35259

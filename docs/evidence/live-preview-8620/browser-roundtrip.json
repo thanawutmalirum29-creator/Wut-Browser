@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "recordedAtUTC": "2026-12-14 19:21:36 UTC",
+  "source": "8620e2b2ab386df03d783b14994a0452175f39b3",
+  "branch": "feature/smart-streaming-host",
+  "evidenceKind": "Root-authored observation of actual Cloud Browser UI; not exported service API data",
+  "url": "https://feature-smart-streaming-host.wut-browser-web.pages.dev/",
+  "browserTabId": "1547834636",
+  "steps": [
+    {
+      "action": "Open existing origin and Settings",
+      "observed": "Preview0.3.6; waiting update banner;1 saved entry; Main profile;English;System theme;Auto/Adaptive."
+    },
+    {
+      "action": "Update this page, then confirm update dialog",
+      "observed": "Actual page reload completed; waiting update banner disappeared; existing preferences and saved entry persisted."
+    },
+    {
+      "action": "Switch to Stable0.3.5, confirm and reload",
+      "observed": "Stable0.3.5(current) shown after storage initialization; saved Wolvesville entry and Main profile present;English/System/Auto preserved."
+    },
+    {
+      "action": "Switch to Preview0.3.6, confirm and reload",
+      "observed": "Preview0.3.6(current) shown;1 saved entry;Main profile;English/System/Auto preserved;App shell ready offline."
+    }
+  ],
+  "harnessCorrections": [
+    {
+      "problem": "Broad Update this page button locator matched3 elements",
+      "handling": "No click occurred; observed current confirmation dialog then used its unique AX button."
+    },
+    {
+      "problem": "Post-update AX target belonged to previous document",
+      "handling": "No click occurred; observed new document before continuing with Settings."
+    }
+  ],
+  "scope": "Observed browser-tab UI roundtrip on deployed existing origin, with no active owned panes. Stored user entries were not edited.",
+  "limits": [
+    "No claim of physical iPad/Safari installed PWA, external game session preservation or actual offline network loss.",
+    "Service-worker internal state and storage were not modified through evaluation or automation APIs.",
+    "Exact deployed file hashes are a separate HTTPS receipt."
+  ]
+}

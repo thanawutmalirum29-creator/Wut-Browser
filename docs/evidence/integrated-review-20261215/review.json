@@ -1,0 +1,85 @@
+{
+  "reviewer": "qa_security",
+  "reviewed_at_utc": "2026-12-14T23:10:48.548305+00:00",
+  "head": "618537f28974d1564a62452a46d19e9bbcd03f67",
+  "tree": "ff776fec9ea7aa77b69b13e19510dc534d8877fd",
+  "baseline": "48af8cdf02594d14f102d06cc6fbf337635c1f7f",
+  "source_sha256": {
+    "app/src/androidTest/java/dev/wut/browser/SessionStoreDeviceTest.kt": "33d7135a0bb9de9b2bb0818e576f019242e334b9637c0d39deed5ceeabe6a73a",
+    "app/src/main/assets/cloud/player.js": "758d3228bb93f4f995271bd09010e1ec34460c19ea34dac7d0500ba308c54bb1",
+    "app/src/main/assets/cloud/unified.js": "5d19885ac7f7990b4c3c204464fe667dd7743658b54b4e584e48c5a7370dca3a",
+    "app/src/main/java/dev/wut/browser/data/SessionStore.kt": "231d13a854bf126705e7fc4063be3e33776ad633f93be5d5f5ca72846fc73e28",
+    "cloud/test/input-lease-phase.test.mjs": "c5ea72156b56fb521966c0a68ae78106a5e95d04c363427164c87ac9bf9338e5",
+    "cloud/test/multiscreen.mjs": "567fc1852f95c728c3c0858276e6bcf0a0c5cda8974502950f77d9bb857b660b",
+    "cloud/test/receiver-capabilities.test.mjs": "f42afb63bade9b0418362c5f413c54c70ba2aff83e0b0684e480a5fd5081b3a8",
+    "cloud/test/receiver-lifecycle.test.mjs": "7010e847f734505ab45c0808fd194fb8202132ad8633ef069ac4526a93972fb7",
+    "desktop/host/index.mjs": "73e81a8d4e4e01d4127c2a66d55e4a11bd9a8084031dee3deb1909ed8d315fcb",
+    "desktop/host/test/startup-retention-fixture.mjs": "7c74e2c8ada727d21dc9d204479cd9581ca8fba39fed35ed59e9551c1916cd20",
+    "desktop/host/test/startup-retention.test.mjs": "064ac8adbc8f70b6e3e0736f49f9959bdfcbf246be75b7c78b1ddd67ab79074b"
+  },
+  "approved_bytes_match": true,
+  "protected_paths_changed": [],
+  "protected_paths": [
+    ".github",
+    "scripts",
+    "web/production-web.json",
+    "web/package.json",
+    "desktop/package.json",
+    "cloud/package.json",
+    "app/build.gradle.kts",
+    "build.gradle.kts"
+  ],
+  "original_test_titles": {
+    "receiver-capabilities": {
+      "retained": 20,
+      "current": 26
+    },
+    "input-lease": {
+      "retained": 10,
+      "current": 10
+    },
+    "input-lease-native": {
+      "retained": 2,
+      "current": 2
+    }
+  },
+  "smoke8_predicate_unchanged": true,
+  "test": {
+    "command": "node --test --test-reporter=tap cloud/test/input-lease.test.mjs cloud/test/input-lease-phase.test.mjs cloud/test/receiver-lifecycle.test.mjs",
+    "node": "v24.24.0",
+    "pass": 22,
+    "fail": 0,
+    "skip": 0,
+    "cancelled": 0,
+    "duration_ms": 2188.440527,
+    "exit_code": 0
+  },
+  "diff_check": {
+    "source_exit_code": 0,
+    "full_exit_code": 2,
+    "raw_evidence_trailing_whitespace_warnings": 168,
+    "source_warning_count": 0
+  },
+  "original_encodings": {
+    "integrated-618537f-node.tap": {
+      "encoding": "gzip",
+      "path": "integrated-618537f-node.tap.gz",
+      "original_sha256": "81f38b40c63ee10c6ac43a3f61c8a84298eb66a2b3f01eb630335a3038ac1ca5",
+      "encoded_sha256": "7d96016bc86a9c38cc55ac9390ac197f325816e26ac14a55edb2be91fc5b02e4",
+      "original_bytes": 4912
+    },
+    "integrated-618537f-diff-check.log": {
+      "encoding": "gzip",
+      "path": "integrated-618537f-diff-check.log.gz",
+      "original_sha256": "7fce7e919df1f743f1316230db3774ddb72fef4b4642ff8677504e4b277525c1",
+      "encoded_sha256": "bd61b3694a39db53116284a612dae0ae700d35b15b17af08181d2d29a396b5f4",
+      "original_bytes": 60465
+    }
+  },
+  "limits": [
+    "Targeted receiver/protocol and lease/timer tests use controlled fixtures; no native browser/device qualification inferred.",
+    "Native browser launch is separately blocked by local socket EPERM; no re-run or security workaround performed.",
+    "Observer refresh repair is not present in this reviewed tree and requires separate independent review.",
+    "Original PR31 failures and original-source 30/60-minute evidence remain distinct from this integration."
+  ]
+}

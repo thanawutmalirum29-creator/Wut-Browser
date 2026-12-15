@@ -1,0 +1,34 @@
+{
+  "run": 49418134247,
+  "attempt": 1,
+  "job": 152111469931,
+  "artifact": 16822915426,
+  "zipBytes": 2637,
+  "zipSha256": "d12c90c6237755bf07f38e35f180a5729ef797db28c14689771da076cc34ed96",
+  "reportSha256": "119c9a8053ca2ba72b43c54516aa0677c9df68d96ae081e02290ae2fe452dd39",
+  "source": "36ee0920b6d81bb4ca52d61db6fde5af58c5597f",
+  "tree": "27dc51f577d2c1bec47b9810baa6bf3ff89d3cbe",
+  "inputCount": 37,
+  "allInputHashesMatch": true,
+  "validatorSha256": "397f0af0cfeb8fd77b2a2517ed10b7f8d156166e58ef27b860404d13d64d11c6",
+  "validatorPassed": true,
+  "checkpointCount": 2,
+  "result": {
+    "streams": 1,
+    "minutes": 0,
+    "durationMs": 5257,
+    "browser": "158.0.8127.88",
+    "totals": [
+      {
+        "sessionId": "d4e3209c-1e3d-45ca-ab7b-3cb7d59394aa",
+        "seconds": 5.278653076171875,
+        "frames": 152,
+        "bytes": 471124,
+        "decodedFps": 28.795224426878175,
+        "kbps": 714.0063848888713
+      }
+    ]
+  },
+  "scope": "Chromium, owned Orbit game, independent HTTPS loopback servers on one machine",
+  "gateScope": "This one original workload only; does not infer any other workload, device, WAN or release gate."
+}

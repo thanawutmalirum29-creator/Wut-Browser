@@ -1,0 +1,14 @@
+{
+  "baseline": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+  "onlyAddedTestLines": 18,
+  "removingOnlyLoggingRestoresExactOriginalTest": true,
+  "baselineTestSHA256": "dfdc385abbe3f20729e77f245b6578e1556edf3985b6c9efa3d501f374d9d033",
+  "diagnosticTestSHA256": "06db19e5a6239f007286633261b357098e7cad058a3e72c8f647174d3c76ee5f",
+  "workflowSHA256": "769f7a576329e416a091eae2e0f4805ed1a6016d1b653f4cee1e90348081c892",
+  "productSHA256": "5d19885ac7f7990b4c3c204464fe667dd7743658b54b4e584e48c5a7370dca3a",
+  "nodeSyntax": "passed",
+  "actionlint": "passed",
+  "gitDiffCheck": "passed",
+  "nativeRun": "pending",
+  "qualification": false
+}

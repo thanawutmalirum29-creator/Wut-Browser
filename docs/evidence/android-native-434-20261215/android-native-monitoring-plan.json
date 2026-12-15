@@ -1,0 +1,227 @@
+{
+  "source": "36ee0920b6d81bb4ca52d61db6fde5af58c5597f",
+  "sourceInventory": {
+    "source": "5234754ab3bfb87f13924f01bc1b75a9ea4b9dbd",
+    "canonicalCount": 68,
+    "api35Count": 42,
+    "shards": {
+      "browser-cloud": {
+        "count": 38,
+        "classes": [
+          "BrowserDeviceTest",
+          "CloudPlayerDeviceTest",
+          "AndroidHostDeviceTest",
+          "UnifiedCloudDeviceTest",
+          "SessionStoreDeviceTest",
+          "UpgradeDeviceTest",
+          "ProfileUpgradeDeviceTest",
+          "OfficialGameSmokeDeviceTest"
+        ]
+      },
+      "isolation": {
+        "count": 7,
+        "classes": [
+          "IndependentSessionDeviceTest",
+          "ProfileOperationDeviceTest"
+        ]
+      },
+      "localization": {
+        "count": 1,
+        "classes": [
+          "LocalizationDeviceTest"
+        ]
+      },
+      "network-profiles": {
+        "count": 13,
+        "classes": [
+          "NetworkDeviceTest",
+          "ProfileLocalizationDeviceTest"
+        ]
+      },
+      "controls": {
+        "count": 9,
+        "classes": [
+          "AdaptiveDeviceTest",
+          "GamingControlsDeviceTest"
+        ]
+      }
+    },
+    "addedVersus48af": [
+      [
+        "dev.wut.browser.SessionStoreDeviceTest",
+        "rejectedSavesCannotReplaceAnAcceptedRetirementCheckpoint"
+      ]
+    ],
+    "removedVersus48af": [],
+    "api35AddedVersus48af": [
+      [
+        "dev.wut.browser.SessionStoreDeviceTest",
+        "rejectedSavesCannotReplaceAnAcceptedRetirementCheckpoint"
+      ]
+    ],
+    "controlsCases": [
+      [
+        "dev.wut.browser.AdaptiveDeviceTest",
+        "adaptiveSettingsAndGameFlagsSurviveEncryptedSaveAndActivityRecreation"
+      ],
+      [
+        "dev.wut.browser.AdaptiveDeviceTest",
+        "criticalPolicyReclaimsOrdinaryBackgroundButRetainsVisibleAndGameSessions"
+      ],
+      [
+        "dev.wut.browser.AdaptiveDeviceTest",
+        "fullscreenWithTabsSwitchesLiveDocumentsAndPlainModeHidesControls"
+      ],
+      [
+        "dev.wut.browser.AdaptiveDeviceTest",
+        "normalRecoveryDoesNotOverrideManualSuspension"
+      ],
+      [
+        "dev.wut.browser.AdaptiveDeviceTest",
+        "repeatedOpenCloseReleasesOwnershipAndKeepsProtectedDocument"
+      ],
+      [
+        "dev.wut.browser.AdaptiveDeviceTest",
+        "unopenedMetadataDoesNotAllocateAndAFullBudgetPreservesGameDocuments"
+      ],
+      [
+        "dev.wut.browser.GamingControlsDeviceTest",
+        "fullscreenPickerRepeatsUntilRememberedAndSurvivesActivityRecreation"
+      ],
+      [
+        "dev.wut.browser.GamingControlsDeviceTest",
+        "popupReturnControlAndExternalSignInExplanationPreserveTheOpener"
+      ],
+      [
+        "dev.wut.browser.GamingControlsDeviceTest",
+        "resourceWarningCancellationAndAcceptanceUseTheVisibleControls"
+      ]
+    ],
+    "upgradeLanes": [
+      "profile-upgrade",
+      "published-source-migration",
+      "same-source-upgrade"
+    ],
+    "scope": "Expected source inventory, not device pass counts. Actual skips/failures remain provider-dependent and must be read from raw runner results."
+  },
+  "trackedFileHashes": {
+    "scripts/android_shards.py": "bafb154b7ae61268e4adf27914bada673e55194fcb2182a3a324fa64f4484a64",
+    "scripts/android_versions.py": "eaa5ecb3d66ef3260997c3571140079e9d54e1033d302bec5458c771b62b93db",
+    "scripts/android_inputs.py": "6c90ec6025d34e0045c6b29b3d1baeee3bb01f13f8a791d112544835b732d9e6",
+    "scripts/api35-regression-tests.sh": "e2dc5336d4cd634637a5f1a9df0e2e323d96d047c3d9453d6af628c3bca0c702",
+    "scripts/device-tests.sh": "061dc3b6cebe5622116574200ff8084fff7cd5e0c5252f639d15021e51068a68",
+    "scripts/gaming_evidence.py": "03d4b40ea045a1153d8f71b06f1f914e424857640e773e62c7fe8a7be2eb5eb4",
+    "scripts/verify-release-evidence.py": "bb829b9ac5c841570c332333c99490d549de42f3473d5747ee75197fc8e55257",
+    "app/src/androidTest/java/dev/wut/browser/GamingControlsDeviceTest.kt": "93ff15967811060eec25e87096ea72a8991cf97503b045afb9187c79ee81cf0a",
+    "app/src/androidTest/java/dev/wut/browser/SessionStoreDeviceTest.kt": "33d7135a0bb9de9b2bb0818e576f019242e334b9637c0d39deed5ceeabe6a73a"
+  },
+  "inputVariants": {
+    "plain": {
+      "source": "36ee0920b6d81bb4ca52d61db6fde5af58c5597f",
+      "version": "0.2.1",
+      "code": 12,
+      "networkFixtures": false,
+      "files": [
+        "app-debug.apk",
+        "output-metadata.json",
+        "app-debug-androidTest.apk"
+      ]
+    },
+    "plain-next": {
+      "source": "36ee0920b6d81bb4ca52d61db6fde5af58c5597f",
+      "version": "0.2.1",
+      "code": 13,
+      "networkFixtures": false,
+      "files": [
+        "app-debug.apk",
+        "output-metadata.json"
+      ]
+    },
+    "published": {
+      "source": "fb8f8933b8445ac08cd86afd3d55b5c1fe8c37fd",
+      "version": "0.2.0",
+      "code": 11,
+      "networkFixtures": false,
+      "files": [
+        "app-debug.apk",
+        "output-metadata.json",
+        "app-debug-androidTest.apk"
+      ]
+    },
+    "fixture": {
+      "source": "36ee0920b6d81bb4ca52d61db6fde5af58c5597f",
+      "version": "0.2.1",
+      "code": 12,
+      "networkFixtures": true,
+      "files": [
+        "app-debug.apk",
+        "output-metadata.json",
+        "app-debug-androidTest.apk"
+      ]
+    },
+    "fixture-next": {
+      "source": "36ee0920b6d81bb4ca52d61db6fde5af58c5597f",
+      "version": "0.2.1",
+      "code": 13,
+      "networkFixtures": true,
+      "files": [
+        "app-debug.apk",
+        "output-metadata.json"
+      ]
+    }
+  },
+  "artifacts": [
+    "android-inputs-{attempt}",
+    "build-reports-and-debug-apk-{attempt}",
+    "android-device-test-evidence-{attempt}",
+    "android-api35-regression-evidence-{attempt}",
+    "shadow-browser-cloud-{attempt}",
+    "shadow-isolation-{attempt}",
+    "shadow-localization-{attempt}",
+    "shadow-network-profiles-{attempt}",
+    "shadow-controls-{attempt}",
+    "shadow-profile-upgrade-{attempt}",
+    "shadow-published-source-migration-{attempt}",
+    "shadow-same-source-upgrade-{attempt}"
+  ],
+  "requiredGamingCaptures": {
+    "fullscreen_choice": [
+      "picker-cancel",
+      "unremembered-tabs",
+      "picker-remember",
+      "remembered-after-recreate"
+    ],
+    "resource_warning": [
+      "warning-cancel",
+      "warning-accept",
+      "warning-accepted"
+    ],
+    "popup_return": [
+      "popup-before-gesture",
+      "popup-return-banner",
+      "popup-returned",
+      "external-explanation"
+    ]
+  },
+  "gamingCapturePairs": 11,
+  "requiredGamingActions": {
+    "fullscreen_choice": 13,
+    "resource_warning": 4,
+    "popup_return": 5
+  },
+  "checks": [
+    "Reparse raw instrumentation to JUnit/JSON; exact per-lane inventory, actual skips retained",
+    "Bind source/tree/run/attempt, immutable android-inputs manifest/digest/artifact ID, APK hashes, fixture PKI and disposable signer",
+    "Check API37 provider/image/fingerprint equals canonical across shadows; retain actual API35 provider independently",
+    "Require current SessionStore retirement regression to execute and pass on canonical, browser-cloud and API35",
+    "Gaming evidence exact three successful cases, original native actions/11 capture pairs and no diagnostic or failure captures",
+    "Gaming observerCache API34+ enabled with recorded attempt/result counts from actual current APK; no stale object/input replay acceptance",
+    "Invoke existing full gaming/adaptive/profile/network/localization/upgrade validators; no source/expected-count changes or evidence substitution"
+  ],
+  "qualification": false,
+  "publishedHead": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+  "testedMerge": "36ee0920b6d81bb4ca52d61db6fde5af58c5597f",
+  "testedTree": "27dc51f577d2c1bec47b9810baa6bf3ff89d3cbe",
+  "run": 49418134247,
+  "inventorySource": "5234754ab3bfb87f13924f01bc1b75a9ea4b9dbd"
+}

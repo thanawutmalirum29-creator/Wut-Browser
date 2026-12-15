@@ -1,0 +1,33 @@
+{
+  "source": "cd47e3cb5d0c227f368e7b36bba1d9f356266f31",
+  "tree": "8d924b5507a4cb36861de7840aad7fd6e129c813",
+  "candidateHead": "8620e2b2ab386df03d783b14994a0452175f39b3",
+  "run": 49366700829,
+  "attempt": 1,
+  "actualGitHeadMatches": true,
+  "inputPinsVerified": 11,
+  "componentFingerprintsVerified": 42,
+  "androidSuiteFingerprintsVerified": 11,
+  "sourceArtifact": {
+    "id": 16796792464,
+    "digest": "sha256:46fac35b86fb8dcd7ce98cc6969a1b259b0391574750357d59e7429d165de636",
+    "size": 3978
+  },
+  "environment": {
+    "ImageOS": "ubuntu26",
+    "ImageVersion": "20261129.15.1",
+    "RUNNER_ARCH": "X64",
+    "RUNNER_OS": "Linux",
+    "chrome": "Google Chrome 158.0.8127.88",
+    "docker": "29.4.2",
+    "emulator": "37.3.10",
+    "platform-tools": "37.0.3",
+    "build-tools;36.0.0": "36.0.0",
+    "platforms;android-36": "2",
+    "system-images;android-35;google_apis;x86_64": "9",
+    "system-images;android-37.0;google_apis;x86_64": "8"
+  },
+  "sourceReceiptSha256": "90c2f3a240068522f0c04f064a3dbfc3f4c0cbd39a0bab75bc08a4f1ccc43ad7",
+  "instrumentationInventoryCount": 64,
+  "scope": "Original CI source artifact and recorded CI runner environment; fingerprints recomputed by unchanged repository functions against the actual checked-out synthetic merge. Runtime qualification pending."
+}

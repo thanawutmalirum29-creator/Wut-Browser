@@ -1,0 +1,813 @@
+{
+  "operation": "create_blob only; no tree, commits or refs moved",
+  "repository": "thanawutmalirum29-creator/Wut-Browser",
+  "planSha256": "b122a9c258ebb71ed5ae04b7a0659134e048561743cbd5c5b3a362feee614c8b",
+  "localCommit": "7c4b1fb06b5841e71b2aa98bfd475a36973da437",
+  "expectedTree": "77d90b318d29ef27ac56340687af167d7afad1ce",
+  "encoding": "utf-8 from read_bytes().decode; original CRLF preserved",
+  "verified": 100,
+  "expected": 180,
+  "uploads": [
+    {
+      "path": "AI_HANDOFF.md",
+      "expected_sha": "426dcfe143395d5f1b047f0e7df10792a3deae1a",
+      "returnedSha": "426dcfe143395d5f1b047f0e7df10792a3deae1a",
+      "characters": 16171,
+      "bytes": 16183,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/api35/originals/device-test-evidence.json",
+      "expected_sha": "7e03ee7f315372d1802dd4d3f912d8ab77cfd912",
+      "returnedSha": "7e03ee7f315372d1802dd4d3f912d8ab77cfd912",
+      "characters": 10916,
+      "bytes": 10916,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/api35/originals/gaming-controls-evidence.json",
+      "expected_sha": "623ad18e0fbae0603deb5264c0f632d9d5467e50",
+      "returnedSha": "623ad18e0fbae0603deb5264c0f632d9d5467e50",
+      "characters": 29855,
+      "bytes": 29905,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/api35/originals/instrumentation-raw.txt",
+      "expected_sha": "cd4a44153cb1a9bfb5a065c4c48a3e87ea654d29",
+      "returnedSha": "cd4a44153cb1a9bfb5a065c4c48a3e87ea654d29",
+      "characters": 32932,
+      "bytes": 32932,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/api35/originals/profile-localization/en-profiles.xml",
+      "expected_sha": "90aca4f432a13c4490874ee6dafad19bac04ce26",
+      "returnedSha": "90aca4f432a13c4490874ee6dafad19bac04ce26",
+      "characters": 36272,
+      "bytes": 36274,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/api35/originals/profile-localization/en-delete.xml",
+      "expected_sha": "da8a1298c39fb7d515f509d1f0734b6483f0015b",
+      "returnedSha": "da8a1298c39fb7d515f509d1f0734b6483f0015b",
+      "characters": 18866,
+      "bytes": 18868,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/api35/originals/profile-localization/en-new-tab.xml",
+      "expected_sha": "2644657ffe740622f9027501e0feb173b31e35bc",
+      "returnedSha": "2644657ffe740622f9027501e0feb173b31e35bc",
+      "characters": 33498,
+      "bytes": 33503,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/api35/originals/profile-localization/evidence.json",
+      "expected_sha": "03703d0b85ed4f2997a3640303d58f42b7856f9d",
+      "returnedSha": "03703d0b85ed4f2997a3640303d58f42b7856f9d",
+      "characters": 16348,
+      "bytes": 18080,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/api35/originals/profile-localization/th-failure.xml",
+      "expected_sha": "0613082cdd272e6fbb05af206c78d77a8f6fa1ee",
+      "returnedSha": "0613082cdd272e6fbb05af206c78d77a8f6fa1ee",
+      "characters": 34775,
+      "bytes": 34877,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/api35/originals/profile-localization/th-new-tab.xml",
+      "expected_sha": "275247b1acf8db3ba6bf8c9ccf78c12ab825b553",
+      "returnedSha": "275247b1acf8db3ba6bf8c9ccf78c12ab825b553",
+      "characters": 34292,
+      "bytes": 34725,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/qualification-434f871/android434-canonical-shadows-independent-review.json",
+      "expected_sha": "f54646f85afa627e16cc658b01222e39277f8ea3",
+      "returnedSha": "f54646f85afa627e16cc658b01222e39277f8ea3",
+      "characters": 23046,
+      "bytes": 23046,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals-manifest.json",
+      "expected_sha": "0de0a504556401e0e770176393f7a1147027e97e",
+      "returnedSha": "0de0a504556401e0e770176393f7a1147027e97e",
+      "characters": 41539,
+      "bytes": 41539,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/adaptive-fullscreen/floating.xml",
+      "expected_sha": "9a22c9dd7757794ca8119897b04f374ecbd85b43",
+      "returnedSha": "9a22c9dd7757794ca8119897b04f374ecbd85b43",
+      "characters": 32354,
+      "bytes": 32358,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/adaptive-fullscreen/plain.xml",
+      "expected_sha": "cf64aad4e6269bab73c2d2edc827310ea3b1742e",
+      "returnedSha": "cf64aad4e6269bab73c2d2edc827310ea3b1742e",
+      "characters": 32738,
+      "bytes": 32742,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/adaptive-fullscreen/with-tabs.xml",
+      "expected_sha": "fb0a4880565226668d9fb8fdc5c32f66f000c148",
+      "returnedSha": "fb0a4880565226668d9fb8fdc5c32f66f000c148",
+      "characters": 38945,
+      "bytes": 38951,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/android-tests.xml",
+      "expected_sha": "e49a7adef9084abfd05dfa3193a6a91e110690ca",
+      "returnedSha": "e49a7adef9084abfd05dfa3193a6a91e110690ca",
+      "characters": 11801,
+      "bytes": 11801,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/main-suite-metrics.json",
+      "expected_sha": "3e20b035bcf4be41b5e0cccb9d2a0eba773a70c2",
+      "returnedSha": "3e20b035bcf4be41b5e0cccb9d2a0eba773a70c2",
+      "characters": 14045,
+      "bytes": 14045,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/file-picker/cancel-final.xml",
+      "expected_sha": "dafaf8c4c07f3d47d9c45508c09222e9b97b56ba",
+      "returnedSha": "dafaf8c4c07f3d47d9c45508c09222e9b97b56ba",
+      "characters": 37983,
+      "bytes": 38100,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/file-picker/cancel-open.xml",
+      "expected_sha": "9a867d834590043f9fa4fc4e7665b3e363aa0f49",
+      "returnedSha": "9a867d834590043f9fa4fc4e7665b3e363aa0f49",
+      "characters": 41975,
+      "bytes": 41979,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/file-picker/select-final.xml",
+      "expected_sha": "56025a410148ac653f2c8e31b707de87f0541e5d",
+      "returnedSha": "56025a410148ac653f2c8e31b707de87f0541e5d",
+      "characters": 37575,
+      "bytes": 37678,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/file-picker/select-open.xml",
+      "expected_sha": "3a273954eff47b75bd13a3f86bb9eceb19701d5d",
+      "returnedSha": "3a273954eff47b75bd13a3f86bb9eceb19701d5d",
+      "characters": 41974,
+      "bytes": 41978,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/gaming-controls-evidence.json",
+      "expected_sha": "63cccb04e2b84c81668bf4dcd792ab152515940f",
+      "returnedSha": "63cccb04e2b84c81668bf4dcd792ab152515940f",
+      "characters": 29858,
+      "bytes": 29908,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/gaming-controls/fullscreen_choice-picker-cancel.xml",
+      "expected_sha": "8c1f75416c4ec4f939733f8690b7d4c0440147f8",
+      "returnedSha": "8c1f75416c4ec4f939733f8690b7d4c0440147f8",
+      "characters": 22699,
+      "bytes": 22701,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/gaming-controls/fullscreen_choice-picker-remember.xml",
+      "expected_sha": "e9034f087f9a80b03fd4448003539e325b6108f5",
+      "returnedSha": "e9034f087f9a80b03fd4448003539e325b6108f5",
+      "characters": 22702,
+      "bytes": 22704,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/gaming-controls/fullscreen_choice-remembered-after-recreate.xml",
+      "expected_sha": "aae97e5cab06de4575eba29dc7700ee7f719a388",
+      "returnedSha": "aae97e5cab06de4575eba29dc7700ee7f719a388",
+      "characters": 32737,
+      "bytes": 32741,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/gaming-controls/fullscreen_choice-unremembered-tabs.xml",
+      "expected_sha": "e5baeb73858a77fd7978c26debdbee1655ebe7b4",
+      "returnedSha": "e5baeb73858a77fd7978c26debdbee1655ebe7b4",
+      "characters": 36885,
+      "bytes": 36890,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/gaming-controls/popup_return-external-explanation.xml",
+      "expected_sha": "b968c2642dd6f22e6905b7ff59541018dcc07c56",
+      "returnedSha": "b968c2642dd6f22e6905b7ff59541018dcc07c56",
+      "characters": 20289,
+      "bytes": 20291,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/gaming-controls/popup_return-popup-before-gesture.xml",
+      "expected_sha": "62aefd4d4598ca465916fe4766f460fa3da4130e",
+      "returnedSha": "62aefd4d4598ca465916fe4766f460fa3da4130e",
+      "characters": 31280,
+      "bytes": 31283,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/gaming-controls/popup_return-popup-return-banner.xml",
+      "expected_sha": "191dc68834e2964f8977b9cab48c88352f9bcdde",
+      "returnedSha": "191dc68834e2964f8977b9cab48c88352f9bcdde",
+      "characters": 38216,
+      "bytes": 38220,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/gaming-controls/popup_return-popup-returned.xml",
+      "expected_sha": "28c066a91764681f33b62943a700b7e55ae07208",
+      "returnedSha": "28c066a91764681f33b62943a700b7e55ae07208",
+      "characters": 34017,
+      "bytes": 34020,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/gaming-controls/resource_warning-warning-cancel.xml",
+      "expected_sha": "522014885b73bbfd21370775ce9cfb8ca62eeb74",
+      "returnedSha": "522014885b73bbfd21370775ce9cfb8ca62eeb74",
+      "characters": 19872,
+      "bytes": 19874,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/gaming-controls/resource_warning-warning-accepted.xml",
+      "expected_sha": "dd5227276c057cd682ea7f82d50652277f8284ec",
+      "returnedSha": "dd5227276c057cd682ea7f82d50652277f8284ec",
+      "characters": 43073,
+      "bytes": 43079,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/gaming-validation.json",
+      "expected_sha": "d5cb2e06c72aaa584f1f79f580bd87e682adcc61",
+      "returnedSha": "d5cb2e06c72aaa584f1f79f580bd87e682adcc61",
+      "characters": 8630,
+      "bytes": 8630,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/independent-popup/back.xml",
+      "expected_sha": "416dc87d4f26777246356701c61dff5621d20c0c",
+      "returnedSha": "416dc87d4f26777246356701c61dff5621d20c0c",
+      "characters": 36878,
+      "bytes": 37056,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/independent-popup/before.xml",
+      "expected_sha": "80faef430101acf50ff01e0073fccc83a922d770",
+      "returnedSha": "80faef430101acf50ff01e0073fccc83a922d770",
+      "characters": 33383,
+      "bytes": 33561,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/independent-popup/google-return.xml",
+      "expected_sha": "3664aa2a076bb6766ccd07c2c0c777583f6f6d4f",
+      "returnedSha": "3664aa2a076bb6766ccd07c2c0c777583f6f6d4f",
+      "characters": 36860,
+      "bytes": 37006,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/independent-popup/open.xml",
+      "expected_sha": "92c398b245a9e83d99a7a9413e2b4f29d613bbdb",
+      "returnedSha": "92c398b245a9e83d99a7a9413e2b4f29d613bbdb",
+      "characters": 39072,
+      "bytes": 39286,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/independent-popup/warning.xml",
+      "expected_sha": "31f0a24382e4294a056aa7c71fad1d73c441eb0c",
+      "returnedSha": "31f0a24382e4294a056aa7c71fad1d73c441eb0c",
+      "characters": 19845,
+      "bytes": 20165,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/independent-session-evidence.json",
+      "expected_sha": "19f3806c643e1b857945867ed4d616d5f8ff962b",
+      "returnedSha": "19f3806c643e1b857945867ed4d616d5f8ff962b",
+      "characters": 81047,
+      "bytes": 81047,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/independent-session-metrics/game-protection-after/process-list.txt",
+      "expected_sha": "70bc8d7ee1673679a129684748abe4228d6e3345",
+      "returnedSha": "70bc8d7ee1673679a129684748abe4228d6e3345",
+      "characters": 9627,
+      "bytes": 9627,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/independent-session-metrics/game-protection-after/service-bindings.txt",
+      "expected_sha": "7267c04b9b3c2c690bb198a13a06234ce198fc08",
+      "returnedSha": "7267c04b9b3c2c690bb198a13a06234ce198fc08",
+      "characters": 250876,
+      "bytes": 250876,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/independent-session-metrics/game-protection-before/process-list.txt",
+      "expected_sha": "3c3d9745c773bb6907b680633ef44c25cbc3131a",
+      "returnedSha": "3c3d9745c773bb6907b680633ef44c25cbc3131a",
+      "characters": 9637,
+      "bytes": 9637,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/independent-session-metrics/game-protection-before/service-bindings.txt",
+      "expected_sha": "dcd7222d238ad9888db425b63e358551556c1e6a",
+      "returnedSha": "dcd7222d238ad9888db425b63e358551556c1e6a",
+      "characters": 251459,
+      "bytes": 251459,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/independent-session-metrics/independent-2/process-list.txt",
+      "expected_sha": "74653cebb0f90fdcf01788d661c50c98c90db2f1",
+      "returnedSha": "74653cebb0f90fdcf01788d661c50c98c90db2f1",
+      "characters": 9521,
+      "bytes": 9521,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/independent-session-metrics/independent-2/service-bindings.txt",
+      "expected_sha": "38f14c0d043701de104def95199ab8cafac3abbc",
+      "returnedSha": "38f14c0d043701de104def95199ab8cafac3abbc",
+      "characters": 248568,
+      "bytes": 248568,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/independent-session-metrics/independent-4/process-list.txt",
+      "expected_sha": "96d70f8d448f917d99564e60db3f10fb0fcc7b51",
+      "returnedSha": "96d70f8d448f917d99564e60db3f10fb0fcc7b51",
+      "characters": 9750,
+      "bytes": 9750,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/independent-session-metrics/independent-4/service-bindings.txt",
+      "expected_sha": "74fd909fa0db2e3dfe01c3a52488b5fced80ca3d",
+      "returnedSha": "74fd909fa0db2e3dfe01c3a52488b5fced80ca3d",
+      "characters": 255220,
+      "bytes": 255220,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/independent-session-metrics/independent-8/process-list.txt",
+      "expected_sha": "a99d7535c0b2b0b156c48105c2bd584bce9e4009",
+      "returnedSha": "a99d7535c0b2b0b156c48105c2bd584bce9e4009",
+      "characters": 10025,
+      "bytes": 10025,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/independent-session-metrics/independent-8/service-bindings.txt",
+      "expected_sha": "6636ce2e0f7d899ad5c856790bd09e297504e687",
+      "returnedSha": "6636ce2e0f7d899ad5c856790bd09e297504e687",
+      "characters": 266184,
+      "bytes": 266184,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/independent-session-metrics/shareddefault-2/process-list.txt",
+      "expected_sha": "fba46483c3f21c1880fff830c28a1b4368221237",
+      "returnedSha": "fba46483c3f21c1880fff830c28a1b4368221237",
+      "characters": 9847,
+      "bytes": 9847,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/independent-session-metrics/shareddefault-2/service-bindings.txt",
+      "expected_sha": "d02b0be03a01d0e9d2ebb86a257e71bef06f5827",
+      "returnedSha": "d02b0be03a01d0e9d2ebb86a257e71bef06f5827",
+      "characters": 256424,
+      "bytes": 256424,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/independent-session-metrics/shareddefault-4/process-list.txt",
+      "expected_sha": "7b36de0f5f6ecc6f5ff4ee834cff2770adf7ce6e",
+      "returnedSha": "7b36de0f5f6ecc6f5ff4ee834cff2770adf7ce6e",
+      "characters": 9552,
+      "bytes": 9552,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/independent-session-metrics/shareddefault-4/service-bindings.txt",
+      "expected_sha": "6ae755576610d9b5cba79b4cc649cee97fa69802",
+      "returnedSha": "6ae755576610d9b5cba79b4cc649cee97fa69802",
+      "characters": 247110,
+      "bytes": 247110,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/independent-session-metrics/shareddefault-8/process-list.txt",
+      "expected_sha": "95a8658c0cd358951145d0c23502b9d1bd5466ce",
+      "returnedSha": "95a8658c0cd358951145d0c23502b9d1bd5466ce",
+      "characters": 9290,
+      "bytes": 9290,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/independent-session-metrics/shareddefault-8/service-bindings.txt",
+      "expected_sha": "cdf2b10cd670d8cbc53db5c1f7e30456c32c3233",
+      "returnedSha": "cdf2b10cd670d8cbc53db5c1f7e30456c32c3233",
+      "characters": 240947,
+      "bytes": 240947,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/instrumentation-raw.txt",
+      "expected_sha": "74d5fdad9e8a4907bac1c47ea17babf5526ebc34",
+      "returnedSha": "74d5fdad9e8a4907bac1c47ea17babf5526ebc34",
+      "characters": 48755,
+      "bytes": 48755,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/localization/en-menu.xml",
+      "expected_sha": "ad9584165b171bde1d29e62fec90630cd19da484",
+      "returnedSha": "ad9584165b171bde1d29e62fec90630cd19da484",
+      "characters": 31329,
+      "bytes": 31332,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/localization/en.xml",
+      "expected_sha": "12de12442656174c0c148af5ee28d5a106a8dba7",
+      "returnedSha": "12de12442656174c0c148af5ee28d5a106a8dba7",
+      "characters": 30920,
+      "bytes": 30923,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/localization/evidence.json",
+      "expected_sha": "9320935fa1e50f268a643dcee139e5ebe5cb4f39",
+      "returnedSha": "9320935fa1e50f268a643dcee139e5ebe5cb4f39",
+      "characters": 10283,
+      "bytes": 13151,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/localization/th-menu.xml",
+      "expected_sha": "61aea48e2e4bd398d63ce38f785982238bed23c8",
+      "returnedSha": "61aea48e2e4bd398d63ce38f785982238bed23c8",
+      "characters": 31323,
+      "bytes": 31876,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/localization/th.xml",
+      "expected_sha": "dce7b8fde97a9adcbd5f785aec93af6d63cffca2",
+      "returnedSha": "dce7b8fde97a9adcbd5f785aec93af6d63cffca2",
+      "characters": 30329,
+      "bytes": 31376,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/network-tls-error/main-error.xml",
+      "expected_sha": "432f88ca0535b4b3a684305eca6b9e1af2a1430b",
+      "returnedSha": "432f88ca0535b4b3a684305eca6b9e1af2a1430b",
+      "characters": 35569,
+      "bytes": 35902,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/process-restart-window.xml",
+      "expected_sha": "a2e1732a244d9e9b1d87fbe7314da10e87cc0100",
+      "returnedSha": "a2e1732a244d9e9b1d87fbe7314da10e87cc0100",
+      "characters": 42345,
+      "bytes": 42353,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/processes-before-stop.txt",
+      "expected_sha": "cdbec2fd0c016fc9fedc98733c1a9e20638e2ab4",
+      "returnedSha": "cdbec2fd0c016fc9fedc98733c1a9e20638e2ab4",
+      "characters": 432968,
+      "bytes": 432968,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/profile-localization/en-clear.xml",
+      "expected_sha": "72bfd0d49b6deab244379f4e212c62951bedfaa7",
+      "returnedSha": "72bfd0d49b6deab244379f4e212c62951bedfaa7",
+      "characters": 19875,
+      "bytes": 19877,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/profile-localization/en-delete.xml",
+      "expected_sha": "2e094f4262eec33384b455e39bb89d94bc681c83",
+      "returnedSha": "2e094f4262eec33384b455e39bb89d94bc681c83",
+      "characters": 19858,
+      "bytes": 19860,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/profile-localization/en-new-tab.xml",
+      "expected_sha": "605f17c8be8571900d90689ab064519f1a81e4ac",
+      "returnedSha": "605f17c8be8571900d90689ab064519f1a81e4ac",
+      "characters": 34486,
+      "bytes": 34491,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/profile-localization/en-profiles.xml",
+      "expected_sha": "88ffe929a5ec347a15e4e3d05535ef6294a6cb3c",
+      "returnedSha": "88ffe929a5ec347a15e4e3d05535ef6294a6cb3c",
+      "characters": 36135,
+      "bytes": 36137,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/profile-localization/evidence.json",
+      "expected_sha": "e1e7dee22d60166c60f3e2d2379319eb85a07017",
+      "returnedSha": "e1e7dee22d60166c60f3e2d2379319eb85a07017",
+      "characters": 14978,
+      "bytes": 16044,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/profile-localization/th-clear.xml",
+      "expected_sha": "c0a4b7109ab6ed62bb79e680d699abe8e06fc073",
+      "returnedSha": "c0a4b7109ab6ed62bb79e680d699abe8e06fc073",
+      "characters": 19876,
+      "bytes": 20212,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/profile-localization/th-delete.xml",
+      "expected_sha": "2aa0ea9f11cb5e6bbbf9217fb97b75746fdea0f8",
+      "returnedSha": "2aa0ea9f11cb5e6bbbf9217fb97b75746fdea0f8",
+      "characters": 19853,
+      "bytes": 20165,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/profile-localization/th-new-tab.xml",
+      "expected_sha": "a9ba543a2afc842ce6bbc85388794c9f62fc1511",
+      "returnedSha": "a9ba543a2afc842ce6bbc85388794c9f62fc1511",
+      "characters": 35284,
+      "bytes": 35717,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/profile-localization/th-profiles.xml",
+      "expected_sha": "f4ba84d87b6565376a684a4e4bdb4ab48fbcb3cd",
+      "returnedSha": "f4ba84d87b6565376a684a4e4bdb4ab48fbcb3cd",
+      "characters": 36077,
+      "bytes": 36803,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/profile-operation-evidence.json",
+      "expected_sha": "3b24439391bad98b46738c3b15a39c054e833491",
+      "returnedSha": "3b24439391bad98b46738c3b15a39c054e833491",
+      "characters": 11538,
+      "bytes": 11538,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/profile-upgrade/before-install-processes-before.txt",
+      "expected_sha": "cf1ebcd382442b8b2f0ee1ebb0bc49bc9b9102c6",
+      "returnedSha": "cf1ebcd382442b8b2f0ee1ebb0bc49bc9b9102c6",
+      "characters": 430800,
+      "bytes": 430800,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/profile-upgrade/before-preflight-processes-before.txt",
+      "expected_sha": "83ae399a79aec8e785c94b0ea578155d54ba4889",
+      "returnedSha": "83ae399a79aec8e785c94b0ea578155d54ba4889",
+      "characters": 430929,
+      "bytes": 430929,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/profile-upgrade/checkpoint.json",
+      "expected_sha": "a4cb899eb10180113e6ea5c432108826550a6b9c",
+      "returnedSha": "a4cb899eb10180113e6ea5c432108826550a6b9c",
+      "characters": 28156,
+      "bytes": 28156,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/profile-upgrade/package-code12.txt",
+      "expected_sha": "3594d1611cf45789e21e92554568a39e7784e1f0",
+      "returnedSha": "3594d1611cf45789e21e92554568a39e7784e1f0",
+      "characters": 9983,
+      "bytes": 9983,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/profile-upgrade/package-code13.txt",
+      "expected_sha": "5f50dc4f8ddd4029e6ed1583f0fb85cd6c045e7a",
+      "returnedSha": "5f50dc4f8ddd4029e6ed1583f0fb85cd6c045e7a",
+      "characters": 9983,
+      "bytes": 9983,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/profile-upgrade/preflight.json",
+      "expected_sha": "31b77315e2edacfc784434afb7e1920cba6b9ac6",
+      "returnedSha": "31b77315e2edacfc784434afb7e1920cba6b9ac6",
+      "characters": 14972,
+      "bytes": 14972,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/profile-upgrade/seed.json",
+      "expected_sha": "99c1ffa3586ab2bc5863356c7846320a65f97b49",
+      "returnedSha": "99c1ffa3586ab2bc5863356c7846320a65f97b49",
+      "characters": 27451,
+      "bytes": 27451,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/profile-upgrade/originals/profile-upgrade/source-before-update.json",
+      "expected_sha": "c5089c7b51bfc22baec134ac8c3b44494f7ae0c7",
+      "returnedSha": "c5089c7b51bfc22baec134ac8c3b44494f7ae0c7",
+      "characters": 21808,
+      "bytes": 21808,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/profile-upgrade/verify.json",
+      "expected_sha": "d4a47d19af2e78092b8d97103dd5e078d81f7a06",
+      "returnedSha": "d4a47d19af2e78092b8d97103dd5e078d81f7a06",
+      "characters": 14969,
+      "bytes": 14969,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/resource-provenance/system-memory-after.txt",
+      "expected_sha": "cfd688c5cf0bb34d7002fa0248897d5b3398406c",
+      "returnedSha": "cfd688c5cf0bb34d7002fa0248897d5b3398406c",
+      "characters": 31672,
+      "bytes": 31672,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/system-fullscreen-notices/adaptive-with-tabs-after.xml",
+      "expected_sha": "9e78704a60f2cb77d0d3aa8f4830278f7a823106",
+      "returnedSha": "9e78704a60f2cb77d0d3aa8f4830278f7a823106",
+      "characters": 38946,
+      "bytes": 38952,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/system-fullscreen-notices/adaptive-with-tabs-before.xml",
+      "expected_sha": "4c7ba61cc6e27b9dd08ced29ee3589e2c60d34ae",
+      "returnedSha": "4c7ba61cc6e27b9dd08ced29ee3589e2c60d34ae",
+      "characters": 16192,
+      "bytes": 16194,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/originals/window.xml",
+      "expected_sha": "e948af6df9ff82c69132478441d41a44edbb72ab",
+      "returnedSha": "e948af6df9ff82c69132478441d41a44edbb72ab",
+      "characters": 42347,
+      "bytes": 42355,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/canonical/review.json",
+      "expected_sha": "1eb19cfc196715ef65a08d92a0e673effcc13936",
+      "returnedSha": "1eb19cfc196715ef65a08d92a0e673effcc13936",
+      "characters": 20156,
+      "bytes": 20156,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/controls/originals-manifest.json",
+      "expected_sha": "2e4ee90949297f17f556e294849f0b9fd67bd7cd",
+      "returnedSha": "2e4ee90949297f17f556e294849f0b9fd67bd7cd",
+      "characters": 8018,
+      "bytes": 8018,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/controls/originals/adaptive-fullscreen/floating.xml",
+      "expected_sha": "45aeec2989d7383d578e16aec4f6416dc8227aa2",
+      "returnedSha": "45aeec2989d7383d578e16aec4f6416dc8227aa2",
+      "characters": 32354,
+      "bytes": 32358,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/controls/originals/adaptive-fullscreen/plain.xml",
+      "expected_sha": "e976e2f45f869b2b948bcd8baa695dc2ee32736e",
+      "returnedSha": "e976e2f45f869b2b948bcd8baa695dc2ee32736e",
+      "characters": 32738,
+      "bytes": 32742,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/controls/originals/adaptive-fullscreen/with-tabs.xml",
+      "expected_sha": "bd9ee259af4c2e0e312e5761934f0d1aa90b3d68",
+      "returnedSha": "bd9ee259af4c2e0e312e5761934f0d1aa90b3d68",
+      "characters": 38945,
+      "bytes": 38951,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/controls/originals/device-test-evidence.json",
+      "expected_sha": "f2d1af94b1e600e394bd54c665055661865fb0ff",
+      "returnedSha": "f2d1af94b1e600e394bd54c665055661865fb0ff",
+      "characters": 9125,
+      "bytes": 9125,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/controls/originals/gaming-controls-evidence.json",
+      "expected_sha": "598a3f3bfac8d6dfb7495a0e7df22fdbad62e931",
+      "returnedSha": "598a3f3bfac8d6dfb7495a0e7df22fdbad62e931",
+      "characters": 29857,
+      "bytes": 29907,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/controls/originals/gaming-controls/fullscreen_choice-picker-cancel.xml",
+      "expected_sha": "4611b81180e35a8a4720481b8c530e27a057ff2e",
+      "returnedSha": "4611b81180e35a8a4720481b8c530e27a057ff2e",
+      "characters": 22702,
+      "bytes": 22704,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/controls/originals/gaming-controls/fullscreen_choice-picker-remember.xml",
+      "expected_sha": "d87e0c53d3bf70bd1ed75158cacd8e5c7ff625c7",
+      "returnedSha": "d87e0c53d3bf70bd1ed75158cacd8e5c7ff625c7",
+      "characters": 22698,
+      "bytes": 22700,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/controls/originals/gaming-controls/fullscreen_choice-remembered-after-recreate.xml",
+      "expected_sha": "1ee8412f935840a4b22e5c3afa974862dafd3ce5",
+      "returnedSha": "1ee8412f935840a4b22e5c3afa974862dafd3ce5",
+      "characters": 32737,
+      "bytes": 32741,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/controls/originals/gaming-controls/fullscreen_choice-unremembered-tabs.xml",
+      "expected_sha": "9360efb5147c9a2e9a2a20646f85273da3b7f1c5",
+      "returnedSha": "9360efb5147c9a2e9a2a20646f85273da3b7f1c5",
+      "characters": 36886,
+      "bytes": 36891,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/controls/originals/gaming-controls/popup_return-external-explanation.xml",
+      "expected_sha": "e99955c12fa798e023aebde4fd0c3656fa556dd6",
+      "returnedSha": "e99955c12fa798e023aebde4fd0c3656fa556dd6",
+      "characters": 20290,
+      "bytes": 20292,
+      "status": "verified"
+    },
+    {
+      "path": "docs/evidence/android-native-434-20261215/controls/originals/gaming-controls/popup_return-popup-before-gesture.xml",
+      "expected_sha": "70d9873100e18775e93683f5bbbf1487c68a0f23",
+      "returnedSha": "70d9873100e18775e93683f5bbbf1487c68a0f23",
+      "characters": 31280,
+      "bytes": 31283,
+      "status": "verified"
+    }
+  ],
+  "errors": []
+}

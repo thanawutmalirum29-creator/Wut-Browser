@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.wut.browser.core.LocalQualityTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-14T20:56:38.872Z" hostname="f357160adf38" time="0.002">
+  <properties/>
+  <testcase name="tabSiteAndDefaultAreScopedToTheMatchingLocalProfile" classname="dev.wut.browser.core.LocalQualityTest" time="0.002"/>
+  <testcase name="backgroundDrawingReductionRequiresConsentAndRespectsKeepAlive" classname="dev.wut.browser.core.LocalQualityTest" time="0.0"/>
+  <testcase name="autoFollowsPressureWhileManualRequestsAndDataSaverAreIndependent" classname="dev.wut.browser.core.LocalQualityTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

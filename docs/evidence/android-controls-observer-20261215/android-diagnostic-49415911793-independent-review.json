@@ -1,0 +1,91 @@
+{
+  "reviewer": "qa_security",
+  "run": 49415911793,
+  "attempt": 1,
+  "artifact": 16820167674,
+  "source": "6fa8e52fd4228a7a79d794a4e1c0e0add9ffafd2",
+  "tree": "3cd8ba9d65d1bfd699f5177ab77deb37ce4523f0",
+  "artifact_sha256": "168ebe92cc71b466b39be3a65f383a38a65806b3945d7f110fabc5e51055f17c",
+  "artifact_size": 24297977,
+  "github_digest_verified": true,
+  "source_and_apk_hashes_verified": {
+    "app/src/androidTest/java/dev/wut/browser/GamingControlsDeviceTest.kt": true,
+    "app/src/main/java/dev/wut/browser/ui/BrowserScreen.kt": true,
+    "app/src/main/java/dev/wut/browser/engine/BrowserEngine.kt": true,
+    "app/src/main/java/dev/wut/browser/data/SessionStore.kt": true,
+    "app/build.gradle.kts": true,
+    "build.gradle.kts": true,
+    "gradle/wrapper/gradle-wrapper.properties": true,
+    "app/build/outputs/apk/debug/app-debug.apk": true,
+    "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk": true,
+    ".github/workflows/diagnostic-android-controls.yml": true,
+    "scripts/diagnose-android-controls.sh": true
+  },
+  "recorded_only_generated_files": {
+    "app/build/generated/source/buildConfig/debug/dev/wut/browser/BuildConfig.java": "f5b5153d2d53ccb2cd809a57d9ba693cdf42ef10d34caa26106fa87a8d580e37"
+  },
+  "product_unchanged_from_48af": true,
+  "fixture_property": true,
+  "original_assertion_result": "failure retained",
+  "observed_case_results": {
+    "fullscreen_choice": "passed",
+    "popup_return": "passed",
+    "resource_warning": "failed"
+  },
+  "observations": {
+    "beforeControl": null,
+    "cacheClearSucceeded": true,
+    "afterControl": {
+      "label": "Controls B",
+      "className": "android.view.View",
+      "enabled": true,
+      "clickable": true,
+      "checked": false,
+      "bounds": [
+        322,
+        1474,
+        610,
+        1600
+      ]
+    },
+    "metadataUnchanged": true,
+    "actions": 0,
+    "staleObserverRetries": 0,
+    "elapsedMs": 848,
+    "failureAndBeforeXmlIdentical": true,
+    "beforeXmlControlsBAbsent": true,
+    "afterXmlControlsBEnabledClickableAncestor": {
+      "index": "1",
+      "text": "",
+      "resource-id": "",
+      "class": "android.view.View",
+      "package": "dev.wut.browser",
+      "content-desc": "",
+      "checkable": "false",
+      "checked": "false",
+      "clickable": "true",
+      "enabled": "true",
+      "focusable": "true",
+      "focused": "false",
+      "scrollable": "false",
+      "long-clickable": "true",
+      "password": "false",
+      "selected": "false",
+      "visible-to-user": "true",
+      "bounds": "[322,1474][610,1600]",
+      "drawing-order": "1",
+      "hint": "",
+      "display-id": "0"
+    }
+  },
+  "independent_visual_review": {
+    "before_png": "Controls A selected and Controls B both visibly rendered; same document instance5bf193a5-6aa3-48c5-963b-f0a13e1dc5b6; timer192/frame2070.",
+    "after_png": "Same visible tab strip, selection, document instance and viewport; timer194/frame2085; no tab or popup mutation visible."
+  },
+  "assessment": "Corrected owned-fixture diagnostic repeats stale observer cache behavior: original resource assertion fails although B is visibly rendered, and public observer cache clear exposes the existing enabled clickable node without physical action or metadata change. Fullscreen and popup lead-in cases pass in this run.",
+  "limits": [
+    "The cache probe runs after and preserves the failing assertion; this is diagnosis, not qualification.",
+    "Generated BuildConfig bytes were hashed by the reviewed CI script but not archived; their digest is reported, not independently compared to a retained original.",
+    "The separate observer-refresh repair needs fresh native execution before its own acceptance."
+  ]
+}

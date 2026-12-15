@@ -1,0 +1,260 @@
+/* The Web edition shares the Android bottom tab strip, address bar and menu. */
+:root[data-theme=dark] {
+  --surface: #191b27; --raised: #272938; --accent: #ac9aff; --mint: #75ead4;
+  --tab: #50388e; --sheet: #1e1c21; --ink-on-tab: #f4eeff;
+}
+:root[data-theme=light] { --tab: #e6ddff; --sheet: #faf8ff; --ink-on-tab: #28174b; }
+.shell[data-view] {
+  display: flex; flex-direction: column-reverse; height: 100dvh;
+  padding-bottom: 0; min-width: 0; overflow: hidden;
+}
+.shell .main-wrap { min-height: 0; flex: 1; }
+.shell[data-view] .rail {
+  flex: none; display: block; height: auto; align-self: stretch; overflow: visible;
+  position: static; padding: 0; border: 0; background: var(--surface);
+}
+.shell .rail :is(.brand,.rail-bottom) { display: none; }
+.shell[data-view] .rail nav {
+  display: grid; position: static; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 2px;
+  margin: auto; max-width: 920px; padding: 4px 5px calc(4px + env(safe-area-inset-bottom));
+  min-height: 0; background: var(--surface); border: 0;
+}
+.shell .rail .nav-button {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-width: 0; gap: 2px; font-size: 11px; padding: 4px 0; color: var(--muted); min-height: 44px;
+  background: transparent; border: 0; line-height: 1.4;
+}
+.shell .nav-symbol { width: 42px; height: 26px; border-radius: 22px; }
+.shell .nav-symbol svg { width: 20px; height: 20px; }
+.shell .rail .nav-button[aria-current=page] { color: var(--text); }
+.shell .nav-button[aria-current=page] .nav-symbol { background: var(--tab); color: var(--ink-on-tab); }
+.shell .rail .nav-button:hover .nav-symbol { color: var(--accent); }
+.shell .nav-short { display: none; }
+.shell .topbar { border: none; padding-inline: max(16px,calc((100% - 992px)/2)); }
+.shell .topbar .mobile-brand { display: block; }
+.shell .app-title { letter-spacing: .02em; font-size: 18px; }
+.shell[data-view=home] #section-name { display: none; }
+.shell:not([data-view=home]) .app-title strong { display: none; }
+.shell .profiles, .shell[data-view=home] #main { max-width: 1024px; padding-inline: 16px; }
+.shell .profiles { padding-top: 0; }
+.shell #profile-tabs { flex: 1; }
+.shell .profile-tab, .shell #pane-tabs button { border-radius: 10px; background: var(--raised); border: 0; min-height: 40px; }
+.shell .profile-tab[aria-selected=true], .shell #pane-tabs button[aria-pressed=true] { background: var(--tab); color: var(--ink-on-tab); }
+.shell #compute-source { min-height: 40px; border-radius: 12px; background-color: var(--surface); }
+.shell[data-view=home] #main { gap: 24px; }
+.shell #address-form .address-box { border-radius: 16px; box-shadow: none; background: var(--surface); }
+.shell #address-form button[type=submit] { background: var(--accent); border: 0; color: var(--bg); }
+.shell .quick-games { grid-template-columns: 1.25fr 1fr 1fr; gap: 12px; margin-top: 16px; }
+.shell .quick-games :is(.planet,.tile-art) { display: none; }
+.shell .quick-games :is(.quick-tile,#cloud-play) {
+  border: 1px solid var(--line); border-radius: 16px; background: var(--surface);
+  color: var(--text); box-shadow: none; grid-column: auto;
+}
+.shell .quick-games #cloud-play summary, .shell .quick-games button.quick-tile {
+  display: flex; gap: 12px; flex-direction: row; padding: 15px; align-items: center; justify-content: flex-start;
+  min-height: 100px; text-align: left; color: var(--text); background: none;
+}
+.shell #cloud-play:not([open]) summary { background: var(--tab); color: var(--ink-on-tab); }
+.shell .quick-games :is(.quick-tile,#cloud-play) strong { font-size: 17px; letter-spacing: normal; }
+.shell .quick-games :is(.quick-tile,#cloud-play) small { color: var(--muted); font-size: 12px; }
+.shell #cloud-play:not([open]) summary small { color: inherit; opacity: .9; }
+.shell .quick-games :is(.quick-tile svg,#cloud-play summary svg:first-child) {
+  display: block; width: 34px; height: 34px; flex: none; border-radius: 10px; padding: 3px;
+  background: none; color: var(--accent);
+}
+.shell #cloud-play summary svg:first-child { color: inherit; }
+#cloud-shade { position: fixed; inset: 0; background: #03040a91; z-index: 39; touch-action: none; }
+.cloud-tile { min-height: 100px; position: relative; min-width: 0; background: var(--tab); border-radius: 16px; }
+.shell .cloud-tile #cloud-play:not([open]) { height: 100%; border: 0; background: transparent; }
+.shell .cloud-tile #cloud-play:not([open]) summary { height: 100%; padding-right: 100px; }
+.shell .cloud-tile #cloud-play:not([open]) summary > span { min-width: 0; overflow-wrap: anywhere; }
+.shell .cloud-tile #cloud-play:not([open]) #cloud-mode { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.shell .cloud-tile #scan-now {
+  position: absolute; z-index: 1; top: 50%; transform: translateY(-50%); right: 12px;
+  display: flex; align-items: center; gap: 5px; min-height: 44px; padding: 4px 10px;
+  border-radius: 14px; border: none; color: var(--tab); background: var(--ink-on-tab); font-size: 13px; font-weight: 650;
+}
+#scan-now svg { width: 17px; }
+#cloud-play:not([open]) #close-cloud { display: none; }
+.shell .quick-games:has(#cloud-play[open]) .quick-tile { display: flex; }
+.pair-tools, .ready-actions { display: flex; gap: 8px; margin: 8px 0 14px; flex-wrap: wrap; }
+.pair-tools button, .ready-actions button { flex: 1 1 auto; }
+#direct-status:not(:empty) { font-weight: 600; line-height: 1.5; margin-bottom: 12px; overflow-wrap: anywhere; }
+#cloud-play .cloud-body .hint { font-size: 12px; margin-block: 8px; }
+#cloud-play .cloud-body #cloud-status { margin-top: 20px; }
+#cloud-play .cloud-body .ready-actions:not([hidden]) ~ .pair-tools { margin-top: 20px; }
+#cloud-play .cloud-body #play-now { background: var(--mint); color: #151329; }
+#cloud-play .cloud-body :is(#show-installer,#show-report) { padding-inline: 0; justify-content: space-between; width: 100%; background: none; border: 0; }
+:is(#show-installer,#show-report)::after { content: '⌄'; margin-inline-start: auto; font-size: 20px; }
+:is(#show-installer,#show-report)[aria-expanded=true]::after { transform: rotate(180deg); }
+#cloud-play .cloud-body #direct-report, #cloud-play .cloud-body #host-installer { padding-block: 2px; scroll-margin-top: 70px; }
+:is(#report-body,#installer-body) { padding-bottom: 12px; }
+.shell #cloud-play .cloud-body #direct-code { flex: 1 1 125px; min-width: 0; min-height: 44px; }
+#cloud-play .cloud-body .cloud-controls { flex-wrap: wrap; }
+#cloud-play .cloud-body .cloud-controls #direct-connect { flex: 0 0 auto; white-space: nowrap; }
+#cloud-play .cloud-body #direct-saved > div { padding-block: 6px; }
+#cloud-play .cloud-body #direct-saved button { padding-inline: 8px; font-size: 13px; }
+#cloud-play .cloud-body #direct-saved span { overflow-wrap: anywhere; }
+.shell #cloud-play[open] {
+  position: fixed; inset: auto 0 0; z-index: 40; width: min(100%,580px); margin: auto;
+  max-height: 92dvh; overflow: auto; overscroll-behavior: contain;
+  border: 0; border-radius: 26px 26px 0 0; background: var(--sheet);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.shell #cloud-play[open] > summary {
+  position: sticky; z-index: 2; top: 0; min-height: 60px; height: auto;
+  background: var(--sheet); border-radius: 0; padding: 12px 18px;
+}
+
+.shell #cloud-play[open] > summary > svg:first-child { color: var(--accent); }
+.shell #cloud-play[open] #close-cloud svg { width: 23px; height: 23px; padding: 0; color: inherit; background: none; }
+#close-cloud { position: absolute; top: 8px; right: 12px; z-index: 3; }
+#cloud-play[open] .cloud-body { padding: 14px 18px 24px; }
+#cloud-play[open] .cloud-body p { font-size: 13px; margin-bottom: 8px; }
+#cloud-play[open] .cloud-body button { font-size: 14px; padding: 7px 12px; }
+#cloud-play[open] .cloud-body small { display: block; }
+
+#direct-saved > div { gap: 5px; }
+#direct-saved span { flex-basis: 100%; }
+#camera-view { width: 100%; height: min(32vh,280px); object-fit: contain; background: #000; border-radius: 16px; }
+#direct-report, #host-installer { margin-top: 14px; padding: 14px; border-radius: 16px; background: var(--bg); }
+#direct-report ol { list-style: none; padding: 0; font-size: 13px; }
+#direct-report li { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 10px; border-bottom: 1px solid var(--line); padding: 6px 0; }
+#direct-report li b { margin-left: auto; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--muted); }
+#direct-report [data-state=PASS] b { color: var(--mint-ink); }
+#direct-report [data-state=FAIL] :is(b,span) { color: var(--danger); }
+#direct-report li span:last-child { flex-basis: 100%; }
+#cloud-play .cloud-body textarea { width: 100%; background: var(--surface); border: 1px solid var(--line); color: var(--text); font: 13px/1.5 monospace; }
+
+.shell[data-view=workspace] .quick-games { display: block; margin: 0; height: 0; }
+.shell[data-view=workspace] .quick-games :is(button.quick-tile,#cloud-play:not([open]),#scan-now) { display: none; }
+.shell[data-view=workspace] :is(.topbar,.profiles) { display: none; }
+/* Desktop restores directly into the workspace. Keep its machine picker accessible. */
+body:not(.gaming,.floating-tabs) .shell[data-view=workspace]:has(#desktop-settings:not([hidden])) .profiles {
+  display: flex; padding-block: 6px;
+}
+.shell[data-view=workspace] #main { padding: env(safe-area-inset-top) 0 0; max-width: none; background: var(--surface); }
+.shell[data-view=workspace] #workspace-view { order: 1; height: auto; }
+.shell[data-view=workspace] .launch-pad { order: 2; margin: 0 6px; }
+.shell[data-view=workspace] #address-form .address-box { padding: 0; border: 0; box-shadow: none; }
+.shell[data-view=workspace] #address-form input { font-size: 14px; }
+.shell[data-view=workspace] #address-form :is(input,button) { min-height: 40px; }
+.shell[data-view=workspace] #address-form button[type=submit] { color: var(--accent); background: none; }
+.shell[data-view=workspace] .rail .nav-label, .shell[data-view=workspace] .rail .nav-short { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+.shell[data-view=workspace] .rail nav { padding-block: 0 env(safe-area-inset-bottom); }
+.shell #workspace-view .workspace { margin: 0; overflow: hidden; position: relative; }
+.shell #workspace-view > .section-heading { order: 2; padding-inline: 5px; height: 48px; }
+.shell #pane-tabs button { position: relative; text-align: start; padding-inline: 13px; }
+.shell #pane-tabs button:not(:first-child)::before { content: '●'; color: var(--accent); font-size: 9px; margin-right: 6px; }
+.shell #workspace-view .tab-tools .icon { min-height: 40px; width: 38px; background: transparent; border: 0; color: var(--text); }
+.shell #workspace-view .tab-tools #new-tab { order: -1; color: var(--accent); }
+.shell #panes { gap: 3px; grid-auto-rows: minmax(0,1fr); }
+.shell #panes > .pane { min-height: 0; border-radius: 0; grid-template-rows: 34px minmax(0,1fr); }
+.shell #panes .pane-note { display: none; }
+.shell #panes .pane-head { padding: 0 4px 0 8px; }
+.shell #panes .pane-label { cursor: zoom-in; }
+.shell #panes .pane-label small { display: none; }
+.shell #panes .pane-label strong { font-size: 12px; }
+.shell #panes .pane-head button { min-height: 32px; width: 32px; }
+.shell #panes .pane[data-status=Online] .pane-label strong::before { content: '● '; color: var(--mint-ink); }
+.shell #panes .pane[data-status=Unreachable] .pane-label strong { color: var(--danger); }
+.shell #panes.single .pane[data-kind=cloud] { grid-template-rows: minmax(0,1fr); border: 0; }
+.shell #panes.single .pane[data-kind=cloud] .pane-head { position: absolute; top: auto; bottom: -46px; height: 44px; right: 4px; }
+/* Reuse the existing pane header. In single view it sits entirely in
+   the tab row, in a split it belongs to the individual pane above its frame. */
+.shell #panes .pane[data-kind=cloud] .pane-head { padding:0; gap:0; }
+.shell #panes .pane[data-kind=cloud] .pane-head button { flex:none; }
+.shell #panes .pane[data-kind=cloud] .pane-label { padding-left:6px; }
+.shell #panes .pane[data-kind=cloud] .pane-head button svg { width:19px; }
+.shell #panes .pane[data-kind=cloud] [data-connection][aria-expanded=true] { background:var(--tab); color:var(--ink-on-tab); }
+.shell #panes:not(.single) .pane[data-kind=cloud] .pane-head { overflow-x:auto; scrollbar-width:none; }
+.shell #panes.single .pane[data-kind=cloud] .pane-head button { width:40px; min-height:40px; }
+.shell #workspace-view:has(.single .pane[data-kind=cloud]:not([hidden])) .workspace { overflow:visible; }
+.shell #workspace-view:has(.single .pane[data-kind=cloud]:not([hidden])) .tab-tools {
+  padding-right:0; margin-right:122px; overflow-x:auto; scrollbar-width:none; max-width:calc(100% - 186px);
+}
+.shell #workspace-view .tab-tools .icon { flex:none; }
+.sheet {
+  margin: auto auto 0; width: min(100%,480px); max-width: 100%; max-height: 94dvh; background: var(--sheet);
+  border: 0; border-radius: 26px 26px 0 0; padding: 12px 20px calc(20px + env(safe-area-inset-bottom)); color: var(--text);
+}
+dialog.sheet[open] { animation: none; }
+.sheet .handle { margin: 5px auto 17px; width: 32px; height: 4px; border-radius: 2px; background: var(--muted); }
+.sheet form { display: flex; align-items: center; justify-content: space-between; }
+.sheet h2 { font-size: 21px; margin: 0; letter-spacing: normal; }
+.sheet p { font-size: 14px; margin: 0 0 10px; }
+.sheet button { min-height: 46px; border: 0; }
+.sheet [data-menu] { display: flex; justify-content: flex-start; align-items: center; gap: 15px; width: 100%; font-size: 15px; font-weight: 450; padding: 6px; background: transparent; }
+.sheet [data-menu] svg { color: var(--accent); width: 19px; }
+.sheet small { display: block; margin: 12px 0 0; }
+.split-options, .swap-controls { display: flex; gap: 6px; margin: 12px 0; flex-wrap: wrap; }
+.split-options button { min-width: 40px; flex: 1; padding: 6px; }
+.swap-controls select { flex: 1; min-width: 90px; padding-right: 26px; }
+#pane-size { width: 100%; accent-color: var(--accent); }
+#exit-game { display: none; }
+/* Keep the way out accessible in installed PWAs, outside the remote viewport. */
+.gaming { --exit-height:calc(32px + env(safe-area-inset-bottom, 0px)); }
+.gaming .shell[data-view=workspace] { height:calc(100dvh - var(--exit-height)); }
+.gaming #exit-game {
+  display:flex; position:fixed; inset:auto 0 0; width:100%; height:var(--exit-height);
+  min-height:0; padding:0 0 env(safe-area-inset-bottom, 0px); border:0; border-radius:0;
+  background:var(--surface); color:var(--accent);
+}
+.shell[data-view=workspace]:has(.pane[data-kind=cloud]:not([hidden])) ~ #float-top { display:none; }
+:is(.gaming,.floating-tabs) .shell :is(.rail,.launch-pad,#workspace-view .section-heading,#panes .pane-head) { display: none; }
+:is(.gaming,.floating-tabs) .shell #panes .pane { grid-template-rows: minmax(0,1fr); }
+@media (max-width: 760px), (max-height: 520px) {
+  .shell .rail .nav-short { display: inline; white-space: nowrap; font-size: 10px; }
+  .shell .quick-games { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .shell .quick-games .cloud-tile { grid-column: 1/-1; min-height: 76px; }
+  .shell .quick-games button.quick-tile, .shell #cloud-play:not([open]) summary { min-height: 76px; padding: 12px; gap: 8px; }
+  .shell .quick-games :is(.quick-tile,#cloud-play) strong { font-size: 14px; }
+  .shell .quick-games .quick-tile svg { width: 26px; height: 26px; }
+  .shell #profile-tabs { min-width: 58px; }
+  .shell .profiles, .shell[data-view=home] #main { padding-inline: 12px; }
+  .shell .profiles .icon { width: 36px; }
+  .shell .topbar { padding-inline: 14px; }
+  .shell .topbar .app-title { font-size: 16px; }
+  .shell #workspace-view .tab-tools .icon { width: 32px; }
+  .shell #workspace-view .tab-tools { gap: 1px; }
+  .shell[data-view=home] #main { gap: 14px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .shell .rail .nav-short { display: none; }
+  .shell[data-view] .rail nav { padding-block: 0; }
+  .shell .quick-games button.quick-tile, .shell #cloud-play:not([open]) summary { min-height: 48px; padding: 6px; }
+  .shell[data-view=home] #main { gap: 0 16px; }
+  .shell .quick-games button.quick-tile small { display: none; }
+  .shell[data-view=workspace] .launch-pad { flex: 0 1 45%; }
+  .shell[data-view=workspace] #main { display: grid; grid-template-rows: minmax(0,1fr) 48px; grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  .shell[data-view=workspace] #workspace-view { display: contents; }
+  .shell #workspace-view .workspace { grid-column: 1/-1; grid-row: 1; }
+  .shell #workspace-view .section-heading { grid-column: 1; grid-row: 2; }
+  .shell[data-view=workspace] .launch-pad { grid-column: 2; grid-row: 2; }
+  .shell #panes.single .pane[data-kind=cloud] .pane-head { right: 50%; }
+  :is(.gaming,.floating-tabs) .shell[data-view=workspace] #main { grid-template-rows: minmax(0,1fr); }
+}
+
+@media (max-width: 360px), (max-height: 670px) {
+  .shell[data-view=home] #main { gap: 6px; padding-block: 4px; }
+  .shell .quick-games { margin-top: 6px; gap: 6px; }
+  .shell .quick-games button.quick-tile, .shell #cloud-play:not([open]) summary { min-height: 50px; padding: 5px 8px; }
+  .shell .quick-games button.quick-tile small, .shell .cloud-tile #cloud-play:not([open]) #cloud-mode { display: none; }
+  .shell .cloud-tile #scan-now { right: 6px; }
+  .shell .quick-games button.quick-tile { gap: 4px; }
+  .shell .quick-games button.quick-tile strong { font-size: 13px; }
+  .shell .quick-games #cloud-play:not([open]) summary svg:first-child { width: 26px; }
+  .shell .rail .nav-short { font-size: 9px; }
+}
+
+/* While dragging, cross-origin iframe surfaces must not take the pointer. */
+.dragging-tabs .pane iframe { pointer-events: none; }
+#tab-ball { will-change: transform; }
+#app-menu .icon:focus:not(:focus-visible) { outline: none; }
+.sheet h2:focus { outline: none; }
+.sheet [data-menu] { gap: 12px; padding-inline: 0; }
+.shell .cloud-tile:has(#cloud-play[open]) #scan-now { visibility: hidden; }
+.shell[data-view=workspace] .cloud-tile { display: contents; }
+@media (max-width: 360px), (max-height: 670px) {
+  .shell .quick-games .cloud-tile { min-height: 50px; }
+}

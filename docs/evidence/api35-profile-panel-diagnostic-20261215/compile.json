@@ -1,0 +1,24 @@
+{
+  "source": "c913e931e47543b9074fe64a7933fef13eee9a14",
+  "baseline": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+  "diagnosticOnly": true,
+  "qualification": false,
+  "result": "passed",
+  "command": "python3 /workspace/scratch/a3dade00c754/android-toolchain/run-gradle.py -PwutNetworkFixtures=true :app:compileDebugAndroidTestKotlin",
+  "elapsed": "52s",
+  "tasksExecuted": 34,
+  "files": {
+    "app/src/androidTest/java/dev/wut/browser/ProfileLocalizationDeviceTest.kt": "f694ff794a7b78fdf67bee8df3d22eb1b235398f5ae8b559ccf25d9ebe7bcbb9",
+    ".github/workflows/diagnostic-api35-profile-panel.yml": "95e9fe89bbd5986bd94835cddc46cef9cb727089d5cf6f69b2a9d88a9bd7603c",
+    "scripts/diagnose-api35-profile-panel.sh": "9c867087a4d76c417d0c498504bc183ef1c1af2518c8b8db224fad4f92ace351"
+  },
+  "compiledClasses": {
+    "app/build/tmp/kotlin-classes/debugAndroidTest/dev/wut/browser/ProfileLocalizationDeviceTest.class": "0bdce2e09f96448ebea374b6c1daa945dac65d786a6f00d57433ca602c5348cc",
+    "app/build/tmp/kotlin-classes/debugAndroidTest/dev/wut/browser/ProfileLocalizationDeviceTest$CancellationState.class": "0c3482344eb12911a6481ff7984dfe49654cda881d9067800e4eb38e7caa9f60",
+    "app/build/tmp/kotlin-classes/debugAndroidTest/dev/wut/browser/ProfileLocalizationDeviceTest$ProfileAction.class": "907ca8bf1a72be2ed478b9744591a7f0435e4dd23eb718deef92763b8a9aff3d",
+    "app/build/tmp/kotlin-classes/debugAndroidTest/dev/wut/browser/ProfileLocalizationDeviceTest$PanelViewport.class": "056c47fa25055e47dfbc2532575a7b922a70ac96f4567ef10d6d40fef715be13",
+    "app/build/tmp/kotlin-classes/debugAndroidTest/dev/wut/browser/ProfileLocalizationDeviceTest$Companion.class": "a2bb3d5fbce1115c5eadf406904b756c58a258a9541e5d1e9a0fcc202957bbaf"
+  },
+  "logSha256": "24dddebd7143ac4238c18f5b0c68c2826d74c176527eb348a92154737d78ee53",
+  "scope": "Local Kotlin compilation only; no KVM and no local native acceptance claim. Fresh CI must preserve original failed exit and diagnostic scope limits."
+}

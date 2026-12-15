@@ -1,0 +1,28 @@
+{
+  "head": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+  "testedMerge": "36ee0920b6d81bb4ca52d61db6fde5af58c5597f",
+  "run": 49418134247,
+  "attempt": 1,
+  "job": 152111469583,
+  "cloudPlay": {
+    "tests": 150,
+    "passed": 149,
+    "failed": 1,
+    "skipped": 0,
+    "case": "authenticated recovery never replays keyboard input or unnumbered navigation",
+    "assertion": "recovery is not a lost control ACK",
+    "actualControlRpcCount": 2,
+    "expectedControlRpcCount": 1,
+    "originalLogHasCommandBodies": false
+  },
+  "diagnostic": {
+    "remoteCommit": "d5782a74433142615f31d882cd064bf98f3662c2",
+    "tree": "e54b91a77de1cbcbd151966ecc8589d16ad0f350",
+    "localEqualTreeCommit": "24150dd5f67842ba8b4fbdf2a4a90453d69352ab",
+    "branch": "work/receiver-recovery-diagnostic-434",
+    "originalAssertionsRetained": true,
+    "qualification": false
+  },
+  "status": "Blocked. Preserve original failure; no replay/cleanup inference until diagnostic trace and Host semantics are reviewed.",
+  "rootSmokeReview": "Live artifact metadata and exact tested unchanged validators independently checked all five original smoke ZIPs; 37 input hashes match in each."
+}

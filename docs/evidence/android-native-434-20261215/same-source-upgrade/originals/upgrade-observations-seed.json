@@ -1,0 +1,56 @@
+{
+  "phase": "seed",
+  "installedVersionCode": 12,
+  "installedVersionName": "0.2.1",
+  "androidApi": 37,
+  "webViewPackage": "com.google.android.webview",
+  "webViewVersion": "145.0.7632.218",
+  "appDataUsableBytes": 5093236736,
+  "expectedMarker": "upgrade-fdc09cb3-d213-4f5d-befa-456a28c1ce1f",
+  "liveFixtureSettleMs": 10000,
+  "runnerDelayArgumentMs": 30000,
+  "durabilityScope": "Current-process readback and app metadata\/cookies checkpoint; fresh-process preflight still required",
+  "observedAtEpochMs": 1797291265750,
+  "profile": "wut_3ade7303dd90414f99492572910d866f",
+  "operation": {
+    "fixture": {
+      "cacheExists": true,
+      "cacheName": "wut-fixture",
+      "cacheNames": [
+        "wut-fixture"
+      ],
+      "markerRequestUrl": "https:\/\/appassets.androidplatform.net\/test\/marker",
+      "origin": "https:\/\/appassets.androidplatform.net",
+      "secureContext": true,
+      "url": "https:\/\/appassets.androidplatform.net\/test\/index.html",
+      "visibilityState": "visible"
+    },
+    "stage": "inspection",
+    "status": "completed",
+    "storage": {
+      "cache": "upgrade-fdc09cb3-d213-4f5d-befa-456a28c1ce1f",
+      "cookie": "upgrade-fdc09cb3-d213-4f5d-befa-456a28c1ce1f",
+      "indexed": "upgrade-fdc09cb3-d213-4f5d-befa-456a28c1ce1f",
+      "local": "upgrade-fdc09cb3-d213-4f5d-befa-456a28c1ce1f"
+    }
+  },
+  "operationElapsedMs": 244,
+  "storage": {
+    "cache": "upgrade-fdc09cb3-d213-4f5d-befa-456a28c1ce1f",
+    "cookie": "upgrade-fdc09cb3-d213-4f5d-befa-456a28c1ce1f",
+    "indexed": "upgrade-fdc09cb3-d213-4f5d-befa-456a28c1ce1f",
+    "local": "upgrade-fdc09cb3-d213-4f5d-befa-456a28c1ce1f"
+  },
+  "url": "https:\/\/appassets.androidplatform.net\/test\/index.html",
+  "seedReadbackVerifiedAtEpochMs": 1797291253718,
+  "appCheckpoint": {
+    "callbackReceived": true,
+    "saved": true,
+    "elapsedMs": 13,
+    "scope": "Encrypted app metadata, navigation history and cookies only; not a Web Storage flush"
+  },
+  "activityDestroyedObservedAtEpochMs": 1797291264974,
+  "activityDestroyedObservedAtElapsedRealtimeMs": 145725,
+  "activityStateAfterTeardown": "DESTROYED",
+  "seedFinishedAtEpochMs": 1797291265750
+}

@@ -1,0 +1,69 @@
+{
+  "reviewer": "root, independent of source author",
+  "reviewedAtUTC": "2026-12-14T21:03:02.140213+00:00",
+  "base": "e7a59afcaba550d6e030ef28044087f086403d63",
+  "finalSourceHashes": {
+    "app/src/test/java/dev/wut/browser/data/SessionRetirementMetadataTest.kt": {
+      "sha256": "8d654d4c10fc9f0c3a486daee9b71075bfa46230759750d93394d03e96a61430",
+      "bytes": 3264
+    },
+    "core/src/main/kotlin/dev/wut/browser/core/ProfileRetirements.kt": {
+      "sha256": "472fababb4f928a27a1ab1d9c0a21ffdef53bd50210b1bdbb3ca9ce7afa1e66b",
+      "bytes": 5817
+    },
+    "core/src/test/kotlin/dev/wut/browser/core/ProfileRetirementsTest.kt": {
+      "sha256": "e0595d42b070fcebae090820f24e17932c3de1a3ad0127950090c3c151cfbbc8",
+      "bytes": 10955
+    },
+    "app/src/androidTest/java/dev/wut/browser/ProfileOperationDeviceTest.kt": {
+      "sha256": "a1c85612b6edb0b4f9ca5323b253a8221048ef1ab6421d60b970b6ec091d4b7a",
+      "bytes": 27636
+    },
+    "app/src/androidTest/java/dev/wut/browser/ProfileUpgradeDeviceTest.kt": {
+      "sha256": "c45ab4c0a0dacd7b26cc50115996a997c3bf1b88649285f2dec73ea4bf895fff",
+      "bytes": 34475
+    },
+    "app/src/androidTest/java/dev/wut/browser/SessionStoreDeviceTest.kt": {
+      "sha256": "09be2ebdc47267b6a673a6aabf0b78e3caef250b7daf69a3162e24f462529422",
+      "bytes": 33065
+    },
+    "app/src/main/java/dev/wut/browser/data/SessionStore.kt": {
+      "sha256": "8ff0cb313cb25e66dca7909d07de89353e6cef35083edddc6c765c836e1954a4",
+      "bytes": 36259
+    },
+    "app/src/main/java/dev/wut/browser/engine/BrowserEngine.kt": {
+      "sha256": "e9f91b4218477cb3018c878110dee5aee77ac8bcf2e22d7cbe3300c9bb7f53a8",
+      "bytes": 125994
+    },
+    "core/src/main/kotlin/dev/wut/browser/core/BrowserModels.kt": {
+      "sha256": "2a556ac045445620e6c32888d66629c18286d76b96bc1d832503e72e82bd83bf",
+      "bytes": 4545
+    }
+  },
+  "sourceDeviceMethods": 66,
+  "unchangedGateAndIdentityFiles": [
+    ".github/workflows/ci.yml",
+    "scripts/profile-upgrade-device-test.sh",
+    "scripts/verify-release-evidence.py",
+    "scripts/android_shards.py",
+    "scripts/api35-regression-tests.sh",
+    "app/build.gradle.kts",
+    "app/src/main/AndroidManifest.xml"
+  ],
+  "review": "approved_source_pending_fresh_ci",
+  "reviewedProperties": [
+    "Exact DELETE authority is committed with removed references and retained permanently after UI completion; no native-prefix/orphan inference.",
+    "Names-only startup reconciliation runs before views; Default and unrecorded native profiles are excluded. Completed CLEAR does not repeat native data clearing.",
+    "Shared owned retirement set is monotonic across accepted/coalesced/stale snapshots and authenticated first writes.",
+    "Former session encoder invariants moved into central validation before ledger mutation; malformed-token/borrowed-history/duplicate snapshots cannot acquire authority.",
+    "Raw tab references and schema3 arrays fail closed before URL filtering; encrypted source ciphertext preserved after corrupt data.",
+    "Rejected saves are queued in the same session key/epoch order. Deterministic test holds the real encoder through an owned Map iterator, releases it in finally, and verifies rejected checkpoint plus later valid recovery.",
+    "Existing native-absence/storage/unknown-profile/token/force-stop timing oracles remain intact. Source-derived inventory adds two real device methods and renames current schema round-trip appropriately."
+  ],
+  "limitations": [
+    "Local JVM model cannot prove exact native WebView durability timing. Fresh canonical, isolated profile-upgrade and API35 original CI evidence is still required.",
+    "Original e7 canonical pass does not override its failed isolated profile-upgrade lane.",
+    "Host wording is reviewed separately and will be combined and compiled before new candidate qualification."
+  ],
+  "releaseQualified": false
+}

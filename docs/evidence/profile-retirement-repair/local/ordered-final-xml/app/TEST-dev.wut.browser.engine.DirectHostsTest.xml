@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.wut.browser.engine.DirectHostsTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-14T21:00:08.444Z" hostname="f357160adf38" time="0.105">
+  <properties/>
+  <testcase name="onlyCanonicalPublicHttpsOriginsCanReceiveTheGrant" classname="dev.wut.browser.engine.DirectHostsTest" time="0.019"/>
+  <testcase name="qrReaderAcceptsOnlyWutInvitationsBeforePairing" classname="dev.wut.browser.engine.DirectHostsTest" time="0.085"/>
+  <testcase name="onlyAnAuthenticatedRecoveryResultCanRequestReopen" classname="dev.wut.browser.engine.DirectHostsTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

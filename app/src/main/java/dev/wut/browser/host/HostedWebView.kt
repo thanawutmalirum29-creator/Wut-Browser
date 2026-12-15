@@ -5,6 +5,7 @@ import android.app.Presentation
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.PixelFormat
+import android.graphics.Rect
 import android.hardware.display.DisplayManager
 import android.media.ImageReader
 import android.os.Handler
@@ -27,7 +28,6 @@ import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.security.MessageDigest
 import kotlin.coroutines.resume
-import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -46,8 +46,8 @@ internal class HostedWebView(
     private val mainResponse: ((String) -> WebResourceResponse?)? = null,
 ) : HostPage {
     companion object {
-        private const val WIDTH = 1280
-        private const val HEIGHT = 720
+        private val WIDTH = HostViewport.display.width
+        private val HEIGHT = HostViewport.display.height
         fun supported() = listOf(
             WebViewFeature.MULTI_PROFILE, WebViewFeature.MUTE_AUDIO, WebViewFeature.PROXY_OVERRIDE,
             WebViewFeature.DOCUMENT_START_SCRIPT, WebViewFeature.DELETE_BROWSING_DATA,
@@ -72,6 +72,9 @@ internal class HostedWebView(
     }
 
     private val handler = Handler(Looper.getMainLooper())
+    // Completion must still run after preserve() cancels renderer/image-reader
+    // callbacks. Native PixelCopy owns its destination until that completion.
+    private val captureHandler = Handler(Looper.getMainLooper())
     private val sink = ImageReader.newInstance(WIDTH, HEIGHT, PixelFormat.RGBA_8888, 2).apply {
         setOnImageAvailableListener({ it.acquireLatestImage()?.close() }, handler)
     }
@@ -83,9 +86,12 @@ internal class HostedWebView(
     private val presentation = Presentation(context, display.display, android.R.style.Theme_Material_NoActionBar_Fullscreen)
     private val script = guards + "\n" + editor + "\n;window.WutEditor.install();"
     private var view: WebView? = null
+    private var viewport = HostViewport.display
     private var controls: RemoteViewInput? = null
     private var closed = false
     private var faults = 0
+    private var retryAt = 0L
+    private var healthySince = 0L
     private var cache: JSONObject? = null
     private var capturedAt = 0L
     private var generation = 0L
@@ -103,7 +109,7 @@ internal class HostedWebView(
             presentation.setCancelable(false)
             attach()
             presentation.show()
-        } catch (e: Exception) { close(); throw e }
+        } catch (e: Exception) { preserve(); throw e }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -177,17 +183,32 @@ internal class HostedWebView(
             override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
                 if (page === this@HostedWebView.view) {
                     detach()
-                    if (!closed && faults < 3) {
-                        val delay = 1_000L shl faults++
-                        handler.postDelayed({ runCatching { attach() }.onFailure { detach() } }, delay)
-                    }
+                    retryRenderer()
                 }
                 return true
             }
         }
         controls = RemoteViewInput(page) { !closed && view === page && page.isAttachedToWindow }
-        presentation.setContentView(page)
+        presentation.setContentView(page, ViewGroup.LayoutParams(viewport.width, viewport.height))
         page.loadUrl(location)
+        healthySince = SystemClock.elapsedRealtime()
+    }
+
+    private fun retryRenderer() {
+        if (closed || view != null) return
+        val delay = HostBackoff.delayMs(faults++)
+        retryAt = SystemClock.elapsedRealtime() + delay
+        handler.postDelayed({ health() }, delay)
+    }
+
+    override fun health() {
+        if (closed) return
+        val time = SystemClock.elapsedRealtime()
+        if (view != null) {
+            if (time - healthySince > 60_000) faults = 0
+        } else if (time >= retryAt) {
+            runCatching { attach() }.onFailure { detach(); retryRenderer() }
+        }
     }
 
     private fun current() = view ?: throw HostRejection("recovering")
@@ -207,7 +228,16 @@ internal class HostedWebView(
         }
     }
 
-    override fun resize(height: Int) {
+    override fun resize(height: Int, viewport: HostViewport?) {
+        if (viewport != null && viewport != this.viewport) {
+            val page = current()
+            controls?.cancelTouch()
+            this.viewport = viewport
+            page.layoutParams = page.layoutParams.apply {
+                width = viewport.width
+                this.height = viewport.height
+            }
+        }
         this.height = height
         generation++
         cache = null
@@ -219,40 +249,72 @@ internal class HostedWebView(
             cache = null
         } ?: throw HostRejection("recovering")
 
-    override suspend fun snapshot(known: String, limit: Int, jpeg: Int): JSONObject {
-        current()
+    override suspend fun snapshot(known: String, limit: Int?, jpeg: Int, fps: Int): JSONObject {
+        val page = current()
+        // Wait for the new layout to be drawn before cropping. A profile and its
+        // live document stay attached through rotation and split-screen changes.
+        if (page.isLayoutRequested || page.width != viewport.width || page.height != viewport.height) {
+            suspendCancellableCoroutine<Unit> { ready ->
+                page.postOnAnimation { page.postOnAnimation { if (ready.isActive) ready.resume(Unit) } }
+            }
+            if (page !== view || page.width != viewport.width || page.height != viewport.height)
+                throw HostRejection("recovering")
+        }
         val now = SystemClock.elapsedRealtime()
         val version = generation
-        val outputHeight = minOf(height, HEIGHT, limit)
-        val frame = cache?.takeIf { now - capturedAt < 1000 && lastHeight == outputHeight && lastQuality == jpeg } ?: run {
-            val outputWidth = (outputHeight * 16f / 9).roundToInt()
-            val image = createBitmap(outputWidth, outputHeight, Bitmap.Config.ARGB_8888)
-            val result = suspendCancellableCoroutine { source ->
-                PixelCopy.request(requireNotNull(presentation.window), image, { status ->
-                    if (source.isActive) source.resume(status) else image.recycle()
-                }, handler)
+        val size = viewport.image(limit ?: height)
+        val frame = cache?.takeIf { now - capturedAt < 1000 / fps && lastHeight == size.height && lastQuality == jpeg } ?: run {
+            val position = IntArray(2).also(page::getLocationInWindow)
+            val crop = Rect(position[0], position[1], position[0] + page.width, position[1] + page.height)
+            val captured = awaitCapture(createBitmap(size.width, size.height, Bitmap.Config.ARGB_8888), Bitmap::recycle) { image, complete ->
+                PixelCopy.request(requireNotNull(presentation.window), crop, image, { status ->
+                    complete(if (status == PixelCopy.SUCCESS) null else HostRejection("recovering"))
+                }, captureHandler)
             }
-            try {
-                if (result != PixelCopy.SUCCESS || closed) throw HostRejection("recovering")
+            captured.use { resource ->
+                if (closed) throw HostRejection("recovering")
                 withContext(Dispatchers.Default) {
+                    val captured = SystemClock.elapsedRealtime()
                     val out = ByteArrayOutputStream()
-                    check(image.compress(Bitmap.CompressFormat.JPEG, jpeg, out))
+                    check(resource.value.compress(Bitmap.CompressFormat.JPEG, jpeg, out))
                     val bytes = out.toByteArray()
                     val hash = Base64.encodeToString(MessageDigest.getInstance("SHA-256").digest(bytes),
                         Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP)
                     JSONObject().put("hash", hash).put("data", Base64.encodeToString(bytes, Base64.NO_WRAP))
+                        .put("captureMs", captured - now).put("encodeMs", SystemClock.elapsedRealtime() - captured)
                 }.also {
                     if (!closed && generation == version) {
                         cache = it
                         capturedAt = now
-                        lastHeight = outputHeight
+                        lastHeight = size.height
                         lastQuality = jpeg
                     }
                 }
-            } finally { image.recycle() }
+            }
         }
         val hash = frame.getString("hash")
         return JSONObject().put("hash", hash).put("data", if (hash == known) JSONObject.NULL else frame.get("data"))
+            .put("captureMs", frame.getLong("captureMs")).put("encodeMs", frame.getLong("encodeMs"))
+    }
+
+    // Only an explicit Dashboard request can sample the existing frame. No
+    // PixelCopy, surface lock, viewport change or client-cache eviction here.
+    override suspend fun thumbnail(): String? {
+        val jpeg = cache?.optString("data") ?: return null
+        return withContext(Dispatchers.Default) {
+            val bytes = Base64.decode(jpeg,Base64.NO_WRAP)
+            val opt = android.graphics.BitmapFactory.Options().apply { inSampleSize = 2 }
+            val image = android.graphics.BitmapFactory.decodeByteArray(bytes,0,bytes.size,opt) ?: return@withContext null
+            try {
+                val scale = minOf(1.0,240.0/image.width,160.0/image.height)
+                val small = Bitmap.createScaledBitmap(image,(image.width*scale).toInt().coerceAtLeast(1),
+                    (image.height*scale).toInt().coerceAtLeast(1),true)
+                try {
+                    val out = ByteArrayOutputStream()
+                    if (small.compress(Bitmap.CompressFormat.JPEG,60,out)) Base64.encodeToString(out.toByteArray(),Base64.NO_WRAP) else null
+                } finally { if (small !== image) small.recycle() }
+            } finally { image.recycle() }
+        }
     }
 
     private fun detach() {
@@ -265,7 +327,7 @@ internal class HostedWebView(
         previous.destroy()
     }
 
-    override fun close() {
+    override fun preserve() {
         if (closed) return
         closed = true
         handler.removeCallbacksAndMessages(null)
@@ -273,6 +335,11 @@ internal class HostedWebView(
         runCatching { presentation.dismiss() }
         display.release()
         sink.close()
+    }
+
+    override fun close() {
+        if (closed) return
+        preserve()
         // A provider can defer profile deletion until process restart. Names are never recycled.
         runCatching {
             val store = ProfileStore.getInstance()

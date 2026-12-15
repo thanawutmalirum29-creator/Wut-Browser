@@ -56,13 +56,16 @@ export function monitor(path) {
   let cached
   let until = 0
   async function measure() {
-    const [max, used, memstat, quota, stat, gpus, installed] = await Promise.all([
+    const [max, used, memstat, quota, stat, gpus, installed, swap, info] = await Promise.all([
       cgroup('memory.max'), cgroup('memory.current'), cgroup('memory.stat'), cgroup('cpu.max'), cgroup('cpu.stat'), gpu(),
-      access(path, constants.X_OK).then(() => true, () => false)
+      access(path, constants.X_OK).then(() => true, () => false),
+      cgroup('memory.swap.current'), readFile('/proc/meminfo', 'utf8').catch(() => '')
     ])
     const [amount, period] = quota.split(' ').map(Number)
     const cores = Math.min(availableParallelism(), amount / period || Infinity)
-    const { total: memory, free } = memoryBudget(max, used, memstat)
+    const available = /^MemAvailable:\s+(\d+)/m.exec(info)
+    const { total: memory, free } = memoryBudget(max, used, memstat, totalmem(),
+      available ? Number(available[1]) * 1024 : freemem())
     const usage = number(/^usage_usec (\d+)/m.exec(stat)?.[1])
     const time = performance.now()
     const times = cpus().map(c => c.times)
@@ -76,6 +79,7 @@ export function monitor(path) {
     }
     previous = { time, usage, idle, total }
     return { cores, cpuPercent: cpuPercent == null ? null : Math.max(0, Math.min(100, Math.round(cpuPercent))),
+      swapMiB: number(swap) == null ? null : Math.round(number(swap) / mib),
       totalMiB: Math.floor(memory / mib), freeMiB: Math.floor(free / mib), gpus, installed,
       platform: process.platform, arch: process.arch, measuredAt: Date.now() }
   }

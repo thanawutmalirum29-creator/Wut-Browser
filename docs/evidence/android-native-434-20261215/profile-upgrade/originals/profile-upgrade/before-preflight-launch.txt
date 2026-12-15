@@ -1,0 +1,7 @@
+Starting: Intent { cmp=dev.wut.browser/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: dev.wut.browser/.MainActivity
+TotalTime: 1690
+WaitTime: 1694
+Complete

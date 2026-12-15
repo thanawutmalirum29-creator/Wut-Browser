@@ -1,0 +1,35 @@
+{
+  "reviewer": "host_android",
+  "candidate": "24150dd5f67842ba8b4fbdf2a4a90453d69352ab",
+  "baseline": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+  "decision": "source approved for isolated diagnostic execution only",
+  "checks": {
+    "addedLines": 18,
+    "reconstructedBaselineByteForByte": true,
+    "capturedAssertionCallsRemainOriginal": true,
+    "testTimeoutMs": 20000,
+    "pageTimeoutMs": 5000,
+    "physicalKeyboardInputUnchanged": true,
+    "realChromiumSandboxRetained": true,
+    "actionlint": "pass",
+    "nodeCheck": "pass",
+    "onlyDeclaredTwoFilesChanged": true,
+    "pushOnlyDedicatedBranch": true,
+    "workflowContentsPermission": "read",
+    "pinnedActions": true,
+    "frozenLockedDependencies": true,
+    "originalNodeExitStatusPreserved": true,
+    "hostIdTokenRedacted": true,
+    "loggedRemainderScope": "Owned receiver fixture values only (game.example URLs, score137, control command metadata); no live session credentials or external user content."
+  },
+  "files": {
+    "cloud/test/peer-session-recovery.test.mjs": "06db19e5a6239f007286633261b357098e7cad058a3e72c8f647174d3c76ee5f",
+    ".github/workflows/diagnostic-receiver-recovery.yml": "769f7a576329e416a091eae2e0f4805ed1a6016d1b653f4cee1e90348081c892"
+  },
+  "limits": [
+    "The additional snapshot is read after the immutable calls snapshot used by existing count assertions; it is diagnostic context, not replacement evidence.",
+    "Original20-second test deadline remains, including diagnostic overhead.",
+    "The fixture starts at the authenticated worker-result boundary; this does not prove native remote Host execution or partial-control handling.",
+    "Native diagnostic execution/result still pending; source approval is not qualification."
+  ]
+}

@@ -1,0 +1,158 @@
+{
+  "background_and_memory_pressure": {
+    "status": "passed",
+    "sessionMode": "sharedDefault",
+    "scope": "Synthetic Android trim callback; protected fixture explicitly marked as a game; not an actual OS low-memory kill",
+    "timestampEpochMs": 1797290805479
+  },
+  "webViewVersion": "145.0.7632.218",
+  "device": "sdk_gphone64_x86_64",
+  "sdk": 37,
+  "file_picker_selection": {
+    "status": "passed",
+    "scope": "One host-seeded synthetic Downloads file selected through Android UI; local fixture displayed its filename; no contents transmitted",
+    "timestampEpochMs": 1797290826044
+  },
+  "profile_storage": {
+    "status": "passed",
+    "checked": [
+      "cookies",
+      "localStorage",
+      "IndexedDB",
+      "CacheStorage"
+    ],
+    "timestampEpochMs": 1797290837974
+  },
+  "tabs_and_switches": {
+    "status": "passed",
+    "sessionMode": "sharedDefault",
+    "samples": [
+      {
+        "tabCount": 1,
+        "switchCount": 100,
+        "sessionMode": "sharedDefault",
+        "elapsedMs": 9559,
+        "appProcessCpuMs": 5890,
+        "appProcessCpuPercentOneCore": 61.617323987864836,
+        "appProcessPssKb": 269250,
+        "performanceMode": "CUSTOM",
+        "requestedResidentCap": 8,
+        "measuredPressure": "NORMAL",
+        "effectiveResidentCap": 8,
+        "scope": "App\/instrumentation process only; excludes out-of-process WebView renderers"
+      },
+      {
+        "tabCount": 2,
+        "switchCount": 100,
+        "sessionMode": "sharedDefault",
+        "elapsedMs": 14991,
+        "appProcessCpuMs": 9624,
+        "appProcessCpuPercentOneCore": 64.19851911146688,
+        "appProcessPssKb": 265198,
+        "performanceMode": "CUSTOM",
+        "requestedResidentCap": 8,
+        "measuredPressure": "NORMAL",
+        "effectiveResidentCap": 8,
+        "scope": "App\/instrumentation process only; excludes out-of-process WebView renderers"
+      },
+      {
+        "tabCount": 4,
+        "switchCount": 100,
+        "sessionMode": "sharedDefault",
+        "elapsedMs": 17363,
+        "appProcessCpuMs": 10052,
+        "appProcessCpuPercentOneCore": 57.89322121753153,
+        "appProcessPssKb": 268971,
+        "performanceMode": "CUSTOM",
+        "requestedResidentCap": 8,
+        "measuredPressure": "NORMAL",
+        "effectiveResidentCap": 8,
+        "scope": "App\/instrumentation process only; excludes out-of-process WebView renderers"
+      },
+      {
+        "tabCount": 8,
+        "switchCount": 100,
+        "sessionMode": "sharedDefault",
+        "elapsedMs": 10533,
+        "appProcessCpuMs": 11847,
+        "appProcessCpuPercentOneCore": 112.47507832526345,
+        "appProcessPssKb": 271309,
+        "performanceMode": "CUSTOM",
+        "requestedResidentCap": 8,
+        "measuredPressure": "NORMAL",
+        "effectiveResidentCap": 8,
+        "scope": "App\/instrumentation process only; excludes out-of-process WebView renderers"
+      }
+    ],
+    "timestampEpochMs": 1797290904410
+  },
+  "activity_recreation": {
+    "status": "passed",
+    "sessionMode": "independent",
+    "allocatedProfileId": "wut_0913373e8d374acbba0785aa38724f71",
+    "restoredProfileId": "wut_0913373e8d374acbba0785aa38724f71",
+    "actualWebViewProfileId": "wut_0913373e8d374acbba0785aa38724f71",
+    "scope": "Activity recreation and persisted metadata; not OS process-death simulation",
+    "timestampEpochMs": 1797290913246
+  },
+  "split_and_rotation": {
+    "status": "passed",
+    "sessionMode": "sharedDefault",
+    "visibility": [
+      {
+        "requested": 1,
+        "visible": 1,
+        "measuredPaneBudget": 2
+      },
+      {
+        "requested": 2,
+        "visible": 2,
+        "measuredPaneBudget": 2
+      },
+      {
+        "requested": 4,
+        "visible": 4,
+        "measuredPaneBudget": 2
+      },
+      {
+        "requested": 2,
+        "visible": 2,
+        "measuredPaneBudget": 2
+      },
+      {
+        "requested": 1,
+        "visible": 1,
+        "measuredPaneBudget": 2
+      }
+    ],
+    "scope": "Engine visibility, adaptive expansion gates and Activity orientation; a gated four-pane request is not a four-pane pass",
+    "timestampEpochMs": 1797290938071
+  },
+  "close_ownership": {
+    "status": "passed",
+    "sessionMode": "sharedDefault",
+    "scope": "Engine WebView ownership count; a long-running heap leak analysis is still required",
+    "timestampEpochMs": 1797290946592
+  },
+  "file_picker_cancel": {
+    "status": "passed",
+    "scope": "Real fixture input gesture, system picker, encrypted checkpoint and null cancellation callback",
+    "timestampEpochMs": 1797290957466
+  },
+  "profile_clear_scope": {
+    "status": "passed",
+    "checked": [
+      "cookies",
+      "localStorage",
+      "IndexedDB",
+      "CacheStorage",
+      "unaffected document identity"
+    ],
+    "timestampEpochMs": 1797290967534
+  },
+  "renderer_termination_recovery": {
+    "status": "passed",
+    "scope": "Actual renderer terminated through AndroidX API; not a native crash injection",
+    "timestampEpochMs": 1797290973723
+  }
+}

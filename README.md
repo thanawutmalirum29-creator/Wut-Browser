@@ -1,5 +1,15 @@
 # Wut Browser
 
+## 0.2.1 · เชื่อมต่อและกู้คืนเครื่องที่จับคู่
+
+Android 0.2.1 (12) · Desktop และ Cloud 0.2.1 · Web Edition 0.3.6
+
+[ไฟล์รุ่นที่เผยแพร่จริง](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/latest) · [วิธีเชื่อมต่อและตรวจปัญหา](docs/CONNECTIONS_021.md) · [เกณฑ์เผยแพร่](docs/RELEASE_PIPELINE.md)
+
+ใช้ WUT1 กับ Host แบบ HTTPS/WSS ใน Android, Desktop และเว็บ ใช้ WUT2 ระหว่างแอป Android และ Desktop บนเครือข่ายที่เชื่อมถึงกันได้ หากสแกนแล้วเครือข่ายหลุด ให้ตรวจเครื่องที่บันทึกไว้ก่อนขอ QR ใหม่ การอัปเดต Android ให้ติดตั้งทับโดยไม่ถอนแอปหรือเคลียร์ข้อมูล
+
+### ประวัติ
+
 ## 0.2.0 · Game Library and Clone Manager
 
 Android 0.2.0 (11) · Desktop/Cloud 0.2.0 · Web 0.3.5 ต่อจาก [Stable 0.1.9](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.1.9) ดู [คลังเกมและ Host ส่วนตัว](docs/GAME_LIBRARY_020.md) กับ [เกณฑ์เผยแพร่](docs/RELEASE_PIPELINE.md) เปิดแท็บได้ตามทรัพยากรของเครื่อง การเชื่อมข้ามเครือข่ายต้องมีเส้นทางเข้าถึงได้หรือ Relay ที่ได้รับอนุญาต ยังไม่มี Relay สาธารณะที่กำหนดไว้

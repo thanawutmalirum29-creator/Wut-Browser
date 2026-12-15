@@ -1,0 +1,530 @@
+{
+  "gitHead": "36ee0920b6d81bb4ca52d61db6fde5af58c5597f",
+  "sourceSha256": "9a55a2ee71199ece7185d56f9e85857dbf0bc51184cb563ebe62966f0c29af07",
+  "files": [
+    {
+      "path": "app/build.gradle.kts",
+      "sha256": "fd34f06711a2b1a0a56edeb6ee51cd371c5e842d0717b95820332fd986428289"
+    },
+    {
+      "path": "app/src/androidTest/java/dev/wut/browser/AdaptiveDeviceTest.kt",
+      "sha256": "c7ce97b8bb387d828ce9043bae9fba110e403690dc0ca43afd824b4100bbeac2"
+    },
+    {
+      "path": "app/src/androidTest/java/dev/wut/browser/AndroidHostDeviceTest.kt",
+      "sha256": "d5da847e2f97e87088d27b7ed662fe3789da340f435135046642602ef87ce57b"
+    },
+    {
+      "path": "app/src/androidTest/java/dev/wut/browser/BrowserDeviceTest.kt",
+      "sha256": "fe55f7d1277a7e17e646819b1976c90d8c964fc16b3db8b7329a0a96f3a9888d"
+    },
+    {
+      "path": "app/src/androidTest/java/dev/wut/browser/CloudPlayerDeviceTest.kt",
+      "sha256": "f63f88636646e6321b16e5749228f1e5a523ebe5b425f755b39b273481a5fa21"
+    },
+    {
+      "path": "app/src/androidTest/java/dev/wut/browser/GamingControlsDeviceTest.kt",
+      "sha256": "93ff15967811060eec25e87096ea72a8991cf97503b045afb9187c79ee81cf0a"
+    },
+    {
+      "path": "app/src/androidTest/java/dev/wut/browser/IndependentSessionDeviceTest.kt",
+      "sha256": "95acc22324e6a3b43012ce3bd6aca2663494c9803718e7acfe3d655200235b3a"
+    },
+    {
+      "path": "app/src/androidTest/java/dev/wut/browser/LocalizationDeviceTest.kt",
+      "sha256": "862472b7ff04f4743664384b4d18534d75b98b36e12e0ba84d2d306d7eda08ac"
+    },
+    {
+      "path": "app/src/androidTest/java/dev/wut/browser/NetworkDeviceTest.kt",
+      "sha256": "1e0d8dade91e5982005fe11938308dc45fe68657e89b981ea73bf66633d52d4c"
+    },
+    {
+      "path": "app/src/androidTest/java/dev/wut/browser/OfficialGameSmokeDeviceTest.kt",
+      "sha256": "16f62e22a1eeb3f33ece7b19c6e9052e57a94e30a15fdd5709a9d03123fffaed"
+    },
+    {
+      "path": "app/src/androidTest/java/dev/wut/browser/ProfileLocalizationDeviceTest.kt",
+      "sha256": "b40ec508066618957b22e3f1d1fc722c65cd4cf8b995cb5da09797d539241879"
+    },
+    {
+      "path": "app/src/androidTest/java/dev/wut/browser/ProfileOperationDeviceTest.kt",
+      "sha256": "a1c85612b6edb0b4f9ca5323b253a8221048ef1ab6421d60b970b6ec091d4b7a"
+    },
+    {
+      "path": "app/src/androidTest/java/dev/wut/browser/ProfileUpgradeDeviceTest.kt",
+      "sha256": "c45ab4c0a0dacd7b26cc50115996a997c3bf1b88649285f2dec73ea4bf895fff"
+    },
+    {
+      "path": "app/src/androidTest/java/dev/wut/browser/SessionStoreDeviceTest.kt",
+      "sha256": "33d7135a0bb9de9b2bb0818e576f019242e334b9637c0d39deed5ceeabe6a73a"
+    },
+    {
+      "path": "app/src/androidTest/java/dev/wut/browser/UnifiedCloudDeviceTest.kt",
+      "sha256": "60018d795c469cafd9b95eae5aa68b732d8fba70b3d7811fcb485299d2f1a4d6"
+    },
+    {
+      "path": "app/src/androidTest/java/dev/wut/browser/UpgradeDeviceTest.kt",
+      "sha256": "d2cca4753225f6d7d78f6a0e3a773ba3e6193f09ea46a75e55af46ec20601357"
+    },
+    {
+      "path": "app/src/androidTest/java/dev/wut/browser/fixtures/LocalNetworkFixture.kt",
+      "sha256": "758098fde1a7de9a6ba6778eca056f8a895467a5dd8a0b661af0f48ab9157110"
+    },
+    {
+      "path": "app/src/androidTest/java/dev/wut/browser/fixtures/LocalProfileFixture.kt",
+      "sha256": "39978a6f143cb1dc71aea05ac904928db67f5ed63855ccb63e3392b95305d09f"
+    },
+    {
+      "path": "app/src/androidTest/java/dev/wut/browser/fixtures/PanelSwipe.kt",
+      "sha256": "23ffc98230b219dee7f63a294ac87fc054543183958b02ef6d5bc3ffd06302b9"
+    },
+    {
+      "path": "app/src/androidTest/java/dev/wut/browser/fixtures/ProfileProcessMetrics.kt",
+      "sha256": "04ba5110608790986e7c685474d0d6a7f4474510b7b26a54862b23f8a26e6a5e"
+    },
+    {
+      "path": "app/src/androidTest/java/dev/wut/browser/fixtures/SystemFullscreenNotice.kt",
+      "sha256": "d79a53e07bbe7bb49f343d97a0c05cebef75d49a8dc3e34cb23b8d1aafc8d8ae"
+    },
+    {
+      "path": "app/src/main/AndroidManifest.xml",
+      "sha256": "8c0e117a111a44f2a292ada0d51fe1c21965add55688107de3b107048680c372"
+    },
+    {
+      "path": "app/src/main/assets/cloud/accounts.js",
+      "sha256": "6ee5b96dd45f5762defaad16e205763bf554dc167812a7dad08b2629cd3dee8c"
+    },
+    {
+      "path": "app/src/main/assets/cloud/devices.js",
+      "sha256": "a2f96e2694e67857d2c357a5c1a5a7750c3e769bf4cd95eb7042e030bab45641"
+    },
+    {
+      "path": "app/src/main/assets/cloud/direct-client.js",
+      "sha256": "eb95fc28577d8a98bc5a22ce27cb74e8bb18015407468c10def6342bc2263fe1"
+    },
+    {
+      "path": "app/src/main/assets/cloud/direct-worker.js",
+      "sha256": "36a52871dd791dd88a5d4e51298f73ea757b4fb7dfba37ae8580acb900d5bd1d"
+    },
+    {
+      "path": "app/src/main/assets/cloud/editor.js",
+      "sha256": "8ae095588c3db22cac31837073973cb0e57c170ff5b110407e40f692eba2141c"
+    },
+    {
+      "path": "app/src/main/assets/cloud/index.html",
+      "sha256": "80a39ca5ea1a5e524a457765e2f5cb1e144328dbcf60661099906a93ca2ed296"
+    },
+    {
+      "path": "app/src/main/assets/cloud/keyboard.js",
+      "sha256": "2f6ef316e139d4528c2b8cc0ba0373e7bd770c3e09ca3d5dab8dbce2a6887baa"
+    },
+    {
+      "path": "app/src/main/assets/cloud/layout.js",
+      "sha256": "73e1e8aa9dee30301d6ed87ba4a2901697e8dad1e14e39b2d5d6b43d8c33750a"
+    },
+    {
+      "path": "app/src/main/assets/cloud/manager.js",
+      "sha256": "60f89b115590d36eca1469a4cbaf0787f0aac1f0ac6fe0b9f764305e52bbcd81"
+    },
+    {
+      "path": "app/src/main/assets/cloud/network.json",
+      "sha256": "d1173135a364b6e2548f10afdf4a8fa633ce8106f3a559b27caf99ed8856177e"
+    },
+    {
+      "path": "app/src/main/assets/cloud/player.css",
+      "sha256": "3a7ae381d3dd2749d35df9ef08091c5a411f7f96e3a06b093f13e753716005a5"
+    },
+    {
+      "path": "app/src/main/assets/cloud/player.js",
+      "sha256": "758d3228bb93f4f995271bd09010e1ec34460c19ea34dac7d0500ba308c54bb1"
+    },
+    {
+      "path": "app/src/main/assets/cloud/pool.js",
+      "sha256": "f0cd8660a2bdc1a9d9825d50e875281e431cda73a60746ea8d018fa4a59d3845"
+    },
+    {
+      "path": "app/src/main/assets/cloud/remote.js",
+      "sha256": "c53c1e2913d0ec1a74d7ea1392eebf7fa007b3ed8e550fbc08a0d511206c92e5"
+    },
+    {
+      "path": "app/src/main/assets/cloud/rtc.js",
+      "sha256": "799e78e0051359241037b087044971d9d1e3c627167190362cebd5669d3bb596"
+    },
+    {
+      "path": "app/src/main/assets/cloud/smart-network.js",
+      "sha256": "1c3dd79f371d0e1a61cb06d24972ff2db4c1734a74e643bfff2234441aad2f8b"
+    },
+    {
+      "path": "app/src/main/assets/cloud/stream-budget.js",
+      "sha256": "01afb5cf1eae706c15809c27e34b4a9480a3fde7cc13cf4cdfe8819db18d36bf"
+    },
+    {
+      "path": "app/src/main/assets/cloud/stream-controls.js",
+      "sha256": "3090dc90af759751c2bcaa7c90ab117da50d50da6ff64849ca8ebf541ca2f22c"
+    },
+    {
+      "path": "app/src/main/assets/cloud/unified.css",
+      "sha256": "19bb8bf5c71b573a7cf7878c3989eb0226af40956e09cb72d9b7b1cf219638af"
+    },
+    {
+      "path": "app/src/main/assets/cloud/unified.html",
+      "sha256": "24654be0964ed182b22516e885ff3b7b337b1ddbe46cd11b5cbe15707f37bcd8"
+    },
+    {
+      "path": "app/src/main/assets/cloud/unified.js",
+      "sha256": "5d19885ac7f7990b4c3c204464fe667dd7743658b54b4e584e48c5a7370dca3a"
+    },
+    {
+      "path": "app/src/main/assets/qr-license.txt",
+      "sha256": "dabf87ffa20a31130133a79a9d5c766eea997f8ff14069c1d215a193c704c013"
+    },
+    {
+      "path": "app/src/main/assets/test/fixture.js",
+      "sha256": "f6605131aca638748202d7b8e87febaaf3cd0aa487cb6880a634c4a497290b02"
+    },
+    {
+      "path": "app/src/main/assets/test/index.html",
+      "sha256": "109c6e3b3bd4992883325bda2a217f5ec0ea54d3647c253daab603f9f062d8a1"
+    },
+    {
+      "path": "app/src/main/assets/test/popup.html",
+      "sha256": "d6dedb99054458591b5a92172adef4f4c9fdfa167c7c9767760c2ba3e68e0d30"
+    },
+    {
+      "path": "app/src/main/assets/test/popup.js",
+      "sha256": "a49b6e759a9e8c76fbdf71f389c96618f86a2142bc742314fe2527d04d8b32c8"
+    },
+    {
+      "path": "app/src/main/assets/test/profiles/fixture.js",
+      "sha256": "f108b126bc68f9201721909e718e7e632f48fe763e18adf1acd0bed1d8bd113d"
+    },
+    {
+      "path": "app/src/main/assets/test/profiles/index.html",
+      "sha256": "fb7c856e26cc229e8082ed88b9c632386fc2847418ba5967952bfe437b16bba8"
+    },
+    {
+      "path": "app/src/main/assets/test/profiles/probe.json",
+      "sha256": "c010ab22eabbc57ddfb49a692c69843bf8e05c4115db1c83a2a6e91d18edd88d"
+    },
+    {
+      "path": "app/src/main/assets/test/profiles/sw.js",
+      "sha256": "475260070d65768c33c813953588e98ac56c84501f5a02e4dfdd14c597a77434"
+    },
+    {
+      "path": "app/src/main/assets/test/sw.js",
+      "sha256": "d9115801c7ccbf2c3fa22aa2cf1a34f954c494aa1b6c2dc33560e3436f03b9e1"
+    },
+    {
+      "path": "app/src/main/assets/test/test.css",
+      "sha256": "f9bdd9e88c12db28bc445ea95cfbd36dc4260d1d8e794693f78c176bdd16b637"
+    },
+    {
+      "path": "app/src/main/java/dev/wut/browser/MainActivity.kt",
+      "sha256": "d9fd49369a3ebc15990447e9f294353c65f65a5d851e38f633b25feba9b47f80"
+    },
+    {
+      "path": "app/src/main/java/dev/wut/browser/data/DirectGrants.kt",
+      "sha256": "a909cf98974e2f392d6905d0c34e17ab81102d476ea465d3f89b2b68dee329a8"
+    },
+    {
+      "path": "app/src/main/java/dev/wut/browser/data/SessionStore.kt",
+      "sha256": "231d13a854bf126705e7fc4063be3e33776ad633f93be5d5f5ca72846fc73e28"
+    },
+    {
+      "path": "app/src/main/java/dev/wut/browser/diagnostics/DiagnosticsSampler.kt",
+      "sha256": "5008cf1f99017c1cb12b5a1faddd53ff348d6e46c55205b606f418b667c96090"
+    },
+    {
+      "path": "app/src/main/java/dev/wut/browser/engine/BrowserEngine.kt",
+      "sha256": "e9f91b4218477cb3018c878110dee5aee77ac8bcf2e22d7cbe3300c9bb7f53a8"
+    },
+    {
+      "path": "app/src/main/java/dev/wut/browser/engine/BrowserHost.kt",
+      "sha256": "a2f5ac555b7b1f9d032130d24bbc5d03118f6758286951368bd08ddf927b411f"
+    },
+    {
+      "path": "app/src/main/java/dev/wut/browser/engine/CloudDirectory.kt",
+      "sha256": "c96eb7ced3b27e0af755250442ec3f40198fff3a7b32e6903d23ca816c97f3fc"
+    },
+    {
+      "path": "app/src/main/java/dev/wut/browser/engine/CloudTabReceiver.kt",
+      "sha256": "51f65bf3e4c40f31bfd70618ded686353f78bcbdce953cde90ec9b5a61cf5c88"
+    },
+    {
+      "path": "app/src/main/java/dev/wut/browser/engine/DirectHosts.kt",
+      "sha256": "e5f6944245dfaf21ca19b47eea892508bdd78e556626629210b959f9a9c2eaea"
+    },
+    {
+      "path": "app/src/main/java/dev/wut/browser/engine/DirectInvitation.kt",
+      "sha256": "9c2aaebab6a7ba4832b1a2e885bd28d102b851af058868ffe78d5738c7f4bf31"
+    },
+    {
+      "path": "app/src/main/java/dev/wut/browser/host/CaptureResource.kt",
+      "sha256": "3e328e940bfb7d3c3221419fd2ac4b88aa92f51385275cbe1d0e03564b0ce962"
+    },
+    {
+      "path": "app/src/main/java/dev/wut/browser/host/CloudHostService.kt",
+      "sha256": "22393e384002343d512731e847f91004dba7eac3b1f1cff02793e09180c2bab1"
+    },
+    {
+      "path": "app/src/main/java/dev/wut/browser/host/HostEgress.kt",
+      "sha256": "6d577b4a580a3ab14ae5d6a4dafefc333970a9197fb72538cdad6e5dce82b66b"
+    },
+    {
+      "path": "app/src/main/java/dev/wut/browser/host/HostGateway.kt",
+      "sha256": "86a02a9bd103b7f2892700865300fc0f0c6125bfaa4f28c5ec4f2edb20de63a6"
+    },
+    {
+      "path": "app/src/main/java/dev/wut/browser/host/HostRecovery.kt",
+      "sha256": "bf18ed612233164bf76243daaead1552617618188382095d3daa5bd394eb2a36"
+    },
+    {
+      "path": "app/src/main/java/dev/wut/browser/host/HostSessions.kt",
+      "sha256": "cea97a63b005068449953624c979585e895a674d497a15c921078c689fd2a87f"
+    },
+    {
+      "path": "app/src/main/java/dev/wut/browser/host/HostedWebView.kt",
+      "sha256": "cc7ebc14227178242fadf5a39ce47dcf7447c90ccfe072e7cdc929cd334a84a6"
+    },
+    {
+      "path": "app/src/main/java/dev/wut/browser/host/PeerWire.kt",
+      "sha256": "751814602d055ddac47b39b4ecf8de920d5d53af80b3bb36e7250c8547e4b816"
+    },
+    {
+      "path": "app/src/main/java/dev/wut/browser/host/PrivateHost.kt",
+      "sha256": "a289b5c49e16d1d0e0ebb4e16206fee0d9b95debe4fc9a84d9894f622acc5411"
+    },
+    {
+      "path": "app/src/main/java/dev/wut/browser/network/AndroidNetworkMonitor.kt",
+      "sha256": "9bed698e1feea8522a70052e4bf8dc7994cfebf5d87f818ca35ad7a42177b3f1"
+    },
+    {
+      "path": "app/src/main/java/dev/wut/browser/network/ManualNetworkDiagnostics.kt",
+      "sha256": "899a3ebd21b0b0bfe6730ef5e7793cba053a8d359a1d184ae84be5bfd0851126"
+    },
+    {
+      "path": "app/src/main/java/dev/wut/browser/network/WebViewNetworkController.kt",
+      "sha256": "77c3097efba9d1058c40be34c4411b4a60343de0d5a77141b1576301783dac53"
+    },
+    {
+      "path": "app/src/main/java/dev/wut/browser/performance/AdaptivePerformanceManager.kt",
+      "sha256": "b51028c4c972775c02e2886c3c82fe0e0231edb73d3ba3ba08e17573dd075be6"
+    },
+    {
+      "path": "app/src/main/java/dev/wut/browser/performance/LocalPageQuality.kt",
+      "sha256": "c9f0511d255fcad455e8de00cc3313f48d726b50090aae2bf95754859d90fcb6"
+    },
+    {
+      "path": "app/src/main/java/dev/wut/browser/ui/BrowserScreen.kt",
+      "sha256": "ef825753923e11e9b954ae430462dda4407c98a0272ea75bd94cccb9f1ede5bf"
+    },
+    {
+      "path": "app/src/main/java/dev/wut/browser/ui/CloudHostSwitch.kt",
+      "sha256": "3406fd97bace58584e56fc4fcb522859e7a130b7b7379b8154bbf7c7efd87885"
+    },
+    {
+      "path": "app/src/main/java/dev/wut/browser/ui/CloudPlay.kt",
+      "sha256": "40dbdb5cbaab306e9fd5a233565bf0778563844de74fdee147098a5f8df70937"
+    },
+    {
+      "path": "app/src/main/java/dev/wut/browser/ui/KeyboardStandard.java",
+      "sha256": "1067fcd1c19a1dced561addfa379208cb1ff8a0c3931c409f04cb533eddf7e4e"
+    },
+    {
+      "path": "app/src/main/java/dev/wut/browser/ui/LocalQualityPanel.kt",
+      "sha256": "e942f7371cfc579dd527f973240dc38fdb7a1835dfb659a0c7385edd32fde5c6"
+    },
+    {
+      "path": "app/src/main/java/dev/wut/browser/ui/NetworkPanel.kt",
+      "sha256": "90978236705abaf850a00a5f29166a0e805db524c11eadc0fb5f0278af1e0a35"
+    },
+    {
+      "path": "app/src/main/java/dev/wut/browser/ui/RemoteViewInput.kt",
+      "sha256": "130e600b50ead27b717aca767d571c75d3e979f52a97495c286c6cc9b66b54dc"
+    },
+    {
+      "path": "app/src/main/java/dev/wut/browser/ui/TabShare.kt",
+      "sha256": "ff22c17dbbd6f1881ced7deffe85f0ec3a4ad72618b08878ba2772643a37ac39"
+    },
+    {
+      "path": "app/src/main/java/dev/wut/browser/ui/WebsiteKeyboard.kt",
+      "sha256": "0a9a2f2892d8c172204b8fe7416b4c271e94407d23d6d332da40b9924c0e1c39"
+    },
+    {
+      "path": "app/src/main/java/dev/wut/browser/ui/WutTextField.kt",
+      "sha256": "eaf2f77c2abee2ab8ed962859144a6bc99a310451748336f0ad138515889bca2"
+    },
+    {
+      "path": "app/src/main/java/dev/wut/browser/update/ReleaseUpdater.kt",
+      "sha256": "20bb77ce467e91473f013759cc4d5c23e6c12215f48dd98da370165dea538d70"
+    },
+    {
+      "path": "app/src/main/res/drawable/ic_launcher.xml",
+      "sha256": "8d30f87aaed84757b1c8bd80fd421b2713f41c2221e6035cc9e3f2286ad8fd4e"
+    },
+    {
+      "path": "app/src/main/res/values/strings.xml",
+      "sha256": "34355fbc4f02a918102642419c2f08cbfcf78c7802712d4e496c5fa35aac697f"
+    },
+    {
+      "path": "app/src/main/res/values/styles.xml",
+      "sha256": "572c344bdbbdc42ad16ada8a64673ee5c2f1ae708e67007eccf5c7bb29454a04"
+    },
+    {
+      "path": "app/src/main/res/xml/data_extraction_rules.xml",
+      "sha256": "afbd763874954f9baa8951480b59ad2f8af110ba5b1f1a86450e79e22d2cfb08"
+    },
+    {
+      "path": "app/src/main/res/xml/file_paths.xml",
+      "sha256": "43067a3c7ab4e5097265f4e9781125ec7b6ec35805613c5f9c245f884126ca7c"
+    },
+    {
+      "path": "app/src/networkFixtures/AndroidManifest.xml",
+      "sha256": "f0298a5a9f21f4269aeba666d23e74ced4f29ffd3264154381a4e820b42fead1"
+    },
+    {
+      "path": "app/src/networkFixtures/res/xml/wut_network_fixture_security.xml",
+      "sha256": "6eb28c49c86a4fbac4a8b57769e3b994966314c2812cefc1f3a62377fe0ebb6e"
+    },
+    {
+      "path": "app/src/test/java/dev/wut/browser/data/SessionRetirementMetadataTest.kt",
+      "sha256": "8d654d4c10fc9f0c3a486daee9b71075bfa46230759750d93394d03e96a61430"
+    },
+    {
+      "path": "app/src/test/java/dev/wut/browser/engine/DirectHostsTest.kt",
+      "sha256": "eef13bf2afb578e47fdc7348378e5ec5328dcdc4da1ad2bc008d4b57f6c9e890"
+    },
+    {
+      "path": "app/src/test/java/dev/wut/browser/engine/DirectRecoveryTest.kt",
+      "sha256": "ec049667f7891f892cbf166353a83699dd98611943ca71809651703db29d943e"
+    },
+    {
+      "path": "app/src/test/java/dev/wut/browser/host/CaptureResourceTest.kt",
+      "sha256": "bee923ace726fa908d717e8248122159b62964a4ed7511590d5c1fc688ab0cf3"
+    },
+    {
+      "path": "app/src/test/java/dev/wut/browser/host/HostSessionsTest.kt",
+      "sha256": "35b4f9a5097fef2802a09f7ca14d39dc93623058a70a061dcb10046ae1e14d74"
+    },
+    {
+      "path": "app/src/test/java/dev/wut/browser/host/PeerExchangeTest.kt",
+      "sha256": "b1b79284d3ec6a7e7cdb686b663cbd7ba78a2f373d81e8e8d9042cfe5df76022"
+    },
+    {
+      "path": "app/src/test/java/dev/wut/browser/host/PeerRecoveryTest.kt",
+      "sha256": "44f957f74415ae8eb7e1959a313f675945b35bc9e53ce45b1f642aebf648448e"
+    },
+    {
+      "path": "app/src/test/java/dev/wut/browser/host/PeerWireTest.kt",
+      "sha256": "a8b804335cfa4754753ff3d955d1c9480b10627a1032d0f894562776019c2d0c"
+    },
+    {
+      "path": "app/src/test/java/dev/wut/browser/ui/WebsiteKeyboardTest.kt",
+      "sha256": "3ec404e8a1fff1c6a4aa32183711c6b2a4cf5915b7588d5dc24f4489e357d32f"
+    },
+    {
+      "path": "app/src/test/java/dev/wut/browser/update/ReleaseUpdaterTest.kt",
+      "sha256": "d969141a677859773c49612884af432a2101f8e5b94f7690ac284abf5e684445"
+    },
+    {
+      "path": "build.gradle.kts",
+      "sha256": "6f774354e02ce06170800791346666801c32337e46c19f7de48911407d6767eb"
+    },
+    {
+      "path": "core/build.gradle.kts",
+      "sha256": "6cca1d6d70398ef8ef661eef1acbc3a242baa6375bba15dfdf46126db275c4b6"
+    },
+    {
+      "path": "core/src/main/kotlin/dev/wut/browser/core/AdaptivePressure.kt",
+      "sha256": "d254f4f1022f7eba575765ba5da0ad2cee916dd932e082dc526f11702068f495"
+    },
+    {
+      "path": "core/src/main/kotlin/dev/wut/browser/core/BrowserModels.kt",
+      "sha256": "2a556ac045445620e6c32888d66629c18286d76b96bc1d832503e72e82bd83bf"
+    },
+    {
+      "path": "core/src/main/kotlin/dev/wut/browser/core/CloudTarget.kt",
+      "sha256": "135016d6cdfb77388ee1b8ef6dd167a63c8364d6a50fe3c3e2ef79e963e765de"
+    },
+    {
+      "path": "core/src/main/kotlin/dev/wut/browser/core/LocalQuality.kt",
+      "sha256": "78d21f75aaaedf7f3708363e48cb82bd37a870b916f0c0cffe01fa505b4c888c"
+    },
+    {
+      "path": "core/src/main/kotlin/dev/wut/browser/core/NetworkModels.kt",
+      "sha256": "1408a9f456cd65a803e1383243098b424598985b56f251202b9cc33e96d00f9a"
+    },
+    {
+      "path": "core/src/main/kotlin/dev/wut/browser/core/NetworkPolicy.kt",
+      "sha256": "e07d298aa6b2fd768bbcb608b43f3ad731de40f17ae9e931d6bea8be1edbe7bb"
+    },
+    {
+      "path": "core/src/main/kotlin/dev/wut/browser/core/ProfileRetirements.kt",
+      "sha256": "6dba146c620ce0eedaa4eefc1253544450cc6294f2e39da754d8adb5921faec1"
+    },
+    {
+      "path": "core/src/main/kotlin/dev/wut/browser/core/ResourcePolicy.kt",
+      "sha256": "9d118e53cc3877af8132eda40c7f03c32af61ad6b1ea90266738ae5fdb581364"
+    },
+    {
+      "path": "core/src/main/kotlin/dev/wut/browser/core/TabOrder.kt",
+      "sha256": "0191a87f4186b44eaf8409239becc77d1d97e877eac586b3272374391fb600d2"
+    },
+    {
+      "path": "core/src/main/kotlin/dev/wut/browser/core/UrlPolicy.kt",
+      "sha256": "0946763bf2a98ba32cb4428ecf0d26735e5fbe8877cc3563a60ac9cf19735fcd"
+    },
+    {
+      "path": "core/src/test/kotlin/dev/wut/browser/core/AdaptivePolicyTest.kt",
+      "sha256": "f022bc7bae4ba0e9099d1db3e3f66642637db6ab2429baafe2ea42910f07a196"
+    },
+    {
+      "path": "core/src/test/kotlin/dev/wut/browser/core/BrowserPolicyTest.kt",
+      "sha256": "8403833dd6df2dcf6ca63633c6eab56eac4b8b310ccbcb84a6b85c2590c39e7d"
+    },
+    {
+      "path": "core/src/test/kotlin/dev/wut/browser/core/CloudTargetTest.kt",
+      "sha256": "00d2520625d9f073a1844023d180a7b3652df54ac9d2bc95ab2b690d26e15328"
+    },
+    {
+      "path": "core/src/test/kotlin/dev/wut/browser/core/LocalQualityTest.kt",
+      "sha256": "5c395091a080c9c6b8024f952eaf19653f102879bb6c38a5f9d56c15f31eb7a5"
+    },
+    {
+      "path": "core/src/test/kotlin/dev/wut/browser/core/NetworkPolicyTest.kt",
+      "sha256": "f32560947e0383b6d492bcf20b9861c56e60d51a2badaf0e2cf0b5899adfc437"
+    },
+    {
+      "path": "core/src/test/kotlin/dev/wut/browser/core/PressureTrackerTest.kt",
+      "sha256": "5e28c0d910a16a2f82570c15548bebd2b2a386a3a7b70228067b6bd80fe6fb8c"
+    },
+    {
+      "path": "core/src/test/kotlin/dev/wut/browser/core/ProfileRetirementsTest.kt",
+      "sha256": "2cb99a9f342174a4d70b30dc18e87612717ca7a326834942de9266d811a67ee4"
+    },
+    {
+      "path": "gradle/wrapper/gradle-wrapper.jar",
+      "sha256": "81a82aaea5abcc8ff68b3dfcb58b3c3c429378efd98e7433460610fecd7ae45f"
+    },
+    {
+      "path": "gradle/wrapper/gradle-wrapper.properties",
+      "sha256": "73264cc750c0709363660b921e78b7e2d082216bb08389ee9d3b0652424b0626"
+    },
+    {
+      "path": "gradle.properties",
+      "sha256": "8f47a1f1381f12165b291953c3a0b400290ef570163410d57ddfb02b93ac8990"
+    },
+    {
+      "path": "scripts/android_versions.py",
+      "sha256": "eaa5ecb3d66ef3260997c3571140079e9d54e1033d302bec5458c771b62b93db"
+    },
+    {
+      "path": "scripts/profile-upgrade-device-test.sh",
+      "sha256": "fb41d332247a8d453d398ca80ca9c71caafb0985886dca92e11ca079d9322a67"
+    },
+    {
+      "path": "settings.gradle.kts",
+      "sha256": "cc6ad6916bc116e48508af9aad6c6c2ebd0dffcff307a0b1b65d3ef2f85bf53b"
+    }
+  ]
+}

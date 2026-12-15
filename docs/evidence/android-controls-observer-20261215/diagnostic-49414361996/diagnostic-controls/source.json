@@ -1,0 +1,25 @@
+{
+  "diagnosticOnly": true,
+  "qualification": false,
+  "baseline": "48af8cdf02594d14f102d06cc6fbf337635c1f7f",
+  "source": "33379aa452eb721471e8d7d1b31bb3f00148965b",
+  "tree": "0b42270bd8bfc363a33da96c62ea8e118fc8241a",
+  "run": "49414361996",
+  "attempt": "1",
+  "imageVersion": "20261129.15.1",
+  "selection": "dev.wut.browser.GamingControlsDeviceTest",
+  "observedMethod": "resourceWarningCancellationAndAcceptanceUseTheVisibleControls",
+  "files": {
+    "app/src/androidTest/java/dev/wut/browser/GamingControlsDeviceTest.kt": "20d289429f1d707aa3e426ec6771c60f880c2399621fddd0abf085d2531bd6cb",
+    "app/src/main/java/dev/wut/browser/ui/BrowserScreen.kt": "ef825753923e11e9b954ae430462dda4407c98a0272ea75bd94cccb9f1ede5bf",
+    "app/src/main/java/dev/wut/browser/engine/BrowserEngine.kt": "e9f91b4218477cb3018c878110dee5aee77ac8bcf2e22d7cbe3300c9bb7f53a8",
+    "app/src/main/java/dev/wut/browser/data/SessionStore.kt": "a429b11f60589bdc2f5b571e780b2ae52d03fd74e0dcb9b1b5716e3638b28b60",
+    "app/build.gradle.kts": "fd34f06711a2b1a0a56edeb6ee51cd371c5e842d0717b95820332fd986428289",
+    "build.gradle.kts": "6f774354e02ce06170800791346666801c32337e46c19f7de48911407d6767eb",
+    "gradle/wrapper/gradle-wrapper.properties": "73264cc750c0709363660b921e78b7e2d082216bb08389ee9d3b0652424b0626",
+    "app/build/outputs/apk/debug/app-debug.apk": "131287d94e12046a392c4a9a7afb5fdee4dc72df5231b1c303271c4567d34b08",
+    "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk": "a0105fb5a50254d97ad901b4a58a0e2f8c338c46e33b5e4c379574973e804d56",
+    ".github/workflows/diagnostic-android-controls.yml": "861fbcc9a5c72880aed8f525848efca4a7071e84fdb73d1234a1d6d31d67c242",
+    "scripts/diagnose-android-controls.sh": "ed4ddc4f8b241005ef0f5fff50206a8dd6056b5af09996af240728c283ac152a"
+  }
+}

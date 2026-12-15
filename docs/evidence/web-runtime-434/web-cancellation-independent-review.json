@@ -1,0 +1,244 @@
+{
+  "status": "not-qualified-run-cancelled",
+  "head": "434f871de9c3c6f54036ac0fe4221cbccac7a4a2",
+  "source": "36ee0920b6d81bb4ca52d61db6fde5af58c5597f",
+  "run": 49418134377,
+  "runConclusion": "cancelled",
+  "staticJob": 152111214792,
+  "staticConclusion": "cancelled",
+  "jobElapsedSeconds": 1218.0,
+  "configuredJobTimeoutMinutes": 20,
+  "installSeconds": 1055.0,
+  "testStepSeconds": 145.0,
+  "logSHA256": "ed079232b5589f71620dcb43c706f6743a844afd0396740d9482e00ef3285318",
+  "logCharacters": 100389,
+  "downloadObservation": "Original apt output: Fetched 68.4 MB in 17min 7s (66.7 kB/s). Browser downloads then completed from 23:37:20 to 23:37:34 UTC. Product test step was cancelled at 23:39:59 UTC. No assertion failure is inferred from cancellation.",
+  "aptSummaryLines": [
+    "2026-12-14T23:20:04.0252350Z Fetched 6199 kB in 1s (11.2 MB/s)",
+    "2026-12-14T23:37:12.1438005Z Fetched 68.4 MB in 17min 7s (66.7 kB/s)",
+    "2026-12-14T23:39:59.3655610Z ##[error]The operation was canceled."
+  ],
+  "installerDurations": [
+    {
+      "job": "Cloud Play from Wut Web on webkit",
+      "step": "Install the selected browser",
+      "seconds": 594.0,
+      "conclusion": "success"
+    },
+    {
+      "job": "static-web",
+      "step": "Install real desktop test engines",
+      "seconds": 1055.0,
+      "conclusion": "success"
+    },
+    {
+      "job": "Owned runtime on chromium",
+      "step": "Install the selected real desktop engine",
+      "seconds": 18.0,
+      "conclusion": "success"
+    },
+    {
+      "job": "Cloud Play from Wut Web on chromium",
+      "step": "Install the selected browser",
+      "seconds": 38.0,
+      "conclusion": "success"
+    },
+    {
+      "job": "Owned runtime on webkit",
+      "step": "Install the selected real desktop engine",
+      "seconds": 46.0,
+      "conclusion": "success"
+    },
+    {
+      "job": "Cloud Play from Wut Web on firefox",
+      "step": "Install the selected browser",
+      "seconds": 22.0,
+      "conclusion": "success"
+    },
+    {
+      "job": "Owned runtime on firefox",
+      "step": "Install the selected real desktop engine",
+      "seconds": 33.0,
+      "conclusion": "success"
+    },
+    {
+      "job": "PWA and local files on Linux WebKit",
+      "step": "Install actual Linux WebKit engine",
+      "seconds": 445.0,
+      "conclusion": "success"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16824625491,
+      "name": "wut-web-cloud-webkit-36ee0920b6d81bb4ca52d61db6fde5af58c5597f-1",
+      "bytes": 2695622,
+      "sha256": "435f4d978cdc7a4720fdd96314139010667ba8437cae10f9acd6f97213b625e9",
+      "producerMatched": true
+    },
+    {
+      "id": 16823900215,
+      "name": "wut-webkit-pwa-36ee0920b6d81bb4ca52d61db6fde5af58c5597f-1",
+      "bytes": 1187773,
+      "sha256": "155b1ee9fd14fd49f0f4a13276fbc3358ef0c0a6164ac6c9c2420d2552e38f5b",
+      "producerMatched": true
+    },
+    {
+      "id": 16823462601,
+      "name": "wut-web-36ee0920b6d81bb4ca52d61db6fde5af58c5597f-1",
+      "bytes": 6535985,
+      "sha256": "cc2f2fceb945bde20c7ab13ad1ec5e910b46b076f0eb7834e06d2497b3d7a4cf",
+      "producerMatched": true
+    },
+    {
+      "id": 16823135381,
+      "name": "wut-runtime-webkit-36ee0920b6d81bb4ca52d61db6fde5af58c5597f-1",
+      "bytes": 6632728,
+      "sha256": "febb342580f1e33c0130e60b4b1c1c682598c4205312d3b3c8c3c6e3629ddb03",
+      "producerMatched": true
+    },
+    {
+      "id": 16823130039,
+      "name": "wut-web-cloud-firefox-36ee0920b6d81bb4ca52d61db6fde5af58c5597f-1",
+      "bytes": 2695741,
+      "sha256": "f2da6b01a65903f4dd35af3d7e1cb2bd18c646e66b021247ace91d8e3f6af01f",
+      "producerMatched": true
+    },
+    {
+      "id": 16822395730,
+      "name": "wut-web-cloud-chromium-36ee0920b6d81bb4ca52d61db6fde5af58c5597f-1",
+      "bytes": 3508290,
+      "sha256": "8cf0d35143c2f3db8fe0a60c04e2a9f0c32a00ae4551da4da731ede2a896c412",
+      "producerMatched": true
+    },
+    {
+      "id": 16821727587,
+      "name": "wut-runtime-chromium-36ee0920b6d81bb4ca52d61db6fde5af58c5597f-1",
+      "bytes": 6366508,
+      "sha256": "fc4b9e2e54717776d2df7b9e7a02713b0c25478af86c314651bf716f43322c50",
+      "producerMatched": true
+    },
+    {
+      "id": 16821217685,
+      "name": "source-1",
+      "bytes": 3147,
+      "sha256": "c2218187e0bceedc3bce6f5571f6988425897f8d270f24c626efc83221f08558",
+      "producerMatched": true
+    },
+    {
+      "id": 16821073542,
+      "name": "wut-runtime-firefox-36ee0920b6d81bb4ca52d61db6fde5af58c5597f-1",
+      "bytes": 6812250,
+      "sha256": "a97e88325ca58c77af5ac9ba152913366f93e7333000e7899b81c903fb8815a6",
+      "producerMatched": true
+    }
+  ],
+  "partialStaticReports": [
+    {
+      "path": "test-results/browser/browser-report.json",
+      "sha256": "224a71e3e915582ed26f24b0da1f06c41017708c05bed22219e806fa698030f7",
+      "status": "passed",
+      "assertions": 130,
+      "engines": [
+        {
+          "engine": "chromium",
+          "status": "passed"
+        },
+        {
+          "engine": "firefox",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "path": "test-results/local-files/report.json",
+      "sha256": "a6b4739350c893f05e74b724bd1d53354a288d418c2b4b79adda1a00b4119368",
+      "status": "running",
+      "assertions": 271,
+      "engines": [
+        {
+          "engine": "chromium",
+          "status": "passed"
+        },
+        {
+          "engine": "firefox",
+          "status": "running"
+        }
+      ]
+    },
+    {
+      "path": "test-results/pwa-compat/pwa-compat-report.json",
+      "sha256": "3ad8f6b6e93df9c512734ccae8420a4b8f544a38dc5e3b6b19056338270b5c29",
+      "status": "passed",
+      "assertions": 172,
+      "engines": [
+        {
+          "engine": "chromium",
+          "status": "passed"
+        },
+        {
+          "engine": "firefox",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "path": "test-results/pwa/pwa-lifecycle-report.json",
+      "sha256": "142a17c47573e3ab2e073f9d54218ce75cea084146dd7df2fa1d40e334918041",
+      "status": "passed",
+      "assertions": null,
+      "engines": [
+        {
+          "engine": "chromium",
+          "status": "passed"
+        },
+        {
+          "engine": "firefox",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "path": "test-results/storage/storage-report.json",
+      "sha256": "0f2e773e1f5c87639d857f777f4b686173676a0985b81ead4995b68d1f2fda4e",
+      "status": "passed",
+      "assertions": null,
+      "engines": [
+        {
+          "engine": "chromium",
+          "status": "passed"
+        },
+        {
+          "engine": "firefox",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "path": "test-results/hosting/hosting-report.json",
+      "sha256": "db0d56f068d642d4dfba342fe9edeb49033ab0cf3660d530356385d1f0a837ca",
+      "status": "passed",
+      "assertions": 421,
+      "engines": [
+        {
+          "engine": "chromium",
+          "status": "passed"
+        },
+        {
+          "engine": "firefox",
+          "status": "passed"
+        }
+      ]
+    }
+  ],
+  "sourceNodeBuildChecksPassed": true,
+  "shell": "2ec516dafac1c93b106680a6",
+  "shellAssetsVerified": 63,
+  "unchangedGateResult": "ValueError: Run not successful",
+  "limits": [
+    "Seven other required Web jobs succeeded; this is not an overall Web pass.",
+    "Firefox local-files report remains running; later static tests did not complete.",
+    "Original workflow timeout and acceptance checks are unchanged.",
+    "Old candidate Web was not rerun; upcoming corrected source needs its applicable current-source gates."
+  ]
+}

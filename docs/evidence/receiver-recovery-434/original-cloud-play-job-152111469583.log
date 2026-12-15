@@ -1,0 +1,448 @@
+﻿2026-12-14T23:20:12.9084826Z Current runner version: '2.338.2'
+2026-12-14T23:20:12.9103549Z ##[group]Runner Image Provisioner
+2026-12-14T23:20:12.9104221Z Hosted Compute Agent
+2026-12-14T23:20:12.9104800Z Version: 20261111.635
+2026-12-14T23:20:12.9105279Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-14T23:20:12.9105850Z Build Date: 2026-11-11T01:49:01Z
+2026-12-14T23:20:12.9106336Z Worker ID: {7eca7186-7912-43d7-a9d6-bdcaf233dbd4}
+2026-12-14T23:20:12.9106843Z Region: us-west-2
+2026-12-14T23:20:12.9107477Z Cloud: AWS
+2026-12-14T23:20:12.9107873Z ##[endgroup]
+2026-12-14T23:20:12.9108896Z ##[group]Operating System
+2026-12-14T23:20:12.9109350Z Ubuntu
+2026-12-14T23:20:12.9109732Z 26.04.1
+2026-12-14T23:20:12.9110087Z LTS
+2026-12-14T23:20:12.9110450Z ##[endgroup]
+2026-12-14T23:20:12.9110839Z ##[group]Runner Image
+2026-12-14T23:20:12.9111285Z Image: ubuntu-26.04
+2026-12-14T23:20:12.9111699Z Version: 20261129.15.1
+2026-12-14T23:20:12.9112591Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-14T23:20:12.9113692Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-14T23:20:12.9114348Z ##[endgroup]
+2026-12-14T23:20:12.9115335Z ##[group]GITHUB_TOKEN Permissions
+2026-12-14T23:20:12.9117111Z Actions: read
+2026-12-14T23:20:12.9117583Z Contents: read
+2026-12-14T23:20:12.9117990Z Metadata: read
+2026-12-14T23:20:12.9118384Z PullRequests: read
+2026-12-14T23:20:12.9118795Z ##[endgroup]
+2026-12-14T23:20:12.9120315Z Secret source: Actions
+2026-12-14T23:20:12.9120993Z Cache mode: write
+2026-12-14T23:20:12.9121611Z Prepare workflow directory
+2026-12-14T23:20:12.9389887Z Prepare all required actions
+2026-12-14T23:20:12.9425745Z Getting action download info
+2026-12-14T23:20:13.3890129Z Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-14T23:20:14.5223863Z Download action repository 'actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-14T23:20:14.7374639Z Complete job name: cloud-play
+2026-12-14T23:20:14.7989088Z ##[group]Run if [[ -n "$EXPECTED_IMAGE" && "$EXPECTED_IMAGE" == "$ImageVersion" ]]; then
+2026-12-14T23:20:14.7990898Z [36;1mif [[ -n "$EXPECTED_IMAGE" && "$EXPECTED_IMAGE" == "$ImageVersion" ]]; then[0m
+2026-12-14T23:20:14.7992312Z [36;1m  echo 'matched=true' >> "$GITHUB_OUTPUT"[0m
+2026-12-14T23:20:14.7993382Z [36;1mfi[0m
+2026-12-14T23:20:14.8015284Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-14T23:20:14.8016623Z env:
+2026-12-14T23:20:14.8017630Z   EXPECTED_IMAGE: 20261129.15.1
+2026-12-14T23:20:14.8018545Z ##[endgroup]
+2026-12-14T23:20:14.8247386Z ##[group]Run echo "Runner image $ImageVersion"
+2026-12-14T23:20:14.8248531Z [36;1mecho "Runner image $ImageVersion"[0m
+2026-12-14T23:20:14.8264626Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-14T23:20:14.8265799Z ##[endgroup]
+2026-12-14T23:20:14.8316311Z Runner image 20261129.15.1
+2026-12-14T23:20:14.8512768Z ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+2026-12-14T23:20:14.8514036Z with:
+2026-12-14T23:20:14.8514782Z   persist-credentials: false
+2026-12-14T23:20:14.8515718Z   repository: thanawutmalirum29-creator/Wut-Browser
+2026-12-14T23:20:14.8522289Z   token: ***
+2026-12-14T23:20:14.8523007Z   ssh-strict: true
+2026-12-14T23:20:14.8523761Z   ssh-user: git
+2026-12-14T23:20:14.8524476Z   clean: true
+2026-12-14T23:20:14.8525214Z   sparse-checkout-cone-mode: true
+2026-12-14T23:20:14.8526101Z   fetch-depth: 1
+2026-12-14T23:20:14.8526839Z   fetch-tags: false
+2026-12-14T23:20:14.8527748Z   show-progress: true
+2026-12-14T23:20:14.8528551Z   lfs: false
+2026-12-14T23:20:14.8529243Z   submodules: false
+2026-12-14T23:20:14.8530041Z   set-safe-directory: true
+2026-12-14T23:20:14.8530874Z   allow-unsafe-pr-checkout: false
+2026-12-14T23:20:14.8531715Z ##[endgroup]
+2026-12-14T23:20:16.1003778Z Syncing repository: thanawutmalirum29-creator/Wut-Browser
+2026-12-14T23:20:16.1006230Z ##[group]Getting Git version info
+2026-12-14T23:20:16.1006799Z Working directory is '/home/runner/work/Wut-Browser/Wut-Browser'
+2026-12-14T23:20:16.1008059Z [command]/usr/bin/git version
+2026-12-14T23:20:16.1018185Z git version 2.56.1
+2026-12-14T23:20:16.1022258Z ##[endgroup]
+2026-12-14T23:20:16.1033146Z Temporarily overriding HOME='/home/runner/work/_temp/daea8e35-bcc2-4234-b172-50c566eaba38' before making global git config changes
+2026-12-14T23:20:16.1034176Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-14T23:20:16.1036515Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Wut-Browser/Wut-Browser
+2026-12-14T23:20:16.1442573Z Deleting the contents of '/home/runner/work/Wut-Browser/Wut-Browser'
+2026-12-14T23:20:16.1457345Z ##[group]Initializing the repository
+2026-12-14T23:20:16.1461038Z [command]/usr/bin/git init /home/runner/work/Wut-Browser/Wut-Browser
+2026-12-14T23:20:16.1929556Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-14T23:20:16.1930209Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-14T23:20:16.1930876Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-14T23:20:16.1931412Z hint: call:
+2026-12-14T23:20:16.1931674Z hint:
+2026-12-14T23:20:16.1932010Z hint: 	git config --global init.defaultBranch <name>
+2026-12-14T23:20:16.1932324Z hint:
+2026-12-14T23:20:16.1932651Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-14T23:20:16.1933131Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-14T23:20:16.1933503Z hint:
+2026-12-14T23:20:16.1933761Z hint: 	git branch -m <name>
+2026-12-14T23:20:16.1934050Z hint:
+2026-12-14T23:20:16.1934399Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-14T23:20:16.1949933Z Initialized empty Git repository in /home/runner/work/Wut-Browser/Wut-Browser/.git/
+2026-12-14T23:20:16.1956494Z [command]/usr/bin/git remote add origin https://github.com/thanawutmalirum29-creator/Wut-Browser
+2026-12-14T23:20:16.2003576Z ##[endgroup]
+2026-12-14T23:20:16.2004141Z ##[group]Disabling automatic garbage collection
+2026-12-14T23:20:16.2005908Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-14T23:20:16.2027254Z ##[endgroup]
+2026-12-14T23:20:16.2027754Z ##[group]Setting up auth
+2026-12-14T23:20:16.2031590Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-14T23:20:16.2052193Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-14T23:20:16.4362644Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-14T23:20:16.4383417Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-14T23:20:16.4554313Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-14T23:20:16.4575828Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-14T23:20:16.4751705Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-14T23:20:16.4776113Z ##[endgroup]
+2026-12-14T23:20:16.4776683Z ##[group]Fetching the repository
+2026-12-14T23:20:16.4781711Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +36ee0920b6d81bb4ca52d61db6fde5af58c5597f:refs/remotes/pull/31/merge
+2026-12-14T23:20:18.5024568Z From https://github.com/thanawutmalirum29-creator/Wut-Browser
+2026-12-14T23:20:18.5025325Z  * [new ref]         36ee0920b6d81bb4ca52d61db6fde5af58c5597f -> pull/31/merge
+2026-12-14T23:20:18.5027532Z ##[endgroup]
+2026-12-14T23:20:18.5028440Z ##[group]Determining the checkout info
+2026-12-14T23:20:18.5030248Z ##[endgroup]
+2026-12-14T23:20:18.5034432Z [command]/usr/bin/git sparse-checkout disable
+2026-12-14T23:20:18.5077612Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-14T23:20:18.5098863Z ##[group]Checking out the ref
+2026-12-14T23:20:18.5102520Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/31/merge
+2026-12-14T23:20:18.7273498Z Note: switching to 'refs/remotes/pull/31/merge'.
+2026-12-14T23:20:18.7273841Z 
+2026-12-14T23:20:18.7274074Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-14T23:20:18.7274597Z changes and commit them, and you can discard any commits you make in this
+2026-12-14T23:20:18.7275033Z state without impacting any branches by switching back to a branch.
+2026-12-14T23:20:18.7275269Z 
+2026-12-14T23:20:18.7275475Z If you want to create a new branch to retain commits you create, you may
+2026-12-14T23:20:18.7275937Z do so (now or later) by using -c with the switch command. Example:
+2026-12-14T23:20:18.7276195Z 
+2026-12-14T23:20:18.7276351Z   git switch -c <new-branch-name>
+2026-12-14T23:20:18.7276497Z 
+2026-12-14T23:20:18.7276622Z Or undo this operation with:
+2026-12-14T23:20:18.7276794Z 
+2026-12-14T23:20:18.7277136Z   git switch -
+2026-12-14T23:20:18.7277316Z 
+2026-12-14T23:20:18.7277492Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-14T23:20:18.7277795Z 
+2026-12-14T23:20:18.7278041Z HEAD is now at 36ee092 Merge 434f871de9c3c6f54036ac0fe4221cbccac7a4a2 into f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e
+2026-12-14T23:20:18.7292298Z ##[endgroup]
+2026-12-14T23:20:18.7335823Z [command]/usr/bin/git log -1 --format=%H
+2026-12-14T23:20:18.7353867Z 36ee0920b6d81bb4ca52d61db6fde5af58c5597f
+2026-12-14T23:20:18.7360422Z ##[group]Removing auth
+2026-12-14T23:20:18.7363472Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-14T23:20:18.7384406Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-14T23:20:18.7570895Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-14T23:20:18.7585450Z http.https://github.com/.extraheader
+2026-12-14T23:20:18.7590774Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-14T23:20:18.7611762Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-14T23:20:18.7781235Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-14T23:20:18.7801709Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-14T23:20:18.7965664Z ##[endgroup]
+2026-12-14T23:20:18.8109605Z ##[group]Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+2026-12-14T23:20:18.8110019Z with:
+2026-12-14T23:20:18.8110238Z   node-version: 24.24.0
+2026-12-14T23:20:18.8110464Z   cache: npm
+2026-12-14T23:20:18.8110738Z   cache-dependency-path: cloud/package-lock.json
+2026-12-14T23:20:18.8111038Z   always-auth: false
+2026-12-14T23:20:18.8111287Z   check-latest: false
+2026-12-14T23:20:18.8113042Z   token: ***
+2026-12-14T23:20:18.8113247Z ##[endgroup]
+2026-12-14T23:20:18.9150973Z Attempting to download 24.24.0...
+2026-12-14T23:20:18.9299976Z (node:2485) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-14T23:20:18.9300835Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-14T23:20:19.5612326Z Acquiring 24.24.0 - x64 from https://github.com/actions/node-versions/releases/download/24.24.0-48338632632/node-24.24.0-linux-x64.tar.gz
+2026-12-14T23:20:20.0085413Z Extracting ...
+2026-12-14T23:20:20.0183674Z [command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/664c6c52-40f9-4978-83a9-d0773d9e7216 -f /home/runner/work/_temp/d7a286ae-4493-4957-9d34-c9e0e3c460f1
+2026-12-14T23:20:20.6333255Z Adding to the cache ...
+2026-12-14T23:20:21.6542779Z ##[group]Environment details
+2026-12-14T23:20:21.9175770Z node: v24.24.0
+2026-12-14T23:20:21.9176178Z npm: 11.21.3
+2026-12-14T23:20:21.9176400Z yarn: 1.22.22
+2026-12-14T23:20:21.9177074Z ##[endgroup]
+2026-12-14T23:20:21.9186535Z [command]/opt/hostedtoolcache/node/24.24.0/x64/bin/npm config get cache
+2026-12-14T23:20:21.9855491Z /home/runner/.npm
+2026-12-14T23:20:22.2498417Z Cache hit for: node-cache-Linux-x64-npm-67c495d5699a0d3606e4946695899f0c134d3bfbbf63cc4ba256848b5ce7ffe7
+2026-12-14T23:20:22.2586328Z (node:2485) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-14T23:20:23.5824573Z Received 0 of 6401309 (0.0%), 0.0 MBs/sec
+2026-12-14T23:20:23.7800021Z Received 6401309 of 6401309 (100.0%), 5.1 MBs/sec
+2026-12-14T23:20:23.7800732Z Cache Size: ~6 MB (6401309 B)
+2026-12-14T23:20:23.7813179Z [command]/usr/bin/tar -xf /home/runner/work/_temp/b2950ce7-5be6-4fc3-a678-f0c7c38f5283/cache.tzst -P -C /home/runner/work/Wut-Browser/Wut-Browser --use-compress-program unzstd
+2026-12-14T23:20:23.7917145Z Cache restored successfully
+2026-12-14T23:20:23.7922326Z Cache restored from key: node-cache-Linux-x64-npm-67c495d5699a0d3606e4946695899f0c134d3bfbbf63cc4ba256848b5ce7ffe7
+2026-12-14T23:20:23.8038119Z ##[group]Run npm ci --ignore-scripts
+2026-12-14T23:20:23.8038438Z [36;1mnpm ci --ignore-scripts[0m
+2026-12-14T23:20:23.8059648Z shell: /usr/bin/bash -e {0}
+2026-12-14T23:20:23.8059945Z ##[endgroup]
+2026-12-14T23:20:24.8234993Z 
+2026-12-14T23:20:24.8239820Z added 28 packages, and audited 29 packages in 978ms
+2026-12-14T23:20:24.8240956Z 
+2026-12-14T23:20:24.8241174Z found 0 vulnerabilities
+2026-12-14T23:20:24.8647735Z ##[group]Run npm test
+2026-12-14T23:20:24.8647943Z [36;1mnpm test[0m
+2026-12-14T23:20:24.8665230Z shell: /usr/bin/bash -e {0}
+2026-12-14T23:20:24.8665429Z env:
+2026-12-14T23:20:24.8665595Z   WUT_CHROMIUM: /usr/bin/google-chrome
+2026-12-14T23:20:24.8665795Z   WUT_TEST_NO_SANDBOX: 1
+2026-12-14T23:20:24.8665966Z ##[endgroup]
+2026-12-14T23:20:24.9344924Z 
+2026-12-14T23:20:24.9345230Z > wut-cloud-play@0.2.1 test
+2026-12-14T23:20:24.9345665Z > node --test --test-concurrency=3 test/*.test.mjs
+2026-12-14T23:20:24.9345866Z 
+2026-12-14T23:20:25.2669629Z ✔ outbound registry binds an approved machine to a player across IP changes, discovery and revocation (3.379392ms)
+2026-12-14T23:20:25.2698725Z ✔ agent only opens configured resources and suppresses duplicate deliveries (0.664887ms)
+2026-12-14T23:20:25.3395259Z ✔ local capability probe and pinned Ed25519 package validation (57.507255ms)
+2026-12-14T23:20:25.3470735Z ✔ external resource must approve that exact session before any control or capture (5.651981ms)
+2026-12-14T23:20:25.4099157Z ✔ one gateway receives two hosts and sends each frame and input only to the chosen machine (85.23116ms)
+2026-12-14T23:20:25.4468464Z ✔ no pairing on public endpoints or by default; restrict origins and encoder ceilings (76.207263ms)
+2026-12-14T23:20:25.4469356Z ✔ PIN grants are bounded, origin and listener scoped, while the long-key path stays available (43.483145ms)
+2026-12-14T23:20:25.4470215Z ✔ private TLS proxy needs distinct client evidence, token expiry and rolling lockout (1.104553ms)
+2026-12-14T23:20:25.4768524Z ✔ resume is bound to a single host, session, receiver origin and original audio policy (32.089525ms)
+2026-12-14T23:20:25.4842777Z ✔ a second negotiation cannot race a pending resume; stopping takes precedence (8.007646ms)
+2026-12-14T23:20:25.4958655Z ✔ a public device needs owner approval, fresh proof and PIN. Grants rotate and revoke (324.625209ms)
+2026-12-14T23:20:25.7475420Z ✔ game navigation, asset and secure socket permissions are independent (3.58532ms)
+2026-12-14T23:20:25.7499155Z ✔ a denied game stays denied, distinct from Wut authentication (0.311009ms)
+2026-12-14T23:20:25.7852830Z ✔ gateway never forwards failed, masked or password copy responses (7.715051ms)
+2026-12-14T23:20:25.7853964Z ✔ gateway keeps ordinary copy compatibility and only forwards bounded caret metadata (1.318318ms)
+2026-12-14T23:21:16.4822078Z ✔ real Snapshot holds survive negotiated keep and expire during a control-only outage with live frames (50640.284245ms)
+2026-12-14T23:21:16.4824219Z ℹ {"scope":"real legacy Snapshot on owned loopback, native keys/pointer, Chromium sandbox enabled","viaAuthenticatedGatewayAndAgentRuntime":false,"browser":"158.0.8127.88","legitimateHoldMs":16207.031982421875,"acceptedKeeps":3,"deniedSameSequenceRetries":7,"liveWebPFramesDuringOutage":14,"leaseReleaseMsAfterLastKeep":[14994.16796875,14994.76806640625],"nativeEvents":["keydown","mousedown","mouseup","keyup"]}
+2026-12-14T23:21:54.9706174Z ✔ a real browser Agent preserves negotiated holds and bounded expiry through the authenticated gateway (38488.678269ms)
+2026-12-14T23:21:54.9708147Z ℹ {"scope":"real legacy Snapshot on owned loopback, native keys/pointer, Chromium sandbox enabled","viaAuthenticatedGatewayAndAgentRuntime":true,"browser":"158.0.8127.88","legitimateHoldMs":16205.9599609375,"acceptedKeeps":3,"deniedSameSequenceRetries":7,"liveWebPFramesDuringOutage":14,"leaseReleaseMsAfterLastKeep":[14998.6806640625,14999.280517578125],"nativeEvents":["keydown","mousedown","mouseup","keyup"]}
+2026-12-14T23:22:04.8997594Z ✔ a short press or drag straddling the session timer never emits a keep (4.214491ms)
+2026-12-14T23:22:04.8998535Z ✔ held native keys and pointer expire without frame renewal and late releases stay idempotent (7.71556ms)
+2026-12-14T23:22:04.8999436Z ✔ a native down completing after expiry is released after completion without a fresh lease (1.291796ms)
+2026-12-14T23:22:04.9000342Z ✔ an accepted keep before queued expiry protects the new lease from stale cleanup (0.876759ms)
+2026-12-14T23:22:04.9001808Z ✔ same sequence retries acknowledge the original down without reapplying or renewing it (1.855128ms)
+2026-12-14T23:22:04.9002687Z ✔ close drains accepted native input, cancels its lease and rejects queued or later commands (0.836464ms)
+2026-12-14T23:22:04.9003461Z ✔ queued native commands own their input and cleanup attempts every held control (0.819529ms)
+2026-12-14T23:22:04.9004347Z ✔ only an opted-in controller advertises the lease on initial, duplicate and resumed sessions (61.976297ms)
+2026-12-14T23:22:04.9005274Z ✔ one pending keep preserves command order and never changes user ACK, focus or frame dirtiness (5.786621ms)
+2026-12-14T23:22:04.9006221Z ✔ the client only renews a negotiated visible active hold and replaces its timer on resume (6.569377ms)
+2026-12-14T23:22:04.9007451Z ✔ Agent open and gateway forwarding retain old booleans and only advertise an explicit supported lease (3.501716ms)
+2026-12-14T23:22:04.9008315Z ✔ in-flight, replay and gap handling are isolated by session (1.693228ms)
+2026-12-14T23:22:04.9009075Z ✔ real Snapshot Orbit Catch sends WebP and JPEG, one reservation per reconnect (12761.920924ms)
+2026-12-14T23:22:04.9009796Z ✔ same picture and overlapping reads never enqueue stale frames (0.410179ms)
+2026-12-14T23:22:04.9010610Z ✔ two live tiles, actual clipboard, Unicode paste, focus, lost response and profile isolation (3626.658786ms)
+2026-12-14T23:22:04.9011486Z ✔ private WebCrypto key survives reload, owner approval and revocation cover HTTP API (615.1001ms)
+2026-12-14T23:22:04.9012316Z ✔ all tiles remain disjoint and fill the surface, including uneven and uncapped custom grids (5.025724ms)
+2026-12-14T23:22:04.9013001Z ✔ focus, audio-independent video modes, manual and server caps (0.558858ms)
+2026-12-14T23:22:04.9013767Z ✔ counter deltas lower only the stressed peer and sustained recovery restores quality (0.475125ms)
+2026-12-14T23:22:04.9014685Z ✔ control endpoint requires exact origin, independent key, correct host and JSON. No SDK error disclosure (13.742547ms)
+2026-12-14T23:22:04.9015869Z ✔ custom management connections fail closed on metadata, private, alternate IP formats and mixed DNS answers (4.397197ms)
+2026-12-14T23:22:04.9016700Z ✔ denies wrong account, region, mismatched approval, unapproved or busy resources (1.473552ms)
+2026-12-14T23:22:04.9017889Z ✔ commit budget before mutation. Serialize concurrent writes and reserve against both budgets (1.284525ms)
+2026-12-14T23:22:04.9018776Z ✔ stale estimates, missing quota, zero daily limit, and quota-bound creation fail closed (0.655264ms)
+2026-12-14T23:22:04.9019585Z ✔ ambiguous writes remain pending, create is single-use, idle policy is explicitly enabled (0.912349ms)
+2026-12-14T23:22:04.9020429Z ✔ on-demand policy prefers available capacity and only wakes an authorized host when full (0.438727ms)
+2026-12-14T23:22:04.9021169Z ✔ EC2 validates STS owner, paginates and issues scoped SDK commands against a fixture (2.074492ms)
+2026-12-14T23:22:04.9021854Z ✔ Compute Engine scopes queries and operations to configured project and zone (0.718295ms)
+2026-12-14T23:22:04.9022679Z ✔ Runpod v2 maps CPU/GPU, proxy address, fresh TCP ports, billing and typed actions without disclosing Pod env (0.788989ms)
+2026-12-14T23:22:04.9023517Z ✔ DigitalOcean is read-only and does not follow upstream next links (0.274682ms)
+2026-12-14T23:22:04.9024294Z ✔ bounded Retry-After for reads, no replay of mutation or upstream error body (9.775796ms)
+2026-12-14T23:22:04.9025309Z ✔ a missing ready is recovered once on the same channel without replaying input or connecting twice (768.663738ms)
+2026-12-14T23:22:04.9026194Z ✔ immediate ready is retained while applying the answer but the first frame is still required (1.652608ms)
+2026-12-14T23:22:04.9027457Z ✔ stale and malformed markers cannot confirm a replacement, and cancellation cleans up (0.922249ms)
+2026-12-14T23:22:04.9028367Z ✔ an open channel without publisher confirmation cannot complete a modern handshake (30.640681ms)
+2026-12-14T23:22:04.9029478Z ✔ a closed control channel fails promptly and a legacy peer still opens without a ready marker (0.492227ms)
+2026-12-14T23:22:04.9030297Z ✔ container admission uses reclaimable file cache without exceeding host or cgroup limits (1.228576ms)
+2026-12-14T23:22:04.9031085Z ✔ one atomic update per revision with fallback and a safe public data schema (1.340783ms)
+2026-12-14T23:22:04.9031749Z ✔ leases expire, bind key, origin and game and cannot be consumed twice (0.48437ms)
+2026-12-14T23:22:04.9032666Z ✔ two receivers can reserve independently under memory pressure. Active and reserved games block drain (44.571677ms)
+2026-12-14T23:22:04.9033518Z ✔ automatic placement excludes stale, unknown-capacity, unhealthy, full and incompatible hosts (0.896855ms)
+2026-12-14T23:22:04.9034270Z ✔ Runpod exposure requires an explicit relay, matching proxy origin and no PIN (1.774821ms)
+2026-12-14T23:22:04.9034791Z Cloud Play Chromium startup timed out. Retrying once.
+2026-12-14T23:22:04.9035101Z Cloud Play Chromium startup timed out. Retrying once.
+2026-12-14T23:22:04.9035573Z ✔ a cold Chromium timeout retries once with the same sandbox and launch options (252.988381ms)
+2026-12-14T23:22:04.9035955Z Cloud Play Chromium startup timed out. Retrying once.
+2026-12-14T23:22:04.9036379Z ✔ permanent errors fail immediately and a second launch timeout is final (250.50064ms)
+2026-12-14T23:22:04.9036867Z ✔ a cancelled session cannot start another process during retry backoff (0.899351ms)
+2026-12-14T23:22:04.9037749Z ✔ Cloud Manager refreshes data, keeps secrets in memory and dispatches via the existing player (11198.176885ms)
+2026-12-14T23:22:04.9038334Z ✔ private pairing UI exchanges a six-digit value for a grant and stores neither (524.876962ms)
+2026-12-14T23:22:04.9038954Z ✔ browser worker forwards recovery only after authenticating the response to its exact request (441.192582ms)
+2026-12-14T23:22:04.9039535Z ✔ native worker forwards the bounded recovery enum but never creates it from status (6.573924ms)
+2026-12-14T23:22:04.9040283Z ✔ an authenticated dormant-frame response reopens the same capability and preserves the current game (775.105083ms)
+2026-12-14T23:22:04.9040819Z ▶ generic direct and public gateway failures cannot authorize an extra open
+2026-12-14T23:22:04.9041168Z   ✔ direct transport 503 (1902.858898ms)
+2026-12-14T23:22:04.9041460Z   ✔ gateway 503 with recovering text (1979.462288ms)
+2026-12-14T23:22:04.9041884Z ✔ generic direct and public gateway failures cannot authorize an extra open (3883.155137ms)
+2026-12-14T23:22:04.9042355Z ✔ an ended session stays ended without opening a replacement (870.430692ms)
+2026-12-14T23:22:04.9042845Z ✖ authenticated recovery never replays keyboard input or unnumbered navigation (590.718247ms)
+2026-12-14T23:22:04.9043373Z ▶ closing or hiding a pane before a held recovery reply prevents reopening it
+2026-12-14T23:22:04.9043686Z   ✔ close (841.731196ms)
+2026-12-14T23:22:04.9043887Z   ✔ hide (818.244358ms)
+2026-12-14T23:22:04.9044273Z ✔ closing or hiding a pane before a held recovery reply prevents reopening it (1660.780417ms)
+2026-12-14T23:22:04.9044783Z ✔ input releases held controls once on disconnect, within one game only (2.018911ms)
+2026-12-14T23:22:04.9045327Z ✔ real sender adapts without renegotiating and recovers the same capture after loss (11301.670543ms)
+2026-12-14T23:22:04.9045967Z ℹ {"height":720,"frames":29,"ms":1052.3369140625,"decodedFps":27.557714276169204}
+2026-12-14T23:22:04.9046420Z ℹ {"height":144,"frames":10,"ms":1043.4970703125,"decodedFps":9.583160590000759}
+2026-12-14T23:22:04.9046846Z ℹ {"height":240,"frames":10,"ms":1053.725830078125,"decodedFps":9.490134638968263}
+2026-12-14T23:22:04.9047585Z ℹ {"height":360,"frames":17,"ms":1075.336181640625,"decodedFps":15.809009582531989}
+2026-12-14T23:22:04.9048032Z ℹ {"height":480,"frames":19,"ms":1041.739990234375,"decodedFps":18.238716165369922}
+2026-12-14T23:22:04.9048472Z ℹ {"height":1080,"frames":31,"ms":1117.26611328125,"decodedFps":27.746299320720876}
+2026-12-14T23:22:04.9048894Z ℹ {"height":720,"frames":30,"ms":1068.302001953125,"decodedFps":28.081946813871404}
+2026-12-14T23:22:04.9049407Z ℹ {"height":720,"frames":18,"ms":1061.3759765625,"decodedFps":16.959117595912588}
+2026-12-14T23:22:04.9049893Z ✔ a 720p Host exposes effective capture choices and retains a saved 1080p target (969.160568ms)
+2026-12-14T23:22:04.9050249Z ℹ chromium 158.0.8127.88
+2026-12-14T23:22:04.9050678Z ✔ downgrade and upgrade restore requested capture settings until the user replaces them (1498.554227ms)
+2026-12-14T23:22:04.9051041Z ℹ chromium 158.0.8127.88
+2026-12-14T23:22:04.9051521Z ✔ legacy Hosts retain discrete capture settings without advertising fast snapshots or a proven maximum (948.997763ms)
+2026-12-14T23:22:04.9051936Z ℹ chromium 158.0.8127.88
+2026-12-14T23:22:04.9052336Z ✔ advanced saved targets and change-only mode have explicit effective fallbacks (1138.37554ms)
+2026-12-14T23:22:04.9052680Z ℹ chromium 158.0.8127.88
+2026-12-14T23:22:04.9053052Z ✔ capability fields require exact protocol types and supported maxima (1170.137356ms)
+2026-12-14T23:22:04.9053386Z ℹ chromium 158.0.8127.88
+2026-12-14T23:22:04.9053826Z ▶ video availability requires an actual boolean even when the streaming policy allows video
+2026-12-14T23:22:04.9054165Z   ✔ boolean (500.993123ms)
+2026-12-14T23:22:04.9054374Z   ℹ chromium 158.0.8127.88
+2026-12-14T23:22:04.9054570Z   ✔ string (487.042695ms)
+2026-12-14T23:22:04.9054771Z   ℹ chromium 158.0.8127.88
+2026-12-14T23:22:04.9055194Z ✔ video availability requires an actual boolean even when the streaming policy allows video (988.728432ms)
+2026-12-14T23:22:04.9055805Z ✔ saved targets survive a receiver reload without replacing the session or the website viewport (857.736658ms)
+2026-12-14T23:22:04.9056180Z ℹ chromium 158.0.8127.88
+2026-12-14T23:22:04.9056503Z ✔ a truthy autoFit value cannot expose viewport controls (769.478739ms)
+2026-12-14T23:22:04.9056801Z ℹ chromium 158.0.8127.88
+2026-12-14T23:22:04.9057422Z ✔ a saved change-only preference follows the effective legacy network policy without losing intent (958.787072ms)
+2026-12-14T23:22:04.9057962Z ℹ chromium 158.0.8127.88
+2026-12-14T23:22:04.9058360Z ✔ Auto Fit retains one manual Refresh and admits a fresh image under byte debt (4987.929516ms)
+2026-12-14T23:22:04.9058769Z ℹ chromium 158.0.8127.88
+2026-12-14T23:22:04.9060007Z ℹ {"case":"manual-refit","frames":[{"view":{"width":900,"height":700},"bytes":1447,"requestedAt":1797290459984,"sentAt":1797290460125},{"view":{"width":960,"height":700},"bytes":1447,"requestedAt":1797290461912,"sentAt":1797290461912}],"charged":2894,"admissions":2}
+2026-12-14T23:22:04.9060882Z ✔ Auto Fit retains one Sharp once and admits a fresh image under byte debt (4690.370731ms)
+2026-12-14T23:22:04.9061206Z ℹ chromium 158.0.8127.88
+2026-12-14T23:22:04.9062121Z ℹ {"case":"sharp-refit","frames":[{"view":{"width":900,"height":700},"bytes":1447,"requestedAt":1797290464681,"sentAt":1797290464822},{"view":{"width":960,"height":700},"bytes":1447,"requestedAt":1797290466612,"sentAt":1797290466612}],"charged":2894,"admissions":2}
+2026-12-14T23:22:04.9062933Z ✔ a later freeze cancels a held manual image across Auto Fit (984.066856ms)
+2026-12-14T23:22:04.9063229Z ℹ chromium 158.0.8127.88
+2026-12-14T23:22:04.9063560Z ✔ a later close cancels a held manual image across Auto Fit (948.520248ms)
+2026-12-14T23:22:04.9063854Z ℹ chromium 158.0.8127.88
+2026-12-14T23:22:04.9064181Z ✔ a later hidden cancels a held manual image across Auto Fit (949.342643ms)
+2026-12-14T23:22:04.9064527Z ℹ chromium 158.0.8127.88
+2026-12-14T23:22:04.9064974Z ✔ a later settings cancels a held manual image across Auto Fit (957.135011ms)
+2026-12-14T23:22:04.9065278Z ℹ chromium 158.0.8127.88
+2026-12-14T23:22:04.9065610Z ✔ a later input cancels a held manual image across Auto Fit (960.458198ms)
+2026-12-14T23:22:04.9065904Z ℹ chromium 158.0.8127.88
+2026-12-14T23:22:04.9066246Z ✔ a later navigation cancels a held manual image across Auto Fit (934.876434ms)
+2026-12-14T23:22:04.9066564Z ℹ chromium 158.0.8127.88
+2026-12-14T23:22:04.9067168Z ✔ hiding during byte debt cancels a requeued fit retry even after the pane becomes visible again (2746.999139ms)
+2026-12-14T23:22:04.9067717Z ℹ chromium 158.0.8127.88
+2026-12-14T23:22:04.9068150Z ✔ an Auto Fit wake survives stale admission and a separately held native budget lock (1082.169997ms)
+2026-12-14T23:22:04.9068501Z ℹ chromium 158.0.8127.88
+2026-12-14T23:22:04.9068879Z ✔ a fresh Sharp once survives an older admission held by a native budget lock (888.906089ms)
+2026-12-14T23:22:04.9069217Z ℹ chromium 158.0.8127.88
+2026-12-14T23:22:04.9069580Z ✔ a fresh Refresh survives an older admission held by a native budget lock (886.446524ms)
+2026-12-14T23:22:04.9069912Z ℹ chromium 158.0.8127.88
+2026-12-14T23:22:04.9070385Z ✔ an explicitly allowed hidden change probe may request its changed image without painting the hidden pane (1338.099056ms)
+2026-12-14T23:22:04.9070801Z ℹ chromium 158.0.8127.88
+2026-12-14T23:22:04.9071185Z ✔ hide and show cancels an unconsumed manual request waiting for native admission (807.245162ms)
+2026-12-14T23:22:04.9071517Z ℹ chromium 158.0.8127.88
+2026-12-14T23:22:04.9071955Z ✔ a new manual request made during a held input ACK survives completion of that older input (834.514183ms)
+2026-12-14T23:22:04.9072317Z ℹ chromium 158.0.8127.88
+2026-12-14T23:22:04.9072728Z ✔ a new Sharp once survives application of an older quality choice queued behind Auto Fit (1014.93339ms)
+2026-12-14T23:22:04.9073085Z ℹ chromium 158.0.8127.88
+2026-12-14T23:22:04.9073511Z ✔ a newer manual image waits for every older queued navigation before receiving the final page (1216.964682ms)
+2026-12-14T23:22:04.9073882Z ℹ chromium 158.0.8127.88
+2026-12-14T23:22:04.9074289Z ✔ game key release follows the original press across modifier and local focus changes (443.832054ms)
+2026-12-14T23:22:04.9074639Z ℹ chromium 158.0.8127.88
+2026-12-14T23:22:04.9075031Z ✔ a slow game key ACK cannot queue stale renewals ahead of its release (5911.730759ms)
+2026-12-14T23:22:04.9075358Z ℹ chromium 158.0.8127.88
+2026-12-14T23:22:04.9075734Z ✔ renewing a legitimate game key hold preserves an in-flight one-shot image (6233.25228ms)
+2026-12-14T23:22:04.9076129Z ℹ chromium 158.0.8127.88
+2026-12-14T23:22:04.9076467Z ✔ hiding a pane ends its game key hold once on a current Host (416.643691ms)
+2026-12-14T23:22:04.9076762Z ℹ chromium 158.0.8127.88
+2026-12-14T23:22:04.9077255Z ✔ hiding a pane ends its game key hold once on a legacy Host (448.437441ms)
+2026-12-14T23:22:04.9077562Z ℹ chromium 158.0.8127.88
+2026-12-14T23:22:04.9078029Z ✔ a reconnect discards queued game inputs before a late ACK on a current Host (465.115971ms)
+2026-12-14T23:22:04.9078459Z ℹ chromium 158.0.8127.88
+2026-12-14T23:22:04.9078952Z ✔ a reconnect discards queued game inputs before a late ACK on a legacy Host (472.025942ms)
+2026-12-14T23:22:04.9079338Z ℹ chromium 158.0.8127.88
+2026-12-14T23:22:04.9079708Z ✔ a lost control response after reconnect never retries the original gesture (428.816835ms)
+2026-12-14T23:22:04.9080039Z ℹ chromium 158.0.8127.88
+2026-12-14T23:22:04.9080484Z ✔ a frozen receiver reconciles input via metadata and clears a drag without replaying its motion (610.528023ms)
+2026-12-14T23:22:04.9080877Z ℹ chromium 158.0.8127.88
+2026-12-14T23:22:04.9081182Z ✔ interrupted hold cleanup survives a negative ACK (660.84116ms)
+2026-12-14T23:22:04.9081464Z ℹ chromium 158.0.8127.88
+2026-12-14T23:22:04.9081791Z ✔ interrupted hold cleanup survives a pre-intake rejection (683.083386ms)
+2026-12-14T23:22:04.9082090Z ℹ chromium 158.0.8127.88
+2026-12-14T23:22:04.9082462Z ✔ successful frames preserve an uninterrupted key hold on a current Host (1005.43259ms)
+2026-12-14T23:22:04.9082789Z ℹ chromium 158.0.8127.88
+2026-12-14T23:22:04.9083147Z ✔ successful frames preserve an uninterrupted key hold on a legacy Host (1049.963075ms)
+2026-12-14T23:22:04.9083479Z ℹ chromium 158.0.8127.88
+2026-12-14T23:22:04.9083916Z ✔ an interrupted legacy pointer pauses input while retaining the same visible session and snapshots (850.500245ms)
+2026-12-14T23:22:04.9084295Z ℹ chromium 158.0.8127.88
+2026-12-14T23:22:04.9084694Z ✔ an unsupported interrupted pointer pauses new input until a supported cleanup ACK (12.666347ms)
+2026-12-14T23:22:04.9085291Z ✔ receiver current ordered lifecycle: lost-down-ack-after-old-frame (252.89931ms)
+2026-12-14T23:22:04.9085780Z ✔ receiver current ordered lifecycle: lost-cleanup-ack (253.789235ms)
+2026-12-14T23:22:04.9086205Z ✔ receiver current ordered lifecycle: negative-cleanup-ack (252.892458ms)
+2026-12-14T23:22:04.9086661Z ✔ receiver current ordered lifecycle: pre-intake-cleanup-rejection (253.45787ms)
+2026-12-14T23:22:04.9087260Z ✔ receiver current ordered lifecycle: healthy-frame (1.378444ms)
+2026-12-14T23:22:04.9087779Z ✔ receiver legacy ordered lifecycle: lost-down-ack-after-old-frame (256.525819ms)
+2026-12-14T23:22:04.9088256Z ✔ receiver legacy ordered lifecycle: lost-cleanup-ack (252.929966ms)
+2026-12-14T23:22:04.9088704Z ✔ receiver legacy ordered lifecycle: negative-cleanup-ack (252.454893ms)
+2026-12-14T23:22:04.9089160Z ✔ receiver legacy ordered lifecycle: pre-intake-cleanup-rejection (253.461031ms)
+2026-12-14T23:22:04.9089580Z ✔ receiver legacy ordered lifecycle: healthy-frame (4.371232ms)
+2026-12-14T23:22:04.9090061Z ✔ no built-in access key, no duplicate games, no cleartext games or credential URLs (1.928676ms)
+2026-12-14T23:22:04.9090607Z ✔ CORS, authentication, game IDs and strict body checks run before Chromium launch (79.351864ms)
+2026-12-14T23:22:04.9091164Z ✔ concurrent reservations use independent capabilities and survive unrelated shutdowns (14.651982ms)
+2026-12-14T23:22:04.9091657Z ✔ per-peer TURN credentials do not disclose the shared secret (0.676903ms)
+2026-12-14T23:22:04.9092070Z ✔ only bounded game input reaches the selected tab (0.461486ms)
+2026-12-14T23:22:04.9092512Z ✔ Fast hashes cannot erase a slow picture or trigger a burst on a slow link (1.030773ms)
+2026-12-14T23:22:04.9093036Z ✔ Quiet Auto caps image size without cycling on re-encoding, motion or manual changes (0.908813ms)
+2026-12-14T23:22:04.9093578Z ✔ Auto requires repeated evidence, cooldown and fresh full images for promotion (1.504118ms)
+2026-12-14T23:22:04.9094123Z ✔ Slow or missing replies, device pressure and manual settings (0.237133ms)
+2026-12-14T23:22:04.9094552Z ✔ Five shaped payload rates with deterministic latency variation (0.326092ms)
+2026-12-14T23:22:04.9095057Z ✔ 64/128/512 kbps presets budget real response bytes and keep pacing through a tap (0.337684ms)
+2026-12-14T23:22:04.9095595Z ✔ aggregate ceiling charges JSON before the next pane even after input invalidation (3.571491ms)
+2026-12-14T23:22:04.9096168Z ✔ rotation, change, oldest, interaction and lock only switch the streaming focus (0.477596ms)
+2026-12-14T23:22:04.9096732Z ✔ a sequential queue releases failures, bounds stale leases and honors the per-screen limit (0.271732ms)
+2026-12-14T23:22:04.9097522Z ✔ late frames still pay their byte debt after a lease expires or its pane leaves (0.206039ms)
+2026-12-14T23:22:04.9098114Z ✔ an expired request cannot release or erase debt from a newer request in the same pane (0.117037ms)
+2026-12-14T23:22:04.9098667Z ✔ hours, UTC days and sessions have separate counters and pause never charges a control (0.159901ms)
+2026-12-14T23:22:04.9099190Z ✔ settings reject invalid ranges and contain no session credentials (0.223921ms)
+2026-12-14T23:22:04.9099839Z ✔ a receiver charges a frame body arriving after the pane closes without restoring its lease (741.977967ms)
+2026-12-14T23:22:04.9100608Z ✔ default sessions negotiate no audio, explicit audio remains isolated, and stops are independent (4157.673ms)
+2026-12-14T23:22:04.9100991Z ℹ tests 150
+2026-12-14T23:22:04.9101157Z ℹ suites 0
+2026-12-14T23:22:04.9101329Z ℹ pass 149
+2026-12-14T23:22:04.9101532Z ℹ fail 1
+2026-12-14T23:22:04.9101702Z ℹ cancelled 0
+2026-12-14T23:22:04.9101871Z ℹ skipped 0
+2026-12-14T23:22:04.9102024Z ℹ todo 0
+2026-12-14T23:22:04.9102211Z ℹ duration_ms 99943.25011
+2026-12-14T23:22:04.9102326Z 
+2026-12-14T23:22:04.9102416Z ✖ failing tests:
+2026-12-14T23:22:04.9102517Z 
+2026-12-14T23:22:04.9102667Z test at test/peer-session-recovery.test.mjs:156:1
+2026-12-14T23:22:04.9103131Z ✖ authenticated recovery never replays keyboard input or unnumbered navigation (590.718247ms)
+2026-12-14T23:22:04.9103855Z   AssertionError [ERR_ASSERTION]: recovery is not a lost control ACK
+2026-12-14T23:22:04.9104222Z   
+2026-12-14T23:22:04.9104413Z   2 !== 1
+2026-12-14T23:22:04.9104675Z   
+2026-12-14T23:22:04.9105240Z       at TestContext.<anonymous> (file:///home/runner/work/Wut-Browser/Wut-Browser/cloud/test/peer-session-recovery.test.mjs:168:12)
+2026-12-14T23:22:04.9105776Z       at async Test.run (node:internal/test_runner/test:1439:7)
+2026-12-14T23:22:04.9106148Z       at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+2026-12-14T23:22:04.9106507Z     generatedMessage: false,
+2026-12-14T23:22:04.9106700Z     code: 'ERR_ASSERTION',
+2026-12-14T23:22:04.9107020Z     actual: 2,
+2026-12-14T23:22:04.9107223Z     expected: 1,
+2026-12-14T23:22:04.9107401Z     operator: 'strictEqual',
+2026-12-14T23:22:04.9107596Z     diff: 'simple'
+2026-12-14T23:22:04.9107755Z   }
+2026-12-14T23:22:04.9132164Z ##[error]Process completed with exit code 1.
+2026-12-14T23:22:04.9234105Z Post job cleanup.
+2026-12-14T23:22:04.9861604Z [command]/usr/bin/git version
+2026-12-14T23:22:04.9881603Z git version 2.56.1
+2026-12-14T23:22:04.9910793Z Temporarily overriding HOME='/home/runner/work/_temp/1cd8d124-78ac-423d-bb58-53a7d2ab186b' before making global git config changes
+2026-12-14T23:22:04.9911609Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-14T23:22:04.9914823Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Wut-Browser/Wut-Browser
+2026-12-14T23:22:04.9945903Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-14T23:22:04.9971670Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-14T23:22:05.0166166Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-14T23:22:05.0209635Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-14T23:22:05.0399940Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-14T23:22:05.0416793Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-14T23:22:05.0712357Z Cleaning up orphan processes
+2026-12-14T23:22:05.0939089Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
