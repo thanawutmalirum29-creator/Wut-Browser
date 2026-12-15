@@ -1,16 +1,16 @@
-# Wut Browser 0.3.7 Stable · Diagnosed the Android file picker wait
+# Wut Browser 0.3.7 Stable · Main device checks repeating on unchanged build
 
-2026-12-15 06:37:16 UTC · [PR #32](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/32) · [Resume record](release-0.3.7.json)
+2026-12-15 06:40:41 UTC · [PR #32](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/32) · [Resume record](release-0.3.7.json)
 
-Main API 37 browser-cloud job 152318614635 stopped on file selection. Verified artifact 16851241493 includes the final screenshot and XML. The owned file is selected, DocumentsUI still shows a clickable Select action with resource action_menu_select, and the test at BrowserDeviceTest.kt lines 351–355 checks only OPEN and SELECT. The same test returned the correct filename before merge. No product crash is established. Keep the candidate frozen while the remaining device jobs finish.
+Run 49478505632 attempt 1 finished with 19 passed jobs, 2 failed and 3 skipped. The two device tests succeeded in complementary jobs on this same build. Canonical 16850602252 returned the owned 54-byte file, then failed to associate Go to tab with the English profile after scrolling the name offscreen. Network-profiles 16850681488 passed the same English and Thai test. Browser-cloud 16851241493 waited at the system Select button. All three upgrade or migration jobs and API 35 passed. Requested Re-run failed jobs at 06:40 UTC. No source, test or threshold change.
 
-- [Run 49478505632](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49478505632) · 15 success, 2 skipped, 5 in progress, 1 failure
+- [Run 49478505632](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49478505632) · 2 in progress, 19 success, 2 skipped
 - [Run 49478505616](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49478505616) · 1 success, 5 skipped
 - [Run 49478505615](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49478505615) · 5 success, 1 skipped
 
 **Next action**
 
-Inspect all remaining job conclusions in run 49478505632. For the intermittent picker confirmation state, re-run only failed jobs in that same workflow run on unchanged 6061427, keeping the original assertion and file fixture. Compare fresh JUnit, XML and rendered fixture filename. If the same failure persists, address the system action selector on a separate branch and requalify before release. The automatic signed workflow requires successful main CI. Continue through upgrade, publication and verification as recorded below.
+Follow attempt 2 of main CI 49478505632. Confirm the picker callback, English and Thai profile action and aggregate comparison on the new evidence. The first workflow_run release 49481151582 was correctly skipped. For a successful CI attempt the automatic signed release should run again. Track it through install-over, publication, public download and Web verification. Preserve the main commit and signing identity.
 
 <!-- v037-current-end -->
 

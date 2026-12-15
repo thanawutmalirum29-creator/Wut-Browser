@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "observed": "2026-12-15 06:37:16 UTC",
+  "observed": "2026-12-15 06:40:41 UTC",
   "release": "v0.3.7",
   "androidCode": 13,
   "channel": "stable",
@@ -20,129 +20,128 @@
   "head": "294f9f1798a0c7f89ffecb46d328de11e38ba92d",
   "tree": "d65d69e3037015139291061a46618cdb834383b7",
   "main": "606142767c960583c3378e7864df99093dca2c2c",
-  "phase": "Diagnosed the Android file picker wait",
+  "phase": "Main device checks repeating on unchanged build",
   "source": "606142767c960583c3378e7864df99093dca2c2c",
-  "next": "Inspect all remaining job conclusions in run 49478505632. For the intermittent picker confirmation state, re-run only failed jobs in that same workflow run on unchanged 6061427, keeping the original assertion and file fixture. Compare fresh JUnit, XML and rendered fixture filename. If the same failure persists, address the system action selector on a separate branch and requalify before release. The automatic signed workflow requires successful main CI. Continue through upgrade, publication and verification as recorded below.",
+  "next": "Follow attempt 2 of main CI 49478505632. Confirm the picker callback, English and Thai profile action and aggregate comparison on the new evidence. The first workflow_run release 49481151582 was correctly skipped. For a successful CI attempt the automatic signed release should run again. Track it through install-over, publication, public download and Web verification. Preserve the main commit and signing identity.",
   "runs": [
     {
       "id": 49478505632,
       "url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49478505632",
       "jobs": [
         {
-          "name": "desktop-linux",
-          "id": 152315893928,
-          "state": "success"
+          "name": "device-tests",
+          "id": 152324939668,
+          "state": "in_progress"
+        },
+        {
+          "name": "device-api37-browser-cloud",
+          "id": 152324939722,
+          "state": "in_progress"
         },
         {
           "name": "desktop-windows",
-          "id": 152315894277,
-          "state": "success"
-        },
-        {
-          "name": "evidence",
-          "id": 152315894454,
+          "id": 152324939751,
           "state": "success"
         },
         {
           "name": "cloud-play",
-          "id": 152316087446,
-          "state": "success"
-        },
-        {
-          "name": "cloud-smoke-6",
-          "id": 152316087511,
-          "state": "success"
-        },
-        {
-          "name": "cloud-host",
-          "id": 152316087524,
-          "state": "success"
-        },
-        {
-          "name": "cloud-smoke-2",
-          "id": 152316087545,
-          "state": "success"
-        },
-        {
-          "name": "cloud-smoke-1",
-          "id": 152316087554,
-          "state": "success"
-        },
-        {
-          "name": "cloud-smoke-4",
-          "id": 152316087572,
+          "id": 152324940168,
           "state": "success"
         },
         {
           "name": "cloud-smoke-8",
-          "id": 152316087580,
+          "id": 152324940531,
           "state": "success"
         },
         {
-          "name": "build",
-          "id": 152316087585,
+          "name": "evidence",
+          "id": 152324941123,
           "state": "success"
         },
         {
-          "name": "retire",
-          "id": 152316089091,
-          "state": "skipped"
-        },
-        {
-          "name": "cloud-endurance-${{ matrix.minutes }}",
-          "id": 152316089229,
-          "state": "skipped"
-        },
-        {
-          "name": "device-tests-api35-regression",
-          "id": 152318614533,
-          "state": "in_progress"
-        },
-        {
-          "name": "device-api37-network-profiles",
-          "id": 152318614631,
-          "state": "success"
-        },
-        {
-          "name": "device-api37-browser-cloud",
-          "id": 152318614635,
-          "state": "failure",
-          "failedStep": "Run controlled local WebView tests"
-        },
-        {
-          "name": "device-tests",
-          "id": 152318614647,
-          "state": "in_progress"
-        },
-        {
-          "name": "device-api37-isolation",
-          "id": 152318614649,
-          "state": "success"
-        },
-        {
-          "name": "device-api37-published-source-migration",
-          "id": 152318614650,
-          "state": "in_progress"
-        },
-        {
-          "name": "device-api37-same-source-upgrade",
-          "id": 152318614711,
-          "state": "in_progress"
-        },
-        {
-          "name": "device-api37-localization",
-          "id": 152318614721,
+          "name": "cloud-smoke-4",
+          "id": 152324941173,
           "state": "success"
         },
         {
           "name": "device-api37-controls",
-          "id": 152318614732,
+          "id": 152324941381,
+          "state": "success"
+        },
+        {
+          "name": "device-tests-api35-regression",
+          "id": 152324941460,
+          "state": "success"
+        },
+        {
+          "name": "device-api37-same-source-upgrade",
+          "id": 152324941575,
+          "state": "success"
+        },
+        {
+          "name": "cloud-smoke-2",
+          "id": 152324941627,
+          "state": "success"
+        },
+        {
+          "name": "device-api37-localization",
+          "id": 152324941667,
+          "state": "success"
+        },
+        {
+          "name": "device-api37-network-profiles",
+          "id": 152324941930,
+          "state": "success"
+        },
+        {
+          "name": "cloud-smoke-1",
+          "id": 152324941987,
+          "state": "success"
+        },
+        {
+          "name": "device-api37-published-source-migration",
+          "id": 152324942308,
           "state": "success"
         },
         {
           "name": "device-api37-profile-upgrade",
-          "id": 152318614806,
-          "state": "in_progress"
+          "id": 152324942387,
+          "state": "success"
+        },
+        {
+          "name": "device-api37-isolation",
+          "id": 152324942606,
+          "state": "success"
+        },
+        {
+          "name": "desktop-linux",
+          "id": 152324998778,
+          "state": "success"
+        },
+        {
+          "name": "cloud-host",
+          "id": 152325000870,
+          "state": "success"
+        },
+        {
+          "name": "retire",
+          "id": 152325002526,
+          "state": "skipped"
+        },
+        {
+          "name": "cloud-smoke-6",
+          "id": 152325011979,
+          "state": "success"
+        },
+        {
+          "name": "build",
+          "id": 152325017866,
+          "state": "success"
+        },
+        {
+          "name": "cloud-endurance-${{ matrix.minutes }}",
+          "id": 152325018294,
+          "state": "skipped"
         }
       ]
     },
@@ -293,6 +292,24 @@
       "ownedFileSelected": true,
       "callbackReturned": false,
       "attempt": 1
+    },
+    "androidProfile": {
+      "attempt": 1,
+      "canonicalJob": 152318614647,
+      "canonicalArtifact": 16850602252,
+      "canonicalSelectionSucceeded": true,
+      "scrolls": 7,
+      "profileNameInLastViewport": false,
+      "otherLanePassed": 16850681488,
+      "english": true,
+      "thai": true
+    },
+    "retry": {
+      "time": "2026-12-15 06:40:20 UTC",
+      "attempt": 2,
+      "canonical": 152324939668,
+      "browserCloud": 152324939722,
+      "run": 49478505632
     }
   }
 }
