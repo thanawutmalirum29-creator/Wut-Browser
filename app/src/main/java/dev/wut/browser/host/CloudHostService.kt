@@ -231,6 +231,10 @@ class CloudHostService : Service() {
         profiles.allProfileNames.filter { it.startsWith("host-") && it !in retained }
             .forEach { runCatching { profiles.deleteProfile(it) } }
         sessions = tabs
+        scope.launch {
+            val capabilities = withContext(Dispatchers.Default) { HostVideoCapabilities.discover() }
+            if (sessions === tabs) tabs.videoCapabilities = capabilities
+        }
         tabs.allowRecovery = true
         tabs.persist = { checkpoint() }
         checkpoint()

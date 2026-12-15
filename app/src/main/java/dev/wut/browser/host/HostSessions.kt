@@ -114,9 +114,17 @@ internal class HostSessions(
         }
     }
 
+    var videoCapabilities = HostVideoCapabilities()
+
     fun dashboard() = JSONArray().apply {
-        tabs.forEach { (key,t) -> put(JSONObject().put("key",key).put("title",t.page.title.take(80))
-            .put("device",t.owner.take(10)).put("height",t.height).put("paused",t.muted)) }
+        tabs.forEach { (key,t) ->
+            val size = (t.viewport ?: HostViewport.display).image(t.height)
+            val mode = videoCapabilities.best(size)
+            put(JSONObject().put("key",key).put("title",t.page.title.take(80))
+                .put("device",t.owner.take(10)).put("height",t.height).put("paused",t.muted)
+                .put("encoderSize", "${size.width}×${size.height}")
+                .put("encoderFormat", mode?.format).put("encoderMaxTarget", mode?.fps))
+        }
     }
     suspend fun preview(key: String): String? {
         val tab = tabs[key] ?: return null

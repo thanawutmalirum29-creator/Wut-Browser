@@ -269,6 +269,14 @@ internal fun CloudHostSwitch(activity: MainActivity, th: Boolean) {
         val paused=tab.optBoolean("paused")
         Text(tab.optString("device")+" · "+tab.optString("title")+" · "+
             t("Quality setting: ","ค่าคุณภาพที่ตั้งไว้: ")+tab.optInt("height")+"p",fontSize=12.sp)
+        if (tab.has("encoderSize")) {
+            val size = tab.getString("encoderSize")
+            val format = tab.optString("encoderFormat")
+            Text(if (format.isEmpty()) t("Hardware unconfirmed at $size · using Snapshot",
+                "ยังยืนยันฮาร์ดแวร์ที่ $size ไม่ได้ · ใช้ Snapshot")
+            else t("Hardware capability", "ความสามารถฮาร์ดแวร์") +
+                " · $format $size · " + tab.optInt("encoderMaxTarget") + " FPS", fontSize = 12.sp)
+        }
         if (monitor=="preview" && selected==key) previews[key]?.let {
             Image(it.asImageBitmap(),t("Last received image for selected tab","ภาพล่าสุดที่ได้รับของแท็บที่เลือก"), Modifier.fillMaxWidth().height(176.dp))
         }

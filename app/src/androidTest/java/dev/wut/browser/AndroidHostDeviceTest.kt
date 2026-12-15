@@ -14,6 +14,8 @@ import dev.wut.browser.host.HostGateway
 import dev.wut.browser.host.HostIdentity
 import dev.wut.browser.host.HostSessions
 import dev.wut.browser.host.HostedWebView
+import dev.wut.browser.host.HostVideoCapabilities
+import dev.wut.browser.host.HostViewport
 import java.security.KeyFactory
 import java.security.Signature
 import java.security.spec.X509EncodedKeySpec
@@ -57,6 +59,10 @@ class AndroidHostDeviceTest {
             tabs.execute(body.put("session", session).put("op", op))
         }
         val result = JSONObject().put("scope", "owned virtual display JPEG, no transport")
+        val catalog = withContext(Dispatchers.Default) { HostVideoCapabilities.discover() }
+        val mode = catalog.best(HostViewport(640, 360))
+        result.put("declaredHardware640x360", mode?.let { "${it.format} at ${it.fps}" } ?: "unconfirmed")
+        assertTrue(mode == null || (mode.fps in listOf(15, 30) && mode.format in listOf("H.264", "VP8")))
         var known = ""
         suspend fun measure(name: String, duration: Long) {
             val started = SystemClock.elapsedRealtime()
