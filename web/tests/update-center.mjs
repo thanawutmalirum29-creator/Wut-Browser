@@ -24,7 +24,10 @@ assert.equal(hash(bytes),file.slice(0,-5),'Stable bundle bytes match the build f
 const pin = JSON.parse(await readFile('production-web.json'));
 const stableVersion = /^wut-web-(\d+\.\d+\.\d+)-static\.zip$/.exec(pin.archive)?.[1];
 assert.ok(stableVersion,'the Stable version comes from the pinned release');
-const previewVersion = JSON.parse(await readFile('package.json')).version;
+const release = process.env.WUT_WEB_CHANNEL === 'stable';
+const currentLabel = release ? 'Stable' : 'Preview';
+const previousLabel = release ? 'Previous Stable' : 'Stable';
+const currentVersion = JSON.parse(await readFile('package.json')).version;
 const report = {
   schema:1, status:'running', started:new Date().toISOString(),
   scope:'Real built Web channels and digest-pinned release, one service worker scope, stopped-origin offline switching and preserved owned fixture data. Desktop browser engines, not physical iPad or Android.',
@@ -62,19 +65,22 @@ try {
       const reject = async reason => {
         await apply();
         await page.waitForFunction(s=>document.querySelector('#channel-status').textContent.includes(s),reason);
-        assert.ok((await page.textContent('#channel-versions')).includes('Preview '+previewVersion+' (current)'));
+        const labels = await page.textContent('#channel-versions');
+        assert.ok(labels.includes(currentLabel+' '+currentVersion+' (current)'));
+        assert.ok(labels.includes(previousLabel+' '+stableVersion));
+        if (release) assert.ok(!labels.includes('Preview'), 'Released Web build must use the Stable label');
       };
-      const switchTo = async version => {
+      const switchTo = async (version, label) => {
         await Promise.all([page.waitForEvent('domcontentloaded'),apply()]);
         await settings();
-        assert.ok((await page.textContent('#channel-versions')).includes(version+' (current)'));
+        assert.ok((await page.textContent('#channel-versions')).includes(label+' '+version+' (current)'));
         assert.ok((await page.textContent('#install-panel .install-version')).includes(version));
         assert.equal(await page.evaluate(()=>navigator.serviceWorker.controller.scriptURL),server.origin+'/sw.js');
         assert.equal(await page.evaluate(async()=>(await navigator.serviceWorker.getRegistrations()).length),1);
         assert.equal(await page.inputValue('#theme'),'light');
         assert.equal(await page.evaluate(()=>localStorage.getItem('wut.direct.choice.main')),'a'.repeat(64));
         assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('wut.launcher.profile.v1.0f3bf438-b73d-46c4-a4d4-14ecbf280186')).name),'My second profile');
-        if (version===previewVersion) {
+        if (label===currentLabel) {
           const hosts=await page.evaluate(()=>window.WutDirect('saved',null,'/network/direct-worker.js'));
           assert.equal(hosts.find(h=>h.id==='c'.repeat(64))?.name,'Owned test Host');
           assert.ok(!JSON.stringify(hosts).includes('d'.repeat(64)));
@@ -131,7 +137,7 @@ try {
         await writeFile(path,bytes);
       });
       await step('switch-to-released-stable',async()=>{
-        await switchTo(stableVersion);
+        await switchTo(stableVersion,previousLabel);
       });
       await step('offline-stable-preview-roundtrip',async()=>{
         await server.stop();
@@ -140,9 +146,9 @@ try {
         try { await fetch(server.origin+'/uncached-channel-proof',{signal:AbortSignal.timeout(5000)}); }
         catch { unreachable = true; }
         assert.equal(unreachable,true,'an independent uncached request cannot reach the stopped origin');
-        await switchTo(previewVersion);
-        await switchTo(stableVersion);
-        await switchTo(previewVersion);
+        await switchTo(currentVersion,currentLabel);
+        await switchTo(stableVersion,previousLabel);
+        await switchTo(currentVersion,currentLabel);
         await server.start();
       });
       await step('reject-newer-storage-schema',async()=>{
@@ -164,7 +170,7 @@ try {
       });
       await step('no-page-errors',async()=>{assert.deepEqual(errors,[]);});
       row.status = 'passed';
-      console.log(name, 'Update Center passed: previous Stable, Preview, one scope, sibling window, hash failure, offline rollback, preserved history, preferences and schema rejection');
+      console.log(name, 'Update Center passed: previous Stable, current bundle, one scope, sibling window, hash failure, offline rollback, preserved history, preferences and schema rejection');
     } catch (error) {
       row.status = 'failed'; row.error = String(error.stack || error);
       console.error(name,row.error);

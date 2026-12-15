@@ -7,10 +7,11 @@ import json
 import re
 import subprocess
 from pathlib import Path
+from zipfile import ZipFile
 from xml.etree import ElementTree as ET
 from android_versions import BASELINE_SOURCE, BASELINE_CODE, BASELINE_VERSION, CODE, VERSION, NEXT_CODE, SEQUENCE, SHARDS
 from cloud_evidence import stage_image, validate_cloud, workloads, release_workload, require_release_measurements
-from desktop_evidence import stage_release, validate_cloud_host
+from desktop_evidence import WEB_ARCHIVE, stage_release, validate_cloud_host
 from profile_evidence import INDEPENDENT_CASES, OPERATION_CASES, validate_operations, validate_profiles, validate_popup, validate_profile_ui
 from gaming_evidence import validate_gaming, validate_adaptive
 
@@ -439,6 +440,13 @@ def main():
         require(receipt["artifacts"] == evidence.downloaded, "CI evidence changed after reuse")
     result.update(source=args.source_sha, mainRunId=run["id"], mainRunAttempt=run["run_attempt"], decision=receipt)
     result["desktop"] = stage_release(main_evidence, args.source_sha, args.output.parent)
+    with ZipFile(args.output.parent / WEB_ARCHIVE) as web:
+        worker = web.read("sw.js").decode("utf-8")
+        match = re.findall(r"^const SHELL = (\{.*\});$", worker, re.M)
+        require(len(match) == 1, "Missing or ambiguous Web configuration")
+        channels = json.loads(match[0])["channels"]
+        require(channels["releaseChannel"] == args.channel and channels["version"] == VERSION,
+                "Web archive has the wrong release channel or version")
     result["container"] = stage_image(main_evidence, args.source_sha, args.output.parent)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2) + "\n")
