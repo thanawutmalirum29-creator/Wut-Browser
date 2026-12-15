@@ -2,7 +2,7 @@
 BASELINE_SOURCE = "fb8f8933b8445ac08cd86afd3d55b5c1fe8c37fd"
 BASELINE_SHA256 = "d87b736c618b6b1652d6395db251668ebe73468d29fdc29a8b4c0a6ac3094517"
 BASELINE_VERSION, BASELINE_CODE = "0.2.0", 11
-VERSION, CODE = "0.2.1", 12
+VERSION, CODE = "0.3.7", 13
 NEXT_CODE = CODE + 1  # Disposable same-source upgrade only. Never a production APK.
 SEQUENCE = [
     f"full-suite-code{CODE}",

@@ -3,6 +3,7 @@
 const path = require('node:path')
 const { mkdirSync } = require('node:fs')
 const { state, states } = require('./state.cjs')
+const { runtimeLock } = require('./runtime-lock.cjs')
 const abort = new AbortController()
 const store = state(process.argv[2])
 const revision = process.argv[3]
@@ -27,6 +28,11 @@ process.on('message', message => {
   if (message === 'ping' && process.connected) process.send({ status })
 })
 async function start() {
+  // Held until this worker actually exits, including delayed checkpoint
+  // cleanup after its parent daemon disappears. A replacement must wait.
+  const lease = await runtimeLock(store.directory)
+  lease.on('error', () => process.exit(1))
+  lease.on('close', () => process.exit(1))
   const { startHost } = await import('../host/index.mjs')
   if (!revision || store.intent() !== revision) return stop()
   const directory = path.join(store.directory, 'machine')

@@ -14,6 +14,7 @@ from android_versions import BASELINE_CODE, BASELINE_SHA256, BASELINE_VERSION, C
 from merge_evidence import Evidence, REPO, api, check, check_carried, digest, git, one, related, verify_run
 from release_assets import TAG, drafts_and_releases, inventory, verify_draft
 from desktop_evidence import WEB_ARCHIVE
+from cloud_evidence import require_release_measurements
 
 # Every edge below also appears in release.yml. Only direct inputs need downloading.
 NEEDS = {
@@ -67,8 +68,9 @@ def context():
 def ci_bindings():
     ci = read(DIST / "ci-evidence.json")
     check(ci["source"] == os.environ["GITHUB_SHA"] and ci["mainRunId"] == int(os.environ["EVIDENCE_RUN_ID"])
-          and ci["releaseChannel"] == os.environ["RELEASE_CHANNEL"] and ci["cloudEndurance"] == "verified",
-          "CI source, channel, run or endurance mismatch")
+          and ci["releaseChannel"] == os.environ["RELEASE_CHANNEL"],
+          "CI source, channel or run mismatch")
+    require_release_measurements(ci)
     runs = related()
     check(any(row[0] == "web" and row[4] == "push" for row in runs), "Missing Web evidence")
     main = api(f"actions/runs/{ci['mainRunId']}")

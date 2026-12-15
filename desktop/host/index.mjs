@@ -205,7 +205,7 @@ export async function startHost({ directory, report, signal, networkFile, onPage
   const disconnect = origins.map(origin => register(origin, store, pool, metrics, status))
   if (owner && !origins.length && !direct) {
     const { servePeers } = await import('./peer.mjs')
-    try { disconnect.push(await servePeers({ pool, metrics, owner, relay: network.relay, report })) }
+    try { disconnect.push(await servePeers({ pool, metrics, owner, relay: network.relay, report, store })) }
     catch (error) {
       // A transient listener failure is a runtime restart, not owner revocation.
       await pool.stop({ forget: owner.store.intent() !== owner.revision })
@@ -227,8 +227,10 @@ export async function startHost({ directory, report, signal, networkFile, onPage
   let stopping
   function stop({ forget = true } = {}) {
     if (!stopping) {
-      for (const close of disconnect) close()
-      stopping = pool.stop({ forget })
+      const connections = disconnect.map(close => {
+        try { return close({ forget }) } catch (error) { return Promise.reject(error) }
+      })
+      stopping = Promise.all([pool.stop({ forget }), ...connections])
       report('Offline')
     }
     return stopping

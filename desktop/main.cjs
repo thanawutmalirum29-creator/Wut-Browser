@@ -38,6 +38,7 @@ async function start() {
     window.focus()
   })
   const wc = window.webContents
+  const fullscreen = require('./fullscreen.cjs').createFullscreen(window)
   wc.on('will-navigate', event => event.preventDefault())
   wc.on('will-redirect', (event, _url, _inPlace, main) => { if (main) event.preventDefault() })
   wc.setWindowOpenHandler(() => ({action:'deny'}))
@@ -88,7 +89,8 @@ async function start() {
     }
   }
   const actions = {
-    ...createTabs(window, userData),
+    ...createTabs(window, userData, fullscreen),
+    fullscreen:fullscreen.command,
     ...supervisor,
     peer: require('./vault.cjs').peers(userData, require('electron').safeStorage),
     ...require('./vault.cjs').createVault(userData, require('electron').safeStorage),

@@ -4,6 +4,7 @@ asar: false
 npmRebuild: false
 files:
   - main.cjs
+  - fullscreen.cjs
   - preload.cjs
   - local-preload.cjs
   - tabs.cjs

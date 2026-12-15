@@ -16,6 +16,9 @@ const handle = key => hash(key).toString('hex')
 const check = ok => { if (!ok) throw Error('Invalid peer message') }
 const maxRequest = 128 * 1024
 const maxResponse = 4 * 1024 * 1024
+const clockSkew = 120000
+const maxMutationNonces = 16384
+const frameReservationMs = 1000
 
 // This type is created only after authenticating a reply bound to our request.
 // A transport failure or arbitrary exception message cannot request a reopen.
@@ -94,19 +97,57 @@ function frame(packet) {
   return Buffer.concat([size, packet])
 }
 
-export function authority({ pool, metrics, now = Date.now }) {
-  const routeKey = token()
+export function authority({ pool, metrics, now = Date.now, saved, checkpoint = async () => {}, authorized = () => true }) {
+  const routeKey = saved == null ? token() : saved.route
+  check(hex(routeKey))
   const id = handle(routeKey)
   const devices = new Map()
   let ticket, expires
+  let closed = false, pending = Promise.resolve()
+  if (saved != null) {
+    check(saved.replayVersion === 2 && hex(routeKey) && Array.isArray(saved.devices))
+    let count = 0
+    for (const row of saved.devices) {
+      check(hex(row.token) && row.nonces && typeof row.nonces === 'object' && !Array.isArray(row.nonces))
+      // A valid encrypted checkpoint can outlive a wall-clock adjustment.
+      // Ingress still enforces the usual clock skew on every new packet.
+      check(Number.isSafeInteger(row.frameThrough) && row.frameThrough >= 0)
+      const mutations = new Map()
+      for (const [nonce, expiry] of Object.entries(row.nonces)) {
+        check(/^[a-f0-9]{24}$/.test(nonce) && Number.isSafeInteger(expiry) && expiry > 0 && ++count <= maxMutationNonces)
+        if (expiry >= now()) mutations.set(nonce, expiry)
+      }
+      const key = handle(row.token)
+      check(!devices.has(key))
+      devices.set(key, { token: row.token, nonces: new Map(mutations), mutations,
+        frameThrough: row.frameThrough, recoveredFrameThrough: row.frameThrough })
+    }
+  }
+  const trim = () => {
+    for (const guest of devices.values()) {
+      for (const map of [guest.nonces, guest.mutations]) {
+        for (const [nonce, expiry] of map) if (expiry < now()) map.delete(nonce)
+      }
+    }
+  }
+  function persist() {
+    check(!closed && authorized())
+    trim()
+    // Invitations and user commands never enter this encrypted checkpoint.
+    const snapshot = { replayVersion: 2, route: routeKey, devices: [...devices.values()].map(guest =>
+      ({ token: guest.token, nonces: Object.fromEntries(guest.mutations), frameThrough: guest.frameThrough })) }
+    pending = Promise.resolve(checkpoint(snapshot))
+    return pending
+  }
   async function processPacket(packet) {
+    check(!closed && authorized())
     check(packet.length >= 60 && packet.length <= maxRequest)
     const key = packet.subarray(0, 32).toString('hex')
     const guest = devices.get(key)
     check(guest || (ticket && key === handle(ticket) && expires > now()))
     const row = { id, token: guest?.token ?? ticket }
     const { at, body } = open(row, packet)
-    check(Number.isSafeInteger(at) && Math.abs(now() - at) <= 120000)
+    check(Number.isSafeInteger(at) && Math.abs(now() - at) <= clockSkew)
     const info = async () => ({ ...telemetry(await metrics()), status: 'Online', id, rtc: false })
     let value
     try {
@@ -114,22 +155,51 @@ export function authority({ pool, metrics, now = Date.now }) {
         check(body.op === 'pair')
         const grant = body.seed === undefined ? token() : peerGrant(id, ticket, body.seed)
         ticket = null
-        devices.set(handle(grant), { token: grant, nonces: new Map() })
+        const device = { token: grant, nonces: new Map(), mutations: new Map(), frameThrough: 0, recoveredFrameThrough: 0 }
+        devices.set(handle(grant), device)
+        try { await persist() }
+        catch (error) { devices.delete(handle(grant)); throw error }
+        check(!closed && authorized() && devices.get(handle(grant)) === device)
         value = { ...await info(), grant }
       } else {
         const nonce = packet.subarray(32, 44).toString('hex')
-        for (const [n, expiry] of guest.nonces) if (expiry < now()) guest.nonces.delete(n)
+        trim()
         check(!guest.nonces.has(nonce))
-        guest.nonces.set(nonce, at + 120000)
+        guest.nonces.set(nonce, at + clockSkew)
         if (body.op === 'info') value = await info()
         else {
           const cmd = command(body)
           check(cmd && body.host === id)
+          if (cmd.op === 'frame') {
+            // Frames can suspend or resume a sender. Reserve a short timestamp
+            // range durably before dispatch, then share that successful commit
+            // across concurrent panes. Restart may conservatively delay fresh
+            // frames by the remaining second, without revoking their grant.
+            if (at <= guest.recoveredFrameThrough) throw Error('recovering')
+            if (at > guest.frameThrough || !guest.frameReservation) {
+              guest.frameThrough = Math.max(guest.frameThrough, at + frameReservationMs)
+              guest.frameReservation = null
+              const reservation = persist()
+              guest.frameReservation = reservation
+              reservation.catch(() => {
+                if (guest.frameReservation === reservation) guest.frameReservation = null
+              })
+            }
+            await guest.frameReservation
+          } else {
+            if ([...devices.values()].reduce((sum, device) => sum + device.mutations.size, 0) >= maxMutationNonces) {
+              throw Error('busy')
+            }
+            guest.mutations.set(nonce, at + clockSkew)
+            await persist()
+          }
+          check(!closed && authorized() && devices.get(key) === guest)
           const session = handle([id, key, body.id, body.token].join('|'))
           value = result(cmd, await pool.execute({ ...cmd, session }))
           check(value && devices.get(key) === guest)
         }
       }
+      check(!closed && authorized())
       return seal(row, { ok: true, value }, packet)
     } catch (e) {
       return seal(row, { ok: false, error: ['gone','busy','recovering'].includes(e.message) ? e.message : 'denied' }, packet)
@@ -138,6 +208,7 @@ export function authority({ pool, metrics, now = Date.now }) {
   return {
     id, routeKey, processPacket,
     issue(addresses, relay = false) {
+      check(!closed && authorized())
       ticket = token()
       expires = now() + 300000
       const data = validate({ protocol: 'wut-peer-v2', scope: 'tabs', addresses, id, token: ticket, expires, relay, seededGrant: true })
@@ -146,12 +217,21 @@ export function authority({ pool, metrics, now = Date.now }) {
       return { code, expires }
     },
     get active() { return !!ticket && expires > now() },
-    clear() { devices.clear(); ticket = null }
+    clear({ forget = true } = {}) {
+      closed = true
+      devices.clear()
+      ticket = null
+      // Serialize revocation after every outstanding replay checkpoint.
+      return pending.catch(() => {}).then(() => forget ? checkpoint(null) : undefined)
+    }
   }
 }
 
-export async function servePeers({ pool, metrics, owner, relay, report }) {
-  const host = authority({ pool, metrics })
+export async function servePeers({ pool, metrics, owner, relay, report, store }) {
+  const host = authority({ pool, metrics,
+    saved: await store.loadPeerAuthority(owner.revision),
+    checkpoint: value => store.savePeerAuthority(owner.revision, value),
+    authorized: () => owner.store.intent() === owner.revision })
   const sockets = new Set()
   const server = createServer(async socket => {
     if (sockets.size >= 32) return socket.destroy()
@@ -206,15 +286,15 @@ export async function servePeers({ pool, metrics, owner, relay, report }) {
   }
   report('Listening')
   const timer = setInterval(refresh, 1000)
-  return () => {
+  return ({ forget = true } = {}) => {
     stopped = true
     clearInterval(timer)
     clearTimeout(reconnect)
     ws?.close()
-    host.clear()
+    const checkpoint = host.clear({ forget })
     owner.store.write('invite', null)
     for (const socket of sockets) socket.destroy()
-    server.close()
+    return Promise.all([checkpoint, new Promise(resolve => server.close(resolve))])
   }
 }
 

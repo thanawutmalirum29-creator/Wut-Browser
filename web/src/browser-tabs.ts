@@ -11,6 +11,7 @@ interface LocalTab {
 type Control = Record<string, unknown>;
 type HostState = { code?: string; qr?: string; enabled: boolean; status: string; reason?: string };
 type Update = { available: boolean; verified: boolean; version: string; url?: string; reason?: string };
+type FullscreenState = { window: boolean; website: boolean };
 interface Desktop {
   quality: QualityBridge;
   load(): Promise<LocalTab[]>;
@@ -25,6 +26,8 @@ interface Desktop {
   close(id: string): Promise<void>;
   control(id: string, command: Control): Promise<{ ok: boolean; text?: string; preview?: unknown }>;
   floating(box: { x: number; y: number; index: number } | null): Promise<void>;
+  fullscreen(action: 'get' | 'enter' | 'exit' | 'toggle'): Promise<FullscreenState>;
+  onFullscreen(callback: (state: FullscreenState) => void): void;
   onGesture(callback: (type: string, x: number, y: number) => void): void;
   onState(callback: (state: LocalTab) => void): void;
   onKeyboard(callback: (id: string, kind: string) => void): void;
@@ -478,8 +481,10 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
     desktop.onKeyboard((id, kind) => {
       const pane = native.get(id);
       if (!pane?.getClientRects().length || document.hidden || document.querySelector('dialog[open]')) return;
-      if (!kind) window.WutKeyboard.hide();
-      else command(pane, 'keyboard', '', kind);
+      pane.dataset.keyboardKind = kind;
+      // Native field activation keeps hardware/IME input on that field.
+      // The explicit pane button remains the only way to open Wut Keyboard.
+      window.WutKeyboard.hide();
     });
     window.addEventListener('resize', layout);
     window.addEventListener('wut-keyboard-height', layout);
@@ -608,7 +613,7 @@ export function bindBrowserTabs(picker: HTMLSelectElement, hooks: Hooks) {
       }
       if (action === 'keyboard') {
         window.WutKeyboard.open({
-          kind,
+          kind: pane.dataset.keyboardKind || kind,
           live: () => native.has(id) && !!pane.getClientRects().length,
           read: async () => (await desktop.control(id, {op:'preview'})).preview,
           send: async cmd => {

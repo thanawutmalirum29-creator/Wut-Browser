@@ -55,6 +55,8 @@ async function launch(executable, directory) {
     page.setDefaultTimeout(20000)
     await page.waitForSelector('#compute-source')
     assert.equal(await page.evaluate(() => location.href), 'wut://app/')
+    const version = await app.evaluate(({app}) => app.getVersion())
+    assert.equal(await page.locator('.top-actions .version').textContent(), version + ' · Desktop')
     assert.equal(await page.evaluate(async () => (await wutDesktop.hostStatus()).enabled), false)
     return {app, page, close}
   } catch (error) {
@@ -144,9 +146,9 @@ async function smoke(executable, {quick = false, launcher = launch} = {}) {
       assert.deepEqual(requested, [['/sample-0','on'],['/sample-1',undefined],['/sample-api',undefined]])
       assert.equal(await exec(app, 0, 'documentId'), documentId)
       // A script on a visited site cannot invoke the shell or display a
-      // keyboard by simulating a click. Only a genuine activation can.
+      // keyboard. Native fields retain hardware/IME input by default.
       assert.equal(await exec(app, 0, 'target.focus(); target.click(); typeof window.WutEditor'), 'undefined')
-      assert.equal(await exec(app, 0, 'target.inputMode'), 'none')
+      assert.equal(await exec(app, 0, 'target.inputMode'), '')
       assert.equal(await page.locator('wut-keyboard:visible').count(), 0)
       // The shell schedules native layout in requestAnimationFrame after a
       // tab switch. A DOM click alone does not mean the first view is visible.
@@ -177,6 +179,10 @@ async function smoke(executable, {quick = false, launcher = launch} = {}) {
         for (const type of ['mouseDown','mouseUp']) wc.sendInputEvent({type,...point,button:'left',clickCount:1})
         return size
       })
+      await page.waitForFunction(() => document.querySelector('.pane:not([hidden])')?.dataset.keyboardKind === 'text')
+      assert.equal(await page.locator('wut-keyboard:visible').count(), 0)
+      assert.equal(await exec(app, 0, 'target.inputMode'), '')
+      await page.locator('.pane:not([hidden]) [data-keys]').click()
       await page.waitForSelector('wut-keyboard:not([hidden])')
       await page.locator('wut-keyboard button[aria-label="Space"]').click()
       assert.equal(await exec(app, 0, 'target.value'), ' ')
@@ -192,23 +198,31 @@ async function smoke(executable, {quick = false, launcher = launch} = {}) {
       assert.equal(await exec(app, 0, 'target.value'), 'ไทย Wut')
       await exec(app, 0, 'target.select()')
       assert.deepEqual(await page.evaluate(id => wutDesktop.control(id, {op:'copy'}), rows[0].id), {ok:true,text:'ไทย Wut'})
+      const normalBounds = await app.evaluate(({BrowserWindow}) => BrowserWindow.getAllWindows()[0].getBounds())
       await page.click('#floating-screen')
       await page.waitForSelector('body.floating-tabs')
+      assert.equal(await app.evaluate(({BrowserWindow}) => BrowserWindow.getAllWindows()[0].isFullScreen()), true)
       const tapBall = async expected => {
         await app.evaluate(async ({BrowserWindow}, number) => {
           const win = BrowserWindow.getAllWindows()[0]
           const until = Date.now() + 8000
+          // Electron 45 omits additionalArguments from getLastWebPreferences().
+          // Only inspect the shell's direct about:blank controls, never a game.
+          let ball
           while (Date.now() < until) {
-            const ball = win.contentView.children[2]
-            const wc = ball?.webContents
-            if (ball?.getVisible() && wc && !wc.isLoading() &&
-                await wc.executeJavaScript('document.body?.textContent') === String(number)) {
-              for (const type of ['mouseDown','mouseUp']) wc.sendInputEvent({type,x:20,y:20,button:'left',clickCount:1})
-              return
+            for (const view of win.contentView.children) {
+              const wc = view.webContents
+              if (!view.getVisible() || wc?.getURL() !== 'about:blank' || wc.isLoading()) continue
+              const label = await wc.executeJavaScript('document.querySelector(\'body[role="button"][aria-label="Next tab"]\')?.textContent')
+              if (label == null) continue
+              ball = view
+              if (label === String(number)) {
+                for (const type of ['mouseDown','mouseUp']) wc.sendInputEvent({type,x:20,y:20,button:'left',clickCount:1})
+                return
+              }
             }
             await new Promise(resolve => setTimeout(resolve, 40))
           }
-          const ball = win.contentView.children[2]
           throw Error('Floating control missing ' + JSON.stringify([number, win.contentView.children.length,
             ball?.getBounds(), ball?.getVisible()]))
         }, expected)
@@ -217,8 +231,31 @@ async function smoke(executable, {quick = false, launcher = launch} = {}) {
       await page.waitForFunction(id => document.querySelector('.pane:not([hidden])').dataset.tabId === id, rows[1].id)
       await tapBall(2)
       await page.waitForFunction(id => document.querySelector('.pane:not([hidden])').dataset.tabId === id, rows[0].id)
-      await page.evaluate(() => document.exitFullscreen())
+      await app.evaluate(({BrowserWindow}) => {
+        const wc = BrowserWindow.getAllWindows()[0].contentView.children[0].children[0].webContents
+        wc.focus()
+        for (const type of ['keyDown','keyUp']) wc.sendInputEvent({type, keyCode:'Escape'})
+      })
       await page.waitForSelector('body:not(.floating-tabs)')
+      assert.deepEqual(await app.evaluate(({BrowserWindow}) => {
+        const win = BrowserWindow.getAllWindows()[0]
+        return {fullscreen:win.isFullScreen(), bounds:win.getBounds()}
+      }), {fullscreen:false, bounds:normalBounds})
+      assert.equal(await exec(app, 0, 'documentId'), documentId)
+      // Losing keyUp while switching out of fullscreen must not suppress
+      // the next physical press. Keep held repeats consumed in both states.
+      for (const entering of [true, false]) {
+        await app.evaluate(({BrowserWindow}) => {
+          const wc = BrowserWindow.getAllWindows()[0].contentView.children[0].children[0].webContents
+          wc.focus()
+          for (const isAutoRepeat of [false, true]) {
+            let handled = false
+            wc.emit('before-input-event', {preventDefault() { handled = true }}, {type:'keyDown', key:'F11', isAutoRepeat})
+            if (!handled) throw Error('F11 leaked to the focused game')
+          }
+        })
+        await page.waitForFunction(async expected => (await wutDesktop.fullscreen('get')).window === expected, entering)
+      }
       assert.equal(await exec(app, 0, 'documentId'), documentId)
       await page.fill('#address', url + 'next')
       await page.press('#address','Enter')

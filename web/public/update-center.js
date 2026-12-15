@@ -1,4 +1,4 @@
-// Standalone so that the previous launcher can also return to Preview.
+// Shared by the bundled launcher and the pinned rollback version.
 (() => {
   if (!['https:', 'http:'].includes(location.protocol) || window !== top ||
       !isSecureContext || !('serviceWorker' in navigator)) return;
@@ -31,14 +31,19 @@
     install.after(panel);
     let catalog, busy = false;
     const target = () => catalog?.active === 'stable' ? 'preview' : 'stable';
-    const name = key => key === 'stable' ? 'Stable' : 'Preview';
+    const published = () => catalog?.releaseChannel === 'stable';
+    const name = key => published()
+      ? key === 'stable' ? t('Previous Stable', 'Stable รุ่นก่อน') : 'Stable'
+      : key === 'stable' ? 'Stable' : 'Preview';
     const playing = () => !!document.querySelector('#panes iframe,#panes webview,#panes .pane');
     const message = key => ({
       busy:t('Save your game and close other tabs and Wut windows before switching.','บันทึกเกมแล้วปิดแท็บและหน้าต่าง Wut อื่นก่อนเปลี่ยนรุ่น'),
       schema:t('Cannot confirm compatibility with your saved data. This build is still active.','ยืนยันความเข้ากันได้ของข้อมูลไม่ได้ ยังคงใช้รุ่นเดิม'),
       changed:t('An update is waiting. Review it and check again.','มีรุ่นใหม่รออยู่ ตรวจสอบการอัปเดตแล้วลองอีกครั้ง'),
       integrity:t('Download or verification failed. Your current version is still active.','ดาวน์โหลดหรือตรวจสอบไฟล์ไม่สำเร็จ ยังใช้รุ่นเดิม'),
-      unavailable:t('No verified Stable package in this build.','ชุดนี้ยังไม่มีไฟล์ Stable ที่ตรวจสอบแล้ว'),
+      unavailable:published()
+        ? t('No previous release is available.','ไม่มีรุ่นก่อนหน้าที่พร้อมใช้งาน')
+        : t('No verified Stable package in this build.','ชุดนี้ยังไม่มีไฟล์ Stable ที่ตรวจสอบแล้ว'),
       ready:t('The listed versions are ready for review.','ตรวจสอบเวอร์ชันที่มีให้เลือกแล้ว'),
       blocked:t('Open this app in a supported browser and allow offline storage.','เปิดในเบราว์เซอร์ที่รองรับและอนุญาตพื้นที่จัดเก็บออฟไลน์')
     })[key] || '';
@@ -50,7 +55,10 @@
       if (!catalog) return;
       versions.textContent = ['stable','preview'].map(key => name(key)+' '+(catalog[key]||'—') +
         (catalog.active === key ? t(' (current)',' (กำลังใช้)') : '')).join('   ·   ');
-      notes.textContent = t('Stable is the released version. Preview adds adjustable streaming, Auto Fit and optional WUT2 relay pairing. Earlier versions may hide newer settings and hosts.',
+      notes.textContent = published()
+        ? t('You can return to the previous Stable version. It may hide newer settings and hosts.',
+            'คุณกลับไปใช้ Stable รุ่นก่อนได้ รุ่นก่อนอาจไม่แสดงการตั้งค่าหรือโฮสต์ที่เพิ่มในรุ่นใหม่')
+        : t('Stable is the released version. Preview adds adjustable streaming, Auto Fit and optional WUT2 relay pairing. Earlier versions may hide newer settings and hosts.',
         'Stable คือรุ่นเผยแพร่แล้ว Preview เพิ่มการปรับการรับภาพ Auto Fit และการจับคู่ WUT2 ผ่าน Relay ที่เลือกเอง รุ่นเก่าอาจไม่แสดงค่าหรือโฮสต์รุ่นใหม่');
       const label = name(target())+' '+catalog[target()];
       change.textContent = t('Switch to ','เปลี่ยนเป็น ')+label;

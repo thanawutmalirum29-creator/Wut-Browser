@@ -1,67 +1,48 @@
-# Wut Browser — current handoff
+# Wut Browser 0.3.7 Stable
 
-Updated: 2026-12-15 08:01 Asia/Bangkok. Continue PR #31 and the existing plan. Earlier complete checkpoints and original failed/cancelled evidence remain preserved.
+The owner requested a single version for Android (code 13), Windows, Linux, Web and Cloud. [PR #32](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/32) must pass short CI before merge. [Release controls](docs/RELEASE_PIPELINE.md) require all five Cloud smoke measurements and record continuous testing as `not_run` for this version. No 30, 60 or 120 minute workload is scheduled for this release.
 
-## Owner instruction and release boundary
+Check [the published release](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/latest) and its signed upgrade evidence for the actual distribution status. Windows automation covers OS input. Physical Thai/English IME and reconnecting the original Windows and Android pair on a real network remain separate field checks.
 
-**No intermediate 30/60-minute endurance. Run both only on the final frozen candidate before release.** Development used the existing `[qualify-shards]` mode with the complete short/native gates unchanged. All short qualification is now accepted. The next documentation head must pass the short PR gates; final endurance will run exactly once on the frozen, normally merged main source before release. See the reviewed sequencing decision below.
+## Historical checkpoint before 0.3.7
 
-Stable remains [v0.2.0](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.2.0), Android code11; production Web0.3.5. Candidate Android/Desktop/Cloud0.2.1 code12 and Web0.3.6 remain unreleased. Target **v0.2.1-preview, prerelease, not Latest**. Keep production Web pin and signing assets unchanged.
+# Wut Browser — Desktop / Cloud P0 handoff
 
-## Verified identities
+Updated: 2026-12-15 10:09 Asia/Bangkok. This is an isolated candidate, not accepted or released.
 
-| Item | Identity |
-| --- | --- |
-| [PR #31](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/31) short-qualified head | `8e4a54b947ee63d32b8259fc19135c77eb197c6e` on `feature/smart-streaming-host` |
-| Actual tested merge / exact tree | `a1db52f94668656eac8ab89f61745c38ac028282` / `d6bcaded77a253b497ef6c8922e10b3913d3cb4d`; merge parents mainf38 + head8e4 |
-| Main/base | `f38df59e7a7575b39edee96cdb0f5d03ae1b7c5e`; PR29/30 already ancestors |
-| Complete native evidence published | `work/continuous-20261215` at `633d480bc80c4a64e311ae34d8598190f0fa63ce`, tree `ee27688c31500ab4e2b7ecb13fd00e1230874431` |
-| API35 evidence predecessor | `8bdc5688d304b0389b25770ac54f6aac39bbb633`, tree `04947acb979774b3dbf3f20ad6430220cc3ff832` |
-| All shadow/Web/Runtime originals | Earlier continuation checkpoints `057eece`, `384b040`, `ccffddc`; preserved ancestors, not substitute results |
+## Current state
 
-Server-authored IDs differ from local author IDs. Verify exact full tree equality and live expected-head leases. Root alone moves refs. Final publication must descend from remote8e4 and preserve continuation history; use the latest continuation commit as an additional parent if necessary. A stale CLI mirror is not authority for a remote ref. Final head/run identity will be recorded after publication; this document does not invent that future SHA.
+Progress remains **52% (11/21 original rubric)**. Root plus three real agents are active. The published [v0.2.1-preview](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.2.1-preview) is complete at `eefcbb041b2a285bc1145794867d6aa33c948ba8`; release run49446128395 succeeded with19 verified public assets. Stable Latest v0.2.0 and production Web0.3.5 remain unchanged. Release provenance and prior checkpoints are preserved on [continuation commit4511736](https://github.com/thanawutmalirum29-creator/Wut-Browser/tree/4511736684bf3b5e8720e891f1c43a13b6f84d3d/docs/evidence/release-v0.2.1-preview-49446128395).
 
-## Accepted short qualification
+The owner reported Windows Host a6eabf/session6 unable to reconnect, Desktop keyboard interference and trapped fullscreen. Exact user-device diagnosis is still pending their versions/copied connection report. Do not attribute the reported incident solely to the source defects found here.
 
-| Scope | Actual accepted originals |
-| --- | --- |
-| [Main CI49426996803](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996803) | **Attempt2 SUCCESS**, aggregate152158271627 success; all24 jobs terminal |
-| JVM | 119 pass: App53 + Core66, zero skips; actual17 XML originals and immutable build-input ZIP verified |
-| Android API35 | 42 complete: **40 pass +2 exact allowed provider skips**, zero failures. Corrected profile case passes EN/TH, owned Go-to-tab search needs zero swipes |
-| Android canonical / shadows | 68 complete: **60 pass +8 explicit phase skips**; all8 shadow comparisons and9 upgrade phases pass unchanged validators |
-| Desktop | Linux72/72 and Windows72/72; original installer/package and actual launch records validated |
-| Host | 28/28; Direct/Caddy/TURN, restart, image and source/archive proofs validated |
-| Cloud smoke | All five original 1/2/4/6/8-stream samples pass unchanged input/source validators |
-| Cloud Play | Retry job152157206359: **150/150**, zero fail/skip/cancel; same150-case inventory and unchanged source, concurrency, sandbox and launch deadline |
-| [Web49426996777](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996777) | All8 required jobs and unchanged full gate pass; all9 original ZIPs verified |
-| [Runtime49426996765](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49426996765) | All4 required jobs and unchanged full gate pass; all5 original ZIPs verified; prototype scope only |
+## Candidate changes and ownership
 
-**One selective retry, fully preserved:** attempt1 failed only because the initial sandboxed Chromium launch exceeded its existing12s before the native lease scenario began (149/150). Root waited until every native job was terminal and retained actual originals before retrying that exact Cloud job once. Attempt2 passes150/150. Aggregate independently resolves20 carried executions and all18 input artifacts to their original producer attempt1; only Cloud and aggregate actually ran in attempt2. Do not relabel carried jobs or erase the original failure. Retry log SHA256 `8f8699347809b051d7de380d518d6a412bc1a74d6212e1cdbe27ada83c9dd22e`.
+- Root: main-process Escape/F11 for shell and native game WebContents, independent native/website fullscreen state, sandboxed exit surface above games, restored bounds/menu/focus/floating split state. No game navigation, reload, profile replacement or data clearing to exit.
+- Host agent: consent-bound encrypted WUT2 authority survives an authorized runtime restart. Grants and mutation replay reservations commit before dispatch. Stateful frame suspend/resume replay is fenced by a durable per-device one-second timestamp reservation. Runtime lifetime lock prevents an old worker from writing over a replacement worker's state.
+- Web agent: native Desktop keyboard/IME default; optional Wut Keyboard retained. Cloud input targets retire on blur, reject delayed stale focus ACKs and preserve composition ownership. Thai/English status text distinguishes authenticated recovery/refusal/busy and unconfirmed reachability without inventing power-off or session loss. Android/iPad default policy is retained. Passive sticky private-field classification remains active.
+- QA: independent replay/focus/security reviews; actual Windows SendInput/fullscreen20-cycle harness, original-eef negative control, composite PNGs, bounded GDI video if available, Local/Cloud Unicode input and isolation, both-gateway outage and exact-identity recovery. Existing CI gates are retained; new native comparison is additive.
 
-Short-source changes are only the two independently reviewed test corrections plus the previously owner-directed ROADMAP scheduling update: Android rechecks the same exact owned target after a newer viewport observation before swiping; Cloud checks the observed rejected-down plus release-only-up and exact bindings/profile acknowledgement. Product code, selectors, assertions, deadlines and validators were not relaxed. Full fresh qualification above now validates the combined source. Earlier diagnostics remain scoped diagnostics.
+## Evidence obtained so far
 
-## Final qualification and release
+Source-level and bounded tests are real but are not Windows/device acceptance. Independent Host replay/state suites11/11 passed; real AES/TCP bounded fixture and startup controls4/4 passed with browser/interface stubs explicitly labelled. Desktop focused tests/build and input-policy/focus/status cases passed. Failed original cases are preserved by the agents; do not relabel them as passes.
 
-**Reviewed sequencing correction:** the existing main verifier accepts only `mode=test` PR receipts. An incremental final Preview PR would pass its own gates but cannot supply main release reuse, so it would cause a second30/60 run. Root, Web, Host and independent QA reviewed the unchanged code. Under the owner's later final-before-release instruction, use a short PR followed by one full actual-main Preview qualification. This changes scheduling only; all durations, suites, assertions, validators and protected release gates remain required.
+A short eight-stream AES/fsync benchmark covered960 frames at136 and16000 mutation nonces, using exactly2 durable reservations. Near-cap p95 was14.66ms versus204.5ms before the reservation optimization. This measures encrypted checkpoint overhead, not game rendering or physical-network performance.
 
-1. Publish this reviewed documentation/evidence head under `[qualify-shards]` and wait for its actual short PR gates. All7 component input fingerprints match8e4; reuse only when the unchanged planner validates original files, suites, current environment, lineage and producer identities. Do not change ROADMAP.md or docs/RELEASE_NOTES.md to force cache invalidation.
-2. Before merge, recheck actual head/base, successful short runs, active release/recovery/publication work, overlapping PRs and tag/release collisions. Follow the existing repository operational guard: never advance main while exact-SHA publication is active. Then normal merge31 with genuine commit prefix `[publish-preview-v0.2.1] ` and the exact expected head.
-3. Freeze that actual main SHA. Verify its existing planner selects full `mode=test`, Preview channel and independent8-stream **30/60-minute** jobs. Full native canonical/API35/all8 shadows/upgrades, JVM, Cloud150, five smokes, Host/Desktop/packages and applicable Web/Runtime all remain required on this release source. Never mark a queued/skipped job as passed. The expected full main run is the single final endurance stage.
-4. Only after successful exact-main CI and original evidence verification can the existing release workflow proceed through protected signing, certificate continuity, production-signed11→12 install-over, package assembly/verification and public downloads. Native fixture upgrades do not replace the signed upgrade gate. Keep all later status/evidence commits on the continuation branch so main stays frozen.
-5. Publish **v0.2.1-preview, prerelease, not Latest**; independently read back StableLatestv0.2.0 and the production Web0.3.5 pin. Physical Android/iPad/Safari, real carrier/reboot/gameplay/external-host and Stable120-minute acceptance remain pending. No paid infrastructure or public relay.
+Local actual Chromium/display and runtime-lock setup are unavailable in this executor (missing Chromium binary/CDN failure and denied native Unix sockets). Do not use sandbox/TLS bypasses or substitute those setup failures for actual test results. CI must run the real Windows/Linux/native/browser paths on the exact candidate.
 
-Old run49418134247 is cancelled, not qualified. All native jobs completed before its two intermediate endurance jobs stopped at2026-12-14T23:46:22Z. Its cancelled aggregate and old48af endurance are not acceptance of this candidate.
+## Acceptance still required
 
-## Progress and team
+See [Desktop P0 acceptance](docs/DESKTOP_P0_ACCEPTANCE.md). Before merge/release, inspect raw current-source CI evidence, native20-cycle result, both-route outage recovery, per-tab storage/document identity and update/install checks. Actual Windows↔Android on an authorized user network, physical Thai/English keyboard and installed IME are still pending. OS SendInput Unicode is useful additional evidence, not a physical keyboard/IME claim. Missing video stays pending rather than being replaced by a PNG sequence.
 
-**10/21 =47.6%, rounded48%.** Original rubric remains: connection fixes, Smart Streaming, Update Center, Universal Host/recovery and Preview each2/3; physical devices/networks0/3; Stable/final organization0/3. Partial tests do not advance a stage.
+Local Desktop retains standard Chromium shortcuts. Cloud supports the tested text/navigation and semantic A/C/X/V path; legacy Hosts do not advertise Z/Y/Home/End/Delete. Unsupported edits are blocked explicitly; full support for those advanced remote edits remains open. No blanket shortcut-completion claim.
 
-Root: exact-tree integration, final qualification, release. Host/Android: native/Host/Desktop provenance and signed-upgrade readiness. Web: Web/Runtime reuse and public Web asset acceptance. QA: independent Cloud/final endurance/aggregate and producer validation. Four actual agents including Root; reassign completed workers immediately. Root alone moves refs, merges or releases.
+The runtime lock contains the combined dead-daemon/blocked-orphan case, but there is no new autonomous orphan-reaper path. A manually killed fixture proves lock release after actual process exit, not autonomous recovery of that combined fault. Release targets here are Linux/Windows; no macOS recovery claim.
 
-## Evidence and history
+## Next action / preservation
 
-- [Native complete originals](docs/evidence/android-native-8e4-20261215/), [short-CI closure and producer proofs](docs/evidence/qualification-8e4a54b-retry-20261215/), [component originals](docs/evidence/qualification-8e4a54b-20261215/).
-- [Cloud retry](docs/evidence/cloud-retry-8e4-20261215/) and [final planning](docs/evidence/final-preview-planning-20261215/), [independent readiness snapshot](docs/evidence/preview-readiness-8e4-20261215/), [final freeze publication receipts and independent one-final-main confirmation](docs/evidence/final-preview-freeze-20261215/).
-- [Web/Runtime originals and review](docs/evidence/web-review-20261215/), [source publication and original Cloud failure](docs/evidence/qualification-8e4a54b/).
-- [Complete previous handoff](docs/checkpoints/20261215-0754/AI_HANDOFF.md) and [previous status](docs/checkpoints/20261215-0754/PROJECT_STATUS.md); earlier archives/checkpoints remain intact.
-- [Roadmap](ROADMAP.md), [master plan](docs/MASTER_PLAN.md), [release controls](docs/RELEASE_PIPELINE.md), [reuse policy](docs/CI_REUSE.md), [current status](PROJECT_STATUS.md).
+Open the isolated `fix/desktop-p0-20261215` candidate as a draft PR with short `[qualify-shards]` qualification. Inspect and fix actual failures before further scope. Do not merge while acceptance is incomplete. Root alone writes refs, integrates and publishes. Keep main separate from this candidate.
+
+The owner cancelled intermediate30/60-minute tests. The original final Preview pair passed once; this candidate starts no intermediate endurance. A later release still needs its unchanged final gates on its own source.
+
+Earlier main handoff/status are preserved in [this archive](docs/handoffs/20261215-desktop-p0/). Source component reviews: Root86f6c87 + later fullscreen ownership fix; Web cb5e239/e90664d/b9fb120/6994977/ced9162; Host7d5aee1/552bdac/27535ca; QA be439c8/d763500/b88f28c/8355349/6e63d7e. Root integrated these in one isolated worktree. Current GitHub CI head/PR will be recorded on the durable continuation branch after opening.

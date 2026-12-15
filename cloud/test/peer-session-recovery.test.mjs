@@ -153,6 +153,34 @@ test('an ended session stays ended without opening a replacement', {timeout:1500
   await r.unchanged()
 })
 
+test('connection explanations distinguish authenticated restoration from refusal and unconfirmed reachability',
+  {timeout:30000},async t => {
+    const r = await receiver(t)
+    const cases = [
+      [{status:403,reason:'peer'}, 'Connection refused. Check access on the Host. Keeping this tab…'],
+      [{status:429,reason:'peer'}, 'Connection busy. Retrying the same tab…'],
+      [{status:503,reason:'peer'}, 'Connection unavailable. Retrying the same tab; the Host has not confirmed its state yet…'],
+      [{reason:'network'}, 'Connection unavailable. Retrying the same tab; the Host has not confirmed its state yet…'],
+      [recovery, 'Host is restoring this tab. Retrying the same session…']
+    ]
+    for (const [error,reason] of cases) {
+      const before = await r.calls()
+      if (error.error === 'recovering') await r.fail('open',recovery)
+      await r.fail('frame',error)
+      await r.page.waitForFunction(reason => document.querySelector('#reason').textContent === reason,reason)
+      const saved = await r.page.evaluate(id => JSON.parse(sessionStorage.getItem('wut.network.tab.v1.'+id)),r.id)
+      assert.equal(saved.host,r.initial.host)
+      assert.equal(saved.token,r.initial.token)
+      assert.equal(saved.opened,true)
+      await r.onlineAfterFrame(before.filter(call => call.op === 'frame').length+2)
+      const calls = await r.calls()
+      assert.equal(calls.filter(call => call.op === 'open').length,error.error === 'recovering' ? 2 : 1,
+        'only an authenticated dormant-frame result authorizes the existing idempotent reopen')
+      assert.equal(calls.filter(call => ['control','navigate','reload','back','forward'].includes(call.op)).length,0)
+      await r.unchanged()
+    }
+  })
+
 test('authenticated recovery never replays keyboard input or unnumbered navigation',
   {timeout:20000},async t => {
     const r = await receiver(t)

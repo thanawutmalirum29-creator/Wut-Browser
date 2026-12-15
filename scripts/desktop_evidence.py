@@ -9,10 +9,10 @@ import tempfile
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile, ZIP_DEFLATED
 
+from android_versions import VERSION
 from merge_evidence import DESKTOP, REPO, check, digest, git, inputs, verify_pr
 
-VERSION = "0.2.1"
-WEB_ARCHIVE = "wut-web-0.3.6-static.zip"
+WEB_ARCHIVE = f"wut-web-{VERSION}-static.zip"
 SUFFIXES = {"linux": [".AppImage", ".deb"], "windows": ["-setup.exe", "-portable.exe"]}
 UNIT_FILES = ("desktop/test/*.test.cjs", "desktop/supervisor/test/*.test.cjs",
               "desktop/supervisor/test/gateway.integration.cjs", "desktop/host/test/*.test.mjs")
@@ -137,8 +137,11 @@ def record(platform):
     source = json.loads(Path("source.json").read_text())
     check(source["commit"] == git("rev-parse", "HEAD") and source["platform"] == platform and
           source["mode"] in ("test", "reuse") and source["inputs"] == inputs("ci", platform), "Desktop source drift")
-    check(json.loads(Path("desktop/package.json").read_text())["version"] == VERSION and
-          json.loads(Path("web/package.json").read_text())["version"] == "0.3.6", "Unexpected package versions")
+    for directory in ("desktop", "web", "cloud", "cloud/public"):
+        package = json.loads((Path(directory) / "package.json").read_text())
+        lock = json.loads((Path(directory) / "package-lock.json").read_text())
+        check(package["version"] == lock["version"] == lock["packages"][""]["version"] == VERSION,
+              f"Unexpected release version in {directory}")
     folder = Path("evidence/desktop")
     for name in package_names(platform):
         shutil.copyfile(Path("desktop/dist") / name, folder / name)

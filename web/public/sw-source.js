@@ -169,6 +169,9 @@ async function compatible() {
 async function choose(client,data) {
   const current = await selected();
   if (data.type === 'WUT_CHANNELS') return {
+    // Preserve the two cache and preference keys used by installed clients.
+    // The main bundle can itself be a published Stable release.
+    releaseChannel:SHELL.channels.releaseChannel,
     active:current ? 'stable' : 'preview', stable:stable?.version, preview:SHELL.channels.version, build:SHELL.build
   };
   if (changing || data.build !== SHELL.build || !stable ||

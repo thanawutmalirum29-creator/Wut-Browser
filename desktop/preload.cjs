@@ -8,9 +8,14 @@ if (process.isMainFrame && location.href === 'wut://app/') {
     ipcRenderer.on('wut:gesture', listener)
     return () => ipcRenderer.removeListener('wut:gesture', listener)
   }
+  api.onFullscreen = callback => {
+    const listener = (_event, state) => callback(state)
+    ipcRenderer.on('wut:fullscreen', listener)
+    return () => ipcRenderer.removeListener('wut:fullscreen', listener)
+  }
   for (const name of ['load', 'create', 'navigate', 'back', 'forward', 'quality', 'reload', 'close', 'bounds', 'control',
     'loadCloudTabs', 'saveCloudTabs', 'readSession', 'saveSession',
-    'hostStatus', 'setHost', 'inviteHost', 'peer', 'checkUpdates', 'downloadUpdate']) {
+    'hostStatus', 'setHost', 'inviteHost', 'peer', 'checkUpdates', 'downloadUpdate', 'fullscreen']) {
     api[name] = (...args) => ipcRenderer.invoke('wut:' + name, ...args)
   }
   api.onState = callback => {
@@ -24,6 +29,21 @@ if (process.isMainFrame && location.href === 'wut://app/') {
     return () => ipcRenderer.removeListener('wut:keyboard', listener)
   }
   contextBridge.exposeInMainWorld('wutDesktop', api)
+}
+if (process.isMainFrame && process.argv.includes('--wut-fullscreen-exit') && location.href === 'about:blank') {
+  window.addEventListener('DOMContentLoaded', () => {
+    document.body.style.cssText = 'margin:0;background:#242334;color:#fff;font:14px system-ui'
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.dataset.action = 'exit-fullscreen'
+    button.setAttribute('aria-label', 'Exit fullscreen (Esc)')
+    button.textContent = '⛶  Exit · Esc'
+    button.style.cssText = 'width:100vw;height:100vh;border:2px solid #b6a5ff;border-radius:6px;background:#242334;color:#fff;font:inherit;cursor:pointer'
+    button.addEventListener('click', event => {
+      if (event.isTrusted) ipcRenderer.send('wut:exit-fullscreen')
+    })
+    document.body.append(button)
+  })
 }
 if (process.isMainFrame && process.argv.includes('--wut-switcher') && location.href === 'about:blank') {
   window.addEventListener('DOMContentLoaded', () => {

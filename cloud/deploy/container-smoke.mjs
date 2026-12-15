@@ -9,7 +9,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { setTimeout as wait } from 'node:timers/promises'
 
-const image = process.argv[2] || 'wut-cloud-host:0.2.1'
+const image = process.argv[2] || 'wut-cloud-host:0.3.7'
 const root = fileURLToPath(new URL('../public/', import.meta.url))
 const profile = fileURLToPath(new URL('./container-seccomp.json', import.meta.url))
 const name = 'wut-smoke-' + randomUUID()
@@ -78,6 +78,8 @@ try {
     '--mount', 'type=bind,src=' + join(files, 'network.json') + ',dst=/opt/wut/desktop/network.json,readonly',
     image)
   assert.notEqual(command('-e', 'console.log(process.getuid())'), '0')
+  // Worker stderr is private. Detect a missing lock module before polling discovery.
+  command('-e', "require('node:assert/strict').equal(typeof require('./supervisor/runtime-lock.cjs').runtimeLock, 'function')")
   gateway()
   const id = await expectHost()
   await expectHealth(true)

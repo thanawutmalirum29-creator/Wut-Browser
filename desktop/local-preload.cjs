@@ -3,12 +3,24 @@
 // category after trusted activation, never a value, selector or selection.
 const {ipcRenderer} = require('electron')
 const editor = window.WutEditor
-editor.install()
+// Desktop fields retain Chromium's native keyboard/IME behavior. The shell's
+// explicit keyboard button can still send edits to the selected native tab.
+// Preserve the editor's sticky private-field classification without changing
+// input modes. A later show-password toggle must not expose a private preview.
+for (const name of ['pointerdown','touchstart','focus']) document.addEventListener(name, event => {
+  const field = editor.field(event.composedPath()[0])
+  if (field) editor.kind(field)
+}, {capture:true,passive:true})
 document.addEventListener('click', event => {
   if (!event.isTrusted || event.button !== 0) return
   const element = event.composedPath()[0]
   const field = editor.field(element) ?? editor.field(element.closest?.('label')?.control)
-  ipcRenderer.send('wut:field', field && field === editor.current() ? editor.kind(field) : '')
+  let kind = field && field === editor.current() ? editor.kind(field) : ''
+  if (field && /^(numeric|decimal)$/.test(field.inputMode)) {
+    if (kind === 'text') kind = 'number'
+    else if (kind === 'password') kind = 'pin'
+  }
+  ipcRenderer.send('wut:field', kind)
 }, true)
 
 // One-way, exact-origin rendering hints in the existing isolated world.

@@ -41,7 +41,11 @@ const origin = `http://127.0.0.1:${server.address().port}`; report.origin = orig
 async function exported(page, frame, index, name) {
   const ready = page.waitForEvent('download'); await frame.locator('.game').nth(index).locator('.save-game').click();
   const download = await ready, path = join(output, name + '.json'); await download.saveAs(path);
-  equal(await download.failure(), null, 'actual runtime download completes'); return JSON.parse(await readFile(path, 'utf8'));
+  equal(await download.failure(), null, 'actual runtime download completes');
+  // The download event and the parent frame's export acknowledgement travel
+  // independently. Finish both before a local save writes to the same toast.
+  await frame.locator('.game').nth(index).locator('.save-game:enabled').waitFor();
+  return JSON.parse(await readFile(path, 'utf8'));
 }
 try {
   for (const name of selected) {
@@ -84,7 +88,9 @@ try {
       const identities = await runtime.locator('.game').evaluateAll(nodes => nodes.map(node => node.dataset.instance));
       const saved = await exported(page, runtime, 0, name + '-source');
       await runtime.locator('.save-local-game').first().click();
-      await wait(async () => (await runtime.locator('#global-status').innerText()).startsWith('Saved in Wut Local files'), 'embedded Worker snapshot committed in actual local library');
+      await runtime.locator('.game').first().locator('.save-local-game:enabled').waitFor();
+      assert.match(await runtime.locator('#global-status').innerText(), /^Saved in Wut Local files/,
+        'embedded Worker snapshot committed in actual local library');
       await page.locator('[data-nav="localFiles"]').click();
       await wait(async () => await page.locator('[data-local-library]').getAttribute('data-state') === 'ready', 'launcher library initialized');
       await page.locator('[data-lf-game-id]').waitFor(); equal(await page.locator('[data-lf-game-id]').count(), 1, 'runtime save is visible in the real launcher library');

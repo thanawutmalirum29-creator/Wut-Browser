@@ -9,6 +9,25 @@ SMOKE = (1, 2, 4, 6, 8)
 DURATIONS = {"smoke": (), "preview": (30, 60), "stable": (30, 60, 120)}
 
 
+def release_workload(channel):
+    """The 0.3.7 Stable release uses the five short measurements only."""
+    from android_versions import VERSION, CODE
+    require(channel in ("preview", "stable"), "Invalid release channel")
+    if (channel, VERSION, CODE) == ("stable", "0.3.7", 13):
+        return "smoke"
+    return channel
+
+
+def require_release_measurements(ci):
+    policy = release_workload(ci["releaseChannel"])
+    status = "not_run" if policy == "smoke" else "verified"
+    require(ci["cloudEndurance"] == status, "Incorrect endurance declaration")
+    if policy == "smoke":
+        require(ci["baseChannel"] == "smoke", "Expected short Cloud qualification")
+    actual = sorted((row["streams"], row["minutes"]) for row in ci["cloudPlay"])
+    require(actual == sorted(workloads(policy)), "Incomplete Cloud Play measurements")
+
+
 def channel_for(event, payload):
     """Only the trusted base repository can request long-running PR jobs."""
     from android_versions import VERSION
@@ -30,7 +49,7 @@ def channel_for(event, payload):
     if event == "push":
         for channel in ("preview", "stable"):
             if (payload.get("head_commit") or {}).get("message", "").startswith(f"[publish-{channel}-v{VERSION}] "):
-                return channel
+                return release_workload(channel)
     return "smoke"
 
 
@@ -143,7 +162,7 @@ def stage_image(evidence, main, output):
     import re
     from merge_evidence import digest, git
 
-    name = "wut-cloud-host-0.2.1.docker.tar.gz"
+    name = "wut-cloud-host-0.3.7.docker.tar.gz"
     require(evidence.run["head_sha"] == main and evidence.run["head_branch"] == "main" and
             evidence.run["event"] in ("push", "workflow_dispatch"), "Only a main image may be published")
     # Validate the export and restart from the same latest Host job.
