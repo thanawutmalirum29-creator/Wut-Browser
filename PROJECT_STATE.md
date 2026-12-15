@@ -1,8 +1,8 @@
-# Wut Browser 0.3.7 Stable · Main packages and Cloud passed
+# Wut Browser 0.3.7 Stable · Main Android build passed, device checks running
 
-2026-12-15 06:26:27 UTC · [PR #32](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/32) · [Resume record](release-0.3.7.json)
+2026-12-15 06:32:08 UTC · [PR #32](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/32) · [Resume record](release-0.3.7.json)
 
-Both main Desktop jobs rebuilt and opened both installers. Linux job 152315893928 and Windows 152315894277 passed. On main, Cloud Play passed 165/165, Host passed 28/28 plus container and provider checks, and all five Cloud smoke jobs passed. Endurance was skipped. Both Web workflows passed. The full Android build and device checks must finish before the automated signed release begins. Keep main at 6061427.
+The Android build job 152316087585 passed on 6061427. The API 37 suite, API 35 regression and eight device groups are scheduled. Both Desktop packages per OS, Cloud and Web have passed their main jobs. Android background behavior is documented below with links to this exact source. Standard background/resume and recreation passed before merge. Physical task removal remains unverified.
 
 [Current status, exact references and next action](AI_HANDOFF.md)
 

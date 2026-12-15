@@ -1,16 +1,30 @@
-# Wut Browser 0.3.7 Stable · Main packages and Cloud passed
+# Wut Browser 0.3.7 Stable · Main Android build passed, device checks running
 
-2026-12-15 06:26:27 UTC · [PR #32](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/32) · [Resume record](release-0.3.7.json)
+2026-12-15 06:32:08 UTC · [PR #32](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/32) · [Resume record](release-0.3.7.json)
 
-Both main Desktop jobs rebuilt and opened both installers. Linux job 152315893928 and Windows 152315894277 passed. On main, Cloud Play passed 165/165, Host passed 28/28 plus container and provider checks, and all five Cloud smoke jobs passed. Endurance was skipped. Both Web workflows passed. The full Android build and device checks must finish before the automated signed release begins. Keep main at 6061427.
+The Android build job 152316087585 passed on 6061427. The API 37 suite, API 35 regression and eight device groups are scheduled. Both Desktop packages per OS, Cloud and Web have passed their main jobs. Android background behavior is documented below with links to this exact source. Standard background/resume and recreation passed before merge. Physical task removal remains unverified.
 
-- [Run 49478505632](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49478505632) · 10 success, 1 in progress, 2 skipped
+- [Run 49478505632](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49478505632) · 11 success, 2 skipped, 7 in progress, 3 queued
 - [Run 49478505616](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49478505616) · 1 success, 5 skipped
 - [Run 49478505615](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49478505615) · 5 success, 1 skipped
 
 **Next action**
 
 PR #32 is merged. Do not merge again or advance main manually. Follow main CI 49478505632 and the two Web runs. If a job fails, inspect the exact logs and retry failed jobs only for a transient cause. After main passes, track the automatic Signed Wut Browser release on this commit through post-verification. Validate v0.3.7 as Latest, 19 public assets, the signed production install-over and the live Web bundle. Update this branch with proof at each milestone.
+
+## การทำงานเบื้องหลังบน Android รุ่น 0.3.7
+
+| วิธีใช้งาน | พฤติกรรมและข้อจำกัด |
+| --- | --- |
+| เล่นในแท็บ Local แล้วสลับแอป | ในเมนูแท็บ เลือก **ตั้งเป็นแท็บเกม** แล้วกด Home เมื่อต้องการออกชั่วคราว แอปจะพยายามรักษาแท็บเกม ส่วนตัวเลือก **คงการทำงาน** เพิ่มความสำคัญของแท็บทั่วไป ระบบยังอาจจำกัดงานเมื่อหน่วยความจำเหลือน้อยหรือเครื่องร้อน |
+| ปัดแอปออกจากรายการล่าสุด | เมื่อ Android ทำลายหน้าต่าง แอปจะพยายามบันทึกข้อมูลแล้วปิด WebView ของแท็บ Local เมื่อเปิดใหม่อาจต้องโหลดหน้าและต่อเกมใหม่ |
+| ใช้โทรศัพท์เป็น Cloud Host | ต้องใช้ Android 13 ขึ้นไปและ WebView ที่รองรับ เปิด **Cloud Host** ในเมนูหลัก อนุญาตการแจ้งเตือนและตรวจให้ขึ้น **พร้อม** บริการนี้ทำงานแยกจากหน้าต่างแอป เฉพาะแท็บที่เปิดผ่านโฮสต์เท่านั้น แท็บ Local ยังทำงานตามเดิม |
+| ล็อกหน้าจอเครื่องโฮสต์ | ที่ **จัดการโฮสต์ · รหัสและอุปกรณ์** เลือก **ให้ CPU ทำงานขณะล็อกจอและมีแท็บใช้งาน** การเปิดใช้จะกินแบตเพิ่ม แอปปล่อย Wake Lock เมื่อประหยัดแบตหรือเครื่องร้อนจัด |
+| เครื่องลูกขาดการติดต่อกับ Android Host | หากไม่มีคำขอถึงแท็บราว 3 นาทีและไม่มีงานค้าง โฮสต์จะปิดหน้าและเก็บข้อมูลแท็บที่จับคู่ไว้สำหรับการเชื่อมใหม่ เกมอาจหลุด การกด **หยุด** ที่แจ้งเตือนจะล้างสิทธิ์จับคู่และข้อมูลกู้คืน การบังคับหยุดจาก Android จะหยุดบริการด้วย |
+
+[ผลทดสอบก่อนรวมโค้ด](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49474554911) ผ่านการจำลองพักและเปิดแอปซ้ำ การใช้หน่วยความจำสูง และการสร้างหน้าต่างใหม่ ยังไม่ได้วัดการปัดทิ้ง การล็อกจอระยะยาว หรือการเล่นเกมต่อเนื่องบนโทรศัพท์จริง
+
+ตรวจสอบได้จาก [เมนูโฮสต์](https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/606142767c960583c3378e7864df99093dca2c2c/app/src/main/java/dev/wut/browser/ui/CloudHostSwitch.kt#L105-L167) · [การปิดหน้าต่าง](https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/606142767c960583c3378e7864df99093dca2c2c/app/src/main/java/dev/wut/browser/MainActivity.kt#L174-L196) · [การเก็บแท็บ](https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/606142767c960583c3378e7864df99093dca2c2c/app/src/main/java/dev/wut/browser/engine/BrowserEngine.kt#L1218-L1240) · [การปิด WebView](https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/606142767c960583c3378e7864df99093dca2c2c/app/src/main/java/dev/wut/browser/engine/BrowserEngine.kt#L1293-L1320) · [บริการโฮสต์](https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/606142767c960583c3378e7864df99093dca2c2c/app/src/main/java/dev/wut/browser/host/CloudHostService.kt#L105-L143) · [ระยะพักเมื่อขาดการติดต่อ](https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/606142767c960583c3378e7864df99093dca2c2c/app/src/main/java/dev/wut/browser/host/HostSessions.kt#L305-L319)
 
 ## Source and release scope
 

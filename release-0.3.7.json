@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "observed": "2026-12-15 06:26:27 UTC",
+  "observed": "2026-12-15 06:32:08 UTC",
   "release": "v0.3.7",
   "androidCode": 13,
   "channel": "stable",
@@ -20,7 +20,7 @@
   "head": "294f9f1798a0c7f89ffecb46d328de11e38ba92d",
   "tree": "d65d69e3037015139291061a46618cdb834383b7",
   "main": "606142767c960583c3378e7864df99093dca2c2c",
-  "phase": "Main packages and Cloud passed",
+  "phase": "Main Android build passed, device checks running",
   "source": "606142767c960583c3378e7864df99093dca2c2c",
   "next": "PR #32 is merged. Do not merge again or advance main manually. Follow main CI 49478505632 and the two Web runs. If a job fails, inspect the exact logs and retry failed jobs only for a transient cause. After main passes, track the automatic Signed Wut Browser release on this commit through post-verification. Validate v0.3.7 as Latest, 19 public assets, the signed production install-over and the live Web bundle. Update this branch with proof at each milestone.",
   "runs": [
@@ -81,7 +81,7 @@
         {
           "name": "build",
           "id": 152316087585,
-          "state": "in_progress"
+          "state": "success"
         },
         {
           "name": "retire",
@@ -92,6 +92,56 @@
           "name": "cloud-endurance-${{ matrix.minutes }}",
           "id": 152316089229,
           "state": "skipped"
+        },
+        {
+          "name": "device-tests-api35-regression",
+          "id": 152318614533,
+          "state": "in_progress"
+        },
+        {
+          "name": "device-api37-network-profiles",
+          "id": 152318614631,
+          "state": "in_progress"
+        },
+        {
+          "name": "device-api37-browser-cloud",
+          "id": 152318614635,
+          "state": "in_progress"
+        },
+        {
+          "name": "device-tests",
+          "id": 152318614647,
+          "state": "in_progress"
+        },
+        {
+          "name": "device-api37-isolation",
+          "id": 152318614649,
+          "state": "in_progress"
+        },
+        {
+          "name": "device-api37-published-source-migration",
+          "id": 152318614650,
+          "state": "queued"
+        },
+        {
+          "name": "device-api37-same-source-upgrade",
+          "id": 152318614711,
+          "state": "queued"
+        },
+        {
+          "name": "device-api37-localization",
+          "id": 152318614721,
+          "state": "in_progress"
+        },
+        {
+          "name": "device-api37-controls",
+          "id": 152318614732,
+          "state": "in_progress"
+        },
+        {
+          "name": "device-api37-profile-upgrade",
+          "id": 152318614806,
+          "state": "queued"
         }
       ]
     },
@@ -221,6 +271,17 @@
       "windows": 152315894277,
       "cloudHost": 152316087524,
       "cloudPlay": 152316087446
+    },
+    "androidBuild": 152316087585,
+    "androidLifecycle": {
+      "deviceEvidence": [
+        16850112865,
+        16849417142
+      ],
+      "localJsAfterActivityDestroyed": false,
+      "hostProcess": ":cloud_host",
+      "hostTabIdleSeconds": 180,
+      "physicalSwipe": "not_tested"
     }
   }
 }
