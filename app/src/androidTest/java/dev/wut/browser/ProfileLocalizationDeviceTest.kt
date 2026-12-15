@@ -233,7 +233,16 @@ class ProfileLocalizationDeviceTest {
             ready(id)
             assertEquals(ownedProfile, main { WebViewCompat.getProfile(requireNotNull(engine.webView(id))).name })
             assertEquals(JSONObject.quote(marker), javascript(id, "localStorage.getItem('wut-profile-localization-owned')"))
-            profileLabels.put(revealProfileAction(device, t("Go to tab", "ไปยังแท็บ"), profileScroll, gestures).text)
+            // The same visible button changes its label after reopening. A swipe
+            // during recomposition can dismiss a short sheet and reach the tab strip.
+            // Observe the owned row again without moving the sheet or replaying a tap.
+            val goToTab = t("Go to tab", "ไปยังแท็บ")
+            var reopenedControl: ProfileAction? = null
+            waitFor("The reopened profile shows the Go to tab action") {
+                reopenedControl = findProfileAction(device, goToTab)
+                reopenedControl != null
+            }
+            profileLabels.put(requireNotNull(reopenedControl).text)
             row.put("retainedProfileReopen", JSONObject().put("status", "passed").put("profileId", ownedProfile)
                 .put("actualNativeProfileId", ownedProfile).put("closedTabId", closedTab).put("reopenedTabId", id)
                 .put("retainedMarkerUnchanged", true))
