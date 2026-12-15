@@ -1,0 +1,158 @@
+{
+  "schema": 1,
+  "reviewedAt": "2026-12-15 02:16:31 UTC",
+  "scope": "original decoded job log and live GitHub execution/artifact metadata; raw JSON archive not independently validated while executor is offline",
+  "status": "log_and_metadata_verified_raw_qualification_pending",
+  "source": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+  "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+  "runId": 49436365369,
+  "producerAttempt": 1,
+  "job": {
+    "id": 152174496311,
+    "run_id": 49436365369,
+    "workflow_name": "Android build and device tests",
+    "head_branch": "main",
+    "run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/runs/49436365369",
+    "run_attempt": 1,
+    "node_id": "CR_kwDOWQmS-c8AAAAjbk6KNw",
+    "head_sha": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+    "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/jobs/152174496311",
+    "html_url": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49436365369/job/152174496311",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-15T01:14:25Z",
+    "started_at": "2026-12-15T01:14:27Z",
+    "completed_at": "2026-12-15T02:15:08Z",
+    "name": "cloud-endurance-60",
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1,
+        "started_at": "2026-12-15T01:14:28Z",
+        "completed_at": "2026-12-15T01:14:29Z"
+      },
+      {
+        "name": "Compare runner with evidence job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2,
+        "started_at": "2026-12-15T01:14:29Z",
+        "completed_at": "2026-12-15T01:14:29Z"
+      },
+      {
+        "name": "Matching runner image",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3,
+        "started_at": "2026-12-15T01:14:29Z",
+        "completed_at": "2026-12-15T01:14:29Z"
+      },
+      {
+        "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4,
+        "started_at": "2026-12-15T01:14:29Z",
+        "completed_at": "2026-12-15T01:14:39Z"
+      },
+      {
+        "name": "Run ./.github/actions/cloud-sample",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5,
+        "started_at": "2026-12-15T01:14:39Z",
+        "completed_at": "2026-12-15T02:15:06Z"
+      },
+      {
+        "name": "Post Run ./.github/actions/cloud-sample",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 9,
+        "started_at": "2026-12-15T02:15:06Z",
+        "completed_at": "2026-12-15T02:15:06Z"
+      },
+      {
+        "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 10,
+        "started_at": "2026-12-15T02:15:06Z",
+        "completed_at": "2026-12-15T02:15:06Z"
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 11,
+        "started_at": "2026-12-15T02:15:06Z",
+        "completed_at": "2026-12-15T02:15:06Z"
+      }
+    ],
+    "check_run_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/check-runs/152174496311",
+    "labels": [
+      "ubuntu-latest"
+    ],
+    "runner_id": 1000002516,
+    "runner_name": "GitHub Actions 1000002516",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions"
+  },
+  "artifact": {
+    "id": 16835525448,
+    "node_id": "MDg6QXJ0aWZhY3QxNjgzNTUyNTQ0OA==",
+    "name": "cloud-streams-8-60-1",
+    "size_in_bytes": 31196,
+    "url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16835525448",
+    "archive_download_url": "https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/actions/artifacts/16835525448/zip",
+    "expired": false,
+    "digest": "sha256:958fe4aa4338d6108caba67f96385948f96d254b65adf03f1c3b290d0cf05f31",
+    "created_at": "2026-12-15T02:15:05Z",
+    "updated_at": "2026-12-15T02:15:05Z",
+    "expires_at": "2027-01-14T02:15:05Z",
+    "workflow_run": {
+      "id": 49436365369,
+      "repository_id": 1493799673,
+      "head_repository_id": 1493799673,
+      "head_branch": "main",
+      "head_sha": "eefcbb041b2a285bc1145794867d6aa33c948ba8"
+    }
+  },
+  "originalLog": {
+    "path": "cloud-endurance-60-job-152174496311.log",
+    "bytes": 20092,
+    "sha256": "e46602cec6ca507fb353b2b337b6b0d4ccde6514bfa649534d6d9fb386953168",
+    "gitBlob": "7e3cb956197c669c089f8df2ef4da5a70c1cc53c",
+    "preservation": "exact UTF-8 bytes of connector-decoded original text, including initial BOM and final newline; no gzip/normalization"
+  },
+  "observations": {
+    "sourceCheckoutMatches": true,
+    "sampler": "node cloud/test/multiscreen.mjs --streams \"$STREAMS\" --minutes \"$MINUTES\" > \"streams-$STREAMS-$MINUTES.json\"",
+    "streams": 8,
+    "minutes": 60,
+    "channel": "preview",
+    "node": "v24.24.0",
+    "chromium": "/usr/bin/google-chrome",
+    "unchangedSuiteEnvironment": {
+      "WUT_TEST_NO_SANDBOX": "1"
+    },
+    "samplerActionDurationMs": 3618401,
+    "samplerActionConclusion": "success",
+    "jobCompletedAt": "2026-12-15T02:15:08Z",
+    "uploadedName": "cloud-streams-8-60-1",
+    "uploadedArtifactIdMatches": true,
+    "uploadedDigestMatches": true,
+    "uploadedBytesMatch": true,
+    "rawReportWasRedirected": true
+  },
+  "qualification": {
+    "rawArchiveBytesHashedLocally": false,
+    "rawReportRead": false,
+    "sourceHashManifestValidated": false,
+    "checkpointCountersValidated": false,
+    "allExistingReleasePredicatesStillRequired": true,
+    "decision": "Do not qualify solely from successful sampler/job/upload metadata. Existing unchanged aggregate and independent release validation must read, hash and validate the original archive; local replay unavailable."
+  },
+  "reviewedBy": "qa_security"
+}

@@ -1,0 +1,51 @@
+{
+  "baseTree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+  "tree": "2ca23193db0103b053a7f6bde58b3ce4e2dde4f9",
+  "leaves": 5246,
+  "changes": [
+    {
+      "path": "docs/TRANSPORT_BENCHMARK.md",
+      "old": null,
+      "sha": "09dfb0193157f3ce6077c89ec30e816e359927ee",
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/transport-benchmark-continuation-eefcbb04/proposal.json",
+      "old": null,
+      "sha": "13647a8215c90a8dc86907758d45c218ddffb225",
+      "mode": "100644"
+    },
+    {
+      "path": "web/tests/loopback-pacer-lifecycle.test.mjs",
+      "old": null,
+      "sha": "3b66c5aa1b9ed128d13f9688fe78bf7c67b65c2b",
+      "mode": "100644"
+    },
+    {
+      "path": "web/tests/loopback-pacer.test.mjs",
+      "old": null,
+      "sha": "59b621fde1de50701ad89c2a12846fcf7b78ca1e",
+      "mode": "100644"
+    },
+    {
+      "path": "web/tests/support/loopback-pacer.mjs",
+      "old": null,
+      "sha": "a320ed96566cba5d5c7f8e1cd99ff1533c6ca599",
+      "mode": "100644"
+    },
+    {
+      "path": "web/tests/transport-benchmark.mjs",
+      "old": null,
+      "sha": "91f1f75dfede7c200af3ad301bb014bb953d0a92",
+      "mode": "100644"
+    }
+  ],
+  "removed": [],
+  "complete": true,
+  "sourceUnchanged": true,
+  "testsPending": true,
+  "branch": "work/transport-benchmark-current-20261215",
+  "commit": "845124b6331b49f606ee53c0c506e12499edea95",
+  "prOpened": false,
+  "mainModified": false
+}

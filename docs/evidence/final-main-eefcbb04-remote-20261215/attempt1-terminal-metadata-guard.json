@@ -1,0 +1,198 @@
+{
+  "schema": 1,
+  "reviewedAt": "2026-12-15 02:15:57 UTC",
+  "reviewedBy": "qa_security",
+  "status": "terminal_metadata_guard_passed_for_one_unchanged_localization_retry_only",
+  "qualification": "pending required unchanged remote aggregate and independent release raw validation; local canonical/endurance replay unavailable",
+  "source": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+  "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+  "runId": 49436365369,
+  "attempt": 1,
+  "jobs": {
+    "total": 25,
+    "successful": 22,
+    "failed": [
+      {
+        "id": 152177352703,
+        "name": "device-api37-localization"
+      }
+    ],
+    "skipped": [
+      "retire",
+      "verify-complete-evidence"
+    ]
+  },
+  "artifacts": {
+    "total": 25,
+    "allExactSource": true,
+    "allDigestIdentitiesPresent": true,
+    "allUnexpired": true,
+    "existing24IdentitiesUnchanged": true,
+    "localArchiveValidationClaimed": false,
+    "originals": [
+      {
+        "id": 16835525448,
+        "name": "cloud-streams-8-60-1",
+        "digest": "sha256:958fe4aa4338d6108caba67f96385948f96d254b65adf03f1c3b290d0cf05f31",
+        "size": 31196
+      },
+      {
+        "id": 16833595005,
+        "name": "android-device-test-evidence-1",
+        "digest": "sha256:f119c5148374738d5cd1daab68e238a504e30e2b110c8256206b27a7920bdc62",
+        "size": 22405502
+      },
+      {
+        "id": 16833190620,
+        "name": "shadow-same-source-upgrade-1",
+        "digest": "sha256:4af44d819df97c7b19a0214b8753726035929d665857c4216588e031b5dafec8",
+        "size": 1224250
+      },
+      {
+        "id": 16833125184,
+        "name": "shadow-controls-1",
+        "digest": "sha256:f2110f55c08c37a14515458a073fe0b123f1829fbc663ddc5f87d8eb8c56c720",
+        "size": 7644795
+      },
+      {
+        "id": 16832894002,
+        "name": "cloud-streams-8-30-1",
+        "digest": "sha256:4bba503c41887c93fa55d02cf5c9476cd0b86e89a2d7dcc8064b798b83c30b59",
+        "size": 18311
+      },
+      {
+        "id": 16832390162,
+        "name": "source-linux-1",
+        "digest": "sha256:9257441e6374fb5a5172c413fc375690389a3c4b0806b8405af92d09e216e71c",
+        "size": 3042
+      },
+      {
+        "id": 16832231975,
+        "name": "shadow-network-profiles-1",
+        "digest": "sha256:61941d235cf6c113fdb8a11675222033fce913698667c2c6e550db3639ad8b43",
+        "size": 4435085
+      },
+      {
+        "id": 16832220833,
+        "name": "build-reports-and-debug-apk-1",
+        "digest": "sha256:391f58dd2483e9c94e27181c936d34ae839ae71dc2df7e539506b7dcadd264e3",
+        "size": 21554065
+      },
+      {
+        "id": 16832147672,
+        "name": "shadow-profile-upgrade-1",
+        "digest": "sha256:f4ebeb759f405e059e94f63f55ef35aa6b0e473cf90b4f3153a4242a7191691d",
+        "size": 1963559
+      },
+      {
+        "id": 16832087869,
+        "name": "shadow-published-source-migration-1",
+        "digest": "sha256:6b80c5c1e3b561c10ae178f51a35388c43eb66ef605587d0abc25d8ee34a3313",
+        "size": 2098599
+      },
+      {
+        "id": 16832006052,
+        "name": "cloud-streams-1-0-1",
+        "digest": "sha256:637ca0dd0b9eefc2b523e8582a68c47011f2b4f4a513d3864be111131e9e36b6",
+        "size": 2636
+      },
+      {
+        "id": 16831921062,
+        "name": "source-1",
+        "digest": "sha256:b97e12eea9592c0374e384973a460da005caa9e32821d21ecfe205ac14ba59d7",
+        "size": 3534
+      },
+      {
+        "id": 16831903037,
+        "name": "android-api35-regression-evidence-1",
+        "digest": "sha256:30fed8a134811d88b343d711af7f1060f3eae870099a79c680a5fdbc819dfb11",
+        "size": 10598296
+      },
+      {
+        "id": 16831897443,
+        "name": "cloud-streams-4-0-1",
+        "digest": "sha256:a03bad4df24f22d4aa07550d2293606f9df321f73f380af882746caeae5c77de",
+        "size": 3099
+      },
+      {
+        "id": 16831758434,
+        "name": "android-inputs-1",
+        "digest": "sha256:e3a2f7517451fa9c1b7ad4117ee9b89b1c0f4191b54e2f21f6300b671ae1e3fe",
+        "size": 108721953
+      },
+      {
+        "id": 16831686378,
+        "name": "cloud-streams-2-0-1",
+        "digest": "sha256:d878c76e5d9fde60d914ae80c06016d5ae5565f9a20d9590482719eee52e3a3b",
+        "size": 2816
+      },
+      {
+        "id": 16831649994,
+        "name": "shadow-isolation-1",
+        "digest": "sha256:2f6180a612589dec41600688f6e6c36dd0aa2d9955fd6e2b0aae688c1c1045f6",
+        "size": 5164593
+      },
+      {
+        "id": 16831571779,
+        "name": "desktop-linux-1",
+        "digest": "sha256:165332e2679ba5cc6ddb560336164823e77a8e221ca87b7db5e4072424e94a03",
+        "size": 257318403
+      },
+      {
+        "id": 16831519055,
+        "name": "desktop-windows-1",
+        "digest": "sha256:5574670356b8d883ee9b58d78c34923c75dcdd198fb164c40478e0ece09c3d87",
+        "size": 237224230
+      },
+      {
+        "id": 16831406602,
+        "name": "cloud-streams-8-0-1",
+        "digest": "sha256:1f870534f506aa54570a42f16844f82924f4fecac783d22dfea4d85d87853a3a",
+        "size": 3691
+      },
+      {
+        "id": 16831311668,
+        "name": "cloud-streams-6-0-1",
+        "digest": "sha256:42c912f4d621b6357d4572e07351568da83f1ff22bccfc5aa18df345852d9433",
+        "size": 3408
+      },
+      {
+        "id": 16831001973,
+        "name": "source-windows-1",
+        "digest": "sha256:f5993afa8f9b03f788d3d0963b66115181a3c2a6bd457acc7b49d517af0472d8",
+        "size": 3076
+      },
+      {
+        "id": 16830744684,
+        "name": "shadow-browser-cloud-1",
+        "digest": "sha256:ed6265952cc87133b0725440f11d9d6b0349d6ace3fa345c76a9f44cddb5d180",
+        "size": 3225342
+      },
+      {
+        "id": 16830474729,
+        "name": "cloud-image-1",
+        "digest": "sha256:cd426f8e9bd0dbf95649c8adafc6a9df16d7d3197b9df771ed75aa1ccc252415",
+        "size": 377793242
+      },
+      {
+        "id": 16830399643,
+        "name": "cloud-host-1",
+        "digest": "sha256:a4e15d4093e7d0f0c46856229ebe284740792cdabe4b734fa02f97fd7784dd3d",
+        "size": 3170
+      }
+    ]
+  },
+  "previousCompletedExecutionsUnchanged": 23,
+  "onlyRootMayRetry": true,
+  "noWholeWorkflowRetry": true,
+  "noAdditionalEndurance": true,
+  "retainedFailure": {
+    "job": 152177352703,
+    "originalLogGitBlob": "a2d657a3f6b4eb9489cf3c22ddb9731e39fc2319",
+    "failureReviewGitBlob": "82d317e8e4b6ebed09643dded821429d7d9d47f4"
+  },
+  "metadataSources": {
+    "latestRun": "https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49436365369",
+    "runAttempt": 1
+  }
+}

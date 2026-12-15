@@ -1,0 +1,56 @@
+{
+  "schema": "wut-offline-public-post-receipt-access-review-v1",
+  "scope": "Output-access review only, before release execution. No new tests, workflow edits, logging changes or public-byte success claim.",
+  "source": {
+    "commit": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+    "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428",
+    "sourceFiles": [
+      "scripts/release_pipeline.py",
+      ".github/workflows/release.yml",
+      "scripts/release_assets.py"
+    ],
+    "existingFullPlanBlob": "fc16e58a0ff7b00b90c7d5ee937704f3a9c3e40d"
+  },
+  "existingOutputs": {
+    "verify": {
+      "artifact": "release-verify-<actual producer attempt>",
+      "members": [
+        "assets.json",
+        "receipt.json"
+      ],
+      "meaning": "assets.json binds all19 distribution-file digests; receipt hashes output files and binds source/tree/run/attempt/parents."
+    },
+    "post": {
+      "artifact": "release-post-<actual producer attempt>",
+      "members": [
+        "downloads.json",
+        "receipt.json"
+      ],
+      "meaning": "post writes a URL/digest/byte row only after actual public HTTPS bytes match size and expected SHA256. After the loop succeeds, seal hashes downloads.json into receipt.json, then the existing always-upload step retains checkpoint/.",
+      "partialFailure": "A failed/interrupted post may retain a partial downloads.json and failure.txt. Never treat a nonempty artifact or partial file as all19 verified."
+    },
+    "logs": "Neither assets.json, downloads.json nor receipt.json contents are printed by these stages. Decoded logs show commands, exit/step success or errors and upload metadata, not all19 per-asset download rows.",
+    "api": "Release assets API exposes asset names/sizes/upload digests/URLs; Actions artifact metadata exposes outer ZIP digest/size/name/source. Those metadata endpoints do not expose ZIP member contents."
+  },
+  "accessGap": {
+    "environment": "Local executor offline; current review uses GitHub connector and in-memory JavaScript.",
+    "connector": "download_workflow_artifact materializes a ZIP file reference. github_fetch accepts UTF-8 resources and explicitly rejects binary responses; the current GitHub-only interface does not decode archive members.",
+    "consequence": "Source-bound successful post/seal/upload can be verified from jobs/logs and immutable source, and release API inventory can be inspected, but independent readback of downloads.json/receipt.json and ZIP-member hash verification remains pending until archive bytes are accessible.",
+    "notAWorkaround": "Do not substitute upload digests for independently read public-download receipt contents, claim a local download occurred, or alter workflow logging/gates solely for this outage."
+  },
+  "releaseCollectionPlan": [
+    "Bind actual release run/source/channel and exact job/producer attempts, preserving carried producer identities.",
+    "Retain original post and verify job logs, run/jobs/artifact metadata and all19 release asset records.",
+    "Retain/download each small original stage artifact once through the assigned owner; preserve its GitHub outer digest. Inspect downloads.json and receipt.json when bytes become accessible.",
+    "Require exactly19 expected rows with canonical public URLs, expected sizes/digests, and a valid complete post receipt bound to the verified parent chain. Failed partial artifacts remain failed.",
+    "Independently observe Preview prerelease/not-Latest semantics, unchanged v0.2.0 Latest and Web0.3.5 production pin; these do not depend on decoding the stage ZIP.",
+    "Remote unchanged public-byte checks remain mandatory and meaningful. Report exact CI execution evidence separately from pending independent archive-member inspection."
+  ],
+  "mutations": {
+    "source": 0,
+    "workflows": 0,
+    "tests": 0,
+    "commits": 0,
+    "refs": 0
+  }
+}

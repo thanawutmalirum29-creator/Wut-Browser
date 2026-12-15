@@ -1,0 +1,198 @@
+{
+  "observedAt": "2026-12-15 02:17:45 UTC",
+  "runId": 49436365369,
+  "attempt": 2,
+  "startedAt": "2026-12-15T02:16:23Z",
+  "status": "in_progress",
+  "conclusion": null,
+  "carried": [
+    {
+      "name": "desktop-linux",
+      "currentJob": 152204962654,
+      "reportedAttempt": 2,
+      "producerJob": 152174265181,
+      "actualProducerAttempt": 1,
+      "completedAt": "2026-12-15T01:18:29Z"
+    },
+    {
+      "name": "build",
+      "currentJob": 152204962776,
+      "reportedAttempt": 2,
+      "producerJob": 152174496294,
+      "actualProducerAttempt": 1,
+      "completedAt": "2026-12-15T01:19:57Z"
+    },
+    {
+      "name": "evidence",
+      "currentJob": 152204963344,
+      "reportedAttempt": 2,
+      "producerJob": 152174266015,
+      "actualProducerAttempt": 1,
+      "completedAt": "2026-12-15T01:14:25Z"
+    },
+    {
+      "name": "cloud-endurance-30",
+      "currentJob": 152204963380,
+      "reportedAttempt": 2,
+      "producerJob": 152174496346,
+      "actualProducerAttempt": 1,
+      "completedAt": "2026-12-15T01:45:15Z"
+    },
+    {
+      "name": "device-api37-controls",
+      "currentJob": 152204963702,
+      "reportedAttempt": 2,
+      "producerJob": 152177352787,
+      "actualProducerAttempt": 1,
+      "completedAt": "2026-12-15T01:27:27Z"
+    },
+    {
+      "name": "device-api37-isolation",
+      "currentJob": 152204963805,
+      "reportedAttempt": 2,
+      "producerJob": 152177352742,
+      "actualProducerAttempt": 1,
+      "completedAt": "2026-12-15T01:26:50Z"
+    },
+    {
+      "name": "device-api37-network-profiles",
+      "currentJob": 152204963821,
+      "reportedAttempt": 2,
+      "producerJob": 152177352767,
+      "actualProducerAttempt": 1,
+      "completedAt": "2026-12-15T01:26:00Z"
+    },
+    {
+      "name": "device-tests",
+      "currentJob": 152204963946,
+      "reportedAttempt": 2,
+      "producerJob": 152177352780,
+      "actualProducerAttempt": 1,
+      "completedAt": "2026-12-15T01:39:49Z"
+    },
+    {
+      "name": "device-tests-api35-regression",
+      "currentJob": 152204964215,
+      "reportedAttempt": 2,
+      "producerJob": 152177352504,
+      "actualProducerAttempt": 1,
+      "completedAt": "2026-12-15T01:29:40Z"
+    },
+    {
+      "name": "cloud-play",
+      "currentJob": 152204964296,
+      "reportedAttempt": 2,
+      "producerJob": 152174496208,
+      "actualProducerAttempt": 1,
+      "completedAt": "2026-12-15T01:16:27Z"
+    },
+    {
+      "name": "device-api37-browser-cloud",
+      "currentJob": 152204964372,
+      "reportedAttempt": 2,
+      "producerJob": 152177352848,
+      "actualProducerAttempt": 1,
+      "completedAt": "2026-12-15T01:24:49Z"
+    },
+    {
+      "name": "device-api37-profile-upgrade",
+      "currentJob": 152204964811,
+      "reportedAttempt": 2,
+      "producerJob": 152177352781,
+      "actualProducerAttempt": 1,
+      "completedAt": "2026-12-15T01:29:57Z"
+    },
+    {
+      "name": "device-api37-published-source-migration",
+      "currentJob": 152204964919,
+      "reportedAttempt": 2,
+      "producerJob": 152177352720,
+      "actualProducerAttempt": 1,
+      "completedAt": "2026-12-15T01:30:34Z"
+    },
+    {
+      "name": "device-api37-same-source-upgrade",
+      "currentJob": 152204964987,
+      "reportedAttempt": 2,
+      "producerJob": 152177352798,
+      "actualProducerAttempt": 1,
+      "completedAt": "2026-12-15T01:31:47Z"
+    },
+    {
+      "name": "cloud-smoke-4",
+      "currentJob": 152205004429,
+      "reportedAttempt": 2,
+      "producerJob": 152174496350,
+      "actualProducerAttempt": 1,
+      "completedAt": "2026-12-15T01:15:28Z"
+    },
+    {
+      "name": "desktop-windows",
+      "currentJob": 152205004959,
+      "reportedAttempt": 2,
+      "producerJob": 152174264738,
+      "actualProducerAttempt": 1,
+      "completedAt": "2026-12-15T01:20:58Z"
+    },
+    {
+      "name": "cloud-smoke-1",
+      "currentJob": 152205013779,
+      "reportedAttempt": 2,
+      "producerJob": 152174496369,
+      "actualProducerAttempt": 1,
+      "completedAt": "2026-12-15T01:15:49Z"
+    },
+    {
+      "name": "cloud-smoke-8",
+      "currentJob": 152205016627,
+      "reportedAttempt": 2,
+      "producerJob": 152174496337,
+      "actualProducerAttempt": 1,
+      "completedAt": "2026-12-15T01:15:22Z"
+    },
+    {
+      "name": "cloud-smoke-2",
+      "currentJob": 152205032740,
+      "reportedAttempt": 2,
+      "producerJob": 152174496331,
+      "actualProducerAttempt": 1,
+      "completedAt": "2026-12-15T01:15:38Z"
+    },
+    {
+      "name": "cloud-smoke-6",
+      "currentJob": 152205037599,
+      "reportedAttempt": 2,
+      "producerJob": 152174496403,
+      "actualProducerAttempt": 1,
+      "completedAt": "2026-12-15T01:15:09Z"
+    },
+    {
+      "name": "cloud-endurance-60",
+      "currentJob": 152205040915,
+      "reportedAttempt": 2,
+      "producerJob": 152174496311,
+      "actualProducerAttempt": 1,
+      "completedAt": "2026-12-15T02:15:08Z"
+    },
+    {
+      "name": "cloud-host",
+      "currentJob": 152205041064,
+      "reportedAttempt": 2,
+      "producerJob": 152174496197,
+      "actualProducerAttempt": 1,
+      "completedAt": "2026-12-15T01:18:06Z"
+    }
+  ],
+  "newOrPending": [
+    {
+      "name": "device-api37-localization",
+      "id": 152204962748,
+      "status": "in_progress",
+      "conclusion": null,
+      "startedAt": "2026-12-15T02:16:29Z"
+    }
+  ],
+  "old25ArtifactsUnchanged": true,
+  "newArtifacts": [],
+  "scope": "metadata producer continuity only; native/aggregate acceptance pending"
+}

@@ -1,0 +1,172 @@
+{
+  "schema": 1,
+  "reviewedAt": "2026-12-15 02:14:31 UTC",
+  "reviewedBy": "qa_security",
+  "decision": "approve exact isolated source-preservation proposal only; no execution, CI pass, runtime readiness or merge acceptance",
+  "base": {
+    "commit": "eefcbb041b2a285bc1145794867d6aa33c948ba8",
+    "tree": "26aef40623b7afb5bad8d280fa76d1f26ba35428"
+  },
+  "proposalTree": "2ca23193db0103b053a7f6bde58b3ce4e2dde4f9",
+  "proposalGitBlob": "13647a8215c90a8dc86907758d45c218ddffb225",
+  "diff": {
+    "addedFiles": [
+      {
+        "path": "docs/evidence/transport-benchmark-continuation-eefcbb04/proposal.json",
+        "gitBlob": "13647a8215c90a8dc86907758d45c218ddffb225",
+        "mode": "100644"
+      },
+      {
+        "path": "docs/TRANSPORT_BENCHMARK.md",
+        "gitBlob": "09dfb0193157f3ce6077c89ec30e816e359927ee",
+        "mode": "100644"
+      },
+      {
+        "path": "web/tests/loopback-pacer-lifecycle.test.mjs",
+        "gitBlob": "3b66c5aa1b9ed128d13f9688fe78bf7c67b65c2b",
+        "mode": "100644"
+      },
+      {
+        "path": "web/tests/loopback-pacer.test.mjs",
+        "gitBlob": "59b621fde1de50701ad89c2a12846fcf7b78ca1e",
+        "mode": "100644"
+      },
+      {
+        "path": "web/tests/support/loopback-pacer.mjs",
+        "gitBlob": "a320ed96566cba5d5c7f8e1cd99ff1533c6ca599",
+        "mode": "100644"
+      },
+      {
+        "path": "web/tests/transport-benchmark.mjs",
+        "gitBlob": "91f1f75dfede7c200af3ad301bb014bb953d0a92",
+        "mode": "100644"
+      }
+    ],
+    "modifiedExistingFiles": 0,
+    "deletedFiles": 0
+  },
+  "originalSourceReuse": [
+    {
+      "path": "web/tests/transport-benchmark.mjs",
+      "gitBlob": "91f1f75dfede7c200af3ad301bb014bb953d0a92",
+      "sourceRef": "af04d8d757512662d321e62e1002d1e217ea5121",
+      "exact": true
+    },
+    {
+      "path": "web/tests/support/loopback-pacer.mjs",
+      "gitBlob": "a320ed96566cba5d5c7f8e1cd99ff1533c6ca599",
+      "sourceRef": "af04d8d757512662d321e62e1002d1e217ea5121",
+      "exact": true
+    },
+    {
+      "path": "web/tests/loopback-pacer.test.mjs",
+      "gitBlob": "59b621fde1de50701ad89c2a12846fcf7b78ca1e",
+      "sourceRef": "af04d8d757512662d321e62e1002d1e217ea5121",
+      "exact": true
+    },
+    {
+      "path": "web/tests/loopback-pacer-lifecycle.test.mjs",
+      "gitBlob": "3b66c5aa1b9ed128d13f9688fe78bf7c67b65c2b",
+      "sourceRef": "af04d8d757512662d321e62e1002d1e217ea5121",
+      "exact": true
+    },
+    {
+      "path": "docs/TRANSPORT_BENCHMARK.md",
+      "gitBlob": "09dfb0193157f3ce6077c89ec30e816e359927ee",
+      "sourceRef": "af04d8d757512662d321e62e1002d1e217ea5121",
+      "exact": true
+    }
+  ],
+  "sourceContentHashes": [
+    {
+      "path": "web/tests/transport-benchmark.mjs",
+      "bytes": 35008,
+      "sha256": "1b3ef36d3696a491151022a25eb72d91ba31d65f5c6b6cf19de77882681ba4b0"
+    },
+    {
+      "path": "web/tests/support/loopback-pacer.mjs",
+      "bytes": 7487,
+      "sha256": "b32a71f0544e129944b66eb0fe071df2bde8c64191bab65a8c798d46bba61cbf"
+    },
+    {
+      "path": "web/tests/loopback-pacer.test.mjs",
+      "bytes": 5367,
+      "sha256": "d9888c80808d36ed3cba3a1987861a1ceff94156d70776c446f2ad75eb2769d5"
+    },
+    {
+      "path": "web/tests/loopback-pacer-lifecycle.test.mjs",
+      "bytes": 3674,
+      "sha256": "ec41d5b876283a688727e81651e5cd62462fec23e680147d13e8191ca92d0065"
+    },
+    {
+      "path": "docs/TRANSPORT_BENCHMARK.md",
+      "bytes": 8769,
+      "sha256": "b240bab87f2569154a5437602aaebf83865a8a3e52c14e0402e89d31d189ad07"
+    },
+    {
+      "path": "web/package.json",
+      "bytes": 1962,
+      "sha256": "151f548c74b499b798de14dfbd03764b38315d5579c364ba1b129df0a51aed38"
+    },
+    {
+      "path": ".github/workflows/web.yml",
+      "bytes": 21658,
+      "sha256": "1eb303a370805a880425b3bfd6510e15df83f6b9debfa294f1a8fd81ff9d4309"
+    },
+    {
+      "path": ".github/workflows/web-experiments.yml",
+      "bytes": 8428,
+      "sha256": "4260c16a2d5abd59ad2a3d2f9c09952a7c638dc2676cefbee47bd017b29aa936"
+    }
+  ],
+  "inspection": {
+    "frozenRuntimeAndMainUnmodified": true,
+    "packageScriptsAndAllWorkflowsUnmodified": true,
+    "sixNodeTestDeclarations": {
+      "pacer": 4,
+      "lifecycle": 2,
+      "total": 6
+    },
+    "defaultMeasurementMatrix": {
+      "rates": [
+        4,
+        8,
+        16,
+        32,
+        64,
+        128,
+        256,
+        512,
+        1000
+      ],
+      "screens": [
+        1,
+        2,
+        4,
+        6,
+        8
+      ],
+      "cases": 45,
+      "measurementSeconds": 30
+    },
+    "pacerDestinations": "owned127.0.0.1 listen and upstream connections",
+    "browserSandbox": "chromiumSandbox:true; unchanged supported WUT_CHROMIUM override",
+    "requestedDocumentWarmupGuard": "requires contentDocument.URL===iframe.src, loaded Document, Online status and actual snapshot before measurement",
+    "sourceBinding": "16 before/after SHA-pinned inputs including current receiver; source-change failure preserved",
+    "measurementMeaning": "measurement status is not a minimum-performance or release pass"
+  },
+  "executionCoverage": {
+    "existingWebNpmTest": "explicit named chain; no pacer discovery",
+    "existingWebAndRuntimeWorkflows": "explicit named scripts; no new pacer or transport driver invocation",
+    "mainCi": "Cloud and Desktop paths do not invoke these Web files",
+    "sixShortTests": "PENDING; not executed",
+    "fortyFiveMeasurements": "PENDING; not executed or scheduled",
+    "nativeWarmupControls": "not present in six-file proposal; retained original controls require later exact-manifest recovery"
+  },
+  "limits": [
+    "This is a source/diff/invocation-scope review, not new native or browser proof or exhaustive new pacer semantic audit.",
+    "Old af04/3489 measurements bind a different receiver; they cannot qualify current unified.js.",
+    "Use a fresh owned output directory for later execution; driver prevents an existingreport.json but save() replaces its own per-case files, so caller freshness remains an operational requirement.",
+    "Publish only isolated branch at Root discretion; do not alter frozen main or current release, and no PR/merge during its qualification."
+  ]
+}
